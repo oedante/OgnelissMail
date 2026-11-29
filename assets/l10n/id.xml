@@ -4436,4 +4436,6 @@
     <string name="threadUnderStandalone">Saat dibuka dari notifikasi</string>
     <string name="threadUnderStandaloneDesc">Juga dari pencarian, tautan, atau widget — saat email tidak dibuka dari layar percakapan</string>
     <string name="threadUnderNever">Tidak pernah</string>
+    <string name="categoriesStandard">Standar (warna)</string>
+    <string name="categoriesOgneliss">Kategori Ogneliss</string>
 </resources>

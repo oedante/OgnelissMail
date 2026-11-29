@@ -251,12 +251,8 @@ class EmailListTile extends ConsumerWidget {
     // Правило «подсветить строку»: лёгкий фон цвета тега (правила на телефоне).
     final hlTags = ref.watch(highlightTagsProvider);
     final hlTag = hlTags.isEmpty ? null : mailCategoriesOf(email).where(hlTags.contains).firstOrNull;
-    final catColors = ref.watch(categoryColorsProvider);
-    final hlColor = hlTag == null ? null : categoryColor(hlTag, catColors).withValues(alpha: 0.08);
-    // Цвет категории — подложкой строки (29.11.2026, просьба владельца):
-    // снизу цвет первой категории, кверху — обычный фон ленты.
-    final cats = mailCategoriesOf(email);
-    final catTint = cats.isEmpty ? null : categoryColor(cats.first, catColors);
+    final hlColor =
+        hlTag == null ? null : categoryColor(hlTag, ref.watch(categoryColorsProvider)).withValues(alpha: 0.08);
 
     // Счётчик бесед — только своей (07.11.2026, аудит микрофризов: строка
     // следила за всей картой, и при каждом её обновлении перестраивались
@@ -389,22 +385,7 @@ class EmailListTile extends ConsumerWidget {
       // от начала текста, как в настройках (лента без линий сливалась).
       child: Material(
         color: rowColor,
-        // Подложка — слоем Ink: отклик на нажатие рисуется поверх неё.
-        child: Ink(
-          decoration: catTint == null || isSelected
-              ? null
-              : BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: const [0.3, 1.0],
-                    colors: [
-                      catTint.withValues(alpha: 0),
-                      catTint.withValues(alpha: theme.brightness == Brightness.dark ? 0.24 : 0.16),
-                    ],
-                  ),
-                ),
-          child: Column(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Удержание — 250 мс, а не 500 (1.6.46): QuickLongPress. После
@@ -760,7 +741,6 @@ class EmailListTile extends ConsumerWidget {
                 child: Divider(height: 1, thickness: 1, color: theme.colorScheme.outlineVariant),
               ),
           ],
-        ),
         ),
       ),
     );

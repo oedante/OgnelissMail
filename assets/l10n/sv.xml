@@ -4457,4 +4457,6 @@
     <string name="threadUnderStandalone">När det öppnas från en avisering</string>
     <string name="threadUnderStandaloneDesc">Även från sökning, länkar och widgetar – när mejlet inte öppnas från konversationen</string>
     <string name="threadUnderNever">Aldrig</string>
+    <string name="categoriesStandard">Standard (färger)</string>
+    <string name="categoriesOgneliss">Ogneliss-kategorier</string>
 </resources>

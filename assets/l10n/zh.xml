@@ -4436,4 +4436,6 @@
     <string name="threadUnderStandalone">从通知打开时</string>
     <string name="threadUnderStandaloneDesc">从搜索、链接、小组件打开时也显示——只要不是从会话页面打开</string>
     <string name="threadUnderNever">从不</string>
+    <string name="categoriesStandard">标准（颜色）</string>
+    <string name="categoriesOgneliss">Ogneliss 类别</string>
 </resources>

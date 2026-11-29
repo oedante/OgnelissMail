@@ -4457,4 +4457,6 @@
     <string name="threadUnderStandalone">All’apertura da una notifica</string>
     <string name="threadUnderStandaloneDesc">Anche da ricerca, link o widget, quando l’email non è aperta dalla conversazione</string>
     <string name="threadUnderNever">Mai</string>
+    <string name="categoriesStandard">Standard (colori)</string>
+    <string name="categoriesOgneliss">Categorie Ogneliss</string>
 </resources>

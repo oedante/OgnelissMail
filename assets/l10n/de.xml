@@ -4457,4 +4457,6 @@
     <string name="threadUnderStandalone">Beim Öffnen aus einer Benachrichtigung</string>
     <string name="threadUnderStandaloneDesc">Auch aus Suche, Links und Widgets – wenn die E-Mail nicht aus der Unterhaltung geöffnet wird</string>
     <string name="threadUnderNever">Nie</string>
+    <string name="categoriesStandard">Standard (Farben)</string>
+    <string name="categoriesOgneliss">Ogneliss-Kategorien</string>
 </resources>

@@ -4457,4 +4457,6 @@
     <string name="threadUnderStandalone">Bildirimden açıldığında</string>
     <string name="threadUnderStandaloneDesc">Aramadan, bağlantıdan veya widget\'tan da — e-posta konuşma ekranından açılmadığında</string>
     <string name="threadUnderNever">Hiçbir zaman</string>
+    <string name="categoriesStandard">Standart (renkler)</string>
+    <string name="categoriesOgneliss">Ogneliss kategorileri</string>
 </resources>

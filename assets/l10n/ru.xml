@@ -4499,4 +4499,6 @@
     <string name="threadUnderStandalone">При открытии из уведомления</string>
     <string name="threadUnderStandaloneDesc">И из поиска, ссылки, виджета — когда письмо открыто не с экрана беседы</string>
     <string name="threadUnderNever">Никогда</string>
+    <string name="categoriesStandard">Стандартные (цвета)</string>
+    <string name="categoriesOgneliss">Категории Ogneliss</string>
 </resources>

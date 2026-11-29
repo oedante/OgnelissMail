@@ -1155,8 +1155,10 @@ $mailboxes
   /// [sendTo] (1.6.7): SendToAllAndSaveCopy — обновление всем участникам,
   /// SendToChangedAndSaveCopy — только добавленным и удалённым, как
   /// «Отправить обновление» в Outlook.
+  /// [keepCategories] (29.11.2026) — категории не трогать: цвет встречи не
+  /// меняли, своя категория из Outlook остаётся.
   static String buildUpdateCalendarItem(String itemId, String changeKey, dynamic event,
-      {String? category, String sendTo = 'SendToAllAndSaveCopy'}) {
+      {String? category, bool keepCategories = false, String sendTo = 'SendToAllAndSaveCopy'}) {
     // Участники (1.5.12): раньше менялись только тема, время, место и текст —
     // добавленный при изменении встречи участник приглашения не получал,
     // удалённый — отмены. Список заменяется целиком; Exchange сам рассылает
@@ -1180,11 +1182,13 @@ $mailboxes
     }
     final attendeesXml = attendees.isEmpty ? '' : '${attendeesUpdate(true)}${attendeesUpdate(false)}';
     // 1.6.4: приватность, важность и цвет (категория Outlook).
-    final categoriesXml = category == null
-        ? '\n        <t:DeleteItemField><t:FieldURI FieldURI="item:Categories"/></t:DeleteItemField>'
-        : '\n        <t:SetItemField><t:FieldURI FieldURI="item:Categories"/>'
-            '<t:CalendarItem><t:Categories><t:String>${_escapeXml(category)}</t:String></t:Categories></t:CalendarItem>'
-            '</t:SetItemField>';
+    final categoriesXml = keepCategories
+        ? ''
+        : category == null
+            ? '\n        <t:DeleteItemField><t:FieldURI FieldURI="item:Categories"/></t:DeleteItemField>'
+            : '\n        <t:SetItemField><t:FieldURI FieldURI="item:Categories"/>'
+                '<t:CalendarItem><t:Categories><t:String>${_escapeXml(category)}</t:String></t:Categories></t:CalendarItem>'
+                '</t:SetItemField>';
     final extraXml = '\n        <t:SetItemField><t:FieldURI FieldURI="item:Sensitivity"/>'
         '<t:CalendarItem><t:Sensitivity>${event.isPrivate == true ? 'Private' : 'Normal'}</t:Sensitivity></t:CalendarItem>'
         '</t:SetItemField>'

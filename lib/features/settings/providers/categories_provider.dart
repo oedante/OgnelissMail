@@ -106,39 +106,19 @@ final categoriesProvider =
 
 /// Цвета Outlook в окне выбора (номера preset0…preset24): так выбранный
 /// цвет уходит в главный список категорий Exchange ровно тем же (2.7.5).
-const List<int> categoryPaletteOutlook = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
+const List<int> categoryPaletteOutlook = CategoryColors.paletteIndices;
 
 /// Палитра категорий — цвета категорий Outlook (красная, оранжевая,
 /// персиковая, жёлтая, зелёная, бирюзовая, оливковая, синяя, фиолетовая,
 /// клюквенная, стальная, серая).
 final List<Color> categoryPalette = [for (final i in categoryPaletteOutlook) CategoryColors.outlookColor(i)!];
 
-/// Стандартные категории Outlook по названию цвета (русский и английский
-/// Outlook) — номер цвета Outlook.
-const Map<String, int> _outlookPresets = {
-  'красная категория': 0, 'red category': 0,
-  'оранжевая категория': 1, 'orange category': 1,
-  'желтая категория': 3, 'жёлтая категория': 3, 'yellow category': 3,
-  'зеленая категория': 4, 'зелёная категория': 4, 'green category': 4,
-  'синяя категория': 7, 'blue category': 7,
-  'фиолетовая категория': 8, 'лиловая категория': 8, 'purple category': 8,
-};
-
-/// Цвет категории: выбранный пользователем, цвет из Outlook (главный
-/// список категорий ящика Exchange), стандартный Outlook по названию, иначе —
-/// постоянный цвет палитры по названию.
+/// Цвет категории: выбранный пользователем, иначе — как у встреч в
+/// календаре ([CategoryColors.nameColor]: цвет из Outlook, стандартной — по
+/// цвету в названии, своей — постоянный цвет палитры по названию).
 Color categoryColor(String name, Map<String, int> chosen) {
   final c = chosen[name];
-  if (c != null) return Color(c);
-  final server = CategoryColors.serverColor(name);
-  if (server != null) return server;
-  final preset = _outlookPresets[name.trim().toLowerCase()];
-  if (preset != null) return CategoryColors.outlookColor(preset)!;
-  var h = 0;
-  for (final u in name.trim().toLowerCase().codeUnits) {
-    h = (h * 31 + u) & 0x7fffffff;
-  }
-  return categoryPalette[h % categoryPalette.length];
+  return c != null ? Color(c) : CategoryColors.nameColor(name);
 }
 
 /// Выбранные цвета категорий: название → ARGB.

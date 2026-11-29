@@ -4457,4 +4457,6 @@
     <string name="threadUnderStandalone">सूचना से खोलने पर</string>
     <string name="threadUnderStandaloneDesc">खोज, लिंक या विजेट से भी — जब ईमेल बातचीत स्क्रीन से न खोला जाए</string>
     <string name="threadUnderNever">कभी नहीं</string>
+    <string name="categoriesStandard">मानक (रंग)</string>
+    <string name="categoriesOgneliss">Ogneliss श्रेणियाँ</string>
 </resources>

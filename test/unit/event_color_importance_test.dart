@@ -43,6 +43,12 @@ void main() {
     expect(xml, contains('<t:DeleteItemField><t:FieldURI FieldURI="item:Categories"/>'));
   });
 
+  test('EWS UpdateItem: цвет не меняли — категории встречи не трогаются (29.11.2026)', () {
+    final xml = EwsXmlBuilder.buildUpdateCalendarItem('E', 'CK', ev(), keepCategories: true);
+    expect(xml, isNot(contains('item:Categories')), reason: 'своя категория из Outlook остаётся');
+    expect(xml, contains('<t:Importance>Normal</t:Importance>'));
+  });
+
   test('цвет категории — в главный список Outlook (2.7.5): меняется только он, новая — по образцу', () {
     const xml = '<?xml version="1.0"?><categories default="Красная категория" xmlns="CategoryList.xsd">'
         '<category name="Красная категория" color="0" keyboardShortcut="1" usageCount="3" '

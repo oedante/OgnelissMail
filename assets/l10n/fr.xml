@@ -4457,4 +4457,6 @@
     <string name="threadUnderStandalone">À l’ouverture depuis une notification</string>
     <string name="threadUnderStandaloneDesc">Aussi depuis la recherche, un lien ou un widget — quand le message n’est pas ouvert depuis la conversation</string>
     <string name="threadUnderNever">Jamais</string>
+    <string name="categoriesStandard">Standard (couleurs)</string>
+    <string name="categoriesOgneliss">Catégories Ogneliss</string>
 </resources>

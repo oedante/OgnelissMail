@@ -1125,15 +1125,42 @@ class MailEngineService {
     return DateTime.utc(l.year, l.month, l.day, l.hour, l.minute, l.second).toIso8601String();
   }
 
-  /// Язык названий стандартных категорий Outlook — по языку приложения
-  /// (названия в Exchange локализованы по языку ящика; обычно совпадают).
-  bool _mailboxRussian() {
+  /// Язык названий стандартных категорий Outlook у ящика: true — русские
+  /// («Красная категория»), false — английские. Exchange называет их на
+  /// языке ящика, а не приложения (29.11.2026: раньше шли по языку
+  /// приложения, и ящику с английскими названиями уходила «Красная
+  /// категория» — в Outlook новая, без цвета). Язык берётся из категорий
+  /// писем ящика, главного списка категорий и встреч; не понять — по языку
+  /// приложения.
+  Future<bool> mailboxRussian(AccountModel? account) async {
+    final seen = <String>[];
+    if (account != null) {
+      try {
+        final db = _ref?.read(databaseProvider);
+        if (db != null) {
+          final rows = await db.customSelect(
+            'SELECT DISTINCT categories_str AS c FROM emails '
+            "WHERE account_id = ? AND categories_str IS NOT NULL AND categories_str <> '' LIMIT 200",
+            variables: [Variable.withString(account.id)],
+          ).get();
+          for (final r in rows) {
+            seen.addAll(r.read<String>('c').split(';'));
+          }
+        }
+      } catch (_) {}
+    }
+    final known = CategoryColors.russianNames(seen);
+    if (known != null) return known;
     try {
       final l = _ref?.read(settingsProvider).locale;
       if (l != null) return l.languageCode == 'ru';
     } catch (_) {}
     return true;
   }
+
+  /// Название категории для цвета встречи — на языке ящика.
+  Future<String?> _eventCategory(AccountModel account, CalendarEventModel e) async =>
+      CategoryColors.categoryFor(e.colorValue, russian: await mailboxRussian(account));
 
   /// ItemId EWS — длинная строка base64; локальные id (uuid) короче.
   static bool _isEwsItemId(String id) => id.length > 60 && !id.startsWith('eas_');
@@ -1200,8 +1227,12 @@ class MailEngineService {
 
   /// [attachments] (1.6.12) — файлы письма, из которого создаётся встреча:
   /// ActiveSync 16 передаёт их вместе с новой встречей.
+  /// [keepCategories] (29.11.2026) — изменение встречи без смены цвета:
+  /// категории на сервере не трогаются (своя категория из Outlook, которой
+  /// нет среди цветов приложения, раньше снималась при любом изменении).
   Future<String?> saveEvent(AccountModel account, CalendarEventModel e,
-      {List<({String name, String? contentType, Uint8List bytes})> attachments = const []}) async {
+      {List<({String name, String? contentType, Uint8List bytes})> attachments = const [],
+      bool keepCategories = false}) async {
     // Отдельное вхождение серии в ActiveSync меняется через исключение
     // повторения; изменение «всего элемента» сдвинуло бы всю серию.
     if (isOccurrenceId(e.id)) {
@@ -1212,6 +1243,7 @@ class MailEngineService {
     final fid = await _pimFolderId(account, me.MailFolderType.calendar);
     if (eas == null || fid == null) return null;
     final isNew = !e.id.startsWith('eas_');
+    final category = isNew || !keepCategories ? await _eventCategory(account, e) : null;
     final sid = await _pimKeyed(account, eas, fid, 'Calendar', () => eas.upsertPim(fid,
         dataClass: 'Calendar',
         serverId: isNew ? null : _serverId(e.id),
@@ -1233,9 +1265,8 @@ class MailEngineService {
         body: e.description,
         // Цвет — стандартной категорией Outlook (1.6.4). Важности у встреч в
         // ActiveSync нет (MS-ASCAL) — она уходит только через EWS.
-        categories: [
-          if (CategoryColors.categoryFor(e.colorValue, russian: _mailboxRussian()) case final c?) c,
-        ],
+        // Без Categories в изменении сервер оставляет прежние.
+        categories: !isNew && keepCategories ? null : [if (category != null) category],
         // Участников и повторение передаём только при создании: у существующей
         // встречи они «призрачные» (Supported) и сохраняются сервером сами.
         attendees: isNew
@@ -2694,8 +2725,7 @@ class MailEngineService {
       // встреча через EWS ушла бы без файлов.
       if (e.priority != EventPriority.normal && account.hasEwsExtras && !(eas16 && attachments.isNotEmpty)) {
         try {
-          final id = await _ews.createCalendarEvent(account, event: e,
-              category: CategoryColors.categoryFor(e.colorValue, russian: _mailboxRussian()));
+          final id = await _ews.createCalendarEvent(account, event: e, category: await _eventCategory(account, e));
           if (id.isNotEmpty) {
             if (e.recurrence != RecurrenceType.none) await requestFullCalendarResync(account);
             return (created: true, id: null);
@@ -2708,7 +2738,7 @@ class MailEngineService {
         if (attachments.isNotEmpty) {
           AppLogger.warning('createEvent: вложения письма через EWS не передаются (ActiveSync ниже 16)');
         }
-        final id = await _ews.createCalendarEvent(account, event: e, category: CategoryColors.categoryFor(e.colorValue, russian: _mailboxRussian()));
+        final id = await _ews.createCalendarEvent(account, event: e, category: await _eventCategory(account, e));
         if (id.isNotEmpty && e.recurrence != RecurrenceType.none) {
           await requestFullCalendarResync(account);
         }
@@ -2728,7 +2758,7 @@ class MailEngineService {
       return (created: id != null, id: id);
     }
     if (!_ewsPrimary(account)) return (created: false, id: null);
-    final id = await _ews.createCalendarEvent(account, event: e, category: CategoryColors.categoryFor(e.colorValue, russian: _mailboxRussian()));
+    final id = await _ews.createCalendarEvent(account, event: e, category: await _eventCategory(account, e));
     return (created: id.isNotEmpty, id: id.isEmpty ? null : id);
   }
 
@@ -2862,15 +2892,19 @@ class MailEngineService {
   ///   ящиков ActiveSync (у EAS и EWS разные идентификаторы).
   /// ActiveSync сам этого не умеет — нужен EWS ([canManageMeetings]); без
   /// него вхождение отдельно не меняется (UnsupportedError с пояснением).
+  /// [keepCategories] — цвет встречи не меняли: категории на сервере
+  /// остаются как были (см. [saveEvent]).
   Future<void> updateEvent(AccountModel account, CalendarEventModel e,
-      {bool onlyChanged = false, bool wholeSeries = false, MeetingOriginal? original}) async {
+      {bool onlyChanged = false, bool wholeSeries = false, MeetingOriginal? original,
+      bool keepCategories = false}) async {
     final sendTo = onlyChanged ? 'SendToChangedAndSaveCopy' : 'SendToAllAndSaveCopy';
     if (account.usesEas) {
       if (!e.id.startsWith('eas_')) return;
       final occurrence = isOccurrenceId(e.id);
       if ((occurrence || onlyChanged) && account.hasEwsExtras && original != null) {
         try {
-          if (await _updateViaEws(account, e, original: original, sendTo: sendTo, wholeSeries: occurrence && wholeSeries)) {
+          if (await _updateViaEws(account, e,
+              original: original, sendTo: sendTo, wholeSeries: occurrence && wholeSeries, keepCategories: keepCategories)) {
             if (occurrence || e.recurrence != RecurrenceType.none) await requestFullCalendarResync(account);
             return;
           }
@@ -2879,7 +2913,7 @@ class MailEngineService {
           AppLogger.warning('updateEvent: EWS не изменил встречу ($err) — через ActiveSync');
         }
       }
-      final sid = await saveEvent(account, e);
+      final sid = await saveEvent(account, e, keepCategories: keepCategories);
       if (sid == null) throw Exception('Сервер не принял изменение встречи');
       if (e.recurrence != RecurrenceType.none) await requestFullCalendarResync(account);
       return;
@@ -2892,7 +2926,8 @@ class MailEngineService {
       return;
     }
     if (_ewsPrimary(account)) {
-      final ok = await _updateViaEws(account, e, original: original, sendTo: sendTo, wholeSeries: wholeSeries);
+      final ok = await _updateViaEws(account, e,
+          original: original, sendTo: sendTo, wholeSeries: wholeSeries, keepCategories: keepCategories);
       if (!ok) throw Exception('Сервер не принял изменение встречи');
     }
   }
@@ -2922,7 +2957,7 @@ class MailEngineService {
   }
 
   Future<bool> _updateViaEws(AccountModel account, CalendarEventModel e,
-      {MeetingOriginal? original, required String sendTo, bool wholeSeries = false}) async {
+      {MeetingOriginal? original, required String sendTo, bool wholeSeries = false, bool keepCategories = false}) async {
     var id = await _ewsItemIdOf(account, e.id, original);
     if (id == null) return false;
     var ev = e;
@@ -2942,7 +2977,8 @@ class MailEngineService {
         itemId: id,
         changeKey: ck,
         event: ev,
-        category: CategoryColors.categoryFor(e.colorValue, russian: _mailboxRussian()),
+        category: keepCategories ? null : await _eventCategory(account, e),
+        keepCategories: keepCategories,
         sendTo: sendTo);
   }
 

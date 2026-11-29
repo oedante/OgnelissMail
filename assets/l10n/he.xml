@@ -4478,4 +4478,6 @@
     <string name="threadUnderStandalone">בפתיחה מהתראה</string>
     <string name="threadUnderStandaloneDesc">גם מחיפוש, קישור או וידג׳ט — כשההודעה לא נפתחת ממסך השיחה</string>
     <string name="threadUnderNever">אף פעם</string>
+    <string name="categoriesStandard">רגילות (צבעים)</string>
+    <string name="categoriesOgneliss">קטגוריות Ogneliss</string>
 </resources>

@@ -1418,11 +1418,13 @@ class EwsService {
     return doc.findAllElements('ItemId').firstOrNull?.getAttribute('ChangeKey');
   }
 
-  /// Обновить событие (нужны itemId и changeKey)
+  /// Обновить событие (нужны itemId и changeKey). [keepCategories] —
+  /// категории не трогать (цвет встречи не меняли).
   Future<bool> updateCalendarEvent(AccountModel account, {
     required String itemId, required String changeKey, required CalendarEventModel event, String? category,
-    String sendTo = 'SendToAllAndSaveCopy'}) async {
-    final body = EwsXmlBuilder.buildUpdateCalendarItem(itemId, changeKey, event, category: category, sendTo: sendTo);
+    bool keepCategories = false, String sendTo = 'SendToAllAndSaveCopy'}) async {
+    final body = EwsXmlBuilder.buildUpdateCalendarItem(itemId, changeKey, event,
+        category: category, keepCategories: keepCategories, sendTo: sendTo);
     final xmlDoc = await _soapRequest(account, body);
     return EwsXmlParser.parseResponseSuccess(xmlDoc);
   }

@@ -4457,4 +4457,6 @@
     <string name="threadUnderStandalone">Kun avataan ilmoituksesta</string>
     <string name="threadUnderStandaloneDesc">Myös hausta, linkistä tai pienoissovelluksesta – kun viestiä ei avata keskustelunäkymästä</string>
     <string name="threadUnderNever">Ei koskaan</string>
+    <string name="categoriesStandard">Vakio (värit)</string>
+    <string name="categoriesOgneliss">Ogneliss-luokat</string>
 </resources>

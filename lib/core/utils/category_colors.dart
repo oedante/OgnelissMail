@@ -11,26 +11,47 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/painting.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CategoryColors {
   CategoryColors._();
 
-  // Спокойные оттенки (не кричащие, читаются в светлой и тёмной теме).
-  static final _byWord = <(RegExp, Color)>[
-    (RegExp(r'красн|\bred\b|\brot\b|\brouge\b', caseSensitive: false), const Color(0xFFC0504D)),
-    (RegExp(r'оранж|\borange\b', caseSensitive: false), const Color(0xFFB8743A)),
-    (RegExp(r'ж[её]лт|\byellow\b|\bgelb\b|\bjaune\b', caseSensitive: false), const Color(0xFF9E8530)),
-    (RegExp(r'зел[её]н|\bgreen\b|\bgr[üu]n\b|\bvert\b', caseSensitive: false), const Color(0xFF5B8C5A)),
-    (RegExp(r'син[яиеюй]|голуб|\bblue\b|\bblau\b|\bbleu\b', caseSensitive: false), const Color(0xFF4A78B0)),
-    (RegExp(r'фиолет|лилов|пурпур|\bpurple\b|\bviolet\b|\blila\b', caseSensitive: false), const Color(0xFF7E5E9E)),
+  // Стандартные категории по слову-цвету в названии (на разных языках) —
+  // номер цвета Outlook. 2.7.6: цвета — те же, что у категорий писем (раньше
+  // у календаря были свои оттенки, и «Красная категория» в почте и в
+  // календаре различалась).
+  static final _byWord = <(RegExp, int)>[
+    (RegExp(r'красн|\bred\b|\brot\b|\brouge\b', caseSensitive: false), 0),
+    (RegExp(r'оранж|\borange\b', caseSensitive: false), 1),
+    (RegExp(r'ж[её]лт|\byellow\b|\bgelb\b|\bjaune\b', caseSensitive: false), 3),
+    (RegExp(r'зел[её]н|\bgreen\b|\bgr[üu]n\b|\bvert\b', caseSensitive: false), 4),
+    (RegExp(r'син[яиеюй]|голуб|\bblue\b|\bblau\b|\bbleu\b', caseSensitive: false), 7),
+    (RegExp(r'фиолет|лилов|пурпур|\bpurple\b|\bviolet\b|\blila\b', caseSensitive: false), 8),
   ];
 
-  static const _palette = <Color>[
-    Color(0xFF4A78B0), Color(0xFF5B8C5A), Color(0xFFB0703F), Color(0xFF7E5E9E),
-    Color(0xFF3F8A8C), Color(0xFFA35D6A), Color(0xFF6B7A3A), Color(0xFF5C6BA8),
-  ];
+  /// Цвета Outlook для своих категорий (по хешу названия) и в окне выбора
+  /// цвета: красная, оранжевая, персиковая, жёлтая, зелёная, бирюзовая,
+  /// оливковая, синяя, фиолетовая, клюквенная, стальная, серая.
+  static const paletteIndices = <int>[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
+
+  /// Цвет категории по названию: из главного списка ящика (как в Outlook),
+  /// стандартной — по цвету в названии, своей — постоянный цвет палитры.
+  /// Один и тот же у писем и встреч.
+  static Color nameColor(String name) {
+    final key = name.trim().toLowerCase();
+    final server = _server[key];
+    if (server != null) return server;
+    for (final (re, i) in _byWord) {
+      if (re.hasMatch(key)) return _outlook[i];
+    }
+    var h = 0;
+    for (final u in key.codeUnits) {
+      h = (h * 31 + u) & 0x7fffffff;
+    }
+    return _outlook[paletteIndices[h % paletteIndices.length]];
+  }
 
   // ── Главный список категорий ящика (1.6.5) ──
   // Exchange хранит его в скрытой настройке календаря CategoryList (EWS
@@ -110,16 +131,8 @@ class CategoryColors {
     for (final c in categories) {
       final name = c.trim();
       if (name.isEmpty) continue;
-      final fromServer = _server[name.toLowerCase()];
-      if (fromServer != null) return fromServer;
-      for (final (re, color) in _byWord) {
-        if (re.hasMatch(name)) return color;
-      }
-      var h = 0;
-      for (final u in name.toLowerCase().codeUnits) {
-        h = (h * 31 + u) & 0x7fffffff;
-      }
-      return _palette[h % _palette.length];
+      _noteName(name);
+      return nameColor(name);
     }
     return null;
   }
@@ -132,27 +145,91 @@ class CategoryColors {
   /// встречи», Outlook и другие клиенты красят встречу цветом её категории.
   /// Цвета — те же, что [of] даёт этим названиям при синхронизации, поэтому
   /// выбранный кружок остаётся выбранным и после неё.
-  static const presets = <({Color color, String ru, String en})>[
-    (color: Color(0xFFC0504D), ru: 'Красная категория', en: 'Red category'),
-    (color: Color(0xFFB8743A), ru: 'Оранжевая категория', en: 'Orange category'),
-    (color: Color(0xFF9E8530), ru: 'Желтая категория', en: 'Yellow category'),
-    (color: Color(0xFF5B8C5A), ru: 'Зеленая категория', en: 'Green category'),
-    (color: Color(0xFF4A78B0), ru: 'Синяя категория', en: 'Blue category'),
-    (color: Color(0xFF7E5E9E), ru: 'Лиловая категория', en: 'Purple category'),
+  static final presets = <({Color color, String ru, String en})>[
+    (color: _outlook[0], ru: 'Красная категория', en: 'Red category'),
+    (color: _outlook[1], ru: 'Оранжевая категория', en: 'Orange category'),
+    (color: _outlook[3], ru: 'Желтая категория', en: 'Yellow category'),
+    (color: _outlook[4], ru: 'Зеленая категория', en: 'Green category'),
+    (color: _outlook[7], ru: 'Синяя категория', en: 'Blue category'),
+    (color: _outlook[8], ru: 'Лиловая категория', en: 'Purple category'),
   ];
+
+  /// Цвета стандартных категорий до 2.7.6 (у встреч, сохранённых раньше) —
+  /// нынешний цвет той же категории.
+  static const _legacy = <int, int>{
+    0xFFC0504D: 0, 0xFFB8743A: 1, 0xFF9E8530: 3, 0xFF5B8C5A: 4, 0xFF4A78B0: 7, 0xFF7E5E9E: 8,
+  };
+
+  /// Цвет [argb] в нынешней палитре: прежний цвет стандартной категории —
+  /// её нынешний цвет, остальные — как есть.
+  static int? canonical(int? argb) {
+    if (argb == null) return null;
+    final i = _legacy[argb];
+    return i == null ? argb : _outlook[i].toARGB32();
+  }
+
+  static String _plain(String s) => s.trim().toLowerCase().replaceAll('ё', 'е');
+
+  /// Язык названия стандартной категории: true — русское, false —
+  /// английское, null — не стандартная.
+  static bool? _presetRussian(String name) {
+    final k = _plain(name);
+    // В части версий Outlook лиловая называется «Фиолетовая категория».
+    if (k == 'фиолетовая категория') return true;
+    for (final p in presets) {
+      if (_plain(p.ru) == k) return true;
+      if (_plain(p.en) == k) return false;
+    }
+    return null;
+  }
+
+  /// Стандартная цветная категория Outlook по-русски или по-английски.
+  static bool isStandardName(String name) => _presetRussian(name) != null;
+
+  static bool? _seenRussian;
+
+  static void _noteName(String name) => _seenRussian = _presetRussian(name) ?? _seenRussian;
+
+  /// Язык стандартных категорий ящика (29.11.2026): Exchange называет их на
+  /// языке ящика, а не приложения («Красная категория» или «Red category»).
+  /// Берётся из [seen] (категории писем ящика), главного списка категорий и
+  /// встреч, что пришли с сервера; null — не понять (тогда — по языку
+  /// приложения).
+  static bool? russianNames([Iterable<String> seen = const []]) {
+    for (final n in seen) {
+      final r = _presetRussian(n);
+      if (r != null) return r;
+    }
+    for (final c in serverList) {
+      final r = _presetRussian(c.name);
+      if (r != null) return r;
+    }
+    return _seenRussian;
+  }
+
+  /// Стандартные категории названиями на языке ящика ([russian]).
+  static List<({String name, Color color})> presetsIn({required bool russian}) =>
+      [for (final p in presets) (name: russian ? p.ru : p.en, color: p.color)];
 
   /// Название категории для цвета [argb] (точное совпадение с [presets]);
   /// null — цвет по умолчанию, без категории. [russian] — язык ящика:
   /// названия стандартных категорий в Exchange локализованы.
   static String? categoryFor(int? argb, {required bool russian}) {
-    if (argb == null) return null;
+    final v = canonical(argb);
+    if (v == null) return null;
     // Категории ящика — первыми: у них настоящие имена и цвета Outlook.
     for (final c in serverList) {
-      if (c.color.toARGB32() == argb) return c.name;
+      if (c.color.toARGB32() == v) return c.name;
     }
     for (final p in presets) {
-      if (p.color.toARGB32() == argb) return russian ? p.ru : p.en;
+      if (p.color.toARGB32() == v) return russian ? p.ru : p.en;
     }
     return null;
+  }
+
+  @visibleForTesting
+  static void debugReset() {
+    _apply(const []);
+    _seenRussian = null;
   }
 }

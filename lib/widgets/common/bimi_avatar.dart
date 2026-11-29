@@ -181,7 +181,7 @@ class BimiAvatar extends ConsumerWidget {
             height: size,
             fit: BoxFit.cover,
             excludeFromSemantics: true,
-            errorBuilder: (_, __, ___) => fallback,
+            errorBuilder: (_, _, _) => fallback,
           ),
           size);
     }
@@ -196,7 +196,7 @@ class BimiAvatar extends ConsumerWidget {
             cacheWidth: px,
             gaplessPlayback: true,
             excludeFromSemantics: true,
-            errorBuilder: (_, __, ___) => fallback,
+            errorBuilder: (_, _, _) => fallback,
           ),
           size);
     }

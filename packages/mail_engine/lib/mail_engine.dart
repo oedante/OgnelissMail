@@ -1,5 +1,5 @@
 // lib/mail_engine.dart — публичный API пакета.
-library mail_engine;
+library;
 
 export 'src/models/models.dart';
 export 'src/models/graph_models.dart';

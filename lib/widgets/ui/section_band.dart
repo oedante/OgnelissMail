@@ -57,7 +57,7 @@ class SectionBand extends StatelessWidget {
           child: Row(children: [
             Expanded(child: Text(title, style: style, maxLines: 1, overflow: TextOverflow.ellipsis)),
             if (count != null) Text('$count', style: style),
-            if (trailing != null) trailing!,
+            ?trailing,
           ]),
         ),
       );
@@ -87,7 +87,7 @@ class SectionBand extends StatelessWidget {
               child: Row(children: [
                 Expanded(child: Text(title.toUpperCase(), style: style)),
                 if (count != null) Text('$count', style: style),
-                if (trailing != null) trailing!,
+                ?trailing,
               ]),
             ),
           ),
@@ -114,7 +114,7 @@ class SectionBand extends StatelessWidget {
         child: Row(children: [
           Expanded(child: Text(title.toUpperCase(), style: style)),
           if (count != null) Text('$count', style: style),
-          if (trailing != null) trailing!,
+          ?trailing,
         ]),
       ),
     );

@@ -2991,7 +2991,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         height: 24,
         fit: BoxFit.cover,
         gaplessPlayback: true,
-        errorBuilder: (_, __, ___) => fallback,
+        errorBuilder: (_, _, _) => fallback,
       ),
     );
   }
@@ -3043,7 +3043,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     image: ResizeImage(provider, width: 1080),
                     fit: BoxFit.contain,
                     gaplessPlayback: true,
-                    errorBuilder: (_, __, ___) => placeholder,
+                    errorBuilder: (_, _, _) => placeholder,
                   ),
                 ),
         ),
@@ -3553,7 +3553,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
               ),
             ),
           ),
-          if (trailing != null) trailing,
+          ?trailing,
         ],
       ),
     );
@@ -4324,7 +4324,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                                   ref.watch(personPhotosProvider).value?[c.email.toLowerCase()]) ==
                               null
                           ? null
-                          : (_, __) {},
+                          : (_, _) {},
                       child: c.isGroup
                           ? Icon(AppIcons.groups, size: 16, color: avatarTones(context, Color(c.avatarColor)).letter)
                           : Text(

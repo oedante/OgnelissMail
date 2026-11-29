@@ -454,7 +454,7 @@ class HomeWidgetService {
         ],
       },
       // Погода (21.11.2026) — из прогноза «Моего дня», без сети.
-      if (weather != null) 'weather': weather,
+      'weather': ?weather,
       'updated': now.millisecondsSinceEpoch,
     };
   }
@@ -593,8 +593,8 @@ class HomeWidgetService {
     return {
       'title': suffix.isEmpty ? l10n.tr('mail') : '${l10n.tr('mail')} · $suffix',
       'lang': l10n.locale.languageCode,
-      if (upd != null) 'upd': upd,
-      if (staleAt != null) 'staleAt': staleAt,
+      'upd': ?upd,
+      'staleAt': ?staleAt,
       'updAt': l10n.tr('mailUpdatedAt'),
       'updOn': l10n.tr('mailUpdatedOn'),
       'updStale': l10n.tr('mailNotUpdatedSince'),

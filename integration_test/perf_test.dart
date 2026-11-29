@@ -104,7 +104,7 @@ class _MailPage extends StatelessWidget {
             textScale: textScale,
             pageColor: Colors.white,
             onShown: onShown,
-            onLink: (_, __) {},
+            onLink: (_, _) {},
           ),
         ),
       ),

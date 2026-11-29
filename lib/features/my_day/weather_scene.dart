@@ -128,7 +128,7 @@ class WeatherScene extends StatelessWidget {
                     filterQuality: FilterQuality.medium,
                     gaplessPlayback: true,
                     // Картинки нет (сборка без assets/weather) — без рисунка.
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
                 ),
               ),

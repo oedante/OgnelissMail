@@ -45,7 +45,7 @@ const _gatewayPage = '<html><body>Forbidden Forbidden Datetime: 25/Oct/2026:07:4
 
 void main() {
   setUp(() {
-    EasEngine.saveSession = (_, __) {};
+    EasEngine.saveSession = (_, _) {};
     EasEngine.loadSession = (email) => email == _email ? _session() : null;
   });
 

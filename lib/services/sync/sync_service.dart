@@ -2972,7 +2972,7 @@ class SyncService {
           'cached_at': now,
           if (full.attachments.isNotEmpty)
             'attachments_json': jsonEncode(full.attachments.map((a) => a.toMap()).toList()),
-          if (preview != null) 'body_preview': preview,
+          'body_preview': ?preview,
         };
         index.add((
           emailId: e.id,

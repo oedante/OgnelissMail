@@ -167,7 +167,7 @@ class BookingParser {
         final route = [_str(from?['name']), _str(to?['name'])].whereType<String>().join(' → ');
         return Booking(
           kind: train ? BookingKind.train : BookingKind.bus,
-          title: [if (vehicle != null) vehicle, if (route.isNotEmpty) route].join(' · '),
+          title: [?vehicle, if (route.isNotEmpty) route].join(' · '),
           start: _date(f['departureTime']),
           end: _date(f['arrivalTime']),
           location: _str(from?['name']),

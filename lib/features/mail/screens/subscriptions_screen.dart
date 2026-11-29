@@ -139,7 +139,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
           return ListView.separated(
             padding: const EdgeInsets.only(bottom: Space.xl),
             itemCount: list.length + 1,
-            separatorBuilder: (_, __) => const RowDivider(indent: 72),
+            separatorBuilder: (_, _) => const RowDivider(indent: 72),
             itemBuilder: (context, i) {
               if (i == 0) {
                 return Padding(

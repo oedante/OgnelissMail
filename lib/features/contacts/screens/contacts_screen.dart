@@ -241,7 +241,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     // Подписка на настройки модуля: при смене сортировки список перестроится.
     ref.watch(moduleSettingsProvider);
     // «Новый контакт» из центра нижней панели.
-    ref.listen<int>(contactsAddRequestProvider, (_, __) => _addContact(db));
+    ref.listen<int>(contactsAddRequestProvider, (_, _) => _addContact(db));
     // Закреплённые контакты (1.6.49+95) — вверху списка, без поиска.
     final pinKeys = ref.watch(pinnedContactsProvider);
     // VIP (звёздочка) — тоже в «Закреплённых» (1.8.12, замечание 31.10.2026).
@@ -1649,7 +1649,7 @@ class _ContactCard extends ConsumerWidget {
                     child: CircleAvatar(
                     radius: 44,
                     backgroundImage: photoImage(photo),
-                    onBackgroundImageError: (_, __) {},
+                    onBackgroundImageError: (_, _) {},
                   ))
                 : HeroEmailAvatar(
                     emailId: 'contact_card_${c.id}',

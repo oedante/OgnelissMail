@@ -105,9 +105,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     // Открытый экран — в строках журнала о медленных кадрах (2.7.2).
     observers: [JankMonitor.observer()],
     routes: [
-      GoRoute(path: '/splash', name: 'splash', builder: (_, __) => const SplashScreen()),
-      GoRoute(path: '/onboarding', name: 'onboarding', builder: (_, __) => const OnboardingScreen()),
-      GoRoute(path: '/license', name: 'license', builder: (_, __) => const LicenseAgreementScreen()),
+      GoRoute(path: '/splash', name: 'splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/onboarding', name: 'onboarding', builder: (_, _) => const OnboardingScreen()),
+      GoRoute(path: '/license', name: 'license', builder: (_, _) => const LicenseAgreementScreen()),
       GoRoute(path: '/login', name: 'login', builder: (_, state) =>
           LoginScreen(
             isAddMode: state.uri.queryParameters['mode'] == 'add',
@@ -122,7 +122,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/mail',
             name: 'mail',
-            builder: (_, __) => const MailListScreen(),
+            builder: (_, _) => const MailListScreen(),
             routes: [
               // Письмо из ленты — страницей MailOpenPage (1.9.x): с «Анимацией
               // открытия письма» портрет и тема летят из строки, письмо
@@ -180,20 +180,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          GoRoute(path: '/calendar', name: 'calendar', builder: (_, __) => const CalendarScreen()),
-          GoRoute(path: '/contacts', name: 'contacts', builder: (_, __) => const ContactsScreen()),
+          GoRoute(path: '/calendar', name: 'calendar', builder: (_, _) => const CalendarScreen()),
+          GoRoute(path: '/contacts', name: 'contacts', builder: (_, _) => const ContactsScreen()),
           GoRoute(path: '/tasks', name: 'tasks', builder: (_, st) => TasksScreen(
                 openTaskId: st.uri.queryParameters['task'],
                 openAccountId: st.uri.queryParameters['accountId'],
                 openNew: st.uri.queryParameters['new'] == '1',
                 openText: st.uri.queryParameters['text'],
               )),
-          GoRoute(path: '/notes', name: 'notes', builder: (_, __) => const NotesScreen()),
-          GoRoute(path: '/my-day', name: 'my-day', builder: (_, __) => const MyDayScreen()),
+          GoRoute(path: '/notes', name: 'notes', builder: (_, _) => const NotesScreen()),
+          GoRoute(path: '/my-day', name: 'my-day', builder: (_, _) => const MyDayScreen()),
           // «Сводка ящиков» (2.7.4): карточки ящиков; нажатие — ящик в ленте.
           GoRoute(
             path: '/accounts', name: 'accounts',
-            builder: (_, __) => const WideFrame(child: AccountsBoardScreen()),
+            builder: (_, _) => const WideFrame(child: AccountsBoardScreen()),
           ),
           // «Поручения» (2.2.0, решение владельца 09.11.2026) и «Вложения» —
           // внутри главного экрана: их можно поставить на нижнюю панель
@@ -202,17 +202,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           // /attachment-hub поверх любого экрана.
           GoRoute(
             path: '/assignments', name: 'assignments',
-            builder: (_, __) => const WideFrame(child: AssignmentsScreen()),
+            builder: (_, _) => const WideFrame(child: AssignmentsScreen()),
           ),
-          GoRoute(path: '/files', name: 'files', builder: (_, __) => const AttachmentHubScreen()),
+          GoRoute(path: '/files', name: 'files', builder: (_, _) => const AttachmentHubScreen()),
         ],
       ),
 
       // «Разобрать входящие» — непрочитанные по одному (поверх ленты).
-      GoRoute(path: '/triage', name: 'triage', builder: (_, __) => const TriageScreen()),
+      GoRoute(path: '/triage', name: 'triage', builder: (_, _) => const TriageScreen()),
 
       // «Исходящие» (21.11.2026): письма к отправке, как в Outlook.
-      GoRoute(path: '/outbox', name: 'outbox', builder: (_, __) => const WideFrame.wide(child: OutboxScreen())),
+      GoRoute(path: '/outbox', name: 'outbox', builder: (_, _) => const WideFrame.wide(child: OutboxScreen())),
 
       // Письмо отдельной страницей поверх любого экрана (1.8.13): из
       // уведомления, ярлыка, виджета и со страниц вне главного экрана
@@ -244,7 +244,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               opaque: false,
               transitionDuration: Duration.zero,
               reverseTransitionDuration: Duration.zero,
-              transitionsBuilder: (_, __, ___, child) => child,
+              transitionsBuilder: (_, _, _, child) => child,
               child: ComposeWindowLauncher(query: q),
             );
           }
@@ -408,7 +408,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           builder: (_, st) => WideFrame(child: ArchiveListScreen(folderId: int.tryParse(st.pathParameters['id'] ?? '')))),
       // Весь архив (1.8.14): все ящики, встречи, задачи и контакты — как
       // «Файлы» для вложений. В меню — только архив выбранного ящика.
-      GoRoute(path: '/archive', name: 'ogna-hub', builder: (_, __) => const WideFrame(child: ArchiveHubScreen())),
+      GoRoute(path: '/archive', name: 'ogna-hub', builder: (_, _) => const WideFrame(child: ArchiveHubScreen())),
       GoRoute(
           path: '/archive/search',
           name: 'ogna-search',
@@ -429,8 +429,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   accounts: archiveAccountsParam(st.uri.queryParameters['accounts'])))),
       GoRoute(path: '/settings/folder-sync', name: 'folderSync', pageBuilder: (_, st) => settingsRoutePage(st, FolderSyncSettingsScreen(accountId: st.uri.queryParameters['accountId']))),
       GoRoute(path: '/settings/conflicts', name: 'conflicts', pageBuilder: (_, st) => settingsRoutePage(st, const ConflictSettingsScreen())),
-      GoRoute(path: '/contacts/duplicates', name: 'contacts-duplicates', builder: (_, __) => const WideFrame(child: DuplicateContactsScreen())),
-      GoRoute(path: '/contacts/me', name: 'my-contact', builder: (_, __) => const WideFrame(child: MyContactScreen())),
+      GoRoute(path: '/contacts/duplicates', name: 'contacts-duplicates', builder: (_, _) => const WideFrame(child: DuplicateContactsScreen())),
+      GoRoute(path: '/contacts/me', name: 'my-contact', builder: (_, _) => const WideFrame(child: MyContactScreen())),
       GoRoute(path: '/settings/logs', name: 'log-viewer', pageBuilder: (_, st) => settingsRoutePage(st, const LogViewerScreen(), maxWidth: double.infinity)),
       GoRoute(path: '/settings/auto-reply', name: 'auto-reply', pageBuilder: (_, st) => settingsRoutePage(st, AutoReplyScreen(accountId: st.uri.queryParameters['accountId']))),
       GoRoute(path: '/settings/signatures', name: 'signatures-settings', pageBuilder: (_, st) => settingsRoutePage(st, SignaturesSettingsScreen(accountId: st.uri.queryParameters['accountId']))),
@@ -446,7 +446,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           pageBuilder: (_, s) => settingsRoutePage(s, PermissionsSettingsScreen(setup: s.uri.queryParameters['setup'] == '1'),
               split: s.uri.queryParameters['setup'] != '1')),
       // Первая настройка, шаг 2: календарь, контакты и папки ящика (1.6.12).
-      GoRoute(path: '/setup/mailbox', name: 'setup-mailbox', builder: (_, __) => const WideFrame(child: SetupMailboxScreen())),
+      GoRoute(path: '/setup/mailbox', name: 'setup-mailbox', builder: (_, _) => const WideFrame(child: SetupMailboxScreen())),
       GoRoute(path: '/settings/aliases', name: 'aliases-settings', pageBuilder: (_, st) => settingsRoutePage(st, const AliasesSettingsScreen())),
       GoRoute(path: '/settings/notifications', name: 'notifications-settings', pageBuilder: (_, st) => settingsRoutePage(st, const NotificationsSettingsScreen())),
       GoRoute(path: '/settings/automation', name: 'automation', pageBuilder: (_, st) => settingsRoutePage(st, const AutomationScreen())),

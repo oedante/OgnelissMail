@@ -129,7 +129,7 @@ class ErrorBanner extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (action != null) action,
+                    ?action,
                   ],
                 ),
               ),

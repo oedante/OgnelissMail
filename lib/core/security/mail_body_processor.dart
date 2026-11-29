@@ -161,7 +161,7 @@ class MailBodyProcessor {
   static Future<Map<String, String>> preheaderAll(Map<String, String> html) async {
     Map<String, String> run() => {
           for (final e in html.entries)
-            if (Preheader.of(e.value) case final p?) e.key: p,
+            e.key: ?Preheader.of(e.value),
         };
     if (html.isEmpty) return const {};
     if (kIsWeb) return run();

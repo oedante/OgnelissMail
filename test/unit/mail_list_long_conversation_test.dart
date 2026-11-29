@@ -65,7 +65,7 @@ void main() {
         ));
     final c = ProviderContainer();
     addTearDown(c.dispose);
-    final sub = c.listen(provider, (_, __) {});
+    final sub = c.listen(provider, (_, _) {});
     addTearDown(sub.close);
     Future<void> settle() async {
       for (var i = 0; i < 40; i++) {

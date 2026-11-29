@@ -35,7 +35,7 @@ class SyncProgressIndicator extends ConsumerWidget {
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: progress),
             duration: const Duration(milliseconds: 300),
-            builder: (_, value, __) => LinearProgressIndicator(
+            builder: (_, value, _) => LinearProgressIndicator(
               value: value > 0 ? value : null,
               minHeight: 2,
               backgroundColor: Colors.transparent,
@@ -56,7 +56,7 @@ class SyncProgressIndicator extends ConsumerWidget {
             tween: Tween(begin: 1.0, end: 0.0),
             duration: const Duration(seconds: 2),
             onEnd: () => ref.read(syncStatusProvider.notifier).state = SyncStatus.idle,
-            builder: (_, opacity, __) => Opacity(
+            builder: (_, opacity, _) => Opacity(
               opacity: opacity,
               child: Container(
                 height: 2,

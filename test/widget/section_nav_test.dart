@@ -24,10 +24,10 @@ void main() {
           ]),
         );
     final router = GoRouter(initialLocation: '/mail', routes: [
-      GoRoute(path: '/mail', builder: (_, __) => page('mail')),
-      GoRoute(path: '/calendar', builder: (_, __) => page('calendar', extras: true)),
-      GoRoute(path: '/assignments', builder: (_, __) => page('assignments', extras: true)),
-      GoRoute(path: '/compose', builder: (_, __) => const Scaffold(body: Text('РЕДАКТОР'))),
+      GoRoute(path: '/mail', builder: (_, _) => page('mail')),
+      GoRoute(path: '/calendar', builder: (_, _) => page('calendar', extras: true)),
+      GoRoute(path: '/assignments', builder: (_, _) => page('assignments', extras: true)),
+      GoRoute(path: '/compose', builder: (_, _) => const Scaffold(body: Text('РЕДАКТОР'))),
     ]);
     await tester.pumpWidget(ProviderScope(
       overrides: [

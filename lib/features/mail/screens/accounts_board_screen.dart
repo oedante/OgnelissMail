@@ -196,7 +196,7 @@ class _AccountCard extends ConsumerWidget {
     final chosen = ref.watch(boardFoldersProvider)[account.id] ?? const <String>[];
     final extra = [
       for (final id in chosen)
-        if (folders.where((f) => f.id == id && f.id != inbox?.id).firstOrNull case final f?) f,
+        ?folders.where((f) => f.id == id && f.id != inbox?.id).firstOrNull,
     ];
     final label = ref.watch(accountLabelsProvider)[account.id] ??
         (account.displayName.trim().isEmpty ? account.email : account.displayName.trim());

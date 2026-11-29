@@ -292,7 +292,7 @@ class SmartFoldersNotifier extends Notifier<List<SmartFolder>> {
       if (raw != null) {
         list = [
           for (final j in (jsonDecode(raw) as List))
-            if (SmartFolder.fromJson(j) case final f?) f,
+            ?SmartFolder.fromJson(j),
         ];
       }
     } catch (_) {}
@@ -447,7 +447,7 @@ List<String> smartViewAccounts(T Function<T>(ProviderListenable<T> provider) get
     final ids = get(accountsProvider.select((l) => [for (final a in l) if (a.isActive) a.id].join(',')));
     return ids.isEmpty ? const [] : ids.split(',');
   }
-  return [if (get(activeAccountProvider.select((a) => a?.id)) case final id?) id];
+  return [?get(activeAccountProvider.select((a) => a?.id))];
 }
 
 /// Непрочитанные в умной папке — число на её плитке. Условие «Мне»

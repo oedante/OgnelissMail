@@ -386,7 +386,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
       if (inWork > 0) l10n.tr('myDayInWorkCount').replaceAll('{n}', '$inWork'),
     ];
     // «К встрече»: ближайшая (или идущая) встреча в пределах двух часов.
-    final soon = [...live, if (next != null) next]
+    final soon = [...live, ?next]
         .where((x) => x.event != null && x.at!.difference(now) <= const Duration(hours: 2))
         .firstOrNull;
     final prepCount = soon == null ? 0 : (ref.watch(meetingPrepProvider(soon.event!)).value?.mails.length ?? 0);

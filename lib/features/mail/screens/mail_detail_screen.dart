@@ -1988,9 +1988,9 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             // строками над письмом они увеличивали его длину).
             Consumer(
               key: ValueKey('notices|${email.accountId}|${email.id}'),
-              builder: (_, r, __) => ListenableBuilder(
+              builder: (_, r, _) => ListenableBuilder(
                 listenable: _scale,
-                builder: (_, __) => MailNoticeBar(
+                builder: (_, _) => MailNoticeBar(
                   notices: _notices(r, email, settled: settled, mailControl: settings.mailControl),
                   // Планшет и компьютер — перенос строк, телефон — прокрутка вбок.
                   wrap: wide || widget.embedded,

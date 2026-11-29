@@ -9,6 +9,9 @@ analyzer:
     dead_code: warning
     unused_import: warning
     unused_local_variable: warning
+    # flutter_lints 6 (2.7.7): «<ящик>/<папка>» в комментариях — заготовки
+    # в тексте, а не HTML; документацию dartdoc приложение не собирает.
+    unintended_html_in_doc_comment: ignore
   exclude:
     - "**/*.g.dart"
     - "**/*.freezed.dart"

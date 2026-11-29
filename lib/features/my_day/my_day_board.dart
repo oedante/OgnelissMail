@@ -629,7 +629,7 @@ extension _MyDayBoard on _MyDayScreenState {
           _setBoardDragging(c.key);
         },
         onDragEnd: (_) => _setBoardDragging(null),
-        onDraggableCanceled: (_, __) => _setBoardDragging(null),
+        onDraggableCanceled: (_, _) => _setBoardDragging(null),
         child: MouseRegion(cursor: SystemMouseCursors.grab, child: handle),
       ),
     );

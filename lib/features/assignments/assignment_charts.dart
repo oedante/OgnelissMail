@@ -41,7 +41,7 @@ class ChartCard extends StatelessWidget {
             Expanded(
               child: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
             ),
-            if (trailing != null) trailing!,
+            ?trailing,
           ]),
           if (subtitle != null)
             Padding(

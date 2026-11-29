@@ -802,7 +802,7 @@ class MailDrawer extends ConsumerWidget {
     final account = ref.watch(activeAccountProvider);
     return foldersAsync.when(
       loading: () => const [Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: CircularProgressIndicator()))],
-      error: (_, __) => [Padding(padding: const EdgeInsets.all(Space.xl), child: Center(child: Text(l10n.tr('errorLoading'))))],
+      error: (_, _) => [Padding(padding: const EdgeInsets.all(Space.xl), child: Center(child: Text(l10n.tr('errorLoading'))))],
       data: (folders) {
         // Ящик только подключён — список папок ещё загружается (он первый
         // в очереди синхронизации): подсказка вместо пустоты.
@@ -1902,7 +1902,7 @@ class _FolderTile extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (extra != null) extra!,
+            ?extra,
             if (muted)
               Padding(
                 padding: const EdgeInsets.only(right: Space.xs),
@@ -2230,7 +2230,7 @@ class _DrawerBand extends StatelessWidget {
       expanded: !collapsed,
       child: InkWell(
         onTap: toggle,
-        child: _band(context, Row(mainAxisSize: MainAxisSize.min, children: [if (trailing case final t?) t, arrow])),
+        child: _band(context, Row(mainAxisSize: MainAxisSize.min, children: [?trailing, arrow])),
       ),
     );
   }

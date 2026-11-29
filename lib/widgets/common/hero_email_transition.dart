@@ -86,7 +86,7 @@ class HeroEmailAvatar extends ConsumerWidget {
               radius: radius,
               backgroundColor: color,
               backgroundImage: image,
-              onBackgroundImageError: (_, __) {},
+              onBackgroundImageError: (_, _) {},
             ),
           )
         : (authResults != null && email != null

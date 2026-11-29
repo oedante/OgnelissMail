@@ -17,10 +17,10 @@ class PaneNavigator extends StatefulWidget {
 
   /// Открыть страницу в панели: мягкое появление, как смена письма.
   static Future<T?> push<T>(BuildContext context, Widget page) => Navigator.of(context).push<T>(PageRouteBuilder<T>(
-        pageBuilder: (_, __, ___) => page,
+        pageBuilder: (_, _, _) => page,
         transitionDuration: const Duration(milliseconds: 150),
         reverseTransitionDuration: const Duration(milliseconds: 120),
-        transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
+        transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
       ));
 
   @override
@@ -45,7 +45,7 @@ class _PaneNavigatorState extends State<PaneNavigator> {
           })],
           onGenerateRoute: (settings) => PageRouteBuilder<void>(
             settings: settings,
-            pageBuilder: (_, __, ___) => widget.child,
+            pageBuilder: (_, _, _) => widget.child,
             transitionDuration: Duration.zero,
           ),
         ),

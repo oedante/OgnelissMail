@@ -204,7 +204,7 @@ class EventTile extends StatelessWidget {
                                   }
                                   return Text(
                                     [
-                                      if (organizer != null) organizer,
+                                      ?organizer,
                                       if (people.count > 0)
                                         l10n.plural('calAttendeesN', people.count),
                                     ].join(' · '),

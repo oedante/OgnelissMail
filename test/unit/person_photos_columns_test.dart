@@ -28,7 +28,7 @@ void main() {
       c.dispose();
       await db.close();
     });
-    final sub = c.listen(personPhotosProvider, (_, __) {});
+    final sub = c.listen(personPhotosProvider, (_, _) {});
     addTearDown(sub.close);
     final map = await c.read(personPhotosProvider.future);
     expect(map['boss@example.com'], 'data:image/png;base64,QkJC');

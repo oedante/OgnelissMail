@@ -453,7 +453,7 @@ class OfflineStoreService {
       final cols = <String, Map<String, Object?>>{};
       for (final r in rows) {
         final p = (r.bodyPreview ?? '').trim().isEmpty ? previewOf(plain[r.id]) : null;
-        cols[r.id] = {'loaded_level': _levelBody, if (p != null) 'body_preview': p};
+        cols[r.id] = {'loaded_level': _levelBody, 'body_preview': ?p};
       }
       await db.storeBodiesQuietly(account.id, cols);
       await _reindex(db, account.id, items, plain);

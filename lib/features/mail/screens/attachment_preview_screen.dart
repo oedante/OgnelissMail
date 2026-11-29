@@ -804,7 +804,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
               // мегабайт видеопамяти.
               child: Image(
                 image: limitDecode(FileImage(File(widget.items[i].filePath))),
-                errorBuilder: (_, e, __) =>
+                errorBuilder: (_, e, _) =>
                     _fallback(i, ru, l10n.tr('fileDamaged')),
               ),
             ),
@@ -999,7 +999,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
               if (p.logo != null) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(Space.xs),
-                  child: Image.memory(p.logo!, height: 32, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                  child: Image.memory(p.logo!, height: 32, errorBuilder: (_, _, _) => const SizedBox.shrink()),
                 ),
                 const SizedBox(width: Space.m),
               ],

@@ -475,7 +475,7 @@ void main() {
         ..close());
       Future<String> get() async {
         final hc = HttpClient()..findProxy = (_) => 'DIRECT';
-        installStrictPinning(hc, onBadCertificate: (_, __, ___) => true);
+        installStrictPinning(hc, onBadCertificate: (_, _, _) => true);
         try {
           final resp = await (await hc.getUrl(Uri.parse('https://localhost:${server.port}/EWS'))).close();
           return await resp.transform(utf8.decoder).join();

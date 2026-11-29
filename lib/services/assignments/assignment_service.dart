@@ -915,7 +915,7 @@ class AssignmentService {
     );
     await _send(account, st.executor,
         moreTo: st.co,
-        cc: [if (owner != null && owner.toLowerCase() != account.email.toLowerCase()) EmailAddress(email: owner), ...deputies, if (ctl != null) ctl, ...observers],
+        cc: [if (owner != null && owner.toLowerCase() != account.email.toLowerCase()) EmailAddress(email: owner), ...deputies, ?ctl, ...observers],
         // Этап — в беседе проекта (15.11.2026: «всё по поручению — в одной
         // теме, в том числе этапы»).
         subject: await _firstSubject(projectId, account.id) ??

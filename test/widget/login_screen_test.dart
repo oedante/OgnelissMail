@@ -369,8 +369,8 @@ void main() {
         routerConfig: GoRouter(routes: [
           GoRoute(
             path: '/',
-            builder: (_, __) => Consumer(
-              builder: (_, ref, __) =>
+            builder: (_, _) => Consumer(
+              builder: (_, ref, _) =>
                   ref.watch(accountsProvider).isEmpty ? const SizedBox() : const LoginScreen(reauthAccountId: 'ic'),
             ),
           ),

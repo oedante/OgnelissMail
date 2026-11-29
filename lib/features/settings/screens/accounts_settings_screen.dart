@@ -252,7 +252,7 @@ Future<void> manageAliases(BuildContext context, WidgetRef ref, AccountModel a) 
                     Expanded(
                       child: ValueListenableBuilder<String?>(
                         valueListenable: aliasError,
-                        builder: (_, err, __) => TextField(
+                        builder: (_, err, _) => TextField(
                           controller: ctrl,
                           keyboardType: TextInputType.emailAddress,
                           autocorrect: false,

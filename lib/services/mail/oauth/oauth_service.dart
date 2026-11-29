@@ -72,11 +72,10 @@ class OAuthService {
               'https://www.googleapis.com/auth/contacts.other.readonly',
             ],
           ],
-          preferEphemeralSession: false,
+          // Обычная (не «одноразовая») сессия: вход Google запоминается.
+          externalUserAgent: ExternalUserAgent.asWebAuthenticationSession,
         ),
       );
-
-      if (result == null) throw Exception('Google OAuth: cancelled');
 
       // Получаем email из userinfo
       final userInfo = await _getUserInfo('https://www.googleapis.com/oauth2/v3/userinfo', result.accessToken!);
@@ -88,6 +87,9 @@ class OAuthService {
         email: userInfo?['email'] as String?,
         displayName: userInfo?['name'] as String?,
       );
+    } on FlutterAppAuthUserCancelledException {
+      // flutter_appauth 12 (2.7.7): отмена входа — исключение, а не null.
+      throw Exception('Google OAuth: cancelled');
     } catch (e) {
       AppLogger.error('Google OAuth error', e);
       rethrow;
@@ -113,8 +115,6 @@ class OAuthService {
         ),
       );
 
-      if (result == null) throw Exception('Yandex OAuth: cancelled');
-
       final userInfo = await _getUserInfo('https://login.yandex.ru/info?format=json', result.accessToken!);
 
       return OAuthResult(
@@ -124,6 +124,9 @@ class OAuthService {
         email: userInfo?['default_email'] as String?,
         displayName: userInfo?['display_name'] as String?,
       );
+    } on FlutterAppAuthUserCancelledException {
+      // flutter_appauth 12 (2.7.7): отмена входа — исключение, а не null.
+      throw Exception('Yandex OAuth: cancelled');
     } catch (e) {
       AppLogger.error('Yandex OAuth error', e);
       rethrow;
@@ -147,8 +150,6 @@ class OAuthService {
         ),
       );
 
-      if (result == null) throw Exception('Yahoo OAuth: cancelled');
-
       final userInfo = await _getUserInfo('https://api.login.yahoo.com/openid/v1/userinfo', result.accessToken!);
 
       return OAuthResult(
@@ -158,6 +159,9 @@ class OAuthService {
         email: userInfo?['email'] as String?,
         displayName: userInfo?['name'] as String?,
       );
+    } on FlutterAppAuthUserCancelledException {
+      // flutter_appauth 12 (2.7.7): отмена входа — исключение, а не null.
+      throw Exception('Yahoo OAuth: cancelled');
     } catch (e) {
       AppLogger.error('Yahoo OAuth error', e);
       rethrow;
@@ -186,8 +190,6 @@ class OAuthService {
         ),
       );
 
-      if (result == null) throw Exception('Mail.ru OAuth: cancelled');
-
       // Новый адрес userinfo — POST с Bearer; прежний — GET ?access_token=.
       final userInfo = await _postUserInfo('https://oauth.mail.ru/api/v1/oidc/userinfo', result.accessToken!) ??
           await _getUserInfo('https://oauth.mail.ru/userinfo?access_token=${Uri.encodeQueryComponent(result.accessToken!)}', null);
@@ -199,6 +201,9 @@ class OAuthService {
         email: userInfo?['email'] as String?,
         displayName: userInfo?['name'] as String?,
       );
+    } on FlutterAppAuthUserCancelledException {
+      // flutter_appauth 12 (2.7.7): отмена входа — исключение, а не null.
+      throw Exception('Mail.ru OAuth: cancelled');
     } catch (e) {
       AppLogger.error('Mail.ru OAuth error', e);
       rethrow;

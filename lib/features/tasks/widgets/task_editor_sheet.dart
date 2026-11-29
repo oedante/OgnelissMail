@@ -545,7 +545,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
             padding: const EdgeInsets.symmetric(horizontal: Space.xs),
             child: ValueListenableBuilder<TextEditingValue>(
               valueListenable: _subCtrl,
-              builder: (_, v, __) => TextField(
+              builder: (_, v, _) => TextField(
                 controller: _subCtrl,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.done,

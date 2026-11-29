@@ -118,7 +118,7 @@ class TrustedCaStore {
     if (text == null || text.trim().isEmpty) return const [];
     return [
       for (final m in RegExp(r'-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----').allMatches(text))
-        if (parse(utf8.encode(m.group(0)!)) case final c?) c,
+        ?parse(utf8.encode(m.group(0)!)),
     ];
   }
 
@@ -192,7 +192,7 @@ class TrustedCaStore {
       final at = a.email.lastIndexOf('@');
       final domain = at > 0 ? a.email.substring(at + 1).toLowerCase().trim() : null;
       map[a.id] = (
-        hosts: {for (final h in a.hosts) if (_hostOf(h) case final x?) x},
+        hosts: {for (final h in a.hosts) ?_hostOf(h)},
         domain: (domain == null || domain.isEmpty) ? null : domain,
       );
     }
@@ -280,7 +280,7 @@ class TrustedCaStore {
     await s._loadBundled();
     s._imported = [
       for (final pem in prefs.getStringList(_kImported) ?? const <String>[])
-        if (parse(utf8.encode(pem)) case final c?) c,
+        ?parse(utf8.encode(pem)),
     ];
     if (s.deviceEnabled) await s._loadDevice();
     s._applyToDart();
@@ -313,7 +313,7 @@ class TrustedCaStore {
       final list = await _native.invokeListMethod<Uint8List>('deviceUserCas') ?? const [];
       _device = [
         for (final der in list)
-          if (parse(der) case final c?) c,
+          ?parse(der),
       ];
       if (_device.isNotEmpty) {
         AppLogger.info('ЦС, установленные на устройство: ${_device.length}');

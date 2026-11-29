@@ -60,7 +60,7 @@ OfficeSheetsDoc _xlsx(String sheetXml, {String? sst, String lang = 'ru'}) => Xls
       'xl/workbook.xml': _wb,
       'xl/_rels/workbook.xml.rels': _wbRels,
       'xl/worksheets/sheet1.xml': sheetXml,
-      if (sst != null) 'xl/sharedStrings.xml': sst,
+      'xl/sharedStrings.xml': ?sst,
     }),
   ),
   lang: lang,
@@ -91,7 +91,7 @@ Uint8List _odsBytes(
       '<?xml version="1.0"?><office:document-content $_odsNs><office:automatic-styles>$styles'
       '</office:automatic-styles><office:body><office:spreadsheet>$body</office:spreadsheet></office:body>'
       '</office:document-content>',
-  if (settings != null) 'settings.xml': settings,
+  'settings.xml': ?settings,
 });
 
 OfficeSheetsDoc _ods(String body, {String styles = '', String? settings}) => OdsReader.read(

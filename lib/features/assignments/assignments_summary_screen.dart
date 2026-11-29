@@ -57,7 +57,7 @@ Future<void> sendAssignmentReport(
     'subject': '$title — ${DateFormat('d MMM yyyy', l10n.localeCode).format(now)}',
     'body': assignmentReportText(l10n: l10n, title: title, stats: stats),
     'attachments': file.path,
-    if (accountId != null) 'accountId': accountId,
+    'accountId': ?accountId,
   }).toString()));
 }
 

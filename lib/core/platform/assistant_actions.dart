@@ -113,9 +113,9 @@ class AssistantAction {
             queryParameters: accountId == null && to == null && subject == null
                 ? null
                 : {
-                    if (accountId != null) 'accountId': accountId,
-                    if (to != null) 'to': to!,
-                    if (subject != null) 'subject': subject!,
+                    'accountId': ?accountId,
+                    'to': ?to,
+                    'subject': ?subject,
                   },
           ).toString(),
           push: true,
@@ -143,8 +143,8 @@ class AssistantAction {
             path: '/tasks',
             queryParameters: {
               'new': '1',
-              if (accountId != null) 'accountId': accountId,
-              if (text != null) 'text': text!,
+              'accountId': ?accountId,
+              'text': ?text,
             },
           ).toString(),
         );

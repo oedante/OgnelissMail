@@ -233,7 +233,7 @@ class _SmartFolderEditScreenState extends ConsumerState<SmartFolderEditScreen> {
     final categories = <String>{
       ...ref.watch(categoriesProvider),
       for (final c in CategoryColors.serverList) c.name,
-      if (_category != null) _category!,
+      ?_category,
     }.toList();
     final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context));
 

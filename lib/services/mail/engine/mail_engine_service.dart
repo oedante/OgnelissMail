@@ -892,7 +892,7 @@ class MailEngineService {
               organizerEmail: it.f('Organizer_Email'),
               // Категория Outlook → цвет события (стандартные — по цвету в
               // названии, свои — постоянный цвет палитры).
-              colorValue: CategoryColors.valueOf([if (it.f('Category') case final c?) c]),
+              colorValue: CategoryColors.valueOf([?it.f('Category')]),
               attendees: [
                 for (final a in it.attendees)
                   if ((a['Email'] ?? '').isNotEmpty)
@@ -1266,7 +1266,7 @@ class MailEngineService {
         // Цвет — стандартной категорией Outlook (1.6.4). Важности у встреч в
         // ActiveSync нет (MS-ASCAL) — она уходит только через EWS.
         // Без Categories в изменении сервер оставляет прежние.
-        categories: !isNew && keepCategories ? null : [if (category != null) category],
+        categories: !isNew && keepCategories ? null : [?category],
         // Участников и повторение передаём только при создании: у существующей
         // встречи они «призрачные» (Supported) и сохраняются сервером сами.
         attendees: isNew
@@ -2360,7 +2360,7 @@ class MailEngineService {
       final photo = await _selfHiResPhoto(account);
       final card = <String, String>{
         'name': mine.displayName,
-        if (photo != null) 'photo': photo,
+        'photo': ?photo,
         if ((mine.jobTitle ?? '').isNotEmpty) 'title': mine.jobTitle!,
         if ((mine.company ?? '').isNotEmpty) 'company': mine.company!,
         if (unit.isNotEmpty) 'office': unit,

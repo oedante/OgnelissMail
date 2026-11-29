@@ -63,7 +63,7 @@ class NativeAndroidHttpClient extends http.BaseClient {
     try {
       res = await _ch.invokeMapMethod<String, dynamic>('send', {
         'method': request.method,
-        if (alias != null) 'clientAlias': alias,
+        'clientAlias': ?alias,
         'url': request.url.toString(),
         'headers': Map<String, String>.from(request.headers),
         'body': body,

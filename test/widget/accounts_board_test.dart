@@ -73,8 +73,8 @@ void main() {
     });
 
     final router = GoRouter(initialLocation: '/accounts', routes: [
-      GoRoute(path: '/accounts', builder: (_, __) => const AccountsBoardScreen()),
-      GoRoute(path: '/mail', builder: (_, __) => const Scaffold(body: Text('ЛЕНТА'))),
+      GoRoute(path: '/accounts', builder: (_, _) => const AccountsBoardScreen()),
+      GoRoute(path: '/mail', builder: (_, _) => const Scaffold(body: Text('ЛЕНТА'))),
     ]);
     final container = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
@@ -164,9 +164,9 @@ void main() {
       }
     });
     final router = GoRouter(initialLocation: '/my-day', routes: [
-      GoRoute(path: '/my-day', builder: (_, __) => const Scaffold(bottomNavigationBar: AccountsStrip())),
-      GoRoute(path: '/mail', builder: (_, __) => const Scaffold(body: Text('ЛЕНТА'))),
-      GoRoute(path: '/accounts', builder: (_, __) => const Scaffold(body: Text('СВОДКА'))),
+      GoRoute(path: '/my-day', builder: (_, _) => const Scaffold(bottomNavigationBar: AccountsStrip())),
+      GoRoute(path: '/mail', builder: (_, _) => const Scaffold(body: Text('ЛЕНТА'))),
+      GoRoute(path: '/accounts', builder: (_, _) => const Scaffold(body: Text('СВОДКА'))),
     ]);
     final container = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),

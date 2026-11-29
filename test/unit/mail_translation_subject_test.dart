@@ -26,7 +26,7 @@ final _mail = EmailModel(
 );
 
 Future<(MailTranslationController, BuildContext)> _pump(WidgetTester t, String? mode) async {
-  SharedPreferences.setMockInitialValues({'s_locale': 'ru', if (mode != null) 'tr_read_mode': mode});
+  SharedPreferences.setMockInitialValues({'s_locale': 'ru', 'tr_read_mode': ?mode});
   final prefs = await SharedPreferences.getInstance();
   late MailTranslationController c;
   late BuildContext ctx;

@@ -871,9 +871,21 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
       state = state.copyWith(status: AuthStatus.connecting);
 
-      final authenticated = await _localAuth.authenticate(
-        localizedReason: _l10n().tr('authBioReason'),
-      ).timeout(const Duration(seconds: 30), onTimeout: () => false);
+      bool authenticated;
+      try {
+        authenticated = await _localAuth.authenticate(
+          localizedReason: _l10n().tr('authBioReason'),
+        ).timeout(const Duration(seconds: 30), onTimeout: () => false);
+      } on LocalAuthException catch (e) {
+        // local_auth 3 (2.7.7): отмена и тайм-аут — исключение, а не false;
+        // для человека это по-прежнему «не подтверждено», а не сбой.
+        if (e.code != LocalAuthExceptionCode.userCanceled &&
+            e.code != LocalAuthExceptionCode.systemCanceled &&
+            e.code != LocalAuthExceptionCode.timeout) {
+          rethrow;
+        }
+        authenticated = false;
+      }
 
       if (!authenticated) {
         state = state.copyWith(status: AuthStatus.error, errorMessage: _l10n().tr('authBioRejected'));

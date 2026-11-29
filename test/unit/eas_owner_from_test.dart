@@ -75,7 +75,7 @@ String _fromOf(http.Request req) {
 void main() {
   setUp(() {
     EasEngine.debugResetOwnerFrom();
-    EasEngine.saveSession = (_, __) {};
+    EasEngine.saveSession = (_, _) {};
     EasEngine.loadSession = (email) => email == _email ? _session() : null;
   });
 

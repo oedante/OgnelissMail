@@ -254,7 +254,7 @@ class _ScheduledSheet extends ConsumerWidget {
               shrinkWrap: true,
               padding: const EdgeInsets.only(bottom: Space.l),
               itemCount: list.length,
-              separatorBuilder: (_, __) => const RowDivider(indent: Space.l + Sizes.icon + Space.l),
+              separatorBuilder: (_, _) => const RowDivider(indent: Space.l + Sizes.icon + Space.l),
               itemBuilder: (context, i) {
                 final s = list[i];
                 final box = many ? accounts.where((a) => a.id == s.accountId).firstOrNull?.email : null;
@@ -272,7 +272,7 @@ class _ScheduledSheet extends ConsumerWidget {
                             [
                               l10n.tr('myDayDeferredSends').replaceAll('{when}', laterWhenLabel(s.at, l10n)),
                               if (s.who.isNotEmpty) '${l10n.tr('to')}: ${s.who}',
-                              if (box != null) box,
+                              ?box,
                             ].join(' · '),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,

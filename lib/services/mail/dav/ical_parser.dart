@@ -681,7 +681,7 @@ class ICalPatch {
   /// отрицательных.
   static List<int> alarmList(int? first, List<int> more) {
     final out = <int>[];
-    for (final m in [if (first != null) first, ...more]) {
+    for (final m in [?first, ...more]) {
       if (m >= 0 && !out.contains(m)) out.add(m);
     }
     return out;

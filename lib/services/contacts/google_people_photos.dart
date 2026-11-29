@@ -79,7 +79,7 @@ class GooglePeoplePhotos {
             param: 'emailAddresses,photos',
             'pageSize': '1000',
             if (sources.isNotEmpty) 'sources': sources,
-            if (page != null) 'pageToken': page,
+            'pageToken': ?page,
           });
           final r = await c.get(uri, headers: {'Authorization': authorization}).timeout(const Duration(seconds: 20));
           if (r.statusCode == 401 || r.statusCode == 403) {

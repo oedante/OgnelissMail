@@ -40,7 +40,7 @@ String composeWindowTitle(AppLocalizations l10n, Map<String, String> q) {
 GoRouter composeWindowRouter(Map<String, String> query) => GoRouter(
       initialLocation: '/',
       routes: [
-        GoRoute(path: '/', builder: (_, __) => ComposeWindowHome(query: query)),
+        GoRoute(path: '/', builder: (_, _) => ComposeWindowHome(query: query)),
         GoRoute(
           path: '/compose',
           pageBuilder: (_, st) => NoTransitionPage<void>(

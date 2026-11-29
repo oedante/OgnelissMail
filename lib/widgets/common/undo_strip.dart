@@ -64,7 +64,7 @@ class FloatingStripSwitcher extends StatelessWidget {
       ),
       layoutBuilder: (current, previous) => Stack(
         alignment: Alignment.bottomCenter,
-        children: [...previous, if (current != null) current],
+        children: [...previous, ?current],
       ),
       child: child ?? const SizedBox(key: ValueKey('none'), width: double.infinity),
     );

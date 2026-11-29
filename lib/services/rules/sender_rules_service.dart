@@ -122,7 +122,7 @@ class SenderRulesNotifier extends StateNotifier<List<SenderRule>> {
       if (raw == null) return const [];
       return [
         for (final m in jsonDecode(raw) as List)
-          if (SenderRule.fromJson(Map<String, dynamic>.from(m as Map)) case final r?) r,
+          ?SenderRule.fromJson(Map<String, dynamic>.from(m as Map)),
       ];
     } catch (e) {
       AppLogger.warning('Правила отправителей: не прочитаны ($e)');

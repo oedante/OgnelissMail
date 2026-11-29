@@ -11,6 +11,29 @@
 
 ## Сделано в 2.7.6
 
+- **Умные папки** (просьба владельца 29.11.2026: «умная папка поиска, которая
+  не уходит на сервер, с фильтрами — подход популярен в Gmail и Outlook»).
+  Раздел «Умные папки» в боковом меню — между «Папками» и «Избранным». Папка
+  — это отбор писем по условиям, только на этом устройстве: письма остаются
+  в своих папках, не копируются, не считаются дважды и не дают лишних
+  уведомлений; работает для всех ящиков (Exchange, IMAP, Gmail и др.).
+  Условия — те же, что у фильтров ленты (непрочитанные, с флажком, мне
+  лично, упоминания, с вложениями, VIP, на контроле, позже), а также
+  категория, отправитель (имя, адрес или домен; несколько — через
+  запятую), слова (в теме, тексте и вложениях — без учёта регистра), период
+  и ящики; все условия — вместе. Готовые папки: «Непрочитанные», «С
+  флажком», «Мне лично» (включены), «С вложениями», «Непрочитанные за
+  неделю», «Упоминания» (выключены). Любую папку — и свою — можно выключить:
+  она пропадает из меню, как папка в «Синхронизации папок». «Настроить» у
+  раздела — список с выключателями, порядок перетаскиванием, создание и
+  правка; удержание папки в меню — изменить или скрыть. В «⋮» ленты —
+  «Сохранить как умную папку»: текущий фильтр, категория или поиск
+  становятся папкой. У папки — число непрочитанных; «Назад» — из папки в
+  ленту по умолчанию.
+- **«Папки» и «Умные папки» в меню сворачиваются** касанием подписи (просьба
+  владельца: свернуть папки и пользоваться только умными).
+- Отбор ленты по категории Exchange (не тегу на телефоне) показывал не все
+  письма: в SQL категория находилась, а при точной проверке отсекалась.
 - **Погода в «Моём дне» — рисунки владельца** (просьба владельца 29.11.2026:
   «мне не нравится погода»). Вместо рисунка кодом — картинки, нарисованные
   владельцем, нарезанные с прозрачным фоном (`assets/weather/`, около 390 КБ):
@@ -172,7 +195,8 @@
 
 ## Кратко (RU / EN)
 
-**RU.** @-упоминания с подсказками из контактов и адресной книги; категории
+**RU.** Умные папки — свои отборы писем в меню, только на устройстве;
+@-упоминания с подсказками из контактов и адресной книги; категории
 с цветами, как в Outlook: в ленте, при написании письма, сразу для
 нескольких писем, цвет уходит в Outlook, у встреч — на языке ящика; флажок и срок
 одной кнопкой; новые рисунки погоды в «Моём дне»; вложения — по лимиту
@@ -181,7 +205,8 @@
 настройке; на iPhone — фото из галереи; исправления дат флажков и
 группировки задач.
 
-**EN.** @mentions with suggestions from contacts and the company directory;
+**EN.** Smart folders — your own email filters in the menu, kept on the
+device; @mentions with suggestions from contacts and the company directory;
 colour categories like in Outlook: in the list, while writing, for several
 emails at once, colours synced to Outlook, meeting categories in the mailbox
 language;
@@ -193,10 +218,11 @@ fixes for flag dates and task grouping.
 
 ## Google Play — короткий текст (27 языков)
 
-Самый длинный — 433 знаков (fr-FR; предел — 500).
+Самый длинный — 492 знаков (fr-FR; предел — 500).
 
 ```
 <ru-RU>
+• Умные папки: свои отборы писем прямо в меню
 • @-упоминания: подсказки из контактов и адресной книги организации
 • Категории с цветами, как в Outlook: в ленте, при написании, сразу для нескольких писем
 • Флажок и срок — одной кнопкой
@@ -206,6 +232,7 @@ fixes for flag dates and task grouping.
 • Вложения — по лимиту вашего сервера
 </ru-RU>
 <en-US>
+• Smart folders: your own email filters right in the menu
 • @mentions with suggestions from contacts and the company directory
 • Colour categories like in Outlook: in the list, while writing, for several emails at once
 • Flag and due date in one button
@@ -215,6 +242,7 @@ fixes for flag dates and task grouping.
 • Attachments limited only by your server
 </en-US>
 <de-DE>
+• Intelligente Ordner: eigene E-Mail-Filter direkt im Menü
 • @-Erwähnungen mit Vorschlägen aus Kontakten und dem Firmenverzeichnis
 • Farbkategorien wie in Outlook: in der Liste, beim Schreiben, für mehrere E-Mails
 • Flagge und Fälligkeit mit einer Taste
@@ -224,6 +252,7 @@ fixes for flag dates and task grouping.
 • Anhänge nur durch Ihren Server begrenzt
 </de-DE>
 <fr-FR>
+• Dossiers intelligents : vos propres filtres dans le menu
 • Mentions @ : suggestions des contacts et de l’annuaire de l’entreprise
 • Catégories de couleur comme dans Outlook : dans la liste, à la rédaction, en lot
 • Indicateur et échéance en un seul bouton
@@ -233,6 +262,7 @@ fixes for flag dates and task grouping.
 • Pièces jointes limitées seulement par votre serveur
 </fr-FR>
 <ar>
+• المجلدات الذكية: عوامل تصفية خاصة بك في القائمة
 • الإشارات @: اقتراحات من جهات الاتصال ودليل المؤسسة
 • فئات ملونة كما في Outlook: في القائمة وعند الكتابة ولعدة رسائل معًا
 • العلم وتاريخ الاستحقاق بزر واحد
@@ -242,6 +272,7 @@ fixes for flag dates and task grouping.
 • المرفقات محدودة بخادمك فقط
 </ar>
 <hu-HU>
+• Intelligens mappák: saját levélszűrők a menüben
 • @-említések: javaslatok a névjegyekből és a céges címjegyzékből
 • Színes kategóriák, mint az Outlookban: a listában, íráskor, több levélre is
 • Zászló és határidő egy gombbal
@@ -251,6 +282,7 @@ fixes for flag dates and task grouping.
 • A mellékletek korlátja csak a szerveré
 </hu-HU>
 <vi>
+• Thư mục thông minh: bộ lọc email của riêng bạn ngay trong menu
 • Nhắc tên @: gợi ý từ danh bạ và danh bạ công ty
 • Danh mục màu như Outlook: trong danh sách, khi soạn, cho nhiều thư cùng lúc
 • Cờ và hạn chót trong một nút
@@ -260,6 +292,7 @@ fixes for flag dates and task grouping.
 • Tệp đính kèm chỉ giới hạn theo máy chủ của bạn
 </vi>
 <da-DK>
+• Smarte mapper: dine egne mailfiltre direkte i menuen
 • @-omtaler: forslag fra kontakter og firmaets adressebog
 • Farvekategorier som i Outlook: i listen, når du skriver, for flere mails på én gang
 • Flag og forfaldsdato med én knap
@@ -269,6 +302,7 @@ fixes for flag dates and task grouping.
 • Vedhæftninger begrænses kun af din server
 </da-DK>
 <iw-IL>
+• תיקיות חכמות: מסננים משלך ישירות בתפריט
 • אזכורים עם @: הצעות מאנשי הקשר ומספר הכתובות של הארגון
 • קטגוריות צבעוניות כמו ב-Outlook: ברשימה, בכתיבה, לכמה הודעות בבת אחת
 • דגל ותאריך יעד בכפתור אחד
@@ -278,6 +312,7 @@ fixes for flag dates and task grouping.
 • קבצים מצורפים מוגבלים רק לפי השרת שלכם
 </iw-IL>
 <id>
+• Folder pintar: filter email Anda sendiri langsung di menu
 • Sebutan @: saran dari kontak dan direktori perusahaan
 • Kategori berwarna seperti Outlook: di daftar, saat menulis, untuk beberapa email sekaligus
 • Bendera dan tenggat dalam satu tombol
@@ -287,6 +322,7 @@ fixes for flag dates and task grouping.
 • Lampiran hanya dibatasi oleh server Anda
 </id>
 <es-ES>
+• Carpetas inteligentes: tus propios filtros en el menú
 • Menciones con @: sugerencias de contactos y del directorio de la empresa
 • Categorías de color como en Outlook: en la lista, al escribir, en varios correos a la vez
 • Marca y vencimiento en un solo botón
@@ -296,6 +332,7 @@ fixes for flag dates and task grouping.
 • Adjuntos limitados solo por tu servidor
 </es-ES>
 <it-IT>
+• Cartelle smart: i tuoi filtri email direttamente nel menu
 • Menzioni @: suggerimenti da contatti e rubrica aziendale
 • Categorie a colori come in Outlook: nell’elenco, mentre scrivi, su più email insieme
 • Contrassegno e scadenza in un solo pulsante
@@ -305,6 +342,7 @@ fixes for flag dates and task grouping.
 • Allegati limitati solo dal tuo server
 </it-IT>
 <zh-CN>
+• 智能文件夹：在菜单中使用自定义邮件筛选
 • @提及：从联系人和公司通讯录中给出建议
 • 与 Outlook 一致的彩色类别：在列表中、写邮件时，也可一次用于多封邮件
 • 旗标与截止日期合为一个按钮
@@ -314,6 +352,7 @@ fixes for flag dates and task grouping.
 • 附件大小仅受您的服务器限制
 </zh-CN>
 <ko-KR>
+• 스마트 폴더: 메뉴에서 바로 쓰는 나만의 메일 필터
 • @멘션: 연락처와 회사 주소록에서 추천
 • Outlook과 같은 색상 범주: 목록, 작성 중, 여러 메일에 한 번에
 • 플래그와 기한을 버튼 하나로
@@ -323,6 +362,7 @@ fixes for flag dates and task grouping.
 • 첨부 파일은 서버 한도만 적용
 </ko-KR>
 <nl-NL>
+• Slimme mappen: je eigen e-mailfilters direct in het menu
 • @-vermeldingen: suggesties uit contacten en het bedrijfsadresboek
 • Kleurcategorieën zoals in Outlook: in de lijst, tijdens het schrijven, voor meerdere mails
 • Vlag en vervaldatum in één knop
@@ -332,6 +372,7 @@ fixes for flag dates and task grouping.
 • Bijlagen alleen beperkt door je server
 </nl-NL>
 <no-NO>
+• Smarte mapper: egne e-postfiltre rett i menyen
 • @-omtaler: forslag fra kontakter og firmaets adressebok
 • Fargekategorier som i Outlook: i listen, når du skriver, for flere e-poster samtidig
 • Flagg og forfallsdato med én knapp
@@ -341,6 +382,7 @@ fixes for flag dates and task grouping.
 • Vedlegg begrenses bare av serveren din
 </no-NO>
 <pl-PL>
+• Inteligentne foldery: własne filtry poczty w menu
 • Wzmianki @: podpowiedzi z kontaktów i książki adresowej firmy
 • Kolorowe kategorie jak w Outlooku: na liście, przy pisaniu, dla wielu wiadomości naraz
 • Flaga i termin jednym przyciskiem
@@ -350,6 +392,7 @@ fixes for flag dates and task grouping.
 • Załączniki ogranicza tylko Twój serwer
 </pl-PL>
 <pt-BR>
+• Pastas inteligentes: seus próprios filtros direto no menu
 • Menções com @: sugestões dos contatos e do diretório da empresa
 • Categorias coloridas como no Outlook: na lista, ao escrever, em vários e-mails
 • Sinalizador e prazo em um só botão
@@ -359,6 +402,7 @@ fixes for flag dates and task grouping.
 • Anexos limitados apenas pelo seu servidor
 </pt-BR>
 <ro>
+• Dosare inteligente: propriile filtre de e-mail în meniu
 • Mențiuni @: sugestii din contacte și agenda companiei
 • Categorii colorate ca în Outlook: în listă, la scriere, pentru mai multe mesaje
 • Steag și termen într-un singur buton
@@ -368,6 +412,7 @@ fixes for flag dates and task grouping.
 • Atașamente limitate doar de serverul dvs.
 </ro>
 <sk>
+• Inteligentné priečinky: vlastné filtre pošty priamo v ponuke
 • Zmienky @: návrhy z kontaktov a firemného adresára
 • Farebné kategórie ako v Outlooku: v zozname, pri písaní, pre viac správ naraz
 • Príznak a termín jedným tlačidlom
@@ -377,6 +422,7 @@ fixes for flag dates and task grouping.
 • Prílohy obmedzuje len váš server
 </sk>
 <th>
+• โฟลเดอร์อัจฉริยะ: ตัวกรองอีเมลของคุณเองในเมนู
 • กล่าวถึงด้วย @: คำแนะนำจากรายชื่อติดต่อและสมุดที่อยู่ขององค์กร
 • หมวดหมู่สีแบบ Outlook: ในรายการ ขณะเขียน และกับหลายอีเมลพร้อมกัน
 • ธงและวันครบกำหนดในปุ่มเดียว
@@ -386,6 +432,7 @@ fixes for flag dates and task grouping.
 • ไฟล์แนบจำกัดตามเซิร์ฟเวอร์ของคุณเท่านั้น
 </th>
 <tr-TR>
+• Akıllı klasörler: menüde kendi e-posta filtreleriniz
 • @ bahsetme: kişilerden ve şirket rehberinden öneriler
 • Outlook'taki gibi renkli kategoriler: listede, yazarken, birden çok e-postada
 • Bayrak ve son tarih tek düğmede
@@ -395,6 +442,7 @@ fixes for flag dates and task grouping.
 • Ekler yalnızca sunucunuzun sınırına bağlı
 </tr-TR>
 <fi-FI>
+• Älykansiot: omat sähköpostisuodattimet suoraan valikossa
 • @-maininnat: ehdotukset yhteystiedoista ja yrityksen osoitteistosta
 • Väriluokat kuten Outlookissa: listassa, kirjoittaessa, useaan viestiin kerralla
 • Lippu ja määräpäivä yhdellä painikkeella
@@ -404,6 +452,7 @@ fixes for flag dates and task grouping.
 • Liitteitä rajoittaa vain palvelimesi
 </fi-FI>
 <hi-IN>
+• स्मार्ट फ़ोल्डर: मेनू में ही अपने ईमेल फ़िल्टर
 • @ उल्लेख: संपर्कों और कंपनी निर्देशिका से सुझाव
 • Outlook जैसी रंगीन श्रेणियाँ: सूची में, लिखते समय, कई ईमेल पर एक साथ
 • फ़्लैग और नियत तारीख एक ही बटन में
@@ -413,6 +462,7 @@ fixes for flag dates and task grouping.
 • अटैचमेंट की सीमा अब सिर्फ़ आपके सर्वर की
 </hi-IN>
 <cs-CZ>
+• Chytré složky: vlastní filtry pošty přímo v nabídce
 • Zmínky @: návrhy z kontaktů a firemního adresáře
 • Barevné kategorie jako v Outlooku: v seznamu, při psaní, pro více zpráv najednou
 • Příznak a termín jedním tlačítkem
@@ -422,6 +472,7 @@ fixes for flag dates and task grouping.
 • Přílohy omezuje jen váš server
 </cs-CZ>
 <sv-SE>
+• Smarta mappar: egna mejlfilter direkt i menyn
 • @-omnämnanden: förslag från kontakter och företagets adressbok
 • Färgkategorier som i Outlook: i listan, när du skriver, för flera mejl på en gång
 • Flagga och förfallodatum med en knapp
@@ -431,6 +482,7 @@ fixes for flag dates and task grouping.
 • Bilagor begränsas bara av din server
 </sv-SE>
 <ja-JP>
+• スマートフォルダ：メニューから使える自分だけのメール絞り込み
 • @メンション：連絡先と社内アドレス帳から候補を表示
 • Outlook と同じ色分類：一覧、作成中、複数のメールにまとめて
 • フラグと期限を 1 つのボタンで
@@ -445,6 +497,7 @@ fixes for flag dates and task grouping.
 
 ```
 <ru-RU>
+• Умные папки: свои отборы писем прямо в меню
 • @-упоминания: подсказки из контактов и адресной книги организации
 • Категории с цветами, как в Outlook: в ленте, при написании, сразу для нескольких писем
 • Флажок и срок — одной кнопкой
@@ -454,6 +507,7 @@ fixes for flag dates and task grouping.
 • Вложения — по лимиту вашего сервера
 </ru-RU>
 <en-US>
+• Smart folders: your own email filters right in the menu
 • @mentions with suggestions from contacts and the company directory
 • Colour categories like in Outlook: in the list, while writing, for several emails at once
 • Flag and due date in one button
@@ -463,6 +517,7 @@ fixes for flag dates and task grouping.
 • Attachments limited only by your server
 </en-US>
 <de-DE>
+• Intelligente Ordner: eigene E-Mail-Filter direkt im Menü
 • @-Erwähnungen mit Vorschlägen aus Kontakten und dem Firmenverzeichnis
 • Farbkategorien wie in Outlook: in der Liste, beim Schreiben, für mehrere E-Mails
 • Flagge und Fälligkeit mit einer Taste
@@ -472,6 +527,7 @@ fixes for flag dates and task grouping.
 • Anhänge nur durch Ihren Server begrenzt
 </de-DE>
 <fr-FR>
+• Dossiers intelligents : vos propres filtres dans le menu
 • Mentions @ : suggestions des contacts et de l’annuaire de l’entreprise
 • Catégories de couleur comme dans Outlook : dans la liste, à la rédaction, en lot
 • Indicateur et échéance en un seul bouton

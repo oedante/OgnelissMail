@@ -91,6 +91,8 @@ import 'package:drift/drift.dart' show BooleanExpressionOperators;
 import '../../tasks/widgets/task_editor_sheet.dart' show showTaskEditorForEmail;
 import '../providers/conversation_mute.dart';
 import '../providers/mail_providers.dart';
+import '../providers/smart_folders.dart';
+import 'smart_folders_screen.dart' show openSmartFolderEditor, smartFlagLabel;
 import '../../../core/utils/folder_icons.dart';
 import '../../../services/mail/folder_actions_service.dart';
 import '../../../features/settings/providers/settings_provider.dart';
@@ -656,8 +658,12 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     final group = groupId == null
         ? null
         : ref.watch(accountGroupsProvider).where((g) => g.id == groupId).firstOrNull;
+    // Умная папка (29.11.2026) — её название.
+    final smart = ref.watch(openSmartFolderProvider);
     String title;
-    if (group != null) {
+    if (smart != null) {
+      title = smart.title(l10n.tr);
+    } else if (group != null) {
       title = group.name;
     } else if (allAccounts) {
       title = l10n.tr('allAccounts');
@@ -720,7 +726,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     final mailHome = ref.watch(startRouteProvider) == '/mail';
     final inFolder = mailHome && !atHome && !allAccounts;
     final filtered = ref.watch(mailFilterProvider) != MailFilter.none;
-    final canExit = !_awayFromTop && !inSelection && !_isSearching && !inFolder && !filtered;
+    final canExit = !_awayFromTop && !inSelection && !_isSearching && !inFolder && !filtered && smart == null;
     // Оболочка (нижняя панель) тоже держит «Назад»: она узнаёт, что ленте
     // есть куда возвращаться, и передаёт нажатие сюда. Без этого «Назад» в
     // папке, с фильтром или в режиме выбора закрывал приложение
@@ -743,6 +749,11 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             _searchDebounce?.cancel();
           });
           ref.read(emailsProvider.notifier).loadFirstPage();
+        } else if (smart != null) {
+          // Из умной папки — в папку по умолчанию.
+          ref.read(smartFolderSelectionProvider.notifier).close();
+          ref.read(mailFilterProvider.notifier).state = MailFilter.none;
+          if (_awayFromTop) _scrollToTop();
         } else if (inFolder || filtered) {
           ref.read(mailFilterProvider.notifier).state = MailFilter.none;
           if (inFolder) {
@@ -985,6 +996,13 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
               // Тема — здесь на планшете и компьютере (с панели папок убрана,
               // 12.11.2026); на телефоне — в выдвижном меню, как раньше.
               if (!phone) AppMenuEntry(value: 'theme', icon: AppIcons.dark_mode, label: l10n.tr('theme')),
+              // Умная папка (29.11.2026): открыта — изменить; иначе —
+              // сохранить текущий отбор (фильтр, категорию, поиск) папкой.
+              AppMenuEntry(
+                value: 'smart_folder',
+                icon: AppIcons.manage_search,
+                label: l10n.tr(ref.read(openSmartFolderProvider) == null ? 'smartSaveView' : 'smartFolderEdit'),
+              ),
               AppMenuEntry(value: 'mark_all_read', icon: AppIcons.done_all, label: l10n.tr('markAllRead')),
               AppMenuEntry(value: 'read_where_cc', icon: AppIcons.mark_email_read, label: l10n.tr('markReadWhereCc')),
               // «Очистить» — только в Корзине и Спаме, и именно открытую
@@ -3587,8 +3605,51 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     );
   }
 
+  /// Умная папка из того, что сейчас в ленте: быстрый фильтр, категория,
+  /// слова поиска, ящик или группа. Открыта умная папка — её окно.
+  Future<void> _smartFolderFromView(AppLocalizations l10n) async {
+    final nav = Navigator.of(context);
+    final open = ref.read(openSmartFolderProvider);
+    if (open != null) {
+      await openSmartFolderEditor(nav, initial: open, isNew: false);
+      return;
+    }
+    final f = ref.read(mailFilterProvider);
+    final q = _isSearching ? _searchController.text.trim() : '';
+    final accounts = ref.read(accountsProvider);
+    final group = ref.read(activeGroupAccountIdsProvider);
+    final scope = group.isNotEmpty
+        ? group
+        : ref.read(allAccountsModeProvider) || accounts.length < 2
+            ? const <String>[]
+            : [if (ref.read(activeAccountProvider) case final a?) a.id];
+    final tag = ref.read(tagFilterProvider);
+    final draft = SmartFolder(
+      id: SmartFoldersNotifier.newId(),
+      name: q.isNotEmpty ? q : (tag ?? (f == MailFilter.none ? '' : smartFlagLabel(f, l10n))),
+      flags: {if (f != MailFilter.none && f != MailFilter.today) f},
+      days: f == MailFilter.today ? 1 : 0,
+      category: tag,
+      words: q,
+      accountIds: scope,
+    );
+    final saved = await openSmartFolderEditor(nav, initial: draft);
+    if (saved == null || !mounted) return;
+    if (_isSearching) {
+      setState(() {
+        _isSearching = false;
+        _searchController.clear();
+        _searchDebounce?.cancel();
+      });
+    }
+    ref.read(smartFolderSelectionProvider.notifier).open(saved.id);
+  }
+
   void _handleMenuAction(String action, AppLocalizations l10n) {
     switch (action) {
+      case 'smart_folder':
+        unawaited(_smartFolderFromView(l10n));
+        break;
       case 'recover_deleted':
         final acc = ref.read(activeAccountProvider);
         unawaited(context.push(Uri(path: '/settings/recover-deleted',

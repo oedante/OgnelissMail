@@ -1,0 +1,414 @@
+// lib/features/mail/providers/smart_folders.dart
+// Умные папки (29.11.2026, просьба владельца: «умная папка поиска, которая не
+// уходит на сервер, с фильтрами — подход популярен в Gmail и Outlook»).
+//
+// Папка хранится только на этом устройстве (настройки приложения), на сервер
+// не уходит. Условия — те же, что у быстрых фильтров ленты (непрочитанные, с
+// флажком, мне, упоминания, с вложениями, VIP, на контроле, позже), плюс
+// категория, отправитель, слова (в теме, тексте и вложениях — по индексу
+// поиска на телефоне), период и ящики. Все условия должны выполняться
+// вместе. Письма остаются в своих папках: лента собирает их из «Всей почты»
+// выбранных ящиков (без корзины, спама, черновиков и исходящих) и обновляется
+// сама, как любая лента.
+
+import 'dart:async' show scheduleMicrotask;
+import 'dart:convert';
+
+import 'package:flutter/widgets.dart' show IconData;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
+
+import '../../../core/theme/app_icons.dart';
+
+import '../../../data/database/app_database.dart' show EmailListFilter;
+import '../../../data/providers/database_provider.dart';
+import '../../../data/providers/shared_prefs_provider.dart';
+import '../../../services/mail/focus_mode_service.dart' show focusModeProvider;
+import '../../settings/providers/account_groups_provider.dart' show activeGroupIdProvider;
+import 'mail_providers.dart';
+
+class SmartFolder {
+  final String id;
+  final String name;
+
+  /// Быстрые фильтры ленты — все сразу.
+  final Set<MailFilter> flags;
+
+  /// Категория (тег или категория Exchange); null — любая.
+  final String? category;
+
+  /// Отправители: имя, адрес или домен; несколько — через запятую.
+  final String from;
+
+  /// Слова — все должны встретиться в теме, отправителе, тексте или
+  /// вложениях (начала слов, как в поиске).
+  final String words;
+
+  /// Период: 0 — за всё время, 1 — сегодня, иначе — последние N дней.
+  final int days;
+
+  /// Ящики; пусто — все подключённые.
+  final List<String> accountIds;
+
+  /// Предустановленная папка (ключ строки её названия); у переименованной
+  /// пользователем — его название.
+  final String? preset;
+
+  /// Выключенная папка в меню не показывается (как папка, выключенная в
+  /// «Синхронизации папок»).
+  final bool enabled;
+
+  const SmartFolder({
+    required this.id,
+    required this.name,
+    this.flags = const {},
+    this.category,
+    this.from = '',
+    this.words = '',
+    this.days = 0,
+    this.accountIds = const [],
+    this.preset,
+    this.enabled = true,
+  });
+
+  /// Предустановленные папки (29.11.2026, просьба владельца): как «папки
+  /// поиска» Outlook. Первые три включены, остальные — в «Умных папках»
+  /// выключены, их можно включить.
+  static const presets = <SmartFolder>[
+    SmartFolder(id: 'preset_unread', name: '', preset: 'smartPresetUnread', flags: {MailFilter.unread}),
+    SmartFolder(id: 'preset_flagged', name: '', preset: 'smartPresetFlagged', flags: {MailFilter.flagged}),
+    SmartFolder(id: 'preset_tome', name: '', preset: 'smartPresetToMe', flags: {MailFilter.toMe}),
+    SmartFolder(
+        id: 'preset_files', name: '', preset: 'smartPresetFiles', flags: {MailFilter.attachments}, enabled: false),
+    SmartFolder(id: 'preset_week', name: '', preset: 'smartPresetWeekUnread', flags: {MailFilter.unread}, days: 7,
+        enabled: false),
+    SmartFolder(
+        id: 'preset_mentions', name: '', preset: 'smartPresetMentions', flags: {MailFilter.mentions}, enabled: false),
+  ];
+
+  /// Название в меню: своё или (у предустановленной без своего) — на языке
+  /// приложения. [tr] — перевод строки по ключу.
+  String title(String Function(String key) tr) => name.trim().isNotEmpty || preset == null ? name : tr(preset!);
+
+  /// Условия, которые можно выбрать (порядок — как в окне папки).
+  static const flagChoices = [
+    MailFilter.unread,
+    MailFilter.flagged,
+    MailFilter.toMe,
+    MailFilter.mentions,
+    MailFilter.attachments,
+    MailFilter.vip,
+    MailFilter.control,
+    MailFilter.later,
+  ];
+
+  /// Периоды в окне папки.
+  static const periods = [0, 1, 7, 30, 90, 365];
+
+  bool get hasConditions =>
+      flags.isNotEmpty ||
+      (category?.trim().isNotEmpty ?? false) ||
+      from.trim().isNotEmpty ||
+      words.trim().isNotEmpty ||
+      days > 0;
+
+  /// Отправители по отдельности.
+  List<String> get senders => [
+        for (final s in from.split(RegExp(r'[,;]')))
+          if (s.trim().isNotEmpty) s.trim(),
+      ];
+
+  /// Начало периода; null — за всё время.
+  DateTime? since(DateTime now) {
+    if (days <= 0) return null;
+    final today = DateTime(now.year, now.month, now.day);
+    return days == 1 ? today : today.subtract(Duration(days: days - 1));
+  }
+
+  /// Ящики папки среди подключённых ([active] — id включённых ящиков).
+  List<String> scope(List<String> active) =>
+      accountIds.isEmpty ? active : [for (final a in active) if (accountIds.contains(a)) a];
+
+  SmartFolder copyWith({
+    String? name,
+    Set<MailFilter>? flags,
+    String? category,
+    bool clearCategory = false,
+    String? from,
+    String? words,
+    int? days,
+    List<String>? accountIds,
+    bool? enabled,
+  }) =>
+      SmartFolder(
+        id: id,
+        name: name ?? this.name,
+        flags: flags ?? this.flags,
+        category: clearCategory ? null : (category ?? this.category),
+        from: from ?? this.from,
+        words: words ?? this.words,
+        days: days ?? this.days,
+        accountIds: accountIds ?? this.accountIds,
+        preset: preset,
+        enabled: enabled ?? this.enabled,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        if (flags.isNotEmpty) 'flags': [for (final f in flags) f.name],
+        if (category != null) 'cat': category,
+        if (from.isNotEmpty) 'from': from,
+        if (words.isNotEmpty) 'words': words,
+        if (days > 0) 'days': days,
+        if (accountIds.isNotEmpty) 'acc': accountIds,
+        if (preset != null) 'preset': preset,
+        if (!enabled) 'off': true,
+      };
+
+  static SmartFolder? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final id = '${j['id'] ?? ''}';
+    final name = '${j['name'] ?? ''}'.trim();
+    final preset = j['preset'] is String ? j['preset'] as String : null;
+    if (id.isEmpty || (name.isEmpty && preset == null)) return null;
+    final byName = {for (final f in MailFilter.values) f.name: f};
+    return SmartFolder(
+      id: id,
+      name: name,
+      flags: {
+        for (final f in (j['flags'] as List? ?? const []))
+          if (byName['$f'] case final m? when m != MailFilter.none) m,
+      },
+      category: j['cat'] is String && (j['cat'] as String).isNotEmpty ? j['cat'] as String : null,
+      from: j['from'] is String ? j['from'] as String : '',
+      words: j['words'] is String ? j['words'] as String : '',
+      days: (j['days'] as num?)?.toInt() ?? 0,
+      accountIds: [for (final a in (j['acc'] as List? ?? const [])) '$a'],
+      preset: preset,
+      enabled: j['off'] != true,
+    );
+  }
+
+  /// Фильтр ленты в базе. [vipEmails] и [vipKeywords] — список VIP
+  /// (нужен, если среди условий есть VIP). «Мне» и точное совпадение
+  /// категории проверяются в памяти ([EmailsNotifier]).
+  EmailListFilter sqlFilter({
+    DateTime? now,
+    List<String> vipEmails = const [],
+    List<String> vipKeywords = const [],
+    Map<String, List<String>> excludedFolders = const {},
+    bool unreadOnly = false,
+  }) =>
+      EmailListFilter(
+        unread: unreadOnly || flags.contains(MailFilter.unread),
+        flagged: flags.contains(MailFilter.flagged),
+        control: flags.contains(MailFilter.control),
+        later: flags.contains(MailFilter.later),
+        attachments: flags.contains(MailFilter.attachments),
+        mentions: flags.contains(MailFilter.mentions),
+        vip: flags.contains(MailFilter.vip),
+        vipEmails: flags.contains(MailFilter.vip) ? vipEmails : const [],
+        vipKeywords: flags.contains(MailFilter.vip) ? vipKeywords : const [],
+        since: since(now ?? DateTime.now()),
+        tag: category,
+        fromAny: senders,
+        words: words.trim().isEmpty ? null : words.trim(),
+        excludedFolders: excludedFolders,
+      );
+}
+
+/// Список умных папок (настройки приложения, только это устройство).
+class SmartFoldersNotifier extends Notifier<List<SmartFolder>> {
+  static const prefsKey = 'smart_folders_v1';
+
+  @override
+  List<SmartFolder> build() {
+    try {
+      final raw = ref.read(sharedPrefsProvider).getString(prefsKey);
+      // Первый запуск — предустановленные папки.
+      if (raw == null) return SmartFolder.presets;
+      return [
+        for (final j in (jsonDecode(raw) as List))
+          if (SmartFolder.fromJson(j) case final f?) f,
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static String newId() => 'sf${DateTime.now().microsecondsSinceEpoch}';
+
+  /// Сохранить: новую — в конец, прежнюю — на её место.
+  Future<void> save(SmartFolder folder) async {
+    state = state.any((f) => f.id == folder.id)
+        ? [for (final f in state) f.id == folder.id ? folder : f]
+        : [...state, folder];
+    await _persist();
+  }
+
+  Future<void> remove(String id) async {
+    state = [for (final f in state) if (f.id != id) f];
+    await _persist();
+  }
+
+  /// Включить или выключить (выключенная пропадает из меню).
+  Future<void> setEnabled(String id, bool on) async {
+    state = [for (final f in state) f.id == id ? f.copyWith(enabled: on) : f];
+    await _persist();
+  }
+
+  /// Новый порядок (перетаскивание в «Умных папках»).
+  Future<void> reorder(int from, int to) async {
+    final list = [...state];
+    final f = list.removeAt(from);
+    list.insert(to > from ? to - 1 : to, f);
+    state = list;
+    await _persist();
+  }
+
+  /// Вернуть предустановленные, которых нет в списке (удалённые).
+  Future<void> restorePresets() async {
+    state = [
+      ...state,
+      for (final p in SmartFolder.presets)
+        if (!state.any((f) => f.id == p.id)) p,
+    ];
+    await _persist();
+  }
+
+  Future<void> _persist() =>
+      ref.read(sharedPrefsProvider).setString(prefsKey, jsonEncode([for (final f in state) f.toJson()]));
+}
+
+final smartFoldersProvider = NotifierProvider<SmartFoldersNotifier, List<SmartFolder>>(SmartFoldersNotifier.new);
+
+/// Что сейчас выбрано в ленте (папка, «Вся почта», «Все ящики», группа,
+/// ящик) — одной строкой. [get] — ref.read или ref.watch.
+String smartViewKey(T Function<T>(ProviderListenable<T> provider) get) => [
+      get(selectedFolderIdProvider),
+      get(unifiedModeProvider),
+      get(allAccountsModeProvider),
+      get(activeGroupIdProvider),
+      get(activeAccountProvider.select((a) => a?.id)),
+    ].join('|');
+
+/// Открытая умная папка и вид ленты, в котором её открыли. Выбрали папку,
+/// ящик, группу, «Все ящики» или «Всю почту» — папка закрывается.
+class SmartFolderSelection extends Notifier<({String id, String view})?> {
+  @override
+  ({String id, String view})? build() {
+    void check(Object? prev, Object? next) {
+      if (prev == next || state == null) return;
+      // Не во время построения экрана (меню пересчитывает ящик, когда
+      // строится): после кадра, если вид действительно сменился.
+      scheduleMicrotask(() {
+        final s = state;
+        if (s != null && smartViewKey(ref.read) != s.view) state = null;
+      });
+    }
+
+    ref.listen<String?>(selectedFolderIdProvider, check);
+    ref.listen<bool>(unifiedModeProvider, check);
+    ref.listen<bool>(allAccountsModeProvider, check);
+    ref.listen<String?>(activeGroupIdProvider, check);
+    ref.listen<String?>(activeAccountProvider.select((a) => a?.id), check);
+    return null;
+  }
+
+  /// Открыть папку: лента — её письма (фильтр и категория ленты сброшены).
+  void open(String id) {
+    ref.read(mailFilterProvider.notifier).state = MailFilter.none;
+    ref.read(tagFilterProvider.notifier).state = null;
+    ref.read(unifiedModeProvider.notifier).state = true;
+    ref.read(selectedFolderIdProvider.notifier).state = null;
+    state = (id: id, view: smartViewKey(ref.read));
+  }
+
+  void close() => state = null;
+}
+
+final smartFolderSelectionProvider =
+    NotifierProvider<SmartFolderSelection, ({String id, String view})?>(SmartFolderSelection.new);
+
+/// Открытая умная папка (id); null — обычная лента. Вид ленты сменился,
+/// папку выключили или удалили — null сразу, без ожидания.
+final selectedSmartFolderProvider = Provider<String?>((ref) {
+  final sel = ref.watch(smartFolderSelectionProvider);
+  if (sel == null || smartViewKey(ref.watch) != sel.view) return null;
+  return ref.watch(smartFoldersProvider).any((f) => f.id == sel.id && f.enabled) ? sel.id : null;
+});
+
+/// Открытая умная папка; null — обычная лента.
+final openSmartFolderProvider = Provider<SmartFolder?>((ref) {
+  final id = ref.watch(selectedSmartFolderProvider);
+  if (id == null) return null;
+  return ref.watch(smartFoldersProvider).where((f) => f.id == id).firstOrNull;
+});
+
+/// Непрочитанные в умной папке — число на её плитке. Условие «Мне»
+/// проверяется только в ленте: у такой папки числа нет (null).
+final smartFolderUnreadProvider = StreamProvider.family<int?, String>((ref, id) async* {
+  final folder = ref.watch(smartFoldersProvider).where((f) => f.id == id).firstOrNull;
+  if (folder == null || folder.flags.contains(MailFilter.toMe)) {
+    yield null;
+    return;
+  }
+  final active = ref.watch(accountsProvider.select((list) => [for (final a in list) if (a.isActive) a.id].join(',')));
+  final ids = folder.scope(active.isEmpty ? const [] : active.split(','));
+  if (ids.isEmpty) {
+    yield 0;
+    return;
+  }
+  final db = ref.watch(databaseProvider);
+  final focus = ref.read(focusModeProvider);
+  final excluded = await db.excludedFolderIds();
+  yield* db.watchAllAccountsCount(
+    accountIds: ids,
+    filter: folder.sqlFilter(
+      vipEmails: [for (final v in focus.vipEmails) v.trim().toLowerCase()],
+      vipKeywords: [for (final v in focus.vipKeywords) v.trim().toLowerCase()],
+      excludedFolders: excluded,
+      unreadOnly: true,
+    ),
+  );
+});
+
+/// Значок умной папки — по главному условию.
+IconData smartFolderIcon(SmartFolder f) {
+  if (f.words.trim().isNotEmpty || f.from.trim().isNotEmpty) return AppIcons.manage_search;
+  for (final (flag, icon) in const [
+    (MailFilter.unread, AppIcons.mark_email_unread),
+    (MailFilter.flagged, AppIcons.flag),
+    (MailFilter.toMe, AppIcons.person),
+    (MailFilter.mentions, AppIcons.alternate_email),
+    (MailFilter.attachments, AppIcons.attach_file),
+    (MailFilter.vip, AppIcons.star),
+    (MailFilter.control, AppIcons.task_alt),
+    (MailFilter.later, AppIcons.watch_later),
+  ]) {
+    if (f.flags.contains(flag)) return icon;
+  }
+  if (f.category != null) return AppIcons.label;
+  if (f.days > 0) return AppIcons.today;
+  return AppIcons.manage_search;
+}
+
+/// Свёрнутые разделы бокового меню (29.11.2026, просьба владельца: «Папки»
+/// свернуть и пользоваться только умными папками): «folders», «smart».
+class DrawerSectionsNotifier extends Notifier<Set<String>> {
+  static const prefsKey = 'drawer_collapsed_sections_v1';
+  static const folders = 'folders';
+  static const smart = 'smart';
+
+  @override
+  Set<String> build() => {...?ref.read(sharedPrefsProvider).getStringList(prefsKey)};
+
+  Future<void> toggle(String section) async {
+    state = state.contains(section) ? ({...state}..remove(section)) : {...state, section};
+    await ref.read(sharedPrefsProvider).setStringList(prefsKey, state.toList());
+  }
+}
+
+final drawerCollapsedSectionsProvider =
+    NotifierProvider<DrawerSectionsNotifier, Set<String>>(DrawerSectionsNotifier.new);

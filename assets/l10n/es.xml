@@ -4496,4 +4496,6 @@
     <string name="favoritesGroupMail">Correo</string>
     <string name="favoritesGroupApps">Secciones</string>
     <string name="favoritesSmartHint">No leídos, marcados, en seguimiento, más tarde, VIP y con adjuntos ahora son carpetas inteligentes: activa las que necesites</string>
+    <string name="smartScopeView">Buzón abierto</string>
+    <string name="smartScopeHint">El buzón abierto es el elegido en el menú (en el centro de cuentas o un grupo, todos sus buzones). Una carpeta con buzones elegidos solo aparece en el menú cuando uno de ellos está abierto: el buzón del trabajo y el personal tienen sus propias carpetas inteligentes.</string>
 </resources>

@@ -4517,4 +4517,6 @@
     <string name="favoritesGroupMail">Pošta</string>
     <string name="favoritesGroupApps">Sekce</string>
     <string name="favoritesSmartHint">Nepřečtené, s příznakem, ke sledování, později, VIP a s přílohami jsou teď chytré složky: zapněte ty, které potřebujete</string>
+    <string name="smartScopeView">Otevřená schránka</string>
+    <string name="smartScopeHint">Otevřená schránka je ta vybraná v nabídce (v centru účtů nebo skupině všechny jejich schránky). Složka s vybranými schránkami je v nabídce vidět, jen když je jedna z nich otevřená: pracovní a osobní schránka mají vlastní chytré složky.</string>
 </resources>

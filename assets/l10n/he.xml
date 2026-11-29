@@ -4517,4 +4517,6 @@
     <string name="favoritesGroupMail">דואר</string>
     <string name="favoritesGroupApps">מדורים</string>
     <string name="favoritesSmartHint">לא נקראו, מסומנים בדגל, במעקב, מאוחר יותר, VIP ועם קבצים מצורפים — עכשיו תיקיות חכמות: הפעל את מה שצריך</string>
+    <string name="smartScopeView">התיבה הפתוחה</string>
+    <string name="smartScopeHint">התיבה הפתוחה היא זו שנבחרה בתפריט (במרכז החשבונות או בקבוצה — כל התיבות שלהם). תיקייה עם תיבות שנבחרו מופיעה בתפריט רק כשאחת מהן פתוחה: לתיבת העבודה ולתיבה האישית יש תיקיות חכמות משלהן.</string>
 </resources>

@@ -4496,4 +4496,6 @@
     <string name="favoritesGroupMail">E-post</string>
     <string name="favoritesGroupApps">Seksjoner</string>
     <string name="favoritesSmartHint">Uleste, flagget, til oppfølging, senere, VIP og med vedlegg er nå smarte mapper: slå på dem du trenger</string>
+    <string name="smartScopeView">Åpen postboks</string>
+    <string name="smartScopeHint">Åpen postboks er den som er valgt i menyen (i kontohuben eller en gruppe – alle postboksene deres). En mappe med valgte postbokser vises i menyen bare når en av dem er åpen: jobb- og privatpostboksen får egne smarte mapper.</string>
 </resources>

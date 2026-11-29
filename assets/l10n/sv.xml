@@ -4496,4 +4496,6 @@
     <string name="favoritesGroupMail">E-post</string>
     <string name="favoritesGroupApps">Avsnitt</string>
     <string name="favoritesSmartHint">Olästa, flaggade, uppföljning, senare, VIP och med bilagor är nu smarta mappar: slå på dem du behöver</string>
+    <string name="smartScopeView">Öppen brevlåda</string>
+    <string name="smartScopeHint">Öppen brevlåda är den som valts i menyn (i kontohubben eller en grupp – alla deras brevlådor). En mapp med valda brevlådor syns i menyn bara när någon av dem är öppen: jobb- och privatbrevlådan får egna smarta mappar.</string>
 </resources>

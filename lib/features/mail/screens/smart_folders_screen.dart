@@ -18,6 +18,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../services/accounts/account_labels.dart' show accountLabelsProvider;
 import '../../settings/providers/categories_provider.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../providers/mail_providers.dart';
@@ -56,19 +57,30 @@ String smartPeriodLabel(int days, AppLocalizations l10n) => switch (days) {
       _ => l10n.tr('smartDays365'),
     };
 
-/// Условия папки одной строкой: «Непрочитанные · «смета» · от: corp.ru».
-String smartFolderSummary(SmartFolder f, AppLocalizations l10n, List<AccountModel> accounts) => [
+/// Подпись ящика: своё название (2.6.1), иначе адрес.
+String smartAccountLabel(AccountModel a, Map<String, String> labels) => labels[a.id] ?? a.email;
+
+/// Условия папки одной строкой: «Непрочитанные · «смета» · от: corp.ru ·
+/// Работа».
+String smartFolderSummary(SmartFolder f, AppLocalizations l10n, List<AccountModel> accounts,
+        {Map<String, String> labels = const {}}) =>
+    [
       for (final flag in SmartFolder.flagChoices)
         if (f.flags.contains(flag)) smartFlagLabel(flag, l10n),
       if (f.category != null) f.category!,
       if (f.words.trim().isNotEmpty) '«${f.words.trim()}»',
       if (f.from.trim().isNotEmpty) '${l10n.tr('smartFrom')}: ${f.from.trim()}',
       if (f.days > 0) smartPeriodLabel(f.days, l10n),
-      if (f.accountIds.isNotEmpty)
-        [
-          for (final a in accounts)
-            if (f.accountIds.contains(a.id)) a.email,
-        ].join(', '),
+      if (accounts.length > 1)
+        if (f.followView)
+          l10n.tr('smartScopeView')
+        else if (f.accountIds.isEmpty)
+          l10n.tr('smartAllAccounts')
+        else
+          [
+            for (final a in accounts)
+              if (f.accountIds.contains(a.id)) smartAccountLabel(a, labels),
+          ].join(', '),
     ].join(' · ');
 
 class SmartFoldersScreen extends ConsumerWidget {
@@ -113,7 +125,8 @@ class SmartFoldersScreen extends ConsumerWidget {
               key: ValueKey('smart_row_${f.id}'),
               leading: Icon(smartFolderIcon(f), color: f.enabled ? theme.colorScheme.primary : AppColors.mutedText(context)),
               title: Text(f.title(l10n.tr)),
-              subtitle: Text(smartFolderSummary(f, l10n, accounts), maxLines: 2, overflow: TextOverflow.ellipsis),
+              subtitle: Text(smartFolderSummary(f, l10n, accounts, labels: ref.watch(accountLabelsProvider)),
+                  maxLines: 2, overflow: TextOverflow.ellipsis),
               trailing: Switch(
                 key: ValueKey('smart_switch_${f.id}'),
                 value: f.enabled,
@@ -151,6 +164,10 @@ class _SmartFolderEditScreenState extends ConsumerState<SmartFolderEditScreen> {
   late int _days = widget.initial?.days ?? 0;
   late Set<String> _accounts = {...?widget.initial?.accountIds};
 
+  /// «Открытый ящик» (письма ящика, открытого в меню); выбраны ящики —
+  /// нет; ни то ни другое — все ящики.
+  late bool _followView = widget.initial?.followView ?? true;
+
   @override
   void initState() {
     super.initState();
@@ -175,7 +192,8 @@ class _SmartFolderEditScreenState extends ConsumerState<SmartFolderEditScreen> {
         from: _from.text.trim(),
         words: _words.text.trim(),
         days: _days,
-        accountIds: _accounts.toList(),
+        accountIds: _followView ? const [] : _accounts.toList(),
+        followView: _followView,
         preset: widget.initial?.preset,
         enabled: widget.initial?.enabled ?? true,
       );
@@ -321,23 +339,45 @@ class _SmartFolderEditScreenState extends ConsumerState<SmartFolderEditScreen> {
                 ),
             ]),
           ),
+          // Для каких ящиков (29.11.2026, просьба владельца: «у рабочего и
+          // личного ящика предпочтения разные»): открытый в меню, все или
+          // выбранные — папка с выбранными видна в меню, когда открыт
+          // один из них.
           if (accounts.length > 1)
             section(
               l10n.tr('smartAccounts'),
-              Wrap(spacing: Space.s, runSpacing: Space.s, children: [
-                FilterChip(
-                  label: Text(l10n.tr('smartAllAccounts')),
-                  selected: _accounts.isEmpty,
-                  onSelected: (_) => setState(() => _accounts = {}),
-                ),
-                for (final a in accounts)
-                  FilterChip(
-                    avatar: CircleAvatar(backgroundColor: Color(a.colorValue), radius: 6),
-                    label: Text(a.email),
-                    selected: _accounts.contains(a.id),
-                    onSelected: (on) =>
-                        setState(() => _accounts = on ? {..._accounts, a.id} : ({..._accounts}..remove(a.id))),
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Wrap(spacing: Space.s, runSpacing: Space.s, children: [
+                  ChoiceChip(
+                    key: const ValueKey('smart_scope_view'),
+                    label: Text(l10n.tr('smartScopeView')),
+                    selected: _followView,
+                    onSelected: (_) => setState(() => _followView = true),
                   ),
+                  ChoiceChip(
+                    key: const ValueKey('smart_scope_all'),
+                    label: Text(l10n.tr('smartAllAccounts')),
+                    selected: !_followView && _accounts.isEmpty,
+                    onSelected: (_) => setState(() {
+                      _followView = false;
+                      _accounts = {};
+                    }),
+                  ),
+                  for (final a in accounts)
+                    FilterChip(
+                      key: ValueKey('smart_acc_${a.id}'),
+                      avatar: CircleAvatar(backgroundColor: Color(a.colorValue), radius: 6),
+                      label: Text(smartAccountLabel(a, ref.watch(accountLabelsProvider))),
+                      selected: !_followView && _accounts.contains(a.id),
+                      onSelected: (on) => setState(() {
+                        final was = _followView ? <String>{} : _accounts;
+                        _followView = false;
+                        _accounts = on ? {...was, a.id} : ({...was}..remove(a.id));
+                      }),
+                    ),
+                ]),
+                const SizedBox(height: Space.xs),
+                Text(l10n.tr('smartScopeHint'), style: muted),
               ]),
             ),
           const SizedBox(height: Space.l),

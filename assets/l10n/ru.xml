@@ -4538,4 +4538,6 @@
     <string name="favoritesGroupMail">Почта</string>
     <string name="favoritesGroupApps">Разделы</string>
     <string name="favoritesSmartHint">Непрочитанные, с флагом, на контроле, позже, VIP и с вложениями — теперь умные папки: включите нужные</string>
+    <string name="smartScopeView">Открытый ящик</string>
+    <string name="smartScopeHint">Открытый ящик — тот, что выбран в меню (в «Хабе аккаунтов» и группе — все их ящики). Папка с выбранными ящиками видна в меню, только когда открыт один из них: у рабочего и личного ящика — свои умные папки.</string>
 </resources>

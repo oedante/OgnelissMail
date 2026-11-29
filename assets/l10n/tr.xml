@@ -4496,4 +4496,6 @@
     <string name="favoritesGroupMail">Posta</string>
     <string name="favoritesGroupApps">Bölümler</string>
     <string name="favoritesSmartHint">Okunmamış, işaretli, takipte, sonra, VIP ve ekli olanlar artık akıllı klasör: ihtiyacınız olanları açın</string>
+    <string name="smartScopeView">Açık posta kutusu</string>
+    <string name="smartScopeHint">Açık posta kutusu, menüde seçili olandır (hesap merkezinde veya grupta tüm kutuları). Seçili posta kutuları olan klasör yalnızca bunlardan biri açıkken menüde görünür: iş ve kişisel posta kutusunun kendi akıllı klasörleri olur.</string>
 </resources>

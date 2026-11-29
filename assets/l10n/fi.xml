@@ -4496,4 +4496,6 @@
     <string name="favoritesGroupMail">Sähköposti</string>
     <string name="favoritesGroupApps">Osiot</string>
     <string name="favoritesSmartHint">Lukemattomat, merkityt, seurattavat, myöhemmin, VIP ja liitteelliset ovat nyt älykansioita: ota tarvitsemasi käyttöön</string>
+    <string name="smartScopeView">Avoin postilaatikko</string>
+    <string name="smartScopeHint">Avoin postilaatikko on valikosta valittu (tilikeskuksessa tai ryhmässä kaikki niiden laatikot). Kansio, jolle on valittu postilaatikot, näkyy valikossa vain, kun jokin niistä on auki: työ- ja henkilökohtaisella laatikolla on omat älykansiot.</string>
 </resources>

@@ -4496,4 +4496,6 @@
     <string name="favoritesGroupMail">Levelezés</string>
     <string name="favoritesGroupApps">Részek</string>
     <string name="favoritesSmartHint">Az olvasatlan, megjelölt, követendő, később, VIP és mellékletes levelek most intelligens mappák: kapcsolja be, amelyekre szüksége van</string>
+    <string name="smartScopeView">Megnyitott postafiók</string>
+    <string name="smartScopeHint">A megnyitott postafiók a menüben kiválasztott (a fiókközpontban vagy csoportban mindegyik postafiókjuk). A kiválasztott postafiókokhoz tartozó mappa csak akkor látszik a menüben, ha valamelyikük meg van nyitva: a munkahelyi és a személyes postafióknak saját intelligens mappái vannak.</string>
 </resources>

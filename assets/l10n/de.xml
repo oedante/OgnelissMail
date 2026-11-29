@@ -4496,4 +4496,6 @@
     <string name="favoritesGroupMail">E-Mail</string>
     <string name="favoritesGroupApps">Bereiche</string>
     <string name="favoritesSmartHint">Ungelesen, markiert, Nachverfolgung, später, VIP und mit Anhängen sind jetzt intelligente Ordner: schalten Sie die gewünschten ein</string>
+    <string name="smartScopeView">Geöffnetes Postfach</string>
+    <string name="smartScopeHint">Geöffnetes Postfach ist das im Menü gewählte (im Konten-Hub oder einer Gruppe – alle ihre Postfächer). Ein Ordner mit gewählten Postfächern erscheint im Menü nur, wenn eines davon geöffnet ist: Arbeits- und privates Postfach haben eigene intelligente Ordner.</string>
 </resources>

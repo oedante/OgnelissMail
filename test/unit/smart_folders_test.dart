@@ -59,6 +59,39 @@ void main() {
     c.dispose();
   });
 
+  test('для каких ящиков: открытый, все, выбранные; в меню — по открытому ящику', () {
+    const view = SmartFolder(id: 'v', name: 'v', flags: {MailFilter.unread}, followView: true);
+    const all = SmartFolder(id: 'a', name: 'a', flags: {MailFilter.unread});
+    const work = SmartFolder(id: 'w', name: 'w', flags: {MailFilter.unread}, accountIds: ['work']);
+    const active = ['work', 'home', 'gmail'];
+    expect(view.scope(active, view: ['home']), ['home'], reason: 'открыт личный — его письма');
+    expect(view.scope(active, view: active), active, reason: 'хаб аккаунтов — все');
+    expect(all.scope(active, view: ['home']), active);
+    expect(work.scope(active, view: ['home']), ['work']);
+    expect(work.visibleIn(['home']), isFalse, reason: 'рабочая папка не видна в личном ящике');
+    expect(work.visibleIn(['work']), isTrue);
+    expect(work.visibleIn(active), isTrue, reason: 'в хабе видны все');
+    expect(view.visibleIn(['home']) && all.visibleIn(['home']), isTrue);
+    expect(SmartFolder.fromJson(view.toJson())!.followView, isTrue);
+    expect(SmartFolder.fromJson(all.toJson())!.followView, isFalse);
+  });
+
+  test('готовые папки 2.7.6 (все ящики) — для открытого ящика; свои — как были', () async {
+    SharedPreferences.setMockInitialValues({
+      SmartFoldersNotifier.prefsKey: '[{"id":"preset_unread","name":"","preset":"smartPresetUnread","flags":["unread"]},'
+          '{"id":"preset_flagged","name":"Важное","preset":"smartPresetFlagged","flags":["flagged"]},'
+          '{"id":"sf1","name":"Сметы","words":"смета"}]',
+      'smart_presets_seen_v1': [for (final p in SmartFolder.presets) p.id],
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final c = ProviderContainer(overrides: [sharedPrefsProvider.overrideWithValue(prefs)]);
+    SmartFolder f(String id) => c.read(smartFoldersProvider).firstWhere((x) => x.id == id);
+    expect(f('preset_unread').followView, isTrue);
+    expect(f('preset_flagged').followView, isFalse, reason: 'переименованную не трогаем');
+    expect(f('sf1').followView, isFalse);
+    c.dispose();
+  });
+
   test('период: сегодня и последние N дней', () {
     final now = DateTime(2026, 11, 29, 15, 30);
     expect(const SmartFolder(id: 'a', name: 'a', days: 1).since(now), DateTime(2026, 11, 29));

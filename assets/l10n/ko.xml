@@ -4475,4 +4475,6 @@
     <string name="favoritesGroupMail">메일</string>
     <string name="favoritesGroupApps">섹션</string>
     <string name="favoritesSmartHint">읽지 않음, 플래그, 후속 조치, 나중에, VIP, 첨부 파일은 이제 스마트 폴더입니다. 필요한 것을 켜세요</string>
+    <string name="smartScopeView">열린 편지함</string>
+    <string name="smartScopeHint">열린 편지함은 메뉴에서 선택한 편지함입니다(계정 허브나 그룹에서는 그 모든 편지함). 선택한 편지함용 폴더는 그중 하나가 열려 있을 때만 메뉴에 표시됩니다. 업무용과 개인용 편지함에 각각 스마트 폴더를 둘 수 있습니다.</string>
 </resources>

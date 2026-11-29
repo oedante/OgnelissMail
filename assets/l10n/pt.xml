@@ -4496,4 +4496,6 @@
     <string name="favoritesGroupMail">E-mail</string>
     <string name="favoritesGroupApps">Seções</string>
     <string name="favoritesSmartHint">Não lidos, sinalizados, em acompanhamento, mais tarde, VIP e com anexos agora são pastas inteligentes: ative as que precisar</string>
+    <string name="smartScopeView">Caixa aberta</string>
+    <string name="smartScopeHint">A caixa aberta é a escolhida no menu (no hub de contas ou em um grupo, todas as caixas dele). Uma pasta com caixas escolhidas só aparece no menu quando uma delas está aberta: as caixas de trabalho e pessoal têm suas próprias pastas inteligentes.</string>
 </resources>

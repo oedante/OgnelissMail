@@ -4538,4 +4538,6 @@
     <string name="favoritesGroupMail">Poczta</string>
     <string name="favoritesGroupApps">Sekcje</string>
     <string name="favoritesSmartHint">Nieprzeczytane, oflagowane, do kontroli, później, VIP i z załącznikami to teraz inteligentne foldery: włącz potrzebne</string>
+    <string name="smartScopeView">Otwarta skrzynka</string>
+    <string name="smartScopeHint">Otwarta skrzynka to ta wybrana w menu (w centrum kont lub grupie — wszystkie ich skrzynki). Folder z wybranymi skrzynkami widać w menu tylko, gdy jedna z nich jest otwarta: skrzynka służbowa i prywatna mają własne inteligentne foldery.</string>
 </resources>

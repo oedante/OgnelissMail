@@ -696,7 +696,10 @@ class MailDrawer extends ConsumerWidget {
   /// строка «Создать умную папку».
   List<Widget> _buildSmartSection(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
     final selected = ref.watch(selectedSmartFolderProvider);
-    final list = ref.watch(smartFoldersProvider).where((f) => f.enabled).toList();
+    // Папки с выбранными ящиками — только когда открыт один из них
+    // (29.11.2026: у рабочего и личного ящика свои умные папки).
+    final view = smartViewAccounts(ref.watch);
+    final list = ref.watch(smartFoldersProvider).where((f) => f.enabled && f.visibleIn(view)).toList();
     void create() {
       final nav = Navigator.of(context);
       _close(context);

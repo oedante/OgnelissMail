@@ -4496,4 +4496,6 @@
     <string name="favoritesGroupMail">Courrier</string>
     <string name="favoritesGroupApps">Rubriques</string>
     <string name="favoritesSmartHint">Non lus, avec indicateur, en suivi, plus tard, VIP et avec pièces jointes sont désormais des dossiers intelligents : activez ceux qu’il vous faut</string>
+    <string name="smartScopeView">Boîte ouverte</string>
+    <string name="smartScopeHint">La boîte ouverte est celle choisie dans le menu (dans le hub de comptes ou un groupe : toutes leurs boîtes). Un dossier avec des boîtes choisies n’apparaît dans le menu que si l’une d’elles est ouverte : boîtes pro et perso ont leurs propres dossiers intelligents.</string>
 </resources>

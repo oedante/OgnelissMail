@@ -114,7 +114,7 @@ class _ActionHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing != null) trailing!,
+        ?trailing,
       ]),
     );
   }

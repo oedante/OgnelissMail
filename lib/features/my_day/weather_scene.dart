@@ -8,6 +8,15 @@
 // дождь, ливень, снег, мелкий снег, гроза. Ясно с облаками — солнце (ночью —
 // луна) и облако вместе, мокрый снег — капли и мелкий снег.
 //
+// 2.7.7 (замечание владельца 29.11.2026: «изображения не совсем чёткие»):
+// прежние картинки были 200–500 пикселей и растягивались на карточке в 2,5–3
+// раза. Набор нарисован заново кодом в крупном размере (облака 1800×760,
+// солнце и луна 768×768) — tool/dev/weather_art/gen.py, в той же холодной
+// пастели; снежинки, капли, струи, молния, диски солнца и луны — чёткие.
+// Снег, струи и туман — с сине-серым краем: видны и на светлой карточке.
+// Ясно с облаками — отдельное облачко (cloud_small), а не уменьшенная
+// облачность.
+//
 // Картинка — во всю карточку справа и бледнеет к левому краю: часы и текст
 // слева остаются чистыми. Город — тот, что пролистан в карточке («Сейчас»,
 // города в других поясах).
@@ -52,8 +61,8 @@ List<WeatherLayer> weatherLayers(WeatherKind kind, {bool night = false, double? 
       : WeatherLayer(temp != null && temp <= -5 ? 'sun_cold' : 'sun', align: const Alignment(0.85, -0.6), height: 0.9);
   return switch (kind) {
     WeatherKind.clear => [sun],
-    WeatherKind.fair => [sun, const WeatherLayer('clouds', align: Alignment(0.2, 0.9), height: 0.5)],
-    WeatherKind.partlyCloudy => [sun, const WeatherLayer('clouds', align: Alignment(0.5, 0.8), height: 0.75)],
+    WeatherKind.fair => [sun, const WeatherLayer('cloud_small', align: Alignment(0.3, 0.95), height: 0.5)],
+    WeatherKind.partlyCloudy => [sun, const WeatherLayer('cloud_small', align: Alignment(0.55, 0.9), height: 0.72)],
     WeatherKind.cloudy => night
         ? const [WeatherLayer('crescent_clouds', height: 1.0)]
         : const [WeatherLayer('clouds', height: 1.0)],
@@ -128,7 +137,7 @@ class WeatherScene extends StatelessWidget {
                     filterQuality: FilterQuality.medium,
                     gaplessPlayback: true,
                     // Картинки нет (сборка без assets/weather) — без рисунка.
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
                 ),
               ),

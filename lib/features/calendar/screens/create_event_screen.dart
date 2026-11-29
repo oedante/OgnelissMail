@@ -568,7 +568,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                   ),
                 ),
               ),
-              if (suffix != null) suffix,
+              ?suffix,
             ],
           ),
         );

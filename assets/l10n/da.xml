@@ -4496,4 +4496,9 @@
     <string name="favoritesGroupMail">Mail</string>
     <string name="favoritesGroupApps">Sektioner</string>
     <string name="favoritesSmartHint">Ulæste, med flag, til opfølgning, senere, VIP og med vedhæftede filer er nu smarte mapper: slå dem til, du har brug for</string>
+    <string name="smartScopeView">Åben postkasse</string>
+    <string name="smartScopeHint">Åben postkasse er den, der er valgt i menuen (i kontohubben eller en gruppe – alle deres postkasser). En mappe med valgte postkasser vises kun i menuen, når en af dem er åben: arbejds- og privat postkasse får hver deres smarte mapper.</string>
+    <string name="tasksShow">Vis opgaver</string>
+    <string name="tasksShowDesc">I menuen og bundlinjen. Slået fra: opgaver skjules, men slettes ikke og synkroniseres fortsat med postkasserne</string>
+    <string name="tasksHiddenHint">Opgaver er skjult — slå til</string>
 </resources>

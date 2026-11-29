@@ -167,7 +167,7 @@ class NotificationService {
     await _plugin.initialize(
       // macOS и Linux (1.8.13): без своих настроек плагин бросал ArgumentError
       // при запуске, и уведомлений на компьютере не было вовсе.
-      InitializationSettings(
+      settings: InitializationSettings(
         android: androidInit,
         iOS: iosInit,
         macOS: iosInit,
@@ -186,7 +186,7 @@ class NotificationService {
         // 'sync' ничем не использовались и в настройках Android выглядели
         // дублями («Почта», «Почта», «Синхронизация»).
         for (final unused in const ['email_default', 'email_vip', 'sync']) {
-          await android.deleteNotificationChannel(unused);
+          await android.deleteNotificationChannel(channelId: unused);
         }
         await android.createNotificationChannel(AndroidNotificationChannel(
           'meeting_reminders', _t('ntfChMeetings'), description: _t('ntfChMeetingsDesc'), importance: Importance.high,
@@ -390,7 +390,7 @@ class NotificationService {
     // Linux — тема и текст: раскрывать уведомление там нечем.
     final apple = Platform.isIOS || Platform.isMacOS;
     final body = apple
-        ? [if (text.isNotEmpty) text, if (subText != null) subText].join('\n')
+        ? [if (text.isNotEmpty) text, ?subText].join('\n')
         : (Platform.isAndroid ? subj : NotificationText.big(subj, text));
     // Группы (17.11.2026, просьба владельца: «каждое письмо идёт отдельно —
     // группировать хотя бы не избранные»): письма ящика — одной группой
@@ -453,10 +453,10 @@ class NotificationService {
     final suffix = '${_soundOn ? 's' : 'n'}${_vibrationOn ? 'v' : 'n'}';
     final vipChannel = isVip && !await _channelBlocked('email_vip_$suffix');
     await _plugin.show(
-      id,
-      title,
-      body,
-      NotificationDetails(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: NotificationDetails(
         // Android 8+ фиксирует звук/вибрацию на уровне КАНАЛА (не отдельного
         // уведомления). Поэтому вариант кодируем в id канала — при смене настройки
         // используется правильно сконфигурированный канал.
@@ -540,10 +540,10 @@ class NotificationService {
     final darwin = DarwinNotificationDetails(
         presentAlert: true, presentSound: _soundOn, subtitle: subj, threadIdentifier: 'email_$accountId');
     await _plugin.show(
-      notificationIdForEmail(accountId, emailId),
-      title,
-      line,
-      NotificationDetails(
+      id: notificationIdForEmail(accountId, emailId),
+      title: title,
+      body: line,
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'email_default_${_soundOn ? 's' : 'n'}${_vibrationOn ? 'v' : 'n'}',
           _t('ntfChMail'),
@@ -625,10 +625,10 @@ class NotificationService {
     if (!_initialized) await initialize();
     try {
       await _plugin.show(
-        stableId('mail_test'),
-        _t('ntfTestTitle'),
-        _t('ntfTestBody'),
-        NotificationDetails(
+        id: stableId('mail_test'),
+        title: _t('ntfTestTitle'),
+        body: _t('ntfTestBody'),
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             'email_default_${_soundOn ? 's' : 'n'}${_vibrationOn ? 'v' : 'n'}',
             _t('ntfChMail'),
@@ -670,10 +670,10 @@ class NotificationService {
 
     final badge = await _badge();
     await _plugin.show(
-      notificationIdForSummary(accountId),
-      _newMailCount(count),
-      accountEmail.isEmpty ? null : accountEmail,
-      NotificationDetails(
+      id: notificationIdForSummary(accountId),
+      title: _newMailCount(count),
+      body: accountEmail.isEmpty ? null : accountEmail,
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           quiet ? 'email_quiet' : 'email_default_${_soundOn ? "s" : "n"}${_vibrationOn ? "v" : "n"}',
           quiet ? _t('ntfChQuiet') : _t('ntfChMail'),
@@ -762,7 +762,7 @@ class NotificationService {
           final ch = n.channelId ?? '';
           if (ch.startsWith('email_default') || ch.startsWith('email_vip') || ch == 'email_quiet') {
             final id = n.id;
-            if (id != null) await _plugin.cancel(id, tag: n.tag);
+            if (id != null) await _plugin.cancel(id: id, tag: n.tag);
           }
         }
       } else if (Platform.isIOS) {
@@ -822,7 +822,7 @@ class NotificationService {
       final kids = [for (final n in active) if (n.groupKey == key && n.id != sumId) n];
       final hasSummary = active.any((n) => n.id == sumId);
       if (kids.isEmpty && extra == 0) {
-        if (hasSummary) await _plugin.cancel(sumId);
+        if (hasSummary) await _plugin.cancel(id: sumId);
         return;
       }
       // Одно письмо: сводное не нужно, но снимать его нельзя — Android вместе
@@ -1041,10 +1041,12 @@ class NotificationService {
     final at = tz.TZDateTime.from(when.toUtc(), tz.UTC);
 
     Future<void> put(AndroidScheduleMode mode) => _plugin.zonedSchedule(
-          id, title, body, at, details,
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: at,
+          notificationDetails: details,
           androidScheduleMode: mode,
-          uiLocalNotificationDateInterpretation:
-              UILocalNotificationDateInterpretation.absoluteTime,
           payload: payload,
         );
 
@@ -1076,7 +1078,7 @@ class NotificationService {
   Future<void> cancelScheduled(int id) async {
     if (_skipOnThisPlatform()) return;
     try {
-      await _plugin.cancel(id);
+      await _plugin.cancel(id: id);
     } catch (e) {
       AppLogger.warning('cancelScheduled failed: $e');
     }
@@ -1131,8 +1133,8 @@ class NotificationService {
     if (_skipOnThisPlatform()) return;
     if (!_initialized) await initialize();
     await _plugin.show(
-      id, title, body,
-      NotificationDetails(
+      id: id, title: title, body: body,
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'reminders', _t('ntfChReminders'),
           importance: Importance.high,

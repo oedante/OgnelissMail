@@ -43,7 +43,7 @@ void main() {
         ),
         GoRoute(path: '/message/:emailId', builder: (_, s) => Text('message ${s.pathParameters['emailId']}')),
         ShellRoute(
-          builder: (_, __, child) => _Shell(child: child),
+          builder: (_, _, child) => _Shell(child: child),
           routes: [
             GoRoute(
               path: '/mail',

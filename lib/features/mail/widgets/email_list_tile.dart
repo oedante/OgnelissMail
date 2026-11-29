@@ -649,7 +649,7 @@ class EmailListTile extends ConsumerWidget {
                                   ),
                                 ),
                               if (merged) ...[
-                                if (badge != null) badge,
+                                ?badge,
                                 ...marks,
                               ],
                             ],
@@ -688,7 +688,7 @@ class EmailListTile extends ConsumerWidget {
                                         ),
                                       ),
                               ),
-                              if (badge != null) badge,
+                              ?badge,
                               ...marks,
                             ],
                           ),
@@ -718,7 +718,7 @@ class EmailListTile extends ConsumerWidget {
                                 child: ListView.separated(
                                   scrollDirection: Axis.horizontal,
                                   itemCount: cats.length.clamp(0, 3),
-                                  separatorBuilder: (_, __) => const SizedBox(width: Space.xs),
+                                  separatorBuilder: (_, _) => const SizedBox(width: Space.xs),
                                   itemBuilder: (_, i) => CategoryChip(cats[i]),
                                 ),
                               );

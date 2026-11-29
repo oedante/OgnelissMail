@@ -4475,4 +4475,9 @@
     <string name="favoritesGroupMail">Thư</string>
     <string name="favoritesGroupApps">Mục</string>
     <string name="favoritesSmartHint">Chưa đọc, đã gắn cờ, theo dõi, để sau, VIP và có tệp đính kèm giờ là thư mục thông minh: hãy bật những mục bạn cần</string>
+    <string name="smartScopeView">Hộp thư đang mở</string>
+    <string name="smartScopeHint">Hộp thư đang mở là hộp được chọn trong menu (trong trung tâm tài khoản hoặc nhóm là tất cả hộp thư của chúng). Thư mục có hộp thư được chọn chỉ hiện trong menu khi một trong các hộp đó đang mở: hộp thư công việc và cá nhân có thư mục thông minh riêng.</string>
+    <string name="tasksShow">Hiển thị tác vụ</string>
+    <string name="tasksShowDesc">Trong menu và thanh dưới cùng. Khi tắt, tác vụ bị ẩn nhưng không bị xóa và vẫn đồng bộ với hộp thư</string>
+    <string name="tasksHiddenHint">Tác vụ bị ẩn — bật</string>
 </resources>

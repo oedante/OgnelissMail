@@ -55,7 +55,7 @@ class DeliveryReport {
 
   /// Message-ID для поиска исходного письма: из вложенных заголовков, затем ENVID.
   List<String> get messageIds => [
-        if (originalMessageId != null) originalMessageId!,
+        ?originalMessageId,
         if (envelopeId != null && envelopeId != originalMessageId && envelopeId!.contains('@')) envelopeId!,
       ];
 

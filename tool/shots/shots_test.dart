@@ -289,15 +289,15 @@ Future<void> _shellShot(
   debugDisableShadows = false;
   final router = GoRouter(initialLocation: location, routes: [
     ShellRoute(
-      builder: (_, __, child) => MainShell(child: child),
+      builder: (_, _, child) => MainShell(child: child),
       routes: [
-        GoRoute(path: '/mail', builder: (_, __) => const MailListScreen()),
-        GoRoute(path: '/calendar', builder: (_, __) => const CalendarScreen()),
-        GoRoute(path: '/contacts', builder: (_, __) => const ContactsScreen()),
-        GoRoute(path: '/tasks', builder: (_, __) => const TasksScreen()),
-        GoRoute(path: '/notes', builder: (_, __) => const NotesScreen()),
-        GoRoute(path: '/my-day', builder: (_, __) => const MyDayScreen()),
-        GoRoute(path: '/assignments', builder: (_, __) => const AssignmentsScreen()),
+        GoRoute(path: '/mail', builder: (_, _) => const MailListScreen()),
+        GoRoute(path: '/calendar', builder: (_, _) => const CalendarScreen()),
+        GoRoute(path: '/contacts', builder: (_, _) => const ContactsScreen()),
+        GoRoute(path: '/tasks', builder: (_, _) => const TasksScreen()),
+        GoRoute(path: '/notes', builder: (_, _) => const NotesScreen()),
+        GoRoute(path: '/my-day', builder: (_, _) => const MyDayScreen()),
+        GoRoute(path: '/assignments', builder: (_, _) => const AssignmentsScreen()),
       ],
     ),
   ]);

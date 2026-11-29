@@ -70,7 +70,7 @@ class SettingsSectionTitle extends StatelessWidget {
                       child: Text('$count', style: style),
                     ),
                   if (help != null) HelpButton(text: help!, title: text, compact: true),
-                  if (trailing != null) trailing!,
+                  ?trailing,
                 ]),
         ),
       );
@@ -107,7 +107,7 @@ class SettingsSectionTitle extends StatelessWidget {
                     child: Text('$count', style: title.style),
                   ),
                 if (help != null) HelpButton(text: help!, title: text, compact: true),
-                if (trailing != null) trailing!,
+                ?trailing,
               ]),
       ),
     );

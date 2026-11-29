@@ -56,7 +56,7 @@ class PinnedMailNotifier extends Notifier<List<PinRef>> {
   @override
   List<PinRef> build() => [
         for (final s in ref.read(sharedPrefsProvider).getStringList(_k) ?? const <String>[])
-          if (PinRef.fromJson(s) case final p?) p,
+          ?PinRef.fromJson(s),
       ];
 
   bool isPinned(String accountId, String emailId) => state.any((p) => p.accountId == accountId && p.emailId == emailId);

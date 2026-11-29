@@ -366,7 +366,7 @@ void main() {
     Future<String> get({SecurityContext? ctx}) async {
       final context = ctx ?? (SecurityContext(withTrustedRoots: false)..setTrustedCertificatesBytes(utf8.encode(_cert)));
       final hc = HttpClient(context: context)..findProxy = (_) => 'DIRECT';
-      installStrictPinning(hc, context: context, onBadCertificate: (_, __, ___) => false);
+      installStrictPinning(hc, context: context, onBadCertificate: (_, _, _) => false);
       try {
         final req = await hc.getUrl(Uri.parse('https://$_host:${server.port}/ews'));
         final resp = await req.close();

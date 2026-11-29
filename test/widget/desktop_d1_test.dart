@@ -63,7 +63,7 @@ void main() {
             height: 100,
             child: DragTarget<MailDragData>(
               onAcceptWithDetails: (d) => dropped.add(d.data),
-              builder: (_, __, ___) => const SizedBox.expand(key: Key('folder')),
+              builder: (_, _, _) => const SizedBox.expand(key: Key('folder')),
             ),
           ),
         ]),

@@ -163,7 +163,7 @@ class OAuthProxyClient {
       resp = await http.post(
         Uri.parse('$_base/token'),
         headers: {'x-api-key': _apiKey, 'Content-Type': 'application/json'},
-        body: jsonEncode({'rt': rt, 'provider': provider, if (resource != null) 'resource': resource}),
+        body: jsonEncode({'rt': rt, 'provider': provider, 'resource': ?resource}),
       ).timeout(const Duration(seconds: 20));
     } catch (e) {
       AppLogger.warning('OAuth proxy refreshWithBlob: $e');

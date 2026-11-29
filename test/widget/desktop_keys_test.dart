@@ -113,7 +113,7 @@ Future<void> _pumpList(WidgetTester tester, AppDatabase db, SharedPreferences pr
   final router = GoRouter(initialLocation: '/mail', routes: [
     GoRoute(
       path: '/mail',
-      builder: (_, __) => KeyboardShortcutsWrapper(onRefresh: () => refreshes++, onSwitchTab: tabs.add, child: const MailListScreen()),
+      builder: (_, _) => KeyboardShortcutsWrapper(onRefresh: () => refreshes++, onSwitchTab: tabs.add, child: const MailListScreen()),
       routes: [
         GoRoute(
           path: 'detail/:id',

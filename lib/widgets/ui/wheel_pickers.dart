@@ -660,7 +660,7 @@ class _WheelSheetState extends State<_WheelSheet> {
               onMonth: (m) => setState(() => _gridMonth = m),
               onPick: _jump,
             ),
-          if (picker != null) picker,
+          ?picker,
           const SizedBox(height: Space.s),
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.m),

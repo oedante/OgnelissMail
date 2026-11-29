@@ -71,8 +71,8 @@ class _DocSlidesViewState extends State<DocSlidesView> {
       PageRouteBuilder<void>(
         transitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 200),
         reverseTransitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 150),
-        pageBuilder: (_, __, ___) => DocSlidesFullScreen(doc: widget.doc, initialIndex: index),
-        transitionsBuilder: (_, anim, __, child) => FadeTransition(
+        pageBuilder: (_, _, _) => DocSlidesFullScreen(doc: widget.doc, initialIndex: index),
+        transitionsBuilder: (_, anim, _, child) => FadeTransition(
           opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
           child: child,
         ),
@@ -516,7 +516,7 @@ class _FillView extends StatelessWidget {
             cacheWidth: _cacheWidth(box.maxWidth, ppp),
             gaplessPlayback: true,
             filterQuality: FilterQuality.medium,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
           );
         },
       );
@@ -924,7 +924,7 @@ class _PictureView extends StatelessWidget {
       cacheWidth: _cacheWidth(fw, ppp),
       gaplessPlayback: true,
       filterQuality: FilterQuality.medium,
-      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
     );
     final cropped = p.cropLeft == 0 && p.cropTop == 0 && p.cropRight == 0 && p.cropBottom == 0
         ? image

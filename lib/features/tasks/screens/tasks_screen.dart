@@ -189,7 +189,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   @override
   Widget build(BuildContext context) {
     // «Новая задача» из центра нижней панели.
-    ref.listen<int>(tasksAddRequestProvider, (_, __) => _openEditor(accountId: null));
+    ref.listen<int>(tasksAddRequestProvider, (_, _) => _openEditor(accountId: null));
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final async = ref.watch(tasksStreamProvider);

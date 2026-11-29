@@ -660,7 +660,8 @@ class MailWidget : OgnelissWidget() {
  * сбрасывается на сегодня через 6 часов, чтобы утром виджет не показывал
  * позавчера. Встречи — всех ящиков, включённых в календаре приложения.
  * «+» — окно «Создать» (QuickCreateActivity): встреча или задача без входа
- * в приложение.
+ * в приложение. С 2.7.7 в виджете повыше — две кнопки внизу, «+ Встреча» и
+ * «+ Задача», а «+» в шапке — только в низком.
  */
 class CalendarWidget : OgnelissWidget() {
     companion object {
@@ -668,6 +669,8 @@ class CalendarWidget : OgnelissWidget() {
         private const val ACTION_NAV = "com.ogneliss.mail.CAL_NAV"
         private const val DAY_MS = 24L * 3600 * 1000
         private const val STALE_MS = 6L * 3600 * 1000
+        /** Строка «+ Встреча · + Задача»: 40 dp и отступ 8 dp. */
+        private const val ADD_BAR = 48
         fun refreshAll(context: Context) = CalendarWidget().drawAll(context)
     }
 
@@ -713,7 +716,18 @@ class CalendarWidget : OgnelissWidget() {
             "mode" -> e.putInt("cal_mode_$id", value.toInt().coerceIn(0, 3)).putLong("cal_anchor_$id", anchor)
             "today" -> e.remove("cal_anchor_$id").remove("cal_sel_$id")
             // Месяц со встречами дня (1.6.49): нажатие на день — выбрать его.
-            "sel" -> e.putLong("cal_sel_$id", value)
+            // День прошлого или следующего месяца по краю сетки (замечание
+            // владельца 29.11.2026: «нельзя нажать на предыдущий месяц или
+            // следующий») — виджет переходит к его месяцу: раньше выбор
+            // сбрасывался, потому что день был не из показанного месяца.
+            "sel" -> {
+                e.putLong("cal_sel_$id", value)
+                val a = Calendar.getInstance().apply { timeInMillis = anchor }
+                val d = Calendar.getInstance().apply { timeInMillis = value }
+                if (a.get(Calendar.YEAR) != d.get(Calendar.YEAR) || a.get(Calendar.MONTH) != d.get(Calendar.MONTH)) {
+                    e.putLong("cal_anchor_$id", value)
+                }
+            }
             "prev", "next" -> {
                 e.remove("cal_sel_$id")
                 val d = if (op == "next") 1 else -1
@@ -729,6 +743,16 @@ class CalendarWidget : OgnelissWidget() {
         }
         e.apply()
     }
+
+    /** Окно «Создать» на день [day]: встреча или сразу задача (кнопки внизу, 2.7.7). */
+    private fun createIntent(context: Context, id: Int, day: Long, task: Boolean): PendingIntent =
+        PendingIntent.getActivity(context, WidgetUi.req(id, 0, if (task) 7 else 6),
+            QuickCreateActivity.intent(context, day).apply {
+                if (task) putExtra(QuickCreateActivity.EXTRA_TASK, true)
+                // Своё data у каждой кнопки и экземпляра: иначе система склеит PendingIntent.
+                data = Uri.parse("ogneliss-widget://create/$id/$day/${if (task) "task" else "event"}")
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     private fun nav(context: Context, id: Int, op: String, value: Long, k: Int): PendingIntent {
         val intent = Intent(context, CalendarWidget::class.java).apply {
@@ -909,6 +933,24 @@ class CalendarWidget : OgnelissWidget() {
         val height = WidgetUi.heightDp(context, manager, id, 300)
         var avail = height - WidgetUi.PAD - WidgetUi.HEADER - 40 - WidgetUi.GAP - (if (myDayLine.isEmpty()) 0 else 22)
 
+        // «+ Встреча» и «+ Задача» внизу (2.7.7, просьба владельца 29.11.2026:
+        // «кнопку добавить перенесём вниз или сделаем кнопки для задачи и
+        // встречи») — когда под ними остаётся место для содержимого (у месяца —
+        // для всей сетки); в низком виджете — «+» в шапке, как раньше.
+        val addBar = avail - ADD_BAR >= (if (mode == 2) 10 + 18 + monthRows(anchor) * 40 else 150)
+        v.setViewVisibility(R.id.cal_action, if (addBar) View.GONE else View.VISIBLE)
+        v.setViewVisibility(R.id.cal_add_bar, if (addBar) View.VISIBLE else View.GONE)
+        if (addBar) {
+            avail -= ADD_BAR
+            val qc = json?.optJSONObject("qc")
+            val eventLabel = qc?.optString("event")?.takeIf { it.isNotEmpty() } ?: context.getString(R.string.widget_cal_add)
+            val taskLabel = qc?.optString("task")?.takeIf { it.isNotEmpty() } ?: context.getString(R.string.widget_task_new)
+            v.setTextViewText(R.id.cal_add_event, "+  $eventLabel")
+            v.setTextViewText(R.id.cal_add_task, "+  $taskLabel")
+            v.setOnClickPendingIntent(R.id.cal_add_event, createIntent(context, id, createDay, task = false))
+            v.setOnClickPendingIntent(R.id.cal_add_task, createIntent(context, id, createDay, task = true))
+        }
+
         // «Подключиться» — когда на экране сегодняшний день.
         val showsToday = mode == 0 && anchor == today || mode == 1 && today >= weekStart && today < WidgetUi.addDays(weekStart, 7) ||
             mode == 3
@@ -944,6 +986,9 @@ class CalendarWidget : OgnelissWidget() {
         // списке (21.11.2026).
         v.setViewVisibility(R.id.cal_board, View.GONE)
         v.setViewVisibility(R.id.cal_list, if (mode == 2 && !monthList) View.GONE else View.VISIBLE)
+        // Кнопки — у нижнего края: пустое место над ними, если сетка месяца
+        // не растянута на всю высоту сама.
+        v.setViewVisibility(R.id.cal_spacer, if (addBar && !(mode == 2 && !monthList)) View.VISIBLE else View.GONE)
         v.removeAllViews(R.id.cal_list)
         v.removeAllViews(R.id.cal_strip)
         v.removeAllViews(R.id.cal_month)

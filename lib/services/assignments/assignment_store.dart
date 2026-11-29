@@ -831,7 +831,7 @@ abstract final class AssignmentStore {
       // наблюдатель; письмо проекта — если я в получателях. Иначе (я в
       // копии чужого поручения) — не моё поручение.
       final roleMine = {
-        if (to != null) to,
+        ?to,
         ...t.co,
         if (t.ctl != null) t.ctl!,
         ...t.obs,
@@ -926,7 +926,7 @@ abstract final class AssignmentStore {
       if (task.rev! <= a.revision) {
         await addEvent(db,
             id: evId, assignmentId: id, type: 'message', author: from, at: at, outgoing: fromMe,
-            payload: {'text': _cut(p.text), if (mid != null) 'mid': mid}, sourceEmailId: e.id);
+            payload: {'text': _cut(p.text), 'mid': ?mid}, sourceEmailId: e.id);
         return true;
       }
       await _applyRevision(db, e, a, people, task, me, evId: evId, text: p.text);
@@ -1050,7 +1050,7 @@ abstract final class AssignmentStore {
           outgoing: fromMe,
           payload: {
             'text': _cut(text),
-            if (mid != null) 'mid': mid,
+            'mid': ?mid,
             if (next != null && next != a.status) 'status': next,
             if (due != null) 'due': due.toIso8601String(),
             if (go) 'go': true,

@@ -4496,4 +4496,9 @@
     <string name="favoritesGroupMail">Mail</string>
     <string name="favoritesGroupApps">Sections</string>
     <string name="favoritesSmartHint">Unread, flagged, follow-up, later, VIP and with attachments are now smart folders: turn on the ones you need</string>
+    <string name="smartScopeView">Open mailbox</string>
+    <string name="smartScopeHint">Open mailbox is the one selected in the menu (in the account hub or a group — all of their mailboxes). A folder with chosen mailboxes shows in the menu only when one of them is open: your work and personal mailboxes get their own smart folders.</string>
+    <string name="tasksShow">Show tasks</string>
+    <string name="tasksShowDesc">In the menu and the bottom bar. When off, tasks are hidden but not deleted and keep syncing with your mailboxes</string>
+    <string name="tasksHiddenHint">Tasks are hidden — turn on</string>
 </resources>

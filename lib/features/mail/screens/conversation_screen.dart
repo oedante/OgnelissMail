@@ -1012,7 +1012,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         // Шире: меньше полей по краям (замечание 07.10.2026).
                         padding: const EdgeInsets.fromLTRB(Space.s, Space.s, Space.s, Space.xl),
                         itemCount: shown.length + 1,
-                        separatorBuilder: (_, __) => const SizedBox(height: Space.xs),
+                        separatorBuilder: (_, _) => const SizedBox(height: Space.xs),
                         itemBuilder: (context, i) {
                           // Счётчик писем — вверху экрана в обоих порядках.
                           if (chat) return i == shown.length ? header : messageAt(i);

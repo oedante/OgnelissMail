@@ -280,4 +280,4 @@ Uint8List derImplicitConstructed(int n, List<int> content) => derTlv(0xA0 | n, c
 Uint8List derImplicitPrimitive(int n, List<int> content) => derTlv(0x80 | n, content);
 
 /// AlgorithmIdentifier { oid, params? }.
-Uint8List derAlg(String oid, [List<int>? params]) => derSeq([derOid(oid), if (params != null) params]);
+Uint8List derAlg(String oid, [List<int>? params]) => derSeq([derOid(oid), ?params]);

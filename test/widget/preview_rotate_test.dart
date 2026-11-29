@@ -86,7 +86,7 @@ void main() {
     addTearDown(c.dispose);
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(_app(Scaffold(body: PdfView(path: '/x.pdf', controller: c, onUnsupported: (_, __) {}))));
+    await tester.pumpWidget(_app(Scaffold(body: PdfView(path: '/x.pdf', controller: c, onUnsupported: (_, _) {}))));
     await _settle(tester, () => find.byType(RotatedBox).evaluate().isNotEmpty);
     expect(c.pageCount, 3);
 

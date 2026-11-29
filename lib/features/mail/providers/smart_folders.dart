@@ -24,7 +24,7 @@ import '../../../data/database/app_database.dart' show EmailListFilter;
 import '../../../data/providers/database_provider.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../services/mail/focus_mode_service.dart' show focusModeProvider;
-import '../../settings/providers/account_groups_provider.dart' show activeGroupIdProvider;
+import '../../settings/providers/account_groups_provider.dart' show activeGroupAccountIdsProvider, activeGroupIdProvider;
 import 'drawer_prefs.dart' show DrawerQuickItem, hiddenQuickItemsProvider;
 import 'mail_providers.dart';
 
@@ -48,8 +48,14 @@ class SmartFolder {
   /// Период: 0 — за всё время, 1 — сегодня, иначе — последние N дней.
   final int days;
 
-  /// Ящики; пусто — все подключённые.
+  /// Выбранные ящики; пусто — все подключённые (или открытый, см.
+  /// [followView]).
   final List<String> accountIds;
+
+  /// «Открытый ящик» (29.11.2026, просьба владельца: «для рабочего и
+  /// личного ящика предпочтения разные»): письма ящика, открытого в меню, —
+  /// в «Хабе аккаунтов» и группе всех их ящиков.
+  final bool followView;
 
   /// Предустановленная папка (ключ строки её названия); у переименованной
   /// пользователем — его название.
@@ -68,6 +74,7 @@ class SmartFolder {
     this.words = '',
     this.days = 0,
     this.accountIds = const [],
+    this.followView = false,
     this.preset,
     this.enabled = true,
   });
@@ -76,20 +83,43 @@ class SmartFolder {
   /// поиска» Outlook. Первые три включены, остальные — в «Умных папках»
   /// выключены, их можно включить.
   static const presets = <SmartFolder>[
-    SmartFolder(id: 'preset_unread', name: '', preset: 'smartPresetUnread', flags: {MailFilter.unread}),
-    SmartFolder(id: 'preset_flagged', name: '', preset: 'smartPresetFlagged', flags: {MailFilter.flagged}),
-    SmartFolder(id: 'preset_tome', name: '', preset: 'smartPresetToMe', flags: {MailFilter.toMe}),
+    SmartFolder(id: 'preset_unread', name: '', preset: 'smartPresetUnread', flags: {MailFilter.unread}, followView: true),
+    SmartFolder(id: 'preset_flagged', name: '', preset: 'smartPresetFlagged', flags: {MailFilter.flagged}, followView: true),
+    SmartFolder(id: 'preset_tome', name: '', preset: 'smartPresetToMe', flags: {MailFilter.toMe}, followView: true),
     SmartFolder(
-        id: 'preset_files', name: '', preset: 'smartPresetFiles', flags: {MailFilter.attachments}, enabled: false),
-    SmartFolder(id: 'preset_week', name: '', preset: 'smartPresetWeekUnread', flags: {MailFilter.unread}, days: 7,
+        id: 'preset_files',
+        name: '',
+        preset: 'smartPresetFiles',
+        flags: {MailFilter.attachments},
+        followView: true,
         enabled: false),
     SmartFolder(
-        id: 'preset_mentions', name: '', preset: 'smartPresetMentions', flags: {MailFilter.mentions}, enabled: false),
+        id: 'preset_week',
+        name: '',
+        preset: 'smartPresetWeekUnread',
+        flags: {MailFilter.unread},
+        days: 7,
+        followView: true,
+        enabled: false),
+    SmartFolder(
+        id: 'preset_mentions',
+        name: '',
+        preset: 'smartPresetMentions',
+        flags: {MailFilter.mentions},
+        followView: true,
+        enabled: false),
     // Бывшие отборы «Избранного» (29.11.2026: «у нас теперь умные папки —
     // убрать лишнее из Избранного»).
-    SmartFolder(id: 'preset_control', name: '', preset: 'controlFilter', flags: {MailFilter.control}, enabled: false),
-    SmartFolder(id: 'preset_later', name: '', preset: 'laterFilter', flags: {MailFilter.later}, enabled: false),
-    SmartFolder(id: 'preset_vip', name: '', preset: 'vip', flags: {MailFilter.vip}, enabled: false),
+    SmartFolder(
+        id: 'preset_control',
+        name: '',
+        preset: 'controlFilter',
+        flags: {MailFilter.control},
+        followView: true,
+        enabled: false),
+    SmartFolder(
+        id: 'preset_later', name: '', preset: 'laterFilter', flags: {MailFilter.later}, followView: true, enabled: false),
+    SmartFolder(id: 'preset_vip', name: '', preset: 'vip', flags: {MailFilter.vip}, followView: true, enabled: false),
   ];
 
   /// Отбор «Избранного» до 2.7.6 → предустановленная умная папка.
@@ -141,9 +171,17 @@ class SmartFolder {
     return days == 1 ? today : today.subtract(Duration(days: days - 1));
   }
 
-  /// Ящики папки среди подключённых ([active] — id включённых ящиков).
-  List<String> scope(List<String> active) =>
-      accountIds.isEmpty ? active : [for (final a in active) if (accountIds.contains(a)) a];
+  /// Ящики папки среди подключённых ([active] — id включённых ящиков,
+  /// [view] — ящики, открытые в меню: один, группа или все).
+  List<String> scope(List<String> active, {List<String> view = const []}) => followView
+      ? [for (final a in active) if (view.contains(a)) a]
+      : accountIds.isEmpty
+          ? active
+          : [for (final a in active) if (accountIds.contains(a)) a];
+
+  /// Видна ли папка в меню при открытых ящиках [view]: с выбранными
+  /// ящиками — только когда открыт один из них.
+  bool visibleIn(List<String> view) => followView || accountIds.isEmpty || accountIds.any(view.contains);
 
   SmartFolder copyWith({
     String? name,
@@ -154,6 +192,7 @@ class SmartFolder {
     String? words,
     int? days,
     List<String>? accountIds,
+    bool? followView,
     bool? enabled,
   }) =>
       SmartFolder(
@@ -165,6 +204,7 @@ class SmartFolder {
         words: words ?? this.words,
         days: days ?? this.days,
         accountIds: accountIds ?? this.accountIds,
+        followView: followView ?? this.followView,
         preset: preset,
         enabled: enabled ?? this.enabled,
       );
@@ -178,6 +218,7 @@ class SmartFolder {
         if (words.isNotEmpty) 'words': words,
         if (days > 0) 'days': days,
         if (accountIds.isNotEmpty) 'acc': accountIds,
+        if (followView) 'cur': true,
         if (preset != null) 'preset': preset,
         if (!enabled) 'off': true,
       };
@@ -201,6 +242,7 @@ class SmartFolder {
       words: j['words'] is String ? j['words'] as String : '',
       days: (j['days'] as num?)?.toInt() ?? 0,
       accountIds: [for (final a in (j['acc'] as List? ?? const [])) '$a'],
+      followView: j['cur'] == true,
       preset: preset,
       enabled: j['off'] != true,
     );
@@ -239,6 +281,7 @@ class SmartFoldersNotifier extends Notifier<List<SmartFolder>> {
   static const prefsKey = 'smart_folders_v1';
 
   static const _seenKey = 'smart_presets_seen_v1';
+  static const _followKey = 'smart_presets_follow_v1';
 
   @override
   List<SmartFolder> build() {
@@ -249,12 +292,25 @@ class SmartFoldersNotifier extends Notifier<List<SmartFolder>> {
       if (raw != null) {
         list = [
           for (final j in (jsonDecode(raw) as List))
-            if (SmartFolder.fromJson(j) case final f?) f,
+            ?SmartFolder.fromJson(j),
         ];
       }
     } catch (_) {}
     // Предустановленные, которых пользователь ещё не видел (первый запуск
     // или новые в обновлении), — в список; удалённые им не возвращаются.
+    // 2.7.7: готовые папки 2.7.6 (все ящики), которые не меняли, — для
+    // открытого ящика, один раз.
+    if (prefs.getBool(_followKey) != true) {
+      list = [
+        for (final f in list)
+          if (f.preset != null && f.accountIds.isEmpty && !f.followView && f.name.isEmpty)
+            f.copyWith(followView: true)
+          else
+            f,
+      ];
+      unawaited(prefs.setBool(_followKey, true));
+      unawaited(prefs.setString(prefsKey, jsonEncode([for (final f in list) f.toJson()])));
+    }
     final seen = {...?prefs.getStringList(_seenKey)};
     final fresh = [for (final p in SmartFolder.presets) if (!seen.contains(p.id) && !list.any((f) => f.id == p.id)) p];
     if (fresh.isEmpty) return list;
@@ -383,6 +439,17 @@ final openSmartFolderProvider = Provider<SmartFolder?>((ref) {
   return ref.watch(smartFoldersProvider).where((f) => f.id == id).firstOrNull;
 });
 
+/// Ящики, открытые в меню: группа, все (в «Хабе аккаунтов») или один.
+List<String> smartViewAccounts(T Function<T>(ProviderListenable<T> provider) get) {
+  final group = get(activeGroupAccountIdsProvider);
+  if (group.isNotEmpty) return group;
+  if (get(allAccountsModeProvider)) {
+    final ids = get(accountsProvider.select((l) => [for (final a in l) if (a.isActive) a.id].join(',')));
+    return ids.isEmpty ? const [] : ids.split(',');
+  }
+  return [?get(activeAccountProvider.select((a) => a?.id))];
+}
+
 /// Непрочитанные в умной папке — число на её плитке. Условие «Мне»
 /// проверяется только в ленте: у такой папки числа нет (null).
 final smartFolderUnreadProvider = StreamProvider.family<int?, String>((ref, id) async* {
@@ -392,7 +459,7 @@ final smartFolderUnreadProvider = StreamProvider.family<int?, String>((ref, id) 
     return;
   }
   final active = ref.watch(accountsProvider.select((list) => [for (final a in list) if (a.isActive) a.id].join(',')));
-  final ids = folder.scope(active.isEmpty ? const [] : active.split(','));
+  final ids = folder.scope(active.isEmpty ? const [] : active.split(','), view: smartViewAccounts(ref.watch));
   if (ids.isEmpty) {
     yield 0;
     return;

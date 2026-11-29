@@ -89,7 +89,7 @@ Future<void> showPeekCard(
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
     transitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 220),
-    pageBuilder: (ctx, _, __) => _PeekOverlay(
+    pageBuilder: (ctx, _, _) => _PeekOverlay(
         anchor: anchor,
         card: card,
         actions: actions,
@@ -558,7 +558,7 @@ Future<void> showHoldMenu(BuildContext context, {required Rect anchor, required 
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
     transitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 180),
-    pageBuilder: (ctx, _, __) => _HoldMenuOverlay(anchor: anchor, items: items),
+    pageBuilder: (ctx, _, _) => _HoldMenuOverlay(anchor: anchor, items: items),
     transitionBuilder: (ctx, anim, _, child) => FadeTransition(
       opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
       child: child,
@@ -787,7 +787,7 @@ Future<T?> showAnchoredMenu<T>(
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
     transitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 160),
-    pageBuilder: (ctx, _, __) => _AnchoredMenuOverlay<T>(
+    pageBuilder: (ctx, _, _) => _AnchoredMenuOverlay<T>(
         anchor: anchor, entries: entries, selected: selected, header: header, footer: footer),
     transitionBuilder: (ctx, anim, _, child) => FadeTransition(
       opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),

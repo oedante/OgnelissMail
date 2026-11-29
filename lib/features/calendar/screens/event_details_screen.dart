@@ -777,7 +777,7 @@ class _Person extends StatelessWidget {
               radius: 18,
               backgroundColor: tones.fill,
               foregroundImage: img,
-              onForegroundImageError: img == null ? null : (_, __) {},
+              onForegroundImageError: img == null ? null : (_, _) {},
               child: Text(initials, style: TextStyle(color: tones.letter, fontWeight: FontWeight.w600)),
             ));
           }),
@@ -814,7 +814,7 @@ class _Person extends StatelessWidget {
       ),
       onTap: () => context.push(Uri(path: '/compose', queryParameters: {
         'to': email,
-        if (accountId != null) 'accountId': accountId!,
+        'accountId': ?accountId,
       }).toString()),
     );
   }

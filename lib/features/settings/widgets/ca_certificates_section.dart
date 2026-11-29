@@ -175,7 +175,7 @@ class _CaCertificatesSectionState extends State<CaCertificatesSection>
               const SizedBox(width: Space.s),
               Expanded(
                 child: Text(
-                  [if (_status != null) _status!, if (_needRestart) l10n.tr('caRestartNote')].join('\n'),
+                  [?_status, if (_needRestart) l10n.tr('caRestartNote')].join('\n'),
                   style: muted,
                 ),
               ),

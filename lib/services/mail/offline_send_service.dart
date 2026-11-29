@@ -725,7 +725,7 @@ class OfflineSendService {
             if (from != null) 'from': {'email': from.email, 'displayName': from.displayName},
             if (dsn) 'dsn': true,
             if (mdn) 'mdn': true,
-            if (clientId != null) 'clientId': clientId,
+            'clientId': ?clientId,
           }),
           priority: const Value(10),
           createdAt: DateTime.now(),

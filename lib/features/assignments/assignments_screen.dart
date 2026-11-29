@@ -348,7 +348,7 @@ class _AssignmentRow extends ConsumerWidget {
                               .replaceAll('{total}', '${live.length}')
                         else if (!(v.outgoing && v.isProject))
                           v.otherName,
-                        if (role != null) role,
+                        ?role,
                         if (v.waiting) l10n.tr('projWaiting'),
                       ].join(' · '),
                       maxLines: 1,

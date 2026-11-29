@@ -93,7 +93,7 @@ class CustomGreetingsNotifier extends Notifier<CustomGreetingsState> {
       if (raw != null) {
         items = [
           for (final j in jsonDecode(raw) as List)
-            if (CustomGreeting.fromJson(j) case final g?) g,
+            ?CustomGreeting.fromJson(j),
         ];
       }
     } catch (_) {}

@@ -285,7 +285,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       if (mounted && !AppBottomBar.inUse(context)) unawaited(maybeAskReadingPane(context, ref));
     });
     // Ctrl+E / Ctrl+Shift+F на десктопе — открыть поиск.
-    ref.listenManual<int>(mailSearchRequestProvider, (_, __) {
+    ref.listenManual<int>(mailSearchRequestProvider, (_, _) {
       if (mounted && !_isSearching) setState(() => _isSearching = true);
     });
     // «Все письма от» в контактах (1.6.49+95): поиск по адресу. Запрос мог
@@ -295,7 +295,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     }, fireImmediately: true);
     // «Почта» внизу: меню ящиков и папок открыто — закрыть, закрыто —
     // открыть (1.5.10, просьба пользователей: второе нажатие закрывает).
-    ref.listenManual<int>(mailDrawerRequestProvider, (_, __) {
+    ref.listenManual<int>(mailDrawerRequestProvider, (_, _) {
       if (!mounted) return;
       ref.read(mailDrawerPendingProvider.notifier).state = false;
       _toggleMenu();
@@ -626,9 +626,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<int>(mailBackRequestProvider, (_, __) => _handleBack?.call());
+    ref.listen<int>(mailBackRequestProvider, (_, _) => _handleBack?.call());
     // Повторное нажатие на «Почту» внизу — к началу ленты (1.6.49).
-    ref.listen<int>(mailScrollTopRequestProvider, (_, __) => _jumpToNew());
+    ref.listen<int>(mailScrollTopRequestProvider, (_, _) => _jumpToNew());
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final emailState = ref.watch(emailsProvider);
@@ -3907,7 +3907,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       highlightColor: theme.colorScheme.surfaceContainerLow,
       child: ListView.builder(
         itemCount: 12,
-        itemBuilder: (_, __) => Padding(
+        itemBuilder: (_, _) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: 10),
           child: Row(
             children: [

@@ -105,7 +105,7 @@ abstract final class ComposeWindow {
   /// Черновик [draftId] уже открыт в окне — поднять то окно. Второе окно
   /// с тем же черновиком писало бы его поверх первого.
   static Future<bool> focusDraft(String draftId) async {
-    final ids = <String>{if (editing[draftId] case final w?) w};
+    final ids = <String>{?editing[draftId]};
     try {
       for (final w in await WindowController.getAll()) {
         Object? json;
@@ -399,7 +399,7 @@ abstract final class SendCodec {
 
   static List<EmailAddress> addrs(Object? l) => [
         for (final m in (l as List? ?? const []))
-          if (addr(m) case final a?) a,
+          ?addr(m),
       ];
 
   static List<Map<String, Object?>> fileList(List<({String name, String? contentType, Uint8List bytes})> l) =>

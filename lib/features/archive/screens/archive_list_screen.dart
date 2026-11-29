@@ -196,7 +196,7 @@ class _ArchiveListScreenState extends ConsumerState<ArchiveListScreen> {
     return ListView.separated(
       controller: _scroll,
       itemCount: _items.length + (_more ? 1 : 0),
-      separatorBuilder: (_, __) => RowDivider(indent: 72, color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
+      separatorBuilder: (_, _) => RowDivider(indent: 72, color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
       itemBuilder: (context, i) {
         if (i >= _items.length) {
           return const Padding(

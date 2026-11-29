@@ -4580,4 +4580,9 @@
     <string name="favoritesGroupMail">البريد</string>
     <string name="favoritesGroupApps">الأقسام</string>
     <string name="favoritesSmartHint">غير المقروءة والموسومة والمتابعة ولاحقًا وVIP وذات المرفقات أصبحت مجلدات ذكية: فعّل ما تحتاجه</string>
+    <string name="smartScopeView">الصندوق المفتوح</string>
+    <string name="smartScopeHint">الصندوق المفتوح هو المحدد في القائمة (في مركز الحسابات أو المجموعة: كل صناديقها). المجلد ذو الصناديق المحددة يظهر في القائمة فقط عند فتح أحدها: لصندوق العمل والصندوق الشخصي مجلدات ذكية خاصة.</string>
+    <string name="tasksShow">إظهار المهام</string>
+    <string name="tasksShowDesc">في القائمة والشريط السفلي. عند الإيقاف تُخفى المهام لكنها لا تُحذف وتستمر مزامنتها مع صناديق البريد</string>
+    <string name="tasksHiddenHint">المهام مخفية — تشغيل</string>
 </resources>

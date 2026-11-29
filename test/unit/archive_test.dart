@@ -261,7 +261,7 @@ void main() {
           accountId: 'd1', sourceId: 'e1', title: 'Планёрка', start: DateTime(2025, 1, 1), end: DateTime(2025, 1, 1, 1), allDay: false);
 
       var calls = 0;
-      final r = await here.mergeFrom(copy, batch: 2, onProgress: (_, __) => calls++);
+      final r = await here.mergeFrom(copy, batch: 2, onProgress: (_, _) => calls++);
       expect(r.messages, 2);
       expect(r.skipped, 1);
       expect(r.events, 1);

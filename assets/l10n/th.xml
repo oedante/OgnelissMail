@@ -4475,4 +4475,9 @@
     <string name="favoritesGroupMail">อีเมล</string>
     <string name="favoritesGroupApps">ส่วนต่างๆ</string>
     <string name="favoritesSmartHint">ยังไม่ได้อ่าน ติดธง ติดตาม ภายหลัง VIP และมีไฟล์แนบ ตอนนี้เป็นโฟลเดอร์อัจฉริยะแล้ว เปิดใช้รายการที่ต้องการ</string>
+    <string name="smartScopeView">กล่องจดหมายที่เปิดอยู่</string>
+    <string name="smartScopeHint">กล่องจดหมายที่เปิดอยู่คือกล่องที่เลือกในเมนู (ในฮับบัญชีหรือกลุ่ม คือทุกกล่องในนั้น) โฟลเดอร์ที่เลือกกล่องจดหมายไว้จะแสดงในเมนูเฉพาะเมื่อเปิดกล่องใดกล่องหนึ่งในนั้น กล่องงานและกล่องส่วนตัวจึงมีโฟลเดอร์อัจฉริยะของตัวเอง</string>
+    <string name="tasksShow">แสดงงาน</string>
+    <string name="tasksShowDesc">ในเมนูและแถบด้านล่าง เมื่อปิด งานจะถูกซ่อนแต่ไม่ถูกลบ และยังซิงค์กับกล่องจดหมายต่อไป</string>
+    <string name="tasksHiddenHint">งานถูกซ่อน — เปิด</string>
 </resources>

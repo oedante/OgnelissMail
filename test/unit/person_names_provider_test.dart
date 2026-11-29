@@ -87,7 +87,7 @@ void main() {
 
   test('новый счётчик непрочитанных у ящика не пересчитывает словарь', () async {
     await email('e1', from: 'petrov@corp.ru', fromName: 'Петров Иван Сергеевич');
-    final sub = c.listen(personNamesProvider, (_, __) {});
+    final sub = c.listen(personNamesProvider, (_, _) {});
     final first = await c.read(personNamesProvider.future);
     await c.read(accountsProvider.notifier).updateUnreadCount('a1', 42);
     await Future<void>.delayed(Duration.zero);

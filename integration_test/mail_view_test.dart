@@ -144,7 +144,7 @@ Widget _mailScreen(
             textScale: textScale,
             pageColor: _page,
             onShown: onShown,
-            onLink: onLink ?? (_, __) {},
+            onLink: onLink ?? (_, _) {},
           ),
         ),
       ),

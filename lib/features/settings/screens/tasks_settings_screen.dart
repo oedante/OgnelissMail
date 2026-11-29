@@ -1,5 +1,12 @@
 // lib/features/settings/screens/tasks_settings_screen.dart
-// Настройки модуля To Do (Задачи): вид по умолчанию, скрытие выполненных, напоминания.
+// Настройки модуля To Do (Задачи): показывать ли задачи, вид по умолчанию,
+// напоминания.
+//
+// «Показывать задачи» (2.7.7, жалоба пользователя через владельца 29.11.2026:
+// «при первичной настройке не стал синхронизировать задачи и сейчас не может
+// их включить обратно»): задачи синхронизируются всегда, а выключенным
+// оказывается раздел «Задачи» — его выключатель был только в «Расширенные →
+// Разделы приложения». Теперь он и здесь, где его ищут.
 
 import '../../../widgets/ui/action_sheet.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../help/faq_screen.dart' show FaqButton;
 import '../../../l10n/app_localizations.dart';
+import '../providers/feature_flags_provider.dart';
 import '../providers/module_settings_provider.dart';
 import '../../../services/notifications/reminder_scheduler_service.dart' show reminderSchedulerProvider;
 import '../../../widgets/common/text_scale_cap.dart';
@@ -22,6 +30,7 @@ class TasksSettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final s = ref.watch(moduleSettingsProvider);
     final n = ref.read(moduleSettingsProvider.notifier);
+    final shown = ref.watch(featureFlagsProvider.select((f) => f.showTasksTab));
 
     String viewLabel(TaskDefaultView v) {
       switch (v) {
@@ -39,6 +48,16 @@ class TasksSettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
+          SettingsGroup(children: [
+            SettingsSwitchItem(
+              key: const ValueKey('tasks_show'),
+              icon: AppIcons.check_box,
+              title: l10n.tr('tasksShow'),
+              subtitle: l10n.tr('tasksShowDesc'),
+              value: shown,
+              onChanged: ref.read(featureFlagsProvider.notifier).setTasksTab,
+            ),
+          ]),
           SettingsSectionTitle(l10n.tr('display')),
           SettingsGroup(children: [
             SettingsItem(

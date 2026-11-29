@@ -4475,4 +4475,9 @@
     <string name="favoritesGroupMail">邮件</string>
     <string name="favoritesGroupApps">版块</string>
     <string name="favoritesSmartHint">未读、已标记、跟进、稍后、VIP 和带附件现在是智能文件夹：请打开所需的文件夹</string>
+    <string name="smartScopeView">当前打开的邮箱</string>
+    <string name="smartScopeHint">当前打开的邮箱即菜单中选中的邮箱（在账户中心或分组中为其全部邮箱）。指定了邮箱的文件夹仅在打开其中某个邮箱时显示在菜单中：工作邮箱和个人邮箱可以各有一套智能文件夹。</string>
+    <string name="tasksShow">显示任务</string>
+    <string name="tasksShowDesc">显示在菜单和底部栏中。关闭后任务会隐藏，但不会删除，并继续与邮箱同步</string>
+    <string name="tasksHiddenHint">任务已隐藏 — 开启</string>
 </resources>

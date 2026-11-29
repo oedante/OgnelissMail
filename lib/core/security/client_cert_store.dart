@@ -161,7 +161,7 @@ class ClientCertStore {
       if (raw != null) {
         s._user = [
           for (final o in (jsonDecode(raw) as List? ?? const []))
-            if (_Entry.fromJson(o) case final e?) e,
+            ?_Entry.fromJson(o),
         ];
       }
       final m = await storage.read(_kManaged);
@@ -201,7 +201,7 @@ class ClientCertStore {
     final h = host.toLowerCase().replaceAll(RegExp(r'^\[|\]$|\.$'), '');
     _Entry? best;
     var bestLen = -1;
-    for (final e in [if (_managed != null) _managed!, ..._user]) {
+    for (final e in [?_managed, ..._user]) {
       for (final d in e.info.domains) {
         if (matches(h, d) && d.length > bestLen) {
           best = e;

@@ -289,7 +289,10 @@ class SettingsScreen extends ConsumerWidget {
             SettingsItem(
               icon: AppIcons.check_box,
               title: l10n.tasksLabel,
-              subtitle: l10n.tr('tasksModuleDesc'),
+              // Раздел выключен — подсказка, где включить (2.7.7).
+              subtitle: ref.watch(featureFlagsProvider).showTasksTab
+                  ? l10n.tr('tasksModuleDesc')
+                  : l10n.tr('tasksHiddenHint'),
               selected: sel('/settings/tasks'),
               onTap: () => open('/settings/tasks'),
             ),

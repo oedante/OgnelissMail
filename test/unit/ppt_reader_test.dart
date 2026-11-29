@@ -36,7 +36,7 @@ List<int> _chars(String s) => _rec(0x0FA0, [for (final c in s.codeUnits) ..._u16
 /// Фигура: прямоугольник с рамкой (в 1/576 дюйма) и текстом.
 List<int> _shape(List<int> anchor, List<List<int>> text, {List<int>? opt, bool placeholder = false}) => _box(0xF004, [
   _rec(0xF00A, [..._u32(1024), ..._u32(0x0A00)], ver: 2, inst: 1),
-  if (opt != null) opt,
+  ?opt,
   _rec(0xF010, [for (final v in anchor) ..._u16(v)]),
   if (placeholder) _box(0xF011, [_rec(0x0BC3, List.filled(8, 0))]),
   _box(0xF00D, text),

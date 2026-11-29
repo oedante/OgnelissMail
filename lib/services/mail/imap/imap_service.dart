@@ -752,7 +752,7 @@ class ImapService {
       // поэтому вторая попытка не приближает блокировку учётной записи:
       // сервер просто не узнаёт имя в другой форме. Удачный — запоминаем.
       final users = <String>{
-        if (_smtpUserOk[account.id] case final ok?) ok,
+        ?_smtpUserOk[account.id],
         if (account.username.trim().isNotEmpty) account.username.trim(),
         account.email,
       }.toList();
@@ -2042,7 +2042,7 @@ class ImapService {
 
     final html = found.where((t) => t.html).firstOrNull;
     final plain = found.where((t) => !t.html).firstOrNull;
-    final wanted = [if (html != null) html, if (plain != null) plain];
+    final wanted = [?html, ?plain];
     try {
       final spec = '(${wanted.map((t) => 'BODY.PEEK[${t.id}]').join(' ')})';
       final res = await client.uidFetchMessages(sequence, spec);
@@ -3156,7 +3156,7 @@ class ImapService {
       return {
         for (final m in r.messages)
           if (m.uid != null)
-            if (parseInternalDate(m.internalDate) case final d?) m.uid!: d,
+            m.uid!: ?parseInternalDate(m.internalDate),
       };
     }, limit: const Duration(seconds: 60));
   }
@@ -3472,7 +3472,7 @@ class ImapFolderState {
         if (historyDone) 'd': 1,
         if (historyDone) 'days': syncDays,
         // Без CONDSTORE запись прежняя.
-        if (highestModSeq != null) 'ms': highestModSeq!,
+        'ms': ?highestModSeq,
         if (highestModSeq != null && exists != null) 'n': exists!,
         if (highestModSeq != null && uidNext != null) 'nx': uidNext!,
         if (highestModSeq != null && fullAt != null) 'f': fullAt!,

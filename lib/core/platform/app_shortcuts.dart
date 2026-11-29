@@ -50,11 +50,11 @@ class AppShortcuts {
       }
       await _setItems(container);
       // Язык сменили — подписи действий тоже.
-      container.listen(settingsProvider.select((s) => s.locale.languageCode), (_, __) {
+      container.listen(settingsProvider.select((s) => s.locale.languageCode), (_, _) {
         unawaited(_setItems(container));
       });
       // «Мой день» включили/выключили — пункт появляется/исчезает.
-      container.listen(settingsProvider.select((s) => s.myDay), (_, __) {
+      container.listen(settingsProvider.select((s) => s.myDay), (_, _) {
         unawaited(_setItems(container));
       });
     } catch (e) {

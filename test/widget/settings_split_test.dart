@@ -31,7 +31,7 @@ Widget _screen(String title, {String? deeper}) => Builder(
 GoRouter _router() => GoRouter(initialLocation: '/mail', routes: [
       GoRoute(
         path: '/mail',
-        builder: (context, __) => Scaffold(
+        builder: (context, _) => Scaffold(
           body: Center(
             child: TextButton(onPressed: () => context.push('/settings'), child: const Text('ЛЕНТА')),
           ),

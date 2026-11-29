@@ -1277,7 +1277,14 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     // Умная папка — свои ящики (все подключённые или выбранные в ней).
     final sf = smart;
     if (sf != null) {
-      final ids = sf.scope([for (final a in accounts) if (a.isActive) a.id]);
+      final active = [for (final a in accounts) if (a.isActive) a.id];
+      // Открытые в меню ящики — для папки «Открытый ящик».
+      final view = groupAccountIds.isNotEmpty
+          ? groupAccountIds
+          : allAccountsMode
+              ? active
+              : [if (account case final a?) a.id];
+      final ids = sf.scope(active, view: view);
       if (ids.isEmpty) return null;
       return db.watchAllAccountsUnifiedPage(
           accountIds: ids, limit: limit, offset: 0, sortBy: sortBy, filter: _sqlFilter());

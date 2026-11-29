@@ -378,7 +378,7 @@ extension _MyDayTimeline on _MyDayScreenState {
         ),
         onDragStarted: () => HapticFeedback.selectionClick(),
         onDragEnd: (_) => _setTlHover(null),
-        onDraggableCanceled: (_, __) => _setTlHover(null),
+        onDraggableCanceled: (_, _) => _setTlHover(null),
         child: MouseRegion(
           cursor: SystemMouseCursors.grab,
           child: SizedBox(width: 36, height: 40, child: Icon(AppIcons.drag_indicator, size: size, color: muted)),

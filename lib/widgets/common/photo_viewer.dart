@@ -63,7 +63,7 @@ Future<void> showImageViewer(BuildContext context, ImageProvider image,
     barrierLabel: MaterialLocalizations.of(context).closeButtonLabel,
     barrierColor: Colors.black.withValues(alpha: 0.92),
     transitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 200),
-    pageBuilder: (ctx, _, __) => _PhotoView(image: image, title: title, bytes: bytes, name: name),
+    pageBuilder: (ctx, _, _) => _PhotoView(image: image, title: title, bytes: bytes, name: name),
     transitionBuilder: (ctx, anim, _, child) => FadeTransition(
       opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
       child: ScaleTransition(

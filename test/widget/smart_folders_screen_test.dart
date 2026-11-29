@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
-import 'package:ogneliss/features/mail/providers/mail_providers.dart' show MailFilter;
+import 'package:ogneliss/features/mail/providers/mail_providers.dart' show MailFilter, accountsProvider;
 import 'package:ogneliss/features/mail/providers/smart_folders.dart';
 import 'package:ogneliss/features/mail/screens/smart_folders_screen.dart';
 import 'package:ogneliss/features/mail/widgets/mail_drawer.dart';
@@ -26,13 +26,15 @@ void main() {
     }
   }
 
-  Future<void> setUpApp(WidgetTester tester, Widget home, {bool animated = false}) async {
+  Future<void> setUpApp(WidgetTester tester, Widget home,
+      {bool animated = false, Future<void> Function(AppDatabase db)? seed}) async {
     tester.view.physicalSize = const Size(900, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     db = AppDatabase.forTesting(NativeDatabase.memory());
+    if (seed != null) await tester.runAsync(() => seed(db));
     container = ProviderContainer(overrides: [
       databaseProvider.overrideWithValue(db),
       sharedPrefsProvider.overrideWithValue(prefs),
@@ -79,6 +81,34 @@ void main() {
     expect(f.flags, {MailFilter.unread});
     expect(list.where((x) => x.preset != null).length, SmartFolder.presets.length,
         reason: 'предустановленные остаются');
+    await tearDownApp(tester);
+  });
+
+  testWidgets('ящики папки: по умолчанию — открытый; выбрать рабочий ящик', (tester) async {
+    await setUpApp(tester, const SmartFolderEditScreen(), seed: (db) async {
+      for (final (id, mail) in [('work', 'me@corp.example'), ('home', 'me@home.example')]) {
+        await db.into(db.accounts).insert(AccountsCompanion.insert(
+            id: id, type: 7, email: mail, displayName: id, username: id, createdAt: DateTime(2026)));
+      }
+    });
+    for (var i = 0; i < 20 && container.read(accountsProvider).length < 2; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    ChoiceChip chip(String key) => tester.widget<ChoiceChip>(find.byKey(ValueKey(key)));
+    expect(chip('smart_scope_view').selected, isTrue, reason: 'новая папка — для открытого ящика');
+    await tester.enterText(find.byKey(const ValueKey('smart_name')), 'Сметы');
+    await tester.tap(find.byKey(const ValueKey('smart_flag_unread')));
+    await tester.ensureVisible(find.byKey(const ValueKey('smart_acc_work')));
+    await tester.tap(find.byKey(const ValueKey('smart_acc_work')));
+    await tester.pump();
+    expect(chip('smart_scope_view').selected, isFalse);
+    await tester.tap(find.byKey(const ValueKey('smart_save')));
+    await tester.pumpAndSettle();
+    final f = container.read(smartFoldersProvider).last;
+    expect(f.followView, isFalse);
+    expect(f.accountIds, ['work']);
     await tearDownApp(tester);
   });
 

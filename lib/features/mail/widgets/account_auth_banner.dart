@@ -139,6 +139,6 @@ Set<String> _hostsOf(AccountModel a) {
   }
   return {
     for (final v in [a.exchangeServer, a.ewsUrl, a.imapServer, a.smtpServer])
-      if (h(v) case final x?) x,
+      ?h(v),
   };
 }

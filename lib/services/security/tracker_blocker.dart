@@ -166,7 +166,7 @@ class TrackerBlockerNotifier extends StateNotifier<TrackerBlockerState> {
           allowedHosts: (m['allowedHosts'] as List?)?.cast<String>().toSet() ?? const {},
           recent: [
             for (final e in (m['recent'] as List? ?? const []))
-              if (TrackerLogEntry.fromJson(e) case final t?) t,
+              ?TrackerLogEntry.fromJson(e),
           ],
         );
       } catch (_) {}

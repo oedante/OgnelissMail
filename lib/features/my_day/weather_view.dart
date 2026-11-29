@@ -412,7 +412,7 @@ class _WeatherSheetState extends ConsumerState<_WeatherSheet> {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: f.hours.length,
-                separatorBuilder: (_, __) => const SizedBox(width: Space.m),
+                separatorBuilder: (_, _) => const SizedBox(width: Space.m),
                 itemBuilder: (_, i) {
                   final h = f.hours[i];
                   return Semantics(

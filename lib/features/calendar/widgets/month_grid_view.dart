@@ -1,6 +1,7 @@
 // lib/features/calendar/widgets/month_grid_view.dart
 // Месяц: сетка 6 недель. Выбранный день подсвечен; ниже на экране — его
-// расписание.
+// расписание. День соседнего месяца по краям сетки — нажатием переход к его
+// месяцу (2.7.7).
 //
 // В ячейке (1.5.11, замечание 12.10.2026: «месяц выглядит грязно из-за
 // обрезанных событий — в ячейке всё равно не разберёшь, что там»): на
@@ -45,6 +46,11 @@ class MonthGridView extends StatelessWidget {
     required this.onDaySelected,
     this.onDayDoubleTap,
   });
+
+  /// Месяц дня [day] относительно месяца сетки [month]: −1 — прошлый, 0 —
+  /// этот, 1 — следующий (дни соседних месяцев по краям сетки).
+  static int monthShift(DateTime month, DateTime day) =>
+      ((day.year - month.year) * 12 + day.month - month.month).sign;
 
   /// Первый день сетки (может быть из прошлого месяца).
   static DateTime gridStart(DateTime month, int weekStartDay) =>
@@ -130,6 +136,7 @@ class MonthGridView extends StatelessWidget {
     final weekend = date.weekday == DateTime.saturday || date.weekday == DateTime.sunday;
 
     return InkWell(
+      key: ValueKey('month_day_${date.year}_${date.month}_${date.day}'),
       onTap: () => onDaySelected(date),
       onDoubleTap: onDayDoubleTap == null ? null : () => onDayDoubleTap!(date),
       child: Container(

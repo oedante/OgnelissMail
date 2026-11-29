@@ -65,7 +65,7 @@ class ContactGroupsScreen extends ConsumerWidget {
           : ListView.separated(
               padding: const EdgeInsets.symmetric(vertical: Space.s),
               itemCount: groups.length,
-              separatorBuilder: (_, __) => const RowDivider(indent: Space.l, endIndent: Space.l),
+              separatorBuilder: (_, _) => const RowDivider(indent: Space.l, endIndent: Space.l),
               itemBuilder: (_, i) {
                 final g = groups[i];
                 return ListTile(

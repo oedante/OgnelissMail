@@ -34,7 +34,7 @@ void main() {
 
   /// Список «Исходящих», когда поток из базы его обновит.
   Future<List<OutboxItem>> items([bool Function(List<OutboxItem>)? until]) async {
-    final sub = container.listen(outboxItemsProvider, (_, __) {});
+    final sub = container.listen(outboxItemsProvider, (_, _) {});
     try {
       for (var i = 0; i < 50; i++) {
         final v = container.read(outboxItemsProvider).value;

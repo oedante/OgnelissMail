@@ -288,7 +288,7 @@ class RulesScreen extends ConsumerWidget {
         title: Text(l10n.tr('importRules')),
         content: ValueListenableBuilder<String?>(
           valueListenable: error,
-          builder: (_, err, __) => TextField(
+          builder: (_, err, _) => TextField(
             controller: controller,
             maxLines: 8,
             onChanged: (_) => error.value = null,

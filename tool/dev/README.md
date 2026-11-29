@@ -18,6 +18,7 @@
 | `python3 tool/dev/license_check.py [--summary файл]` | лицензии всех зависимостей: pub (после `flutter pub get`, по LICENSE пакета) и npm серверов (package-lock.json); GPL/LGPL/AGPL, SSPL, BUSL, «некоммерческое» и нераспознанные — ошибка, кроме `tool/dev/license_allowlist.txt` (с причиной). Правило владельца 31.10.2026 — CLAUDE.md |
 | `python3 tool/dev/osv_report.py osv-results.json` | отчёт OSV-Scanner (JSON) — таблица и аннотации; ошибка — HIGH/CRITICAL с готовым исправлением; исключения — `tool/dev/osv-scanner.toml` |
 | `bash tool/dev/emulator_tests.sh [устройство]` | интеграционные тесты и замеры скорости на эмуляторе или телефоне (`integration_test/emulator_test.dart`); замеры — `tool/perf/README.md` |
+| `python3 tool/dev/weather_art/gen.py [имена]` | рисунки погоды «Моего дня» кодом (numpy, Pillow): PNG в `tool/dev/weather_art/out/`, WebP — в `assets/weather/`; без имён — все 13, около 5 минут |
 | `python3 -m unittest discover -s tool/dev -p 'test_*.py'` | проверки самих скриптов CI (лицензии, уязвимости, замеры) |
 
 После проверок — `flutter analyze` и `flutter test`: на GitHub (Actions, после каждого push; там же лицензии и уязвимости зависимостей, эмулятор Android — по кнопке «Run workflow» с отметкой «emulator» и на метке `v*`) и у владельца перед сборкой.

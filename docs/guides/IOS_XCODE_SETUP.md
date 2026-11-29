@@ -52,7 +52,17 @@
 
 ## Каждая новая версия
 
-1. Распакуйте архив **поверх** папки проекта, с заменой файлов.
+1. Обновите папку проекта из архива — **объединением**, не заменой папок:
+   ```bash
+   bash scripts/update_from_archive.sh ~/Downloads/ogneliss-mail-X.Y.Z.zip
+   ```
+   Скрипт заменяет файлы архива, а файл проекта Xcode, права, Pods, подпись
+   и папку `macos` не трогает (копия файлов Xcode — в
+   `~/.ogneliss/xcode-backup/`). **Finder при ответе «Заменить» заменяет
+   папку `ios` целиком** — пропадают `project.pbxproj`, `Runner.entitlements`,
+   Pods (29.11.2026: «ломаются файлы проекта iOS, для macOS всё отлично» —
+   папки `macos` в архиве нет). В Finder — только с Option и ответом
+   «Объединить»; в Терминале — `ditto ogneliss-mail <папка проекта>`.
 2. Соберите одним из способов:
    - `scripts/build_ios.sh --upload` — IPA и сразу в TestFlight (нужны `ASC_KEY_ID`
      и `ASC_ISSUER_ID`, см. `BUILD_IOS.md`);

@@ -16,6 +16,7 @@ import '../../../widgets/ui/theme_quick_switch.dart' show ThemeQuickSwitch;
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../../../core/utils/text_safe.dart';
 import 'dart:async';
+import 'dart:math' show min;
 import '../../../core/theme/app_icons.dart';
 
 import 'package:flutter/material.dart';
@@ -46,6 +47,8 @@ import '../providers/mail_providers.dart';
 import '../../../core/utils/folder_icons.dart';
 import '../providers/startup_folder.dart';
 import '../providers/drawer_prefs.dart';
+import '../providers/smart_folders.dart';
+import '../screens/smart_folders_screen.dart' show openSmartFolderEditor, openSmartFoldersScreen;
 import '../folder_order.dart';
 import '../../settings/providers/account_groups_provider.dart';
 import '../../../features/settings/providers/settings_provider.dart';
@@ -100,6 +103,9 @@ class MailDrawer extends ConsumerWidget {
     final isAllAccounts = ref.watch(allAccountsModeProvider);
     final groups = ref.watch(accountGroupsProvider);
     final activeGroupId = ref.watch(activeGroupIdProvider);
+    final collapsedSections = ref.watch(drawerCollapsedSectionsProvider);
+    final foldersCollapsed = collapsedSections.contains(DrawerSectionsNotifier.folders);
+    final smartCollapsed = collapsedSections.contains(DrawerSectionsNotifier.smart);
 
     // ── Избранное ──
     List<Widget> favorites() => [
@@ -157,6 +163,10 @@ class MailDrawer extends ConsumerWidget {
             // «Избранное» — внизу и на планшете с компьютером (2.6.4).
             _DrawerBand(
               title: l10n.tr('folders'),
+              // Раздел сворачивается (29.11.2026, просьба владельца: свернуть
+              // папки и пользоваться только умными папками).
+              collapsed: foldersCollapsed,
+              onToggle: () => unawaited(ref.read(drawerCollapsedSectionsProvider.notifier).toggle(DrawerSectionsNotifier.folders)),
               // Планшет и компьютер (1.6.40): значок закрепления — меню
               // постоянной панелью слева или выдвижным. На телефоне не нужен.
               trailing: AppBottomBar.inUse(context)
@@ -174,15 +184,55 @@ class MailDrawer extends ConsumerWidget {
                       },
                     ),
             ),
+            // Папки и умные папки (29.11.2026) делят место между полосой
+            // «Папки» и «Избранным»: умные — своей высоты, но не выше трети
+            // меню и половины этого места; папки свёрнуты — умным всё место.
+            // Места совсем мало (низкое окно) — обе части в одной прокрутке.
             Expanded(
-              child: ListView(
-                padding: EdgeInsets.zero,
-                children: [
+              child: LayoutBuilder(builder: (context, mid) {
+                final folderItems = [
                   ..._buildFolderSection(context, ref, l10n, theme, foldersAsync),
                   // Архив Ogneliss — разделом под папками ящика (1.7.3).
                   ..._buildArchiveSection(context, ref, l10n, theme),
-                ],
-              ),
+                ];
+                final smartBand = _DrawerBand(
+                  shadowUp: true,
+                  title: l10n.tr('smartFolders'),
+                  collapsed: smartCollapsed,
+                  onToggle: () => unawaited(
+                      ref.read(drawerCollapsedSectionsProvider.notifier).toggle(DrawerSectionsNotifier.smart)),
+                  trailing: IconButton(
+                    key: const ValueKey('drawer_smart_manage'),
+                    tooltip: l10n.tr('smartFoldersManage'),
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(AppIcons.tune, size: 20, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+                    onPressed: () {
+                      final nav = Navigator.of(context);
+                      _close(context);
+                      unawaited(openSmartFoldersScreen(nav));
+                    },
+                  ),
+                );
+                final smartItems = smartCollapsed ? const <Widget>[] : _buildSmartSection(context, ref, l10n);
+                if (mid.maxHeight < 160) {
+                  return ListView(padding: EdgeInsets.zero, children: [
+                    if (!foldersCollapsed) ...folderItems,
+                    smartBand,
+                    ...smartItems,
+                  ]);
+                }
+                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (!foldersCollapsed) Expanded(child: ListView(padding: EdgeInsets.zero, children: folderItems)),
+                  smartBand,
+                  if (foldersCollapsed)
+                    Expanded(child: ListView(padding: EdgeInsets.zero, children: smartItems))
+                  else if (smartItems.isNotEmpty)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: min(box.maxHeight * 0.3, mid.maxHeight * 0.5)),
+                      child: ListView(shrinkWrap: true, padding: EdgeInsets.zero, children: smartItems),
+                    ),
+                ]);
+              }),
             ),
             ...favorites(),
             // Тема на закреплённой панели (планшет, компьютер) — в меню «⋮»
@@ -251,6 +301,7 @@ class MailDrawer extends ConsumerWidget {
                             HapticFeedback.selectionClick();
                             // Выбрали конкретный ящик — выходим из группы:
                             // иначе действовали бы два правила отбора сразу.
+                            ref.read(smartFolderSelectionProvider.notifier).close();
                             ref.read(activeGroupIdProvider.notifier).state = null;
                             ref.read(allAccountsModeProvider.notifier).state = false;
                             ref.read(settingsProvider.notifier).setActiveAccountId(account.id);
@@ -345,13 +396,16 @@ class MailDrawer extends ConsumerWidget {
     final unified = ref.watch(unifiedModeProvider);
     final folderId = ref.watch(selectedFolderIdProvider);
     final filter = ref.watch(mailFilterProvider);
-    final inUnifiedView = unified && folderId == null;
+    // Открыта умная папка — «Вся почта» и отборы не выделены.
+    final inUnifiedView = unified && folderId == null && ref.watch(selectedSmartFolderProvider) == null;
+    void closeSmart() => ref.read(smartFolderSelectionProvider.notifier).close();
     // Панель планшета и компьютера — закреплённая или выдвижная: вид
     // «Избранного» один и тот же (2.5.4), иначе полоса «Папки» со значком
     // закрепления стояла бы на разной высоте.
     final panel = docked || !AppBottomBar.inUse(context);
 
     void openFilter(MailFilter f) {
+      closeSmart();
       ref.read(mailFilterProvider.notifier).state = f;
       ref.read(unifiedModeProvider.notifier).state = true;
       ref.read(selectedFolderIdProvider.notifier).state = null;
@@ -401,6 +455,7 @@ class MailDrawer extends ConsumerWidget {
           // Группа задаёт область для ВСЕХ модулей сразу — почты,
           // календаря, контактов, задач, сводки. Режимы «один/все»
           // при этом сбрасываем, чтобы не было двух правил разом.
+          closeSmart();
           ref.read(activeGroupIdProvider.notifier).state = g.id;
           ref.read(allAccountsModeProvider.notifier).state = false;
           ref.read(unifiedModeProvider.notifier).state = true;
@@ -421,6 +476,7 @@ class MailDrawer extends ConsumerWidget {
         isSelected: isAllAccounts && inUnifiedView && filter == MailFilter.none,
         onTap: () {
           // Выход из группы: «все аккаунты» шире любой группы.
+          closeSmart();
           ref.read(activeGroupIdProvider.notifier).state = null;
           ref.read(allAccountsModeProvider.notifier).state = true;
           ref.read(unifiedModeProvider.notifier).state = true;
@@ -443,6 +499,7 @@ class MailDrawer extends ConsumerWidget {
         onTap: () {
           unawaited(ref.read(startupFolderProvider.notifier).rememberSelection(
               accountId: ref.read(activeAccountProvider)?.id));
+          closeSmart();
           ref.read(activeGroupIdProvider.notifier).state = null;
           ref.read(allAccountsModeProvider.notifier).state = false;
           ref.read(unifiedModeProvider.notifier).state = true;
@@ -652,6 +709,101 @@ class MailDrawer extends ConsumerWidget {
       showDragHandle: true,
       builder: (_) => const _FavoritesEditor(),
     );
+  }
+
+  // ════════════════════════ УМНЫЕ ПАПКИ ════════════════════════
+
+  /// Включённые умные папки (29.11.2026) — строками, как папки: число
+  /// непрочитанных, удержание — изменить, выключить, удалить. Ни одной —
+  /// строка «Создать умную папку».
+  List<Widget> _buildSmartSection(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
+    final selected = ref.watch(selectedSmartFolderProvider);
+    final list = ref.watch(smartFoldersProvider).where((f) => f.enabled).toList();
+    void create() {
+      final nav = Navigator.of(context);
+      _close(context);
+      unawaited(() async {
+        final f = await openSmartFolderEditor(nav);
+        if (f != null) ref.read(smartFolderSelectionProvider.notifier).open(f.id);
+      }());
+    }
+
+    if (list.isEmpty) {
+      return [
+        _FolderTile(
+          key: const ValueKey('drawer_smart_create'),
+          icon: AppIcons.add,
+          label: l10n.tr('smartFolderCreate'),
+          onTap: create,
+        ),
+      ];
+    }
+    return [
+      for (final f in list)
+        _FolderTile(
+          key: ValueKey('drawer_smart_${f.id}'),
+          icon: smartFolderIcon(f),
+          label: f.title(l10n.tr),
+          count: switch (ref.watch(smartFolderUnreadProvider(f.id)).value) { final n? when n > 0 => n, _ => null },
+          isSelected: selected == f.id,
+          onTap: () {
+            ref.read(smartFolderSelectionProvider.notifier).open(f.id);
+            _close(context);
+          },
+          onLongPressAt: (anchor) => _showSmartActions(context, ref, f, l10n, anchor: anchor),
+        ),
+    ];
+  }
+
+  void _showSmartActions(BuildContext context, WidgetRef ref, SmartFolder f, AppLocalizations l10n, {Rect? anchor}) {
+    HapticFeedback.mediumImpact();
+    final theme = Theme.of(context);
+    final nav = Navigator.of(context);
+    unawaited(showPeekCard(
+      context,
+      anchor: anchor,
+      onOpen: () {
+        ref.read(smartFolderSelectionProvider.notifier).open(f.id);
+        _close(context);
+      },
+      card: Padding(
+        padding: const EdgeInsets.all(Space.l),
+        child: Row(children: [
+          Icon(smartFolderIcon(f), color: theme.colorScheme.primary),
+          const SizedBox(width: Space.m),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(f.title(l10n.tr), maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium),
+              Text(l10n.tr('smartFolderLocal'),
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ]),
+          ),
+        ]),
+      ),
+      actions: [
+        PeekAction(
+          icon: AppIcons.edit,
+          label: l10n.tr('edit'),
+          onTap: () {
+            _close(context);
+            unawaited(openSmartFolderEditor(nav, initial: f, isNew: false));
+          },
+        ),
+        PeekAction(
+          icon: AppIcons.visibility_off,
+          label: l10n.tr('smartFolderHide'),
+          onTap: () => unawaited(ref.read(smartFoldersProvider.notifier).setEnabled(f.id, false)),
+        ),
+        PeekAction(
+          icon: AppIcons.tune,
+          label: l10n.tr('smartFolders'),
+          onTap: () {
+            _close(context);
+            unawaited(openSmartFoldersScreen(nav));
+          },
+        ),
+      ],
+    ));
   }
 
   // ════════════════════════ ДЕРЕВО ПАПОК ════════════════════════
@@ -1480,6 +1632,7 @@ class MailDrawer extends ConsumerWidget {
   /// синхронизирована (архив/пользовательская — по умолчанию не тянутся),
   /// запустить синхронизацию именно этой папки по требованию.
   void _openFolder(BuildContext context, WidgetRef ref, FolderModel folder) {
+    ref.read(smartFolderSelectionProvider.notifier).close();
     unawaited(ref.read(startupFolderProvider.notifier)
         .rememberSelection(folderId: folder.id, accountId: folder.accountId));
     ref.read(allAccountsModeProvider.notifier).state = false;
@@ -1723,6 +1876,7 @@ class _FolderTile extends StatelessWidget {
   final void Function(Rect? anchor)? onLongPressAt;
 
   const _FolderTile({
+    super.key,
     this.muted = false,
     this.onLongPressAt,
     required this.icon,
@@ -2048,10 +2202,35 @@ class _DrawerBand extends StatelessWidget {
   /// «Аккаунты») или вниз («Папки» над деревом папок). Постоянная (1.6.40,
   /// владельцу понравилась тень, которая раньше появлялась только иногда).
   final bool shadowUp;
-  const _DrawerBand({required this.title, this.trailing, this.shadowUp = false});
+
+  /// Сворачиваемый раздел (29.11.2026): касание подписи — свернуть или
+  /// развернуть, справа — стрелка.
+  final VoidCallback? onToggle;
+  final bool collapsed;
+  const _DrawerBand({required this.title, this.trailing, this.shadowUp = false, this.onToggle, this.collapsed = false});
 
   @override
   Widget build(BuildContext context) {
+    final toggle = onToggle;
+    if (toggle == null) return _band(context, trailing);
+    final l10n = AppLocalizations.of(context);
+    final arrow = IconButton(
+      tooltip: l10n.tr(collapsed ? 'expand' : 'collapse'),
+      visualDensity: VisualDensity.compact,
+      icon: Icon(collapsed ? AppIcons.expand_more : AppIcons.expand_less,
+          size: 20, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
+      onPressed: toggle,
+    );
+    return Semantics(
+      expanded: !collapsed,
+      child: InkWell(
+        onTap: toggle,
+        child: _band(context, Row(mainAxisSize: MainAxisSize.min, children: [if (trailing case final t?) t, arrow])),
+      ),
+    );
+  }
+
+  Widget _band(BuildContext context, Widget? trailing) {
     final theme = Theme.of(context);
     // «Воздушный» вид (1.8.0, как Ogneliss Dialer): подпись раздела без
     // полосы и тени; над разделами под прокручиваемым деревом папок

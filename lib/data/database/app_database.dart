@@ -52,6 +52,14 @@ class EmailListFilter {
   /// черновики, исходящие). id папки уникален только внутри аккаунта.
   final Map<String, List<String>> excludedFolders;
 
+  /// Отправители (умные папки, 29.11.2026): имя, адрес или домен — любой из
+  /// них; по индексу поиска (без учёта регистра, и для кириллицы).
+  final List<String> fromAny;
+
+  /// Слова (умные папки): все — в теме, отправителе, тексте или вложениях,
+  /// начала слов, как в поиске.
+  final String? words;
+
   const EmailListFilter({
     this.unread = false,
     this.flagged = false,
@@ -66,7 +74,32 @@ class EmailListFilter {
     this.tag,
     this.toMe,
     this.excludedFolders = const {},
+    this.fromAny = const [],
+    this.words,
   });
+
+  /// Слова для запроса к индексу поиска (FTS5, unicode61): буквы и цифры.
+  static List<String> ftsTokens(String s) => [
+        for (final t in s.toLowerCase().split(RegExp(r'[^\p{L}\p{N}]+', unicode: true)))
+          if (t.isNotEmpty) t,
+      ];
+
+  /// Запрос FTS5 «все слова» (начала слов); null — слов нет.
+  static String? ftsAllWords(String words) {
+    final t = ftsTokens(words);
+    return t.isEmpty ? null : t.map((w) => '"$w"*').join(' ');
+  }
+
+  /// Запрос FTS5 «любой из отправителей» по полю from_text (имя и адрес):
+  /// отправитель — фраза из его слов («ivanov@corp.ru» → ivanov corp ru),
+  /// последнее слово — началом. null — отправителей нет.
+  static String? ftsSenders(List<String> senders) {
+    final parts = [
+      for (final s in senders)
+        if (ftsTokens(s) case final t when t.isNotEmpty) 'from_text : "${t.join(' ')}" *',
+    ];
+    return parts.isEmpty ? null : parts.join(' OR ');
+  }
 }
 
 // ════════════════════════ ТАБЛИЦЫ ════════════════════════
@@ -1559,6 +1592,19 @@ class AppDatabase extends _$AppDatabase {
       if (ids.isEmpty) return;
       q.where((e) => (e.accountId.equals(acc) & e.folderId.isIn(ids)).not());
     });
+    // Слова и отправители (умные папки) — по индексу поиска: один подзапрос
+    // к FTS на всю выборку, без учёта регистра (LIKE SQLite кириллицу в
+    // нижний регистр не переводит).
+    for (final m in [
+      if (f.words case final w? when w.trim().isNotEmpty) EmailListFilter.ftsAllWords(w),
+      if (f.fromAny.isNotEmpty) EmailListFilter.ftsSenders(f.fromAny),
+    ]) {
+      if (m == null) continue;
+      final lit = "'${m.replaceAll("'", "''")}'";
+      q.where((_) => CustomExpression<bool>(
+          "(emails.account_id || '|' || emails.id) IN (SELECT account_id || '|' || email_id "
+          'FROM emails_fts WHERE emails_fts MATCH $lit)'));
+    }
   }
 
   /// Получить страницу писем из папки (пагинация)
@@ -1806,6 +1852,23 @@ class AppDatabase extends _$AppDatabase {
     return _allAccountsQuery(
       accountIds: accountIds, limit: limit, offset: offset, sortBy: sortBy, filter: filter,
     ).watchLight(this);
+  }
+
+  /// Число писем «Всей почты» ящиков [accountIds] по фильтру — живой поток
+  /// (непрочитанные умной папки, 29.11.2026).
+  Stream<int> watchAllAccountsCount({required List<String> accountIds, EmailListFilter? filter}) =>
+      _allAccountsQuery(accountIds: accountIds, limit: 1, offset: 0, filter: filter).count(this).watchSingle();
+
+  /// Корзина, спам, черновики и исходящие по типу папки: аккаунт → id папок
+  /// (их нет в сводной ленте).
+  Future<Map<String, List<String>>> excludedFolderIds() async {
+    // FolderType: drafts 2, trash 3, junk 4, outbox 6.
+    final rows = await (select(folders)..where((f) => f.type.isIn(const [2, 3, 4, 6]))).get();
+    final map = <String, List<String>>{};
+    for (final r in rows) {
+      (map[r.accountId] ??= []).add(r.id);
+    }
+    return map;
   }
 
   /// Получить беседу (все письма с одним conversationId)
@@ -3492,6 +3555,19 @@ class _EmailListQuery {
     // Колонки таблицы в выборке названы «emails.<колонка>» — как при
     // join; map() с тем же префиксом собирает строку, тела остаются null.
     return q.map((r) => t.map(r.rawData.data, tablePrefix: t.aliasedName));
+  }
+
+  /// Число писем по условиям (без порядка и окна). Копии одного письма
+  /// (у Gmail — во «Входящих» и в папке ярлыка) — одно письмо, как в
+  /// непрочитанных «Всей почты» (ключ — ящик и Message-ID).
+  Selectable<int> count(AppDatabase db) {
+    const c = CustomExpression<int>("COUNT(DISTINCT emails.account_id || '|' || "
+        "CASE WHEN INSTR(COALESCE(emails.internet_message_id, ''), '@') > 0 "
+        "THEN TRIM(emails.internet_message_id) ELSE '#' || emails.id END)");
+    final q = db.selectOnly(t)..addColumns([c]);
+    final w = _where;
+    if (w != null) q.where(w);
+    return q.map((r) => r.read(c) ?? 0);
   }
 
   /// То же, что [watchLight], одним запросом.

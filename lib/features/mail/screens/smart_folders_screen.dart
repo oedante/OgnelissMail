@@ -1,0 +1,352 @@
+// lib/features/mail/screens/smart_folders_screen.dart
+// «Умные папки» (29.11.2026, просьба владельца): список с выключателями
+// (выключенная пропадает из меню, как папка в «Синхронизации папок»),
+// порядок перетаскиванием, создание; окно папки — название и условия.
+// Папки хранятся только на этом устройстве, на сервер не уходят.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../core/utils/category_colors.dart';
+import '../../../data/models/account_model.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../widgets/common/text_scale_cap.dart';
+import '../../../widgets/ui/app_menu_button.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
+import '../../settings/providers/categories_provider.dart';
+import '../../settings/providers/settings_provider.dart';
+import '../providers/mail_providers.dart';
+import '../providers/smart_folders.dart';
+
+/// Открыть список умных папок.
+Future<void> openSmartFoldersScreen(NavigatorState nav) =>
+    nav.push(MaterialPageRoute<void>(builder: (_) => const SmartFoldersScreen()));
+
+/// Окно умной папки: новая ([initial] — заготовка, например, из текущего
+/// фильтра ленты) или правка. Возвращает сохранённую папку; null — закрыли.
+Future<SmartFolder?> openSmartFolderEditor(NavigatorState nav, {SmartFolder? initial, bool isNew = true}) =>
+    nav.push(MaterialPageRoute<SmartFolder>(
+        fullscreenDialog: true, builder: (_) => SmartFolderEditScreen(initial: initial, isNew: isNew)));
+
+/// Подпись условия-флажка.
+String smartFlagLabel(MailFilter f, AppLocalizations l10n) => switch (f) {
+      MailFilter.unread => l10n.tr('unread'),
+      MailFilter.flagged => l10n.tr('flagged'),
+      MailFilter.toMe => l10n.tr('filterToMe'),
+      MailFilter.mentions => l10n.tr('mentionsFilter'),
+      MailFilter.attachments => l10n.tr('withAttachments'),
+      MailFilter.vip => 'VIP',
+      MailFilter.control => l10n.tr('controlFilter'),
+      MailFilter.later => l10n.tr('laterFilter'),
+      MailFilter.today => l10n.tr('today'),
+      MailFilter.none => '',
+    };
+
+String smartPeriodLabel(int days, AppLocalizations l10n) => switch (days) {
+      0 => l10n.tr('smartAnyTime'),
+      1 => l10n.tr('today'),
+      7 => l10n.tr('smartDays7'),
+      30 => l10n.tr('smartDays30'),
+      90 => l10n.tr('smartDays90'),
+      _ => l10n.tr('smartDays365'),
+    };
+
+/// Условия папки одной строкой: «Непрочитанные · «смета» · от: corp.ru».
+String smartFolderSummary(SmartFolder f, AppLocalizations l10n, List<AccountModel> accounts) => [
+      for (final flag in SmartFolder.flagChoices)
+        if (f.flags.contains(flag)) smartFlagLabel(flag, l10n),
+      if (f.category != null) f.category!,
+      if (f.words.trim().isNotEmpty) '«${f.words.trim()}»',
+      if (f.from.trim().isNotEmpty) '${l10n.tr('smartFrom')}: ${f.from.trim()}',
+      if (f.days > 0) smartPeriodLabel(f.days, l10n),
+      if (f.accountIds.isNotEmpty)
+        [
+          for (final a in accounts)
+            if (f.accountIds.contains(a.id)) a.email,
+        ].join(', '),
+    ].join(' · ');
+
+class SmartFoldersScreen extends ConsumerWidget {
+  const SmartFoldersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final folders = ref.watch(smartFoldersProvider);
+    final accounts = ref.watch(accountsProvider);
+    final notifier = ref.read(smartFoldersProvider.notifier);
+    final missingPresets = SmartFolder.presets.any((p) => !folders.any((f) => f.id == p.id));
+    return Scaffold(
+      appBar: TextScaleCapBar(
+        child: AppBar(
+          title: Text(l10n.tr('smartFolders')),
+          actions: [
+            if (missingPresets)
+              AppMenuButton<String>(
+                onSelected: (_) => unawaited(notifier.restorePresets()),
+                itemBuilder: (_) => [
+                  AppMenuEntry(value: 'presets', icon: AppIcons.restart_alt, label: l10n.tr('smartRestorePresets')),
+                ],
+              ),
+          ],
+        ),
+      ),
+      body: ReorderableListView(
+        padding: const EdgeInsets.only(bottom: 88),
+        header: Padding(
+          padding: const EdgeInsets.all(Space.l),
+          child: Text(l10n.tr('smartFoldersHint'),
+              style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
+        ),
+        // onReorder, а не onReorderItem: см. reorder_index.dart (Аврора).
+        // ignore: deprecated_member_use
+        onReorder: (a, b) => unawaited(notifier.reorder(a, b)),
+        children: [
+          for (final f in folders)
+            ListTile(
+              key: ValueKey('smart_row_${f.id}'),
+              leading: Icon(smartFolderIcon(f), color: f.enabled ? theme.colorScheme.primary : AppColors.mutedText(context)),
+              title: Text(f.title(l10n.tr)),
+              subtitle: Text(smartFolderSummary(f, l10n, accounts), maxLines: 2, overflow: TextOverflow.ellipsis),
+              trailing: Switch(
+                key: ValueKey('smart_switch_${f.id}'),
+                value: f.enabled,
+                onChanged: (v) => unawaited(notifier.setEnabled(f.id, v)),
+              ),
+              onTap: () => unawaited(openSmartFolderEditor(Navigator.of(context), initial: f, isNew: false)),
+            ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const ValueKey('smart_create'),
+        onPressed: () => unawaited(openSmartFolderEditor(Navigator.of(context))),
+        icon: const Icon(AppIcons.add),
+        label: Text(l10n.tr('smartFolderCreate')),
+      ),
+    );
+  }
+}
+
+class SmartFolderEditScreen extends ConsumerStatefulWidget {
+  final SmartFolder? initial;
+  final bool isNew;
+  const SmartFolderEditScreen({super.key, this.initial, this.isNew = true});
+
+  @override
+  ConsumerState<SmartFolderEditScreen> createState() => _SmartFolderEditScreenState();
+}
+
+class _SmartFolderEditScreenState extends ConsumerState<SmartFolderEditScreen> {
+  late final TextEditingController _name = TextEditingController(text: widget.initial?.name ?? '');
+  late final TextEditingController _from = TextEditingController(text: widget.initial?.from ?? '');
+  late final TextEditingController _words = TextEditingController(text: widget.initial?.words ?? '');
+  late Set<MailFilter> _flags = {...?widget.initial?.flags};
+  late String? _category = widget.initial?.category;
+  late int _days = widget.initial?.days ?? 0;
+  late Set<String> _accounts = {...?widget.initial?.accountIds};
+
+  @override
+  void initState() {
+    super.initState();
+    for (final c in [_name, _from, _words]) {
+      c.addListener(() => setState(() {}));
+    }
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _from.dispose();
+    _words.dispose();
+    super.dispose();
+  }
+
+  SmartFolder get _draft => SmartFolder(
+        id: widget.initial?.id ?? SmartFoldersNotifier.newId(),
+        name: _name.text.trim(),
+        flags: _flags,
+        category: _category,
+        from: _from.text.trim(),
+        words: _words.text.trim(),
+        days: _days,
+        accountIds: _accounts.toList(),
+        preset: widget.initial?.preset,
+        enabled: widget.initial?.enabled ?? true,
+      );
+
+  bool get _canSave {
+    final d = _draft;
+    return d.hasConditions && (d.name.isNotEmpty || d.preset != null);
+  }
+
+  Future<void> _save() async {
+    if (!_canSave) return;
+    final f = _draft;
+    await ref.read(smartFoldersProvider.notifier).save(f);
+    if (mounted) Navigator.of(context).pop(f);
+  }
+
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    final f = widget.initial;
+    if (f == null) return;
+    final ok = await confirmDestructive(context,
+        title: l10n.tr('smartDeleteTitle').replaceAll('{name}', f.title(l10n.tr)),
+        message: l10n.tr('smartDeleteMessage'));
+    if (!ok || !mounted) return;
+    await ref.read(smartFoldersProvider.notifier).remove(f.id);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final accounts = ref.watch(accountsProvider);
+    final control = ref.watch(settingsProvider.select((s) => s.mailControl));
+    final colors = ref.watch(categoryColorsProvider);
+    // Без повторов, в порядке первого появления.
+    final categories = <String>{
+      ...ref.watch(categoriesProvider),
+      for (final c in CategoryColors.serverList) c.name,
+      if (_category != null) _category!,
+    }.toList();
+    final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context));
+
+    Widget section(String title, Widget child) => Padding(
+          padding: const EdgeInsets.only(top: Space.l),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title,
+                style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w500)),
+            const SizedBox(height: Space.s),
+            child,
+          ]),
+        );
+
+    return Scaffold(
+      appBar: TextScaleCapBar(
+        child: AppBar(
+          title: Text(l10n.tr(widget.isNew ? 'smartFolderNew' : 'smartFolderEdit')),
+          actions: [
+            if (!widget.isNew)
+              IconButton(
+                key: const ValueKey('smart_delete'),
+                tooltip: l10n.delete,
+                icon: const Icon(AppIcons.delete),
+                onPressed: () => unawaited(_delete()),
+              ),
+            TextButton(
+              key: const ValueKey('smart_save'),
+              onPressed: _canSave ? () => unawaited(_save()) : null,
+              child: Text(l10n.tr('save')),
+            ),
+          ],
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.xxl),
+        children: [
+          TextField(
+            key: const ValueKey('smart_name'),
+            controller: _name,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: l10n.tr('smartFolderName'),
+              hintText: widget.initial?.preset == null ? null : l10n.tr(widget.initial!.preset!),
+            ),
+          ),
+          section(
+            l10n.tr('smartConditions'),
+            Wrap(spacing: Space.s, runSpacing: Space.s, children: [
+              for (final f in SmartFolder.flagChoices)
+                if (f != MailFilter.control || control || _flags.contains(f))
+                  FilterChip(
+                    key: ValueKey('smart_flag_${f.name}'),
+                    label: Text(smartFlagLabel(f, l10n)),
+                    selected: _flags.contains(f),
+                    onSelected: (on) => setState(() => _flags = on ? {..._flags, f} : ({..._flags}..remove(f))),
+                  ),
+            ]),
+          ),
+          section(
+            l10n.tr('smartCategory'),
+            Wrap(spacing: Space.s, runSpacing: Space.s, children: [
+              ChoiceChip(
+                label: Text(l10n.tr('smartAnyCategory')),
+                selected: _category == null,
+                onSelected: (_) => setState(() => _category = null),
+              ),
+              for (final c in categories)
+                ChoiceChip(
+                  key: ValueKey('smart_cat_$c'),
+                  avatar: Icon(AppIcons.label, fill: 1, size: 16, color: categoryColor(c, colors)),
+                  label: Text(c),
+                  selected: _category == c,
+                  onSelected: (_) => setState(() => _category = _category == c ? null : c),
+                ),
+            ]),
+          ),
+          section(
+            l10n.tr('smartFrom'),
+            TextField(
+              key: const ValueKey('smart_from'),
+              controller: _from,
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(hintText: l10n.tr('smartFromHint'), isDense: true),
+            ),
+          ),
+          section(
+            l10n.tr('smartWords'),
+            TextField(
+              key: const ValueKey('smart_words'),
+              controller: _words,
+              decoration: InputDecoration(hintText: l10n.tr('smartWordsHint'), isDense: true),
+            ),
+          ),
+          section(
+            l10n.tr('smartPeriod'),
+            Wrap(spacing: Space.s, runSpacing: Space.s, children: [
+              for (final d in SmartFolder.periods)
+                ChoiceChip(
+                  key: ValueKey('smart_days_$d'),
+                  label: Text(smartPeriodLabel(d, l10n)),
+                  selected: _days == d,
+                  onSelected: (_) => setState(() => _days = d),
+                ),
+            ]),
+          ),
+          if (accounts.length > 1)
+            section(
+              l10n.tr('smartAccounts'),
+              Wrap(spacing: Space.s, runSpacing: Space.s, children: [
+                FilterChip(
+                  label: Text(l10n.tr('smartAllAccounts')),
+                  selected: _accounts.isEmpty,
+                  onSelected: (_) => setState(() => _accounts = {}),
+                ),
+                for (final a in accounts)
+                  FilterChip(
+                    avatar: CircleAvatar(backgroundColor: Color(a.colorValue), radius: 6),
+                    label: Text(a.email),
+                    selected: _accounts.contains(a.id),
+                    onSelected: (on) =>
+                        setState(() => _accounts = on ? {..._accounts, a.id} : ({..._accounts}..remove(a.id))),
+                  ),
+              ]),
+            ),
+          const SizedBox(height: Space.l),
+          if (!_draft.hasConditions)
+            Text(l10n.tr('smartNeedCondition'), style: muted?.copyWith(color: theme.colorScheme.error))
+          else
+            Text(l10n.tr('smartFoldersHint'), style: muted),
+        ],
+      ),
+    );
+  }
+}

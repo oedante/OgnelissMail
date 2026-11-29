@@ -51,6 +51,7 @@ import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../services/mail/draft_sync_service.dart' show DraftSyncService;
 import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/encoded_words.dart';
+import 'smart_folders.dart';
 
 // ════════════════════════ АККАУНТЫ ════════════════════════
 
@@ -955,6 +956,7 @@ final emailsProvider = StateNotifierProvider<EmailsNotifier, EmailListState>((re
     filter: filter,
     tagFilter: tagFilter,
     sortBy: sort,
+    smart: ref.watch(openSmartFolderProvider),
   );
 });
 
@@ -976,6 +978,10 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   final String? tagFilter;
   final MailSort sortBy;
 
+  /// Открытая умная папка (29.11.2026): лента — письма её ящиков по её
+  /// условиям; быстрый фильтр и категория ленты сужают её ещё.
+  final SmartFolder? smart;
+
   EmailsNotifier({
     required this.ref,
     required this.db,
@@ -989,6 +995,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     this.filter = MailFilter.none,
     this.tagFilter,
     this.sortBy = MailSort.dateNewest,
+    this.smart,
   }) : super(const EmailListState()) {
     _subscribe();
   }
@@ -1024,6 +1031,25 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
 
   EmailListFilter _sqlFilter() {
     final now = DateTime.now();
+    final sf = smart;
+    if (sf != null) {
+      // Условия папки и быстрый фильтр ленты — вместе.
+      final f = SmartFolder(
+        id: sf.id,
+        name: sf.name,
+        flags: {...sf.flags, if (filter != MailFilter.none && filter != MailFilter.today) filter},
+        category: sf.category ?? tagFilter,
+        from: sf.from,
+        words: sf.words,
+        days: filter == MailFilter.today ? 1 : sf.days,
+      );
+      return f.sqlFilter(
+        now: now,
+        vipEmails: [for (final v in ref.read(focusModeProvider).vipEmails) v.trim().toLowerCase()],
+        vipKeywords: [for (final v in ref.read(focusModeProvider).vipKeywords) v.trim().toLowerCase()],
+        excludedFolders: _excluded,
+      );
+    }
     final unifiedView = groupAccountIds.isNotEmpty || allAccountsMode || isUnified || folderId == null;
     return EmailListFilter(
       unread: filter == MailFilter.unread,
@@ -1248,6 +1274,14 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
 
   /// Поток для текущего режима списка. null — показывать нечего.
   Stream<List<Email>>? _watchWindow(int limit) {
+    // Умная папка — свои ящики (все подключённые или выбранные в ней).
+    final sf = smart;
+    if (sf != null) {
+      final ids = sf.scope([for (final a in accounts) if (a.isActive) a.id]);
+      if (ids.isEmpty) return null;
+      return db.watchAllAccountsUnifiedPage(
+          accountIds: ids, limit: limit, offset: 0, sortBy: sortBy, filter: _sqlFilter());
+    }
     // Группа задаёт область явно: если она выбрана, работаем по её аккаунтам
     // независимо от режима «все/один» — иначе выбор группы ничего не значил бы.
     if (groupAccountIds.isNotEmpty) {
@@ -1279,7 +1313,9 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   /// проверки, которые LIKE выразить не может (тег целиком, адрес в «Кому»).
   Iterable<Email> _applyFilters(List<Email> raw) {
     Iterable<Email> result = raw;
-    if (filter != MailFilter.none) {
+    // Быстрый фильтр ленты и условия умной папки — все вместе.
+    final flags = {if (filter != MailFilter.none) filter, ...?smart?.flags};
+    for (final filter in flags) {
       result = result.where((e) {
         switch (filter) {
           case MailFilter.unread: return !e.isRead;
@@ -1303,9 +1339,14 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
         }
       });
     }
-    if (tagFilter != null && tagFilter!.isNotEmpty) {
-      result = result.where((e) =>
-          (e.tagsStr ?? '').split(';').where((t) => t.isNotEmpty).contains(tagFilter));
+    // Категория целиком — среди тегов на телефоне или категорий Exchange
+    // (2.7.6: категории Exchange отбирались в SQL, а здесь отсекались).
+    for (final tag in {tagFilter, smart?.category}) {
+      if (tag == null || tag.isEmpty) continue;
+      result = result.where((e) => {
+            ...(e.tagsStr ?? '').split(';'),
+            ...(e.categoriesStr ?? '').split(';'),
+          }.contains(tag));
     }
     return result;
   }

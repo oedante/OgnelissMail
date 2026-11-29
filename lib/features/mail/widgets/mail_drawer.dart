@@ -404,14 +404,6 @@ class MailDrawer extends ConsumerWidget {
     // закрепления стояла бы на разной высоте.
     final panel = docked || !AppBottomBar.inUse(context);
 
-    void openFilter(MailFilter f) {
-      closeSmart();
-      ref.read(mailFilterProvider.notifier).state = f;
-      ref.read(unifiedModeProvider.notifier).state = true;
-      ref.read(selectedFolderIdProvider.notifier).state = null;
-      _close(context);
-    }
-
     // Плитки в стиле «Пуска» Windows 10 (1.10.3, просьба владельца
     // 02.11.2026): каждый пункт — значок с подписью или только значок
     // (настройка избранного). Ключ пункта — для этого выбора.
@@ -510,24 +502,10 @@ class MailDrawer extends ConsumerWidget {
       ));
     }
 
-    final quick = [
-      (DrawerQuickItem.unread, AppIcons.mark_email_unread, 'unread', MailFilter.unread),
-      (DrawerQuickItem.flagged, AppIcons.flag, 'flagged', MailFilter.flagged),
-      if (ref.watch(settingsProvider).mailControl)
-        (DrawerQuickItem.control, AppIcons.task_alt, 'controlFilter', MailFilter.control),
-      (DrawerQuickItem.later, AppIcons.watch_later, 'laterFilter', MailFilter.later),
-      (DrawerQuickItem.vip, AppIcons.star, 'vip', MailFilter.vip),
-      (DrawerQuickItem.attachments, AppIcons.attach_file, 'attachments', MailFilter.attachments),
-    ];
-    for (final (item, icon, key, f) in quick) {
-      if (hidden.contains(item)) continue;
-      tiles.add(fav(item.name,
-        icon: icon,
-        label: l10n.tr(key),
-        isSelected: inUnifiedView && filter == f,
-        onTap: () => openFilter(f),
-      ));
-    }
+    // Отборы (непрочитанные, с флагом, на контроле, позже, VIP, вложения) —
+    // умными папками (29.11.2026, просьба владельца: «у нас теперь есть умные
+    // папки — убрать лишнее из Избранного»); включённые раньше здесь стали
+    // включёнными умными папками (SmartFoldersNotifier).
 
     // «Разобрать непрочитанные» — только из избранного, включается в его
     // настройке (решение владельца 11.10.2026).
@@ -1988,17 +1966,15 @@ class _FavoritesEditor extends ConsumerWidget {
     final tree = _FolderTreeData.build(folders, const {});
 
     final phone = AppBottomBar.inUse(context);
-    final quick = <(DrawerQuickItem, IconData, String)>[
+    // По группам (29.11.2026, просьба владельца: «убрать лишнее из
+    // Избранного, поделить на категории»): почта и разделы приложения.
+    // Отборы писем — в умных папках.
+    final mailItems = <(DrawerQuickItem, IconData, String)>[
       if (accountCount > 1) (DrawerQuickItem.allAccounts, AppIcons.all_inbox, l10n.tr('allAccounts')),
       (DrawerQuickItem.allMail, AppIcons.all_inbox, l10n.allMail),
-      (DrawerQuickItem.unread, AppIcons.mark_email_unread, l10n.tr('unread')),
-      (DrawerQuickItem.flagged, AppIcons.flag, l10n.tr('flagged')),
-      if (ref.watch(settingsProvider).mailControl)
-        (DrawerQuickItem.control, AppIcons.task_alt, l10n.tr('controlFilter')),
-      (DrawerQuickItem.later, AppIcons.watch_later, l10n.tr('laterFilter')),
-      (DrawerQuickItem.vip, AppIcons.star, l10n.tr('vip')),
-      (DrawerQuickItem.attachments, AppIcons.attach_file, l10n.tr('attachments')),
       (DrawerQuickItem.triage, AppIcons.playlist_add_check, l10n.tr('triageTitle')),
+    ];
+    final appItems = <(DrawerQuickItem, IconData, String)>[
       if (phone) (DrawerQuickItem.calendar, AppIcons.calendar_today, l10n.calendarLabel),
       if (phone) (DrawerQuickItem.contacts, AppIcons.contacts, l10n.contactsLabel),
       if (ref.watch(featureFlagsProvider).showFileHub)
@@ -2013,6 +1989,7 @@ class _FavoritesEditor extends ConsumerWidget {
       (DrawerQuickItem.settings, AppIcons.settings, l10n.tr('settings')),
       (DrawerQuickItem.theme, AppIcons.dark_mode, l10n.tr('drawerThemeSwitch')),
     ];
+    final quick = [...mailItems, ...appItems];
 
     // Плитка с подписью или только значок (1.10.3) — кнопка перед
     // переключателем; у скрытого пункта она неактивна.
@@ -2028,13 +2005,28 @@ class _FavoritesEditor extends ConsumerWidget {
       );
     }
 
+    Widget quickRow(DrawerQuickItem item, IconData icon, String label) => ListTile(
+          dense: true,
+          leading: Icon(icon),
+          title: Text(label),
+          onTap: () => ref.read(hiddenQuickItemsProvider.notifier).setVisible(item, hidden.contains(item)),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            // Выбор темы — не плитка, а ряд кнопок под плитками.
+            if (item != DrawerQuickItem.theme) sizeToggle(item.name, enabled: !hidden.contains(item)),
+            Switch(
+              key: ValueKey('favSwitch_${item.name}'),
+              value: !hidden.contains(item),
+              onChanged: (v) => ref.read(hiddenQuickItemsProvider.notifier).setVisible(item, v),
+            ),
+          ]),
+        );
+
     // Порядок плиток (1.10.5, просьба владельца 03.11.2026): все показанные
     // плитки — в порядке меню (группы, разделы, избранные папки,
     // «Настройки»); перетаскиванием за ручку — свой порядок.
     final order = ref.watch(favoriteOrderProvider);
     const drawerOrder = [
-      DrawerQuickItem.allAccounts, DrawerQuickItem.allMail, DrawerQuickItem.unread, DrawerQuickItem.flagged,
-      DrawerQuickItem.control, DrawerQuickItem.later, DrawerQuickItem.vip, DrawerQuickItem.attachments,
+      DrawerQuickItem.allAccounts, DrawerQuickItem.allMail,
       DrawerQuickItem.triage, DrawerQuickItem.calendar, DrawerQuickItem.contacts, DrawerQuickItem.myDay,
       DrawerQuickItem.board,
       DrawerQuickItem.assignments, DrawerQuickItem.fileHub, DrawerQuickItem.notes, DrawerQuickItem.tasks,
@@ -2101,21 +2093,31 @@ class _FavoritesEditor extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.s),
             child: Text(l10n.tr('favoritesTilesHint'), style: theme.textTheme.bodySmall),
           ),
-          for (final (item, icon, label) in quick)
-            ListTile(
-              dense: true,
-              leading: Icon(icon),
-              title: Text(label),
-              onTap: () => ref.read(hiddenQuickItemsProvider.notifier).setVisible(item, hidden.contains(item)),
-              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                // Выбор темы — не плитка, а ряд кнопок под плитками.
-                if (item != DrawerQuickItem.theme) sizeToggle(item.name, enabled: !hidden.contains(item)),
-                Switch(
-                  value: !hidden.contains(item),
-                  onChanged: (v) => ref.read(hiddenQuickItemsProvider.notifier).setVisible(item, v),
-                ),
-              ]),
+          for (final (group, items) in [
+            (l10n.tr('favoritesGroupMail'), mailItems),
+            (l10n.tr('favoritesGroupApps'), appItems),
+          ]) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, 0),
+              child: Text(group, style: theme.textTheme.titleSmall),
             ),
+            for (final (item, icon, label) in items) quickRow(item, icon, label),
+            // Отборы писем — умные папки (раздел меню над «Избранным»).
+            if (identical(items, mailItems))
+              ListTile(
+                key: const ValueKey('favSmartFolders'),
+                dense: true,
+                leading: const Icon(AppIcons.manage_search),
+                title: Text(l10n.tr('smartFolders')),
+                subtitle: Text(l10n.tr('favoritesSmartHint')),
+                trailing: const Icon(AppIcons.chevron_right),
+                onTap: () {
+                  final nav = Navigator.of(context);
+                  nav.pop();
+                  unawaited(openSmartFoldersScreen(nav));
+                },
+              ),
+          ],
           const Divider(height: 16),
           // Порядок плиток (1.10.5).
           if (tilesNow.length > 1) ...[

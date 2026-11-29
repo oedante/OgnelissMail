@@ -4535,4 +4535,7 @@
     <string name="smartPresetFiles">С вложениями</string>
     <string name="smartPresetWeekUnread">Непрочитанные за неделю</string>
     <string name="smartPresetMentions">Упоминания</string>
+    <string name="favoritesGroupMail">Почта</string>
+    <string name="favoritesGroupApps">Разделы</string>
+    <string name="favoritesSmartHint">Непрочитанные, с флагом, на контроле, позже, VIP и с вложениями — теперь умные папки: включите нужные</string>
 </resources>

@@ -11,7 +11,7 @@
 // выбранных ящиков (без корзины, спама, черновиков и исходящих) и обновляется
 // сама, как любая лента.
 
-import 'dart:async' show scheduleMicrotask;
+import 'dart:async' show scheduleMicrotask, unawaited;
 import 'dart:convert';
 
 import 'package:flutter/widgets.dart' show IconData;
@@ -25,6 +25,7 @@ import '../../../data/providers/database_provider.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../services/mail/focus_mode_service.dart' show focusModeProvider;
 import '../../settings/providers/account_groups_provider.dart' show activeGroupIdProvider;
+import 'drawer_prefs.dart' show DrawerQuickItem, hiddenQuickItemsProvider;
 import 'mail_providers.dart';
 
 class SmartFolder {
@@ -84,7 +85,22 @@ class SmartFolder {
         enabled: false),
     SmartFolder(
         id: 'preset_mentions', name: '', preset: 'smartPresetMentions', flags: {MailFilter.mentions}, enabled: false),
+    // Бывшие отборы «Избранного» (29.11.2026: «у нас теперь умные папки —
+    // убрать лишнее из Избранного»).
+    SmartFolder(id: 'preset_control', name: '', preset: 'controlFilter', flags: {MailFilter.control}, enabled: false),
+    SmartFolder(id: 'preset_later', name: '', preset: 'laterFilter', flags: {MailFilter.later}, enabled: false),
+    SmartFolder(id: 'preset_vip', name: '', preset: 'vip', flags: {MailFilter.vip}, enabled: false),
   ];
+
+  /// Отбор «Избранного» до 2.7.6 → предустановленная умная папка.
+  static const fromFavorites = <DrawerQuickItem, String>{
+    DrawerQuickItem.unread: 'preset_unread',
+    DrawerQuickItem.flagged: 'preset_flagged',
+    DrawerQuickItem.control: 'preset_control',
+    DrawerQuickItem.later: 'preset_later',
+    DrawerQuickItem.vip: 'preset_vip',
+    DrawerQuickItem.attachments: 'preset_files',
+  };
 
   /// Название в меню: своё или (у предустановленной без своего) — на языке
   /// приложения. [tr] — перевод строки по ключу.
@@ -222,19 +238,40 @@ class SmartFolder {
 class SmartFoldersNotifier extends Notifier<List<SmartFolder>> {
   static const prefsKey = 'smart_folders_v1';
 
+  static const _seenKey = 'smart_presets_seen_v1';
+
   @override
   List<SmartFolder> build() {
+    final prefs = ref.read(sharedPrefsProvider);
+    var list = <SmartFolder>[];
     try {
-      final raw = ref.read(sharedPrefsProvider).getString(prefsKey);
-      // Первый запуск — предустановленные папки.
-      if (raw == null) return SmartFolder.presets;
-      return [
-        for (final j in (jsonDecode(raw) as List))
-          if (SmartFolder.fromJson(j) case final f?) f,
-      ];
-    } catch (_) {
-      return const [];
-    }
+      final raw = prefs.getString(prefsKey);
+      if (raw != null) {
+        list = [
+          for (final j in (jsonDecode(raw) as List))
+            if (SmartFolder.fromJson(j) case final f?) f,
+        ];
+      }
+    } catch (_) {}
+    // Предустановленные, которых пользователь ещё не видел (первый запуск
+    // или новые в обновлении), — в список; удалённые им не возвращаются.
+    final seen = {...?prefs.getStringList(_seenKey)};
+    final fresh = [for (final p in SmartFolder.presets) if (!seen.contains(p.id) && !list.any((f) => f.id == p.id)) p];
+    if (fresh.isEmpty) return list;
+    // Отборы, включённые в «Избранном» до 2.7.6, — включёнными умными
+    // папками (из «Избранного» они убраны).
+    final hidden = ref.read(hiddenQuickItemsProvider);
+    final on = {
+      for (final e in SmartFolder.fromFavorites.entries)
+        if (!hidden.contains(e.key)) e.value,
+    };
+    list = [
+      for (final f in list) on.contains(f.id) ? f.copyWith(enabled: true) : f,
+      for (final p in fresh) on.contains(p.id) ? p.copyWith(enabled: true) : p,
+    ];
+    unawaited(prefs.setStringList(_seenKey, [...seen, for (final p in SmartFolder.presets) p.id]));
+    unawaited(prefs.setString(prefsKey, jsonEncode([for (final f in list) f.toJson()])));
+    return list;
   }
 
   static String newId() => 'sf${DateTime.now().microsecondsSinceEpoch}';

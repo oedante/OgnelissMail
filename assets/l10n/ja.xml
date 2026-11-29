@@ -4472,4 +4472,7 @@
     <string name="smartPresetFiles">添付ファイルあり</string>
     <string name="smartPresetWeekUnread">今週の未読</string>
     <string name="smartPresetMentions">メンション</string>
+    <string name="favoritesGroupMail">メール</string>
+    <string name="favoritesGroupApps">セクション</string>
+    <string name="favoritesSmartHint">未読・フラグ付き・フォローアップ・後で・VIP・添付ありはスマートフォルダになりました。必要なものをオンにしてください</string>
 </resources>

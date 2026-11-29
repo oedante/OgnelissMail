@@ -4514,4 +4514,7 @@
     <string name="smartPresetFiles">S prílohami</string>
     <string name="smartPresetWeekUnread">Neprečítané za týždeň</string>
     <string name="smartPresetMentions">Zmienky</string>
+    <string name="favoritesGroupMail">Pošta</string>
+    <string name="favoritesGroupApps">Sekcie</string>
+    <string name="favoritesSmartHint">Neprečítané, s príznakom, na sledovanie, neskôr, VIP a s prílohami sú teraz inteligentné priečinky: zapnite tie, ktoré potrebujete</string>
 </resources>

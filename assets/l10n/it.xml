@@ -4493,4 +4493,7 @@
     <string name="smartPresetFiles">Con allegati</string>
     <string name="smartPresetWeekUnread">Non letti della settimana</string>
     <string name="smartPresetMentions">Menzioni</string>
+    <string name="favoritesGroupMail">Posta</string>
+    <string name="favoritesGroupApps">Sezioni</string>
+    <string name="favoritesSmartHint">Non letti, contrassegnati, da seguire, più tardi, VIP e con allegati ora sono cartelle smart: attiva quelle che ti servono</string>
 </resources>

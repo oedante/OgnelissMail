@@ -4493,4 +4493,7 @@
     <string name="smartPresetFiles">Com anexos</string>
     <string name="smartPresetWeekUnread">Não lidos da semana</string>
     <string name="smartPresetMentions">Menções</string>
+    <string name="favoritesGroupMail">E-mail</string>
+    <string name="favoritesGroupApps">Seções</string>
+    <string name="favoritesSmartHint">Não lidos, sinalizados, em acompanhamento, mais tarde, VIP e com anexos agora são pastas inteligentes: ative as que precisar</string>
 </resources>

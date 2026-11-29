@@ -4493,4 +4493,7 @@
     <string name="smartPresetFiles">Avec pièces jointes</string>
     <string name="smartPresetWeekUnread">Non lus de la semaine</string>
     <string name="smartPresetMentions">Mentions</string>
+    <string name="favoritesGroupMail">Courrier</string>
+    <string name="favoritesGroupApps">Rubriques</string>
+    <string name="favoritesSmartHint">Non lus, avec indicateur, en suivi, plus tard, VIP et avec pièces jointes sont désormais des dossiers intelligents : activez ceux qu’il vous faut</string>
 </resources>

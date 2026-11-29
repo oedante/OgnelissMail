@@ -4472,4 +4472,7 @@
     <string name="smartPresetFiles">带附件</string>
     <string name="smartPresetWeekUnread">本周未读</string>
     <string name="smartPresetMentions">提及</string>
+    <string name="favoritesGroupMail">邮件</string>
+    <string name="favoritesGroupApps">版块</string>
+    <string name="favoritesSmartHint">未读、已标记、跟进、稍后、VIP 和带附件现在是智能文件夹：请打开所需的文件夹</string>
 </resources>

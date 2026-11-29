@@ -4493,4 +4493,7 @@
     <string name="smartPresetFiles">Med bilagor</string>
     <string name="smartPresetWeekUnread">Olästa den här veckan</string>
     <string name="smartPresetMentions">Omnämnanden</string>
+    <string name="favoritesGroupMail">E-post</string>
+    <string name="favoritesGroupApps">Avsnitt</string>
+    <string name="favoritesSmartHint">Olästa, flaggade, uppföljning, senare, VIP och med bilagor är nu smarta mappar: slå på dem du behöver</string>
 </resources>

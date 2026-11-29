@@ -23,7 +23,7 @@ import '../../services/weather/weather_service.dart';
 import '../../widgets/common/app_sheet.dart';
 import '../settings/providers/settings_provider.dart';
 import 'flip_clock.dart';
-import 'weather_scene.dart' show nowCardPlaceProvider;
+import 'weather_scene.dart' show nowCardPlaceProvider, nowCardSwipeProvider;
 
 IconData weatherIcon(WeatherKind? k, {bool night = false}) => switch (k) {
       WeatherKind.clear => night ? AppIcons.clear_night : AppIcons.clear_day,
@@ -148,33 +148,47 @@ class WeatherChip extends ConsumerWidget {
     final label = f == null
         ? '${l10n.tr('weather')}: ${place.name}'
         : '${place.name}: ${temperatureText(f.now.temp)}, ${weatherLabel(f.now.kind, l10n)}';
+    // Температура крупнее, под ней — мягкая подложка цвета карточки
+    // (29.11.2026, замечание владельца: «значок температуры небольшой и
+    // теряется на фоне рисунка погоды»).
+    final halo = theme.colorScheme.surface;
+    final dark = theme.brightness == Brightness.dark;
     return Semantics(
       button: true,
       label: label,
       excludeSemantics: true,
-      child: InkWell(
-        borderRadius: Radii.chipAll,
-        onTap: () => showWeatherSheet(context, placeKey: place.key),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: Space.xs),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 160),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-              if (f == null)
-                Icon(AppIcons.cloud, size: 22, color: muted)
-              else
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(weatherIcon(f.now.kind, night: f.now.night), size: 26, color: theme.colorScheme.primary),
-                  const SizedBox(width: Space.xs),
-                  Text(temperatureText(f.now.temp),
-                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
-                ]),
-              Text(place.name,
-                  key: ValueKey(placeKey == null ? 'weather_city' : 'weather_city_${place.key}'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(color: muted)),
-            ]),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            radius: 0.85,
+            colors: [halo.withValues(alpha: dark ? 0.6 : 0.75), halo.withValues(alpha: 0)],
+          ),
+        ),
+        child: InkWell(
+          borderRadius: Radii.chipAll,
+          onTap: () => showWeatherSheet(context, placeKey: place.key),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: Space.xs),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 180),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                if (f == null)
+                  Icon(AppIcons.cloud, size: 26, color: muted)
+                else
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(weatherIcon(f.now.kind, night: f.now.night), size: 32, color: theme.colorScheme.primary),
+                    const SizedBox(width: Space.xs),
+                    Text(temperatureText(f.now.temp),
+                        key: const ValueKey('weather_temp'),
+                        style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w600, height: 1.1)),
+                  ]),
+                Text(place.name,
+                    key: ValueKey(placeKey == null ? 'weather_city' : 'weather_city_${place.key}'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(color: muted)),
+              ]),
+            ),
           ),
         ),
       ),
@@ -247,6 +261,14 @@ class _CityClocksState extends ConsumerState<CityClocks> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _fillTimeZones(s);
     });
+    // Жест по всей карточке «Сейчас» — к соседнему городу.
+    ref.listen(nowCardSwipeProvider, (_, sw) {
+      if (sw.dir == 0 || !_pages.hasClients) return;
+      final target = (_page + sw.dir).clamp(0, s.places.length - 1);
+      if (target != _page) {
+        unawaited(_pages.animateToPage(target, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic));
+      }
+    });
     final theme = Theme.of(context);
     final muted = AppColors.mutedText(context);
     final pages = <Widget>[
@@ -273,7 +295,7 @@ class _CityClocksState extends ConsumerState<CityClocks> {
     ];
     return Column(mainAxisSize: MainAxisSize.min, children: [
       SizedBox(
-        height: 60,
+        height: 64,
         child: PageView(
           key: const ValueKey('city_pages'),
           controller: _pages,

@@ -4493,4 +4493,7 @@
     <string name="smartPresetFiles">With attachments</string>
     <string name="smartPresetWeekUnread">Unread this week</string>
     <string name="smartPresetMentions">Mentions</string>
+    <string name="favoritesGroupMail">Mail</string>
+    <string name="favoritesGroupApps">Sections</string>
+    <string name="favoritesSmartHint">Unread, flagged, follow-up, later, VIP and with attachments are now smart folders: turn on the ones you need</string>
 </resources>

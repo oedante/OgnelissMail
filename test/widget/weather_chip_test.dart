@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
+import 'package:ogneliss/features/my_day/weather_scene.dart' show nowCardSwipeProvider;
 import 'package:ogneliss/features/my_day/weather_view.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/weather/weather_service.dart';
@@ -70,6 +71,28 @@ void main() {
     expect(find.text('+5°'), findsOneWidget);
     final label = t.widget<Text>(find.byKey(const ValueKey('city_clock_55.75,37.62'))).data!;
     expect(label, startsWith('Москва'));
+  });
+
+  testWidgets('жест по всей карточке «Сейчас» листает города (29.11.2026: «зона узкая»)', (t) async {
+    await _pump(t, const CityClocks(reduceMotion: true),
+        prefs: {'weather_place_v1': jsonEncode(_ekb), 'weather_place2_v1': jsonEncode(_msk)});
+    final c = ProviderScope.containerOf(t.element(find.byType(CityClocks)));
+    c.read(nowCardSwipeProvider.notifier).state = (seq: 1, dir: 1);
+    await t.pumpAndSettle();
+    expect(find.text('+5°'), findsOneWidget, reason: 'вперёд — Москва');
+    c.read(nowCardSwipeProvider.notifier).state = (seq: 2, dir: 1);
+    await t.pumpAndSettle();
+    expect(find.text('+5°'), findsOneWidget, reason: 'дальше последнего — на месте');
+    c.read(nowCardSwipeProvider.notifier).state = (seq: 3, dir: -1);
+    await t.pumpAndSettle();
+    expect(find.text('−3°'), findsOneWidget, reason: 'назад — свой город');
+  });
+
+  testWidgets('температура — крупно (заголовок, не подпись)', (t) async {
+    await _pump(t, const Align(alignment: Alignment.topRight, child: WeatherChip()),
+        prefs: {'weather_place_v1': jsonEncode(_ekb)});
+    final size = t.widget<Text>(find.byKey(const ValueKey('weather_temp'))).style!.fontSize!;
+    expect(size, greaterThanOrEqualTo(26));
   });
 
   test('часы города: пояс есть — время пояса и разница с телефоном; нет — null', () {

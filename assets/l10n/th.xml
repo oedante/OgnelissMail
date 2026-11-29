@@ -4472,4 +4472,7 @@
     <string name="smartPresetFiles">มีไฟล์แนบ</string>
     <string name="smartPresetWeekUnread">ยังไม่ได้อ่านในสัปดาห์นี้</string>
     <string name="smartPresetMentions">การกล่าวถึง</string>
+    <string name="favoritesGroupMail">อีเมล</string>
+    <string name="favoritesGroupApps">ส่วนต่างๆ</string>
+    <string name="favoritesSmartHint">ยังไม่ได้อ่าน ติดธง ติดตาม ภายหลัง VIP และมีไฟล์แนบ ตอนนี้เป็นโฟลเดอร์อัจฉริยะแล้ว เปิดใช้รายการที่ต้องการ</string>
 </resources>

@@ -4514,4 +4514,7 @@
     <string name="smartPresetFiles">עם קבצים מצורפים</string>
     <string name="smartPresetWeekUnread">לא נקראו השבוע</string>
     <string name="smartPresetMentions">אזכורים</string>
+    <string name="favoritesGroupMail">דואר</string>
+    <string name="favoritesGroupApps">מדורים</string>
+    <string name="favoritesSmartHint">לא נקראו, מסומנים בדגל, במעקב, מאוחר יותר, VIP ועם קבצים מצורפים — עכשיו תיקיות חכמות: הפעל את מה שצריך</string>
 </resources>

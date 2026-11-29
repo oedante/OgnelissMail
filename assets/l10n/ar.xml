@@ -4577,4 +4577,7 @@
     <string name="smartPresetFiles">مع مرفقات</string>
     <string name="smartPresetWeekUnread">غير مقروءة هذا الأسبوع</string>
     <string name="smartPresetMentions">الإشارات</string>
+    <string name="favoritesGroupMail">البريد</string>
+    <string name="favoritesGroupApps">الأقسام</string>
+    <string name="favoritesSmartHint">غير المقروءة والموسومة والمتابعة ولاحقًا وVIP وذات المرفقات أصبحت مجلدات ذكية: فعّل ما تحتاجه</string>
 </resources>

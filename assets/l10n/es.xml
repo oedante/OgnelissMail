@@ -4493,4 +4493,7 @@
     <string name="smartPresetFiles">Con adjuntos</string>
     <string name="smartPresetWeekUnread">No leídos de la semana</string>
     <string name="smartPresetMentions">Menciones</string>
+    <string name="favoritesGroupMail">Correo</string>
+    <string name="favoritesGroupApps">Secciones</string>
+    <string name="favoritesSmartHint">No leídos, marcados, en seguimiento, más tarde, VIP y con adjuntos ahora son carpetas inteligentes: activa las que necesites</string>
 </resources>

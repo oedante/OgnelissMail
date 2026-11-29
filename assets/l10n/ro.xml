@@ -4514,4 +4514,7 @@
     <string name="smartPresetFiles">Cu atașamente</string>
     <string name="smartPresetWeekUnread">Necitite din săptămână</string>
     <string name="smartPresetMentions">Mențiuni</string>
+    <string name="favoritesGroupMail">E-mail</string>
+    <string name="favoritesGroupApps">Secțiuni</string>
+    <string name="favoritesSmartHint">Necitite, marcate, de urmărit, mai târziu, VIP și cu atașamente sunt acum dosare inteligente: activați-le pe cele necesare</string>
 </resources>

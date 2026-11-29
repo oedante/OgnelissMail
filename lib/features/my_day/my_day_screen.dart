@@ -55,7 +55,7 @@ import '../../widgets/ui/app_menu_button.dart';
 import '../calendar/calendar_data.dart';
 import '../mail/providers/mail_providers.dart';
 import '../mail/screens/accounts_board_screen.dart' show AccountsStrip;
-import 'weather_scene.dart' show MyDayWeatherBackdrop;
+import 'weather_scene.dart' show MyDayWeatherBackdrop, nowCardSwipeProvider;
 import '../mail/widgets/control_sheet.dart' show controlDeadlineLabel;
 import '../settings/providers/settings_provider.dart';
 import '../tasks/widgets/task_editor_sheet.dart' show showTaskEditor;
@@ -69,7 +69,7 @@ import '../../widgets/common/inline_notice.dart' show showInlineNotice;
 
 import 'day_stats.dart';
 import 'weather_view.dart';
-import '../../services/weather/weather_service.dart' show weatherProvider;
+import '../../services/weather/weather_service.dart' show weatherProvider, weatherSettingsProvider;
 import '../../core/theme/ogneliss_look.dart';
 
 part 'my_day_board.dart';
@@ -393,7 +393,12 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
     // Вечером или когда встреч больше нет — с чего начнётся завтра.
     final tomorrowTimed = [for (final e in d.tomorrow) if (!e.isAllDay && e.showAs != 0) e];
     final showTomorrow = now.hour >= 16 || (next == null && live.isEmpty);
-    return Container(
+    // Несколько городов — листание по всей карточке (29.11.2026, замечание
+    // владельца: «зона пролистывания очень узкая»; раньше — только строка
+    // часов). Строка часов листается сама, остальная карточка — жестом.
+    final ws = ref.watch(weatherSettingsProvider);
+    final paging = ws.active && weatherAllowed(ref) && ws.places.length > 1;
+    final card = Container(
       margin: const EdgeInsets.only(top: Space.s, bottom: Space.xs),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -455,6 +460,17 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
       ]),
         ),
       ]),
+    );
+    if (!paging) return card;
+    return GestureDetector(
+      key: const ValueKey('now_card_swipe'),
+      onHorizontalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v.abs() < 120) return;
+        final n = ref.read(nowCardSwipeProvider);
+        ref.read(nowCardSwipeProvider.notifier).state = (seq: n.seq + 1, dir: v < 0 ? 1 : -1);
+      },
+      child: card,
     );
   }
 

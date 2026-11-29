@@ -4493,4 +4493,7 @@
     <string name="smartPresetFiles">Ekli</string>
     <string name="smartPresetWeekUnread">Bu haftanın okunmamışları</string>
     <string name="smartPresetMentions">Bahsetmeler</string>
+    <string name="favoritesGroupMail">Posta</string>
+    <string name="favoritesGroupApps">Bölümler</string>
+    <string name="favoritesSmartHint">Okunmamış, işaretli, takipte, sonra, VIP ve ekli olanlar artık akıllı klasör: ihtiyacınız olanları açın</string>
 </resources>

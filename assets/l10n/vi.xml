@@ -4472,4 +4472,7 @@
     <string name="smartPresetFiles">Có tệp đính kèm</string>
     <string name="smartPresetWeekUnread">Chưa đọc trong tuần</string>
     <string name="smartPresetMentions">Lượt nhắc đến</string>
+    <string name="favoritesGroupMail">Thư</string>
+    <string name="favoritesGroupApps">Mục</string>
+    <string name="favoritesSmartHint">Chưa đọc, đã gắn cờ, theo dõi, để sau, VIP và có tệp đính kèm giờ là thư mục thông minh: hãy bật những mục bạn cần</string>
 </resources>

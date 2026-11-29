@@ -4472,4 +4472,7 @@
     <string name="smartPresetFiles">첨부 파일 있음</string>
     <string name="smartPresetWeekUnread">이번 주 읽지 않음</string>
     <string name="smartPresetMentions">멘션</string>
+    <string name="favoritesGroupMail">메일</string>
+    <string name="favoritesGroupApps">섹션</string>
+    <string name="favoritesSmartHint">읽지 않음, 플래그, 후속 조치, 나중에, VIP, 첨부 파일은 이제 스마트 폴더입니다. 필요한 것을 켜세요</string>
 </resources>

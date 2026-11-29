@@ -8,7 +8,10 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart' show MailFilter;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/mail/providers/smart_folders.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('папка сохраняется и читается обратно', () {
@@ -32,6 +35,28 @@ void main() {
     expect(const SmartFolder(id: 'e', name: 'Пусто').hasConditions, isFalse);
     expect(back.scope(['a1', 'a2']), ['a1']);
     expect(const SmartFolder(id: 'e', name: 'Все').scope(['a1', 'a2']), ['a1', 'a2']);
+  });
+
+  test('отборы «Избранного» до 2.7.6 — включёнными умными папками; удалённая не возвращается', () async {
+    // В «Избранном» были включены «С флагом» и «На контроле» (остальные
+    // отборы скрыты).
+    SharedPreferences.setMockInitialValues({
+      'drawer_quick_hidden': ['unread', 'vip', 'attachments', 'later', 'triage', 'calendar', 'contacts'],
+    });
+    final prefs = await SharedPreferences.getInstance();
+    var c = ProviderContainer(overrides: [sharedPrefsProvider.overrideWithValue(prefs)]);
+    bool on(String id) => c.read(smartFoldersProvider).firstWhere((f) => f.id == id).enabled;
+    expect(on('preset_flagged'), isTrue);
+    expect(on('preset_control'), isTrue);
+    expect(on('preset_vip'), isFalse);
+    expect(on('preset_later'), isFalse);
+    expect(on('preset_unread'), isTrue, reason: 'готовая папка — включена всегда');
+    await c.read(smartFoldersProvider.notifier).remove('preset_vip');
+    c.dispose();
+    c = ProviderContainer(overrides: [sharedPrefsProvider.overrideWithValue(prefs)]);
+    expect(c.read(smartFoldersProvider).any((f) => f.id == 'preset_vip'), isFalse);
+    expect(on('preset_control'), isTrue, reason: 'сохранено');
+    c.dispose();
   });
 
   test('период: сегодня и последние N дней', () {

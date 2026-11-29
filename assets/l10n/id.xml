@@ -4472,4 +4472,7 @@
     <string name="smartPresetFiles">Dengan lampiran</string>
     <string name="smartPresetWeekUnread">Belum dibaca minggu ini</string>
     <string name="smartPresetMentions">Sebutan</string>
+    <string name="favoritesGroupMail">Email</string>
+    <string name="favoritesGroupApps">Bagian</string>
+    <string name="favoritesSmartHint">Belum dibaca, ditandai, dipantau, nanti, VIP, dan dengan lampiran kini menjadi folder pintar: aktifkan yang Anda perlukan</string>
 </resources>

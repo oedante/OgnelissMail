@@ -102,6 +102,8 @@ void main() {
     expect(find.byKey(const ValueKey('drawer_smart_preset_unread')), findsOneWidget);
     expect(find.byKey(const ValueKey('drawer_smart_preset_tome')), findsOneWidget);
     expect(find.byKey(const ValueKey('drawer_smart_preset_files')), findsNothing, reason: 'выключенная — не в меню');
+    // Отборов в «Избранном» больше нет — они умные папки.
+    expect(find.text('С флагом'), findsNothing);
     // Раздел «Умные папки» — ниже «Папок».
     expect(tester.getTopLeft(find.text('Умные папки')).dy, greaterThan(tester.getTopLeft(find.text('Папки')).dy));
 

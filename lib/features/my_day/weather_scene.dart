@@ -22,6 +22,12 @@ import 'weather_view.dart' show weatherAllowed;
 /// Город, пролистанный в карточке «Сейчас» (ключ; null — свой, первый).
 final nowCardPlaceProvider = StateProvider<String?>((ref) => null);
 
+/// Жест листания городов по всей карточке «Сейчас» (29.11.2026, замечание
+/// владельца: «зона пролистывания очень узкая — не всегда попадаешь»):
+/// [dir] +1 — следующий город, −1 — предыдущий; [seq] различает два
+/// одинаковых жеста подряд.
+final nowCardSwipeProvider = StateProvider<({int seq, int dir})>((ref) => (seq: 0, dir: 0));
+
 /// Слой рисунка: картинка, где она в карточке и какой величины.
 @visibleForTesting
 class WeatherLayer {
@@ -82,9 +88,10 @@ class MyDayWeatherBackdrop extends ConsumerWidget {
       child: WeatherScene(
         key: ValueKey('weather_scene_${kind.name}${f.now.night ? '_night' : ''}'),
         layers: weatherLayers(kind, night: f.now.night, temp: f.now.temp),
-        // На тёмной теме рисунок светлее фона — чуть бледнее; на светлой
-        // пастель и так спокойная.
-        opacity: dark ? 0.7 : 0.8,
+        // Рисунок — фоном, не главным (29.11.2026, замечание владельца:
+        // «температура теряется на фоне подложки — подложку тусклее»): на
+        // тёмной теме рисунок светлее фона — бледнее.
+        opacity: dark ? 0.45 : 0.55,
       ),
     );
   }

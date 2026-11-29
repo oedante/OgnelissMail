@@ -4493,4 +4493,7 @@
     <string name="smartPresetFiles">Melléklettel</string>
     <string name="smartPresetWeekUnread">A hét olvasatlanjai</string>
     <string name="smartPresetMentions">Említések</string>
+    <string name="favoritesGroupMail">Levelezés</string>
+    <string name="favoritesGroupApps">Részek</string>
+    <string name="favoritesSmartHint">Az olvasatlan, megjelölt, követendő, később, VIP és mellékletes levelek most intelligens mappák: kapcsolja be, amelyekre szüksége van</string>
 </resources>

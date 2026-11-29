@@ -4493,4 +4493,7 @@
     <string name="smartPresetFiles">Liitteelliset</string>
     <string name="smartPresetWeekUnread">Viikon lukemattomat</string>
     <string name="smartPresetMentions">Maininnat</string>
+    <string name="favoritesGroupMail">Sähköposti</string>
+    <string name="favoritesGroupApps">Osiot</string>
+    <string name="favoritesSmartHint">Lukemattomat, merkityt, seurattavat, myöhemmin, VIP ja liitteelliset ovat nyt älykansioita: ota tarvitsemasi käyttöön</string>
 </resources>

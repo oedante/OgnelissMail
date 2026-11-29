@@ -4493,4 +4493,7 @@
     <string name="smartPresetFiles">अटैचमेंट वाले</string>
     <string name="smartPresetWeekUnread">इस सप्ताह के अपठित</string>
     <string name="smartPresetMentions">उल्लेख</string>
+    <string name="favoritesGroupMail">मेल</string>
+    <string name="favoritesGroupApps">अनुभाग</string>
+    <string name="favoritesSmartHint">अपठित, फ़्लैग किए गए, निगरानी में, बाद में, VIP और अटैचमेंट वाले अब स्मार्ट फ़ोल्डर हैं: जो चाहिए उन्हें चालू करें</string>
 </resources>

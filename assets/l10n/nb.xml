@@ -4493,4 +4493,7 @@
     <string name="smartPresetFiles">Med vedlegg</string>
     <string name="smartPresetWeekUnread">Uleste denne uken</string>
     <string name="smartPresetMentions">Omtaler</string>
+    <string name="favoritesGroupMail">E-post</string>
+    <string name="favoritesGroupApps">Seksjoner</string>
+    <string name="favoritesSmartHint">Uleste, flagget, til oppfølging, senere, VIP og med vedlegg er nå smarte mapper: slå på dem du trenger</string>
 </resources>

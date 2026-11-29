@@ -4493,4 +4493,7 @@
     <string name="smartPresetFiles">Mit Anhängen</string>
     <string name="smartPresetWeekUnread">Ungelesen dieser Woche</string>
     <string name="smartPresetMentions">Erwähnungen</string>
+    <string name="favoritesGroupMail">E-Mail</string>
+    <string name="favoritesGroupApps">Bereiche</string>
+    <string name="favoritesSmartHint">Ungelesen, markiert, Nachverfolgung, später, VIP und mit Anhängen sind jetzt intelligente Ordner: schalten Sie die gewünschten ein</string>
 </resources>

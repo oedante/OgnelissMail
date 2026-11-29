@@ -343,6 +343,10 @@ class MailMessage {
 
   /// Флажок «К исполнению» с подробностями (Exchange); null — флажка нет.
   final MailFollowUp? followUp;
+
+  /// Категории Outlook письма (ActiveSync Email:Categories, 29.11.2026);
+  /// null — сервер о них не сообщил (не то же, что «категорий нет»).
+  final List<String>? categories;
   const MailMessage({
     required this.id,
     required this.folderId,
@@ -366,6 +370,7 @@ class MailMessage {
     this.messageClass,
     this.replyTo = const [],
     this.followUp,
+    this.categories,
   });
 }
 
@@ -493,7 +498,12 @@ class MailFlagChange {
 
   /// Подробности флажка (текст, срок, напоминание), если сервер их прислал.
   final MailFollowUp? followUp;
-  const MailFlagChange({required this.id, required this.folderId, this.read, this.flagged, this.followUp});
+
+  /// Категории Outlook после изменения (поставили или сняли в Outlook);
+  /// null — категории не менялись, пустой список — сняты все.
+  final List<String>? categories;
+  const MailFlagChange(
+      {required this.id, required this.folderId, this.read, this.flagged, this.followUp, this.categories});
 }
 
 /// Результат синхронизации папки.

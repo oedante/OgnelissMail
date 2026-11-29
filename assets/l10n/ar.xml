@@ -4541,4 +4541,6 @@
     <string name="threadUnderStandalone">عند الفتح من إشعار</string>
     <string name="threadUnderStandaloneDesc">وأيضًا من البحث أو رابط أو أداة — عندما لا تُفتح الرسالة من شاشة المحادثة</string>
     <string name="threadUnderNever">أبدًا</string>
+    <string name="categoriesStandard">قياسية (ألوان)</string>
+    <string name="categoriesOgneliss">فئات Ogneliss</string>
 </resources>

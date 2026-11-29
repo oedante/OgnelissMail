@@ -34,6 +34,7 @@ import '../../core/security/secure_storage_service.dart';
 import '../../core/security/mail_body_processor.dart';
 import 'dart:convert';
 import '../mail/control_service.dart';
+import '../mail/sent_categories.dart';
 import '../mail/marks/mark_sync.dart' show MarkFlag;
 import '../mail/marks/mark_sync_service.dart' show markSyncProvider;
 import '../assignments/assignment_service.dart' show AssignmentService, assignmentServiceProvider;
@@ -1683,7 +1684,8 @@ class SyncService {
         // изменили в Outlook, 2.7.2): они обновляют свои строки, а «новой
         // почтой» (уведомления, отчёты о доставке) считаются только новые.
         final fresh = <EmailModel>[];
-        addedTotal += await _batchSaveEmails(db, account.id, folder, batch.added, collectNewInto: fresh);
+        addedTotal += await _batchSaveEmails(db, account.id, folder, batch.added,
+            collectNewInto: fresh, serverCategories: account.usesEas);
         received.addAll(fresh);
       }
       await _applyServerChanges(db, account.id, batch);
@@ -1799,6 +1801,10 @@ class SyncService {
               .write(EmailsCompanion(
             isRead: c.read == null ? const Value.absent() : Value(c.read!),
             isFlagged: c.flagged == null ? const Value.absent() : Value(c.flagged! && !ours.contains(c.id)),
+            // Категории поставили или сняли в Outlook (29.11.2026).
+            categoriesStr: c.categories == null
+                ? const Value.absent()
+                : Value(c.categories!.isEmpty ? null : c.categories!.join(';')),
           ));
           // Срок флажка пользователя (2.7.2): поставили в Outlook «Сегодня»
           // или «Завтра» — тот же срок здесь; сняли флажок — срок тоже. У
@@ -3997,12 +4003,36 @@ class SyncService {
     return out;
   }
 
+  /// Категории своего письма, выбранные при написании: у Exchange — на
+  /// сервер (видны в Outlook), у остальных — теги на телефоне.
+  Future<void> _applySentCategories(
+      String accountId, List<({EmailModel email, List<String> categories})> found) async {
+    final account = _ref.read(accountsProvider).where((a) => a.id == accountId).firstOrNull;
+    if (account == null) return;
+    final actions = _ref.read(emailActionsProvider);
+    for (final f in found) {
+      try {
+        if (account.isMsExchange) {
+          await actions.setCategories(account, f.email.id, f.categories);
+        } else {
+          await actions.setTags(f.email.id, [...f.email.tags, ...f.categories], accountId: accountId);
+        }
+      } catch (e) {
+        AppLogger.debug('Категории отправленного: $e');
+      }
+    }
+    AppLogger.info('Категории отправленных писем: ${found.length}');
+  }
+
   Future<int> _batchSaveEmails(
     AppDatabase db,
     String accountId,
     FolderModel folder,
     List<EmailModel> emails, {
     List<EmailModel>? collectNewInto,
+    /// Категории письма — с сервера целиком (ActiveSync присылает их у
+    /// каждого письма): снятые в Outlook снимаются и здесь. Иначе — объединение.
+    bool serverCategories = false,
   }) async {
     // Период синхронизации аккаунта (месяц / полгода / год / всё): письма
     // старше среза не сохраняем. ActiveSync для окон больше месяца отдаёт
@@ -4174,7 +4204,11 @@ class SyncService {
         // Теги/категории — объединение локальных и серверных (теги локальны,
         // сервер их не знает; союз не даёт потерять пользовательские/ИИ-теги).
         final mergedTags = {...local.tags, ...serverSide.tags}.toList();
-        final mergedCats = {...local.categories, ...serverSide.categories}.toList();
+        // Категории ActiveSync (29.11.2026) — как на сервере, пока нет своей
+        // неотправленной правки.
+        final mergedCats = serverCategories && !keepLocal
+            ? serverSide.categories
+            : {...local.categories, ...serverSide.categories}.toList();
 
         // Обновляем только серверные + ИИ-поля. Локальные (remindAt, loadedLevel,
         // classification, extractedDeadline) НЕ входят в companion → сохраняются.
@@ -4332,6 +4366,9 @@ class SyncService {
     // когда появляется в «Отправленных».
     if (folder.type == FolderType.sent && newEmails.isNotEmpty) {
       await ControlService.matchSent(db, accountId, newEmails);
+      // Категории, выбранные при написании (29.11.2026).
+      final cats = await SentCategories.matchSent(accountId, newEmails);
+      if (cats.isNotEmpty) unawaited(_applySentCategories(accountId, cats));
     }
 
     // Уведомлять список не нужно: он подписан на поток из БД (.watch()) и

@@ -4499,4 +4499,6 @@
     <string name="threadUnderStandalone">Po otwarciu z powiadomienia</string>
     <string name="threadUnderStandaloneDesc">Także z wyszukiwania, linku lub widżetu — gdy wiadomość nie jest otwarta z ekranu rozmowy</string>
     <string name="threadUnderNever">Nigdy</string>
+    <string name="categoriesStandard">Standardowe (kolory)</string>
+    <string name="categoriesOgneliss">Kategorie Ogneliss</string>
 </resources>

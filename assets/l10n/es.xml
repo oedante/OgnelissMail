@@ -4457,4 +4457,6 @@
     <string name="threadUnderStandalone">Al abrir desde una notificación</string>
     <string name="threadUnderStandaloneDesc">También desde la búsqueda, un enlace o un widget, cuando el correo no se abre desde la conversación</string>
     <string name="threadUnderNever">Nunca</string>
+    <string name="categoriesStandard">Estándar (colores)</string>
+    <string name="categoriesOgneliss">Categorías de Ogneliss</string>
 </resources>

@@ -4457,4 +4457,6 @@
     <string name="threadUnderStandalone">Értesítésből megnyitva</string>
     <string name="threadUnderStandaloneDesc">Keresésből, hivatkozásból, widgetről is – ha a levél nem a beszélgetés képernyőjéről nyílik</string>
     <string name="threadUnderNever">Soha</string>
+    <string name="categoriesStandard">Szabványos (színek)</string>
+    <string name="categoriesOgneliss">Ogneliss-kategóriák</string>
 </resources>

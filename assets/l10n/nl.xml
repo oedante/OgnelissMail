@@ -4457,4 +4457,6 @@
     <string name="threadUnderStandalone">Bij openen vanuit een melding</string>
     <string name="threadUnderStandaloneDesc">Ook vanuit zoeken, links en widgets – als de e-mail niet vanuit het gesprek wordt geopend</string>
     <string name="threadUnderNever">Nooit</string>
+    <string name="categoriesStandard">Standaard (kleuren)</string>
+    <string name="categoriesOgneliss">Ogneliss-categorieën</string>
 </resources>

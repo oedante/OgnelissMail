@@ -4436,4 +4436,6 @@
     <string name="threadUnderStandalone">Khi mở từ thông báo</string>
     <string name="threadUnderStandaloneDesc">Cả từ tìm kiếm, liên kết, tiện ích — khi thư không được mở từ màn hình hội thoại</string>
     <string name="threadUnderNever">Không bao giờ</string>
+    <string name="categoriesStandard">Tiêu chuẩn (màu)</string>
+    <string name="categoriesOgneliss">Danh mục Ogneliss</string>
 </resources>

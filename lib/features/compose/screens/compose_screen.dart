@@ -24,6 +24,7 @@ import '../../../core/security/mail_body_processor.dart';
 import '../widgets/mail_editor.dart';
 import '../widgets/compose_translate.dart';
 import '../../../services/translation/translator.dart' show translationPlatformSupported;
+import '../../mail/widgets/categories_sheet.dart' show CategoryChip, applyCategoryChanges, pickCategoryChanges;
 import '../../mail/widgets/mail_html_view.dart';
 import '../../../core/security/link_opener.dart';
 import 'dart:io';
@@ -64,6 +65,7 @@ import '../../../core/utils/async_guard.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/models/account_model.dart';
 import '../../../data/models/email_model.dart';
+import '../../../services/mail/sent_categories.dart';
 import '../../../data/models/contact_model.dart';
 import '../../../services/mail/offline_send_service.dart';
 import '../../settings/providers/feature_flags_provider.dart';
@@ -2360,11 +2362,20 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                   if (_deliveryReport) quietNotice(l10n.tr('dsnRequestHint'));
                 case 'mdn':
                   setState(() => _readReceipt = !_readReceipt);
+                case 'categories':
+                  unawaited(_pickCategories());
               }
             },
             itemBuilder: (_) => [
               _menuItem('later', AppIcons.schedule_send, l10n.tr('scheduleSend')),
               _menuItem('importance', AppIcons.flag, l10n.tr('importance')),
+              // Категории письма (29.11.2026) — на копию в «Отправленных».
+              AppMenuEntry(
+                value: 'categories',
+                icon: AppIcons.label,
+                label: l10n.tr('categoriesTitle'),
+                subtitle: _categories.isEmpty ? null : _categories.join(', '),
+              ),
               _menuItem('groups', AppIcons.groups, l10n.tr('distributionGroups')),
               _menuItem('signature', AppIcons.draw, l10n.tr('insertSignature')),
               // Перевод своего текста на устройстве (1.9.x).
@@ -2498,6 +2509,18 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     style: theme.textTheme.titleMedium,
                     textCapitalization: TextCapitalization.sentences,
                   ),
+                  // Выбранные категории — метками под темой; касание — выбор.
+                  if (_categories.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: Space.s),
+                      child: InkWell(
+                        key: const ValueKey('compose_categories'),
+                        onTap: () => unawaited(_pickCategories()),
+                        child: Wrap(spacing: Space.xs, runSpacing: Space.xs, children: [
+                          for (final c in _categories) CategoryChip(c),
+                        ]),
+                      ),
+                    ),
                   const Divider(height: 1),
 
                   // Вложения — под темой, компактными плашками: раньше они
@@ -3770,6 +3793,40 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// этого письма. Ответ адресата — ✓✓ у письма в «Отправленных» и беседе.
   late bool _readReceipt = ref.read(featureFlagsProvider).readReceipts;
 
+  /// Категории своего письма (29.11.2026): лягут на копию в «Отправленных».
+  List<String> _categories = const [];
+
+  Future<void> _pickCategories() async {
+    final acc = _fromAccount;
+    if (acc == null) return;
+    final probe = EmailModel(
+      id: '_compose',
+      accountId: acc.id,
+      folderId: 'drafts',
+      from: EmailAddress(email: acc.email),
+      to: const [],
+      subject: _subjectController.text,
+      receivedAt: DateTime.now(),
+      categories: List.of(_categories),
+    );
+    final changes = await pickCategoryChanges(context, ref, [probe]);
+    if (changes == null || changes.isEmpty || !mounted) return;
+    setState(() => _categories = applyCategoryChanges(_categories, changes));
+  }
+
+  /// Запомнить категории уходящего письма ([at] — отправка по расписанию).
+  void _rememberCategories({DateTime? at}) {
+    final acc = _fromAccount;
+    if (acc == null || _categories.isEmpty || _toRecipients.isEmpty) return;
+    unawaited(SentCategories.addPending(
+      accountId: acc.id,
+      subject: _subjectController.text.trim(),
+      firstTo: _toRecipients.first.email,
+      categories: _categories,
+      notBefore: at,
+    ));
+  }
+
   Future<void> _applyControlOnSend() async {
     final account = _fromAccount;
     if (account == null || !ref.read(settingsProvider).mailControl) return;
@@ -4977,6 +5034,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
             requestDeliveryReport: _requestDeliveryReport,
             requestReadReceipt: _readReceipt,
           );
+      _rememberCategories(at: scheduledAt);
       // Письмо в очереди — черновик больше не нужен (25.11.2026: раньше окно
       // при закрытии сохраняло его, и письмо оставалось в «Черновиках»).
       await _finishDraft();
@@ -5158,6 +5216,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // «На контроле»: отправленное письмо получит отметку «жду ответа», когда
     // появится в «Отправленных»; ответ на письмо «должен ответить» — исполнено.
     unawaited(_applyControlOnSend());
+    // Категории письма — на копию в «Отправленных» (29.11.2026).
+    _rememberCategories();
 
     // Письмо — сразу в «Исходящие», окно закрывается, отправка идёт в фоне
     // (просьба владельца 25.11.2026: «при плохом интернете отправляемое

@@ -4478,4 +4478,6 @@
     <string name="threadUnderStandalone">Pri otvorení z upozornenia</string>
     <string name="threadUnderStandaloneDesc">Aj z hľadania, odkazu či widgetu – keď správa nie je otvorená z obrazovky konverzácie</string>
     <string name="threadUnderNever">Nikdy</string>
+    <string name="categoriesStandard">Štandardné (farby)</string>
+    <string name="categoriesOgneliss">Kategórie Ogneliss</string>
 </resources>

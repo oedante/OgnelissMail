@@ -4457,4 +4457,6 @@
     <string name="threadUnderStandalone">Når den åpnes fra et varsel</string>
     <string name="threadUnderStandaloneDesc">Også fra søk, lenker og moduler – når e-posten ikke åpnes fra samtaleskjermen</string>
     <string name="threadUnderNever">Aldri</string>
+    <string name="categoriesStandard">Standard (farger)</string>
+    <string name="categoriesOgneliss">Ogneliss-kategorier</string>
 </resources>

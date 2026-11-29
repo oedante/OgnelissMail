@@ -8,9 +8,12 @@
 // Outlook («Красная категория»…) — своим цветом, категории из Outlook — его
 // цветом, остальные — постоянным цветом палитры; цвет можно выбрать
 // (кружок слева). Окно умеет и несколько писем сразу (выделение в ленте).
+// 29.11.2026: два раздела — «Стандартные (цвета)» (категории Outlook) и
+// «Категории Ogneliss» (свои категории приложения).
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +25,7 @@ import '../../../core/utils/category_colors.dart';
 import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/models/account_model.dart';
+import '../../../data/providers/database_provider.dart';
 import '../../../services/mail/email_actions_service.dart' show EmailActionsService, emailActionsProvider;
 import '../../../services/mail/engine/mail_engine_service.dart' show mailEngineServiceProvider;
 import '../../../widgets/common/app_sheet.dart';
@@ -96,16 +100,47 @@ Future<CategoryChanges?> pickCategoryChanges(BuildContext context, WidgetRef ref
           : 'outlookCategoriesSynced';
   final own = mailCategoriesOrder(emails);
   final userList = ref.read(categoriesProvider);
-  final names = <String>[
-    ...userList,
-    // Категории Outlook ящика — у писем Exchange.
-    if (anyExchange)
-      for (final c in CategoryColors.serverList)
-        if (!userList.contains(c.name)) c.name,
+  // Два раздела (29.11.2026, просьба владельца): «Стандартные (цвета)» — у
+  // писем Exchange главный список категорий Outlook, если он получен, иначе
+  // шесть цветных названиями на языке ящика («Красная категория» или «Red
+  // category» — как называет их сам Exchange); «Категории Ogneliss» — свои
+  // категории приложения и прочие, что стоят у писем.
+  final exchangeAcc = [
+    for (final e in emails)
+      if (accounts[e.accountId] case final a? when a.isMsExchange) a,
+  ].firstOrNull;
+  final standard = <String>[
+    if (anyExchange && CategoryColors.serverList.isNotEmpty)
+      for (final c in CategoryColors.serverList) c.name
+    else
+      for (final p in CategoryColors.presetsIn(
+          russian: exchangeAcc == null
+              ? l10n.isRussian
+              : await ref.read(mailEngineServiceProvider).mailboxRussian(exchangeAcc)))
+        p.name,
   ];
-  for (final c in own) {
-    if (!names.contains(c)) names.add(c);
+  if (!context.mounted) return null;
+  final custom = <String>[];
+  void place(String c) {
+    if (standard.contains(c) || custom.contains(c)) return;
+    // Стандартная на другом языке (письмо из другого ящика) — тоже к цветам.
+    (CategoryColors.isStandardName(c) ? standard : custom).add(c);
   }
+
+  userList.forEach(place);
+  own.forEach(place);
+  // Категории, что уже стоят у писем этих ящиков Exchange (29.11.2026): у
+  // ящика только с ActiveSync главного списка Outlook нет — поставленные в
+  // Outlook категории берутся из самих писем.
+  if (anyExchange) {
+    (await _usedCategories(ref, {
+      for (final e in emails)
+        if (accounts[e.accountId]?.isMsExchange ?? false) e.accountId,
+    }))
+        .forEach(place);
+    if (!context.mounted) return null;
+  }
+  final names = [...standard, ...custom];
   // Сколько писем с категорией: у всех — true, ни у одного — false, у части — null.
   final initial = <String, bool?>{
     for (final n in names)
@@ -131,12 +166,49 @@ Future<CategoryChanges?> pickCategoryChanges(BuildContext context, WidgetRef ref
           if (t.isEmpty) return;
           unawaited(ref.read(categoriesProvider.notifier).add(t));
           setSheet(() {
-            if (!names.contains(t)) names.add(t);
+            if (!names.contains(t)) {
+              names.add(t);
+              custom.add(t);
+            }
             initial.putIfAbsent(t, () => false);
             state[t] = true;
             input.clear();
           });
         }
+
+        // Касание: всем → ни у кого → как было (черта — у части писем).
+        void toggle(String n) => setSheet(() => state[n] = switch (state[n]) {
+              null => true,
+              true => false,
+              false => initial[n] == null ? null : true,
+            });
+
+        // Плашки одного размера (29.11.2026, просьба владельца: «чтобы
+        // использовать меньше места — плашками, одинакового размера, по две
+        // или три в строке»): по три, если каждая не уже 150, иначе по две.
+        Widget grid(List<String> list) => LayoutBuilder(builder: (ctx, c) {
+              const gap = Space.s;
+              final cols = c.maxWidth >= 3 * 150 + 2 * gap ? 3 : 2;
+              final w = ((c.maxWidth - gap * (cols - 1)) / cols).floorToDouble();
+              // Две строки названия при любом размере шрифта.
+              final h = MediaQuery.textScalerOf(ctx).scale(40) + 16;
+              return Wrap(spacing: gap, runSpacing: gap, children: [
+                for (final n in list)
+                  SizedBox(
+                    width: w,
+                    height: h,
+                    child: CategoryTile(
+                      key: ValueKey('category_$n'),
+                      name: n,
+                      color: categoryColor(n, colors),
+                      value: state[n],
+                      colorTooltip: l10n.tr('categoryColor'),
+                      onTap: () => toggle(n),
+                      onColor: () => unawaited(pickCategoryColor(ctx, ref, n)),
+                    ),
+                  ),
+              ]);
+            });
 
         return Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
@@ -162,25 +234,26 @@ Future<CategoryChanges?> pickCategoryChanges(BuildContext context, WidgetRef ref
               const Divider(height: 1),
               Flexible(
                 child: ListView(shrinkWrap: true, children: [
-                  for (final n in names)
-                    CheckboxListTile(
-                      key: ValueKey('category_$n'),
-                      // Черта — у части писем; касание: всем → ни у кого → как было.
-                      tristate: initial[n] == null,
-                      value: state[n],
-                      onChanged: (_) => setSheet(() => state[n] = switch (state[n]) {
-                            null => true,
-                            true => false,
-                            false => initial[n] == null ? null : true,
-                          }),
-                      title: Text(n),
-                      secondary: IconButton(
-                        key: ValueKey('category_color_$n'),
-                        tooltip: l10n.tr('categoryColor'),
-                        icon: Icon(AppIcons.label, fill: 1, color: categoryColor(n, colors)),
-                        onPressed: () => unawaited(pickCategoryColor(ctx, ref, n)),
+                  for (final (title, list) in [
+                    (l10n.tr('categoriesStandard'), standard),
+                    (l10n.tr('categoriesOgneliss'), custom),
+                  ])
+                    if (list.isNotEmpty) ...[
+                      Semantics(
+                        header: true,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.xs),
+                          child: Text(title,
+                              style: Theme.of(ctx).textTheme.titleSmall?.copyWith(
+                                  color: Theme.of(ctx).colorScheme.primary, fontWeight: FontWeight.w500)),
+                        ),
                       ),
-                    ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: Space.l),
+                        child: grid(list),
+                      ),
+                    ],
+                  const SizedBox(height: Space.s),
                 ]),
               ),
               Padding(
@@ -205,6 +278,28 @@ Future<CategoryChanges?> pickCategoryChanges(BuildContext context, WidgetRef ref
   );
   input.dispose();
   return result;
+}
+
+/// Категории, что стоят у писем ящиков [accountIds] (не больше 60).
+Future<List<String>> _usedCategories(WidgetRef ref, Set<String> accountIds) async {
+  if (accountIds.isEmpty) return const [];
+  try {
+    final rows = await ref.read(databaseProvider).customSelect(
+      'SELECT DISTINCT categories_str AS c FROM emails '
+      "WHERE categories_str IS NOT NULL AND categories_str <> '' "
+      'AND account_id IN (${List.filled(accountIds.length, '?').join(',')}) LIMIT 300',
+      variables: [for (final a in accountIds) Variable.withString(a)],
+    ).get();
+    final out = <String>{};
+    for (final r in rows) {
+      for (final c in (r.read<String>('c')).split(';')) {
+        if (c.trim().isNotEmpty) out.add(c.trim());
+      }
+    }
+    return (out.toList()..sort()).take(60).toList();
+  } catch (_) {
+    return const [];
+  }
 }
 
 /// Категории писем по порядку первого появления (без повторов).
@@ -323,6 +418,86 @@ Future<void> refreshOutlookCategories(WidgetRef ref, {Duration maxAge = const Du
     }
   }
   if (changed) notifier.touch();
+}
+
+/// Плашка категории в окне «Категории» (29.11.2026): цветной значок
+/// (касание или удержание плашки — выбор цвета), название в две строки.
+/// Отмечена — фон и рамка цветом категории и галочка; у части писем — черта.
+class CategoryTile extends StatelessWidget {
+  final String name;
+  final Color color;
+
+  /// true — у всех писем, false — ни у одного, null — у части.
+  final bool? value;
+  final String colorTooltip;
+  final VoidCallback onTap;
+  final VoidCallback onColor;
+  const CategoryTile({
+    super.key,
+    required this.name,
+    required this.color,
+    required this.value,
+    required this.colorTooltip,
+    required this.onTap,
+    required this.onColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    final v = value;
+    return Semantics(
+      button: true,
+      checked: v == true,
+      mixed: v == null,
+      child: Material(
+        color: switch (v) {
+          true => color.withValues(alpha: dark ? 0.30 : 0.18),
+          null => color.withValues(alpha: dark ? 0.15 : 0.08),
+          false => Colors.transparent,
+        },
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radii.chip),
+          side: v == true
+              ? BorderSide(color: color, width: 1.5)
+              : BorderSide(color: scheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onColor,
+          child: Row(children: [
+            Tooltip(
+              message: colorTooltip,
+              child: InkWell(
+                key: ValueKey('category_color_$name'),
+                onTap: onColor,
+                child: SizedBox(
+                  width: 40,
+                  height: double.infinity,
+                  child: Icon(AppIcons.label, fill: 1, size: 20, color: color),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: v == true ? FontWeight.w600 : null),
+              ),
+            ),
+            SizedBox(
+              width: 26,
+              child: v == false ? null : Icon(v == true ? AppIcons.check : AppIcons.remove, size: 18),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 /// Метка категории: название её цветом на светлой подложке.

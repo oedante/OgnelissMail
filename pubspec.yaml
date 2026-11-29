@@ -1,7 +1,7 @@
 name: ogneliss
 description: Ogneliss Mail — почтовый клиент для Exchange, Gmail, Яндекс и Mail.ru
 publish_to: "none"
-version: 2.7.5+176
+version: 2.7.6+177
 
 environment:
   # Dart 3.10+: этого требует sqlite3 3.x (через drift 2.32+). Flutter 3.38+.
@@ -239,6 +239,9 @@ flutter:
     - assets/certs/
     # Строки интерфейса всех языков (1.7.3): assets/l10n/<код>.xml.
     - assets/l10n/
+    # Рисунки погоды «Моего дня» (29.11.2026): нарезка картинок владельца,
+    # прозрачный фон (WebP).
+    - assets/weather/
     - assets/fonts/pdf/
     # Лицензии для страницы «Тексты лицензий» (lib/main.dart): шрифты
     # OpenDyslexic (OFL 1.1) и само приложение (Apache 2.0).

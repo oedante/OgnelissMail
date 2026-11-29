@@ -119,6 +119,10 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
   /// в почте или первый с календарём; у правки — ящик самой встречи.
   String? _accountId;
   int _selectedColor = AppColors.primaryBlue.toARGB32();
+
+  /// Язык стандартных категорий ящика (29.11.2026): «Красная категория»
+  /// или «Red category» — как у самого ящика, не как у приложения.
+  bool? _stdRussian;
   bool _isPrivate = false;
   bool _isSaving = false;
 
@@ -223,6 +227,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
       // «Нет» в настройках — без напоминаний (раньше оставалось «за 15 мин»).
       _reminders = def > 0 ? [def] : const [];
       _accountId = _defaultAccountId();
+      unawaited(_loadStdLanguage());
       _prefillFromEmail();
       // Файлы письма — качаем сразу, в фоне (1.6.18): к сохранению встречи
       // они уже на телефоне, даже если письмо не открывали до конца.
@@ -285,7 +290,8 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     if (_endDate.isBefore(_startDate)) _endDate = _startDate;
     _recurrence = RecurrenceType.values[e.recurrence.clamp(0, RecurrenceType.values.length - 1)];
     _priority = EventPriority.values[e.priority.clamp(0, EventPriority.values.length - 1)];
-    if (e.colorValue != null) _selectedColor = e.colorValue!;
+    // Прежний оттенок стандартной категории (до 2.7.6) — её нынешний цвет.
+    if (e.colorValue != null) _selectedColor = CategoryColors.canonical(e.colorValue)!;
     _isPrivate = e.isPrivate;
     // Все напоминания встречи (свои с сервера и телефонные); не заданы —
     // остаются из настроек календаря (они и действуют).
@@ -450,6 +456,12 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
       // Переговорные и занятость — у другого сервера; участники остаются.
       _roomEmails.clear();
     });
+    unawaited(_loadStdLanguage());
+  }
+
+  Future<void> _loadStdLanguage() async {
+    final ru = await ref.read(mailEngineServiceProvider).mailboxRussian(_account);
+    if (mounted && ru != _stdRussian) setState(() => _stdRussian = ru);
   }
 
   /// Exchange хранит одно напоминание: под списком — какое уйдёт на сервер.
@@ -840,8 +852,8 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                           if (CategoryColors.serverList.isNotEmpty)
                             for (final c in CategoryColors.serverList) (c.name, c.color)
                           else
-                            for (final p in CategoryColors.presets)
-                              (l10n.isRussian ? p.ru : p.en, p.color),
+                            for (final p in CategoryColors.presetsIn(russian: _stdRussian ?? l10n.isRussian))
+                              (p.name, p.color),
                         ])
                           ChoiceChip(
                             avatar: CircleAvatar(backgroundColor: color, radius: 8),
@@ -1458,7 +1470,11 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
         await engine.updateEvent(account, event,
             onlyChanged: onlyChanged,
             wholeSeries: wholeSeries,
-            original: (start: old.startTime, end: old.endTime, title: old.title));
+            original: (start: old.startTime, end: old.endTime, title: old.title),
+            // Цвет не меняли — категории встречи на сервере остаются (своя
+            // категория из Outlook раньше снималась при любом изменении).
+            keepCategories:
+                _selectedColor == (CategoryColors.canonical(old.colorValue) ?? AppColors.primaryBlue.toARGB32()));
       }
       if (wholeSeries) unawaited(ref.read(syncServiceProvider).syncAll());
       final db = ref.read(databaseProvider);

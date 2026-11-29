@@ -4436,4 +4436,6 @@
     <string name="threadUnderStandalone">알림에서 열 때</string>
     <string name="threadUnderStandaloneDesc">검색, 링크, 위젯에서도 — 대화 화면에서 열지 않은 경우</string>
     <string name="threadUnderNever">표시 안 함</string>
+    <string name="categoriesStandard">기본 (색상)</string>
+    <string name="categoriesOgneliss">Ogneliss 범주</string>
 </resources>

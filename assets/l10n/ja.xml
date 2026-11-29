@@ -4436,4 +4436,6 @@
     <string name="threadUnderStandalone">通知から開いたとき</string>
     <string name="threadUnderStandaloneDesc">検索・リンク・ウィジェットからも。会話画面から開いた場合を除く</string>
     <string name="threadUnderNever">表示しない</string>
+    <string name="categoriesStandard">標準（色）</string>
+    <string name="categoriesOgneliss">Ogneliss の分類</string>
 </resources>

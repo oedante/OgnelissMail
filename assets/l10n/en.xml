@@ -4457,4 +4457,6 @@
     <string name="threadUnderStandalone">When opened from a notification</string>
     <string name="threadUnderStandaloneDesc">Also from search, links and widgets — whenever the email isn\'t opened from the conversation screen</string>
     <string name="threadUnderNever">Never</string>
+    <string name="categoriesStandard">Standard (colors)</string>
+    <string name="categoriesOgneliss">Ogneliss categories</string>
 </resources>

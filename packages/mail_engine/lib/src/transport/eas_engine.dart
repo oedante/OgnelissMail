@@ -2034,13 +2034,17 @@ class EasEngine implements MailEngine {
         final flagged = flagEl == null
             ? null
             : (flagEl.childText('FlagStatus') ?? flagEl.childText('Status')) == '2';
-        if (readTxt == null && flagged == null) continue;
+        // Категории поставили или сняли в Outlook (29.11.2026: раньше
+        // такой Change отбрасывался, категории до телефона не доходили).
+        final cats = _categoriesOf(app);
+        if (readTxt == null && flagged == null && cats == null) continue;
         flagChanges.add(MailFlagChange(
           id: sid,
           folderId: folderId,
           read: readTxt == null ? null : readTxt == '1',
           flagged: flagged,
           followUp: _followUpOf(flagEl),
+          categories: cats,
         ));
       }
       // Delete / SoftDelete: письмо удалено на сервере или с другого устройства
@@ -2830,8 +2834,24 @@ class EasEngine implements MailEngine {
       conversationId: _conversationIdOf(appData),
       meeting: meeting,
       messageClass: appData.childText('MessageClass'),
+      // Нет элемента — категорий нет (сервер пустые свойства не присылает).
+      categories: _categoriesOf(appData) ?? const [],
     );
   }
+
+  /// Категории Outlook письма (Email:Categories/Category); null — элемента
+  /// нет, пустой список — элемент пустой (категории сняты).
+  static List<String>? _categoriesOf(WbxmlElement appData) {
+    final el = appData.findChild('Categories');
+    if (el == null) return null;
+    return [
+      for (final c in el.findChildren('Category'))
+        if ((c.text ?? '').trim().isNotEmpty) c.text!.trim(),
+    ];
+  }
+
+  /// Для тестов.
+  static List<String>? debugCategoriesOf(WbxmlElement appData) => _categoriesOf(appData);
 
   static Uint8List? _goid(String? b64) {
     if (b64 == null || b64.trim().isEmpty) return null;

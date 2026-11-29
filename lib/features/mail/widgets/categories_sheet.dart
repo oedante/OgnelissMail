@@ -11,6 +11,7 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +23,7 @@ import '../../../core/utils/category_colors.dart';
 import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/models/account_model.dart';
+import '../../../data/providers/database_provider.dart';
 import '../../../services/mail/email_actions_service.dart' show EmailActionsService, emailActionsProvider;
 import '../../../services/mail/engine/mail_engine_service.dart' show mailEngineServiceProvider;
 import '../../../widgets/common/app_sheet.dart';
@@ -105,6 +107,18 @@ Future<CategoryChanges?> pickCategoryChanges(BuildContext context, WidgetRef ref
   ];
   for (final c in own) {
     if (!names.contains(c)) names.add(c);
+  }
+  // Категории, что уже стоят у писем этих ящиков Exchange (29.11.2026): у
+  // ящика только с ActiveSync главного списка Outlook нет — поставленные в
+  // Outlook категории берутся из самих писем.
+  if (anyExchange) {
+    for (final c in await _usedCategories(ref, {
+      for (final e in emails)
+        if (accounts[e.accountId]?.isMsExchange ?? false) e.accountId,
+    })) {
+      if (!names.contains(c)) names.add(c);
+    }
+    if (!context.mounted) return null;
   }
   // Сколько писем с категорией: у всех — true, ни у одного — false, у части — null.
   final initial = <String, bool?>{
@@ -205,6 +219,28 @@ Future<CategoryChanges?> pickCategoryChanges(BuildContext context, WidgetRef ref
   );
   input.dispose();
   return result;
+}
+
+/// Категории, что стоят у писем ящиков [accountIds] (не больше 60).
+Future<List<String>> _usedCategories(WidgetRef ref, Set<String> accountIds) async {
+  if (accountIds.isEmpty) return const [];
+  try {
+    final rows = await ref.read(databaseProvider).customSelect(
+      'SELECT DISTINCT categories_str AS c FROM emails '
+      "WHERE categories_str IS NOT NULL AND categories_str <> '' "
+      'AND account_id IN (${List.filled(accountIds.length, '?').join(',')}) LIMIT 300',
+      variables: [for (final a in accountIds) Variable.withString(a)],
+    ).get();
+    final out = <String>{};
+    for (final r in rows) {
+      for (final c in (r.read<String>('c')).split(';')) {
+        if (c.trim().isNotEmpty) out.add(c.trim());
+      }
+    }
+    return (out.toList()..sort()).take(60).toList();
+  } catch (_) {
+    return const [];
+  }
 }
 
 /// Категории писем по порядку первого появления (без повторов).

@@ -1683,7 +1683,8 @@ class SyncService {
         // изменили в Outlook, 2.7.2): они обновляют свои строки, а «новой
         // почтой» (уведомления, отчёты о доставке) считаются только новые.
         final fresh = <EmailModel>[];
-        addedTotal += await _batchSaveEmails(db, account.id, folder, batch.added, collectNewInto: fresh);
+        addedTotal += await _batchSaveEmails(db, account.id, folder, batch.added,
+            collectNewInto: fresh, serverCategories: account.usesEas);
         received.addAll(fresh);
       }
       await _applyServerChanges(db, account.id, batch);
@@ -1799,6 +1800,10 @@ class SyncService {
               .write(EmailsCompanion(
             isRead: c.read == null ? const Value.absent() : Value(c.read!),
             isFlagged: c.flagged == null ? const Value.absent() : Value(c.flagged! && !ours.contains(c.id)),
+            // Категории поставили или сняли в Outlook (29.11.2026).
+            categoriesStr: c.categories == null
+                ? const Value.absent()
+                : Value(c.categories!.isEmpty ? null : c.categories!.join(';')),
           ));
           // Срок флажка пользователя (2.7.2): поставили в Outlook «Сегодня»
           // или «Завтра» — тот же срок здесь; сняли флажок — срок тоже. У
@@ -4003,6 +4008,9 @@ class SyncService {
     FolderModel folder,
     List<EmailModel> emails, {
     List<EmailModel>? collectNewInto,
+    /// Категории письма — с сервера целиком (ActiveSync присылает их у
+    /// каждого письма): снятые в Outlook снимаются и здесь. Иначе — объединение.
+    bool serverCategories = false,
   }) async {
     // Период синхронизации аккаунта (месяц / полгода / год / всё): письма
     // старше среза не сохраняем. ActiveSync для окон больше месяца отдаёт
@@ -4174,7 +4182,11 @@ class SyncService {
         // Теги/категории — объединение локальных и серверных (теги локальны,
         // сервер их не знает; союз не даёт потерять пользовательские/ИИ-теги).
         final mergedTags = {...local.tags, ...serverSide.tags}.toList();
-        final mergedCats = {...local.categories, ...serverSide.categories}.toList();
+        // Категории ActiveSync (29.11.2026) — как на сервере, пока нет своей
+        // неотправленной правки.
+        final mergedCats = serverCategories && !keepLocal
+            ? serverSide.categories
+            : {...local.categories, ...serverSide.categories}.toList();
 
         // Обновляем только серверные + ИИ-поля. Локальные (remindAt, loadedLevel,
         // classification, extractedDeadline) НЕ входят в companion → сохраняются.

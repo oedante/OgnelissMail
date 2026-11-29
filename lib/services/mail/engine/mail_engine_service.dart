@@ -4450,6 +4450,9 @@ class MailEngineService {
           ? FlagDues.fromServer(m.followUp?.due)
           : null,
       hasAttachments: m.hasAttachments,
+      // Категории Outlook (ActiveSync, 29.11.2026): раньше не читались — в
+      // ленте их не было, хотя в Outlook стояли.
+      categories: m.categories ?? const [],
       meetingJson: m.meeting == null
           ? null
           : jsonEncode({...m.meeting!.toMap(), if (m.messageClass != null) 'class': m.messageClass}),

@@ -4498,4 +4498,7 @@
     <string name="favoritesSmartHint">Ungelesen, markiert, Nachverfolgung, später, VIP und mit Anhängen sind jetzt intelligente Ordner: schalten Sie die gewünschten ein</string>
     <string name="smartScopeView">Geöffnetes Postfach</string>
     <string name="smartScopeHint">Geöffnetes Postfach ist das im Menü gewählte (im Konten-Hub oder einer Gruppe – alle ihre Postfächer). Ein Ordner mit gewählten Postfächern erscheint im Menü nur, wenn eines davon geöffnet ist: Arbeits- und privates Postfach haben eigene intelligente Ordner.</string>
+    <string name="tasksShow">Aufgaben anzeigen</string>
+    <string name="tasksShowDesc">Im Menü und in der unteren Leiste. Aus: Aufgaben sind ausgeblendet, werden aber nicht gelöscht und weiter mit den Postfächern synchronisiert</string>
+    <string name="tasksHiddenHint">Aufgaben ausgeblendet – einschalten</string>
 </resources>

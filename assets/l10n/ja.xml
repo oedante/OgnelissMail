@@ -4477,4 +4477,7 @@
     <string name="favoritesSmartHint">未読・フラグ付き・フォローアップ・後で・VIP・添付ありはスマートフォルダになりました。必要なものをオンにしてください</string>
     <string name="smartScopeView">開いているメールボックス</string>
     <string name="smartScopeHint">開いているメールボックスはメニューで選んだもの（アカウントハブやグループではそのすべて）。特定のメールボックス用フォルダは、そのいずれかを開いているときだけメニューに表示されます。仕事用と個人用で別々のスマートフォルダを使えます。</string>
+    <string name="tasksShow">タスクを表示</string>
+    <string name="tasksShowDesc">メニューと下部バーに表示します。オフにするとタスクは非表示になりますが、削除されず、メールボックスとの同期も続きます</string>
+    <string name="tasksHiddenHint">タスクは非表示 — オンにする</string>
 </resources>

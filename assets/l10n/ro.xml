@@ -4519,4 +4519,7 @@
     <string name="favoritesSmartHint">Necitite, marcate, de urmărit, mai târziu, VIP și cu atașamente sunt acum dosare inteligente: activați-le pe cele necesare</string>
     <string name="smartScopeView">Căsuța deschisă</string>
     <string name="smartScopeHint">Căsuța deschisă este cea aleasă în meniu (în hubul de conturi sau într-un grup — toate căsuțele lor). Un dosar cu căsuțe alese apare în meniu doar când una dintre ele este deschisă: căsuța de serviciu și cea personală au propriile dosare inteligente.</string>
+    <string name="tasksShow">Afișează activitățile</string>
+    <string name="tasksShowDesc">În meniu și în bara de jos. Dezactivat: activitățile sunt ascunse, dar nu se șterg și se sincronizează în continuare cu căsuțele</string>
+    <string name="tasksHiddenHint">Activități ascunse — activează</string>
 </resources>

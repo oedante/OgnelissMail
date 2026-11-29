@@ -4498,4 +4498,7 @@
     <string name="favoritesSmartHint">Ongelezen, gemarkeerd, opvolgen, later, VIP en met bijlagen zijn nu slimme mappen: zet aan wat je nodig hebt</string>
     <string name="smartScopeView">Geopend postvak</string>
     <string name="smartScopeHint">Geopend postvak is het postvak dat in het menu is gekozen (in de accounthub of een groep: al hun postvakken). Een map met gekozen postvakken staat alleen in het menu als een ervan geopend is: werk- en privépostvak krijgen elk hun eigen slimme mappen.</string>
+    <string name="tasksShow">Taken tonen</string>
+    <string name="tasksShowDesc">In het menu en de onderbalk. Uit: taken zijn verborgen, maar worden niet verwijderd en blijven synchroniseren met de mailboxen</string>
+    <string name="tasksHiddenHint">Taken verborgen — inschakelen</string>
 </resources>

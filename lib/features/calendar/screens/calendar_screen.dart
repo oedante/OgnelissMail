@@ -88,6 +88,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   /// Дата, от которой отсчитываются страницы PageView (страница _base).
   DateTime _origin = CalendarViewUtils.dayOf(DateTime.now());
   DateTime? _selectedDay = CalendarViewUtils.dayOf(DateTime.now());
+  /// День соседнего месяца, нажатый в сетке «Месяц»: остаётся выбранным,
+  /// когда листание дойдёт до его месяца.
+  DateTime? _pendingMonthDay;
   /// Встреча в правой панели (планшет, iPad, широкое окно): (id, аккаунт).
   (String, String)? _pane;
   /// Ширина области содержимого при последней сборке (без боковой
@@ -496,10 +499,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             controller: _pager,
             onPageChanged: (p) => setState(() {
               _anchor = _pageStart(CalendarDefaultView.month, p);
-              // Выбранный день — сегодня, если он в этом месяце, иначе 1-е.
-              _selectedDay = (now.year == _anchor.year && now.month == _anchor.month)
-                  ? CalendarViewUtils.dayOf(now)
-                  : _anchor;
+              final pending = _pendingMonthDay;
+              _pendingMonthDay = null;
+              // Выбранный день — нажатый день соседнего месяца; иначе сегодня,
+              // если он в этом месяце, иначе 1-е.
+              _selectedDay = pending != null && MonthGridView.monthShift(_anchor, pending) == 0
+                  ? pending
+                  : (now.year == _anchor.year && now.month == _anchor.month)
+                      ? CalendarViewUtils.dayOf(now)
+                      : _anchor;
             }),
             itemBuilder: (context, page) {
               final month = _pageStart(CalendarDefaultView.month, page);
@@ -518,6 +526,21 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   accountColors: ref.watch(accountColorsProvider),
                   onDaySelected: (d) {
                     HapticFeedback.selectionClick();
+                    // День прошлого или следующего месяца (замечание владельца
+                    // 29.11.2026: «нельзя нажать на предыдущий месяц или
+                    // следующий») — листаем к его месяцу, день выбран.
+                    final shift = MonthGridView.monthShift(month, d);
+                    if (shift != 0) {
+                      _pendingMonthDay = d;
+                      setState(() => _selectedDay = d);
+                      if (MediaQuery.disableAnimationsOf(context)) {
+                        _pager.jumpToPage(page + shift);
+                      } else {
+                        unawaited(_pager.animateToPage(page + shift,
+                            duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic));
+                      }
+                      return;
+                    }
                     if (_selectedDay != null && CalendarViewUtils.sameDay(d, _selectedDay!)) {
                       // Второе нажатие на выбранный день — его сетка времени.
                       _jumpTo(d, view: CalendarDefaultView.day);

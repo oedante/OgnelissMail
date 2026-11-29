@@ -7,7 +7,8 @@
      точками встреч; Мой день (18.11.2026, просьба владельца: «чтобы
      отдельный виджет не показывать») — доска «Предстоит · В работе ·
      Готово», как в виджете «Мой день». Нажатие на день недели или месяца —
-     этот день. -->
+     этот день. Внизу — «+ Встреча» и «+ Задача» (2.7.7), если хватает
+     высоты; иначе «+» в шапке. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/cal_root"
     style="@style/WidgetRootLt">
@@ -276,4 +277,37 @@
     <LinearLayout
         android:id="@+id/cal_list"
         style="@style/WidgetCardLt" />
+
+    <!-- Пустое место до кнопок внизу; код скрывает его, когда сетка месяца
+         сама занимает всю высоту. -->
+    <LinearLayout
+        android:id="@+id/cal_spacer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:visibility="gone" />
+
+    <!-- «+ Встреча» и «+ Задача» (2.7.7, просьба владельца 29.11.2026:
+         «кнопку добавить перенесём вниз или сделаем кнопки добавить для
+         задачи и встречи»): внизу, под большим пальцем, каждая сразу
+         открывает «Создать» в своём режиме. В низком виджете их нет — там
+         «+» в шапке, как раньше. -->
+    <LinearLayout
+        android:id="@+id/cal_add_bar"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <TextView
+            android:id="@+id/cal_add_event"
+            style="@style/WidgetAddButtonLt"
+            android:text="@string/widget_cal_add" />
+        <TextView
+            android:id="@+id/cal_add_task"
+            style="@style/WidgetAddButtonLt"
+            android:layout_marginStart="8dp"
+            android:text="@string/widget_task_new" />
+    </LinearLayout>
 </LinearLayout>

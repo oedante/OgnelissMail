@@ -4477,4 +4477,7 @@
     <string name="favoritesSmartHint">Belum dibaca, ditandai, dipantau, nanti, VIP, dan dengan lampiran kini menjadi folder pintar: aktifkan yang Anda perlukan</string>
     <string name="smartScopeView">Kotak surat yang dibuka</string>
     <string name="smartScopeHint">Kotak surat yang dibuka adalah yang dipilih di menu (di hub akun atau grup — semua kotak suratnya). Folder dengan kotak surat terpilih hanya muncul di menu saat salah satunya dibuka: kotak surat kerja dan pribadi punya folder pintar masing-masing.</string>
+    <string name="tasksShow">Tampilkan tugas</string>
+    <string name="tasksShowDesc">Di menu dan bilah bawah. Jika mati, tugas disembunyikan tetapi tidak dihapus dan tetap disinkronkan dengan kotak surat</string>
+    <string name="tasksHiddenHint">Tugas disembunyikan — aktifkan</string>
 </resources>

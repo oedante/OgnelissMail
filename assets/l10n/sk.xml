@@ -4519,4 +4519,7 @@
     <string name="favoritesSmartHint">Neprečítané, s príznakom, na sledovanie, neskôr, VIP a s prílohami sú teraz inteligentné priečinky: zapnite tie, ktoré potrebujete</string>
     <string name="smartScopeView">Otvorená schránka</string>
     <string name="smartScopeHint">Otvorená schránka je tá vybraná v ponuke (v centre účtov alebo skupine všetky ich schránky). Priečinok s vybranými schránkami je v ponuke viditeľný, len keď je jedna z nich otvorená: pracovná a osobná schránka majú vlastné inteligentné priečinky.</string>
+    <string name="tasksShow">Zobrazovať úlohy</string>
+    <string name="tasksShowDesc">V ponuke a na dolnej lište. Vypnuté: úlohy sú skryté, ale nemažú sa a ďalej sa synchronizujú so schránkami</string>
+    <string name="tasksHiddenHint">Úlohy sú skryté — zapnúť</string>
 </resources>

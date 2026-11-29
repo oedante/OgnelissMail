@@ -4498,4 +4498,7 @@
     <string name="favoritesSmartHint">No leídos, marcados, en seguimiento, más tarde, VIP y con adjuntos ahora son carpetas inteligentes: activa las que necesites</string>
     <string name="smartScopeView">Buzón abierto</string>
     <string name="smartScopeHint">El buzón abierto es el elegido en el menú (en el centro de cuentas o un grupo, todos sus buzones). Una carpeta con buzones elegidos solo aparece en el menú cuando uno de ellos está abierto: el buzón del trabajo y el personal tienen sus propias carpetas inteligentes.</string>
+    <string name="tasksShow">Mostrar tareas</string>
+    <string name="tasksShowDesc">En el menú y la barra inferior. Desactivado: las tareas se ocultan, pero no se eliminan y siguen sincronizándose con los buzones</string>
+    <string name="tasksHiddenHint">Tareas ocultas — activar</string>
 </resources>

@@ -4519,4 +4519,7 @@
     <string name="favoritesSmartHint">לא נקראו, מסומנים בדגל, במעקב, מאוחר יותר, VIP ועם קבצים מצורפים — עכשיו תיקיות חכמות: הפעל את מה שצריך</string>
     <string name="smartScopeView">התיבה הפתוחה</string>
     <string name="smartScopeHint">התיבה הפתוחה היא זו שנבחרה בתפריט (במרכז החשבונות או בקבוצה — כל התיבות שלהם). תיקייה עם תיבות שנבחרו מופיעה בתפריט רק כשאחת מהן פתוחה: לתיבת העבודה ולתיבה האישית יש תיקיות חכמות משלהן.</string>
+    <string name="tasksShow">הצגת משימות</string>
+    <string name="tasksShowDesc">בתפריט ובסרגל התחתון. כשכבוי, המשימות מוסתרות אך לא נמחקות וממשיכות להסתנכרן עם תיבות הדואר</string>
+    <string name="tasksHiddenHint">המשימות מוסתרות — הפעלה</string>
 </resources>

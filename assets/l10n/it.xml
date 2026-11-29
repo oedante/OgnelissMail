@@ -4498,4 +4498,7 @@
     <string name="favoritesSmartHint">Non letti, contrassegnati, da seguire, più tardi, VIP e con allegati ora sono cartelle smart: attiva quelle che ti servono</string>
     <string name="smartScopeView">Casella aperta</string>
     <string name="smartScopeHint">La casella aperta è quella scelta nel menu (nell’hub account o in un gruppo, tutte le loro caselle). Una cartella con caselle scelte compare nel menu solo quando una di esse è aperta: casella di lavoro e personale hanno cartelle smart proprie.</string>
+    <string name="tasksShow">Mostra attività</string>
+    <string name="tasksShowDesc">Nel menu e nella barra in basso. Se disattivato, le attività sono nascoste ma non eliminate e restano sincronizzate con le caselle</string>
+    <string name="tasksHiddenHint">Attività nascoste — attiva</string>
 </resources>

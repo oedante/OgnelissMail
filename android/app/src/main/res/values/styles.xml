@@ -125,6 +125,21 @@
         <item name="android:textColor">@color/widget_text</item>
         <item name="android:textSize">13sp</item>
     </style>
+    <!-- «+ Встреча» и «+ Задача» внизу виджета «Календарь» (2.7.7). -->
+    <style name="WidgetAddButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:background">@drawable/widget_tabs_bg</item>
+        <item name="android:textColor">@color/widget_accent</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
     <!-- Неделя и месяц -->
     <style name="WidgetWeekday">
         <item name="android:layout_width">0dp</item>

@@ -22,7 +22,7 @@ Google Play, App Store ru/en/de/fr). Ключи, схема базы, маниф
 `~/.ogneliss/xcode-backup/`):
 
 ```bash
-bash scripts/update_from_archive.sh ~/Downloads/ogneliss-mail-2.7.7.zip
+bash scripts/update_from_archive.sh ~/Downloads/ogneliss-mail-2.7.7+178.zip
 ```
 
 Библиотеки обновлены — плагинам iOS нужны новые версии модулей CocoaPods.

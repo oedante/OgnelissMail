@@ -34,6 +34,7 @@ import '../../core/security/secure_storage_service.dart';
 import '../../core/security/mail_body_processor.dart';
 import 'dart:convert';
 import '../mail/control_service.dart';
+import '../mail/sent_categories.dart';
 import '../mail/marks/mark_sync.dart' show MarkFlag;
 import '../mail/marks/mark_sync_service.dart' show markSyncProvider;
 import '../assignments/assignment_service.dart' show AssignmentService, assignmentServiceProvider;
@@ -4002,6 +4003,27 @@ class SyncService {
     return out;
   }
 
+  /// Категории своего письма, выбранные при написании: у Exchange — на
+  /// сервер (видны в Outlook), у остальных — теги на телефоне.
+  Future<void> _applySentCategories(
+      String accountId, List<({EmailModel email, List<String> categories})> found) async {
+    final account = _ref.read(accountsProvider).where((a) => a.id == accountId).firstOrNull;
+    if (account == null) return;
+    final actions = _ref.read(emailActionsProvider);
+    for (final f in found) {
+      try {
+        if (account.isMsExchange) {
+          await actions.setCategories(account, f.email.id, f.categories);
+        } else {
+          await actions.setTags(f.email.id, [...f.email.tags, ...f.categories], accountId: accountId);
+        }
+      } catch (e) {
+        AppLogger.debug('Категории отправленного: $e');
+      }
+    }
+    AppLogger.info('Категории отправленных писем: ${found.length}');
+  }
+
   Future<int> _batchSaveEmails(
     AppDatabase db,
     String accountId,
@@ -4344,6 +4366,9 @@ class SyncService {
     // когда появляется в «Отправленных».
     if (folder.type == FolderType.sent && newEmails.isNotEmpty) {
       await ControlService.matchSent(db, accountId, newEmails);
+      // Категории, выбранные при написании (29.11.2026).
+      final cats = await SentCategories.matchSent(accountId, newEmails);
+      if (cats.isNotEmpty) unawaited(_applySentCategories(accountId, cats));
     }
 
     // Уведомлять список не нужно: он подписан на поток из БД (.watch()) и

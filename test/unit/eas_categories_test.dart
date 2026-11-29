@@ -2,8 +2,6 @@
 // «категории из Outlook письмам не ставятся и в ленте не видны»). Раньше
 // Email:Categories не читались ни у новых писем, ни в изменениях.
 
-import 'dart:typed_data';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

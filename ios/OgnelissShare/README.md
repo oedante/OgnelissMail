@@ -25,6 +25,9 @@ Swift Package Manager — как в `scripts/build_ios.sh`): файлы, фот�
 
 ## Подключение в Xcode (один раз, около 10 минут)
 
+Подробно, с сертификатами, профилями, проверкой и ошибками, —
+`docs/guides/IOS_SHARE_EXTENSION.md` (отдельный сертификат не нужен).
+
 0. Один раз запустите `scripts/build_ios.sh --check` — он положит
    `OgnelissShare.entitlements` на место.
 1. Откройте `ios/Runner.xcworkspace`.

@@ -4407,10 +4407,10 @@
     <string name="weatherWidgetLimit">Tiện ích hiển thị tối đa hai thành phố</string>
     <string name="weatherMakeFirst">Đặt lên đầu</string>
     <string name="syncErrTlsDropped">mạng hoặc máy chủ ngắt kết nối bảo mật</string>
-    <string name="boardTitle">Tổng quan hộp thư</string>
+    <string name="boardTitle">Tài khoản của tôi</string>
     <string name="boardBar">Tổng quan</string>
-    <string name="boardFolders">Thư mục trong tổng quan</string>
-    <string name="boardFoldersHint">Các thư mục này hiển thị trên thẻ hộp thư kèm số thư chưa đọc</string>
+    <string name="boardFolders">Thư mục trên thẻ</string>
+    <string name="boardFoldersHint">Các thư mục và thư mục thông minh này hiển thị trên thẻ hộp thư kèm số thư chưa đọc</string>
     <string name="boardNoUnread">Không có thư mới</string>
     <string name="boardMoreUnread">và {n} thư khác</string>
     <string name="startScreen">Màn hình khởi động</string>
@@ -4440,6 +4440,7 @@
     <string name="categoriesOgneliss">Danh mục Ogneliss</string>
     <string name="smartFoldersManage">Quản lý thư mục thông minh</string>
     <string name="smartFoldersHint">Thư mục thông minh là bộ lọc email. Nó chỉ được lưu trên thiết bị này và không gửi lên máy chủ; email vẫn ở thư mục của chúng, không bị sao chép và không tạo thêm thông báo. Thư mục bị tắt sẽ biến khỏi menu.</string>
+    <string name="smartTilesHint">Ô trong menu: kéo để đổi thứ tự; nút cạnh công tắc đổi kích thước.</string>
     <string name="smartFolderCreate">Tạo thư mục thông minh</string>
     <string name="smartFolderNew">Thư mục thông minh mới</string>
     <string name="smartFolderEdit">Sửa thư mục thông minh</string>

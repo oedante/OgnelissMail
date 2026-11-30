@@ -4428,10 +4428,10 @@
     <string name="weatherWidgetLimit">Widgetar visar högst två städer</string>
     <string name="weatherMakeFirst">Gör till första</string>
     <string name="syncErrTlsDropped">nätverket eller servern bryter den säkra anslutningen</string>
-    <string name="boardTitle">Översikt över inkorgar</string>
+    <string name="boardTitle">Mina konton</string>
     <string name="boardBar">Översikt</string>
-    <string name="boardFolders">Mappar i översikten</string>
-    <string name="boardFoldersHint">De här mapparna visas på inkorgens kort med antal olästa</string>
+    <string name="boardFolders">Mappar på kortet</string>
+    <string name="boardFoldersHint">De här mapparna och smarta mapparna visas på inkorgens kort med antal olästa</string>
     <string name="boardNoUnread">Ingen ny e-post</string>
     <string name="boardMoreUnread">och {n} till</string>
     <string name="startScreen">Startskärm</string>
@@ -4461,6 +4461,7 @@
     <string name="categoriesOgneliss">Ogneliss-kategorier</string>
     <string name="smartFoldersManage">Hantera smarta mappar</string>
     <string name="smartFoldersHint">En smart mapp är ett filter för dina mejl. Den sparas bara på den här enheten och skickas inte till servern; mejlen ligger kvar i sina mappar, kopieras inte och ger inga extra aviseringar. En avstängd mapp försvinner från menyn.</string>
+    <string name="smartTilesHint">Rutor i menyn: dra för att ändra ordningen; knappen bredvid reglaget ändrar storleken.</string>
     <string name="smartFolderCreate">Skapa smart mapp</string>
     <string name="smartFolderNew">Ny smart mapp</string>
     <string name="smartFolderEdit">Redigera smart mapp</string>

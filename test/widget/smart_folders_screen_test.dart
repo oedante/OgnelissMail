@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
+import 'package:ogneliss/features/mail/providers/drawer_prefs.dart' show favoriteIconOnlyProvider;
 import 'package:ogneliss/features/mail/providers/mail_providers.dart' show MailFilter, accountsProvider;
 import 'package:ogneliss/features/mail/providers/smart_folders.dart';
 import 'package:ogneliss/features/mail/screens/smart_folders_screen.dart';
@@ -122,6 +123,13 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('smart_switch_preset_files')));
     await tester.pump();
     expect(container.read(smartFoldersProvider).firstWhere((f) => f.id == 'preset_files').enabled, isTrue);
+    // Размер плитки в меню (30.11.2026): только значок — и обратно.
+    await tester.tap(find.byKey(const ValueKey('smart_size_preset_files')));
+    await tester.pump();
+    expect(container.read(favoriteIconOnlyProvider), contains('smart:preset_files'));
+    await tester.tap(find.byKey(const ValueKey('smart_size_preset_files')));
+    await tester.pump();
+    expect(container.read(favoriteIconOnlyProvider), isNot(contains('smart:preset_files')));
     await tearDownApp(tester);
   });
 
@@ -129,9 +137,9 @@ void main() {
     await setUpApp(tester, const Scaffold(body: Row(children: [SizedBox(width: 360, child: MailDrawer(docked: true))])),
         animated: true);
     expect(find.text('Умные папки'), findsOneWidget);
-    expect(find.byKey(const ValueKey('drawer_smart_preset_unread')), findsOneWidget);
-    expect(find.byKey(const ValueKey('drawer_smart_preset_tome')), findsOneWidget);
-    expect(find.byKey(const ValueKey('drawer_smart_preset_files')), findsNothing, reason: 'выключенная — не в меню');
+    expect(find.byKey(const ValueKey('tile_smart:preset_unread')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tile_smart:preset_tome')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tile_smart:preset_files')), findsNothing, reason: 'выключенная — не в меню');
     // Отборов в «Избранном» больше нет — они умные папки.
     expect(find.text('С флагом'), findsNothing);
     // Раздел «Умные папки» — ниже «Папок».
@@ -141,7 +149,7 @@ void main() {
     await settle(tester);
     expect(container.read(drawerCollapsedSectionsProvider), contains(DrawerSectionsNotifier.folders));
 
-    await tester.tap(find.byKey(const ValueKey('drawer_smart_preset_unread')));
+    await tester.tap(find.byKey(const ValueKey('tile_smart:preset_unread')));
     await settle(tester);
     expect(container.read(selectedSmartFolderProvider), 'preset_unread');
     expect(container.read(openSmartFolderProvider)?.flags, {MailFilter.unread});
@@ -149,7 +157,7 @@ void main() {
     // Выключили — пропала из меню, открытая — закрылась.
     await container.read(smartFoldersProvider.notifier).setEnabled('preset_unread', false);
     await settle(tester);
-    expect(find.byKey(const ValueKey('drawer_smart_preset_unread')), findsNothing);
+    expect(find.byKey(const ValueKey('tile_smart:preset_unread')), findsNothing);
     await tearDownApp(tester);
   });
 }

@@ -4449,10 +4449,10 @@
     <string name="weatherWidgetLimit">Widgety ukazují nejvýše dvě města</string>
     <string name="weatherMakeFirst">Dát jako první</string>
     <string name="syncErrTlsDropped">síť nebo server přerušuje zabezpečené spojení</string>
-    <string name="boardTitle">Přehled schránek</string>
+    <string name="boardTitle">Moje účty</string>
     <string name="boardBar">Přehled</string>
-    <string name="boardFolders">Složky v přehledu</string>
-    <string name="boardFoldersHint">Tyto složky se zobrazí na kartě schránky s počtem nepřečtených</string>
+    <string name="boardFolders">Složky na kartě</string>
+    <string name="boardFoldersHint">Tyto složky a chytré složky se zobrazí na kartě schránky s počtem nepřečtených</string>
     <string name="boardNoUnread">Žádná nová pošta</string>
     <string name="boardMoreUnread">a další {n}</string>
     <string name="startScreen">Úvodní obrazovka</string>
@@ -4482,6 +4482,7 @@
     <string name="categoriesOgneliss">Kategorie Ogneliss</string>
     <string name="smartFoldersManage">Spravovat chytré složky</string>
     <string name="smartFoldersHint">Chytrá složka je filtr vašich e-mailů. Ukládá se jen v tomto zařízení a na server se neodesílá; e-maily zůstávají ve svých složkách, nekopírují se a nevyvolávají další oznámení. Vypnutá složka z nabídky zmizí.</string>
+    <string name="smartTilesHint">Dlaždice v nabídce: pořadí změníte přetažením, velikost tlačítkem vedle přepínače.</string>
     <string name="smartFolderCreate">Vytvořit chytrou složku</string>
     <string name="smartFolderNew">Nová chytrá složka</string>
     <string name="smartFolderEdit">Upravit chytrou složku</string>

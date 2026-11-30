@@ -4428,10 +4428,10 @@
     <string name="weatherWidgetLimit">Widgeteissä enintään kaksi kaupunkia</string>
     <string name="weatherMakeFirst">Siirrä ensimmäiseksi</string>
     <string name="syncErrTlsDropped">verkko tai palvelin katkaisee suojatun yhteyden</string>
-    <string name="boardTitle">Postilaatikoiden yhteenveto</string>
+    <string name="boardTitle">Omat tilit</string>
     <string name="boardBar">Yhteenveto</string>
-    <string name="boardFolders">Kansiot yhteenvedossa</string>
-    <string name="boardFoldersHint">Nämä kansiot näkyvät postilaatikon kortissa lukemattomien määrän kanssa</string>
+    <string name="boardFolders">Kansiot kortissa</string>
+    <string name="boardFoldersHint">Nämä kansiot ja älykansiot näkyvät postilaatikon kortissa lukemattomien määrän kanssa</string>
     <string name="boardNoUnread">Ei uusia viestejä</string>
     <string name="boardMoreUnread">ja {n} muuta</string>
     <string name="startScreen">Aloitusnäkymä</string>
@@ -4461,6 +4461,7 @@
     <string name="categoriesOgneliss">Ogneliss-luokat</string>
     <string name="smartFoldersManage">Hallitse älykansioita</string>
     <string name="smartFoldersHint">Älykansio on sähköpostien suodatin. Se tallennetaan vain tähän laitteeseen eikä sitä lähetetä palvelimelle; viestit pysyvät kansioissaan, niitä ei kopioida eivätkä ne tuo lisäilmoituksia. Pois kytketty kansio katoaa valikosta.</string>
+    <string name="smartTilesHint">Valikon ruudut: vedä järjestääksesi; kytkimen vieressä oleva painike muuttaa kokoa.</string>
     <string name="smartFolderCreate">Luo älykansio</string>
     <string name="smartFolderNew">Uusi älykansio</string>
     <string name="smartFolderEdit">Muokkaa älykansiota</string>

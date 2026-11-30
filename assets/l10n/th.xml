@@ -4407,10 +4407,10 @@
     <string name="weatherWidgetLimit">วิดเจ็ตแสดงได้ไม่เกินสองเมือง</string>
     <string name="weatherMakeFirst">ย้ายไปเป็นอันดับแรก</string>
     <string name="syncErrTlsDropped">เครือข่ายหรือเซิร์ฟเวอร์ตัดการเชื่อมต่อที่ปลอดภัย</string>
-    <string name="boardTitle">ภาพรวมกล่องจดหมาย</string>
+    <string name="boardTitle">บัญชีของฉัน</string>
     <string name="boardBar">ภาพรวม</string>
-    <string name="boardFolders">โฟลเดอร์ในภาพรวม</string>
-    <string name="boardFoldersHint">โฟลเดอร์เหล่านี้จะแสดงบนการ์ดกล่องจดหมายพร้อมจำนวนที่ยังไม่อ่าน</string>
+    <string name="boardFolders">โฟลเดอร์บนการ์ด</string>
+    <string name="boardFoldersHint">โฟลเดอร์และโฟลเดอร์อัจฉริยะเหล่านี้จะแสดงบนการ์ดกล่องจดหมายพร้อมจำนวนที่ยังไม่อ่าน</string>
     <string name="boardNoUnread">ไม่มีอีเมลใหม่</string>
     <string name="boardMoreUnread">และอีก {n}</string>
     <string name="startScreen">หน้าจอเริ่มต้น</string>
@@ -4440,6 +4440,7 @@
     <string name="categoriesOgneliss">หมวดหมู่ Ogneliss</string>
     <string name="smartFoldersManage">จัดการโฟลเดอร์อัจฉริยะ</string>
     <string name="smartFoldersHint">โฟลเดอร์อัจฉริยะคือการกรองอีเมล เก็บไว้ในอุปกรณ์นี้เท่านั้นและไม่ส่งไปยังเซิร์ฟเวอร์ อีเมลยังอยู่ในโฟลเดอร์เดิม ไม่ถูกคัดลอก และไม่มีการแจ้งเตือนเพิ่ม โฟลเดอร์ที่ปิดจะหายไปจากเมนู</string>
+    <string name="smartTilesHint">ไทล์ในเมนู: ลากเพื่อเปลี่ยนลำดับ ปุ่มข้างสวิตช์ใช้เปลี่ยนขนาด</string>
     <string name="smartFolderCreate">สร้างโฟลเดอร์อัจฉริยะ</string>
     <string name="smartFolderNew">โฟลเดอร์อัจฉริยะใหม่</string>
     <string name="smartFolderEdit">แก้ไขโฟลเดอร์อัจฉริยะ</string>

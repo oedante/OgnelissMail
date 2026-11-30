@@ -4428,10 +4428,10 @@
     <string name="weatherWidgetLimit">Widgets zeigen höchstens zwei Städte</string>
     <string name="weatherMakeFirst">An erste Stelle</string>
     <string name="syncErrTlsDropped">Netz oder Server bricht die sichere Verbindung ab</string>
-    <string name="boardTitle">Postfach-Übersicht</string>
+    <string name="boardTitle">Meine Konten</string>
     <string name="boardBar">Übersicht</string>
-    <string name="boardFolders">Ordner in der Übersicht</string>
-    <string name="boardFoldersHint">Diese Ordner erscheinen mit der Zahl ungelesener E-Mails auf der Postfachkarte</string>
+    <string name="boardFolders">Ordner auf der Karte</string>
+    <string name="boardFoldersHint">Diese Ordner und intelligenten Ordner erscheinen mit der Zahl ungelesener E-Mails auf der Postfachkarte</string>
     <string name="boardNoUnread">Keine neuen E-Mails</string>
     <string name="boardMoreUnread">und {n} weitere</string>
     <string name="startScreen">Startbildschirm</string>
@@ -4461,6 +4461,7 @@
     <string name="categoriesOgneliss">Ogneliss-Kategorien</string>
     <string name="smartFoldersManage">Intelligente Ordner verwalten</string>
     <string name="smartFoldersHint">Ein intelligenter Ordner ist ein Filter für Ihre E-Mails. Er wird nur auf diesem Gerät gespeichert und nicht an den Server gesendet; E-Mails bleiben in ihren Ordnern, werden nicht kopiert und lösen keine zusätzlichen Benachrichtigungen aus. Ein ausgeschalteter Ordner verschwindet aus dem Menü.</string>
+    <string name="smartTilesHint">Kacheln im Menü: Reihenfolge durch Ziehen ändern, Größe mit der Schaltfläche neben dem Schalter.</string>
     <string name="smartFolderCreate">Intelligenten Ordner erstellen</string>
     <string name="smartFolderNew">Neuer intelligenter Ordner</string>
     <string name="smartFolderEdit">Intelligenten Ordner bearbeiten</string>

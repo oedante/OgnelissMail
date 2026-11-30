@@ -4428,10 +4428,10 @@
     <string name="weatherWidgetLimit">Widgets tonen hoogstens twee steden</string>
     <string name="weatherMakeFirst">Als eerste</string>
     <string name="syncErrTlsDropped">het netwerk of de server verbreekt de beveiligde verbinding</string>
-    <string name="boardTitle">Overzicht postvakken</string>
+    <string name="boardTitle">Mijn accounts</string>
     <string name="boardBar">Overzicht</string>
-    <string name="boardFolders">Mappen in overzicht</string>
-    <string name="boardFoldersHint">Deze mappen staan op de kaart van het postvak met het aantal ongelezen</string>
+    <string name="boardFolders">Mappen op de kaart</string>
+    <string name="boardFoldersHint">Deze mappen en slimme mappen staan op de kaart van het postvak met het aantal ongelezen</string>
     <string name="boardNoUnread">Geen nieuwe e-mail</string>
     <string name="boardMoreUnread">en nog {n}</string>
     <string name="startScreen">Beginscherm</string>
@@ -4461,6 +4461,7 @@
     <string name="categoriesOgneliss">Ogneliss-categorieën</string>
     <string name="smartFoldersManage">Slimme mappen beheren</string>
     <string name="smartFoldersHint">Een slimme map is een filter voor je e-mails. Hij wordt alleen op dit apparaat bewaard en niet naar de server gestuurd; e-mails blijven in hun mappen, worden niet gekopieerd en geven geen extra meldingen. Een uitgeschakelde map verdwijnt uit het menu.</string>
+    <string name="smartTilesHint">Tegels in het menu: sleep om de volgorde te wijzigen; de knop naast de schakelaar wijzigt de grootte.</string>
     <string name="smartFolderCreate">Slimme map maken</string>
     <string name="smartFolderNew">Nieuwe slimme map</string>
     <string name="smartFolderEdit">Slimme map bewerken</string>

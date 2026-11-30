@@ -4407,10 +4407,10 @@
     <string name="weatherWidgetLimit">ウィジェットに表示できるのは2都市まで</string>
     <string name="weatherMakeFirst">最初にする</string>
     <string name="syncErrTlsDropped">ネットワークまたはサーバーが安全な接続を切断しています</string>
-    <string name="boardTitle">メールボックス一覧</string>
+    <string name="boardTitle">マイアカウント</string>
     <string name="boardBar">一覧</string>
-    <string name="boardFolders">一覧に表示するフォルダ</string>
-    <string name="boardFoldersHint">これらのフォルダが未読数とともにメールボックスのカードに表示されます</string>
+    <string name="boardFolders">カードに表示するフォルダ</string>
+    <string name="boardFoldersHint">これらのフォルダとスマートフォルダが未読数とともにメールボックスのカードに表示されます</string>
     <string name="boardNoUnread">新着メールはありません</string>
     <string name="boardMoreUnread">ほか {n} 件</string>
     <string name="startScreen">起動時の画面</string>
@@ -4440,6 +4440,7 @@
     <string name="categoriesOgneliss">Ogneliss の分類</string>
     <string name="smartFoldersManage">スマートフォルダを管理</string>
     <string name="smartFoldersHint">スマートフォルダはメールの絞り込みです。この端末にのみ保存され、サーバーには送信されません。メールは元のフォルダのままで、コピーされず、通知も増えません。オフにしたフォルダはメニューから消えます。</string>
+    <string name="smartTilesHint">メニューのタイル：ドラッグで並べ替え、スイッチの横のボタンでサイズを変更します。</string>
     <string name="smartFolderCreate">スマートフォルダを作成</string>
     <string name="smartFolderNew">新しいスマートフォルダ</string>
     <string name="smartFolderEdit">スマートフォルダを編集</string>

@@ -4512,10 +4512,10 @@
     <string name="weatherWidgetLimit">تعرض الأدوات مدينتين على الأكثر</string>
     <string name="weatherMakeFirst">اجعلها الأولى</string>
     <string name="syncErrTlsDropped">الشبكة أو الخادم يقطع الاتصال الآمن</string>
-    <string name="boardTitle">ملخص صناديق البريد</string>
+    <string name="boardTitle">حساباتي</string>
     <string name="boardBar">ملخص</string>
-    <string name="boardFolders">المجلدات في الملخص</string>
-    <string name="boardFoldersHint">تظهر هذه المجلدات على بطاقة صندوق البريد مع عدد غير المقروء</string>
+    <string name="boardFolders">المجلدات على البطاقة</string>
+    <string name="boardFoldersHint">تظهر هذه المجلدات والمجلدات الذكية على بطاقة صندوق البريد مع عدد غير المقروء</string>
     <string name="boardNoUnread">لا يوجد بريد جديد</string>
     <string name="boardMoreUnread">و{n} أخرى</string>
     <string name="startScreen">شاشة البدء</string>
@@ -4545,6 +4545,7 @@
     <string name="categoriesOgneliss">فئات Ogneliss</string>
     <string name="smartFoldersManage">إدارة المجلدات الذكية</string>
     <string name="smartFoldersHint">المجلد الذكي هو تصفية لرسائلك. يُحفظ على هذا الجهاز فقط ولا يُرسل إلى الخادم؛ تبقى الرسائل في مجلداتها ولا تُنسخ ولا تسبب إشعارات إضافية. المجلد المعطّل يختفي من القائمة.</string>
+    <string name="smartTilesHint">البلاطات في القائمة: اسحب لتغيير الترتيب، والزر بجانب المفتاح يغيّر الحجم.</string>
     <string name="smartFolderCreate">إنشاء مجلد ذكي</string>
     <string name="smartFolderNew">مجلد ذكي جديد</string>
     <string name="smartFolderEdit">تعديل المجلد الذكي</string>

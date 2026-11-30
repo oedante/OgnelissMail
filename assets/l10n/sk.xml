@@ -4449,10 +4449,10 @@
     <string name="weatherWidgetLimit">Widgety ukazujú najviac dve mestá</string>
     <string name="weatherMakeFirst">Dať ako prvé</string>
     <string name="syncErrTlsDropped">sieť alebo server prerušuje zabezpečené spojenie</string>
-    <string name="boardTitle">Prehľad schránok</string>
+    <string name="boardTitle">Moje účty</string>
     <string name="boardBar">Prehľad</string>
-    <string name="boardFolders">Priečinky v prehľade</string>
-    <string name="boardFoldersHint">Tieto priečinky sa zobrazia na karte schránky s počtom neprečítaných</string>
+    <string name="boardFolders">Priečinky na karte</string>
+    <string name="boardFoldersHint">Tieto priečinky a inteligentné priečinky sa zobrazia na karte schránky s počtom neprečítaných</string>
     <string name="boardNoUnread">Žiadna nová pošta</string>
     <string name="boardMoreUnread">a ďalších {n}</string>
     <string name="startScreen">Úvodná obrazovka</string>
@@ -4482,6 +4482,7 @@
     <string name="categoriesOgneliss">Kategórie Ogneliss</string>
     <string name="smartFoldersManage">Spravovať inteligentné priečinky</string>
     <string name="smartFoldersHint">Inteligentný priečinok je filter vašich e-mailov. Ukladá sa len v tomto zariadení a neodosiela sa na server; e-maily zostávajú vo svojich priečinkoch, nekopírujú sa a nevyvolávajú ďalšie upozornenia. Vypnutý priečinok z ponuky zmizne.</string>
+    <string name="smartTilesHint">Dlaždice v ponuke: poradie zmeníte potiahnutím, veľkosť tlačidlom vedľa prepínača.</string>
     <string name="smartFolderCreate">Vytvoriť inteligentný priečinok</string>
     <string name="smartFolderNew">Nový inteligentný priečinok</string>
     <string name="smartFolderEdit">Upraviť inteligentný priečinok</string>

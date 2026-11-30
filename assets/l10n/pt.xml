@@ -4428,10 +4428,10 @@
     <string name="weatherWidgetLimit">Os widgets mostram no máximo duas cidades</string>
     <string name="weatherMakeFirst">Colocar em primeiro</string>
     <string name="syncErrTlsDropped">a rede ou o servidor interrompe a conexão segura</string>
-    <string name="boardTitle">Resumo das caixas</string>
+    <string name="boardTitle">Minhas contas</string>
     <string name="boardBar">Resumo</string>
-    <string name="boardFolders">Pastas no resumo</string>
-    <string name="boardFoldersHint">Essas pastas aparecem no cartão da caixa com o número de não lidas</string>
+    <string name="boardFolders">Pastas no cartão</string>
+    <string name="boardFoldersHint">Essas pastas e pastas inteligentes aparecem no cartão da caixa com o número de não lidas</string>
     <string name="boardNoUnread">Nenhum e-mail novo</string>
     <string name="boardMoreUnread">e mais {n}</string>
     <string name="startScreen">Tela inicial</string>
@@ -4461,6 +4461,7 @@
     <string name="categoriesOgneliss">Categorias do Ogneliss</string>
     <string name="smartFoldersManage">Gerenciar pastas inteligentes</string>
     <string name="smartFoldersHint">Uma pasta inteligente é um filtro dos seus e-mails. Fica salva só neste dispositivo e não é enviada ao servidor; os e-mails continuam em suas pastas, não são copiados e não geram notificações extras. Uma pasta desativada some do menu.</string>
+    <string name="smartTilesHint">Blocos no menu: arraste para mudar a ordem; o botão ao lado do interruptor muda o tamanho.</string>
     <string name="smartFolderCreate">Criar pasta inteligente</string>
     <string name="smartFolderNew">Nova pasta inteligente</string>
     <string name="smartFolderEdit">Editar pasta inteligente</string>

@@ -4428,10 +4428,10 @@
     <string name="weatherWidgetLimit">I widget mostrano al massimo due città</string>
     <string name="weatherMakeFirst">Metti per prima</string>
     <string name="syncErrTlsDropped">la rete o il server interrompe la connessione sicura</string>
-    <string name="boardTitle">Riepilogo caselle</string>
+    <string name="boardTitle">I miei account</string>
     <string name="boardBar">Riepilogo</string>
-    <string name="boardFolders">Cartelle nel riepilogo</string>
-    <string name="boardFoldersHint">Queste cartelle compaiono nella scheda della casella con il numero di non letti</string>
+    <string name="boardFolders">Cartelle nella scheda</string>
+    <string name="boardFoldersHint">Queste cartelle e cartelle smart compaiono nella scheda della casella con il numero di non letti</string>
     <string name="boardNoUnread">Nessuna nuova email</string>
     <string name="boardMoreUnread">e altri {n}</string>
     <string name="startScreen">Schermata iniziale</string>
@@ -4461,6 +4461,7 @@
     <string name="categoriesOgneliss">Categorie Ogneliss</string>
     <string name="smartFoldersManage">Gestisci cartelle smart</string>
     <string name="smartFoldersHint">Una cartella smart è un filtro delle tue email. Viene salvata solo su questo dispositivo e non inviata al server; le email restano nelle loro cartelle, non vengono copiate e non generano notifiche aggiuntive. Una cartella disattivata scompare dal menu.</string>
+    <string name="smartTilesHint">Riquadri nel menu: trascina per cambiare l’ordine; il pulsante accanto all’interruttore cambia la dimensione.</string>
     <string name="smartFolderCreate">Crea cartella smart</string>
     <string name="smartFolderNew">Nuova cartella smart</string>
     <string name="smartFolderEdit">Modifica cartella smart</string>

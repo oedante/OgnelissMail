@@ -128,7 +128,13 @@ dependencies:
   # PDF-вложения открываются во внешнем приложении, pdfx удалён в 1.6.2).
   # Чистый Dart, без платформенной настройки.
   pdf: ^3.12.0
-  receive_sharing_intent: ^1.8.0
+  # «Поделиться» (2.7.5). Версия закреплена точно (30.11.2026): с 1.9.0 пакет
+  # только для Swift Package Manager, и расширение OgnelissShare подключает его
+  # в Xcode локальным пакетом по пути с версией —
+  # Flutter/ephemeral/Packages/.packages/receive_sharing_intent-1.9.0. Новая
+  # версия сменит путь и сломает сборку iPhone, пока путь не поправят в Xcode
+  # (docs/guides/IOS_SHARE_EXTENSION.md, шаг 1.8). Обновлять — вместе с этим.
+  receive_sharing_intent: 1.9.0
   permission_handler: ^13.0.2
   # 4.x (раньше требовал pdfx, удалён в 1.6.2). Используется только
   # Uuid().v4(), его сигнатура между 3.x и 4.x не менялась.

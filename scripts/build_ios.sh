@@ -171,6 +171,16 @@ if [[ "$KEEP_LOCK" == 1 ]]; then flutter pub get; else flutter pub upgrade; fi
 # 2.35.3, а на Mac стоял 2.35.2). Без изменений — секунды.
 dart run build_runner build --delete-conflicting-outputs
 (cd ios && pod install --repo-update)
+# «Поделиться»: расширение OgnelissShare подключает receive_sharing_intent
+# локальным пакетом по пути с номером версии (docs/guides/IOS_SHARE_EXTENSION.md,
+# шаг 1.8). Версия в проекте Xcode должна совпадать с установленной.
+RSI=$(awk '/^  receive_sharing_intent:/{f=1} f&&/version:/{gsub(/"/,"",$2); print $2; exit}' pubspec.lock 2>/dev/null || true)
+PBX=ios/Runner.xcodeproj/project.pbxproj
+if [[ -n "$RSI" && -f "$PBX" ]] && grep -q 'packages/receive_sharing_intent-' "$PBX" \
+   && ! grep -Eq "packages/receive_sharing_intent-${RSI//./\\.}[\";]" "$PBX"; then
+  echo "⚠ «Поделиться»: в Xcode подключён receive_sharing_intent другой версии, установлена $RSI —"
+  echo "  docs/guides/IOS_SHARE_EXTENSION.md, шаг 1.8 (последний абзац)"
+fi
 # Ядро Rust (super_native_extensions) собирается из исходников; сборщик сам
 # ставит Rust нужной версии и цель aarch64-apple-ios (packages/
 # native_toolchain_rust, 2.3.0: раньше цели не было — «could not compile

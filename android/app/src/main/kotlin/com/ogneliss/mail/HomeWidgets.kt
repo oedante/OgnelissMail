@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
@@ -93,14 +92,31 @@ internal object WidgetUi {
         return if (lang.isNotEmpty()) Locale.forLanguageTag(lang) else Locale.getDefault()
     }
 
-    /** Высота виджета в dp: в портрете — наибольшая, в альбоме — наименьшая. */
-    fun heightDp(context: Context, manager: AppWidgetManager, id: Int, fallback: Int): Int {
+    /**
+     * Высота виджета в dp для ориентации [land] рабочего стола: в портрете —
+     * наибольшая, в альбоме — наименьшая (так их сообщает лаунчер).
+     *
+     * Раньше ориентация бралась у приложения в момент обновления, а виджет
+     * получал один вид на обе: обновился, пока телефон лежал боком, — и в
+     * портрете оставался низкий «альбомный» вид без «+ Встреча»/«+ Задача» и
+     * карточки на сегодня (жалоба 30.11.2026). Теперь виджет получает оба
+     * вида сразу ([OgnelissWidget.draw]), лаунчер берёт свой.
+     */
+    fun heightDp(manager: AppWidgetManager, id: Int, fallback: Int, land: Boolean): Int {
         val o: Bundle = manager.getAppWidgetOptions(id) ?: return fallback
-        val land = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val h = o.getInt(
             if (land) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT
         )
         return if (h > 0) h else fallback
+    }
+
+    /** Ширина виджета в dp: в портрете — наименьшая, в альбоме — наибольшая. */
+    fun widthDp(manager: AppWidgetManager, id: Int, fallback: Int, land: Boolean): Int {
+        val o: Bundle = manager.getAppWidgetOptions(id) ?: return fallback
+        val w = o.getInt(
+            if (land) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH
+        )
+        return if (w > 0) w else fallback
     }
 
     /** Сколько строк высотой [rowDp] помещается в [availableDp] (не меньше одной). */
@@ -220,9 +236,14 @@ internal object WidgetUi {
      * «Выполнено» у задачи (виджет «Мой день»).
      */
     fun fillSections(
-        context: Context, v: RemoteViews, list: Int, json: JSONObject, availableDp: Int,
+        context: Context, v: RemoteViews, list0: Int, json: JSONObject, availableDp: Int,
+        list2: Int = 0, availableDp2: Int = 0,
         done: ((JSONObject) -> PendingIntent)? = null,
-    ) {
+    ): Boolean {
+        // [list2] — вторая колонка широкого виджета (30.11.2026): разделы, не
+        // поместившиеся в первую, идут в неё. true — во второй что-то есть.
+        var list = list0
+        var second = false
         v.removeAllViews(list)
         val now = System.currentTimeMillis()
         val cols = json.optJSONArray("cols")
@@ -243,14 +264,18 @@ internal object WidgetUi {
         }
         if (sections.all { it.second.isEmpty() }) {
             v.addView(list, note(context, json.optString("empty").ifEmpty { context.getString(R.string.widget_open_app) }))
-            return
+            return false
         }
         var left = availableDp
         for ((index, section) in sections.withIndex()) {
             val (title, items) = section
             if (items.isEmpty()) continue
             if (left < 26 + 44) {
-                break
+                if (list2 == 0 || second) break
+                list = list2
+                second = true
+                left = availableDp2
+                if (left < 26 + 44) break
             }
             val head = RemoteViews(context.packageName, layout(context, R.layout.widget_row_day))
             head.setTextViewText(R.id.row_text, "$title · ${items.size}")
@@ -285,6 +310,7 @@ internal object WidgetUi {
                 left -= 30
             }
         }
+        return second
     }
 
     /** Код запроса PendingIntent, уникальный для экземпляра виджета и элемента. */
@@ -293,10 +319,12 @@ internal object WidgetUi {
 
 /** Общий каркас: перерисовка по расписанию системы, при смене размера и из приложения. */
 abstract class OgnelissWidget : AppWidgetProvider() {
-    abstract fun render(context: Context, manager: AppWidgetManager, id: Int): RemoteViews
+    /** Вид для ориентации рабочего стола [land] (размеры — WidgetUi.heightDp/widthDp). */
+    abstract fun render(context: Context, manager: AppWidgetManager, id: Int, land: Boolean): RemoteViews
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         for (id in ids) draw(context, manager, id)
+        WidgetMidnight.schedule(context)
     }
 
     /** Размер изменили — пересчитать, сколько строк помещается. */
@@ -304,13 +332,71 @@ abstract class OgnelissWidget : AppWidgetProvider() {
         draw(context, manager, id)
     }
 
+    /**
+     * Портрет и альбом — два вида сразу (30.11.2026): лаунчер сам берёт вид
+     * своей ориентации, и поворот телефона не оставляет виджет с видом
+     * другой ориентации до следующего обновления.
+     */
     fun draw(context: Context, manager: AppWidgetManager, id: Int) {
-        runCatching { manager.updateAppWidget(id, render(context, manager, id)) }
+        runCatching {
+            val portrait = render(context, manager, id, land = false)
+            val landscape = render(context, manager, id, land = true)
+            manager.updateAppWidget(id, RemoteViews(landscape, portrait))
+        }
     }
 
     fun drawAll(context: Context) {
         val manager = AppWidgetManager.getInstance(context)
         for (id in manager.getAppWidgetIds(ComponentName(context, this::class.java))) draw(context, manager, id)
+    }
+}
+
+/**
+ * Перерисовка виджетов после полуночи (30.11.2026, жалоба: «при смене даты
+ * пропали задачи в плашке, пришлось виджет ставить заново»). Виджет сам
+ * считает «сегодня», но только когда его рисуют, а рисуют его по обновлению
+ * данных и раз в 30 минут — до этого после полуночи он показывал вчерашний
+ * день. Будильник без пробуждения: телефон спит — сработает, когда экран
+ * включат, то есть когда на виджет посмотрят.
+ */
+object WidgetMidnight {
+    private const val ACTION = "com.ogneliss.mail.WIDGET_MIDNIGHT"
+
+    fun schedule(context: Context) {
+        runCatching {
+            val app = context.applicationContext
+            val c = Calendar.getInstance()
+            c.add(Calendar.DAY_OF_YEAR, 1)
+            c.set(Calendar.HOUR_OF_DAY, 0)
+            c.set(Calendar.MINUTE, 0)
+            c.set(Calendar.SECOND, 30)
+            c.set(Calendar.MILLISECOND, 0)
+            val am = app.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
+            // Тот же PendingIntent — прежний будильник заменяется, а не копится.
+            am.set(android.app.AlarmManager.RTC, c.timeInMillis, intent(app))
+        }
+    }
+
+    private fun intent(context: Context): PendingIntent =
+        PendingIntent.getBroadcast(context, 0, Intent(context, WidgetMidnightReceiver::class.java).setAction(ACTION),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    fun redrawAll(context: Context) {
+        val app = context.applicationContext
+        runCatching { MyDayWidget.refreshAll(app) }
+        runCatching { MailWidget.refreshAll(app) }
+        runCatching { MailCountWidget.refreshAll(app) }
+        runCatching { TasksWidget.refreshAll(app) }
+        runCatching { CalendarWidget.refreshAll(app) }
+        runCatching { NotesWidget.refreshAll(app) }
+        schedule(app)
+    }
+}
+
+/** Приёмник будильника [WidgetMidnight] (AndroidManifest.xml, не экспортируется). */
+class WidgetMidnightReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        WidgetMidnight.redrawAll(context)
     }
 }
 
@@ -384,7 +470,7 @@ class MyDayWidget : OgnelissWidget() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    override fun render(context: Context, manager: AppWidgetManager, id: Int): RemoteViews {
+    override fun render(context: Context, manager: AppWidgetManager, id: Int, land: Boolean): RemoteViews {
         val json = WidgetUi.json(context, KEY)
         val board = json?.optBoolean("board") == true
         // Разделы строками (21.11.2026) — в той же разметке, что и список.
@@ -403,7 +489,7 @@ class MyDayWidget : OgnelissWidget() {
         v.setOnClickPendingIntent(R.id.wd_root, WidgetBridge.open(context, "myday", WidgetUi.req(id, 0, 1)))
         v.setOnClickPendingIntent(R.id.wd_action, WidgetBridge.open(context, "compose", WidgetUi.req(id, 0, 2)))
 
-        val height = WidgetUi.heightDp(context, manager, id, 180)
+        val height = WidgetUi.heightDp(manager, id, 180, land)
         val footerDp = if (footer.isNotEmpty()) WidgetUi.FOOTER else 0
         if (board) {
             WidgetUi.fillSections(context, v, R.id.wd_list, json!!,
@@ -572,7 +658,7 @@ class MailWidget : OgnelissWidget() {
         e.apply()
     }
 
-    override fun render(context: Context, manager: AppWidgetManager, id: Int): RemoteViews {
+    override fun render(context: Context, manager: AppWidgetManager, id: Int, land: Boolean): RemoteViews {
         val v = RemoteViews(context.packageName, WidgetUi.layout(context, R.layout.widget_mail))
         WidgetUi.background(context, v, R.id.mail_root, R.id.mail_list)
         // Свой фильтр у этого виджета (MailWidgetConfigActivity) — его
@@ -594,7 +680,7 @@ class MailWidget : OgnelissWidget() {
                 json?.optString("empty")?.takeIf { it.isNotEmpty() } ?: context.getString(R.string.widget_open_app)))
             return v
         }
-        val height = WidgetUi.heightDp(context, manager, id, 180)
+        val height = WidgetUi.heightDp(manager, id, 180, land)
         // Со строкой текста письма строка выше (08.11.2026).
         val withPreview = (0 until items.length()).any { items.optJSONObject(it)?.optString("p").orEmpty().isNotEmpty() }
         val cap = WidgetUi.fit(height - WidgetUi.PAD - WidgetUi.HEADER - WidgetUi.GAP - WidgetUi.CARD_PAD -
@@ -664,6 +750,8 @@ class CalendarWidget : OgnelissWidget() {
         private const val STALE_MS = 6L * 3600 * 1000
         /** Строка «+ Встреча · + Задача»: 40 dp и отступ 8 dp. */
         private const val ADD_BAR = 48
+        /** Ширина, с которой виджет делится на две колонки (и вдвое шире высоты на треть). */
+        private const val WIDE_MIN_DP = 440
         fun refreshAll(context: Context) = CalendarWidget().drawAll(context)
     }
 
@@ -807,9 +895,9 @@ class CalendarWidget : OgnelissWidget() {
 
     // ── Отрисовка ──
 
-    override fun render(context: Context, manager: AppWidgetManager, id: Int): RemoteViews {
+    override fun render(context: Context, manager: AppWidgetManager, id: Int, land: Boolean): RemoteViews {
         val v = RemoteViews(context.packageName, WidgetUi.layout(context, R.layout.widget_calendar))
-        WidgetUi.background(context, v, R.id.cal_root, R.id.cal_list, R.id.board_c1, R.id.board_c2, R.id.board_c3)
+        WidgetUi.background(context, v, R.id.cal_root, R.id.cal_list, R.id.cal_list2, R.id.board_c1, R.id.board_c2, R.id.board_c3)
         val json = WidgetUi.json(context, KEY)
         val locale = WidgetUi.locale(json)
         val now = System.currentTimeMillis()
@@ -923,25 +1011,38 @@ class CalendarWidget : OgnelissWidget() {
 
         // Высота: поля, шапка, вкладки (8 + 32), строка «Мой день», отступ до
         // содержимого.
-        val height = WidgetUi.heightDp(context, manager, id, 300)
+        val height = WidgetUi.heightDp(manager, id, 300, land)
         var avail = height - WidgetUi.PAD - WidgetUi.HEADER - 40 - WidgetUi.GAP - (if (myDayLine.isEmpty()) 0 else 22)
+        // Широкий виджет — две колонки (30.11.2026, замечание владельца по
+        // снимкам в альбомной ориентации: «виджеты не оптимизированы» — в
+        // альбоме было видно две встречи и «ещё 20», а половина ширины пустовала).
+        val width = WidgetUi.widthDp(manager, id, 300, land)
+        val wide = width >= WIDE_MIN_DP && width * 2 >= height * 3
 
         // «+ Встреча» и «+ Задача» внизу (2.7.7, просьба владельца 29.11.2026:
         // «кнопку добавить перенесём вниз или сделаем кнопки для задачи и
         // встречи») — когда под ними остаётся место для содержимого (у месяца —
-        // для всей сетки); в низком виджете — «+» в шапке, как раньше.
-        val addBar = avail - ADD_BAR >= (if (mode == 2) 10 + 18 + monthRows(anchor) * 40 else 150)
+        // для всей сетки); в низком виджете — «+» в шапке, как раньше. В
+        // широком — внизу правой колонки.
+        val addBar = if (wide) {
+            avail - ADD_BAR >= 26 + 45
+        } else {
+            avail - ADD_BAR >= (if (mode == 2) 10 + 18 + monthRows(anchor) * 40 else 150)
+        }
         v.setViewVisibility(R.id.cal_action, if (addBar) View.GONE else View.VISIBLE)
-        v.setViewVisibility(R.id.cal_add_bar, if (addBar) View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.cal_add_bar, if (addBar && !wide) View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.cal_add_bar2, if (addBar && wide) View.VISIBLE else View.GONE)
         if (addBar) {
-            avail -= ADD_BAR
+            if (!wide) avail -= ADD_BAR
             val qc = json?.optJSONObject("qc")
             val eventLabel = qc?.optString("event")?.takeIf { it.isNotEmpty() } ?: context.getString(R.string.widget_cal_add)
             val taskLabel = qc?.optString("task")?.takeIf { it.isNotEmpty() } ?: context.getString(R.string.widget_task_new)
-            v.setTextViewText(R.id.cal_add_event, "+  $eventLabel")
-            v.setTextViewText(R.id.cal_add_task, "+  $taskLabel")
-            v.setOnClickPendingIntent(R.id.cal_add_event, createIntent(context, id, createDay, task = false))
-            v.setOnClickPendingIntent(R.id.cal_add_task, createIntent(context, id, createDay, task = true))
+            val ev = if (wide) R.id.cal_add_event2 else R.id.cal_add_event
+            val task = if (wide) R.id.cal_add_task2 else R.id.cal_add_task
+            v.setTextViewText(ev, "+  $eventLabel")
+            v.setTextViewText(task, "+  $taskLabel")
+            v.setOnClickPendingIntent(ev, createIntent(context, id, createDay, task = false))
+            v.setOnClickPendingIntent(task, createIntent(context, id, createDay, task = true))
         }
 
         // «Подключиться» — когда на экране сегодняшний день.
@@ -962,13 +1063,20 @@ class CalendarWidget : OgnelissWidget() {
             v.setViewVisibility(R.id.cal_join, View.GONE)
         }
 
+        // Неделя: полоса из семи дней — над колонками, во всю ширину.
+        if (mode == 1) avail -= 66
+        // Высота правой колонки широкого виджета (под ней — «+ Встреча»).
+        val avail2 = avail - if (addBar && wide) ADD_BAR else 0
+
         // Месяц со встречами выбранного дня (1.6.49, как в привычных
         // календарях): сетка постоянной высоты, под ней — встречи дня, если
         // помещается хотя бы заголовок дня и одна встреча. Иначе — сетка на
-        // весь виджет, как раньше.
+        // весь виджет, как раньше. Широкий: сетка слева на всю высоту, встречи
+        // дня — справа.
         val gridDp = 10 + 18 + monthRows(anchor) * 40
         val listAvail = avail - gridDp - WidgetUi.GAP - WidgetUi.CARD_PAD - 26
-        val monthList = mode == 2 && listAvail >= 45
+        val monthList = mode == 2 && !wide && listAvail >= 45
+        val monthWide = mode == 2 && wide
         // Доска «Мой день» — когда приложение уже передало её (иначе — подсказка
         // открыть приложение карточкой).
         val board = mode == 3 && myDay?.optJSONArray("cols") != null
@@ -979,40 +1087,54 @@ class CalendarWidget : OgnelissWidget() {
         // списке (21.11.2026).
         v.setViewVisibility(R.id.cal_board, View.GONE)
         v.setViewVisibility(R.id.cal_list, if (mode == 2 && !monthList) View.GONE else View.VISIBLE)
+        v.setViewVisibility(R.id.cal_col2, if (wide) View.VISIBLE else View.GONE)
         // Кнопки — у нижнего края: пустое место над ними, если сетка месяца
         // не растянута на всю высоту сама.
-        v.setViewVisibility(R.id.cal_spacer, if (addBar && !(mode == 2 && !monthList)) View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.cal_spacer, if (addBar && !wide && !(mode == 2 && !monthList)) View.VISIBLE else View.GONE)
         v.removeAllViews(R.id.cal_list)
+        v.removeAllViews(R.id.cal_list2)
         v.removeAllViews(R.id.cal_strip)
         v.removeAllViews(R.id.cal_month)
         v.removeAllViews(R.id.cal_month_fixed)
 
+        // Куда класть строки: левая колонка, в широком — затем правая.
+        val cols = if (wide) {
+            Cols(v, intArrayOf(R.id.cal_list, R.id.cal_list2), intArrayOf(avail - WidgetUi.CARD_PAD, avail2 - WidgetUi.CARD_PAD))
+        } else {
+            Cols(v, intArrayOf(R.id.cal_list), intArrayOf(avail - WidgetUi.CARD_PAD))
+        }
+        var secondUsed = false
         when (mode) {
-            0 -> renderDay(context, v, id, json, locale, evs, anchor, now, avail - WidgetUi.CARD_PAD)
-            1 -> renderWeek(context, v, id, json, locale, evs, weekStart, today, avail - 66 - WidgetUi.CARD_PAD)
+            0 -> { renderDay(context, id, json, locale, evs, anchor, now, cols); secondUsed = cols.used(1) }
+            1 -> { renderWeek(context, v, id, json, locale, evs, weekStart, today, cols); secondUsed = cols.used(1) }
             3 -> if (board) {
-                WidgetUi.fillSections(context, v, R.id.cal_list, myDay!!, avail - WidgetUi.CARD_PAD)
+                secondUsed = WidgetUi.fillSections(context, v, R.id.cal_list, myDay!!, avail - WidgetUi.CARD_PAD,
+                    list2 = if (wide) R.id.cal_list2 else 0, availableDp2 = avail2 - WidgetUi.CARD_PAD)
             } else {
                 v.addView(R.id.cal_list, WidgetUi.note(context, context.getString(R.string.widget_open_app)))
             }
-            else -> if (monthList) {
+            else -> if (monthWide) {
+                renderMonth(context, v, id, locale, evs, anchor, today, R.id.cal_month, sel, weekendDays(json),
+                    json?.optBoolean("weekNums") == true, stretch = true)
+                v.addView(R.id.cal_list2, selHead(context, json, locale, id, sel, today))
+                renderDay(context, id, json, locale, evs, sel, now,
+                    Cols(v, intArrayOf(R.id.cal_list2), intArrayOf(avail2 - WidgetUi.CARD_PAD - 26)))
+                secondUsed = true
+            } else if (monthList) {
                 renderMonth(context, v, id, locale, evs, anchor, today, R.id.cal_month_fixed, sel, weekendDays(json),
                     json?.optBoolean("weekNums") == true)
                 // Заголовок выбранного дня (нажатие — вид «День») и его встречи.
-                val head = RemoteViews(context.packageName, WidgetUi.layout(context, R.layout.widget_row_day))
-                val label = when (sel) {
-                    today -> "${json?.optString("today").orEmpty()}, ${SimpleDateFormat("d MMM", locale).format(Date(sel))}"
-                    else -> WidgetUi.cap(SimpleDateFormat("EEE, d MMM", locale).format(Date(sel)), locale)
-                }
-                head.setTextViewText(R.id.row_text, label)
-                head.setOnClickPendingIntent(R.id.row_text, nav(context, id, "day", sel, 90))
-                v.addView(R.id.cal_list, head)
-                renderDay(context, v, id, json, locale, evs, sel, now, listAvail)
+                v.addView(R.id.cal_list, selHead(context, json, locale, id, sel, today))
+                renderDay(context, id, json, locale, evs, sel, now, Cols(v, intArrayOf(R.id.cal_list), intArrayOf(listAvail)))
             } else {
                 renderMonth(context, v, id, locale, evs, anchor, today, R.id.cal_month, null, weekendDays(json),
                     json?.optBoolean("weekNums") == true)
             }
         }
+        // Пустая карточка справа не нужна: всё поместилось слева. Справа
+        // совсем пусто (и нет кнопок) — левая колонка во всю ширину.
+        v.setViewVisibility(R.id.cal_list2, if (secondUsed) View.VISIBLE else View.GONE)
+        if (wide && !secondUsed && !addBar) v.setViewVisibility(R.id.cal_col2, View.GONE)
         return v
     }
 
@@ -1080,33 +1202,79 @@ class CalendarWidget : OgnelissWidget() {
     private fun more(context: Context, json: JSONObject?, n: Int) =
         WidgetUi.note(context, json?.optString("more").orEmpty().ifEmpty { "+{n}" }.replace("{n}", n.toString()))
 
+    /**
+     * Куда класть строки (30.11.2026): колонки по порядку, у каждой — свой
+     * запас высоты в dp. Не поместилось — в следующую; в узком виджете
+     * колонка одна.
+     */
+    private class Cols(val v: RemoteViews, private val ids: IntArray, private val budgets: IntArray) {
+        private var col = 0
+        private val filled = BooleanArray(ids.size)
+        var left = budgets[0]
+            private set
+        val last get() = col == ids.size - 1
+        /** В текущей колонке ещё пусто — разделитель перед строкой не нужен. */
+        val empty get() = !filled[col]
+        fun used(i: Int) = i < filled.size && filled[i]
+        fun next(): Boolean {
+            if (last) return false
+            col++
+            left = budgets[col]
+            return true
+        }
+        fun add(view: RemoteViews, dp: Int) {
+            v.addView(ids[col], view)
+            filled[col] = true
+            left -= dp
+        }
+    }
+
+    /** Заголовок выбранного дня месяца (нажатие — вид «День»). */
+    private fun selHead(context: Context, json: JSONObject?, locale: Locale, id: Int, sel: Long, today: Long): RemoteViews {
+        val head = RemoteViews(context.packageName, WidgetUi.layout(context, R.layout.widget_row_day))
+        val label = when (sel) {
+            today -> "${json?.optString("today").orEmpty()}, ${SimpleDateFormat("d MMM", locale).format(Date(sel))}"
+            else -> WidgetUi.cap(SimpleDateFormat("EEE, d MMM", locale).format(Date(sel)), locale)
+        }
+        head.setTextViewText(R.id.row_text, label)
+        head.setOnClickPendingIntent(R.id.row_text, nav(context, id, "day", sel, 90))
+        return head
+    }
+
     private fun renderDay(
-        context: Context, v: RemoteViews, id: Int, json: JSONObject?, locale: Locale,
-        evs: List<Ev>, day: Long, now: Long, availDp: Int,
+        context: Context, id: Int, json: JSONObject?, locale: Locale,
+        evs: List<Ev>, day: Long, now: Long, cols: Cols,
     ) {
         val list = on(evs, day)
         if (list.isEmpty()) {
-            v.addView(R.id.cal_list, WidgetUi.note(context, json?.optString("free")?.takeIf { it.isNotEmpty() }
-                ?: context.getString(R.string.widget_open_app)))
+            cols.add(WidgetUi.note(context, json?.optString("free")?.takeIf { it.isNotEmpty() }
+                ?: context.getString(R.string.widget_open_app)), WidgetUi.MORE)
             return
         }
-        val cap = WidgetUi.fit(availDp, 45, 12)
-        val shown = if (list.size > cap) (cap - 1).coerceAtLeast(1) else list.size
-        for (i in 0 until shown) {
-            if (i > 0) v.addView(R.id.cal_list, WidgetUi.divider(context))
+        var i = 0
+        while (i < list.size && i < 24) {
+            // В последней колонке — место под «ещё N», если всё не войдёт.
+            val rest = list.size - i
+            val reserve = if (cols.last && rest > 1 && cols.left < rest * 46) WidgetUi.MORE else 0
+            if (cols.left < 45 + reserve) {
+                if (cols.next()) continue
+                break
+            }
+            if (!cols.empty) cols.add(WidgetUi.divider(context), 1)
             val row = eventRow(context, json, locale, list[i], day, now)
             clickable(context, row, id, list[i], i)
-            v.addView(R.id.cal_list, row)
+            cols.add(row, 45)
+            i++
         }
-        if (list.size > shown) {
-            v.addView(R.id.cal_list, WidgetUi.divider(context))
-            v.addView(R.id.cal_list, more(context, json, list.size - shown))
+        if (list.size > i) {
+            if (!cols.empty) cols.add(WidgetUi.divider(context), 1)
+            cols.add(more(context, json, list.size - i), WidgetUi.MORE)
         }
     }
 
     private fun renderWeek(
         context: Context, v: RemoteViews, id: Int, json: JSONObject?, locale: Locale,
-        evs: List<Ev>, weekStart: Long, today: Long, availDp: Int,
+        evs: List<Ev>, weekStart: Long, today: Long, cols: Cols,
     ) {
         // Полоса из семи дней.
         val strip = RemoteViews(context.packageName, WidgetUi.layout(context, R.layout.widget_week_row))
@@ -1136,49 +1304,56 @@ class CalendarWidget : OgnelissWidget() {
         }
         v.addView(R.id.cal_strip, strip)
 
-        // Встречи недели по дням — с сегодняшнего, если неделя текущая.
+        // Встречи недели по дням — с сегодняшнего, если неделя текущая. Не
+        // поместилось в колонку — день продолжается в следующей (заголовок
+        // дня повторяется), в последней — «ещё N».
         val weekEnd = WidgetUi.addDays(weekStart, 7)
         val from = if (today in weekStart until weekEnd) today else weekStart
-        var left = availDp
         var added = 0
         var hidden = 0
         var k = 0
         var d = from
         while (d < weekEnd) {
             val list = on(evs, d)
-            if (list.isNotEmpty()) {
-                // Заголовок дня + хотя бы одна строка, и место под «ещё N».
-                if (left >= 26 + 45 + WidgetUi.MORE || (left >= 26 + 45 && hidden == 0 && isLastWithEvents(evs, d, weekEnd))) {
-                    val head = RemoteViews(context.packageName, WidgetUi.layout(context, R.layout.widget_row_day))
+            val lastDay = list.isNotEmpty() && isLastWithEvents(evs, d, weekEnd)
+            var headed = false
+            var j = 0
+            while (j < list.size) {
+                if (hidden > 0) { hidden += list.size - j; break }
+                val lastRow = j == list.size - 1 && lastDay
+                val reserve = if (cols.last && !lastRow) WidgetUi.MORE else 0
+                val head = if (headed) 0 else 26
+                if (cols.left < head + 45 + reserve) {
+                    if (cols.next()) { headed = false; continue }
+                    hidden += list.size - j
+                    break
+                }
+                if (!headed) {
+                    val h = RemoteViews(context.packageName, WidgetUi.layout(context, R.layout.widget_row_day))
                     val label = when (d) {
                         today -> "${json?.optString("today").orEmpty()}, ${SimpleDateFormat("d MMM", locale).format(Date(d))}"
                         else -> SimpleDateFormat("EEE, d MMM", locale).format(Date(d))
                     }
-                    head.setTextViewText(R.id.row_text, label)
-                    head.setOnClickPendingIntent(R.id.row_text, nav(context, id, "day", d, 20 + k))
-                    v.addView(R.id.cal_list, head)
-                    left -= 26
-                    for ((j, e) in list.withIndex()) {
-                        val roomForMore = if (j == list.size - 1 && isLastWithEvents(evs, d, weekEnd)) 0 else WidgetUi.MORE
-                        if (left < 45 + roomForMore) { hidden += list.size - j; break }
-                        if (j > 0) v.addView(R.id.cal_list, WidgetUi.divider(context))
-                        val row = eventRow(context, json, locale, e, d, System.currentTimeMillis())
-                        clickable(context, row, id, e, k++)
-                        v.addView(R.id.cal_list, row)
-                        left -= 46
-                        added++
-                    }
+                    h.setTextViewText(R.id.row_text, label)
+                    h.setOnClickPendingIntent(R.id.row_text, nav(context, id, "day", d, 20 + k))
+                    cols.add(h, 26)
+                    headed = true
                 } else {
-                    hidden += list.size
+                    cols.add(WidgetUi.divider(context), 1)
                 }
+                val row = eventRow(context, json, locale, list[j], d, System.currentTimeMillis())
+                clickable(context, row, id, list[j], k++)
+                cols.add(row, 45)
+                added++
+                j++
             }
             d = WidgetUi.addDays(d, 1)
         }
         if (added == 0 && hidden == 0) {
-            v.addView(R.id.cal_list, WidgetUi.note(context, json?.optString("freeWeek")?.takeIf { it.isNotEmpty() }
-                ?: json?.optString("free").orEmpty().ifEmpty { context.getString(R.string.widget_open_app) }))
+            cols.add(WidgetUi.note(context, json?.optString("freeWeek")?.takeIf { it.isNotEmpty() }
+                ?: json?.optString("free").orEmpty().ifEmpty { context.getString(R.string.widget_open_app) }), WidgetUi.MORE)
         } else if (hidden > 0) {
-            v.addView(R.id.cal_list, more(context, json, hidden))
+            cols.add(more(context, json, hidden), WidgetUi.MORE)
         }
     }
 
@@ -1193,7 +1368,8 @@ class CalendarWidget : OgnelissWidget() {
 
     /**
      * [container] — куда строить; [sel] — выбранный день (месяц со встречами
-     * дня, 1.6.49): строки постоянной высоты, сегодня — заливкой акцента,
+     * дня, 1.6.49): строки постоянной высоты ([stretch] — на всю высоту:
+     * сетка слева в широком виджете, 30.11.2026), сегодня — заливкой акцента,
      * выбранный — светлой; нажатие на день — выбрать, на выбранный — вид
      * «День». null — сетка на весь виджет, нажатие — вид «День», как раньше.
      */
@@ -1202,6 +1378,7 @@ class CalendarWidget : OgnelissWidget() {
         evs: List<Ev>, anchor: Long, today: Long, container: Int, sel: Long?,
         weekend: Set<Int> = setOf(Calendar.SATURDAY, Calendar.SUNDAY),
         weekNums: Boolean = false,
+        stretch: Boolean = false,
     ) {
         val c = Calendar.getInstance()
         c.timeInMillis = anchor
@@ -1233,7 +1410,7 @@ class CalendarWidget : OgnelissWidget() {
             cal.timeInMillis = day
             if (w >= 4 && cal.get(Calendar.MONTH) != month && day > first) break
             val row = RemoteViews(context.packageName, WidgetUi.layout(context,
-                if (sel == null) R.layout.widget_month_row else R.layout.widget_month_row_fixed))
+                if (sel == null || stretch) R.layout.widget_month_row else R.layout.widget_month_row_fixed))
             // Номер недели — столбцом слева, как в сетке месяца приложения;
             // второй строкой — пусто, чтобы число стояло вровень с датами.
             if (weekNums) {
@@ -1298,7 +1475,7 @@ class NotesWidget : OgnelissWidget() {
         fun refreshAll(context: Context) = NotesWidget().drawAll(context)
     }
 
-    override fun render(context: Context, manager: AppWidgetManager, id: Int): RemoteViews {
+    override fun render(context: Context, manager: AppWidgetManager, id: Int, land: Boolean): RemoteViews {
         val v = RemoteViews(context.packageName, WidgetUi.layout(context, R.layout.widget_notes))
         WidgetUi.background(context, v, R.id.note_root, R.id.note_list)
         val json = WidgetUi.json(context, KEY)
@@ -1315,7 +1492,7 @@ class NotesWidget : OgnelissWidget() {
                 json?.optString("empty")?.takeIf { it.isNotEmpty() } ?: context.getString(R.string.widget_open_app)))
             return v
         }
-        val height = WidgetUi.heightDp(context, manager, id, 180)
+        val height = WidgetUi.heightDp(manager, id, 180, land)
         val cap = WidgetUi.fit(height - WidgetUi.PAD - WidgetUi.HEADER - WidgetUi.GAP - WidgetUi.CARD_PAD, 49, 10)
         for (i in 0 until minOf(items.length(), cap)) {
             val item = items.optJSONObject(i) ?: continue
@@ -1404,7 +1581,7 @@ class TasksWidget : OgnelissWidget() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    override fun render(context: Context, manager: AppWidgetManager, id: Int): RemoteViews {
+    override fun render(context: Context, manager: AppWidgetManager, id: Int, land: Boolean): RemoteViews {
         val v = RemoteViews(context.packageName, WidgetUi.layout(context, R.layout.widget_tasks))
         WidgetUi.background(context, v, R.id.tk_root, R.id.tk_list)
         val json = WidgetUi.json(context, KEY)
@@ -1426,7 +1603,7 @@ class TasksWidget : OgnelissWidget() {
                 json?.optString("empty")?.takeIf { it.isNotEmpty() } ?: context.getString(R.string.widget_open_app)))
             return v
         }
-        val height = WidgetUi.heightDp(context, manager, id, 180)
+        val height = WidgetUi.heightDp(manager, id, 180, land)
         val cap = WidgetUi.fit(height - WidgetUi.PAD - WidgetUi.HEADER - WidgetUi.GAP - WidgetUi.CARD_PAD, 47, 12)
         val done = json.optString("done")
         for (i in 0 until minOf(items.length(), cap)) {
@@ -1467,7 +1644,7 @@ class MailCountWidget : OgnelissWidget() {
         fun refreshAll(context: Context) = MailCountWidget().drawAll(context)
     }
 
-    override fun render(context: Context, manager: AppWidgetManager, id: Int): RemoteViews {
+    override fun render(context: Context, manager: AppWidgetManager, id: Int, land: Boolean): RemoteViews {
         val v = RemoteViews(context.packageName, WidgetUi.layout(context, R.layout.widget_mail_count))
         WidgetUi.background(context, v, R.id.mc_root)
         val json = WidgetUi.json(context, KEY)

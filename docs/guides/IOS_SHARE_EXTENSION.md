@@ -115,12 +115,24 @@ TARGETS) → вкладка **Info** → **Configurations**. Раскройте 
      (Xcode предложит `com.ogneliss.mail.OgnelissShare` — замените: по
      префиксу `com.ogneliss.mail.` расширение находит приложение).
 
-1.8. **Библиотека для расширения.** TARGETS → OgnelissShare → **General** →
-**Frameworks and Libraries** → **«+»** → в списке найдите
-**`receive-sharing-intent`** (пакет `receive_sharing_intent`) → **Add**.
-Если в списке её нет: сначала соберите проект один раз (**Product → Build**,
-схема Runner) — Xcode подтянет пакеты Flutter — и повторите. Без неё —
-ошибка «No such module 'receive_sharing_intent'».
+1.8. **Библиотеки расширению не нужны.** Нужный расширению код пакета
+receive_sharing_intent (UIKit, без Flutter) лежит в папке расширения —
+`RSIShareViewController.swift`, `RSIComposeView.swift`, `RSIShared.swift`;
+пакет к цели OgnelissShare **не подключайте** (30.11.2026: подключённый
+отдельным пакетом, он дублировал пакет, который Flutter подключает
+приложению, — «multiple similar targets 'receive_sharing_intent'»,
+«Conflicting identity for flutterframework»).
+   - Проверьте, что эти три файла и `ShareViewController.swift` входят в цель
+     **OgnelissShare**: выделите файл → справа **File inspector → Target
+     Membership** — галочка **OgnelissShare** (в Xcode 16 и новее файлы
+     синхронизированной папки входят в цель сами).
+   - **Если пакет уже добавляли:** слева внизу в Project navigator —
+     **Package Dependencies** → правый щелчок по `receive_sharing_intent`
+     (не по `FlutterGeneratedPluginSwiftPackage`!) → **Delete**; затем
+     TARGETS → OgnelissShare → **General → Frameworks and Libraries** —
+     если там осталась строка `receive-sharing-intent`, выделите её и нажмите
+     **«−»**. Затем **File → Packages → Reset Package Caches** и **Product →
+     Clean Build Folder** (⇧⌘K).
 
 1.9. **Подпись.** TARGETS → **OgnelissShare** → **Signing & Capabilities**:
    - **Automatically manage signing** — включено;
@@ -166,7 +178,9 @@ Product → Archive → Distribute App). Автоматическая подпи
 
 | Сообщение | Что сделать |
 |---|---|
-| No such module 'receive_sharing_intent' | шаг 1.8 (сначала Product → Build) |
+| No such module 'receive_sharing_intent' | в `ShareViewController.swift` осталась строка `import receive_sharing_intent` — файл из архива 2.7.7 (после 30.11.2026) без неё; шаг 1.8 |
+| Cannot find type 'RSIShareViewController' in scope | `RSIShareViewController.swift`, `RSIComposeView.swift`, `RSIShared.swift` не в цели OgnelissShare — шаг 1.8 (Target Membership) |
+| multiple similar targets 'receive_sharing_intent' / Conflicting identity for flutterframework / Missing package product 'receive-sharing-intent' | пакет добавлен к расширению — удалить, шаг 1.8 («Если пакет уже добавляли») |
 | Multiple commands produce …/Info.plist | шаг 1.5: снять Target Membership у Info.plist, .entitlements, .xcconfig, README.md |
 | Cycle inside Runner | шаг 1.10 |
 | Embedded binary's bundle identifier is not prefixed with the parent app's bundle identifier | шаг 1.7: Bundle Identifier ровно `com.ogneliss.mail.share` |

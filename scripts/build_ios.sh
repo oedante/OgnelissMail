@@ -171,6 +171,19 @@ if [[ "$KEEP_LOCK" == 1 ]]; then flutter pub get; else flutter pub upgrade; fi
 # 2.35.3, а на Mac стоял 2.35.2). Без изменений — секунды.
 dart run build_runner build --delete-conflicting-outputs
 (cd ios && pod install --repo-update)
+# «Поделиться»: код пакета receive_sharing_intent, нужный расширению, лежит в
+# ios/OgnelissShare (RSI*.swift); пакет, подключённый к расширению отдельно,
+# дублирует пакет приложения («multiple similar targets», «Conflicting identity
+# for flutterframework») — docs/guides/IOS_SHARE_EXTENSION.md, шаг 1.8.
+PBX=ios/Runner.xcodeproj/project.pbxproj
+if [[ -f "$PBX" ]] && grep -q 'productName = "receive-sharing-intent"' "$PBX"; then
+  echo "⚠ «Поделиться»: к расширению подключён пакет receive_sharing_intent — удалите его в Xcode:"
+  echo "  docs/guides/IOS_SHARE_EXTENSION.md, шаг 1.8 («Если пакет уже добавляли»)"
+fi
+if grep -q '^import receive_sharing_intent' ios/OgnelissShare/ShareViewController.swift 2>/dev/null; then
+  echo "⚠ «Поделиться»: ios/OgnelissShare/ShareViewController.swift — старый, с import receive_sharing_intent;"
+  echo "  возьмите файл из архива (с RSIShareViewController.swift, RSIComposeView.swift, RSIShared.swift)"
+fi
 # Ядро Rust (super_native_extensions) собирается из исходников; сборщик сам
 # ставит Rust нужной версии и цель aarch64-apple-ios (packages/
 # native_toolchain_rust, 2.3.0: раньше цели не было — «could not compile

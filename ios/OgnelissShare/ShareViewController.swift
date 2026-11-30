@@ -6,8 +6,11 @@
 // ShareMedia-com.ogneliss.mail://…; дальше — новое письмо с вложениями
 // (receive_sharing_intent, lib/services/integration/share_intent_service.dart).
 //
-// Подключение цели в Xcode — ios/OgnelissShare/README.md.
-import receive_sharing_intent
+// Подключение цели в Xcode — ios/OgnelissShare/README.md. RSIShareViewController
+// и его типы — копии из пакета receive_sharing_intent в этой же папке
+// (RSIShareViewController.swift, RSIComposeView.swift, RSIShared.swift):
+// пакет в Xcode расширению не подключается (30.11.2026).
+import UIKit
 
 class ShareViewController: RSIShareViewController {
   // Сразу в приложение, без окна-посредника.

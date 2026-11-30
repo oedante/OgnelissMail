@@ -170,7 +170,15 @@ if [[ "$KEEP_LOCK" == 1 ]]; then flutter pub get; else flutter pub upgrade; fi
 # '$_getPrefetchedDataByColumns'», 29.10.2026 — в архиве лежал файл от drift
 # 2.35.3, а на Mac стоял 2.35.2). Без изменений — секунды.
 dart run build_runner build --delete-conflicting-outputs
-(cd ios && pod install --repo-update)
+# Podfile.lock может держать старые версии зависимостей плагинов после
+# flutter pub upgrade (30.11.2026, macOS: AppAuth 1.7.4 против 2.1.0) — тогда
+# pod update, как без Podfile.lock в сборке на GitHub.
+PODLOG=$(mktemp)
+if ! (cd ios && pod install --repo-update 2>&1 | tee "$PODLOG"; exit "${PIPESTATUS[0]}"); then
+  grep -q "could not find compatible versions" "$PODLOG" || fail "pod install не прошёл — причина в строках с [!] выше"
+  say "Podfile.lock держит старые версии зависимостей — pod update"
+  (cd ios && pod update) || fail "pod update не прошёл — причина в строках с [!] выше"
+fi
 # «Поделиться»: код пакета receive_sharing_intent, нужный расширению, лежит в
 # ios/OgnelissShare (RSI*.swift); пакет, подключённый к расширению отдельно,
 # дублирует пакет приложения («multiple similar targets», «Conflicting identity
@@ -237,6 +245,14 @@ ARCHIVE=build/ios/archive/Runner.xcarchive
 rm -rf "$ARCHIVE" build/ios/ipa
 flutter build ipa --release ${DEFINES[@]+"${DEFINES[@]}"} || true
 [[ -d "$ARCHIVE" ]] || fail "Архив не собран — ошибка выше (это не подпись)"
+# «Поделиться»: App Store отклоняет расширение без NSExtension в Info.plist
+# («90348: Missing Info.plist key … NSExtensionPointIdentifier», 30.11.2026) —
+# так бывает, если у цели OgnelissShare Xcode генерирует свой Info.plist вместо
+# нашего. Проверяем до подписи и выгрузки.
+SHARE_PLIST="$ARCHIVE/Products/Applications/Runner.app/PlugIns/OgnelissShare.appex/Info.plist"
+if [[ -f "$SHARE_PLIST" ]] && ! /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$SHARE_PLIST" >/dev/null 2>&1; then
+  fail "«Поделиться»: в Info.plist расширения нет NSExtension — у цели OgnelissShare в Build Settings: Info.plist File = OgnelissShare/Info.plist, Generate Info.plist File = No (docs/guides/IOS_SHARE_EXTENSION.md, шаг 1.7)"
+fi
 
 TEAM=$(sed -n 's/^DEVELOPMENT_TEAM *= *//p' ios/Flutter/Signing.xcconfig 2>/dev/null | head -1 || true)
 export_archive() { # $1: export | upload

@@ -154,11 +154,23 @@ PY
   echo "▶ Код базы (build_runner)…"
   dart run build_runner build --delete-conflicting-outputs || { echo "✗ build_runner не прошёл — ошибка выше."; exit 1; }
   echo "▶ CocoaPods (pod install)…"
-  if ! (cd macos && pod install --repo-update); then
-    echo "✗ pod install не прошёл — причина в строках с [!] выше."
-    echo "  Частое: «required a higher minimum deployment target» — поднимите platform :osx в macos/Podfile;"
-    echo "  «CDN: trunk … failed» — нет сети до cdn.cocoapods.org, повторите позже."
-    exit 1
+  # Podfile.lock держит версии зависимостей плагинов с прошлой сборки, а
+  # flutter pub upgrade поднимает сами плагины (30.11.2026: flutter_appauth 12
+  # требует AppAuth 2.1.0, в Podfile.lock — 1.7.4 → «could not find compatible
+  # versions»). В сборке на GitHub Podfile.lock нет — там берутся новые
+  # версии; здесь в этом случае — pod update.
+  local podlog
+  podlog=$(mktemp)
+  if ! (cd macos && pod install --repo-update 2>&1 | tee "$podlog"; exit "${PIPESTATUS[0]}"); then
+    if grep -q "could not find compatible versions" "$podlog"; then
+      echo "▶ Podfile.lock держит старые версии зависимостей — pod update…"
+      (cd macos && pod update) || { echo "✗ pod update не прошёл — причина в строках с [!] выше."; exit 1; }
+    else
+      echo "✗ pod install не прошёл — причина в строках с [!] выше."
+      echo "  Частое: «required a higher minimum deployment target» — поднимите platform :osx в macos/Podfile;"
+      echo "  «CDN: trunk … failed» — нет сети до cdn.cocoapods.org, повторите позже."
+      exit 1
+    fi
   fi
 }
 

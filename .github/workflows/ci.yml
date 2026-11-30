@@ -259,6 +259,10 @@ jobs:
         run: |
           xcrun -sdk iphoneos swiftc -typecheck -parse-as-library -application-extension \
             -target arm64-apple-ios15.0 ios/OgnelissWidgets/OgnelissWidgets.swift
+          # «Поделиться» (30.11.2026): код расширения с копиями из
+          # receive_sharing_intent — без пакета, только UIKit.
+          xcrun -sdk iphoneos swiftc -typecheck -parse-as-library -application-extension \
+            -target arm64-apple-ios15.0 ios/OgnelissShare/*.swift
       - name: Install dependencies
         run: flutter pub get
       - name: Generate code

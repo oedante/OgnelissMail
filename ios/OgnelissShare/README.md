@@ -10,6 +10,13 @@ Swift Package Manager — как в `scripts/build_ios.sh`): файлы, фот�
 
 Файлы:
 - `ShareViewController.swift` — расширение (сразу открывает приложение);
+- `RSIShareViewController.swift`, `RSIComposeView.swift`, `RSIShared.swift` —
+  копии из пакета receive_sharing_intent 1.9.0 (Apache 2.0): то, что нужно
+  расширению (UIKit, без Flutter). Пакет в Xcode к расширению **не
+  подключается** (30.11.2026: отдельно подключённый, он дублировал пакет
+  приложения — «multiple similar targets», «Conflicting identity for
+  flutterframework»). Версия пакета закреплена в `pubspec.yaml`; обновляя
+  пакет, обновите и эти файлы;
 - `Info.plist` — что принимает: фото и видео (до 50 / 10), файлы (до 50),
   текст, ссылку; общая группа `group.com.ogneliss.mail` (та же, что у
   виджетов);
@@ -46,7 +53,8 @@ Swift Package Manager — как в `scripts/build_ios.sh`): файлы, фот�
    - **Xcode 15 и старше:** удалите сгенерированные
      `ShareViewController.swift`, `MainInterface.storyboard`, `Info.plist`
      (Move to Trash) и перетащите в группу `OgnelissShare` файлы этой папки
-     (Target — только **OgnelissShare**, «Copy items» не нужна).
+     (Target — только **OgnelissShare**, «Copy items» не нужна; у всех `.swift`
+     — цель OgnelissShare).
 3. **Runner → Info → Configurations:** для цели OgnelissShare в Debug,
    Release и Profile — файл `Share.xcconfig`.
 4. Цель **OgnelissShare → Build Settings:**
@@ -58,9 +66,10 @@ Swift Package Manager — как в `scripts/build_ios.sh`): файлы, фот�
    - Code Signing Entitlements: `OgnelissShare/OgnelissShare.entitlements`;
    - Bundle Identifier: **`com.ogneliss.mail.share`** (обязательно с
      префиксом приложения: по нему расширение находит приложение и группу).
-5. Цель **OgnelissShare → General → Frameworks and Libraries → «+»** →
-   библиотека **`receive-sharing-intent`** из пакета `receive_sharing_intent`
-   (Swift Package Manager). Без неё — «No such module receive_sharing_intent».
+5. Библиотеки расширению подключать не нужно: нужный код пакета
+   receive_sharing_intent уже в этой папке. Если пакет `receive_sharing_intent`
+   добавляли в проект (Package Dependencies), удалите его — см.
+   `docs/guides/IOS_SHARE_EXTENSION.md`, шаг 1.8.
 6. **Signing & Capabilities** цели **OgnelissShare**: тот же Team, «+
    Capability» → **App Groups** → `group.com.ogneliss.mail` (у Runner она
    уже есть — с виджетами).

@@ -274,6 +274,12 @@ are never run (the macro part is not even read). Checked 4 November 2026:
   кодом проекта (`tool/dev/weather_art/`, Apache 2.0, как весь код); в
   2.7.6 были картинки владельца. numpy (BSD-3-Clause) и Pillow (MIT-CMU) —
   инструменты разработчика, в приложение не входят.
+- **receive_sharing_intent в расширении «Поделиться» iPhone** (30.11.2026):
+  файлы `RSIShareViewController.swift`, `RSIComposeView.swift` и часть
+  `ReceiveSharingIntentPlugin.swift` (константы и типы) пакета 1.9.0
+  скопированы без изменений в `ios/OgnelissShare/` — Apache 2.0, как и сам
+  пакет (он уже в зависимостях, текст лицензии — в «Текстах лицензий»); в
+  заголовке каждого файла — откуда он и почему копия.
 - **RuStore Push SDK — не подключаем** (решение владельца 28.11.2026):
   закрытая библиотека VK, лицензию и сбор данных проверить не удалось.
   Телефоны без сервисов Google будит UnifiedPush.

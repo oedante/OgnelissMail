@@ -115,30 +115,24 @@ TARGETS) → вкладка **Info** → **Configurations**. Раскройте 
      (Xcode предложит `com.ogneliss.mail.OgnelissShare` — замените: по
      префиксу `com.ogneliss.mail.` расширение находит приложение).
 
-1.8. **Библиотека для расширения.** Пакет `receive_sharing_intent` (с 1.9.0 —
-только Swift Package Manager) подключён к приложению внутри пакета Flutter
-`FlutterGeneratedPluginSwiftPackage`, поэтому в списке «Frameworks and
-Libraries → +» его нет. Его добавляют в проект отдельным локальным пакетом —
-так же сделано в примере самого пакета:
-   1. Один раз из папки проекта: `scripts/build_ios.sh --prepare` — Flutter
-      создаст папку `ios/Flutter/ephemeral/Packages/.packages/receive_sharing_intent-1.9.0`
-      (проверка: `ls ios/Flutter/ephemeral/Packages/.packages/`).
-   2. Xcode → **File → Add Package Dependencies…** → внизу слева **Add
-      Local…** → папка проекта → `ios` → `Flutter` → `ephemeral` →
-      `Packages` → `.packages` (папка скрытая: в окне выбора нажмите
-      **⌘⇧.** — Cmd, Shift и точка) → выберите `receive_sharing_intent-1.9.0`
-      → **Add Package**.
-   3. В окне «Choose Package Products»: у `receive-sharing-intent` в столбце
-      **Add to Target** — **OgnelissShare** (не Runner: приложению пакет уже
-      подключает Flutter) → **Add Package**.
-   4. Проверка: TARGETS → OgnelissShare → **General → Frameworks and
-      Libraries** — в списке `receive-sharing-intent`.
-
-   Версия пакета закреплена в `pubspec.yaml` (1.9.0): путь содержит её номер.
-   Если пакет обновим, путь сменится: Project navigator → внизу **Package
-   Dependencies** → `receive_sharing_intent` → правый щелчок → **Delete** →
-   шаги 2–3 с новой папкой. `scripts/build_ios.sh` предупредит, если версия
-   в Xcode и установленная разойдутся.
+1.8. **Библиотеки расширению не нужны.** Нужный расширению код пакета
+receive_sharing_intent (UIKit, без Flutter) лежит в папке расширения —
+`RSIShareViewController.swift`, `RSIComposeView.swift`, `RSIShared.swift`;
+пакет к цели OgnelissShare **не подключайте** (30.11.2026: подключённый
+отдельным пакетом, он дублировал пакет, который Flutter подключает
+приложению, — «multiple similar targets 'receive_sharing_intent'»,
+«Conflicting identity for flutterframework»).
+   - Проверьте, что эти три файла и `ShareViewController.swift` входят в цель
+     **OgnelissShare**: выделите файл → справа **File inspector → Target
+     Membership** — галочка **OgnelissShare** (в Xcode 16 и новее файлы
+     синхронизированной папки входят в цель сами).
+   - **Если пакет уже добавляли:** слева внизу в Project navigator —
+     **Package Dependencies** → правый щелчок по `receive_sharing_intent`
+     (не по `FlutterGeneratedPluginSwiftPackage`!) → **Delete**; затем
+     TARGETS → OgnelissShare → **General → Frameworks and Libraries** —
+     если там осталась строка `receive-sharing-intent`, выделите её и нажмите
+     **«−»**. Затем **File → Packages → Reset Package Caches** и **Product →
+     Clean Build Folder** (⇧⌘K).
 
 1.9. **Подпись.** TARGETS → **OgnelissShare** → **Signing & Capabilities**:
    - **Automatically manage signing** — включено;
@@ -184,8 +178,9 @@ Product → Archive → Distribute App). Автоматическая подпи
 
 | Сообщение | Что сделать |
 |---|---|
-| No such module 'receive_sharing_intent' | шаг 1.8: локальный пакет `.packages/receive_sharing_intent-1.9.0` для цели OgnelissShare |
-| Missing package product 'receive-sharing-intent' | нет папки `.packages/…` — `scripts/build_ios.sh --prepare`; или версия пакета сменилась — шаг 1.8, последний абзац |
+| No such module 'receive_sharing_intent' | в `ShareViewController.swift` осталась строка `import receive_sharing_intent` — файл из архива 2.7.7 (после 30.11.2026) без неё; шаг 1.8 |
+| Cannot find type 'RSIShareViewController' in scope | `RSIShareViewController.swift`, `RSIComposeView.swift`, `RSIShared.swift` не в цели OgnelissShare — шаг 1.8 (Target Membership) |
+| multiple similar targets 'receive_sharing_intent' / Conflicting identity for flutterframework / Missing package product 'receive-sharing-intent' | пакет добавлен к расширению — удалить, шаг 1.8 («Если пакет уже добавляли») |
 | Multiple commands produce …/Info.plist | шаг 1.5: снять Target Membership у Info.plist, .entitlements, .xcconfig, README.md |
 | Cycle inside Runner | шаг 1.10 |
 | Embedded binary's bundle identifier is not prefixed with the parent app's bundle identifier | шаг 1.7: Bundle Identifier ровно `com.ogneliss.mail.share` |

@@ -79,8 +79,8 @@ final hiddenQuickItemsProvider =
 
 /// Плитки «Избранного» (1.10.2, просьба владельца: «панелями в стиле пуска
 /// Windows 10»): ключи пунктов, показанных только значком; остальные — значок
-/// с подписью. Ключ — DrawerQuickItem.name, «group:<id>» или
-/// «folder:<ящик>/<папка>».
+/// с подписью. Ключ — DrawerQuickItem.name, «group:<id>»,
+/// «folder:<ящик>/<папка>» или «smart:<id>» (умная папка).
 class FavoriteIconOnlyNotifier extends Notifier<Set<String>> {
   static const _k = 'drawer_fav_icon_only';
 
@@ -89,6 +89,9 @@ class FavoriteIconOnlyNotifier extends Notifier<Set<String>> {
 
   static String folderKey(String accountId, String folderId) => 'folder:$accountId/$folderId';
   static String groupKey(String id) => 'group:$id';
+
+  /// Плитка умной папки (30.11.2026: раздел «Умные папки» — тоже плитками).
+  static String smartKey(String id) => 'smart:$id';
 
   Future<void> set(String key, bool iconOnly) async {
     final next = {...state};

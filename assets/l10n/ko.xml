@@ -4407,10 +4407,10 @@
     <string name="weatherWidgetLimit">위젯에는 최대 두 도시</string>
     <string name="weatherMakeFirst">첫 번째로</string>
     <string name="syncErrTlsDropped">네트워크나 서버가 보안 연결을 끊고 있어요</string>
-    <string name="boardTitle">메일함 요약</string>
+    <string name="boardTitle">내 계정</string>
     <string name="boardBar">요약</string>
-    <string name="boardFolders">요약에 표시할 폴더</string>
-    <string name="boardFoldersHint">이 폴더들이 읽지 않은 메일 수와 함께 메일함 카드에 표시됩니다</string>
+    <string name="boardFolders">카드에 표시할 폴더</string>
+    <string name="boardFoldersHint">이 폴더와 스마트 폴더가 읽지 않은 메일 수와 함께 메일함 카드에 표시됩니다</string>
     <string name="boardNoUnread">새 메일 없음</string>
     <string name="boardMoreUnread">외 {n}개</string>
     <string name="startScreen">시작 화면</string>
@@ -4440,6 +4440,7 @@
     <string name="categoriesOgneliss">Ogneliss 범주</string>
     <string name="smartFoldersManage">스마트 폴더 관리</string>
     <string name="smartFoldersHint">스마트 폴더는 메일 필터입니다. 이 기기에만 저장되고 서버로 전송되지 않습니다. 메일은 원래 폴더에 그대로 있고 복사되지 않으며 추가 알림도 없습니다. 끈 폴더는 메뉴에서 사라집니다.</string>
+    <string name="smartTilesHint">메뉴 타일: 끌어서 순서를 바꾸고, 스위치 옆 버튼으로 크기를 바꿉니다.</string>
     <string name="smartFolderCreate">스마트 폴더 만들기</string>
     <string name="smartFolderNew">새 스마트 폴더</string>
     <string name="smartFolderEdit">스마트 폴더 편집</string>

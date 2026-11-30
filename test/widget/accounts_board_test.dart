@@ -1,6 +1,7 @@
-// «Сводка ящиков» (2.7.4): карточка на ящик — непрочитанные во «Входящих»,
-// три последних письма, выбранные папки с числом непрочитанных; нажатие на
-// папку — эта папка этого ящика в ленте.
+// «Мои аккаунты» (2.7.4, до 30.11.2026 — «Сводка ящиков»): карточка на ящик
+// — непрочитанные во «Входящих», три последних письма, выбранные папки и
+// умные папки с числом непрочитанных; нажатие на папку — эта папка этого
+// ящика в ленте, на умную папку — она из этого ящика.
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
@@ -17,6 +18,7 @@ import 'package:ogneliss/data/models/folder_model.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart';
+import 'package:ogneliss/features/mail/providers/smart_folders.dart' show selectedSmartFolderProvider;
 import 'package:ogneliss/features/mail/providers/start_screen.dart';
 import 'package:ogneliss/features/mail/screens/accounts_board_screen.dart';
 import 'package:ogneliss/features/settings/providers/settings_provider.dart';
@@ -30,7 +32,7 @@ void main() {
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({
       BoardFoldersNotifier.prefKey: jsonEncode({
-        'a1': ['a1proj'],
+        'a1': ['a1proj', 'smart:preset_unread'],
       }),
     });
     final prefs = await SharedPreferences.getInstance();
@@ -103,7 +105,7 @@ void main() {
     }
 
     await settle(find.textContaining('Смета 4'));
-    expect(find.text('Сводка ящиков'), findsOneWidget);
+    expect(find.text('Мои аккаунты'), findsOneWidget);
     expect(find.text('Работа'), findsOneWidget);
     expect(find.text('Дом'), findsOneWidget);
     // Три последних непрочитанных и «и ещё 1».
@@ -117,6 +119,11 @@ void main() {
     expect(find.descendant(of: find.byKey(const ValueKey('board_folder_a1proj')), matching: find.text('Проекты  1')),
         findsOneWidget);
     expect(find.byKey(const ValueKey('board_all')), findsOneWidget, reason: 'два ящика — «Все ящики»');
+    // Умная папка «Непрочитанные» на карточке первого ящика — его 5 писем.
+    final smartChip = find.byKey(const ValueKey('board_smart_a1_preset_unread'));
+    await settle(find.descendant(of: smartChip, matching: find.textContaining('5')));
+    expect(find.descendant(of: smartChip, matching: find.textContaining('5')), findsOneWidget);
+    expect(find.byKey(const ValueKey('board_smart_a2_preset_unread')), findsNothing, reason: 'у второго не выбрана');
 
     // «Вся почта» второго ящика — он становится текущим.
     await tester.tap(find.byKey(const ValueKey('board_allmail_a2')));
@@ -136,6 +143,15 @@ void main() {
     expect(container.read(selectedFolderIdProvider), 'a1proj');
     expect(container.read(unifiedModeProvider), isFalse);
     expect(container.read(allAccountsModeProvider), isFalse);
+
+    // Умная папка с карточки — открыта в ленте первого ящика.
+    router.go('/accounts');
+    await settle(smartChip);
+    await tester.tap(smartChip);
+    await settle(find.text('ЛЕНТА'));
+    await tester.pump();
+    expect(container.read(activeAccountProvider)?.id, 'a1');
+    expect(container.read(selectedSmartFolderProvider), 'preset_unread');
 
     // Потоки базы держит контейнер: сначала он (отписка потоков drift —
     // таймерами в поддельном времени теста, их прокручивает pump), потом база.

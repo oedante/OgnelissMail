@@ -4449,10 +4449,10 @@
     <string name="weatherWidgetLimit">Widgeturile arată cel mult două orașe</string>
     <string name="weatherMakeFirst">Pune primul</string>
     <string name="syncErrTlsDropped">rețeaua sau serverul întrerupe conexiunea securizată</string>
-    <string name="boardTitle">Rezumatul căsuțelor</string>
+    <string name="boardTitle">Conturile mele</string>
     <string name="boardBar">Rezumat</string>
-    <string name="boardFolders">Dosare în rezumat</string>
-    <string name="boardFoldersHint">Aceste dosare apar pe cardul căsuței cu numărul de necitite</string>
+    <string name="boardFolders">Dosare pe card</string>
+    <string name="boardFoldersHint">Aceste dosare și dosare inteligente apar pe cardul căsuței cu numărul de necitite</string>
     <string name="boardNoUnread">Niciun mesaj nou</string>
     <string name="boardMoreUnread">și încă {n}</string>
     <string name="startScreen">Ecran de pornire</string>
@@ -4482,6 +4482,7 @@
     <string name="categoriesOgneliss">Categorii Ogneliss</string>
     <string name="smartFoldersManage">Gestionează dosarele inteligente</string>
     <string name="smartFoldersHint">Un dosar inteligent este un filtru pentru e-mailuri. Este salvat doar pe acest dispozitiv și nu este trimis la server; e-mailurile rămân în dosarele lor, nu sunt copiate și nu dau notificări în plus. Un dosar dezactivat dispare din meniu.</string>
+    <string name="smartTilesHint">Plăcile din meniu: trageți pentru a schimba ordinea; butonul de lângă comutator schimbă dimensiunea.</string>
     <string name="smartFolderCreate">Creează dosar inteligent</string>
     <string name="smartFolderNew">Dosar inteligent nou</string>
     <string name="smartFolderEdit">Editează dosarul inteligent</string>

@@ -4470,10 +4470,10 @@
     <string name="weatherWidgetLimit">Widżety pokazują najwyżej dwa miasta</string>
     <string name="weatherMakeFirst">Ustaw jako pierwsze</string>
     <string name="syncErrTlsDropped">sieć lub serwer zrywa bezpieczne połączenie</string>
-    <string name="boardTitle">Przegląd skrzynek</string>
+    <string name="boardTitle">Moje konta</string>
     <string name="boardBar">Przegląd</string>
-    <string name="boardFolders">Foldery w przeglądzie</string>
-    <string name="boardFoldersHint">Te foldery są na karcie skrzynki z liczbą nieprzeczytanych</string>
+    <string name="boardFolders">Foldery na karcie</string>
+    <string name="boardFoldersHint">Te foldery i inteligentne foldery są na karcie skrzynki z liczbą nieprzeczytanych</string>
     <string name="boardNoUnread">Brak nowych wiadomości</string>
     <string name="boardMoreUnread">i jeszcze {n}</string>
     <string name="startScreen">Ekran startowy</string>
@@ -4503,6 +4503,7 @@
     <string name="categoriesOgneliss">Kategorie Ogneliss</string>
     <string name="smartFoldersManage">Zarządzaj inteligentnymi folderami</string>
     <string name="smartFoldersHint">Inteligentny folder to filtr wiadomości. Jest zapisany tylko na tym urządzeniu i nie trafia na serwer; wiadomości zostają w swoich folderach, nie są kopiowane i nie dają dodatkowych powiadomień. Wyłączony folder znika z menu.</string>
+    <string name="smartTilesHint">Kafelki w menu: przeciągnij, aby zmienić kolejność; przycisk obok przełącznika zmienia rozmiar.</string>
     <string name="smartFolderCreate">Utwórz inteligentny folder</string>
     <string name="smartFolderNew">Nowy inteligentny folder</string>
     <string name="smartFolderEdit">Edytuj inteligentny folder</string>

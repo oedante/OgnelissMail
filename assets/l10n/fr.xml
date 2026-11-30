@@ -4428,10 +4428,10 @@
     <string name="weatherWidgetLimit">Les widgets affichent deux villes au plus</string>
     <string name="weatherMakeFirst">Mettre en premier</string>
     <string name="syncErrTlsDropped">le réseau ou le serveur coupe la connexion sécurisée</string>
-    <string name="boardTitle">Aperçu des boîtes</string>
+    <string name="boardTitle">Mes comptes</string>
     <string name="boardBar">Aperçu</string>
-    <string name="boardFolders">Dossiers dans l’aperçu</string>
-    <string name="boardFoldersHint">Ces dossiers s’affichent sur la carte de la boîte avec le nombre de non-lus</string>
+    <string name="boardFolders">Dossiers sur la carte</string>
+    <string name="boardFoldersHint">Ces dossiers et dossiers intelligents s’affichent sur la carte de la boîte avec le nombre de non-lus</string>
     <string name="boardNoUnread">Aucun nouveau message</string>
     <string name="boardMoreUnread">et {n} de plus</string>
     <string name="startScreen">Écran d’accueil</string>
@@ -4461,6 +4461,7 @@
     <string name="categoriesOgneliss">Catégories Ogneliss</string>
     <string name="smartFoldersManage">Gérer les dossiers intelligents</string>
     <string name="smartFoldersHint">Un dossier intelligent est un filtre de vos e-mails. Il est enregistré uniquement sur cet appareil et n’est pas envoyé au serveur ; les e-mails restent dans leurs dossiers, ne sont pas copiés et ne génèrent pas de notifications en plus. Un dossier désactivé disparaît du menu.</string>
+    <string name="smartTilesHint">Tuiles du menu : faites glisser pour changer l’ordre ; le bouton à côté de l’interrupteur change la taille.</string>
     <string name="smartFolderCreate">Créer un dossier intelligent</string>
     <string name="smartFolderNew">Nouveau dossier intelligent</string>
     <string name="smartFolderEdit">Modifier le dossier intelligent</string>

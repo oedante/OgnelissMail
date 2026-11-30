@@ -561,7 +561,7 @@ class MailDrawer extends ConsumerWidget {
         },
       ));
     }
-    // «Сводка ящиков» (2.7.4).
+    // «Мои аккаунты» (2.7.4; до 30.11.2026 — «Сводка ящиков»).
     if (!hidden.contains(DrawerQuickItem.board)) {
       tiles.add(fav(DrawerQuickItem.board.name,
         icon: AppIcons.dashboard,
@@ -691,9 +691,11 @@ class MailDrawer extends ConsumerWidget {
 
   // ════════════════════════ УМНЫЕ ПАПКИ ════════════════════════
 
-  /// Включённые умные папки (29.11.2026) — строками, как папки: число
-  /// непрочитанных, удержание — изменить, выключить, удалить. Ни одной —
-  /// строка «Создать умную папку».
+  /// Включённые умные папки (29.11.2026) — плитками, как «Избранное»
+  /// (30.11.2026, просьба владельца: «раздел умных папок — панелями, с
+  /// настройкой размера и порядка»): число непрочитанных, удержание —
+  /// изменить, выключить. Порядок и размер плиток — в «Умных папках». Ни
+  /// одной — строка «Создать умную папку».
   List<Widget> _buildSmartSection(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
     final selected = ref.watch(selectedSmartFolderProvider);
     // Папки с выбранными ящиками — только когда открыт один из них
@@ -719,20 +721,24 @@ class MailDrawer extends ConsumerWidget {
         ),
       ];
     }
+    final iconOnly = ref.watch(favoriteIconOnlyProvider);
     return [
-      for (final f in list)
-        _FolderTile(
-          key: ValueKey('drawer_smart_${f.id}'),
-          icon: smartFolderIcon(f),
-          label: f.title(l10n.tr),
-          count: switch (ref.watch(smartFolderUnreadProvider(f.id)).value) { final n? when n > 0 => n, _ => null },
-          isSelected: selected == f.id,
-          onTap: () {
-            ref.read(smartFolderSelectionProvider.notifier).open(f.id);
-            _close(context);
-          },
-          onLongPressAt: (anchor) => _showSmartActions(context, ref, f, l10n, anchor: anchor),
-        ),
+      TileGrid(items: [
+        for (final f in list)
+          TileItem(
+            id: FavoriteIconOnlyNotifier.smartKey(f.id),
+            icon: smartFolderIcon(f),
+            label: f.title(l10n.tr),
+            iconOnly: iconOnly.contains(FavoriteIconOnlyNotifier.smartKey(f.id)),
+            count: switch (ref.watch(smartFolderUnreadProvider(f.id)).value) { final n? when n > 0 => n, _ => null },
+            selected: selected == f.id,
+            onTap: () {
+              ref.read(smartFolderSelectionProvider.notifier).open(f.id);
+              _close(context);
+            },
+            onLongPressAt: (anchor) => _showSmartActions(context, ref, f, l10n, anchor: anchor),
+          ),
+      ]),
     ];
   }
 

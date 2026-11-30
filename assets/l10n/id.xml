@@ -4407,10 +4407,10 @@
     <string name="weatherWidgetLimit">Widget menampilkan paling banyak dua kota</string>
     <string name="weatherMakeFirst">Jadikan pertama</string>
     <string name="syncErrTlsDropped">jaringan atau server memutus koneksi aman</string>
-    <string name="boardTitle">Ringkasan kotak surat</string>
+    <string name="boardTitle">Akun saya</string>
     <string name="boardBar">Ringkasan</string>
-    <string name="boardFolders">Folder di ringkasan</string>
-    <string name="boardFoldersHint">Folder ini tampil di kartu kotak surat beserta jumlah belum dibaca</string>
+    <string name="boardFolders">Folder di kartu</string>
+    <string name="boardFoldersHint">Folder dan folder pintar ini tampil di kartu kotak surat beserta jumlah belum dibaca</string>
     <string name="boardNoUnread">Tidak ada email baru</string>
     <string name="boardMoreUnread">dan {n} lagi</string>
     <string name="startScreen">Layar awal</string>
@@ -4440,6 +4440,7 @@
     <string name="categoriesOgneliss">Kategori Ogneliss</string>
     <string name="smartFoldersManage">Kelola folder pintar</string>
     <string name="smartFoldersHint">Folder pintar adalah filter untuk email Anda. Disimpan hanya di perangkat ini dan tidak dikirim ke server; email tetap di foldernya, tidak disalin, dan tidak menimbulkan notifikasi tambahan. Folder yang dimatikan hilang dari menu.</string>
+    <string name="smartTilesHint">Ubin di menu: seret untuk mengubah urutan; tombol di samping sakelar mengubah ukuran.</string>
     <string name="smartFolderCreate">Buat folder pintar</string>
     <string name="smartFolderNew">Folder pintar baru</string>
     <string name="smartFolderEdit">Ubah folder pintar</string>

@@ -4470,10 +4470,10 @@
     <string name="weatherWidgetLimit">В виджетах — не больше двух городов</string>
     <string name="weatherMakeFirst">Сделать первым</string>
     <string name="syncErrTlsDropped">сеть или сервер обрывают защищённое подключение</string>
-    <string name="boardTitle">Сводка ящиков</string>
+    <string name="boardTitle">Мои аккаунты</string>
     <string name="boardBar">Сводка</string>
-    <string name="boardFolders">Папки на сводке</string>
-    <string name="boardFoldersHint">Эти папки будут на карточке ящика с числом непрочитанных</string>
+    <string name="boardFolders">Папки на карточке</string>
+    <string name="boardFoldersHint">Эти папки и умные папки будут на карточке ящика с числом непрочитанных</string>
     <string name="boardNoUnread">Новых писем нет</string>
     <string name="boardMoreUnread">и ещё {n}</string>
     <string name="startScreen">Начальный экран</string>
@@ -4503,6 +4503,7 @@
     <string name="categoriesOgneliss">Категории Ogneliss</string>
     <string name="smartFoldersManage">Настроить умные папки</string>
     <string name="smartFoldersHint">Умная папка — это отбор писем по условиям. Она хранится только на этом устройстве и на сервер не уходит; письма остаются в своих папках, не копируются и не дают лишних уведомлений. Выключенная папка пропадает из меню.</string>
+    <string name="smartTilesHint">Плитки в меню: порядок — перетаскиванием, размер — кнопкой рядом с выключателем.</string>
     <string name="smartFolderCreate">Создать умную папку</string>
     <string name="smartFolderNew">Новая умная папка</string>
     <string name="smartFolderEdit">Изменить умную папку</string>

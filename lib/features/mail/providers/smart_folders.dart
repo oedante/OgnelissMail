@@ -452,14 +452,23 @@ List<String> smartViewAccounts(T Function<T>(ProviderListenable<T> provider) get
 
 /// Непрочитанные в умной папке — число на её плитке. Условие «Мне»
 /// проверяется только в ленте: у такой папки числа нет (null).
-final smartFolderUnreadProvider = StreamProvider.family<int?, String>((ref, id) async* {
+final smartFolderUnreadProvider =
+    StreamProvider.family<int?, String>((ref, id) => _smartUnread(ref, id, smartViewAccounts(ref.watch)));
+
+/// Непрочитанные в умной папке на карточке ящика [account] в «Моих
+/// аккаунтах» (30.11.2026): столько, сколько покажет папка, открытая из
+/// этого ящика.
+final smartFolderAccountUnreadProvider = StreamProvider.family<int?, ({String id, String account})>(
+    (ref, key) => _smartUnread(ref, key.id, [key.account]));
+
+Stream<int?> _smartUnread(Ref ref, String id, List<String> view) async* {
   final folder = ref.watch(smartFoldersProvider).where((f) => f.id == id).firstOrNull;
   if (folder == null || folder.flags.contains(MailFilter.toMe)) {
     yield null;
     return;
   }
   final active = ref.watch(accountsProvider.select((list) => [for (final a in list) if (a.isActive) a.id].join(',')));
-  final ids = folder.scope(active.isEmpty ? const [] : active.split(','), view: smartViewAccounts(ref.watch));
+  final ids = folder.scope(active.isEmpty ? const [] : active.split(','), view: view);
   if (ids.isEmpty) {
     yield 0;
     return;
@@ -476,7 +485,7 @@ final smartFolderUnreadProvider = StreamProvider.family<int?, String>((ref, id) 
       unreadOnly: true,
     ),
   );
-});
+}
 
 /// Значок умной папки — по главному условию.
 IconData smartFolderIcon(SmartFolder f) {

@@ -4428,10 +4428,10 @@
     <string name="weatherWidgetLimit">Widgets viser højst to byer</string>
     <string name="weatherMakeFirst">Gør til første</string>
     <string name="syncErrTlsDropped">netværket eller serveren afbryder den sikre forbindelse</string>
-    <string name="boardTitle">Oversigt over postkasser</string>
+    <string name="boardTitle">Mine konti</string>
     <string name="boardBar">Oversigt</string>
-    <string name="boardFolders">Mapper i oversigten</string>
-    <string name="boardFoldersHint">Disse mapper vises på postkassens kort med antal ulæste</string>
+    <string name="boardFolders">Mapper på kortet</string>
+    <string name="boardFoldersHint">Disse mapper og smarte mapper vises på postkassens kort med antal ulæste</string>
     <string name="boardNoUnread">Ingen nye mails</string>
     <string name="boardMoreUnread">og {n} mere</string>
     <string name="startScreen">Startskærm</string>
@@ -4461,6 +4461,7 @@
     <string name="categoriesOgneliss">Ogneliss-kategorier</string>
     <string name="smartFoldersManage">Administrer smarte mapper</string>
     <string name="smartFoldersHint">En smart mappe er et filter for dine mails. Den gemmes kun på denne enhed og sendes ikke til serveren; mails bliver i deres mapper, kopieres ikke og giver ikke ekstra notifikationer. En slået fra mappe forsvinder fra menuen.</string>
+    <string name="smartTilesHint">Felter i menuen: træk for at ændre rækkefølgen; knappen ved siden af kontakten ændrer størrelsen.</string>
     <string name="smartFolderCreate">Opret smart mappe</string>
     <string name="smartFolderNew">Ny smart mappe</string>
     <string name="smartFolderEdit">Rediger smart mappe</string>

@@ -1,11 +1,13 @@
 // lib/features/mail/screens/accounts_board_screen.dart
-// «Сводка ящиков» (2.7.4; предложение пользователя с 4PDA 25.11.2026,
-// решение владельца 26.11.2026: «давай попробуем»; отдельный раздел, как
-// «Мой день», — на нижней панели, в меню и при запуске).
+// «Мои аккаунты» (до 30.11.2026 — «Сводка ящиков»; 2.7.4, предложение
+// пользователя с 4PDA 25.11.2026, решение владельца 26.11.2026: «давай
+// попробуем»; отдельный раздел, как «Мой день», — на нижней панели, в меню
+// и при запуске).
 //
 // Карточка на каждый ящик: портрет, название, когда обновлялось, сколько
-// непрочитанных во «Входящих», три последних непрочитанных письма, папки,
-// выбранные для сводки (с числом непрочитанных), «Исходящие» (если там
+// непрочитанных во «Входящих», три последних непрочитанных письма, папки
+// и умные папки (30.11.2026), выбранные для карточки (с числом
+// непрочитанных), «Исходящие» (если там
 // что-то ждёт) и «Вся почта» ящика. Нажатие — «Входящие» или папка ящика в
 // ленте; «Назад» из ленты — снова сводка, если она открывается при запуске
 // («Настройки → Почта → Открывать при запуске»). Наверху — «Все ящики».
@@ -38,12 +40,15 @@ import '../../settings/providers/account_groups_provider.dart' show activeGroupI
 import '../../settings/providers/settings_provider.dart';
 import '../providers/folder_names.dart';
 import '../providers/mail_providers.dart';
+import '../providers/smart_folders.dart';
 import '../widgets/mail_freshness_line.dart';
 import 'outbox_screen.dart' show OutboxItem, outboxItemsProvider, kOutboxFolderId;
 
-/// Папки ящиков на сводке (кроме «Входящих» — они всегда): ящик → папки.
+/// Папки ящиков на карточке (кроме «Входящих» — они всегда): ящик → папки.
+/// Умные папки — «smart:<id>» (30.11.2026).
 class BoardFoldersNotifier extends Notifier<Map<String, List<String>>> {
   static const prefKey = 'board_folders';
+  static const smartPrefix = 'smart:';
 
   @override
   Map<String, List<String>> build() {
@@ -99,8 +104,10 @@ final boardUnreadProvider =
 });
 
 /// Открыть ящик из сводки: «Входящие» или папку ([folderId]), «Всю почту»
-/// ящика ([folderId] null) или все ящики сразу ([accountId] null).
-Future<void> openFromBoard(BuildContext context, WidgetRef ref, {String? accountId, String? folderId}) async {
+/// ящика ([folderId] null) или все ящики сразу ([accountId] null); умную
+/// папку [smartId] — из этого ящика.
+Future<void> openFromBoard(BuildContext context, WidgetRef ref,
+    {String? accountId, String? folderId, String? smartId}) async {
   ref.read(activeGroupIdProvider.notifier).state = null;
   ref.read(mailFilterProvider.notifier).state = MailFilter.none;
   // Сначала без папки: смена ящика с открытой папкой подбирает «такую же
@@ -119,6 +126,9 @@ Future<void> openFromBoard(BuildContext context, WidgetRef ref, {String? account
       ref.read(selectedFolderIdProvider.notifier).state = folderId;
     }
   }
+  // Умная папка — когда ящик уже выбран: она запоминает вид ленты, из
+  // которого открыта.
+  if (smartId != null) ref.read(smartFolderSelectionProvider.notifier).open(smartId);
   if (context.mounted) context.go('/mail');
 }
 
@@ -198,6 +208,16 @@ class _AccountCard extends ConsumerWidget {
       for (final id in chosen)
         ?folders.where((f) => f.id == id && f.id != inbox?.id).firstOrNull,
     ];
+    // Умные папки этого ящика (включённые и видные в нём).
+    final smartAll = ref.watch(smartFoldersProvider);
+    final smart = [
+      for (final id in chosen)
+        if (id.startsWith(BoardFoldersNotifier.smartPrefix))
+          ?smartAll
+              .where((f) => f.id == id.substring(BoardFoldersNotifier.smartPrefix.length) &&
+                  f.enabled && f.visibleIn([account.id]))
+              .firstOrNull,
+    ];
     final label = ref.watch(accountLabelsProvider)[account.id] ??
         (account.displayName.trim().isEmpty ? account.email : account.displayName.trim());
     final inboxUnread = inbox == null ? 0 : (unread[inbox.id] ?? 0);
@@ -212,7 +232,7 @@ class _AccountCard extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => openFromBoard(context, ref, accountId: account.id, folderId: inbox?.id),
-        onLongPress: () => _pickFolders(context, ref, folders, inbox, chosen),
+        onLongPress: () => _pickFolders(context, ref, folders, inbox, chosen, smartAll),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Space.m, Space.m, Space.xs, Space.s),
           child: Column(
@@ -237,7 +257,7 @@ class _AccountCard extends ConsumerWidget {
                   key: ValueKey('board_more_${account.id}'),
                   tooltip: l10n.tr('boardFolders'),
                   icon: const Icon(AppIcons.more_vert),
-                  onPressed: () => _pickFolders(context, ref, folders, inbox, chosen),
+                  onPressed: () => _pickFolders(context, ref, folders, inbox, chosen, smartAll),
                 ),
               ]),
               const SizedBox(height: Space.xs),
@@ -291,6 +311,14 @@ class _AccountCard extends ConsumerWidget {
                       label: Text(_chipText(localizedFolderName(f, l10n), unread[f.id] ?? 0)),
                       onPressed: () => openFromBoard(context, ref, accountId: account.id, folderId: f.id),
                     ),
+                  for (final f in smart)
+                    ActionChip(
+                      key: ValueKey('board_smart_${account.id}_${f.id}'),
+                      avatar: Icon(smartFolderIcon(f), size: Sizes.iconInline),
+                      label: Text(_chipText(f.title(l10n.tr),
+                          ref.watch(smartFolderAccountUnreadProvider((id: f.id, account: account.id))).value ?? 0)),
+                      onPressed: () => openFromBoard(context, ref, accountId: account.id, smartId: f.id),
+                    ),
                   if (outbox.isNotEmpty)
                     ActionChip(
                       key: ValueKey('board_outbox_${account.id}'),
@@ -317,14 +345,17 @@ class _AccountCard extends ConsumerWidget {
 
   static String _chipText(String name, int n) => n > 0 ? '$name  ${n > 999 ? '999+' : n}' : name;
 
-  /// «Папки на сводке»: отметить папки ящика для карточки.
+  /// «Папки на карточке»: отметить папки и умные папки (30.11.2026, просьба
+  /// владельца) ящика для карточки.
   Future<void> _pickFolders(BuildContext context, WidgetRef ref, List<FolderModel> folders, FolderModel? inbox,
-      List<String> chosen) async {
+      List<String> chosen, List<SmartFolder> smartAll) async {
     final l10n = AppLocalizations.of(context);
     final list = [
       for (final f in folders)
         if (f.id != inbox?.id && f.type != FolderType.outbox) f,
     ];
+    final smart = [for (final f in smartAll) if (f.enabled && f.visibleIn([account.id])) f];
+    String smartKey(SmartFolder f) => '${BoardFoldersNotifier.smartPrefix}${f.id}';
     final picked = {...chosen};
     final result = await showAppSheet<List<String>>(
       context: context,
@@ -344,6 +375,8 @@ class _AccountCard extends ConsumerWidget {
                 onPressed: () => Navigator.pop(ctx, [
                   for (final f in list)
                     if (picked.contains(f.id)) f.id,
+                  for (final f in smart)
+                    if (picked.contains(smartKey(f))) smartKey(f),
                 ]),
                 child: Text(l10n.tr('done')),
               ),
@@ -351,6 +384,19 @@ class _AccountCard extends ConsumerWidget {
             const Divider(height: 1),
             Expanded(
               child: ListView(controller: scroll, children: [
+                // Умные папки — первыми: их немного, а папок бывает много.
+                if (smart.isNotEmpty) ...[
+                  _PickHeader(l10n.tr('smartFolders')),
+                  for (final f in smart)
+                    CheckboxListTile(
+                      key: ValueKey('board_pick_smart_${f.id}'),
+                      value: picked.contains(smartKey(f)),
+                      secondary: Icon(smartFolderIcon(f)),
+                      title: Text(f.title(l10n.tr)),
+                      onChanged: (v) => setSheet(() => v == true ? picked.add(smartKey(f)) : picked.remove(smartKey(f))),
+                    ),
+                  _PickHeader(l10n.tr('folders')),
+                ],
                 for (final f in list)
                   CheckboxListTile(
                     key: ValueKey('board_pick_${f.id}'),
@@ -366,6 +412,21 @@ class _AccountCard extends ConsumerWidget {
       ),
     );
     if (result != null) unawaited(ref.read(boardFoldersProvider.notifier).set(account.id, result));
+  }
+}
+
+/// Заголовок группы в окне «Папки на карточке».
+class _PickHeader extends StatelessWidget {
+  final String text;
+  const _PickHeader(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.xs),
+      child: Text(text, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary)),
+    );
   }
 }
 

@@ -19,7 +19,6 @@ import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.view.View
 import android.widget.RemoteViews
-import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONArray
@@ -369,12 +368,9 @@ class MyDayWidget : OgnelissWidget() {
         }
         edit.commit()
         runCatching { refreshAll(context.applicationContext) }
-        val engine = FlutterEngineCache.getInstance().get(MainActivity.ENGINE_ID)
-        if (engine != null) {
-            runCatching { MethodChannel(engine.dartExecutor.binaryMessenger, "ogneliss/widget").invokeMethod("mailAction", null) }
-        } else {
-            runCatching { MainActivity.ensureEngine(context.applicationContext) }
-        }
+        // Приложение в процессе — разбирает оно, иначе фоновая задача
+        // (WidgetQueue.kt; раньше здесь запускался весь движок приложения).
+        WidgetQueue.kick(context.applicationContext, "mailAction")
     }
 
     private fun doneIntent(context: Context, item: JSONObject): PendingIntent {
@@ -522,12 +518,9 @@ class MailWidget : OgnelissWidget() {
         edit.commit()
         runCatching { refreshAll(context.applicationContext) }
         runCatching { MailCountWidget.refreshAll(context.applicationContext) }
-        val engine = FlutterEngineCache.getInstance().get(MainActivity.ENGINE_ID)
-        if (engine != null) {
-            runCatching { MethodChannel(engine.dartExecutor.binaryMessenger, "ogneliss/widget").invokeMethod("mailAction", null) }
-        } else {
-            runCatching { MainActivity.ensureEngine(context.applicationContext) }
-        }
+        // Приложение в процессе — разбирает оно, иначе фоновая задача
+        // (WidgetQueue.kt; раньше здесь запускался весь движок приложения).
+        WidgetQueue.kick(context.applicationContext, "mailAction")
     }
 
     private fun act(context: Context, widgetId: Int, op: String, item: JSONObject, k: Int): PendingIntent {
@@ -1395,12 +1388,9 @@ class TasksWidget : OgnelissWidget() {
         edit.commit()
         runCatching { refreshAll(context.applicationContext) }
         runCatching { MyDayWidget.refreshAll(context.applicationContext) }
-        val engine = FlutterEngineCache.getInstance().get(MainActivity.ENGINE_ID)
-        if (engine != null) {
-            runCatching { MethodChannel(engine.dartExecutor.binaryMessenger, "ogneliss/widget").invokeMethod("mailAction", null) }
-        } else {
-            runCatching { MainActivity.ensureEngine(context.applicationContext) }
-        }
+        // Приложение в процессе — разбирает оно, иначе фоновая задача
+        // (WidgetQueue.kt; раньше здесь запускался весь движок приложения).
+        WidgetQueue.kick(context.applicationContext, "mailAction")
     }
 
     private fun doneIntent(context: Context, item: JSONObject): PendingIntent {

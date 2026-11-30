@@ -17,8 +17,6 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.TextView
-import io.flutter.embedding.engine.FlutterEngineCache
-import io.flutter.plugin.common.MethodChannel
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -34,10 +32,11 @@ import java.util.Locale
  * выбираются барабанами. Подписи — на языке приложения (их пишет приложение
  * в данные виджета, ключ «qc»).
  *
- * «Создать» кладёт запрос в очередь (flutter.widget_create_queue) и будит
- * Dart: движок работает — вызов «create» канала ogneliss/widget; движка нет
- * — он запускается (MainActivity.ensureEngine), очередь разбирается при
- * запуске (lib/services/calendar/quick_create_service.dart). Встреча сразу
+ * «Создать» кладёт запрос в очередь (flutter.widget_create_queue), закрывает
+ * окно и будит Dart (WidgetQueue.kt): приложение в процессе — вызов «create»
+ * канала ogneliss/widget; приложения нет — разовая фоновая задача, без
+ * запуска всего приложения (lib/services/calendar/quick_create_service.dart,
+ * разбор очереди). Встреча сразу
  * появляется в виджете (предварительная запись), после создания на сервере
  * её заменяют данные приложения.
  */
@@ -256,13 +255,11 @@ class QuickCreateActivity : Activity() {
         edit.commit()
         runCatching { CalendarWidget.refreshAll(applicationContext) }
 
-        // Разбудить приложение: движок работает — сразу, иначе — запустить.
-        val engine = FlutterEngineCache.getInstance().get(MainActivity.ENGINE_ID)
-        if (engine != null) {
-            runCatching { MethodChannel(engine.dartExecutor.binaryMessenger, "ogneliss/widget").invokeMethod("create", null) }
-        } else {
-            runCatching { MainActivity.ensureEngine(applicationContext) }
-        }
+        // Окно закрывается сразу; встречу или задачу создаёт приложение, если
+        // оно в процессе, иначе — фоновая задача (WidgetQueue.kt). Раньше без
+        // приложения здесь запускался весь его движок — и окно с приложением
+        // висли (жалоба 30.11.2026).
         finish()
+        WidgetQueue.kick(applicationContext, "create")
     }
 }

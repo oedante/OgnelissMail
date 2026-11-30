@@ -19,6 +19,12 @@ IMAP/SMTP, календари и контакты по CalDAV/CardDAV. Android, 
 Google Play: https://play.google.com/store/apps/details?id=com.ogneliss.mail
 · iPhone и iPad, открытая бета в TestFlight: https://testflight.apple.com/join/tpZkBsSz
 
+**Windows:** Windows 10 или 11, 64-бит. Windows 7 и 8 не поддерживаются:
+основа программы (Flutter, с версии 3.24) использует функции системы,
+которых нет в Windows 7, — программа останавливается при запуске с ошибкой
+«Точка входа в процедуру GetHostNameW не найдена в библиотеке DLL
+WS2_32.dll», — а показ писем (WebView2) и перевод требуют Windows 10.
+
 ## Принципы
 
 - **Открытый код.** Приложение, почтовый движок и оба сервера — здесь, под

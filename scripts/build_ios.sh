@@ -253,6 +253,22 @@ SHARE_PLIST="$ARCHIVE/Products/Applications/Runner.app/PlugIns/OgnelissShare.app
 if [[ -f "$SHARE_PLIST" ]] && ! /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$SHARE_PLIST" >/dev/null 2>&1; then
   fail "«Поделиться»: в Info.plist расширения нет NSExtension — у цели OgnelissShare в Build Settings: Info.plist File = OgnelissShare/Info.plist, Generate Info.plist File = No (docs/guides/IOS_SHARE_EXTENSION.md, шаг 1.7)"
 fi
+# Версия и сборка расширений — как у приложения (90056 / 90057 / 90360 «missing
+# CFBundleVersion … OgnelissShare.appex», 30.11.2026): пусто, если цели не
+# назначен свой xcconfig (Share.xcconfig, Widgets.xcconfig) — Runner → PROJECT
+# → Info → Configurations.
+APP_PLIST="$ARCHIVE/Products/Applications/Runner.app/Info.plist"
+pv() { /usr/libexec/PlistBuddy -c "Print :$2" "$1" 2>/dev/null || true; }
+APP_VER="$(pv "$APP_PLIST" CFBundleShortVersionString) ($(pv "$APP_PLIST" CFBundleVersion))"
+for ext in OgnelissShare:Share OgnelissWidgetsExtension:Widgets; do
+  name=${ext%%:*}; cfg=${ext##*:}
+  plist="$ARCHIVE/Products/Applications/Runner.app/PlugIns/$name.appex/Info.plist"
+  [[ -f "$plist" ]] || continue
+  ver="$(pv "$plist" CFBundleShortVersionString) ($(pv "$plist" CFBundleVersion))"
+  if [[ "$ver" != "$APP_VER" ]]; then
+    fail "$name: версия расширения «$ver», у приложения «$APP_VER». Xcode → проект Runner (синий значок) → PROJECT Runner → Info → Configurations: в Debug, Release и Profile у строки $name — $cfg ($cfg.xcconfig); у цели в Build Settings удалите значения Marketing Version и Current Project Version"
+  fi
+done
 
 TEAM=$(sed -n 's/^DEVELOPMENT_TEAM *= *//p' ios/Flutter/Signing.xcconfig 2>/dev/null | head -1 || true)
 export_archive() { # $1: export | upload

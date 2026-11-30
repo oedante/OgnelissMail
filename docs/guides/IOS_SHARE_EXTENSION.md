@@ -178,6 +178,7 @@ Product → Archive → Distribute App). Автоматическая подпи
 
 | Сообщение | Что сделать |
 |---|---|
+| 90056 / 90057 / 90360: missing CFBundleVersion / CFBundleShortVersionString … OgnelissShare.appex (при выгрузке) | цели не назначен `Share.xcconfig`: шаг 1.6 (PROJECT Runner → Info → Configurations → OgnelissShare → Share в Debug, Release, Profile); `scripts/build_ios.sh` проверяет версии расширений до выгрузки |
 | 90348: Missing Info.plist key … NSExtensionPointIdentifier (при выгрузке) | у цели OgnelissShare не наш Info.plist: шаг 1.7 — Info.plist File = `OgnelissShare/Info.plist`, Generate Info.plist File = `No`; `scripts/build_ios.sh` теперь проверяет это до выгрузки |
 | No such module 'receive_sharing_intent' | в `ShareViewController.swift` осталась строка `import receive_sharing_intent` — файл из архива 2.7.7 (после 30.11.2026) без неё; шаг 1.8 |
 | Cannot find type 'RSIShareViewController' in scope | `RSIShareViewController.swift`, `RSIComposeView.swift`, `RSIShared.swift` не в цели OgnelissShare — шаг 1.8 (Target Membership) |

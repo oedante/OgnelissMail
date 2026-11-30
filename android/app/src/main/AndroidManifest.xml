@@ -258,6 +258,11 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_notes_info" />
         </receiver>
+        <!-- Перерисовка виджетов после полуночи (WidgetMidnight в
+             HomeWidgets.kt, 30.11.2026): будильник без пробуждения. -->
+        <receiver
+            android:name=".WidgetMidnightReceiver"
+            android:exported="false" />
         <!-- Пульс фоновой работы: будильник раз в ~10 мин будит процесс, пока
              работает SyncForegroundService (проверка push в глубоком сне).
              2.3.2: и без службы — к сроку плановой проверки почты (ящики

@@ -7,7 +7,8 @@
      отдельный виджет не показывать») — доска «Предстоит · В работе ·
      Готово», как в виджете «Мой день». Нажатие на день недели или месяца —
      этот день. Внизу — «+ Встреча» и «+ Задача» (2.7.7), если хватает
-     высоты; иначе «+» в шапке. -->
+     высоты; иначе «+» в шапке. Широкий виджет (альбом) — две колонки
+     (cal_col1, cal_col2). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/cal_root"
     style="@style/WidgetRoot">
@@ -115,198 +116,252 @@
         android:orientation="vertical"
         android:visibility="gone" />
 
-    <!-- Месяц: дни недели и 5–6 строк (код). -->
+    <!-- Содержимое: одна колонка; в широком виджете (альбомная ориентация
+         телефона, 30.11.2026: «виджеты не оптимизированы» — в альбоме видно
+         две встречи и «ещё 20») — две: месяц слева и встречи дня справа,
+         встречи дня и недели — двумя колонками; «+ Встреча» и «+ Задача» —
+         внизу правой. -->
     <LinearLayout
-        android:id="@+id/cal_month"
+        android:id="@+id/cal_body"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="10dp"
-        android:orientation="vertical"
-        android:visibility="gone" />
-
-    <!-- Месяц и встречи выбранного дня (1.6.49, когда хватает высоты):
-         сетка постоянной высоты, под ней — карточка cal_list. -->
-    <LinearLayout
-        android:id="@+id/cal_month_fixed"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:orientation="vertical"
-        android:visibility="gone" />
-
-    <!-- Мой день: три колонки, как в widget_my_day_board (те же id — дела
-         добавляет WidgetUi.fillBoard). -->
-    <LinearLayout
-        android:id="@+id/cal_board"
-        android:visibility="gone"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="10dp"
         android:orientation="horizontal">
     <LinearLayout
+        android:id="@+id/cal_col1"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
-        android:id="@+id/board_c1"
-        android:background="@drawable/widget_card_bg">
+        android:orientation="vertical">
+        <!-- Месяц: дни недели и 5–6 строк (код). -->
         <LinearLayout
+            android:id="@+id/cal_month"
             android:layout_width="match_parent"
-            android:layout_height="22dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <TextView
-                android:id="@+id/board_c1_title"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:singleLine="true"
-                android:ellipsize="end"
-                android:textColor="@color/widget_sub"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.06" />
-            <TextView
-                android:id="@+id/board_c1_count"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:textColor="@color/widget_sub"
-                android:textSize="11sp" />
-        </LinearLayout>
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="10dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+        <!-- Месяц и встречи выбранного дня (1.6.49, когда хватает высоты):
+             сетка постоянной высоты, под ней — карточка cal_list. -->
         <LinearLayout
-            android:id="@+id/board_c1_list"
+            android:id="@+id/cal_month_fixed"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
-    </LinearLayout>
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:layout_marginStart="8dp"
-        android:orientation="vertical"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
-        android:id="@+id/board_c2"
-        android:background="@drawable/widget_card_bg">
+            android:layout_marginTop="10dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+        <!-- Мой день: три колонки, как в widget_my_day_board (те же id — дела
+             добавляет WidgetUi.fillBoard). -->
         <LinearLayout
+            android:id="@+id/cal_board"
+            android:visibility="gone"
             android:layout_width="match_parent"
-            android:layout_height="22dp"
-            android:gravity="center_vertical"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="10dp"
             android:orientation="horizontal">
-            <TextView
-                android:id="@+id/board_c2_title"
-                android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:id="@+id/board_c1"
+            android:background="@drawable/widget_card_bg">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="22dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/board_c1_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:textColor="@color/widget_sub"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.06" />
+                <TextView
+                    android:id="@+id/board_c1_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:textColor="@color/widget_sub"
+                    android:textSize="11sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/board_c1_list"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:singleLine="true"
-                android:ellipsize="end"
-                android:textColor="@color/widget_sub"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.06" />
-            <TextView
-                android:id="@+id/board_c2_count"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:textColor="@color/widget_sub"
-                android:textSize="11sp" />
+                android:orientation="vertical" />
         </LinearLayout>
         <LinearLayout
-            android:id="@+id/board_c2_list"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-    </LinearLayout>
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:layout_marginStart="8dp"
-        android:orientation="vertical"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
-        android:id="@+id/board_c3"
-        android:background="@drawable/widget_card_bg">
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="22dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <TextView
-                android:id="@+id/board_c3_title"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:singleLine="true"
-                android:ellipsize="end"
-                android:textColor="@color/widget_sub"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.06" />
-            <TextView
-                android:id="@+id/board_c3_count"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:textColor="@color/widget_sub"
-                android:textSize="11sp" />
-        </LinearLayout>
-        <LinearLayout
-            android:id="@+id/board_c3_list"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-    </LinearLayout>
-    </LinearLayout>
-
-    <!-- День и неделя (и месяц со встречами дня): встречи карточкой. -->
-    <LinearLayout
-        android:id="@+id/cal_list"
-        style="@style/WidgetCard" />
-
-    <!-- Пустое место до кнопок внизу; код скрывает его, когда сетка месяца
-         сама занимает всю высоту. -->
-    <LinearLayout
-        android:id="@+id/cal_spacer"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:visibility="gone" />
-
-    <!-- «+ Встреча» и «+ Задача» (2.7.7, просьба владельца 29.11.2026:
-         «кнопку добавить перенесём вниз или сделаем кнопки добавить для
-         задачи и встречи»): внизу, под большим пальцем, каждая сразу
-         открывает «Создать» в своём режиме. В низком виджете их нет — там
-         «+» в шапке, как раньше. -->
-    <LinearLayout
-        android:id="@+id/cal_add_bar"
-        android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:layout_marginTop="8dp"
-        android:orientation="horizontal"
-        android:visibility="gone">
-        <TextView
-            android:id="@+id/cal_add_event"
-            style="@style/WidgetAddButton"
-            android:text="@string/widget_cal_add" />
-        <TextView
-            android:id="@+id/cal_add_task"
-            style="@style/WidgetAddButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
             android:layout_marginStart="8dp"
-            android:text="@string/widget_task_new" />
+            android:orientation="vertical"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:id="@+id/board_c2"
+            android:background="@drawable/widget_card_bg">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="22dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/board_c2_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:textColor="@color/widget_sub"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.06" />
+                <TextView
+                    android:id="@+id/board_c2_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:textColor="@color/widget_sub"
+                    android:textSize="11sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/board_c2_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:orientation="vertical"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:id="@+id/board_c3"
+            android:background="@drawable/widget_card_bg">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="22dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/board_c3_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:textColor="@color/widget_sub"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.06" />
+                <TextView
+                    android:id="@+id/board_c3_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:textColor="@color/widget_sub"
+                    android:textSize="11sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/board_c3_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+        </LinearLayout>
+
+        <!-- День и неделя (и месяц со встречами дня): встречи карточкой. -->
+        <LinearLayout
+            android:id="@+id/cal_list"
+            style="@style/WidgetCard" />
+
+        <!-- Пустое место до кнопок внизу; код скрывает его, когда сетка месяца
+             сама занимает всю высоту. -->
+        <LinearLayout
+            android:id="@+id/cal_spacer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+        <!-- «+ Встреча» и «+ Задача» (2.7.7, просьба владельца 29.11.2026:
+             «кнопку добавить перенесём вниз или сделаем кнопки добавить для
+             задачи и встречи»): внизу, под большим пальцем, каждая сразу
+             открывает «Создать» в своём режиме. В низком виджете их нет — там
+             «+» в шапке, как раньше. -->
+        <LinearLayout
+            android:id="@+id/cal_add_bar"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+            <TextView
+                android:id="@+id/cal_add_event"
+                style="@style/WidgetAddButton"
+                android:text="@string/widget_cal_add" />
+            <TextView
+                android:id="@+id/cal_add_task"
+                style="@style/WidgetAddButton"
+                android:layout_marginStart="8dp"
+                android:text="@string/widget_task_new" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/cal_col2"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:layout_marginStart="10dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <LinearLayout
+            android:id="@+id/cal_list2"
+            style="@style/WidgetCard" />
+        <LinearLayout
+            android:id="@+id/cal_spacer2"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical" />
+        <LinearLayout
+            android:id="@+id/cal_add_bar2"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+            <TextView
+                android:id="@+id/cal_add_event2"
+                style="@style/WidgetAddButton"
+                android:text="@string/widget_cal_add" />
+            <TextView
+                android:id="@+id/cal_add_task2"
+                style="@style/WidgetAddButton"
+                android:layout_marginStart="8dp"
+                android:text="@string/widget_task_new" />
+        </LinearLayout>
+    </LinearLayout>
     </LinearLayout>
 </LinearLayout>

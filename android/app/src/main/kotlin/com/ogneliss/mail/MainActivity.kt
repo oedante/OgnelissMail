@@ -40,9 +40,10 @@ class MainActivity : FlutterFragmentActivity() {
 
         /**
          * Движок из кэша; при первом запуске процесса — создаётся и запускается.
-         * Плагины из pubspec регистрируются конструктором FlutterEngine. Вызывается
-         * и окном «Создать» виджета календаря: без движка встреча из виджета
-         * ждала бы открытия приложения.
+         * Плагины из pubspec регистрируются конструктором FlutterEngine. Виджеты
+         * его больше не запускают (30.11.2026): невидимый запуск всего
+         * приложения из окна «Создать» занимал главный поток — очереди виджетов
+         * без приложения разбирает фоновая задача (WidgetQueue.kt).
          */
         fun ensureEngine(context: android.content.Context): FlutterEngine {
             val cache = FlutterEngineCache.getInstance()
@@ -60,8 +61,8 @@ class MainActivity : FlutterFragmentActivity() {
                     FlutterEngineCache.getInstance().remove(ENGINE_ID)
                 }
             })
-            // Каналы, которым не нужно окно, — сразу: движок, запущенный окном
-            // виджета, работает без MainActivity. Активность при подключении
+            // Каналы, которым не нужно окно, — сразу: движок переживает
+            // MainActivity и работает без неё. Активность при подключении
             // регистрирует их заново (configureFlutterEngine).
             val messenger = engine.dartExecutor.binaryMessenger
             runCatching { DeviceContactsPlugin.register(messenger, app) }

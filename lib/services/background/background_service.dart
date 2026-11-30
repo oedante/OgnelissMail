@@ -72,10 +72,17 @@ class _TaskNames {
   /// Android (2.3.2): проверка по будильнику к сроку ближайшего ящика —
   /// задачу ставит SyncHeartbeat.kt (то же имя там).
   static const alarmCheck = 'alarm_check';
+  /// Android (30.11.2026): очереди виджетов без приложения в процессе —
+  /// окно «Создать», «Прочитано»/«В архив», «Выполнено»; задачу ставит
+  /// WidgetQueue.kt (то же имя там). Только разбор очередей, без проверки почты.
+  static const widgetQueue = 'widget_queue';
 }
 
 /// Название проверок по будильнику в журнале фоновой работы.
 const alarmCheckKind = 'будильник';
+
+/// Название разбора очередей виджетов в журнале фоновой работы.
+const widgetQueueKind = 'виджет';
 
 /// iOS: какая фоновая задача сейчас работает (мс эпохи) — чтобы две задачи
 /// (обновление и обработка), запущенные системой разом, не синхронизировали
@@ -139,6 +146,7 @@ Future<void> _markBackgroundCheckDone() async {
 /// держит недолго, а следующий сигнал придёт через интервал.
 Duration _taskLimit(String taskName) {
   if (taskName == _TaskNames.pushWake || taskName == _TaskNames.alarmCheck) return const Duration(minutes: 3);
+  if (taskName == _TaskNames.widgetQueue) return const Duration(minutes: 2);
   if (kIsWeb || !Platform.isIOS) return const Duration(minutes: 9);
   return taskName == _TaskNames.processingSync ? const Duration(minutes: 3) : const Duration(seconds: 27);
 }
@@ -146,6 +154,7 @@ Duration _taskLimit(String taskName) {
 String _taskKind(String taskName) {
   if (taskName == _TaskNames.pushWake) return PushWakeService.androidWakeKind;
   if (taskName == _TaskNames.alarmCheck) return alarmCheckKind;
+  if (taskName == _TaskNames.widgetQueue) return widgetQueueKind;
   if (kIsWeb || !Platform.isIOS) return 'WorkManager';
   return taskName == _TaskNames.processingSync ? 'BGProcessing iOS' : 'BGTask iOS';
 }
@@ -268,6 +277,8 @@ void callbackDispatcher() {
     AppLogger.setTag('фон');
     await AppLogger.init();
     AppLogger.info('WorkManager: $taskName (фоновый изолят)');
+    // Очереди виджетов (Android, 30.11.2026) — только разбор, без проверки почты.
+    if (taskName == _TaskNames.widgetQueue) return _runWidgetQueue();
     // Сигнал сервера (Android, 1.9.x) — отметка для «Последний сигнал» в
     // настройках; проверка — та же, что у плановой задачи.
     if (taskName == _TaskNames.pushWake) {
@@ -346,6 +357,80 @@ void callbackDispatcher() {
       return false;
     }
   });
+}
+
+/// Очереди виджетов Android без приложения в процессе (30.11.2026, задачу
+/// ставит WidgetQueue.kt): встречи и задачи окна «Создать», «Прочитано» и
+/// «В архив», «Выполнено». Раньше виджет запускал ради этого весь движок
+/// приложения, и окно «Создать» вместе с приложением висло (жалоба
+/// 30.11.2026). Здесь — только разбор очередей:
+///  · приложение успело запуститься, пока задача ждала, — разбирает оно;
+///  · идёт фоновая проверка почты — повтор позже (WorkManager): та сама
+///    разберёт очереди в конце, а два изолята не берут одну очередь разом.
+Future<bool> _runWidgetQueue() async {
+  const kind = widgetQueueKind;
+  if (await _askMainToDrainWidgets()) {
+    AppLogger.info('$kind: очереди разбирает приложение');
+    AppLogger.flushNow();
+    return true;
+  }
+  var busy = false;
+  var done = 0;
+  try {
+    await BackgroundJournal.track(kind, () => runInBackgroundContainer((container) async {
+      final db = container.read(databaseProvider);
+      final limit = _taskLimit(_TaskNames.widgetQueue);
+      if (!await acquireBackgroundCheck(db, limit + const Duration(minutes: 1))) {
+        busy = true;
+        return;
+      }
+      try {
+        await () async {
+          // Новое нажатие во время разбора — ещё круг: задачу WorkManager с
+          // KEEP второй раз не ставят, пока идёт эта.
+          for (var round = 0; round < 3; round++) {
+            final n = await container.read(quickCreateProvider).drain() +
+                await container.read(widgetMailActionsProvider).drain();
+            done += n;
+            if (n == 0) break;
+          }
+        }().timeout(limit);
+      } finally {
+        try {
+          await releaseBackgroundCheck(db);
+        } catch (_) {}
+      }
+    }), withState: false, describe: (_) => busy ? 'занято: идёт фоновая проверка' : 'выполнено: $done');
+  } catch (e, stack) {
+    AppLogger.error('$kind: разбор очередей не удался', e, stack);
+    return false;
+  }
+  if (busy) return false; // повтор WorkManager через ~30 с
+  if (done > 0) notifyMainDbChanged(kind);
+  return true;
+}
+
+/// Приложение в этом процессе — попросить его разобрать очереди виджетов;
+/// true — взялось.
+Future<bool> _askMainToDrainWidgets() async {
+  SendPort? main;
+  try {
+    main = IsolateNameServer.lookupPortByName(_mainPortName);
+  } catch (_) {}
+  if (main == null) return false;
+  final inbox = ReceivePort('ogneliss-bg-widgets');
+  try {
+    main.send(<String, Object?>{'widgetQueue': true, 'reply': inbox.sendPort});
+    await inbox.first.timeout(const Duration(seconds: 8));
+    return true;
+  } on TimeoutException {
+    AppLogger.warning('$widgetQueueKind: приложение не ответило — разбор в фоновой задаче');
+    return false;
+  } catch (_) {
+    return false;
+  } finally {
+    inbox.close();
+  }
 }
 
 /// Фоновая задача iOS (1.6.42). Обе проверяют ВСЁ (решение владельца
@@ -650,6 +735,14 @@ class BackgroundService {
       refreshFromDatabase('фоновая задача записала изменения');
       return;
     }
+    // Очереди виджетов (WidgetQueue.kt): приложение запустилось, пока
+    // фоновая задача ждала, — разбирает само.
+    if (msg['widgetQueue'] == true) {
+      final reply = msg['reply'];
+      if (reply is SendPort) reply.send(const <String, Object?>{'ack': true});
+      unawaited(_drainWidgetQueues());
+      return;
+    }
     final reply = msg['reply'];
     if (reply is! SendPort) return;
     reply.send(const <String, Object?>{'ack': true});
@@ -673,6 +766,19 @@ class BackgroundService {
       onError: (Object e) =>
           reply.send(<String, Object?>{'done': true, 'what': 'ошибка: ${cutSafe('$e'.split('\n').first, 120)}'}),
     ));
+  }
+
+  Future<void> _drainWidgetQueues() async {
+    try {
+      await _ref.read(quickCreateProvider).drain();
+    } catch (e) {
+      AppLogger.warning('$widgetQueueKind: $e');
+    }
+    try {
+      await _ref.read(widgetMailActionsProvider).drain();
+    } catch (e) {
+      AppLogger.warning('$widgetQueueKind: почта — $e');
+    }
   }
 
   /// Перечитать открытые списки из базы (08.11.2026): изменения, записанные

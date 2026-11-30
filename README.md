@@ -19,6 +19,12 @@ a tagged commit, with `SHA256SUMS.txt` and build provenance attestations.
 Google Play: https://play.google.com/store/apps/details?id=com.ogneliss.mail
 · iPhone and iPad, open beta on TestFlight: https://testflight.apple.com/join/tpZkBsSz
 
+**Windows:** Windows 10 or 11, 64-bit. Windows 7 and 8 are not supported: the
+app's framework (Flutter, since 3.24) needs system functions that Windows 7
+does not have — the app stops at launch with "The procedure entry point
+GetHostNameW could not be located in the dynamic link library WS2_32.dll" —
+and the email viewer (WebView2) and translation need Windows 10.
+
 ## Principles
 
 - **Open source.** The app, the mail engine and both servers are here, under

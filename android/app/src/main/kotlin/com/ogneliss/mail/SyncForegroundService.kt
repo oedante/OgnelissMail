@@ -185,11 +185,33 @@ class SyncForegroundService : Service() {
             permanent = true
             SyncHeartbeat.schedule(applicationContext)
         } else if (!running) {
-            beginCheck()
+            if (SyncHeartbeat.needsRestore(applicationContext)) restorePush() else beginCheck()
         }
         // Не пересоздавать после убийства процесса: без Flutter-движка сервис
         // ничего не синхронизирует, а уведомление висело бы впустую.
         return START_NOT_STICKY
+    }
+
+    /**
+     * Восстановление push (2.7.10): система закрыла приложение, а ящикам
+     * нужен push. Служба становится постоянной (как при запуске из
+     * приложения), движок приложения поднимается без окна — как при
+     * открытии; приложение само запускает push и проверяет почту. Открыли
+     * приложение позже — окно подключится к этому же движку.
+     */
+    private fun restorePush() {
+        running = true
+        permanent = true
+        SyncHeartbeat.schedule(applicationContext)
+        try {
+            MainActivity.ensureEngine(applicationContext)
+            SyncHeartbeat.note(applicationContext, "система закрывала приложение — push восстановлен")
+        } catch (e: Exception) {
+            SyncHeartbeat.note(applicationContext, "движок приложения не запустился (${e.javaClass.simpleName}) — проверка")
+            running = false
+            permanent = false
+            beginCheck()
+        }
     }
 
     /** Короткая проверка: задача WorkManager под защитой службы. */

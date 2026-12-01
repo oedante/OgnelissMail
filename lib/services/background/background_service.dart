@@ -1097,6 +1097,12 @@ class BackgroundService {
       if (accounts.isNotEmpty || global < 0) {
         await prefs.setInt(
             BackgroundAlarm.minutesKey, BackgroundAlarm.minutesFor(globalInterval: global, accounts: accounts));
+        await prefs.setBool(
+            BackgroundAlarm.pushServiceKey,
+            keepAliveNeeded(
+                keepAliveSetting: _ref.read(settingsProvider).backgroundKeepAlive,
+                globalInterval: global,
+                accounts: accounts));
       }
       final st = await _ref.read(foregroundSyncControllerProvider).applyAlarm();
       if (st == null) return;

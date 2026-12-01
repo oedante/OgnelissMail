@@ -48,6 +48,7 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import dev.fluttercommunity.workmanager.BackgroundWorker
+import io.flutter.embedding.engine.FlutterEngineCache
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -218,9 +219,37 @@ object SyncHeartbeat {
         }
         val (delay, check) = standbyPlan(interval, untilDueMs(context))
         set(context, delay)
-        note(context, if (check) "без службы: проверка" else "без службы: рано — следующий через ${delay / 60_000L} мин")
-        if (check) startCheck(context)
+        // Push нужен, а приложения нет (система закрыла процесс): служба
+        // поднимется и вернёт push, не дожидаясь срока проверки (2.7.10).
+        val restore = needsRestore(context)
+        note(context, when {
+            restore -> "без службы: push нужен, приложения нет — поднимаю службу"
+            check -> "без службы: проверка"
+            else -> "без службы: рано — следующий через ${delay / 60_000L} мин"
+        })
+        if (check || restore) startCheck(context)
     }
+
+    // ── Восстановление push (2.7.10, решение владельца 01.12.2026) ──────
+    // Журнал 01.12.2026: в 02:00 система закрыла приложение, и push (IMAP
+    // IDLE, Ping ActiveSync — они живут в движке приложения) молчал до
+    // 10:49, пока приложение не открыли. Есть ящики «Мгновенно» или «По
+    // расписанию» (флаг пишет Dart, BackgroundService.applyBackgroundAlarm),
+    // а движка приложения нет — будильник или сигнал сервера поднимает
+    // службу, служба — движок приложения без окна (MainActivity.ensureEngine,
+    // как при открытии), и приложение само запускает push.
+    private const val KEY_PUSH = "flutter.bg_push_service"
+
+    /** Есть ящики, которым нужна постоянная служба (push). */
+    fun pushWanted(context: Context): Boolean = try {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_PUSH, false)
+    } catch (e: Exception) {
+        false
+    }
+
+    /** Push нужен, а движка приложения нет — процесс поднят заново без него. */
+    fun needsRestore(context: Context): Boolean =
+        pushWanted(context) && FlutterEngineCache.getInstance().get(MainActivity.ENGINE_ID) == null
 
     // ── Журнал будильника (2.7.10) ──────────────────────────────────────
     // Журнал владельца 01.12.2026: ночью система закрыла приложение, и до

@@ -143,9 +143,12 @@ class AppConstants {
   static bool get firebaseConfigured => [firebaseApiKey, firebaseAppId, firebaseSenderId, firebaseProjectId]
       .every((v) => v.trim().isNotEmpty);
   // normal — обычный приоритет FCM: в глубоком сне сигнал ждёт окна
-  // обслуживания. high — будит сразу, но Google понижает приоритет, если
-  // срочные сообщения не ведут к уведомлению, а сигнал чаще всего пустой.
-  static const pushWakeAndroidPriority = String.fromEnvironment('PUSH_WAKE_ANDROID_PRIORITY', defaultValue: 'normal');
+  // обслуживания (журнал владельца 01.12.2026: ночью — раз в 2 часа).
+  // high — будит сразу, но Google может понизить приоритет, если срочные
+  // сообщения не ведут к уведомлению, а сигнал чаще всего пустой. С 2.7.10
+  // по умолчанию high (решение владельца 01.12.2026); вернуть обычный для
+  // всех — FCM_PRIORITY=normal на сервере сигналов, без новой сборки.
+  static const pushWakeAndroidPriority = String.fromEnvironment('PUSH_WAKE_ANDROID_PRIORITY', defaultValue: 'high');
 
   /// Exchange Online (Microsoft 365): ActiveSync и EWS — на этом узле, вход
   /// только по OAuth (1.6.2).

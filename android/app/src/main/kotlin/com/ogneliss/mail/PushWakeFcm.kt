@@ -186,6 +186,19 @@ object PushWakeFcm {
 
     /** Сигнал пришёл — разовая задача WorkManager с проверкой почты. */
     fun wake(context: Context, high: Boolean) {
+        // Push нужен, а приложения нет (система закрыла процесс) — служба
+        // вернёт push (2.7.10, SyncHeartbeat.needsRestore). Запуск службы из
+        // фона Android 12+ разрешает сигналу высокого приоритета и
+        // приложению без оптимизации батареи; не разрешил — как раньше,
+        // только проверка задачей ниже.
+        if (SyncHeartbeat.needsRestore(context)) {
+            try {
+                SyncForegroundService.startCheck(context)
+                SyncHeartbeat.note(context, "сигнал сервера${if (high) " (high)" else ""}: push нужен, приложения нет — поднимаю службу")
+            } catch (e: Exception) {
+                SyncHeartbeat.note(context, "сигнал сервера: служба не запустилась (${e.javaClass.simpleName})")
+            }
+        }
         val request = OneTimeWorkRequest.Builder(BackgroundWorker::class.java)
             .setInputData(Data.Builder().putString(BackgroundWorker.DART_TASK_KEY, TASK).build())
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())

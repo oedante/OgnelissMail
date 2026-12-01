@@ -1,0 +1,285 @@
+# «Что нового» — 2.7.8 (179), после 2.7.7 (178)
+
+Просьба владельца 01.12.2026: «Подними, пожалуйста, версию до 2.7.8». Шаги
+владельца — `OWNER_STEPS_2.7.8.md`. Ключи, схема базы, `Info.plist`, файлы
+Xcode и серверы не менялись, библиотеки — те же, что в 2.7.7. В манифесте
+Android — один новый приёмник (перерисовка виджетов после полуночи, не
+экспортируется, новых разрешений нет); у виджета «Календарь» — новая
+разметка (вторая колонка).
+
+## Сделано в 2.7.8
+
+- **Виджеты Android: «Создать» больше не подвешивает приложение** (жалоба
+  пользователя 30.11.2026: «при добавлении задачи или встречи с виджета
+  прога виснет начисто, только через пару минут можно зайти»). Когда
+  система выгружала приложение, окно «Создать» виджета запускало его
+  целиком, невидимо, в главном потоке. С Flutter 3.29 код приложения и
+  фоновых проверок работает в этом же потоке — окно и приложение висли.
+  Теперь окно сразу закрывается, а встречу или задачу создаёт приложение,
+  если оно работает, или короткая фоновая задача (как плановые проверки
+  почты: только очередь виджета, без проверки почты). Так же — «Прочитано»
+  и «В архив» в виджете «Почта» и «Выполнено» у задач в «Моём дне» и
+  «Задачах». В журнале фоновой работы такая задача — «виджет».
+- **Виджеты: свой вид для портрета и альбома** (жалоба того же
+  пользователя: «после поворота в альбомный режим пропали плашки с „+“ и
+  задачами на сегодня; при смене даты пропали задачи — пришлось ставить
+  виджет заново»). Виджет получал один вид, рассчитанный по ориентации в
+  момент обновления: обновился, пока телефон лежал боком, — и в портрете
+  оставался низкий «альбомный» вид. Теперь у всех виджетов два вида сразу,
+  телефон сам показывает нужный. После полуночи виджеты перерисовываются
+  сами — «сегодня» сменяется сразу (будильник без пробуждения телефона:
+  сработает, когда включат экран).
+- **Виджет «Календарь» в альбоме — в две колонки** (замечание владельца
+  30.11.2026: «виджеты не оптимизированы» — видно две встречи и «ещё 20»,
+  половина ширины пустует). Когда виджет заметно шире своей высоты:
+  - «Месяц» — сетка слева на всю высоту, встречи выбранного дня справа;
+  - «День» и «Неделя» — встречи двумя колонками, день продолжается в
+    правой с заголовком; полоса недели — во всю ширину;
+  - «Мой день» — разделы, не вошедшие слева, справа;
+  - «+ Встреча» и «+ Задача» — внизу правой колонки.
+- **«Мои аккаунты»** (просьба владельца 30.11.2026) — так теперь называется
+  «Сводка ящиков» (27 языков): в меню, на нижней панели и в выборе
+  начального экрана.
+- **Умные папки на карточках ящиков.** «⋮» у карточки → «Папки на
+  карточке»: вверху — умные папки этого ящика, ниже — папки. Выбранная
+  умная папка — на карточке рядом с «Входящими» и «Вся почта», с числом
+  непрочитанных этого ящика; нажатие открывает её для этого ящика.
+- **Умные папки в меню — плитками, как «Избранное»**: значок с подписью
+  или только значок — кнопкой рядом с выключателем в «Умных папках»,
+  порядок — перетаскиванием там же.
+- Сборка iPhone (`scripts/build_ios.sh`): до выгрузки сверяет версию и
+  номер сборки расширений «Поделиться» и виджетов с приложением —
+  ошибки 90056/90057 при выгрузке больше не будет неожиданностью.
+
+## Кратко (RU / EN)
+
+**RU.** Виджеты Android больше не подвешивают приложение при «+ Встреча» и
+«+ Задача», не теряют кнопки и задачи после поворота экрана и в полночь;
+календарь-виджет в альбоме — в две колонки. «Сводка ящиков» теперь «Мои
+аккаунты», на карточке ящика — умные папки. Умные папки в меню — плитками,
+размер и порядок настраиваются.
+
+**EN.** Android widgets no longer freeze the app on “+ Meeting” and
+“+ Task” and keep their buttons and tasks after rotating the screen and at
+midnight; the calendar widget uses two columns in landscape. “Mailboxes
+overview” is now “My accounts”, with smart folders on mailbox cards. Smart
+folders appear as tiles in the menu, with adjustable size and order.
+
+## Google Play — короткий текст (27 языков)
+
+Самый длинный — 380 знаков (ro; предел — 500).
+
+```
+<ru-RU>
+• Виджеты: «+ Встреча» и «+ Задача» больше не подвешивают приложение
+• Виджеты не теряют кнопки и задачи после поворота экрана и в полночь
+• Виджет календаря в альбомной ориентации — в две колонки
+• «Сводка ящиков» теперь «Мои аккаунты»; на карточке ящика — умные папки
+• Умные папки в меню — плитками: размер и порядок настраиваются
+</ru-RU>
+<en-US>
+• Widgets: “+ Meeting” and “+ Task” no longer freeze the app
+• Widgets keep their buttons and tasks after rotating the screen and at midnight
+• Calendar widget in landscape: two columns
+• “Mailboxes overview” is now “My accounts”, with smart folders on mailbox cards
+• Smart folders in the menu as tiles: choose their size and order
+</en-US>
+<de-DE>
+• Widgets: „+ Termin“ und „+ Aufgabe“ lassen die App nicht mehr hängen
+• Widgets behalten Tasten und Aufgaben nach dem Drehen und um Mitternacht
+• Kalender-Widget im Querformat: zwei Spalten
+• „Postfach-Übersicht“ heißt jetzt „Meine Konten“, mit intelligenten Ordnern auf den Karten
+• Intelligente Ordner im Menü als Kacheln: Größe und Reihenfolge wählbar
+</de-DE>
+<fr-FR>
+• Widgets : « + Réunion » et « + Tâche » ne bloquent plus l’app
+• Les widgets gardent boutons et tâches après rotation de l’écran et à minuit
+• Widget calendrier en paysage : deux colonnes
+• « Aperçu des boîtes » devient « Mes comptes », avec dossiers intelligents sur les cartes
+• Dossiers intelligents en tuiles dans le menu : taille et ordre réglables
+</fr-FR>
+<ar>
+• الأدوات: زرّا «+ اجتماع» و«+ مهمة» لم يعودا يجمّدان التطبيق
+• تحتفظ الأدوات بالأزرار والمهام بعد تدوير الشاشة وعند منتصف الليل
+• أداة التقويم في الوضع الأفقي: عمودان
+• «ملخص صناديق البريد» أصبح «حساباتي» مع المجلدات الذكية على البطاقات
+• المجلدات الذكية في القائمة كبلاطات: الحجم والترتيب قابلان للضبط
+</ar>
+<hu-HU>
+• Widgetek: a „+ Értekezlet” és a „+ Feladat” már nem fagyasztja le az alkalmazást
+• A widgetek elforgatás után és éjfélkor is megtartják a gombokat és a feladatokat
+• Naptár-widget fekvő helyzetben: két oszlop
+• A „Postafiókok áttekintése” mostantól „Saját fiókok”, intelligens mappákkal a kártyákon
+• Intelligens mappák csempékként a menüben: méret és sorrend állítható
+</hu-HU>
+<vi>
+• Tiện ích: nút “+ Cuộc họp” và “+ Tác vụ” không còn làm treo ứng dụng
+• Tiện ích giữ nút và tác vụ sau khi xoay màn hình và lúc nửa đêm
+• Tiện ích lịch ở chế độ ngang: hai cột
+• “Tổng quan hộp thư” nay là “Tài khoản của tôi”, có thư mục thông minh trên thẻ
+• Thư mục thông minh trong menu dạng ô: chỉnh kích thước và thứ tự
+</vi>
+<da-DK>
+• Widgets: “+ Møde” og “+ Opgave” får ikke længere appen til at hænge
+• Widgets beholder knapper og opgaver efter skærmrotation og ved midnat
+• Kalenderwidget i liggende format: to kolonner
+• “Oversigt over postkasser” hedder nu “Mine konti”, med smarte mapper på kortene
+• Smarte mapper som felter i menuen: størrelse og rækkefølge kan vælges
+</da-DK>
+<iw-IL>
+• וידג׳טים: «+ פגישה» ו«+ משימה» כבר לא מקפיאים את האפליקציה
+• הווידג׳טים שומרים על הכפתורים והמשימות אחרי סיבוב המסך ובחצות
+• וידג׳ט לוח השנה במצב רוחב: שתי עמודות
+• «סקירת תיבות דואר» נקראת עכשיו «החשבונות שלי», עם תיקיות חכמות בכרטיסים
+• תיקיות חכמות בתפריט כאריחים: גודל וסדר לבחירה
+</iw-IL>
+<id>
+• Widget: “+ Rapat” dan “+ Tugas” tidak lagi membuat aplikasi macet
+• Widget tetap menampilkan tombol dan tugas setelah layar diputar dan pada tengah malam
+• Widget kalender dalam mode lanskap: dua kolom
+• “Ringkasan kotak surat” kini “Akun saya”, dengan folder pintar di kartu
+• Folder pintar di menu sebagai ubin: ukuran dan urutan bisa diatur
+</id>
+<es-ES>
+• Widgets: «+ Reunión» y «+ Tarea» ya no bloquean la app
+• Los widgets conservan botones y tareas al girar la pantalla y a medianoche
+• Widget de calendario en horizontal: dos columnas
+• «Resumen de buzones» ahora es «Mis cuentas», con carpetas inteligentes en las tarjetas
+• Carpetas inteligentes en el menú como mosaicos: tamaño y orden ajustables
+</es-ES>
+<it-IT>
+• Widget: «+ Riunione» e «+ Attività» non bloccano più l’app
+• I widget mantengono pulsanti e attività dopo la rotazione dello schermo e a mezzanotte
+• Widget calendario in orizzontale: due colonne
+• «Riepilogo caselle» ora è «I miei account», con cartelle smart nelle schede
+• Cartelle smart nel menu come riquadri: dimensione e ordine regolabili
+</it-IT>
+<zh-CN>
+• 小组件：“+ 会议”和“+ 任务”不再导致应用卡住
+• 旋转屏幕后和午夜时，小组件不再丢失按钮和任务
+• 横屏时日历小组件分两栏显示
+• “邮箱概览”改名为“我的账户”，卡片上可显示智能文件夹
+• 菜单中的智能文件夹改为磁贴：可调整大小和顺序
+</zh-CN>
+<ko-KR>
+• 위젯: ‘+ 회의’와 ‘+ 작업’이 더 이상 앱을 멈추게 하지 않음
+• 화면 회전 후와 자정에도 위젯의 버튼과 작업이 사라지지 않음
+• 가로 모드의 캘린더 위젯: 두 열
+• ‘메일함 요약’이 ‘내 계정’으로 바뀌고 카드에 스마트 폴더 표시
+• 메뉴의 스마트 폴더를 타일로: 크기와 순서 설정
+</ko-KR>
+<nl-NL>
+• Widgets: ‘+ Vergadering’ en ‘+ Taak’ laten de app niet meer vastlopen
+• Widgets houden knoppen en taken na het draaien van het scherm en om middernacht
+• Agendawidget liggend: twee kolommen
+• ‘Overzicht postvakken’ heet nu ‘Mijn accounts’, met slimme mappen op de kaarten
+• Slimme mappen als tegels in het menu: grootte en volgorde instelbaar
+</nl-NL>
+<no-NO>
+• Widgeter: «+ Møte» og «+ Oppgave» får ikke lenger appen til å henge
+• Widgeter beholder knapper og oppgaver etter skjermrotasjon og ved midnatt
+• Kalenderwidget i liggende format: to kolonner
+• «Oversikt over postbokser» heter nå «Mine kontoer», med smarte mapper på kortene
+• Smarte mapper som fliser i menyen: størrelse og rekkefølge kan velges
+</no-NO>
+<pl-PL>
+• Widżety: „+ Spotkanie” i „+ Zadanie” nie zawieszają już aplikacji
+• Widżety zachowują przyciski i zadania po obróceniu ekranu i o północy
+• Widżet kalendarza w poziomie: dwie kolumny
+• „Przegląd skrzynek” to teraz „Moje konta”, z inteligentnymi folderami na kartach
+• Inteligentne foldery w menu jako kafelki: rozmiar i kolejność do wyboru
+</pl-PL>
+<pt-BR>
+• Widgets: “+ Reunião” e “+ Tarefa” não travam mais o app
+• Os widgets mantêm botões e tarefas ao girar a tela e à meia-noite
+• Widget do calendário na horizontal: duas colunas
+• “Resumo das caixas” agora é “Minhas contas”, com pastas inteligentes nos cartões
+• Pastas inteligentes no menu como blocos: tamanho e ordem ajustáveis
+</pt-BR>
+<ro>
+• Widgeturi: „+ Întâlnire” și „+ Activitate” nu mai blochează aplicația
+• Widgeturile își păstrează butoanele și activitățile după rotirea ecranului și la miezul nopții
+• Widgetul calendar în modul peisaj: două coloane
+• „Rezumatul căsuțelor” se numește acum „Conturile mele”, cu dosare inteligente pe carduri
+• Dosare inteligente în meniu ca plăci: dimensiune și ordine reglabile
+</ro>
+<sk>
+• Miniaplikácie: „+ Stretnutie“ a „+ Úloha“ už aplikáciu nezasekávajú
+• Miniaplikácie si po otočení obrazovky a o polnoci ponechajú tlačidlá a úlohy
+• Miniaplikácia kalendára na šírku: dva stĺpce
+• „Prehľad schránok“ je teraz „Moje účty“, s inteligentnými priečinkami na kartách
+• Inteligentné priečinky v ponuke ako dlaždice: veľkosť a poradie podľa vás
+</sk>
+<th>
+• วิดเจ็ต: ปุ่ม "+ การประชุม" และ "+ งาน" ไม่ทำให้แอปค้างอีกต่อไป
+• วิดเจ็ตไม่ทำปุ่มและงานหายหลังหมุนหน้าจอและตอนเที่ยงคืน
+• วิดเจ็ตปฏิทินแนวนอน: สองคอลัมน์
+• "ภาพรวมกล่องจดหมาย" เปลี่ยนเป็น "บัญชีของฉัน" พร้อมโฟลเดอร์อัจฉริยะบนการ์ด
+• โฟลเดอร์อัจฉริยะในเมนูเป็นไทล์: ปรับขนาดและลำดับได้
+</th>
+<tr-TR>
+• Widget'lar: “+ Toplantı” ve “+ Görev” artık uygulamayı dondurmuyor
+• Widget'lar ekran döndürüldükten sonra ve gece yarısı düğmeleri ve görevleri korur
+• Yatay modda takvim widget'ı: iki sütun
+• “Posta kutularına genel bakış” artık “Hesaplarım”, kartlarda akıllı klasörlerle
+• Menüde akıllı klasörler kutucuk olarak: boyut ve sıra ayarlanabilir
+</tr-TR>
+<fi-FI>
+• Widgetit: ”+ Kokous” ja ”+ Tehtävä” eivät enää jumita sovellusta
+• Widgetit säilyttävät painikkeet ja tehtävät näytön kääntämisen jälkeen ja keskiyöllä
+• Kalenteriwidget vaakasuunnassa: kaksi saraketta
+• ”Postilaatikoiden yhteenveto” on nyt ”Omat tilit”, korteissa älykansiot
+• Älykansiot valikossa ruutuina: koko ja järjestys valittavissa
+</fi-FI>
+<hi-IN>
+• विजेट: "+ मीटिंग" और "+ कार्य" अब ऐप को अटकाते नहीं
+• स्क्रीन घुमाने के बाद और आधी रात को विजेट के बटन और कार्य नहीं खोते
+• लैंडस्केप में कैलेंडर विजेट: दो कॉलम
+• "मेलबॉक्स सारांश" अब "मेरे खाते" है, कार्ड पर स्मार्ट फ़ोल्डर के साथ
+• मेनू में स्मार्ट फ़ोल्डर टाइल के रूप में: आकार और क्रम चुनें
+</hi-IN>
+<cs-CZ>
+• Widgety: „+ Schůzka“ a „+ Úkol“ už aplikaci nezaseknou
+• Widgety si po otočení obrazovky a o půlnoci ponechají tlačítka a úkoly
+• Widget kalendáře na šířku: dva sloupce
+• „Přehled schránek“ je nyní „Moje účty“, s chytrými složkami na kartách
+• Chytré složky v nabídce jako dlaždice: velikost a pořadí podle vás
+</cs-CZ>
+<sv-SE>
+• Widgetar: ”+ Möte” och ”+ Uppgift” får inte längre appen att hänga sig
+• Widgetar behåller knappar och uppgifter efter skärmrotation och vid midnatt
+• Kalenderwidget i liggande läge: två kolumner
+• ”Översikt över inkorgar” heter nu ”Mina konton”, med smarta mappar på korten
+• Smarta mappar som rutor i menyn: storlek och ordning kan väljas
+</sv-SE>
+<ja-JP>
+• ウィジェット：「+ 会議」「+ タスク」でアプリが固まらなくなりました
+• 画面の回転後や深夜0時にも、ウィジェットのボタンとタスクが消えません
+• 横向きのカレンダーウィジェット：2列表示
+• 「メールボックス一覧」は「マイアカウント」に。カードにスマートフォルダを表示
+• メニューのスマートフォルダをタイル表示：サイズと順序を設定可能
+</ja-JP>
+```
+
+## App Store — iPhone, iPad и Mac (ru, en, de, fr)
+
+Без пунктов о виджетах: исправления — у виджетов Android.
+
+```
+<ru-RU>
+• «Сводка ящиков» теперь «Мои аккаунты»; на карточке ящика — умные папки
+• Умные папки в меню — плитками: размер и порядок настраиваются
+</ru-RU>
+<en-US>
+• “Mailboxes overview” is now “My accounts”, with smart folders on mailbox cards
+• Smart folders in the menu as tiles: choose their size and order
+</en-US>
+<de-DE>
+• „Postfach-Übersicht“ heißt jetzt „Meine Konten“, mit intelligenten Ordnern auf den Karten
+• Intelligente Ordner im Menü als Kacheln: Größe und Reihenfolge wählbar
+</de-DE>
+<fr-FR>
+• « Aperçu des boîtes » devient « Mes comptes », avec dossiers intelligents sur les cartes
+• Dossiers intelligents en tuiles dans le menu : taille et ordre réglables
+</fr-FR>
+```

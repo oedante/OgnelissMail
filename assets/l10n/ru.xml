@@ -4515,6 +4515,7 @@
     <string name="feedFolderNamesOwnDesc">Входящие, Отправленные, Черновики и другие стандартные — значками</string>
     <string name="feedFolderNamesNone">Без названий — значки</string>
     <string name="feedFolderNamesNoneDesc">Своя папка — значок папки, вложенная — значок вложенной папки</string>
+    <string name="showAllN">Показать всех ({n})</string>
     <string name="categoriesStandard">Стандартные (цвета)</string>
     <string name="categoriesOgneliss">Категории Ogneliss</string>
     <string name="smartFoldersManage">Настроить умные папки</string>

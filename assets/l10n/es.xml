@@ -4473,6 +4473,7 @@
     <string name="feedFolderNamesOwnDesc">Recibidos, Enviados, Borradores y otras carpetas estándar como iconos</string>
     <string name="feedFolderNamesNone">Sin nombres, solo iconos</string>
     <string name="feedFolderNamesNoneDesc">Carpeta propia: icono de carpeta; subcarpeta: icono de subcarpeta</string>
+    <string name="showAllN">Mostrar todos ({n})</string>
     <string name="categoriesStandard">Estándar (colores)</string>
     <string name="categoriesOgneliss">Categorías de Ogneliss</string>
     <string name="smartFoldersManage">Gestionar carpetas inteligentes</string>

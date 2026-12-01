@@ -4473,6 +4473,7 @@
     <string name="feedFolderNamesOwnDesc">Inkorg, Skickat, Utkast och andra standardmappar som ikoner</string>
     <string name="feedFolderNamesNone">Inga namn, bara ikoner</string>
     <string name="feedFolderNamesNoneDesc">Egen mapp: mappikon; undermapp: undermappikon</string>
+    <string name="showAllN">Visa alla ({n})</string>
     <string name="categoriesStandard">Standard (färger)</string>
     <string name="categoriesOgneliss">Ogneliss-kategorier</string>
     <string name="smartFoldersManage">Hantera smarta mappar</string>

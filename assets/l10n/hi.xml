@@ -4473,6 +4473,7 @@
     <string name="feedFolderNamesOwnDesc">इनबॉक्स, भेजे गए, ड्राफ़्ट और अन्य मानक फ़ोल्डर आइकन के रूप में</string>
     <string name="feedFolderNamesNone">नाम नहीं, केवल आइकन</string>
     <string name="feedFolderNamesNoneDesc">अपना फ़ोल्डर: फ़ोल्डर आइकन; सबफ़ोल्डर: सबफ़ोल्डर आइकन</string>
+    <string name="showAllN">सभी दिखाएँ ({n})</string>
     <string name="categoriesStandard">मानक (रंग)</string>
     <string name="categoriesOgneliss">Ogneliss श्रेणियाँ</string>
     <string name="smartFoldersManage">स्मार्ट फ़ोल्डर प्रबंधित करें</string>

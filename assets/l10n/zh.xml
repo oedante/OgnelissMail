@@ -4452,6 +4452,7 @@
     <string name="feedFolderNamesOwnDesc">收件箱、已发送、草稿等标准文件夹显示为图标</string>
     <string name="feedFolderNamesNone">不显示名称，仅图标</string>
     <string name="feedFolderNamesNoneDesc">自建文件夹显示文件夹图标，子文件夹显示子文件夹图标</string>
+    <string name="showAllN">显示全部（{n}）</string>
     <string name="categoriesStandard">标准（颜色）</string>
     <string name="categoriesOgneliss">Ogneliss 类别</string>
     <string name="smartFoldersManage">管理智能文件夹</string>

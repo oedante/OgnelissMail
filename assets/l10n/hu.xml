@@ -4473,6 +4473,7 @@
     <string name="feedFolderNamesOwnDesc">Beérkezett, Elküldött, Piszkozatok és más szabványos mappák ikonként</string>
     <string name="feedFolderNamesNone">Nevek nélkül, csak ikonok</string>
     <string name="feedFolderNamesNoneDesc">Saját mappa: mappaikon; almappa: almappaikon</string>
+    <string name="showAllN">Összes megjelenítése ({n})</string>
     <string name="categoriesStandard">Szabványos (színek)</string>
     <string name="categoriesOgneliss">Ogneliss-kategóriák</string>
     <string name="smartFoldersManage">Intelligens mappák kezelése</string>

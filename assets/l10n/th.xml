@@ -4452,6 +4452,7 @@
     <string name="feedFolderNamesOwnDesc">กล่องจดหมายเข้า ส่งแล้ว ฉบับร่าง และโฟลเดอร์มาตรฐานอื่นๆ แสดงเป็นไอคอน</string>
     <string name="feedFolderNamesNone">ไม่แสดงชื่อ แสดงเฉพาะไอคอน</string>
     <string name="feedFolderNamesNoneDesc">โฟลเดอร์ของคุณ: ไอคอนโฟลเดอร์ โฟลเดอร์ย่อย: ไอคอนโฟลเดอร์ย่อย</string>
+    <string name="showAllN">แสดงทั้งหมด ({n})</string>
     <string name="categoriesStandard">มาตรฐาน (สี)</string>
     <string name="categoriesOgneliss">หมวดหมู่ Ogneliss</string>
     <string name="smartFoldersManage">จัดการโฟลเดอร์อัจฉริยะ</string>

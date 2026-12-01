@@ -4557,6 +4557,7 @@
     <string name="feedFolderNamesOwnDesc">الوارد والمرسل والمسودات وغيرها من المجلدات القياسية كرموز</string>
     <string name="feedFolderNamesNone">بلا أسماء، رموز فقط</string>
     <string name="feedFolderNamesNoneDesc">مجلدك: رمز مجلد؛ المجلد الفرعي: رمز مجلد فرعي</string>
+    <string name="showAllN">عرض الكل ({n})</string>
     <string name="categoriesStandard">قياسية (ألوان)</string>
     <string name="categoriesOgneliss">فئات Ogneliss</string>
     <string name="smartFoldersManage">إدارة المجلدات الذكية</string>

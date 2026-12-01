@@ -4473,6 +4473,7 @@
     <string name="feedFolderNamesOwnDesc">Entrada, Enviados, Rascunhos e outras pastas padrão como ícones</string>
     <string name="feedFolderNamesNone">Sem nomes, só ícones</string>
     <string name="feedFolderNamesNoneDesc">Pasta própria: ícone de pasta; subpasta: ícone de subpasta</string>
+    <string name="showAllN">Mostrar todos ({n})</string>
     <string name="categoriesStandard">Padrão (cores)</string>
     <string name="categoriesOgneliss">Categorias do Ogneliss</string>
     <string name="smartFoldersManage">Gerenciar pastas inteligentes</string>

@@ -4452,6 +4452,7 @@
     <string name="feedFolderNamesOwnDesc">受信トレイ、送信済み、下書きなどの標準フォルダーはアイコンで表示</string>
     <string name="feedFolderNamesNone">名前なし（アイコンのみ）</string>
     <string name="feedFolderNamesNoneDesc">自分のフォルダーはフォルダーアイコン、サブフォルダーはサブフォルダーアイコン</string>
+    <string name="showAllN">すべて表示（{n}）</string>
     <string name="categoriesStandard">標準（色）</string>
     <string name="categoriesOgneliss">Ogneliss の分類</string>
     <string name="smartFoldersManage">スマートフォルダを管理</string>

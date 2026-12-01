@@ -4473,6 +4473,7 @@
     <string name="feedFolderNamesOwnDesc">Posta in arrivo, Inviata, Bozze e altre cartelle standard come icone</string>
     <string name="feedFolderNamesNone">Senza nomi, solo icone</string>
     <string name="feedFolderNamesNoneDesc">Cartella personale: icona cartella; sottocartella: icona sottocartella</string>
+    <string name="showAllN">Mostra tutti ({n})</string>
     <string name="categoriesStandard">Standard (colori)</string>
     <string name="categoriesOgneliss">Categorie Ogneliss</string>
     <string name="smartFoldersManage">Gestisci cartelle smart</string>

@@ -4473,6 +4473,7 @@
     <string name="feedFolderNamesOwnDesc">Innboks, Sendt, Utkast og andre standardmapper som ikoner</string>
     <string name="feedFolderNamesNone">Ingen navn, bare ikoner</string>
     <string name="feedFolderNamesNoneDesc">Egen mappe: mappeikon; undermappe: undermappeikon</string>
+    <string name="showAllN">Vis alle ({n})</string>
     <string name="categoriesStandard">Standard (farger)</string>
     <string name="categoriesOgneliss">Ogneliss-kategorier</string>
     <string name="smartFoldersManage">Administrer smarte mapper</string>

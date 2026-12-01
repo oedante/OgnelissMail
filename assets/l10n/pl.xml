@@ -4515,6 +4515,7 @@
     <string name="feedFolderNamesOwnDesc">Odebrane, Wysłane, Wersje robocze i inne foldery standardowe jako ikony</string>
     <string name="feedFolderNamesNone">Bez nazw, tylko ikony</string>
     <string name="feedFolderNamesNoneDesc">Własny folder: ikona folderu; podfolder: ikona podfolderu</string>
+    <string name="showAllN">Pokaż wszystkich ({n})</string>
     <string name="categoriesStandard">Standardowe (kolory)</string>
     <string name="categoriesOgneliss">Kategorie Ogneliss</string>
     <string name="smartFoldersManage">Zarządzaj inteligentnymi folderami</string>

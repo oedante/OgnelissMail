@@ -4473,6 +4473,7 @@
     <string name="feedFolderNamesOwnDesc">Réception, Envoyés, Brouillons et autres dossiers standard en icônes</string>
     <string name="feedFolderNamesNone">Sans noms, icônes uniquement</string>
     <string name="feedFolderNamesNoneDesc">Dossier personnel : icône de dossier ; sous-dossier : icône de sous-dossier</string>
+    <string name="showAllN">Tout afficher ({n})</string>
     <string name="categoriesStandard">Standard (couleurs)</string>
     <string name="categoriesOgneliss">Catégories Ogneliss</string>
     <string name="smartFoldersManage">Gérer les dossiers intelligents</string>

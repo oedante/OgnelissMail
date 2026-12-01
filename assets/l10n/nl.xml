@@ -4473,6 +4473,7 @@
     <string name="feedFolderNamesOwnDesc">Postvak IN, Verzonden, Concepten en andere standaardmappen als pictogram</string>
     <string name="feedFolderNamesNone">Geen namen, alleen pictogrammen</string>
     <string name="feedFolderNamesNoneDesc">Eigen map: mappictogram; submap: submappictogram</string>
+    <string name="showAllN">Alles tonen ({n})</string>
     <string name="categoriesStandard">Standaard (kleuren)</string>
     <string name="categoriesOgneliss">Ogneliss-categorieën</string>
     <string name="smartFoldersManage">Slimme mappen beheren</string>

@@ -4494,6 +4494,7 @@
     <string name="feedFolderNamesOwnDesc">Doručená pošta, Odeslaná, Koncepty a další standardní složky jako ikony</string>
     <string name="feedFolderNamesNone">Bez názvů, jen ikony</string>
     <string name="feedFolderNamesNoneDesc">Vlastní složka: ikona složky; podsložka: ikona podsložky</string>
+    <string name="showAllN">Zobrazit všechny ({n})</string>
     <string name="categoriesStandard">Standardní (barvy)</string>
     <string name="categoriesOgneliss">Kategorie Ogneliss</string>
     <string name="smartFoldersManage">Spravovat chytré složky</string>

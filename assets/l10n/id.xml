@@ -4452,6 +4452,7 @@
     <string name="feedFolderNamesOwnDesc">Kotak Masuk, Terkirim, Draf, dan folder standar lain sebagai ikon</string>
     <string name="feedFolderNamesNone">Tanpa nama, hanya ikon</string>
     <string name="feedFolderNamesNoneDesc">Folder sendiri: ikon folder; subfolder: ikon subfolder</string>
+    <string name="showAllN">Tampilkan semua ({n})</string>
     <string name="categoriesStandard">Standar (warna)</string>
     <string name="categoriesOgneliss">Kategori Ogneliss</string>
     <string name="smartFoldersManage">Kelola folder pintar</string>

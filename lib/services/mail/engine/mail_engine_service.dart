@@ -27,6 +27,8 @@ import '../../../data/database/app_database.dart';
 import '../../../features/compose/providers/attachment_limit_provider.dart';
 import '../../../core/network/corporate_http_client.dart';
 import '../../../core/network/connectivity_service.dart' show connectivityServiceProvider;
+import '../../../core/security/mail_body_processor.dart' show MailBodyProcessor;
+import '../own_addresses.dart' show OwnAddresses;
 import '../../../core/security/secure_storage_service.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../data/models/account_model.dart';
@@ -49,6 +51,7 @@ import '../oauth/oauth_service.dart' show OAuthService;
 import '../imap/imap_service.dart';
 import '../../calendar/eas_recurrence.dart';
 import '../../calendar/itip_reply.dart';
+import '../attachment_cache_service.dart' show attachmentCacheProvider;
 import '../../../data/providers/database_provider.dart';
 import '../../security/remote_wipe_service.dart';
 import '../../security/eas_policy_store.dart';
@@ -849,7 +852,10 @@ class MailEngineService {
       // перечитывается целиком, и окно развёртки сдвигается.
       final fullKey = 'calfull_${account.id}_${f.id}';
       final last = DateTime.tryParse(_prefs.getString(fullKey) ?? '');
-      final forced = _prefs.getBool('calfull_req_${account.id}') ?? false;
+      // Один раз после обновления (01.12.2026) — целиком: у встреч, уже
+      // загруженных раньше, появляются файлы и описание с оформлением.
+      final forced = (_prefs.getBool('calfull_req_${account.id}') ?? false) ||
+          !(_prefs.getBool('cal_files_html_v1_${account.id}') ?? false);
       if (forced || last == null || now.difference(last).inDays >= 7) {
         await _prefs.remove(_tokKey(account.id, f.id, 'pim_Calendar'));
         if (engine is me.EasEngine) engine.resetPimSyncKey(f.id);
@@ -879,12 +885,29 @@ class MailEngineService {
         // Место встречи: до AS 16 — Calendar:Location, в AS 16 —
         // AirSyncBase:Location/DisplayName.
         final location = it.f('Location') ?? it.f('Location.DisplayName');
+        // Описание — HTML (01.12.2026): с оформлением для экрана встречи,
+        // без него — для поиска, виджетов и правки.
+        final body = it.f('Body.Data') ?? it.f('Data');
+        final bodyHtml = body != null && it.f('Body.Type') == '2' ? body : null;
+        final description = bodyHtml != null ? MailBodyProcessor.htmlToPlain(bodyHtml).trim() : body;
+        // Свой ответ (Calendar:ResponseType: 2 — под вопросом, 3 — принято,
+        // 4 — отклонено). Attendee_Status участника Exchange присылает только
+        // организатору — у участника встреча оставалась «без ответа».
+        final own = it.f('ResponseType');
+        final ownResponse = const {'2', '3', '4'}.contains(own) ? EventAttendee.responseFromEas(own) : 0;
+        final files = [
+          for (final a in it.attachments)
+            if (!a.isInline)
+              EventFile(id: a.serverFileReference ?? a.id, name: a.name, size: a.size ?? 0, contentType: a.contentType),
+        ];
         CalendarEventModel make(String id, DateTime s, DateTime e, Map<String, String> o) =>
             CalendarEventModel(
               id: id,
               accountId: account.id,
               title: o['Subject'] ?? it.f('Subject') ?? '(без темы)',
-              description: it.f('Body.Data') ?? it.f('Data'),
+              description: (description ?? '').isEmpty ? null : description,
+              descriptionHtml: bodyHtml,
+              attachments: files,
               location: o['Location'] ?? location,
               startTime: s,
               endTime: e,
@@ -897,7 +920,9 @@ class MailEngineService {
                 for (final a in it.attendees)
                   if ((a['Email'] ?? '').isNotEmpty)
                     EventAttendee(email: a['Email']!, displayName: a['Name'], isRequired: a['Type'] != '2',
-                        response: EventAttendee.responseFromEas(a['Status'])),
+                        response: ownResponse != 0 && OwnAddresses.isMine(account, a['Email']!)
+                            ? ownResponse
+                            : EventAttendee.responseFromEas(a['Status'])),
               ],
               // Calendar:Reminder — минуты до начала; нет элемента — без напоминания.
               reminders: [
@@ -929,6 +954,7 @@ class MailEngineService {
       }
     }
     await _prefs.remove('calfull_req_${account.id}');
+    await _prefs.setBool('cal_files_html_v1_${account.id}', true);
     // Порция не уместилась (MoreAvailable) — список неполный, удалять нельзя.
     if (allFull && !(engine is me.EasEngine && engine.lastPimMoreAvailable)) {
       _calendarFull[account.id] = (from: windowStart, to: windowEnd);
@@ -2603,11 +2629,71 @@ class MailEngineService {
     String? mailSubject,
     String? mailBody,
   }) async {
+    final r = await _respondToMeeting(account,
+        itemId: itemId,
+        response: response,
+        folderId: folderId,
+        send: send,
+        comment: comment,
+        proposedStart: proposedStart,
+        proposedEnd: proposedEnd,
+        meeting: meeting,
+        title: title,
+        mailSubject: mailSubject,
+        mailBody: mailBody);
+    if (r.ok) await rememberEventResponse(account, title: title, start: meeting?.start, response: response);
+    return r;
+  }
+
+  /// Ответили на приглашение из письма — тот же ответ у встречи в календаре
+  /// (01.12.2026: экран встречи писал «Вы ещё не ответили», хотя ответ
+  /// ушёл). Ключ — как у экрана встречи; встреча — та же тема и начало.
+  Future<void> rememberEventResponse(AccountModel account,
+      {required String? title, required DateTime? start, required String response}) async {
+    final ref = _ref;
+    if (ref == null || start == null) return;
+    try {
+      final db = ref.read(databaseProvider);
+      final t = (title ?? '').trim().toLowerCase();
+      final rows = await (db.select(db.calendarEvents)
+            ..where((e) =>
+                e.accountId.equals(account.id) &
+                e.startTime.isBetweenValues(
+                    start.subtract(const Duration(minutes: 1)), start.add(const Duration(minutes: 1)))))
+          .get();
+      for (final r in rows) {
+        final rt = r.title.trim().toLowerCase();
+        if (t.isNotEmpty && rt.isNotEmpty && t != rt && !t.endsWith(rt)) continue;
+        final master = isOccurrenceId(r.id) ? r.id.substring(0, r.id.indexOf('#')) : r.id;
+        await _prefs.setString('evt_resp:${account.id}:$master', response);
+      }
+    } catch (e) {
+      AppLogger.debug('Ответ на приглашение — у встречи не запомнен: $e');
+    }
+  }
+
+  Future<({bool ok, bool sent, bool proposed})> _respondToMeeting(
+    AccountModel account, {
+    required String itemId,
+    required String response,
+    String? folderId,
+    bool send = true,
+    String? comment,
+    DateTime? proposedStart,
+    DateTime? proposedEnd,
+    EmailMeeting? meeting,
+    String? title,
+    String? mailSubject,
+    String? mailBody,
+  }) async {
     const fail = (ok: false, sent: false, proposed: false);
     if (response == 'accept') {
       proposedStart = null;
       proposedEnd = null;
     }
+    // Файлы приглашения — в кэш до ответа: после него Exchange переносит
+    // приглашение в «Удалённые», и ссылка на вложение уже не работает.
+    await keepInviteAttachments(account, itemId);
     if (_ewsPrimary(account)) {
       final r = await _ews.respondToMeeting(account,
           itemId: itemId,
@@ -2676,6 +2762,89 @@ class MailEngineService {
       }
     }
     return fail;
+  }
+
+  /// Файлы письма-приглашения — в кэш вложений перед ответом на встречу
+  /// (01.12.2026, журнал владельца 11:07): после «Принять» Exchange переносит
+  /// приглашение в «Удалённые», и вложение по прежней ссылке не находится
+  /// (ActiveSync ItemOperations Status 6, «Вложения нет на сервере»). Уже
+  /// скачанные пропускаются; не больше [maxBytes] на файл (размер
+  /// известен заранее) и [budget] на всё — ответ не ждёт долго; сбой — только
+  /// в журнал, ответ уходит всё равно.
+  Future<int> keepInviteAttachments(AccountModel account, String emailId,
+      {int maxBytes = 25 << 20, Duration budget = const Duration(seconds: 30)}) async {
+    final ref = _ref;
+    if (ref == null || !(account.usesEas || _isEws(account))) return 0;
+    var kept = 0;
+    try {
+      final row = await ref.read(databaseProvider).getEmailById(emailId, accountId: account.id);
+      final raw = row?.attachmentsJson;
+      if (raw == null || raw.isEmpty) return 0;
+      final atts = [
+        for (final m in (jsonDecode(raw) as List).whereType<Map<String, dynamic>>()) EmailAttachment.fromMap(m),
+      ].where((a) => !a.isInline && a.size <= maxBytes).toList();
+      if (atts.isEmpty) return 0;
+      final cache = ref.read(attachmentCacheProvider);
+      final deadline = DateTime.now().add(budget);
+      for (final a in atts) {
+        final left = deadline.difference(DateTime.now());
+        if (left <= Duration.zero) break;
+        final key = attachmentCacheKey(account.id, emailId, a.id);
+        if (await cache.get(key) != null) continue;
+        final bytes = await getAttachmentBytes(account, a.id, emailId: emailId).timeout(left);
+        await cache.put(key, a.name, bytes);
+        kept++;
+      }
+      if (kept > 0) AppLogger.info('Приглашение: файлов сохранено до ответа — $kept');
+    } catch (e) {
+      AppLogger.warning('Приглашение: файлы до ответа не сохранены — $e');
+    }
+    return kept;
+  }
+
+  /// Файл встречи по ссылке сервера ([EventFile.id], 01.12.2026): у
+  /// ActiveSync — ItemOperations по FileReference. Пропала связь — ждёт
+  /// сети, как вложения писем.
+  Future<Uint8List> getEventFileBytes(AccountModel account, String fileId) async {
+    for (var attempt = 0;; attempt++) {
+      try {
+        if (!account.usesEas) throw UnsupportedError('Файлы встреч — только ActiveSync');
+        final eas = await _easEngine(account);
+        if (eas == null) throw StateError('EAS: ящик недоступен');
+        return await eas.fetchAttachment(fileId);
+      } catch (e) {
+        if (attempt >= attachmentRetries || !isNetworkFailure(e)) rethrow;
+        AppLogger.info('Файл встречи ${account.email}: связь пропала ($e) — повтор, когда сеть вернётся');
+        await _waitForNetwork(attempt);
+      }
+    }
+  }
+
+  /// Файл приглашения, которого уже нет на сервере (после ответа Exchange
+  /// убрал приглашение в «Удалённые»), — у встречи в календаре: та же тема
+  /// и начало, файл с тем же именем (01.12.2026). null — не нашёлся.
+  Future<Uint8List?> inviteFileFromCalendar(AccountModel account, EmailModel email, String fileName) async {
+    final ref = _ref;
+    final start = email.meeting?.start;
+    if (ref == null || start == null || !account.usesEas) return null;
+    final db = ref.read(databaseProvider);
+    final subj = email.subject.trim().toLowerCase();
+    final rows = await (db.select(db.calendarEvents)
+          ..where((t) =>
+              t.accountId.equals(account.id) &
+              t.attachmentsJson.isNotNull() &
+              t.startTime.isBetweenValues(
+                  start.subtract(const Duration(minutes: 1)), start.add(const Duration(minutes: 1)))))
+        .get();
+    for (final r in rows) {
+      final t = r.title.trim().toLowerCase();
+      if (r.linkedEmailId != email.id && !(t.isNotEmpty && (subj == t || subj.endsWith(t)))) continue;
+      final f = EventFile.decode(r.attachmentsJson).where((f) => f.name == fileName).firstOrNull;
+      if (f == null) continue;
+      AppLogger.info('Приглашение: файла нет на сервере — берём у встречи в календаре');
+      return getEventFileBytes(account, f.id);
+    }
+    return null;
   }
 
   /// Уведомление о прочтении — только EWS.

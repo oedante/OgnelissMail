@@ -46,6 +46,13 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../core/utils/avatar_colors.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
 import '../../../widgets/common/quick_long_press.dart' show secondaryAsHold;
+import '../../../core/logging/app_logger.dart';
+import 'dart:async';
+import '../../mail/screens/attachment_preview_screen.dart' show openAttachment, PreviewItem;
+import '../../../widgets/common/simple_html_text.dart';
+import '../../../services/security/tracker_blocker.dart' show trackerBlockerProvider;
+import '../../../services/mail/attachment_cache_service.dart' show attachmentCacheProvider;
+import '../../../data/models/calendar_event_model.dart' show EventFile;
 
 /// Событие по (id, аккаунт) — поток: правка или синхронизация обновляют экран.
 final eventByIdProvider =
@@ -362,8 +369,11 @@ class _EventDetails extends ConsumerWidget {
                 },
               ),
             ),
-            // Фото 36 + 12 — разделители с линии имён.
-            SettingsGroup(dividerIndent: Space.l + 36 + Space.m, children: [
+            // Фото 36 + 12 — разделители с линии имён. Длинный список
+            // (собрание на 40 человек) — свёрнут: первые пять и «Показать
+            // всех» (01.12.2026, просьба владельца: «до текста приглашения
+            // приходится долго листать»).
+            _PeopleGroup(dividerIndent: Space.l + 36 + Space.m, children: [
             if ((e.organizerEmail ?? '').isNotEmpty)
               _Person(
                 email: e.organizerEmail!,
@@ -403,16 +413,31 @@ class _EventDetails extends ConsumerWidget {
           // К встрече: письма по теме с участниками и вложения из них.
           _PrepSection(event: e),
 
-          // Описание
-          if ((e.description ?? '').trim().isNotEmpty) ...[
+          // Файлы встречи (01.12.2026): приглашение после ответа Exchange
+          // убирает в «Удалённые», файлы остаются здесь.
+          if (EventFile.decode(e.attachmentsJson).isNotEmpty) _EventFilesSection(event: e, account: account),
+
+          // Описание: с оформлением (ссылки, цвета, картинки — 01.12.2026),
+          // если сервер прислал HTML, иначе текстом.
+          if ((e.descriptionHtml ?? '').trim().isNotEmpty || (e.description ?? '').trim().isNotEmpty) ...[
             SettingsSectionTitle(l10n.tr('description')),
             SettingsGroup(children: [
               Padding(
                 padding: const EdgeInsets.all(Space.l),
-                child: SelectableText(
-                  _plain(e.description!),
-                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
-                ),
+                child: (e.descriptionHtml ?? '').trim().isNotEmpty
+                    ? SimpleHtmlText(
+                        html: e.descriptionHtml!,
+                        style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+                        loadImages: () {
+                          final t = ref.watch(trackerBlockerProvider);
+                          return !(t.isEnabled && t.blockExternalImages);
+                        }(),
+                        onLink: (url) => _openLink(context, url, account),
+                      )
+                    : SelectableText(
+                        _plain(e.description!),
+                        style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+                      ),
               ),
             ]),
           ],
@@ -491,6 +516,20 @@ class _EventDetails extends ConsumerWidget {
         3 => l10n.tr('outOfOfficeStatus'),
         _ => l10n.tr('busyStatus'),
       };
+
+  /// Ссылка из описания: почта — в «Написать», остальное — в браузере.
+  static void _openLink(BuildContext context, String url, AccountModel? account) {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return;
+    if (uri.scheme.toLowerCase() == 'mailto') {
+      context.push(Uri(path: '/compose', queryParameters: {
+        'to': uri.path,
+        if (account != null) 'accountId': account.id,
+      }).toString());
+      return;
+    }
+    unawaited(_launch(url));
+  }
 
   static Future<void> _launch(String url) async {
     final uri = Uri.tryParse(url);
@@ -915,21 +954,26 @@ class _MyResponseState extends ConsumerState<_MyResponse> {
     final series = MailEngineService.isOccurrenceId(widget.event.id) || widget.event.recurrence != 0;
     Widget btn(IconData icon, String r, Color color) {
       final on = cur == r;
+      const pad = EdgeInsets.symmetric(horizontal: Space.s);
       final style = on
-          ? FilledButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white)
-          : OutlinedButton.styleFrom(foregroundColor: color, side: BorderSide(color: color));
+          ? FilledButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white, padding: pad)
+          : OutlinedButton.styleFrom(foregroundColor: color, side: BorderSide(color: color), padding: pad);
       final child = Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 16),
         const SizedBox(width: 6),
-        Flexible(child: Text(_label(l10n, r), overflow: TextOverflow.ellipsis)),
+        Flexible(child: Text(_label(l10n, r), overflow: TextOverflow.ellipsis, maxLines: 1)),
       ]);
       return on
           ? FilledButton(style: style, onPressed: _busy ? null : () => _choose(r), child: child)
           : OutlinedButton(style: style, onPressed: _busy ? null : () => _choose(r), child: child);
     }
 
+    // Во всю ширину карточки, три кнопки в ряд (01.12.2026, замечание
+    // владельца «кнопки смещены»: раньше блок был сдвинут под текст строки
+    // выше, и «Отклонить» уходила на вторую строку). Не помещаются (крупный
+    // шрифт) — столбиком.
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.l + Sizes.icon + Space.l, Space.m, Space.l, Space.m),
+      padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.m),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(
           cur == null
@@ -951,11 +995,28 @@ class _MyResponseState extends ConsumerState<_MyResponse> {
             child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
           )
         else
-          Wrap(spacing: Space.s, runSpacing: Space.xs, children: [
-            btn(AppIcons.check, 'accept', AppColors.successGreen),
-            btn(AppIcons.help, 'tentative', AppColors.accentOrange),
-            btn(AppIcons.close, 'decline', AppColors.errorRed),
-          ]),
+          LayoutBuilder(builder: (context, box) {
+            final buttons = [
+              btn(AppIcons.check, 'accept', AppColors.successGreen),
+              btn(AppIcons.help, 'tentative', AppColors.accentOrange),
+              btn(AppIcons.close, 'decline', AppColors.errorRed),
+            ];
+            final row = box.maxWidth >= MediaQuery.textScalerOf(context).scale(3 * 104 + 2 * Space.s);
+            if (row) {
+              return Row(children: [
+                for (var i = 0; i < buttons.length; i++) ...[
+                  if (i > 0) const SizedBox(width: Space.s),
+                  Expanded(child: buttons[i]),
+                ],
+              ]);
+            }
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (var i = 0; i < buttons.length; i++) ...[
+                if (i > 0) const SizedBox(height: Space.xs),
+                buttons[i],
+              ],
+            ]);
+          }),
         if (_note != null)
           Padding(
             padding: const EdgeInsets.only(top: Space.xs),
@@ -1109,5 +1170,121 @@ class _MyResponseState extends ConsumerState<_MyResponse> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+}
+
+/// Участники свёрнуты: первые [visible] и «Показать всех (N)» — до
+/// описания собрания не надо листать сорок строк (01.12.2026).
+class _PeopleGroup extends StatefulWidget {
+  final List<Widget> children;
+  final double? dividerIndent;
+  const _PeopleGroup({required this.children, this.dividerIndent});
+
+  /// Сколько строк видно в свёрнутом списке (организатор и четверо).
+  static const visible = 5;
+
+  @override
+  State<_PeopleGroup> createState() => _PeopleGroupState();
+}
+
+class _PeopleGroupState extends State<_PeopleGroup> {
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final list = widget.children;
+    // Скрыть есть смысл, если прячется хотя бы двое.
+    final collapsible = list.length > _PeopleGroup.visible + 1;
+    final shown = !collapsible || _all ? list : list.take(_PeopleGroup.visible).toList();
+    return SettingsGroup(dividerIndent: widget.dividerIndent, children: [
+      ...shown,
+      if (collapsible)
+        ListTile(
+          key: const ValueKey('event_people_toggle'),
+          leading: Icon(_all ? AppIcons.expand_less : AppIcons.expand_more),
+          title: Text(_all ? l10n.tr('collapse') : l10n.tr('showAllN').replaceAll('{n}', '${list.length}')),
+          onTap: () => setState(() => _all = !_all),
+        ),
+    ]);
+  }
+}
+
+/// Файлы встречи (01.12.2026): скачать с сервера (ActiveSync — по
+/// FileReference) и открыть, как вложение письма; скачанное — из кэша.
+class _EventFilesSection extends ConsumerStatefulWidget {
+  final CalendarEvent event;
+
+  /// Ящик встречи; null — ещё не загружен (скачать пока нельзя).
+  final AccountModel? account;
+  const _EventFilesSection({required this.event, required this.account});
+
+  @override
+  ConsumerState<_EventFilesSection> createState() => _EventFilesSectionState();
+}
+
+class _EventFilesSectionState extends ConsumerState<_EventFilesSection> {
+  final _busy = <String>{};
+  final _failed = <String>{};
+
+  String _key(EventFile f) => 'evt:${widget.event.accountId}:${widget.event.id}:${f.name}:${f.size}';
+
+  Future<void> _open(EventFile f) async {
+    final account = widget.account;
+    if (_busy.contains(f.id) || account == null) return;
+    final cache = ref.read(attachmentCacheProvider);
+    setState(() {
+      _busy.add(f.id);
+      _failed.remove(f.id);
+    });
+    try {
+      var path = await cache.get(_key(f));
+      if (path == null) {
+        final bytes = await ref.read(mailEngineServiceProvider).getEventFileBytes(account, f.id);
+        path = await cache.put(_key(f), f.name, bytes);
+      }
+      if (!mounted) return;
+      await openAttachment(
+        context,
+        PreviewItem(filePath: path, fileName: f.name, sizeBytes: f.size, mimeType: f.contentType ?? ''),
+        emailSubject: widget.event.title,
+        accountId: account.id,
+      );
+    } catch (e) {
+      AppLogger.warning('Файл встречи не открыт: $e');
+      if (mounted) setState(() => _failed.add(f.id));
+    } finally {
+      if (mounted) setState(() => _busy.remove(f.id));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final files = EventFile.decode(widget.event.attachmentsJson);
+    String size(int b) => b <= 0
+        ? ''
+        : b < 1024 * 1024
+            ? '${(b / 1024).ceil()} KB'
+            : '${(b / (1024 * 1024)).toStringAsFixed(1)} MB';
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SettingsSectionTitle(l10n.tr('attachments'), count: files.length),
+      SettingsGroup(children: [
+        for (final f in files)
+          ListTile(
+            key: ValueKey('event_file_${f.name}'),
+            leading: const Icon(AppIcons.attach_file),
+            title: Text(f.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+            subtitle: _failed.contains(f.id)
+                ? Text(l10n.tr('error'), style: TextStyle(color: theme.colorScheme.error))
+                : (f.size > 0 ? Text(size(f.size)) : null),
+            trailing: _busy.contains(f.id)
+                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(AppIcons.download),
+            onTap: () => unawaited(_open(f)),
+          ),
+      ]),
+    ]);
   }
 }

@@ -2585,9 +2585,20 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       // (EAS — ItemOperations, EWS — GetAttachment, IMAP — часть MIME).
       // Раньше ветка выбиралась по account.isExchange, и у ActiveSync-ящиков
       // запрос уходил в IMAP-ветку — вложение не открывалось.
-      final bytes = await safeAsync(() => ref
-          .read(mailEngineServiceProvider)
-          .getAttachmentBytes(account, att.id, emailId: widget.emailId, waitForNetwork: true));
+      final engine = ref.read(mailEngineServiceProvider);
+      final mail = _email;
+      Uint8List? bytes;
+      try {
+        bytes = await safeAsync(
+            () => engine.getAttachmentBytes(account, att.id, emailId: widget.emailId, waitForNetwork: true));
+      } catch (e) {
+        // Приглашение, которого уже нет на сервере (после ответа Exchange
+        // убирает его в «Удалённые», 01.12.2026), — файл у встречи в
+        // календаре.
+        if (mail?.meeting == null || !_attachmentGone(e)) rethrow;
+        bytes = await engine.inviteFileFromCalendar(account, mail!, att.name);
+        if (bytes == null) rethrow;
+      }
       if (bytes == null) return; // disposed
 
       // В КЭШ, а не в Documents: один файл на содержимое (MD5), LRU +
@@ -2614,10 +2625,12 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       // «объект не найден», 15 — неверный id): понятной строкой, а не
       // «Bad state: EAS: ItemOperations Fetch Status=6» (журнал владельца
       // 08.11.2026; синхронизация следом удаляет письмо и у нас).
-      final gone = RegExp(r'ItemOperations Fetch Status=(6|15)\b').hasMatch('$e');
+      final gone = _attachmentGone(e);
       if (mounted) quietError(gone ? l10n.tr('attachmentGoneOnServer') : '${l10n.tr('error')}: $e');
     }
   }
+
+  static bool _attachmentGone(Object e) => RegExp(r'ItemOperations Fetch Status=(6|15)\b').hasMatch('$e');
 
   Future<void> _onAttachmentLongPress(EmailAttachment att, AppLocalizations l10n) async {
     unawaited(HapticFeedback.selectionClick());

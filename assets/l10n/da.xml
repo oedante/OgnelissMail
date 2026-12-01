@@ -4473,6 +4473,7 @@
     <string name="feedFolderNamesOwnDesc">Indbakke, Sendt, Kladder og andre standardmapper som ikoner</string>
     <string name="feedFolderNamesNone">Ingen navne, kun ikoner</string>
     <string name="feedFolderNamesNoneDesc">Egen mappe: mappeikon; undermappe: undermappeikon</string>
+    <string name="showAllN">Vis alle ({n})</string>
     <string name="categoriesStandard">Standard (farver)</string>
     <string name="categoriesOgneliss">Ogneliss-kategorier</string>
     <string name="smartFoldersManage">Administrer smarte mapper</string>

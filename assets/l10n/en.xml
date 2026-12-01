@@ -4473,6 +4473,7 @@
     <string name="feedFolderNamesOwnDesc">Inbox, Sent, Drafts and other standard folders as icons</string>
     <string name="feedFolderNamesNone">No names, icons only</string>
     <string name="feedFolderNamesNoneDesc">Your own folder shows a folder icon, a subfolder a subfolder icon</string>
+    <string name="showAllN">Show all ({n})</string>
     <string name="categoriesStandard">Standard (colors)</string>
     <string name="categoriesOgneliss">Ogneliss categories</string>
     <string name="smartFoldersManage">Manage smart folders</string>

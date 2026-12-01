@@ -475,6 +475,9 @@ class PimItem {
   final List<Map<String, String>> exceptions;
   /// Участники встречи: Email, Name, Type (1 — обязательный, 2 — необязательный).
   final List<Map<String, String>> attendees;
+  /// Файлы встречи (AirSyncBase:Attachments, 01.12.2026): скачиваются по
+  /// [MailAttachment.serverFileReference].
+  final List<MailAttachment> attachments;
   const PimItem({
     required this.serverId,
     this.fields = const {},
@@ -482,6 +485,7 @@ class PimItem {
     this.recurrence,
     this.exceptions = const [],
     this.attendees = const [],
+    this.attachments = const [],
   });
   String? f(String name) => fields[name];
 }

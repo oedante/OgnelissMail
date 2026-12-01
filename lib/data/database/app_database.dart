@@ -334,6 +334,13 @@ class CalendarEvents extends Table {
   BoolColumn get isLocallyModified => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime().nullable()();
+  /// Файлы встречи (v31, 01.12.2026): JSON [{id, name, size, type}] — id
+  /// для скачивания (ActiveSync FileReference). Приглашение после ответа
+  /// Exchange убирает в «Удалённые», а файлы остаются у встречи.
+  TextColumn get attachmentsJson => text().nullable()();
+  /// Описание встречи с оформлением (v31): HTML с сервера; [description] —
+  /// тот же текст без оформления (поиск, виджеты, правка).
+  TextColumn get descriptionHtml => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id, accountId};
@@ -669,7 +676,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 30;
+  int get schemaVersion => 31;
 
   @override
   MigrationStrategy get migration {
@@ -849,6 +856,11 @@ class AppDatabase extends _$AppDatabase {
           // Изменение поручений, видимость проекта, заместители (13.11.2026).
           await _addColumnIfMissing(m, assignments, assignments.revision);
           await _addColumnIfMissing(m, assignments, assignments.visibility);
+        }
+        if (from < 31) {
+          // Файлы и описание с оформлением у встреч (01.12.2026).
+          await _addColumnIfMissing(m, calendarEvents, calendarEvents.attachmentsJson);
+          await _addColumnIfMissing(m, calendarEvents, calendarEvents.descriptionHtml);
         }
       },
       beforeOpen: (details) async {

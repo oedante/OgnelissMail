@@ -4494,6 +4494,7 @@
     <string name="feedFolderNamesOwnDesc">דואר נכנס, פריטים שנשלחו, טיוטות ושאר התיקיות הרגילות כסמלים</string>
     <string name="feedFolderNamesNone">בלי שמות, רק סמלים</string>
     <string name="feedFolderNamesNoneDesc">תיקייה שלך: סמל תיקייה; תיקיית משנה: סמל תיקיית משנה</string>
+    <string name="showAllN">הצג הכול ({n})</string>
     <string name="categoriesStandard">רגילות (צבעים)</string>
     <string name="categoriesOgneliss">קטגוריות Ogneliss</string>
     <string name="smartFoldersManage">ניהול תיקיות חכמות</string>

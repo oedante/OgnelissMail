@@ -322,25 +322,46 @@ Future<void> pickCategoryColor(BuildContext context, WidgetRef ref, String name)
   final picked = await showAppSheet<Color>(
     context: context,
     showDragHandle: true,
+    // 25 цветов — пять рядов: на низком экране (альбом) окно прокручивается.
+    isScrollControlled: true,
     builder: (ctx) => SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.l),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${l10n.tr('categoryColor')} · $name', style: Theme.of(ctx).textTheme.titleMedium),
           const SizedBox(height: Space.m),
-          Wrap(spacing: Space.m, runSpacing: Space.m, children: [
-            for (final c in categoryPalette)
-              InkWell(
-                key: ValueKey('category_palette_${c.toARGB32()}'),
-                customBorder: const CircleBorder(),
-                onTap: () => Navigator.pop(ctx, c),
-                child: CircleAvatar(
-                  radius: 20,
-                  backgroundColor: c,
-                  child: own == c.toARGB32() ? const Icon(AppIcons.check, color: Colors.white, size: 20) : null,
+          // 25 цветов Outlook сеткой пять на пять, в его порядке
+          // (01.12.2026): светлые и яркие сверху, тёмные снизу.
+          Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              for (var row = 0; row * 5 < categoryPalette.length; row++)
+                Padding(
+                  padding: EdgeInsets.only(top: row == 0 ? 0 : Space.s),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    for (final c in categoryPalette.skip(row * 5).take(5))
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+                        child: InkWell(
+                          key: ValueKey('category_palette_${c.toARGB32()}'),
+                          customBorder: const CircleBorder(),
+                          onTap: () => Navigator.pop(ctx, c),
+                          child: CircleAvatar(
+                            radius: 21,
+                            backgroundColor: c,
+                            child: own != null && CategoryColors.canonical(own) == c.toARGB32()
+                                ? Icon(AppIcons.check,
+                                    size: 20,
+                                    color: ThemeData.estimateBrightnessForColor(c) == Brightness.dark
+                                        ? Colors.white
+                                        : Colors.black87)
+                                : null,
+                          ),
+                        ),
+                      ),
+                  ]),
                 ),
-              ),
-          ]),
+            ]),
+          ),
           if (own != null) ...[
             const SizedBox(height: Space.m),
             TextButton.icon(
@@ -508,15 +529,19 @@ class CategoryChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final color = categoryColor(name, ref.watch(categoryColorsProvider));
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: color.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: color.withValues(alpha: 0.35), width: 0.5),
+        border: Border.all(color: color.withValues(alpha: 0.6), width: 0.5),
       ),
+      // Светлые цвета Outlook (жёлтый, светло-серый) — текст темнее.
       child: Text(name,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600, color: color)),
+          style: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: CategoryColors.ink(color, dark: theme.brightness == Brightness.dark))),
     );
   }
 }

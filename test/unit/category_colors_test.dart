@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/utils/category_colors.dart';
 import 'package:ogneliss/features/settings/providers/categories_provider.dart' show categoryColor;
@@ -60,6 +61,48 @@ void main() {
     expect(categoryColor('Работа', const {}), magenta);
     expect(categoryColor('Важное', const {}), magenta);
     expect(categoryColor('Лиловая категория', const {}), purple);
+  });
+
+  // 01.12.2026, решение владельца: «стоит использовать цвета,
+  // соответствующие нашим цветам категорий» — 25 цветов Outlook 2019+/2024.
+  test('палитра — 25 цветов Outlook; прежние оттенки — те же номера', () {
+    final all = [for (var i = 0; i < 25; i++) CategoryColors.outlookColor(i)!];
+    expect(all.toSet(), hasLength(25));
+    expect(CategoryColors.outlookColor(25), isNull);
+    expect(CategoryColors.outlookColor(-1), isNull);
+    // Замеры Outlook 2019/365: красный, жёлтый, синий, лавандовый, пурпурный.
+    expect(all[0].toARGB32(), 0xFFF07D88);
+    expect(all[3].toARGB32(), 0xFFFFF100);
+    expect(all[7].toARGB32(), 0xFF55ABE5);
+    expect(all[8].toARGB32(), 0xFFA895E2);
+    expect(all[9].toARGB32(), 0xFFE48BB5);
+    expect(CategoryColors.pickerIndices, List.generate(25, (i) => i));
+    // Своя палитра 2.7.6–2.7.7 — нынешние цвета тех же номеров.
+    const old = [
+      0xFFD9535F, 0xFFE07B39, 0xFFC9963A, 0xFFD9B23A, 0xFF3C9A5F, 0xFF2FA5A5, 0xFF8A9A4E, 0xFF3D7CC9, 0xFF8467C2,
+      0xFFB85A9E, 0xFF7A8A90, 0xFF55626C, 0xFFA0A0A0, 0xFF6B6B6B, 0xFF3B3B3B, 0xFFA4262C, 0xFFCA5010, 0xFF8E562E,
+      0xFFC19C00, 0xFF0B6A0B, 0xFF005B70, 0xFF5B6B2F, 0xFF004E8C, 0xFF5C2E91, 0xFF881798,
+    ];
+    for (var i = 0; i < 25; i++) {
+      expect(CategoryColors.canonical(old[i]), all[i].toARGB32(), reason: 'номер $i');
+      expect(CategoryColors.outlookIndexOf(all[i]), i);
+    }
+  });
+
+  test('текст светлого цвета — темнее (читается), тёмного — как есть', () {
+    for (var i = 0; i < 25; i++) {
+      final c = CategoryColors.outlookColor(i)!;
+      final light = CategoryColors.ink(c);
+      final dark = CategoryColors.ink(c, dark: true);
+      // Контраст с белым не меньше 4,5, с тёмным фоном — тоже.
+      expect(1.05 / (light.computeLuminance() + 0.05), greaterThanOrEqualTo(4.5), reason: 'номер $i');
+      expect((dark.computeLuminance() + 0.05) / 0.063, greaterThanOrEqualTo(4.5), reason: 'номер $i, тёмная тема');
+      // Оттенок тот же.
+      final h0 = HSLColor.fromColor(c).hue, h1 = HSLColor.fromColor(light).hue;
+      if (HSLColor.fromColor(c).saturation > 0.1) expect((h0 - h1).abs(), lessThan(3), reason: 'номер $i');
+    }
+    const deep = Color(0xFF1F3A5F);
+    expect(CategoryColors.ink(deep), deep);
   });
 
   test('язык стандартных категорий — по ящику, а не по приложению', () async {

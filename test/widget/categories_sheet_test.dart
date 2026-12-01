@@ -155,6 +155,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('category_color_Работа')));
     await tester.pumpAndSettle();
+    // Все 25 цветов Outlook (01.12.2026).
+    expect(
+        find.byWidgetPredicate(
+            (w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('category_palette_')),
+        findsNWidgets(25));
     final c = categoryPalette[3];
     await tester.tap(find.byKey(ValueKey('category_palette_${c.toARGB32()}')));
     await tester.pumpAndSettle();

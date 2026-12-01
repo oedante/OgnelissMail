@@ -82,7 +82,8 @@ void main() {
 
   test('номер цвета Outlook по цвету: точно и ближайший', () {
     expect(CategoryColors.outlookIndexOf(CategoryColors.outlookColor(7)!), 7);
-    expect(CategoryColors.outlookIndexOf(const Color(0xFFD9535E)), 0, reason: 'почти красный Outlook');
+    expect(CategoryColors.outlookIndexOf(const Color(0xFFF07D89)), 0, reason: 'почти красный Outlook');
+    expect(CategoryColors.outlookIndexOf(const Color(0xFFE48BB4)), 9, reason: 'почти пурпурный Outlook');
   });
 
   test('главный список категорий ящика (CategoryList): разбор и цвета', () async {

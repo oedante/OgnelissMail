@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import '../../../widgets/common/quick_long_press.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/utils/category_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import 'package:intl/intl.dart';
@@ -74,6 +75,8 @@ class EventTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Текст цветом встречи: светлый цвет Outlook (жёлтый, светло-серый) — темнее.
+    final ink = CategoryColors.ink(color, dark: theme.brightness == Brightness.dark);
     final l10n = AppLocalizations.of(context);
     final e = event;
     final past = e.endTime.isBefore(now) && !e.isAllDay;
@@ -168,13 +171,13 @@ class EventTile extends StatelessWidget {
                               _timeLabel(l10n),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 fontWeight: FontWeight.w600,
-                                color: ongoing ? color : null,
+                                color: ongoing ? ink : null,
                               ),
                             ),
                             if (ongoing) ...[
                               const SizedBox(width: 6),
                               Text(l10n.tr('calNowSuffix'),
-                                  style: theme.textTheme.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w700)),
+                                  style: theme.textTheme.bodySmall?.copyWith(color: ink, fontWeight: FontWeight.w700)),
                             ],
                             if (recurring) ...[
                               const SizedBox(width: 6),

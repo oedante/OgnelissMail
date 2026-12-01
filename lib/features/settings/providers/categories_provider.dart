@@ -106,11 +106,11 @@ final categoriesProvider =
 
 /// Цвета Outlook в окне выбора (номера preset0…preset24): так выбранный
 /// цвет уходит в главный список категорий Exchange ровно тем же (2.7.5).
-const List<int> categoryPaletteOutlook = CategoryColors.paletteIndices;
+/// С 01.12.2026 — все 25, как в Outlook.
+const List<int> categoryPaletteOutlook = CategoryColors.pickerIndices;
 
-/// Палитра категорий — цвета категорий Outlook (красная, оранжевая,
-/// персиковая, жёлтая, зелёная, бирюзовая, оливковая, синяя, фиолетовая,
-/// клюквенная, стальная, серая).
+/// Палитра категорий — 25 цветов категорий Outlook в его порядке (по пять
+/// в ряд).
 final List<Color> categoryPalette = [for (final i in categoryPaletteOutlook) CategoryColors.outlookColor(i)!];
 
 /// Цвет категории: выбранный пользователем, иначе — как у встреч в

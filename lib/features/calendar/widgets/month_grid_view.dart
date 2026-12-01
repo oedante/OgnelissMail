@@ -12,6 +12,7 @@
 // альбомная ориентация), где они читаются.
 
 import 'package:flutter/material.dart';
+import '../../../core/utils/category_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import 'package:intl/intl.dart';
@@ -184,7 +185,7 @@ class MonthGridView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
-              for (final e in dayEvents.take(showN)) _chip(e, inMonth),
+              for (final e in dayEvents.take(showN)) _chip(e, inMonth, theme.brightness == Brightness.dark),
               if (dayEvents.length > showN)
                 Text(
                   fit == 0 ? '•' : '+${dayEvents.length - showN}',
@@ -298,13 +299,15 @@ class MonthGridView extends StatelessWidget {
     return Container(width: 7, height: 7, decoration: BoxDecoration(color: c, shape: BoxShape.circle));
   }
 
-  Widget _chip(CalendarEvent e, bool inMonth) {
+  Widget _chip(CalendarEvent e, bool inMonth, bool dark) {
     final c = eventColor(e, accountColors);
     // Задачи и письма со сроком — контуром, встречи — заливкой.
     final outlined = isTodoItem(e) || isInviteItem(e);
     final solid = !outlined && (e.isAllDay || e.endTime.difference(e.startTime).inHours >= 24);
     final bg = solid ? c : c.withValues(alpha: outlined ? 0.06 : 0.16);
-    final fg = solid ? onColor(c) : c;
+    // Название на светлой подложке — цветом встречи, светлый цвет (жёлтый,
+    // светло-серый) — темнее, чтобы читался.
+    final fg = solid ? onColor(c) : CategoryColors.ink(c, dark: dark);
     return Opacity(
       opacity: inMonth ? 1 : 0.5,
       child: Container(

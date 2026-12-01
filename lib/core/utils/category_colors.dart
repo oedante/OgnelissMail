@@ -34,10 +34,16 @@ class CategoryColors {
     (RegExp(r'пурпур|клюкв|малин|\bmagenta\b|\bcranberry\b|\bmaroon\b', caseSensitive: false), 9),
   ];
 
-  /// Цвета Outlook для своих категорий (по хешу названия) и в окне выбора
-  /// цвета: красная, оранжевая, персиковая, жёлтая, зелёная, бирюзовая,
-  /// оливковая, синяя, фиолетовая, клюквенная, стальная, серая.
+  /// Цвета Outlook для своих категорий (по хешу названия): красный,
+  /// оранжевый, персиковый, жёлтый, светло-зелёный, светло-бирюзовый,
+  /// салатовый, синий, лавандовый, пурпурный, светло-серый, тёплый серый.
+  /// В окне выбора цвета — все 25 ([pickerIndices]).
   static const paletteIndices = <int>[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12];
+
+  /// Окно выбора цвета — все 25 цветов Outlook, по пять в ряд, как в Outlook.
+  static const pickerIndices = <int>[
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+  ];
 
   /// Цвет категории по названию: из главного списка ящика (как в Outlook),
   /// стандартной — по цвету в названии, своей — постоянный цвет палитры.
@@ -67,18 +73,41 @@ class CategoryColors {
   static List<({String name, Color color})> serverList = const [];
   static Map<String, Color> _server = const {};
 
-  /// Цвета Outlook по номеру (OlCategoryColor 0–24), чуть спокойнее оригинала.
-  /// 9 — «Пурпурный» (Cranberry): ярко-розовый, как в Outlook; до 01.12.2026
-  /// был приглушённый B85A9E — свои категории Outlook этого цвета («Работа»,
-  /// «Важное») выглядели лавандовыми, почти как «Лиловая» (замечание
-  /// владельца 01.12.2026).
+  /// Цвета категорий Outlook 2019+/365/2024 по номеру (0–24, порядок —
+  /// как в окне выбора цвета Outlook, по пять в ряд). 01.12.2026, решение
+  /// владельца: «стоит использовать цвета, соответствующие нашим цветам
+  /// категорий» — раньше палитра была своя, «чуть спокойнее», и «Пурпурный»
+  /// выглядел лавандовым. Microsoft значения не публикует: 0–10, 15, 16 —
+  /// замеры Slipstick для Outlook 2019/365, остальные — по снимку палитры
+  /// Outlook 2024 владельца, с поправкой цвета камеры по тем же замерам.
+  /// Названия (русский Outlook): красный, оранжевый, персиковый, жёлтый,
+  /// светло-зелёный · светло-бирюзовый, салатовый, синий, лавандовый,
+  /// пурпурный · светло-серый, стальной, тёплый серый, серый, тёмно-серый ·
+  /// тёмно-красный, тёмно-оранжевый, коричневый, золотистый, тёмно-зелёный ·
+  /// бирюзовый, зелёный, тёмно-синий, тёмно-фиолетовый, тёмно-розовый.
+  /// Текст метки светлого цвета — темнее ([ink]).
   static const _outlook = <Color>[
-    Color(0xFFD9535F), Color(0xFFE07B39), Color(0xFFC9963A), Color(0xFFD9B23A), Color(0xFF3C9A5F),
-    Color(0xFF2FA5A5), Color(0xFF8A9A4E), Color(0xFF3D7CC9), Color(0xFF8467C2), Color(0xFFD63F9F),
-    Color(0xFF7A8A90), Color(0xFF55626C), Color(0xFFA0A0A0), Color(0xFF6B6B6B), Color(0xFF3B3B3B),
-    Color(0xFFA4262C), Color(0xFFCA5010), Color(0xFF8E562E), Color(0xFFC19C00), Color(0xFF0B6A0B),
-    Color(0xFF005B70), Color(0xFF5B6B2F), Color(0xFF004E8C), Color(0xFF5C2E91), Color(0xFF881798),
+    Color(0xFFF07D88), Color(0xFFFF8C00), Color(0xFFFECB6F), Color(0xFFFFF100), Color(0xFF5FBE7D),
+    Color(0xFF33BAB1), Color(0xFFA3B367), Color(0xFF55ABE5), Color(0xFFA895E2), Color(0xFFE48BB5),
+    Color(0xFFB9C0CB), Color(0xFF557FA7), Color(0xFFC0BBAD), Color(0xFF8D97AE), Color(0xFF707078),
+    Color(0xFFAC4E5E), Color(0xFFDF8E64), Color(0xFFC6896D), Color(0xFFDEBA3A), Color(0xFF5A8A4E),
+    Color(0xFF4C9BAE), Color(0xFF7D9E4B), Color(0xFF5267AE), Color(0xFFB185C8), Color(0xFFD8659E),
   ];
+
+  /// Цвет текста категории (название на метке, в плашке встречи): светлые
+  /// цвета Outlook — жёлтый, светло-серый, персиковый — на светлом фоне не
+  /// читаются, поэтому тот же оттенок темнее (контраст с белым не меньше
+  /// 4,5); на тёмном фоне ([dark]) — светлее. Кружки, полоски и значки —
+  /// сам цвет, как в Outlook.
+  static Color ink(Color c, {bool dark = false}) {
+    var h = HSLColor.fromColor(c);
+    for (var i = 0; i < 25; i++) {
+      final l = h.toColor().computeLuminance();
+      if (dark ? l >= 0.25 : l <= 0.18) break;
+      h = h.withLightness((h.lightness + (dark ? 0.04 : -0.04)).clamp(0.0, 1.0));
+    }
+    return h.toColor();
+  }
 
   /// Цвет Outlook по номеру; вне диапазона (−1 — «без цвета») — null.
   static Color? outlookColor(int index) =>
@@ -165,8 +194,13 @@ class CategoryColors {
   /// нынешний цвет той же категории.
   static const _legacy = <int, int>{
     0xFFC0504D: 0, 0xFFB8743A: 1, 0xFF9E8530: 3, 0xFF5B8C5A: 4, 0xFF4A78B0: 7, 0xFF7E5E9E: 8,
-    // Пурпурный до 01.12.2026.
-    0xFFB85A9E: 9,
+    // Своя палитра 2.7.6–2.7.7 (до 01.12.2026) — по номерам 0–24.
+    0xFFD9535F: 0, 0xFFE07B39: 1, 0xFFC9963A: 2, 0xFFD9B23A: 3, 0xFF3C9A5F: 4,
+    0xFF2FA5A5: 5, 0xFF8A9A4E: 6, 0xFF3D7CC9: 7, 0xFF8467C2: 8, 0xFFB85A9E: 9,
+    0xFF7A8A90: 10, 0xFF55626C: 11, 0xFFA0A0A0: 12, 0xFF6B6B6B: 13, 0xFF3B3B3B: 14,
+    0xFFA4262C: 15, 0xFFCA5010: 16, 0xFF8E562E: 17, 0xFFC19C00: 18, 0xFF0B6A0B: 19,
+    0xFF005B70: 20, 0xFF5B6B2F: 21, 0xFF004E8C: 22, 0xFF5C2E91: 23, 0xFF881798: 24,
+    0xFFD63F9F: 9,
   };
 
   /// Цвет [argb] в нынешней палитре: прежний цвет стандартной категории —

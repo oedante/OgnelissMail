@@ -134,9 +134,8 @@ class MailSettingsScreen extends ConsumerWidget {
   }
 
   String _folderBadgeLabel(FolderBadgeMode m, AppLocalizations l10n) => switch (m) {
-        FolderBadgeMode.allNames => l10n.tr('feedFolderNamesAll'),
-        FolderBadgeMode.ownNames => l10n.tr('feedFolderNamesOwn'),
-        FolderBadgeMode.icons => l10n.tr('feedFolderNamesNone'),
+        FolderBadgeMode.show => l10n.tr('feedFolderNamesShow'),
+        FolderBadgeMode.hide => l10n.tr('feedFolderNamesHide'),
       };
 
   /// «Названия папок в ленте» (01.12.2026, просьба владельца).
@@ -147,15 +146,7 @@ class MailSettingsScreen extends ConsumerWidget {
       selected: ref.read(folderBadgeModeProvider),
       entries: [
         for (final m in FolderBadgeMode.values)
-          AppMenuEntry(
-            value: m,
-            label: _folderBadgeLabel(m, l10n),
-            subtitle: switch (m) {
-              FolderBadgeMode.allNames => null,
-              FolderBadgeMode.ownNames => l10n.tr('feedFolderNamesOwnDesc'),
-              FolderBadgeMode.icons => l10n.tr('feedFolderNamesNoneDesc'),
-            },
-          ),
+          AppMenuEntry(value: m, label: _folderBadgeLabel(m, l10n)),
       ],
     );
     if (picked != null) await ref.read(folderBadgeModeProvider.notifier).set(picked);
@@ -294,8 +285,8 @@ class MailSettingsScreen extends ConsumerWidget {
               subtitle: _threadUnderLabel(ref.watch(threadUnderMailProvider), l10n),
               onTap: () => _pickThreadUnder(context, ref, l10n),
             ),
-            // Метка папки у письма в «Вся почта» и поиске (01.12.2026):
-            // стандартные папки — значком, свои — названием или значком.
+            // Названия папок у писем в «Вся почта» и поиске (01.12.2026):
+            // показывать или не показывать.
             SettingsItem(
               key: const ValueKey('feed_folder_names'),
               icon: AppIcons.folder,

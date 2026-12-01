@@ -4108,7 +4108,7 @@
     <string name="barMenuStays">“Menü” her zaman çubuğun kenarındadır, solda veya sağda; menü aynı taraftan açılır</string>
     <string name="barSwap">Yer değiştirir</string>
     <string name="barReset">Varsayılana dön</string>
-    <string name="barMailStays">“Posta” her zaman çubukta kalır; başka bir bölümle yer değiştirebilirsiniz</string>
+    <string name="barMailStays">“Posta” veya “Hesaplarım” her zaman çubukta kalır; birbiriyle ya da başka bir bölümle değiştirebilirsiniz</string>
     <string name="assignMarkAs">İşaretle: {status}</string>
     <string name="assignMarkLocalHint">Yalnızca sizde — sorumluya e-posta gitmez</string>
     <string name="assignMarkedManually">Elle işaretlendi</string>
@@ -4452,7 +4452,7 @@
     <string name="weatherMakeFirst">İlk yap</string>
     <string name="syncErrTlsDropped">ağ veya sunucu güvenli bağlantıyı kesiyor</string>
     <string name="boardTitle">Hesaplarım</string>
-    <string name="boardBar">Özet</string>
+    <string name="boardBar">Hesaplar</string>
     <string name="boardFolders">Karttaki klasörler</string>
     <string name="boardFoldersHint">Bu klasörler ve akıllı klasörler, okunmamış sayısıyla posta kutusu kartında görünür</string>
     <string name="boardNoUnread">Yeni e-posta yok</string>
@@ -4486,11 +4486,8 @@
     <string name="threadUnderStandaloneDesc">Aramadan, bağlantıdan veya widget\'tan da — e-posta konuşma ekranından açılmadığında</string>
     <string name="threadUnderNever">Hiçbir zaman</string>
     <string name="feedFolderNames">Listede klasör adları</string>
-    <string name="feedFolderNamesAll">Tüm klasörlerin adları</string>
-    <string name="feedFolderNamesOwn">Yalnızca kendi klasörlerimin adları</string>
-    <string name="feedFolderNamesOwnDesc">Gelen Kutusu, Gönderilmiş, Taslaklar ve diğer standart klasörler simge olarak</string>
-    <string name="feedFolderNamesNone">Ad yok, yalnızca simgeler</string>
-    <string name="feedFolderNamesNoneDesc">Kendi klasörünüz: klasör simgesi; alt klasör: alt klasör simgesi</string>
+    <string name="feedFolderNamesShow">Göster</string>
+    <string name="feedFolderNamesHide">Gizle</string>
     <string name="showAllN">Tümünü göster ({n})</string>
     <string name="boardNextAt">Sıradaki {time}</string>
     <string name="boardNoMoreEvents">Bugün başka toplantı yok</string>

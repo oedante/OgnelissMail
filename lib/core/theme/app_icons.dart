@@ -224,8 +224,6 @@ abstract final class AppIcons {
   // Адресаты в шапке письма (1.5.9): значки вместо слов «Кому» и «Копия».
   static const IconData mailTo = Symbols.arrow_forward_rounded;
   static const IconData mailCc = Symbols.subdirectory_arrow_right_rounded;
-  /// Вложенная папка — метка папки в ленте (01.12.2026).
-  static const IconData subdirectory_arrow_right = Symbols.subdirectory_arrow_right_rounded;
   static const IconData person_add = Symbols.person_add_rounded;
   static const IconData person_search = Symbols.person_search_rounded;
   static const IconData phishing = Symbols.phishing_rounded;

@@ -4147,7 +4147,7 @@
     <string name="barMenuStays">„Nabídka“ je vždy na kraji lišty – vlevo, nebo vpravo; z této strany se nabídka vysouvá</string>
     <string name="barSwap">Prohodí se</string>
     <string name="barReset">Obnovit výchozí</string>
-    <string name="barMailStays">„Pošta“ je na liště vždy – můžete ji prohodit s jinou sekcí</string>
+    <string name="barMailStays">„Pošta“ nebo „Moje účty“ je na liště vždy – můžete je zaměnit nebo prohodit s jinou sekcí</string>
     <string name="assignMarkAs">Označit: {status}</string>
     <string name="assignMarkLocalHint">Jen u vás — řešitel e-mail nedostane</string>
     <string name="assignMarkedManually">Označeno ručně</string>
@@ -4491,7 +4491,7 @@
     <string name="weatherMakeFirst">Dát jako první</string>
     <string name="syncErrTlsDropped">síť nebo server přerušuje zabezpečené spojení</string>
     <string name="boardTitle">Moje účty</string>
-    <string name="boardBar">Přehled</string>
+    <string name="boardBar">Účty</string>
     <string name="boardFolders">Složky na kartě</string>
     <string name="boardFoldersHint">Tyto složky a chytré složky se zobrazí na kartě schránky s počtem nepřečtených</string>
     <string name="boardNoUnread">Žádná nová pošta</string>
@@ -4525,11 +4525,8 @@
     <string name="threadUnderStandaloneDesc">I z hledání, odkazu či widgetu – když zpráva není otevřena z obrazovky konverzace</string>
     <string name="threadUnderNever">Nikdy</string>
     <string name="feedFolderNames">Názvy složek v seznamu</string>
-    <string name="feedFolderNamesAll">Názvy všech složek</string>
-    <string name="feedFolderNamesOwn">Jen názvy vlastních složek</string>
-    <string name="feedFolderNamesOwnDesc">Doručená pošta, Odeslaná, Koncepty a další standardní složky jako ikony</string>
-    <string name="feedFolderNamesNone">Bez názvů, jen ikony</string>
-    <string name="feedFolderNamesNoneDesc">Vlastní složka: ikona složky; podsložka: ikona podsložky</string>
+    <string name="feedFolderNamesShow">Zobrazovat</string>
+    <string name="feedFolderNamesHide">Nezobrazovat</string>
     <string name="showAllN">Zobrazit všechny ({n})</string>
     <string name="boardNextAt">Nejbližší v {time}</string>
     <string name="boardNoMoreEvents">Dnes už žádné schůzky</string>

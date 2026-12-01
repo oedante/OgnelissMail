@@ -59,7 +59,7 @@ void main() {
     expect(c.read(phoneBarProvider), [BarItem.menu, BarItem.mail, BarItem.calendar, BarItem.contacts]);
   });
 
-  testWidgets('место «Меню»: слева или справа; место «Почты»: только перестановка', (tester) async {
+  testWidgets('место «Меню»: слева или справа; место «Почты»: перестановка или «Мои аккаунты»', (tester) async {
     final c = await _pump(tester);
     await tester.tap(find.byKey(const ValueKey('bar_slot_0')));
     await tester.pumpAndSettle();
@@ -72,8 +72,10 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('bar_slot_0')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('«Почта» всегда на панели'), findsOneWidget);
-    expect(find.text('Заметки'), findsNothing, reason: '«Почту» не убрать — только переставить');
+    expect(find.textContaining('«Почта» или «Мои аккаунты» всегда на панели'), findsOneWidget);
+    expect(find.text('Заметки'), findsNothing, reason: 'последний из двух — только переставить или «Мои аккаунты»');
+    expect(find.text('Аккаунты', skipOffstage: false), findsOneWidget,
+        reason: '«Почту» можно заменить «Моими аккаунтами»');
     expect(find.text('Поменяются местами'), findsNWidgets(2));
     await tester.tap(find.text('Контакты').last);
     await tester.pumpAndSettle();

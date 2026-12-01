@@ -4168,7 +4168,7 @@
     <string name="barMenuStays">„Menu” jest zawsze na skraju paska – z lewej lub z prawej; z tej strony wysuwa się menu</string>
     <string name="barSwap">Zamienią się miejscami</string>
     <string name="barReset">Przywróć domyślne</string>
-    <string name="barMailStays">„Poczta” jest zawsze na pasku – można zamienić ją miejscami z inną sekcją</string>
+    <string name="barMailStays">„Poczta” lub „Moje konta” jest zawsze na pasku – można je zamienić ze sobą lub z inną sekcją</string>
     <string name="assignMarkAs">Oznacz: {status}</string>
     <string name="assignMarkLocalHint">Tylko u Ciebie — wykonawca nie dostanie e-maila</string>
     <string name="assignMarkedManually">Oznaczono ręcznie</string>
@@ -4512,7 +4512,7 @@
     <string name="weatherMakeFirst">Ustaw jako pierwsze</string>
     <string name="syncErrTlsDropped">sieć lub serwer zrywa bezpieczne połączenie</string>
     <string name="boardTitle">Moje konta</string>
-    <string name="boardBar">Przegląd</string>
+    <string name="boardBar">Konta</string>
     <string name="boardFolders">Foldery na karcie</string>
     <string name="boardFoldersHint">Te foldery i inteligentne foldery są na karcie skrzynki z liczbą nieprzeczytanych</string>
     <string name="boardNoUnread">Brak nowych wiadomości</string>
@@ -4546,11 +4546,8 @@
     <string name="threadUnderStandaloneDesc">Także z wyszukiwania, linku lub widżetu — gdy wiadomość nie jest otwarta z ekranu rozmowy</string>
     <string name="threadUnderNever">Nigdy</string>
     <string name="feedFolderNames">Nazwy folderów na liście</string>
-    <string name="feedFolderNamesAll">Nazwy wszystkich folderów</string>
-    <string name="feedFolderNamesOwn">Tylko nazwy własnych folderów</string>
-    <string name="feedFolderNamesOwnDesc">Odebrane, Wysłane, Wersje robocze i inne foldery standardowe jako ikony</string>
-    <string name="feedFolderNamesNone">Bez nazw, tylko ikony</string>
-    <string name="feedFolderNamesNoneDesc">Własny folder: ikona folderu; podfolder: ikona podfolderu</string>
+    <string name="feedFolderNamesShow">Pokazuj</string>
+    <string name="feedFolderNamesHide">Nie pokazuj</string>
     <string name="showAllN">Pokaż wszystkich ({n})</string>
     <string name="boardNextAt">Najbliższe o {time}</string>
     <string name="boardNoMoreEvents">Dziś bez kolejnych spotkań</string>

@@ -4114,7 +4114,7 @@
     <string name="barMenuStays">“Menu” always sits at the edge of the bar — left or right; the menu slides out from the same side</string>
     <string name="barSwap">Will swap places</string>
     <string name="barReset">Restore default</string>
-    <string name="barMailStays">“Mail” always stays on the bar — you can swap it with another section</string>
+    <string name="barMailStays">“Mail” or “My accounts” always stays on the bar — swap them with each other or with another section</string>
     <string name="assignMarkAs">Mark as: {status}</string>
     <string name="assignMarkLocalHint">Only for you — no email is sent to the assignee</string>
     <string name="assignMarkedManually">Marked manually</string>
@@ -4458,7 +4458,7 @@
     <string name="weatherMakeFirst">Make first</string>
     <string name="syncErrTlsDropped">the network or server drops the secure connection</string>
     <string name="boardTitle">My accounts</string>
-    <string name="boardBar">Overview</string>
+    <string name="boardBar">Accounts</string>
     <string name="boardFolders">Folders on the card</string>
     <string name="boardFoldersHint">These folders and smart folders appear on the mailbox card with their unread count</string>
     <string name="boardNoUnread">No new mail</string>
@@ -4492,11 +4492,8 @@
     <string name="threadUnderStandaloneDesc">Also from search, links and widgets — whenever the email isn\'t opened from the conversation screen</string>
     <string name="threadUnderNever">Never</string>
     <string name="feedFolderNames">Folder names in the list</string>
-    <string name="feedFolderNamesAll">All folder names</string>
-    <string name="feedFolderNamesOwn">Only my own folders\' names</string>
-    <string name="feedFolderNamesOwnDesc">Inbox, Sent, Drafts and other standard folders as icons</string>
-    <string name="feedFolderNamesNone">No names, icons only</string>
-    <string name="feedFolderNamesNoneDesc">Your own folder shows a folder icon, a subfolder a subfolder icon</string>
+    <string name="feedFolderNamesShow">Show</string>
+    <string name="feedFolderNamesHide">Hide</string>
     <string name="showAllN">Show all ({n})</string>
     <string name="boardNextAt">Next at {time}</string>
     <string name="boardNoMoreEvents">No more meetings today</string>

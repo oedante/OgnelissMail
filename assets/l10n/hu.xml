@@ -4108,7 +4108,7 @@
     <string name="barMenuStays">A „Menü” mindig a sáv szélén van – bal vagy jobb oldalon; a menü erről az oldalról nyílik</string>
     <string name="barSwap">Helyet cserélnek</string>
     <string name="barReset">Alapértelmezés visszaállítása</string>
-    <string name="barMailStays">A „Levelezés” mindig a sávon marad – felcserélheti egy másik résszel</string>
+    <string name="barMailStays">A „Levelezés” vagy a „Saját fiókok” mindig a sávon marad – felcserélheti őket egymással vagy egy másik résszel</string>
     <string name="assignMarkAs">Megjelölés: {status}</string>
     <string name="assignMarkLocalHint">Csak önnél — a végrehajtó nem kap e-mailt</string>
     <string name="assignMarkedManually">Kézzel megjelölve</string>
@@ -4452,7 +4452,7 @@
     <string name="weatherMakeFirst">Legyen az első</string>
     <string name="syncErrTlsDropped">a hálózat vagy a szerver megszakítja a biztonságos kapcsolatot</string>
     <string name="boardTitle">Saját fiókok</string>
-    <string name="boardBar">Áttekintés</string>
+    <string name="boardBar">Fiókok</string>
     <string name="boardFolders">Mappák a kártyán</string>
     <string name="boardFoldersHint">Ezek a mappák és intelligens mappák az olvasatlanok számával jelennek meg a postafiók kártyáján</string>
     <string name="boardNoUnread">Nincs új levél</string>
@@ -4486,11 +4486,8 @@
     <string name="threadUnderStandaloneDesc">Keresésből, hivatkozásból, widgetről is – ha a levél nem a beszélgetés képernyőjéről nyílik</string>
     <string name="threadUnderNever">Soha</string>
     <string name="feedFolderNames">Mappanevek a listában</string>
-    <string name="feedFolderNamesAll">Minden mappa neve</string>
-    <string name="feedFolderNamesOwn">Csak a saját mappák neve</string>
-    <string name="feedFolderNamesOwnDesc">Beérkezett, Elküldött, Piszkozatok és más szabványos mappák ikonként</string>
-    <string name="feedFolderNamesNone">Nevek nélkül, csak ikonok</string>
-    <string name="feedFolderNamesNoneDesc">Saját mappa: mappaikon; almappa: almappaikon</string>
+    <string name="feedFolderNamesShow">Megjelenítés</string>
+    <string name="feedFolderNamesHide">Elrejtés</string>
     <string name="showAllN">Összes megjelenítése ({n})</string>
     <string name="boardNextAt">Következő: {time}</string>
     <string name="boardNoMoreEvents">Ma már nincs több értekezlet</string>

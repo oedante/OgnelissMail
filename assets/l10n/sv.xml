@@ -4114,7 +4114,7 @@
     <string name="barMenuStays">”Meny” sitter alltid i kanten av fältet – till vänster eller höger; menyn öppnas från samma sida</string>
     <string name="barSwap">Byter plats</string>
     <string name="barReset">Återställ standard</string>
-    <string name="barMailStays">”E-post” finns alltid på fältet – du kan byta plats med ett annat avsnitt</string>
+    <string name="barMailStays">”E-post” eller ”Mina konton” finns alltid på fältet – du kan byta dem mot varandra eller med ett annat avsnitt</string>
     <string name="assignMarkAs">Markera som: {status}</string>
     <string name="assignMarkLocalHint">Bara hos dig – utföraren får inget mejl</string>
     <string name="assignMarkedManually">Markerat manuellt</string>
@@ -4458,7 +4458,7 @@
     <string name="weatherMakeFirst">Gör till första</string>
     <string name="syncErrTlsDropped">nätverket eller servern bryter den säkra anslutningen</string>
     <string name="boardTitle">Mina konton</string>
-    <string name="boardBar">Översikt</string>
+    <string name="boardBar">Konton</string>
     <string name="boardFolders">Mappar på kortet</string>
     <string name="boardFoldersHint">De här mapparna och smarta mapparna visas på inkorgens kort med antal olästa</string>
     <string name="boardNoUnread">Ingen ny e-post</string>
@@ -4492,11 +4492,8 @@
     <string name="threadUnderStandaloneDesc">Även från sökning, länkar och widgetar – när mejlet inte öppnas från konversationen</string>
     <string name="threadUnderNever">Aldrig</string>
     <string name="feedFolderNames">Mappnamn i listan</string>
-    <string name="feedFolderNamesAll">Namn på alla mappar</string>
-    <string name="feedFolderNamesOwn">Endast namn på egna mappar</string>
-    <string name="feedFolderNamesOwnDesc">Inkorg, Skickat, Utkast och andra standardmappar som ikoner</string>
-    <string name="feedFolderNamesNone">Inga namn, bara ikoner</string>
-    <string name="feedFolderNamesNoneDesc">Egen mapp: mappikon; undermapp: undermappikon</string>
+    <string name="feedFolderNamesShow">Visa</string>
+    <string name="feedFolderNamesHide">Dölj</string>
     <string name="showAllN">Visa alla ({n})</string>
     <string name="boardNextAt">Nästa kl. {time}</string>
     <string name="boardNoMoreEvents">Inga fler möten i dag</string>

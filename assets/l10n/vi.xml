@@ -4087,7 +4087,7 @@
     <string name="barMenuStays">“Menu” luôn ở mép thanh — bên trái hoặc bên phải; menu mở ra từ cùng phía đó</string>
     <string name="barSwap">Sẽ đổi chỗ</string>
     <string name="barReset">Khôi phục mặc định</string>
-    <string name="barMailStays">“Thư” luôn có trên thanh — bạn có thể đổi chỗ nó với mục khác</string>
+    <string name="barMailStays">“Thư” hoặc “Tài khoản của tôi” luôn có trên thanh — bạn có thể đổi chúng cho nhau hoặc với mục khác</string>
     <string name="assignMarkAs">Đánh dấu: {status}</string>
     <string name="assignMarkLocalHint">Chỉ ở phía bạn — không gửi email cho người thực hiện</string>
     <string name="assignMarkedManually">Đã đánh dấu thủ công</string>
@@ -4431,7 +4431,7 @@
     <string name="weatherMakeFirst">Đặt lên đầu</string>
     <string name="syncErrTlsDropped">mạng hoặc máy chủ ngắt kết nối bảo mật</string>
     <string name="boardTitle">Tài khoản của tôi</string>
-    <string name="boardBar">Tổng quan</string>
+    <string name="boardBar">Tài khoản</string>
     <string name="boardFolders">Thư mục trên thẻ</string>
     <string name="boardFoldersHint">Các thư mục và thư mục thông minh này hiển thị trên thẻ hộp thư kèm số thư chưa đọc</string>
     <string name="boardNoUnread">Không có thư mới</string>
@@ -4465,11 +4465,8 @@
     <string name="threadUnderStandaloneDesc">Cả từ tìm kiếm, liên kết, tiện ích — khi thư không được mở từ màn hình hội thoại</string>
     <string name="threadUnderNever">Không bao giờ</string>
     <string name="feedFolderNames">Tên thư mục trong danh sách</string>
-    <string name="feedFolderNamesAll">Tên của mọi thư mục</string>
-    <string name="feedFolderNamesOwn">Chỉ tên thư mục riêng</string>
-    <string name="feedFolderNamesOwnDesc">Hộp thư đến, Đã gửi, Thư nháp và các thư mục chuẩn khác hiển thị bằng biểu tượng</string>
-    <string name="feedFolderNamesNone">Không tên, chỉ biểu tượng</string>
-    <string name="feedFolderNamesNoneDesc">Thư mục riêng: biểu tượng thư mục; thư mục con: biểu tượng thư mục con</string>
+    <string name="feedFolderNamesShow">Hiện</string>
+    <string name="feedFolderNamesHide">Ẩn</string>
     <string name="showAllN">Hiện tất cả ({n})</string>
     <string name="boardNextAt">Tiếp theo lúc {time}</string>
     <string name="boardNoMoreEvents">Hôm nay không còn cuộc họp</string>

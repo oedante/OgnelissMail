@@ -4114,7 +4114,7 @@
     <string name="barMenuStays">Valikko on aina palkin reunassa – vasemmalla tai oikealla; valikko avautuu samalta puolelta</string>
     <string name="barSwap">Vaihtavat paikkaa</string>
     <string name="barReset">Palauta oletus</string>
-    <string name="barMailStays">Sähköposti on aina palkissa – voit vaihtaa sen paikkaa toisen osion kanssa</string>
+    <string name="barMailStays">Sähköposti tai Omat tilit on aina palkissa – voit vaihtaa ne keskenään tai toisen osion kanssa</string>
     <string name="assignMarkAs">Merkitse: {status}</string>
     <string name="assignMarkLocalHint">Vain sinulle – tekijä ei saa sähköpostia</string>
     <string name="assignMarkedManually">Merkitty käsin</string>
@@ -4458,7 +4458,7 @@
     <string name="weatherMakeFirst">Siirrä ensimmäiseksi</string>
     <string name="syncErrTlsDropped">verkko tai palvelin katkaisee suojatun yhteyden</string>
     <string name="boardTitle">Omat tilit</string>
-    <string name="boardBar">Yhteenveto</string>
+    <string name="boardBar">Tilit</string>
     <string name="boardFolders">Kansiot kortissa</string>
     <string name="boardFoldersHint">Nämä kansiot ja älykansiot näkyvät postilaatikon kortissa lukemattomien määrän kanssa</string>
     <string name="boardNoUnread">Ei uusia viestejä</string>
@@ -4492,11 +4492,8 @@
     <string name="threadUnderStandaloneDesc">Myös hausta, linkistä tai pienoissovelluksesta – kun viestiä ei avata keskustelunäkymästä</string>
     <string name="threadUnderNever">Ei koskaan</string>
     <string name="feedFolderNames">Kansioiden nimet listassa</string>
-    <string name="feedFolderNamesAll">Kaikkien kansioiden nimet</string>
-    <string name="feedFolderNamesOwn">Vain omien kansioiden nimet</string>
-    <string name="feedFolderNamesOwnDesc">Saapuneet, Lähetetyt, Luonnokset ja muut vakiokansiot kuvakkeina</string>
-    <string name="feedFolderNamesNone">Ei nimiä, vain kuvakkeet</string>
-    <string name="feedFolderNamesNoneDesc">Oma kansio: kansiokuvake; alikansio: alikansiokuvake</string>
+    <string name="feedFolderNamesShow">Näytä</string>
+    <string name="feedFolderNamesHide">Piilota</string>
     <string name="showAllN">Näytä kaikki ({n})</string>
     <string name="boardNextAt">Seuraava klo {time}</string>
     <string name="boardNoMoreEvents">Ei enää kokouksia tänään</string>

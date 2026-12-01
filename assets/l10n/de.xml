@@ -4114,7 +4114,7 @@
     <string name="barMenuStays">„Menü“ steht immer am Rand der Leiste – links oder rechts; von dieser Seite öffnet sich das Menü</string>
     <string name="barSwap">Plätze werden getauscht</string>
     <string name="barReset">Standard wiederherstellen</string>
-    <string name="barMailStays">„E-Mail“ bleibt immer auf der Leiste – Sie können sie mit einem anderen Bereich tauschen</string>
+    <string name="barMailStays">„E-Mail“ oder „Meine Konten“ bleibt immer auf der Leiste – Sie können sie gegeneinander oder mit einem anderen Bereich tauschen</string>
     <string name="assignMarkAs">Markieren als: {status}</string>
     <string name="assignMarkLocalHint">Nur bei Ihnen – der Bearbeiter erhält keine E-Mail</string>
     <string name="assignMarkedManually">Manuell markiert</string>
@@ -4458,7 +4458,7 @@
     <string name="weatherMakeFirst">An erste Stelle</string>
     <string name="syncErrTlsDropped">Netz oder Server bricht die sichere Verbindung ab</string>
     <string name="boardTitle">Meine Konten</string>
-    <string name="boardBar">Übersicht</string>
+    <string name="boardBar">Konten</string>
     <string name="boardFolders">Ordner auf der Karte</string>
     <string name="boardFoldersHint">Diese Ordner und intelligenten Ordner erscheinen mit der Zahl ungelesener E-Mails auf der Postfachkarte</string>
     <string name="boardNoUnread">Keine neuen E-Mails</string>
@@ -4492,11 +4492,8 @@
     <string name="threadUnderStandaloneDesc">Auch aus Suche, Links und Widgets – wenn die E-Mail nicht aus der Unterhaltung geöffnet wird</string>
     <string name="threadUnderNever">Nie</string>
     <string name="feedFolderNames">Ordnernamen in der Liste</string>
-    <string name="feedFolderNamesAll">Namen aller Ordner</string>
-    <string name="feedFolderNamesOwn">Nur Namen eigener Ordner</string>
-    <string name="feedFolderNamesOwnDesc">Posteingang, Gesendet, Entwürfe und andere Standardordner als Symbole</string>
-    <string name="feedFolderNamesNone">Keine Namen, nur Symbole</string>
-    <string name="feedFolderNamesNoneDesc">Eigener Ordner: Ordnersymbol, Unterordner: Unterordnersymbol</string>
+    <string name="feedFolderNamesShow">Anzeigen</string>
+    <string name="feedFolderNamesHide">Ausblenden</string>
     <string name="showAllN">Alle anzeigen ({n})</string>
     <string name="boardNextAt">Nächster um {time}</string>
     <string name="boardNoMoreEvents">Heute keine weiteren Termine</string>

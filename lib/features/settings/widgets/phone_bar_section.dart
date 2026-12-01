@@ -133,14 +133,17 @@ class PhoneBarSection extends ConsumerWidget {
       if (side != null && side != right) await ref.read(menuOnRightProvider.notifier).set(side);
       return;
     }
-    final isMail = current == BarItem.mail;
+    // Последний из «Почты» и «Моих аккаунтов» на панели (01.12.2026: они
+    // взаимозаменяемы) — на его место только раздел с панели или второй из
+    // них.
+    final lastAnchor = PhoneBarNotifier.anchor(current) && bar.where(PhoneBarNotifier.anchor).length == 1;
     final picked = await showActionSheet<BarItem>(
       context,
       title: l10n.tr('barSlotPick'),
-      subtitle: isMail ? l10n.tr('barMailStays') : null,
+      subtitle: lastAnchor ? l10n.tr('barMailStays') : null,
       items: [
         for (final item in BarItem.values)
-          if (item != BarItem.menu && available(item) && (!isMail || bar.contains(item)))
+          if (item != BarItem.menu && available(item) && (!lastAnchor || bar.contains(item) || PhoneBarNotifier.anchor(item)))
             ActionSheetItem(
               icon: barIcon(item),
               label: barLabel(item, l10n),

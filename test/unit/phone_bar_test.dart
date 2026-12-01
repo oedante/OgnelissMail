@@ -42,19 +42,33 @@ void main() {
     expect(again.read(hiddenQuickItemsProvider), isNot(contains(DrawerQuickItem.contacts)));
   });
 
-  test('«Почта» — только переставить; «Меню» — не место для выбора', () async {
+  // 01.12.2026, замечание владельца: «почту можно поменять на „Мои
+  // аккаунты“» — они взаимозаменяемы.
+  test('«Почта» и «Мои аккаунты» взаимозаменяемы; без обоих панель не остаётся', () async {
     final c = await _container();
     final n = c.read(phoneBarProvider.notifier);
-    expect(await n.place(1, BarItem.notes), isNull, reason: 'на место «Почты» — только раздел с панели');
+    expect(await n.place(1, BarItem.notes), isNull, reason: 'последний из двух — не убрать');
+    expect(await n.place(1, BarItem.myDay), isNull, reason: '«Мой день» почту не заменяет');
     expect(c.read(phoneBarProvider)[1], BarItem.mail);
-    await n.place(1, BarItem.contacts);
-    expect(c.read(phoneBarProvider), [BarItem.menu, BarItem.contacts, BarItem.calendar, BarItem.mail]);
-    await n.place(2, BarItem.notes);
-    expect(c.read(phoneBarProvider), [BarItem.menu, BarItem.contacts, BarItem.notes, BarItem.mail],
-        reason: 'обычное место — любой раздел');
+    // «Почту» — на «Мои аккаунты».
+    expect(await n.place(1, BarItem.board), BarItem.mail);
+    expect(c.read(phoneBarProvider), [BarItem.menu, BarItem.board, BarItem.calendar, BarItem.contacts]);
+    expect(await n.place(1, BarItem.notes), isNull, reason: '«Мои аккаунты» теперь последний из двух');
+    // Обратно и оба сразу: тогда любой из них можно заменить чем угодно.
+    expect(await n.place(1, BarItem.mail), BarItem.board);
+    await n.place(3, BarItem.board);
+    expect(c.read(phoneBarProvider), [BarItem.menu, BarItem.mail, BarItem.calendar, BarItem.board]);
+    expect(await n.place(1, BarItem.notes), BarItem.mail);
+    expect(c.read(phoneBarProvider), [BarItem.menu, BarItem.notes, BarItem.calendar, BarItem.board]);
+    // Перестановка и «Меню».
+    await n.place(2, BarItem.board);
+    expect(c.read(phoneBarProvider), [BarItem.menu, BarItem.notes, BarItem.board, BarItem.calendar]);
     expect(await n.place(0, BarItem.mail), isNull);
     expect(await n.place(2, BarItem.menu), isNull);
     expect(c.read(phoneBarProvider).first, BarItem.menu, reason: 'место «Меню» не меняется выбором раздела');
+    // Сохранённая панель без «Почты», но с «Моими аккаунтами» — годится.
+    expect(PhoneBarNotifier.parse(['board', 'calendar', 'notes']), [BarItem.board, BarItem.calendar, BarItem.notes]);
+    expect(PhoneBarNotifier.parse(['myDay', 'calendar', 'notes']), isNull);
   });
 
   test('сторона меню: «Меню» переезжает на другой край, остальные — по порядку', () async {

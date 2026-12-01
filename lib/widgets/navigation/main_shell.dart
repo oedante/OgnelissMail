@@ -464,16 +464,22 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
     // (там «Мой день», задачи, заметки, настройки и тема). Сторона «Меню» —
     // та, откуда выезжает меню (menuOnRightProvider, согласована с
     // порядком панели).
-    Widget mailIcon(bool selected) => badges.Badge(
+    Widget unreadIcon(IconData icon, bool selected) => badges.Badge(
           showBadge: unreadCount > 0,
           badgeContent: Text(unreadCount > 99 ? '99+' : '$unreadCount',
               style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
           badgeStyle: const badges.BadgeStyle(badgeColor: AppColors.errorRed, padding: EdgeInsets.all(Space.xs)),
-          child: Icon(AppIcons.mail, fill: selected ? 1.0 : 0.0),
+          child: Icon(icon, fill: selected ? 1.0 : 0.0),
         );
     final items = _barItems();
+    // «Почту» заменили «Моими аккаунтами» (01.12.2026, они взаимозаменяемы)
+    // — число непрочитанных переходит на них.
+    final boardUnread = !items.contains(BarItem.mail);
     NavigationDestination dest(BarItem i) => switch (i) {
-          BarItem.mail => NavigationDestination(icon: mailIcon(false), selectedIcon: mailIcon(true), label: l10n.mail),
+          BarItem.mail => NavigationDestination(
+              icon: unreadIcon(AppIcons.mail, false), selectedIcon: unreadIcon(AppIcons.mail, true), label: l10n.mail),
+          BarItem.board when boardUnread => NavigationDestination(
+              icon: unreadIcon(barIcon(i), false), selectedIcon: unreadIcon(barIcon(i), true), label: barLabel(i, l10n)),
           // Число дня — по центру листа значка (CalendarDayIcon).
           BarItem.calendar => NavigationDestination(
               icon: const CalendarDayIcon(), selectedIcon: const CalendarDayIcon(), label: l10n.calendarLabel),

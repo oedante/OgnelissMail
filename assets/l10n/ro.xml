@@ -4141,7 +4141,7 @@
     <string name="barMenuStays">„Meniu” este mereu la marginea barei — în stânga sau în dreapta; meniul se deschide din aceeași parte</string>
     <string name="barSwap">Își schimbă locurile</string>
     <string name="barReset">Restabilește implicit</string>
-    <string name="barMailStays">„E-mail” rămâne mereu pe bară — îl puteți schimba cu altă secțiune</string>
+    <string name="barMailStays">„E-mail” sau „Conturile mele” rămâne mereu pe bară — le puteți schimba între ele sau cu altă secțiune</string>
     <string name="assignMarkAs">Marchează: {status}</string>
     <string name="assignMarkLocalHint">Doar la dvs. — executantul nu primește e-mail</string>
     <string name="assignMarkedManually">Marcat manual</string>
@@ -4485,7 +4485,7 @@
     <string name="weatherMakeFirst">Pune primul</string>
     <string name="syncErrTlsDropped">rețeaua sau serverul întrerupe conexiunea securizată</string>
     <string name="boardTitle">Conturile mele</string>
-    <string name="boardBar">Rezumat</string>
+    <string name="boardBar">Conturi</string>
     <string name="boardFolders">Dosare pe card</string>
     <string name="boardFoldersHint">Aceste dosare și dosare inteligente apar pe cardul căsuței cu numărul de necitite</string>
     <string name="boardNoUnread">Niciun mesaj nou</string>
@@ -4519,11 +4519,8 @@
     <string name="threadUnderStandaloneDesc">Și din căutare, link sau widget — când mesajul nu e deschis din conversație</string>
     <string name="threadUnderNever">Niciodată</string>
     <string name="feedFolderNames">Numele dosarelor în listă</string>
-    <string name="feedFolderNamesAll">Numele tuturor dosarelor</string>
-    <string name="feedFolderNamesOwn">Doar numele dosarelor proprii</string>
-    <string name="feedFolderNamesOwnDesc">Inbox, Trimise, Ciorne și alte dosare standard ca pictograme</string>
-    <string name="feedFolderNamesNone">Fără nume, doar pictograme</string>
-    <string name="feedFolderNamesNoneDesc">Dosar propriu: pictogramă de dosar; subdosar: pictogramă de subdosar</string>
+    <string name="feedFolderNamesShow">Afișează</string>
+    <string name="feedFolderNamesHide">Ascunde</string>
     <string name="showAllN">Arată toți ({n})</string>
     <string name="boardNextAt">Următorul la {time}</string>
     <string name="boardNoMoreEvents">Nicio altă întâlnire azi</string>

@@ -45,8 +45,12 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OutOfQuotaPolicy
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import dev.fluttercommunity.workmanager.BackgroundWorker
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 object SyncHeartbeat {
     /** Пульс при работающей службе («Мгновенно», «По расписанию»). */
@@ -199,6 +203,7 @@ object SyncHeartbeat {
             if (SyncForegroundService.running) return
             if (pending(context, PendingIntent.FLAG_NO_CREATE) != null) return
             applyStandby(context)
+            note(context, "запуск процесса: будильника не было — выставлен")
         } catch (e: Exception) {
         }
     }
@@ -207,10 +212,40 @@ object SyncHeartbeat {
     fun onStandbyAlarm(context: Context) {
         val interval = standbyIntervalMs(context)
         // Фоновые проверки выключены — цепочка будильников на этом кончается.
-        if (interval <= 0L) return
+        if (interval <= 0L) {
+            note(context, "без службы: фоновые проверки выключены — будильник не переставлен")
+            return
+        }
         val (delay, check) = standbyPlan(interval, untilDueMs(context))
         set(context, delay)
+        note(context, if (check) "без службы: проверка" else "без службы: рано — следующий через ${delay / 60_000L} мин")
         if (check) startCheck(context)
+    }
+
+    // ── Журнал будильника (2.7.10) ──────────────────────────────────────
+    // Журнал владельца 01.12.2026: ночью система закрыла приложение, и до
+    // утра не было ни одной проверки по будильнику, а по журналу Dart не
+    // видно, срабатывал ли он и чем кончилось. Последние события пишутся
+    // строкой в настройки Flutter; их печатает отчёт диагностики.
+    private const val KEY_LOG = "flutter.bg_alarm_log"
+    private const val LOG_MAX = 40
+
+    @Synchronized
+    fun note(context: Context, text: String) {
+        try {
+            val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val time = SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(Date())
+            val old = p.getString(KEY_LOG, null)?.split('\n')?.filter { it.isNotBlank() } ?: emptyList()
+            p.edit().putString(KEY_LOG, (old + "$time $text").takeLast(LOG_MAX).joinToString("\n")).apply()
+        } catch (e: Exception) {
+        }
+    }
+
+    /** Журнал будильника для отчёта диагностики (null — пусто). */
+    fun log(context: Context): String? = try {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LOG, null)
+    } catch (e: Exception) {
+        null
     }
 
     /**
@@ -223,6 +258,7 @@ object SyncHeartbeat {
         try {
             SyncForegroundService.startCheck(context)
         } catch (e: Exception) {
+            note(context, "служба не запустилась (${e.javaClass.simpleName}) — срочная задача")
             enqueueCheck(context, inService = false)
         }
     }
@@ -235,7 +271,7 @@ object SyncHeartbeat {
      * выполняет её и в глубоком сне, пока хватает квоты; до Android 12
      * срочных задач нет — обычная).
      */
-    fun enqueueCheck(context: Context, inService: Boolean): androidx.work.Operation? = try {
+    fun enqueueCheck(context: Context, inService: Boolean, replace: Boolean = false): androidx.work.Operation? = try {
         val request = OneTimeWorkRequest.Builder(BackgroundWorker::class.java)
             .setInputData(Data.Builder().putString(BackgroundWorker.DART_TASK_KEY, CHECK_TASK).build())
         if (!inService) {
@@ -244,10 +280,11 @@ object SyncHeartbeat {
                 request.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             }
         }
-        // KEEP: проверка уже ждёт или идёт — второй не нужно.
+        // KEEP: проверка уже ждёт или идёт — второй не нужно. [replace] —
+        // прежняя ждёт в очереди и не начиналась (см. runCheckInService).
         WorkManager.getInstance(context).enqueueUniqueWork(
             if (inService) CHECK_WORK else FALLBACK_WORK,
-            ExistingWorkPolicy.KEEP,
+            if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP,
             request.build(),
         )
     } catch (e: Exception) {
@@ -261,33 +298,62 @@ object SyncHeartbeat {
      */
     fun runCheckInService(context: Context, done: () -> Unit) {
         val main = ContextCompat.getMainExecutor(context)
-        val op = enqueueCheck(context, inService = true)
-        if (op == null) {
-            done()
-            return
-        }
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        val started = SystemClock.elapsedRealtime()
         fun poll() {
             try {
                 val f = WorkManager.getInstance(context).getWorkInfosForUniqueWork(CHECK_WORK)
                 f.addListener({
-                    val finished = try {
-                        f.get().all { it.state.isFinished }
+                    val infos = try {
+                        f.get()
                     } catch (e: Exception) {
-                        true
+                        emptyList<WorkInfo>()
                     }
-                    if (finished) done() else handler.postDelayed({ poll() }, 1500L)
+                    if (infos.all { it.state.isFinished }) {
+                        val secs = (SystemClock.elapsedRealtime() - started) / 1000L
+                        note(context, "проверка в службе: ${infos.lastOrNull()?.state ?: "нет задачи"} за $secs с")
+                        done()
+                    } else {
+                        handler.postDelayed({ poll() }, 1500L)
+                    }
                 }, main)
             } catch (e: Exception) {
                 done()
             }
         }
+        fun enqueue(replace: Boolean) {
+            val op = enqueueCheck(context, inService = true, replace = replace)
+            if (op == null) {
+                done()
+                return
+            }
+            try {
+                // Сначала — запись работы в базу WorkManager: иначе опрос увидел
+                // бы прежнюю, уже завершённую работу с тем же именем.
+                op.result.addListener({ poll() }, main)
+            } catch (e: Exception) {
+                done()
+            }
+        }
+        // Прежняя проверка ждёт в очереди и не начиналась (служба тогда не
+        // дождалась её и остановилась): с KEEP новая не ставилась, и все
+        // следующие будильники ждали ту же отложенную задачу. Такую —
+        // заменить; идущую — дождаться.
         try {
-            // Сначала — запись работы в базу WorkManager: иначе опрос увидел
-            // бы прежнюю, уже завершённую работу с тем же именем.
-            op.result.addListener({ poll() }, main)
+            val f = WorkManager.getInstance(context).getWorkInfosForUniqueWork(CHECK_WORK)
+            f.addListener({
+                val infos = try {
+                    f.get()
+                } catch (e: Exception) {
+                    emptyList<WorkInfo>()
+                }
+                val running = infos.any { it.state == WorkInfo.State.RUNNING }
+                val waiting = infos.any { it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.BLOCKED }
+                if (waiting && !running) note(context, "прежняя проверка ждала в очереди — поставлена заново")
+                enqueue(replace = waiting && !running)
+            }, main)
         } catch (e: Exception) {
-            done()
+            enqueue(replace = false)
         }
     }
 

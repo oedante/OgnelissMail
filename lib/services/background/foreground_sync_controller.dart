@@ -161,6 +161,18 @@ class ForegroundSyncController {
     }
   }
 
+  /// Последние события будильника фоновой проверки (2.7.10, пишет
+  /// SyncHeartbeat.note): срабатывания без службы, проверки в службе, отказ
+  /// запуска службы — для отчёта диагностики. null — нет данных.
+  Future<String?> alarmLog() async {
+    if (!isSupported) return null;
+    try {
+      return await _channel.invokeMethod<String>('alarmLog');
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Реально ли подключён нативный сервис (иначе — тихо ничего не делаем).
   Future<bool> isChannelReady() async {
     if (!isSupported) return false;

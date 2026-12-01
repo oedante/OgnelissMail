@@ -270,6 +270,17 @@ class DiagnosticsReport {
             '${st.lastError == null ? '' : '; ошибка: ${st.lastError}'}');
       } catch (_) {}
     }
+    // Будильник фоновой проверки (Android, 2.7.10): события пишет нативная
+    // часть — по журналу Dart не видно, срабатывал ли он, когда процесса
+    // не было (журнал владельца 01.12.2026, ночь без проверок).
+    if (!kIsWeb && Platform.isAndroid) {
+      final log = await ref.read(foregroundSyncControllerProvider).alarmLog();
+      final rows = [for (final l in (log ?? '').split('\n')) if (l.trim().isNotEmpty) l.trim()];
+      line('Будильник фоновой проверки (последние события):${rows.isEmpty ? ' нет' : ''}');
+      for (final l in rows) {
+        line('  $l');
+      }
+    }
     return b.toString();
   }
 

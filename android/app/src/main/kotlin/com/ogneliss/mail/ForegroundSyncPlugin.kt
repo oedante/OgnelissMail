@@ -127,6 +127,7 @@ object ForegroundSyncPlugin {
                 // или приложение свернули — выставить заново по тому, что
                 // записал Dart (BackgroundAlarm). При работающей службе её
                 // пульс уже выставлен.
+                "alarmLog" -> result.success(SyncHeartbeat.log(context.applicationContext))
                 "alarm" -> {
                     try {
                         val app = context.applicationContext

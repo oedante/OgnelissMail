@@ -137,7 +137,10 @@ class SyncForegroundService : Service() {
     private var checking = false
     private var checkLock: PowerManager.WakeLock? = null
     private val handler = Handler(Looper.getMainLooper())
-    private val checkTimeout = Runnable { finishCheck() }
+    private val checkTimeout = Runnable {
+        if (checking) SyncHeartbeat.note(applicationContext, "проверка в службе не закончилась за 3,5 мин — служба остановлена")
+        finishCheck()
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Android 15+ (замечание Google Play 14.10.2026): службу типа dataSync
@@ -167,7 +170,10 @@ class SyncForegroundService : Service() {
             // foreground-сервиса запрещён, а у dataSync исчерпан суточный лимит
             // (Android 15+). Не падаем — синхронизацию продолжит WorkManager:
             // для проверки по будильнику — срочной задачей.
-            if (check) SyncHeartbeat.enqueueCheck(applicationContext, inService = false)
+            if (check) {
+                SyncHeartbeat.note(applicationContext, "служба для проверки не запустилась (${e.javaClass.simpleName}) — срочная задача")
+                SyncHeartbeat.enqueueCheck(applicationContext, inService = false)
+            }
             if (fromApp) running = false
             if (!running && !checking) stopSelf()
             return START_NOT_STICKY

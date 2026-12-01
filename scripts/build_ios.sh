@@ -260,15 +260,25 @@ fi
 APP_PLIST="$ARCHIVE/Products/Applications/Runner.app/Info.plist"
 pv() { /usr/libexec/PlistBuddy -c "Print :$2" "$1" 2>/dev/null || true; }
 APP_VER="$(pv "$APP_PLIST" CFBundleShortVersionString) ($(pv "$APP_PLIST" CFBundleVersion))"
+# Имена переменных — в фигурных скобках: bash 3.2 на Mac считает «» и другие
+# не-ASCII знаки сразу после $имя частью имени («ver?: unbound variable»,
+# 01.12.2026).
+BAD_EXT=""
 for ext in OgnelissShare:Share OgnelissWidgetsExtension:Widgets; do
   name=${ext%%:*}; cfg=${ext##*:}
-  plist="$ARCHIVE/Products/Applications/Runner.app/PlugIns/$name.appex/Info.plist"
+  plist="$ARCHIVE/Products/Applications/Runner.app/PlugIns/${name}.appex/Info.plist"
   [[ -f "$plist" ]] || continue
   ver="$(pv "$plist" CFBundleShortVersionString) ($(pv "$plist" CFBundleVersion))"
+  echo "Версия ${name}: ${ver}"
   if [[ "$ver" != "$APP_VER" ]]; then
-    fail "$name: версия расширения «$ver», у приложения «$APP_VER». Xcode → проект Runner (синий значок) → PROJECT Runner → Info → Configurations: в Debug, Release и Profile у строки $name — $cfg ($cfg.xcconfig); у цели в Build Settings удалите значения Marketing Version и Current Project Version"
+    [[ "$ver" == " ()" ]] && ver="пусто"
+    BAD_EXT+="  ${name}: «${ver}» — нужен ${cfg} (${cfg}.xcconfig)"$'\n'
   fi
 done
+if [[ -n "$BAD_EXT" ]]; then
+  printf '\nВерсия приложения: %s. У расширений другая:\n%s' "$APP_VER" "$BAD_EXT"
+  fail "Xcode → проект Runner (синий значок) → PROJECT Runner → Info → Configurations: в Debug, Release и Profile у строки расширения — xcconfig из списка выше; у цели расширения в Build Settings удалите значения Marketing Version и Current Project Version (выделить → Delete). Затем снова scripts/build_ios.sh --upload"
+fi
 
 TEAM=$(sed -n 's/^DEVELOPMENT_TEAM *= *//p' ios/Flutter/Signing.xcconfig 2>/dev/null | head -1 || true)
 export_archive() { # $1: export | upload

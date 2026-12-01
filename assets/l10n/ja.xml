@@ -4415,6 +4415,11 @@
     <string name="boardMoreUnread">ほか {n} 件</string>
     <string name="startScreen">起動時の画面</string>
     <string name="startScreenHint">アプリはこの画面で開きます。ほかの画面で「戻る」を押すとここに戻り、ここで押すとアプリを閉じます</string>
+    <string name="startChoiceTitle">起動時に何を開きますか？</string>
+    <string name="startChoiceHint">最初の画面を選んでください。いつでも変更できます：{path}</string>
+    <string name="startChoiceMail">メール一覧</string>
+    <string name="startChoiceMyDay">今日の会議・タスク・メール</string>
+    <string name="startChoiceBoard">メールボックスのカード：それぞれの新着メールとフォルダ</string>
     <string name="msgSizeOnly">メール: {size}</string>
     <string name="msgSizeHelpUnknown">メールの最大サイズはメールサーバーが決めます（サーバーごとに異なります）。アプリ独自の上限はありません。上限を超えるとサーバーが受け付けず、アプリが理由を表示してこのメールボックスの上限を記憶します。サイズには添付ファイル、貼り付けた画像を含む本文、引用が含まれます。</string>
     <string name="categoriesTitle">分類</string>

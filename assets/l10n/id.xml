@@ -4415,6 +4415,11 @@
     <string name="boardMoreUnread">dan {n} lagi</string>
     <string name="startScreen">Layar awal</string>
     <string name="startScreenHint">Aplikasi dibuka di layar ini. Kembali dari bagian lain menuju ke sini; dari sini menutup aplikasi</string>
+    <string name="startChoiceTitle">Apa yang dibuka saat mulai?</string>
+    <string name="startChoiceHint">Pilih layar pertama — bisa diubah kapan saja: {path}.</string>
+    <string name="startChoiceMail">Daftar email</string>
+    <string name="startChoiceMyDay">Rapat, tugas, dan email hari ini</string>
+    <string name="startChoiceBoard">Kartu kotak surat: email baru dan folder masing-masing</string>
     <string name="msgSizeOnly">Email: {size}</string>
     <string name="msgSizeHelpUnknown">Server email yang menentukan seberapa besar pesan boleh dikirim — batasnya berbeda tiap server. Aplikasi tidak punya batas sendiri. Jika pesan melebihi batas, server menolaknya: aplikasi menampilkan alasannya dan mengingat batas untuk kotak surat ini. Ukuran mencakup lampiran, teks dengan gambar tempelan, dan kutipan.</string>
     <string name="categoriesTitle">Kategori</string>

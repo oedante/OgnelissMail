@@ -4436,6 +4436,11 @@
     <string name="boardMoreUnread">y {n} más</string>
     <string name="startScreen">Pantalla de inicio</string>
     <string name="startScreenHint">La app se abre en esta pantalla. Atrás desde otras secciones vuelve aquí; desde aquí cierra la app</string>
+    <string name="startChoiceTitle">¿Qué abrir al iniciar?</string>
+    <string name="startChoiceHint">Elige la primera pantalla; puedes cambiarla cuando quieras: {path}.</string>
+    <string name="startChoiceMail">Tu lista de correos</string>
+    <string name="startChoiceMyDay">Reuniones, tareas y correos de hoy</string>
+    <string name="startChoiceBoard">Tarjetas de buzones: correos nuevos y carpetas de cada uno</string>
     <string name="msgSizeOnly">Mensaje: {size}</string>
     <string name="msgSizeHelpUnknown">El tamaño máximo lo decide el servidor de correo: cada servidor tiene su límite. La app no impone ninguno propio. Si el mensaje supera el límite, el servidor lo rechaza: la app muestra el motivo y recuerda el límite para este buzón. El tamaño incluye adjuntos, texto con imágenes pegadas y la cita.</string>
     <string name="categoriesTitle">Categorías</string>

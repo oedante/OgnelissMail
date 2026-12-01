@@ -4436,6 +4436,11 @@
     <string name="boardMoreUnread">ja {n} muuta</string>
     <string name="startScreen">Aloitusnäkymä</string>
     <string name="startScreenHint">Sovellus avautuu tähän näkymään. Takaisin muista osioista palaa tänne, täältä sovellus sulkeutuu</string>
+    <string name="startChoiceTitle">Mitä avataan käynnistettäessä?</string>
+    <string name="startChoiceHint">Valitse ensimmäinen näkymä – voit vaihtaa sen milloin tahansa: {path}.</string>
+    <string name="startChoiceMail">Viestiluettelo</string>
+    <string name="startChoiceMyDay">Päivän kokoukset, tehtävät ja viestit</string>
+    <string name="startChoiceBoard">Postilaatikkokortit: kunkin uudet viestit ja kansiot</string>
     <string name="msgSizeOnly">Viesti: {size}</string>
     <string name="msgSizeHelpUnknown">Viestin enimmäiskoon määrää postipalvelin — raja vaihtelee palvelimittain. Sovelluksella ei ole omaa rajaa. Jos viesti on liian suuri, palvelin hylkää sen: sovellus näyttää syyn ja muistaa rajan tälle postilaatikolle. Kokoon lasketaan liitteet, teksti liitettyine kuvineen ja lainaus.</string>
     <string name="categoriesTitle">Luokat</string>

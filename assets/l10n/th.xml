@@ -4415,6 +4415,11 @@
     <string name="boardMoreUnread">และอีก {n}</string>
     <string name="startScreen">หน้าจอเริ่มต้น</string>
     <string name="startScreenHint">แอปจะเปิดที่หน้าจอนี้ ปุ่มย้อนกลับจากส่วนอื่นจะกลับมาที่นี่ และจากหน้านี้จะปิดแอป</string>
+    <string name="startChoiceTitle">เปิดอะไรเมื่อเริ่มแอป?</string>
+    <string name="startChoiceHint">เลือกหน้าจอแรก เปลี่ยนได้ทุกเมื่อ: {path}</string>
+    <string name="startChoiceMail">รายการอีเมล</string>
+    <string name="startChoiceMyDay">การประชุม งาน และอีเมลของวันนี้</string>
+    <string name="startChoiceBoard">การ์ดกล่องจดหมาย: อีเมลใหม่และโฟลเดอร์ของแต่ละกล่อง</string>
     <string name="msgSizeOnly">อีเมล: {size}</string>
     <string name="msgSizeHelpUnknown">เซิร์ฟเวอร์อีเมลเป็นผู้กำหนดว่าอีเมลใหญ่ได้แค่ไหน ซึ่งแต่ละเซิร์ฟเวอร์ต่างกัน แอปไม่มีขีดจำกัดของตัวเอง หากอีเมลใหญ่เกินไป เซิร์ฟเวอร์จะปฏิเสธ แอปจะแสดงเหตุผลและจำขีดจำกัดของกล่องนี้ไว้ ขนาดรวมไฟล์แนบ ข้อความที่มีรูปภาพที่วาง และส่วนที่อ้างอิง</string>
     <string name="categoriesTitle">หมวดหมู่</string>

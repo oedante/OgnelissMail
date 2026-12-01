@@ -6,12 +6,15 @@
 // режиме настройки):
 //  · контакты и встречи ящика в «Контактах» и «Календаре» телефона — сами,
 //    по умолчанию (2.7.0; разрешения спрашивает шаг 1);
-//  · какие папки синхронизировать — сейчас или позже.
+//  · какие папки синхронизировать — сейчас или позже;
+//  · что открывать при запуске — почту, «Мой день» или «Мои аккаунты»
+//    (2.7.8, предложение владельца 01.12.2026); «Готово» — на выбранный.
 // Показывается один раз после входа в первый ящик (AppPermissions.maybeShowSetup).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
@@ -22,6 +25,8 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/folder_names.dart' show localizedFolderName;
 import '../../mail/providers/mail_providers.dart';
+import '../../mail/providers/start_screen.dart' show startRouteProvider;
+import '../../mail/widgets/start_screen_choice.dart';
 
 class SetupMailboxScreen extends ConsumerStatefulWidget {
   const SetupMailboxScreen({super.key});
@@ -31,6 +36,13 @@ class SetupMailboxScreen extends ConsumerStatefulWidget {
 }
 
 class _SetupMailboxScreenState extends ConsumerState<SetupMailboxScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Начальный экран выбирают здесь — отдельным окном потом не спрашиваем.
+    SharedPreferences.getInstance().then((p) => p.setBool(startScreenOfferedKey, true)).ignore();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -67,14 +79,21 @@ class _SetupMailboxScreenState extends ConsumerState<SetupMailboxScreen> {
               ),
             ]),
           ],
+          SettingsSectionTitle(l10n.tr('startChoiceTitle')),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.xs, 0, Space.xs, Space.s),
+            child: Text(l10n.tr('startChoiceHint').replaceAll('{path}', startScreenSettingPath(l10n)),
+                style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
+          ),
+          const StartScreenChoice(),
           const SizedBox(height: Space.l),
           FilledButton(
-            onPressed: () => context.go('/mail'),
+            onPressed: () => context.go(ref.read(startRouteProvider)),
             child: Text(l10n.tr('setupDone')),
           ),
           const SizedBox(height: Space.xs),
           TextButton(
-            onPressed: () => context.go('/mail'),
+            onPressed: () => context.go(ref.read(startRouteProvider)),
             child: Text(l10n.tr('setupLater')),
           ),
         ],

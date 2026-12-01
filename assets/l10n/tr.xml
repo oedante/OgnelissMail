@@ -4436,6 +4436,11 @@
     <string name="boardMoreUnread">ve {n} tane daha</string>
     <string name="startScreen">Başlangıç ekranı</string>
     <string name="startScreenHint">Uygulama bu ekranla açılır. Diğer bölümlerde Geri buraya döner, buradan uygulamayı kapatır</string>
+    <string name="startChoiceTitle">Başlangıçta ne açılsın?</string>
+    <string name="startChoiceHint">İlk ekranı seçin; istediğiniz zaman değiştirebilirsiniz: {path}.</string>
+    <string name="startChoiceMail">E-posta listesi</string>
+    <string name="startChoiceMyDay">Bugünün toplantıları, görevleri ve e-postaları</string>
+    <string name="startChoiceBoard">Posta kutusu kartları: her birinin yeni e-postaları ve klasörleri</string>
     <string name="msgSizeOnly">E-posta: {size}</string>
     <string name="msgSizeHelpUnknown">Bir e-postanın ne kadar büyük olabileceğine posta sunucusu karar verir; sınır sunucudan sunucuya değişir. Uygulamanın kendi sınırı yoktur. E-posta sınırı aşarsa sunucu reddeder: uygulama nedenini gösterir ve bu kutunun sınırını hatırlar. Boyuta ekler, yapıştırılmış görselli metin ve alıntı dahildir.</string>
     <string name="categoriesTitle">Kategoriler</string>

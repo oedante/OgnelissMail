@@ -4457,6 +4457,11 @@
     <string name="boardMoreUnread">și încă {n}</string>
     <string name="startScreen">Ecran de pornire</string>
     <string name="startScreenHint">Aplicația se deschide pe acest ecran. Înapoi din alte secțiuni duce aici, de aici închide aplicația</string>
+    <string name="startChoiceTitle">Ce se deschide la pornire?</string>
+    <string name="startChoiceHint">Alege primul ecran — îl poți schimba oricând: {path}.</string>
+    <string name="startChoiceMail">Lista de e-mailuri</string>
+    <string name="startChoiceMyDay">Întâlnirile, activitățile și e-mailurile de azi</string>
+    <string name="startChoiceBoard">Cardurile căsuțelor: e-mailuri noi și dosarele fiecăreia</string>
     <string name="msgSizeOnly">Mesaj: {size}</string>
     <string name="msgSizeHelpUnknown">Cât de mare poate fi un mesaj decide serverul de e-mail — limita diferă de la un server la altul. Aplicația nu impune o limită proprie. Dacă mesajul e prea mare, serverul îl respinge: aplicația arată motivul și reține limita pentru această căsuță. Mărimea include atașamentele, textul cu imagini lipite și citatul.</string>
     <string name="categoriesTitle">Categorii</string>

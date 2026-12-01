@@ -4457,6 +4457,11 @@
     <string name="boardMoreUnread">a ďalších {n}</string>
     <string name="startScreen">Úvodná obrazovka</string>
     <string name="startScreenHint">Aplikácia sa otvára na tejto obrazovke. Späť z iných častí vedie sem, odtiaľto aplikáciu zatvorí</string>
+    <string name="startChoiceTitle">Čo otvárať pri spustení?</string>
+    <string name="startChoiceHint">Vyberte prvú obrazovku – zmeniť ju môžete kedykoľvek: {path}.</string>
+    <string name="startChoiceMail">Zoznam e-mailov</string>
+    <string name="startChoiceMyDay">Dnešné stretnutia, úlohy a e-maily</string>
+    <string name="startChoiceBoard">Karty schránok: nové e-maily a priečinky každej z nich</string>
     <string name="msgSizeOnly">Správa: {size}</string>
     <string name="msgSizeHelpUnknown">Aká veľká môže byť správa, rozhoduje poštový server — každý má iný limit. Aplikácia žiadny vlastný limit nemá. Ak je správa väčšia, server ju odmietne: aplikácia ukáže dôvod a zapamätá si limit pre túto schránku. Do veľkosti patria prílohy, text s vloženými obrázkami a citácia.</string>
     <string name="categoriesTitle">Kategórie</string>

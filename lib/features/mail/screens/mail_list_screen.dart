@@ -15,6 +15,7 @@ import '../providers/drawer_prefs.dart' show drawerPinnedProvider, menuOnRightPr
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../providers/startup_folder.dart';
 import '../providers/start_screen.dart' show startRouteProvider;
+import '../widgets/start_screen_choice.dart' show maybeOfferStartScreen;
 import '../providers/folder_follow.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../widgets/common/sync_progress_indicator.dart' show SyncStatusDot, SyncStatus, syncStatusProvider;
@@ -334,8 +335,11 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       if (!mounted) return;
       final account = ref.read(activeAccountProvider);
       if (account != null) {
-        // Один раз после входа — экран разрешений с пояснениями.
-        unawaited(AppPermissions.maybeShowSetup(context));
+        // Один раз после входа — экран разрешений с пояснениями; у тех, кто
+        // настроил приложение раньше, — один раз выбор начального экрана
+        // (2.7.8, предложение владельца 01.12.2026).
+        unawaited(AppPermissions.maybeShowSetup(context,
+            afterSetup: (prefs) => maybeOfferStartScreen(context, prefs)));
         unawaited(ref.read(emailsProvider.notifier).refresh());
       }
     });

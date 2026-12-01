@@ -92,6 +92,7 @@ Future<SharedPreferences> _prefs({String pane = 'right'}) async {
   SharedPreferences.setMockInitialValues({
     // Экран разрешений после входа и листание соседних писем — не здесь.
     'perm_setup_shown_v2': true,
+    'start_screen_offered_v1': true,
     'mail_swipe_pager': false,
     'reading_pane': pane,
   });

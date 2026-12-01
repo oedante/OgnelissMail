@@ -4436,6 +4436,11 @@
     <string name="boardMoreUnread">og {n} mere</string>
     <string name="startScreen">Startskærm</string>
     <string name="startScreenHint">Appen åbner på denne skærm. Tilbage fra andre sektioner fører hertil; herfra lukkes appen</string>
+    <string name="startChoiceTitle">Hvad skal åbne ved start?</string>
+    <string name="startChoiceHint">Vælg den første skærm – du kan ændre den når som helst: {path}.</string>
+    <string name="startChoiceMail">Din mailliste</string>
+    <string name="startChoiceMyDay">Dagens møder, opgaver og mails</string>
+    <string name="startChoiceBoard">Postkassekort: nye mails og mapper for hver</string>
     <string name="msgSizeOnly">Mail: {size}</string>
     <string name="msgSizeHelpUnknown">Mailserveren bestemmer, hvor stor en mail må være — grænsen er forskellig fra server til server. Appen har ingen egen grænse. Er mailen for stor, afviser serveren den: appen viser årsagen og husker grænsen for postkassen. Størrelsen omfatter vedhæftede filer, tekst med indsatte billeder og citatet.</string>
     <string name="categoriesTitle">Kategorier</string>

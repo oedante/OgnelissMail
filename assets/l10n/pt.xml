@@ -4436,6 +4436,11 @@
     <string name="boardMoreUnread">e mais {n}</string>
     <string name="startScreen">Tela inicial</string>
     <string name="startScreenHint">O app abre nesta tela. Voltar a partir de outras seções retorna para ela; a partir dela, fecha o app</string>
+    <string name="startChoiceTitle">O que abrir ao iniciar?</string>
+    <string name="startChoiceHint">Escolha a primeira tela — dá para mudar a qualquer momento: {path}.</string>
+    <string name="startChoiceMail">Sua lista de e-mails</string>
+    <string name="startChoiceMyDay">Reuniões, tarefas e e-mails de hoje</string>
+    <string name="startChoiceBoard">Cartões das caixas: e-mails novos e pastas de cada uma</string>
     <string name="msgSizeOnly">Mensagem: {size}</string>
     <string name="msgSizeHelpUnknown">Quem decide o tamanho máximo é o servidor de e-mail — cada servidor tem seu limite. O app não impõe limite próprio. Se a mensagem passar do limite, o servidor a recusa: o app mostra o motivo e guarda o limite desta caixa. O tamanho inclui anexos, texto com imagens coladas e a citação.</string>
     <string name="categoriesTitle">Categorias</string>

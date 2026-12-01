@@ -4457,6 +4457,11 @@
     <string name="boardMoreUnread">ועוד {n}</string>
     <string name="startScreen">מסך פתיחה</string>
     <string name="startScreenHint">האפליקציה נפתחת במסך הזה. «חזרה» ממקומות אחרים מובילה אליו, וממנו — סוגרת את האפליקציה</string>
+    <string name="startChoiceTitle">מה לפתוח בהפעלה?</string>
+    <string name="startChoiceHint">בחרו את המסך הראשון — אפשר לשנות בכל עת: {path}.</string>
+    <string name="startChoiceMail">רשימת ההודעות</string>
+    <string name="startChoiceMyDay">פגישות, משימות והודעות של היום</string>
+    <string name="startChoiceBoard">כרטיסי תיבות: הודעות חדשות ותיקיות של כל תיבה</string>
     <string name="msgSizeOnly">הודעה: {size}</string>
     <string name="msgSizeHelpUnknown">שרת הדואר קובע כמה גדולה יכולה להיות הודעה — המגבלה שונה משרת לשרת. לאפליקציה אין מגבלה משלה. אם ההודעה גדולה מדי, השרת דוחה אותה: האפליקציה מציגה את הסיבה וזוכרת את המגבלה לתיבה הזו. הגודל כולל קבצים מצורפים, טקסט עם תמונות מודבקות והציטוט.</string>
     <string name="categoriesTitle">קטגוריות</string>

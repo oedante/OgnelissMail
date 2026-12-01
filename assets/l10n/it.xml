@@ -4436,6 +4436,11 @@
     <string name="boardMoreUnread">e altri {n}</string>
     <string name="startScreen">Schermata iniziale</string>
     <string name="startScreenHint">L’app si apre su questa schermata. Indietro dalle altre sezioni riporta qui; da qui chiude l’app</string>
+    <string name="startChoiceTitle">Cosa aprire all’avvio?</string>
+    <string name="startChoiceHint">Scegli la prima schermata — puoi cambiarla quando vuoi: {path}.</string>
+    <string name="startChoiceMail">L’elenco dei messaggi</string>
+    <string name="startChoiceMyDay">Riunioni, attività e messaggi di oggi</string>
+    <string name="startChoiceBoard">Schede delle caselle: nuovi messaggi e cartelle di ciascuna</string>
     <string name="msgSizeOnly">Messaggio: {size}</string>
     <string name="msgSizeHelpUnknown">La dimensione massima la decide il server di posta: ogni server ha il suo limite. L’app non ne impone uno proprio. Se il messaggio supera il limite, il server lo rifiuta: l’app mostra il motivo e ricorda il limite per questa casella. La dimensione comprende allegati, testo con immagini incollate e citazione.</string>
     <string name="categoriesTitle">Categorie</string>

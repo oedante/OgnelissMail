@@ -1096,24 +1096,8 @@ class ImapService {
             client, MessageSequence.fromRangeToLast(after + 1, isUidSequence: true), account, folderId))
         .where((e) => _uidOf(e.id) > after)
         .toList();
-    var want = expected;
-    if (want == null) {
-      try {
-        final found = await client.uidSearchMessages(
-            searchCriteria: 'UID ${after + 1}:*',
-            returnOptions: client.serverInfo.supports('ESEARCH') ? [ReturnOption.all()] : null);
-        final seq = found.matchingSequence;
-        want = {
-          if (seq != null && !seq.isNil && seq.isNotEmpty)
-            for (final u in seq.toList())
-              if (u > after) u,
-        };
-      } catch (e) {
-        if (_isConnectionError(e)) rethrow;
-        AppLogger.debug('IMAP $folderId: сверка новых писем (UID SEARCH) — $e');
-        return list;
-      }
-    }
+    final want = expected ?? await _uidsAbove(client, folderId, after);
+    if (want == null) return list;
     final got = {for (final e in list) _uidOf(e.id)};
     final lost = want.difference(got).toList()..sort();
     if (lost.isEmpty) return list;
@@ -1121,6 +1105,27 @@ class ImapService {
         'догружаю по одному: UID ${briefUids(lost)}');
     final more = await _fetchEach(client, account, folderId, lost);
     return [...list, ...more];
+  }
+
+  /// UID писем больше [after] по словам сервера (UID SEARCH «after+1:*»;
+  /// «n:*» всегда называет хотя бы последнее письмо — меньшие отбрасываем).
+  /// null — сервер не выполнил поиск (ошибка не связи).
+  Future<Set<int>?> _uidsAbove(ImapClient client, String folderId, int after) async {
+    try {
+      final found = await client.uidSearchMessages(
+          searchCriteria: 'UID ${after + 1}:*',
+          returnOptions: client.serverInfo.supports('ESEARCH') ? [ReturnOption.all()] : null);
+      final seq = found.matchingSequence;
+      return {
+        if (seq != null && !seq.isNil && seq.isNotEmpty)
+          for (final u in seq.toList())
+            if (u > after) u,
+      };
+    } catch (e) {
+      if (_isConnectionError(e)) rethrow;
+      AppLogger.debug('IMAP $folderId: сверка новых писем (UID SEARCH) — $e');
+      return null;
+    }
   }
 
   /// Письма по одному UID на запрос: одно «трудное» письмо не мешает
@@ -1432,6 +1437,18 @@ class ImapService {
     var added = <EmailModel>[];
     if (next == null || next > known.maxUid + 1) {
       added = await _fetchNew(client, account, folderId, known.maxUid);
+    } else if (known.exists == null || total + (vanished?.length ?? 0) > known.exists!) {
+      // UIDNEXT прежний, а писем стало больше: UIDNEXT отстал (журнал
+      // владельца 01.12.2026, Gmail: IDLE сообщил о письме, проход сразу
+      // после — «новых 0», уведомление пришло через 20 минут со следующей
+      // проверкой). Новые UID называет сам сервер — один короткий UID
+      // SEARCH, как в полном способе. Только флаги или удаления — без
+      // лишнего запроса.
+      final above = await _uidsAbove(client, folderId, known.maxUid);
+      if (above != null && above.isNotEmpty) {
+        AppLogger.info('IMAP $folderId: UIDNEXT сервера ($next) отстал — новых писем ${above.length}');
+        added = await _fetchNew(client, account, folderId, known.maxUid, expected: above);
+      }
     }
 
     // 2. Флаги: с QRESYNC они уже пришли в ответе на SELECT; иначе —

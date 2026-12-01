@@ -3544,6 +3544,19 @@ class MailEngineService {
     return false;
   }
 
+  /// Пауза цикла push до срока [until] — короткими шагами, чтобы остановка
+  /// ([stopped]) не ждала её окончания. Срок — по часам ([now]), а не по
+  /// числу шагов: с погасшим экраном процессор спит и таймеры стоят, и
+  /// пауза «120 шагов по секунде» растягивалась на 15 минут (журнал
+  /// владельца 01.12.2026). Проснулся — срок уже вышел, работаем сразу.
+  @visibleForTesting
+  static Future<void> pauseUntil(DateTime until, bool Function() stopped,
+      {DateTime Function() now = DateTime.now}) async {
+    while (!stopped() && now().isBefore(until)) {
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+  }
+
   /// Новый текст ответа или пересылки ActiveSync + пустая строка + шапка
   /// цитаты, как у Outlook: сервер допишет исходное письмо сразу после неё.
   @visibleForTesting
@@ -3638,7 +3651,8 @@ class MailEngineService {
       // Обрывы Ping шлюзом за последние 10 минут. Если их много, долгий
       // запрос через этот шлюз не живёт: на 10 минут переходим на короткие
       // запросы — раз в минуту синхронизация «Входящих» (запрос < 1 с),
-      // раз в 5 минут — всех папок push. Затем снова пробуем Ping.
+      // раз в 5 минут — всех папок push. Затем снова пробуем Ping. Только
+      // пока приложение открыто: свёрнутое остаётся на Ping (2.7.9).
       final cuts = <DateTime>[];
       DateTime? pollUntil;
       var pollTick = 0;
@@ -3647,12 +3661,10 @@ class MailEngineService {
       // два запроса в секунду (журнал 13.10.2026: 144 Ping за 90 с, пока
       // ящик держала аренда прежнего процесса).
       var quickChanges = 0;
-      Future<void> pause(int seconds) async {
-        // Пауза короткими шагами, чтобы остановка не ждала её окончания.
-        for (var t = 0; t < seconds && !stopped; t++) {
-          await Future<void>.delayed(const Duration(seconds: 1));
-        }
-      }
+      Future<void> pause(int seconds) =>
+          pauseUntil(DateTime.now().add(Duration(seconds: seconds)), () => stopped);
+
+      bool appOpen() => WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
 
       while (!stopped) {
         // Любое исключение (сеть, разбор ответа, движок) раньше завершало
@@ -3662,18 +3674,23 @@ class MailEngineService {
         markPushAlive(account.id);
         final pu = pollUntil;
         if (pu != null) {
-          if (DateTime.now().isBefore(pu)) {
+          // Короткие запросы — только пока приложение открыто. Свёрнуто —
+          // снова Ping: паузу между короткими запросами отсчитывает таймер,
+          // а с погасшим экраном он спит вместе с процессором (журнал
+          // владельца 01.12.2026: 12 и 16 минут без проверок, письмо пришло
+          // сразу после возврата к Ping). Ответ на Ping будит телефон сам, а
+          // обрыв шлюзом (502) — повтор через 3 с, и Ping сообщит о
+          // накопившихся изменениях.
+          final open = appOpen();
+          if (open && DateTime.now().isBefore(pu)) {
             pollTick++;
             ctrl.add(pollTick % 5 == 0 ? ids : [ids.first]);
-            // Свёрнуто — раз в 2 минуты: каждый короткий запрос будит радио,
-            // а на экране письма важнее сразу.
-            final open = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
-            await pause(open ? 60 : 120);
+            await pause(60);
             continue;
           }
           pollUntil = null;
           cuts.clear();
-          AppLogger.info('EAS push ${account.email}: снова пробуем Ping');
+          AppLogger.info('EAS push ${account.email}: снова пробуем Ping${open ? '' : ' (приложение свёрнуто)'}');
         }
         // iPhone: свёрнутое приложение iOS замораживает, и начатый Ping
         // «висит» до пробуждения, а потом падает по тайм-ауту (журнал
@@ -3807,7 +3824,8 @@ class MailEngineService {
               final now = DateTime.now();
               cuts.add(now);
               cuts.removeWhere((t) => now.difference(t) > const Duration(minutes: 10));
-              if (cuts.length >= 4) {
+              // Свёрнуто — остаёмся на Ping (см. pollUntil выше).
+              if (cuts.length >= 4 && appOpen()) {
                 pollUntil = now.add(const Duration(minutes: 10));
                 pollTick = 0;
                 errors = 0;

@@ -129,6 +129,29 @@ void main() {
     expect(srv.commands.where((c) => c.startsWith('UID SEARCH RETURN (ALL) UID 6:*')), hasLength(1));
   });
 
+  // Журнал владельца 01.12.2026 (Gmail): IDLE сообщил о письме (EXISTS 7),
+  // быстрый проход сразу после этого — «новых 0»: UIDNEXT в ответе на
+  // SELECT ещё прежний. Письмо пришло уведомлением через 20 минут, со
+  // следующей проверкой.
+  test('быстрая синхронизация (CONDSTORE): UIDNEXT отстал — новое письмо загружается', () async {
+    final box = await serve(_gmailLike);
+    final a = account();
+    final first = await imap.syncFolderDelta(a, folderId: 'INBOX', backfill: 0);
+    final s1 = stored(first)!;
+    box.reportedUidNext = box.uidNext;
+    box.add('Новое');
+    srv.commands.clear();
+    final second = await imap.syncFolderDelta(a, folderId: 'INBOX', known: s1, backfill: 0);
+    expect(second.fast, isTrue);
+    expect(uids(second), [6], reason: 'число писем и MODSEQ выросли — новые UID спрашиваются у сервера');
+    expect(second.state.maxUid, 6);
+    // Ничего не менялось — после SELECT запросов нет, как и раньше.
+    srv.commands.clear();
+    final third = await imap.syncFolderDelta(a, folderId: 'INBOX', known: stored(second), backfill: 0);
+    expect(third.added, isEmpty);
+    expect(srv.commands, ['SELECT "INBOX" (CONDSTORE)']);
+  });
+
   group('сверка папки (SyncService)', () {
     late AppDatabase db;
     late ProviderContainer c;

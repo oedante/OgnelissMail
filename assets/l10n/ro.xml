@@ -4492,6 +4492,9 @@
     <string name="smartFolderNew">Dosar inteligent nou</string>
     <string name="smartFolderEdit">Editează dosarul inteligent</string>
     <string name="smartFolderName">Nume</string>
+    <string name="smartIcon">Pictogramă</string>
+    <string name="smartIconAuto">Automat</string>
+    <string name="smartIconHint">Automat — după condiția principală a dosarului.</string>
     <string name="smartConditions">Condiții</string>
     <string name="smartCategory">Categorie</string>
     <string name="smartAnyCategory">Oricare</string>

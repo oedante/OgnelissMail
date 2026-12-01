@@ -4471,6 +4471,9 @@
     <string name="smartFolderNew">Nuova cartella smart</string>
     <string name="smartFolderEdit">Modifica cartella smart</string>
     <string name="smartFolderName">Nome</string>
+    <string name="smartIcon">Icona</string>
+    <string name="smartIconAuto">Automatica</string>
+    <string name="smartIconHint">Automatica: in base alla condizione principale della cartella.</string>
     <string name="smartConditions">Condizioni</string>
     <string name="smartCategory">Categoria</string>
     <string name="smartAnyCategory">Qualsiasi</string>

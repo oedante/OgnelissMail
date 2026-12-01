@@ -4471,6 +4471,9 @@
     <string name="smartFolderNew">Ny smart mappe</string>
     <string name="smartFolderEdit">Rediger smart mappe</string>
     <string name="smartFolderName">Navn</string>
+    <string name="smartIcon">Ikon</string>
+    <string name="smartIconAuto">Automatisk</string>
+    <string name="smartIconHint">Automatisk – efter mappens vigtigste betingelse.</string>
     <string name="smartConditions">Betingelser</string>
     <string name="smartCategory">Kategori</string>
     <string name="smartAnyCategory">Alle</string>

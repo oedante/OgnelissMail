@@ -4471,6 +4471,9 @@
     <string name="smartFolderNew">Nova pasta inteligente</string>
     <string name="smartFolderEdit">Editar pasta inteligente</string>
     <string name="smartFolderName">Nome</string>
+    <string name="smartIcon">Ícone</string>
+    <string name="smartIconAuto">Automático</string>
+    <string name="smartIconHint">Automático: conforme a condição principal da pasta.</string>
     <string name="smartConditions">Condições</string>
     <string name="smartCategory">Categoria</string>
     <string name="smartAnyCategory">Qualquer</string>

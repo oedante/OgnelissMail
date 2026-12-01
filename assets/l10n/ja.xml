@@ -4450,6 +4450,9 @@
     <string name="smartFolderNew">新しいスマートフォルダ</string>
     <string name="smartFolderEdit">スマートフォルダを編集</string>
     <string name="smartFolderName">名前</string>
+    <string name="smartIcon">アイコン</string>
+    <string name="smartIconAuto">自動</string>
+    <string name="smartIconHint">自動：フォルダの主な条件に合わせて選びます。</string>
     <string name="smartConditions">条件</string>
     <string name="smartCategory">分類</string>
     <string name="smartAnyCategory">すべて</string>

@@ -4450,6 +4450,9 @@
     <string name="smartFolderNew">新建智能文件夹</string>
     <string name="smartFolderEdit">编辑智能文件夹</string>
     <string name="smartFolderName">名称</string>
+    <string name="smartIcon">图标</string>
+    <string name="smartIconAuto">自动</string>
+    <string name="smartIconHint">自动：按文件夹的主要条件选择。</string>
     <string name="smartConditions">条件</string>
     <string name="smartCategory">类别</string>
     <string name="smartAnyCategory">任意</string>

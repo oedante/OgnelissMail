@@ -4471,6 +4471,9 @@
     <string name="smartFolderNew">Nieuwe slimme map</string>
     <string name="smartFolderEdit">Slimme map bewerken</string>
     <string name="smartFolderName">Naam</string>
+    <string name="smartIcon">Pictogram</string>
+    <string name="smartIconAuto">Automatisch</string>
+    <string name="smartIconHint">Automatisch: op basis van de belangrijkste voorwaarde van de map.</string>
     <string name="smartConditions">Voorwaarden</string>
     <string name="smartCategory">Categorie</string>
     <string name="smartAnyCategory">Alle</string>

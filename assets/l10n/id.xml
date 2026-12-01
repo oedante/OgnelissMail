@@ -4450,6 +4450,9 @@
     <string name="smartFolderNew">Folder pintar baru</string>
     <string name="smartFolderEdit">Ubah folder pintar</string>
     <string name="smartFolderName">Nama</string>
+    <string name="smartIcon">Ikon</string>
+    <string name="smartIconAuto">Otomatis</string>
+    <string name="smartIconHint">Otomatis — sesuai syarat utama folder.</string>
     <string name="smartConditions">Ketentuan</string>
     <string name="smartCategory">Kategori</string>
     <string name="smartAnyCategory">Apa saja</string>

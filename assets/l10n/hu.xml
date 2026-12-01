@@ -4471,6 +4471,9 @@
     <string name="smartFolderNew">Új intelligens mappa</string>
     <string name="smartFolderEdit">Intelligens mappa szerkesztése</string>
     <string name="smartFolderName">Név</string>
+    <string name="smartIcon">Ikon</string>
+    <string name="smartIconAuto">Automatikus</string>
+    <string name="smartIconHint">Automatikus – a mappa fő feltétele szerint.</string>
     <string name="smartConditions">Feltételek</string>
     <string name="smartCategory">Kategória</string>
     <string name="smartAnyCategory">Bármelyik</string>

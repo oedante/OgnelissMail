@@ -4471,6 +4471,9 @@
     <string name="smartFolderNew">Yeni akıllı klasör</string>
     <string name="smartFolderEdit">Akıllı klasörü düzenle</string>
     <string name="smartFolderName">Ad</string>
+    <string name="smartIcon">Simge</string>
+    <string name="smartIconAuto">Otomatik</string>
+    <string name="smartIconHint">Otomatik: klasörün ana koşuluna göre.</string>
     <string name="smartConditions">Koşullar</string>
     <string name="smartCategory">Kategori</string>
     <string name="smartAnyCategory">Tümü</string>

@@ -4492,6 +4492,9 @@
     <string name="smartFolderNew">תיקייה חכמה חדשה</string>
     <string name="smartFolderEdit">עריכת תיקייה חכמה</string>
     <string name="smartFolderName">שם</string>
+    <string name="smartIcon">סמל</string>
+    <string name="smartIconAuto">אוטומטי</string>
+    <string name="smartIconHint">אוטומטי — לפי התנאי העיקרי של התיקייה.</string>
     <string name="smartConditions">תנאים</string>
     <string name="smartCategory">קטגוריה</string>
     <string name="smartAnyCategory">כל קטגוריה</string>

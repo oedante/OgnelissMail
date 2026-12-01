@@ -4471,6 +4471,9 @@
     <string name="smartFolderNew">Neuer intelligenter Ordner</string>
     <string name="smartFolderEdit">Intelligenten Ordner bearbeiten</string>
     <string name="smartFolderName">Name</string>
+    <string name="smartIcon">Symbol</string>
+    <string name="smartIconAuto">Automatisch</string>
+    <string name="smartIconHint">Automatisch – nach der wichtigsten Bedingung des Ordners.</string>
     <string name="smartConditions">Bedingungen</string>
     <string name="smartCategory">Kategorie</string>
     <string name="smartAnyCategory">Beliebig</string>

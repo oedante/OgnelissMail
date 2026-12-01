@@ -65,6 +65,10 @@ class SmartFolder {
   /// «Синхронизации папок»).
   final bool enabled;
 
+  /// Значок, выбранный человеком (01.12.2026, просьба владельца) — ключ
+  /// [smartFolderIcons]; null — по главному условию ([smartFolderIcon]).
+  final String? icon;
+
   const SmartFolder({
     required this.id,
     required this.name,
@@ -77,6 +81,7 @@ class SmartFolder {
     this.followView = false,
     this.preset,
     this.enabled = true,
+    this.icon,
   });
 
   /// Предустановленные папки (29.11.2026, просьба владельца): как «папки
@@ -194,6 +199,8 @@ class SmartFolder {
     List<String>? accountIds,
     bool? followView,
     bool? enabled,
+    String? icon,
+    bool clearIcon = false,
   }) =>
       SmartFolder(
         id: id,
@@ -207,6 +214,7 @@ class SmartFolder {
         followView: followView ?? this.followView,
         preset: preset,
         enabled: enabled ?? this.enabled,
+        icon: clearIcon ? null : (icon ?? this.icon),
       );
 
   Map<String, dynamic> toJson() => {
@@ -221,6 +229,7 @@ class SmartFolder {
         if (followView) 'cur': true,
         if (preset != null) 'preset': preset,
         if (!enabled) 'off': true,
+        if (icon != null) 'icon': icon,
       };
 
   static SmartFolder? fromJson(Object? j) {
@@ -245,6 +254,7 @@ class SmartFolder {
       followView: j['cur'] == true,
       preset: preset,
       enabled: j['off'] != true,
+      icon: j['icon'] is String && smartFolderIcons.containsKey(j['icon']) ? j['icon'] as String : null,
     );
   }
 
@@ -487,8 +497,57 @@ Stream<int?> _smartUnread(Ref ref, String id, List<String> view) async* {
   );
 }
 
-/// Значок умной папки — по главному условию.
+/// Значки на выбор в окне умной папки (01.12.2026, просьба владельца:
+/// «возможность выбора иконки при создании или редактировании умной
+/// папки»). Ключ хранится в папке — порядок и значки можно менять, ключи —
+/// нет.
+const smartFolderIcons = <String, IconData>{
+  'search': AppIcons.manage_search,
+  'unread': AppIcons.mark_email_unread,
+  'flag': AppIcons.flag,
+  'star': AppIcons.star,
+  'person': AppIcons.person,
+  'group': AppIcons.group,
+  'work': AppIcons.work,
+  'home': AppIcons.home,
+  'mention': AppIcons.alternate_email,
+  'attach': AppIcons.attach_file,
+  'label': AppIcons.label,
+  'task': AppIcons.task_alt,
+  'later': AppIcons.watch_later,
+  'event': AppIcons.event,
+  'today': AppIcons.today,
+  'bills': AppIcons.receipt_long,
+  'payments': AppIcons.payments,
+  'bank': AppIcons.account_balance,
+  'savings': AppIcons.savings,
+  'shop': AppIcons.shopping_cart,
+  'delivery': AppIcons.local_shipping,
+  'travel': AppIcons.flight,
+  'school': AppIcons.school,
+  'news': AppIcons.newspaper,
+  'campaign': AppIcons.campaign,
+  'chat': AppIcons.chat,
+  'deal': AppIcons.handshake,
+  'support': AppIcons.support_agent,
+  'docs': AppIcons.description,
+  'code': AppIcons.code,
+  'important': AppIcons.priority_high,
+  'secure': AppIcons.lock,
+  'favorite': AppIcons.favorite,
+  'bolt': AppIcons.bolt,
+  'notify': AppIcons.notifications,
+  'special': AppIcons.folder_special,
+};
+
+/// Значок умной папки: выбранный человеком, иначе — по главному условию.
 IconData smartFolderIcon(SmartFolder f) {
+  if (smartFolderIcons[f.icon] case final chosen?) return chosen;
+  return smartFolderAutoIcon(f);
+}
+
+/// Значок по главному условию (выбор «Авто» в окне папки).
+IconData smartFolderAutoIcon(SmartFolder f) {
   if (f.words.trim().isNotEmpty || f.from.trim().isNotEmpty) return AppIcons.manage_search;
   for (final (flag, icon) in const [
     (MailFilter.unread, AppIcons.mark_email_unread),

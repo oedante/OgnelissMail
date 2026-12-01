@@ -4471,6 +4471,9 @@
     <string name="smartFolderNew">नया स्मार्ट फ़ोल्डर</string>
     <string name="smartFolderEdit">स्मार्ट फ़ोल्डर संपादित करें</string>
     <string name="smartFolderName">नाम</string>
+    <string name="smartIcon">आइकन</string>
+    <string name="smartIconAuto">स्वचालित</string>
+    <string name="smartIconHint">स्वचालित — फ़ोल्डर की मुख्य शर्त के अनुसार।</string>
     <string name="smartConditions">शर्तें</string>
     <string name="smartCategory">श्रेणी</string>
     <string name="smartAnyCategory">कोई भी</string>

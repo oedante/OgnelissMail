@@ -4513,6 +4513,9 @@
     <string name="smartFolderNew">Новая умная папка</string>
     <string name="smartFolderEdit">Изменить умную папку</string>
     <string name="smartFolderName">Название</string>
+    <string name="smartIcon">Значок</string>
+    <string name="smartIconAuto">Авто</string>
+    <string name="smartIconHint">Авто — по главному условию папки.</string>
     <string name="smartConditions">Условия</string>
     <string name="smartCategory">Категория</string>
     <string name="smartAnyCategory">Любая</string>

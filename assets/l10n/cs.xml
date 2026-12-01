@@ -4492,6 +4492,9 @@
     <string name="smartFolderNew">Nová chytrá složka</string>
     <string name="smartFolderEdit">Upravit chytrou složku</string>
     <string name="smartFolderName">Název</string>
+    <string name="smartIcon">Ikona</string>
+    <string name="smartIconAuto">Automaticky</string>
+    <string name="smartIconHint">Automaticky – podle hlavní podmínky složky.</string>
     <string name="smartConditions">Podmínky</string>
     <string name="smartCategory">Kategorie</string>
     <string name="smartAnyCategory">Libovolná</string>

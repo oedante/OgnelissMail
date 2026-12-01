@@ -1884,6 +1884,24 @@
         <item quantity="one">{n} katılımcı</item>
         <item quantity="other">{n} katılımcı</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="other">{n} yeni</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="other">yeni e-posta</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="other">{n} etkinlik</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="other">bugün etkinlik</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="other">{n} görev</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="other">{n} tanesi acil</item>
+    </plurals>
     <string name="calDueAt">Bitiş {time}</string>
     <string name="calDueToday">Bugün bitiyor</string>
     <string name="calFollowUpAt">Takip {time}</string>
@@ -4474,6 +4492,11 @@
     <string name="feedFolderNamesNone">Ad yok, yalnızca simgeler</string>
     <string name="feedFolderNamesNoneDesc">Kendi klasörünüz: klasör simgesi; alt klasör: alt klasör simgesi</string>
     <string name="showAllN">Tümünü göster ({n})</string>
+    <string name="boardNextAt">Sıradaki {time}</string>
+    <string name="boardNoMoreEvents">Bugün başka toplantı yok</string>
+    <string name="boardFreeDay">Toplantı yok</string>
+    <string name="boardTasksDueToday">bugün için</string>
+    <string name="boardCacheOf">{used} / {max}</string>
     <string name="categoriesStandard">Standart (renkler)</string>
     <string name="categoriesOgneliss">Ogneliss kategorileri</string>
     <string name="smartFoldersManage">Akıllı klasörleri yönet</string>

@@ -1884,6 +1884,30 @@
         <item quantity="one">{n} asistente</item>
         <item quantity="other">{n} asistentes</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} nuevo</item>
+        <item quantity="other">{n} nuevos</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">correo nuevo</item>
+        <item quantity="other">correos nuevos</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} evento</item>
+        <item quantity="other">{n} eventos</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">evento hoy</item>
+        <item quantity="other">eventos hoy</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} tarea</item>
+        <item quantity="other">{n} tareas</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">{n} urgente</item>
+        <item quantity="other">{n} urgentes</item>
+    </plurals>
     <string name="calDueAt">Vence {time}</string>
     <string name="calDueToday">Vence hoy</string>
     <string name="calFollowUpAt">Seguimiento {time}</string>
@@ -4474,6 +4498,11 @@
     <string name="feedFolderNamesNone">Sin nombres, solo iconos</string>
     <string name="feedFolderNamesNoneDesc">Carpeta propia: icono de carpeta; subcarpeta: icono de subcarpeta</string>
     <string name="showAllN">Mostrar todos ({n})</string>
+    <string name="boardNextAt">Próximo a las {time}</string>
+    <string name="boardNoMoreEvents">No hay más reuniones hoy</string>
+    <string name="boardFreeDay">Sin reuniones</string>
+    <string name="boardTasksDueToday">para hoy</string>
+    <string name="boardCacheOf">{used} de {max}</string>
     <string name="categoriesStandard">Estándar (colores)</string>
     <string name="categoriesOgneliss">Categorías de Ogneliss</string>
     <string name="smartFoldersManage">Gestionar carpetas inteligentes</string>

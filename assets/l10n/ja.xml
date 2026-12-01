@@ -1882,6 +1882,24 @@
     <plurals name="calAttendeesN">
         <item quantity="other">出席者 {n} 人</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="other">新着 {n}</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="other">件の新着メール</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="other">予定 {n} 件</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="other">件の今日の予定</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="other">タスク {n} 件</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="other">うち急ぎ {n} 件</item>
+    </plurals>
     <string name="calDueAt">期限 {time}</string>
     <string name="calDueToday">今日が期限</string>
     <string name="calFollowUpAt">フォローアップ {time}</string>
@@ -4453,6 +4471,11 @@
     <string name="feedFolderNamesNone">名前なし（アイコンのみ）</string>
     <string name="feedFolderNamesNoneDesc">自分のフォルダーはフォルダーアイコン、サブフォルダーはサブフォルダーアイコン</string>
     <string name="showAllN">すべて表示（{n}）</string>
+    <string name="boardNextAt">次は {time}</string>
+    <string name="boardNoMoreEvents">今日の予定はもうありません</string>
+    <string name="boardFreeDay">予定なし</string>
+    <string name="boardTasksDueToday">今日まで</string>
+    <string name="boardCacheOf">{used} / {max}</string>
     <string name="categoriesStandard">標準（色）</string>
     <string name="categoriesOgneliss">Ogneliss の分類</string>
     <string name="smartFoldersManage">スマートフォルダを管理</string>

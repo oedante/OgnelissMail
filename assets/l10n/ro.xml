@@ -1886,6 +1886,36 @@
         <item quantity="few">{n} participanți</item>
         <item quantity="other">{n} de participanți</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} nou</item>
+        <item quantity="few">{n} noi</item>
+        <item quantity="other">{n} noi</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">e-mail nou</item>
+        <item quantity="few">e-mailuri noi</item>
+        <item quantity="other">de e-mailuri noi</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} eveniment</item>
+        <item quantity="few">{n} evenimente</item>
+        <item quantity="other">{n} de evenimente</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">eveniment azi</item>
+        <item quantity="few">evenimente azi</item>
+        <item quantity="other">de evenimente azi</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} sarcină</item>
+        <item quantity="few">{n} sarcini</item>
+        <item quantity="other">{n} de sarcini</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">din care {n} urgentă</item>
+        <item quantity="few">din care {n} urgente</item>
+        <item quantity="other">din care {n} urgente</item>
+    </plurals>
     <string name="calDueAt">Termen {time}</string>
     <string name="calDueToday">Termen azi</string>
     <string name="calFollowUpAt">Memento {time}</string>
@@ -4495,6 +4525,11 @@
     <string name="feedFolderNamesNone">Fără nume, doar pictograme</string>
     <string name="feedFolderNamesNoneDesc">Dosar propriu: pictogramă de dosar; subdosar: pictogramă de subdosar</string>
     <string name="showAllN">Arată toți ({n})</string>
+    <string name="boardNextAt">Următorul la {time}</string>
+    <string name="boardNoMoreEvents">Nicio altă întâlnire azi</string>
+    <string name="boardFreeDay">Nicio întâlnire</string>
+    <string name="boardTasksDueToday">pentru azi</string>
+    <string name="boardCacheOf">{used} din {max}</string>
     <string name="categoriesStandard">Standard (culori)</string>
     <string name="categoriesOgneliss">Categorii Ogneliss</string>
     <string name="smartFoldersManage">Gestionează dosarele inteligente</string>

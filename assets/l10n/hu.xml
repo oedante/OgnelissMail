@@ -1884,6 +1884,24 @@
         <item quantity="one">{n} résztvevő</item>
         <item quantity="other">{n} résztvevő</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="other">{n} új</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="other">új levél</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="other">{n} esemény</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="other">esemény ma</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="other">{n} feladat</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="other">ebből {n} sürgős</item>
+    </plurals>
     <string name="calDueAt">Határidő: {time}</string>
     <string name="calDueToday">Határidő: ma</string>
     <string name="calFollowUpAt">Utánkövetés: {time}</string>
@@ -4474,6 +4492,11 @@
     <string name="feedFolderNamesNone">Nevek nélkül, csak ikonok</string>
     <string name="feedFolderNamesNoneDesc">Saját mappa: mappaikon; almappa: almappaikon</string>
     <string name="showAllN">Összes megjelenítése ({n})</string>
+    <string name="boardNextAt">Következő: {time}</string>
+    <string name="boardNoMoreEvents">Ma már nincs több értekezlet</string>
+    <string name="boardFreeDay">Nincs értekezlet</string>
+    <string name="boardTasksDueToday">mára</string>
+    <string name="boardCacheOf">{used} / {max}</string>
     <string name="categoriesStandard">Szabványos (színek)</string>
     <string name="categoriesOgneliss">Ogneliss-kategóriák</string>
     <string name="smartFoldersManage">Intelligens mappák kezelése</string>

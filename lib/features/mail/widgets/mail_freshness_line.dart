@@ -39,12 +39,21 @@ class MailFreshnessLine extends ConsumerStatefulWidget {
   /// Цвет «давно не обновлялось» и «нет сети».
   final Color warnColor;
 
+  /// Свежая почта — галочка этого цвета перед строкой («Мои аккаунты»,
+  /// 01.12.2026); null — без неё.
+  final Color? okColor;
+
+  /// Строк текста (по умолчанию одна).
+  final int maxLines;
+
   const MailFreshnessLine({
     super.key,
     required this.accounts,
     required this.warnColor,
     this.tail = const [],
     this.style,
+    this.okColor,
+    this.maxLines = 1,
   });
 
   @override
@@ -110,6 +119,7 @@ class _MailFreshnessLineState extends ConsumerState<MailFreshnessLine> with Widg
 
     final String text;
     IconData? icon;
+    var ok = false;
     if (!online) {
       text = at == null ? l10n.tr('offline') : l10n.tr('mailOfflineAsOf').replaceAll('{time}', _stamp(at, now));
       icon = AppIcons.cloud_off;
@@ -122,7 +132,9 @@ class _MailFreshnessLineState extends ConsumerState<MailFreshnessLine> with Widg
       icon = AppIcons.sync_problem;
     } else if (now.difference(at) < const Duration(minutes: 2)) {
       text = l10n.tr('mailUpdatedNow');
+      ok = true;
     } else {
+      ok = true;
       final local = at.toLocal();
       final today = local.year == now.year && local.month == now.month && local.day == now.day;
       text = today
@@ -142,6 +154,14 @@ class _MailFreshnessLineState extends ConsumerState<MailFreshnessLine> with Widg
               padding: const EdgeInsetsDirectional.only(end: Space.xs),
               child: Icon(icon, size: (base?.fontSize ?? 11) + 2, color: widget.warnColor),
             ),
+          )
+        else if (ok && widget.okColor != null)
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: Space.xs),
+              child: Icon(AppIcons.check_circle, fill: 1, size: (base?.fontSize ?? 11) + 4, color: widget.okColor),
+            ),
           ),
         TextSpan(text: text, style: statusStyle),
         if (widget.tail.isNotEmpty) ...[
@@ -149,7 +169,7 @@ class _MailFreshnessLineState extends ConsumerState<MailFreshnessLine> with Widg
           ...widget.tail,
         ],
       ]),
-      maxLines: 1,
+      maxLines: widget.maxLines,
       overflow: TextOverflow.ellipsis,
     );
   }

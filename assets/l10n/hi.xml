@@ -1884,6 +1884,29 @@
         <item quantity="one">{n} प्रतिभागी</item>
         <item quantity="other">{n} प्रतिभागी</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} नया</item>
+        <item quantity="other">{n} नए</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">नया ईमेल</item>
+        <item quantity="other">नए ईमेल</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} इवेंट</item>
+        <item quantity="other">{n} इवेंट</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">आज का इवेंट</item>
+        <item quantity="other">आज के इवेंट</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} कार्य</item>
+        <item quantity="other">{n} कार्य</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="other">इनमें {n} ज़रूरी</item>
+    </plurals>
     <string name="calDueAt">नियत: {time}</string>
     <string name="calDueToday">आज नियत</string>
     <string name="calFollowUpAt">फ़ॉलो-अप {time}</string>
@@ -4474,6 +4497,11 @@
     <string name="feedFolderNamesNone">नाम नहीं, केवल आइकन</string>
     <string name="feedFolderNamesNoneDesc">अपना फ़ोल्डर: फ़ोल्डर आइकन; सबफ़ोल्डर: सबफ़ोल्डर आइकन</string>
     <string name="showAllN">सभी दिखाएँ ({n})</string>
+    <string name="boardNextAt">अगला {time} पर</string>
+    <string name="boardNoMoreEvents">आज और कोई मीटिंग नहीं</string>
+    <string name="boardFreeDay">कोई मीटिंग नहीं</string>
+    <string name="boardTasksDueToday">आज के लिए</string>
+    <string name="boardCacheOf">{max} में से {used}</string>
     <string name="categoriesStandard">मानक (रंग)</string>
     <string name="categoriesOgneliss">Ogneliss श्रेणियाँ</string>
     <string name="smartFoldersManage">स्मार्ट फ़ोल्डर प्रबंधित करें</string>

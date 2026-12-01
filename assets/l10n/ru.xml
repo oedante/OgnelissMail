@@ -1888,6 +1888,42 @@
         <item quantity="many">{n} участников</item>
         <item quantity="other">{n} участников</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} новое</item>
+        <item quantity="few">{n} новых</item>
+        <item quantity="many">{n} новых</item>
+        <item quantity="other">{n} новых</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">новое письмо</item>
+        <item quantity="few">новых письма</item>
+        <item quantity="many">новых писем</item>
+        <item quantity="other">новых письма</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} событие</item>
+        <item quantity="few">{n} события</item>
+        <item quantity="many">{n} событий</item>
+        <item quantity="other">{n} события</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">событие сегодня</item>
+        <item quantity="few">события сегодня</item>
+        <item quantity="many">событий сегодня</item>
+        <item quantity="other">события сегодня</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} задача</item>
+        <item quantity="few">{n} задачи</item>
+        <item quantity="many">{n} задач</item>
+        <item quantity="other">{n} задачи</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">из них {n} срочная</item>
+        <item quantity="few">из них {n} срочные</item>
+        <item quantity="many">из них {n} срочных</item>
+        <item quantity="other">из них {n} срочных</item>
+    </plurals>
     <string name="calDueAt">Срок {time}</string>
     <string name="calDueToday">Срок сегодня</string>
     <string name="calFollowUpAt">Напомнить {time}</string>
@@ -4516,6 +4552,11 @@
     <string name="feedFolderNamesNone">Без названий — значки</string>
     <string name="feedFolderNamesNoneDesc">Своя папка — значок папки, вложенная — значок вложенной папки</string>
     <string name="showAllN">Показать всех ({n})</string>
+    <string name="boardNextAt">Ближайшая в {time}</string>
+    <string name="boardNoMoreEvents">Больше встреч нет</string>
+    <string name="boardFreeDay">Встреч нет</string>
+    <string name="boardTasksDueToday">на сегодня</string>
+    <string name="boardCacheOf">{used} из {max}</string>
     <string name="categoriesStandard">Стандартные (цвета)</string>
     <string name="categoriesOgneliss">Категории Ogneliss</string>
     <string name="smartFoldersManage">Настроить умные папки</string>

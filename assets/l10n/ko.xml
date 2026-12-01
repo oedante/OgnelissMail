@@ -1882,6 +1882,24 @@
     <plurals name="calAttendeesN">
         <item quantity="other">참석자 {n}명</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="other">새 메일 {n}</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="other">개의 새 메일</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="other">일정 {n}개</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="other">개의 오늘 일정</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="other">할 일 {n}개</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="other">긴급 {n}개</item>
+    </plurals>
     <string name="calDueAt">기한 {time}</string>
     <string name="calDueToday">오늘 기한</string>
     <string name="calFollowUpAt">후속 조치 {time}</string>
@@ -4453,6 +4471,11 @@
     <string name="feedFolderNamesNone">이름 없이 아이콘만</string>
     <string name="feedFolderNamesNoneDesc">내 폴더는 폴더 아이콘, 하위 폴더는 하위 폴더 아이콘</string>
     <string name="showAllN">모두 보기 ({n})</string>
+    <string name="boardNextAt">다음 일정 {time}</string>
+    <string name="boardNoMoreEvents">오늘 남은 일정 없음</string>
+    <string name="boardFreeDay">일정 없음</string>
+    <string name="boardTasksDueToday">오늘까지</string>
+    <string name="boardCacheOf">{used} / {max}</string>
     <string name="categoriesStandard">기본 (색상)</string>
     <string name="categoriesOgneliss">Ogneliss 범주</string>
     <string name="smartFoldersManage">스마트 폴더 관리</string>

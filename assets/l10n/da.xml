@@ -1884,6 +1884,30 @@
         <item quantity="one">{n} deltager</item>
         <item quantity="other">{n} deltagere</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} ny</item>
+        <item quantity="other">{n} nye</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">ny e-mail</item>
+        <item quantity="other">nye e-mails</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} begivenhed</item>
+        <item quantity="other">{n} begivenheder</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">begivenhed i dag</item>
+        <item quantity="other">begivenheder i dag</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} opgave</item>
+        <item quantity="other">{n} opgaver</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">heraf {n} haster</item>
+        <item quantity="other">heraf {n} haster</item>
+    </plurals>
     <string name="calDueAt">Forfald {time}</string>
     <string name="calDueToday">Forfalder i dag</string>
     <string name="calFollowUpAt">Opfølgning {time}</string>
@@ -4474,6 +4498,11 @@
     <string name="feedFolderNamesNone">Ingen navne, kun ikoner</string>
     <string name="feedFolderNamesNoneDesc">Egen mappe: mappeikon; undermappe: undermappeikon</string>
     <string name="showAllN">Vis alle ({n})</string>
+    <string name="boardNextAt">Næste kl. {time}</string>
+    <string name="boardNoMoreEvents">Ikke flere møder i dag</string>
+    <string name="boardFreeDay">Ingen møder</string>
+    <string name="boardTasksDueToday">til i dag</string>
+    <string name="boardCacheOf">{used} af {max}</string>
     <string name="categoriesStandard">Standard (farver)</string>
     <string name="categoriesOgneliss">Ogneliss-kategorier</string>
     <string name="smartFoldersManage">Administrer smarte mapper</string>

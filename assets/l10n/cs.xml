@@ -1886,6 +1886,42 @@
         <item quantity="few">{n} účastníci</item>
         <item quantity="other">{n} účastníků</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} nová</item>
+        <item quantity="few">{n} nové</item>
+        <item quantity="many">{n} nových</item>
+        <item quantity="other">{n} nových</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">nová zpráva</item>
+        <item quantity="few">nové zprávy</item>
+        <item quantity="many">nových zpráv</item>
+        <item quantity="other">nových zpráv</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} událost</item>
+        <item quantity="few">{n} události</item>
+        <item quantity="many">{n} událostí</item>
+        <item quantity="other">{n} událostí</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">událost dnes</item>
+        <item quantity="few">události dnes</item>
+        <item quantity="many">událostí dnes</item>
+        <item quantity="other">událostí dnes</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} úkol</item>
+        <item quantity="few">{n} úkoly</item>
+        <item quantity="many">{n} úkolů</item>
+        <item quantity="other">{n} úkolů</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">z toho {n} naléhavý</item>
+        <item quantity="few">z toho {n} naléhavé</item>
+        <item quantity="many">z toho {n} naléhavých</item>
+        <item quantity="other">z toho {n} naléhavých</item>
+    </plurals>
     <string name="calDueAt">Termín {time}</string>
     <string name="calDueToday">Termín dnes</string>
     <string name="calFollowUpAt">Připomenout {time}</string>
@@ -4495,6 +4531,11 @@
     <string name="feedFolderNamesNone">Bez názvů, jen ikony</string>
     <string name="feedFolderNamesNoneDesc">Vlastní složka: ikona složky; podsložka: ikona podsložky</string>
     <string name="showAllN">Zobrazit všechny ({n})</string>
+    <string name="boardNextAt">Nejbližší v {time}</string>
+    <string name="boardNoMoreEvents">Dnes už žádné schůzky</string>
+    <string name="boardFreeDay">Žádné schůzky</string>
+    <string name="boardTasksDueToday">na dnes</string>
+    <string name="boardCacheOf">{used} z {max}</string>
     <string name="categoriesStandard">Standardní (barvy)</string>
     <string name="categoriesOgneliss">Kategorie Ogneliss</string>
     <string name="smartFoldersManage">Spravovat chytré složky</string>

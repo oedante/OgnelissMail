@@ -1884,6 +1884,30 @@
         <item quantity="one">{n} osallistuja</item>
         <item quantity="other">{n} osallistujaa</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} uusi</item>
+        <item quantity="other">{n} uutta</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">uusi viesti</item>
+        <item quantity="other">uutta viestiä</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} tapahtuma</item>
+        <item quantity="other">{n} tapahtumaa</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">tapahtuma tänään</item>
+        <item quantity="other">tapahtumaa tänään</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} tehtävä</item>
+        <item quantity="other">{n} tehtävää</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">joista {n} kiireellinen</item>
+        <item quantity="other">joista {n} kiireellistä</item>
+    </plurals>
     <string name="calDueAt">Eräpäivä {time}</string>
     <string name="calDueToday">Eräpäivä tänään</string>
     <string name="calFollowUpAt">Seuranta {time}</string>
@@ -4474,6 +4498,11 @@
     <string name="feedFolderNamesNone">Ei nimiä, vain kuvakkeet</string>
     <string name="feedFolderNamesNoneDesc">Oma kansio: kansiokuvake; alikansio: alikansiokuvake</string>
     <string name="showAllN">Näytä kaikki ({n})</string>
+    <string name="boardNextAt">Seuraava klo {time}</string>
+    <string name="boardNoMoreEvents">Ei enää kokouksia tänään</string>
+    <string name="boardFreeDay">Ei kokouksia</string>
+    <string name="boardTasksDueToday">tälle päivälle</string>
+    <string name="boardCacheOf">{used} / {max}</string>
     <string name="categoriesStandard">Vakio (värit)</string>
     <string name="categoriesOgneliss">Ogneliss-luokat</string>
     <string name="smartFoldersManage">Hallitse älykansioita</string>

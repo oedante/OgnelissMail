@@ -1882,6 +1882,24 @@
     <plurals name="calAttendeesN">
         <item quantity="other">{n} 位参与者</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="other">{n} 封新邮件</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="other">封新邮件</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="other">{n} 个日程</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="other">个今日日程</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="other">{n} 项任务</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="other">其中 {n} 项紧急</item>
+    </plurals>
     <string name="calDueAt">截止 {time}</string>
     <string name="calDueToday">今天截止</string>
     <string name="calFollowUpAt">跟进 {time}</string>
@@ -4453,6 +4471,11 @@
     <string name="feedFolderNamesNone">不显示名称，仅图标</string>
     <string name="feedFolderNamesNoneDesc">自建文件夹显示文件夹图标，子文件夹显示子文件夹图标</string>
     <string name="showAllN">显示全部（{n}）</string>
+    <string name="boardNextAt">下一个 {time}</string>
+    <string name="boardNoMoreEvents">今天没有更多会议</string>
+    <string name="boardFreeDay">没有会议</string>
+    <string name="boardTasksDueToday">今天到期</string>
+    <string name="boardCacheOf">{used} / {max}</string>
     <string name="categoriesStandard">标准（颜色）</string>
     <string name="categoriesOgneliss">Ogneliss 类别</string>
     <string name="smartFoldersManage">管理智能文件夹</string>

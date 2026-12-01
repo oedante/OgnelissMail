@@ -1888,6 +1888,42 @@
         <item quantity="many">{n} uczestników</item>
         <item quantity="other">{n} uczestników</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} nowa</item>
+        <item quantity="few">{n} nowe</item>
+        <item quantity="many">{n} nowych</item>
+        <item quantity="other">{n} nowych</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">nowa wiadomość</item>
+        <item quantity="few">nowe wiadomości</item>
+        <item quantity="many">nowych wiadomości</item>
+        <item quantity="other">nowych wiadomości</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} wydarzenie</item>
+        <item quantity="few">{n} wydarzenia</item>
+        <item quantity="many">{n} wydarzeń</item>
+        <item quantity="other">{n} wydarzenia</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">wydarzenie dziś</item>
+        <item quantity="few">wydarzenia dziś</item>
+        <item quantity="many">wydarzeń dziś</item>
+        <item quantity="other">wydarzenia dziś</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} zadanie</item>
+        <item quantity="few">{n} zadania</item>
+        <item quantity="many">{n} zadań</item>
+        <item quantity="other">{n} zadania</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">w tym {n} pilne</item>
+        <item quantity="few">w tym {n} pilne</item>
+        <item quantity="many">w tym {n} pilnych</item>
+        <item quantity="other">w tym {n} pilnych</item>
+    </plurals>
     <string name="calDueAt">Termin {time}</string>
     <string name="calDueToday">Termin dziś</string>
     <string name="calFollowUpAt">Przypomnienie {time}</string>
@@ -4516,6 +4552,11 @@
     <string name="feedFolderNamesNone">Bez nazw, tylko ikony</string>
     <string name="feedFolderNamesNoneDesc">Własny folder: ikona folderu; podfolder: ikona podfolderu</string>
     <string name="showAllN">Pokaż wszystkich ({n})</string>
+    <string name="boardNextAt">Najbliższe o {time}</string>
+    <string name="boardNoMoreEvents">Dziś bez kolejnych spotkań</string>
+    <string name="boardFreeDay">Brak spotkań</string>
+    <string name="boardTasksDueToday">na dziś</string>
+    <string name="boardCacheOf">{used} z {max}</string>
     <string name="categoriesStandard">Standardowe (kolory)</string>
     <string name="categoriesOgneliss">Kategorie Ogneliss</string>
     <string name="smartFoldersManage">Zarządzaj inteligentnymi folderami</string>

@@ -58,6 +58,7 @@ import '../../../services/mail/later_service.dart';
 import '../widgets/later_sheet.dart';
 import '../widgets/pending_send_strip.dart';
 import 'outbox_screen.dart' show OutboxList, kOutboxFolderId;
+import '../widgets/outbox_feed_row.dart' show OutboxFeedRow, isOutboxFeedEmail;
 import '../widgets/scheduled_sends.dart' show ScheduledSendStrip;
 import '../providers/pinned_mail.dart';
 import '../../../widgets/common/undo_strip.dart';
@@ -1852,8 +1853,16 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         if (item is EmailModel) {
           // Отложенное письмо в Исходящих (Undo Send) — отдельный свайп «Отменить
           // отправку» вместо настраиваемых действий: убрать из очереди, вернуть в
-          // Черновики (через готовый cancelUndoSend).
-          if (item.folderId == 'outbox' && item.id.startsWith('undosend_')) {
+          // Черновики. С 01.12.2026 (предложение владельца) — ещё кнопка
+          // «Отменить» на строке и волна по ней, пока письмо ждёт отправки
+          // и уходит (OutboxFeedRow).
+          if (isOutboxFeedEmail(item)) {
+            Future<void> cancel() async {
+              final ok = await ref.read(offlineSendProvider).cancelOutboxEmail(item.id) != null;
+              await ref.read(emailsProvider.notifier).refresh();
+              quietNotice(ok ? l10n.tr('cancelledToDrafts') : l10n.tr('alreadySent'));
+            }
+
             return Slidable(
               key: ValueKey('${item.id}_${item.accountId}'),
               endActionPane: ActionPane(
@@ -1861,11 +1870,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                 extentRatio: 0.5,
                 children: [
                   SlidableAction(
-                    onPressed: (_) async {
-                      final ok = await ref.read(offlineSendProvider).cancelUndoSend(item.id);
-                      await ref.read(emailsProvider.notifier).refresh();
-                      quietNotice(ok ? l10n.tr('cancelledToDrafts') : l10n.tr('alreadySent'));
-                    },
+                    onPressed: (_) => unawaited(cancel()),
                     backgroundColor: SwipeTone.of(context, AppColors.errorRed).$1,
                     foregroundColor: SwipeTone.of(context, AppColors.errorRed).$2,
                     icon: AppIcons.undo,
@@ -1873,21 +1878,26 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                   ),
                 ],
               ),
-              child: EmailListTile(
+              child: OutboxFeedRow(
+                key: ValueKey('outbox_row_${item.id}'),
                 email: item,
-                showConversationIndicator: settings.groupByConversation,
-                // Метка папки нужна там, где письма из разных папок: сводные
-                // режимы и результаты поиска. Внутри папки она избыточна.
-                showFolderBadge: _isSearching ||
-                    ref.watch(unifiedModeProvider) ||
-                    ref.watch(selectedFolderIdProvider) == null,
-                // Хаб аккаунтов и группа: в одной ленте несколько ящиков.
-                showAccountMark: _multiAccountView,
-                // Общий ящик выделяем всегда, независимо от режима: перепутать
-                // свою переписку с делегированной — дорогая ошибка.
-                sharedMailboxEmail: _sharedMailboxOf(item.accountId),
-                // Письмо ещё в очереди отправки (окно отмены) — открывать нечего.
-                onTap: () {},
+                onCancel: cancel,
+                child: EmailListTile(
+                  email: item,
+                  showConversationIndicator: settings.groupByConversation,
+                  // Метка папки нужна там, где письма из разных папок: сводные
+                  // режимы и результаты поиска. Внутри папки она избыточна.
+                  showFolderBadge: _isSearching ||
+                      ref.watch(unifiedModeProvider) ||
+                      ref.watch(selectedFolderIdProvider) == null,
+                  // Хаб аккаунтов и группа: в одной ленте несколько ящиков.
+                  showAccountMark: _multiAccountView,
+                  // Общий ящик выделяем всегда, независимо от режима: перепутать
+                  // свою переписку с делегированной — дорогая ошибка.
+                  sharedMailboxEmail: _sharedMailboxOf(item.accountId),
+                  // Письмо ещё в очереди отправки (окно отмены) — открывать нечего.
+                  onTap: () {},
+                ),
               ),
             );
           }

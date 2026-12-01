@@ -3,6 +3,7 @@
 // без моделей ML Kit / Apple.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogneliss/features/compose/widgets/compose_translate.dart';
 import 'package:ogneliss/services/translation/translation_languages.dart';
 import 'package:ogneliss/services/translation/translation_text.dart';
 import 'package:ogneliss/services/translation/translator.dart';
@@ -173,6 +174,64 @@ void main() {
       expect(out, '<div>Hello</div><div><br></div>'
           '<hr style="border:none;border-top:1px solid #d0d0d0;margin:8px 0;">'
           '<div style="font-size:11px;color:#888888;">Русский</div><div>Привет</div>');
+    });
+
+    // 01.12.2026, замечание владельца: «при переводе не переводится подпись
+    // отправителя».
+    test('подпись выделяется для перевода, цитата — нет', () {
+      final s = ComposeTranslation.splitOwn(editor);
+      expect(s.signature, 'С уважением,<br>Отдел');
+      expect(ComposeTranslation.splitOwn('<div>Hi</div><div class="gmail_quote">old</div>').signature, isNull);
+      expect(ComposeTranslation.splitOwn('<div>Hi</div><div id="ogn-signature">a@b.example</div>').signature, isNull,
+          reason: 'только адрес — переводить нечего');
+    });
+
+    test('«Заменить текст» — подпись переведена, цитата как была', () async {
+      final s = ComposeTranslation.splitOwn(editor);
+      final sig = await translateHtml(FakeTranslator(), s.signature!, from: 'ru', to: 'en');
+      final out = ComposeTranslation.assemble(
+          split: s, translated: '<div>Text</div>', mode: ComposeTranslateMode.replace, label: 'English',
+          translatedSignature: sig);
+      expect(out, contains('<div id="ogn-signature">С УВАЖЕНИЕМ,<br>ОТДЕЛ</div>'));
+      expect(out, isNot(contains('С уважением')));
+      expect(out, contains('<div id="divRplyFwdMsg">От: x</div><blockquote>старое</blockquote>'));
+    });
+
+    test('«Оставить оба» — подпись на обоих языках, порядок как у текста', () {
+      final s = ComposeTranslation.splitOwn(editor);
+      final first = ComposeTranslation.assemble(
+          split: s, translated: '<div>Text</div>', mode: ComposeTranslateMode.originalFirst, label: 'English',
+          translatedSignature: 'Regards,<br>Dept');
+      expect(first, contains('<div id="ogn-signature">С уважением,<br>Отдел<div><br></div>Regards,<br>Dept</div>'));
+      expect('ogn-signature'.allMatches(first).length, 1);
+      final second = ComposeTranslation.assemble(
+          split: s, translated: '<div>Text</div>', mode: ComposeTranslateMode.translationFirst, label: 'Русский',
+          translatedSignature: 'Regards,<br>Dept');
+      expect(second, contains('<div id="ogn-signature">Regards,<br>Dept<div><br></div>С уважением,<br>Отдел</div>'));
+    });
+
+    test('простое поле: подпись переведена', () {
+      const text = 'Привет\n\n-- \nИмя\n\n> старое';
+      final s = ComposeTranslation.splitOwnPlain(text, '-- \nИмя');
+      expect(s.signature, '-- \nИмя');
+      expect(
+          ComposeTranslation.assemblePlain(
+              split: s, translated: 'Hello', mode: ComposeTranslateMode.replace, label: 'English',
+              translatedSignature: '-- \nName'),
+          'Hello\n\n-- \nName\n\n> старое');
+      expect(
+          ComposeTranslation.assemblePlain(
+              split: s, translated: 'Hello', mode: ComposeTranslateMode.originalFirst, label: 'English',
+              translatedSignature: '-- \nName'),
+          'Привет\n\n——— English ———\n\nHello\n\n-- \nИмя\n\n-- \nName\n\n> старое');
+    });
+
+    test('подпись уже на языке перевода — не трогаем', () async {
+      final t = FakeTranslator(); // определяет язык как en
+      expect(await translateComposeSignature(t, 'Best regards,<br>Dept', html: true, from: 'ru', to: 'en'), isNull);
+      expect(await translateComposeSignature(t, 'С уважением,<br>Отдел', html: true, from: 'en', to: 'ru'),
+          'С УВАЖЕНИЕМ,<br>ОТДЕЛ');
+      expect(await translateComposeSignature(t, null, html: true, from: 'ru', to: 'en'), isNull);
     });
 
     test('простое поле: своё до подписи', () {

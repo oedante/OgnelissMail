@@ -6,6 +6,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -115,6 +116,34 @@ void main() {
       expect(draft.folderId, 'drafts');
       final replaces = jsonDecode(prefs.getString('draft_replaces')!) as Map;
       expect(replaces[outboxId], {'id': 'INBOX.Drafts:42', 'folderId': 'INBOX.Drafts'});
+    });
+
+    // «Отменить» на строке письма в ленте (01.12.2026): по id строки — и
+    // во время отсчёта, и у неотправленного; уже ушедшее — null.
+    test('«Отменить» в ленте: отсчёт и неотправленное — в «Черновики»', () async {
+      final service = container.read(offlineSendProvider);
+      Future<String> queue(String subject) => service.scheduleUndoSend(
+            accountId: 'a1',
+            fromEmail: 'me@example.com',
+            to: const [EmailAddress(email: 'boss@example.com')],
+            subject: subject,
+            bodyHtml: '<p>$subject</p>',
+            window: const Duration(hours: 1),
+          );
+      final waiting = await queue('Отсчёт');
+      expect(await service.cancelOutboxEmail(waiting), waiting);
+      expect((await (db.select(db.emails)..where((e) => e.id.equals(waiting))).getSingle()).folderId, 'drafts');
+
+      final failed = await queue('Не ушло');
+      await (db.update(db.syncQueue)..where((q) => q.targetId.equals(failed)))
+          .write(const SyncQueueCompanion(operationType: Value('send_failed')));
+      final draftId = await service.cancelOutboxEmail(failed);
+      expect(draftId, isNotNull);
+      expect(await (db.select(db.emails)..where((e) => e.id.equals(failed))).getSingleOrNull(), isNull,
+          reason: 'строка «Исходящих» убрана, письмо — черновиком');
+      expect(await db.select(db.syncQueue).get(), isEmpty);
+
+      expect(await service.cancelOutboxEmail('undosend_нет'), isNull, reason: 'уже отправлено');
     });
 
     test('«Отправить сейчас» — сутки повторов заново', () {

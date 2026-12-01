@@ -7,9 +7,12 @@
 // «Перевести» в меню экрана «Написать» → язык (сначала язык собеседника —
 // по цитате письма, на которое отвечают, затем недавние) → «Заменить текст»
 // или «Оставить оба» (сначала оригинал или сначала перевод; выбор
-// запоминается). Переводится только свой текст с приветствием: подпись и
-// цитата остаются как есть. Вернуть исходный текст — кнопкой «Вернуть» в
-// строке сообщения или «Отменить» редактора.
+// запоминается). Переводится свой текст с приветствием и подпись (01.12.2026,
+// замечание владельца: «при переводе не переводится подпись отправителя»;
+// при «Оставить оба» подпись — на обоих языках, в том же порядке, что текст;
+// подпись уже на языке перевода не трогаем); цитата остаётся как есть.
+// Вернуть исходный текст — кнопкой «Вернуть» в строке сообщения или
+// «Отменить» редактора.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,14 +69,17 @@ Future<void> translateComposeBody(
     final translated = html
         ? await translateHtml(t, split.own, from: source, to: target)
         : await translatePlain(t, split.own, from: source, to: target);
+    final translatedSignature = await translateComposeSignature(t, split.signature, html: html, from: source, to: target);
     await TranslationMemory.rememberTarget(ref.read(sharedPrefsProvider), target);
     // Подпись второго блока — на его языке («English», «Русский»): её
     // читает получатель.
     final labelLang = mode == ComposeTranslateMode.translationFirst ? source : target;
     final label = capitalizeLangName(await TranslationNames.one(t, labelLang, labelLang));
     final after = html
-        ? ComposeTranslation.assemble(split: split, translated: translated, mode: mode, label: label)
-        : ComposeTranslation.assemblePlain(split: split, translated: translated, mode: mode, label: label);
+        ? ComposeTranslation.assemble(
+            split: split, translated: translated, mode: mode, label: label, translatedSignature: translatedSignature)
+        : ComposeTranslation.assemblePlain(
+            split: split, translated: translated, mode: mode, label: label, translatedSignature: translatedSignature);
     apply(after);
     final targetName = capitalizeLangName(await TranslationNames.one(t, target, l10n.locale.languageCode));
     showInlineNotice(
@@ -84,5 +90,25 @@ Future<void> translateComposeBody(
   } catch (e) {
     AppLogger.warning('Перевод своего письма $source → $target: $e');
     quietError(l10n.tr('translateFailed'));
+  }
+}
+
+/// Перевод подписи; null — переводить нечего, подпись уже на языке [to]
+/// (например, английская подпись у русского текста) или перевод не удался —
+/// тогда подпись остаётся как была, а текст письма всё равно переводится.
+Future<String?> translateComposeSignature(Translator t, String? signature,
+    {required bool html, required String from, required String to}) async {
+  if (signature == null) return null;
+  try {
+    final sample = html ? visibleTextSample(signature) : signature.trim();
+    if (!worthTranslating(sample)) return null;
+    if (await t.detectLanguage(sample) == to) return null;
+    final out = html
+        ? await translateHtml(t, signature, from: from, to: to)
+        : await translatePlain(t, signature, from: from, to: to);
+    return out.trim() == signature.trim() ? null : out;
+  } catch (e) {
+    AppLogger.warning('Перевод подписи $from → $to: $e');
+    return null;
   }
 }

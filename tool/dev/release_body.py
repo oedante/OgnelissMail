@@ -25,9 +25,15 @@ def version_of(tag: str) -> str:
 
 
 def blocks(text: str) -> dict[str, str]:
-    # Блоки Google Play — после заголовка раздела; если его нет — любые.
+    # Блоки Google Play — только из его раздела (до следующего «## »: ниже
+    # идут блоки App Store без пункта о виджетах Android, и они перекрывали
+    # бы блоки Google Play); раздела нет — любые.
     i = text.find('## Google Play')
     part = text[i:] if i >= 0 else text
+    if i >= 0:
+        j = part.find('\n## ', 1)
+        if j >= 0:
+            part = part[:j]
     return {m.group(1): m.group(2).strip() for m in re.finditer(r'^<([a-zA-Z-]+)>\n(.*?)\n</\1>', part, re.S | re.M)}
 
 

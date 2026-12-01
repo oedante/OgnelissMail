@@ -40,6 +40,28 @@ void main() {
     expect(CategoryColors.canonical(null), isNull);
   });
 
+  // 01.12.2026, замечание владельца: «все именные категории имеют лавандовый
+  // цвет» — свои категории Outlook цвета «Пурпурный» (9) были почти как
+  // «Лиловая» (8).
+  test('«Пурпурный» Outlook — розовый, не лиловый; прежний оттенок узнаётся', () async {
+    final purple = CategoryColors.outlookColor(8)!;
+    final magenta = CategoryColors.outlookColor(9)!;
+    // Красный канал заметно больше синего — розово-малиновый.
+    expect(magenta.r - magenta.b, greaterThan(0.1));
+    expect(purple.b, greaterThan(purple.r));
+    expect(CategoryColors.of(['Пурпурная категория']), magenta);
+    expect(CategoryColors.of(['Лиловая категория']), purple);
+    expect(CategoryColors.canonical(0xFFB85A9E), magenta.toARGB32());
+    expect(categoryColor('Работа', const {'Работа': 0xFFB85A9E}), magenta, reason: 'выбран в прежней палитре');
+
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await CategoryColors.save(prefs, [(name: 'Работа', color: 9), (name: 'Важное', color: 9), (name: 'Лиловая категория', color: 8)]);
+    expect(categoryColor('Работа', const {}), magenta);
+    expect(categoryColor('Важное', const {}), magenta);
+    expect(categoryColor('Лиловая категория', const {}), purple);
+  });
+
   test('язык стандартных категорий — по ящику, а не по приложению', () async {
     expect(CategoryColors.russianNames(), isNull, reason: 'не понять — решит язык приложения');
     expect(CategoryColors.russianNames(['Отпуск', 'Red category']), isFalse);

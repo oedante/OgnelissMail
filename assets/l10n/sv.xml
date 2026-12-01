@@ -1884,6 +1884,30 @@
         <item quantity="one">{n} deltagare</item>
         <item quantity="other">{n} deltagare</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} nytt</item>
+        <item quantity="other">{n} nya</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">nytt mejl</item>
+        <item quantity="other">nya mejl</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} händelse</item>
+        <item quantity="other">{n} händelser</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">händelse i dag</item>
+        <item quantity="other">händelser i dag</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} uppgift</item>
+        <item quantity="other">{n} uppgifter</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">varav {n} brådskande</item>
+        <item quantity="other">varav {n} brådskande</item>
+    </plurals>
     <string name="calDueAt">Förfaller {time}</string>
     <string name="calDueToday">Förfaller idag</string>
     <string name="calFollowUpAt">Uppföljning {time}</string>
@@ -4474,6 +4498,12 @@
     <string name="feedFolderNamesNone">Inga namn, bara ikoner</string>
     <string name="feedFolderNamesNoneDesc">Egen mapp: mappikon; undermapp: undermappikon</string>
     <string name="showAllN">Visa alla ({n})</string>
+    <string name="boardNextAt">Nästa kl. {time}</string>
+    <string name="boardNoMoreEvents">Inga fler möten i dag</string>
+    <string name="boardFreeDay">Inga möten</string>
+    <string name="boardTasksDueToday">för i dag</string>
+    <string name="boardStorageFiles">Bilagor</string>
+    <string name="boardStorageDb">Databas</string>
     <string name="categoriesStandard">Standard (färger)</string>
     <string name="categoriesOgneliss">Ogneliss-kategorier</string>
     <string name="smartFoldersManage">Hantera smarta mappar</string>

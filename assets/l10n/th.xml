@@ -1882,6 +1882,24 @@
     <plurals name="calAttendeesN">
         <item quantity="other">{n} ผู้เข้าร่วม</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="other">ใหม่ {n}</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="other">อีเมลใหม่</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="other">{n} กิจกรรม</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="other">กิจกรรมวันนี้</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="other">{n} งาน</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="other">ด่วน {n}</item>
+    </plurals>
     <string name="calDueAt">ครบกำหนด {time}</string>
     <string name="calDueToday">ครบกำหนดวันนี้</string>
     <string name="calFollowUpAt">ติดตาม {time}</string>
@@ -4453,6 +4471,12 @@
     <string name="feedFolderNamesNone">ไม่แสดงชื่อ แสดงเฉพาะไอคอน</string>
     <string name="feedFolderNamesNoneDesc">โฟลเดอร์ของคุณ: ไอคอนโฟลเดอร์ โฟลเดอร์ย่อย: ไอคอนโฟลเดอร์ย่อย</string>
     <string name="showAllN">แสดงทั้งหมด ({n})</string>
+    <string name="boardNextAt">ถัดไป {time}</string>
+    <string name="boardNoMoreEvents">วันนี้ไม่มีการประชุมอีก</string>
+    <string name="boardFreeDay">ไม่มีการประชุม</string>
+    <string name="boardTasksDueToday">สำหรับวันนี้</string>
+    <string name="boardStorageFiles">ไฟล์แนบ</string>
+    <string name="boardStorageDb">ฐานข้อมูล</string>
     <string name="categoriesStandard">มาตรฐาน (สี)</string>
     <string name="categoriesOgneliss">หมวดหมู่ Ogneliss</string>
     <string name="smartFoldersManage">จัดการโฟลเดอร์อัจฉริยะ</string>

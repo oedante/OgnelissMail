@@ -1884,6 +1884,30 @@
         <item quantity="one">{n} partecipante</item>
         <item quantity="other">{n} partecipanti</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} nuovo</item>
+        <item quantity="other">{n} nuovi</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">nuova email</item>
+        <item quantity="other">nuove email</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} evento</item>
+        <item quantity="other">{n} eventi</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">evento oggi</item>
+        <item quantity="other">eventi oggi</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} attività</item>
+        <item quantity="other">{n} attività</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">{n} urgente</item>
+        <item quantity="other">{n} urgenti</item>
+    </plurals>
     <string name="calDueAt">Scade {time}</string>
     <string name="calDueToday">Scade oggi</string>
     <string name="calFollowUpAt">Promemoria {time}</string>
@@ -4474,6 +4498,12 @@
     <string name="feedFolderNamesNone">Senza nomi, solo icone</string>
     <string name="feedFolderNamesNoneDesc">Cartella personale: icona cartella; sottocartella: icona sottocartella</string>
     <string name="showAllN">Mostra tutti ({n})</string>
+    <string name="boardNextAt">Prossimo alle {time}</string>
+    <string name="boardNoMoreEvents">Nessun\'altra riunione oggi</string>
+    <string name="boardFreeDay">Nessuna riunione</string>
+    <string name="boardTasksDueToday">per oggi</string>
+    <string name="boardStorageFiles">Allegati</string>
+    <string name="boardStorageDb">Database</string>
     <string name="categoriesStandard">Standard (colori)</string>
     <string name="categoriesOgneliss">Categorie Ogneliss</string>
     <string name="smartFoldersManage">Gestisci cartelle smart</string>

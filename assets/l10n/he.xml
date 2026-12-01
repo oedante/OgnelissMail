@@ -1886,6 +1886,34 @@
         <item quantity="two">{n} משתתפים</item>
         <item quantity="other">{n} משתתפים</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} חדש</item>
+        <item quantity="two">{n} חדשים</item>
+        <item quantity="other">{n} חדשים</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">הודעה חדשה</item>
+        <item quantity="two">הודעות חדשות</item>
+        <item quantity="other">הודעות חדשות</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} אירוע</item>
+        <item quantity="two">{n} אירועים</item>
+        <item quantity="other">{n} אירועים</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">אירוע היום</item>
+        <item quantity="two">אירועים היום</item>
+        <item quantity="other">אירועים היום</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} משימה</item>
+        <item quantity="two">{n} משימות</item>
+        <item quantity="other">{n} משימות</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="other">מהן {n} דחופות</item>
+    </plurals>
     <string name="calDueAt">יעד: {time}</string>
     <string name="calDueToday">יעד: היום</string>
     <string name="calFollowUpAt">תזכורת {time}</string>
@@ -4495,6 +4523,12 @@
     <string name="feedFolderNamesNone">בלי שמות, רק סמלים</string>
     <string name="feedFolderNamesNoneDesc">תיקייה שלך: סמל תיקייה; תיקיית משנה: סמל תיקיית משנה</string>
     <string name="showAllN">הצג הכול ({n})</string>
+    <string name="boardNextAt">הבא ב-{time}</string>
+    <string name="boardNoMoreEvents">אין עוד פגישות היום</string>
+    <string name="boardFreeDay">אין פגישות</string>
+    <string name="boardTasksDueToday">להיום</string>
+    <string name="boardStorageFiles">קבצים מצורפים</string>
+    <string name="boardStorageDb">מסד נתונים</string>
     <string name="categoriesStandard">רגילות (צבעים)</string>
     <string name="categoriesOgneliss">קטגוריות Ogneliss</string>
     <string name="smartFoldersManage">ניהול תיקיות חכמות</string>

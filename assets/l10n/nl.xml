@@ -1884,6 +1884,30 @@
         <item quantity="one">{n} deelnemer</item>
         <item quantity="other">{n} deelnemers</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} nieuw</item>
+        <item quantity="other">{n} nieuw</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">nieuwe e-mail</item>
+        <item quantity="other">nieuwe e-mails</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} afspraak</item>
+        <item quantity="other">{n} afspraken</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">afspraak vandaag</item>
+        <item quantity="other">afspraken vandaag</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} taak</item>
+        <item quantity="other">{n} taken</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">waarvan {n} dringend</item>
+        <item quantity="other">waarvan {n} dringend</item>
+    </plurals>
     <string name="calDueAt">Vervalt {time}</string>
     <string name="calDueToday">Vervalt vandaag</string>
     <string name="calFollowUpAt">Opvolgen {time}</string>
@@ -4474,6 +4498,12 @@
     <string name="feedFolderNamesNone">Geen namen, alleen pictogrammen</string>
     <string name="feedFolderNamesNoneDesc">Eigen map: mappictogram; submap: submappictogram</string>
     <string name="showAllN">Alles tonen ({n})</string>
+    <string name="boardNextAt">Volgende om {time}</string>
+    <string name="boardNoMoreEvents">Vandaag geen afspraken meer</string>
+    <string name="boardFreeDay">Geen afspraken</string>
+    <string name="boardTasksDueToday">voor vandaag</string>
+    <string name="boardStorageFiles">Bijlagen</string>
+    <string name="boardStorageDb">Database</string>
     <string name="categoriesStandard">Standaard (kleuren)</string>
     <string name="categoriesOgneliss">Ogneliss-categorieën</string>
     <string name="smartFoldersManage">Slimme mappen beheren</string>

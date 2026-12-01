@@ -1,6 +1,8 @@
-// «Мои аккаунты» (2.7.4, до 30.11.2026 — «Сводка ящиков»): карточка на ящик
-// — непрочитанные во «Входящих», три последних письма, выбранные папки и
-// умные папки с числом непрочитанных; нажатие на папку — эта папка этого
+// «Мои аккаунты» (2.7.4, до 30.11.2026 — «Сводка ящиков»; компоновка
+// 01.12.2026 по образцу владельца): сводка — новых писем и событий сегодня;
+// строка на ящик — непрочитанные во «Входящих», «N новых», события сегодня,
+// когда обновлялось; выбранные папки и умные папки с числом непрочитанных —
+// кнопками; нажатие на строку — «Входящие» ящика, на папку — эта папка этого
 // ящика в ленте, на умную папку — она из этого ящика.
 import 'dart:convert';
 
@@ -72,6 +74,19 @@ void main() {
             subject: 'План',
             receivedAt: now,
           ));
+      // События сегодня у первого ящика: две встречи и одна отменённая.
+      final day = DateTime(now.year, now.month, now.day, 10);
+      for (final (id, cancelled) in [('e1', false), ('e2', false), ('e3', true)]) {
+        await db.into(db.calendarEvents).insert(CalendarEventsCompanion.insert(
+              id: id,
+              accountId: 'a1',
+              title: 'Встреча $id',
+              startTime: day,
+              endTime: day.add(const Duration(hours: 1)),
+              isCancelled: Value(cancelled),
+              createdAt: now,
+            ));
+      }
     });
 
     final router = GoRouter(initialLocation: '/accounts', routes: [
@@ -104,34 +119,57 @@ void main() {
       }
     }
 
-    await settle(find.textContaining('Смета 4'));
+    await settle(find.byKey(const ValueKey('board_events_a1')));
+    await settle(find.descendant(of: find.byKey(const ValueKey('board_new_a1')), matching: find.text('4 новых')));
     expect(find.text('Мои аккаунты'), findsOneWidget);
     expect(find.text('Работа'), findsOneWidget);
     expect(find.text('Дом'), findsOneWidget);
-    // Три последних непрочитанных и «и ещё 1».
-    for (final s in ['Смета 4', 'Смета 3', 'Смета 2']) {
-      expect(find.textContaining(s, findRichText: true), findsOneWidget, reason: s);
-    }
-    expect(find.textContaining('Смета 1', findRichText: true), findsNothing);
-    expect(find.text('и ещё 1'), findsOneWidget);
-    expect(find.text('Новых писем нет'), findsOneWidget, reason: 'ящик «Дом»');
-    expect(find.byKey(const ValueKey('board_folder_a1in')), findsOneWidget);
+    // Сводка: новых писем во «Входящих» всех ящиков и событий сегодня.
+    final mailHalf = find.byKey(const ValueKey('board_summary_mail'));
+    expect(find.descendant(of: mailHalf, matching: find.text('4')), findsOneWidget);
+    expect(find.descendant(of: mailHalf, matching: find.text('новых письма')), findsOneWidget);
+    final eventsHalf = find.byKey(const ValueKey('board_summary_events'));
+    expect(find.descendant(of: eventsHalf, matching: find.text('2')), findsOneWidget, reason: 'отменённая не считается');
+    expect(find.descendant(of: eventsHalf, matching: find.text('события сегодня')), findsOneWidget);
+    // Строки ящиков: «N новых», события сегодня (нет — прочерк).
+    expect(find.descendant(of: find.byKey(const ValueKey('board_new_a1')), matching: find.text('4 новых')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('board_events_a1')), matching: find.text('2 события')),
+        findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('board_new_a2')), matching: find.text('0 новых')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('board_events_a2')), matching: find.text('—')), findsOneWidget);
+    // Внизу — сегодня в календаре, задачи и кэш вложений.
+    final today = find.byKey(const ValueKey('board_tile_today'));
+    await tester.ensureVisible(today);
+    expect(find.descendant(of: today, matching: find.text('2 события')), findsOneWidget);
+    expect(find.byKey(const ValueKey('board_tile_tasks')), findsOneWidget);
+    // Хранилище: вложения и база писем.
+    final storage = find.byKey(const ValueKey('board_tile_cache'));
+    expect(find.descendant(of: storage, matching: find.textContaining('Вложения')), findsOneWidget);
+    expect(find.descendant(of: storage, matching: find.textContaining('База')), findsOneWidget);
+    // Писем строками больше нет; «Входящие» — нажатием на строку.
+    expect(find.textContaining('Смета 4', findRichText: true), findsNothing);
+    expect(find.byKey(const ValueKey('board_folder_a1in')), findsNothing);
     expect(find.descendant(of: find.byKey(const ValueKey('board_folder_a1proj')), matching: find.text('Проекты  1')),
         findsOneWidget);
-    expect(find.byKey(const ValueKey('board_all')), findsOneWidget, reason: 'два ящика — «Все ящики»');
-    // Умная папка «Непрочитанные» на карточке первого ящика — его 5 писем.
+    // Умная папка «Непрочитанные» у первого ящика — его 5 писем.
     final smartChip = find.byKey(const ValueKey('board_smart_a1_preset_unread'));
     await settle(find.descendant(of: smartChip, matching: find.textContaining('5')));
     expect(find.descendant(of: smartChip, matching: find.textContaining('5')), findsOneWidget);
     expect(find.byKey(const ValueKey('board_smart_a2_preset_unread')), findsNothing, reason: 'у второго не выбрана');
 
-    // «Вся почта» второго ящика — он становится текущим.
-    await tester.tap(find.byKey(const ValueKey('board_allmail_a2')));
+    // Строка второго ящика — его «Входящие», он становится текущим.
+    await tester.tap(find.byKey(const ValueKey('board_a2')));
     await settle(find.text('ЛЕНТА'));
     expect(find.text('ЛЕНТА'), findsOneWidget);
     expect(container.read(activeAccountProvider)?.id, 'a2');
-    expect(container.read(unifiedModeProvider), isTrue);
-    expect(container.read(selectedFolderIdProvider), isNull);
+    expect(container.read(selectedFolderIdProvider), 'a2in');
+
+    // Сводка — все ящики.
+    router.go('/accounts');
+    await settle(mailHalf);
+    await tester.tap(mailHalf);
+    await settle(find.text('ЛЕНТА'));
+    expect(container.read(allAccountsModeProvider), isTrue);
 
     // Снова сводка — папка «Проекты» первого ящика.
     router.go('/accounts');
@@ -155,6 +193,59 @@ void main() {
 
     // Потоки базы держит контейнер: сначала он (отписка потоков drift —
     // таймерами в поддельном времени теста, их прокручивает pump), потом база.
+    await tester.pumpWidget(const SizedBox());
+    container.dispose();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(db.close);
+  });
+
+  testWidgets('узкий экран и крупный шрифт — строки без переполнения', (tester) async {
+    tester.view.physicalSize = const Size(320 * 3, 1800);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    await tester.runAsync(() async {
+      await db.into(db.accounts).insert(AccountsCompanion.insert(
+          id: 'a1',
+          type: AccountType.imap.index,
+          email: 'very.long.address.of.someone@corporation-example.example',
+          displayName: 'Рабочий ящик с длинным названием',
+          username: 'u',
+          createdAt: DateTime(2026)));
+      await db.into(db.folders).insert(FoldersCompanion.insert(
+          id: 'in', accountId: 'a1', displayName: 'INBOX', type: Value(FolderType.inbox.index)));
+    });
+    final container = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      sharedPrefsProvider.overrideWithValue(prefs),
+    ]);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: AppTheme.lightTheme(1.0),
+        locale: const Locale('ru'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.6)),
+          child: child!,
+        ),
+        home: const AccountsBoardScreen(),
+      ),
+    ));
+    for (var i = 0; i < 20 && find.byKey(const ValueKey('board_new_a1')).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump();
+    }
+    expect(find.byKey(const ValueKey('board_new_a1')), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     container.dispose();
     await tester.pump(const Duration(seconds: 1));

@@ -1892,6 +1892,49 @@
         <item quantity="many">{n} من الحضور</item>
         <item quantity="other">{n} من الحضور</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="zero">{n} جديدة</item>
+        <item quantity="one">{n} جديدة</item>
+        <item quantity="two">{n} جديدتان</item>
+        <item quantity="few">{n} جديدة</item>
+        <item quantity="many">{n} جديدة</item>
+        <item quantity="other">{n} جديدة</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="zero">رسالة جديدة</item>
+        <item quantity="one">رسالة جديدة</item>
+        <item quantity="two">رسالتان جديدتان</item>
+        <item quantity="few">رسائل جديدة</item>
+        <item quantity="many">رسالة جديدة</item>
+        <item quantity="other">رسالة جديدة</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="zero">{n} حدث</item>
+        <item quantity="one">{n} حدث</item>
+        <item quantity="two">{n} حدثان</item>
+        <item quantity="few">{n} أحداث</item>
+        <item quantity="many">{n} حدثًا</item>
+        <item quantity="other">{n} حدث</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="zero">حدث اليوم</item>
+        <item quantity="one">حدث اليوم</item>
+        <item quantity="two">حدثان اليوم</item>
+        <item quantity="few">أحداث اليوم</item>
+        <item quantity="many">حدثًا اليوم</item>
+        <item quantity="other">حدث اليوم</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="zero">{n} مهام</item>
+        <item quantity="one">{n} مهمة</item>
+        <item quantity="two">{n} مهمتان</item>
+        <item quantity="few">{n} مهام</item>
+        <item quantity="many">{n} مهمة</item>
+        <item quantity="other">{n} مهمة</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="other">منها {n} عاجلة</item>
+    </plurals>
     <string name="calDueAt">الاستحقاق {time}</string>
     <string name="calDueToday">الاستحقاق اليوم</string>
     <string name="calFollowUpAt">المتابعة {time}</string>
@@ -4558,6 +4601,12 @@
     <string name="feedFolderNamesNone">بلا أسماء، رموز فقط</string>
     <string name="feedFolderNamesNoneDesc">مجلدك: رمز مجلد؛ المجلد الفرعي: رمز مجلد فرعي</string>
     <string name="showAllN">عرض الكل ({n})</string>
+    <string name="boardNextAt">التالي في {time}</string>
+    <string name="boardNoMoreEvents">لا اجتماعات أخرى اليوم</string>
+    <string name="boardFreeDay">لا اجتماعات</string>
+    <string name="boardTasksDueToday">لليوم</string>
+    <string name="boardStorageFiles">المرفقات</string>
+    <string name="boardStorageDb">قاعدة البيانات</string>
     <string name="categoriesStandard">قياسية (ألوان)</string>
     <string name="categoriesOgneliss">فئات Ogneliss</string>
     <string name="smartFoldersManage">إدارة المجلدات الذكية</string>

@@ -1884,6 +1884,36 @@
         <item quantity="one">{n} participant</item>
         <item quantity="other">{n} participants</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} nouveau</item>
+        <item quantity="many">{n} nouveaux</item>
+        <item quantity="other">{n} nouveaux</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">nouvel e-mail</item>
+        <item quantity="many">nouveaux e-mails</item>
+        <item quantity="other">nouveaux e-mails</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} événement</item>
+        <item quantity="many">{n} événements</item>
+        <item quantity="other">{n} événements</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">événement aujourd\'hui</item>
+        <item quantity="many">événements aujourd\'hui</item>
+        <item quantity="other">événements aujourd\'hui</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} tâche</item>
+        <item quantity="many">{n} tâches</item>
+        <item quantity="other">{n} tâches</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">dont {n} urgente</item>
+        <item quantity="many">dont {n} urgentes</item>
+        <item quantity="other">dont {n} urgentes</item>
+    </plurals>
     <string name="calDueAt">Échéance {time}</string>
     <string name="calDueToday">Échéance aujourd’hui</string>
     <string name="calFollowUpAt">Relancer {time}</string>
@@ -4474,6 +4504,12 @@
     <string name="feedFolderNamesNone">Sans noms, icônes uniquement</string>
     <string name="feedFolderNamesNoneDesc">Dossier personnel : icône de dossier ; sous-dossier : icône de sous-dossier</string>
     <string name="showAllN">Tout afficher ({n})</string>
+    <string name="boardNextAt">Prochain à {time}</string>
+    <string name="boardNoMoreEvents">Plus de réunions aujourd\'hui</string>
+    <string name="boardFreeDay">Aucune réunion</string>
+    <string name="boardTasksDueToday">pour aujourd\'hui</string>
+    <string name="boardStorageFiles">Pièces jointes</string>
+    <string name="boardStorageDb">Base</string>
     <string name="categoriesStandard">Standard (couleurs)</string>
     <string name="categoriesOgneliss">Catégories Ogneliss</string>
     <string name="smartFoldersManage">Gérer les dossiers intelligents</string>

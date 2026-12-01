@@ -1882,6 +1882,24 @@
     <plurals name="calAttendeesN">
         <item quantity="other">{n} người tham dự</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="other">{n} mới</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="other">email mới</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="other">{n} sự kiện</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="other">sự kiện hôm nay</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="other">{n} việc</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="other">{n} việc gấp</item>
+    </plurals>
     <string name="calDueAt">Hạn {time}</string>
     <string name="calDueToday">Hạn hôm nay</string>
     <string name="calFollowUpAt">Nhắc lại {time}</string>
@@ -4453,6 +4471,12 @@
     <string name="feedFolderNamesNone">Không tên, chỉ biểu tượng</string>
     <string name="feedFolderNamesNoneDesc">Thư mục riêng: biểu tượng thư mục; thư mục con: biểu tượng thư mục con</string>
     <string name="showAllN">Hiện tất cả ({n})</string>
+    <string name="boardNextAt">Tiếp theo lúc {time}</string>
+    <string name="boardNoMoreEvents">Hôm nay không còn cuộc họp</string>
+    <string name="boardFreeDay">Không có cuộc họp</string>
+    <string name="boardTasksDueToday">cho hôm nay</string>
+    <string name="boardStorageFiles">Tệp đính kèm</string>
+    <string name="boardStorageDb">Cơ sở dữ liệu</string>
     <string name="categoriesStandard">Tiêu chuẩn (màu)</string>
     <string name="categoriesOgneliss">Danh mục Ogneliss</string>
     <string name="smartFoldersManage">Quản lý thư mục thông minh</string>

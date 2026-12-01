@@ -1884,6 +1884,30 @@
         <item quantity="one">{n} Teilnehmer</item>
         <item quantity="other">{n} Teilnehmer</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} neue</item>
+        <item quantity="other">{n} neue</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">neue E-Mail</item>
+        <item quantity="other">neue E-Mails</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} Termin</item>
+        <item quantity="other">{n} Termine</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">Termin heute</item>
+        <item quantity="other">Termine heute</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} Aufgabe</item>
+        <item quantity="other">{n} Aufgaben</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">davon {n} dringend</item>
+        <item quantity="other">davon {n} dringend</item>
+    </plurals>
     <string name="calDueAt">Fällig {time}</string>
     <string name="calDueToday">Heute fällig</string>
     <string name="calFollowUpAt">Nachverfolgen {time}</string>
@@ -4474,6 +4498,12 @@
     <string name="feedFolderNamesNone">Keine Namen, nur Symbole</string>
     <string name="feedFolderNamesNoneDesc">Eigener Ordner: Ordnersymbol, Unterordner: Unterordnersymbol</string>
     <string name="showAllN">Alle anzeigen ({n})</string>
+    <string name="boardNextAt">Nächster um {time}</string>
+    <string name="boardNoMoreEvents">Heute keine weiteren Termine</string>
+    <string name="boardFreeDay">Keine Termine</string>
+    <string name="boardTasksDueToday">für heute</string>
+    <string name="boardStorageFiles">Anhänge</string>
+    <string name="boardStorageDb">Datenbank</string>
     <string name="categoriesStandard">Standard (Farben)</string>
     <string name="categoriesOgneliss">Ogneliss-Kategorien</string>
     <string name="smartFoldersManage">Intelligente Ordner verwalten</string>

@@ -21,15 +21,17 @@ class AccountAvatar extends StatelessWidget {
   /// Цвет кольца; null — цвет ящика.
   final Color? ringColor;
 
-  const AccountAvatar({super.key, required this.account, this.radius = 13, this.ringColor});
+  /// Толщина кольца и зазора до портрета («Мои аккаунты» — толще, 01.12.2026).
+  final double ringWidth;
+  const AccountAvatar({super.key, required this.account, this.radius = 13, this.ringColor, this.ringWidth = 1.5});
 
   @override
   Widget build(BuildContext context) {
     final color = Color(account.colorValue);
     final name = account.displayName.trim();
     return Container(
-      padding: const EdgeInsets.all(1.5),
-      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: ringColor ?? color, width: 1.5)),
+      padding: EdgeInsets.all(ringWidth),
+      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: ringColor ?? color, width: ringWidth)),
       child: HeroEmailAvatar(
         emailId: 'account/${account.id}',
         radius: radius,

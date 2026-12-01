@@ -1884,6 +1884,30 @@
         <item quantity="one">{n} deltaker</item>
         <item quantity="other">{n} deltakere</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} ny</item>
+        <item quantity="other">{n} nye</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">ny e-post</item>
+        <item quantity="other">nye e-poster</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} hendelse</item>
+        <item quantity="other">{n} hendelser</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">hendelse i dag</item>
+        <item quantity="other">hendelser i dag</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} oppgave</item>
+        <item quantity="other">{n} oppgaver</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">hvorav {n} haster</item>
+        <item quantity="other">hvorav {n} haster</item>
+    </plurals>
     <string name="calDueAt">Frist {time}</string>
     <string name="calDueToday">Frist i dag</string>
     <string name="calFollowUpAt">Oppfølging {time}</string>
@@ -4474,6 +4498,12 @@
     <string name="feedFolderNamesNone">Ingen navn, bare ikoner</string>
     <string name="feedFolderNamesNoneDesc">Egen mappe: mappeikon; undermappe: undermappeikon</string>
     <string name="showAllN">Vis alle ({n})</string>
+    <string name="boardNextAt">Neste kl. {time}</string>
+    <string name="boardNoMoreEvents">Ingen flere møter i dag</string>
+    <string name="boardFreeDay">Ingen møter</string>
+    <string name="boardTasksDueToday">for i dag</string>
+    <string name="boardStorageFiles">Vedlegg</string>
+    <string name="boardStorageDb">Database</string>
     <string name="categoriesStandard">Standard (farger)</string>
     <string name="categoriesOgneliss">Ogneliss-kategorier</string>
     <string name="smartFoldersManage">Administrer smarte mapper</string>

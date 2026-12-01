@@ -1882,6 +1882,24 @@
     <plurals name="calAttendeesN">
         <item quantity="other">{n} peserta</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="other">{n} baru</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="other">email baru</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="other">{n} acara</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="other">acara hari ini</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="other">{n} tugas</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="other">{n} mendesak</item>
+    </plurals>
     <string name="calDueAt">Tenggat {time}</string>
     <string name="calDueToday">Tenggat hari ini</string>
     <string name="calFollowUpAt">Tindak lanjut {time}</string>
@@ -4453,6 +4471,12 @@
     <string name="feedFolderNamesNone">Tanpa nama, hanya ikon</string>
     <string name="feedFolderNamesNoneDesc">Folder sendiri: ikon folder; subfolder: ikon subfolder</string>
     <string name="showAllN">Tampilkan semua ({n})</string>
+    <string name="boardNextAt">Berikutnya pukul {time}</string>
+    <string name="boardNoMoreEvents">Tidak ada rapat lagi hari ini</string>
+    <string name="boardFreeDay">Tidak ada rapat</string>
+    <string name="boardTasksDueToday">untuk hari ini</string>
+    <string name="boardStorageFiles">Lampiran</string>
+    <string name="boardStorageDb">Basis data</string>
     <string name="categoriesStandard">Standar (warna)</string>
     <string name="categoriesOgneliss">Kategori Ogneliss</string>
     <string name="smartFoldersManage">Kelola folder pintar</string>

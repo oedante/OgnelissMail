@@ -1884,6 +1884,30 @@
         <item quantity="one">{n} participante</item>
         <item quantity="other">{n} participantes</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} novo</item>
+        <item quantity="other">{n} novos</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">novo e-mail</item>
+        <item quantity="other">novos e-mails</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} evento</item>
+        <item quantity="other">{n} eventos</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">evento hoje</item>
+        <item quantity="other">eventos hoje</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} tarefa</item>
+        <item quantity="other">{n} tarefas</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">{n} urgente</item>
+        <item quantity="other">{n} urgentes</item>
+    </plurals>
     <string name="calDueAt">Prazo {time}</string>
     <string name="calDueToday">Prazo hoje</string>
     <string name="calFollowUpAt">Acompanhamento {time}</string>
@@ -4474,6 +4498,12 @@
     <string name="feedFolderNamesNone">Sem nomes, só ícones</string>
     <string name="feedFolderNamesNoneDesc">Pasta própria: ícone de pasta; subpasta: ícone de subpasta</string>
     <string name="showAllN">Mostrar todos ({n})</string>
+    <string name="boardNextAt">Próximo às {time}</string>
+    <string name="boardNoMoreEvents">Sem mais reuniões hoje</string>
+    <string name="boardFreeDay">Sem reuniões</string>
+    <string name="boardTasksDueToday">para hoje</string>
+    <string name="boardStorageFiles">Anexos</string>
+    <string name="boardStorageDb">Base</string>
     <string name="categoriesStandard">Padrão (cores)</string>
     <string name="categoriesOgneliss">Categorias do Ogneliss</string>
     <string name="smartFoldersManage">Gerenciar pastas inteligentes</string>

@@ -1884,6 +1884,30 @@
         <item quantity="one">{n} attendee</item>
         <item quantity="other">{n} attendees</item>
     </plurals>
+    <plurals name="boardNewN">
+        <item quantity="one">{n} new</item>
+        <item quantity="other">{n} new</item>
+    </plurals>
+    <plurals name="boardNewMailsLabel">
+        <item quantity="one">new email</item>
+        <item quantity="other">new emails</item>
+    </plurals>
+    <plurals name="boardEventsN">
+        <item quantity="one">{n} event</item>
+        <item quantity="other">{n} events</item>
+    </plurals>
+    <plurals name="boardEventsTodayLabel">
+        <item quantity="one">event today</item>
+        <item quantity="other">events today</item>
+    </plurals>
+    <plurals name="boardTasksN">
+        <item quantity="one">{n} task</item>
+        <item quantity="other">{n} tasks</item>
+    </plurals>
+    <plurals name="boardTasksUrgentN">
+        <item quantity="one">{n} urgent</item>
+        <item quantity="other">{n} urgent</item>
+    </plurals>
     <string name="calDueAt">Due {time}</string>
     <string name="calDueToday">Due today</string>
     <string name="calFollowUpAt">Follow up {time}</string>
@@ -4474,6 +4498,12 @@
     <string name="feedFolderNamesNone">No names, icons only</string>
     <string name="feedFolderNamesNoneDesc">Your own folder shows a folder icon, a subfolder a subfolder icon</string>
     <string name="showAllN">Show all ({n})</string>
+    <string name="boardNextAt">Next at {time}</string>
+    <string name="boardNoMoreEvents">No more meetings today</string>
+    <string name="boardFreeDay">No meetings</string>
+    <string name="boardTasksDueToday">for today</string>
+    <string name="boardStorageFiles">Attachments</string>
+    <string name="boardStorageDb">Database</string>
     <string name="categoriesStandard">Standard (colors)</string>
     <string name="categoriesOgneliss">Ogneliss categories</string>
     <string name="smartFoldersManage">Manage smart folders</string>

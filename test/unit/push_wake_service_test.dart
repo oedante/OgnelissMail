@@ -223,7 +223,9 @@ void main() {
         'token': _fcmToken,
         'env': 'fcm',
         'interval': 15,
-        'mode': 'normal',
+        // 2.7.10 (решение владельца 01.12.2026): по умолчанию — высокий
+        // приоритет; сервер может задать свой для всех (FCM_PRIORITY).
+        'mode': 'high',
         'platform': 'android',
       });
       final st = s.state();

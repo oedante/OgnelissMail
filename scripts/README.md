@@ -84,3 +84,20 @@ cp .env.build.example .env.build     # один раз: OAUTH_PROXY_URL, OAUTH_P
 
 `.env.build` в `.gitignore`. Ключ прокси — `PROXY_API_KEY` из
 `/opt/mailserver/oauth-proxy/.env` на сервере.
+
+## Лишние файлы в папке проекта
+
+Если в папку проекта случайно попали чужие файлы (например, часть Ogneliss
+Dialer), их находит `clean_extra_files.py` — по архиву выпуска:
+
+```bash
+python3 scripts/clean_extra_files.py ~/Downloads/ogneliss-mail-X.Y.Z.zip
+```
+
+Без `--delete` — только список: лишние файлы (их нет в архиве) и файлы
+проекта, которые отличаются от архива (их возвращает
+`bash scripts/update_from_archive.sh <архив>`). С `--delete` лишнее
+переносится в `~/.ogneliss/removed-extra/<дата>/` — вернуть можно оттуда.
+Свои файлы не трогаются: настройки Xcode (project.pbxproj, права, подпись,
+Pods), папки macos, windows, linux, ключи и всё, что проект не хранит в git
+(сборка, кэши, код базы).

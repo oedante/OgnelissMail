@@ -4087,7 +4087,7 @@
     <string name="barMenuStays">「메뉴」는 항상 바의 가장자리(왼쪽 또는 오른쪽)에 있으며 메뉴도 같은 쪽에서 열립니다</string>
     <string name="barSwap">자리가 바뀝니다</string>
     <string name="barReset">기본값으로 복원</string>
-    <string name="barMailStays">「메일」은 항상 바에 있습니다. 다른 섹션과 자리를 바꿀 수 있습니다</string>
+    <string name="barMailStays">「메일」 또는 「내 계정」은 항상 바에 있습니다. 서로 또는 다른 섹션과 바꿀 수 있습니다</string>
     <string name="assignMarkAs">{status}(으)로 표시</string>
     <string name="assignMarkLocalHint">내 쪽에서만 — 담당자에게 메일을 보내지 않습니다</string>
     <string name="assignMarkedManually">수동으로 표시함</string>
@@ -4431,7 +4431,7 @@
     <string name="weatherMakeFirst">첫 번째로</string>
     <string name="syncErrTlsDropped">네트워크나 서버가 보안 연결을 끊고 있어요</string>
     <string name="boardTitle">내 계정</string>
-    <string name="boardBar">요약</string>
+    <string name="boardBar">계정</string>
     <string name="boardFolders">카드에 표시할 폴더</string>
     <string name="boardFoldersHint">이 폴더와 스마트 폴더가 읽지 않은 메일 수와 함께 메일함 카드에 표시됩니다</string>
     <string name="boardNoUnread">새 메일 없음</string>
@@ -4465,11 +4465,8 @@
     <string name="threadUnderStandaloneDesc">검색, 링크, 위젯에서도 — 대화 화면에서 열지 않은 경우</string>
     <string name="threadUnderNever">표시 안 함</string>
     <string name="feedFolderNames">목록의 폴더 이름</string>
-    <string name="feedFolderNamesAll">모든 폴더 이름</string>
-    <string name="feedFolderNamesOwn">내 폴더 이름만</string>
-    <string name="feedFolderNamesOwnDesc">받은편지함, 보낸편지함, 임시보관함 등 기본 폴더는 아이콘으로</string>
-    <string name="feedFolderNamesNone">이름 없이 아이콘만</string>
-    <string name="feedFolderNamesNoneDesc">내 폴더는 폴더 아이콘, 하위 폴더는 하위 폴더 아이콘</string>
+    <string name="feedFolderNamesShow">표시</string>
+    <string name="feedFolderNamesHide">숨기기</string>
     <string name="showAllN">모두 보기 ({n})</string>
     <string name="boardNextAt">다음 일정 {time}</string>
     <string name="boardNoMoreEvents">오늘 남은 일정 없음</string>

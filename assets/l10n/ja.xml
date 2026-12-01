@@ -4087,7 +4087,7 @@
     <string name="barMenuStays">「メニュー」は常にバーの端（左または右）にあり、メニューも同じ側から開きます</string>
     <string name="barSwap">位置を入れ替えます</string>
     <string name="barReset">既定に戻す</string>
-    <string name="barMailStays">「メール」は常にバーにあります。他のセクションと入れ替えできます</string>
+    <string name="barMailStays">「メール」または「マイアカウント」は常にバーにあります。互いに、または他のセクションと入れ替えできます</string>
     <string name="assignMarkAs">{status} にする</string>
     <string name="assignMarkLocalHint">自分の側だけ。担当者にはメールを送りません</string>
     <string name="assignMarkedManually">手動で設定</string>
@@ -4431,7 +4431,7 @@
     <string name="weatherMakeFirst">最初にする</string>
     <string name="syncErrTlsDropped">ネットワークまたはサーバーが安全な接続を切断しています</string>
     <string name="boardTitle">マイアカウント</string>
-    <string name="boardBar">一覧</string>
+    <string name="boardBar">アカウント</string>
     <string name="boardFolders">カードに表示するフォルダ</string>
     <string name="boardFoldersHint">これらのフォルダとスマートフォルダが未読数とともにメールボックスのカードに表示されます</string>
     <string name="boardNoUnread">新着メールはありません</string>
@@ -4465,11 +4465,8 @@
     <string name="threadUnderStandaloneDesc">検索・リンク・ウィジェットからも。会話画面から開いた場合を除く</string>
     <string name="threadUnderNever">表示しない</string>
     <string name="feedFolderNames">リストのフォルダー名</string>
-    <string name="feedFolderNamesAll">すべてのフォルダー名</string>
-    <string name="feedFolderNamesOwn">自分のフォルダー名のみ</string>
-    <string name="feedFolderNamesOwnDesc">受信トレイ、送信済み、下書きなどの標準フォルダーはアイコンで表示</string>
-    <string name="feedFolderNamesNone">名前なし（アイコンのみ）</string>
-    <string name="feedFolderNamesNoneDesc">自分のフォルダーはフォルダーアイコン、サブフォルダーはサブフォルダーアイコン</string>
+    <string name="feedFolderNamesShow">表示する</string>
+    <string name="feedFolderNamesHide">表示しない</string>
     <string name="showAllN">すべて表示（{n}）</string>
     <string name="boardNextAt">次は {time}</string>
     <string name="boardNoMoreEvents">今日の予定はもうありません</string>

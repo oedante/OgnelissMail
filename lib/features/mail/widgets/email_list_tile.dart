@@ -276,15 +276,11 @@ class EmailListTile extends ConsumerWidget {
 
     // Метка папки — в строке превью, а не отдельной строкой: строка письма
     // стала на треть ниже.
-    final folderBadge = showFolderBadge && (email.folderName?.isNotEmpty ?? false);
-    // Стандартные папки — значком, свои — названием или значком папки
-    // (настройка «Названия папок в ленте», 01.12.2026).
-    final badgeMode = folderBadge ? ref.watch(folderBadgeModeProvider) : FolderBadgeMode.allNames;
-    final folderShape = badgeMode == FolderBadgeMode.allNames
-        ? null
-        : ref.watch(feedFolderShapesProvider.select((v) => v.value?['${email.accountId}|${email.folderId}']));
-    final folderLook = folderBadge ? FeedFolderBadge.of(badgeMode, email.folderName!, folderShape) : FeedFolderBadge.name;
-    final folderText = folderBadge ? localizedFolderLabel(email.folderName!, AppLocalizations.of(context)) : '';
+    // Названия папок в ленте можно выключить (01.12.2026, решение
+    // владельца: «показывать названия папок / не показывать»).
+    final folderBadge = showFolderBadge &&
+        (email.folderName?.isNotEmpty ?? false) &&
+        ref.watch(folderBadgeModeProvider) == FolderBadgeMode.show;
     final Widget? badge = (accountMark == null && !folderBadge)
         ? null
         : Container(
@@ -310,16 +306,10 @@ class EmailListTile extends ConsumerWidget {
                     ),
                   ),
                 if (accountMark != null && folderBadge) const TextSpan(text: ' · '),
-                if (folderBadge && folderLook.icon == null)
+                if (folderBadge)
                   // Стандартные папки — на языке приложения («Sent» →
                   // «Отправленные»), остальные — как на сервере (2.3.2).
-                  TextSpan(text: folderText),
-                if (folderBadge && folderLook.icon != null)
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: _FolderMark(look: folderLook, label: folderText,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.65)),
-                  ),
+                  TextSpan(text: localizedFolderLabel(email.folderName!, AppLocalizations.of(context))),
               ]),
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
@@ -850,28 +840,4 @@ String laterTimeLabel(DateTime d, AppLocalizations l10n) {
   if (diff == 1) return '${l10n.tr('tomorrow').toLowerCase()} $hm';
   if (diff < 7) return '${DateFormat('EEE', l10n.localeCode).format(d)} $hm';
   return '${DateFormat('d MMM', l10n.localeCode).format(d)} $hm';
-}
-
-/// Метка папки значком (01.12.2026): значок папки, у вложенной — со
-/// стрелкой вложенности; название — подсказкой при наведении и для чтения
-/// с экрана. Касание и удержание остаются у строки письма.
-class _FolderMark extends StatelessWidget {
-  final FeedFolderBadge look;
-  final String label;
-  final Color color;
-  const _FolderMark({required this.look, required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-        message: label,
-        triggerMode: TooltipTriggerMode.manual,
-        child: Semantics(
-          label: label,
-          excludeSemantics: true,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (look.nested) Icon(AppIcons.subdirectory_arrow_right, size: 11, color: color),
-            Icon(look.icon, size: 13, color: color),
-          ]),
-        ),
-      );
 }

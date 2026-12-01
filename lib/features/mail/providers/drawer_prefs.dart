@@ -201,9 +201,9 @@ class PhoneBarNotifier extends Notifier<List<BarItem>> {
 
   static List<BarItem> defaults({required bool menuOnRight}) => compose(defaultRest, menuOnRight: menuOnRight);
 
-  /// Сохранённые три места: разные разделы, среди них «Почта»; «Меню» из
-  /// записи (её первого вида, где оно было одним из четырёх) — убирается.
-  /// Иначе null.
+  /// Сохранённые три места: разные разделы, среди них «Почта» или «Мои
+  /// аккаунты»; «Меню» из записи (её первого вида, где оно было одним из
+  /// четырёх) — убирается. Иначе null.
   static List<BarItem>? parse(List<String>? raw) {
     if (raw == null) return null;
     final out = <BarItem>[];
@@ -212,7 +212,7 @@ class PhoneBarNotifier extends Notifier<List<BarItem>> {
       if (v == null || out.contains(v)) return null;
       if (v != BarItem.menu) out.add(v);
     }
-    if (out.length != slots - 1 || !out.contains(BarItem.mail)) return null;
+    if (out.length != slots - 1 || !out.any(anchor)) return null;
     return List.unmodifiable(out);
   }
 
@@ -235,8 +235,11 @@ class PhoneBarNotifier extends Notifier<List<BarItem>> {
 
   bool get customized => ref.read(sharedPrefsProvider).getStringList(prefKey) != null;
 
-  /// Раздел, который нельзя убрать с панели, — только переставить.
-  static bool fixed(BarItem i) => i == BarItem.mail || i == BarItem.menu;
+  /// «Почта» и «Мои аккаунты» взаимозаменяемы (01.12.2026, замечание
+  /// владельца: «почту можно поменять на „Мои аккаунты“»): на панели всегда
+  /// хотя бы один из них — вход в почту. Последний из них можно только
+  /// переставить или заменить другим.
+  static bool anchor(BarItem i) => i == BarItem.mail || i == BarItem.board;
 
   @override
   List<BarItem> build() => compose(
@@ -246,8 +249,9 @@ class PhoneBarNotifier extends Notifier<List<BarItem>> {
 
   /// [item] — на место [slot]. Место «Меню» не меняется (его сторона — в
   /// menuOnRightProvider). Раздел, который уже на панели, меняется местами с
-  /// прежним; «Почту» можно только переставить. Возвращает раздел, ушедший с
-  /// панели, или null.
+  /// прежним. Без «Почты» и «Моих аккаунтов» сразу панель не остаётся:
+  /// последний из них можно переставить или заменить другим. Возвращает раздел,
+  /// ушедший с панели, или null.
   Future<BarItem?> place(int slot, BarItem item) async {
     final old = state[slot];
     if (old == item || old == BarItem.menu || item == BarItem.menu) return null;
@@ -260,8 +264,8 @@ class PhoneBarNotifier extends Notifier<List<BarItem>> {
       await _save(rest);
       return null;
     }
-    if (old == BarItem.mail) return null;
     rest[i] = item;
+    if (!rest.any(anchor)) return null;
     await _save(rest);
     // Убранный раздел — в «Избранное», чтобы не потерять к нему дорогу.
     final quick = quickItemOf(old);

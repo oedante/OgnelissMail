@@ -4087,7 +4087,7 @@
     <string name="barMenuStays">“Menu” selalu di tepi bilah — kiri atau kanan; menu terbuka dari sisi yang sama</string>
     <string name="barSwap">Akan bertukar posisi</string>
     <string name="barReset">Pulihkan default</string>
-    <string name="barMailStays">“Email” selalu ada di bilah — Anda bisa menukarnya dengan bagian lain</string>
+    <string name="barMailStays">“Email” atau “Akun saya” selalu ada di bilah — Anda bisa menukar keduanya atau dengan bagian lain</string>
     <string name="assignMarkAs">Tandai: {status}</string>
     <string name="assignMarkLocalHint">Hanya untuk Anda — tidak ada email ke pelaksana</string>
     <string name="assignMarkedManually">Ditandai manual</string>
@@ -4431,7 +4431,7 @@
     <string name="weatherMakeFirst">Jadikan pertama</string>
     <string name="syncErrTlsDropped">jaringan atau server memutus koneksi aman</string>
     <string name="boardTitle">Akun saya</string>
-    <string name="boardBar">Ringkasan</string>
+    <string name="boardBar">Akun</string>
     <string name="boardFolders">Folder di kartu</string>
     <string name="boardFoldersHint">Folder dan folder pintar ini tampil di kartu kotak surat beserta jumlah belum dibaca</string>
     <string name="boardNoUnread">Tidak ada email baru</string>
@@ -4465,11 +4465,8 @@
     <string name="threadUnderStandaloneDesc">Juga dari pencarian, tautan, atau widget — saat email tidak dibuka dari layar percakapan</string>
     <string name="threadUnderNever">Tidak pernah</string>
     <string name="feedFolderNames">Nama folder di daftar</string>
-    <string name="feedFolderNamesAll">Nama semua folder</string>
-    <string name="feedFolderNamesOwn">Hanya nama folder sendiri</string>
-    <string name="feedFolderNamesOwnDesc">Kotak Masuk, Terkirim, Draf, dan folder standar lain sebagai ikon</string>
-    <string name="feedFolderNamesNone">Tanpa nama, hanya ikon</string>
-    <string name="feedFolderNamesNoneDesc">Folder sendiri: ikon folder; subfolder: ikon subfolder</string>
+    <string name="feedFolderNamesShow">Tampilkan</string>
+    <string name="feedFolderNamesHide">Sembunyikan</string>
     <string name="showAllN">Tampilkan semua ({n})</string>
     <string name="boardNextAt">Berikutnya pukul {time}</string>
     <string name="boardNoMoreEvents">Tidak ada rapat lagi hari ini</string>

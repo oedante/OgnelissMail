@@ -4120,7 +4120,7 @@
     <string name="barMenuStays">« Menu » est toujours au bord de la barre — à gauche ou à droite ; le menu s’ouvre du même côté</string>
     <string name="barSwap">Les places seront échangées</string>
     <string name="barReset">Rétablir par défaut</string>
-    <string name="barMailStays">« Courrier » reste toujours sur la barre — vous pouvez l’échanger avec une autre section</string>
+    <string name="barMailStays">« Courrier » ou « Mes comptes » reste toujours sur la barre — vous pouvez les échanger entre eux ou avec une autre section</string>
     <string name="assignMarkAs">Marquer : {status}</string>
     <string name="assignMarkLocalHint">Uniquement chez vous — aucun e-mail n’est envoyé à l’exécutant</string>
     <string name="assignMarkedManually">Marqué manuellement</string>
@@ -4464,7 +4464,7 @@
     <string name="weatherMakeFirst">Mettre en premier</string>
     <string name="syncErrTlsDropped">le réseau ou le serveur coupe la connexion sécurisée</string>
     <string name="boardTitle">Mes comptes</string>
-    <string name="boardBar">Aperçu</string>
+    <string name="boardBar">Comptes</string>
     <string name="boardFolders">Dossiers sur la carte</string>
     <string name="boardFoldersHint">Ces dossiers et dossiers intelligents s’affichent sur la carte de la boîte avec le nombre de non-lus</string>
     <string name="boardNoUnread">Aucun nouveau message</string>
@@ -4498,11 +4498,8 @@
     <string name="threadUnderStandaloneDesc">Aussi depuis la recherche, un lien ou un widget — quand le message n’est pas ouvert depuis la conversation</string>
     <string name="threadUnderNever">Jamais</string>
     <string name="feedFolderNames">Noms des dossiers dans la liste</string>
-    <string name="feedFolderNamesAll">Noms de tous les dossiers</string>
-    <string name="feedFolderNamesOwn">Noms de mes dossiers uniquement</string>
-    <string name="feedFolderNamesOwnDesc">Réception, Envoyés, Brouillons et autres dossiers standard en icônes</string>
-    <string name="feedFolderNamesNone">Sans noms, icônes uniquement</string>
-    <string name="feedFolderNamesNoneDesc">Dossier personnel : icône de dossier ; sous-dossier : icône de sous-dossier</string>
+    <string name="feedFolderNamesShow">Afficher</string>
+    <string name="feedFolderNamesHide">Masquer</string>
     <string name="showAllN">Tout afficher ({n})</string>
     <string name="boardNextAt">Prochain à {time}</string>
     <string name="boardNoMoreEvents">Plus de réunions aujourd\'hui</string>

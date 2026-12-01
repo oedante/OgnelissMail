@@ -4114,7 +4114,7 @@
     <string name="barMenuStays">‘Menu’ staat altijd aan de rand van de balk — links of rechts; het menu schuift aan die kant open</string>
     <string name="barSwap">Wisselen van plek</string>
     <string name="barReset">Standaard herstellen</string>
-    <string name="barMailStays">‘E-mail’ blijft altijd op de balk — je kunt het met een ander onderdeel wisselen</string>
+    <string name="barMailStays">‘E-mail’ of ‘Mijn accounts’ blijft altijd op de balk — je kunt ze onderling of met een ander onderdeel wisselen</string>
     <string name="assignMarkAs">Markeren als: {status}</string>
     <string name="assignMarkLocalHint">Alleen bij jou — de uitvoerder krijgt geen e-mail</string>
     <string name="assignMarkedManually">Handmatig gemarkeerd</string>
@@ -4458,7 +4458,7 @@
     <string name="weatherMakeFirst">Als eerste</string>
     <string name="syncErrTlsDropped">het netwerk of de server verbreekt de beveiligde verbinding</string>
     <string name="boardTitle">Mijn accounts</string>
-    <string name="boardBar">Overzicht</string>
+    <string name="boardBar">Accounts</string>
     <string name="boardFolders">Mappen op de kaart</string>
     <string name="boardFoldersHint">Deze mappen en slimme mappen staan op de kaart van het postvak met het aantal ongelezen</string>
     <string name="boardNoUnread">Geen nieuwe e-mail</string>
@@ -4492,11 +4492,8 @@
     <string name="threadUnderStandaloneDesc">Ook vanuit zoeken, links en widgets – als de e-mail niet vanuit het gesprek wordt geopend</string>
     <string name="threadUnderNever">Nooit</string>
     <string name="feedFolderNames">Mapnamen in de lijst</string>
-    <string name="feedFolderNamesAll">Namen van alle mappen</string>
-    <string name="feedFolderNamesOwn">Alleen namen van eigen mappen</string>
-    <string name="feedFolderNamesOwnDesc">Postvak IN, Verzonden, Concepten en andere standaardmappen als pictogram</string>
-    <string name="feedFolderNamesNone">Geen namen, alleen pictogrammen</string>
-    <string name="feedFolderNamesNoneDesc">Eigen map: mappictogram; submap: submappictogram</string>
+    <string name="feedFolderNamesShow">Tonen</string>
+    <string name="feedFolderNamesHide">Verbergen</string>
     <string name="showAllN">Alles tonen ({n})</string>
     <string name="boardNextAt">Volgende om {time}</string>
     <string name="boardNoMoreEvents">Vandaag geen afspraken meer</string>

@@ -4114,7 +4114,7 @@
     <string name="barMenuStays">«Menu» è sempre al bordo della barra, a sinistra o a destra; il menu si apre dallo stesso lato</string>
     <string name="barSwap">Si scambieranno di posto</string>
     <string name="barReset">Ripristina predefinito</string>
-    <string name="barMailStays">«Posta» resta sempre sulla barra: puoi scambiarla con un’altra sezione</string>
+    <string name="barMailStays">«Posta» o «I miei account» resta sempre sulla barra: puoi scambiarli tra loro o con un’altra sezione</string>
     <string name="assignMarkAs">Segna come: {status}</string>
     <string name="assignMarkLocalHint">Solo per te: all’incaricato non viene inviata alcuna email</string>
     <string name="assignMarkedManually">Segnato manualmente</string>
@@ -4458,7 +4458,7 @@
     <string name="weatherMakeFirst">Metti per prima</string>
     <string name="syncErrTlsDropped">la rete o il server interrompe la connessione sicura</string>
     <string name="boardTitle">I miei account</string>
-    <string name="boardBar">Riepilogo</string>
+    <string name="boardBar">Account</string>
     <string name="boardFolders">Cartelle nella scheda</string>
     <string name="boardFoldersHint">Queste cartelle e cartelle smart compaiono nella scheda della casella con il numero di non letti</string>
     <string name="boardNoUnread">Nessuna nuova email</string>
@@ -4492,11 +4492,8 @@
     <string name="threadUnderStandaloneDesc">Anche da ricerca, link o widget, quando l’email non è aperta dalla conversazione</string>
     <string name="threadUnderNever">Mai</string>
     <string name="feedFolderNames">Nomi delle cartelle nell\'elenco</string>
-    <string name="feedFolderNamesAll">Nomi di tutte le cartelle</string>
-    <string name="feedFolderNamesOwn">Solo i nomi delle mie cartelle</string>
-    <string name="feedFolderNamesOwnDesc">Posta in arrivo, Inviata, Bozze e altre cartelle standard come icone</string>
-    <string name="feedFolderNamesNone">Senza nomi, solo icone</string>
-    <string name="feedFolderNamesNoneDesc">Cartella personale: icona cartella; sottocartella: icona sottocartella</string>
+    <string name="feedFolderNamesShow">Mostra</string>
+    <string name="feedFolderNamesHide">Nascondi</string>
     <string name="showAllN">Mostra tutti ({n})</string>
     <string name="boardNextAt">Prossimo alle {time}</string>
     <string name="boardNoMoreEvents">Nessun\'altra riunione oggi</string>

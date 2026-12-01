@@ -110,11 +110,9 @@ class SettingsScreen extends ConsumerWidget {
               selected: sel('/settings/accounts'),
               onTap: () => open('/settings/accounts'),
             ),
-            SettingsItem(
-              icon: AppIcons.add,
-              title: l10n.tr('addAccount'),
-              onTap: () => context.push('/login?mode=add'),
-            ),
+            // «Добавить аккаунт» — кнопкой на экране «Аккаунты» (отдельный
+            // пункт здесь убран 01.12.2026 по просьбе владельца) и в поиске
+            // по настройкам.
             // Сборка без Exchange (1.8.5): добавленные ящики Exchange скрыты.
             if (hiddenExchangeAccounts > 0)
               SettingsItem(

@@ -4114,7 +4114,7 @@
     <string name="barMenuStays">“Menu” sidder altid i kanten af bjælken – til venstre eller højre; menuen åbner fra samme side</string>
     <string name="barSwap">Bytter plads</string>
     <string name="barReset">Gendan standard</string>
-    <string name="barMailStays">“Mail” er altid på bjælken – du kan bytte den med en anden sektion</string>
+    <string name="barMailStays">“Mail” eller “Mine konti” er altid på bjælken – du kan bytte dem med hinanden eller med en anden sektion</string>
     <string name="assignMarkAs">Markér som: {status}</string>
     <string name="assignMarkLocalHint">Kun hos dig – modtageren får ingen mail</string>
     <string name="assignMarkedManually">Markeret manuelt</string>
@@ -4458,7 +4458,7 @@
     <string name="weatherMakeFirst">Gør til første</string>
     <string name="syncErrTlsDropped">netværket eller serveren afbryder den sikre forbindelse</string>
     <string name="boardTitle">Mine konti</string>
-    <string name="boardBar">Oversigt</string>
+    <string name="boardBar">Konti</string>
     <string name="boardFolders">Mapper på kortet</string>
     <string name="boardFoldersHint">Disse mapper og smarte mapper vises på postkassens kort med antal ulæste</string>
     <string name="boardNoUnread">Ingen nye mails</string>
@@ -4492,11 +4492,8 @@
     <string name="threadUnderStandaloneDesc">Også fra søgning, links og widgets – når mailen ikke åbnes fra samtaleskærmen</string>
     <string name="threadUnderNever">Aldrig</string>
     <string name="feedFolderNames">Mappenavne på listen</string>
-    <string name="feedFolderNamesAll">Navne på alle mapper</string>
-    <string name="feedFolderNamesOwn">Kun navne på egne mapper</string>
-    <string name="feedFolderNamesOwnDesc">Indbakke, Sendt, Kladder og andre standardmapper som ikoner</string>
-    <string name="feedFolderNamesNone">Ingen navne, kun ikoner</string>
-    <string name="feedFolderNamesNoneDesc">Egen mappe: mappeikon; undermappe: undermappeikon</string>
+    <string name="feedFolderNamesShow">Vis</string>
+    <string name="feedFolderNamesHide">Skjul</string>
     <string name="showAllN">Vis alle ({n})</string>
     <string name="boardNextAt">Næste kl. {time}</string>
     <string name="boardNoMoreEvents">Ikke flere møder i dag</string>

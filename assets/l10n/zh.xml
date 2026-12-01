@@ -4087,7 +4087,7 @@
     <string name="barMenuStays">“菜单”始终位于栏的边缘（左侧或右侧），菜单也从同一侧滑出</string>
     <string name="barSwap">将互换位置</string>
     <string name="barReset">恢复默认</string>
-    <string name="barMailStays">“邮件”始终在栏中，可与其他分区互换位置</string>
+    <string name="barMailStays">“邮件”或“我的账户”始终在栏中，可互相替换，也可与其他分区互换位置</string>
     <string name="assignMarkAs">标记为：{status}</string>
     <string name="assignMarkLocalHint">仅在您这里——不会给执行人发邮件</string>
     <string name="assignMarkedManually">已手动标记</string>
@@ -4431,7 +4431,7 @@
     <string name="weatherMakeFirst">设为第一个</string>
     <string name="syncErrTlsDropped">网络或服务器中断了安全连接</string>
     <string name="boardTitle">我的账户</string>
-    <string name="boardBar">概览</string>
+    <string name="boardBar">账户</string>
     <string name="boardFolders">卡片上的文件夹</string>
     <string name="boardFoldersHint">这些文件夹和智能文件夹会连同未读数显示在邮箱卡片上</string>
     <string name="boardNoUnread">没有新邮件</string>
@@ -4465,11 +4465,8 @@
     <string name="threadUnderStandaloneDesc">从搜索、链接、小组件打开时也显示——只要不是从会话页面打开</string>
     <string name="threadUnderNever">从不</string>
     <string name="feedFolderNames">列表中的文件夹名称</string>
-    <string name="feedFolderNamesAll">所有文件夹的名称</string>
-    <string name="feedFolderNamesOwn">仅显示自己文件夹的名称</string>
-    <string name="feedFolderNamesOwnDesc">收件箱、已发送、草稿等标准文件夹显示为图标</string>
-    <string name="feedFolderNamesNone">不显示名称，仅图标</string>
-    <string name="feedFolderNamesNoneDesc">自建文件夹显示文件夹图标，子文件夹显示子文件夹图标</string>
+    <string name="feedFolderNamesShow">显示</string>
+    <string name="feedFolderNamesHide">不显示</string>
     <string name="showAllN">显示全部（{n}）</string>
     <string name="boardNextAt">下一个 {time}</string>
     <string name="boardNoMoreEvents">今天没有更多会议</string>

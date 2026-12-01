@@ -4114,7 +4114,7 @@
     <string name="barMenuStays">«Menú» siempre está en un extremo de la barra, a la izquierda o a la derecha; el menú se abre por ese lado</string>
     <string name="barSwap">Se intercambiarán</string>
     <string name="barReset">Restablecer predeterminado</string>
-    <string name="barMailStays">«Correo» siempre está en la barra: puedes intercambiarlo con otra sección</string>
+    <string name="barMailStays">«Correo» o «Mis cuentas» siempre está en la barra: puedes cambiar uno por otro o con otra sección</string>
     <string name="assignMarkAs">Marcar como: {status}</string>
     <string name="assignMarkLocalHint">Solo para ti: no se envía correo al responsable</string>
     <string name="assignMarkedManually">Marcado manualmente</string>
@@ -4458,7 +4458,7 @@
     <string name="weatherMakeFirst">Poner primero</string>
     <string name="syncErrTlsDropped">la red o el servidor corta la conexión segura</string>
     <string name="boardTitle">Mis cuentas</string>
-    <string name="boardBar">Resumen</string>
+    <string name="boardBar">Cuentas</string>
     <string name="boardFolders">Carpetas en la tarjeta</string>
     <string name="boardFoldersHint">Estas carpetas y carpetas inteligentes aparecen en la tarjeta del buzón con sus no leídos</string>
     <string name="boardNoUnread">No hay correo nuevo</string>
@@ -4492,11 +4492,8 @@
     <string name="threadUnderStandaloneDesc">También desde la búsqueda, un enlace o un widget, cuando el correo no se abre desde la conversación</string>
     <string name="threadUnderNever">Nunca</string>
     <string name="feedFolderNames">Nombres de carpetas en la lista</string>
-    <string name="feedFolderNamesAll">Nombres de todas las carpetas</string>
-    <string name="feedFolderNamesOwn">Solo nombres de mis carpetas</string>
-    <string name="feedFolderNamesOwnDesc">Recibidos, Enviados, Borradores y otras carpetas estándar como iconos</string>
-    <string name="feedFolderNamesNone">Sin nombres, solo iconos</string>
-    <string name="feedFolderNamesNoneDesc">Carpeta propia: icono de carpeta; subcarpeta: icono de subcarpeta</string>
+    <string name="feedFolderNamesShow">Mostrar</string>
+    <string name="feedFolderNamesHide">Ocultar</string>
     <string name="showAllN">Mostrar todos ({n})</string>
     <string name="boardNextAt">Próximo a las {time}</string>
     <string name="boardNoMoreEvents">No hay más reuniones hoy</string>

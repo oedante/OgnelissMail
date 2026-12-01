@@ -4147,7 +4147,7 @@
     <string name="barMenuStays">„Ponuka“ je vždy na okraji lišty – vľavo alebo vpravo; z tejto strany sa ponuka vysúva</string>
     <string name="barSwap">Vymenia sa</string>
     <string name="barReset">Obnoviť predvolené</string>
-    <string name="barMailStays">„Pošta“ je na lište vždy – môžete ju vymeniť s inou sekciou</string>
+    <string name="barMailStays">„Pošta“ alebo „Moje účty“ je na lište vždy – môžete ich zameniť navzájom alebo s inou sekciou</string>
     <string name="assignMarkAs">Označiť: {status}</string>
     <string name="assignMarkLocalHint">Len u vás — riešiteľ e-mail nedostane</string>
     <string name="assignMarkedManually">Označené ručne</string>
@@ -4491,7 +4491,7 @@
     <string name="weatherMakeFirst">Dať ako prvé</string>
     <string name="syncErrTlsDropped">sieť alebo server prerušuje zabezpečené spojenie</string>
     <string name="boardTitle">Moje účty</string>
-    <string name="boardBar">Prehľad</string>
+    <string name="boardBar">Účty</string>
     <string name="boardFolders">Priečinky na karte</string>
     <string name="boardFoldersHint">Tieto priečinky a inteligentné priečinky sa zobrazia na karte schránky s počtom neprečítaných</string>
     <string name="boardNoUnread">Žiadna nová pošta</string>
@@ -4525,11 +4525,8 @@
     <string name="threadUnderStandaloneDesc">Aj z hľadania, odkazu či widgetu – keď správa nie je otvorená z obrazovky konverzácie</string>
     <string name="threadUnderNever">Nikdy</string>
     <string name="feedFolderNames">Názvy priečinkov v zozname</string>
-    <string name="feedFolderNamesAll">Názvy všetkých priečinkov</string>
-    <string name="feedFolderNamesOwn">Len názvy vlastných priečinkov</string>
-    <string name="feedFolderNamesOwnDesc">Doručená pošta, Odoslané, Koncepty a ďalšie štandardné priečinky ako ikony</string>
-    <string name="feedFolderNamesNone">Bez názvov, len ikony</string>
-    <string name="feedFolderNamesNoneDesc">Vlastný priečinok: ikona priečinka; podpriečinok: ikona podpriečinka</string>
+    <string name="feedFolderNamesShow">Zobrazovať</string>
+    <string name="feedFolderNamesHide">Nezobrazovať</string>
     <string name="showAllN">Zobraziť všetkých ({n})</string>
     <string name="boardNextAt">Najbližšie o {time}</string>
     <string name="boardNoMoreEvents">Dnes už žiadne stretnutia</string>

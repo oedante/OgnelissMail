@@ -4139,7 +4139,7 @@
     <string name="barMenuStays">„תפריט” תמיד בקצה הסרגל — משמאל או מימין; התפריט נפתח מאותו צד</string>
     <string name="barSwap">יחליפו מקומות</string>
     <string name="barReset">שחזור ברירת המחדל</string>
-    <string name="barMailStays">„דואר” תמיד נשאר בסרגל — אפשר להחליף את מקומו עם מדור אחר</string>
+    <string name="barMailStays">„דואר” או „החשבונות שלי” תמיד נשארים בסרגל — אפשר להחליף ביניהם או עם מדור אחר</string>
     <string name="assignMarkAs">סימון: {status}</string>
     <string name="assignMarkLocalHint">רק אצלך — לא יישלח דואר למבצע</string>
     <string name="assignMarkedManually">סומן ידנית</string>
@@ -4483,7 +4483,7 @@
     <string name="weatherMakeFirst">העבר לראשונה</string>
     <string name="syncErrTlsDropped">הרשת או השרת מנתקים את החיבור המאובטח</string>
     <string name="boardTitle">החשבונות שלי</string>
-    <string name="boardBar">סקירה</string>
+    <string name="boardBar">חשבונות</string>
     <string name="boardFolders">תיקיות בכרטיס</string>
     <string name="boardFoldersHint">התיקיות והתיקיות החכמות האלה מוצגות בכרטיס התיבה עם מספר ההודעות שלא נקראו</string>
     <string name="boardNoUnread">אין דואר חדש</string>
@@ -4517,11 +4517,8 @@
     <string name="threadUnderStandaloneDesc">גם מחיפוש, קישור או וידג׳ט — כשההודעה לא נפתחת ממסך השיחה</string>
     <string name="threadUnderNever">אף פעם</string>
     <string name="feedFolderNames">שמות תיקיות ברשימה</string>
-    <string name="feedFolderNamesAll">שמות כל התיקיות</string>
-    <string name="feedFolderNamesOwn">רק שמות התיקיות שלי</string>
-    <string name="feedFolderNamesOwnDesc">דואר נכנס, פריטים שנשלחו, טיוטות ושאר התיקיות הרגילות כסמלים</string>
-    <string name="feedFolderNamesNone">בלי שמות, רק סמלים</string>
-    <string name="feedFolderNamesNoneDesc">תיקייה שלך: סמל תיקייה; תיקיית משנה: סמל תיקיית משנה</string>
+    <string name="feedFolderNamesShow">הצג</string>
+    <string name="feedFolderNamesHide">הסתר</string>
     <string name="showAllN">הצג הכול ({n})</string>
     <string name="boardNextAt">הבא ב-{time}</string>
     <string name="boardNoMoreEvents">אין עוד פגישות היום</string>

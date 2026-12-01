@@ -4087,7 +4087,7 @@
     <string name="barMenuStays">“เมนู” อยู่ที่ขอบแถบเสมอ — ซ้ายหรือขวา และเมนูจะเปิดจากด้านเดียวกัน</string>
     <string name="barSwap">จะสลับตำแหน่งกัน</string>
     <string name="barReset">คืนค่าเริ่มต้น</string>
-    <string name="barMailStays">“อีเมล” อยู่บนแถบเสมอ — สลับตำแหน่งกับส่วนอื่นได้</string>
+    <string name="barMailStays">“อีเมล” หรือ “บัญชีของฉัน” อยู่บนแถบเสมอ — สลับกันเองหรือกับส่วนอื่นได้</string>
     <string name="assignMarkAs">ทำเครื่องหมาย: {status}</string>
     <string name="assignMarkLocalHint">เฉพาะของคุณ — ไม่ส่งอีเมลถึงผู้รับผิดชอบ</string>
     <string name="assignMarkedManually">ทำเครื่องหมายด้วยตนเอง</string>
@@ -4431,7 +4431,7 @@
     <string name="weatherMakeFirst">ย้ายไปเป็นอันดับแรก</string>
     <string name="syncErrTlsDropped">เครือข่ายหรือเซิร์ฟเวอร์ตัดการเชื่อมต่อที่ปลอดภัย</string>
     <string name="boardTitle">บัญชีของฉัน</string>
-    <string name="boardBar">ภาพรวม</string>
+    <string name="boardBar">บัญชี</string>
     <string name="boardFolders">โฟลเดอร์บนการ์ด</string>
     <string name="boardFoldersHint">โฟลเดอร์และโฟลเดอร์อัจฉริยะเหล่านี้จะแสดงบนการ์ดกล่องจดหมายพร้อมจำนวนที่ยังไม่อ่าน</string>
     <string name="boardNoUnread">ไม่มีอีเมลใหม่</string>
@@ -4465,11 +4465,8 @@
     <string name="threadUnderStandaloneDesc">รวมถึงจากการค้นหา ลิงก์ หรือวิดเจ็ต — เมื่อไม่ได้เปิดอีเมลจากหน้าบทสนทนา</string>
     <string name="threadUnderNever">ไม่แสดง</string>
     <string name="feedFolderNames">ชื่อโฟลเดอร์ในรายการ</string>
-    <string name="feedFolderNamesAll">ชื่อทุกโฟลเดอร์</string>
-    <string name="feedFolderNamesOwn">เฉพาะชื่อโฟลเดอร์ของฉัน</string>
-    <string name="feedFolderNamesOwnDesc">กล่องจดหมายเข้า ส่งแล้ว ฉบับร่าง และโฟลเดอร์มาตรฐานอื่นๆ แสดงเป็นไอคอน</string>
-    <string name="feedFolderNamesNone">ไม่แสดงชื่อ แสดงเฉพาะไอคอน</string>
-    <string name="feedFolderNamesNoneDesc">โฟลเดอร์ของคุณ: ไอคอนโฟลเดอร์ โฟลเดอร์ย่อย: ไอคอนโฟลเดอร์ย่อย</string>
+    <string name="feedFolderNamesShow">แสดง</string>
+    <string name="feedFolderNamesHide">ซ่อน</string>
     <string name="showAllN">แสดงทั้งหมด ({n})</string>
     <string name="boardNextAt">ถัดไป {time}</string>
     <string name="boardNoMoreEvents">วันนี้ไม่มีการประชุมอีก</string>

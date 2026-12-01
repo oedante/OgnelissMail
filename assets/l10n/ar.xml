@@ -4217,7 +4217,7 @@
     <string name="barMenuStays">«القائمة» دائمًا على طرف الشريط — يسارًا أو يمينًا؛ وتنفتح القائمة من الجهة نفسها</string>
     <string name="barSwap">سيتبادلان المكان</string>
     <string name="barReset">استعادة الافتراضي</string>
-    <string name="barMailStays">«البريد» يبقى دائمًا على الشريط — يمكنك تبديل مكانه مع قسم آخر</string>
+    <string name="barMailStays">«البريد» أو «حساباتي» يبقى دائمًا على الشريط — يمكنك استبدال أحدهما بالآخر أو تبديل مكانه مع قسم آخر</string>
     <string name="assignMarkAs">تعيين كـ: {status}</string>
     <string name="assignMarkLocalHint">لديك فقط — لن تُرسل رسالة إلى المنفّذ</string>
     <string name="assignMarkedManually">تم التعيين يدويًا</string>
@@ -4561,7 +4561,7 @@
     <string name="weatherMakeFirst">اجعلها الأولى</string>
     <string name="syncErrTlsDropped">الشبكة أو الخادم يقطع الاتصال الآمن</string>
     <string name="boardTitle">حساباتي</string>
-    <string name="boardBar">ملخص</string>
+    <string name="boardBar">الحسابات</string>
     <string name="boardFolders">المجلدات على البطاقة</string>
     <string name="boardFoldersHint">تظهر هذه المجلدات والمجلدات الذكية على بطاقة صندوق البريد مع عدد غير المقروء</string>
     <string name="boardNoUnread">لا يوجد بريد جديد</string>
@@ -4595,11 +4595,8 @@
     <string name="threadUnderStandaloneDesc">وأيضًا من البحث أو رابط أو أداة — عندما لا تُفتح الرسالة من شاشة المحادثة</string>
     <string name="threadUnderNever">أبدًا</string>
     <string name="feedFolderNames">أسماء المجلدات في القائمة</string>
-    <string name="feedFolderNamesAll">أسماء كل المجلدات</string>
-    <string name="feedFolderNamesOwn">أسماء مجلداتي فقط</string>
-    <string name="feedFolderNamesOwnDesc">الوارد والمرسل والمسودات وغيرها من المجلدات القياسية كرموز</string>
-    <string name="feedFolderNamesNone">بلا أسماء، رموز فقط</string>
-    <string name="feedFolderNamesNoneDesc">مجلدك: رمز مجلد؛ المجلد الفرعي: رمز مجلد فرعي</string>
+    <string name="feedFolderNamesShow">إظهار</string>
+    <string name="feedFolderNamesHide">إخفاء</string>
     <string name="showAllN">عرض الكل ({n})</string>
     <string name="boardNextAt">التالي في {time}</string>
     <string name="boardNoMoreEvents">لا اجتماعات أخرى اليوم</string>

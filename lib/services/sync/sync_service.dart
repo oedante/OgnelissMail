@@ -81,6 +81,7 @@ import '../mail/special_folders.dart';
 import '../security/mail_classification.dart' show MailLabel;
 import '../rules/device_rules_service.dart' show deviceRulesProvider, DeviceRule, RuleNotify, RuleOutcome;
 import '../rules/sender_rules_service.dart' show senderRulesProvider;
+import '../rules/spam_guard.dart' show spamGuardProvider;
 import '../notifications/reminder_scheduler_service.dart';
 import '../notifications/follow_up_service.dart';
 import '../mail/oauth/oauth_service.dart';
@@ -2266,13 +2267,22 @@ class SyncService {
         for (final e in processed)
           if (!e.isDraft && e.receivedAt.isAfter(recent) && !OwnAddresses.isMine(account, e.from.email)) e,
       ];
+      // Отметки спама от сервера (01.12.2026, SpamGuard) — первыми: письмо,
+      // которое сервер счёл спамом, — в «Спам» до правил и уведомлений.
+      var spam = const <String, RuleOutcome>{};
+      try {
+        spam = await _ref.read(spamGuardProvider).applyServerMarks(account, fresh);
+        if (spam.isNotEmpty) fresh = [for (final e in fresh) if (!spam.containsKey(e.id)) e];
+      } catch (e) {
+        AppLogger.warning('Отметки спама сервера: $e');
+      }
       // Блокировка и чистка по отправителю (1.10.x) — раньше правил VIP:
       // письмо заблокированного отправителя уже не во «Входящих».
-      var removed = const <String, RuleOutcome>{};
+      var removed = spam;
       try {
         final senders = _ref.read(senderRulesProvider.notifier);
         await senders.reload();
-        removed = await senders.apply(account, folder.id, fresh);
+        removed = {...spam, ...await senders.apply(account, folder.id, fresh)};
         if (removed.isNotEmpty) fresh = [for (final e in fresh) if (!removed.containsKey(e.id)) e];
         unawaited(senders.sweepOld(account, folder.id).catchError((Object _) => 0));
       } catch (e) {

@@ -1594,6 +1594,11 @@
     <string name="account">الحساب</string>
     <string name="junkFolderNotFound">لم يتم العثور على مجلد البريد العشوائي. اختر مجلدًا في الإعدادات ← الحسابات ← صندوق البريد ← مجلد البريد العشوائي.</string>
     <string name="movedToJunk">تم النقل إلى غير الهام</string>
+    <string name="movedToJunkLearned">نُقلت إلى البريد العشوائي. ستذهب الرسائل التالية من {sender} إلى هناك أيضًا</string>
+    <string name="spamLearn">تذكّر مرسلي البريد العشوائي</string>
+    <string name="spamLearnDesc">بعد «نقل إلى غير الهام» تذهب الرسائل التالية من هذا العنوان مباشرة إلى البريد العشوائي. لا تُحظر جهات الاتصال وVIP وزملاء نطاقك ومن راسلتهم؛ «ليست بريدًا عشوائيًا» يرفع الحظر</string>
+    <string name="spamServerMarks">علامات البريد العشوائي من الخادم</string>
+    <string name="spamServerMarksDesc">الرسائل التي وسمها الخادم كبريد عشوائي وتركها في البريد الوارد تُنقل إلى البريد العشوائي، إلا من المرسلين الموثوقين</string>
     <string name="quietHoursDays">أيام الأسبوع</string>
     <string name="everyDay">كل يوم</string>
     <string name="weekdays">أيام العمل</string>

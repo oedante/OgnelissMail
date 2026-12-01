@@ -509,10 +509,16 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
         if (path == route) return;
         _goPhone(_railIndexOf(item), route);
       },
-      // Долгое нажатие на «Почту» или портрет — смена ящика прямо под
-      // пальцем, без меню папок.
+      // Долгое нажатие на «Почту» — «Мои аккаунты» (01.12.2026, просьба
+      // владельца: «при долгом нажатии на почту теперь можно показывать мои
+      // аккаунты»): карточки ящиков с новыми письмами и папками. На портрет
+      // — по-прежнему быстрая смена ящика под пальцем, без меню папок.
       onLongPressed: (n) {
-        if (items[n] == BarItem.mail || items[n] == BarItem.menu) unawaited(_pickAccount(context, l10n));
+        if (items[n] == BarItem.mail) {
+          if (path != '/accounts') _goPhone(_railIndexOf(BarItem.board), '/accounts');
+        } else if (items[n] == BarItem.menu) {
+          unawaited(_pickAccount(context, l10n));
+        }
       },
     );
   }

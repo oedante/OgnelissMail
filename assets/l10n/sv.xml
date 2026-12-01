@@ -1594,6 +1594,11 @@
     <string name="account">Konto</string>
     <string name="junkFolderNotFound">Ingen skräppostmapp hittades. Välj en under Inställningar → Konton → postlåda → Skräppostmapp.</string>
     <string name="movedToJunk">Flyttat till skräppost</string>
+    <string name="movedToJunkLearned">Flyttat till skräppost. Kommande mejl från {sender} hamnar också där</string>
+    <string name="spamLearn">Kom ihåg skräppostavsändare</string>
+    <string name="spamLearnDesc">Efter ”Flytta till skräppost” går kommande mejl från adressen direkt till skräppost. Kontakter, VIP, kollegor på din domän och personer du har skrivit till blockeras aldrig; ”Inte skräppost” tar bort blockeringen</string>
+    <string name="spamServerMarks">Serverns skräppostmärkningar</string>
+    <string name="spamServerMarksDesc">Mejl som servern märkt som skräppost men lämnat i inkorgen flyttas till skräppost, utom från betrodda avsändare</string>
     <string name="quietHoursDays">Veckodagar</string>
     <string name="everyDay">Varje dag</string>
     <string name="weekdays">Vardagar</string>

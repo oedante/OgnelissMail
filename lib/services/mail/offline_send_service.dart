@@ -1229,6 +1229,19 @@ class OfflineSendService {
     return id;
   }
 
+  /// «Отменить» у письма «Исходящих» в ленте (01.12.2026): по id строки
+  /// письма — как кнопка в папке «Исходящие» (и для неотправленного). null —
+  /// письмо уже уходит или ушло.
+  Future<String?> cancelOutboxEmail(String outboxId) async {
+    final db = _ref.read(databaseProvider);
+    final op = await (db.select(db.syncQueue)
+          ..where((q) => q.targetId.equals(outboxId))
+          ..limit(1))
+        .getSingleOrNull();
+    if (op == null) return null;
+    return cancelToDraft(op);
+  }
+
   /// «В черновики» для неотправленного письма (1.7.2+114): письмо из
   /// очереди становится черновиком того же ящика — с адресатами, текстом и
   /// файлами; там его можно поправить (уменьшить фото) и отправить снова.

@@ -156,11 +156,17 @@ String visibleTextSample(String html, {int max = 1500}) {
 enum ComposeTranslateMode { replace, originalFirst, translationFirst }
 
 /// Текст редактора, разделённый на свой (приветствие и то, что написал
-/// человек) и хвост: подпись и цитата исходного письма — их не переводим.
+/// человек) и хвост: подпись и цитата исходного письма. Цитату не переводим;
+/// подпись — переводим (01.12.2026, замечание владельца: «при переводе не
+/// переводится подпись отправителя»): [signature] — её текст.
 class ComposeOwnSplit {
   final String own;
   final String tail;
-  const ComposeOwnSplit(this.own, this.tail);
+
+  /// Подпись в хвосте: в редакторе — содержимое блока #ogn-signature, в
+  /// простом поле — её текст (хвост начинается с неё). null — подписи нет.
+  final String? signature;
+  const ComposeOwnSplit(this.own, this.tail, [this.signature]);
 }
 
 class ComposeTranslation {
@@ -185,7 +191,36 @@ class ComposeTranslation {
       }
     }
     String join(Iterable<dom.Node> ns) => ns.map(_outer).join();
-    return ComposeOwnSplit(join(nodes.take(cut)), join(nodes.skip(cut)));
+    final tail = join(nodes.skip(cut));
+    return ComposeOwnSplit(join(nodes.take(cut)), tail, _signatureOf(tail));
+  }
+
+  /// Содержимое блока подписи в хвосте; null — подписи нет или она пуста.
+  static String? _signatureOf(String tail) {
+    if (!tail.contains('ogn-signature')) return null;
+    final el = html_parser.parseFragment(tail).querySelector('#ogn-signature');
+    if (el == null || !worthTranslating(visibleTextSample(el.innerHtml))) return null;
+    return el.innerHtml;
+  }
+
+  /// Хвост, где у блока подписи новое содержимое [signatureHtml].
+  static String _withSignature(String tail, String signatureHtml) {
+    final frag = html_parser.parseFragment(tail);
+    final el = frag.querySelector('#ogn-signature');
+    if (el == null) return tail;
+    el.innerHtml = signatureHtml;
+    return frag.nodes.map(_outer).join();
+  }
+
+  /// Подпись после перевода: «Заменить текст» — переведённая; «Оставить оба»
+  /// — обе, в том же порядке, что и текст письма, через пустую строку.
+  static String _bothSignatures(String original, String translated, ComposeTranslateMode mode, {required bool html}) {
+    if (mode == ComposeTranslateMode.replace) return translated;
+    final a = html ? trimTrailingBlank(original) : original.trimRight();
+    final b = html ? trimTrailingBlank(translated) : translated.trimRight();
+    final first = mode == ComposeTranslateMode.originalFirst ? a : b;
+    final second = mode == ComposeTranslateMode.originalFirst ? b : a;
+    return html ? '$first<div><br></div>$second' : '$first\n\n$second';
   }
 
   static bool _isTailStart(dom.Element e) {
@@ -229,13 +264,19 @@ class ComposeTranslation {
 
   /// Письмо после перевода. [label] — название языка второго блока («English»
   /// под переводом, «Русский» под исходным текстом, если перевод первым).
+  /// [translatedSignature] — перевод подписи (null — подпись как была).
   static String assemble({
     required ComposeOwnSplit split,
     required String translated,
     required ComposeTranslateMode mode,
     required String label,
+    String? translatedSignature,
   }) {
-    final tail = split.tail.trim().isEmpty ? '' : '<div><br></div>${split.tail}';
+    final sig = split.signature;
+    final tailHtml = sig != null && translatedSignature != null && translatedSignature.trim().isNotEmpty
+        ? _withSignature(split.tail, _bothSignatures(sig, translatedSignature, mode, html: true))
+        : split.tail;
+    final tail = tailHtml.trim().isEmpty ? '' : '<div><br></div>$tailHtml';
     if (mode == ComposeTranslateMode.replace) {
       return '${trimTrailingBlank(translated)}$tail';
     }
@@ -257,7 +298,9 @@ class ComposeTranslation {
     final sig = signature?.trim() ?? '';
     if (sig.isNotEmpty) {
       final i = text.lastIndexOf(sig);
-      if (i >= 0) return ComposeOwnSplit(text.substring(0, i), text.substring(i));
+      if (i >= 0) {
+        return ComposeOwnSplit(text.substring(0, i), text.substring(i), worthTranslating(sig) ? sig : null);
+      }
     }
     return ComposeOwnSplit(text, '');
   }
@@ -267,8 +310,16 @@ class ComposeTranslation {
     required String translated,
     required ComposeTranslateMode mode,
     required String label,
+    String? translatedSignature,
   }) {
-    final tail = split.tail.trim().isEmpty ? '' : '\n\n${split.tail}';
+    final sig = split.signature;
+    final tailText = sig != null &&
+            translatedSignature != null &&
+            translatedSignature.trim().isNotEmpty &&
+            split.tail.startsWith(sig)
+        ? _bothSignatures(sig, translatedSignature, mode, html: false) + split.tail.substring(sig.length)
+        : split.tail;
+    final tail = tailText.trim().isEmpty ? '' : '\n\n$tailText';
     if (mode == ComposeTranslateMode.replace) return '${translated.trimRight()}$tail';
     final own = split.own.trimRight();
     final tr = translated.trimRight();

@@ -17,6 +17,7 @@ import 'dart:math' show Random;
 import 'dart:io';
 import 'dart:convert';
 import '../unsubscribe_service.dart' show encodeListUnsubscribe;
+import '../server_spam.dart' show ServerSpamHints, ServerSpamMark;
 import '../mime_attach.dart';
 import '../../security/mail_classification.dart' show MailLabel;
 import '../delivery/delivery_report.dart' show DeliveryReportHints;
@@ -1010,7 +1011,9 @@ class ImapService {
   }
 
   static const _listSpec =
-      '(UID FLAGS INTERNALDATE ENVELOPE BODYSTRUCTURE RFC822.SIZE BODY.PEEK[HEADER.FIELDS (REFERENCES IN-REPLY-TO AUTHENTICATION-RESULTS LIST-UNSUBSCRIBE LIST-UNSUBSCRIBE-POST LIST-ID SENSITIVITY X-OGNELISS-CLASSIFICATION X-OGNELISS-HANDLING)])';
+      '(UID FLAGS INTERNALDATE ENVELOPE BODYSTRUCTURE RFC822.SIZE BODY.PEEK[HEADER.FIELDS (REFERENCES IN-REPLY-TO AUTHENTICATION-RESULTS LIST-UNSUBSCRIBE LIST-UNSUBSCRIBE-POST LIST-ID SENSITIVITY X-OGNELISS-CLASSIFICATION X-OGNELISS-HANDLING '
+      // Отметки спама от сервера (01.12.2026) — server_spam.dart, serverSpamHeaders.
+      'X-SPAM-FLAG X-SPAM-STATUS X-SPAM X-YANDEX-SPAM X-FOREFRONT-ANTISPAM-REPORT)])';
 
   /// Заголовки писем по последовательности (UID или порядковые номера) с
   /// упрощённым запросом для капризных серверов (Яндекс/Mail.ru).
@@ -1953,6 +1956,9 @@ class ImapService {
       if (DeliveryReportHints.isReportType(rootType?.mediaType.text, rootType?.parameters['report-type'])) {
         DeliveryReportHints.add(accountId, '$folderId:$uid');
       }
+      // Отметка спама от сервера (01.12.2026): письмо оставлено во
+      // «Входящих» с X-Spam-Flag и т. п. — перенесёт SpamGuard.
+      if (ServerSpamMark.isSpam(msg.getHeaderValue)) ServerSpamHints.add(accountId, '$folderId:$uid');
       // «На контроле» и «Позже» с другого устройства (13.11.2026).
       final marks = marksOf(msg.flags);
       if (marks != 0) ImapMarkHints.add(accountId, '$folderId:$uid', marks);

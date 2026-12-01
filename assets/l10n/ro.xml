@@ -1594,6 +1594,11 @@
     <string name="account">Cont</string>
     <string name="junkFolderNotFound">Nu s-a găsit niciun dosar pentru mesaje nedorite. Alege unul din Setări → Conturi → cutie poștală → Dosar spam.</string>
     <string name="movedToJunk">Mutat în Mesaje nedorite</string>
+    <string name="movedToJunkLearned">Mutat în spam. Următoarele e-mailuri de la {sender} vor merge tot acolo</string>
+    <string name="spamLearn">Ține minte expeditorii de spam</string>
+    <string name="spamLearnDesc">După „Mută în Mesaje nedorite”, următoarele e-mailuri de la acea adresă merg direct în spam. Contactele, VIP-urile, colegii din domeniul tău și cei cărora le-ai scris nu sunt blocați niciodată; „Nu este spam” scoate blocarea</string>
+    <string name="spamServerMarks">Marcajele de spam ale serverului</string>
+    <string name="spamServerMarksDesc">E-mailurile pe care serverul le-a marcat ca spam, dar le-a lăsat în Primite, sunt mutate în spam, cu excepția expeditorilor de încredere</string>
     <string name="quietHoursDays">Zilele săptămânii</string>
     <string name="everyDay">În fiecare zi</string>
     <string name="weekdays">Zile lucrătoare</string>

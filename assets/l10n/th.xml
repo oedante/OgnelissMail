@@ -1594,6 +1594,11 @@
     <string name="account">บัญชี</string>
     <string name="junkFolderNotFound">ไม่พบโฟลเดอร์อีเมลขยะ เลือกได้ที่การตั้งค่า → บัญชี → กล่องจดหมาย → โฟลเดอร์อีเมลขยะ</string>
     <string name="movedToJunk">ย้ายไปอีเมลขยะแล้ว</string>
+    <string name="movedToJunkLearned">ย้ายไปสแปมแล้ว อีเมลถัดไปจาก {sender} จะไปที่นั่นด้วย</string>
+    <string name="spamLearn">จำผู้ส่งสแปม</string>
+    <string name="spamLearnDesc">หลัง \"ย้ายไปอีเมลขยะ\" อีเมลถัดไปจากที่อยู่นั้นจะเข้าสแปมทันที รายชื่อติดต่อ VIP เพื่อนร่วมงานในโดเมนเดียวกัน และคนที่คุณเคยเขียนถึงจะไม่ถูกบล็อก \"ไม่ใช่สแปม\" จะยกเลิกการบล็อก</string>
+    <string name="spamServerMarks">เครื่องหมายสแปมจากเซิร์ฟเวอร์</string>
+    <string name="spamServerMarksDesc">อีเมลที่เซิร์ฟเวอร์ทำเครื่องหมายว่าเป็นสแปมแต่ยังอยู่ในกล่องขาเข้าจะถูกย้ายไปสแปม ยกเว้นจากผู้ส่งที่เชื่อถือได้</string>
     <string name="quietHoursDays">วันในสัปดาห์</string>
     <string name="everyDay">ทุกวัน</string>
     <string name="weekdays">วันธรรมดา</string>

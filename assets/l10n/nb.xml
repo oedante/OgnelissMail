@@ -1594,6 +1594,11 @@
     <string name="account">Konto</string>
     <string name="junkFolderNotFound">Fant ingen søppelpostmappe. Velg en under Innstillinger → Kontoer → postboks → Søppelpostmappe.</string>
     <string name="movedToJunk">Flyttet til søppelpost</string>
+    <string name="movedToJunkLearned">Flyttet til spam. Fremtidige e-poster fra {sender} havner også der</string>
+    <string name="spamLearn">Husk spamavsendere</string>
+    <string name="spamLearnDesc">Etter «Flytt til søppelpost» går fremtidige e-poster fra den adressen rett til spam. Kontakter, VIP-er, kolleger på domenet ditt og folk du har skrevet til, blokkeres aldri; «Ikke spam» fjerner blokkeringen</string>
+    <string name="spamServerMarks">Serverens spammarkeringer</string>
+    <string name="spamServerMarksDesc">E-poster serveren har merket som spam, men lagt i innboksen, flyttes til spam – unntatt fra pålitelige avsendere</string>
     <string name="quietHoursDays">Dager i uken</string>
     <string name="everyDay">Hver dag</string>
     <string name="weekdays">Hverdager</string>

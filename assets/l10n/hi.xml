@@ -1594,6 +1594,11 @@
     <string name="account">खाता</string>
     <string name="junkFolderNotFound">स्पैम फ़ोल्डर नहीं मिला। सेटिंग → खाते → मेलबॉक्स → स्पैम फ़ोल्डर में चुनें।</string>
     <string name="movedToJunk">स्पैम में ले जाया गया</string>
+    <string name="movedToJunkLearned">स्पैम में ले जाया गया। {sender} के अगले ईमेल भी वहीं जाएँगे</string>
+    <string name="spamLearn">स्पैम भेजने वालों को याद रखें</string>
+    <string name="spamLearnDesc">\"स्पैम में ले जाएं\" के बाद उस पते के अगले ईमेल सीधे स्पैम में जाते हैं। संपर्क, VIP, आपके डोमेन के सहकर्मी और जिन्हें आपने लिखा है, कभी ब्लॉक नहीं होते; \"स्पैम नहीं है\" ब्लॉक हटाता है</string>
+    <string name="spamServerMarks">सर्वर के स्पैम निशान</string>
+    <string name="spamServerMarksDesc">जिन ईमेल को सर्वर ने स्पैम चिह्नित किया पर इनबॉक्स में छोड़ा, वे स्पैम में ले जाए जाते हैं — भरोसेमंद प्रेषकों को छोड़कर</string>
     <string name="quietHoursDays">सप्ताह के दिन</string>
     <string name="everyDay">हर दिन</string>
     <string name="weekdays">कार्यदिवस</string>

@@ -113,12 +113,18 @@ void main() {
 
   // Перегруппировка 2.7.2 (замечание владельца 23.11.2026: «антифишинг и
   // блокировку можно объединить, размер фото — в "Загрузке и вложениях"»).
-  testWidgets('«Защита писем»: антифишинг и блокировка трекеров одним экраном', (t) async {
-    await _pump(t, const MailSettingsScreen(part: MailSettingsPart.safety));
+  testWidgets('«Защита писем»: антифишинг, трекеры, картинки и спам одним экраном', (t) async {
+    await _pump(t, const MailSettingsScreen(part: MailSettingsPart.safety), size: const Size(400, 12000));
     expect(find.text(ru.tr('mailProtection')), findsOneWidget);
     expect(find.text(ru.tr('dangerOnly')), findsOneWidget);
     expect(find.byKey(const ValueKey('safety_trackers')), findsOneWidget);
     expect(find.byKey(const ValueKey('safety_trackers_log')), findsOneWidget);
+    // Картинки — и здесь, как в «Ленте и письмах» (01.12.2026).
+    expect(find.text(ru.tr('loadRemoteImages')), findsOneWidget);
+    // Спам (01.12.2026): запоминать отправителей, отметки сервера, список.
+    expect(find.byKey(const ValueKey('safety_spam_learn')), findsOneWidget);
+    expect(find.byKey(const ValueKey('safety_spam_server')), findsOneWidget);
+    expect(find.byKey(const ValueKey('safety_spam_blocked')), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 

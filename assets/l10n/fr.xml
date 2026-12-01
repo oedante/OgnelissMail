@@ -1594,6 +1594,11 @@
     <string name="account">Compte</string>
     <string name="junkFolderNotFound">Aucun dossier des indésirables trouvé. Choisissez-le dans Réglages → Comptes → boîte → Dossier des indésirables.</string>
     <string name="movedToJunk">Déplacé vers le courrier indésirable</string>
+    <string name="movedToJunkLearned">Déplacé vers Courrier indésirable. Les prochains messages de {sender} y iront aussi</string>
+    <string name="spamLearn">Mémoriser les expéditeurs de spam</string>
+    <string name="spamLearnDesc">Après « Déplacer vers Courrier indésirable », les prochains messages de cette adresse y vont directement. Contacts, VIP, collègues de votre domaine et personnes à qui vous avez écrit ne sont jamais bloqués ; « Pas un spam » lève le blocage</string>
+    <string name="spamServerMarks">Marquages spam du serveur</string>
+    <string name="spamServerMarksDesc">Les messages que le serveur a marqués comme spam mais laissés dans la boîte de réception sont déplacés vers Courrier indésirable, sauf ceux des expéditeurs de confiance</string>
     <string name="quietHoursDays">Jours de la semaine</string>
     <string name="everyDay">Tous les jours</string>
     <string name="weekdays">Jours ouvrés</string>

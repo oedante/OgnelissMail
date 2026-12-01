@@ -1594,6 +1594,11 @@
     <string name="account">Account</string>
     <string name="junkFolderNotFound">No junk folder found. Choose one in Settings → Accounts → mailbox → Junk folder.</string>
     <string name="movedToJunk">Moved to Junk</string>
+    <string name="movedToJunkLearned">Moved to Spam. Future emails from {sender} will go there too</string>
+    <string name="spamLearn">Remember spam senders</string>
+    <string name="spamLearnDesc">After “Move to Junk”, future emails from that address go straight to Spam. Contacts, VIPs, colleagues on your domain and people you’ve written to are never blocked; “Not spam” removes the block</string>
+    <string name="spamServerMarks">Server spam marks</string>
+    <string name="spamServerMarksDesc">Emails the server marked as spam but left in the Inbox are moved to Spam, except from trusted senders</string>
     <string name="quietHoursDays">Days of week</string>
     <string name="everyDay">Every day</string>
     <string name="weekdays">Weekdays</string>

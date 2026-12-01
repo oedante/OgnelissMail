@@ -1594,6 +1594,11 @@
     <string name="account">Account</string>
     <string name="junkFolderNotFound">Nessuna cartella spam trovata. Scegline una in Impostazioni → Account → cassetta postale → Cartella spam.</string>
     <string name="movedToJunk">Spostato in Posta indesiderata</string>
+    <string name="movedToJunkLearned">Spostato nello spam. Anche i prossimi messaggi di {sender} finiranno lì</string>
+    <string name="spamLearn">Ricorda i mittenti di spam</string>
+    <string name="spamLearnDesc">Dopo «Sposta in Posta indesiderata», i prossimi messaggi da quell’indirizzo vanno subito nello spam. Contatti, VIP, colleghi del tuo dominio e persone a cui hai scritto non vengono mai bloccati; «Non è spam» rimuove il blocco</string>
+    <string name="spamServerMarks">Segnalazioni spam del server</string>
+    <string name="spamServerMarksDesc">I messaggi che il server ha segnato come spam ma lasciato in Posta in arrivo vengono spostati nello spam, tranne quelli dei mittenti attendibili</string>
     <string name="quietHoursDays">Giorni della settimana</string>
     <string name="everyDay">Ogni giorno</string>
     <string name="weekdays">Giorni feriali</string>

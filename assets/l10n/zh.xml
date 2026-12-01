@@ -1594,6 +1594,11 @@
     <string name="account">账户</string>
     <string name="junkFolderNotFound">未找到垃圾邮件文件夹。请在“设置 → 账户 → 邮箱 → 垃圾邮件文件夹”中选择。</string>
     <string name="movedToJunk">已移至垃圾邮件</string>
+    <string name="movedToJunkLearned">已移至垃圾邮件。今后来自 {sender} 的邮件也会进入那里</string>
+    <string name="spamLearn">记住垃圾邮件发件人</string>
+    <string name="spamLearnDesc">“移至垃圾邮件”后，该地址以后的邮件会直接进入垃圾邮件。联系人、VIP、同域同事和您写过信的人永远不会被屏蔽；“不是垃圾邮件”可解除屏蔽</string>
+    <string name="spamServerMarks">服务器的垃圾邮件标记</string>
+    <string name="spamServerMarksDesc">服务器标为垃圾邮件但仍放在收件箱的邮件会移至垃圾邮件（可信发件人除外）</string>
     <string name="quietHoursDays">星期</string>
     <string name="everyDay">每天</string>
     <string name="weekdays">工作日</string>

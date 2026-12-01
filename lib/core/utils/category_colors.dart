@@ -28,7 +28,10 @@ class CategoryColors {
     (RegExp(r'ж[её]лт|\byellow\b|\bgelb\b|\bjaune\b', caseSensitive: false), 3),
     (RegExp(r'зел[её]н|\bgreen\b|\bgr[üu]n\b|\bvert\b', caseSensitive: false), 4),
     (RegExp(r'син[яиеюй]|голуб|\bblue\b|\bblau\b|\bbleu\b', caseSensitive: false), 7),
-    (RegExp(r'фиолет|лилов|пурпур|\bpurple\b|\bviolet\b|\blila\b', caseSensitive: false), 8),
+    (RegExp(r'фиолет|лилов|\bpurple\b|\bviolet\b|\blila\b', caseSensitive: false), 8),
+    // «Пурпурный» в русском Outlook — 9-й цвет (Cranberry, розово-малиновый),
+    // а не лиловый (01.12.2026).
+    (RegExp(r'пурпур|клюкв|малин|\bmagenta\b|\bcranberry\b|\bmaroon\b', caseSensitive: false), 9),
   ];
 
   /// Цвета Outlook для своих категорий (по хешу названия) и в окне выбора
@@ -65,9 +68,13 @@ class CategoryColors {
   static Map<String, Color> _server = const {};
 
   /// Цвета Outlook по номеру (OlCategoryColor 0–24), чуть спокойнее оригинала.
+  /// 9 — «Пурпурный» (Cranberry): ярко-розовый, как в Outlook; до 01.12.2026
+  /// был приглушённый B85A9E — свои категории Outlook этого цвета («Работа»,
+  /// «Важное») выглядели лавандовыми, почти как «Лиловая» (замечание
+  /// владельца 01.12.2026).
   static const _outlook = <Color>[
     Color(0xFFD9535F), Color(0xFFE07B39), Color(0xFFC9963A), Color(0xFFD9B23A), Color(0xFF3C9A5F),
-    Color(0xFF2FA5A5), Color(0xFF8A9A4E), Color(0xFF3D7CC9), Color(0xFF8467C2), Color(0xFFB85A9E),
+    Color(0xFF2FA5A5), Color(0xFF8A9A4E), Color(0xFF3D7CC9), Color(0xFF8467C2), Color(0xFFD63F9F),
     Color(0xFF7A8A90), Color(0xFF55626C), Color(0xFFA0A0A0), Color(0xFF6B6B6B), Color(0xFF3B3B3B),
     Color(0xFFA4262C), Color(0xFFCA5010), Color(0xFF8E562E), Color(0xFFC19C00), Color(0xFF0B6A0B),
     Color(0xFF005B70), Color(0xFF5B6B2F), Color(0xFF004E8C), Color(0xFF5C2E91), Color(0xFF881798),
@@ -158,6 +165,8 @@ class CategoryColors {
   /// нынешний цвет той же категории.
   static const _legacy = <int, int>{
     0xFFC0504D: 0, 0xFFB8743A: 1, 0xFF9E8530: 3, 0xFF5B8C5A: 4, 0xFF4A78B0: 7, 0xFF7E5E9E: 8,
+    // Пурпурный до 01.12.2026.
+    0xFFB85A9E: 9,
   };
 
   /// Цвет [argb] в нынешней палитре: прежний цвет стандартной категории —

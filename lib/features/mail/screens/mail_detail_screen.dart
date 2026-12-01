@@ -147,6 +147,8 @@ import '../../settings/providers/module_settings_provider.dart' show moduleSetti
 import '../../../services/contacts/mail_contacts_service.dart' show mailContactsServiceProvider;
 import '../../../core/platform/app_share.dart';
 import '../../../widgets/common/pane_navigator.dart';
+import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
+import '../widgets/spam_learn.dart' show junkUndoText;
 
 class MailDetailScreen extends ConsumerStatefulWidget {
   final String emailId;
@@ -3998,11 +4000,20 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     final actions = ref.read(emailActionsProvider);
     final account = ref.read(accountsProvider).where((a) => a.id == email.accountId).firstOrNull;
     if (account == null) return;
+    // Из «Спама» — «Не спам»: отправитель надёжный (01.12.2026, SpamGuard).
+    final fromJunk = await SpecialFolders.resolve(
+            ref.read(databaseProvider), ref.read(sharedPrefsProvider), email.accountId, SpecialKind.junk) ==
+        email.folderId;
+    final guard = ref.read(spamGuardProvider);
+    if (!mounted) return;
     EmailUndoManager.perform(
       context,
       UndoableAction(
         description: l10n.tr('restoredToInbox'),
-        execute: () => actions.moveTo(account, email.id, email.folderId, inboxId),
+        execute: () async {
+          await actions.moveTo(account, email.id, email.folderId, inboxId);
+          if (fromJunk) await guard.learnNotSpam(email);
+        },
         undo: () async {},
       ),
     );
@@ -4054,11 +4065,18 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     final actions = ref.read(emailActionsProvider);
     final account = ref.read(accountsProvider).where((a) => a.id == email.accountId).firstOrNull;
     if (account == null) return;
+    // Отправитель запоминается (01.12.2026, SpamGuard); «Вернуть» отменяет и это.
+    final guard = ref.read(spamGuardProvider);
+    final text = await junkUndoText(ref, account, email, l10n);
+    if (!mounted) return;
     EmailUndoManager.perform(
       context,
       UndoableAction(
-        description: l10n.tr('movedToJunk'),
-        execute: () => actions.moveTo(account, email.id, email.folderId, junkId),
+        description: text,
+        execute: () async {
+          await actions.moveTo(account, email.id, email.folderId, junkId);
+          await guard.learnSpam(account, email);
+        },
         undo: () async {},
       ),
     );

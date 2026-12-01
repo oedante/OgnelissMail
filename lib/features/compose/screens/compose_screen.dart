@@ -3851,9 +3851,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     } catch (_) {}
   }
 
-  /// «Перевести» (1.9.x, просьба владельца 31.10.2026): только свой текст —
-  /// подпись и цитата не переводятся; «Вернуть» или «Отменить» редактора —
-  /// прежний текст (compose_translate.dart).
+  /// «Перевести» (1.9.x, просьба владельца 31.10.2026): свой текст и подпись
+  /// (с 01.12.2026), цитата не переводится; «Вернуть» или «Отменить»
+  /// редактора — прежний текст (compose_translate.dart).
   Future<void> _translateOwn() => translateComposeBody(
         context,
         ref,

@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import '../../core/utils/category_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/database/app_database.dart';
 import '../../data/models/account_model.dart';
@@ -339,7 +340,9 @@ Color eventColor(CalendarEvent e, Map<String, Color> accountColors) {
   if (isTaskItem(e)) return AppColors.successGreen;
   if (isMailItem(e)) return AppColors.accentOrange;
   if (isAssignItem(e)) return e.colorValue == null ? AppColors.tagAssignment : Color(e.colorValue!);
-  if (e.colorValue != null && e.colorValue != 0) return Color(e.colorValue!);
+  // Цвет категории в прежней палитре (сохранён при синхронизации) —
+  // нынешний цвет той же категории.
+  if (e.colorValue != null && e.colorValue != 0) return Color(CategoryColors.canonical(e.colorValue)!);
   return accountColors[e.accountId] ?? AppColors.primaryBlue;
 }
 

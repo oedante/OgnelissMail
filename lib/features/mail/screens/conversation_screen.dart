@@ -75,6 +75,8 @@ import '../../../services/mail/reply_drafts.dart' show ReplyDraft, conversationR
 import '../../../widgets/ui/app_menu_button.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import '../../../core/theme/appearance.dart' show AppearanceLook, ListDensity;
+import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
+import '../widgets/spam_learn.dart' show junkUndoText;
 
 /// Письма беседы и другие копии каждого из них (письмо самому себе лежит и в
 /// «Отправленных», и во «Входящих»: одна карточка с обеими метками папок;
@@ -570,7 +572,15 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           final junk = await SpecialFolders.resolve(db, ref.read(sharedPrefsProvider), e.accountId, SpecialKind.junk);
           if (junk == null) showInlineError(l10n.tr('junkFolderNotFound'));
           if (junk != null && junk != e.folderId) {
-            _moveWithUndo(e, l10n.tr('movedToJunk'), () => actions.moveTo(account, e.id, e.folderId, junk));
+            // Отправитель запоминается (01.12.2026, SpamGuard).
+            final guard = ref.read(spamGuardProvider);
+            final text = await junkUndoText(ref, account, e, l10n);
+            if (mounted) {
+              _moveWithUndo(e, text, () async {
+                await actions.moveTo(account, e.id, e.folderId, junk);
+                await guard.learnSpam(account, e);
+              });
+            }
           }
         case SwipeAction.delete:
           _moveWithUndo(e, l10n.tr('emailDeleted'), () => actions.delete(account, e.id, e.folderId));

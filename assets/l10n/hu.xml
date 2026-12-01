@@ -1594,6 +1594,11 @@
     <string name="account">Fiók</string>
     <string name="junkFolderNotFound">Nem található levélszemét mappa. Válasszon egyet itt: Beállítások → Fiókok → postafiók → Levélszemét mappa.</string>
     <string name="movedToJunk">Áthelyezve a levélszemétbe</string>
+    <string name="movedToJunkLearned">Áthelyezve a levélszemétbe. A(z) {sender} további levelei is oda kerülnek</string>
+    <string name="spamLearn">Spamküldők megjegyzése</string>
+    <string name="spamLearnDesc">Az „Áthelyezés a levélszemétbe” után a cím további levelei egyből a spambe kerülnek. Névjegyek, VIP-ek, a saját domain kollégái és akiknek írt, sosem kerülnek tiltásra; a „Nem spam” feloldja a tiltást</string>
+    <string name="spamServerMarks">A szerver spamjelölései</string>
+    <string name="spamServerMarksDesc">Azok a levelek, amelyeket a szerver spamnek jelölt, de a beérkezettek között hagyott, a spambe kerülnek – kivéve a megbízható feladókét</string>
     <string name="quietHoursDays">A hét napjai</string>
     <string name="everyDay">Minden nap</string>
     <string name="weekdays">Hétköznapok</string>

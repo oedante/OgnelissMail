@@ -118,7 +118,8 @@ final List<Color> categoryPalette = [for (final i in categoryPaletteOutlook) Cat
 /// цвету в названии, своей — постоянный цвет палитры по названию).
 Color categoryColor(String name, Map<String, int> chosen) {
   final c = chosen[name];
-  return c != null ? Color(c) : CategoryColors.nameColor(name);
+  // Цвет, выбранный в прежней палитре, — нынешний цвет того же номера.
+  return c != null ? Color(CategoryColors.canonical(c)!) : CategoryColors.nameColor(name);
 }
 
 /// Выбранные цвета категорий: название → ARGB.

@@ -4415,6 +4415,11 @@
     <string name="boardMoreUnread">và {n} thư khác</string>
     <string name="startScreen">Màn hình khởi động</string>
     <string name="startScreenHint">Ứng dụng mở ở màn hình này. Quay lại từ các mục khác sẽ về đây; từ đây sẽ đóng ứng dụng</string>
+    <string name="startChoiceTitle">Mở gì khi khởi động?</string>
+    <string name="startChoiceHint">Chọn màn hình đầu tiên — có thể đổi bất cứ lúc nào: {path}.</string>
+    <string name="startChoiceMail">Danh sách thư</string>
+    <string name="startChoiceMyDay">Cuộc họp, tác vụ và thư hôm nay</string>
+    <string name="startChoiceBoard">Thẻ hộp thư: thư mới và thư mục của từng hộp</string>
     <string name="msgSizeOnly">Thư: {size}</string>
     <string name="msgSizeHelpUnknown">Kích thước tối đa của thư do máy chủ thư quyết định — mỗi máy chủ có giới hạn riêng. Ứng dụng không đặt giới hạn riêng. Nếu thư vượt giới hạn, máy chủ sẽ từ chối: ứng dụng hiển thị lý do và ghi nhớ giới hạn cho hộp thư này. Kích thước gồm tệp đính kèm, nội dung có ảnh dán và phần trích dẫn.</string>
     <string name="categoriesTitle">Thể loại</string>

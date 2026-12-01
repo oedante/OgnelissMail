@@ -4436,6 +4436,11 @@
     <string name="boardMoreUnread">en nog {n}</string>
     <string name="startScreen">Beginscherm</string>
     <string name="startScreenHint">De app opent op dit scherm. Terug vanuit andere onderdelen brengt je hier; vanaf hier sluit de app</string>
+    <string name="startChoiceTitle">Wat openen bij het starten?</string>
+    <string name="startChoiceHint">Kies het eerste scherm – je kunt het altijd wijzigen: {path}.</string>
+    <string name="startChoiceMail">Je maillijst</string>
+    <string name="startChoiceMyDay">Vergaderingen, taken en e-mails van vandaag</string>
+    <string name="startChoiceBoard">Postvakkaarten: nieuwe e-mails en mappen per postvak</string>
     <string name="msgSizeOnly">Bericht: {size}</string>
     <string name="msgSizeHelpUnknown">Hoe groot een bericht mag zijn, bepaalt de mailserver — elke server heeft een eigen limiet. De app stelt zelf geen limiet. Is het bericht te groot, dan weigert de server het: de app toont de reden en onthoudt de limiet voor dit postvak. De grootte omvat bijlagen, tekst met geplakte afbeeldingen en het citaat.</string>
     <string name="categoriesTitle">Categorieën</string>

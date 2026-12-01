@@ -4436,6 +4436,11 @@
     <string name="boardMoreUnread">és még {n}</string>
     <string name="startScreen">Kezdőképernyő</string>
     <string name="startScreenHint">Az alkalmazás ezzel a képernyővel nyílik meg. Más részekből a Vissza ide vezet, innen bezárja az alkalmazást</string>
+    <string name="startChoiceTitle">Mi nyíljon meg indításkor?</string>
+    <string name="startChoiceHint">Válassza ki az első képernyőt – bármikor módosítható: {path}.</string>
+    <string name="startChoiceMail">Levéllista</string>
+    <string name="startChoiceMyDay">A mai értekezletek, feladatok és levelek</string>
+    <string name="startChoiceBoard">Postafiók-kártyák: mindegyik új levelei és mappái</string>
     <string name="msgSizeOnly">Levél: {size}</string>
     <string name="msgSizeHelpUnknown">Azt, hogy mekkora lehet egy levél, a levelezőszerver dönti el — minden szervernek más a korlátja. Az alkalmazásnak nincs saját korlátja. Ha a levél túl nagy, a szerver elutasítja: az alkalmazás megmutatja az okát, és megjegyzi a korlátot ehhez a postafiókhoz. A méretbe beletartoznak a mellékletek, a beillesztett képes szöveg és az idézet.</string>
     <string name="categoriesTitle">Kategóriák</string>

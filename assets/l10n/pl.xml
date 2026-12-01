@@ -4478,6 +4478,11 @@
     <string name="boardMoreUnread">i jeszcze {n}</string>
     <string name="startScreen">Ekran startowy</string>
     <string name="startScreenHint">Aplikacja otwiera się na tym ekranie. Wstecz z innych sekcji wraca tutaj, a stąd zamyka aplikację</string>
+    <string name="startChoiceTitle">Co otwierać przy uruchomieniu?</string>
+    <string name="startChoiceHint">Wybierz pierwszy ekran – możesz go zmienić w każdej chwili: {path}.</string>
+    <string name="startChoiceMail">Lista wiadomości</string>
+    <string name="startChoiceMyDay">Dzisiejsze spotkania, zadania i wiadomości</string>
+    <string name="startChoiceBoard">Karty skrzynek: nowe wiadomości i foldery każdej z nich</string>
     <string name="msgSizeOnly">Wiadomość: {size}</string>
     <string name="msgSizeHelpUnknown">O maksymalnym rozmiarze decyduje serwer poczty — każdy ma swój limit. Aplikacja nie narzuca własnego. Jeśli wiadomość przekroczy limit, serwer ją odrzuci: aplikacja pokaże przyczynę i zapamięta limit dla tej skrzynki. Rozmiar obejmuje załączniki, tekst z wklejonymi obrazami i cytat.</string>
     <string name="categoriesTitle">Kategorie</string>

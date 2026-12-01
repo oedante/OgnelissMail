@@ -4478,6 +4478,11 @@
     <string name="boardMoreUnread">и ещё {n}</string>
     <string name="startScreen">Начальный экран</string>
     <string name="startScreenHint">С него открывается приложение. «Назад» с других разделов ведёт на него, с него — выход</string>
+    <string name="startChoiceTitle">Что открывать при запуске?</string>
+    <string name="startChoiceHint">Выберите первый экран — его можно поменять в любой момент: {path}.</string>
+    <string name="startChoiceMail">Лента писем</string>
+    <string name="startChoiceMyDay">Встречи, задачи и письма на сегодня</string>
+    <string name="startChoiceBoard">Карточки ящиков: новые письма и папки каждого</string>
     <string name="msgSizeOnly">Письмо: {size}</string>
     <string name="msgSizeHelpUnknown">Сколько можно отправить, решает сервер ящика: у разных серверов лимит разный. Своего ограничения у приложения нет. Если письмо окажется больше лимита, сервер его не примет — приложение покажет причину и запомнит лимит для этого ящика. В размер входят вложения, текст со вставленными картинками и цитата.</string>
     <string name="categoriesTitle">Категории</string>

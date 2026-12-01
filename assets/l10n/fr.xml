@@ -4436,6 +4436,11 @@
     <string name="boardMoreUnread">et {n} de plus</string>
     <string name="startScreen">Écran d’accueil</string>
     <string name="startScreenHint">L’app s’ouvre sur cet écran. Retour depuis les autres sections y ramène ; depuis cet écran, il ferme l’app</string>
+    <string name="startChoiceTitle">Quel écran au démarrage ?</string>
+    <string name="startChoiceHint">Choisissez le premier écran — modifiable à tout moment : {path}.</string>
+    <string name="startChoiceMail">La liste des messages</string>
+    <string name="startChoiceMyDay">Réunions, tâches et messages du jour</string>
+    <string name="startChoiceBoard">Cartes des boîtes : nouveaux messages et dossiers de chacune</string>
     <string name="msgSizeOnly">Message : {size}</string>
     <string name="msgSizeHelpUnknown">C’est le serveur de messagerie qui fixe la taille maximale d’un message — elle varie selon les serveurs. L’app n’impose aucune limite. Si le message est trop grand, le serveur le refuse : l’app en indique la raison et retient la limite pour cette boîte. La taille comprend les pièces jointes, le texte avec images collées et la citation.</string>
     <string name="categoriesTitle">Catégories</string>

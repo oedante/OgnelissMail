@@ -264,11 +264,16 @@ class AppPermissions {
   /// 1.6.12: настройка идёт до конца всегда — после разрешений (если чего-то
   /// не хватает) шаг 2: календарь и контакты в телефоне, папки для
   /// синхронизации (/setup/mailbox). На компьютере — только шаг 2.
-  static Future<void> maybeShowSetup(BuildContext context) async {
+  ///
+  /// [afterSetup] — разовые предложения тем, кто настроил приложение раньше
+  /// (2.7.8: выбор начального экрана); в первой настройке они — её разделы.
+  static Future<void> maybeShowSetup(BuildContext context,
+      {Future<void> Function(SharedPreferences prefs)? afterSetup}) async {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getBool(_setupShownKey) ?? false) {
       // Первая настройка была до 2.7.0 — контакты и календарь не спрашивались.
       if (context.mounted) await _maybeAskPhoneMirror(context, prefs);
+      if (afterSetup != null && context.mounted) await afterSetup(prefs);
       return;
     }
     if (!context.mounted) return;

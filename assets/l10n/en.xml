@@ -4436,6 +4436,11 @@
     <string name="boardMoreUnread">and {n} more</string>
     <string name="startScreen">Start screen</string>
     <string name="startScreenHint">The app opens on this screen. Back from other sections returns here; Back from here closes the app</string>
+    <string name="startChoiceTitle">What to open at startup?</string>
+    <string name="startChoiceHint">Choose your first screen — you can change it any time: {path}.</string>
+    <string name="startChoiceMail">Your email list</string>
+    <string name="startChoiceMyDay">Today’s meetings, tasks and emails</string>
+    <string name="startChoiceBoard">Mailbox cards: new emails and folders of each</string>
     <string name="msgSizeOnly">Message: {size}</string>
     <string name="msgSizeHelpUnknown">Your mail server decides how large a message can be — the limit differs between servers. The app sets no limit of its own. If a message is larger than the server allows, the server rejects it: the app shows why and remembers the limit for this mailbox. The size includes attachments, the text with pasted images and the quote.</string>
     <string name="categoriesTitle">Categories</string>

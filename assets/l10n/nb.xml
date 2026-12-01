@@ -4436,6 +4436,11 @@
     <string name="boardMoreUnread">og {n} til</string>
     <string name="startScreen">Startskjerm</string>
     <string name="startScreenHint">Appen åpnes på denne skjermen. Tilbake fra andre deler fører hit, herfra lukkes appen</string>
+    <string name="startChoiceTitle">Hva skal åpnes ved oppstart?</string>
+    <string name="startChoiceHint">Velg første skjerm – du kan endre den når som helst: {path}.</string>
+    <string name="startChoiceMail">E-postlisten</string>
+    <string name="startChoiceMyDay">Dagens møter, oppgaver og e-poster</string>
+    <string name="startChoiceBoard">Postbokskort: nye e-poster og mapper for hver</string>
     <string name="msgSizeOnly">E-post: {size}</string>
     <string name="msgSizeHelpUnknown">E-postserveren avgjør hvor stor en e-post kan være — grensen varierer mellom servere. Appen har ingen egen grense. Er e-posten for stor, avviser serveren den: appen viser årsaken og husker grensen for postboksen. Størrelsen omfatter vedlegg, tekst med innlimte bilder og sitatet.</string>
     <string name="categoriesTitle">Kategorier</string>

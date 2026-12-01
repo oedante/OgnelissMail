@@ -4471,6 +4471,9 @@
     <string name="smartFolderNew">Nueva carpeta inteligente</string>
     <string name="smartFolderEdit">Editar carpeta inteligente</string>
     <string name="smartFolderName">Nombre</string>
+    <string name="smartIcon">Icono</string>
+    <string name="smartIconAuto">Automático</string>
+    <string name="smartIconHint">Automático: según la condición principal de la carpeta.</string>
     <string name="smartConditions">Condiciones</string>
     <string name="smartCategory">Categoría</string>
     <string name="smartAnyCategory">Cualquiera</string>

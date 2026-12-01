@@ -4450,6 +4450,9 @@
     <string name="smartFolderNew">Thư mục thông minh mới</string>
     <string name="smartFolderEdit">Sửa thư mục thông minh</string>
     <string name="smartFolderName">Tên</string>
+    <string name="smartIcon">Biểu tượng</string>
+    <string name="smartIconAuto">Tự động</string>
+    <string name="smartIconHint">Tự động — theo điều kiện chính của thư mục.</string>
     <string name="smartConditions">Điều kiện</string>
     <string name="smartCategory">Danh mục</string>
     <string name="smartAnyCategory">Bất kỳ</string>

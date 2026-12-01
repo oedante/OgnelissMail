@@ -4555,6 +4555,9 @@
     <string name="smartFolderNew">مجلد ذكي جديد</string>
     <string name="smartFolderEdit">تعديل المجلد الذكي</string>
     <string name="smartFolderName">الاسم</string>
+    <string name="smartIcon">الأيقونة</string>
+    <string name="smartIconAuto">تلقائي</string>
+    <string name="smartIconHint">تلقائي — حسب الشرط الرئيسي للمجلد.</string>
     <string name="smartConditions">الشروط</string>
     <string name="smartCategory">الفئة</string>
     <string name="smartAnyCategory">أي فئة</string>

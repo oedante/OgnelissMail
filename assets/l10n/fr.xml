@@ -4471,6 +4471,9 @@
     <string name="smartFolderNew">Nouveau dossier intelligent</string>
     <string name="smartFolderEdit">Modifier le dossier intelligent</string>
     <string name="smartFolderName">Nom</string>
+    <string name="smartIcon">Icône</string>
+    <string name="smartIconAuto">Auto</string>
+    <string name="smartIconHint">Auto : selon la condition principale du dossier.</string>
     <string name="smartConditions">Conditions</string>
     <string name="smartCategory">Catégorie</string>
     <string name="smartAnyCategory">Toutes</string>

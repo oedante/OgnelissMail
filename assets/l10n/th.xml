@@ -4450,6 +4450,9 @@
     <string name="smartFolderNew">โฟลเดอร์อัจฉริยะใหม่</string>
     <string name="smartFolderEdit">แก้ไขโฟลเดอร์อัจฉริยะ</string>
     <string name="smartFolderName">ชื่อ</string>
+    <string name="smartIcon">ไอคอน</string>
+    <string name="smartIconAuto">อัตโนมัติ</string>
+    <string name="smartIconHint">อัตโนมัติ — ตามเงื่อนไขหลักของโฟลเดอร์</string>
     <string name="smartConditions">เงื่อนไข</string>
     <string name="smartCategory">หมวดหมู่</string>
     <string name="smartAnyCategory">ทั้งหมด</string>

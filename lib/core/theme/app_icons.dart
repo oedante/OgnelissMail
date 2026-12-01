@@ -382,6 +382,18 @@ abstract final class AppIcons {
   static const IconData hourglass_empty = Symbols.hourglass_empty_rounded;
   /// «G» — вход через Google (1.8.0, экран входа).
   static const IconData g_mobiledata = Symbols.g_mobiledata_rounded;
+  // Значки умных папок на выбор (01.12.2026).
+  static const IconData home = Symbols.home_rounded;
+  static const IconData receipt_long = Symbols.receipt_long_rounded;
+  static const IconData shopping_cart = Symbols.shopping_cart_rounded;
+  static const IconData local_shipping = Symbols.local_shipping_rounded;
+  static const IconData payments = Symbols.payments_rounded;
+  static const IconData school = Symbols.school_rounded;
+  static const IconData favorite = Symbols.favorite_rounded;
+  static const IconData newspaper = Symbols.newspaper_rounded;
+  static const IconData chat = Symbols.chat_rounded;
+  static const IconData handshake = Symbols.handshake_rounded;
+  static const IconData savings = Symbols.savings_rounded;
 
   /// Значок типа аккаунта (AccountType.name).
   static IconData forAccountType(String type) => switch (type) {

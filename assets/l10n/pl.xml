@@ -4513,6 +4513,9 @@
     <string name="smartFolderNew">Nowy inteligentny folder</string>
     <string name="smartFolderEdit">Edytuj inteligentny folder</string>
     <string name="smartFolderName">Nazwa</string>
+    <string name="smartIcon">Ikona</string>
+    <string name="smartIconAuto">Automatycznie</string>
+    <string name="smartIconHint">Automatycznie – według głównego warunku folderu.</string>
     <string name="smartConditions">Warunki</string>
     <string name="smartCategory">Kategoria</string>
     <string name="smartAnyCategory">Dowolna</string>

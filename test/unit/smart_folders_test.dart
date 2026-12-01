@@ -14,6 +14,19 @@ import 'package:ogneliss/features/mail/providers/smart_folders.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  test('значок: выбранный сохраняется; «Авто» — по условию; незнакомый ключ — «Авто»', () {
+    const f = SmartFolder(id: 's', name: 'Счета', words: 'счёт', icon: 'bills');
+    final back = SmartFolder.fromJson(f.toJson())!;
+    expect(back.icon, 'bills');
+    expect(smartFolderIcon(back), smartFolderIcons['bills']);
+    final auto = back.copyWith(clearIcon: true);
+    expect(auto.icon, isNull);
+    expect(auto.toJson().containsKey('icon'), isFalse);
+    expect(smartFolderIcon(auto), smartFolderAutoIcon(auto));
+    final odd = SmartFolder.fromJson({...f.toJson(), 'icon': 'нет-такого'})!;
+    expect(odd.icon, isNull);
+  });
+
   test('папка сохраняется и читается обратно', () {
     const f = SmartFolder(
       id: 'sf1',

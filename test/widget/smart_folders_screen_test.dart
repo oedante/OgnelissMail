@@ -79,9 +79,27 @@ void main() {
     final list = container.read(smartFoldersProvider);
     final f = list.last;
     expect((f.name, f.words, f.days), ('Сметы', 'смета', 30));
+    expect(f.icon, isNull, reason: 'значок не выбирали — «Авто»');
     expect(f.flags, {MailFilter.unread});
     expect(list.where((x) => x.preset != null).length, SmartFolder.presets.length,
         reason: 'предустановленные остаются');
+    await tearDownApp(tester);
+  });
+
+  testWidgets('значок: выбрать «Счета» — сохраняется; «Авто» — снова по условию', (tester) async {
+    await setUpApp(tester, const SmartFolderEditScreen());
+    await tester.enterText(find.byKey(const ValueKey('smart_name')), 'Счета');
+    await tester.tap(find.byKey(const ValueKey('smart_flag_unread')));
+    await tester.pump();
+    expect(find.text('Значок'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('smart_icon_bills')));
+    await tester.tap(find.byKey(const ValueKey('smart_icon_bills')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('smart_save')));
+    await tester.pumpAndSettle();
+    final f = container.read(smartFoldersProvider).last;
+    expect(f.icon, 'bills');
+    expect(smartFolderIcon(f), smartFolderIcons['bills']);
     await tearDownApp(tester);
   });
 

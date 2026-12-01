@@ -4492,6 +4492,9 @@
     <string name="smartFolderNew">Nový inteligentný priečinok</string>
     <string name="smartFolderEdit">Upraviť inteligentný priečinok</string>
     <string name="smartFolderName">Názov</string>
+    <string name="smartIcon">Ikona</string>
+    <string name="smartIconAuto">Automaticky</string>
+    <string name="smartIconHint">Automaticky – podľa hlavnej podmienky priečinka.</string>
     <string name="smartConditions">Podmienky</string>
     <string name="smartCategory">Kategória</string>
     <string name="smartAnyCategory">Ľubovoľná</string>

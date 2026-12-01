@@ -4471,6 +4471,9 @@
     <string name="smartFolderNew">Uusi älykansio</string>
     <string name="smartFolderEdit">Muokkaa älykansiota</string>
     <string name="smartFolderName">Nimi</string>
+    <string name="smartIcon">Kuvake</string>
+    <string name="smartIconAuto">Automaattinen</string>
+    <string name="smartIconHint">Automaattinen – kansion pääehdon mukaan.</string>
     <string name="smartConditions">Ehdot</string>
     <string name="smartCategory">Luokka</string>
     <string name="smartAnyCategory">Mikä tahansa</string>

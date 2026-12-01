@@ -182,6 +182,9 @@ class _SmartFolderEditScreenState extends ConsumerState<SmartFolderEditScreen> {
   late int _days = widget.initial?.days ?? 0;
   late Set<String> _accounts = {...?widget.initial?.accountIds};
 
+  /// Выбранный значок (ключ smartFolderIcons); null — «Авто».
+  late String? _icon = widget.initial?.icon;
+
   /// «Открытый ящик» (письма ящика, открытого в меню); выбраны ящики —
   /// нет; ни то ни другое — все ящики.
   late bool _followView = widget.initial?.followView ?? true;
@@ -214,6 +217,7 @@ class _SmartFolderEditScreenState extends ConsumerState<SmartFolderEditScreen> {
         followView: _followView,
         preset: widget.initial?.preset,
         enabled: widget.initial?.enabled ?? true,
+        icon: _icon,
       );
 
   bool get _canSave {
@@ -295,7 +299,34 @@ class _SmartFolderEditScreenState extends ConsumerState<SmartFolderEditScreen> {
             decoration: InputDecoration(
               labelText: l10n.tr('smartFolderName'),
               hintText: widget.initial?.preset == null ? null : l10n.tr(widget.initial!.preset!),
+              // Значок папки — как в меню (выбранный или «Авто»).
+              prefixIcon: Icon(smartFolderIcon(_draft), color: theme.colorScheme.primary),
             ),
+          ),
+          // Значок (01.12.2026, просьба владельца): «Авто» — по главному
+          // условию, как раньше, или любой из набора.
+          section(
+            l10n.tr('smartIcon'),
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Wrap(spacing: Space.xs, runSpacing: Space.xs, children: [
+                _IconChoice(
+                  key: const ValueKey('smart_icon_auto'),
+                  icon: smartFolderAutoIcon(_draft),
+                  label: l10n.tr('smartIconAuto'),
+                  selected: _icon == null,
+                  onTap: () => setState(() => _icon = null),
+                ),
+                for (final e in smartFolderIcons.entries)
+                  _IconChoice(
+                    key: ValueKey('smart_icon_${e.key}'),
+                    icon: e.value,
+                    selected: _icon == e.key,
+                    onTap: () => setState(() => _icon = e.key),
+                  ),
+              ]),
+              const SizedBox(height: Space.xs),
+              Text(l10n.tr('smartIconHint'), style: muted),
+            ]),
           ),
           section(
             l10n.tr('smartConditions'),
@@ -404,6 +435,50 @@ class _SmartFolderEditScreenState extends ConsumerState<SmartFolderEditScreen> {
           else
             Text(l10n.tr('smartFoldersHint'), style: muted),
         ],
+      ),
+    );
+  }
+}
+
+/// Значок на выбор в окне умной папки: круг, выбранный — с рамкой цвета
+/// темы. [label] — подпись под значком («Авто»).
+class _IconChoice extends StatelessWidget {
+  final IconData icon;
+  final String? label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _IconChoice({super.key, required this.icon, this.label, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final circle = Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: selected ? scheme.secondaryContainer : scheme.surfaceContainerHigh,
+        border: Border.all(color: selected ? scheme.primary : Colors.transparent, width: 2),
+      ),
+      child: Icon(icon, size: 22, color: selected ? scheme.primary : scheme.onSurfaceVariant),
+    );
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: label == null
+            ? circle
+            : Row(mainAxisSize: MainAxisSize.min, children: [
+                circle,
+                Padding(
+                  padding: const EdgeInsets.only(left: Space.xs, right: Space.s),
+                  child: Text(label!, style: Theme.of(context).textTheme.labelLarge),
+                ),
+              ]),
       ),
     );
   }

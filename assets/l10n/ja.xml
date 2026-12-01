@@ -4475,7 +4475,8 @@
     <string name="boardNoMoreEvents">今日の予定はもうありません</string>
     <string name="boardFreeDay">予定なし</string>
     <string name="boardTasksDueToday">今日まで</string>
-    <string name="boardCacheOf">{used} / {max}</string>
+    <string name="boardStorageFiles">添付</string>
+    <string name="boardStorageDb">データベース</string>
     <string name="categoriesStandard">標準（色）</string>
     <string name="categoriesOgneliss">Ogneliss の分類</string>
     <string name="smartFoldersManage">スマートフォルダを管理</string>

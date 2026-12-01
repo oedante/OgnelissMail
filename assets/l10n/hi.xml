@@ -4501,7 +4501,8 @@
     <string name="boardNoMoreEvents">आज और कोई मीटिंग नहीं</string>
     <string name="boardFreeDay">कोई मीटिंग नहीं</string>
     <string name="boardTasksDueToday">आज के लिए</string>
-    <string name="boardCacheOf">{max} में से {used}</string>
+    <string name="boardStorageFiles">अटैचमेंट</string>
+    <string name="boardStorageDb">डेटाबेस</string>
     <string name="categoriesStandard">मानक (रंग)</string>
     <string name="categoriesOgneliss">Ogneliss श्रेणियाँ</string>
     <string name="smartFoldersManage">स्मार्ट फ़ोल्डर प्रबंधित करें</string>

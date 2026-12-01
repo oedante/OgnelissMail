@@ -4502,7 +4502,8 @@
     <string name="boardNoMoreEvents">No hay más reuniones hoy</string>
     <string name="boardFreeDay">Sin reuniones</string>
     <string name="boardTasksDueToday">para hoy</string>
-    <string name="boardCacheOf">{used} de {max}</string>
+    <string name="boardStorageFiles">Adjuntos</string>
+    <string name="boardStorageDb">Base</string>
     <string name="categoriesStandard">Estándar (colores)</string>
     <string name="categoriesOgneliss">Categorías de Ogneliss</string>
     <string name="smartFoldersManage">Gestionar carpetas inteligentes</string>

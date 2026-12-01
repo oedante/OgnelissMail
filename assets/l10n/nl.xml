@@ -4502,7 +4502,8 @@
     <string name="boardNoMoreEvents">Vandaag geen afspraken meer</string>
     <string name="boardFreeDay">Geen afspraken</string>
     <string name="boardTasksDueToday">voor vandaag</string>
-    <string name="boardCacheOf">{used} van {max}</string>
+    <string name="boardStorageFiles">Bijlagen</string>
+    <string name="boardStorageDb">Database</string>
     <string name="categoriesStandard">Standaard (kleuren)</string>
     <string name="categoriesOgneliss">Ogneliss-categorieën</string>
     <string name="smartFoldersManage">Slimme mappen beheren</string>

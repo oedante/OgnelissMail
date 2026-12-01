@@ -4496,7 +4496,8 @@
     <string name="boardNoMoreEvents">Ma már nincs több értekezlet</string>
     <string name="boardFreeDay">Nincs értekezlet</string>
     <string name="boardTasksDueToday">mára</string>
-    <string name="boardCacheOf">{used} / {max}</string>
+    <string name="boardStorageFiles">Mellékletek</string>
+    <string name="boardStorageDb">Adatbázis</string>
     <string name="categoriesStandard">Szabványos (színek)</string>
     <string name="categoriesOgneliss">Ogneliss-kategóriák</string>
     <string name="smartFoldersManage">Intelligens mappák kezelése</string>

@@ -4502,7 +4502,8 @@
     <string name="boardNoMoreEvents">No more meetings today</string>
     <string name="boardFreeDay">No meetings</string>
     <string name="boardTasksDueToday">for today</string>
-    <string name="boardCacheOf">{used} of {max}</string>
+    <string name="boardStorageFiles">Attachments</string>
+    <string name="boardStorageDb">Database</string>
     <string name="categoriesStandard">Standard (colors)</string>
     <string name="categoriesOgneliss">Ogneliss categories</string>
     <string name="smartFoldersManage">Manage smart folders</string>

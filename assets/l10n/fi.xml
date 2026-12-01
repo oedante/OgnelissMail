@@ -4502,7 +4502,8 @@
     <string name="boardNoMoreEvents">Ei enää kokouksia tänään</string>
     <string name="boardFreeDay">Ei kokouksia</string>
     <string name="boardTasksDueToday">tälle päivälle</string>
-    <string name="boardCacheOf">{used} / {max}</string>
+    <string name="boardStorageFiles">Liitteet</string>
+    <string name="boardStorageDb">Tietokanta</string>
     <string name="categoriesStandard">Vakio (värit)</string>
     <string name="categoriesOgneliss">Ogneliss-luokat</string>
     <string name="smartFoldersManage">Hallitse älykansioita</string>

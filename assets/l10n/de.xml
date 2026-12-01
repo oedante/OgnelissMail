@@ -4502,7 +4502,8 @@
     <string name="boardNoMoreEvents">Heute keine weiteren Termine</string>
     <string name="boardFreeDay">Keine Termine</string>
     <string name="boardTasksDueToday">für heute</string>
-    <string name="boardCacheOf">{used} von {max}</string>
+    <string name="boardStorageFiles">Anhänge</string>
+    <string name="boardStorageDb">Datenbank</string>
     <string name="categoriesStandard">Standard (Farben)</string>
     <string name="categoriesOgneliss">Ogneliss-Kategorien</string>
     <string name="smartFoldersManage">Intelligente Ordner verwalten</string>

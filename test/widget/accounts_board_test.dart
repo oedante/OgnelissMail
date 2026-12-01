@@ -142,7 +142,10 @@ void main() {
     await tester.ensureVisible(today);
     expect(find.descendant(of: today, matching: find.text('2 события')), findsOneWidget);
     expect(find.byKey(const ValueKey('board_tile_tasks')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('board_tile_cache')), matching: find.text('0%')), findsOneWidget);
+    // Хранилище: вложения и база писем.
+    final storage = find.byKey(const ValueKey('board_tile_cache'));
+    expect(find.descendant(of: storage, matching: find.textContaining('Вложения')), findsOneWidget);
+    expect(find.descendant(of: storage, matching: find.textContaining('База')), findsOneWidget);
     // Писем строками больше нет; «Входящие» — нажатием на строку.
     expect(find.textContaining('Смета 4', findRichText: true), findsNothing);
     expect(find.byKey(const ValueKey('board_folder_a1in')), findsNothing);

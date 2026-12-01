@@ -4496,7 +4496,8 @@
     <string name="boardNoMoreEvents">Bugün başka toplantı yok</string>
     <string name="boardFreeDay">Toplantı yok</string>
     <string name="boardTasksDueToday">bugün için</string>
-    <string name="boardCacheOf">{used} / {max}</string>
+    <string name="boardStorageFiles">Ekler</string>
+    <string name="boardStorageDb">Veritabanı</string>
     <string name="categoriesStandard">Standart (renkler)</string>
     <string name="categoriesOgneliss">Ogneliss kategorileri</string>
     <string name="smartFoldersManage">Akıllı klasörleri yönet</string>

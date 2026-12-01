@@ -4527,7 +4527,8 @@
     <string name="boardNoMoreEvents">אין עוד פגישות היום</string>
     <string name="boardFreeDay">אין פגישות</string>
     <string name="boardTasksDueToday">להיום</string>
-    <string name="boardCacheOf">{used} מתוך {max}</string>
+    <string name="boardStorageFiles">קבצים מצורפים</string>
+    <string name="boardStorageDb">מסד נתונים</string>
     <string name="categoriesStandard">רגילות (צבעים)</string>
     <string name="categoriesOgneliss">קטגוריות Ogneliss</string>
     <string name="smartFoldersManage">ניהול תיקיות חכמות</string>

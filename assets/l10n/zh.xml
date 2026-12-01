@@ -4475,7 +4475,8 @@
     <string name="boardNoMoreEvents">今天没有更多会议</string>
     <string name="boardFreeDay">没有会议</string>
     <string name="boardTasksDueToday">今天到期</string>
-    <string name="boardCacheOf">{used} / {max}</string>
+    <string name="boardStorageFiles">附件</string>
+    <string name="boardStorageDb">数据库</string>
     <string name="categoriesStandard">标准（颜色）</string>
     <string name="categoriesOgneliss">Ogneliss 类别</string>
     <string name="smartFoldersManage">管理智能文件夹</string>

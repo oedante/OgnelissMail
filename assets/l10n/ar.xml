@@ -4605,7 +4605,8 @@
     <string name="boardNoMoreEvents">لا اجتماعات أخرى اليوم</string>
     <string name="boardFreeDay">لا اجتماعات</string>
     <string name="boardTasksDueToday">لليوم</string>
-    <string name="boardCacheOf">{used} من {max}</string>
+    <string name="boardStorageFiles">المرفقات</string>
+    <string name="boardStorageDb">قاعدة البيانات</string>
     <string name="categoriesStandard">قياسية (ألوان)</string>
     <string name="categoriesOgneliss">فئات Ogneliss</string>
     <string name="smartFoldersManage">إدارة المجلدات الذكية</string>

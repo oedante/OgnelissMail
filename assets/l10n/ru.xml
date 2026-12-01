@@ -4556,7 +4556,8 @@
     <string name="boardNoMoreEvents">Больше встреч нет</string>
     <string name="boardFreeDay">Встреч нет</string>
     <string name="boardTasksDueToday">на сегодня</string>
-    <string name="boardCacheOf">{used} из {max}</string>
+    <string name="boardStorageFiles">Вложения</string>
+    <string name="boardStorageDb">База</string>
     <string name="categoriesStandard">Стандартные (цвета)</string>
     <string name="categoriesOgneliss">Категории Ogneliss</string>
     <string name="smartFoldersManage">Настроить умные папки</string>

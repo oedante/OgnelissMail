@@ -4475,7 +4475,8 @@
     <string name="boardNoMoreEvents">Tidak ada rapat lagi hari ini</string>
     <string name="boardFreeDay">Tidak ada rapat</string>
     <string name="boardTasksDueToday">untuk hari ini</string>
-    <string name="boardCacheOf">{used} dari {max}</string>
+    <string name="boardStorageFiles">Lampiran</string>
+    <string name="boardStorageDb">Basis data</string>
     <string name="categoriesStandard">Standar (warna)</string>
     <string name="categoriesOgneliss">Kategori Ogneliss</string>
     <string name="smartFoldersManage">Kelola folder pintar</string>

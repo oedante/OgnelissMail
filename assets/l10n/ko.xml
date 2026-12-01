@@ -4475,7 +4475,8 @@
     <string name="boardNoMoreEvents">오늘 남은 일정 없음</string>
     <string name="boardFreeDay">일정 없음</string>
     <string name="boardTasksDueToday">오늘까지</string>
-    <string name="boardCacheOf">{used} / {max}</string>
+    <string name="boardStorageFiles">첨부</string>
+    <string name="boardStorageDb">데이터베이스</string>
     <string name="categoriesStandard">기본 (색상)</string>
     <string name="categoriesOgneliss">Ogneliss 범주</string>
     <string name="smartFoldersManage">스마트 폴더 관리</string>

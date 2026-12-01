@@ -4502,7 +4502,8 @@
     <string name="boardNoMoreEvents">Inga fler möten i dag</string>
     <string name="boardFreeDay">Inga möten</string>
     <string name="boardTasksDueToday">för i dag</string>
-    <string name="boardCacheOf">{used} av {max}</string>
+    <string name="boardStorageFiles">Bilagor</string>
+    <string name="boardStorageDb">Databas</string>
     <string name="categoriesStandard">Standard (färger)</string>
     <string name="categoriesOgneliss">Ogneliss-kategorier</string>
     <string name="smartFoldersManage">Hantera smarta mappar</string>

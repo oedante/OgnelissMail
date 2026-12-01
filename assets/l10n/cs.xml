@@ -4535,7 +4535,8 @@
     <string name="boardNoMoreEvents">Dnes už žádné schůzky</string>
     <string name="boardFreeDay">Žádné schůzky</string>
     <string name="boardTasksDueToday">na dnes</string>
-    <string name="boardCacheOf">{used} z {max}</string>
+    <string name="boardStorageFiles">Přílohy</string>
+    <string name="boardStorageDb">Databáze</string>
     <string name="categoriesStandard">Standardní (barvy)</string>
     <string name="categoriesOgneliss">Kategorie Ogneliss</string>
     <string name="smartFoldersManage">Spravovat chytré složky</string>

@@ -176,6 +176,9 @@ final boardTasksTodayProvider = StreamProvider.autoDispose<({int total, int urge
           : (total: rows.first.read<int>('n'), urgent: rows.first.read<int>('u')));
 });
 
+/// Размер базы писем на устройстве (плитка «Хранилище»).
+final boardDbBytesProvider = FutureProvider.autoDispose<int>((ref) => ref.watch(databaseProvider).fileBytes());
+
 class AccountsBoardScreen extends ConsumerWidget {
   const AccountsBoardScreen({super.key});
 
@@ -505,8 +508,9 @@ class _AccountRow extends ConsumerWidget {
 }
 
 /// Плитки внизу: «Сегодня» (встречи, ближайшая), «Задачи» (на сегодня,
-/// срочные — если вкладка «Задачи» включена) и «Кэш вложений» (занято из
-/// предела). Три в ряд; не помещаются (крупный шрифт) — друг под другом.
+/// срочные — если вкладка «Задачи» включена) и «Хранилище» (сколько
+/// занимают на телефоне кэш вложений и база писем). Три в ряд; не
+/// помещаются (крупный шрифт) — друг под другом.
 class _BoardTiles extends ConsumerWidget {
   final Set<String> accountIds;
   const _BoardTiles({required this.accountIds});
@@ -536,10 +540,13 @@ class _BoardTiles extends ConsumerWidget {
     }
     final showTasks = ref.watch(featureFlagsProvider.select((f) => f.showTasksTab));
     final tasks = ref.watch(boardTasksTodayProvider).value ?? (total: 0, urgent: 0);
-    final cache = ref.watch(attachmentCacheProvider);
-    final used = cache.currentBytes;
-    final max = cache.maxBytes <= 0 ? 1 : cache.maxBytes;
-    final share = (used / max).clamp(0.0, 1.0);
+    // Что занимает место на телефоне: кэш вложений и база писем
+    // (01.12.2026, просьба владельца: «кэш вложений и БД — то, что
+    // занимает много места»).
+    final files = ref.watch(attachmentCacheProvider).currentBytes;
+    final dbBytes = ref.watch(boardDbBytesProvider).value ?? 0;
+    final total = files + dbBytes;
+    final scheme = theme.colorScheme;
 
     final tiles = <Widget>[
       _Tile(
@@ -581,27 +588,46 @@ class _BoardTiles extends ConsumerWidget {
       _Tile(
         key: const ValueKey('board_tile_cache'),
         icon: AppIcons.storage,
-        title: l10n.tr('attachmentCache'),
-        value: '${(share * 100).round()}%',
+        title: l10n.tr('storage'),
+        value: formatBytes(total, l10n),
         note: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          // Полоса из двух частей: вложения и база.
           ClipRRect(
             borderRadius: BorderRadius.circular(3),
-            child: LinearProgressIndicator(
-              value: share,
-              minHeight: 6,
-              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+            child: SizedBox(
+              height: 6,
+              child: total <= 0
+                  ? ColoredBox(color: scheme.surfaceContainerHighest)
+                  : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      if (files > 0) Expanded(flex: (files * 1000 ~/ total).clamp(1, 1000), child: ColoredBox(color: scheme.primary)),
+                      if (dbBytes > 0)
+                        Expanded(flex: (dbBytes * 1000 ~/ total).clamp(1, 1000), child: ColoredBox(color: scheme.tertiary)),
+                    ]),
             ),
           ),
           const SizedBox(height: Space.xs),
-          Text(
-            l10n
-                .tr('boardCacheOf')
-                .replaceAll('{used}', formatBytes(used, l10n))
-                .replaceAll('{max}', formatBytes(cache.maxBytes, l10n)),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(color: muted),
-          ),
+          // Подпись и под ней размер: узкая плитка (три в ряд) — без обрывков.
+          for (final (color, label, bytes) in [
+            (scheme.primary, l10n.tr('boardStorageFiles'), files),
+            (scheme.tertiary, l10n.tr('boardStorageDb'), dbBytes),
+          ]) ...[
+            const SizedBox(height: Space.xxs),
+            Row(children: [
+              Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+              const SizedBox(width: Space.xs),
+              Expanded(
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+              ),
+            ]),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8 + Space.xs),
+              child: Text(formatBytes(bytes, l10n),
+                  maxLines: 1, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
+            ),
+          ],
         ]),
         onTap: () => context.push('/settings/storage'),
       ),

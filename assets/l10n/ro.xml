@@ -4529,7 +4529,8 @@
     <string name="boardNoMoreEvents">Nicio altă întâlnire azi</string>
     <string name="boardFreeDay">Nicio întâlnire</string>
     <string name="boardTasksDueToday">pentru azi</string>
-    <string name="boardCacheOf">{used} din {max}</string>
+    <string name="boardStorageFiles">Atașamente</string>
+    <string name="boardStorageDb">Bază</string>
     <string name="categoriesStandard">Standard (culori)</string>
     <string name="categoriesOgneliss">Categorii Ogneliss</string>
     <string name="smartFoldersManage">Gestionează dosarele inteligente</string>

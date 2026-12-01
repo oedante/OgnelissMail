@@ -4475,7 +4475,8 @@
     <string name="boardNoMoreEvents">วันนี้ไม่มีการประชุมอีก</string>
     <string name="boardFreeDay">ไม่มีการประชุม</string>
     <string name="boardTasksDueToday">สำหรับวันนี้</string>
-    <string name="boardCacheOf">{used} จาก {max}</string>
+    <string name="boardStorageFiles">ไฟล์แนบ</string>
+    <string name="boardStorageDb">ฐานข้อมูล</string>
     <string name="categoriesStandard">มาตรฐาน (สี)</string>
     <string name="categoriesOgneliss">หมวดหมู่ Ogneliss</string>
     <string name="smartFoldersManage">จัดการโฟลเดอร์อัจฉริยะ</string>

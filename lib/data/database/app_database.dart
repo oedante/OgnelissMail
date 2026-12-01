@@ -3042,6 +3042,14 @@ class AppDatabase extends _$AppDatabase {
     return (ratio: pages == 0 ? 0.0 : free / pages, freeBytes: free * size);
   }
 
+  /// Размер файла базы в байтах (страниц × размер страницы) — плитка
+  /// «Хранилище» в «Моих аккаунтах» (01.12.2026).
+  Future<int> fileBytes() async {
+    final pages = (await customSelect('PRAGMA page_count').getSingle()).data.values.first as int? ?? 0;
+    final size = (await customSelect('PRAGMA page_size').getSingle()).data.values.first as int? ?? 4096;
+    return pages * size;
+  }
+
   /// Статистика для планировщика запросов SQLite (дёшево, раз в сутки).
   Future<void> optimize() async {
     await customStatement('PRAGMA optimize');

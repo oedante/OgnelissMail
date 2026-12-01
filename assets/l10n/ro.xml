@@ -4488,6 +4488,12 @@
     <string name="threadUnderStandalone">La deschiderea dintr-o notificare</string>
     <string name="threadUnderStandaloneDesc">Și din căutare, link sau widget — când mesajul nu e deschis din conversație</string>
     <string name="threadUnderNever">Niciodată</string>
+    <string name="feedFolderNames">Numele dosarelor în listă</string>
+    <string name="feedFolderNamesAll">Numele tuturor dosarelor</string>
+    <string name="feedFolderNamesOwn">Doar numele dosarelor proprii</string>
+    <string name="feedFolderNamesOwnDesc">Inbox, Trimise, Ciorne și alte dosare standard ca pictograme</string>
+    <string name="feedFolderNamesNone">Fără nume, doar pictograme</string>
+    <string name="feedFolderNamesNoneDesc">Dosar propriu: pictogramă de dosar; subdosar: pictogramă de subdosar</string>
     <string name="categoriesStandard">Standard (culori)</string>
     <string name="categoriesOgneliss">Categorii Ogneliss</string>
     <string name="smartFoldersManage">Gestionează dosarele inteligente</string>

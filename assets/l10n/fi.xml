@@ -4467,6 +4467,12 @@
     <string name="threadUnderStandalone">Kun avataan ilmoituksesta</string>
     <string name="threadUnderStandaloneDesc">Myös hausta, linkistä tai pienoissovelluksesta – kun viestiä ei avata keskustelunäkymästä</string>
     <string name="threadUnderNever">Ei koskaan</string>
+    <string name="feedFolderNames">Kansioiden nimet listassa</string>
+    <string name="feedFolderNamesAll">Kaikkien kansioiden nimet</string>
+    <string name="feedFolderNamesOwn">Vain omien kansioiden nimet</string>
+    <string name="feedFolderNamesOwnDesc">Saapuneet, Lähetetyt, Luonnokset ja muut vakiokansiot kuvakkeina</string>
+    <string name="feedFolderNamesNone">Ei nimiä, vain kuvakkeet</string>
+    <string name="feedFolderNamesNoneDesc">Oma kansio: kansiokuvake; alikansio: alikansiokuvake</string>
     <string name="categoriesStandard">Vakio (värit)</string>
     <string name="categoriesOgneliss">Ogneliss-luokat</string>
     <string name="smartFoldersManage">Hallitse älykansioita</string>

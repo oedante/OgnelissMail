@@ -4467,6 +4467,12 @@
     <string name="threadUnderStandalone">När det öppnas från en avisering</string>
     <string name="threadUnderStandaloneDesc">Även från sökning, länkar och widgetar – när mejlet inte öppnas från konversationen</string>
     <string name="threadUnderNever">Aldrig</string>
+    <string name="feedFolderNames">Mappnamn i listan</string>
+    <string name="feedFolderNamesAll">Namn på alla mappar</string>
+    <string name="feedFolderNamesOwn">Endast namn på egna mappar</string>
+    <string name="feedFolderNamesOwnDesc">Inkorg, Skickat, Utkast och andra standardmappar som ikoner</string>
+    <string name="feedFolderNamesNone">Inga namn, bara ikoner</string>
+    <string name="feedFolderNamesNoneDesc">Egen mapp: mappikon; undermapp: undermappikon</string>
     <string name="categoriesStandard">Standard (färger)</string>
     <string name="categoriesOgneliss">Ogneliss-kategorier</string>
     <string name="smartFoldersManage">Hantera smarta mappar</string>

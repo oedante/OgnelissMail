@@ -4467,6 +4467,12 @@
     <string name="threadUnderStandalone">À l’ouverture depuis une notification</string>
     <string name="threadUnderStandaloneDesc">Aussi depuis la recherche, un lien ou un widget — quand le message n’est pas ouvert depuis la conversation</string>
     <string name="threadUnderNever">Jamais</string>
+    <string name="feedFolderNames">Noms des dossiers dans la liste</string>
+    <string name="feedFolderNamesAll">Noms de tous les dossiers</string>
+    <string name="feedFolderNamesOwn">Noms de mes dossiers uniquement</string>
+    <string name="feedFolderNamesOwnDesc">Réception, Envoyés, Brouillons et autres dossiers standard en icônes</string>
+    <string name="feedFolderNamesNone">Sans noms, icônes uniquement</string>
+    <string name="feedFolderNamesNoneDesc">Dossier personnel : icône de dossier ; sous-dossier : icône de sous-dossier</string>
     <string name="categoriesStandard">Standard (couleurs)</string>
     <string name="categoriesOgneliss">Catégories Ogneliss</string>
     <string name="smartFoldersManage">Gérer les dossiers intelligents</string>

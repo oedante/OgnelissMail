@@ -4446,6 +4446,12 @@
     <string name="threadUnderStandalone">Saat dibuka dari notifikasi</string>
     <string name="threadUnderStandaloneDesc">Juga dari pencarian, tautan, atau widget — saat email tidak dibuka dari layar percakapan</string>
     <string name="threadUnderNever">Tidak pernah</string>
+    <string name="feedFolderNames">Nama folder di daftar</string>
+    <string name="feedFolderNamesAll">Nama semua folder</string>
+    <string name="feedFolderNamesOwn">Hanya nama folder sendiri</string>
+    <string name="feedFolderNamesOwnDesc">Kotak Masuk, Terkirim, Draf, dan folder standar lain sebagai ikon</string>
+    <string name="feedFolderNamesNone">Tanpa nama, hanya ikon</string>
+    <string name="feedFolderNamesNoneDesc">Folder sendiri: ikon folder; subfolder: ikon subfolder</string>
     <string name="categoriesStandard">Standar (warna)</string>
     <string name="categoriesOgneliss">Kategori Ogneliss</string>
     <string name="smartFoldersManage">Kelola folder pintar</string>

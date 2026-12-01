@@ -4551,6 +4551,12 @@
     <string name="threadUnderStandalone">عند الفتح من إشعار</string>
     <string name="threadUnderStandaloneDesc">وأيضًا من البحث أو رابط أو أداة — عندما لا تُفتح الرسالة من شاشة المحادثة</string>
     <string name="threadUnderNever">أبدًا</string>
+    <string name="feedFolderNames">أسماء المجلدات في القائمة</string>
+    <string name="feedFolderNamesAll">أسماء كل المجلدات</string>
+    <string name="feedFolderNamesOwn">أسماء مجلداتي فقط</string>
+    <string name="feedFolderNamesOwnDesc">الوارد والمرسل والمسودات وغيرها من المجلدات القياسية كرموز</string>
+    <string name="feedFolderNamesNone">بلا أسماء، رموز فقط</string>
+    <string name="feedFolderNamesNoneDesc">مجلدك: رمز مجلد؛ المجلد الفرعي: رمز مجلد فرعي</string>
     <string name="categoriesStandard">قياسية (ألوان)</string>
     <string name="categoriesOgneliss">فئات Ogneliss</string>
     <string name="smartFoldersManage">إدارة المجلدات الذكية</string>

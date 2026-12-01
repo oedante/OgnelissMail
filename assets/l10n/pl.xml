@@ -4509,6 +4509,12 @@
     <string name="threadUnderStandalone">Po otwarciu z powiadomienia</string>
     <string name="threadUnderStandaloneDesc">Także z wyszukiwania, linku lub widżetu — gdy wiadomość nie jest otwarta z ekranu rozmowy</string>
     <string name="threadUnderNever">Nigdy</string>
+    <string name="feedFolderNames">Nazwy folderów na liście</string>
+    <string name="feedFolderNamesAll">Nazwy wszystkich folderów</string>
+    <string name="feedFolderNamesOwn">Tylko nazwy własnych folderów</string>
+    <string name="feedFolderNamesOwnDesc">Odebrane, Wysłane, Wersje robocze i inne foldery standardowe jako ikony</string>
+    <string name="feedFolderNamesNone">Bez nazw, tylko ikony</string>
+    <string name="feedFolderNamesNoneDesc">Własny folder: ikona folderu; podfolder: ikona podfolderu</string>
     <string name="categoriesStandard">Standardowe (kolory)</string>
     <string name="categoriesOgneliss">Kategorie Ogneliss</string>
     <string name="smartFoldersManage">Zarządzaj inteligentnymi folderami</string>

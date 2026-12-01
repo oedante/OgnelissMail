@@ -4446,6 +4446,12 @@
     <string name="threadUnderStandalone">Khi mở từ thông báo</string>
     <string name="threadUnderStandaloneDesc">Cả từ tìm kiếm, liên kết, tiện ích — khi thư không được mở từ màn hình hội thoại</string>
     <string name="threadUnderNever">Không bao giờ</string>
+    <string name="feedFolderNames">Tên thư mục trong danh sách</string>
+    <string name="feedFolderNamesAll">Tên của mọi thư mục</string>
+    <string name="feedFolderNamesOwn">Chỉ tên thư mục riêng</string>
+    <string name="feedFolderNamesOwnDesc">Hộp thư đến, Đã gửi, Thư nháp và các thư mục chuẩn khác hiển thị bằng biểu tượng</string>
+    <string name="feedFolderNamesNone">Không tên, chỉ biểu tượng</string>
+    <string name="feedFolderNamesNoneDesc">Thư mục riêng: biểu tượng thư mục; thư mục con: biểu tượng thư mục con</string>
     <string name="categoriesStandard">Tiêu chuẩn (màu)</string>
     <string name="categoriesOgneliss">Danh mục Ogneliss</string>
     <string name="smartFoldersManage">Quản lý thư mục thông minh</string>

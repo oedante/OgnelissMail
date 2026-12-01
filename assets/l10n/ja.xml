@@ -4446,6 +4446,12 @@
     <string name="threadUnderStandalone">通知から開いたとき</string>
     <string name="threadUnderStandaloneDesc">検索・リンク・ウィジェットからも。会話画面から開いた場合を除く</string>
     <string name="threadUnderNever">表示しない</string>
+    <string name="feedFolderNames">リストのフォルダー名</string>
+    <string name="feedFolderNamesAll">すべてのフォルダー名</string>
+    <string name="feedFolderNamesOwn">自分のフォルダー名のみ</string>
+    <string name="feedFolderNamesOwnDesc">受信トレイ、送信済み、下書きなどの標準フォルダーはアイコンで表示</string>
+    <string name="feedFolderNamesNone">名前なし（アイコンのみ）</string>
+    <string name="feedFolderNamesNoneDesc">自分のフォルダーはフォルダーアイコン、サブフォルダーはサブフォルダーアイコン</string>
     <string name="categoriesStandard">標準（色）</string>
     <string name="categoriesOgneliss">Ogneliss の分類</string>
     <string name="smartFoldersManage">スマートフォルダを管理</string>

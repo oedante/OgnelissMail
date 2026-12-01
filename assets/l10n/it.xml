@@ -4467,6 +4467,12 @@
     <string name="threadUnderStandalone">All’apertura da una notifica</string>
     <string name="threadUnderStandaloneDesc">Anche da ricerca, link o widget, quando l’email non è aperta dalla conversazione</string>
     <string name="threadUnderNever">Mai</string>
+    <string name="feedFolderNames">Nomi delle cartelle nell\'elenco</string>
+    <string name="feedFolderNamesAll">Nomi di tutte le cartelle</string>
+    <string name="feedFolderNamesOwn">Solo i nomi delle mie cartelle</string>
+    <string name="feedFolderNamesOwnDesc">Posta in arrivo, Inviata, Bozze e altre cartelle standard come icone</string>
+    <string name="feedFolderNamesNone">Senza nomi, solo icone</string>
+    <string name="feedFolderNamesNoneDesc">Cartella personale: icona cartella; sottocartella: icona sottocartella</string>
     <string name="categoriesStandard">Standard (colori)</string>
     <string name="categoriesOgneliss">Categorie Ogneliss</string>
     <string name="smartFoldersManage">Gestisci cartelle smart</string>

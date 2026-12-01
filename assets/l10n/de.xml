@@ -4467,6 +4467,12 @@
     <string name="threadUnderStandalone">Beim Öffnen aus einer Benachrichtigung</string>
     <string name="threadUnderStandaloneDesc">Auch aus Suche, Links und Widgets – wenn die E-Mail nicht aus der Unterhaltung geöffnet wird</string>
     <string name="threadUnderNever">Nie</string>
+    <string name="feedFolderNames">Ordnernamen in der Liste</string>
+    <string name="feedFolderNamesAll">Namen aller Ordner</string>
+    <string name="feedFolderNamesOwn">Nur Namen eigener Ordner</string>
+    <string name="feedFolderNamesOwnDesc">Posteingang, Gesendet, Entwürfe und andere Standardordner als Symbole</string>
+    <string name="feedFolderNamesNone">Keine Namen, nur Symbole</string>
+    <string name="feedFolderNamesNoneDesc">Eigener Ordner: Ordnersymbol, Unterordner: Unterordnersymbol</string>
     <string name="categoriesStandard">Standard (Farben)</string>
     <string name="categoriesOgneliss">Ogneliss-Kategorien</string>
     <string name="smartFoldersManage">Intelligente Ordner verwalten</string>

@@ -4467,6 +4467,12 @@
     <string name="threadUnderStandalone">Bij openen vanuit een melding</string>
     <string name="threadUnderStandaloneDesc">Ook vanuit zoeken, links en widgets – als de e-mail niet vanuit het gesprek wordt geopend</string>
     <string name="threadUnderNever">Nooit</string>
+    <string name="feedFolderNames">Mapnamen in de lijst</string>
+    <string name="feedFolderNamesAll">Namen van alle mappen</string>
+    <string name="feedFolderNamesOwn">Alleen namen van eigen mappen</string>
+    <string name="feedFolderNamesOwnDesc">Postvak IN, Verzonden, Concepten en andere standaardmappen als pictogram</string>
+    <string name="feedFolderNamesNone">Geen namen, alleen pictogrammen</string>
+    <string name="feedFolderNamesNoneDesc">Eigen map: mappictogram; submap: submappictogram</string>
     <string name="categoriesStandard">Standaard (kleuren)</string>
     <string name="categoriesOgneliss">Ogneliss-categorieën</string>
     <string name="smartFoldersManage">Slimme mappen beheren</string>

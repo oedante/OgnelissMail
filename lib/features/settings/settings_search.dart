@@ -69,6 +69,7 @@ const _entries = <_Entry>[
   // Почта
   _Entry('startupFolder', 'mailReadingSettings', AppIcons.start, '/settings/mail'),
   _Entry('threading', 'mailReadingSettings', AppIcons.forum, '/settings/mail'),
+  _Entry('feedFolderNames', 'mailReadingSettings', AppIcons.folder, '/settings/mail'),
   _Entry('quickFilters', 'mailReadingSettings', AppIcons.filter_list, '/settings/mail'),
   _Entry('quickReplyBar', 'mailReadingSettings', AppIcons.quickreply, '/settings/mail'),
   _Entry('mailSwipePager', 'mailReadingSettings', AppIcons.swipe, '/settings/mail'),

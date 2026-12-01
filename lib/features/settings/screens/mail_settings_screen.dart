@@ -28,6 +28,7 @@ import '../widgets/translation_settings_section.dart';
 import '../providers/settings_provider.dart';
 import '../../../services/security/tracker_blocker.dart' show trackerBlockerProvider;
 import 'package:go_router/go_router.dart';
+import '../../mail/providers/feed_folder_badge.dart' show FolderBadgeMode, folderBadgeModeProvider;
 import '../../mail/providers/thread_under_mail.dart';
 import '../../mail/providers/startup_folder.dart';
 import '../../mail/providers/reading_pane.dart';
@@ -130,6 +131,34 @@ class MailSettingsScreen extends ConsumerWidget {
       ],
     );
     if (picked != null) await ref.read(threadUnderMailProvider.notifier).set(picked);
+  }
+
+  String _folderBadgeLabel(FolderBadgeMode m, AppLocalizations l10n) => switch (m) {
+        FolderBadgeMode.allNames => l10n.tr('feedFolderNamesAll'),
+        FolderBadgeMode.ownNames => l10n.tr('feedFolderNamesOwn'),
+        FolderBadgeMode.icons => l10n.tr('feedFolderNamesNone'),
+      };
+
+  /// «Названия папок в ленте» (01.12.2026, просьба владельца).
+  Future<void> _pickFolderBadge(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    final picked = await showChoiceSheet<FolderBadgeMode>(
+      context,
+      title: l10n.tr('feedFolderNames'),
+      selected: ref.read(folderBadgeModeProvider),
+      entries: [
+        for (final m in FolderBadgeMode.values)
+          AppMenuEntry(
+            value: m,
+            label: _folderBadgeLabel(m, l10n),
+            subtitle: switch (m) {
+              FolderBadgeMode.allNames => null,
+              FolderBadgeMode.ownNames => l10n.tr('feedFolderNamesOwnDesc'),
+              FolderBadgeMode.icons => l10n.tr('feedFolderNamesNoneDesc'),
+            },
+          ),
+      ],
+    );
+    if (picked != null) await ref.read(folderBadgeModeProvider.notifier).set(picked);
   }
 
   Future<void> _pickPhotoSize(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
@@ -264,6 +293,15 @@ class MailSettingsScreen extends ConsumerWidget {
               title: l10n.tr('threadUnderMail'),
               subtitle: _threadUnderLabel(ref.watch(threadUnderMailProvider), l10n),
               onTap: () => _pickThreadUnder(context, ref, l10n),
+            ),
+            // Метка папки у письма в «Вся почта» и поиске (01.12.2026):
+            // стандартные папки — значком, свои — названием или значком.
+            SettingsItem(
+              key: const ValueKey('feed_folder_names'),
+              icon: AppIcons.folder,
+              title: l10n.tr('feedFolderNames'),
+              subtitle: _folderBadgeLabel(ref.watch(folderBadgeModeProvider), l10n),
+              onTap: () => _pickFolderBadge(context, ref, l10n),
             ),
             // Сколько строк текста письма показывать (1.6.31): в ленте и в
             // карточке по удержанию — отдельно. Пустые строки пропускаются.

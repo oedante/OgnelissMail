@@ -1,5 +1,7 @@
 // lib/data/models/calendar_event_model.dart
 
+import 'dart:convert';
+
 enum RecurrenceType { none, daily, weekly, biweekly, monthly, yearly }
 enum ShowAs { free, tentative, busy, outOfOffice }
 enum EventPriority { low, normal, high }
@@ -33,6 +35,39 @@ class EventReminder {
   const EventReminder({required this.minutesBefore});
 }
 
+/// Файл встречи (01.12.2026): [id] — ссылка для скачивания с сервера
+/// (ActiveSync FileReference).
+class EventFile {
+  final String id;
+  final String name;
+  final int size;
+  final String? contentType;
+  const EventFile({required this.id, required this.name, this.size = 0, this.contentType});
+
+  Map<String, Object?> toJson() => {'id': id, 'name': name, if (size > 0) 'size': size, 'type': ?contentType};
+
+  static String? encode(List<EventFile> files) =>
+      files.isEmpty ? null : jsonEncode([for (final f in files) f.toJson()]);
+
+  static List<EventFile> decode(String? raw) {
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      return [
+        for (final m in (jsonDecode(raw) as List).whereType<Map>())
+          if ((m['id'] as String? ?? '').isNotEmpty)
+            EventFile(
+              id: m['id'] as String,
+              name: (m['name'] as String?)?.trim().isNotEmpty == true ? m['name'] as String : 'file',
+              size: (m['size'] as num?)?.toInt() ?? 0,
+              contentType: m['type'] as String?,
+            ),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+}
+
 class CalendarEventModel {
   final String id;
   final String accountId;
@@ -62,6 +97,13 @@ class CalendarEventModel {
   final bool responseRequested;
   final bool allowNewTimeProposal;
 
+  /// Описание с оформлением (HTML с сервера, 01.12.2026); [description] —
+  /// тот же текст без оформления.
+  final String? descriptionHtml;
+
+  /// Файлы встречи (01.12.2026).
+  final List<EventFile> attachments;
+
   const CalendarEventModel({
     required this.id, required this.accountId, this.calendarId,
     required this.title, this.description, this.location,
@@ -73,6 +115,7 @@ class CalendarEventModel {
     this.isCancelled = false, required this.createdAt,
     this.priority = EventPriority.normal, this.linkedEmailId,
     this.responseRequested = true, this.allowNewTimeProposal = true,
+    this.descriptionHtml, this.attachments = const [],
   });
 
   /// Та же встреча в другое время (1.6.7: изменение всей серии сдвигает
@@ -89,5 +132,6 @@ class CalendarEventModel {
         isCancelled: isCancelled, createdAt: createdAt,
         priority: priority, linkedEmailId: linkedEmailId,
         responseRequested: responseRequested, allowNewTimeProposal: allowNewTimeProposal,
+        descriptionHtml: descriptionHtml, attachments: attachments,
       );
 }

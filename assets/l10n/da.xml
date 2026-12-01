@@ -4467,6 +4467,13 @@
     <string name="threadUnderStandalone">Når den åbnes fra en notifikation</string>
     <string name="threadUnderStandaloneDesc">Også fra søgning, links og widgets – når mailen ikke åbnes fra samtaleskærmen</string>
     <string name="threadUnderNever">Aldrig</string>
+    <string name="feedFolderNames">Mappenavne på listen</string>
+    <string name="feedFolderNamesAll">Navne på alle mapper</string>
+    <string name="feedFolderNamesOwn">Kun navne på egne mapper</string>
+    <string name="feedFolderNamesOwnDesc">Indbakke, Sendt, Kladder og andre standardmapper som ikoner</string>
+    <string name="feedFolderNamesNone">Ingen navne, kun ikoner</string>
+    <string name="feedFolderNamesNoneDesc">Egen mappe: mappeikon; undermappe: undermappeikon</string>
+    <string name="showAllN">Vis alle ({n})</string>
     <string name="categoriesStandard">Standard (farver)</string>
     <string name="categoriesOgneliss">Ogneliss-kategorier</string>
     <string name="smartFoldersManage">Administrer smarte mapper</string>

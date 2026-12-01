@@ -1419,6 +1419,9 @@ class SyncService {
                 recurrence: Value(event.recurrence.index), priority: Value(event.priority.index),
                 colorValue: Value(event.colorValue), isPrivate: Value(event.isPrivate),
                 remindersJson: Value(_remindersJson(event, keepReminders)),
+                // Файлы и описание с оформлением (01.12.2026).
+                attachmentsJson: Value(EventFile.encode(event.attachments)),
+                descriptionHtml: Value(event.descriptionHtml),
                 createdAt: event.createdAt,
               ), mode: InsertMode.insertOrReplace);
           }

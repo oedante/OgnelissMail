@@ -4509,6 +4509,13 @@
     <string name="threadUnderStandalone">При открытии из уведомления</string>
     <string name="threadUnderStandaloneDesc">И из поиска, ссылки, виджета — когда письмо открыто не с экрана беседы</string>
     <string name="threadUnderNever">Никогда</string>
+    <string name="feedFolderNames">Названия папок в ленте</string>
+    <string name="feedFolderNamesAll">Названия всех папок</string>
+    <string name="feedFolderNamesOwn">Названия только своих папок</string>
+    <string name="feedFolderNamesOwnDesc">Входящие, Отправленные, Черновики и другие стандартные — значками</string>
+    <string name="feedFolderNamesNone">Без названий — значки</string>
+    <string name="feedFolderNamesNoneDesc">Своя папка — значок папки, вложенная — значок вложенной папки</string>
+    <string name="showAllN">Показать всех ({n})</string>
     <string name="categoriesStandard">Стандартные (цвета)</string>
     <string name="categoriesOgneliss">Категории Ogneliss</string>
     <string name="smartFoldersManage">Настроить умные папки</string>

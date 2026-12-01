@@ -22,8 +22,14 @@ IconData folderTypeIcon(FolderType type) => switch (type) {
 
 IconData folderIconOf(FolderModel f) {
   if (f.type != FolderType.custom) return folderTypeIcon(f.type);
+  return folderIconByName(f.displayName);
+}
+
+/// Значок папки по названию: служебные папки серверов — своим значком,
+/// остальные — [AppIcons.folder].
+IconData folderIconByName(String displayName) {
   // Последняя часть пути: «[Gmail]/Важные», «INBOX.Notes».
-  final raw = f.displayName.toLowerCase();
+  final raw = displayName.toLowerCase();
   final name = raw.split(RegExp(r'[/.\\]')).last.trim();
   bool any(List<String> words) => words.any((w) => name == w || name.startsWith(w));
   if (any(['notes', 'заметки', 'notizen'])) return AppIcons.sticky_note_2;

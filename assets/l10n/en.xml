@@ -4467,6 +4467,13 @@
     <string name="threadUnderStandalone">When opened from a notification</string>
     <string name="threadUnderStandaloneDesc">Also from search, links and widgets — whenever the email isn\'t opened from the conversation screen</string>
     <string name="threadUnderNever">Never</string>
+    <string name="feedFolderNames">Folder names in the list</string>
+    <string name="feedFolderNamesAll">All folder names</string>
+    <string name="feedFolderNamesOwn">Only my own folders\' names</string>
+    <string name="feedFolderNamesOwnDesc">Inbox, Sent, Drafts and other standard folders as icons</string>
+    <string name="feedFolderNamesNone">No names, icons only</string>
+    <string name="feedFolderNamesNoneDesc">Your own folder shows a folder icon, a subfolder a subfolder icon</string>
+    <string name="showAllN">Show all ({n})</string>
     <string name="categoriesStandard">Standard (colors)</string>
     <string name="categoriesOgneliss">Ogneliss categories</string>
     <string name="smartFoldersManage">Manage smart folders</string>

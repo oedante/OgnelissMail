@@ -4467,6 +4467,13 @@
     <string name="threadUnderStandalone">Bildirimden açıldığında</string>
     <string name="threadUnderStandaloneDesc">Aramadan, bağlantıdan veya widget\'tan da — e-posta konuşma ekranından açılmadığında</string>
     <string name="threadUnderNever">Hiçbir zaman</string>
+    <string name="feedFolderNames">Listede klasör adları</string>
+    <string name="feedFolderNamesAll">Tüm klasörlerin adları</string>
+    <string name="feedFolderNamesOwn">Yalnızca kendi klasörlerimin adları</string>
+    <string name="feedFolderNamesOwnDesc">Gelen Kutusu, Gönderilmiş, Taslaklar ve diğer standart klasörler simge olarak</string>
+    <string name="feedFolderNamesNone">Ad yok, yalnızca simgeler</string>
+    <string name="feedFolderNamesNoneDesc">Kendi klasörünüz: klasör simgesi; alt klasör: alt klasör simgesi</string>
+    <string name="showAllN">Tümünü göster ({n})</string>
     <string name="categoriesStandard">Standart (renkler)</string>
     <string name="categoriesOgneliss">Ogneliss kategorileri</string>
     <string name="smartFoldersManage">Akıllı klasörleri yönet</string>

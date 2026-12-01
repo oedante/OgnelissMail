@@ -4488,6 +4488,13 @@
     <string name="threadUnderStandalone">Pri otvorení z upozornenia</string>
     <string name="threadUnderStandaloneDesc">Aj z hľadania, odkazu či widgetu – keď správa nie je otvorená z obrazovky konverzácie</string>
     <string name="threadUnderNever">Nikdy</string>
+    <string name="feedFolderNames">Názvy priečinkov v zozname</string>
+    <string name="feedFolderNamesAll">Názvy všetkých priečinkov</string>
+    <string name="feedFolderNamesOwn">Len názvy vlastných priečinkov</string>
+    <string name="feedFolderNamesOwnDesc">Doručená pošta, Odoslané, Koncepty a ďalšie štandardné priečinky ako ikony</string>
+    <string name="feedFolderNamesNone">Bez názvov, len ikony</string>
+    <string name="feedFolderNamesNoneDesc">Vlastný priečinok: ikona priečinka; podpriečinok: ikona podpriečinka</string>
+    <string name="showAllN">Zobraziť všetkých ({n})</string>
     <string name="categoriesStandard">Štandardné (farby)</string>
     <string name="categoriesOgneliss">Kategórie Ogneliss</string>
     <string name="smartFoldersManage">Spravovať inteligentné priečinky</string>

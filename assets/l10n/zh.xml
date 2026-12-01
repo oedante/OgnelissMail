@@ -4446,6 +4446,13 @@
     <string name="threadUnderStandalone">从通知打开时</string>
     <string name="threadUnderStandaloneDesc">从搜索、链接、小组件打开时也显示——只要不是从会话页面打开</string>
     <string name="threadUnderNever">从不</string>
+    <string name="feedFolderNames">列表中的文件夹名称</string>
+    <string name="feedFolderNamesAll">所有文件夹的名称</string>
+    <string name="feedFolderNamesOwn">仅显示自己文件夹的名称</string>
+    <string name="feedFolderNamesOwnDesc">收件箱、已发送、草稿等标准文件夹显示为图标</string>
+    <string name="feedFolderNamesNone">不显示名称，仅图标</string>
+    <string name="feedFolderNamesNoneDesc">自建文件夹显示文件夹图标，子文件夹显示子文件夹图标</string>
+    <string name="showAllN">显示全部（{n}）</string>
     <string name="categoriesStandard">标准（颜色）</string>
     <string name="categoriesOgneliss">Ogneliss 类别</string>
     <string name="smartFoldersManage">管理智能文件夹</string>

@@ -4467,6 +4467,13 @@
     <string name="threadUnderStandalone">सूचना से खोलने पर</string>
     <string name="threadUnderStandaloneDesc">खोज, लिंक या विजेट से भी — जब ईमेल बातचीत स्क्रीन से न खोला जाए</string>
     <string name="threadUnderNever">कभी नहीं</string>
+    <string name="feedFolderNames">सूची में फ़ोल्डर के नाम</string>
+    <string name="feedFolderNamesAll">सभी फ़ोल्डरों के नाम</string>
+    <string name="feedFolderNamesOwn">केवल अपने फ़ोल्डरों के नाम</string>
+    <string name="feedFolderNamesOwnDesc">इनबॉक्स, भेजे गए, ड्राफ़्ट और अन्य मानक फ़ोल्डर आइकन के रूप में</string>
+    <string name="feedFolderNamesNone">नाम नहीं, केवल आइकन</string>
+    <string name="feedFolderNamesNoneDesc">अपना फ़ोल्डर: फ़ोल्डर आइकन; सबफ़ोल्डर: सबफ़ोल्डर आइकन</string>
+    <string name="showAllN">सभी दिखाएँ ({n})</string>
     <string name="categoriesStandard">मानक (रंग)</string>
     <string name="categoriesOgneliss">Ogneliss श्रेणियाँ</string>
     <string name="smartFoldersManage">स्मार्ट फ़ोल्डर प्रबंधित करें</string>

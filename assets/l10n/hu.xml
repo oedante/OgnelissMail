@@ -4467,6 +4467,13 @@
     <string name="threadUnderStandalone">Értesítésből megnyitva</string>
     <string name="threadUnderStandaloneDesc">Keresésből, hivatkozásból, widgetről is – ha a levél nem a beszélgetés képernyőjéről nyílik</string>
     <string name="threadUnderNever">Soha</string>
+    <string name="feedFolderNames">Mappanevek a listában</string>
+    <string name="feedFolderNamesAll">Minden mappa neve</string>
+    <string name="feedFolderNamesOwn">Csak a saját mappák neve</string>
+    <string name="feedFolderNamesOwnDesc">Beérkezett, Elküldött, Piszkozatok és más szabványos mappák ikonként</string>
+    <string name="feedFolderNamesNone">Nevek nélkül, csak ikonok</string>
+    <string name="feedFolderNamesNoneDesc">Saját mappa: mappaikon; almappa: almappaikon</string>
+    <string name="showAllN">Összes megjelenítése ({n})</string>
     <string name="categoriesStandard">Szabványos (színek)</string>
     <string name="categoriesOgneliss">Ogneliss-kategóriák</string>
     <string name="smartFoldersManage">Intelligens mappák kezelése</string>

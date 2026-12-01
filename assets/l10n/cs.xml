@@ -4488,6 +4488,13 @@
     <string name="threadUnderStandalone">Při otevření z oznámení</string>
     <string name="threadUnderStandaloneDesc">I z hledání, odkazu či widgetu – když zpráva není otevřena z obrazovky konverzace</string>
     <string name="threadUnderNever">Nikdy</string>
+    <string name="feedFolderNames">Názvy složek v seznamu</string>
+    <string name="feedFolderNamesAll">Názvy všech složek</string>
+    <string name="feedFolderNamesOwn">Jen názvy vlastních složek</string>
+    <string name="feedFolderNamesOwnDesc">Doručená pošta, Odeslaná, Koncepty a další standardní složky jako ikony</string>
+    <string name="feedFolderNamesNone">Bez názvů, jen ikony</string>
+    <string name="feedFolderNamesNoneDesc">Vlastní složka: ikona složky; podsložka: ikona podsložky</string>
+    <string name="showAllN">Zobrazit všechny ({n})</string>
     <string name="categoriesStandard">Standardní (barvy)</string>
     <string name="categoriesOgneliss">Kategorie Ogneliss</string>
     <string name="smartFoldersManage">Spravovat chytré složky</string>

@@ -2217,6 +2217,7 @@ class EasEngine implements MailEngine {
             recurrence: dataClass == 'Calendar' ? _recurrenceOf(appData) : null,
             exceptions: dataClass == 'Calendar' ? _exceptionsOf(appData) : const [],
             attendees: dataClass == 'Calendar' ? _attendeesOf(appData) : const [],
+            attachments: dataClass == 'Calendar' ? _attachmentsOf(appData) : const [],
           ));
         }
       }
@@ -2288,9 +2289,13 @@ class EasEngine implements MailEngine {
       options.addChild('FilterType', namespace: 'AirSync',
           text: dataClass == 'Calendar' ? '6' : '0');
       options.addChild('Class', namespace: 'AirSync', text: dataClass);
+      // Описание встречи — HTML (01.12.2026, просьба владельца: ссылки,
+      // цвета, картинки, как в Outlook); текст без оформления приложение
+      // получает из него само. Остальное — простым текстом.
+      final html = dataClass == 'Calendar';
       final bp = options.addChild('BodyPreference', namespace: 'AirSyncBase');
-      bp.addChild('Type', namespace: 'AirSyncBase', text: '1');
-      bp.addChild('TruncationSize', namespace: 'AirSyncBase', text: '32768');
+      bp.addChild('Type', namespace: 'AirSyncBase', text: html ? '2' : '1');
+      bp.addChild('TruncationSize', namespace: 'AirSyncBase', text: html ? '65536' : '32768');
     }
     return WbxmlDocument(root: root);
   }

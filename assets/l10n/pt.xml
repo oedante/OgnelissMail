@@ -4467,6 +4467,13 @@
     <string name="threadUnderStandalone">Ao abrir por uma notificação</string>
     <string name="threadUnderStandaloneDesc">Também pela busca, links e widgets — quando o e-mail não é aberto pela conversa</string>
     <string name="threadUnderNever">Nunca</string>
+    <string name="feedFolderNames">Nomes das pastas na lista</string>
+    <string name="feedFolderNamesAll">Nomes de todas as pastas</string>
+    <string name="feedFolderNamesOwn">Só nomes das minhas pastas</string>
+    <string name="feedFolderNamesOwnDesc">Entrada, Enviados, Rascunhos e outras pastas padrão como ícones</string>
+    <string name="feedFolderNamesNone">Sem nomes, só ícones</string>
+    <string name="feedFolderNamesNoneDesc">Pasta própria: ícone de pasta; subpasta: ícone de subpasta</string>
+    <string name="showAllN">Mostrar todos ({n})</string>
     <string name="categoriesStandard">Padrão (cores)</string>
     <string name="categoriesOgneliss">Categorias do Ogneliss</string>
     <string name="smartFoldersManage">Gerenciar pastas inteligentes</string>

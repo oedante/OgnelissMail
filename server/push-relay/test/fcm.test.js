@@ -207,3 +207,68 @@ test('FCM: отправка, удаление недействительных �
   assert.strictEqual(saved[fresh].i, 30);
   assert.strictEqual(saved['cd'.repeat(32)].e, 'sandbox');
 });
+
+// FCM_PRIORITY (2.7.10): приоритет для всех, без новой сборки приложения.
+for (const [force, want] of [['normal', 'NORMAL'], ['high', 'HIGH']]) {
+  test(`FCM: FCM_PRIORITY=${force} — приоритет ${want} у всех`, async (t) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'push-relay-test-'));
+    const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const oauth = await listen((req, res) => {
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ access_token: 'test-access', expires_in: 3600 }));
+    });
+    const sent = [];
+    const fcm = await listen(async (req, res) => {
+      sent.push(JSON.parse(await readBody(req)));
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ name: 'projects/test-project/messages/1' }));
+    });
+    const saFile = path.join(dir, 'sa.json');
+    fs.writeFileSync(saFile, JSON.stringify({
+      type: 'service_account',
+      project_id: 'test-project',
+      client_email: 'relay@test-project.iam.gserviceaccount.com',
+      private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }),
+      token_uri: `http://127.0.0.1:${oauth.address().port}/token`,
+    }));
+    const HIGH = `high1:${'D'.repeat(150)}`;
+    const NORM = `norm1:${'E'.repeat(150)}`;
+    const dataFile = path.join(dir, 'tokens.json');
+    const now = Date.now();
+    fs.writeFileSync(dataFile, JSON.stringify({
+      v: 1,
+      tokens: {
+        [HIGH]: { e: 'fcm', i: 15, m: 'high', l: 0, r: now },
+        [NORM]: { e: 'fcm', i: 15, m: 'normal', l: 0, r: now },
+      },
+    }));
+    const port = 20000 + Math.floor(Math.random() * 20000);
+    const child = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
+      env: {
+        PATH: process.env.PATH,
+        PORT: String(port),
+        HOST: '127.0.0.1',
+        PUSH_API_KEY: API_KEY,
+        DATA_FILE: dataFile,
+        TICK_MS: '1000',
+        FCM_SERVICE_ACCOUNT_FILE: saFile,
+        FCM_URL: `http://127.0.0.1:${fcm.address().port}`,
+        FCM_PRIORITY: force,
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let out = '';
+    child.stdout.on('data', (c) => { out += c; });
+    child.stderr.on('data', (c) => { out += c; });
+    t.after(() => {
+      child.kill('SIGKILL');
+      oauth.close();
+      fcm.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+    });
+    assert.ok(await waitFor(() => sent.length >= 2), `сигналы не отправлены:\n${out}`);
+    for (const token of [HIGH, NORM]) {
+      assert.strictEqual(sent.find((s) => s.message.token === token).message.android.priority, want, token);
+    }
+  });
+}

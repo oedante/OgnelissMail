@@ -106,6 +106,14 @@ const FCM_SA_FILE = process.env.FCM_SERVICE_ACCOUNT_FILE || '';
 const FCM_PROJECT = process.env.FCM_PROJECT_ID || '';
 const FCM_URL = (process.env.FCM_URL || 'https://fcm.googleapis.com').replace(/\/+$/, '');
 const FCM_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
+// Приоритет сигналов FCM для всех (2.7.10): «normal» или «high»; пусто —
+// как выбрало приложение при регистрации. Решение владельца 01.12.2026:
+// сигналы — высокого приоритета (будят и в глубоком сне); если Google
+// начнёт их понижать или телефоны — разряжаться, вернуть обычный можно
+// здесь, без новой сборки приложения.
+const FCM_PRIORITY = /^(normal|high)$/i.test(String(process.env.FCM_PRIORITY || '').trim())
+  ? String(process.env.FCM_PRIORITY).trim().toLowerCase()
+  : '';
 // Токен FCM: буквы, цифры, «:», «_», «-» (обычно около 160 символов).
 const FCM_TOKEN_RE = /^[A-Za-z0-9_:-]{32,512}$/;
 
@@ -355,7 +363,7 @@ function fcmMessage(token, rec) {
     token,
     data: { w: '1' },
     android: {
-      priority: rec.m === 'high' ? 'HIGH' : 'NORMAL',
+      priority: (FCM_PRIORITY || rec.m) === 'high' ? 'HIGH' : 'NORMAL',
       // Не дошёл за интервал — не нужен: следующий придёт сам.
       ttl: `${ttl}s`,
       // Телефон был без связи — из накопившихся сигналов доставят один.

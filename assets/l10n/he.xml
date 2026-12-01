@@ -1594,6 +1594,11 @@
     <string name="account">חשבון</string>
     <string name="junkFolderNotFound">לא נמצאה תיקיית דואר זבל. בחר תיקייה ב: הגדרות → חשבונות → תיבת דואר → תיקיית דואר זבל.</string>
     <string name="movedToJunk">הועבר לדואר זבל</string>
+    <string name="movedToJunkLearned">הועבר לספאם. גם ההודעות הבאות מ־{sender} יגיעו לשם</string>
+    <string name="spamLearn">לזכור שולחי ספאם</string>
+    <string name="spamLearnDesc">אחרי «העבר לדואר זבל» ההודעות הבאות מהכתובת הזו עוברות ישר לספאם. אנשי קשר, VIP, עמיתים מהדומיין שלכם ומי שכתבתם להם לא נחסמים לעולם; «זה לא ספאם» מסיר את החסימה</string>
+    <string name="spamServerMarks">סימוני ספאם של השרת</string>
+    <string name="spamServerMarksDesc">הודעות שהשרת סימן כספאם אך השאיר בדואר הנכנס מועברות לספאם, למעט משולחים מהימנים</string>
     <string name="quietHoursDays">ימים בשבוע</string>
     <string name="everyDay">כל יום</string>
     <string name="weekdays">ימי חול</string>

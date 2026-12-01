@@ -1594,6 +1594,11 @@
     <string name="account">Konto</string>
     <string name="junkFolderNotFound">Ingen mappe til uønsket mail fundet. Vælg en under Indstillinger → Konti → postkasse → Spammappe.</string>
     <string name="movedToJunk">Flyttet til Uønsket mail</string>
+    <string name="movedToJunkLearned">Flyttet til spam. Fremtidige mails fra {sender} havner også der</string>
+    <string name="spamLearn">Husk spamafsendere</string>
+    <string name="spamLearnDesc">Efter “Flyt til Uønsket mail” går fremtidige mails fra den adresse direkte til spam. Kontakter, VIP’er, kolleger på dit domæne og folk, du har skrevet til, blokeres aldrig; “Ikke spam” fjerner blokeringen</string>
+    <string name="spamServerMarks">Serverens spammarkeringer</string>
+    <string name="spamServerMarksDesc">Mails, som serveren har markeret som spam, men lagt i indbakken, flyttes til spam – undtagen fra betroede afsendere</string>
     <string name="quietHoursDays">Ugedage</string>
     <string name="everyDay">Hver dag</string>
     <string name="weekdays">Hverdage</string>

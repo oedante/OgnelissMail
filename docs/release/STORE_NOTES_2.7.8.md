@@ -2,7 +2,8 @@
 
 Просьба владельца 01.12.2026: «Подними, пожалуйста, версию до 2.7.8». Шаги
 владельца — `OWNER_STEPS_2.7.8.md`. Ключи, схема базы, `Info.plist`, файлы
-Xcode и серверы не менялись, библиотеки — те же, что в 2.7.7. В манифесте
+Xcode и серверы не менялись, библиотеки — те же, что в 2.7.7 (11 новых значков —
+из того же пакета Material Symbols). В манифесте
 Android — один новый приёмник (перерисовка виджетов после полуночи, не
 экспортируется, новых разрешений нет); у виджета «Календарь» — новая
 разметка (вторая колонка).
@@ -54,6 +55,28 @@ Android — один новый приёмник (перерисовка вид�
 - **Умные папки в меню — плитками, как «Избранное»**: значок с подписью
   или только значок — кнопкой рядом с выключателем в «Умных папках»,
   порядок — перетаскиванием там же.
+- **Значок умной папки на выбор** (просьба владельца 01.12.2026). В окне
+  папки — раздел «Значок»: «Авто» (по главному условию, как раньше) или
+  один из 36 — счета, оплата, банк, покупки, доставка, поездки, работа,
+  дом, люди, новости, документы, поддержка и другие. Значок — в меню, на
+  плитках и на карточках «Моих аккаунтов».
+- **Спам: «В спам» запоминает отправителя** (решение владельца 01.12.2026).
+  После «В спам» адрес отправителя блокируется в этом ящике: следующие
+  письма с него сразу уходят в «Спам», без уведомления; в подсказке
+  «Вернуть» — с каким адресом, «Вернуть» отменяет и блокировку. Только
+  адрес, не домен. Никогда не блокируются контакты, VIP, свои адреса,
+  коллеги по корпоративному домену и те, кому вы писали. «Не спам» снимает
+  блокировку адреса и запоминает отправителя надёжным. Список — в
+  «Заблокированных отправителях» (VIP и правила).
+- **Спам: отметки спама от сервера.** Письмо, которое сервер пометил как
+  спам, но оставил во «Входящих» (`X-Spam-Flag`, `X-Spam-Status`, `X-Spam`,
+  `X-Yandex-Spam`, отчёт фильтра Microsoft), переносится в «Спам» до
+  уведомления — кроме надёжных отправителей. Для ящиков IMAP; Exchange
+  переносит спам сам. Заголовки читаются тем же запросом, что и
+  остальные.
+- **«Защита писем»**: появились разделы «Картинки в письмах» (та же
+  настройка, что в «Ленте и письмах», — просьба владельца) и «Спам» (оба
+  выключателя и список заблокированных). 27 языков.
 - Сборка iPhone (`scripts/build_ios.sh`): до выгрузки сверяет версию и
   номер сборки расширений «Поделиться» и виджетов с приложением —
   ошибки 90056/90057 при выгрузке больше не будет неожиданностью.
@@ -65,18 +88,21 @@ Android — один новый приёмник (перерисовка вид�
 календарь-виджет в альбоме — в две колонки. «Сводка ящиков» теперь «Мои
 аккаунты», на карточке ящика — умные папки; первым экраном можно выбрать
 почту, «Мой день» или «Мои аккаунты». Умные папки в меню — плитками,
-размер и порядок настраиваются.
+размер, порядок и значок настраиваются. «В спам» запоминает отправителя,
+спам, отмеченный сервером, сразу уходит в «Спам».
 
 **EN.** Android widgets no longer freeze the app on “+ Meeting” and
 “+ Task” and keep their buttons and tasks after rotating the screen and at
 midnight; the calendar widget uses two columns in landscape. “Mailboxes
 overview” is now “My accounts”, with smart folders on mailbox cards; the
 first screen can be mail, My day or My accounts. Smart folders appear as
-tiles in the menu, with adjustable size and order.
+tiles in the menu, with adjustable size, order and icon. “Move to Junk”
+remembers the sender, and mail the server marked as spam goes straight to
+Spam.
 
 ## Google Play — короткий текст (27 языков)
 
-Самый длинный — 447 знаков (ro; предел — 500).
+Самый длинный — 498 знаков (hu-HU; предел — 500).
 
 ```
 <ru-RU>
@@ -85,7 +111,8 @@ tiles in the menu, with adjustable size and order.
 • Виджет календаря в альбомной ориентации — в две колонки
 • «Сводка ящиков» теперь «Мои аккаунты»; на карточке ящика — умные папки
 • Выбор первого экрана: почта, «Мой день» или «Мои аккаунты»
-• Умные папки в меню — плитками: размер и порядок настраиваются
+• Умные папки: плитки в меню (размер, порядок) и свой значок
+• Спам: «В спам» запоминает отправителя, отметки спама сервера учитываются
 </ru-RU>
 <en-US>
 • Widgets: “+ Meeting” and “+ Task” no longer freeze the app
@@ -93,7 +120,8 @@ tiles in the menu, with adjustable size and order.
 • Calendar widget in landscape: two columns
 • “Mailboxes overview” is now “My accounts”, with smart folders on mailbox cards
 • Choose your first screen: mail, My day or My accounts
-• Smart folders in the menu as tiles: choose their size and order
+• Smart folders: tiles in the menu (size, order) and your own icon
+• Spam: senders are remembered after “Move to Junk”; server spam marks are honored
 </en-US>
 <de-DE>
 • Widgets: „+ Termin“ und „+ Aufgabe“ lassen die App nicht mehr hängen
@@ -101,15 +129,17 @@ tiles in the menu, with adjustable size and order.
 • Kalender-Widget im Querformat: zwei Spalten
 • „Postfach-Übersicht“ heißt jetzt „Meine Konten“, mit intelligenten Ordnern auf den Karten
 • Startbildschirm wählen: E-Mail, „Mein Tag“ oder „Meine Konten“
-• Intelligente Ordner im Menü als Kacheln: Größe und Reihenfolge wählbar
+• Intelligente Ordner: Kacheln im Menü (Größe, Reihenfolge) und eigenes Symbol
+• Spam: Absender werden gemerkt, Spam-Markierungen des Servers zählen
 </de-DE>
 <fr-FR>
 • Widgets : « + Réunion » et « + Tâche » ne bloquent plus l’app
-• Les widgets gardent boutons et tâches après rotation de l’écran et à minuit
+• Widgets : boutons et tâches conservés après rotation et à minuit
 • Widget calendrier en paysage : deux colonnes
 • « Aperçu des boîtes » devient « Mes comptes », avec dossiers intelligents sur les cartes
 • Choix du premier écran : courrier, « Ma journée » ou « Mes comptes »
-• Dossiers intelligents en tuiles dans le menu : taille et ordre réglables
+• Dossiers intelligents : tuiles dans le menu (taille, ordre) et icône au choix
+• Spam : expéditeur mémorisé, marquages du serveur pris en compte
 </fr-FR>
 <ar>
 • الأدوات: زرّا «+ اجتماع» و«+ مهمة» لم يعودا يجمّدان التطبيق
@@ -117,15 +147,17 @@ tiles in the menu, with adjustable size and order.
 • أداة التقويم في الوضع الأفقي: عمودان
 • «ملخص صناديق البريد» أصبح «حساباتي» مع المجلدات الذكية على البطاقات
 • اختيار الشاشة الأولى: البريد أو «يومي» أو «حساباتي»
-• المجلدات الذكية في القائمة كبلاطات: الحجم والترتيب قابلان للضبط
+• المجلدات الذكية: بلاطات في القائمة (الحجم والترتيب) وأيقونة من اختيارك
+• البريد العشوائي: يُتذكّر المرسل وتُراعى علامات الخادم
 </ar>
 <hu-HU>
 • Widgetek: a „+ Értekezlet” és a „+ Feladat” már nem fagyasztja le az alkalmazást
-• A widgetek elforgatás után és éjfélkor is megtartják a gombokat és a feladatokat
+• Widgetek: gombok és feladatok megmaradnak elforgatás után és éjfélkor
 • Naptár-widget fekvő helyzetben: két oszlop
 • A „Postafiókok áttekintése” mostantól „Saját fiókok”, intelligens mappákkal a kártyákon
 • Választható első képernyő: levelezés, Saját napom vagy Saját fiókok
-• Intelligens mappák csempékként a menüben: méret és sorrend állítható
+• Intelligens mappák: csempék a menüben (méret, sorrend) és saját ikon
+• Spam: feladó megjegyzése, a szerver jelöléseinek figyelembevétele
 </hu-HU>
 <vi>
 • Tiện ích: nút “+ Cuộc họp” và “+ Tác vụ” không còn làm treo ứng dụng
@@ -133,7 +165,8 @@ tiles in the menu, with adjustable size and order.
 • Tiện ích lịch ở chế độ ngang: hai cột
 • “Tổng quan hộp thư” nay là “Tài khoản của tôi”, có thư mục thông minh trên thẻ
 • Chọn màn hình đầu: thư, “Ngày của tôi” hoặc “Tài khoản của tôi”
-• Thư mục thông minh trong menu dạng ô: chỉnh kích thước và thứ tự
+• Thư mục thông minh: ô trong menu (kích thước, thứ tự) và biểu tượng riêng
+• Thư rác: ghi nhớ người gửi, tôn trọng đánh dấu của máy chủ
 </vi>
 <da-DK>
 • Widgets: “+ Møde” og “+ Opgave” får ikke længere appen til at hænge
@@ -141,7 +174,8 @@ tiles in the menu, with adjustable size and order.
 • Kalenderwidget i liggende format: to kolonner
 • “Oversigt over postkasser” hedder nu “Mine konti”, med smarte mapper på kortene
 • Vælg første skærm: mail, Min dag eller Mine konti
-• Smarte mapper som felter i menuen: størrelse og rækkefølge kan vælges
+• Smarte mapper: felter i menuen (størrelse, rækkefølge) og eget ikon
+• Spam: afsenderen huskes, serverens spammarkeringer følges
 </da-DK>
 <iw-IL>
 • וידג׳טים: «+ פגישה» ו«+ משימה» כבר לא מקפיאים את האפליקציה
@@ -149,7 +183,8 @@ tiles in the menu, with adjustable size and order.
 • וידג׳ט לוח השנה במצב רוחב: שתי עמודות
 • «סקירת תיבות דואר» נקראת עכשיו «החשבונות שלי», עם תיקיות חכמות בכרטיסים
 • בחירת המסך הראשון: דואר, «היום שלי» או «החשבונות שלי»
-• תיקיות חכמות בתפריט כאריחים: גודל וסדר לבחירה
+• תיקיות חכמות: אריחים בתפריט (גודל, סדר) וסמל לבחירה
+• ספאם: השולח נזכר, סימוני הספאם של השרת נלקחים בחשבון
 </iw-IL>
 <id>
 • Widget: “+ Rapat” dan “+ Tugas” tidak lagi membuat aplikasi macet
@@ -157,7 +192,8 @@ tiles in the menu, with adjustable size and order.
 • Widget kalender dalam mode lanskap: dua kolom
 • “Ringkasan kotak surat” kini “Akun saya”, dengan folder pintar di kartu
 • Pilih layar pertama: email, Hari saya, atau Akun saya
-• Folder pintar di menu sebagai ubin: ukuran dan urutan bisa diatur
+• Folder pintar: ubin di menu (ukuran, urutan) dan ikon pilihan
+• Spam: pengirim diingat, tanda spam dari server dipatuhi
 </id>
 <es-ES>
 • Widgets: «+ Reunión» y «+ Tarea» ya no bloquean la app
@@ -165,7 +201,8 @@ tiles in the menu, with adjustable size and order.
 • Widget de calendario en horizontal: dos columnas
 • «Resumen de buzones» ahora es «Mis cuentas», con carpetas inteligentes en las tarjetas
 • Elige la primera pantalla: correo, «Mi día» o «Mis cuentas»
-• Carpetas inteligentes en el menú como mosaicos: tamaño y orden ajustables
+• Carpetas inteligentes: mosaicos en el menú (tamaño, orden) e icono propio
+• Spam: se recuerda al remitente y se respetan las marcas del servidor
 </es-ES>
 <it-IT>
 • Widget: «+ Riunione» e «+ Attività» non bloccano più l’app
@@ -173,7 +210,8 @@ tiles in the menu, with adjustable size and order.
 • Widget calendario in orizzontale: due colonne
 • «Riepilogo caselle» ora è «I miei account», con cartelle smart nelle schede
 • Scegli la prima schermata: posta, «Il mio giorno» o «I miei account»
-• Cartelle smart nel menu come riquadri: dimensione e ordine regolabili
+• Cartelle smart: riquadri nel menu (dimensione, ordine) e icona a scelta
+• Spam: il mittente viene ricordato, si rispettano i segni del server
 </it-IT>
 <zh-CN>
 • 小组件：“+ 会议”和“+ 任务”不再导致应用卡住
@@ -181,7 +219,8 @@ tiles in the menu, with adjustable size and order.
 • 横屏时日历小组件分两栏显示
 • “邮箱概览”改名为“我的账户”，卡片上可显示智能文件夹
 • 可选择首屏：邮件、“我的一天”或“我的账户”
-• 菜单中的智能文件夹改为磁贴：可调整大小和顺序
+• 智能文件夹：菜单中的磁贴（大小、顺序）和自选图标
+• 垃圾邮件：记住发件人，并遵循服务器的垃圾邮件标记
 </zh-CN>
 <ko-KR>
 • 위젯: ‘+ 회의’와 ‘+ 작업’이 더 이상 앱을 멈추게 하지 않음
@@ -189,7 +228,8 @@ tiles in the menu, with adjustable size and order.
 • 가로 모드의 캘린더 위젯: 두 열
 • ‘메일함 요약’이 ‘내 계정’으로 바뀌고 카드에 스마트 폴더 표시
 • 첫 화면 선택: 메일, ‘오늘 일정’ 또는 ‘내 계정’
-• 메뉴의 스마트 폴더를 타일로: 크기와 순서 설정
+• 스마트 폴더: 메뉴 타일(크기, 순서)과 원하는 아이콘
+• 스팸: 발신자를 기억하고 서버의 스팸 표시를 따름
 </ko-KR>
 <nl-NL>
 • Widgets: ‘+ Vergadering’ en ‘+ Taak’ laten de app niet meer vastlopen
@@ -197,7 +237,8 @@ tiles in the menu, with adjustable size and order.
 • Agendawidget liggend: twee kolommen
 • ‘Overzicht postvakken’ heet nu ‘Mijn accounts’, met slimme mappen op de kaarten
 • Kies het eerste scherm: mail, ‘Mijn dag’ of ‘Mijn accounts’
-• Slimme mappen als tegels in het menu: grootte en volgorde instelbaar
+• Slimme mappen: tegels in het menu (grootte, volgorde) en eigen pictogram
+• Spam: afzender wordt onthouden, spammarkeringen van de server tellen mee
 </nl-NL>
 <no-NO>
 • Widgeter: «+ Møte» og «+ Oppgave» får ikke lenger appen til å henge
@@ -205,7 +246,8 @@ tiles in the menu, with adjustable size and order.
 • Kalenderwidget i liggende format: to kolonner
 • «Oversikt over postbokser» heter nå «Mine kontoer», med smarte mapper på kortene
 • Velg første skjerm: e-post, «Min dag» eller «Mine kontoer»
-• Smarte mapper som fliser i menyen: størrelse og rekkefølge kan velges
+• Smarte mapper: fliser i menyen (størrelse, rekkefølge) og eget ikon
+• Spam: avsenderen huskes, serverens spammarkeringer følges
 </no-NO>
 <pl-PL>
 • Widżety: „+ Spotkanie” i „+ Zadanie” nie zawieszają już aplikacji
@@ -213,7 +255,8 @@ tiles in the menu, with adjustable size and order.
 • Widżet kalendarza w poziomie: dwie kolumny
 • „Przegląd skrzynek” to teraz „Moje konta”, z inteligentnymi folderami na kartach
 • Wybór pierwszego ekranu: poczta, „Mój dzień” lub „Moje konta”
-• Inteligentne foldery w menu jako kafelki: rozmiar i kolejność do wyboru
+• Inteligentne foldery: kafelki w menu (rozmiar, kolejność) i własna ikona
+• Spam: nadawca jest zapamiętywany, oznaczenia serwera są uwzględniane
 </pl-PL>
 <pt-BR>
 • Widgets: “+ Reunião” e “+ Tarefa” não travam mais o app
@@ -221,15 +264,17 @@ tiles in the menu, with adjustable size and order.
 • Widget do calendário na horizontal: duas colunas
 • “Resumo das caixas” agora é “Minhas contas”, com pastas inteligentes nos cartões
 • Escolha a primeira tela: e-mail, “Meu dia” ou “Minhas contas”
-• Pastas inteligentes no menu como blocos: tamanho e ordem ajustáveis
+• Pastas inteligentes: blocos no menu (tamanho, ordem) e ícone próprio
+• Spam: o remetente é lembrado e as marcações do servidor são respeitadas
 </pt-BR>
 <ro>
 • Widgeturi: „+ Întâlnire” și „+ Activitate” nu mai blochează aplicația
-• Widgeturile își păstrează butoanele și activitățile după rotirea ecranului și la miezul nopții
+• Widgeturile păstrează butoanele și activitățile la rotire și la miezul nopții
 • Widgetul calendar în modul peisaj: două coloane
-• „Rezumatul căsuțelor” se numește acum „Conturile mele”, cu dosare inteligente pe carduri
+• „Rezumatul căsuțelor” e acum „Conturile mele”, cu dosare inteligente pe carduri
 • Alegerea primului ecran: e-mail, „Ziua mea” sau „Conturile mele”
-• Dosare inteligente în meniu ca plăci: dimensiune și ordine reglabile
+• Dosare inteligente: plăci în meniu (dimensiune, ordine) și pictogramă proprie
+• Spam: expeditorul e reținut, marcajele serverului contează
 </ro>
 <sk>
 • Miniaplikácie: „+ Stretnutie“ a „+ Úloha“ už aplikáciu nezasekávajú
@@ -237,7 +282,8 @@ tiles in the menu, with adjustable size and order.
 • Miniaplikácia kalendára na šírku: dva stĺpce
 • „Prehľad schránok“ je teraz „Moje účty“, s inteligentnými priečinkami na kartách
 • Výber prvej obrazovky: pošta, „Môj deň“ alebo „Moje účty“
-• Inteligentné priečinky v ponuke ako dlaždice: veľkosť a poradie podľa vás
+• Inteligentné priečinky: dlaždice v ponuke (veľkosť, poradie) a vlastná ikona
+• Spam: odosielateľ sa zapamätá, označenia servera sa rešpektujú
 </sk>
 <th>
 • วิดเจ็ต: ปุ่ม "+ การประชุม" และ "+ งาน" ไม่ทำให้แอปค้างอีกต่อไป
@@ -245,7 +291,8 @@ tiles in the menu, with adjustable size and order.
 • วิดเจ็ตปฏิทินแนวนอน: สองคอลัมน์
 • "ภาพรวมกล่องจดหมาย" เปลี่ยนเป็น "บัญชีของฉัน" พร้อมโฟลเดอร์อัจฉริยะบนการ์ด
 • เลือกหน้าจอแรก: อีเมล "วันของฉัน" หรือ "บัญชีของฉัน"
-• โฟลเดอร์อัจฉริยะในเมนูเป็นไทล์: ปรับขนาดและลำดับได้
+• โฟลเดอร์อัจฉริยะ: ไทล์ในเมนู (ขนาด ลำดับ) และไอคอนที่เลือกเอง
+• สแปม: จำผู้ส่ง และทำตามเครื่องหมายสแปมของเซิร์ฟเวอร์
 </th>
 <tr-TR>
 • Widget'lar: “+ Toplantı” ve “+ Görev” artık uygulamayı dondurmuyor
@@ -253,7 +300,8 @@ tiles in the menu, with adjustable size and order.
 • Yatay modda takvim widget'ı: iki sütun
 • “Posta kutularına genel bakış” artık “Hesaplarım”, kartlarda akıllı klasörlerle
 • İlk ekranı seçin: e-posta, “Günüm” veya “Hesaplarım”
-• Menüde akıllı klasörler kutucuk olarak: boyut ve sıra ayarlanabilir
+• Akıllı klasörler: menüde kutucuklar (boyut, sıra) ve kendi simgeniz
+• Spam: gönderen hatırlanır, sunucunun spam işaretleri dikkate alınır
 </tr-TR>
 <fi-FI>
 • Widgetit: ”+ Kokous” ja ”+ Tehtävä” eivät enää jumita sovellusta
@@ -261,7 +309,8 @@ tiles in the menu, with adjustable size and order.
 • Kalenteriwidget vaakasuunnassa: kaksi saraketta
 • ”Postilaatikoiden yhteenveto” on nyt ”Omat tilit”, korteissa älykansiot
 • Valitse ensimmäinen näkymä: posti, Oma päivä tai Omat tilit
-• Älykansiot valikossa ruutuina: koko ja järjestys valittavissa
+• Älykansiot: ruudut valikossa (koko, järjestys) ja oma kuvake
+• Roskaposti: lähettäjä muistetaan, palvelimen merkinnät huomioidaan
 </fi-FI>
 <hi-IN>
 • विजेट: "+ मीटिंग" और "+ कार्य" अब ऐप को अटकाते नहीं
@@ -269,7 +318,8 @@ tiles in the menu, with adjustable size and order.
 • लैंडस्केप में कैलेंडर विजेट: दो कॉलम
 • "मेलबॉक्स सारांश" अब "मेरे खाते" है, कार्ड पर स्मार्ट फ़ोल्डर के साथ
 • पहली स्क्रीन चुनें: मेल, "मेरा दिन" या "मेरे खाते"
-• मेनू में स्मार्ट फ़ोल्डर टाइल के रूप में: आकार और क्रम चुनें
+• स्मार्ट फ़ोल्डर: मेनू में टाइल (आकार, क्रम) और अपना आइकन
+• स्पैम: प्रेषक याद रहता है, सर्वर के स्पैम निशान माने जाते हैं
 </hi-IN>
 <cs-CZ>
 • Widgety: „+ Schůzka“ a „+ Úkol“ už aplikaci nezaseknou
@@ -277,7 +327,8 @@ tiles in the menu, with adjustable size and order.
 • Widget kalendáře na šířku: dva sloupce
 • „Přehled schránek“ je nyní „Moje účty“, s chytrými složkami na kartách
 • Volba první obrazovky: pošta, „Můj den“ nebo „Moje účty“
-• Chytré složky v nabídce jako dlaždice: velikost a pořadí podle vás
+• Chytré složky: dlaždice v nabídce (velikost, pořadí) a vlastní ikona
+• Spam: odesílatel se zapamatuje, respektují se označení serveru
 </cs-CZ>
 <sv-SE>
 • Widgetar: ”+ Möte” och ”+ Uppgift” får inte längre appen att hänga sig
@@ -285,7 +336,8 @@ tiles in the menu, with adjustable size and order.
 • Kalenderwidget i liggande läge: två kolumner
 • ”Översikt över inkorgar” heter nu ”Mina konton”, med smarta mappar på korten
 • Välj första skärmen: e-post, Min dag eller Mina konton
-• Smarta mappar som rutor i menyn: storlek och ordning kan väljas
+• Smarta mappar: rutor i menyn (storlek, ordning) och egen ikon
+• Skräppost: avsändaren kommer ihåg, serverns markeringar följs
 </sv-SE>
 <ja-JP>
 • ウィジェット：「+ 会議」「+ タスク」でアプリが固まらなくなりました
@@ -293,7 +345,8 @@ tiles in the menu, with adjustable size and order.
 • 横向きのカレンダーウィジェット：2列表示
 • 「メールボックス一覧」は「マイアカウント」に。カードにスマートフォルダを表示
 • 最初の画面を選択：メール、「今日の予定」、「マイアカウント」
-• メニューのスマートフォルダをタイル表示：サイズと順序を設定可能
+• スマートフォルダ：メニューのタイル（サイズ・順序）と好きなアイコン
+• 迷惑メール：送信者を記憶し、サーバーの判定にも従います
 </ja-JP>
 ```
 
@@ -305,21 +358,25 @@ tiles in the menu, with adjustable size and order.
 <ru-RU>
 • «Сводка ящиков» теперь «Мои аккаунты»; на карточке ящика — умные папки
 • Выбор первого экрана: почта, «Мой день» или «Мои аккаунты»
-• Умные папки в меню — плитками: размер и порядок настраиваются
+• Умные папки: плитки в меню (размер, порядок) и свой значок
+• Спам: «В спам» запоминает отправителя, отметки спама сервера учитываются
 </ru-RU>
 <en-US>
 • “Mailboxes overview” is now “My accounts”, with smart folders on mailbox cards
 • Choose your first screen: mail, My day or My accounts
-• Smart folders in the menu as tiles: choose their size and order
+• Smart folders: tiles in the menu (size, order) and your own icon
+• Spam: senders are remembered after “Move to Junk”; server spam marks are honored
 </en-US>
 <de-DE>
 • „Postfach-Übersicht“ heißt jetzt „Meine Konten“, mit intelligenten Ordnern auf den Karten
 • Startbildschirm wählen: E-Mail, „Mein Tag“ oder „Meine Konten“
-• Intelligente Ordner im Menü als Kacheln: Größe und Reihenfolge wählbar
+• Intelligente Ordner: Kacheln im Menü (Größe, Reihenfolge) und eigenes Symbol
+• Spam: Absender werden gemerkt, Spam-Markierungen des Servers zählen
 </de-DE>
 <fr-FR>
 • « Aperçu des boîtes » devient « Mes comptes », avec dossiers intelligents sur les cartes
 • Choix du premier écran : courrier, « Ma journée » ou « Mes comptes »
-• Dossiers intelligents en tuiles dans le menu : taille et ordre réglables
+• Dossiers intelligents : tuiles dans le menu (taille, ordre) et icône au choix
+• Spam : expéditeur mémorisé, marquages du serveur pris en compte
 </fr-FR>
 ```

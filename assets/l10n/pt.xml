@@ -1594,6 +1594,11 @@
     <string name="account">Conta</string>
     <string name="junkFolderNotFound">Nenhuma pasta de spam encontrada. Escolha uma em Configurações → Contas → caixa de correio → Pasta de spam.</string>
     <string name="movedToJunk">Movido para Lixo eletrônico</string>
+    <string name="movedToJunkLearned">Movido para spam. Os próximos e-mails de {sender} também irão para lá</string>
+    <string name="spamLearn">Lembrar remetentes de spam</string>
+    <string name="spamLearnDesc">Depois de “Mover para Lixo eletrônico”, os próximos e-mails desse endereço vão direto para spam. Contatos, VIPs, colegas do seu domínio e pessoas para quem você escreveu nunca são bloqueados; “Não é spam” remove o bloqueio</string>
+    <string name="spamServerMarks">Marcações de spam do servidor</string>
+    <string name="spamServerMarksDesc">E-mails que o servidor marcou como spam mas deixou na caixa de entrada são movidos para spam, exceto os de remetentes confiáveis</string>
     <string name="quietHoursDays">Dias da semana</string>
     <string name="everyDay">Todos os dias</string>
     <string name="weekdays">Dias úteis</string>

@@ -1594,6 +1594,11 @@
     <string name="account">Konto</string>
     <string name="junkFolderNotFound">Kein Spam-Ordner gefunden. Wählen Sie ihn unter Einstellungen → Konten → Postfach → Spam-Ordner.</string>
     <string name="movedToJunk">In Junk-E-Mail verschoben</string>
+    <string name="movedToJunkLearned">In Junk-E-Mail verschoben. Weitere E-Mails von {sender} landen ebenfalls dort</string>
+    <string name="spamLearn">Spam-Absender merken</string>
+    <string name="spamLearnDesc">Nach „In Junk-E-Mail verschieben“ landen weitere E-Mails dieser Adresse direkt in Junk-E-Mail. Kontakte, VIPs, Kollegen Ihrer Domain und Personen, denen Sie geschrieben haben, werden nie blockiert; „Kein Spam“ hebt die Sperre auf</string>
+    <string name="spamServerMarks">Spam-Markierungen des Servers</string>
+    <string name="spamServerMarksDesc">E-Mails, die der Server als Spam markiert, aber im Posteingang gelassen hat, werden in Junk-E-Mail verschoben – außer von vertrauenswürdigen Absendern</string>
     <string name="quietHoursDays">Wochentage</string>
     <string name="everyDay">Jeden Tag</string>
     <string name="weekdays">Werktage</string>

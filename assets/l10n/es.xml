@@ -1594,6 +1594,11 @@
     <string name="account">Cuenta</string>
     <string name="junkFolderNotFound">No se encontró la carpeta de spam. Elige una en Ajustes → Cuentas → buzón → Carpeta de spam.</string>
     <string name="movedToJunk">Movido a Correo no deseado</string>
+    <string name="movedToJunkLearned">Movido a spam. Los próximos correos de {sender} irán allí también</string>
+    <string name="spamLearn">Recordar remitentes de spam</string>
+    <string name="spamLearnDesc">Tras «Mover a Correo no deseado», los próximos correos de esa dirección van directos a spam. Contactos, VIP, compañeros de tu dominio y personas a las que escribiste nunca se bloquean; «No es spam» quita el bloqueo</string>
+    <string name="spamServerMarks">Marcas de spam del servidor</string>
+    <string name="spamServerMarksDesc">Los correos que el servidor marcó como spam pero dejó en la bandeja de entrada se mueven a spam, salvo los de remitentes de confianza</string>
     <string name="quietHoursDays">Días de la semana</string>
     <string name="everyDay">Todos los días</string>
     <string name="weekdays">Días laborables</string>

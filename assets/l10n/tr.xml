@@ -1594,6 +1594,11 @@
     <string name="account">Hesap</string>
     <string name="junkFolderNotFound">Gereksiz e-posta klasörü bulunamadı. Ayarlar → Hesaplar → posta kutusu → Gereksiz e-posta klasörü bölümünden bir tane seçin.</string>
     <string name="movedToJunk">Gereksiz e-postaya taşındı</string>
+    <string name="movedToJunkLearned">Spama taşındı. {sender} gönderenin sonraki e-postaları da oraya gidecek</string>
+    <string name="spamLearn">Spam gönderenleri hatırla</string>
+    <string name="spamLearnDesc">“Gereksiz e-postaya taşı” sonrasında o adresten gelen sonraki e-postalar doğrudan spama gider. Kişiler, VIP’ler, alan adınızdaki iş arkadaşları ve yazdığınız kişiler asla engellenmez; “Spam değil” engeli kaldırır</string>
+    <string name="spamServerMarks">Sunucunun spam işaretleri</string>
+    <string name="spamServerMarksDesc">Sunucunun spam olarak işaretleyip gelen kutusunda bıraktığı e-postalar spama taşınır; güvenilir gönderenler hariç</string>
     <string name="quietHoursDays">Haftanın günleri</string>
     <string name="everyDay">Her gün</string>
     <string name="weekdays">Hafta içi</string>

@@ -1594,6 +1594,11 @@
     <string name="account">Účet</string>
     <string name="junkFolderNotFound">Složka nevyžádané pošty nebyla nalezena. Vyberte ji v Nastavení → Účty → schránka → Složka nevyžádané pošty.</string>
     <string name="movedToJunk">Přesunuto do nevyžádané pošty</string>
+    <string name="movedToJunkLearned">Přesunuto do spamu. Další e-maily od {sender} půjdou také tam</string>
+    <string name="spamLearn">Pamatovat si odesílatele spamu</string>
+    <string name="spamLearnDesc">Po „Do nevyžádané pošty“ jdou další e-maily z této adresy rovnou do spamu. Kontakty, VIP, kolegové z vaší domény a lidé, kterým jste psali, se nikdy neblokují; „Není spam“ blokování zruší</string>
+    <string name="spamServerMarks">Označení spamu serverem</string>
+    <string name="spamServerMarksDesc">E-maily, které server označil jako spam, ale nechal v doručené poště, se přesunou do spamu – kromě důvěryhodných odesílatelů</string>
     <string name="quietHoursDays">Dny v týdnu</string>
     <string name="everyDay">Každý den</string>
     <string name="weekdays">Pracovní dny</string>

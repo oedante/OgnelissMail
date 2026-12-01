@@ -134,6 +134,8 @@ import '../widgets/row_hover_actions.dart';
 import '../../../widgets/common/pane_navigator.dart';
 import '../../../widgets/common/keyboard_shortcuts.dart' show textInputFocused;
 import '../providers/reading_pane.dart';
+import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
+import '../widgets/spam_learn.dart' show junkUndoText;
 
 class MailListScreen extends ConsumerStatefulWidget {
   const MailListScreen({super.key});
@@ -2395,13 +2397,24 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     if (mounted) showSenderActionResult(context, msg);
   }
 
-  Future<void> _moveToJunk(EmailModel email, AppLocalizations l10n) =>
-      // С «Вернуть», как «В архив» и удаление (1.7.2+106; раньше перенос сразу).
-      _moveWithUndo(email, FolderType.junk, l10n.tr('movedToJunk'), l10n.tr('junkFolderNotFound'));
+  Future<void> _moveToJunk(EmailModel email, AppLocalizations l10n) async {
+    // С «Вернуть», как «В архив» и удаление (1.7.2+106; раньше перенос сразу).
+    // Отправитель запоминается (01.12.2026, SpamGuard) — так и подписано.
+    final guard = ref.read(spamGuardProvider);
+    final account = ref.read(accountsProvider).where((a) => a.id == email.accountId).firstOrNull;
+    final text = account == null ? l10n.tr('movedToJunk') : await junkUndoText(ref, account, email, l10n);
+    if (!mounted) return;
+    await _moveWithUndo(email, FolderType.junk, text, l10n.tr('junkFolderNotFound'),
+        after: (a) => guard.learnSpam(a, email));
+  }
 
-  /// «Не спам»: из папки спама — во «Входящие» (карточка по удержанию).
-  Future<void> _notJunk(EmailModel email, AppLocalizations l10n) =>
-      _moveWithUndo(email, FolderType.inbox, l10n.tr('restoredToInbox'), l10n.tr('inboxFolderNotFound'));
+  /// «Не спам»: из папки спама — во «Входящие» (карточка по удержанию);
+  /// отправитель — надёжный, блокировка его адреса снята.
+  Future<void> _notJunk(EmailModel email, AppLocalizations l10n) {
+    final guard = ref.read(spamGuardProvider);
+    return _moveWithUndo(email, FolderType.inbox, l10n.tr('restoredToInbox'), l10n.tr('inboxFolderNotFound'),
+        after: (_) => guard.learnNotSpam(email));
+  }
 
   /// Письмо лежит в папке спама своего ящика.
   bool _inJunk(EmailModel e) {
@@ -3367,7 +3380,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   /// Перенести письмо в папку типа [type] с «Отменить»: письмо сразу
   /// исчезает из списка, перенос выполняется через 7 секунд.
   Future<void> _moveWithUndo(EmailModel email, FolderType type, String doneText,
-      String notFoundText) async {
+      String notFoundText, {Future<void> Function(AccountModel account)? after}) async {
     final account = ref.read(accountsProvider).where((a) => a.id == email.accountId).firstOrNull;
     final targetId = await _folderOfType(email.accountId, type);
     if (account == null) return;
@@ -3386,7 +3399,12 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       context,
       UndoableAction(
         description: doneText,
-        execute: () => actions.moveTo(account, email.id, email.folderId, targetId),
+        execute: () async {
+          await actions.moveTo(account, email.id, email.folderId, targetId);
+          // «В спам» и «Не спам» — ещё и запомнить отправителя (SpamGuard);
+          // «Вернуть» отменяет и это.
+          if (after != null) await after(account);
+        },
         undo: () async {},
         onUndo: () => notifier.unhideLocally(email),
         onSettled: () => notifier.unhideLocally(email),

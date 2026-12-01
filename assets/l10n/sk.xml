@@ -1594,6 +1594,11 @@
     <string name="account">Účet</string>
     <string name="junkFolderNotFound">Priečinok nevyžiadanej pošty sa nenašiel. Vyberte ho v časti Nastavenia → Účty → schránka → Priečinok nevyžiadanej pošty.</string>
     <string name="movedToJunk">Presunuté do nevyžiadanej pošty</string>
+    <string name="movedToJunkLearned">Presunuté do spamu. Ďalšie e-maily od {sender} pôjdu tiež tam</string>
+    <string name="spamLearn">Pamätať si odosielateľov spamu</string>
+    <string name="spamLearnDesc">Po „Do nevyžiadanej pošty“ idú ďalšie e-maily z tejto adresy rovno do spamu. Kontakty, VIP, kolegovia z vašej domény a ľudia, ktorým ste písali, sa nikdy neblokujú; „Nie je spam“ blokovanie zruší</string>
+    <string name="spamServerMarks">Označenia spamu serverom</string>
+    <string name="spamServerMarksDesc">E-maily, ktoré server označil ako spam, ale nechal v doručenej pošte, sa presunú do spamu – okrem dôveryhodných odosielateľov</string>
     <string name="quietHoursDays">Dni v týždni</string>
     <string name="everyDay">Každý deň</string>
     <string name="weekdays">Pracovné dni</string>

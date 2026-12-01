@@ -1594,6 +1594,11 @@
     <string name="account">Аккаунт</string>
     <string name="junkFolderNotFound">Папка для спама не найдена. Выберите её: Настройки → Аккаунты → ящик → «Папка для спама».</string>
     <string name="movedToJunk">Перемещено в Спам</string>
+    <string name="movedToJunkLearned">В спам. Следующие письма от {sender} — сразу туда</string>
+    <string name="spamLearn">Запоминать отправителей спама</string>
+    <string name="spamLearnDesc">После «В спам» следующие письма с этого адреса сразу уходят в «Спам». Контакты, VIP, коллеги по домену и те, кому вы писали, не блокируются; «Не спам» снимает блокировку</string>
+    <string name="spamServerMarks">Отметки спама от сервера</string>
+    <string name="spamServerMarksDesc">Письмо, которое сервер пометил как спам, но оставил во «Входящих», переносится в «Спам» — кроме надёжных отправителей</string>
     <string name="quietHoursDays">Дни недели</string>
     <string name="everyDay">Каждый день</string>
     <string name="weekdays">Будни</string>

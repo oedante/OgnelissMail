@@ -1594,6 +1594,11 @@
     <string name="account">Konto</string>
     <string name="junkFolderNotFound">Nie znaleziono folderu wiadomości-śmieci. Wybierz go w: Ustawienia → Konta → skrzynka → Folder wiadomości-śmieci.</string>
     <string name="movedToJunk">Przeniesiono do wiadomości-śmieci</string>
+    <string name="movedToJunkLearned">Przeniesiono do spamu. Kolejne wiadomości od {sender} też tam trafią</string>
+    <string name="spamLearn">Zapamiętuj nadawców spamu</string>
+    <string name="spamLearnDesc">Po „Przenieś do wiadomości-śmieci” kolejne wiadomości z tego adresu trafiają od razu do spamu. Kontakty, VIP-y, współpracownicy z Twojej domeny i osoby, do których pisałeś, nigdy nie są blokowane; „To nie spam” zdejmuje blokadę</string>
+    <string name="spamServerMarks">Oznaczenia spamu przez serwer</string>
+    <string name="spamServerMarksDesc">Wiadomości, które serwer oznaczył jako spam, ale zostawił w Odebranych, są przenoszone do spamu – oprócz zaufanych nadawców</string>
     <string name="quietHoursDays">Dni tygodnia</string>
     <string name="everyDay">Codziennie</string>
     <string name="weekdays">Dni robocze</string>

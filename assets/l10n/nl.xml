@@ -1594,6 +1594,11 @@
     <string name="account">Account</string>
     <string name="junkFolderNotFound">Geen map voor ongewenste e-mail gevonden. Kies er een via Instellingen → Accounts → mailbox → Spammap.</string>
     <string name="movedToJunk">Verplaatst naar ongewenste e-mail</string>
+    <string name="movedToJunkLearned">Naar spam verplaatst. Volgende e-mails van {sender} gaan daar ook heen</string>
+    <string name="spamLearn">Spamafzenders onthouden</string>
+    <string name="spamLearnDesc">Na ‘Naar ongewenste e-mail’ gaan volgende e-mails van dat adres meteen naar spam. Contacten, VIP’s, collega’s op je domein en mensen aan wie je hebt geschreven worden nooit geblokkeerd; ‘Geen spam’ heft de blokkering op</string>
+    <string name="spamServerMarks">Spammarkeringen van de server</string>
+    <string name="spamServerMarksDesc">E-mails die de server als spam heeft gemarkeerd maar in Postvak IN heeft gelaten, worden naar spam verplaatst, behalve van vertrouwde afzenders</string>
     <string name="quietHoursDays">Dagen van de week</string>
     <string name="everyDay">Elke dag</string>
     <string name="weekdays">Werkdagen</string>

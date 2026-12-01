@@ -1594,6 +1594,11 @@
     <string name="account">Tili</string>
     <string name="junkFolderNotFound">Roskapostikansiota ei löytynyt. Valitse se kohdassa Asetukset → Tilit → postilaatikko → Roskapostikansio.</string>
     <string name="movedToJunk">Siirretty roskapostiin</string>
+    <string name="movedToJunkLearned">Siirretty roskapostiin. Myös seuraavat viestit lähettäjältä {sender} menevät sinne</string>
+    <string name="spamLearn">Muista roskapostin lähettäjät</string>
+    <string name="spamLearnDesc">”Siirrä roskapostiin” -toiminnon jälkeen saman osoitteen seuraavat viestit menevät suoraan roskapostiin. Yhteystietoja, VIP-henkilöitä, oman verkkotunnuksen kollegoita ja niitä, joille olet kirjoittanut, ei estetä koskaan; ”Ei roskapostia” poistaa eston</string>
+    <string name="spamServerMarks">Palvelimen roskapostimerkinnät</string>
+    <string name="spamServerMarksDesc">Viestit, jotka palvelin on merkinnyt roskapostiksi mutta jättänyt saapuneisiin, siirretään roskapostiin – paitsi luotetuilta lähettäjiltä</string>
     <string name="quietHoursDays">Viikonpäivät</string>
     <string name="everyDay">Joka päivä</string>
     <string name="weekdays">Arkipäivät</string>

@@ -1594,6 +1594,11 @@
     <string name="account">Akun</string>
     <string name="junkFolderNotFound">Folder spam tidak ditemukan. Pilih satu di Pengaturan → Akun → kotak surat → Folder spam.</string>
     <string name="movedToJunk">Dipindahkan ke Spam</string>
+    <string name="movedToJunkLearned">Dipindahkan ke spam. Email berikutnya dari {sender} juga akan ke sana</string>
+    <string name="spamLearn">Ingat pengirim spam</string>
+    <string name="spamLearnDesc">Setelah “Ke spam”, email berikutnya dari alamat itu langsung masuk spam. Kontak, VIP, rekan sedomain, dan orang yang pernah Anda kirimi email tidak pernah diblokir; “Bukan spam” mencabut blokir</string>
+    <string name="spamServerMarks">Tanda spam dari server</string>
+    <string name="spamServerMarksDesc">Email yang ditandai spam oleh server tetapi dibiarkan di kotak masuk dipindahkan ke spam, kecuali dari pengirim tepercaya</string>
     <string name="quietHoursDays">Hari dalam seminggu</string>
     <string name="everyDay">Setiap hari</string>
     <string name="weekdays">Hari kerja</string>

@@ -1594,6 +1594,11 @@
     <string name="account">Tài khoản</string>
     <string name="junkFolderNotFound">Không tìm thấy thư mục thư rác. Hãy chọn một thư mục trong Cài đặt → Tài khoản → hộp thư → Thư mục thư rác.</string>
     <string name="movedToJunk">Đã chuyển vào thư rác</string>
+    <string name="movedToJunkLearned">Đã chuyển vào thư rác. Các thư sau từ {sender} cũng sẽ vào đó</string>
+    <string name="spamLearn">Ghi nhớ người gửi thư rác</string>
+    <string name="spamLearnDesc">Sau “Chuyển vào thư rác”, các thư sau từ địa chỉ đó vào thẳng thư rác. Danh bạ, VIP, đồng nghiệp cùng tên miền và người bạn từng viết thư không bao giờ bị chặn; “Không phải thư rác” gỡ chặn</string>
+    <string name="spamServerMarks">Đánh dấu thư rác của máy chủ</string>
+    <string name="spamServerMarksDesc">Thư máy chủ đã đánh dấu là thư rác nhưng vẫn để trong hộp thư đến sẽ được chuyển vào thư rác, trừ người gửi tin cậy</string>
     <string name="quietHoursDays">Ngày trong tuần</string>
     <string name="everyDay">Hằng ngày</string>
     <string name="weekdays">Ngày làm việc</string>

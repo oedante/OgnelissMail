@@ -42,6 +42,8 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../mail/widgets/mail_html_view.dart' show MailHtmlView;
 import '../../compose/widgets/image_size_sheet.dart' show photoSizeLabel;
+import '../../../services/rules/sender_rules_service.dart' show SenderAction, senderRulesProvider;
+import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
 
 /// Какой экран настроек почты показать.
 enum MailSettingsPart { reading, compose, files, translate, safety }
@@ -420,6 +422,13 @@ class MailSettingsScreen extends ConsumerWidget {
               onTap: () => context.push('/settings/trackers'),
             ),
           ]),
+          // Картинки в письмах — и здесь (01.12.2026, просьба владельца:
+          // «настройку блокировки картинок дублировать в фишинге»), та же
+          // настройка, что в «Ленте и письмах».
+          const _MailImagesSection(),
+          // Спам (01.12.2026): «В спам» запоминает отправителя, отметки
+          // спама от сервера (SpamGuard).
+          const _SpamSection(),
           // «Иконки организаций» — в «Чтении», у ленты (18.11.2026).
           ],
           if (part == MailSettingsPart.files) ...[
@@ -702,6 +711,59 @@ class _MailImagesSection extends ConsumerWidget {
         ]),
       ],
     );
+  }
+}
+
+/// «Спам» в «Защите писем» (01.12.2026, решение владельца «делай 1 и 2»):
+/// запоминать отправителей после «В спам» и переносить письма с отметкой
+/// спама от сервера; заблокированные — в «VIP и правилах».
+class _SpamSection extends ConsumerStatefulWidget {
+  const _SpamSection();
+
+  @override
+  ConsumerState<_SpamSection> createState() => _SpamSectionState();
+}
+
+class _SpamSectionState extends ConsumerState<_SpamSection> {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final guard = ref.read(spamGuardProvider);
+    final blocked = ref.watch(senderRulesProvider).where((r) => r.action == SenderAction.block).length;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SettingsSectionTitle(l10n.spam),
+      SettingsGroup(children: [
+        SettingsSwitchItem(
+          key: const ValueKey('safety_spam_learn'),
+          icon: AppIcons.report,
+          title: l10n.tr('spamLearn'),
+          subtitle: l10n.tr('spamLearnDesc'),
+          value: guard.learnOn,
+          onChanged: (v) async {
+            await guard.setLearn(v);
+            if (mounted) setState(() {});
+          },
+        ),
+        SettingsSwitchItem(
+          key: const ValueKey('safety_spam_server'),
+          icon: AppIcons.verified_user,
+          title: l10n.tr('spamServerMarks'),
+          subtitle: l10n.tr('spamServerMarksDesc'),
+          value: guard.serverMarksOn,
+          onChanged: (v) async {
+            await guard.setServerMarks(v);
+            if (mounted) setState(() {});
+          },
+        ),
+        SettingsItem(
+          key: const ValueKey('safety_spam_blocked'),
+          icon: AppIcons.block,
+          title: l10n.tr('senderRulesSection'),
+          subtitle: '$blocked',
+          onTap: () => context.push('/vip-settings'),
+        ),
+      ]),
+    ]);
   }
 }
 

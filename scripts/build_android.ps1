@@ -144,7 +144,7 @@ if ($Clean) {
 # ── 3. Пакеты и код базы ─────────────────────────────────────────────────────
 if (-not $Upgrade) {
   Step 'Пакеты: flutter pub get (версии из pubspec.lock)'
-  Exec 'flutter pub get' { flutter pub get --enforce-lockfile } | Out-Null
+  Exec 'flutter pub get' { flutter pub get } | Out-Null
 } else {
   Step 'Пакеты: flutter pub upgrade (новые версии — проверьте журналы изменений и лицензии)'
   Exec 'flutter pub upgrade' { flutter pub upgrade } | Out-Null

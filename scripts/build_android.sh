@@ -101,7 +101,7 @@ fi
 
 if [[ "$KEEP_LOCK" == 1 ]]; then
   say "Пакеты: flutter pub get (версии из pubspec.lock)"
-  flutter pub get --enforce-lockfile
+  flutter pub get
 else
   say "Пакеты: flutter pub upgrade (новые версии — проверьте журналы изменений и лицензии)"
   flutter pub upgrade

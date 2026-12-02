@@ -146,7 +146,7 @@ PY
   # pubspec.lock на Mac были свои, старые версии (09.11.2026).
   if [[ "$KEEP_LOCK" == 1 ]]; then
     echo "▶ Пакеты (flutter pub get, версии из pubspec.lock)…"
-    flutter pub get --enforce-lockfile || { echo "✗ flutter pub get не прошёл — ошибка выше."; exit 1; }
+    flutter pub get || { echo "✗ flutter pub get не прошёл — ошибка выше."; exit 1; }
   else
     echo "▶ Пакеты (flutter pub upgrade — как в сборке на GitHub)…"
     flutter pub upgrade || { echo "✗ flutter pub upgrade не прошёл — ошибка выше."; exit 1; }

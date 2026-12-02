@@ -9,7 +9,8 @@
 #                                              и открыть его в Xcode (Organizer → Distribute App)
 #   scripts/build_macos.sh --upload            архив и сразу выгрузка в App Store Connect (TestFlight)
 #   scripts/build_macos.sh --team ABCDE12345   запомнить команду разработчика (та же, что у iPhone)
-#   scripts/build_macos.sh --keep-lock         не обновлять версии пакетов (flutter pub get)
+#   scripts/build_macos.sh --upgrade           обновить пакеты (flutter pub upgrade) — только
+#                                              отдельным шагом, не при выпуске (2.7.10)
 #
 # Сборка универсальная: одно приложение для Mac с Intel и с Apple Silicon (M1
 # и новее); скрипт проверяет это (lipo) после архива.
@@ -27,7 +28,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 MODE=build
-KEEP_LOCK=0
+# Версии пакетов — из pubspec.lock в git (2.7.10).
+KEEP_LOCK=1
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --setup) MODE=setup ;;
@@ -36,6 +38,7 @@ while [[ $# -gt 0 ]]; do
     --upload) MODE=upload ;;
     --team) TEAM_ID="$2"; shift ;;
     --keep-lock) KEEP_LOCK=1 ;;
+    --upgrade) KEEP_LOCK=0 ;;
     *) echo "Неизвестный параметр: $1"; exit 2 ;;
   esac
   shift
@@ -142,8 +145,8 @@ PY
   # Пакеты — те же версии, что в сборке на GitHub (как build_ios.sh): у
   # pubspec.lock на Mac были свои, старые версии (09.11.2026).
   if [[ "$KEEP_LOCK" == 1 ]]; then
-    echo "▶ Пакеты (flutter pub get, свои версии)…"
-    flutter pub get || { echo "✗ flutter pub get не прошёл — ошибка выше."; exit 1; }
+    echo "▶ Пакеты (flutter pub get, версии из pubspec.lock)…"
+    flutter pub get --enforce-lockfile || { echo "✗ flutter pub get не прошёл — ошибка выше."; exit 1; }
   else
     echo "▶ Пакеты (flutter pub upgrade — как в сборке на GitHub)…"
     flutter pub upgrade || { echo "✗ flutter pub upgrade не прошёл — ошибка выше."; exit 1; }

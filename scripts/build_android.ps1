@@ -7,11 +7,9 @@
   1. Убирает файлы, удалённые из проекта (остаются после распаковки нового
      архива поверх папки).
   2. Проверяет Flutter (Dart 3.10+), Rust (rustup), Android SDK и ключ подписи.
-  3. Пакеты — те же версии, что в проверочной сборке на GitHub
-     (flutter pub upgrade). pubspec.lock в архив не входит, а прежний
-     держал старые версии: 08.11.2026 закреплённый archive 4.5.2 сломал
-     сборку («writeRange isn't defined in a superclass»). -KeepLock —
-     оставить свои версии (flutter pub get).
+  3. Пакеты — версии из pubspec.lock (в git и в архиве с 2.7.10): у всех
+     сборок одни версии. -Upgrade — обновить (flutter pub upgrade), только
+     отдельным шагом, не при выпуске.
   4. Код базы (build_runner) → flutter analyze (отчёт в файл) → по желанию
      flutter test.
   5. App Bundle для Google Play и APK для установки вручную; копии с номером
@@ -27,7 +25,7 @@
   .\build_android.bat -Run -Device emulator-5554
   .\build_android.bat -Clean                # flutter clean перед сборкой
   .\build_android.bat -Test                 # и тесты перед сборкой
-  .\build_android.bat -KeepLock             # не обновлять версии пакетов
+  .\build_android.bat -Upgrade              # обновить версии пакетов (не при выпуске)
 #>
 param(
   [ValidateSet('both', 'aab', 'apk')]
@@ -38,6 +36,9 @@ param(
   [switch]$Test,
   [switch]$SkipAnalyze,
   [switch]$KeepLock,
+  # 2.7.10: версии пакетов — из pubspec.lock в git; -Upgrade — обновить
+  # (только отдельным шагом, не при выпуске).
+  [switch]$Upgrade,
   [ValidateSet('release', 'debug', 'profile')]
   [string]$Mode = 'release'
 )
@@ -141,11 +142,11 @@ if ($Clean) {
 }
 
 # ── 3. Пакеты и код базы ─────────────────────────────────────────────────────
-if ($KeepLock) {
-  Step 'Пакеты: flutter pub get (свои версии из pubspec.lock)'
-  Exec 'flutter pub get' { flutter pub get } | Out-Null
+if (-not $Upgrade) {
+  Step 'Пакеты: flutter pub get (версии из pubspec.lock)'
+  Exec 'flutter pub get' { flutter pub get --enforce-lockfile } | Out-Null
 } else {
-  Step 'Пакеты: flutter pub upgrade (те же версии, что в сборке на GitHub)'
+  Step 'Пакеты: flutter pub upgrade (новые версии — проверьте журналы изменений и лицензии)'
   Exec 'flutter pub upgrade' { flutter pub upgrade } | Out-Null
 }
 

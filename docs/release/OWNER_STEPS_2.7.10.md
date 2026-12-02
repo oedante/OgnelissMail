@@ -18,7 +18,7 @@
 |---|---|
 | Сервер сигналов: обновить и включить высокий приоритет | да — раздел 00, **сразу**, до выпуска |
 | `config/dart_defines.json` и секрет GitHub: приоритет `high` | да — раздел 0 |
-| Распаковка объединением | да — раздел 0 |
+| Распаковка объединением | да — раздел 0 (с ней приходит `pubspec.lock`) |
 | `pod install` | нет: плагины те же |
 | Xcode: «Поделиться» — `Share.xcconfig` | да, если ещё не сделали — раздел 1 |
 | Тег `v2.7.10` | да — раздел 2 |
@@ -76,6 +76,15 @@ bash scripts/update_from_archive.sh ~/Downloads/ogneliss-mail-2.7.10+181.zip
 ```bash
 flutter pub get
 ```
+
+**Версии библиотек закреплены** (решение владельца 01.12.2026): в архиве —
+ваш `pubspec.lock` с Mac (версии, на которых собрана 2.7.9). Скрипты сборки
+(`build_ios.sh`, `build_android.sh`, `build_macos.sh`, `build_android.ps1`,
+`build_windows.ps1`) теперь ставят пакеты строго по нему (`flutter pub get
+--enforce-lockfile`) — каждая сборка с теми же версиями. Обновить библиотеки —
+только отдельным шагом: флаг `--upgrade` (`-Upgrade` в PowerShell), затем
+проверка журналов изменений и лицензий, и новый `pubspec.lock` — в
+репозиторий. Флаг `--keep-lock` больше не нужен.
 
 В `config/dart_defines.json` замените `"PUSH_WAKE_ANDROID_PRIORITY": "normal"`
 на `"high"` (или удалите строку — с 2.7.10 по умолчанию `high`) и обновите

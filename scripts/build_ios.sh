@@ -8,7 +8,8 @@
 #   scripts/build_ios.sh --team ABCDE12345    запомнить команду разработчика (один раз)
 #   scripts/build_ios.sh --prepare            только подготовить (пакеты, pod install, подпись)
 #                                             — дальше Product → Archive в Xcode
-#   scripts/build_ios.sh --keep-lock          не обновлять версии пакетов (flutter pub get)
+#   scripts/build_ios.sh --upgrade            обновить пакеты (flutter pub upgrade) — только
+#                                             отдельным шагом, не при выпуске (2.7.10)
 #
 # Пакеты — те же версии, что в проверочной сборке на GitHub (flutter pub
 # upgrade): pubspec.lock в архив не входит, а прежний держал старые версии —
@@ -32,10 +33,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 MODE=build
-KEEP_LOCK=0
+# Версии пакетов — из pubspec.lock в git (2.7.10, решение владельца
+# 01.12.2026: «сюрпризы от библиотек»): каждая сборка — те же версии.
+KEEP_LOCK=1
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --keep-lock) KEEP_LOCK=1 ;;
+    --upgrade) KEEP_LOCK=0 ;;
     --check) MODE=check ;;
     --run) MODE=run ;;
     --prepare) MODE=prepare ;;
@@ -164,7 +168,7 @@ if (( ${#tpl[@]} )); then
   echo "    rm ${tpl[*]}"
   exit 1
 fi
-if [[ "$KEEP_LOCK" == 1 ]]; then flutter pub get; else flutter pub upgrade; fi
+if [[ "$KEEP_LOCK" == 1 ]]; then flutter pub get --enforce-lockfile; else flutter pub upgrade; fi
 # Код базы (drift) — всегда заново, под установленную версию drift: файл,
 # сгенерированный другой версией drift_dev, не собирается («Method not found:
 # '$_getPrefetchedDataByColumns'», 29.10.2026 — в архиве лежал файл от drift

@@ -35,6 +35,11 @@ cd "$(dirname "$0")/.."
 MODE=build
 # Версии пакетов — из pubspec.lock в git (2.7.10, решение владельца
 # 01.12.2026: «сюрпризы от библиотек»): каждая сборка — те же версии.
+# flutter pub get, а не --enforce-lockfile (02.12.2026): служебные пакеты
+# Flutter (test_api и т. п.) задаёт сама версия Flutter — 3.50.0 на Mac
+# требовал test_api 0.7.14, а в файле было 0.7.12, и сборка
+# останавливалась. pub get меняет только такие пакеты, остальные — как в
+# файле.
 KEEP_LOCK=1
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -168,7 +173,7 @@ if (( ${#tpl[@]} )); then
   echo "    rm ${tpl[*]}"
   exit 1
 fi
-if [[ "$KEEP_LOCK" == 1 ]]; then flutter pub get --enforce-lockfile; else flutter pub upgrade; fi
+if [[ "$KEEP_LOCK" == 1 ]]; then flutter pub get; else flutter pub upgrade; fi
 # Код базы (drift) — всегда заново, под установленную версию drift: файл,
 # сгенерированный другой версией drift_dev, не собирается («Method not found:
 # '$_getPrefetchedDataByColumns'», 29.10.2026 — в архиве лежал файл от drift

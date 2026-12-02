@@ -97,9 +97,9 @@ __pycache__/
 config/dart_defines.json
 site/
 
-# Код drift (build_runner) и lock-файл: CI создаёт их сам
+# Код drift (build_runner): CI создаёт его сам. pubspec.lock — в git (2.7.10):
+# у всех сборок одни версии пакетов.
 lib/data/database/*.g.dart
-pubspec.lock
 
 # Рабочие копии агентов Claude (git worktree) — только в контейнере сеанса.
 .claude/worktrees/

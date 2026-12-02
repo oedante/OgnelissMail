@@ -9,7 +9,8 @@
 #                                             (DEVICE=<id> — какое устройство)
 #   scripts/build_android.sh --clean          flutter clean перед сборкой
 #   scripts/build_android.sh --test           и тесты перед сборкой
-#   scripts/build_android.sh --keep-lock      не обновлять версии пакетов
+#   scripts/build_android.sh --upgrade        обновить пакеты (flutter pub upgrade) — только
+#                                             отдельным шагом, не при выпуске (2.7.10)
 #   scripts/build_android.sh --skip-analyze   без flutter analyze
 #
 # Пакеты — те же версии, что в проверочной сборке на GitHub (flutter pub
@@ -28,7 +29,8 @@ TARGET=both
 MODE=build
 CLEAN=0
 TEST=0
-KEEP_LOCK=0
+# Версии пакетов — из pubspec.lock в git (2.7.10).
+KEEP_LOCK=1
 ANALYZE=1
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -38,6 +40,7 @@ while [[ $# -gt 0 ]]; do
     --clean) CLEAN=1 ;;
     --test) TEST=1 ;;
     --keep-lock) KEEP_LOCK=1 ;;
+    --upgrade) KEEP_LOCK=0 ;;
     --skip-analyze) ANALYZE=0 ;;
     -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d'; exit 0 ;;
     *) echo "Неизвестный параметр: $1"; exit 2 ;;
@@ -97,10 +100,10 @@ if [[ "$CLEAN" == 1 ]]; then
 fi
 
 if [[ "$KEEP_LOCK" == 1 ]]; then
-  say "Пакеты: flutter pub get (свои версии из pubspec.lock)"
-  flutter pub get
+  say "Пакеты: flutter pub get (версии из pubspec.lock)"
+  flutter pub get --enforce-lockfile
 else
-  say "Пакеты: flutter pub upgrade (те же версии, что в сборке на GitHub)"
+  say "Пакеты: flutter pub upgrade (новые версии — проверьте журналы изменений и лицензии)"
   flutter pub upgrade
 fi
 

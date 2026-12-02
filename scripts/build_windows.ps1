@@ -7,8 +7,8 @@
     1. проверяет Flutter (Dart 3.10+), Visual Studio, режим разработчика, NuGet;
     2. создаёт папку windows\ (если её нет) и правит windows\CMakeLists.txt
        под новые версии MSVC;
-    3. пакеты (flutter pub upgrade — те же версии, что в сборке на GitHub;
-       -KeepLock — свои, flutter pub get) → код БД (build_runner) → иконки;
+    3. пакеты (версии из pubspec.lock — в git и в архиве с 2.7.10; -Upgrade —
+       обновить, не при выпуске) → код БД (build_runner) → иконки;
     4. flutter analyze (отчёт в файл, сборку не останавливает);
     5. flutter build windows (или flutter run -d windows с ключом -Run).
   Весь вывод пишется в build\logs\build_windows_<время>.log — этот файл
@@ -19,7 +19,7 @@
   .\scripts\build_windows.ps1 -Run         # отладочный запуск (горячая перезагрузка)
   .\scripts\build_windows.ps1 -Clean       # flutter clean перед сборкой
   .\scripts\build_windows.ps1 -SkipAnalyze # без flutter analyze (быстрее)
-  .\scripts\build_windows.ps1 -KeepLock    # не обновлять версии пакетов
+  .\scripts\build_windows.ps1 -Upgrade     # обновить версии пакетов (не при выпуске)
 #>
 param(
   [switch]$Run,
@@ -27,6 +27,9 @@ param(
   [switch]$SkipAnalyze,
   [switch]$SkipIcons,
   [switch]$KeepLock,
+  # 2.7.10: версии пакетов — из pubspec.lock в git; -Upgrade — обновить
+  # (только отдельным шагом, не при выпуске).
+  [switch]$Upgrade,
   [ValidateSet('release', 'debug', 'profile')]
   [string]$Mode = 'release'
 )
@@ -234,14 +237,14 @@ Patch-File 'windows\CMakeLists.txt' @{
 }
 
 # ── 4. Зависимости и генерация кода ──────────────────────────────────────────
-# pubspec.lock в архив не входит, а прежний держал старые версии пакетов:
-# 08.11.2026 закреплённый archive 4.5.2 сломал сборку («writeRange isn't
-# defined in a superclass»). По умолчанию — те же версии, что в сборке на GitHub.
-if ($KeepLock) {
-  Step 'Пакеты: flutter pub get (свои версии из pubspec.lock)'
-  Exec 'flutter pub get' { flutter pub get } | Out-Null
+# 08.11.2026 устаревший местный pubspec.lock (archive 4.5.2) сломал сборку
+# («writeRange isn't defined in a superclass»). С 2.7.10 pubspec.lock — в git
+# и приходит с архивом: у всех сборок одни версии.
+if (-not $Upgrade) {
+  Step 'Пакеты: flutter pub get (версии из pubspec.lock)'
+  Exec 'flutter pub get' { flutter pub get --enforce-lockfile } | Out-Null
 } else {
-  Step 'Пакеты: flutter pub upgrade (те же версии, что в сборке на GitHub)'
+  Step 'Пакеты: flutter pub upgrade (новые версии — проверьте журналы изменений и лицензии)'
   Exec 'flutter pub upgrade' { flutter pub upgrade } | Out-Null
 }
 

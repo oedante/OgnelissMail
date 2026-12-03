@@ -89,6 +89,7 @@ object GraphicsMode {
      * у кого он был включён явно, — включить снова можно в «Графике».
      */
     private const val KEY_HCPP_RESET = "hcpp_reset_2711"
+
     private const val ARG_HCPP = "--enable-hcpp-and-surface-control"
 
     /** Чипы, на которых Flutter не включает Vulkan (kBadSocs, Flutter 3.47). */

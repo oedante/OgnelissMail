@@ -39,13 +39,20 @@ const Map<String, int> easCommandCodes = {
 /// вложений через минуту ушло. Похоже на ограничение размера запроса у
 /// шлюза: повтор того же письма не поможет, нужно уменьшить вложения.
 class GatewaySizeRejected implements Exception {
-  /// Размер письма (MIME), байт.
+  /// Размер письма (MIME), байт; у встречи — размер её файлов.
   final int bytes;
-  const GatewaySizeRejected(this.bytes);
+
+  /// Не письмо, а встреча с файлами письма (2.7.11: создание встречи из
+  /// письма — 403 от шлюза, раньше на экране было «Bad state: … HTTP 403»).
+  final bool event;
+  const GatewaySizeRejected(this.bytes, {this.event = false});
 
   @override
-  String toString() => 'EAS SendMail: шлюз организации не пропустил письмо '
-      '${(bytes / 1048576).toStringAsFixed(1)} МБ (HTTP 403, письмо не отправлено)';
+  String toString() => event
+      ? 'EAS Sync/Add: шлюз организации не пропустил встречу с файлами '
+          '${(bytes / 1048576).toStringAsFixed(1)} МБ (HTTP 403, встреча не создана)'
+      : 'EAS SendMail: шлюз организации не пропустил письмо '
+          '${(bytes / 1048576).toStringAsFixed(1)} МБ (HTTP 403, письмо не отправлено)';
 }
 
 /// Шлюз перед Exchange (анти-бот) не пропустил небольшой запрос SendMail:
@@ -2671,6 +2678,11 @@ class EasEngine implements MailEngine {
     }
     final resp = await _easCommand(cfg, 'Sync', WbxmlDocument(root: root), policyKeyHeader: _policyKey ?? '0');
     if (resp == null) {
+      // Шлюз перед Exchange не пропустил большой запрос — дело в файлах:
+      // повтор с ними не поможет, решает человек (2.7.11).
+      if (_lastWasWafBig && attachments.isNotEmpty) {
+        throw GatewaySizeRejected(attachments.fold<int>(0, (s, a) => s + a.bytes.length), event: true);
+      }
       throw StateError('EAS Sync/${serverId == null ? 'Add' : 'Change'} ($dataClass): '
           'нет ответа (HTTP $_lastStatus)');
     }

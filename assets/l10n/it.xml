@@ -4549,4 +4549,12 @@
     <string name="tasksShow">Mostra attività</string>
     <string name="tasksShowDesc">Nel menu e nella barra in basso. Se disattivato, le attività sono nascoste ma non eliminate e restano sincronizzate con le caselle</string>
     <string name="tasksHiddenHint">Attività nascoste — attiva</string>
+    <string name="graphicsHcppCrashOff">Disattivato dopo l’errore del {date}.</string>
+    <string name="graphicsHcppCrashSame">Disattivato dopo l’errore del {date}: non compatibile con la versione attuale di WebView ({version}).</string>
+    <string name="graphicsHcppCrashOther">Disattivato dopo l’errore del {date} con WebView {old}. Ora WebView è alla versione {version}: puoi riprovare.</string>
+    <string name="graphicsHcppCrashRisk">Con questa versione di WebView ({version}) c’è stato un errore il {date}: potrebbe ripetersi.</string>
+    <string name="eventFilesTooBigTitle">Riunione con file non accettata</string>
+    <string name="eventFilesTooBigBody">Il gateway della tua organizzazione davanti al server Exchange non lascia passare una riunione con file così grandi ({size} MB). Creare la riunione senza i file? I file restano nell’email.</string>
+    <string name="eventCreateWithoutFiles">Crea senza file</string>
+    <string name="eventServerNoAnswer">Il server non ha risposto: la riunione non è stata salvata. Controlla la connessione e tocca di nuovo «Salva».</string>
 </resources>

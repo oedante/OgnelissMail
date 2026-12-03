@@ -1889,38 +1889,38 @@
     <plurals name="boardNewN">
         <item quantity="one">{n} nová</item>
         <item quantity="few">{n} nové</item>
-        <item quantity="many">{n} nových</item>
         <item quantity="other">{n} nových</item>
+        <item quantity="many">{n} nových</item>
     </plurals>
     <plurals name="boardNewMailsLabel">
         <item quantity="one">nová zpráva</item>
         <item quantity="few">nové zprávy</item>
-        <item quantity="many">nových zpráv</item>
         <item quantity="other">nových zpráv</item>
+        <item quantity="many">nových zpráv</item>
     </plurals>
     <plurals name="boardEventsN">
         <item quantity="one">{n} událost</item>
         <item quantity="few">{n} události</item>
-        <item quantity="many">{n} událostí</item>
         <item quantity="other">{n} událostí</item>
+        <item quantity="many">{n} událostí</item>
     </plurals>
     <plurals name="boardEventsTodayLabel">
         <item quantity="one">událost dnes</item>
         <item quantity="few">události dnes</item>
-        <item quantity="many">událostí dnes</item>
         <item quantity="other">událostí dnes</item>
+        <item quantity="many">událostí dnes</item>
     </plurals>
     <plurals name="boardTasksN">
         <item quantity="one">{n} úkol</item>
         <item quantity="few">{n} úkoly</item>
-        <item quantity="many">{n} úkolů</item>
         <item quantity="other">{n} úkolů</item>
+        <item quantity="many">{n} úkolů</item>
     </plurals>
     <plurals name="boardTasksUrgentN">
         <item quantity="one">z toho {n} naléhavý</item>
         <item quantity="few">z toho {n} naléhavé</item>
-        <item quantity="many">z toho {n} naléhavých</item>
         <item quantity="other">z toho {n} naléhavých</item>
+        <item quantity="many">z toho {n} naléhavých</item>
     </plurals>
     <string name="calDueAt">Termín {time}</string>
     <string name="calDueToday">Termín dnes</string>
@@ -4582,4 +4582,12 @@
     <string name="tasksShow">Zobrazovat úkoly</string>
     <string name="tasksShowDesc">V nabídce a na dolní liště. Vypnuto: úkoly jsou skryté, ale nemažou se a dál se synchronizují se schránkami</string>
     <string name="tasksHiddenHint">Úkoly jsou skryté — zapnout</string>
+    <string name="graphicsHcppCrashOff">Vypnuto po selhání {date}.</string>
+    <string name="graphicsHcppCrashSame">Vypnuto po selhání {date}: nekompatibilní s aktuální verzí WebView ({version}).</string>
+    <string name="graphicsHcppCrashOther">Vypnuto po selhání {date} s WebView {old}. Nyní je WebView ve verzi {version} – můžete to zkusit znovu.</string>
+    <string name="graphicsHcppCrashRisk">S touto verzí WebView ({version}) došlo {date} k selhání – může se opakovat.</string>
+    <string name="eventFilesTooBigTitle">Schůzka se soubory nebyla přijata</string>
+    <string name="eventFilesTooBigBody">Brána vaší organizace před serverem Exchange nepropustí schůzku s tak velkými soubory ({size} MB). Vytvořit schůzku bez souborů? Soubory zůstanou v e-mailu.</string>
+    <string name="eventCreateWithoutFiles">Vytvořit bez souborů</string>
+    <string name="eventServerNoAnswer">Server neodpověděl – schůzka nebyla uložena. Zkontrolujte připojení a znovu klepněte na „Uložit“.</string>
 </resources>

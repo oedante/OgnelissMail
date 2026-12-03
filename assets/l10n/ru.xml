@@ -4603,4 +4603,12 @@
     <string name="tasksShow">Показывать задачи</string>
     <string name="tasksShowDesc">В меню и на нижней панели. Выключено — задачи скрыты, но не удаляются и синхронизируются с ящиками</string>
     <string name="tasksHiddenHint">Задачи скрыты — включить</string>
+    <string name="graphicsHcppCrashOff">Выключен после сбоя {date}.</string>
+    <string name="graphicsHcppCrashSame">Выключен после сбоя {date}: несовместим с текущей версией WebView ({version}).</string>
+    <string name="graphicsHcppCrashOther">Выключен после сбоя {date} с WebView {old}. Сейчас WebView {version} — можно попробовать снова.</string>
+    <string name="graphicsHcppCrashRisk">С этой версией WebView ({version}) был сбой {date} — может повториться.</string>
+    <string name="eventFilesTooBigTitle">Встреча с файлами не прошла</string>
+    <string name="eventFilesTooBigBody">Шлюз организации перед сервером Exchange не пропускает встречу с файлами такого размера ({size} МБ). Создать встречу без файлов? Файлы останутся в письме.</string>
+    <string name="eventCreateWithoutFiles">Создать без файлов</string>
+    <string name="eventServerNoAnswer">Сервер не ответил — встреча не сохранена. Проверьте связь и нажмите «Сохранить» ещё раз.</string>
 </resources>

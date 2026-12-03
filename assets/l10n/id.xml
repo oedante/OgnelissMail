@@ -4522,4 +4522,12 @@
     <string name="tasksShow">Tampilkan tugas</string>
     <string name="tasksShowDesc">Di menu dan bilah bawah. Jika mati, tugas disembunyikan tetapi tidak dihapus dan tetap disinkronkan dengan kotak surat</string>
     <string name="tasksHiddenHint">Tugas disembunyikan — aktifkan</string>
+    <string name="graphicsHcppCrashOff">Dinonaktifkan setelah kegagalan pada {date}.</string>
+    <string name="graphicsHcppCrashSame">Dinonaktifkan setelah kegagalan pada {date}: tidak kompatibel dengan versi WebView saat ini ({version}).</string>
+    <string name="graphicsHcppCrashOther">Dinonaktifkan setelah kegagalan pada {date} dengan WebView {old}. Sekarang WebView versi {version}, Anda dapat mencoba lagi.</string>
+    <string name="graphicsHcppCrashRisk">Pernah terjadi kegagalan dengan versi WebView ini ({version}) pada {date}; dapat terulang.</string>
+    <string name="eventFilesTooBigTitle">Rapat dengan file tidak diterima</string>
+    <string name="eventFilesTooBigBody">Gateway organisasi Anda di depan server Exchange tidak meloloskan rapat dengan file sebesar ini ({size} MB). Buat rapat tanpa file? File tetap ada di email.</string>
+    <string name="eventCreateWithoutFiles">Buat tanpa file</string>
+    <string name="eventServerNoAnswer">Server tidak merespons, rapat tidak disimpan. Periksa koneksi lalu ketuk “Simpan” lagi.</string>
 </resources>

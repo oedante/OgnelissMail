@@ -4543,4 +4543,12 @@
     <string name="tasksShow">Görevleri göster</string>
     <string name="tasksShowDesc">Menüde ve alt çubukta. Kapalıyken görevler gizlenir ama silinmez ve posta kutularıyla eşitlenmeye devam eder</string>
     <string name="tasksHiddenHint">Görevler gizli — aç</string>
+    <string name="graphicsHcppCrashOff">{date} tarihindeki hatadan sonra kapatıldı.</string>
+    <string name="graphicsHcppCrashSame">{date} tarihindeki hatadan sonra kapatıldı: geçerli WebView sürümüyle ({version}) uyumlu değil.</string>
+    <string name="graphicsHcppCrashOther">{date} tarihinde WebView {old} ile oluşan hatadan sonra kapatıldı. WebView artık {version} sürümünde, yeniden deneyebilirsiniz.</string>
+    <string name="graphicsHcppCrashRisk">Bu WebView sürümüyle ({version}) {date} tarihinde hata oluştu; tekrarlanabilir.</string>
+    <string name="eventFilesTooBigTitle">Dosyalı toplantı kabul edilmedi</string>
+    <string name="eventFilesTooBigBody">Kuruluşunuzun Exchange sunucusunun önündeki ağ geçidi bu boyutta dosyalar ({size} MB) içeren bir toplantıyı geçirmiyor. Toplantı dosyalar olmadan oluşturulsun mu? Dosyalar e-postada kalır.</string>
+    <string name="eventCreateWithoutFiles">Dosyalar olmadan oluştur</string>
+    <string name="eventServerNoAnswer">Sunucu yanıt vermedi, toplantı kaydedilmedi. Bağlantıyı kontrol edip yeniden “Kaydet”e dokunun.</string>
 </resources>

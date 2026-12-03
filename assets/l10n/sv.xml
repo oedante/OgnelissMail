@@ -4549,4 +4549,12 @@
     <string name="tasksShow">Visa uppgifter</string>
     <string name="tasksShowDesc">I menyn och bottenfältet. Av: uppgifter döljs men raderas inte och synkroniseras fortfarande med brevlådorna</string>
     <string name="tasksHiddenHint">Uppgifter dolda — slå på</string>
+    <string name="graphicsHcppCrashOff">Avstängd efter felet {date}.</string>
+    <string name="graphicsHcppCrashSame">Avstängd efter felet {date}: inte kompatibel med den aktuella WebView-versionen ({version}).</string>
+    <string name="graphicsHcppCrashOther">Avstängd efter felet {date} med WebView {old}. WebView är nu version {version}, så du kan försöka igen.</string>
+    <string name="graphicsHcppCrashRisk">Med den här WebView-versionen ({version}) uppstod ett fel {date}; det kan hända igen.</string>
+    <string name="eventFilesTooBigTitle">Mötet med filer accepterades inte</string>
+    <string name="eventFilesTooBigBody">Organisationens gateway framför Exchange-servern släpper inte igenom ett möte med så stora filer ({size} MB). Vill du skapa mötet utan filerna? Filerna finns kvar i mejlet.</string>
+    <string name="eventCreateWithoutFiles">Skapa utan filer</string>
+    <string name="eventServerNoAnswer">Servern svarade inte, så mötet sparades inte. Kontrollera anslutningen och tryck på ”Spara” igen.</string>
 </resources>

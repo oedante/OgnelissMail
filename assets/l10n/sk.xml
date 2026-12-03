@@ -1889,38 +1889,38 @@
     <plurals name="boardNewN">
         <item quantity="one">{n} nová</item>
         <item quantity="few">{n} nové</item>
-        <item quantity="many">{n} nových</item>
         <item quantity="other">{n} nových</item>
+        <item quantity="many">{n} nových</item>
     </plurals>
     <plurals name="boardNewMailsLabel">
         <item quantity="one">nová správa</item>
         <item quantity="few">nové správy</item>
-        <item quantity="many">nových správ</item>
         <item quantity="other">nových správ</item>
+        <item quantity="many">nových správ</item>
     </plurals>
     <plurals name="boardEventsN">
         <item quantity="one">{n} udalosť</item>
         <item quantity="few">{n} udalosti</item>
-        <item quantity="many">{n} udalostí</item>
         <item quantity="other">{n} udalostí</item>
+        <item quantity="many">{n} udalostí</item>
     </plurals>
     <plurals name="boardEventsTodayLabel">
         <item quantity="one">udalosť dnes</item>
         <item quantity="few">udalosti dnes</item>
-        <item quantity="many">udalostí dnes</item>
         <item quantity="other">udalostí dnes</item>
+        <item quantity="many">udalostí dnes</item>
     </plurals>
     <plurals name="boardTasksN">
         <item quantity="one">{n} úloha</item>
         <item quantity="few">{n} úlohy</item>
-        <item quantity="many">{n} úloh</item>
         <item quantity="other">{n} úloh</item>
+        <item quantity="many">{n} úloh</item>
     </plurals>
     <plurals name="boardTasksUrgentN">
         <item quantity="one">z toho {n} naliehavá</item>
         <item quantity="few">z toho {n} naliehavé</item>
-        <item quantity="many">z toho {n} naliehavých</item>
         <item quantity="other">z toho {n} naliehavých</item>
+        <item quantity="many">z toho {n} naliehavých</item>
     </plurals>
     <string name="calDueAt">Termín {time}</string>
     <string name="calDueToday">Termín dnes</string>
@@ -4582,4 +4582,12 @@
     <string name="tasksShow">Zobrazovať úlohy</string>
     <string name="tasksShowDesc">V ponuke a na dolnej lište. Vypnuté: úlohy sú skryté, ale nemažú sa a ďalej sa synchronizujú so schránkami</string>
     <string name="tasksHiddenHint">Úlohy sú skryté — zapnúť</string>
+    <string name="graphicsHcppCrashOff">Vypnuté po zlyhaní {date}.</string>
+    <string name="graphicsHcppCrashSame">Vypnuté po zlyhaní {date}: nie je kompatibilné s aktuálnou verziou WebView ({version}).</string>
+    <string name="graphicsHcppCrashOther">Vypnuté po zlyhaní {date} s WebView {old}. Teraz je WebView vo verzii {version} – môžete to skúsiť znova.</string>
+    <string name="graphicsHcppCrashRisk">S touto verziou WebView ({version}) došlo {date} k zlyhaniu – môže sa zopakovať.</string>
+    <string name="eventFilesTooBigTitle">Stretnutie so súbormi nebolo prijaté</string>
+    <string name="eventFilesTooBigBody">Brána vašej organizácie pred serverom Exchange neprepustí stretnutie s takými veľkými súbormi ({size} MB). Vytvoriť stretnutie bez súborov? Súbory zostanú v e-maile.</string>
+    <string name="eventCreateWithoutFiles">Vytvoriť bez súborov</string>
+    <string name="eventServerNoAnswer">Server neodpovedal – stretnutie sa neuložilo. Skontrolujte pripojenie a znova ťuknite na „Uložiť“.</string>
 </resources>

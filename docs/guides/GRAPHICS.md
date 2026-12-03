@@ -177,6 +177,16 @@ Android 15: «у меня всё в порядке»). Если процесс �
 (`GraphicsMode.HCPP_DEFAULT = false`, однократный сброс `hcpp_reset_2711`).
 Сбой с такой подписью 2.7.11 тоже распознаёт и выключает HCPP сам.
 
+**Версия WebView (2.7.11).** В строке «Графика:» журнала и диагностики —
+версия Android System WebView (`GraphicsMode.webViewVersion`, через
+`InAppWebViewController.getCurrentWebViewPackage` — работает и без окна).
+Сбой HCPP записывает Android (`scanCrashes`), а версию WebView к нему
+привязывает Dart при первом чтении состояния (`GraphicsMode.withWebView`,
+ключи `g_hcpp_crash_at` / `g_hcpp_crash_webview`); сбою больше суток —
+версию не угадываем. Под выключателем HCPP: та же версия — «несовместим с
+текущей версией WebView», другая — «можно попробовать снова», HCPP включили
+снова при той же версии — «может повториться».
+
 **Что проверить на телефоне** (Android 14+, не Huawei):
 
 1. Включить, перезапустить. В диагностике: «Графика: Impeller (Vulkan), …;

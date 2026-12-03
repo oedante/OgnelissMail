@@ -4543,4 +4543,12 @@
     <string name="tasksShow">Feladatok megjelenítése</string>
     <string name="tasksShowDesc">A menüben és az alsó sávban. Kikapcsolva a feladatok rejtve vannak, de nem törlődnek, és továbbra is szinkronizálódnak a postafiókokkal</string>
     <string name="tasksHiddenHint">A feladatok rejtve — bekapcsolás</string>
+    <string name="graphicsHcppCrashOff">Kikapcsolva a hiba után ({date}).</string>
+    <string name="graphicsHcppCrashSame">Kikapcsolva a hiba után ({date}): nem kompatibilis a WebView jelenlegi verziójával ({version}).</string>
+    <string name="graphicsHcppCrashOther">Kikapcsolva a hiba után ({date}), a WebView {old} verziójával. Most a WebView {version} verziójú, újra kipróbálhatja.</string>
+    <string name="graphicsHcppCrashRisk">A WebView ezen verziójával ({version}) hiba történt ({date}), és megismétlődhet.</string>
+    <string name="eventFilesTooBigTitle">A fájlokat tartalmazó értekezlet nem ment át</string>
+    <string name="eventFilesTooBigBody">A szervezete Exchange-kiszolgáló előtti átjárója nem engedi át az ilyen nagy fájlokat ({size} MB) tartalmazó értekezletet. Létrehozza az értekezletet a fájlok nélkül? A fájlok a levélben maradnak.</string>
+    <string name="eventCreateWithoutFiles">Létrehozás fájlok nélkül</string>
+    <string name="eventServerNoAnswer">A kiszolgáló nem válaszolt, az értekezlet nem lett mentve. Ellenőrizze a kapcsolatot, és koppintson ismét a „Mentés” gombra.</string>
 </resources>

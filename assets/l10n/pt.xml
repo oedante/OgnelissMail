@@ -4549,4 +4549,12 @@
     <string name="tasksShow">Mostrar tarefas</string>
     <string name="tasksShowDesc">No menu e na barra inferior. Desativado: as tarefas ficam ocultas, mas não são apagadas e continuam a sincronizar com as caixas</string>
     <string name="tasksHiddenHint">Tarefas ocultas — ativar</string>
+    <string name="graphicsHcppCrashOff">Desativado após a falha de {date}.</string>
+    <string name="graphicsHcppCrashSame">Desativado após a falha de {date}: incompatível com a versão atual do WebView ({version}).</string>
+    <string name="graphicsHcppCrashOther">Desativado após a falha de {date} com o WebView {old}. Agora o WebView está na versão {version}: é possível tentar novamente.</string>
+    <string name="graphicsHcppCrashRisk">Houve uma falha com esta versão do WebView ({version}) em {date}; pode acontecer de novo.</string>
+    <string name="eventFilesTooBigTitle">A reunião com arquivos não foi aceita</string>
+    <string name="eventFilesTooBigBody">O gateway da sua organização antes do servidor Exchange não deixa passar uma reunião com arquivos tão grandes ({size} MB). Criar a reunião sem os arquivos? Os arquivos continuam no e-mail.</string>
+    <string name="eventCreateWithoutFiles">Criar sem arquivos</string>
+    <string name="eventServerNoAnswer">O servidor não respondeu e a reunião não foi salva. Verifique a conexão e toque em “Salvar” novamente.</string>
 </resources>

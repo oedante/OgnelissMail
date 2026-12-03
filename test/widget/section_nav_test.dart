@@ -32,7 +32,9 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         sharedPrefsProvider.overrideWithValue(prefs),
-        totalUnreadCountProvider.overrideWithValue(3),
+        // 42, а не 3: значок календаря показывает число дня — 3 декабря тест
+        // находил два «3» (03.12.2026). Числа дня больше 31 не бывает.
+        totalUnreadCountProvider.overrideWithValue(42),
       ],
       child: MaterialApp.router(
         theme: AppTheme.lightTheme(1.0),
@@ -49,7 +51,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.text('ЭКРАН mail'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget, reason: 'непрочитанные — на «Почте»');
+    expect(find.text('42'), findsOneWidget, reason: 'непрочитанные — на «Почте»');
     expect(find.byKey(const ValueKey('section_assignments')), findsNothing, reason: 'в почте — плитками «Избранного»');
 
     await tester.tap(find.byKey(const ValueKey('section_calendar')));

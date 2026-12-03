@@ -4522,4 +4522,12 @@
     <string name="tasksShow">Hiển thị tác vụ</string>
     <string name="tasksShowDesc">Trong menu và thanh dưới cùng. Khi tắt, tác vụ bị ẩn nhưng không bị xóa và vẫn đồng bộ với hộp thư</string>
     <string name="tasksHiddenHint">Tác vụ bị ẩn — bật</string>
+    <string name="graphicsHcppCrashOff">Đã tắt sau lỗi ngày {date}.</string>
+    <string name="graphicsHcppCrashSame">Đã tắt sau lỗi ngày {date}: không tương thích với phiên bản WebView hiện tại ({version}).</string>
+    <string name="graphicsHcppCrashOther">Đã tắt sau lỗi ngày {date} với WebView {old}. WebView hiện là phiên bản {version}, bạn có thể thử lại.</string>
+    <string name="graphicsHcppCrashRisk">Phiên bản WebView này ({version}) đã gặp lỗi ngày {date}; lỗi có thể lặp lại.</string>
+    <string name="eventFilesTooBigTitle">Cuộc họp có tệp không được chấp nhận</string>
+    <string name="eventFilesTooBigBody">Cổng của tổ chức bạn trước máy chủ Exchange không cho qua cuộc họp có tệp lớn như vậy ({size} MB). Tạo cuộc họp không kèm tệp? Các tệp vẫn còn trong email.</string>
+    <string name="eventCreateWithoutFiles">Tạo không kèm tệp</string>
+    <string name="eventServerNoAnswer">Máy chủ không phản hồi nên cuộc họp chưa được lưu. Hãy kiểm tra kết nối và nhấn “Lưu” lại.</string>
 </resources>

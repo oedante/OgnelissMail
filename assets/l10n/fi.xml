@@ -4549,4 +4549,12 @@
     <string name="tasksShow">Näytä tehtävät</string>
     <string name="tasksShowDesc">Valikossa ja alapalkissa. Pois päältä: tehtävät piilotetaan, mutta niitä ei poisteta ja ne synkronoidaan edelleen postilaatikoiden kanssa</string>
     <string name="tasksHiddenHint">Tehtävät piilotettu — ota käyttöön</string>
+    <string name="graphicsHcppCrashOff">Poistettu käytöstä vian jälkeen {date}.</string>
+    <string name="graphicsHcppCrashSame">Poistettu käytöstä vian jälkeen {date}: ei yhteensopiva nykyisen WebView-version ({version}) kanssa.</string>
+    <string name="graphicsHcppCrashOther">Poistettu käytöstä vian jälkeen {date} WebView-versiolla {old}. Nyt WebView on versio {version}, joten voit kokeilla uudelleen.</string>
+    <string name="graphicsHcppCrashRisk">Tällä WebView-versiolla ({version}) tapahtui vika {date}; se voi toistua.</string>
+    <string name="eventFilesTooBigTitle">Tiedostoja sisältävää kokousta ei hyväksytty</string>
+    <string name="eventFilesTooBigBody">Organisaatiosi yhdyskäytävä Exchange-palvelimen edessä ei päästä läpi kokousta, jossa on näin suuria tiedostoja ({size} Mt). Luodaanko kokous ilman tiedostoja? Tiedostot jäävät sähköpostiin.</string>
+    <string name="eventCreateWithoutFiles">Luo ilman tiedostoja</string>
+    <string name="eventServerNoAnswer">Palvelin ei vastannut, joten kokousta ei tallennettu. Tarkista yhteys ja napauta ”Tallenna” uudelleen.</string>
 </resources>

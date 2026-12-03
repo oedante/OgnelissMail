@@ -4652,4 +4652,12 @@
     <string name="tasksShow">إظهار المهام</string>
     <string name="tasksShowDesc">في القائمة والشريط السفلي. عند الإيقاف تُخفى المهام لكنها لا تُحذف وتستمر مزامنتها مع صناديق البريد</string>
     <string name="tasksHiddenHint">المهام مخفية — تشغيل</string>
+    <string name="graphicsHcppCrashOff">أُوقف بعد عطل {date}.</string>
+    <string name="graphicsHcppCrashSame">أُوقف بعد عطل {date}: غير متوافق مع إصدار WebView الحالي ({version}).</string>
+    <string name="graphicsHcppCrashOther">أُوقف بعد عطل {date} مع WebView {old}. إصدار WebView الآن {version}، ويمكنك المحاولة مرة أخرى.</string>
+    <string name="graphicsHcppCrashRisk">حدث عطل مع إصدار WebView هذا ({version}) في {date}، وقد يتكرر.</string>
+    <string name="eventFilesTooBigTitle">لم يُقبل الاجتماع مع الملفات</string>
+    <string name="eventFilesTooBigBody">بوابة مؤسستك أمام خادم Exchange لا تسمح بمرور اجتماع بملفات بهذا الحجم ({size} ميغابايت). هل تريد إنشاء الاجتماع دون الملفات؟ ستبقى الملفات في الرسالة.</string>
+    <string name="eventCreateWithoutFiles">إنشاء دون ملفات</string>
+    <string name="eventServerNoAnswer">لم يستجب الخادم، ولم يُحفظ الاجتماع. تحقق من الاتصال ثم اضغط «حفظ» مرة أخرى.</string>
 </resources>

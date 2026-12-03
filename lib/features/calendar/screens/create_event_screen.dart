@@ -20,6 +20,7 @@ import '../../../core/theme/tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:mail_engine/mail_engine.dart' as me show GatewaySizeRejected;
 import 'package:uuid/uuid.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -1335,7 +1336,31 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
           if (go != true) return; // встреча не создана; можно повторить «Сохранить»
         }
         final files = collected.files;
-        final r = await ref.read(mailEngineServiceProvider).createEvent(account, event, attachments: files);
+        ({bool created, String? id}) r;
+        try {
+          r = await ref.read(mailEngineServiceProvider).createEvent(account, event, attachments: files);
+        } on me.GatewaySizeRejected catch (e) {
+          // Шлюз перед Exchange не пропускает встречу с такими файлами
+          // (2.7.12; раньше на экране было «Ошибка: Bad state: … HTTP 403»).
+          // Повтор с ними не поможет — спрашиваем, создать ли без файлов.
+          AppLogger.warning('createEvent: $e');
+          if (!mounted) return;
+          final go = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              icon: const Icon(AppIcons.warning),
+              title: Text(l10n.tr('eventFilesTooBigTitle')),
+              content: Text(l10n.tr('eventFilesTooBigBody')
+                  .replaceAll('{size}', (e.bytes / 1048576).toStringAsFixed(1))),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tr('cancel'))),
+                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('eventCreateWithoutFiles'))),
+              ],
+            ),
+          );
+          if (go != true) return; // встреча не создана; можно повторить «Сохранить»
+          r = await ref.read(mailEngineServiceProvider).createEvent(account, event);
+        }
         serverCreated = r.created;
         if (r.id != null) {
           localId = r.id!;
@@ -1507,14 +1532,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
 
   /// Понятный текст отказа сервера вместо «Bad state: EAS Sync (Calendar)
   /// элемент: Status=6» (1.6.4). Код остаётся в журнале.
-  String _saveErrorText(Object e, AppLocalizations l10n) {
-    final code = RegExp(r'элемент: Status=(\d+)').firstMatch('$e')?.group(1);
-    if (code != null) {
-      AppLogger.warning('Встреча: сервер отверг, Status=$code ($e)');
-      return l10n.tr('eventRejectedByServer').replaceAll('{code}', code);
-    }
-    return '${l10n.tr('error')}: $e';
-  }
+  String _saveErrorText(Object e, AppLocalizations l10n) => eventSaveErrorText(e, l10n);
 
   String _recurrenceLabel(RecurrenceType type, AppLocalizations l10n) {
     switch (type) {
@@ -1545,4 +1563,20 @@ DateTime nextHalfHour(DateTime t) {
   if (m == 0) return base;
   if (m <= 30) return base.add(const Duration(minutes: 30));
   return base.add(const Duration(hours: 1));
+}
+
+/// Текст ошибки сохранения встречи для человека (экран и тесты).
+String eventSaveErrorText(Object e, AppLocalizations l10n) {
+  final code = RegExp(r'элемент: Status=(\d+)').firstMatch('$e')?.group(1);
+  if (code != null) {
+    AppLogger.warning('Встреча: сервер отверг, Status=$code ($e)');
+    return l10n.tr('eventRejectedByServer').replaceAll('{code}', code);
+  }
+  // Сервер или шлюз не ответил (2.7.12: было «Ошибка: Bad state: EAS
+  // Sync/Add (Calendar): нет ответа (HTTP 403)»). Подробности — в журнал.
+  if (RegExp(r'нет ответа \(HTTP \d+\)').hasMatch('$e')) {
+    AppLogger.warning('Встреча не сохранена: $e');
+    return l10n.tr('eventServerNoAnswer');
+  }
+  return '${l10n.tr('error')}: $e';
 }

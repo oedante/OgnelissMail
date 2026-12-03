@@ -66,6 +66,27 @@ class _GraphicsItemState extends State<GraphicsItem> {
     return b.toString();
   }
 
+  /// Под выключателем HCPP (2.7.12): после сбоя — когда и с какой версией
+  /// WebView; та же версия стоит и сейчас — «несовместим», WebView
+  /// обновился — «можно попробовать снова». null — сбоя не было.
+  static String? hcppCrashNote(BuildContext context, GraphicsState s) {
+    final at = s.hcppCrashAt;
+    if (at == null) return null;
+    final l10n = AppLocalizations.of(context);
+    final date = AppDateFormat.date(context, at);
+    final old = s.hcppCrashWebView;
+    final now = s.webView;
+    String t(String key) => l10n
+        .tr(key)
+        .replaceAll('{date}', date)
+        .replaceAll('{old}', old ?? '')
+        .replaceAll('{version}', now ?? old ?? '');
+    if (s.hcpp) return s.hcppCrashSameWebView ? t('graphicsHcppCrashRisk') : null;
+    if (old == null) return t('graphicsHcppCrashOff');
+    if (s.hcppCrashSameWebView || now == null) return t('graphicsHcppCrashSame');
+    return t('graphicsHcppCrashOther');
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = _s;
@@ -149,11 +170,19 @@ class _GraphicsDialogState extends State<GraphicsDialog> {
                 value: _s.hcpp,
                 onChanged: _hcpp,
                 title: Text(l10n.tr('graphicsHcppTitle')),
-                subtitle: Text(l10n.tr('graphicsHcppDesc')),
+                subtitle: Text([
+                  l10n.tr('graphicsHcppDesc'),
+                  ?_GraphicsItemState.hcppCrashNote(context, _s),
+                ].join('\n')),
               ),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
-              child: Text(_GraphicsItemState.subtitle(context, _s), style: theme.textTheme.bodySmall),
+              child: Text(
+                  [
+                    _GraphicsItemState.subtitle(context, _s),
+                    if (_s.webView != null) 'WebView ${_s.webView}',
+                  ].join('\n'),
+                  style: theme.textTheme.bodySmall),
             ),
           ],
         ),

@@ -4574,4 +4574,12 @@
     <string name="tasksShow">הצגת משימות</string>
     <string name="tasksShowDesc">בתפריט ובסרגל התחתון. כשכבוי, המשימות מוסתרות אך לא נמחקות וממשיכות להסתנכרן עם תיבות הדואר</string>
     <string name="tasksHiddenHint">המשימות מוסתרות — הפעלה</string>
+    <string name="graphicsHcppCrashOff">כובה אחרי התקלה ב־{date}.</string>
+    <string name="graphicsHcppCrashSame">כובה אחרי התקלה ב־{date}: לא תואם לגרסת WebView הנוכחית ({version}).</string>
+    <string name="graphicsHcppCrashOther">כובה אחרי התקלה ב־{date} עם WebView {old}. כעת גרסת WebView היא {version}, אפשר לנסות שוב.</string>
+    <string name="graphicsHcppCrashRisk">עם גרסת WebView זו ({version}) הייתה תקלה ב־{date}, והיא עלולה לחזור.</string>
+    <string name="eventFilesTooBigTitle">הפגישה עם הקבצים לא התקבלה</string>
+    <string name="eventFilesTooBigBody">השער של הארגון שלך לפני שרת Exchange לא מעביר פגישה עם קבצים בגודל כזה ({size} MB). ליצור את הפגישה בלי הקבצים? הקבצים יישארו בהודעה.</string>
+    <string name="eventCreateWithoutFiles">יצירה בלי קבצים</string>
+    <string name="eventServerNoAnswer">השרת לא הגיב, והפגישה לא נשמרה. בדקו את החיבור והקישו שוב על „שמירה“.</string>
 </resources>

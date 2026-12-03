@@ -4549,4 +4549,12 @@
     <string name="tasksShow">Vis oppgaver</string>
     <string name="tasksShowDesc">I menyen og bunnlinjen. Av: oppgaver skjules, men slettes ikke og synkroniseres fortsatt med postkassene</string>
     <string name="tasksHiddenHint">Oppgaver er skjult — slå på</string>
+    <string name="graphicsHcppCrashOff">Slått av etter feilen {date}.</string>
+    <string name="graphicsHcppCrashSame">Slått av etter feilen {date}: ikke kompatibel med gjeldende WebView-versjon ({version}).</string>
+    <string name="graphicsHcppCrashOther">Slått av etter feilen {date} med WebView {old}. WebView er nå versjon {version}, så du kan prøve igjen.</string>
+    <string name="graphicsHcppCrashRisk">Med denne WebView-versjonen ({version}) oppstod det en feil {date}; den kan skje igjen.</string>
+    <string name="eventFilesTooBigTitle">Møtet med filer ble ikke godtatt</string>
+    <string name="eventFilesTooBigBody">Organisasjonens gateway foran Exchange-serveren slipper ikke gjennom et møte med så store filer ({size} MB). Vil du opprette møtet uten filene? Filene blir liggende i e-posten.</string>
+    <string name="eventCreateWithoutFiles">Opprett uten filer</string>
+    <string name="eventServerNoAnswer">Serveren svarte ikke, så møtet ble ikke lagret. Sjekk tilkoblingen og trykk på «Lagre» igjen.</string>
 </resources>

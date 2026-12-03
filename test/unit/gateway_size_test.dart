@@ -84,6 +84,40 @@ void main() {
     expect(EasEngine.wafPauseMinutesLeft(_server), 0, reason: 'отказ по размеру — не блокировка адреса');
   });
 
+  // 2.7.12: встреча из письма с файлами (ActiveSync 16) — тот же шлюз
+  // отвечает 403 на большой Sync/Add. Раньше на экране было «Ошибка: Bad
+  // state: EAS Sync/Add (Calendar): нет ответа (HTTP 403)»; теперь —
+  // GatewaySizeRejected(event: true), и экран спрашивает «Создать без файлов?».
+  test('встреча с файлами, 403 от шлюза — GatewaySizeRejected(event), не «нет ответа»', () async {
+    EasEngine.loadSession = (email) {
+      if (email != _email) return null;
+      final m = jsonDecode(_session()) as Map<String, dynamic>;
+      return jsonEncode({...m, 'proto': '16.1', 'versions': ['16.1']});
+    };
+    final eng = EasEngine(httpClient: MockClient((req) async {
+      if (req.url.toString().contains('Cmd=Sync')) {
+        return http.Response(_gatewayPage, 403, headers: {'content-type': 'text/html'});
+      }
+      return http.Response('', 200);
+    }));
+    expect((await eng.connect(_cfg())).success, isTrue);
+    eng.restorePimSyncKey('cal', '5');
+    Object? error;
+    try {
+      await eng.upsertPim('cal',
+          dataClass: 'Calendar',
+          fields: const {'Subject': 'Планёрка', 'StartTime': '20261204T070000Z', 'EndTime': '20261204T080000Z'},
+          attachments: [(name: 'plan.pdf', contentType: 'application/pdf', bytes: Uint8List(400 * 1024))]);
+    } catch (e) {
+      error = e;
+    }
+    expect(error, isA<GatewaySizeRejected>());
+    expect((error as GatewaySizeRejected).event, isTrue);
+    expect(error.bytes, 400 * 1024);
+    expect(error.toString(), contains('встречу с файлами'));
+    expect(EasEngine.wafPauseMinutesLeft(_server), 0);
+  });
+
   // Журнал 18.11.2026 (vivo, 2.5.3): после смены сети (VPN) шлюз отвечал
   // 403 на всё, письмо 1 КБ не ушло пять раз; после следующей смены сети
   // ушло. Небольшой SendMail + 403 от шлюза — GatewayBlocked (дело в сети, не

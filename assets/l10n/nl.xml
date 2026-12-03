@@ -4549,4 +4549,12 @@
     <string name="tasksShow">Taken tonen</string>
     <string name="tasksShowDesc">In het menu en de onderbalk. Uit: taken zijn verborgen, maar worden niet verwijderd en blijven synchroniseren met de mailboxen</string>
     <string name="tasksHiddenHint">Taken verborgen — inschakelen</string>
+    <string name="graphicsHcppCrashOff">Uitgeschakeld na de storing van {date}.</string>
+    <string name="graphicsHcppCrashSame">Uitgeschakeld na de storing van {date}: niet compatibel met de huidige WebView-versie ({version}).</string>
+    <string name="graphicsHcppCrashOther">Uitgeschakeld na de storing van {date} met WebView {old}. WebView is nu versie {version}, u kunt het opnieuw proberen.</string>
+    <string name="graphicsHcppCrashRisk">Met deze WebView-versie ({version}) was er op {date} een storing; die kan zich herhalen.</string>
+    <string name="eventFilesTooBigTitle">Vergadering met bestanden niet geaccepteerd</string>
+    <string name="eventFilesTooBigBody">De gateway van uw organisatie vóór de Exchange-server laat geen vergadering met zulke grote bestanden ({size} MB) door. De vergadering zonder de bestanden maken? De bestanden blijven in de e-mail.</string>
+    <string name="eventCreateWithoutFiles">Maken zonder bestanden</string>
+    <string name="eventServerNoAnswer">De server reageerde niet, de vergadering is niet opgeslagen. Controleer de verbinding en tik opnieuw op ‘Opslaan’.</string>
 </resources>

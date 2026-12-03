@@ -4549,4 +4549,12 @@
     <string name="tasksShow">Vis opgaver</string>
     <string name="tasksShowDesc">I menuen og bundlinjen. Slået fra: opgaver skjules, men slettes ikke og synkroniseres fortsat med postkasserne</string>
     <string name="tasksHiddenHint">Opgaver er skjult — slå til</string>
+    <string name="graphicsHcppCrashOff">Slået fra efter fejlen {date}.</string>
+    <string name="graphicsHcppCrashSame">Slået fra efter fejlen {date}: ikke kompatibel med den aktuelle WebView-version ({version}).</string>
+    <string name="graphicsHcppCrashOther">Slået fra efter fejlen {date} med WebView {old}. WebView er nu version {version}, så du kan prøve igen.</string>
+    <string name="graphicsHcppCrashRisk">Med denne WebView-version ({version}) opstod der en fejl {date}; den kan ske igen.</string>
+    <string name="eventFilesTooBigTitle">Mødet med filer blev ikke accepteret</string>
+    <string name="eventFilesTooBigBody">Din organisations gateway foran Exchange-serveren lukker ikke et møde med så store filer ({size} MB) igennem. Vil du oprette mødet uden filerne? Filerne bliver i mailen.</string>
+    <string name="eventCreateWithoutFiles">Opret uden filer</string>
+    <string name="eventServerNoAnswer">Serveren svarede ikke, så mødet blev ikke gemt. Tjek forbindelsen, og tryk på »Gem« igen.</string>
 </resources>

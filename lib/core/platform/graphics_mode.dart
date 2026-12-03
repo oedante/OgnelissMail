@@ -13,8 +13,12 @@
 
 import 'dart:io';
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart' show InAppWebViewController;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../logging/app_logger.dart';
 
@@ -64,6 +68,14 @@ class GraphicsState {
   /// HCPP выключился сам после падения в встраивании окон.
   final DateTime? hcppCrashAt;
 
+  /// Версия Android System WebView сейчас («160.0.8195.6»; не стандартный
+  /// пакет — с его именем в скобках). null — неизвестна или не Android.
+  final String? webView;
+
+  /// Версия WebView, с которой упал HCPP (2.7.12: падение с HCPP вызывала
+  /// бета WebView 160, с заводской 137 работал). null — неизвестна.
+  final String? hcppCrashWebView;
+
   /// Mac: процессор — intel | arm (для «Автоматически»); null — не Mac.
   final String? cpu;
 
@@ -83,6 +95,8 @@ class GraphicsState {
     this.hcppNext = false,
     this.hcppSupported = false,
     this.hcppCrashAt,
+    this.webView,
+    this.hcppCrashWebView,
     this.cpu,
   });
 
@@ -109,9 +123,20 @@ class GraphicsState {
       hcppCrashAt: ((m['hcppCrashAt'] as num?)?.toInt() ?? 0) > 0
           ? DateTime.fromMillisecondsSinceEpoch((m['hcppCrashAt'] as num).toInt())
           : null,
+      webView: _text(m['webView']),
+      hcppCrashWebView: _text(m['hcppCrashWebView']),
       cpu: m['cpu'] as String?,
     );
   }
+
+  static String? _text(Object? v) {
+    final t = (v as String?)?.trim();
+    return t == null || t.isEmpty ? null : t;
+  }
+
+  /// HCPP падал с той же версией WebView, что стоит сейчас.
+  bool get hcppCrashSameWebView =>
+      hcppCrashAt != null && hcppCrashWebView != null && hcppCrashWebView == webView;
 
   /// Нужен перезапуск, чтобы выбор вступил в силу.
   bool get restartNeeded => next != active || hcppNext != hcppActive;
@@ -134,9 +159,11 @@ class GraphicsState {
     if (hcppActive) b.write('; встроенные окна — HCPP');
     if (!hcpp && hcppCrashAt != null) {
       b.write('; HCPP выключен после сбоя ${hcppCrashAt!.toIso8601String().substring(0, 16)}');
+      if (hcppCrashWebView != null) b.write(' (WebView $hcppCrashWebView)');
     }
     if (next != active) b.write('; после перезапуска — ${next == 'skia' ? 'Skia' : 'Impeller'}');
     if (hcppNext != hcppActive) b.write('; после перезапуска HCPP ${hcppNext ? 'включится' : 'выключится'}');
+    if (webView != null) b.write('; WebView $webView');
     return b.toString();
   }
 
@@ -161,11 +188,70 @@ class GraphicsMode {
     if (!supported) return null;
     try {
       final m = await _ch.invokeMethod<Map<Object?, Object?>>('state');
-      return m == null ? null : GraphicsState.fromMap(m);
+      return m == null ? null : GraphicsState.fromMap(await withWebView(m));
     } catch (e) {
       AppLogger.debug('Графика: $e');
       return null;
     }
+  }
+
+  static String? _webView;
+
+  /// Версия Android System WebView (2.7.12): «160.0.8195.6»; пакет не
+  /// стандартный (Beta, Dev, Chrome) — с именем в скобках. Без окна
+  /// тоже отвечает (контекст приложения). Обновление WebView завершает
+  /// процесс — версия за время его жизни не меняется.
+  static Future<String?> webViewVersion() async {
+    if (kIsWeb || !Platform.isAndroid) return null;
+    if (_webView != null) return _webView;
+    try {
+      final p = await InAppWebViewController.getCurrentWebViewPackage().timeout(const Duration(seconds: 3));
+      final v = p?.versionName?.trim() ?? '';
+      if (v.isEmpty) return null;
+      final pkg = p?.packageName ?? '';
+      return _webView = pkg.isEmpty || pkg == 'com.google.android.webview' ? v : '$v ($pkg)';
+    } catch (e) {
+      AppLogger.debug('WebView: версия неизвестна: $e');
+      return null;
+    }
+  }
+
+  static const _kCrashAt = 'g_hcpp_crash_at';
+  static const _kCrashWebView = 'g_hcpp_crash_webview';
+
+  /// Состояние из Android + версия WebView и версия, с которой упал HCPP.
+  /// Сбой HCPP записывает Android (GraphicsMode.scanCrashes) при следующем
+  /// запуске — версию WebView к нему привязываем здесь, при первом чтении.
+  /// Сбой старше суток при первом чтении — версию не угадываем (WebView
+  /// могли обновить или откатить).
+  @visibleForTesting
+  static Future<Map<Object?, Object?>> withWebView(Map<Object?, Object?> m,
+      {Future<String?> Function()? version, DateTime? now}) async {
+    if (version == null && (kIsWeb || !Platform.isAndroid)) return m;
+    final out = Map<Object?, Object?>.of(m);
+    final wv = await (version ?? webViewVersion)();
+    if (wv != null) out['webView'] = wv;
+    final at = (m['hcppCrashAt'] as num?)?.toInt() ?? 0;
+    if (at <= 0) return out;
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (p.getInt(_kCrashAt) != at) {
+        final fresh = (now ?? DateTime.now()).millisecondsSinceEpoch - at < const Duration(days: 1).inMilliseconds;
+        if (wv == null && fresh) return out; // версию узнаем при следующем чтении
+        await p.setInt(_kCrashAt, at);
+        if (fresh) {
+          await p.setString(_kCrashWebView, wv!);
+          AppLogger.info('Графика: сбой HCPP — WebView $wv');
+        } else {
+          await p.remove(_kCrashWebView);
+        }
+      }
+      final crashWv = p.getString(_kCrashWebView);
+      if (crashWv != null) out['hcppCrashWebView'] = crashWv;
+    } catch (e) {
+      AppLogger.debug('Графика: версия WebView при сбое HCPP: $e');
+    }
+    return out;
   }
 
   static Future<GraphicsState?> setMode(String mode) async {
@@ -173,7 +259,7 @@ class GraphicsMode {
     try {
       final m = await _ch.invokeMethod<Map<Object?, Object?>>('setMode', mode);
       AppLogger.info('Графика: выбрано «$mode»');
-      return m == null ? null : GraphicsState.fromMap(m);
+      return m == null ? null : GraphicsState.fromMap(await withWebView(m));
     } catch (e) {
       AppLogger.warning('Графика: не сохранено: $e');
       return null;
@@ -186,7 +272,7 @@ class GraphicsMode {
     try {
       final m = await _ch.invokeMethod<Map<Object?, Object?>>('setHcpp', on);
       AppLogger.info('Графика: HCPP ${on ? 'включён' : 'выключен'}');
-      return m == null ? null : GraphicsState.fromMap(m);
+      return m == null ? null : GraphicsState.fromMap(await withWebView(m));
     } catch (e) {
       AppLogger.warning('Графика: HCPP не сохранён: $e');
       return null;

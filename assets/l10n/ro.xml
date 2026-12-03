@@ -4576,4 +4576,12 @@
     <string name="tasksShow">Afișează activitățile</string>
     <string name="tasksShowDesc">În meniu și în bara de jos. Dezactivat: activitățile sunt ascunse, dar nu se șterg și se sincronizează în continuare cu căsuțele</string>
     <string name="tasksHiddenHint">Activități ascunse — activează</string>
+    <string name="graphicsHcppCrashOff">Dezactivat după eroarea din {date}.</string>
+    <string name="graphicsHcppCrashSame">Dezactivat după eroarea din {date}: incompatibil cu versiunea actuală WebView ({version}).</string>
+    <string name="graphicsHcppCrashOther">Dezactivat după eroarea din {date} cu WebView {old}. Acum WebView are versiunea {version}, puteți încerca din nou.</string>
+    <string name="graphicsHcppCrashRisk">Cu această versiune WebView ({version}) a apărut o eroare pe {date}; se poate repeta.</string>
+    <string name="eventFilesTooBigTitle">Întâlnirea cu fișiere nu a fost acceptată</string>
+    <string name="eventFilesTooBigBody">Gateway-ul organizației dvs. din fața serverului Exchange nu lasă să treacă o întâlnire cu fișiere atât de mari ({size} MB). Creați întâlnirea fără fișiere? Fișierele rămân în e-mail.</string>
+    <string name="eventCreateWithoutFiles">Creați fără fișiere</string>
+    <string name="eventServerNoAnswer">Serverul nu a răspuns, iar întâlnirea nu a fost salvată. Verificați conexiunea și atingeți din nou „Salvați”.</string>
 </resources>

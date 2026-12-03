@@ -4522,4 +4522,12 @@
     <string name="tasksShow">작업 표시</string>
     <string name="tasksShowDesc">메뉴와 하단 막대에 표시합니다. 끄면 작업이 숨겨지지만 삭제되지 않고 사서함과 계속 동기화됩니다</string>
     <string name="tasksHiddenHint">작업이 숨겨짐 — 켜기</string>
+    <string name="graphicsHcppCrashOff">{date} 오류 이후 꺼졌습니다.</string>
+    <string name="graphicsHcppCrashSame">{date} 오류 이후 꺼졌습니다: 현재 WebView 버전({version})과 호환되지 않습니다.</string>
+    <string name="graphicsHcppCrashOther">{date}에 WebView {old}에서 오류가 발생해 꺼졌습니다. 현재 WebView는 {version} 버전이므로 다시 시도할 수 있습니다.</string>
+    <string name="graphicsHcppCrashRisk">이 WebView 버전({version})에서 {date}에 오류가 발생했습니다. 다시 발생할 수 있습니다.</string>
+    <string name="eventFilesTooBigTitle">파일이 포함된 회의가 거부되었습니다</string>
+    <string name="eventFilesTooBigBody">Exchange 서버 앞에 있는 조직의 게이트웨이가 이 크기의 파일({size} MB)이 포함된 회의를 통과시키지 않습니다. 파일 없이 회의를 만들까요? 파일은 메일에 남아 있습니다.</string>
+    <string name="eventCreateWithoutFiles">파일 없이 만들기</string>
+    <string name="eventServerNoAnswer">서버가 응답하지 않아 회의가 저장되지 않았습니다. 연결을 확인하고 “저장”을 다시 탭하세요.</string>
 </resources>

@@ -4522,4 +4522,12 @@
     <string name="tasksShow">显示任务</string>
     <string name="tasksShowDesc">显示在菜单和底部栏中。关闭后任务会隐藏，但不会删除，并继续与邮箱同步</string>
     <string name="tasksHiddenHint">任务已隐藏 — 开启</string>
+    <string name="graphicsHcppCrashOff">{date} 故障后已关闭。</string>
+    <string name="graphicsHcppCrashSame">{date} 故障后已关闭：与当前 WebView 版本（{version}）不兼容。</string>
+    <string name="graphicsHcppCrashOther">{date} 在 WebView {old} 下发生故障后已关闭。当前 WebView 为 {version}，可以再试一次。</string>
+    <string name="graphicsHcppCrashRisk">此 WebView 版本（{version}）曾于 {date} 发生故障，可能再次发生。</string>
+    <string name="eventFilesTooBigTitle">带文件的会议未被接受</string>
+    <string name="eventFilesTooBigBody">您组织在 Exchange 服务器前的网关不允许通过带有这么大文件（{size} MB）的会议。要创建不带文件的会议吗？文件仍保留在邮件中。</string>
+    <string name="eventCreateWithoutFiles">不带文件创建</string>
+    <string name="eventServerNoAnswer">服务器没有响应，会议未保存。请检查网络连接，然后再次点按“保存”。</string>
 </resources>

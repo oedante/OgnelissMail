@@ -4549,4 +4549,12 @@
     <string name="tasksShow">Aufgaben anzeigen</string>
     <string name="tasksShowDesc">Im Menü und in der unteren Leiste. Aus: Aufgaben sind ausgeblendet, werden aber nicht gelöscht und weiter mit den Postfächern synchronisiert</string>
     <string name="tasksHiddenHint">Aufgaben ausgeblendet – einschalten</string>
+    <string name="graphicsHcppCrashOff">Nach dem Fehler am {date} ausgeschaltet.</string>
+    <string name="graphicsHcppCrashSame">Nach dem Fehler am {date} ausgeschaltet: nicht kompatibel mit der aktuellen WebView-Version ({version}).</string>
+    <string name="graphicsHcppCrashOther">Nach dem Fehler am {date} mit WebView {old} ausgeschaltet. Jetzt ist WebView {version} installiert – Sie können es erneut versuchen.</string>
+    <string name="graphicsHcppCrashRisk">Mit dieser WebView-Version ({version}) gab es am {date} einen Fehler – er kann sich wiederholen.</string>
+    <string name="eventFilesTooBigTitle">Termin mit Dateien nicht angenommen</string>
+    <string name="eventFilesTooBigBody">Das Gateway Ihrer Organisation vor dem Exchange-Server lässt einen Termin mit so großen Dateien ({size} MB) nicht durch. Termin ohne die Dateien erstellen? Die Dateien bleiben in der E-Mail.</string>
+    <string name="eventCreateWithoutFiles">Ohne Dateien erstellen</string>
+    <string name="eventServerNoAnswer">Der Server hat nicht geantwortet – der Termin wurde nicht gespeichert. Prüfen Sie die Verbindung und tippen Sie erneut auf „Speichern“.</string>
 </resources>

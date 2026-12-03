@@ -4548,4 +4548,12 @@
     <string name="tasksShow">कार्य दिखाएँ</string>
     <string name="tasksShowDesc">मेनू और नीचे की पट्टी में। बंद होने पर कार्य छिप जाते हैं, पर हटते नहीं और मेलबॉक्स के साथ सिंक होते रहते हैं</string>
     <string name="tasksHiddenHint">कार्य छिपे हैं — चालू करें</string>
+    <string name="graphicsHcppCrashOff">{date} की गड़बड़ी के बाद बंद किया गया।</string>
+    <string name="graphicsHcppCrashSame">{date} की गड़बड़ी के बाद बंद किया गया: मौजूदा WebView संस्करण ({version}) के साथ संगत नहीं है।</string>
+    <string name="graphicsHcppCrashOther">{date} को WebView {old} के साथ गड़बड़ी के बाद बंद किया गया। अब WebView का संस्करण {version} है, आप फिर से आज़मा सकते हैं।</string>
+    <string name="graphicsHcppCrashRisk">इस WebView संस्करण ({version}) के साथ {date} को गड़बड़ी हुई थी; यह दोबारा हो सकती है।</string>
+    <string name="eventFilesTooBigTitle">फ़ाइलों वाली मीटिंग स्वीकार नहीं हुई</string>
+    <string name="eventFilesTooBigBody">Exchange सर्वर के आगे लगा आपके संगठन का गेटवे इतनी बड़ी फ़ाइलों ({size} MB) वाली मीटिंग को आगे नहीं जाने देता। क्या फ़ाइलों के बिना मीटिंग बनाएँ? फ़ाइलें ईमेल में बनी रहेंगी।</string>
+    <string name="eventCreateWithoutFiles">फ़ाइलों के बिना बनाएँ</string>
+    <string name="eventServerNoAnswer">सर्वर ने जवाब नहीं दिया, इसलिए मीटिंग सेव नहीं हुई। कनेक्शन जाँचें और फिर से “सेव करें” पर टैप करें।</string>
 </resources>

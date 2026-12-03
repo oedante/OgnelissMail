@@ -4522,4 +4522,12 @@
     <string name="tasksShow">แสดงงาน</string>
     <string name="tasksShowDesc">ในเมนูและแถบด้านล่าง เมื่อปิด งานจะถูกซ่อนแต่ไม่ถูกลบ และยังซิงค์กับกล่องจดหมายต่อไป</string>
     <string name="tasksHiddenHint">งานถูกซ่อน — เปิด</string>
+    <string name="graphicsHcppCrashOff">ปิดแล้วหลังขัดข้องเมื่อ {date}</string>
+    <string name="graphicsHcppCrashSame">ปิดแล้วหลังขัดข้องเมื่อ {date}: ใช้ร่วมกับ WebView เวอร์ชันปัจจุบัน ({version}) ไม่ได้</string>
+    <string name="graphicsHcppCrashOther">ปิดแล้วหลังขัดข้องเมื่อ {date} กับ WebView {old} ตอนนี้ WebView เป็นเวอร์ชัน {version} ลองใหม่ได้</string>
+    <string name="graphicsHcppCrashRisk">WebView เวอร์ชันนี้ ({version}) เคยขัดข้องเมื่อ {date} อาจเกิดขึ้นอีก</string>
+    <string name="eventFilesTooBigTitle">ไม่รับการประชุมที่มีไฟล์</string>
+    <string name="eventFilesTooBigBody">เกตเวย์ขององค์กรที่อยู่หน้าเซิร์ฟเวอร์ Exchange ไม่ยอมให้การประชุมที่มีไฟล์ขนาดนี้ ({size} MB) ผ่าน สร้างการประชุมโดยไม่มีไฟล์หรือไม่ ไฟล์ยังอยู่ในอีเมล</string>
+    <string name="eventCreateWithoutFiles">สร้างโดยไม่มีไฟล์</string>
+    <string name="eventServerNoAnswer">เซิร์ฟเวอร์ไม่ตอบสนอง จึงยังไม่ได้บันทึกการประชุม ตรวจสอบการเชื่อมต่อแล้วแตะ “บันทึก” อีกครั้ง</string>
 </resources>

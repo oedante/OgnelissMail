@@ -4522,4 +4522,12 @@
     <string name="tasksShow">タスクを表示</string>
     <string name="tasksShowDesc">メニューと下部バーに表示します。オフにするとタスクは非表示になりますが、削除されず、メールボックスとの同期も続きます</string>
     <string name="tasksHiddenHint">タスクは非表示 — オンにする</string>
+    <string name="graphicsHcppCrashOff">{date} の障害の後にオフになりました。</string>
+    <string name="graphicsHcppCrashSame">{date} の障害の後にオフになりました: 現在の WebView バージョン ({version}) とは互換性がありません。</string>
+    <string name="graphicsHcppCrashOther">{date} に WebView {old} で障害が起きたためオフになりました。現在の WebView は {version} です。もう一度お試しいただけます。</string>
+    <string name="graphicsHcppCrashRisk">この WebView バージョン ({version}) では {date} に障害が起きました。再発する可能性があります。</string>
+    <string name="eventFilesTooBigTitle">ファイル付きの会議は受け付けられませんでした</string>
+    <string name="eventFilesTooBigBody">Exchange サーバーの前にある組織のゲートウェイが、このサイズのファイル ({size} MB) を含む会議を通しません。ファイルなしで会議を作成しますか? ファイルはメールに残ります。</string>
+    <string name="eventCreateWithoutFiles">ファイルなしで作成</string>
+    <string name="eventServerNoAnswer">サーバーが応答しなかったため、会議は保存されていません。接続を確認して、もう一度「保存」をタップしてください。</string>
 </resources>

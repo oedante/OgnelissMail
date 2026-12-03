@@ -1886,33 +1886,33 @@
     </plurals>
     <plurals name="boardNewN">
         <item quantity="one">{n} nouveau</item>
-        <item quantity="many">{n} nouveaux</item>
         <item quantity="other">{n} nouveaux</item>
+        <item quantity="many">{n} nouveaux</item>
     </plurals>
     <plurals name="boardNewMailsLabel">
         <item quantity="one">nouvel e-mail</item>
-        <item quantity="many">nouveaux e-mails</item>
         <item quantity="other">nouveaux e-mails</item>
+        <item quantity="many">nouveaux e-mails</item>
     </plurals>
     <plurals name="boardEventsN">
         <item quantity="one">{n} événement</item>
-        <item quantity="many">{n} événements</item>
         <item quantity="other">{n} événements</item>
+        <item quantity="many">{n} événements</item>
     </plurals>
     <plurals name="boardEventsTodayLabel">
         <item quantity="one">événement aujourd\'hui</item>
-        <item quantity="many">événements aujourd\'hui</item>
         <item quantity="other">événements aujourd\'hui</item>
+        <item quantity="many">événements aujourd\'hui</item>
     </plurals>
     <plurals name="boardTasksN">
         <item quantity="one">{n} tâche</item>
-        <item quantity="many">{n} tâches</item>
         <item quantity="other">{n} tâches</item>
+        <item quantity="many">{n} tâches</item>
     </plurals>
     <plurals name="boardTasksUrgentN">
         <item quantity="one">dont {n} urgente</item>
-        <item quantity="many">dont {n} urgentes</item>
         <item quantity="other">dont {n} urgentes</item>
+        <item quantity="many">dont {n} urgentes</item>
     </plurals>
     <string name="calDueAt">Échéance {time}</string>
     <string name="calDueToday">Échéance aujourd’hui</string>
@@ -4555,4 +4555,12 @@
     <string name="tasksShow">Afficher les tâches</string>
     <string name="tasksShowDesc">Dans le menu et la barre du bas. Désactivé : les tâches sont masquées, mais ni supprimées ni désynchronisées des boîtes</string>
     <string name="tasksHiddenHint">Tâches masquées — activer</string>
+    <string name="graphicsHcppCrashOff">Désactivé après la panne du {date}.</string>
+    <string name="graphicsHcppCrashSame">Désactivé après la panne du {date} : incompatible avec la version actuelle de WebView ({version}).</string>
+    <string name="graphicsHcppCrashOther">Désactivé après la panne du {date} avec WebView {old}. WebView est maintenant en version {version} : vous pouvez réessayer.</string>
+    <string name="graphicsHcppCrashRisk">Une panne a eu lieu le {date} avec cette version de WebView ({version}) : elle peut se reproduire.</string>
+    <string name="eventFilesTooBigTitle">Réunion avec fichiers refusée</string>
+    <string name="eventFilesTooBigBody">La passerelle de votre organisation devant le serveur Exchange ne laisse pas passer une réunion avec des fichiers aussi volumineux ({size} Mo). Créer la réunion sans les fichiers ? Les fichiers restent dans l’e-mail.</string>
+    <string name="eventCreateWithoutFiles">Créer sans les fichiers</string>
+    <string name="eventServerNoAnswer">Le serveur n’a pas répondu : la réunion n’a pas été enregistrée. Vérifiez la connexion et appuyez de nouveau sur « Enregistrer ».</string>
 </resources>

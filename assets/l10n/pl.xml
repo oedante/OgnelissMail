@@ -4603,4 +4603,12 @@
     <string name="tasksShow">Pokazuj zadania</string>
     <string name="tasksShowDesc">W menu i na dolnym pasku. Wyłączone: zadania są ukryte, ale nie są usuwane i nadal synchronizują się ze skrzynkami</string>
     <string name="tasksHiddenHint">Zadania ukryte — włącz</string>
+    <string name="graphicsHcppCrashOff">Wyłączone po awarii {date}.</string>
+    <string name="graphicsHcppCrashSame">Wyłączone po awarii {date}: niezgodne z bieżącą wersją WebView ({version}).</string>
+    <string name="graphicsHcppCrashOther">Wyłączone po awarii {date} z WebView {old}. Teraz WebView ma wersję {version} — można spróbować ponownie.</string>
+    <string name="graphicsHcppCrashRisk">Z tą wersją WebView ({version}) wystąpiła awaria {date} — może się powtórzyć.</string>
+    <string name="eventFilesTooBigTitle">Spotkanie z plikami nie zostało przyjęte</string>
+    <string name="eventFilesTooBigBody">Brama Twojej organizacji przed serwerem Exchange nie przepuszcza spotkania z tak dużymi plikami ({size} MB). Utworzyć spotkanie bez plików? Pliki pozostaną w wiadomości.</string>
+    <string name="eventCreateWithoutFiles">Utwórz bez plików</string>
+    <string name="eventServerNoAnswer">Serwer nie odpowiedział — spotkanie nie zostało zapisane. Sprawdź połączenie i ponownie naciśnij „Zapisz”.</string>
 </resources>

@@ -4549,4 +4549,12 @@
     <string name="tasksShow">Show tasks</string>
     <string name="tasksShowDesc">In the menu and the bottom bar. When off, tasks are hidden but not deleted and keep syncing with your mailboxes</string>
     <string name="tasksHiddenHint">Tasks are hidden — turn on</string>
+    <string name="graphicsHcppCrashOff">Turned off after the failure on {date}.</string>
+    <string name="graphicsHcppCrashSame">Turned off after the failure on {date}: not compatible with the current WebView version ({version}).</string>
+    <string name="graphicsHcppCrashOther">Turned off after the failure on {date} with WebView {old}. WebView is now {version}, so you can try again.</string>
+    <string name="graphicsHcppCrashRisk">This WebView version ({version}) failed on {date}; it may happen again.</string>
+    <string name="eventFilesTooBigTitle">The meeting with files was not accepted</string>
+    <string name="eventFilesTooBigBody">Your organization\'s gateway in front of the Exchange server doesn\'t allow a meeting with files this large ({size} MB). Create the meeting without the files? The files stay in the email.</string>
+    <string name="eventCreateWithoutFiles">Create without files</string>
+    <string name="eventServerNoAnswer">The server didn\'t respond, so the meeting wasn\'t saved. Check your connection and tap Save again.</string>
 </resources>

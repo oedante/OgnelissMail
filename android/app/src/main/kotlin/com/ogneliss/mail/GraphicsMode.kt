@@ -74,8 +74,21 @@ object GraphicsMode {
     private const val KEY_HCPP = "hcpp"
     private const val KEY_HCPP_CRASH = "hcpp_crash_at"
 
-    /** HCPP по умолчанию (13.11.2026). */
-    private const val HCPP_DEFAULT = true
+    /**
+     * HCPP по умолчанию: с 13.11.2026 — включён, с 2.7.11 (03.12.2026) —
+     * выключен. Журнал и видео владельца (nubia, Android 15): падение сразу
+     * после открытия письма и ответа (окно письма и редактор — встроенные
+     * окна WebView), в трассе — возврат буферов SurfaceControl. Прежнее
+     * встраивание (Hybrid Composition) работает везде; HCPP — по желанию,
+     * в «Графике».
+     */
+    private const val HCPP_DEFAULT = false
+
+    /**
+     * Однократный сброс 2.7.11: HCPP выключается у всех, в том числе у тех,
+     * у кого он был включён явно, — включить снова можно в «Графике».
+     */
+    private const val KEY_HCPP_RESET = "hcpp_reset_2711"
     private const val ARG_HCPP = "--enable-hcpp-and-surface-control"
 
     /** Чипы, на которых Flutter не включает Vulkan (kBadSocs, Flutter 3.47). */
@@ -181,6 +194,10 @@ object GraphicsMode {
     fun applyAtStart(app: Application) {
         try {
             scanCrashes(app)
+            val p = prefs(app)
+            if (!p.getBoolean(KEY_HCPP_RESET, false)) {
+                p.edit().putBoolean(KEY_HCPP, false).putBoolean(KEY_HCPP_RESET, true).commit()
+            }
             val skia = wantSkia(app)
             val hcpp = !skia && wantHcpp(app)
             if (!skia && !hcpp) return

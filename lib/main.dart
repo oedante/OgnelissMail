@@ -17,7 +17,7 @@ import 'services/mail/marks/mark_sync_service.dart' show markSyncProvider;
 import 'services/mail/imap/imap_service.dart' show imapServiceProvider;
 import 'services/sync/sync_schedule.dart';
 import 'core/theme/mail_page_color.dart' show mailPageWarm;
-import 'core/platform/orientation_policy.dart';
+import 'core/platform/startup_system_ui.dart';
 import 'dart:io';
 import 'core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
@@ -219,16 +219,11 @@ Future<void> main() async {
     // экраны, и службы без дерева виджетов (уведомления, трей).
     await AppLocalizations.load(_startLanguage(await SharedPreferences.getInstance()));
 
-    // Ориентация: телефон — портрет; планшет и складной телефон — любая.
-    // С targetSdk 36 Android сам игнорирует блокировку ориентации на экранах
-    // от 600 dp, поэтому интерфейс планшета обязан работать и в альбомной.
-    // Пересчитывается при раскрытии/складывании (MainShell.didChangeMetrics).
-    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
-      await OrientationPolicy.apply();
-      // Рисуем под системными панелями (edge-to-edge) на всех версиях Android,
-      // а не только с 15-й, где это обязательно: одинаковый вид везде.
-      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    }
+    // Ориентация и режим «под системными панелями» — БЕЗ ожидания ответа
+    // (2.7.11): движок, поднятый без окна (восстановление push), на эти
+    // вызовы не отвечает, и await здесь вешал запуск — белый экран.
+    // Когда окно появится, StartupSystemUi применит их ещё раз.
+    StartupSystemUi.start();
 
     // Логирование — до окна и трея: ошибки их запуска тоже должны попасть в файл.
     await AppLogger.init();

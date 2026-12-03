@@ -89,6 +89,17 @@ object GraphicsMode {
      * у кого он был включён явно, — включить снова можно в «Графике».
      */
     private const val KEY_HCPP_RESET = "hcpp_reset_2711"
+
+    /**
+     * HCPP в этой сборке недоступен (2.7.11, 03.12.2026): владелец — «если
+     * включить HCPP, появляется белый экран опять». Белый экран — не падение,
+     * сам HCPP по нему не выключится, а до «Графики» с белым экраном не
+     * дойти. Поэтому выключатель скрыт (hcppSupported → false), сохранённое
+     * значение не применяется. Вернуть — когда найдём, что сломало HCPP в
+     * сборке Android 2.7.10 (сборка на Windows, Flutter 3.47.7: с 2.7.10
+     * пакеты по pubspec.lock из git, в 2.7.9 — свой lock на Windows).
+     */
+    private const val HCPP_ALLOWED = false
     private const val ARG_HCPP = "--enable-hcpp-and-surface-control"
 
     /** Чипы, на которых Flutter не включает Vulkan (kBadSocs, Flutter 3.47). */
@@ -117,7 +128,7 @@ object GraphicsMode {
 
     /** HCPP есть смысл включать: Android 14+ и Impeller на Vulkan. */
     fun hcppSupported(c: Context): Boolean =
-        Build.VERSION.SDK_INT >= 34 && glesReason(c) == null
+        HCPP_ALLOWED && Build.VERSION.SDK_INT >= 34 && glesReason(c) == null
 
     /** Включить ли HCPP при следующем запуске процесса (со Skia он не работает). */
     fun wantHcpp(c: Context): Boolean =

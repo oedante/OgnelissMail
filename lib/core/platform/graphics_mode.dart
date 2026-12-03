@@ -72,7 +72,7 @@ class GraphicsState {
   /// пакет — с его именем в скобках). null — неизвестна или не Android.
   final String? webView;
 
-  /// Версия WebView, с которой упал HCPP (2.7.11: падение с HCPP вызывала
+  /// Версия WebView, с которой упал HCPP (2.7.12: падение с HCPP вызывала
   /// бета WebView 160, с заводской 137 работал). null — неизвестна.
   final String? hcppCrashWebView;
 
@@ -197,7 +197,7 @@ class GraphicsMode {
 
   static String? _webView;
 
-  /// Версия Android System WebView (2.7.11): «160.0.8195.6»; пакет не
+  /// Версия Android System WebView (2.7.12): «160.0.8195.6»; пакет не
   /// стандартный (Beta, Dev, Chrome) — с именем в скобках. Без окна
   /// тоже отвечает (контекст приложения). Обновление WebView завершает
   /// процесс — версия за время его жизни не меняется.

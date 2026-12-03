@@ -1341,7 +1341,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
           r = await ref.read(mailEngineServiceProvider).createEvent(account, event, attachments: files);
         } on me.GatewaySizeRejected catch (e) {
           // Шлюз перед Exchange не пропускает встречу с такими файлами
-          // (2.7.11; раньше на экране было «Ошибка: Bad state: … HTTP 403»).
+          // (2.7.12; раньше на экране было «Ошибка: Bad state: … HTTP 403»).
           // Повтор с ними не поможет — спрашиваем, создать ли без файлов.
           AppLogger.warning('createEvent: $e');
           if (!mounted) return;
@@ -1572,7 +1572,7 @@ String eventSaveErrorText(Object e, AppLocalizations l10n) {
     AppLogger.warning('Встреча: сервер отверг, Status=$code ($e)');
     return l10n.tr('eventRejectedByServer').replaceAll('{code}', code);
   }
-  // Сервер или шлюз не ответил (2.7.11: было «Ошибка: Bad state: EAS
+  // Сервер или шлюз не ответил (2.7.12: было «Ошибка: Bad state: EAS
   // Sync/Add (Calendar): нет ответа (HTTP 403)»). Подробности — в журнал.
   if (RegExp(r'нет ответа \(HTTP \d+\)').hasMatch('$e')) {
     AppLogger.warning('Встреча не сохранена: $e');

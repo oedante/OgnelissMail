@@ -84,7 +84,7 @@ void main() {
     expect(EasEngine.wafPauseMinutesLeft(_server), 0, reason: 'отказ по размеру — не блокировка адреса');
   });
 
-  // 2.7.11: встреча из письма с файлами (ActiveSync 16) — тот же шлюз
+  // 2.7.12: встреча из письма с файлами (ActiveSync 16) — тот же шлюз
   // отвечает 403 на большой Sync/Add. Раньше на экране было «Ошибка: Bad
   // state: EAS Sync/Add (Calendar): нет ответа (HTTP 403)»; теперь —
   // GatewaySizeRejected(event: true), и экран спрашивает «Создать без файлов?».

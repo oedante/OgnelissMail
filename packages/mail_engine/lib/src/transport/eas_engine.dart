@@ -42,7 +42,7 @@ class GatewaySizeRejected implements Exception {
   /// Размер письма (MIME), байт; у встречи — размер её файлов.
   final int bytes;
 
-  /// Не письмо, а встреча с файлами письма (2.7.11: создание встречи из
+  /// Не письмо, а встреча с файлами письма (2.7.12: создание встречи из
   /// письма — 403 от шлюза, раньше на экране было «Bad state: … HTTP 403»).
   final bool event;
   const GatewaySizeRejected(this.bytes, {this.event = false});
@@ -2679,7 +2679,7 @@ class EasEngine implements MailEngine {
     final resp = await _easCommand(cfg, 'Sync', WbxmlDocument(root: root), policyKeyHeader: _policyKey ?? '0');
     if (resp == null) {
       // Шлюз перед Exchange не пропустил большой запрос — дело в файлах:
-      // повтор с ними не поможет, решает человек (2.7.11).
+      // повтор с ними не поможет, решает человек (2.7.12).
       if (_lastWasWafBig && attachments.isNotEmpty) {
         throw GatewaySizeRejected(attachments.fold<int>(0, (s, a) => s + a.bytes.length), event: true);
       }

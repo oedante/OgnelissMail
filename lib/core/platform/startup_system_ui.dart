@@ -2,7 +2,7 @@
 // Режим окна при запуске: рисуем под системными панелями (edge-to-edge) и
 // применяем правило поворота (OrientationPolicy).
 //
-// 2.7.11 (03.12.2026): восстановление push (SyncForegroundService.restorePush,
+// 2.7.12 (03.12.2026): восстановление push (SyncForegroundService.restorePush,
 // 2.7.10) поднимает движок приложения без окна. Без окна Flutter молча
 // пропускает вызовы канала flutter/platform — ответа нет вовсе
 // (PlatformChannel: «platformMessageHandler == null → return»). main() ждал

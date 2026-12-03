@@ -220,7 +220,7 @@ Future<void> main() async {
     await AppLocalizations.load(_startLanguage(await SharedPreferences.getInstance()));
 
     // Ориентация и режим «под системными панелями» — БЕЗ ожидания ответа
-    // (2.7.11): движок, поднятый без окна (восстановление push), на эти
+    // (2.7.12): движок, поднятый без окна (восстановление push), на эти
     // вызовы не отвечает, и await здесь вешал запуск — белый экран.
     // Когда окно появится, StartupSystemUi применит их ещё раз.
     StartupSystemUi.start();

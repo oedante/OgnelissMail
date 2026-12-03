@@ -66,7 +66,7 @@ class _GraphicsItemState extends State<GraphicsItem> {
     return b.toString();
   }
 
-  /// Под выключателем HCPP (2.7.11): после сбоя — когда и с какой версией
+  /// Под выключателем HCPP (2.7.12): после сбоя — когда и с какой версией
   /// WebView; та же версия стоит и сейчас — «несовместим», WebView
   /// обновился — «можно попробовать снова». null — сбоя не было.
   static String? hcppCrashNote(BuildContext context, GraphicsState s) {

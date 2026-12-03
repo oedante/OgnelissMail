@@ -1,4 +1,4 @@
-// 2.7.11: ошибка сохранения встречи — текст для человека, а не «Bad state:
+// 2.7.12: ошибка сохранения встречи — текст для человека, а не «Bad state:
 // EAS Sync/Add (Calendar): нет ответа (HTTP 403)». Подробности — в журнал.
 
 import 'package:flutter/widgets.dart' show Locale;

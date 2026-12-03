@@ -48,7 +48,6 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import dev.fluttercommunity.workmanager.BackgroundWorker
-import io.flutter.embedding.engine.FlutterEngineCache
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -247,9 +246,21 @@ object SyncHeartbeat {
         false
     }
 
-    /** Push нужен, а движка приложения нет — процесс поднят заново без него. */
-    fun needsRestore(context: Context): Boolean =
-        pushWanted(context) && FlutterEngineCache.getInstance().get(MainActivity.ENGINE_ID) == null
+    /**
+     * Push нужен, а движка приложения нет — процесс поднят заново без него.
+     *
+     * ВЫКЛЮЧЕНО (2.7.11, журналы владельца и пользователя 02–03.12.2026):
+     * после восстановления push движок приложения работал без окна, и когда
+     * человек потом открывал приложение, окно к этому движку не подключалось
+     * — белый экран с логотипом, помогало только «Остановить» (3 случая из 3
+     * — после «push восстановлен»). Так же зависал запуск движка без окна
+     * из виджета (30.11.2026). Без восстановления push после закрытия
+     * системой возвращается при открытии приложения, а почту до того
+     * проверяют будильник, сигнал сервера и WorkManager. Признак
+     * [pushWanted] Dart по-прежнему пишет — для будущего способа без движка.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun needsRestore(context: Context): Boolean = false
 
     // ── Журнал будильника (2.7.10) ──────────────────────────────────────
     // Журнал владельца 01.12.2026: ночью система закрыла приложение, и до

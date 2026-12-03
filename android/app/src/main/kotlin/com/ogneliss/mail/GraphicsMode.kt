@@ -235,12 +235,22 @@ object GraphicsMode {
         edit.apply()
     }
 
-    /** Падение в коде встраивания окон HCPP. */
+    /**
+     * Падение в коде встраивания окон HCPP. 03.12.2026 (журнал владельца,
+     * nubia, Android 15): дважды подряд SIGABRT через 2–4 с после открытия
+     * письма — в трассе отрисовка Android (gralloc, uirenderer) и поток
+     * ReleaseCallbackThread (возврат буферов SurfaceControl), слова
+     * «SurfaceControl» нет — HCPP сам не выключался. Теперь и такие
+     * падения выключают HCPP (включить снова — «Графика»).
+     */
     fun isHcppCrash(text: String): Boolean =
         text.contains("PlatformViewsController2") ||
             text.contains("SurfaceControl", ignoreCase = true) ||
             text.contains("hcpp", ignoreCase = true) ||
-            text.contains("HC++")
+            text.contains("HC++") ||
+            text.contains("ReleaseCallbackThread") ||
+            text.contains("BLASTBufferQueue") ||
+            (text.contains("gralloc", ignoreCase = true) && text.contains("uirenderer"))
 
     /** Сообщение движка о падении — путь к исходнику Impeller в строке FATAL. */
     fun isImpellerCrash(trace: String): Boolean = trace.contains("impeller", ignoreCase = true)

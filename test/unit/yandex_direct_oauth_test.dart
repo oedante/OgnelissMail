@@ -22,6 +22,16 @@ void main() {
     expect(back.queryParameters['state'], 'abc');
   });
 
+  // Диагностика 03.12.2026: из вкладки Яндекс Браузера вход не возвращался
+  // в приложение сам. Решение владельца 05.12: Яндекс Браузер — последним.
+  test('вход через Яндекс — сначала браузеры, которые возвращают сами', () {
+    final order = DirectOAuth.authOptions('yandex').customTabsPackageOrder!;
+    expect(order.first, 'com.android.chrome');
+    expect(order.last, 'com.yandex.browser');
+    expect(DirectOAuth.authOptions('google').customTabsPackageOrder, isNull, reason: 'браузер по умолчанию');
+    expect(DirectOAuth.authOptions('microsoft').useWebview, isFalse);
+  });
+
   test('AndroidManifest ловит схему Яндекса из AppConstants', () {
     final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
     expect(manifest, contains('android:scheme="${DirectOAuth.yandexScheme(AppConstants.yandexClientId)}"'));

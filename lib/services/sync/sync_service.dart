@@ -4656,7 +4656,8 @@ class SyncService {
           // навсегда оставалось «изменённым локально»: оно больше не получало
           // изменений с сервера и расходилось с ним без всякого сигнала.
           // Теперь локальная правка откатывается к серверному состоянию
-          // (где это возможно) и пользователь получает уведомление.
+          // (где это возможно); уведомление — только когда может пропасть
+          // введённое пользователем ([rejectedOpNeedsNotice]).
           AppLogger.warning(
               'Операция ${op.operationType} для ${op.targetId} отброшена после '
               '${op.retryCount + 1} попыток. Последняя ошибка: $e');
@@ -4723,6 +4724,18 @@ class SyncService {
     }
   }
 
+  /// Уведомлять ли, что сервер не принял изменение (решение владельца
+  /// 05.12.2026, HANDOFF 4.5; правило 08.11 — пользователю только
+  /// критическое). Отметки «прочитано» и флажок, перенос и удаление
+  /// откатываются к состоянию сервера: данные не теряются, действий не
+  /// нужно — только журнал (диагностика 03.12: Exchange не принимал
+  /// отметки, и уведомления приходили десятками). Правка задачи или
+  /// контакта: введённое пользователем может пропасть — уведомление
+  /// остаётся.
+  @visibleForTesting
+  static bool rejectedOpNeedsNotice(String operationType) =>
+      operationType == 'upsert_task' || operationType == 'upsert_contact';
+
   /// Откат локальной правки, которую сервер так и не принял.
   Future<void> _rollbackFailedOp(AppDatabase db, AccountModel account, SyncQueueData op) async {
     try {
@@ -4753,6 +4766,10 @@ class SyncService {
           break;
         default:
           await _clearLocalMark(db, account.id, op.targetId);
+      }
+      if (!rejectedOpNeedsNotice(op.operationType)) {
+        AppLogger.info('Операция ${op.operationType} откачена к состоянию сервера — без уведомления');
+        return;
       }
       await _ref.read(notificationServiceProvider).showReminderNotification(
             id: 'queue_${op.id}'.hashCode & 0x7FFFFFFF,

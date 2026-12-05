@@ -39,7 +39,7 @@ GoRouter _router() => GoRouter(initialLocation: '/mail', routes: [
       ),
       GoRoute(
         path: '/settings',
-        pageBuilder: (_, st) => settingsRoutePage(st, const SettingsScreen(), splitChild: _screen('ОБЩИЕ')),
+        pageBuilder: (_, st) => settingsRoutePage(st, const SettingsScreen(), splitChild: _screen('ОФОРМЛЕНИЕ')),
       ),
       GoRoute(path: '/settings/mail', pageBuilder: (_, st) => settingsRoutePage(st, _screen('ПОЧТА', deeper: '/settings/swipes'))),
       GoRoute(path: '/settings/swipes', pageBuilder: (_, st) => settingsRoutePage(st, _screen('СВАЙПЫ'))),
@@ -126,12 +126,12 @@ void main() {
   testWidgets('компьютер: список слева, раздел справа без «Назад», вглубь — с «Назад»', (tester) async {
     final (router, db) = await _pump(tester, const Size(1280, 800));
     final l10n = AppLocalizations.of(tester.element(find.byType(SettingsScreen).first));
-    final mail = l10n.tr('mailReadingSettings');
-    final general = l10n.tr('general');
+    final mail = l10n.tr('mailListSettings');
+    final general = l10n.tr('appearanceTitle');
     final notifications = l10n.tr('notifications');
 
     expect(find.byKey(const ValueKey('settings_split_list')), findsOneWidget);
-    expect(_inDetail(find.text('ОБЩИЕ')), findsOneWidget, reason: 'справа — «Общие», а не второй список');
+    expect(_inDetail(find.text('ОФОРМЛЕНИЕ')), findsOneWidget, reason: 'справа — «Оформление», а не второй список');
     expect(_selectedRows(tester), [general]);
     expect(_inDetail(find.byType(BackButton)), findsNothing);
 
@@ -153,9 +153,9 @@ void main() {
     final pages = router.routerDelegate.currentConfiguration.matches.map((m) => m.matchedLocation).toList();
     expect(pages, ['/mail', '/settings', '/settings/notifications'], reason: 'открытые разделы сняты');
 
-    // «Общие» — снова главный экран настроек.
+    // «Оформление» — снова главный экран настроек.
     await _tapInList(tester, general);
-    expect(_inDetail(find.text('ОБЩИЕ')), findsOneWidget);
+    expect(_inDetail(find.text('ОФОРМЛЕНИЕ')), findsOneWidget);
     expect(router.routerDelegate.currentConfiguration.matches.map((m) => m.matchedLocation).toList(),
         ['/mail', '/settings']);
 
@@ -171,8 +171,8 @@ void main() {
     final (_, db) = await _pump(tester, const Size(400, 800));
     final l10n = AppLocalizations.of(tester.element(find.byType(SettingsScreen).first));
     expect(find.byKey(const ValueKey('settings_split_list')), findsNothing);
-    expect(find.text('ОБЩИЕ'), findsNothing);
-    final mail = find.text(l10n.tr('mailReadingSettings'));
+    expect(find.text('ОФОРМЛЕНИЕ'), findsNothing);
+    final mail = find.text(l10n.tr('mailListSettings'));
     await tester.scrollUntilVisible(mail, 200, scrollable: find.byType(Scrollable).first);
     await tester.tap(mail);
     await _settle(tester);

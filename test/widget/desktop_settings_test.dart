@@ -49,7 +49,7 @@ void main() {
         await _pump(t, const NotificationsSettingsScreen());
         expect(find.text(ru.tr('vibration')), desktop ? findsNothing : findsOneWidget);
 
-        await _pump(t, const MailSettingsScreen());
+        await _pump(t, const MailSettingsScreen(part: MailSettingsPart.open));
         expect(find.text(ru.tr('mailSwipePager')), desktop ? findsNothing : findsOneWidget);
 
         await _pump(t, const AccessibilityScreen());
@@ -76,38 +76,62 @@ void main() {
     expect(win.map((k) => k.$1), containsAll(['Ctrl+N', 'Ctrl+K', 'Insert']));
   });
 
-  // Замечание владельца 18.11.2026: «что в настройках лежит не там».
-  testWidgets('«Лента и письма»: картинки из интернета, иконки организаций, область чтения (компьютер)', (t) async {
+  // Замечание владельца 18.11.2026: «что в настройках лежит не там»;
+  // разбор настроек 05.12.2026: «Лента и письма» — двумя экранами.
+  testWidgets('«Список писем» и «Открытое письмо»: что где (компьютер)', (t) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     try {
       await _pump(t, const MailSettingsScreen());
-      expect(find.text(ru.tr('mailImagesSection')), findsOneWidget);
-      expect(find.text(ru.tr('loadRemoteImages')), findsOneWidget);
+      expect(find.text(ru.tr('mailListSettings')), findsOneWidget, reason: 'заголовок экрана');
+      expect(find.byKey(const ValueKey('start_mail')), findsOneWidget, reason: 'начальный экран — здесь');
+      expect(find.text(ru.tr('startupFolder')), findsOneWidget);
       expect(find.text(ru.tr('orgIcons')), findsOneWidget);
       expect(find.text(ru.tr('readingPane')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mail_list_swipes')), findsOneWidget);
+      expect(find.text(ru.tr('loadRemoteImages')), findsNothing, reason: 'картинки — в «Открытом письме»');
+      expect(find.text(ru.tr('expSpareTitle')), findsNothing, reason: 'скорость — в «Для опытных»');
+
+      await _pump(t, const MailSettingsScreen(part: MailSettingsPart.open));
+      expect(find.text(ru.tr('mailOpenSettings')), findsOneWidget);
+      expect(find.text(ru.tr('mailImagesSection')), findsOneWidget);
+      expect(find.text(ru.tr('loadRemoteImages')), findsOneWidget);
+      expect(find.text(ru.tr('quickReplyBar')), findsOneWidget);
+      expect(find.text(ru.tr('mailBarOrder')), findsOneWidget);
+      expect(find.text(ru.tr('readingPane')), findsNothing);
       await t.pumpWidget(const SizedBox());
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
   });
 
-  testWidgets('телефон: области чтения в «Ленте и письмах» нет', (t) async {
+  testWidgets('телефон: области чтения в «Списке писем» нет', (t) async {
     // Высокое окно — вся страница построена (иначе «нет» могло бы значить
     // «ниже экрана»).
     await _pump(t, const MailSettingsScreen(), size: const Size(400, 12000));
-    expect(find.text(ru.tr('loadRemoteImages')), findsOneWidget);
+    expect(find.text(ru.tr('threading')), findsOneWidget);
     expect(find.text(ru.tr('readingPane')), findsNothing);
     await t.pumpWidget(const SizedBox());
   });
 
-  // Конфликты синхронизации решаются сами — выбор в «Расширенных
-  // настройках» (2.7.2, «пользователь добавил аккаунт — от него не должно
-  // что-то ещё требоваться»).
-  testWidgets('«Синхронизация» — отдельный экран: все ящики и расписание', (t) async {
+  testWidgets('«Написание и подписи»: шаблоны строкой', (t) async {
+    await _pump(t, const MailSettingsScreen(part: MailSettingsPart.compose), size: const Size(400, 12000));
+    expect(find.text(ru.tr('composeSignatures')), findsOneWidget);
+    expect(find.text(ru.tr('undoSendWindow')), findsOneWidget);
+    expect(find.byKey(const ValueKey('compose_templates')), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  // Конфликты синхронизации решаются сами (2.7.2, «пользователь добавил
+  // аккаунт — от него не должно что-то ещё требоваться»); выбор — внизу
+  // «Синхронизации и фона» (разбор настроек 05.12.2026, согласовано).
+  testWidgets('«Синхронизация и фон»: ящики, расписание, разрешения, конфликты', (t) async {
     await _pump(t, const SyncSettingsScreen());
+    expect(find.text(ru.tr('syncBgTitle')), findsOneWidget);
     expect(find.text(ru.tr('autoSyncAll')), findsOneWidget);
     expect(find.text(ru.tr('scheduleTitle')), findsOneWidget);
-    expect(find.text(ru.tr('syncConflicts')), findsNothing);
+    expect(find.text(ru.tr('bgWorkSection')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sync_permissions')), findsOneWidget);
+    expect(find.byKey(const ValueKey('sync_conflicts')), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 
@@ -136,11 +160,15 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('«Расширенные»: конфликты, сертификаты и защита данных', (t) async {
+  testWidgets('«Для опытных»: скорость открытия писем, сертификаты и защита данных', (t) async {
     await _pump(t, const AdvancedSettingsScreen());
-    expect(find.byKey(const ValueKey('adv_conflicts')), findsOneWidget);
+    expect(find.text(ru.tr('forExperts')), findsOneWidget);
+    expect(find.text(ru.tr('speedSection')), findsOneWidget);
+    expect(find.text(ru.tr('expSpareTitle')), findsOneWidget);
+    expect(find.text(ru.tr('expNativeTitle')), findsOneWidget);
     expect(find.byKey(const ValueKey('adv_conn_security')), findsOneWidget);
     expect(find.byKey(const ValueKey('adv_dlp')), findsOneWidget);
+    expect(find.text(ru.tr('syncConflicts')), findsNothing, reason: 'конфликты — в «Синхронизации и фоне»');
     await t.pumpWidget(const SizedBox());
   });
 }

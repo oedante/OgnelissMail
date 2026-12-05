@@ -49,6 +49,10 @@ import 'package:ogneliss/features/settings/screens/contacts_settings_screen.dart
 import 'package:ogneliss/features/settings/screens/templates_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/accounts_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/calendar_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/data_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/privacy_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/profile_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/widgets_settings_screen.dart';
 import 'package:ogneliss/features/compose/screens/compose_screen.dart';
 import 'package:ogneliss/features/mail/screens/conversation_screen.dart';
 import 'package:ogneliss/features/mail/screens/mail_detail_screen.dart';
@@ -1269,9 +1273,13 @@ void main() {
     ('appearance', const AppearanceScreen()),
     ('notifications', const NotificationsSettingsScreen()),
     ('mail_reading', const MailSettingsScreen()),
+    ('mail_open', const MailSettingsScreen(part: MailSettingsPart.open)),
     ('mail_compose', const MailSettingsScreen(part: MailSettingsPart.compose)),
     ('mail_files', const MailSettingsScreen(part: MailSettingsPart.files)),
     ('mail_safety', const MailSettingsScreen(part: MailSettingsPart.safety)),
+    ('sync', const SyncSettingsScreen()),
+    ('privacy', const PrivacySettingsScreen()),
+    ('data', const DataSettingsScreen()),
     ('advanced', const AdvancedSettingsScreen()),
     ('permissions', const PermissionsSettingsScreen()),
     ('swipes', const SwipeSettingsScreen()),
@@ -1697,17 +1705,19 @@ void main() {
   }
 
   // Все экраны настроек на телефоне во всю длину (05.12.2026, разбор
-  // «многим пользователям экран настроек кажется сложным»): что где лежит.
+  // «многим пользователям экран настроек кажется сложным»; новое дерево —
+  // docs/plan/SETTINGS_REVIEW_2026-12.md): что где лежит.
   // Запуск: flutter test tool/shots --plain-name «настройки телефона» --update-goldens
   for (final (name, screen) in <(String, Widget)>[
     ('main', const SettingsScreen()),
     ('accounts', const AccountsSettingsScreen()),
-    ('sync', const SyncSettingsScreen()),
     ('appearance', const AppearanceScreen()),
     ('general', const GeneralSettingsScreen()),
-    ('accessibility', const AccessibilityScreen()),
     ('notifications', const NotificationsSettingsScreen()),
+    ('widgets', const WidgetsSettingsScreen()),
+    ('accessibility', const AccessibilityScreen()),
     ('mail_reading', const MailSettingsScreen()),
+    ('mail_open', const MailSettingsScreen(part: MailSettingsPart.open)),
     ('mail_compose', const MailSettingsScreen(part: MailSettingsPart.compose)),
     ('mail_files', const MailSettingsScreen(part: MailSettingsPart.files)),
     ('mail_translate', const MailSettingsScreen(part: MailSettingsPart.translate)),
@@ -1715,10 +1725,14 @@ void main() {
     ('swipes', const SwipeSettingsScreen()),
     ('templates', const TemplatesSettingsScreen()),
     ('vip', const VipSettingsScreen()),
+    ('sections', const ProfileSettingsScreen()),
     ('calendar', const CalendarSettingsScreen()),
     ('contacts', const ContactsSettingsScreen()),
     ('tasks', const TasksSettingsScreen()),
+    ('sync', const SyncSettingsScreen()),
     ('permissions', const PermissionsSettingsScreen()),
+    ('privacy', const PrivacySettingsScreen()),
+    ('data', const DataSettingsScreen()),
     ('advanced', const AdvancedSettingsScreen()),
     ('experimental', const ExperimentalSettingsScreen()),
   ]) {
@@ -1729,18 +1743,6 @@ void main() {
       await _shot(tester, 'phone_settings_$name', screen,
           theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs, size: const Size(393, 3200), dpr: 1, textScale: 1.0);
       await tester.runAsync(db.close);
-    });
-  }
-
-  // Предложение по экрану настроек (05.12.2026) — макеты на согласование.
-  // Запуск: flutter test tool/shots --plain-name «настройки — предложение» --update-goldens
-  for (final (name, screen) in const <(String, Widget)>[
-    ('main', _SettingsProposal()),
-    ('sections', _SectionsProposal()),
-  ]) {
-    testWidgets('настройки — предложение $name', (tester) async {
-      await _shot(tester, 'proposal_settings_$name', screen,
-          theme: AppTheme.lightTheme(1.0), size: const Size(393, 2200), dpr: 1, textScale: 1.0);
     });
   }
 
@@ -1831,130 +1833,4 @@ class _WheelHost extends StatelessWidget {
           ),
         ),
       );
-}
-
-// ───────────── Предложение: экран настроек (05.12.2026) ─────────────
-// Макет на согласование владельцу («многим пользователям экран настроек
-// кажется сложным и непонятным, что и где находится»): те же строки и
-// группы, что в приложении, но другое дерево. Не подключён к приложению.
-
-Widget _proposalSearch(ThemeData theme) => Padding(
-      padding: const EdgeInsets.fromLTRB(Space.xs, Space.s, Space.xs, Space.s),
-      child: Material(
-        color: theme.colorScheme.surfaceContainerHigh,
-        shape: const StadiumBorder(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.m),
-          child: Row(children: [
-            Icon(AppIcons.search, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(width: Space.m),
-            Expanded(
-              child: Text('Найти: шрифт, подпись, звук…',
-                  style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-            ),
-          ]),
-        ),
-      ),
-    );
-
-class _SettingsProposal extends StatelessWidget {
-  const _SettingsProposal();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    SettingsItem row(IconData icon, String title, String subtitle) =>
-        SettingsItem(icon: icon, title: title, subtitle: subtitle, onTap: () {});
-    return Scaffold(
-      appBar: AppBar(leading: const Icon(AppIcons.arrow_back), title: const Text('Настройки')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.xl),
-        children: [
-          _proposalSearch(theme),
-          const SettingsSectionTitle('Почтовые ящики'),
-          SettingsGroup(children: [
-            SettingsItem(
-              leading: CircleAvatar(
-                radius: 20,
-                backgroundColor: theme.colorScheme.primaryContainer,
-                child: Text('И', style: TextStyle(color: theme.colorScheme.onPrimaryContainer)),
-              ),
-              title: 'Иван Петров',
-              subtitle: 'i.petrov@corp.example',
-              subtitleOneLine: true,
-              onTap: () {},
-            ),
-            row(AppIcons.manage_accounts, 'Управление ящиками', 'Добавить, основной, порядок, группы'),
-          ]),
-          const SettingsSectionTitle('Основное'),
-          SettingsGroup(children: [
-            row(AppIcons.format_paint, 'Оформление', 'Тема, цвета, скругление, плотность ленты'),
-            row(AppIcons.text_fields, 'Текст и экран', 'Язык, шрифт и размер, масштаб, поворот экрана'),
-            row(AppIcons.notifications, 'Уведомления', 'Звук, тихие часы, режим фокуса, беседы'),
-            row(AppIcons.widgets, 'Виджеты', 'Какие письма показывать, тема и фон'),
-            row(AppIcons.accessibility_new, 'Спец. возможности', 'Контраст, дальтонизм, движение, жесты'),
-          ]),
-          const SettingsSectionTitle('Почта'),
-          SettingsGroup(children: [
-            row(AppIcons.view_agenda, 'Список писем', 'Что открывать при запуске, беседы, строки, свайпы'),
-            row(AppIcons.mark_email_read, 'Открытое письмо', 'Кнопки, быстрый ответ, картинки, перевод'),
-            row(AppIcons.edit, 'Написание и подписи', 'Отмена отправки, получатели, шаблоны, подписи'),
-            row(AppIcons.download, 'Вложения и загрузка', 'Режим загрузки, документы, размер фото'),
-            row(AppIcons.rule, 'VIP и правила', 'VIP-отправители, без звука, в папку, «Позже»'),
-          ]),
-          const SettingsSectionTitle('Приложение'),
-          SettingsGroup(children: [
-            row(AppIcons.dashboard, 'Разделы', 'Какие вкладки видны; календарь, контакты, задачи'),
-            row(AppIcons.sync, 'Синхронизация и фон', 'Проверка почты, расписание, работа в фоне'),
-            row(AppIcons.shield, 'Безопасность', 'PIN-код, фишинг и трекеры'),
-            row(AppIcons.storage, 'Данные и место', 'Архив, резервная копия, хранилище'),
-          ]),
-          const SettingsSectionTitle('Справка'),
-          SettingsGroup(children: [
-            row(AppIcons.help, 'Вопросы и ответы', 'Как пользоваться почтой, календарём и настройками'),
-            row(AppIcons.info, 'О приложении', 'Ogneliss Mail 2.7.13'),
-            row(AppIcons.tune, 'Для опытных', 'Скорость открытия писем, сертификаты, журнал, сброс'),
-            row(AppIcons.science, 'Экспериментальное', 'Функции на пробе, по умолчанию выключены'),
-          ]),
-        ],
-      ),
-    );
-  }
-}
-
-/// «Разделы»: что показывать и настройки каждого — на одном экране (сейчас
-/// включение — в «Расширенных → Разделы приложения», настройки — на главном).
-class _SectionsProposal extends StatelessWidget {
-  const _SectionsProposal();
-
-  @override
-  Widget build(BuildContext context) {
-    SettingsSwitchItem sw(IconData icon, String title, String subtitle, bool v) =>
-        SettingsSwitchItem(icon: icon, title: title, subtitle: subtitle, value: v, onChanged: (_) {});
-    SettingsItem row(IconData icon, String title, String subtitle) =>
-        SettingsItem(icon: icon, title: title, subtitle: subtitle, onTap: () {});
-    return Scaffold(
-      appBar: AppBar(leading: const Icon(AppIcons.arrow_back), title: const Text('Разделы')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
-        children: [
-          const SettingsSectionTitle('Что показывать'),
-          SettingsGroup(children: [
-            sw(AppIcons.check_box, 'Задачи', 'Вкладка внизу экрана', true),
-            sw(AppIcons.today, 'Мой день', 'Мини-секретарь на сегодня в меню «Ещё»', true),
-            sw(AppIcons.sticky_note_2, 'Заметки', 'В меню и на виджете', false),
-            sw(AppIcons.attach_file, 'Файловый хаб', 'Все вложения и документы из писем', true),
-            sw(AppIcons.mark_email_read, 'На контроле', 'Ждать ответа или не забыть ответить', true),
-          ]),
-          const SettingsSectionTitle('Настройки разделов'),
-          SettingsGroup(children: [
-            row(AppIcons.calendar_today, 'Календарь', 'Вид, начало недели, напоминания'),
-            row(AppIcons.contacts, 'Контакты', 'Сортировка, фото, адресная книга устройства'),
-            row(AppIcons.check_box, 'Задачи', 'Вид по умолчанию, напоминания'),
-            row(AppIcons.today, 'Мой день и утренняя сводка', 'Погода, сводка утром, время'),
-          ]),
-        ],
-      ),
-    );
-  }
 }

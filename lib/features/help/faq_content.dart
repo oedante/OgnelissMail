@@ -35,13 +35,13 @@ class FaqSection {
 
 const faqSections = <FaqSection>[
   FaqSection(id: 'mail', icon: AppIcons.mail, items: [
-    FaqItem('mail_1', route: '/settings/mail'),
-    FaqItem('mail_2', route: '/settings/mail'),
+    FaqItem('mail_1', route: '/settings/mail/open'),
+    FaqItem('mail_2', route: '/settings/mail/open'),
     FaqItem('mail_3'),
     FaqItem('mail_4', route: '/settings/accounts'),
     FaqItem('mail_5'),
     FaqItem('mail_6'),
-    FaqItem('mail_7', route: '/settings/mail'),
+    FaqItem('mail_7', route: '/settings/mail/open'),
     FaqItem('mail_8'),
     // Увеличение письма разведением пальцев (1.8.0).
     FaqItem('mail_9', route: '/settings/general'),
@@ -54,7 +54,7 @@ const faqSections = <FaqSection>[
     // планшет и компьютер как Outlook, «всегда переводить с языка».
     FaqItem('mail_12', route: '/settings/mail/files'),
     FaqItem('mail_13'),
-    FaqItem('mail_14', route: '/settings/appearance'),
+    FaqItem('mail_14', route: '/settings/mail'),
     FaqItem('mail_15', route: '/settings/mail/translate'),
   ]),
   FaqSection(id: 'drafts', icon: AppIcons.drafts, items: [
@@ -63,7 +63,7 @@ const faqSections = <FaqSection>[
     FaqItem('drafts_3'),
     FaqItem('drafts_4'),
     FaqItem('drafts_5', route: '/settings/mail/compose'),
-    FaqItem('drafts_6', route: '/settings/mail'),
+    FaqItem('drafts_6', route: '/settings/mail/files'),
     FaqItem('drafts_7'),
     FaqItem('drafts_8'),
     FaqItem('drafts_9', route: '/settings/signatures'),
@@ -105,8 +105,8 @@ const faqSections = <FaqSection>[
   ]),
   FaqSection(id: 'widgets', icon: AppIcons.widgets, items: [
     FaqItem('widgets_1'),
-    FaqItem('widgets_2', route: '/settings/general'),
-    FaqItem('widgets_3', route: '/settings/general'),
+    FaqItem('widgets_2', route: '/settings/widgets'),
+    FaqItem('widgets_3', route: '/settings/widgets'),
     FaqItem('widgets_4'),
     FaqItem('widgets_5'),
   ]),
@@ -128,7 +128,7 @@ const faqSections = <FaqSection>[
   ]),
   FaqSection(id: 'security', icon: AppIcons.lock, items: [
     FaqItem('security_1'),
-    FaqItem('security_2', route: '/settings'),
+    FaqItem('security_2', route: '/settings/privacy'),
     FaqItem('security_3', route: '/settings/backup'),
   ]),
   FaqSection(id: 'settings', icon: AppIcons.settings, items: [

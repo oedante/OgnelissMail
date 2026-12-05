@@ -61,12 +61,13 @@ String currentSettingsSection(GoRouter router) {
   return settings.first;
 }
 
-/// Раздел [location] выбран при открытом [selected]. «Общие» — справа на
-/// главном экране настроек.
+/// Раздел [location] выбран при открытом [selected]. «Оформление» — справа на
+/// главном экране настроек (первая строка «Основного», с 05.12.2026; раньше —
+/// «Общие»).
 bool settingsSectionSelected(String location, String selected) {
   final a = _norm(location), b = _norm(selected);
   if (a == b) return true;
-  return a == '/settings/general' && Uri.parse(b).path == '/settings';
+  return a == '/settings/appearance' && Uri.parse(b).path == '/settings';
 }
 
 /// Открыть раздел из списка настроек: на узком окне — поверх списка; в две
@@ -78,8 +79,8 @@ void openSettingsSectionWith(GoRouter router, NavigatorState nav, String locatio
     router.push(location, extra: kSettingsSectionRoot);
     return;
   }
-  // «Общие» — правая колонка главного экрана настроек.
-  if (location == '/settings/general') location = '/settings';
+  // «Оформление» — правая колонка главного экрана настроек.
+  if (location == '/settings/appearance') location = '/settings';
   final selected = currentSettingsSection(router);
   if (settingsSectionSelected(location, selected) && location != '/settings') {
     // Тот же раздел — вернуться к нему из глубины.
@@ -202,7 +203,7 @@ class _SettingsRoute extends PageRoute<void> with MaterialRouteTransitionMixin<v
 /// экран справа (не шире [maxWidth], по центру колонки); уже — экран как
 /// есть ([WideFrame]). [split] = false — без списка (первая настройка).
 /// [splitChild] — что справа в две колонки вместо [child] (главный экран
-/// настроек: справа «Общие», а не второй список).
+/// настроек: справа «Оформление», а не второй список).
 class SettingsSplitFrame extends StatelessWidget {
   final Widget child;
   final Widget? splitChild;

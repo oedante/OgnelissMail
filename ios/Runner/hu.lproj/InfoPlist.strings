@@ -1,10 +1,10 @@
 /* Тексты Info.plist (название и запросы разрешений). Создано tool/l10n/l10n.py gen из assets/l10n/hu.xml — не править вручную. */
 "CFBundleDisplayName" = "Ogneliss Mail";
 "NSFaceIDUsageDescription" = "A Face ID a PIN-kód helyett oldja fel az Ogneliss Mailt.";
-"NSContactsUsageDescription" = "Az iPhone-on lévő névjegyek a címzettek javaslására szolgálnak, és a postafiók névjegyei elmenthetők az iPhone címjegyzékébe, ha bekapcsolja ezt. Sehová nem kerülnek elküldésre.";
-"NSCalendarsFullAccessUsageDescription" = "A postafiók értekezletei hozzáadhatók az iPhone naptárához, ha bekapcsolja ezt.";
-"NSCalendarsWriteOnlyAccessUsageDescription" = "A postafiók értekezletei hozzáadhatók az iPhone naptárához, ha bekapcsolja ezt.";
-"NSCalendarsUsageDescription" = "A postafiók értekezletei hozzáadhatók az iPhone naptárához, ha bekapcsolja ezt.";
+"NSContactsUsageDescription" = "Az iPhone névjegyei a címzettek ajánlásához kellenek, a postafiók névjegyei pedig az iPhone címjegyzékébe kerülnek (ez az alkalmazás beállításaiban kikapcsolható). Sehova nem küldjük el őket.";
+"NSCalendarsFullAccessUsageDescription" = "A postafiók értekezletei bekerülnek az iPhone naptárába, hogy az emlékeztetők időben megérkezzenek (ez az alkalmazás beállításaiban kikapcsolható).";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "A postafiók értekezletei bekerülnek az iPhone naptárába, hogy az emlékeztetők időben megérkezzenek (ez az alkalmazás beállításaiban kikapcsolható).";
+"NSCalendarsUsageDescription" = "A postafiók értekezletei bekerülnek az iPhone naptárába, hogy az emlékeztetők időben megérkezzenek (ez az alkalmazás beállításaiban kikapcsolható).";
 "NSPhotoLibraryUsageDescription" = "A fotókat csak akkor használja az alkalmazás, ha Ön üzenethez csatolja őket, vagy postafiókfotót választ.";
 "NSCameraUsageDescription" = "Az Ogneliss Mail maga nem használja a kamerát. Az üzenetből megnyitott weboldal (például egy videóértekezlet) kérheti azt.";
 "NSLocationWhenInUseUsageDescription" = "Az Ogneliss Mail nem követi a tartózkodási helyét. Az üzenetből megnyitott weboldal kérheti azt.";

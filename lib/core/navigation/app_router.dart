@@ -96,6 +96,9 @@ import '../../widgets/common/wide_frame.dart';
 import '../../widgets/common/mail_open_motion.dart' show MailOpenPage;
 import '../../features/settings/screens/appearance_screen.dart';
 import '../../features/settings/screens/experimental_settings_screen.dart';
+import '../../features/settings/screens/privacy_settings_screen.dart';
+import '../../features/settings/screens/data_settings_screen.dart';
+import '../../features/settings/screens/widgets_settings_screen.dart';
 import '../../features/mail/screens/accounts_board_screen.dart' show AccountsBoardScreen;
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -358,8 +361,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
           path: '/settings',
           name: 'settings',
-          // В две колонки справа — «Общие», а не второй список.
-          pageBuilder: (_, st) => settingsRoutePage(st, const SettingsScreen(), splitChild: const GeneralSettingsScreen())),
+          // В две колонки справа — «Оформление» (первая строка «Основного»,
+          // 05.12.2026; раньше «Общие»), а не второй список.
+          pageBuilder: (_, st) => settingsRoutePage(st, const SettingsScreen(), splitChild: const AppearanceScreen())),
       // «Защита от трекеров» — страницей (была окном поверх), чтобы в две
       // колонки открываться справа.
       GoRoute(path: '/settings/trackers', name: 'tracker-settings', pageBuilder: (_, st) => settingsRoutePage(st, const TrackerSettingsScreen())),
@@ -388,6 +392,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/settings/appearance', name: 'appearance', pageBuilder: (_, st) => settingsRoutePage(st, const AppearanceScreen())),
       GoRoute(path: '/settings/mail', name: 'mail-settings', pageBuilder: (_, st) => settingsRoutePage(st, const MailSettingsScreen())),
       // Настройки почты частями (12.11.2026).
+      // «Открытое письмо» (05.12.2026: «Лента и письма» — двумя экранами).
+      GoRoute(path: '/settings/mail/open', name: 'mail-settings-open', pageBuilder: (_, st) => settingsRoutePage(st, const MailSettingsScreen(part: MailSettingsPart.open))),
       GoRoute(path: '/settings/mail/compose', name: 'mail-settings-compose', pageBuilder: (_, st) => settingsRoutePage(st, const MailSettingsScreen(part: MailSettingsPart.compose))),
       GoRoute(path: '/settings/mail/files', name: 'mail-settings-files', pageBuilder: (_, st) => settingsRoutePage(st, const MailSettingsScreen(part: MailSettingsPart.files))),
       GoRoute(path: '/settings/mail/translate', name: 'mail-settings-translate', pageBuilder: (_, st) => settingsRoutePage(st, const MailSettingsScreen(part: MailSettingsPart.translate))),
@@ -398,6 +404,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/settings/notes', name: 'notes-settings', pageBuilder: (_, st) => settingsRoutePage(st, const NotesSettingsScreen())),
       GoRoute(path: '/settings/categories', name: 'category-settings', pageBuilder: (_, st) => settingsRoutePage(st, const CategorySettingsScreen())),
       GoRoute(path: '/settings/templates', name: 'templates-settings', pageBuilder: (_, st) => settingsRoutePage(st, const TemplatesSettingsScreen())),
+      // Разбор настроек (05.12.2026): «Безопасность», «Данные и место»,
+      // «Виджеты» — новые экраны главного списка.
+      GoRoute(path: '/settings/privacy', name: 'privacy-settings', pageBuilder: (_, st) => settingsRoutePage(st, const PrivacySettingsScreen())),
+      GoRoute(path: '/settings/data', name: 'data-settings', pageBuilder: (_, st) => settingsRoutePage(st, const DataSettingsScreen())),
+      GoRoute(path: '/settings/widgets', name: 'widgets-settings', pageBuilder: (_, st) => settingsRoutePage(st, const WidgetsSettingsScreen())),
       GoRoute(path: '/settings/storage', name: 'storage', pageBuilder: (_, st) => settingsRoutePage(st, const StorageScreen())),
       GoRoute(path: '/settings/backup', name: 'backup', pageBuilder: (_, st) => settingsRoutePage(st, const BackupScreen())),
       // Архив Ogneliss (1.7.3): настройки, папки и письма архива, поиск.
@@ -443,7 +454,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           path: '/settings/permissions',
           name: 'permissions-settings',
           // Первая настройка — без списка слева.
-          pageBuilder: (_, s) => settingsRoutePage(s, PermissionsSettingsScreen(setup: s.uri.queryParameters['setup'] == '1'),
+          pageBuilder: (_, s) => settingsRoutePage(
+              s,
+              PermissionsSettingsScreen(
+                  setup: s.uri.queryParameters['setup'] == '1', again: s.uri.queryParameters['again'] == '1'),
               split: s.uri.queryParameters['setup'] != '1')),
       // Первая настройка, шаг 2: календарь, контакты и папки ящика (1.6.12).
       GoRoute(path: '/setup/mailbox', name: 'setup-mailbox', builder: (_, _) => const WideFrame(child: SetupMailboxScreen())),

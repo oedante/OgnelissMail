@@ -19,23 +19,30 @@ import 'faq_content.dart';
 
 /// Ключ названия пункта настроек → вопросы про него.
 const Map<String, List<String>> settingsFaq = {
-  // Главный экран настроек — разделы.
+  // Главный экран настроек — разделы (новое дерево 05.12.2026).
+  'manageMailboxes': ['settings_3', 'exchange_1'],
   'accounts': ['settings_3', 'exchange_1'],
   'addAccount': ['settings_3'],
-  'general': ['widgets_2', 'widgets_3'],
+  'textScreenTitle': ['mail_9'],
   'notifications': ['notify_1', 'notify_3', 'notify_4', 'notify_5'],
-  'mailReadingSettings': ['mail_1', 'mail_2', 'mail_7', 'conv_1', 'mail_14'],
-  'mailComposeSettings': ['drafts_5', 'drafts_6'],
-  'mailFilesSettings': ['mail_10', 'mail_11', 'mail_12'],
+  'widgetsSettingsTitle': ['widgets_2', 'widgets_3'],
+  'mailListSettings': ['conv_1', 'mail_14'],
+  'mailOpenSettings': ['mail_1', 'mail_2', 'mail_7', 'mail_15'],
+  'composeSignatures': ['drafts_5', 'drafts_9'],
+  'mailFilesSettings': ['mail_10', 'mail_11', 'mail_12', 'drafts_6'],
   'translateSection': ['mail_15'],
   'templatesSignature': ['drafts_9'],
   'vipRulesTitle': ['contacts_1'],
+  'sectionModules': ['calendar_4'],
   'calendar': ['calendar_4'],
+  'syncBgTitle': ['notify_1', 'notify_3'],
+  'security': ['security_2'],
   'pinLock': ['security_2', 'widgets_5'],
   'permissions': ['notify_1', 'notify_3'],
+  'sectionStorageData': ['archive_1', 'security_3'],
   'ognaArchive': ['archive_1', 'archive_6', 'archive_7'],
   'backupTitle': ['security_3'],
-  'advancedSettings': ['settings_2'],
+  'forExperts': ['settings_2'],
   'logsTitle': ['settings_2'],
 
   // Почта: лента, письмо, написание.

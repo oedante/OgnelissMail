@@ -115,13 +115,28 @@ enum PhoneMirrorPlugin {
         return g
     }
 
+    /// Доступ к контактам. iOS 18 «Ограниченный доступ»: приложение всё равно
+    /// добавляет свои контакты (они попадают в выбранные), а Dart считает
+    /// такой доступ выданным — раньше зеркало при нём молча не работало
+    /// (05.12.2026).
+    private static func contactsLimited() -> Bool {
+        if #available(iOS 18.0, *) {
+            return CNContactStore.authorizationStatus(for: .contacts) == .limited
+        }
+        return false
+    }
+
     private static func syncContacts(_ args: [String: Any]) throws -> Int {
-        guard CNContactStore.authorizationStatus(for: .contacts) == .authorized else { throw MirrorError.noPermission }
+        let full = CNContactStore.authorizationStatus(for: .contacts) == .authorized
+        let limited = contactsLimited()
+        guard full || limited else { throw MirrorError.noPermission }
         guard let account = args["account"] as? String else { return 0 }
         let title = args["groupName"] as? String ?? "Ogneliss — \(account)"
         let items = args["contacts"] as? [[String: Any]] ?? []
         let store = CNContactStore()
-        let group = try ensureGroup(store, account: account, title: title)
+        // При ограниченном доступе группы может не быть — контакты без неё.
+        let group: CNGroup? = full ? try ensureGroup(store, account: account, title: title)
+            : (try? ensureGroup(store, account: account, title: title))
         rememberAccount(account)
         var map = loadMap(contactsKey(account))
         var seen = Set<String>()
@@ -142,7 +157,7 @@ enum PhoneMirrorPlugin {
                 let c = CNMutableContact()
                 fill(c, m)
                 req.add(c, toContainerWithIdentifier: nil)
-                req.addMember(c, to: group)
+                if let group { req.addMember(c, to: group) }
                 try store.execute(req)
                 map[id] = [c.identifier, hash]
             }

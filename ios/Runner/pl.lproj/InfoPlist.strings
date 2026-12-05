@@ -1,10 +1,10 @@
 /* Тексты Info.plist (название и запросы разрешений). Создано tool/l10n/l10n.py gen из assets/l10n/pl.xml — не править вручную. */
 "CFBundleDisplayName" = "Ogneliss Mail";
 "NSFaceIDUsageDescription" = "Face ID odblokowuje Ogneliss Mail zamiast kodu PIN.";
-"NSContactsUsageDescription" = "Kontakty z tego iPhone'a służą do podpowiadania odbiorców, a kontakty ze skrzynki można zapisać w książce adresowej iPhone'a, jeśli to włączysz. Nie są nigdzie wysyłane.";
-"NSCalendarsFullAccessUsageDescription" = "Spotkania ze skrzynki można dodawać do kalendarza iPhone'a, jeśli to włączysz.";
-"NSCalendarsWriteOnlyAccessUsageDescription" = "Spotkania ze skrzynki można dodawać do kalendarza iPhone'a, jeśli to włączysz.";
-"NSCalendarsUsageDescription" = "Spotkania ze skrzynki można dodawać do kalendarza iPhone'a, jeśli to włączysz.";
+"NSContactsUsageDescription" = "Kontakty z iPhone’a służą do podpowiadania odbiorców, a kontakty ze skrzynki są zapisywane w książce adresowej iPhone’a (można to wyłączyć w ustawieniach aplikacji). Nie są nigdzie wysyłane.";
+"NSCalendarsFullAccessUsageDescription" = "Spotkania ze skrzynki są dodawane do kalendarza iPhone’a, aby przypomnienia przychodziły na czas (można to wyłączyć w ustawieniach aplikacji).";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "Spotkania ze skrzynki są dodawane do kalendarza iPhone’a, aby przypomnienia przychodziły na czas (można to wyłączyć w ustawieniach aplikacji).";
+"NSCalendarsUsageDescription" = "Spotkania ze skrzynki są dodawane do kalendarza iPhone’a, aby przypomnienia przychodziły na czas (można to wyłączyć w ustawieniach aplikacji).";
 "NSPhotoLibraryUsageDescription" = "Zdjęcia są używane tylko wtedy, gdy dołączasz je do wiadomości lub wybierasz zdjęcie skrzynki.";
 "NSCameraUsageDescription" = "Ogneliss Mail sam nie korzysta z aparatu. Strona internetowa otwarta z wiadomości (na przykład wideospotkanie) może o niego poprosić.";
 "NSLocationWhenInUseUsageDescription" = "Ogneliss Mail nie śledzi Twojej lokalizacji. Strona internetowa otwarta z wiadomości może o nią poprosić.";

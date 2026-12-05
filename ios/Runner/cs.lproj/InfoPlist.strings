@@ -1,10 +1,10 @@
 /* Тексты Info.plist (название и запросы разрешений). Создано tool/l10n/l10n.py gen из assets/l10n/cs.xml — не править вручную. */
 "CFBundleDisplayName" = "Ogneliss Mail";
 "NSFaceIDUsageDescription" = "Face ID odemyká Ogneliss Mail místo kódu PIN.";
-"NSContactsUsageDescription" = "Kontakty v tomto iPhonu se používají k navrhování příjemců a kontakty z vaší schránky lze uložit do adresáře iPhonu, pokud to zapnete. Nikam se neodesílají.";
-"NSCalendarsFullAccessUsageDescription" = "Schůzky z vaší schránky lze přidat do kalendáře iPhonu, pokud to zapnete.";
-"NSCalendarsWriteOnlyAccessUsageDescription" = "Schůzky z vaší schránky lze přidat do kalendáře iPhonu, pokud to zapnete.";
-"NSCalendarsUsageDescription" = "Schůzky z vaší schránky lze přidat do kalendáře iPhonu, pokud to zapnete.";
+"NSContactsUsageDescription" = "Kontakty v iPhonu slouží k návrhům příjemců a kontakty z vaší schránky se ukládají do adresáře iPhonu (lze vypnout v nastavení aplikace). Nikam se neodesílají.";
+"NSCalendarsFullAccessUsageDescription" = "Schůzky z vaší schránky se přidávají do kalendáře iPhonu, aby připomenutí přišla včas (lze vypnout v nastavení aplikace).";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "Schůzky z vaší schránky se přidávají do kalendáře iPhonu, aby připomenutí přišla včas (lze vypnout v nastavení aplikace).";
+"NSCalendarsUsageDescription" = "Schůzky z vaší schránky se přidávají do kalendáře iPhonu, aby připomenutí přišla včas (lze vypnout v nastavení aplikace).";
 "NSPhotoLibraryUsageDescription" = "Fotky se používají jen tehdy, když je přikládáte ke zprávě nebo vybíráte fotku schránky.";
 "NSCameraUsageDescription" = "Ogneliss Mail samotný fotoaparát nepoužívá. Webová stránka otevřená ze zprávy (například videoschůzka) o něj může požádat.";
 "NSLocationWhenInUseUsageDescription" = "Ogneliss Mail nesleduje vaši polohu. Webová stránka otevřená ze zprávy o ni může požádat.";

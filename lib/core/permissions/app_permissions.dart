@@ -11,6 +11,12 @@
 //    предлагаем открыть настройки приложения;
 //  · после входа в первый ящик один раз показываем экран «Разрешения»
 //    (maybeShowSetup): все разрешения с пояснением и «Разрешить всё».
+//    С 05.12.2026 (владелец: «пользователь получил сразу полностью
+//    работающее надёжное приложение без необходимости разбираться в
+//    настройках и переключателях; приложение должно запрашивать и получать
+//    все разрешения») — запросы на этом экране идут сами, по очереди;
+//    отложенное («Позже», отказ) предлагается ещё дважды, не чаще раза в
+//    два дня, и только то, что приложение может проверить.
 //    С 1.12.x (аудит устройств, просьба владельца 05.11.2026) — только то,
 //    что нужно ЭТОМУ устройству, чтобы о письмах оно сообщало вовремя
 //    (DeviceReadiness): уведомления, работа в фоне, экран оболочки
@@ -18,12 +24,13 @@
 //    календарь спрашиваются, когда их включают («В телефоне», выгрузка);
 //    всё уже в порядке — шага нет.
 //
-// Все разрешения с состоянием и кнопками — экран «Настройки → Разрешения».
+// Все разрешения с состоянием и кнопками — экран «Настройки → Синхронизация и
+// фон → Разрешения».
 
 import 'dart:io' show Platform;
 import '../theme/app_icons.dart';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
@@ -106,7 +113,12 @@ class AppPermissions {
       {for (final p in setup) if (wanted(p, mirror)) p};
 
   /// Разрешения ОС есть только на мобильных платформах.
-  static bool get supported => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+  static bool get supported => debugSupportedOverride ?? (!kIsWeb && (Platform.isAndroid || Platform.isIOS));
+
+  /// Для тестов: считать, что разрешения ОС есть (запросы — через канал
+  /// permission_handler, его подменяет тест).
+  @visibleForTesting
+  static bool? debugSupportedOverride;
 
   static Permission? _os(AppPermission p) {
     switch (p) {
@@ -232,6 +244,69 @@ class AppPermissions {
   /// Контакты и календарь спрошены у тех, кто настроил приложение до 2.7.0.
   static const _mirrorAskedKey = 'perm_mirror_asked_v1';
 
+  /// Когда разрешения предлагались последний раз (мс) и сколько раз — снова
+  /// (05.12.2026).
+  static const setupAtKey = 'perm_setup_at_ms';
+  static const reofferCountKey = 'perm_setup_reoffer_n';
+
+  /// «Позже» — не «никогда», но и не надоедать: ещё два раза, не чаще раза
+  /// в два дня.
+  static const reofferMax = 2;
+  static const reofferGap = Duration(days: 2);
+
+  /// Пора ли снова предложить разрешения (чего не хватает — отдельно).
+  static bool reofferDue({required int count, required int? lastMs, required DateTime now}) =>
+      count < reofferMax && lastMs != null && now.millisecondsSinceEpoch - lastMs >= reofferGap.inMilliseconds;
+
+  /// Чего-то не хватает для полноценной работы. [again] — повторное
+  /// предложение: только то, что можно спросить снова (не «запрещено
+  /// навсегда» — это выбор человека) и проверить (экран оболочки
+  /// производителя проверить нельзя — он открывался в первый раз).
+  static Future<bool> _missing(BuildContext context, PhoneMirrorService mirror, {bool again = false}) async {
+    for (final p in setupFor(mirror)) {
+      final st = await state(p);
+      if (st == AppPermissionState.denied || (!again && st == AppPermissionState.blocked)) return true;
+    }
+    if (!context.mounted) return false;
+    final steps = await readiness(context);
+    if (!again) return DeviceReadiness.needsAction(steps);
+    // Уведомления (и канал «Почта») выключены в системе — тоже выбор
+    // человека; не выданное разрешение уже проверено выше.
+    const askAgain = {
+      ReadyStep.backgroundRestricted,
+      ReadyStep.battery,
+      ReadyStep.exactAlarms,
+      ReadyStep.iosRefresh,
+      ReadyStep.chooseSignals,
+    };
+    return steps.any(askAgain.contains);
+  }
+
+  /// Снова предложить разрешения тем, кто отложил первую настройку.
+  /// true — экран открыт.
+  static Future<bool> _maybeReoffer(BuildContext context, SharedPreferences prefs) async {
+    if (!supported) return false;
+    final now = DateTime.now();
+    final last = prefs.getInt(setupAtKey);
+    if (last == null) {
+      // Первая настройка была до 05.12.2026 — отсчёт с этого запуска.
+      await prefs.setInt(setupAtKey, now.millisecondsSinceEpoch);
+      return false;
+    }
+    final count = prefs.getInt(reofferCountKey) ?? 0;
+    if (!reofferDue(count: count, lastMs: last, now: now) || !context.mounted) return false;
+    final mirror = ProviderScope.containerOf(context, listen: false).read(phoneMirrorProvider);
+    final missing = await _missing(context, mirror, again: true);
+    // Проверено — следующая проверка не раньше чем через два дня.
+    await prefs.setInt(setupAtKey, now.millisecondsSinceEpoch);
+    if (!missing || !context.mounted) return false;
+    await prefs.setInt(reofferCountKey, count + 1);
+    AppLogger.info('Разрешения: снова предлагаем первую настройку (${count + 1} из $reofferMax)');
+    if (!context.mounted) return false;
+    await GoRouter.of(context).push('/settings/permissions?setup=1&again=1');
+    return true;
+  }
+
   /// Один раз после обновления до 2.7.0: контакты и встречи ящиков теперь
   /// пишутся в телефон сами — спросить разрешения с пояснением (не
   /// «запрещено навсегда» и не выданные — молча). Ящики ещё не загружены —
@@ -273,27 +348,19 @@ class AppPermissions {
     if (prefs.getBool(_setupShownKey) ?? false) {
       // Первая настройка была до 2.7.0 — контакты и календарь не спрашивались.
       if (context.mounted) await _maybeAskPhoneMirror(context, prefs);
+      // Что-то отложено — предложить снова (05.12.2026).
+      if (context.mounted && await _maybeReoffer(context, prefs)) return;
       if (afterSetup != null && context.mounted) await afterSetup(prefs);
       return;
     }
     if (!context.mounted) return;
     final mirror = ProviderScope.containerOf(context, listen: false).read(phoneMirrorProvider);
     await prefs.setBool(_mirrorAskedKey, true);
-    var missing = false;
-    if (supported) {
-      for (final p in setupFor(mirror)) {
-        if (await state(p) case AppPermissionState.denied || AppPermissionState.blocked) {
-          missing = true;
-          break;
-        }
-      }
-      // Остальное, что нужно устройству (1.12.x): «Батарея → Ограничено»,
-      // оболочка производителя, выбор распространителя UnifiedPush.
-      if (!missing && context.mounted) {
-        missing = DeviceReadiness.needsAction(await readiness(context));
-      }
-    }
+    // Разрешения и остальное, что нужно устройству (1.12.x): «Батарея →
+    // Ограничено», оболочка производителя, выбор распространителя UnifiedPush.
+    final missing = supported && context.mounted && await _missing(context, mirror);
     await prefs.setBool(_setupShownKey, true);
+    await prefs.setInt(setupAtKey, DateTime.now().millisecondsSinceEpoch);
     if (!context.mounted) return;
     await GoRouter.of(context).push(missing ? '/settings/permissions?setup=1' : '/setup/mailbox');
   }

@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/tokens.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/ui/settings_group.dart';
@@ -203,9 +204,41 @@ class _MailWorkSectionState extends ConsumerState<MailWorkSection> with _Prefs {
   }
 }
 
-/// «Почта → Открытие писем»: окно письма заранее, простые письма без
-/// браузера, сеанс Exchange, картинки письма отдельно. Каждое — выключатель
-/// на случай, если на каком-то телефоне ведёт себя не так.
+/// Многооконный режим (2.5.4, просьба владельца 15.11.2026: «как в
+/// Outlook»): новое письмо, ответ, пересылка — отдельным окном (компьютер).
+/// С 05.12.2026 — в «Написании и подписях» (было в «Открытии писем»).
+class ComposeWindowSection extends ConsumerStatefulWidget {
+  const ComposeWindowSection({super.key});
+
+  @override
+  ConsumerState<ComposeWindowSection> createState() => _ComposeWindowSectionState();
+}
+
+class _ComposeWindowSectionState extends ConsumerState<ComposeWindowSection> with _Prefs {
+  @override
+  Widget build(BuildContext context) {
+    if (!ComposeWindow.supported) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.s),
+      child: SettingsGroup(children: [
+        SettingsSwitchItem(
+          key: const ValueKey('compose_window'),
+          icon: AppIcons.open_in_new,
+          title: l10n.tr('composeWindowTitle'),
+          subtitle: l10n.tr('composeWindowDesc'),
+          value: pref(ComposeWindow.prefKey, def: false),
+          onChanged: (v) => setPref(ComposeWindow.prefKey, v),
+        ),
+      ]),
+    );
+  }
+}
+
+/// «Для опытных → Скорость открытия писем» (05.12.2026; было «Почта →
+/// Открытие писем»): окно письма заранее, простые письма без браузера,
+/// сеанс Exchange, картинки письма отдельно. Каждое — выключатель на случай,
+/// если на каком-то телефоне ведёт себя не так.
 class MailOpeningSection extends ConsumerStatefulWidget {
   const MailOpeningSection({super.key});
 
@@ -218,7 +251,7 @@ class _MailOpeningSectionState extends ConsumerState<MailOpeningSection> with _P
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SettingsSectionTitle(l10n.tr('mailOpeningSection')),
+      SettingsSectionTitle(l10n.tr('speedSection')),
       SettingsGroup(children: [
         SettingsSwitchItem(
           icon: AppIcons.bolt,
@@ -240,16 +273,7 @@ class _MailOpeningSectionState extends ConsumerState<MailOpeningSection> with _P
           value: pref(ExperimentalKeys.nativeMail),
           onChanged: (v) => setPref(ExperimentalKeys.nativeMail, v),
         ),
-        // Многооконный режим (2.5.4, просьба владельца 15.11.2026: «как в
-        // Outlook»): новое письмо, ответ, пересылка — отдельным окном.
-        if (ComposeWindow.supported)
-          SettingsSwitchItem(
-            icon: AppIcons.open_in_new,
-            title: l10n.tr('composeWindowTitle'),
-            subtitle: l10n.tr('composeWindowDesc'),
-            value: pref(ComposeWindow.prefKey, def: false),
-            onChanged: (v) => setPref(ComposeWindow.prefKey, v),
-          ),
+        // «Новое письмо отдельным окном» — в «Написании и подписях» (05.12.2026).
         if (mailDesktopWebViewSupported)
           SettingsSwitchItem(
             icon: AppIcons.language,

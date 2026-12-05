@@ -1,10 +1,10 @@
 /* Тексты Info.plist (название и запросы разрешений). Создано tool/l10n/l10n.py gen из assets/l10n/vi.xml — не править вручную. */
 "CFBundleDisplayName" = "Ogneliss Mail";
 "NSFaceIDUsageDescription" = "Face ID mở khóa Ogneliss Mail thay cho mã PIN.";
-"NSContactsUsageDescription" = "Danh bạ trên iPhone này được dùng để gợi ý người nhận, và nếu bạn bật tùy chọn này, các liên hệ từ hộp thư của bạn có thể được lưu vào sổ địa chỉ của iPhone. Chúng không được gửi đi đâu cả.";
-"NSCalendarsFullAccessUsageDescription" = "Nếu bạn bật tùy chọn này, các cuộc họp từ hộp thư của bạn có thể được thêm vào lịch của iPhone.";
-"NSCalendarsWriteOnlyAccessUsageDescription" = "Nếu bạn bật tùy chọn này, các cuộc họp từ hộp thư của bạn có thể được thêm vào lịch của iPhone.";
-"NSCalendarsUsageDescription" = "Nếu bạn bật tùy chọn này, các cuộc họp từ hộp thư của bạn có thể được thêm vào lịch của iPhone.";
+"NSContactsUsageDescription" = "Danh bạ trên iPhone này dùng để gợi ý người nhận, và danh bạ từ hộp thư của bạn được lưu vào danh bạ iPhone (có thể tắt trong cài đặt ứng dụng). Chúng không được gửi đi đâu cả.";
+"NSCalendarsFullAccessUsageDescription" = "Các cuộc họp từ hộp thư của bạn được thêm vào lịch iPhone để lời nhắc đến đúng giờ (có thể tắt trong cài đặt ứng dụng).";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "Các cuộc họp từ hộp thư của bạn được thêm vào lịch iPhone để lời nhắc đến đúng giờ (có thể tắt trong cài đặt ứng dụng).";
+"NSCalendarsUsageDescription" = "Các cuộc họp từ hộp thư của bạn được thêm vào lịch iPhone để lời nhắc đến đúng giờ (có thể tắt trong cài đặt ứng dụng).";
 "NSPhotoLibraryUsageDescription" = "Ảnh chỉ được dùng khi bạn đính kèm chúng vào thư hoặc chọn ảnh cho hộp thư.";
 "NSCameraUsageDescription" = "Ogneliss Mail không tự sử dụng camera. Trang web mở từ một thư (ví dụ, cuộc họp video) có thể yêu cầu quyền này.";
 "NSLocationWhenInUseUsageDescription" = "Ogneliss Mail không theo dõi vị trí của bạn. Trang web mở từ một thư có thể yêu cầu quyền này.";

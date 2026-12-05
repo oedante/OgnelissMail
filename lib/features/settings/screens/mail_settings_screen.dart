@@ -1,8 +1,11 @@
 // lib/features/settings/screens/mail_settings_screen.dart
 // Настройки почты. С 12.11.2026 (замечание владельца: «раздел "Настройки
-// почты" слишком крупный») — пятью экранами, один класс с [MailSettingsPart]:
-//   · «Лента и письма» — /settings/mail;
-//   · «Написание и отправка» — /settings/mail/compose;
+// почты" слишком крупный») — несколькими экранами, один класс с
+// [MailSettingsPart]; с 05.12.2026 (разбор настроек, согласовано
+// владельцем) «Лента и письма» — двумя экранами:
+//   · «Список писем» — /settings/mail;
+//   · «Открытое письмо» — /settings/mail/open;
+//   · «Написание и подписи» — /settings/mail/compose;
 //   · «Загрузка и вложения» — /settings/mail/files;
 //   · «Перевод» — /settings/mail/translate;
 //   · «Защита писем» (антифишинг и трекеры, 2.7.2) — /settings/mail/safety
@@ -23,6 +26,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/feature_flags_provider.dart';
 import '../widgets/doc_preview_settings_section.dart';
 import '../widgets/feature_settings_sections.dart';
+import '../widgets/look_sections.dart' show StartScreenSection;
+import '../../../services/translation/translator.dart' show translationPlatformSupported;
 import '../widgets/offline_store_section.dart';
 import '../widgets/translation_settings_section.dart';
 import '../providers/settings_provider.dart';
@@ -47,7 +52,7 @@ import '../../../services/rules/sender_rules_service.dart' show SenderAction, se
 import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
 
 /// Какой экран настроек почты показать.
-enum MailSettingsPart { reading, compose, files, translate, safety }
+enum MailSettingsPart { reading, open, compose, files, translate, safety }
 
 /// Телефон или планшет (Android, iPhone, iPad): жесты пальцем.
 bool get _touchPlatform =>
@@ -58,8 +63,9 @@ class MailSettingsScreen extends ConsumerWidget {
   const MailSettingsScreen({super.key, this.part = MailSettingsPart.reading});
 
   static String titleKey(MailSettingsPart p) => switch (p) {
-        MailSettingsPart.reading => 'mailReadingSettings',
-        MailSettingsPart.compose => 'mailComposeSettings',
+        MailSettingsPart.reading => 'mailListSettings',
+        MailSettingsPart.open => 'mailOpenSettings',
+        MailSettingsPart.compose => 'composeSignatures',
         MailSettingsPart.files => 'mailFilesSettings',
         MailSettingsPart.translate => 'translateSection',
         MailSettingsPart.safety => 'mailProtection',
@@ -218,8 +224,13 @@ class MailSettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
+          // ── «Список писем» (05.12.2026: «Лента и письма» — двумя экранами;
+          // разбор настроек, согласовано владельцем) ──
           if (part == MailSettingsPart.reading) ...[
-          SettingsSectionTitle(l10n.tr('mailListSection')),
+          // Начальный экран — здесь, рядом с папкой при запуске (раньше —
+          // в «Оформлении»).
+          const StartScreenSection(),
+          SettingsSectionTitle(l10n.tr('mailListFeedSection')),
           SettingsGroup(children: [
             SettingsItem(
               icon: AppIcons.start,
@@ -235,6 +246,69 @@ class MailSettingsScreen extends ConsumerWidget {
               value: ref.watch(quickFiltersProvider),
               onChanged: (v) => ref.read(quickFiltersProvider.notifier).set(v),
             ),
+            // ── Группировка в беседы ──
+            SettingsSwitchItem(
+              icon: AppIcons.forum,
+              title: l10n.tr('threading'),
+              subtitle: l10n.tr('threadingDesc'),
+              value: settings.groupByConversation,
+              onChanged: (v) => notifier.setGroupByConversation(v),
+            ),
+            // Названия папок у писем в «Вся почта» и поиске (01.12.2026):
+            // показывать или не показывать.
+            SettingsItem(
+              key: const ValueKey('feed_folder_names'),
+              icon: AppIcons.folder,
+              title: l10n.tr('feedFolderNames'),
+              subtitle: _folderBadgeLabel(ref.watch(folderBadgeModeProvider), l10n),
+              onTap: () => _pickFolderBadge(context, ref, l10n),
+            ),
+            // Сколько строк текста письма показывать (1.6.31): в ленте и в
+            // карточке по удержанию — отдельно. Пустые строки пропускаются.
+            // Выбор 1–4 — под названием (05.12.2026): справа он сжимал
+            // название в столбик по слову («Строк / текста / в / ленте»).
+            _LinesItem(
+              icon: AppIcons.notes,
+              title: l10n.tr('previewLinesList'),
+              subtitle: l10n.tr('previewLinesHint'),
+              value: settings.previewLines,
+              onChanged: notifier.setPreviewLines,
+            ),
+            _LinesItem(
+              icon: AppIcons.open_in_full,
+              title: l10n.tr('previewLinesPeek'),
+              value: settings.peekPreviewLines,
+              onChanged: notifier.setPeekPreviewLines,
+            ),
+            // Свайпы в ленте — строкой (раньше — на главном экране настроек).
+            SettingsItem(
+              key: const ValueKey('mail_list_swipes'),
+              icon: AppIcons.swipe,
+              title: l10n.tr('swipeSettings'),
+              subtitle: l10n.tr('swipeHint'),
+              onTap: () => context.push('/settings/swipes'),
+            ),
+          ]),
+          // Иконки организаций (2.6.1, одна настройка вместо «Логотипов
+          // BIMI»): сохранённые логотипы и значки, BIMI, значок сайта
+          // отправителя — org_icon.dart. Это вид ленты — здесь, а не в
+          // «Антифишинге» (замечание владельца 18.11.2026).
+          const SizedBox(height: Space.s),
+          SettingsGroup(children: [
+            SettingsSwitchItem(
+              icon: AppIcons.badge,
+              title: l10n.tr('orgIcons'),
+              subtitle: l10n.tr('orgIconsDesc'),
+              value: settings.orgIcons,
+              onChanged: notifier.setOrgIcons,
+            ),
+          ]),
+          // «Область чтения» (планшет и компьютер) — из «Оформления».
+          const _ReadingPaneSection(),
+          ],
+          // ── «Открытое письмо» ──
+          if (part == MailSettingsPart.open) ...[
+          SettingsGroup(children: [
             // Строка «Ответить…» внизу письма (1.6.49).
             SettingsSwitchItem(
               icon: AppIcons.quickreply,
@@ -269,14 +343,6 @@ class MailSettingsScreen extends ConsumerWidget {
                 value: ref.watch(mailSwipePagerProvider),
                 onChanged: (v) => ref.read(mailSwipePagerProvider.notifier).set(v),
               ),
-            // ── Группировка в беседы ──
-            SettingsSwitchItem(
-              icon: AppIcons.forum,
-              title: l10n.tr('threading'),
-              subtitle: l10n.tr('threadingDesc'),
-              value: settings.groupByConversation,
-              onChanged: (v) => notifier.setGroupByConversation(v),
-            ),
             // Беседа под письмом (2.7.5, просьба владельца 28.11.2026).
             SettingsItem(
               key: const ValueKey('thread_under_mail'),
@@ -284,32 +350,6 @@ class MailSettingsScreen extends ConsumerWidget {
               title: l10n.tr('threadUnderMail'),
               subtitle: _threadUnderLabel(ref.watch(threadUnderMailProvider), l10n),
               onTap: () => _pickThreadUnder(context, ref, l10n),
-            ),
-            // Названия папок у писем в «Вся почта» и поиске (01.12.2026):
-            // показывать или не показывать.
-            SettingsItem(
-              key: const ValueKey('feed_folder_names'),
-              icon: AppIcons.folder,
-              title: l10n.tr('feedFolderNames'),
-              subtitle: _folderBadgeLabel(ref.watch(folderBadgeModeProvider), l10n),
-              onTap: () => _pickFolderBadge(context, ref, l10n),
-            ),
-            // Сколько строк текста письма показывать (1.6.31): в ленте и в
-            // карточке по удержанию — отдельно. Пустые строки пропускаются.
-            // Выбор 1–4 — под названием (05.12.2026): справа он сжимал
-            // название в столбик по слову («Строк / текста / в / ленте»).
-            _LinesItem(
-              icon: AppIcons.notes,
-              title: l10n.tr('previewLinesList'),
-              subtitle: l10n.tr('previewLinesHint'),
-              value: settings.previewLines,
-              onChanged: notifier.setPreviewLines,
-            ),
-            _LinesItem(
-              icon: AppIcons.open_in_full,
-              title: l10n.tr('previewLinesPeek'),
-              value: settings.peekPreviewLines,
-              onChanged: notifier.setPeekPreviewLines,
             ),
             // Широкие письма (1.5.11): по умолчанию — обычный масштаб (текст
             // размера из настроек) и кнопка «По ширине экрана» над письмом.
@@ -336,33 +376,26 @@ class MailSettingsScreen extends ConsumerWidget {
               onChanged: (v) => notifier.setMailDates(v),
             ),
           ]),
+          // Перевод писем на устройстве (только Android и iPhone/iPad) —
+          // строкой (раньше — на главном экране настроек).
+          if (translationPlatformSupported) ...[
+            const SizedBox(height: Space.s),
+            SettingsGroup(children: [
+              SettingsItem(
+                key: const ValueKey('mail_open_translate'),
+                icon: AppIcons.translate,
+                title: l10n.tr('translateSection'),
+                subtitle: l10n.tr('mailTranslateSettingsDesc'),
+                onTap: () => context.push('/settings/mail/translate'),
+              ),
+            ]),
+          ],
+          // Картинки из интернета (замечание владельца 18.11.2026: «разрешение
+          // отображения картинок не там, где пользователь ожидает»).
+          const _MailImagesSection(),
           ],
           // Бывшие «Возможности» (1.6.1): работа с письмами и их открытие.
           if (part == MailSettingsPart.compose) const MailWorkSection(),
-          if (part == MailSettingsPart.reading) ...[
-            // Иконки организаций (2.6.1, одна настройка вместо «Логотипов
-            // BIMI»): сохранённые логотипы и значки, BIMI, значок сайта
-            // отправителя — org_icon.dart. Это вид ленты — здесь, а не в
-            // «Антифишинге» (замечание владельца 18.11.2026).
-            const SizedBox(height: Space.s),
-            SettingsGroup(children: [
-              SettingsSwitchItem(
-                icon: AppIcons.badge,
-                title: l10n.tr('orgIcons'),
-                subtitle: l10n.tr('orgIconsDesc'),
-                value: settings.orgIcons,
-                onChanged: notifier.setOrgIcons,
-              ),
-            ]),
-            // «Область чтения» (планшет и компьютер) — из «Оформления».
-            const _ReadingPaneSection(),
-          ],
-          if (part == MailSettingsPart.reading) const MailOpeningSection(),
-          // Картинки из интернета (замечание владельца 18.11.2026: «разрешение
-          // отображения картинок не там, где пользователь ожидает» — было
-          // только в «Конфиденциальность → Блокировка трекеров»). Та же
-          // настройка, что и там.
-          if (part == MailSettingsPart.reading) const _MailImagesSection(),
           // «Отправка» и «Антифишинг» — здесь, в почте (раньше лежали в
           // «Возможностях» среди разделов приложения).
           if (part == MailSettingsPart.compose) ...[
@@ -407,6 +440,19 @@ class MailSettingsScreen extends ConsumerWidget {
               onChanged: fn.setReadReceipts,
             ),
           ]),
+          // Шаблоны и подписи — строкой (раньше — на главном экране).
+          const SizedBox(height: Space.s),
+          SettingsGroup(children: [
+            SettingsItem(
+              key: const ValueKey('compose_templates'),
+              icon: AppIcons.article,
+              title: l10n.tr('templatesSignature'),
+              subtitle: l10n.tr('templatesSignatureDesc'),
+              onTap: () => context.push('/settings/templates'),
+            ),
+          ]),
+          // Новое письмо отдельным окном (компьютер).
+          const ComposeWindowSection(),
           ],
           if (part == MailSettingsPart.safety) ...[
           SettingsSectionTitle(l10n.tr('antiPhishing')),

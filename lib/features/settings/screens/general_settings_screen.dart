@@ -1,13 +1,11 @@
 // lib/features/settings/screens/general_settings_screen.dart
-// Общие настройки: язык, поворот экрана, что показывает виджет «Почта».
-// Тема, шрифт, масштаб, панели телефона и вид виджетов — на экране
-// «Оформление» (с 12.11.2026), здесь — строка-ссылка.
+// «Текст и экран» (бывшие «Общие»; 05.12.2026 — разбор настроек,
+// согласовано владельцем): язык, шрифт, размер шрифта и масштаб
+// интерфейса, поворот экрана, сторона меню и нижняя панель телефона.
+// Тема и цвета — «Оформление», виджеты — «Виджеты».
 
 import '../../../widgets/ui/action_sheet.dart';
-import '../../../widgets/ui/app_radio_tile.dart';
 import 'dart:io' show Platform;
-import 'package:go_router/go_router.dart';
-import 'appearance_screen.dart' show presetLabel;
 import '../../../core/theme/app_icons.dart';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -17,9 +15,7 @@ import '../../../widgets/ui/settings_group.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/settings_provider.dart';
-import '../providers/widget_prefs.dart';
-import '../../mail/providers/mail_providers.dart' show accountsProvider;
-import '../../help/faq_screen.dart' show FaqButton;
+import '../widgets/look_sections.dart' show PhoneLayoutSections, TextLookSections;
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/languages.g.dart' show kAppLanguages;
 import '../../../widgets/common/text_scale_cap.dart';
@@ -34,7 +30,7 @@ class GeneralSettingsScreen extends ConsumerWidget {
     final notifier = ref.read(settingsProvider.notifier);
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('general')), actions: const [FaqButton(section: 'widgets')])),
+      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('textScreenTitle')))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
@@ -53,6 +49,9 @@ class GeneralSettingsScreen extends ConsumerWidget {
             ),
           ]),
 
+          // Шрифт, размер шрифта, масштаб интерфейса (из «Оформления»).
+          const TextLookSections(),
+
           // ── Экран ──
           if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) ...[
           SettingsSectionTitle(l10n.tr('sectionScreen')),
@@ -68,53 +67,12 @@ class GeneralSettingsScreen extends ConsumerWidget {
           ]),
           ],
 
-          // Что показывает виджет «Почта» (08.11.2026).
-          if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) ...[
-            SettingsSectionTitle(l10n.tr('widgetMailTitle'), help: l10n.tr('widgetMailHelp')),
-            SettingsGroup(children: [
-              for (final o in [
-                ('all', l10n.tr('widgetMailAll')),
-                ('vip', l10n.tr('widgetMailVip')),
-                ('flagged', l10n.tr('widgetMailFlagged')),
-                ('control', l10n.tr('widgetMailControl')),
-                for (final a in ref.watch(accountsProvider).where((a) => a.isActive))
-                  ('acc:${a.id}', a.email),
-              ])
-                AppRadioTile<String>(
-                  title: Text(o.$2, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  value: o.$1,
-                  groupValue: ref.watch(widgetMailFilterProvider),
-                  onChanged: (v) => ref.read(widgetMailFilterProvider.notifier).set(v ?? 'all'),
-                ),
-            ]),
-          ],
-
-          // ── Оформление ──
-          // Тема, цвета, шрифт, размер шрифта, масштаб, панели телефона и
-          // вид виджетов — на экране «Оформление» (1.9.x; с 12.11.2026 туда
-          // же перенесено и остальное «видимое» из «Общих»).
-          SettingsSectionTitle(l10n.tr('theme')),
-          SettingsGroup(children: [
-            SettingsItem(
-              icon: AppIcons.palette,
-              title: l10n.tr('appearanceTitle'),
-              subtitle: '${_themeLabel(l10n, settings.themeChoice)} · ${presetLabel(l10n, settings.themePreset)}',
-              onTap: () => context.push('/settings/appearance'),
-            ),
-          ]),
-
+          // Сторона меню и нижняя панель (телефон).
+          const PhoneLayoutSections(),
         ],
       ),
     );
   }
-
-  static String _themeLabel(AppLocalizations l10n, AppThemeChoice c) => l10n.tr(switch (c) {
-        AppThemeChoice.system => 'systemTheme',
-        AppThemeChoice.light => 'lightTheme',
-        AppThemeChoice.dark => 'darkTheme',
-        AppThemeChoice.amoled => 'amoledTheme',
-        AppThemeChoice.reading => 'readingTheme',
-      });
 
   /// Выбор языка: все языки приложения, у каждого — название на нём самом и
   /// по-английски.

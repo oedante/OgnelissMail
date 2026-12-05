@@ -1,10 +1,10 @@
 /* Тексты Info.plist (название и запросы разрешений). Создано tool/l10n/l10n.py gen из assets/l10n/pt.xml — не править вручную. */
 "CFBundleDisplayName" = "Ogneliss Mail";
 "NSFaceIDUsageDescription" = "O Face ID desbloqueia o Ogneliss Mail em vez do código PIN.";
-"NSContactsUsageDescription" = "Os contatos deste iPhone são usados para sugerir destinatários, e os contatos da sua caixa de correio podem ser salvos na agenda do iPhone se você ativar essa opção. Eles não são enviados para lugar nenhum.";
-"NSCalendarsFullAccessUsageDescription" = "As reuniões da sua caixa de correio podem ser adicionadas ao calendário do iPhone se você ativar essa opção.";
-"NSCalendarsWriteOnlyAccessUsageDescription" = "As reuniões da sua caixa de correio podem ser adicionadas ao calendário do iPhone se você ativar essa opção.";
-"NSCalendarsUsageDescription" = "As reuniões da sua caixa de correio podem ser adicionadas ao calendário do iPhone se você ativar essa opção.";
+"NSContactsUsageDescription" = "Os contactos deste iPhone são usados para sugerir destinatários, e os contactos da sua caixa de correio são guardados na agenda do iPhone (pode desativar nas definições da app). Não são enviados para lado nenhum.";
+"NSCalendarsFullAccessUsageDescription" = "As reuniões da sua caixa de correio são adicionadas ao calendário do iPhone para que os lembretes cheguem a tempo (pode desativar nas definições da app).";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "As reuniões da sua caixa de correio são adicionadas ao calendário do iPhone para que os lembretes cheguem a tempo (pode desativar nas definições da app).";
+"NSCalendarsUsageDescription" = "As reuniões da sua caixa de correio são adicionadas ao calendário do iPhone para que os lembretes cheguem a tempo (pode desativar nas definições da app).";
 "NSPhotoLibraryUsageDescription" = "As fotos são usadas apenas quando você as anexa a uma mensagem ou escolhe uma foto para a caixa de correio.";
 "NSCameraUsageDescription" = "O Ogneliss Mail não usa a câmera por conta própria. Uma página da web aberta a partir de uma mensagem (por exemplo, uma videoconferência) pode solicitá-la.";
 "NSLocationWhenInUseUsageDescription" = "O Ogneliss Mail não rastreia sua localização. Uma página da web aberta a partir de uma mensagem pode solicitá-la.";

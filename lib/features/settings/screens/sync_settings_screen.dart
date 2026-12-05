@@ -1,15 +1,17 @@
 // lib/features/settings/screens/sync_settings_screen.dart
-// «Синхронизация» (замечание владельца 18.11.2026: «что в настройках лежит
-// не там»): общий выключатель проверки почты, расписание и конфликты —
-// в «Аккаунтах» на главном экране настроек, рядом с ящиками. Раньше были в
-// «Дополнительно». Интервал и push — у каждого ящика (экран ящика →
-// «Проверка почты»).
+// «Синхронизация и фон» (05.12.2026, разбор настроек, согласовано
+// владельцем): общий выключатель проверки почты, расписание, проверка почты
+// в фоне и разрешения, конфликты — одним экраном. Раньше проверка в фоне и
+// конфликты лежали в «Расширенных», разрешения — в «Конфиденциальности».
+// Интервал и push — у каждого ящика (экран ящика → «Проверка почты»).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_icons.dart';
+import '../../../data/providers/shared_prefs_provider.dart';
+import '../../../services/background/foreground_sync_controller.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/background/background_service.dart';
@@ -19,6 +21,7 @@ import '../../../widgets/common/readable_width.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../providers/settings_provider.dart';
+import 'background_delivery_screen.dart' show backgroundDeliveryAvailable;
 import 'delivery_schedule_screen.dart' show scheduleDaysLabel, deliveryScheduleRevisionProvider;
 
 class SyncSettingsScreen extends ConsumerWidget {
@@ -30,7 +33,7 @@ class SyncSettingsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     ref.watch(deliveryScheduleRevisionProvider); // подпись «Расписания доставки»
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('sync')))),
+      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('syncBgTitle')))),
       body: ReadableWidth(
         maxWidth: 720,
         child: ListView(
@@ -63,6 +66,38 @@ class SyncSettingsScreen extends ConsumerWidget {
                     '${l10n.tr('scheduleOffShort').replaceAll('{n}', '${SyncSchedule.offMinutes}')}',
                 onTap: () => context.push('/settings/delivery-schedule'),
               ),
+              // Конфликты решаются сами (2.7.2); выбор — здесь, рядом с
+              // синхронизацией (раньше — в «Расширенных настройках»).
+              SettingsItem(
+                key: const ValueKey('sync_conflicts'),
+                icon: AppIcons.sync_problem,
+                title: l10n.tr('syncConflicts'),
+                subtitle: l10n.tr('syncConflictsDesc'),
+                onTap: () => context.push('/settings/conflicts'),
+              ),
+            ]),
+            // ── Работа в фоне: разрешения системы (батарея, уведомления,
+            // точные напоминания…) и проверка почты сигналами сервера ──
+            SettingsSectionTitle(l10n.tr('bgWorkSection')),
+            SettingsGroup(children: [
+              SettingsItem(
+                key: const ValueKey('sync_permissions'),
+                icon: AppIcons.admin_panel_settings,
+                title: l10n.tr('permissions'),
+                // Система замораживает приложение — подсказка прямо в строке.
+                subtitle: ForegroundSyncController.frozenRecently(ref.read(sharedPrefsProvider))
+                    ? '⚠ ${l10n.tr('bgFrozenTitle')}'
+                    : l10n.tr('permissionsDesc'),
+                onTap: () => context.push('/settings/permissions'),
+              ),
+              if (backgroundDeliveryAvailable)
+                SettingsItem(
+                  key: const ValueKey('sync_bg_delivery'),
+                  icon: AppIcons.cloud_sync,
+                  title: l10n.tr('pushWakeTitleAndroid'),
+                  subtitle: l10n.tr('bgDeliveryAutoShort'),
+                  onTap: () => context.push('/settings/background-delivery'),
+                ),
             ]),
           ],
         ),

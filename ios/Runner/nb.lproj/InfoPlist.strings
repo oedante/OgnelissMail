@@ -1,10 +1,10 @@
 /* Тексты Info.plist (название и запросы разрешений). Создано tool/l10n/l10n.py gen из assets/l10n/nb.xml — не править вручную. */
 "CFBundleDisplayName" = "Ogneliss Mail";
 "NSFaceIDUsageDescription" = "Face ID låser opp Ogneliss Mail i stedet for PIN-koden.";
-"NSContactsUsageDescription" = "Kontaktene på denne iPhonen brukes til å foreslå mottakere, og kontakter fra postboksen din kan lagres i adresseboken på iPhonen hvis du slår det på. De sendes ikke noe sted.";
-"NSCalendarsFullAccessUsageDescription" = "Møter fra postboksen din kan legges til i kalenderen på iPhonen hvis du slår det på.";
-"NSCalendarsWriteOnlyAccessUsageDescription" = "Møter fra postboksen din kan legges til i kalenderen på iPhonen hvis du slår det på.";
-"NSCalendarsUsageDescription" = "Møter fra postboksen din kan legges til i kalenderen på iPhonen hvis du slår det på.";
+"NSContactsUsageDescription" = "Kontakter på denne iPhonen brukes til å foreslå mottakere, og kontakter fra postkassen lagres i iPhonens adressebok (kan slås av i appinnstillingene). De sendes ingen steder.";
+"NSCalendarsFullAccessUsageDescription" = "Møter fra postkassen legges til i iPhone-kalenderen, så påminnelser kommer i tide (kan slås av i appinnstillingene).";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "Møter fra postkassen legges til i iPhone-kalenderen, så påminnelser kommer i tide (kan slås av i appinnstillingene).";
+"NSCalendarsUsageDescription" = "Møter fra postkassen legges til i iPhone-kalenderen, så påminnelser kommer i tide (kan slås av i appinnstillingene).";
 "NSPhotoLibraryUsageDescription" = "Bilder brukes bare når du legger dem ved en melding eller velger et bilde for en postboks.";
 "NSCameraUsageDescription" = "Ogneliss Mail bruker ikke kameraet selv. En nettside som åpnes fra en melding (for eksempel et videomøte), kan be om det.";
 "NSLocationWhenInUseUsageDescription" = "Ogneliss Mail sporer ikke posisjonen din. En nettside som åpnes fra en melding, kan be om den.";

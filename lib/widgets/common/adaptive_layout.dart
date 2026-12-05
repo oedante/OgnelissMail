@@ -27,6 +27,8 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../navigation/app_bottom_bar.dart';
+
 class Breakpoints {
   static const double phone = 600;
   static const double tablet = 840;
@@ -34,6 +36,13 @@ class Breakpoints {
 
   /// С этой ширины области — список и панель рядом.
   static const double split = 720;
+
+  /// Ниже этой высоты окно телефона — альбомная ориентация (05.12.2026,
+  /// письмо пользователя: «в горизонтальном режиме ничего не видно»; владелец:
+  /// «приложение переходит в режим десктопа и шапка съедает всё место»).
+  /// Вид остаётся телефонным: одна панель, нижняя навигация, письмо —
+  /// отдельным экраном, а шапка и панели письма уступают место тексту.
+  static const double compactHeight = 480;
 }
 
 /// Где панель рядом с лентой на широкой области (1.12.x, «Область чтения»
@@ -94,8 +103,11 @@ class AdaptiveLayout extends StatefulWidget {
   /// (07.11.2026: внутренний экран Galaxy Z Fold в крупном масштабе — около
   /// 670 точек, меньше [Breakpoints.split]; лента шла через сгиб, теперь
   /// лента — слева от сгиба, письмо — справа).
+  /// Телефон в альбомной ориентации ([AppBottomBar.inUse] по высоте) не
+  /// делится: рядом со списком письму оставалась полоска (05.12.2026).
   static bool canSplitHere(BuildContext context, double width) =>
-      canSplit(width) || (width >= Breakpoints.phone && verticalHinge(context, width) != null);
+      !AppBottomBar.inUse(context) &&
+      (canSplit(width) || (width >= Breakpoints.phone && verticalHinge(context, width) != null));
 
   /// Вертикальный сгиб или шарнир экрана внутри области шириной [width]
   /// (её левый край — у правого края боковой навигации): положение и ширина

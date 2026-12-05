@@ -20,6 +20,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme/ogneliss_look.dart';
 import '../../core/theme/tokens.dart';
 import '../../features/mail/providers/account_look.dart' show BarLook;
+import '../common/adaptive_layout.dart' show Breakpoints;
 import '../common/text_scale_cap.dart';
 
 /// Центральное действие панели.
@@ -73,11 +74,15 @@ class AppBottomBar extends StatelessWidget {
 
   /// Нижняя панель используется (телефон). На планшете и компьютере —
   /// боковая навигация, и экранам нужны свои кнопки «Создать».
+  /// Телефон в альбомной ориентации (низкое окно, 05.12.2026) — тоже
+  /// телефон: по одной ширине он считался планшетом, лента и письмо вставали
+  /// рядом, и письму оставалась полоска. Окно компьютера — по ширине.
   static bool inUse(BuildContext context) {
     final desktop = !kIsWeb &&
         !debugIgnoreDesktopPlatform &&
         (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
-    return !desktop && MediaQuery.sizeOf(context).width < 600;
+    final s = MediaQuery.sizeOf(context);
+    return !desktop && (s.width < Breakpoints.phone || s.height < Breakpoints.compactHeight);
   }
 
   @override

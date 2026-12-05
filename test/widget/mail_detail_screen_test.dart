@@ -22,6 +22,7 @@ import 'package:ogneliss/features/mail/screens/mail_detail_screen.dart';
 import 'package:ogneliss/features/mail/widgets/conversation_thread_view.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/background/work_scheduler.dart';
+import 'package:ogneliss/widgets/common/hide_on_scroll.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _body = 'Добрый день! Прошу согласовать смету до пятницы.';
@@ -157,6 +158,9 @@ void main() {
     // «Ответить» с долгим нажатием (быстрые ответы) — без подсказки, по значку.
     expect(find.byIcon(AppIcons.reply), findsWidgets);
     expect(find.byIcon(AppIcons.reply_all), findsWidgets);
+    // Телефон в портретной ориентации — панели на месте всегда.
+    expect(find.byType(HideableTopBar), findsNothing);
+    expect(find.byType(HideableBottomBar), findsNothing);
 
     // «Ещё» — карточка со всеми действиями по группам; «Переместить» — в
     // «Упорядочить» (1.15.0).
@@ -226,6 +230,62 @@ void main() {
       await _done(tester, db);
     });
   }
+
+  // Письмо пользователя 05.12.2026: на телефоне в горизонтальном режиме
+  // «ничего не видно» — тема, адресаты и нижние кнопки занимали почти весь
+  // экран. Теперь шапка уходит вверх вместе с текстом, верхняя и нижняя
+  // панели прячутся при прокрутке вниз и возвращаются при прокрутке вверх.
+  testWidgets('телефон в альбомной ориентации: шапка прокручивается, панели прячутся', (tester) async {
+    tester.view.physicalSize = const Size(2340, 1080);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(() async {
+      final db = await _db();
+      final long = [for (var i = 1; i <= 60; i++) 'Абзац $i: мелкий текст длинного письма.'];
+      await db.into(db.emails).insert(EmailsCompanion.insert(
+            id: 'INBOX:45',
+            accountId: 'a1',
+            folderId: 'INBOX',
+            fromEmail: 'petrova@corp.example',
+            fromName: const Value('Мария Петрова'),
+            toRecipients: jsonEncode([
+              {'email': 'me@corp.example', 'displayName': 'Я'},
+            ]),
+            subject: 'Длинное письмо',
+            bodyPlain: Value(long.join('\n\n')),
+            bodyHtml: Value(long.map((p) => '<p>$p</p>').join()),
+            bodyPreview: Value(long.first),
+            receivedAt: DateTime(2026, 12, 5, 10, 0),
+            isRead: const Value(true),
+          ));
+      return db;
+    }))!;
+    await tester.pumpWidget(_app(db, prefs, const MailDetailScreen(emailId: 'INBOX:45', accountId: 'a1')));
+    await _settle(tester);
+
+    double barHeight(Type t) => tester.getSize(find.byType(t)).height;
+    expect(barHeight(HideableTopBar), greaterThan(40));
+    expect(barHeight(HideableBottomBar), greaterThan(40));
+    final subjectTop = tester.getTopLeft(find.text('Длинное письмо').first).dy;
+
+    // Вниз по письму: тема ушла вверх, панели спрятались.
+    await tester.drag(find.textContaining('Абзац 3:').first, const Offset(0, -250));
+    await _settle(tester, rounds: 4);
+    expect(tester.getTopLeft(find.text('Длинное письмо').first).dy, lessThan(subjectTop - 100),
+        reason: 'шапка не закреплена');
+    expect(barHeight(HideableTopBar), 0);
+    expect(barHeight(HideableBottomBar), 0);
+
+    // Немного вверх — панели вернулись.
+    await tester.drag(find.textContaining('Абзац 8:').first, const Offset(0, 60));
+    await _settle(tester, rounds: 4);
+    expect(barHeight(HideableTopBar), greaterThan(40));
+    expect(barHeight(HideableBottomBar), greaterThan(40));
+    expect(tester.takeException(), isNull);
+    await _done(tester, db);
+  });
 
   testWidgets('письма нет в базе — сообщение, а не вечная загрузка', (tester) async {
     SharedPreferences.setMockInitialValues({});

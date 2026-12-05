@@ -13,6 +13,8 @@ import '../../../widgets/ui/banner_button.dart';
 import '../../../core/platform/download_saver.dart';
 import '../../../core/platform/file_opener.dart';
 import '../../../widgets/ui/section_band.dart';
+import '../../../widgets/common/adaptive_layout.dart' show Breakpoints;
+import '../../../widgets/common/hide_on_scroll.dart';
 import '../../../widgets/common/quick_long_press.dart';
 import '../../../widgets/common/peek_card.dart' show AppMenuEntry, PeekAction, PeekGroup;
 import '../message_window.dart';
@@ -186,7 +188,34 @@ class MailDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
-    with SafeAsyncState<MailDetailScreen> {
+    with SafeAsyncState<MailDetailScreen>, SingleTickerProviderStateMixin {
+  /// Верхняя и нижняя панели на низком экране (телефон в альбомной
+  /// ориентации, 05.12.2026): 1 — видны, 0 — спрятаны прокруткой вниз.
+  late final AnimationController _bars =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 180), value: 1);
+
+  /// Прокрутка письма прячет или возвращает панели — только на низком
+  /// экране, не при поиске в письме и не пока набирают ответ.
+  bool _onBodyScroll(UserScrollNotification n) {
+    if (_findOpen || !_lowScreen(context) || MediaQuery.viewInsetsOf(context).bottom > 0) return false;
+    final show = barsVisibleAfter(n);
+    if (show == true) _bars.forward();
+    if (show == false) _bars.reverse();
+    return false;
+  }
+
+  /// Низкий экран — телефон в альбомной ориентации (или низкое окно).
+  static bool _lowScreen(BuildContext context) =>
+      MediaQuery.sizeOf(context).height < Breakpoints.compactHeight;
+
+  /// Верхняя панель, которая прячется прокруткой на низком экране ([low]).
+  PreferredSizeWidget _hideableTop(bool low, ThemeData theme, PreferredSizeWidget bar) =>
+      low ? HideableTopBar(visible: _bars, color: mailPageColor(theme), child: bar) : bar;
+
+  /// Нижняя панель (кнопки или строка ответа) — так же.
+  Widget? _hideableBottom(bool low, Widget? bar) =>
+      bar == null || !low ? bar : HideableBottomBar(visible: _bars, child: bar);
+
   EmailModel? _email;
   bool _isLoading = true;
   /// Перевод письма на устройстве (1.9.x, просьба владельца 31.10.2026):
@@ -215,6 +244,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   /// Открыть поиск: письмо — целиком и с перепиской, чтобы искалось всё.
   void _openFind() {
     if (_findOpen) return;
+    _bars.value = 1;
     safeSetState(() {
       _findOpen = true;
       _showQuote = true;
@@ -371,6 +401,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
 
   @override
   void dispose() {
+    _bars.dispose();
     ExperimentalKeys.mailViewChanged.removeListener(_onMailViewPrefs);
     _routeAnim?.removeStatusListener(_onRouteStatus);
     _inlineWait?.cancel();
@@ -1794,8 +1825,18 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     // Ctrl+R — ответить, Ctrl+Shift+R — всем, Ctrl+F — переслать (как в
     // Outlook), Delete — удалить, Esc — закрыть. Раньше эти сочетания были
     // объявлены, но обработчиков не было.
-    // Шапка письма закреплена, пока шрифт не очень крупный.
-    final pinHeader = context.textScale <= 1.3;
+    // Шапка письма закреплена, пока шрифт не очень крупный и экран не
+    // низкий: на телефоне в альбомной ориентации тема и адресаты уходят
+    // вверх вместе с текстом, а верхняя и нижняя панели прячутся при
+    // прокрутке вниз (05.12.2026, письмо пользователя: «в горизонтальном
+    // режиме сейчас ничего не видно»).
+    final low = _lowScreen(context);
+    final pinHeader = context.textScale <= 1.3 && !low;
+    if (!low && _bars.value < 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _bars.value = 1;
+      });
+    }
     // Планшет и компьютер (1.10.5, как в Outlook): панель команд с
     // подписями — сверху, отправитель и дата — под темой, телефонной
     // нижней панели нет.
@@ -1837,7 +1878,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       // Под шторкой или окном с полем ввода письмо (WebView) не подстраивается
       // под клавиатуру — не перестраивается в каждом кадре её появления (1.6.19).
       resizeToAvoidBottomInset: widget.embedded || (ModalRoute.of(context)?.isCurrent ?? true),
-      appBar: TextScaleCapBar(child: AppBar(
+      appBar: _hideableTop(low, theme, TextScaleCapBar(child: AppBar(
         leading: widget.embedded
             ? null
             : IconButton(
@@ -1892,7 +1933,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         ],
         // Поиск в письме (2.2.0) — строкой под заголовком.
         bottom: _findOpen ? MailFindBar(controller: _find, onClose: _closeFind, initial: widget.findQuery) : null,
-      )),
+      ))),
       backgroundColor: mailPageColor(theme),
       // Ответ — кнопками нижней панели. Плавающая кнопка быстрого ответа
       // (подсказки ИИ, диктовка) убрана вместе с модулями ИИ и голоса.
@@ -1903,7 +1944,9 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       // Слева и справа — вырез камеры и панели в альбомной ориентации
       // (1.5.10): приложение рисует под системными панелями (edge-to-edge),
       // а прокрутка письма их не учитывала — начало строк уходило под вырез.
-      body: SafeArea(top: false, bottom: false, child: AnimatedAppearance(offsetY: 0, play: false, child: Builder(builder: (context) {
+      body: NotificationListener<UserScrollNotification>(
+        onNotification: _onBodyScroll,
+        child: SafeArea(top: false, bottom: false, child: AnimatedAppearance(offsetY: 0, play: false, child: Builder(builder: (context) {
         final headerChildren = <Widget>[
             // ── Тема ──
             Padding(
@@ -2101,16 +2144,17 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             ),
           ],
         );
-      }))),
+      })))),
 
       // ── Нижняя панель ──
       // Над клавиатурой, пока пишется быстрый ответ (1.6.49): нижняя панель
       // Scaffold сама не поднимается.
       bottomNavigationBar: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: wide
-            ? _wideReplyBar(theme, email)
-            : _buildBottomBar(context, theme, l10n, email, settings),
+        child: _hideableBottom(
+          low,
+          wide ? _wideReplyBar(theme, email) : _buildBottomBar(context, theme, l10n, email, settings),
+        ),
       ),
     ),
       ),

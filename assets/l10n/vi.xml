@@ -4530,4 +4530,9 @@
     <string name="eventFilesTooBigBody">Cổng của tổ chức bạn trước máy chủ Exchange không cho qua cuộc họp có tệp lớn như vậy ({size} MB). Tạo cuộc họp không kèm tệp? Các tệp vẫn còn trong email.</string>
     <string name="eventCreateWithoutFiles">Tạo không kèm tệp</string>
     <string name="eventServerNoAnswer">Máy chủ không phản hồi nên cuộc họp chưa được lưu. Hãy kiểm tra kết nối và nhấn “Lưu” lại.</string>
+    <string name="offlineWillRetry">thư sẽ tự động được gửi khi kết nối trở lại</string>
+    <string name="authAppPasswordRequired">Mật khẩu thông thường không dùng được: máy chủ chỉ cho ứng dụng thư đăng nhập bằng mật khẩu ứng dụng.</string>
+    <string name="searchInAll">Mọi nơi</string>
+    <string name="searchInFrom">Từ</string>
+    <string name="searchInTo">Đến</string>
 </resources>

@@ -52,6 +52,7 @@ import '../../../services/mail/draft_sync_service.dart' show DraftSyncService;
 import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/encoded_words.dart';
 import 'smart_folders.dart';
+import '../../../services/mail/mail_search_query.dart';
 
 // ════════════════════════ АККАУНТЫ ════════════════════════
 
@@ -59,6 +60,11 @@ import 'smart_folders.dart';
 /// Запрос «открыть поиск по почте» (горячая клавиша на десктопе): список
 /// писем слушает изменения счётчика.
 final mailSearchRequestProvider = StateProvider<int>((ref) => 0);
+
+/// Где искать текст запроса: везде, в отправителе или в получателях
+/// (кнопки «Везде / От кого / Кому» под строкой поиска, 05.12.2026).
+/// Закрыли поиск — снова «Везде».
+final mailSearchFieldProvider = StateProvider<MailSearchField>((ref) => MailSearchField.any);
 
 /// Запрос «открыть папки» — повторное нажатие «Почта» в нижней панели
 /// (панель по образцу Ogneliss Dialer: «Почта» — она же «Папки»).
@@ -1368,7 +1374,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   /// Полнотекстовый поиск (FTS5) с откатом на LIKE. Пустой запрос — обычная загрузка.
   /// Серверный поиск через EWS (AQS QueryString) по всему ящику.
   /// Для EWS/Exchange-аккаунтов; ошибки отдельного аккаунта не прерывают поиск.
-  Future<List<EmailModel>> _serverSearchEws(String q) async {
+  Future<List<EmailModel>> _serverSearchEws(String q, {MailSearchQuery? scoped}) async {
     final targets = allAccountsMode
         ? accounts
         : (account != null ? [account!] : const <AccountModel>[]);
@@ -1379,7 +1385,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     final svc = ref.read(mailEngineServiceProvider);
     final parts = await Future.wait([
       for (final a in serverTargets)
-        svc.serverSearch(a, q, maxResults: 50).timeout(const Duration(seconds: 30)).catchError((Object e) {
+        svc.serverSearch(a, q, maxResults: 50, scoped: scoped).timeout(const Duration(seconds: 30)).catchError((Object e) {
           AppLogger.error('Серверный поиск (${a.email}): $e');
           return const <EmailModel>[];
         }),
@@ -1464,10 +1470,14 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   Future<void> search(String query) async {
     final seq = ++_searchSeq;
     final q = query.trim();
-    if (q.isEmpty) {
+    // Отправитель и получатели (05.12.2026): ключи from:/to: в запросе или
+    // кнопка «От кого» / «Кому» над лентой.
+    final sq = MailSearchQuery.parse(q, field: ref.read(mailSearchFieldProvider));
+    if (q.isEmpty || sq.isEmpty) {
       await loadFirstPage();
       return;
     }
+    final scoped = sq.scoped ? sq : null;
     if (account == null && !allAccountsMode) return;
     // Во время поиска отписываемся от потока списка: иначе любое изменение в БД
     // (фоновая синхронизация) переизлучит письма папки и затрёт результаты
@@ -1477,14 +1487,17 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final List<dynamic> rows;
+      Future<List<Email>> local(String accountId, int limit) => scoped != null
+          ? db.searchEmailsScoped(accountId: accountId, query: scoped, limit: limit, oldestFirst: _oldestFirst)
+          : db.searchEmailsFts(accountId: accountId, query: q, limit: limit, oldestFirst: _oldestFirst);
       if (allAccountsMode) {
         final all = <dynamic>[];
         for (final a in accounts) {
-          all.addAll(await db.searchEmailsFts(accountId: a.id, query: q, limit: 50, oldestFirst: _oldestFirst));
+          all.addAll(await local(a.id, 50));
         }
         rows = all;
       } else {
-        rows = await db.searchEmailsFts(accountId: account!.id, query: q, limit: 100, oldestFirst: _oldestFirst);
+        rows = await local(account!.id, 100);
       }
       if (seq != _searchSeq || !mounted) return;
       final found = _dedupByMessageId(rows.cast<Email>());
@@ -1496,8 +1509,11 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
       for (final r in found) {
         byAccount.putIfAbsent(r.accountId, () => []).add(r.id);
       }
+      // Текст вложения — только для слов запроса (не адресов).
+      final words = scoped?.text ?? q;
       for (final e in byAccount.entries) {
-        final hits = await db.ftsAttachmentHits(accountId: e.key, query: q, ids: e.value);
+        if (words.isEmpty) break;
+        final hits = await db.ftsAttachmentHits(accountId: e.key, query: words, ids: e.value);
         hits.forEach((id, s) => inAttachment['${e.key}|$id'] = s);
       }
       if (seq != _searchSeq || !mounted) return;
@@ -1518,7 +1534,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
       if (seq != _searchSeq || !mounted) return;
       // Серверный поиск — находит письма вне локального кэша (вся почта).
       try {
-        final server = await _serverSearchEws(q);
+        final server = await _serverSearchEws(q, scoped: scoped);
         if (server.isNotEmpty) {
           final ids = emails.map((e) => e.id).toSet();
           // Письмо ActiveSync из серверного поиска приходит с LongId, а не с

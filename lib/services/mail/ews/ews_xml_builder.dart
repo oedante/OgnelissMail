@@ -701,12 +701,24 @@ $mailboxes
 
   // ════════════════════════ UPDATE ════════════════════════
 
-  /// UpdateItem — пометить прочитанным
-  static String buildUpdateItemReadState(String itemId, bool isRead) {
-    return '''<m:UpdateItem MessageDisposition="SaveOnly" ConflictResolution="AutoResolve">
+  /// ItemId для UpdateItem отметок; с [changeKey] — когда сервер его
+  /// требует (ErrorChangeKeyRequiredForWriteOperations).
+  static String _itemIdXml(String itemId, String? changeKey) => changeKey == null || changeKey.isEmpty
+      ? '<t:ItemId Id="${_escapeXml(itemId)}"/>'
+      : '<t:ItemId Id="${_escapeXml(itemId)}" ChangeKey="${_escapeXml(changeKey)}"/>';
+
+  /// UpdateItem — пометить прочитанным.
+  ///
+  /// Отметки (прочитано, флажок, важность, категории) —
+  /// AlwaysOverwrite: поле задаётся целиком, сливать нечего. С AutoResolve
+  /// и без ChangeKey размещённый Exchange отвечал
+  /// ErrorChangeKeyRequiredForWriteOperations (диагностика 03.12.2026) — отметка
+  /// не доходила до сервера.
+  static String buildUpdateItemReadState(String itemId, bool isRead, {String? changeKey}) {
+    return '''<m:UpdateItem MessageDisposition="SaveOnly" ConflictResolution="AlwaysOverwrite">
   <m:ItemChanges>
     <t:ItemChange>
-      <t:ItemId Id="$itemId"/>
+      ${_itemIdXml(itemId, changeKey)}
       <t:Updates>
         <t:SetItemField>
           <t:FieldURI FieldURI="message:IsRead"/>
@@ -792,7 +804,7 @@ $mailboxes
 
   /// UpdateItem: серверные категории Outlook (item:Categories). Пустой список —
   /// очищает категории (DeleteItemField).
-  static String buildSetCategories(String itemId, List<String> categories) {
+  static String buildSetCategories(String itemId, List<String> categories, {String? changeKey}) {
     final String updateField;
     if (categories.isEmpty) {
       updateField = '''<t:DeleteItemField>
@@ -811,10 +823,10 @@ $mailboxes
           </t:Message>
         </t:SetItemField>''';
     }
-    return '''<m:UpdateItem MessageDisposition="SaveOnly" ConflictResolution="AutoResolve">
+    return '''<m:UpdateItem MessageDisposition="SaveOnly" ConflictResolution="AlwaysOverwrite">
   <m:ItemChanges>
     <t:ItemChange>
-      <t:ItemId Id="$itemId"/>
+      ${_itemIdXml(itemId, changeKey)}
       <t:Updates>
         $updateField
       </t:Updates>
@@ -824,11 +836,11 @@ $mailboxes
   }
 
   /// Важность письма (High / Normal / Low).
-  static String buildUpdateItemImportance(String itemId, String importance) {
+  static String buildUpdateItemImportance(String itemId, String importance, {String? changeKey}) {
     return '''<m:UpdateItem MessageDisposition="SaveOnly" ConflictResolution="AlwaysOverwrite">
   <m:ItemChanges>
     <t:ItemChange>
-      <t:ItemId Id="${_escapeXml(itemId)}"/>
+      ${_itemIdXml(itemId, changeKey)}
       <t:Updates>
         <t:SetItemField>
           <t:FieldURI FieldURI="item:Importance"/>
@@ -840,12 +852,12 @@ $mailboxes
 </m:UpdateItem>''';
   }
 
-  static String buildUpdateItemFlag(String itemId, bool isFlagged) {
+  static String buildUpdateItemFlag(String itemId, bool isFlagged, {String? changeKey}) {
     final flagStatus = isFlagged ? 'Flagged' : 'NotFlagged';
-    return '''<m:UpdateItem MessageDisposition="SaveOnly" ConflictResolution="AutoResolve">
+    return '''<m:UpdateItem MessageDisposition="SaveOnly" ConflictResolution="AlwaysOverwrite">
   <m:ItemChanges>
     <t:ItemChange>
-      <t:ItemId Id="$itemId"/>
+      ${_itemIdXml(itemId, changeKey)}
       <t:Updates>
         <t:SetItemField>
           <t:FieldURI FieldURI="item:Flag"/>

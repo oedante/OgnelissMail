@@ -4530,4 +4530,9 @@
     <string name="eventFilesTooBigBody">Exchange サーバーの前にある組織のゲートウェイが、このサイズのファイル ({size} MB) を含む会議を通しません。ファイルなしで会議を作成しますか? ファイルはメールに残ります。</string>
     <string name="eventCreateWithoutFiles">ファイルなしで作成</string>
     <string name="eventServerNoAnswer">サーバーが応答しなかったため、会議は保存されていません。接続を確認して、もう一度「保存」をタップしてください。</string>
+    <string name="offlineWillRetry">接続が回復すると、メッセージは自動的に送信されます</string>
+    <string name="authAppPasswordRequired">通常のパスワードは使えません。サーバーはアプリ パスワードでのみメールアプリを受け付けます。</string>
+    <string name="searchInAll">すべて</string>
+    <string name="searchInFrom">差出人</string>
+    <string name="searchInTo">宛先</string>
 </resources>

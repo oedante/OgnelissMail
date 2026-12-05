@@ -4557,4 +4557,9 @@
     <string name="eventFilesTooBigBody">Il gateway della tua organizzazione davanti al server Exchange non lascia passare una riunione con file così grandi ({size} MB). Creare la riunione senza i file? I file restano nell’email.</string>
     <string name="eventCreateWithoutFiles">Crea senza file</string>
     <string name="eventServerNoAnswer">Il server non ha risposto: la riunione non è stata salvata. Controlla la connessione e tocca di nuovo «Salva».</string>
+    <string name="offlineWillRetry">il messaggio verrà inviato automaticamente quando la connessione tornerà</string>
+    <string name="authAppPasswordRequired">La password abituale non funziona: il server accetta le app di posta solo con una password per le app.</string>
+    <string name="searchInAll">Ovunque</string>
+    <string name="searchInFrom">Da</string>
+    <string name="searchInTo">A</string>
 </resources>

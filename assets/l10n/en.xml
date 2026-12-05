@@ -4557,4 +4557,9 @@
     <string name="eventFilesTooBigBody">Your organization\'s gateway in front of the Exchange server doesn\'t allow a meeting with files this large ({size} MB). Create the meeting without the files? The files stay in the email.</string>
     <string name="eventCreateWithoutFiles">Create without files</string>
     <string name="eventServerNoAnswer">The server didn\'t respond, so the meeting wasn\'t saved. Check your connection and tap Save again.</string>
+    <string name="offlineWillRetry">the message will be sent automatically when the connection is back</string>
+    <string name="authAppPasswordRequired">Your regular password won\'t work: the server lets mail apps in only with an app password.</string>
+    <string name="searchInAll">Everywhere</string>
+    <string name="searchInFrom">From</string>
+    <string name="searchInTo">To</string>
 </resources>

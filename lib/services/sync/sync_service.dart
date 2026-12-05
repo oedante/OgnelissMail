@@ -72,6 +72,7 @@ import '../../services/notifications/messenger_notifications.dart' show Messenge
 import '../../services/rules/auto_rules_service.dart';
 import '../../widgets/common/sync_progress_indicator.dart';
 import '../../features/settings/providers/settings_provider.dart';
+import '../../core/errors/error_text.dart';
 import '../../l10n/app_localizations.dart';
 import '../mail/own_identity_service.dart' show ownIdentityServiceProvider;
 import '../mail/own_addresses.dart';
@@ -478,27 +479,7 @@ class SyncService {
   }
 
   /// Короткий понятный текст ошибки: без стека, типа исключения и простыней.
-  String _shortError(Object e) {
-    final l10n = _l10n();
-    var t = '$e'.replaceFirst(RegExp(r'^(Exception|[A-Za-z]+Exception|[A-Za-z]+Error):\s*'), '');
-    final l = t.toLowerCase();
-    if (l.contains('failed host lookup') ||
-        l.contains('no address associated') ||
-        l.contains('unable to resolve host') ||
-        l.contains('nodename nor servname')) {
-      return l10n.tr('syncErrDns');
-    }
-    if (l.contains('connection refused')) return l10n.tr('syncErrRefused');
-    if (l.contains('timed out') || l.contains('timeout')) return l10n.tr('syncErrTimeout');
-    // Обрыв при установке защищённого соединения — не сертификат (журнал
-    // пользователя 25.11.2026: на мобильном интернете сервер обрывал
-    // соединение, а ящик показывал «ошибка сертификата сервера»).
-    if (l.contains('certificate') || l.contains('cert_') || l.contains('сертифик')) return l10n.tr('syncErrCert');
-    if (l.contains('handshake')) return l10n.tr('syncErrTlsDropped');
-    if (l.contains('network is unreachable') || l.contains('socketexception')) return l10n.tr('syncErrNoLink');
-    t = t.split('\n').first;
-    return t.length > 140 ? '${cutSafe(t, 140)}…' : t;
-  }
+  String _shortError(Object e) => shortErrorText(e, _l10n());
 
   /// Короткая фоновая проверка для iOS: BGAppRefreshTask даёт около 30 с,
   /// полный проход (папки, календарь, контакты) в них не укладывается, и iOS

@@ -19,6 +19,7 @@ import 'dart:convert';
 import '../unsubscribe_service.dart' show encodeListUnsubscribe;
 import '../server_spam.dart' show ServerSpamHints, ServerSpamMark;
 import '../mime_attach.dart';
+import '../mail_search_query.dart';
 import '../../security/mail_classification.dart' show MailLabel;
 import '../delivery/delivery_report.dart' show DeliveryReportHints;
 import '../../security/smime_mime.dart' show SmimeMime;
@@ -1551,9 +1552,10 @@ class ImapService {
   /// Gmail отвечал «BAD Could not parse command» (журнал 09.10.2026).
   /// enough_mail отправляет части команды, разделённые переводом строки,
   /// после приглашения сервера «+» — так и передаётся литерал.
-  Future<List<EmailModel>> searchMailbox(AccountModel account, String query, {int limit = 50}) =>
+  Future<List<EmailModel>> searchMailbox(AccountModel account, String query,
+          {int limit = 50, MailSearchQuery? scoped}) =>
       _withClient(account, (client) async {
-        final q = query.replaceAll(RegExp(r'["\\\r\n]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+        final q = (scoped?.freeText ?? query).replaceAll(RegExp(r'["\\\r\n]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
         if (q.length < 2) return const <EmailModel>[];
         final boxes = (await client.listMailboxes(recursive: true))
             .where((b) => !b.flags.contains(MailboxFlag.noSelect))
@@ -1570,7 +1572,9 @@ class ImapService {
                 ...boxes.where((b) => !b.isInbox && !b.isSent && !b.isArchive && !skip(b)),
               ].take(12).toList();
         final ascii = q.codeUnits.every((c) => c < 128);
-        final variants = imapSearchVariants(q, gmail: allMail != null);
+        final variants = scoped != null
+            ? imapScopedVariants(scoped, gmail: allMail != null)
+            : imapSearchVariants(q, gmail: allMail != null);
         if (!ascii) AppLogger.debug('IMAP поиск: запрос не латиницей — литералом, CHARSET UTF-8');
         final out = <EmailModel>[];
         for (final box in targets) {
@@ -2716,35 +2720,65 @@ class ImapService {
   /// Сохранить копию отправленного письма в «Отправленные» (APPEND).
   /// [verify] — сначала проверить, не положил ли её сервер сам (по
   /// Message-ID): есть — ничего не делаем.
+  ///
+  /// Результат — в журнал (диагностика 02.12.2026, Яндекс: «сохраняю её»,
+  /// а затем ни успеха, ни ошибки — не узнать, легла ли копия): UID копии
+  /// из ответа сервера, а без него — проверка, что письмо в папке.
   @visibleForTesting
   Future<void> saveSentCopy(AccountModel account, MimeMessage message,
       {String? protectedText, required bool verify}) async {
-    final id = verify ? (message.getHeaderValue('message-id') ?? '').trim() : '';
-    if (id.isNotEmpty) {
+    final mid = (message.getHeaderValue('message-id') ?? '').trim();
+    final who = AppLogger.mask(account.email);
+    if (verify && mid.isNotEmpty) {
       // Сервер, который кладёт копию сам, делает это при приёме письма; на
       // случай задержки — вторая проверка через пару секунд. Замок ящика
       // между проверками не держим.
-      if (await _sentCopyExists(account, id)) return;
+      var known = await _sentCopyExists(account, mid);
+      if (known == true) return;
       await Future<void>.delayed(sentCopyWait);
-      if (await _sentCopyExists(account, id)) return;
-    }
-    if (verify) {
-      AppLogger.info('IMAP ${AppLogger.mask(account.email)}: сервер не положил копию в «Отправленные» — '
-          'сохраняю её');
+      known = await _sentCopyExists(account, mid);
+      if (known == true) return;
+      AppLogger.info(known == null
+          ? 'IMAP $who: не удалось проверить, есть ли копия в «Отправленных», — сохраняю её'
+          : 'IMAP $who: сервер не положил копию в «Отправленные» — сохраняю её');
     }
     var appending = false;
     await _withClient(account, canRetry: () => !appending, (c) async {
       final boxes = await c.listMailboxes(recursive: true);
       final sent = boxes.where((b) => b.isSent).firstOrNull;
-      if (sent == null) return;
+      if (sent == null) {
+        AppLogger.warning('IMAP $who: папки «Отправленные» на сервере нет — копия не сохранена');
+        return;
+      }
+      final path = _pathForEnoughMail(c, sent.encodedPath);
       appending = true;
       final text = protectedText;
+      final GenericImapResult r;
       if (text != null) {
-        await c.appendMessageText(text,
-            flags: [MessageFlags.seen], targetMailboxPath: _pathForEnoughMail(c, sent.encodedPath));
+        r = await c.appendMessageText(text, flags: [MessageFlags.seen], targetMailboxPath: path);
       } else {
-        await c.appendMessage(message,
-            flags: [MessageFlags.seen], targetMailboxPath: _pathForEnoughMail(c, sent.encodedPath));
+        r = await c.appendMessage(message, flags: [MessageFlags.seen], targetMailboxPath: path);
+      }
+      final uids = r.responseCodeAppendUid?.targetSequence.toList() ?? const <int>[];
+      if (uids.length == 1 && uids.first > 0) {
+        AppLogger.info('IMAP $who: копия сохранена в «${sent.name}» (UID ${uids.first})');
+        return;
+      }
+      // Сервер не сообщил UID (нет UIDPLUS) — смотрим, есть ли письмо в папке.
+      bool? there;
+      if (mid.isNotEmpty) {
+        try {
+          final box = await c.selectMailboxByPath(path);
+          there = await _recentHasMessageId(c, box.messagesExists, mid);
+        } catch (e) {
+          if (_isConnectionError(e)) rethrow;
+          AppLogger.debug('IMAP: проверка копии после сохранения — $e');
+        }
+      }
+      if (there == false) {
+        AppLogger.warning('IMAP $who: сервер принял копию, но в «${sent.name}» её не видно');
+      } else {
+        AppLogger.info('IMAP $who: копия сохранена в «${sent.name}»${there == true ? ' (проверено)' : ''}');
       }
     });
   }
@@ -2758,25 +2792,62 @@ class ImapService {
   @visibleForTesting
   static Duration sentCopyWait = const Duration(seconds: 2);
 
-  /// Есть ли в «Отправленных» письмо с таким Message-ID. Папки нет или
-  /// сервер не ответил на поиск — считаем, что копии нет.
-  Future<bool> _sentCopyExists(AccountModel account, String messageId) =>
+  /// Сколько последних писем «Отправленных» сверять по Message-ID, когда
+  /// поиск недоступен.
+  static const _sentRecent = 20;
+
+  /// Есть ли в «Отправленных» письмо с таким Message-ID: true — есть,
+  /// false — нет, null — не узнать (папки нет, сервер не ответил).
+  ///
+  /// Поиск по заголовку у Яндекса бывает недоступен («NO [UNAVAILABLE] UID
+  /// SEARCH Backend error», диагностика 02.12.2026): раньше это считалось
+  /// «копии нет», и при сохранённой сервером копии появлялась вторая. Теперь
+  /// при отказе поиска — сверка Message-ID последних писем папки.
+  Future<bool?> _sentCopyExists(AccountModel account, String messageId) =>
       _withClient(account, (c) async {
         final boxes = await c.listMailboxes(recursive: true);
         final sent = boxes.where((b) => b.isSent).firstOrNull;
-        if (sent == null) return false;
+        if (sent == null) return null;
+        final Mailbox box;
         try {
-          await c.selectMailboxByPath(_pathForEnoughMail(c, sent.encodedPath));
+          box = await c.selectMailboxByPath(_pathForEnoughMail(c, sent.encodedPath));
+        } catch (e) {
+          if (_isConnectionError(e)) rethrow;
+          AppLogger.debug('IMAP: «Отправленные» не открылись — $e');
+          return null;
+        }
+        try {
           final found = await c.uidSearchMessages(
               searchCriteria: 'HEADER Message-ID "${messageId.replaceAll('"', '')}"');
           final seq = found.matchingSequence;
           return seq != null && !seq.isNil && seq.isNotEmpty;
         } catch (e) {
           if (_isConnectionError(e)) rethrow;
-          AppLogger.debug('IMAP: поиск копии в «Отправленных» — $e');
-          return false;
+          AppLogger.debug('IMAP: поиск копии в «Отправленных» — $e; сверяю последние письма папки');
+        }
+        try {
+          return await _recentHasMessageId(c, box.messagesExists, messageId);
+        } catch (e) {
+          if (_isConnectionError(e)) rethrow;
+          AppLogger.debug('IMAP: последние письма «Отправленных» не прочитаны — $e');
+          return null;
         }
       });
+
+  /// Есть ли письмо [messageId] среди последних [_sentRecent] писем
+  /// выбранной папки ([exists] — сколько в ней писем). Новая копия — в конце
+  /// папки (порядковые номера идут по порядку поступления).
+  Future<bool> _recentHasMessageId(ImapClient c, int exists, String messageId) async {
+    if (exists <= 0) return false;
+    final from = exists > _sentRecent ? exists - _sentRecent + 1 : 1;
+    final r = await c.fetchMessages(MessageSequence.fromRange(from, exists), '(UID ENVELOPE)');
+    final want = sameMessageIdKey(messageId);
+    return r.messages.any((m) => sameMessageIdKey(m.envelope?.messageId ?? '') == want);
+  }
+
+  /// Message-ID для сравнения: без угловых скобок и пробелов, строчными.
+  @visibleForTesting
+  static String sameMessageIdKey(String id) => id.trim().replaceAll(RegExp(r'^<|>$'), '').toLowerCase();
 
   // ════════════════════════ DRAFTS ════════════════════════
 
@@ -3674,6 +3745,29 @@ List<String> imapSearchVariants(String q, {required bool gmail}) {
       ? 'CHARSET UTF-8 X-GM-RAW "$q"'
       : 'CHARSET UTF-8 OR OR SUBJECT "$q" FROM "$q" TO "$q"';
   return [literal, quoted];
+}
+
+/// Поиск по отправителю и получателям (05.12.2026): FROM, (TO или CC) и,
+/// если есть, TEXT; Gmail — X-GM-RAW с from:/to:/cc:. Не латиница —
+/// литералами с CHARSET UTF-8 и запасной вариант в кавычках, как у
+/// [imapSearchVariants].
+List<String> imapScopedVariants(MailSearchQuery sq, {required bool gmail}) {
+  String clean(String v) => v.replaceAll(RegExp(r'["\\\r\n]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  String build(String Function(String v) arg) {
+    if (gmail) return 'X-GM-RAW ${arg(clean(sq.toGmailRaw()))}';
+    return [
+      for (final f in sq.from) 'FROM ${arg(clean(f))}',
+      for (final t in sq.to) 'OR TO ${arg(clean(t))} CC ${arg(clean(t))}',
+      if (sq.text.isNotEmpty) 'TEXT ${arg(clean(sq.text))}',
+    ].join(' ');
+  }
+
+  final words = [...sq.from, ...sq.to, sq.text, if (gmail) sq.toGmailRaw()];
+  final ascii = words.every((w) => w.codeUnits.every((c) => c < 128));
+  String quoted(String v) => '"$v"';
+  if (ascii) return [build(quoted)];
+  String literal(String v) => '{${utf8.encode(v).length}}\n$v';
+  return ['CHARSET UTF-8 ${build(literal)}', 'CHARSET UTF-8 ${build(quoted)}'];
 }
 
 /// Раскодировать часть письма (base64, quoted-printable); от 256 КБ — в

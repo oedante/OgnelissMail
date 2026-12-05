@@ -4660,4 +4660,9 @@
     <string name="eventFilesTooBigBody">بوابة مؤسستك أمام خادم Exchange لا تسمح بمرور اجتماع بملفات بهذا الحجم ({size} ميغابايت). هل تريد إنشاء الاجتماع دون الملفات؟ ستبقى الملفات في الرسالة.</string>
     <string name="eventCreateWithoutFiles">إنشاء دون ملفات</string>
     <string name="eventServerNoAnswer">لم يستجب الخادم، ولم يُحفظ الاجتماع. تحقق من الاتصال ثم اضغط «حفظ» مرة أخرى.</string>
+    <string name="offlineWillRetry">ستُرسل الرسالة تلقائيًا عند عودة الاتصال</string>
+    <string name="authAppPasswordRequired">كلمة المرور العادية لا تعمل: يسمح الخادم لتطبيقات البريد بالدخول بكلمة مرور التطبيق فقط.</string>
+    <string name="searchInAll">في كل مكان</string>
+    <string name="searchInFrom">من</string>
+    <string name="searchInTo">إلى</string>
 </resources>

@@ -1044,6 +1044,70 @@ void main() {
     });
   }
 
+  // Телефон в альбомной ориентации (05.12.2026, письмо пользователя: «в
+  // горизонтальном режиме ничего не видно»): лента — одной панелью, как на
+  // телефоне; в письме тема и адресаты уходят вверх с текстом, верхняя и
+  // нижняя панели прячутся прокруткой вниз.
+  // Запуск: flutter test tool/shots --plain-name альбомный --update-goldens
+  testWidgets('альбомный телефон', (tester) async {
+    AppBottomBar.debugIgnoreDesktopPlatform = true;
+    addTearDown(() => AppBottomBar.debugIgnoreDesktopPlatform = false);
+    SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_db))!;
+    await tester.runAsync(() => _letter(db));
+    await tester.runAsync(() => _inbox(db));
+    final long = [
+      for (var i = 1; i <= 40; i++)
+        '$i. Показания насосов, давление на входе и выходе, часы наработки и замечания смены за сутки.',
+    ];
+    await tester.runAsync(() => db.into(db.emails).insert(EmailsCompanion.insert(
+          id: 'e9',
+          accountId: 'a1',
+          folderId: 'inbox',
+          fromEmail: 'anna.smirnova@corp.example',
+          fromName: const Value('Анна Смирнова'),
+          toRecipients: '[{"email":"i.petrov@corp.example","displayName":"Иван Петров"}]',
+          ccJson: const Value('[{"email":"o.kuznetsov@corp.example","displayName":"Олег Кузнецов"}]'),
+          subject: 'Журнал насосной станции за ноябрь',
+          bodyPlain: Value(long.join('\n')),
+          bodyPreview: Value(long.first),
+          receivedAt: DateTime(2026, 12, 1, 8, 15),
+          isRead: const Value(true),
+        )));
+    const size = Size(852, 393);
+    final theme = AppTheme.lightTheme(1.0);
+    await _shot(tester, 'landscape_inbox', const MailListScreen(),
+        theme: theme, db: db, prefs: prefs, size: size, textScale: 1.0);
+    await _shot(tester, 'landscape_letter', const MailDetailScreen(emailId: 'e9', accountId: 'a1'),
+        theme: theme, db: db, prefs: prefs, size: size, textScale: 1.0);
+    await _shot(tester, 'landscape_letter_scrolled', const MailDetailScreen(emailId: 'e9', accountId: 'a1'),
+        theme: theme, db: db, prefs: prefs, size: size, textScale: 1.0, before: (t) async {
+      await t.dragFrom(const Offset(426, 200), const Offset(0, -260));
+    });
+    await tester.runAsync(db.close);
+  });
+
+  // Поиск по отправителю и получателю (05.12.2026, просьба пользователя):
+  // кнопки «Везде / От кого / Кому» над историей и результатами поиска.
+  testWidgets('поиск от кого', (tester) async {
+    SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_db))!;
+    await tester.runAsync(() => _letter(db));
+    await tester.runAsync(() => _inbox(db));
+    await _shot(tester, 'search_from', const MailListScreen(),
+        theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs, textScale: 1.0, before: (t) async {
+      await t.tap(find.byIcon(AppIcons.search).first);
+      await _settle(t);
+      await t.tap(find.text('От кого'));
+      await _settle(t);
+      await t.enterText(find.byType(TextField).first, 'Смирнова');
+      await t.testTextInput.receiveAction(TextInputAction.search);
+    });
+    await tester.runAsync(db.close);
+  });
+
   // Ответ — прямо в панели письма рядом с лентой (1.11.0, как в Outlook).
   // Обзор интерфейса (12.11.2026, план 2026-11: «оценка UI всех экранов —
   // телефон, планшет, компьютер»): разделы приложения на трёх размерах.

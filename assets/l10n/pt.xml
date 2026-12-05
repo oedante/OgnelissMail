@@ -4557,4 +4557,9 @@
     <string name="eventFilesTooBigBody">O gateway da sua organização antes do servidor Exchange não deixa passar uma reunião com arquivos tão grandes ({size} MB). Criar a reunião sem os arquivos? Os arquivos continuam no e-mail.</string>
     <string name="eventCreateWithoutFiles">Criar sem arquivos</string>
     <string name="eventServerNoAnswer">O servidor não respondeu e a reunião não foi salva. Verifique a conexão e toque em “Salvar” novamente.</string>
+    <string name="offlineWillRetry">a mensagem será enviada automaticamente quando a conexão voltar</string>
+    <string name="authAppPasswordRequired">A senha habitual não funciona: o servidor só aceita apps de e-mail com uma senha de app.</string>
+    <string name="searchInAll">Em tudo</string>
+    <string name="searchInFrom">De</string>
+    <string name="searchInTo">Para</string>
 </resources>

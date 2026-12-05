@@ -14,6 +14,7 @@ import 'dart:io' show SocketException;
 import 'dart:math' show Random;
 import 'dart:typed_data';
 import 'package:mail_engine/mail_engine.dart' show decodeBase64Off;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:xml/xml.dart';
 
 import 'ews_directory_extras.dart';
@@ -60,6 +61,11 @@ class EwsService {
   final RequestDeduplicator _dedup = RequestDeduplicator();
 
   static const int _maxRetries = 3;
+
+  /// Ящики, сервер которых требует ChangeKey и в UpdateItem отметок
+  /// (ErrorChangeKeyRequiredForWriteOperations): им ChangeKey берётся
+  /// сразу, без заведомо неудачной первой попытки.
+  final Set<String> _changeKeyRequired = {};
 
   EwsService({required this.secureStorage});
 
@@ -743,7 +749,8 @@ class EwsService {
   /// Получить папки (дедуплицированный запрос)
   /// Установить серверные категории Outlook (item:Categories).
   Future<bool> setCategories(AccountModel account, {required String itemId, required List<String> categories}) async {
-    final xmlDoc = await _soapRequest(account, EwsXmlBuilder.buildSetCategories(itemId, categories));
+    final xmlDoc = await _updateMark(
+        account, itemId, (ck) => EwsXmlBuilder.buildSetCategories(itemId, categories, changeKey: ck));
     return EwsXmlParser.parseResponseSuccess(xmlDoc);
   }
 
@@ -1149,9 +1156,55 @@ class EwsService {
 
   /// Пометить прочитанным
   Future<void> markAsRead(AccountModel account, {required String emailId, required bool isRead}) async {
-    final body = EwsXmlBuilder.buildUpdateItemReadState(emailId, isRead);
-    _ensureSuccess(await _soapRequest(account, body), 'markAsRead');
+    final doc = await _updateMark(
+        account, emailId, (ck) => EwsXmlBuilder.buildUpdateItemReadState(emailId, isRead, changeKey: ck));
+    _ensureSuccess(doc, 'markAsRead');
   }
+
+  /// UpdateItem отметки (прочитано, флажок, важность, категории). Сервер
+  /// требует ChangeKey (диагностика 03.12.2026: размещённый Exchange на
+  /// каждую отметку «прочитано» отвечал
+  /// ErrorChangeKeyRequiredForWriteOperations) — берём его через GetItem и
+  /// повторяем один раз; дальше для этого ящика ChangeKey берётся сразу.
+  Future<XmlDocument> _updateMark(AccountModel account, String itemId, String Function(String? changeKey) build) =>
+      updateWithChangeKey(
+        build,
+        send: (body) => _soapRequest(account, body),
+        changeKey: () => getChangeKey(account, itemId),
+        required: _changeKeyRequired.contains(account.id),
+        onRequired: () {
+          if (_changeKeyRequired.add(account.id)) {
+            AppLogger.info('EWS: сервер требует ChangeKey для отметок — запрашиваю его перед изменением');
+          }
+        },
+      );
+
+  /// Ядро [_updateMark] (отдельно — для тестов).
+  @visibleForTesting
+  static Future<XmlDocument> updateWithChangeKey(
+    String Function(String? changeKey) build, {
+    required Future<XmlDocument> Function(String body) send,
+    required Future<String?> Function() changeKey,
+    bool required = false,
+    void Function()? onRequired,
+  }) async {
+    if (required) {
+      final ck = await changeKey();
+      return send(build(ck));
+    }
+    final doc = await send(build(null));
+    if (!needsChangeKey(doc)) return doc;
+    onRequired?.call();
+    final ck = await changeKey();
+    if (ck == null || ck.isEmpty) return doc;
+    return send(build(ck));
+  }
+
+  /// Ответ UpdateItem: сервер требует ChangeKey.
+  @visibleForTesting
+  static bool needsChangeKey(XmlDocument doc) => doc.descendants
+      .whereType<XmlElement>()
+      .any((e) => e.name.local == 'ResponseCode' && e.innerText.trim() == 'ErrorChangeKeyRequiredForWriteOperations');
 
   /// Отправить уведомление о прочтении (read receipt) как обычное письмо-подтверждение
   Future<void> sendReadReceipt(
@@ -1177,14 +1230,16 @@ class EwsService {
 
   /// Важность письма на сервере (High / Normal / Low).
   Future<void> setImportance(AccountModel account, {required String emailId, required String importance}) async {
-    final body = EwsXmlBuilder.buildUpdateItemImportance(emailId, importance);
-    _ensureSuccess(await _soapRequest(account, body), 'importance');
+    final doc = await _updateMark(
+        account, emailId, (ck) => EwsXmlBuilder.buildUpdateItemImportance(emailId, importance, changeKey: ck));
+    _ensureSuccess(doc, 'importance');
   }
 
   /// Пометить флагом
   Future<void> flagEmail(AccountModel account, {required String emailId, required bool isFlagged}) async {
-    final body = EwsXmlBuilder.buildUpdateItemFlag(emailId, isFlagged);
-    _ensureSuccess(await _soapRequest(account, body), 'flag');
+    final doc = await _updateMark(
+        account, emailId, (ck) => EwsXmlBuilder.buildUpdateItemFlag(emailId, isFlagged, changeKey: ck));
+    _ensureSuccess(doc, 'flag');
   }
 
   /// Переместить

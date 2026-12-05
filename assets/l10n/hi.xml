@@ -4556,4 +4556,9 @@
     <string name="eventFilesTooBigBody">Exchange सर्वर के आगे लगा आपके संगठन का गेटवे इतनी बड़ी फ़ाइलों ({size} MB) वाली मीटिंग को आगे नहीं जाने देता। क्या फ़ाइलों के बिना मीटिंग बनाएँ? फ़ाइलें ईमेल में बनी रहेंगी।</string>
     <string name="eventCreateWithoutFiles">फ़ाइलों के बिना बनाएँ</string>
     <string name="eventServerNoAnswer">सर्वर ने जवाब नहीं दिया, इसलिए मीटिंग सेव नहीं हुई। कनेक्शन जाँचें और फिर से “सेव करें” पर टैप करें।</string>
+    <string name="offlineWillRetry">कनेक्शन लौटने पर संदेश अपने आप भेज दिया जाएगा</string>
+    <string name="authAppPasswordRequired">सामान्य पासवर्ड काम नहीं करेगा: सर्वर मेल ऐप्स को केवल ऐप पासवर्ड से ही आने देता है।</string>
+    <string name="searchInAll">हर जगह</string>
+    <string name="searchInFrom">प्रेषक</string>
+    <string name="searchInTo">प्राप्तकर्ता</string>
 </resources>

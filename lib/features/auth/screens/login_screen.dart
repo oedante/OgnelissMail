@@ -1863,7 +1863,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     if (err != null) {
       setState(() {
         _reauthBusy = false;
-        _reauthError = err == 'password' ? l10n.tr('invalidPassword') : err;
+        _reauthError = err == 'password'
+            ? l10n.tr('invalidPassword')
+            : serverWantsAppPassword(err)
+                ? l10n.tr('authAppPasswordRequired')
+                : err;
         _reauthErrorKind = err == 'password'
             ? AuthErrorKind.password
             : authErrorKindOf(err, appPassword: MailProviderDetect.byDomain(a.email)?.appPassword ?? false);

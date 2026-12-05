@@ -4530,4 +4530,9 @@
     <string name="eventFilesTooBigBody">เกตเวย์ขององค์กรที่อยู่หน้าเซิร์ฟเวอร์ Exchange ไม่ยอมให้การประชุมที่มีไฟล์ขนาดนี้ ({size} MB) ผ่าน สร้างการประชุมโดยไม่มีไฟล์หรือไม่ ไฟล์ยังอยู่ในอีเมล</string>
     <string name="eventCreateWithoutFiles">สร้างโดยไม่มีไฟล์</string>
     <string name="eventServerNoAnswer">เซิร์ฟเวอร์ไม่ตอบสนอง จึงยังไม่ได้บันทึกการประชุม ตรวจสอบการเชื่อมต่อแล้วแตะ “บันทึก” อีกครั้ง</string>
+    <string name="offlineWillRetry">ข้อความจะถูกส่งโดยอัตโนมัติเมื่อการเชื่อมต่อกลับมา</string>
+    <string name="authAppPasswordRequired">รหัสผ่านปกติใช้ไม่ได้: เซิร์ฟเวอร์อนุญาตแอปอีเมลด้วยรหัสผ่านสำหรับแอปเท่านั้น</string>
+    <string name="searchInAll">ทั้งหมด</string>
+    <string name="searchInFrom">จาก</string>
+    <string name="searchInTo">ถึง</string>
 </resources>

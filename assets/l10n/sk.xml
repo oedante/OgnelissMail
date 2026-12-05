@@ -4590,4 +4590,9 @@
     <string name="eventFilesTooBigBody">Brána vašej organizácie pred serverom Exchange neprepustí stretnutie s takými veľkými súbormi ({size} MB). Vytvoriť stretnutie bez súborov? Súbory zostanú v e-maile.</string>
     <string name="eventCreateWithoutFiles">Vytvoriť bez súborov</string>
     <string name="eventServerNoAnswer">Server neodpovedal – stretnutie sa neuložilo. Skontrolujte pripojenie a znova ťuknite na „Uložiť“.</string>
+    <string name="offlineWillRetry">správa sa odošle sama, keď sa spojenie obnoví</string>
+    <string name="authAppPasswordRequired">Bežné heslo nefunguje: server púšťa poštové aplikácie len s heslom aplikácie.</string>
+    <string name="searchInAll">Všade</string>
+    <string name="searchInFrom">Od</string>
+    <string name="searchInTo">Komu</string>
 </resources>

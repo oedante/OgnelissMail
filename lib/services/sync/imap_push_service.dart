@@ -14,6 +14,7 @@ import 'sync_schedule.dart';
 import 'dart:async';
 
 import 'package:drift/drift.dart' show OrderingTerm;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/errors/app_exceptions.dart' show PushAuthFailure;
@@ -76,7 +77,32 @@ class ImapPushService {
     late final StreamSubscription<Set<String>> sub0;
     final sub = sub0 = _ewsEventLoop(account, byId.keys.toList()).listen(
       (changedFolderIds) async {
+        // Подписка после обрыва потока: изменения за перерыв сервер не
+        // пришлёт. Раньше — синхронизация каждой папки отдельно, по очереди
+        // за арендой ящика (диагностика 03.12.2026: 70 папок, поток рвался
+        // 528 раз за день в сети с экономией энергии — ящик проверялся без
+        // остановки, 1446 раз «ждёт предыдущую операцию больше минуты»).
+        // Теперь — одна проверка ящика, не чаще раза в 10 минут; чаще —
+        // только «Входящие».
+        if (changedFolderIds.contains(_ewsGap)) {
+          final now = DateTime.now();
+          if (ewsFullCatchUp(_ewsCatchUpAt[account.id], now)) {
+            _ewsCatchUpAt[account.id] = now;
+            AppLogger.info('EWS push: подписка после перерыва — проверка ящика');
+            unawaited(_syncAccountCoalesced(account));
+          } else {
+            for (final row in folders.where((f) => f.type == FolderType.inbox.index)) {
+              unawaited(_syncCoalesced(account, _toModel(row)));
+            }
+          }
+          return;
+        }
         AppLogger.info('EWS push: изменения в ${changedFolderIds.length} папках');
+        // Много папок разом — одной проверкой ящика, как у ActiveSync.
+        if (changedFolderIds.length > _easCatchUpFolders) {
+          unawaited(_syncAccountCoalesced(account));
+          return;
+        }
         for (final fid in changedFolderIds) {
           final row = byId[fid];
           // Уведомление может прийти по папке, которую мы не синхронизируем.
@@ -146,7 +172,7 @@ class ImapPushService {
         // пришлёт — синхронизируем папки один раз.
         if (hadGap) {
           hadGap = false;
-          if (!ctrl.isClosed) ctrl.add(folderIds.toSet());
+          if (!ctrl.isClosed) ctrl.add(const {_ewsGap});
         }
         final done = innerDone = Completer<void>();
         inner = ews.streamNotifications(account, subscriptionId).listen(
@@ -401,6 +427,18 @@ class ImapPushService {
 
   /// Больше стольких папок в одном событии EAS push — проверка ящика целиком.
   static const _easCatchUpFolders = 3;
+
+  /// Событие цикла EWS «подписка после перерыва» (вместо списка всех папок).
+  static const _ewsGap = '*gap*';
+
+  /// Когда после перерыва push EWS ящик проверялся целиком.
+  final Map<String, DateTime> _ewsCatchUpAt = {};
+
+  /// После перерыва push EWS — проверка ящика целиком, если прошлая была
+  /// не меньше 10 минут назад; иначе только «Входящие».
+  @visibleForTesting
+  static bool ewsFullCatchUp(DateTime? last, DateTime now) =>
+      last == null || now.difference(last) >= const Duration(minutes: 10);
 
   /// Проверка ящика целиком (оценка изменений по всем папкам) — не чаще
   /// одной сразу: события во время проверки дают ещё один проход после неё.

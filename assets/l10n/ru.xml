@@ -4611,4 +4611,9 @@
     <string name="eventFilesTooBigBody">Шлюз организации перед сервером Exchange не пропускает встречу с файлами такого размера ({size} МБ). Создать встречу без файлов? Файлы останутся в письме.</string>
     <string name="eventCreateWithoutFiles">Создать без файлов</string>
     <string name="eventServerNoAnswer">Сервер не ответил — встреча не сохранена. Проверьте связь и нажмите «Сохранить» ещё раз.</string>
+    <string name="offlineWillRetry">письмо уйдёт само, когда связь восстановится</string>
+    <string name="authAppPasswordRequired">Обычный пароль не подходит: почтовые программы сервер пускает только по паролю приложения.</string>
+    <string name="searchInAll">Везде</string>
+    <string name="searchInFrom">От кого</string>
+    <string name="searchInTo">Кому</string>
 </resources>

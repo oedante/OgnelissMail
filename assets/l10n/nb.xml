@@ -4557,4 +4557,9 @@
     <string name="eventFilesTooBigBody">Organisasjonens gateway foran Exchange-serveren slipper ikke gjennom et møte med så store filer ({size} MB). Vil du opprette møtet uten filene? Filene blir liggende i e-posten.</string>
     <string name="eventCreateWithoutFiles">Opprett uten filer</string>
     <string name="eventServerNoAnswer">Serveren svarte ikke, så møtet ble ikke lagret. Sjekk tilkoblingen og trykk på «Lagre» igjen.</string>
+    <string name="offlineWillRetry">meldingen sendes automatisk når forbindelsen er tilbake</string>
+    <string name="authAppPasswordRequired">Det vanlige passordet fungerer ikke: serveren slipper bare inn e-postapper med et appassord.</string>
+    <string name="searchInAll">Overalt</string>
+    <string name="searchInFrom">Fra</string>
+    <string name="searchInTo">Til</string>
 </resources>

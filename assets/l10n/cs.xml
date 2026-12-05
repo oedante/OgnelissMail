@@ -4590,4 +4590,9 @@
     <string name="eventFilesTooBigBody">Brána vaší organizace před serverem Exchange nepropustí schůzku s tak velkými soubory ({size} MB). Vytvořit schůzku bez souborů? Soubory zůstanou v e-mailu.</string>
     <string name="eventCreateWithoutFiles">Vytvořit bez souborů</string>
     <string name="eventServerNoAnswer">Server neodpověděl – schůzka nebyla uložena. Zkontrolujte připojení a znovu klepněte na „Uložit“.</string>
+    <string name="offlineWillRetry">zpráva se odešle sama, až se spojení obnoví</string>
+    <string name="authAppPasswordRequired">Běžné heslo nefunguje: server pouští poštovní aplikace jen s heslem aplikace.</string>
+    <string name="searchInAll">Všude</string>
+    <string name="searchInFrom">Od</string>
+    <string name="searchInTo">Komu</string>
 </resources>

@@ -85,9 +85,16 @@ class AuthState {
   }
 }
 
+/// Сервер прямо ответил, что нужен пароль приложения (Gmail: «[ALERT]
+/// Application-specific password required: https://support.google.com/…»).
+/// Диагностика 03.12.2026: пользователь видел этот английский ответ со
+/// ссылкой вместо понятного текста.
+bool serverWantsAppPassword(String? error) => (error ?? '').toLowerCase().contains('application-specific password');
+
 /// Вид ошибки по тексту отказа сервера (IMAP, Exchange). [appPassword] —
 /// служба пускает почтовые программы только по паролю приложения.
 AuthErrorKind authErrorKindOf(String? error, {bool appPassword = false}) {
+  if (serverWantsAppPassword(error)) return AuthErrorKind.appPassword;
   final e = (error ?? '').toLowerCase();
   if (e.contains('host lookup') || e.contains('no address associated') || e.contains('dns') ||
       e.contains('timed out') || e.contains('timeout') || e.contains('таймаут') ||
@@ -807,9 +814,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
         final why = imap.lastConnectError ?? '';
         state = state.copyWith(
             status: AuthStatus.error,
-            errorMessage: why.isNotEmpty
-                ? _l10n().tr('authImapFailedWhy').replaceAll('{why}', why)
-                : _l10n().tr('authImapFailed'),
+            errorMessage: serverWantsAppPassword(why)
+                ? _l10n().tr('authAppPasswordRequired')
+                : why.isNotEmpty
+                    ? _l10n().tr('authImapFailedWhy').replaceAll('{why}', why)
+                    : _l10n().tr('authImapFailed'),
             errorKind: authErrorKindOf(why, appPassword: appPassword));
         return false;
       }

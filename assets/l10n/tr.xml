@@ -4551,4 +4551,9 @@
     <string name="eventFilesTooBigBody">Kuruluşunuzun Exchange sunucusunun önündeki ağ geçidi bu boyutta dosyalar ({size} MB) içeren bir toplantıyı geçirmiyor. Toplantı dosyalar olmadan oluşturulsun mu? Dosyalar e-postada kalır.</string>
     <string name="eventCreateWithoutFiles">Dosyalar olmadan oluştur</string>
     <string name="eventServerNoAnswer">Sunucu yanıt vermedi, toplantı kaydedilmedi. Bağlantıyı kontrol edip yeniden “Kaydet”e dokunun.</string>
+    <string name="offlineWillRetry">bağlantı geri geldiğinde ileti otomatik olarak gönderilecek</string>
+    <string name="authAppPasswordRequired">Normal parola işe yaramaz: sunucu e-posta uygulamalarını yalnızca uygulama parolasıyla kabul ediyor.</string>
+    <string name="searchInAll">Her yerde</string>
+    <string name="searchInFrom">Kimden</string>
+    <string name="searchInTo">Kime</string>
 </resources>

@@ -1,6 +1,7 @@
 // lib/features/settings/screens/accounts_settings_screen.dart
-// Управление аккаунтами: список (несколько одного типа), добавление,
-// выбор основного (для отправки по умолчанию), удаление, полная пересинхронизация.
+// «Управление ящиками»: список (несколько одного типа), добавление, порядок,
+// выбор основного (для отправки по умолчанию), удаление, полная
+// пересинхронизация; группы ящиков — строкой (05.12.2026).
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
@@ -20,6 +21,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../help/faq_screen.dart' show FaqButton;
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/text_scale_cap.dart';
+import '../../../widgets/ui/settings_group.dart';
 
 class AccountsSettingsScreen extends ConsumerWidget {
   const AccountsSettingsScreen({super.key});
@@ -31,7 +33,7 @@ class AccountsSettingsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('accounts')), actions: const [FaqButton(section: 'exchange')])),
+      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('manageMailboxes')), actions: const [FaqButton(section: 'exchange')])),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/login?mode=add'),
         icon: const Icon(AppIcons.add),
@@ -56,6 +58,20 @@ class AccountsSettingsScreen extends ConsumerWidget {
                           : l10n.tr('accountsHint'),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
+                  ),
+                  // Группы ящиков (рабочие, личные) — здесь же (05.12.2026:
+                  // раньше отдельной строкой на главном экране настроек).
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.s),
+                    child: SettingsGroup(children: [
+                      SettingsItem(
+                        key: const ValueKey('accounts_groups'),
+                        icon: AppIcons.folder_shared,
+                        title: l10n.tr('accountGroups'),
+                        subtitle: l10n.tr('accountGroupsSubtitle'),
+                        onTap: () => context.push('/settings/groups'),
+                      ),
+                    ]),
                   ),
                   if (accounts.any((a) => a.isMsExchange))
                     EasCompatSwitch(

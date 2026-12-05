@@ -1,17 +1,17 @@
 // lib/features/settings/screens/settings_screen.dart
-// Главный экран настроек (1.8.0, решение владельца 26.10.2026): по
-// категориям — аккаунты, основное (вид и язык, уведомления, специальные
-// возможности), почта, разделы, защита, данные, справка; редкое —
-// в «Расширенных настройках» (advanced_settings_screen.dart).
+// Главный экран настроек. С 05.12.2026 (разбор: «многим пользователям экран
+// настроек кажется сложным и непонятным, что и где находится»; согласовано
+// владельцем, docs/plan/SETTINGS_REVIEW_2026-12.md) — 5 групп вместо 8:
+// почтовые ящики, основное, почта, приложение, справка; поиск — полем
+// сверху. Каждая настройка — в одном месте; редкое и техническое — в «Для
+// опытных» (advanced_settings_screen.dart).
 
-import '../../../services/translation/translator.dart' show translationPlatformSupported;
 import '../../../core/utils/text_safe.dart';
 import '../../../widgets/common/readable_width.dart';
 import '../../../core/theme/app_icons.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import '../../../widgets/common/hero_email_transition.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,7 +19,6 @@ import '../../../core/constants/app_constants.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../mail/providers/mail_providers.dart';
 import '../providers/settings_provider.dart';
-import '../providers/feature_flags_provider.dart';
 import '../../../services/security/pin_lock_service.dart';
 import '../../../services/mail/focus_mode_service.dart';
 import '../widgets/settings_split.dart';
@@ -71,20 +70,21 @@ class SettingsScreen extends ConsumerWidget {
             icon: const Icon(AppIcons.arrow_back),
             onPressed: () => pane ? closeSettings(context) : Navigator.of(context).pop()),
         title: Text(l10n.settingsLabel),
-        actions: [
-          IconButton(
-            tooltip: l10n.tr('settingsSearchHint'),
-            icon: const Icon(AppIcons.search),
-            onPressed: () => showSearch(context: context, delegate: SettingsSearchDelegate(l10n, split: pane)),
-          ),
-        ],
       )),
       body: _list([
+          // ── Поиск — полем сверху, а не значком в углу (05.12.2026, решение
+          // владельца по разбору настроек: «многим пользователям экран кажется
+          // сложным и непонятным, что и где находится»).
+          _SearchField(
+            label: l10n.tr('settingsSearchField'),
+            onTap: () => showSearch(context: context, delegate: SettingsSearchDelegate(l10n, split: pane)),
+          ),
           // ── Управляется организацией (MDM, 1.10.5) — только если задано.
           const ManagedPolicySection(),
-          // ── Аккаунты: настройки ящика (подпись, адреса, синхронизация папок,
-          // автоответ, правила, удаление) — на экране аккаунта.
-          SettingsSectionTitle(l10n.tr('accounts')),
+          // ── Почтовые ящики: настройки ящика (подпись, адреса,
+          // синхронизация папок, автоответ, правила, удаление) — на экране
+          // ящика; добавить, основной, порядок и группы — «Управление ящиками».
+          SettingsSectionTitle(l10n.tr('mailboxesTitle')),
           SettingsGroup(children: [
             for (final a in accounts)
               SettingsItem(
@@ -101,18 +101,8 @@ class SettingsScreen extends ConsumerWidget {
                 subtitle: a.email,
                 subtitleOneLine: true,
                 selected: sel('/settings/account/${Uri.encodeComponent(a.id)}'),
-              onTap: () => open('/settings/account/${Uri.encodeComponent(a.id)}'),
+                onTap: () => open('/settings/account/${Uri.encodeComponent(a.id)}'),
               ),
-            SettingsItem(
-              icon: AppIcons.manage_accounts,
-              title: l10n.tr('accounts'),
-              subtitle: l10n.tr('accountsManageSubtitle'),
-              selected: sel('/settings/accounts'),
-              onTap: () => open('/settings/accounts'),
-            ),
-            // «Добавить аккаунт» — кнопкой на экране «Аккаунты» (отдельный
-            // пункт здесь убран 01.12.2026 по просьбе владельца) и в поиске
-            // по настройкам.
             // Сборка без Exchange (1.8.5): добавленные ящики Exchange скрыты.
             if (hiddenExchangeAccounts > 0)
               SettingsItem(
@@ -130,85 +120,100 @@ class SettingsScreen extends ConsumerWidget {
                 subtitle: l10n.tr('policyHiddenDesc').replaceAll('{list}', hiddenByPolicyAccounts.join(', ')),
                 onTap: null,
               ),
+            // «Аккаунты» и «Группы аккаунтов» — одной строкой (группы —
+            // строкой на экране ящиков).
             SettingsItem(
-              icon: AppIcons.folder_shared,
-              title: l10n.tr('accountGroups'),
-              subtitle: l10n.tr('accountGroupsSubtitle'),
-              selected: sel('/settings/groups'),
-              onTap: () => open('/settings/groups'),
-            ),
-            // Синхронизация всех ящиков, расписание, конфликты (18.11.2026:
-            // из «Дополнительно» — сюда, рядом с ящиками).
-            SettingsItem(
-              icon: AppIcons.sync,
-              title: l10n.tr('sync'),
-              subtitle: l10n.tr('syncSettingsDesc'),
-              selected: sel('/settings/sync'),
-              onTap: () => open('/settings/sync'),
+              key: const ValueKey('settings_manage_mailboxes'),
+              icon: AppIcons.manage_accounts,
+              title: l10n.tr('manageMailboxes'),
+              subtitle: l10n.tr('manageMailboxesDesc'),
+              selected: sel('/settings/accounts'),
+              onTap: () => open('/settings/accounts'),
             ),
           ]),
 
-          // ── Вид и язык (перегруппировка, согласовано владельцем 08.11.2026) ──
-          SettingsSectionTitle(l10n.tr('sectionLookLanguage')),
+          // ── Основное ──
+          SettingsSectionTitle(l10n.tr('sectionGeneral')),
           SettingsGroup(children: [
-            // «Оформление» (1.9.x): тема, цвета, скругление, плотность ленты.
+            // «Оформление»: тема, цвета, скругление, плотность ленты. Шрифт,
+            // размер и масштаб — в «Тексте и экране», виджеты — отдельно.
             SettingsItem(
               icon: AppIcons.format_paint,
               title: l10n.tr('appearanceTitle'),
-              // Виджеты — только у телефона (2.6.4).
-              subtitle: l10n.tr(_touch ? 'appearanceDescFull' : 'appearanceDesc'),
+              subtitle: l10n.tr('appearanceDescShort'),
               selected: sel('/settings/appearance'),
               onTap: () => open('/settings/appearance'),
             ),
+            // «Текст и экран» (бывшие «Общие»): язык, шрифт, размер, масштаб,
+            // поворот экрана, меню и нижняя панель.
             SettingsItem(
-              icon: AppIcons.palette,
-              title: l10n.tr('general'),
-              // Поворот экрана и виджет — только у телефона (2.6.4).
-              subtitle: _touch ? l10n.tr('generalDesc') : l10n.tr('language'),
+              key: const ValueKey('settings_text_screen'),
+              icon: AppIcons.text_fields,
+              title: l10n.tr('textScreenTitle'),
+              // Поворот экрана — только у телефона (2.6.4).
+              subtitle: l10n.tr(_touch ? 'textScreenDesc' : 'textScreenDescDesktop'),
               selected: sel('/settings/general'),
               onTap: () => open('/settings/general'),
             ),
-            SettingsItem(
-              icon: AppIcons.accessibility_new,
-              title: l10n.tr('accessibility'),
-              subtitle: l10n.tr('highContrast'),
-              selected: sel('/settings/accessibility'),
-              onTap: () => open('/settings/accessibility'),
-            ),
-          ]),
-
-          // ── Уведомления ──
-          SettingsSectionTitle(l10n.tr('notifications')),
-          SettingsGroup(children: [
-            // Уведомления, тихие часы, режим фокуса и VIP — на одном экране.
+            // Уведомления, тихие часы, режим фокуса, беседы Android — на
+            // одном экране (беседы — из «Расширенных», 05.12.2026).
             SettingsItem(
               icon: AppIcons.notifications,
               title: l10n.tr('notifications'),
-              subtitle: [
-                settings.notificationsEnabled ? l10n.tr('enabled') : l10n.tr('disabled'),
-                if (focusState.isEnabled) '${l10n.tr('focusMode')}: ${focusState.deliveryTimes.join(', ')}',
-              ].join(' · '),
+              subtitle: !settings.notificationsEnabled
+                  ? l10n.tr('disabled')
+                  : focusState.isEnabled
+                      ? '${l10n.tr('focusMode')}: ${focusState.deliveryTimes.join(', ')}'
+                      : l10n.tr('notificationsDescShort'),
               selected: sel('/settings/notifications'),
               onTap: () => open('/settings/notifications'),
+            ),
+            // Виджеты (телефон и планшет): что показывать, тема и фон —
+            // раньше в «Общих» и в «Оформлении».
+            if (_touch)
+              SettingsItem(
+                key: const ValueKey('settings_widgets'),
+                icon: AppIcons.widgets,
+                title: l10n.tr('widgetsSettingsTitle'),
+                subtitle: l10n.tr('widgetsSettingsDesc'),
+                selected: sel('/settings/widgets'),
+                onTap: () => open('/settings/widgets'),
+              ),
+            SettingsItem(
+              icon: AppIcons.accessibility_new,
+              title: l10n.tr('accessibility'),
+              subtitle: l10n.tr('a11yDescShort'),
+              selected: sel('/settings/accessibility'),
+              onTap: () => open('/settings/accessibility'),
             ),
           ]),
 
           // ── Почта ──
           SettingsSectionTitle(l10n.tr('sectionMail')),
           SettingsGroup(children: [
-            // «Настройки почты» — пятью экранами (12.11.2026, замечание
-            // владельца: раздел был слишком крупным).
+            // «Лента и письма» — двумя экранами (05.12.2026): список писем и
+            // открытое письмо. Свайпы — строкой в «Списке писем», перевод —
+            // в «Открытом письме», шаблоны — в «Написании и подписях».
             SettingsItem(
-              icon: AppIcons.mail,
-              title: l10n.tr('mailReadingSettings'),
-              subtitle: l10n.tr('mailReadingSettingsDesc'),
+              key: const ValueKey('settings_mail_list'),
+              icon: AppIcons.view_agenda,
+              title: l10n.tr('mailListSettings'),
+              subtitle: l10n.tr('mailListSettingsDesc'),
               selected: sel('/settings/mail'),
               onTap: () => open('/settings/mail'),
             ),
             SettingsItem(
+              key: const ValueKey('settings_mail_open'),
+              icon: AppIcons.mark_email_read,
+              title: l10n.tr('mailOpenSettings'),
+              subtitle: l10n.tr('mailOpenSettingsDesc'),
+              selected: sel('/settings/mail/open'),
+              onTap: () => open('/settings/mail/open'),
+            ),
+            SettingsItem(
               icon: AppIcons.edit,
-              title: l10n.tr('mailComposeSettings'),
-              subtitle: l10n.tr('mailComposeSettingsDesc'),
+              title: l10n.tr('composeSignatures'),
+              subtitle: l10n.tr('composeSignaturesDesc'),
               selected: sel('/settings/mail/compose'),
               onTap: () => open('/settings/mail/compose'),
             ),
@@ -219,37 +224,7 @@ class SettingsScreen extends ConsumerWidget {
               selected: sel('/settings/mail/files'),
               onTap: () => open('/settings/mail/files'),
             ),
-            if (translationPlatformSupported)
-              SettingsItem(
-                icon: AppIcons.translate,
-                title: l10n.tr('translateSection'),
-                subtitle: l10n.tr('mailTranslateSettingsDesc'),
-                selected: sel('/settings/mail/translate'),
-                onTap: () => open('/settings/mail/translate'),
-              ),
-            SettingsItem(
-              icon: AppIcons.swipe,
-              title: l10n.tr('swipeSettings'),
-              subtitle: l10n.tr('swipeHint'),
-              selected: sel('/settings/swipes'),
-              onTap: () => open('/settings/swipes'),
-            ),
-            if (kRulesAndCategoriesEnabled)
-            SettingsItem(
-              icon: AppIcons.label,
-              title: l10n.tr('categories'),
-              subtitle: l10n.tr('categoriesDesc'),
-              selected: sel('/settings/categories'),
-              onTap: () => open('/settings/categories'),
-            ),
-            SettingsItem(
-              icon: AppIcons.article,
-              title: l10n.tr('templatesSignature'),
-              subtitle: l10n.tr('templatesSignatureDesc'),
-              selected: sel('/settings/templates'),
-              onTap: () => open('/settings/templates'),
-            ),
-            // Правила на телефоне и VIP — тот же экран, что из «Уведомлений».
+            // Правила на телефоне и VIP.
             SettingsItem(
               icon: AppIcons.rule,
               title: l10n.tr('vipRulesTitle'),
@@ -257,144 +232,77 @@ class SettingsScreen extends ConsumerWidget {
               selected: sel('/vip-settings'),
               onTap: () => open('/vip-settings'),
             ),
-            if (kRulesAndCategoriesEnabled)
-            SettingsItem(
-              icon: AppIcons.rule,
-              title: l10n.tr('automation'),
-              subtitle: l10n.tr('automationDesc'),
-              selected: sel('/settings/automation'),
-              onTap: () => open('/settings/automation'),
-            ),
-          ]),
-
-          // ── Разделы ──
-          SettingsSectionTitle(l10n.tr('sectionModules')),
-          SettingsGroup(children: [
-            SettingsItem(
-              icon: AppIcons.calendar_today,
-              title: l10n.tr('calendar'),
-              subtitle: l10n.tr('calendarModuleDesc'),
-              selected: sel('/settings/calendar'),
-              onTap: () => open('/settings/calendar'),
-            ),
-            SettingsItem(
-              icon: AppIcons.contacts,
-              title: l10n.contactsLabel,
-              subtitle: l10n.tr('contactsModuleDesc'),
-              selected: sel('/settings/contacts'),
-              onTap: () => open('/settings/contacts'),
-            ),
-            SettingsItem(
-              icon: AppIcons.check_box,
-              title: l10n.tasksLabel,
-              // Раздел выключен — подсказка, где включить (2.7.7).
-              subtitle: ref.watch(featureFlagsProvider).showTasksTab
-                  ? l10n.tr('tasksModuleDesc')
-                  : l10n.tr('tasksHiddenHint'),
-              selected: sel('/settings/tasks'),
-              onTap: () => open('/settings/tasks'),
-            ),
-            if (ref.watch(featureFlagsProvider).showNotes)
+            if (kRulesAndCategoriesEnabled) ...[
               SettingsItem(
-                icon: AppIcons.sticky_note_2,
-                title: l10n.tr('notes'),
-                subtitle: l10n.tr('mailModuleDesc'),
-                selected: sel('/settings/notes'),
-              onTap: () => open('/settings/notes'),
+                icon: AppIcons.label,
+                title: l10n.tr('categories'),
+                subtitle: l10n.tr('categoriesDesc'),
+                selected: sel('/settings/categories'),
+                onTap: () => open('/settings/categories'),
               ),
+              SettingsItem(
+                icon: AppIcons.rule,
+                title: l10n.tr('automation'),
+                subtitle: l10n.tr('automationDesc'),
+                selected: sel('/settings/automation'),
+                onTap: () => open('/settings/automation'),
+              ),
+            ],
           ]),
 
-          // ── Конфиденциальность: PIN, трекеры, безопасность соединения,
-          // разрешения (перегруппировка 08.11.2026) ──
-          SettingsSectionTitle(l10n.tr('sectionPrivacy')),
+          // ── Приложение ──
+          SettingsSectionTitle(l10n.tr('sectionApp')),
           SettingsGroup(children: [
-            // Код при входе. Отпечаток или лицо — кнопкой на экране кода
-            // (раньше — отдельная шторка с неактивной строкой «Биометрия»).
-            SettingsSwitchItem(
-              icon: AppIcons.pin,
-              title: l10n.tr('pinLock'),
-              // Код требует организация (MDM) — выключить нельзя.
-              subtitle: mdmPin ? l10n.tr('mdmPinRequired') : l10n.tr('pinLockDesc'),
-              value: pinState.isPinSet,
-              onChanged: mdmPin && pinState.isPinSet ? null : (v) {
-                if (v) {
-                  _showSetPinDialog(context, ref, l10n);
-                } else {
-                  ref.read(pinLockProvider.notifier).removePin();
-                }
-              },
-            ),
-            // «Защита писем» (2.7.2, замечание владельца 23.11.2026:
-            // «антифишинг и блокировку можно объединить»): фишинг и трекеры —
-            // один экран. Безопасность соединения и защита данных (DLP) —
-            // в «Расширенных настройках»: их настраивает администратор.
+            // «Разделы»: что показывать (было в «Расширенных → Разделы
+            // приложения») и настройки Календаря, Контактов, Задач, Заметок
+            // (было четырьмя строками здесь).
             SettingsItem(
-              icon: AppIcons.phishing,
-              title: l10n.tr('mailProtection'),
-              subtitle: l10n.tr('mailProtectionDesc'),
-              selected: sel('/settings/mail/safety'),
-              onTap: () => open('/settings/mail/safety'),
+              key: const ValueKey('settings_sections'),
+              icon: AppIcons.dashboard,
+              title: l10n.tr('sectionModules'),
+              // Раздел «Задачи» выключен — подсказка, где включить (2.7.7).
+              subtitle: l10n.tr('sectionsSettingsDesc'),
+              selected: sel('/settings/profile'),
+              onTap: () => open('/settings/profile'),
             ),
-            // Система замораживает приложение — подсказка прямо в строке.
+            // Синхронизация, проверка почты в фоне, разрешения, конфликты —
+            // одним экраном. Система замораживает приложение — подсказка
+            // прямо в строке.
             SettingsItem(
-              icon: AppIcons.admin_panel_settings,
-              title: l10n.tr('permissions'),
+              key: const ValueKey('settings_sync_bg'),
+              icon: AppIcons.sync,
+              title: l10n.tr('syncBgTitle'),
               subtitle: ForegroundSyncController.frozenRecently(ref.read(sharedPrefsProvider))
                   ? '⚠ ${l10n.tr('bgFrozenTitle')}'
-                  : l10n.tr('permissionsDesc'),
-              selected: sel('/settings/permissions'),
-              onTap: () => open('/settings/permissions'),
+                  : l10n.tr('syncBgDesc'),
+              selected: sel('/settings/sync'),
+              onTap: () => open('/settings/sync'),
             ),
-          ]),
-
-          // ── Данные и место ──
-          SettingsSectionTitle(l10n.tr('sectionStorageData')),
-          SettingsGroup(children: [
-            // Архив Ogneliss (1.7.3): старая почта, встречи, задачи,
-            // контакты и настройки — в зашифрованный архив на устройстве.
+            // PIN-код и «Защита писем» (фишинг и трекеры).
             SettingsItem(
-              icon: AppIcons.inventory_2,
-              title: l10n.tr('ognaArchive'),
-              subtitle: l10n.tr('archiveSettingsDesc'),
-              selected: sel('/settings/archive'),
-              onTap: () => open('/settings/archive'),
+              key: const ValueKey('settings_security'),
+              icon: AppIcons.shield,
+              title: l10n.tr('security'),
+              subtitle: pinState.isPinSet || mdmPin
+                  ? '${l10n.tr('pinLock')} · ${l10n.tr('enabled')}'
+                  : l10n.tr('securitySettingsDesc'),
+              selected: sel('/settings/privacy'),
+              onTap: () => open('/settings/privacy'),
             ),
-            // Резервная копия ящиков и настроек — перенос на новый телефон.
+            // Архив, резервная копия, хранилище — одним экраном.
             SettingsItem(
-              icon: AppIcons.settings_backup_restore,
-              title: l10n.tr('backupTitle'),
-              subtitle: l10n.tr('backupDesc'),
-              selected: sel('/settings/backup'),
-              onTap: () => open('/settings/backup'),
-            ),
-            SettingsItem(
+              key: const ValueKey('settings_data'),
               icon: AppIcons.storage,
-              title: l10n.tr('storage'),
-              subtitle: l10n.tr('storageDesc'),
-              selected: sel('/settings/storage'),
-              onTap: () => open('/settings/storage'),
+              title: l10n.tr('sectionStorageData'),
+              subtitle: l10n.tr('dataPlaceDesc'),
+              selected: sel('/settings/data'),
+              onTap: () => open('/settings/data'),
             ),
           ]),
 
-          // ── Система и справка: синхронизация, фон, журнал (в «Расширенных»),
-          // экспериментальное, вопросы и ответы, о приложении ──
-          SettingsSectionTitle(l10n.tr('sectionSystemHelp')),
+          // ── Справка ──
+          SettingsSectionTitle(l10n.tr('sectionHelp')),
           SettingsGroup(children: [
-            SettingsItem(
-              icon: AppIcons.tune,
-              title: l10n.tr('advancedSettings'),
-              subtitle: l10n.tr('advancedSettingsDesc'),
-              selected: sel('/settings/advanced'),
-              onTap: () => open('/settings/advanced'),
-            ),
-            // Функции на пробе (1.10.3), по умолчанию выключены.
-            SettingsItem(
-              icon: AppIcons.science,
-              title: l10n.tr('experimentalTitle'),
-              subtitle: l10n.tr('experimentalDesc'),
-              selected: sel('/settings/experimental'),
-              onTap: () => open('/settings/experimental'),
-            ),
             // Вопросы и ответы по разделам приложения и настройкам (1.7.1).
             SettingsItem(
               icon: AppIcons.help,
@@ -410,8 +318,25 @@ class SettingsScreen extends ConsumerWidget {
               selected: sel('/settings/about'),
               onTap: () => open('/settings/about'),
             ),
+            // «Для опытных» (бывшие «Расширенные настройки»): скорость
+            // открытия писем, сертификаты, защита данных, журнал, сброс.
+            SettingsItem(
+              key: const ValueKey('settings_advanced'),
+              icon: AppIcons.tune,
+              title: l10n.tr('forExperts'),
+              subtitle: l10n.tr('forExpertsDesc'),
+              selected: sel('/settings/advanced'),
+              onTap: () => open('/settings/advanced'),
+            ),
+            // Функции на пробе (1.10.3), по умолчанию выключены.
+            SettingsItem(
+              icon: AppIcons.science,
+              title: l10n.tr('experimentalTitle'),
+              subtitle: l10n.tr('experimentalDesc'),
+              selected: sel('/settings/experimental'),
+              onTap: () => open('/settings/experimental'),
+            ),
           ]),
-
       ]),
     );
   }
@@ -423,35 +348,50 @@ class SettingsScreen extends ConsumerWidget {
     // плохо — ограничиваем (для форм комфортнее уже, чем для текста письма).
     return ReadableWidth(maxWidth: 720, child: ListView(padding: padding, children: children));
   }
+}
 
-  // ════════════════════════ SHEETS ════════════════════════
+/// Поле поиска по настройкам вверху списка: нажатие открывает поиск.
+class _SearchField extends StatelessWidget {
+  const _SearchField({required this.label, required this.onTap});
 
-  void _showSetPinDialog(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
-    final controller = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('setPin')),
-        content: TextField(
-          controller: controller,
-          keyboardType: TextInputType.number,
-          // Только цифры: экран блокировки вводит только цифры, и PIN с
-          // буквами навсегда закрыл бы доступ к приложению.
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          maxLength: 6,
-          obscureText: true,
-          decoration: InputDecoration(hintText: l10n.tr('pinHint')),
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.xs, Space.xs, Space.xs, Space.s),
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: Material(
+          color: theme.colorScheme.surfaceContainerHigh,
+          shape: const StadiumBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: const ValueKey('settings_search_field'),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.s),
+                child: Row(children: [
+                  Icon(AppIcons.search, color: muted),
+                  const SizedBox(width: Space.m),
+                  Expanded(
+                    child: Text(label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyLarge?.copyWith(color: muted)),
+                  ),
+                ]),
+              ),
+            ),
+          ),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () {
-            if (controller.text.length >= 4) {
-              ref.read(pinLockProvider.notifier).setPin(controller.text);
-              Navigator.of(ctx).pop();
-              HapticFeedback.mediumImpact();
-            }
-          }, child: Text(l10n.save)),
-        ],
       ),
     );
   }

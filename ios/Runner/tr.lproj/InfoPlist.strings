@@ -1,10 +1,10 @@
 /* Тексты Info.plist (название и запросы разрешений). Создано tool/l10n/l10n.py gen из assets/l10n/tr.xml — не править вручную. */
 "CFBundleDisplayName" = "Ogneliss Mail";
 "NSFaceIDUsageDescription" = "Face ID, PIN kodu yerine Ogneliss Mail'in kilidini açar.";
-"NSContactsUsageDescription" = "Bu iPhone'daki kişiler alıcı önermek için kullanılır; bunu açarsanız posta kutunuzdaki kişiler iPhone rehberine kaydedilebilir. Hiçbir yere gönderilmezler.";
-"NSCalendarsFullAccessUsageDescription" = "Bunu açarsanız posta kutunuzdaki toplantılar iPhone takvimine eklenebilir.";
-"NSCalendarsWriteOnlyAccessUsageDescription" = "Bunu açarsanız posta kutunuzdaki toplantılar iPhone takvimine eklenebilir.";
-"NSCalendarsUsageDescription" = "Bunu açarsanız posta kutunuzdaki toplantılar iPhone takvimine eklenebilir.";
+"NSContactsUsageDescription" = "Bu iPhone’daki kişiler alıcı önermek için kullanılır, posta kutunuzdaki kişiler de iPhone rehberine kaydedilir (uygulama ayarlarından kapatılabilir). Hiçbir yere gönderilmezler.";
+"NSCalendarsFullAccessUsageDescription" = "Posta kutunuzdaki toplantılar, hatırlatıcılar zamanında gelsin diye iPhone takvimine eklenir (uygulama ayarlarından kapatılabilir).";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "Posta kutunuzdaki toplantılar, hatırlatıcılar zamanında gelsin diye iPhone takvimine eklenir (uygulama ayarlarından kapatılabilir).";
+"NSCalendarsUsageDescription" = "Posta kutunuzdaki toplantılar, hatırlatıcılar zamanında gelsin diye iPhone takvimine eklenir (uygulama ayarlarından kapatılabilir).";
 "NSPhotoLibraryUsageDescription" = "Fotoğraflar yalnızca bir iletiye eklediğinizde veya posta kutusu fotoğrafı seçtiğinizde kullanılır.";
 "NSCameraUsageDescription" = "Ogneliss Mail kamerayı kendisi kullanmaz. Bir iletiden açılan web sayfası (örneğin bir görüntülü toplantı) kamerayı isteyebilir.";
 "NSLocationWhenInUseUsageDescription" = "Ogneliss Mail konumunuzu izlemez. Bir iletiden açılan web sayfası konumu isteyebilir.";

@@ -94,13 +94,13 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID unlocks Ogneliss Mail instead of the PIN code.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>Contacts on this iPhone are used to suggest recipients, and contacts from your mailbox can be saved to the iPhone address book if you turn this on. They are not sent anywhere.</string>
+	<string>Contacts on this iPhone are used to suggest recipients, and contacts from your mailbox are saved to the iPhone address book (you can turn this off in the app settings). They are not sent anywhere.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Meetings from your mailbox can be added to the iPhone calendar if you turn this on.</string>
+	<string>Meetings from your mailbox are added to the iPhone calendar so reminders arrive on time (you can turn this off in the app settings).</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
-	<string>Meetings from your mailbox can be added to the iPhone calendar if you turn this on.</string>
+	<string>Meetings from your mailbox are added to the iPhone calendar so reminders arrive on time (you can turn this off in the app settings).</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>Meetings from your mailbox can be added to the iPhone calendar if you turn this on.</string>
+	<string>Meetings from your mailbox are added to the iPhone calendar so reminders arrive on time (you can turn this off in the app settings).</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Ogneliss Mail does not use the camera itself. A web page opened from a message (for example, a video meeting) may ask for it.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

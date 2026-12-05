@@ -1,13 +1,16 @@
 // lib/features/settings/screens/profile_settings_screen.dart
-// Настройки функций ядра: вкладка «Задачи», окно отмены отправки,
-// подтверждение адресатов, порог антифишинга. Профили «Базовый/Расширенный»
-// убраны вместе с модулями, которые они включали (этап 1 плана).
+// «Разделы» (05.12.2026, разбор настроек, согласовано владельцем): сверху —
+// что показывать (вкладка «Задачи», заметки, файловый хаб, «Мой день»,
+// «На контроле», утренняя сводка; раньше — «Расширенные → Разделы
+// приложения»), снизу — настройки Календаря, Контактов, Задач и Заметок
+// (раньше — четыре строки на главном экране настроек).
 
 import '../../../widgets/ui/wheel_pickers.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../providers/feature_flags_provider.dart';
@@ -31,12 +34,12 @@ class ProfileSettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('profileFeatures')),
+        title: Text(l10n.tr('sectionModules')),
       )),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
-          SettingsSectionTitle(l10n.tr('sections')),
+          SettingsSectionTitle(l10n.tr('sectionsShow')),
           SettingsGroup(children: [
             SettingsSwitchItem(
               icon: AppIcons.check_box,
@@ -114,7 +117,39 @@ class ProfileSettingsScreen extends ConsumerWidget {
                 },
               ),
           ]),
-          // «Отправка» и «Антифишинг» перенесены в «Настройки почты».
+          // Настройки разделов — здесь же (раньше — строками на главном).
+          SettingsSectionTitle(l10n.tr('sectionsSettingsLinks')),
+          SettingsGroup(children: [
+            SettingsItem(
+              key: const ValueKey('sections_calendar'),
+              icon: AppIcons.calendar_today,
+              title: l10n.tr('calendar'),
+              subtitle: l10n.tr('calendarModuleDesc'),
+              onTap: () => context.push('/settings/calendar'),
+            ),
+            SettingsItem(
+              key: const ValueKey('sections_contacts'),
+              icon: AppIcons.contacts,
+              title: l10n.contactsLabel,
+              subtitle: l10n.tr('contactsModuleDesc'),
+              onTap: () => context.push('/settings/contacts'),
+            ),
+            SettingsItem(
+              key: const ValueKey('sections_tasks'),
+              icon: AppIcons.check_box,
+              title: l10n.tasksLabel,
+              subtitle: l10n.tr('tasksModuleDesc'),
+              onTap: () => context.push('/settings/tasks'),
+            ),
+            if (f.showNotes)
+              SettingsItem(
+                key: const ValueKey('sections_notes'),
+                icon: AppIcons.sticky_note_2,
+                title: l10n.tr('notes'),
+                subtitle: l10n.tr('mailModuleDesc'),
+                onTap: () => context.push('/settings/notes'),
+              ),
+          ]),
         ],
       ),
     );

@@ -91,8 +91,14 @@ class AppColors {
 
   /// Приглушённый текст (подписи, вторичное). Замена россыпи Colors.grey.shadeN,
   /// которая не адаптируется к теме.
-  static Color mutedText(BuildContext c) =>
-      Theme.of(c).colorScheme.onSurface.withValues(alpha: 0.65);
+  static Color mutedText(BuildContext c) => mutedOn(Theme.of(c));
+
+  /// [mutedText] для темы [t]. Светлые темы — 0,70 (внешний аудит
+  /// 05.12.2026: с 0,65 на сером фоне экрана и серых карточках было
+  /// 4,1–4,5:1, ниже AA); тёмные — 0,65 (5,4:1 и выше). Проверка —
+  /// theme_presets_test.dart, пары «muted/…».
+  static Color mutedOn(ThemeData t) =>
+      t.colorScheme.onSurface.withValues(alpha: t.brightness == Brightness.dark ? 0.65 : 0.70);
 
   // ─────────── Границы и подложки (аудит цветов 10.10.2026) ───────────
   // Замеры: подложка групп настроек (surfaceContainerLow) на светлой теме

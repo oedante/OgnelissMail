@@ -42,6 +42,17 @@ import 'package:ogneliss/features/settings/screens/permissions_settings_screen.d
 import 'package:ogneliss/features/settings/screens/swipe_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/accessibility_screen.dart';
 import 'package:ogneliss/features/settings/screens/experimental_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/sync_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/tasks_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/vip_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/contacts_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/templates_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/accounts_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/calendar_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/data_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/privacy_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/profile_settings_screen.dart';
+import 'package:ogneliss/features/settings/screens/widgets_settings_screen.dart';
 import 'package:ogneliss/features/compose/screens/compose_screen.dart';
 import 'package:ogneliss/features/mail/screens/conversation_screen.dart';
 import 'package:ogneliss/features/mail/screens/mail_detail_screen.dart';
@@ -1262,9 +1273,13 @@ void main() {
     ('appearance', const AppearanceScreen()),
     ('notifications', const NotificationsSettingsScreen()),
     ('mail_reading', const MailSettingsScreen()),
+    ('mail_open', const MailSettingsScreen(part: MailSettingsPart.open)),
     ('mail_compose', const MailSettingsScreen(part: MailSettingsPart.compose)),
     ('mail_files', const MailSettingsScreen(part: MailSettingsPart.files)),
     ('mail_safety', const MailSettingsScreen(part: MailSettingsPart.safety)),
+    ('sync', const SyncSettingsScreen()),
+    ('privacy', const PrivacySettingsScreen()),
+    ('data', const DataSettingsScreen()),
     ('advanced', const AdvancedSettingsScreen()),
     ('permissions', const PermissionsSettingsScreen()),
     ('swipes', const SwipeSettingsScreen()),
@@ -1685,6 +1700,48 @@ void main() {
           before: (tester) async {
         await tester.drag(find.byType(ListView), const Offset(0, -500));
       });
+      await tester.runAsync(db.close);
+    });
+  }
+
+  // Все экраны настроек на телефоне во всю длину (05.12.2026, разбор
+  // «многим пользователям экран настроек кажется сложным»; новое дерево —
+  // docs/plan/SETTINGS_REVIEW_2026-12.md): что где лежит.
+  // Запуск: flutter test tool/shots --plain-name «настройки телефона» --update-goldens
+  for (final (name, screen) in <(String, Widget)>[
+    ('main', const SettingsScreen()),
+    ('accounts', const AccountsSettingsScreen()),
+    ('appearance', const AppearanceScreen()),
+    ('general', const GeneralSettingsScreen()),
+    ('notifications', const NotificationsSettingsScreen()),
+    ('widgets', const WidgetsSettingsScreen()),
+    ('accessibility', const AccessibilityScreen()),
+    ('mail_reading', const MailSettingsScreen()),
+    ('mail_open', const MailSettingsScreen(part: MailSettingsPart.open)),
+    ('mail_compose', const MailSettingsScreen(part: MailSettingsPart.compose)),
+    ('mail_files', const MailSettingsScreen(part: MailSettingsPart.files)),
+    ('mail_translate', const MailSettingsScreen(part: MailSettingsPart.translate)),
+    ('mail_safety', const MailSettingsScreen(part: MailSettingsPart.safety)),
+    ('swipes', const SwipeSettingsScreen()),
+    ('templates', const TemplatesSettingsScreen()),
+    ('vip', const VipSettingsScreen()),
+    ('sections', const ProfileSettingsScreen()),
+    ('calendar', const CalendarSettingsScreen()),
+    ('contacts', const ContactsSettingsScreen()),
+    ('tasks', const TasksSettingsScreen()),
+    ('sync', const SyncSettingsScreen()),
+    ('permissions', const PermissionsSettingsScreen()),
+    ('privacy', const PrivacySettingsScreen()),
+    ('data', const DataSettingsScreen()),
+    ('advanced', const AdvancedSettingsScreen()),
+    ('experimental', const ExperimentalSettingsScreen()),
+  ]) {
+    testWidgets('настройки телефона — $name', (tester) async {
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1'});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(_db))!;
+      await _shot(tester, 'phone_settings_$name', screen,
+          theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs, size: const Size(393, 3200), dpr: 1, textScale: 1.0);
       await tester.runAsync(db.close);
     });
   }

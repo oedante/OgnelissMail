@@ -16,6 +16,13 @@
 // оболочки производителя (автозапуск), а способ сигналов сервера —
 // строкой: несколько приложений UnifiedPush — выбрать, нет ни Google, ни
 // распространителя — что почта проверяется по расписанию.
+//
+// 05.12.2026 (владелец: «приложение должно запрашивать и получать все
+// разрешения для полноценной работы (фон, часы, контакты, календарь и
+// прочее)»): в первой настройке запросы идут сами, по очереди, как только
+// экран открылся, — человек только отвечает системе; «Разрешить всё»
+// остаётся для пропущенного. Повторное предложение ([again]) — тот же
+// список без самозапуска, «Позже» просто закрывает экран.
 
 import 'dart:async';
 
@@ -26,6 +33,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart' show openAppSettings;
 
+import '../../../core/logging/app_logger.dart';
 import '../../../core/permissions/app_permissions.dart';
 import '../../../core/platform/device_readiness.dart';
 import '../../../core/platform/platform_diagnostics.dart';
@@ -47,7 +55,11 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 
 class PermissionsSettingsScreen extends ConsumerStatefulWidget {
   final bool setup;
-  const PermissionsSettingsScreen({super.key, this.setup = false});
+
+  /// Повторное предложение тем, кто отложил первую настройку: без
+  /// самозапуска запросов, «Позже» закрывает экран (без шага ящика).
+  final bool again;
+  const PermissionsSettingsScreen({super.key, this.setup = false, this.again = false});
 
   @override
   ConsumerState<PermissionsSettingsScreen> createState() => _PermissionsSettingsScreenState();
@@ -81,8 +93,31 @@ class _PermissionsSettingsScreenState extends ConsumerState<PermissionsSettingsS
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _reload();
+    _reload().then((_) => _autoStart());
   }
+
+  /// Первая настройка: запросы — сами, один раз, когда список прочитан.
+  bool _autoStarted = false;
+
+  Future<void> _autoStart() async {
+    if (!widget.setup || widget.again || _autoStarted || !mounted) return;
+    _autoStarted = true;
+    if (!_visible().any((i) => _states[i.id] != AppPermissionState.granted)) return;
+    // Пояснения на экране видны прежде первого системного вопроса.
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (!mounted || _busy) return;
+    AppLogger.info('Разрешения: первая настройка — запросы по очереди');
+    await _allowAll();
+  }
+
+  /// Разрешения в списке: применимые на этом устройстве; в первой
+  /// настройке — только нужное для работы и ещё не выданное.
+  List<AppPermissionInfo> _visible() => AppPermissions.all
+      .where((i) => _states[i.id] != null && _states[i.id] != AppPermissionState.notApplicable)
+      .where((i) => !widget.setup ||
+          (AppPermissions.setupFor(ref.read(phoneMirrorProvider)).contains(i.id) &&
+              _states[i.id] != AppPermissionState.granted))
+      .toList();
 
   @override
   void dispose() {
@@ -219,13 +254,7 @@ class _PermissionsSettingsScreenState extends ConsumerState<PermissionsSettingsS
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final visible = AppPermissions.all
-        .where((i) => _states[i.id] != AppPermissionState.notApplicable)
-        // Первая настройка — только нужное для уведомлений и ещё не выданное.
-        .where((i) => !widget.setup ||
-            (AppPermissions.setupFor(ref.read(phoneMirrorProvider)).contains(i.id) &&
-                _states[i.id] != AppPermissionState.granted))
-        .toList();
+    final visible = _visible();
     final adminIdle = _adminIdleSeconds();
     final anyMissing = visible.any((i) => _states[i.id] != AppPermissionState.granted);
     return PopScope(
@@ -234,7 +263,7 @@ class _PermissionsSettingsScreenState extends ConsumerState<PermissionsSettingsS
         // Как работают разрешения — за «?» в шапке (было абзацем над списком).
         appBar: TextScaleCapBar(child: AppBar(
           title: Text(l10n.tr(widget.setup ? 'permSetupTitle' : 'permissions')),
-          automaticallyImplyLeading: !widget.setup,
+          automaticallyImplyLeading: !widget.setup || widget.again,
           actions: [
             HelpButton(
                 text: l10n.tr(widget.setup ? 'permSetupIntro' : 'permIntro'),
@@ -290,7 +319,8 @@ class _PermissionsSettingsScreenState extends ConsumerState<PermissionsSettingsS
                         const SizedBox(height: Space.s),
                         // Дальше — календарь, контакты и папки ящика (1.6.12).
                         TextButton(
-                          onPressed: () => context.pushReplacement('/setup/mailbox'),
+                          key: const ValueKey('perm_setup_next'),
+                          onPressed: () => widget.again ? context.pop() : context.pushReplacement('/setup/mailbox'),
                           child: Text(l10n.tr(anyMissing ? 'permLater' : 'permContinue')),
                         ),
                       ],

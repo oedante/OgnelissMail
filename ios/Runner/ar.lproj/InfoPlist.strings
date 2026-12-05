@@ -1,10 +1,10 @@
 /* Тексты Info.plist (название и запросы разрешений). Создано tool/l10n/l10n.py gen из assets/l10n/ar.xml — не править вручную. */
 "CFBundleDisplayName" = "Ogneliss Mail";
 "NSFaceIDUsageDescription" = "يفتح Face ID قفل Ogneliss Mail بدلًا من رمز PIN.";
-"NSContactsUsageDescription" = "تُستخدم جهات الاتصال على هذا الـ iPhone لاقتراح المستلمين، ويمكن حفظ جهات الاتصال من صندوق بريدك في دفتر عناوين iPhone إذا فعّلت ذلك. لا تُرسَل إلى أي مكان.";
-"NSCalendarsFullAccessUsageDescription" = "يمكن إضافة الاجتماعات من صندوق بريدك إلى تقويم iPhone إذا فعّلت ذلك.";
-"NSCalendarsWriteOnlyAccessUsageDescription" = "يمكن إضافة الاجتماعات من صندوق بريدك إلى تقويم iPhone إذا فعّلت ذلك.";
-"NSCalendarsUsageDescription" = "يمكن إضافة الاجتماعات من صندوق بريدك إلى تقويم iPhone إذا فعّلت ذلك.";
+"NSContactsUsageDescription" = "تُستخدم جهات الاتصال على هذا الـ iPhone لاقتراح المستلمين، وتُحفظ جهات الاتصال من صندوق بريدك في دفتر عناوين الـ iPhone (يمكن إيقاف ذلك في إعدادات التطبيق). لا تُرسل إلى أي مكان.";
+"NSCalendarsFullAccessUsageDescription" = "تُضاف الاجتماعات من صندوق بريدك إلى تقويم الـ iPhone لتصل التذكيرات في وقتها (يمكن إيقاف ذلك في إعدادات التطبيق).";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "تُضاف الاجتماعات من صندوق بريدك إلى تقويم الـ iPhone لتصل التذكيرات في وقتها (يمكن إيقاف ذلك في إعدادات التطبيق).";
+"NSCalendarsUsageDescription" = "تُضاف الاجتماعات من صندوق بريدك إلى تقويم الـ iPhone لتصل التذكيرات في وقتها (يمكن إيقاف ذلك في إعدادات التطبيق).";
 "NSPhotoLibraryUsageDescription" = "تُستخدم الصور فقط عندما ترفقها برسالة أو تختار صورة لصندوق البريد.";
 "NSCameraUsageDescription" = "لا يستخدم Ogneliss Mail الكاميرا بنفسه. قد تطلب صفحة ويب مفتوحة من رسالة (مثل اجتماع فيديو) الوصول إليها.";
 "NSLocationWhenInUseUsageDescription" = "لا يتتبع Ogneliss Mail موقعك. قد تطلب صفحة ويب مفتوحة من رسالة الوصول إليه.";

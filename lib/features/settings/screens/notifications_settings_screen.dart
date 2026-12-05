@@ -22,6 +22,9 @@ import '../../../data/providers/shared_prefs_provider.dart';
 /// Отступ вложенных строк — по тексту строк группы.
 const _indent = Space.l + Sizes.icon + Space.l;
 
+/// Беседы в уведомлениях — только у Android.
+bool get _android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
 /// Вид «как в мессенджерах» есть только на телефонах (Android, iPhone).
 bool get _mobile =>
     !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
@@ -86,9 +89,9 @@ class NotificationsSettingsScreen extends ConsumerWidget {
                     : null,
               ),
               // Беседы Android (VIP, письма людей, все письма) — по умолчанию
-              // как задумано; ручной выбор — «Расширенные настройки →
-              // Уведомления» (2.7.0, вопрос владельца 22.11.2026: «столько
-              // вариантов нужно?»).
+              // как задумано (2.7.0); выключатели — ниже, отдельной группой
+              // (05.12.2026: из «Расширенных настроек», чтобы всё об
+              // уведомлениях было в одном месте).
             ],
             // Строк текста в уведомлении (1.10.3, просьба владельца
             // 02.11.2026) — отдельно для рабочих и личных ящиков.
@@ -102,11 +105,41 @@ class NotificationsSettingsScreen extends ConsumerWidget {
               onTap: () => unawaited(ref.read(notificationServiceProvider).showTestNotification()),
             ),
           ]),
+          // ── Беседы Android в уведомлениях (по умолчанию: VIP и письма
+          // людей — беседами, рассылки — обычным видом) ──
+          if (_android && settings.notificationMessengerStyle) ...[
+            SettingsSectionTitle(l10n.tr('notifyConversationsSection')),
+            SettingsGroup(children: [
+              SettingsSwitchItem(
+                key: const ValueKey('notify_conv_vip'),
+                icon: AppIcons.forum,
+                title: l10n.tr('notifyVipConversations'),
+                subtitle: l10n.tr('notifyVipConversationsDesc'),
+                value: settings.notificationVipConversations,
+                onChanged: settings.notificationsEnabled ? (v) => notifier.setNotificationVipConversations(v) : null,
+              ),
+              SettingsSwitchItem(
+                icon: AppIcons.forum,
+                title: l10n.tr('notifyPeopleConversations'),
+                subtitle: l10n.tr('notifyPeopleConversationsDesc'),
+                value: settings.notificationPeopleConversations || settings.notificationAllConversations,
+                onChanged: settings.notificationsEnabled && !settings.notificationAllConversations
+                    ? (v) => notifier.setNotificationPeopleConversations(v)
+                    : null,
+              ),
+              SettingsSwitchItem(
+                icon: AppIcons.forum,
+                title: l10n.tr('notifyAllConversations'),
+                subtitle: l10n.tr('notifyAllConversationsDesc'),
+                value: settings.notificationAllConversations,
+                onChanged: settings.notificationsEnabled ? (v) => notifier.setNotificationAllConversations(v) : null,
+              ),
+            ]),
+          ],
           // Проверка почты в фоне (сигналы сервера: Google, UnifiedPush или
-          // по расписанию) выбирается сама; ручной выбор — «Расширенные
-          // настройки → Проверка почты в фоне» (2.7.0, замечание владельца
-          // 22.11.2026: «как и что будет будить приложение, пользователю не
-          // интересно»).
+          // по расписанию) выбирается сама; ручной выбор — «Синхронизация и
+          // фон» (2.7.0, замечание владельца 22.11.2026: «как и что будет
+          // будить приложение, пользователю не интересно»).
           SettingsSectionTitle(l10n.tr('quietHours')),
           SettingsGroup(children: [
           SettingsSwitchItem(

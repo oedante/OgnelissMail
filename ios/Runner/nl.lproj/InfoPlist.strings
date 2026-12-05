@@ -1,10 +1,10 @@
 /* Тексты Info.plist (название и запросы разрешений). Создано tool/l10n/l10n.py gen из assets/l10n/nl.xml — не править вручную. */
 "CFBundleDisplayName" = "Ogneliss Mail";
 "NSFaceIDUsageDescription" = "Face ID ontgrendelt Ogneliss Mail in plaats van de pincode.";
-"NSContactsUsageDescription" = "Contacten op deze iPhone worden gebruikt om ontvangers voor te stellen en contacten uit je mailbox kunnen in het iPhone-adresboek worden opgeslagen als je dit aanzet. Ze worden nergens naartoe verstuurd.";
-"NSCalendarsFullAccessUsageDescription" = "Vergaderingen uit je mailbox kunnen aan de iPhone-agenda worden toegevoegd als je dit aanzet.";
-"NSCalendarsWriteOnlyAccessUsageDescription" = "Vergaderingen uit je mailbox kunnen aan de iPhone-agenda worden toegevoegd als je dit aanzet.";
-"NSCalendarsUsageDescription" = "Vergaderingen uit je mailbox kunnen aan de iPhone-agenda worden toegevoegd als je dit aanzet.";
+"NSContactsUsageDescription" = "Contacten op deze iPhone worden gebruikt om ontvangers voor te stellen, en contacten uit je mailbox worden opgeslagen in het adresboek van de iPhone (uit te zetten in de app-instellingen). Ze worden nergens heen gestuurd.";
+"NSCalendarsFullAccessUsageDescription" = "Vergaderingen uit je mailbox worden aan de iPhone-agenda toegevoegd, zodat herinneringen op tijd komen (uit te zetten in de app-instellingen).";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "Vergaderingen uit je mailbox worden aan de iPhone-agenda toegevoegd, zodat herinneringen op tijd komen (uit te zetten in de app-instellingen).";
+"NSCalendarsUsageDescription" = "Vergaderingen uit je mailbox worden aan de iPhone-agenda toegevoegd, zodat herinneringen op tijd komen (uit te zetten in de app-instellingen).";
 "NSPhotoLibraryUsageDescription" = "Foto's worden alleen gebruikt wanneer je ze aan een bericht toevoegt of een mailboxfoto kiest.";
 "NSCameraUsageDescription" = "Ogneliss Mail gebruikt zelf de camera niet. Een webpagina die vanuit een bericht wordt geopend (bijvoorbeeld een videovergadering) kan erom vragen.";
 "NSLocationWhenInUseUsageDescription" = "Ogneliss Mail volgt je locatie niet. Een webpagina die vanuit een bericht wordt geopend, kan erom vragen.";

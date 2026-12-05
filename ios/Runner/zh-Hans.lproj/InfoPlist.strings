@@ -1,10 +1,10 @@
 /* Тексты Info.plist (название и запросы разрешений). Создано tool/l10n/l10n.py gen из assets/l10n/zh.xml — не править вручную. */
 "CFBundleDisplayName" = "Ogneliss Mail";
 "NSFaceIDUsageDescription" = "Face ID 可代替 PIN 码解锁 Ogneliss Mail。";
-"NSContactsUsageDescription" = "此 iPhone 上的联系人用于推荐收件人；如果你开启此选项，邮箱中的联系人可以保存到 iPhone 通讯录。这些信息不会发送到任何地方。";
-"NSCalendarsFullAccessUsageDescription" = "如果你开启此选项，邮箱中的会议可以添加到 iPhone 日历。";
-"NSCalendarsWriteOnlyAccessUsageDescription" = "如果你开启此选项，邮箱中的会议可以添加到 iPhone 日历。";
-"NSCalendarsUsageDescription" = "如果你开启此选项，邮箱中的会议可以添加到 iPhone 日历。";
+"NSContactsUsageDescription" = "此 iPhone 上的联系人用于推荐收件人，邮箱中的联系人会保存到 iPhone 通讯录（可在应用设置中关闭）。联系人不会被发送到任何地方。";
+"NSCalendarsFullAccessUsageDescription" = "邮箱中的会议会添加到 iPhone 日历，以便提醒准时到达（可在应用设置中关闭）。";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "邮箱中的会议会添加到 iPhone 日历，以便提醒准时到达（可在应用设置中关闭）。";
+"NSCalendarsUsageDescription" = "邮箱中的会议会添加到 iPhone 日历，以便提醒准时到达（可在应用设置中关闭）。";
 "NSPhotoLibraryUsageDescription" = "照片仅在你将其附加到邮件或选择邮箱头像时使用。";
 "NSCameraUsageDescription" = "Ogneliss Mail 本身不使用摄像头。从邮件中打开的网页（例如视频会议）可能会请求使用摄像头。";
 "NSLocationWhenInUseUsageDescription" = "Ogneliss Mail 不会追踪你的位置。从邮件中打开的网页可能会请求获取位置。";

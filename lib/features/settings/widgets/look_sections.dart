@@ -1,9 +1,9 @@
 // lib/features/settings/widgets/look_sections.dart
-// Части «Оформления», перенесённые из «Общих» (12.11.2026, просьба
-// владельца: «часть настроек из "Общие" лучше перенести в оформление»):
-// тёплый фон страницы, шрифт, размер шрифта и масштаб интерфейса, сторона
-// меню и нижняя панель телефона, тема и фон виджетов. В «Общих» остались
-// язык, поворот экрана и содержимое виджета «Почта».
+// Части экранов настроек о виде (12.11.2026 — из «Общих» в «Оформление»;
+// 05.12.2026 — разбор настроек, согласовано владельцем): тёплый фон
+// страницы — «Оформление»; шрифт, размер и масштаб, сторона меню и нижняя
+// панель телефона — «Текст и экран»; начальный экран — «Список писем»;
+// тема и фон виджетов — «Виджеты».
 
 import 'dart:io' show Platform;
 
@@ -134,17 +134,17 @@ class TextLookSections extends ConsumerWidget {
   }
 }
 
-/// Телефон: сторона меню и нижняя панель.
-class PhoneLayoutSections extends ConsumerWidget {
-  const PhoneLayoutSections({super.key});
+/// Начальный экран (2.7.4): почта, «Мой день» или «Сводка ящиков»; на него
+/// ведёт «Назад» с других разделов. С 05.12.2026 — в «Списке писем», рядом с
+/// «Открывать при запуске».
+class StartScreenSection extends ConsumerWidget {
+  const StartScreenSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final myDayOn = ref.watch(settingsProvider.select((s) => s.myDay));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      // ── Начальный экран (2.7.4): почта, «Мой день» или «Сводка ящиков»;
-      // на него ведёт «Назад» с других разделов ──
       SettingsSectionTitle(l10n.tr('startScreen'), help: l10n.tr('startScreenHint')),
       SettingsGroup(children: [
         for (final o in [
@@ -162,6 +162,18 @@ class PhoneLayoutSections extends ConsumerWidget {
             onChanged: (v) => ref.read(startScreenProvider.notifier).set(v ?? StartScreen.mail),
           ),
       ]),
+    ]);
+  }
+}
+
+/// Телефон: сторона меню и нижняя панель.
+class PhoneLayoutSections extends ConsumerWidget {
+  const PhoneLayoutSections({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // ── Меню ящиков и папок (телефон, 1.6.40) ──
       // Слева (по умолчанию) или справа: портрет «Меню» внизу и свайп от
       // края — с выбранной стороны.

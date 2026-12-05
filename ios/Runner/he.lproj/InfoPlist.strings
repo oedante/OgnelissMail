@@ -1,10 +1,10 @@
 /* Тексты Info.plist (название и запросы разрешений). Создано tool/l10n/l10n.py gen из assets/l10n/he.xml — не править вручную. */
 "CFBundleDisplayName" = "Ogneliss Mail";
 "NSFaceIDUsageDescription" = "Face ID פותח את הנעילה של Ogneliss Mail במקום קוד PIN.";
-"NSContactsUsageDescription" = "אנשי הקשר ב-iPhone הזה משמשים להצעת נמענים, ואפשר לשמור באנשי הקשר של ה-iPhone גם אנשי קשר מתיבת הדואר שלך אם תפעיל זאת. הם לא נשלחים לשום מקום.";
-"NSCalendarsFullAccessUsageDescription" = "אפשר להוסיף פגישות מתיבת הדואר שלך ללוח השנה של ה-iPhone אם תפעיל זאת.";
-"NSCalendarsWriteOnlyAccessUsageDescription" = "אפשר להוסיף פגישות מתיבת הדואר שלך ללוח השנה של ה-iPhone אם תפעיל זאת.";
-"NSCalendarsUsageDescription" = "אפשר להוסיף פגישות מתיבת הדואר שלך ללוח השנה של ה-iPhone אם תפעיל זאת.";
+"NSContactsUsageDescription" = "אנשי הקשר ב-iPhone משמשים להצעת נמענים, ואנשי הקשר מתיבת הדואר נשמרים בספר הכתובות של ה-iPhone (אפשר לכבות זאת בהגדרות האפליקציה). הם לא נשלחים לשום מקום.";
+"NSCalendarsFullAccessUsageDescription" = "פגישות מתיבת הדואר נוספות ללוח השנה של ה-iPhone כדי שהתזכורות יגיעו בזמן (אפשר לכבות זאת בהגדרות האפליקציה).";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "פגישות מתיבת הדואר נוספות ללוח השנה של ה-iPhone כדי שהתזכורות יגיעו בזמן (אפשר לכבות זאת בהגדרות האפליקציה).";
+"NSCalendarsUsageDescription" = "פגישות מתיבת הדואר נוספות ללוח השנה של ה-iPhone כדי שהתזכורות יגיעו בזמן (אפשר לכבות זאת בהגדרות האפליקציה).";
 "NSPhotoLibraryUsageDescription" = "תמונות משמשות רק כשאתה מצרף אותן להודעה או בוחר תמונה לתיבת הדואר.";
 "NSCameraUsageDescription" = "האפליקציה Ogneliss Mail אינה משתמשת במצלמה בעצמה. דף אינטרנט שנפתח מהודעה (למשל פגישת וידאו) עשוי לבקש גישה אליה.";
 "NSLocationWhenInUseUsageDescription" = "האפליקציה Ogneliss Mail אינה עוקבת אחר המיקום שלך. דף אינטרנט שנפתח מהודעה עשוי לבקש גישה אליו.";

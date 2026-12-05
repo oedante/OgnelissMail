@@ -40,6 +40,18 @@ Map<String, (Color, Color)> _pairs(ThemeData t) {
     'onSecondary/secondary': (s.onSecondary, s.secondary),
     'onSurface/navBar': (s.onSurface, t.navigationBarTheme.backgroundColor ?? s.surface),
     'onSurface/input': (s.onSurface, t.inputDecorationTheme.fillColor ?? s.surface),
+    // Приглушённый текст (подписи, вторичное) — полупрозрачный поверх фона
+    // (внешний аудит 05.12.2026: на светлых темах было ниже AA).
+    for (final (n, bg) in [
+      ('surface', s.surface),
+      ('scaffold', t.scaffoldBackgroundColor),
+      ('card', card),
+      ('high', s.surfaceContainerHigh),
+      ('highest', s.surfaceContainerHighest),
+      ('list', list),
+      ('input', t.inputDecorationTheme.fillColor ?? s.surface),
+    ])
+      'muted/$n': (Color.alphaBlend(AppColors.mutedOn(t), bg), bg),
   };
 }
 
@@ -54,6 +66,7 @@ List<(String, ThemeData)> _themes(Appearance a) => [
   ('light', AppTheme.lightTheme(1.0, appearance: a)),
   ('dark', AppTheme.darkTheme(1.0, appearance: a)),
   ('amoled', AppTheme.amoledTheme(1.0, appearance: a)),
+  ('reading', AppTheme.readingTheme(1.0, appearance: a)),
 ];
 
 void main() {

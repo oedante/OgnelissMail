@@ -1,10 +1,10 @@
 /* Тексты Info.plist (название и запросы разрешений). Создано tool/l10n/l10n.py gen из assets/l10n/es.xml — не править вручную. */
 "CFBundleDisplayName" = "Ogneliss Mail";
 "NSFaceIDUsageDescription" = "Face ID desbloquea Ogneliss Mail en lugar del código PIN.";
-"NSContactsUsageDescription" = "Los contactos de este iPhone se usan para sugerir destinatarios, y los contactos de tu buzón se pueden guardar en la agenda del iPhone si lo activas. No se envían a ningún sitio.";
-"NSCalendarsFullAccessUsageDescription" = "Las reuniones de tu buzón se pueden añadir al calendario del iPhone si lo activas.";
-"NSCalendarsWriteOnlyAccessUsageDescription" = "Las reuniones de tu buzón se pueden añadir al calendario del iPhone si lo activas.";
-"NSCalendarsUsageDescription" = "Las reuniones de tu buzón se pueden añadir al calendario del iPhone si lo activas.";
+"NSContactsUsageDescription" = "Los contactos de este iPhone se usan para sugerir destinatarios, y los contactos de tu buzón se guardan en la agenda del iPhone (puedes desactivarlo en los ajustes de la app). No se envían a ningún sitio.";
+"NSCalendarsFullAccessUsageDescription" = "Las reuniones de tu buzón se añaden al calendario del iPhone para que los recordatorios lleguen a tiempo (puedes desactivarlo en los ajustes de la app).";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "Las reuniones de tu buzón se añaden al calendario del iPhone para que los recordatorios lleguen a tiempo (puedes desactivarlo en los ajustes de la app).";
+"NSCalendarsUsageDescription" = "Las reuniones de tu buzón se añaden al calendario del iPhone para que los recordatorios lleguen a tiempo (puedes desactivarlo en los ajustes de la app).";
 "NSPhotoLibraryUsageDescription" = "Las fotos se usan solo cuando las adjuntas a un mensaje o eliges una foto para el buzón.";
 "NSCameraUsageDescription" = "Ogneliss Mail no usa la cámara por sí misma. Una página web abierta desde un mensaje (por ejemplo, una videoconferencia) puede solicitarla.";
 "NSLocationWhenInUseUsageDescription" = "Ogneliss Mail no rastrea tu ubicación. Una página web abierta desde un mensaje puede solicitarla.";

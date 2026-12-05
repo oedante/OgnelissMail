@@ -296,18 +296,20 @@ class MailSettingsScreen extends ConsumerWidget {
             ),
             // Сколько строк текста письма показывать (1.6.31): в ленте и в
             // карточке по удержанию — отдельно. Пустые строки пропускаются.
-            SettingsItem(
+            // Выбор 1–4 — под названием (05.12.2026): справа он сжимал
+            // название в столбик по слову («Строк / текста / в / ленте»).
+            _LinesItem(
               icon: AppIcons.notes,
               title: l10n.tr('previewLinesList'),
               subtitle: l10n.tr('previewLinesHint'),
-              onTap: null,
-              trailing: _LinesPicker(value: settings.previewLines, onChanged: notifier.setPreviewLines),
+              value: settings.previewLines,
+              onChanged: notifier.setPreviewLines,
             ),
-            SettingsItem(
+            _LinesItem(
               icon: AppIcons.open_in_full,
               title: l10n.tr('previewLinesPeek'),
-              onTap: null,
-              trailing: _LinesPicker(value: settings.peekPreviewLines, onChanged: notifier.setPeekPreviewLines),
+              value: settings.peekPreviewLines,
+              onChanged: notifier.setPeekPreviewLines,
             ),
             // Широкие письма (1.5.11): по умолчанию — обычный масштаб (текст
             // размера из настроек) и кнопка «По ширине экрана» над письмом.
@@ -565,6 +567,29 @@ class MailSettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Строка «сколько строк» — название, под ним выбор 1–4 (с отступом
+/// текста строки: поле, значок, промежуток).
+class _LinesItem extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final int value;
+  final ValueChanged<int> onChanged;
+  const _LinesItem({required this.icon, required this.title, this.subtitle, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SettingsItem(icon: icon, title: title, subtitle: subtitle, onTap: null),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: Space.l + Sizes.icon + Space.l, end: Space.l, bottom: Space.m),
+            child: _LinesPicker(value: value, onChanged: onChanged),
+          ),
+        ],
+      );
 }
 
 /// Выбор числа строк превью: 1–4.

@@ -4559,4 +4559,7 @@
     <string name="eventServerNoAnswer">Palvelin ei vastannut, joten kokousta ei tallennettu. Tarkista yhteys ja napauta ”Tallenna” uudelleen.</string>
     <string name="offlineWillRetry">viesti lähtee automaattisesti, kun yhteys palaa</string>
     <string name="authAppPasswordRequired">Tavallinen salasana ei käy: palvelin päästää sähköpostisovellukset sisään vain sovellussalasanalla.</string>
+    <string name="searchInAll">Kaikkialta</string>
+    <string name="searchInFrom">Lähettäjä</string>
+    <string name="searchInTo">Vastaanottaja</string>
 </resources>

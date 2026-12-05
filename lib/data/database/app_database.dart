@@ -17,6 +17,7 @@ import 'package:sqlite3/sqlite3.dart' as s3;
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import '../../core/security/secure_storage_service.dart';
+import '../../services/mail/mail_search_query.dart';
 
 part 'app_database.g.dart';
 
@@ -2995,6 +2996,52 @@ class AppDatabase extends _$AppDatabase {
           ])
           ..limit(limit))
         .get();
+  }
+
+  /// Поиск по отправителю и получателям (05.12.2026, просьба пользователя:
+  /// «письма от конкретного адресата, а не все, где встречается адрес»).
+  /// С текстом — полнотекстовый поиск по нему и отбор по адресам; без
+  /// текста — по полям отправителя или получателей («Кому», «Копия»).
+  Future<List<Email>> searchEmailsScoped({
+    required String accountId,
+    required MailSearchQuery query,
+    int limit = 100,
+    bool oldestFirst = false,
+  }) async {
+    final List<Email> rows;
+    if (query.text.isNotEmpty) {
+      rows = await searchEmailsFts(accountId: accountId, query: query.text, limit: 400, oldestFirst: oldestFirst);
+    } else {
+      // LIKE и lower() SQLite не различают регистр только у латиницы —
+      // варианты написания, как в [searchEmails]; точный отбор — ниже.
+      Expression<bool> any(GeneratedColumn<String> c, String w) => {
+            w,
+            w.toLowerCase(),
+            w.toUpperCase(),
+            w[0].toUpperCase() + w.substring(1).toLowerCase(),
+          }.map((v) => c.like('%${v.replaceAll('%', '').replaceAll('_', '')}%')).reduce((a, b) => a | b);
+      rows = await emailsLight(
+        (e) {
+          Expression<bool> cond = e.accountId.equals(accountId);
+          for (final w in query.from) {
+            cond = cond & (any(e.fromEmail, w) | any(e.fromName, w));
+          }
+          for (final w in query.to) {
+            cond = cond & (any(e.toRecipients, w) | any(e.ccJson, w));
+          }
+          return cond;
+        },
+        orderBy: (e) => [OrderingTerm(expression: e.receivedAt, mode: oldestFirst ? OrderingMode.asc : OrderingMode.desc)],
+        limit: 400,
+      ).get();
+    }
+    final out = [
+      for (final r in rows)
+        if (query.fromMatches(r.fromEmail, r.fromName) &&
+            (query.to.isEmpty || query.toMatches(MailSearchQuery.recipientsFromJson([r.toRecipients, r.ccJson]))))
+          r,
+    ];
+    return out.length > limit ? out.sublist(0, limit) : out;
   }
 
   // ════════════════════════ АВТООЧИСТКА ════════════════════════

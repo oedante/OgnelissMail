@@ -4565,4 +4565,7 @@
     <string name="eventServerNoAnswer">Le serveur n’a pas répondu : la réunion n’a pas été enregistrée. Vérifiez la connexion et appuyez de nouveau sur « Enregistrer ».</string>
     <string name="offlineWillRetry">le message partira automatiquement dès le retour de la connexion</string>
     <string name="authAppPasswordRequired">Le mot de passe habituel ne fonctionne pas : le serveur n\'accepte les applications de messagerie qu\'avec un mot de passe d\'application.</string>
+    <string name="searchInAll">Partout</string>
+    <string name="searchInFrom">De</string>
+    <string name="searchInTo">À</string>
 </resources>

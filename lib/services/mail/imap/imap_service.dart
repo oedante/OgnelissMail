@@ -19,6 +19,7 @@ import 'dart:convert';
 import '../unsubscribe_service.dart' show encodeListUnsubscribe;
 import '../server_spam.dart' show ServerSpamHints, ServerSpamMark;
 import '../mime_attach.dart';
+import '../mail_search_query.dart';
 import '../../security/mail_classification.dart' show MailLabel;
 import '../delivery/delivery_report.dart' show DeliveryReportHints;
 import '../../security/smime_mime.dart' show SmimeMime;
@@ -1551,9 +1552,10 @@ class ImapService {
   /// Gmail отвечал «BAD Could not parse command» (журнал 09.10.2026).
   /// enough_mail отправляет части команды, разделённые переводом строки,
   /// после приглашения сервера «+» — так и передаётся литерал.
-  Future<List<EmailModel>> searchMailbox(AccountModel account, String query, {int limit = 50}) =>
+  Future<List<EmailModel>> searchMailbox(AccountModel account, String query,
+          {int limit = 50, MailSearchQuery? scoped}) =>
       _withClient(account, (client) async {
-        final q = query.replaceAll(RegExp(r'["\\\r\n]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+        final q = (scoped?.freeText ?? query).replaceAll(RegExp(r'["\\\r\n]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
         if (q.length < 2) return const <EmailModel>[];
         final boxes = (await client.listMailboxes(recursive: true))
             .where((b) => !b.flags.contains(MailboxFlag.noSelect))
@@ -1570,7 +1572,9 @@ class ImapService {
                 ...boxes.where((b) => !b.isInbox && !b.isSent && !b.isArchive && !skip(b)),
               ].take(12).toList();
         final ascii = q.codeUnits.every((c) => c < 128);
-        final variants = imapSearchVariants(q, gmail: allMail != null);
+        final variants = scoped != null
+            ? imapScopedVariants(scoped, gmail: allMail != null)
+            : imapSearchVariants(q, gmail: allMail != null);
         if (!ascii) AppLogger.debug('IMAP поиск: запрос не латиницей — литералом, CHARSET UTF-8');
         final out = <EmailModel>[];
         for (final box in targets) {
@@ -3741,6 +3745,29 @@ List<String> imapSearchVariants(String q, {required bool gmail}) {
       ? 'CHARSET UTF-8 X-GM-RAW "$q"'
       : 'CHARSET UTF-8 OR OR SUBJECT "$q" FROM "$q" TO "$q"';
   return [literal, quoted];
+}
+
+/// Поиск по отправителю и получателям (05.12.2026): FROM, (TO или CC) и,
+/// если есть, TEXT; Gmail — X-GM-RAW с from:/to:/cc:. Не латиница —
+/// литералами с CHARSET UTF-8 и запасной вариант в кавычках, как у
+/// [imapSearchVariants].
+List<String> imapScopedVariants(MailSearchQuery sq, {required bool gmail}) {
+  String clean(String v) => v.replaceAll(RegExp(r'["\\\r\n]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  String build(String Function(String v) arg) {
+    if (gmail) return 'X-GM-RAW ${arg(clean(sq.toGmailRaw()))}';
+    return [
+      for (final f in sq.from) 'FROM ${arg(clean(f))}',
+      for (final t in sq.to) 'OR TO ${arg(clean(t))} CC ${arg(clean(t))}',
+      if (sq.text.isNotEmpty) 'TEXT ${arg(clean(sq.text))}',
+    ].join(' ');
+  }
+
+  final words = [...sq.from, ...sq.to, sq.text, if (gmail) sq.toGmailRaw()];
+  final ascii = words.every((w) => w.codeUnits.every((c) => c < 128));
+  String quoted(String v) => '"$v"';
+  if (ascii) return [build(quoted)];
+  String literal(String v) => '{${utf8.encode(v).length}}\n$v';
+  return ['CHARSET UTF-8 ${build(literal)}', 'CHARSET UTF-8 ${build(quoted)}'];
 }
 
 /// Раскодировать часть письма (base64, quoted-printable); от 256 КБ — в

@@ -4532,4 +4532,7 @@
     <string name="eventServerNoAnswer">Server tidak merespons, rapat tidak disimpan. Periksa koneksi lalu ketuk “Simpan” lagi.</string>
     <string name="offlineWillRetry">pesan akan terkirim otomatis saat koneksi kembali</string>
     <string name="authAppPasswordRequired">Kata sandi biasa tidak berfungsi: server hanya mengizinkan aplikasi email dengan sandi aplikasi.</string>
+    <string name="searchInAll">Semua</string>
+    <string name="searchInFrom">Dari</string>
+    <string name="searchInTo">Kepada</string>
 </resources>

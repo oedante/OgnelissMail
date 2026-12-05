@@ -4559,4 +4559,7 @@
     <string name="eventServerNoAnswer">Serveren svarte ikke, så møtet ble ikke lagret. Sjekk tilkoblingen og trykk på «Lagre» igjen.</string>
     <string name="offlineWillRetry">meldingen sendes automatisk når forbindelsen er tilbake</string>
     <string name="authAppPasswordRequired">Det vanlige passordet fungerer ikke: serveren slipper bare inn e-postapper med et appassord.</string>
+    <string name="searchInAll">Overalt</string>
+    <string name="searchInFrom">Fra</string>
+    <string name="searchInTo">Til</string>
 </resources>

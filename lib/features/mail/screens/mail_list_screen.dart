@@ -93,6 +93,7 @@ import 'package:drift/drift.dart' show BooleanExpressionOperators;
 import '../../tasks/widgets/task_editor_sheet.dart' show showTaskEditorForEmail;
 import '../providers/conversation_mute.dart';
 import '../providers/mail_providers.dart';
+import '../../../services/mail/mail_search_query.dart' show MailSearchField, MailSearchQuery;
 import '../providers/smart_folders.dart';
 import 'smart_folders_screen.dart' show openSmartFolderEditor, smartFlagLabel;
 import '../../../core/utils/folder_icons.dart';
@@ -755,6 +756,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             _searchController.clear();
             _searchDebounce?.cancel();
           });
+          _resetSearchField();
           ref.read(emailsProvider.notifier).loadFirstPage();
         } else if (smart != null) {
           // Из умной папки — в папку по умолчанию.
@@ -977,6 +979,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                 if (!_isSearching) {
                   _searchController.clear();
                   _searchDebounce?.cancel();
+                  _resetSearchField();
                   ref.read(emailsProvider.notifier).loadFirstPage();
                 }
               });
@@ -1562,7 +1565,10 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     // В рабочей переписке ищут одно и то же по многу раз (фамилия, номер
     // договора, узел), а набирать с телефона неудобно.
     if (_isSearching && _searchController.text.trim().isEmpty) {
-      return _buildSearchHistory(theme, l10n);
+      return Column(children: [
+        _searchFieldBar(l10n),
+        Expanded(child: _buildSearchHistory(theme, l10n)),
+      ]);
     }
 
     // «Исходящие» — папкой в ленте (21.11.2026): письма из очереди отправки
@@ -1593,6 +1599,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       return Column(children: [
         _topStrips(),
         // Поиск — и по архиву Ogneliss (1.7.3): «В архиве Ogneliss: N».
+        if (_isSearching) _searchFieldBar(l10n),
         if (_isSearching) ArchiveSearchStrip(query: _searchController.text),
         if (quickFilters) const _QuickFilterBar(),
         _buildActiveFilterBanner(l10n, quickFilters: quickFilters),
@@ -1617,6 +1624,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     return Column(
       children: [
         _topStrips(),
+        if (_isSearching) _searchFieldBar(l10n),
         if (_isSearching) ArchiveSearchStrip(query: _searchController.text),
         if (quickFilters) const _QuickFilterBar(),
         _buildActiveFilterBanner(l10n, quickFilters: quickFilters),
@@ -2483,6 +2491,21 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     final q = ref.read(mailSearchQueryProvider);
     if (q == null || q.trim().isEmpty) return;
     ref.read(mailSearchQueryProvider.notifier).state = null;
+    // «from:адрес» («Все письма от» в контактах) — кнопкой «От кого» и
+    // адресом в строке, а не ключом: так понятнее и проще поправить.
+    final sq = MailSearchQuery.parse(q);
+    if (sq.text.isEmpty && sq.from.length + sq.to.length == 1) {
+      _startSearch(sq.from.isNotEmpty ? sq.from.single : sq.to.single,
+          field: sq.from.isNotEmpty ? MailSearchField.from : MailSearchField.to);
+    } else {
+      _startSearch(q);
+    }
+  }
+
+  /// Открыть поиск с запросом [q]; [field] — где искать (кнопка под
+  /// строкой поиска).
+  void _startSearch(String q, {MailSearchField field = MailSearchField.any}) {
+    ref.read(mailSearchFieldProvider.notifier).state = field;
     setState(() {
       _isSearching = true;
       _searchController.text = q;
@@ -2490,12 +2513,51 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     unawaited(ref.read(emailsProvider.notifier).search(q));
   }
 
-  void _searchBySender(EmailModel email) {
-    setState(() {
-      _isSearching = true;
-      _searchController.text = email.from.email;
-    });
-    ref.read(emailsProvider.notifier).search(email.from.email);
+  /// Поиск закрыт — снова «Везде».
+  void _resetSearchField() => ref.read(mailSearchFieldProvider.notifier).state = MailSearchField.any;
+
+  /// Письма отправителя (свайп «Найти по отправителю»): только те, где он —
+  /// отправитель, а не все, где встречается адрес (05.12.2026).
+  void _searchBySender(EmailModel email) => _startSearch(email.from.email, field: MailSearchField.from);
+
+  /// Кнопка «Везде / От кого / Кому»: запрос — заново.
+  void _setSearchField(MailSearchField f) {
+    if (ref.read(mailSearchFieldProvider) == f) return;
+    HapticFeedback.selectionClick();
+    ref.read(mailSearchFieldProvider.notifier).state = f;
+    _searchDebounce?.cancel();
+    final q = _searchController.text.trim();
+    if (q.isNotEmpty) unawaited(ref.read(emailsProvider.notifier).search(q));
+  }
+
+  Widget _searchFieldBar(AppLocalizations l10n) {
+    final current = ref.watch(mailSearchFieldProvider);
+    final items = <(MailSearchField, IconData, String)>[
+      (MailSearchField.any, AppIcons.search, l10n.tr('searchInAll')),
+      (MailSearchField.from, AppIcons.person_search, l10n.tr('searchInFrom')),
+      (MailSearchField.to, AppIcons.call_made, l10n.tr('searchInTo')),
+    ];
+    return SizedBox(
+      height: Sizes.tapTarget,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.xs),
+        children: [
+          for (final (f, icon, label) in items)
+            Padding(
+              padding: const EdgeInsets.only(right: Space.s),
+              child: ChoiceChip(
+                avatar: Icon(icon, size: 16),
+                label: Text(label),
+                selected: current == f,
+                showCheckmark: false,
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) => _setSearchField(f),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   CustomSlidableAction _buildSwipeAction(
@@ -3673,6 +3735,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         _searchController.clear();
         _searchDebounce?.cancel();
       });
+      _resetSearchField();
     }
     ref.read(smartFolderSelectionProvider.notifier).open(saved.id);
   }

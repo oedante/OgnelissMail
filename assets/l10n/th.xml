@@ -4532,4 +4532,7 @@
     <string name="eventServerNoAnswer">เซิร์ฟเวอร์ไม่ตอบสนอง จึงยังไม่ได้บันทึกการประชุม ตรวจสอบการเชื่อมต่อแล้วแตะ “บันทึก” อีกครั้ง</string>
     <string name="offlineWillRetry">ข้อความจะถูกส่งโดยอัตโนมัติเมื่อการเชื่อมต่อกลับมา</string>
     <string name="authAppPasswordRequired">รหัสผ่านปกติใช้ไม่ได้: เซิร์ฟเวอร์อนุญาตแอปอีเมลด้วยรหัสผ่านสำหรับแอปเท่านั้น</string>
+    <string name="searchInAll">ทั้งหมด</string>
+    <string name="searchInFrom">จาก</string>
+    <string name="searchInTo">ถึง</string>
 </resources>

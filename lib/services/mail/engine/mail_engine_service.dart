@@ -19,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mail_engine/mail_engine.dart' as me;
 import '../flag_due.dart';
+import '../mail_search_query.dart';
 import 'package:drift/drift.dart';
 
 import '../../../core/logging/app_logger.dart';
@@ -3359,20 +3360,27 @@ class MailEngineService {
   }
 
   /// Серверный поиск (EWS AQS); для прочих — пусто (локальный FTS остаётся в UI).
+  /// [scoped] — поиск по отправителю или получателям (05.12.2026): EWS —
+  /// ключами AQS from:/to:, IMAP — FROM/TO/CC, ActiveSync — свободным
+  /// текстом с отбором по отправителю (получателей поиск ActiveSync не
+  /// возвращает — по «Кому» он не используется).
   Future<List<EmailModel>> serverSearch(AccountModel account, String query,
-      {int maxResults = 50}) async {
+      {int maxResults = 50, MailSearchQuery? scoped}) async {
     if (_ewsPrimary(account)) {
-      return _ews.searchEmails(account, query: query, maxResults: maxResults);
+      return _ews.searchEmails(account, query: scoped?.toAqs() ?? query, maxResults: maxResults);
     }
     if (account.usesEas) {
+      if (scoped != null && scoped.to.isNotEmpty) return const [];
       final eas = await _easEngine(account);
       if (eas == null) return const [];
-      final hits = await eas.searchMailbox(query, limit: maxResults);
-      return hits.map((h) => _hitToEmail(account, h)).toList();
+      final hits = await eas.searchMailbox(scoped?.freeText ?? query, limit: maxResults);
+      final found = hits.map((h) => _hitToEmail(account, h)).toList();
+      if (scoped == null) return found;
+      return [for (final e in found) if (scoped.fromMatches(e.from.email, e.from.displayName)) e];
     }
     // IMAP (Gmail, Яндекс, Mail.ru, Yahoo, свой сервер): UID SEARCH.
     final imap = _ref?.read(imapServiceProvider);
-    if (imap != null) return imap.searchMailbox(account, query, limit: maxResults);
+    if (imap != null) return imap.searchMailbox(account, query, limit: maxResults, scoped: scoped);
     return const [];
   }
 

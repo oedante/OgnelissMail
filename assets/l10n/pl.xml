@@ -4613,4 +4613,7 @@
     <string name="eventServerNoAnswer">Serwer nie odpowiedział — spotkanie nie zostało zapisane. Sprawdź połączenie i ponownie naciśnij „Zapisz”.</string>
     <string name="offlineWillRetry">wiadomość wyśle się sama, gdy połączenie wróci</string>
     <string name="authAppPasswordRequired">Zwykłe hasło nie działa: serwer wpuszcza programy pocztowe tylko z hasłem aplikacji.</string>
+    <string name="searchInAll">Wszędzie</string>
+    <string name="searchInFrom">Od</string>
+    <string name="searchInTo">Do</string>
 </resources>

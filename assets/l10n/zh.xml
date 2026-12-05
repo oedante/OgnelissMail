@@ -4532,4 +4532,7 @@
     <string name="eventServerNoAnswer">服务器没有响应，会议未保存。请检查网络连接，然后再次点按“保存”。</string>
     <string name="offlineWillRetry">连接恢复后，邮件将自动发送</string>
     <string name="authAppPasswordRequired">普通密码无法使用：服务器只允许邮件应用使用应用专用密码登录。</string>
+    <string name="searchInAll">全部</string>
+    <string name="searchInFrom">发件人</string>
+    <string name="searchInTo">收件人</string>
 </resources>

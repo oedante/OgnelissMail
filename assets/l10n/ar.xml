@@ -4662,4 +4662,7 @@
     <string name="eventServerNoAnswer">لم يستجب الخادم، ولم يُحفظ الاجتماع. تحقق من الاتصال ثم اضغط «حفظ» مرة أخرى.</string>
     <string name="offlineWillRetry">ستُرسل الرسالة تلقائيًا عند عودة الاتصال</string>
     <string name="authAppPasswordRequired">كلمة المرور العادية لا تعمل: يسمح الخادم لتطبيقات البريد بالدخول بكلمة مرور التطبيق فقط.</string>
+    <string name="searchInAll">في كل مكان</string>
+    <string name="searchInFrom">من</string>
+    <string name="searchInTo">إلى</string>
 </resources>

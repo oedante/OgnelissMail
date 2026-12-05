@@ -4553,4 +4553,7 @@
     <string name="eventServerNoAnswer">A kiszolgáló nem válaszolt, az értekezlet nem lett mentve. Ellenőrizze a kapcsolatot, és koppintson ismét a „Mentés” gombra.</string>
     <string name="offlineWillRetry">az üzenet magától elmegy, amint helyreáll a kapcsolat</string>
     <string name="authAppPasswordRequired">A szokásos jelszó nem működik: a szerver a levelezőprogramokat csak alkalmazásjelszóval engedi be.</string>
+    <string name="searchInAll">Mindenhol</string>
+    <string name="searchInFrom">Feladó</string>
+    <string name="searchInTo">Címzett</string>
 </resources>

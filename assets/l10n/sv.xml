@@ -4559,4 +4559,7 @@
     <string name="eventServerNoAnswer">Servern svarade inte, så mötet sparades inte. Kontrollera anslutningen och tryck på ”Spara” igen.</string>
     <string name="offlineWillRetry">meddelandet skickas automatiskt när anslutningen är tillbaka</string>
     <string name="authAppPasswordRequired">Det vanliga lösenordet fungerar inte: servern släpper bara in e-postappar med ett applösenord.</string>
+    <string name="searchInAll">Överallt</string>
+    <string name="searchInFrom">Från</string>
+    <string name="searchInTo">Till</string>
 </resources>

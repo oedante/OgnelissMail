@@ -1,0 +1,106 @@
+// lib/services/mail/mail_search_query.dart
+// Поиск по отправителю и получателю (просьба пользователя 05.12.2026: «как
+// в Outlook и почте Samsung — быстро находить письма от конкретного
+// адресата, а не все письма, где встречается адрес»).
+//
+// Запрос — слова и ключи «from:» / «to:» (и «от:» / «кому:»), значение — до
+// пробела или в кавычках: «from:ivanov отчёт», «кому:"Иванов Иван"».
+// Кнопка над лентой («От кого», «Кому») относит к отправителю или
+// получателям весь остальной текст запроса.
+
+import 'dart:convert';
+
+/// Где искать текст запроса без ключей: везде, только в отправителе или
+/// только в получателях («Кому» и «Копия»).
+enum MailSearchField { any, from, to }
+
+class MailSearchQuery {
+  const MailSearchQuery({this.from = const [], this.to = const [], this.text = ''});
+
+  /// Отправитель содержит каждое из этих слов (адрес или имя).
+  final List<String> from;
+
+  /// Получатели («Кому» и «Копия») содержат каждое из этих слов.
+  final List<String> to;
+
+  /// Остальной текст — обычный поиск (тема, текст, вложения).
+  final String text;
+
+  /// Есть условие на отправителя или получателя.
+  bool get scoped => from.isNotEmpty || to.isNotEmpty;
+
+  bool get isEmpty => !scoped && text.isEmpty;
+
+  static final _key = RegExp(r'(^|\s)(from|to|от|кому):\s*("([^"]*)"|(\S+))?', caseSensitive: false, unicode: true);
+
+  /// Разобрать запрос; [field] — выбранная кнопка (к кому отнести текст без
+  /// ключей).
+  static MailSearchQuery parse(String raw, {MailSearchField field = MailSearchField.any}) {
+    final from = <String>[];
+    final to = <String>[];
+    final rest = raw.replaceAllMapped(_key, (m) {
+      final value = (m.group(4) ?? m.group(5) ?? '').trim();
+      if (value.isNotEmpty) {
+        final k = m.group(2)!.toLowerCase();
+        (k == 'from' || k == 'от' ? from : to).add(value);
+      }
+      return ' ';
+    });
+    final text = rest.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (text.isNotEmpty && field != MailSearchField.any) {
+      (field == MailSearchField.from ? from : to).add(text);
+      return MailSearchQuery(from: from, to: to);
+    }
+    return MailSearchQuery(from: from, to: to, text: text);
+  }
+
+  /// Всё одной строкой — для поиска на сервере без ключей (ActiveSync).
+  String get freeText => [...from, ...to, if (text.isNotEmpty) text].join(' ');
+
+  /// Запрос AQS для Exchange (EWS QueryString): from:"…" to:"…" текст.
+  String toAqs() {
+    String q(String v) => '"${v.replaceAll('"', '')}"';
+    return [
+      for (final f in from) 'from:${q(f)}',
+      for (final t in to) 'to:${q(t)}',
+      if (text.isNotEmpty) text,
+    ].join(' ');
+  }
+
+  /// Gmail (X-GM-RAW): тот же синтаксис, что в поиске Gmail.
+  String toGmailRaw() {
+    String q(String v) => v.contains(' ') ? '"${v.replaceAll('"', '')}"' : v.replaceAll('"', '');
+    return [
+      for (final f in from) 'from:${q(f)}',
+      for (final t in to) '{to:${q(t)} cc:${q(t)}}',
+      if (text.isNotEmpty) text,
+    ].join(' ');
+  }
+
+  static bool _has(String? s, String word) => (s ?? '').toLowerCase().contains(word.toLowerCase());
+
+  /// Подходит ли отправитель ([fromEmail], [fromName]).
+  bool fromMatches(String fromEmail, String? fromName) =>
+      from.every((w) => _has(fromEmail, w) || _has(fromName, w));
+
+  /// Подходят ли получатели: [recipients] — пары (адрес, имя).
+  bool toMatches(Iterable<(String, String?)> recipients) =>
+      to.every((w) => recipients.any((r) => _has(r.$1, w) || _has(r.$2, w)));
+
+  /// Получатели из JSON строки письма в базе (to_recipients, cc_json):
+  /// список {"email": …, "displayName": …}.
+  static List<(String, String?)> recipientsFromJson(Iterable<String?> jsons) {
+    final out = <(String, String?)>[];
+    for (final j in jsons) {
+      if (j == null || j.isEmpty) continue;
+      try {
+        final list = jsonDecode(j);
+        if (list is! List) continue;
+        for (final r in list) {
+          if (r is Map) out.add(('${r['email'] ?? ''}', r['displayName'] as String? ?? r['name'] as String?));
+        }
+      } catch (_) {}
+    }
+    return out;
+  }
+}

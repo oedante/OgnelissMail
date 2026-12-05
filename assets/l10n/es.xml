@@ -4559,4 +4559,7 @@
     <string name="eventServerNoAnswer">El servidor no respondió y la reunión no se guardó. Comprueba la conexión y vuelve a tocar «Guardar».</string>
     <string name="offlineWillRetry">el mensaje se enviará automáticamente cuando vuelva la conexión</string>
     <string name="authAppPasswordRequired">La contraseña habitual no sirve: el servidor solo admite apps de correo con una contraseña de aplicación.</string>
+    <string name="searchInAll">En todo</string>
+    <string name="searchInFrom">De</string>
+    <string name="searchInTo">Para</string>
 </resources>

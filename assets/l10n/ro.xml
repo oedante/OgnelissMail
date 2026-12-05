@@ -4586,4 +4586,7 @@
     <string name="eventServerNoAnswer">Serverul nu a răspuns, iar întâlnirea nu a fost salvată. Verificați conexiunea și atingeți din nou „Salvați”.</string>
     <string name="offlineWillRetry">mesajul va fi trimis automat când revine conexiunea</string>
     <string name="authAppPasswordRequired">Parola obișnuită nu merge: serverul acceptă aplicațiile de e-mail doar cu o parolă de aplicație.</string>
+    <string name="searchInAll">Peste tot</string>
+    <string name="searchInFrom">De la</string>
+    <string name="searchInTo">Către</string>
 </resources>

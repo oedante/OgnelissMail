@@ -4537,4 +4537,5 @@
     <string name="searchInTo">받는 사람</string>
     <string name="searchContactFrom">보낸 사람의 메일</string>
     <string name="searchContactTo">받는 사람에게 보낸 메일</string>
+    <string name="startupFailed">앱을 시작할 수 없습니다</string>
 </resources>

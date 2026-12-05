@@ -4667,4 +4667,5 @@
     <string name="searchInTo">إلى</string>
     <string name="searchContactFrom">رسائل المرسل</string>
     <string name="searchContactTo">رسائل إلى المستلم</string>
+    <string name="startupFailed">تعذّر تشغيل التطبيق</string>
 </resources>

@@ -4563,4 +4563,5 @@
     <string name="searchInTo">प्राप्तकर्ता</string>
     <string name="searchContactFrom">प्रेषक के ईमेल</string>
     <string name="searchContactTo">प्राप्तकर्ता को ईमेल</string>
+    <string name="startupFailed">ऐप शुरू नहीं हो सका</string>
 </resources>

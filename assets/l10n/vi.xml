@@ -4537,4 +4537,5 @@
     <string name="searchInTo">Đến</string>
     <string name="searchContactFrom">Email của người gửi</string>
     <string name="searchContactTo">Email gửi người nhận</string>
+    <string name="startupFailed">Không thể khởi động ứng dụng</string>
 </resources>

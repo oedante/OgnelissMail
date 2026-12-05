@@ -4564,4 +4564,5 @@
     <string name="searchInTo">Til</string>
     <string name="searchContactFrom">Mails fra afsender</string>
     <string name="searchContactTo">Mails til modtager</string>
+    <string name="startupFailed">Appen kunne ikke starte</string>
 </resources>

@@ -4537,4 +4537,5 @@
     <string name="searchInTo">收件人</string>
     <string name="searchContactFrom">发件人的邮件</string>
     <string name="searchContactTo">发给收件人的邮件</string>
+    <string name="startupFailed">无法启动应用</string>
 </resources>

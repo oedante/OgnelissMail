@@ -4564,4 +4564,5 @@
     <string name="searchInTo">Vastaanottaja</string>
     <string name="searchContactFrom">Lähettäjän viestit</string>
     <string name="searchContactTo">Viestit vastaanottajalle</string>
+    <string name="startupFailed">Sovellusta ei voitu käynnistää</string>
 </resources>

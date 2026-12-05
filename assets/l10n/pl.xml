@@ -4618,4 +4618,5 @@
     <string name="searchInTo">Do</string>
     <string name="searchContactFrom">E-maile od nadawcy</string>
     <string name="searchContactTo">E-maile do odbiorcy</string>
+    <string name="startupFailed">Nie udało się uruchomić aplikacji</string>
 </resources>

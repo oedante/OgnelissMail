@@ -4564,4 +4564,5 @@
     <string name="searchInTo">Aan</string>
     <string name="searchContactFrom">E-mails van afzender</string>
     <string name="searchContactTo">E-mails aan ontvanger</string>
+    <string name="startupFailed">De app kon niet worden gestart</string>
 </resources>

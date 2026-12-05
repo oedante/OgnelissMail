@@ -4537,4 +4537,5 @@
     <string name="searchInTo">ถึง</string>
     <string name="searchContactFrom">อีเมลจากผู้ส่ง</string>
     <string name="searchContactTo">อีเมลถึงผู้รับ</string>
+    <string name="startupFailed">ไม่สามารถเริ่มแอปได้</string>
 </resources>

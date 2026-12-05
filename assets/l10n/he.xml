@@ -4589,4 +4589,5 @@
     <string name="searchInTo">אל</string>
     <string name="searchContactFrom">הודעות מהשולח</string>
     <string name="searchContactTo">הודעות לנמען</string>
+    <string name="startupFailed">לא ניתן להפעיל את האפליקציה</string>
 </resources>

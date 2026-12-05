@@ -4597,4 +4597,5 @@
     <string name="searchInTo">Komu</string>
     <string name="searchContactFrom">E-maily od odosielateľa</string>
     <string name="searchContactTo">E-maily príjemcovi</string>
+    <string name="startupFailed">Aplikáciu sa nepodarilo spustiť</string>
 </resources>

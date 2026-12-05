@@ -4570,4 +4570,5 @@
     <string name="searchInTo">À</string>
     <string name="searchContactFrom">E-mails de l\'expéditeur</string>
     <string name="searchContactTo">E-mails au destinataire</string>
+    <string name="startupFailed">Impossible de démarrer l\'application</string>
 </resources>

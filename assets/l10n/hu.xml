@@ -4558,4 +4558,5 @@
     <string name="searchInTo">Címzett</string>
     <string name="searchContactFrom">A feladó e-mailjei</string>
     <string name="searchContactTo">E-mailek a címzettnek</string>
+    <string name="startupFailed">Nem sikerült elindítani az alkalmazást</string>
 </resources>

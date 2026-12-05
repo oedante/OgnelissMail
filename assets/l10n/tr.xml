@@ -4558,4 +4558,5 @@
     <string name="searchInTo">Kime</string>
     <string name="searchContactFrom">Gönderenin e-postaları</string>
     <string name="searchContactTo">Alıcıya giden e-postalar</string>
+    <string name="startupFailed">Uygulama başlatılamadı</string>
 </resources>

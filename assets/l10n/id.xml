@@ -4537,4 +4537,5 @@
     <string name="searchInTo">Kepada</string>
     <string name="searchContactFrom">Email dari pengirim</string>
     <string name="searchContactTo">Email ke penerima</string>
+    <string name="startupFailed">Aplikasi tidak dapat dimulai</string>
 </resources>

@@ -4618,4 +4618,5 @@
     <string name="searchInTo">Кому</string>
     <string name="searchContactFrom">Письма отправителя</string>
     <string name="searchContactTo">Письма получателю</string>
+    <string name="startupFailed">Не удалось запустить приложение</string>
 </resources>

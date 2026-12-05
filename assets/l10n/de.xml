@@ -4564,4 +4564,5 @@
     <string name="searchInTo">An</string>
     <string name="searchContactFrom">E-Mails des Absenders</string>
     <string name="searchContactTo">E-Mails an Empfänger</string>
+    <string name="startupFailed">Die App konnte nicht gestartet werden</string>
 </resources>

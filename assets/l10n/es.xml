@@ -4564,4 +4564,5 @@
     <string name="searchInTo">Para</string>
     <string name="searchContactFrom">Correos del remitente</string>
     <string name="searchContactTo">Correos al destinatario</string>
+    <string name="startupFailed">No se pudo iniciar la aplicación</string>
 </resources>

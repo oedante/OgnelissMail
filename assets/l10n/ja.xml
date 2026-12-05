@@ -4537,4 +4537,5 @@
     <string name="searchInTo">宛先</string>
     <string name="searchContactFrom">差出人のメール</string>
     <string name="searchContactTo">宛先へのメール</string>
+    <string name="startupFailed">アプリを起動できませんでした</string>
 </resources>

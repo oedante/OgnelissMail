@@ -28,6 +28,9 @@ class DavClient {
   /// Почему не удался последний запрос (null — удался).
   DavFailure? lastFailure;
 
+  /// Последний запрос остался без ответа: истекло время или оборвалась связь.
+  bool get unreachable => lastFailure == DavFailure.timeout || lastFailure == DavFailure.network;
+
   Map<String, String> _headers({int? depth, String contentType = 'application/xml; charset=utf-8'}) => {
         'Authorization': authorization,
         'Content-Type': contentType,

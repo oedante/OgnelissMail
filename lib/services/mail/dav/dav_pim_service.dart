@@ -459,6 +459,12 @@ class DavPimService {
           tags.add('${c.url}=$t');
         }
         if (tags.isNotEmpty) tagLine = tags.join('\n');
+        // Сервер не ответил даже на запрос метки, а события в телефоне есть —
+        // выгрузка до следующей проверки (как у контактов, см. ниже).
+        if (tags.isEmpty && allowSkip && client.unreachable) {
+          AppLogger.info('CalDAV $provider: сервер не ответил — выгрузка отложена до следующей проверки');
+          return (events: const <CalendarEventModel>[], ok: false, from: w.from, to: w.to);
+        }
       }
       if (allowSkip && tagLine != null && !client.denied) {
         final prev = await _loadTag(_calTagKey(account.id));
@@ -864,6 +870,15 @@ class DavPimService {
           break;
         }
         tags.add('$b=$t');
+      }
+      // Сервер не ответил даже на короткий запрос метки (журнал владельца
+      // 05.12.2026: www.googleapis.com временами молчал по 25 с — тогда
+      // список карточек ждал ещё 25 с, а если отвечал, выгружалась вся книга,
+      // 454 карточки, хотя ничего не менялось; синхронизация Gmail шла
+      // 50–120 с). Контакты в телефоне есть — выгрузка до следующей проверки.
+      if (allowSkip && tags.isEmpty && books.isNotEmpty && client.unreachable) {
+        AppLogger.info('CardDAV $provider: сервер не ответил — выгрузка отложена до следующей проверки');
+        return (contacts: const <ContactModel>[], ok: false, unchanged: true);
       }
       final tagLine = tags.isEmpty ? null : tags.join('\n');
       if (allowSkip && tagLine != null && !client.denied) {

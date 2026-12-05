@@ -4556,4 +4556,6 @@
     <string name="searchInAll">Mindenhol</string>
     <string name="searchInFrom">Feladó</string>
     <string name="searchInTo">Címzett</string>
+    <string name="searchContactFrom">A feladó e-mailjei</string>
+    <string name="searchContactTo">E-mailek a címzettnek</string>
 </resources>

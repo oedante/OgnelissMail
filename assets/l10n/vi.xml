@@ -4535,4 +4535,6 @@
     <string name="searchInAll">Mọi nơi</string>
     <string name="searchInFrom">Từ</string>
     <string name="searchInTo">Đến</string>
+    <string name="searchContactFrom">Email của người gửi</string>
+    <string name="searchContactTo">Email gửi người nhận</string>
 </resources>

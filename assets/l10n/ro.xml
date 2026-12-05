@@ -4589,4 +4589,6 @@
     <string name="searchInAll">Peste tot</string>
     <string name="searchInFrom">De la</string>
     <string name="searchInTo">Către</string>
+    <string name="searchContactFrom">E-mailuri de la expeditor</string>
+    <string name="searchContactTo">E-mailuri către destinatar</string>
 </resources>

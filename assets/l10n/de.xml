@@ -4562,4 +4562,6 @@
     <string name="searchInAll">Überall</string>
     <string name="searchInFrom">Von</string>
     <string name="searchInTo">An</string>
+    <string name="searchContactFrom">E-Mails des Absenders</string>
+    <string name="searchContactTo">E-Mails an Empfänger</string>
 </resources>

@@ -4616,4 +4616,6 @@
     <string name="searchInAll">Везде</string>
     <string name="searchInFrom">От кого</string>
     <string name="searchInTo">Кому</string>
+    <string name="searchContactFrom">Письма отправителя</string>
+    <string name="searchContactTo">Письма получателю</string>
 </resources>

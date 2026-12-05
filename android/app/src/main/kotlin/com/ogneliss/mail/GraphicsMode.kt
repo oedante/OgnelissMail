@@ -43,6 +43,7 @@ package com.ogneliss.mail
 // 13.11.2026 (владелец: «HCPP на Android — да, у меня всё в порядке»):
 // включён по умолчанию. Если процесс упадёт в коде встраивания (SurfaceControl,
 // PlatformViewsController2), HCPP выключается сам до ручного включения.
+// 2.7.11 — выключен по умолчанию, 2.7.13 — снова включён (HCPP_DEFAULT).
 
 import android.app.ActivityManager
 import android.app.Application
@@ -76,19 +77,22 @@ object GraphicsMode {
 
     /**
      * HCPP по умолчанию: с 13.11.2026 — включён, с 2.7.11 (03.12.2026) —
-     * выключен. Журнал и видео владельца (nubia, Android 15): падение сразу
-     * после открытия письма и ответа (окно письма и редактор — встроенные
-     * окна WebView), в трассе — возврат буферов SurfaceControl. Прежнее
-     * встраивание (Hybrid Composition) работает везде; HCPP — по желанию,
-     * в «Графике».
+     * выключен (падение на nubia, Android 15, с бета-версией WebView 160:
+     * возврат буферов SurfaceControl), с 2.7.13 (05.12.2026, владелец: «HCPP
+     * включено и работает нормально. Давай его включим по-умолчанию, но
+     * функцию отключения при сбое оставим») — снова включён. Падение в
+     * встраивании окон по-прежнему выключает HCPP само (scanCrashes).
      */
-    private const val HCPP_DEFAULT = false
+    private const val HCPP_DEFAULT = true
 
     /**
-     * Однократный сброс 2.7.11: HCPP выключается у всех, в том числе у тех,
-     * у кого он был включён явно, — включить снова можно в «Графике».
+     * Однократно в 2.7.13: сброс 2.7.11 (hcpp_reset_2711) записал «выключен»
+     * всем — снимаем эту запись, и действует HCPP_DEFAULT. Кроме телефонов,
+     * где HCPP уже падал (там он остаётся выключенным, пока его не включат
+     * в «Графике»), и тех, где его включили вручную после сбоя.
      */
-    private const val KEY_HCPP_RESET = "hcpp_reset_2711"
+    private const val KEY_HCPP_ON = "hcpp_on_2713"
+    private const val KEY_HCPP_RESET_OLD = "hcpp_reset_2711"
 
     private const val ARG_HCPP = "--enable-hcpp-and-surface-control"
 
@@ -196,8 +200,10 @@ object GraphicsMode {
         try {
             scanCrashes(app)
             val p = prefs(app)
-            if (!p.getBoolean(KEY_HCPP_RESET, false)) {
-                p.edit().putBoolean(KEY_HCPP, false).putBoolean(KEY_HCPP_RESET, true).commit()
+            if (!p.getBoolean(KEY_HCPP_ON, false)) {
+                val e = p.edit().putBoolean(KEY_HCPP_ON, true).remove(KEY_HCPP_RESET_OLD)
+                if (p.getLong(KEY_HCPP_CRASH, 0L) == 0L) e.remove(KEY_HCPP)
+                e.commit()
             }
             val skia = wantSkia(app)
             val hcpp = !skia && wantHcpp(app)

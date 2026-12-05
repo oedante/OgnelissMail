@@ -4562,4 +4562,6 @@
     <string name="searchInAll">Overal</string>
     <string name="searchInFrom">Van</string>
     <string name="searchInTo">Aan</string>
+    <string name="searchContactFrom">E-mails van afzender</string>
+    <string name="searchContactTo">E-mails aan ontvanger</string>
 </resources>

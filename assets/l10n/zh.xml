@@ -4535,4 +4535,6 @@
     <string name="searchInAll">全部</string>
     <string name="searchInFrom">发件人</string>
     <string name="searchInTo">收件人</string>
+    <string name="searchContactFrom">发件人的邮件</string>
+    <string name="searchContactTo">发给收件人的邮件</string>
 </resources>

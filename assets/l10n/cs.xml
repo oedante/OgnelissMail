@@ -4595,4 +4595,6 @@
     <string name="searchInAll">Všude</string>
     <string name="searchInFrom">Od</string>
     <string name="searchInTo">Komu</string>
+    <string name="searchContactFrom">E-maily od odesílatele</string>
+    <string name="searchContactTo">E-maily příjemci</string>
 </resources>

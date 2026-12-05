@@ -4568,4 +4568,6 @@
     <string name="searchInAll">Partout</string>
     <string name="searchInFrom">De</string>
     <string name="searchInTo">À</string>
+    <string name="searchContactFrom">E-mails de l\'expéditeur</string>
+    <string name="searchContactTo">E-mails au destinataire</string>
 </resources>

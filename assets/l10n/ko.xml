@@ -4535,4 +4535,6 @@
     <string name="searchInAll">전체</string>
     <string name="searchInFrom">보낸 사람</string>
     <string name="searchInTo">받는 사람</string>
+    <string name="searchContactFrom">보낸 사람의 메일</string>
+    <string name="searchContactTo">받는 사람에게 보낸 메일</string>
 </resources>

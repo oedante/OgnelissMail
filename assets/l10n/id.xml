@@ -4535,4 +4535,6 @@
     <string name="searchInAll">Semua</string>
     <string name="searchInFrom">Dari</string>
     <string name="searchInTo">Kepada</string>
+    <string name="searchContactFrom">Email dari pengirim</string>
+    <string name="searchContactTo">Email ke penerima</string>
 </resources>

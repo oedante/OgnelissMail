@@ -1,6 +1,9 @@
 // lib/widgets/common/hero_email_transition.dart
-// Hero-анимация аватарки при открытии письма.
-// Плавный переход между списком и детальным просмотром.
+// Портрет человека в ленте, шапке письма, контактах. Полёт портрета из
+// ленты в письмо (Hero) — только с «Анимацией открытия письма», которой с
+// 07.11.2026 нет (Appearance.openAnimation всегда false). «Анимации
+// интерфейса» в «Экспериментальном» (05.12.2026) портрет не трогают —
+// решение владельца: «без перелетающего аватара, как раньше».
 
 import '../../core/utils/text_safe.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +13,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/appearance.dart' show AppearanceLook;
 import '../../features/settings/providers/module_settings_provider.dart' show moduleSettingsProvider;
 import '../../services/contacts/mail_contacts_service.dart' show mailContactsServiceProvider;
-import 'animated_appearance.dart' show uiAnimations;
 import 'bimi_avatar.dart';
 import 'mail_open_motion.dart' show mailAvatarShuttle;
 import 'person_photo.dart';
@@ -96,8 +98,7 @@ class HeroEmailAvatar extends ConsumerWidget {
     if (hero && openHero && AppearanceLook.of(context).openAnimation) {
       return Hero(tag: 'avatar_$emailId', flightShuttleBuilder: mailAvatarShuttle, child: avatar);
     }
-    if (!hero || !uiAnimations) return avatar;
-    return Hero(tag: 'avatar_$emailId', child: avatar);
+    return avatar;
   }
 
   /// Кружок с буквой: с 1.8.0 светлый, буква — оттенком человека
@@ -121,44 +122,4 @@ class HeroEmailAvatar extends ConsumerWidget {
 
   /// Цвет аватарки по email — общая палитра (core/utils/avatar_colors.dart).
   static Color colorForEmail(String email) => Color(avatarColorValue(email));
-}
-
-/// Hero-анимация для заголовка письма
-class HeroEmailSubject extends StatelessWidget {
-  final String emailId;
-  final String subject;
-  final TextStyle? style;
-
-  const HeroEmailSubject({
-    super.key,
-    required this.emailId,
-    required this.subject,
-    this.style,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Material(
-      color: Colors.transparent,
-      child: Text(
-        subject,
-        style: style ?? Theme.of(context).textTheme.titleMedium,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-    );
-    if (!uiAnimations) return text;
-    return Hero(
-      tag: 'subject_$emailId',
-      child: Material(
-        color: Colors.transparent,
-        child: Text(
-          subject,
-          style: style ?? Theme.of(context).textTheme.titleMedium,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-    );
-  }
 }

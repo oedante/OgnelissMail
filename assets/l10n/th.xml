@@ -4538,4 +4538,7 @@
     <string name="searchContactFrom">อีเมลจากผู้ส่ง</string>
     <string name="searchContactTo">อีเมลถึงผู้รับ</string>
     <string name="startupFailed">ไม่สามารถเริ่มแอปได้</string>
+    <string name="uiAnimationsExpDesc">อีเมลใหม่ค่อยๆ ปรากฏในรายการ และแท็บสลับอย่างนุ่มนวล</string>
+    <string name="uiAnimationsExpHint">ฟีเจอร์ทดลอง: ในโทรศัพท์บางรุ่นแอนิเมชันอาจกระตุก — หากเป็นเช่นนั้นให้ปิด รูปผู้ส่งจะไม่ลอยไปยังอีเมลที่เปิด การเปลี่ยนหน้าจอยังมีอยู่แม้ไม่เปิดสวิตช์นี้ «ลดการเคลื่อนไหว» และการตั้งค่าระบบ «นำแอนิเมชันออก» จะปิดแอนิเมชันเหล่านี้ด้วย</string>
+    <string name="uiAnimationsReduced">ปิดอยู่: เปิด «ลดการเคลื่อนไหว» ไว้</string>
 </resources>

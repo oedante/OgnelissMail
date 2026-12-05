@@ -4668,4 +4668,7 @@
     <string name="searchContactFrom">رسائل المرسل</string>
     <string name="searchContactTo">رسائل إلى المستلم</string>
     <string name="startupFailed">تعذّر تشغيل التطبيق</string>
+    <string name="uiAnimationsExpDesc">تظهر الرسائل الجديدة في القائمة بسلاسة، وتتبدّل علامات التبويب بنعومة</string>
+    <string name="uiAnimationsExpHint">ميزة تجريبية: قد تتقطّع الحركات على بعض الهواتف — عندها أوقفها. لا تطير صورة المرسل إلى الرسالة المفتوحة. الانتقالات بين الشاشات تعمل دون هذا المفتاح. «تقليل الحركة» وإعداد النظام «إزالة الحركات» يوقفان هذه الحركات أيضًا.</string>
+    <string name="uiAnimationsReduced">متوقف: «تقليل الحركة» مفعّل</string>
 </resources>

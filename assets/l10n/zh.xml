@@ -4538,4 +4538,7 @@
     <string name="searchContactFrom">发件人的邮件</string>
     <string name="searchContactTo">发给收件人的邮件</string>
     <string name="startupFailed">无法启动应用</string>
+    <string name="uiAnimationsExpDesc">新邮件在列表中淡入，标签页切换更平滑</string>
+    <string name="uiAnimationsExpHint">试用功能：部分手机上动画可能卡顿，此时请关闭。打开邮件时发件人头像不会飞入。屏幕切换动画无需此开关也会有。「减少动态效果」和系统的「移除动画」也会关闭这些动画。</string>
+    <string name="uiAnimationsReduced">已关闭：「减少动态效果」已开启</string>
 </resources>

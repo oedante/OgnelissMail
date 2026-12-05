@@ -4619,4 +4619,7 @@
     <string name="searchContactFrom">Письма отправителя</string>
     <string name="searchContactTo">Письма получателю</string>
     <string name="startupFailed">Не удалось запустить приложение</string>
+    <string name="uiAnimationsExpDesc">Новые письма плавно появляются в ленте, вкладки сменяются плавно</string>
+    <string name="uiAnimationsExpHint">Функция на пробе: на части телефонов анимации могут подёргиваться — тогда выключите. Портрет при открытии письма не перелетает. Переходы между экранами есть и без этого выключателя. «Уменьшить движение» и системное «Убрать анимацию» выключают и эти анимации.</string>
+    <string name="uiAnimationsReduced">Выключено: включено «Уменьшить движение»</string>
 </resources>

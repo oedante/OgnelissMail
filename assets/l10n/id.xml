@@ -4538,4 +4538,7 @@
     <string name="searchContactFrom">Email dari pengirim</string>
     <string name="searchContactTo">Email ke penerima</string>
     <string name="startupFailed">Aplikasi tidak dapat dimulai</string>
+    <string name="uiAnimationsExpDesc">Email baru muncul perlahan di daftar, tab berganti dengan mulus</string>
+    <string name="uiAnimationsExpHint">Fitur uji coba: di sebagian ponsel animasi bisa tersendat — jika begitu, matikan. Foto pengirim tidak terbang ke email yang dibuka. Transisi antarlayar tetap ada tanpa sakelar ini. «Kurangi gerakan» dan setelan sistem «Hapus animasi» juga mematikan animasi ini.</string>
+    <string name="uiAnimationsReduced">Mati: «Kurangi gerakan» aktif</string>
 </resources>

@@ -4565,4 +4565,7 @@
     <string name="searchContactFrom">E-mails van afzender</string>
     <string name="searchContactTo">E-mails aan ontvanger</string>
     <string name="startupFailed">De app kon niet worden gestart</string>
+    <string name="uiAnimationsExpDesc">Nieuwe e-mails verschijnen vloeiend, tabbladen wisselen soepel</string>
+    <string name="uiAnimationsExpHint">Testfunctie: op sommige telefoons kunnen animaties haperen — zet dit dan uit. De foto van de afzender vliegt niet mee naar de geopende e-mail. Overgangen tussen schermen werken ook zonder deze schakelaar. ‘Beweging verminderen’ en de systeeminstelling ‘Animaties verwijderen’ zetten ook deze animaties uit.</string>
+    <string name="uiAnimationsReduced">Uit: ‘Beweging verminderen’ staat aan</string>
 </resources>

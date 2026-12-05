@@ -4564,4 +4564,7 @@
     <string name="searchContactFrom">प्रेषक के ईमेल</string>
     <string name="searchContactTo">प्राप्तकर्ता को ईमेल</string>
     <string name="startupFailed">ऐप शुरू नहीं हो सका</string>
+    <string name="uiAnimationsExpDesc">नए ईमेल सूची में धीरे से दिखते हैं, टैब सहजता से बदलते हैं</string>
+    <string name="uiAnimationsExpHint">परीक्षण सुविधा: कुछ फ़ोन पर एनिमेशन अटक सकते हैं — तब इसे बंद करें। ईमेल खोलने पर भेजने वाले की फ़ोटो उड़कर नहीं जाती। स्क्रीन के बीच ट्रांज़िशन इस स्विच के बिना भी होते हैं। «गति कम करें» और सिस्टम की «एनिमेशन हटाएँ» सेटिंग इन एनिमेशन को भी बंद कर देती हैं।</string>
+    <string name="uiAnimationsReduced">बंद: «गति कम करें» चालू है</string>
 </resources>

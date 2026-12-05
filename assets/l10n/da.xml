@@ -4565,4 +4565,7 @@
     <string name="searchContactFrom">Mails fra afsender</string>
     <string name="searchContactTo">Mails til modtager</string>
     <string name="startupFailed">Appen kunne ikke starte</string>
+    <string name="uiAnimationsExpDesc">Nye e-mails glider ind på listen, faner skifter blødt</string>
+    <string name="uiAnimationsExpHint">Testfunktion: På nogle telefoner kan animationer hakke — slå den så fra. Afsenderens billede flyver ikke ind i den åbnede e-mail. Skærmovergange findes også uden denne kontakt. »Reducér bevægelse« og systemindstillingen »Fjern animationer« slår også disse animationer fra.</string>
+    <string name="uiAnimationsReduced">Fra: »Reducér bevægelse« er slået til</string>
 </resources>

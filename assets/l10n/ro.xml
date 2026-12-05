@@ -4592,4 +4592,7 @@
     <string name="searchContactFrom">E-mailuri de la expeditor</string>
     <string name="searchContactTo">E-mailuri către destinatar</string>
     <string name="startupFailed">Aplicația nu a putut porni</string>
+    <string name="uiAnimationsExpDesc">E-mailurile noi apar lin în listă, filele se schimbă fluid</string>
+    <string name="uiAnimationsExpHint">Funcție în probă: pe unele telefoane animațiile pot sacada — atunci dezactivați-o. Fotografia expeditorului nu zboară în e-mailul deschis. Tranzițiile între ecrane funcționează și fără acest comutator. „Redu mișcarea” și setarea de sistem „Elimină animațiile” dezactivează și aceste animații.</string>
+    <string name="uiAnimationsReduced">Dezactivat: „Redu mișcarea” este activat</string>
 </resources>

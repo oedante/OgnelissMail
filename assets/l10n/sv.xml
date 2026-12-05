@@ -4565,4 +4565,7 @@
     <string name="searchContactFrom">Mejl från avsändaren</string>
     <string name="searchContactTo">Mejl till mottagaren</string>
     <string name="startupFailed">Appen kunde inte starta</string>
+    <string name="uiAnimationsExpDesc">Nya mejl tonas in i listan, flikar byts mjukt</string>
+    <string name="uiAnimationsExpHint">Testfunktion: på vissa telefoner kan animationer hacka — stäng i så fall av den. Avsändarens bild flyger inte in i det öppnade mejlet. Övergångar mellan skärmar finns även utan detta reglage. ”Minska rörelse” och systeminställningen ”Ta bort animationer” stänger också av dessa animationer.</string>
+    <string name="uiAnimationsReduced">Av: ”Minska rörelse” är på</string>
 </resources>

@@ -114,9 +114,12 @@ class AppSettings {
   final bool highContrast;
   final bool dyslexiaFont;
   final bool reduceMotion;
-  /// Анимации интерфейса: переходы между экранами, появление строк, общий
-  /// аватар «список → письмо». Выключено по умолчанию (07.10.2026 выглядели
-  /// рваными); «Уменьшить движение» и системная настройка важнее.
+  /// Анимации интерфейса — появление новых писем в ленте, плавная смена
+  /// вкладок и списков. Выключено по умолчанию (07.10.2026 выглядели
+  /// рваными); с 05.12.2026 — выключатель в «Экспериментальном» (решение
+  /// владельца: «может уже лучше стало, но без перелетающего аватара»).
+  /// «Уменьшить движение» и системное «Убрать анимацию» важнее. Переходы
+  /// между экранами от неё не зависят — они есть всегда.
   final bool uiAnimations;
   final int colorBlindMode;
   /// Логотипы отправителей BIMI вместо буквы (1.9.x, просьба владельца
@@ -494,7 +497,9 @@ class _K {
   static const highContrast = 's_high_contrast';
   static const dyslexiaFont = 's_dyslexia';
   static const reduceMotion = 's_reduce_motion';
-  static const uiAnimations = 's_ui_animations';
+  /// Новый ключ (05.12.2026): прежний 's_ui_animations' (настройка убрана
+  /// 10.10.2026) у кого-то мог остаться включённым — проба выключена у всех.
+  static const uiAnimations = 's_ui_animations_exp';
   static const colorBlindMode = 's_color_blind';
   static const orgIcons = 's_org_icons';
   static const notificationsEnabled = 's_notif_on';

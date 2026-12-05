@@ -621,10 +621,13 @@ class MailApp extends ConsumerWidget {
     final useDyn = settings.dynamicColor && !kIsWeb && Platform.isAndroid;
     final lightSeed = useDyn ? lightDyn?.primary : null;
     final darkSeed = useDyn ? (darkDyn ?? lightDyn)?.primary : null;
-    // Анимации отдельных элементов (появление строк, Hero, смена содержимого)
-    // выключены навсегда (решение 09.10.2026: дёргались на тестовых
-    // телефонах). Выезд, сдвиг и раскрытие панелей — обычные переходы.
-    uiAnimations = false;
+    // Анимации отдельных элементов (появление новых писем, смена вкладок и
+    // списков) выключены 09.10.2026 (дёргались на тестовых телефонах); с
+    // 05.12.2026 их можно включить в «Экспериментальном» — без полёта
+    // портрета в письмо. «Уменьшить движение» и системное «Убрать
+    // анимацию» важнее. Переходы между экранами — обычные, есть всегда.
+    final systemNoAnimations = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    uiAnimations = settings.uiAnimations && !settings.reduceMotion && !systemNoAnimations;
     mailPageWarm = settings.warmPage || settings.reading;
     // Шрифт интерфейса (1.8.8): его читают все темы ниже.
     AppTheme.fontFamily = AppTheme.familyFor(settings.uiFont);
@@ -632,8 +635,7 @@ class MailApp extends ConsumerWidget {
     // акцент, оттенок ленты, скругление, плотность, анимация открытия
     // письма. Системное «Убрать анимацию» — только как признак (без
     // подписки на весь MediaQuery: клавиатура перестраивала бы приложение).
-    final appearance =
-        settings.appearance(systemNoAnimations: MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final appearance = settings.appearance(systemNoAnimations: systemNoAnimations);
     Radii.scale = appearance.radiusScale;
     // Переходы между экранами — обычные (сдвиг, предиктивный «назад»);
     // «Уменьшить движение» выключает и их. Переменная пропала при удалении

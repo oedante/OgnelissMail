@@ -4565,4 +4565,7 @@
     <string name="searchContactFrom">E-mails do remetente</string>
     <string name="searchContactTo">E-mails para o destinatário</string>
     <string name="startupFailed">Não foi possível iniciar o aplicativo</string>
+    <string name="uiAnimationsExpDesc">Novos e-mails surgem suavemente na lista e as abas mudam com fluidez</string>
+    <string name="uiAnimationsExpHint">Recurso em teste: em alguns telefones as animações podem travar — nesse caso, desative. A foto do remetente não voa para o e-mail aberto. As transições entre telas funcionam sem este botão. «Reduzir movimento» e a opção do sistema «Remover animações» também desativam estas animações.</string>
+    <string name="uiAnimationsReduced">Desativado: «Reduzir movimento» está ativado</string>
 </resources>

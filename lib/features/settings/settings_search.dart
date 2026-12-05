@@ -66,6 +66,8 @@ const _entries = <_Entry>[
   _Entry('colorBlind', 'accessibility', AppIcons.palette, '/settings/accessibility'),
   _Entry('dyslexiaFont', 'accessibility', AppIcons.font_download, '/settings/accessibility'),
   _Entry('reduceMotion', 'accessibility', AppIcons.animation, '/settings/accessibility'),
+  // 05.12.2026: на пробе — в «Экспериментальном».
+  _Entry('uiAnimations', 'experimentalTitle', AppIcons.animation, '/settings/experimental'),
   // Почта
   _Entry('startupFolder', 'mailReadingSettings', AppIcons.start, '/settings/mail'),
   _Entry('threading', 'mailReadingSettings', AppIcons.forum, '/settings/mail'),

@@ -4619,4 +4619,7 @@
     <string name="searchContactFrom">E-maile od nadawcy</string>
     <string name="searchContactTo">E-maile do odbiorcy</string>
     <string name="startupFailed">Nie udało się uruchomić aplikacji</string>
+    <string name="uiAnimationsExpDesc">Nowe wiadomości płynnie pojawiają się na liście, karty przełączają się płynnie</string>
+    <string name="uiAnimationsExpHint">Funkcja testowa: na niektórych telefonach animacje mogą się zacinać — wtedy wyłącz. Zdjęcie nadawcy nie przelatuje do otwartej wiadomości. Przejścia między ekranami działają bez tego przełącznika. „Ogranicz ruch” i systemowe „Usuń animacje” również wyłączają te animacje.</string>
+    <string name="uiAnimationsReduced">Wyłączone: włączono „Ogranicz ruch”</string>
 </resources>

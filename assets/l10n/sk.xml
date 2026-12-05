@@ -4598,4 +4598,7 @@
     <string name="searchContactFrom">E-maily od odosielateľa</string>
     <string name="searchContactTo">E-maily príjemcovi</string>
     <string name="startupFailed">Aplikáciu sa nepodarilo spustiť</string>
+    <string name="uiAnimationsExpDesc">Nové e-maily sa plynulo objavia v zozname, karty sa prepínajú plynulo</string>
+    <string name="uiAnimationsExpHint">Skúšobná funkcia: na niektorých telefónoch sa animácie môžu trhať — vtedy ju vypnite. Fotka odosielateľa do otvoreného e-mailu nepreletí. Prechody medzi obrazovkami fungujú aj bez tohto prepínača. „Obmedziť pohyb“ a systémové „Odstrániť animácie“ vypínajú aj tieto animácie.</string>
+    <string name="uiAnimationsReduced">Vypnuté: je zapnuté „Obmedziť pohyb“</string>
 </resources>

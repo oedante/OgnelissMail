@@ -2716,35 +2716,65 @@ class ImapService {
   /// Сохранить копию отправленного письма в «Отправленные» (APPEND).
   /// [verify] — сначала проверить, не положил ли её сервер сам (по
   /// Message-ID): есть — ничего не делаем.
+  ///
+  /// Результат — в журнал (диагностика 02.12.2026, Яндекс: «сохраняю её»,
+  /// а затем ни успеха, ни ошибки — не узнать, легла ли копия): UID копии
+  /// из ответа сервера, а без него — проверка, что письмо в папке.
   @visibleForTesting
   Future<void> saveSentCopy(AccountModel account, MimeMessage message,
       {String? protectedText, required bool verify}) async {
-    final id = verify ? (message.getHeaderValue('message-id') ?? '').trim() : '';
-    if (id.isNotEmpty) {
+    final mid = (message.getHeaderValue('message-id') ?? '').trim();
+    final who = AppLogger.mask(account.email);
+    if (verify && mid.isNotEmpty) {
       // Сервер, который кладёт копию сам, делает это при приёме письма; на
       // случай задержки — вторая проверка через пару секунд. Замок ящика
       // между проверками не держим.
-      if (await _sentCopyExists(account, id)) return;
+      var known = await _sentCopyExists(account, mid);
+      if (known == true) return;
       await Future<void>.delayed(sentCopyWait);
-      if (await _sentCopyExists(account, id)) return;
-    }
-    if (verify) {
-      AppLogger.info('IMAP ${AppLogger.mask(account.email)}: сервер не положил копию в «Отправленные» — '
-          'сохраняю её');
+      known = await _sentCopyExists(account, mid);
+      if (known == true) return;
+      AppLogger.info(known == null
+          ? 'IMAP $who: не удалось проверить, есть ли копия в «Отправленных», — сохраняю её'
+          : 'IMAP $who: сервер не положил копию в «Отправленные» — сохраняю её');
     }
     var appending = false;
     await _withClient(account, canRetry: () => !appending, (c) async {
       final boxes = await c.listMailboxes(recursive: true);
       final sent = boxes.where((b) => b.isSent).firstOrNull;
-      if (sent == null) return;
+      if (sent == null) {
+        AppLogger.warning('IMAP $who: папки «Отправленные» на сервере нет — копия не сохранена');
+        return;
+      }
+      final path = _pathForEnoughMail(c, sent.encodedPath);
       appending = true;
       final text = protectedText;
+      final GenericImapResult r;
       if (text != null) {
-        await c.appendMessageText(text,
-            flags: [MessageFlags.seen], targetMailboxPath: _pathForEnoughMail(c, sent.encodedPath));
+        r = await c.appendMessageText(text, flags: [MessageFlags.seen], targetMailboxPath: path);
       } else {
-        await c.appendMessage(message,
-            flags: [MessageFlags.seen], targetMailboxPath: _pathForEnoughMail(c, sent.encodedPath));
+        r = await c.appendMessage(message, flags: [MessageFlags.seen], targetMailboxPath: path);
+      }
+      final uids = r.responseCodeAppendUid?.targetSequence.toList() ?? const <int>[];
+      if (uids.length == 1 && uids.first > 0) {
+        AppLogger.info('IMAP $who: копия сохранена в «${sent.name}» (UID ${uids.first})');
+        return;
+      }
+      // Сервер не сообщил UID (нет UIDPLUS) — смотрим, есть ли письмо в папке.
+      bool? there;
+      if (mid.isNotEmpty) {
+        try {
+          final box = await c.selectMailboxByPath(path);
+          there = await _recentHasMessageId(c, box.messagesExists, mid);
+        } catch (e) {
+          if (_isConnectionError(e)) rethrow;
+          AppLogger.debug('IMAP: проверка копии после сохранения — $e');
+        }
+      }
+      if (there == false) {
+        AppLogger.warning('IMAP $who: сервер принял копию, но в «${sent.name}» её не видно');
+      } else {
+        AppLogger.info('IMAP $who: копия сохранена в «${sent.name}»${there == true ? ' (проверено)' : ''}');
       }
     });
   }
@@ -2758,25 +2788,62 @@ class ImapService {
   @visibleForTesting
   static Duration sentCopyWait = const Duration(seconds: 2);
 
-  /// Есть ли в «Отправленных» письмо с таким Message-ID. Папки нет или
-  /// сервер не ответил на поиск — считаем, что копии нет.
-  Future<bool> _sentCopyExists(AccountModel account, String messageId) =>
+  /// Сколько последних писем «Отправленных» сверять по Message-ID, когда
+  /// поиск недоступен.
+  static const _sentRecent = 20;
+
+  /// Есть ли в «Отправленных» письмо с таким Message-ID: true — есть,
+  /// false — нет, null — не узнать (папки нет, сервер не ответил).
+  ///
+  /// Поиск по заголовку у Яндекса бывает недоступен («NO [UNAVAILABLE] UID
+  /// SEARCH Backend error», диагностика 02.12.2026): раньше это считалось
+  /// «копии нет», и при сохранённой сервером копии появлялась вторая. Теперь
+  /// при отказе поиска — сверка Message-ID последних писем папки.
+  Future<bool?> _sentCopyExists(AccountModel account, String messageId) =>
       _withClient(account, (c) async {
         final boxes = await c.listMailboxes(recursive: true);
         final sent = boxes.where((b) => b.isSent).firstOrNull;
-        if (sent == null) return false;
+        if (sent == null) return null;
+        final Mailbox box;
         try {
-          await c.selectMailboxByPath(_pathForEnoughMail(c, sent.encodedPath));
+          box = await c.selectMailboxByPath(_pathForEnoughMail(c, sent.encodedPath));
+        } catch (e) {
+          if (_isConnectionError(e)) rethrow;
+          AppLogger.debug('IMAP: «Отправленные» не открылись — $e');
+          return null;
+        }
+        try {
           final found = await c.uidSearchMessages(
               searchCriteria: 'HEADER Message-ID "${messageId.replaceAll('"', '')}"');
           final seq = found.matchingSequence;
           return seq != null && !seq.isNil && seq.isNotEmpty;
         } catch (e) {
           if (_isConnectionError(e)) rethrow;
-          AppLogger.debug('IMAP: поиск копии в «Отправленных» — $e');
-          return false;
+          AppLogger.debug('IMAP: поиск копии в «Отправленных» — $e; сверяю последние письма папки');
+        }
+        try {
+          return await _recentHasMessageId(c, box.messagesExists, messageId);
+        } catch (e) {
+          if (_isConnectionError(e)) rethrow;
+          AppLogger.debug('IMAP: последние письма «Отправленных» не прочитаны — $e');
+          return null;
         }
       });
+
+  /// Есть ли письмо [messageId] среди последних [_sentRecent] писем
+  /// выбранной папки ([exists] — сколько в ней писем). Новая копия — в конце
+  /// папки (порядковые номера идут по порядку поступления).
+  Future<bool> _recentHasMessageId(ImapClient c, int exists, String messageId) async {
+    if (exists <= 0) return false;
+    final from = exists > _sentRecent ? exists - _sentRecent + 1 : 1;
+    final r = await c.fetchMessages(MessageSequence.fromRange(from, exists), '(UID ENVELOPE)');
+    final want = sameMessageIdKey(messageId);
+    return r.messages.any((m) => sameMessageIdKey(m.envelope?.messageId ?? '') == want);
+  }
+
+  /// Message-ID для сравнения: без угловых скобок и пробелов, строчными.
+  @visibleForTesting
+  static String sameMessageIdKey(String id) => id.trim().replaceAll(RegExp(r'^<|>$'), '').toLowerCase();
 
   // ════════════════════════ DRAFTS ════════════════════════
 

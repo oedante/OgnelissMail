@@ -4557,4 +4557,6 @@
     <string name="eventFilesTooBigBody">Organisationens gateway framför Exchange-servern släpper inte igenom ett möte med så stora filer ({size} MB). Vill du skapa mötet utan filerna? Filerna finns kvar i mejlet.</string>
     <string name="eventCreateWithoutFiles">Skapa utan filer</string>
     <string name="eventServerNoAnswer">Servern svarade inte, så mötet sparades inte. Kontrollera anslutningen och tryck på ”Spara” igen.</string>
+    <string name="offlineWillRetry">meddelandet skickas automatiskt när anslutningen är tillbaka</string>
+    <string name="authAppPasswordRequired">Det vanliga lösenordet fungerar inte: servern släpper bara in e-postappar med ett applösenord.</string>
 </resources>

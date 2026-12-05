@@ -4611,4 +4611,6 @@
     <string name="eventFilesTooBigBody">Brama Twojej organizacji przed serwerem Exchange nie przepuszcza spotkania z tak dużymi plikami ({size} MB). Utworzyć spotkanie bez plików? Pliki pozostaną w wiadomości.</string>
     <string name="eventCreateWithoutFiles">Utwórz bez plików</string>
     <string name="eventServerNoAnswer">Serwer nie odpowiedział — spotkanie nie zostało zapisane. Sprawdź połączenie i ponownie naciśnij „Zapisz”.</string>
+    <string name="offlineWillRetry">wiadomość wyśle się sama, gdy połączenie wróci</string>
+    <string name="authAppPasswordRequired">Zwykłe hasło nie działa: serwer wpuszcza programy pocztowe tylko z hasłem aplikacji.</string>
 </resources>

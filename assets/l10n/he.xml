@@ -4582,4 +4582,6 @@
     <string name="eventFilesTooBigBody">השער של הארגון שלך לפני שרת Exchange לא מעביר פגישה עם קבצים בגודל כזה ({size} MB). ליצור את הפגישה בלי הקבצים? הקבצים יישארו בהודעה.</string>
     <string name="eventCreateWithoutFiles">יצירה בלי קבצים</string>
     <string name="eventServerNoAnswer">השרת לא הגיב, והפגישה לא נשמרה. בדקו את החיבור והקישו שוב על „שמירה“.</string>
+    <string name="offlineWillRetry">ההודעה תישלח אוטומטית כשהחיבור יחזור</string>
+    <string name="authAppPasswordRequired">הסיסמה הרגילה לא מתאימה: השרת מכניס אפליקציות דואר רק עם סיסמת אפליקציה.</string>
 </resources>

@@ -4551,4 +4551,6 @@
     <string name="eventFilesTooBigBody">A szervezete Exchange-kiszolgáló előtti átjárója nem engedi át az ilyen nagy fájlokat ({size} MB) tartalmazó értekezletet. Létrehozza az értekezletet a fájlok nélkül? A fájlok a levélben maradnak.</string>
     <string name="eventCreateWithoutFiles">Létrehozás fájlok nélkül</string>
     <string name="eventServerNoAnswer">A kiszolgáló nem válaszolt, az értekezlet nem lett mentve. Ellenőrizze a kapcsolatot, és koppintson ismét a „Mentés” gombra.</string>
+    <string name="offlineWillRetry">az üzenet magától elmegy, amint helyreáll a kapcsolat</string>
+    <string name="authAppPasswordRequired">A szokásos jelszó nem működik: a szerver a levelezőprogramokat csak alkalmazásjelszóval engedi be.</string>
 </resources>

@@ -4557,4 +4557,6 @@
     <string name="eventFilesTooBigBody">Din organisations gateway foran Exchange-serveren lukker ikke et møde med så store filer ({size} MB) igennem. Vil du oprette mødet uden filerne? Filerne bliver i mailen.</string>
     <string name="eventCreateWithoutFiles">Opret uden filer</string>
     <string name="eventServerNoAnswer">Serveren svarede ikke, så mødet blev ikke gemt. Tjek forbindelsen, og tryk på »Gem« igen.</string>
+    <string name="offlineWillRetry">beskeden sendes automatisk, når forbindelsen er tilbage</string>
+    <string name="authAppPasswordRequired">Den almindelige adgangskode virker ikke: serveren lukker kun mailapps ind med en appadgangskode.</string>
 </resources>

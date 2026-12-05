@@ -92,4 +92,22 @@ void main() {
     expect(j['title'], 'Почта · Работа');
     expect(j['accounts'], '');
   });
+
+  // Диагностика 03.12.2026: после удаления последнего ящика каждое
+  // обновление виджетов падало («Cannot modify an unmodifiable list» —
+  // сортировка `const []` в «Задачах»), и на рабочем столе оставались
+  // письма и встречи удалённого ящика.
+  test('Нет ящиков — виджеты обновляются и пустеют', () async {
+    SharedPreferences.setMockInitialValues({
+      HomeWidgetService.prefKey: jsonEncode({'items': [{'s': 'Старое'}]}),
+      HomeWidgetService.mailKey: jsonEncode({'items': [{'s': 'Старое'}]}),
+      HomeWidgetService.tasksKey: jsonEncode({'items': [{'s': 'Старое'}]}),
+    });
+    await HomeWidgetService.update(db, const [], AppLocalizations(const Locale('ru')), force: true);
+    final p = await SharedPreferences.getInstance();
+    for (final key in [HomeWidgetService.prefKey, HomeWidgetService.mailKey, HomeWidgetService.tasksKey]) {
+      final j = jsonDecode(p.getString(key)!) as Map<String, dynamic>;
+      expect(j['items'], isEmpty, reason: key);
+    }
+  });
 }

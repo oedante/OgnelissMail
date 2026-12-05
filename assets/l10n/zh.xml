@@ -4530,4 +4530,6 @@
     <string name="eventFilesTooBigBody">您组织在 Exchange 服务器前的网关不允许通过带有这么大文件（{size} MB）的会议。要创建不带文件的会议吗？文件仍保留在邮件中。</string>
     <string name="eventCreateWithoutFiles">不带文件创建</string>
     <string name="eventServerNoAnswer">服务器没有响应，会议未保存。请检查网络连接，然后再次点按“保存”。</string>
+    <string name="offlineWillRetry">连接恢复后，邮件将自动发送</string>
+    <string name="authAppPasswordRequired">普通密码无法使用：服务器只允许邮件应用使用应用专用密码登录。</string>
 </resources>

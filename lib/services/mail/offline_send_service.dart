@@ -13,6 +13,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/errors/error_text.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/platform/finish_in_background.dart';
 import '../notifications/notification_service.dart';
@@ -1002,7 +1003,7 @@ class OfflineSendService {
           operationType: const Value('send_email'),
           retryCount: Value(op.retryCount + 1),
           lastAttemptAt: Value(DateTime.now()),
-          errorMessage: Value('$e'),
+          errorMessage: Value(queueErrorText(e, _l10n(), transient: isTransient)),
         ));
 
         // Постоянные ошибки (4xx, кроме 408/429) — три попытки. Временные
@@ -1014,8 +1015,10 @@ class OfflineSendService {
             : op.retryCount + 1 >= 3;
         if (!giveUp) wakeNoLaterThan(DateTime.now().add(retryDelay(op.retryCount + 1)));
         if (giveUp) {
-          await (db.update(db.syncQueue)..where((q) => q.id.equals(op.id)))
-              .write(const SyncQueueCompanion(operationType: Value('send_failed')));
+          // «Не отправлено» — без «уйдёт само»: дальше только «Отправить снова».
+          await (db.update(db.syncQueue)..where((q) => q.id.equals(op.id))).write(SyncQueueCompanion(
+              operationType: const Value('send_failed'),
+              errorMessage: Value(queueErrorText(e, _l10n(), transient: false))));
           AppLogger.warning('Письмо помечено как НЕ доставленное после ${op.retryCount + 1} попыток: ${op.targetId}');
           // Сообщаем пользователю: письмо помечалось недоставленным только в
           // БД, и человек продолжал считать его отправленным. Для деловой
@@ -1032,6 +1035,18 @@ class OfflineSendService {
   }
 
   static const _inflight = 'send_inflight';
+
+  /// Текст ошибки в карточке «Ожидают отправки»: понятная причина вместо
+  /// «Exception: EAS SendMail: HTTP 0 (письмо не отправлено)» (диагностика
+  /// 04.12.2026: сеть обрывала защищённое подключение); при временном сбое —
+  /// что письмо уйдёт само.
+  @visibleForTesting
+  static String queueErrorText(Object e, AppLocalizations l10n, {required bool transient}) {
+    final reason = shortErrorText(e, l10n);
+    if (!transient || reason.isEmpty) return reason;
+    final cap = reason[0].toUpperCase() + reason.substring(1);
+    return '$cap — ${l10n.tr('offlineWillRetry')}';
+  }
 
   /// Сколько повторять отправку при временных сбоях (сеть, таймаут, 5xx).
   static const transientRetryWindow = Duration(hours: 24);

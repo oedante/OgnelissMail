@@ -4530,4 +4530,6 @@
     <string name="eventFilesTooBigBody">Gateway organisasi Anda di depan server Exchange tidak meloloskan rapat dengan file sebesar ini ({size} MB). Buat rapat tanpa file? File tetap ada di email.</string>
     <string name="eventCreateWithoutFiles">Buat tanpa file</string>
     <string name="eventServerNoAnswer">Server tidak merespons, rapat tidak disimpan. Periksa koneksi lalu ketuk “Simpan” lagi.</string>
+    <string name="offlineWillRetry">pesan akan terkirim otomatis saat koneksi kembali</string>
+    <string name="authAppPasswordRequired">Kata sandi biasa tidak berfungsi: server hanya mengizinkan aplikasi email dengan sandi aplikasi.</string>
 </resources>

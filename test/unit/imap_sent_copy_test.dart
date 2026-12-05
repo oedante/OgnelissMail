@@ -87,6 +87,34 @@ void main() {
     expect(srv.commands.where((c) => c.startsWith('APPEND ')), isEmpty);
   });
 
+  // Диагностика 02.12.2026: Яндекс на поиск по заголовку ответил
+  // «[UNAVAILABLE] UID SEARCH Backend error» — раньше это значило «копии
+  // нет», и при сохранённой сервером копии появлялась вторая.
+  test('поиск недоступен, копия есть — сверка последних писем, вторая не появляется', () async {
+    final m = letter();
+    sent.add('Другое');
+    sent.add('Test', messageId: m.getHeaderValue('message-id'));
+    srv.failOn.add('UID SEARCH HEADER');
+    await imap.saveSentCopy(account(), m, verify: true);
+    expect(sent.messages, hasLength(2));
+    expect(srv.commands.where((c) => c.startsWith('APPEND ')), isEmpty);
+    expect(srv.commands.where((c) => c.startsWith('FETCH ') && c.contains('ENVELOPE')), isNotEmpty);
+  });
+
+  test('поиск недоступен, копии нет — сохраняется одна', () async {
+    final m = letter();
+    sent.add('Другое');
+    srv.failOn.add('UID SEARCH HEADER');
+    await imap.saveSentCopy(account(), m, verify: true);
+    expect(sent.messages, hasLength(2));
+    expect(sent.messages.last.messageId, m.getHeaderValue('message-id'));
+    expect(srv.commands.where((c) => c.startsWith('APPEND Sent')), hasLength(1));
+  });
+
+  test('Message-ID сравнивается без скобок и регистра', () {
+    expect(ImapService.sameMessageIdKey(' <AbC@x.ru> '), ImapService.sameMessageIdKey('abc@x.ru'));
+  });
+
   test('обычный IMAP — копия сохраняется сразу, без поиска', () async {
     await imap.saveSentCopy(account(), letter(), verify: false);
     expect(sent.messages, hasLength(1));

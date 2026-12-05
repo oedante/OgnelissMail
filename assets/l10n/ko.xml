@@ -4530,4 +4530,6 @@
     <string name="eventFilesTooBigBody">Exchange 서버 앞에 있는 조직의 게이트웨이가 이 크기의 파일({size} MB)이 포함된 회의를 통과시키지 않습니다. 파일 없이 회의를 만들까요? 파일은 메일에 남아 있습니다.</string>
     <string name="eventCreateWithoutFiles">파일 없이 만들기</string>
     <string name="eventServerNoAnswer">서버가 응답하지 않아 회의가 저장되지 않았습니다. 연결을 확인하고 “저장”을 다시 탭하세요.</string>
+    <string name="offlineWillRetry">연결이 복구되면 메시지가 자동으로 전송됩니다</string>
+    <string name="authAppPasswordRequired">일반 비밀번호로는 안 됩니다. 서버는 앱 비밀번호로만 메일 앱 접속을 허용합니다.</string>
 </resources>

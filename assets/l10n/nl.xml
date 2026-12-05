@@ -4557,4 +4557,6 @@
     <string name="eventFilesTooBigBody">De gateway van uw organisatie vóór de Exchange-server laat geen vergadering met zulke grote bestanden ({size} MB) door. De vergadering zonder de bestanden maken? De bestanden blijven in de e-mail.</string>
     <string name="eventCreateWithoutFiles">Maken zonder bestanden</string>
     <string name="eventServerNoAnswer">De server reageerde niet, de vergadering is niet opgeslagen. Controleer de verbinding en tik opnieuw op ‘Opslaan’.</string>
+    <string name="offlineWillRetry">het bericht wordt automatisch verzonden zodra de verbinding terug is</string>
+    <string name="authAppPasswordRequired">Het gewone wachtwoord werkt niet: de server laat mail-apps alleen toe met een app-wachtwoord.</string>
 </resources>

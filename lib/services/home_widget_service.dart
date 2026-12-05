@@ -1022,8 +1022,11 @@ for (final m in mails) {
   /// С PIN-кодом названия не передаются.
   static Future<Map<String, Object?>> _buildTasks(
       AppDatabase db, List<String> ids, AppLocalizations l10n, DateTime now, bool private) async {
+    // Без ящиков — изменяемый пустой список: ниже он сортируется (03.12.2026:
+    // с `const []` сборка падала, и после удаления последнего ящика виджеты
+    // оставались с его письмами и встречами).
     final rows = ids.isEmpty
-        ? const <Task>[]
+        ? <Task>[]
         : await (db.select(db.tasks)
               ..where((t) => t.accountId.isIn(ids))
               ..where((t) => t.status.isNotIn(const [2, 3])))

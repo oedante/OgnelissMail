@@ -4584,4 +4584,6 @@
     <string name="eventFilesTooBigBody">Gateway-ul organizației dvs. din fața serverului Exchange nu lasă să treacă o întâlnire cu fișiere atât de mari ({size} MB). Creați întâlnirea fără fișiere? Fișierele rămân în e-mail.</string>
     <string name="eventCreateWithoutFiles">Creați fără fișiere</string>
     <string name="eventServerNoAnswer">Serverul nu a răspuns, iar întâlnirea nu a fost salvată. Verificați conexiunea și atingeți din nou „Salvați”.</string>
+    <string name="offlineWillRetry">mesajul va fi trimis automat când revine conexiunea</string>
+    <string name="authAppPasswordRequired">Parola obișnuită nu merge: serverul acceptă aplicațiile de e-mail doar cu o parolă de aplicație.</string>
 </resources>

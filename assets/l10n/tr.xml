@@ -4556,4 +4556,6 @@
     <string name="searchInAll">Her yerde</string>
     <string name="searchInFrom">Kimden</string>
     <string name="searchInTo">Kime</string>
+    <string name="searchContactFrom">Gönderenin e-postaları</string>
+    <string name="searchContactTo">Alıcıya giden e-postalar</string>
 </resources>

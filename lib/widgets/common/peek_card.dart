@@ -352,11 +352,7 @@ class _PeekGridButton extends StatelessWidget {
                 child: Icon(a.icon, size: 20, fill: a.filled ? 1 : 0, color: a.color ?? scheme.onSecondaryContainer),
               ),
               const SizedBox(height: Space.xs),
-              Text(a.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelSmall?.copyWith(color: a.color)),
+              PeekLabel(a.label, style: theme.textTheme.labelSmall?.copyWith(color: a.color)),
             ]),
           ),
         ),
@@ -516,11 +512,7 @@ class _PeekActionsRowState extends State<PeekActionsRow> implements HoldTarget {
                             ),
                           ),
                           const SizedBox(height: Space.xs),
-                          Text(a.label,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.labelSmall),
+                          PeekLabel(a.label, style: theme.textTheme.labelSmall),
                         ]),
                       ),
                     ),
@@ -967,6 +959,27 @@ class _AnchoredMenuList<T> extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Подпись под круглой кнопкой: до двух строк. Одно слово, которое не
+/// помещается в ширину кнопки, — мельче, а не с переносом посреди слова
+/// («Переместит / ь», снимок 05.12.2026).
+class PeekLabel extends StatelessWidget {
+  const PeekLabel(this.text, {super.key, this.style});
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    if (text.trim().contains(RegExp(r'\s'))) {
+      return Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: style);
+    }
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(text, maxLines: 1, softWrap: false, textAlign: TextAlign.center, style: style),
     );
   }
 }

@@ -1108,6 +1108,38 @@ void main() {
     await tester.runAsync(db.close);
   });
 
+  // Поиск по контакту из карточки письма (05.12.2026, просьба владельца):
+  // долгое нажатие на строку — кнопка «От кого», нажатие — лента с поиском.
+  testWidgets('карточка письма — от кого', (tester) async {
+    SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_db))!;
+    await tester.runAsync(() => _inbox(db));
+    Future<void> peek(WidgetTester t) async {
+      await t.longPress(find.text('Вера Белова'));
+      await _settle(t);
+    }
+
+    await _shot(tester, 'peek_from', const MailListScreen(),
+        theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs, textScale: 1.0, before: peek);
+    await _shot(tester, 'peek_from_more', const MailListScreen(),
+        theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs, textScale: 1.0, before: (t) async {
+      await peek(t);
+      await t.tap(find.text('Ещё'));
+      await _settle(t);
+      expect(find.text('Письма отправителя'), findsOneWidget);
+    });
+    await _shot(tester, 'peek_from_search', const MailListScreen(),
+        theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs, textScale: 1.0, before: (t) async {
+      await peek(t);
+      await t.tap(find.text('От кого'));
+      await _settle(t);
+      expect(find.widgetWithText(TextField, 'v.belova@corp.example'), findsOneWidget);
+      expect(find.text('Борис Орлов'), findsNothing, reason: 'только письма Веры Беловой');
+    });
+    await tester.runAsync(db.close);
+  });
+
   // Ответ — прямо в панели письма рядом с лентой (1.11.0, как в Outlook).
   // Обзор интерфейса (12.11.2026, план 2026-11: «оценка UI всех экранов —
   // телефон, планшет, компьютер»): разделы приложения на трёх размерах.

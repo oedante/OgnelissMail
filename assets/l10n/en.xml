@@ -4562,4 +4562,6 @@
     <string name="searchInAll">Everywhere</string>
     <string name="searchInFrom">From</string>
     <string name="searchInTo">To</string>
+    <string name="searchContactFrom">Sender\'s emails</string>
+    <string name="searchContactTo">Emails to recipient</string>
 </resources>

@@ -93,7 +93,7 @@ import 'package:drift/drift.dart' show BooleanExpressionOperators;
 import '../../tasks/widgets/task_editor_sheet.dart' show showTaskEditorForEmail;
 import '../providers/conversation_mute.dart';
 import '../providers/mail_providers.dart';
-import '../../../services/mail/mail_search_query.dart' show MailSearchField, MailSearchQuery;
+import '../../../services/mail/mail_search_query.dart' show MailSearchField, MailSearchQuery, searchContact;
 import '../providers/smart_folders.dart';
 import 'smart_folders_screen.dart' show openSmartFolderEditor, smartFlagLabel;
 import '../../../core/utils/folder_icons.dart';
@@ -2516,9 +2516,18 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   /// Поиск закрыт — снова «Везде».
   void _resetSearchField() => ref.read(mailSearchFieldProvider.notifier).state = MailSearchField.any;
 
-  /// Письма отправителя (свайп «Найти по отправителю»): только те, где он —
-  /// отправитель, а не все, где встречается адрес (05.12.2026).
-  void _searchBySender(EmailModel email) => _startSearch(email.from.email, field: MailSearchField.from);
+  /// Письма отправителя (свайп «Найти по отправителю», карточка письма):
+  /// только те, где он — отправитель, а не все, где встречается адрес
+  /// (05.12.2026). Своё письмо — письма его получателю («Кому»).
+  void _searchBySender(EmailModel email) {
+    final c = _contactOf(email);
+    if (c != null) _startSearch(c.address, field: c.field);
+  }
+
+  ({String address, MailSearchField field})? _contactOf(EmailModel email) => searchContact(
+      email.from.email, [for (final r in [...email.to, ...email.cc]) r.email], _ownAddresses());
+
+  Set<String> _ownAddresses() => {for (final a in ref.read(accountsProvider)) ...OwnAddresses.of(a)};
 
   /// Кнопка «Везде / От кого / Кому»: запрос — заново.
   void _setSearchField(MailSearchField f) {
@@ -3093,9 +3102,10 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         ? (ref.read(conversationCountProvider)[conversationKey(email.accountId, email.conversationId!)] ?? 1)
         : 1;
     final q = 'replyToId=${Uri.encodeQueryComponent(email.id)}&accountId=${Uri.encodeQueryComponent(email.accountId)}';
-    final own = {for (final a in ref.read(accountsProvider)) ...OwnAddresses.of(a)};
+    final own = _ownAddresses();
     final all = peekWantsReplyAll(email, own);
     final grouped = settings.groupByConversation;
+    final contact = _contactOf(email);
     unawaited(showMailPeek(
       context,
       email: email,
@@ -3138,6 +3148,14 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             label: l10n.tr('flag'),
             onTap: () => _toggleFlag(email),
           ),
+        // Поиск по контакту (05.12.2026, просьба владельца): письма
+        // отправителя — коротко, как кнопка над поиском.
+        if (contact != null)
+          PeekAction(
+            icon: AppIcons.person_search,
+            label: l10n.tr(contact.field == MailSearchField.to ? 'searchInTo' : 'searchInFrom'),
+            onTap: () => _searchBySender(email),
+          ),
         ],
       ],
       // «Ещё» — все действия по группам здесь же (1.6.49+95), вместо шторки.
@@ -3152,6 +3170,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     final control = ref.read(settingsProvider).mailControl;
     final pinned = ref.read(pinnedMailProvider.notifier).isPinned(email.accountId, email.id);
     final muted = ref.read(mutedConversationsProvider.notifier).isMuted(email.accountId, email.conversationId);
+    final contact = _contactOf(email);
     return [
       PeekGroup(title: l10n.tr('peekGroupReply'), items: [
         PeekAction(icon: AppIcons.reply, label: l10n.tr('reply'), onTap: () => context.push('/compose?$q')),
@@ -3215,6 +3234,15 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             }()),
           ),
       ]),
+      // Письма этого человека (05.12.2026, просьба владельца).
+      if (contact != null)
+        PeekGroup(title: l10n.tr('peekGroupPerson'), items: [
+          PeekAction(
+            icon: AppIcons.person_search,
+            label: l10n.tr(contact.field == MailSearchField.to ? 'searchContactTo' : 'searchContactFrom'),
+            onTap: () => _searchBySender(email),
+          ),
+        ]),
       PeekGroup(title: l10n.tr('peekGroupCreate'), items: [
         PeekAction(icon: AppIcons.calendar_today, label: l10n.tr('createEvent'), onTap: () => _planMeeting(email)),
         PeekAction(

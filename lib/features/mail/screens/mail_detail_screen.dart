@@ -80,6 +80,8 @@ import '../widgets/later_sheet.dart';
 import '../widgets/sender_actions_sheet.dart';
 import '../../settings/screens/device_rule_screen.dart' show openDeviceRule;
 import '../../../services/mail/own_addresses.dart';
+import '../../../services/mail/mail_search_query.dart' show MailSearchField, searchContact, searchContactQuery;
+import '../../../widgets/navigation/panel_requests.dart' show mailSearchQueryProvider;
 import '../../../services/security/mail_classification.dart';
 import '../../../services/security/smime_service.dart' show smimeServiceProvider, CmsSignature;
 import '../../settings/providers/categories_provider.dart';
@@ -3217,6 +3219,8 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     // Действия сгруппированы по смыслу (раньше — сплошная сетка из 20+
     // значков, где «Экспорт», «Сохранить PDF» и «Печать» делали одно и то же).
     final convMuted = ref.read(mutedConversationsProvider.notifier).isMuted(email.accountId, email.conversationId);
+    final contact = searchContact(email.from.email, [for (final r in [...email.to, ...email.cc]) r.email],
+        {for (final a in ref.read(accountsProvider)) ...OwnAddresses.of(a)});
     // Та же карточка, что по удержанию письма в ленте (1.8.8, замечание
     // владельца 29.10.2026): шапка с письмом и все действия по группам —
     // круглыми кнопками, сразу развёрнуты.
@@ -3311,6 +3315,12 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         PeekGroup(title: l10n.tr('actionsMore'), items: [
           // Поиск в письме (2.2.0, план 08.11.2026).
           _peekAction(AppIcons.search, l10n.tr('findInMail'), _openFind),
+          // Письма этого человека (05.12.2026, просьба владельца): лента с
+          // поиском «От кого», у своего письма — «Кому».
+          if (contact != null)
+            _peekAction(AppIcons.person_search,
+                l10n.tr(contact.field == MailSearchField.to ? 'searchContactTo' : 'searchContactFrom'),
+                () => _searchContact(contact)),
           // Письмо в отдельном окне — компьютер (1.9.x, просьба владельца
           // 31.10.2026).
           if (MessageWindow.supported)
@@ -3346,6 +3356,14 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         ]),
       ],
     ));
+  }
+
+  /// Лента с поиском по человеку письма (05.12.2026): запрос забирает лента
+  /// (mailSearchQueryProvider); письмо на отдельном экране — закрыть, в
+  /// разделённом окне лента рядом.
+  void _searchContact(({String address, MailSearchField field}) c) {
+    ref.read(mailSearchQueryProvider.notifier).state = searchContactQuery(c);
+    if (!widget.embedded) context.go('/mail');
   }
 
   /// Беседа письма без уведомлений или снова с ними (1.8.13).

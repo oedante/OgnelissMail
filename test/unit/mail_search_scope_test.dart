@@ -57,6 +57,40 @@ void main() {
     });
   });
 
+  group('Поиск по контакту (карточка письма, «⋮», контакты)', () {
+    const own = {'me@corp.ru', 'me@old.ru'};
+
+    test('чужое письмо — «От кого» по отправителю', () {
+      final c = searchContact('Ivanov@corp.ru', ['me@corp.ru'], own)!;
+      expect(c.address, 'Ivanov@corp.ru');
+      expect(c.field, MailSearchField.from);
+      expect(searchContactQuery(c), 'from:Ivanov@corp.ru');
+    });
+
+    test('своё письмо — «Кому» по первому чужому получателю', () {
+      final c = searchContact('ME@corp.ru', ['me@old.ru', 'petrov@corp.ru', 'anna@corp.ru'], own)!;
+      expect(c.address, 'petrov@corp.ru');
+      expect(c.field, MailSearchField.to);
+      expect(searchContactQuery(c), 'to:petrov@corp.ru');
+    });
+
+    test('письмо себе — по отправителю; без адресов — null', () {
+      expect(searchContact('me@corp.ru', ['me@old.ru'], own)!.field, MailSearchField.from);
+      expect(searchContact(' ', const [], own), isNull);
+    });
+
+    test('запрос разбирается лентой обратно: один ключ, без текста', () {
+      for (final c in [
+        (address: 'ivanov@corp.ru', field: MailSearchField.from),
+        (address: '/O=Corp Org/OU=Exchange/CN=Ivanov', field: MailSearchField.to),
+      ]) {
+        final q = MailSearchQuery.parse(searchContactQuery(c));
+        expect(q.text, isEmpty);
+        expect(c.field == MailSearchField.from ? q.from : q.to, [c.address]);
+      }
+    });
+  });
+
   group('IMAP', () {
     test('FROM, TO или CC, TEXT', () {
       final v = imapScopedVariants(MailSearchQuery.parse('from:ivanov to:petrov report'), gmail: false);

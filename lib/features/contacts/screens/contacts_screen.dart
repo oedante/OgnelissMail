@@ -1119,7 +1119,9 @@ class _ContactTile extends ConsumerWidget {
   void _allMails(BuildContext context, ProviderContainer c) {
     final email = contact.email.trim();
     if (email.isEmpty) return;
-    c.read(mailSearchQueryProvider.notifier).state = email;
+    // «from:» — только письма от контакта; без него искалось везде, и
+    // попадали письма, где адрес лишь упомянут (владелец 05.12.2026).
+    c.read(mailSearchQueryProvider.notifier).state = 'from:$email';
     context.go('/mail');
   }
 

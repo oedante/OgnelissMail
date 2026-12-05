@@ -4535,4 +4535,6 @@
     <string name="searchInAll">ทั้งหมด</string>
     <string name="searchInFrom">จาก</string>
     <string name="searchInTo">ถึง</string>
+    <string name="searchContactFrom">อีเมลจากผู้ส่ง</string>
+    <string name="searchContactTo">อีเมลถึงผู้รับ</string>
 </resources>

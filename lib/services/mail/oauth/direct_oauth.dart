@@ -326,6 +326,30 @@ class DirectOAuth {
   /// Схема возврата Яндекса (её же ловит CallbackActivity в AndroidManifest).
   static String yandexScheme(String clientId) => 'yx$clientId';
 
+  /// Браузеры для входа через Яндекс на Android (диагностика 03.12.2026,
+  /// решение владельца 05.12.2026): вкладка Яндекс Браузера после «Войти
+  /// как …» не возвращается в приложение сама — белая страница с кнопкой
+  /// «Открыть приложение». Сначала браузеры, которые возвращают сами; Яндекс
+  /// Браузер — последним. Минус: в Chrome пользователь может быть не вошёл
+  /// в Яндекс — тогда вводит пароль. Ни одного из списка — браузер по
+  /// умолчанию. Остальные провайдеры — браузер по умолчанию, как было.
+  static const yandexBrowserOrder = [
+    'com.android.chrome',
+    'org.mozilla.firefox',
+    'com.sec.android.app.sbrowser',
+    'com.microsoft.emmx',
+    'com.yandex.browser',
+  ];
+
+  /// Настройки окна входа: системный браузер (Google и Microsoft не пускают
+  /// во встроенный), пять минут на вход, порядок браузеров — для Яндекса.
+  @visibleForTesting
+  static FlutterWebAuth2Options authOptions(String provider) => FlutterWebAuth2Options(
+        useWebview: false,
+        timeout: 300,
+        customTabsPackageOrder: provider == 'yandex' ? yandexBrowserOrder : null,
+      );
+
   /// Вход: браузер → провайдер → код → токены. [loginHint] — адрес ящика
   /// («Войти снова»), чтобы провайдер сразу предложил нужную учётную запись.
   static Future<OAuthResult> authenticate(DirectOAuthClient c, {String? loginHint}) async {
@@ -391,8 +415,7 @@ class DirectOAuth {
           result = await FlutterWebAuth2.authenticate(
           url: url.toString(),
           callbackUrlScheme: c.provider == 'yandex' ? yandexScheme(c.clientId) : appScheme,
-          // Системный браузер: Google и Microsoft не пускают во встроенный.
-          options: const FlutterWebAuth2Options(useWebview: false, timeout: 300),
+          options: authOptions(c.provider),
           );
         } catch (e) {
           // Окно входа закрыто — отмена, не ошибка.

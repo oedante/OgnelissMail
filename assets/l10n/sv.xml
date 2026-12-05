@@ -4562,4 +4562,6 @@
     <string name="searchInAll">Överallt</string>
     <string name="searchInFrom">Från</string>
     <string name="searchInTo">Till</string>
+    <string name="searchContactFrom">Mejl från avsändaren</string>
+    <string name="searchContactTo">Mejl till mottagaren</string>
 </resources>

@@ -104,3 +104,26 @@ class MailSearchQuery {
     return out;
   }
 }
+
+/// Человек письма для поиска «по контакту» (05.12.2026, просьба владельца:
+/// поиск по контакту в карточке письма и в «⋮»): отправитель, а у своего
+/// письма («Отправленные», беседа, где последним писал я) — первый
+/// получатель не из своих адресов, поиск — «Кому». [own] — свои адреса в
+/// нижнем регистре. null — адреса нет.
+({String address, MailSearchField field})? searchContact(String from, Iterable<String> recipients, Set<String> own) {
+  bool mine(String a) => own.contains(a.toLowerCase());
+  final f = from.trim();
+  if (f.isNotEmpty && !mine(f)) return (address: f, field: MailSearchField.from);
+  for (final r in recipients) {
+    final t = r.trim();
+    if (t.isNotEmpty && !mine(t)) return (address: t, field: MailSearchField.to);
+  }
+  return f.isEmpty ? null : (address: f, field: MailSearchField.from);
+}
+
+/// Запрос для ленты из [searchContact]: «from:адрес» или «to:адрес» — лента
+/// откроет поиск с кнопкой «От кого» или «Кому».
+String searchContactQuery(({String address, MailSearchField field}) c) {
+  final a = c.address.replaceAll('"', '');
+  return '${c.field == MailSearchField.to ? 'to' : 'from'}:${a.contains(RegExp(r'\s')) ? '"$a"' : a}';
+}

@@ -4616,4 +4616,6 @@
     <string name="searchInAll">Wszędzie</string>
     <string name="searchInFrom">Od</string>
     <string name="searchInTo">Do</string>
+    <string name="searchContactFrom">E-maile od nadawcy</string>
+    <string name="searchContactTo">E-maile do odbiorcy</string>
 </resources>

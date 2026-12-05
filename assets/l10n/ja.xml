@@ -4535,4 +4535,6 @@
     <string name="searchInAll">すべて</string>
     <string name="searchInFrom">差出人</string>
     <string name="searchInTo">宛先</string>
+    <string name="searchContactFrom">差出人のメール</string>
+    <string name="searchContactTo">宛先へのメール</string>
 </resources>

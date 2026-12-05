@@ -4562,4 +4562,6 @@
     <string name="searchInAll">Kaikkialta</string>
     <string name="searchInFrom">Lähettäjä</string>
     <string name="searchInTo">Vastaanottaja</string>
+    <string name="searchContactFrom">Lähettäjän viestit</string>
+    <string name="searchContactTo">Viestit vastaanottajalle</string>
 </resources>

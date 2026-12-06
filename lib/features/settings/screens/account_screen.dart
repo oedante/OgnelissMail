@@ -218,9 +218,9 @@ class AccountScreen extends ConsumerWidget {
               icon: AppIcons.schedule,
               title: l10n.tr('checkMail'),
               subtitle: account.syncInterval == SyncInterval.scheduled
-                  ? '${_intervalLabel(account.syncInterval, l10n)} · ${_scheduleSummary(l10n)}'
-                  : _intervalLabel(account.syncInterval, l10n),
-              onTap: () => _pickInterval(context, ref, account),
+                  ? '${intervalLabel(account.syncInterval, l10n)} · ${scheduleSummary(l10n)}'
+                  : intervalLabel(account.syncInterval, l10n),
+              onTap: () => pickInterval(context, account),
             ),
             // Уведомления этого ящика (1.6.45): все, без звука, только VIP.
             Builder(builder: (context) {
@@ -558,7 +558,8 @@ class AccountScreen extends ConsumerWidget {
     );
   }
 
-  static String _intervalLabel(SyncInterval i, AppLocalizations l10n) => switch (i) {
+  /// Название режима «Проверки почты».
+  static String intervalLabel(SyncInterval i, AppLocalizations l10n) => switch (i) {
         SyncInterval.push => l10n.tr('checkInstant'),
         SyncInterval.minutes5 => l10n.tr('checkEvery').replaceAll('{n}', '5'),
         SyncInterval.minutes15 => l10n.tr('checkEvery').replaceAll('{n}', '15'),
@@ -569,7 +570,7 @@ class AccountScreen extends ConsumerWidget {
       };
 
   /// Пояснение к «По расписанию»: «Мгновенно 7:00–19:00 пн–пт, иначе раз в 15 мин».
-  static String _scheduleSummary(AppLocalizations l10n) => l10n
+  static String scheduleSummary(AppLocalizations l10n) => l10n
       .tr('checkScheduledDesc')
       .replaceAll('{window}', SyncSchedule.windowLabel())
       .replaceAll('{days}', scheduleDaysLabel(SyncSchedule.days, l10n))
@@ -602,7 +603,9 @@ class AccountScreen extends ConsumerWidget {
     container.read(_notifyModeProvider(account.id).notifier).state = picked;
   }
 
-  Future<void> _pickInterval(BuildContext context, WidgetRef ref, AccountModel account) async {
+  /// Выбор «Проверки почты» ящика — и здесь, и в «Синхронизации и фоне»
+  /// (06.12.2026: общего выключателя больше нет, режимы — у ящиков).
+  static Future<void> pickInterval(BuildContext context, AccountModel account) async {
     final l10n = AppLocalizations.of(context);
     // Контейнер — до первого ожидания (меню): экран могли закрыть или
     // перестроить, пока меню было открыто (журнал 02.11.2026).
@@ -627,9 +630,9 @@ class AccountScreen extends ConsumerWidget {
         for (final i in options)
           AppMenuEntry(
             value: i.index,
-            label: _intervalLabel(i, l10n),
+            label: intervalLabel(i, l10n),
             // «По расписанию» — с текущим окном; настройка — в своём экране.
-            subtitle: i == SyncInterval.scheduled ? _scheduleSummary(l10n) : null,
+            subtitle: i == SyncInterval.scheduled ? scheduleSummary(l10n) : null,
           ),
         const AppMenuEntry.divider(),
         AppMenuEntry(value: setup, label: l10n.tr('scheduleSetup'), icon: AppIcons.schedule),

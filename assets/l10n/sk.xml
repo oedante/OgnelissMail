@@ -607,7 +607,6 @@
     <string name="autoPush">Automaticky (Push)</string>
     <string name="never">Nikdy</string>
     <string name="runInBackground">Práca na pozadí</string>
-    <string name="runInBackgroundDesc">Okamžité doručovanie, kým je aplikácia na pozadí. Potrebné iba pre účty v režime Okamžite.\n\nBez tohto nastavenia Android aplikáciu na pozadí zmrazí a pošta prichádza iba pri plánovanej kontrole – približne každých 15 minút.\n\nV paneli upozornení sa zobrazí riadok „Beží na pozadí“ – môžete ho skryť bez vplyvu na doručovanie.</string>
     <string name="syncConflicts">Konflikty synchronizácie</string>
     <string name="syncConflictsDesc">Keď sa správa zmenila v tomto zariadení aj na serveri</string>
     <string name="allAttachments">Všetky prílohy zo správ</string>
@@ -1224,8 +1223,6 @@
     <string name="serverHostLbl">Adresa servera</string>
     <string name="serverSettingsSaved">Nastavenia uložené – pripájame sa znova</string>
     <string name="serverViaProvider">Spravuje poskytovateľ ({name}) – netreba nič meniť</string>
-    <string name="autoSyncAll">Automatická synchronizácia</string>
-    <string name="autoSyncAllDesc">Ako často kontrolovať poštu, sa nastavuje pre každý účet</string>
     <string name="serverCert">Certifikát servera</string>
     <string name="serverCertSystem">Overuje systém a dôveryhodné certifikačné autority</string>
     <string name="serverCertPinned">Prijatý ručne podľa odtlačku ({n})</string>
@@ -2528,7 +2525,6 @@
     <string name="focusModeHint">Mimo zvolených časov sa upozornenia na poštu nezobrazujú. Okolo každého z týchto časov (±15 minút) príde jedno zhrnutie: koľko správ prišlo v čase ticha a od koho.\n\nSprávy od VIP odosielateľov, so slovami VIP v predmete a podľa pravidla „Vždy upozorniť“ sa oznamujú okamžite.\n\nPošta sama prichádza ako zvyčajne — mení sa len upozorňovanie. Počas tichých hodín zhrnutie počká, kým neskončia.</string>
     <string name="notifySectionImportant">Dôležitá pošta</string>
     <string name="sectionNotifyBg">Upozornenia a pozadie</string>
-    <string name="runInBackgroundShort">Pre účty s režimom Okamžite a Podľa plánu</string>
     <string name="iosBackgroundShort">iPhone kontroluje poštu sám, zvyčajne každých 15 – 60 minút</string>
     <string name="bgNotifHideShort">Odstrániť riadok z panela upozornení — doručovanie to neovplyvní</string>
     <string name="pinLockDesc">Kód pri otvorení aplikácie; funguje aj odtlačok prsta</string>
@@ -3130,27 +3126,6 @@
     <string name="folderNotifyAll">Upozornenia: všetky priečinky</string>
     <string name="folderNotifyNone">Upozornenia: žiadny priečinok</string>
     <string name="peekControlOff">Prestať sledovať</string>
-    <string name="pushWakeTitle">Kontrola pošty na pozadí (iPhone)</string>
-    <string name="pushWakeSwitch">Kontrolovať poštu podľa signálu zo servera</string>
-    <string name="pushWakeDesc">Aplikácia sa na pozadí prebúdza častejšie. Server pozná iba token upozornení – žiadne adresy ani správy.</string>
-    <string name="pushWakeHelp">iOS sám rozhoduje, kedy v pozadí prebudí aplikáciu — niekedy raz za hodinu alebo ešte menej často. Server vývojára (ogneliss.ru/push) cez Apple v zvolenom intervale posiela prázdny signál „skontrolujte poštu“ a aplikácia si schránky skontroluje sama, z tohto zariadenia. Na server sa odosiela iba token upozornení tejto inštalácie — žiadne adresy, heslá ani správy. Kým iOS prijíma iba tiché signály, prepustí ich najviac 2–3 za hodinu (teda najviac každých 20 minút) a neprebudí aplikáciu zatvorenú potiahnutím. Podrobnosti sú v Zásadách ochrany osobných údajov, časť 6.2.</string>
-    <string name="pushWakeEvery">Každých {n} min</string>
-    <string name="pushWakeStatusOk">Zaregistrované {when}</string>
-    <string name="pushWakeStatusLast">Posledný signál: {when}</string>
-    <string name="pushWakeStatusNone">Zatiaľ nezaregistrované</string>
-    <string name="pushWakeStatusError">Nepodarilo sa: {e}</string>
-    <string name="pushWakeTitleAndroid">Kontrola pošty na pozadí</string>
-    <string name="pushWakeHelpAndroid">Android sám rozhoduje, kedy môže aplikácia na pozadí bežať: v hlbokom spánku odkladá kontroly na pozadí a od Androidu 15 dostáva synchronizácia na pozadí najviac 6 hodín denne. Server vývojára (ogneliss.ru/push) vo zvolenom intervale posiela cez Google (Firebase Cloud Messaging) prázdny signál „skontroluj poštu“ a aplikácia schránky skontroluje sama, z tohto zariadenia. Na server sa odosiela len token upozornení tejto inštalácie — žiadne adresy, heslá ani správy. V hlbokom spánku môže Android signál doručiť neskôr, v najbližšom okne údržby. Bez služieb Google — cez aplikáciu UnifiedPush (napríklad ntfy). Podrobnosti sú v Zásadách ochrany súkromia, oddiel 6.2.</string>
-    <string name="pushWakeVia">Ako prichádzajú signály</string>
-    <string name="bgDeliveryAuto">Všetko tu sa nastavuje samo. Aplikáciu na pozadí prebúdza signál cez služby Google, ak ich telefón má, inak cez aplikáciu UnifiedPush (napr. ntfy); bez nich sa pošta kontroluje podľa plánu. „{bg}“ sa zapína samo pri schránkach s voľbou „{instant}“ alebo „{scheduled}“. Niečo tu meňte, len ak upozornenia na novú poštu chodia neskoro.</string>
-    <string name="bgDeliveryAutoShort">Vyberá sa samo: Google, UnifiedPush alebo podľa plánu</string>
-    <string name="pushWakeViaHelp">Cez Google (Firebase Cloud Messaging) na telefónoch so službami Google Play. Bez nich cez aplikáciu distribútora UnifiedPush (napríklad ntfy): drží si vlastné spojenie a odovzdáva signál „skontroluj poštu“. Signál je zašifrovaný kľúčom tejto inštalácie a neobsahuje adresy ani správy. Podrobnosti: Zásady ochrany osobných údajov, časť 6.2.</string>
-    <string name="pushWakeViaGoogle">Cez Google</string>
-    <string name="pushWakeViaGoogleDesc">Vyžaduje služby Google Play</string>
-    <string name="pushWakeViaUp">Cez {app}</string>
-    <string name="pushWakeViaUpDesc">UnifiedPush — bez služieb Google</string>
-    <string name="pushWakeNoDistributor">Bez služieb Google — cez UnifiedPush</string>
-    <string name="pushWakeNoDistributorDesc">Nainštalujte aplikáciu distribútora UnifiedPush, napríklad ntfy (F-Droid, Google Play), a klepnite na „Obnoviť“.</string>
     <string name="mailCheckKindSignal">signál zo servera</string>
     <string name="specialArchiveFolder">Priečinok archívu</string>
     <string name="specialJunkFolder">Priečinok nevyžiadanej pošty</string>
@@ -3361,7 +3336,7 @@
     <string name="faq_tasks_3_a">Dlho podržte poznámku: upraviť, odoslať e-mailom, zdieľať, kopírovať alebo odstrániť.</string>
     <string name="faq_notify_title">Upozornenia a pozadie</string>
     <string name="faq_notify_1_q">Prečo upozornenia na iPhone chodia s oneskorením?</string>
-    <string name="faq_notify_1_a">Kým je aplikácia otvorená, pošta prichádza okamžite. Keď je na pozadí, iOS sám rozhoduje, kedy ju prebudí: častejšie, ak aplikáciu používate každý deň, zriedkavejšie v režime nízkej spotreby alebo pri slabej batérii. Aby sa budila častejšie, nechajte v Nastavenia → Synchronizácia a pozadie zapnuté Kontrola pošty na pozadí (iPhone): server vývojára cez Apple pošle v zvolenom intervale prázdny signál „skontrolujte poštu“ a aplikácia si schránky skontroluje sama, z tohto zariadenia; na server sa odosiela iba token upozornení. Nezatvárajte aplikáciu potiahnutím v prepínači aplikácií: potom ju iOS neprebudí ani sám, ani signálom, kým aplikáciu znova neotvoríte. Skontrolujte, či je v Nastaveniach iOS zapnuté Obnovenie aplikácií na pozadí pre Ogneliss Mail.</string>
+    <string name="faq_notify_1_a">Kým je aplikácia otvorená, pošta prichádza okamžite. Keď je na pozadí, iOS sám rozhoduje, kedy ju prebudí: častejšie, ak aplikáciu používate každý deň, zriedkavejšie v režime nízkej spotreby alebo pri slabej batérii. Aby sa budila častejšie, server vývojára cez Apple posiela každých 15 minút prázdny signál „skontrolujte poštu“ (ak nie sú všetky schránky nastavené na Iba ručne) a aplikácia si schránky skontroluje sama, z tohto zariadenia; na server sa odosiela iba token upozornení. Nezatvárajte aplikáciu potiahnutím v prepínači aplikácií: potom ju iOS neprebudí ani sám, ani signálom, kým aplikáciu znova neotvoríte. Skontrolujte, či je v Nastaveniach iOS zapnuté Obnovenie aplikácií na pozadí pre Ogneliss Mail.</string>
     <string name="faq_notify_2_q">Ako vypnúť upozornenia pre jeden priečinok?</string>
     <string name="faq_notify_2_a">Nastavenia → účet → Synchronizácia priečinkov: zvonček vedľa prepínača priečinka zapína alebo vypína upozornenia na jeho nové správy (aj s podpriečinkami) a priečinok sa naďalej synchronizuje. Ponuka ⋮ obsahuje Upozornenia: všetky priečinky a Upozornenia: žiadne priečinky. Pre priečinky Odoslané, Koncepty, Odstránená pošta a Nevyžiadaná pošta sa upozornenia nezobrazujú nikdy.</string>
     <string name="faq_notify_3_q">Prečo upozornenia v systéme Android chodia neskoro?</string>
@@ -4635,5 +4610,4 @@
     <string name="certsDataSection">Certifikáty a ochrana údajov</string>
     <string name="logResetSection">Denník a obnovenie</string>
     <string name="uiAnimationsHint">Na niektorých telefónoch sa animácie môžu trhať — vtedy ich vypnite. Fotka odosielateľa do otvoreného e-mailu nepreletí. Aj bez tohto prepínača sa obrazovky a sekcie menia rovnako — zasunutím zboku, ako e-mail. „Obmedziť pohyb“ a systémové „Odstrániť animácie“ vypínajú aj tieto animácie.</string>
-    <string name="autoSyncAllOff">Vypnutá: nová pošta prichádza len pri otvorenej aplikácii</string>
 </resources>

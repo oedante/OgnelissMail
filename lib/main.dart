@@ -366,7 +366,6 @@ Future<void> main() async {
           // Соединения синхронизации — тоже: иначе идущая команда ждёт
           // тайм-аута на мёртвом соединении (2.6.8).
           globalContainer.read(imapServiceProvider).dropConnections(reason: 'смена сети');
-          if (globalContainer.read(settingsProvider).syncIntervalMinutes < 0) return;
           unawaited(globalContainer.read(imapPushServiceProvider).restartAll(reason: 'смена сети'));
         });
       };
@@ -381,10 +380,8 @@ Future<void> main() async {
       globalContainer.read(markSyncProvider).start();
       // Push для IMAP-ящиков (IDLE на отдельном соединении). Раньше IDLE был
       // реализован, но не вызывался — письма приходили лишь по таймеру.
-      // ...кроме режима синхронизации «Никогда» (-1), где push выключен.
-      if (globalContainer.read(settingsProvider).syncIntervalMinutes >= 0) {
-        unawaited(globalContainer.read(imapPushServiceProvider).start());
-      }
+      // Общего «Никогда» нет с 06.12.2026: что проверять — решает режим ящика.
+      unawaited(globalContainer.read(imapPushServiceProvider).start());
       // Подключаем обработчик действий (ответить/флаг/архив/умный ответ).
       final actionHandler = globalContainer.read(notificationActionHandlerProvider);
       final notificationRouter = globalContainer.read(notificationRouterProvider);

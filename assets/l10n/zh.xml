@@ -607,7 +607,6 @@
     <string name="autoPush">自动（Push）</string>
     <string name="never">从不</string>
     <string name="runInBackground">在后台运行</string>
-    <string name="runInBackgroundDesc">应用在后台时即时收信。仅“即时”模式的账户需要。\n\n如果不开启，Android 会在后台冻结应用，邮件只会在定时检查时到达——大约每 15 分钟一次。\n\n通知栏中会出现“正在后台运行”一行——您可以将其隐藏，不影响收信。</string>
     <string name="syncConflicts">同步冲突</string>
     <string name="syncConflictsDesc">当一封邮件在此设备和服务器上都被更改时</string>
     <string name="allAttachments">所有邮件附件</string>
@@ -1224,8 +1223,6 @@
     <string name="serverHostLbl">服务器地址</string>
     <string name="serverSettingsSaved">设置已保存，正在重新连接</string>
     <string name="serverViaProvider">由服务商（{name}）管理，无需更改</string>
-    <string name="autoSyncAll">自动同步</string>
-    <string name="autoSyncAllDesc">检查邮件的频率在每个账户中单独设置</string>
     <string name="serverCert">服务器证书</string>
     <string name="serverCertSystem">由系统和受信任的证书颁发机构验证</string>
     <string name="serverCertPinned">已按指纹手动接受 ({n})</string>
@@ -2486,7 +2483,6 @@
     <string name="focusModeHint">在所选时间之外不会有邮件通知。每个所选时间前后（±15 分钟）会收到一条摘要：安静期间来了多少封邮件，以及来自谁。\n\n来自 VIP 的邮件、主题中含有 VIP 关键词的邮件，以及符合“始终通知”规则的邮件会立即通知。\n\n邮件本身照常接收，只有通知会改变。在免打扰时段内，摘要会等到时段结束后再发出。</string>
     <string name="notifySectionImportant">重要邮件</string>
     <string name="sectionNotifyBg">通知和后台</string>
-    <string name="runInBackgroundShort">适用于“即时”和“按计划”账户</string>
     <string name="iosBackgroundShort">iPhone 会自行检查邮件，通常每 15–60 分钟一次</string>
     <string name="bgNotifHideShort">从通知栏中移除该行——不影响邮件送达</string>
     <string name="pinLockDesc">打开应用时需输入代码，也可使用指纹</string>
@@ -3086,27 +3082,6 @@
     <string name="folderNotifyAll">通知：所有文件夹</string>
     <string name="folderNotifyNone">通知：无文件夹</string>
     <string name="peekControlOff">取消跟进</string>
-    <string name="pushWakeTitle">后台检查邮件（iPhone）</string>
-    <string name="pushWakeSwitch">收到服务器信号时检查邮件</string>
-    <string name="pushWakeDesc">应用会在后台更频繁地被唤醒。服务器只知道通知令牌，不会获取任何地址或邮件。</string>
-    <string name="pushWakeHelp">iOS 会自行决定何时在后台唤醒应用——有时每小时一次，甚至更少。开发者的服务器（ogneliss.ru/push）会按所选间隔通过 Apple 发送一个空的“检查邮件”信号，应用则在此设备上自行检查您的邮箱。服务器只会收到此安装实例的通知令牌，不会收到地址、密码或邮件。当 iOS 只接受静默信号时，每小时最多放行 2–3 个（即最多每 20 分钟一次），并且不会唤醒被上滑关闭的应用。详情请见隐私政策第 6.2 节。</string>
-    <string name="pushWakeEvery">每 {n} 分钟</string>
-    <string name="pushWakeStatusOk">已于 {when} 注册</string>
-    <string name="pushWakeStatusLast">上次信号：{when}</string>
-    <string name="pushWakeStatusNone">尚未注册</string>
-    <string name="pushWakeStatusError">失败：{e}</string>
-    <string name="pushWakeTitleAndroid">服务器信号</string>
-    <string name="pushWakeHelpAndroid">后台应用何时可以运行由 Android 自行决定：深度休眠时会推迟后台检查，自 Android 15 起后台同步每天最多只有 6 小时。开发者的服务器（ogneliss.ru/push）按所选间隔通过 Google（Firebase Cloud Messaging）发送空的“检查邮件”信号，应用随后从本设备自行检查邮箱。发送到服务器的只有本次安装的通知令牌——没有地址、密码或邮件。深度休眠时，Android 可能会在下一个维护窗口才送达信号。没有 Google 服务时，信号通过 UnifiedPush 应用（例如 ntfy）送达。详情见隐私政策第 6.2 节。</string>
-    <string name="pushWakeVia">信号的送达方式</string>
-    <string name="bgDeliveryAuto">这里的一切都会自动设置。后台应用会被信号唤醒：手机有 Google 服务时经由 Google，否则经由 UnifiedPush 应用（例如 ntfy）；两者都没有时，按计划检查邮件。“{bg}”会对设为“{instant}”或“{scheduled}”的邮箱自动开启。只有新邮件通知延迟时才需要在这里更改。</string>
-    <string name="bgDeliveryAutoShort">自动选择：Google、UnifiedPush 或按计划</string>
-    <string name="pushWakeViaHelp">在装有 Google Play 服务的手机上，通过 Google（Firebase Cloud Messaging）送达；没有 Google 服务时，通过 UnifiedPush 分发器应用（例如 ntfy）送达：它保持自己的连接，并转发“检查邮件”信号。信号使用本次安装的密钥加密，不包含任何地址或邮件。详情见隐私政策第 6.2 节。</string>
-    <string name="pushWakeViaGoogle">通过 Google</string>
-    <string name="pushWakeViaGoogleDesc">需要 Google Play 服务</string>
-    <string name="pushWakeViaUp">通过 {app}</string>
-    <string name="pushWakeViaUpDesc">UnifiedPush——无需 Google 服务</string>
-    <string name="pushWakeNoDistributor">没有 Google 服务——通过 UnifiedPush</string>
-    <string name="pushWakeNoDistributorDesc">请安装 UnifiedPush 分发器应用，例如 ntfy（F-Droid、Google Play），然后点按“刷新”。</string>
     <string name="mailCheckKindSignal">服务器信号</string>
     <string name="specialArchiveFolder">归档文件夹</string>
     <string name="specialJunkFolder">垃圾邮件文件夹</string>
@@ -3317,7 +3292,7 @@
     <string name="faq_tasks_3_a">长按笔记：编辑、通过邮件发送、分享、复制或删除。</string>
     <string name="faq_notify_title">通知和后台运行</string>
     <string name="faq_notify_1_q">为什么 iPhone 上的通知会延迟？</string>
-    <string name="faq_notify_1_a">应用打开时，邮件会立即到达。应用在后台时，iOS 会自行决定何时唤醒它：如果你每天都使用该应用，唤醒会更频繁；在低电量模式或电量不足时则较少。若要让应用更频繁地被唤醒，请在“设置 → 同步和后台”中保持开启“服务器信号 (iPhone)”：开发者的服务器会按你选择的间隔，通过 Apple 发送一个空的“检查邮件”信号，应用会在此设备上自行检查你的邮箱；只有通知令牌会发送到服务器。请不要在 App 切换器中上滑关闭应用：这样之后，iOS 既不会自行唤醒它，也不会因信号唤醒，直到你再次打开应用。请确保在 iOS 设置中已为 Ogneliss Mail 开启“后台 App 刷新”。</string>
+    <string name="faq_notify_1_a">应用打开时，邮件会立即到达。应用在后台时，iOS 会自行决定何时唤醒它：如果你每天都使用该应用，唤醒会更频繁；在低电量模式或电量不足时则较少。为了让应用更频繁地被唤醒，开发者的服务器每 15 分钟通过 Apple 发送一个空的“检查邮件”信号（所有邮箱都设为“仅手动”时除外），应用会在此设备上自行检查你的邮箱；只有通知令牌会发送到服务器。请不要在 App 切换器中上滑关闭应用：这样之后，iOS 既不会自行唤醒它，也不会因信号唤醒，直到你再次打开应用。请确保在 iOS 设置中已为 Ogneliss Mail 开启“后台 App 刷新”。</string>
     <string name="faq_notify_2_q">如何关闭某个文件夹的通知？</string>
     <string name="faq_notify_2_a">设置 → 账户 → 文件夹同步：文件夹开关旁的铃铛可开启或关闭该文件夹新邮件的通知（包括子文件夹），文件夹仍会继续同步。⋮ 菜单中有“通知：所有文件夹”和“通知：无文件夹”。已发送邮件、草稿、已删除邮件和垃圾邮件永远不会有通知。</string>
     <string name="faq_notify_3_q">为什么 Android 上的通知不能及时到达？</string>
@@ -4575,5 +4550,4 @@
     <string name="certsDataSection">证书和数据保护</string>
     <string name="logResetSection">日志和重置</string>
     <string name="uiAnimationsHint">部分手机上动画可能卡顿，此时请关闭。打开邮件时发件人头像不会飞入。即使不开此开关，屏幕和各分区也以同样方式切换——像邮件一样从侧面滑入。「减少动态效果」和系统的「移除动画」也会关闭这些动画。</string>
-    <string name="autoSyncAllOff">已关闭：只有打开应用时才会收到新邮件</string>
 </resources>

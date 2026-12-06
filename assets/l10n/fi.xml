@@ -607,7 +607,6 @@
     <string name="autoPush">Automaattinen (Push)</string>
     <string name="never">Ei koskaan</string>
     <string name="runInBackground">Toimi taustalla</string>
-    <string name="runInBackgroundDesc">Viestit perille heti, kun sovellus on taustalla. Tarvitaan vain tileille, joilla on käytössä Heti-tila.\n\nIlman tätä Android jäädyttää sovelluksen taustalla, ja viestit saapuvat vain ajastetun tarkistuksen yhteydessä — noin 15 minuutin välein.\n\nIlmoituspaneelissa näkyy rivi ”Toimii taustalla” — voit piilottaa sen, eikä se vaikuta viestien perille tuloon.</string>
     <string name="syncConflicts">Synkronointiristiriidat</string>
     <string name="syncConflictsDesc">Kun viestiä on muutettu sekä tällä laitteella että palvelimella</string>
     <string name="allAttachments">Kaikki sähköpostin liitteet</string>
@@ -1224,8 +1223,6 @@
     <string name="serverHostLbl">Palvelimen osoite</string>
     <string name="serverSettingsSaved">Asetukset tallennettu – yhdistetään uudelleen</string>
     <string name="serverViaProvider">Palveluntarjoaja ({name}) hallinnoi tätä – muutoksia ei tarvita</string>
-    <string name="autoSyncAll">Automaattinen synkronointi</string>
-    <string name="autoSyncAllDesc">Viestien tarkistusväli määritetään tilikohtaisesti</string>
     <string name="serverCert">Palvelimen varmenne</string>
     <string name="serverCertSystem">Järjestelmä ja luotetut varmentajat tarkistavat</string>
     <string name="serverCertPinned">Hyväksytty manuaalisesti sormenjäljen perusteella ({n})</string>
@@ -2504,7 +2501,6 @@
     <string name="focusModeHint">Valittujen aikojen ulkopuolella sähköposti-ilmoituksia ei tule. Kunkin ajankohdan ympärillä (±15 minuuttia) tulee yksi yhteenveto: kuinka monta viestiä saapui hiljaisen jakson aikana ja keneltä.\n\nVIP-henkilöiden viesteistä, viesteistä, joiden aiheessa on VIP-sana, ja ”Ilmoita aina” -säännön viesteistä ilmoitetaan heti.\n\nSähköposti itse saapuu kuten tavallisesti – vain ilmoitukset muuttuvat. Hiljaisten tuntien aikana yhteenveto odottaa niiden päättymistä.</string>
     <string name="notifySectionImportant">Tärkeät viestit</string>
     <string name="sectionNotifyBg">Ilmoitukset ja tausta</string>
-    <string name="runInBackgroundShort">Tileille, joilla on ”Välittömästi” ja ”Aikataulun mukaan”</string>
     <string name="iosBackgroundShort">iPhone tarkistaa sähköpostin itse, yleensä 15–60 minuutin välein</string>
     <string name="bgNotifHideShort">Poista rivi ilmoituspaneelista — toimitus ei häiriinny</string>
     <string name="pinLockDesc">Koodi sovellusta avattaessa; sormenjälkikin käy</string>
@@ -3105,27 +3101,6 @@
     <string name="folderNotifyAll">Ilmoitukset: kaikki kansiot</string>
     <string name="folderNotifyNone">Ilmoitukset: ei yhtään kansiota</string>
     <string name="peekControlOff">Poista seurannasta</string>
-    <string name="pushWakeTitle">Postin tarkistus taustalla (iPhone)</string>
-    <string name="pushWakeSwitch">Tarkista sähköposti palvelinsignaalin perusteella</string>
-    <string name="pushWakeDesc">Sovellus herää taustalla useammin. Palvelin tuntee vain ilmoitustunnisteen – ei osoitteita eikä viestejä.</string>
-    <string name="pushWakeHelp">iOS päättää itse, milloin sovellus herätetään taustalla – joskus kerran tunnissa tai harvemmin. Kehittäjän palvelin (ogneliss.ru/push) lähettää valitulla välillä Applen kautta tyhjän ”tarkista sähköposti” -signaalin, ja sovellus tarkistaa postilaatikkosi itse tältä laitteelta. Palvelimelle lähetetään vain tämän asennuksen ilmoitustunnus – ei osoitteita, salasanoja eikä viestejä. Niin kauan kuin iOS hyväksyy vain äänettömiä signaaleja, se päästää läpi enintään 2–3 tunnissa (eli enintään 20 minuutin välein) eikä herätä sovellusta, joka on suljettu pyyhkäisemällä pois. Lisätietoja on tietosuojakäytännössä, kohdassa 6.2.</string>
-    <string name="pushWakeEvery">{n} min välein</string>
-    <string name="pushWakeStatusOk">Rekisteröity {when}</string>
-    <string name="pushWakeStatusLast">Viimeisin signaali: {when}</string>
-    <string name="pushWakeStatusNone">Ei vielä rekisteröity</string>
-    <string name="pushWakeStatusError">Epäonnistui: {e}</string>
-    <string name="pushWakeTitleAndroid">Postin tarkistus taustalla</string>
-    <string name="pushWakeHelpAndroid">Android päättää itse, milloin taustalla oleva sovellus saa toimia: syvässä lepotilassa se lykkää taustatarkistuksia, ja Android 15:stä alkaen taustasynkronointi saa enintään 6 tuntia vuorokaudessa. Kehittäjän palvelin (ogneliss.ru/push) lähettää valitulla välillä Googlen (Firebase Cloud Messaging) kautta tyhjän signaalin ”tarkista posti”, ja sovellus tarkistaa postilaatikot itse tältä laitteelta. Palvelimelle lähetetään vain tämän asennuksen ilmoitustunnus — ei osoitteita, salasanoja eikä viestejä. Syvässä lepotilassa Android voi toimittaa signaalin myöhemmin, seuraavassa huoltoikkunassa. Ilman Google-palveluita — UnifiedPush-sovelluksen (esimerkiksi ntfy) kautta. Lisätietoja tietosuojakäytännön kohdassa 6.2.</string>
-    <string name="pushWakeVia">Miten signaalit saapuvat</string>
-    <string name="bgDeliveryAuto">Kaikki tässä asetetaan automaattisesti. Taustalla olevan sovelluksen herättää signaali Googlen palvelujen kautta, jos puhelimessa on ne, muuten UnifiedPush-sovelluksen (esim. ntfy) kautta; ilman niitä posti tarkistetaan aikataulun mukaan. ”{bg}” kytkeytyy itsestään päälle postilaatikoille, joiden asetus on ”{instant}” tai ”{scheduled}”. Muuta täällä jotain vain, jos ilmoitukset uusista viesteistä tulevat myöhässä.</string>
-    <string name="bgDeliveryAutoShort">Valitaan automaattisesti: Google, UnifiedPush tai aikataulu</string>
-    <string name="pushWakeViaHelp">Googlen (Firebase Cloud Messaging) kautta puhelimissa, joissa on Google Play -palvelut. Ilman niitä UnifiedPush-jakelusovelluksen (esimerkiksi ntfy) kautta: se pitää yllä omaa yhteyttään ja välittää ”tarkista posti” -signaalin. Signaali on salattu tämän asennuksen avaimella, eikä se sisällä osoitteita tai viestejä. Lisätietoja: tietosuojakäytäntö, kohta 6.2.</string>
-    <string name="pushWakeViaGoogle">Googlen kautta</string>
-    <string name="pushWakeViaGoogleDesc">Vaatii Google Play -palvelut</string>
-    <string name="pushWakeViaUp">{app}-sovelluksen kautta</string>
-    <string name="pushWakeViaUpDesc">UnifiedPush — ilman Google-palveluita</string>
-    <string name="pushWakeNoDistributor">Ilman Google-palveluita — UnifiedPushin kautta</string>
-    <string name="pushWakeNoDistributorDesc">Asenna UnifiedPush-jakelusovellus, esimerkiksi ntfy (F-Droid, Google Play), ja napauta ”Päivitä”.</string>
     <string name="mailCheckKindSignal">palvelimen signaali</string>
     <string name="specialArchiveFolder">Arkistokansio</string>
     <string name="specialJunkFolder">Roskapostikansio</string>
@@ -3336,7 +3311,7 @@
     <string name="faq_tasks_3_a">Paina muistiinpanoa pitkään: muokkaa, lähetä sähköpostilla, jaa, kopioi tai poista.</string>
     <string name="faq_notify_title">Ilmoitukset ja tausta</string>
     <string name="faq_notify_1_q">Miksi ilmoitukset saapuvat iPhonessa myöhässä?</string>
-    <string name="faq_notify_1_a">Kun sovellus on auki, posti saapuu heti. Kun se on taustalla, iOS päättää itse, milloin se herätetään: useammin, jos käytät sovellusta päivittäin, harvemmin Virransäästötilassa tai kun akku on vähissä. Jotta se heräisi useammin, pidä Postin tarkistus taustalla (iPhone) päällä kohdassa Asetukset → Synkronointi ja tausta: kehittäjän palvelin lähettää Applen kautta tyhjän ”tarkista postisi” -signaalin valitsemallasi välein, ja sovellus tarkistaa postilaatikkosi itse tältä laitteelta. Palvelimelle lähetetään vain ilmoitustunnus. Älä sulje sovellusta pyyhkäisemällä sitä pois sovellusvalitsimessa: sen jälkeen iOS ei herätä sitä itse eikä signaalilla, ennen kuin avaat sovelluksen uudelleen. Varmista, että Taustapäivitys on päällä Ogneliss Mailille iOS:n asetuksissa.</string>
+    <string name="faq_notify_1_a">Kun sovellus on auki, posti saapuu heti. Kun se on taustalla, iOS päättää itse, milloin se herätetään: useammin, jos käytät sovellusta päivittäin, harvemmin Virransäästötilassa tai kun akku on vähissä. Jotta se heräisi useammin, kehittäjän palvelin lähettää Applen kautta 15 minuutin välein tyhjän ”tarkista postisi” -signaalin (paitsi jos kaikissa postilaatikoissa on Vain manuaalisesti), ja sovellus tarkistaa postilaatikkosi itse tältä laitteelta. Palvelimelle lähetetään vain ilmoitustunnus. Älä sulje sovellusta pyyhkäisemällä sitä pois sovellusvalitsimessa: sen jälkeen iOS ei herätä sitä itse eikä signaalilla, ennen kuin avaat sovelluksen uudelleen. Varmista, että Taustapäivitys on päällä Ogneliss Mailille iOS:n asetuksissa.</string>
     <string name="faq_notify_2_q">Miten poistan ilmoitukset käytöstä yhdeltä kansiolta?</string>
     <string name="faq_notify_2_a">Asetukset → tili → Kansioiden synkronointi: kansion kytkimen vieressä oleva kello ottaa kansion (alikansioineen) uusien viestien ilmoitukset käyttöön tai pois käytöstä, ja kansio synkronoidaan edelleen. ⋮-valikossa on Ilmoitukset: kaikki kansiot ja Ilmoitukset: ei kansioita. Kansioista Lähetetyt, Luonnokset, Poistetut ja Roskaposti ei tule koskaan ilmoituksia.</string>
     <string name="faq_notify_3_q">Miksi ilmoitukset saapuvat Androidissa myöhässä?</string>
@@ -4602,5 +4577,4 @@
     <string name="certsDataSection">Varmenteet ja tietosuoja</string>
     <string name="logResetSection">Loki ja nollaus</string>
     <string name="uiAnimationsHint">Joissakin puhelimissa animaatiot voivat nykiä — poista ne silloin käytöstä. Lähettäjän kuva ei lennä avattuun viestiin. Myös ilman tätä kytkintä näkymät ja osiot vaihtuvat samalla tavalla — liukuen sivulta, kuten viesti. ”Vähennä liikettä” ja järjestelmän ”Poista animaatiot” poistavat myös nämä animaatiot.</string>
-    <string name="autoSyncAllOff">Pois: uusi posti saapuu vain, kun sovellus on auki</string>
 </resources>

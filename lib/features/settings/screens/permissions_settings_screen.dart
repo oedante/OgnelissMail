@@ -342,8 +342,8 @@ class _PermissionsSettingsScreenState extends ConsumerState<PermissionsSettingsS
             accounts: ref.watch(accountsProvider));
     return [
       // «Работать в фоне» включается само, когда у ящика «Мгновенно» или «По
-      // расписанию» (2.7.0; переключатель — «Расширенные настройки →
-      // Проверка почты в фоне»). Здесь — как убрать строку из шторки.
+      // расписанию» (2.7.0; переключателя нет с 06.12.2026). Здесь — как
+      // убрать строку из шторки.
       if (Platform.isIOS || keepAlive) SettingsSectionTitle(l10n.tr('runInBackground')),
       if (Platform.isIOS || keepAlive) SettingsGroup(children: [
         // Строка в шторке: без сервиса push в свёрнутом приложении не
@@ -452,10 +452,10 @@ class _PermissionsSettingsScreenState extends ConsumerState<PermissionsSettingsS
             _ => const SizedBox.shrink(),
           }),
         // Приложение UnifiedPush выбирается само (2.7.0); без Google и без
-        // него — совет поставить, ручной выбор — «Проверка почты в фоне».
+        // него — совет поставить (раздела «Проверка почты в фоне» с ручным
+        // выбором нет с 06.12.2026).
         if (signalStep == ReadyStep.periodicOnly)
-          row(AppIcons.cloud_sync, l10n.tr('setupSignalsPeriodicTitle'), l10n.tr('pushWakeStatusPeriodic'),
-              onTap: () => context.push('/settings/background-delivery')),
+          row(AppIcons.cloud_sync, l10n.tr('setupSignalsPeriodicTitle'), l10n.tr('pushWakeStatusPeriodic')),
       ]),
     ];
   }

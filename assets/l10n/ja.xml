@@ -607,7 +607,6 @@
     <string name="autoPush">自動（プッシュ）</string>
     <string name="never">しない</string>
     <string name="runInBackground">バックグラウンドで実行</string>
-    <string name="runInBackgroundDesc">アプリがバックグラウンドにある間もメールをすぐに受信します。即時モードのアカウントでのみ必要です。\n\nオフの場合、Android がバックグラウンドのアプリを停止し、メールは約 15 分ごとの定期チェックでのみ届きます。\n\n通知シェードに「バックグラウンドで実行中」の行が表示されます。受信には影響せず、非表示にできます。</string>
     <string name="syncConflicts">同期の競合</string>
     <string name="syncConflictsDesc">メールがこのデバイスとサーバーの両方で変更されたとき</string>
     <string name="allAttachments">メールのすべての添付ファイル</string>
@@ -1224,8 +1223,6 @@
     <string name="serverHostLbl">サーバーアドレス</string>
     <string name="serverSettingsSaved">設定を保存しました。再接続しています</string>
     <string name="serverViaProvider">プロバイダー（{name}）が管理しています。変更の必要はありません</string>
-    <string name="autoSyncAll">自動同期</string>
-    <string name="autoSyncAllDesc">メールを確認する頻度は、アカウントごとに設定します</string>
     <string name="serverCert">サーバー証明書</string>
     <string name="serverCertSystem">システムと信頼された認証機関で確認されます</string>
     <string name="serverCertPinned">フィンガープリントで手動承認済み ({n})</string>
@@ -2486,7 +2483,6 @@
     <string name="focusModeHint">選択した時刻以外は、メールの通知は届きません。各時刻の前後（±15分）に、静かな間に届いたメッセージの件数と差出人をまとめた通知が1件届きます。\n\nVIPからのメッセージ、件名にVIPのキーワードを含むメッセージ、「常に通知」ルールに該当するメッセージはすぐに通知されます。\n\nメール自体はいつもどおり届き、変わるのは通知だけです。サイレント時間中は、サイレント時間が終わるまで要約通知は保留されます。</string>
     <string name="notifySectionImportant">重要なメール</string>
     <string name="sectionNotifyBg">通知とバックグラウンド</string>
-    <string name="runInBackgroundShort">「即時」と「スケジュール」のアカウント用</string>
     <string name="iosBackgroundShort">iPhoneが自動でメールを確認します（通常は15〜60分ごと）</string>
     <string name="bgNotifHideShort">通知シェードから行を非表示にします — 配信には影響しません</string>
     <string name="pinLockDesc">アプリを開くときにコードを入力します。指紋認証も使えます</string>
@@ -3086,27 +3082,6 @@
     <string name="folderNotifyAll">通知: すべてのフォルダー</string>
     <string name="folderNotifyNone">通知: フォルダーなし</string>
     <string name="peekControlOff">追跡を解除</string>
-    <string name="pushWakeTitle">バックグラウンドでのメール確認（iPhone）</string>
-    <string name="pushWakeSwitch">サーバーのシグナルでメールを確認</string>
-    <string name="pushWakeDesc">アプリがバックグラウンドでより頻繁に起動します。サーバーが把握するのは通知トークンだけで、アドレスやメールは一切送られません。</string>
-    <string name="pushWakeHelp">iOSは、バックグラウンドのアプリをいつ起動するかを自分で判断します。1時間に1回程度、またはそれより少ないこともあります。開発元のサーバー（ogneliss.ru/push）が、選択した間隔でApple経由で「メールを確認」という空の信号を送り、アプリはこのデバイスから自分でメールボックスを確認します。サーバーに送られるのは、このインストールの通知トークンだけで、アドレス、パスワード、メールは送られません。iOSがサイレント信号のみを受け付ける場合、通すのは1時間に2〜3回までで（つまり20分に1回まで）、スワイプで終了したアプリは起動されません。詳細はプライバシーポリシーの6.2項をご覧ください。</string>
-    <string name="pushWakeEvery">{n}分ごと</string>
-    <string name="pushWakeStatusOk">{when}に登録済み</string>
-    <string name="pushWakeStatusLast">最後のシグナル：{when}</string>
-    <string name="pushWakeStatusNone">まだ登録されていません</string>
-    <string name="pushWakeStatusError">失敗しました：{e}</string>
-    <string name="pushWakeTitleAndroid">バックグラウンドでのメール確認</string>
-    <string name="pushWakeHelpAndroid">バックグラウンドのアプリをいつ動かすかは Android が自分で決めます。ディープスリープ中はバックグラウンドの確認を後回しにし、Android 15 以降はバックグラウンド同期に 1 日最大 6 時間しか与えられません。開発者のサーバー（ogneliss.ru/push）が選んだ間隔で Google（Firebase Cloud Messaging）経由で空の「メールを確認」シグナルを送り、アプリはこの端末から自分でメールボックスを確認します。サーバーに送られるのはこのインストールの通知トークンだけで、アドレス、パスワード、メールは送られません。ディープスリープ中は、Android が次のメンテナンス期間にシグナルを遅れて届けることがあります。Google のサービスがない場合は、UnifiedPush アプリ（ntfy など）経由で届きます。詳しくはプライバシーポリシーの 6.2 をご覧ください。</string>
-    <string name="pushWakeVia">シグナルの届き方</string>
-    <string name="bgDeliveryAuto">ここの設定はすべて自動で行われます。バックグラウンドのアプリは、端末に Google サービスがあればそれを経由した合図で、なければ UnifiedPush アプリ（例：ntfy）経由で起こされます。どちらもない場合は、スケジュールに従ってメールを確認します。「{bg}」は「{instant}」または「{scheduled}」のメールボックスで自動的にオンになります。新着メールの通知が遅れる場合だけ、ここを変更してください。</string>
-    <string name="bgDeliveryAutoShort">自動で選択：Google、UnifiedPush、またはスケジュール</string>
-    <string name="pushWakeViaHelp">Google Play 開発者サービスがあるスマートフォンでは、Google（Firebase Cloud Messaging）経由で届きます。ない場合は、UnifiedPush ディストリビューターアプリ（ntfy など）経由で届きます。このアプリが独自の接続を保ち、「メールを確認」シグナルを中継します。シグナルはこのインストール固有の鍵で暗号化されており、アドレスやメールは含まれません。詳しくはプライバシーポリシーの 6.2 をご覧ください。</string>
-    <string name="pushWakeViaGoogle">Google 経由</string>
-    <string name="pushWakeViaGoogleDesc">Google Play 開発者サービスが必要です</string>
-    <string name="pushWakeViaUp">{app} 経由</string>
-    <string name="pushWakeViaUpDesc">UnifiedPush — Google サービスなし</string>
-    <string name="pushWakeNoDistributor">Google サービスなし — UnifiedPush 経由</string>
-    <string name="pushWakeNoDistributorDesc">ntfy などの UnifiedPush ディストリビューターアプリ（F-Droid、Google Play で入手可能）をインストールし、「更新」をタップしてください。</string>
     <string name="mailCheckKindSignal">サーバーからの通知</string>
     <string name="specialArchiveFolder">アーカイブフォルダー</string>
     <string name="specialJunkFolder">迷惑メールフォルダー</string>
@@ -3317,7 +3292,7 @@
     <string name="faq_tasks_3_a">メモを長押しすると、編集、メール送信、共有、コピー、削除ができます。</string>
     <string name="faq_notify_title">通知とバックグラウンド</string>
     <string name="faq_notify_1_q">iPhoneで通知が遅れて届くのはなぜですか？</string>
-    <string name="faq_notify_1_a">アプリを開いている間は、メールがすぐに届きます。バックグラウンドにある場合は、iOSがいつアプリを起動するかを自分で判断します。毎日アプリを使っていると頻度が上がり、低電力モード中やバッテリー残量が少ないときは下がります。起動の頻度を上げるには、「設定 → 同期とバックグラウンド」で「サーバーシグナル（iPhone）」をオンのままにしてください。開発者のサーバーが、選んだ間隔でAppleを通じて空の「メールを確認」シグナルを送り、アプリがこのデバイスから自分でメールボックスを確認します。サーバーに送られるのは通知トークンだけです。アプリスイッチャーでスワイプして終了しないでください。終了すると、アプリを再び開くまで、iOSは自動でもシグナルでもアプリを起動しなくなります。iOSの設定で、Ogneliss Mailの「Appのバックグラウンド更新」がオンになっていることを確認してください。</string>
+    <string name="faq_notify_1_a">アプリを開いている間は、メールがすぐに届きます。バックグラウンドにある場合は、iOSがいつアプリを起動するかを自分で判断します。毎日アプリを使っていると頻度が上がり、低電力モード中やバッテリー残量が少ないときは下がります。起動の頻度を上げるため、開発者のサーバーが15分ごとにAppleを通じて空の「メールを確認」シグナルを送り（すべてのメールボックスが「手動のみ」の場合を除く）、アプリがこのデバイスから自分でメールボックスを確認します。サーバーに送られるのは通知トークンだけです。アプリスイッチャーでスワイプして終了しないでください。終了すると、アプリを再び開くまで、iOSは自動でもシグナルでもアプリを起動しなくなります。iOSの設定で、Ogneliss Mailの「Appのバックグラウンド更新」がオンになっていることを確認してください。</string>
     <string name="faq_notify_2_q">1つのフォルダーの通知をオフにするには？</string>
     <string name="faq_notify_2_a">設定 → アカウント → フォルダー同期：フォルダーのスイッチの横にあるベルで、そのフォルダー（サブフォルダー含む）の新着メール通知をオン・オフできます。フォルダーの同期は続きます。⋮メニューには「通知：すべてのフォルダー」と「通知：フォルダーなし」があります。送信済み、下書き、削除済みアイテム、迷惑メールの通知は常にありません。</string>
     <string name="faq_notify_3_q">Androidで通知がすぐに届かないのはなぜですか？</string>
@@ -4575,5 +4550,4 @@
     <string name="certsDataSection">証明書とデータ保護</string>
     <string name="logResetSection">ログとリセット</string>
     <string name="uiAnimationsHint">一部のスマートフォンではアニメーションがカクつくことがあります。その場合はオフにしてください。メールを開いても差出人の写真は飛びません。このスイッチがなくても、画面やセクションはメールと同じように横からスライドして切り替わります。「視覚効果を減らす」とシステムの「アニメーションを削除」は、これらのアニメーションもオフにします。</string>
-    <string name="autoSyncAllOff">オフ：新着メールはアプリを開いているときだけ届きます</string>
 </resources>

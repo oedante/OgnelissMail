@@ -11,7 +11,6 @@ import 'package:ogneliss/features/settings/screens/accessibility_screen.dart';
 import 'package:ogneliss/features/settings/screens/advanced_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/mail_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/notifications_settings_screen.dart';
-import 'package:ogneliss/features/settings/screens/sync_settings_screen.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/widgets/common/keyboard_shortcuts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -121,19 +120,8 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  // Конфликты синхронизации решаются сами (2.7.2, «пользователь добавил
-  // аккаунт — от него не должно что-то ещё требоваться»); выбор — внизу
-  // «Синхронизации и фона» (разбор настроек 05.12.2026, согласовано).
-  testWidgets('«Синхронизация и фон»: ящики, расписание, разрешения, конфликты', (t) async {
-    await _pump(t, const SyncSettingsScreen());
-    expect(find.text(ru.tr('syncBgTitle')), findsOneWidget);
-    expect(find.text(ru.tr('autoSyncAll')), findsOneWidget);
-    expect(find.text(ru.tr('scheduleTitle')), findsOneWidget);
-    expect(find.text(ru.tr('bgWorkSection')), findsOneWidget);
-    expect(find.byKey(const ValueKey('sync_permissions')), findsOneWidget);
-    expect(find.byKey(const ValueKey('sync_conflicts')), findsOneWidget);
-    await t.pumpWidget(const SizedBox());
-  });
+  // «Синхронизация и фон» (ящики, расписание, разрешения, конфликты) —
+  // test/widget/sync_modes_test.dart: экрану нужен список ящиков.
 
   // Перегруппировка 2.7.2 (замечание владельца 23.11.2026: «антифишинг и
   // блокировку можно объединить, размер фото — в "Загрузке и вложениях"»).

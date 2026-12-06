@@ -172,11 +172,6 @@ class DiagnosticsReport {
     // Режим уведомлений ящика и проверка (1.6.45): «уведомления не приходят»
     // бывает и из-за «Только VIP», выбранного когда-то у ящика.
     final notifyPrefs = await SharedPreferences.getInstance();
-    // Общий выключатель (журнал OPPO 06.12.2026: «ничего не приходит» —
-    // выключатель выключен, а в отчёте этого видно не было).
-    final sync = ref.read(settingsProvider);
-    line('Автоматическая синхронизация: ${sync.syncIntervalMinutes < 0 ? 'ВЫКЛ — в фоне почта не проверяется' : 'вкл'}; '
-        'служба мгновенной доставки: ${sync.backgroundKeepAlive ? 'разрешена' : 'выкл'}');
     line('Ящики (${accounts.length}):');
     for (final (i, a) in accounts.indexed) {
       final server = a.exchangeServer ?? a.imapServer ?? '—';
@@ -267,7 +262,7 @@ class DiagnosticsReport {
         final st = ref.read(pushWakeServiceProvider).state();
         final pw = ref.read(pushWakePrefsProvider);
         final android = PushWakeService.platformOs == PushWakeOs.android;
-        line('Сигналы сервера (${android ? 'Android, FCM' : 'iPhone'}): ${pw.enabled ? 'вкл' : 'выкл'}, раз в ${pw.interval} мин, '
+        line('Сигналы сервера (${android ? 'Android, FCM' : 'iPhone'}): ${pw.enabled ? 'вкл' : 'выкл (все ящики «Вручную»)'}, раз в ${pw.interval} мин, '
             'режим ${android ? AppConstants.pushWakeAndroidPriority : AppConstants.pushWakeMode}, '
             '${android ? 'проект ${AppConstants.firebaseProjectId}, ' : ''}адрес ${AppConstants.pushRelayUrl}; регистрация: '
             '${st.registered ? '${st.env}, ${st.registeredAt?.toIso8601String() ?? '?'}' : 'нет'}'

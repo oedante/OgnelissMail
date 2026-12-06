@@ -30,7 +30,6 @@ import '../../core/network/connectivity_service.dart';
 import '../../data/models/account_model.dart';
 import '../../data/providers/database_provider.dart';
 import '../../features/mail/providers/mail_providers.dart' show accountsProvider;
-import '../../features/settings/providers/settings_provider.dart';
 import '../background/background_journal.dart';
 import 'imap_push_service.dart';
 import 'mail_freshness.dart';
@@ -75,7 +74,6 @@ class StaleWatchdog {
     final last = _lastKick;
     if (last != null && now.difference(last) < minGap) return;
     if (!_ref.read(connectivityServiceProvider).isConnected) return;
-    if (_ref.read(settingsProvider).syncIntervalMinutes < 0) return;
     final sync = _ref.read(syncServiceProvider);
     final running = sync.runningFor;
     if (running != null && running < normalPass) return;

@@ -607,7 +607,6 @@
     <string name="autoPush">Automatiskt (Push)</string>
     <string name="never">Aldrig</string>
     <string name="runInBackground">Kör i bakgrunden</string>
-    <string name="runInBackgroundDesc">Omedelbar leverans medan appen är i bakgrunden. Behövs bara för konton i läget Omedelbart.\n\nUtan detta fryser Android appen i bakgrunden, och e-post kommer bara vid den schemalagda kontrollen — ungefär var 15:e minut.\n\nEn rad ”Körs i bakgrunden” visas i aviseringspanelen — du kan dölja den utan att leveransen påverkas.</string>
     <string name="syncConflicts">Synkroniseringskonflikter</string>
     <string name="syncConflictsDesc">När ett meddelande har ändrats både på den här enheten och på servern</string>
     <string name="allAttachments">Alla bilagor från e-post</string>
@@ -1224,8 +1223,6 @@
     <string name="serverHostLbl">Serveradress</string>
     <string name="serverSettingsSaved">Inställningarna sparades – ansluter igen</string>
     <string name="serverViaProvider">Hanteras av leverantören ({name}) – inget att ändra</string>
-    <string name="autoSyncAll">Automatisk synkronisering</string>
-    <string name="autoSyncAllDesc">Hur ofta e-post kontrolleras ställs in för varje konto</string>
     <string name="serverCert">Servercertifikat</string>
     <string name="serverCertSystem">Kontrolleras av systemet och betrodda certifikatutfärdare</string>
     <string name="serverCertPinned">Godkänd manuellt via fingeravtryck ({n})</string>
@@ -2504,7 +2501,6 @@
     <string name="focusModeHint">Utanför de valda tiderna kommer inga e-postaviseringar. Runt varje tidpunkt (±15 minuter) kommer en sammanfattning: hur många meddelanden som kom medan det var tyst, och från vilka.\n\nMeddelanden från VIP-personer, med VIP-ord i ämnet och från en ”Avisera alltid”-regel aviseras direkt.\n\nSjälva e-posten kommer som vanligt – bara aviseringarna ändras. Under tysta timmar väntar sammanfattningen tills de är slut.</string>
     <string name="notifySectionImportant">Viktig e-post</string>
     <string name="sectionNotifyBg">Aviseringar och bakgrund</string>
-    <string name="runInBackgroundShort">För konton med ”Omedelbart” och ”Enligt schema”</string>
     <string name="iosBackgroundShort">iPhone kontrollerar e-post själv, vanligtvis var 15–60:e minut</string>
     <string name="bgNotifHideShort">Ta bort raden från aviseringspanelen — leveransen påverkas inte</string>
     <string name="pinLockDesc">En kod när appen öppnas; fingeravtryck fungerar också</string>
@@ -3105,27 +3101,6 @@
     <string name="folderNotifyAll">Aviseringar: alla mappar</string>
     <string name="folderNotifyNone">Aviseringar: inga mappar</string>
     <string name="peekControlOff">Sluta bevaka</string>
-    <string name="pushWakeTitle">E-postkontroll i bakgrunden (iPhone)</string>
-    <string name="pushWakeSwitch">Kontrollera e-post vid serversignal</string>
-    <string name="pushWakeDesc">Appen väcks oftare i bakgrunden. Servern känner bara till aviseringstoken – inga adresser, inga meddelanden.</string>
-    <string name="pushWakeHelp">iOS bestämmer själv när en app ska väckas i bakgrunden – ibland en gång i timmen eller mer sällan. Utvecklarens server (ogneliss.ru/push) skickar en tom ”kolla e-posten”-signal via Apple med det valda intervallet, och appen kontrollerar dina postlådor själv, från den här enheten. Bara den här installationens aviseringstoken skickas till servern – inga adresser, lösenord eller meddelanden. Så länge iOS bara accepterar tysta signaler släpper det igenom högst 2–3 per timme (alltså högst var 20:e minut) och väcker inte en app som har stängts genom att svepa bort den. Mer information finns i integritetspolicyn, avsnitt 6.2.</string>
-    <string name="pushWakeEvery">Var {n} min</string>
-    <string name="pushWakeStatusOk">Registrerad {when}</string>
-    <string name="pushWakeStatusLast">Senaste signal: {when}</string>
-    <string name="pushWakeStatusNone">Inte registrerad än</string>
-    <string name="pushWakeStatusError">Misslyckades: {e}</string>
-    <string name="pushWakeTitleAndroid">E-postkontroll i bakgrunden</string>
-    <string name="pushWakeHelpAndroid">Android bestämmer själv när en app i bakgrunden får köras: i djupviloläge skjuter den upp bakgrundskontroller, och från Android 15 får bakgrundssynkronisering högst 6 timmar per dygn. Utvecklarens server (ogneliss.ru/push) skickar med valt intervall en tom signal ”kolla e-post” via Google (Firebase Cloud Messaging), och appen kontrollerar själv dina brevlådor från den här enheten. Bara den här installationens aviseringstoken skickas till servern — inga adresser, lösenord eller meddelanden. I djupviloläge kan Android leverera signalen senare, i nästa underhållsfönster. Utan Google-tjänster — via en UnifiedPush-app (till exempel ntfy). Detaljer finns i integritetspolicyn, avsnitt 6.2.</string>
-    <string name="pushWakeVia">Hur signalerna kommer fram</string>
-    <string name="bgDeliveryAuto">Allt här ställs in automatiskt. Appen i bakgrunden väcks av en signal via Googles tjänster om telefonen har dem, annars via en UnifiedPush-app (till exempel ntfy); utan dem hämtas e-post enligt schema. ”{bg}” slås på av sig självt för brevlådor med ”{instant}” eller ”{scheduled}”. Ändra något här bara om aviseringar om ny e-post kommer sent.</string>
-    <string name="bgDeliveryAutoShort">Väljs automatiskt: Google, UnifiedPush eller enligt schema</string>
-    <string name="pushWakeViaHelp">Via Google (Firebase Cloud Messaging) på telefoner med Google Play-tjänster. Utan dem via en UnifiedPush-distributörsapp (till exempel ntfy): den håller sin egen anslutning och vidarebefordrar signalen ”kolla e-post”. Signalen är krypterad med den här installationens nyckel och innehåller inga adresser eller meddelanden. Detaljer: integritetspolicyn, avsnitt 6.2.</string>
-    <string name="pushWakeViaGoogle">Via Google</string>
-    <string name="pushWakeViaGoogleDesc">Kräver Google Play-tjänster</string>
-    <string name="pushWakeViaUp">Via {app}</string>
-    <string name="pushWakeViaUpDesc">UnifiedPush — utan Google-tjänster</string>
-    <string name="pushWakeNoDistributor">Utan Google-tjänster — via UnifiedPush</string>
-    <string name="pushWakeNoDistributorDesc">Installera en UnifiedPush-distributörsapp, till exempel ntfy (F-Droid, Google Play), och tryck sedan på ”Uppdatera”.</string>
     <string name="mailCheckKindSignal">signal från servern</string>
     <string name="specialArchiveFolder">Arkivmapp</string>
     <string name="specialJunkFolder">Skräppostmapp</string>
@@ -3336,7 +3311,7 @@
     <string name="faq_tasks_3_a">Tryck länge på anteckningen: redigera, skicka med e-post, dela, kopiera eller ta bort.</string>
     <string name="faq_notify_title">Aviseringar och bakgrund</string>
     <string name="faq_notify_1_q">Varför kommer aviseringar sent på iPhone?</string>
-    <string name="faq_notify_1_a">Medan appen är öppen kommer e-post direkt. När den ligger i bakgrunden bestämmer iOS själv när den ska väckas: oftare om du använder appen varje dag, mer sällan i Lågeffektläge eller när batteriet är lågt. För att den ska väckas oftare, låt E-postkontroll i bakgrunden (iPhone) vara på under Inställningar → Synkronisering och bakgrund: Utvecklarens server skickar en tom ”kolla din e-post”-signal via Apple med det intervall du väljer, och appen kontrollerar dina postlådor själv, från den här enheten. Bara aviseringstoken skickas till servern. Stäng inte appen genom att svepa bort den i appväljaren: Efter det väcker iOS den varken av sig själv eller med en signal förrän du öppnar appen igen. Kontrollera att Bakgrundsuppdatering är på för Ogneliss Mail i iOS-inställningarna.</string>
+    <string name="faq_notify_1_a">Medan appen är öppen kommer e-post direkt. När den ligger i bakgrunden bestämmer iOS själv när den ska väckas: oftare om du använder appen varje dag, mer sällan i Lågeffektläge eller när batteriet är lågt. För att den ska väckas oftare skickar utvecklarens server en tom ”kolla din e-post”-signal via Apple var 15:e minut (om inte alla postlådor är inställda på Endast manuellt), och appen kontrollerar dina postlådor själv, från den här enheten. Bara aviseringstoken skickas till servern. Stäng inte appen genom att svepa bort den i appväljaren: Efter det väcker iOS den varken av sig själv eller med en signal förrän du öppnar appen igen. Kontrollera att Bakgrundsuppdatering är på för Ogneliss Mail i iOS-inställningarna.</string>
     <string name="faq_notify_2_q">Hur stänger jag av aviseringar för en mapp?</string>
     <string name="faq_notify_2_a">Inställningar → konto → Mappsynkronisering: Klockan bredvid mappens reglage slår på eller av aviseringar om nya meddelanden i den (med undermappar), och mappen synkroniseras fortfarande. Menyn ⋮ har Aviseringar: alla mappar och Aviseringar: inga mappar. Det kommer aldrig aviseringar för Skickat, Utkast, Borttagna objekt eller Skräppost.</string>
     <string name="faq_notify_3_q">Varför kommer aviseringar sent på Android?</string>
@@ -4602,5 +4577,4 @@
     <string name="certsDataSection">Certifikat och dataskydd</string>
     <string name="logResetSection">Logg och återställning</string>
     <string name="uiAnimationsHint">På vissa telefoner kan animationer hacka — stäng i så fall av dem. Avsändarens bild flyger inte in i det öppnade mejlet. Även utan detta reglage byts skärmar och avsnitt på samma sätt — de glider in från sidan, som ett mejl. ”Minska rörelse” och systeminställningen ”Ta bort animationer” stänger också av dessa animationer.</string>
-    <string name="autoSyncAllOff">Av: ny e-post kommer bara när appen är öppen</string>
 </resources>

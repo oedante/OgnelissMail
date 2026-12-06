@@ -833,7 +833,7 @@ class BackgroundService {
     Future<void> work() async {
       await _ref.read(connectivityServiceProvider.notifier).refresh();
       // Android: push мог умереть, пока сеть была закрыта или процесс стоял.
-      if (!ios && _ref.read(settingsProvider).syncIntervalMinutes >= 0) {
+      if (!ios) {
         try {
           await _ref
               .read(imapPushServiceProvider)
@@ -926,9 +926,7 @@ class BackgroundService {
         } catch (e) {
           AppLogger.warning('Пульс: push — $e');
         }
-        if (_ref.read(settingsProvider).syncIntervalMinutes >= 0) {
-          await _foregroundSync(respectInterval: true);
-        }
+        await _foregroundSync(respectInterval: true);
       });
 
   /// Сворачивание (iPhone): заявки на пробуждение — заново от момента
@@ -941,7 +939,6 @@ class BackgroundService {
     // следующего открытия.
     unawaited(FinishInBackground.onPaused());
     if (kIsWeb || !Platform.isIOS) return;
-    if (_ref.read(settingsProvider).syncIntervalMinutes < 0) return;
     unawaited(() async {
       try {
         await Workmanager().registerPeriodicTask(
@@ -982,7 +979,6 @@ class BackgroundService {
     // На экране — то, что в базе сейчас, в том числе записанное фоновой
     // задачей, пока приложение было свёрнуто (08.11.2026).
     refreshFromDatabase('возврат в приложение');
-    if (_ref.read(settingsProvider).syncIntervalMinutes < 0) return;
     try {
       await _ref.read(imapPushServiceProvider).ensureAlive(poke: true, reason: 'возврат в приложение');
     } catch (e) {
@@ -996,9 +992,6 @@ class BackgroundService {
   /// Дополняет WorkManager/BGTask (которые работают, когда приложение свёрнуто).
   void _startForegroundSyncTimer() {
     _foregroundSyncTimer?.cancel();
-    final settings = _ref.read(settingsProvider);
-    // -1 = «Никогда»: периодический таймер не запускаем вовсе.
-    if (settings.syncIntervalMinutes < 0) return;
     // Тикаем раз в 5 минут: у каждого аккаунта свой интервал (5/15/30/60),
     // а лишние аккаунты отсеивает syncAll(respectInterval: true). В режиме
     // push раньше тик был раз в 15 минут — теперь на каждом тике ещё и
@@ -1057,29 +1050,6 @@ class BackgroundService {
     // При возврате в приложение — свежая почта всех аккаунтов, кроме тех,
     // что настроены «только вручную» или «только по Wi‑Fi» без Wi‑Fi.
     await _foregroundSync(respectInterval: false);
-  }
-
-  /// Применить смену интервала синхронизации: перезапустить foreground-таймер и
-  /// перерегистрировать периодическую задачу WorkManager под новый интервал
-  /// (0 = только вручную/по push → снять задачу).
-  Future<void> applySyncInterval() async {
-    _startForegroundSyncTimer(); // перечитывает интервал, cancel + restart
-    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
-    await _registerPeriodic();
-
-    // Режим «Никогда» (-1) выключает и push (IMAP IDLE / EAS Ping); во всех
-    // остальных режимах push поддерживается включённым. start() идемпотентен
-    // (пропускает аккаунты, для которых подписка уже есть).
-    try {
-      final push = _ref.read(imapPushServiceProvider);
-      if (_ref.read(settingsProvider).syncIntervalMinutes < 0) {
-        await push.stopAll();
-      } else {
-        await push.start();
-      }
-    } catch (e) {
-      AppLogger.warning('applySyncInterval push: $e');
-    }
   }
 
   /// Будильник фоновой проверки (Android, 2.3.2; BackgroundAlarm): записать

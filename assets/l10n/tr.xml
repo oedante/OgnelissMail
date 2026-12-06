@@ -607,7 +607,6 @@
     <string name="autoPush">Otomatik (Push)</string>
     <string name="never">Hiçbir zaman</string>
     <string name="runInBackground">Arka planda çalış</string>
-    <string name="runInBackgroundDesc">Uygulama arka plandayken anında teslimat. Yalnızca Anında modundaki hesaplar için gereklidir.\n\nBu olmadan Android uygulamayı arka planda dondurur ve e-postalar yalnızca zamanlanmış denetimde, yaklaşık 15 dakikada bir gelir.\n\nBildirim panelinde “Arka planda çalışıyor” satırı görünür — teslimatı etkilemeden gizleyebilirsiniz.</string>
     <string name="syncConflicts">Senkronizasyon çakışmaları</string>
     <string name="syncConflictsDesc">Bir ileti hem bu cihazda hem de sunucuda değiştirildiğinde</string>
     <string name="allAttachments">E-postaların tüm ekleri</string>
@@ -1224,8 +1223,6 @@
     <string name="serverHostLbl">Sunucu adresi</string>
     <string name="serverSettingsSaved">Ayarlar kaydedildi — yeniden bağlanılıyor</string>
     <string name="serverViaProvider">Sağlayıcı ({name}) tarafından yönetiliyor — değiştirmeniz gerekmez</string>
-    <string name="autoSyncAll">Otomatik senkronizasyon</string>
-    <string name="autoSyncAllDesc">E-postanın ne sıklıkla denetleneceği her hesabın ayarlarında belirlenir</string>
     <string name="serverCert">Sunucu sertifikası</string>
     <string name="serverCertSystem">Sistem ve güvenilen sertifika yetkilileri tarafından denetlenir</string>
     <string name="serverCertPinned">Parmak izine göre elle kabul edildi ({n})</string>
@@ -2498,7 +2495,6 @@
     <string name="focusModeHint">Seçilen saatlerin dışında posta bildirimi gelmez. Her saatin çevresinde (±15 dakika) tek bir özet gelir: sessizken kaç ileti geldiği ve kimden geldiği.\n\nVIP\'lerden gelen, konusunda VIP sözcükleri bulunan ve “Her zaman bildir” kuralına uyan iletiler hemen bildirilir.\n\nPostanın kendisi her zamanki gibi gelir — yalnızca bildirimler değişir. Sessiz saatlerde özet, bu saatler bitene kadar bekler.</string>
     <string name="notifySectionImportant">Önemli postalar</string>
     <string name="sectionNotifyBg">Bildirimler ve arka plan</string>
-    <string name="runInBackgroundShort">«Anında» ve «Programa göre» hesaplar için</string>
     <string name="iosBackgroundShort">iPhone postayı kendi başına kontrol eder, genellikle 15–60 dakikada bir</string>
     <string name="bgNotifHideShort">Satırı bildirim panelinden kaldırır — teslimat etkilenmez</string>
     <string name="pinLockDesc">Uygulamayı açarken kod; parmak izi de kullanılabilir</string>
@@ -3099,27 +3095,6 @@
     <string name="folderNotifyAll">Bildirimler: tüm klasörler</string>
     <string name="folderNotifyNone">Bildirimler: hiçbir klasör</string>
     <string name="peekControlOff">Takibi bırak</string>
-    <string name="pushWakeTitle">Arka planda posta denetimi (iPhone)</string>
-    <string name="pushWakeSwitch">E-postaları sunucu sinyaliyle kontrol et</string>
-    <string name="pushWakeDesc">Uygulama arka planda daha sık uyanır. Sunucu yalnızca bildirim belirtecini bilir; adresleri ve iletileri bilmez.</string>
-    <string name="pushWakeHelp">iOS, bir uygulamayı arka planda ne zaman uyandıracağına kendisi karar verir: bazen saatte bir kez ya da daha seyrek. Geliştiricinin sunucusu (ogneliss.ru/push), seçilen aralıkla Apple üzerinden boş bir “postanı kontrol et” sinyali gönderir ve uygulama posta kutularınızı bu cihazdan kendisi kontrol eder. Sunucuya yalnızca bu kurulumun bildirim belirteci gönderilir; adresler, şifreler veya iletiler gönderilmez. iOS yalnızca sessiz sinyalleri kabul ettiği sürece saatte en fazla 2–3 sinyale izin verir (yani en fazla her 20 dakikada bir) ve kaydırılarak kapatılmış bir uygulamayı uyandırmaz. Ayrıntılar Gizlilik Politikası\'nın 6.2 bölümündedir.</string>
-    <string name="pushWakeEvery">Her {n} dk</string>
-    <string name="pushWakeStatusOk">Kayıt tarihi: {when}</string>
-    <string name="pushWakeStatusLast">Son sinyal: {when}</string>
-    <string name="pushWakeStatusNone">Henüz kayıtlı değil</string>
-    <string name="pushWakeStatusError">Hata: {e}</string>
-    <string name="pushWakeTitleAndroid">Arka planda posta denetimi</string>
-    <string name="pushWakeHelpAndroid">Android, arka plandaki bir uygulamanın ne zaman çalışabileceğine kendisi karar verir: derin uykuda arka plan denetimlerini erteler ve Android 15’ten beri arka plan eşitlemesine günde en fazla 6 saat verilir. Geliştiricinin sunucusu (ogneliss.ru/push) seçilen aralıkla Google (Firebase Cloud Messaging) üzerinden boş bir «postayı denetle» sinyali gönderir ve uygulama posta kutularınızı bu cihazdan kendisi denetler. Sunucuya yalnızca bu kurulumun bildirim belirteci gönderilir — adres, parola veya ileti gönderilmez. Derin uykuda Android sinyali daha sonra, bir sonraki bakım aralığında iletebilir. Google hizmetleri yoksa sinyal bir UnifiedPush uygulaması (örneğin ntfy) üzerinden gelir. Ayrıntılar Gizlilik Politikası’nın 6.2 bölümündedir.</string>
-    <string name="pushWakeVia">Sinyaller nasıl gelir</string>
-    <string name="bgDeliveryAuto">Buradaki her şey otomatik ayarlanır. Arka plandaki uygulama, telefonda varsa Google hizmetleri üzerinden, yoksa bir UnifiedPush uygulaması (ör. ntfy) üzerinden gelen bir sinyalle uyandırılır; ikisi de yoksa e-posta bir zamanlamaya göre denetlenir. “{bg}”, “{instant}” veya “{scheduled}” ayarlı posta kutuları için kendiliğinden açılır. Burada yalnızca yeni e-posta bildirimleri geç geliyorsa bir şey değiştirin.</string>
-    <string name="bgDeliveryAutoShort">Otomatik seçilir: Google, UnifiedPush veya zamanlamaya göre</string>
-    <string name="pushWakeViaHelp">Google Play hizmetleri olan telefonlarda Google (Firebase Cloud Messaging) üzerinden. Bunlar yoksa bir UnifiedPush dağıtıcı uygulaması (örneğin ntfy) üzerinden: kendi bağlantısını sürdürür ve “postayı denetle” sinyalini iletir. Sinyal bu kurulumun anahtarıyla şifrelenir; adres veya ileti içermez. Ayrıntılar: Gizlilik Politikası, bölüm 6.2.</string>
-    <string name="pushWakeViaGoogle">Google üzerinden</string>
-    <string name="pushWakeViaGoogleDesc">Google Play hizmetleri gerekir</string>
-    <string name="pushWakeViaUp">{app} üzerinden</string>
-    <string name="pushWakeViaUpDesc">UnifiedPush — Google hizmetleri olmadan</string>
-    <string name="pushWakeNoDistributor">Google hizmetleri olmadan — UnifiedPush üzerinden</string>
-    <string name="pushWakeNoDistributorDesc">Bir UnifiedPush dağıtıcı uygulaması, örneğin ntfy (F-Droid, Google Play) yükleyin, ardından “Yenile” düğmesine dokunun.</string>
     <string name="mailCheckKindSignal">sunucu sinyali</string>
     <string name="specialArchiveFolder">Arşiv klasörü</string>
     <string name="specialJunkFolder">Gereksiz e-posta klasörü</string>
@@ -3330,7 +3305,7 @@
     <string name="faq_tasks_3_a">Nota uzun basın: düzenleyin, e-postayla gönderin, paylaşın, kopyalayın veya silin.</string>
     <string name="faq_notify_title">Bildirimler ve arka plan</string>
     <string name="faq_notify_1_q">iPhone\'da bildirimler neden geç geliyor?</string>
-    <string name="faq_notify_1_a">Uygulama açıkken posta hemen gelir. Arka plandayken iOS uygulamayı ne zaman uyandıracağına kendisi karar verir: uygulamayı her gün kullanıyorsanız daha sık, Düşük Güç Modu\'nda veya pil azken daha seyrek. Daha sık uyanmasını sağlamak için Ayarlar → Senkronizasyon ve arka plan bölümünde Arka planda posta denetimi (iPhone) seçeneğini açık tutun: geliştiricinin sunucusu, seçtiğiniz aralıkla Apple üzerinden boş bir “postanızı denetleyin” sinyali gönderir ve uygulama posta kutularınızı bu cihazdan kendisi denetler; sunucuya yalnızca bildirim belirteci gönderilir. Uygulamayı uygulama değiştiriciden kaydırarak kapatmayın: bundan sonra iOS uygulamayı siz yeniden açana kadar ne kendiliğinden ne de sinyalle uyandırır. iOS Ayarları\'nda Ogneliss Mail için Arka Planda Uygulama Yenileme\'nin açık olduğundan emin olun.</string>
+    <string name="faq_notify_1_a">Uygulama açıkken posta hemen gelir. Arka plandayken iOS uygulamayı ne zaman uyandıracağına kendisi karar verir: uygulamayı her gün kullanıyorsanız daha sık, Düşük Güç Modu\'nda veya pil azken daha seyrek. Daha sık uyanması için geliştiricinin sunucusu Apple üzerinden 15 dakikada bir boş bir “postanızı denetleyin” sinyali gönderir (tüm posta kutuları Yalnızca elle olarak ayarlı değilse) ve uygulama posta kutularınızı bu cihazdan kendisi denetler; sunucuya yalnızca bildirim belirteci gönderilir. Uygulamayı uygulama değiştiriciden kaydırarak kapatmayın: bundan sonra iOS uygulamayı siz yeniden açana kadar ne kendiliğinden ne de sinyalle uyandırır. iOS Ayarları\'nda Ogneliss Mail için Arka Planda Uygulama Yenileme\'nin açık olduğundan emin olun.</string>
     <string name="faq_notify_2_q">Tek bir klasör için bildirimleri nasıl kapatırım?</string>
     <string name="faq_notify_2_a">Ayarlar → hesap → Klasör senkronizasyonu: bir klasörün anahtarının yanındaki zil, o klasördeki yeni iletilerin bildirimlerini (alt klasörlerle birlikte) açar veya kapatır; klasör senkronize olmaya devam eder. ⋮ menüsünde Bildirimler: tüm klasörler ve Bildirimler: hiçbir klasör seçenekleri bulunur. Gönderilenler, Taslaklar, Silinmiş öğeler veya Gereksiz e-posta için hiçbir zaman bildirim gelmez.</string>
     <string name="faq_notify_3_q">Android\'de bildirimler neden hemen gelmiyor?</string>
@@ -4596,5 +4571,4 @@
     <string name="certsDataSection">Sertifikalar ve veri koruması</string>
     <string name="logResetSection">Günlük ve sıfırlama</string>
     <string name="uiAnimationsHint">Bazı telefonlarda animasyonlar takılabilir — bu durumda kapatın. Gönderenin fotoğrafı açılan e-postaya uçmaz. Bu anahtar olmadan da ekranlar ve bölümler aynı şekilde değişir — bir e-posta gibi yandan kayarak. «Hareketi azalt» ve sistemdeki «Animasyonları kaldır» ayarı bu animasyonları da kapatır.</string>
-    <string name="autoSyncAllOff">Kapalı: yeni e-postalar yalnızca uygulama açıkken gelir</string>
 </resources>

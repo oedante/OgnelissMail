@@ -23,7 +23,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/sync/mail_freshness.dart';
 import '../../../services/sync/push_health.dart';
 import '../../../widgets/common/sync_progress_indicator.dart';
-import '../../settings/providers/settings_provider.dart';
 import '../providers/mail_providers.dart' show lastSyncAtProvider;
 
 class MailFreshnessLine extends ConsumerStatefulWidget {
@@ -113,8 +112,8 @@ class _MailFreshnessLineState extends ConsumerState<MailFreshnessLine> with Widg
     ];
     final online = ref.watch(connectivityServiceProvider).isConnected;
     final syncing = ref.watch(syncStatusProvider) == SyncStatus.syncing;
-    final autoSync = ref.watch(settingsProvider.select((s) => s.syncIntervalMinutes >= 0));
-    final f = MailFreshness.of(boxes, now: now, pushAlive: pushLastAlive, autoSync: autoSync);
+    // Общего «Никогда» нет с 06.12.2026: ящики «Вручную» не в счёт сами.
+    final f = MailFreshness.of(boxes, now: now, pushAlive: pushLastAlive);
     final at = f.at;
 
     final String text;

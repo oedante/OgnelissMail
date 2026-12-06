@@ -607,7 +607,6 @@
     <string name="autoPush">Automat (Push)</string>
     <string name="never">Niciodată</string>
     <string name="runInBackground">Rulează în fundal</string>
-    <string name="runInBackgroundDesc">Livrare instantanee cât timp aplicația este în fundal. Necesar doar pentru conturile în modul Instantaneu.\n\nFără aceasta, Android îngheață aplicația în fundal, iar mesajele ajung doar la verificarea programată — cam o dată la 15 minute.\n\nÎn bara de notificări apare un rând „Rulează în fundal” — îl poți ascunde fără să afectezi livrarea.</string>
     <string name="syncConflicts">Conflicte de sincronizare</string>
     <string name="syncConflictsDesc">Când un mesaj a fost modificat atât pe acest dispozitiv, cât și pe server</string>
     <string name="allAttachments">Toate atașamentele din mesaje</string>
@@ -1224,8 +1223,6 @@
     <string name="serverHostLbl">Adresa serverului</string>
     <string name="serverSettingsSaved">Setări salvate – se reconectează</string>
     <string name="serverViaProvider">Gestionat de furnizor ({name}) – nu e nevoie de modificări</string>
-    <string name="autoSyncAll">Sincronizare automată</string>
-    <string name="autoSyncAllDesc">Frecvența verificării e-mailului se setează pentru fiecare cont</string>
     <string name="serverCert">Certificatul serverului</string>
     <string name="serverCertSystem">Verificat de sistem și de autoritățile de certificare de încredere</string>
     <string name="serverCertPinned">Acceptat manual după amprentă ({n})</string>
@@ -2522,7 +2519,6 @@
     <string name="focusModeHint">În afara intervalelor alese nu primești notificări de e-mail. În jurul fiecărui interval (±15 minute) sosește un singur rezumat: câte mesaje au venit cât timp a fost liniște și de la cine.\n\nMesajele de la expeditori VIP, cele cu cuvinte VIP în subiect și cele care se potrivesc unei reguli „Notifică întotdeauna” sunt notificate imediat.\n\nE-mailul în sine sosește ca de obicei — se schimbă doar notificările. În orele de liniște, rezumatul așteaptă până se termină.</string>
     <string name="notifySectionImportant">E-mail important</string>
     <string name="sectionNotifyBg">Notificări și fundal</string>
-    <string name="runInBackgroundShort">Pentru conturile cu modul Instantaneu și Conform programului</string>
     <string name="iosBackgroundShort">iPhone-ul verifică singur e-mailul, de obicei la fiecare 15–60 de minute</string>
     <string name="bgNotifHideShort">Elimină rândul din panoul de notificări — livrarea nu este afectată</string>
     <string name="pinLockDesc">Un cod la deschiderea aplicației; funcționează și amprenta</string>
@@ -3124,27 +3120,6 @@
     <string name="folderNotifyAll">Notificări: toate dosarele</string>
     <string name="folderNotifyNone">Notificări: niciun dosar</string>
     <string name="peekControlOff">Nu mai urmări</string>
-    <string name="pushWakeTitle">Verificare e-mail în fundal (iPhone)</string>
-    <string name="pushWakeSwitch">Verifică e-mailul la semnalul serverului</string>
-    <string name="pushWakeDesc">Aplicația se trezește mai des în fundal. Serverul cunoaște doar tokenul de notificare — fără adrese, fără mesaje.</string>
-    <string name="pushWakeHelp">iOS decide singur când trezește o aplicație în fundal — uneori o dată pe oră sau mai rar. Serverul dezvoltatorului (ogneliss.ru/push) trimite prin Apple, la intervalul ales, un semnal gol „verifică e-mailul”, iar aplicația își verifică singură cutiile poștale, de pe acest dispozitiv. Pe server se trimite doar tokenul de notificări al acestei instalări — fără adrese, parole sau mesaje. Cât timp iOS acceptă doar semnale silențioase, lasă să treacă cel mult 2–3 pe oră (adică cel mult o dată la 20 de minute) și nu trezește o aplicație închisă prin glisare. Detalii găsești în Politica de confidențialitate, secțiunea 6.2.</string>
-    <string name="pushWakeEvery">La fiecare {n} min</string>
-    <string name="pushWakeStatusOk">Înregistrat {when}</string>
-    <string name="pushWakeStatusLast">Ultimul semnal: {when}</string>
-    <string name="pushWakeStatusNone">Încă neînregistrat</string>
-    <string name="pushWakeStatusError">Eșec: {e}</string>
-    <string name="pushWakeTitleAndroid">Verificare e-mail în fundal</string>
-    <string name="pushWakeHelpAndroid">Android decide singur când poate rula o aplicație în fundal: în somn profund amână verificările în fundal, iar de la Android 15 sincronizarea în fundal primește cel mult 6 ore pe zi. Serverul dezvoltatorului (ogneliss.ru/push) trimite prin Google (Firebase Cloud Messaging), la intervalul ales, un semnal gol „verifică e-mailul”, iar aplicația verifică singură căsuțele, de pe acest dispozitiv. Către server se trimite doar tokenul de notificare al acestei instalări — fără adrese, parole sau mesaje. În somn profund, Android poate livra semnalul mai târziu, în următoarea fereastră de întreținere. Fără serviciile Google — printr-o aplicație UnifiedPush (de exemplu, ntfy). Detalii în Politica de confidențialitate, secțiunea 6.2.</string>
-    <string name="pushWakeVia">Cum sosesc semnalele</string>
-    <string name="bgDeliveryAuto">Totul aici se setează singur. Aplicația din fundal este trezită de un semnal prin serviciile Google, dacă telefonul le are, altfel printr-o aplicație UnifiedPush (de exemplu, ntfy); fără ele, e-mailul este verificat după un program. „{bg}” se activează singur pentru căsuțele cu „{instant}” sau „{scheduled}”. Modificați ceva aici doar dacă notificările despre mesaje noi întârzie.</string>
-    <string name="bgDeliveryAutoShort">Ales automat: Google, UnifiedPush sau după program</string>
-    <string name="pushWakeViaHelp">Prin Google (Firebase Cloud Messaging), pe telefoanele cu serviciile Google Play. Fără acestea, printr-o aplicație distribuitor UnifiedPush (de exemplu, ntfy): ea își menține propria conexiune și transmite semnalul „verifică e-mailul”. Semnalul este criptat cu cheia acestei instalări și nu conține adrese sau mesaje. Detalii: Politica de confidențialitate, secțiunea 6.2.</string>
-    <string name="pushWakeViaGoogle">Prin Google</string>
-    <string name="pushWakeViaGoogleDesc">Necesită serviciile Google Play</string>
-    <string name="pushWakeViaUp">Prin {app}</string>
-    <string name="pushWakeViaUpDesc">UnifiedPush — fără serviciile Google</string>
-    <string name="pushWakeNoDistributor">Fără serviciile Google — prin UnifiedPush</string>
-    <string name="pushWakeNoDistributorDesc">Instalează o aplicație distribuitor UnifiedPush, de exemplu ntfy (F-Droid, Google Play), apoi atinge „Actualizează”.</string>
     <string name="mailCheckKindSignal">semnal de la server</string>
     <string name="specialArchiveFolder">Dosar de arhivă</string>
     <string name="specialJunkFolder">Dosar spam</string>
@@ -3355,7 +3330,7 @@
     <string name="faq_tasks_3_a">Ține apăsată nota: editează, trimite prin e-mail, distribuie, copiază sau șterge.</string>
     <string name="faq_notify_title">Notificări și fundal</string>
     <string name="faq_notify_1_q">De ce sosesc notificările cu întârziere pe iPhone?</string>
-    <string name="faq_notify_1_a">Cât timp aplicația este deschisă, mesajele sosesc imediat. Când este în fundal, iOS decide singur când o activează: mai des dacă folosești aplicația zilnic, mai rar în modul de consum redus sau când bateria este slabă. Pentru ca aplicația să se activeze mai des, păstrează activat Semnalele de la server (iPhone) în Setări → Sincronizare și fundal: serverul dezvoltatorului trimite, prin Apple, la intervalul ales, un semnal gol „verifică poșta”, iar aplicația își verifică singură cutiile poștale, de pe acest dispozitiv; pe server este trimis doar tokenul de notificare. Nu închide aplicația glisând-o din comutatorul de aplicații: după aceea iOS nu o mai activează nici singur, nici printr-un semnal, până nu deschizi din nou aplicația. Asigură-te că Reîmprospătarea aplicațiilor în fundal este activată pentru Ogneliss Mail în Setările iOS.</string>
+    <string name="faq_notify_1_a">Cât timp aplicația este deschisă, mesajele sosesc imediat. Când este în fundal, iOS decide singur când o activează: mai des dacă folosești aplicația zilnic, mai rar în modul de consum redus sau când bateria este slabă. Pentru ca aplicația să se activeze mai des, serverul dezvoltatorului trimite prin Apple, la fiecare 15 minute, un semnal gol „verifică poșta” (cu excepția cazului în care toate cutiile poștale sunt pe „Doar manual”), iar aplicația își verifică singură cutiile poștale, de pe acest dispozitiv; pe server este trimis doar tokenul de notificare. Nu închide aplicația glisând-o din comutatorul de aplicații: după aceea iOS nu o mai activează nici singur, nici printr-un semnal, până nu deschizi din nou aplicația. Asigură-te că Reîmprospătarea aplicațiilor în fundal este activată pentru Ogneliss Mail în Setările iOS.</string>
     <string name="faq_notify_2_q">Cum dezactivez notificările pentru un singur dosar?</string>
     <string name="faq_notify_2_a">Setări → cont → Sincronizare dosare: clopoțelul de lângă comutatorul unui dosar activează sau dezactivează notificările despre mesajele noi din el (împreună cu subdosarele), iar dosarul rămâne sincronizat. Meniul ⋮ conține Notificări: toate dosarele și Notificări: niciun dosar. Nu există niciodată notificări pentru Trimise, Ciorne, Elemente șterse sau Mesaje nedorite.</string>
     <string name="faq_notify_3_q">De ce sosesc notificările cu întârziere pe Android?</string>
@@ -4629,5 +4604,4 @@
     <string name="certsDataSection">Certificate și protecția datelor</string>
     <string name="logResetSection">Jurnal și resetare</string>
     <string name="uiAnimationsHint">Pe unele telefoane animațiile pot sacada — atunci dezactivați-le. Fotografia expeditorului nu zboară în e-mailul deschis. Și fără acest comutator, ecranele și secțiunile se schimbă la fel — glisând din lateral, ca un e-mail. „Redu mișcarea” și setarea de sistem „Elimină animațiile” dezactivează și aceste animații.</string>
-    <string name="autoSyncAllOff">Dezactivată: e-mailurile noi sosesc doar cu aplicația deschisă</string>
 </resources>

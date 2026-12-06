@@ -607,7 +607,6 @@
     <string name="autoPush">Automatycznie (Push)</string>
     <string name="never">Nigdy</string>
     <string name="runInBackground">Działaj w tle</string>
-    <string name="runInBackgroundDesc">Natychmiastowe dostarczanie, gdy aplikacja działa w tle. Potrzebne tylko dla kont w trybie natychmiastowym.\n\nBez tego Android zamraża aplikację w tle, a poczta przychodzi tylko podczas zaplanowanego sprawdzania — mniej więcej co 15 minut.\n\nW obszarze powiadomień pojawia się wiersz „Działa w tle” — możesz go ukryć bez wpływu na dostarczanie.</string>
     <string name="syncConflicts">Konflikty synchronizacji</string>
     <string name="syncConflictsDesc">Gdy wiadomość została zmieniona zarówno na tym urządzeniu, jak i na serwerze</string>
     <string name="allAttachments">Wszystkie załączniki z wiadomości</string>
@@ -1224,8 +1223,6 @@
     <string name="serverHostLbl">Adres serwera</string>
     <string name="serverSettingsSaved">Ustawienia zapisane — trwa ponowne łączenie</string>
     <string name="serverViaProvider">Zarządza dostawca ({name}) — nic nie trzeba zmieniać</string>
-    <string name="autoSyncAll">Automatyczna synchronizacja</string>
-    <string name="autoSyncAllDesc">Częstotliwość sprawdzania poczty ustawia się w każdym koncie</string>
     <string name="serverCert">Certyfikat serwera</string>
     <string name="serverCertSystem">Sprawdzany przez system i zaufane urzędy certyfikacji</string>
     <string name="serverCertPinned">Zaakceptowany ręcznie według odcisku ({n})</string>
@@ -2540,7 +2537,6 @@
     <string name="focusModeHint">Poza wybranymi godzinami nie ma powiadomień o poczcie. Wokół każdej godziny (±15 minut) przychodzi jedno podsumowanie: ile wiadomości dotarło w czasie ciszy i od kogo.\n\nWiadomości od nadawców VIP, ze słowami VIP w temacie i zgodne z regułą „Zawsze powiadamiaj” powiadamiają od razu.\n\nSama poczta przychodzi jak zwykle — zmieniają się tylko powiadomienia. W godzinach ciszy podsumowanie czeka do ich końca.</string>
     <string name="notifySectionImportant">Ważna poczta</string>
     <string name="sectionNotifyBg">Powiadomienia i praca w tle</string>
-    <string name="runInBackgroundShort">Dla kont w trybie „Natychmiast” i „Według harmonogramu”</string>
     <string name="iosBackgroundShort">iPhone sam sprawdza pocztę, zwykle co 15–60 minut</string>
     <string name="bgNotifHideShort">Usuń wiersz z panelu powiadomień — dostarczanie nie jest zakłócone</string>
     <string name="pinLockDesc">Kod przy otwieraniu aplikacji; działa też odcisk palca</string>
@@ -3143,27 +3139,6 @@
     <string name="folderNotifyAll">Powiadomienia: wszystkie foldery</string>
     <string name="folderNotifyNone">Powiadomienia: żaden folder</string>
     <string name="peekControlOff">Przestań śledzić</string>
-    <string name="pushWakeTitle">Sprawdzanie poczty w tle (iPhone)</string>
-    <string name="pushWakeSwitch">Sprawdzaj pocztę po sygnale z serwera</string>
-    <string name="pushWakeDesc">Aplikacja częściej budzi się w tle. Serwer zna tylko token powiadomień: żadnych adresów ani wiadomości.</string>
-    <string name="pushWakeHelp">iOS sam decyduje, kiedy wybudzić aplikację w tle — czasem raz na godzinę lub rzadziej. Serwer dewelopera (ogneliss.ru/push) wysyła przez Apple, w wybranym odstępie, pusty sygnał „sprawdź pocztę”, a aplikacja sama sprawdza Twoje skrzynki, z tego urządzenia. Na serwer trafia tylko token powiadomień tej instalacji — bez adresów, haseł i wiadomości. Dopóki iOS przyjmuje tylko ciche sygnały, przepuszcza nie więcej niż 2–3 na godzinę (czyli co najwyżej co 20 minut) i nie wybudza aplikacji zamkniętej przez przesunięcie. Szczegóły znajdziesz w Polityce prywatności, w sekcji 6.2.</string>
-    <string name="pushWakeEvery">Co {n} min</string>
-    <string name="pushWakeStatusOk">Zarejestrowano {when}</string>
-    <string name="pushWakeStatusLast">Ostatni sygnał: {when}</string>
-    <string name="pushWakeStatusNone">Jeszcze nie zarejestrowano</string>
-    <string name="pushWakeStatusError">Błąd: {e}</string>
-    <string name="pushWakeTitleAndroid">Sprawdzanie poczty w tle</string>
-    <string name="pushWakeHelpAndroid">Android sam decyduje, kiedy aplikacja w tle może działać: w głębokim uśpieniu odkłada sprawdzanie w tle, a od Androida 15 synchronizacja w tle dostaje najwyżej 6 godzin na dobę. Serwer dewelopera (ogneliss.ru/push) w wybranym odstępie wysyła przez Google (Firebase Cloud Messaging) pusty sygnał „sprawdź pocztę”, a aplikacja sama sprawdza skrzynki z tego urządzenia. Na serwer trafia tylko token powiadomień tej instalacji — bez adresów, haseł i wiadomości. W głębokim uśpieniu Android może dostarczyć sygnał później, w najbliższym oknie konserwacji. Bez usług Google — przez aplikację UnifiedPush (na przykład ntfy). Szczegóły w Polityce prywatności, sekcja 6.2.</string>
-    <string name="pushWakeVia">Jak przychodzą sygnały</string>
-    <string name="bgDeliveryAuto">Wszystko tutaj ustawia się samo. Aplikację w tle budzi sygnał przez usługi Google, jeśli telefon je ma, w przeciwnym razie przez aplikację UnifiedPush (np. ntfy); bez nich poczta jest sprawdzana według harmonogramu. „{bg}” włącza się samo dla skrzynek z ustawieniem „{instant}” lub „{scheduled}”. Zmieniaj coś tutaj tylko wtedy, gdy powiadomienia o nowej poczcie przychodzą z opóźnieniem.</string>
-    <string name="bgDeliveryAutoShort">Wybierane samo: Google, UnifiedPush lub według harmonogramu</string>
-    <string name="pushWakeViaHelp">Przez Google (Firebase Cloud Messaging) na telefonach z usługami Google Play. Bez nich — przez aplikację-dystrybutora UnifiedPush (na przykład ntfy): utrzymuje własne połączenie i przekazuje sygnał „sprawdź pocztę”. Sygnał jest szyfrowany kluczem tej instalacji i nie zawiera adresów ani wiadomości. Szczegóły w Polityce prywatności, sekcja 6.2.</string>
-    <string name="pushWakeViaGoogle">Przez Google</string>
-    <string name="pushWakeViaGoogleDesc">Wymaga usług Google Play</string>
-    <string name="pushWakeViaUp">Przez {app}</string>
-    <string name="pushWakeViaUpDesc">UnifiedPush — bez usług Google</string>
-    <string name="pushWakeNoDistributor">Bez usług Google — przez UnifiedPush</string>
-    <string name="pushWakeNoDistributorDesc">Zainstaluj aplikację-dystrybutora UnifiedPush, na przykład ntfy (F-Droid, Google Play), a potem dotknij „Odśwież”.</string>
     <string name="mailCheckKindSignal">sygnał serwera</string>
     <string name="specialArchiveFolder">Folder archiwum</string>
     <string name="specialJunkFolder">Folder wiadomości-śmieci</string>
@@ -3374,7 +3349,7 @@
     <string name="faq_tasks_3_a">Przytrzymaj notatkę: edytuj, wyślij e-mailem, udostępnij, skopiuj lub usuń.</string>
     <string name="faq_notify_title">Powiadomienia i tło</string>
     <string name="faq_notify_1_q">Dlaczego powiadomienia na iPhonie przychodzą z opóźnieniem?</string>
-    <string name="faq_notify_1_a">Gdy aplikacja jest otwarta, poczta przychodzi natychmiast. Gdy działa w tle, iOS sam decyduje, kiedy ją wybudzić: częściej, jeśli korzystasz z aplikacji codziennie, rzadziej w trybie niskiego zużycia energii lub przy słabej baterii. Aby wybudzała się częściej, pozostaw włączone Sprawdzanie poczty w tle (iPhone) w Ustawienia → Synchronizacja i tło: serwer dewelopera wysyła przez Apple pusty sygnał „sprawdź pocztę” w wybranym przez Ciebie odstępie, a aplikacja sama sprawdza Twoje skrzynki z tego urządzenia; na serwer trafia tylko token powiadomień. Nie zamykaj aplikacji przez przesunięcie jej w przełączniku aplikacji: potem iOS nie wybudza jej ani sam, ani sygnałem, dopóki jej nie otworzysz ponownie. Upewnij się, że Odświeżanie aplikacji w tle jest włączone dla Ogneliss Mail w Ustawieniach iOS.</string>
+    <string name="faq_notify_1_a">Gdy aplikacja jest otwarta, poczta przychodzi natychmiast. Gdy działa w tle, iOS sam decyduje, kiedy ją wybudzić: częściej, jeśli korzystasz z aplikacji codziennie, rzadziej w trybie niskiego zużycia energii lub przy słabej baterii. Aby wybudzała się częściej, serwer dewelopera co 15 minut wysyła przez Apple pusty sygnał „sprawdź pocztę” (chyba że wszystkie skrzynki mają ustawione Tylko ręcznie), a aplikacja sama sprawdza Twoje skrzynki z tego urządzenia; na serwer trafia tylko token powiadomień. Nie zamykaj aplikacji przez przesunięcie jej w przełączniku aplikacji: potem iOS nie wybudza jej ani sam, ani sygnałem, dopóki jej nie otworzysz ponownie. Upewnij się, że Odświeżanie aplikacji w tle jest włączone dla Ogneliss Mail w Ustawieniach iOS.</string>
     <string name="faq_notify_2_q">Jak wyłączyć powiadomienia dla jednego folderu?</string>
     <string name="faq_notify_2_a">Ustawienia → konto → Synchronizacja folderów: dzwonek obok przełącznika folderu włącza lub wyłącza powiadomienia o jego nowych wiadomościach (razem z podfolderami), a folder nadal się synchronizuje. Menu ⋮ zawiera Powiadomienia: wszystkie foldery i Powiadomienia: brak folderów. Nigdy nie ma powiadomień dla folderów Wysłane, Wersje robocze, Elementy usunięte ani Wiadomości-śmieci.</string>
     <string name="faq_notify_3_q">Dlaczego powiadomienia na Androidzie przychodzą z opóźnieniem?</string>
@@ -4656,5 +4631,4 @@
     <string name="certsDataSection">Certyfikaty i ochrona danych</string>
     <string name="logResetSection">Dziennik i reset</string>
     <string name="uiAnimationsHint">Na niektórych telefonach animacje mogą się zacinać — wtedy wyłącz. Zdjęcie nadawcy nie przelatuje do otwartej wiadomości. Także bez tego przełącznika ekrany i sekcje zmieniają się jednakowo — wsuwając się z boku, jak wiadomość. „Ogranicz ruch” i systemowe „Usuń animacje” również wyłączają te animacje.</string>
-    <string name="autoSyncAllOff">Wyłączona: nowa poczta przychodzi tylko przy otwartej aplikacji</string>
 </resources>

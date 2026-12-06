@@ -607,7 +607,6 @@
     <string name="autoPush">अपने आप (Push)</string>
     <string name="never">कभी नहीं</string>
     <string name="runInBackground">बैकग्राउंड में चलाएं</string>
-    <string name="runInBackgroundDesc">ऐप के बैकग्राउंड में होने पर तुरंत डिलीवरी। केवल तुरंत मोड वाले खातों के लिए ज़रूरी।\n\nइसके बिना Android बैकग्राउंड में ऐप को रोक देता है और मेल केवल तय समय की जाँच पर आता है — लगभग हर 15 मिनट में।\n\nसूचना शेड में “बैकग्राउंड में चल रहा है” पंक्ति दिखती है — इसे डिलीवरी पर असर डाले बिना छिपाया जा सकता है।</string>
     <string name="syncConflicts">सिंक टकराव</string>
     <string name="syncConflictsDesc">जब कोई ईमेल इस डिवाइस और सर्वर, दोनों पर बदला गया हो</string>
     <string name="allAttachments">ईमेल के सभी अटैचमेंट</string>
@@ -1224,8 +1223,6 @@
     <string name="serverHostLbl">सर्वर का पता</string>
     <string name="serverSettingsSaved">सेटिंग सेव हुई — दोबारा कनेक्ट हो रहा है</string>
     <string name="serverViaProvider">प्रदाता ({name}) द्वारा प्रबंधित — कुछ बदलने की ज़रूरत नहीं</string>
-    <string name="autoSyncAll">स्वचालित सिंक</string>
-    <string name="autoSyncAllDesc">मेल कितनी बार जांचना है, यह हर खाते की सेटिंग में तय होता है</string>
     <string name="serverCert">सर्वर प्रमाणपत्र</string>
     <string name="serverCertSystem">सिस्टम और भरोसेमंद प्रमाणन प्राधिकारियों द्वारा जांचा जाता है</string>
     <string name="serverCertPinned">फ़िंगरप्रिंट से मैन्युअल रूप से स्वीकार किया गया ({n})</string>
@@ -2503,7 +2500,6 @@
     <string name="focusModeHint">चुने गए समय के बाहर मेल की कोई सूचना नहीं आती। हर समय के आसपास (±15 मिनट) एक सारांश आता है: जब सूचनाएं बंद थीं तब कितने ईमेल आए और किसके।\n\nVIP के ईमेल, विषय में VIP शब्द वाले ईमेल और “हमेशा सूचित करें” नियम वाले ईमेल की सूचना तुरंत आती है।\n\nमेल सामान्य रूप से आता रहता है — केवल सूचनाएं बदलती हैं। शांत घंटों के दौरान सारांश उनके खत्म होने तक रुका रहता है।</string>
     <string name="notifySectionImportant">महत्वपूर्ण मेल</string>
     <string name="sectionNotifyBg">सूचनाएं और बैकग्राउंड</string>
-    <string name="runInBackgroundShort">“तुरंत” और “शेड्यूल के अनुसार” वाले खातों के लिए</string>
     <string name="iosBackgroundShort">iPhone मेल खुद जांचता है, आमतौर पर हर 15–60 मिनट में</string>
     <string name="bgNotifHideShort">नोटिफ़िकेशन शेड से यह पंक्ति हटाएं — डिलीवरी पर असर नहीं पड़ेगा</string>
     <string name="pinLockDesc">ऐप खोलते समय कोड; फ़िंगरप्रिंट से भी साइन इन कर सकते हैं</string>
@@ -3104,27 +3100,6 @@
     <string name="folderNotifyAll">सूचनाएं: सभी फ़ोल्डर</string>
     <string name="folderNotifyNone">सूचनाएं: कोई फ़ोल्डर नहीं</string>
     <string name="peekControlOff">निगरानी बंद करें</string>
-    <string name="pushWakeTitle">बैकग्राउंड में मेल जाँच (iPhone)</string>
-    <string name="pushWakeSwitch">बैकग्राउंड में मेल जाँच मिलने पर मेल जांचें</string>
-    <string name="pushWakeDesc">ऐप बैकग्राउंड में ज़्यादा बार सक्रिय होता है। सर्वर को केवल सूचना टोकन पता होता है — कोई पते नहीं, कोई ईमेल नहीं।</string>
-    <string name="pushWakeHelp">iOS खुद तय करता है कि बैकग्राउंड में किसी ऐप को कब जगाना है — कभी घंटे में एक बार या उससे भी कम। डेवलपर का सर्वर (ogneliss.ru/push) चुने गए अंतराल पर Apple के ज़रिए एक खाली संकेत “मेल जांचें” भेजता है, और ऐप आपके मेलबॉक्स खुद जांचता है, इसी डिवाइस से। सर्वर को सिर्फ़ इस इंस्टॉलेशन का सूचना टोकन भेजा जाता है — कोई पता, पासवर्ड या ईमेल नहीं। जब तक iOS सिर्फ़ साइलेंट संकेत स्वीकार करता है, वह प्रति घंटे ज़्यादा से ज़्यादा 2–3 संकेत जाने देता है (यानी ज़्यादा से ज़्यादा हर 20 मिनट में एक) और स्वाइप करके बंद किए गए ऐप को नहीं जगाता। विवरण गोपनीयता नीति के खंड 6.2 में हैं।</string>
-    <string name="pushWakeEvery">हर {n} मिनट में</string>
-    <string name="pushWakeStatusOk">पंजीकृत: {when}</string>
-    <string name="pushWakeStatusLast">आख़िरी सिग्नल: {when}</string>
-    <string name="pushWakeStatusNone">अभी तक पंजीकृत नहीं</string>
-    <string name="pushWakeStatusError">विफल: {e}</string>
-    <string name="pushWakeTitleAndroid">बैकग्राउंड में मेल जाँच</string>
-    <string name="pushWakeHelpAndroid">Android खुद तय करता है कि बैकग्राउंड में ऐप कब चल सकता है: गहरी नींद में वह बैकग्राउंड जाँच टाल देता है, और Android 15 से बैकग्राउंड सिंक को दिन में अधिकतम 6 घंटे मिलते हैं। डेवलपर का सर्वर (ogneliss.ru/push) चुने गए अंतराल पर Google (Firebase Cloud Messaging) के ज़रिए खाली «मेल जाँचें» सिग्नल भेजता है, और ऐप इसी डिवाइस से खुद आपके मेलबॉक्स जाँचता है। सर्वर को केवल इस इंस्टॉलेशन का सूचना टोकन भेजा जाता है — न पते, न पासवर्ड, न संदेश। गहरी नींद में Android सिग्नल बाद में, अगली रखरखाव अवधि में पहुँचा सकता है। Google सेवाओं के बिना — UnifiedPush ऐप (जैसे ntfy) के ज़रिए। विवरण गोपनीयता नीति, खंड 6.2 में है।</string>
-    <string name="pushWakeVia">सिग्नल कैसे पहुंचते हैं</string>
-    <string name="bgDeliveryAuto">यहाँ सब कुछ अपने आप सेट होता है। बैकग्राउंड में ऐप को फ़ोन पर Google सेवाएँ हों तो उनके ज़रिए, नहीं तो किसी UnifiedPush ऐप (जैसे ntfy) के ज़रिए आने वाला संकेत जगाता है; दोनों न हों तो मेल शेड्यूल के अनुसार जाँचा जाता है। “{bg}” उन मेलबॉक्स के लिए अपने आप चालू होता है जिनमें “{instant}” या “{scheduled}” चुना है। यहाँ कुछ तभी बदलें जब नए मेल की सूचनाएँ देर से आएँ।</string>
-    <string name="bgDeliveryAutoShort">अपने आप चुना जाता है: Google, UnifiedPush या शेड्यूल के अनुसार</string>
-    <string name="pushWakeViaHelp">Google (Firebase Cloud Messaging) के ज़रिए — उन फ़ोन पर जिनमें Google Play सेवाएँ हैं। उनके बिना — UnifiedPush डिस्ट्रीब्यूटर ऐप (जैसे ntfy) के ज़रिए: वह अपना कनेक्शन खुद बनाए रखता है और “मेल जांचें” सिग्नल आगे पहुंचाता है। सिग्नल इस इंस्टॉलेशन की कुंजी से एन्क्रिप्ट होता है और उसमें कोई पता या ईमेल नहीं होता। विवरण: गोपनीयता नीति, खंड 6.2।</string>
-    <string name="pushWakeViaGoogle">Google के ज़रिए</string>
-    <string name="pushWakeViaGoogleDesc">Google Play सेवाएँ ज़रूरी हैं</string>
-    <string name="pushWakeViaUp">{app} के ज़रिए</string>
-    <string name="pushWakeViaUpDesc">UnifiedPush — Google सेवाओं के बिना</string>
-    <string name="pushWakeNoDistributor">Google सेवाओं के बिना — UnifiedPush के ज़रिए</string>
-    <string name="pushWakeNoDistributorDesc">UnifiedPush डिस्ट्रीब्यूटर ऐप इंस्टॉल करें, जैसे ntfy (F-Droid, Google Play), फिर “रीफ़्रेश करें” पर टैप करें।</string>
     <string name="mailCheckKindSignal">बैकग्राउंड में मेल जाँच</string>
     <string name="specialArchiveFolder">संग्रह फ़ोल्डर</string>
     <string name="specialJunkFolder">स्पैम फ़ोल्डर</string>
@@ -3335,7 +3310,7 @@
     <string name="faq_tasks_3_a">नोट को देर तक दबाएं: संपादित करें, ईमेल से भेजें, शेयर करें, कॉपी करें या मिटाएं।</string>
     <string name="faq_notify_title">सूचनाएं और बैकग्राउंड</string>
     <string name="faq_notify_1_q">iPhone पर सूचनाएं देर से क्यों आती हैं?</string>
-    <string name="faq_notify_1_a">ऐप खुला होने पर मेल तुरंत आता है। बैकग्राउंड में होने पर iOS खुद तय करता है कि उसे कब जगाना है: अगर आप ऐप रोज़ इस्तेमाल करते हैं तो ज़्यादा बार, लो पावर मोड में या बैटरी कम होने पर कम बार। इसे ज़्यादा बार जगाने के लिए सेटिंग → सिंक और पृष्ठभूमि में बैकग्राउंड में मेल जाँच (iPhone) चालू रखें: डेवलपर का सर्वर Apple के ज़रिए आपके चुने अंतराल पर एक खाली “मेल जांचें” सिग्नल भेजता है, और ऐप आपके मेलबॉक्स खुद जांचता है, इसी डिवाइस से; सर्वर को सिर्फ़ सूचना टोकन भेजा जाता है। ऐप स्विचर में स्वाइप करके ऐप बंद न करें: उसके बाद जब तक आप ऐप फिर से नहीं खोलते, iOS उसे न अपने आप जगाता है और न सिग्नल से। iOS सेटिंग में Ogneliss Mail के लिए बैकग्राउंड ऐप रीफ़्रेश चालू होना सुनिश्चित करें।</string>
+    <string name="faq_notify_1_a">ऐप खुला होने पर मेल तुरंत आता है। बैकग्राउंड में होने पर iOS खुद तय करता है कि उसे कब जगाना है: अगर आप ऐप रोज़ इस्तेमाल करते हैं तो ज़्यादा बार, लो पावर मोड में या बैटरी कम होने पर कम बार। इसे ज़्यादा बार जगाने के लिए डेवलपर का सर्वर Apple के ज़रिए हर 15 मिनट में एक खाली “मेल जांचें” सिग्नल भेजता है (जब तक सभी मेलबॉक्स “केवल मैन्युअल” पर न हों), और ऐप आपके मेलबॉक्स खुद जांचता है, इसी डिवाइस से; सर्वर को सिर्फ़ सूचना टोकन भेजा जाता है। ऐप स्विचर में स्वाइप करके ऐप बंद न करें: उसके बाद जब तक आप ऐप फिर से नहीं खोलते, iOS उसे न अपने आप जगाता है और न सिग्नल से। iOS सेटिंग में Ogneliss Mail के लिए बैकग्राउंड ऐप रीफ़्रेश चालू होना सुनिश्चित करें।</string>
     <string name="faq_notify_2_q">एक फ़ोल्डर की सूचनाएं कैसे बंद करें?</string>
     <string name="faq_notify_2_a">सेटिंग → खाता → फ़ोल्डर सिंक: फ़ोल्डर के स्विच के पास की घंटी उसके नए ईमेल की सूचनाएं (सबफ़ोल्डर सहित) चालू या बंद करती है, और फ़ोल्डर सिंक होता रहता है। ⋮ मेनू में सूचनाएं: सभी फ़ोल्डर और सूचनाएं: कोई फ़ोल्डर नहीं हैं। भेजे गए, ड्राफ़्ट, हटाए गए आइटम और जंक ईमेल के लिए सूचनाएं कभी नहीं आतीं।</string>
     <string name="faq_notify_3_q">Android पर सूचनाएं तुरंत क्यों नहीं आतीं?</string>
@@ -4601,5 +4576,4 @@
     <string name="certsDataSection">प्रमाणपत्र और डेटा सुरक्षा</string>
     <string name="logResetSection">लॉग और रीसेट</string>
     <string name="uiAnimationsHint">कुछ फ़ोन पर एनिमेशन अटक सकते हैं — तब इसे बंद करें। ईमेल खोलने पर भेजने वाले की फ़ोटो उड़कर नहीं जाती। इस स्विच के बिना भी स्क्रीन और अनुभाग एक ही तरह बदलते हैं — ईमेल की तरह किनारे से खिसककर। «गति कम करें» और सिस्टम की «एनिमेशन हटाएँ» सेटिंग इन एनिमेशन को भी बंद कर देती हैं।</string>
-    <string name="autoSyncAllOff">बंद: नया मेल सिर्फ़ तब आता है जब ऐप खुला हो</string>
 </resources>

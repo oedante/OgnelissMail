@@ -60,10 +60,10 @@ void main() {
     expect(f.stale, isFalse);
   });
 
-  test('общая проверка «Никогда» — не «давно»', () {
+  test('общего «Никогда» нет (06.12.2026): ящик с проверкой сутки без обновления — «давно»', () {
     final f = MailFreshness.of([(account: _acc('a'), last: now.subtract(const Duration(days: 1)))],
-        now: now, pushAlive: noPush, autoSync: false);
-    expect(f.stale, isFalse);
+        now: now, pushAlive: noPush);
+    expect(f.stale, isTrue);
   });
 
   test('нужен вход — «давно», ещё не обновлялся — без времени', () {

@@ -607,7 +607,6 @@
     <string name="autoPush">Automatisch (Push)</string>
     <string name="never">Nie</string>
     <string name="runInBackground">Im Hintergrund ausführen</string>
-    <string name="runInBackgroundDesc">Sofortige Zustellung, während die App im Hintergrund ist. Nur für Konten im Modus „Sofort“ nötig.\n\nOhne sie friert Android die App im Hintergrund ein, und E-Mails kommen nur beim geplanten Abruf – etwa alle 15 Minuten.\n\nIn der Benachrichtigungsleiste erscheint „Läuft im Hintergrund“ – das lässt sich ausblenden, ohne die Zustellung zu beeinträchtigen.</string>
     <string name="syncConflicts">Synchronisierungskonflikte</string>
     <string name="syncConflictsDesc">Wenn eine Nachricht auf dem Gerät und auf dem Server geändert wurde</string>
     <string name="allAttachments">Alle E-Mail-Anhänge</string>
@@ -1224,8 +1223,6 @@
     <string name="serverHostLbl">Serveradresse</string>
     <string name="serverSettingsSaved">Gespeichert — Verbindung wird neu aufgebaut</string>
     <string name="serverViaProvider">Vom Anbieter verwaltet ({name}) — keine Änderung nötig</string>
-    <string name="autoSyncAll">Automatische Synchronisierung</string>
-    <string name="autoSyncAllDesc">Wie oft abgerufen wird, legen Sie pro Konto fest</string>
     <string name="serverCert">Serverzertifikat</string>
     <string name="serverCertSystem">Wird vom System und vertrauenswürdigen Zertifizierungsstellen geprüft</string>
     <string name="serverCertPinned">Manuell per Fingerabdruck akzeptiert ({n})</string>
@@ -2504,7 +2501,6 @@
     <string name="focusModeHint">Außerhalb der gewählten Zeiten gibt es keine E-Mail-Benachrichtigungen. Um jede Zeit (±15 Minuten) kommt eine Zusammenfassung: wie viele E-Mails in der Ruhezeit kamen und von wem.\n\nSofort benachrichtigen E-Mails von VIPs, mit VIP-Wörtern im Betreff und aus einer Regel „Immer benachrichtigen“.\n\nDie E-Mails selbst kommen wie gewohnt. In Ruhezeiten wartet die Zusammenfassung auf deren Ende.</string>
     <string name="notifySectionImportant">Wichtige E-Mails</string>
     <string name="sectionNotifyBg">Benachrichtigungen und Hintergrund</string>
-    <string name="runInBackgroundShort">Für Konten mit „Sofort“ und „Nach Zeitplan“</string>
     <string name="iosBackgroundShort">Das iPhone ruft selbst ab, meist alle 15–60 Minuten</string>
     <string name="bgNotifHideShort">Zeile aus der Leiste entfernen – die Zustellung bleibt</string>
     <string name="pinLockDesc">Code beim Öffnen der App; auch per Fingerabdruck</string>
@@ -3105,27 +3101,6 @@
     <string name="folderNotifyAll">Benachrichtigungen: alle Ordner</string>
     <string name="folderNotifyNone">Benachrichtigungen: keine Ordner</string>
     <string name="peekControlOff">Nicht verfolgen</string>
-    <string name="pushWakeTitle">Mailabruf im Hintergrund (iPhone)</string>
-    <string name="pushWakeSwitch">E-Mails auf Serversignal prüfen</string>
-    <string name="pushWakeDesc">Die App wird im Hintergrund öfter geweckt. Der Server kennt nur das Benachrichtigungs-Token — keine Adressen, keine E-Mails.</string>
-    <string name="pushWakeHelp">iOS entscheidet selbst, wann eine App im Hintergrund geweckt wird — manchmal einmal pro Stunde oder seltener. Der Server des Entwicklers (ogneliss.ru/push) sendet im gewählten Intervall über Apple ein leeres Signal „E-Mails prüfen“, und die App prüft Ihre Postfächer selbst vom Gerät aus. An den Server geht nur das Benachrichtigungs-Token dieser Installation — keine Adressen, Passwörter oder E-Mails. Solange iOS nur stille Signale annimmt, lässt es höchstens 2–3 pro Stunde durch (also höchstens alle 20 Minuten) und weckt keine App, die durch Wegwischen geschlossen wurde. Einzelheiten stehen in der Datenschutzerklärung, Abschnitt 6.2.</string>
-    <string name="pushWakeEvery">Alle {n} Min.</string>
-    <string name="pushWakeStatusOk">Registriert {when}</string>
-    <string name="pushWakeStatusLast">Letztes Signal: {when}</string>
-    <string name="pushWakeStatusNone">Noch nicht registriert</string>
-    <string name="pushWakeStatusError">Fehlgeschlagen: {e}</string>
-    <string name="pushWakeTitleAndroid">Mailabruf im Hintergrund</string>
-    <string name="pushWakeHelpAndroid">Android entscheidet selbst, wann eine App im Hintergrund laufen darf: Im Tiefschlaf verschiebt es Hintergrundprüfungen, und seit Android 15 bekommt die Hintergrundsynchronisierung höchstens 6 Stunden pro Tag. Der Server des Entwicklers (ogneliss.ru/push) sendet im gewählten Intervall über Google (Firebase Cloud Messaging) ein leeres Signal „E-Mails prüfen“, und die App prüft Ihre Postfächer selbst vom Gerät aus. An den Server geht nur das Benachrichtigungs-Token dieser Installation — keine Adressen, Passwörter oder Nachrichten. Im Tiefschlaf kann Android das Signal später zustellen, im nächsten Wartungsfenster. Ohne Google-Dienste — über eine UnifiedPush-App (zum Beispiel ntfy). Details in der Datenschutzerklärung, Abschnitt 6.2.</string>
-    <string name="pushWakeVia">So kommen die Signale an</string>
-    <string name="bgDeliveryAuto">Alles hier wird automatisch eingestellt. Die App im Hintergrund wird per Signal über die Google-Dienste geweckt, wenn das Telefon sie hat, sonst über eine UnifiedPush-App (z. B. ntfy); ohne beides werden E-Mails nach Zeitplan abgerufen. „{bg}“ schaltet sich für Postfächer mit „{instant}“ oder „{scheduled}“ selbst ein. Ändern Sie hier nur etwas, wenn Benachrichtigungen über neue E-Mails verspätet kommen.</string>
-    <string name="bgDeliveryAutoShort">Wird automatisch gewählt: Google, UnifiedPush oder nach Zeitplan</string>
-    <string name="pushWakeViaHelp">Über Google (Firebase Cloud Messaging) auf Smartphones mit Google Play-Diensten. Ohne diese über eine UnifiedPush-Distributor-App (zum Beispiel ntfy): Sie hält ihre eigene Verbindung und leitet das Signal „E-Mails prüfen“ weiter. Das Signal ist mit dem Schlüssel dieser Installation verschlüsselt und enthält weder Adressen noch Nachrichten. Details in der Datenschutzerklärung, Abschnitt 6.2.</string>
-    <string name="pushWakeViaGoogle">Über Google</string>
-    <string name="pushWakeViaGoogleDesc">Erfordert Google Play-Dienste</string>
-    <string name="pushWakeViaUp">Über {app}</string>
-    <string name="pushWakeViaUpDesc">UnifiedPush — ohne Google-Dienste</string>
-    <string name="pushWakeNoDistributor">Ohne Google-Dienste — über UnifiedPush</string>
-    <string name="pushWakeNoDistributorDesc">Installieren Sie eine UnifiedPush-Distributor-App, zum Beispiel ntfy (F-Droid, Google Play), und tippen Sie dann auf „Aktualisieren“.</string>
     <string name="mailCheckKindSignal">Serversignal</string>
     <string name="specialArchiveFolder">Archivordner</string>
     <string name="specialJunkFolder">Spam-Ordner</string>
@@ -3336,7 +3311,7 @@
     <string name="faq_tasks_3_a">Notiz lange tippen: bearbeiten, per E-Mail senden, teilen, kopieren oder löschen.</string>
     <string name="faq_notify_title">Benachrichtigungen und Hintergrund</string>
     <string name="faq_notify_1_q">Warum kommen Benachrichtigungen auf dem iPhone verspätet?</string>
-    <string name="faq_notify_1_a">Solange die App geöffnet ist, kommt E-Mail sofort. Im Hintergrund entscheidet iOS selbst, wann es die App weckt: öfter, wenn Sie die App täglich nutzen, seltener im Stromsparmodus oder bei niedrigem Akkustand. Damit sie öfter geweckt wird, lassen Sie „Mailabruf im Hintergrund (iPhone)“ unter Einstellungen → Synchronisierung und Hintergrund eingeschaltet: Der Server des Entwicklers sendet im gewählten Intervall über Apple ein leeres Signal „E-Mails prüfen“, und die App prüft Ihre Postfächer selbst vom Gerät aus; an den Server geht nur das Benachrichtigungs-Token. Schließen Sie die App nicht durch Wegwischen im App-Umschalter: danach weckt iOS sie weder selbst noch per Signal, bis Sie die App wieder öffnen. Prüfen Sie, dass „Hintergrundaktualisierung“ für Ogneliss Mail in den iOS-Einstellungen an ist.</string>
+    <string name="faq_notify_1_a">Solange die App geöffnet ist, kommt E-Mail sofort. Im Hintergrund entscheidet iOS selbst, wann es die App weckt: öfter, wenn Sie die App täglich nutzen, seltener im Stromsparmodus oder bei niedrigem Akkustand. Damit sie öfter geweckt wird, sendet der Server des Entwicklers alle 15 Minuten über Apple ein leeres Signal „E-Mails prüfen“ (außer wenn alle Postfächer auf „Nur manuell“ stehen), und die App prüft Ihre Postfächer selbst vom Gerät aus; an den Server geht nur das Benachrichtigungs-Token. Schließen Sie die App nicht durch Wegwischen im App-Umschalter: danach weckt iOS sie weder selbst noch per Signal, bis Sie die App wieder öffnen. Prüfen Sie, dass „Hintergrundaktualisierung“ für Ogneliss Mail in den iOS-Einstellungen an ist.</string>
     <string name="faq_notify_2_q">Wie schalte ich Benachrichtigungen für einen Ordner aus?</string>
     <string name="faq_notify_2_a">Einstellungen → Konto → „Ordnersynchronisierung“: Die Glocke neben dem Schalter eines Ordners schaltet Benachrichtigungen über seine neuen Nachrichten ein oder aus (mit Unterordnern), der Ordner wird weiter synchronisiert. Im Menü „⋮“ gibt es „Benachrichtigungen: alle Ordner“ und „Benachrichtigungen: keine Ordner“. Für Gesendet, Entwürfe, Papierkorb und Spam gibt es nie Benachrichtigungen.</string>
     <string name="faq_notify_3_q">Warum kommen Benachrichtigungen unter Android verspätet?</string>
@@ -4602,5 +4577,4 @@
     <string name="certsDataSection">Zertifikate und Datenschutz</string>
     <string name="logResetSection">Protokoll und Zurücksetzen</string>
     <string name="uiAnimationsHint">Auf manchen Telefonen können Animationen ruckeln – dann ausschalten. Das Absenderbild fliegt beim Öffnen einer E-Mail nicht mit. Auch ohne diesen Schalter wechseln Bildschirme und Bereiche einheitlich – seitlich eingeschoben, wie eine E-Mail. „Bewegung reduzieren“ und die Systemeinstellung „Animationen entfernen“ schalten auch diese Animationen aus.</string>
-    <string name="autoSyncAllOff">Aus: Neue E-Mails kommen nur bei geöffneter App an</string>
 </resources>

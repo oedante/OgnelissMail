@@ -65,14 +65,14 @@ xcodebuild -project ios/Runner.xcodeproj -target OgnelissShare -configuration Re
 scripts/build_ios.sh --team 97Y5M72T65 --upload
 ```
 
-`PhoneMirrorPlugin.swift` в облаке не собирается — если сборка iOS
-остановится на нём, пришлите текст ошибки. Сборка iOS на GitHub после
-слияния тоже его проверяет.
+`PhoneMirrorPlugin.swift` в облаке не собирается, но сборка iOS на GitHub
+после слияния (05.12.2026) прошла — Swift компилируется. Если ваша сборка
+всё же остановится на нём, пришлите текст ошибки.
 
 ## 2. Тег для сборки на GitHub: `v2.7.14`
 
-Когда сборки `main` после слияния 2.7.14 пройдут (Android, iOS, macOS,
-Windows, Linux):
+Сборки `main` после слияния 2.7.14 (Android, iOS, macOS, Windows, Linux)
+прошли 05.12.2026 — тег можно ставить:
 
 ```bash
 git fetch origin

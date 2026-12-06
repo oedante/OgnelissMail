@@ -4564,8 +4564,8 @@
     <string name="searchContactFrom">प्रेषक के ईमेल</string>
     <string name="searchContactTo">प्राप्तकर्ता को ईमेल</string>
     <string name="startupFailed">ऐप शुरू नहीं हो सका</string>
-    <string name="uiAnimationsExpDesc">नए ईमेल सूची में धीरे से दिखते हैं, टैब सहजता से बदलते हैं</string>
-    <string name="uiAnimationsExpHint">परीक्षण सुविधा: कुछ फ़ोन पर एनिमेशन अटक सकते हैं — तब इसे बंद करें। ईमेल खोलने पर भेजने वाले की फ़ोटो उड़कर नहीं जाती। स्क्रीन के बीच ट्रांज़िशन इस स्विच के बिना भी होते हैं। «गति कम करें» और सिस्टम की «एनिमेशन हटाएँ» सेटिंग इन एनिमेशन को भी बंद कर देती हैं।</string>
+    <string name="uiAnimationsExpDesc">नए ईमेल सूची में धीरे से दिखते हैं</string>
+    <string name="uiAnimationsExpHint">परीक्षण सुविधा: कुछ फ़ोन पर एनिमेशन अटक सकते हैं — तब इसे बंद करें। ईमेल खोलने पर भेजने वाले की फ़ोटो उड़कर नहीं जाती। इस स्विच के बिना भी स्क्रीन और अनुभाग एक ही तरह बदलते हैं — ईमेल की तरह किनारे से खिसककर। «गति कम करें» और सिस्टम की «एनिमेशन हटाएँ» सेटिंग इन एनिमेशन को भी बंद कर देती हैं।</string>
     <string name="uiAnimationsReduced">बंद: «गति कम करें» चालू है</string>
     <string name="settingsSearchField">खोजें: फ़ॉन्ट, हस्ताक्षर, ध्वनि…</string>
     <string name="mailboxesTitle">मेलबॉक्स</string>
@@ -4600,4 +4600,5 @@
     <string name="mailListFeedSection">सूची दृश्य</string>
     <string name="certsDataSection">प्रमाणपत्र और डेटा सुरक्षा</string>
     <string name="logResetSection">लॉग और रीसेट</string>
+    <string name="uiAnimationsHint">कुछ फ़ोन पर एनिमेशन अटक सकते हैं — तब इसे बंद करें। ईमेल खोलने पर भेजने वाले की फ़ोटो उड़कर नहीं जाती। इस स्विच के बिना भी स्क्रीन और अनुभाग एक ही तरह बदलते हैं — ईमेल की तरह किनारे से खिसककर। «गति कम करें» और सिस्टम की «एनिमेशन हटाएँ» सेटिंग इन एनिमेशन को भी बंद कर देती हैं।</string>
 </resources>

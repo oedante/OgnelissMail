@@ -51,6 +51,17 @@ class SecurityUtils {
     }
   }
 
+  /// [sanitizeHtml] со скрытыми отметками поручений (письмо через EWS,
+  /// HtmlSanitizer.sanitizeKeepingMarkers).
+  static String sanitizeHtmlKeepingMarkers(String html) {
+    if (html.isEmpty) return html;
+    try {
+      return HtmlSanitizer.sanitizeKeepingMarkers(html);
+    } catch (_) {
+      return _regexSanitize(html);
+    }
+  }
+
   static String _regexSanitize(String html) {
     var s = html;
     s = s.replaceAll(RegExp(r'<script[^>]*>[\s\S]*?</script>', caseSensitive: false), '');

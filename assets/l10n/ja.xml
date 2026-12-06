@@ -4538,8 +4538,8 @@
     <string name="searchContactFrom">差出人のメール</string>
     <string name="searchContactTo">宛先へのメール</string>
     <string name="startupFailed">アプリを起動できませんでした</string>
-    <string name="uiAnimationsExpDesc">新着メールがリストにふわっと表示され、タブが滑らかに切り替わります</string>
-    <string name="uiAnimationsExpHint">試験中の機能です。一部のスマートフォンではアニメーションがカクつくことがあります。その場合はオフにしてください。メールを開いても差出人の写真は飛びません。画面の切り替えアニメーションはこのスイッチがなくても動きます。「視覚効果を減らす」とシステムの「アニメーションを削除」は、これらのアニメーションもオフにします。</string>
+    <string name="uiAnimationsExpDesc">新着メールがリストにふわっと表示されます</string>
+    <string name="uiAnimationsExpHint">試験中の機能です。一部のスマートフォンではアニメーションがカクつくことがあります。その場合はオフにしてください。メールを開いても差出人の写真は飛びません。このスイッチがなくても、画面やセクションはメールと同じように横からスライドして切り替わります。「視覚効果を減らす」とシステムの「アニメーションを削除」は、これらのアニメーションもオフにします。</string>
     <string name="uiAnimationsReduced">オフ：「視覚効果を減らす」がオンです</string>
     <string name="settingsSearchField">検索：フォント、署名、サウンド…</string>
     <string name="mailboxesTitle">メールボックス</string>
@@ -4574,4 +4574,5 @@
     <string name="mailListFeedSection">一覧の表示</string>
     <string name="certsDataSection">証明書とデータ保護</string>
     <string name="logResetSection">ログとリセット</string>
+    <string name="uiAnimationsHint">一部のスマートフォンではアニメーションがカクつくことがあります。その場合はオフにしてください。メールを開いても差出人の写真は飛びません。このスイッチがなくても、画面やセクションはメールと同じように横からスライドして切り替わります。「視覚効果を減らす」とシステムの「アニメーションを削除」は、これらのアニメーションもオフにします。</string>
 </resources>

@@ -69,7 +69,9 @@ class MailBodyProcessor {
   /// Стили письма сохраняются очищенными (1.5.9): раньше здесь удалялись
   /// блоки <style> вместе с содержимым, и вёрстка Outlook у писем Exchange
   /// была беднее, чем у IMAP и ActiveSync (у них HTML хранится как есть и
-  /// очищается при показе). Очистка при показе остаётся.
+  /// очищается при показе). Очистка при показе остаётся. Скрытые отметки
+  /// поручений остаются (06.12.2026, HtmlSanitizer.sanitizeForStore): по ним
+  /// разбираются поручения.
   static Future<List<String?>> sanitizeAll(List<String?> htmls) async {
     final total = htmls.fold<int>(0, (s, h) => s + (h?.length ?? 0));
     if (kIsWeb || total < isolateThreshold) return _sanitizeAll(htmls);
@@ -85,7 +87,7 @@ class MailBodyProcessor {
   }
 
   static List<String?> _sanitizeAll(List<String?> src) =>
-      [for (final h in src) h == null ? null : HtmlSanitizer.sanitizeKeepingStyles(h)];
+      [for (final h in src) h == null ? null : HtmlSanitizer.sanitizeForStore(h)];
 
   /// HTML → простой текст для поискового индекса (id → текст), не длиннее
   /// 20 000 символов на письмо.

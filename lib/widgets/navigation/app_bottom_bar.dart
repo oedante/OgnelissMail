@@ -72,17 +72,24 @@ class AppBottomBar extends StatelessWidget {
   /// Только для снимков и тестов.
   static bool debugIgnoreDesktopPlatform = false;
 
+  /// Компьютер (Windows, macOS, Linux): окно любой формы — вид по ширине,
+  /// низкое окно — по высоте ([Breakpoints.low]). Не на снимках и в тестах
+  /// с [debugIgnoreDesktopPlatform].
+  static bool get desktopPlatform =>
+      !kIsWeb && !debugIgnoreDesktopPlatform && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
+
   /// Нижняя панель используется (телефон). На планшете и компьютере —
   /// боковая навигация, и экранам нужны свои кнопки «Создать».
-  /// Телефон в альбомной ориентации (низкое окно, 05.12.2026) — тоже
-  /// телефон: по одной ширине он считался планшетом, лента и письмо вставали
-  /// рядом, и письму оставалась полоска. Окно компьютера — по ширине.
+  /// Телефон в альбомной ориентации ([Breakpoints.low] — по соотношению
+  /// сторон, 06.12.2026): шире [Breakpoints.split] — лента и письмо рядом
+  /// (просьба владельца: «слева папки и меню, а справа только прокручивание
+  /// письма»), уже — вид телефона. Раньше решала высота ниже 480 точек, и
+  /// один и тот же телефон при разном масштабе экрана получал то вид
+  /// телефона, то вид планшета. Окно компьютера — по ширине.
   static bool inUse(BuildContext context) {
-    final desktop = !kIsWeb &&
-        !debugIgnoreDesktopPlatform &&
-        (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
+    if (desktopPlatform) return false;
     final s = MediaQuery.sizeOf(context);
-    return !desktop && (s.width < Breakpoints.phone || s.height < Breakpoints.compactHeight);
+    return s.width < Breakpoints.phone || (Breakpoints.low(context) && s.width < Breakpoints.split);
   }
 
   @override

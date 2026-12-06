@@ -93,9 +93,19 @@ class AccessibilityScreen extends ConsumerWidget {
           // ── ДВИЖЕНИЕ ──
           SettingsSectionTitle(l10n.tr('a11yMotion')),
           SettingsGroup(children: [
-            // «Анимации интерфейса» убраны (решение 09.10.2026): движение
-            // отдельных элементов дёргалось на тестовых телефонах. Остались
-            // только выезд, сдвиг и раскрытие панелей.
+            // «Анимации интерфейса» — появление новых писем в ленте. Убраны
+            // 09.10.2026 (дёргались на тестовых телефонах), с 05.12.2026 — на
+            // пробе в «Экспериментальном», с 06.12.2026 включены по умолчанию
+            // и стоят здесь (владелец: «Давай включим анимацию по-умолчанию»).
+            // «Уменьшить движение» важнее — тогда выключатель неактивен.
+            SettingsSwitchItem(
+              icon: AppIcons.auto_awesome,
+              title: l10n.tr('uiAnimations'),
+              subtitle: l10n.tr(settings.reduceMotion ? 'uiAnimationsReduced' : 'uiAnimationsExpDesc'),
+              hint: l10n.tr('uiAnimationsHint'),
+              value: settings.uiAnimations && !settings.reduceMotion,
+              onChanged: settings.reduceMotion ? null : notifier.setUiAnimations,
+            ),
             SettingsSwitchItem(
               icon: AppIcons.animation,
               title: l10n.tr('reduceMotion'),

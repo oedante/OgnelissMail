@@ -17,6 +17,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show compute;
+import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 
 import '../../core/logging/app_logger.dart';
@@ -167,8 +168,16 @@ extension AssignmentTree on List<AssignmentView> {
 
 /// Разбор текста письма поручения — один раз, в фоновом потоке (scan):
 /// свежая часть без цитаты, её текст, отметки поручения, статуса и
-/// участника, код поручения в теле.
-typedef MailParse = ({String text, TaskMarker? task, StatusMarker? st, PeopleMarker? pm, String? bodyId});
+/// участника, код поручения в теле; [ck] — пункты видимого чек-листа, если
+/// скрытой отметки поручения нет.
+typedef MailParse = ({
+  String text,
+  TaskMarker? task,
+  StatusMarker? st,
+  PeopleMarker? pm,
+  String? bodyId,
+  List<String> ck,
+});
 
 MailParse parseMail(String? html, String? plain) {
   final h = html ?? '';
@@ -178,10 +187,14 @@ MailParse parseMail(String? html, String? plain) {
       fresh = splitQuotedHtml(h).reply;
     } catch (_) {}
   }
+  final task = AssignmentCodec.parseTask(fresh);
   String text;
+  var ck = const <String>[];
   if (h.trim().isNotEmpty) {
     try {
-      text = (html_parser.parse(fresh).body?.text ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+      final body = html_parser.parse(fresh).body;
+      text = (body?.text ?? '').replaceAll(RegExp(r'\s+'), ' ').trim();
+      if (task == null && body != null && text.contains('OGN-')) ck = visibleChecklist(body);
     } catch (_) {
       text = AssignmentStore.freshText(null, plain);
     }
@@ -190,11 +203,46 @@ MailParse parseMail(String? html, String? plain) {
   }
   return (
     text: text,
-    task: AssignmentCodec.parseTask(fresh),
+    task: task,
     st: AssignmentCodec.parseStatus(fresh),
     pm: AssignmentCodec.parsePeople(fresh),
     bodyId: AssignmentCodec.idFromBody(html) ?? AssignmentCodec.idFromBody(plain),
+    ck: ck,
   );
+}
+
+final _spaces = RegExp(r'\s+');
+
+/// Пункты чек-листа из видимого текста письма поручения — когда скрытой
+/// отметки нет (её вырезал сервер или почта по дороге; 06.12.2026: у
+/// исполнителя поручение появлялось без чек-листа). Чек-лист в письме —
+/// список сразу под строкой-заголовком жирным («Чек-лист:» на языке
+/// поручившего, AssignmentService.create), вне цитат.
+List<String> visibleChecklist(dom.Element body) {
+  for (final list in body.querySelectorAll('ul, ol')) {
+    var quoted = false;
+    for (var p = list.parent; p != null; p = p.parent) {
+      if (p.localName == 'blockquote') {
+        quoted = true;
+        break;
+      }
+    }
+    if (quoted) continue;
+    final head = list.previousElementSibling;
+    if (head == null) continue;
+    final label = head.text.replaceAll(_spaces, ' ').trim();
+    if (label.isEmpty || label.length > 60 || !label.endsWith(':')) continue;
+    final bold = head.querySelector('b, strong');
+    if (bold == null || bold.text.replaceAll(_spaces, ' ').trim() != label) continue;
+    final items = [
+      for (final li in list.children)
+        if (li.localName == 'li')
+          if (li.text.replaceAll(_spaces, ' ').trim() case final t when t.isNotEmpty)
+            t.length > 300 ? t.substring(0, 300) : t,
+    ];
+    if (items.isNotEmpty) return items.length > 100 ? items.sublist(0, 100) : items;
+  }
+  return const [];
 }
 
 /// Для compute: письма (HTML, текст) → разбор.
@@ -559,7 +607,16 @@ abstract final class AssignmentStore {
   /// каждой базы — свои).
   static final Expando<Set<String>> _doneByDb = Expando();
 
-  static Future<int> scan(AppDatabase db, Map<String, Set<String>> mine, {required DateTime since}) async {
+  ///
+  /// Письмо беседы поручения без текста (у IMAP и EWS синхронизация
+  /// приносит только заголовки, текст докачивается потом) не разбирается и
+  /// не привязывается: раньше оно попадало в историю пустым, привязывалось
+  /// и больше не разбиралось — статус из него терялся (замечание владельца
+  /// 06.12.2026: «не всегда срабатывает изменение статусов»). Такие письма
+  /// — в [needBody]: текст докачивается (AssignmentService.scanAfterSync),
+  /// и письмо разбирается следующим проходом.
+  static Future<int> scan(AppDatabase db, Map<String, Set<String>> mine,
+      {required DateTime since, List<Email>? needBody}) async {
     if (mine.isEmpty) return 0;
     var changes = 0;
     final done = _doneByDb[db] ??= <String>{};
@@ -625,7 +682,15 @@ abstract final class AssignmentStore {
           // Разбор текста (цитата, HTML, отметки) — в фоновом потоке, по
           // одному разу на письмо: в основном потоке 41 письмо подряд
           // подвешивало интерфейс.
-          final list = rows.toList();
+          final list = <Email>[];
+          for (final e in rows) {
+            if ((e.bodyHtml ?? '').trim().isEmpty && (e.bodyPlain ?? '').trim().isEmpty) {
+              needBody?.add(e);
+            } else {
+              list.add(e);
+            }
+          }
+          if (list.isEmpty) continue;
           final parsed = await compute(parseMails, [for (final e in list) (e.bodyHtml, e.bodyPlain)]);
           for (var k = 0; k < list.length; k++) {
             final e = list[k];
@@ -813,7 +878,8 @@ abstract final class AssignmentStore {
           co: const <String>[],
           ctl: null,
           obs: const <String>[],
-          checklist: const <String>[],
+          // Чек-лист — из текста письма (скрытой отметки нет).
+          checklist: p.ck,
           project: false,
           plan: null,
           rev: null,

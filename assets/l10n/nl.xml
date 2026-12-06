@@ -4565,8 +4565,8 @@
     <string name="searchContactFrom">E-mails van afzender</string>
     <string name="searchContactTo">E-mails aan ontvanger</string>
     <string name="startupFailed">De app kon niet worden gestart</string>
-    <string name="uiAnimationsExpDesc">Nieuwe e-mails verschijnen vloeiend, tabbladen wisselen soepel</string>
-    <string name="uiAnimationsExpHint">Testfunctie: op sommige telefoons kunnen animaties haperen — zet dit dan uit. De foto van de afzender vliegt niet mee naar de geopende e-mail. Overgangen tussen schermen werken ook zonder deze schakelaar. ‘Beweging verminderen’ en de systeeminstelling ‘Animaties verwijderen’ zetten ook deze animaties uit.</string>
+    <string name="uiAnimationsExpDesc">Nieuwe e-mails verschijnen vloeiend in de lijst</string>
+    <string name="uiAnimationsExpHint">Testfunctie: op sommige telefoons kunnen animaties haperen — zet dit dan uit. De foto van de afzender vliegt niet mee naar de geopende e-mail. Ook zonder deze schakelaar wisselen schermen en onderdelen op dezelfde manier — zijwaarts inschuivend, zoals een e-mail. ‘Beweging verminderen’ en de systeeminstelling ‘Animaties verwijderen’ zetten ook deze animaties uit.</string>
     <string name="uiAnimationsReduced">Uit: ‘Beweging verminderen’ staat aan</string>
     <string name="settingsSearchField">Zoeken: lettertype, handtekening, geluid…</string>
     <string name="mailboxesTitle">Mailboxen</string>
@@ -4601,4 +4601,5 @@
     <string name="mailListFeedSection">Lijstweergave</string>
     <string name="certsDataSection">Certificaten en gegevensbescherming</string>
     <string name="logResetSection">Logboek en herstellen</string>
+    <string name="uiAnimationsHint">Op sommige telefoons kunnen animaties haperen — zet dit dan uit. De foto van de afzender vliegt niet mee naar de geopende e-mail. Ook zonder deze schakelaar wisselen schermen en onderdelen op dezelfde manier — zijwaarts inschuivend, zoals een e-mail. ‘Beweging verminderen’ en de systeeminstelling ‘Animaties verwijderen’ zetten ook deze animaties uit.</string>
 </resources>

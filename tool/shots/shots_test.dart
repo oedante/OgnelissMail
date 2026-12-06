@@ -1096,6 +1096,16 @@ void main() {
         theme: theme, db: db, prefs: prefs, size: size, textScale: 1.0, before: (t) async {
       await t.dragFrom(const Offset(426, 200), const Offset(0, -260));
     });
+    // 06.12.2026 (владелец: «слева папки и меню, а справа только
+    // прокручивание письма»): телефон лёжа шире разделения — лента слева со
+    // своей шапкой, письмо справа во всю высоту, тема и отправитель — одной
+    // узкой строкой. _owner — телефон владельца 2400×1080 при мелком масштабе.
+    for (final (tag, sz) in const [('', Size(852, 393)), ('_owner', Size(1129, 508))]) {
+      await _shot(tester, 'landscape_split$tag', const MailListScreen(),
+          theme: theme, db: db, prefs: prefs, size: sz, textScale: 1.0, before: (t) async {
+        await t.tap(find.text('Договор поставки № 15').first);
+      });
+    }
     await tester.runAsync(db.close);
   });
 

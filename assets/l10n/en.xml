@@ -4565,8 +4565,8 @@
     <string name="searchContactFrom">Sender\'s emails</string>
     <string name="searchContactTo">Emails to recipient</string>
     <string name="startupFailed">The app couldn\'t start</string>
-    <string name="uiAnimationsExpDesc">New emails fade into the list, tabs switch smoothly</string>
-    <string name="uiAnimationsExpHint">Trial feature: on some phones animations may stutter — if so, turn this off. The sender\'s photo doesn\'t fly into an opened email. Screen transitions work without this switch. Reduce Motion and the system\'s Remove animations setting turn these animations off too.</string>
+    <string name="uiAnimationsExpDesc">New emails fade into the list</string>
+    <string name="uiAnimationsExpHint">Trial feature: on some phones animations may stutter — if so, turn this off. The sender\'s photo doesn\'t fly into an opened email. Even without this switch, screens and sections change the same way — sliding in from the side, like an email. Reduce Motion and the system\'s Remove animations setting turn these animations off too.</string>
     <string name="uiAnimationsReduced">Off: Reduce Motion is on</string>
     <string name="settingsSearchField">Search: font, signature, sound…</string>
     <string name="mailboxesTitle">Mailboxes</string>
@@ -4601,4 +4601,5 @@
     <string name="mailListFeedSection">List view</string>
     <string name="certsDataSection">Certificates and data protection</string>
     <string name="logResetSection">Log and reset</string>
+    <string name="uiAnimationsHint">On some phones animations may stutter — if so, turn this off. The sender\'s photo doesn\'t fly into an opened email. Even without this switch, screens and sections change the same way — sliding in from the side, like an email. Reduce Motion and the system\'s Remove animations setting turn these animations off too.</string>
 </resources>

@@ -15,7 +15,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/readable_width.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
-import '../providers/settings_provider.dart';
 
 class ExperimentalSettingsScreen extends ConsumerStatefulWidget {
   const ExperimentalSettingsScreen({super.key});
@@ -32,8 +31,6 @@ class _ExperimentalSettingsScreenState extends ConsumerState<ExperimentalSetting
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final settings = ref.watch(settingsProvider);
-    final reduced = settings.reduceMotion;
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('experimentalTitle')))),
       body: ReadableWidth(
@@ -49,18 +46,17 @@ class _ExperimentalSettingsScreenState extends ConsumerState<ExperimentalSetting
             // «Люди в цитатах» (1.10.3) с 1.10.5 включены по умолчанию и
             // перешли в «Почта → Работа с письмами» (решение владельца
             // 03.11.2026). Новые функции на пробе — здесь, выключателями.
+            // «Анимации интерфейса» (на пробе с 05.12.2026) с 06.12.2026
+            // включены по умолчанию и перешли в «Специальные возможности →
+            // Движение» (владелец: «Давай включим анимацию по-умолчанию»).
             SettingsGroup(children: [
-              // «Анимации интерфейса» (05.12.2026, внешний аудит и решение
-              // владельца: «может уже лучше стало, но без перелетающего
-              // аватара»): появление новых писем, плавная смена вкладок.
-              // «Уменьшить движение» важнее — тогда выключатель неактивен.
-              SettingsSwitchItem(
-                icon: AppIcons.animation,
-                title: l10n.tr('uiAnimations'),
-                subtitle: l10n.tr(reduced ? 'uiAnimationsReduced' : 'uiAnimationsExpDesc'),
-                hint: l10n.tr('uiAnimationsExpHint'),
-                value: settings.uiAnimations && !reduced,
-                onChanged: reduced ? null : ref.read(settingsProvider.notifier).setUiAnimations,
+              Padding(
+                padding: const EdgeInsets.all(Space.m),
+                child: Row(children: [
+                  Icon(AppIcons.science, color: theme.colorScheme.onSurfaceVariant),
+                  const SizedBox(width: Space.m),
+                  Expanded(child: Text(l10n.tr('experimentalEmpty'), style: theme.textTheme.bodyMedium)),
+                ]),
               ),
             ]),
           ],

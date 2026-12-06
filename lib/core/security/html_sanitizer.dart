@@ -66,12 +66,28 @@ class HtmlSanitizer {
 
   /// Очистить HTML. Возвращает фрагмент (содержимое body), безопасный для
   /// показа и для вставки в редактор.
-  static String sanitize(String html) {
+  static String sanitize(String html) => _sanitize(html);
+
+  /// Скрытые отметки поручений Ogneliss Mail (`<span data-ogneliss-task=…
+  /// style="display:none">`, assignment_codec.dart): в них код поручения,
+  /// статус, чек-лист и пояснение. Атрибуты data-* ничего не выполняют, но
+  /// белый список их убирал — и у ящиков EWS поручения теряли чек-лист,
+  /// пояснение и срок, а статусы доходили только по коду у номера
+  /// (замечание владельца 06.12.2026). Оставляются только там, где нужны:
+  /// при отправке через EWS ([sanitizeKeepingMarkers]) и в тексте письма
+  /// EWS для базы ([sanitizeForStore]). Цитата в ответе и окно письма —
+  /// без них, как раньше.
+  static const _markerAttrs = {'data-ogneliss-task', 'data-ogneliss-status', 'data-ogneliss-people'};
+
+  /// [sanitize] с отметками поручений — письмо, уходящее через EWS.
+  static String sanitizeKeepingMarkers(String html) => _sanitize(html, keepMarkers: true);
+
+  static String _sanitize(String html, {bool keepMarkers = false}) {
     if (html.trim().isEmpty) return html;
     final doc = html_parser.parse(html);
     final body = doc.body;
     if (body == null) return '';
-    _clean(body);
+    _clean(body, keepMarkers: keepMarkers);
     return body.innerHtml;
   }
 
@@ -83,7 +99,13 @@ class HtmlSanitizer {
   /// (перекрытие интерфейса). url() остаётся: загрузку по нему решает CSP
   /// документа — внешние ресурсы запрещены, пока пользователь не разрешил
   /// изображения.
-  static String sanitizeKeepingStyles(String html) {
+  static String sanitizeKeepingStyles(String html) => _keepingStyles(html);
+
+  /// [sanitizeKeepingStyles] с отметками поручений — текст письма EWS для
+  /// базы (по нему разбираются поручения, AssignmentStore.scan).
+  static String sanitizeForStore(String html) => _keepingStyles(html, keepMarkers: true);
+
+  static String _keepingStyles(String html, {bool keepMarkers = false}) {
     if (html.trim().isEmpty) return html;
     // Один разбор вместо двух (1.5.6): стили собираются из того же дерева,
     // которое потом очищается, — раньше письмо разбиралось дважды.
@@ -95,7 +117,7 @@ class HtmlSanitizer {
     final b = doc.body;
     var body = '';
     if (b != null) {
-      _clean(b, keepUrls: true);
+      _clean(b, keepUrls: true, keepMarkers: keepMarkers);
       // Шрифт, цвет и фон письма, заданные у <body> (1.8.14): документ для
       // показа берёт только содержимое тела, и они терялись — текст писем
       // «Verdana 12, серый» шёл шрифтом приложения.
@@ -223,7 +245,7 @@ class HtmlSanitizer {
   static String forEditor(String html) =>
       sanitize(html).replaceAll(r'\', '&#92;');
 
-  static void _clean(dom.Node node, {bool keepUrls = false}) {
+  static void _clean(dom.Node node, {bool keepUrls = false, bool keepMarkers = false}) {
     // Копия списка: дети меняются во время обхода.
     for (final child in node.nodes.toList()) {
       if (child is dom.Comment) {
@@ -236,7 +258,7 @@ class HtmlSanitizer {
         child.remove();
         continue;
       }
-      _clean(child, keepUrls: keepUrls);
+      _clean(child, keepUrls: keepUrls, keepMarkers: keepMarkers);
       if (!_allowedTags.contains(tag)) {
         // Неизвестный или запрещённый тег (form, body, html, o:p …):
         // убираем сам тег, оставляя содержимое.
@@ -249,11 +271,11 @@ class HtmlSanitizer {
         }
         continue;
       }
-      _cleanAttributes(child, tag, keepUrls: keepUrls);
+      _cleanAttributes(child, tag, keepUrls: keepUrls, keepMarkers: keepMarkers);
     }
   }
 
-  static void _cleanAttributes(dom.Element el, String tag, {bool keepUrls = false}) {
+  static void _cleanAttributes(dom.Element el, String tag, {bool keepUrls = false, bool keepMarkers = false}) {
     final attrs = Map<Object, String>.from(el.attributes);
     el.attributes.clear();
     attrs.forEach((key, value) {
@@ -271,6 +293,10 @@ class HtmlSanitizer {
           final safe = _safeUrl(value, link: false);
           if (safe != null) el.attributes['src'] = safe;
         }
+        return;
+      }
+      if (keepMarkers && tag == 'span' && _markerAttrs.contains(name)) {
+        el.attributes[name] = value;
         return;
       }
       if (!_globalAttrs.contains(name)) return;

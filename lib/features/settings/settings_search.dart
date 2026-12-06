@@ -206,8 +206,9 @@ const _entries = <_Entry>[
   _Entry('dlpTitle', 'forExperts', AppIcons.shield, '/settings/dlp'),
   _Entry('logsTitle', 'forExperts', AppIcons.bug_report, '/settings/logs'),
   _Entry('resetApp', 'forExperts', AppIcons.delete_forever, '/settings/advanced'),
-  // 05.12.2026: на пробе — в «Экспериментальном».
-  _Entry('uiAnimations', 'experimentalTitle', AppIcons.animation, '/settings/experimental'),
+  // На пробе в «Экспериментальном» с 05.12.2026; с 06.12.2026 включены по
+  // умолчанию и стоят в «Специальных возможностях → Движение».
+  _Entry('uiAnimations', 'accessibility', AppIcons.auto_awesome, '/settings/accessibility'),
 ];
 
 class SettingsSearchDelegate extends SearchDelegate<void> {

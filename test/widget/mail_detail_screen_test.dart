@@ -235,57 +235,79 @@ void main() {
   // «ничего не видно» — тема, адресаты и нижние кнопки занимали почти весь
   // экран. Теперь шапка уходит вверх вместе с текстом, верхняя и нижняя
   // панели прячутся при прокрутке вниз и возвращаются при прокрутке вверх.
-  testWidgets('телефон в альбомной ориентации: шапка прокручивается, панели прячутся', (tester) async {
-    tester.view.physicalSize = const Size(2340, 1080);
-    tester.view.devicePixelRatio = 2.75;
-    addTearDown(tester.view.reset);
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final db = (await tester.runAsync(() async {
-      final db = await _db();
-      final long = [for (var i = 1; i <= 60; i++) 'Абзац $i: мелкий текст длинного письма.'];
-      await db.into(db.emails).insert(EmailsCompanion.insert(
-            id: 'INBOX:45',
-            accountId: 'a1',
-            folderId: 'INBOX',
-            fromEmail: 'petrova@corp.example',
-            fromName: const Value('Мария Петрова'),
-            toRecipients: jsonEncode([
-              {'email': 'me@corp.example', 'displayName': 'Я'},
-            ]),
-            subject: 'Длинное письмо',
-            bodyPlain: Value(long.join('\n\n')),
-            bodyHtml: Value(long.map((p) => '<p>$p</p>').join()),
-            bodyPreview: Value(long.first),
-            receivedAt: DateTime(2026, 12, 5, 10, 0),
-            isRead: const Value(true),
-          ));
-      return db;
-    }))!;
-    await tester.pumpWidget(_app(db, prefs, const MailDetailScreen(emailId: 'INBOX:45', accountId: 'a1')));
-    await _settle(tester);
+  // Длинное письмо для низкого окна: шапка, панели и прокрутка.
+  Future<AppDatabase> longDb() async {
+    final db = await _db();
+    final long = [for (var i = 1; i <= 60; i++) 'Абзац $i: мелкий текст длинного письма.'];
+    await db.into(db.emails).insert(EmailsCompanion.insert(
+          id: 'INBOX:45',
+          accountId: 'a1',
+          folderId: 'INBOX',
+          fromEmail: 'petrova@corp.example',
+          fromName: const Value('Мария Петрова'),
+          toRecipients: jsonEncode([
+            {'email': 'me@corp.example', 'displayName': 'Я'},
+          ]),
+          subject: 'Длинное письмо',
+          bodyPlain: Value(long.join('\n\n')),
+          bodyHtml: Value(long.map((p) => '<p>$p</p>').join()),
+          bodyPreview: Value(long.first),
+          receivedAt: DateTime(2026, 12, 5, 10, 0),
+          isRead: const Value(true),
+        ));
+    return db;
+  }
 
-    double barHeight(Type t) => tester.getSize(find.byType(t)).height;
-    expect(barHeight(HideableTopBar), greaterThan(40));
-    expect(barHeight(HideableBottomBar), greaterThan(40));
-    final subjectTop = tester.getTopLeft(find.text('Длинное письмо').first).dy;
+  // Телефон в альбомной ориентации (05.12.2026) и низкое окно (06.12.2026,
+  // замечание владельца: «панель с темой и отправителем должна быть
+  // узкой»): 393 точки — обычный телефон, 508 — телефон владельца (2400×1080
+  // при мелком масштабе экрана).
+  for (final (name, size, dpr) in [
+    ('телефон 851×393', const Size(2340, 1080), 2.75),
+    ('телефон владельца 1129×508', const Size(2400, 1080), 2.125),
+  ]) {
+    testWidgets('низкое окно ($name): узкая шапка «тема + отправитель», панели прячутся', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = dpr;
+      addTearDown(tester.view.reset);
+      // Строка «Ответить…» выключена — как у владельца на снимке.
+      SharedPreferences.setMockInitialValues({'mail_quick_reply_bar': false});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(longDb))!;
+      await tester.pumpWidget(_app(db, prefs, const MailDetailScreen(emailId: 'INBOX:45', accountId: 'a1')));
+      await _settle(tester);
 
-    // Вниз по письму: тема ушла вверх, панели спрятались.
-    await tester.drag(find.textContaining('Абзац 3:').first, const Offset(0, -250));
-    await _settle(tester, rounds: 4);
-    expect(tester.getTopLeft(find.text('Длинное письмо').first).dy, lessThan(subjectTop - 100),
-        reason: 'шапка не закреплена');
-    expect(barHeight(HideableTopBar), 0);
-    expect(barHeight(HideableBottomBar), 0);
+      double barHeight(Type t) => tester.getSize(find.byType(t)).height;
+      // Тема — одной строкой в верхней панели вместе с отправителем и датой,
+      // отдельной крупной строки темы над письмом нет.
+      expect(find.text('Длинное письмо'), findsOneWidget);
+      expect(find.descendant(of: find.byType(HideableTopBar), matching: find.text('Длинное письмо')), findsOneWidget);
+      expect(find.descendant(of: find.byType(HideableTopBar), matching: find.textContaining('Мария Петрова · 5 дек')),
+          findsOneWidget);
+      expect(barHeight(HideableTopBar), inInclusiveRange(40, 56));
+      // Кнопки внизу — без подписей: панель ниже.
+      expect(find.text('Переслать'), findsNothing);
+      expect(find.byIcon(AppIcons.forward), findsOneWidget);
+      expect(barHeight(HideableBottomBar), inInclusiveRange(40, 56));
+      final firstTop = tester.getTopLeft(find.textContaining('Абзац 1:').first).dy;
 
-    // Немного вверх — панели вернулись.
-    await tester.drag(find.textContaining('Абзац 8:').first, const Offset(0, 60));
-    await _settle(tester, rounds: 4);
-    expect(barHeight(HideableTopBar), greaterThan(40));
-    expect(barHeight(HideableBottomBar), greaterThan(40));
-    expect(tester.takeException(), isNull);
-    await _done(tester, db);
-  });
+      // Вниз по письму: шапка ушла вверх вместе с текстом, панели спрятались.
+      await tester.drag(find.textContaining('Абзац 3:').first, const Offset(0, -250));
+      await _settle(tester, rounds: 4);
+      expect(tester.getTopLeft(find.textContaining('Абзац 1:').first).dy, lessThan(firstTop - 100),
+          reason: 'шапка не закреплена');
+      expect(barHeight(HideableTopBar), 0);
+      expect(barHeight(HideableBottomBar), 0);
+
+      // Немного вверх — панели вернулись.
+      await tester.drag(find.textContaining('Абзац 8:').first, const Offset(0, 60));
+      await _settle(tester, rounds: 4);
+      expect(barHeight(HideableTopBar), greaterThan(40));
+      expect(barHeight(HideableBottomBar), greaterThan(40));
+      expect(tester.takeException(), isNull);
+      await _done(tester, db);
+    });
+  }
 
   testWidgets('письма нет в базе — сообщение, а не вечная загрузка', (tester) async {
     SharedPreferences.setMockInitialValues({});

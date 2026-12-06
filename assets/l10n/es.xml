@@ -4565,8 +4565,8 @@
     <string name="searchContactFrom">Correos del remitente</string>
     <string name="searchContactTo">Correos al destinatario</string>
     <string name="startupFailed">No se pudo iniciar la aplicación</string>
-    <string name="uiAnimationsExpDesc">Los correos nuevos aparecen suavemente y las pestañas cambian con fluidez</string>
-    <string name="uiAnimationsExpHint">Función en prueba: en algunos teléfonos las animaciones pueden ir a saltos; en ese caso, desactívela. La foto del remitente no vuela al correo abierto. Las transiciones entre pantallas funcionan sin este interruptor. «Reducir movimiento» y el ajuste del sistema «Quitar animaciones» también desactivan estas animaciones.</string>
+    <string name="uiAnimationsExpDesc">Los correos nuevos aparecen suavemente en la lista</string>
+    <string name="uiAnimationsExpHint">Función en prueba: en algunos teléfonos las animaciones pueden ir a saltos; en ese caso, desactívela. La foto del remitente no vuela al correo abierto. Incluso sin este interruptor, pantallas y secciones cambian igual: deslizándose de lado, como un correo. «Reducir movimiento» y el ajuste del sistema «Quitar animaciones» también desactivan estas animaciones.</string>
     <string name="uiAnimationsReduced">Desactivado: «Reducir movimiento» está activado</string>
     <string name="settingsSearchField">Buscar: fuente, firma, sonido…</string>
     <string name="mailboxesTitle">Buzones</string>
@@ -4601,4 +4601,5 @@
     <string name="mailListFeedSection">Vista de lista</string>
     <string name="certsDataSection">Certificados y protección de datos</string>
     <string name="logResetSection">Registro y restablecimiento</string>
+    <string name="uiAnimationsHint">En algunos teléfonos las animaciones pueden ir a saltos; en ese caso, desactívelas. La foto del remitente no vuela al correo abierto. Incluso sin este interruptor, pantallas y secciones cambian igual: deslizándose de lado, como un correo. «Reducir movimiento» y el ajuste del sistema «Quitar animaciones» también desactivan estas animaciones.</string>
 </resources>

@@ -33,6 +33,7 @@ import '../contacts/person_name_directory.dart';
 import '../mail/greeting_mode.dart';
 import '../mail/mail_tags.dart';
 import '../mail/own_addresses.dart';
+import '../background/work_scheduler.dart';
 import '../notifications/reminder_scheduler_service.dart' show reminderSchedulerProvider;
 import 'assignment_codec.dart';
 import 'assignment_store.dart';
@@ -1078,6 +1079,13 @@ class AssignmentService {
       ..write('<p>${assignmentEsc(l10n.tr('assignRoleExecutor'))} ${assignmentEsc(fresh.assignee?.displayName ?? fresh.assignee?.email ?? me)}'
           '<br>${assignmentEsc(l10n.tr('assignRoleCo'))} ${assignmentEsc(fresh.coExecutors.map((p) => (p.displayName ?? '').trim().isNotEmpty ? p.displayName! : p.email).join(', '))}</p>');
     final checklist = [for (final c in fresh.checklist) c.text];
+    // Чек-лист — и списком в тексте, как в письме поручения (06.12.2026:
+    // соисполнитель его не видел, а без скрытой отметки он не доходил).
+    if (checklist.isNotEmpty) {
+      extra.write('<p><b>${assignmentEsc(l10n.tr('assignChecklistLabel'))}</b></p>'
+          '<ul>${checklist.map((c) => '<li>${assignmentEsc(c)}</li>').join()}</ul>');
+    }
+    final desc = (fresh.row.description ?? '').trim();
     final marker = AssignmentCodec.taskMarker(
           id: v.id,
           due: fresh.due,
@@ -1093,6 +1101,9 @@ class AssignmentService {
           obs: [for (final p in fresh.observers) p.email],
           important: fresh.important,
           checklist: checklist,
+          // Пояснение — в отметке, как у нового поручения (06.12.2026: у
+          // соисполнителя поручение появлялось без пояснения).
+          desc: desc.isEmpty ? null : desc,
         ) +
         AssignmentCodec.peopleMarker(v.id, person.email, AssignmentRole.co, name: person.displayName, ev: ev);
     final html = AssignmentCodec.body(
@@ -1100,7 +1111,7 @@ class AssignmentService {
       greeting: await _greeting(person, account, l10n),
       whatLabel: l10n.tr('assignWhatLabel'),
       what: fresh.row.title,
-      description: [text, if ((fresh.row.description ?? '').trim().isNotEmpty) fresh.row.description!.trim()].join('\n\n'),
+      description: [text, if (desc.isNotEmpty) desc].join('\n\n'),
       dueLabel: l10n.tr('assignDueLabel'),
       dueLine: fresh.due == null ? null : _dueLong(fresh.due!, l10n),
       footer: l10n
@@ -2069,16 +2080,63 @@ class AssignmentService {
   }
 
   /// Разобрать письма поручений после синхронизации (ответы, новые
-  /// поручения мне). Не чаще раза в 20 секунд.
+  /// поручения мне). Не чаще раза в 20 секунд — но вызов в эти секунды не
+  /// пропадает (06.12.2026, «не всегда срабатывает изменение статусов»):
+  /// разбор повторится, когда они пройдут. Раньше ответ, пришедший сразу за
+  /// другим письмом, ждал следующей синхронизации, а при push — следующего
+  /// письма.
+  ///
+  /// [fetchBodies] — докачать тексты писем беседы поручения, которых ещё
+  /// нет на телефоне (IMAP и EWS синхронизируют заголовки, текст приходит
+  /// позже, а в режиме «Только заголовки» — только при открытии); вернуть,
+  /// сколько получено. Получены — они разбираются сразу, вторым проходом.
+  /// [onLate] — итог отложенного разбора (напоминания о сроках, этапы).
   static DateTime? _lastScan;
-  static Future<int> scanAfterSync(AppDatabase db, List<AccountModel> accounts) async {
+  static bool _scanning = false;
+  static Timer? _lateScan;
+  static const _scanGap = Duration(seconds: 20);
+
+  /// Писем без текста — за один разбор.
+  static const _maxFetch = 30;
+
+  static Future<int> scanAfterSync(AppDatabase db, List<AccountModel> accounts,
+      {Future<int> Function(List<Email> rows)? fetchBodies, void Function(int changes)? onLate}) async {
     final now = DateTime.now();
-    if (_lastScan != null && now.difference(_lastScan!) < const Duration(seconds: 20)) return 0;
+    final last = _lastScan;
+    if (_scanning || (last != null && now.difference(last) < _scanGap)) {
+      final wait = last == null || _scanning ? _scanGap : _scanGap - now.difference(last);
+      _lateScan ??= Timer(wait, () {
+        _lateScan = null;
+        unawaited(() async {
+          try {
+            final n = await WorkScheduler.instance.run(WorkPriority.prefetch,
+                () => scanAfterSync(db, accounts, fetchBodies: fetchBodies, onLate: onLate));
+            if (n > 0) onLate?.call(n);
+          } catch (e) {
+            AppLogger.debug('Поручения: отложенный разбор — $e');
+          }
+        }());
+      });
+      return 0;
+    }
     // Окно — двое суток назад от прошлого разбора (письма приходят с
     // опозданием, повторный разбор письма ничего не меняет).
-    final since = (_lastScan ?? now.subtract(const Duration(days: 30))).subtract(const Duration(days: 2));
+    final since = (last ?? now.subtract(const Duration(days: 30))).subtract(const Duration(days: 2));
     _lastScan = now;
-    return AssignmentStore.scan(db, assignmentMine(accounts), since: since);
+    _scanning = true;
+    try {
+      final mine = assignmentMine(accounts);
+      final noText = <Email>[];
+      var n = await AssignmentStore.scan(db, mine, since: since, needBody: fetchBodies == null ? null : noText);
+      if (noText.isNotEmpty && fetchBodies != null) {
+        // Свежие — первыми.
+        final want = noText.length > _maxFetch ? noText.sublist(noText.length - _maxFetch) : noText;
+        if (await fetchBodies(want) > 0) n += await AssignmentStore.scan(db, mine, since: since);
+      }
+      return n;
+    } finally {
+      _scanning = false;
+    }
   }
 }
 

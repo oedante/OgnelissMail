@@ -4565,8 +4565,8 @@
     <string name="searchContactFrom">Email del mittente</string>
     <string name="searchContactTo">Email al destinatario</string>
     <string name="startupFailed">Impossibile avviare l\'app</string>
-    <string name="uiAnimationsExpDesc">Le nuove email compaiono in dissolvenza, le schede cambiano in modo fluido</string>
-    <string name="uiAnimationsExpHint">Funzione in prova: su alcuni telefoni le animazioni possono scattare — in tal caso disattivala. La foto del mittente non vola nell’email aperta. Le transizioni tra schermate ci sono anche senza questo interruttore. «Riduci movimento» e l’impostazione di sistema «Rimuovi animazioni» disattivano anche queste animazioni.</string>
+    <string name="uiAnimationsExpDesc">Le nuove email compaiono in dissolvenza nell’elenco</string>
+    <string name="uiAnimationsExpHint">Funzione in prova: su alcuni telefoni le animazioni possono scattare — in tal caso disattivala. La foto del mittente non vola nell’email aperta. Anche senza questo interruttore schermate e sezioni cambiano allo stesso modo — scorrendo di lato, come un’email. «Riduci movimento» e l’impostazione di sistema «Rimuovi animazioni» disattivano anche queste animazioni.</string>
     <string name="uiAnimationsReduced">Disattivato: «Riduci movimento» è attivo</string>
     <string name="settingsSearchField">Cerca: carattere, firma, suono…</string>
     <string name="mailboxesTitle">Caselle di posta</string>
@@ -4601,4 +4601,5 @@
     <string name="mailListFeedSection">Vista elenco</string>
     <string name="certsDataSection">Certificati e protezione dei dati</string>
     <string name="logResetSection">Registro e ripristino</string>
+    <string name="uiAnimationsHint">Su alcuni telefoni le animazioni possono scattare — in tal caso disattivale. La foto del mittente non vola nell’email aperta. Anche senza questo interruttore schermate e sezioni cambiano allo stesso modo — scorrendo di lato, come un’email. «Riduci movimento» e l’impostazione di sistema «Rimuovi animazioni» disattivano anche queste animazioni.</string>
 </resources>

@@ -4668,8 +4668,8 @@
     <string name="searchContactFrom">رسائل المرسل</string>
     <string name="searchContactTo">رسائل إلى المستلم</string>
     <string name="startupFailed">تعذّر تشغيل التطبيق</string>
-    <string name="uiAnimationsExpDesc">تظهر الرسائل الجديدة في القائمة بسلاسة، وتتبدّل علامات التبويب بنعومة</string>
-    <string name="uiAnimationsExpHint">ميزة تجريبية: قد تتقطّع الحركات على بعض الهواتف — عندها أوقفها. لا تطير صورة المرسل إلى الرسالة المفتوحة. الانتقالات بين الشاشات تعمل دون هذا المفتاح. «تقليل الحركة» وإعداد النظام «إزالة الحركات» يوقفان هذه الحركات أيضًا.</string>
+    <string name="uiAnimationsExpDesc">تظهر الرسائل الجديدة في القائمة بسلاسة</string>
+    <string name="uiAnimationsExpHint">ميزة تجريبية: قد تتقطّع الحركات على بعض الهواتف — عندها أوقفها. لا تطير صورة المرسل إلى الرسالة المفتوحة. حتى دون هذا المفتاح تتبدّل الشاشات والأقسام بالطريقة نفسها — انزلاقًا من الجانب، مثل الرسالة. «تقليل الحركة» وإعداد النظام «إزالة الحركات» يوقفان هذه الحركات أيضًا.</string>
     <string name="uiAnimationsReduced">متوقف: «تقليل الحركة» مفعّل</string>
     <string name="settingsSearchField">ابحث: الخط، التوقيع، الصوت…</string>
     <string name="mailboxesTitle">صناديق البريد</string>
@@ -4704,4 +4704,5 @@
     <string name="mailListFeedSection">عرض القائمة</string>
     <string name="certsDataSection">الشهادات وحماية البيانات</string>
     <string name="logResetSection">السجل وإعادة الضبط</string>
+    <string name="uiAnimationsHint">قد تتقطّع الحركات على بعض الهواتف — عندها أوقفها. لا تطير صورة المرسل إلى الرسالة المفتوحة. حتى دون هذا المفتاح تتبدّل الشاشات والأقسام بالطريقة نفسها — انزلاقًا من الجانب، مثل الرسالة. «تقليل الحركة» وإعداد النظام «إزالة الحركات» يوقفان هذه الحركات أيضًا.</string>
 </resources>

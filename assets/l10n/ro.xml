@@ -4592,8 +4592,8 @@
     <string name="searchContactFrom">E-mailuri de la expeditor</string>
     <string name="searchContactTo">E-mailuri către destinatar</string>
     <string name="startupFailed">Aplicația nu a putut porni</string>
-    <string name="uiAnimationsExpDesc">E-mailurile noi apar lin în listă, filele se schimbă fluid</string>
-    <string name="uiAnimationsExpHint">Funcție în probă: pe unele telefoane animațiile pot sacada — atunci dezactivați-o. Fotografia expeditorului nu zboară în e-mailul deschis. Tranzițiile între ecrane funcționează și fără acest comutator. „Redu mișcarea” și setarea de sistem „Elimină animațiile” dezactivează și aceste animații.</string>
+    <string name="uiAnimationsExpDesc">E-mailurile noi apar lin în listă</string>
+    <string name="uiAnimationsExpHint">Funcție în probă: pe unele telefoane animațiile pot sacada — atunci dezactivați-o. Fotografia expeditorului nu zboară în e-mailul deschis. Și fără acest comutator, ecranele și secțiunile se schimbă la fel — glisând din lateral, ca un e-mail. „Redu mișcarea” și setarea de sistem „Elimină animațiile” dezactivează și aceste animații.</string>
     <string name="uiAnimationsReduced">Dezactivat: „Redu mișcarea” este activat</string>
     <string name="settingsSearchField">Caută: font, semnătură, sunet…</string>
     <string name="mailboxesTitle">Căsuțe de e-mail</string>
@@ -4628,4 +4628,5 @@
     <string name="mailListFeedSection">Vizualizare listă</string>
     <string name="certsDataSection">Certificate și protecția datelor</string>
     <string name="logResetSection">Jurnal și resetare</string>
+    <string name="uiAnimationsHint">Pe unele telefoane animațiile pot sacada — atunci dezactivați-le. Fotografia expeditorului nu zboară în e-mailul deschis. Și fără acest comutator, ecranele și secțiunile se schimbă la fel — glisând din lateral, ca un e-mail. „Redu mișcarea” și setarea de sistem „Elimină animațiile” dezactivează și aceste animații.</string>
 </resources>

@@ -4565,8 +4565,8 @@
     <string name="searchContactFrom">Mejl från avsändaren</string>
     <string name="searchContactTo">Mejl till mottagaren</string>
     <string name="startupFailed">Appen kunde inte starta</string>
-    <string name="uiAnimationsExpDesc">Nya mejl tonas in i listan, flikar byts mjukt</string>
-    <string name="uiAnimationsExpHint">Testfunktion: på vissa telefoner kan animationer hacka — stäng i så fall av den. Avsändarens bild flyger inte in i det öppnade mejlet. Övergångar mellan skärmar finns även utan detta reglage. ”Minska rörelse” och systeminställningen ”Ta bort animationer” stänger också av dessa animationer.</string>
+    <string name="uiAnimationsExpDesc">Nya mejl tonas in i listan</string>
+    <string name="uiAnimationsExpHint">Testfunktion: på vissa telefoner kan animationer hacka — stäng i så fall av den. Avsändarens bild flyger inte in i det öppnade mejlet. Även utan detta reglage byts skärmar och avsnitt på samma sätt — de glider in från sidan, som ett mejl. ”Minska rörelse” och systeminställningen ”Ta bort animationer” stänger också av dessa animationer.</string>
     <string name="uiAnimationsReduced">Av: ”Minska rörelse” är på</string>
     <string name="settingsSearchField">Sök: typsnitt, signatur, ljud…</string>
     <string name="mailboxesTitle">Brevlådor</string>
@@ -4601,4 +4601,5 @@
     <string name="mailListFeedSection">Listvy</string>
     <string name="certsDataSection">Certifikat och dataskydd</string>
     <string name="logResetSection">Logg och återställning</string>
+    <string name="uiAnimationsHint">På vissa telefoner kan animationer hacka — stäng i så fall av dem. Avsändarens bild flyger inte in i det öppnade mejlet. Även utan detta reglage byts skärmar och avsnitt på samma sätt — de glider in från sidan, som ett mejl. ”Minska rörelse” och systeminställningen ”Ta bort animationer” stänger också av dessa animationer.</string>
 </resources>

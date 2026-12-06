@@ -4538,8 +4538,8 @@
     <string name="searchContactFrom">보낸 사람의 메일</string>
     <string name="searchContactTo">받는 사람에게 보낸 메일</string>
     <string name="startupFailed">앱을 시작할 수 없습니다</string>
-    <string name="uiAnimationsExpDesc">새 메일이 목록에 부드럽게 나타나고 탭이 매끄럽게 전환됩니다</string>
-    <string name="uiAnimationsExpHint">시험 중인 기능입니다. 일부 휴대폰에서는 애니메이션이 끊길 수 있으니 그럴 때는 끄세요. 메일을 열 때 보낸 사람 사진은 날아가지 않습니다. 화면 전환은 이 스위치 없이도 동작합니다. ‘모션 줄이기’와 시스템의 ‘애니메이션 삭제’ 설정은 이 애니메이션도 끕니다.</string>
+    <string name="uiAnimationsExpDesc">새 메일이 목록에 부드럽게 나타납니다</string>
+    <string name="uiAnimationsExpHint">시험 중인 기능입니다. 일부 휴대폰에서는 애니메이션이 끊길 수 있으니 그럴 때는 끄세요. 메일을 열 때 보낸 사람 사진은 날아가지 않습니다. 이 스위치가 없어도 화면과 섹션은 메일처럼 옆에서 밀려 들어오는 같은 방식으로 전환됩니다. ‘모션 줄이기’와 시스템의 ‘애니메이션 삭제’ 설정은 이 애니메이션도 끕니다.</string>
     <string name="uiAnimationsReduced">꺼짐: ‘모션 줄이기’가 켜져 있음</string>
     <string name="settingsSearchField">검색: 글꼴, 서명, 소리…</string>
     <string name="mailboxesTitle">메일함</string>
@@ -4574,4 +4574,5 @@
     <string name="mailListFeedSection">목록 보기</string>
     <string name="certsDataSection">인증서 및 데이터 보호</string>
     <string name="logResetSection">로그 및 초기화</string>
+    <string name="uiAnimationsHint">일부 휴대폰에서는 애니메이션이 끊길 수 있으니 그럴 때는 끄세요. 메일을 열 때 보낸 사람 사진은 날아가지 않습니다. 이 스위치가 없어도 화면과 섹션은 메일처럼 옆에서 밀려 들어오는 같은 방식으로 전환됩니다. ‘모션 줄이기’와 시스템의 ‘애니메이션 삭제’ 설정은 이 애니메이션도 끕니다.</string>
 </resources>

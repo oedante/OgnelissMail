@@ -4538,8 +4538,8 @@
     <string name="searchContactFrom">Email của người gửi</string>
     <string name="searchContactTo">Email gửi người nhận</string>
     <string name="startupFailed">Không thể khởi động ứng dụng</string>
-    <string name="uiAnimationsExpDesc">Thư mới hiện dần trong danh sách, các thẻ chuyển mượt mà</string>
-    <string name="uiAnimationsExpHint">Tính năng thử nghiệm: trên một số điện thoại hiệu ứng có thể bị giật — khi đó hãy tắt. Ảnh người gửi không bay vào thư đang mở. Chuyển cảnh giữa các màn hình vẫn có mà không cần công tắc này. «Giảm chuyển động» và cài đặt hệ thống «Xóa hiệu ứng động» cũng tắt các hiệu ứng này.</string>
+    <string name="uiAnimationsExpDesc">Thư mới hiện dần trong danh sách</string>
+    <string name="uiAnimationsExpHint">Tính năng thử nghiệm: trên một số điện thoại hiệu ứng có thể bị giật — khi đó hãy tắt. Ảnh người gửi không bay vào thư đang mở. Ngay cả khi không bật công tắc này, màn hình và các mục vẫn chuyển giống nhau — trượt vào từ bên cạnh, như thư. «Giảm chuyển động» và cài đặt hệ thống «Xóa hiệu ứng động» cũng tắt các hiệu ứng này.</string>
     <string name="uiAnimationsReduced">Tắt: «Giảm chuyển động» đang bật</string>
     <string name="settingsSearchField">Tìm: phông chữ, chữ ký, âm thanh…</string>
     <string name="mailboxesTitle">Hộp thư</string>
@@ -4574,4 +4574,5 @@
     <string name="mailListFeedSection">Dạng danh sách</string>
     <string name="certsDataSection">Chứng chỉ và bảo vệ dữ liệu</string>
     <string name="logResetSection">Nhật ký và đặt lại</string>
+    <string name="uiAnimationsHint">Trên một số điện thoại hiệu ứng có thể bị giật — khi đó hãy tắt. Ảnh người gửi không bay vào thư đang mở. Ngay cả khi không bật công tắc này, màn hình và các mục vẫn chuyển giống nhau — trượt vào từ bên cạnh, như thư. «Giảm chuyển động» và cài đặt hệ thống «Xóa hiệu ứng động» cũng tắt các hiệu ứng này.</string>
 </resources>

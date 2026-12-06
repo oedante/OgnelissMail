@@ -173,11 +173,13 @@ class OfflineStoreService {
   // ─────────────────────────── проход ───────────────────────────
 
   /// Докачать тексты и картинки ящика, убрать лишнее из кэша (в фоне,
-  /// один проход на ящик одновременно).
-  Future<void> run(AccountModel account) async {
+  /// один проход на ящик одновременно). Возвращает, сколько текстов
+  /// записано (по ним — разбор поручений, SyncService).
+  Future<int> run(AccountModel account) async {
     final idle = _idleAt[account.id];
-    if (idle != null && DateTime.now().difference(idle) < _idleEvery) return;
-    if (!_running.add(account.id)) return;
+    if (idle != null && DateTime.now().difference(idle) < _idleEvery) return 0;
+    if (!_running.add(account.id)) return 0;
+    var stored = 0;
     try {
       await _cleanup(account);
       final budget = await _budget();
@@ -190,9 +192,10 @@ class OfflineStoreService {
         unawaited(_ref.read(attachmentTextIndexProvider).backfill(account.id, quick: budget.since != null));
       }
       final limit = bodyLimit(_ref.read(settingsProvider).emailFetchMode);
-      if (limit == 0 || !_online) return;
+      if (limit == 0 || !_online) return 0;
       final started = DateTime.now();
       final bodies = await _bodies(account, started, limit, budget);
+      stored = bodies.done;
       final images = budget.images
           ? await _inlineImages(account, started, limit, budget)
           : (done: 0, candidates: 0);
@@ -212,6 +215,7 @@ class OfflineStoreService {
     } finally {
       _running.remove(account.id);
     }
+    return stored;
   }
 
   /// Самая ранняя дата писем ящика (период синхронизации); null — все.
@@ -292,35 +296,7 @@ class OfflineStoreService {
       if (pending.isEmpty) return;
       final items = Map.of(pending);
       pending.clear();
-      final plain = await _plainOf(items);
-      // Превью с переносами строк (1.6.31): у EWS и IMAP превью при
-      // синхронизации — одной строкой (с сервера); с полным текстом письма
-      // оно заменяется многострочным для настройки «строк в ленте».
-      final multi = await MailBodyProcessor.previewAll({
-        for (final e in items.entries)
-          if (!e.value.tooBig) e.key.id: (plain: e.value.plain, html: e.value.html),
-      });
-      final rows = <String, Map<String, Object?>>{};
-      for (final e in items.entries) {
-        final cols = {...e.value.columns()};
-        final mp = multi[e.key.id];
-        final empty = (e.key.bodyPreview ?? '').trim().isEmpty;
-        if (mp != null && (empty || (mp.contains('\n') && mp != e.key.bodyPreview))) {
-          cols['body_preview'] = mp;
-          previews++;
-        } else if (empty) {
-          // Превью для ленты, если его не было: IMAP при синхронизации получает
-          // только заголовки, а лента (1.5.8) читает строки без текстов.
-          final p = previewOf(plain[e.key.id]);
-          if (p != null) {
-            cols['body_preview'] = p;
-            previews++;
-          }
-        }
-        rows[e.key.id] = cols;
-      }
-      await db.storeBodiesQuietly(account.id, rows);
-      await _reindex(db, account.id, items, plain);
+      previews += await _store(db, account.id, items);
       showPreviews();
     }
 
@@ -382,6 +358,98 @@ class OfflineStoreService {
       showPreviews(force: true);
     }
     return (done: done, candidates: rows.length);
+  }
+
+  /// Записать тексты [items] ящика [accountId] в базу (без оповещения
+  /// списков), в поиск и превью. Возвращает число новых превью.
+  Future<int> _store(AppDatabase db, String accountId, Map<Email, _BodyUpdate> items) async {
+    var previews = 0;
+    final plain = await _plainOf(items);
+    // Превью с переносами строк (1.6.31): у EWS и IMAP превью при
+    // синхронизации — одной строкой (с сервера); с полным текстом письма
+    // оно заменяется многострочным для настройки «строк в ленте».
+    final multi = await MailBodyProcessor.previewAll({
+      for (final e in items.entries)
+        if (!e.value.tooBig) e.key.id: (plain: e.value.plain, html: e.value.html),
+    });
+    final rows = <String, Map<String, Object?>>{};
+    for (final e in items.entries) {
+      final cols = {...e.value.columns()};
+      final mp = multi[e.key.id];
+      final empty = (e.key.bodyPreview ?? '').trim().isEmpty;
+      if (mp != null && (empty || (mp.contains('\n') && mp != e.key.bodyPreview))) {
+        cols['body_preview'] = mp;
+        previews++;
+      } else if (empty) {
+        // Превью для ленты, если его не было: IMAP при синхронизации получает
+        // только заголовки, а лента (1.5.8) читает строки без текстов.
+        final p = previewOf(plain[e.key.id]);
+        if (p != null) {
+          cols['body_preview'] = p;
+          previews++;
+        }
+      }
+      rows[e.key.id] = cols;
+    }
+    await db.storeBodiesQuietly(accountId, rows);
+    await _reindex(db, accountId, items, plain);
+    return previews;
+  }
+
+  /// Тексты писем [rows] — сейчас и при любом режиме загрузки: письма
+  /// беседы поручения, пришедшие без текста (06.12.2026: у IMAP и EWS
+  /// синхронизация приносит только заголовки, а статус, чек-лист и ход
+  /// работ — в тексте; AssignmentService.scanAfterSync). Письмо, текста
+  /// которого сервер не отдал, — не раньше чем через 12 часов. Возвращает,
+  /// сколько текстов записано.
+  Future<int> fetchBodiesFor(List<Email> rows, List<AccountModel> accounts) async {
+    if (rows.isEmpty || !_online) return 0;
+    final db = _ref.read(databaseProvider);
+    final now = DateTime.now();
+    var stored = 0;
+    for (final account in accounts) {
+      final list = [
+        for (final r in rows)
+          if (r.accountId == account.id && !(now.difference(_noBody['${account.id}|${r.id}'] ?? DateTime(0)) < _noBodyRetry))
+            r,
+      ];
+      if (list.isEmpty) continue;
+      final got = <Email, _BodyUpdate>{};
+      void accept(Email r, _BodyUpdate? u) {
+        if (u == null) {
+          _noBody['${account.id}|${r.id}'] = now;
+        } else {
+          got[r] = u;
+        }
+      }
+
+      try {
+        if (account.usesEas) {
+          for (var i = 0; i < list.length; i += _easBatch) {
+            final chunk = list.sublist(i, i + _easBatch > list.length ? list.length : i + _easBatch);
+            final res = await _ref.read(mailEngineServiceProvider).fetchFullBodiesEas(
+                account, [for (final r in chunk) (folderId: r.folderId, serverId: r.id)]);
+            for (final r in chunk) {
+              final b = res[r.id];
+              accept(r, b == null ? null : _update(b.bodyHtml, b.bodyPlain, null, null));
+            }
+          }
+        } else {
+          for (final r in list) {
+            accept(r, await _fetchBody(account, r, null));
+          }
+        }
+      } catch (e) {
+        AppLogger.debug('Письма поручений ${account.email}: текст не получен — $e');
+      }
+      if (got.isEmpty) continue;
+      await _store(db, account.id, got);
+      stored += got.length;
+    }
+    if (stored > 0) {
+      _ref.read(databaseProvider).notifyUpdates({TableUpdate.onTable(db.emails, kind: UpdateKind.update)});
+    }
+    return stored;
   }
 
   /// Текст письма для записи в базу (null — сервер не отдал). Больше

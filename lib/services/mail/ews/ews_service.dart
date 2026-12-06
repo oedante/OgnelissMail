@@ -957,10 +957,11 @@ class EwsService {
       final xmlDoc = await _soapRequest(account, body);
       var email = EwsXmlParser.parseEmailDetail(xmlDoc, account.id);
 
-      // Санитизация HTML — со стилями письма (1.5.9, см. sanitizeAll).
+      // Санитизация HTML — со стилями письма (1.5.9, см. sanitizeAll) и
+      // скрытыми отметками поручений (06.12.2026): текст идёт в базу.
       if (email.bodyHtml != null) {
         email = email.copyWith(
-            bodyHtml: await MailBodyProcessor.heavy(email.bodyHtml!, HtmlSanitizer.sanitizeKeepingStyles));
+            bodyHtml: await MailBodyProcessor.heavy(email.bodyHtml!, HtmlSanitizer.sanitizeForStore));
       }
 
       return email;
@@ -992,8 +993,10 @@ class EwsService {
     bool requestReadReceipt = false,
   }) async {
     final fromAddr = from?.email;
+    // Скрытые отметки поручений — остаются (06.12.2026): без них поручение
+    // уходило без чек-листа, пояснения и срока, а статус — без отметки.
     final sanitizedBody =
-        isHtml ? await MailBodyProcessor.heavy(bodyHtml, SecurityUtils.sanitizeHtml) : bodyHtml;
+        isHtml ? await MailBodyProcessor.heavy(bodyHtml, SecurityUtils.sanitizeHtmlKeepingMarkers) : bodyHtml;
     final withBytes = attachments.where((a) => a.bytes.isNotEmpty).toList();
 
     if (mimeTransform != null) {

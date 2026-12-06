@@ -380,8 +380,7 @@ class SyncService {
           // Поручения (2.2.0): ответы исполнителей, новые поручения мне.
           // Уступает открытому письму и экрану (очередь работ, «докачка»):
           // разбор не толкается с интерфейсом сразу после запуска.
-          final changed = await WorkScheduler.instance.run(WorkPriority.prefetch,
-              () => AssignmentService.scanAfterSync(_ref.read(databaseProvider), accounts));
+          final changed = await _scanAssignments(accounts);
           // Новые поручения и сроки из писем — напоминания о сроках заново.
           if (changed > 0) unawaited(_ref.read(reminderSchedulerProvider).rescheduleAll().catchError((Object _) {}));
           // Этапы проектов: предыдущий этап принят — «Можно начинать»
@@ -1048,8 +1047,41 @@ class SyncService {
       await _syncEasPimSessions(account);
     }
     // «Письма на телефоне»: полные тексты и картинки — в фоне, вне очереди
-    // синхронизации (push и отправка не ждут докачки).
-    unawaited(_ref.read(offlineStoreProvider).run(account));
+    // синхронизации (push и отправка не ждут докачки). Пришли тексты —
+    // письма поручений среди них разбираются сразу, а не со следующей
+    // синхронизацией (06.12.2026: у IMAP и EWS разбор после синхронизации
+    // видел письма ещё без текста).
+    unawaited(_ref.read(offlineStoreProvider).run(account).then((stored) async {
+      if (stored == 0) return;
+      try {
+        _afterAssignmentScan(await _scanAssignments(_ref.read(accountsProvider)));
+      } catch (e) {
+        AppLogger.debug('Поручения после докачки текстов: $e');
+      }
+    }));
+  }
+
+  /// Разбор писем поручений (2.2.0): ответы исполнителей, новые поручения
+  /// мне. Уступает открытому письму и экрану (очередь работ). Письма беседы
+  /// поручения без текста — докачиваются при любом режиме загрузки
+  /// (06.12.2026: из них терялся статус).
+  Future<int> _scanAssignments(List<AccountModel> accounts) => WorkScheduler.instance.run(
+      WorkPriority.prefetch,
+      () => AssignmentService.scanAfterSync(_ref.read(databaseProvider), accounts,
+          fetchBodies: (rows) => _ref.read(offlineStoreProvider).fetchBodiesFor(rows, accounts),
+          onLate: _afterAssignmentScan));
+
+  /// После разбора вне синхронизации (отложенный, после докачки текстов):
+  /// новые сроки — напоминания заново, принятый этап — «Можно начинать»
+  /// следующим.
+  void _afterAssignmentScan(int changed) {
+    if (changed == 0) return;
+    try {
+      unawaited(_ref.read(reminderSchedulerProvider).rescheduleAll().catchError((Object _) {}));
+      unawaited(_ref.read(assignmentServiceProvider).dispatchPending().catchError((Object _) {}));
+    } catch (_) {
+      // Фоновая задача уже закрыла контейнер — сделает следующая синхронизация.
+    }
   }
 
   /// Аккаунты ActiveSync, которым после почты нужна синхронизация PIM.

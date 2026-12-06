@@ -4,6 +4,7 @@ import '../compose_window.dart' show ComposeWindow;
 import '../../../core/platform/file_pick.dart' show ChosenFile, FilePick, FileType;
 import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/send_later_presets.dart';
+import '../../../widgets/common/adaptive_layout.dart' show Breakpoints;
 import '../../../widgets/common/file_drop_zone.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice, quietError, quietNotice;
 import '../../../widgets/common/peek_card.dart' show PeekAction, peekAnchorOf, showHoldMenu, showPeekCard;
@@ -2302,6 +2303,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       backgroundColor: mailPageColor(Theme.of(context)),
       appBar: TextScaleCapBar(child: AppBar(
         backgroundColor: mailPageColor(Theme.of(context)),
+        // Низкое окно (телефон в альбомной ориентации, 06.12.2026) — панель
+        // ниже: под поля и текст остаётся больше места.
+        toolbarHeight: Breakpoints.low(context) ? 48 : null,
         leading: IconButton(
           tooltip: l10n.tr('cancel'),
           icon: const Icon(AppIcons.close),
@@ -2550,7 +2554,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       // тексту, «Исходное письмо» — сразу под подписью.
                       minHeight: _quoteHtml != null ? 160 : null,
                       bodyStyle: _style.css,
-                      toolbarHidden: !(_showFormatting ??= MediaQuery.sizeOf(context).width >= 700),
+                      // Панель форматирования — сразу на широком окне, но не
+                      // на низком (06.12.2026: в альбомной ориентации она
+                      // съедала строку текста) — там кнопкой «A» внизу.
+                      toolbarHidden: !(_showFormatting ??=
+                          MediaQuery.sizeOf(context).width >= 700 && !Breakpoints.low(context)),
                       onChanged: (html) {
                         _lastHtml = _fromEditor(html);
                         // Без этого правки тела не попадали бы в автосохранение:

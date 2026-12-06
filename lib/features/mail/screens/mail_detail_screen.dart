@@ -206,9 +206,20 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     return false;
   }
 
-  /// Низкий экран — телефон в альбомной ориентации (или низкое окно).
-  static bool _lowScreen(BuildContext context) =>
-      MediaQuery.sizeOf(context).height < Breakpoints.compactHeight;
+  /// Низкий экран — телефон в альбомной ориентации (по соотношению сторон)
+  /// или низкое окно ([Breakpoints.low], 06.12.2026: у телефона владельца
+  /// при мелком масштабе экрана лёжа около 510 точек, и письмо в панели
+  /// справа оставалось с крупной шапкой и панелями).
+  static bool _lowScreen(BuildContext context) => Breakpoints.low(context);
+
+  /// Кнопки нижней панели — без подписей (низкий экран): панель вдвое ниже.
+  bool _denseBar = false;
+
+  /// Тема для узкой шапки низкого экрана — с переводом, если он включён.
+  String _subjectLine(EmailModel email, AppLocalizations l10n) {
+    final main = _translation.subjectFor(email).main;
+    return main.isEmpty ? l10n.tr('noSubject') : main;
+  }
 
   /// Верхняя панель, которая прячется прокруткой на низком экране ([low]).
   PreferredSizeWidget _hideableTop(bool low, ThemeData theme, PreferredSizeWidget bar) =>
@@ -1833,6 +1844,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     // прокрутке вниз (05.12.2026, письмо пользователя: «в горизонтальном
     // режиме сейчас ничего не видно»).
     final low = _lowScreen(context);
+    _denseBar = low;
     final pinHeader = context.textScale <= 1.3 && !low;
     if (!low && _bars.value < 1) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1899,9 +1911,17 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         // того же размера, что у адресатов; ниже имени — дата (и номер
         // письма в беседе). На широком экране — панель команд (1.10.5).
         titleSpacing: widget.embedded || wide ? (wide ? Space.s : null) : 0,
+        // Низкий экран (06.12.2026): тема и отправитель — одной узкой
+        // панелью, отдельной строки темы под ней нет.
+        toolbarHeight: low ? 52 : null,
         title: wide
             ? _commandBar(email, settings, l10n)
-            : MailSenderTitle(email: email, hero: !widget.embedded, pagerLabel: widget.pagerLabel),
+            : MailSenderTitle(
+                email: email,
+                hero: !widget.embedded,
+                pagerLabel: widget.pagerLabel,
+                subject: low ? _subjectLine(email, l10n) : null,
+              ),
         backgroundColor: mailPageColor(theme),
         actions: [
           // Флаг «К исполнению» — на виду: в меню «…» его не находили.
@@ -1950,7 +1970,18 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         onNotification: _onBodyScroll,
         child: SafeArea(top: false, bottom: false, child: AnimatedAppearance(offsetY: 0, play: false, child: Builder(builder: (context) {
         final headerChildren = <Widget>[
-            // ── Тема ──
+            // ── Тема ── (низкий экран — в верхней панели; здесь — только
+            // перевод «оставить оба», мелко).
+            if (low)
+              Builder(builder: (context) {
+                final second = _translation.subjectFor(email).second;
+                if (second == null || second.isEmpty) return const SizedBox(height: Space.xs);
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.l, Space.xs, Space.l, Space.xs),
+                  child: Text(second, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                );
+              })
+            else
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.m),
               child: Semantics(
@@ -2000,7 +2031,8 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             // Вид — на выбор в «Настройки → Почта → Получатели в письме» (1.5.9).
             MailRecipientsPanel(
               email: email,
-              layout: _recipientsLayout,
+              // Низкий экран — одной строкой текста, без портретов.
+              layout: low ? RecipientsLayout.line : _recipientsLayout,
               onShowAll: () => _showRecipients(context, email, l10n),
               isMine: (addr) {
                 final acc = ref.read(accountsProvider).where((a) => a.id == email.accountId).firstOrNull;
@@ -2008,7 +2040,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
               },
             ),
 
-            const Divider(height: 24),
+            Divider(height: low ? 12 : 24),
             if (pinHeader && _visibleAttachments(email).isNotEmpty)
               _attachmentStrip(email, theme, l10n),
         ];
@@ -2933,7 +2965,8 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             ? [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 4, offset: const Offset(0, -1))]
             : null,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xs),
+      // Низкий экран — без подписей и без отступов сверху и снизу.
+      padding: EdgeInsets.symmetric(horizontal: Space.xs, vertical: _denseBar ? 0 : Space.xs),
       child: SafeArea(
         top: false,
         // Кнопки «Ответить» меняются, когда в быстром ответе появился текст.
@@ -3124,7 +3157,8 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     );
     // Подпись под значком (оценка интерфейса 12.11.2026: «Позже» и «Ответить
     // всем» без подписи не узнавались). Длинная — мельче, не обрезается.
-    final labeled = Column(mainAxisSize: MainAxisSize.min, children: [
+    // Низкий экран — без подписей (подсказка — по долгому нажатию).
+    final labeled = _denseBar ? button : Column(mainAxisSize: MainAxisSize.min, children: [
       button,
       ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 64),

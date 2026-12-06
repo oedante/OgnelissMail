@@ -273,7 +273,8 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
     final focusState = ref.watch(focusModeProvider);
     final screenWidth = MediaQuery.of(context).size.width;
 
-    // Телефон в альбомной ориентации — вид телефона (05.12.2026).
+    // Телефон в альбомной ориентации: узкий — вид телефона (05.12.2026),
+    // шире разделения — лента и письмо рядом (06.12.2026, [Breakpoints.low]).
     final isTablet = screenWidth >= 600 && !AppBottomBar.inUse(context);
     final isDesktop = screenWidth >= 1200 ||
         (!kIsWeb && !AppBottomBar.debugIgnoreDesktopPlatform && (Platform.isWindows || Platform.isMacOS || Platform.isLinux));

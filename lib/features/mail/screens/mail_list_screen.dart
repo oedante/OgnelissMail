@@ -806,6 +806,216 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             _selectedIds.length >= 2 &&
             panePos != PanePosition.hidden &&
             AdaptiveLayout.canSplit(box.maxWidth - (docked ? _dockedWidth(box.maxWidth) : 0));
+        // Шапка ленты. Низкое окно ([Breakpoints.low], 06.12.2026, замечание
+        // владельца на телефоне в альбомной ориентации): только над лентой —
+        // письмо справа во всю высоту. Телефонный вид — как раньше.
+        final low = !phone && Breakpoints.low(context);
+        final PreferredSizeWidget bar = TextScaleCapBar(child: inSelection
+            ? _buildSelectionAppBar(l10n, theme)
+            : AppBar(
+          // Шапка цвета ящика, когда открыт один ящик (в том числе его «Вся
+          // почта»): рабочий и личный не перепутать. Стиль — в настройке цвета
+          // ящика. В Хабе и группе — обычная.
+          backgroundColor: look?.background,
+          foregroundColor: look?.foreground,
+          // Заливка: значки действий и строка состояния — цвета, читаемого на
+          // цвете ящика (замечание владельца 21.11.2026: значки и подписи
+          // оставались тёмными; у темы свой цвет значков действий).
+          iconTheme: fg == null ? null : IconThemeData(color: fg),
+          actionsIconTheme: fg == null ? null : IconThemeData(color: fg),
+          systemOverlayStyle: look?.background == null || look?.gradient != null
+              ? null
+              : (ThemeData.estimateBrightnessForColor(look!.background!) == Brightness.dark
+                  ? SystemUiOverlayStyle.light
+                  : SystemUiOverlayStyle.dark),
+          // Цвет ящика поверх фона не меняется при прокрутке ленты.
+          surfaceTintColor: look?.background == null ? null : Colors.transparent,
+          scrolledUnderElevation: look?.background == null ? null : 0,
+          shape: look?.shape,
+          // Градиент — на всю шапку: пустой DecoratedBox получал нулевой размер
+          // и не был виден (21.11.2026: «градиент вообще не работает»).
+          flexibleSpace: look?.gradient == null
+              ? null
+              : SizedBox.expand(child: DecoratedBox(decoration: BoxDecoration(gradient: look!.gradient))),
+          // Телефон (1.6.40, решение владельца): портрета в шапке нет — меню
+          // открывает портрет в нижней панели, под большим пальцем. Планшет и
+          // компьютер (нижней панели нет) — портрет остаётся здесь.
+          automaticallyImplyLeading: false,
+          leading: AppBottomBar.inUse(context)
+              ? null
+              : Builder(
+                  builder: (ctx) => IconButton(
+                    key: const ValueKey('mail_menu_button'),
+                    // Папки уже на экране — портрет ведёт к ящикам. Панель
+                    // откреплена (2.2.1, замечание владельца: «нажал шпильку,
+                    // и панель с папками вообще пропала») — значок меню:
+                    // разделы, «Избранное» и папки выезжают слева.
+                    icon: docked ? _buildAccountAvatar(account) : const Icon(AppIcons.menu),
+                    onPressed: docked ? () => context.push('/settings/accounts') : () => Scaffold.of(ctx).openDrawer(),
+                    tooltip: l10n.tr('foldersAndAccounts'),
+                  ),
+                ),
+          title: _isSearching
+              ? _buildSearchField(l10n)
+              // Нажатие на название — «Проверка почты» (1.6.45): когда ящики
+              // проверялись, в фоне и мгновенно, уведомления, «Проверить сейчас».
+              : InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => showMailCheckSheet(context),
+                  child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      Flexible(child: Text(title, style: barTheme.textTheme.titleMedium, overflow: TextOverflow.ellipsis)),
+                      const SizedBox(width: Space.s),
+                      SyncStatusDot(onTap: () => showMailCheckSheet(context)),
+                    ]),
+                    // Сначала — когда почта обновлялась (1.6.47: «Обновлено
+                    // сейчас», «в 15:40», давно — заметным цветом), затем адрес
+                    // ящика. В Хабе — не адрес одного ящика (он вводил в
+                    // заблуждение), а легенда: имена ящиков их цветами.
+                    if (_multiAccountView)
+                      Builder(builder: (_) {
+                        final all = ref.watch(accountsProvider);
+                        final shown = all.where((a) => group == null || group.accountIds.contains(a.id)).toList();
+                        return MailFreshnessLine(
+                          accounts: shown,
+                          warnColor: fg ?? AppColors.warningText(context),
+                          style: barTheme.textTheme.bodySmall?.copyWith(
+                            color: barTheme.colorScheme.onSurface.withValues(alpha: 0.6),
+                            fontSize: 11,
+                          ),
+                          tail: [
+                            for (final (i, a) in shown.indexed) ...[
+                              if (i > 0) const TextSpan(text: '  '),
+                              TextSpan(
+                                text: '● ',
+                                style: TextStyle(color: Color(a.colorValue)),
+                              ),
+                              TextSpan(text: EmailListTile.accountMarkOf(all, a.id, labels: ref.watch(accountLabelsProvider))?.label ?? a.email),
+                            ],
+                          ],
+                        );
+                      })
+                    else if (account != null)
+                      MailFreshnessLine(
+                        accounts: [account],
+                        warnColor: fg ?? AppColors.warningText(context),
+                        style: barTheme.textTheme.bodySmall?.copyWith(
+                          color: barTheme.colorScheme.onSurface.withValues(alpha: 0.6),
+                          fontSize: 11,
+                        ),
+                        // Название ящика (2.6.1) — вместо адреса.
+                        tail: [TextSpan(text: ref.watch(accountLabelsProvider)[account.id] ?? account.email)],
+                      ),
+                  ],
+                ),
+                ),
+          actions: [
+            // Компактная пиктограмма офлайна/очереди: скрыта, когда сеть есть и
+            // очередь пуста; иначе показывает иконку и число ожидающих операций.
+            const OfflineIndicator(),
+            // Планшет и компьютер (1.10.5, как в Outlook): поиск — полем в
+            // шапке ленты; нажатие открывает тот же поиск, что и значок.
+            // Узкое окно без нижней панели (внешний экран складного, окно
+            // в разделённом экране) — значком: поле съедало название ящика.
+            // Низкое окно — значком: шапка стоит только над лентой.
+            if (!phone && !low && !_isSearching && box.maxWidth >= Breakpoints.phone)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+                child: Material(
+                  color: barTheme.colorScheme.onSurface.withValues(alpha: 0.06),
+                  shape: const StadiumBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    key: const ValueKey('mail_search_pill'),
+                    onTap: () => setState(() => _isSearching = true),
+                    child: SizedBox(
+                      width: box.maxWidth >= 1200 ? 240 : 160,
+                      height: 36,
+                      child: Row(children: [
+                        const SizedBox(width: Space.m),
+                        Icon(AppIcons.search, size: 18, color: barTheme.colorScheme.onSurfaceVariant),
+                        const SizedBox(width: Space.s),
+                        Expanded(
+                          child: Text(l10n.search,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: barTheme.textTheme.bodyMedium
+                                  ?.copyWith(color: barTheme.colorScheme.onSurfaceVariant)),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
+              )
+            else
+            IconButton(
+              tooltip: _isSearching ? l10n.tr('cancel') : l10n.search,
+              icon: Icon(_isSearching ? AppIcons.close : AppIcons.search),
+              onPressed: () {
+                setState(() {
+                  _isSearching = !_isSearching;
+                  if (!_isSearching) {
+                    _searchController.clear();
+                    _searchDebounce?.cancel();
+                    _resetSearchField();
+                    ref.read(emailsProvider.notifier).loadFirstPage();
+                  }
+                });
+              },
+            ),
+            IconButton(
+              tooltip: l10n.tr('filter'),
+              icon: const Icon(AppIcons.filter_list),
+              onPressed: () => _showFilterSheet(context, l10n),
+            ),
+            AppMenuButton<String>(
+              itemBuilder: (ctx) => [
+                AppMenuEntry(value: 'sort', icon: AppIcons.sort, label: l10n.tr('sortBy')),
+                AppMenuEntry(value: 'select_all', icon: AppIcons.select_all, label: l10n.tr('selectAll')),
+                // «Область чтения» (1.12.x) — на планшете и компьютере, как
+                // «Вид → Область чтения» в Outlook.
+                if (!phone)
+                  AppMenuEntry(
+                    value: 'reading_pane',
+                    icon: AppIcons.vertical_split,
+                    label: l10n.tr('readingPane'),
+                    subtitle: readingPaneLabel(l10n, ref.read(readingPaneProvider)).label,
+                  ),
+                // Тема — здесь на планшете и компьютере (с панели папок убрана,
+                // 12.11.2026); на телефоне — в выдвижном меню, как раньше.
+                if (!phone) AppMenuEntry(value: 'theme', icon: AppIcons.dark_mode, label: l10n.tr('theme')),
+                // Умная папка (29.11.2026): открыта — изменить; иначе —
+                // сохранить текущий отбор (фильтр, категорию, поиск) папкой.
+                AppMenuEntry(
+                  value: 'smart_folder',
+                  icon: AppIcons.manage_search,
+                  label: l10n.tr(ref.read(openSmartFolderProvider) == null ? 'smartSaveView' : 'smartFolderEdit'),
+                ),
+                AppMenuEntry(value: 'mark_all_read', icon: AppIcons.done_all, label: l10n.tr('markAllRead')),
+                AppMenuEntry(value: 'read_where_cc', icon: AppIcons.mark_email_read, label: l10n.tr('markReadWhereCc')),
+                // «Очистить» — только в Корзине и Спаме, и именно открытую
+                // папку: раньше пункт был везде и чистил только Корзину.
+                if (_currentFolder()?.type case FolderType.trash || FolderType.junk)
+                  AppMenuEntry(
+                    value: 'empty_trash',
+                    icon: AppIcons.delete_sweep,
+                    label: _currentFolder()?.type == FolderType.junk ? l10n.tr('clearJunk') : l10n.tr('emptyTrash'),
+                    destructive: true,
+                  ),
+                // Exchange (EWS): удалённое из «Удалённых» ещё ~14 дней на сервере.
+                if (_currentFolder()?.type == FolderType.trash &&
+                    (ref.read(activeAccountProvider)?.hasEwsExtras ?? false))
+                  AppMenuEntry(value: 'recover_deleted', icon: AppIcons.restore, label: l10n.tr('srvRecoverTitle')),
+                const AppMenuEntry.divider(),
+                AppMenuEntry(value: 'refresh', icon: AppIcons.sync, label: l10n.tr('sync')),
+                AppMenuEntry(value: 'mail_check', icon: AppIcons.history, label: l10n.tr('mailCheckTitle')),
+              ],
+              onSelected: (value) => _handleMenuAction(value, l10n),
+            ),
+          ],
+        ));
         final row = Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -831,211 +1041,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       key: _scaffoldKey,
       // Лента — на белом (1.6.25): серый фон под строками делал её тусклой.
       backgroundColor: AppColors.listFill(context),
-      appBar: TextScaleCapBar(child: inSelection
-          ? _buildSelectionAppBar(l10n, theme)
-          : AppBar(
-        // Шапка цвета ящика, когда открыт один ящик (в том числе его «Вся
-        // почта»): рабочий и личный не перепутать. Стиль — в настройке цвета
-        // ящика. В Хабе и группе — обычная.
-        backgroundColor: look?.background,
-        foregroundColor: look?.foreground,
-        // Заливка: значки действий и строка состояния — цвета, читаемого на
-        // цвете ящика (замечание владельца 21.11.2026: значки и подписи
-        // оставались тёмными; у темы свой цвет значков действий).
-        iconTheme: fg == null ? null : IconThemeData(color: fg),
-        actionsIconTheme: fg == null ? null : IconThemeData(color: fg),
-        systemOverlayStyle: look?.background == null || look?.gradient != null
-            ? null
-            : (ThemeData.estimateBrightnessForColor(look!.background!) == Brightness.dark
-                ? SystemUiOverlayStyle.light
-                : SystemUiOverlayStyle.dark),
-        // Цвет ящика поверх фона не меняется при прокрутке ленты.
-        surfaceTintColor: look?.background == null ? null : Colors.transparent,
-        scrolledUnderElevation: look?.background == null ? null : 0,
-        shape: look?.shape,
-        // Градиент — на всю шапку: пустой DecoratedBox получал нулевой размер
-        // и не был виден (21.11.2026: «градиент вообще не работает»).
-        flexibleSpace: look?.gradient == null
-            ? null
-            : SizedBox.expand(child: DecoratedBox(decoration: BoxDecoration(gradient: look!.gradient))),
-        // Телефон (1.6.40, решение владельца): портрета в шапке нет — меню
-        // открывает портрет в нижней панели, под большим пальцем. Планшет и
-        // компьютер (нижней панели нет) — портрет остаётся здесь.
-        automaticallyImplyLeading: false,
-        leading: AppBottomBar.inUse(context)
-            ? null
-            : Builder(
-                builder: (ctx) => IconButton(
-                  key: const ValueKey('mail_menu_button'),
-                  // Папки уже на экране — портрет ведёт к ящикам. Панель
-                  // откреплена (2.2.1, замечание владельца: «нажал шпильку,
-                  // и панель с папками вообще пропала») — значок меню:
-                  // разделы, «Избранное» и папки выезжают слева.
-                  icon: docked ? _buildAccountAvatar(account) : const Icon(AppIcons.menu),
-                  onPressed: docked ? () => context.push('/settings/accounts') : () => Scaffold.of(ctx).openDrawer(),
-                  tooltip: l10n.tr('foldersAndAccounts'),
-                ),
-              ),
-        title: _isSearching
-            ? _buildSearchField(l10n)
-            // Нажатие на название — «Проверка почты» (1.6.45): когда ящики
-            // проверялись, в фоне и мгновенно, уведомления, «Проверить сейчас».
-            : InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: () => showMailCheckSheet(context),
-                child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    Flexible(child: Text(title, style: barTheme.textTheme.titleMedium, overflow: TextOverflow.ellipsis)),
-                    const SizedBox(width: Space.s),
-                    SyncStatusDot(onTap: () => showMailCheckSheet(context)),
-                  ]),
-                  // Сначала — когда почта обновлялась (1.6.47: «Обновлено
-                  // сейчас», «в 15:40», давно — заметным цветом), затем адрес
-                  // ящика. В Хабе — не адрес одного ящика (он вводил в
-                  // заблуждение), а легенда: имена ящиков их цветами.
-                  if (_multiAccountView)
-                    Builder(builder: (_) {
-                      final all = ref.watch(accountsProvider);
-                      final shown = all.where((a) => group == null || group.accountIds.contains(a.id)).toList();
-                      return MailFreshnessLine(
-                        accounts: shown,
-                        warnColor: fg ?? AppColors.warningText(context),
-                        style: barTheme.textTheme.bodySmall?.copyWith(
-                          color: barTheme.colorScheme.onSurface.withValues(alpha: 0.6),
-                          fontSize: 11,
-                        ),
-                        tail: [
-                          for (final (i, a) in shown.indexed) ...[
-                            if (i > 0) const TextSpan(text: '  '),
-                            TextSpan(
-                              text: '● ',
-                              style: TextStyle(color: Color(a.colorValue)),
-                            ),
-                            TextSpan(text: EmailListTile.accountMarkOf(all, a.id, labels: ref.watch(accountLabelsProvider))?.label ?? a.email),
-                          ],
-                        ],
-                      );
-                    })
-                  else if (account != null)
-                    MailFreshnessLine(
-                      accounts: [account],
-                      warnColor: fg ?? AppColors.warningText(context),
-                      style: barTheme.textTheme.bodySmall?.copyWith(
-                        color: barTheme.colorScheme.onSurface.withValues(alpha: 0.6),
-                        fontSize: 11,
-                      ),
-                      // Название ящика (2.6.1) — вместо адреса.
-                      tail: [TextSpan(text: ref.watch(accountLabelsProvider)[account.id] ?? account.email)],
-                    ),
-                ],
-              ),
-              ),
-        actions: [
-          // Компактная пиктограмма офлайна/очереди: скрыта, когда сеть есть и
-          // очередь пуста; иначе показывает иконку и число ожидающих операций.
-          const OfflineIndicator(),
-          // Планшет и компьютер (1.10.5, как в Outlook): поиск — полем в
-          // шапке ленты; нажатие открывает тот же поиск, что и значок.
-          // Узкое окно без нижней панели (внешний экран складного, окно
-          // в разделённом экране) — значком: поле съедало название ящика.
-          if (!phone && !_isSearching && box.maxWidth >= Breakpoints.phone)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-              child: Material(
-                color: barTheme.colorScheme.onSurface.withValues(alpha: 0.06),
-                shape: const StadiumBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  key: const ValueKey('mail_search_pill'),
-                  onTap: () => setState(() => _isSearching = true),
-                  child: SizedBox(
-                    width: box.maxWidth >= 1200 ? 240 : 160,
-                    height: 36,
-                    child: Row(children: [
-                      const SizedBox(width: Space.m),
-                      Icon(AppIcons.search, size: 18, color: barTheme.colorScheme.onSurfaceVariant),
-                      const SizedBox(width: Space.s),
-                      Expanded(
-                        child: Text(l10n.search,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: barTheme.textTheme.bodyMedium
-                                ?.copyWith(color: barTheme.colorScheme.onSurfaceVariant)),
-                      ),
-                    ]),
-                  ),
-                ),
-              ),
-            )
-          else
-          IconButton(
-            tooltip: _isSearching ? l10n.tr('cancel') : l10n.search,
-            icon: Icon(_isSearching ? AppIcons.close : AppIcons.search),
-            onPressed: () {
-              setState(() {
-                _isSearching = !_isSearching;
-                if (!_isSearching) {
-                  _searchController.clear();
-                  _searchDebounce?.cancel();
-                  _resetSearchField();
-                  ref.read(emailsProvider.notifier).loadFirstPage();
-                }
-              });
-            },
-          ),
-          IconButton(
-            tooltip: l10n.tr('filter'),
-            icon: const Icon(AppIcons.filter_list),
-            onPressed: () => _showFilterSheet(context, l10n),
-          ),
-          AppMenuButton<String>(
-            itemBuilder: (ctx) => [
-              AppMenuEntry(value: 'sort', icon: AppIcons.sort, label: l10n.tr('sortBy')),
-              AppMenuEntry(value: 'select_all', icon: AppIcons.select_all, label: l10n.tr('selectAll')),
-              // «Область чтения» (1.12.x) — на планшете и компьютере, как
-              // «Вид → Область чтения» в Outlook.
-              if (!phone)
-                AppMenuEntry(
-                  value: 'reading_pane',
-                  icon: AppIcons.vertical_split,
-                  label: l10n.tr('readingPane'),
-                  subtitle: readingPaneLabel(l10n, ref.read(readingPaneProvider)).label,
-                ),
-              // Тема — здесь на планшете и компьютере (с панели папок убрана,
-              // 12.11.2026); на телефоне — в выдвижном меню, как раньше.
-              if (!phone) AppMenuEntry(value: 'theme', icon: AppIcons.dark_mode, label: l10n.tr('theme')),
-              // Умная папка (29.11.2026): открыта — изменить; иначе —
-              // сохранить текущий отбор (фильтр, категорию, поиск) папкой.
-              AppMenuEntry(
-                value: 'smart_folder',
-                icon: AppIcons.manage_search,
-                label: l10n.tr(ref.read(openSmartFolderProvider) == null ? 'smartSaveView' : 'smartFolderEdit'),
-              ),
-              AppMenuEntry(value: 'mark_all_read', icon: AppIcons.done_all, label: l10n.tr('markAllRead')),
-              AppMenuEntry(value: 'read_where_cc', icon: AppIcons.mark_email_read, label: l10n.tr('markReadWhereCc')),
-              // «Очистить» — только в Корзине и Спаме, и именно открытую
-              // папку: раньше пункт был везде и чистил только Корзину.
-              if (_currentFolder()?.type case FolderType.trash || FolderType.junk)
-                AppMenuEntry(
-                  value: 'empty_trash',
-                  icon: AppIcons.delete_sweep,
-                  label: _currentFolder()?.type == FolderType.junk ? l10n.tr('clearJunk') : l10n.tr('emptyTrash'),
-                  destructive: true,
-                ),
-              // Exchange (EWS): удалённое из «Удалённых» ещё ~14 дней на сервере.
-              if (_currentFolder()?.type == FolderType.trash &&
-                  (ref.read(activeAccountProvider)?.hasEwsExtras ?? false))
-                AppMenuEntry(value: 'recover_deleted', icon: AppIcons.restore, label: l10n.tr('srvRecoverTitle')),
-              const AppMenuEntry.divider(),
-              AppMenuEntry(value: 'refresh', icon: AppIcons.sync, label: l10n.tr('sync')),
-              AppMenuEntry(value: 'mail_check', icon: AppIcons.history, label: l10n.tr('mailCheckTitle')),
-            ],
-            onSelected: (value) => _handleMenuAction(value, l10n),
-          ),
-        ],
-      )),
+      appBar: low ? null : bar,
 
       // Телефон — справа (1.6.40, решение владельца: портрет «Меню» внизу
       // справа и свайп от правого края — под большим пальцем).
@@ -1057,6 +1063,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
 
       body: AdaptiveLayout(
         widthKey: 'mail',
+        // Низкое окно (06.12.2026): шапка — только над лентой, письмо
+        // справа — во всю высоту.
+        bodyHeader: low ? bar : null,
         showDetail: _selectedEmailId != null || summary,
         // Своя навигация панели (1.11.0): ответ и пересылка — прямо в
         // панели письма, как в Outlook.

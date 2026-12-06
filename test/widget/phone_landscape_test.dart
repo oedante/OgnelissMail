@@ -1,8 +1,11 @@
 // Телефон в альбомной ориентации (05.12.2026, владелец: «в альбомном режиме
-// приложение переходит в режим десктопа и шапка съедает всё место»): по
-// ширине (больше 600) телефон считался планшетом — лента и письмо вставали
-// рядом. Теперь низкое окно телефона — вид телефона: одна панель, нижняя
-// навигация, письмо отдельным экраном. Окно компьютера — по ширине, как было.
+// приложение переходит в режим десктопа и шапка съедает всё место»): узкий
+// телефон лёжа — вид телефона: одна панель, нижняя навигация, письмо
+// отдельным экраном. С 06.12.2026 телефон лёжа узнаётся по соотношению
+// сторон (вопрос владельца: «может лучше использовать соотношение сторон, а
+// не размер одной стороны?»), и широкий — лента слева, письмо справа во всю
+// высоту, панели узкие («слева папки и меню, а справа только прокручивание
+// письма»). Окно компьютера — по ширине, низкое — по высоте.
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_test/flutter_test.dart';
@@ -11,34 +14,112 @@ import 'package:ogneliss/widgets/common/hide_on_scroll.dart';
 import 'package:ogneliss/widgets/navigation/app_bottom_bar.dart';
 
 void main() {
-  testWidgets('альбомный телефон — без двух панелей; планшет — с ними', (tester) async {
+  testWidgets('телефон лёжа — по соотношению сторон, при любом масштабе экрана', (tester) async {
     AppBottomBar.debugIgnoreDesktopPlatform = true;
     addTearDown(() => AppBottomBar.debugIgnoreDesktopPlatform = false);
     addTearDown(tester.view.reset);
     late bool phone;
-    Future<void> pump(Size size) async {
+    late bool low;
+    Future<void> pump(Size size, double dpr) async {
       tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
+      tester.view.devicePixelRatio = dpr;
       await tester.pumpWidget(MaterialApp(
         home: Builder(builder: (c) {
           phone = AppBottomBar.inUse(c);
+          low = Breakpoints.low(c);
           return const AdaptiveLayout(body: Text('ЛЕНТА'), detailBody: Text('ПИСЬМО'), showDetail: true);
         }),
       ));
     }
 
-    await pump(const Size(852, 393));
-    expect(phone, isTrue, reason: 'альбомный телефон');
-    expect(find.text('ЛЕНТА'), findsOneWidget);
-    expect(find.text('ПИСЬМО'), findsNothing);
+    // Телефон владельца 2400×1080 лёжа: обычный масштаб (914×411) и мелкий
+    // (1129×508) — одинаково: лента и письмо рядом, окно низкое.
+    for (final dpr in [2.625, 2.125, 1.75]) {
+      await pump(const Size(2400, 1080), dpr);
+      expect(low, isTrue, reason: 'лёжа, масштаб $dpr');
+      expect(phone, isFalse, reason: 'шире разделения, масштаб $dpr');
+      expect(find.text('ПИСЬМО'), findsOneWidget, reason: 'масштаб $dpr');
+    }
 
-    await pump(const Size(393, 852));
+    // Узкий телефон лёжа (16:9, 640×360) — вид телефона, одна панель.
+    await pump(const Size(1920, 1080), 3);
+    expect(low, isTrue);
     expect(phone, isTrue);
     expect(find.text('ПИСЬМО'), findsNothing);
 
-    await pump(const Size(1194, 834));
-    expect(phone, isFalse, reason: 'планшет');
-    expect(find.text('ПИСЬМО'), findsOneWidget);
+    // Телефон стоя — вид телефона, окно не низкое.
+    await pump(const Size(1080, 2400), 2.625);
+    expect(phone, isTrue);
+    expect(low, isFalse);
+    expect(find.text('ПИСЬМО'), findsNothing);
+
+    // Планшеты лёжа (4:3, 16:10) — не низкие: обычные панели.
+    for (final size in [const Size(2388, 1668), const Size(2560, 1600)]) {
+      await pump(size, 2);
+      expect(phone, isFalse, reason: '$size');
+      expect(low, isFalse, reason: '$size');
+      expect(find.text('ПИСЬМО'), findsOneWidget);
+    }
+  });
+
+  testWidgets('компьютер: развёрнутое окно 16:9 — не низкое, низкое — по высоте', (tester) async {
+    addTearDown(tester.view.reset);
+    late bool low;
+    Future<void> pump(Size size) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(MaterialApp(home: Builder(builder: (c) {
+        low = Breakpoints.low(c);
+        return const SizedBox();
+      })));
+    }
+
+    await pump(const Size(1920, 1040));
+    expect(low, isFalse, reason: 'тесты идут на Linux — окно компьютера');
+    await pump(const Size(1280, 560));
+    expect(low, isTrue);
+  });
+
+  testWidgets('низкое окно: шапка ленты — только над лентой, письмо — с самого верха', (tester) async {
+    AppBottomBar.debugIgnoreDesktopPlatform = true;
+    addTearDown(() => AppBottomBar.debugIgnoreDesktopPlatform = false);
+    addTearDown(tester.view.reset);
+    tester.view.physicalSize = const Size(2400, 1080);
+    tester.view.devicePixelRatio = 2.125;
+    // Строка состояния — отступ сверху.
+    tester.view.padding = const FakeViewPadding(top: 51);
+    double? listTopPadding;
+    double? paneTopPadding;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: AdaptiveLayout(
+          bodyHeader: AppBar(title: const Text('ВСЯ ПОЧТА')),
+          body: Builder(builder: (c) {
+            listTopPadding = MediaQuery.paddingOf(c).top;
+            return const Text('ЛЕНТА');
+          }),
+          detailBody: Builder(builder: (c) {
+            paneTopPadding = MediaQuery.paddingOf(c).top;
+            return const Align(alignment: Alignment.topLeft, child: Text('ПИСЬМО'));
+          }),
+          showDetail: true,
+        ),
+      ),
+    ));
+    final bar = tester.getRect(find.byType(AppBar));
+    final list = tester.getRect(find.text('ЛЕНТА'));
+    final pane = tester.getTopLeft(find.text('ПИСЬМО'));
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    // Шапка — над лентой, не через всё окно.
+    expect(bar.left, 0);
+    expect(bar.width, lessThan(screen.width / 2));
+    expect(list.top, greaterThanOrEqualTo(bar.bottom));
+    // Письмо — справа от ленты и с самого верха окна; строка состояния —
+    // его отступ, а у ленты её уже учла шапка.
+    expect(pane.dx, greaterThanOrEqualTo(bar.right));
+    expect(pane.dy, 0);
+    expect(paneTopPadding, greaterThan(20));
+    expect(listTopPadding, 0);
   });
 
   testWidgets('низкое окно компьютера — по-прежнему две панели', (tester) async {

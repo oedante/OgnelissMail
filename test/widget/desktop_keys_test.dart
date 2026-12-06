@@ -288,4 +288,32 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     }
   });
+
+  // Низкое окно (06.12.2026, замечание владельца на телефоне в альбомной
+  // ориентации: «слева папки и меню, а справа только прокручивание
+  // письма»): шапка ленты — только над лентой, письмо в панели — с самого
+  // верха окна. Окно компьютера высотой 508 — низкое по высоте.
+  testWidgets('низкое окно: шапка ленты — над лентой, письмо справа — во всю высоту', (tester) async {
+    final db = (await tester.runAsync(_db))!;
+    await _pumpList(tester, db, await _prefs(), size: const Size(1129, 508));
+    await _click(tester, find.text(_subject(2)));
+    expect(_open(tester), 'm2');
+    final listBar = tester.getRect(find.byKey(const ValueKey('mail_menu_button')).first);
+    final pane = tester.getRect(find.byType(MailDetailScreen));
+    expect(listBar.right, lessThan(pane.left), reason: 'шапка ленты — слева от письма');
+    expect(pane.top, 0, reason: 'письмо — с самого верха окна');
+    // Шапка письма — одна узкая строка: тема и отправитель вместе.
+    expect(
+        find.descendant(of: find.byType(MailDetailScreen), matching: find.text(_subject(2))), findsOneWidget);
+    await _done(tester, db);
+  });
+
+  testWidgets('высокое окно: шапка ленты — через всё окно, как раньше', (tester) async {
+    final db = (await tester.runAsync(_db))!;
+    await _pumpList(tester, db, await _prefs(), size: const Size(1280, 800));
+    await _click(tester, find.text(_subject(2)));
+    final pane = tester.getRect(find.byType(MailDetailScreen));
+    expect(pane.top, greaterThan(40), reason: 'письмо — под шапкой ленты');
+    await _done(tester, db);
+  });
 }

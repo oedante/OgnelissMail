@@ -37,12 +37,36 @@ class Breakpoints {
   /// С этой ширины области — список и панель рядом.
   static const double split = 720;
 
-  /// Ниже этой высоты окно телефона — альбомная ориентация (05.12.2026,
-  /// письмо пользователя: «в горизонтальном режиме ничего не видно»; владелец:
-  /// «приложение переходит в режим десктопа и шапка съедает всё место»).
-  /// Вид остаётся телефонным: одна панель, нижняя навигация, письмо —
-  /// отдельным экраном, а шапка и панели письма уступают место тексту.
+  /// Ниже этой высоты окно низкое при любой форме и на любом устройстве
+  /// (05.12.2026, письмо пользователя: «в горизонтальном режиме ничего не
+  /// видно»): половина экрана при разделении, крошечное окно.
   static const double compactHeight = 480;
+
+  /// Телефон и планшет: окно «лёжа» — шире высоты в столько раз и больше
+  /// (06.12.2026, вопрос владельца: «может лучше использовать соотношение
+  /// сторон, а не размер одной стороны?»). Высота в точках зависит от
+  /// масштаба экрана: телефон владельца 2400×1080 лёжа — 411 точек при
+  /// обычном масштабе и 508 при мелком, и вид был то телефонным, то
+  /// планшетным. Соотношение (2,2) от масштаба не зависит. Телефоны лёжа —
+  /// от 1,78 (16:9), планшеты — 1,33–1,6.
+  static const double lowAspect = 1.7;
+
+  /// Компьютер: окно любой формы (развёрнутое на мониторе 16:9 — тоже
+  /// вытянутое), низкое — ниже этой высоты.
+  static const double lowHeight = 600;
+
+  /// Окно низкое (06.12.2026, замечание владельца на телефоне в альбомной
+  /// ориентации: «много места панелями съедается… слева папки и меню, а
+  /// справа только прокручивание письма»): панель ленты — только над лентой,
+  /// письмо рядом — во всю высоту; шапка письма — одной узкой строкой (тема
+  /// и отправитель), панели письма прячутся при прокрутке, кнопки — без
+  /// подписей.
+  static bool low(BuildContext context) {
+    final s = MediaQuery.sizeOf(context);
+    if (s.height < compactHeight) return true;
+    if (AppBottomBar.desktopPlatform) return s.height < lowHeight;
+    return s.width >= s.height * lowAspect;
+  }
 }
 
 /// Где панель рядом с лентой на широкой области (1.12.x, «Область чтения»
@@ -76,6 +100,12 @@ class AdaptiveLayout extends StatefulWidget {
   /// Где панель (1.12.x): справа (по умолчанию), снизу или скрыта.
   final PanePosition position;
 
+  /// Шапка списка (низкое окно, 06.12.2026): стоит над списком, а не над
+  /// всем окном — панель справа идёт во всю высоту. Верхний отступ (строка
+  /// состояния) тогда достаётся шапке и панели справа, а не списку под
+  /// шапкой и не панели снизу.
+  final PreferredSizeWidget? bodyHeader;
+
   const AdaptiveLayout({
     super.key,
     required this.body,
@@ -85,6 +115,7 @@ class AdaptiveLayout extends StatefulWidget {
     this.widthKey,
     this.placeholder,
     this.position = PanePosition.right,
+    this.bodyHeader,
   });
 
   /// Список и панель сейчас рядом (вызывать из потомков списка): нажатие на
@@ -103,8 +134,10 @@ class AdaptiveLayout extends StatefulWidget {
   /// (07.11.2026: внутренний экран Galaxy Z Fold в крупном масштабе — около
   /// 670 точек, меньше [Breakpoints.split]; лента шла через сгиб, теперь
   /// лента — слева от сгиба, письмо — справа).
-  /// Телефон в альбомной ориентации ([AppBottomBar.inUse] по высоте) не
-  /// делится: рядом со списком письму оставалась полоска (05.12.2026).
+  /// Телефон в альбомной ориентации уже [Breakpoints.split] — вид телефона
+  /// ([AppBottomBar.inUse]), не делится (05.12.2026: рядом со списком письму
+  /// оставалась полоска). Шире — делится, но панели узкие и письмо — во всю
+  /// высоту ([Breakpoints.low], 06.12.2026).
   static bool canSplitHere(BuildContext context, double width) =>
       !AppBottomBar.inUse(context) &&
       (canSplit(width) || (width >= Breakpoints.phone && verticalHinge(context, width) != null));
@@ -230,15 +263,31 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
   /// Панель снизу помещается по высоте [h] (9 — разделитель).
   static bool _fitsBottom(double h) => h.isFinite && h >= _minListH + _minDetailH + 9;
 
+  /// Без верхнего отступа: под шапкой списка строка состояния уже учтена.
+  Widget _belowHeader(BuildContext context, Widget child) => widget.bodyHeader == null
+      ? child
+      : MediaQuery.removePadding(context: context, removeTop: true, child: child);
+
+  /// Список с шапкой над ним ([AdaptiveLayout.bodyHeader]).
+  Widget _list(BuildContext context) {
+    final header = widget.bodyHeader;
+    if (header == null) return widget.body;
+    return Column(children: [
+      header,
+      Expanded(child: _belowHeader(context, widget.body)),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final body = _list(context);
         // «Скрыта» (1.12.x): лента во всю ширину и до выбора, и после —
         // нажатие на строку открывает письмо отдельным экраном (isSplit —
         // false), как на телефоне.
         if (widget.position == PanePosition.hidden) {
-          return _SplitScope(split: false, child: widget.body);
+          return _SplitScope(split: false, child: body);
         }
         final total = constraints.maxWidth;
         final detail = (widget.showDetail ? widget.detailBody : null) ?? widget.placeholder;
@@ -253,15 +302,15 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
             return _SplitScope(
               split: true,
               child: Column(children: [
-                SizedBox(height: h.top, child: widget.body),
+                SizedBox(height: h.top, child: body),
                 SizedBox(height: h.height),
-                Expanded(child: widget.detailBody!),
+                Expanded(child: _belowHeader(context, widget.detailBody!)),
               ]),
             );
           }
           // Места на две панели хватает, но выбирать ещё нечего: нажатие на
           // строку откроет её в панели.
-          return _SplitScope(split: AdaptiveLayout.canSplitHere(context, total), child: widget.body);
+          return _SplitScope(split: AdaptiveLayout.canSplitHere(context, total), child: body);
         }
 
         // Складной телефон «книжкой»: вертикальный сгиб — список слева от
@@ -272,7 +321,7 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
             split: true,
             child: Row(
               children: [
-                SizedBox(width: hinge.left, child: widget.body),
+                SizedBox(width: hinge.left, child: body),
                 SizedBox(width: hinge.width),
                 Expanded(child: detail),
               ],
@@ -289,7 +338,7 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
             split: true,
             child: Column(
               children: [
-                SizedBox(height: listHeight, child: widget.body),
+                SizedBox(height: listHeight, child: body),
                 PaneSplitter(
                   axis: Axis.vertical,
                   onDrag: (dy) => setState(() {
@@ -299,7 +348,7 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
                   onDragEnd: _saveV,
                   onReset: () => _reset(_vPrefKey, () => _vRatio = null),
                 ),
-                Expanded(child: detail),
+                Expanded(child: _belowHeader(context, detail)),
               ],
             ),
           );
@@ -310,7 +359,7 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
           split: true,
           child: Row(
             children: [
-              SizedBox(width: listWidth, child: widget.body),
+              SizedBox(width: listWidth, child: body),
               // Разделитель тянется мышью и пальцем; двойное нажатие —
               // ширина по умолчанию.
               PaneSplitter(

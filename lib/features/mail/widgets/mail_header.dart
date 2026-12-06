@@ -26,7 +26,7 @@ const double kMailFaceRadius = 16;
 /// и номер письма). Нажатие — карточка человека (должность, телефоны,
 /// руководитель).
 class MailSenderTitle extends StatelessWidget {
-  const MailSenderTitle({super.key, required this.email, this.hero = true, this.pagerLabel});
+  const MailSenderTitle({super.key, required this.email, this.hero = true, this.pagerLabel, this.subject});
 
   final EmailModel email;
 
@@ -36,6 +36,11 @@ class MailSenderTitle extends StatelessWidget {
   /// «1 / 2» в беседе.
   final String? pagerLabel;
 
+  /// Узкая шапка низкого окна (06.12.2026, замечание владельца: «панель с
+  /// темой и отправителем должна быть узкой»): первая строка — тема,
+  /// вторая — отправитель и дата. Полная тема — по долгому нажатию.
+  final String? subject;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -43,6 +48,21 @@ class MailSenderTitle extends StatelessWidget {
     final date = DateFormat('d MMM, HH:mm', l10n.localeCode).format(email.receivedAt);
     final sub = pagerLabel == null ? date : '$date · $pagerLabel';
     final name = email.from.displayName ?? email.from.email;
+    final subject = this.subject;
+    final first = subject == null
+        ? Text(email.from.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600))
+        : Tooltip(
+            message: subject,
+            triggerMode: TooltipTriggerMode.longPress,
+            child: Text(subject,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+          );
+    final second = subject == null ? sub : '${email.from.label} · $sub';
     return InkWell(
       borderRadius: Radii.chipAll,
       onTap: () => showPersonCard(context,
@@ -72,11 +92,8 @@ class MailSenderTitle extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(email.from.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                Text(sub,
+                first,
+                Text(second,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),

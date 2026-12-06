@@ -157,8 +157,18 @@ class AppSettings {
 
   // ── Синхронизация ──
   final bool syncOnlyWifi;
-  /// Держать приложение живым в фоне (Android foreground service).
+  /// Держать приложение живым в фоне (Android foreground service) — для
+  /// ящиков «Мгновенно» и «По расписанию». Выключателя нет с 06.12.2026
+  /// (владелец: «Все пользователи ожидают работу в фоне, кроме если выбрали
+  /// ручное обновление») — всегда true, прежнее «выкл» не читается.
   final bool backgroundKeepAlive;
+  /// Период плановой проверки (WorkManager), минуты: всегда 15 — меньше
+  /// Android не даёт, а ящики, которым ещё не пора, проверка пропускает сама.
+  /// Общий выключатель «Автоматическая синхронизация» («Никогда», −1) и
+  /// прежние общие интервалы — до 06.12.2026 (владелец: «Автоматическая
+  /// синхронизация — может лишнее? … Пользователи путаются»): что и как
+  /// часто проверять, решает режим ящика (мгновенно, по расписанию, по
+  /// времени, вручную); сохранённое значение не читается.
   final int syncIntervalMinutes;
 
   // ── Загрузка писем ──
@@ -618,8 +628,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       // По умолчанию включено: у новых ящиков режим «Мгновенно», и без
       // фоновой работы push в свёрнутом приложении не работал вовсе.
       // Сервис запускается только при ящиках с push (keepAliveNeeded).
-      backgroundKeepAlive: _p.getBool(_K.backgroundKeepAlive) ?? true,
-      syncIntervalMinutes: _p.getInt(_K.syncInterval) ?? 15,
+      // Выключателей нет с 06.12.2026 — см. поля.
+      backgroundKeepAlive: true,
+      syncIntervalMinutes: 15,
       emailFetchMode: EmailFetchMode.values[(_p.getInt(_K.emailFetchMode) ?? 1).clamp(0, 5)],
       attachmentsWifiOnly: _p.getBool(_K.attachmentsWifiOnly) ?? true,
       searchAttachments: _p.getBool(_K.searchAttachments) ?? true,
@@ -885,16 +896,6 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setSyncOnlyWifi(bool v) async {
     await _p.setBool(_K.syncOnlyWifi, v);
     state = state.copyWith(syncOnlyWifi: v);
-  }
-
-  Future<void> setSyncInterval(int minutes) async {
-    await _p.setInt(_K.syncInterval, minutes);
-    state = state.copyWith(syncIntervalMinutes: minutes);
-  }
-
-  Future<void> setBackgroundKeepAlive(bool v) async {
-    await _p.setBool(_K.backgroundKeepAlive, v);
-    state = state.copyWith(backgroundKeepAlive: v);
   }
 
   Future<void> setEmailFetchMode(EmailFetchMode v) async {

@@ -152,6 +152,35 @@ void main() {
       expect(events.map((e) => (e.folderId, e.count)), [('INBOX', 1)]);
     });
 
+    // Журнал OPPO, два ящика Яндекса (06.12.2026): сервер закрывал IDLE, а
+    // приложение узнавало об этом только через 9 минут или при открытии.
+    test('сервер закрыл соединение в IDLE — сразу новое и «догоняем пропущенное»', () async {
+      ImapService.idleMinLife = Duration.zero;
+      addTearDown(() => ImapService.idleMinLife = const Duration(seconds: 20));
+      await serve('IMAP4rev1 IDLE');
+      listen();
+      await srv.waitIdle();
+      expect(srv.connectionCount, 1);
+      srv.dropIdle();
+      // Без паузы в 15 с и без 9-минутного цикла.
+      await waitFor(() => srv.connectionCount == 2 && srv.anyIdle, limit: const Duration(seconds: 3));
+      await waitFor(() => events.isNotEmpty);
+      expect(events.single.count, ImapPushEvent.reconnected);
+      // Новое соединение слушает: письмо видно.
+      srv.pushToIdle('* 1 EXISTS');
+      await waitFor(() => events.length == 2);
+      expect(events[1].count, 1);
+    });
+
+    test('закрыто сразу после начала ожидания — как обрыв, с паузой', () async {
+      await serve('IMAP4rev1 IDLE');
+      listen();
+      await srv.waitIdle();
+      srv.dropIdle();
+      await Future<void>.delayed(const Duration(seconds: 2));
+      expect(srv.connectionCount, 1, reason: 'повтор — не раньше чем через 15 с');
+    });
+
     test('сервер без NOTIFY — команда не отправляется, IDLE как раньше', () async {
       await serve('IMAP4rev1 IDLE');
       listen();

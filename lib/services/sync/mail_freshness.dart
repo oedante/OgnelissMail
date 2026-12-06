@@ -41,13 +41,12 @@ class MailFreshness {
       };
 
   /// [boxes] — ящики на экране и их последняя синхронизация, [pushAlive] —
-  /// последний пульс push ящика, [autoSync] — общая настройка проверки не
-  /// «Никогда».
+  /// последний пульс push ящика. Общего «Никогда» нет с 06.12.2026: «не
+  /// давно» только ящики «Вручную».
   static MailFreshness of(
     Iterable<({AccountModel account, DateTime? last})> boxes, {
     required DateTime now,
     required DateTime? Function(String accountId) pushAlive,
-    bool autoSync = true,
   }) {
     final auto = <DateTime?>[];
     final manual = <DateTime?>[];
@@ -65,7 +64,7 @@ class MailFreshness {
           now.difference(alive) < pushAliveWindow) {
         t = now;
       }
-      final every = autoSync ? expectedMinutes(a, now) : null;
+      final every = expectedMinutes(a, now);
       if (every == null) {
         manual.add(t);
         continue;

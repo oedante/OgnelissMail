@@ -58,6 +58,8 @@ import '../../data/providers/database_provider.dart';
 import '../../data/providers/shared_prefs_provider.dart';
 import '../background/background_journal.dart';
 import '../background/background_service.dart' show backgroundServiceProvider;
+import '../../data/models/account_model.dart' show AccountModel, SyncInterval;
+import '../../features/mail/providers/mail_providers.dart' show accountsProvider;
 
 /// Настройки: включено и интервал (минуты: 15, 30, 60).
 class PushWakePrefs {
@@ -75,21 +77,35 @@ class PushWakePrefsNotifier extends Notifier<PushWakePrefs> {
 
   @override
   PushWakePrefs build() {
+    // Раздела «Проверка почты в фоне» нет с 06.12.2026 (владелец: «Все
+    // пользователи ожидают работу в фоне, кроме если выбрали ручное
+    // обновление»): сигналы включены, пока хоть один ящик проверяется сам,
+    // раз в 15 минут; прежние «выкл» и интервал не читаются. Способ (Google
+    // или UnifiedPush) выбирается сам; выбранный когда-то вручную остаётся.
     try {
-      final p = ref.read(sharedPrefsProvider);
-      final i = p.getInt(_kInterval) ?? 15;
-      return PushWakePrefs(enabled: p.getBool(_kEnabled) ?? true, interval: intervals.contains(i) ? i : 15);
+      return PushWakePrefs(enabled: ref.watch(accountsProvider.select(signalsNeeded)));
     } catch (_) {
-      return const PushWakePrefs();
+      return const PushWakePrefs(); // тесты без базы
     }
   }
 
+  /// Сигналы сервера нужны: хоть один ящик не «Вручную». Список ещё не
+  /// загружен (пустой) — нужны: иначе при каждом запуске регистрация на
+  /// сервере снималась бы и ставилась заново.
+  static bool signalsNeeded(List<AccountModel> accounts) =>
+      accounts.isEmpty || accounts.any((a) => a.syncInterval != SyncInterval.manual);
+
+  /// Только для тестов и служебных нужд: выключателя в настройках нет.
+  @visibleForTesting
   Future<void> setEnabled(bool v) async {
     state = PushWakePrefs(enabled: v, interval: state.interval);
     await ref.read(sharedPrefsProvider).setBool(_kEnabled, v);
-    unawaited(ref.read(pushWakeServiceProvider).apply());
+    // После init перемену «включено» применяет сам сервис (слушает).
+    final svc = ref.read(pushWakeServiceProvider);
+    if (!svc._inited) unawaited(svc.apply());
   }
 
+  @visibleForTesting
   Future<void> setInterval(int v) async {
     if (!intervals.contains(v)) return;
     state = PushWakePrefs(enabled: state.enabled, interval: v);
@@ -293,6 +309,11 @@ class PushWakeService {
     if (os == null || _inited) return;
     _inited = true;
     _channel.setMethodCallHandler(_onCall);
+    // Все ящики «Вручную» — сигналы снимаются с сервера; ящик снова
+    // проверяется сам — ставятся (06.12.2026).
+    _ref.listen<bool>(pushWakePrefsProvider.select((p) => p.enabled), (prev, next) {
+      if (prev != next) unawaited(apply());
+    });
     // Политика организации сменилась (внешние службы запретили или
     // разрешили) — снять регистрацию на сервере или вернуть её.
     _ref.listen<bool>(managedPolicyProvider.select((p) => p.blockExternalServices), (prev, next) {

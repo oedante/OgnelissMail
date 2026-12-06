@@ -2129,6 +2129,12 @@ class ImapService {
   /// перезапуска приложения. Это и был «push через какое-то время пропадает».
   static const _idleStep = Duration(seconds: 30);
 
+  /// Соединение, закрытое раньше, — обрыв с паузой, а не сразу новое
+  /// (сервер, закрывающий IDLE сразу, не должен получать подключения
+  /// очередью).
+  @visibleForTesting
+  static Duration idleMinLife = const Duration(seconds: 20);
+
   /// Разбудить IDLE ящика: прервать ожидание, выполнить DONE + NOOP (с
   /// таймаутом) и начать заново; мёртвое соединение при этом обнаружится и
   /// переподключится. Зовёт сторож push — по будильнику ОС, при смене сети,
@@ -2142,7 +2148,11 @@ class ImapService {
   /// Закрыть IDLE-соединение, не дожидаясь мёртвого сокета.
   static Future<void> _closeIdleClient(ImapClient? c) async {
     if (c == null) return;
-    try { await c.logout().timeout(const Duration(seconds: 5)); } catch (_) {}
+    // Оборванное — без LOGOUT: ответа не будет, ждали бы 5 с.
+    final lost = !c.isConnected || (c is TolerantImapClient && c.isLost);
+    if (!lost) {
+      try { await c.logout().timeout(const Duration(seconds: 5)); } catch (_) {}
+    }
     try { await c.disconnect(); } catch (_) {}
   }
 
@@ -2244,6 +2254,7 @@ class ImapService {
           }
           await c.idleStart().timeout(_idleStep);
           markPushAlive(account.id);
+          final idleAt = DateTime.now();
           if (fresh && connectedOnce) {
             AppLogger.info('IMAP IDLE (${account.email}): переподключён — догоняем пропущенное');
             yield ImapPushEvent(folderId, ImapPushEvent.reconnected);
@@ -2266,9 +2277,20 @@ class ImapService {
           final cycle = Timer(_idleCycle, () {
             if (!wake.isClosed) wake.add(null);
           });
+          var lost = false;
           try {
             await for (final event in wake.stream) {
               if (event == null || !alive()) break;
+              // Сервер или сеть закрыли соединение посреди ожидания. Раньше
+              // это событие пропускалось (и ещё отмечалось как «push жив»):
+              // push молчал до планового перезапуска (9 мин), до будильника
+              // или до возврата в приложение — журнал OPPO, два ящика
+              // Яндекса, 06.12.2026: «idleDone(): not connected or logged
+              // in!» только при открытии, письма — тогда же.
+              if (event is ImapConnectionLostEvent) {
+                lost = true;
+                break;
+              }
               markPushAlive(account.id);
               if (event is ImapMessagesExistEvent) {
                 AppLogger.info('IMAP IDLE: новое письмо (EXISTS ${event.newMessagesExists})');
@@ -2307,6 +2329,18 @@ class ImapService {
               await sub.cancel();
             }
             await wake.close();
+          }
+          if (lost) {
+            await drop();
+            if (!alive()) break;
+            // Закрыли сразу после начала ожидания — не бьёмся о сервер:
+            // как обрыв, с паузой.
+            if (DateTime.now().difference(idleAt) < idleMinLife) {
+              throw const SocketException('IDLE: соединение закрыто сразу после начала');
+            }
+            AppLogger.info('IMAP IDLE (${account.email}): соединение закрыто сервером или сетью — переподключаюсь');
+            failures = 0;
+            continue; // сразу: новое соединение, «догоняем пропущенное»
           }
           // Перезапуск: DONE и NOOP с таймаутом — заодно проверка, что
           // соединение живо. Мёртвое даст TimeoutException → переподключение.

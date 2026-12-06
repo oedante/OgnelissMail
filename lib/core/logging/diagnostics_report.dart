@@ -262,7 +262,7 @@ class DiagnosticsReport {
         final st = ref.read(pushWakeServiceProvider).state();
         final pw = ref.read(pushWakePrefsProvider);
         final android = PushWakeService.platformOs == PushWakeOs.android;
-        line('Сигналы сервера (${android ? 'Android, FCM' : 'iPhone'}): ${pw.enabled ? 'вкл' : 'выкл'}, раз в ${pw.interval} мин, '
+        line('Сигналы сервера (${android ? 'Android, FCM' : 'iPhone'}): ${pw.enabled ? 'вкл' : 'выкл (все ящики «Вручную»)'}, раз в ${pw.interval} мин, '
             'режим ${android ? AppConstants.pushWakeAndroidPriority : AppConstants.pushWakeMode}, '
             '${android ? 'проект ${AppConstants.firebaseProjectId}, ' : ''}адрес ${AppConstants.pushRelayUrl}; регистрация: '
             '${st.registered ? '${st.env}, ${st.registeredAt?.toIso8601String() ?? '?'}' : 'нет'}'

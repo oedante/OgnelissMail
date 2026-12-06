@@ -1,27 +1,32 @@
 // lib/features/settings/screens/sync_settings_screen.dart
 // «Синхронизация и фон» (05.12.2026, разбор настроек, согласовано
-// владельцем): общий выключатель проверки почты, расписание, проверка почты
-// в фоне и разрешения, конфликты — одним экраном. Раньше проверка в фоне и
-// конфликты лежали в «Расширенных», разрешения — в «Конфиденциальности».
-// Интервал и push — у каждого ящика (экран ящика → «Проверка почты»).
+// владельцем): проверка почты, расписание, разрешения и конфликты — одним
+// экраном.
+//
+// С 06.12.2026 (владелец: «Давай оставим пуш, по расписанию, по времени и
+// вручную. Пользователи путаются»; «Все пользователи ожидают работу в фоне,
+// кроме если выбрали ручное обновление») общего выключателя
+// «Автоматическая синхронизация» и раздела «Проверка почты в фоне» нет: как
+// проверять почту — решает режим ящика (Мгновенно, По расписанию, раз в
+// 15/30/60 минут, Вручную). Здесь — все ящики списком, тот же выбор, что на
+// экране ящика.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_icons.dart';
-import '../../../data/providers/shared_prefs_provider.dart';
-import '../../../services/background/foreground_sync_controller.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../services/background/background_service.dart';
-import '../../../services/sync/imap_push_service.dart';
+import '../../../services/background/foreground_sync_controller.dart';
 import '../../../services/sync/sync_schedule.dart';
+import '../../../widgets/common/account_avatar.dart' show AccountAvatar;
 import '../../../widgets/common/readable_width.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
-import '../providers/settings_provider.dart';
-import 'background_delivery_screen.dart' show backgroundDeliveryAvailable;
+import '../../mail/providers/mail_providers.dart' show accountsProvider;
+import 'account_screen.dart' show AccountScreen;
 import 'delivery_schedule_screen.dart' show scheduleDaysLabel, deliveryScheduleRevisionProvider;
 
 class SyncSettingsScreen extends ConsumerWidget {
@@ -30,8 +35,8 @@ class SyncSettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final settings = ref.watch(settingsProvider);
-    ref.watch(deliveryScheduleRevisionProvider); // подпись «Расписания доставки»
+    final accounts = ref.watch(accountsProvider);
+    ref.watch(deliveryScheduleRevisionProvider); // подписи «По расписанию»
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('syncBgTitle')))),
       body: ReadableWidth(
@@ -39,25 +44,17 @@ class SyncSettingsScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
           children: [
+            // ── Проверка почты: режим каждого ящика ──
+            SettingsSectionTitle(l10n.tr('checkMail'), help: l10n.tr('checkMailHint')),
             SettingsGroup(children: [
-              // Интервал и push — у каждого аккаунта (экран аккаунта →
-              // «Проверка почты»). Здесь — общий выключатель.
-              SettingsSwitchItem(
-                icon: AppIcons.sync,
-                title: l10n.tr('autoSyncAll'),
-                subtitle: l10n.tr('autoSyncAllDesc'),
-                value: settings.syncIntervalMinutes >= 0,
-                onChanged: (v) async {
-                  await ref.read(settingsProvider.notifier).setSyncInterval(v ? 15 : -1);
-                  await ref.read(backgroundServiceProvider).applySyncInterval();
-                  final push = ref.read(imapPushServiceProvider);
-                  if (v) {
-                    await push.start();
-                  } else {
-                    await push.stopAll();
-                  }
-                },
-              ),
+              for (final a in accounts)
+                SettingsItem(
+                  key: ValueKey('sync_mode_${a.id}'),
+                  leading: AccountAvatar(account: a, radius: 14),
+                  title: a.email,
+                  subtitle: AccountScreen.intervalLabel(a.syncInterval, l10n),
+                  onTap: () => AccountScreen.pickInterval(context, a),
+                ),
               // «По расписанию»: рабочие часы — мгновенно, остальное — по интервалу.
               SettingsItem(
                 icon: AppIcons.schedule,
@@ -77,7 +74,7 @@ class SyncSettingsScreen extends ConsumerWidget {
               ),
             ]),
             // ── Работа в фоне: разрешения системы (батарея, уведомления,
-            // точные напоминания…) и проверка почты сигналами сервера ──
+            // точные напоминания…) ──
             SettingsSectionTitle(l10n.tr('bgWorkSection')),
             SettingsGroup(children: [
               SettingsItem(
@@ -90,14 +87,6 @@ class SyncSettingsScreen extends ConsumerWidget {
                     : l10n.tr('permissionsDesc'),
                 onTap: () => context.push('/settings/permissions'),
               ),
-              if (backgroundDeliveryAvailable)
-                SettingsItem(
-                  key: const ValueKey('sync_bg_delivery'),
-                  icon: AppIcons.cloud_sync,
-                  title: l10n.tr('pushWakeTitleAndroid'),
-                  subtitle: l10n.tr('bgDeliveryAutoShort'),
-                  onTap: () => context.push('/settings/background-delivery'),
-                ),
             ]),
           ],
         ),

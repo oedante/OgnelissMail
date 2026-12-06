@@ -25,11 +25,8 @@ class _Entry {
   /// Только на телефоне и планшете — Android и iPhone (1.7.0: тема виджетов).
   final bool mobileOnly;
 
-  /// Только на iPhone и iPad (1.7.2: сигналы сервера).
-  final bool iosOnly;
-
   const _Entry(this.key, this.screenKey, this.icon, this.route,
-      {this.androidOnly = false, this.mobileOnly = false, this.iosOnly = false});
+      {this.androidOnly = false, this.mobileOnly = false});
 }
 
 const _entries = <_Entry>[
@@ -163,18 +160,14 @@ const _entries = <_Entry>[
   // ── Синхронизация и фон ──
   _Entry('syncBgTitle', 'sectionApp', AppIcons.sync, '/settings/sync'),
   _Entry('sync', 'syncBgTitle', AppIcons.sync, '/settings/sync'),
-  _Entry('autoSyncAll', 'syncBgTitle', AppIcons.sync, '/settings/sync'),
+  // Режимы проверки почты всех ящиков — здесь (06.12.2026).
+  _Entry('checkMail', 'syncBgTitle', AppIcons.sync, '/settings/sync'),
   _Entry('scheduleTitle', 'syncBgTitle', AppIcons.schedule, '/settings/delivery-schedule'),
   _Entry('checkScheduled', 'syncBgTitle', AppIcons.schedule, '/settings/delivery-schedule'),
   _Entry('syncConflicts', 'syncBgTitle', AppIcons.sync_problem, '/settings/conflicts'),
   _Entry('permissions', 'syncBgTitle', AppIcons.admin_panel_settings, '/settings/permissions'),
   _Entry('runInBackground', 'permissions', AppIcons.cloud_sync, '/settings/permissions'),
   _Entry('bgNotifHide', 'permissions', AppIcons.notifications_off, '/settings/permissions'),
-  // 1.7.2: сигналы сервера для проверки почты в фоне на iPhone.
-  _Entry('pushWakeTitle', 'syncBgTitle', AppIcons.cloud_sync, '/settings/background-delivery', iosOnly: true),
-  // 1.9.x: они же на Android (FCM); 1.10.x — и без сервисов Google (UnifiedPush).
-  _Entry('pushWakeTitleAndroid', 'syncBgTitle', AppIcons.cloud_sync, '/settings/background-delivery',
-      androidOnly: true),
   // ── Безопасность ──
   _Entry('security', 'sectionApp', AppIcons.shield, '/settings/privacy'),
   _Entry('pinLock', 'security', AppIcons.pin, '/settings/privacy'),
@@ -245,11 +238,10 @@ class SettingsSearchDelegate extends SearchDelegate<void> {
     final q = query.trim().toLowerCase();
     final router = GoRouter.of(context);
     final android = defaultTargetPlatform == TargetPlatform.android;
-    final ios = defaultTargetPlatform == TargetPlatform.iOS;
-    final mobile = android || ios;
+    final mobile = android || defaultTargetPlatform == TargetPlatform.iOS;
     final hits = [
       for (final e in _entries)
-        if ((android || !e.androidOnly) && (mobile || !e.mobileOnly) && (ios || !e.iosOnly) &&
+        if ((android || !e.androidOnly) && (mobile || !e.mobileOnly) &&
             (q.isEmpty ||
                 l10n.tr(e.key).toLowerCase().contains(q) ||
                 l10n.tr(e.screenKey).toLowerCase().contains(q)))

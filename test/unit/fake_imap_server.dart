@@ -160,6 +160,14 @@ class FakeImapServer {
 
   bool get anyIdle => _conns.any((c) => c.idleTag != null);
 
+  /// Закрыть соединения, ждущие в IDLE (сервер Яндекса закрывает их сам).
+  void dropIdle() {
+    for (final c in _conns.where((c) => c.idleTag != null)) {
+      c.idleTag = null;
+      c.socket.destroy();
+    }
+  }
+
   Future<void> waitIdle() => waitFor(() => anyIdle);
 }
 

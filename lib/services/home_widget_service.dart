@@ -137,15 +137,11 @@ class HomeWidgetService {
       force: force,
       activeAccountId: settings.activeAccountId,
       // «Обновлено в …» в виджете «Почта» (1.6.48): после скольких минут
-      // без обновления ящик «давний». Ящики «вручную» не в счёт; общая
-      // проверка «Никогда» — давних нет.
-      staleMin: settings.syncIntervalMinutes < 0
-          ? const {}
-          : {
-              for (final a in accounts)
-                if (MailFreshness.expectedMinutes(a, DateTime.now()) case final m?)
-                  a.id: widgetStaleMinutes(a, m),
-            },
+      // без обновления ящик «давний». Ящики «вручную» не в счёт.
+      staleMin: {
+        for (final a in accounts)
+          if (MailFreshness.expectedMinutes(a, DateTime.now()) case final m?) a.id: widgetStaleMinutes(a, m),
+      },
     );
   }
 

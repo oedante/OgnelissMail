@@ -45,11 +45,72 @@ object ForegroundSyncPlugin {
     }
 
     /**
+     * Dart движка приложения готов принимать проверки (2.7.16): вызвал
+     * «ready», когда поставил обработчик. До этого — ждущие [whenReady].
+     */
+    @Volatile
+    var dartReady = false
+        private set
+    private val waiting = mutableListOf<() -> Unit>()
+
+    /**
+     * Выполнить [action], когда Dart движка будет готов (сразу, если готов).
+     * Не готов за [timeoutMs] — [fallback]. Только главный поток.
+     */
+    fun whenReady(timeoutMs: Long, action: () -> Unit, fallback: () -> Unit) {
+        if (dartReady) {
+            action()
+            return
+        }
+        var fired = false
+        val wrapped = {
+            if (!fired) {
+                fired = true
+                action()
+            }
+        }
+        waiting.add(wrapped)
+        main.postDelayed({
+            if (!fired) {
+                fired = true
+                waiting.remove(wrapped)
+                fallback()
+            }
+        }, timeoutMs)
+    }
+
+    /**
+     * Проверка почты в движке приложения (2.7.16, этап B4 разбора работы в
+     * фоне): без задачи WorkManager — с Android 16 задачи рядом со службой
+     * подчиняются квотам «корзины ожидания» и могут не стартовать, а служба
+     * ждала их до 3,5 минут. [task] — имя задачи Dart (alarm_check,
+     * push_wake). [done]: true — Dart проверил (текст — итог для журнала),
+     * false — не смог (тогда задача). false сразу — Dart не готов.
+     */
+    fun requestCheck(task: String, done: (Boolean, String?) -> Unit): Boolean {
+        val ch = channel ?: return false
+        if (!dartReady) return false
+        main.post {
+            try {
+                ch.invokeMethod("check", mapOf("task" to task), object : MethodChannel.Result {
+                    override fun success(result: Any?) = done(result is String, result as? String)
+                    override fun error(code: String, message: String?, details: Any?) = done(false, message)
+                    override fun notImplemented() = done(false, null)
+                })
+            } catch (e: Exception) {
+                done(false, e.javaClass.simpleName)
+            }
+        }
+        return true
+    }
+
+    /**
      * Движок Flutter уничтожен (активность закрыта насовсем): Dart больше нет,
      * держать процесс и будить его незачем.
      */
     fun detach(context: Context) {
         channel = null
+        dartReady = false
         try {
             SyncForegroundService.stop(context.applicationContext)
         } catch (e: Exception) {
@@ -62,6 +123,14 @@ object ForegroundSyncPlugin {
         ch.setMethodCallHandler { call, result ->
             when (call.method) {
                 "ping" -> result.success(true)
+                // Dart поставил обработчик пульса и проверок (2.7.16).
+                "ready" -> {
+                    dartReady = true
+                    val now = waiting.toList()
+                    waiting.clear()
+                    now.forEach { it() }
+                    result.success(true)
+                }
                 // Задержка удержания из «Спец. возможностей» (1.6.46): карточка
                 // письма открывается через 250 мс, но если человек выбрал
                 // задержку длиннее — по ней.
@@ -112,7 +181,11 @@ object ForegroundSyncPlugin {
                 }
                 "stop" -> {
                     try {
-                        SyncForegroundService.stop(context.applicationContext)
+                        // Идёт проверка по просьбе службы — служба
+                        // остановится сама по её окончании (2.7.16).
+                        if (!SyncForegroundService.checkingNow) {
+                            SyncForegroundService.stop(context.applicationContext)
+                        }
                         // Служба больше не нужна (нет ящиков «Мгновенно») —
                         // будильник переходит в режим «без службы» по
                         // настройке Dart; фоновые проверки выключены —

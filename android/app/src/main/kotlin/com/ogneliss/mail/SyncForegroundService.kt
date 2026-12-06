@@ -65,11 +65,24 @@ class SyncForegroundService : Service() {
         var running = false
             private set
 
+        /**
+         * Идёт короткая проверка (2.7.16): приложение, проверяя почту по
+         * просьбе службы, может попросить её остановиться (ящиков с push
+         * нет) — до конца проверки это не делается, иначе процесс остался бы
+         * посреди проверки без защиты службы.
+         */
+        @Volatile
+        var checkingNow = false
+            private set
+
         /** Запуск из приложения (кнопка «Работать в фоне», открытое окно). */
         const val EXTRA_FROM_APP = "com.ogneliss.mail.FGS_FROM_APP"
 
         /** Запуск будильником: одна проверка почты — и остановка (2.3.2). */
         const val EXTRA_CHECK = "com.ogneliss.mail.FGS_CHECK"
+
+        /** Сколько ждать готовности приложения, запущенного для проверки. */
+        private const val ENGINE_WAIT_MS = 45_000L
 
         /**
          * Короткая проверка по будильнику. Бросает исключение, если система
@@ -218,6 +231,7 @@ class SyncForegroundService : Service() {
     private fun beginCheck() {
         if (checking) return
         checking = true
+        checkingNow = true
         try {
             val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
             checkLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ogneliss:alarm-check").apply {
@@ -227,7 +241,53 @@ class SyncForegroundService : Service() {
         } catch (e: Exception) {
         }
         handler.postDelayed(checkTimeout, SyncHeartbeat.MAX_CHECK_MS)
+        // Проверку делает движок приложения (2.7.16, этап B4): с Android 16
+        // задача WorkManager рядом со службой подчиняется квотам «корзины
+        // ожидания» и могла не стартовать — служба ждала её 3,5 минуты
+        // впустую. Движок жив — сразу он (как пульс). Нет движка: на
+        // Android 16+ служба поднимает его без окна (как восстановление push,
+        // 2.7.10); на старых — задача, как раньше (там квоты её не касаются).
+        when {
+            ForegroundSyncPlugin.dartReady -> checkInEngine()
+            Build.VERSION.SDK_INT >= 36 && !FlutterEngineCache.getInstance().contains(MainActivity.ENGINE_ID) -> {
+                try {
+                    MainActivity.ensureEngine(applicationContext)
+                    SyncHeartbeat.note(applicationContext, "проверка: приложение запущено без окна")
+                    ForegroundSyncPlugin.whenReady(ENGINE_WAIT_MS, { checkInEngine() }, {
+                        SyncHeartbeat.note(applicationContext, "приложение не ответило за ${ENGINE_WAIT_MS / 1000} с — задача")
+                        checkInTask()
+                    })
+                } catch (e: Exception) {
+                    SyncHeartbeat.note(applicationContext, "движок приложения не запустился (${e.javaClass.simpleName}) — задача")
+                    checkInTask()
+                }
+            }
+            else -> checkInTask()
+        }
+    }
+
+    private fun checkInTask() {
+        if (!checking) return
         SyncHeartbeat.runCheckInService(applicationContext) { handler.post { finishCheck() } }
+    }
+
+    private fun checkInEngine() {
+        if (!checking) return
+        val started = android.os.SystemClock.elapsedRealtime()
+        val sent = ForegroundSyncPlugin.requestCheck(SyncHeartbeat.CHECK_TASK) { ok, what ->
+            handler.post {
+                if (!checking) return@post
+                if (ok) {
+                    val secs = (android.os.SystemClock.elapsedRealtime() - started) / 1000L
+                    SyncHeartbeat.note(applicationContext, "проверка в приложении: ${what ?: "готово"} ($secs с)")
+                    finishCheck()
+                } else {
+                    SyncHeartbeat.note(applicationContext, "приложение не проверило (${what ?: "нет ответа"}) — задача")
+                    checkInTask()
+                }
+            }
+        }
+        if (!sent) checkInTask()
     }
 
     /** Проверка закончилась (или вышло время): остановить службу, если она не постоянная. */
@@ -244,6 +304,7 @@ class SyncForegroundService : Service() {
 
     private fun endCheck() {
         checking = false
+        checkingNow = false
         handler.removeCallbacks(checkTimeout)
         try {
             checkLock?.let { if (it.isHeld) it.release() }

@@ -20,6 +20,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../logging/app_logger.dart';
+import '../network/network_watch.dart';
 
 /// Проблема, из-за которой почта в фоне может не приходить.
 enum BgIssue {
@@ -196,6 +197,7 @@ class PlatformDiagnostics {
         'заряд ${d['batteryPct']}%${d['charging'] == true ? ' (заряжается)' : ''}, '
         'служба: ${d['foregroundService'] == true ? 'работает' : 'нет'}'
         '${d['networkBlocked'] == true ? ', сеть: ЗАКРЫТА системой' : ''}'
+        '${NetworkWatch.current != null ? ', сеть: ${NetworkWatch.current!.describe()}' : ''}'
         '${d['gms'] != null ? ', сервисы Google: ${d['gms']}${d['gmsVersion'] != null ? ' ${d['gmsVersion']}' : ''}' : ''}';
   }
 

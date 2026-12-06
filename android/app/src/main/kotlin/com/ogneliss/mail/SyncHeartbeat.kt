@@ -78,7 +78,7 @@ object SyncHeartbeat {
     private const val FALLBACK_WORK = "ogneliss_heartbeat_check"
 
     /** Задача Dart (BackgroundService._TaskNames.alarmCheck). */
-    private const val CHECK_TASK = "alarm_check"
+    const val CHECK_TASK = "alarm_check"
 
     /** Сколько держим процессор ради одного пульса (Dart отвечает раньше). */
     const val MAX_WORK_MS = 2 * 60 * 1000L

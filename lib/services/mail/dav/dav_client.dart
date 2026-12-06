@@ -8,6 +8,7 @@
 import 'dart:async' show TimeoutException;
 import 'dart:convert' show utf8;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:xml/xml.dart';
 
@@ -365,6 +366,42 @@ class DavClient {
     // addressbook-multiget и sync-collection. Тогда: список карточек через
     // PROPFIND и выгрузка порциями через multiget.
     return _multigetAddressItems(addressbookUrl);
+  }
+
+  /// Отпечаток коллекции по меткам её записей (2.7.16): для книги, у которой
+  /// сервер не даёт общей метки изменений (getctag / sync-token). Раньше одна
+  /// такая книга отключала пропуск «без изменений» для всех: у ящика Яндекса
+  /// с десятками адресных книг все контакты выгружались на каждой проверке.
+  /// Здесь — один короткий PROPFIND со списком меток, без самих карточек.
+  /// null — сервер не ответил.
+  Future<String?> etagFingerprint(String url) async {
+    final xml = await _dav('PROPFIND', url, depth: 1, body:
+        '<d:propfind xmlns:d="DAV:"><d:prop><d:getetag/></d:prop></d:propfind>');
+    if (xml == null) return null;
+    try {
+      return fingerprintOf(XmlDocument.parse(xml));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Пары «адрес=метка» ответа PROPFIND, по порядку адресов, — хэш FNV-1a
+  /// (32 бита) и число записей.
+  @visibleForTesting
+  static String fingerprintOf(XmlDocument doc) {
+    final pairs = <String>[];
+    for (final resp in doc.descendants.whereType<XmlElement>().where((e) => e.name.local == 'response')) {
+      String? pick(String local) =>
+          resp.descendants.whereType<XmlElement>().where((e) => e.name.local == local).firstOrNull?.innerText.trim();
+      pairs.add('${pick('href') ?? ''}=${pick('getetag') ?? ''}');
+    }
+    pairs.sort();
+    var h = 0x811c9dc5;
+    for (final unit in utf8.encode(pairs.join('\n'))) {
+      h ^= unit;
+      h = (h * 0x01000193) & 0xffffffff;
+    }
+    return 'etags:${pairs.length}:${h.toRadixString(16)}';
   }
 
   Future<List<DavItem>?> _multigetAddressItems(String addressbookUrl) async {

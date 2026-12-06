@@ -17,6 +17,7 @@ import 'dart:async';
 import 'dart:isolate';
 import 'dart:ui' show IsolateNameServer;
 import '../sync/imap_push_service.dart';
+import '../mail/imap/imap_service.dart' show imapServiceProvider;
 import '../sync/stale_watchdog.dart';
 import '../mail/own_addresses.dart';
 import '../../core/utils/text_safe.dart';
@@ -655,9 +656,11 @@ class BackgroundService {
       // фоне. Блокировка — pinLockProvider.onForeground при возврате;
       // запись в журнал — в recordActivity.
       _startForegroundSyncTimer();
+      _startSleepWatch();
 
       // Пульс от будильника ОС (Android, при работающем фоновом сервисе).
-      _ref.read(foregroundSyncControllerProvider).setHeartbeatHandler(onHeartbeat);
+      // Проверка по будильнику и сигналу — в приложении (2.7.16).
+      _ref.read(foregroundSyncControllerProvider).setHeartbeatHandler(onHeartbeat, onCheck: checkForService);
 
       // Устройство и ограничения фоновой работы — в журнал (и причины,
       // по которым система завершала процесс с прошлого запуска).
@@ -766,6 +769,27 @@ class BackgroundService {
       onError: (Object e) =>
           reply.send(<String, Object?>{'done': true, 'what': 'ошибка: ${cutSafe('$e'.split('\n').first, 120)}'}),
     ));
+  }
+
+  /// Проверка по будильнику или сигналу сервера по просьбе службы (2.7.16,
+  /// этап B4): тот же разбор, что у фоновой задачи, переданной приложению,
+  /// но без задачи WorkManager — с Android 16 её рядом со службой держат
+  /// квоты «корзины ожидания». Вторая просьба, пока идёт первая, ждёт её.
+  Future<String> checkForService(String task) {
+    final kind = _taskKind(task);
+    if (task == _TaskNames.pushWake) {
+      try {
+        unawaited(PushWakeService.noteWake(_ref.read(sharedPrefsProvider)));
+      } catch (_) {}
+    }
+    var run = _taskRun;
+    if (run == null) {
+      run = _runForBackgroundTask(kind, _taskLimit(task)).whenComplete(() => _taskRun = null);
+      _taskRun = run;
+    }
+    final r = run;
+    return BackgroundJournal.track(kind, () => r,
+        withState: false, describe: (what) => 'проверило приложение по просьбе службы: $what');
   }
 
   Future<void> _drainWidgetQueues() async {
@@ -1021,6 +1045,47 @@ class BackgroundService {
     );
   }
 
+  // ═══════════ Компьютер: выход из сна (2.7.16) ═══════════
+
+  Timer? _sleepWatch;
+  DateTime _sleepTick = DateTime.now();
+
+  /// Компьютер: сон не отслеживался — после пробуждения соединения push
+  /// мертвы, а переподключение ждало планового цикла IDLE (до 9 минут), если
+  /// сеть при пробуждении не «мигнула». Минутный таймер замечает скачок
+  /// часов: между тиками прошло намного больше минуты — компьютер спал.
+  /// На телефонах не нужен (там пульс и события сети) и будил бы процесс.
+  void _startSleepWatch() {
+    if (kIsWeb || !(Platform.isWindows || Platform.isMacOS || Platform.isLinux)) return;
+    _sleepWatch?.cancel();
+    _sleepTick = DateTime.now();
+    _sleepWatch = Timer.periodic(const Duration(minutes: 1), (_) {
+      final now = DateTime.now();
+      final gap = now.difference(_sleepTick);
+      _sleepTick = now;
+      if (!sleptBetweenTicks(gap)) return;
+      unawaited(onWakeFromSleep(gap));
+    });
+  }
+
+  /// Между минутными тиками прошло больше 3 минут — компьютер спал.
+  @visibleForTesting
+  static bool sleptBetweenTicks(Duration gap) => gap > const Duration(minutes: 3);
+
+  /// Компьютер проснулся: соединения — заново, «Входящие» и очередь.
+  Future<void> onWakeFromSleep(Duration gap) async {
+    AppLogger.info('Компьютер проснулся (сон ~${gap.inMinutes} мин) — push заново, «Входящие» и очередь');
+    final sync = _ref.read(syncServiceProvider);
+    sync.networkChanged('выход из сна');
+    _ref.read(imapServiceProvider).dropConnections(reason: 'выход из сна');
+    try {
+      await _ref.read(imapPushServiceProvider).restartAll(reason: 'выход из сна');
+    } catch (e) {
+      AppLogger.warning('Выход из сна: push — $e');
+    }
+    await sync.afterReconnect();
+  }
+
   Future<void> _foregroundSync({bool respectInterval = true}) async {
     if (!respectInterval) _lastResumeSync = DateTime.now();
     try {
@@ -1225,6 +1290,7 @@ class BackgroundService {
     _tokenRefreshTimer?.cancel();
     _cacheCleanupTimer?.cancel();
     _foregroundSyncTimer?.cancel();
+    _sleepWatch?.cancel();
     final port = _taskPort;
     if (port != null) {
       try {

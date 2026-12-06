@@ -4575,4 +4575,5 @@
     <string name="certsDataSection">Chứng chỉ và bảo vệ dữ liệu</string>
     <string name="logResetSection">Nhật ký và đặt lại</string>
     <string name="uiAnimationsHint">Trên một số điện thoại hiệu ứng có thể bị giật — khi đó hãy tắt. Ảnh người gửi không bay vào thư đang mở. Ngay cả khi không bật công tắc này, màn hình và các mục vẫn chuyển giống nhau — trượt vào từ bên cạnh, như thư. «Giảm chuyển động» và cài đặt hệ thống «Xóa hiệu ứng động» cũng tắt các hiệu ứng này.</string>
+    <string name="autoSyncAllOff">Tắt: thư mới chỉ đến khi ứng dụng đang mở</string>
 </resources>

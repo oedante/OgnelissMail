@@ -11,11 +11,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_icons.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
+import '../../mail/providers/mail_providers.dart' show accountsProvider;
 import '../../../services/background/foreground_sync_controller.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/background/background_service.dart';
-import '../../../services/sync/imap_push_service.dart';
 import '../../../services/sync/sync_schedule.dart';
 import '../../../widgets/common/readable_width.dart';
 import '../../../widgets/common/text_scale_cap.dart';
@@ -42,21 +42,15 @@ class SyncSettingsScreen extends ConsumerWidget {
             SettingsGroup(children: [
               // Интервал и push — у каждого аккаунта (экран аккаунта →
               // «Проверка почты»). Здесь — общий выключатель.
+              // Выключено — в фоне почта не проверяется вовсе: так и
+              // написано под выключателем (журнал OPPO 06.12.2026: «Ничего не
+              // приходит», выключатель выключен при поисках причины).
               SettingsSwitchItem(
                 icon: AppIcons.sync,
                 title: l10n.tr('autoSyncAll'),
-                subtitle: l10n.tr('autoSyncAllDesc'),
+                subtitle: l10n.tr(settings.syncIntervalMinutes >= 0 ? 'autoSyncAllDesc' : 'autoSyncAllOff'),
                 value: settings.syncIntervalMinutes >= 0,
-                onChanged: (v) async {
-                  await ref.read(settingsProvider.notifier).setSyncInterval(v ? 15 : -1);
-                  await ref.read(backgroundServiceProvider).applySyncInterval();
-                  final push = ref.read(imapPushServiceProvider);
-                  if (v) {
-                    await push.start();
-                  } else {
-                    await push.stopAll();
-                  }
-                },
+                onChanged: (v) => applyAutoSyncAll(ProviderScope.containerOf(context, listen: false), v),
               ),
               // «По расписанию»: рабочие часы — мгновенно, остальное — по интервалу.
               SettingsItem(
@@ -103,5 +97,28 @@ class SyncSettingsScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Общий выключатель «Автоматическая синхронизация»: настройка, будильник и
+/// задача WorkManager, push (IMAP IDLE, EAS, EWS — в
+/// [BackgroundService.applySyncInterval]) и служба мгновенной доставки.
+///
+/// Через контейнер, а не `ref` экрана: ушли с экрана, пока push
+/// останавливался (до 10 с), — остальное всё равно выполняется (журнал OPPO
+/// 06.12.2026: «Using "ref" when a widget … unmounted», служба и push после
+/// этого не поднимались до перезапуска).
+Future<void> applyAutoSyncAll(ProviderContainer c, bool on) async {
+  await c.read(settingsProvider.notifier).setSyncInterval(on ? 15 : -1);
+  await c.read(backgroundServiceProvider).applySyncInterval();
+  final st = c.read(settingsProvider);
+  final ctl = c.read(foregroundSyncControllerProvider);
+  if (keepAliveNeeded(
+      keepAliveSetting: st.backgroundKeepAlive,
+      globalInterval: st.syncIntervalMinutes,
+      accounts: c.read(accountsProvider))) {
+    await ctl.start();
+  } else {
+    await ctl.stop();
   }
 }

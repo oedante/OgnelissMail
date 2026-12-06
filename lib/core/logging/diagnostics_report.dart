@@ -172,6 +172,11 @@ class DiagnosticsReport {
     // Режим уведомлений ящика и проверка (1.6.45): «уведомления не приходят»
     // бывает и из-за «Только VIP», выбранного когда-то у ящика.
     final notifyPrefs = await SharedPreferences.getInstance();
+    // Общий выключатель (журнал OPPO 06.12.2026: «ничего не приходит» —
+    // выключатель выключен, а в отчёте этого видно не было).
+    final sync = ref.read(settingsProvider);
+    line('Автоматическая синхронизация: ${sync.syncIntervalMinutes < 0 ? 'ВЫКЛ — в фоне почта не проверяется' : 'вкл'}; '
+        'служба мгновенной доставки: ${sync.backgroundKeepAlive ? 'разрешена' : 'выкл'}');
     line('Ящики (${accounts.length}):');
     for (final (i, a) in accounts.indexed) {
       final server = a.exchangeServer ?? a.imapServer ?? '—';

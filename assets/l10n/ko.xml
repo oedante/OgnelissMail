@@ -4575,4 +4575,5 @@
     <string name="certsDataSection">인증서 및 데이터 보호</string>
     <string name="logResetSection">로그 및 초기화</string>
     <string name="uiAnimationsHint">일부 휴대폰에서는 애니메이션이 끊길 수 있으니 그럴 때는 끄세요. 메일을 열 때 보낸 사람 사진은 날아가지 않습니다. 이 스위치가 없어도 화면과 섹션은 메일처럼 옆에서 밀려 들어오는 같은 방식으로 전환됩니다. ‘모션 줄이기’와 시스템의 ‘애니메이션 삭제’ 설정은 이 애니메이션도 끕니다.</string>
+    <string name="autoSyncAllOff">꺼짐: 새 메일은 앱이 열려 있을 때만 도착합니다</string>
 </resources>

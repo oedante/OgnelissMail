@@ -4602,4 +4602,5 @@
     <string name="certsDataSection">Certifikat och dataskydd</string>
     <string name="logResetSection">Logg och återställning</string>
     <string name="uiAnimationsHint">På vissa telefoner kan animationer hacka — stäng i så fall av dem. Avsändarens bild flyger inte in i det öppnade mejlet. Även utan detta reglage byts skärmar och avsnitt på samma sätt — de glider in från sidan, som ett mejl. ”Minska rörelse” och systeminställningen ”Ta bort animationer” stänger också av dessa animationer.</string>
+    <string name="autoSyncAllOff">Av: ny e-post kommer bara när appen är öppen</string>
 </resources>

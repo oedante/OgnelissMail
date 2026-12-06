@@ -4575,4 +4575,5 @@
     <string name="certsDataSection">証明書とデータ保護</string>
     <string name="logResetSection">ログとリセット</string>
     <string name="uiAnimationsHint">一部のスマートフォンではアニメーションがカクつくことがあります。その場合はオフにしてください。メールを開いても差出人の写真は飛びません。このスイッチがなくても、画面やセクションはメールと同じように横からスライドして切り替わります。「視覚効果を減らす」とシステムの「アニメーションを削除」は、これらのアニメーションもオフにします。</string>
+    <string name="autoSyncAllOff">オフ：新着メールはアプリを開いているときだけ届きます</string>
 </resources>

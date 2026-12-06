@@ -4656,4 +4656,5 @@
     <string name="certsDataSection">Certyfikaty i ochrona danych</string>
     <string name="logResetSection">Dziennik i reset</string>
     <string name="uiAnimationsHint">Na niektórych telefonach animacje mogą się zacinać — wtedy wyłącz. Zdjęcie nadawcy nie przelatuje do otwartej wiadomości. Także bez tego przełącznika ekrany i sekcje zmieniają się jednakowo — wsuwając się z boku, jak wiadomość. „Ogranicz ruch” i systemowe „Usuń animacje” również wyłączają te animacje.</string>
+    <string name="autoSyncAllOff">Wyłączona: nowa poczta przychodzi tylko przy otwartej aplikacji</string>
 </resources>

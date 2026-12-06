@@ -4602,4 +4602,5 @@
     <string name="certsDataSection">Certificati e protezione dei dati</string>
     <string name="logResetSection">Registro e ripristino</string>
     <string name="uiAnimationsHint">Su alcuni telefoni le animazioni possono scattare — in tal caso disattivale. La foto del mittente non vola nell’email aperta. Anche senza questo interruttore schermate e sezioni cambiano allo stesso modo — scorrendo di lato, come un’email. «Riduci movimento» e l’impostazione di sistema «Rimuovi animazioni» disattivano anche queste animazioni.</string>
+    <string name="autoSyncAllOff">Disattivata: la nuova posta arriva solo con l’app aperta</string>
 </resources>

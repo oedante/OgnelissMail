@@ -41,7 +41,7 @@
 
 | Что | Зачем | Как проверить |
 |---|---|---|
-| **Android Studio** (Narwhal 2025.1 или новее) | среда разработки, Android SDK, эмулятор | — |
+| **Android Studio** (Quail 2 2026.1.2 или новее — для AGP 9.3) | среда разработки, Android SDK, эмулятор | — |
 | Плагины **Flutter** и **Dart** (File → Settings → Plugins → Marketplace) | запуск, отладка, hot reload | кнопка ▶ рядом со списком устройств |
 | **Flutter SDK 3.38+** (Dart 3.10+) в пути без пробелов и кириллицы | компилятор | `flutter --version` |
 | **Git** | Flutter и пакеты скачиваются через него | `git --version` |
@@ -370,7 +370,7 @@ App Bundle и APK; копии с номером версии — `build\out\ogne
 | `Android sdkmanager did not install NDK …` | SDK Manager → SDK Tools → Show Package Details → NDK (Side by side) нужной версии |
 | `Android license status unknown` | `flutter doctor --android-licenses` |
 | `Java version … 25 … incompatible with Gradle` | Сборке Android нужна Java 17 или 21: `winget install EclipseAdoptium.Temurin.21.JDK`, затем `flutter config --jdk-dir "<папка jdk-21…>"` и `cd android; .\gradlew --stop` |
-| `this and base files have different roots`, `Starting AGP 9+, only the new DSL…` | С 1.6.3 проект на **AGP 9.1.x / Gradle 9.3.1 / Kotlin 2.4.0** (как шаблон Flutter 3.47; с 2.3.2 — AGP 9.1.1: Flutter 3.50 требует не ниже). В `android\gradle.properties` должны быть `android.newDsl=false` и `android.builtInKotlin=false` — без них часть плагинов не собирается |
+| `this and base files have different roots`, `Starting AGP 9+, only the new DSL…` | Проект на **AGP 9.3.1 / Gradle 9.5.1 / Kotlin 2.4.20** (с 05.12.2026, как шаблон Flutter 3.50; до того — AGP 9.1.x / Gradle 9.3.1 / Kotlin 2.4.0). Android Studio старше Quail 2 (2026.1.2) проект с AGP 9.3 не откроет — обновите её; сборке через `flutter build` Android Studio не нужна. В `android\gradle.properties` должны быть `android.newDsl=false` и `android.builtInKotlin=false` — без них часть плагинов не собирается |
 | `WARNING: Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP)` | Предупреждение, не ошибка: эти плагины ещё не перешли на встроенный Kotlin AGP 9. Пока в `gradle.properties` `android.builtInKotlin=false`, сборка идёт. Включать `true` — когда список станет пустым |
 | Эмулятор не запускается, «HAXM / hypervisor» | Включите «Платформу низкоуровневой оболочки Windows» и виртуализацию в BIOS |
 | `Keystore was tampered with, or password was incorrect` | Неверный пароль в `android\key.properties` или в `OGNELISS_KEYSTORE_PASSWORD` |

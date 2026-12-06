@@ -178,6 +178,8 @@ Flutter (3.47.7 и 3.50.1) и библиотеки ни при чём (паке�
 версий WebView и HCPP падает, заранее не узнать, поэтому HCPP выключен
 (`GraphicsMode.HCPP_DEFAULT = false`, однократный сброс `hcpp_reset_2711`).
 Сбой с такой подписью 2.7.11 тоже распознаёт и выключает HCPP сам.
+Отчёт об ошибке для Chromium и Flutter (05.12.2026, подаёт владелец) —
+[WEBVIEW_HCPP_REPORT.md](WEBVIEW_HCPP_REPORT.md).
 
 **Версия WebView (2.7.12).** В строке «Графика:» журнала и диагностики —
 версия Android System WebView (`GraphicsMode.webViewVersion`, через

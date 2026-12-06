@@ -4,7 +4,10 @@
 
 import 'package:flutter/material.dart';
 
-/// Декоративные анимации интерфейса (появление новых писем, смена вкладок).
+/// Декоративные анимации интерфейса (появление новых писем). Разделы
+/// сменяются переходом экрана из темы — сдвигом вбок, как письмо; своего
+/// второго слоя у них нет с 06.12.2026 (замечание владельца: движение
+/// «из правого нижнего угла»).
 /// Задаётся выключателем «Анимации интерфейса» в «Экспериментальном»
 /// (05.12.2026) с учётом «Уменьшить движение» и системной «Убрать
 /// анимацию» — см. main.dart. По умолчанию выключены: 07.10.2026 на тестовых
@@ -47,40 +50,6 @@ class AnimatedAppearance extends StatelessWidget {
         opacity: t.clamp(0.0, 1.0),
         child: Transform.translate(offset: Offset(0, (1 - t) * offsetY), child: child),
       ),
-    );
-  }
-}
-
-/// Плавная смена содержимого (fade + лёгкий сдвиг). Оборачивает область, где
-/// контент меняется (разделы, результаты поиска). Меняйте key у child, чтобы
-/// запустить переход.
-class AnimatedContentSwitcher extends StatelessWidget {
-  final Widget child;
-  final Duration duration;
-
-  const AnimatedContentSwitcher({
-    super.key,
-    required this.child,
-    this.duration = const Duration(milliseconds: 260),
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: uiAnimations ? duration : Duration.zero,
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
-      transitionBuilder: (child, animation) {
-        final slide = Tween<Offset>(begin: const Offset(0, 0.02), end: Offset.zero)
-            .animate(animation);
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(position: slide, child: child),
-        );
-      },
-      // Не накладываем уходящий и приходящий друг на друга — чище для целых экранов.
-      layoutBuilder: (currentChild, previousChildren) => currentChild ?? const SizedBox.shrink(),
-      child: child,
     );
   }
 }

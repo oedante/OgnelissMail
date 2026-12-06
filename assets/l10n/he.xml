@@ -4590,8 +4590,8 @@
     <string name="searchContactFrom">הודעות מהשולח</string>
     <string name="searchContactTo">הודעות לנמען</string>
     <string name="startupFailed">לא ניתן להפעיל את האפליקציה</string>
-    <string name="uiAnimationsExpDesc">הודעות חדשות מופיעות ברשימה בהדרגה, הכרטיסיות מתחלפות בצורה חלקה</string>
-    <string name="uiAnimationsExpHint">תכונה בניסוי: בחלק מהטלפונים ההנפשות עלולות לקפוץ — במקרה כזה כבו אותה. תמונת השולח לא עפה אל ההודעה שנפתחה. מעברים בין מסכים קיימים גם בלי המתג הזה. „הפחתת תנועה“ והגדרת המערכת „הסרת הנפשות“ מכבות גם את ההנפשות האלה.</string>
+    <string name="uiAnimationsExpDesc">הודעות חדשות מופיעות ברשימה בהדרגה</string>
+    <string name="uiAnimationsExpHint">תכונה בניסוי: בחלק מהטלפונים ההנפשות עלולות לקפוץ — במקרה כזה כבו אותה. תמונת השולח לא עפה אל ההודעה שנפתחה. גם בלי המתג הזה מסכים ומדורים מתחלפים באותו אופן — בהחלקה מהצד, כמו הודעה. „הפחתת תנועה“ והגדרת המערכת „הסרת הנפשות“ מכבות גם את ההנפשות האלה.</string>
     <string name="uiAnimationsReduced">כבוי: „הפחתת תנועה“ מופעלת</string>
     <string name="settingsSearchField">חיפוש: גופן, חתימה, צליל…</string>
     <string name="mailboxesTitle">תיבות דואר</string>

@@ -4559,8 +4559,8 @@
     <string name="searchContactFrom">Gönderenin e-postaları</string>
     <string name="searchContactTo">Alıcıya giden e-postalar</string>
     <string name="startupFailed">Uygulama başlatılamadı</string>
-    <string name="uiAnimationsExpDesc">Yeni e-postalar listede yumuşakça belirir, sekmeler akıcı geçer</string>
-    <string name="uiAnimationsExpHint">Deneme özelliği: bazı telefonlarda animasyonlar takılabilir — bu durumda kapatın. Gönderenin fotoğrafı açılan e-postaya uçmaz. Ekranlar arası geçişler bu anahtar olmadan da vardır. «Hareketi azalt» ve sistemdeki «Animasyonları kaldır» ayarı bu animasyonları da kapatır.</string>
+    <string name="uiAnimationsExpDesc">Yeni e-postalar listede yumuşakça belirir</string>
+    <string name="uiAnimationsExpHint">Deneme özelliği: bazı telefonlarda animasyonlar takılabilir — bu durumda kapatın. Gönderenin fotoğrafı açılan e-postaya uçmaz. Bu anahtar olmadan da ekranlar ve bölümler aynı şekilde değişir — bir e-posta gibi yandan kayarak. «Hareketi azalt» ve sistemdeki «Animasyonları kaldır» ayarı bu animasyonları da kapatır.</string>
     <string name="uiAnimationsReduced">Kapalı: «Hareketi azalt» açık</string>
     <string name="settingsSearchField">Ara: yazı tipi, imza, ses…</string>
     <string name="mailboxesTitle">Posta kutuları</string>

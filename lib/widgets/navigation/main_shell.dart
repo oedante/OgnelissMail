@@ -57,7 +57,6 @@ import '../../services/notifications/notification_action_handler.dart';
 import '../common/calendar_day_icon.dart';
 import '../common/error_banner.dart';
 import '../common/keyboard_shortcuts.dart';
-import '../common/animated_appearance.dart';
 import '../../services/background/background_journal.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/permissions/app_permissions.dart';
@@ -329,7 +328,11 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
                     ),
                     const VerticalDivider(thickness: 1, width: 1),
                   ],
-                  Expanded(child: AnimatedContentSwitcher(child: KeyedSubtree(key: ValueKey(_currentIndex), child: widget.child))),
+                  // Смена раздела — тем же сдвигом вбок, что и открытие
+                  // письма (переход экрана из темы). Второй слой — проявление
+                  // со сдвигом снизу — давал движение «из правого нижнего
+                  // угла» (замечание владельца 06.12.2026).
+                  Expanded(child: widget.child),
                 ],
               ),
             ),
@@ -343,7 +346,9 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
           children: [
             if (focusState.isEnabled && focusState.isCurrentlyActive)
               _buildFocusBanner(l10n, theme),
-            Expanded(child: AnimatedContentSwitcher(child: KeyedSubtree(key: ValueKey(_currentIndex), child: widget.child))),
+            // Без своей анимации: раздел сменяется сдвигом вбок, как
+            // письмо (замечание владельца 06.12.2026, см. выше).
+            Expanded(child: widget.child),
           ],
         )),
         // Панель — только на корневых экранах разделов. Письмо и беседа

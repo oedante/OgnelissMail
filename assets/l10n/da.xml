@@ -4565,8 +4565,8 @@
     <string name="searchContactFrom">Mails fra afsender</string>
     <string name="searchContactTo">Mails til modtager</string>
     <string name="startupFailed">Appen kunne ikke starte</string>
-    <string name="uiAnimationsExpDesc">Nye e-mails glider ind på listen, faner skifter blødt</string>
-    <string name="uiAnimationsExpHint">Testfunktion: På nogle telefoner kan animationer hakke — slå den så fra. Afsenderens billede flyver ikke ind i den åbnede e-mail. Skærmovergange findes også uden denne kontakt. »Reducér bevægelse« og systemindstillingen »Fjern animationer« slår også disse animationer fra.</string>
+    <string name="uiAnimationsExpDesc">Nye e-mails glider blødt ind på listen</string>
+    <string name="uiAnimationsExpHint">Testfunktion: På nogle telefoner kan animationer hakke — slå den så fra. Afsenderens billede flyver ikke ind i den åbnede e-mail. Også uden denne kontakt skifter skærme og sektioner på samme måde — de glider ind fra siden som en e-mail. »Reducér bevægelse« og systemindstillingen »Fjern animationer« slår også disse animationer fra.</string>
     <string name="uiAnimationsReduced">Fra: »Reducér bevægelse« er slået til</string>
     <string name="settingsSearchField">Søg: skrift, signatur, lyd…</string>
     <string name="mailboxesTitle">Postkasser</string>

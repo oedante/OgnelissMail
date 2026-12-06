@@ -4571,8 +4571,8 @@
     <string name="searchContactFrom">E-mails de l\'expéditeur</string>
     <string name="searchContactTo">E-mails au destinataire</string>
     <string name="startupFailed">Impossible de démarrer l\'application</string>
-    <string name="uiAnimationsExpDesc">Les nouveaux e-mails apparaissent en douceur, les onglets changent en fondu</string>
-    <string name="uiAnimationsExpHint">Fonction à l’essai : sur certains téléphones, les animations peuvent saccader — désactivez-la alors. La photo de l’expéditeur ne s’envole pas vers l’e-mail ouvert. Les transitions entre écrans existent sans cet interrupteur. « Réduire les animations » et le réglage système « Supprimer les animations » désactivent aussi ces animations.</string>
+    <string name="uiAnimationsExpDesc">Les nouveaux e-mails apparaissent en douceur dans la liste</string>
+    <string name="uiAnimationsExpHint">Fonction à l’essai : sur certains téléphones, les animations peuvent saccader — désactivez-la alors. La photo de l’expéditeur ne s’envole pas vers l’e-mail ouvert. Même sans cet interrupteur, écrans et sections changent de la même façon — en glissant de côté, comme un e-mail. « Réduire les animations » et le réglage système « Supprimer les animations » désactivent aussi ces animations.</string>
     <string name="uiAnimationsReduced">Désactivé : « Réduire les animations » est activé</string>
     <string name="settingsSearchField">Rechercher : police, signature, son…</string>
     <string name="mailboxesTitle">Boîtes mail</string>

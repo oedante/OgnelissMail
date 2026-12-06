@@ -4598,8 +4598,8 @@
     <string name="searchContactFrom">E-maily od odesílatele</string>
     <string name="searchContactTo">E-maily příjemci</string>
     <string name="startupFailed">Aplikaci se nepodařilo spustit</string>
-    <string name="uiAnimationsExpDesc">Nové e-maily se plynule objeví v seznamu, karty se přepínají plynule</string>
-    <string name="uiAnimationsExpHint">Zkušební funkce: na některých telefonech se animace mohou trhat — pak ji vypněte. Fotka odesílatele do otevřeného e-mailu nepřelétá. Přechody mezi obrazovkami fungují i bez tohoto přepínače. „Omezit pohyb“ a systémové „Odstranit animace“ vypínají i tyto animace.</string>
+    <string name="uiAnimationsExpDesc">Nové e-maily se plynule objeví v seznamu</string>
+    <string name="uiAnimationsExpHint">Zkušební funkce: na některých telefonech se animace mohou trhat — pak ji vypněte. Fotka odesílatele do otevřeného e-mailu nepřelétá. I bez tohoto přepínače se obrazovky a sekce mění stejně — zasunutím z boku, jako e-mail. „Omezit pohyb“ a systémové „Odstranit animace“ vypínají i tyto animace.</string>
     <string name="uiAnimationsReduced">Vypnuto: je zapnuto „Omezit pohyb“</string>
     <string name="settingsSearchField">Hledat: písmo, podpis, zvuk…</string>
     <string name="mailboxesTitle">Poštovní schránky</string>

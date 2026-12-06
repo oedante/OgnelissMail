@@ -4565,8 +4565,8 @@
     <string name="searchContactFrom">E-Mails des Absenders</string>
     <string name="searchContactTo">E-Mails an Empfänger</string>
     <string name="startupFailed">Die App konnte nicht gestartet werden</string>
-    <string name="uiAnimationsExpDesc">Neue E-Mails werden sanft eingeblendet, Tabs wechseln fließend</string>
-    <string name="uiAnimationsExpHint">Testfunktion: Auf manchen Telefonen können Animationen ruckeln – dann ausschalten. Das Absenderbild fliegt beim Öffnen einer E-Mail nicht mit. Bildschirmübergänge gibt es auch ohne diesen Schalter. „Bewegung reduzieren“ und die Systemeinstellung „Animationen entfernen“ schalten auch diese Animationen aus.</string>
+    <string name="uiAnimationsExpDesc">Neue E-Mails werden sanft in die Liste eingeblendet</string>
+    <string name="uiAnimationsExpHint">Testfunktion: Auf manchen Telefonen können Animationen ruckeln – dann ausschalten. Das Absenderbild fliegt beim Öffnen einer E-Mail nicht mit. Auch ohne diesen Schalter wechseln Bildschirme und Bereiche einheitlich – seitlich eingeschoben, wie eine E-Mail. „Bewegung reduzieren“ und die Systemeinstellung „Animationen entfernen“ schalten auch diese Animationen aus.</string>
     <string name="uiAnimationsReduced">Aus: „Bewegung reduzieren“ ist an</string>
     <string name="settingsSearchField">Suchen: Schrift, Signatur, Ton…</string>
     <string name="mailboxesTitle">Postfächer</string>

@@ -4559,8 +4559,8 @@
     <string name="searchContactFrom">A feladó e-mailjei</string>
     <string name="searchContactTo">E-mailek a címzettnek</string>
     <string name="startupFailed">Nem sikerült elindítani az alkalmazást</string>
-    <string name="uiAnimationsExpDesc">Az új levelek finoman jelennek meg, a lapok simán váltanak</string>
-    <string name="uiAnimationsExpHint">Próbafunkció: egyes telefonokon az animációk akadozhatnak — ilyenkor kapcsolja ki. A feladó fényképe nem repül át a megnyitott levélbe. A képernyők közötti átmenetek e kapcsoló nélkül is működnek. A „Mozgás csökkentése” és a rendszer „Animációk eltávolítása” beállítása ezeket az animációkat is kikapcsolja.</string>
+    <string name="uiAnimationsExpDesc">Az új levelek finoman jelennek meg a listában</string>
+    <string name="uiAnimationsExpHint">Próbafunkció: egyes telefonokon az animációk akadozhatnak — ilyenkor kapcsolja ki. A feladó fényképe nem repül át a megnyitott levélbe. E kapcsoló nélkül is egyformán váltanak a képernyők és a részek — oldalról becsúszva, mint egy levél. A „Mozgás csökkentése” és a rendszer „Animációk eltávolítása” beállítása ezeket az animációkat is kikapcsolja.</string>
     <string name="uiAnimationsReduced">Kikapcsolva: a „Mozgás csökkentése” be van kapcsolva</string>
     <string name="settingsSearchField">Keresés: betűtípus, aláírás, hang…</string>
     <string name="mailboxesTitle">Postafiókok</string>

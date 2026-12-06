@@ -4565,8 +4565,8 @@
     <string name="searchContactFrom">E-post fra avsender</string>
     <string name="searchContactTo">E-post til mottaker</string>
     <string name="startupFailed">Appen kunne ikke starte</string>
-    <string name="uiAnimationsExpDesc">Nye e-poster glir inn i listen, faner bytter mykt</string>
-    <string name="uiAnimationsExpHint">Testfunksjon: På noen telefoner kan animasjoner hakke — slå den av da. Avsenderens bilde flyr ikke inn i den åpnede e-posten. Overganger mellom skjermer finnes også uten denne bryteren. «Reduser bevegelse» og systeminnstillingen «Fjern animasjoner» slår også av disse animasjonene.</string>
+    <string name="uiAnimationsExpDesc">Nye e-poster glir mykt inn i listen</string>
+    <string name="uiAnimationsExpHint">Testfunksjon: På noen telefoner kan animasjoner hakke — slå den av da. Avsenderens bilde flyr ikke inn i den åpnede e-posten. Også uten denne bryteren bytter skjermer og seksjoner på samme måte — de glir inn fra siden, som en e-post. «Reduser bevegelse» og systeminnstillingen «Fjern animasjoner» slår også av disse animasjonene.</string>
     <string name="uiAnimationsReduced">Av: «Reduser bevegelse» er på</string>
     <string name="settingsSearchField">Søk: skrift, signatur, lyd…</string>
     <string name="mailboxesTitle">Postkasser</string>

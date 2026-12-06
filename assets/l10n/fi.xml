@@ -4565,8 +4565,8 @@
     <string name="searchContactFrom">Lähettäjän viestit</string>
     <string name="searchContactTo">Viestit vastaanottajalle</string>
     <string name="startupFailed">Sovellusta ei voitu käynnistää</string>
-    <string name="uiAnimationsExpDesc">Uudet viestit ilmestyvät listaan pehmeästi, välilehdet vaihtuvat sujuvasti</string>
-    <string name="uiAnimationsExpHint">Kokeiluominaisuus: joissakin puhelimissa animaatiot voivat nykiä — poista se silloin käytöstä. Lähettäjän kuva ei lennä avattuun viestiin. Näkymien väliset siirtymät toimivat ilman tätäkin kytkintä. ”Vähennä liikettä” ja järjestelmän ”Poista animaatiot” poistavat myös nämä animaatiot.</string>
+    <string name="uiAnimationsExpDesc">Uudet viestit ilmestyvät listaan pehmeästi</string>
+    <string name="uiAnimationsExpHint">Kokeiluominaisuus: joissakin puhelimissa animaatiot voivat nykiä — poista se silloin käytöstä. Lähettäjän kuva ei lennä avattuun viestiin. Myös ilman tätä kytkintä näkymät ja osiot vaihtuvat samalla tavalla — liukuen sivulta, kuten viesti. ”Vähennä liikettä” ja järjestelmän ”Poista animaatiot” poistavat myös nämä animaatiot.</string>
     <string name="uiAnimationsReduced">Pois: ”Vähennä liikettä” on käytössä</string>
     <string name="settingsSearchField">Hae: fontti, allekirjoitus, ääni…</string>
     <string name="mailboxesTitle">Postilaatikot</string>

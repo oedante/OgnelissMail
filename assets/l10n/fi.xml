@@ -4601,4 +4601,5 @@
     <string name="mailListFeedSection">Luettelonäkymä</string>
     <string name="certsDataSection">Varmenteet ja tietosuoja</string>
     <string name="logResetSection">Loki ja nollaus</string>
+    <string name="uiAnimationsHint">Joissakin puhelimissa animaatiot voivat nykiä — poista ne silloin käytöstä. Lähettäjän kuva ei lennä avattuun viestiin. Myös ilman tätä kytkintä näkymät ja osiot vaihtuvat samalla tavalla — liukuen sivulta, kuten viesti. ”Vähennä liikettä” ja järjestelmän ”Poista animaatiot” poistavat myös nämä animaatiot.</string>
 </resources>

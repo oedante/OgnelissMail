@@ -14,7 +14,11 @@ Kotlin 2.4.20 (PR #195) и исправление поручений (PR #196, 0
 интерфейса» разделы и в 2.7.13 сменялись так же. Ещё в 186 — телефон лёжа
 (лента слева, письмо справа во всю высоту, узкая шапка письма); в тексты
 магазинов не добавлено (предел Google Play — 500 знаков, самый длинный
-текст — 472), по решению владельца — заменить им один из пунктов.
+текст — 445), по решению владельца — заменить им один из пунктов.
+«Анимации интерфейса» с 06.12.2026 включены по умолчанию (владелец: «Давай
+включим анимацию по-умолчанию») и стоят в «Специальных возможностях», а не
+в «Экспериментальном» — в текстах магазинов пункт стал «Плавные анимации
+интерфейса» без «Экспериментальный функционал:».
 
 **Какие тексты брать.** 2.7.13 вышла к пользователям — тексты ниже, «после
 2.7.13». 2.7.13 к пользователям не выходила (тега `v2.7.13` на 05.12 нет) —
@@ -55,12 +59,14 @@ HANDOFF, разделы 4.10 и 4.11):
   приложение» и «Повторить» (раньше молча открывался вход).
 - **Серый текст на светлых темах — AA**: приглушённый текст — 0,70 вместо
   0,65 (было 4,1–4,8 : 1 на фоне экрана и карточек).
-- **«Анимации интерфейса» — в «Экспериментальном функционале»**, по
-  умолчанию выключены: новые письма плавно появляются в ленте; портрет в
-  письмо не перелетает. Разделы и с выключателем, и без него сменяются тем
-  же сдвигом вбок, что и открытие письма (06.12: свой слой оболочки —
-  проявление со сдвигом снизу — давал движение по диагонали, убран).
-  «Уменьшить движение» и системное «Убрать анимацию» важнее.
+- **«Анимации интерфейса»** — на пробе с 05.12, с 06.12 **включены по
+  умолчанию** и стоят в «Специальных возможностях → Движение» (кто выключил
+  их на пробе — остаются выключенными); «Экспериментальное» снова пустое.
+  Новые письма плавно появляются в ленте; портрет в письмо не перелетает.
+  Разделы и с выключателем, и без него сменяются тем же сдвигом вбок, что и
+  открытие письма (06.12: свой слой оболочки — проявление со сдвигом снизу —
+  давал движение по диагонали, убран). «Уменьшить движение» и системное
+  «Убрать анимацию» важнее.
 - **«Строк текста в ленте»** — выбор 1–4 под названием (справа он сжимал
   название в столбик).
 - **Поручения: статусы и чек-лист доходят** (06.12.2026, PR #196; HANDOFF,
@@ -92,7 +98,7 @@ light themes is easier to read.
 
 ## Google Play — короткий текст (27 языков), после 2.7.13
 
-Самый длинный — 472 знака (fr-FR; предел — 500).
+Самый длинный — 445 знаков (fr-FR; предел — 500).
 
 ```
 <ru-RU>
@@ -101,7 +107,7 @@ light themes is easier to read.
 • Запуск быстрее — без второй заставки
 • Поручения: смена статуса и чек-лист доходят надёжнее
 • Светлые темы: серый текст контрастнее и легче читается
-• Экспериментальный функционал: плавные анимации интерфейса
+• Плавные анимации интерфейса
 </ru-RU>
 <en-US>
 • Simpler settings: five groups and a search field at the top
@@ -109,7 +115,7 @@ light themes is easier to read.
 • Faster launch, without a second splash screen
 • Assignments: status changes and checklists arrive reliably
 • Light themes: gray text has more contrast and is easier to read
-• Experimental features: smooth interface animations
+• Smooth interface animations
 </en-US>
 <de-DE>
 • Einfachere Einstellungen: fünf Gruppen und ein Suchfeld oben
@@ -117,7 +123,7 @@ light themes is easier to read.
 • Schnellerer Start ohne zweiten Startbildschirm
 • Aufträge: Statusänderungen und Checklisten kommen zuverlässig an
 • Helle Designs: Grauer Text ist kontrastreicher und besser lesbar
-• Experimentelle Funktionen: flüssige Animationen der Oberfläche
+• Flüssige Animationen der Oberfläche
 </de-DE>
 <fr-FR>
 • Réglages simplifiés : cinq groupes et un champ de recherche en haut
@@ -125,7 +131,7 @@ light themes is easier to read.
 • Démarrage plus rapide, sans second écran de lancement
 • Missions : statuts et listes de contrôle transmis de façon fiable
 • Thèmes clairs : le texte gris est plus contrasté et plus lisible
-• Fonctions expérimentales : animations fluides de l’interface
+• Animations fluides de l’interface
 </fr-FR>
 <ar>
 • إعدادات أبسط: خمس مجموعات وحقل بحث في الأعلى
@@ -133,7 +139,7 @@ light themes is easier to read.
 • تشغيل أسرع دون شاشة بدء ثانية
 • التكليفات: تصل تغييرات الحالة وقوائم التحقق بشكل موثوق
 • السمات الفاتحة: النص الرمادي أوضح وأسهل في القراءة
-• ميزات تجريبية: رسوم متحركة سلسة للواجهة
+• رسوم متحركة سلسة للواجهة
 </ar>
 <hu-HU>
 • Egyszerűbb beállítások: öt csoport és keresőmező felül
@@ -141,7 +147,7 @@ light themes is easier to read.
 • Gyorsabb indulás, második kezdőképernyő nélkül
 • Megbízások: az állapotváltozások és az ellenőrzőlisták megbízhatóan megérkeznek
 • Világos témák: a szürke szöveg kontrasztosabb és jobban olvasható
-• Kísérleti funkciók: gördülékeny animációk a felületen
+• Gördülékeny animációk a felületen
 </hu-HU>
 <vi>
 • Cài đặt đơn giản hơn: năm nhóm và ô tìm kiếm ở trên cùng
@@ -149,7 +155,7 @@ light themes is easier to read.
 • Khởi động nhanh hơn, không còn màn hình chờ thứ hai
 • Việc giao: thay đổi trạng thái và danh sách kiểm được gửi đến ổn định hơn
 • Giao diện sáng: chữ xám có độ tương phản cao hơn, dễ đọc hơn
-• Tính năng thử nghiệm: hiệu ứng chuyển động mượt mà cho giao diện
+• Hiệu ứng chuyển động mượt mà cho giao diện
 </vi>
 <da-DK>
 • Enklere indstillinger: fem grupper og et søgefelt øverst
@@ -157,7 +163,7 @@ light themes is easier to read.
 • Hurtigere start uden en ekstra startskærm
 • Opgaver: statusændringer og tjeklister kommer pålideligt frem
 • Lyse temaer: grå tekst har mere kontrast og er lettere at læse
-• Eksperimentelle funktioner: glidende animationer i brugerfladen
+• Glidende animationer i brugerfladen
 </da-DK>
 <iw-IL>
 • הגדרות פשוטות יותר: חמש קבוצות ושדה חיפוש למעלה
@@ -165,7 +171,7 @@ light themes is easier to read.
 • הפעלה מהירה יותר, בלי מסך פתיחה נוסף
 • משימות: שינויי סטטוס ורשימות משימות מגיעים באופן אמין
 • ערכות נושא בהירות: טקסט אפור בניגודיות גבוהה יותר וקל יותר לקריאה
-• תכונות ניסיוניות: אנימציות חלקות בממשק
+• אנימציות חלקות בממשק
 </iw-IL>
 <id>
 • Pengaturan lebih sederhana: lima grup dan kolom pencarian di atas
@@ -173,7 +179,7 @@ light themes is easier to read.
 • Mulai lebih cepat, tanpa layar pembuka kedua
 • Penugasan: perubahan status dan daftar periksa terkirim dengan andal
 • Tema terang: teks abu-abu lebih kontras dan lebih mudah dibaca
-• Fitur eksperimental: animasi antarmuka yang halus
+• Animasi antarmuka yang halus
 </id>
 <es-ES>
 • Ajustes más sencillos: cinco grupos y un campo de búsqueda arriba
@@ -181,7 +187,7 @@ light themes is easier to read.
 • Inicio más rápido, sin una segunda pantalla de bienvenida
 • Encargos: estados y listas de comprobación llegan sin fallos
 • Temas claros: el texto gris tiene más contraste y se lee mejor
-• Funciones experimentales: animaciones fluidas de la interfaz
+• Animaciones fluidas de la interfaz
 </es-ES>
 <it-IT>
 • Impostazioni più semplici: cinque gruppi e un campo di ricerca in alto
@@ -189,7 +195,7 @@ light themes is easier to read.
 • Avvio più rapido, senza una seconda schermata iniziale
 • Incarichi: cambi di stato e checklist arrivano in modo affidabile
 • Temi chiari: il testo grigio è più contrastato e più leggibile
-• Funzioni sperimentali: animazioni fluide dell’interfaccia
+• Animazioni fluide dell’interfaccia
 </it-IT>
 <zh-CN>
 • 设置更简单：五个分组，顶部有搜索框
@@ -197,7 +203,7 @@ light themes is easier to read.
 • 启动更快，不再显示第二个启动画面
 • 任务分派：状态变更和清单可靠送达
 • 浅色主题：灰色文字对比度更高，更易阅读
-• 实验性功能：流畅的界面动画
+• 流畅的界面动画
 </zh-CN>
 <ko-KR>
 • 더 간단해진 설정: 다섯 개 그룹과 상단 검색 필드
@@ -205,7 +211,7 @@ light themes is easier to read.
 • 두 번째 시작 화면 없이 더 빠른 실행
 • 업무 지시: 상태 변경과 체크리스트가 안정적으로 전달됨
 • 밝은 테마: 회색 텍스트의 대비가 높아져 더 읽기 쉬워짐
-• 실험적 기능: 부드러운 인터페이스 애니메이션
+• 부드러운 인터페이스 애니메이션
 </ko-KR>
 <nl-NL>
 • Eenvoudigere instellingen: vijf groepen en een zoekveld bovenaan
@@ -213,7 +219,7 @@ light themes is easier to read.
 • Sneller opstarten, zonder tweede opstartscherm
 • Opdrachten: statuswijzigingen en checklists komen betrouwbaar aan
 • Lichte thema’s: grijze tekst heeft meer contrast en leest makkelijker
-• Experimentele functies: vloeiende animaties in de interface
+• Vloeiende animaties in de interface
 </nl-NL>
 <no-NO>
 • Enklere innstillinger: fem grupper og et søkefelt øverst
@@ -221,7 +227,7 @@ light themes is easier to read.
 • Raskere oppstart uten en ekstra oppstartsskjerm
 • Oppdrag: statusendringer og sjekklister kommer pålitelig frem
 • Lyse temaer: grå tekst har mer kontrast og er lettere å lese
-• Eksperimentelle funksjoner: myke animasjoner i grensesnittet
+• Myke animasjoner i grensesnittet
 </no-NO>
 <pl-PL>
 • Prostsze ustawienia: pięć grup i pole wyszukiwania na górze
@@ -229,7 +235,7 @@ light themes is easier to read.
 • Szybsze uruchamianie, bez drugiego ekranu powitalnego
 • Zlecenia: zmiany statusu i listy kontrolne docierają niezawodnie
 • Jasne motywy: szary tekst ma większy kontrast i łatwiej się go czyta
-• Funkcje eksperymentalne: płynne animacje interfejsu
+• Płynne animacje interfejsu
 </pl-PL>
 <pt-BR>
 • Configurações mais simples: cinco grupos e um campo de busca no topo
@@ -237,7 +243,7 @@ light themes is easier to read.
 • Abertura mais rápida, sem uma segunda tela de abertura
 • Atribuições: mudanças de status e checklists chegam de forma confiável
 • Temas claros: o texto cinza tem mais contraste e é mais fácil de ler
-• Recursos experimentais: animações suaves na interface
+• Animações suaves na interface
 </pt-BR>
 <ro>
 • Setări mai simple: cinci grupuri și un câmp de căutare sus
@@ -245,7 +251,7 @@ light themes is easier to read.
 • Pornire mai rapidă, fără un al doilea ecran de pornire
 • Sarcini: schimbările de stare și listele de verificare ajung sigur
 • Teme deschise: textul gri are contrast mai mare și se citește mai ușor
-• Funcții experimentale: animații fluide ale interfeței
+• Animații fluide ale interfeței
 </ro>
 <sk>
 • Jednoduchšie nastavenia: päť skupín a vyhľadávacie pole hore
@@ -253,7 +259,7 @@ light themes is easier to read.
 • Rýchlejšie spustenie bez druhej úvodnej obrazovky
 • Úlohy: zmeny stavu a kontrolné zoznamy prichádzajú spoľahlivo
 • Svetlé motívy: sivý text má vyšší kontrast a lepšie sa číta
-• Experimentálne funkcie: plynulé animácie rozhrania
+• Plynulé animácie rozhrania
 </sk>
 <th>
 • การตั้งค่าง่ายขึ้น: ห้ากลุ่มและช่องค้นหาด้านบน
@@ -261,7 +267,7 @@ light themes is easier to read.
 • เปิดแอปเร็วขึ้น ไม่มีหน้าจอเริ่มต้นซ้ำอีกหน้า
 • งานมอบหมาย: การเปลี่ยนสถานะและรายการตรวจสอบส่งถึงอย่างเสถียร
 • ธีมสว่าง: ข้อความสีเทาคมชัดขึ้น อ่านง่ายขึ้น
-• ฟีเจอร์ทดลอง: แอนิเมชันอินเทอร์เฟซที่ลื่นไหล
+• แอนิเมชันอินเทอร์เฟซที่ลื่นไหล
 </th>
 <tr-TR>
 • Daha sade ayarlar: beş grup ve üstte arama alanı
@@ -269,7 +275,7 @@ light themes is easier to read.
 • İkinci açılış ekranı olmadan daha hızlı açılış
 • Görevlendirmeler: durum değişiklikleri ve kontrol listeleri güvenilir şekilde iletilir
 • Açık temalar: gri metin daha kontrastlı ve daha kolay okunuyor
-• Deneysel özellikler: akıcı arayüz animasyonları
+• Akıcı arayüz animasyonları
 </tr-TR>
 <fi-FI>
 • Yksinkertaisemmat asetukset: viisi ryhmää ja hakukenttä ylhäällä
@@ -277,7 +283,7 @@ light themes is easier to read.
 • Nopeampi käynnistys ilman toista aloitusnäyttöä
 • Toimeksiannot: tilamuutokset ja tarkistuslistat välittyvät luotettavasti
 • Vaaleat teemat: harmaa teksti on kontrastisempaa ja helpompi lukea
-• Kokeelliset ominaisuudet: sujuvat käyttöliittymän animaatiot
+• Sujuvat käyttöliittymän animaatiot
 </fi-FI>
 <hi-IN>
 • आसान सेटिंग्स: पाँच समूह और ऊपर खोज फ़ील्ड
@@ -285,7 +291,7 @@ light themes is easier to read.
 • तेज़ शुरुआत, दूसरी स्प्लैश स्क्रीन के बिना
 • सौंपे गए कार्य: स्थिति में बदलाव और जाँच सूची भरोसेमंद तरीके से पहुँचती हैं
 • हल्की थीम: धूसर टेक्स्ट का कंट्रास्ट बेहतर, पढ़ना आसान
-• प्रायोगिक सुविधाएँ: इंटरफ़ेस में स्मूद एनिमेशन
+• इंटरफ़ेस में स्मूद एनिमेशन
 </hi-IN>
 <cs-CZ>
 • Jednodušší nastavení: pět skupin a vyhledávací pole nahoře
@@ -293,7 +299,7 @@ light themes is easier to read.
 • Rychlejší spuštění bez druhé úvodní obrazovky
 • Úkoly: změny stavu a kontrolní seznamy dorazí spolehlivě
 • Světlé motivy: šedý text má vyšší kontrast a lépe se čte
-• Experimentální funkce: plynulé animace rozhraní
+• Plynulé animace rozhraní
 </cs-CZ>
 <sv-SE>
 • Enklare inställningar: fem grupper och ett sökfält överst
@@ -301,7 +307,7 @@ light themes is easier to read.
 • Snabbare start utan en extra startskärm
 • Uppdrag: statusändringar och checklistor kommer fram pålitligt
 • Ljusa teman: grå text har högre kontrast och är lättare att läsa
-• Experimentella funktioner: mjuka animationer i gränssnittet
+• Mjuka animationer i gränssnittet
 </sv-SE>
 <ja-JP>
 • 設定がシンプルに：5つのグループと上部の検索欄
@@ -309,7 +315,7 @@ light themes is easier to read.
 • 2つ目の起動画面がなくなり、起動が高速に
 • 依頼：ステータスの変更とチェックリストが確実に届くように
 • ライトテーマ：グレーの文字のコントラストが上がり読みやすく
-• 試験的な機能：なめらかなインターフェースアニメーション
+• なめらかなインターフェースアニメーション
 </ja-JP>
 ```
 
@@ -326,7 +332,7 @@ light themes is easier to read.
 • Запуск быстрее — без второй заставки
 • Поручения: смена статуса и чек-лист доходят надёжнее
 • Светлые темы: серый текст контрастнее и легче читается
-• Экспериментальный функционал: плавные анимации интерфейса
+• Плавные анимации интерфейса
 </ru-RU>
 <en-US>
 • Simpler settings: five groups and a search field at the top
@@ -335,7 +341,7 @@ light themes is easier to read.
 • Faster launch, without a second splash screen
 • Assignments: status changes and checklists arrive reliably
 • Light themes: gray text has more contrast and is easier to read
-• Experimental features: smooth interface animations
+• Smooth interface animations
 </en-US>
 <de-DE>
 • Einfachere Einstellungen: fünf Gruppen und ein Suchfeld oben
@@ -344,7 +350,7 @@ light themes is easier to read.
 • Schnellerer Start ohne zweiten Startbildschirm
 • Aufträge: Statusänderungen und Checklisten kommen zuverlässig an
 • Helle Designs: Grauer Text ist kontrastreicher und besser lesbar
-• Experimentelle Funktionen: flüssige Animationen der Oberfläche
+• Flüssige Animationen der Oberfläche
 </de-DE>
 <fr-FR>
 • Réglages simplifiés : cinq groupes et un champ de recherche en haut
@@ -353,7 +359,7 @@ light themes is easier to read.
 • Démarrage plus rapide, sans second écran de lancement
 • Missions : statuts et listes de contrôle transmis de façon fiable
 • Thèmes clairs : le texte gris est plus contrasté et plus lisible
-• Fonctions expérimentales : animations fluides de l’interface
+• Animations fluides de l’interface
 </fr-FR>
 ```
 

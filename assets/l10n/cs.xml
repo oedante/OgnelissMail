@@ -4634,4 +4634,5 @@
     <string name="mailListFeedSection">Zobrazení seznamu</string>
     <string name="certsDataSection">Certifikáty a ochrana dat</string>
     <string name="logResetSection">Protokol a obnovení</string>
+    <string name="uiAnimationsHint">Na některých telefonech se animace mohou trhat — pak je vypněte. Fotka odesílatele do otevřeného e-mailu nepřelétá. I bez tohoto přepínače se obrazovky a sekce mění stejně — zasunutím z boku, jako e-mail. „Omezit pohyb“ a systémové „Odstranit animace“ vypínají i tyto animace.</string>
 </resources>

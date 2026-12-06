@@ -4595,4 +4595,5 @@
     <string name="mailListFeedSection">Listanézet</string>
     <string name="certsDataSection">Tanúsítványok és adatvédelem</string>
     <string name="logResetSection">Napló és visszaállítás</string>
+    <string name="uiAnimationsHint">Egyes telefonokon az animációk akadozhatnak — ilyenkor kapcsolja ki őket. A feladó fényképe nem repül át a megnyitott levélbe. E kapcsoló nélkül is egyformán váltanak a képernyők és a részek — oldalról becsúszva, mint egy levél. A „Mozgás csökkentése” és a rendszer „Animációk eltávolítása” beállítása ezeket az animációkat is kikapcsolja.</string>
 </resources>

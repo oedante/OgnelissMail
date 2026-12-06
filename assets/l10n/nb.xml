@@ -4601,4 +4601,5 @@
     <string name="mailListFeedSection">Listevisning</string>
     <string name="certsDataSection">Sertifikater og databeskyttelse</string>
     <string name="logResetSection">Logg og tilbakestilling</string>
+    <string name="uiAnimationsHint">På noen telefoner kan animasjoner hakke — slå dem av da. Avsenderens bilde flyr ikke inn i den åpnede e-posten. Også uten denne bryteren bytter skjermer og seksjoner på samme måte — de glir inn fra siden, som en e-post. «Reduser bevegelse» og systeminnstillingen «Fjern animasjoner» slår også av disse animasjonene.</string>
 </resources>

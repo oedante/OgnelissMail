@@ -115,9 +115,11 @@ class AppSettings {
   final bool dyslexiaFont;
   final bool reduceMotion;
   /// Анимации интерфейса — появление новых писем в ленте, плавная смена
-  /// вкладок и списков. Выключено по умолчанию (07.10.2026 выглядели
-  /// рваными); с 05.12.2026 — выключатель в «Экспериментальном» (решение
-  /// владельца: «может уже лучше стало, но без перелетающего аватара»).
+  /// вкладок и списков. 07.10.2026 выглядели рваными и были выключены;
+  /// с 05.12.2026 — выключатель в «Экспериментальном» (решение владельца:
+  /// «может уже лучше стало, но без перелетающего аватара»); с 06.12.2026
+  /// включено по умолчанию, выключатель — в «Специальных возможностях»
+  /// (владелец: «Давай включим анимацию по-умолчанию»).
   /// «Уменьшить движение» и системное «Убрать анимацию» важнее. Переходы
   /// между экранами от неё не зависят — они есть всегда.
   final bool uiAnimations;
@@ -258,7 +260,7 @@ class AppSettings {
     this.highContrast = false,
     this.dyslexiaFont = false,
     this.reduceMotion = false,
-    this.uiAnimations = false,
+    this.uiAnimations = true,
     this.colorBlindMode = 0,
     this.orgIcons = true,
     this.notificationsEnabled = true,
@@ -498,7 +500,8 @@ class _K {
   static const dyslexiaFont = 's_dyslexia';
   static const reduceMotion = 's_reduce_motion';
   /// Новый ключ (05.12.2026): прежний 's_ui_animations' (настройка убрана
-  /// 10.10.2026) у кого-то мог остаться включённым — проба выключена у всех.
+  /// 10.10.2026) у кого-то мог остаться включённым. С 06.12.2026 по
+  /// умолчанию включено; кто выключил на пробе — остаётся выключенным.
   static const uiAnimations = 's_ui_animations_exp';
   static const colorBlindMode = 's_color_blind';
   static const orgIcons = 's_org_icons';
@@ -601,7 +604,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       highContrast: _p.getBool(_K.highContrast) ?? false,
       dyslexiaFont: _p.getBool(_K.dyslexiaFont) ?? false,
       reduceMotion: _p.getBool(_K.reduceMotion) ?? false,
-      uiAnimations: _p.getBool(_K.uiAnimations) ?? false,
+      uiAnimations: _p.getBool(_K.uiAnimations) ?? true,
       colorBlindMode: _p.getInt(_K.colorBlindMode) ?? 0,
       orgIcons: _p.getBool(_K.orgIcons) ?? true,
       notificationsEnabled: _p.getBool(_K.notificationsEnabled) ?? true,

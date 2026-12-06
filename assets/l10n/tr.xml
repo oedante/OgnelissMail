@@ -4595,4 +4595,5 @@
     <string name="mailListFeedSection">Liste görünümü</string>
     <string name="certsDataSection">Sertifikalar ve veri koruması</string>
     <string name="logResetSection">Günlük ve sıfırlama</string>
+    <string name="uiAnimationsHint">Bazı telefonlarda animasyonlar takılabilir — bu durumda kapatın. Gönderenin fotoğrafı açılan e-postaya uçmaz. Bu anahtar olmadan da ekranlar ve bölümler aynı şekilde değişir — bir e-posta gibi yandan kayarak. «Hareketi azalt» ve sistemdeki «Animasyonları kaldır» ayarı bu animasyonları da kapatır.</string>
 </resources>

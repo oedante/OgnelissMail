@@ -4601,4 +4601,5 @@
     <string name="mailListFeedSection">Vista de lista</string>
     <string name="certsDataSection">Certificados e proteção de dados</string>
     <string name="logResetSection">Registo e reposição</string>
+    <string name="uiAnimationsHint">Em alguns telefones as animações podem travar — nesse caso, desative. A foto do remetente não voa para o e-mail aberto. Mesmo sem este botão, telas e seções mudam da mesma forma — deslizando de lado, como um e-mail. «Reduzir movimento» e a opção do sistema «Remover animações» também desativam estas animações.</string>
 </resources>

@@ -4628,4 +4628,5 @@
     <string name="mailListFeedSection">Vizualizare listă</string>
     <string name="certsDataSection">Certificate și protecția datelor</string>
     <string name="logResetSection">Jurnal și resetare</string>
+    <string name="uiAnimationsHint">Pe unele telefoane animațiile pot sacada — atunci dezactivați-le. Fotografia expeditorului nu zboară în e-mailul deschis. Și fără acest comutator, ecranele și secțiunile se schimbă la fel — glisând din lateral, ca un e-mail. „Redu mișcarea” și setarea de sistem „Elimină animațiile” dezactivează și aceste animații.</string>
 </resources>

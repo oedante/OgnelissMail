@@ -4574,4 +4574,5 @@
     <string name="mailListFeedSection">Tampilan daftar</string>
     <string name="certsDataSection">Sertifikat dan perlindungan data</string>
     <string name="logResetSection">Log dan setel ulang</string>
+    <string name="uiAnimationsHint">Di sebagian ponsel animasi bisa tersendat — jika begitu, matikan. Foto pengirim tidak terbang ke email yang dibuka. Tanpa sakelar ini pun layar dan bagian berganti dengan cara yang sama — bergeser dari samping, seperti email. «Kurangi gerakan» dan setelan sistem «Hapus animasi» juga mematikan animasi ini.</string>
 </resources>

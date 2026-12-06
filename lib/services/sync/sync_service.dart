@@ -268,6 +268,12 @@ class SyncService {
         for (final a in activeAccounts) {
           if (a.syncInterval == SyncInterval.manual) continue; // только вручную
           if (a.syncOnlyWifi && !connectivity.isWifi) continue;
+          // Сервер ящика не отвечал в этой сети — ждём паузу (2.7.16).
+          final pausedTill = unreachableUntil(a.id);
+          if (pausedTill != null) {
+            AppLogger.debug('Синхронизация ${a.email}: сервер недоступен в этой сети — пауза до ${_hhmm(pausedTill)}');
+            continue;
+          }
           if (respectInterval) {
             // Push жив (событие или ожидание за последние 5 минут) — новые
             // письма он доставляет сам, полная проверка ящика нужна реже:
@@ -322,17 +328,40 @@ class SyncService {
         }
       }
 
-      for (int i = 0; i < activeAccounts.length; i++) {
-        _ref.read(syncMessageProvider.notifier).state =
-            _l10n().tr('syncingAccount').replaceAll('{email}', activeAccounts[i].email);
-        _ref.read(syncProgressProvider.notifier).state =
-            (i + 0.5) / activeAccounts.length;
-
-        await _syncAccountSafe(activeAccounts[i], settings);
-
-        _ref.read(syncProgressProvider.notifier).state =
-            (i + 1) / activeAccounts.length;
+      // Ящиков больше, чем проверяется сразу, а проверка плановая (в фоне
+      // время ограничено): сначала «Входящие» всех ящиков, затем остальное
+      // (2.7.16; на iPhone так с 1.6.42). Сервер не ответил — ящик в паузу
+      // и во второй круг не идёт.
+      if (scheduled && activeAccounts.length > maxParallelAccounts) {
+        final down = <String>{};
+        await runLimited<AccountModel>(activeAccounts, maxParallelAccounts, (a) async {
+          try {
+            final inbox = await _inboxFolder(a);
+            if (inbox == null) return;
+            await syncSingleFolder(a, inbox);
+          } catch (e) {
+            if (_unreachableError(e)) {
+              _noteUnreachable(a, e);
+              down.add(a.id);
+            }
+          }
+        });
+        activeAccounts.removeWhere((a) => down.contains(a.id));
       }
+
+      // Ящики — параллельно, до трёх (2.7.16, решение владельца 06.12.2026):
+      // недоступный сервер одного ящика (белый список оператора, сбой у
+      // провайдера) больше не задерживает остальные. Раньше — строго по
+      // очереди: до минуты ожидания на каждый недоступный сервер, а в фоне
+      // на всю проверку 3 минуты.
+      var done = 0;
+      await runLimited<AccountModel>(activeAccounts, maxParallelAccounts, (a) async {
+        _ref.read(syncMessageProvider.notifier).state =
+            _l10n().tr('syncingAccount').replaceAll('{email}', a.email);
+        await _syncAccountSafe(a, settings);
+        done++;
+        _ref.read(syncProgressProvider.notifier).state = done / activeAccounts.length;
+      });
 
       _finishStatus(activeAccounts);
       // Временные строки отправленных писем (2.6.8, замечание владельца
@@ -491,28 +520,32 @@ class SyncService {
     if (!connectivity.isConnected) return;
     final settings = _ref.read(settingsProvider);
     if (settings.syncOnlyWifi && !connectivity.isWifi) return;
-    final db = _ref.read(databaseProvider);
     final accounts = _ref.read(accountsProvider).where((a) =>
         a.isActive &&
         a.authFailedAt == null &&
         a.syncInterval != SyncInterval.manual &&
-        !(a.syncOnlyWifi && !connectivity.isWifi));
-    for (final a in accounts) {
+        !(a.syncOnlyWifi && !connectivity.isWifi) &&
+        unreachableUntil(a.id) == null).toList();
+    // До трёх ящиков разом (2.7.16): за отведённые iOS секунды успевают все.
+    var late = 0;
+    await runLimited<AccountModel>(accounts, maxParallelAccounts, (a) async {
       final left = budget - DateTime.now().difference(started);
       if (left < const Duration(seconds: 3)) {
-        AppLogger.info('Фоновая проверка iOS: время вышло, остальные ящики — в следующий раз');
-        break;
+        late++;
+        return;
       }
       try {
-        final row = await (db.select(db.folders)
-              ..where((f) => f.accountId.equals(a.id) & f.type.equals(FolderType.inbox.index))
-              ..limit(1))
-            .getSingleOrNull();
-        if (row == null) continue;
-        await syncSingleFolder(a, folderFromRow(row)).timeout(left);
+        final inbox = await _inboxFolder(a);
+        if (inbox == null) return;
+        await syncSingleFolder(a, inbox).timeout(left);
       } catch (e) {
         AppLogger.warning('Фоновая проверка iOS ${a.email}: $e');
+        // Кончилось время iOS — не признак недоступного сервера.
+        if (e is! TimeoutException && _unreachableError(e)) _noteUnreachable(a, e);
       }
+    });
+    if (late > 0) {
+      AppLogger.info('Фоновая проверка iOS: время вышло, ящиков на следующий раз: $late');
     }
   }
 
@@ -930,8 +963,162 @@ class SyncService {
   /// основной ящик; архив и пользовательские папки — только по этому вызову
   /// (не весь архив разом). Per-folder guard от повторного запуска. После
   /// успеха папка помечается синхронизируемой (дальше обновляется штатно).
+  ///
+  /// Идёт полный проход ящика (2.7.16) — папку проверит он между своими
+  /// папками ([_serveUrgent]), а не после себя: письмо по push раньше ждало
+  /// докачки истории, «Отправленных» и календаря — до нескольких минут
+  /// (журнал пользователя 06.12.2026: 70 раз за час «ждёт предыдущую
+  /// операцию»).
   Future<void> syncSingleFolder(AccountModel account, FolderModel folder) =>
-      FinishInBackground.guard(() => _exclusive(account.id, () => _syncSingleFolderImpl(account, folder)));
+      FinishInBackground.guard(() async {
+        if (_fullPass.contains(account.id) && await _askFullPass(account, folder)) return;
+        await _exclusive(account.id, () => _syncSingleFolderImpl(account, folder));
+      });
+
+  /// Ящики, у которых идёт полный проход (он держит очередь ящика).
+  final Set<String> _fullPass = {};
+
+  /// Папки, которые ждут полного прохода (push, открытая папка): он проверит
+  /// их между своими папками. true — проверена, false — проход кончился
+  /// раньше, проверять самому.
+  final Map<String, Map<String, ({FolderModel folder, Completer<bool> done})>> _urgent = {};
+
+  Future<bool> _askFullPass(AccountModel account, FolderModel folder) {
+    final m = _urgent.putIfAbsent(account.id, () => {});
+    return m.putIfAbsent(folder.id, () => (folder: folder, done: Completer<bool>())).done.future;
+  }
+
+  /// Точка между папками полного прохода: проверить ждущие папки.
+  Future<void> _serveUrgent(AccountModel account) async {
+    final m = _urgent.remove(account.id);
+    if (m == null) return;
+    for (final r in m.values) {
+      AppLogger.info('Синхронизация ${account.email}: «${r.folder.displayName}» — вне очереди, посреди проверки ящика');
+      try {
+        await _syncSingleFolderImpl(account, r.folder);
+      } catch (_) {
+        // В журнале уже есть (syncSingleFolder … failed); push повторит.
+      }
+      if (!r.done.isCompleted) r.done.complete(true);
+    }
+  }
+
+  void _endFullPass(String accountId) {
+    _fullPass.remove(accountId);
+    final m = _urgent.remove(accountId);
+    if (m == null) return;
+    for (final r in m.values) {
+      if (!r.done.isCompleted) r.done.complete(false);
+    }
+  }
+
+  // ─── Недоступный сервер и параллельная проверка (2.7.16) ───
+
+  /// Сколько ящиков проверяется сразу (решение владельца 06.12.2026).
+  static const maxParallelAccounts = 3;
+
+  /// Не больше [limit] работ сразу, по порядку списка: освободилось место —
+  /// берётся следующая. Ошибка одной работы — в журнал, остальные идут.
+  @visibleForTesting
+  static Future<void> runLimited<T>(List<T> items, int limit, Future<void> Function(T item) job) async {
+    var next = 0;
+    Future<void> worker() async {
+      while (next < items.length) {
+        final item = items[next++];
+        try {
+          await job(item);
+        } catch (e) {
+          AppLogger.warning('Синхронизация: $e');
+        }
+      }
+    }
+
+    final n = items.length < limit ? items.length : limit;
+    await Future.wait([for (var i = 0; i < n; i++) worker()]);
+  }
+
+  /// Сервер ящика не отвечает в этой сети (разбор работы в фоне 06.12.2026):
+  /// белый список оператора, «Wi-Fi без интернета», сбой у провайдера.
+  /// Плановые проверки ящика ждут паузу ([unreachablePause]) — раньше каждая
+  /// проверка снова ждала тайм-аутов и задерживала остальные ящики. Смена
+  /// сети, возврат связи и «интернет проверен» паузы снимают
+  /// ([networkChanged]); проверка по жесту пользователя идёт всегда. Только
+  /// журнал: приложение повторит само (правило владельца 08.11.2026).
+  final Map<String, ({DateTime until, int strikes})> _unreachable = {};
+
+  static const _unreachableSteps = [1, 2, 5, 10, 15];
+
+  /// Пауза после [strikes] неудач подряд: 1, 2, 5, 10, затем 15 минут.
+  @visibleForTesting
+  static Duration unreachablePause(int strikes) =>
+      Duration(minutes: _unreachableSteps[(strikes - 1).clamp(0, _unreachableSteps.length - 1)]);
+
+  /// До какого времени плановые проверки ящика ждут; null — не ждут.
+  DateTime? unreachableUntil(String accountId) {
+    final p = _unreachable[accountId];
+    return p != null && DateTime.now().isBefore(p.until) ? p.until : null;
+  }
+
+  static bool _unreachableError(Object e) => e is ServerUnreachable || isConnectFailure(e) || e is TimeoutException;
+
+  static String _hhmm(DateTime t) =>
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  void _noteUnreachable(AccountModel a, Object e) {
+    final strikes = (_unreachable[a.id]?.strikes ?? 0) + 1;
+    final until = DateTime.now().add(unreachablePause(strikes));
+    _unreachable[a.id] = (until: until, strikes: strikes);
+    AppLogger.info('Синхронизация ${a.email}: сервер не отвечает в этой сети — '
+        'следующая плановая попытка в ${_hhmm(until)} ($e)');
+  }
+
+  /// Сеть сменилась, вернулась или интернет в ней проверен — паузы
+  /// недоступных серверов сняты: в новой сети сервер может быть доступен.
+  void networkChanged(String why) {
+    if (_unreachable.isEmpty) return;
+    AppLogger.info('Синхронизация: $why — паузы недоступных серверов сняты (${_unreachable.length})');
+    _unreachable.clear();
+  }
+
+  /// «Входящие» ящика (настоящие INBOX, иначе первая такая папка).
+  Future<FolderModel?> _inboxFolder(AccountModel a) async {
+    final db = _ref.read(databaseProvider);
+    final rows = await (db.select(db.folders)
+          ..where((f) => f.accountId.equals(a.id) & f.type.equals(FolderType.inbox.index)))
+        .get();
+    if (rows.isEmpty) return null;
+    return folderFromRow(rows.firstWhere((r) => r.id.toUpperCase() == 'INBOX', orElse: () => rows.first));
+  }
+
+  /// Связь вернулась (2.7.16): паузы недоступных серверов сняты, очередь
+  /// изменений и отправки — у всех ящиков, «Входящие» — у ящиков с
+  /// автоматической проверкой. Раньше — полная проверка всех ящиков (и
+  /// «Только вручную»), в «мигающей» сети — одна за другой. Остальное —
+  /// плановой проверкой по сроку.
+  Future<void> afterReconnect() => FinishInBackground.guard(() async {
+        networkChanged('связь восстановлена');
+        final connectivity = _ref.read(connectivityServiceProvider);
+        if (!connectivity.isConnected) return;
+        if (_ref.read(settingsProvider).syncOnlyWifi && !connectivity.isWifi) return;
+        final accounts =
+            _ref.read(accountsProvider).where((a) => a.isActive && a.authFailedAt == null).toList();
+        await runLimited<AccountModel>(accounts, maxParallelAccounts, (a) async {
+          final auto = a.syncInterval != SyncInterval.manual && !(a.syncOnlyWifi && !connectivity.isWifi);
+          final inbox = auto ? await _inboxFolder(a) : null;
+          try {
+            if (inbox != null) {
+              // Разбирает и очередь (_flushQueueQuiet).
+              await syncSingleFolder(a, inbox);
+            } else {
+              await _exclusive(a.id, () => _flushQueueQuiet(a));
+            }
+          } catch (e) {
+            AppLogger.info('Связь восстановлена, ${a.email}: $e');
+          }
+        });
+        // Черновики, сохранённые без сети, — в серверные «Черновики».
+        unawaited(_ref.read(draftSyncServiceProvider).uploadPending().catchError((_) {}));
+      });
 
   Future<void> _syncSingleFolderImpl(AccountModel account, FolderModel folder) async {
     // Ключ — аккаунт и папка: id папки («INBOX», «5») совпадает у разных ящиков.
@@ -1034,7 +1221,14 @@ class SyncService {
   /// Безопасная синхронизация одного аккаунта (не параллельно с другой
   /// синхронизацией того же ящика — ни в этом изоляте, ни в фоновом).
   Future<void> _syncAccountSafe(AccountModel account, AppSettings settings) async {
-    await _exclusive(account.id, () => _syncAccountSafeImpl(account, settings));
+    await _exclusive(account.id, () async {
+      _fullPass.add(account.id);
+      try {
+        await _syncAccountSafeImpl(account, settings);
+      } finally {
+        _endFullPass(account.id);
+      }
+    });
     // Письма, сохранённые раньше из серверных «Черновиков» без отметки
     // черновика (до 2.6.8), — черновики: в беседе они открываются в
     // редакторе. Запрос по индексу папки, обычно ничего не меняет.
@@ -1219,6 +1413,7 @@ class SyncService {
       }));
 
       _accountErrors.remove(account.id);
+      _unreachable.remove(account.id);
 
       // Время последней успешной синхронизации — показывается на экране
       // аккаунта (вместо постоянно крутящегося индикатора в списке писем).
@@ -1255,6 +1450,7 @@ class SyncService {
       if (_isAuthError(e)) {
         await _authFailure(account, '$e');
       } else {
+        if (_unreachableError(e)) _noteUnreachable(account, e);
         _retryFirstSync(account);
       }
     }
@@ -1336,8 +1532,11 @@ class SyncService {
         limit: const Duration(minutes: 3));
     final easFailed = <String>[];
     var easTried = 0;
+    Object? easNetError;
     for (final folder in chosen) {
       if (estimate[folder.id] == 0) continue; // изменений нет — запрос не нужен
+      // Письмо по push ждёт — его папка вне очереди, между папками (2.7.16).
+      if (easTried > 0) await _serveUrgent(account);
       easTried++;
       try {
         await _stage(account, 'папка ${folder.displayName}',
@@ -1351,6 +1550,7 @@ class SyncService {
         // Связь оборвалась — остальные папки этого прохода не ждём (каждая
         // ждала бы таймаута). Их подберёт следующий push или проход.
         if (_isNetworkError(e)) {
+          easNetError = e;
           _easOutageAt[account.id] = DateTime.now();
           AppLogger.warning('EAS ${account.email}: сбой связи — остальные папки в следующий раз');
           break;
@@ -1378,6 +1578,7 @@ class SyncService {
     // Не обновилась ни одна папка — синхронизация не удалась (видно в
     // статусе и на экране аккаунта); часть — отмечаем частичной.
     if (easFailed.isNotEmpty && easFailed.length >= easTried) {
+      if (easNetError != null) throw ServerUnreachable(easNetError);
       throw Exception(easFailed.first);
     } else if (easFailed.isNotEmpty) {
       _partialErrors[account.id] = easFailed.join('; ');
@@ -2638,7 +2839,29 @@ class SyncService {
       for (final r in await (db.select(db.folders)..where((t) => t.accountId.equals(accountId))).get())
         r.id: r.isSynced,
     };
-    return folders.where((f) => chosen[f.id] ?? f.isSynced).toList();
+    return syncOrder(
+      folders.where((f) => chosen[f.id] ?? f.isSynced).toList(),
+      muted: (f) => FolderNotify.isMuted(_prefs, accountId, f.id),
+    );
+  }
+
+  /// Порядок проверки папок ящика (2.7.16, разбор работы в фоне 06.12.2026):
+  /// «Входящие» — первыми, затем папки, о письмах в которых приходят
+  /// уведомления, затем служебные (отправленные, черновики, корзина, спам).
+  /// Раньше — в порядке списка сервера: в журнале пользователя «Отправленные»
+  /// шли раньше «Входящих», а в фоне время на проверку ограничено. Внутри
+  /// группы порядок прежний.
+  @visibleForTesting
+  static List<FolderModel> syncOrder(List<FolderModel> folders, {bool Function(FolderModel f)? muted}) {
+    int rank(FolderModel f) {
+      if (f.type == FolderType.inbox || f.id.toUpperCase() == 'INBOX') return 0;
+      if (FolderNotify.neverTypes.contains(f.type) || (muted?.call(f) ?? false)) return 2;
+      return 1;
+    }
+
+    final indexed = [for (var i = 0; i < folders.length; i++) (i: i, f: folders[i], r: rank(folders[i]))];
+    indexed.sort((a, b) => a.r != b.r ? a.r.compareTo(b.r) : a.i.compareTo(b.i));
+    return [for (final x in indexed) x.f];
   }
 
   /// Догрузить письма, которые есть на сервере, а на устройстве их нет
@@ -3058,7 +3281,10 @@ class SyncService {
     int totalEmails = 0;
     var okFolders = 0;
     final failedFolders = <String>[];
+    Object? connectError;
     for (final folder in synced) {
+      // Письмо по push ждёт — «Входящие» вне очереди, между папками (2.7.16).
+      if (okFolders > 0) await _serveUrgent(account);
       try {
         totalEmails += await _stage(account, 'папка ${folder.displayName}',
             () => _syncImapFolder(imap, db, account, folder, settings));
@@ -3073,6 +3299,7 @@ class SyncService {
         // часа; сервер или сеть, ограничивающие частоту подключений, от
         // этого пускали ещё реже). Следующий проход попробует снова.
         if (isConnectFailure(e)) {
+          connectError = e;
           final left = synced.length - synced.indexOf(folder) - 1;
           if (left > 0) AppLogger.info('IMAP ${AppLogger.mask(account.email)}: нет подключения к серверу — ещё $left папок в следующий раз');
           break;
@@ -3080,12 +3307,16 @@ class SyncService {
       }
     }
     if (failedFolders.isNotEmpty && okFolders == 0) {
+      // Сервер недоступен в этой сети — пауза до следующей попытки (2.7.16).
+      if (connectError != null) throw ServerUnreachable(connectError);
       throw Exception(failedFolders.first);
     } else if (failedFolders.isNotEmpty) {
       _partialErrors[account.id] = failedFolders.join('; ');
     }
+    await _serveUrgent(account);
     // PIM по DAV (календарь/контакты): Google, Яндекс, Mail.ru, Yahoo, iCloud
     await _stage(account, 'календарь и контакты (DAV)', () => _syncDavPim(account, db));
+    await _serveUrgent(account);
 
     // Заметки в папке «Notes» (формат Apple Notes, 1.6.2) — раз в полчаса:
     // меняются редко, а папка читается целиком.
@@ -4850,4 +5081,16 @@ class SyncService {
       await (db.delete(db.emails)..where((e) => e.id.equals(oldId) & e.accountId.equals(accountId))).go();
     }
   }
+}
+
+/// Сервер ящика не ответил ни на одно подключение этого прохода (2.7.16):
+/// нет адреса, отказ, тайм-аут подключения. Плановые проверки ящика ждут
+/// паузу ([SyncService.unreachableUntil]). Текст — исходной ошибки: его
+/// показывает экран ящика.
+class ServerUnreachable implements Exception {
+  final Object cause;
+  const ServerUnreachable(this.cause);
+
+  @override
+  String toString() => '$cause';
 }

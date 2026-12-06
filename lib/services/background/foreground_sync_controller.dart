@@ -30,10 +30,26 @@ class ForegroundSyncController {
   /// Обработчик «пульса» от нативного сервиса: будильник ОС будит процесс
   /// примерно раз в 10 минут (и в глубоком сне), держит процессор не дольше
   /// двух минут и ждёт ответа. Здесь — сторож push и плановая проверка.
-  void setHeartbeatHandler(Future<void> Function() onHeartbeat) {
+  ///
+  /// [onCheck] — проверка по будильнику или сигналу сервера прямо в
+  /// приложении (2.7.16, этап B4): служба просит движок, а не задачу
+  /// WorkManager. Аргумент — имя задачи (alarm_check, push_wake), итог —
+  /// строка для журнала будильника.
+  void setHeartbeatHandler(Future<void> Function() onHeartbeat,
+      {Future<String> Function(String task)? onCheck}) {
     if (!isSupported) return;
     _handlerSet = true;
     _channel.setMethodCallHandler((call) async {
+      if (call.method == 'check' && onCheck != null) {
+        final args = call.arguments;
+        final task = args is Map ? '${args['task'] ?? ''}' : '';
+        try {
+          return await onCheck(task);
+        } catch (e) {
+          AppLogger.warning('Проверка по просьбе службы: $e');
+          return 'ошибка: ${'$e'.split('\n').first}';
+        }
+      }
       if (call.method == 'heartbeat') {
         final started = DateTime.now();
         unawaited(_checkLate(call.arguments));
@@ -47,6 +63,8 @@ class ForegroundSyncController {
       }
       return null;
     });
+    // Службе: обработчик готов — ждущая проверка может идти в приложении.
+    unawaited(_channel.invokeMethod<bool>('ready').then((_) {}, onError: (Object _) {}));
   }
 
   bool get hasHeartbeatHandler => _handlerSet;

@@ -199,6 +199,20 @@ object PushWakeFcm {
                 SyncHeartbeat.note(context, "сигнал сервера: служба не запустилась (${e.javaClass.simpleName})")
             }
         }
+        // Служба работает и приложение готово — проверяет оно (2.7.16, этап
+        // B4): с Android 16 задача WorkManager рядом со службой подчиняется
+        // квотам «корзины ожидания» и может не стартовать. Не смогло — задача.
+        if (SyncForegroundService.running && ForegroundSyncPlugin.dartReady) {
+            val app = context.applicationContext
+            val sent = ForegroundSyncPlugin.requestCheck(TASK) { ok, _ ->
+                if (!ok) enqueue(app)
+            }
+            if (sent) return
+        }
+        enqueue(context)
+    }
+
+    private fun enqueue(context: Context) {
         val request = OneTimeWorkRequest.Builder(BackgroundWorker::class.java)
             .setInputData(Data.Builder().putString(BackgroundWorker.DART_TASK_KEY, TASK).build())
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())

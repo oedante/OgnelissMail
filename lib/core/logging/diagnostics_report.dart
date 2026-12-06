@@ -46,6 +46,7 @@ import '../platform/graphics_mode.dart';
 import '../platform/portable_mode.dart';
 import '../../services/background/background_journal.dart';
 import '../../services/notifications/account_notify_mode.dart';
+import '../../services/mail/imap/idle_tuner.dart';
 import '../../services/background/foreground_sync_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -182,6 +183,7 @@ class DiagnosticsReport {
           ', активен: ${yes(a.isActive)}'
           ', проверка: ${a.syncInterval.name}'
           ', уведомления: ${AccountNotify.of(notifyPrefs, a.id).name}'
+          '${a.isImap ? ', цикл IDLE: ${IdleTuner.describe(a.id)}' : ''}'
           '${a.authFailedAt != null ? ', требуется вход с ${a.authFailedAt}' : ''}'
           '${err != null ? ', последняя ошибка подключения: ${AppLogger.mask(err)}' : ''}');
     }

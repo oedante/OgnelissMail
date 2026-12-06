@@ -44,6 +44,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../sync/push_health.dart';
+import 'idle_tuner.dart';
 import '../../../core/security/secure_storage_service.dart';
 import '../oauth/oauth_service.dart';
 import '../../../core/utils/charset_handler.dart';
@@ -511,6 +512,7 @@ class ImapService {
       if (!isDroppedHandshake(e)) {
         AppLogger.warning('IMAP: не удалось подключиться к $host:$port — $e '
             '(проверьте сервер/порт/сеть)');
+        if (e is TimeoutException) throw connectTimedOut(host, port);
         rethrow;
       }
       AppLogger.info('IMAP: $host:$port оборвал защищённое соединение — повтор через 2 с');
@@ -522,6 +524,7 @@ class ImapService {
       } catch (e2) {
         AppLogger.warning('IMAP: не удалось подключиться к $host:$port — $e2 '
             '(проверьте сервер/порт/сеть)');
+        if (e2 is TimeoutException) throw connectTimedOut(host, port);
         rethrow;
       }
     }
@@ -2118,10 +2121,10 @@ class ImapService {
   /// «Толчок» циклу IDLE ящика: завершить текущее ожидание и проверить связь.
   final Map<String, StreamController<void>> _idlePokes = {};
 
-  /// Плановый перезапуск IDLE. Было 20 минут: NAT мобильных операторов
-  /// забывает молчащее соединение и за 10 минут, после чего сервер уже не
-  /// может сообщить о письме, а приложение об обрыве не знает.
-  static const _idleCycle = Duration(minutes: 9);
+  // Плановый перезапуск IDLE — IdleTuner.cycleFor (2.7.16): 9 минут, пока
+  // сеть не показала другое (от 3 до 25). Было 20 минут: NAT мобильных
+  // операторов забывает молчащее соединение и за 10 минут, после чего сервер
+  // уже не может сообщить о письме, а приложение об обрыве не знает.
 
   /// Таймаут ответа на команды IDLE-соединения. У IDLE-клиента нет общего
   /// таймаута (IDLE по определению ждёт долго), поэтому раньше DONE/NOOP на
@@ -2202,6 +2205,12 @@ class ImapService {
     // События NOTIFY, пришедшие между командами, ждут ближайшего ожидания.
     final notifyEarly = <ImapNotifyChange>[];
     StreamController<Object?>? waiting;
+    // Подбор цикла по сети (2.7.16, IdleTuner): последний обмен с сервером,
+    // сеть на начале ожидания и «умерло молча?» — DONE/NOOP без ответа;
+    // подтверждается, если новое соединение поднялось с первой попытки.
+    var lastTraffic = DateTime.now();
+    Duration? suspect;
+    ({String kind, int id})? suspectNet;
 
     Future<void> drop() async {
       final c = client;
@@ -2255,6 +2264,14 @@ class ImapService {
           await c.idleStart().timeout(_idleStep);
           markPushAlive(account.id);
           final idleAt = DateTime.now();
+          lastTraffic = idleAt;
+          final net = IdleTuner.network();
+          if (suspect != null) {
+            if (failures <= 1 && suspectNet == net) IdleTuner.died(account.id, suspect, kind: net.kind, who: account.email);
+            suspect = null;
+          }
+          final cycleLen = IdleTuner.cycleFor(account.id);
+          var byTimer = false;
           if (fresh && connectedOnce) {
             AppLogger.info('IMAP IDLE (${account.email}): переподключён — догоняем пропущенное');
             yield ImapPushEvent(folderId, ImapPushEvent.reconnected);
@@ -2274,7 +2291,8 @@ class ImapService {
           notifyEarly
             ..forEach(wake.add)
             ..clear();
-          final cycle = Timer(_idleCycle, () {
+          final cycle = Timer(cycleLen, () {
+            byTimer = true;
             if (!wake.isClosed) wake.add(null);
           });
           var lost = false;
@@ -2292,6 +2310,7 @@ class ImapService {
                 break;
               }
               markPushAlive(account.id);
+              lastTraffic = DateTime.now();
               if (event is ImapMessagesExistEvent) {
                 AppLogger.info('IMAP IDLE: новое письмо (EXISTS ${event.newMessagesExists})');
                 yield ImapPushEvent(folderId, event.newMessagesExists);
@@ -2330,6 +2349,10 @@ class ImapService {
             }
             await wake.close();
           }
+          final silent = DateTime.now().difference(lastTraffic);
+          // Та же сеть, что на начале ожидания: обрыв при смене сети — не
+          // признак короткой жизни соединения в ней.
+          final sameNet = IdleTuner.network() == net;
           if (lost) {
             await drop();
             if (!alive()) break;
@@ -2338,6 +2361,7 @@ class ImapService {
             if (DateTime.now().difference(idleAt) < idleMinLife) {
               throw const SocketException('IDLE: соединение закрыто сразу после начала');
             }
+            if (sameNet) IdleTuner.died(account.id, silent, kind: net.kind, who: account.email);
             AppLogger.info('IMAP IDLE (${account.email}): соединение закрыто сервером или сетью — переподключаюсь');
             failures = 0;
             continue; // сразу: новое соединение, «догоняем пропущенное»
@@ -2345,9 +2369,21 @@ class ImapService {
           // Перезапуск: DONE и NOOP с таймаутом — заодно проверка, что
           // соединение живо. Мёртвое даст TimeoutException → переподключение.
           if (alive()) {
-            await c.idleDone().timeout(_idleStep);
-            await c.noop().timeout(_idleStep);
+            try {
+              await c.idleDone().timeout(_idleStep);
+              await c.noop().timeout(_idleStep);
+            } catch (_) {
+              // Разбудил таймер цикла или «толчок» при известной сети
+              // Android (пульс, будильник): «толчок» при смене сети на
+              // других системах сеть не различает.
+              if (sameNet && (byTimer || net.id != 0)) {
+                suspect = silent;
+                suspectNet = net;
+              }
+              rethrow;
+            }
             markPushAlive(account.id);
+            if (sameNet) IdleTuner.survived(account.id, silent, kind: net.kind, who: account.email);
           }
           failures = 0; // цикл IDLE прошёл целиком — связь в порядке
         } catch (e) {
@@ -2503,6 +2539,15 @@ class ImapService {
   /// Соединение оборвано во время TLS-рукопожатия (сеть или сервер), а не
   /// отклонён сертификат.
   @visibleForTesting
+  /// Сервер не ответил на подключение (2.7.16): пакеты пропадают — белый
+  /// список оператора, «Wi-Fi без интернета», сервер недоступен. Раньше это
+  /// был TimeoutException: проверка ящика не считала его сбоем подключения и
+  /// пробовала каждую папку по 20 с (12 папок — 4 минуты). Теперь — сбой
+  /// сети, как «не найден адрес» или «отказ в соединении».
+  @visibleForTesting
+  static SocketException connectTimedOut(String host, int port) =>
+      SocketException('Connection timed out: $host:$port не ответил за 20 с');
+
   static bool isDroppedHandshake(Object e) {
     final l = '$e'.toLowerCase();
     if (l.contains('certificate') || l.contains('cert_')) return false;

@@ -55,6 +55,8 @@ import 'core/theme/appearance.dart' show Appearance, PresetSpec;
 import 'core/constants/app_constants.dart';
 import 'core/logging/app_logger.dart';
 import 'core/network/connectivity_service.dart';
+import 'core/network/network_watch.dart';
+import 'services/mail/imap/idle_tuner.dart';
 import 'services/sync/sync_service.dart';
 import 'core/navigation/app_router.dart';
 import 'core/security/certificate_pinning_service.dart';
@@ -98,6 +100,15 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 /// Глобальный контейнер Riverpod для фоновых сервисов
 late ProviderContainer globalContainer;
+
+/// Ограниченная сеть (2.7.16, этап B2): подключено, но интернет не проверен.
+/// Push держится к серверам, которые отвечают; недоступные ждут паузы
+/// (SyncService.unreachableUntil) до «интернет проверен» или другой сети.
+/// Только журнал (правило владельца 08.11.2026).
+void _logRestricted(NetworkSnapshot now) {
+  AppLogger.info('Сеть без проверенного интернета (${now.captive ? 'страница входа' : 'белый список оператора или Wi-Fi без выхода'}): '
+      'недоступные серверы ждут паузы до проверки интернета или другой сети');
+}
 
 Future<void> main() async {
   try {
@@ -347,28 +358,76 @@ Future<void> main() async {
       // Без этого офлайн-очередь ждала бы ручного обновления, а пользователь
       // считал бы письма отправленными.
       final net = globalContainer.read(connectivityServiceProvider.notifier);
-      Timer? netDebounce;
-      net.onReconnected = () {
-        AppLogger.info('Связь восстановлена — запускаем синхронизацию очереди');
-        unawaited(globalContainer.read(syncServiceProvider).syncAll());
-        // Push за время без сети мог умереть — проверить и поднять.
-        unawaited(globalContainer.read(imapPushServiceProvider)
-            .ensureAlive(poke: true, reason: 'связь восстановлена'));
-      };
-      // Смена сети (Wi-Fi ↔ мобильная): соединения push перезапускаются.
-      // Пауза 5 с — при переключении сеть «мигает» несколько раз подряд.
-      net.onNetworkChanged = () {
-        netDebounce?.cancel();
-        netDebounce = Timer(const Duration(seconds: 5), () {
+      // Все события сети — через одну паузу 5 с (2.7.16): в метро, поезде,
+      // при ограничениях связи сеть «мигает» по нескольку раз подряд, а
+      // смену сети сообщают и connectivity_plus, и свои события Android.
+      final settle = NetworkSettle((what, why) {
+        final sync = globalContainer.read(syncServiceProvider);
+        final push = globalContainer.read(imapPushServiceProvider);
+        final restart = what.contains(NetworkReaction.restart);
+        if (restart) {
           // Шлюз организации блокировал прежний адрес сети (VPN): письма,
           // которые он не пропустил, — повторить сразу (18.11.2026).
           globalContainer.read(offlineSendProvider).onNetworkChanged();
+          // В новой сети недоступный прежде сервер может отвечать (2.7.16).
+          sync.networkChanged(why);
           // Соединения синхронизации — тоже: иначе идущая команда ждёт
           // тайм-аута на мёртвом соединении (2.6.8).
-          globalContainer.read(imapServiceProvider).dropConnections(reason: 'смена сети');
-          unawaited(globalContainer.read(imapPushServiceProvider).restartAll(reason: 'смена сети'));
-        });
+          globalContainer.read(imapServiceProvider).dropConnections(reason: why);
+          unawaited(push.restartAll(reason: why));
+        }
+        if (what.contains(NetworkReaction.back)) {
+          if (!globalContainer.read(connectivityServiceProvider).isConnected) return;
+          // Очередь отправки и «Входящие» (SyncService.afterReconnect).
+          // Раньше — сразу полная проверка всех ящиков, и «Только вручную».
+          AppLogger.info('$why — очередь отправки и «Входящие»');
+          unawaited(sync.afterReconnect());
+          // Push за время без сети мог умереть — проверить и поднять.
+          if (!restart) unawaited(push.ensureAlive(poke: true, reason: why));
+        }
+      });
+      net.onReconnected = () => settle.report(NetworkReaction.back, 'связь восстановлена');
+      // Смена сети (Wi-Fi ↔ мобильная): соединения push перезапускаются.
+      net.onNetworkChanged = () => settle.report(NetworkReaction.restart, 'смена сети');
+      // Android: свои события сети (2.7.16) — смена одной Wi-Fi на другую,
+      // новый адрес у оператора, «интернет проверен» после страницы входа
+      // или белого списка, сеть снова открыта приложению.
+      NetworkWatch.onChange = (changes, prev, now) {
+        for (final c in changes) {
+          switch (c) {
+            case NetworkChange.newNetwork:
+              AppLogger.info('Сеть: другая — ${now.describe()}');
+              settle.report(NetworkReaction.restart, 'другая сеть');
+              if (!prev.connected) settle.report(NetworkReaction.back, 'связь восстановлена');
+              if (now.restricted) _logRestricted(now);
+            case NetworkChange.addressChanged:
+              AppLogger.info('Сеть: сменился адрес — соединения перезапускаются');
+              settle.report(NetworkReaction.restart, 'смена адреса в сети');
+            case NetworkChange.validated:
+              AppLogger.info('Сеть: интернет проверен — ${now.describe()}');
+              settle.report(NetworkReaction.back, 'интернет в сети проверен');
+            case NetworkChange.unvalidated:
+              _logRestricted(now);
+            case NetworkChange.blocked:
+              AppLogger.info('Сеть закрыта приложению системой (экономия заряда или трафика)');
+            case NetworkChange.unblocked:
+              AppLogger.info('Сеть снова открыта приложению');
+              settle.report(NetworkReaction.back, 'сеть снова открыта приложению');
+            case NetworkChange.lost:
+              break; // без сети — connectivity_plus
+          }
+        }
       };
+      unawaited(NetworkWatch.start());
+      // Цикл IDLE — по ящику и сети (2.7.16): тип сети — ключ обучения,
+      // идентификатор (Android) — заметить смену сети за время ожидания.
+      IdleTuner.network = () {
+        final n = NetworkWatch.current;
+        if (n != null && n.connected) return (kind: n.transport.isEmpty ? 'other' : n.transport, id: n.id);
+        final s = globalContainer.read(connectivityServiceProvider);
+        return (kind: s.isWifi ? 'wifi' : (s.isMobile ? 'mobile' : 'other'), id: 0);
+      };
+      await IdleTuner.load();
       // Локальные уведомления живут в расписании ОС — перевыставляем при старте:
       // за время простоя данные могли измениться (синк, правки на другом устройстве).
       // Не в момент запуска: первые секунды — отрисовка ленты и push; пересчёт

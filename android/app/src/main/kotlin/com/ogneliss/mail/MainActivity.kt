@@ -58,6 +58,7 @@ class MainActivity : FlutterFragmentActivity() {
                     ForegroundSyncPlugin.detach(app)
                     PushWakeFcm.detach()
                     PushWakeUnifiedPush.detach()
+                    NetworkWatch.detach(app)
                     FlutterEngineCache.getInstance().remove(ENGINE_ID)
                 }
             })
@@ -68,6 +69,8 @@ class MainActivity : FlutterFragmentActivity() {
             runCatching { DeviceContactsPlugin.register(messenger, app) }
             runCatching { DeviceCalendarPlugin.register(messenger, app) }
             runCatching { ForegroundSyncPlugin.register(messenger, app) }
+            // События сети для push и проверок (2.7.16).
+            runCatching { NetworkWatch.register(messenger, app) }
             runCatching { PhoneMirrorPlugin.register(messenger, app) }
             runCatching { WidgetBridge.register(messenger, app) }
             runCatching { FileOpenBridge.register(messenger, app) }
@@ -150,6 +153,9 @@ class MainActivity : FlutterFragmentActivity() {
         DeviceContactsPlugin.register(messenger, this)
         DeviceCalendarPlugin.register(messenger, this)
         ForegroundSyncPlugin.register(messenger, this)
+        // События сети: новая сеть, «интернет проверен», смена адресов,
+        // сеть закрыта приложению (2.7.16).
+        NetworkWatch.register(messenger, this)
         DeviceSecurityPlugin.register(messenger, this)
         // Контакты и календарь ящиков в телефоне (учётная запись «Ogneliss Mail»).
         PhoneMirrorPlugin.register(messenger, this)

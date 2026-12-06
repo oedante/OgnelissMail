@@ -864,7 +864,8 @@ class DavPimService {
       // на случай сервера, который метку не обновляет.
       final tags = <String>[];
       for (final b in books) {
-        final t = await client.collectionTag(b);
+        // Нет общей метки у книги — отпечаток по меткам карточек (2.7.16).
+        final t = await client.collectionTag(b) ?? (client.unreachable ? null : await client.etagFingerprint(b));
         if (t == null) {
           tags.clear();
           break;

@@ -1072,6 +1072,9 @@ class SyncService {
         'следующая плановая попытка в ${_hhmm(until)} ($e)');
   }
 
+  @visibleForTesting
+  void noteUnreachableForTest(AccountModel a, Object e) => _noteUnreachable(a, e);
+
   /// Сеть сменилась, вернулась или интернет в ней проверен — паузы
   /// недоступных серверов сняты: в новой сети сервер может быть доступен.
   void networkChanged(String why) {

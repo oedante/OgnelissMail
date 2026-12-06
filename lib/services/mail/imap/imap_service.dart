@@ -461,6 +461,10 @@ class ImapService {
   @visibleForTesting
   static Duration loginTimeout = const Duration(seconds: 25);
 
+  /// Срок подключения и приветствия сервера.
+  @visibleForTesting
+  static Duration connectTimeout = const Duration(seconds: 20);
+
   Future<ImapClient> _connectAndLogin(AccountModel account,
       {bool forIdle = false, bool tokenRetried = false, bool loginRetried = false}) async {
     // Таймаут ответа — только для обычного клиента: IDLE по определению
@@ -504,8 +508,11 @@ class ImapService {
     try {
       await client
           .connectToServer(host, port, isSecure: useSSL)
-          .timeout(const Duration(seconds: 20));
+          .timeout(connectTimeout);
     } catch (e) {
+      // «Чёрная дыра» (2.7.16): соединение принято, приветствия нет — сокет
+      // закрываем, иначе каждая попытка оставляла его открытым.
+      unawaited(client.disconnect().catchError((Object _) {}));
       // Обрыв при установке защищённого соединения — ещё одна попытка через
       // 2 с (журнал пользователя 25.11.2026: на мобильном интернете сервер
       // обрывал часть подключений, следующее нередко проходило).
@@ -520,8 +527,9 @@ class ImapService {
       try {
         await client
             .connectToServer(host, port, isSecure: useSSL)
-            .timeout(const Duration(seconds: 20));
+            .timeout(connectTimeout);
       } catch (e2) {
+        unawaited(client.disconnect().catchError((Object _) {}));
         AppLogger.warning('IMAP: не удалось подключиться к $host:$port — $e2 '
             '(проверьте сервер/порт/сеть)');
         if (e2 is TimeoutException) throw connectTimedOut(host, port);
@@ -649,7 +657,11 @@ class ImapService {
     AccountType.yahoo: (imap: 'imap.mail.yahoo.com', smtp: 'smtp.mail.yahoo.com'),
   };
 
-  String _imapHost(AccountModel account) {
+  String _imapHost(AccountModel account) => imapHostFor(account);
+
+  /// Сервер IMAP ящика: заданный, по типу ящика или по домену адреса
+  /// (и для расширения уведомлений iPhone, 2.7.16).
+  static String imapHostFor(AccountModel account) {
     final h = account.imapServer?.trim() ?? '';
     if (h.isNotEmpty) return h;
     final byType = _providerHosts[account.type]?.imap;
@@ -2130,7 +2142,8 @@ class ImapService {
   /// таймаута (IDLE по определению ждёт долго), поэтому раньше DONE/NOOP на
   /// оборванном соединении ждали ВЕЧНО: цикл стоял, push молчал до
   /// перезапуска приложения. Это и был «push через какое-то время пропадает».
-  static const _idleStep = Duration(seconds: 30);
+  @visibleForTesting
+  static Duration idleStep = const Duration(seconds: 30);
 
   /// Соединение, закрытое раньше, — обрыв с паузой, а не сразу новое
   /// (сервер, закрывающий IDLE сразу, не должен получать подключения
@@ -2149,10 +2162,12 @@ class ImapService {
   }
 
   /// Закрыть IDLE-соединение, не дожидаясь мёртвого сокета.
-  static Future<void> _closeIdleClient(ImapClient? c) async {
+  static Future<void> _closeIdleClient(ImapClient? c, {bool dead = false}) async {
     if (c == null) return;
-    // Оборванное — без LOGOUT: ответа не будет, ждали бы 5 с.
-    final lost = !c.isConnected || (c is TolerantImapClient && c.isLost);
+    // Оборванное — без LOGOUT: ответа не будет, ждали бы 5 с. [dead] —
+    // сервер уже не ответил в срок («чёрная дыра», 2.7.16): сокет «жив»,
+    // но и LOGOUT ответа не дождётся.
+    final lost = dead || !c.isConnected || (c is TolerantImapClient && c.isLost);
     if (!lost) {
       try { await c.logout().timeout(const Duration(seconds: 5)); } catch (_) {}
     }
@@ -2212,7 +2227,7 @@ class ImapService {
     Duration? suspect;
     ({String kind, int id})? suspectNet;
 
-    Future<void> drop() async {
+    Future<void> drop({bool dead = false}) async {
       final c = client;
       client = null;
       notifying = null;
@@ -2221,11 +2236,15 @@ class ImapService {
       notifySub = null;
       await ns?.cancel();
       if (c != null && identical(_idleClients[account.id], c)) _idleClients.remove(account.id);
-      await _closeIdleClient(c);
+      await _closeIdleClient(c, dead: dead);
     }
 
     try {
       while (alive()) {
+        // Соединение в этой сети не живёт и 3 минут (IdleTuner) — push
+        // ящика стоит, проверка по расписанию; сторож поднимет его позже.
+        final paused = IdleTuner.pausedUntil(account.id);
+        if (paused != null) throw IdleUnsuitable(paused);
         try {
           var c = client;
           var fresh = false;
@@ -2252,7 +2271,7 @@ class ImapService {
               });
             }
           }
-          await c.selectMailboxByPath(folderId).timeout(_idleStep);
+          await c.selectMailboxByPath(folderId).timeout(idleStep);
           if (watch != null && c is NotifyImapClient && c.supportsNotify && !_notifyOff.contains(account.id)) {
             final want = await watch();
             final now = notifying;
@@ -2261,7 +2280,7 @@ class ImapService {
               notifying = await _notifySet(account, c, want);
             }
           }
-          await c.idleStart().timeout(_idleStep);
+          await c.idleStart().timeout(idleStep);
           markPushAlive(account.id);
           final idleAt = DateTime.now();
           lastTraffic = idleAt;
@@ -2269,6 +2288,7 @@ class ImapService {
           if (suspect != null) {
             if (failures <= 1 && suspectNet == net) IdleTuner.died(account.id, suspect, kind: net.kind, who: account.email);
             suspect = null;
+            if (IdleTuner.pausedUntil(account.id) != null) continue; // в начале цикла — стоп
           }
           final cycleLen = IdleTuner.cycleFor(account.id);
           var byTimer = false;
@@ -2370,8 +2390,8 @@ class ImapService {
           // соединение живо. Мёртвое даст TimeoutException → переподключение.
           if (alive()) {
             try {
-              await c.idleDone().timeout(_idleStep);
-              await c.noop().timeout(_idleStep);
+              await c.idleDone().timeout(idleStep);
+              await c.noop().timeout(idleStep);
             } catch (_) {
               // Разбудил таймер цикла или «толчок» при известной сети
               // Android (пульс, будильник): «толчок» при смене сети на
@@ -2388,7 +2408,7 @@ class ImapService {
           failures = 0; // цикл IDLE прошёл целиком — связь в порядке
         } catch (e) {
           // Роняем ТОЛЬКО idle-соединение этого цикла; общий пул не трогаем.
-          await drop();
+          await drop(dead: e is TimeoutException);
           if (!alive()) break;
           if (looksLikeAuthError(e)) {
             AppLogger.warning('IMAP IDLE (${account.email}): отказ во входе — push остановлен');
@@ -2410,7 +2430,8 @@ class ImapService {
       if (alive()) _idleGen.remove(account.id);
       if (identical(_idlePokes[account.id], poke)) _idlePokes.remove(account.id);
       await poke.close();
-      await drop();
+      // Соединение могло остаться в IDLE: LOGOUT без DONE сервер не примет.
+      await drop(dead: true);
       AppLogger.info('IMAP IDLE: остановлен ${account.email}');
     }
   }
@@ -2427,7 +2448,7 @@ class ImapService {
     Object? refused;
     for (final flags in const [true, false]) {
       try {
-        await c.notifySet(folders, flagChanges: flags, timeout: _idleStep);
+        await c.notifySet(folders, flagChanges: flags, timeout: idleStep);
         final msg = 'IMAP NOTIFY (${account.email}): слежу за папками — ${folders.length + 1}'
             '${flags ? '' : ' (без изменений флагов)'}';
         if (_notifyLogged.add(account.id)) {
@@ -2456,10 +2477,11 @@ class ImapService {
     pokeIdle(accountId); // выйти из ожидания, не дожидаясь события
     final client = _idleClients.remove(accountId);
     if (client == null) return;
-    try {
-      await client.idleDone().timeout(const Duration(seconds: 5));
-    } catch (_) {}
-    await _closeIdleClient(client);
+    // Сразу закрыть, без DONE и LOGOUT (2.7.16): цикл, выйдя из ожидания,
+    // слал LOGOUT посреди IDLE — сервер его не принимает, и остановка ждала
+    // 5 + 5 с; перезапуск push при смене сети — столько на каждый ящик.
+    // Сервер видит закрытое соединение так же сразу.
+    await _closeIdleClient(client, dead: true);
   }
 
   /// Остановить IDLE всех ящиков (выход из приложения, смена аккаунтов).

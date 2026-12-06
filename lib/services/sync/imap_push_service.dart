@@ -23,6 +23,7 @@ import '../../data/models/account_model.dart';
 import '../../data/models/folder_model.dart';
 import '../../data/providers/database_provider.dart';
 import '../../features/mail/providers/mail_providers.dart';
+import '../mail/imap/idle_tuner.dart';
 import '../mail/imap/imap_service.dart';
 import 'sync_service.dart';
 import '../mail/engine/mail_engine_service.dart';
@@ -287,6 +288,9 @@ class ImapPushService {
   }
 
   Future<void> startForAccount(AccountModel account) async {
+    // IDLE в этой сети не держится и 3 минут — до конца паузы проверка по
+    // расписанию (IdleTuner, 2.7.16).
+    if (IdleTuner.pausedUntil(account.id) != null) return;
     if (_subs.containsKey(account.id) || !_starting.add(account.id)) return; // уже слушаем/создаётся
     try {
 
@@ -324,6 +328,10 @@ class ImapPushService {
       onError: (Object e) {
         if (e is PushAuthFailure) {
           unawaited(_onPushAuthFailure(account));
+        } else if (e is IdleUnsuitable) {
+          // Не ошибка: резервная проверка раз в 15 минут (pushOk ложно).
+          clearPushAlive(account.id);
+          AppLogger.info('IMAP push (${account.email}): остановлен — проверка по расписанию');
         } else {
           AppLogger.warning('IMAP push (${account.email}): $e');
         }
@@ -548,6 +556,8 @@ class ImapPushService {
         // _onPushAuthFailure), сторож не поднимает push заново.
         final stops = _authStops[a.id]?.where((t) => now.difference(t) < const Duration(hours: 1));
         if (stops != null && stops.length > 2) continue;
+        // IDLE в этой сети не держится — ящик на проверке по расписанию.
+        if (_usesImap(a) && IdleTuner.pausedUntil(a.id) != null) continue;
         final kind = _kind[a.id];
         if (!_subs.containsKey(a.id) || kind == null) {
           if (_starting.contains(a.id)) continue;

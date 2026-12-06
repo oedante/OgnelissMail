@@ -14,6 +14,13 @@
 //   опоздавший таймер (сон устройства), смена сети за время ожидания.
 // Выученное хранится в настройках устройства: процесс Android завершается
 // часто, учиться заново каждый раз — терять неделю наблюдений.
+//
+// Соединение не живёт и 3 минут (два обрыва подряд на самом коротком цикле)
+// — IDLE в этой сети бесполезен: ящик сам переходит на проверку по
+// расписанию (раз в 15 минут, как резервная проверка push), как
+// «автооптимизация» FairEmail. Без сообщений пользователю — только журнал
+// (правило 08.11.2026). Настройка ящика не меняется: через 1, 3, затем 6
+// часов или в другой сети IDLE пробуется снова; полный цикл снимает счёт.
 
 import 'dart:convert';
 
@@ -33,6 +40,13 @@ class IdleTuner {
   static const _diesToShrink = 2;
   static const _prefsKey = 'imap_idle_tuner_v1';
 
+  /// Паузы IDLE, когда соединение не живёт и [minCycle]: первая, вторая,
+  /// третья и следующие подряд.
+  static const pauses = [Duration(hours: 1), Duration(hours: 3), Duration(hours: 6)];
+
+  @visibleForTesting
+  static DateTime Function() now = DateTime.now;
+
   /// Сеть сейчас: тип (ключ обучения) и идентификатор (заметить смену).
   /// Задаёт приложение (main.dart); по умолчанию — неизвестно.
   static ({String kind, int id}) Function() network = () => (kind: '', id: 0);
@@ -46,6 +60,17 @@ class IdleTuner {
   static Duration cycleFor(String accountId) =>
       _stats[_key(accountId, network().kind)]?.cycle ?? defaultCycle;
 
+  /// До какого времени IDLE ящика в текущей сети не поднимать (соединение
+  /// здесь не живёт и [minCycle]); null — можно. Другая сеть Android (новый
+  /// идентификатор) — пробуем снова.
+  static DateTime? pausedUntil(String accountId) {
+    final net = network();
+    final s = _stats[_key(accountId, net.kind)];
+    final till = s?.pausedTill;
+    if (till == null || !now().isBefore(till) || s!.pausedNet != net.id) return null;
+    return till;
+  }
+
   /// Соединение прожило цикл целиком (DONE и NOOP прошли). [silent] — сколько
   /// оно молчало до пробуждения.
   static void survived(String accountId, Duration silent, {required String kind, String? who}) {
@@ -54,6 +79,11 @@ class IdleTuner {
     if (silent < s.cycle * 0.9) return;
     s.dies = 0;
     s.worst = null;
+    if (s.strikes > 0 || s.pausedTill != null) {
+      s.strikes = 0;
+      s.pausedTill = null;
+      _save();
+    }
     s.ok++;
     if (s.ok < _okToGrow) return;
     s.ok = 0;
@@ -80,7 +110,20 @@ class IdleTuner {
     s.dies = 0;
     s.worst = null;
     s.ceiling = s.ceiling == null ? lived : _min(s.ceiling!, lived);
-    final next = _max(minCycle, _min(s.cycle, lived * 0.8));
+    final wanted = lived * 0.8;
+    if (wanted < minCycle && s.cycle <= minCycle) {
+      // И самый короткий цикл не помог — проверка по расписанию.
+      final pause = pauses[s.strikes < pauses.length ? s.strikes : pauses.length - 1];
+      s.strikes++;
+      final till = now().add(pause);
+      s.pausedTill = till;
+      s.pausedNet = network().id;
+      _changed(who ?? accountId, kind,
+          'соединение в этой сети не живёт и ${_mins(minCycle)} (${_mins(lived)}) — '
+          'до ${_hhmm(till)} проверка по расписанию, затем снова IDLE');
+      return;
+    }
+    final next = _max(minCycle, _min(s.cycle, wanted));
     if (next < s.cycle) {
       s.cycle = next;
       _changed(who ?? accountId, kind,
@@ -92,11 +135,12 @@ class IdleTuner {
 
   /// Для отчёта диагностики: «wifi 9 мин, mobile 5 мин».
   static String describe(String accountId) {
+    final t = now();
     final parts = <String>[
       for (final e in _stats.entries)
         if (e.key.startsWith('$accountId|'))
           '${e.key.substring(accountId.length + 1).isEmpty ? 'сеть' : e.key.substring(accountId.length + 1)} '
-              '${_mins(e.value.cycle)}',
+              '${_mins(e.value.cycle)}${_pauseNote(e.value.pausedTill, t)}',
     ];
     return parts.isEmpty ? _mins(defaultCycle) : parts.join(', ');
   }
@@ -113,7 +157,10 @@ class IdleTuner {
         final v = e.value as Map<String, dynamic>;
         _stats.putIfAbsent(e.key, () => _IdleStat())
           ..cycle = _clamp(Duration(seconds: (v['c'] as num).toInt()))
-          ..ceiling = v['x'] == null ? null : Duration(seconds: (v['x'] as num).toInt());
+          ..ceiling = v['x'] == null ? null : Duration(seconds: (v['x'] as num).toInt())
+          ..pausedTill = v['p'] == null ? null : DateTime.fromMillisecondsSinceEpoch((v['p'] as num).toInt())
+          ..pausedNet = (v['n'] as num?)?.toInt() ?? 0
+          ..strikes = (v['s'] as num?)?.toInt() ?? 0;
       }
     } catch (e) {
       AppLogger.debug('IMAP IDLE: выученные циклы не прочитаны — $e');
@@ -131,6 +178,7 @@ class IdleTuner {
     _stats.clear();
     _loaded = true;
     network = () => (kind: '', id: 0);
+    now = DateTime.now;
   }
 
   static _IdleStat _stat(String accountId, String kind) =>
@@ -141,20 +189,34 @@ class IdleTuner {
     _save();
   }
 
+  // Снимок — в момент записи, а не вызова: две записи подряд могут
+  // выполниться в обратном порядке (getInstance), и старая затёрла бы новую.
   static void _save() {
-    final m = {
-      for (final e in _stats.entries)
-        if (e.value.cycle != defaultCycle || e.value.ceiling != null)
-          e.key: {'c': e.value.cycle.inSeconds, if (e.value.ceiling != null) 'x': e.value.ceiling!.inSeconds},
-    };
     SharedPreferences.getInstance()
-        .then((p) => p.setString(_prefsKey, jsonEncode(m)))
+        .then((p) => p.setString(_prefsKey, jsonEncode(_snapshot())))
         .catchError((Object _) => false);
   }
+
+  static Map<String, Object> _snapshot() => {
+      for (final e in _stats.entries)
+        if (e.value.cycle != defaultCycle || e.value.ceiling != null || e.value.strikes > 0)
+          e.key: {
+            'c': e.value.cycle.inSeconds,
+            if (e.value.ceiling != null) 'x': e.value.ceiling!.inSeconds,
+            if (e.value.pausedTill != null) 'p': e.value.pausedTill!.millisecondsSinceEpoch,
+            if (e.value.pausedTill != null) 'n': e.value.pausedNet,
+            if (e.value.strikes > 0) 's': e.value.strikes,
+          },
+      };
 
   static Duration _clamp(Duration d) => _max(minCycle, _min(maxCycle, d));
   static Duration _min(Duration a, Duration b) => a < b ? a : b;
   static Duration _max(Duration a, Duration b) => a > b ? a : b;
+
+  static String _pauseNote(DateTime? till, DateTime at) =>
+      till != null && at.isBefore(till) ? ' (не держится — по расписанию до ${_hhmm(till)})' : '';
+
+  static String _hhmm(DateTime t) => '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
 
   static String _mins(Duration d) {
     final m = d.inSeconds / 60;
@@ -171,4 +233,22 @@ class _IdleStat {
   int ok = 0;
   int dies = 0;
   Duration? worst;
+
+  /// IDLE не держится: до какого времени и в какой сети (идентификатор
+  /// Android; 0 — система сети не различает) — проверка по расписанию.
+  DateTime? pausedTill;
+  int pausedNet = 0;
+
+  /// Сколько раз подряд IDLE не удержался (паузы длиннее).
+  int strikes = 0;
+}
+
+/// IDLE ящика в этой сети не держится и минимального цикла — push ящика
+/// стоит до [until], проверка по расписанию ([IdleTuner.pausedUntil]).
+class IdleUnsuitable implements Exception {
+  const IdleUnsuitable(this.until);
+  final DateTime until;
+
+  @override
+  String toString() => 'IDLE не держится в этой сети — по расписанию до $until';
 }

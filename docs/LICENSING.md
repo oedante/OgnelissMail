@@ -155,7 +155,12 @@ Declined (do not propose again without the owner asking):
 - **RuStore Push SDK** (`ru.rustore.sdk:pushclient`) — owner's decision,
   28 November 2026: a closed-source VK library whose licence and data
   collection could not be checked. Waking the app on Android without Google
-  services stays with UnifiedPush (Apache 2.0).
+  services stays with UnifiedPush (Apache 2.0). Checked again on
+  6 December 2026 (the owner: only "if there is no other way"): delivery
+  needs the RuStore app installed as a polling "distributor", nothing shows
+  that the signals pass mobile whitelists, and the direct connection to the
+  mail server remains the main channel there — still not added
+  (`docs/HANDOFF.md`, 4.18).
 
 ## 6. Document formats (attachment preview, 1.11.x; old formats and .msg — 1.14.0)
 
@@ -282,7 +287,11 @@ are never run (the macro part is not even read). Checked 4 November 2026:
   заголовке каждого файла — откуда он и почему копия.
 - **RuStore Push SDK — не подключаем** (решение владельца 28.11.2026):
   закрытая библиотека VK, лицензию и сбор данных проверить не удалось.
-  Телефоны без сервисов Google будит UnifiedPush.
+  Телефоны без сервисов Google будит UnifiedPush. Проверено снова 06.12.2026
+  (владелец: «если без нее никак»): доставка — только через установленное
+  приложение RuStore, опрашивающее сервер; прохождение белых списков не
+  подтверждено; главный канал при них — прямое соединение с почтовым
+  сервером. Не подключаем (`docs/HANDOFF.md`, 4.18).
 - **UnifiedPush** (сигналы сервера на Android без сервисов Google, 1.10.x) —
   библиотека android-connector (Apache 2.0) с Google Tink в Android-сборке
   tink-android (Apache 2.0, внутри protobuf lite — BSD-3-Clause). Распространитель (ntfy и др.) человек ставит

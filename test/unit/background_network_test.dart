@@ -255,6 +255,75 @@ void main() {
       IdleTuner.network = () => (kind: 'mobile', id: 9);
       expect(IdleTuner.cycleFor('a'), m * 4);
     });
+
+    group('и 3 минуты не держится — проверка по расписанию', () {
+      var t = DateTime(2026, 12, 6, 10);
+      setUp(() {
+        t = DateTime(2026, 12, 6, 10);
+        IdleTuner.now = () => t;
+      });
+
+      void twoDeaths(Duration lived) {
+        IdleTuner.died('a', lived, kind: 'mobile', who: 'me@example.com');
+        IdleTuner.died('a', lived, kind: 'mobile', who: 'me@example.com');
+      }
+
+      test('сначала цикл 3 минуты, затем пауза 1, 3 и 6 часов', () {
+        twoDeaths(m * 2);
+        expect(IdleTuner.cycleFor('a'), IdleTuner.minCycle);
+        expect(IdleTuner.pausedUntil('a'), isNull, reason: 'короткий цикл ещё не пробовали');
+        twoDeaths(m * 2);
+        expect(IdleTuner.pausedUntil('a'), t.add(const Duration(hours: 1)));
+        expect(IdleTuner.describe('a'), contains('по расписанию до 11:00'));
+        t = t.add(const Duration(hours: 1));
+        expect(IdleTuner.pausedUntil('a'), isNull);
+        twoDeaths(m * 2);
+        expect(IdleTuner.pausedUntil('a'), t.add(const Duration(hours: 3)));
+        t = t.add(const Duration(hours: 3));
+        twoDeaths(m * 2);
+        expect(IdleTuner.pausedUntil('a'), t.add(const Duration(hours: 6)));
+        t = t.add(const Duration(hours: 6));
+        twoDeaths(m * 2);
+        expect(IdleTuner.pausedUntil('a'), t.add(const Duration(hours: 6)), reason: 'не длиннее 6 часов');
+      });
+
+      test('другая сеть — IDLE снова; другой тип сети — свой счёт', () {
+        twoDeaths(m * 2);
+        twoDeaths(m * 2);
+        expect(IdleTuner.pausedUntil('a'), isNotNull);
+        expect(IdleTuner.pausedUntil('b'), isNull, reason: 'другой ящик');
+        IdleTuner.network = () => (kind: 'mobile', id: 7);
+        expect(IdleTuner.pausedUntil('a'), isNull);
+        IdleTuner.network = () => (kind: 'wifi', id: 5);
+        expect(IdleTuner.pausedUntil('a'), isNull);
+      });
+
+      test('соединение, живущее 3 минуты, — не пауза; полный цикл снимает счёт', () {
+        twoDeaths(m * 4); // 80% — 3,2 мин
+        twoDeaths(const Duration(seconds: 200));
+        expect(IdleTuner.pausedUntil('a'), isNull);
+        twoDeaths(m * 2);
+        twoDeaths(m * 2);
+        expect(IdleTuner.pausedUntil('a'), isNotNull);
+        t = t.add(const Duration(hours: 2));
+        IdleTuner.survived('a', IdleTuner.minCycle, kind: 'mobile');
+        twoDeaths(m * 2);
+        expect(IdleTuner.pausedUntil('a'), t.add(const Duration(hours: 1)), reason: 'счёт с начала');
+      });
+
+      test('пауза переживает перезапуск процесса', () async {
+        twoDeaths(m * 2);
+        twoDeaths(m * 2);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final saved = (await SharedPreferences.getInstance()).getString('imap_idle_tuner_v1');
+        IdleTuner.reset();
+        IdleTuner.now = () => t;
+        IdleTuner.network = () => (kind: 'mobile', id: 5);
+        SharedPreferences.setMockInitialValues({'imap_idle_tuner_v1': saved!});
+        await IdleTuner.loadForTest();
+        expect(IdleTuner.pausedUntil('a'), t.add(const Duration(hours: 1)));
+      });
+    });
   });
 
   test('сон компьютера: между минутными тиками больше 3 минут', () {

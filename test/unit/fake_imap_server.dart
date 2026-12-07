@@ -5,6 +5,9 @@
 // и push: LOGIN, CAPABILITY, ENABLE, LIST, SELECT (CONDSTORE, QRESYNC),
 // FETCH / UID FETCH (CHANGEDSINCE), UID SEARCH (ESEARCH, HEADER Message-ID),
 // APPEND, IDLE, NOTIFY.
+// «Чёрная дыра» (2.7.16): соединение принято, но ни приветствия, ни ответов
+// ([blackhole]); соединения замолкают посреди работы ([deafen]) — так
+// выглядят белые списки и забывчивый NAT оператора.
 // Возможности — строкой CAPABILITY, как у настоящего сервера.
 
 import 'dart:async';
@@ -122,6 +125,20 @@ class FakeImapServer {
   /// Отклонять NOTIFY SET (NO [BADEVENT]).
   bool rejectNotify = false;
 
+  /// Новые соединения — «чёрная дыра»: приняты, но сервер молчит.
+  bool blackhole = false;
+
+  /// Открытые соединения замолкают: команды без ответа, события IDLE не
+  /// приходят, сокет «жив» (оператор забыл соединение, пакеты пропадают).
+  void deafen() {
+    for (final c in _conns) {
+      c.deaf = true;
+    }
+  }
+
+  /// Соединения, которые клиент ещё не закрыл.
+  int get openConnections => _conns.where((c) => !c.closed).length;
+
   /// Ответ PERMANENTFLAGS на SELECT; null — строки нет. С «\*» сервер
   /// хранит свои ключевые слова ($OgnControl, $OgnLater).
   String? permanentFlags;
@@ -158,7 +175,7 @@ class FakeImapServer {
     }
   }
 
-  bool get anyIdle => _conns.any((c) => c.idleTag != null);
+  bool get anyIdle => _conns.any((c) => c.idleTag != null && !c.deaf);
 
   /// Закрыть соединения, ждущие в IDLE (сервер Яндекса закрывает их сам).
   void dropIdle() {
@@ -193,7 +210,14 @@ class _Conn {
   var _qresync = false;
   String? idleTag;
 
+  /// Молчит (см. [FakeImapServer.deafen], [FakeImapServer.blackhole]).
+  bool deaf = false;
+
+  /// Клиент закрыл соединение.
+  bool closed = false;
+
   void write(String s) {
+    if (deaf) return;
     try {
       socket.write('$s\r\n');
     } catch (_) {}
@@ -202,6 +226,7 @@ class _Conn {
   void _ok(String tag, [String text = 'completed']) => write('$tag OK $text');
 
   void start() {
+    deaf = srv.blackhole;
     write('* OK [CAPABILITY ${srv.greetingCaps}] Fake IMAP ready');
     socket.listen((data) {
       _bytes.addAll(data);
@@ -232,10 +257,11 @@ class _Conn {
         _bytes.removeRange(0, i + 2);
         _handle(line);
       }
-    }, onError: (_) {}, onDone: () {});
+    }, onError: (_) {}, onDone: () => closed = true);
   }
 
   void _handle(String line) {
+    if (deaf) return;
     final tag0 = idleTag;
     if (tag0 != null) {
       if (line.toUpperCase() == 'DONE') {

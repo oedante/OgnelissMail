@@ -19,7 +19,7 @@ import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../../../widgets/ui/app_radio_tile.dart';
 import '../../../widgets/ui/settings_group.dart';
-import '../../mail/providers/drawer_prefs.dart' show menuOnRightProvider;
+import '../../mail/providers/drawer_prefs.dart' show DrawerSection, hiddenDrawerSectionsProvider, menuOnRightProvider;
 import '../../mail/providers/start_screen.dart';
 import '../providers/settings_provider.dart';
 import '../providers/widget_prefs.dart';
@@ -166,14 +166,33 @@ class StartScreenSection extends ConsumerWidget {
   }
 }
 
-/// Телефон: сторона меню и нижняя панель.
+/// Разделы бокового меню (везде); телефон: сторона меню и нижняя панель.
 class PhoneLayoutSections extends ConsumerWidget {
   const PhoneLayoutSections({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final hidden = ref.watch(hiddenDrawerSectionsProvider);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // ── Разделы бокового меню (2.7.17, просьба пользователей 07.12.2026) ──
+      // Убранный раздел (здесь или долгим нажатием на его заголовок в меню)
+      // возвращается только здесь; «Настройки» в меню остаются всегда.
+      SettingsSectionTitle(l10n.tr('drawerSectionsTitle'), help: l10n.tr('drawerSectionsHelp')),
+      SettingsGroup(children: [
+        for (final (section, icon, title) in [
+          (DrawerSection.folders, AppIcons.folder, l10n.tr('folders')),
+          (DrawerSection.smart, AppIcons.manage_search, l10n.tr('smartFolders')),
+          (DrawerSection.favorites, AppIcons.star, l10n.tr('favorites')),
+        ])
+          SettingsSwitchItem(
+            key: ValueKey('drawerSection_${section.name}'),
+            icon: icon,
+            title: title,
+            value: !hidden.contains(section),
+            onChanged: (v) => ref.read(hiddenDrawerSectionsProvider.notifier).setVisible(section, v),
+          ),
+      ]),
       // ── Меню ящиков и папок (телефон, 1.6.40) ──
       // Слева (по умолчанию) или справа: портрет «Меню» внизу и свайп от
       // края — с выбранной стороны.

@@ -4612,4 +4612,8 @@
     <string name="uiAnimationsHint">Na některých telefonech se animace mohou trhat — pak je vypněte. Fotka odesílatele do otevřeného e-mailu nepřelétá. I bez tohoto přepínače se obrazovky a sekce mění stejně — zasunutím z boku, jako e-mail. „Omezit pohyb“ a systémové „Odstranit animace“ vypínají i tyto animace.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Kontrola nové pošty</string>
+    <string name="drawerSectionsTitle">Části bočního menu</string>
+    <string name="drawerSectionsHelp">Nepotřebnou část můžete z menu odebrat: zde nebo dlouhým stisknutím jejího nadpisu v menu. Vrátit ji můžete zde. Nastavení v menu zůstává vždy.</string>
+    <string name="drawerHideSection">Odebrat z menu</string>
+    <string name="drawerHideSectionHint">Vrátit: {path}</string>
 </resources>

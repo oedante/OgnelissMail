@@ -4578,4 +4578,8 @@
     <string name="uiAnimationsHint">कुछ फ़ोन पर एनिमेशन अटक सकते हैं — तब इसे बंद करें। ईमेल खोलने पर भेजने वाले की फ़ोटो उड़कर नहीं जाती। इस स्विच के बिना भी स्क्रीन और अनुभाग एक ही तरह बदलते हैं — ईमेल की तरह किनारे से खिसककर। «गति कम करें» और सिस्टम की «एनिमेशन हटाएँ» सेटिंग इन एनिमेशन को भी बंद कर देती हैं।</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">नई मेल की जाँच हो रही है</string>
+    <string name="drawerSectionsTitle">साइड मेनू के अनुभाग</string>
+    <string name="drawerSectionsHelp">जिस अनुभाग की ज़रूरत नहीं, उसे मेनू से हटा सकते हैं: यहाँ से या मेनू में उसके शीर्षक को देर तक दबाकर। वापस लाने के लिए यहाँ आएँ। सेटिंग मेनू में हमेशा रहती है।</string>
+    <string name="drawerHideSection">मेनू से हटाएँ</string>
+    <string name="drawerHideSectionHint">वापस लाने के लिए: {path}</string>
 </resources>

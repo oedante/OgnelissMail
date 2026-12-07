@@ -13,6 +13,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -157,6 +158,87 @@ void main() {
       await sub!.cancel().timeout(const Duration(seconds: 5));
       sub = null;
       expect(sw.elapsed, lessThan(const Duration(seconds: 6)));
+    });
+
+    // Журнал OPPO, два ящика Яндекса через VPN (07.12.2026): соединение
+    // закрывали каждые 2–3 минуты.
+    group('сервер или сеть раз за разом закрывают IDLE', () {
+      setUp(() => ImapService.idleMinLife = Duration.zero);
+      tearDown(() => ImapService.idleMinLife = const Duration(seconds: 20));
+
+      Future<void> dropAndWait(int connections) async {
+        srv.dropIdle();
+        await waitFor(() => srv.connectionCount == connections && srv.anyIdle);
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+
+      test('в папке ничего не изменилось — переподключение без синхронизации; письмо — догоняем', () async {
+        listen();
+        await srv.waitIdle();
+        await dropAndWait(2);
+        expect(events.map((e) => e.count), [ImapPushEvent.reconnected], reason: 'первое — догоняем, как раньше');
+        await dropAndWait(3);
+        await dropAndWait(4);
+        expect(events, hasLength(1), reason: 'UIDNEXT и EXISTS те же — догонять нечего');
+        srv.boxes['INBOX']!.add('пришло, пока соединения не было');
+        await dropAndWait(5);
+        expect(events.map((e) => e.count), [ImapPushEvent.reconnected, ImapPushEvent.reconnected]);
+        // После события в IDLE состояние неизвестно — следующее
+        // переподключение снова догоняет.
+        srv.pushToIdle('* 2 EXISTS');
+        await waitFor(() => events.length == 3);
+        await dropAndWait(6);
+        expect(events.last.count, ImapPushEvent.reconnected);
+        expect(errors, isEmpty);
+      });
+
+      test('письмо между циклами, без события — синхронизация на следующем цикле', () async {
+        listen();
+        await srv.waitIdle();
+        await dropAndWait(2);
+        expect(events, hasLength(1));
+        srv.boxes['INBOX']!.add('пришло между DONE и IDLE');
+        imap.pokeIdle('a1');
+        await waitFor(() => events.length == 2);
+        expect(events.last.count, ImapPushEvent.changed);
+        expect(srv.connectionCount, 2, reason: 'то же соединение');
+      });
+
+      test('закрытия push не выключают: цикл короче, паузы нет', () async {
+        IdleTuner.network = () => (kind: 'vpn', id: 5);
+        void closed(int seconds, int times) {
+          for (var i = 0; i < times; i++) {
+            IdleTuner.died('a1', Duration(seconds: seconds), kind: 'vpn', closed: true);
+          }
+        }
+
+        closed(160, 2);
+        expect(IdleTuner.cycleFor('a1'), const Duration(seconds: 128), reason: '80% от 2 мин 40 с');
+        closed(100, 6);
+        expect(IdleTuner.cycleFor('a1'), IdleTuner.minKeepAlive, reason: 'не меньше 1,5 минуты');
+        expect(IdleTuner.pausedUntil('a1'), isNull);
+        listen();
+        await srv.waitIdle();
+        expect(errors, isEmpty);
+      });
+
+      test('обрыв после проработавшего IDLE — пауза с начала (15 с), не растёт до 10 минут', () async {
+        final lines = <String>[];
+        final print0 = debugPrint;
+        debugPrint = (String? m, {int? wrapWidth}) {
+          if (m != null && m.contains('повтор через')) lines.add(m);
+        };
+        addTearDown(() => debugPrint = print0);
+        listen();
+        for (var i = 1; i <= 3; i++) {
+          await srv.waitIdle();
+          srv.deafen();
+          imap.pokeIdle('a1');
+          await waitFor(() => lines.length == i);
+          await pokeUntil(() => srv.connectionCount == i + 1 && srv.anyIdle);
+        }
+        expect(lines.map((l) => RegExp(r'повтор через (\d+) с').firstMatch(l)!.group(1)), ['15', '15', '15']);
+      });
     });
 
     test('IDLE в этой сети не держится и 3 минут — ящик не подключается, проверка по расписанию', () async {

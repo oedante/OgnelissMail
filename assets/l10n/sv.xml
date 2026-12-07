@@ -4579,4 +4579,8 @@
     <string name="uiAnimationsHint">På vissa telefoner kan animationer hacka — stäng i så fall av dem. Avsändarens bild flyger inte in i det öppnade mejlet. Även utan detta reglage byts skärmar och avsnitt på samma sätt — de glider in från sidan, som ett mejl. ”Minska rörelse” och systeminställningen ”Ta bort animationer” stänger också av dessa animationer.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Söker efter ny e-post</string>
+    <string name="drawerSectionsTitle">Delar av sidomenyn</string>
+    <string name="drawerSectionsHelp">En del du inte behöver kan tas bort från menyn: här eller genom att hålla ned dess rubrik i menyn. Du får tillbaka den här. Inställningar finns alltid kvar i menyn.</string>
+    <string name="drawerHideSection">Ta bort från menyn</string>
+    <string name="drawerHideSectionHint">Få tillbaka: {path}</string>
 </resources>

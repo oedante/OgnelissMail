@@ -4552,4 +4552,8 @@
     <string name="uiAnimationsHint">Trên một số điện thoại hiệu ứng có thể bị giật — khi đó hãy tắt. Ảnh người gửi không bay vào thư đang mở. Ngay cả khi không bật công tắc này, màn hình và các mục vẫn chuyển giống nhau — trượt vào từ bên cạnh, như thư. «Giảm chuyển động» và cài đặt hệ thống «Xóa hiệu ứng động» cũng tắt các hiệu ứng này.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Đang kiểm tra thư mới</string>
+    <string name="drawerSectionsTitle">Các mục của menu bên</string>
+    <string name="drawerSectionsHelp">Bạn có thể bỏ một mục không cần khỏi menu: tại đây hoặc nhấn giữ tiêu đề của mục trong menu. Muốn hiện lại, hãy quay lại đây. Cài đặt luôn có trong menu.</string>
+    <string name="drawerHideSection">Bỏ khỏi menu</string>
+    <string name="drawerHideSectionHint">Hiện lại: {path}</string>
 </resources>

@@ -4579,4 +4579,8 @@
     <string name="uiAnimationsHint">Op sommige telefoons kunnen animaties haperen — zet dit dan uit. De foto van de afzender vliegt niet mee naar de geopende e-mail. Ook zonder deze schakelaar wisselen schermen en onderdelen op dezelfde manier — zijwaarts inschuivend, zoals een e-mail. ‘Beweging verminderen’ en de systeeminstelling ‘Animaties verwijderen’ zetten ook deze animaties uit.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Controleren op nieuwe e-mail</string>
+    <string name="drawerSectionsTitle">Onderdelen van het zijmenu</string>
+    <string name="drawerSectionsHelp">Een onderdeel dat u niet nodig hebt, kunt u uit het menu halen: hier of door lang op de kop ervan in het menu te drukken. Terugzetten doet u hier. Instellingen blijven altijd in het menu.</string>
+    <string name="drawerHideSection">Uit menu verwijderen</string>
+    <string name="drawerHideSectionHint">Terugzetten: {path}</string>
 </resources>

@@ -4579,4 +4579,8 @@
     <string name="uiAnimationsHint">En algunos teléfonos las animaciones pueden ir a saltos; en ese caso, desactívelas. La foto del remitente no vuela al correo abierto. Incluso sin este interruptor, pantallas y secciones cambian igual: deslizándose de lado, como un correo. «Reducir movimiento» y el ajuste del sistema «Quitar animaciones» también desactivan estas animaciones.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Comprobando si hay correo nuevo</string>
+    <string name="drawerSectionsTitle">Secciones del menú lateral</string>
+    <string name="drawerSectionsHelp">Puede quitar del menú una sección que no necesite: aquí o manteniendo pulsado su título en el menú. Para recuperarla, vuelva aquí. Los ajustes siempre permanecen en el menú.</string>
+    <string name="drawerHideSection">Quitar del menú</string>
+    <string name="drawerHideSectionHint">Para recuperarla: {path}</string>
 </resources>

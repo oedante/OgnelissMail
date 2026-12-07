@@ -128,6 +128,34 @@ class CollapsedFoldersNotifier extends Notifier<Set<String>> {
 final collapsedFoldersProvider =
     NotifierProvider<CollapsedFoldersNotifier, Set<String>>(CollapsedFoldersNotifier.new);
 
+/// Разделы бокового меню, которые пользователь убрал (2.7.17, просьба
+/// пользователей 07.12.2026): «Папки», «Умные папки», «Избранное». По
+/// умолчанию видны все. Вернуть — «Настройки → Текст и экран → Разделы
+/// бокового меню»; вход в настройки в меню остаётся всегда (MailDrawer:
+/// без плитки «Настройки» и ряда ящиков — строка «Настройки» внизу).
+enum DrawerSection { folders, smart, favorites }
+
+class HiddenDrawerSectionsNotifier extends Notifier<Set<DrawerSection>> {
+  static const prefKey = 'drawer_sections_hidden';
+
+  @override
+  Set<DrawerSection> build() => {
+        for (final name in ref.read(sharedPrefsProvider).getStringList(prefKey) ?? const <String>[])
+          for (final v in DrawerSection.values)
+            if (v.name == name) v,
+      };
+
+  Future<void> setVisible(DrawerSection section, bool visible) async {
+    final next = {...state};
+    visible ? next.remove(section) : next.add(section);
+    state = next;
+    await ref.read(sharedPrefsProvider).setStringList(prefKey, [for (final v in next) v.name]);
+  }
+}
+
+final hiddenDrawerSectionsProvider =
+    NotifierProvider<HiddenDrawerSectionsNotifier, Set<DrawerSection>>(HiddenDrawerSectionsNotifier.new);
+
 /// Меню папок закреплено постоянной панелью (планшет и компьютер, 1.6.40,
 /// просьба владельца — «значок фиксации панели»). null — как раньше: на
 /// широком окне (от 1040) закреплено, уже — выдвигается.

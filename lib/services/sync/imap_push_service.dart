@@ -322,7 +322,7 @@ class ImapPushService {
         // достаточно синхронизировать эту папку: список сам обновится через
         // поток из БД (.watch()).
         AppLogger.info('IMAP push: событие в ${account.email} '
-            '(${count >= 0 ? "EXISTS $count" : count == ImapPushEvent.expunged ? "EXPUNGE" : count == ImapPushEvent.changed ? "NOTIFY" : "после переподключения"})');
+            '(${count >= 0 ? "EXISTS $count" : count == ImapPushEvent.expunged ? "EXPUNGE" : count == ImapPushEvent.changed ? "изменения" : "после переподключения"})');
         unawaited(_syncCoalesced(account, inbox));
       },
       onError: (Object e) {

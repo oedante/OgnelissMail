@@ -7,7 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
-import 'package:ogneliss/features/mail/providers/drawer_prefs.dart' show favoriteIconOnlyProvider;
+import 'package:ogneliss/core/theme/app_icons.dart';
+import 'package:ogneliss/features/mail/providers/drawer_prefs.dart'
+    show DrawerQuickItem, DrawerSection, favoriteIconOnlyProvider, hiddenDrawerSectionsProvider, hiddenQuickItemsProvider;
+import 'package:ogneliss/features/settings/widgets/look_sections.dart' show PhoneLayoutSections;
 import 'package:ogneliss/features/mail/providers/mail_providers.dart' show MailFilter, accountsProvider;
 import 'package:ogneliss/features/mail/providers/smart_folders.dart';
 import 'package:ogneliss/features/mail/screens/smart_folders_screen.dart';
@@ -176,6 +179,60 @@ void main() {
     await container.read(smartFoldersProvider.notifier).setEnabled('preset_unread', false);
     await settle(tester);
     expect(find.byKey(const ValueKey('tile_smart:preset_unread')), findsNothing);
+    await tearDownApp(tester);
+  });
+  // Просьба пользователей 07.12.2026: разделы меню можно убрать, вернуть — в
+  // настройках, а вход в настройки остаётся всегда.
+  testWidgets('меню: разделы убираются, «Настройки» в меню остаются всегда', (tester) async {
+    await setUpApp(tester, const Scaffold(body: Row(children: [SizedBox(width: 360, child: MailDrawer(docked: true))])),
+        animated: true);
+    const settingsRow = ValueKey('drawer_settings_row');
+    expect(find.text('Папки'), findsOneWidget);
+    expect(find.text('Умные папки'), findsOneWidget);
+    expect(find.text('Избранное'), findsOneWidget);
+    expect(find.byKey(settingsRow), findsNothing, reason: 'есть плитка «Настройки» в избранном');
+
+    // Долгое нажатие на заголовок — «Убрать из меню».
+    await tester.longPress(find.text('Избранное'));
+    await settle(tester);
+    expect(find.textContaining('Вернуть: Настройки'), findsOneWidget);
+    await tester.tap(find.text('Убрать из меню'));
+    await settle(tester);
+    expect(container.read(hiddenDrawerSectionsProvider), {DrawerSection.favorites});
+    expect(find.text('Избранное'), findsNothing);
+    expect(find.byKey(settingsRow), findsOneWidget, reason: 'плитки нет, ящик один — строка внизу');
+
+    final hidden = container.read(hiddenDrawerSectionsProvider.notifier);
+    await hidden.setVisible(DrawerSection.folders, false);
+    await hidden.setVisible(DrawerSection.smart, false);
+    await settle(tester);
+    expect(find.text('Папки'), findsNothing);
+    expect(find.text('Умные папки'), findsNothing);
+    expect(find.byKey(const ValueKey('tile_smart:preset_unread')), findsNothing);
+    expect(find.byIcon(AppIcons.push_pin), findsOneWidget, reason: 'значок закрепления на месте');
+    expect(find.byKey(settingsRow), findsOneWidget);
+
+    // Избранное вернули — снова плитка; плитку выключили — снова строка.
+    await hidden.setVisible(DrawerSection.favorites, true);
+    await settle(tester);
+    expect(find.byKey(settingsRow), findsNothing);
+    await container.read(hiddenQuickItemsProvider.notifier).setVisible(DrawerQuickItem.settings, false);
+    await settle(tester);
+    expect(find.byKey(settingsRow), findsOneWidget);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('настройки: убранный раздел меню включается обратно', (tester) async {
+    await setUpApp(tester, const Scaffold(body: SingleChildScrollView(child: PhoneLayoutSections())));
+    expect(find.text('Разделы бокового меню'), findsOneWidget);
+    await container.read(hiddenDrawerSectionsProvider.notifier).setVisible(DrawerSection.smart, false);
+    await tester.pumpAndSettle();
+    final sw = find.byKey(const ValueKey('drawerSection_smart'));
+    expect(tester.widget<SwitchListTile>(find.descendant(of: sw, matching: find.byType(SwitchListTile))).value, isFalse);
+    await tester.tap(sw);
+    await tester.pumpAndSettle();
+    expect(container.read(hiddenDrawerSectionsProvider), isEmpty);
+    expect((await SharedPreferences.getInstance()).getStringList('drawer_sections_hidden'), isEmpty);
     await tearDownApp(tester);
   });
 }

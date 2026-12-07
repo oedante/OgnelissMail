@@ -4579,4 +4579,8 @@
     <string name="uiAnimationsHint">Auf manchen Telefonen können Animationen ruckeln – dann ausschalten. Das Absenderbild fliegt beim Öffnen einer E-Mail nicht mit. Auch ohne diesen Schalter wechseln Bildschirme und Bereiche einheitlich – seitlich eingeschoben, wie eine E-Mail. „Bewegung reduzieren“ und die Systemeinstellung „Animationen entfernen“ schalten auch diese Animationen aus.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Neue E-Mails werden abgerufen</string>
+    <string name="drawerSectionsTitle">Bereiche des Seitenmenüs</string>
+    <string name="drawerSectionsHelp">Einen nicht benötigten Bereich können Sie aus dem Menü entfernen: hier oder durch langes Drücken auf seine Überschrift im Menü. Zurückholen können Sie ihn hier. Die Einstellungen bleiben immer im Menü.</string>
+    <string name="drawerHideSection">Aus dem Menü entfernen</string>
+    <string name="drawerHideSectionHint">Zurückholen: {path}</string>
 </resources>

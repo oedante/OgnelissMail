@@ -4585,4 +4585,8 @@
     <string name="uiAnimationsHint">Sur certains téléphones, les animations peuvent saccader — désactivez-les alors. La photo de l’expéditeur ne s’envole pas vers l’e-mail ouvert. Même sans cet interrupteur, écrans et sections changent de la même façon — en glissant de côté, comme un e-mail. « Réduire les animations » et le réglage système « Supprimer les animations » désactivent aussi ces animations.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Recherche de nouveaux e-mails</string>
+    <string name="drawerSectionsTitle">Sections du menu latéral</string>
+    <string name="drawerSectionsHelp">Vous pouvez retirer du menu une section inutile : ici, ou par un appui long sur son titre dans le menu. Pour la rétablir, revenez ici. Les paramètres restent toujours dans le menu.</string>
+    <string name="drawerHideSection">Retirer du menu</string>
+    <string name="drawerHideSectionHint">Pour la rétablir : {path}</string>
 </resources>

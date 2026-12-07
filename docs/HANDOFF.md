@@ -701,8 +701,42 @@ IDLE не держится, и проверка по будильнику в п�
 Вернуться — если владелец скажет или журналы покажут, что без сигнала
 нельзя.
 
-**C1. iPhone: расширение уведомлений** — см. раздел ниже, когда будет готово;
-право фильтрации Apple: ответа в почте владельца нет (06.12). Где смотреть:
+**C1. iPhone: расширение уведомлений — код готов (07.12.2026).**
+`ios/OgnelissNotifications/` (README там же), подключение в Xcode —
+`docs/guides/IOS_PUSH_SETUP.md`, раздел 2. Как устроено:
+- приложение после каждой проверки почты и при сворачивании пишет в App
+  Group `notif_ext_v1` (`lib/services/notifications/ios_notify_extension.dart`):
+  ящики IMAP, которые расширению можно проверять (не Exchange, не общие и
+  архивы, не ручная проверка, без сбоя входа), режимы и подписи ящиков,
+  последний известный UID «Входящих», правила устройства, блокировки, тихие
+  часы, фокус, тексты на языке приложения, `fg` — приложение на экране;
+- расширение (Swift, без пакетов): по сигналу с `w` — свой маленький IMAP
+  (`MiniImap.swift`: TLS / STARTTLS, LOGIN / AUTHENTICATE PLAIN, XOAUTH2,
+  EXAMINE, UID FETCH заголовков), пароли и ключи OAuth — из связки ключей
+  приложения (`SharedKeychain.swift`, flutter_secure_storage; истекающий ключ
+  OAuth обновляет и пишет обратно в том же виде); решение — копия
+  `SyncService._showNewMailNotifications` (`MailCheck.decide`); показ — как у
+  приложения (до 4 отдельных, остальное сводкой, те же id и группы);
+- что показано — `notif_ext_done_v1` в App Group; приложение перед показом
+  «Входящих» добавляет эти Message-ID к уже показанным
+  (`SyncService.noteNotifiedElsewhere`), второго уведомления нет; нажатие —
+  payload с `mid`, `NotificationRouter` ищет письмо по Message-ID (ждёт до 15 с
+  синхронизации), не нашёл — открывает ящик;
+- сервер отказал во входе — ящик не проверяется до новых настроек от
+  приложения (чтобы не заблокировать ящик неудачными входами);
+- тексты самого сигнала `PUSH_WAKE_*` — `ios/Runner/*.lproj/Localizable.strings`
+  (ключи `iospush_*`; `scripts/ios_localizations.py` различает их и
+  Localizable.strings виджетов);
+- CI: `build-ios` проверяет компиляцию Swift расширения.
+Ограничения: только IMAP; нет кнопок действий, счётчика на значке и начала
+текста письма; сертификаты, принятые в приложении вручную, расширение не
+принимает. С тихими сигналами (режим по умолчанию) расширение не
+запускается — включается сборкой с `PUSH_WAKE_MODE=alert` после одобрения
+права фильтрации (IOS_PUSH_SETUP 2.3). Проверено только компиляцией в CI и
+модульными тестами Dart (`test/unit/ios_notify_extension_test.dart`); на
+iPhone — проверка владельца пробным сигналом (IOS_PUSH_SETUP, п. 5).
+
+Право фильтрации Apple: ответа в почте владельца нет (06.12). Где смотреть:
 developer.apple.com → Account → Certificates, Identifiers & Profiles →
 Identifiers → `com.ogneliss.mail.notifications` → вкладка запросов
 возможностей (Capability Requests / Additional Capabilities): статус

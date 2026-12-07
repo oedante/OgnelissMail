@@ -3,7 +3,9 @@
 
 tool/l10n/l10n.py gen раскладывает тексты на каждый язык приложения:
   ios/Runner/<язык>.lproj/InfoPlist.strings — название и запросы разрешений;
-  ios/OgnelissWidgets/<язык>.lproj/Localizable.strings — подписи виджетов.
+  ios/OgnelissWidgets/<язык>.lproj/Localizable.strings — подписи виджетов;
+  ios/Runner/<язык>.lproj/Localizable.strings — текст сигнала проверки почты
+  (2.7.16, push в режиме alert).
 Xcode кладёт в приложение только файлы, которые знает проект. Скрипт
 дописывает недостающие языки в группы InfoPlist.strings и
 Localizable.strings файла project.pbxproj и в список языков проекта
@@ -21,11 +23,26 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 
-# Группа файла → папка с переводами.
+# Группа файла → папка с переводами (если по родительской группе проекта
+# папку не узнать). Localizable.strings есть и у виджетов, и (с 2.7.16) у
+# приложения — папку решает группа проекта, в которой лежит файл.
 GROUPS = {
     'InfoPlist.strings': 'ios/Runner',
     'Localizable.strings': 'ios/OgnelissWidgets',
 }
+PARENTS = {'Runner': 'ios/Runner', 'OgnelissWidgets': 'ios/OgnelissWidgets'}
+
+
+def folder_of(text, gid, name):
+    """Папка переводов группы gid: по группе проекта, где она лежит."""
+    for m in re.finditer(r'\t\t[0-9A-F]{24} /\* [^*]*? \*/ = \{\n\t\t\tisa = PBXGroup;\n(.*?)\n\t\t\};\n', text, re.S):
+        body = m.group(1)
+        if gid not in body:
+            continue
+        p = re.search(r'\t\t\t(?:path|name) = "?([^";]+)"?;', body)
+        if p and p.group(1) in PARENTS:
+            return PARENTS[p.group(1)]
+    return GROUPS[name]
 
 
 def langs_in(folder, name):
@@ -66,7 +83,7 @@ def patch(text):
         if name not in GROUPS:
             continue
         have = set(re.findall(r'/\* ([A-Za-z\-]+) \*/', children))
-        folder = GROUPS[name]
+        folder = folder_of(text, gid, name)
         extra = ''
         for lang in langs_in(folder, name):
             if lang in have:

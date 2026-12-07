@@ -1,0 +1,3 @@
+/* Текст сигнала проверки почты (push в режиме alert, если расширение уведомлений не успело). Создано tool/l10n/l10n.py gen из assets/l10n/da.xml — не править вручную. */
+"PUSH_WAKE_TITLE" = "Ogneliss Mail";
+"PUSH_WAKE_BODY" = "Søger efter ny post";

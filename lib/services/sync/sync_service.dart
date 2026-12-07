@@ -68,6 +68,7 @@ import '../../services/mail/engine/mail_engine_service.dart';
 import 'package:mail_engine/mail_engine.dart' show Preheader;
 import '../../services/notifications/notification_service.dart';
 import '../../services/notifications/notification_text.dart';
+import '../../services/notifications/ios_notify_extension.dart';
 import '../../services/notifications/messenger_notifications.dart' show MessengerNotify;
 import '../../services/rules/auto_rules_service.dart';
 import '../../widgets/common/sync_progress_indicator.dart';
@@ -428,6 +429,9 @@ class SyncService {
           await _ref.read(phoneMirrorProvider).syncAll();
           // Виджет «Мой день» на рабочем столе — свежие встречи и счётчики.
           await HomeWidgetService.updateFrom(_ref);
+          // iPhone: настройки и «до какого письма видели» — расширению
+          // уведомлений (этап C1, IosNotifyExtension).
+          await IosNotifyExtension.publish(_ref.read);
         } catch (e) {
           AppLogger.warning('follow-up check failed: $e');
         }
@@ -2442,6 +2446,21 @@ class SyncService {
 
   static final Map<String, List<String>> _notifiedIds = {};
 
+  /// Письма (Message-ID), о которых уже сообщили не здесь — расширение
+  /// уведомлений iPhone.
+  static void noteNotifiedElsewhere(String accountId, Iterable<String> mids) {
+    if (mids.isEmpty) return;
+    final list = _notifiedIds.putIfAbsent(accountId, () => <String>[]);
+    for (final m in mids) {
+      final mid = m.trim().toLowerCase();
+      if (mid.contains('@') && !list.contains(mid)) list.add(mid);
+    }
+    if (list.length > 500) list.removeRange(0, list.length - 500);
+  }
+
+  @visibleForTesting
+  static bool firstNotificationForTest(String accountId, EmailModel e) => _firstNotification(accountId, e);
+
   static bool _firstNotification(String accountId, EmailModel e) {
     final mid = e.internetMessageId?.trim().toLowerCase();
     if (mid == null || !mid.contains('@')) return true;
@@ -2533,6 +2552,11 @@ class SyncService {
       return;
     }
     if (_noNotifyFolderTypes.contains(folder.type)) return;
+    // iPhone: о письмах «Входящих», о которых уже сообщило расширение
+    // уведомлений (C1), второй раз не сообщаем.
+    if (folder.type == FolderType.inbox) {
+      noteNotifiedElsewhere(account.id, await IosNotifyExtension.notifiedBy(account.id));
+    }
     // Виртуальные папки Gmail («Вся почта», «Важные», «Помеченные») — те же
     // письма, что во «Входящих»: уведомление приходило дважды.
     if (!folder.showInUnified) return;

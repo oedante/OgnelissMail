@@ -263,6 +263,10 @@ jobs:
           # receive_sharing_intent — без пакета, только UIKit.
           xcrun -sdk iphoneos swiftc -typecheck -parse-as-library -application-extension \
             -target arm64-apple-ios15.0 ios/OgnelissShare/*.swift
+          # Расширение уведомлений (этап В, 07.12.2026): IMAP, связка ключей,
+          # OAuth — без пакетов, только системные библиотеки.
+          xcrun -sdk iphoneos swiftc -typecheck -parse-as-library -application-extension \
+            -target arm64-apple-ios15.0 ios/OgnelissNotifications/*.swift
       - name: Install dependencies
         run: flutter pub get
       - name: Generate code

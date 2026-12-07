@@ -4577,4 +4577,6 @@
     <string name="certsDataSection">Certifikater og databeskyttelse</string>
     <string name="logResetSection">Log og nulstilling</string>
     <string name="uiAnimationsHint">På nogle telefoner kan animationer hakke — slå dem så fra. Afsenderens billede flyver ikke ind i den åbnede e-mail. Også uden denne kontakt skifter skærme og sektioner på samme måde — de glider ind fra siden som en e-mail. »Reducér bevægelse« og systemindstillingen »Fjern animationer« slår også disse animationer fra.</string>
+    <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
+    <string name="iospush_PUSH_WAKE_BODY">Søger efter ny post</string>
 </resources>

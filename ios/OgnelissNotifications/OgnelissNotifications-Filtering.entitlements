@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Те же права, что в OgnelissNotifications.entitlements, и право на
+     фильтрацию уведомлений: расширение может не показывать сам сигнал.
+     Указывать в Code Signing Entitlements цели ТОЛЬКО после того, как Apple
+     одобрит заявку (developer.apple.com → Identifiers →
+     com.ogneliss.mail.notifications → Capability Requests): с правом, которого
+     нет в профиле, сборка не подпишется. -->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.ogneliss.mail</string>
+	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.ogneliss.mail</string>
+		<string>$(AppIdentifierPrefix)com.ogneliss.mail.shared</string>
+	</array>
+	<key>com.apple.developer.usernotifications.filtering</key>
+	<true/>
+</dict>
+</plist>

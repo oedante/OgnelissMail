@@ -21,19 +21,28 @@
   push при смене сети быстрее (раньше до 10 с на ящик), молчащий сервер не
   копит открытые соединения. Сигналы RuStore — не подключаем (проверка
   условий — `docs/HANDOFF.md`, 4.18).
+- **iPhone (этап C, «Делаем» 06.12).** Расширение уведомлений: по сигналу
+  сервера оно само проверяет «Входящие» IMAP-ящиков и показывает новые письма
+  — даже если приложение смахнули. Код в архиве; подключить в Xcode —
+  раздел 1а (по желанию). Работать оно начнёт только после одобрения Apple
+  права фильтрации и сборки с `PUSH_WAKE_MODE=alert`; до этого ничего не
+  меняет.
 
 Сообщений пользователю новых нет — всё только в журнале. Подробно —
 `STORE_NOTES_2.7.16.md` и `docs/HANDOFF.md`, раздел 4.17. Схема базы (31),
 библиотеки, серверы, `AndroidManifest.xml`, `Info.plist` и файлы Xcode с
 2.7.15 не менялись. Новые файлы Kotlin и Dart: `NetworkWatch.kt`,
 `lib/core/network/network_watch.dart`,
-`lib/services/mail/imap/idle_tuner.dart`.
+`lib/services/mail/imap/idle_tuner.dart`,
+`lib/services/notifications/ios_notify_extension.dart`; новая папка
+`ios/OgnelissNotifications/` (расширение уведомлений) и
+`ios/Runner/*.lproj/Localizable.strings` (текст сигнала).
 
 | | Нужно? |
 |---|---|
 | Распаковка объединением | да — раздел 0 (новые файлы, удалённых нет) |
 | `pod install` | нет: плагины те же |
-| Xcode | нет |
+| Xcode | по желанию — раздел 1а (расширение уведомлений); без него всё работает как раньше |
 | Тег `v2.7.16` | да — раздел 2, после слияния PR |
 | Проверить на телефоне | да — раздел 3 (лучше на двух марках Android) |
 | Серверы, сайт, Google Cloud, `dart_defines` | нет |
@@ -76,6 +85,27 @@ xcodebuild -project ios/Runner.xcodeproj -target OgnelissShare -configuration Re
 ```bash
 scripts/build_ios.sh --team 97Y5M72T65 --upload
 ```
+
+## 1а. iPhone: расширение уведомлений (по желанию)
+
+Можно подключить сейчас или позже — до одобрения Apple права фильтрации
+расширение не запускается (сервер шлёт тихие сигналы), сборка и приложение
+работают как раньше. Шаги — `docs/guides/IOS_PUSH_SETUP.md`:
+- п. 2.1 — у Runner: файл `ios/Runner/en.lproj/Localizable.strings` в группу
+  Runner (остальные языки допишет `scripts/build_ios.sh`); Keychain Sharing
+  у Runner **не нужен**;
+- п. 2.2 — новая цель `OgnelissNotifications` (около 10 минут, как виджеты);
+  сначала `scripts/build_ios.sh --check` — он положит файлы прав на место;
+- п. 5, «Расширение уведомлений» — пробный сигнал из Push Notifications
+  Console (тип alert, в теле `"w":1`): придёт уведомление о новом письме, а
+  рядом, пока права нет, и сам сигнал «Проверка новой почты».
+
+Ответ Apple на заявку — developer.apple.com → Certificates, Identifiers &
+Profiles → Identifiers → `com.ogneliss.mail.notifications` → вкладка
+Capability Requests (или Additional Capabilities): статус «Notification
+Service Extension filtering». Письмо приходит на почту Apple ID владельца
+учётной записи разработчика. После одобрения — п. 2.3 (другой файл прав и
+`"PUSH_WAKE_MODE": "alert"` в `config/dart_defines.json`).
 
 ## 2. Тег для сборки на GitHub: `v2.7.16`
 

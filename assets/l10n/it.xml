@@ -4577,4 +4577,6 @@
     <string name="certsDataSection">Certificati e protezione dei dati</string>
     <string name="logResetSection">Registro e ripristino</string>
     <string name="uiAnimationsHint">Su alcuni telefoni le animazioni possono scattare — in tal caso disattivale. La foto del mittente non vola nell’email aperta. Anche senza questo interruttore schermate e sezioni cambiano allo stesso modo — scorrendo di lato, come un’email. «Riduci movimento» e l’impostazione di sistema «Rimuovi animazioni» disattivano anche queste animazioni.</string>
+    <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
+    <string name="iospush_PUSH_WAKE_BODY">Controllo nuova posta</string>
 </resources>

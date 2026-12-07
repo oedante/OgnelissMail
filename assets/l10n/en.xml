@@ -4577,4 +4577,6 @@
     <string name="certsDataSection">Certificates and data protection</string>
     <string name="logResetSection">Log and reset</string>
     <string name="uiAnimationsHint">On some phones animations may stutter — if so, turn this off. The sender\'s photo doesn\'t fly into an opened email. Even without this switch, screens and sections change the same way — sliding in from the side, like an email. Reduce Motion and the system\'s Remove animations setting turn these animations off too.</string>
+    <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
+    <string name="iospush_PUSH_WAKE_BODY">Checking for new mail</string>
 </resources>

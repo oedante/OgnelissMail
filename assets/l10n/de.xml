@@ -4577,4 +4577,6 @@
     <string name="certsDataSection">Zertifikate und Datenschutz</string>
     <string name="logResetSection">Protokoll und Zurücksetzen</string>
     <string name="uiAnimationsHint">Auf manchen Telefonen können Animationen ruckeln – dann ausschalten. Das Absenderbild fliegt beim Öffnen einer E-Mail nicht mit. Auch ohne diesen Schalter wechseln Bildschirme und Bereiche einheitlich – seitlich eingeschoben, wie eine E-Mail. „Bewegung reduzieren“ und die Systemeinstellung „Animationen entfernen“ schalten auch diese Animationen aus.</string>
+    <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
+    <string name="iospush_PUSH_WAKE_BODY">Neue E-Mails werden abgerufen</string>
 </resources>

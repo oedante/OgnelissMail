@@ -113,6 +113,15 @@ class NotificationService {
     return '$n ${_t(key)}';
   }
 
+  /// Тексты для расширения уведомлений iPhone (IosNotifyExtension): на языке
+  /// уведомлений, «N новых писем» — готовыми строками до 20 (формы числа
+  /// расширению знать не нужно).
+  Map<String, Object?> extensionTexts() => {
+        'noSubject': _t('noSubject'),
+        'newMessage': _t('newMessage'),
+        'count': [for (var n = 0; n <= 20; n++) _newMailCount(n)],
+      };
+
   /// Колбэк действий уведомления (подключается из main к NotificationActionHandler).
   void Function(String actionId, String? payload, String? input)? onResponse;
 

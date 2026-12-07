@@ -4631,4 +4631,6 @@
     <string name="certsDataSection">Сертификаты и защита данных</string>
     <string name="logResetSection">Журнал и сброс</string>
     <string name="uiAnimationsHint">На части телефонов анимации могут подёргиваться — тогда выключите. Портрет при открытии письма не перелетает. Экраны и разделы и без этого выключателя сменяются одинаково — сдвигом вбок, как письмо. «Уменьшить движение» и системное «Убрать анимацию» выключают и эти анимации.</string>
+    <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
+    <string name="iospush_PUSH_WAKE_BODY">Проверка новой почты</string>
 </resources>

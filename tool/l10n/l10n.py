@@ -559,7 +559,9 @@ def cmd_gen(a):
 #                    translatable="false" там сохраняются);
 #   ios_<ключ>     → ios/Runner/<l>.lproj/InfoPlist.strings (название и
 #                    запросы разрешений);
-#   ioswidget_<ключ> → ios/OgnelissWidgets/<l>.lproj/Localizable.strings.
+#   ioswidget_<ключ> → ios/OgnelissWidgets/<l>.lproj/Localizable.strings;
+#   iospush_<ключ> → ios/Runner/<l>.lproj/Localizable.strings (2.7.16: текст
+#                    сигнала проверки почты, loc-key push в режиме alert).
 # Нет перевода — английский текст (Android берёт его сам из values/).
 # Новые папки .lproj Xcode должен знать: scripts/ios_localizations.py
 # (вызывает build_ios.sh) дописывает их в project.pbxproj.
@@ -577,6 +579,7 @@ def gen_platform_strings(langs):
     a_keys = [k for k in order if k.startswith('android_')]
     i_keys = [k for k in order if k.startswith('ios_')]
     w_keys = [k for k in order if k.startswith('ioswidget_')]
+    p_keys = [k for k in order if k.startswith('iospush_')]
     res = os.path.join(ROOT, 'android/app/src/main/res')
     written = []
     for lang in langs:
@@ -612,7 +615,9 @@ def gen_platform_strings(langs):
         lp = IOS_LPROJ.get(lang, lang)
         for keys, pre, rel, title in (
                 (i_keys, 'ios_', f'ios/Runner/{lp}.lproj/InfoPlist.strings', 'Тексты Info.plist (название и запросы разрешений).'),
-                (w_keys, 'ioswidget_', f'ios/OgnelissWidgets/{lp}.lproj/Localizable.strings', 'Виджеты Ogneliss Mail')):
+                (w_keys, 'ioswidget_', f'ios/OgnelissWidgets/{lp}.lproj/Localizable.strings', 'Виджеты Ogneliss Mail'),
+                (p_keys, 'iospush_', f'ios/Runner/{lp}.lproj/Localizable.strings',
+                 'Текст сигнала проверки почты (push в режиме alert, если расширение уведомлений не успело).')):
             if not keys:
                 continue
             out = [f'/* {title} Создано tool/l10n/l10n.py gen из assets/l10n/{lang}.xml — не править вручную. */']

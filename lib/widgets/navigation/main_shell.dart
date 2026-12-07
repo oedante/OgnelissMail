@@ -10,6 +10,7 @@
 import '../../features/mail/providers/mail_open_cache.dart';
 import '../../features/mail/widgets/mail_html_view.dart' show MailWebViewPool;
 import '../../features/compose/widgets/mail_editor.dart' show MailEditorPool;
+import '../../services/notifications/ios_notify_extension.dart';
 import '../../services/sync/offline_store_service.dart';
 import '../../services/notifications/email_reminder_service.dart';
 import '../../services/mail/auto_reply_status.dart';
@@ -94,6 +95,8 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
     // или задаче, когда главный экран уже на месте.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.read(notificationRouterProvider).consumePending();
+      // Запуск — приложение на экране (resumed при запуске не приходит).
+      if (mounted) IosNotifyExtension.setForeground(true, ref.read);
     });
     // Значок на рабочем столе («пришли письма») — сброшен при открытии.
     // Чуть позже: сначала приложение разберёт нажатое уведомление.
@@ -169,6 +172,9 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
       unawaited(BackgroundJournal.note('открыто',
           'в фоне ${away.inMinutes >= 1 ? '${away.inMinutes} мин' : '${away.inSeconds} с'}'));
     }
+    // iPhone: на экране расширение уведомлений молчит (C1).
+    if (state == AppLifecycleState.resumed) IosNotifyExtension.setForeground(true, ref.read);
+    if (state == AppLifecycleState.paused) IosNotifyExtension.setForeground(false, ref.read);
     if (state == AppLifecycleState.paused) {
       _pausedAt = DateTime.now();
       unawaited(BackgroundJournal.note('свёрнуто', 'приложение ушло в фон'));

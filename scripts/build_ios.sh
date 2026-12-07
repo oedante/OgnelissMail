@@ -262,9 +262,16 @@ SHARE_PLIST="$ARCHIVE/Products/Applications/Runner.app/PlugIns/OgnelissShare.app
 if [[ -f "$SHARE_PLIST" ]] && ! /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$SHARE_PLIST" >/dev/null 2>&1; then
   fail "«Поделиться»: в Info.plist расширения нет NSExtension — у цели OgnelissShare в Build Settings: Info.plist File = OgnelissShare/Info.plist, Generate Info.plist File = No (docs/guides/IOS_SHARE_EXTENSION.md, шаг 1.7)"
 fi
+# Расширение уведомлений (этап В): без NSExtension iOS его не запустит, а App
+# Store отклонит сборку — тот же случай, что с «Поделиться».
+NOTIF_PLIST="$ARCHIVE/Products/Applications/Runner.app/PlugIns/OgnelissNotifications.appex/Info.plist"
+if [[ -f "$NOTIF_PLIST" ]] && ! /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPrincipalClass' "$NOTIF_PLIST" >/dev/null 2>&1; then
+  fail "Уведомления: в Info.plist расширения нет NSExtension — у цели OgnelissNotifications в Build Settings: Info.plist File = OgnelissNotifications/Info.plist, Generate Info.plist File = No (docs/guides/IOS_PUSH_SETUP.md, раздел 2)"
+fi
 # Версия и сборка расширений — как у приложения (90056 / 90057 / 90360 «missing
 # CFBundleVersion … OgnelissShare.appex», 30.11.2026): пусто, если цели не
-# назначен свой xcconfig (Share.xcconfig, Widgets.xcconfig) — Runner → PROJECT
+# назначен свой xcconfig (Share.xcconfig, Widgets.xcconfig,
+# Notifications.xcconfig) — Runner → PROJECT
 # → Info → Configurations.
 APP_PLIST="$ARCHIVE/Products/Applications/Runner.app/Info.plist"
 pv() { /usr/libexec/PlistBuddy -c "Print :$2" "$1" 2>/dev/null || true; }
@@ -273,7 +280,7 @@ APP_VER="$(pv "$APP_PLIST" CFBundleShortVersionString) ($(pv "$APP_PLIST" CFBund
 # не-ASCII знаки сразу после $имя частью имени («ver?: unbound variable»,
 # 01.12.2026).
 BAD_EXT=""
-for ext in OgnelissShare:Share OgnelissWidgetsExtension:Widgets; do
+for ext in OgnelissShare:Share OgnelissWidgetsExtension:Widgets OgnelissNotifications:Notifications; do
   name=${ext%%:*}; cfg=${ext##*:}
   plist="$ARCHIVE/Products/Applications/Runner.app/PlugIns/${name}.appex/Info.plist"
   [[ -f "$plist" ]] || continue

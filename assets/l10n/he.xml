@@ -4602,4 +4602,6 @@
     <string name="certsDataSection">אישורים והגנת מידע</string>
     <string name="logResetSection">יומן ואיפוס</string>
     <string name="uiAnimationsHint">בחלק מהטלפונים ההנפשות עלולות לקפוץ — במקרה כזה כבו אותן. תמונת השולח לא עפה אל ההודעה שנפתחה. גם בלי המתג הזה מסכים ומדורים מתחלפים באותו אופן — בהחלקה מהצד, כמו הודעה. „הפחתת תנועה“ והגדרת המערכת „הסרת הנפשות“ מכבות גם את ההנפשות האלה.</string>
+    <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
+    <string name="iospush_PUSH_WAKE_BODY">בודק אם יש דואר חדש</string>
 </resources>

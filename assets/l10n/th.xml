@@ -4550,4 +4550,6 @@
     <string name="certsDataSection">ใบรับรองและการปกป้องข้อมูล</string>
     <string name="logResetSection">บันทึกและการรีเซ็ต</string>
     <string name="uiAnimationsHint">ในโทรศัพท์บางรุ่นแอนิเมชันอาจกระตุก — หากเป็นเช่นนั้นให้ปิด รูปผู้ส่งจะไม่ลอยไปยังอีเมลที่เปิด แม้ไม่เปิดสวิตช์นี้ หน้าจอและส่วนต่างๆ ก็เปลี่ยนแบบเดียวกัน คือเลื่อนเข้ามาจากด้านข้างเหมือนอีเมล «ลดการเคลื่อนไหว» และการตั้งค่าระบบ «นำแอนิเมชันออก» จะปิดแอนิเมชันเหล่านี้ด้วย</string>
+    <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
+    <string name="iospush_PUSH_WAKE_BODY">กำลังตรวจหาอีเมลใหม่</string>
 </resources>

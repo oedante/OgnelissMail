@@ -13,7 +13,9 @@ import AppIntents
 ///    (UserDefaults group.com.ogneliss.mail): расширение виджетов читает их
 ///    оттуда, своих данных у него нет;
 ///  · «refresh» — перерисовать виджеты (WidgetCenter);
-///  · «take» — какой экран открыть по нажатию на виджет.
+///  · «take» — какой экран открыть по нажатию на виджет;
+///  · «read» {key} — строка из общего контейнера (расширение уведомлений,
+///    lib/services/notifications/ios_notify_extension.dart).
 /// Нажатие на виджет открывает ссылку com.ogneliss.mail://widget?t=<экран>;
 /// AppDelegate передаёт её сюда ([handle]), Dart получает «open» и забирает
 /// экран тем же «take». Без цели виджетов и App Group всё это безвредно:
@@ -37,6 +39,14 @@ enum WidgetBridgePlugin {
           UserDefaults(suiteName: appGroup)?.set(json, forKey: key)
         }
         result(nil)
+      case "read":
+        // Данные, которые пишет расширение уведомлений (C1, 07.12.2026):
+        // о каких письмах оно уже сообщило — приложение их не повторяет.
+        if let args = call.arguments as? [String: Any], let key = args["key"] as? String {
+          result(UserDefaults(suiteName: appGroup)?.string(forKey: key))
+        } else {
+          result(nil)
+        }
       case "refresh":
         #if canImport(WidgetKit)
         if #available(iOS 14.0, *) { WidgetCenter.shared.reloadAllTimelines() }

@@ -9,6 +9,7 @@
 //    запоминается и выполняется, когда откроется главный экран (MainShell),
 //    иначе заставка перезаписала бы его своим переходом на /mail.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
 
@@ -18,6 +19,7 @@ import 'package:go_router/go_router.dart' show GoRouter, ImperativeRouteMatch;
 
 import '../../core/logging/app_logger.dart';
 import '../../core/navigation/app_router.dart';
+import '../../data/providers/database_provider.dart';
 import '../../features/mail/providers/mail_providers.dart' show allAccountsModeProvider, accountsProvider;
 import '../../features/settings/providers/account_groups_provider.dart' show activeGroupIdProvider;
 import '../../features/settings/providers/settings_provider.dart' show settingsProvider;
@@ -157,8 +159,52 @@ class NotificationRouter {
   /// Повтор того же нажатия — в пределах [_repeatWindow].
   static const _repeatWindow = Duration(seconds: 5);
 
+  /// Письмо из уведомления расширения iPhone (C1): номера письма в базе
+  /// расширение не знает — только Message-ID. null — не такое уведомление.
+  static ({String accountId, String mid})? extMessage(String? payload) {
+    if (payload == null || !payload.startsWith('{')) return null;
+    try {
+      final m = jsonDecode(payload) as Map<String, dynamic>;
+      final mid = (m['mid'] as String?)?.trim() ?? '';
+      final id = (m['emailId'] as String?) ?? '';
+      final acc = (m['accountId'] as String?) ?? '';
+      if ((m['type'] ?? 'email') != 'email' || id.isNotEmpty || mid.isEmpty || acc.isEmpty) return null;
+      return (accountId: acc, mid: mid.replaceAll(RegExp(r'^<|>$'), ''));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Уведомление расширения: письмо — по Message-ID, когда приложение его
+  /// загрузит («Входящие» проверяются при открытии); не нашлось за 15 с —
+  /// «Входящие» этого ящика.
+  Future<void> _openExt(String payload, ({String accountId, String mid}) ext) async {
+    final m = Map<String, dynamic>.from(jsonDecode(payload) as Map);
+    try {
+      final db = _ref.read(databaseProvider);
+      for (var i = 0; i < 15; i++) {
+        final e = await db.emailByMessageId(ext.accountId, ext.mid);
+        if (e != null) {
+          m['emailId'] = e.id;
+          m['folderId'] = e.folderId;
+          break;
+        }
+        await Future<void>.delayed(const Duration(seconds: 1));
+      }
+    } catch (e) {
+      AppLogger.warning('Уведомление расширения: письмо не найдено — $e');
+    }
+    if ((m['emailId'] as String? ?? '').isEmpty) m['type'] = 'mail_summary';
+    open(jsonEncode(m));
+  }
+
   /// Нажатие на уведомление (не на кнопку).
   void open(String? payload) {
+    final ext = extMessage(payload);
+    if (ext != null) {
+      unawaited(_openExt(payload!, ext));
+      return;
+    }
     final route = routeFor(payload);
     if (route == null) {
       AppLogger.info('Уведомление: нет маршрута для нажатия');

@@ -9,7 +9,11 @@
 этого файла с командами для архива сервера 1.10.1.
 
 **Коротко, что сделать для этапа 1 (1.7.2):** п. 1.2 и 1.4 (портал Apple) →
-п. 2.1 без Keychain Sharing (Xcode) → п. 3А (сервер) → TestFlight → п. 5.
+п. 2.1, первый пункт (Xcode) → п. 3А (сервер) → TestFlight → п. 5.
+
+**Расширение уведомлений (07.12.2026):** код готов — п. 2.1–2.2 в Xcode; до
+ответа Apple оно не мешает. После одобрения права фильтрации — п. 2.3.
+Где смотреть ответ Apple — п. 1.3, «Статус».
 
 ## Как это будет работать
 
@@ -163,58 +167,103 @@ Production-ключ нужен для TestFlight и App Store. Для сборо
 архив, не в почту. Копия — в менеджере паролей или на зашифрованном носителе.
 При утечке — **Revoke** на той же странице и новый ключ.
 
-## 2. Xcode — когда в архиве появится `ios/OgnelissNotifications/`
+## 2. Xcode — расширение уведомлений (код в архиве с 07.12.2026)
 
-Откройте `ios/Runner.xcworkspace`. (`project.pbxproj` вы не получаете —
-поэтому шаги руками, как для виджетов.)
+Код — `ios/OgnelissNotifications/` (что делает и чего не делает — `README.md`
+там же). Откройте `ios/Runner.xcworkspace`. (`project.pbxproj` вы не
+получаете — поэтому шаги руками, как для виджетов.)
 
-### 2.1. Цель Runner → Signing & Capabilities
+### 2.1. Цель Runner
 
-- **«+ Capability» → Push Notifications** (Xcode добавит `aps-environment` в
-  `Runner.entitlements`);
-- **Background Modes** (уже есть: fetch, processing) → дополнительно отметьте
-  **Remote notifications**;
-- **«+ Capability» → Keychain Sharing** → группа `com.ogneliss.mail.shared`.
+- **Signing & Capabilities → «+ Capability» → Push Notifications** (Xcode
+  добавит `aps-environment` в `Runner.entitlements`); **Background Modes**
+  (уже есть: fetch, processing) → дополнительно отметьте **Remote
+  notifications**. Если это сделано на этапе 1 — пропустите.
+- **Keychain Sharing у Runner не нужен** (так было написано раньше): пароли
+  приложения лежат в его группе по умолчанию, и расширение читает её само.
+  Если вы его уже включили — оставьте, расширение найдёт пароли и так.
+- **Текст сигнала на языках приложения:** перетащите в группу Runner файл
+  `ios/Runner/en.lproj/Localizable.strings` (Target — только **Runner**,
+  «Copy items if needed» не нужна). Остальные 26 языков
+  `scripts/build_ios.sh` допишет в проект сам. Без этого файла сигнал,
+  который расширение не успело обработать, показал бы «PUSH_WAKE_BODY».
 
 ### 2.2. Новая цель — расширение уведомлений
 
-1. **File → New → Target… → Notification Service Extension** → Next:
+0. Один раз запустите `scripts/build_ios.sh --check` — он положит
+   `OgnelissNotifications.entitlements` и
+   `OgnelissNotifications-Filtering.entitlements` на место (в архиве они в
+   `ios/xcode-base/OgnelissNotifications/`, как права виджетов).
+1. **Xcode 16 и новее:** закройте Xcode и переименуйте в Finder
+   `ios/OgnelissNotifications` в `ios/OgnelissNotifications.src` (иначе Xcode
+   смешает шаблон с нашими файлами).
+2. **File → New → Target… → Notification Service Extension** → Next:
    - Product Name: `OgnelissNotifications`;
    - Language: Swift; Embed in Application: **Runner** → Finish;
    - «Activate scheme?» → **Cancel**.
-2. Удалите сгенерированные `NotificationService.swift` и `Info.plist`
-   (**Move to Trash**) и перетащите в группу `OgnelissNotifications` файлы из
-   `ios/OgnelissNotifications/` архива. Target — только
-   **OgnelissNotifications**, «Copy items if needed» — не нужно.
-3. **Runner (проект) → Info → Configurations**: для OgnelissNotifications в
-   Debug, Release и Profile — `Notifications.xcconfig` (версия и номер сборки
-   как у приложения, иначе App Store отклонит сборку).
-4. Цель **OgnelissNotifications → Build Settings**:
+3. Закройте Xcode. Из новой папки `ios/OgnelissNotifications` удалите файлы
+   шаблона (`NotificationService.swift`, `Info.plist`), перенесите туда всё
+   из `ios/OgnelissNotifications.src` и удалите пустую `.src`. Откройте Xcode;
+   в группе `OgnelissNotifications` выделите `Info.plist`, оба
+   `*.entitlements`, `Notifications.xcconfig` и `README.md` и в File inspector
+   → Target Membership снимите галочку `OgnelissNotifications` (это настройки,
+   а не ресурсы; иначе «Multiple commands produce …/Info.plist»).
+   **Xcode 15 и старше:** удалите сгенерированные `NotificationService.swift`
+   и `Info.plist` (**Move to Trash**) и перетащите в группу
+   `OgnelissNotifications` все `*.swift` и `PrivacyInfo.xcprivacy` (Target —
+   только **OgnelissNotifications**), а `Info.plist`, `*.entitlements`,
+   `Notifications.xcconfig` — без цели.
+4. **Runner (проект, синий значок) → Info → Configurations**: для
+   OgnelissNotifications в Debug, Release и Profile —
+   `Notifications.xcconfig` (версия и номер сборки как у приложения, иначе App
+   Store отклонит сборку).
+5. Цель **OgnelissNotifications → Build Settings**:
    - iOS Deployment Target: **15.0**;
    - Info.plist File: `OgnelissNotifications/Info.plist`, Generate Info.plist
      File: **No**;
    - Marketing Version и Current Project Version — удалите значения (Delete);
    - Code Signing Entitlements:
-     `OgnelissNotifications/OgnelissNotifications.entitlements`;
+     `OgnelissNotifications/OgnelissNotifications.entitlements` (без
+     фильтрации — до ответа Apple);
    - Bundle Identifier: `com.ogneliss.mail.notifications`.
-5. **Signing & Capabilities** цели OgnelissNotifications: тот же Team;
-   **App Groups** → `group.com.ogneliss.mail`; **Keychain Sharing** →
-   `com.ogneliss.mail.shared` (как у Runner).
-6. **Build Phases** цели OgnelissNotifications → Copy Bundle Resources: должен
+6. **Signing & Capabilities** цели OgnelissNotifications: тот же Team;
+   **App Groups** → `group.com.ogneliss.mail`. **Keychain Sharing** Xcode
+   покажет сам (из файла прав) с группами `com.ogneliss.mail` и
+   `com.ogneliss.mail.shared` — так и нужно: первая — группа паролей
+   приложения. Ничего не меняйте в ней.
+7. **Build Phases** цели OgnelissNotifications → Copy Bundle Resources: должен
    быть `PrivacyInfo.xcprivacy`.
-7. Цель **Runner → Build Phases**: «Embed Foundation Extensions» (теперь там
-   `OgnelissWidgets.appex` и `OgnelissNotifications.appex`) — **выше** «Thin
-   Binary», иначе «Cycle inside Runner».
+8. Цель **Runner → Build Phases**: «Embed Foundation Extensions» (там
+   `OgnelissWidgetsExtension.appex`, `OgnelissShare.appex` и теперь
+   `OgnelissNotifications.appex`) — **выше** «Thin Binary», иначе «Cycle
+   inside Runner».
+9. `scripts/build_ios.sh --upload` сам проверит, что у расширения есть
+   NSExtension и та же версия, что у приложения.
+
+Пока сервер шлёт тихие сигналы (режим по умолчанию), расширение не
+запускается вовсе: iOS будит его только видимым push. Поэтому собрать и
+выпустить его можно и до ответа Apple — ничего не изменится, пока не
+включён режим alert (п. 2.3).
 
 ### 2.3. После одобрения права фильтрации
 
-В архиве будет `OgnelissNotifications.entitlements` с ключом
-`com.apple.developer.usernotifications.filtering`. Сначала включите
-возможность у App ID (п. 1.3), затем соберите. Если Xcode пишет «Provisioning
-profile doesn't include the …filtering entitlement»: проверьте, что
-возможность включена у `com.ogneliss.mail.notifications`, и обновите профили
-(**Xcode → Settings → Accounts → Download Manual Profiles**, или снимите и
-снова поставьте «Automatically manage signing»).
+1. App ID `com.ogneliss.mail.notifications` → Capabilities → включите
+   одобренную возможность (п. 1.3) → Save.
+2. Цель **OgnelissNotifications → Build Settings → Code Signing
+   Entitlements**: `OgnelissNotifications/OgnelissNotifications-Filtering.entitlements`
+   (те же права и `com.apple.developer.usernotifications.filtering`).
+3. `config/dart_defines.json` (и секрет `DART_DEFINES_JSON`, если собираете
+   в GitHub): `"PUSH_WAKE_MODE": "alert"`. Приложение зарегистрируется на
+   сервере заново, и сервер начнёт слать видимые сигналы — сервер менять не
+   нужно.
+4. Если Xcode пишет «Provisioning profile doesn't include the …filtering
+   entitlement»: проверьте, что возможность включена у
+   `com.ogneliss.mail.notifications`, и обновите профили (**Xcode → Settings →
+   Accounts → Download Manual Profiles**, или снимите и снова поставьте
+   «Automatically manage signing»).
+
+Без права фильтрации режим alert не включайте: каждый сигнал (раз в 15
+минут) оставался бы в Центре уведомлений строкой «Проверка новой почты».
 
 ## 3. Сервер — один из двух вариантов
 
@@ -312,18 +361,25 @@ profile doesn't include the …filtering entitlement»: проверьте, чт
 2. Токен уведомлений для пробного сигнала: отладочная сборка из Xcode пишет
    его в журнал («Сигналы сервера (отладка): токен …», консоль Xcode);
    выпускаемые сборки токен не пишут.
-3. Тестовый сигнал без сервера — **Push Notifications Console**:
+3. Откройте приложение после установки и дождитесь проверки почты: тогда
+   оно передаст расширению настройки (ящики, правила, тихие часы).
+4. Тестовый сигнал без сервера — **Push Notifications Console**:
    icloud.developer.apple.com/dashboard/notifications → вход учётной записью
    разработчика → Bundle ID `com.ogneliss.mail` → окружение как у сборки →
-   Device token → тип **alert**, в теле `"mutable-content": 1` → Send. Там же —
-   журнал доставки по токену.
-4. Пришлите себе письмо, заблокируйте телефон, отправьте сигнал — должно
-   прийти уведомление с темой письма. Без нового письма — после одобрения
-   права ничего не появится.
-5. Смахните приложение из переключателя и повторите п. 4 — должно работать
-   так же.
-6. На Mac: **Console.app** → устройство → фильтр `OgnelissNotifications` —
-   строки расширения.
+   Device token → тип **alert**, тело
+   `{"aps":{"alert":{"title-loc-key":"PUSH_WAKE_TITLE","loc-key":"PUSH_WAKE_BODY"},"mutable-content":1},"w":1}`
+   (без `"w":1` расширение сигнал не разбирает) → Send. Там же — журнал
+   доставки по токену.
+5. Сверните приложение, пришлите себе письмо, заблокируйте телефон,
+   отправьте сигнал — должно прийти уведомление «отправитель — тема».
+   Нажатие открывает письмо. До одобрения права рядом останется и сам сигнал
+   «Проверка новой почты»; после — без нового письма ничего не появится.
+6. Смахните приложение из переключателя и повторите п. 5 — должно работать
+   так же. Пока приложение открыто на экране, расширение молчит (уведомления
+   показывает приложение).
+7. На Mac: **Console.app** → устройство → фильтр
+   `subsystem:com.ogneliss.mail.notifications` — строки расширения («ящик:
+   новых …, показано …», «сервер отказал …»). Адреса и темы там скрыты.
 
 ## Тест до одобрения Apple (этап 1)
 
@@ -333,8 +389,8 @@ profile doesn't include the …filtering entitlement»: проверьте, чт
 проверяет почту и показывает уведомления, как при фоновом обновлении.
 
 - Нужно от владельца: п. 1.2, 1.4; в Xcode — только **Push Notifications** и
-  **Background Modes → Remote notifications** у Runner (п. 2.1 без Keychain
-  Sharing; `UIBackgroundModes → remote-notification` в `Info.plist` уже
+  **Background Modes → Remote notifications** у Runner (п. 2.1, первый
+  пункт; `UIBackgroundModes → remote-notification` в `Info.plist` уже
   есть); п. 3А (сервер); выложить сайт с политикой 1.5 (п. 4).
 - Проверка (п. 5.3): в Push Notifications Console тип **background**,
   приоритет 5, тело `{"aps":{"content-available":1}}`.
@@ -348,6 +404,9 @@ profile doesn't include the …filtering entitlement»: проверьте, чт
 1. Сейчас: п. 1.1–1.4 (заявка на право подана — ждём ответа Apple).
 2. Выбор сервера: А (решено 20.10.2026).
 3. Этап 1 (тихие сигналы, см. выше) — код в 1.7.2 → п. 2.1, 3А → TestFlight → п. 5.
-4. Расширение уведомлений (код в архиве) → п. 2 → TestFlight → п. 5.
-5. После одобрения права — п. 2.3, сервер переключается с тихих сигналов на
-   обычные.
+4. Расширение уведомлений (код в архиве с 07.12.2026) → п. 2.1–2.2 →
+   TestFlight. С тихими сигналами оно не запускается; проверить можно
+   пробным сигналом (п. 5, «Расширение уведомлений»).
+5. После одобрения права — п. 2.3: права с фильтрацией и
+   `PUSH_WAKE_MODE=alert` в сборке; сервер сам переключается с тихих
+   сигналов на видимые.

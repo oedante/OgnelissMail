@@ -92,43 +92,61 @@ struct ExtConfig {
     let quiet = dict(m, "quiet")
     let focus = dict(m, "focus")
     let texts = dict(m, "texts")
+    // По частям: одно большое выражение с замыканиями компилятор Swift
+    // разбирает очень долго.
+    var rules: [Rule] = []
+    for case let r as [String: Any] in list(m, "rules") {
+      rules.append(Rule(
+        acc: r["acc"] as? String,
+        from: strings(r, "from"),
+        subject: r["subj"] as? String,
+        ccOnly: flag(r, "cc"),
+        attachment: flag(r, "att"),
+        mailingList: flag(r, "list"),
+        notify: (r["notify"] as? String) ?? "keep",
+        markRead: flag(r, "read"),
+        move: flag(r, "move")))
+    }
+    var blocks: [Block] = []
+    for case let b as [String: Any] in list(m, "block") {
+      if let p = b["p"] as? String, !p.isEmpty { blocks.append(Block(acc: b["acc"] as? String, pattern: p)) }
+    }
+    var accounts: [Mailbox] = []
+    for case let a as [String: Any] in list(m, "accounts") {
+      if let box = mailbox(a) { accounts.append(box) }
+    }
+    var days = Set<Int>()
+    for case let d as NSNumber in list(quiet, "days") { days.insert(d.intValue) }
+    var times: [Int] = []
+    for t in strings(focus, "times") {
+      if let v = minutes(t) { times.append(v) }
+    }
+    let q = Quiet(
+      on: flag(quiet, "on"),
+      from: Int(num(quiet, "from") ?? Double(22 * 60)),
+      to: Int(num(quiet, "to") ?? Double(8 * 60)),
+      days: days)
+    let f = Focus(
+      on: flag(focus, "on"),
+      times: times,
+      weekends: flag(focus, "weekends", true),
+      vip: Set(strings(focus, "vip").map { $0.lowercased() }),
+      keywords: strings(focus, "kw").map { $0.lowercased() })
+    let at = Date(timeIntervalSince1970: (num(m, "at") ?? 0) / 1000)
     return ExtConfig(
-      at: Date(timeIntervalSince1970: (num(m, "at") ?? 0) / 1000),
+      at: at,
       on: flag(m, "on", true),
       foreground: flag(m, "fg"),
       sound: flag(m, "sound", true),
       hide: flag(m, "hide"),
-      quiet: Quiet(
-        on: flag(quiet, "on"),
-        from: Int(num(quiet, "from") ?? 22 * 60),
-        to: Int(num(quiet, "to") ?? 8 * 60),
-        days: Set(list(quiet, "days").compactMap { ($0 as? NSNumber)?.intValue })),
-      focus: Focus(
-        on: flag(focus, "on"),
-        times: strings(focus, "times").compactMap(minutes),
-        weekends: flag(focus, "weekends", true),
-        vip: Set(strings(focus, "vip")),
-        keywords: strings(focus, "kw")),
-      rules: list(m, "rules").compactMap { $0 as? [String: Any] }.map { r in
-        Rule(
-          acc: r["acc"] as? String,
-          from: strings(r, "from"),
-          subject: r["subj"] as? String,
-          ccOnly: flag(r, "cc"),
-          attachment: flag(r, "att"),
-          mailingList: flag(r, "list"),
-          notify: (r["notify"] as? String) ?? "keep",
-          markRead: flag(r, "read"),
-          move: flag(r, "move"))
-      },
-      blocks: list(m, "block").compactMap { $0 as? [String: Any] }.compactMap { b in
-        guard let p = b["p"] as? String, !p.isEmpty else { return nil }
-        return Block(acc: b["acc"] as? String, pattern: p)
-      },
+      quiet: q,
+      focus: f,
+      rules: rules,
+      blocks: blocks,
       noSubject: (texts["noSubject"] as? String) ?? "",
       newMessage: (texts["newMessage"] as? String) ?? "",
       counts: strings(texts, "count"),
-      accounts: list(m, "accounts").compactMap { $0 as? [String: Any] }.compactMap(mailbox))
+      accounts: accounts)
   }
 
   private static func mailbox(_ a: [String: Any]) -> Mailbox? {

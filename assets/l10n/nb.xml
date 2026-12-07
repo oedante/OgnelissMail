@@ -4579,4 +4579,8 @@
     <string name="uiAnimationsHint">På noen telefoner kan animasjoner hakke — slå dem av da. Avsenderens bilde flyr ikke inn i den åpnede e-posten. Også uten denne bryteren bytter skjermer og seksjoner på samme måte — de glir inn fra siden, som en e-post. «Reduser bevegelse» og systeminnstillingen «Fjern animasjoner» slår også av disse animasjonene.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Ser etter ny e-post</string>
+    <string name="drawerSectionsTitle">Deler av sidemenyen</string>
+    <string name="drawerSectionsHelp">En del du ikke trenger, kan fjernes fra menyen: her eller ved å holde inne overskriften i menyen. Du får den tilbake her. Innstillinger blir alltid værende i menyen.</string>
+    <string name="drawerHideSection">Fjern fra menyen</string>
+    <string name="drawerHideSectionHint">Få den tilbake: {path}</string>
 </resources>

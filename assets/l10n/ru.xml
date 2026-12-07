@@ -4633,4 +4633,8 @@
     <string name="uiAnimationsHint">На части телефонов анимации могут подёргиваться — тогда выключите. Портрет при открытии письма не перелетает. Экраны и разделы и без этого выключателя сменяются одинаково — сдвигом вбок, как письмо. «Уменьшить движение» и системное «Убрать анимацию» выключают и эти анимации.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Проверка новой почты</string>
+    <string name="drawerSectionsTitle">Разделы бокового меню</string>
+    <string name="drawerSectionsHelp">Ненужный раздел можно убрать из меню: здесь или долгим нажатием на его заголовок в меню. Вернуть его — здесь. «Настройки» в меню остаются всегда.</string>
+    <string name="drawerHideSection">Убрать из меню</string>
+    <string name="drawerHideSectionHint">Вернуть: {path}</string>
 </resources>

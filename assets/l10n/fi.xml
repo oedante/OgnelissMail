@@ -4579,4 +4579,8 @@
     <string name="uiAnimationsHint">Joissakin puhelimissa animaatiot voivat nykiä — poista ne silloin käytöstä. Lähettäjän kuva ei lennä avattuun viestiin. Myös ilman tätä kytkintä näkymät ja osiot vaihtuvat samalla tavalla — liukuen sivulta, kuten viesti. ”Vähennä liikettä” ja järjestelmän ”Poista animaatiot” poistavat myös nämä animaatiot.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Tarkistetaan uutta postia</string>
+    <string name="drawerSectionsTitle">Sivuvalikon osiot</string>
+    <string name="drawerSectionsHelp">Tarpeettoman osion voi poistaa valikosta täällä tai painamalla pitkään sen otsikkoa valikossa. Sen saa takaisin täältä. Asetukset pysyvät valikossa aina.</string>
+    <string name="drawerHideSection">Poista valikosta</string>
+    <string name="drawerHideSectionHint">Palauta: {path}</string>
 </resources>

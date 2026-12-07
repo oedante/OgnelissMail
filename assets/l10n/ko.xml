@@ -4552,4 +4552,8 @@
     <string name="uiAnimationsHint">일부 휴대폰에서는 애니메이션이 끊길 수 있으니 그럴 때는 끄세요. 메일을 열 때 보낸 사람 사진은 날아가지 않습니다. 이 스위치가 없어도 화면과 섹션은 메일처럼 옆에서 밀려 들어오는 같은 방식으로 전환됩니다. ‘모션 줄이기’와 시스템의 ‘애니메이션 삭제’ 설정은 이 애니메이션도 끕니다.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">새 메일 확인 중</string>
+    <string name="drawerSectionsTitle">사이드 메뉴 섹션</string>
+    <string name="drawerSectionsHelp">필요 없는 섹션은 여기에서 또는 메뉴에서 제목을 길게 눌러 메뉴에서 뺄 수 있습니다. 다시 표시하려면 여기에서 켜세요. 설정은 항상 메뉴에 남습니다.</string>
+    <string name="drawerHideSection">메뉴에서 빼기</string>
+    <string name="drawerHideSectionHint">다시 표시: {path}</string>
 </resources>

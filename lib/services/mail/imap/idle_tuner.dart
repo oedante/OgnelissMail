@@ -7,7 +7,8 @@
 //
 // Правила (без новой настройки — решение владельца «без лишних настроек»):
 // - соединение дважды подряд умерло раньше конца цикла — цикл 80% от
-//   прожитого, не меньше 3 минут; прожитое — «потолок» этой сети;
+//   прожитого, не меньше 3 минут (закрыли сервер или сеть — не меньше 1,5
+//   минуты, см. ниже); прожитое — «потолок» этой сети;
 // - шесть полных циклов подряд — цикл на 2 минуты длиннее, но не выше 80%
 //   потолка и не выше 25 минут (меньше пробуждений — меньше расход заряда);
 // - не в счёт: обрыв в первые секунды (это сервер, у него своя пауза),
@@ -15,12 +16,20 @@
 // Выученное хранится в настройках устройства: процесс Android завершается
 // часто, учиться заново каждый раз — терять неделю наблюдений.
 //
-// Соединение не живёт и 3 минут (два обрыва подряд на самом коротком цикле)
-// — IDLE в этой сети бесполезен: ящик сам переходит на проверку по
+// Соединение умирает молча (DONE/NOOP без ответа) и не живёт и 3 минут (два
+// обрыва подряд на самом коротком цикле) — IDLE в этой сети бесполезен:
+// письма лежали бы до конца цикла. Ящик сам переходит на проверку по
 // расписанию (раз в 15 минут, как резервная проверка push), как
 // «автооптимизация» FairEmail. Без сообщений пользователю — только журнал
 // (правило 08.11.2026). Настройка ящика не меняется: через 1, 3, затем 6
 // часов или в другой сети IDLE пробуется снова; полный цикл снимает счёт.
+//
+// Соединение закрывают сервер или сеть, и это видно сразу ([died] с
+// closed) — push работает: приложение тут же переподключается и забирает
+// пропущенное. Паузы нет (2.7.17: журнал OPPO, два ящика Яндекса через VPN,
+// 07.12.2026 — соединение закрывали каждые 2–3 минуты, а push выключался на
+// 1, 3, 6 часов, письма — раз в 10–15 минут). Цикл — короче, до 1,5 минуты:
+// DONE и NOOP по пути держат соединение, если его закрывают за молчание.
 
 import 'dart:convert';
 
@@ -33,6 +42,10 @@ class IdleTuner {
   IdleTuner._();
 
   static const minCycle = Duration(minutes: 3);
+
+  /// Самый короткий цикл, когда соединение закрывают сервер или сеть (это
+  /// видно сразу): DONE и NOOP чаще — соединение не молчит.
+  static const minKeepAlive = Duration(seconds: 90);
   static const defaultCycle = Duration(minutes: 9);
   static const maxCycle = Duration(minutes: 25);
   static const _grow = Duration(minutes: 2);
@@ -79,6 +92,7 @@ class IdleTuner {
     if (silent < s.cycle * 0.9) return;
     s.dies = 0;
     s.worst = null;
+    s.silentDies = false;
     if (s.strikes > 0 || s.pausedTill != null) {
       s.strikes = 0;
       s.pausedTill = null;
@@ -96,22 +110,33 @@ class IdleTuner {
     }
   }
 
-  /// Соединение умерло через [silent] тишины: сервер или сеть закрыли его,
-  /// или DONE/NOOP не дождались ответа, а новое соединение сразу поднялось.
-  static void died(String accountId, Duration silent, {required String kind, String? who}) {
+  /// Соединение умерло через [silent] тишины: [closed] — сервер или сеть
+  /// закрыли его (видно сразу, письма не потеряны), иначе — DONE/NOOP не
+  /// дождались ответа, а новое соединение сразу поднялось (умерло молча).
+  static void died(String accountId, Duration silent, {required String kind, String? who, bool closed = false}) {
     final s = _stat(accountId, kind);
     if (silent < const Duration(minutes: 1)) return; // сервер, не сеть
     if (silent > s.cycle * 1.2) return; // таймер опоздал (сон устройства)
     s.ok = 0;
     s.dies++;
+    if (!closed) s.silentDies = true;
     s.worst = s.worst == null ? silent : _max(s.worst!, silent);
     if (s.dies < _diesToShrink) return;
     final lived = s.worst!;
+    final silently = s.silentDies;
     s.dies = 0;
     s.worst = null;
+    s.silentDies = false;
     s.ceiling = s.ceiling == null ? lived : _min(s.ceiling!, lived);
     final wanted = lived * 0.8;
-    if (wanted < minCycle && s.cycle <= minCycle) {
+    // Закрывают, и это видно сразу, — push не выключать: цикл до 1,5 минуты,
+    // а закрытое соединение ImapService сразу заменяет новым.
+    final floor = silently ? minCycle : minKeepAlive;
+    if (!silently && wanted < floor && s.cycle <= floor) {
+      _save();
+      return;
+    }
+    if (wanted < floor && s.cycle <= floor) {
       // И самый короткий цикл не помог — проверка по расписанию.
       final pause = pauses[s.strikes < pauses.length ? s.strikes : pauses.length - 1];
       s.strikes++;
@@ -123,11 +148,12 @@ class IdleTuner {
           'до ${_hhmm(till)} проверка по расписанию, затем снова IDLE');
       return;
     }
-    final next = _max(minCycle, _min(s.cycle, wanted));
+    final next = _max(floor, _min(s.cycle, wanted));
     if (next < s.cycle) {
       s.cycle = next;
       _changed(who ?? accountId, kind,
-          'соединение в этой сети живёт меньше ${_mins(lived)} — цикл ${_mins(next)}');
+          '${silently ? 'соединение в этой сети живёт меньше' : 'сервер или сеть закрывают соединение раньше'} '
+          '${_mins(lived)} — цикл ${_mins(next)}');
     } else {
       _save();
     }
@@ -158,9 +184,11 @@ class IdleTuner {
         _stats.putIfAbsent(e.key, () => _IdleStat())
           ..cycle = _clamp(Duration(seconds: (v['c'] as num).toInt()))
           ..ceiling = v['x'] == null ? null : Duration(seconds: (v['x'] as num).toInt())
-          ..pausedTill = v['p'] == null ? null : DateTime.fromMillisecondsSinceEpoch((v['p'] as num).toInt())
+          ..pausedTill = v['p'] == null || v['w'] == null ? null : DateTime.fromMillisecondsSinceEpoch((v['p'] as num).toInt())
           ..pausedNet = (v['n'] as num?)?.toInt() ?? 0
-          ..strikes = (v['s'] as num?)?.toInt() ?? 0;
+          // Пауза 2.7.16 (без отметки «w») могла выйти и из закрытых
+          // соединений, где push работает, — не продолжаем её.
+          ..strikes = v['w'] == null ? 0 : (v['s'] as num?)?.toInt() ?? 0;
       }
     } catch (e) {
       AppLogger.debug('IMAP IDLE: выученные циклы не прочитаны — $e');
@@ -205,11 +233,13 @@ class IdleTuner {
             if (e.value.ceiling != null) 'x': e.value.ceiling!.inSeconds,
             if (e.value.pausedTill != null) 'p': e.value.pausedTill!.millisecondsSinceEpoch,
             if (e.value.pausedTill != null) 'n': e.value.pausedNet,
+            // Пауза из-за молчаливых обрывов (2.7.17; см. load).
+            if (e.value.pausedTill != null || e.value.strikes > 0) 'w': 1,
             if (e.value.strikes > 0) 's': e.value.strikes,
           },
       };
 
-  static Duration _clamp(Duration d) => _max(minCycle, _min(maxCycle, d));
+  static Duration _clamp(Duration d) => _max(minKeepAlive, _min(maxCycle, d));
   static Duration _min(Duration a, Duration b) => a < b ? a : b;
   static Duration _max(Duration a, Duration b) => a > b ? a : b;
 
@@ -233,6 +263,9 @@ class _IdleStat {
   int ok = 0;
   int dies = 0;
   Duration? worst;
+
+  /// Среди обрывов текущего счёта был молчаливый (DONE/NOOP без ответа).
+  bool silentDies = false;
 
   /// IDLE не держится: до какого времени и в какой сети (идентификатор
   /// Android; 0 — система сети не различает) — проверка по расписанию.

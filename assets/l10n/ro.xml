@@ -4606,4 +4606,8 @@
     <string name="uiAnimationsHint">Pe unele telefoane animațiile pot sacada — atunci dezactivați-le. Fotografia expeditorului nu zboară în e-mailul deschis. Și fără acest comutator, ecranele și secțiunile se schimbă la fel — glisând din lateral, ca un e-mail. „Redu mișcarea” și setarea de sistem „Elimină animațiile” dezactivează și aceste animații.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Se caută e-mailuri noi</string>
+    <string name="drawerSectionsTitle">Secțiunile meniului lateral</string>
+    <string name="drawerSectionsHelp">Puteți elimina din meniu o secțiune de care nu aveți nevoie: aici sau ținând apăsat pe titlul ei din meniu. O puteți readuce de aici. Setările rămân mereu în meniu.</string>
+    <string name="drawerHideSection">Elimină din meniu</string>
+    <string name="drawerHideSectionHint">Pentru readucere: {path}</string>
 </resources>

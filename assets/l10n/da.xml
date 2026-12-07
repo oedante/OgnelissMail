@@ -4579,4 +4579,8 @@
     <string name="uiAnimationsHint">På nogle telefoner kan animationer hakke — slå dem så fra. Afsenderens billede flyver ikke ind i den åbnede e-mail. Også uden denne kontakt skifter skærme og sektioner på samme måde — de glider ind fra siden som en e-mail. »Reducér bevægelse« og systemindstillingen »Fjern animationer« slår også disse animationer fra.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Søger efter ny post</string>
+    <string name="drawerSectionsTitle">Sektioner i sidemenuen</string>
+    <string name="drawerSectionsHelp">En sektion, du ikke bruger, kan fjernes fra menuen: her eller ved at holde fingeren på dens overskrift i menuen. Du får den tilbage her. Indstillinger bliver altid i menuen.</string>
+    <string name="drawerHideSection">Fjern fra menuen</string>
+    <string name="drawerHideSectionHint">Få den tilbage: {path}</string>
 </resources>

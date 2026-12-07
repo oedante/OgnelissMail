@@ -4552,4 +4552,8 @@
     <string name="uiAnimationsHint">部分手机上动画可能卡顿，此时请关闭。打开邮件时发件人头像不会飞入。即使不开此开关，屏幕和各分区也以同样方式切换——像邮件一样从侧面滑入。「减少动态效果」和系统的「移除动画」也会关闭这些动画。</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">正在检查新邮件</string>
+    <string name="drawerSectionsTitle">侧边菜单的分区</string>
+    <string name="drawerSectionsHelp">不需要的分区可以在这里或在菜单中长按其标题移出菜单，并在这里恢复。“设置”始终保留在菜单中。</string>
+    <string name="drawerHideSection">从菜单中移除</string>
+    <string name="drawerHideSectionHint">恢复：{path}</string>
 </resources>

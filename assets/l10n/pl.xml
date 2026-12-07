@@ -4633,4 +4633,8 @@
     <string name="uiAnimationsHint">Na niektórych telefonach animacje mogą się zacinać — wtedy wyłącz. Zdjęcie nadawcy nie przelatuje do otwartej wiadomości. Także bez tego przełącznika ekrany i sekcje zmieniają się jednakowo — wsuwając się z boku, jak wiadomość. „Ogranicz ruch” i systemowe „Usuń animacje” również wyłączają te animacje.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Sprawdzanie nowej poczty</string>
+    <string name="drawerSectionsTitle">Sekcje menu bocznego</string>
+    <string name="drawerSectionsHelp">Niepotrzebną sekcję można usunąć z menu: tutaj lub przytrzymując jej nagłówek w menu. Przywrócić ją można tutaj. Ustawienia zawsze pozostają w menu.</string>
+    <string name="drawerHideSection">Usuń z menu</string>
+    <string name="drawerHideSectionHint">Przywrócenie: {path}</string>
 </resources>

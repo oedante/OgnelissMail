@@ -4552,4 +4552,8 @@
     <string name="uiAnimationsHint">一部のスマートフォンではアニメーションがカクつくことがあります。その場合はオフにしてください。メールを開いても差出人の写真は飛びません。このスイッチがなくても、画面やセクションはメールと同じように横からスライドして切り替わります。「視覚効果を減らす」とシステムの「アニメーションを削除」は、これらのアニメーションもオフにします。</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">新着メールを確認中</string>
+    <string name="drawerSectionsTitle">サイドメニューのセクション</string>
+    <string name="drawerSectionsHelp">不要なセクションはここで、またはメニューの見出しを長押しして非表示にできます。元に戻すのはここから行います。「設定」は常にメニューに残ります。</string>
+    <string name="drawerHideSection">メニューから外す</string>
+    <string name="drawerHideSectionHint">元に戻す: {path}</string>
 </resources>

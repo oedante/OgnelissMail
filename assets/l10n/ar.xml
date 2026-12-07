@@ -4682,4 +4682,8 @@
     <string name="uiAnimationsHint">قد تتقطّع الحركات على بعض الهواتف — عندها أوقفها. لا تطير صورة المرسل إلى الرسالة المفتوحة. حتى دون هذا المفتاح تتبدّل الشاشات والأقسام بالطريقة نفسها — انزلاقًا من الجانب، مثل الرسالة. «تقليل الحركة» وإعداد النظام «إزالة الحركات» يوقفان هذه الحركات أيضًا.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">جارٍ التحقق من البريد الجديد</string>
+    <string name="drawerSectionsTitle">أقسام القائمة الجانبية</string>
+    <string name="drawerSectionsHelp">يمكنك إزالة قسم لا تحتاجه من القائمة: من هنا أو بالضغط المطوّل على عنوانه في القائمة. ويمكنك إعادته من هنا. تبقى الإعدادات في القائمة دائمًا.</string>
+    <string name="drawerHideSection">إزالة من القائمة</string>
+    <string name="drawerHideSectionHint">للإعادة: {path}</string>
 </resources>

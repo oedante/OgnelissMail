@@ -4579,4 +4579,8 @@
     <string name="uiAnimationsHint">Em alguns telefones as animações podem travar — nesse caso, desative. A foto do remetente não voa para o e-mail aberto. Mesmo sem este botão, telas e seções mudam da mesma forma — deslizando de lado, como um e-mail. «Reduzir movimento» e a opção do sistema «Remover animações» também desativam estas animações.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Verificando novos e-mails</string>
+    <string name="drawerSectionsTitle">Seções do menu lateral</string>
+    <string name="drawerSectionsHelp">Você pode remover do menu uma seção que não usa: aqui ou tocando e segurando o título dela no menu. Para trazê-la de volta, volte aqui. As configurações sempre ficam no menu.</string>
+    <string name="drawerHideSection">Remover do menu</string>
+    <string name="drawerHideSectionHint">Para trazer de volta: {path}</string>
 </resources>

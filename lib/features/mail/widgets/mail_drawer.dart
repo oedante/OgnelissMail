@@ -68,6 +68,7 @@ import '../../../core/theme/ogneliss_look.dart';
 import '../../settings/screens/folder_sync_settings_screen.dart' show folderNotifyOffProvider;
 import '../../../services/notifications/account_notify_mode.dart' show FolderNotify;
 import '../../../widgets/common/peek_card.dart';
+import '../../../widgets/ui/action_sheet.dart' show showChoiceSheet;
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice, quietError, quietNotice;
 import '../../../widgets/common/tile_grid.dart';
 import '../../../widgets/navigation/section_nav.dart';
@@ -106,12 +107,25 @@ class MailDrawer extends ConsumerWidget {
     final collapsedSections = ref.watch(drawerCollapsedSectionsProvider);
     final foldersCollapsed = collapsedSections.contains(DrawerSectionsNotifier.folders);
     final smartCollapsed = collapsedSections.contains(DrawerSectionsNotifier.smart);
+    // Разделы, убранные пользователем (2.7.17): вернуть — в настройках
+    // («Текст и экран → Разделы бокового меню»).
+    final hiddenSections = ref.watch(hiddenDrawerSectionsProvider);
+    final foldersShown = !hiddenSections.contains(DrawerSection.folders);
+    final smartShown = !hiddenSections.contains(DrawerSection.smart);
+    final favoritesShown = !hiddenSections.contains(DrawerSection.favorites);
+    void hide(DrawerSection s) => unawaited(ref.read(hiddenDrawerSectionsProvider.notifier).setVisible(s, false));
+    // Вход в настройки — всегда (2.7.17): плитка «Избранного» и шестерёнка
+    // ряда ящиков могут быть скрыты (избранное убрано, плитка выключена,
+    // ящик один) — тогда строка «Настройки» внизу меню.
+    final settingsElsewhere = accounts.length > 1 ||
+        (favoritesShown && !ref.watch(hiddenQuickItemsProvider).contains(DrawerQuickItem.settings));
 
     // ── Избранное ──
     List<Widget> favorites() => [
             _DrawerBand(
               shadowUp: true,
               title: l10n.tr('favorites'),
+              onHide: () => hide(DrawerSection.favorites),
               trailing: IconButton(
                 tooltip: l10n.tr('favoritesEdit'),
                 visualDensity: VisualDensity.compact,
@@ -134,6 +148,22 @@ class MailDrawer extends ConsumerWidget {
     // Компьютер и планшет (2.2.1): боковой полосы разделов нет — «Написать»
     // и разделы стоят здесь, над папками.
     final wide = !AppBottomBar.inUse(context);
+    // Планшет и компьютер (1.6.40): значок закрепления — меню постоянной
+    // панелью слева или выдвижным. На телефоне не нужен.
+    final pin = AppBottomBar.inUse(context)
+        ? null
+        : IconButton(
+            tooltip: l10n.tr(docked ? 'drawerUnpin' : 'drawerPin'),
+            visualDensity: VisualDensity.compact,
+            icon: Icon(AppIcons.push_pin,
+                size: 20,
+                fill: docked ? 1 : 0,
+                color: docked ? theme.colorScheme.primary : theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+            onPressed: () {
+              unawaited(ref.read(drawerPinnedProvider.notifier).set(!docked));
+              if (!docked) Navigator.of(context).pop();
+            },
+          );
     // «Избранное» — внизу везде (2.6.4, решение владельца 17.11.2026: «папки
     // и значок закрепления поменять местами с избранным»). Полоса «Папки» со
     // значком закрепления — сразу под разделами, на одном месте у
@@ -161,43 +191,38 @@ class MailDrawer extends ConsumerWidget {
             // заголовком на более тёмной подложке: раньше всё сливалось в
             // один список (замечание 09.10.2026).
             // «Избранное» — внизу и на планшете с компьютером (2.6.4).
-            _DrawerBand(
-              title: l10n.tr('folders'),
-              // Раздел сворачивается (29.11.2026, просьба владельца: свернуть
-              // папки и пользоваться только умными папками).
-              collapsed: foldersCollapsed,
-              onToggle: () => unawaited(ref.read(drawerCollapsedSectionsProvider.notifier).toggle(DrawerSectionsNotifier.folders)),
-              // Планшет и компьютер (1.6.40): значок закрепления — меню
-              // постоянной панелью слева или выдвижным. На телефоне не нужен.
-              trailing: AppBottomBar.inUse(context)
-                  ? null
-                  : IconButton(
-                      tooltip: l10n.tr(docked ? 'drawerUnpin' : 'drawerPin'),
-                      visualDensity: VisualDensity.compact,
-                      icon: Icon(AppIcons.push_pin,
-                          size: 20,
-                          fill: docked ? 1 : 0,
-                          color: docked ? theme.colorScheme.primary : theme.colorScheme.onSurface.withValues(alpha: 0.6)),
-                      onPressed: () {
-                        unawaited(ref.read(drawerPinnedProvider.notifier).set(!docked));
-                        if (!docked) Navigator.of(context).pop();
-                      },
-                    ),
-            ),
+            if (foldersShown)
+              _DrawerBand(
+                title: l10n.tr('folders'),
+                // Раздел сворачивается (29.11.2026, просьба владельца: свернуть
+                // папки и пользоваться только умными папками).
+                collapsed: foldersCollapsed,
+                onToggle: () => unawaited(ref.read(drawerCollapsedSectionsProvider.notifier).toggle(DrawerSectionsNotifier.folders)),
+                onHide: () => hide(DrawerSection.folders),
+                trailing: pin,
+              )
+            // «Папки» убраны — значок закрепления остаётся на своём месте.
+            else if (pin != null)
+              Align(alignment: AlignmentDirectional.centerEnd, child: pin),
             // Папки и умные папки (29.11.2026) делят место между полосой
             // «Папки» и «Избранным»: умные — своей высоты, но не выше трети
             // меню и половины этого места; папки свёрнуты — умным всё место.
             // Места совсем мало (низкое окно) — обе части в одной прокрутке.
             Expanded(
               child: LayoutBuilder(builder: (context, mid) {
-                final folderItems = [
-                  ..._buildFolderSection(context, ref, l10n, theme, foldersAsync),
-                  // Архив Ogneliss — разделом под папками ящика (1.7.3).
-                  ..._buildArchiveSection(context, ref, l10n, theme),
-                ];
+                // Папки убраны или свёрнуты — умным папкам всё место.
+                final showFolders = foldersShown && !foldersCollapsed;
+                final folderItems = showFolders
+                    ? [
+                        ..._buildFolderSection(context, ref, l10n, theme, foldersAsync),
+                        // Архив Ogneliss — разделом под папками ящика (1.7.3).
+                        ..._buildArchiveSection(context, ref, l10n, theme),
+                      ]
+                    : const <Widget>[];
                 final smartBand = _DrawerBand(
                   shadowUp: true,
                   title: l10n.tr('smartFolders'),
+                  onHide: () => hide(DrawerSection.smart),
                   collapsed: smartCollapsed,
                   onToggle: () => unawaited(
                       ref.read(drawerCollapsedSectionsProvider.notifier).toggle(DrawerSectionsNotifier.smart)),
@@ -213,18 +238,19 @@ class MailDrawer extends ConsumerWidget {
                     },
                   ),
                 );
-                final smartItems = smartCollapsed ? const <Widget>[] : _buildSmartSection(context, ref, l10n);
+                final smartItems =
+                    !smartShown || smartCollapsed ? const <Widget>[] : _buildSmartSection(context, ref, l10n);
                 if (mid.maxHeight < 160) {
                   return ListView(padding: EdgeInsets.zero, children: [
-                    if (!foldersCollapsed) ...folderItems,
-                    smartBand,
+                    ...folderItems,
+                    if (smartShown) smartBand,
                     ...smartItems,
                   ]);
                 }
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  if (!foldersCollapsed) Expanded(child: ListView(padding: EdgeInsets.zero, children: folderItems)),
-                  smartBand,
-                  if (foldersCollapsed)
+                  if (showFolders) Expanded(child: ListView(padding: EdgeInsets.zero, children: folderItems)),
+                  if (smartShown) smartBand,
+                  if (!showFolders)
                     Expanded(child: ListView(padding: EdgeInsets.zero, children: smartItems))
                   else if (smartItems.isNotEmpty)
                     ConstrainedBox(
@@ -234,7 +260,19 @@ class MailDrawer extends ConsumerWidget {
                 ]);
               }),
             ),
-            ...favorites(),
+            if (favoritesShown) ...favorites(),
+            if (!settingsElsewhere) ...[
+              Divider(height: 1, thickness: 1, color: theme.colorScheme.outlineVariant),
+              ListTile(
+                key: const ValueKey('drawer_settings_row'),
+                leading: const Icon(AppIcons.settings),
+                title: Text(l10n.tr('settings')),
+                onTap: () {
+                  _close(context);
+                  context.push('/settings');
+                },
+              ),
+            ],
             // Тема на закреплённой панели (планшет, компьютер) — в меню «⋮»
             // ленты: нужна редко, а место у панели — папкам (оценка
             // интерфейса 12.11.2026).
@@ -2218,10 +2256,48 @@ class _DrawerBand extends StatelessWidget {
   /// развернуть, справа — стрелка.
   final VoidCallback? onToggle;
   final bool collapsed;
-  const _DrawerBand({required this.title, this.trailing, this.shadowUp = false, this.onToggle, this.collapsed = false});
+
+  /// Раздел можно убрать из меню (2.7.17): долгое нажатие или правая
+  /// кнопка мыши на заголовке — «Убрать из меню»; вернуть — в настройках.
+  final VoidCallback? onHide;
+  const _DrawerBand(
+      {required this.title, this.trailing, this.shadowUp = false, this.onToggle, this.collapsed = false, this.onHide});
 
   @override
   Widget build(BuildContext context) {
+    final hide = onHide;
+    if (hide == null) return _content(context);
+    return GestureDetector(
+      onLongPress: () => _askHide(context, hide),
+      onSecondaryTap: () => _askHide(context, hide),
+      child: _content(context),
+    );
+  }
+
+  Future<void> _askHide(BuildContext context, VoidCallback hide) async {
+    final l10n = AppLocalizations.of(context);
+    final box = context.findRenderObject() as RenderBox?;
+    final ok = await showChoiceSheet<bool>(
+      context,
+      title: title,
+      anchor: box == null || !box.hasSize ? null : box.localToGlobal(Offset.zero) & box.size,
+      entries: [
+        AppMenuEntry(
+          value: true,
+          label: l10n.tr('drawerHideSection'),
+          icon: AppIcons.visibility_off,
+          subtitle: l10n.tr('drawerHideSectionHint')
+              .replaceAll('{path}', '${l10n.tr('settings')} → ${l10n.tr('textScreenTitle')}'),
+        ),
+      ],
+    );
+    if (ok == true) {
+      unawaited(HapticFeedback.selectionClick());
+      hide();
+    }
+  }
+
+  Widget _content(BuildContext context) {
     final toggle = onToggle;
     if (toggle == null) return _band(context, trailing);
     final l10n = AppLocalizations.of(context);

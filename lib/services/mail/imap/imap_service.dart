@@ -2226,6 +2226,14 @@ class ImapService {
     var lastTraffic = DateTime.now();
     Duration? suspect;
     ({String kind, int id})? suspectNet;
+    // Состояние папки (UIDVALIDITY, UIDNEXT, EXISTS, HIGHESTMODSEQ) на SELECT,
+    // до которого приложение уже догнало; null — неизвестно (было событие).
+    // Новое соединение видит то же — «догонять» нечего (2.7.17: журнал OPPO,
+    // Яндекс через VPN, 07.12.2026 — соединение закрывали каждые 2–3 минуты,
+    // и каждый раз синхронизировались «Входящие»).
+    String? caughtUp;
+    // Когда началось ожидание этого цикла (null — до IDLE не дошли).
+    DateTime? idleSince;
 
     Future<void> drop({bool dead = false}) async {
       final c = client;
@@ -2245,6 +2253,7 @@ class ImapService {
         // ящика стоит, проверка по расписанию; сторож поднимет его позже.
         final paused = IdleTuner.pausedUntil(account.id);
         if (paused != null) throw IdleUnsuitable(paused);
+        idleSince = null;
         try {
           var c = client;
           var fresh = false;
@@ -2271,7 +2280,10 @@ class ImapService {
               });
             }
           }
-          await c.selectMailboxByPath(folderId).timeout(idleStep);
+          final box = await c.selectMailboxByPath(folderId).timeout(idleStep);
+          final state = box.uidValidity == null || box.uidNext == null
+              ? null
+              : '${box.uidValidity}/${box.uidNext}/${box.messagesExists}/${box.highestModSequence}';
           if (watch != null && c is NotifyImapClient && c.supportsNotify && !_notifyOff.contains(account.id)) {
             final want = await watch();
             final now = notifying;
@@ -2282,7 +2294,7 @@ class ImapService {
           }
           await c.idleStart().timeout(idleStep);
           markPushAlive(account.id);
-          final idleAt = DateTime.now();
+          final idleAt = idleSince = DateTime.now();
           lastTraffic = idleAt;
           final net = IdleTuner.network();
           if (suspect != null) {
@@ -2292,10 +2304,24 @@ class ImapService {
           }
           final cycleLen = IdleTuner.cycleFor(account.id);
           var byTimer = false;
+          final same = state != null && state == caughtUp;
           if (fresh && connectedOnce) {
-            AppLogger.info('IMAP IDLE (${account.email}): переподключён — догоняем пропущенное');
-            yield ImapPushEvent(folderId, ImapPushEvent.reconnected);
+            if (same) {
+              AppLogger.info('IMAP IDLE (${account.email}): переподключён — в папке без изменений');
+            } else {
+              AppLogger.info('IMAP IDLE (${account.email}): переподключён — догоняем пропущенное');
+              yield ImapPushEvent(folderId, ImapPushEvent.reconnected);
+            }
+            caughtUp = state;
+          } else if (!fresh && caughtUp != null && !same) {
+            // Изменилось между циклами (письмо пришло между DONE и новым IDLE):
+            // события не было — синхронизируем сами.
+            AppLogger.info('IMAP IDLE (${account.email}): папка изменилась между циклами — синхронизирую');
+            yield ImapPushEvent(folderId, ImapPushEvent.changed);
+            caughtUp = state;
           }
+          // Первое соединение: синхронизировано ли приложение до этого
+          // состояния, неизвестно — первое переподключение догонит как раньше.
           connectedOnce = true;
 
           // Ждём событие сервера, плановый перезапуск или «толчок» сторожа.
@@ -2331,6 +2357,7 @@ class ImapService {
               }
               markPushAlive(account.id);
               lastTraffic = DateTime.now();
+              caughtUp = null; // папка менялась: на следующем SELECT — неизвестно
               if (event is ImapMessagesExistEvent) {
                 AppLogger.info('IMAP IDLE: новое письмо (EXISTS ${event.newMessagesExists})');
                 yield ImapPushEvent(folderId, event.newMessagesExists);
@@ -2381,7 +2408,9 @@ class ImapService {
             if (DateTime.now().difference(idleAt) < idleMinLife) {
               throw const SocketException('IDLE: соединение закрыто сразу после начала');
             }
-            if (sameNet) IdleTuner.died(account.id, silent, kind: net.kind, who: account.email);
+            // Закрытие видно сразу — письма не потеряны: push не выключать
+            // (IdleTuner: closed), только цикл короче.
+            if (sameNet) IdleTuner.died(account.id, silent, kind: net.kind, who: account.email, closed: true);
             AppLogger.info('IMAP IDLE (${account.email}): соединение закрыто сервером или сетью — переподключаюсь');
             failures = 0;
             continue; // сразу: новое соединение, «догоняем пропущенное»
@@ -2414,6 +2443,13 @@ class ImapService {
             AppLogger.warning('IMAP IDLE (${account.email}): отказ во входе — push остановлен');
             throw const PushAuthFailure();
           }
+          // Соединение проработало в IDLE — это новый обрыв, а не серия
+          // неудачных подключений: пауза с начала (15 с). Раньше счёт не
+          // сбрасывался, если каждый цикл кончался обрывом, и пауза застывала
+          // на 10 минутах (журнал OPPO, Яндекс, 07.12.2026: «повтор через
+          // 600 с» после каждого цикла — письма через 10 минут).
+          final since = idleSince;
+          if (since != null && DateTime.now().difference(since) >= idleMinLife) failures = 0;
           failures++;
           final pause = (15 << (failures - 1).clamp(0, 6)).clamp(15, 600);
           AppLogger.warning('IMAP IDLE (${account.email}): обрыв — $e; повтор через $pause с');

@@ -4579,4 +4579,8 @@
     <string name="uiAnimationsHint">On some phones animations may stutter — if so, turn this off. The sender\'s photo doesn\'t fly into an opened email. Even without this switch, screens and sections change the same way — sliding in from the side, like an email. Reduce Motion and the system\'s Remove animations setting turn these animations off too.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Checking for new mail</string>
+    <string name="drawerSectionsTitle">Side menu sections</string>
+    <string name="drawerSectionsHelp">You can remove a section you don\'t need from the menu: here, or by long-pressing its heading in the menu. Bring it back here. Settings always stay in the menu.</string>
+    <string name="drawerHideSection">Remove from menu</string>
+    <string name="drawerHideSectionHint">To bring it back: {path}</string>
 </resources>

@@ -56,6 +56,8 @@ const _entries = <_Entry>[
   _Entry('uiScaleTitle', 'textScreenTitle', AppIcons.zoom_in, '/settings/general'),
   _Entry('allowRotation', 'textScreenTitle', AppIcons.screen_rotation, '/settings/general', mobileOnly: true),
   _Entry('menuSideTitle', 'textScreenTitle', AppIcons.menu, '/settings/general', mobileOnly: true),
+  // Разделы бокового меню (2.7.17): «Папки», «Умные папки», «Избранное».
+  _Entry('drawerSectionsTitle', 'textScreenTitle', AppIcons.menu, '/settings/general'),
   // ── Уведомления ──
   _Entry('notifications', 'sectionGeneral', AppIcons.notifications, '/settings/notifications'),
   _Entry('notifyNewMail', 'notifications', AppIcons.notifications, '/settings/notifications'),

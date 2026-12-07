@@ -5,6 +5,7 @@
 // книги без общей метки, сон компьютера.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/network/network_watch.dart';
@@ -309,6 +310,57 @@ void main() {
         IdleTuner.survived('a', IdleTuner.minCycle, kind: 'mobile');
         twoDeaths(m * 2);
         expect(IdleTuner.pausedUntil('a'), t.add(const Duration(hours: 1)), reason: 'счёт с начала');
+      });
+
+      // Журнал OPPO, Яндекс через VPN (07.12.2026): закрытия видны сразу,
+      // push работал — а 2.7.16 выключал его на часы.
+      test('закрывают сервер или сеть — паузы нет, цикл до 1,5 минуты', () {
+        void closed(Duration lived) {
+          IdleTuner.died('a', lived, kind: 'mobile', closed: true);
+          IdleTuner.died('a', lived, kind: 'mobile', closed: true);
+        }
+
+        closed(m * 2);
+        expect(IdleTuner.cycleFor('a'), const Duration(seconds: 96));
+        for (var i = 0; i < 4; i++) {
+          closed(const Duration(seconds: 70));
+        }
+        expect(IdleTuner.cycleFor('a'), IdleTuner.minKeepAlive);
+        expect(IdleTuner.pausedUntil('a'), isNull);
+        expect(IdleTuner.describe('a'), 'mobile 1.5 мин');
+      });
+
+      test('среди двух обрывов молчаливый — правила молчаливых (3 минуты, пауза)', () {
+        for (var i = 0; i < 2; i++) {
+          IdleTuner.died('a', m * 2, kind: 'mobile', closed: true);
+          IdleTuner.died('a', m * 2, kind: 'mobile');
+        }
+        expect(IdleTuner.cycleFor('a'), IdleTuner.minCycle);
+        expect(IdleTuner.pausedUntil('a'), t.add(const Duration(hours: 1)));
+      });
+
+      test('короткий цикл переживает перезапуск; пауза 2.7.16 (без отметки) — нет', () async {
+        IdleTuner.died('a', m * 2, kind: 'mobile', closed: true);
+        IdleTuner.died('a', m * 2, kind: 'mobile', closed: true);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final saved = (await SharedPreferences.getInstance()).getString('imap_idle_tuner_v1')!;
+        IdleTuner.reset();
+        IdleTuner.now = () => t;
+        IdleTuner.network = () => (kind: 'mobile', id: 5);
+        SharedPreferences.setMockInitialValues({'imap_idle_tuner_v1': saved});
+        await IdleTuner.loadForTest();
+        expect(IdleTuner.cycleFor('a'), const Duration(seconds: 96));
+        // Так сохранял 2.7.16: пауза без «w» — её не продолжаем.
+        final old = jsonEncode({
+          'a|mobile': {'c': 180, 'x': 130, 'p': t.add(const Duration(hours: 6)).millisecondsSinceEpoch, 'n': 5, 's': 3},
+        });
+        IdleTuner.reset();
+        IdleTuner.now = () => t;
+        IdleTuner.network = () => (kind: 'mobile', id: 5);
+        SharedPreferences.setMockInitialValues({'imap_idle_tuner_v1': old});
+        await IdleTuner.loadForTest();
+        expect(IdleTuner.pausedUntil('a'), isNull);
+        expect(IdleTuner.cycleFor('a'), IdleTuner.minCycle);
       });
 
       test('пауза переживает перезапуск процесса', () async {

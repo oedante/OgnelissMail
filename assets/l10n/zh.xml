@@ -4556,4 +4556,6 @@
     <string name="drawerSectionsHelp">不需要的分区可以在这里或在菜单中长按其标题移出菜单，并在这里恢复。“设置”始终保留在菜单中。</string>
     <string name="drawerHideSection">从菜单中移除</string>
     <string name="drawerHideSectionHint">恢复：{path}</string>
+    <string name="faq_notify_7_q">为什么开启 VPN 后邮件会延迟到达？</string>
+    <string name="faq_notify_7_a">有些 VPN 每隔几分钟就会关闭与邮件服务器的长连接，因此服务器无法立即通知新邮件。应用会自动重新连接，但更可靠的做法是将 Ogneliss Mail 排除在 VPN 之外：在 VPN 应用中，这通常称为“分应用代理”或“排除的应用”。Gmail、Yandex、Mail.ru 等公共邮件服务器不需要 VPN。如果您的邮件服务器只能通过 VPN 访问（例如在公司），请不要添加排除。</string>
 </resources>

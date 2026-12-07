@@ -4556,4 +4556,6 @@
     <string name="drawerSectionsHelp">不要なセクションはここで、またはメニューの見出しを長押しして非表示にできます。元に戻すのはここから行います。「設定」は常にメニューに残ります。</string>
     <string name="drawerHideSection">メニューから外す</string>
     <string name="drawerHideSectionHint">元に戻す: {path}</string>
+    <string name="faq_notify_7_q">VPN をオンにするとメールの到着が遅れるのはなぜですか？</string>
+    <string name="faq_notify_7_a">VPN によっては、メールサーバーとの長時間の接続を数分ごとに切断するため、サーバーが新着メールをすぐに知らせられません。アプリは自動で再接続しますが、Ogneliss Mail を VPN の対象外にするほうが確実です。VPN アプリでは通常「スプリットトンネリング」または「除外するアプリ」という名前です。Gmail、Yandex、Mail.ru などの一般向けメールサーバーには VPN は不要です。メールサーバーに VPN 経由でしか接続できない場合（職場など）は、除外を追加しないでください。</string>
 </resources>

@@ -4610,4 +4610,6 @@
     <string name="drawerSectionsHelp">Puteți elimina din meniu o secțiune de care nu aveți nevoie: aici sau ținând apăsat pe titlul ei din meniu. O puteți readuce de aici. Setările rămân mereu în meniu.</string>
     <string name="drawerHideSection">Elimină din meniu</string>
     <string name="drawerHideSectionHint">Pentru readucere: {path}</string>
+    <string name="faq_notify_7_q">De ce sosesc e-mailurile cu întârziere când VPN-ul este pornit?</string>
+    <string name="faq_notify_7_a">Unele VPN-uri închid la câteva minute conexiunea de durată cu serverul de e-mail, iar serverul nu poate anunța imediat un mesaj nou. Aplicația se reconectează singură, dar este mai sigur să excludeți Ogneliss Mail din VPN: în aplicația VPN, opțiunea se numește de obicei „Split tunneling” sau „Aplicații excluse”. Serverele de e-mail publice, precum Gmail, Yandex sau Mail.ru, nu au nevoie de VPN. Dacă serverul de e-mail este accesibil doar prin VPN (de exemplu, la serviciu), nu adăugați excepția.</string>
 </resources>

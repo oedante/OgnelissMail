@@ -81,6 +81,9 @@ class SyncForegroundService : Service() {
         /** Запуск будильником: одна проверка почты — и остановка (2.3.2). */
         const val EXTRA_CHECK = "com.ogneliss.mail.FGS_CHECK"
 
+        /** Причина запуска для журнала (загрузка телефона, обновление). */
+        private const val EXTRA_WHY = "com.ogneliss.mail.FGS_WHY"
+
         /** Сколько ждать готовности приложения, запущенного для проверки. */
         private const val ENGINE_WAIT_MS = 45_000L
 
@@ -88,10 +91,14 @@ class SyncForegroundService : Service() {
          * Короткая проверка по будильнику. Бросает исключение, если система
          * не разрешила запуск службы из фона (Android 12+ без точного
          * будильника) — тогда проверку ставит срочная задача (SyncHeartbeat).
+         * Тот же запуск — после загрузки телефона и обновления приложения
+         * ([SyncBootReceiver], [why] — для журнала): нужен push — служба его
+         * восстанавливает.
          */
-        fun startCheck(context: Context) {
+        fun startCheck(context: Context, why: String? = null) {
             val intent = Intent(context, SyncForegroundService::class.java)
                 .putExtra(EXTRA_CHECK, true)
+            if (why != null) intent.putExtra(EXTRA_WHY, why)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {
@@ -158,9 +165,10 @@ class SyncForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // Android 15+ (замечание Google Play 14.10.2026): службу типа dataSync
         // нельзя запускать из BOOT_COMPLETED. Служба стартует только по
-        // явному запуску из приложения ([start]) или будильником проверки
-        // ([startCheck]); любой другой запуск (перезапуск системой, после
-        // загрузки) — сразу остановка, без startForeground. Почту в этом
+        // явному запуску из приложения ([start]) или проверкой ([startCheck]:
+        // будильник, сигнал, с 07.12.2026 — приёмник загрузки, тип specialUse
+        // этому запрету не подлежит); любой другой запуск (перезапуск
+        // системой) — сразу остановка, без startForeground. Почту в этом
         // случае проверяет WorkManager.
         val fromApp = intent?.getBooleanExtra(EXTRA_FROM_APP, false) == true
         val check = intent?.getBooleanExtra(EXTRA_CHECK, false) == true
@@ -198,7 +206,8 @@ class SyncForegroundService : Service() {
             permanent = true
             SyncHeartbeat.schedule(applicationContext)
         } else if (!running) {
-            if (SyncHeartbeat.needsRestore(applicationContext)) restorePush() else beginCheck()
+            val why = intent?.getStringExtra(EXTRA_WHY)
+            if (SyncHeartbeat.needsRestore(applicationContext)) restorePush(why) else beginCheck()
         }
         // Не пересоздавать после убийства процесса: без Flutter-движка сервис
         // ничего не синхронизирует, а уведомление висело бы впустую.
@@ -210,15 +219,17 @@ class SyncForegroundService : Service() {
      * нужен push. Служба становится постоянной (как при запуске из
      * приложения), движок приложения поднимается без окна — как при
      * открытии; приложение само запускает push и проверяет почту. Открыли
-     * приложение позже — окно подключится к этому же движку.
+     * приложение позже — окно подключится к этому же движку. [why] —
+     * загрузка телефона или обновление приложения (null — будильник или
+     * сигнал после закрытия системой).
      */
-    private fun restorePush() {
+    private fun restorePush(why: String?) {
         running = true
         permanent = true
         SyncHeartbeat.schedule(applicationContext)
         try {
             MainActivity.ensureEngine(applicationContext)
-            SyncHeartbeat.note(applicationContext, "система закрывала приложение — push восстановлен")
+            SyncHeartbeat.note(applicationContext, "${why ?: "система закрывала приложение"} — push восстановлен")
         } catch (e: Exception) {
             SyncHeartbeat.note(applicationContext, "движок приложения не запустился (${e.javaClass.simpleName}) — проверка")
             running = false

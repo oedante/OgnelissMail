@@ -257,6 +257,33 @@ void main() {
       expect(IdleTuner.cycleFor('a'), m * 4);
     });
 
+    // 07.12.2026 (решение владельца): через VPN соединение рвётся за минуты —
+    // совет «исключить приложение из VPN» в отчёте диагностики.
+    test('VPN: соединение живёт меньше 5 минут — совет в отчёте; в других сетях — нет', () async {
+      expect(IdleTuner.vpnHint('a'), isNull);
+      // Мобильная сеть рвёт за 2 минуты — это не VPN, совета нет.
+      IdleTuner.died('a', m * 2, kind: 'mobile', closed: true);
+      IdleTuner.died('a', m * 2, kind: 'mobile', closed: true);
+      expect(IdleTuner.vpnHint('a'), isNull);
+      // VPN держит 6 минут — тоже без совета.
+      IdleTuner.died('b', m * 6, kind: 'vpn', closed: true);
+      IdleTuner.died('b', m * 6, kind: 'vpn', closed: true);
+      expect(IdleTuner.vpnHint('b'), isNull);
+      // VPN закрывает через 2,5 минуты — совет.
+      IdleTuner.died('a', const Duration(seconds: 150), kind: 'vpn', closed: true);
+      IdleTuner.died('a', const Duration(seconds: 150), kind: 'vpn', closed: true);
+      final hint = IdleTuner.vpnHint('a');
+      expect(hint, contains('2.5 мин'));
+      expect(hint, contains('исключения VPN'));
+      // Потолок хранится — совет есть и после перезапуска процесса.
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final saved = (await SharedPreferences.getInstance()).getString('imap_idle_tuner_v1');
+      IdleTuner.reset();
+      SharedPreferences.setMockInitialValues({'imap_idle_tuner_v1': saved!});
+      await IdleTuner.loadForTest();
+      expect(IdleTuner.vpnHint('a'), hint);
+    });
+
     group('и 3 минуты не держится — проверка по расписанию', () {
       var t = DateTime(2026, 12, 6, 10);
       setUp(() {

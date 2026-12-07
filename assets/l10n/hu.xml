@@ -4577,4 +4577,6 @@
     <string name="drawerSectionsHelp">A felesleges részt eltávolíthatja a menüből: itt, vagy a menüben a címét hosszan megnyomva. Visszakapcsolni itt lehet. A Beállítások mindig a menüben maradnak.</string>
     <string name="drawerHideSection">Eltávolítás a menüből</string>
     <string name="drawerHideSectionHint">Visszakapcsolás: {path}</string>
+    <string name="faq_notify_7_q">Miért késnek a levelek, ha be van kapcsolva a VPN?</string>
+    <string name="faq_notify_7_a">Egyes VPN-ek néhány percenként lezárják a levelezőszerverrel fennálló tartós kapcsolatot, így a szerver nem tud azonnal jelezni egy új levelet. Az alkalmazás magától újracsatlakozik, de megbízhatóbb kivenni az Ogneliss Mailt a VPN alól: a VPN-alkalmazásban ez általában „Split tunneling” vagy „Kizárt alkalmazások” néven szerepel. A nyilvános levelezőszervereknek, például a Gmailnek, a Yandexnek vagy a Mail.ru-nak nincs szükségük VPN-re. Ha a levelezőszerver csak VPN-en keresztül érhető el (például munkahelyen), ne adja hozzá a kivételt.</string>
 </resources>

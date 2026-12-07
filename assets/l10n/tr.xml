@@ -4577,4 +4577,6 @@
     <string name="drawerSectionsHelp">İhtiyacınız olmayan bir bölümü menüden kaldırabilirsiniz: burada veya menüde başlığına uzun basarak. Geri getirmek için buraya dönün. Ayarlar menüde her zaman kalır.</string>
     <string name="drawerHideSection">Menüden kaldır</string>
     <string name="drawerHideSectionHint">Geri getirmek için: {path}</string>
+    <string name="faq_notify_7_q">VPN açıkken e-postalar neden gecikmeli geliyor?</string>
+    <string name="faq_notify_7_a">Bazı VPN’ler posta sunucusuyla kurulan uzun süreli bağlantıyı birkaç dakikada bir kapatır; bu yüzden sunucu yeni bir e-postayı hemen bildiremez. Uygulama kendiliğinden yeniden bağlanır, ancak Ogneliss Mail’i VPN dışında bırakmak daha güvenilirdir: VPN uygulamasında bu genellikle “Bölünmüş tünel” veya “Hariç tutulan uygulamalar” olarak geçer. Gmail, Yandex veya Mail.ru gibi herkese açık posta sunucularının VPN’e ihtiyacı yoktur. Posta sunucunuza yalnızca VPN üzerinden erişilebiliyorsa (örneğin iş yerinde), istisnayı eklemeyin.</string>
 </resources>

@@ -4556,4 +4556,6 @@
     <string name="drawerSectionsHelp">필요 없는 섹션은 여기에서 또는 메뉴에서 제목을 길게 눌러 메뉴에서 뺄 수 있습니다. 다시 표시하려면 여기에서 켜세요. 설정은 항상 메뉴에 남습니다.</string>
     <string name="drawerHideSection">메뉴에서 빼기</string>
     <string name="drawerHideSectionHint">다시 표시: {path}</string>
+    <string name="faq_notify_7_q">VPN을 켜면 메일이 늦게 오는 이유는 무엇인가요?</string>
+    <string name="faq_notify_7_a">일부 VPN은 메일 서버와의 장시간 연결을 몇 분마다 끊기 때문에 서버가 새 메일을 바로 알려 줄 수 없습니다. 앱이 알아서 다시 연결하지만, Ogneliss Mail을 VPN에서 제외하는 편이 더 안정적입니다. VPN 앱에서는 보통 \'분할 터널링\' 또는 \'제외된 앱\'이라고 부릅니다. Gmail, Yandex, Mail.ru 같은 공용 메일 서버에는 VPN이 필요하지 않습니다. 메일 서버에 VPN으로만 접속할 수 있다면(예: 회사) 제외를 추가하지 마세요.</string>
 </resources>

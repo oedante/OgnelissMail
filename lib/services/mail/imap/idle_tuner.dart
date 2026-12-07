@@ -145,7 +145,8 @@ class IdleTuner {
       s.pausedNet = network().id;
       _changed(who ?? accountId, kind,
           'соединение в этой сети не живёт и ${_mins(minCycle)} (${_mins(lived)}) — '
-          'до ${_hhmm(till)} проверка по расписанию, затем снова IDLE');
+          'до ${_hhmm(till)} проверка по расписанию, затем снова IDLE'
+          '${kind == 'vpn' ? ' (через VPN: совет — исключить приложение из VPN)' : ''}');
       return;
     }
     final next = _max(floor, _min(s.cycle, wanted));
@@ -153,10 +154,27 @@ class IdleTuner {
       s.cycle = next;
       _changed(who ?? accountId, kind,
           '${silently ? 'соединение в этой сети живёт меньше' : 'сервер или сеть закрывают соединение раньше'} '
-          '${_mins(lived)} — цикл ${_mins(next)}');
+          '${_mins(lived)} — цикл ${_mins(next)}'
+          '${kind == 'vpn' && lived < vpnShort ? ' (через VPN: совет — исключить приложение из VPN)' : ''}');
     } else {
       _save();
     }
+  }
+
+  /// Через VPN соединение живёт меньше этого — подсказка в отчёте.
+  static const vpnShort = Duration(minutes: 5);
+
+  /// Подсказка для отчёта диагностики (07.12.2026, решение владельца; совет
+  /// из FAQ FairEmail): через VPN соединение с сервером закрывают или
+  /// теряют быстрее [vpnShort] — письма приходят рывками, а в обычной сети
+  /// всё в порядке. Совет — исключить приложение из VPN. Пользователю не
+  /// показывается (правило 08.11.2026) — только отчёт и справка.
+  /// null — подсказки нет.
+  static String? vpnHint(String accountId) {
+    final lived = _stats[_key(accountId, 'vpn')]?.ceiling;
+    if (lived == null || lived >= vpnShort) return null;
+    return 'через VPN соединение живёт ${_mins(lived)} — совет: добавить приложение '
+        'в исключения VPN (раздельное туннелирование), если сервер доступен без VPN';
   }
 
   /// Для отчёта диагностики: «wifi 9 мин, mobile 5 мин».

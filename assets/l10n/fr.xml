@@ -4589,4 +4589,6 @@
     <string name="drawerSectionsHelp">Vous pouvez retirer du menu une section inutile : ici, ou par un appui long sur son titre dans le menu. Pour la rétablir, revenez ici. Les paramètres restent toujours dans le menu.</string>
     <string name="drawerHideSection">Retirer du menu</string>
     <string name="drawerHideSectionHint">Pour la rétablir : {path}</string>
+    <string name="faq_notify_7_q">Pourquoi les e-mails arrivent-ils en retard avec un VPN ?</string>
+    <string name="faq_notify_7_a">Certains VPN ferment toutes les quelques minutes la connexion permanente avec le serveur de messagerie, et le serveur ne peut pas signaler tout de suite un nouvel e-mail. L’application se reconnecte d’elle-même, mais il est plus fiable d’exclure Ogneliss Mail du VPN : dans l’application VPN, cela s’appelle généralement « Split tunneling » ou « Applications exclues ». Les serveurs de messagerie publics comme Gmail, Yandex ou Mail.ru n’ont pas besoin de VPN. Si votre serveur de messagerie n’est accessible que par le VPN (par exemple au travail), n’ajoutez pas l’exclusion.</string>
 </resources>

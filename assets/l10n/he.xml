@@ -4608,4 +4608,6 @@
     <string name="drawerSectionsHelp">אפשר להסיר מהתפריט חלק שאינו נחוץ: כאן או בלחיצה ארוכה על הכותרת שלו בתפריט. מחזירים אותו כאן. ההגדרות נשארות בתפריט תמיד.</string>
     <string name="drawerHideSection">הסרה מהתפריט</string>
     <string name="drawerHideSectionHint">להחזרה: {path}</string>
+    <string name="faq_notify_7_q">למה הדואר מגיע באיחור כש-VPN פועל?</string>
+    <string name="faq_notify_7_a">חלק משירותי ה-VPN סוגרים כל כמה דקות את החיבור הארוך לשרת הדואר, ולכן השרת לא יכול לדווח מיד על הודעה חדשה. האפליקציה מתחברת מחדש בעצמה, אבל אמין יותר להחריג את Ogneliss Mail מה-VPN: באפליקציית ה-VPN זה נקרא בדרך כלל „מנהור מפוצל“ או „אפליקציות מוחרגות“. שרתי דואר ציבוריים כמו Gmail,‏ Yandex או Mail.ru לא צריכים VPN. אם שרת הדואר שלך זמין רק דרך ה-VPN (למשל בעבודה), אל תוסיף את ההחרגה.</string>
 </resources>

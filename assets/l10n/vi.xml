@@ -4556,4 +4556,6 @@
     <string name="drawerSectionsHelp">Bạn có thể bỏ một mục không cần khỏi menu: tại đây hoặc nhấn giữ tiêu đề của mục trong menu. Muốn hiện lại, hãy quay lại đây. Cài đặt luôn có trong menu.</string>
     <string name="drawerHideSection">Bỏ khỏi menu</string>
     <string name="drawerHideSectionHint">Hiện lại: {path}</string>
+    <string name="faq_notify_7_q">Vì sao thư đến chậm khi bật VPN?</string>
+    <string name="faq_notify_7_a">Một số VPN đóng kết nối dài với máy chủ thư sau mỗi vài phút, nên máy chủ không thể báo ngay khi có thư mới. Ứng dụng tự kết nối lại, nhưng đáng tin cậy hơn là loại trừ Ogneliss Mail khỏi VPN: trong ứng dụng VPN, mục này thường có tên “Chia đường hầm” (Split tunneling) hoặc “Ứng dụng bị loại trừ”. Các máy chủ thư công cộng như Gmail, Yandex hay Mail.ru không cần VPN. Nếu máy chủ thư của bạn chỉ truy cập được qua VPN (ví dụ ở cơ quan), đừng thêm loại trừ.</string>
 </resources>

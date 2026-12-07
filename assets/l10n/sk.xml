@@ -4616,4 +4616,6 @@
     <string name="drawerSectionsHelp">Nepotrebnú časť môžete z menu odstrániť: tu alebo dlhým stlačením jej nadpisu v menu. Vrátiť ju môžete tu. Nastavenia v menu zostávajú vždy.</string>
     <string name="drawerHideSection">Odstrániť z menu</string>
     <string name="drawerHideSectionHint">Vrátiť: {path}</string>
+    <string name="faq_notify_7_q">Prečo s VPN prichádza pošta s oneskorením?</string>
+    <string name="faq_notify_7_a">Niektoré VPN každých niekoľko minút zatvárajú dlhé spojenie s poštovým serverom a server nemôže hneď ohlásiť novú správu. Aplikácia sa znova pripojí sama, spoľahlivejšie je však vyňať Ogneliss Mail z VPN: v aplikácii VPN sa to zvyčajne volá „Split tunneling“ alebo „Vylúčené aplikácie“. Verejné poštové servery ako Gmail, Yandex alebo Mail.ru VPN nepotrebujú. Ak je váš poštový server dostupný len cez VPN (napríklad v práci), výnimku nepridávajte.</string>
 </resources>

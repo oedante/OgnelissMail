@@ -4583,4 +4583,6 @@
     <string name="drawerSectionsHelp">En sektion, du ikke bruger, kan fjernes fra menuen: her eller ved at holde fingeren på dens overskrift i menuen. Du får den tilbage her. Indstillinger bliver altid i menuen.</string>
     <string name="drawerHideSection">Fjern fra menuen</string>
     <string name="drawerHideSectionHint">Få den tilbage: {path}</string>
+    <string name="faq_notify_7_q">Hvorfor kommer mails sent, når en VPN er slået til?</string>
+    <string name="faq_notify_7_a">Nogle VPN’er lukker den langvarige forbindelse til mailserveren med få minutters mellemrum, så serveren ikke kan melde en ny mail med det samme. Appen forbinder selv igen, men det er mere pålideligt at undtage Ogneliss Mail fra VPN’en: i VPN-appen hedder det som regel “Split tunneling” eller “Undtagne apps”. Offentlige mailservere som Gmail, Yandex eller Mail.ru har ikke brug for VPN. Kan din mailserver kun nås via VPN (for eksempel på arbejdet), skal du ikke tilføje undtagelsen.</string>
 </resources>

@@ -4583,4 +4583,6 @@
     <string name="drawerSectionsHelp">Tarpeettoman osion voi poistaa valikosta täällä tai painamalla pitkään sen otsikkoa valikossa. Sen saa takaisin täältä. Asetukset pysyvät valikossa aina.</string>
     <string name="drawerHideSection">Poista valikosta</string>
     <string name="drawerHideSectionHint">Palauta: {path}</string>
+    <string name="faq_notify_7_q">Miksi posti saapuu myöhässä, kun VPN on päällä?</string>
+    <string name="faq_notify_7_a">Jotkin VPN:t sulkevat pitkäkestoisen yhteyden sähköpostipalvelimeen muutaman minuutin välein, joten palvelin ei voi ilmoittaa uudesta viestistä heti. Sovellus yhdistää itse uudelleen, mutta luotettavampaa on jättää Ogneliss Mail VPN:n ulkopuolelle: VPN-sovelluksessa tämä on yleensä nimeltään ”Jaettu tunnelointi” tai ”Poissuljetut sovellukset”. Julkiset sähköpostipalvelimet, kuten Gmail, Yandex tai Mail.ru, eivät tarvitse VPN:ää. Jos sähköpostipalvelimesi on käytettävissä vain VPN:n kautta (esimerkiksi töissä), älä lisää poikkeusta.</string>
 </resources>

@@ -4583,4 +4583,6 @@
     <string name="drawerSectionsHelp">Een onderdeel dat u niet nodig hebt, kunt u uit het menu halen: hier of door lang op de kop ervan in het menu te drukken. Terugzetten doet u hier. Instellingen blijven altijd in het menu.</string>
     <string name="drawerHideSection">Uit menu verwijderen</string>
     <string name="drawerHideSectionHint">Terugzetten: {path}</string>
+    <string name="faq_notify_7_q">Waarom komt e-mail later binnen als een vpn aanstaat?</string>
+    <string name="faq_notify_7_a">Sommige vpn’s sluiten de langdurige verbinding met de mailserver om de paar minuten, waardoor de server een nieuwe e-mail niet meteen kan melden. De app maakt zelf opnieuw verbinding, maar het is betrouwbaarder om Ogneliss Mail uit te zonderen van de vpn: in de vpn-app heet dit meestal ‘Split tunneling’ of ‘Uitgesloten apps’. Openbare mailservers zoals Gmail, Yandex of Mail.ru hebben geen vpn nodig. Is uw mailserver alleen via de vpn bereikbaar (bijvoorbeeld op het werk), voeg de uitzondering dan niet toe.</string>
 </resources>

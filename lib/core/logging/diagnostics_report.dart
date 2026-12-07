@@ -184,6 +184,8 @@ class DiagnosticsReport {
           ', проверка: ${a.syncInterval.name}'
           ', уведомления: ${AccountNotify.of(notifyPrefs, a.id).name}'
           '${a.isImap ? ', цикл IDLE: ${IdleTuner.describe(a.id)}' : ''}'
+          // Через VPN соединение рвётся за минуты (07.12.2026) — совет сразу в отчёте.
+          '${a.isImap && IdleTuner.vpnHint(a.id) != null ? ' (${IdleTuner.vpnHint(a.id)})' : ''}'
           '${a.authFailedAt != null ? ', требуется вход с ${a.authFailedAt}' : ''}'
           '${err != null ? ', последняя ошибка подключения: ${AppLogger.mask(err)}' : ''}');
     }

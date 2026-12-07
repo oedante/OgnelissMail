@@ -196,8 +196,9 @@ object SyncHeartbeat {
     /**
      * Запуск процесса (OgnelissApplication): будильника нет (перезагрузка
      * телефона, обновление приложения, принудительная остановка) — выставить.
-     * Приёмника загрузки у приложения нет (замечание Google Play, 1.6.12):
-     * после перезагрузки процесс поднимает плановая задача WorkManager.
+     * После перезагрузки и обновления процесс поднимает [SyncBootReceiver]
+     * (с 07.12.2026; до этого — плановая задача WorkManager или сигнал
+     * сервера, до 15 минут и дольше).
      */
     fun ensureArmed(context: Context) {
         try {
@@ -207,6 +208,38 @@ object SyncHeartbeat {
             note(context, "запуск процесса: будильника не было — выставлен")
         } catch (e: Exception) {
         }
+    }
+
+    // ── После перезагрузки и обновления (07.12.2026, решение владельца) ──
+    // Приёмник загрузки убрали в 1.6.12 (замечание Google Play: службу типа
+    // dataSync Android 15 не разрешает запускать из BOOT_COMPLETED). С 2.0.0
+    // тип службы — specialUse, его в этом запрете нет (документация
+    // Android 15, «Restrictions on BOOT_COMPLETED broadcast receivers
+    // launching foreground services»), а BOOT_COMPLETED и
+    // MY_PACKAGE_REPLACED сами разрешают запуск службы из фона (Android 12+).
+    // Без приёмника push после перезагрузки возвращался, только когда процесс
+    // поднимала плановая задача или сигнал сервера — до 15 минут, а при белых
+    // списках (сигнал Google не доходит) и дольше. Так же делают FairEmail и
+    // Thunderbird для Android.
+
+    /** Что запустило процесс — для журнала будильника. */
+    const val BOOT = "загрузка телефона"
+    const val UPDATED = "приложение обновлено"
+
+    /**
+     * Телефон загрузился или приложение обновили ([SyncBootReceiver]).
+     * Будильник выставит запуск процесса (OgnelissApplication → [ensureArmed]).
+     * Нужен push — сразу служба и движок приложения без окна, тем же путём,
+     * что восстановление push по будильнику (2.7.10).
+     */
+    fun onBoot(context: Context, why: String) {
+        if (!pushWanted(context)) {
+            note(context, if (standbyIntervalMs(context) > 0L) "$why: push не нужен — проверки по будильнику" else "$why: фоновые проверки выключены")
+            return
+        }
+        if (SyncForegroundService.running) return
+        note(context, "$why: push нужен — поднимаю службу")
+        startCheck(context, why)
     }
 
     /** Сработал будильник, службы нет. */
@@ -289,11 +322,13 @@ object SyncHeartbeat {
      * Проверка почты по будильнику без постоянной службы: служба почты
      * поднимается на время проверки — у процесса со службой переднего плана
      * сеть и процессор есть и в глубоком сне. Запуск службы из фона Android
-     * 12+ разрешает точному будильнику; не разрешил — срочная задача.
+     * 12+ разрешает точному будильнику (и приёмнику загрузки); не разрешил —
+     * срочная задача. [why] — причина запуска для журнала (загрузка,
+     * обновление); null — будильник.
      */
-    private fun startCheck(context: Context) {
+    private fun startCheck(context: Context, why: String? = null) {
         try {
-            SyncForegroundService.startCheck(context)
+            SyncForegroundService.startCheck(context, why)
         } catch (e: Exception) {
             note(context, "служба не запустилась (${e.javaClass.simpleName}) — срочная задача")
             enqueueCheck(context, inService = false)
@@ -452,5 +487,28 @@ class SyncHeartbeatReceiver : BroadcastReceiver() {
             if (wl.isHeld) wl.release()
         }
         if (!sent && wl.isHeld) wl.release()
+    }
+}
+
+/**
+ * Загрузка телефона и обновление приложения (07.12.2026): push — сразу, а не
+ * когда процесс поднимет плановая задача или сигнал сервера. Не
+ * directBootAware: BOOT_COMPLETED приходит после первой разблокировки, когда
+ * настройки приложения уже читаются. Чужие приложения прислать эти события
+ * не могут (exported="false", события — системные).
+ */
+class SyncBootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent?) {
+        val why = when (intent?.action) {
+            Intent.ACTION_BOOT_COMPLETED -> SyncHeartbeat.BOOT
+            Intent.ACTION_MY_PACKAGE_REPLACED -> SyncHeartbeat.UPDATED
+            else -> return
+        }
+        try {
+            SyncHeartbeat.onBoot(context.applicationContext, why)
+        } catch (e: Exception) {
+            // Не поднялось — останется прежний путь: будильник от запуска
+            // процесса, плановая задача, сигнал сервера.
+        }
     }
 }

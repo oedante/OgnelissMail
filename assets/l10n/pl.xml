@@ -4637,4 +4637,6 @@
     <string name="drawerSectionsHelp">Niepotrzebną sekcję można usunąć z menu: tutaj lub przytrzymując jej nagłówek w menu. Przywrócić ją można tutaj. Ustawienia zawsze pozostają w menu.</string>
     <string name="drawerHideSection">Usuń z menu</string>
     <string name="drawerHideSectionHint">Przywrócenie: {path}</string>
+    <string name="faq_notify_7_q">Dlaczego przy włączonym VPN poczta przychodzi z opóźnieniem?</string>
+    <string name="faq_notify_7_a">Niektóre VPN co kilka minut zamykają długotrwałe połączenie z serwerem poczty i serwer nie może od razu powiadomić o nowej wiadomości. Aplikacja łączy się ponownie sama, ale pewniej jest wykluczyć Ogneliss Mail z VPN: w aplikacji VPN nazywa się to zwykle „Split tunneling” lub „Wykluczone aplikacje”. Publiczne serwery poczty, takie jak Gmail, Yandex czy Mail.ru, nie potrzebują VPN. Jeśli serwer poczty jest dostępny tylko przez VPN (na przykład w pracy), nie dodawaj wykluczenia.</string>
 </resources>

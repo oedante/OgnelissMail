@@ -4583,4 +4583,6 @@
     <string name="drawerSectionsHelp">En del du ikke trenger, kan fjernes fra menyen: her eller ved å holde inne overskriften i menyen. Du får den tilbake her. Innstillinger blir alltid værende i menyen.</string>
     <string name="drawerHideSection">Fjern fra menyen</string>
     <string name="drawerHideSectionHint">Få den tilbake: {path}</string>
+    <string name="faq_notify_7_q">Hvorfor kommer e-post sent når en VPN er på?</string>
+    <string name="faq_notify_7_a">Noen VPN-er lukker den langvarige forbindelsen til e-postserveren med noen minutters mellomrom, slik at serveren ikke kan melde fra om ny e-post med en gang. Appen kobler seg til igjen selv, men det er mer pålitelig å unnta Ogneliss Mail fra VPN-en: i VPN-appen heter dette vanligvis «Delt tunnel» eller «Unntatte apper». Offentlige e-postservere som Gmail, Yandex eller Mail.ru trenger ikke VPN. Hvis e-postserveren bare kan nås via VPN (for eksempel på jobb), skal du ikke legge til unntaket.</string>
 </resources>

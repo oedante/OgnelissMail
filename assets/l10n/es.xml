@@ -4583,4 +4583,6 @@
     <string name="drawerSectionsHelp">Puede quitar del menú una sección que no necesite: aquí o manteniendo pulsado su título en el menú. Para recuperarla, vuelva aquí. Los ajustes siempre permanecen en el menú.</string>
     <string name="drawerHideSection">Quitar del menú</string>
     <string name="drawerHideSectionHint">Para recuperarla: {path}</string>
+    <string name="faq_notify_7_q">¿Por qué el correo llega con retraso con una VPN activada?</string>
+    <string name="faq_notify_7_a">Algunas VPN cierran cada pocos minutos la conexión prolongada con el servidor de correo, y el servidor no puede avisar enseguida de un mensaje nuevo. La app se vuelve a conectar sola, pero es más fiable excluir Ogneliss Mail de la VPN: en la app de VPN suele llamarse «Túnel dividido» o «Apps excluidas». Los servidores de correo públicos como Gmail, Yandex o Mail.ru no necesitan VPN. Si su servidor de correo solo es accesible a través de la VPN (por ejemplo, en el trabajo), no añada la exclusión.</string>
 </resources>

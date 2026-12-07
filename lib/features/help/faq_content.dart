@@ -102,6 +102,9 @@ const faqSections = <FaqSection>[
     FaqItem('notify_4', route: '/settings/notifications'),
     FaqItem('notify_5', route: '/settings/notifications'),
     FaqItem('notify_6'),
+    // Письма с задержкой через VPN — исключить приложение из VPN
+    // (07.12.2026, совет FAQ FairEmail; в отчёте — IdleTuner.vpnHint).
+    FaqItem('notify_7'),
   ]),
   FaqSection(id: 'widgets', icon: AppIcons.widgets, items: [
     FaqItem('widgets_1'),

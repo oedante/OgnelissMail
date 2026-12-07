@@ -4556,4 +4556,6 @@
     <string name="drawerSectionsHelp">Bagian yang tidak diperlukan dapat dihapus dari menu: di sini atau dengan menekan lama judulnya di menu. Kembalikan di sini. Pengaturan selalu tetap ada di menu.</string>
     <string name="drawerHideSection">Hapus dari menu</string>
     <string name="drawerHideSectionHint">Kembalikan: {path}</string>
+    <string name="faq_notify_7_q">Mengapa email datang terlambat saat VPN aktif?</string>
+    <string name="faq_notify_7_a">Beberapa VPN menutup koneksi panjang ke server email setiap beberapa menit, sehingga server tidak bisa langsung memberi tahu adanya email baru. Aplikasi akan tersambung lagi dengan sendirinya, tetapi lebih andal jika Ogneliss Mail dikecualikan dari VPN: di aplikasi VPN, fitur ini biasanya disebut “Split tunneling” atau “Aplikasi yang dikecualikan”. Server email publik seperti Gmail, Yandex, atau Mail.ru tidak memerlukan VPN. Jika server email Anda hanya bisa diakses melalui VPN (misalnya di kantor), jangan tambahkan pengecualian.</string>
 </resources>

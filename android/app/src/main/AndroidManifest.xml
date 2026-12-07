@@ -279,11 +279,21 @@
         <receiver android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
         <!-- 1.6.12 (замечание Google Play: BOOT_COMPLETED и служба dataSync на
-             Android 15): приёмника загрузки у приложения нет. После
-             перезагрузки напоминания перевыставляет первая фоновая проверка
-             почты (WorkManager) — reminder_scheduler_service.dart узнаёт
-             перезагрузку по /proc/uptime. После обновления приложения —
-             как раньше. -->
+             Android 15): приёмник загрузки убран. Напоминания после
+             перезагрузки перевыставляет первая фоновая проверка почты —
+             reminder_scheduler_service.dart узнаёт перезагрузку по
+             /proc/uptime. После обновления приложения — как раньше.
+             07.12.2026: приёмник загрузки вернулся — только для службы почты
+             (SyncBootReceiver ниже): её тип specialUse запрет Android 15 не
+             затрагивает, push поднимается сразу после загрузки и
+             обновления. -->
+        <receiver android:exported="false"
+            android:name=".SyncBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <receiver android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>

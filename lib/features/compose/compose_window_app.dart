@@ -128,10 +128,13 @@ abstract final class ComposeWindowFrame {
     } catch (_) {}
   }
 
-  /// Показать окно и сообщить главному окну, что оно показано.
-  static Future<void> show() async {
+  /// Показать окно и сообщить главному окну, что оно показано. [error] —
+  /// окно не запустилось и показывает причину (главному окну — для журнала
+  /// и проверки на эмуляторе).
+  static Future<void> show({String? error}) async {
+    final ready = {'windowId': _windowId, 'error': ?error};
     if (ComposeWindow.android) {
-      if (_windowId != null) unawaited(MessageWindow.ask('composeReady', {'windowId': _windowId}));
+      if (_windowId != null) unawaited(MessageWindow.ask('composeReady', ready));
       return;
     }
     try {
@@ -144,7 +147,7 @@ abstract final class ComposeWindowFrame {
     } catch (e) {
       AppLogger.warning('Окно редактора не показано: $e');
     }
-    if (_windowId != null) unawaited(MessageWindow.ask('composeReady', {'windowId': _windowId}));
+    if (_windowId != null) unawaited(MessageWindow.ask('composeReady', ready));
   }
 
   /// Закрыть окно (его движок завершится вместе с ним). destroy() у

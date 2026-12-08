@@ -409,6 +409,7 @@ abstract final class ComposeWindowHost {
         };
       case 'composeReady':
         ComposeWindow.ready('${a['windowId'] ?? ''}');
+        if (a['error'] != null) AppLogger.warning('Окно письма не запустилось: ${a['error']}');
         return true;
       // Android (2.7.18): окно ушло за список — письмо в свёрнутые; вернулось
       // на экран — из них; закрыто совсем — из них и без отметки «правится».

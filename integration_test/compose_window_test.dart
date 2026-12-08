@@ -53,8 +53,10 @@ void composeWindowTests() {
     'Android: письмо в отдельном окне — запуск, связь с главным движком, закрытие',
     (tester) async {
       final calls = <String>[];
+      Map<String, Object?>? ready;
       await MessageWindow.serve((method, args) {
         calls.add(method);
+        if (method == 'composeReady') ready = args;
         return MessageWindowHost.handle(app.globalContainer, method, args);
       });
       addTearDown(() => MessageWindowHost.start(app.globalContainer));
@@ -62,6 +64,11 @@ void composeWindowTests() {
       expect(await ComposeWindow.open(const {}), isTrue, reason: 'ComposeActivity не запустилась');
       await _waitFor(() => calls.contains('composeReady'), 'окно письма построено и сообщило о себе', calls);
       expect(calls, contains('composeInit'), reason: 'окно не спросило у главного движка базу и настройки');
+      // Окно запустилось целиком (база, настройки, редактор), а не показывает
+      // экран «Окно письма не запустилось».
+      if (ready?['error'] != null) {
+        fail('Окно письма не запустилось: ${ready!['error']}\n${await _logcat()}');
+      }
 
       await ComposeWindow.closeAll();
       await _waitFor(() => calls.contains('composeClosed'), 'главный движок узнал о закрытии окна', calls);

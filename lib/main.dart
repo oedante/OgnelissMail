@@ -679,7 +679,7 @@ Future<void> _runComposeWindow(ComposeWindowArgs args,
     AppLogger.error('Окно редактора не запустилось', e, st);
     await ComposeWindowFrame.setup(title: 'Ogneliss Mail', windowId: windowId);
     runApp(ComposeWindowErrorApp(query: args.query, error: '$e'));
-    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(ComposeWindowFrame.show()));
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(ComposeWindowFrame.show(error: '$e')));
   }
 }
 

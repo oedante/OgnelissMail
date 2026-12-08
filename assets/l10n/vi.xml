@@ -4566,4 +4566,7 @@
     <string name="minimizedReturn">Quay lại thư</string>
     <string name="faq_drafts_12_q">Làm sao chuyển sang thư khác mà không đóng thư đang viết?</string>
     <string name="faq_drafts_12_a">Thu nhỏ thư: nhấn mũi tên xuống ở đầu thư hoặc “Quay lại”. Thư được lưu trong Thư nháp và nút “Soạn thư” hiển thị số thư đã thu nhỏ. Nhấn nút đó để chọn thư muốn quay lại hoặc bắt đầu thư mới. Khi đang đọc thư, có nút “Quay lại thư”. “Xóa khỏi danh sách” — thư vẫn nằm trong Thư nháp.</string>
+    <string name="composeWindowDescAndroid">Thư mới, thư trả lời và thư chuyển tiếp mở trong cửa sổ riêng: cửa sổ hiện trong Ứng dụng gần đây, có thể đặt cạnh danh sách hoặc mở dạng cửa sổ bật lên. “Quay lại” và mũi tên xuống đưa cửa sổ ra sau danh sách; nút “Soạn thư” đưa bạn trở lại thư. Tính năng thử nghiệm.</string>
+    <string name="faq_drafts_13_q">Có thể soạn thư trong cửa sổ riêng không?</string>
+    <string name="faq_drafts_13_a">Trên Android, Windows và Mac thì có: “Cài đặt → Thư → Soạn thư và chữ ký → Email trong cửa sổ riêng”. Trên Android, thư mới, thư trả lời và thư chuyển tiếp mở trong cửa sổ riêng: cửa sổ hiện trong Ứng dụng gần đây, có thể đặt cạnh danh sách khi chia đôi màn hình hoặc mở dạng cửa sổ bật lên. “Quay lại” và mũi tên xuống đưa cửa sổ ra sau danh sách, thư được lưu vào Thư nháp. Để quay lại thư, dùng nút “Soạn thư”, nút “Quay lại thư” hoặc Ứng dụng gần đây. Trên iPhone, có thể thu nhỏ thư ngay trong ứng dụng.</string>
 </resources>

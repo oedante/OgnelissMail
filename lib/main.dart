@@ -87,7 +87,8 @@ import 'services/sync/imap_push_service.dart';
 import 'widgets/common/app_lock_gate.dart';
 import 'core/security/trusted_ca_store.dart';
 import 'core/security/client_cert_store.dart';
-import 'core/security/secure_storage_service.dart' show SecureStorageService;
+import 'core/security/secure_storage_service.dart' show SecureStorageService, secureStorageProvider;
+import 'services/security/pin_lock_service.dart' show PinLockNotifier, pinLockProvider;
 import 'services/security/managed_config.dart' show ManagedPolicy;
 import 'core/security/account_ca_sync.dart';
 import 'features/mail/providers/mail_providers.dart' show accountsProvider;
@@ -588,20 +589,43 @@ Future<void> main() async {
   }
 }
 
+/// Окно письма на Android (2.7.18): точка входа движка окна
+/// (android/.../ComposeActivity.kt). Дальше — как окно редактора на
+/// компьютере; что открыть, говорит активность окна.
+@pragma('vm:entry-point')
+Future<void> composeWindowMain() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  ComposeWindow.inWindow = true;
+  AndroidWindowStart? start;
+  Object? error;
+  try {
+    start = await ComposeWindow.androidStart();
+  } catch (e) {
+    error = e;
+  }
+  await _runComposeWindow(start?.args ?? const ComposeWindowArgs({}),
+      windowId: start?.windowId, restored: start?.restored ?? false, startError: error);
+}
+
 /// Окно редактора на компьютере (2.5.4, compose_window.dart): своя копия
 /// приложения — та же база (файл и ключ дало главное окно), настройки
 /// копией в памяти, без синхронизации, уведомлений, трея и экрана PIN — их
 /// держит главное окно. Не запустилось — экран с причиной и «Открыть в
-/// главном окне».
-Future<void> _runComposeWindow(ComposeWindowArgs args) async {
+/// главном окне». Android (2.7.18): своя активность на окно; PIN-код —
+/// в самом окне (оно видно в «Недавних»), [restored] — окно пересоздала
+/// система, PIN сразу.
+Future<void> _runComposeWindow(ComposeWindowArgs args,
+    {String? windowId, bool restored = false, Object? startError}) async {
   ComposeWindow.inWindow = true;
-  String? windowId;
-  try {
-    windowId = (await WindowController.fromCurrentEngine()).windowId;
-  } catch (_) {}
+  if (!ComposeWindow.android) {
+    try {
+      windowId = (await WindowController.fromCurrentEngine()).windowId;
+    } catch (_) {}
+  }
   ComposeWindow.windowId = windowId;
   try {
     await AppLogger.init(fileName: 'ogneliss-window.log');
+    if (startError != null) throw StateError('окно не получило адрес письма: $startError');
     final init = await ComposeWindow.init();
     // Настройки — копией: запись двумя окнами в один файл настроек затирала
     // бы изменения друг друга.
@@ -636,6 +660,9 @@ Future<void> _runComposeWindow(ComposeWindowArgs args) async {
       offlineSendProvider.overrideWith(WindowSendService.new),
       draftSyncServiceProvider.overrideWith(WindowDraftSyncService.new),
       emailActionsProvider.overrideWith(WindowEmailActions.new),
+      // Android: окно открыто из разблокированного списка — без PIN сразу.
+      if (ComposeWindow.android)
+        pinLockProvider.overrideWith((ref) => PinLockNotifier(ref.watch(secureStorageProvider), prefs, !restored)),
     ]);
     ComposeWindow.forwardDbChanges(database);
     try {
@@ -645,25 +672,29 @@ Future<void> _runComposeWindow(ComposeWindowArgs args) async {
     await ComposeWindowFrame.listenFocus();
     runApp(UncontrolledProviderScope(
       container: globalContainer,
-      child: MailApp(router: composeWindowRouter(args.query), window: true),
+      child: MailApp(router: composeWindowRouter(args.query), window: true, windowLock: ComposeWindow.android),
     ));
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(ComposeWindowFrame.show()));
   } catch (e, st) {
     AppLogger.error('Окно редактора не запустилось', e, st);
     await ComposeWindowFrame.setup(title: 'Ogneliss Mail', windowId: windowId);
     runApp(ComposeWindowErrorApp(query: args.query, error: '$e'));
-    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(ComposeWindowFrame.show()));
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(ComposeWindowFrame.show(error: '$e')));
   }
 }
 
 /// Корневой виджет приложения
 class MailApp extends ConsumerWidget {
-  const MailApp({super.key, this.router, this.window = false});
+  const MailApp({super.key, this.router, this.window = false, this.windowLock = false});
 
   /// Окно редактора на компьютере (2.5.4): свои маршруты; без трея и экрана
   /// PIN — их держит главное окно.
   final GoRouter? router;
   final bool window;
+
+  /// Окно письма на Android (2.7.18): свой экран PIN — окно видно в
+  /// «Недавних» отдельно от списка (ComposeWindowLock).
+  final bool windowLock;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -777,7 +808,9 @@ class MailApp extends ConsumerWidget {
           // Ошибки — строкой вверху (InlineNoticeLayer), не плашкой.
           child: QuietScaffoldMessenger(
               child: window
-                  ? InlineNoticeLayer(child: child ?? const SizedBox.shrink())
+                  ? (windowLock
+                      ? ComposeWindowLock(child: InlineNoticeLayer(child: child ?? const SizedBox.shrink()))
+                      : InlineNoticeLayer(child: child ?? const SizedBox.shrink()))
                   : AppLockGate(child: InlineNoticeLayer(child: child ?? const SizedBox.shrink()))),
         );
         result = UiZoomBox(zoom: zoom, child: result);

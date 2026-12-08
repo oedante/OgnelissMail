@@ -6,11 +6,13 @@
 //
 // Порядок: замеры скорости первыми — первое открытие письма идёт при ещё
 // не загруженном движке браузера, как после запуска приложения; затем окно
-// письма и редактор; запуск приложения — последним (main() ставит свои
-// обработчики ошибок и службы на весь процесс).
+// письма и редактор; запуск приложения — после них (main() ставит свои
+// обработчики ошибок и службы на весь процесс); последним — письмо в
+// отдельном окне (2.7.18): ему нужны база и службы, поставленные main().
 //
 //   flutter test integration_test/emulator_test.dart -d emulator
 
+import 'compose_window_test.dart' as compose_window;
 import 'mail_editor_test.dart' as editor;
 import 'mail_view_test.dart' as mail_view;
 import 'perf_test.dart' as perf;
@@ -22,4 +24,5 @@ void main() {
   mail_view.mailViewTests();
   editor.mailEditorTests();
   perf.appStartTests();
+  compose_window.composeWindowTests();
 }

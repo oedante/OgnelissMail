@@ -4593,4 +4593,7 @@
     <string name="minimizedReturn">Tilbage til mailen</string>
     <string name="faq_drafts_12_q">Hvordan skifter jeg til en anden mail uden at lukke den, jeg er i gang med?</string>
     <string name="faq_drafts_12_a">Minimer den: pil ned øverst i mailen eller »Tilbage«. Mailen gemmes i Kladder, og knappen »Skriv« viser antallet af minimerede mails. Tryk på den, og vælg den mail, du vil tilbage til, eller start en ny. Når du læser en mail, er der knappen »Tilbage til mailen«. »Fjern fra listen« – mailene bliver i Kladder.</string>
+    <string name="composeWindowDescAndroid">Nye mails, svar og videresendelser åbner i et separat vindue: det vises under Seneste apps, og du kan placere det ved siden af listen eller åbne det som pop op-vindue. »Tilbage« og pilen ned lægger vinduet bag listen – knappen »Skriv« fører dig tilbage til mailen. Eksperimentel funktion.</string>
+    <string name="faq_drafts_13_q">Kan jeg skrive en mail i et separat vindue?</string>
+    <string name="faq_drafts_13_a">På Android, Windows og Mac ja: »Indstillinger → Mail → Skrivning og signaturer → Mails i et separat vindue«. På Android åbner nye mails, svar og videresendelser i et separat vindue: det vises under Seneste apps, og du kan placere det ved siden af listen med delt skærm eller åbne det som pop op-vindue. »Tilbage« og pilen ned lægger vinduet bag listen, og mailen gemmes i Kladder. Du kommer tilbage til den med »Skriv«, med »Tilbage til mailen« eller via Seneste apps. På iPhone kan du minimere en mail i appen.</string>
 </resources>

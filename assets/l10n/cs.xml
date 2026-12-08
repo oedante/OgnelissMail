@@ -4626,4 +4626,7 @@
     <string name="minimizedReturn">Zpět ke zprávě</string>
     <string name="faq_drafts_12_q">Jak přejít k jiné zprávě, aniž bych zavřel rozepsanou?</string>
     <string name="faq_drafts_12_a">Minimalizujte ji: šipka dolů nahoře ve zprávě nebo „Zpět“. Zpráva se uloží do Konceptů a na tlačítku „Napsat“ se objeví počet minimalizovaných zpráv. Klepněte na něj a vyberte zprávu, ke které se vrátit, nebo začněte novou. Při čtení zprávy je tlačítko „Zpět ke zprávě“. „Odebrat ze seznamu“ – zprávy zůstanou v Konceptech.</string>
+    <string name="composeWindowDescAndroid">Nové zprávy, odpovědi a přeposlání se otevírají v samostatném okně: je vidět v nedávných aplikacích, můžete ho umístit vedle seznamu nebo otevřít jako vyskakovací okno. „Zpět“ a šipka dolů schovají okno za seznam – tlačítkem „Napsat“ se ke zprávě vrátíte. Zkušební funkce.</string>
+    <string name="faq_drafts_13_q">Můžu psát zprávu v samostatném okně?</string>
+    <string name="faq_drafts_13_a">Na Androidu, Windows a Macu ano: „Nastavení → Pošta → Psaní a podpisy → E-maily v samostatném okně“. Na Androidu se nové zprávy, odpovědi a přeposlání otevírají v samostatném okně: je vidět v nedávných aplikacích, můžete ho umístit vedle seznamu na rozdělené obrazovce nebo otevřít jako vyskakovací okno. „Zpět“ a šipka dolů schovají okno za seznam a zpráva se uloží do Konceptů. Vrátíte se k ní tlačítkem „Napsat“, tlačítkem „Zpět ke zprávě“ nebo přes nedávné aplikace. Na iPhonu můžete zprávu minimalizovat v aplikaci.</string>
 </resources>

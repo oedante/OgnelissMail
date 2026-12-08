@@ -21,6 +21,17 @@
 //  · окно не открылось — редактор открывается в главном окне, как раньше;
 //    в окне что-то не запустилось — кнопка «Открыть в главном окне».
 // Ответ из области чтения рядом с лентой — там же, в ней (как в Outlook).
+//
+// Android (2.7.18, просьба владельца 08.12.2026 — «как в почте Samsung»):
+// окно — своя активность и своя задача в «Недавних»
+// (android/app/src/main/kotlin/com/ogneliss/mail/ComposeActivity.kt), движок
+// — с точки входа composeWindowMain (lib/main.dart). Просьбы окна главному
+// движку передаёт нативная часть (канал MessageWindow.androidChannel), тем же
+// набором compose*, что на компьютере. «Свернуть» и «Назад» в окне выводят
+// вперёд список; окно остаётся в «Недавних», письмо — в свёрнутых главного
+// окна (minimized_compose.dart): «Написать» и «Вернуться к письму» поднимают
+// окно. Окно закрыто совсем — главный движок узнаёт это (composeClosed) и
+// снимает отметку «правится» с его черновика.
 
 import 'dart:async';
 import 'dart:convert';
@@ -42,8 +53,10 @@ import '../../data/providers/shared_prefs_provider.dart';
 import '../../services/mail/draft_sync_service.dart';
 import '../../services/mail/email_actions_service.dart';
 import '../../services/mail/offline_send_service.dart';
+import '../../services/security/pin_lock_service.dart';
 import '../mail/message_window.dart';
 import '../mail/providers/mail_providers.dart' show accountsProvider;
+import 'minimized_compose.dart';
 
 /// Что открыть в окне редактора: параметры адреса /compose.
 class ComposeWindowArgs {
@@ -72,6 +85,37 @@ class ComposeWindowInit {
   const ComposeWindowInit({required this.prefs, required this.dbPath, this.dbKey});
 }
 
+/// Android: с чем запущено окно (ComposeActivity.kt, «window.args»).
+class AndroidWindowStart {
+  final ComposeWindowArgs args;
+  final String? windowId;
+
+  /// Окно пересоздала система (процесс выгружали): PIN — сразу, письмо —
+  /// черновиком, который окно правило.
+  final bool restored;
+  const AndroidWindowStart({required this.args, this.windowId, this.restored = false});
+
+  @visibleForTesting
+  static AndroidWindowStart? parse(Object? r) {
+    if (r is! Map) return null;
+    Object? json;
+    try {
+      json = jsonDecode('${r['args'] ?? ''}');
+    } catch (_) {}
+    var args = ComposeWindowArgs.fromJson(json) ?? const ComposeWindowArgs({});
+    final restored = r['restored'] == true;
+    final draft = r['draftId'];
+    final acc = r['accountId'];
+    // После выгрузки процесса — сохранённый черновик (в нём и ответ, и
+    // цитата), а не исходный адрес: тот начал бы письмо заново.
+    if (restored && draft is String && draft.isNotEmpty && acc is String && acc.isNotEmpty) {
+      args = ComposeWindowArgs({'draftId': draft, 'accountId': acc});
+    }
+    final w = r['windowId'];
+    return AndroidWindowStart(args: args, windowId: w is String && w.isNotEmpty ? w : null, restored: restored);
+  }
+}
+
 abstract final class ComposeWindow {
   static const kind = 'ogneliss-compose';
 
@@ -89,8 +133,16 @@ abstract final class ComposeWindow {
   static String? windowId;
 
   /// Windows и macOS: плагины в окнах регистрирует нативная часть сборки.
-  /// Linux — редактор в главном окне, как раньше.
-  static bool get supported => !kIsWeb && (Platform.isWindows || Platform.isMacOS);
+  /// Android (2.7.18): своя активность на окно (ComposeActivity.kt). Linux —
+  /// редактор в главном окне, как раньше.
+  static bool get supported => !kIsWeb && (Platform.isWindows || Platform.isMacOS || android);
+
+  /// Окна — активности Android, а не окна компьютера.
+  static bool get android => MessageWindow.onAndroid;
+
+  /// Окно редактора на Android: «Свернуть» и «Назад» убирают его за список
+  /// (на компьютере окно сворачивает система).
+  static bool get canHide => inWindow && android;
 
   /// Открывать редактор отдельным окном: компьютер, не само окно редактора,
   /// настройка включена. По умолчанию выключено — пробная возможность
@@ -105,6 +157,13 @@ abstract final class ComposeWindow {
   /// Черновик [draftId] уже открыт в окне — поднять то окно. Второе окно
   /// с тем же черновиком писало бы его поверх первого.
   static Future<bool> focusDraft(String draftId) async {
+    if (android) {
+      try {
+        return await MessageWindow.androidChannel.invokeMethod<bool>('focusDraft', {'id': draftId}) ?? false;
+      } catch (_) {
+        return false;
+      }
+    }
     final ids = <String>{?editing[draftId]};
     try {
       for (final w in await WindowController.getAll()) {
@@ -150,6 +209,17 @@ abstract final class ComposeWindow {
   static Future<bool> open(Map<String, String> query) async {
     final draft = query['draftId'];
     if (draft != null && await focusDraft(draft)) return true;
+    if (android) {
+      try {
+        final id = await MessageWindow.androidChannel
+            .invokeMethod<String>('open', {'args': jsonEncode(ComposeWindowArgs(query).toJson())});
+        if (id != null) return true;
+        AppLogger.warning('Окно письма не открылось — редактор в главном окне');
+      } catch (e) {
+        AppLogger.warning('Окно письма не открылось — редактор в главном окне: $e');
+      }
+      return false;
+    }
     try {
       final c = await WindowController.create(
           WindowConfiguration(arguments: jsonEncode(ComposeWindowArgs(query).toJson()), hiddenAtLaunch: true));
@@ -195,15 +265,92 @@ abstract final class ComposeWindow {
 
   // ── Окно редактора → главное окно ──
 
-  /// Настройки, файл и ключ базы (главное окно).
-  static Future<ComposeWindowInit> init() async {
-    final r = await MessageWindow.request('composeInit', const {});
-    if (r is! Map || r['dbPath'] is! String) throw StateError('главное окно не ответило: $r');
-    return ComposeWindowInit(
-      prefs: decodePrefs(r['prefs']),
-      dbPath: r['dbPath'] as String,
-      dbKey: r['dbKey'] as String?,
-    );
+  /// Настройки, файл и ключ базы (главное окно). Android: окно, которое
+  /// система пересоздала после выгрузки процесса, стартует вместе с главным
+  /// движком — тот открывает базу чуть позже; окно ждёт до [wait].
+  static Future<ComposeWindowInit> init({Duration wait = const Duration(seconds: 20)}) async {
+    final deadline = DateTime.now().add(wait);
+    while (true) {
+      try {
+        final r = await MessageWindow.request('composeInit', const {});
+        if (r is! Map || r['dbPath'] is! String) throw StateError('главное окно не ответило: $r');
+        return ComposeWindowInit(
+          prefs: decodePrefs(r['prefs']),
+          dbPath: r['dbPath'] as String,
+          dbKey: r['dbKey'] as String?,
+        );
+      } catch (e) {
+        if (!android || DateTime.now().isAfter(deadline)) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      }
+    }
+  }
+
+  // ── Android: окно ↔ своя активность (ComposeActivity.kt) ──
+
+  /// Движок окна: что открыть, номер окна, пересоздано ли оно системой.
+  static Future<AndroidWindowStart?> androidStart() async =>
+      AndroidWindowStart.parse(await MessageWindow.androidChannel.invokeMethod<Object?>('window.args'));
+
+  static Future<Object?> _native(String method, [Map<String, Object?> args = const {}]) async {
+    try {
+      return await MessageWindow.androidChannel.invokeMethod<Object?>(method, args);
+    } catch (e) {
+      AppLogger.debug('Окно письма: «$method» — $e');
+      return null;
+    }
+  }
+
+  /// Черновик этого окна: по нему главный движок находит окно, после
+  /// выгрузки процесса окно открывает его.
+  static Future<void> rememberDraft(String id, {String? accountId}) async {
+    if (!canHide || id.isEmpty) return;
+    await _native('window.draft', {'id': id, 'accountId': ?accountId});
+  }
+
+  /// Заголовок окна в «Недавних».
+  static Future<void> setTitle(String title) async {
+    if (canHide && title.isNotEmpty) await _native('window.title', {'title': title});
+  }
+
+  /// «Свернуть» и «Назад»: вперёд — список, окно остаётся в «Недавних».
+  static Future<bool> hide() async => await _native('window.hide') == true;
+
+  /// Окно ушло с экрана, а письмо не пустое: в свёрнутые главного окна
+  /// ([letter] — MinimizedLetter.toJson()).
+  static Future<void> hidden(Map<String, Object?> letter) async {
+    if (!canHide) return;
+    await rememberDraft('${letter['id'] ?? ''}', accountId: letter['acc'] as String?);
+    await MessageWindow.ask('composeMinimized', {'letter': letter});
+  }
+
+  /// Окно снова на экране: из свёрнутых главного окна.
+  static Future<void> shown(String draftId) async {
+    if (!canHide || draftId.isEmpty) return;
+    await MessageWindow.ask('composeRestored', {'id': draftId});
+  }
+
+  /// PIN-код: окно вышло на экран — продолжается ли работа (ответ списка;
+  /// нет ответа — нет).
+  static Future<bool> active() async {
+    try {
+      return await MessageWindow.request('composeActive', const {}) == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// PIN-код: окно ушло с экрана.
+  static Future<void> inactive() => MessageWindow.ask('composeInactive', const {});
+
+  /// Главный движок: закрыть все окна писем (удаление данных по
+  /// требованию организации, выход). Несохранённое за последние секунды
+  /// правки теряется — черновик записан автосохранением.
+  static Future<void> closeAll() async {
+    if (!android || inWindow) return;
+    try {
+      await MessageWindow.androidChannel.invokeMethod<void>('closeAll');
+    } catch (_) {}
   }
 
   /// Изменения базы в окне — главному окну (раз в 300 мс пачкой).
@@ -246,6 +393,9 @@ abstract final class ComposeWindow {
 abstract final class ComposeWindowHost {
   static bool handles(String method) => method.startsWith('compose');
 
+  /// Android: окно → черновик, которое оно положило в свёрнутые.
+  static final windowLetters = <String, String>{};
+
   static Future<Object?> handle(ProviderContainer c, String method, Map<String, Object?> a) async {
     switch (method) {
       case 'composeInit':
@@ -259,6 +409,36 @@ abstract final class ComposeWindowHost {
         };
       case 'composeReady':
         ComposeWindow.ready('${a['windowId'] ?? ''}');
+        if (a['error'] != null) AppLogger.warning('Окно письма не запустилось: ${a['error']}');
+        return true;
+      // Android (2.7.18): окно ушло за список — письмо в свёрнутые; вернулось
+      // на экран — из них; закрыто совсем — из них и без отметки «правится».
+      case 'composeMinimized':
+        final l = MinimizedLetter.fromJson(a['letter']);
+        if (l == null) return false;
+        final w = '${a['_window'] ?? ''}';
+        final notifier = c.read(minimizedComposeProvider.notifier);
+        final before = w.isEmpty ? null : windowLetters[w];
+        if (w.isNotEmpty) windowLetters[w] = l.draftId;
+        // Окно сменило черновик (открытый с сервера стал своим) — прежний
+        // из списка.
+        if (before != null && before != l.draftId) await notifier.remove([before]);
+        await notifier.put(l);
+        return true;
+      case 'composeRestored':
+        final id = '${a['id'] ?? ''}';
+        if (id.isNotEmpty) await c.read(minimizedComposeProvider.notifier).remove([id]);
+        return true;
+      case 'composeClosed':
+        await closed(c, '${a['_window'] ?? ''}');
+        return true;
+      // PIN-код (Android): окно вышло на экран — продолжается ли работа
+      // (список не заблокирован и ушёл с экрана недавно); окно ушло с экрана —
+      // отсчёт ухода в фон для списка, как при его собственном сворачивании.
+      case 'composeActive':
+        return c.read(pinLockProvider.notifier).windowShown();
+      case 'composeInactive':
+        c.read(pinLockProvider.notifier).onBackground();
         return true;
       case 'composeDbChanged':
         final tables = [for (final t in (a['tables'] as List? ?? const [])) '$t'];
@@ -307,6 +487,25 @@ abstract final class ComposeWindowHost {
         return {'outboxId': id};
     }
     return null;
+  }
+
+  /// Окно [windowId] закрыто совсем (Android: отправили, закрыли, смахнули
+  /// из «Недавних»): его письмо — из свёрнутых; отметка «правится», которую
+  /// окно не успело снять, — снимается (черновик выгрузит синхронизация).
+  static Future<void> closed(ProviderContainer c, String windowId) async {
+    if (windowId.isEmpty) return;
+    final id = windowLetters.remove(windowId);
+    if (id != null) await c.read(minimizedComposeProvider.notifier).remove([id]);
+    final open = [
+      for (final e in ComposeWindow.editing.entries)
+        if (e.value == windowId) e.key,
+    ];
+    if (open.isEmpty) return;
+    final s = c.read(draftSyncServiceProvider);
+    for (final d in open) {
+      ComposeWindow.editing.remove(d);
+      s.endEdit(d);
+    }
   }
 
   /// Черновики окна редактора: отметка «правится» (фоновая выгрузка его не
@@ -549,6 +748,7 @@ class WindowDraftSyncService extends DraftSyncService {
   void beginEdit(String id) {
     super.beginEdit(id);
     unawaited(MessageWindow.ask('composeDraft', {'op': 'begin', 'id': id, 'window': ComposeWindow.windowId}));
+    unawaited(ComposeWindow.rememberDraft(id));
   }
 
   @override

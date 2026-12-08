@@ -124,9 +124,13 @@ class PinLockNotifier extends StateNotifier<PinLockState> {
   Duration? _idleTimeout;
   DateTime? _backgroundSince;
 
-  PinLockNotifier(this._storage, [this._prefs]) : super(const PinLockState()) {
+  /// [startUnlocked] — окно письма на Android (2.7.18, compose_window.dart):
+  /// его открывают из разблокированного списка, PIN сразу не нужен.
+  PinLockNotifier(this._storage, [this._prefs, this.startUnlocked = false]) : super(const PinLockState()) {
     _load();
   }
+
+  final bool startUnlocked;
 
   /// Завершается, когда состояние прочитано из хранилища.
   Future<void> get ready => _ready.future;
@@ -156,7 +160,7 @@ class PinLockNotifier extends StateNotifier<PinLockState> {
         loaded: true,
         isPinSet: isSet,
         // Холодный старт с установленным PIN — сразу заблокировано.
-        isLocked: isSet,
+        isLocked: isSet && !startUnlocked,
         failedAttempts: failed,
         blockedUntil: blocked,
         pinLength: len.clamp(4, 6),
@@ -339,6 +343,26 @@ class PinLockNotifier extends StateNotifier<PinLockState> {
   /// Приложение ушло в фон.
   void onBackground() {
     _backgroundSince ??= DateTime.now();
+  }
+
+  /// Главный движок: на экран вышло окно письма (Android, 2.7.18). Работа
+  /// продолжается, если список не заблокирован и ушёл с экрана недавно, —
+  /// тогда отсчёт ухода в фон сбрасывается (возврат из окна к списку — без
+  /// PIN). false — окну нужен PIN.
+  bool windowShown() {
+    if (!state.isPinSet) return true;
+    if (state.isLocked) return false;
+    final since = _backgroundSince;
+    if (since != null && DateTime.now().difference(since) >= lockGrace) return false;
+    _backgroundSince = null;
+    recordActivity();
+    return true;
+  }
+
+  /// Окно письма: работа продолжается (список подтвердил, [windowShown]).
+  void continueSession() {
+    _backgroundSince = null;
+    recordActivity();
   }
 
   /// Приложение вернулось: блокируем, если оно было свёрнуто дольше паузы.

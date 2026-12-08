@@ -226,7 +226,8 @@ class _ComposeWindowSectionState extends ConsumerState<ComposeWindowSection> wit
           key: const ValueKey('compose_window'),
           icon: AppIcons.open_in_new,
           title: l10n.tr('composeWindowTitle'),
-          subtitle: l10n.tr('composeWindowDesc'),
+          // Android (2.7.18): своя задача в «Недавних», «Назад» прячет окно.
+          subtitle: l10n.tr(ComposeWindow.android ? 'composeWindowDescAndroid' : 'composeWindowDesc'),
           value: pref(ComposeWindow.prefKey, def: false),
           onChanged: (v) => setPref(ComposeWindow.prefKey, v),
         ),

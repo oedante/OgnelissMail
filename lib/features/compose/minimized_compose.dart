@@ -25,6 +25,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/mail/draft_sync_service.dart';
 import '../../core/logging/app_logger.dart';
 import '../../widgets/ui/action_sheet.dart';
+import 'compose_window.dart';
 
 /// Свёрнутое письмо: его черновик и то, чего черновик не хранит.
 class MinimizedLetter {
@@ -185,6 +186,9 @@ class MinimizedComposeNotifier extends Notifier<List<MinimizedLetter>> {
     try {
       final sync = ref.read(draftSyncServiceProvider);
       for (final l in letters) {
+        // Письмо открыто в отдельном окне (Android, compose_window.dart):
+        // отметку снимет окно, когда закроется.
+        if (ComposeWindow.editing.containsKey(l.draftId)) continue;
         sync.endEdit(l.draftId);
       }
     } catch (_) {}

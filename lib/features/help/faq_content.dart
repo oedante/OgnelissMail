@@ -9,6 +9,7 @@
 // Новый вопрос — строки faq_<раздел>_<n>_q/_a во всех языках и строка
 // FaqItem здесь.
 
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/widgets.dart' show IconData;
 
 import '../../core/theme/app_icons.dart';
@@ -18,7 +19,14 @@ class FaqItem {
   /// «<раздел>_<n>»: ключи строк faq_<key>_q и faq_<key>_a.
   final String key;
   final String? route;
-  const FaqItem(this.key, {this.route});
+
+  /// Свой экран для Android, если настройка там в другом месте.
+  final String? androidRoute;
+  const FaqItem(this.key, {this.route, this.androidRoute});
+
+  /// Куда ведёт кнопка «Открыть настройку» на этой платформе.
+  String? get link =>
+      androidRoute != null && !kIsWeb && defaultTargetPlatform == TargetPlatform.android ? androidRoute : route;
 
   String q(AppLocalizations l10n) => l10n.tr('faq_${key}_q');
   String a(AppLocalizations l10n) => l10n.tr('faq_${key}_a');
@@ -72,8 +80,9 @@ const faqSections = <FaqSection>[
     FaqItem('drafts_11', route: '/settings/signatures'),
     // «Свернуть письмо» (2.7.18, просьба пользователя 08.12.2026).
     FaqItem('drafts_12'),
-    // Письмо в отдельном окне: Android (2.7.18), Windows и Mac (2.5.4).
-    FaqItem('drafts_13', route: '/settings/mail/compose'),
+    // Письмо в отдельном окне: Android (2.7.18, включено по умолчанию,
+    // настройка в «Открытом письме»), Windows и Mac (2.5.4).
+    FaqItem('drafts_13', route: '/settings/mail/compose', androidRoute: '/settings/mail/open'),
   ]),
   FaqSection(id: 'conv', icon: AppIcons.forum, items: [
     FaqItem('conv_1', route: '/settings/mail'),

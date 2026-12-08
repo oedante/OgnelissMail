@@ -7,6 +7,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
+import 'package:ogneliss/features/compose/compose_window.dart';
+import 'package:ogneliss/features/mail/message_window.dart';
 import 'package:ogneliss/features/settings/screens/accessibility_screen.dart';
 import 'package:ogneliss/features/settings/screens/advanced_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/mail_settings_screen.dart';
@@ -15,11 +17,12 @@ import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/widgets/common/keyboard_shortcuts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> _pump(WidgetTester t, Widget home, {Size size = const Size(1280, 3000)}) async {
+Future<void> _pump(WidgetTester t, Widget home,
+    {Size size = const Size(1280, 3000), Map<String, Object> prefs = const {}}) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  SharedPreferences.setMockInitialValues({'s_locale': 'ru'});
+  SharedPreferences.setMockInitialValues({'s_locale': 'ru', ...prefs});
   final sp = await SharedPreferences.getInstance();
   await t.pumpWidget(ProviderScope(
     overrides: [sharedPrefsProvider.overrideWithValue(sp)],
@@ -138,6 +141,40 @@ void main() {
     expect(find.byKey(const ValueKey('safety_spam_server')), findsOneWidget);
     expect(find.byKey(const ValueKey('safety_spam_blocked')), findsOneWidget);
     await t.pumpWidget(const SizedBox());
+  });
+
+  // Письма в отдельном окне на Android (2.7.18, владелец 08.12.2026:
+  // «Включаем по умолчанию для андроид, но размещаем настройку в "Открытое
+  // письмо"»).
+  testWidgets('Android: «Письма — в отдельном окне» в «Открытом письме», включено по умолчанию', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    MessageWindow.debugAndroid = true;
+    try {
+      await _pump(t, const MailSettingsScreen(part: MailSettingsPart.open), size: const Size(400, 12000));
+      final item = find.byKey(const ValueKey('compose_window'));
+      expect(item, findsOneWidget);
+      expect(find.text(ru.tr('composeWindowDescAndroid')), findsOneWidget);
+      Switch sw() => t.widget<Switch>(find.descendant(of: item, matching: find.byType(Switch)));
+      expect(sw().value, isTrue, reason: 'по умолчанию включено');
+      await t.tap(item);
+      await t.pumpAndSettle();
+      expect(sw().value, isFalse);
+      final sp = await SharedPreferences.getInstance();
+      expect(sp.getBool(ComposeWindow.prefKey), isFalse);
+
+      // Выключено раньше — так и остаётся.
+      await _pump(t, const MailSettingsScreen(part: MailSettingsPart.open),
+          size: const Size(400, 12000), prefs: {ComposeWindow.prefKey: false});
+      expect(sw().value, isFalse);
+
+      // В «Написании и подписях» на Android её нет.
+      await _pump(t, const MailSettingsScreen(part: MailSettingsPart.compose), size: const Size(400, 12000));
+      expect(find.byKey(const ValueKey('compose_window')), findsNothing);
+      await t.pumpWidget(const SizedBox());
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+      MessageWindow.debugAndroid = null;
+    }
   });
 
   testWidgets('размер фото при отправке — в «Загрузке и вложениях», не в «Написании»', (t) async {

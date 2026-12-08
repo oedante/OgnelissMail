@@ -164,6 +164,37 @@ void main() {
     await _done(t, db);
   });
 
+  // Письма в отдельном окне: Android — «Открытое письмо», компьютер —
+  // «Написание и подписи» (владелец 08.12.2026).
+  for (final (platform, screen) in const [
+    (TargetPlatform.android, 'mailOpenSettings'),
+    (TargetPlatform.windows, 'composeSignatures'),
+  ]) {
+    testWidgets('${platform.name}: поиск «отдельном окне» ведёт в ${_ru.tr(screen)}', (t) async {
+      debugDefaultTargetPlatformOverride = platform;
+      try {
+        final (prefs, db) = await _setUp(t);
+        final router = GoRouter(initialLocation: '/settings', routes: [
+          GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+          GoRoute(path: '/settings/:a', builder: (_, st) => Scaffold(body: Text('route:${st.uri.path}'))),
+          GoRoute(path: '/settings/:a/:b', builder: (_, st) => Scaffold(body: Text('route:${st.uri.path}'))),
+        ]);
+        await t.pumpWidget(_app(prefs, db, router: router));
+        await _settle(t);
+        await t.tap(find.byKey(const ValueKey('settings_search_field')));
+        await _settle(t);
+        await t.enterText(find.byType(TextField).last, 'отдельном окне');
+        await t.pump();
+        final hit = _hit(_ru.tr('composeWindowTitle'));
+        expect(hit, findsOneWidget, reason: 'одна строка — место для этой платформы');
+        expect(find.descendant(of: hit, matching: find.text(_ru.tr(screen))), findsOneWidget);
+        await _done(t, db);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  }
+
   testWidgets('«Безопасность»: PIN-код и защита писем', (t) async {
     final (prefs, db) = await _setUp(t);
     await t.pumpWidget(_app(prefs, db, home: const PrivacySettingsScreen()));

@@ -26,6 +26,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/feature_flags_provider.dart';
 import '../widgets/doc_preview_settings_section.dart';
 import '../widgets/feature_settings_sections.dart';
+import '../../compose/compose_window.dart' show ComposeWindow;
 import '../widgets/look_sections.dart' show StartScreenSection;
 import '../../../services/translation/translator.dart' show translationPlatformSupported;
 import '../widgets/offline_store_section.dart';
@@ -317,6 +318,9 @@ class MailSettingsScreen extends ConsumerWidget {
               value: ref.watch(quickReplyBarProvider),
               onChanged: (v) => ref.read(quickReplyBarProvider.notifier).set(v),
             ),
+            // Письма в отдельном окне — на Android здесь (2.7.18, владелец
+            // 08.12.2026); на компьютере — в «Написании и подписях».
+            if (ComposeWindow.android && ComposeWindow.supported) const ComposeWindowSwitch(),
             // Порядок кнопок под письмом (1.7.3): под правую руку (по
             // умолчанию), под левую или свой.
             SettingsItem(
@@ -451,7 +455,8 @@ class MailSettingsScreen extends ConsumerWidget {
               onTap: () => context.push('/settings/templates'),
             ),
           ]),
-          // Новое письмо отдельным окном (компьютер; Android — с 2.7.18).
+          // Новое письмо отдельным окном — компьютер (Android — в «Открытом
+          // письме»).
           const ComposeWindowSection(),
           ],
           if (part == MailSettingsPart.safety) ...[

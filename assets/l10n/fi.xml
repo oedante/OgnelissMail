@@ -4585,4 +4585,12 @@
     <string name="drawerHideSectionHint">Palauta: {path}</string>
     <string name="faq_notify_7_q">Miksi posti saapuu myöhässä, kun VPN on päällä?</string>
     <string name="faq_notify_7_a">Jotkin VPN:t sulkevat pitkäkestoisen yhteyden sähköpostipalvelimeen muutaman minuutin välein, joten palvelin ei voi ilmoittaa uudesta viestistä heti. Sovellus yhdistää itse uudelleen, mutta luotettavampaa on jättää Ogneliss Mail VPN:n ulkopuolelle: VPN-sovelluksessa tämä on yleensä nimeltään ”Jaettu tunnelointi” tai ”Poissuljetut sovellukset”. Julkiset sähköpostipalvelimet, kuten Gmail, Yandex tai Mail.ru, eivät tarvitse VPN:ää. Jos sähköpostipalvelimesi on käytettävissä vain VPN:n kautta (esimerkiksi töissä), älä lisää poikkeusta.</string>
+    <string name="composeMinimize">Pienennä</string>
+    <string name="minimizedTitle">Pienennetyt viestit</string>
+    <string name="minimizedSaved">Tallennettu Luonnoksiin – jatka jotakin tai aloita uusi viesti</string>
+    <string name="minimizedClear">Poista luettelosta</string>
+    <string name="minimizedClearHint">Viestit jäävät Luonnoksiin</string>
+    <string name="minimizedReturn">Takaisin viestiin</string>
+    <string name="faq_drafts_12_q">Miten siirryn toiseen viestiin sulkematta kesken olevaa?</string>
+    <string name="faq_drafts_12_a">Pienennä se: alanuoli viestin yläreunassa tai ”Takaisin”. Viesti tallentuu Luonnoksiin, ja Kirjoita-painikkeessa näkyy pienennettyjen viestien määrä. Napauta sitä ja valitse viesti, johon palaat, tai aloita uusi. Viestiä lukiessa on painike ”Takaisin viestiin”. ”Poista luettelosta” – viestit jäävät Luonnoksiin.</string>
 </resources>

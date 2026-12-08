@@ -4591,4 +4591,12 @@
     <string name="drawerHideSectionHint">Pour la rétablir : {path}</string>
     <string name="faq_notify_7_q">Pourquoi les e-mails arrivent-ils en retard avec un VPN ?</string>
     <string name="faq_notify_7_a">Certains VPN ferment toutes les quelques minutes la connexion permanente avec le serveur de messagerie, et le serveur ne peut pas signaler tout de suite un nouvel e-mail. L’application se reconnecte d’elle-même, mais il est plus fiable d’exclure Ogneliss Mail du VPN : dans l’application VPN, cela s’appelle généralement « Split tunneling » ou « Applications exclues ». Les serveurs de messagerie publics comme Gmail, Yandex ou Mail.ru n’ont pas besoin de VPN. Si votre serveur de messagerie n’est accessible que par le VPN (par exemple au travail), n’ajoutez pas l’exclusion.</string>
+    <string name="composeMinimize">Réduire</string>
+    <string name="minimizedTitle">Messages réduits</string>
+    <string name="minimizedSaved">Enregistrés dans Brouillons : reprenez-en un ou commencez un nouveau message</string>
+    <string name="minimizedClear">Retirer de la liste</string>
+    <string name="minimizedClearHint">Les messages restent dans Brouillons</string>
+    <string name="minimizedReturn">Revenir au message</string>
+    <string name="faq_drafts_12_q">Comment passer à un autre message sans fermer celui en cours de rédaction ?</string>
+    <string name="faq_drafts_12_a">Réduisez-le : flèche vers le bas en haut du message ou « Retour ». Le message est enregistré dans Brouillons, et le bouton « Nouveau message » indique le nombre de messages réduits. Touchez-le pour choisir le message à reprendre ou en commencer un nouveau. Pendant la lecture d’un message, utilisez le bouton « Revenir au message ». « Retirer de la liste » : les messages restent dans Brouillons.</string>
 </resources>

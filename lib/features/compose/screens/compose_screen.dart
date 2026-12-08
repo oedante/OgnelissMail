@@ -112,6 +112,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../../core/theme/ogneliss_look.dart';
 import '../../../widgets/common/account_avatar.dart';
 import '../../mail/screens/attachment_hub_screen.dart' show PickedHubFile;
+import '../minimized_compose.dart';
 
 
 class ComposeScreen extends ConsumerStatefulWidget {
@@ -772,6 +773,22 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// вопросов и без повторной выгрузки на сервер.
   bool _openedDraft = false;
 
+  /// «Свернуть письмо» (2.7.18, minimized_compose.dart): свёрнутые письма и
+  /// письмо, к которому вернулись (цитата, важность и «От» — из его записи).
+  late final MinimizedComposeNotifier _minimized;
+  MinimizedLetter? _resumed;
+
+  /// Письмо свёрнуто — черновик этого id ждёт возврата к нему.
+  String? _minimizedId;
+
+  /// Вернулись к свёрнутому письму: важность и «От», которых черновик не
+  /// хранит.
+  void _applyResumed(MinimizedLetter r) {
+    _resumed = r;
+    if (r.importance != null) _importance = r.importance!;
+    if (r.fromAlias != null) _fromAlias = r.fromAlias;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -781,6 +798,13 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         ? widget.draftId!
         : 'draft-${const Uuid().v4()}';
     _draftSync.beginEdit(_draftId);
+    _minimized = ref.read(minimizedComposeProvider.notifier);
+    // Возврат к свёрнутому письму или его черновик открыли из «Черновиков» —
+    // оно снова открыто, из списка свёрнутых убирается.
+    if (widget.draftId != null) {
+      final r = _minimized.take(widget.draftId!);
+      if (r != null) _applyResumed(r);
+    }
     _lifecycle = AppLifecycleListener(onHide: _onAppHidden);
     _parentId = widget.replyToId ?? widget.forwardFromId;
     _parentForward = widget.replyToId == null && widget.forwardFromId != null;
@@ -1958,6 +1982,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         _draftSync.beginEdit(_draftId);
       }
       if (!local) _serverDraft = (id: row.id, folderId: row.folderId);
+      // «Ответить» продолжает начатый ответ, а он свёрнут, — тоже возврат.
+      if (_resumed == null) {
+        final r = _minimized.take(id);
+        if (r != null) setState(() => _applyResumed(r));
+      }
       await _fillFromDraft(row, local: local);
       if (!mounted) return;
       // Черновик как загружен: закрыли, ничего не меняя, — он остаётся как
@@ -2035,7 +2064,19 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         _pendingOriginal.add(_PendingFile(id: f.remoteId!, name: f.name, size: f.size, mimeType: f.mimeType));
       }
     });
-    if (looksHtml && _useHtmlEditor) {
+    // Свёрнутый ответ или пересылка (2.7.18): цитата — снова под редактором,
+    // только для чтения, как до сворачивания, а не в тексте письма.
+    final split = local && looksHtml && _useHtmlEditor
+        ? MinimizedComposeNotifier.splitQuote(body, _resumed?.quoteLength)
+        : null;
+    if (split != null) {
+      setState(() {
+        _quoteHtml = split.quote;
+        _quoteDoc = mailWebViewSupported ? MailHtmlDocument.build(split.quote, allowRemoteImages: false) : null;
+      });
+      unawaited(_editor.setHtml(_toEditor(split.body)));
+      _lastHtml = split.body;
+    } else if (looksHtml && _useHtmlEditor) {
       unawaited(_editor.setHtml(_toEditor(body)));
       _lastHtml = body;
     } else {
@@ -2162,7 +2203,18 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // forceSave берёт снимок синхронно, до первого await, поэтому вызывается
     // раньше stopAutosave (тот обнуляет снимок — сохранять было бы нечего).
     _noneTimer?.cancel();
-    _draftSync.endEdit(_draftId);
+    // Свёрнутое письмо (2.7.18) — ещё правится: его черновик остаётся на
+    // телефоне под тем же id (итоговая выгрузка удалила бы его, и вернуться
+    // было бы не к чему), на сервер уходит копия, как во время правки.
+    // Отметка «правится» — до возврата к письму или «Убрать из списка»
+    // (синхронизация не трогает такие черновики сутки).
+    final minimizedId = _sentOrDiscarded ? null : _minimizedId;
+    final keepOpen = minimizedId != null && minimizedId == _draftId;
+    if (keepOpen) {
+      _draftSync.beginEdit(_draftId);
+    } else {
+      _draftSync.endEdit(_draftId);
+    }
     _autosave?.savedAt.removeListener(_onDraftSaved);
     if (!_sentOrDiscarded) {
       // Сохранить локально, затем выгрузить в серверные «Черновики» (видно
@@ -2171,13 +2223,26 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       final sync = _draftSync;
       final id = _draftId;
       final autosave = _autosave;
+      // Возврат к свёрнутому письму ждёт записи черновика, но не выгрузки.
+      Future<bool> save() {
+        final f = autosave?.forceSave() ?? Future.value(false);
+        if (minimizedId != null) MinimizedComposeNotifier.saving(minimizedId, f);
+        return f;
+      }
+      Future<void> upload(String id, String accId) async {
+        if (keepOpen) {
+          await sync.uploadWhileEditing(id, accId, force: true);
+        } else {
+          await sync.upload(id, accId);
+        }
+      }
       if (_openedDraft && _isPristine) {
         if (_pristineSaved) {
           // Как сохранили кнопкой «Сохранить» — эту версию и выгружаем
           // (записав заново: таймер мог сохранить промежуточную правку).
           autosave?.updateDraft(_snapshot(force: true));
-          unawaited(ComposeWindow.track((autosave?.forceSave() ?? Future.value(false)).then((_) async {
-            if (accId != null) await sync.upload(id, accId);
+          unawaited(ComposeWindow.track(save().then((_) async {
+            if (accId != null) await upload(id, accId);
           })));
         } else if (_serverDraft != null) {
           // Открытый из серверной папки черновик не меняли (или вернули как
@@ -2190,12 +2255,12 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         } else if (_localSaved) {
           // Свой черновик правили и вернули как было — записать как есть.
           autosave?.updateDraft(_snapshot(force: true));
-          unawaited(ComposeWindow.track((autosave?.forceSave() ?? Future.value(false)).then((_) async {
-            if (accId != null) await sync.upload(id, accId);
+          unawaited(ComposeWindow.track(save().then((_) async {
+            if (accId != null) await upload(id, accId);
           })));
         } else if (accId != null) {
           // Свой, ещё не выгруженный (например, без сети), — выгружается.
-          unawaited(ComposeWindow.track(sync.upload(id, accId)));
+          unawaited(ComposeWindow.track(upload(id, accId)));
         }
       } else if (_snapshot().isEmpty) {
         // Всё стёрли: черновика нет — и прежней автосохранённой копии тоже,
@@ -2211,8 +2276,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         // него в черновик попадало состояние до последнего добавленного
         // получателя.
         autosave?.updateDraft(_snapshot());
-        unawaited(ComposeWindow.track((autosave?.forceSave() ?? Future.value(false)).then((_) async {
-          if (accId != null) await sync.upload(id, accId);
+        unawaited(ComposeWindow.track(save().then((_) async {
+          if (accId != null) await upload(id, accId);
         })));
       }
     }
@@ -2262,8 +2327,17 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       },
       child: PopScope(
       canPop: false,
+      // «Назад» сворачивает письмо (2.7.18, просьба пользователя: «штатным
+      // способом переключиться назад на список писем и не потерять окно
+      // редактирования») — вернуться к нему можно кнопкой «Создать» или из
+      // «Черновиков». Крестик и Esc — закрыть с вопросом, как раньше.
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _onDiscard(l10n);
+        if (didPop) return;
+        if (_canMinimize) {
+          _minimize();
+        } else {
+          _onDiscard(l10n);
+        }
       },
       // Файлы с компьютера — перетаскиванием на окно письма (1.9.x).
       child: FileDropZone(
@@ -2291,6 +2365,15 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         // действия — в меню «⋮», на виду только отправка и метки письма.
         title: _titleWithSaved(l10n),
         actions: [
+          // «Свернуть» (2.7.18): письмо остаётся начатым — вернуться к нему
+          // кнопкой «Создать» (на ней число свёрнутых писем).
+          if (_canMinimize)
+            IconButton(
+              key: const ValueKey('compose_minimize'),
+              tooltip: l10n.tr('composeMinimize'),
+              icon: const Icon(AppIcons.expand_more),
+              onPressed: _isSending ? null : _minimize,
+            ),
           // «Сохранить черновик» — на виду (1.7.0): сохраняет на телефоне
           // сразу; в серверные «Черновики» письмо уходит при закрытии окна.
           IconButton(
@@ -3917,6 +4000,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   }
 
   String _screenTitle(AppLocalizations l10n) {
+    // Вернулись к свёрнутому письму — заголовок, как до сворачивания.
+    final r = _resumed;
+    if (r != null) {
+      return l10n.tr(switch (r.kind) { 'reply' => 'replyTitle', 'forward' => 'forwardTitle', _ => 'newMessage' });
+    }
     if (widget.draftId != null) return l10n.tr('draft');
     if (widget.replyToId != null) return l10n.tr(widget.replyAll ? 'replyAllTitle' : 'replyTitle');
     if (widget.forwardFromId != null) return l10n.tr('forwardTitle');
@@ -5436,6 +5524,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// время правки: это промежуточная копия).
   Future<void> _finishDraft({bool discard = false}) async {
     _sentOrDiscarded = true;
+    // Отправлено или удалено — из свёрнутых писем тоже.
+    unawaited(_minimized.remove([_draftId, ?_serverDraft?.id, ?widget.draftId]));
     _copyTimer?.cancel();
     _forgetReplyDraft();
     _autosave?.savedAt.removeListener(_onDraftSaved);
@@ -5507,6 +5597,43 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     unawaited(_askClose(l10n));
   }
 
+  /// Свернуть письмо можно в главном окне (отдельное окно редактора на
+  /// компьютере сворачивает система).
+  bool get _canMinimize => !ComposeWindow.inWindow;
+
+  /// «Свернуть» (2.7.18): черновик сохраняется, как при закрытии окна
+  /// (dispose), а письмо попадает в свёрнутые — кнопка «Создать» покажет
+  /// их число и вернёт к нему. Пустое или нетронутое новое письмо просто
+  /// закрывается: возвращаться не к чему. Открытый черновик сворачивается и
+  /// без правок — вернулись к письму, заглянули в другое и снова к нему.
+  void _minimize() {
+    if (_isSending) return;
+    if (_sentOrDiscarded || (_snapshot().isEmpty && !(_openedDraft && _isPristine))) {
+      Navigator.of(context).pop();
+      return;
+    }
+    // Открытый из серверной папки черновик, который не меняли: окно
+    // оставляет его на сервере, своей копии не хранит (см. dispose).
+    final sd = _serverDraft;
+    final id = _openedDraft && _isPristine && !_pristineSaved && sd != null ? sd.id : _draftId;
+    String name(EmailAddress a) => (a.displayName ?? '').trim().isNotEmpty ? a.displayName!.trim() : a.email;
+    final to = [for (final a in _toRecipients.take(3)) name(a)].join(', ') + (_toRecipients.length > 3 ? ', …' : '');
+    _minimizedId = id;
+    unawaited(_minimized.put(MinimizedLetter(
+      draftId: id,
+      accountId: _fromAccount?.id ?? widget.accountId ?? '',
+      subject: _subjectController.text.trim(),
+      to: to,
+      kind: _parentId == null ? 'new' : (_parentForward ? 'forward' : 'reply'),
+      at: DateTime.now(),
+      quoteLength: _useHtmlEditor ? _quoteHtml?.length : null,
+      importance: _importance == 'Normal' ? null : _importance,
+      fromAlias: _fromAlias,
+    )));
+    FocusScope.of(context).unfocus();
+    Navigator.of(context).pop();
+  }
+
   Future<void> _askClose(AppLocalizations l10n) async {
     FocusScope.of(context).unfocus();
     if (_useHtmlEditor) unawaited(_editor.blur());
@@ -5518,10 +5645,15 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       showDragHandle: true,
       builder: (ctx) => _CloseDraftSheet(
         canSave: canSave,
+        canMinimize: canSave && _canMinimize,
         openedDraft: widget.draftId != null || _openedDraft,
       ),
     );
     if (!mounted || choice == null || choice == _CloseChoice.keepWriting) return;
+    if (choice == _CloseChoice.minimize) {
+      _minimize();
+      return;
+    }
     if (choice == _CloseChoice.delete) {
       await _deleteDraftCompletely();
       if (mounted) Navigator.of(context).pop();
@@ -5769,14 +5901,15 @@ class _RecipientPill extends StatelessWidget {
 const double recipientAvatarRadius = 16;
 
 /// Вложение пересылаемого письма, ещё не скачанное на телефон (1.6.18).
-enum _CloseChoice { save, delete, keepWriting }
+enum _CloseChoice { save, minimize, delete, keepWriting }
 
 /// Шторка при закрытии несохранённого письма (1.7.0, как в почте iPhone):
 /// сохранить черновик, удалить или вернуться к письму.
 class _CloseDraftSheet extends StatelessWidget {
   final bool canSave;
+  final bool canMinimize;
   final bool openedDraft;
-  const _CloseDraftSheet({required this.canSave, required this.openedDraft});
+  const _CloseDraftSheet({required this.canSave, required this.openedDraft, this.canMinimize = false});
 
   @override
   Widget build(BuildContext context) {
@@ -5799,6 +5932,17 @@ class _CloseDraftSheet extends StatelessWidget {
               onPressed: () => Navigator.of(context).pop(_CloseChoice.save),
               icon: const Icon(AppIcons.save),
               label: Text(l10n.tr('saveDraft')),
+            ),
+            const SizedBox(height: Space.s),
+          ],
+          // «Свернуть» (2.7.18): черновик, к которому можно вернуться кнопкой
+          // «Создать».
+          if (canMinimize) ...[
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+              onPressed: () => Navigator.of(context).pop(_CloseChoice.minimize),
+              icon: const Icon(AppIcons.expand_more),
+              label: Text(l10n.tr('composeMinimize')),
             ),
             const SizedBox(height: Space.s),
           ],

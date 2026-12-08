@@ -4612,4 +4612,12 @@
     <string name="drawerHideSectionHint">Pentru readucere: {path}</string>
     <string name="faq_notify_7_q">De ce sosesc e-mailurile cu întârziere când VPN-ul este pornit?</string>
     <string name="faq_notify_7_a">Unele VPN-uri închid la câteva minute conexiunea de durată cu serverul de e-mail, iar serverul nu poate anunța imediat un mesaj nou. Aplicația se reconectează singură, dar este mai sigur să excludeți Ogneliss Mail din VPN: în aplicația VPN, opțiunea se numește de obicei „Split tunneling” sau „Aplicații excluse”. Serverele de e-mail publice, precum Gmail, Yandex sau Mail.ru, nu au nevoie de VPN. Dacă serverul de e-mail este accesibil doar prin VPN (de exemplu, la serviciu), nu adăugați excepția.</string>
+    <string name="composeMinimize">Minimizează</string>
+    <string name="minimizedTitle">Mesaje minimizate</string>
+    <string name="minimizedSaved">Salvate în Ciorne — continuă unul sau începe un mesaj nou</string>
+    <string name="minimizedClear">Elimină din listă</string>
+    <string name="minimizedClearHint">Mesajele rămân în Ciorne</string>
+    <string name="minimizedReturn">Înapoi la mesaj</string>
+    <string name="faq_drafts_12_q">Cum trec la alt mesaj fără să închid mesajul pe care îl scriu?</string>
+    <string name="faq_drafts_12_a">Minimizează-l: săgeata în jos din partea de sus a mesajului sau „Înapoi”. Mesajul se salvează în Ciorne, iar pe butonul „Scrie” apare numărul mesajelor minimizate. Atinge-l și alege mesajul la care revii sau începe unul nou. Când citești un mesaj, ai butonul „Înapoi la mesaj”. „Elimină din listă” — mesajele rămân în Ciorne.</string>
 </resources>

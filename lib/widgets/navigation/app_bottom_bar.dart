@@ -33,7 +33,16 @@ class PanelAction {
   /// context самой кнопки — меню показывается над ней.
   final void Function(BuildContext button)? onLongPress;
 
-  const PanelAction({required this.icon, required this.label, required this.onPressed, this.onLongPress});
+  /// Число на кнопке (2.7.18: свёрнутые письма у «Написать»); 0 — без него.
+  final int badge;
+
+  const PanelAction({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.onLongPress,
+    this.badge = 0,
+  });
 }
 
 class AppBottomBar extends StatelessWidget {
@@ -175,6 +184,7 @@ class _Center extends StatelessWidget {
     return Semantics(
       button: true,
       label: action.label,
+      value: action.badge > 0 ? '${action.badge}' : null,
       excludeSemantics: true,
       onLongPress: hold == null ? null : () => hold(context),
       // Align с heightFactor: 1 — по высоте кнопки. Center растягивался на
@@ -207,7 +217,14 @@ class _Center extends StatelessWidget {
               child: SizedBox(
                 width: Sizes.composeButton,
                 height: Sizes.tapTarget,
-                child: Icon(action.icon, color: scheme.onPrimaryContainer, size: Sizes.icon),
+                // Свёрнутые письма (2.7.18) — число у значка.
+                child: Center(
+                  child: Badge(
+                    isLabelVisible: action.badge > 0,
+                    label: Text('${action.badge}'),
+                    child: Icon(action.icon, color: scheme.onPrimaryContainer, size: Sizes.icon),
+                  ),
+                ),
               ),
             ),
           ),

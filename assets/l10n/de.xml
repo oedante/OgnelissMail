@@ -4585,4 +4585,12 @@
     <string name="drawerHideSectionHint">Zurückholen: {path}</string>
     <string name="faq_notify_7_q">Warum kommen E-Mails mit VPN verspätet an?</string>
     <string name="faq_notify_7_a">Manche VPNs schließen die dauerhafte Verbindung zum Mailserver alle paar Minuten, sodass der Server eine neue E-Mail nicht sofort melden kann. Die App verbindet sich selbst neu, zuverlässiger ist es aber, Ogneliss Mail vom VPN auszunehmen: In der VPN-App heißt das meist „Split Tunneling“ oder „Ausgeschlossene Apps“. Öffentliche Mailserver wie Gmail, Yandex oder Mail.ru brauchen kein VPN. Ist Ihr Mailserver nur über das VPN erreichbar (z. B. bei der Arbeit), fügen Sie die Ausnahme nicht hinzu.</string>
+    <string name="composeMinimize">Minimieren</string>
+    <string name="minimizedTitle">Minimierte Nachrichten</string>
+    <string name="minimizedSaved">In „Entwürfe“ gespeichert – setzen Sie eine fort oder beginnen Sie eine neue Nachricht</string>
+    <string name="minimizedClear">Aus der Liste entfernen</string>
+    <string name="minimizedClearHint">Die Nachrichten bleiben in „Entwürfe“</string>
+    <string name="minimizedReturn">Zurück zur Nachricht</string>
+    <string name="faq_drafts_12_q">Wie wechsle ich zu einer anderen Nachricht, ohne die angefangene zu schließen?</string>
+    <string name="faq_drafts_12_a">Minimieren Sie sie: Pfeil nach unten oben in der Nachricht oder „Zurück“. Die Nachricht wird in „Entwürfe“ gespeichert, und die Schaltfläche „Verfassen“ zeigt die Zahl der minimierten Nachrichten. Tippen Sie darauf und wählen Sie die Nachricht, zu der Sie zurückkehren möchten, oder beginnen Sie eine neue. Beim Lesen einer Nachricht gibt es die Schaltfläche „Zurück zur Nachricht“. „Aus der Liste entfernen“ – die Nachrichten bleiben in „Entwürfe“.</string>
 </resources>

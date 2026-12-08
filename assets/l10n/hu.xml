@@ -4579,4 +4579,12 @@
     <string name="drawerHideSectionHint">Visszakapcsolás: {path}</string>
     <string name="faq_notify_7_q">Miért késnek a levelek, ha be van kapcsolva a VPN?</string>
     <string name="faq_notify_7_a">Egyes VPN-ek néhány percenként lezárják a levelezőszerverrel fennálló tartós kapcsolatot, így a szerver nem tud azonnal jelezni egy új levelet. Az alkalmazás magától újracsatlakozik, de megbízhatóbb kivenni az Ogneliss Mailt a VPN alól: a VPN-alkalmazásban ez általában „Split tunneling” vagy „Kizárt alkalmazások” néven szerepel. A nyilvános levelezőszervereknek, például a Gmailnek, a Yandexnek vagy a Mail.ru-nak nincs szükségük VPN-re. Ha a levelezőszerver csak VPN-en keresztül érhető el (például munkahelyen), ne adja hozzá a kivételt.</string>
+    <string name="composeMinimize">Kis méret</string>
+    <string name="minimizedTitle">Kis méretre állított levelek</string>
+    <string name="minimizedSaved">A Piszkozatok közé mentve – folytasson egyet, vagy kezdjen új levelet</string>
+    <string name="minimizedClear">Eltávolítás a listáról</string>
+    <string name="minimizedClearHint">A levelek a Piszkozatok között maradnak</string>
+    <string name="minimizedReturn">Vissza a levélhez</string>
+    <string name="faq_drafts_12_q">Hogyan válthatok másik levélre a megkezdett bezárása nélkül?</string>
+    <string name="faq_drafts_12_a">Állítsa kis méretre: lefelé mutató nyíl a levél tetején vagy „Vissza”. A levél a Piszkozatok közé kerül, az „Új üzenet” gombon pedig megjelenik a kis méretre állított levelek száma. Koppintson rá, és válassza ki, melyik levélhez tér vissza, vagy kezdjen újat. Levél olvasása közben a „Vissza a levélhez” gomb is elérhető. „Eltávolítás a listáról” – a levelek a Piszkozatok között maradnak.</string>
 </resources>

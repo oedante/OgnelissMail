@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_icons.dart';
+import '../../features/compose/minimized_compose.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../features/mail/providers/mail_providers.dart' show totalUnreadCountProvider;
@@ -47,6 +48,7 @@ class SectionNav extends ConsumerWidget {
     }
     final flags = ref.watch(featureFlagsProvider);
     final unread = ref.watch(totalUnreadCountProvider);
+    final minimized = ref.watch(minimizedComposeProvider).length;
 
     void go(String route, {bool push = false}) {
       onNavigate?.call();
@@ -135,10 +137,18 @@ class SectionNav extends ConsumerWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(Space.m, Space.m, Space.m, Space.s),
+          // Свёрнутые письма (2.7.18): число у значка; нажатие — вернуться к
+          // одному из них или начать новое.
           child: FilledButton.icon(
             key: const ValueKey('section_compose'),
-            onPressed: () => go('/compose', push: true),
-            icon: const Icon(AppIcons.edit, size: 20),
+            onPressed: minimized == 0
+                ? () => go('/compose', push: true)
+                : () => showMinimizedLetters(context, ref),
+            icon: Badge(
+              isLabelVisible: minimized > 0,
+              label: Text('$minimized'),
+              child: const Icon(AppIcons.edit, size: 20),
+            ),
             label: Text(l10n.compose, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ),

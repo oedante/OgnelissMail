@@ -4585,4 +4585,12 @@
     <string name="drawerHideSectionHint">Få tillbaka: {path}</string>
     <string name="faq_notify_7_q">Varför kommer e-post sent när en VPN är på?</string>
     <string name="faq_notify_7_a">Vissa VPN stänger den långvariga anslutningen till e-postservern med några minuters mellanrum, och servern kan då inte meddela ett nytt mejl direkt. Appen ansluter igen av sig själv, men det är säkrare att undanta Ogneliss Mail från VPN: i VPN-appen heter det oftast ”Delad tunnel” eller ”Undantagna appar”. Offentliga e-postservrar som Gmail, Yandex eller Mail.ru behöver ingen VPN. Om din e-postserver bara nås via VPN (till exempel på jobbet), lägg inte till undantaget.</string>
+    <string name="composeMinimize">Minimera</string>
+    <string name="minimizedTitle">Minimerade meddelanden</string>
+    <string name="minimizedSaved">Sparade i Utkast – fortsätt på ett av dem eller börja ett nytt meddelande</string>
+    <string name="minimizedClear">Ta bort från listan</string>
+    <string name="minimizedClearHint">Meddelandena ligger kvar i Utkast</string>
+    <string name="minimizedReturn">Tillbaka till meddelandet</string>
+    <string name="faq_drafts_12_q">Hur byter jag till ett annat meddelande utan att stänga det jag skriver?</string>
+    <string name="faq_drafts_12_a">Minimera det: pil nedåt högst upp i meddelandet eller ”Tillbaka”. Meddelandet sparas i Utkast, och knappen ”Skriv” visar antalet minimerade meddelanden. Tryck på den och välj meddelandet du vill tillbaka till, eller börja ett nytt. När du läser ett meddelande finns knappen ”Tillbaka till meddelandet”. ”Ta bort från listan” – meddelandena ligger kvar i Utkast.</string>
 </resources>

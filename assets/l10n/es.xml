@@ -4585,4 +4585,12 @@
     <string name="drawerHideSectionHint">Para recuperarla: {path}</string>
     <string name="faq_notify_7_q">¿Por qué el correo llega con retraso con una VPN activada?</string>
     <string name="faq_notify_7_a">Algunas VPN cierran cada pocos minutos la conexión prolongada con el servidor de correo, y el servidor no puede avisar enseguida de un mensaje nuevo. La app se vuelve a conectar sola, pero es más fiable excluir Ogneliss Mail de la VPN: en la app de VPN suele llamarse «Túnel dividido» o «Apps excluidas». Los servidores de correo públicos como Gmail, Yandex o Mail.ru no necesitan VPN. Si su servidor de correo solo es accesible a través de la VPN (por ejemplo, en el trabajo), no añada la exclusión.</string>
+    <string name="composeMinimize">Minimizar</string>
+    <string name="minimizedTitle">Mensajes minimizados</string>
+    <string name="minimizedSaved">Guardados en Borradores: continúa uno o empieza un mensaje nuevo</string>
+    <string name="minimizedClear">Quitar de la lista</string>
+    <string name="minimizedClearHint">Los mensajes se quedan en Borradores</string>
+    <string name="minimizedReturn">Volver al mensaje</string>
+    <string name="faq_drafts_12_q">¿Cómo paso a otro mensaje sin cerrar el que estoy escribiendo?</string>
+    <string name="faq_drafts_12_a">Minimízalo: flecha hacia abajo en la parte superior del mensaje o «Atrás». El mensaje se guarda en Borradores y el botón «Redactar» muestra cuántos mensajes hay minimizados. Tócalo y elige el mensaje al que volver o empieza uno nuevo. Mientras lees un mensaje, usa el botón «Volver al mensaje». «Quitar de la lista»: los mensajes se quedan en Borradores.</string>
 </resources>

@@ -6,6 +6,7 @@
 // Оба экрана подписаны на БД: прочтение, удаление и новое письмо в беседе
 // видны сразу, без перезагрузки.
 
+import '../../compose/minimized_compose.dart' show MinimizedComposeButton;
 import '../../../core/utils/subject_prefix.dart';
 import '../../../widgets/common/paging_slop.dart';
 import '../../../widgets/common/undo_strip.dart';
@@ -928,6 +929,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         );
 
         return Scaffold(
+          // Свёрнутые письма (2.7.18) — «Вернуться к письму».
+          floatingActionButton: const MinimizedComposeButton(),
           // Светлая тема — белый фон, карточки писем на нём различимы (1.6.25).
           // Тёмная — фон экрана или оттенок из «Оформления» (1.9.x).
           backgroundColor: theme.brightness == Brightness.dark

@@ -4585,4 +4585,12 @@
     <string name="drawerHideSectionHint">Per ripristinarla: {path}</string>
     <string name="faq_notify_7_q">Perché con una VPN le email arrivano in ritardo?</string>
     <string name="faq_notify_7_a">Alcune VPN chiudono ogni pochi minuti la connessione prolungata con il server di posta, e il server non può segnalare subito una nuova email. L’app si riconnette da sola, ma è più affidabile escludere Ogneliss Mail dalla VPN: nell’app della VPN di solito si chiama «Split tunneling» o «App escluse». I server di posta pubblici come Gmail, Yandex o Mail.ru non hanno bisogno della VPN. Se il tuo server di posta è raggiungibile solo tramite la VPN (ad esempio al lavoro), non aggiungere l’esclusione.</string>
+    <string name="composeMinimize">Riduci a icona</string>
+    <string name="minimizedTitle">Messaggi ridotti a icona</string>
+    <string name="minimizedSaved">Salvati in Bozze: riprendine uno o inizia un nuovo messaggio</string>
+    <string name="minimizedClear">Rimuovi dall’elenco</string>
+    <string name="minimizedClearHint">I messaggi restano in Bozze</string>
+    <string name="minimizedReturn">Torna al messaggio</string>
+    <string name="faq_drafts_12_q">Come passo a un altro messaggio senza chiudere quello che sto scrivendo?</string>
+    <string name="faq_drafts_12_a">Riducilo a icona: freccia in giù in alto nel messaggio o «Indietro». Il messaggio viene salvato in Bozze e il pulsante «Scrivi» mostra quanti messaggi sono ridotti a icona. Toccalo e scegli il messaggio a cui tornare o iniziane uno nuovo. Mentre leggi un messaggio c’è il pulsante «Torna al messaggio». «Rimuovi dall’elenco»: i messaggi restano in Bozze.</string>
 </resources>

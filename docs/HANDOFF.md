@@ -1039,9 +1039,13 @@ Windows, раздел о данных Google): страницы правилис
   канал, `open`/`focusDraft`, сообщения главному движку, свёрнутые и
   «правится», PIN), `test/widget/compose_window_android_test.dart`
   (настоящее окно письма в режиме окна Android: «Назад» и стрелка прячут,
-  уход в фон сохраняет и сворачивает, возврат). Kotlin собирается только в
-  сборке Android на GitHub (`workflow_dispatch`, `android`) — проверка на
-  телефоне — `OWNER_STEPS_2.7.18.md`, раздел 3.
+  уход в фон сохраняет и сворачивает, возврат); на эмуляторе —
+  `integration_test/compose_window_test.dart` (последним в
+  `emulator_test.dart`: настоящая `ComposeActivity` — окно запускается,
+  `composeInit` и `composeReady` доходят до главного движка, `closeAll` —
+  `composeClosed`). Kotlin собирается только на GitHub (`workflow_dispatch`:
+  `android`, `emulator`); проверка на телефоне — `OWNER_STEPS_2.7.18.md`,
+  раздел 3.
 
 ## 5. Куда движемся
 

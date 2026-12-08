@@ -4558,4 +4558,12 @@
     <string name="drawerHideSectionHint">นำกลับมา: {path}</string>
     <string name="faq_notify_7_q">ทำไมอีเมลมาช้าเมื่อเปิด VPN</string>
     <string name="faq_notify_7_a">VPN บางตัวจะปิดการเชื่อมต่อระยะยาวกับเซิร์ฟเวอร์อีเมลทุกไม่กี่นาที ทำให้เซิร์ฟเวอร์แจ้งอีเมลใหม่ได้ไม่ทันที แอปจะเชื่อมต่อใหม่เอง แต่จะเสถียรกว่าหากยกเว้น Ogneliss Mail จาก VPN ในแอป VPN มักเรียกว่า “Split tunneling” หรือ “แอปที่ยกเว้น” เซิร์ฟเวอร์อีเมลสาธารณะอย่าง Gmail, Yandex หรือ Mail.ru ไม่จำเป็นต้องใช้ VPN หากเซิร์ฟเวอร์อีเมลของคุณเข้าถึงได้ผ่าน VPN เท่านั้น (เช่น ที่ทำงาน) อย่าเพิ่มข้อยกเว้น</string>
+    <string name="composeMinimize">ย่อ</string>
+    <string name="minimizedTitle">อีเมลที่ย่อไว้</string>
+    <string name="minimizedSaved">บันทึกไว้ในฉบับร่างแล้ว เขียนต่อหรือเริ่มอีเมลใหม่</string>
+    <string name="minimizedClear">นำออกจากรายการ</string>
+    <string name="minimizedClearHint">อีเมลจะยังอยู่ในฉบับร่าง</string>
+    <string name="minimizedReturn">กลับไปที่อีเมล</string>
+    <string name="faq_drafts_12_q">จะสลับไปดูอีเมลอื่นโดยไม่ปิดอีเมลที่กำลังเขียนได้อย่างไร</string>
+    <string name="faq_drafts_12_a">ย่ออีเมลไว้: แตะลูกศรลงที่ด้านบนของอีเมลหรือกด “กลับ” อีเมลจะถูกบันทึกในฉบับร่าง และปุ่ม “เขียน” จะแสดงจำนวนอีเมลที่ย่อไว้ แตะปุ่มนั้นแล้วเลือกอีเมลที่จะกลับไปเขียนต่อ หรือเริ่มอีเมลใหม่ ขณะอ่านอีเมลจะมีปุ่ม “กลับไปที่อีเมล” การ “นำออกจากรายการ” อีเมลจะยังอยู่ในฉบับร่าง</string>
 </resources>

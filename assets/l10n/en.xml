@@ -4585,4 +4585,12 @@
     <string name="drawerHideSectionHint">To bring it back: {path}</string>
     <string name="faq_notify_7_q">Why does mail arrive late when a VPN is on?</string>
     <string name="faq_notify_7_a">Some VPNs close the long-lived connection to the mail server every few minutes, so the server can’t report a new email right away. The app reconnects by itself, but it is more reliable to exclude Ogneliss Mail from the VPN: in the VPN app this is usually called “Split tunneling” or “Excluded apps”. Public mail servers such as Gmail, Yandex or Mail.ru don’t need a VPN. If your mail server can only be reached through the VPN (for example, at work), don’t add the exclusion.</string>
+    <string name="composeMinimize">Minimize</string>
+    <string name="minimizedTitle">Minimized messages</string>
+    <string name="minimizedSaved">Saved in Drafts — continue one or start a new message</string>
+    <string name="minimizedClear">Remove from list</string>
+    <string name="minimizedClearHint">The messages stay in Drafts</string>
+    <string name="minimizedReturn">Back to your message</string>
+    <string name="faq_drafts_12_q">How do I switch to another message without closing the one I’m writing?</string>
+    <string name="faq_drafts_12_a">Minimize it: tap the down arrow at the top of the message or go Back. The message is saved in Drafts, and the Compose button shows how many messages are minimized. Tap it to pick the message to return to or to start a new one. While reading a message, use the “Back to your message” button. “Remove from list” keeps the messages in Drafts.</string>
 </resources>

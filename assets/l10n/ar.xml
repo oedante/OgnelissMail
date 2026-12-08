@@ -4688,4 +4688,12 @@
     <string name="drawerHideSectionHint">للإعادة: {path}</string>
     <string name="faq_notify_7_q">لماذا يتأخر وصول البريد عند تشغيل VPN؟</string>
     <string name="faq_notify_7_a">تغلق بعض شبكات VPN الاتصال الطويل بخادم البريد كل بضع دقائق، فلا يستطيع الخادم الإبلاغ فورًا عن رسالة جديدة. يعيد التطبيق الاتصال تلقائيًا، لكن الأكثر موثوقية هو استثناء Ogneliss Mail من VPN: يُسمى ذلك عادةً في تطبيق VPN «النفق المنقسم» أو «التطبيقات المستثناة». لا تحتاج خوادم البريد العامة مثل Gmail وYandex وMail.ru إلى VPN. إذا كان خادم بريدك متاحًا فقط عبر VPN (في العمل مثلًا)، فلا تضف الاستثناء.</string>
+    <string name="composeMinimize">تصغير</string>
+    <string name="minimizedTitle">الرسائل المصغّرة</string>
+    <string name="minimizedSaved">محفوظة في المسودات: أكمل إحداها أو ابدأ رسالة جديدة</string>
+    <string name="minimizedClear">إزالة من القائمة</string>
+    <string name="minimizedClearHint">ستبقى الرسائل في المسودات</string>
+    <string name="minimizedReturn">العودة إلى الرسالة</string>
+    <string name="faq_drafts_12_q">كيف أنتقل إلى رسالة أخرى دون إغلاق الرسالة التي أكتبها؟</string>
+    <string name="faq_drafts_12_a">صغّرها: سهم للأسفل أعلى الرسالة أو «رجوع». تُحفظ الرسالة في المسودات، ويظهر على زر «إنشاء» عدد الرسائل المصغّرة. اضغط عليه واختر الرسالة التي تريد العودة إليها أو ابدأ رسالة جديدة. أثناء قراءة رسالة يوجد زر «العودة إلى الرسالة». «إزالة من القائمة»: تبقى الرسائل في المسودات.</string>
 </resources>

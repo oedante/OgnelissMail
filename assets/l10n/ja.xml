@@ -4558,4 +4558,12 @@
     <string name="drawerHideSectionHint">元に戻す: {path}</string>
     <string name="faq_notify_7_q">VPN をオンにするとメールの到着が遅れるのはなぜですか？</string>
     <string name="faq_notify_7_a">VPN によっては、メールサーバーとの長時間の接続を数分ごとに切断するため、サーバーが新着メールをすぐに知らせられません。アプリは自動で再接続しますが、Ogneliss Mail を VPN の対象外にするほうが確実です。VPN アプリでは通常「スプリットトンネリング」または「除外するアプリ」という名前です。Gmail、Yandex、Mail.ru などの一般向けメールサーバーには VPN は不要です。メールサーバーに VPN 経由でしか接続できない場合（職場など）は、除外を追加しないでください。</string>
+    <string name="composeMinimize">最小化</string>
+    <string name="minimizedTitle">最小化したメール</string>
+    <string name="minimizedSaved">下書きに保存済みです。続きを書くか、新しいメールを作成します</string>
+    <string name="minimizedClear">一覧から外す</string>
+    <string name="minimizedClearHint">メールは下書きに残ります</string>
+    <string name="minimizedReturn">メールに戻る</string>
+    <string name="faq_drafts_12_q">書きかけのメールを閉じずに別のメールを見るには？</string>
+    <string name="faq_drafts_12_a">最小化します。メール上部の下向き矢印か「戻る」を使います。メールは下書きに保存され、「作成」ボタンに最小化したメールの数が表示されます。ボタンをタップして戻るメールを選ぶか、新しいメールを作成します。メールを読んでいるときは「メールに戻る」ボタンが使えます。「一覧から外す」を選んでも、メールは下書きに残ります。</string>
 </resources>

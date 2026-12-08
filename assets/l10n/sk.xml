@@ -4618,4 +4618,12 @@
     <string name="drawerHideSectionHint">Vrátiť: {path}</string>
     <string name="faq_notify_7_q">Prečo s VPN prichádza pošta s oneskorením?</string>
     <string name="faq_notify_7_a">Niektoré VPN každých niekoľko minút zatvárajú dlhé spojenie s poštovým serverom a server nemôže hneď ohlásiť novú správu. Aplikácia sa znova pripojí sama, spoľahlivejšie je však vyňať Ogneliss Mail z VPN: v aplikácii VPN sa to zvyčajne volá „Split tunneling“ alebo „Vylúčené aplikácie“. Verejné poštové servery ako Gmail, Yandex alebo Mail.ru VPN nepotrebujú. Ak je váš poštový server dostupný len cez VPN (napríklad v práci), výnimku nepridávajte.</string>
+    <string name="composeMinimize">Minimalizovať</string>
+    <string name="minimizedTitle">Minimalizované správy</string>
+    <string name="minimizedSaved">Uložené v Konceptoch – pokračujte v jednej alebo začnite novú správu</string>
+    <string name="minimizedClear">Odstrániť zo zoznamu</string>
+    <string name="minimizedClearHint">Správy zostanú v Konceptoch</string>
+    <string name="minimizedReturn">Späť k správe</string>
+    <string name="faq_drafts_12_q">Ako prejsť na inú správu bez zatvorenia rozpísanej?</string>
+    <string name="faq_drafts_12_a">Minimalizujte ju: šípka nadol hore v správe alebo „Späť“. Správa sa uloží do Konceptov a na tlačidle „Napísať“ sa zobrazí počet minimalizovaných správ. Ťuknite naň a vyberte správu, ku ktorej sa vrátite, alebo začnite novú. Pri čítaní správy je tlačidlo „Späť k správe“. „Odstrániť zo zoznamu“ – správy zostanú v Konceptoch.</string>
 </resources>

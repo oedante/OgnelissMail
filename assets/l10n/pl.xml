@@ -4639,4 +4639,12 @@
     <string name="drawerHideSectionHint">Przywrócenie: {path}</string>
     <string name="faq_notify_7_q">Dlaczego przy włączonym VPN poczta przychodzi z opóźnieniem?</string>
     <string name="faq_notify_7_a">Niektóre VPN co kilka minut zamykają długotrwałe połączenie z serwerem poczty i serwer nie może od razu powiadomić o nowej wiadomości. Aplikacja łączy się ponownie sama, ale pewniej jest wykluczyć Ogneliss Mail z VPN: w aplikacji VPN nazywa się to zwykle „Split tunneling” lub „Wykluczone aplikacje”. Publiczne serwery poczty, takie jak Gmail, Yandex czy Mail.ru, nie potrzebują VPN. Jeśli serwer poczty jest dostępny tylko przez VPN (na przykład w pracy), nie dodawaj wykluczenia.</string>
+    <string name="composeMinimize">Zwiń</string>
+    <string name="minimizedTitle">Zwinięte wiadomości</string>
+    <string name="minimizedSaved">Zapisane w Wersjach roboczych — dokończ jedną lub zacznij nową wiadomość</string>
+    <string name="minimizedClear">Usuń z listy</string>
+    <string name="minimizedClearHint">Wiadomości zostaną w Wersjach roboczych</string>
+    <string name="minimizedReturn">Wróć do wiadomości</string>
+    <string name="faq_drafts_12_q">Jak przejść do innej wiadomości, nie zamykając tej, którą piszę?</string>
+    <string name="faq_drafts_12_a">Zwiń ją: strzałka w dół u góry wiadomości lub „Wstecz”. Wiadomość zapisze się w Wersjach roboczych, a na przycisku „Utwórz” pojawi się liczba zwiniętych wiadomości. Stuknij go i wybierz wiadomość, do której wrócić, albo zacznij nową. Podczas czytania wiadomości jest przycisk „Wróć do wiadomości”. „Usuń z listy” — wiadomości zostaną w Wersjach roboczych.</string>
 </resources>

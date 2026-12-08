@@ -4585,4 +4585,12 @@
     <string name="drawerHideSectionHint">Terugzetten: {path}</string>
     <string name="faq_notify_7_q">Waarom komt e-mail later binnen als een vpn aanstaat?</string>
     <string name="faq_notify_7_a">Sommige vpn’s sluiten de langdurige verbinding met de mailserver om de paar minuten, waardoor de server een nieuwe e-mail niet meteen kan melden. De app maakt zelf opnieuw verbinding, maar het is betrouwbaarder om Ogneliss Mail uit te zonderen van de vpn: in de vpn-app heet dit meestal ‘Split tunneling’ of ‘Uitgesloten apps’. Openbare mailservers zoals Gmail, Yandex of Mail.ru hebben geen vpn nodig. Is uw mailserver alleen via de vpn bereikbaar (bijvoorbeeld op het werk), voeg de uitzondering dan niet toe.</string>
+    <string name="composeMinimize">Minimaliseren</string>
+    <string name="minimizedTitle">Geminimaliseerde berichten</string>
+    <string name="minimizedSaved">Opgeslagen in Concepten – ga verder met een ervan of begin een nieuw bericht</string>
+    <string name="minimizedClear">Uit de lijst halen</string>
+    <string name="minimizedClearHint">De berichten blijven in Concepten staan</string>
+    <string name="minimizedReturn">Terug naar het bericht</string>
+    <string name="faq_drafts_12_q">Hoe ga ik naar een ander bericht zonder het bericht dat ik schrijf te sluiten?</string>
+    <string name="faq_drafts_12_a">Minimaliseer het: pijl omlaag boven in het bericht of ‘Terug’. Het bericht wordt opgeslagen in Concepten en de knop ‘Opstellen’ toont het aantal geminimaliseerde berichten. Tik erop en kies het bericht waarnaar je terug wilt of begin een nieuw. Tijdens het lezen van een bericht is er de knop ‘Terug naar het bericht’. ‘Uit de lijst halen’ – de berichten blijven in Concepten staan.</string>
 </resources>

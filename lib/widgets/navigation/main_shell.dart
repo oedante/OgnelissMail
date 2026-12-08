@@ -9,6 +9,7 @@
 
 import '../../features/mail/providers/mail_open_cache.dart';
 import '../../features/mail/widgets/mail_html_view.dart' show MailWebViewPool;
+import '../../features/compose/minimized_compose.dart';
 import '../../features/compose/widgets/mail_editor.dart' show MailEditorPool;
 import '../../services/notifications/ios_notify_extension.dart';
 import '../../services/sync/offline_store_service.dart';
@@ -694,10 +695,16 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
           label: l10n.tr('newNote'),
           onPressed: () => context.push('/notes/edit'));
     }
+    // Свёрнутые письма (2.7.18): число на кнопке; нажатие — вернуться к
+    // одному из них или начать новое.
+    final minimized = ref.watch(minimizedComposeProvider).length;
     return PanelAction(
       icon: AppIcons.edit,
       label: l10n.compose,
-      onPressed: () => context.push('/compose'),
+      badge: minimized,
+      onPressed: () => minimized == 0
+          ? unawaited(context.push('/compose'))
+          : unawaited(showMinimizedLetters(context, ref)),
       onLongPress: (button) => _createMenu(context, l10n, button),
     );
   }

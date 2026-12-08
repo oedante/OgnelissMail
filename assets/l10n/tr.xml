@@ -4579,4 +4579,12 @@
     <string name="drawerHideSectionHint">Geri getirmek için: {path}</string>
     <string name="faq_notify_7_q">VPN açıkken e-postalar neden gecikmeli geliyor?</string>
     <string name="faq_notify_7_a">Bazı VPN’ler posta sunucusuyla kurulan uzun süreli bağlantıyı birkaç dakikada bir kapatır; bu yüzden sunucu yeni bir e-postayı hemen bildiremez. Uygulama kendiliğinden yeniden bağlanır, ancak Ogneliss Mail’i VPN dışında bırakmak daha güvenilirdir: VPN uygulamasında bu genellikle “Bölünmüş tünel” veya “Hariç tutulan uygulamalar” olarak geçer. Gmail, Yandex veya Mail.ru gibi herkese açık posta sunucularının VPN’e ihtiyacı yoktur. Posta sunucunuza yalnızca VPN üzerinden erişilebiliyorsa (örneğin iş yerinde), istisnayı eklemeyin.</string>
+    <string name="composeMinimize">Küçült</string>
+    <string name="minimizedTitle">Küçültülmüş iletiler</string>
+    <string name="minimizedSaved">Taslaklar\'a kaydedildi; birine devam edin veya yeni bir ileti başlatın</string>
+    <string name="minimizedClear">Listeden kaldır</string>
+    <string name="minimizedClearHint">İletiler Taslaklar\'da kalır</string>
+    <string name="minimizedReturn">İletiye dön</string>
+    <string name="faq_drafts_12_q">Yazdığım iletiyi kapatmadan başka bir iletiye nasıl geçerim?</string>
+    <string name="faq_drafts_12_a">Küçültün: iletinin üstündeki aşağı ok veya “Geri”. İleti Taslaklar\'a kaydedilir ve “Yeni ileti” düğmesinde küçültülmüş ileti sayısı görünür. Düğmeye dokunup döneceğiniz iletiyi seçin ya da yeni bir ileti başlatın. Bir iletiyi okurken “İletiye dön” düğmesi vardır. “Listeden kaldır” seçilse de iletiler Taslaklar\'da kalır.</string>
 </resources>

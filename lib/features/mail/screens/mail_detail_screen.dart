@@ -9,6 +9,7 @@
 // - DLP-проверка при пересылке
 // - Haptic feedback, Semantics, SafeAsync
 
+import '../../compose/minimized_compose.dart' show MinimizedComposeButton;
 import '../../../widgets/ui/banner_button.dart';
 import '../../../core/platform/download_saver.dart';
 import '../../../core/platform/file_opener.dart';
@@ -1892,6 +1893,10 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       // Под шторкой или окном с полем ввода письмо (WebView) не подстраивается
       // под клавиатуру — не перестраивается в каждом кадре её появления (1.6.19).
       resizeToAvoidBottomInset: widget.embedded || (ModalRoute.of(context)?.isCurrent ?? true),
+      // Свёрнутые письма (2.7.18) — «Вернуться к письму»: читал другое письмо,
+      // чтобы вспомнить, о чём шла речь, — и обратно. Рядом с лентой
+      // (планшет) число свёрнутых — на кнопке «Написать».
+      floatingActionButton: widget.embedded ? null : const MinimizedComposeButton(),
       appBar: _hideableTop(low, theme, TextScaleCapBar(child: AppBar(
         leading: widget.embedded
             ? null

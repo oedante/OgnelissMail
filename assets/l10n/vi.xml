@@ -4558,4 +4558,12 @@
     <string name="drawerHideSectionHint">Hiện lại: {path}</string>
     <string name="faq_notify_7_q">Vì sao thư đến chậm khi bật VPN?</string>
     <string name="faq_notify_7_a">Một số VPN đóng kết nối dài với máy chủ thư sau mỗi vài phút, nên máy chủ không thể báo ngay khi có thư mới. Ứng dụng tự kết nối lại, nhưng đáng tin cậy hơn là loại trừ Ogneliss Mail khỏi VPN: trong ứng dụng VPN, mục này thường có tên “Chia đường hầm” (Split tunneling) hoặc “Ứng dụng bị loại trừ”. Các máy chủ thư công cộng như Gmail, Yandex hay Mail.ru không cần VPN. Nếu máy chủ thư của bạn chỉ truy cập được qua VPN (ví dụ ở cơ quan), đừng thêm loại trừ.</string>
+    <string name="composeMinimize">Thu nhỏ</string>
+    <string name="minimizedTitle">Thư đã thu nhỏ</string>
+    <string name="minimizedSaved">Đã lưu trong Thư nháp — viết tiếp một thư hoặc bắt đầu thư mới</string>
+    <string name="minimizedClear">Xóa khỏi danh sách</string>
+    <string name="minimizedClearHint">Thư vẫn nằm trong Thư nháp</string>
+    <string name="minimizedReturn">Quay lại thư</string>
+    <string name="faq_drafts_12_q">Làm sao chuyển sang thư khác mà không đóng thư đang viết?</string>
+    <string name="faq_drafts_12_a">Thu nhỏ thư: nhấn mũi tên xuống ở đầu thư hoặc “Quay lại”. Thư được lưu trong Thư nháp và nút “Soạn thư” hiển thị số thư đã thu nhỏ. Nhấn nút đó để chọn thư muốn quay lại hoặc bắt đầu thư mới. Khi đang đọc thư, có nút “Quay lại thư”. “Xóa khỏi danh sách” — thư vẫn nằm trong Thư nháp.</string>
 </resources>

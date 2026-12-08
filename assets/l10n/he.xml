@@ -4610,4 +4610,12 @@
     <string name="drawerHideSectionHint">להחזרה: {path}</string>
     <string name="faq_notify_7_q">למה הדואר מגיע באיחור כש-VPN פועל?</string>
     <string name="faq_notify_7_a">חלק משירותי ה-VPN סוגרים כל כמה דקות את החיבור הארוך לשרת הדואר, ולכן השרת לא יכול לדווח מיד על הודעה חדשה. האפליקציה מתחברת מחדש בעצמה, אבל אמין יותר להחריג את Ogneliss Mail מה-VPN: באפליקציית ה-VPN זה נקרא בדרך כלל „מנהור מפוצל“ או „אפליקציות מוחרגות“. שרתי דואר ציבוריים כמו Gmail,‏ Yandex או Mail.ru לא צריכים VPN. אם שרת הדואר שלך זמין רק דרך ה-VPN (למשל בעבודה), אל תוסיף את ההחרגה.</string>
+    <string name="composeMinimize">מזעור</string>
+    <string name="minimizedTitle">הודעות ממוזערות</string>
+    <string name="minimizedSaved">נשמרו בטיוטות – המשיכו אחת מהן או התחילו הודעה חדשה</string>
+    <string name="minimizedClear">הסרה מהרשימה</string>
+    <string name="minimizedClearHint">ההודעות יישארו בטיוטות</string>
+    <string name="minimizedReturn">חזרה להודעה</string>
+    <string name="faq_drafts_12_q">איך עוברים להודעה אחרת בלי לסגור את ההודעה שבכתיבה?</string>
+    <string name="faq_drafts_12_a">מזערו אותה: חץ למטה בראש ההודעה או „חזרה“. ההודעה נשמרת בטיוטות, ועל הכפתור „כתיבה“ מופיע מספר ההודעות הממוזערות. הקישו עליו ובחרו את ההודעה שאליה תחזרו, או התחילו הודעה חדשה. בזמן קריאת הודעה יש כפתור „חזרה להודעה“. „הסרה מהרשימה“ – ההודעות יישארו בטיוטות.</string>
 </resources>

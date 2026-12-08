@@ -4585,4 +4585,12 @@
     <string name="drawerHideSectionHint">Få den tilbage: {path}</string>
     <string name="faq_notify_7_q">Hvorfor kommer mails sent, når en VPN er slået til?</string>
     <string name="faq_notify_7_a">Nogle VPN’er lukker den langvarige forbindelse til mailserveren med få minutters mellemrum, så serveren ikke kan melde en ny mail med det samme. Appen forbinder selv igen, men det er mere pålideligt at undtage Ogneliss Mail fra VPN’en: i VPN-appen hedder det som regel “Split tunneling” eller “Undtagne apps”. Offentlige mailservere som Gmail, Yandex eller Mail.ru har ikke brug for VPN. Kan din mailserver kun nås via VPN (for eksempel på arbejdet), skal du ikke tilføje undtagelsen.</string>
+    <string name="composeMinimize">Minimer</string>
+    <string name="minimizedTitle">Minimerede mails</string>
+    <string name="minimizedSaved">Gemt i Kladder – fortsæt med en af dem, eller start en ny mail</string>
+    <string name="minimizedClear">Fjern fra listen</string>
+    <string name="minimizedClearHint">Mailene bliver i Kladder</string>
+    <string name="minimizedReturn">Tilbage til mailen</string>
+    <string name="faq_drafts_12_q">Hvordan skifter jeg til en anden mail uden at lukke den, jeg er i gang med?</string>
+    <string name="faq_drafts_12_a">Minimer den: pil ned øverst i mailen eller »Tilbage«. Mailen gemmes i Kladder, og knappen »Skriv« viser antallet af minimerede mails. Tryk på den, og vælg den mail, du vil tilbage til, eller start en ny. Når du læser en mail, er der knappen »Tilbage til mailen«. »Fjern fra listen« – mailene bliver i Kladder.</string>
 </resources>

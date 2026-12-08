@@ -70,6 +70,8 @@ const faqSections = <FaqSection>[
     FaqItem('drafts_10'),
     // Свои приветствия и поля {…} (18.11.2026).
     FaqItem('drafts_11', route: '/settings/signatures'),
+    // «Свернуть письмо» (2.7.18, просьба пользователя 08.12.2026).
+    FaqItem('drafts_12'),
   ]),
   FaqSection(id: 'conv', icon: AppIcons.forum, items: [
     FaqItem('conv_1', route: '/settings/mail'),

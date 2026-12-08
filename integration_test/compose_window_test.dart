@@ -12,7 +12,7 @@
 // Ждём без tester.pump: пока окно письма впереди, активность списка в фоне,
 // и кадры главного движка не рисуются — pump ждал бы кадра вечно.
 
-import 'dart:io' show Platform;
+import 'dart:io' show Platform, Process, pid;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/features/compose/compose_window.dart';
@@ -25,9 +25,26 @@ Future<void> _waitFor(bool Function() ok, String what, List<String> calls,
   final sw = Stopwatch()..start();
   while (!ok()) {
     if (sw.elapsed > timeout) {
-      throw TestFailure('Не дождались за ${timeout.inSeconds} с: $what (просьбы окна: $calls)');
+      throw TestFailure('Не дождались за ${timeout.inSeconds} с: $what (просьбы окна: $calls)\n'
+          'Журнал Android процесса (ошибки, flutter, окно письма):\n${await _logcat()}');
     }
     await Future<void>.delayed(const Duration(milliseconds: 200));
+  }
+}
+
+/// Последние строки журнала Android этого процесса — оба движка пишут в
+/// него (журнал всего эмулятора — в артефакте задачи, но его так не видно в
+/// отчёте): ошибки, вывод Flutter, активность окна.
+Future<String> _logcat() async {
+  try {
+    final r = await Process.run('/system/bin/logcat', ['-d', '-v', 'brief', '--pid=$pid', '-t', '2000']);
+    final lines = '${r.stdout}'
+        .split('\n')
+        .where((l) => l.startsWith('E/') || l.startsWith('F/') || l.contains('flutter') || l.contains('Compose'))
+        .toList();
+    return lines.skip(lines.length > 60 ? lines.length - 60 : 0).join('\n');
+  } catch (e) {
+    return 'журнал не прочитан: $e';
   }
 }
 

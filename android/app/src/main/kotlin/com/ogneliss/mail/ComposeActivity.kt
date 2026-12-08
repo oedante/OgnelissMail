@@ -8,8 +8,11 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.enableEdgeToEdge
+import io.flutter.FlutterInjector
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterEngineGroup
+import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -49,6 +52,10 @@ class ComposeActivity : FlutterFragmentActivity() {
 
         /** Канал главного движка: туда уходят просьбы окон. */
         private var main: MethodChannel? = null
+
+        /** Движки окон — одной группой: второе окно поднимается от первого
+         *  быстрее и занимает меньше памяти. */
+        private var group: FlutterEngineGroup? = null
 
         /** Активность списка, если она есть: от неё запускаются окна, её
          *  задача выходит вперёд, когда письмо свернули или закрыли. */
@@ -160,9 +167,25 @@ class ComposeActivity : FlutterFragmentActivity() {
         if (MainActivity.secureOn) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
-    override fun getDartEntrypointFunctionName(): String = "composeWindowMain"
+    /** Движок этого окна: создан здесь — здесь и уничтожается (onDestroy). */
+    private var engine: FlutterEngine? = null
 
-    override fun getDartEntrypointLibraryUri(): String = "package:ogneliss/main.dart"
+    /**
+     * Движок окна создаёт сама активность. Свой движок Flutter запускает с
+     * точкой входа только из корневой библиотеки сборки
+     * (getDartEntrypointLibraryUri при этом не учитывается): в сборке тестов
+     * на эмуляторе корень — файл тестов, и окно оставалось без Dart.
+     */
+    override fun provideFlutterEngine(context: Context): FlutterEngine? {
+        val app = context.applicationContext
+        val g = group ?: FlutterEngineGroup(app).also { group = it }
+        val entry = DartExecutor.DartEntrypoint(
+            FlutterInjector.instance().flutterLoader().findAppBundlePath(),
+            "package:ogneliss/main.dart",
+            "composeWindowMain",
+        )
+        return g.createAndRunEngine(FlutterEngineGroup.Options(app).setDartEntrypoint(entry)).also { engine = it }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -299,5 +322,8 @@ class ComposeActivity : FlutterFragmentActivity() {
         if (finishing) {
             runCatching { main?.invokeMethod("composeClosed", mapOf("_window" to windowId)) }
         }
+        // Движок, отданный активностью, Flutter сам не уничтожает.
+        engine?.let { runCatching { it.destroy() } }
+        engine = null
     }
 }

@@ -25,8 +25,11 @@ class _Entry {
   /// Только на телефоне и планшете — Android и iPhone (1.7.0: тема виджетов).
   final bool mobileOnly;
 
+  /// Только на компьютере (2.7.18: окно письма — на Android в другом экране).
+  final bool desktopOnly;
+
   const _Entry(this.key, this.screenKey, this.icon, this.route,
-      {this.androidOnly = false, this.mobileOnly = false});
+      {this.androidOnly = false, this.mobileOnly = false, this.desktopOnly = false});
 }
 
 const _entries = <_Entry>[
@@ -95,6 +98,8 @@ const _entries = <_Entry>[
   // ── Открытое письмо ──
   _Entry('mailOpenSettings', 'sectionMail', AppIcons.mark_email_read, '/settings/mail/open'),
   _Entry('quickReplyBar', 'mailOpenSettings', AppIcons.quickreply, '/settings/mail/open'),
+  // Письма в отдельном окне: Android — здесь (2.7.18), компьютер — ниже.
+  _Entry('composeWindowTitle', 'mailOpenSettings', AppIcons.open_in_new, '/settings/mail/open', androidOnly: true),
   // Кнопки под письмом и вопрос перед удалением (1.7.3).
   _Entry('mailBarOrder', 'mailOpenSettings', AppIcons.view_week, '/settings/mail/open'),
   _Entry('confirmMailDelete', 'mailOpenSettings', AppIcons.delete, '/settings/mail/open'),
@@ -114,7 +119,7 @@ const _entries = <_Entry>[
   // «Люди в цитатах» (1.10.5 — из «Экспериментального» в «Почту»).
   _Entry('quotePeopleTitle', 'composeSignatures', AppIcons.groups, '/settings/mail/compose'),
   _Entry('expRulesTitle', 'composeSignatures', AppIcons.rule, '/settings/mail/compose'),
-  _Entry('composeWindowTitle', 'composeSignatures', AppIcons.open_in_new, '/settings/mail/compose'),
+  _Entry('composeWindowTitle', 'composeSignatures', AppIcons.open_in_new, '/settings/mail/compose', desktopOnly: true),
   _Entry('templatesSignature', 'composeSignatures', AppIcons.article, '/settings/templates'),
   _Entry('signatures', 'composeSignatures', AppIcons.draw, '/settings/signatures'),
   _Entry('customGreeting', 'composeSignatures', AppIcons.waving_hand, '/settings/signatures'),
@@ -243,7 +248,7 @@ class SettingsSearchDelegate extends SearchDelegate<void> {
     final mobile = android || defaultTargetPlatform == TargetPlatform.iOS;
     final hits = [
       for (final e in _entries)
-        if ((android || !e.androidOnly) && (mobile || !e.mobileOnly) &&
+        if ((android || !e.androidOnly) && (mobile || !e.mobileOnly) && (!mobile || !e.desktopOnly) &&
             (q.isEmpty ||
                 l10n.tr(e.key).toLowerCase().contains(q) ||
                 l10n.tr(e.screenKey).toLowerCase().contains(q)))

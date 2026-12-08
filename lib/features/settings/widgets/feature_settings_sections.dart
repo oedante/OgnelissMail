@@ -205,33 +205,46 @@ class _MailWorkSectionState extends ConsumerState<MailWorkSection> with _Prefs {
 }
 
 /// Многооконный режим (2.5.4, просьба владельца 15.11.2026: «как в
-/// Outlook»): новое письмо, ответ, пересылка — отдельным окном (компьютер).
-/// С 05.12.2026 — в «Написании и подписях» (было в «Открытии писем»).
-class ComposeWindowSection extends ConsumerStatefulWidget {
+/// Outlook»): новое письмо, ответ, пересылка — отдельным окном. Компьютер —
+/// «Написание и подписи» (с 05.12.2026; было в «Открытии писем»); Android —
+/// [ComposeWindowSwitch] в «Открытом письме».
+class ComposeWindowSection extends StatelessWidget {
   const ComposeWindowSection({super.key});
 
   @override
-  ConsumerState<ComposeWindowSection> createState() => _ComposeWindowSectionState();
+  Widget build(BuildContext context) {
+    if (!ComposeWindow.supported || ComposeWindow.android) return const SizedBox.shrink();
+    return const Padding(
+      padding: EdgeInsets.only(top: Space.s),
+      child: SettingsGroup(children: [ComposeWindowSwitch()]),
+    );
+  }
 }
 
-class _ComposeWindowSectionState extends ConsumerState<ComposeWindowSection> with _Prefs {
+/// Переключатель «Письма — в отдельном окне». Android (2.7.18, владелец
+/// 08.12.2026: «Включаем по умолчанию для андроид, но размещаем настройку в
+/// "Открытое письмо"») — включён по умолчанию, рядом с быстрым ответом:
+/// ответ из открытого письма — самый частый путь в окно.
+class ComposeWindowSwitch extends ConsumerStatefulWidget {
+  const ComposeWindowSwitch({super.key});
+
+  @override
+  ConsumerState<ComposeWindowSwitch> createState() => _ComposeWindowSwitchState();
+}
+
+class _ComposeWindowSwitchState extends ConsumerState<ComposeWindowSwitch> with _Prefs {
   @override
   Widget build(BuildContext context) {
     if (!ComposeWindow.supported) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: Space.s),
-      child: SettingsGroup(children: [
-        SettingsSwitchItem(
-          key: const ValueKey('compose_window'),
-          icon: AppIcons.open_in_new,
-          title: l10n.tr('composeWindowTitle'),
-          // Android (2.7.18): своя задача в «Недавних», «Назад» прячет окно.
-          subtitle: l10n.tr(ComposeWindow.android ? 'composeWindowDescAndroid' : 'composeWindowDesc'),
-          value: pref(ComposeWindow.prefKey, def: false),
-          onChanged: (v) => setPref(ComposeWindow.prefKey, v),
-        ),
-      ]),
+    return SettingsSwitchItem(
+      key: const ValueKey('compose_window'),
+      icon: AppIcons.open_in_new,
+      title: l10n.tr('composeWindowTitle'),
+      // Android (2.7.18): своя задача в «Недавних», «Назад» прячет окно.
+      subtitle: l10n.tr(ComposeWindow.android ? 'composeWindowDescAndroid' : 'composeWindowDesc'),
+      value: pref(ComposeWindow.prefKey, def: ComposeWindow.onByDefault),
+      onChanged: (v) => setPref(ComposeWindow.prefKey, v),
     );
   }
 }

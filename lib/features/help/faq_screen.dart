@@ -143,7 +143,7 @@ class _FaqTile extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final scheme = theme.colorScheme;
-    final route = item.route;
+    final route = item.link;
     return InkWell(
       onTap: () {
         unawaited(HapticFeedback.selectionClick());

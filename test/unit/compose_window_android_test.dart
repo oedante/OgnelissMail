@@ -60,6 +60,35 @@ void main() {
     messenger.setMockMethodCallHandler(_channel, null);
   });
 
+  // Владелец 08.12.2026: «Включаем по умолчанию для андроид».
+  group('настройка', () {
+    test('Android: по умолчанию включено; выключенное — выключено', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      expect(ComposeWindow.onByDefault, isTrue);
+      expect(ComposeWindow.enabled(prefs), isTrue);
+      await prefs.setBool(ComposeWindow.prefKey, false);
+      expect(ComposeWindow.enabled(prefs), isFalse);
+      await prefs.setBool(ComposeWindow.prefKey, true);
+      expect(ComposeWindow.enabled(prefs), isTrue);
+    });
+
+    test('в самом окне редактора — не открывать окно из окна', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      ComposeWindow.inWindow = true;
+      expect(ComposeWindow.enabled(prefs), isFalse);
+    });
+
+    test('не Android — по умолчанию выключено (компьютер: пробная возможность)', () async {
+      MessageWindow.debugAndroid = false;
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      expect(ComposeWindow.onByDefault, isFalse);
+      expect(ComposeWindow.enabled(prefs), isFalse);
+    });
+  });
+
   group('запуск окна (window.args)', () {
     test('адрес письма — от главного движка', () {
       final s = AndroidWindowStart.parse({

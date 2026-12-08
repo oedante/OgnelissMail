@@ -3,6 +3,7 @@
 // настроек. С 1.7.3 тексты — в assets/l10n/<код>.xml (faq_<раздел>_…).
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/features/help/faq_content.dart';
@@ -27,8 +28,7 @@ void main() {
           expect(files[l]!.strings['faq_${it.key}_q']?.trim(), isNotEmpty, reason: '${it.key} $l');
           expect(files[l]!.strings['faq_${it.key}_a']?.trim(), isNotEmpty, reason: '${it.key} $l');
         }
-        final r = it.route;
-        if (r != null) {
+        for (final r in [it.route, it.androidRoute].nonNulls) {
           expect(r.startsWith('/settings') || r == '/vip-settings', isTrue, reason: r);
         }
       }
@@ -42,5 +42,18 @@ void main() {
     expect(ru, isNot(en));
     // Языка нет — английский.
     expect(item.q(AppLocalizations(const Locale('xx'))), en);
+  });
+
+  test('окно письма: на Android ссылка ведёт в «Открытое письмо»', () {
+    final item = faqSections.expand((s) => s.items).firstWhere((i) => i.key == 'drafts_13');
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    expect(item.link, '/settings/mail/open');
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    expect(item.link, '/settings/mail/compose');
+    // У остальных вопросов ссылка одна на всех платформах.
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final other = faqSections.first.items.first;
+    expect(other.link, other.route);
   });
 }

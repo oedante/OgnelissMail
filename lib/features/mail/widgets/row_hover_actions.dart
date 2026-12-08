@@ -36,15 +36,26 @@ class _RowHoverActionsState extends State<RowHoverActions> {
   bool _hover = false;
 
   @override
+  void didUpdateWidget(covariant RowHoverActions old) {
+    super.didUpdateWidget(old);
+    if (!widget.enabled) _hover = false;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (!widget.enabled || widget.actions.isEmpty) return widget.child;
+    final on = widget.enabled && widget.actions.isNotEmpty;
     final scheme = Theme.of(context).colorScheme;
+    // Обёртка одна и та же и в режиме выбора (08.12.2026). Раньше выключенная
+    // строка отдавалась без MouseRegion и Stack — строка письма строилась
+    // заново, и её распознаватели жестов пропадали посреди жеста: удержание
+    // портрета включало выбор, а палец, ведущий выбор дальше, уже ничего не
+    // отмечал (выбор проведением не работал с 1.10.5).
     return MouseRegion(
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
+      onEnter: on ? (_) => setState(() => _hover = true) : null,
+      onExit: on ? (_) => setState(() => _hover = false) : null,
       child: Stack(children: [
         widget.child,
-        if (_hover)
+        if (on && _hover)
           Positioned(
             top: Space.xs,
             right: Space.s,

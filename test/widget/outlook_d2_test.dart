@@ -227,7 +227,9 @@ void main() {
       // Ctrl+A — все загруженные письма; число — в шапке выбора.
       await _keys(tester, LogicalKeyboardKey.keyA, control: true);
       expect(_checked(tester), {for (var i = 1; i <= _n; i++) i});
-      expect(find.text('$_n'), findsOneWidget);
+      // Число — в шапке выбора (AppBar): значок календаря 8-го числа тоже
+      // показывает «8» (тест падал 08.12.2026).
+      expect(find.descendant(of: find.byType(AppBar), matching: find.text('$_n')), findsOneWidget);
 
       // Esc — выбор снят, лента — как была.
       await _keys(tester, LogicalKeyboardKey.escape);

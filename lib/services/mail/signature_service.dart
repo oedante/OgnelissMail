@@ -265,6 +265,55 @@ class SignatureService {
   /// Язык приложения (настройка, иначе системный, иначе английский).
   static String appLanguage(SharedPreferences prefs) => appLanguageOf(prefs);
 
+  /// Оформление подписи при вставке в письмо. Шрифт и цвет — как у текста
+  /// письма: подписи из Outlook и Gmail несли свои (Calibri 10pt, серый
+  /// 12px) и выглядели чужой вставкой, а в тёмной теме серый текст терялся.
+  /// Жирный, курсив, фон, ссылки и таблицы сохраняются.
+  ///
+  /// Размер, выбранный в редакторе подписи, сохраняется (08.12.2026,
+  /// замечание пользователя: поставил подписи 10, а в письмо она
+  /// вставлялась размером текста письма, 11). Редактор пишет размер
+  /// отдельным `font-size: 10pt` — без шрифта и без `mso-…` рядом; такой
+  /// размер остаётся. Размер в чужом оформлении (рядом шрифт или `mso-…`,
+  /// пиксели Gmail, `<font size>`) по-прежнему убирается.
+  static String normalizeFont(String html) {
+    var out = html.replaceAllMapped(
+        RegExp(r'''style\s*=\s*(["'])(.*?)\1''', caseSensitive: false, dotAll: true), (m) {
+      // Объявления через «;», но не внутри сущностей: Outlook пишет
+      // font-family:&quot;Calibri&quot;,sans-serif.
+      final decls = [
+        for (final d in _declaration.allMatches(m.group(2)!))
+          if (d.group(0)!.trim().isNotEmpty) d.group(0)!.trim(),
+      ];
+      String prop(String d) => d.split(':').first.trim().toLowerCase();
+      String value(String d) {
+        final i = d.indexOf(':');
+        return i < 0 ? '' : d.substring(i + 1).trim().toLowerCase();
+      }
+      final foreign = decls.any((d) {
+        final p = prop(d);
+        return p == 'font-family' || p == 'font' || p.startsWith('mso-');
+      });
+      final kept = decls.where((d) {
+        final p = prop(d);
+        if (p == 'font-size') return !foreign && _editorSize.hasMatch(value(d));
+        return !const {'font-family', 'color', 'line-height', 'font'}.contains(p) &&
+            !p.startsWith('mso-');
+      }).join(';');
+      return kept.isEmpty ? '' : 'style="$kept"';
+    });
+    // <font face="…" size="…" color="…"> → без атрибутов оформления.
+    out = out.replaceAllMapped(RegExp(r'<font\b[^>]*>', caseSensitive: false), (_) => '<span>');
+    out = out.replaceAll(RegExp(r'</font\s*>', caseSensitive: false), '</span>');
+    return out;
+  }
+
+  /// Размеры редактора (font_size_formats в assets/editor/bridge.js): целые
+  /// пункты.
+  static final _editorSize = RegExp(r'^\d{1,2}pt$');
+
+  static final _declaration = RegExp(r'(?:&[#a-zA-Z0-9]+;|[^;])+');
+
   /// Подпись ящика для ответа без редактора (ответ из шторки уведомления):
   /// та, что выбрана для ответов на экране «Подписи», с подставленными
   /// полями из карточки владельца. HTML; null — у ящика нет подписи.

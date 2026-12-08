@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/security/secure_storage_service.dart';
 import '../../data/providers/database_provider.dart';
+import '../../features/compose/compose_window.dart' show ComposeWindow;
 import '../../features/mail/providers/mail_providers.dart' show accountsProvider;
 import '../mail/attachment_cache_service.dart';
 import 'device_security_service.dart';
@@ -75,6 +76,9 @@ class RemoteWipeService {
   /// Полная очистка ВСЕХ данных приложения.
   Future<void> wipeAll() async {
     AppLogger.warning('REMOTE WIPE: полная очистка приложения');
+    // Окна писем на Android (2.7.18): своя задача в «Недавних» — закрыть,
+    // пока их черновики не удалены.
+    await ComposeWindow.closeAll();
     final db = _ref.read(databaseProvider);
     final notifier = _ref.read(accountsProvider.notifier);
     for (final a in await db.select(db.accounts).get()) {

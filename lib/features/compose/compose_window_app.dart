@@ -2,7 +2,9 @@
 //
 // Само окно редактора на компьютере (2.5.4, compose_window.dart): маршруты,
 // размер и заголовок окна, закрытие после отправки и по крестику окна,
-// экран «не запустилось» с переходом в главное окно.
+// экран «не запустилось» с переходом в главное окно. Android (2.7.18): то же
+// окно — своя активность (ComposeActivity.kt); заголовок — в «Недавних»,
+// закрытие и «Свернуть» — через неё; PIN-код — [ComposeWindowLock].
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -10,6 +12,7 @@ import 'dart:math' as math;
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -18,6 +21,8 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/security/pin_lock_service.dart';
+import '../../widgets/common/pin_lock_screen.dart';
 import '../mail/message_window.dart';
 import '../mail/screens/attachment_hub_screen.dart';
 import 'compose_window.dart';
@@ -71,6 +76,10 @@ abstract final class ComposeWindowFrame {
 
   static Future<void> setup({required String title, String? windowId}) async {
     _windowId = windowId;
+    if (ComposeWindow.android) {
+      await ComposeWindow.setTitle(title);
+      return;
+    }
     try {
       await windowManager.ensureInitialized();
       _wm = true;
@@ -93,6 +102,8 @@ abstract final class ComposeWindowFrame {
 
   /// Главное окно просит выйти вперёд (тот же черновик открыли ещё раз).
   static Future<void> listenFocus() async {
+    // Android: окно поднимает нативная часть (ComposeActivity.focusDraft).
+    if (ComposeWindow.android) return;
     try {
       final me = await WindowController.fromCurrentEngine();
       await me.setWindowMethodHandler((call) async {
@@ -105,6 +116,7 @@ abstract final class ComposeWindowFrame {
   }
 
   static Future<void> focus() async {
+    if (ComposeWindow.android) return;
     try {
       if (_wm) {
         if (await windowManager.isMinimized()) await windowManager.restore();
@@ -118,6 +130,10 @@ abstract final class ComposeWindowFrame {
 
   /// Показать окно и сообщить главному окну, что оно показано.
   static Future<void> show() async {
+    if (ComposeWindow.android) {
+      if (_windowId != null) unawaited(MessageWindow.ask('composeReady', {'windowId': _windowId}));
+      return;
+    }
     try {
       if (_wm) {
         await windowManager.show();
@@ -134,6 +150,12 @@ abstract final class ComposeWindowFrame {
   /// Закрыть окно (его движок завершится вместе с ним). destroy() у
   /// window_manager завершает всё приложение — только close().
   static Future<void> close() async {
+    if (ComposeWindow.android) {
+      try {
+        await MessageWindow.androidChannel.invokeMethod<void>('window.close');
+      } catch (_) {}
+      return;
+    }
     if (_wm) {
       try {
         await windowManager.setPreventClose(false);
@@ -257,4 +279,72 @@ class ComposeWindowErrorApp extends StatelessWidget {
           );
         }),
       );
+}
+
+/// Окно письма на Android: PIN-код приложения (2.7.18). Окно открывают из
+/// разблокированного списка — оно сразу открыто; пересозданное системой
+/// после выгрузки процесса — заблокировано. Вышло на экран — спрашивает
+/// список, продолжается ли работа (список не заблокирован и ушёл с экрана
+/// недавно); нет — PIN. Ушло с экрана — список ведёт отсчёт, как при своём
+/// сворачивании: возврат к нему из окна — без PIN, через час — с PIN.
+class ComposeWindowLock extends ConsumerStatefulWidget {
+  final Widget child;
+  const ComposeWindowLock({super.key, required this.child});
+
+  @override
+  ConsumerState<ComposeWindowLock> createState() => _ComposeWindowLockState();
+}
+
+class _ComposeWindowLockState extends ConsumerState<ComposeWindowLock> {
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onHide: _hidden, onShow: () => unawaited(_shown()));
+  }
+
+  void _hidden() {
+    ref.read(pinLockProvider.notifier).onBackground();
+    unawaited(ComposeWindow.inactive());
+  }
+
+  Future<void> _shown() async {
+    final ok = await ComposeWindow.active();
+    if (!mounted) return;
+    final pin = ref.read(pinLockProvider.notifier);
+    if (ok) {
+      pin.continueSession();
+    } else {
+      pin.onForeground();
+      pin.lock();
+    }
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pin = ref.watch(pinLockProvider);
+    final locked = pin.isPinSet && pin.isLocked;
+    final hide = !pin.loaded || locked;
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) => ref.read(pinLockProvider.notifier).recordActivity(),
+      child: Stack(fit: StackFit.expand, children: [
+        Offstage(
+          offstage: hide,
+          child: ExcludeFocus(excluding: hide, child: TickerMode(enabled: !hide, child: widget.child)),
+        ),
+        if (!pin.loaded)
+          const ColoredBox(color: AppColors.brandDark)
+        else if (locked)
+          const PinLockScreen(),
+      ]),
+    );
+  }
 }

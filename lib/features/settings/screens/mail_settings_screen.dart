@@ -451,7 +451,7 @@ class MailSettingsScreen extends ConsumerWidget {
               onTap: () => context.push('/settings/templates'),
             ),
           ]),
-          // Новое письмо отдельным окном (компьютер).
+          // Новое письмо отдельным окном (компьютер; Android — с 2.7.18).
           const ComposeWindowSection(),
           ],
           if (part == MailSettingsPart.safety) ...[

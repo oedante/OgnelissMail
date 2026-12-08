@@ -4566,4 +4566,7 @@
     <string name="minimizedReturn">返回邮件</string>
     <string name="faq_drafts_12_q">如何在不关闭正在写的邮件的情况下查看其他邮件？</string>
     <string name="faq_drafts_12_a">将其最小化：点按邮件顶部的向下箭头或“返回”。邮件会保存在草稿中，“写邮件”按钮上会显示已最小化的邮件数。点按该按钮，选择要返回的邮件或新建邮件。阅读邮件时，可使用“返回邮件”按钮。“从列表中移除”后，邮件仍保留在草稿中。</string>
+    <string name="composeWindowDescAndroid">新邮件、回复和转发在单独窗口中打开：窗口会出现在最近任务中，可以放在列表旁边，也可以以悬浮窗打开。“返回”和向下箭头会把窗口放到列表后面，点“写邮件”按钮即可回到邮件。实验性功能。</string>
+    <string name="faq_drafts_13_q">可以在单独窗口中写邮件吗？</string>
+    <string name="faq_drafts_13_a">在 Android、Windows 和 Mac 上可以：“设置 → 邮件 → 写邮件和签名 → 在单独窗口中写邮件”。在 Android 上，新邮件、回复和转发会在单独窗口中打开：窗口会出现在最近任务中，可以分屏放在列表旁边，也可以以悬浮窗打开。“返回”和向下箭头会把窗口放到列表后面，邮件保存在草稿中。要回到邮件，可点“写邮件”按钮、“返回邮件”按钮或从最近任务进入。在 iPhone 上可以在应用内最小化邮件。</string>
 </resources>

@@ -4626,4 +4626,7 @@
     <string name="minimizedReturn">Späť k správe</string>
     <string name="faq_drafts_12_q">Ako prejsť na inú správu bez zatvorenia rozpísanej?</string>
     <string name="faq_drafts_12_a">Minimalizujte ju: šípka nadol hore v správe alebo „Späť“. Správa sa uloží do Konceptov a na tlačidle „Napísať“ sa zobrazí počet minimalizovaných správ. Ťuknite naň a vyberte správu, ku ktorej sa vrátite, alebo začnite novú. Pri čítaní správy je tlačidlo „Späť k správe“. „Odstrániť zo zoznamu“ – správy zostanú v Konceptoch.</string>
+    <string name="composeWindowDescAndroid">Nové správy, odpovede a preposlania sa otvárajú v samostatnom okne: je vidieť v nedávnych aplikáciách, môžete ho umiestniť vedľa zoznamu alebo otvoriť ako vyskakovacie okno. „Späť“ a šípka nadol schovajú okno za zoznam – tlačidlom „Napísať“ sa k správe vrátite. Skúšobná funkcia.</string>
+    <string name="faq_drafts_13_q">Môžem písať správu v samostatnom okne?</string>
+    <string name="faq_drafts_13_a">Na Androide, Windows a Macu áno: „Nastavenia → Pošta → Písanie a podpisy → E-maily v samostatnom okne“. Na Androide sa nové správy, odpovede a preposlania otvárajú v samostatnom okne: je vidieť v nedávnych aplikáciách, môžete ho umiestniť vedľa zoznamu na rozdelenej obrazovke alebo otvoriť ako vyskakovacie okno. „Späť“ a šípka nadol schovajú okno za zoznam a správa sa uloží do Konceptov. Vrátite sa k nej tlačidlom „Napísať“, tlačidlom „Späť k správe“ alebo cez nedávne aplikácie. Na iPhone môžete správu minimalizovať v aplikácii.</string>
 </resources>

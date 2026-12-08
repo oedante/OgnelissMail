@@ -804,8 +804,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (widget.draftId != null) {
       final r = _minimized.take(widget.draftId!);
       if (r != null) _applyResumed(r);
+      // Отдельное окно на Android: в этом окне — копия настроек; из
+      // свёрнутых главного окна письмо убирает оно само.
+      unawaited(ComposeWindow.shown(widget.draftId!));
     }
-    _lifecycle = AppLifecycleListener(onHide: _onAppHidden);
+    _lifecycle = AppLifecycleListener(onHide: _onAppHidden, onShow: _onAppShown);
     _parentId = widget.replyToId ?? widget.forwardFromId;
     _parentForward = widget.replyToId == null && widget.forwardFromId != null;
     _parentAccountId = widget.accountId;
@@ -1035,17 +1038,45 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   }
 
   /// Приложение свернули (или окно на компьютере): несохранённое — на
-  /// телефон и на сервер, в том числе с файлами больше 2 МБ.
+  /// телефон и на сервер, в том числе с файлами больше 2 МБ. Окно письма на
+  /// Android (2.7.18) ушло с экрана («Свернуть», «Назад», переключение на
+  /// другое приложение) — письмо ещё и в свёрнутые главного окна: «Написать»
+  /// и «Вернуться к письму» поднимут это окно.
   void _onAppHidden() {
     if (!mounted || _sentOrDiscarded) return;
     final a = _autosave;
     if (a == null) return;
     final pending = a.hasUnsavedChanges;
+    final letter = ComposeWindow.canHide && _hasLetter ? _minimizedLetter() : null;
+    // Свежий снимок, как при закрытии: адресатов (плашки) правка полей не
+    // отмечает.
+    final fresh = letter != null && !(_openedDraft && _isPristine) ? _snapshot() : null;
     unawaited(() async {
-      if (pending) await a.forceSave();
+      if (fresh != null) {
+        a.updateDraft(fresh);
+        await a.forceSave();
+      } else if (pending) {
+        await a.forceSave();
+      }
       _pushServerCopy(force: true);
+      if (letter != null && mounted && !_sentOrDiscarded) {
+        _hiddenId = letter.draftId;
+        await ComposeWindow.hidden(letter.toJson());
+        await ComposeWindow.setTitle(letter.subject);
+      }
     }());
   }
+
+  /// Окно письма на Android снова на экране — из свёрнутых главного окна.
+  void _onAppShown() {
+    final id = _hiddenId;
+    if (id == null) return;
+    _hiddenId = null;
+    unawaited(ComposeWindow.shown(id));
+  }
+
+  /// Черновик, под которым окно на Android лежит в свёрнутых главного окна.
+  String? _hiddenId;
 
   DateTime? _savedAt;
 
@@ -5597,29 +5628,22 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     unawaited(_askClose(l10n));
   }
 
-  /// Свернуть письмо можно в главном окне (отдельное окно редактора на
-  /// компьютере сворачивает система).
-  bool get _canMinimize => !ComposeWindow.inWindow;
+  /// Свернуть письмо можно в главном окне и в отдельном окне на Android
+  /// (отдельное окно редактора на компьютере сворачивает система).
+  bool get _canMinimize => !ComposeWindow.inWindow || ComposeWindow.canHide;
 
-  /// «Свернуть» (2.7.18): черновик сохраняется, как при закрытии окна
-  /// (dispose), а письмо попадает в свёрнутые — кнопка «Создать» покажет
-  /// их число и вернёт к нему. Пустое или нетронутое новое письмо просто
-  /// закрывается: возвращаться не к чему. Открытый черновик сворачивается и
-  /// без правок — вернулись к письму, заглянули в другое и снова к нему.
-  void _minimize() {
-    if (_isSending) return;
-    if (_sentOrDiscarded || (_snapshot().isEmpty && !(_openedDraft && _isPristine))) {
-      Navigator.of(context).pop();
-      return;
-    }
-    // Открытый из серверной папки черновик, который не меняли: окно
-    // оставляет его на сервере, своей копии не хранит (см. dispose).
+  /// Есть к чему вернуться: письмо не пустое или открыт черновик.
+  bool get _hasLetter => !_snapshot().isEmpty || (_openedDraft && _isPristine);
+
+  /// Письмо для списка свёрнутых. Открытый из серверной папки черновик,
+  /// который не меняли, — под id серверной копии: окно оставляет его на
+  /// сервере, своей копии не хранит (см. dispose).
+  MinimizedLetter _minimizedLetter() {
     final sd = _serverDraft;
     final id = _openedDraft && _isPristine && !_pristineSaved && sd != null ? sd.id : _draftId;
     String name(EmailAddress a) => (a.displayName ?? '').trim().isNotEmpty ? a.displayName!.trim() : a.email;
     final to = [for (final a in _toRecipients.take(3)) name(a)].join(', ') + (_toRecipients.length > 3 ? ', …' : '');
-    _minimizedId = id;
-    unawaited(_minimized.put(MinimizedLetter(
+    return MinimizedLetter(
       draftId: id,
       accountId: _fromAccount?.id ?? widget.accountId ?? '',
       subject: _subjectController.text.trim(),
@@ -5629,7 +5653,42 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       quoteLength: _useHtmlEditor ? _quoteHtml?.length : null,
       importance: _importance == 'Normal' ? null : _importance,
       fromAlias: _fromAlias,
-    )));
+    );
+  }
+
+  /// Отдельное окно на Android (2.7.18): «Свернуть» и «Назад» выводят
+  /// вперёд список; окно остаётся в «Недавних», письмо — в свёрнутых
+  /// главного окна (_onAppHidden). Пустое новое письмо окно просто
+  /// закрывает.
+  void _hideWindow() {
+    if (_isSending) return;
+    if (_sentOrDiscarded || !_hasLetter) {
+      Navigator.of(context).pop();
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    if (_useHtmlEditor) unawaited(_editor.blur());
+    unawaited(ComposeWindow.hide());
+  }
+
+  /// «Свернуть» (2.7.18): черновик сохраняется, как при закрытии окна
+  /// (dispose), а письмо попадает в свёрнутые — кнопка «Создать» покажет
+  /// их число и вернёт к нему. Пустое или нетронутое новое письмо просто
+  /// закрывается: возвращаться не к чему. Открытый черновик сворачивается и
+  /// без правок — вернулись к письму, заглянули в другое и снова к нему.
+  void _minimize() {
+    if (ComposeWindow.canHide) {
+      _hideWindow();
+      return;
+    }
+    if (_isSending) return;
+    if (_sentOrDiscarded || !_hasLetter) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final letter = _minimizedLetter();
+    _minimizedId = letter.draftId;
+    unawaited(_minimized.put(letter));
     FocusScope.of(context).unfocus();
     Navigator.of(context).pop();
   }

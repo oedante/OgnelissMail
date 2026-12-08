@@ -72,6 +72,8 @@ const faqSections = <FaqSection>[
     FaqItem('drafts_11', route: '/settings/signatures'),
     // «Свернуть письмо» (2.7.18, просьба пользователя 08.12.2026).
     FaqItem('drafts_12'),
+    // Письмо в отдельном окне: Android (2.7.18), Windows и Mac (2.5.4).
+    FaqItem('drafts_13', route: '/settings/mail/compose'),
   ]),
   FaqSection(id: 'conv', icon: AppIcons.forum, items: [
     FaqItem('conv_1', route: '/settings/mail'),

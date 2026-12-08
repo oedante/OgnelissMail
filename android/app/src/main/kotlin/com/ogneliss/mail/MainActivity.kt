@@ -83,6 +83,9 @@ class MainActivity : FlutterFragmentActivity() {
             runCatching { MdmBridge.register(messenger, app) }
             // Движок рисования и перезапуск (GraphicsMode.kt, 08.11.2026).
             runCatching { GraphicsMode.register(messenger, app) }
+            // Письма в отдельных окнах (ComposeActivity.kt, 2.7.18): их
+            // просьбы — сюда; окна работают и без активности списка.
+            runCatching { ComposeActivity.registerMain(messenger, app) }
             engine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault())
             cache.put(ENGINE_ID, engine)
             return engine
@@ -110,6 +113,9 @@ class MainActivity : FlutterFragmentActivity() {
         // шёл уже без сохранённого состояния и работал.
         ensureEngine(applicationContext)
         super.onCreate(savedInstanceState)
+        // Окна писем (ComposeActivity.kt) запускаются от этой активности и
+        // возвращают её задачу вперёд, когда письмо свернули или закрыли.
+        ComposeActivity.mainActivity = java.lang.ref.WeakReference(this)
         if (secureOn) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
         // Нажатие на виджет «Мой день» (холодный запуск).
         WidgetBridge.handle(intent)

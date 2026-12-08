@@ -157,6 +157,20 @@
         <!-- Окно «Создать» виджета «Календарь»: встреча или задача без входа
              в приложение (QuickCreateActivity.kt). Своя задача и без следа
              в «Недавних»: после «Создать» человек остаётся на рабочем столе. -->
+        <!-- Письмо в отдельном окне (ComposeActivity.kt, 2.7.18): своя задача
+             в «Недавних» на каждое письмо (FLAG_ACTIVITY_NEW_DOCUMENT при
+             запуске), свой движок Flutter. Поворот и разделённый экран — без
+             пересоздания, как у главной активности. -->
+        <activity
+            android:name=".ComposeActivity"
+            android:exported="false"
+            android:autoRemoveFromRecents="true"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data android:name="io.flutter.embedding.android.NormalTheme" android:resource="@style/NormalTheme"/>
+        </activity>
         <activity
             android:name=".QuickCreateActivity"
             android:theme="@style/QuickCreateTheme"

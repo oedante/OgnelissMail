@@ -23,6 +23,7 @@ import 'dart:io' show Platform;
 import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show MethodCall, MethodChannel;
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../../core/theme/app_icons.dart';
@@ -129,6 +130,18 @@ abstract final class MessageWindow {
   /// Окна писем просят главное окно (оно одно принимает).
   static const _channel = WindowMethodChannel(channelName, mode: ChannelMode.unidirectional);
 
+  /// Android (2.7.18): окна писем — отдельные активности со своим движком
+  /// (ComposeActivity.kt); просьбы окна передаёт главному движку нативная
+  /// часть по этому каналу. Окон с письмом для чтения на Android нет — только
+  /// редактор (compose_window.dart).
+  static const androidChannel = MethodChannel('ogneliss/compose_window');
+
+  /// Транспорт Android, а не desktop_multi_window.
+  static bool get onAndroid => debugAndroid ?? (!kIsWeb && Platform.isAndroid);
+
+  /// Для тестов: считать платформу Android (null — как есть).
+  static bool? debugAndroid;
+
   static bool get supported => !kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux);
 
   /// В main(): этот движок — окно письма? Тогда — его письмо, иначе null.
@@ -154,14 +167,20 @@ abstract final class MessageWindow {
   /// редактора (compose*, compose_window.dart). Ответ [onAction] уходит
   /// окну; null — true, как раньше.
   static Future<void> serve(Future<Object?> Function(String method, Map<String, Object?> args) onAction) async {
+    Future<Object?> handler(MethodCall call) async {
+      final args = <String, Object?>{
+        for (final e in ((call.arguments as Map?) ?? const {}).entries) '${e.key}': e.value,
+      };
+      return await onAction(call.method, args) ?? true;
+    }
+
+    if (onAndroid) {
+      androidChannel.setMethodCallHandler(handler);
+      return;
+    }
     if (!supported) return;
     try {
-      await _channel.setMethodCallHandler((call) async {
-        final args = <String, Object?>{
-          for (final e in ((call.arguments as Map?) ?? const {}).entries) '${e.key}': e.value,
-        };
-        return await onAction(call.method, args) ?? true;
-      });
+      await _channel.setMethodCallHandler(handler);
     } catch (_) {
       // Плагина нет (сборка без окон) — окна писем просто не открываются.
     }
@@ -170,14 +189,15 @@ abstract final class MessageWindow {
   /// Окно письма → главное окно.
   static Future<void> ask(String method, Map<String, Object?> args) async {
     try {
-      await _channel.invokeMethod<Object?>(method, args);
+      await request(method, args);
     } catch (_) {}
   }
 
   /// Окно → главное окно, с ответом; ошибка канала — исключением (окно
   /// редактора, compose_window.dart).
-  static Future<Object?> request(String method, Map<String, Object?> args) =>
-      _channel.invokeMethod<Object?>(method, args);
+  static Future<Object?> request(String method, Map<String, Object?> args) => onAndroid
+      ? androidChannel.invokeMethod<Object?>(method, args)
+      : _channel.invokeMethod<Object?>(method, args);
 }
 
 /// Приложение окна письма: только показ, без базы и провайдеров.

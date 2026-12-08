@@ -17,6 +17,7 @@ import '../providers/delivery_status_provider.dart';
 import '../providers/folder_names.dart' show localizedFolderLabel;
 import '../providers/conversation_mute.dart';
 import '../../../services/notifications/account_notify_mode.dart' show ConversationNotify;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_icons.dart';
@@ -57,6 +58,11 @@ class EmailListTile extends ConsumerWidget {
   final HoldTracker? avatarHoldTracker;
   /// Долгое нажатие на портрет — выбор писем (на остальной строке — меню).
   final VoidCallback? onAvatarLongPress;
+
+  /// Режим выбора: палец повели по флажку вверх или вниз, без удержания
+  /// (08.12.2026) — письмо под пальцем отмечается или снимается, дальше
+  /// палец ведёт [avatarHoldTracker]. null — флажок только по касанию.
+  final VoidCallback? onCheckDragStart;
   /// Правая кнопка мыши / двухпальцевое нажатие на тачпаде — меню действий.
   final VoidCallback? onSecondaryTap;
   final bool showConversationIndicator;
@@ -103,6 +109,7 @@ class EmailListTile extends ConsumerWidget {
     this.onSecondaryTap,
     this.showConversationIndicator = true,
     this.onAvatarLongPress,
+    this.onCheckDragStart,
     this.isSelected = false,
     this.isInSelectionMode = false,
     this.isChecked = false,
@@ -419,7 +426,10 @@ class EmailListTile extends ConsumerWidget {
                     // Удержание портрета — выбор писем, так же быстро, как
                     // карточка: оба по 250 мс, портрет срабатывает первым (его
                     // распознаватель ближе к пальцу и заведён раньше).
-                    QuickLongPress(
+                    _CheckColumnDrag(
+                      onStart: isInSelectionMode ? onCheckDragStart : null,
+                      tracker: avatarHoldTracker,
+                      child: QuickLongPress(
                       behavior: HitTestBehavior.opaque,
                       onLongPress: onAvatarLongPress ?? onLongPress,
                       tracker: onAvatarLongPress == null ? holdTracker : avatarHoldTracker,
@@ -451,6 +461,7 @@ class EmailListTile extends ConsumerWidget {
                               ),
                             ),
                       ),
+                    ),
                     ),
                     ),
                     // Отметки в поле слева от портрета: вверху — «На контроле»
@@ -799,6 +810,53 @@ class ControlRingPainter extends CustomPainter {
 
 /// Портрет строки, который под мышью становится флажком выбора (1.11.0,
 /// планшет и компьютер, как в Outlook). Пальцем — портрет, как раньше.
+/// Колонка флажков в режиме выбора (08.12.2026, замечание владельца:
+/// «выделение проведением пальца пересекается с перемоткой и обновлением»).
+/// Раньше выбор проведением начинался только с удержания портрета, а палец,
+/// просто проведённый по флажкам, прокручивал ленту и у её верха запускал
+/// обновление. Здесь вертикальное движение, начатое на флажке, — выбор:
+/// распознаватель ближе к пальцу, чем прокрутка ленты, и забирает движение
+/// первым. Вне колонки флажков лента прокручивается как обычно; удержание
+/// портрета работает по-прежнему.
+class _CheckColumnDrag extends StatelessWidget {
+  final VoidCallback? onStart;
+  final HoldTracker? tracker;
+  final Widget child;
+
+  const _CheckColumnDrag({required this.onStart, required this.tracker, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final start = onStart;
+    final t = tracker;
+    // RawGestureDetector — всегда, меняется только набор распознавателей:
+    // режим выбора включается удержанием портрета, и палец в этот момент ещё
+    // ведёт выбор. Обёртка, появившаяся над портретом, пересоздала бы его
+    // распознаватель удержания и оборвала жест.
+    return RawGestureDetector(
+      gestures: <Type, GestureRecognizerFactory>{
+        if (start != null && t != null)
+        VerticalDragGestureRecognizer: GestureRecognizerFactoryWithHandlers<VerticalDragGestureRecognizer>(
+          () => VerticalDragGestureRecognizer(debugOwner: this),
+          (r) {
+            // Точка начала — где палец коснулся флажка, а не где движение
+            // стало заметным: первое письмо — то, на котором начали.
+            r.dragStartBehavior = DragStartBehavior.start;
+            r.onStart = (d) {
+              start();
+              t.begin(d.globalPosition);
+            };
+            r.onUpdate = (d) => t.move(d.globalPosition);
+            r.onEnd = (_) => t.end();
+            r.onCancel = t.end;
+          },
+        ),
+      },
+      child: child,
+    );
+  }
+}
+
 class _HoverCheck extends StatefulWidget {
   final Widget child;
   final VoidCallback? onSelect;

@@ -1618,6 +1618,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             onPinchOut: _pinchClear,
             child: _QuickPullRefresh(
             onRefresh: onRefresh,
+            enabled: !_selectionMode && _selectedIds.isEmpty,
             child: LayoutBuilder(
               builder: (context, c) => SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -1645,6 +1646,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             onPinchOut: _pinchClear,
             child: _QuickPullRefresh(
               onRefresh: onRefresh,
+              // В режиме выбора лента не обновляется (08.12.2026): проведение
+              // по письмам у верха ленты запускало обновление.
+              enabled: !_selectionMode && _selectedIds.isEmpty,
               child: _buildEmailList(emailState, theme, l10n, settings),
             ),
           ),
@@ -2060,6 +2064,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
               // Не отпуская палец после удержания портрета — вести по ленте:
               // письма подряд отмечаются (1.6.47).
               avatarHoldTracker: _dragSelect,
+              // Режим выбора: провести по флажкам — письма подряд (08.12.2026).
+              onCheckDragStart: () => _checkDragStart(item.id),
               onAvatarLongPress: () {
                 HapticFeedback.mediumImpact();
                 if (_selectionMode) {
@@ -2762,6 +2768,18 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       }
     });
     _focusList();
+  }
+
+  /// Проведение по флажкам в режиме выбора начинается с письма под пальцем:
+  /// оно отмечается или снимается, как касанием, и так же — остальные на
+  /// пути пальца ([_DragSelect]). Выбор не закрывается, даже если снята
+  /// последняя отметка: палец ещё ведёт; закрывает его [_DragSelect.end].
+  void _checkDragStart(String id) {
+    unawaited(HapticFeedback.selectionClick());
+    setState(() {
+      _selectAnchor = id;
+      if (!_selectedIds.remove(id)) _selectedIds.add(id);
+    });
   }
 
   void _exitSelection() => setState(() { _selectionMode = false; _selectedIds.clear(); });
@@ -4425,9 +4443,13 @@ class _DetailPlaceholder extends ConsumerWidget {
 }
 
 class _QuickPullRefresh extends StatefulWidget {
-  const _QuickPullRefresh({required this.onRefresh, required this.child});
+  const _QuickPullRefresh({required this.onRefresh, required this.child, this.enabled = true});
   final Future<void> Function() onRefresh;
   final Widget child;
+
+  /// false — жест обновления не действует (режим выбора). Обёртка остаётся
+  /// в дереве: иначе лента строилась бы заново и теряла место прокрутки.
+  final bool enabled;
 
   @override
   State<_QuickPullRefresh> createState() => _QuickPullRefreshState();
@@ -4440,6 +4462,10 @@ class _QuickPullRefreshState extends State<_QuickPullRefresh> {
   bool _busy = false;
 
   bool _onScroll(ScrollNotification n) {
+    if (!widget.enabled) {
+      _pulled = 0;
+      return false;
+    }
     if (n.depth != 0 || _busy) return false;
     if (n is ScrollStartNotification || n is ScrollEndNotification) {
       _pulled = 0;
@@ -4486,6 +4512,7 @@ class _QuickPullRefreshState extends State<_QuickPullRefresh> {
   Widget build(BuildContext context) => RefreshIndicator(
         key: _key,
         triggerMode: RefreshIndicatorTriggerMode.anywhere,
+        notificationPredicate: (n) => widget.enabled && defaultScrollNotificationPredicate(n),
         onRefresh: _run,
         child: NotificationListener<ScrollNotification>(
           onNotification: _onScroll,
@@ -4580,6 +4607,11 @@ class _SelRow {
 /// ленте — отмечаются все письма между первым и тем, что под пальцем. Если
 /// первое письмо удержанием сняли — так же снимаются и остальные. Палец у
 /// верхнего или нижнего края ленты — лента прокручивается сама.
+///
+/// 08.12.2026: в режиме выбора — и без удержания, проведением по флажкам
+/// (EmailListTile.onCheckDragStart). Сама лента прокручивается, только когда
+/// палец повели к краю ([_armDy]): начатое у нижнего края проведение вверх
+/// раньше сразу прокручивало ленту вниз и отмечало лишние письма.
 class _DragSelect implements HoldTracker {
   _DragSelect(this._s);
   final _MailListScreenState _s;
@@ -4597,11 +4629,16 @@ class _DragSelect implements HoldTracker {
   static const _edge = 56.0;
   static const _maxSpeed = 14.0;
 
+  /// Сколько палец должен пройти от начала, чтобы лента у края покатилась.
+  static const _armDy = 24.0;
+  bool _edgeArmed = false;
+
   @override
   void begin(Offset global) {
     _startAt = global;
     _last = global;
     _anchor = null;
+    _edgeArmed = false;
   }
 
   @override
@@ -4612,11 +4649,22 @@ class _DragSelect implements HoldTracker {
     // первое письмо, и видно, отмечать или снимать остальные.
     if (_anchor == null && !_start()) return;
     _apply(global);
-    _edgeScroll(global);
+    final from = _startAt;
+    if (!_edgeArmed && from != null && (global.dy - from.dy).abs() >= _armDy) _edgeArmed = true;
+    if (_edgeArmed) _edgeScroll(global);
   }
 
   @override
-  void end() => stop();
+  void end() {
+    final dragged = _anchor != null;
+    stop();
+    // Проведением сняли все отметки — выбор закрывается, как после касания
+    // последнего флажка.
+    if (dragged && _s.mounted && _s._selectionMode && _s._selectedIds.isEmpty) {
+      // ignore: invalid_use_of_protected_member
+      _s.setState(() => _s._selectionMode = false);
+    }
+  }
 
   void stop() {
     _auto?.cancel();
@@ -4625,6 +4673,7 @@ class _DragSelect implements HoldTracker {
     _startAt = null;
     _last = null;
     _anchor = null;
+    _edgeArmed = false;
   }
 
   bool _start() {

@@ -1513,34 +1513,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
   /// Подставить переменные подписи. Неизвестные значения убираются вместе
-  /// со строкой-подписью («Тел.: » без номера не остаётся).
-  /// Шрифт, размер и цвет подписи — как у текста письма. Подписи из Outlook
-  /// и шаблоны несли свои (Calibri 10pt, серый 12px): подпись выглядела
-  /// чужой вставкой, а в тёмной теме серый текст терялся. Жирный, курсив и
-  /// ссылки сохраняются.
-  static String _normalizeSignatureFont(String html) {
-    var out = html.replaceAllMapped(
-        RegExp(r'''style\s*=\s*(["'])(.*?)\1''', caseSensitive: false, dotAll: true), (m) {
-      final kept = m
-          .group(2)!
-          .split(';')
-          .map((d) => d.trim())
-          .where((d) {
-            final prop = d.split(':').first.trim().toLowerCase();
-            return d.isNotEmpty &&
-                !const {'font-family', 'font-size', 'color', 'line-height', 'font', 'mso-bidi-font-family', 'mso-fareast-font-family', 'mso-ansi-language'}
-                    .contains(prop) &&
-                !prop.startsWith('mso-');
-          })
-          .join(';');
-      return kept.isEmpty ? '' : 'style="$kept"';
-    });
-    // <font face="…" size="…" color="…"> → без атрибутов оформления.
-    out = out.replaceAllMapped(RegExp(r'<font\b[^>]*>', caseSensitive: false), (_) => '<span>');
-    out = out.replaceAll(RegExp(r'</font\s*>', caseSensitive: false), '</span>');
-    return out;
-  }
-
+  /// со строкой-подписью («Тел.: » без номера не остаётся). Шрифт и цвет
+  /// подписи — как у текста письма, размер — заданный в редакторе подписи
+  /// ([SignatureService.normalizeFont]).
   String _renderSignature(String template, {required bool html, AccountModel? account}) {
     final acc = account ?? _fromAccount!;
     final card = ref.read(mailEngineServiceProvider).cachedSelfCard(acc.id);
@@ -1563,7 +1538,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           .replaceAllMapped(RegExp(r'<p(\s[^>]*)?>', caseSensitive: false), (m) => '<div${m.group(1) ?? ''}>')
           .replaceAll(RegExp(r'</p\s*>', caseSensitive: false), '</div>')
           .replaceAll(RegExp(r'margin-top\s*:\s*\d+px;?', caseSensitive: false), '');
-      out = _normalizeSignatureFont(out);
+      out = SignatureService.normalizeFont(out);
       // «Тел.: <br>», двойные <br> и пустые абзацы после пустых полей.
       out = out
           .replaceAllMapped(RegExp(r'[^<>\n]{0,20}:\s*(<br\s*/?>)', caseSensitive: false),

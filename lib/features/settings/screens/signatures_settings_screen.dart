@@ -11,6 +11,7 @@ import '../../../core/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../services/mail/signature_service.dart';
+import '../../../services/mail/compose_style_service.dart';
 import '../providers/settings_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../compose/widgets/mail_editor.dart';
@@ -368,7 +369,15 @@ class SignaturesSettingsScreen extends ConsumerWidget {
     final useHtml = mailEditorSupported;
     // Редактор не загрузился — переходим на простое поле.
     var editorFailed = false;
-    String? lastHtml = existing?.htmlContent;
+    // В редакторе подпись выглядит так же, как в письме (08.12.2026): текст
+    // — шрифтом и размером писем ящика, чужое оформление (шрифт и размер из
+    // Outlook или Gmail) убрано. Иначе размер, поставленный поверх чужого,
+    // при вставке в письмо пропадал.
+    final initialHtml = SignatureService.normalizeFont(existing?.htmlContent ?? '');
+    String? lastHtml = existing == null ? null : initialHtml;
+    final bodyStyle = ComposeStylesNotifier.styleFor(
+            ref.read(composeStylesProvider), ref.read(accountOrActiveProvider(accountId))?.id)
+        .css;
 
     showAppSheet(
       context: context,
@@ -402,7 +411,8 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                         )
                       : MailEditor(
                           controller: htmlController,
-                          initialHtml: existing?.htmlContent ?? '',
+                          initialHtml: initialHtml,
+                          bodyStyle: bodyStyle,
                           placeholder: l10n.tr('signatureText'),
                           height: 320,
                           onChanged: (h) => lastHtml = h,
@@ -453,8 +463,9 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                       quietError(l10n.tr('signatureNotFound'));
                     } else {
                       if (useHtml && !editorFailed) {
-                        unawaited(htmlController.setHtml(imported.html));
-                        lastHtml = imported.html;
+                        final html = SignatureService.normalizeFont(imported.html);
+                        unawaited(htmlController.setHtml(html));
+                        lastHtml = html;
                       } else {
                         plainController.text = imported.plain;
                       }

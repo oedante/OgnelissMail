@@ -110,11 +110,13 @@ class ComposeActivity : FlutterFragmentActivity() {
         private fun toFront(context: Context, taskId: Int): Boolean {
             val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return false
             for (t in am.appTasks) {
-                val id = try {
-                    taskIdOf(t.taskInfo)
+                // taskInfo — null, если задача уже закрыта.
+                val info = try {
+                    t.taskInfo
                 } catch (e: Exception) {
-                    continue
-                }
+                    null
+                } ?: continue
+                val id = taskIdOf(info)
                 if (id == taskId) {
                     return try {
                         t.moveToFront()

@@ -19,6 +19,7 @@ import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../calendar/calendar_data.dart' show calendarHubProvider;
+import '../../compose/widgets/mail_editor.dart' show MailEditorPool;
 import '../../mail/widgets/mail_html_view.dart' show MailWebViewPool, mailDesktopWebViewSupported;
 import '../../compose/compose_window.dart' show ComposeWindow;
 import '../../mail/widgets/mail_header.dart' show RecipientsLayout;
@@ -244,7 +245,12 @@ class _ComposeWindowSwitchState extends ConsumerState<ComposeWindowSwitch> with 
       // Android (2.7.18): своя задача в «Недавних», «Назад» прячет окно.
       subtitle: l10n.tr(ComposeWindow.android ? 'composeWindowDescAndroid' : 'composeWindowDesc'),
       value: pref(ComposeWindow.prefKey, def: ComposeWindow.onByDefault),
-      onChanged: (v) => setPref(ComposeWindow.prefKey, v),
+      onChanged: (v) {
+        // Письма — в окне со своим движком: запасной редактор этого движка
+        // больше не нужен (12.12.2026).
+        if (v) unawaited(MailEditorPool.release());
+        setPref(ComposeWindow.prefKey, v);
+      },
     );
   }
 }

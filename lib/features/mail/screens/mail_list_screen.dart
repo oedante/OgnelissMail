@@ -36,6 +36,7 @@ import '../../../services/archive/archive_settings.dart' show archiveSettingsPro
 import '../widgets/mail_html_view.dart' show MailHtmlView, MailWebViewPool;
 import '../../../widgets/common/swipe_action_indicator.dart';
 import '../../../widgets/common/slidable_spring_back.dart';
+import '../../compose/compose_window.dart' show ComposeWindow;
 import '../../compose/widgets/mail_editor.dart' show MailEditorPool, warmUpMailEditor;
 import '../../../services/mail/conversation_counter.dart';
 import '../../../widgets/ui/theme_quick_switch.dart';
@@ -320,12 +321,10 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       }
       // Рабочий изолят открытия писем — тоже заранее (1.5.9).
       unawaited(WorkIsolate.interactive.warm());
-      // Редактор письма (1,3 МБ скрипта и его хэш) — тоже заранее (1.6.19):
-      // первое «Новое сообщение» открывалось с паузой.
-      unawaited(warmUpMailEditor());
-      // И само окно редактора с запущенным HugeRTE (1.8.12).
-      MailEditorPool.scheduleSpare();
-      _warmSpare();
+      // Окно письма — первым, в очереди простоя (12.12.2026: раньше оба окна
+      // браузера создавались одновременно, а первое ещё и загружает Chromium).
+      unawaited(WorkScheduler.instance.run(WorkPriority.idle, _warmSpare));
+      _warmEditor();
     }
     Future<void>.delayed(const Duration(seconds: 2), warmUp);
     // Пришли из другого раздела нажатием на аватар ящика — сразу меню.
@@ -428,14 +427,16 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       _dragSelect.stop();
     } else if (state == AppLifecycleState.resumed && _wasBackgrounded) {
       _wasBackgrounded = false;
-      // Запасное окно закрывается в свёрнутом приложении — снова, в простое.
-      unawaited(WorkScheduler.instance.run(WorkPriority.idle, () async {
+      // Запасное окно закрывается в свёрнутом приложении — снова, в простое
+      // и в тихий момент ([UiQuiet]: не во время прокрутки и касаний).
+      unawaited(() async {
         await Future<void>.delayed(const Duration(seconds: 2));
-        _warmSpare();
+        if (!mounted) return;
+        await WorkScheduler.instance.run(WorkPriority.idle, _warmSpare);
         // Окно редактора — ещё позже: сначала письма, потом «Новое сообщение».
         await Future<void>.delayed(const Duration(seconds: 3));
-        MailEditorPool.scheduleSpare();
-      }));
+        if (mounted) _warmEditor();
+      }());
       if (_scrollController.hasClients && _scrollController.offset > 0) {
         _scrollController.jumpTo(0);
       }
@@ -3406,12 +3407,28 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
 
   /// Запасное окно браузера для следующего письма (1.5.9, этап 2) — вместо
   /// прежнего прогрева движка: окно создаётся один раз и держится наготове.
-  void _warmSpare() {
+  Future<void> _warmSpare() async {
     if (!mounted) return;
     MailWebViewPool.enabled =
         ref.read(sharedPrefsProvider).getBool(ExperimentalKeys.webViewSpare) ?? true;
-    unawaited(MailHtmlView.warmUp(
-        width: MailHtmlView.bodyWidthOf(context), textScale: MailHtmlView.textScaleOf(context)));
+    await MailHtmlView.warmUp(
+        width: MailHtmlView.bodyWidthOf(context), textScale: MailHtmlView.textScaleOf(context));
+  }
+
+  /// Редактор письма заранее: файлы HugeRTE (1,3 МБ и хэш, 1.6.19) и окно
+  /// с запущенным редактором (1.8.12). Только если «Новое сообщение»
+  /// открывается здесь: окно письма Android (2.7.18, по умолчанию) — свой
+  /// движок со своей памятью, запасное окно этого движка ему не достаётся.
+  /// Раньше оно всё равно создавалось при каждом запуске и возврате в
+  /// приложение — и давало рывок (журнал владельца 12.12.2026).
+  void _warmEditor() {
+    if (!mounted) return;
+    if (ComposeWindow.enabled(ref.read(sharedPrefsProvider))) {
+      unawaited(MailEditorPool.release());
+      return;
+    }
+    unawaited(warmUpMailEditor());
+    MailEditorPool.scheduleSpare();
   }
 
   // ── Свежие письма — заранее (1.5.9) ──

@@ -61,6 +61,7 @@ import '../../../core/utils/mail_clip.dart';
 import '../../../core/utils/mail_color_scheme.dart';
 import '../../../core/utils/mail_dark_canvas.dart';
 import '../../../core/utils/symbol_fonts.dart';
+import '../../../core/utils/ui_quiet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/image_actions.dart';
 import '../../../widgets/common/photo_viewer.dart' show showImageViewer;
@@ -1032,6 +1033,8 @@ class MailHtmlView extends StatefulWidget {
       await MailWebViewPool.ensureSpare(width: width, textScale: textScale);
       return;
     }
+    if (_warmed) return;
+    if (!await UiQuiet.settle()) return;
     if (_warmed) return;
     _warmed = true;
     HeadlessInAppWebView? w;
@@ -2650,7 +2653,12 @@ class MailWebViewPool {
   }
 
   static Future<void> _create(double width, double textScale) async {
+    // Создание окна занимает главный поток (на Android он же — поток
+    // интерфейса): 50–250 мс, после долгого простоя дольше. В тихий момент
+    // это не видно; во время прокрутки или касания — рывок (12.12.2026).
+    if (!await UiQuiet.settle()) return;
     await release();
+    final gen = _gen;
     final blank = Completer<void>();
     late final HeadlessInAppWebView h;
     h = HeadlessInAppWebView(
@@ -2698,6 +2706,12 @@ class MailWebViewPool {
       await h.run();
       await blank.future.timeout(const Duration(seconds: 5));
       AppLogger.info('Окно письма заранее готово за ${sw.elapsedMilliseconds} мс');
+      if (gen != _gen || !enabled) {
+        // Пока окно создавалось, приложение свернули (или выключили
+        // настройку) — в фоне окно держать незачем.
+        await h.dispose();
+        return;
+      }
       _spare = h;
       _width = width;
       _textScale = textScale;

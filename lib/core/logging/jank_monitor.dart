@@ -31,6 +31,15 @@
 //   браузера, плагины): «Android: главный поток занят» — видно, чья это
 //   задержка, приложения или системы.
 
+//
+// 2.7.19 (журнал владельца 12.12.2026: «при первом запуске подтормаживает;
+// и если долго не открывал приложение»): после возврата в приложение
+// пропускалась целая секунда кадров — а подтормаживание как раз там. Теперь
+// не считаются только кадры, начатые до смены состояния, и первый кадр после
+// возврата (система заново создаёт поверхность). И отдельная строка — итог
+// первых 10 с после запуска и после возврата: «После возврата (в фоне
+// 222 мин): за 10 с кадров 600, с задержкой 5, худший 234 мс».
+
 import 'dart:async';
 import 'dart:developer' show Timeline;
 import 'dart:io' show Platform;
@@ -98,27 +107,112 @@ class JankMonitor {
 
   /// Последняя смена состояния приложения (свёрнуто, развёрнуто).
   static DateTime? _lifecycleAt;
+
+  /// Она же — по часам кадров (Timeline, мкс).
+  static int _lifecycleUs = 0;
+
+  /// Первый кадр после запуска и возврата не считается: строится всё дерево
+  /// и заново создаётся поверхность окна — он всегда дольше остальных.
+  static bool _skipFirst = false;
+
+  /// Когда приложение ушло в фон (для строки «в фоне N мин»).
+  static DateTime? _pausedAt;
+
+  /// Окно приложения уже было на экране (Android: движок мог подняться без
+  /// окна — фоновой службой или push).
+  static bool _everResumed = false;
+
   // ignore: unused_field
   static AppLifecycleListener? _lifecycle;
 
-  /// Подписаться на время кадров (после первого кадра, main.dart).
+  /// Итог первых [openWindow] после запуска и возврата в приложение.
+  static const openWindow = Duration(seconds: 10);
+  static OpenStats? _open;
+  static Timer? _openTimer;
+
+  /// Подписаться на время кадров (main.dart, сразу после runApp).
   static void start() {
     if (_started) return;
     _started = true;
     _windowStart = DateTime.now();
+    _skipFirst = true;
+    _beginOpen('После запуска');
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
     _lifecycle = AppLifecycleListener(onStateChange: (state) {
       _lifecycleAt = DateTime.now();
+      _lifecycleUs = Timeline.now;
       if (state == AppLifecycleState.resumed) {
         _startWatch();
+        _skipFirst = true;
+        final away = _pausedAt;
+        _pausedAt = null;
+        if (away != null) {
+          final d = DateTime.now().difference(away);
+          // Короткие отлучки (переключился на минуту) — без итога.
+          if (d >= const Duration(minutes: 1)) _beginOpen('После возврата (в фоне ${awayText(d)})');
+        } else if (!_everResumed && _open == null) {
+          // Процесс подняла фоновая служба или push, окно открыли позже.
+          _beginOpen('После открытия окна');
+        }
+        _everResumed = true;
       } else {
         _stopWatch();
+        if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+          _pausedAt ??= DateTime.now();
+          _flushOpen();
+          _flushMinute(DateTime.now());
+        }
       }
     });
     if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed ||
         WidgetsBinding.instance.lifecycleState == null) {
       _startWatch();
     }
+  }
+
+  /// «222 мин», «3 ч 40 мин», «45 с».
+  @visibleForTesting
+  static String awayText(Duration d) {
+    if (d.inMinutes < 1) return '${d.inSeconds} с';
+    if (d.inMinutes < 180) return '${d.inMinutes} мин';
+    final m = d.inMinutes % 60;
+    return '${d.inHours} ч${m == 0 ? '' : ' $m мин'}';
+  }
+
+  static void _beginOpen(String what) {
+    _openTimer?.cancel();
+    _open = OpenStats(what);
+    _openTimer = Timer(openWindow + const Duration(milliseconds: 500), _flushOpen);
+  }
+
+  static void _flushOpen() {
+    _openTimer?.cancel();
+    _openTimer = null;
+    final o = _open;
+    _open = null;
+    if (o == null || o.frames == 0) return;
+    AppLogger.info(o.describe());
+  }
+
+  static void _flushMinute(DateTime now) {
+    if (_jankyFrames > 0) {
+      AppLogger.info('Кадры за минуту: $_frames, с задержкой $_jankyFrames, худший $_worstMs мс');
+    }
+    _windowStart = now;
+    _frames = 0;
+    _jankyFrames = 0;
+    _worstMs = 0;
+    _logged = 0;
+    _stallsLogged = 0;
+  }
+
+  /// Кадр начат до смены состояния приложения (свернули или вернулись,
+  /// пока он шёл). null — часы кадра и Timeline не совпадают, судить нельзя.
+  @visibleForTesting
+  static bool? startedBefore(FrameTiming t, {required int changeUs, required int nowUs}) {
+    final end = t.timestampInMicroseconds(FramePhase.rasterFinish);
+    if (end > nowUs + 1000000 || nowUs - end > 10000000) return null;
+    return t.timestampInMicroseconds(FramePhase.vsyncStart) < changeUs;
   }
 
   static void _startWatch() {
@@ -170,13 +264,24 @@ class JankMonitor {
 
   static void _onTimings(List<FrameTiming> timings) {
     final now = DateTime.now();
+    final nowUs = Timeline.now;
     final resumed = SchedulerBinding.instance.lifecycleState == AppLifecycleState.resumed;
     final changed = _lifecycleAt;
     for (final t in timings) {
       final total = t.totalSpan;
-      // Кадр на смене состояния приложения — не подтормаживание.
-      if (!resumed || (changed != null && now.difference(changed) < total + const Duration(seconds: 1))) continue;
+      if (!resumed) continue;
+      // Кадр на смене состояния приложения — не подтормаживание. Часы кадра
+      // не совпали с Timeline — как раньше: секунда после смены не в счёт.
+      if (changed != null) {
+        final before = startedBefore(t, changeUs: _lifecycleUs, nowUs: nowUs);
+        if (before ?? now.difference(changed) < total + const Duration(seconds: 1)) continue;
+      }
+      if (_skipFirst) {
+        _skipFirst = false;
+        continue;
+      }
       _frames++;
+      _open?.add(total);
       if (total < _janky) continue;
       _jankyFrames++;
       final ms = total.inMilliseconds;
@@ -190,17 +295,7 @@ class JankMonitor {
             '${busy.isEmpty ? '' : ' — $busy'}');
       }
     }
-    if (now.difference(_windowStart) >= const Duration(minutes: 1)) {
-      if (_jankyFrames > 0) {
-        AppLogger.info('Кадры за минуту: $_frames, с задержкой $_jankyFrames, худший $_worstMs мс');
-      }
-      _windowStart = now;
-      _frames = 0;
-      _jankyFrames = 0;
-      _worstMs = 0;
-      _logged = 0;
-      _stallsLogged = 0;
-    }
+    if (now.difference(_windowStart) >= const Duration(minutes: 1)) _flushMinute(now);
   }
 
   /// Отрезок (часы Timeline, мкс), в котором искать участки для
@@ -244,4 +339,41 @@ class _ScreenObserver extends NavigatorObserver {
 
   @override
   void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => JankMonitor._onScreen(previousRoute);
+}
+
+/// Итог первых секунд после запуска или возврата в приложение (2.7.19).
+@visibleForTesting
+class OpenStats {
+  OpenStats(this.what, {DateTime? at}) : at = at ?? DateTime.now();
+
+  /// «После запуска», «После возврата (в фоне 222 мин)».
+  final String what;
+  final DateTime at;
+  int frames = 0;
+  int janky = 0;
+  int worstMs = 0;
+
+  /// Сколько интерфейс простоял сверх нормы (кадр 60 Гц) в медленных кадрах.
+  int lostMs = 0;
+
+  void add(Duration total) {
+    frames++;
+    if (total < JankMonitor._janky) return;
+    janky++;
+    final ms = total.inMilliseconds;
+    if (ms > worstMs) worstMs = ms;
+    lostMs += ms - 17;
+  }
+
+  /// [now] — когда подводится итог: свернули раньше — за сколько успели.
+  String describe([DateTime? now]) {
+    final elapsed = (now ?? DateTime.now()).difference(at);
+    const w = JankMonitor.openWindow;
+    final secs = (elapsed < w ? elapsed : w).inMilliseconds / 1000;
+    final secsText = secs.round() < 1 ? '1' : '${secs.round()}';
+    if (janky == 0) return '$what: за $secsText с кадров $frames, без задержек';
+    final lost = (lostMs / 1000).toStringAsFixed(1).replaceAll('.', ',');
+    return '$what: за $secsText с кадров $frames, с задержкой $janky, худший $worstMs мс, '
+        'интерфейс стоял $lost с';
+  }
 }

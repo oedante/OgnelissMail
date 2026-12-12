@@ -1109,7 +1109,12 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
             _emitTimer = null;
             final r = _pendingRows;
             _pendingRows = null;
-            if (r != null && mounted) _emit(r);
+            // Те же строки — лента не перестраивается (12.12.2026): поток
+            // переизлучает окно на любую запись в таблицу писем — синхронизация
+            // соседней папки или другого ящика, перечитывание базы при
+            // возврате в приложение, — а сборка ленты занимала до 100 мс.
+            // Фильтр «Сегодня» зависит и от даты — его пересчитываем всегда.
+            if (r != null && mounted && (_byDate || !sameRows(r, _lastRows))) _emit(r);
           });
         },
         onError: (Object e, StackTrace st) {
@@ -1124,6 +1129,20 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   /// или архивирование с «Отменить»). Ключ — «аккаунт|id».
   final Set<String> _hidden = {};
   List<Email> _lastRows = const [];
+
+  /// Отбор по дате («Сегодня»): итог меняется и без новых строк.
+  bool get _byDate => filter == MailFilter.today || (smart?.flags.contains(MailFilter.today) ?? false);
+
+  /// Строки потока те же, что показаны (сравнение полей, без тел писем).
+  @visibleForTesting
+  static bool sameRows(List<Email> a, List<Email> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
 
   void hideLocally(EmailModel e) {
     _hidden.add('${e.accountId}|${e.id}');

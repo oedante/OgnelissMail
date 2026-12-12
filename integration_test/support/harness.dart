@@ -15,6 +15,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
+import 'package:ogneliss/core/utils/ui_quiet.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/widgets/common/ui_zoom.dart';
 
@@ -28,6 +29,9 @@ IntegrationTestWidgetsFlutterBinding ensureBinding() {
   // рисует кадр: после теста дерево виджетов снимается сразу, без
   // «анимация ещё идёт». Замеры скорости — [withAppFrames].
   b.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+  // Запасные окна браузера — сразу, без ожидания тихого момента (2.7.19):
+  // тест сам решает, когда их создать, и ждёт не дольше 20 с.
+  UiQuiet.skip = true;
   return b;
 }
 

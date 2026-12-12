@@ -71,6 +71,16 @@ Play второй раз не примет). 2.7.18 к пользователя�
   до пяти кнопок под карточкой — выбрать, убрать, переставить; ненужное в
   «Ещё» — выключить; «Вернуть как было». По умолчанию кнопки под карточкой
   прежние (раздел 4.25 HANDOFF). В текстах для магазинов — четвёртый пункт.
+- **Уведомление о прочитанном на другом устройстве** (12.12, владелец:
+  «Если письмо прочитано на компьютере, а не в приложении, то уведомление о
+  новом письме сохраняется. Можно ли его убирать…?»). Письмо прочитали или
+  удалили на компьютере, в веб-почте или другой программе — уведомление о нём
+  снимается само. Android и Mac — через несколько секунд, в фоне; iPhone —
+  когда приложение обновит почту (при открытии или фоновом обновлении).
+  Обычный IMAP без NOTIFY теперь тоже сообщает приложению об изменении
+  отметок (раздел 4.26 HANDOFF). В тексты Google Play не вошло: они у
+  предела 500 знаков; в «Кратко» — последней фразой, в App Store — пятым
+  пунктом.
 
 ## Кратко (RU / EN), после 2.7.17
 
@@ -80,14 +90,16 @@ Play второй раз не примет). 2.7.18 к пользователя�
 Подпись сохраняет размер шрифта, выбранный в её редакторе. Выбор
 нескольких писем проведением пальца снова работает и не путается с
 прокруткой и обновлением списка. Кнопки карточки письма можно выбрать и
-переставить, а в «Ещё» они больше не повторяются.
+переставить, а в «Ещё» они больше не повторяются. Уведомление о письме,
+прочитанном на компьютере или в другой программе, снимается само.
 
 **EN.** On Android, new messages, replies and forwards open in a separate
 window you can put next to the list. On iPhone, iPad and Mac, minimize a
 message you’re writing and return to it from the Compose button. The signature keeps the font size chosen in its editor. Selecting
 several messages by sliding a finger works again and no longer gets confused
 with scrolling or pull-to-refresh. Choose and reorder the message card
-buttons; More no longer repeats them.
+buttons; More no longer repeats them. A notification goes away by itself
+once the message is read on a computer or in another app.
 
 ## Google Play — короткий текст (27 языков), после 2.7.17
 
@@ -270,23 +282,27 @@ buttons; More no longer repeats them.
 • Подпись вставляется в письмо с размером шрифта, выбранным в её редакторе, а не размером текста письма
 • Выбор нескольких писем проведением снова работает и не путается с прокруткой и обновлением списка: удержите портрет отправителя и ведите или ведите по флажкам
 • Кнопки карточки письма (удержание письма в списке) можно выбрать и переставить, а в «Ещё» они больше не повторяются
+• Уведомление о письме снимается само, когда письмо прочитано на компьютере или в другой программе
 </ru-RU>
 <en-US>
 • Minimize a message you’re writing with the down arrow and return to it from the Compose button, which shows how many are minimized
 • The signature is inserted with the font size chosen in its editor, not the size of the message text
 • Selecting several messages by dragging works again and no longer gets confused with scrolling or pull-to-refresh: hold a sender picture and drag, or drag along the checkboxes
 • Choose and reorder the message card buttons (hold a message in the list); More no longer repeats them
+• A new-mail notification goes away by itself once the message is read on a computer or in another app
 </en-US>
 <de-DE>
 • Angefangene Nachrichten lassen sich mit dem Pfeil nach unten minimieren – zurück geht es über „Verfassen“, dort steht ihre Anzahl
 • Die Signatur wird in der Schriftgröße eingefügt, die in ihrem Editor gewählt ist, nicht in der Größe des Nachrichtentexts
 • Mehrere E-Mails durch Ziehen auswählen funktioniert wieder und wird nicht mehr mit Scrollen oder Aktualisieren verwechselt: Absenderbild gedrückt halten und ziehen oder über die Kontrollkästchen ziehen
 • Schaltflächen der Nachrichtenkarte (E-Mail in der Liste gedrückt halten) lassen sich auswählen und ordnen; „Mehr“ wiederholt sie nicht
+• Die Mitteilung zu einer E-Mail verschwindet von selbst, sobald sie am Computer oder in einer anderen App gelesen wurde
 </de-DE>
 <fr-FR>
 • Réduisez un message en cours avec la flèche vers le bas et reprenez-le depuis « Nouveau message », qui indique leur nombre
 • La signature est insérée avec la taille de police choisie dans son éditeur, et non celle du texte du message
 • La sélection de plusieurs messages en faisant glisser fonctionne de nouveau et ne se confond plus avec le défilement ou l’actualisation : maintenez la photo de l’expéditeur et faites glisser, ou glissez le long des cases
 • Choisissez et réordonnez les boutons de la fiche du message (appui long dans la liste) ; « Plus » ne les répète plus
+• La notification d’un message disparaît d’elle-même dès qu’il est lu sur un ordinateur ou dans une autre app
 </fr-FR>
 ```

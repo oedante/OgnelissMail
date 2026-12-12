@@ -2364,8 +2364,15 @@ class ImapService {
               } else if (event is ImapExpungeEvent) {
                 AppLogger.info('IMAP IDLE: письмо удалено (EXPUNGE)');
                 yield ImapPushEvent(folderId, ImapPushEvent.expunged);
-              } else if (event is ImapFetchEvent && notifying != null) {
-                // NOTIFY FlagChange: флаги письма этой папки изменились.
+              } else if (event is ImapFetchEvent) {
+                // Флаги письма этой папки изменились: NOTIFY FlagChange или
+                // обычный IDLE (строка FETCH). Раньше без NOTIFY это
+                // пропускалось, и прочитанное на компьютере письмо
+                // оставалось в шторке телефона (12.12.2026, владелец: «Если
+                // письмо прочитано на компьютере, а не в приложении, то
+                // уведомление о новом письме сохраняется»). Пачка строк
+                // (отметили сразу много) — одна синхронизация
+                // (ImapPushService._syncCoalesced).
                 yield ImapPushEvent(folderId, ImapPushEvent.changed);
               } else if (event is ImapNotifyChange) {
                 final box = event.mailbox;

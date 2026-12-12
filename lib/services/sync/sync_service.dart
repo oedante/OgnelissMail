@@ -69,6 +69,7 @@ import 'package:mail_engine/mail_engine.dart' show Preheader;
 import '../../services/notifications/notification_service.dart';
 import '../../services/notifications/notification_text.dart';
 import '../../services/notifications/ios_notify_extension.dart';
+import '../../services/notifications/handled_mail.dart';
 import '../../services/notifications/messenger_notifications.dart' show MessengerNotify;
 import '../../services/rules/auto_rules_service.dart';
 import '../../widgets/common/sync_progress_indicator.dart';
@@ -1161,6 +1162,7 @@ class SyncService {
       } else {
         await _syncImapFolder(_ref.read(imapServiceProvider), db, account, folder, settings);
       }
+      await _dropHandledNotifications(account);
       // ВАЖНО: раньше здесь принудительно ставился isSynced = true — открыл папку,
       // и она попадала в автосинк. С появлением пользовательской настройки это
       // ошибка: отключённая техническая папка молча включалась бы обратно.
@@ -1236,6 +1238,7 @@ class SyncService {
         _endFullPass(account.id);
       }
     });
+    await _dropHandledNotifications(account);
     // Письма, сохранённые раньше из серверных «Черновиков» без отметки
     // черновика (до 2.6.8), — черновики: в беседе они открываются в
     // редакторе. Запрос по индексу папки, обычно ничего не меняет.
@@ -2016,6 +2019,7 @@ class SyncService {
                     e.id.isIn(r.deletedIds) &
                     e.isLocallyModified.equals(false)))
               .go();
+          _noteGone(accountId, r.deletedIds);
         }
         for (final c in r.flagChanges) {
           await (db.update(db.emails)
@@ -2307,6 +2311,7 @@ class SyncService {
         await (db.delete(db.emails)
               ..where((e) => e.accountId.equals(account.id) & e.id.isIn(deletedIds)))
             .go();
+        _noteGone(account.id, deletedIds);
       }
       // «Прочитано» изменили на другом устройстве. Строки с неотправленной
       // локальной правкой не трогаем — иначе сервер откатил бы действие.
@@ -2479,6 +2484,98 @@ class SyncService {
     FolderType.trash, FolderType.junk,
     FolderType.sent, FolderType.drafts, FolderType.outbox,
   };
+
+  /// Письма, удалённые с сервера с последней сверки уведомлений ящика, —
+  /// чтобы снять их уведомления на Android ([_dropHandledNotifications]).
+  final Map<String, Set<String>> _goneForNotify = {};
+
+  void _noteGone(String accountId, Iterable<String> ids) {
+    final s = _goneForNotify.putIfAbsent(accountId, () => <String>{})..addAll(ids);
+    if (s.length > 2000) {
+      final keep = s.toList().sublist(s.length - 2000);
+      s
+        ..clear()
+        ..addAll(keep);
+    }
+  }
+
+  /// Письмо прочитали или удалили не в приложении (на компьютере, в другой
+  /// программе) — снять его уведомление (12.12.2026, владелец: «Если письмо
+  /// прочитано на компьютере, а не в приложении, то уведомление о новом
+  /// письме сохраняется. Можно ли его убирать…?»). Вызывается после
+  /// синхронизации папки и после проверки ящика; что снимать —
+  /// [HandledMail.pick].
+  Future<void> _dropHandledNotifications(AccountModel account) async {
+    final gone = _goneForNotify.remove(account.id) ?? const <String>{};
+    try {
+      final svc = _ref.read(notificationServiceProvider);
+      final shown = await svc.shownMail();
+      if (shown.isEmpty) return;
+      final db = _ref.read(databaseProvider);
+      final folderTypes = {
+        for (final f in await (db.select(db.folders)..where((f) => f.accountId.equals(account.id))).get())
+          f.id: f.type,
+      };
+      bool notifies(String folderId) {
+        final t = folderTypes[folderId];
+        if (t == null || t < 0 || t >= FolderType.values.length) return false;
+        return !_noNotifyFolderTypes.contains(FolderType.values[t]);
+      }
+
+      MailRowState row(TypedResult r) => (
+            id: r.read(db.emails.id)!,
+            folderId: r.read(db.emails.folderId)!,
+            read: r.read(db.emails.isRead) ?? false,
+            mid: r.read(db.emails.internetMessageId),
+          );
+      final cols = [db.emails.id, db.emails.folderId, db.emails.isRead, db.emails.internetMessageId];
+      final rows = <MailRowState>[];
+      // Android: уведомление видно только номером — сверяем с прочитанными
+      // письмами последних двух недель (уведомления старше обычно смахнуты).
+      if (shown.any((s) => s.bare)) {
+        final since = DateTime.now().subtract(const Duration(days: 14));
+        rows.addAll(await (db.selectOnly(db.emails)
+              ..addColumns(cols)
+              ..where(db.emails.accountId.equals(account.id) &
+                  db.emails.isRead.equals(true) &
+                  db.emails.receivedAt.isBiggerThanValue(since))
+              ..orderBy([OrderingTerm.desc(db.emails.receivedAt)])
+              ..limit(3000))
+            .map(row)
+            .get());
+      }
+      // iPhone и Mac: письма и Message-ID из самих уведомлений.
+      final ids = {for (final s in shown) if (s.accountId == account.id && s.emailId != null) s.emailId!};
+      final mids = <String>{
+        for (final s in shown)
+          if (s.accountId == account.id && s.mid != null && HandledMail.midKey(s.mid!).isNotEmpty) ...[
+            HandledMail.midKey(s.mid!),
+            '<${HandledMail.midKey(s.mid!)}>',
+          ],
+      };
+      if (ids.isNotEmpty || mids.isNotEmpty) {
+        rows.addAll(await (db.selectOnly(db.emails)
+              ..addColumns(cols)
+              ..where(db.emails.accountId.equals(account.id) &
+                  (db.emails.id.isIn(ids) | db.emails.internetMessageId.trim().lower().isIn(mids))))
+            .map(row)
+            .get());
+      }
+      final drop = HandledMail.pick(
+        accountId: account.id,
+        shown: shown,
+        rows: rows,
+        gone: gone,
+        notifies: notifies,
+      );
+      if (drop.isEmpty) return;
+      await svc.cancelMail(account.id, drop);
+      AppLogger.info('Уведомления ${account.email}: снято ${drop.length} — '
+          'письма прочитаны или удалены не в приложении');
+    } catch (e) {
+      AppLogger.debug('Снятие уведомлений прочитанных писем: $e');
+    }
+  }
 
   /// Сколько писем одной пачки показываем отдельными уведомлениями;
   /// остальные — строками сводки.
@@ -3082,6 +3179,7 @@ class SyncService {
           final part = gone.sublist(i, i + 500 > gone.length ? gone.length : i + 500);
           await (db.delete(db.emails)..where((e) => e.accountId.equals(account.id) & e.id.isIn(part))).go();
         }
+        _noteGone(account.id, gone);
         AppLogger.info('IMAP ${folder.displayName}: удалено на сервере — ${gone.length}');
       }
     }

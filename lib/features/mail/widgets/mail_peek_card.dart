@@ -95,6 +95,8 @@ Future<void> showMailPeek(
   List<PeekGroup> more = const [],
   String moreLabel = '…',
   bool moreOpen = false,
+  VoidCallback? onCustomize,
+  String? customizeLabel,
 }) =>
     showPeekCard(
       context,
@@ -104,6 +106,8 @@ Future<void> showMailPeek(
       more: more,
       moreLabel: moreLabel,
       moreOpen: moreOpen,
+      onCustomize: onCustomize,
+      customizeLabel: customizeLabel,
       card: _MailCard(
         email: email,
         conversationCount: conversationCount,

@@ -4590,4 +4590,17 @@
     <string name="composeWindowDescAndroid">Az új levél, a válasz és a továbbítás külön ablakban nyílik meg: látszik a legutóbbi alkalmazások között, a lista mellé teheti, vagy felugró ablakban nyithatja meg. A „Vissza” és a lefelé mutató nyíl a lista mögé teszi az ablakot – az „Új üzenet” gombbal visszatérhet a levélhez.</string>
     <string name="faq_drafts_13_q">Írhatok levelet külön ablakban?</string>
     <string name="faq_drafts_13_a">Igen. Androidon az új levél, a válasz és a továbbítás külön ablakban nyílik meg: látszik a legutóbbi alkalmazások között, osztott képernyőn a lista mellé teheti, vagy felugró ablakban nyithatja meg. A „Vissza” és a lefelé mutató nyíl a lista mögé teszi az ablakot, a levél a Piszkozatokba kerül. Visszatérni az „Új üzenet” gombbal, a „Vissza a levélhez” gombbal vagy a legutóbbi alkalmazásokból lehet. Ez alapból be van kapcsolva, kikapcsolni itt lehet: „Beállítások → Levelezés → Megnyitott levél → Levelek külön ablakban”. Windowson és Macen itt kapcsolható be: „Beállítások → Levelezés → Írás és aláírások → Levelek külön ablakban”. iPhone-on a levelet az alkalmazáson belül lehet kis méretre állítani.</string>
+    <string name="peekButtons">Az üzenetkártya gombjai</string>
+    <string name="peekButtonsDesc">Mi jelenik meg, ha nyomva tart egy üzenetet</string>
+    <string name="peekButtonsIntro">A kártya akkor jelenik meg, ha a listában nyomva tart egy üzenetet. Alatta legfeljebb öt gomb van, a többi a „Továbbiak” alatt. A sorrendet a sor végén lévő fogantyú húzásával módosíthatja. Az üzenetre nem vonatkozó gomb kimarad: a csak Önnek küldött üzenetnél a „Válasz mindenkinek” „Válasz” lesz.</string>
+    <string name="peekButtonsRow">A kártya alatt (legfeljebb 5)</string>
+    <string name="peekButtonsMore">A „Továbbiak” alatt</string>
+    <string name="peekButtonsAdd">Gomb hozzáadása</string>
+    <string name="peekButtonsFull">Már öt gomb van – vegyen ki egyet, hogy másikat adhasson hozzá</string>
+    <string name="peekButtonsRemove">Eltávolítás a kártya alól</string>
+    <string name="peekButtonsReset">Alapértelmezés visszaállítása</string>
+    <string name="peekButtonsCustomize">Gombok testreszabása</string>
+    <string name="peekButtonsRead">Olvasott / olvasatlan</string>
+    <string name="faq_mail_16_q">Hogyan szabhatom testre az üzenet nyomva tartásakor megjelenő gombokat?</string>
+    <string name="faq_mail_16_a">Beállítások → Levéllista → „Az üzenetkártya gombjai”, vagy „Gombok testreszabása” a kártyán kinyitott „Továbbiak” alján. A kártya alatt legfeljebb öt gomb van: vegye ki a feleslegeseket, adja hozzá a sajátjait, és húzza őket kényelmes sorrendbe. A „Továbbiak” alatt kapcsolja ki, amit nem használ, például a „Takarítás” vagy az „Ogneliss-archívumba” gombot. A kártya alatti gombok a „Továbbiak” alatt nem ismétlődnek. Az „Alapértelmezés visszaállítása” visszahozza a szokásos készletet.</string>
 </resources>

@@ -95,6 +95,8 @@ const _entries = <_Entry>[
   _Entry('readingPane', 'mailListSettings', AppIcons.vertical_split, '/settings/mail'),
   _Entry('swipeSettings', 'mailListSettings', AppIcons.swipe, '/settings/swipes'),
   _Entry('swipeInTriage', 'swipeSettings', AppIcons.swipe, '/settings/swipes'),
+  // Кнопки карточки письма по удержанию (12.12.2026).
+  _Entry('peekButtons', 'mailListSettings', AppIcons.view_module, '/settings/peek-buttons'),
   // ── Открытое письмо ──
   _Entry('mailOpenSettings', 'sectionMail', AppIcons.mark_email_read, '/settings/mail/open'),
   _Entry('quickReplyBar', 'mailOpenSettings', AppIcons.quickreply, '/settings/mail/open'),

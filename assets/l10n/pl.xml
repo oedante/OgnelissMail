@@ -4650,4 +4650,17 @@
     <string name="composeWindowDescAndroid">Nowe wiadomości, odpowiedzi i przekazania otwierają się w osobnym oknie: widać je w ostatnich aplikacjach, można je ustawić obok listy lub otworzyć w wyskakującym oknie. „Wstecz” i strzałka w dół chowają okno za listę – przycisk „Utwórz” prowadzi z powrotem do wiadomości.</string>
     <string name="faq_drafts_13_q">Czy mogę pisać wiadomość w osobnym oknie?</string>
     <string name="faq_drafts_13_a">Tak. Na Androidzie nowe wiadomości, odpowiedzi i przekazania otwierają się w osobnym oknie: widać je w ostatnich aplikacjach, można je ustawić obok listy na podzielonym ekranie lub otworzyć w wyskakującym oknie. „Wstecz” i strzałka w dół chowają okno za listę, a wiadomość zapisuje się w Wersjach roboczych. Wrócisz do niej przyciskiem „Utwórz”, przyciskiem „Wróć do wiadomości” albo przez ostatnie aplikacje. Domyślnie jest to włączone; wyłączysz to w „Ustawienia → Poczta → Otwarta wiadomość → Wiadomości w osobnym oknie”. Na Windowsie i Macu włączysz to w „Ustawienia → Poczta → Pisanie i podpisy → Wiadomości w osobnym oknie”. Na iPhonie wiadomość można zwinąć w aplikacji.</string>
+    <string name="peekButtons">Przyciski karty wiadomości</string>
+    <string name="peekButtonsDesc">Co widać po przytrzymaniu wiadomości</string>
+    <string name="peekButtonsIntro">Karta pojawia się po przytrzymaniu wiadomości na liście. Pod nią jest do pięciu przycisków, reszta – w „Więcej”. Kolejność zmienisz, przeciągając za uchwyt na końcu wiersza. Przycisk, który nie pasuje do wiadomości, jest pomijany: w wiadomości tylko do ciebie „Odpowiedz wszystkim” zmienia się w „Odpowiedz”.</string>
+    <string name="peekButtonsRow">Pod kartą (do 5)</string>
+    <string name="peekButtonsMore">W „Więcej”</string>
+    <string name="peekButtonsAdd">Dodaj przycisk</string>
+    <string name="peekButtonsFull">Jest już pięć przycisków – usuń jeden, aby dodać inny</string>
+    <string name="peekButtonsRemove">Usuń spod karty</string>
+    <string name="peekButtonsReset">Przywróć domyślne</string>
+    <string name="peekButtonsCustomize">Dostosuj przyciski</string>
+    <string name="peekButtonsRead">Przeczytane / nieprzeczytane</string>
+    <string name="faq_mail_16_q">Jak dostosować przyciski, które pojawiają się po przytrzymaniu wiadomości?</string>
+    <string name="faq_mail_16_a">Ustawienia → Lista wiadomości → „Przyciski karty wiadomości” lub „Dostosuj przyciski” na dole rozwiniętego „Więcej” na samej karcie. Pod kartą jest do pięciu przycisków: usuń zbędne, dodaj własne i przeciągnij je w wygodnej kolejności. W „Więcej” wyłącz to, czego nie używasz, np. „Porządkuj” lub „Do archiwum Ogneliss”. Przyciski spod karty nie powtarzają się w „Więcej”. „Przywróć domyślne” przywraca standardowy zestaw.</string>
 </resources>

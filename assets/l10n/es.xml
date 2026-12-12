@@ -4596,4 +4596,17 @@
     <string name="composeWindowDescAndroid">Los mensajes nuevos, las respuestas y los reenvíos se abren en una ventana aparte: aparece en Recientes y puedes ponerla junto a la lista o abrirla como ventana emergente. «Atrás» y la flecha hacia abajo la dejan detrás de la lista; el botón «Redactar» te devuelve al mensaje.</string>
     <string name="faq_drafts_13_q">¿Puedo escribir un mensaje en una ventana aparte?</string>
     <string name="faq_drafts_13_a">Sí. En Android, los mensajes nuevos, las respuestas y los reenvíos se abren en una ventana aparte: aparece en Recientes y puedes ponerla junto a la lista en pantalla dividida o abrirla como ventana emergente. «Atrás» y la flecha hacia abajo la dejan detrás de la lista, y el mensaje se guarda en Borradores. Para volver a él, usa el botón «Redactar», el botón «Volver al mensaje» o Recientes. Está activado de forma predeterminada; puedes desactivarlo en «Ajustes → Correo → Correo abierto → Correos en una ventana aparte». En Windows y Mac, actívalo en «Ajustes → Correo → Redacción y firmas → Correos en una ventana aparte». En iPhone puedes minimizar un mensaje dentro de la app.</string>
+    <string name="peekButtons">Botones de la tarjeta del mensaje</string>
+    <string name="peekButtonsDesc">Lo que ve al mantener pulsado un mensaje</string>
+    <string name="peekButtonsIntro">La tarjeta aparece al mantener pulsado un mensaje en la lista. Debajo hay hasta cinco botones; el resto está en «Más». Arrastre el asa al final de la fila para cambiar el orden. Si un botón no corresponde al mensaje, se omite: en un mensaje enviado solo a usted, «Responder a todos» se convierte en «Responder».</string>
+    <string name="peekButtonsRow">Debajo de la tarjeta (hasta 5)</string>
+    <string name="peekButtonsMore">En «Más»</string>
+    <string name="peekButtonsAdd">Añadir botón</string>
+    <string name="peekButtonsFull">Ya hay cinco botones: quite uno para añadir otro</string>
+    <string name="peekButtonsRemove">Quitar de debajo de la tarjeta</string>
+    <string name="peekButtonsReset">Restablecer</string>
+    <string name="peekButtonsCustomize">Personalizar botones</string>
+    <string name="peekButtonsRead">Leído / no leído</string>
+    <string name="faq_mail_16_q">¿Cómo personalizo los botones que aparecen al mantener pulsado un mensaje?</string>
+    <string name="faq_mail_16_a">Ajustes → Lista de correos → «Botones de la tarjeta del mensaje», o «Personalizar botones» al final de «Más» desplegado en la propia tarjeta. Debajo de la tarjeta hay hasta cinco botones: quite los que no necesite, añada los suyos y arrástrelos en el orden que prefiera. En «Más», desactive lo que no use, por ejemplo «Limpiar» o «Al archivo de Ogneliss». Los botones de debajo de la tarjeta no se repiten en «Más». «Restablecer» devuelve el conjunto estándar.</string>
 </resources>

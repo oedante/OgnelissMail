@@ -4596,4 +4596,17 @@
     <string name="composeWindowDescAndroid">Nieuwe berichten, antwoorden en doorgestuurde berichten openen in een apart venster: het staat bij Recente apps en je kunt het naast de lijst zetten of als pop-upvenster openen. ‘Terug’ en de pijl omlaag zetten het venster achter de lijst; met ‘Opstellen’ ga je terug naar het bericht.</string>
     <string name="faq_drafts_13_q">Kan ik een bericht in een apart venster schrijven?</string>
     <string name="faq_drafts_13_a">Ja. Op Android openen nieuwe berichten, antwoorden en doorgestuurde berichten in een apart venster: het staat bij Recente apps en je kunt het met een gesplitst scherm naast de lijst zetten of als pop-upvenster openen. ‘Terug’ en de pijl omlaag zetten het venster achter de lijst en het bericht wordt opgeslagen in Concepten. Terug naar het bericht ga je met ‘Opstellen’, met ‘Terug naar het bericht’ of via Recente apps. Dit staat standaard aan; uitzetten kan bij ‘Instellingen → E-mail → Geopende e-mail → E-mails in een apart venster’. Op Windows en Mac zet je het aan bij ‘Instellingen → E-mail → Opstellen en handtekeningen → E-mails in een apart venster’. Op de iPhone kun je een bericht in de app minimaliseren.</string>
+    <string name="peekButtons">Knoppen van de berichtkaart</string>
+    <string name="peekButtonsDesc">Wat u ziet als u een bericht ingedrukt houdt</string>
+    <string name="peekButtonsIntro">De kaart verschijnt als u een bericht in de lijst ingedrukt houdt. Eronder staan maximaal vijf knoppen, de rest staat onder ‘Meer’. Sleep de greep aan het eind van de rij om de volgorde te wijzigen. Een knop die niet bij het bericht past, wordt overgeslagen: bij een bericht alleen aan u wordt ‘Allen beantwoorden’ ‘Beantwoorden’.</string>
+    <string name="peekButtonsRow">Onder de kaart (max. 5)</string>
+    <string name="peekButtonsMore">Onder ‘Meer’</string>
+    <string name="peekButtonsAdd">Knop toevoegen</string>
+    <string name="peekButtonsFull">Al vijf knoppen – verwijder er een om een andere toe te voegen</string>
+    <string name="peekButtonsRemove">Onder de kaart verwijderen</string>
+    <string name="peekButtonsReset">Standaard herstellen</string>
+    <string name="peekButtonsCustomize">Knoppen aanpassen</string>
+    <string name="peekButtonsRead">Gelezen / ongelezen</string>
+    <string name="faq_mail_16_q">Hoe pas ik de knoppen aan die verschijnen als ik een bericht ingedrukt houd?</string>
+    <string name="faq_mail_16_a">Instellingen → E-maillijst → ‘Knoppen van de berichtkaart’, of ‘Knoppen aanpassen’ onderaan het uitgeklapte ‘Meer’ op de kaart zelf. Onder de kaart staan maximaal vijf knoppen: verwijder wat u niet nodig hebt, voeg eigen knoppen toe en sleep ze in een handige volgorde. Zet onder ‘Meer’ uit wat u niet gebruikt, zoals ‘Opruimen’ of ‘Naar Ogneliss-archief’. Knoppen onder de kaart worden onder ‘Meer’ niet herhaald. ‘Standaard herstellen’ zet de standaardset terug.</string>
 </resources>

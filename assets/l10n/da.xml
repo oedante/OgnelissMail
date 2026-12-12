@@ -4596,4 +4596,17 @@
     <string name="composeWindowDescAndroid">Nye mails, svar og videresendelser åbner i et separat vindue: det vises under Seneste apps, og du kan placere det ved siden af listen eller åbne det som pop op-vindue. »Tilbage« og pilen ned lægger vinduet bag listen – knappen »Skriv« fører dig tilbage til mailen.</string>
     <string name="faq_drafts_13_q">Kan jeg skrive en mail i et separat vindue?</string>
     <string name="faq_drafts_13_a">Ja. På Android åbner nye mails, svar og videresendelser i et separat vindue: det vises under Seneste apps, og du kan placere det ved siden af listen med delt skærm eller åbne det som pop op-vindue. »Tilbage« og pilen ned lægger vinduet bag listen, og mailen gemmes i Kladder. Du kommer tilbage til den med »Skriv«, med »Tilbage til mailen« eller via Seneste apps. Det er slået til som standard og kan slås fra under »Indstillinger → Mail → Åben e-mail → Mails i et separat vindue«. På Windows og Mac slår du det til under »Indstillinger → Mail → Skrivning og signaturer → Mails i et separat vindue«. På iPhone kan du minimere en mail i appen.</string>
+    <string name="peekButtons">Knapper på beskedkortet</string>
+    <string name="peekButtonsDesc">Det, du ser, når du holder en besked nede</string>
+    <string name="peekButtonsIntro">Kortet vises, når du holder en besked i listen nede. Under det er op til fem knapper; resten ligger under »Mere«. Træk i håndtaget for enden af rækken for at ændre rækkefølgen. En knap, der ikke passer til beskeden, springes over: i en besked kun til dig bliver »Svar til alle« til »Svar«.</string>
+    <string name="peekButtonsRow">Under kortet (op til 5)</string>
+    <string name="peekButtonsMore">Under »Mere«</string>
+    <string name="peekButtonsAdd">Tilføj knap</string>
+    <string name="peekButtonsFull">Der er allerede fem knapper – fjern én for at tilføje en anden</string>
+    <string name="peekButtonsRemove">Fjern under kortet</string>
+    <string name="peekButtonsReset">Gendan standard</string>
+    <string name="peekButtonsCustomize">Tilpas knapper</string>
+    <string name="peekButtonsRead">Læst / ulæst</string>
+    <string name="faq_mail_16_q">Hvordan tilpasser jeg knapperne, der vises, når jeg holder en besked nede?</string>
+    <string name="faq_mail_16_a">Indstillinger → Mailliste → »Knapper på beskedkortet« eller »Tilpas knapper« nederst i den udfoldede »Mere« på selve kortet. Under kortet er op til fem knapper: fjern dem, du ikke bruger, tilføj dine egne, og træk dem i den rækkefølge, der passer dig. Under »Mere« slår du det fra, du ikke bruger, fx »Oprydning« eller »Til Ogneliss-arkiv«. Knapper under kortet gentages ikke under »Mere«. »Gendan standard« giver standardsættet tilbage.</string>
 </resources>

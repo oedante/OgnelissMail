@@ -289,6 +289,15 @@ class MailSettingsScreen extends ConsumerWidget {
               subtitle: l10n.tr('swipeHint'),
               onTap: () => context.push('/settings/swipes'),
             ),
+            // Кнопки карточки по удержанию письма (12.12.2026, просьба
+            // пользователей: порядок и ненужное скрыть).
+            SettingsItem(
+              key: const ValueKey('mail_list_peek_buttons'),
+              icon: AppIcons.view_module,
+              title: l10n.tr('peekButtons'),
+              subtitle: l10n.tr('peekButtonsDesc'),
+              onTap: () => context.push('/settings/peek-buttons'),
+            ),
           ]),
           // Иконки организаций (2.6.1, одна настройка вместо «Логотипов
           // BIMI»): сохранённые логотипы и значки, BIMI, значок сайта

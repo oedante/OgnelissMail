@@ -4569,4 +4569,17 @@
     <string name="composeWindowDescAndroid">Email baru, balasan, dan penerusan terbuka di jendela terpisah: jendela itu muncul di Aplikasi terbaru, dan bisa diletakkan di samping daftar atau dibuka sebagai jendela pop-up. “Kembali” dan panah bawah menaruh jendela di belakang daftar; tombol “Tulis” membawa Anda kembali ke email.</string>
     <string name="faq_drafts_13_q">Bisakah saya menulis email di jendela terpisah?</string>
     <string name="faq_drafts_13_a">Bisa. Di Android, email baru, balasan, dan penerusan terbuka di jendela terpisah: jendela itu muncul di Aplikasi terbaru, dan bisa diletakkan di samping daftar dengan layar terpisah atau dibuka sebagai jendela pop-up. “Kembali” dan panah bawah menaruh jendela di belakang daftar, dan email tersimpan di Draf. Untuk kembali, gunakan tombol “Tulis”, tombol “Kembali ke email”, atau Aplikasi terbaru. Fitur ini aktif secara default; untuk menonaktifkannya: “Pengaturan → Email → Email yang dibuka → Email di jendela terpisah”. Di Windows dan Mac, aktifkan di “Pengaturan → Email → Menulis dan tanda tangan → Email di jendela terpisah”. Di iPhone, email bisa diperkecil di dalam aplikasi.</string>
+    <string name="peekButtons">Tombol kartu pesan</string>
+    <string name="peekButtonsDesc">Yang tampil saat Anda menahan pesan</string>
+    <string name="peekButtonsIntro">Kartu muncul saat Anda menahan pesan di daftar. Di bawahnya ada hingga lima tombol; sisanya ada di «Lainnya». Seret pegangan di ujung baris untuk mengubah urutan. Tombol yang tidak berlaku untuk pesan dilewati: pada pesan yang hanya dikirim kepada Anda, «Balas semua» menjadi «Balas».</string>
+    <string name="peekButtonsRow">Di bawah kartu (hingga 5)</string>
+    <string name="peekButtonsMore">Di «Lainnya»</string>
+    <string name="peekButtonsAdd">Tambah tombol</string>
+    <string name="peekButtonsFull">Sudah ada lima tombol — hapus satu untuk menambah yang lain</string>
+    <string name="peekButtonsRemove">Hapus dari bawah kartu</string>
+    <string name="peekButtonsReset">Kembalikan ke bawaan</string>
+    <string name="peekButtonsCustomize">Atur tombol</string>
+    <string name="peekButtonsRead">Dibaca / belum dibaca</string>
+    <string name="faq_mail_16_q">Bagaimana mengatur tombol yang muncul saat saya menahan pesan?</string>
+    <string name="faq_mail_16_a">Pengaturan → Daftar email → «Tombol kartu pesan», atau «Atur tombol» di bagian bawah «Lainnya» yang terbuka di kartu itu sendiri. Di bawah kartu ada hingga lima tombol: hapus yang tidak perlu, tambahkan milik Anda, dan seret ke urutan yang nyaman. Di «Lainnya», matikan yang tidak Anda pakai, misalnya «Pembersihan» atau «Ke arsip Ogneliss». Tombol di bawah kartu tidak diulang di «Lainnya». «Kembalikan ke bawaan» memulihkan set standar.</string>
 </resources>

@@ -4596,4 +4596,17 @@
     <string name="composeWindowDescAndroid">Nya mejl, svar och vidarebefordringar öppnas i ett eget fönster: det syns under Senaste appar, och du kan placera det bredvid listan eller öppna det som popup-fönster. ”Tillbaka” och nedåtpilen lägger fönstret bakom listan – med ”Skriv” kommer du tillbaka till meddelandet.</string>
     <string name="faq_drafts_13_q">Kan jag skriva ett mejl i ett eget fönster?</string>
     <string name="faq_drafts_13_a">Ja. På Android öppnas nya mejl, svar och vidarebefordringar i ett eget fönster: det syns under Senaste appar, och du kan placera det bredvid listan med delad skärm eller öppna det som popup-fönster. ”Tillbaka” och nedåtpilen lägger fönstret bakom listan, och meddelandet sparas i Utkast. Du kommer tillbaka till det med ”Skriv”, med ”Tillbaka till meddelandet” eller via Senaste appar. Det är på som standard och kan stängas av under ”Inställningar → E-post → Öppnat mejl → Mejl i eget fönster”. På Windows och Mac slår du på det under ”Inställningar → E-post → Skriva och signaturer → Mejl i eget fönster”. På iPhone kan du minimera ett meddelande i appen.</string>
+    <string name="peekButtons">Knappar på meddelandekortet</string>
+    <string name="peekButtonsDesc">Det du ser när du håller ned ett meddelande</string>
+    <string name="peekButtonsIntro">Kortet visas när du håller ned ett meddelande i listan. Under det finns upp till fem knappar, resten ligger under ”Mer”. Dra i handtaget i slutet av raden för att ändra ordningen. En knapp som inte passar meddelandet hoppas över: i ett meddelande bara till dig blir ”Svara alla” ”Svara”.</string>
+    <string name="peekButtonsRow">Under kortet (upp till 5)</string>
+    <string name="peekButtonsMore">Under ”Mer”</string>
+    <string name="peekButtonsAdd">Lägg till knapp</string>
+    <string name="peekButtonsFull">Redan fem knappar – ta bort en för att lägga till en annan</string>
+    <string name="peekButtonsRemove">Ta bort under kortet</string>
+    <string name="peekButtonsReset">Återställ standard</string>
+    <string name="peekButtonsCustomize">Anpassa knappar</string>
+    <string name="peekButtonsRead">Läst / oläst</string>
+    <string name="faq_mail_16_q">Hur anpassar jag knapparna som visas när jag håller ned ett meddelande?</string>
+    <string name="faq_mail_16_a">Inställningar → Mejllista → ”Knappar på meddelandekortet”, eller ”Anpassa knappar” längst ned i det utfällda ”Mer” på själva kortet. Under kortet finns upp till fem knappar: ta bort de du inte behöver, lägg till egna och dra dem i den ordning du vill. Under ”Mer” stänger du av det du inte använder, till exempel ”Rensa” eller ”Till Ogneliss-arkiv”. Knappar under kortet upprepas inte under ”Mer”. ”Återställ standard” ger tillbaka standarduppsättningen.</string>
 </resources>

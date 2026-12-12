@@ -61,6 +61,7 @@ import '../../features/settings/screens/automation_screen.dart';
 import '../../features/settings/screens/about_screen.dart';
 import '../../features/help/faq_screen.dart';
 import '../../features/settings/screens/swipe_settings_screen.dart';
+import '../../features/settings/screens/peek_buttons_screen.dart';
 import '../../features/settings/screens/account_groups_screen.dart';
 import '../../features/auth/screens/shared_mailbox_screen.dart';
 import '../../features/settings/screens/general_settings_screen.dart';
@@ -469,6 +470,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           name: 'faq',
           pageBuilder: (_, state) => settingsRoutePage(state, FaqScreen(section: state.uri.queryParameters['section']))),
       GoRoute(path: '/settings/swipes', name: 'swipe-settings', pageBuilder: (_, st) => settingsRoutePage(st, const SwipeSettingsScreen())),
+      // Кнопки карточки письма по удержанию (12.12.2026).
+      GoRoute(path: '/settings/peek-buttons', name: 'peek-buttons-settings', pageBuilder: (_, st) => settingsRoutePage(st, const PeekButtonsScreen())),
       GoRoute(path: '/settings/groups', name: 'account-groups', pageBuilder: (_, st) => settingsRoutePage(st, const AccountGroupsScreen())),
       GoRoute(path: '/settings/shared-mailbox', name: 'shared-mailbox', pageBuilder: (_, state) => settingsRoutePage(state, SharedMailboxScreen(parentId: state.uri.queryParameters['parent']))),
     ],

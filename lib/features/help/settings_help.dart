@@ -48,6 +48,7 @@ const Map<String, List<String>> settingsFaq = {
   // Почта: лента, письмо, написание.
   'quickReplyBar': ['mail_1'],
   'mailBarOrder': ['mail_2'],
+  'peekButtons': ['mail_16'],
   'mailSwipePager': ['mail_7'],
   'threading': ['conv_1'],
   'readingPane': ['mail_14'],

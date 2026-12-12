@@ -4596,4 +4596,17 @@
     <string name="composeWindowDescAndroid">New messages, replies and forwards open in a separate window: it shows up in Recents, and you can put it next to the list or open it as a pop-up window. Back and the down arrow tuck the window behind the list; the Compose button takes you back to the message.</string>
     <string name="faq_drafts_13_q">Can I write a message in a separate window?</string>
     <string name="faq_drafts_13_a">Yes. On Android, new messages, replies and forwards open in a separate window: it shows up in Recents, and you can put it next to the list in split screen or open it as a pop-up window. Back and the down arrow tuck the window behind the list, and the message is saved in Drafts. To return to it, use the Compose button, the “Back to your message” button or Recents. This is on by default; you can turn it off in Settings → Mail → Open email → Emails in a separate window. On Windows and Mac, turn it on in Settings → Mail → Writing and signatures → Emails in a separate window. On iPhone you can minimize a message inside the app.</string>
+    <string name="peekButtons">Message card buttons</string>
+    <string name="peekButtonsDesc">What you see when you press and hold a message</string>
+    <string name="peekButtonsIntro">The card appears when you press and hold a message in the list. Up to five buttons sit below it; everything else is under More. Drag the handle at the end of a row to change the order. A button that doesn’t apply to a message is skipped: in a message sent only to you, Reply All becomes Reply.</string>
+    <string name="peekButtonsRow">Below the card (up to 5)</string>
+    <string name="peekButtonsMore">Under More</string>
+    <string name="peekButtonsAdd">Add button</string>
+    <string name="peekButtonsFull">Already five buttons — remove one to add another</string>
+    <string name="peekButtonsRemove">Remove from below the card</string>
+    <string name="peekButtonsReset">Restore defaults</string>
+    <string name="peekButtonsCustomize">Customize buttons</string>
+    <string name="peekButtonsRead">Read / unread</string>
+    <string name="faq_mail_16_q">How do I customize the buttons that appear when I press and hold a message?</string>
+    <string name="faq_mail_16_a">Settings → Email list → Message card buttons, or Customize buttons at the bottom of the expanded More in the card itself. Up to five buttons sit below the card: remove the ones you don’t need, add your own and drag them into a handy order. Under More, turn off what you don’t use, such as Sweep or To Ogneliss archive. Buttons below the card aren’t repeated under More. Restore defaults brings back the standard set.</string>
 </resources>

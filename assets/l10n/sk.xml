@@ -4629,4 +4629,17 @@
     <string name="composeWindowDescAndroid">Nové správy, odpovede a preposlania sa otvárajú v samostatnom okne: je vidieť v nedávnych aplikáciách, môžete ho umiestniť vedľa zoznamu alebo otvoriť ako vyskakovacie okno. „Späť“ a šípka nadol schovajú okno za zoznam – tlačidlom „Napísať“ sa k správe vrátite.</string>
     <string name="faq_drafts_13_q">Môžem písať správu v samostatnom okne?</string>
     <string name="faq_drafts_13_a">Áno. Na Androide sa nové správy, odpovede a preposlania otvárajú v samostatnom okne: je vidieť v nedávnych aplikáciách, môžete ho umiestniť vedľa zoznamu na rozdelenej obrazovke alebo otvoriť ako vyskakovacie okno. „Späť“ a šípka nadol schovajú okno za zoznam a správa sa uloží do Konceptov. Vrátite sa k nej tlačidlom „Napísať“, tlačidlom „Späť k správe“ alebo cez nedávne aplikácie. V predvolenom nastavení je to zapnuté, vypnúť to môžete v „Nastavenia → Pošta → Otvorený e-mail → E-maily v samostatnom okne“. Na Windows a Macu to zapnete v „Nastavenia → Pošta → Písanie a podpisy → E-maily v samostatnom okne“. Na iPhone môžete správu minimalizovať v aplikácii.</string>
+    <string name="peekButtons">Tlačidlá karty správy</string>
+    <string name="peekButtonsDesc">Čo uvidíte po podržaní správy</string>
+    <string name="peekButtonsIntro">Karta sa zobrazí, keď v zozname podržíte správu. Pod ňou je až päť tlačidiel, ostatné je v „Viac“. Poradie zmeníte potiahnutím za úchyt na konci riadka. Tlačidlo, ktoré sa k správe nehodí, sa vynechá: pri správe len pre vás sa z „Odpovedať všetkým“ stane „Odpovedať“.</string>
+    <string name="peekButtonsRow">Pod kartou (až 5)</string>
+    <string name="peekButtonsMore">V „Viac“</string>
+    <string name="peekButtonsAdd">Pridať tlačidlo</string>
+    <string name="peekButtonsFull">Už je päť tlačidiel – jedno odoberte, aby ste mohli pridať iné</string>
+    <string name="peekButtonsRemove">Odobrať spod karty</string>
+    <string name="peekButtonsReset">Obnoviť predvolené</string>
+    <string name="peekButtonsCustomize">Upraviť tlačidlá</string>
+    <string name="peekButtonsRead">Prečítané / neprečítané</string>
+    <string name="faq_mail_16_q">Ako upraviť tlačidlá, ktoré sa zobrazia po podržaní správy?</string>
+    <string name="faq_mail_16_a">Nastavenia → Zoznam e-mailov → „Tlačidlá karty správy“, alebo „Upraviť tlačidlá“ dole v rozbalenom „Viac“ priamo na karte. Pod kartou je až päť tlačidiel: odoberte nepotrebné, pridajte vlastné a potiahnite ich do pohodlného poradia. Vo „Viac“ vypnite, čo nepoužívate, napríklad „Vyčistiť“ alebo „Do archívu Ogneliss“. Tlačidlá pod kartou sa vo „Viac“ neopakujú. „Obnoviť predvolené“ vráti bežnú sadu.</string>
 </resources>

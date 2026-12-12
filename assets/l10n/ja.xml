@@ -4569,4 +4569,17 @@
     <string name="composeWindowDescAndroid">新規メール、返信、転送が別ウィンドウで開きます。ウィンドウは最近のアプリに表示され、一覧の横に並べたりポップアップウィンドウで開いたりできます。「戻る」と下向き矢印でウィンドウを一覧の後ろに移し、「作成」ボタンでメールに戻れます。</string>
     <string name="faq_drafts_13_q">メールを別ウィンドウで書けますか？</string>
     <string name="faq_drafts_13_a">はい。Android では新規メール、返信、転送が別ウィンドウで開きます。ウィンドウは最近のアプリに表示され、分割画面で一覧の横に並べたり、ポップアップウィンドウで開いたりできます。「戻る」と下向き矢印でウィンドウは一覧の後ろに移り、メールは下書きに保存されます。戻るには「作成」ボタン、「メールに戻る」ボタン、または最近のアプリを使います。既定でオンになっています。オフにするには「設定 → メール → 開いたメール → メールを別ウィンドウで作成」をオフにします。Windows と Mac では「設定 → メール → 作成と署名 → メールを別ウィンドウで作成」をオンにします。iPhone ではアプリ内でメールを最小化できます。</string>
+    <string name="peekButtons">メールカードのボタン</string>
+    <string name="peekButtonsDesc">メールを長押ししたときに表示されるもの</string>
+    <string name="peekButtonsIntro">一覧でメールを長押しするとカードが表示されます。カードの下には最大 5 個のボタンがあり、それ以外は「その他」にあります。行の端のハンドルをドラッグすると順序を変えられます。メールに当てはまらないボタンは表示されません。自分だけに届いたメールでは「全員に返信」が「返信」になります。</string>
+    <string name="peekButtonsRow">カードの下（最大 5 個）</string>
+    <string name="peekButtonsMore">「その他」</string>
+    <string name="peekButtonsAdd">ボタンを追加</string>
+    <string name="peekButtonsFull">すでに 5 個あります。別のボタンを追加するには 1 個外してください</string>
+    <string name="peekButtonsRemove">カードの下から外す</string>
+    <string name="peekButtonsReset">元に戻す</string>
+    <string name="peekButtonsCustomize">ボタンをカスタマイズ</string>
+    <string name="peekButtonsRead">既読 / 未読</string>
+    <string name="faq_mail_16_q">メールを長押ししたときのボタンを変更するには？</string>
+    <string name="faq_mail_16_a">設定 → メール一覧 →「メールカードのボタン」、またはカードで開いた「その他」の下にある「ボタンをカスタマイズ」。カードの下には最大 5 個のボタンを置けます。不要なものを外し、好きなものを追加して、使いやすい順にドラッグしてください。「その他」では、使わないもの（「クリーンアップ」や「Ogneliss アーカイブへ」など）をオフにできます。カードの下のボタンは「その他」に重ねて表示されません。「元に戻す」で標準のセットに戻ります。</string>
 </resources>

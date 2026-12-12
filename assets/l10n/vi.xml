@@ -4569,4 +4569,17 @@
     <string name="composeWindowDescAndroid">Thư mới, thư trả lời và thư chuyển tiếp mở trong cửa sổ riêng: cửa sổ hiện trong Ứng dụng gần đây, có thể đặt cạnh danh sách hoặc mở dạng cửa sổ bật lên. “Quay lại” và mũi tên xuống đưa cửa sổ ra sau danh sách; nút “Soạn thư” đưa bạn trở lại thư.</string>
     <string name="faq_drafts_13_q">Có thể soạn thư trong cửa sổ riêng không?</string>
     <string name="faq_drafts_13_a">Có. Trên Android, thư mới, thư trả lời và thư chuyển tiếp mở trong cửa sổ riêng: cửa sổ hiện trong Ứng dụng gần đây, có thể đặt cạnh danh sách khi chia đôi màn hình hoặc mở dạng cửa sổ bật lên. “Quay lại” và mũi tên xuống đưa cửa sổ ra sau danh sách, thư được lưu vào Thư nháp. Để quay lại thư, dùng nút “Soạn thư”, nút “Quay lại thư” hoặc Ứng dụng gần đây. Tính năng này bật sẵn theo mặc định; có thể tắt trong “Cài đặt → Thư → Thư đang mở → Email trong cửa sổ riêng”. Trên Windows và Mac, bật trong “Cài đặt → Thư → Soạn thư và chữ ký → Email trong cửa sổ riêng”. Trên iPhone, có thể thu nhỏ thư ngay trong ứng dụng.</string>
+    <string name="peekButtons">Nút trên thẻ thư</string>
+    <string name="peekButtonsDesc">Những gì hiện ra khi bạn nhấn giữ thư</string>
+    <string name="peekButtonsIntro">Thẻ hiện ra khi bạn nhấn giữ một thư trong danh sách. Bên dưới có tối đa năm nút, phần còn lại nằm trong «Thêm». Kéo ≡ để đổi thứ tự. Nút không phù hợp với thư sẽ bị bỏ qua: với thư chỉ gửi cho bạn, «Trả lời tất cả» thành «Trả lời».</string>
+    <string name="peekButtonsRow">Dưới thẻ (tối đa 5)</string>
+    <string name="peekButtonsMore">Trong «Thêm»</string>
+    <string name="peekButtonsAdd">Thêm nút</string>
+    <string name="peekButtonsFull">Đã có năm nút — bỏ một nút để thêm nút khác</string>
+    <string name="peekButtonsRemove">Bỏ khỏi dưới thẻ</string>
+    <string name="peekButtonsReset">Khôi phục mặc định</string>
+    <string name="peekButtonsCustomize">Tùy chỉnh nút</string>
+    <string name="peekButtonsRead">Đã đọc / chưa đọc</string>
+    <string name="faq_mail_16_q">Làm sao tùy chỉnh các nút hiện ra khi nhấn giữ thư?</string>
+    <string name="faq_mail_16_a">Cài đặt → Danh sách thư → «Nút trên thẻ thư», hoặc «Tùy chỉnh nút» ở cuối phần «Thêm» đã mở trong chính thẻ. Dưới thẻ có tối đa năm nút: bỏ nút không cần, thêm nút của bạn và kéo theo thứ tự thuận tiện. Trong «Thêm», tắt những gì bạn không dùng, ví dụ «Dọn dẹp» hoặc «Vào lưu trữ Ogneliss». Các nút dưới thẻ không lặp lại trong «Thêm». «Khôi phục mặc định» đưa về bộ nút chuẩn.</string>
 </resources>

@@ -64,6 +64,8 @@ const faqSections = <FaqSection>[
     FaqItem('mail_13'),
     FaqItem('mail_14', route: '/settings/mail'),
     FaqItem('mail_15', route: '/settings/mail/translate'),
+    // Кнопки карточки письма по удержанию (12.12.2026).
+    FaqItem('mail_16', route: '/settings/peek-buttons'),
   ]),
   FaqSection(id: 'drafts', icon: AppIcons.drafts, items: [
     FaqItem('drafts_1'),

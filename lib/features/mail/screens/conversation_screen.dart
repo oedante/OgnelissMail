@@ -69,6 +69,7 @@ import '../providers/delivery_status_provider.dart' show deliveryTicksProvider, 
 import '../widgets/mail_find.dart';
 import '../widgets/quick_reply_bar.dart';
 import '../providers/drawer_prefs.dart' show convChatOrderProvider, quickReplyBarProvider;
+import '../providers/peek_buttons.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
 import '../../../services/notifications/account_notify_mode.dart' show ConversationNotify;
 import '../providers/conversation_mute.dart';
@@ -640,17 +641,24 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     }
   }
 
-  /// Карточка письма по удержанию (как в ленте, 1.6.30): Ответить всем
-  /// (или «Ответить», 1.6.46), Переслать, Прочитано, На контроль (или флаг),
-  /// Ещё…; касание карточки — открыть письмо.
+  /// Карточка письма по удержанию (как в ленте, 1.6.30): кнопки — те же,
+  /// что выбраны для ленты (12.12.2026, [peekButtonsProvider]); действий,
+  /// которых в беседе нет («От кого», «Чистка»…), здесь нет. Касание
+  /// карточки — открыть письмо.
   void _peek(BuildContext cardCtx, EmailModel e, AppLocalizations l10n) {
     unawaited(HapticFeedback.mediumImpact());
     final anchor = peekAnchorOf(cardCtx);
-    final control = ref.read(settingsProvider).mailControl;
     final own = {for (final a in ref.read(accountsProvider)) ...OwnAddresses.of(a)};
     final all = peekWantsReplyAll(e, own);
     final account = ref.read(accountsProvider).where((a) => a.id == e.accountId).firstOrNull;
     final invite = peekCanRespondInvite(account, e);
+    final buttons = ref.read(peekButtonsProvider);
+    // Приглашение (1.6.47): ответ прямо из карточки — и ответ письмом.
+    final cfg = invite ? PeekButtons(row: const [MailCardAction.replyAll], hidden: buttons.hidden) : buttons;
+    final layout = mailCardLayout(
+        cfg, (a, {required inRow, alsoInRow = false}) =>
+            _cardAction(e, a, l10n, inRow: inRow, alsoInRow: alsoInRow, all: all),
+        l10n);
     unawaited(showMailPeek(
       context,
       email: e,
@@ -660,94 +668,76 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       fetchFile: (a) => peekFetchFile(ref, account, e, a, l10n),
       openFile: (a, path) => peekOpenFile(context, e, a, path),
       actions: [
-        // Приглашение (1.6.47): ответ прямо из карточки.
         if (invite && account != null) ...peekInviteActions(context, ref, account, e, l10n),
-        PeekAction(
-          icon: all ? AppIcons.reply_all : AppIcons.reply,
-          label: l10n.tr(all ? 'replyAll' : 'reply'),
-          onTap: () => context.push('/compose?replyToId=${Uri.encodeQueryComponent(e.id)}'
-              '&accountId=${Uri.encodeQueryComponent(e.accountId)}${all ? '&replyAll=true' : ''}'),
-        ),
-        if (!invite) ...[
-          PeekAction(
-            icon: AppIcons.forward,
-            label: l10n.tr('forward'),
-            onTap: () => unawaited(_run(SwipeAction.forward, e, l10n)),
-          ),
-          PeekAction(
-            icon: e.isRead ? AppIcons.mark_email_unread : AppIcons.mark_email_read,
-            label: l10n.tr(e.isRead ? 'peekUnread' : 'peekRead'),
-            onTap: () => unawaited(_run(SwipeAction.markRead, e, l10n)),
-          ),
-          if (control)
-            PeekAction(
-              icon: AppIcons.task_alt,
-              filled: e.controlState != 0,
-              // На контроле — кнопка снимает (1.7.2: подпись не менялась).
-              label: l10n.tr(e.controlState == 0 ? 'peekControl' : 'peekControlOff'),
-              onTap: () => unawaited(_run(SwipeAction.control, e, l10n)),
-            )
-          else
-            PeekAction(
-              icon: AppIcons.flag,
-              filled: e.isFlagged,
-              label: l10n.tr('flag'),
-              onTap: () => unawaited(_run(SwipeAction.flag, e, l10n)),
-            ),
-        ],
+        ...layout.row,
       ],
       // «Ещё» — все действия по группам здесь же (1.6.49+95), вместо шторки.
       moreLabel: l10n.tr('peekMore'),
-      more: _moreGroups(e, l10n),
+      more: layout.more,
+      customizeLabel: l10n.tr('peekButtonsCustomize'),
+      onCustomize: () => context.push('/settings/peek-buttons'),
     ));
   }
 
-  /// Все действия с письмом беседы по группам.
-  List<PeekGroup> _moreGroups(EmailModel e, AppLocalizations l10n) {
-    final control = ref.read(settingsProvider).mailControl;
-    PeekAction act(SwipeAction a) {
-      final (icon, label, _) = _look(a, e, l10n);
+  /// Действие карточки письма беседы; null — в беседе его нет.
+  PeekAction? _cardAction(EmailModel e, MailCardAction a, AppLocalizations l10n,
+      {required bool inRow, bool alsoInRow = false, required bool all}) {
+    PeekAction act(SwipeAction s) {
+      final (icon, label, _) = _look(s, e, l10n);
       return PeekAction(
         icon: icon,
         label: label,
-        filled: (a == SwipeAction.flag && e.isFlagged) || (a == SwipeAction.control && e.controlState != 0),
-        color: a == SwipeAction.delete ? AppColors.errorText(context) : null,
-        onTap: () => unawaited(_run(a, e, l10n)),
+        filled: (s == SwipeAction.flag && e.isFlagged) || (s == SwipeAction.control && e.controlState != 0),
+        color: s == SwipeAction.delete ? AppColors.errorText(context) : null,
+        onTap: () => unawaited(_run(s, e, l10n)),
       );
     }
 
-    return [
-      PeekGroup(title: l10n.tr('peekGroupReply'), items: [
-        act(SwipeAction.reply),
-        PeekAction(
-          icon: AppIcons.reply_all,
-          label: l10n.tr('replyAll'),
-          onTap: () => context.push('/compose?replyToId=${Uri.encodeQueryComponent(e.id)}'
-              '&accountId=${Uri.encodeQueryComponent(e.accountId)}&replyAll=true'),
-        ),
-        // Ответ с файлами исходного письма (14.11.2026).
-        if (e.hasFiles)
-          PeekAction(
-            icon: AppIcons.attach_file,
-            label: l10n.tr('replyWithAttachments'),
-            onTap: () => context.push('/compose?replyToId=${Uri.encodeQueryComponent(e.id)}'
-                '&accountId=${Uri.encodeQueryComponent(e.accountId)}&withAttachments=true'),
-          ),
-        act(SwipeAction.forward),
-      ]),
-      PeekGroup(title: l10n.tr('peekGroupMark'), items: [
-        act(SwipeAction.markRead),
-        act(SwipeAction.flag),
-        act(SwipeAction.snooze),
-        if (control) act(SwipeAction.control),
-      ]),
-      PeekGroup(title: l10n.tr('peekGroupMove'), items: [
-        if (!(e.isDraft || e.folderId == 'drafts')) act(SwipeAction.moveTo),
-        act(SwipeAction.archive),
-        act(SwipeAction.moveToJunk),
-        act(SwipeAction.delete),
-      ]),
-    ];
+    final q = 'replyToId=${Uri.encodeQueryComponent(e.id)}&accountId=${Uri.encodeQueryComponent(e.accountId)}';
+    final draft = e.isDraft || e.folderId == 'drafts';
+    return switch (a) {
+      MailCardAction.reply =>
+        PeekAction(icon: AppIcons.reply, label: l10n.tr('reply'), onTap: () => context.push('/compose?$q')),
+      MailCardAction.replyAll => all
+          ? PeekAction(
+              icon: AppIcons.reply_all, label: l10n.tr('replyAll'), onTap: () => context.push('/compose?$q&replyAll=true'))
+          : null,
+      // Ответ с файлами исходного письма (14.11.2026).
+      MailCardAction.replyFiles => e.hasFiles
+          ? PeekAction(
+              icon: AppIcons.attach_file,
+              label: l10n.tr('replyWithAttachments'),
+              onTap: () => context.push('/compose?$q&withAttachments=true'))
+          : null,
+      MailCardAction.forward => act(SwipeAction.forward),
+      MailCardAction.read => inRow
+          ? PeekAction(
+              icon: e.isRead ? AppIcons.mark_email_unread : AppIcons.mark_email_read,
+              label: l10n.tr(e.isRead ? 'peekUnread' : 'peekRead'),
+              onTap: () => unawaited(_run(SwipeAction.markRead, e, l10n)),
+            )
+          : act(SwipeAction.markRead),
+      // Флаг в беседе — поставить и снять, без срока: «Срока флажка» здесь
+      // нет, и флаг под карточкой в «Ещё» не повторяется.
+      MailCardAction.flag => alsoInRow ? null : act(SwipeAction.flag),
+      MailCardAction.control => !ref.read(settingsProvider).mailControl
+          ? null
+          : inRow
+              ? PeekAction(
+                  icon: AppIcons.task_alt,
+                  filled: e.controlState != 0,
+                  // На контроле — кнопка снимает (1.7.2: подпись не менялась).
+                  label: l10n.tr(e.controlState == 0 ? 'peekControl' : 'peekControlOff'),
+                  onTap: () => unawaited(_run(SwipeAction.control, e, l10n)),
+                )
+              : act(SwipeAction.control),
+      MailCardAction.later => act(SwipeAction.snooze),
+      MailCardAction.move => draft ? null : act(SwipeAction.moveTo),
+      MailCardAction.archive => act(SwipeAction.archive),
+      MailCardAction.junk => act(SwipeAction.moveToJunk),
+      MailCardAction.delete => act(SwipeAction.delete),
+      _ => null,
+    };
   }
 
   /// «Без уведомлений» / «Включить уведомления» (1.8.13): новые письма

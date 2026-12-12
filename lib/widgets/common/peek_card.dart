@@ -71,7 +71,8 @@ class PeekGroup {
 /// [more] — все действия по группам: последней кнопкой ряда становится
 /// «Ещё» ([moreLabel]), нажатие разворачивает их под кнопками. [moreOpen] —
 /// группы развёрнуты сразу и без кнопки «Ещё» (1.8.8: «Ещё» в письме —
-/// эта же карточка, а не шторка снизу).
+/// эта же карточка, а не шторка снизу). [onCustomize] — строка
+/// [customizeLabel] под группами «Ещё» (12.12.2026: «Настроить кнопки»).
 Future<void> showPeekCard(
   BuildContext context, {
   required Rect? anchor,
@@ -81,6 +82,8 @@ Future<void> showPeekCard(
   List<PeekGroup> more = const [],
   String moreLabel = '…',
   bool moreOpen = false,
+  VoidCallback? onCustomize,
+  String? customizeLabel,
 }) {
   final reduce = MediaQuery.of(context).disableAnimations;
   return showGeneralDialog<void>(
@@ -96,7 +99,9 @@ Future<void> showPeekCard(
         onOpen: onOpen,
         more: more,
         moreLabel: moreLabel,
-        moreOpen: moreOpen),
+        moreOpen: moreOpen,
+        onCustomize: onCustomize,
+        customizeLabel: customizeLabel),
     transitionBuilder: (ctx, anim, _, child) => FadeTransition(
       opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
       child: child,
@@ -156,6 +161,8 @@ class _PeekOverlay extends StatefulWidget {
   final List<PeekGroup> more;
   final String moreLabel;
   final bool moreOpen;
+  final VoidCallback? onCustomize;
+  final String? customizeLabel;
 
   const _PeekOverlay({
     required this.anchor,
@@ -165,6 +172,8 @@ class _PeekOverlay extends StatefulWidget {
     this.more = const [],
     this.moreLabel = '…',
     this.moreOpen = false,
+    this.onCustomize,
+    this.customizeLabel,
   });
 
   @override
@@ -258,7 +267,10 @@ class _PeekOverlayState extends State<_PeekOverlay> {
                             ? Padding(
                                 key: _listKey,
                                 padding: const EdgeInsets.only(top: Space.s),
-                                child: _PeekMoreList(groups: widget.more),
+                                child: _PeekMoreList(
+                                    groups: widget.more,
+                                    customizeLabel: widget.customizeLabel,
+                                    onCustomize: widget.onCustomize),
                               )
                             : const SizedBox(width: double.infinity),
                       ),
@@ -281,7 +293,9 @@ class _PeekOverlayState extends State<_PeekOverlay> {
 /// не шесть строк.
 class _PeekMoreList extends StatelessWidget {
   final List<PeekGroup> groups;
-  const _PeekMoreList({required this.groups});
+  final VoidCallback? onCustomize;
+  final String? customizeLabel;
+  const _PeekMoreList({required this.groups, this.onCustomize, this.customizeLabel});
 
   @override
   Widget build(BuildContext context) {
@@ -297,7 +311,9 @@ class _PeekMoreList extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: Space.xs, horizontal: Space.xs),
         child: LayoutBuilder(builder: (context, c) {
-          final cols = (c.maxWidth / 76).floor().clamp(4, 6);
+          // Пять кнопок в ряду и на узком телефоне (12.12.2026: было четыре —
+          // «Ещё» письма занимало семь рядов и уводило карточку за экран).
+          final cols = (c.maxWidth / 64).floor().clamp(5, 6);
           final cell = c.maxWidth / cols;
           return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final (gi, g) in shown.indexed) ...[
@@ -311,6 +327,22 @@ class _PeekMoreList extends StatelessWidget {
               Wrap(children: [
                 for (final a in g.items) SizedBox(width: cell, child: _PeekGridButton(action: a)),
               ]),
+            ],
+            // «Настроить кнопки» (12.12.2026): какие кнопки под карточкой и
+            // что скрыть из «Ещё».
+            if (onCustomize != null && (customizeLabel ?? '').isNotEmpty) ...[
+              if (shown.isNotEmpty) const Divider(height: Space.s, indent: Space.m, endIndent: Space.m),
+              Align(
+                child: TextButton.icon(
+                  key: const ValueKey('peek_customize'),
+                  icon: const Icon(AppIcons.tune, size: 18),
+                  label: Text(customizeLabel!),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    onCustomize!();
+                  },
+                ),
+              ),
             ],
           ]);
         }),
@@ -512,7 +544,12 @@ class _PeekActionsRowState extends State<PeekActionsRow> implements HoldTarget {
                             ),
                           ),
                           const SizedBox(height: Space.xs),
-                          PeekLabel(a.label, style: theme.textTheme.labelSmall),
+                          // Поля по бокам (12.12.2026): подписи соседних
+                          // кнопок слипались — «ОтветитьПереслатьПрочитано».
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: PeekLabel(a.label, style: theme.textTheme.labelSmall),
+                          ),
                         ]),
                       ),
                     ),
@@ -975,7 +1012,34 @@ class PeekLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (text.trim().contains(RegExp(r'\s'))) {
-      return Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: style);
+      // Два слова и больше — в две строки; самое длинное слово не влезает в
+      // ширину — вся подпись мельче (12.12.2026: «Заблокироват / ь
+      // отправителя» в пять кнопок ряда).
+      return LayoutBuilder(builder: (context, c) {
+        var scaler = MediaQuery.textScalerOf(context);
+        final base = DefaultTextStyle.of(context).style.merge(style);
+        if (c.hasBoundedWidth) {
+          var widest = 0.0;
+          for (final w in text.trim().split(RegExp(r'\s+'))) {
+            final tp = TextPainter(
+                text: TextSpan(text: w, style: base),
+                textDirection: Directionality.of(context),
+                textScaler: scaler,
+                maxLines: 1)
+              ..layout();
+            widest = math.max(widest, tp.width);
+            tp.dispose();
+          }
+          if (widest > c.maxWidth && widest > 0) {
+            // С запасом в 4 %: округление ширины букв иначе снова переносит
+            // последнюю букву («Заблокироват / ь»).
+            final size = base.fontSize ?? 14;
+            scaler = TextScaler.linear(scaler.scale(size) / size * (c.maxWidth / widest) * 0.96);
+          }
+        }
+        return Text(text,
+            maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: style, textScaler: scaler);
+      });
     }
     return FittedBox(
       fit: BoxFit.scaleDown,

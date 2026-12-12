@@ -4596,4 +4596,17 @@
     <string name="composeWindowDescAndroid">Neue Nachrichten, Antworten und Weiterleitungen öffnen sich in einem eigenen Fenster: Es erscheint unter „Letzte Apps“, lässt sich neben die Liste stellen oder als Pop-up-Fenster öffnen. „Zurück“ und der Pfeil nach unten legen das Fenster hinter die Liste – mit „Verfassen“ kehren Sie zur Nachricht zurück.</string>
     <string name="faq_drafts_13_q">Kann ich eine Nachricht in einem eigenen Fenster schreiben?</string>
     <string name="faq_drafts_13_a">Ja. Auf Android öffnen sich neue Nachrichten, Antworten und Weiterleitungen in einem eigenen Fenster: Es erscheint unter „Letzte Apps“, lässt sich im geteilten Bildschirm neben die Liste stellen oder als Pop-up-Fenster öffnen. „Zurück“ und der Pfeil nach unten legen das Fenster hinter die Liste, die Nachricht wird in „Entwürfe“ gespeichert. Zurück kommen Sie mit „Verfassen“, mit „Zurück zur Nachricht“ oder über „Letzte Apps“. Das ist standardmäßig eingeschaltet und lässt sich unter „Einstellungen → E-Mail → Geöffnete E-Mail → E-Mails in eigenem Fenster“ ausschalten. Auf Windows und Mac schalten Sie es unter „Einstellungen → E-Mail → Verfassen und Signaturen → E-Mails in eigenem Fenster“ ein. Auf dem iPhone lässt sich eine Nachricht in der App minimieren.</string>
+    <string name="peekButtons">Schaltflächen der Nachrichtenkarte</string>
+    <string name="peekButtonsDesc">Was Sie sehen, wenn Sie eine Nachricht gedrückt halten</string>
+    <string name="peekButtonsIntro">Die Karte erscheint, wenn Sie eine Nachricht in der Liste gedrückt halten. Darunter stehen bis zu fünf Schaltflächen, alles andere unter „Mehr“. Die Reihenfolge ändern Sie durch Ziehen an ≡. Eine Schaltfläche, die zur Nachricht nicht passt, wird übersprungen: Bei einer Nachricht nur an Sie wird „Allen antworten“ zu „Antworten“.</string>
+    <string name="peekButtonsRow">Unter der Karte (bis zu 5)</string>
+    <string name="peekButtonsMore">Unter „Mehr“</string>
+    <string name="peekButtonsAdd">Schaltfläche hinzufügen</string>
+    <string name="peekButtonsFull">Bereits fünf Schaltflächen – entfernen Sie eine, um eine andere hinzuzufügen</string>
+    <string name="peekButtonsRemove">Unter der Karte entfernen</string>
+    <string name="peekButtonsReset">Standard wiederherstellen</string>
+    <string name="peekButtonsCustomize">Schaltflächen anpassen</string>
+    <string name="peekButtonsRead">Gelesen / ungelesen</string>
+    <string name="faq_mail_16_q">Wie passe ich die Schaltflächen an, die beim Gedrückthalten einer Nachricht erscheinen?</string>
+    <string name="faq_mail_16_a">Einstellungen → E-Mail-Liste → „Schaltflächen der Nachrichtenkarte“ oder „Schaltflächen anpassen“ unten im aufgeklappten „Mehr“ der Karte. Unter der Karte stehen bis zu fünf Schaltflächen: Entfernen Sie unnötige, fügen Sie eigene hinzu und ziehen Sie sie in eine bequeme Reihenfolge. Unter „Mehr“ schalten Sie ab, was Sie nicht nutzen, etwa „Bereinigen“ oder „Ins Ogneliss-Archiv“. Schaltflächen unter der Karte wiederholen sich in „Mehr“ nicht. „Standard wiederherstellen“ bringt die übliche Auswahl zurück.</string>
 </resources>

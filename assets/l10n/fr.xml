@@ -4602,4 +4602,17 @@
     <string name="composeWindowDescAndroid">Les nouveaux messages, réponses et transferts s’ouvrent dans une fenêtre séparée : elle apparaît dans les applications récentes, et vous pouvez la placer à côté de la liste ou l’ouvrir en fenêtre contextuelle. « Retour » et la flèche vers le bas la placent derrière la liste ; le bouton « Nouveau message » vous ramène au message.</string>
     <string name="faq_drafts_13_q">Puis-je écrire un message dans une fenêtre séparée ?</string>
     <string name="faq_drafts_13_a">Oui. Sur Android, les nouveaux messages, réponses et transferts s’ouvrent dans une fenêtre séparée : elle apparaît dans les applications récentes, et vous pouvez la placer à côté de la liste en écran partagé ou l’ouvrir en fenêtre contextuelle. « Retour » et la flèche vers le bas la placent derrière la liste, et le message est enregistré dans Brouillons. Pour le reprendre : bouton « Nouveau message », bouton « Revenir au message » ou applications récentes. C’est activé par défaut ; vous pouvez le désactiver dans « Paramètres → Courrier → E-mail ouvert → E-mails dans une fenêtre séparée ». Sur Windows et Mac, activez-le dans « Paramètres → Courrier → Rédaction et signatures → E-mails dans une fenêtre séparée ». Sur iPhone, vous pouvez réduire un message dans l’app.</string>
+    <string name="peekButtons">Boutons de la fiche du message</string>
+    <string name="peekButtonsDesc">Ce qui s’affiche quand vous maintenez un message appuyé</string>
+    <string name="peekButtonsIntro">La fiche s’affiche quand vous maintenez un message appuyé dans la liste. Jusqu’à cinq boutons figurent dessous, le reste est dans « Plus ». Faites glisser ≡ pour changer l’ordre. Un bouton qui ne s’applique pas au message est ignoré : pour un message adressé à vous seul, « Répondre à tous » devient « Répondre ».</string>
+    <string name="peekButtonsRow">Sous la fiche (5 au maximum)</string>
+    <string name="peekButtonsMore">Dans « Plus »</string>
+    <string name="peekButtonsAdd">Ajouter un bouton</string>
+    <string name="peekButtonsFull">Déjà cinq boutons : retirez-en un pour en ajouter un autre</string>
+    <string name="peekButtonsRemove">Retirer de sous la fiche</string>
+    <string name="peekButtonsReset">Rétablir les valeurs par défaut</string>
+    <string name="peekButtonsCustomize">Personnaliser les boutons</string>
+    <string name="peekButtonsRead">Lu / non lu</string>
+    <string name="faq_mail_16_q">Comment personnaliser les boutons qui s’affichent quand je maintiens un message appuyé ?</string>
+    <string name="faq_mail_16_a">Paramètres → Liste des e-mails → « Boutons de la fiche du message », ou « Personnaliser les boutons » en bas de « Plus » déplié dans la fiche. Jusqu’à cinq boutons figurent sous la fiche : retirez ceux qui ne servent pas, ajoutez les vôtres et faites-les glisser dans l’ordre voulu. Dans « Plus », désactivez ce que vous n’utilisez pas, par exemple « Nettoyage » ou « Vers l’archive Ogneliss ». Les boutons sous la fiche ne sont pas répétés dans « Plus ». « Rétablir les valeurs par défaut » rétablit l’ensemble standard.</string>
 </resources>

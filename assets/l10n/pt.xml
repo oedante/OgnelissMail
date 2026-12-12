@@ -4596,4 +4596,17 @@
     <string name="composeWindowDescAndroid">Novas mensagens, respostas e encaminhamentos abrem em uma janela separada: ela aparece nos apps recentes, e você pode colocá-la ao lado da lista ou abri-la como janela pop-up. «Voltar» e a seta para baixo a deixam atrás da lista; o botão «Escrever» leva de volta à mensagem.</string>
     <string name="faq_drafts_13_q">Posso escrever uma mensagem em uma janela separada?</string>
     <string name="faq_drafts_13_a">Sim. No Android, novas mensagens, respostas e encaminhamentos abrem em uma janela separada: ela aparece nos apps recentes, e você pode colocá-la ao lado da lista com a tela dividida ou abri-la como janela pop-up. «Voltar» e a seta para baixo a deixam atrás da lista, e a mensagem é salva em Rascunhos. Para voltar a ela, use o botão «Escrever», o botão «Voltar à mensagem» ou os apps recentes. Isso vem ativado por padrão; para desativar: «Configurações → E-mail → E-mail aberto → E-mails em uma janela separada». No Windows e no Mac, ative em «Configurações → E-mail → Escrita e assinaturas → E-mails em uma janela separada». No iPhone você pode minimizar uma mensagem dentro do app.</string>
+    <string name="peekButtons">Botões do cartão da mensagem</string>
+    <string name="peekButtonsDesc">O que aparece ao manter uma mensagem pressionada</string>
+    <string name="peekButtonsIntro">O cartão aparece ao manter uma mensagem pressionada na lista. Abaixo dele ficam até cinco botões; o resto fica em «Mais». Arraste ≡ para mudar a ordem. Um botão que não se aplica à mensagem é ignorado: numa mensagem enviada só para você, «Responder a todos» vira «Responder».</string>
+    <string name="peekButtonsRow">Abaixo do cartão (até 5)</string>
+    <string name="peekButtonsMore">Em «Mais»</string>
+    <string name="peekButtonsAdd">Adicionar botão</string>
+    <string name="peekButtonsFull">Já há cinco botões — remova um para adicionar outro</string>
+    <string name="peekButtonsRemove">Remover de baixo do cartão</string>
+    <string name="peekButtonsReset">Restaurar padrão</string>
+    <string name="peekButtonsCustomize">Personalizar botões</string>
+    <string name="peekButtonsRead">Lido / não lido</string>
+    <string name="faq_mail_16_q">Como personalizo os botões que aparecem ao manter uma mensagem pressionada?</string>
+    <string name="faq_mail_16_a">Configurações → Lista de e-mails → «Botões do cartão da mensagem», ou «Personalizar botões» no fim de «Mais» aberto no próprio cartão. Abaixo do cartão ficam até cinco botões: remova os que não usa, adicione os seus e arraste-os na ordem que preferir. Em «Mais», desative o que não usa, por exemplo «Limpar» ou «Para o arquivo do Ogneliss». Os botões abaixo do cartão não se repetem em «Mais». «Restaurar padrão» volta ao conjunto original.</string>
 </resources>

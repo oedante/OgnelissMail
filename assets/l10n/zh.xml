@@ -4569,4 +4569,17 @@
     <string name="composeWindowDescAndroid">新邮件、回复和转发在单独窗口中打开：窗口会出现在最近任务中，可以放在列表旁边，也可以以悬浮窗打开。“返回”和向下箭头会把窗口放到列表后面，点“写邮件”按钮即可回到邮件。</string>
     <string name="faq_drafts_13_q">可以在单独窗口中写邮件吗？</string>
     <string name="faq_drafts_13_a">可以。在 Android 上，新邮件、回复和转发会在单独窗口中打开：窗口会出现在最近任务中，可以分屏放在列表旁边，也可以以悬浮窗打开。“返回”和向下箭头会把窗口放到列表后面，邮件保存在草稿中。要回到邮件，可点“写邮件”按钮、“返回邮件”按钮或从最近任务进入。此功能默认开启，可在“设置 → 邮件 → 打开的邮件 → 在单独窗口中写邮件”中关闭。在 Windows 和 Mac 上，可在“设置 → 邮件 → 写邮件和签名 → 在单独窗口中写邮件”中开启。在 iPhone 上可以在应用内最小化邮件。</string>
+    <string name="peekButtons">邮件卡片按钮</string>
+    <string name="peekButtonsDesc">长按邮件时显示的内容</string>
+    <string name="peekButtonsIntro">在列表中长按邮件时会显示卡片。卡片下方最多有五个按钮，其余在“更多”中。拖动 ≡ 可调整顺序。不适用于该邮件的按钮会被跳过：只发给您的邮件中，“全部回复”会变成“回复”。</string>
+    <string name="peekButtonsRow">卡片下方（最多 5 个）</string>
+    <string name="peekButtonsMore">“更多”中</string>
+    <string name="peekButtonsAdd">添加按钮</string>
+    <string name="peekButtonsFull">已有五个按钮——先移除一个再添加其他按钮</string>
+    <string name="peekButtonsRemove">从卡片下方移除</string>
+    <string name="peekButtonsReset">恢复默认</string>
+    <string name="peekButtonsCustomize">自定义按钮</string>
+    <string name="peekButtonsRead">已读 / 未读</string>
+    <string name="faq_mail_16_q">如何自定义长按邮件时显示的按钮？</string>
+    <string name="faq_mail_16_a">设置 → 邮件列表 → “邮件卡片按钮”，或在卡片中展开“更多”后点底部的“自定义按钮”。卡片下方最多放五个按钮：移除不需要的、添加您常用的，并拖动调整顺序。在“更多”中可关闭不用的项目，例如“清理”或“移至 Ogneliss 归档”。卡片下方的按钮不会在“更多”中重复出现。“恢复默认”可还原标准按钮组合。</string>
 </resources>

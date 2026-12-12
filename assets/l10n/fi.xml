@@ -4596,4 +4596,17 @@
     <string name="composeWindowDescAndroid">Uudet viestit, vastaukset ja edelleenlähetykset avautuvat erilliseen ikkunaan: se näkyy viimeisimmissä sovelluksissa, ja sen voi sijoittaa luettelon viereen tai avata ponnahdusikkunana. ”Takaisin” ja alanuoli siirtävät ikkunan luettelon taakse – Kirjoita-painikkeella palaat viestiin.</string>
     <string name="faq_drafts_13_q">Voinko kirjoittaa viestin erillisessä ikkunassa?</string>
     <string name="faq_drafts_13_a">Kyllä. Androidissa uudet viestit, vastaukset ja edelleenlähetykset avautuvat erilliseen ikkunaan: se näkyy viimeisimmissä sovelluksissa, ja sen voi sijoittaa luettelon viereen jaetulla näytöllä tai avata ponnahdusikkunana. ”Takaisin” ja alanuoli siirtävät ikkunan luettelon taakse, ja viesti tallentuu Luonnoksiin. Palaat siihen Kirjoita-painikkeella, painikkeella ”Takaisin viestiin” tai viimeisimpien sovellusten kautta. Tämä on oletuksena käytössä, ja sen voi poistaa käytöstä kohdassa ”Asetukset → Sähköposti → Avattu viesti → Viestit erillisessä ikkunassa”. Windowsissa ja Macissa sen saa käyttöön kohdassa ”Asetukset → Sähköposti → Kirjoittaminen ja allekirjoitukset → Viestit erillisessä ikkunassa”. iPhonessa viestin voi pienentää sovelluksen sisällä.</string>
+    <string name="peekButtons">Viestikortin painikkeet</string>
+    <string name="peekButtonsDesc">Mitä näet, kun painat viestiä pitkään</string>
+    <string name="peekButtonsIntro">Kortti tulee näkyviin, kun painat luettelossa viestiä pitkään. Sen alla on enintään viisi painiketta, muut ovat kohdassa ”Lisää”. Muuta järjestystä vetämällä ≡. Viestiin sopimaton painike ohitetaan: vain sinulle lähetetyssä viestissä ”Vastaa kaikille” on ”Vastaa”.</string>
+    <string name="peekButtonsRow">Kortin alla (enintään 5)</string>
+    <string name="peekButtonsMore">Kohdassa ”Lisää”</string>
+    <string name="peekButtonsAdd">Lisää painike</string>
+    <string name="peekButtonsFull">Painikkeita on jo viisi – poista yksi lisätäksesi toisen</string>
+    <string name="peekButtonsRemove">Poista kortin alta</string>
+    <string name="peekButtonsReset">Palauta oletukset</string>
+    <string name="peekButtonsCustomize">Muokkaa painikkeita</string>
+    <string name="peekButtonsRead">Luettu / lukematon</string>
+    <string name="faq_mail_16_q">Miten muokkaan painikkeita, jotka näkyvät, kun painan viestiä pitkään?</string>
+    <string name="faq_mail_16_a">Asetukset → Viestiluettelo → ”Viestikortin painikkeet” tai ”Muokkaa painikkeita” kortin avatun ”Lisää”-kohdan alalaidassa. Kortin alla on enintään viisi painiketta: poista tarpeettomat, lisää omasi ja vedä ne sopivaan järjestykseen. Kohdassa ”Lisää” voit poistaa käytöstä sen, mitä et käytä, esimerkiksi ”Siivoa” tai ”Ogneliss-arkistoon”. Kortin alla olevia painikkeita ei toisteta kohdassa ”Lisää”. ”Palauta oletukset” palauttaa vakiovalikoiman.</string>
 </resources>

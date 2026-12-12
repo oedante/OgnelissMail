@@ -4629,4 +4629,17 @@
     <string name="composeWindowDescAndroid">Nové zprávy, odpovědi a přeposlání se otevírají v samostatném okně: je vidět v nedávných aplikacích, můžete ho umístit vedle seznamu nebo otevřít jako vyskakovací okno. „Zpět“ a šipka dolů schovají okno za seznam – tlačítkem „Napsat“ se ke zprávě vrátíte.</string>
     <string name="faq_drafts_13_q">Můžu psát zprávu v samostatném okně?</string>
     <string name="faq_drafts_13_a">Ano. Na Androidu se nové zprávy, odpovědi a přeposlání otevírají v samostatném okně: je vidět v nedávných aplikacích, můžete ho umístit vedle seznamu na rozdělené obrazovce nebo otevřít jako vyskakovací okno. „Zpět“ a šipka dolů schovají okno za seznam a zpráva se uloží do Konceptů. Vrátíte se k ní tlačítkem „Napsat“, tlačítkem „Zpět ke zprávě“ nebo přes nedávné aplikace. Ve výchozím nastavení je to zapnuté, vypnout to můžete v „Nastavení → Pošta → Otevřený e-mail → E-maily v samostatném okně“. Na Windows a Macu to zapnete v „Nastavení → Pošta → Psaní a podpisy → E-maily v samostatném okně“. Na iPhonu můžete zprávu minimalizovat v aplikaci.</string>
+    <string name="peekButtons">Tlačítka karty zprávy</string>
+    <string name="peekButtonsDesc">Co uvidíte po podržení zprávy</string>
+    <string name="peekButtonsIntro">Karta se objeví, když ve seznamu podržíte zprávu. Pod ní je až pět tlačítek, ostatní je v „Více“. Pořadí změníte přetažením za ≡. Tlačítko, které se ke zprávě nehodí, se vynechá: u zprávy jen pro vás se z „Odpovědět všem“ stane „Odpovědět“.</string>
+    <string name="peekButtonsRow">Pod kartou (až 5)</string>
+    <string name="peekButtonsMore">V „Více“</string>
+    <string name="peekButtonsAdd">Přidat tlačítko</string>
+    <string name="peekButtonsFull">Už je pět tlačítek – jedno odeberte, abyste mohli přidat jiné</string>
+    <string name="peekButtonsRemove">Odebrat zpod karty</string>
+    <string name="peekButtonsReset">Obnovit výchozí</string>
+    <string name="peekButtonsCustomize">Upravit tlačítka</string>
+    <string name="peekButtonsRead">Přečteno / nepřečteno</string>
+    <string name="faq_mail_16_q">Jak upravit tlačítka, která se objeví po podržení zprávy?</string>
+    <string name="faq_mail_16_a">Nastavení → Seznam e-mailů → „Tlačítka karty zprávy“, nebo „Upravit tlačítka“ dole v rozbaleném „Více“ přímo na kartě. Pod kartou je až pět tlačítek: odeberte nepotřebná, přidejte vlastní a přetáhněte je do pohodlného pořadí. Ve „Více“ vypněte, co nepoužíváte, například „Vyčistit“ nebo „Do archivu Ogneliss“. Tlačítka pod kartou se ve „Více“ neopakují. „Obnovit výchozí“ vrátí běžnou sadu.</string>
 </resources>

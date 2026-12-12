@@ -4590,4 +4590,17 @@
     <string name="composeWindowDescAndroid">Yeni ileti, yanıt ve iletmeler ayrı bir pencerede açılır: son uygulamalarda görünür, listenin yanına koyabilir veya açılır pencere olarak açabilirsiniz. “Geri” ve aşağı ok pencereyi listenin arkasına alır; “Yeni ileti” düğmesi sizi iletiye geri götürür.</string>
     <string name="faq_drafts_13_q">İletiyi ayrı bir pencerede yazabilir miyim?</string>
     <string name="faq_drafts_13_a">Evet. Android’de yeni ileti, yanıt ve iletmeler ayrı bir pencerede açılır: son uygulamalarda görünür, bölünmüş ekranda listenin yanına koyabilir veya açılır pencere olarak açabilirsiniz. “Geri” ve aşağı ok pencereyi listenin arkasına alır, ileti Taslaklar’a kaydedilir. İletiye “Yeni ileti” düğmesiyle, “İletiye dön” düğmesiyle veya son uygulamalardan dönebilirsiniz. Bu varsayılan olarak açıktır; kapatmak için: “Ayarlar → E-posta → Açık e-posta → E-postalar ayrı pencerede”. Windows ve Mac’te şuradan açabilirsiniz: “Ayarlar → E-posta → Yazma ve imzalar → E-postalar ayrı pencerede”. iPhone’da iletiyi uygulama içinde küçültebilirsiniz.</string>
+    <string name="peekButtons">İleti kartı düğmeleri</string>
+    <string name="peekButtonsDesc">Bir iletiyi basılı tuttuğunuzda görünenler</string>
+    <string name="peekButtonsIntro">Kart, listedeki bir iletiyi basılı tuttuğunuzda açılır. Altında en fazla beş düğme bulunur, gerisi “Diğer” altındadır. Sırayı değiştirmek için ≡ simgesinden sürükleyin. İletiye uymayan düğme atlanır: yalnızca size gönderilen iletide “Tümünü yanıtla” “Yanıtla” olur.</string>
+    <string name="peekButtonsRow">Kartın altında (en fazla 5)</string>
+    <string name="peekButtonsMore">“Diğer” altında</string>
+    <string name="peekButtonsAdd">Düğme ekle</string>
+    <string name="peekButtonsFull">Zaten beş düğme var — başka birini eklemek için birini kaldırın</string>
+    <string name="peekButtonsRemove">Kartın altından kaldır</string>
+    <string name="peekButtonsReset">Varsayılana dön</string>
+    <string name="peekButtonsCustomize">Düğmeleri özelleştir</string>
+    <string name="peekButtonsRead">Okundu / okunmadı</string>
+    <string name="faq_mail_16_q">Bir iletiyi basılı tuttuğumda görünen düğmeleri nasıl özelleştiririm?</string>
+    <string name="faq_mail_16_a">Ayarlar → E-posta listesi → “İleti kartı düğmeleri” veya kartın kendisinde açılan “Diğer” bölümünün altındaki “Düğmeleri özelleştir”. Kartın altında en fazla beş düğme bulunur: gereksizleri kaldırın, kendinizinkileri ekleyin ve rahat bir sıraya sürükleyin. “Diğer” altında kullanmadıklarınızı kapatın; örneğin “Temizle” veya “Ogneliss arşivine”. Kartın altındaki düğmeler “Diğer” altında tekrarlanmaz. “Varsayılana dön” standart seti geri getirir.</string>
 </resources>

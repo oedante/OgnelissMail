@@ -4596,4 +4596,17 @@
     <string name="composeWindowDescAndroid">Nuovi messaggi, risposte e inoltri si aprono in una finestra separata: compare tra le app recenti e puoi affiancarla all’elenco o aprirla come finestra pop-up. «Indietro» e la freccia giù la mettono dietro l’elenco; il pulsante «Scrivi» ti riporta al messaggio.</string>
     <string name="faq_drafts_13_q">Posso scrivere un messaggio in una finestra separata?</string>
     <string name="faq_drafts_13_a">Sì. Su Android nuovi messaggi, risposte e inoltri si aprono in una finestra separata: compare tra le app recenti e puoi affiancarla all’elenco con lo schermo diviso o aprirla come finestra pop-up. «Indietro» e la freccia giù la mettono dietro l’elenco e il messaggio viene salvato in Bozze. Per tornarci usa il pulsante «Scrivi», il pulsante «Torna al messaggio» o le app recenti. È attivo per impostazione predefinita; puoi disattivarlo in «Impostazioni → Posta → Email aperta → Email in una finestra separata». Su Windows e Mac, attivalo in «Impostazioni → Posta → Scrittura e firme → Email in una finestra separata». Su iPhone puoi ridurre a icona un messaggio all’interno dell’app.</string>
+    <string name="peekButtons">Pulsanti della scheda del messaggio</string>
+    <string name="peekButtonsDesc">Cosa vedi tenendo premuto un messaggio</string>
+    <string name="peekButtonsIntro">La scheda compare quando tieni premuto un messaggio nell’elenco. Sotto ci sono fino a cinque pulsanti, il resto è in «Altro». Trascina ≡ per cambiare l’ordine. Un pulsante che non vale per il messaggio viene saltato: in un messaggio inviato solo a te, «Rispondi a tutti» diventa «Rispondi».</string>
+    <string name="peekButtonsRow">Sotto la scheda (fino a 5)</string>
+    <string name="peekButtonsMore">In «Altro»</string>
+    <string name="peekButtonsAdd">Aggiungi pulsante</string>
+    <string name="peekButtonsFull">Ci sono già cinque pulsanti: rimuovine uno per aggiungerne un altro</string>
+    <string name="peekButtonsRemove">Rimuovi da sotto la scheda</string>
+    <string name="peekButtonsReset">Ripristina predefiniti</string>
+    <string name="peekButtonsCustomize">Personalizza pulsanti</string>
+    <string name="peekButtonsRead">Letto / non letto</string>
+    <string name="faq_mail_16_q">Come personalizzo i pulsanti che compaiono tenendo premuto un messaggio?</string>
+    <string name="faq_mail_16_a">Impostazioni → Elenco email → «Pulsanti della scheda del messaggio», oppure «Personalizza pulsanti» in fondo ad «Altro» aperto nella scheda. Sotto la scheda ci sono fino a cinque pulsanti: togli quelli inutili, aggiungi i tuoi e trascinali nell’ordine che preferisci. In «Altro» disattiva ciò che non usi, ad esempio «Pulizia» o «All’archivio Ogneliss». I pulsanti sotto la scheda non si ripetono in «Altro». «Ripristina predefiniti» riporta la serie standard.</string>
 </resources>

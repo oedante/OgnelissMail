@@ -30,15 +30,33 @@ void main() {
     expect(n('<div style="color:#666;font-size:12px;">Иван</div>'), '<div >Иван</div>');
   });
 
-  test('шрифт и цвет — как у текста письма; жирный, фон и отступы остаются', () {
+  test('шрифт — как у текста письма; цвет, жирный, фон и отступы остаются', () {
     expect(
         n('<div style="margin-top:20px;border-top:1px solid #ddd">'
             '<span style="color: #e03e2d; font-size: 10pt;">Иван</span>'
             '<b style="background-color: #fbeeb8;">Отдел</b></div>'),
         '<div style="margin-top:20px;border-top:1px solid #ddd">'
-            '<span style="font-size: 10pt">Иван</span>'
+            '<span style="color: #e03e2d;font-size: 10pt">Иван</span>'
             '<b style="background-color: #fbeeb8">Отдел</b></div>');
     expect(n('<span style="line-height:1.5;font-family:Arial">Иван</span>'), '<span >Иван</span>');
+  });
+
+  test('цвет из редактора подписи сохраняется (12.12.2026: красная подпись приходила чёрной)', () {
+    // Так пишет редактор, когда выбирают «Цвет текста» → красный.
+    expect(n('<div><em><strong><span style="color: #e03e2d;">С уважением.</span></strong></em></div>'),
+        '<div><em><strong><span style="color: #e03e2d">С уважением.</span></strong></em></div>');
+    expect(n('<span style="color: rgb(35, 111, 161)">Иван</span>'), '<span style="color: rgb(35, 111, 161)">Иван</span>');
+    expect(n('<span style="color:#34495e">Иван</span>'), '<span style="color:#34495e">Иван</span>');
+    expect(n('<span style="color: red">Иван</span>'), '<span style="color: red">Иван</span>');
+  });
+
+  test('серый, чёрный и белый цвет подписи — как у текста письма', () {
+    for (final c in ['#666', '#888888', 'rgb(136,136,136)', '#95a5a6', '#000000', '#fff', 'black', 'gray',
+        'darkgrey', 'inherit', 'var(--x)', 'hsl(0, 0%, 50%)']) {
+      expect(n('<span style="color: $c">Иван</span>'), '<span >Иван</span>', reason: c);
+    }
+    // Цвет в чужом оформлении (рядом шрифт) — убирается, даже яркий.
+    expect(n('<span style="font-family:Calibri;color:#1f497d">Иван</span>'), '<span >Иван</span>');
   });
 
   test('без оформления подпись не меняется', () {

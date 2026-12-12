@@ -18,7 +18,11 @@ dart pub get
 dart run bin/connect_test.dart --email ivanov@corp.ru --server mail.corp.ru --domain CORP --as iphone --mail
 ```
 Тот же путь, что в приложении: OPTIONS → Provision → FolderSync (→ Sync «Входящих» с `--mail`).
-Профили `--as`: `iphone` (как Почта iPhone), `android` (режим совместимости Android), `ogneliss` (без совместимости).
+Профили `--as`: `iphone` (как Почта iPhone), `android` (режим совместимости Android), `windows` и `mac`
+(режим совместимости на компьютерах), `ogneliss` (без совместимости). `--ua none` — без User-Agent.
+`--compare` (12.12.2026) — три подключения подряд: Dart, Dart с именами заголовков как у почтовых
+программ и системный curl (в Windows — Schannel, как у Почты Windows): что из этого пропускает шлюз
+(`docs/guides/GATEWAY_CHECK.md`).
 Пароль — `OGN_PASSWORD` или скрытый ввод. Ничего не отправляет и не удаляет; полный список параметров — в начале файла.
 TLS здесь — Dart, не iOS: 403 «If you are not a bot» с профилем `iphone` из консоли не доказывает, что iPhone не войдёт.
 Настоящий сетевой стек iOS — симулятор iPhone на Mac (`docs/guides/IOS_XCODE_SETUP.md`).

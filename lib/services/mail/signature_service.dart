@@ -265,10 +265,18 @@ class SignatureService {
   /// Язык приложения (настройка, иначе системный, иначе английский).
   static String appLanguage(SharedPreferences prefs) => appLanguageOf(prefs);
 
-  /// Оформление подписи при вставке в письмо. Шрифт и цвет — как у текста
+  /// Оформление подписи при вставке в письмо. Шрифт — как у текста
   /// письма: подписи из Outlook и Gmail несли свои (Calibri 10pt, серый
   /// 12px) и выглядели чужой вставкой, а в тёмной теме серый текст терялся.
   /// Жирный, курсив, фон, ссылки и таблицы сохраняются.
+  ///
+  /// Цвет, выбранный в редакторе подписи, сохраняется (12.12.2026, жалоба
+  /// пользователя: красная подпись приходила то красной — быстрым ответом,
+  /// то чёрной — из редактора письма: «каждый раз по разному почему так?»).
+  /// Как и размер: цвет в стиле без чужого шрифта и `mso-…`. Серый, чёрный
+  /// и белый ([_neutralColor]) по-прежнему убираются — так выглядят чужие
+  /// подписи, и в тёмной теме серый терялся; цветной текст выбирают
+  /// намеренно.
   ///
   /// Размер, выбранный в редакторе подписи, сохраняется (08.12.2026,
   /// замечание пользователя: поставил подписи 10, а в письмо она
@@ -297,8 +305,8 @@ class SignatureService {
       final kept = decls.where((d) {
         final p = prop(d);
         if (p == 'font-size') return !foreign && _editorSize.hasMatch(value(d));
-        return !const {'font-family', 'color', 'line-height', 'font'}.contains(p) &&
-            !p.startsWith('mso-');
+        if (p == 'color') return !foreign && !_neutralColor(value(d));
+        return !const {'font-family', 'line-height', 'font'}.contains(p) && !p.startsWith('mso-');
       }).join(';');
       return kept.isEmpty ? '' : 'style="$kept"';
     });
@@ -313,6 +321,35 @@ class SignatureService {
   static final _editorSize = RegExp(r'^\d{1,2}pt$');
 
   static final _declaration = RegExp(r'(?:&[#a-zA-Z0-9]+;|[^;])+');
+
+  /// Цвет без оттенка — серый, чёрный, белый (или не разобран): такой цвет
+  /// подписи убирается, текст подписи — цветом текста письма. Редактор
+  /// пишет цвет как `#e03e2d`; чужие подписи — и `rgb(…)`, и словами.
+  static bool _neutralColor(String v) {
+    final c = v.replaceAll('!important', '').trim().toLowerCase();
+    List<int>? rgb;
+    final hex = RegExp(r'^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$').firstMatch(c);
+    if (hex != null) {
+      var h = hex.group(1)!;
+      if (h.length <= 4) h = [for (final ch in h.split('')) '$ch$ch'].join();
+      rgb = [for (var i = 0; i < 6; i += 2) int.parse(h.substring(i, i + 2), radix: 16)];
+    }
+    final fn = RegExp(r'^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,[^)]*)?\)$').firstMatch(c);
+    if (fn != null) rgb = [for (var i = 1; i <= 3; i++) int.parse(fn.group(i)!).clamp(0, 255)];
+    if (rgb == null) {
+      // Названия цветов: серые, чёрный и белый — нейтральные, прочие
+      // (red, navy…) — цвет. Остальное (var(…), inherit, hsl) — не разобрано.
+      if (!RegExp(r'^[a-z]+$').hasMatch(c)) return true;
+      return c.contains('gray') || c.contains('grey') ||
+          const {'black', 'white', 'silver', 'gainsboro', 'whitesmoke', 'snow', 'inherit', 'initial',
+              'unset', 'currentcolor', 'transparent', 'windowtext'}.contains(c);
+    }
+    final hi = rgb.reduce((a, b) => a > b ? a : b);
+    final lo = rgb.reduce((a, b) => a < b ? a : b);
+    // Оттенок слабее 32 из 255 — серый (палитра редактора: «серый»
+    // #95a5a6 — 17, «тёмно-синий» #34495e — 42).
+    return hi - lo < 32;
+  }
 
   /// Подпись ящика для ответа без редактора (ответ из шторки уведомления):
   /// та, что выбрана для ответов на экране «Подписи», с подставленными
@@ -359,7 +396,10 @@ class SignatureService {
       html = MailTags.apply(html, values, html: true)
           .replaceAll(RegExp(r'color:\s*#666;?\s*font-size:\s*12px;?\s*'), '')
           .replaceAll(RegExp(r'(<br\s*/?>\s*){3,}', caseSensitive: false), '<br><br>');
-      return html;
+      // Оформление — как у подписи из редактора письма ([normalizeFont]):
+      // раньше быстрый ответ вставлял подпись как есть, и одна и та же
+      // подпись выглядела по-разному (12.12.2026).
+      return normalizeFont(html);
     } catch (e) {
       AppLogger.warning('Подпись для ответа из уведомления: $e');
       return null;

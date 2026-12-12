@@ -181,17 +181,18 @@ void main() {
       expect(srv.connectionCount, 1, reason: 'повтор — не раньше чем через 15 с');
     });
 
-    test('сервер без NOTIFY — команда не отправляется, IDLE как раньше', () async {
+    test('сервер без NOTIFY — команда не отправляется, IDLE слышит и флаги', () async {
       await serve('IMAP4rev1 IDLE');
       listen();
       await srv.waitIdle();
       expect(srv.commands.where((c) => c.startsWith('NOTIFY')), isEmpty);
       srv.pushToIdle(r'* 1 FETCH (FLAGS (\Seen))');
       srv.pushToIdle('* 1 EXISTS');
-      await waitFor(() => events.isNotEmpty);
+      await waitFor(() => events.length >= 2);
       await Future<void>.delayed(const Duration(milliseconds: 100));
-      // Изменение флагов без NOTIFY не будит синхронизацию — как раньше.
-      expect(events.map((e) => (e.folderId, e.count)), [('INBOX', 1)]);
+      // Изменение флагов и без NOTIFY будит синхронизацию папки (12.12.2026:
+      // письмо прочитали на компьютере — уведомление на телефоне снимается).
+      expect(events.map((e) => (e.folderId, e.count)), [('INBOX', ImapPushEvent.changed), ('INBOX', 1)]);
     });
   });
 }

@@ -20,6 +20,7 @@ import '../../data/providers/shared_prefs_provider.dart';
 import 'package:flutter/services.dart';
 import 'notification_background.dart';
 import 'notification_text.dart';
+import 'handled_mail.dart' show ShownMail;
 import 'messenger_notifications.dart';
 import '../security/managed_config.dart';
 
@@ -794,6 +795,30 @@ class NotificationService {
   /// Писем в группе не осталось — сводное уведомление тоже.
   Future<void> cancelEmail(String accountId, String emailId) async {
     await cancelScheduled(notificationIdForEmail(accountId, emailId));
+    await refreshMailGroup(accountId: accountId, tidyOnly: true);
+  }
+
+  /// Уведомления о письмах, которые сейчас в шторке (Android) или в Центре
+  /// уведомлений (iPhone, Mac) — для сверки с базой (HandledMail, 12.12.2026:
+  /// письмо прочитали на компьютере — уведомление снимается).
+  Future<List<ShownMail>> shownMail() async {
+    if (_skipOnThisPlatform() || !(Platform.isAndroid || Platform.isIOS || Platform.isMacOS)) return const [];
+    try {
+      if (!_initialized) await initialize();
+      final active = await _plugin.getActiveNotifications();
+      return [for (final n in active) ?ShownMail.of(n)];
+    } catch (e) {
+      AppLogger.debug('Уведомления в шторке: $e');
+      return const [];
+    }
+  }
+
+  /// Снять уведомления о письмах ящика по номерам (HandledMail.pick); писем
+  /// в группе не осталось — и сводное.
+  Future<void> cancelMail(String accountId, Iterable<int> ids) async {
+    for (final id in ids) {
+      await cancelScheduled(id);
+    }
     await refreshMailGroup(accountId: accountId, tidyOnly: true);
   }
 

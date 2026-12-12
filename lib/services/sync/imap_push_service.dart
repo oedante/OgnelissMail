@@ -481,9 +481,12 @@ class ImapPushService {
     _folderSyncDirty[key] = false;
     try {
       do {
-        _folderSyncDirty[key] = false;
-        // Короткая пауза собирает пачку событий (EXISTS по каждому письму).
+        // Короткая пауза собирает пачку событий (EXISTS по каждому письму,
+        // FETCH по каждому отмеченному прочитанным). Отметка «нужен ещё
+        // проход» сбрасывается после паузы: события, пришедшие за паузу,
+        // покроет эта же синхронизация (раньше — ещё одна).
         await Future<void>.delayed(const Duration(milliseconds: 800));
+        _folderSyncDirty[key] = false;
         try {
           await _ref.read(syncServiceProvider).syncSingleFolder(account, folder);
         } catch (e) {

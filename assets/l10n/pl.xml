@@ -4652,7 +4652,7 @@
     <string name="faq_drafts_13_a">Tak. Na Androidzie nowe wiadomości, odpowiedzi i przekazania otwierają się w osobnym oknie: widać je w ostatnich aplikacjach, można je ustawić obok listy na podzielonym ekranie lub otworzyć w wyskakującym oknie. „Wstecz” i strzałka w dół chowają okno za listę, a wiadomość zapisuje się w Wersjach roboczych. Wrócisz do niej przyciskiem „Utwórz”, przyciskiem „Wróć do wiadomości” albo przez ostatnie aplikacje. Domyślnie jest to włączone; wyłączysz to w „Ustawienia → Poczta → Otwarta wiadomość → Wiadomości w osobnym oknie”. Na Windowsie i Macu włączysz to w „Ustawienia → Poczta → Pisanie i podpisy → Wiadomości w osobnym oknie”. Na iPhonie wiadomość można zwinąć w aplikacji.</string>
     <string name="peekButtons">Przyciski karty wiadomości</string>
     <string name="peekButtonsDesc">Co widać po przytrzymaniu wiadomości</string>
-    <string name="peekButtonsIntro">Karta pojawia się po przytrzymaniu wiadomości na liście. Pod nią jest do pięciu przycisków, reszta – w „Więcej”. Kolejność zmienisz, przeciągając za ≡. Przycisk, który nie pasuje do wiadomości, jest pomijany: w wiadomości tylko do ciebie „Odpowiedz wszystkim” zmienia się w „Odpowiedz”.</string>
+    <string name="peekButtonsIntro">Karta pojawia się po przytrzymaniu wiadomości na liście. Pod nią jest do pięciu przycisków, reszta – w „Więcej”. Kolejność zmienisz, przeciągając za uchwyt na końcu wiersza. Przycisk, który nie pasuje do wiadomości, jest pomijany: w wiadomości tylko do ciebie „Odpowiedz wszystkim” zmienia się w „Odpowiedz”.</string>
     <string name="peekButtonsRow">Pod kartą (do 5)</string>
     <string name="peekButtonsMore">W „Więcej”</string>
     <string name="peekButtonsAdd">Dodaj przycisk</string>

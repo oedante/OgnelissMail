@@ -4571,7 +4571,7 @@
     <string name="faq_drafts_13_a">Bisa. Di Android, email baru, balasan, dan penerusan terbuka di jendela terpisah: jendela itu muncul di Aplikasi terbaru, dan bisa diletakkan di samping daftar dengan layar terpisah atau dibuka sebagai jendela pop-up. “Kembali” dan panah bawah menaruh jendela di belakang daftar, dan email tersimpan di Draf. Untuk kembali, gunakan tombol “Tulis”, tombol “Kembali ke email”, atau Aplikasi terbaru. Fitur ini aktif secara default; untuk menonaktifkannya: “Pengaturan → Email → Email yang dibuka → Email di jendela terpisah”. Di Windows dan Mac, aktifkan di “Pengaturan → Email → Menulis dan tanda tangan → Email di jendela terpisah”. Di iPhone, email bisa diperkecil di dalam aplikasi.</string>
     <string name="peekButtons">Tombol kartu pesan</string>
     <string name="peekButtonsDesc">Yang tampil saat Anda menahan pesan</string>
-    <string name="peekButtonsIntro">Kartu muncul saat Anda menahan pesan di daftar. Di bawahnya ada hingga lima tombol; sisanya ada di «Lainnya». Seret ≡ untuk mengubah urutan. Tombol yang tidak berlaku untuk pesan dilewati: pada pesan yang hanya dikirim kepada Anda, «Balas semua» menjadi «Balas».</string>
+    <string name="peekButtonsIntro">Kartu muncul saat Anda menahan pesan di daftar. Di bawahnya ada hingga lima tombol; sisanya ada di «Lainnya». Seret pegangan di ujung baris untuk mengubah urutan. Tombol yang tidak berlaku untuk pesan dilewati: pada pesan yang hanya dikirim kepada Anda, «Balas semua» menjadi «Balas».</string>
     <string name="peekButtonsRow">Di bawah kartu (hingga 5)</string>
     <string name="peekButtonsMore">Di «Lainnya»</string>
     <string name="peekButtonsAdd">Tambah tombol</string>

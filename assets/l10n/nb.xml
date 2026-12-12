@@ -4598,7 +4598,7 @@
     <string name="faq_drafts_13_a">Ja. På Android åpnes nye e-poster, svar og videresendinger i et eget vindu: det vises under Nylige apper, og du kan plassere det ved siden av listen med delt skjerm eller åpne det som popup-vindu. «Tilbake» og pil ned legger vinduet bak listen, og meldingen lagres i Utkast. Du kommer tilbake til den med «Skriv», med «Tilbake til meldingen» eller via Nylige apper. Dette er slått på som standard og kan slås av under «Innstillinger → E-post → Åpen e-post → E-post i eget vindu». På Windows og Mac slår du det på under «Innstillinger → E-post → Skriving og signaturer → E-post i eget vindu». På iPhone kan du minimere en melding i appen.</string>
     <string name="peekButtons">Knapper på meldingskortet</string>
     <string name="peekButtonsDesc">Det du ser når du holder inne en melding</string>
-    <string name="peekButtonsIntro">Kortet vises når du holder inne en melding i listen. Under det er opptil fem knapper, resten ligger under «Mer». Dra i ≡ for å endre rekkefølgen. En knapp som ikke passer til meldingen, hoppes over: i en melding bare til deg blir «Svar til alle» til «Svar».</string>
+    <string name="peekButtonsIntro">Kortet vises når du holder inne en melding i listen. Under det er opptil fem knapper, resten ligger under «Mer». Dra i håndtaket på enden av raden for å endre rekkefølgen. En knapp som ikke passer til meldingen, hoppes over: i en melding bare til deg blir «Svar til alle» til «Svar».</string>
     <string name="peekButtonsRow">Under kortet (opptil 5)</string>
     <string name="peekButtonsMore">Under «Mer»</string>
     <string name="peekButtonsAdd">Legg til knapp</string>

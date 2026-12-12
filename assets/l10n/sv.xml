@@ -4598,7 +4598,7 @@
     <string name="faq_drafts_13_a">Ja. På Android öppnas nya mejl, svar och vidarebefordringar i ett eget fönster: det syns under Senaste appar, och du kan placera det bredvid listan med delad skärm eller öppna det som popup-fönster. ”Tillbaka” och nedåtpilen lägger fönstret bakom listan, och meddelandet sparas i Utkast. Du kommer tillbaka till det med ”Skriv”, med ”Tillbaka till meddelandet” eller via Senaste appar. Det är på som standard och kan stängas av under ”Inställningar → E-post → Öppnat mejl → Mejl i eget fönster”. På Windows och Mac slår du på det under ”Inställningar → E-post → Skriva och signaturer → Mejl i eget fönster”. På iPhone kan du minimera ett meddelande i appen.</string>
     <string name="peekButtons">Knappar på meddelandekortet</string>
     <string name="peekButtonsDesc">Det du ser när du håller ned ett meddelande</string>
-    <string name="peekButtonsIntro">Kortet visas när du håller ned ett meddelande i listan. Under det finns upp till fem knappar, resten ligger under ”Mer”. Dra i ≡ för att ändra ordningen. En knapp som inte passar meddelandet hoppas över: i ett meddelande bara till dig blir ”Svara alla” ”Svara”.</string>
+    <string name="peekButtonsIntro">Kortet visas när du håller ned ett meddelande i listan. Under det finns upp till fem knappar, resten ligger under ”Mer”. Dra i handtaget i slutet av raden för att ändra ordningen. En knapp som inte passar meddelandet hoppas över: i ett meddelande bara till dig blir ”Svara alla” ”Svara”.</string>
     <string name="peekButtonsRow">Under kortet (upp till 5)</string>
     <string name="peekButtonsMore">Under ”Mer”</string>
     <string name="peekButtonsAdd">Lägg till knapp</string>

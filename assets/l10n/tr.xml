@@ -4592,7 +4592,7 @@
     <string name="faq_drafts_13_a">Evet. Android’de yeni ileti, yanıt ve iletmeler ayrı bir pencerede açılır: son uygulamalarda görünür, bölünmüş ekranda listenin yanına koyabilir veya açılır pencere olarak açabilirsiniz. “Geri” ve aşağı ok pencereyi listenin arkasına alır, ileti Taslaklar’a kaydedilir. İletiye “Yeni ileti” düğmesiyle, “İletiye dön” düğmesiyle veya son uygulamalardan dönebilirsiniz. Bu varsayılan olarak açıktır; kapatmak için: “Ayarlar → E-posta → Açık e-posta → E-postalar ayrı pencerede”. Windows ve Mac’te şuradan açabilirsiniz: “Ayarlar → E-posta → Yazma ve imzalar → E-postalar ayrı pencerede”. iPhone’da iletiyi uygulama içinde küçültebilirsiniz.</string>
     <string name="peekButtons">İleti kartı düğmeleri</string>
     <string name="peekButtonsDesc">Bir iletiyi basılı tuttuğunuzda görünenler</string>
-    <string name="peekButtonsIntro">Kart, listedeki bir iletiyi basılı tuttuğunuzda açılır. Altında en fazla beş düğme bulunur, gerisi “Diğer” altındadır. Sırayı değiştirmek için ≡ simgesinden sürükleyin. İletiye uymayan düğme atlanır: yalnızca size gönderilen iletide “Tümünü yanıtla” “Yanıtla” olur.</string>
+    <string name="peekButtonsIntro">Kart, listedeki bir iletiyi basılı tuttuğunuzda açılır. Altında en fazla beş düğme bulunur, gerisi “Diğer” altındadır. Sırayı değiştirmek için satırın sonundaki tutamaçtan sürükleyin. İletiye uymayan düğme atlanır: yalnızca size gönderilen iletide “Tümünü yanıtla” “Yanıtla” olur.</string>
     <string name="peekButtonsRow">Kartın altında (en fazla 5)</string>
     <string name="peekButtonsMore">“Diğer” altında</string>
     <string name="peekButtonsAdd">Düğme ekle</string>

@@ -4625,7 +4625,7 @@
     <string name="faq_drafts_13_a">Da. Pe Android, mesajele noi, răspunsurile și redirecționările se deschid într-o fereastră separată: apare în aplicațiile recente și o puteți așeza lângă listă pe ecran împărțit sau deschide ca fereastră pop-up. „Înapoi” și săgeata în jos o pun în spatele listei, iar mesajul se salvează în Ciorne. Reveniți la el cu butonul „Scrie”, cu butonul „Înapoi la mesaj” sau din aplicațiile recente. Este activat implicit; îl puteți dezactiva din „Setări → E-mail → E-mail deschis → E-mailuri într-o fereastră separată”. Pe Windows și Mac, activați-l din „Setări → E-mail → Redactare și semnături → E-mailuri într-o fereastră separată”. Pe iPhone puteți minimiza un mesaj în aplicație.</string>
     <string name="peekButtons">Butoanele cardului mesajului</string>
     <string name="peekButtonsDesc">Ce vedeți când țineți apăsat un mesaj</string>
-    <string name="peekButtonsIntro">Cardul apare când țineți apăsat un mesaj din listă. Sub el sunt până la cinci butoane, restul se află în „Mai multe”. Trageți de ≡ pentru a schimba ordinea. Un buton care nu se potrivește mesajului este omis: la un mesaj trimis doar dvs., „Răspunde tuturor” devine „Răspunde”.</string>
+    <string name="peekButtonsIntro">Cardul apare când țineți apăsat un mesaj din listă. Sub el sunt până la cinci butoane, restul se află în „Mai multe”. Trageți de mânerul de la capătul rândului pentru a schimba ordinea. Un buton care nu se potrivește mesajului este omis: la un mesaj trimis doar dvs., „Răspunde tuturor” devine „Răspunde”.</string>
     <string name="peekButtonsRow">Sub card (până la 5)</string>
     <string name="peekButtonsMore">În „Mai multe”</string>
     <string name="peekButtonsAdd">Adăugați un buton</string>

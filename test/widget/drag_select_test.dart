@@ -26,13 +26,14 @@ import 'package:ogneliss/features/mail/providers/mail_providers.dart';
 import 'package:ogneliss/features/mail/screens/mail_list_screen.dart';
 import 'package:ogneliss/features/mail/widgets/email_list_tile.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
+import 'package:ogneliss/services/background/work_scheduler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _n = 8;
 
 String _subject(int i) => 'Смета участка $i';
 
-Future<AppDatabase> _db() async {
+Future<AppDatabase> _db({int n = _n}) async {
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   await db.into(db.accounts).insert(AccountsCompanion.insert(
         id: 'a1',
@@ -49,7 +50,7 @@ Future<AppDatabase> _db() async {
         type: Value(FolderType.inbox.index),
       ));
   final now = DateTime.now();
-  for (var i = 1; i <= _n; i++) {
+  for (var i = 1; i <= n; i++) {
     await db.into(db.emails).insert(EmailsCompanion.insert(
           id: 'm$i',
           accountId: 'a1',
@@ -273,6 +274,56 @@ void main() {
     await _startSelection(tester, 3);
     expect(await pullShowsRefresh(), isFalse);
     expect(_checked(tester), {3});
+    await _done(tester, db);
+  });
+
+  // 12.12.2026, пользователь (видео): «Выделить более 30 писем не даёт,
+  // плюс залипает на вечную прокрутку вниз. Выгрузка приложения и повторный
+  // вход не помогает». Лента подгружает письма страницами по 30: список для
+  // выбора запоминался в начале жеста — подгруженные письма не отмечались. А
+  // строка, с которой начали, уезжала с экрана вместе с распознавателем
+  // жеста — «палец отпущен» не доходил, лента катилась сама без конца.
+  testWidgets('вести палец к нижнему краю: отмечаются и подгруженные письма, отпустил — лента стоит', (tester) async {
+    final db = (await tester.runAsync(() => _db(n: 70)))!;
+    await _pumpList(tester, db, await _prefs(), size: _phone);
+    final avatar = find.descendant(
+        of: find.byWidgetPredicate((w) => w is EmailListTile && w.email.id == 'm1'),
+        matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == 'HeroEmailAvatar'));
+    final a = tester.getCenter(avatar);
+    final scroll = find.ancestor(of: find.byType(EmailListTile).first, matching: find.byType(Scrollable)).first;
+    final g = await tester.startGesture(a);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(_selecting(tester), isTrue);
+    // Лента — над панелью действий выбора (она появилась внизу).
+    final list = tester.getRect(scroll);
+    // К нижнему краю ленты — она катится сама, подгружая страницы.
+    final edge = Offset(a.dx, list.bottom - 8);
+    for (var k = 1; k <= 8; k++) {
+      await g.moveTo(Offset.lerp(a, edge, k / 8)!);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    int selected() => int.tryParse(
+            tester.widgetList<Text>(find.byType(Text)).map((t) => t.data ?? '').firstWhere(
+                  (s) => RegExp(r'^\d+$').hasMatch(s),
+                  orElse: () => '',
+                )) ??
+        0;
+    for (var k = 0; k < 120 && selected() <= 40; k++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(selected(), greaterThan(40), reason: 'подгруженные письма тоже отмечаются');
+    await g.up();
+    await tester.pump(const Duration(milliseconds: 100));
+    final ctrl = tester.state<ScrollableState>(scroll).position;
+    final at = ctrl.pixels;
+    for (var k = 0; k < 20; k++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(ctrl.pixels, at, reason: 'палец отпущен — лента больше не катится');
+    // Прокрутка ставит паузу фоновой работе (WorkScheduler.hold) — снять.
+    WorkScheduler.instance.releaseHold();
     await _done(tester, db);
   });
 }

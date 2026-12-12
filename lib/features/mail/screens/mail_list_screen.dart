@@ -423,6 +423,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
       _wasBackgrounded = true;
+      // Ушли из приложения посреди выбора проведением — лента не катится.
+      _dragSelect.stop();
     } else if (state == AppLifecycleState.resumed && _wasBackgrounded) {
       _wasBackgrounded = false;
       // Запасное окно закрывается в свёрнутом приложении — снова, в простое.
@@ -1801,7 +1803,19 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       // Открытой остаётся только одна строка (панель из двух кнопок): свайп
       // другой строки или касание ленты закрывает прежнюю — раньше в ленте
       // могло висеть сразу несколько полуоткрытых писем.
-      KeyedSubtree(key: _listBoxKey, child: SlidableAutoCloseBehavior(child: list)),
+      KeyedSubtree(
+        key: _listBoxKey,
+        // Палец для выбора проведением (12.12.2026) — и здесь, над лентой:
+        // строка, с которой начали, уезжает с экрана вместе со своим
+        // распознавателем жеста, и «палец отпущен» от неё не приходит.
+        child: Listener(
+          onPointerDown: _dragSelect.pointerDown,
+          onPointerMove: _dragSelect.pointerMove,
+          onPointerUp: _dragSelect.pointerUp,
+          onPointerCancel: _dragSelect.pointerUp,
+          child: SlidableAutoCloseBehavior(child: list),
+        ),
+      ),
       // «↑ N новых» (1.6.48, как кнопка новых сообщений в Telegram): ниже
       // плавающей даты, чтобы не закрывать её.
       Positioned(
@@ -4612,6 +4626,16 @@ class _SelRow {
 /// (EmailListTile.onCheckDragStart). Сама лента прокручивается, только когда
 /// палец повели к краю ([_armDy]): начатое у нижнего края проведение вверх
 /// раньше сразу прокручивало ленту вниз и отмечало лишние письма.
+///
+/// 12.12.2026 (видео пользователя: «Выделить более 30 писем не даёт, плюс
+/// залипает на вечную прокрутку вниз. Выгрузка приложения и повторный вход
+/// не помогает»): когда лента катится сама, строка, с которой начали, уезжает
+/// с экрана, и её распознаватель жеста пропадает — ни движения пальца, ни
+/// «отпущен» от него больше не приходят, а таймер прокрутки работал, пока жив
+/// экран (на Android движок с 2.7.18 переживает и смахивание из «Недавних»).
+/// Теперь палец ведёт и [Listener] над лентой ([pointerMove], [pointerUp]),
+/// порядок писем обновляется при подгрузке страниц ([_syncOrder]), а лента
+/// не катится вне режима выбора и в фоне.
 class _DragSelect implements HoldTracker {
   _DragSelect(this._s);
   final _MailListScreenState _s;
@@ -4619,7 +4643,13 @@ class _DragSelect implements HoldTracker {
   Offset? _startAt;
   Offset? _last;
   List<String> _order = const [];
+
+  /// Из какого списка ленты взят [_order]: лента подгружает письма страницами
+  /// (по 30), и, пока палец ведёт, список сменяется — 12.12.2026, видео
+  /// пользователя: «Выделить более 30 писем не даёт».
+  Object? _orderOf;
   int? _anchor;
+  String? _anchorId;
   Set<String> _base = const {};
   bool _value = true;
   Timer? _auto;
@@ -4633,12 +4663,32 @@ class _DragSelect implements HoldTracker {
   static const _armDy = 24.0;
   bool _edgeArmed = false;
 
+  /// Палец, коснувшийся ленты последним, и палец, которым ведут выбор.
+  int? _downPointer;
+  int? _pointer;
+
   @override
   void begin(Offset global) {
     _startAt = global;
     _last = global;
     _anchor = null;
     _edgeArmed = false;
+    _pointer = _downPointer;
+  }
+
+  /// События пальца над лентой (см. описание класса).
+  void pointerDown(PointerDownEvent e) {
+    if (_startAt == null) _downPointer = e.pointer;
+  }
+
+  bool _ours(PointerEvent e) => _startAt != null && (_pointer == null || e.pointer == _pointer);
+
+  void pointerMove(PointerMoveEvent e) {
+    if (_ours(e)) move(e.position);
+  }
+
+  void pointerUp(PointerEvent e) {
+    if (_ours(e)) end();
   }
 
   @override
@@ -4673,7 +4723,11 @@ class _DragSelect implements HoldTracker {
     _startAt = null;
     _last = null;
     _anchor = null;
+    _anchorId = null;
+    _orderOf = null;
+    _order = const [];
     _edgeArmed = false;
+    _pointer = null;
   }
 
   bool _start() {
@@ -4681,16 +4735,27 @@ class _DragSelect implements HoldTracker {
     if (at == null) return false;
     final id = _rowAt(at);
     if (id == null) return false;
-    _order = [
-      for (final x in _s._cachedGrouped ?? const <dynamic>[])
-        if (x is EmailModel) x.id,
-    ];
-    final i = _order.indexOf(id);
-    if (i < 0) return false;
-    _anchor = i;
+    _anchorId = id;
+    if (!_syncOrder()) return false;
     _value = _s._selectedIds.contains(id);
     _base = {..._s._selectedIds};
     return true;
+  }
+
+  /// Порядок писем ленты — заново, если лента сменила список (подгрузила
+  /// следующую страницу, пришло новое письмо). Место первого письма — по его
+  /// id. false — первого письма в ленте больше нет.
+  bool _syncOrder() {
+    final src = _s._cachedGrouped;
+    if (_anchor != null && identical(src, _orderOf)) return true;
+    _orderOf = src;
+    _order = [
+      for (final x in src ?? const <dynamic>[])
+        if (x is EmailModel) x.id,
+    ];
+    final i = _anchorId == null ? -1 : _order.indexOf(_anchorId!);
+    _anchor = i < 0 ? null : i;
+    return _anchor != null;
   }
 
   /// Письмо под точкой экрана.
@@ -4705,8 +4770,8 @@ class _DragSelect implements HoldTracker {
   }
 
   void _apply(Offset global) {
-    final a = _anchor;
-    if (a == null) return;
+    if (_anchor == null || !_syncOrder()) return;
+    final a = _anchor!;
     final id = _rowAt(global);
     if (id == null) return;
     final j = _order.indexOf(id);
@@ -4747,7 +4812,8 @@ class _DragSelect implements HoldTracker {
     _auto ??= Timer.periodic(const Duration(milliseconds: 16), (_) {
       final c = _s._scrollController;
       final at = _last;
-      if (!_s.mounted || !c.hasClients || at == null || _autoSpeed == 0) {
+      // Выбор закрыли (кнопкой, сменой папки или ящика) — лента не катится.
+      if (!_s.mounted || !_s._selectionMode || !c.hasClients || at == null || _autoSpeed == 0) {
         _auto?.cancel();
         _auto = null;
         return;

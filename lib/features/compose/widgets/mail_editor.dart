@@ -43,6 +43,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/logging/app_logger.dart';
+import '../../../core/utils/ui_quiet.dart';
 import '../../../services/background/work_scheduler.dart';
 import '../../../widgets/common/ui_zoom.dart';
 
@@ -879,6 +880,9 @@ class MailEditorPool {
     final zoom = ((cfg['z'] as num?) ?? 100) / 100;
     final a = await _EditorAssets.load();
     if (gen != _gen || editorOpen) return;
+    // Окно с HugeRTE (1,3 МБ скрипта) — только в тихий момент: создание окна
+    // занимает главный поток, он же поток интерфейса (12.12.2026).
+    if (!await UiQuiet.settle() || gen != _gen || editorOpen) return;
     final page = buildMailEditorPage(
       script: a.script,
       scriptHash: a.scriptHash,

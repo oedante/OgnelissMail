@@ -5,6 +5,7 @@
 // Поддержка Android, iOS, Windows, macOS, Linux.
 
 import 'core/logging/jank_monitor.dart';
+import 'core/utils/ui_quiet.dart';
 import 'core/platform/native_drag_drop.dart';
 import 'core/platform/portable_mode.dart';
 import 'core/platform/device_time_zone.dart';
@@ -581,6 +582,8 @@ Future<void> main() async {
     unawaited(DesktopMailWebView.probe());
     // Медленные кадры — в журнал (2.6.0): видно, когда интерфейс замирал.
     JankMonitor.start();
+    // Касания — с запуска: окна браузера заранее ждут тихого момента (2.7.19).
+    UiQuiet.start();
     // Календарь и контакты рабочей почты, найденные раньше (RFC 6764).
     unawaited(DavDiscovery.load());
   } catch (e, stack) {

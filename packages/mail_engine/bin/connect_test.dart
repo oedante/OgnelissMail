@@ -10,10 +10,27 @@
 //   --email     адрес (обязательно)
 //   --server    сервер Exchange (пусто — Autodiscover по домену адреса)
 //   --domain    домен Windows для входа DOMAIN\логин (пусто — вход по адресу)
-//   --as        iphone | android | ogneliss — профиль (по умолчанию iphone):
+//   --as        iphone | android | windows | mac | ogneliss — профиль (по умолчанию iphone):
 //                 iphone   — как Почта iPhone (режим совместимости приложения на iPhone);
 //                 android  — как режим совместимости на Android;
+//                 windows  — как режим совместимости на Windows: ActiveSync — Почта
+//                            Windows (MSFT-WIN-3, тип WindowsMail), EWS — Outlook;
+//                 mac      — как режим совместимости на Mac: ActiveSync — Почта iPad,
+//                            EWS — Mail на Mac;
 //                 ogneliss — без совместимости (честный User-Agent приложения).
+//   --ua        свой User-Agent вместо профильного; --ua none — без User-Agent
+//   --via       dart | dart-case | curl — чем соединяться (по умолчанию dart, как приложение):
+//                 dart-case — TLS Dart, но имена заголовков как у почтовых
+//                 программ («User-Agent», а не «user-agent»);
+//                 curl — тот же движок и те же запросы, но соединение и TLS —
+//                 системного curl: в Windows 10/11 это Schannel, как у Почты
+//                 Windows и Outlook. ЦС организации curl берёт из хранилища
+//                 Windows (--ca ему не нужен), прокси — из HTTPS_PROXY.
+//   --curl      путь к curl (по умолчанию curl.exe в Windows, curl в остальных)
+//   --compare   три подключения подряд — dart, dart-case, curl — и вывод, в чём причина 403
+//   --winbuild  сборка Windows для профиля windows (по умолчанию — этого компьютера
+//               или 19045)
+//   --macos     версия и сборка macOS для профиля mac (по умолчанию «15.1 24B83»)
 //   --model     модель iPhone для профиля iphone (по умолчанию iPhone15,2)
 //   --ios       версия и сборка iOS (по умолчанию «18.1 22B83»)
 //   --transport eas | ews | auto (по умолчанию eas — как вход по ActiveSync)
@@ -32,11 +49,17 @@
 // удаляется; на сервере появится «мобильное устройство» с DeviceId OGNCLI…
 // (одно на адрес и профиль — повторные запуски его переиспользуют).
 //
-// ВАЖНО: TLS здесь — Dart (как у приложения без режима совместимости), а не
-// сетевой стек iOS. Шлюз, различающий клиентов по отпечатку TLS, может
-// ответить 403 «If you are not a bot» даже профилю iphone — это не значит,
-// что iPhone не войдёт. Настоящий сетевой стек iOS — в симуляторе iPhone на
-// Mac (docs/guides/IOS_XCODE_SETUP.md, «Проверка в симуляторе»).
+// ВАЖНО: TLS здесь — Dart (как у приложения на компьютерах и без режима
+// совместимости), а не сетевой стек iOS. Шлюз, различающий клиентов по
+// отпечатку TLS, может ответить 403 «If you are not a bot» даже профилю
+// iphone — это не значит, что iPhone не войдёт. Настоящий сетевой стек iOS —
+// в симуляторе iPhone на Mac (docs/guides/IOS_XCODE_SETUP.md, «Проверка в
+// симуляторе»). На Windows сетевой стек системы проверяется --via curl
+// (12.12.2026: на Windows и Mac режим совместимости получал 403 от шлюза):
+//
+//   dart run bin/connect_test.dart --email ivanov@corp.ru --server mail.corp.ru --as windows --compare
+//
+// Подробно — docs/guides/GATEWAY_CHECK.md.
 
 import 'dart:convert';
 import 'dart:io';
@@ -45,12 +68,14 @@ import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:mail_engine/mail_engine.dart';
 
+import 'src/curl_client.dart';
+
 Future<void> main(List<String> argv) async {
   final (a, cas, stray) = _args(argv);
   if (stray.isNotEmpty) {
     // «--domain CORP android» — слово без «--» молча терялось (17.10).
     stderr.writeln('Непонятные параметры: ${stray.join(' ')}'
-        '${stray.any((s) => const ['iphone', 'android', 'ogneliss'].contains(s.toLowerCase())) ? ' — может быть, «--as ${stray.first}»?' : ''}');
+        '${stray.any((s) => const ['iphone', 'android', 'windows', 'mac', 'ogneliss'].contains(s.toLowerCase())) ? ' — может быть, «--as ${stray.first}»?' : ''}');
     exit(2);
   }
   final email = a['email'];
@@ -62,8 +87,9 @@ Future<void> main(List<String> argv) async {
   final model = a['model'] ?? 'iPhone15,2';
   final ios = a['ios'] ?? '18.1 22B83';
 
-  final String ua;
+  String ua;
   final String deviceType;
+  String? ewsUa;
   var devModel = 'Android', devOs = 'Android', friendly = 'Mail';
   switch (profile) {
     case 'iphone':
@@ -75,12 +101,56 @@ Future<void> main(List<String> argv) async {
     case 'android':
       ua = 'Android-Android/13 (Pixel 6/TP1A.221005.002)';
       deviceType = 'Android';
+    case 'windows':
+      // Как DeviceUserAgent на Windows в режиме совместимости.
+      final build = int.tryParse(a['winbuild'] ?? '') ??
+          int.tryParse(RegExp(r'Build\s+(\d+)').firstMatch(Platform.operatingSystemVersion)?.group(1) ?? '') ??
+          19045;
+      ua = 'MSFT-WIN-3/10.0.$build';
+      ewsUa = 'Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)';
+      deviceType = 'WindowsMail';
+      devModel = 'PC';
+      devOs = 'Windows 10.0.$build';
+      friendly = Platform.localHostname.isEmpty ? 'PC' : Platform.localHostname;
+    case 'mac':
+      // Как DeviceUserAgent на Mac в режиме совместимости: ActiveSync —
+      // Почта iPad той же поры, что macOS; EWS — Mail на Mac.
+      final mac = (a['macos'] ?? '15.1 24B83').trim();
+      final version = mac.split(' ').first;
+      final build = mac.contains(' ') ? mac.split(' ').last : '';
+      final ios = _iosForMac(version);
+      ua = _appleMailUa('iPad13,1', ios);
+      ewsUa = _macMailEwsUa(version, build);
+      deviceType = 'iPad';
+      devModel = 'iPad13C1';
+      devOs = 'iOS $ios';
+      friendly = 'iPad';
     case 'ogneliss':
       ua = 'Ogneliss/1.6.12 (console)';
       deviceType = 'Computer';
     default:
-      stderr.writeln('--as: iphone, android или ogneliss');
+      stderr.writeln('--as: iphone, android, windows, mac или ogneliss');
       exit(2);
+  }
+  // --ua: свой User-Agent; none — без заголовка (и для EWS тоже).
+  final uaOverride = a['ua'];
+  if (uaOverride != null && uaOverride.isNotEmpty) {
+    ua = uaOverride.toLowerCase() == 'none' ? '' : uaOverride;
+    ewsUa = null;
+  }
+  final via = a.containsKey('compare') ? 'compare' : (a['via'] ?? 'dart').toLowerCase();
+  if (!const ['dart', 'dart-case', 'curl', 'compare'].contains(via)) {
+    stderr.writeln('--via: dart, dart-case или curl');
+    exit(2);
+  }
+  final curlExe = (a['curl'] ?? '').isNotEmpty ? a['curl']! : (Platform.isWindows ? 'curl.exe' : 'curl');
+  String? curlVersion;
+  if (via == 'curl' || via == 'compare') {
+    curlVersion = await CurlClient.version(curlExe);
+    if (curlVersion == null) {
+      stderr.writeln('curl не запускается ($curlExe). В Windows 10/11 он есть в C:\\Windows\\System32; путь — --curl.');
+      exit(2);
+    }
   }
 
   var password = Platform.environment['OGN_PASSWORD'];
@@ -120,6 +190,7 @@ Future<void> main(List<String> argv) async {
     exchangeServer: (a['server'] ?? '').isEmpty ? null : a['server'],
     forceTransport: transport,
     userAgent: ua,
+    ewsUserAgent: ewsUa,
     deviceType: deviceType,
     deviceModel: devModel,
     deviceOs: devOs,
@@ -132,7 +203,13 @@ Future<void> main(List<String> argv) async {
   );
 
   stdout.writeln('== Профиль: $profile');
-  stdout.writeln('   User-Agent: $ua');
+  stdout.writeln('   User-Agent: ${ua.isEmpty ? '(нет)' : ua}${ewsUa == null ? '' : '; EWS: $ewsUa'}');
+  stdout.writeln('   Соединение: ${switch (via) {
+    'curl' => 'curl — $curlVersion',
+    'compare' => 'dart, dart-case, затем curl — $curlVersion',
+    'dart-case' => 'Dart, имена заголовков как у почтовых программ',
+    _ => 'Dart (TLS Dart, как у приложения на компьютере)',
+  }}');
   stdout.writeln('   Командная строка EAS: '
       '${base64Override == null ? "авто (plain-query${profile == 'iphone' ? ', порядок Почты iPhone' : ''})" : base64Override ? "Base64" : "plain-query"}');
   stdout.writeln('   DeviceType: $deviceType, Model: $devModel, OS: $devOs, DeviceId: $deviceId');
@@ -162,45 +239,104 @@ Future<void> main(List<String> argv) async {
     }
   }
   if (caNames.isNotEmpty) stdout.writeln('   ЦС: ${caNames.join(', ')}');
-  final hc = HttpClient(context: ctx);
-  if (a.containsKey('insecure')) {
-    hc.badCertificateCallback = (cert, host, port) => true;
-    stdout.writeln('   ⚠ --insecure: сертификат сервера не проверяется');
-  } else {
-    hc.badCertificateCallback = (cert, host, port) {
-      stdout.writeln('   ✗ Сертификат $host не подтверждён: ${cert.subject} (выдан ${cert.issuer}).');
-      stdout.writeln('     Укажите ЦС организации: --ca <файл.cer> (экспорт из Windows: certmgr.msc → '
-          'Доверенные корневые центры → сертификат → Экспорт, Base64 X.509) или для проверки --insecure.');
-      return false;
-    };
+  // Свой HttpClient на каждое подключение: клиент закрывается вместе с ним.
+  var certWarned = false;
+  HttpClient newHc() {
+    final hc = HttpClient(context: ctx);
+    // Без User-Agent (--ua none) Dart не подставляет и свой «Dart/3.x».
+    if (ua.isEmpty) hc.userAgent = null;
+    if (a.containsKey('insecure')) {
+      hc.badCertificateCallback = (cert, host, port) => true;
+    } else {
+      hc.badCertificateCallback = (cert, host, port) {
+        if (!certWarned) {
+          certWarned = true;
+          stdout.writeln('   ✗ Сертификат $host не подтверждён: ${cert.subject} (выдан ${cert.issuer}).');
+          stdout.writeln('     Укажите ЦС организации: --ca <файл.cer> (экспорт из Windows: certmgr.msc → '
+              'Доверенные корневые центры → сертификат → Экспорт, Base64 X.509) или для проверки --insecure.');
+        }
+        return false;
+      };
+    }
+    return hc;
   }
-  final http.Client client = IOClient(hc);
+  if (a.containsKey('insecure')) stdout.writeln('   ⚠ --insecure: сертификат сервера не проверяется');
 
-  final log = DebugLog(verbose: !a.containsKey('quiet'), echo: true);
+  final quiet = a.containsKey('quiet');
+  final wantMail = a.containsKey('mail');
+  if (via == 'compare') {
+    stdout.writeln();
+    stdout.writeln('== 1/3: соединение Dart (как приложение)');
+    final dart = await _attempt(cfg, IOClient(newHc()), quiet: quiet, mail: false);
+    stdout.writeln();
+    stdout.writeln('== 2/3: соединение Dart, имена заголовков как у почтовых программ');
+    final dartCase = await _attempt(cfg, PreserveCaseClient(newHc()), quiet: quiet, mail: false);
+    stdout.writeln();
+    stdout.writeln('== 3/3: соединение curl ($curlVersion)');
+    final curl = await _attempt(cfg, CurlClient(curlExe, insecure: a.containsKey('insecure')), quiet: quiet, mail: wantMail);
+    stdout.writeln();
+    stdout.writeln('== Итог (профиль $profile)');
+    stdout.writeln('   Dart:      ${dart.ok ? 'подключилось' : 'нет — ${dart.error}'}');
+    stdout.writeln('   Dart-case: ${dartCase.ok ? 'подключилось' : 'нет — ${dartCase.error}'}');
+    stdout.writeln('   curl:      ${curl.ok ? 'подключилось' : 'нет — ${curl.error}'}');
+    if (!dart.ok && dartCase.ok) {
+      stdout.writeln('   → Шлюзу важен регистр имён заголовков: исправляется в самом приложении, '
+          'без смены сетевого стека.');
+    } else if (!dart.ok && curl.ok) {
+      stdout.writeln('   → Шлюз пропускает системный TLS и не пропускает TLS Dart с теми же заголовками: '
+          'причина — отпечаток TLS. Приложению на этом компьютере нужен сетевой стек системы.');
+    } else if (!dart.ok && !curl.ok && dart.forbidden && curl.forbidden) {
+      stdout.writeln('   → 403 и через системный TLS: шлюз смотрит не только на TLS. Попробуйте другие '
+          'профили (--as iphone, --as android) и --ua none, а также другой компьютер или сеть.');
+    } else if (dart.ok && curl.ok) {
+      stdout.writeln('   → Оба подключились: с этим профилем шлюз пропускает и Dart.');
+    }
+    exit(dart.ok || dartCase.ok || curl.ok ? 0 : 1);
+  }
+  final http.Client client = switch (via) {
+    'curl' => CurlClient(curlExe, insecure: a.containsKey('insecure')),
+    'dart-case' => PreserveCaseClient(newHc()),
+    _ => IOClient(newHc()),
+  };
+  final r = await _attempt(cfg, client, quiet: quiet, mail: wantMail);
+  exit(r.ok ? 0 : 1);
+}
+
+/// Одно подключение: EngineFactory → папки (и письма при [mail]).
+Future<({bool ok, bool forbidden, String? error})> _attempt(AccountConfig cfg, http.Client inner,
+    {required bool quiet, required bool mail}) async {
+  final client = RecordingClient(inner);
+  final log = DebugLog(verbose: !quiet, echo: true);
   final sw = Stopwatch()..start();
   final (engine, res) = await EngineFactory.connect(cfg, logger: log, httpClient: client);
   stdout.writeln();
   if (engine == null || !res.success) {
-    stdout.writeln('✗ НЕ ПОДКЛЮЧИЛОСЬ за ${sw.elapsed.inSeconds} с: ${res.error}');
     final e = res.error ?? '';
-    if (e.contains('403')) {
-      stdout.writeln('  403: шлюз или политика Exchange. С профилем iphone из консоли это может быть '
-          'отпечаток TLS Dart, а не запрет iPhone — проверьте в симуляторе.');
-    } else if (e.contains('ни один URL') && !a.containsKey('insecure')) {
+    stdout.writeln('✗ НЕ ПОДКЛЮЧИЛОСЬ за ${sw.elapsed.inSeconds} с: $e');
+    final refusal = client.lastRefusal;
+    if (refusal != null) stdout.writeln('  Последний отказ сервера: $refusal');
+    final forbidden = e.contains('403') || (refusal?.startsWith('403') ?? false);
+    if (forbidden) {
+      stdout.writeln('  403: шлюз или политика Exchange. «If you are not a bot» или чужой Server — шлюз; '
+          'ответ Exchange (Server: Microsoft-IIS) — правило доступа устройств Exchange.');
+    } else if (e.contains('ни один URL') && !e.contains('insecure')) {
       stdout.writeln('  Сервер не ответил: если выше «Сертификат … не подтверждён» — нужен --ca или --insecure.');
     } else if (e.contains('401')) {
       stdout.writeln('  401: логин/пароль/домен (или сервер принимает только NTLM — его консоль не умеет).');
     }
-    exit(1);
+    client.close();
+    return (ok: false, forbidden: forbidden, error: refusal ?? (e.isEmpty ? 'ошибка без текста' : e));
   }
   stdout.writeln('✓ ПОДКЛЮЧЕНО за ${sw.elapsed.inMilliseconds} мс: ${res.transport?.name} @ ${res.resolvedHost}');
+  var ok = true;
+  String? error;
   try {
     final folders = await engine.listFolders();
     stdout.writeln('  Папок: ${folders.length}');
     for (final f in folders.where((f) => f.type != MailFolderType.user).take(12)) {
       stdout.writeln('   · ${f.displayName} (${f.type.name}, id ${f.id})');
     }
-    if (a.containsKey('mail')) {
+    if (mail) {
       final inbox = folders.where((f) => f.type == MailFolderType.inbox).firstOrNull;
       if (inbox != null) {
         final r = await engine.syncFolder(inbox.id);
@@ -213,16 +349,21 @@ Future<void> main(List<String> argv) async {
     }
   } catch (e) {
     stdout.writeln('✗ После подключения: $e');
-    exitCode = 1;
+    final refusal = client.lastRefusal;
+    if (refusal != null) stdout.writeln('  Последний отказ сервера: $refusal');
+    ok = false;
+    error = refusal ?? '$e';
   } finally {
     await engine.dispose();
     client.close();
   }
+  return (ok: ok, forbidden: !ok && (error?.startsWith('403') ?? false), error: error);
 }
 
 const _usage = '''
 dart run bin/connect_test.dart --email <адрес> [--server <хост>] [--domain <ДОМЕН>]
-    [--as iphone|android|ogneliss] [--model iPhone15,2] [--ios "18.1 22B83"]
+    [--as iphone|android|windows|mac|ogneliss] [--ua <строка>|none] [--via dart|dart-case|curl] [--compare]
+    [--model iPhone15,2] [--ios "18.1 22B83"] [--winbuild 19045] [--macos "15.1 24B83"] [--curl <путь>]
     [--transport eas|ews|auto] [--base64|--no-base64] [--ca <файл ЦС>] [--insecure] [--quiet] [--mail]
 Пароль: переменная OGN_PASSWORD или скрытый ввод. Подробно — в начале файла.''';
 
@@ -260,7 +401,7 @@ dart run bin/connect_test.dart --email <адрес> [--server <хост>] [--dom
 }
 
 /// Параметры без значения: слово после них — не их значение.
-const _flags = {'insecure', 'quiet', 'mail', 'help', 'base64', 'no-base64'};
+const _flags = {'insecure', 'quiet', 'mail', 'help', 'base64', 'no-base64', 'compare'};
 
 /// PEM как есть; DER (.cer из Windows бывает двоичным) — в PEM.
 List<int> _pemOrDer(List<int> bytes) {
@@ -274,10 +415,35 @@ List<int> _pemOrDer(List<int> bytes) {
 /// Как DeviceUserAgent.appleMailUserAgent в приложении: «Apple-iPhone15C2/2201.83».
 String _appleMailUa(String model, String ios) {
   final b = RegExp(r'(\d+)([A-Z])(\d+)').firstMatch(ios.split(' ').last);
-  final build = b == null
-      ? '2101.0'
-      : '${b.group(1)}${(b.group(2)!.codeUnitAt(0) - 64).toString().padLeft(2, '0')}.${b.group(3)}';
+  // Без сборки — по версии системы, как в приложении («18.1» → 2201.0).
+  final v = RegExp(r'(\d+)\.(\d+)').firstMatch(ios);
+  final build = b != null
+      ? '${b.group(1)}${(b.group(2)!.codeUnitAt(0) - 64).toString().padLeft(2, '0')}.${b.group(3)}'
+      : v == null
+          ? '2101.0'
+          : '${int.parse(v.group(1)!) + 4}${v.group(2)!.padLeft(2, '0')}.0';
   return 'Apple-${model.replaceAll(',', 'C')}/$build';
+}
+
+/// Как DeviceUserAgent.iosVersionForMac: версия iPadOS той же поры, что
+/// macOS (15 — 18; с 26 номера общие).
+String _iosForMac(String macVersion) {
+  final parts = macVersion.split('.');
+  final major = int.tryParse(parts.first) ?? 15;
+  final minor = parts.length > 1 ? parts[1] : '0';
+  return '${major >= 26 ? major : major + 3}.$minor';
+}
+
+/// Как DeviceUserAgent.macMailEwsUserAgent: Mail на Mac для EWS.
+String _macMailEwsUa(String version, String build) {
+  final major = int.tryParse(version.split('.').first) ?? 14;
+  final mail = switch (major) {
+    <= 12 => '3696.120.41.1.1',
+    13 => '3731.700.6',
+    14 => '3774.600.62',
+    _ => '3826.400.131.1.6',
+  };
+  return 'Mac OS X/$version${build.isEmpty ? '' : ' ($build)'}; ExchangeWebServices/10.0 (269); Mail/16.0 ($mail)';
 }
 
 String _hash(String s) {

@@ -1,4 +1,4 @@
-/// Нативная часть режима совместимости со шлюзом (Android).
+/// Нативная часть режима совместимости со шлюзом (Android, iPhone, Mac).
 ///
 /// Dart-сторона канала `ogneliss/native_http` — в приложении:
 /// `lib/core/network/native_android_http_client.dart` и

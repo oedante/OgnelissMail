@@ -16,9 +16,18 @@
 // острова видно ленту («то что за панелью видно по краям», владелец
 // 13.12.2026). Чтобы последняя строка не пряталась под панелью навсегда,
 // списки разделов добавляют снизу её высоту ([AppBottomBar.scrollEnd]).
+//
+// Стекло (13.12.2026, просьба владельца — «полупрозрачный фон как у Ogneliss
+// Dialer», PanelIsland.kt): подложка острова полупрозрачная ([glassAlpha]),
+// под ней — размытая лента ([glassBlur]), «матовое стекло». Тени нет: под
+// полупрозрачной подложкой она просвечивала бы и делала её грязной; край —
+// линия 1 dp. Высококонтрастная тема — плотная подложка без размытия: там
+// граница важнее вида. Остров чуть выше полосы во всю ширину: поля сверху и
+// снизу по 12, между значком и подписью 4 (как у Dialer).
 
 import 'dart:io' show Platform;
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -91,6 +100,14 @@ class AppBottomBar extends StatelessWidget {
   /// Поля острова: по бокам, сверху и снизу.
   static const islandMargin = EdgeInsets.fromLTRB(Space.m, Space.xs, Space.m, Space.s);
 
+  /// Непрозрачность подложки острова (Dialer: GLASS_ALPHA): сквозь неё видна
+  /// размытая лента.
+  static const glassAlpha = 0.72;
+
+  /// Размытие ленты под островом. Dialer — радиус 24 dp; у Android радиус
+  /// переводится в сигму как 0,577 × радиус + 0,5 — около 14.
+  static const glassBlur = 14.0;
+
   /// Нижний отступ прокручиваемого списка корневого экрана. Под островом
   /// экран уходит под панель, и её высоту оболочка передаёт отступом снизу
   /// (MediaQuery.padding.bottom, Scaffold.extendBody): последняя строка
@@ -139,6 +156,7 @@ class AppBottomBar extends StatelessWidget {
           child: _Item(
             destination: destinations[i],
             selected: i == selectedIndex,
+            labelGap: island ? Space.xs : Space.xxs,
             onTap: () {
               HapticFeedback.selectionClick();
               onSelected(i);
@@ -156,10 +174,10 @@ class AppBottomBar extends StatelessWidget {
     Widget content = Padding(
       // Сверху — место для значка с числом непрочитанных: раньше он
       // выходил за верх панели (замечание 09.10.2026). У острова — поровну
-      // сверху и снизу и поле по бокам: подписи крайних вкладок не заходят
-      // на скругление.
+      // сверху и снизу (чуть выше, 13.12.2026) и поле по бокам: подписи
+      // крайних вкладок не заходят на скругление.
       padding: island
-          ? const EdgeInsets.fromLTRB(Space.s, Space.s + Space.xxs, Space.s, Space.s)
+          ? const EdgeInsets.symmetric(horizontal: Space.s, vertical: Space.m)
           : const EdgeInsets.only(top: Space.m, bottom: Space.s - 2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -190,37 +208,32 @@ class AppBottomBar extends StatelessWidget {
       content = Ink(decoration: BoxDecoration(gradient: g), child: content);
     }
     if (island) {
-      final dark = theme.brightness == Brightness.dark;
       final radius = BorderRadius.circular(Radii.of(Radii.panel));
+      final glass = !OgnelissLook.of(context).outlined;
+      Widget body = Material(
+        color: glass ? bg.withValues(alpha: bg.a * glassAlpha) : bg,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: content,
+      );
+      if (glass) {
+        // Размытие — только в пределах острова: BackdropFilter размывает всё
+        // под собой до ближайшего клипа.
+        body = ClipRRect(
+          borderRadius: radius,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: glassBlur, sigmaY: glassBlur),
+            child: body,
+          ),
+        );
+      }
       return TextScaleCap(
         // Поля прозрачные: за ними — экран раздела; касание поля доходит до
         // него (у Padding своего отклика нет).
-        child: Padding(
-          padding: islandMargin,
-          // Тень и тонкая граница: остров отделён от ленты, которая идёт под
-          // ним, и на белом фоне светлой темы, где цвет панели почти как фон.
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: dark ? 0.4 : 0.12),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Material(
-              color: bg,
-              shape: RoundedRectangleBorder(
-                borderRadius: radius,
-                side: BorderSide(color: scheme.outlineVariant),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: content,
-            ),
-          ),
-        ),
+        child: Padding(padding: islandMargin, child: body),
       );
     }
     return TextScaleCap(
@@ -304,7 +317,16 @@ class _Item extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
-  const _Item({required this.destination, required this.selected, required this.onTap, this.onLongPress});
+  /// Между пилюлей и подписью: у острова 4, во всю ширину 2.
+  final double labelGap;
+
+  const _Item({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+    required this.labelGap,
+    this.onLongPress,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -341,7 +363,7 @@ class _Item extends StatelessWidget {
                 child: selected ? (destination.selectedIcon ?? destination.icon) : destination.icon,
               ),
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: labelGap),
             Text(
               destination.label,
               maxLines: 1,

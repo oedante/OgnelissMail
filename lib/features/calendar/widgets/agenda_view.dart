@@ -13,6 +13,7 @@ import '../../../data/database/app_database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../calendar_data.dart';
 import 'event_tile.dart';
+import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 
 class AgendaView extends StatelessWidget {
   final DateTime from;
@@ -51,7 +52,8 @@ class AgendaView extends StatelessWidget {
     final items = _buildItems();
     return ListView.builder(
       controller: controller,
-      padding: const EdgeInsets.only(bottom: 96),
+      // Под островом — не меньше его высоты (13.12.2026).
+      padding: EdgeInsets.only(bottom: AppBottomBar.scrollEnd(context, 96)),
       itemCount: items.length + 2,
       itemBuilder: (context, i) {
         if (i == 0) {

@@ -4612,4 +4612,6 @@
     <string name="mailTipOofUntil">{name}: risposta automatica fino a {date}: «{text}»</string>
     <string name="mailTipAway">{name}: fuori sede (secondo il calendario)</string>
     <string name="mailTipAwayUntil">{name}: fuori sede fino a {date} (secondo il calendario)</string>
+    <string name="barIsland">Barra fluttuante</string>
+    <string name="barIslandHint">Arrotondata, con margini ai bordi. Disattiva per una barra a tutta larghezza</string>
 </resources>

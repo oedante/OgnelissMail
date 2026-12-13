@@ -4666,4 +4666,6 @@
     <string name="mailTipOofUntil">{name}: automatyczna odpowiedź do {date}: „{text}”</string>
     <string name="mailTipAway">{name}: poza biurem (według kalendarza)</string>
     <string name="mailTipAwayUntil">{name}: poza biurem do {date} (według kalendarza)</string>
+    <string name="barIsland">Pływający pasek</string>
+    <string name="barIslandHint">Zaokrąglony, z marginesami po bokach. Wyłącz, aby pasek miał pełną szerokość</string>
 </resources>

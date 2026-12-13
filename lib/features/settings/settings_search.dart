@@ -61,6 +61,8 @@ const _entries = <_Entry>[
   _Entry('menuSideTitle', 'textScreenTitle', AppIcons.menu, '/settings/general', mobileOnly: true),
   // Разделы бокового меню (2.7.17): «Папки», «Умные папки», «Избранное».
   _Entry('drawerSectionsTitle', 'textScreenTitle', AppIcons.menu, '/settings/general'),
+  // Нижняя панель «островом» (13.12.2026).
+  _Entry('barIsland', 'textScreenTitle', AppIcons.rounded_corner, '/settings/general', mobileOnly: true),
   // ── Уведомления ──
   _Entry('notifications', 'sectionGeneral', AppIcons.notifications, '/settings/notifications'),
   _Entry('notifyNewMail', 'notifications', AppIcons.notifications, '/settings/notifications'),

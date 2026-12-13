@@ -4612,4 +4612,6 @@
     <string name="mailTipOofUntil">{name}: automatic reply until {date}: \"{text}\"</string>
     <string name="mailTipAway">{name}: out of office (calendar)</string>
     <string name="mailTipAwayUntil">{name}: out of office until {date} (calendar)</string>
+    <string name="barIsland">Floating panel</string>
+    <string name="barIslandHint">Rounded, with margins at the edges. Turn off for a full-width panel</string>
 </resources>

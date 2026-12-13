@@ -1460,18 +1460,20 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   /// состояния ленты: удалив последнее письмо папки, его можно вернуть и
   /// с пустого экрана. Без строк область нулевой высоты — касаниям ленты
   /// не мешает.
-  Widget _withBottomStrips(Widget body) => Stack(fit: StackFit.expand, children: [
-        body,
-        const Positioned(
-          left: 0,
-          right: 0,
-          bottom: Space.s,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            PendingSendStrip(),
-            UndoStrip(),
-          ]),
-        ),
-      ]);
+  // Над островом (13.12.2026): лента уходит под панель — плашки выше неё.
+  Widget _withBottomStrips(Widget body) => Builder(
+      builder: (context) => Stack(fit: StackFit.expand, children: [
+            body,
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: Space.s + MediaQuery.paddingOf(context).bottom,
+              child: const Column(mainAxisSize: MainAxisSize.min, children: [
+                PendingSendStrip(),
+                UndoStrip(),
+              ]),
+            ),
+          ]));
 
   /// Недавние поисковые запросы. Показываются, пока поле поиска пустое.
   Widget _buildSearchHistory(ThemeData theme, AppLocalizations l10n) {
@@ -1796,7 +1798,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       physics: const AlwaysScrollableScrollPhysics(),
       // Запас снизу под кнопку «Написать»: она закрывала метку папки и
       // время последнего письма, и прокрутить его из-под кнопки было нельзя.
-      padding: const EdgeInsets.only(bottom: 96),
+      // Под островом — не меньше его высоты (13.12.2026).
+      padding: EdgeInsets.only(bottom: AppBottomBar.scrollEnd(context, 96)),
       // +1 для индикатора подгрузки снизу
       itemCount: grouped.length + (emailState.hasMore ? 1 : 0),
       itemBuilder: (context, index) => _RowMark(index: index, marks: _rowMarks, child: _itemAt(context, index)),

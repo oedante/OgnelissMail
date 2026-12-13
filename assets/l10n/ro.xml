@@ -4639,4 +4639,6 @@
     <string name="mailTipOofUntil">{name}: răspuns automat până la {date}: „{text}”</string>
     <string name="mailTipAway">{name}: absent (conform calendarului)</string>
     <string name="mailTipAwayUntil">{name}: absent până la {date} (conform calendarului)</string>
+    <string name="barIsland">Bară plutitoare</string>
+    <string name="barIslandHint">Rotunjită, cu margini la capete. Dezactivați pentru o bară pe toată lățimea</string>
 </resources>

@@ -85,6 +85,7 @@ import 'package:ogneliss/widgets/common/hero_email_transition.dart';
 import 'package:ogneliss/widgets/common/ui_zoom.dart';
 import 'package:ogneliss/widgets/navigation/app_bottom_bar.dart';
 import 'package:ogneliss/widgets/navigation/main_shell.dart';
+import 'package:ogneliss/widgets/navigation/system_strip.dart';
 import 'package:ogneliss/features/mail/providers/drawer_prefs.dart' show MailBarOrderNotifier;
 import 'package:ogneliss/widgets/ui/action_sheet.dart';
 import 'package:ogneliss/widgets/ui/app_menu_button.dart';
@@ -289,6 +290,10 @@ Future<void> _shellShot(
   required AppDatabase db,
   required SharedPreferences prefs,
   Future<void> Function(WidgetTester tester)? before,
+  ThemeData? theme,
+  // Системная полоса снизу (жестовая, 2.7.19): приложение отступает от неё
+  // само и красит её, как main.dart, — видно, сливается ли она с панелью.
+  double bottomInset = 0,
 }) async {
   FlutterSecureStorage.setMockInitialValues({});
   tester.view.physicalSize = _phone * 2;
@@ -319,7 +324,7 @@ Future<void> _shellShot(
     ],
     child: MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme(1.0),
+      theme: theme ?? AppTheme.lightTheme(1.0),
       locale: const Locale('ru'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
@@ -333,10 +338,19 @@ Future<void> _shellShot(
         final mq = MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling);
         final zoom = UiZoom.auto(mq.size, 1.0);
         UiZoom.current = zoom;
-        return MediaQuery(
-          data: mq,
-          child: UiZoomBox(zoom: zoom, child: MediaQuery(data: UiZoom.scaleData(mq, zoom), child: child!)),
-        );
+        Widget app = UiZoomBox(zoom: zoom, child: MediaQuery(data: UiZoom.scaleData(mq, zoom), child: child!));
+        if (bottomInset > 0) {
+          final t = Theme.of(context);
+          app = ValueListenableBuilder<Color?>(
+            valueListenable: SystemStrip.color,
+            builder: (_, strip, safe) => ColoredBox(
+              color: strip ?? t.navigationBarTheme.backgroundColor ?? t.scaffoldBackgroundColor,
+              child: safe,
+            ),
+            child: Padding(padding: EdgeInsets.only(bottom: bottomInset), child: app),
+          );
+        }
+        return MediaQuery(data: mq, child: app);
       },
     ),
   ));
@@ -1254,6 +1268,51 @@ void main() {
           : null);
       await tester.runAsync(db.close);
     });
+  }
+  // Нижняя панель «островом» (13.12.2026) и во всю ширину — светлая и
+  // тёмная темы, с жестовой полосой снизу.
+  // Запуск: flutter test tool/shots --plain-name «остров» --update-goldens
+  for (final (name, location) in const [
+    ('mail', '/mail'),
+    ('calendar', '/calendar'),
+    ('myday', '/my-day'),
+    ('tasks', '/tasks'),
+    ('notes', '/notes'),
+  ]) {
+    for (final t in const ['light', 'dark']) {
+      for (final island in const [true, false]) {
+        testWidgets('остров — $name $t ${island ? 'остров' : 'край'}', (tester) async {
+          SharedPreferences.setMockInitialValues(
+              {'s_active_account': 'a1', 'reading_pane_asked_v1': true, 'phone_bar_island': island});
+          final prefs = await SharedPreferences.getInstance();
+          final db = (await tester.runAsync(() async {
+            final db = await _db();
+            await _letter(db);
+            await _inbox(db);
+            await _demoPim(db);
+            // Ещё письма — лента доходит до низа и идёт под остров.
+            final now = DateTime.now();
+            for (var i = 0; i < 8; i++) {
+              await db.into(db.emails).insert(EmailsCompanion.insert(
+                    id: 'x$i',
+                    accountId: 'a1',
+                    folderId: 'inbox',
+                    fromEmail: 'colleague$i@corp.example',
+                    fromName: Value(const ['Анна Смирнова', 'Глеб Сафин', 'Дарья Ким', 'Егор Лосев'][i % 4]),
+                    toRecipients: '[{"email":"i.petrov@corp.example","displayName":"Иван Петров"}]',
+                    subject: 'Отчёт по проекту, неделя ${i + 1}',
+                    bodyPreview: const Value('Коллеги, прикладываю сводку за неделю и план на следующую.'),
+                    receivedAt: now.subtract(Duration(hours: 60 + i * 20)),
+                  ));
+            }
+            return db;
+          }))!;
+          await _shellShot(tester, 'island_${name}_${t}_${island ? 'on' : 'off'}', location,
+              db: db, prefs: prefs, theme: _themes[t]!(), bottomInset: 24);
+          await tester.runAsync(db.close);
+        });
+      }
+    }
   }
   for (final more in const [false, true]) {
     testWidgets('презентация телефон — письмо${more ? ', ещё' : ''}', (tester) async {

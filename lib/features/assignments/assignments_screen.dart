@@ -261,7 +261,7 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
         EmptyState(icon: AppIcons.assignment_ind, title: l10n.tr('assignEmpty'), message: l10n.tr('assignEmptyHint')),
       ]);
     }
-    return ListView(padding: const EdgeInsets.only(bottom: 96), children: children);
+    return ListView(padding: EdgeInsets.only(bottom: AppBottomBar.scrollEnd(context, 96)), children: children);
   }
 }
 

@@ -193,6 +193,24 @@ class MenuOnRightNotifier extends Notifier<bool> {
 
 final menuOnRightProvider = NotifierProvider<MenuOnRightNotifier, bool>(MenuOnRightNotifier.new);
 
+/// Нижняя панель телефона «островом» (13.12.2026, просьба владельца: «не от
+/// края до края, а островом», как в Telegram): скруглённая, с полями по
+/// краям и снизу. По умолчанию включена; выключатель — «Общие → Нижняя
+/// панель» (вернуть панель во всю ширину).
+class BarIslandNotifier extends Notifier<bool> {
+  static const _k = 'phone_bar_island';
+
+  @override
+  bool build() => ref.read(sharedPrefsProvider).getBool(_k) ?? true;
+
+  Future<void> set(bool island) async {
+    state = island;
+    await ref.read(sharedPrefsProvider).setBool(_k, island);
+  }
+}
+
+final barIslandProvider = NotifierProvider<BarIslandNotifier, bool>(BarIslandNotifier.new);
+
 /// Разделы нижней панели телефона (2.2.0, просьба пользователя 10.11.2026:
 /// «контакты редко нужны — в избранное, а „Мой день“ — в нижний бар»).
 /// Четыре места — по два слева и справа от кнопки «Создать», она всегда в

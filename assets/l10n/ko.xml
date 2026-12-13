@@ -4585,4 +4585,6 @@
     <string name="mailTipOofUntil">{name}: 자동 회신({date}까지): “{text}”</string>
     <string name="mailTipAway">{name}: 부재 중(일정 기준)</string>
     <string name="mailTipAwayUntil">{name}: {date}까지 부재 중(일정 기준)</string>
+    <string name="barIsland">플로팅 바</string>
+    <string name="barIslandHint">모서리가 둥글고 가장자리에 여백이 있습니다. 끄면 전체 너비 바로 표시됩니다</string>
 </resources>

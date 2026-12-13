@@ -23,6 +23,7 @@ import '../../services/notifications/notification_router.dart';
 import '../../services/calendar/quick_create_service.dart' show quickCreateProvider;
 import '../../core/theme/app_icons.dart';
 import 'app_bottom_bar.dart';
+import 'system_strip.dart';
 import 'panel_requests.dart';
 import '../ui/action_sheet.dart';
 import '../common/peek_card.dart';
@@ -45,7 +46,7 @@ import '../../l10n/app_localizations.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/accounts/account_labels.dart' show accountLabelsProvider;
 import '../../features/mail/providers/mail_providers.dart';
-import '../../features/mail/providers/drawer_prefs.dart' show BarItem, PhoneBarNotifier, phoneBarProvider;
+import '../../features/mail/providers/drawer_prefs.dart' show BarItem, PhoneBarNotifier, barIslandProvider, phoneBarProvider;
 import '../../features/mail/providers/start_screen.dart' show startRouteProvider;
 import 'phone_bar.dart';
 import 'section_nav.dart';
@@ -69,6 +70,15 @@ import '../common/account_avatar.dart';
 class MainShell extends ConsumerStatefulWidget {
   final Widget child;
   const MainShell({super.key, required this.child});
+
+  /// Фон корневого экрана раздела — им окрашена системная полоса под
+  /// панелью-островом.
+  /// Лента писем и контакты — на заливке списка, остальные разделы — на
+  /// фоне экрана (их Scaffold — без своего цвета).
+  static Color rootBackground(BuildContext context, String path) => switch (path) {
+        '/mail' || '/contacts' => AppColors.listFill(context),
+        _ => Theme.of(context).scaffoldBackgroundColor,
+      };
 
   @override
   ConsumerState<MainShell> createState() => _MainShellState();
@@ -146,7 +156,15 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
   @override
   void didChangeMetrics() {
     unawaited(OrientationPolicy.apply());
+    // Клавиатура открыта — экран не уходит под остров (иначе над ней
+    // оставался бы пустой запас на высоту панели, она и так за клавиатурой).
+    if (!mounted) return;
+    final view = View.maybeOf(context);
+    final keyboard = view != null && view.viewInsets.bottom > 0;
+    if (keyboard != _keyboard) setState(() => _keyboard = keyboard);
   }
+
+  bool _keyboard = false;
 
   /// Системе не хватает памяти: сбросить подготовленные письма и картинки
   /// (их соберёт заново открытие письма) и кэш декодированных картинок Flutter.
@@ -349,7 +367,13 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
       );
     } else {
       // Phone: BottomNav
+      final path = GoRouterState.of(context).uri.path;
+      final phoneRoot = _phoneRoots.contains(path);
       body = Scaffold(
+        // Панель «островом» (13.12.2026): экран раздела уходит под неё — по
+        // краям острова видно ленту (владелец: «то что за панелью видно по
+        // краям»); высоту панели экран получает отступом снизу.
+        extendBody: phoneRoot && ref.watch(barIslandProvider) && !_keyboard,
         body: _withSyncOverlay(Column(
           children: [
             if (focusState.isEnabled && focusState.isCurrentlyActive)
@@ -363,9 +387,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
         // открываются внутри оболочки, и под их собственной панелью действий
         // вкладки стояли второй полосой (замечание 05.10.2026).
         // Плавающей кнопки на телефоне нет: «Создать» — в центре панели.
-        bottomNavigationBar: _phoneRoots.contains(GoRouterState.of(context).uri.path)
-            ? _phoneBar(context, l10n, theme, unreadCount)
-            : null,
+        bottomNavigationBar: phoneRoot ? _phoneBar(context, l10n, theme, unreadCount) : null,
       );
     }
 
@@ -505,9 +527,13 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
           _ => NavigationDestination(
               icon: Icon(barIcon(i)), selectedIcon: Icon(barIcon(i), fill: 1), label: barLabel(i, l10n)),
         };
+    // Панель «островом» (13.12.2026): системная полоса под приложением
+    // (main.dart) — цвета фона экрана раздела, а не панели.
+    final island = ref.watch(barIslandProvider);
     // Нижняя панель — всегда по теме (решение владельца 13.10.2026): цвет
     // ящика окрашивает только верхнюю панель ленты. В 1.6.2 окрашивались обе.
-    return AppBottomBar(
+    final bar = AppBottomBar(
+      island: island,
       selectedIndex: barSelected(items, path),
       destinations: [for (final i in items) dest(i)],
       // В режиме выбора писем внизу — панель действий списка; центральная
@@ -541,6 +567,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
         }
       },
     );
+    return island ? SystemStripColor(color: MainShell.rootBackground(context, path), child: bar) : bar;
   }
 
   /// Портрет внизу: меню ящиков, папок и избранного. В почте — открыть или

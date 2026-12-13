@@ -4585,4 +4585,6 @@
     <string name="mailTipOofUntil">{name}: ตอบกลับอัตโนมัติถึง {date}: “{text}”</string>
     <string name="mailTipAway">{name}: ไม่อยู่ที่สำนักงาน (ตามปฏิทิน)</string>
     <string name="mailTipAwayUntil">{name}: ไม่อยู่ที่สำนักงานถึง {date} (ตามปฏิทิน)</string>
+    <string name="barIsland">แถบลอย</string>
+    <string name="barIslandHint">มุมโค้ง มีระยะขอบด้านข้าง ปิดเพื่อให้แถบเต็มความกว้าง</string>
 </resources>

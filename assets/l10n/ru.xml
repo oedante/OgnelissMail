@@ -4666,4 +4666,6 @@
     <string name="mailTipOofUntil">{name} — автоответ до {date}: «{text}»</string>
     <string name="mailTipAway">{name} — нет на месте (по календарю)</string>
     <string name="mailTipAwayUntil">{name} — нет на месте до {date} (по календарю)</string>
+    <string name="barIsland">Панель островом</string>
+    <string name="barIslandHint">Скруглённая, с полями по краям. Выключите — панель во всю ширину</string>
 </resources>

@@ -4611,4 +4611,6 @@
     <string name="mailTipOofUntil">{name}: {date} तक स्वचालित जवाब: “{text}”</string>
     <string name="mailTipAway">{name}: कार्यालय से बाहर (कैलेंडर के अनुसार)</string>
     <string name="mailTipAwayUntil">{name}: {date} तक कार्यालय से बाहर (कैलेंडर के अनुसार)</string>
+    <string name="barIsland">तैरता पैनल</string>
+    <string name="barIslandHint">गोल किनारों वाला, किनारों पर जगह के साथ। पूरी चौड़ाई के पैनल के लिए बंद करें</string>
 </resources>

@@ -4645,4 +4645,6 @@
     <string name="mailTipOofUntil">{name}: automatická odpověď do {date}: „{text}“</string>
     <string name="mailTipAway">{name}: mimo kancelář (podle kalendáře)</string>
     <string name="mailTipAwayUntil">{name}: mimo kancelář do {date} (podle kalendáře)</string>
+    <string name="barIsland">Plovoucí panel</string>
+    <string name="barIslandHint">Zaoblený, s okraji po stranách. Vypněte pro panel přes celou šířku</string>
 </resources>

@@ -42,6 +42,7 @@ import '../../../services/sync/sync_service.dart' show syncServiceProvider;
 import '../../../widgets/common/account_avatar.dart';
 import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/common/text_scale_cap.dart';
+import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../../settings/providers/account_groups_provider.dart' show activeGroupIdProvider;
 import '../../settings/providers/settings_provider.dart';
 import '../providers/folder_names.dart';
@@ -204,7 +205,7 @@ class AccountsBoardScreen extends ConsumerWidget {
         child: ListView(
           key: const ValueKey('board_list'),
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
+          padding: EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, AppBottomBar.scrollEnd(context, Space.xl)),
           children: [
             if (accounts.isEmpty)
               Padding(
@@ -813,13 +814,15 @@ class AccountsStrip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accounts = [for (final a in ref.watch(accountsProvider)) if (a.isActive) a];
-    if (accounts.isEmpty) return const SizedBox.shrink();
+    // Под островом (13.12.2026) строка — нижняя панель «Моего дня»: её фон
+    // уходит под остров, ящики — над ним (SafeArea берёт высоту острова).
+    if (accounts.isEmpty) return const SafeArea(top: false, child: SizedBox.shrink());
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Material(
       key: const ValueKey('accounts_strip'),
       color: theme.colorScheme.surfaceContainerLow,
-      child: SizedBox(
+      child: SafeArea(top: false, child: SizedBox(
         height: 76,
         child: ListView(
           scrollDirection: Axis.horizontal,
@@ -840,7 +843,7 @@ class AccountsStrip extends ConsumerWidget {
             for (final a in accounts) _AccountStripItem(key: ValueKey('strip_${a.id}'), account: a),
           ],
         ),
-      ),
+      )),
     );
   }
 }

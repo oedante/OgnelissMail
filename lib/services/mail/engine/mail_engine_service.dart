@@ -789,27 +789,60 @@ class MailEngineService {
   /// (1.6.5). Нужен, чтобы цвет встречи совпадал с Outlook и в окне встречи
   /// были категории ящика, а не угаданные по названию. 2.7.5 (решение
   /// владельца 28.11.2026): не раз в сутки, а раз в час и при открытии
-  /// категорий ([maxAge]); цвета писем — тоже из него.
-  Future<void> _refreshCategoryList(AccountModel account) => refreshCategoryList(account);
+  /// категорий ([maxAge]); цвета писем — тоже из него. 2.7.19 (13.12.2026,
+  /// владелец: «Категории в оутлук переносятся без цвета»): и у ящика
+  /// ActiveSync — через EWS того же сервера, если он открыт
+  /// ([_directoryEws]; раньше у такого ящика списка не было вовсе).
+  Future<void> _refreshCategoryList(AccountModel account) => refreshCategoryList(account, probe: false);
+
+  /// Названия главного списка категорий по ящикам (нижний регистр): общий
+  /// [CategoryColors] хранит список одного ящика.
+  final Map<String, Set<String>> _masterNames = {};
+
+  /// Ящик, через который читается и пишется главный список категорий: сам
+  /// ящик (EWS), у ActiveSync — EWS того же сервера; null — списка нет.
+  Future<AccountModel?> _categoryDir(AccountModel account, {bool probe = true}) async =>
+      account.isMsExchange ? _directoryEws(account, probe: probe) : null;
 
   /// Обновить главный список категорий, если он старше [maxAge]
-  /// ([Duration.zero] — сейчас). true — список получен.
-  Future<bool> refreshCategoryList(AccountModel account, {Duration maxAge = const Duration(hours: 1)}) async {
-    if (!account.hasEwsExtras) return false;
+  /// ([Duration.zero] — сейчас). true — список получен. [probe] false — не
+  /// искать EWS у ящика ActiveSync, если он ещё не найден.
+  Future<bool> refreshCategoryList(AccountModel account,
+      {Duration maxAge = const Duration(hours: 1), bool probe = true}) async {
+    if (!account.isMsExchange) return false;
     final key = 'cat_master_at_${account.id}';
     final last = DateTime.tryParse(_prefs.getString(key) ?? '');
     if (last != null && DateTime.now().difference(last) < maxAge) return false;
     final g = await _viaGraph(account, 'категории',
         (graph) async => [for (final c in await graph.masterCategories()) (name: c.name, color: c.color)]);
-    final list = g.ok
-        ? g.value
-        : await _ews.getCategoryList(account).timeout(const Duration(seconds: 25), onTimeout: () => null);
+    List<({String name, int color})>? list;
+    if (g.ok) {
+      list = g.value;
+    } else {
+      final dir = await _categoryDir(account, probe: probe);
+      if (dir == null) return false;
+      list = await _ews.getCategoryList(dir).timeout(const Duration(seconds: 25), onTimeout: () => null);
+    }
     if (list == null) return false;
     await _prefs.setString(key, DateTime.now().toIso8601String());
+    _masterNames[account.id] = {for (final c in list) c.name.trim().toLowerCase()};
     if (list.isEmpty) return true;
     await CategoryColors.save(_prefs, list);
     AppLogger.info('Категории Outlook: ${list.length} (${AppLogger.mask(account.email)})');
     return true;
+  }
+
+  /// Записать цвет категории в главный список (нет — добавить): Graph,
+  /// иначе EWS (у ActiveSync — того же сервера). false — списка нет или
+  /// сервер отказал.
+  Future<bool> _writeCategoryColor(AccountModel account, String name, int color) async {
+    final g = await _viaGraph(account, 'цвет категории', (graph) async {
+      await graph.setMasterCategoryColor(name, color);
+      return true;
+    });
+    if (g.ok) return true;
+    final dir = await _categoryDir(account);
+    return dir != null && await _ews.setCategoryColor(dir, name, color);
   }
 
   /// Цвет категории — в главный список категорий Outlook ящика (2.7.5,
@@ -817,13 +850,8 @@ class MailEngineService {
   /// добавляется. [color] — номер цвета Outlook 0–24. Записано — список
   /// перечитывается. false — у ящика такого списка нет или сервер отказал.
   Future<bool> setMasterCategoryColor(AccountModel account, String name, int color) async {
-    if (!account.hasEwsExtras || color < 0 || color > 24) return false;
-    final g = await _viaGraph(account, 'цвет категории', (graph) async {
-      await graph.setMasterCategoryColor(name, color);
-      return true;
-    });
-    final ok = g.ok || await _ews.setCategoryColor(account, name, color);
-    if (!ok) {
+    if (!account.isMsExchange || color < 0 || color > 24) return false;
+    if (!await _writeCategoryColor(account, name, color)) {
       AppLogger.info('Цвет категории в Outlook не записан (${AppLogger.mask(account.email)})');
       return false;
     }
@@ -831,6 +859,44 @@ class MailEngineService {
     await refreshCategoryList(account, maxAge: Duration.zero);
     return true;
   }
+
+  /// Категории, которых нет в главном списке Outlook ящика, — туда, с тем
+  /// же цветом, что в приложении (2.7.19, владелец 13.12.2026: «Категории в
+  /// оутлук переносятся без цвета»: Outlook красит категорию только из
+  /// своего списка, остальные у него без цвета). Вызывается после записи
+  /// категорий письма. Списка нет (EWS закрыт) или сбой — только журнал.
+  Future<void> addMissingCategories(AccountModel account, Iterable<String> names) async {
+    if (!account.isMsExchange) return;
+    final wanted = {for (final n in names) if (n.trim().isNotEmpty) n.trim()};
+    if (wanted.isEmpty) return;
+    try {
+      // Список этого ящика в памяти — не старше часа; после перезапуска —
+      // прочитать сейчас.
+      await refreshCategoryList(account, maxAge: _masterNames.containsKey(account.id) ? const Duration(hours: 1) : Duration.zero);
+      final known = _masterNames[account.id];
+      if (known == null) return;
+      final missing = missingCategories(wanted, known);
+      if (missing.isEmpty) return;
+      final chosen = CategoryColors.chosen(_prefs);
+      var added = 0;
+      for (final name in missing) {
+        if (await _writeCategoryColor(account, name, CategoryColors.outlookIndexOf(CategoryColors.colorFor(name, chosen)))) {
+          added++;
+        }
+      }
+      AppLogger.info('Категории — в список Outlook: $added из ${missing.length} (${AppLogger.mask(account.email)})');
+      if (added > 0) await refreshCategoryList(account, maxAge: Duration.zero);
+    } catch (e) {
+      AppLogger.debug('Категории — в список Outlook: $e');
+    }
+  }
+
+  /// Категории из [names], которых нет в списке [known] (нижний регистр).
+  @visibleForTesting
+  static List<String> missingCategories(Iterable<String> names, Set<String> known) => [
+        for (final n in names)
+          if (n.trim().isNotEmpty && !known.contains(n.trim().toLowerCase())) n.trim(),
+      ];
 
   Future<List<CalendarEventModel>> getCalendarEvents(AccountModel account) async {
     final engine = await _engineFor(account);
@@ -1919,7 +1985,9 @@ class MailEngineService {
   /// блокируют учётную запись домена.
   final Map<String, Future<AccountModel?>> _dirProbe = {};
 
-  Future<AccountModel?> _directoryEws(AccountModel account) async {
+  /// [probe] false — только уже найденный адрес, без пробы (фоновая
+  /// синхронизация календаря не ждёт 25 с недоступного EWS).
+  Future<AccountModel?> _directoryEws(AccountModel account, {bool probe = true}) async {
     if (account.hasEwsExtras || account.isExchange) return account;
     if (!account.usesEas || account.authFailedAt != null) return null;
     final host = (account.exchangeServer ?? '').trim();
@@ -1927,6 +1995,7 @@ class MailEngineService {
     final key = 'ews_dir_${account.id}';
     final saved = _prefs.getString(key) ?? '';
     if (saved.startsWith('https://')) return account.copyWith(ewsUrl: saved);
+    if (!probe) return null;
     final at = int.tryParse(saved.replaceFirst('none:', ''));
     if (at != null && DateTime.now().millisecondsSinceEpoch - at < const Duration(days: 7).inMilliseconds) {
       return null;
@@ -2500,12 +2569,15 @@ class MailEngineService {
         await eas.setEmailCategories(
             me.MessageRef(id: itemId, folderId: fid, serverId: _serverId(itemId)), categories);
         await _persistKey(account, eas, fid);
+        // Новые категории — и в список Outlook, с цветом (2.7.19).
+        unawaited(addMissingCategories(account, categories));
         return true;
       });
     }
-    return _ewsPrimary(account)
-        ? _ews.setCategories(account, itemId: itemId, categories: categories)
-        : false;
+    if (!_ewsPrimary(account)) return false;
+    final ok = await _ews.setCategories(account, itemId: itemId, categories: categories);
+    if (ok) unawaited(addMissingCategories(account, categories));
+    return ok;
   }
 
   /// Управление папками на сервере — EWS (EAS folderCreate/Update/Delete отложены).

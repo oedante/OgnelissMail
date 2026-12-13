@@ -386,11 +386,12 @@ Future<void> pickCategoryColor(BuildContext context, WidgetRef ref, String name)
   unawaited(pushCategoryColorToOutlook(ref, name, picked));
 }
 
-/// Ящики, у которых есть главный список категорий Outlook (Exchange с EWS
-/// или Microsoft 365).
+/// Ящики Exchange — у них есть главный список категорий Outlook (EWS,
+/// Microsoft 365; у ActiveSync — EWS того же сервера, если открыт: 2.7.19,
+/// раньше такие ящики пропускались, и цвет в Outlook не уходил).
 List<AccountModel> _outlookAccounts(WidgetRef ref) {
   try {
-    return [for (final a in ref.read(accountsProvider)) if (a.isMsExchange && a.hasEwsExtras) a];
+    return [for (final a in ref.read(accountsProvider)) if (a.isMsExchange) a];
   } catch (_) {
     return const []; // ящики ещё не загружены — в Outlook нечего писать
   }

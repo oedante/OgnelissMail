@@ -2,6 +2,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/utils/category_colors.dart';
 import 'package:ogneliss/features/settings/providers/categories_provider.dart' show categoryColor;
+import 'package:ogneliss/services/mail/engine/mail_engine_service.dart' show MailEngineService;
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -122,5 +123,33 @@ void main() {
     expect(CategoryColors.russianNames(), isTrue);
     expect(CategoryColors.isStandardName('Оранжевая категория'), isTrue);
     expect(CategoryColors.isStandardName('Отпуск'), isFalse);
+  });
+
+  // 2.7.19 (владелец 13.12.2026: «Категории в оутлук переносятся без цвета»):
+  // категория, которой нет в главном списке Outlook, уходит туда с цветом
+  // приложения — Outlook красит категорию только из своего списка.
+  test('новые категории — каких нет в списке Outlook (без учёта регистра)', () {
+    expect(
+        MailEngineService.missingCategories(
+            ['Финансы', 'Красная категория', ' ', 'ПРОЕКТЫ', ' Отпуск '], {'красная категория', 'проекты'}),
+        ['Финансы', 'Отпуск']);
+    expect(MailEngineService.missingCategories(['Финансы'], {'финансы'}), isEmpty);
+  });
+
+  test('цвет для Outlook — тот же, что в приложении: выбранный, иначе по названию', () async {
+    SharedPreferences.setMockInitialValues({
+      CategoryColors.chosenKey: '{"Финансы": ${CategoryColors.outlookColor(19)!.toARGB32()}}',
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final chosen = CategoryColors.chosen(prefs);
+    expect(CategoryColors.outlookIndexOf(CategoryColors.colorFor('Финансы', chosen)), 19);
+    expect(CategoryColors.colorFor('Отпуск', chosen), CategoryColors.nameColor('Отпуск'));
+    expect(CategoryColors.colorFor('Финансы', chosen), categoryColor('Финансы', chosen));
+    // Цвет по названию — всегда один из цветов Outlook.
+    final i = CategoryColors.outlookIndexOf(CategoryColors.nameColor('Отпуск'));
+    expect(CategoryColors.outlookColor(i), CategoryColors.nameColor('Отпуск'));
+    // Испорченная настройка — без выбранных цветов.
+    SharedPreferences.setMockInitialValues({CategoryColors.chosenKey: 'не json'});
+    expect(CategoryColors.chosen(await SharedPreferences.getInstance()), isEmpty);
   });
 }

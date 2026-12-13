@@ -211,6 +211,28 @@ class CategoryColors {
     return i == null ? argb : _outlook[i].toARGB32();
   }
 
+  /// Ключ настройки с цветами, выбранными пользователем (название → ARGB;
+  /// пишет CategoryColorsNotifier, 2.7.5).
+  static const chosenKey = 'category_colors_v1';
+
+  /// Цвета, выбранные пользователем: название → ARGB.
+  static Map<String, int> chosen(SharedPreferences p) {
+    try {
+      final raw = p.getString(chosenKey);
+      if (raw == null) return const {};
+      return {for (final e in (jsonDecode(raw) as Map).entries) '${e.key}': (e.value as num).toInt()};
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// Цвет категории в приложении: выбранный пользователем (цвет прежней
+  /// палитры — нынешний того же номера), иначе — по названию ([nameColor]).
+  static Color colorFor(String name, Map<String, int> chosen) {
+    final c = chosen[name];
+    return c != null ? Color(canonical(c)!) : nameColor(name);
+  }
+
   static String _plain(String s) => s.trim().toLowerCase().replaceAll('ё', 'е');
 
   /// Язык названия стандартной категории: true — русское, false —

@@ -3,6 +3,11 @@
 // острова видно ленту («то что за панелью видно по краям»), а списки
 // прибавляют снизу высоту острова. Системная полоса под приложением — фон
 // экрана. Во всю ширину — как раньше: линия сверху, полоса цвета панели.
+// Стекло (13.12.2026, как у Ogneliss Dialer): подложка полупрозрачная, под ней
+// размытая лента, без тени; высокий контраст — плотная, без размытия. Остров
+// чуть выше полосы во всю ширину.
+
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +65,58 @@ void main() {
     // Список прокручивается выше острова: отступ — высота панели с полями.
     final barHeight = tester.getSize(find.byType(AppBottomBar)).height;
     expect(listEnd, barHeight + Space.s);
+  });
+
+  // Новое дерево на каждую тему: MaterialApp переходит к новой теме плавно,
+  // и цвета сразу после смены — промежуточные.
+  Future<void> island(WidgetTester tester, ThemeData theme) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(MaterialApp(
+      theme: theme,
+      home: Scaffold(extendBody: true, body: const SizedBox.expand(), bottomNavigationBar: _bar(island: true)),
+    ));
+  }
+
+  Finder inBar(Type type) => find.descendant(of: find.byType(AppBottomBar), matching: find.byType(type));
+
+  bool hasShadow(WidgetTester tester) => tester
+      .widgetList<DecoratedBox>(inBar(DecoratedBox))
+      .any((b) => b.decoration is BoxDecoration && ((b.decoration as BoxDecoration).boxShadow?.isNotEmpty ?? false));
+
+  testWidgets('остров — матовое стекло: полупрозрачная подложка, размытие, без тени', (tester) async {
+    for (final theme in [AppTheme.lightTheme(1.0), AppTheme.darkTheme(1.0)]) {
+      await island(tester, theme);
+      final color = _barMaterial(tester).color!;
+      final base = theme.navigationBarTheme.backgroundColor ?? theme.colorScheme.surfaceContainer;
+      expect(color.a, closeTo(base.a * AppBottomBar.glassAlpha, 0.01), reason: theme.brightness.name);
+      expect(color.withValues(alpha: 1), base.withValues(alpha: 1), reason: 'цвет панели темы, только прозрачнее');
+      final blur = tester.widget<BackdropFilter>(inBar(BackdropFilter));
+      expect(blur.filter, ImageFilter.blur(sigmaX: AppBottomBar.glassBlur, sigmaY: AppBottomBar.glassBlur));
+      // Размытие — в пределах острова, не всего экрана под панелью.
+      expect(find.ancestor(of: find.byWidget(blur), matching: find.byType(ClipRRect)), findsOneWidget);
+      expect(hasShadow(tester), isFalse, reason: 'тень просвечивала бы сквозь стекло');
+      final shape = _barMaterial(tester).shape! as RoundedRectangleBorder;
+      expect(shape.side.width, 1, reason: 'край — линия 1 dp');
+    }
+  });
+
+  testWidgets('высокий контраст: подложка плотная, без размытия', (tester) async {
+    await island(tester, AppTheme.lightTheme(1.0, highContrast: true));
+    expect(_barMaterial(tester).color!.a, 1);
+    expect(inBar(BackdropFilter), findsNothing);
+    expect(hasShadow(tester), isFalse);
+  });
+
+  testWidgets('остров выше полосы во всю ширину', (tester) async {
+    await island(tester, AppTheme.lightTheme(1.0));
+    final islandHeight = tester.getSize(find.byWidget(_barMaterial(tester))).height;
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.lightTheme(1.0),
+      home: Scaffold(body: const SizedBox.expand(), bottomNavigationBar: _bar()),
+    ));
+    final fullHeight = tester.getSize(find.byWidget(_barMaterial(tester))).height;
+    // Поля по 12 сверху и снизу и 4 между значком и подписью — на 8 выше.
+    expect(islandHeight, fullHeight + Space.s);
   });
 
   testWidgets('без острова отступ списка — прежний', (tester) async {

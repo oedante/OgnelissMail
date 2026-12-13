@@ -4582,4 +4582,7 @@
     <string name="peekButtonsRead">已读 / 未读</string>
     <string name="faq_mail_16_q">如何自定义长按邮件时显示的按钮？</string>
     <string name="faq_mail_16_a">设置 → 邮件列表 → “邮件卡片按钮”，或在卡片中展开“更多”后点底部的“自定义按钮”。卡片下方最多放五个按钮：移除不需要的、添加您常用的，并拖动调整顺序。在“更多”中可关闭不用的项目，例如“清理”或“移至 Ogneliss 归档”。卡片下方的按钮不会在“更多”中重复出现。“恢复默认”可还原标准按钮组合。</string>
+    <string name="mailTipOofUntil">{name}：自动回复（至 {date}）：“{text}”</string>
+    <string name="mailTipAway">{name}：不在办公室（据日历）</string>
+    <string name="mailTipAwayUntil">{name}：不在办公室，至 {date}（据日历）</string>
 </resources>

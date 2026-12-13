@@ -4609,4 +4609,7 @@
     <string name="peekButtonsRead">Luettu / lukematon</string>
     <string name="faq_mail_16_q">Miten muokkaan painikkeita, jotka näkyvät, kun painan viestiä pitkään?</string>
     <string name="faq_mail_16_a">Asetukset → Viestiluettelo → ”Viestikortin painikkeet” tai ”Muokkaa painikkeita” kortin avatun ”Lisää”-kohdan alalaidassa. Kortin alla on enintään viisi painiketta: poista tarpeettomat, lisää omasi ja vedä ne sopivaan järjestykseen. Kohdassa ”Lisää” voit poistaa käytöstä sen, mitä et käytä, esimerkiksi ”Siivoa” tai ”Ogneliss-arkistoon”. Kortin alla olevia painikkeita ei toisteta kohdassa ”Lisää”. ”Palauta oletukset” palauttaa vakiovalikoiman.</string>
+    <string name="mailTipOofUntil">{name}: automaattinen vastaus {date} asti: ”{text}”</string>
+    <string name="mailTipAway">{name}: poissa (kalenterin mukaan)</string>
+    <string name="mailTipAwayUntil">{name}: poissa {date} asti (kalenterin mukaan)</string>
 </resources>

@@ -4609,4 +4609,7 @@
     <string name="peekButtonsRead">Lest / ulest</string>
     <string name="faq_mail_16_q">Hvordan tilpasser jeg knappene som vises når jeg holder inne en melding?</string>
     <string name="faq_mail_16_a">Innstillinger → E-postliste → «Knapper på meldingskortet», eller «Tilpass knapper» nederst i det utvidede «Mer» på selve kortet. Under kortet er det opptil fem knapper: fjern dem du ikke trenger, legg til dine egne og dra dem i den rekkefølgen du vil. Under «Mer» slår du av det du ikke bruker, for eksempel «Rydd» eller «Til Ogneliss-arkiv». Knapper under kortet gjentas ikke under «Mer». «Gjenopprett standard» gir deg standardsettet tilbake.</string>
+    <string name="mailTipOofUntil">{name}: automatisk svar til {date}: «{text}»</string>
+    <string name="mailTipAway">{name}: ikke på kontoret (ifølge kalenderen)</string>
+    <string name="mailTipAwayUntil">{name}: ikke på kontoret til {date} (ifølge kalenderen)</string>
 </resources>

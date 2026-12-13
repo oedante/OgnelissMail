@@ -1952,9 +1952,38 @@ class MailEngineService {
   /// Подсказки Exchange для адресатов письма (MailTips, 1.6.49): автоответ
   /// («в отпуске до …»), переполненный ящик, большая рассылка — как в
   /// Outlook, ещё до отправки. Через EWS (у ящика ActiveSync — адресная
-  /// книга EWS того же сервера, см. [_directoryEws]); нет EWS или сбой —
-  /// пустой список. Ответы — 10 минут в памяти: адресаты меняются по одному.
+  /// книга EWS того же сервера, см. [_directoryEws]); у ящика только с
+  /// ActiveSync (EWS закрыт, 2.7.19) — «нет на месте» по календарю
+  /// ([_calendarAway]); сбой — пустой список. Ответы — 10 минут в памяти:
+  /// адресаты меняются по одному. Нужны письму, быстрому ответу и карточке
+  /// человека.
   final Map<String, ({DateTime at, MailTip? tip})> _tipsCache = {};
+
+  /// Окно, в котором ищется конец отсутствия по календарю.
+  static const calendarAwayWindow = Duration(days: 14);
+
+  /// «Нет на месте» по календарю через ActiveSync (ResolveRecipients
+  /// Availability): текста автоответа другого человека ActiveSync не отдаёт,
+  /// зато видно событие «Нет на месте» сейчас и когда оно кончается. По 20
+  /// адресатов за запрос — больше сервер может не принять.
+  Future<List<MailTip>> _calendarAway(AccountModel account, List<String> emails) async {
+    // Отказ входа — не пробуем: лишние попытки блокируют учётную запись.
+    if (account.authFailedAt != null) return const [];
+    final eas = await _easEngine(account);
+    if (eas == null) return const [];
+    final now = DateTime.now();
+    // Шаг занятости — 30 минут, окно — с начала текущего получаса.
+    final start = DateTime(now.year, now.month, now.day, now.hour, now.minute < 30 ? 0 : 30).toUtc();
+    final out = <MailTip>[];
+    for (var i = 0; i < emails.length; i += 20) {
+      final part = emails.sublist(i, i + 20 > emails.length ? emails.length : i + 20);
+      final map = await eas.freeBusy(part, startUtc: start, endUtc: start.add(calendarAwayWindow));
+      for (final e in map.entries) {
+        if (MailTip.fromFreeBusy(e.key, e.value, start) case final t?) out.add(t);
+      }
+    }
+    return out;
+  }
 
   Future<List<MailTip>> mailTips(AccountModel account, List<String> emails) async {
     final wanted = {for (final e in emails) e.trim().toLowerCase()}..removeWhere((e) => !e.contains('@'));
@@ -1970,13 +1999,15 @@ class MailEngineService {
       final g = await _viaGraph(account, 'MailTips',
           (graph) async => [for (final t in await graph.mailTips(ask.take(50).toList())) mailTipFromGraph(t)]);
       final dir = g.ok ? account : await _directoryEws(account);
-      if (dir == null) return const [];
+      if (dir == null && !account.usesEas) return const [];
       try {
         final got = g.ok
             ? g.value ?? const <MailTip>[]
-            : await _ews
-                .getMailTips(dir, sender: account.email, recipients: ask.take(50).toList())
-                .timeout(const Duration(seconds: 20));
+            : dir != null
+                ? await _ews
+                    .getMailTips(dir, sender: account.email, recipients: ask.take(50).toList())
+                    .timeout(const Duration(seconds: 20))
+                : await _calendarAway(account, ask.take(50).toList()).timeout(const Duration(seconds: 20));
         final byEmail = {for (final t in got) t.email: t};
         for (final e in ask) {
           _tipsCache[key(e)] = (at: now, tip: byEmail[e]);
@@ -2180,13 +2211,14 @@ class MailEngineService {
       u == null ? null : contactFromGraph(u, accountId: account.id);
 
   /// Подсказка Graph → подсказка MailTips (как из EWS).
-  static MailTip mailTipFromGraph(me.GraphMailTip t) => MailTip(
+  static MailTip mailTipFromGraph(me.GraphMailTip t, {DateTime? now}) => MailTip(
         email: t.email,
         name: t.name,
         autoReply: t.autoReply,
         mailboxFull: t.mailboxFull,
         totalMembers: t.totalMembers,
         externalMembers: t.externalMembers,
+        awayUntil: MailTip.parseUntil(t.autoReplyUntil?.toUtc().toIso8601String(), now: now),
       );
 
   static List<DirectoryRoom> roomsFromGraph(List<me.GraphPlace> places) =>

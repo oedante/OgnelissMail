@@ -4603,4 +4603,7 @@
     <string name="peekButtonsRead">Okundu / okunmadı</string>
     <string name="faq_mail_16_q">Bir iletiyi basılı tuttuğumda görünen düğmeleri nasıl özelleştiririm?</string>
     <string name="faq_mail_16_a">Ayarlar → E-posta listesi → “İleti kartı düğmeleri” veya kartın kendisinde açılan “Diğer” bölümünün altındaki “Düğmeleri özelleştir”. Kartın altında en fazla beş düğme bulunur: gereksizleri kaldırın, kendinizinkileri ekleyin ve rahat bir sıraya sürükleyin. “Diğer” altında kullanmadıklarınızı kapatın; örneğin “Temizle” veya “Ogneliss arşivine”. Kartın altındaki düğmeler “Diğer” altında tekrarlanmaz. “Varsayılana dön” standart seti geri getirir.</string>
+    <string name="mailTipOofUntil">{name}: otomatik yanıt (bitiş: {date}): “{text}”</string>
+    <string name="mailTipAway">{name}: ofis dışında (takvime göre)</string>
+    <string name="mailTipAwayUntil">{name}: ofis dışında (takvime göre, bitiş: {date})</string>
 </resources>

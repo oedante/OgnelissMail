@@ -4609,4 +4609,7 @@
     <string name="peekButtonsRead">Read / unread</string>
     <string name="faq_mail_16_q">How do I customize the buttons that appear when I press and hold a message?</string>
     <string name="faq_mail_16_a">Settings → Email list → Message card buttons, or Customize buttons at the bottom of the expanded More in the card itself. Up to five buttons sit below the card: remove the ones you don’t need, add your own and drag them into a handy order. Under More, turn off what you don’t use, such as Sweep or To Ogneliss archive. Buttons below the card aren’t repeated under More. Restore defaults brings back the standard set.</string>
+    <string name="mailTipOofUntil">{name}: automatic reply until {date}: \"{text}\"</string>
+    <string name="mailTipAway">{name}: out of office (calendar)</string>
+    <string name="mailTipAwayUntil">{name}: out of office until {date} (calendar)</string>
 </resources>

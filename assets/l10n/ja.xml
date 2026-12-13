@@ -4582,4 +4582,7 @@
     <string name="peekButtonsRead">既読 / 未読</string>
     <string name="faq_mail_16_q">メールを長押ししたときのボタンを変更するには？</string>
     <string name="faq_mail_16_a">設定 → メール一覧 →「メールカードのボタン」、またはカードで開いた「その他」の下にある「ボタンをカスタマイズ」。カードの下には最大 5 個のボタンを置けます。不要なものを外し、好きなものを追加して、使いやすい順にドラッグしてください。「その他」では、使わないもの（「クリーンアップ」や「Ogneliss アーカイブへ」など）をオフにできます。カードの下のボタンは「その他」に重ねて表示されません。「元に戻す」で標準のセットに戻ります。</string>
+    <string name="mailTipOofUntil">{name}：自動応答（{date}まで）「{text}」</string>
+    <string name="mailTipAway">{name}：不在（予定表による）</string>
+    <string name="mailTipAwayUntil">{name}：{date}まで不在（予定表による）</string>
 </resources>

@@ -4642,4 +4642,7 @@
     <string name="peekButtonsRead">Přečteno / nepřečteno</string>
     <string name="faq_mail_16_q">Jak upravit tlačítka, která se objeví po podržení zprávy?</string>
     <string name="faq_mail_16_a">Nastavení → Seznam e-mailů → „Tlačítka karty zprávy“, nebo „Upravit tlačítka“ dole v rozbaleném „Více“ přímo na kartě. Pod kartou je až pět tlačítek: odeberte nepotřebná, přidejte vlastní a přetáhněte je do pohodlného pořadí. Ve „Více“ vypněte, co nepoužíváte, například „Vyčistit“ nebo „Do archivu Ogneliss“. Tlačítka pod kartou se ve „Více“ neopakují. „Obnovit výchozí“ vrátí běžnou sadu.</string>
+    <string name="mailTipOofUntil">{name}: automatická odpověď do {date}: „{text}“</string>
+    <string name="mailTipAway">{name}: mimo kancelář (podle kalendáře)</string>
+    <string name="mailTipAwayUntil">{name}: mimo kancelář do {date} (podle kalendáře)</string>
 </resources>

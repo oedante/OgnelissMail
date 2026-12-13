@@ -4609,4 +4609,7 @@
     <string name="peekButtonsRead">Leído / no leído</string>
     <string name="faq_mail_16_q">¿Cómo personalizo los botones que aparecen al mantener pulsado un mensaje?</string>
     <string name="faq_mail_16_a">Ajustes → Lista de correos → «Botones de la tarjeta del mensaje», o «Personalizar botones» al final de «Más» desplegado en la propia tarjeta. Debajo de la tarjeta hay hasta cinco botones: quite los que no necesite, añada los suyos y arrástrelos en el orden que prefiera. En «Más», desactive lo que no use, por ejemplo «Limpiar» o «Al archivo de Ogneliss». Los botones de debajo de la tarjeta no se repiten en «Más». «Restablecer» devuelve el conjunto estándar.</string>
+    <string name="mailTipOofUntil">{name}: respuesta automática (hasta {date}): «{text}»</string>
+    <string name="mailTipAway">{name}: fuera de la oficina (según el calendario)</string>
+    <string name="mailTipAwayUntil">{name}: fuera de la oficina hasta {date} (según el calendario)</string>
 </resources>

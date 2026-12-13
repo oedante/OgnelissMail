@@ -4603,4 +4603,7 @@
     <string name="peekButtonsRead">Olvasott / olvasatlan</string>
     <string name="faq_mail_16_q">Hogyan szabhatom testre az üzenet nyomva tartásakor megjelenő gombokat?</string>
     <string name="faq_mail_16_a">Beállítások → Levéllista → „Az üzenetkártya gombjai”, vagy „Gombok testreszabása” a kártyán kinyitott „Továbbiak” alján. A kártya alatt legfeljebb öt gomb van: vegye ki a feleslegeseket, adja hozzá a sajátjait, és húzza őket kényelmes sorrendbe. A „Továbbiak” alatt kapcsolja ki, amit nem használ, például a „Takarítás” vagy az „Ogneliss-archívumba” gombot. A kártya alatti gombok a „Továbbiak” alatt nem ismétlődnek. Az „Alapértelmezés visszaállítása” visszahozza a szokásos készletet.</string>
+    <string name="mailTipOofUntil">{name}: automatikus válasz (eddig: {date}): „{text}”</string>
+    <string name="mailTipAway">{name}: házon kívül (a naptár szerint)</string>
+    <string name="mailTipAwayUntil">{name}: házon kívül (eddig: {date}, a naptár szerint)</string>
 </resources>

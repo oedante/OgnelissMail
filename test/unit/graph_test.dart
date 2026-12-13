@@ -111,6 +111,20 @@ void main() {
           const me.GraphMailTip(email: 'all@contoso.example', totalMembers: 120, externalMembers: 3));
       expect(t.isBigList, isTrue);
       expect(t.hasExternal, isTrue);
+      // Конец расписания автоответа: будущее — дата, прошедшее — нет.
+      final now = DateTime.utc(2026, 12, 13);
+      expect(
+          MailEngineService.mailTipFromGraph(
+                  me.GraphMailTip(email: 'a@x.y', autoReply: 'Отпуск', autoReplyUntil: DateTime.utc(2026, 12, 20)),
+                  now: now)
+              .awayUntil,
+          DateTime.utc(2026, 12, 20));
+      expect(
+          MailEngineService.mailTipFromGraph(
+                  me.GraphMailTip(email: 'a@x.y', autoReply: 'Отпуск', autoReplyUntil: DateTime.utc(2026, 12, 1)),
+                  now: now)
+              .awayUntil,
+          isNull);
       expect(MailEngineService.roomsFromGraph(const [me.GraphPlace(name: 'Комната', email: 'r@x.y')]).single.email,
           'r@x.y');
     });

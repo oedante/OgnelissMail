@@ -87,7 +87,11 @@ void main() {
         'value': [
           {
             'emailAddress': {'address': 'Anna@contoso.example', 'name': 'Анна'},
-            'automaticReplies': {'message': '<html><body><p>В отпуске до 10&nbsp;ноября</p></body></html>'},
+            'automaticReplies': {
+              'message': '<html><body><p>В отпуске до 10&nbsp;ноября</p></body></html>',
+              'scheduledStartTime': {'dateTime': '2026-11-01T00:00:00.0000000', 'timeZone': 'UTC'},
+              'scheduledEndTime': {'dateTime': '2026-11-10T06:00:00.0000000', 'timeZone': 'UTC'},
+            },
             'mailboxFull': false,
           },
           {
@@ -106,11 +110,21 @@ void main() {
       expect(tips[0].email, 'anna@contoso.example');
       expect(tips[0].name, 'Анна');
       expect(tips[0].autoReply, 'В отпуске до 10 ноября');
+      expect(tips[0].autoReplyUntil, DateTime.utc(2026, 11, 10, 6));
       expect(tips[1].autoReply, isNull);
+      expect(tips[1].autoReplyUntil, isNull);
       expect(tips[1].totalMembers, 120);
       expect(tips[1].externalMembers, 3);
       expect(tips[2].mailboxFull, isTrue);
       expect(GraphEngine.parseMailTips(null), isEmpty);
+    });
+
+    test('время Graph: только UTC, иначе null', () {
+      expect(GraphEngine.utcTime({'dateTime': '2026-12-20T00:00:00.0000000', 'timeZone': 'UTC'}), DateTime.utc(2026, 12, 20));
+      expect(GraphEngine.utcTime({'dateTime': '2026-12-20T00:00:00'}), DateTime.utc(2026, 12, 20));
+      expect(GraphEngine.utcTime({'dateTime': '2026-12-20T00:00:00', 'timeZone': 'Russian Standard Time'}), isNull);
+      expect(GraphEngine.utcTime(null), isNull);
+      expect(GraphEngine.utcTime({'timeZone': 'UTC'}), isNull);
     });
 
     test('переговорные и категории', () {

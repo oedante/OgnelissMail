@@ -19,6 +19,7 @@ import 'dart:isolate';
 import 'dart:math';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:pointycastle/export.dart' hide Signature;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -56,7 +57,9 @@ class BackupService {
 
   static const format = 'ogneliss-backup';
   static const version = 1;
-  static const _iterations = 150000;
+  /// Итерации PBKDF2 у новых копий. Число пишется в файл копии (kdf.iter),
+  /// и открывается копия с ним же.
+  static const kdfIterations = 150000;
 
   /// Секреты ящика в защищённом хранилище (пароль, пароль календаря,
   /// токены OAuth, данные сервера входа).
@@ -86,6 +89,11 @@ class BackupService {
     required String passphrase,
     required bool includeSecrets,
     required String appVersion,
+    // Тесты (13.12.2026): 150 000 итераций чистого Dart в отладочном режиме
+    // тестов на Windows рядом с сотнями других тестов не укладывались в
+    // 30 с — как в archive_test, тест даёт меньше. Приложение — всегда
+    // kdfIterations.
+    @visibleForTesting int iterations = kdfIterations,
   }) async {
     final payload = await collect(db: db, prefs: prefs, secure: secure, includeSecrets: includeSecrets);
     final plain = utf8.encode(jsonEncode(payload));
@@ -94,7 +102,7 @@ class BackupService {
     final rnd = Random.secure();
     final salt = Uint8List.fromList(List.generate(16, (_) => rnd.nextInt(256)));
     final iv = Uint8List.fromList(List.generate(12, (_) => rnd.nextInt(256)));
-    final key = await _key(passphrase, salt, _iterations);
+    final key = await _key(passphrase, salt, iterations);
     final cipher = _gcm(true, key, iv, Uint8List.fromList(plain));
     final file = {
       'format': format,
@@ -103,7 +111,7 @@ class BackupService {
       'created': DateTime.now().toUtc().toIso8601String(),
       'accounts': accounts,
       'secrets': includeSecrets,
-      'kdf': {'alg': 'pbkdf2-hmac-sha256', 'iter': _iterations, 'salt': base64.encode(salt)},
+      'kdf': {'alg': 'pbkdf2-hmac-sha256', 'iter': iterations, 'salt': base64.encode(salt)},
       'cipher': 'aes-256-gcm',
       'iv': base64.encode(iv),
       'data': base64.encode(cipher),

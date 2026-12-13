@@ -4615,4 +4615,7 @@
     <string name="peekButtonsRead">Lu / non lu</string>
     <string name="faq_mail_16_q">Comment personnaliser les boutons qui s’affichent quand je maintiens un message appuyé ?</string>
     <string name="faq_mail_16_a">Paramètres → Liste des e-mails → « Boutons de la fiche du message », ou « Personnaliser les boutons » en bas de « Plus » déplié dans la fiche. Jusqu’à cinq boutons figurent sous la fiche : retirez ceux qui ne servent pas, ajoutez les vôtres et faites-les glisser dans l’ordre voulu. Dans « Plus », désactivez ce que vous n’utilisez pas, par exemple « Nettoyage » ou « Vers l’archive Ogneliss ». Les boutons sous la fiche ne sont pas répétés dans « Plus ». « Rétablir les valeurs par défaut » rétablit l’ensemble standard.</string>
+    <string name="mailTipOofUntil">{name} : réponse automatique (fin : {date}) : « {text} »</string>
+    <string name="mailTipAway">{name} : absent(e) (d’après l’agenda)</string>
+    <string name="mailTipAwayUntil">{name} : absent(e) d’après l’agenda (fin : {date})</string>
 </resources>

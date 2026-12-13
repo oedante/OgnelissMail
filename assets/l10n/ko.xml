@@ -4582,4 +4582,7 @@
     <string name="peekButtonsRead">읽음 / 읽지 않음</string>
     <string name="faq_mail_16_q">메일을 길게 누르면 나오는 버튼은 어떻게 바꾸나요?</string>
     <string name="faq_mail_16_a">설정 → 메일 목록 → \'메일 카드 버튼\' 또는 카드에서 펼친 \'더보기\' 아래의 \'버튼 설정\'. 카드 아래에는 버튼을 최대 5개 둘 수 있습니다. 필요 없는 버튼은 빼고 원하는 버튼을 추가한 뒤 편한 순서로 끌어 놓으세요. \'더보기\'에서는 쓰지 않는 항목(예: \'정리\', \'Ogneliss 보관함으로\')을 끌 수 있습니다. 카드 아래 버튼은 \'더보기\'에 다시 나오지 않습니다. \'기본값으로 되돌리기\'를 누르면 기본 구성으로 돌아갑니다.</string>
+    <string name="mailTipOofUntil">{name}: 자동 회신({date}까지): “{text}”</string>
+    <string name="mailTipAway">{name}: 부재 중(일정 기준)</string>
+    <string name="mailTipAwayUntil">{name}: {date}까지 부재 중(일정 기준)</string>
 </resources>

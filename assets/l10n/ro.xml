@@ -4636,4 +4636,7 @@
     <string name="peekButtonsRead">Citit / necitit</string>
     <string name="faq_mail_16_q">Cum personalizez butoanele care apar când țin apăsat un mesaj?</string>
     <string name="faq_mail_16_a">Setări → Lista de e-mailuri → „Butoanele cardului mesajului” sau „Personalizați butoanele” în partea de jos a secțiunii „Mai multe” deschise din card. Sub card sunt până la cinci butoane: eliminați-le pe cele inutile, adăugați-le pe ale dvs. și trageți-le în ordinea dorită. În „Mai multe”, dezactivați ce nu folosiți, de exemplu „Curățare” sau „În arhiva Ogneliss”. Butoanele de sub card nu se repetă în „Mai multe”. „Restabiliți valorile implicite” readuce setul standard.</string>
+    <string name="mailTipOofUntil">{name}: răspuns automat până la {date}: „{text}”</string>
+    <string name="mailTipAway">{name}: absent (conform calendarului)</string>
+    <string name="mailTipAwayUntil">{name}: absent până la {date} (conform calendarului)</string>
 </resources>

@@ -4642,4 +4642,7 @@
     <string name="peekButtonsRead">Prečítané / neprečítané</string>
     <string name="faq_mail_16_q">Ako upraviť tlačidlá, ktoré sa zobrazia po podržaní správy?</string>
     <string name="faq_mail_16_a">Nastavenia → Zoznam e-mailov → „Tlačidlá karty správy“, alebo „Upraviť tlačidlá“ dole v rozbalenom „Viac“ priamo na karte. Pod kartou je až päť tlačidiel: odoberte nepotrebné, pridajte vlastné a potiahnite ich do pohodlného poradia. Vo „Viac“ vypnite, čo nepoužívate, napríklad „Vyčistiť“ alebo „Do archívu Ogneliss“. Tlačidlá pod kartou sa vo „Viac“ neopakujú. „Obnoviť predvolené“ vráti bežnú sadu.</string>
+    <string name="mailTipOofUntil">{name}: automatická odpoveď do {date}: „{text}“</string>
+    <string name="mailTipAway">{name}: mimo kancelárie (podľa kalendára)</string>
+    <string name="mailTipAwayUntil">{name}: mimo kancelárie do {date} (podľa kalendára)</string>
 </resources>

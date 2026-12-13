@@ -4,11 +4,17 @@
 // ящик переполнен; большая рассылка или в ней внешние получатели. Данные —
 // EWS GetMailTips (MailEngineService.mailTips); нет EWS — строки нет.
 // Запрос — через секунду после того, как адресаты перестали меняться.
+//
+// 2.7.19: автоответ — с датой конца расписания («автоответ до 20 дек.»);
+// ящик только с ActiveSync — «нет на месте до … (по календарю)»: текста
+// чужого автоответа ActiveSync не даёт. Та же полоса — в карточке человека
+// (сразу, без паузы) и над строкой быстрого ответа (компактно).
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
@@ -21,7 +27,74 @@ import '../../../services/mail/ews/ews_mail_tips.dart';
 class MailTipsStrip extends ConsumerStatefulWidget {
   final AccountModel? account;
   final List<String> emails;
-  const MailTipsStrip({super.key, required this.account, required this.emails});
+
+  /// Пауза перед запросом: адресаты в письме меняются по одному.
+  final Duration delay;
+
+  /// Строк на подсказку (у быстрого ответа — меньше: поле внизу экрана).
+  final int maxLines;
+
+  /// Отступы полосы снаружи.
+  final EdgeInsetsGeometry margin;
+
+  /// Непрозрачный фон: полоса лежит поверх письма (быстрый ответ).
+  final bool solid;
+  const MailTipsStrip({
+    super.key,
+    required this.account,
+    required this.emails,
+    this.delay = const Duration(seconds: 1),
+    this.maxLines = 4,
+    this.margin = const EdgeInsets.symmetric(vertical: Space.s),
+    this.solid = false,
+  });
+
+  /// До какого времени: сегодня — «15:00», в полночь — «20 дек.», иначе
+  /// «20 дек., 15:00»; другой год — с годом.
+  static String untilText(DateTime utc, String locale, {DateTime? now}) {
+    final t = utc.toLocal();
+    final n = now ?? DateTime.now();
+    final midnight = t.hour == 0 && t.minute == 0;
+    final today = t.year == n.year && t.month == n.month && t.day == n.day;
+    if (today && !midnight) return DateFormat('HH:mm', locale).format(t);
+    final year = t.year != n.year;
+    final day = year ? 'd MMM y' : 'd MMM';
+    return DateFormat(midnight ? day : '$day, HH:mm', locale).format(t);
+  }
+
+  /// Строки полосы: значок, текст, предупреждение (красным).
+  static List<(IconData, String, bool)> rows(AppLocalizations l10n, List<MailTip> tips, {DateTime? now}) {
+    final rows = <(IconData, String, bool)>[];
+    for (final t in tips) {
+      final who = t.name.isNotEmpty ? t.name : t.email;
+      final until = t.awayUntil == null ? null : untilText(t.awayUntil!, l10n.localeCode, now: now);
+      if (t.autoReply != null) {
+        rows.add((
+          AppIcons.event_busy,
+          l10n
+              .tr(until == null ? 'mailTipOof' : 'mailTipOofUntil')
+              .replaceAll('{name}', who)
+              .replaceAll('{date}', until ?? '')
+              .replaceAll('{text}', t.autoReply!),
+          false,
+        ));
+      } else if (t.calendarAway) {
+        rows.add((
+          AppIcons.event_busy,
+          l10n.tr(until == null ? 'mailTipAway' : 'mailTipAwayUntil').replaceAll('{name}', who).replaceAll('{date}', until ?? ''),
+          false,
+        ));
+      }
+      if (t.mailboxFull) rows.add((AppIcons.error, l10n.tr('mailTipFull').replaceAll('{name}', who), true));
+      if (t.isBigList) {
+        rows.add((AppIcons.group, l10n.tr('mailTipBig').replaceAll('{name}', who).replaceAll('{n}', '${t.totalMembers}'), false));
+      }
+      if (t.hasExternal) {
+        rows.add((AppIcons.public, l10n.tr('mailTipExternal').replaceAll('{name}', who).replaceAll('{n}', '${t.externalMembers}'), false));
+      }
+    }
+    return rows;
+  }
 
   @override
   ConsumerState<MailTipsStrip> createState() => _MailTipsStripState();
@@ -65,7 +138,7 @@ class _MailTipsStripState extends ConsumerState<MailTipsStrip> {
       if (_tips.isNotEmpty) setState(() => _tips = const []);
       return;
     }
-    _debounce = Timer(const Duration(seconds: 1), () async {
+    _debounce = Timer(widget.delay, () async {
       final got = await ref.read(mailEngineServiceProvider).mailTips(account, widget.emails);
       if (!mounted || key != _key) return;
       setState(() => _tips = got);
@@ -77,29 +150,18 @@ class _MailTipsStripState extends ConsumerState<MailTipsStrip> {
     if (_tips.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final rows = <(IconData, String, bool)>[];
-    for (final t in _tips) {
-      final who = t.name.isNotEmpty ? t.name : t.email;
-      if (t.autoReply != null) {
-        rows.add((AppIcons.event_busy, l10n.tr('mailTipOof').replaceAll('{name}', who).replaceAll('{text}', t.autoReply!), false));
-      }
-      if (t.mailboxFull) rows.add((AppIcons.error, l10n.tr('mailTipFull').replaceAll('{name}', who), true));
-      if (t.isBigList) {
-        rows.add((AppIcons.group, l10n.tr('mailTipBig').replaceAll('{name}', who).replaceAll('{n}', '${t.totalMembers}'), false));
-      }
-      if (t.hasExternal) {
-        rows.add((AppIcons.public, l10n.tr('mailTipExternal').replaceAll('{name}', who).replaceAll('{n}', '${t.externalMembers}'), false));
-      }
-    }
+    final rows = MailTipsStrip.rows(l10n, _tips);
     if (rows.isEmpty) return const SizedBox.shrink();
     return Semantics(
       liveRegion: true,
       child: Container(
         width: double.infinity,
-        margin: const EdgeInsets.symmetric(vertical: Space.s),
+        margin: widget.margin,
         padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.s),
         decoration: BoxDecoration(
-          color: AppColors.infoBlue.withValues(alpha: 0.08),
+          color: widget.solid
+              ? Color.alphaBlend(AppColors.infoBlue.withValues(alpha: 0.08), AppColors.cardFill(context))
+              : AppColors.infoBlue.withValues(alpha: 0.08),
           borderRadius: Radii.chipAll,
           border: Border.all(color: AppColors.infoBlue.withValues(alpha: 0.3)),
         ),
@@ -114,7 +176,7 @@ class _MailTipsStripState extends ConsumerState<MailTipsStrip> {
                 const SizedBox(width: Space.s),
                 Expanded(
                   child: Text(text,
-                      maxLines: 4,
+                      maxLines: widget.maxLines,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: warn ? AppColors.errorText(context) : theme.colorScheme.onSurface,

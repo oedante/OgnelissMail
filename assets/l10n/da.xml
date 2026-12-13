@@ -4609,4 +4609,7 @@
     <string name="peekButtonsRead">Læst / ulæst</string>
     <string name="faq_mail_16_q">Hvordan tilpasser jeg knapperne, der vises, når jeg holder en besked nede?</string>
     <string name="faq_mail_16_a">Indstillinger → Mailliste → »Knapper på beskedkortet« eller »Tilpas knapper« nederst i den udfoldede »Mere« på selve kortet. Under kortet er op til fem knapper: fjern dem, du ikke bruger, tilføj dine egne, og træk dem i den rækkefølge, der passer dig. Under »Mere« slår du det fra, du ikke bruger, fx »Oprydning« eller »Til Ogneliss-arkiv«. Knapper under kortet gentages ikke under »Mere«. »Gendan standard« giver standardsættet tilbage.</string>
+    <string name="mailTipOofUntil">{name}: automatisk svar indtil {date}: »{text}«</string>
+    <string name="mailTipAway">{name}: ikke på kontoret (ifølge kalenderen)</string>
+    <string name="mailTipAwayUntil">{name}: ikke på kontoret indtil {date} (ifølge kalenderen)</string>
 </resources>

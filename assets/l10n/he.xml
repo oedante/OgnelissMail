@@ -4634,4 +4634,7 @@
     <string name="peekButtonsRead">נקרא / לא נקרא</string>
     <string name="faq_mail_16_q">איך מתאימים את הכפתורים שמופיעים בלחיצה ארוכה על הודעה?</string>
     <string name="faq_mail_16_a">הגדרות ← רשימת הודעות ← „כפתורי כרטיס ההודעה”, או „התאמת הכפתורים” בתחתית „עוד” הפתוח בכרטיס עצמו. מתחת לכרטיס עד חמישה כפתורים: הסירו את המיותרים, הוסיפו משלכם וגררו לסדר נוח. תחת „עוד” כבו את מה שלא משתמשים בו, למשל „ניקוי” או „לארכיון Ogneliss”. כפתורים שמתחת לכרטיס לא חוזרים תחת „עוד”. „שחזור ברירת המחדל” מחזיר את הסט הרגיל.</string>
+    <string name="mailTipOofUntil">{name}: תשובה אוטומטית עד {date}: “{text}”</string>
+    <string name="mailTipAway">{name}: מחוץ למשרד (לפי היומן)</string>
+    <string name="mailTipAwayUntil">{name}: מחוץ למשרד עד {date} (לפי היומן)</string>
 </resources>

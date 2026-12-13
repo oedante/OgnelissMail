@@ -4609,4 +4609,7 @@
     <string name="peekButtonsRead">Lido / não lido</string>
     <string name="faq_mail_16_q">Como personalizo os botões que aparecem ao manter uma mensagem pressionada?</string>
     <string name="faq_mail_16_a">Configurações → Lista de e-mails → «Botões do cartão da mensagem», ou «Personalizar botões» no fim de «Mais» aberto no próprio cartão. Abaixo do cartão ficam até cinco botões: remova os que não usa, adicione os seus e arraste-os na ordem que preferir. Em «Mais», desative o que não usa, por exemplo «Limpar» ou «Para o arquivo do Ogneliss». Os botões abaixo do cartão não se repetem em «Mais». «Restaurar padrão» volta ao conjunto original.</string>
+    <string name="mailTipOofUntil">{name}: resposta automática até {date}: “{text}”</string>
+    <string name="mailTipAway">{name}: fora do escritório (segundo o calendário)</string>
+    <string name="mailTipAwayUntil">{name}: fora do escritório até {date} (segundo o calendário)</string>
 </resources>

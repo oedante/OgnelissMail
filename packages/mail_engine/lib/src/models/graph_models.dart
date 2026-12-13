@@ -84,6 +84,9 @@ class GraphMailTip {
   final int? totalMembers;
   final int? externalMembers;
 
+  /// Конец расписания автоответа (UTC); null — без расписания.
+  final DateTime? autoReplyUntil;
+
   const GraphMailTip({
     required this.email,
     this.name = '',
@@ -91,6 +94,7 @@ class GraphMailTip {
     this.mailboxFull = false,
     this.totalMembers,
     this.externalMembers,
+    this.autoReplyUntil,
   });
 }
 

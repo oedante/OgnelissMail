@@ -22,10 +22,12 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../data/database/app_database.dart';
+import '../../../data/models/account_model.dart';
 import '../../../data/models/contact_model.dart';
 import '../../../data/providers/database_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/engine/mail_engine_service.dart';
+import '../../compose/widgets/mail_tips_strip.dart';
 import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/common/hero_email_transition.dart';
 import '../../../widgets/common/person_photo.dart' show personPhotosProvider;
@@ -111,6 +113,17 @@ class _PersonCardState extends ConsumerState<_PersonCard> {
       _loadingRemote = false;
       if (remote != null) _person = _merge(_person, remote);
     });
+  }
+
+  /// Ящик Exchange для подсказок (автоответ): ящик письма или контакта;
+  /// не указан — первый ящик Exchange. Не Exchange — null.
+  AccountModel? _tipsAccount() {
+    if (!widget.email.contains('@')) return null;
+    bool exchange(AccountModel a) => a.usesEas || a.hasEwsExtras || a.isExchange;
+    final accounts = ref.watch(accountsProvider);
+    final own = accounts.where((a) => a.id == widget.accountId).firstOrNull;
+    if (own != null) return exchange(own) ? own : null;
+    return accounts.where(exchange).firstOrNull;
   }
 
   /// Данные адресной книги свежее; локальные поля (избранное, заметки)
@@ -250,6 +263,15 @@ class _PersonCardState extends ConsumerState<_PersonCard> {
               child: SizedBox(height: 2, child: _loadingRemote ? const LinearProgressIndicator(minHeight: 2) : null),
             ),
             const SizedBox(height: Space.s),
+            // ── Автоответ, «нет на месте», переполненный ящик (2.7.19, как
+            // в контактах Outlook): сразу, без паузы ──
+            if (_tipsAccount() case final account?)
+              MailTipsStrip(
+                account: account,
+                emails: [widget.email],
+                delay: Duration.zero,
+                margin: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.s),
+              ),
 
             // ── Быстрые действия ──
             Padding(

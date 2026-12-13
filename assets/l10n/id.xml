@@ -4582,4 +4582,7 @@
     <string name="peekButtonsRead">Dibaca / belum dibaca</string>
     <string name="faq_mail_16_q">Bagaimana mengatur tombol yang muncul saat saya menahan pesan?</string>
     <string name="faq_mail_16_a">Pengaturan → Daftar email → «Tombol kartu pesan», atau «Atur tombol» di bagian bawah «Lainnya» yang terbuka di kartu itu sendiri. Di bawah kartu ada hingga lima tombol: hapus yang tidak perlu, tambahkan milik Anda, dan seret ke urutan yang nyaman. Di «Lainnya», matikan yang tidak Anda pakai, misalnya «Pembersihan» atau «Ke arsip Ogneliss». Tombol di bawah kartu tidak diulang di «Lainnya». «Kembalikan ke bawaan» memulihkan set standar.</string>
+    <string name="mailTipOofUntil">{name}: balasan otomatis hingga {date}: “{text}”</string>
+    <string name="mailTipAway">{name}: di luar kantor (menurut kalender)</string>
+    <string name="mailTipAwayUntil">{name}: di luar kantor hingga {date} (menurut kalender)</string>
 </resources>

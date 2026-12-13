@@ -4609,4 +4609,7 @@
     <string name="peekButtonsRead">Gelesen / ungelesen</string>
     <string name="faq_mail_16_q">Wie passe ich die Schaltflächen an, die beim Gedrückthalten einer Nachricht erscheinen?</string>
     <string name="faq_mail_16_a">Einstellungen → E-Mail-Liste → „Schaltflächen der Nachrichtenkarte“ oder „Schaltflächen anpassen“ unten im aufgeklappten „Mehr“ der Karte. Unter der Karte stehen bis zu fünf Schaltflächen: Entfernen Sie unnötige, fügen Sie eigene hinzu und ziehen Sie sie in eine bequeme Reihenfolge. Unter „Mehr“ schalten Sie ab, was Sie nicht nutzen, etwa „Bereinigen“ oder „Ins Ogneliss-Archiv“. Schaltflächen unter der Karte wiederholen sich in „Mehr“ nicht. „Standard wiederherstellen“ bringt die übliche Auswahl zurück.</string>
+    <string name="mailTipOofUntil">{name}: automatische Antwort bis {date}: „{text}“</string>
+    <string name="mailTipAway">{name}: abwesend (laut Kalender)</string>
+    <string name="mailTipAwayUntil">{name}: abwesend bis {date} (laut Kalender)</string>
 </resources>

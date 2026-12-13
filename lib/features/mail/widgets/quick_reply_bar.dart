@@ -20,6 +20,10 @@
 // шаблон. Выбранное — плашками над полем, уходит с ответом; ответ может
 // быть и без текста. Размер фото — как в редакторе письма: настройка
 // «Размер фото при отправке» или шторка «Как есть / 75% / 50% / 25%».
+//
+// 2.7.19: начали отвечать (поле в фокусе или набран текст) — над строкой
+// подсказки Exchange об адресатах ответа: автоответ («в отпуске до …»),
+// «нет на месте» по календарю, переполненный ящик — как в редакторе письма.
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -35,6 +39,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/format_bytes.dart';
+import '../../../data/models/account_model.dart';
 import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/image_shrink.dart';
@@ -45,6 +50,7 @@ import '../../../widgets/ui/action_sheet.dart';
 import '../../compose/providers/attachment_limit_provider.dart';
 import '../../compose/providers/templates_provider.dart';
 import '../../compose/widgets/image_size_sheet.dart';
+import '../../compose/widgets/mail_tips_strip.dart';
 import '../../settings/providers/feature_flags_provider.dart';
 import '../providers/mail_providers.dart' show accountsProvider;
 
@@ -87,6 +93,9 @@ class QuickReplyBar extends ConsumerStatefulWidget {
 
 class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   final _text = TextEditingController();
+
+  /// Поле в фокусе — человек начал отвечать: показать подсказки Exchange.
+  final _focus = FocusNode();
   bool _sending = false;
   String? _error;
 
@@ -110,6 +119,11 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     super.initState();
     widget.controller?._bar = this;
     _text.addListener(_onText);
+    _focus.addListener(_onFocus);
+  }
+
+  void _onFocus() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -126,6 +140,8 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     if (widget.controller?._bar == this) widget.controller?._bar = null;
     _text.removeListener(_onText);
     _text.dispose();
+    _focus.removeListener(_onFocus);
+    _focus.dispose();
     super.dispose();
   }
 
@@ -153,6 +169,12 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
         ];
     final to = uniq([...base, ...e.to]);
     return (to: to, cc: uniq(e.cc));
+  }
+
+  /// Ящик письма, если он Exchange (подсказки MailTips); иначе null.
+  AccountModel? _tipsAccount() {
+    final a = ref.read(accountsProvider).where((a) => a.id == widget.email.accountId).firstOrNull;
+    return a != null && (a.usesEas || a.hasEwsExtras || a.isExchange) ? a : null;
   }
 
   /// Есть ли кому «ответить всем» кроме отправителя.
@@ -395,6 +417,16 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
       // Плавающая карточка: отступ от краёв и от кнопок под письмом.
       padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.s),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // Подсказки Exchange об адресатах ответа (2.7.19) — когда начали
+        // отвечать, а не при каждом открытии письма.
+        if ((_focus.hasFocus || hasText) && _tipsAccount() != null)
+          MailTipsStrip(
+            account: _tipsAccount(),
+            emails: [for (final a in [...r.to, ...r.cc]) a.email],
+            maxLines: 2,
+            solid: true,
+            margin: const EdgeInsets.only(bottom: Space.xs),
+          ),
         Material(
           color: AppColors.cardFill(context),
           elevation: 6,
@@ -442,6 +474,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
             Expanded(
               child: TextField(
                 controller: _text,
+                focusNode: _focus,
                 minLines: 1,
                 maxLines: 5,
                 textCapitalization: TextCapitalization.sentences,

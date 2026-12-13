@@ -464,6 +464,7 @@ class GraphEngine {
       final ar = t['automaticReplies'];
       final text = ar is Map ? plainText('${ar['message'] ?? ''}') : '';
       int? n(Object? v) => v is num ? v.toInt() : null;
+      final end = ar is Map ? ar['scheduledEndTime'] : null;
       out.add(GraphMailTip(
         email: email,
         name: addr is Map ? '${addr['name'] ?? ''}'.trim() : '',
@@ -471,9 +472,23 @@ class GraphEngine {
         mailboxFull: t['mailboxFull'] == true,
         totalMembers: n(t['totalMemberCount']),
         externalMembers: n(t['externalMemberCount']),
+        autoReplyUntil: text.isEmpty ? null : utcTime(end),
       ));
     }
     return out;
+  }
+
+  /// Время Graph (dateTimeTimeZone: dateTime и timeZone) → UTC. Пояс не UTC
+  /// (без заголовка Prefer Graph отвечает в UTC) — null: перевод из пояса
+  /// Windows здесь не нужен ради одной подсказки.
+  static DateTime? utcTime(Object? v) {
+    if (v is! Map) return null;
+    final zone = '${v['timeZone'] ?? 'UTC'}'.trim().toLowerCase();
+    if (zone != 'utc' && zone != 'tzone://microsoft/utc') return null;
+    var s = '${v['dateTime'] ?? ''}'.trim();
+    if (s.isEmpty) return null;
+    if (!s.endsWith('Z') && !s.endsWith('z')) s = '${s}Z';
+    return DateTime.tryParse(s)?.toUtc();
   }
 
   /// Текст из HTML одной строкой, не длиннее 240 знаков (автоответ).

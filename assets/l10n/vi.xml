@@ -4582,4 +4582,7 @@
     <string name="peekButtonsRead">Đã đọc / chưa đọc</string>
     <string name="faq_mail_16_q">Làm sao tùy chỉnh các nút hiện ra khi nhấn giữ thư?</string>
     <string name="faq_mail_16_a">Cài đặt → Danh sách thư → «Nút trên thẻ thư», hoặc «Tùy chỉnh nút» ở cuối phần «Thêm» đã mở trong chính thẻ. Dưới thẻ có tối đa năm nút: bỏ nút không cần, thêm nút của bạn và kéo theo thứ tự thuận tiện. Trong «Thêm», tắt những gì bạn không dùng, ví dụ «Dọn dẹp» hoặc «Vào lưu trữ Ogneliss». Các nút dưới thẻ không lặp lại trong «Thêm». «Khôi phục mặc định» đưa về bộ nút chuẩn.</string>
+    <string name="mailTipOofUntil">{name}: tự động trả lời đến {date}: “{text}”</string>
+    <string name="mailTipAway">{name}: vắng mặt (theo lịch)</string>
+    <string name="mailTipAwayUntil">{name}: vắng mặt đến {date} (theo lịch)</string>
 </resources>

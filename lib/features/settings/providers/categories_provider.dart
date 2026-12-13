@@ -116,28 +116,14 @@ final List<Color> categoryPalette = [for (final i in categoryPaletteOutlook) Cat
 /// Цвет категории: выбранный пользователем, иначе — как у встреч в
 /// календаре ([CategoryColors.nameColor]: цвет из Outlook, стандартной — по
 /// цвету в названии, своей — постоянный цвет палитры по названию).
-Color categoryColor(String name, Map<String, int> chosen) {
-  final c = chosen[name];
-  // Цвет, выбранный в прежней палитре, — нынешний цвет того же номера.
-  return c != null ? Color(CategoryColors.canonical(c)!) : CategoryColors.nameColor(name);
-}
+Color categoryColor(String name, Map<String, int> chosen) => CategoryColors.colorFor(name, chosen);
 
 /// Выбранные цвета категорий: название → ARGB.
 class CategoryColorsNotifier extends StateNotifier<Map<String, int>> {
   final SharedPreferences _p;
-  static const _key = 'category_colors_v1';
+  static const _key = CategoryColors.chosenKey;
 
-  CategoryColorsNotifier(this._p) : super(_load(_p));
-
-  static Map<String, int> _load(SharedPreferences p) {
-    try {
-      final raw = p.getString(_key);
-      if (raw == null) return const {};
-      return {for (final e in (jsonDecode(raw) as Map).entries) '${e.key}': (e.value as num).toInt()};
-    } catch (_) {
-      return const {};
-    }
-  }
+  CategoryColorsNotifier(this._p) : super(CategoryColors.chosen(_p));
 
   Future<void> set(String name, Color color) async {
     state = {...state, name: color.toARGB32()};

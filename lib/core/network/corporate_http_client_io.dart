@@ -35,7 +35,11 @@ http.Client createCorporateHttpClient({bool? compat}) {
   // 1.6.12: на iPhone то же через NSURLSession (плагин ogneliss_native_http,
   // ios/Classes/NativeHttpPlugin.swift): с User-Agent Почты iPhone и TLS
   // Dart VM шлюз отвечал 403 «If you are not a bot».
-  final nativeAll = (Platform.isAndroid || Platform.isIOS) && (compat ?? DeviceUserAgent.compatMode);
+  // 2.7.20: на Mac — тот же код NSURLSession (macos/Classes): с User-Agent
+  // Почты iPad и TLS Dart шлюз отвечал 403 и там (HANDOFF 4.28). Windows —
+  // пока TLS Dart (план — WinHTTP).
+  final nativeAll =
+      (Platform.isAndroid || Platform.isIOS || Platform.isMacOS) && (compat ?? DeviceUserAgent.compatMode);
   if (nativeAll) return NativeAndroidHttpClient(io);
   // Сертификат устройства (Android KeyChain, 2.6.5): запросы к его
   // серверам — через Android и вне режима совместимости. Проверяется на

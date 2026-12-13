@@ -4,7 +4,8 @@
 // обычных Android-приложений, а не как у Dart VM: анти-бот шлюз перед
 // Exchange различает их по отпечатку TLS и пропускает только первых.
 // Плагин регистрируется во всех движках, в том числе в фоновом движке
-// WorkManager. Где канала нет (тесты, не Android) — запрос не отправляется.
+// WorkManager. На iPhone (1.6.12) и Mac (2.7.20) тот же канал — NSURLSession.
+// Где канала нет (тесты, Windows, Linux) — запрос не отправляется.
 
 
 import 'package:flutter/services.dart';
@@ -111,7 +112,7 @@ class NativeAndroidHttpClient extends http.BaseClient {
       for (final e in ((res['headers'] as Map?) ?? const {}).entries)
         (e.key as String).toLowerCase(): e.value as String,
     };
-    // iPhone (1.6.17): параметры соединения от NSURLSession — протокол, TLS,
+    // iPhone (1.6.17) и Mac: параметры соединения от NSURLSession — протокол, TLS,
     // новое/повторное соединение. Движок пишет их в журнал (x-ogneliss-net).
     final net = res['net'];
     if (net is String && net.isNotEmpty) headers['x-ogneliss-net'] = net;

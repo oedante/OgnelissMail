@@ -1,5 +1,5 @@
 name: ogneliss_native_http
-description: HTTP-запросы через сетевой стек системы — Android и iOS (режим совместимости со шлюзом Ogneliss Mail).
+description: HTTP-запросы через сетевой стек системы — Android, iOS и macOS (режим совместимости со шлюзом Ogneliss Mail).
 version: 1.0.0
 publish_to: none
 
@@ -24,6 +24,7 @@ flutter:
       # 1.6.12: iPhone — NSURLSession (ios/Classes/NativeHttpPlugin.swift).
       ios:
         pluginClass: NativeHttpPlugin
-      # 2.6.5: Mac — прокси системы (macos/Classes).
+      # 2.6.5: Mac — прокси системы; 2.7.20 — и NSURLSession, тот же код,
+      # что у iPhone (macos/Classes).
       macos:
         pluginClass: NativeHttpPlugin

@@ -4715,4 +4715,6 @@
     <string name="mailTipOofUntil">{name}: رد تلقائي حتى {date}: “{text}”</string>
     <string name="mailTipAway">{name}: خارج المكتب (حسب التقويم)</string>
     <string name="mailTipAwayUntil">{name}: خارج المكتب حتى {date} (حسب التقويم)</string>
+    <string name="barIsland">شريط عائم</string>
+    <string name="barIslandHint">مستدير مع هوامش عند الحواف. أوقفه ليصبح الشريط بعرض الشاشة</string>
 </resources>

@@ -9,8 +9,16 @@
 // Вкладка — пилюля 56×32 со значком, под ней подпись. Высота определяется
 // содержимым (крупный шрифт не обрезается); системный отступ снизу задаёт
 // SafeArea приложения (main.dart).
+//
+// «Остров» (13.12.2026, просьба владельца — как в Telegram): панель не от
+// края до края, а скруглённая, с полями по бокам и снизу ([AppBottomBar.island]).
+// Экран раздела уходит под неё (Scaffold.extendBody в MainShell): по краям
+// острова видно ленту («то что за панелью видно по краям», владелец
+// 13.12.2026). Чтобы последняя строка не пряталась под панелью навсегда,
+// списки разделов добавляют снизу её высоту ([AppBottomBar.scrollEnd]).
 
 import 'dart:io' show Platform;
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -64,6 +72,10 @@ class AppBottomBar extends StatelessWidget {
   /// градиент или заливка — по стилю из «Цвета аккаунта».
   final BarLook? look;
 
+  /// Панель «островом»: скруглённая, с полями; поля прозрачные — за ними
+  /// виден экран. false — панель во всю ширину, как раньше.
+  final bool island;
+
   const AppBottomBar({
     super.key,
     required this.selectedIndex,
@@ -73,7 +85,20 @@ class AppBottomBar extends StatelessWidget {
     this.onLongPressed,
     this.leading,
     this.look,
+    this.island = false,
   });
+
+  /// Поля острова: по бокам, сверху и снизу.
+  static const islandMargin = EdgeInsets.fromLTRB(Space.m, Space.xs, Space.m, Space.s);
+
+  /// Нижний отступ прокручиваемого списка корневого экрана. Под островом
+  /// экран уходит под панель, и её высоту оболочка передаёт отступом снизу
+  /// (MediaQuery.padding.bottom, Scaffold.extendBody): последняя строка
+  /// прокручивается выше острова. Без острова — [min], как было.
+  static double scrollEnd(BuildContext context, [double min = 0]) {
+    final island = MediaQuery.paddingOf(context).bottom;
+    return island > 0 ? math.max(min, island + Space.s) : min;
+  }
 
   /// Снимки экранов (tool/shots, 2.6.8): тест идёт на Linux, и приложение
   /// считало себя компьютером — нижней панели телефона на снимках не было.
@@ -130,8 +155,12 @@ class AppBottomBar extends StatelessWidget {
     // подписей не помещаются и наезжают на соседние.
     Widget content = Padding(
       // Сверху — место для значка с числом непрочитанных: раньше он
-      // выходил за верх панели (замечание 09.10.2026).
-      padding: const EdgeInsets.only(top: Space.m, bottom: Space.s - 2),
+      // выходил за верх панели (замечание 09.10.2026). У острова — поровну
+      // сверху и снизу и поле по бокам: подписи крайних вкладок не заходят
+      // на скругление.
+      padding: island
+          ? const EdgeInsets.fromLTRB(Space.s, Space.s + Space.xxs, Space.s, Space.s)
+          : const EdgeInsets.only(top: Space.m, bottom: Space.s - 2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -159,6 +188,40 @@ class AppBottomBar extends StatelessWidget {
     // остаётся виден поверх него.
     if (look?.gradient case final g?) {
       content = Ink(decoration: BoxDecoration(gradient: g), child: content);
+    }
+    if (island) {
+      final dark = theme.brightness == Brightness.dark;
+      final radius = BorderRadius.circular(Radii.of(Radii.panel));
+      return TextScaleCap(
+        // Поля прозрачные: за ними — экран раздела; касание поля доходит до
+        // него (у Padding своего отклика нет).
+        child: Padding(
+          padding: islandMargin,
+          // Тень и тонкая граница: остров отделён от ленты, которая идёт под
+          // ним, и на белом фоне светлой темы, где цвет панели почти как фон.
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: dark ? 0.4 : 0.12),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Material(
+              color: bg,
+              shape: RoundedRectangleBorder(
+                borderRadius: radius,
+                side: BorderSide(color: scheme.outlineVariant),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: content,
+            ),
+          ),
+        ),
+      );
     }
     return TextScaleCap(
       child: Material(

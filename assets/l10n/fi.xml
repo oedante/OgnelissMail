@@ -4612,4 +4612,6 @@
     <string name="mailTipOofUntil">{name}: automaattinen vastaus {date} asti: ”{text}”</string>
     <string name="mailTipAway">{name}: poissa (kalenterin mukaan)</string>
     <string name="mailTipAwayUntil">{name}: poissa {date} asti (kalenterin mukaan)</string>
+    <string name="barIsland">Kelluva palkki</string>
+    <string name="barIslandHint">Pyöristetty, reunoilla marginaalit. Poista käytöstä, niin palkki on koko levyinen</string>
 </resources>

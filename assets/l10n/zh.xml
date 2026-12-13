@@ -4585,4 +4585,6 @@
     <string name="mailTipOofUntil">{name}：自动回复（至 {date}）：“{text}”</string>
     <string name="mailTipAway">{name}：不在办公室（据日历）</string>
     <string name="mailTipAwayUntil">{name}：不在办公室，至 {date}（据日历）</string>
+    <string name="barIsland">悬浮栏</string>
+    <string name="barIslandHint">圆角，两侧留有边距。关闭后为全宽栏</string>
 </resources>

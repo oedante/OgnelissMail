@@ -4612,4 +4612,6 @@
     <string name="mailTipOofUntil">{name}: automatische Antwort bis {date}: „{text}“</string>
     <string name="mailTipAway">{name}: abwesend (laut Kalender)</string>
     <string name="mailTipAwayUntil">{name}: abwesend bis {date} (laut Kalender)</string>
+    <string name="barIsland">Schwebende Leiste</string>
+    <string name="barIslandHint">Abgerundet, mit Rand an den Seiten. Ausschalten für eine Leiste über die volle Breite</string>
 </resources>

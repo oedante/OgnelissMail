@@ -4585,4 +4585,6 @@
     <string name="mailTipOofUntil">{name}: balasan otomatis hingga {date}: “{text}”</string>
     <string name="mailTipAway">{name}: di luar kantor (menurut kalender)</string>
     <string name="mailTipAwayUntil">{name}: di luar kantor hingga {date} (menurut kalender)</string>
+    <string name="barIsland">Bilah mengambang</string>
+    <string name="barIslandHint">Membulat, dengan margin di tepi. Matikan untuk bilah selebar layar</string>
 </resources>

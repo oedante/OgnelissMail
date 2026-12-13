@@ -4612,4 +4612,6 @@
     <string name="mailTipOofUntil">{name}: automatisk svar indtil {date}: »{text}«</string>
     <string name="mailTipAway">{name}: ikke på kontoret (ifølge kalenderen)</string>
     <string name="mailTipAwayUntil">{name}: ikke på kontoret indtil {date} (ifølge kalenderen)</string>
+    <string name="barIsland">Svævende bjælke</string>
+    <string name="barIslandHint">Afrundet, med margen i kanterne. Slå fra for en bjælke i fuld bredde</string>
 </resources>

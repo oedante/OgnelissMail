@@ -4585,4 +4585,6 @@
     <string name="mailTipOofUntil">{name}：自動応答（{date}まで）「{text}」</string>
     <string name="mailTipAway">{name}：不在（予定表による）</string>
     <string name="mailTipAwayUntil">{name}：{date}まで不在（予定表による）</string>
+    <string name="barIsland">フローティングバー</string>
+    <string name="barIslandHint">角が丸く、端に余白があります。オフにすると画面幅いっぱいのバーになります</string>
 </resources>

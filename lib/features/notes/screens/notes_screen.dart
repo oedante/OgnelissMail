@@ -146,7 +146,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         ));
       }
       return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(gap, gap, gap, 88),
+        padding: EdgeInsets.fromLTRB(gap, gap, gap, AppBottomBar.scrollEnd(context, 88)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (var i = 0; i < n; i++) ...[
             if (i > 0) const SizedBox(width: gap),
@@ -245,7 +245,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
             rows.add(_noteTile(n, theme, l10n));
           }
           return ListView(
-            padding: const EdgeInsets.only(bottom: 88),
+            padding: EdgeInsets.only(bottom: AppBottomBar.scrollEnd(context, 88)),
             children: rows,
           );
         },

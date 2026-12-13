@@ -38,6 +38,18 @@ Future<ProviderContainer> _pump(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('«Панель островом»: включена по умолчанию, выключатель сохраняется', (tester) async {
+    final c = await _pump(tester);
+    expect(c.read(barIslandProvider), isTrue);
+    final sw = find.byKey(const ValueKey('bar_island'));
+    await tester.ensureVisible(sw);
+    expect(find.text('Панель островом'), findsOneWidget);
+    await tester.tap(sw);
+    await tester.pumpAndSettle();
+    expect(c.read(barIslandProvider), isFalse, reason: 'панель во всю ширину');
+    expect(c.read(sharedPrefsProvider).getBool('phone_bar_island'), isFalse);
+  });
+
   testWidgets('контакты → «Мой день»: панель, «Избранное», «Как по умолчанию»', (tester) async {
     final c = await _pump(tester);
     expect(find.text('Нижняя панель'), findsOneWidget);

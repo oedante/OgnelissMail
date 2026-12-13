@@ -568,7 +568,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final colors = ref.watch(accountColorsProvider);
     final locale = l10n.localeCode;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 96),
+      padding: EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, AppBottomBar.scrollEnd(context, 96)),
       children: [
         // День — полосой, как разделы в остальном приложении.
         SettingsSectionTitle(

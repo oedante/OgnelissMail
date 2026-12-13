@@ -4612,4 +4612,6 @@
     <string name="mailTipOofUntil">{name}: automatisch antwoord tot {date}: “{text}”</string>
     <string name="mailTipAway">{name}: afwezig (volgens agenda)</string>
     <string name="mailTipAwayUntil">{name}: afwezig tot {date} (volgens agenda)</string>
+    <string name="barIsland">Zwevende balk</string>
+    <string name="barIslandHint">Afgerond, met marges aan de randen. Uitschakelen voor een balk over de volle breedte</string>
 </resources>

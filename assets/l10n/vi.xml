@@ -4585,4 +4585,6 @@
     <string name="mailTipOofUntil">{name}: tự động trả lời đến {date}: “{text}”</string>
     <string name="mailTipAway">{name}: vắng mặt (theo lịch)</string>
     <string name="mailTipAwayUntil">{name}: vắng mặt đến {date} (theo lịch)</string>
+    <string name="barIsland">Thanh nổi</string>
+    <string name="barIslandHint">Bo tròn, có lề ở hai bên. Tắt để thanh rộng toàn màn hình</string>
 </resources>

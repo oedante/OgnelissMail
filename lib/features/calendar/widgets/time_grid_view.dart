@@ -23,6 +23,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/database/app_database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../calendar_data.dart';
+import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 
 class TimeGridView extends StatefulWidget {
   /// Первый день.
@@ -169,6 +170,8 @@ class _TimeGridViewState extends State<TimeGridView> {
             }
             return SingleChildScrollView(
               controller: c,
+              // Последние часы — выше острова (13.12.2026).
+              padding: EdgeInsets.only(bottom: AppBottomBar.scrollEnd(context)),
               child: SizedBox(
                 height: scale.height + 12,
                 child: Row(

@@ -4637,4 +4637,6 @@
     <string name="mailTipOofUntil">{name}: תשובה אוטומטית עד {date}: “{text}”</string>
     <string name="mailTipAway">{name}: מחוץ למשרד (לפי היומן)</string>
     <string name="mailTipAwayUntil">{name}: מחוץ למשרד עד {date} (לפי היומן)</string>
+    <string name="barIsland">סרגל צף</string>
+    <string name="barIslandHint">מעוגל, עם שוליים בקצוות. כבו לסרגל ברוחב מלא</string>
 </resources>

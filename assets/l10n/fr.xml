@@ -4618,4 +4618,6 @@
     <string name="mailTipOofUntil">{name} : réponse automatique (fin : {date}) : « {text} »</string>
     <string name="mailTipAway">{name} : absent(e) (d’après l’agenda)</string>
     <string name="mailTipAwayUntil">{name} : absent(e) d’après l’agenda (fin : {date})</string>
+    <string name="barIsland">Barre flottante</string>
+    <string name="barIslandHint">Arrondie, avec des marges sur les bords. Désactivez pour une barre pleine largeur</string>
 </resources>

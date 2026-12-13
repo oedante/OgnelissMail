@@ -4606,4 +4606,6 @@
     <string name="mailTipOofUntil">{name}: automatikus válasz (eddig: {date}): „{text}”</string>
     <string name="mailTipAway">{name}: házon kívül (a naptár szerint)</string>
     <string name="mailTipAwayUntil">{name}: házon kívül (eddig: {date}, a naptár szerint)</string>
+    <string name="barIsland">Lebegő sáv</string>
+    <string name="barIslandHint">Lekerekített, a széleken margóval. Kapcsolja ki a teljes szélességű sávhoz</string>
 </resources>

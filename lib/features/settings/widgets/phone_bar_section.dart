@@ -16,7 +16,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/navigation/phone_bar.dart';
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../widgets/ui/settings_group.dart';
-import '../../mail/providers/drawer_prefs.dart' show BarItem, PhoneBarNotifier, menuOnRightProvider, phoneBarProvider;
+import '../../mail/providers/drawer_prefs.dart'
+    show BarItem, PhoneBarNotifier, barIslandProvider, menuOnRightProvider, phoneBarProvider;
 
 class PhoneBarSection extends ConsumerWidget {
   const PhoneBarSection({super.key});
@@ -98,6 +99,15 @@ class PhoneBarSection extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(Space.l, Space.xs, Space.l, Space.m),
           child: Text(l10n.tr('barSettingsHint'),
               style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+        ),
+        // Остров (13.12.2026): выключатель — вернуть панель во всю ширину.
+        SettingsSwitchItem(
+          key: const ValueKey('bar_island'),
+          icon: AppIcons.rounded_corner,
+          title: l10n.tr('barIsland'),
+          subtitle: l10n.tr('barIslandHint'),
+          value: ref.watch(barIslandProvider),
+          onChanged: (v) => ref.read(barIslandProvider.notifier).set(v),
         ),
         if (notifier.customized)
           SettingsItem(

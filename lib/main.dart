@@ -28,6 +28,7 @@ import 'services/home_widget_service.dart';
 import 'services/calendar/quick_create_service.dart';
 import 'widgets/common/quiet_scaffold_messenger.dart';
 import 'widgets/common/inline_notice.dart' show InlineNoticeLayer;
+import 'widgets/navigation/system_strip.dart' show SystemStrip;
 import 'widgets/common/animated_appearance.dart' show uiAnimations;
 import 'services/mail/own_addresses.dart';
 import 'features/mail/screens/attachment_preview_screen.dart' show AttachmentPreviewScreen;
@@ -845,9 +846,16 @@ class MailApp extends ConsumerWidget {
           // дают AppBar и SafeArea экранов: строка состояния остаётся под
           // цветом заголовка. Полоса под навигацией — цвета нижней панели
           // (она теперь темнее фона): панель и системная полоса — одно целое.
-          child: ColoredBox(
-            color: Theme.of(context).navigationBarTheme.backgroundColor ??
-                Theme.of(context).scaffoldBackgroundColor,
+          // Под панелью-островом (13.12.2026) — цвета фона экрана: его задаёт
+          // оболочка телефона через SystemStrip.
+          child: ValueListenableBuilder<Color?>(
+            valueListenable: SystemStrip.color,
+            builder: (_, strip, safe) => ColoredBox(
+              color: strip ??
+                  Theme.of(context).navigationBarTheme.backgroundColor ??
+                  Theme.of(context).scaffoldBackgroundColor,
+              child: safe,
+            ),
             child: SafeArea(top: false, child: result),
           ),
         );

@@ -2,8 +2,11 @@
 // iPhone (packages/ogneliss_native_http/ios → macos). Тест сторожит, чтобы
 // копии не разошлись: исправление в одной части без другой даст на Mac или
 // на iPhone старое поведение (сертификаты, NTLM, перенаправления, метрики).
-// Отличаются только вступительный комментарий, импорт FlutterMacOS и
-// registrar.messenger (на macOS — свойство, на iOS — метод).
+// Отличаются только вступительный комментарий, импорт FlutterMacOS,
+// registrar.messenger (на macOS — свойство, на iOS — метод) и цепочка
+// сертификатов: на Mac — trustChain (TrustChain.swift), потому что
+// SecTrustCopyCertificateChain есть с macOS 12, а сборка на GitHub собирает
+// плагины для macOS 10.15.
 
 import 'dart:io';
 
@@ -22,9 +25,11 @@ void main() {
     final mac = body(read('macos', 'NativeHttpPlugin.swift'));
     expect(mac, contains('import FlutterMacOS\n'));
     expect(mac, contains('binaryMessenger: registrar.messenger)'));
+    expect(mac.contains('SecTrustCopyCertificateChain'), isFalse, reason: 'на Mac — trustChain (macOS 10.15)');
     final normalized = mac
         .replaceFirst('import FlutterMacOS\n', 'import Flutter\n')
-        .replaceFirst('binaryMessenger: registrar.messenger)', 'binaryMessenger: registrar.messenger())');
+        .replaceFirst('binaryMessenger: registrar.messenger)', 'binaryMessenger: registrar.messenger())')
+        .replaceAll('trustChain(serverTrust)', 'SecTrustCopyCertificateChain(serverTrust) as? [SecCertificate]');
     expect(normalized, ios);
   });
 
@@ -42,10 +47,12 @@ void main() {
     expect(read('macos', 'SystemProxyResolver.swift'), read('ios', 'SystemProxyResolver.swift'));
   });
 
-  test('podspec Mac: FlutterMacOS и минимум macOS 12 (SecTrustCopyCertificateChain)', () {
+  test('Mac: цепочка сертификатов и на macOS до 12 (сборка на GitHub — 10.15)', () {
+    final chain = read('macos', 'TrustChain.swift');
+    expect(chain, contains('if #available(macOS 12.0, *)'));
+    expect(chain, contains('SecTrustGetCertificateAtIndex'));
     final spec = File('$root/macos/ogneliss_native_http.podspec').readAsStringSync();
     expect(spec, contains("s.dependency 'FlutterMacOS'"));
-    expect(spec, contains("s.platform         = :osx, '12.0'"));
   });
 
   test('режим совместимости на Mac — через сетевой стек системы', () {

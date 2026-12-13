@@ -1530,13 +1530,15 @@ EWS … недоступна» — EWS закрыт.
   предлагает доверять), перенаправления не выполняются (их разбирает
   движок), NTLM/Negotiate — логином и паролем из заголовка Basic, параметры
   соединения в журнал (`x-ogneliss-net`: протокол, TLS, шифр, прокси).
-  Отличаются импорт `FlutterMacOS` и `registrar.messenger` (на macOS —
-  свойство). `test/unit/native_http_swift_sync_test.dart` сверяет копии: правка
+  Отличаются импорт `FlutterMacOS`, `registrar.messenger` (на macOS —
+  свойство) и цепочка сертификатов: на Mac — `trustChain` (новый
+  `macos/Classes/TrustChain.swift`): `SecTrustCopyCertificateChain` есть с
+  macOS 12, а сборка на GitHub собирает плагины для macOS 10.15 (Podfile в
+  `ci.yml`), поэтому на старых — `SecTrustGetCertificateAtIndex`.
+  `test/unit/native_http_swift_sync_test.dart` сверяет копии: правка
   в одной без другой — тест падает. `SystemProxyResolver.swift` и раньше был
   одинаковым.
-- podspec Mac: минимум macOS 12.0 (как у приложения и Flutter 3.47,
-  `scripts/build_macos.sh`; `SecTrustCopyCertificateChain` — с macOS 12),
-  описание.
+- podspec Mac: описание (минимум — 10.15, как был).
 - `createCorporateHttpClient`: сетевой стек системы в режиме совместимости
   — Android, iPhone и iPad, Mac. Остальное (`NativeAndroidHttpClient`,
   сертификаты, `CERT`) — общее с iPhone, без изменений. Windows и Linux —
@@ -1550,9 +1552,8 @@ EWS … недоступна» — EWS закрыт.
 Песочница Mac: доступ в сеть (`com.apple.security.network.client`) уже
 включает `scripts/build_macos.sh --setup`; новых прав и файлов Xcode не
 нужно. Папки `macos/` в репозитории нет (она у владельца): плагин
-подключается через CocoaPods. Новых файлов в плагине нет — изменённый код
-сборка берёт сама; минимум 12.0 в podspec совпадает с тем, что и так ставит
-Podfile, — `pod install` на всякий случай (`OWNER_STEPS_2.7.20.md`).
+подключается через CocoaPods. В плагине новый файл (`TrustChain.swift`) —
+перед сборкой Mac нужен `pod install` (`OWNER_STEPS_2.7.20.md`, раздел 1).
 
 Проверено здесь: тест копий, полный набор тестов, `flutter analyze`. Swift
 для macOS здесь не собирается (нет Xcode) — сборка и проверка на шлюзе у

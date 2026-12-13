@@ -40,7 +40,7 @@
 | | Нужно? |
 |---|---|
 | Распаковка объединением | да — архив 2.7.20, раздел 0 |
-| `pod install` | iPhone — нет; Mac — на всякий случай, раздел 1 |
+| `pod install` | iPhone — нет; Mac — да, раздел 1 |
 | Xcode | нет: новых прав и настроек не нужно |
 | Тег `v2.7.20` | когда решите выпускать — раздел 2 |
 | Проверить на телефоне и на Mac | да — раздел 3 |
@@ -80,9 +80,8 @@ xcodebuild -project ios/Runner.xcodeproj -target OgnelissShare -configuration Re
 scripts/build_ios.sh --team 97Y5M72T65 --upload
 ```
 
-Mac — плагин `ogneliss_native_http` для macOS теперь с NSURLSession (новых
-файлов нет, минимум macOS 12.0 — как у приложения). Перед сборкой на всякий
-случай:
+Mac — плагин `ogneliss_native_http` для macOS теперь с NSURLSession, в нём
+новый файл (`TrustChain.swift`), поэтому перед сборкой:
 
 ```bash
 cd macos && pod install && cd ..

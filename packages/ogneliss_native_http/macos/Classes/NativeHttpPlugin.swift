@@ -1,6 +1,7 @@
 // Режим совместимости со шлюзом на Mac (2.7.20) — тот же код, что у iPhone
 // (ios/Classes/NativeHttpPlugin.swift, 1.6.12); отличаются только импорт
-// FlutterMacOS и registrar.messenger. Совпадение проверяет
+// FlutterMacOS, registrar.messenger и цепочка сертификатов (trustChain,
+// TrustChain.swift: сборка на GitHub — для macOS 10.15). Совпадение проверяет
 // test/unit/native_http_swift_sync_test.dart.
 //
 // Анти-бот шлюз перед Exchange различает клиентов по отпечатку TLS. На Mac
@@ -214,7 +215,7 @@ public class NativeHttpPlugin: NSObject, FlutterPlugin, URLSessionDelegate, URLS
         var fp = ""
         var der = Data()
         var subject = host
-        if let chain = SecTrustCopyCertificateChain(serverTrust) as? [SecCertificate], let leaf = chain.first {
+        if let chain = trustChain(serverTrust), let leaf = chain.first {
           der = SecCertificateCopyData(leaf) as Data
           subject = (SecCertificateCopySubjectSummary(leaf) as String?) ?? host
           fp = Data(SHA256.hash(data: der)).base64EncodedString()
@@ -252,7 +253,7 @@ public class NativeHttpPlugin: NSObject, FlutterPlugin, URLSessionDelegate, URLS
     var leafDer = Data()
     var subject = host
     var leafFp = ""
-    if let chain = SecTrustCopyCertificateChain(serverTrust) as? [SecCertificate], let leaf = chain.first {
+    if let chain = trustChain(serverTrust), let leaf = chain.first {
       leafDer = SecCertificateCopyData(leaf) as Data
       subject = (SecCertificateCopySubjectSummary(leaf) as String?) ?? host
       leafFp = Data(SHA256.hash(data: leafDer)).base64EncodedString()

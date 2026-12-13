@@ -3,6 +3,7 @@
 // (DeviceId Exchange, токены синхронизации) не переносятся, ящик без
 // пароля в копии просит войти, подписи и заметки с телефона возвращаются.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -60,8 +61,16 @@ void main() {
       passphrase: 'correct horse',
       includeSecrets: false,
       appVersion: '1.5.0',
+      // Меньше итераций, как в archive_test: 150 000 в отладочном режиме
+      // тестов на Windows не укладывались в 30 с (13.12.2026).
+      iterations: 1000,
     );
     await db1.close();
+    // Число итераций — в файле копии: копия открывается с ним же.
+    final kdf = (jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>)['kdf'] as Map<String, dynamic>;
+    expect(kdf['iter'], 1000);
+    expect(kdf['alg'], 'pbkdf2-hmac-sha256');
+    expect(BackupService.kdfIterations, 150000, reason: 'у копий приложения — 150 000');
 
     // Неверный пароль — понятная ошибка, а не падение.
     await expectLater(

@@ -11,19 +11,52 @@ IMAP/SMTP, календари и контакты по CalDAV/CardDAV. Android, 
 > личную переписку, поэтому ничего ниже не нужно принимать на веру: каждое
 > утверждение можно проверить в этом репозитории.
 
+<p align="center">
+  <img src="docs/screenshots/phone-mail.png" width="200" alt="Лента писем">
+  <img src="docs/screenshots/phone-message.png" width="200" alt="Письмо">
+  <img src="docs/screenshots/phone-calendar.png" width="200" alt="Календарь">
+  <img src="docs/screenshots/phone-my-day.png" width="200" alt="Мой день">
+</p>
+<p align="center">
+  <img src="docs/screenshots/phone-contacts.png" width="200" alt="Контакты">
+  <img src="docs/screenshots/phone-tasks.png" width="200" alt="Задачи">
+  <img src="docs/screenshots/desktop-mail.png" width="560" alt="Почта на компьютере: папки, лента и письмо рядом">
+</p>
+
+<p align="center"><sub>Демонстрационные данные.</sub></p>
+
+## Скачать
+
+| Платформа | Где |
+|---|---|
+| Android | [Google Play](https://play.google.com/store/apps/details?id=com.ogneliss.mail) · [RuStore](https://www.rustore.ru/catalog/app/com.ogneliss.mail) · [APK в GitHub Releases](https://github.com/oedante/OgnelissMail/releases/latest) |
+| iPhone и iPad | [App Store](https://apps.apple.com/app/ogneliss-mail/id6822718339) |
+| Windows, macOS, Linux (предварительно) | [GitHub Releases](https://github.com/oedante/OgnelissMail/releases/latest) |
+
 Сайт: https://ogneliss.ru/mail/
 
-**Загрузки:** [GitHub Releases](https://github.com/oedante/OgnelissMail/releases)
-— Android (APK), Windows, macOS и Linux: собраны GitHub Actions из коммита с
-меткой версии, с `SHA256SUMS.txt` и подтверждением происхождения сборки.
-Google Play: https://play.google.com/store/apps/details?id=com.ogneliss.mail
-· iPhone и iPad, открытая бета в TestFlight: https://testflight.apple.com/join/tpZkBsSz
+Файлы в GitHub Releases собирает GitHub Actions из коммита с меткой версии,
+с `SHA256SUMS.txt` и подтверждением происхождения сборки. APK для Android —
+в трёх вариантах; почти любому современному телефону подходит `arm64-v8a`.
 
 **Windows:** Windows 10 или 11, 64-бит. Windows 7 и 8 не поддерживаются:
 основа программы (Flutter, с версии 3.24) использует функции системы,
 которых нет в Windows 7, — программа останавливается при запуске с ошибкой
 «Точка входа в процедуру GetHostNameW не найдена в библиотеке DLL
 WS2_32.dll», — а показ писем (WebView2) и перевод требуют Windows 10.
+
+## Протоколы
+
+| Протокол | Для чего |
+|---|---|
+| **Exchange ActiveSync** (EAS 14.1, 16.0, 16.1) | Почта, календарь, контакты, задачи и заметки; push; политики устройства и удалённая очистка |
+| **Exchange Web Services** (EWS) | Почта, календарь, контакты, задачи и заметки на Exchange 2013 и новее; уведомления потоком; адресная книга организации, подсказки MailTips, правила на сервере, автоответ |
+| **Microsoft Graph** | Exchange Online: справочник организации, MailTips, правила на сервере |
+| **IMAP** с IDLE и NOTIFY | Любой ящик IMAP — Gmail, Outlook.com, Яндекс, Mail.ru, iCloud и другие — с мгновенным push о новых письмах |
+| **SMTP** | Отправка писем ящиков IMAP |
+| **CalDAV / CardDAV** | Календари и контакты (Google, iCloud, Яндекс, Nextcloud…) |
+| **OAuth 2.0** | Вход без пароля, где почта это поддерживает; иначе — пароль приложения |
+| **S/MIME** | Подписанные и зашифрованные письма |
 
 ## Принципы
 

@@ -34,6 +34,9 @@ void main() {
         createdAt: DateTime.now(),
         scheduledAt: at,
         retryCount: retries,
+        // Отправка идёт — отметка «жива» свежая (прерванную проверяет
+        // send_interrupted_test).
+        lastAttemptAt: type == 'send_inflight' ? DateTime.now() : null,
       );
 
   Future<List<String>> pump(WidgetTester tester, EmailModel e, List<OutboxItem> items,
@@ -114,6 +117,21 @@ void main() {
     expect(st(queued('send_email', at: soon), soon), OutboxRowState.waiting);
     expect(st(queued('send_email', at: now.add(const Duration(hours: 2))), null), OutboxRowState.scheduled);
     expect(st(queued('send_inflight', at: soon), soon), OutboxRowState.sending);
+    // Прервана падением приложения (отметки «жива» нет больше минуты) — не
+    // «Отправляется…», а ждёт: «Отменить» доступно (14.12.2026).
+    final stale = OutboxItem(
+      queueId: 1,
+      accountId: 'a',
+      targetId: 'undosend_1',
+      type: 'send_inflight',
+      subject: 'Тест 2',
+      to: '',
+      preview: '',
+      createdAt: now,
+      scheduledAt: now.subtract(const Duration(minutes: 3)),
+      lastAttemptAt: now.subtract(const Duration(minutes: 2)),
+    );
+    expect(st(stale, stale.scheduledAt), OutboxRowState.queued);
     expect(st(queued('send_failed'), soon), OutboxRowState.failed);
     final past = now.subtract(const Duration(seconds: 2));
     expect(st(queued('send_email', at: past), past), OutboxRowState.sending, reason: 'очередь вот-вот возьмёт');

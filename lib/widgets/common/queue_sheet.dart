@@ -286,7 +286,9 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
         .trim();
     final scheduled = DateTime.tryParse(p['scheduledAt'] as String? ?? '');
     final failed = op.operationType == 'send_failed';
-    final sending = op.operationType == 'send_inflight';
+    // Отправка, прерванная падением приложения, — не «отправляется»:
+    // кнопки доступны (14.12.2026).
+    final sending = OfflineSendService.inflightLive(op.operationType, op.lastAttemptAt, DateTime.now());
     final status = failed
         ? l10n.tr('queueNotSent')
         : sending

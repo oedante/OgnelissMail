@@ -637,6 +637,11 @@ Future<void> _runComposeWindow(ComposeWindowArgs args,
     SharedPreferences.setMockInitialValues(init.prefs);
     final prefs = await SharedPreferences.getInstance();
     AppLogger.loadSettings(prefs.getInt(AppLogger.detailedPrefsKey));
+    // User-Agent устройства и режим совместимости со шлюзом (общий и по
+    // ящикам) — как в main() (2.7.21). Без этого окно ходило на Exchange
+    // (поиск адресов, проверка получателей) с «Ogneliss/1.0.0» и TLS Dart,
+    // и шлюз перед сервером отвечал 403.
+    await DeviceUserAgent.warmUp();
     for (final l in const ['ru', 'en', 'de', 'fr']) {
       await initializeDateFormatting(l);
     }
@@ -679,6 +684,9 @@ Future<void> _runComposeWindow(ComposeWindowArgs args,
       child: MailApp(router: composeWindowRouter(args.query), window: true, windowLock: ComposeWindow.android),
     ));
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(ComposeWindowFrame.show()));
+    // Медленные кадры окна — в его журнал (2.7.21): «тормозит» при наборе
+    // письма раньше было нечем подтвердить, счётчик был только у главного.
+    JankMonitor.start();
   } catch (e, st) {
     AppLogger.error('Окно редактора не запустилось', e, st);
     await ComposeWindowFrame.setup(title: 'Ogneliss Mail', windowId: windowId);

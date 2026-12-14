@@ -148,6 +148,35 @@ void main() {
     expect(ru.tr('offlineErrGateway'), contains('смены сети'));
   });
 
+  // Журнал окна письма 14.12.2026 (2.7.20): после 403 шлюза «пауза 15 мин»
+  // соблюдалась только при подключении — уже подключённый движок слал
+  // поиск адресов и проверку получателей каждые 1–3 с прямо в паузу.
+  test('пауза шлюза: подключённый движок больше не шлёт команды до её конца', () async {
+    var posts = 0;
+    final eng = EasEngine(httpClient: MockClient((req) async {
+      if (req.method == 'POST') posts++;
+      if (req.url.toString().contains('SendMail')) {
+        return http.Response(_gatewayPage, 403, headers: {'content-type': 'text/html'});
+      }
+      return http.Response('', 200);
+    }));
+    addTearDown(EasEngine.clearWafPauses);
+    expect((await eng.connect(_cfg())).success, isTrue);
+    const msg = OutgoingMessage(to: [MailAddress('colleague@example.com')], subject: 'Test3', bodyHtml: '<p>Тест</p>');
+    await expectLater(eng.send(msg), throwsA(isA<GatewayBlocked>()));
+    final after403 = posts;
+    expect(EasEngine.wafPauseMinutesLeft(_server), greaterThan(0));
+    // Повтор отправки в паузу — тот же ответ (очередь с паузой), без запроса.
+    await expectLater(eng.send(msg), throwsA(isA<GatewayBlocked>()));
+    // Поиск в адресной книге в паузу — пусто, без запроса.
+    expect(await eng.searchGal('Ив'), isEmpty);
+    expect(posts, after403, reason: 'в паузу шлюза запросы не уходят');
+    // Пауза снята (смена сети) — команды снова уходят.
+    EasEngine.clearWafPauses();
+    await expectLater(eng.send(msg), throwsA(isA<GatewayBlocked>()));
+    expect(posts, greaterThan(after403));
+  });
+
   test('ошибки размера: шлюз, лимит сервера, прочее', () {
     final g = OfflineSendService.tooLargeOf(const GatewaySizeRejected(5 * 1048576));
     expect(g, isNotNull);

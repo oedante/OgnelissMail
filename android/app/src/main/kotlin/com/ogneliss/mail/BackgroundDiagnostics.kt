@@ -201,16 +201,41 @@ object BackgroundDiagnostics {
     /**
      * Читаемые строки из записи о падении в машинном коде (1.7.2+114). На
      * Android 12+ система хранит её (tombstone) в формате protobuf: сигнал,
-     * причина, сообщение abort, библиотеки в стеке. Разбирать формат не
-     * нужно — достаточно печатных строк. Журнал владельца 25.10.2026 («Сжать»
-     * закрывало приложение) показал только «crash_native» — без места
-     * падения. Ни писем, ни адресов в этой записи нет: только код.
+     * причина, сообщение abort, библиотеки в стеке. Журнал владельца
+     * 25.10.2026 («Сжать» закрывало приложение) показал только
+     * «crash_native» — без места падения. Ни писем, ни адресов в этой
+     * записи нет: только код. С 2.7.21 формат разбирается (Tombstone):
+     * печатные строки всего отчёта перемешивали упавший поток с остальными
+     * («fault» находилось даже в «default_delete» и «DefaultDispatch»).
      */
     internal fun crashTrace(info: ApplicationExitInfo): String? {
+        val raw = crashBytes(info) ?: return null
+        // 2.7.21: упавший поток и его стек из отчёта системы (Tombstone);
+        // не разобрался — строки из всего отчёта, как раньше.
+        Tombstone.parse(raw)?.takeIf { it.thread.isNotEmpty() || it.frames.isNotEmpty() }
+            ?.let { return it.summary().take(1500) }
+        return legacyTrace(raw)
+    }
+
+    /**
+     * Текст для признаков сбоя (HCPP, Impeller): только упавший поток —
+     * сообщение abort, имя, стек. Раньше признаки искались в строках всего
+     * отчёта, а там имена всех потоков процесса: поток ReleaseCallbackThread
+     * и драйвер gralloc есть в любом процессе с окном, и HCPP выключался
+     * из-за падения в другом потоке (журнал 14.12.2026).
+     */
+    internal fun crashSignature(info: ApplicationExitInfo, parsedOnly: Boolean = false): String? {
+        val raw = crashBytes(info) ?: return null
+        val crash = Tombstone.parse(raw)?.takeIf { it.thread.isNotEmpty() || it.frames.isNotEmpty() }
+        if (crash != null) return crash.text
+        return if (parsedOnly) null else legacyTrace(raw)
+    }
+
+    private fun crashBytes(info: ApplicationExitInfo): ByteArray? {
         if (info.reason != ApplicationExitInfo.REASON_CRASH_NATIVE) return null
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
         return try {
-            val raw = info.traceInputStream?.use { input ->
+            info.traceInputStream?.use { input ->
                 val out = java.io.ByteArrayOutputStream()
                 val chunk = ByteArray(16 * 1024)
                 while (out.size() < 768 * 1024) {
@@ -219,7 +244,14 @@ object BackgroundDiagnostics {
                     out.write(chunk, 0, n)
                 }
                 out.toByteArray()
-            } ?: return null
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun legacyTrace(raw: ByteArray): String? {
+        return try {
             val strings = LinkedHashSet<String>()
             val sb = StringBuilder()
             for (b in raw) {

@@ -59,6 +59,9 @@ class OutboxItem {
   final int retryCount;
   final String? error;
 
+  /// Последняя попытка или отметка «отправка жива» ([OfflineSendService.inflightBeat]).
+  final DateTime? lastAttemptAt;
+
   const OutboxItem({
     required this.queueId,
     required this.accountId,
@@ -71,10 +74,16 @@ class OutboxItem {
     this.scheduledAt,
     this.retryCount = 0,
     this.error,
+    this.lastAttemptAt,
   });
 
   bool get failed => type == 'send_failed';
-  bool get sending => type == 'send_inflight';
+
+  /// Письмо уходит прямо сейчас. Отправка, прерванная падением приложения
+  /// (отметки «жива» нет дольше минуты), — не «уходит»: её можно удалить,
+  /// изменить и отправить снова (14.12.2026: раньше кнопки были выключены
+  /// 15 минут).
+  bool get sending => OfflineSendService.inflightLive(type, lastAttemptAt, DateTime.now());
 
   /// Отменить можно всё, что ещё не отправляется.
   bool get cancellable => !sending;
@@ -135,7 +144,7 @@ final outboxItemsProvider = StreamProvider<List<OutboxItem>>((ref) {
   final types = outboxSendTypes.map((t) => "'$t'").join(', ');
   return db
       .customSelect(
-        'SELECT id, account_id, operation_type, target_id, retry_count, error_message, created_at, '
+        'SELECT id, account_id, operation_type, target_id, retry_count, error_message, created_at, last_attempt_at, '
         'LENGTH(payload_json) AS len FROM sync_queue WHERE operation_type IN ($types) ORDER BY created_at',
         readsFrom: {db.syncQueue},
       )
@@ -168,6 +177,7 @@ final outboxItemsProvider = StreamProvider<List<OutboxItem>>((ref) {
             scheduledAt: c.at,
             retryCount: r.read<int>('retry_count'),
             error: r.readNullable<String>('error_message'),
+            lastAttemptAt: r.readNullable<DateTime>('last_attempt_at'),
           ));
         }
         cache.removeWhere((k, _) => !seen.contains(k));
@@ -295,7 +305,8 @@ class _OutboxListState extends ConsumerState<OutboxList> {
         // Повторы при плохой связи — снова сутки, с этого нажатия.
         p['retryFrom'] = DateTime.now().toIso8601String();
         final n = await (db.update(db.syncQueue)
-              ..where((q) => q.id.equals(op.id) & q.operationType.isIn(const ['send_email', 'send_pending', 'send_failed'])))
+              ..where((q) =>
+                  q.id.equals(op.id) & OfflineSendService.takable(q, const ['send_email', 'send_pending', 'send_failed'])))
             .write(SyncQueueCompanion(
           operationType: const Value('send_email'),
           retryCount: const Value(0),

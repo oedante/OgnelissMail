@@ -5,7 +5,8 @@
 // экрана. Во всю ширину — как раньше: линия сверху, полоса цвета панели.
 // Стекло (13.12.2026, как у Ogneliss Dialer): подложка полупрозрачная, под ней
 // размытая лента, без тени; высокий контраст — плотная, без размытия. Остров
-// чуть выше полосы во всю ширину.
+// чуть выше полосы во всю ширину. Отклик нажатия вкладки — по форме пилюли
+// (14.12.2026).
 
 import 'dart:ui' show ImageFilter;
 
@@ -117,6 +118,74 @@ void main() {
     final fullHeight = tester.getSize(find.byWidget(_barMaterial(tester))).height;
     // Поля по 12 сверху и снизу и 4 между значком и подписью — на 8 выше.
     expect(islandHeight, fullHeight + Space.s);
+  });
+
+  // Замечание владельца 14.12.2026: прямоугольное затемнение при нажатии не
+  // подходит скруглённым кнопкам. Отклик — по форме пилюли, как у
+  // NavigationBar Material 3; касание принимает вся вкладка.
+  testWidgets('нажатие вкладки: затемнение — по форме пилюли, не прямоугольник', (tester) async {
+    for (final isIsland in [true, false]) {
+      var taps = 0;
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.lightTheme(1.0),
+        home: Scaffold(
+          extendBody: isIsland,
+          body: const SizedBox.expand(),
+          bottomNavigationBar: AppBottomBar(
+            selectedIndex: 0,
+            onSelected: (_) => taps++,
+            island: isIsland,
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.mail), label: 'Почта'),
+              NavigationDestination(icon: Icon(Icons.event), label: 'Календарь'),
+            ],
+          ),
+        ),
+      ));
+      final why = isIsland ? 'остров' : 'во всю ширину';
+      for (final (icon, label) in [(Icons.mail, 'Почта'), (Icons.event, 'Календарь')]) {
+        final inkFinder = find.ancestor(of: find.text(label), matching: find.byWidgetPredicate((w) => w is InkResponse));
+        final ink = tester.widget<InkResponse>(inkFinder);
+        expect(ink.customBorder, isA<StadiumBorder>(), reason: why);
+        expect(ink.containedInkWell, isTrue);
+        expect(ink.highlightShape, BoxShape.rectangle);
+        // Затемнение и волна — ровно на пилюле над подписью.
+        final box = tester.renderObject<RenderBox>(inkFinder);
+        final rect = ink.getRectCallback(box)!();
+        final pill = find.ancestor(of: find.byIcon(icon), matching: find.byType(Ink));
+        expect(box.localToGlobal(rect.topLeft) & rect.size, tester.getRect(pill), reason: '$why, $label');
+        expect(rect.size, const Size(Sizes.panelPillWidth, Sizes.panelPillHeight));
+        // Заливка выбранной пилюли — на слое Material (Ink), отклик виден
+        // поверх неё; непрозрачной коробки над откликом нет.
+        expect(
+            find.descendant(of: inkFinder, matching: find.byType(DecoratedBox)), findsNothing, reason: why);
+      }
+      // Нажатие на подпись — затемнение на пилюле: прямоугольник пилюли,
+      // обрезанный по её скруглённой форме (не прямоугольник всей вкладки).
+      final label = tester.getCenter(find.text('Календарь'));
+      final gesture = await tester.startGesture(label);
+      await tester.pump(const Duration(milliseconds: 200));
+      final inkFeatures = tester.renderObject<RenderBox>(find
+          .descendant(of: find.byType(AppBottomBar), matching: find.byType(Material))
+          .first);
+      final pillGlobal = tester.getRect(find.ancestor(of: find.byIcon(Icons.event), matching: find.byType(Ink)));
+      final pill = inkFeatures.globalToLocal(pillGlobal.topLeft) & pillGlobal.size;
+      expect(
+        inkFeatures,
+        paints
+          ..something((method, args) =>
+              method == #clipPath &&
+              (args[0] as Path).contains(pill.center) &&
+              !(args[0] as Path).contains(pill.topLeft + const Offset(1, 1)) &&
+              !(args[0] as Path).contains(pill.bottomRight - const Offset(1, 1)))
+          ..something((method, args) => method == #drawRect && args[0] == pill),
+        reason: why,
+      );
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(taps, 1, reason: 'вкладку нажимают и по подписи');
+    }
   });
 
   testWidgets('без острова отступ списка — прежний', (tester) async {

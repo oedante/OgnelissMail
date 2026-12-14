@@ -24,6 +24,12 @@
 // линия 1 dp. Высококонтрастная тема — плотная подложка без размытия: там
 // граница важнее вида. Остров чуть выше полосы во всю ширину: поля сверху и
 // снизу по 12, между значком и подписью 4 (как у Dialer).
+//
+// Отклик нажатия (14.12.2026, замечание владельца: «прямоугольное затемнение,
+// что не подходит закруглённым кнопкам») — по форме пилюли, как у
+// NavigationBar Material 3 ([_PillInkResponse]): нажимается вся вкладка, а
+// затемнение и волна — только на пилюле. Заливка выбранной пилюли — через
+// Ink: на слое Material, и отклик виден поверх неё.
 
 import 'dart:io' show Platform;
 import 'dart:math' as math;
@@ -311,6 +317,32 @@ class _Center extends StatelessWidget {
   }
 }
 
+/// Отклик вкладки по форме пилюли — как `_IndicatorInkWell` у NavigationBar
+/// Material 3: касание принимает вся вкладка (пилюля и подпись), а
+/// затемнение, волна, наведение и фокус рисуются только на пилюле 56×32
+/// вверху по центру.
+class _PillInkResponse extends InkResponse {
+  const _PillInkResponse({
+    super.child,
+    super.onTap,
+    super.onLongPress,
+    super.onSecondaryTapUp,
+  }) : super(
+          containedInkWell: true,
+          // Прямоугольник пилюли, обрезанный по её форме, — ровно пилюля.
+          highlightShape: BoxShape.rectangle,
+          customBorder: const StadiumBorder(),
+        );
+
+  @override
+  RectCallback? getRectCallback(RenderBox referenceBox) => () => Rect.fromLTWH(
+        (referenceBox.size.width - Sizes.panelPillWidth) / 2,
+        0,
+        Sizes.panelPillWidth,
+        Sizes.panelPillHeight,
+      );
+}
+
 class _Item extends StatelessWidget {
   final NavigationDestination destination;
   final bool selected;
@@ -338,29 +370,33 @@ class _Item extends StatelessWidget {
       button: true,
       label: destination.label,
       excludeSemantics: true,
-      child: InkResponse(
+      child: _PillInkResponse(
         onTap: onTap,
         onLongPress: onLongPress,
         // Правая кнопка мыши — то же, что удержание (14.11.2026).
         onSecondaryTapUp: secondaryAsHold(onLongPress),
-        containedInkWell: true,
-        highlightShape: BoxShape.rectangle,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedContainer(
+            // Прозрачный цвет — тот же оттенок с нулевой прозрачностью:
+            // переход без серого промежуточного цвета.
+            TweenAnimationBuilder<Color?>(
+              tween: ColorTween(
+                end: selected ? scheme.secondaryContainer : scheme.secondaryContainer.withValues(alpha: 0),
+              ),
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOut,
-              width: Sizes.panelPillWidth,
-              height: Sizes.panelPillHeight,
-              decoration: BoxDecoration(
-                color: selected ? scheme.secondaryContainer : Colors.transparent,
-                borderRadius: BorderRadius.circular(Sizes.panelPillHeight / 2),
+              builder: (context, color, child) => Ink(
+                width: Sizes.panelPillWidth,
+                height: Sizes.panelPillHeight,
+                decoration: ShapeDecoration(color: color, shape: const StadiumBorder()),
+                child: child,
               ),
-              alignment: Alignment.center,
-              child: IconTheme.merge(
-                data: IconThemeData(color: fg, size: Sizes.icon),
-                child: selected ? (destination.selectedIcon ?? destination.icon) : destination.icon,
+              child: Center(
+                child: IconTheme.merge(
+                  data: IconThemeData(color: fg, size: Sizes.icon),
+                  child: selected ? (destination.selectedIcon ?? destination.icon) : destination.icon,
+                ),
               ),
             ),
             SizedBox(height: labelGap),

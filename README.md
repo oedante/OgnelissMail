@@ -11,19 +11,52 @@ macOS and Linux builds are in preview.
 > correspondence, so nothing below asks you to take our word for it: every
 > claim can be checked in this repository.
 
+<p align="center">
+  <img src="docs/screenshots/phone-mail.png" width="200" alt="Mail list">
+  <img src="docs/screenshots/phone-message.png" width="200" alt="Message">
+  <img src="docs/screenshots/phone-calendar.png" width="200" alt="Calendar">
+  <img src="docs/screenshots/phone-my-day.png" width="200" alt="My Day">
+</p>
+<p align="center">
+  <img src="docs/screenshots/phone-contacts.png" width="200" alt="Contacts">
+  <img src="docs/screenshots/phone-tasks.png" width="200" alt="Tasks">
+  <img src="docs/screenshots/desktop-mail.png" width="560" alt="Mail on a computer: folders, list and message side by side">
+</p>
+
+<p align="center"><sub>Interface in Russian; the app speaks 27 languages. Demo data.</sub></p>
+
+## Download
+
+| Platform | Where |
+|---|---|
+| Android | [Google Play](https://play.google.com/store/apps/details?id=com.ogneliss.mail) · [RuStore](https://www.rustore.ru/catalog/app/com.ogneliss.mail) · [APK on GitHub Releases](https://github.com/oedante/OgnelissMail/releases/latest) |
+| iPhone and iPad | [App Store](https://apps.apple.com/app/ogneliss-mail/id6822718339) |
+| Windows, macOS, Linux (preview) | [GitHub Releases](https://github.com/oedante/OgnelissMail/releases/latest) |
+
 Website: https://ogneliss.ru/mail/
 
-**Downloads:** [GitHub Releases](https://github.com/oedante/OgnelissMail/releases)
-— Android (APK), Windows, macOS and Linux builds made by GitHub Actions from
-a tagged commit, with `SHA256SUMS.txt` and build provenance attestations.
-Google Play: https://play.google.com/store/apps/details?id=com.ogneliss.mail
-· iPhone and iPad, open beta on TestFlight: https://testflight.apple.com/join/tpZkBsSz
+Files on GitHub Releases are built by GitHub Actions from a tagged commit,
+with `SHA256SUMS.txt` and build provenance attestations. Android APKs come in
+three variants — `arm64-v8a` fits almost every modern phone.
 
 **Windows:** Windows 10 or 11, 64-bit. Windows 7 and 8 are not supported: the
 app's framework (Flutter, since 3.24) needs system functions that Windows 7
 does not have — the app stops at launch with "The procedure entry point
 GetHostNameW could not be located in the dynamic link library WS2_32.dll" —
 and the email viewer (WebView2) and translation need Windows 10.
+
+## Supported protocols
+
+| Protocol | What it is used for |
+|---|---|
+| **Exchange ActiveSync** (EAS 14.1, 16.0, 16.1) | Mail, calendar, contacts, tasks and notes; push; device policies and remote wipe |
+| **Exchange Web Services** (EWS) | Mail, calendar, contacts, tasks and notes on Exchange 2013 and later; streaming notifications; organisation address book, MailTips, server rules, automatic replies |
+| **Microsoft Graph** | Exchange Online: directory, MailTips, server rules |
+| **IMAP** with IDLE and NOTIFY | Any IMAP mailbox — Gmail, Outlook.com, Yandex, Mail.ru, iCloud and others — with instant new-mail push |
+| **SMTP** | Sending mail for IMAP mailboxes |
+| **CalDAV / CardDAV** | Calendars and contacts (Google, iCloud, Yandex, Nextcloud…) |
+| **OAuth 2.0** | Sign-in without a password where the provider supports it; app passwords otherwise |
+| **S/MIME** | Signed and encrypted messages |
 
 ## Principles
 

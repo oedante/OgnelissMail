@@ -1584,6 +1584,44 @@ EWS … недоступна» — EWS закрыт.
 Windows — по-прежнему по итогу `--compare` (4.28): если помогает только curl
 — WinHTTP.
 
+### 4.34. README и оформление репозитория для продвижения (14.12.2026)
+
+Владелец: «Для рекламы приложения можно: Оформление репозитория на GitHub.
+Добавьте в README наглядные скриншоты интерфейса, список поддерживаемых
+протоколов (IMAP, Exchange ActiveSync, EWS), прямые ссылки на Google Play,
+App Store, Rustore и релизы с APK, а также пропишите популярные теги».
+
+Сделано:
+- `README.md` и `README.ru.md`: снимки телефона (лента, письмо, календарь,
+  «Мой день», контакты, задачи) и компьютера (папки, лента и письмо рядом);
+  таблица «Скачать» — Google Play, RuStore, App Store, APK и сборки для
+  компьютеров в GitHub Releases (`releases/latest`); таблица протоколов
+  (EAS 14.1/16.0/16.1, EWS — `RequestServerVersion` Exchange 2013 SP1 и 2016,
+  Microsoft Graph, IMAP с IDLE и NOTIFY, SMTP, CalDAV/CardDAV, OAuth 2.0,
+  S/MIME). Бета TestFlight из README убрана: приложение в App Store (08.12).
+- Снимки — `docs/screenshots/` (452 КБ): `flutter test tool/shots
+  --plain-name «презентация телефон» --update-goldens` и `--plain-name «лента
+  и письмо»`, из `tool/shots/out/` — `pres2_{mail,letter,calendar,myday,
+  contacts,tasks}_phone.png` (уменьшены до ширины 540) и `split_desktop.png`
+  (до 1440 × 900), палитра 256 цветов без сглаживания. Данные — демонстрационные
+  из `shots_test.dart`, интерфейс по-русски. Обновлять так же после заметных
+  изменений интерфейса.
+- Значки магазинов (картинки Google и Apple) и shields.io не подключались:
+  ссылки текстом, без внешних сервисов и их условий использования.
+- Темы репозитория и описание (раздел About) из облака не меняются: запись
+  в эти пути API прокси сеанса не пропускает. Владелец задаёт их сам: на
+  странице репозитория справа «About» → ⚙ → Description и Topics. Темы:
+  `email-client`, `mail-client`, `flutter`, `dart`, `open-source`, `android`,
+  `ios`, `macos`, `windows`, `linux`, `exchange`, `activesync`, `ews`,
+  `imap`, `caldav`, `carddav`, `calendar`, `privacy`, `cross-platform`,
+  `s-mime` (у GitHub предел — 20). Описание: «Open-source email client for
+  Microsoft Exchange (ActiveSync, EWS) and IMAP: mail, calendar, contacts and
+  tasks. Android, iPhone, iPad; Windows, macOS, Linux.» Поле Website —
+  `https://ogneliss.ru/mail/` (уже стоит).
+- Ссылка RuStore — по образцу `rustore.ru/catalog/app/<пакет>` для
+  `com.ogneliss.mail`: сайт rustore.ru из облака недоступен, владельцу —
+  проверить, что ссылка открывает приложение.
+
 ## 5. Куда движемся
 
 0. **2.7.21 (193)** — в `main`: внутренний тест Google Play и проверка

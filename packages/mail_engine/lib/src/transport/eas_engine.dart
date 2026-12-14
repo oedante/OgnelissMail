@@ -955,6 +955,19 @@ class EasEngine implements MailEngine {
       log.warn(_t, '$cmd пропущен: сервер просил подождать до ${busy.toIso8601String()}');
       return null;
     }
+    // Пауза после блокировки шлюзом — для каждой команды, а не только при
+    // подключении (2.7.21). Окно письма уже подключённым движком слало
+    // поиск адресов и проверку получателей каждые 1–3 с прямо в паузу, а
+    // анти-бот засчитывает повторы как атаку и продлевает блокировку.
+    // Ответ — как на сам 403 шлюза: отправка уходит в очередь с паузой.
+    final host = _commandUri(cfg, cmd, preferredVer, preferredB64).host;
+    final wafLeft = wafPauseMinutesLeft(host);
+    if (wafLeft > 0) {
+      _lastStatus = 403;
+      _lastWasWaf = true;
+      log.warn(_t, '$cmd пропущен: шлюз недавно заблокировал запросы к $host — пауза ещё $wafLeft мин.');
+      return null;
+    }
     var redirected = false;
     var bearerRetried = false;
     for (var i = 0; i < attempts.length; i++) {

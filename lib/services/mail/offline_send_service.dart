@@ -74,7 +74,9 @@ typedef RemoteAttachment = ({
 });
 
 final offlineSendProvider = Provider<OfflineSendService>((ref) {
-  return OfflineSendService(ref);
+  final service = OfflineSendService(ref);
+  ref.onDispose(service.dispose);
+  return service;
 });
 
 /// Письмо, которое отправляется прямо сейчас без очереди (окно отмены
@@ -445,6 +447,19 @@ class OfflineSendService {
   final Map<String, Timer> _wakeTimers = {};
   final Map<String, DateTime> _wakeAtTime = {};
 
+  /// Таймеры повторов и окна отмены — не пережить сервис.
+  void dispose() {
+    for (final t in _wakeTimers.values) {
+      t.cancel();
+    }
+    for (final t in _undoTimers.values) {
+      t.cancel();
+    }
+    _wakeTimers.clear();
+    _wakeAtTime.clear();
+    _undoTimers.clear();
+  }
+
   /// Разобрать очередь аккаунта в момент [at] (берётся самый ранний из
   /// запрошенных). Без связи таймер не крутится впустую: при восстановлении
   /// сети очередь разбирает синхронизация.
@@ -606,14 +621,14 @@ class OfflineSendService {
     final queued = await (db.select(db.syncQueue)
           ..where((q) =>
               q.targetId.equals(outboxId) &
-              q.operationType.isIn(const ['send_email', 'send_pending'])))
+              takable(q, const ['send_email', 'send_pending'])))
         .get();
     // Удаляем только ещё не начатую отправку: если запись уже захвачена
     // («отправляется»), письмо может уйти — сообщать «отменено» нельзя.
     final removed = await (db.delete(db.syncQueue)
           ..where((q) =>
               q.targetId.equals(outboxId) &
-              q.operationType.isIn(const ['send_email', 'send_pending'])))
+              takable(q, const ['send_email', 'send_pending'])))
         .go();
     if (removed == 0) return false;
     // Письмо → в Черновики для правки (если ещё существует в Исходящих).
@@ -793,7 +808,12 @@ class OfflineSendService {
 
   Future<int> _processQueue(String accountId) async {
     final db = _ref.read(databaseProvider);
-    await _resolveStaleInflight(db, accountId);
+    // Прерванные отправки — сразу, до выборки: письмо ActiveSync вернулось в
+    // очередь и уходит в этом же проходе. Чужая отправка ещё идёт —
+    // проверим, когда её срок выйдет (иначе после падения строка висела бы
+    // «отправляется» до следующей синхронизации).
+    final recheck = await _resolveStaleInflight(db, accountId);
+    if (recheck != null) _wakeAt(accountId, recheck);
     final ops = await (db.select(db.syncQueue)
           ..where((q) => q.accountId.equals(accountId))
           ..where((q) => q.operationType.equals('send_email') | q.operationType.equals('send_pending'))
@@ -916,14 +936,24 @@ class OfflineSendService {
         if (claimed != 1) continue; // уже отправляет другой участник (или отменено)
 
         AppLogger.info('Отправка из очереди: начало (queueId=${op.id}, $subject)');
-        // ClientId из id записи: повтор той же записи EAS-сервер опознает
-        // (Status 118) и не отправит письмо второй раз.
-        await transport.send(account, to: to, cc: cc, bcc: bcc,
-            subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo, attachments: attachments,
-            importance: importance, sensitivity: sensitivity,
-            clientId: (payload['clientId'] as String?) ?? 'q${op.id}', from: from,
-            requestDeliveryReport: payload['dsn'] == true,
-            requestReadReceipt: payload['mdn'] == true);
+        // Пока письмо уходит — отметка «жив» раз в [inflightBeat]: по ней
+        // другие участники отличают идущую отправку от прерванной падением
+        // ([_resolveStaleInflight]).
+        _sendingHere.add(op.id);
+        final beat = Timer.periodic(inflightBeat, (_) => _touchInflight(db, op.id));
+        try {
+          // ClientId из id записи: повтор той же записи EAS-сервер опознает
+          // (Status 118) и не отправит письмо второй раз.
+          await transport.send(account, to: to, cc: cc, bcc: bcc,
+              subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo, attachments: attachments,
+              importance: importance, sensitivity: sensitivity,
+              clientId: (payload['clientId'] as String?) ?? 'q${op.id}', from: from,
+              requestDeliveryReport: payload['dsn'] == true,
+              requestReadReceipt: payload['mdn'] == true);
+        } finally {
+          beat.cancel();
+          _sendingHere.remove(op.id);
+        }
 
         await (db.delete(db.syncQueue)..where((q) => q.id.equals(op.id))).go();
         // Для undo-send targetId = id письма в Исходящих — убираем его после
@@ -1036,6 +1066,42 @@ class OfflineSendService {
 
   static const _inflight = 'send_inflight';
 
+  /// Отправка «отправляется», а её участник молчит дольше этого, — прервана
+  /// (14.12.2026, журнал владельца: приложение упало посреди отправки, и
+  /// письмо 15 минут висело «отправляется» без «Удалить» и «Отправить
+  /// сейчас»). Идущая отправка отмечается раз в [inflightBeat].
+  static const inflightStaleAfter = Duration(seconds: 60);
+
+  /// Как часто идущая отправка отмечает «жива».
+  static const inflightBeat = Duration(seconds: 15);
+
+  /// Строка очереди «отправляется», но отправка прервана (процесс упал,
+  /// приложение закрыли): отметки «жива» нет дольше [inflightStaleAfter].
+  static bool inflightInterrupted(String type, DateTime? lastAttemptAt, DateTime now) =>
+      type == _inflight && (lastAttemptAt == null || now.difference(lastAttemptAt) > inflightStaleAfter);
+
+  /// Идёт ли отправка строки очереди прямо сейчас (не прервана).
+  static bool inflightLive(String type, DateTime? lastAttemptAt, DateTime now) =>
+      type == _inflight && !inflightInterrupted(type, lastAttemptAt, now);
+
+  /// Условие SQL «строку можно взять или отменить»: ждёт отправки или
+  /// отправка прервана ([inflightInterrupted]).
+  static Expression<bool> takable($SyncQueueTable q, List<String> types) =>
+      q.operationType.isIn(types) |
+      (q.operationType.equals(_inflight) &
+          (q.lastAttemptAt.isNull() |
+              q.lastAttemptAt.isSmallerThanValue(DateTime.now().subtract(inflightStaleAfter))));
+
+  /// Отправки этого изолята, которые идут сейчас: их не считаем прерванными,
+  /// даже если отметка «жива» не записалась.
+  final Set<int> _sendingHere = {};
+
+  void _touchInflight(AppDatabase db, int id) {
+    unawaited((db.update(db.syncQueue)..where((q) => q.id.equals(id) & q.operationType.equals(_inflight)))
+        .write(SyncQueueCompanion(lastAttemptAt: Value(DateTime.now())))
+        .then((_) {}, onError: (Object e) => AppLogger.debug('Отправка: отметка «жива» не записана: $e')));
+  }
+
   /// Текст ошибки в карточке «Ожидают отправки»: понятная причина вместо
   /// «Exception: EAS SendMail: HTTP 0 (письмо не отправлено)» (диагностика
   /// 04.12.2026: сеть обрывала защищённое подключение); при временном сбое —
@@ -1127,27 +1193,56 @@ class OfflineSendService {
     }
   }
 
-  /// Запись, «отправляемая» дольше 15 минут: процесс прервали посреди
-  /// отправки (закрыли приложение, убила система). Ушло письмо или нет —
-  /// неизвестно, а повтор вслепую рискует дублем делового письма. Переводим
-  /// в «не отправлено» с пояснением: пользователь проверит «Отправленные» и
-  /// при необходимости отправит повторно.
-  Future<void> _resolveStaleInflight(AppDatabase db, String accountId) async {
-    final cutoff = DateTime.now().subtract(const Duration(minutes: 15));
-    final stale = await (db.select(db.syncQueue)
-          ..where((q) =>
-              q.accountId.equals(accountId) &
-              q.operationType.equals(_inflight) &
-              q.lastAttemptAt.isSmallerThanValue(cutoff)))
+  /// Прерванные отправки ящика ([inflightInterrupted]: процесс упал или его
+  /// закрыли посреди отправки — раньше ждали 15 минут, и всё это время
+  /// письмо висело «отправляется» без кнопок). Ушло письмо или нет —
+  /// неизвестно. ActiveSync — снова в очередь: повтор с тем же ClientId,
+  /// принятое письмо сервер второй раз не отправит (Status 118). Остальные —
+  /// «не отправлено» с просьбой проверить «Отправленные»: повтор SMTP или
+  /// EWS вслепую мог бы дать получателю дубль делового письма.
+  /// Возвращает, когда проверить снова: чужая отправка ещё отмечается.
+  Future<DateTime?> _resolveStaleInflight(AppDatabase db, String accountId) async {
+    final rows = await (db.select(db.syncQueue)
+          ..where((q) => q.accountId.equals(accountId) & q.operationType.equals(_inflight)))
         .get();
-    for (final op in stale) {
-      await (db.update(db.syncQueue)..where((q) => q.id.equals(op.id))).write(SyncQueueCompanion(
+    if (rows.isEmpty) return null;
+    final now = DateTime.now();
+    final eas = _ref.read(accountsProvider).where((a) => a.id == accountId).firstOrNull?.usesEas ?? false;
+    DateTime? recheck;
+    for (final op in rows) {
+      if (_sendingHere.contains(op.id)) continue;
+      if (!inflightInterrupted(op.operationType, op.lastAttemptAt, now)) {
+        final at = op.lastAttemptAt!.add(inflightStaleAfter + const Duration(seconds: 2));
+        if (recheck == null || at.isBefore(recheck)) recheck = at;
+        continue;
+      }
+      // Только если строка всё ещё прервана: отметка «жива» между чтением и
+      // записью значит, что отправка идёт.
+      final stillStale = db.update(db.syncQueue)
+        ..where((q) =>
+            q.id.equals(op.id) &
+            q.operationType.equals(_inflight) &
+            (q.lastAttemptAt.isNull() | q.lastAttemptAt.isSmallerThanValue(now.subtract(inflightStaleAfter))));
+      if (eas) {
+        final n = await stillStale.write(const SyncQueueCompanion(
+          operationType: Value('send_email'),
+          errorMessage: Value(null),
+        ));
+        if (n == 1) {
+          AppLogger.warning('Отправка прервана (queueId=${op.id}) — ActiveSync: повтор с тем же ClientId, '
+              'принятое письмо сервер второй раз не отправит');
+        }
+        continue;
+      }
+      final n = await stillStale.write(SyncQueueCompanion(
         operationType: const Value('send_failed'),
         errorMessage: Value(_l10n().tr('offlineErrInterrupted')),
       ));
+      if (n != 1) continue;
       AppLogger.warning('Отправка прервана, статус неизвестен: queueId=${op.id}');
       await _notifyUncertain(op.accountId, op.targetId, op.payloadJson);
     }
+    return recheck;
   }
 
   Future<void> _notifyUncertain(String accountId, String targetId, String payloadJson) async {
@@ -1223,7 +1318,7 @@ class OfflineSendService {
     final db = _ref.read(databaseProvider);
     // Сначала убрать из очереди — только если отправка ещё не началась.
     final removed = await (db.delete(db.syncQueue)
-          ..where((q) => q.id.equals(op.id) & q.operationType.isIn(const ['send_email', 'send_pending', 'send_failed'])))
+          ..where((q) => q.id.equals(op.id) & takable(q, const ['send_email', 'send_pending', 'send_failed'])))
         .go();
     if (removed == 0) return null;
     final id = await _queuedToDraft(op);

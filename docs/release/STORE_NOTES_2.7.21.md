@@ -5,10 +5,14 @@
 вошли пункты до раздела 4.33 HANDOFF и нижняя панель «островом» по
 умолчанию. После тега слиты PR #220 (тест резервной копии на Windows — в
 приложение не входит), PR #221 (матовое стекло острова) и PR #224 (отклик
-нажатия вкладок по форме пилюли) — это и есть 2.7.21. Шаги владельца — `OWNER_STEPS_2.7.21.md`. Что и почему —
-`docs/HANDOFF.md`, раздел 4.32 (пункт «Стекло»). Изменён только код Dart
-нижней панели: схема базы (31), библиотеки, серверы, строки интерфейса,
-`Info.plist`, Kotlin, Swift, `AndroidManifest.xml` и файлы Xcode с 2.7.20 не
+нажатия вкладок по форме пилюли) и исправления по диагностике 14.12
+(отправка, прерванная падением приложения, окно письма за шлюзом, признаки
+HCPP) — это и есть 2.7.21. Шаги владельца — `OWNER_STEPS_2.7.21.md`. Что и
+почему — `docs/HANDOFF.md`, разделы 4.32 (пункт «Стекло») и 4.35. Изменены
+код Dart (нижняя панель, очередь отправки, окно письма, движок ActiveSync) и
+Kotlin (`GraphicsMode.kt`, `BackgroundDiagnostics.kt`, новый
+`Tombstone.kt`). Схема базы (31), библиотеки, серверы, строки интерфейса,
+`Info.plist`, Swift, `AndroidManifest.xml` и файлы Xcode с 2.7.20 не
 менялись.
 
 **Какие тексты брать.** Тексты ниже — «после 2.7.20» (тег `v2.7.20`
@@ -16,6 +20,8 @@
 виде, в каком они были при теге (`STORE_NOTES_2.7.20.md`), и заменить в них
 пункт о нижней панели на вариант «вместо пункта 2.7.20» ниже (у Google Play
 предел 500 знаков на язык; с заменой самый длинный текст — 443 знака).
+Пункт об отправке в сложенные тексты не помещается (у 12 языков больше 500
+знаков) — тогда его не добавлять: это исправление, не новая возможность.
 
 ## Сделано в 2.7.21
 
@@ -34,6 +40,23 @@
   над подписью, как у кнопки «Написать»; нажимается по-прежнему вся вкладка
   (раздел 4.32 HANDOFF, пункт «Отклик нажатия»). Мелочь вида — в тексты не
   входит.
+- **Отправка, прерванная падением, больше не зависает** (14.12, владелец:
+  «При плохой связи при отправке приложение закрылось и отправка зависла»,
+  «И нельзя отменить никак»). Идущая отправка раз в 15 с отмечается в
+  очереди; без отметки дольше минуты — прервана. ActiveSync отправляет её
+  снова с тем же ClientId (принятое письмо сервер второй раз не отправит);
+  IMAP, EWS — «не отправлено», проверьте «Отправленные». Прерванную можно
+  удалить, вернуть в черновики, отправить сейчас (раньше — 15 минут без
+  кнопок). В текстах для магазинов — второй пункт.
+- **Окно письма за шлюзом перед Exchange** (там же: поиск адресов в окне
+  получал 403). Окно письма представлялось «Ogneliss/1.0.0» и не включало
+  режим совместимости ящика — теперь как главное окно. После 403 шлюза
+  подключённый движок больше не шлёт запросы до конца паузы. В тексты не
+  входит (у пользователей без шлюза ничего не меняется).
+- **HCPP после падения** (там же). Признаки сбоя HCPP ищутся только в
+  упавшем потоке (разбор отчёта системы о падении); выключенный ложно HCPP
+  включится сам один раз. В журнале — упавший поток и его стек. Окно письма
+  пишет медленные кадры в свой журнал. В тексты не входит.
 - Тест резервной копии с меньшим числом повторов PBKDF2 (PR #220: на Windows
   он не укладывался в 30 с) — только тесты; в приложении копия шифруется
   как раньше, 150 000 повторов. В тексты не входит.
@@ -41,96 +64,126 @@
 ## Кратко (RU / EN), после 2.7.20
 
 **RU.** Нижняя панель стала чуть выше и полупрозрачной: сквозь неё видна
-размытая лента, как в Ogneliss Dialer.
+размытая лента, как в Ogneliss Dialer. Письмо больше не зависает в
+«Отправляется…», если приложение закрылось во время отправки.
 
 **EN.** The bottom bar is a little taller and now translucent: the list shows
-through it, blurred, as in Ogneliss Dialer.
+through it, blurred, as in Ogneliss Dialer. A message no longer gets stuck on
+“Sending…” if the app closed while sending it.
 
 ## Google Play — короткий текст (27 языков), после 2.7.20
 
-Один пункт; все 27 текстов — до 500 знаков (самый длинный — 92).
+Два пункта; все 27 текстов — до 500 знаков (самый длинный — 201, немецкий).
+Слова «Отправляется…» — как в приложении (строка `sendingNow`).
 
 ```
 <ru-RU>
 • Нижняя панель стала чуть выше и полупрозрачной — сквозь неё видна лента
+• Письмо больше не зависает в «Отправляется…», если приложение закрылось во время отправки
 </ru-RU>
 <en-US>
 • The bottom bar is a little taller and now translucent — the list shows through it
+• A message no longer gets stuck on “Sending…” if the app closed while sending it
 </en-US>
 <de-DE>
 • Die untere Leiste ist etwas höher und jetzt durchscheinend – die Liste schimmert hindurch
+• Eine Nachricht bleibt nicht mehr bei „Wird gesendet…“ hängen, wenn sich die App beim Senden geschlossen hat
 </de-DE>
 <fr-FR>
 • La barre du bas est un peu plus haute et désormais translucide : la liste transparaît
+• Un message ne reste plus bloqué sur « Envoi… » si l’app s’est fermée pendant l’envoi
 </fr-FR>
 <ar>
 • أصبح الشريط السفلي أطول قليلًا وشبه شفاف، وتظهر القائمة من خلاله
+• لم تعد الرسالة تبقى عالقة عند «جارٍ الإرسال…» إذا أُغلق التطبيق أثناء إرسالها
 </ar>
 <hu-HU>
 • Az alsó sáv kicsit magasabb és áttetsző lett – átlátszik rajta a lista
+• Az üzenet már nem ragad „Küldés…” állapotban, ha az alkalmazás küldés közben bezárult
 </hu-HU>
 <vi>
 • Thanh dưới cùng cao hơn một chút và trong mờ — có thể thấy danh sách phía sau
+• Thư không còn bị kẹt ở “Đang gửi…” nếu ứng dụng bị đóng trong lúc gửi
 </vi>
 <da-DK>
 • Bundbjælken er lidt højere og nu gennemsigtig – listen skinner igennem
+• En besked hænger ikke længere fast på “Sender…”, hvis appen lukkede under afsendelsen
 </da-DK>
 <iw-IL>
 • הסרגל התחתון גבוה מעט יותר ושקוף למחצה – הרשימה נראית דרכו
+• הודעה כבר לא נתקעת ב„שולח…” אם האפליקציה נסגרה בזמן השליחה
 </iw-IL>
 <id>
 • Bilah bawah kini sedikit lebih tinggi dan tembus pandang — daftar terlihat di baliknya
+• Pesan tidak lagi tertahan di “Mengirim…” jika aplikasi tertutup saat mengirim
 </id>
 <es-ES>
 • La barra inferior es un poco más alta y ahora translúcida: la lista se ve a través de ella
+• Un mensaje ya no se queda atascado en «Enviando…» si la app se cerró durante el envío
 </es-ES>
 <it-IT>
 • La barra inferiore è un po’ più alta e ora traslucida: l’elenco si intravede sotto
+• Un messaggio non resta più bloccato su «Invio in corso…» se l’app si è chiusa durante l’invio
 </it-IT>
 <zh-CN>
 • 底部栏略微增高并改为半透明，可透过它看到列表
+• 发送过程中应用关闭后，邮件不再卡在“正在发送…”
 </zh-CN>
 <ko-KR>
 • 하단 바가 조금 더 높아지고 반투명해져 뒤의 목록이 비쳐 보입니다
+• 보내는 도중 앱이 닫혀도 메일이 더 이상 '보내는 중…'에 멈추지 않습니다
 </ko-KR>
 <nl-NL>
 • De onderste balk is iets hoger en nu doorschijnend – de lijst schemert erdoorheen
+• Een bericht blijft niet meer hangen op ‘Verzenden…’ als de app tijdens het verzenden sloot
 </nl-NL>
 <no-NO>
 • Bunnlinjen er litt høyere og nå gjennomskinnelig – listen skinner gjennom
+• En melding blir ikke lenger hengende på «Sender…» hvis appen lukket seg under sending
 </no-NO>
 <pl-PL>
 • Dolny pasek jest nieco wyższy i półprzezroczysty – prześwituje przez niego lista
+• Wiadomość nie zawiesza się już na „Wysyłanie…”, jeśli aplikacja zamknęła się w trakcie wysyłki
 </pl-PL>
 <pt-BR>
 • A barra inferior ficou um pouco mais alta e translúcida: a lista aparece por trás
+• A mensagem não fica mais presa em “Enviando…” se o app fechar durante o envio
 </pt-BR>
 <ro>
 • Bara de jos este puțin mai înaltă și acum translucidă – lista se vede prin ea
+• Un mesaj nu mai rămâne blocat la „Se trimite…” dacă aplicația s-a închis în timpul trimiterii
 </ro>
 <sk>
 • Spodný panel je o niečo vyšší a priesvitný – presvitá cezeň zoznam
+• Správa už neuviazne na „Odosiela sa…“, ak sa aplikácia počas odosielania zavrela
 </sk>
 <th>
 • แถบด้านล่างสูงขึ้นเล็กน้อยและโปร่งแสง มองเห็นรายการด้านหลังได้
+• ข้อความจะไม่ค้างที่ "กำลังส่ง…" อีกต่อไป หากแอปปิดระหว่างการส่ง
 </th>
 <tr-TR>
 • Alt çubuk biraz daha yüksek ve artık yarı saydam; liste arkasından görünür
+• Gönderim sırasında uygulama kapanırsa ileti artık “Gönderiliyor…” durumunda takılı kalmaz
 </tr-TR>
 <fi-FI>
 • Alapalkki on hieman korkeampi ja nyt läpikuultava – luettelo näkyy sen läpi
+• Viesti ei enää jää jumiin tilaan ”Lähetetään…”, jos sovellus sulkeutui lähetyksen aikana
 </fi-FI>
 <hi-IN>
 • नीचे की पट्टी थोड़ी ऊँची और पारभासी हो गई है — उसके पीछे सूची दिखती है
+• भेजते समय ऐप बंद हो जाने पर संदेश अब "भेजा जा रहा है…" पर अटका नहीं रहता
 </hi-IN>
 <cs-CZ>
 • Spodní panel je o něco vyšší a průsvitný – prosvítá jím seznam
+• Zpráva už nezůstane viset na „Odesílá se…“, pokud se aplikace během odesílání zavřela
 </cs-CZ>
 <sv-SE>
 • Bottenfältet är lite högre och nu genomskinligt – listan syns igenom
+• Ett meddelande fastnar inte längre på ”Skickar…” om appen stängdes under sändningen
 </sv-SE>
 <ja-JP>
 • 下部バーが少し高くなり、半透明になりました。一覧が透けて見えます
+• 送信中にアプリが閉じても、メールが「送信中…」のまま止まらなくなりました
 </ja-JP>
 ```
 
@@ -231,15 +284,19 @@ through it, blurred, as in Ogneliss Dialer.
 ```
 <ru-RU>
 • На iPhone нижняя панель стала чуть выше и полупрозрачной — сквозь неё видна лента
+• Письмо больше не зависает в «Отправляется…», если приложение закрылось во время отправки
 </ru-RU>
 <en-US>
 • On iPhone the bottom bar is a little taller and now translucent — the list shows through it
+• A message no longer gets stuck on “Sending…” if the app closed while sending it
 </en-US>
 <de-DE>
 • Auf dem iPhone ist die untere Leiste etwas höher und jetzt durchscheinend – die Liste schimmert hindurch
+• Eine Nachricht bleibt nicht mehr bei „Wird gesendet…“ hängen, wenn sich die App beim Senden geschlossen hat
 </de-DE>
 <fr-FR>
 • Sur iPhone, la barre du bas est un peu plus haute et désormais translucide : la liste transparaît
+• Un message ne reste plus bloqué sur « Envoi… » si l’app s’est fermée pendant l’envoi
 </fr-FR>
 ```
 

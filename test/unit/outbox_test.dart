@@ -104,7 +104,7 @@ void main() {
   test('отправляемое отменить нельзя; отправленное пропадает из списка', () async {
     final id = await failed('Акт', '');
     await (db.update(db.syncQueue)..where((q) => q.id.equals(id)))
-        .write(const SyncQueueCompanion(operationType: Value('send_inflight')));
+        .write(SyncQueueCompanion(operationType: const Value('send_inflight'), lastAttemptAt: Value(DateTime.now())));
     final item = (await items((l) => l.isNotEmpty && l.single.sending)).single;
     expect(item.sending, isTrue);
     expect(item.cancellable, isFalse);

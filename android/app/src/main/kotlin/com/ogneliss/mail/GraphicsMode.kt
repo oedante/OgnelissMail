@@ -74,6 +74,8 @@ object GraphicsMode {
     private const val KEY_GLES_WHY = "gles_reason"
     private const val KEY_HCPP = "hcpp"
     private const val KEY_HCPP_CRASH = "hcpp_crash_at"
+    private const val KEY_HCPP_RECHECK = "hcpp_recheck_2721"
+    private const val KEY_HCPP_SET_AT = "hcpp_set_at"
 
     /**
      * HCPP по умолчанию: с 13.11.2026 — включён, с 2.7.11 (03.12.2026) —
@@ -232,22 +234,24 @@ object GraphicsMode {
         val list = am.getHistoricalProcessExitReasons(c.packageName, 0, 0)
         var newest = since
         val edit = p.edit()
+        recheckHcpp(c, p, list, edit)
         for (info in list) {
             if (info.timestamp <= since) continue
             if (info.timestamp > newest) newest = info.timestamp
             if (info.processName != c.packageName) continue
+            val native = info.reason == ApplicationExitInfo.REASON_CRASH_NATIVE
+            // Признаки — только из упавшего потока (2.7.21, crashSignature).
+            val sig = if (native) BackgroundDiagnostics.crashSignature(info) else null
             // Падение в встраивании окон HCPP (Java или машинный код) — HCPP
             // выключается сам; включить снова можно в «Графике».
-            if (info.reason == ApplicationExitInfo.REASON_CRASH ||
-                info.reason == ApplicationExitInfo.REASON_CRASH_NATIVE
-            ) {
-                val text = (info.description ?: "") + " " + (BackgroundDiagnostics.crashTrace(info) ?: "")
+            if (info.reason == ApplicationExitInfo.REASON_CRASH || native) {
+                val text = (info.description ?: "") + " " + (sig ?: "")
                 if (isHcppCrash(text)) {
                     edit.putBoolean(KEY_HCPP, false).putLong(KEY_HCPP_CRASH, info.timestamp)
                 }
             }
-            if (info.reason != ApplicationExitInfo.REASON_CRASH_NATIVE) continue
-            val trace = BackgroundDiagnostics.crashTrace(info) ?: continue
+            if (!native) continue
+            val trace = sig ?: continue
             if (!isImpellerCrash(trace)) continue
             if (info.timestamp >= p.getLong(KEY_AUTO_AT, 0L)) {
                 edit.putBoolean(KEY_AUTO, true)
@@ -260,12 +264,42 @@ object GraphicsMode {
     }
 
     /**
+     * Однократно в 2.7.21: HCPP, который выключило падение, проверяется
+     * заново — по упавшему потоку, а не по строкам всего отчёта. Журнал
+     * владельца 14.12.2026 (nubia, Android 15): SIGSEGV после закрытия окна
+     * письма, а HCPP выключился из-за потока ReleaseCallbackThread и
+     * драйвера gralloc, которые есть в любом процессе с окном. Включается
+     * снова, только если запись о том падении ещё хранится в системе и
+     * упавший поток к встраиванию окон не относится.
+     */
+    private fun recheckHcpp(
+        c: Context,
+        p: android.content.SharedPreferences,
+        list: List<ApplicationExitInfo>,
+        edit: android.content.SharedPreferences.Editor,
+    ) {
+        if (p.getBoolean(KEY_HCPP_RECHECK, false)) return
+        edit.putBoolean(KEY_HCPP_RECHECK, true)
+        val at = p.getLong(KEY_HCPP_CRASH, 0L)
+        if (at == 0L || p.getBoolean(KEY_HCPP, HCPP_DEFAULT)) return
+        if (p.getLong(KEY_HCPP_SET_AT, 0L) > at) return // выключили вручную после сбоя
+        val info = list.firstOrNull { it.timestamp == at && it.processName == c.packageName } ?: return
+        if (info.reason != ApplicationExitInfo.REASON_CRASH_NATIVE) return
+        val sig = BackgroundDiagnostics.crashSignature(info, parsedOnly = true) ?: return
+        if (isHcppCrash((info.description ?: "") + " " + sig)) return
+        Log.i(TAG, "HCPP: падение $at было не во встраивании окон — HCPP снова включён")
+        edit.remove(KEY_HCPP).remove(KEY_HCPP_CRASH)
+    }
+
+    /**
      * Падение в коде встраивания окон HCPP. 03.12.2026 (журнал владельца,
      * nubia, Android 15): дважды подряд SIGABRT через 2–4 с после открытия
      * письма — в трассе отрисовка Android (gralloc, uirenderer) и поток
      * ReleaseCallbackThread (возврат буферов SurfaceControl), слова
      * «SurfaceControl» нет — HCPP сам не выключался. Теперь и такие
      * падения выключают HCPP (включить снова — «Графика»).
+     * С 2.7.21 текст — только упавший поток (crashSignature): имена всех
+     * потоков процесса давали ложные срабатывания (recheckHcpp).
      */
     fun isHcppCrash(text: String): Boolean =
         text.contains("PlatformViewsController2") ||
@@ -302,7 +336,9 @@ object GraphicsMode {
                     }
                 }
                 "setHcpp" -> {
-                    prefs(app).edit().putBoolean(KEY_HCPP, call.arguments == true).commit()
+                    // Когда выбрал человек — выбор после сбоя recheckHcpp не трогает.
+                    prefs(app).edit().putBoolean(KEY_HCPP, call.arguments == true)
+                        .putLong(KEY_HCPP_SET_AT, System.currentTimeMillis()).commit()
                     result.success(state(app, readLog = false))
                 }
                 "restart" -> {

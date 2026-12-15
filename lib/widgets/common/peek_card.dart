@@ -30,6 +30,7 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
+import '../navigation/app_bottom_bar.dart' show BarIsland;
 import 'quick_long_press.dart';
 
 /// Кнопка под карточкой (или пункт меню).
@@ -446,7 +447,11 @@ class PeekActionsRow extends StatefulWidget {
 
   /// Кнопка, отмеченная как нажатая (развёрнутое «Ещё»).
   final int? highlight;
-  const PeekActionsRow({super.key, required this.actions, this.highlight});
+
+  /// Островом нижней панели ([BarIsland], 2.7.22): матовое стекло с полями,
+  /// без тени — действия карточки контакта, закреплённые внизу шторки.
+  final bool island;
+  const PeekActionsRow({super.key, required this.actions, this.highlight, this.island = false});
 
   @override
   State<PeekActionsRow> createState() => _PeekActionsRowState();
@@ -501,12 +506,7 @@ class _PeekActionsRowState extends State<PeekActionsRow> implements HoldTarget {
       _keys.add(GlobalKey());
     }
     final reduce = MediaQuery.of(context).disableAnimations;
-    return Material(
-      color: AppColors.cardFill(context),
-      elevation: 8,
-      shadowColor: Colors.black.withValues(alpha: 0.3),
-      borderRadius: Radii.cardAll,
-      child: Padding(
+    final row = Padding(
         padding: const EdgeInsets.symmetric(vertical: Space.s, horizontal: Space.xs),
         child: Row(
           children: [
@@ -558,7 +558,14 @@ class _PeekActionsRowState extends State<PeekActionsRow> implements HoldTarget {
               ),
           ],
         ),
-      ),
+      );
+    if (widget.island) return BarIsland(child: row);
+    return Material(
+      color: AppColors.cardFill(context),
+      elevation: 8,
+      shadowColor: Colors.black.withValues(alpha: 0.3),
+      borderRadius: Radii.cardAll,
+      child: row,
     );
   }
 }

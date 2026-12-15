@@ -102,7 +102,9 @@ import '../widgets/mail_header.dart';
 import '../widgets/conversation_thread_view.dart';
 import '../widgets/quick_reply_bar.dart';
 import '../providers/drawer_prefs.dart'
-    show quickReplyBarProvider, mailBarOrderProvider, MailBarAction, confirmMailDeleteProvider;
+    show quickReplyBarProvider, mailBarOrderProvider, MailBarAction, confirmMailDeleteProvider, barIslandProvider;
+import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar, BarIsland;
+import '../../../widgets/navigation/system_strip.dart' show SystemStripColor;
 import '../../../widgets/ui/confirm_dialog.dart' show confirmDestructive;
 import '../widgets/attachment_drag_out.dart';
 import '../widgets/move_folder_picker.dart';
@@ -216,6 +218,9 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
 
   /// Кнопки нижней панели — без подписей (низкий экран): панель вдвое ниже.
   bool _denseBar = false;
+
+  /// Панель под письмом — остров (2.7.22); считается в build.
+  bool _island = false;
 
   /// Тема для узкой шапки низкого экрана — с переводом, если он включён.
   String _subjectLine(EmailModel email, AppLocalizations l10n) {
@@ -1857,6 +1862,13 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     // подписями — сверху, отправитель и дата — под темой, телефонной
     // нижней панели нет.
     final wide = _wideLayout(context);
+    // Панель под письмом — островом, как главная (2.7.22, владелец
+    // 15.12.2026: «Давай панель внутри письма и контакта тоже сделаем
+    // островом»): по выключателю «Панель островом». Письмо уходит под
+    // остров (extendBody), по краям острова его видно. Не рядом с лентой
+    // (там своя раскладка) и не на низком экране: там панель прячется при
+    // прокрутке, и высота под ней менялась бы в каждом кадре.
+    _island = !wide && !low && !widget.embedded && ref.watch(barIslandProvider);
     // Mac (17.11.2026): сочетания и с ⌘ ([withMacCommand]); ⌘F — поиск в
     // письме, ⌘J — переслать (Outlook для Mac), ⌘⌫ — удалить; ⌘Q — выход
     // из программы, «прочитано» — только ⌃Q.
@@ -1894,6 +1906,9 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       // Под шторкой или окном с полем ввода письмо (WebView) не подстраивается
       // под клавиатуру — не перестраивается в каждом кадре её появления (1.6.19).
       resizeToAvoidBottomInset: widget.embedded || (ModalRoute.of(context)?.isCurrent ?? true),
+      // Под островом — письмо (2.7.22). С клавиатурой (быстрый ответ) — нет:
+      // остров тогда над клавиатурой, и под ним был бы пустой запас.
+      extendBody: _island && MediaQuery.viewInsetsOf(context).bottom == 0,
       // Свёрнутые письма (2.7.18) — «Вернуться к письму»: читал другое письмо,
       // чтобы вспомнить, о чём шла речь, — и обратно. Рядом с лентой
       // (планшет) число свёрнутых — на кнопке «Написать».
@@ -2151,7 +2166,10 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
               ),
             ],
 
-            const SizedBox(height: 100), // Отступ для bottom bar
+            // Отступ для нижней панели; под островом — ещё и его высота
+            // (Scaffold передаёт её отступом снизу): конец письма и беседы
+            // прокручивается выше острова.
+            SizedBox(height: AppBottomBar.scrollEnd(context, 100)),
         ];
         if (!pinHeader) {
           return SingleChildScrollView(
@@ -2965,6 +2983,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     final quick = !draft && ref.watch(quickReplyBarProvider);
     final order = ref.watch(mailBarOrderProvider);
     final outlined = OgnelissLook.of(context).outlined;
+    if (_island) return _islandBottomBar(context, theme, email, settings, l10n, quick: quick, order: order, draft: draft);
     final bar = Container(
       decoration: BoxDecoration(
         // Цвет страницы письма: в AMOLED панель была серой полосой под чёрным.
@@ -3022,6 +3041,60 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         ),
         bar,
       ],
+    );
+  }
+
+  /// Панель под письмом островом (2.7.22): те же кнопки на матовом стекле
+  /// [BarIsland], как главная панель; строка «Ответить…» — плавающей
+  /// карточкой над островом, без полосы фона. Системная полоса под ними —
+  /// цвета страницы письма.
+  Widget _islandBottomBar(
+    BuildContext context, ThemeData theme, EmailModel email, AppSettings settings, AppLocalizations l10n, {
+    required bool quick,
+    required List<MailBarAction> order,
+    required bool draft,
+  }) {
+    final bar = SafeArea(
+      top: false,
+      child: ListenableBuilder(
+        listenable: _quickReply,
+        // Широкий телефон: остров шириной с телефон, по центру.
+        builder: (context, _) => ReadableWidth(
+          maxWidth: 600,
+          fill: true,
+          heightFactor: 1,
+          child: BarIsland(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.s),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: _barButtons(email, settings, l10n, order: order, draft: draft),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return SystemStripColor(
+      color: mailPageColor(theme),
+      child: !quick
+          ? bar
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ReadableWidth(
+                  maxWidth: ReadableWidth.mailWidth(),
+                  fill: true,
+                  child: QuickReplyBar(
+                    key: ValueKey('qr_${email.accountId}_${email.id}'),
+                    email: email,
+                    controller: _quickReply,
+                  ),
+                ),
+                bar,
+              ],
+            ),
     );
   }
 

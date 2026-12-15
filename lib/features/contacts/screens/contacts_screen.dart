@@ -19,6 +19,8 @@ import '../../../widgets/ui/section_band.dart';
 import '../../../widgets/ui/settings_group.dart' show SettingsGroup, SettingsSectionTitle;
 import '../../../widgets/navigation/panel_requests.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart';
+import '../../../widgets/navigation/bar_island_over.dart';
+import '../../mail/providers/drawer_prefs.dart' show barIslandProvider;
 import '../../../core/theme/tokens.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../core/theme/app_theme.dart';
@@ -1614,7 +1616,11 @@ class _ContactCard extends ConsumerWidget {
     ];
 
     // ── Контакт: изменить, QR-код, удалить ──
-    final actions = PeekActionsRow(actions: [
+    // В шторке — островом, как нижняя панель (2.7.22, владелец 15.12.2026:
+    // «Давай панель внутри письма и контакта тоже сделаем островом»), по
+    // выключателю «Панель островом»; карточка уходит под остров.
+    final island = closeSheet != null && ref.watch(barIslandProvider);
+    final actions = PeekActionsRow(island: island, actions: [
       PeekAction(
         icon: AppIcons.edit,
         label: l10n.tr('edit'),
@@ -1689,6 +1695,17 @@ class _ContactCard extends ConsumerWidget {
     // В шторке действия закреплены внизу, над системной панелью телефона
     // (1.7.2+110: «нижняя панель контактов уезжает вниз» — ряд был в конце
     // прокрутки, и у длинной карточки его закрывала панель навигации).
+    if (island) {
+      return BarIslandOver(
+        // Ряд из трёх кнопок с подписями и поля острова — около 110.
+        initialHeight: 110,
+        island: SafeArea(top: false, child: actions),
+        body: (_, bottom) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(Space.m, Space.l, Space.m, Space.m + bottom),
+          child: content,
+        ),
+      );
+    }
     if (closeSheet != null) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

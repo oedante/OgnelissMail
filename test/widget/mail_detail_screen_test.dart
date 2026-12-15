@@ -23,6 +23,8 @@ import 'package:ogneliss/features/mail/widgets/conversation_thread_view.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/background/work_scheduler.dart';
 import 'package:ogneliss/widgets/common/hide_on_scroll.dart';
+import 'package:ogneliss/widgets/navigation/app_bottom_bar.dart';
+import 'package:ogneliss/widgets/navigation/system_strip.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _body = 'Добрый день! Прошу согласовать смету до пятницы.';
@@ -304,6 +306,42 @@ void main() {
       await _settle(tester, rounds: 4);
       expect(barHeight(HideableTopBar), greaterThan(40));
       expect(barHeight(HideableBottomBar), greaterThan(40));
+      expect(tester.takeException(), isNull);
+      await _done(tester, db);
+    });
+  }
+
+  // 2.7.22, владелец 15.12.2026: «Давай панель внутри письма и контакта
+  // тоже сделаем островом».
+  for (final island in [true, false]) {
+    testWidgets('панель под письмом: ${island ? 'остров, письмо уходит под него' : 'во всю ширину по выключателю'}',
+        (tester) async {
+      tester.view.physicalSize = const Size(1080, 2340);
+      tester.view.devicePixelRatio = 2.75;
+      addTearDown(tester.view.reset);
+      addTearDown(() => SystemStrip.color.value = null);
+      SharedPreferences.setMockInitialValues({if (!island) 'phone_bar_island': false});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(_db))!;
+      await tester.pumpWidget(_app(db, prefs, const MailDetailScreen(emailId: 'INBOX:42', accountId: 'a1')));
+      await _settle(tester);
+
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      expect(scaffold.extendBody, island);
+      expect(find.byType(BarIsland), island ? findsOneWidget : findsNothing);
+      // Кнопки — те же, в острове.
+      final reply = find.byIcon(AppIcons.reply_all);
+      expect(reply, findsWidgets);
+      if (island) {
+        expect(find.descendant(of: find.byType(BarIsland), matching: reply), findsOneWidget);
+        final islandBox = tester.getRect(find.byType(BarIsland));
+        final screen = tester.getRect(find.byType(Scaffold).first);
+        // Поля — как у главной панели; полоса под приложением — цвета письма.
+        expect(screen.bottom - islandBox.bottom, 0);
+        expect(SystemStrip.color.value, isNotNull);
+      } else {
+        expect(SystemStrip.color.value, isNull);
+      }
       expect(tester.takeException(), isNull);
       await _done(tester, db);
     });

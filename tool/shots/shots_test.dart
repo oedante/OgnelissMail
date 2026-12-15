@@ -1235,6 +1235,27 @@ void main() {
   }
 
 
+  // Шторка контакта — действия островом (2.7.22, владелец 15.12.2026: «Давай
+  // панель внутри письма и контакта тоже сделаем островом»).
+  // Запуск: flutter test tool/shots --plain-name "контакт, остров" --update-goldens
+  for (final t in const ['light', 'dark']) {
+    testWidgets('контакт, остров — $t', (tester) async {
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(() async {
+        final db = await _db();
+        await _letter(db);
+        await _demoPim(db);
+        return db;
+      }))!;
+      await _shot(tester, 'contact_island_$t', const ContactsScreen(), theme: _themes[t]!(), db: db, prefs: prefs,
+          textScale: 1.0, before: (tester) async {
+        await tester.tap(find.text('Анна Смирнова').first);
+      });
+      await tester.runAsync(db.close);
+    });
+  }
+
   // Презентации 2.6.8, вторая редакция (замечания владельца 22.11.2026):
   // только телефон; разделы — в оболочке телефона (нижняя панель, «Меню»
   // слева — как по умолчанию); кнопки под письмом в привычном порядке

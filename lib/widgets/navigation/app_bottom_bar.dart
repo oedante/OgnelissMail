@@ -30,6 +30,11 @@
 // NavigationBar Material 3 ([_PillInkResponse]): нажимается вся вкладка, а
 // затемнение и волна — только на пилюле. Заливка выбранной пилюли — через
 // Ink: на слое Material, и отклик виден поверх неё.
+//
+// Сам остров — [BarIsland] (2.7.22): тем же островом владелец попросил
+// сделать панель под открытым письмом и действия карточки контакта
+// (15.12.2026: «Давай панель внутри письма и контакта тоже сделаем
+// островом»).
 
 import 'dart:io' show Platform;
 import 'dart:math' as math;
@@ -213,35 +218,7 @@ class AppBottomBar extends StatelessWidget {
     if (look?.gradient case final g?) {
       content = Ink(decoration: BoxDecoration(gradient: g), child: content);
     }
-    if (island) {
-      final radius = BorderRadius.circular(Radii.of(Radii.panel));
-      final glass = !OgnelissLook.of(context).outlined;
-      Widget body = Material(
-        color: glass ? bg.withValues(alpha: bg.a * glassAlpha) : bg,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: scheme.outlineVariant),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: content,
-      );
-      if (glass) {
-        // Размытие — только в пределах острова: BackdropFilter размывает всё
-        // под собой до ближайшего клипа.
-        body = ClipRRect(
-          borderRadius: radius,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: glassBlur, sigmaY: glassBlur),
-            child: body,
-          ),
-        );
-      }
-      return TextScaleCap(
-        // Поля прозрачные: за ними — экран раздела; касание поля доходит до
-        // него (у Padding своего отклика нет).
-        child: Padding(padding: islandMargin, child: body),
-      );
-    }
+    if (island) return TextScaleCap(child: BarIsland(color: bg, child: content));
     return TextScaleCap(
       child: Material(
         color: bg,
@@ -252,6 +229,57 @@ class AppBottomBar extends StatelessWidget {
         child: content,
       ),
     );
+  }
+}
+
+/// Остров нижней панели (13.12.2026; отдельным виджетом — 2.7.22): поля
+/// [AppBottomBar.islandMargin], скругление «Скругления» из «Оформления»
+/// (`Radii.panel`), линия 1 dp, матовое стекло — подложка с прозрачностью
+/// [AppBottomBar.glassAlpha] и размытый экран под ней
+/// ([AppBottomBar.glassBlur]). Высокий контраст — плотная подложка без
+/// размытия. Поля прозрачные: за ними виден экран, касание поля доходит до
+/// него. Главная панель ([AppBottomBar]), панель под открытым письмом и
+/// действия карточки контакта.
+class BarIsland extends StatelessWidget {
+  final Widget child;
+
+  /// Подложка; null — цвет нижней панели темы ([background]).
+  final Color? color;
+
+  const BarIsland({super.key, required this.child, this.color});
+
+  /// Цвет нижней панели темы — подложка острова по умолчанию.
+  static Color background(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.navigationBarTheme.backgroundColor ?? theme.colorScheme.surfaceContainer;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = color ?? background(context);
+    final radius = BorderRadius.circular(Radii.of(Radii.panel));
+    final glass = !OgnelissLook.of(context).outlined;
+    Widget body = Material(
+      color: glass ? bg.withValues(alpha: bg.a * AppBottomBar.glassAlpha) : bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+    if (glass) {
+      // Размытие — только в пределах острова: BackdropFilter размывает всё
+      // под собой до ближайшего клипа.
+      body = ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: AppBottomBar.glassBlur, sigmaY: AppBottomBar.glassBlur),
+          child: body,
+        ),
+      );
+    }
+    return Padding(padding: AppBottomBar.islandMargin, child: body);
   }
 }
 

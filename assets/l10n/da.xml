@@ -4614,4 +4614,7 @@
     <string name="mailTipAwayUntil">{name}: ikke på kontoret indtil {date} (ifølge kalenderen)</string>
     <string name="barIsland">Svævende bjælke</string>
     <string name="barIslandHint">Afrundet, med margen i kanterne. Slå fra for en bjælke i fuld bredde</string>
+    <string name="mailMorePdfPrint">PDF og udskrivning</string>
+    <string name="peekButtonsMailMore">»Mere« i en åben besked</string>
+    <string name="peekButtonsMailMoreIntro">Menuen for knappen »Mere« på bjælken under en åben besked. Knapper, der allerede er på bjælken, gentages ikke: deres rækkefølge ændres under »Åben e-mail → Knapper under mailen«. En handling, der ikke passer til beskeden, springes over.</string>
 </resources>

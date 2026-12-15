@@ -4614,4 +4614,7 @@
     <string name="mailTipAwayUntil">{name}: fuori sede fino a {date} (secondo il calendario)</string>
     <string name="barIsland">Barra fluttuante</string>
     <string name="barIslandHint">Arrotondata, con margini ai bordi. Disattiva per una barra a tutta larghezza</string>
+    <string name="mailMorePdfPrint">PDF e stampa</string>
+    <string name="peekButtonsMailMore">«Altro» nel messaggio aperto</string>
+    <string name="peekButtonsMailMoreIntro">Il menu del pulsante «Altro» nella barra sotto un messaggio aperto. I pulsanti già presenti nella barra non vi si ripetono: il loro ordine si cambia in «Email aperta → Pulsanti sotto il messaggio». Un’azione che non vale per il messaggio viene saltata.</string>
 </resources>

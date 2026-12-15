@@ -106,6 +106,7 @@ const _entries = <_Entry>[
   _Entry('composeWindowTitle', 'mailOpenSettings', AppIcons.open_in_new, '/settings/mail/open', androidOnly: true),
   // Кнопки под письмом и вопрос перед удалением (1.7.3).
   _Entry('mailBarOrder', 'mailOpenSettings', AppIcons.view_week, '/settings/mail/open'),
+  _Entry('peekButtonsMailMore', 'mailOpenSettings', AppIcons.more_horiz, '/settings/peek-buttons'),
   _Entry('confirmMailDelete', 'mailOpenSettings', AppIcons.delete, '/settings/mail/open'),
   _Entry('mailSwipePager', 'mailOpenSettings', AppIcons.swipe, '/settings/mail/open', mobileOnly: true),
   _Entry('threadUnderMail', 'mailOpenSettings', AppIcons.forum, '/settings/mail/open'),

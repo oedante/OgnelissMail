@@ -17,7 +17,7 @@ import '../../../widgets/ui/section_band.dart';
 import '../../../widgets/common/adaptive_layout.dart' show Breakpoints;
 import '../../../widgets/common/hide_on_scroll.dart';
 import '../../../widgets/common/quick_long_press.dart';
-import '../../../widgets/common/peek_card.dart' show AppMenuEntry, PeekAction, PeekGroup;
+import '../../../widgets/common/peek_card.dart' show AppMenuEntry, PeekAction;
 import '../message_window.dart';
 import '../../assignments/assign_sheet.dart' show showAssignSheet;
 import '../../assignments/assignment_widgets.dart';
@@ -73,6 +73,7 @@ import '../providers/mail_providers.dart';
 import '../widgets/sender_safety_banner.dart';
 import '../widgets/meeting_invite_banner.dart';
 import '../providers/mail_open_cache.dart';
+import '../providers/peek_buttons.dart' show MailMoreAction, mailMoreLayout, peekButtonsProvider;
 import '../../../services/sync/offline_store_service.dart' show offlineStoreProvider;
 import '../../contacts/widgets/person_card.dart';
 import '../../../services/mail/control_service.dart';
@@ -2846,7 +2847,12 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     final more = IconButton(
       tooltip: l10n.tr('more'),
       icon: const Icon(AppIcons.more_horiz),
-      onPressed: () => _showFullActionsSheet(context, l10n, email, settings),
+      // Кнопки этой панели в «Ещё» не повторяются (2.7.21).
+      onPressed: () => _showFullActionsSheet(context, l10n, email, settings, onBar: {
+        MailMoreAction.flag,
+        MailMoreAction.read,
+        if (!draft) ...[MailMoreAction.archive, MailMoreAction.move],
+      }),
     );
     final labelStyle = Theme.of(context).textTheme.labelLarge;
     return LayoutBuilder(builder: (context, c) {
@@ -3252,17 +3258,147 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
 
   // ════════════════════════ ПОЛНЫЙ BOTTOM SHEET ════════════════════════
 
+  /// [onBar] — действия, которые уже есть на панели, откуда открыто «Ещё»
+  /// (панель команд компьютера: архив, переместить, флажок, прочитано).
   void _showFullActionsSheet(
-    BuildContext context, AppLocalizations l10n, EmailModel email, AppSettings settings,
-  ) {
+    BuildContext context, AppLocalizations l10n, EmailModel email, AppSettings settings, {
+    Set<MailMoreAction> onBar = const {},
+  }) {
     // Действия сгруппированы по смыслу (раньше — сплошная сетка из 20+
     // значков, где «Экспорт», «Сохранить PDF» и «Печать» делали одно и то же).
     final convMuted = ref.read(mutedConversationsProvider.notifier).isMuted(email.accountId, email.conversationId);
     final contact = searchContact(email.from.email, [for (final r in [...email.to, ...email.cc]) r.email],
         {for (final a in ref.read(accountsProvider)) ...OwnAddresses.of(a)});
+    final replyQuery = 'replyToId=${Uri.encodeQueryComponent(email.id)}&accountId=${Uri.encodeQueryComponent(email.accountId)}';
+    // Кнопки самой панели («Ответить», «Ответить всем», «Переслать», «Позже»,
+    // «Удалить») здесь не повторяются, а что показывать — выбирает
+    // пользователь (2.7.21, отзыв пользователя на форуме 15.12.2026: в
+    // карточке ленты повторы убрали, а в «Ещё» открытого письма — нет).
+    PeekAction? build(MailMoreAction a) => switch (a) {
+          // Ответ с файлами исходного письма (14.11.2026): «согласовано» —
+          // и тот же документ обратно.
+          MailMoreAction.replyFiles => email.hasFiles
+              ? _peekAction(AppIcons.attach_file, l10n.tr('replyWithAttachments'),
+                  () => context.push('/compose?$replyQuery&withAttachments=true'))
+              : null,
+          MailMoreAction.quickReplies =>
+            _peekAction(AppIcons.quickreply, l10n.tr('quickReplies'), () => _showQuickReplies(email, l10n)),
+          MailMoreAction.asEml =>
+            _peekAction(AppIcons.attach_email, l10n.tr('asEml'), () => unawaited(_forwardAsEml(email))),
+          MailMoreAction.archive =>
+            _peekAction(AppIcons.archive, l10n.tr('archive'), () => _archiveEmail(email, l10n)),
+          // «Переместить» (1.15.0, замечание владельца 07.11.2026: в письме
+          // на телефоне его не было — только на панели команд компьютера).
+          MailMoreAction.move => email.isDraft || email.folderId == 'drafts'
+              ? null
+              : _peekAction(AppIcons.drive_file_move, l10n.tr('moveTo'), () => unawaited(_moveEmail(email, l10n))),
+          MailMoreAction.read => _peekAction(email.isRead ? AppIcons.mark_email_unread : AppIcons.mark_email_read,
+                email.isRead ? l10n.tr('markUnread') : l10n.tr('markRead'), () {
+              final acc = ref.read(accountsProvider).where((a) => a.id == email.accountId).firstOrNull;
+              if (acc != null) {
+                final newRead = !email.isRead;
+                ref.read(emailActionsProvider).setRead(acc, email.id, email.folderId, newRead);
+                ref.read(emailsProvider.notifier).applyLocalFlags(email.id, isRead: newRead);
+                safeSetState(() => _email = email.copyWith(isRead: newRead));
+              }
+            }),
+          // Флажок и его срок — одной кнопкой (2.7.5, замечание владельца
+          // 27.11.2026): сегодня, завтра, неделя, без даты, «Снять флажок».
+          MailMoreAction.flag => _peekAction(AppIcons.flag, l10n.tr('flag'), fill: email.isFlagged,
+              () => unawaited(_pickFlagDue(email, l10n))),
+          // Важность (замечание 07.10.2026: поставить было нельзя)
+          MailMoreAction.importance => _peekAction(AppIcons.priority_high, l10n.tr('importance'),
+              () => unawaited(_pickImportance(email, l10n))),
+          // «На контроль» (вместе с бывшим «Напомнить, если нет
+          // ответа»): меню со сроком; снять — там же.
+          MailMoreAction.control => ref.read(settingsProvider).mailControl
+              ? _peekAction(AppIcons.task_alt, l10n.tr(email.controlState == 0 ? 'controlSet' : 'controlFilter'),
+                  () => unawaited(_controlMenu(email)),
+                  fill: email.controlState != 0)
+              : null,
+          // Категории — одной кнопкой вместо «Добавить тег» и «Категории
+          // Outlook» (2.7.5): у Exchange — на сервер, у остальных — на телефоне.
+          MailMoreAction.categories =>
+            _peekAction(AppIcons.label, l10n.tr('categoriesTitle'), () => unawaited(_editCategories(email))),
+          MailMoreAction.junk => _peekAction(AppIcons.report, l10n.tr('moveToJunk'), () => _moveToJunk(email, l10n)),
+          // Заблокировать отправителя и «Чистка» (1.10.x).
+          MailMoreAction.block => _peekAction(AppIcons.block,
+              l10n.tr(isSenderBlocked(ref, email.from.email, email.accountId) ? 'unblockSender' : 'blockSender'),
+              () => unawaited(_blockSender(email))),
+          MailMoreAction.sweep =>
+            _peekAction(AppIcons.cleaning_services, l10n.tr('sweepShort'), () => unawaited(_sweepSender(email))),
+          // Встреча по письму: тема, участники и текст — из письма.
+          MailMoreAction.createEvent => _peekAction(AppIcons.event, l10n.tr('createEvent'), () => _planMeeting(email)),
+          MailMoreAction.createTask =>
+            _peekAction(AppIcons.check_box, l10n.tr('createTask'), () => _createTask(email, l10n)),
+          // Поручение по письму (2.2.0, решение владельца 09.11.2026).
+          MailMoreAction.assign => _peekAction(AppIcons.assignment_ind, l10n.tr('assignSheetTitle'),
+              () => unawaited(showAssignSheet(context, sourceEmailId: email.id, accountId: email.accountId))),
+          // Правило на телефоне для этого отправителя (09.10.2026).
+          MailMoreAction.rule => _peekAction(AppIcons.rule, l10n.tr('ruleShort'),
+              () => unawaited(openDeviceRule(context, sender: email.from.email, accountId: email.accountId))),
+          // Письмо целиком — в архив Ogneliss (1.7.3); архива нет —
+          // сначала создать (29.10.2026: пункт был скрыт до создания).
+          MailMoreAction.ognaArchive => _peekAction(AppIcons.inventory_2, l10n.tr('toOgnaArchive'),
+              () => unawaited(_toOgnaArchive(email, l10n))),
+          // PDF и печать — одна кнопка (2.7.21; раньше две делали одно и
+          // то же): системный просмотрщик или «Поделиться» отправляет PDF
+          // на принтер на любой платформе.
+          MailMoreAction.pdf => _peekAction(AppIcons.picture_as_pdf, l10n.tr('mailMorePdfPrint'),
+              () => unawaited(_exportPdf(email, l10n))),
+          MailMoreAction.share => _peekAction(AppIcons.share, l10n.tr('share'),
+              () => appShare(ShareParams(text: '${email.subject}\n\n${email.bodyPlain ?? email.bodyPreview ?? ""}'))),
+          // Поиск в письме (2.2.0, план 08.11.2026).
+          MailMoreAction.find => _peekAction(AppIcons.search, l10n.tr('findInMail'), _openFind),
+          // Письма этого человека (05.12.2026, просьба владельца): лента с
+          // поиском «От кого», у своего письма — «Кому».
+          MailMoreAction.sender => contact == null
+              ? null
+              : _peekAction(AppIcons.person_search,
+                  l10n.tr(contact.field == MailSearchField.to ? 'searchContactTo' : 'searchContactFrom'),
+                  () => _searchContact(contact)),
+          // Письмо в отдельном окне — компьютер (1.9.x, просьба владельца
+          // 31.10.2026).
+          MailMoreAction.window => MessageWindow.supported
+              ? _peekAction(AppIcons.open_in_new, l10n.tr('openInNewWindow'), () => unawaited(_openInWindow(email)))
+              : null,
+          // Перевод на устройстве (1.9.x): то же, что чип строки сведений.
+          // Движка перевода нет (iOS до 18, Mac до 15, ML Kit не запустился)
+          // — пункта нет (1.12.x).
+          MailMoreAction.translate => translationPlatformSupported && _translation.engineAvailable != false
+              ? _peekAction(AppIcons.translate, l10n.tr(_translation.showing ? 'translateShowOriginal' : 'translate'),
+                  () => _translation.showing
+                      ? _translation.showOriginal()
+                      : unawaited(_translation.translate(context, email)))
+              : null,
+          MailMoreAction.details =>
+            _peekAction(AppIcons.info, l10n.tr('messageDetails'), () => _showMessageDetails(email, l10n)),
+          // «Исходные цвета» (1.9.x): в тёмной теме — письмо как задумано,
+          // светлым, без перекраски; отмечено — включено для этого письма.
+          MailMoreAction.originalColors => Theme.of(context).brightness == Brightness.dark && _inWebView(email)
+              ? _peekAction(AppIcons.palette, l10n.tr('mailOriginalColors'), fill: _originalColors(email),
+                  () => _toggleOriginalColors(email))
+              : null,
+          // «Найти документ»: все файлы этого отправителя из всех писем.
+          MailMoreAction.senderFiles => email.from.email.contains('@') && ref.read(featureFlagsProvider).showFileHub
+              ? _peekAction(AppIcons.attach_file, l10n.tr('senderFiles'),
+                  () => unawaited(context.push('/attachment-hub?from=${Uri.encodeQueryComponent(email.from.email)}')))
+              : null,
+          MailMoreAction.redownload =>
+            _peekAction(AppIcons.sync, l10n.tr('redownload'), () => unawaited(_loadEmailDetail(force: true))),
+          // Беседа без уведомлений (1.8.13, как «Без звука» в Telegram).
+          MailMoreAction.mute => (email.conversationId ?? '').isNotEmpty
+              ? _peekAction(convMuted ? AppIcons.notifications_active : AppIcons.notifications_off,
+                  l10n.tr(convMuted ? 'convUnmute' : 'convMute'), () => unawaited(_toggleMute(email, l10n)))
+              : null,
+          // Отзыв письма (нативно — Exchange ActiveSync 16.1).
+          MailMoreAction.recall => _canRecall(ref, email)
+              ? _peekAction(AppIcons.undo, l10n.tr('recallMessage'), () => _confirmRecall(context, ref, email, l10n))
+              : null,
+        };
     // Та же карточка, что по удержанию письма в ленте (1.8.8, замечание
-    // владельца 29.10.2026): шапка с письмом и все действия по группам —
-    // круглыми кнопками, сразу развёрнуты.
+    // владельца 29.10.2026): шапка с письмом и действия по группам —
+    // круглыми кнопками, сразу развёрнуты; внизу — «Настроить кнопки».
     unawaited(showMailPeek(
       context,
       email: email,
@@ -3270,130 +3406,9 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       previewLines: 2,
       moreOpen: true,
       actions: const [],
-      more: [
-        PeekGroup(title: l10n.tr('actionsRespond'), items: [
-          _peekAction(AppIcons.reply, l10n.tr('reply'), () => context.push('/compose?replyToId=${Uri.encodeQueryComponent(email.id)}&accountId=${Uri.encodeQueryComponent(email.accountId)}')),
-          _peekAction(AppIcons.reply_all, l10n.tr('replyAll'), () => context
-              .push('/compose?replyToId=${Uri.encodeQueryComponent(email.id)}&accountId=${Uri.encodeQueryComponent(email.accountId)}&replyAll=true')),
-          // Ответ с файлами исходного письма (14.11.2026): «согласовано» —
-          // и тот же документ обратно.
-          if (email.hasFiles)
-            _peekAction(AppIcons.attach_file, l10n.tr('replyWithAttachments'), () => context
-                .push('/compose?replyToId=${Uri.encodeQueryComponent(email.id)}&accountId=${Uri.encodeQueryComponent(email.accountId)}&withAttachments=true')),
-          _peekAction(AppIcons.quickreply, l10n.tr('quickReplies'),
-              () => _showQuickReplies(email, l10n)),
-          _peekAction(AppIcons.attach_email, l10n.tr('asEml'),
-                () => unawaited(_forwardAsEml(email))),
-        ]),
-        PeekGroup(title: l10n.tr('actionsOrganize'), items: [
-          _peekAction(AppIcons.archive, l10n.tr('archive'), () => _archiveEmail(email, l10n)),
-          // «Переместить» (1.15.0, замечание владельца 07.11.2026: в письме
-          // на телефоне его не было — только на панели команд компьютера).
-          if (!(email.isDraft || email.folderId == 'drafts'))
-            _peekAction(AppIcons.drive_file_move, l10n.tr('moveTo'), () => unawaited(_moveEmail(email, l10n))),
-          _peekAction(email.isRead ? AppIcons.mark_email_unread : AppIcons.mark_email_read,
-              email.isRead ? l10n.tr('markUnread') : l10n.tr('markRead'), () {
-            final acc = ref.read(accountsProvider).where((a) => a.id == email.accountId).firstOrNull;
-            if (acc != null) {
-              final newRead = !email.isRead;
-              ref.read(emailActionsProvider).setRead(acc, email.id, email.folderId, newRead);
-              ref.read(emailsProvider.notifier).applyLocalFlags(email.id, isRead: newRead);
-              safeSetState(() => _email = email.copyWith(isRead: newRead));
-            }
-          }),
-          // Флажок и его срок — одной кнопкой (2.7.5, замечание владельца
-          // 27.11.2026): сегодня, завтра, неделя, без даты, «Снять флажок».
-          _peekAction(AppIcons.flag, l10n.tr('flag'), fill: email.isFlagged,
-              () => unawaited(_pickFlagDue(email, l10n))),
-          // Важность (замечание 07.10.2026: поставить было нельзя)
-          _peekAction(AppIcons.priority_high, l10n.tr('importance'),
-              () => unawaited(_pickImportance(email, l10n))),
-          // «На контроль» (вместе с бывшим «Напомнить, если нет
-          // ответа»): меню со сроком; снять — там же.
-          if (ref.read(settingsProvider).mailControl)
-            _peekAction(AppIcons.task_alt,
-                l10n.tr(email.controlState == 0 ? 'controlSet' : 'controlFilter'),
-                () => unawaited(_controlMenu(email)),
-                fill: email.controlState != 0),
-          // Категории — одной кнопкой вместо «Добавить тег» и «Категории
-          // Outlook» (2.7.5): у Exchange — на сервер, у остальных — на телефоне.
-          _peekAction(AppIcons.label, l10n.tr('categoriesTitle'), () => unawaited(_editCategories(email))),
-          _peekAction(AppIcons.report, l10n.tr('moveToJunk'), () => _moveToJunk(email, l10n)),
-          // Заблокировать отправителя и «Чистка» (1.10.x).
-          _peekAction(AppIcons.block,
-              l10n.tr(isSenderBlocked(ref, email.from.email, email.accountId) ? 'unblockSender' : 'blockSender'),
-              () => unawaited(_blockSender(email))),
-          _peekAction(AppIcons.cleaning_services, l10n.tr('sweepShort'), () => unawaited(_sweepSender(email))),
-        ]),
-        PeekGroup(title: l10n.tr('actionsCreate'), items: [
-          // Встреча по письму: тема, участники и текст — из письма.
-          _peekAction(AppIcons.event, l10n.tr('createEvent'), () => _planMeeting(email)),
-          _peekAction(AppIcons.check_box, l10n.tr('createTask'), () => _createTask(email, l10n)),
-          // Поручение по письму (2.2.0, решение владельца 09.11.2026).
-          _peekAction(AppIcons.assignment_ind, l10n.tr('assignSheetTitle'), () => unawaited(
-              showAssignSheet(context, sourceEmailId: email.id, accountId: email.accountId))),
-          _peekAction(AppIcons.watch_later, l10n.tr('later'), fill: email.laterState != 0,
-              () => unawaited(_later(context, email))),
-          // Правило на телефоне для этого отправителя (09.10.2026).
-          _peekAction(AppIcons.rule, l10n.tr('ruleShort'), () => unawaited(
-              openDeviceRule(context, sender: email.from.email, accountId: email.accountId))),
-        ]),
-        PeekGroup(title: l10n.tr('actionsSave'), items: [
-          // Письмо целиком — в архив Ogneliss (1.7.3); архива нет —
-          // сначала создать (29.10.2026: пункт был скрыт до создания).
-          _peekAction(AppIcons.inventory_2, l10n.tr('toOgnaArchive'),
-              () => unawaited(_toOgnaArchive(email, l10n))),
-          _peekAction(AppIcons.picture_as_pdf, l10n.tr('saveAsPdf'),
-              () => unawaited(_exportPdf(email, l10n))),
-          // Печать — через PDF: системный просмотрщик/«Поделиться»
-          // отправляет его на принтер на любой платформе.
-          _peekAction(AppIcons.print, l10n.tr('print'), () => unawaited(_exportPdf(email, l10n))),
-          _peekAction(AppIcons.share, l10n.tr('share'), () => appShare(
-              ShareParams(text: '${email.subject}\n\n${email.bodyPlain ?? email.bodyPreview ?? ""}'))),
-        ]),
-        PeekGroup(title: l10n.tr('actionsMore'), items: [
-          // Поиск в письме (2.2.0, план 08.11.2026).
-          _peekAction(AppIcons.search, l10n.tr('findInMail'), _openFind),
-          // Письма этого человека (05.12.2026, просьба владельца): лента с
-          // поиском «От кого», у своего письма — «Кому».
-          if (contact != null)
-            _peekAction(AppIcons.person_search,
-                l10n.tr(contact.field == MailSearchField.to ? 'searchContactTo' : 'searchContactFrom'),
-                () => _searchContact(contact)),
-          // Письмо в отдельном окне — компьютер (1.9.x, просьба владельца
-          // 31.10.2026).
-          if (MessageWindow.supported)
-            _peekAction(AppIcons.open_in_new, l10n.tr('openInNewWindow'), () => unawaited(_openInWindow(email))),
-          // Перевод на устройстве (1.9.x): то же, что чип строки сведений.
-          // Движка перевода нет (iOS до 18, Mac до 15, ML Kit не запустился)
-          // — пункта нет (1.12.x).
-          if (translationPlatformSupported && _translation.engineAvailable != false)
-            _peekAction(AppIcons.translate, l10n.tr(_translation.showing ? 'translateShowOriginal' : 'translate'),
-                () => _translation.showing
-                    ? _translation.showOriginal()
-                    : unawaited(_translation.translate(context, email))),
-          _peekAction(AppIcons.info, l10n.tr('messageDetails'),
-              () => _showMessageDetails(email, l10n)),
-          // «Исходные цвета» (1.9.x): в тёмной теме — письмо как задумано,
-          // светлым, без перекраски; отмечено — включено для этого письма.
-          if (Theme.of(context).brightness == Brightness.dark && _inWebView(email))
-            _peekAction(AppIcons.palette, l10n.tr('mailOriginalColors'), fill: _originalColors(email),
-                () => _toggleOriginalColors(email)),
-          // «Найти документ»: все файлы этого отправителя из всех писем.
-          if (email.from.email.contains('@') && ref.read(featureFlagsProvider).showFileHub)
-            _peekAction(AppIcons.attach_file, l10n.tr('senderFiles'), () => unawaited(
-                context.push('/attachment-hub?from=${Uri.encodeQueryComponent(email.from.email)}'))),
-          _peekAction(AppIcons.sync, l10n.tr('redownload'), () => unawaited(_loadEmailDetail(force: true))),
-          // Беседа без уведомлений (1.8.13, как «Без звука» в Telegram).
-          if ((email.conversationId ?? '').isNotEmpty)
-            _peekAction(convMuted ? AppIcons.notifications_active : AppIcons.notifications_off,
-                l10n.tr(convMuted ? 'convUnmute' : 'convMute'), () => unawaited(_toggleMute(email, l10n))),
-          // Отзыв письма (нативно — Exchange ActiveSync 16.1).
-          if (_canRecall(ref, email))
-            _peekAction(AppIcons.undo, l10n.tr('recallMessage'),
-                () => _confirmRecall(context, ref, email, l10n)),
-        ]),
-      ],
+      more: mailMoreLayout({...ref.read(peekButtonsProvider).mailHidden, ...onBar}, build, l10n),
+      customizeLabel: l10n.tr('peekButtonsCustomize'),
+      onCustomize: () => unawaited(context.push('/settings/peek-buttons')),
     ));
   }
 

@@ -4647,4 +4647,7 @@
     <string name="mailTipAwayUntil">{name}: mimo kancelář do {date} (podle kalendáře)</string>
     <string name="barIsland">Plovoucí panel</string>
     <string name="barIslandHint">Zaoblený, s okraji po stranách. Vypněte pro panel přes celou šířku</string>
+    <string name="mailMorePdfPrint">PDF a tisk</string>
+    <string name="peekButtonsMailMore">„Více“ v otevřené zprávě</string>
+    <string name="peekButtonsMailMoreIntro">Nabídka tlačítka „Více“ na liště pod otevřenou zprávou. Tlačítka samotné lišty se v ní neopakují: jejich pořadí změníte v „Otevřený e-mail → Tlačítka pod zprávou“. Akce, která se ke zprávě nehodí, se vynechá.</string>
 </resources>

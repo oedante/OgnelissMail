@@ -10,6 +10,10 @@
 // - «В „Ещё“» — переключатели: выключенное в «Ещё» не показывается.
 // «Вернуть как было» — ряд и «Ещё», как до настройки. Сюда же ведёт
 // «Настроить кнопки» внизу развёрнутого «Ещё» карточки.
+//
+// Третий список (2.7.21, отзыв пользователя на форуме 15.12.2026) —
+// «„Ещё“ в открытом письме»: переключатели меню кнопки «Ещё» на панели под
+// письмом. Кнопок самой панели в нём нет, порядок — по группам.
 
 import 'dart:async' show unawaited;
 
@@ -23,7 +27,10 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
+import '../../../services/translation/translator.dart' show translationPlatformSupported;
+import '../../mail/message_window.dart' show MessageWindow;
 import '../../mail/providers/peek_buttons.dart';
+import '../providers/feature_flags_provider.dart';
 import '../providers/settings_provider.dart';
 
 class PeekButtonsScreen extends ConsumerWidget {
@@ -102,6 +109,28 @@ class PeekButtonsScreen extends ConsumerWidget {
             ),
     ];
 
+    // «Ещё» открытого письма: только то, что на этом устройстве бывает.
+    final fileHub = ref.watch(featureFlagsProvider.select((f) => f.showFileHub));
+    bool mailAvailable(MailMoreAction a) => switch (a) {
+          MailMoreAction.control => control,
+          MailMoreAction.window => MessageWindow.supported,
+          MailMoreAction.translate => translationPlatformSupported,
+          MailMoreAction.senderFiles => fileHub,
+          _ => true,
+        };
+    final mailMore = <Widget>[
+      for (final (_, items) in mailMoreGroups)
+        for (final a in items)
+          if (mailAvailable(a))
+            SettingsSwitchItem(
+              key: ValueKey('mail_more_${a.name}'),
+              icon: mailMoreIcon(a),
+              title: mailMoreLabel(a, l10n),
+              value: !cfg.mailHidden.contains(a),
+              onChanged: (v) => unawaited(notifier.setMailShown(a, v)),
+            ),
+    ];
+
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('peekButtons')))),
       body: ListView(
@@ -126,6 +155,13 @@ class PeekButtonsScreen extends ConsumerWidget {
           ]),
           SettingsSectionTitle(l10n.tr('peekButtonsMore')),
           SettingsGroup(children: more),
+          SettingsSectionTitle(l10n.tr('peekButtonsMailMore')),
+          Padding(
+            padding: const EdgeInsets.only(left: Space.l, right: Space.l, bottom: Space.s),
+            child: Text(l10n.tr('peekButtonsMailMoreIntro'),
+                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+          ),
+          SettingsGroup(key: const ValueKey('mail_more_group'), children: mailMore),
           const SizedBox(height: Space.s),
           SettingsGroup(children: [
             SettingsItem(

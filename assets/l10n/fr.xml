@@ -4620,4 +4620,7 @@
     <string name="mailTipAwayUntil">{name} : absent(e) d’après l’agenda (fin : {date})</string>
     <string name="barIsland">Barre flottante</string>
     <string name="barIslandHint">Arrondie, avec des marges sur les bords. Désactivez pour une barre pleine largeur</string>
+    <string name="mailMorePdfPrint">PDF et impression</string>
+    <string name="peekButtonsMailMore">« Plus » dans un message ouvert</string>
+    <string name="peekButtonsMailMoreIntro">Le menu du bouton « Plus » de la barre sous un message ouvert. Les boutons déjà présents sur la barre n’y sont pas répétés : leur ordre se règle dans « E-mail ouvert → Boutons sous le message ». Une action qui ne s’applique pas au message est ignorée.</string>
 </resources>

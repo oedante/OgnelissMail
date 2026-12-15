@@ -4614,4 +4614,7 @@
     <string name="mailTipAwayUntil">{name}: out of office until {date} (calendar)</string>
     <string name="barIsland">Floating panel</string>
     <string name="barIslandHint">Rounded, with margins at the edges. Turn off for a full-width panel</string>
+    <string name="mailMorePdfPrint">PDF and print</string>
+    <string name="peekButtonsMailMore">More in an open email</string>
+    <string name="peekButtonsMailMoreIntro">The menu of the More button on the bar below an open email. Buttons that are already on the bar aren’t repeated in it: you change their order in Open email → Buttons below a message. An action that doesn’t apply to a message is skipped.</string>
 </resources>

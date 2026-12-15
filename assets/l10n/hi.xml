@@ -4613,4 +4613,7 @@
     <string name="mailTipAwayUntil">{name}: {date} तक कार्यालय से बाहर (कैलेंडर के अनुसार)</string>
     <string name="barIsland">तैरता पैनल</string>
     <string name="barIslandHint">गोल किनारों वाला, किनारों पर जगह के साथ। पूरी चौड़ाई के पैनल के लिए बंद करें</string>
+    <string name="mailMorePdfPrint">PDF और प्रिंट</string>
+    <string name="peekButtonsMailMore">खुले संदेश में «और»</string>
+    <string name="peekButtonsMailMoreIntro">खुले संदेश के नीचे बार पर «और» बटन का मेनू। बार के अपने बटन इसमें दोहराए नहीं जाते: उनका क्रम «खुला ईमेल → ईमेल के नीचे बटन» में बदलें। जो कार्रवाई संदेश पर लागू नहीं होती, वह छोड़ दी जाती है।</string>
 </resources>

@@ -4614,4 +4614,7 @@
     <string name="mailTipAwayUntil">{name}: abwesend bis {date} (laut Kalender)</string>
     <string name="barIsland">Schwebende Leiste</string>
     <string name="barIslandHint">Abgerundet, mit Rand an den Seiten. Ausschalten für eine Leiste über die volle Breite</string>
+    <string name="mailMorePdfPrint">PDF und Drucken</string>
+    <string name="peekButtonsMailMore">„Mehr“ in geöffneter Nachricht</string>
+    <string name="peekButtonsMailMoreIntro">Das Menü der Schaltfläche „Mehr“ in der Leiste unter einer geöffneten Nachricht. Schaltflächen der Leiste selbst erscheinen darin nicht: Ihre Reihenfolge ändern Sie unter „Geöffnete E-Mail → Schaltflächen unter der Nachricht“. Eine Aktion, die zur Nachricht nicht passt, wird übersprungen.</string>
 </resources>

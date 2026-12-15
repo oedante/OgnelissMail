@@ -4587,4 +4587,7 @@
     <string name="mailTipAwayUntil">{name}: di luar kantor hingga {date} (menurut kalender)</string>
     <string name="barIsland">Bilah mengambang</string>
     <string name="barIslandHint">Membulat, dengan margin di tepi. Matikan untuk bilah selebar layar</string>
+    <string name="mailMorePdfPrint">PDF dan cetak</string>
+    <string name="peekButtonsMailMore">«Lainnya» di pesan yang dibuka</string>
+    <string name="peekButtonsMailMoreIntro">Menu tombol «Lainnya» di bilah bawah pesan yang dibuka. Tombol yang sudah ada di bilah tidak diulang di sini: urutannya diubah di «Email yang dibuka → Tombol di bawah email». Tindakan yang tidak berlaku untuk pesan dilewati.</string>
 </resources>

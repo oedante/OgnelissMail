@@ -4587,4 +4587,7 @@
     <string name="mailTipAwayUntil">{name}: ไม่อยู่ที่สำนักงานถึง {date} (ตามปฏิทิน)</string>
     <string name="barIsland">แถบลอย</string>
     <string name="barIslandHint">มุมโค้ง มีระยะขอบด้านข้าง ปิดเพื่อให้แถบเต็มความกว้าง</string>
+    <string name="mailMorePdfPrint">PDF และพิมพ์</string>
+    <string name="peekButtonsMailMore">«เพิ่มเติม» ในอีเมลที่เปิดอยู่</string>
+    <string name="peekButtonsMailMoreIntro">เมนูของปุ่ม «เพิ่มเติม» ในแถบใต้อีเมลที่เปิดอยู่ ปุ่มที่อยู่บนแถบแล้วจะไม่ซ้ำในเมนูนี้ เปลี่ยนลำดับปุ่มเหล่านั้นได้ที่ «อีเมลที่เปิดอยู่ → ปุ่มใต้ข้อความ» การทำงานที่ไม่เกี่ยวกับอีเมลนั้นจะถูกข้าม</string>
 </resources>

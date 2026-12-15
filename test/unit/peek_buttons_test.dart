@@ -120,6 +120,60 @@ void main() {
     });
   });
 
+  // «Ещё» в открытом письме (2.7.21, отзыв пользователя на форуме
+  // 15.12.2026: «если внутри письма на нижней панели нажать „ещё“ —
+  // остаётся полный набор иконок»).
+  group('«Ещё» открытого письма', () {
+    PeekAction? build(MailMoreAction a, {Set<MailMoreAction> missing = const {}}) =>
+        missing.contains(a) ? null : PeekAction(icon: Icons.circle, label: a.name, onTap: () {});
+    List<String> labels(List<PeekGroup> g) => [for (final x in g) for (final a in x.items) a.label];
+
+    test('кнопок панели нет; «PDF» и «Печать» — одна кнопка; группы — как были', () {
+      final g = mailMoreLayout(const {}, build, _l10n);
+      final all = labels(g);
+      // Нет ни в перечне, ни в раскладке: «Ответить», «Ответить всем»,
+      // «Переслать», «Позже», «Удалить» — на самой панели.
+      final names = {for (final a in MailMoreAction.values) a.name};
+      for (final bar in ['reply', 'replyAll', 'forward', 'later', 'delete', 'print', 'saveAsPdf']) {
+        expect(names, isNot(contains(bar)), reason: bar);
+      }
+      expect(all.where((n) => n == 'pdf'), hasLength(1));
+      expect(all.toSet(), hasLength(all.length), reason: 'повторы');
+      expect(all, hasLength(MailMoreAction.values.length));
+      expect([for (final x in g) x.title], [
+        _l10n.tr('actionsRespond'), _l10n.tr('actionsOrganize'), _l10n.tr('actionsCreate'),
+        _l10n.tr('actionsSave'), _l10n.tr('actionsMore'),
+      ]);
+    });
+
+    test('скрытое и то, чего у письма нет, пропускается; пустая группа — тоже', () {
+      final g = mailMoreLayout(
+        {MailMoreAction.ognaArchive, MailMoreAction.share, MailMoreAction.sweep},
+        (a) => build(a, missing: {MailMoreAction.pdf, MailMoreAction.recall}),
+        _l10n,
+      );
+      final all = labels(g);
+      for (final n in ['ognaArchive', 'share', 'sweep', 'pdf', 'recall']) {
+        expect(all, isNot(contains(n)), reason: n);
+      }
+      expect([for (final x in g) x.title], isNot(contains(_l10n.tr('actionsSave'))));
+      expect(all, containsAll(['archive', 'move', 'find', 'details']));
+    });
+
+    test('у каждого действия — значок, подпись и группа', () {
+      final inGroups = [for (final (_, items) in mailMoreGroups) ...items];
+      expect(inGroups.toSet(), hasLength(inGroups.length));
+      for (final a in MailMoreAction.values) {
+        expect(inGroups, contains(a), reason: a.name);
+        final label = mailMoreLabel(a, _l10n).trim();
+        expect(label, isNotEmpty, reason: a.name);
+        expect(label, isNot(a.name), reason: 'нет строки у ${a.name}');
+        expect(mailMoreIcon(a), isNotNull);
+      }
+      expect(mailMoreLabel(MailMoreAction.pdf, _l10n), 'PDF и печать');
+    });
+  });
+
   group('сохранение', () {
     Future<ProviderContainer> make(Map<String, Object> values) async {
       SharedPreferences.setMockInitialValues(values);
@@ -175,6 +229,34 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getStringList(PeekButtonsNotifier.rowKey), isNull);
       expect(prefs.getStringList(PeekButtonsNotifier.hiddenKey), isNull);
+    });
+
+    test('«Ещё» открытого письма: скрыть, сохранить, вернуть как было', () async {
+      final c = await make({
+        PeekButtonsNotifier.mailHiddenKey: ['share', 'нет такого', 'reply'],
+      });
+      expect(c.read(peekButtonsProvider).mailHidden, {MailMoreAction.share});
+      expect(c.read(peekButtonsProvider).isDefault, isFalse);
+      final n = c.read(peekButtonsProvider.notifier);
+      await n.setMailShown(MailMoreAction.sweep, false);
+      await n.setMailShown(MailMoreAction.share, true);
+      expect(c.read(peekButtonsProvider).mailHidden, {MailMoreAction.sweep});
+      // Ряд карточки и её «Ещё» не тронуты.
+      expect(c.read(peekButtonsProvider).row, PeekButtons.defaultRow);
+      expect(c.read(peekButtonsProvider).hidden, isEmpty);
+      // Правка ряда карточки не сбрасывает «Ещё» письма.
+      await n.remove(MailCardAction.sender);
+      await n.setShown(MailCardAction.pin, false);
+      expect(c.read(peekButtonsProvider).mailHidden, {MailMoreAction.sweep});
+
+      final again = ProviderContainer(overrides: [sharedPrefsProvider.overrideWithValue(await SharedPreferences.getInstance())]);
+      addTearDown(again.dispose);
+      expect(again.read(peekButtonsProvider).mailHidden, {MailMoreAction.sweep});
+
+      await n.reset();
+      expect(c.read(peekButtonsProvider).mailHidden, isEmpty);
+      expect(c.read(peekButtonsProvider).isDefault, isTrue);
+      expect((await SharedPreferences.getInstance()).getStringList(PeekButtonsNotifier.mailHiddenKey), isNull);
     });
   });
 }

@@ -144,12 +144,177 @@ String mailCardLabel(MailCardAction a, AppLocalizations l10n) => switch (a) {
       MailCardAction.delete => l10n.delete,
     };
 
-/// Выбор пользователя: кнопки под карточкой (по порядку, до [maxRow]) и
-/// действия, скрытые из «Ещё».
+/// Действие «Ещё» под открытым письмом (2.7.21; отзыв на форуме 15.12.2026:
+/// «поправили только в списке писем, а если внутри письма на нижней панели
+/// нажать „ещё“ — остаётся полный набор иконок»). Кнопок самой панели
+/// («Ответить», «Ответить всем», «Переслать», «Позже», «Удалить») здесь
+/// нет; «Сохранить PDF» и «Печать» делали одно и то же — одна кнопка. Имя —
+/// ключ в настройках: не переименовывать.
+enum MailMoreAction {
+  replyFiles,
+  quickReplies,
+  asEml,
+  archive,
+  move,
+  read,
+  flag,
+  importance,
+  control,
+  categories,
+  junk,
+  block,
+  sweep,
+  createEvent,
+  createTask,
+  assign,
+  rule,
+  ognaArchive,
+  pdf,
+  share,
+  find,
+  sender,
+  window,
+  translate,
+  details,
+  originalColors,
+  senderFiles,
+  redownload,
+  mute,
+  recall,
+}
+
+/// Группы «Ещё» открытого письма: подпись (ключ строки) и действия по
+/// порядку — как были (1.8.8), без кнопок панели.
+const mailMoreGroups = <(String, List<MailMoreAction>)>[
+  ('actionsRespond', [MailMoreAction.replyFiles, MailMoreAction.quickReplies, MailMoreAction.asEml]),
+  ('actionsOrganize', [
+    MailMoreAction.archive,
+    MailMoreAction.move,
+    MailMoreAction.read,
+    MailMoreAction.flag,
+    MailMoreAction.importance,
+    MailMoreAction.control,
+    MailMoreAction.categories,
+    MailMoreAction.junk,
+    MailMoreAction.block,
+    MailMoreAction.sweep,
+  ]),
+  ('actionsCreate', [
+    MailMoreAction.createEvent,
+    MailMoreAction.createTask,
+    MailMoreAction.assign,
+    MailMoreAction.rule,
+  ]),
+  ('actionsSave', [MailMoreAction.ognaArchive, MailMoreAction.pdf, MailMoreAction.share]),
+  ('actionsMore', [
+    MailMoreAction.find,
+    MailMoreAction.sender,
+    MailMoreAction.window,
+    MailMoreAction.translate,
+    MailMoreAction.details,
+    MailMoreAction.originalColors,
+    MailMoreAction.senderFiles,
+    MailMoreAction.redownload,
+    MailMoreAction.mute,
+    MailMoreAction.recall,
+  ]),
+];
+
+/// Значок действия «Ещё» открытого письма — на экране настройки.
+IconData mailMoreIcon(MailMoreAction a) => switch (a) {
+      MailMoreAction.replyFiles => AppIcons.attach_file,
+      MailMoreAction.quickReplies => AppIcons.quickreply,
+      MailMoreAction.asEml => AppIcons.attach_email,
+      MailMoreAction.archive => AppIcons.archive,
+      MailMoreAction.move => AppIcons.drive_file_move,
+      MailMoreAction.read => AppIcons.mark_email_read,
+      MailMoreAction.flag => AppIcons.flag,
+      MailMoreAction.importance => AppIcons.priority_high,
+      MailMoreAction.control => AppIcons.task_alt,
+      MailMoreAction.categories => AppIcons.label,
+      MailMoreAction.junk => AppIcons.report,
+      MailMoreAction.block => AppIcons.block,
+      MailMoreAction.sweep => AppIcons.cleaning_services,
+      MailMoreAction.createEvent => AppIcons.event,
+      MailMoreAction.createTask => AppIcons.check_box,
+      MailMoreAction.assign => AppIcons.assignment_ind,
+      MailMoreAction.rule => AppIcons.rule,
+      MailMoreAction.ognaArchive => AppIcons.inventory_2,
+      MailMoreAction.pdf => AppIcons.picture_as_pdf,
+      MailMoreAction.share => AppIcons.share,
+      MailMoreAction.find => AppIcons.search,
+      MailMoreAction.sender => AppIcons.person_search,
+      MailMoreAction.window => AppIcons.open_in_new,
+      MailMoreAction.translate => AppIcons.translate,
+      MailMoreAction.details => AppIcons.info,
+      MailMoreAction.originalColors => AppIcons.palette,
+      MailMoreAction.senderFiles => AppIcons.attach_file,
+      MailMoreAction.redownload => AppIcons.sync,
+      MailMoreAction.mute => AppIcons.notifications_off,
+      MailMoreAction.recall => AppIcons.undo,
+    };
+
+/// Название действия «Ещё» открытого письма на экране настройки.
+String mailMoreLabel(MailMoreAction a, AppLocalizations l10n) => switch (a) {
+      MailMoreAction.replyFiles => l10n.tr('replyWithAttachments'),
+      MailMoreAction.quickReplies => l10n.tr('quickReplies'),
+      MailMoreAction.asEml => l10n.tr('asEml'),
+      MailMoreAction.archive => l10n.tr('archive'),
+      MailMoreAction.move => l10n.tr('moveTo'),
+      MailMoreAction.read => l10n.tr('peekButtonsRead'),
+      MailMoreAction.flag => l10n.tr('flag'),
+      MailMoreAction.importance => l10n.tr('importance'),
+      MailMoreAction.control => l10n.tr('controlSet'),
+      MailMoreAction.categories => l10n.tr('categoriesTitle'),
+      MailMoreAction.junk => l10n.tr('moveToJunk'),
+      MailMoreAction.block => l10n.tr('blockSender'),
+      MailMoreAction.sweep => l10n.tr('sweepShort'),
+      MailMoreAction.createEvent => l10n.tr('createEvent'),
+      MailMoreAction.createTask => l10n.tr('createTask'),
+      MailMoreAction.assign => l10n.tr('assignSheetTitle'),
+      MailMoreAction.rule => l10n.tr('ruleShort'),
+      MailMoreAction.ognaArchive => l10n.tr('toOgnaArchive'),
+      MailMoreAction.pdf => l10n.tr('mailMorePdfPrint'),
+      MailMoreAction.share => l10n.tr('share'),
+      MailMoreAction.find => l10n.tr('findInMail'),
+      MailMoreAction.sender => l10n.tr('searchContactFrom'),
+      MailMoreAction.window => l10n.tr('openInNewWindow'),
+      MailMoreAction.translate => l10n.tr('translate'),
+      MailMoreAction.details => l10n.tr('messageDetails'),
+      MailMoreAction.originalColors => l10n.tr('mailOriginalColors'),
+      MailMoreAction.senderFiles => l10n.tr('senderFiles'),
+      MailMoreAction.redownload => l10n.tr('redownload'),
+      MailMoreAction.mute => l10n.tr('convMute'),
+      MailMoreAction.recall => l10n.tr('recallMessage'),
+    };
+
+/// Группы «Ещё» открытого письма: скрытое пользователем ([hidden]) и то,
+/// чего у письма нет ([build] вернул null), пропускаются, пустые группы —
+/// тоже.
+List<PeekGroup> mailMoreLayout(
+  Set<MailMoreAction> hidden,
+  PeekAction? Function(MailMoreAction a) build,
+  AppLocalizations l10n,
+) {
+  final out = <PeekGroup>[];
+  for (final (title, items) in mailMoreGroups) {
+    final shown = <PeekAction>[
+      for (final a in items)
+        if (!hidden.contains(a)) ?build(a),
+    ];
+    if (shown.isNotEmpty) out.add(PeekGroup(title: l10n.tr(title), items: shown));
+  }
+  return out;
+}
+
+/// Выбор пользователя: кнопки под карточкой (по порядку, до [maxRow]),
+/// действия, скрытые из «Ещё» карточки, и из «Ещё» открытого письма
+/// ([mailHidden], 2.7.21).
 class PeekButtons {
   final List<MailCardAction> row;
   final Set<MailCardAction> hidden;
-  const PeekButtons({required this.row, this.hidden = const {}});
+  final Set<MailMoreAction> mailHidden;
+  const PeekButtons({required this.row, this.hidden = const {}, this.mailHidden = const {}});
 
   static const maxRow = 5;
 
@@ -164,7 +329,7 @@ class PeekButtons {
 
   static const defaults = PeekButtons(row: defaultRow);
 
-  bool get isDefault => listEquals(row, defaultRow) && hidden.isEmpty;
+  bool get isDefault => listEquals(row, defaultRow) && hidden.isEmpty && mailHidden.isEmpty;
 
   /// Ряд, как его показать: действие, которого нет совсем ([available] —
   /// false: «Контроль» выключен), заменено ([mailCardFallback]) или убрано.
@@ -231,26 +396,30 @@ typedef MailCardBuild = PeekAction? Function(MailCardAction a, {required bool in
 class PeekButtonsNotifier extends Notifier<PeekButtons> {
   static const rowKey = 'peek_buttons_row';
   static const hiddenKey = 'peek_buttons_hidden';
+  static const mailHiddenKey = 'mail_more_hidden';
 
   static MailCardAction? _named(String name) => MailCardAction.values.where((v) => v.name == name).firstOrNull;
+  static MailMoreAction? _mailNamed(String name) => MailMoreAction.values.where((v) => v.name == name).firstOrNull;
 
   @override
   PeekButtons build() {
     final prefs = ref.read(sharedPrefsProvider);
     final rawRow = prefs.getStringList(rowKey);
     final rawHidden = prefs.getStringList(hiddenKey) ?? const [];
+    final rawMail = prefs.getStringList(mailHiddenKey) ?? const [];
     final row = rawRow == null
         ? PeekButtons.defaultRow
         : <MailCardAction>{for (final n in rawRow) ?_named(n)}.take(PeekButtons.maxRow).toList();
     return PeekButtons(
       row: List.unmodifiable(row),
       hidden: Set.unmodifiable(<MailCardAction>{for (final n in rawHidden) ?_named(n)}),
+      mailHidden: Set.unmodifiable(<MailMoreAction>{for (final n in rawMail) ?_mailNamed(n)}),
     );
   }
 
   Future<void> setRow(List<MailCardAction> row) async {
     final clean = row.toSet().take(PeekButtons.maxRow).toList();
-    state = PeekButtons(row: List.unmodifiable(clean), hidden: state.hidden);
+    state = PeekButtons(row: List.unmodifiable(clean), hidden: state.hidden, mailHidden: state.mailHidden);
     await ref.read(sharedPrefsProvider).setStringList(rowKey, [for (final a in clean) a.name]);
   }
 
@@ -276,14 +445,23 @@ class PeekButtonsNotifier extends Notifier<PeekButtons> {
   Future<void> setShown(MailCardAction a, bool shown) async {
     final hidden = {...state.hidden};
     shown ? hidden.remove(a) : hidden.add(a);
-    state = PeekButtons(row: state.row, hidden: Set.unmodifiable(hidden));
+    state = PeekButtons(row: state.row, hidden: Set.unmodifiable(hidden), mailHidden: state.mailHidden);
     await ref.read(sharedPrefsProvider).setStringList(hiddenKey, [for (final a in hidden) a.name]);
+  }
+
+  /// Показывать действие в «Ещё» открытого письма или нет.
+  Future<void> setMailShown(MailMoreAction a, bool shown) async {
+    final hidden = {...state.mailHidden};
+    shown ? hidden.remove(a) : hidden.add(a);
+    state = PeekButtons(row: state.row, hidden: state.hidden, mailHidden: Set.unmodifiable(hidden));
+    await ref.read(sharedPrefsProvider).setStringList(mailHiddenKey, [for (final a in hidden) a.name]);
   }
 
   Future<void> reset() async {
     final prefs = ref.read(sharedPrefsProvider);
     await prefs.remove(rowKey);
     await prefs.remove(hiddenKey);
+    await prefs.remove(mailHiddenKey);
     state = PeekButtons.defaults;
   }
 }

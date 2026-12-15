@@ -4668,4 +4668,7 @@
     <string name="mailTipAwayUntil">{name}: poza biurem do {date} (według kalendarza)</string>
     <string name="barIsland">Pływający pasek</string>
     <string name="barIslandHint">Zaokrąglony, z marginesami po bokach. Wyłącz, aby pasek miał pełną szerokość</string>
+    <string name="mailMorePdfPrint">PDF i drukowanie</string>
+    <string name="peekButtonsMailMore">„Więcej” w otwartej wiadomości</string>
+    <string name="peekButtonsMailMoreIntro">Menu przycisku „Więcej” na pasku pod otwartą wiadomością. Przyciski samego paska się w nim nie powtarzają: ich kolejność zmienisz w „Otwarta wiadomość → Przyciski pod wiadomością”. Działanie, które nie pasuje do wiadomości, jest pomijane.</string>
 </resources>

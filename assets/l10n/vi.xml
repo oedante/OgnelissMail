@@ -4587,4 +4587,7 @@
     <string name="mailTipAwayUntil">{name}: vắng mặt đến {date} (theo lịch)</string>
     <string name="barIsland">Thanh nổi</string>
     <string name="barIslandHint">Bo tròn, có lề ở hai bên. Tắt để thanh rộng toàn màn hình</string>
+    <string name="mailMorePdfPrint">PDF và in</string>
+    <string name="peekButtonsMailMore">«Thêm» trong thư đang mở</string>
+    <string name="peekButtonsMailMoreIntro">Menu của nút «Thêm» trên thanh bên dưới thư đang mở. Các nút đã có trên thanh không lặp lại trong đó: đổi thứ tự của chúng ở «Thư đang mở → Các nút bên dưới thư». Thao tác không phù hợp với thư sẽ bị bỏ qua.</string>
 </resources>

@@ -4614,4 +4614,7 @@
     <string name="mailTipAwayUntil">{name}: ikke på kontoret til {date} (ifølge kalenderen)</string>
     <string name="barIsland">Flytende linje</string>
     <string name="barIslandHint">Avrundet, med marg i kantene. Slå av for en linje i full bredde</string>
+    <string name="mailMorePdfPrint">PDF og utskrift</string>
+    <string name="peekButtonsMailMore">«Mer» i en åpen melding</string>
+    <string name="peekButtonsMailMoreIntro">Menyen for knappen «Mer» på linjen under en åpen melding. Knapper som allerede er på linjen, gjentas ikke: rekkefølgen deres endres under «Åpen e-post → Knapper under meldingen». En handling som ikke passer til meldingen, hoppes over.</string>
 </resources>

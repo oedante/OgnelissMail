@@ -338,6 +338,14 @@ class MailSettingsScreen extends ConsumerWidget {
               subtitle: _barOrderLabel(ref.watch(mailBarOrderProvider), l10n),
               onTap: () => showMailBarOrderSheet(context),
             ),
+            // Что в «Ещё» на этой панели (2.7.21): экран «Кнопки карточки
+            // письма», раздел «„Ещё“ в открытом письме».
+            SettingsItem(
+              key: const ValueKey('mail_more_buttons'),
+              icon: AppIcons.more_horiz,
+              title: l10n.tr('peekButtonsMailMore'),
+              onTap: () => context.push('/settings/peek-buttons'),
+            ),
             // Вопрос перед удалением кнопкой «Удалить» в письме (1.7.3).
             SettingsSwitchItem(
               icon: AppIcons.delete,

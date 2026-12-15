@@ -4608,4 +4608,7 @@
     <string name="mailTipAwayUntil">{name}: házon kívül (eddig: {date}, a naptár szerint)</string>
     <string name="barIsland">Lebegő sáv</string>
     <string name="barIslandHint">Lekerekített, a széleken margóval. Kapcsolja ki a teljes szélességű sávhoz</string>
+    <string name="mailMorePdfPrint">PDF és nyomtatás</string>
+    <string name="peekButtonsMailMore">„Továbbiak” a megnyitott üzenetben</string>
+    <string name="peekButtonsMailMoreIntro">A megnyitott üzenet alatti sáv „Továbbiak” gombjának menüje. A sáv saját gombjai nem ismétlődnek benne: sorrendjüket a „Megnyitott levél → Gombok az üzenet alatt” részben módosíthatja. Az üzenetre nem vonatkozó művelet kimarad.</string>
 </resources>

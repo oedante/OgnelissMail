@@ -4587,4 +4587,7 @@
     <string name="mailTipAwayUntil">{name}：{date}まで不在（予定表による）</string>
     <string name="barIsland">フローティングバー</string>
     <string name="barIslandHint">角が丸く、端に余白があります。オフにすると画面幅いっぱいのバーになります</string>
+    <string name="mailMorePdfPrint">PDF と印刷</string>
+    <string name="peekButtonsMailMore">開いたメールの「その他」</string>
+    <string name="peekButtonsMailMoreIntro">開いたメールの下にあるバーの「その他」ボタンのメニューです。バー自体のボタンはここに重複しません。その順序は「開いたメール → メール下部のボタン」で変更します。メールに当てはまらない操作は表示されません。</string>
 </resources>

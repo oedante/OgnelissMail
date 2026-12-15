@@ -4641,4 +4641,7 @@
     <string name="mailTipAwayUntil">{name}: absent până la {date} (conform calendarului)</string>
     <string name="barIsland">Bară plutitoare</string>
     <string name="barIslandHint">Rotunjită, cu margini la capete. Dezactivați pentru o bară pe toată lățimea</string>
+    <string name="mailMorePdfPrint">PDF și imprimare</string>
+    <string name="peekButtonsMailMore">„Mai multe” în mesajul deschis</string>
+    <string name="peekButtonsMailMoreIntro">Meniul butonului „Mai multe” de pe bara de sub un mesaj deschis. Butoanele barei nu se repetă în el: ordinea lor se schimbă în „E-mail deschis → Butoane sub mesaj”. O acțiune care nu se potrivește mesajului este omisă.</string>
 </resources>

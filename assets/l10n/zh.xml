@@ -4587,4 +4587,7 @@
     <string name="mailTipAwayUntil">{name}：不在办公室，至 {date}（据日历）</string>
     <string name="barIsland">悬浮栏</string>
     <string name="barIslandHint">圆角，两侧留有边距。关闭后为全宽栏</string>
+    <string name="mailMorePdfPrint">PDF 和打印</string>
+    <string name="peekButtonsMailMore">已打开邮件中的“更多”</string>
+    <string name="peekButtonsMailMoreIntro">已打开邮件下方栏中“更多”按钮的菜单。栏上已有的按钮不会在其中重复：它们的顺序在“打开的邮件 → 邮件下方的按钮”中调整。不适用于该邮件的操作会被跳过。</string>
 </resources>

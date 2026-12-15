@@ -4668,4 +4668,7 @@
     <string name="mailTipAwayUntil">{name} — нет на месте до {date} (по календарю)</string>
     <string name="barIsland">Панель островом</string>
     <string name="barIslandHint">Скруглённая, с полями по краям. Выключите — панель во всю ширину</string>
+    <string name="mailMorePdfPrint">PDF и печать</string>
+    <string name="peekButtonsMailMore">«Ещё» в открытом письме</string>
+    <string name="peekButtonsMailMoreIntro">Меню кнопки «Ещё» на панели под открытым письмом. Кнопок самой панели в нём нет: их порядок — в «Открытое письмо → Кнопки под письмом». Действие, которого у письма нет, пропускается.</string>
 </resources>

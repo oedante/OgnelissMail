@@ -4614,4 +4614,7 @@
     <string name="mailTipAwayUntil">{name}: afwezig tot {date} (volgens agenda)</string>
     <string name="barIsland">Zwevende balk</string>
     <string name="barIslandHint">Afgerond, met marges aan de randen. Uitschakelen voor een balk over de volle breedte</string>
+    <string name="mailMorePdfPrint">PDF en afdrukken</string>
+    <string name="peekButtonsMailMore">‘Meer’ in een geopend bericht</string>
+    <string name="peekButtonsMailMoreIntro">Het menu van de knop ‘Meer’ in de balk onder een geopend bericht. Knoppen die al op de balk staan, komen er niet in terug: hun volgorde wijzigt u bij ‘Geopende e-mail → Knoppen onder het bericht’. Een actie die niet bij het bericht past, wordt overgeslagen.</string>
 </resources>

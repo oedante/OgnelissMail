@@ -4639,4 +4639,7 @@
     <string name="mailTipAwayUntil">{name}: מחוץ למשרד עד {date} (לפי היומן)</string>
     <string name="barIsland">סרגל צף</string>
     <string name="barIslandHint">מעוגל, עם שוליים בקצוות. כבו לסרגל ברוחב מלא</string>
+    <string name="mailMorePdfPrint">PDF והדפסה</string>
+    <string name="peekButtonsMailMore">„עוד” בהודעה פתוחה</string>
+    <string name="peekButtonsMailMoreIntro">התפריט של הכפתור „עוד” בסרגל שמתחת להודעה פתוחה. כפתורי הסרגל עצמו לא חוזרים בו: את הסדר שלהם משנים ב„הודעה פתוחה ← כפתורים מתחת להודעה”. פעולה שלא מתאימה להודעה מדולגת.</string>
 </resources>

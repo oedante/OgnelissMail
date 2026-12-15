@@ -13,7 +13,7 @@ import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<ProviderContainer> _pump(WidgetTester t, Map<String, Object> prefs) async {
-  t.view.physicalSize = const Size(1080, 6000);
+  t.view.physicalSize = const Size(1080, 15000);
   t.view.devicePixelRatio = 2.5;
   addTearDown(t.view.reset);
   SharedPreferences.setMockInitialValues({'s_locale': 'ru', ...prefs});
@@ -83,11 +83,38 @@ void main() {
     expect(find.byKey(const ValueKey('peek_row_archive')), findsNothing);
   });
 
+  // 2.7.21, отзыв пользователя на форуме 15.12.2026: «Ещё» под открытым
+  // письмом — без кнопок панели и настраивается здесь же.
+  testWidgets('«Ещё» в открытом письме: переключатели без кнопок панели', (t) async {
+    final c = await _pump(t, {});
+    expect(find.text('«Ещё» в открытом письме'), findsOneWidget);
+    final group = find.byKey(const ValueKey('mail_more_group'));
+    expect(find.descendant(of: group, matching: find.byKey(const ValueKey('mail_more_pdf'))), findsOneWidget);
+    expect(find.descendant(of: group, matching: find.text('PDF и печать')), findsOneWidget);
+    expect(find.descendant(of: group, matching: find.byKey(const ValueKey('mail_more_control'))), findsOneWidget);
+    for (final bar in ['reply', 'replyAll', 'forward', 'later', 'delete']) {
+      expect(find.byKey(ValueKey('mail_more_$bar')), findsNothing, reason: bar);
+    }
+
+    await t.tap(find.descendant(of: find.byKey(const ValueKey('mail_more_share')), matching: find.byType(Switch)));
+    await t.pumpAndSettle();
+    expect(c.read(peekButtonsProvider).mailHidden, {MailMoreAction.share});
+    // Карточка ленты не тронута.
+    expect(c.read(peekButtonsProvider).hidden, isEmpty);
+    final sp = await SharedPreferences.getInstance();
+    expect(sp.getStringList(PeekButtonsNotifier.mailHiddenKey), ['share']);
+
+    await t.tap(find.byKey(const ValueKey('peek_reset')));
+    await t.pumpAndSettle();
+    expect(c.read(peekButtonsProvider).mailHidden, isEmpty);
+  });
+
   testWidgets('без «Контроля» — флаг в ряду, в «Ещё» — его срок', (t) async {
     final ru = AppLocalizations(const Locale('ru'));
     await _pump(t, {'s_mail_control': false});
     expect(find.byKey(const ValueKey('peek_row_control')), findsNothing);
     expect(find.byKey(const ValueKey('peek_more_control')), findsNothing);
+    expect(find.byKey(const ValueKey('mail_more_control')), findsNothing);
     expect(find.byKey(const ValueKey('peek_row_flag')), findsOneWidget);
     expect(
       find.descendant(of: find.byKey(const ValueKey('peek_more_flag')), matching: find.text(ru.tr('flagDueTitle'))),

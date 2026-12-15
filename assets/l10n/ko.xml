@@ -4587,4 +4587,7 @@
     <string name="mailTipAwayUntil">{name}: {date}까지 부재 중(일정 기준)</string>
     <string name="barIsland">플로팅 바</string>
     <string name="barIslandHint">모서리가 둥글고 가장자리에 여백이 있습니다. 끄면 전체 너비 바로 표시됩니다</string>
+    <string name="mailMorePdfPrint">PDF 및 인쇄</string>
+    <string name="peekButtonsMailMore">열린 메일의 \'더보기\'</string>
+    <string name="peekButtonsMailMoreIntro">열린 메일 아래 막대에 있는 \'더보기\' 버튼의 메뉴입니다. 막대에 이미 있는 버튼은 여기에 반복되지 않습니다. 순서는 \'열린 메일 → 메일 하단 버튼\'에서 바꿉니다. 메일에 해당하지 않는 동작은 건너뜁니다.</string>
 </resources>

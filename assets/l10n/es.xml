@@ -4614,4 +4614,7 @@
     <string name="mailTipAwayUntil">{name}: fuera de la oficina hasta {date} (según el calendario)</string>
     <string name="barIsland">Barra flotante</string>
     <string name="barIslandHint">Redondeada, con márgenes en los bordes. Desactívela para una barra de ancho completo</string>
+    <string name="mailMorePdfPrint">PDF e impresión</string>
+    <string name="peekButtonsMailMore">«Más» en un mensaje abierto</string>
+    <string name="peekButtonsMailMoreIntro">El menú del botón «Más» de la barra bajo un mensaje abierto. Los botones de la propia barra no se repiten en él: su orden se cambia en «Correo abierto → Botones bajo el mensaje». Si una acción no corresponde al mensaje, se omite.</string>
 </resources>

@@ -4614,4 +4614,7 @@
     <string name="mailTipAwayUntil">{name}: inte på kontoret till {date} (enligt kalendern)</string>
     <string name="barIsland">Flytande fält</string>
     <string name="barIslandHint">Rundat, med marginaler vid kanterna. Stäng av för ett fält i full bredd</string>
+    <string name="mailMorePdfPrint">PDF och utskrift</string>
+    <string name="peekButtonsMailMore">”Mer” i ett öppet meddelande</string>
+    <string name="peekButtonsMailMoreIntro">Menyn för knappen ”Mer” i fältet under ett öppet meddelande. Knappar som redan finns i fältet upprepas inte där: deras ordning ändrar du under ”Öppnat mejl → Knappar under meddelandet”. En åtgärd som inte passar meddelandet hoppas över.</string>
 </resources>

@@ -4608,4 +4608,7 @@
     <string name="mailTipAwayUntil">{name}: ofis dışında (takvime göre, bitiş: {date})</string>
     <string name="barIsland">Yüzen çubuk</string>
     <string name="barIslandHint">Yuvarlatılmış, kenarlarda boşluklu. Tam genişlikte çubuk için kapatın</string>
+    <string name="mailMorePdfPrint">PDF ve yazdırma</string>
+    <string name="peekButtonsMailMore">Açık iletide “Diğer”</string>
+    <string name="peekButtonsMailMoreIntro">Açık bir iletinin altındaki çubukta bulunan “Diğer” düğmesinin menüsü. Çubuğun kendi düğmeleri burada tekrarlanmaz: sıralarını “Açık e-posta → İletinin altındaki düğmeler” bölümünden değiştirirsiniz. İletiye uymayan işlem atlanır.</string>
 </resources>

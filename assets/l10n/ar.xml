@@ -4717,4 +4717,7 @@
     <string name="mailTipAwayUntil">{name}: خارج المكتب حتى {date} (حسب التقويم)</string>
     <string name="barIsland">شريط عائم</string>
     <string name="barIslandHint">مستدير مع هوامش عند الحواف. أوقفه ليصبح الشريط بعرض الشاشة</string>
+    <string name="mailMorePdfPrint">PDF وطباعة</string>
+    <string name="peekButtonsMailMore">«المزيد» في الرسالة المفتوحة</string>
+    <string name="peekButtonsMailMoreIntro">قائمة زر «المزيد» في الشريط أسفل الرسالة المفتوحة. لا تتكرر فيها أزرار الشريط نفسه: يُغيَّر ترتيبها في «الرسالة المفتوحة ← الأزرار أسفل الرسالة». يُتخطّى الإجراء الذي لا ينطبق على الرسالة.</string>
 </resources>

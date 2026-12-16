@@ -3207,7 +3207,7 @@
     <string name="mailBarLeftHand">Standard: Svar til venstre</string>
     <string name="mailBarCustom">Egen rekkefølge</string>
     <string name="mailBarDragHint">Ovenfra og ned her tilsvarer venstre mot høyre under en melding. Dra i håndtaket til høyre</string>
-    <string name="mailBarOrderHint">Svar er enklere å nå med tommelen, og Slett er tryggere unna systemets Tilbake-knapp, så du ikke sletter en melding ved et uhell.\n\nSom standard er Svar til venstre, som i de fleste e-postapper. For høyre hånd er knappene speilvendt: Svar til høyre. Du kan også ordne dem på din egen måte.\n\nNår det er skrevet tekst i feltet Svar…, blir knappene Svar og Svar til alle farget og sender den.</string>
+    <string name="mailBarOrderHint">Linjen har plass til opptil seks knapper, «Mer» medregnet. Knappen ⊖ flytter en handling til menyen «Mer», og «Legg til knapp» setter hvilken som helst handling fra menyen på linjen.\n\nSvar er enklere å nå med tommelen, og Slett er tryggere unna systemets Tilbake-knapp, så du ikke sletter en melding ved et uhell.\n\nSom standard er Svar til venstre, som i de fleste e-postapper. For høyre hånd er knappene speilvendt: Svar til høyre. Du kan også ordne dem på din egen måte.\n\nNår det er skrevet tekst i feltet Svar…, blir knappene Svar og Svar til alle farget og sender den.</string>
     <string name="confirmMailDelete">Spør før sletting</string>
     <string name="confirmMailDeleteDesc">Slett-knappen i en åpen melding</string>
     <string name="deleteMailAskTitle">Slette denne meldingen?</string>
@@ -4616,5 +4616,8 @@
     <string name="barIslandHint">Avrundet, med marg i kantene. Slå av for en linje i full bredde</string>
     <string name="mailMorePdfPrint">PDF og utskrift</string>
     <string name="peekButtonsMailMore">«Mer» i en åpen melding</string>
-    <string name="peekButtonsMailMoreIntro">Menyen for knappen «Mer» på linjen under en åpen melding. Knapper som allerede er på linjen, gjentas ikke: rekkefølgen deres endres under «Åpen e-post → Knapper under meldingen». En handling som ikke passer til meldingen, hoppes over.</string>
+    <string name="peekButtonsMailMoreIntro">Menyen for knappen «Mer» på linjen under en åpen melding. Knapper som er på linjen, gjentas ikke: hvilke knapper som er på linjen, og i hvilken rekkefølge, velges under «Åpen e-post → Knapper under meldingen». En handling som ikke passer til meldingen, hoppes over.</string>
+    <string name="mailBarFull">Allerede seks knapper – fjern én for å legge til en annen</string>
+    <string name="mailBarRemove">Fjern fra linjen</string>
+    <string name="mailBarCustomSet">Egne knapper</string>
 </resources>

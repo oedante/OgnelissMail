@@ -3207,7 +3207,7 @@
     <string name="mailBarLeftHand">Standard: Antworten links</string>
     <string name="mailBarCustom">Eigene Reihenfolge</string>
     <string name="mailBarDragHint">Von oben nach unten entspricht links nach rechts unter der Nachricht. Am Griff rechts ziehen</string>
-    <string name="mailBarOrderHint">Antworten liegt am besten unter dem Daumen, Löschen besser weit weg von der Systemtaste Zurück, damit keine Nachricht versehentlich gelöscht wird.\n\nStandardmäßig steht Antworten links, wie in den meisten Mail-Apps. Für die rechte Hand gespiegelt: Antworten rechts. Sie können sie auch selbst anordnen.\n\nIst im Feld „Antworten…“ Text eingegeben, werden Antworten und Allen antworten farbig und senden ihn.</string>
+    <string name="mailBarOrderHint">Die Leiste fasst bis zu sechs Schaltflächen, „Mehr“ eingeschlossen. Mit ⊖ wandert eine Aktion ins Menü „Mehr“, „Schaltfläche hinzufügen“ holt jede Aktion aus diesem Menü auf die Leiste.\n\nAntworten liegt am besten unter dem Daumen, Löschen besser weit weg von der Systemtaste Zurück, damit keine Nachricht versehentlich gelöscht wird.\n\nStandardmäßig steht Antworten links, wie in den meisten Mail-Apps. Für die rechte Hand gespiegelt: Antworten rechts. Sie können sie auch selbst anordnen.\n\nIst im Feld „Antworten…“ Text eingegeben, werden Antworten und Allen antworten farbig und senden ihn.</string>
     <string name="confirmMailDelete">Vor dem Löschen fragen</string>
     <string name="confirmMailDeleteDesc">Schaltfläche Löschen in einer geöffneten Nachricht</string>
     <string name="deleteMailAskTitle">Diese Nachricht löschen?</string>
@@ -4616,5 +4616,8 @@
     <string name="barIslandHint">Abgerundet, mit Rand an den Seiten. Ausschalten für eine Leiste über die volle Breite</string>
     <string name="mailMorePdfPrint">PDF und Drucken</string>
     <string name="peekButtonsMailMore">„Mehr“ in geöffneter Nachricht</string>
-    <string name="peekButtonsMailMoreIntro">Das Menü der Schaltfläche „Mehr“ in der Leiste unter einer geöffneten Nachricht. Schaltflächen der Leiste selbst erscheinen darin nicht: Ihre Reihenfolge ändern Sie unter „Geöffnete E-Mail → Schaltflächen unter der Nachricht“. Eine Aktion, die zur Nachricht nicht passt, wird übersprungen.</string>
+    <string name="peekButtonsMailMoreIntro">Das Menü der Schaltfläche „Mehr“ in der Leiste unter einer geöffneten Nachricht. Schaltflächen, die auf der Leiste liegen, erscheinen darin nicht: Welche auf der Leiste liegen und in welcher Reihenfolge, legen Sie fest unter „Geöffnete E-Mail → Schaltflächen unter der Nachricht“. Eine Aktion, die zur Nachricht nicht passt, wird übersprungen.</string>
+    <string name="mailBarFull">Schon sechs Schaltflächen – entfernen Sie eine, um eine andere hinzuzufügen</string>
+    <string name="mailBarRemove">Aus der Leiste entfernen</string>
+    <string name="mailBarCustomSet">Eigene Schaltflächen</string>
 </resources>

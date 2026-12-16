@@ -41,7 +41,9 @@ import '../../mail/providers/reading_pane.dart';
 import '../../../widgets/common/adaptive_layout.dart' show AdaptiveLayout, PanePosition;
 import '../../mail/providers/drawer_prefs.dart'
     show quickFiltersProvider, quickReplyBarProvider, mailSwipePagerProvider, mailBarOrderProvider,
-        MailBarOrderNotifier, MailBarAction, confirmMailDeleteProvider;
+        MailBarOrderNotifier, confirmMailDeleteProvider;
+import '../../mail/providers/peek_buttons.dart' show MailMoreAction, mailMoreGroups, mailMoreIcon, mailMoreLabel;
+import 'peek_buttons_screen.dart' show mailMoreAvailable;
 import '../../../core/theme/app_theme.dart' show AppColors;
 import '../../help/faq_screen.dart' show FaqButton;
 import '../../../l10n/app_localizations.dart';
@@ -89,10 +91,13 @@ class MailSettingsScreen extends ConsumerWidget {
     }
   }
 
-  String _barOrderLabel(List<MailBarAction> order, AppLocalizations l10n) {
+  String _barOrderLabel(List<MailMoreAction> order, AppLocalizations l10n) {
     if (MailBarOrderNotifier.same(order, MailBarOrderNotifier.leftHand)) return l10n.tr('mailBarLeftHand');
     if (MailBarOrderNotifier.same(order, MailBarOrderNotifier.rightHand)) return l10n.tr('mailBarRightHand');
-    return l10n.tr('mailBarCustom');
+    // Те же кнопки по-своему — «Свой порядок», другие — «Свои кнопки» (2.7.22).
+    final same = order.length == MailBarOrderNotifier.leftHand.length &&
+        order.toSet().containsAll(MailBarOrderNotifier.leftHand);
+    return l10n.tr(same ? 'mailBarCustom' : 'mailBarCustomSet');
   }
 
   String _startupLabel(StartupFolder f, AppLocalizations l10n) => switch (f) {
@@ -682,9 +687,11 @@ class _LinesPicker extends StatelessWidget {
   }
 }
 
-/// Порядок кнопок под письмом (1.7.3): «Под правую руку» (по умолчанию),
-/// «Под левую руку» или свой — перетаскиванием. Слева направо, как на
-/// экране письма.
+/// Кнопки под письмом (1.7.3 — порядок; 2.7.22 — набор, владелец
+/// 16.12.2026: «эти кнопки нельзя изменить, а только изменить порядок»):
+/// «Стандартно» (по умолчанию), «Под правую руку» или свои — перетаскиванием
+/// за ≡, «⊖» убирает кнопку в «Ещё», «Добавить кнопку» ставит на панель любое
+/// действие из «Ещё». Слева направо, как на экране письма; «Ещё» не убрать.
 Future<void> showMailBarOrderSheet(BuildContext context) => showAppSheet<void>(
       context: context,
       showDragHandle: true,
@@ -695,24 +702,6 @@ Future<void> showMailBarOrderSheet(BuildContext context) => showAppSheet<void>(
 class _MailBarOrderSheet extends ConsumerWidget {
   const _MailBarOrderSheet();
 
-  static IconData _icon(MailBarAction a) => switch (a) {
-        MailBarAction.reply => AppIcons.reply,
-        MailBarAction.replyAll => AppIcons.reply_all,
-        MailBarAction.forward => AppIcons.forward,
-        MailBarAction.later => AppIcons.watch_later,
-        MailBarAction.delete => AppIcons.delete,
-        MailBarAction.more => AppIcons.more_horiz,
-      };
-
-  static String _label(MailBarAction a, AppLocalizations l10n) => switch (a) {
-        MailBarAction.reply => l10n.tr('reply'),
-        MailBarAction.replyAll => l10n.tr('replyAll'),
-        MailBarAction.forward => l10n.tr('forward'),
-        MailBarAction.later => l10n.tr('later'),
-        MailBarAction.delete => l10n.delete,
-        MailBarAction.more => l10n.tr('more'),
-      };
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -721,9 +710,46 @@ class _MailBarOrderSheet extends ConsumerWidget {
     final notifier = ref.read(mailBarOrderProvider.notifier);
     final right = MailBarOrderNotifier.same(order, MailBarOrderNotifier.rightHand);
     final left = MailBarOrderNotifier.same(order, MailBarOrderNotifier.leftHand);
+    final full = order.length >= MailBarOrderNotifier.maxBar;
     // Группа: false — стандартно («Ответить» слева, по умолчанию), true — под
-    // правую руку, null — свой порядок.
+    // правую руку, null — свои кнопки.
     final bool? hand = right ? true : (left ? false : null);
+    final list = ReorderableListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      buildDefaultDragHandles: false,
+      itemCount: order.length,
+      // onReorderItem появился в Flutter 3.41; pubspec допускает 3.38.
+      // ignore: deprecated_member_use
+      onReorder: (from, to) => unawaited(notifier.move(from, to)),
+      itemBuilder: (ctx, i) {
+        final a = order[i];
+        return Material(
+          key: ValueKey(a),
+          type: MaterialType.transparency,
+          child: ListTile(
+            leading: Icon(mailMoreIcon(a)),
+            title: Text(mailMoreLabel(a, l10n)),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              if (a != MailMoreAction.more)
+                IconButton(
+                  key: ValueKey('mail_bar_remove_${a.name}'),
+                  tooltip: l10n.tr('mailBarRemove'),
+                  icon: Icon(AppIcons.do_not_disturb_on, color: AppColors.errorText(context)),
+                  onPressed: () => unawaited(notifier.remove(a)),
+                ),
+              ReorderableDragStartListener(
+                index: i,
+                child: const Padding(
+                  padding: EdgeInsets.all(Space.s),
+                  child: Icon(AppIcons.drag_handle),
+                ),
+              ),
+            ]),
+          ),
+        );
+      },
+    );
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
@@ -738,47 +764,35 @@ class _MailBarOrderSheet extends ConsumerWidget {
                 HelpButton(title: l10n.tr('mailBarOrder'), text: l10n.tr('mailBarOrderHint')),
               ]),
             ),
-            AppRadioTile<bool>(
-              value: false,
-              groupValue: hand,
-              title: Text(l10n.tr('mailBarLeftHand')),
-              onChanged: (_) => unawaited(notifier.set(MailBarOrderNotifier.leftHand)),
-            ),
-            AppRadioTile<bool>(
-              value: true,
-              groupValue: hand,
-              title: Text(l10n.tr('mailBarRightHand')),
-              onChanged: (_) => unawaited(notifier.set(MailBarOrderNotifier.rightHand)),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xs),
-              child: Text(l10n.tr('mailBarDragHint'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
-            ),
             Flexible(
-              child: ReorderableListView.builder(
-                shrinkWrap: true,
-                buildDefaultDragHandles: false,
-                itemCount: order.length,
-                // onReorderItem появился в Flutter 3.41; pubspec допускает 3.38.
-                // ignore: deprecated_member_use
-                onReorder: (from, to) => unawaited(notifier.move(from, to)),
-                itemBuilder: (ctx, i) {
-                  final a = order[i];
-                  return ListTile(
-                    key: ValueKey(a),
-                    leading: Icon(_icon(a)),
-                    title: Text(_label(a, l10n)),
-                    trailing: ReorderableDragStartListener(
-                      index: i,
-                      child: const Padding(
-                        padding: EdgeInsets.all(Space.s),
-                        child: Icon(AppIcons.drag_handle),
-                      ),
-                    ),
-                  );
-                },
-              ),
+              child: ListView(shrinkWrap: true, children: [
+                AppRadioTile<bool>(
+                  value: false,
+                  groupValue: hand,
+                  title: Text(l10n.tr('mailBarLeftHand')),
+                  onChanged: (_) => unawaited(notifier.set(MailBarOrderNotifier.leftHand)),
+                ),
+                AppRadioTile<bool>(
+                  value: true,
+                  groupValue: hand,
+                  title: Text(l10n.tr('mailBarRightHand')),
+                  onChanged: (_) => unawaited(notifier.set(MailBarOrderNotifier.rightHand)),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xs),
+                  child: Text(l10n.tr('mailBarDragHint'),
+                      style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
+                ),
+                list,
+                ListTile(
+                  key: const ValueKey('mail_bar_add'),
+                  enabled: !full,
+                  leading: const Icon(AppIcons.add),
+                  title: Text(l10n.tr('peekButtonsAdd')),
+                  subtitle: full ? Text(l10n.tr('mailBarFull')) : null,
+                  onTap: full ? null : () => unawaited(_pickAdd(context, ref, order)),
+                ),
+              ]),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.s),
@@ -791,6 +805,53 @@ class _MailBarOrderSheet extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// Шторка: какое действие поставить на панель — по группам, как в «Ещё»;
+  /// только то, что на этом устройстве бывает, и чего на панели ещё нет.
+  Future<void> _pickAdd(BuildContext context, WidgetRef ref, List<MailMoreAction> order) async {
+    final l10n = AppLocalizations.of(context);
+    final groups = <(String, List<MailMoreAction>)>[
+      for (final (title, items) in mailMoreGroups)
+        (title, [for (final a in items) if (!order.contains(a) && mailMoreAvailable(ref, a)) a]),
+    ];
+    final picked = await showAppSheet<MailMoreAction>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.8),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(
+              padding: const EdgeInsets.only(left: Space.l, right: Space.l, bottom: Space.s),
+              child: Text(l10n.tr('peekButtonsAdd'), style: Theme.of(ctx).textTheme.titleMedium),
+            ),
+            Flexible(
+              child: ListView(shrinkWrap: true, children: [
+                for (final (title, items) in groups)
+                  if (items.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xs),
+                      child: Text(l10n.tr(title),
+                          style: Theme.of(ctx).textTheme.labelMedium?.copyWith(color: AppColors.mutedText(ctx))),
+                    ),
+                    for (final a in items)
+                      ListTile(
+                        key: ValueKey('mail_bar_pick_${a.name}'),
+                        leading: Icon(mailMoreIcon(a)),
+                        title: Text(mailMoreLabel(a, l10n)),
+                        onTap: () => Navigator.of(ctx).pop(a),
+                      ),
+                  ],
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (picked == null) return;
+    await ref.read(mailBarOrderProvider.notifier).add(picked);
   }
 }
 

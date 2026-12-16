@@ -3207,7 +3207,7 @@
     <string name="mailBarLeftHand">Tavallinen: Vastaa vasemmalla</string>
     <string name="mailBarCustom">Oma järjestys</string>
     <string name="mailBarDragHint">Ylhäältä alas tässä vastaa vasemmalta oikealle viestin alla. Vedä oikealla olevasta kahvasta</string>
-    <string name="mailBarOrderHint">Vastaa on helpompi tavoittaa peukalolla, ja Poista on turvallisempi kaukana järjestelmän Takaisin-painikkeesta, jotta et poista viestiä vahingossa.\n\nOletuksena Vastaa on vasemmalla, kuten useimmissa sähköpostisovelluksissa. Oikealle kädelle painikkeet ovat peilikuvana: Vastaa oikealla. Voit myös järjestää ne omalla tavallasi.\n\nKun Vastaa…-kenttään kirjoitetaan tekstiä, Vastaa- ja Vastaa kaikille -painikkeet värjäytyvät ja lähettävät sen.</string>
+    <string name="mailBarOrderHint">Palkissa on enintään kuusi painiketta, ”Lisää” mukaan lukien. ⊖-painike siirtää toiminnon ”Lisää”-valikkoon, ja ”Lisää painike” tuo palkkiin minkä tahansa toiminnon siitä valikosta.\n\nVastaa on helpompi tavoittaa peukalolla, ja Poista on turvallisempi kaukana järjestelmän Takaisin-painikkeesta, jotta et poista viestiä vahingossa.\n\nOletuksena Vastaa on vasemmalla, kuten useimmissa sähköpostisovelluksissa. Oikealle kädelle painikkeet ovat peilikuvana: Vastaa oikealla. Voit myös järjestää ne omalla tavallasi.\n\nKun Vastaa…-kenttään kirjoitetaan tekstiä, Vastaa- ja Vastaa kaikille -painikkeet värjäytyvät ja lähettävät sen.</string>
     <string name="confirmMailDelete">Kysy ennen poistamista</string>
     <string name="confirmMailDeleteDesc">Poista-painike avoimessa viestissä</string>
     <string name="deleteMailAskTitle">Poistetaanko tämä viesti?</string>
@@ -4616,5 +4616,8 @@
     <string name="barIslandHint">Pyöristetty, reunoilla marginaalit. Poista käytöstä, niin palkki on koko levyinen</string>
     <string name="mailMorePdfPrint">PDF ja tulostus</string>
     <string name="peekButtonsMailMore">”Lisää” avatussa viestissä</string>
-    <string name="peekButtonsMailMoreIntro">Avatun viestin alla olevan palkin ”Lisää”-painikkeen valikko. Palkin omia painikkeita siinä ei toisteta: niiden järjestys muutetaan kohdassa ”Avattu viesti → Painikkeet viestin alla”. Viestiin sopimaton toiminto ohitetaan.</string>
+    <string name="peekButtonsMailMoreIntro">Avatun viestin alla olevan palkin ”Lisää”-painikkeen valikko. Palkissa olevia painikkeita siinä ei toisteta: palkin painikkeet ja niiden järjestys valitaan kohdassa ”Avattu viesti → Painikkeet viestin alla”. Viestiin sopimaton toiminto ohitetaan.</string>
+    <string name="mailBarFull">Painikkeita on jo kuusi – poista yksi lisätäksesi toisen</string>
+    <string name="mailBarRemove">Poista palkista</string>
+    <string name="mailBarCustomSet">Omat painikkeet</string>
 </resources>

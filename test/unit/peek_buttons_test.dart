@@ -129,21 +129,39 @@ void main() {
     List<String> labels(List<PeekGroup> g) => [for (final x in g) for (final a in x.items) a.label];
 
     test('кнопок панели нет; «PDF» и «Печать» — одна кнопка; группы — как были', () {
-      final g = mailMoreLayout(const {}, build, _l10n);
+      // 2.7.22: кнопки панели — любые; в «Ещё» не повторяются те, что на ней
+      // (сюда — набор панели по умолчанию). Самой «Ещё» в меню нет никогда.
+      final bar = {
+        MailMoreAction.reply, MailMoreAction.replyAll, MailMoreAction.forward,
+        MailMoreAction.later, MailMoreAction.delete,
+      };
+      final g = mailMoreLayout(bar, build, _l10n);
       final all = labels(g);
-      // Нет ни в перечне, ни в раскладке: «Ответить», «Ответить всем»,
-      // «Переслать», «Позже», «Удалить» — на самой панели.
+      for (final a in [...bar, MailMoreAction.more]) {
+        expect(all, isNot(contains(a.name)), reason: a.name);
+      }
       final names = {for (final a in MailMoreAction.values) a.name};
-      for (final bar in ['reply', 'replyAll', 'forward', 'later', 'delete', 'print', 'saveAsPdf']) {
-        expect(names, isNot(contains(bar)), reason: bar);
+      for (final gone in ['print', 'saveAsPdf']) {
+        expect(names, isNot(contains(gone)), reason: gone);
       }
       expect(all.where((n) => n == 'pdf'), hasLength(1));
       expect(all.toSet(), hasLength(all.length), reason: 'повторы');
-      expect(all, hasLength(MailMoreAction.values.length));
+      expect(all, hasLength(MailMoreAction.values.length - bar.length - 1));
       expect([for (final x in g) x.title], [
         _l10n.tr('actionsRespond'), _l10n.tr('actionsOrganize'), _l10n.tr('actionsCreate'),
         _l10n.tr('actionsSave'), _l10n.tr('actionsMore'),
       ]);
+    });
+
+    test('убранная с панели кнопка — в «Ещё» на своём месте', () {
+      // На панели: «Ответить», «Архив», «Ещё».
+      final g = mailMoreLayout({MailMoreAction.reply, MailMoreAction.archive}, build, _l10n);
+      final respond = [for (final a in g.first.items) a.label];
+      expect(respond.take(2).toList(), ['replyAll', 'forward']);
+      final organize = [for (final a in g[1].items) a.label];
+      expect(organize.first, 'later');
+      expect(organize.last, 'delete');
+      expect(organize, isNot(contains('archive')));
     });
 
     test('скрытое и то, чего у письма нет, пропускается; пустая группа — тоже', () {
@@ -163,7 +181,11 @@ void main() {
     test('у каждого действия — значок, подпись и группа', () {
       final inGroups = [for (final (_, items) in mailMoreGroups) ...items];
       expect(inGroups.toSet(), hasLength(inGroups.length));
+      // «Ещё» — только кнопка панели, в самом меню её нет.
+      expect(inGroups, isNot(contains(MailMoreAction.more)));
       for (final a in MailMoreAction.values) {
+        expect(mailMoreIcon(a), isNotNull);
+        if (a == MailMoreAction.more) continue;
         expect(inGroups, contains(a), reason: a.name);
         final label = mailMoreLabel(a, _l10n).trim();
         expect(label, isNotEmpty, reason: a.name);
@@ -233,7 +255,7 @@ void main() {
 
     test('«Ещё» открытого письма: скрыть, сохранить, вернуть как было', () async {
       final c = await make({
-        PeekButtonsNotifier.mailHiddenKey: ['share', 'нет такого', 'reply'],
+        PeekButtonsNotifier.mailHiddenKey: ['share', 'нет такого', 'print'],
       });
       expect(c.read(peekButtonsProvider).mailHidden, {MailMoreAction.share});
       expect(c.read(peekButtonsProvider).isDefault, isFalse);

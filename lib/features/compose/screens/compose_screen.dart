@@ -78,6 +78,8 @@ import '../../../services/mail/paste_cleaner.dart';
 import '../../../widgets/common/shared_mailbox_badge.dart';
 import '../../../widgets/common/dlp_warning_dialog.dart';
 import '../../mail/providers/mail_open_cache.dart' show mailOpenCacheProvider;
+import '../../mail/providers/drawer_prefs.dart' show barIslandProvider;
+import '../../../widgets/navigation/app_bottom_bar.dart' show BarIsland;
 import '../../mail/providers/mail_providers.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../providers/attachment_limit_provider.dart';
@@ -2754,21 +2756,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           // клавиатурой — её и не было видно, пока набираешь «@…»).
           if (_mentionQuery != null) _mentionStrip(l10n),
 
-          // Нижняя панель
-          Container(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              // Плоская панель с тонкой линией сверху (1.8.0, «воздушный»
-              // вид); тень — в высококонтрастной теме.
-              border: OgnelissLook.of(context).outlined
-                  ? null
-                  : Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
-              boxShadow: OgnelissLook.of(context).outlined
-                  ? [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 4, offset: const Offset(0, -1))]
-                  : null,
-            ),
-            padding: const EdgeInsets.fromLTRB(Space.xs, Space.xs, Space.s, Space.xs),
-            child: Row(
+          // Нижняя панель: островом или во всю ширину (2.7.22).
+          _bottomPanel(
+            context,
+            Row(
               children: [
                 // Инструменты прокручиваются, если не помещаются (узкий
                 // экран, крупный шрифт), — «Отправить» всегда на месте справа.
@@ -2829,6 +2820,35 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         ],
       ),
     ))));
+  }
+
+  /// Нижняя панель письма. На телефоне по выключателю «Панель островом» —
+  /// островом, как под открытым письмом (2.7.22, владелец 16.12.2026: «В
+  /// новом письме старая нижняя панель»): почти плотным, редактор — WebView,
+  /// его не размыть. Иначе (выключатель, планшет, компьютер, низкий экран) —
+  /// во всю ширину, как раньше.
+  Widget _bottomPanel(BuildContext context, Widget row) {
+    const pad = EdgeInsets.fromLTRB(Space.xs, Space.xs, Space.s, Space.xs);
+    if (ref.watch(barIslandProvider) &&
+        MediaQuery.sizeOf(context).shortestSide < 600 &&
+        !Breakpoints.low(context)) {
+      return BarIsland(overWeb: true, child: Padding(padding: pad, child: row));
+    }
+    final theme = Theme.of(context);
+    final outlined = OgnelissLook.of(context).outlined;
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        // Плоская панель с тонкой линией сверху (1.8.0, «воздушный»
+        // вид); тень — в высококонтрастной теме.
+        border: outlined ? null : Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
+        boxShadow: outlined
+            ? [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 4, offset: const Offset(0, -1))]
+            : null,
+      ),
+      padding: pad,
+      child: row,
+    );
   }
 
   /// «Отправить»: на широком экране — с подписью, на узком — значок.

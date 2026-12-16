@@ -109,6 +109,20 @@ void main() {
     expect(c.read(peekButtonsProvider).mailHidden, isEmpty);
   });
 
+  // 2.7.22 (владелец 16.12.2026): набор панели под письмом — свой; в списке
+  // «Ещё» — то, чего на панели нет.
+  testWidgets('«Ещё» в открытом письме: убранное с панели — здесь, поставленное — нет', (t) async {
+    await _pump(t, {'mail_bar_order': ['reply', 'archive', 'more']});
+    final group = find.byKey(const ValueKey('mail_more_group'));
+    for (final back in ['replyAll', 'forward', 'later', 'delete']) {
+      expect(find.descendant(of: group, matching: find.byKey(ValueKey('mail_more_$back'))), findsOneWidget,
+          reason: back);
+    }
+    for (final bar in ['reply', 'archive', 'more']) {
+      expect(find.byKey(ValueKey('mail_more_$bar')), findsNothing, reason: bar);
+    }
+  });
+
   testWidgets('без «Контроля» — флаг в ряду, в «Ещё» — его срок', (t) async {
     final ru = AppLocalizations(const Locale('ru'));
     await _pump(t, {'s_mail_control': false});

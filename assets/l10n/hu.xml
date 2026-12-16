@@ -3201,7 +3201,7 @@
     <string name="mailBarLeftHand">Szokásos: a Válasz balra</string>
     <string name="mailBarCustom">Egyéni sorrend</string>
     <string name="mailBarDragHint">Itt fentről lefelé haladva az üzenet alatt balról jobbra következik. Húzd a jobb oldali fogantyúnál fogva</string>
-    <string name="mailBarOrderHint">A Válasz kényelmesebben elérhető a hüvelykujjal, a Törlés pedig biztonságosabb a rendszer Vissza gombjától távol, hogy ne töröld az üzenetet véletlenül.\n\nAlapértelmezés szerint a Válasz balra van, mint a legtöbb levelezőalkalmazásban. Jobb kézhez tükrözve jelennek meg: a Válasz jobbra. Saját kedved szerint is elrendezheted őket.\n\nHa a Válasz… mezőbe szöveg van írva, a Válasz és a Válasz mindenkinek gombok színesek lesznek, és elküldik azt.</string>
+    <string name="mailBarOrderHint">A sávon legfeljebb hat gomb fér el, a „Továbbiak” gombbal együtt. A ⊖ gomb a „Továbbiak” menübe teszi a műveletet, a „Gomb hozzáadása” pedig bármelyik műveletet a sávra helyezi ebből a menüből.\n\nA Válasz kényelmesebben elérhető a hüvelykujjal, a Törlés pedig biztonságosabb a rendszer Vissza gombjától távol, hogy ne töröld az üzenetet véletlenül.\n\nAlapértelmezés szerint a Válasz balra van, mint a legtöbb levelezőalkalmazásban. Jobb kézhez tükrözve jelennek meg: a Válasz jobbra. Saját kedved szerint is elrendezheted őket.\n\nHa a Válasz… mezőbe szöveg van írva, a Válasz és a Válasz mindenkinek gombok színesek lesznek, és elküldik azt.</string>
     <string name="confirmMailDelete">Rákérdezés törlés előtt</string>
     <string name="confirmMailDeleteDesc">A Törlés gomb a megnyitott üzenetben</string>
     <string name="deleteMailAskTitle">Törli ezt az üzenetet?</string>
@@ -4610,5 +4610,8 @@
     <string name="barIslandHint">Lekerekített, a széleken margóval. Kapcsolja ki a teljes szélességű sávhoz</string>
     <string name="mailMorePdfPrint">PDF és nyomtatás</string>
     <string name="peekButtonsMailMore">„Továbbiak” a megnyitott üzenetben</string>
-    <string name="peekButtonsMailMoreIntro">A megnyitott üzenet alatti sáv „Továbbiak” gombjának menüje. A sáv saját gombjai nem ismétlődnek benne: sorrendjüket a „Megnyitott levél → Gombok az üzenet alatt” részben módosíthatja. Az üzenetre nem vonatkozó művelet kimarad.</string>
+    <string name="peekButtonsMailMoreIntro">A megnyitott üzenet alatti sáv „Továbbiak” gombjának menüje. A sávon lévő gombok nem ismétlődnek benne: hogy mely gombok legyenek a sávon és milyen sorrendben, azt a „Megnyitott levél → Gombok az üzenet alatt” részben módosíthatja. Az üzenetre nem vonatkozó művelet kimarad.</string>
+    <string name="mailBarFull">Már hat gomb van — vegyen ki egyet, hogy másikat adhasson hozzá</string>
+    <string name="mailBarRemove">Eltávolítás a sávról</string>
+    <string name="mailBarCustomSet">Saját gombok</string>
 </resources>

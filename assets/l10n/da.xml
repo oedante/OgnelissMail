@@ -3207,7 +3207,7 @@
     <string name="mailBarLeftHand">Standard: Svar til venstre</string>
     <string name="mailBarCustom">Egen rækkefølge</string>
     <string name="mailBarDragHint">Oppefra og ned her svarer til fra venstre mod højre under en mail. Træk i håndtaget til højre</string>
-    <string name="mailBarOrderHint">Svar er nemmere at nå med tommelfingeren, og Slet er mere sikker væk fra systemets Tilbage-knap, så du ikke sletter en mail ved en fejl.\n\nSom standard er Svar til venstre, som i de fleste mailapps. Til højre hånd er knapperne spejlvendt: Svar til højre. Du kan også arrangere dem på din egen måde.\n\nNår der er skrevet tekst i feltet Svar…, bliver knapperne Svar og Svar til alle farvede og sender den.</string>
+    <string name="mailBarOrderHint">Bjælken har plads til op til seks knapper, »Mere« medregnet. Knappen ⊖ flytter en handling til menuen »Mere«, og »Tilføj knap« sætter enhver handling fra menuen på bjælken.\n\nSvar er nemmere at nå med tommelfingeren, og Slet er mere sikker væk fra systemets Tilbage-knap, så du ikke sletter en mail ved en fejl.\n\nSom standard er Svar til venstre, som i de fleste mailapps. Til højre hånd er knapperne spejlvendt: Svar til højre. Du kan også arrangere dem på din egen måde.\n\nNår der er skrevet tekst i feltet Svar…, bliver knapperne Svar og Svar til alle farvede og sender den.</string>
     <string name="confirmMailDelete">Spørg før sletning</string>
     <string name="confirmMailDeleteDesc">Knappen Slet i en åben mail</string>
     <string name="deleteMailAskTitle">Slet denne mail?</string>
@@ -4616,5 +4616,8 @@
     <string name="barIslandHint">Afrundet, med margen i kanterne. Slå fra for en bjælke i fuld bredde</string>
     <string name="mailMorePdfPrint">PDF og udskrivning</string>
     <string name="peekButtonsMailMore">»Mere« i en åben besked</string>
-    <string name="peekButtonsMailMoreIntro">Menuen for knappen »Mere« på bjælken under en åben besked. Knapper, der allerede er på bjælken, gentages ikke: deres rækkefølge ændres under »Åben e-mail → Knapper under mailen«. En handling, der ikke passer til beskeden, springes over.</string>
+    <string name="peekButtonsMailMoreIntro">Menuen for knappen »Mere« på bjælken under en åben besked. Knapper, der er på bjælken, gentages ikke: hvilke knapper der er på bjælken, og i hvilken rækkefølge, vælges under »Åben e-mail → Knapper under mailen«. En handling, der ikke passer til beskeden, springes over.</string>
+    <string name="mailBarFull">Allerede seks knapper – fjern én for at tilføje en anden</string>
+    <string name="mailBarRemove">Fjern fra bjælken</string>
+    <string name="mailBarCustomSet">Egne knapper</string>
 </resources>

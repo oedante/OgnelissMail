@@ -3245,7 +3245,7 @@
     <string name="mailBarLeftHand">Standardowo: Odpowiedz po lewej</string>
     <string name="mailBarCustom">Własna kolejność</string>
     <string name="mailBarDragHint">Od góry do dołu tutaj to od lewej do prawej pod wiadomością. Przeciągaj za uchwyt po prawej</string>
-    <string name="mailBarOrderHint">Odpowiedz wygodniej mieć pod kciukiem, a Usuń bezpieczniej trzymać z dala od systemowego przycisku Wstecz, żeby nie usunąć wiadomości przez pomyłkę.\n\nDomyślnie Odpowiedz jest po lewej, jak w większości aplikacji pocztowych. Dla prawej ręki przyciski są odbite lustrzanie: Odpowiedz po prawej. Możesz też ułożyć je po swojemu.\n\nGdy w polu Odpowiedz… wpisano tekst, przyciski Odpowiedz i Odpowiedz wszystkim zmieniają kolor i wysyłają go.</string>
+    <string name="mailBarOrderHint">Na pasku mieści się do sześciu przycisków razem z „Więcej”. Przycisk ⊖ przenosi działanie do menu „Więcej”, a „Dodaj przycisk” umieszcza na pasku dowolne działanie z tego menu.\n\nOdpowiedz wygodniej mieć pod kciukiem, a Usuń bezpieczniej trzymać z dala od systemowego przycisku Wstecz, żeby nie usunąć wiadomości przez pomyłkę.\n\nDomyślnie Odpowiedz jest po lewej, jak w większości aplikacji pocztowych. Dla prawej ręki przyciski są odbite lustrzanie: Odpowiedz po prawej. Możesz też ułożyć je po swojemu.\n\nGdy w polu Odpowiedz… wpisano tekst, przyciski Odpowiedz i Odpowiedz wszystkim zmieniają kolor i wysyłają go.</string>
     <string name="confirmMailDelete">Pytaj przed usunięciem</string>
     <string name="confirmMailDeleteDesc">Przycisk Usuń w otwartej wiadomości</string>
     <string name="deleteMailAskTitle">Usunąć tę wiadomość?</string>
@@ -4670,5 +4670,8 @@
     <string name="barIslandHint">Zaokrąglony, z marginesami po bokach. Wyłącz, aby pasek miał pełną szerokość</string>
     <string name="mailMorePdfPrint">PDF i drukowanie</string>
     <string name="peekButtonsMailMore">„Więcej” w otwartej wiadomości</string>
-    <string name="peekButtonsMailMoreIntro">Menu przycisku „Więcej” na pasku pod otwartą wiadomością. Przyciski samego paska się w nim nie powtarzają: ich kolejność zmienisz w „Otwarta wiadomość → Przyciski pod wiadomością”. Działanie, które nie pasuje do wiadomości, jest pomijane.</string>
+    <string name="peekButtonsMailMoreIntro">Menu przycisku „Więcej” na pasku pod otwartą wiadomością. Przyciski, które są na pasku, się w nim nie powtarzają: które przyciski są na pasku i w jakiej kolejności, wybierzesz w „Otwarta wiadomość → Przyciski pod wiadomością”. Działanie, które nie pasuje do wiadomości, jest pomijane.</string>
+    <string name="mailBarFull">Jest już sześć przycisków — usuń jeden, aby dodać inny</string>
+    <string name="mailBarRemove">Usuń z paska</string>
+    <string name="mailBarCustomSet">Własne przyciski</string>
 </resources>

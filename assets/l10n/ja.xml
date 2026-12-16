@@ -3188,7 +3188,7 @@
     <string name="mailBarLeftHand">標準：「返信」を左側に</string>
     <string name="mailBarCustom">カスタム順序</string>
     <string name="mailBarDragHint">ここでの上から下の順が、メール下部での左から右の順になります。右側のハンドルをドラッグしてください</string>
-    <string name="mailBarOrderHint">「返信」は親指の下にあると押しやすく、「削除」はシステムの「戻る」ボタンから離れていると、誤ってメールを削除しにくくなります。\n\n既定では、多くのメールアプリと同じく「返信」が左側に並びます。右手向けでは左右が逆になり、「返信」が右側に来ます。好みの順に並べ替えることもできます。\n\n「返信…」欄に文字を入力すると、「返信」と「全員に返信」ボタンの色が変わり、入力した内容が送信されます。</string>
+    <string name="mailBarOrderHint">バーには「その他」を含めて最大6個のボタンを置けます。⊖ボタンで操作を「その他」メニューに移し、「ボタンを追加」でそのメニューの任意の操作をバーに置けます。\n\n「返信」は親指の下にあると押しやすく、「削除」はシステムの「戻る」ボタンから離れていると、誤ってメールを削除しにくくなります。\n\n既定では、多くのメールアプリと同じく「返信」が左側に並びます。右手向けでは左右が逆になり、「返信」が右側に来ます。好みの順に並べ替えることもできます。\n\n「返信…」欄に文字を入力すると、「返信」と「全員に返信」ボタンの色が変わり、入力した内容が送信されます。</string>
     <string name="confirmMailDelete">削除前に確認</string>
     <string name="confirmMailDeleteDesc">開いているメールの「削除」ボタン</string>
     <string name="deleteMailAskTitle">このメールを削除しますか？</string>
@@ -4589,5 +4589,8 @@
     <string name="barIslandHint">角が丸く、端に余白があります。オフにすると画面幅いっぱいのバーになります</string>
     <string name="mailMorePdfPrint">PDF と印刷</string>
     <string name="peekButtonsMailMore">開いたメールの「その他」</string>
-    <string name="peekButtonsMailMoreIntro">開いたメールの下にあるバーの「その他」ボタンのメニューです。バー自体のボタンはここに重複しません。その順序は「開いたメール → メール下部のボタン」で変更します。メールに当てはまらない操作は表示されません。</string>
+    <string name="peekButtonsMailMoreIntro">開いたメールの下にあるバーの「その他」ボタンのメニューです。バーにあるボタンはここに重複しません。バーに置くボタンとその順序は「開いたメール → メール下部のボタン」で変更します。メールに当てはまらない操作は表示されません。</string>
+    <string name="mailBarFull">ボタンはすでに6個です。別のボタンを追加するには1つ外してください</string>
+    <string name="mailBarRemove">バーから外す</string>
+    <string name="mailBarCustomSet">カスタムボタン</string>
 </resources>

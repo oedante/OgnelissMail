@@ -3226,7 +3226,7 @@
     <string name="mailBarLeftHand">Standard: Răspunde în stânga</string>
     <string name="mailBarCustom">Ordine personalizată</string>
     <string name="mailBarDragHint">Aici, de sus în jos înseamnă de la stânga la dreapta sub mesaj. Trage de mâner, în dreapta</string>
-    <string name="mailBarOrderHint">Răspunde este mai la îndemână sub degetul mare, iar Șterge este mai sigur departe de butonul Înapoi al sistemului, ca să nu ștergi un mesaj din greșeală.\n\nImplicit, Răspunde este în stânga, ca în majoritatea aplicațiilor de e-mail. Pentru mâna dreaptă, butoanele sunt oglindite: Răspunde în dreapta. Le poți aranja și cum vrei tu.\n\nCând în câmpul Răspunde… este introdus text, butoanele Răspunde și Răspunde tuturor se colorează și îl trimit.</string>
+    <string name="mailBarOrderHint">Pe bară încap până la șase butoane, inclusiv „Mai multe”. Butonul ⊖ mută o acțiune în meniul „Mai multe”, iar „Adăugați un buton” pune pe bară orice acțiune din acest meniu.\n\nRăspunde este mai la îndemână sub degetul mare, iar Șterge este mai sigur departe de butonul Înapoi al sistemului, ca să nu ștergi un mesaj din greșeală.\n\nImplicit, Răspunde este în stânga, ca în majoritatea aplicațiilor de e-mail. Pentru mâna dreaptă, butoanele sunt oglindite: Răspunde în dreapta. Le poți aranja și cum vrei tu.\n\nCând în câmpul Răspunde… este introdus text, butoanele Răspunde și Răspunde tuturor se colorează și îl trimit.</string>
     <string name="confirmMailDelete">Întreabă înainte de ștergere</string>
     <string name="confirmMailDeleteDesc">Butonul Șterge dintr-un mesaj deschis</string>
     <string name="deleteMailAskTitle">Ștergi acest mesaj?</string>
@@ -4643,5 +4643,8 @@
     <string name="barIslandHint">Rotunjită, cu margini la capete. Dezactivați pentru o bară pe toată lățimea</string>
     <string name="mailMorePdfPrint">PDF și imprimare</string>
     <string name="peekButtonsMailMore">„Mai multe” în mesajul deschis</string>
-    <string name="peekButtonsMailMoreIntro">Meniul butonului „Mai multe” de pe bara de sub un mesaj deschis. Butoanele barei nu se repetă în el: ordinea lor se schimbă în „E-mail deschis → Butoane sub mesaj”. O acțiune care nu se potrivește mesajului este omisă.</string>
+    <string name="peekButtonsMailMoreIntro">Meniul butonului „Mai multe” de pe bara de sub un mesaj deschis. Butoanele aflate pe bară nu se repetă în el: ce butoane sunt pe bară și în ce ordine se alege în „E-mail deschis → Butoane sub mesaj”. O acțiune care nu se potrivește mesajului este omisă.</string>
+    <string name="mailBarFull">Sunt deja șase butoane — eliminați unul ca să adăugați altul</string>
+    <string name="mailBarRemove">Elimină de pe bară</string>
+    <string name="mailBarCustomSet">Butoane proprii</string>
 </resources>

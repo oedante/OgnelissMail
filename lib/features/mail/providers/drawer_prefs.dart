@@ -9,6 +9,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/providers/shared_prefs_provider.dart';
+import 'peek_buttons.dart' show MailMoreAction;
 
 /// Быстрые разделы «Избранного». Порядок — как в меню.
 /// fileHub — «Файловый хаб» (все вложения): по умолчанию виден.
@@ -402,58 +403,73 @@ class MailSwipePagerNotifier extends Notifier<bool> {
 
 final mailSwipePagerProvider = NotifierProvider<MailSwipePagerNotifier, bool>(MailSwipePagerNotifier.new);
 
-/// Кнопки нижней панели письма (1.7.3). Черновику к ним добавляется
-/// «Изменить» рядом с «Ответить».
-enum MailBarAction { reply, replyAll, forward, later, delete, more }
-
-/// Порядок кнопок под письмом (1.7.3, просьба тестировщиков 25.10.2026).
+/// Кнопки под открытым письмом (1.7.3; просьба тестировщиков 25.10.2026 —
+/// порядок; владелец 16.12.2026 — набор: «эти кнопки нельзя изменить, а
+/// только изменить порядок»). Действия — [MailMoreAction]: любое из «Ещё»
+/// можно поставить на панель, любую кнопку, кроме самой «Ещё», — убрать (она
+/// уходит в «Ещё»). На панели — до [maxBar] кнопок вместе с «Ещё»: шире
+/// телефон их не вмещает. Черновику к ним добавляется «Изменить» рядом с
+/// «Ответить».
+///
 /// По умолчанию с 2.6.9 (решение владельца 22.11.2026) — стандартно, как в
 /// большинстве почтовых программ: слева направо «Ответить», «Ответить всем»,
 /// «Переслать», «Позже», «Удалить», «Ещё». Под правую руку — зеркально:
 /// «Ответить» под большим пальцем, «Удалить» подальше от системной «Назад».
-/// Можно расставить и по-своему. Сохранённый выбор не трогается.
-class MailBarOrderNotifier extends Notifier<List<MailBarAction>> {
+/// Сохранённый выбор не трогается: имена прежних кнопок те же.
+class MailBarOrderNotifier extends Notifier<List<MailMoreAction>> {
   static const _k = 'mail_bar_order';
+
+  /// Кнопок на панели вместе с «Ещё».
+  static const maxBar = 6;
 
   /// Под правую руку: «Ответить» — справа (по умолчанию в 1.7.3–2.6.8).
   static const rightHand = [
-    MailBarAction.more,
-    MailBarAction.delete,
-    MailBarAction.later,
-    MailBarAction.forward,
-    MailBarAction.replyAll,
-    MailBarAction.reply,
+    MailMoreAction.more,
+    MailMoreAction.delete,
+    MailMoreAction.later,
+    MailMoreAction.forward,
+    MailMoreAction.replyAll,
+    MailMoreAction.reply,
   ];
 
   /// Стандартно (по умолчанию): «Ответить» — слева.
   static const leftHand = [
-    MailBarAction.reply,
-    MailBarAction.replyAll,
-    MailBarAction.forward,
-    MailBarAction.later,
-    MailBarAction.delete,
-    MailBarAction.more,
+    MailMoreAction.reply,
+    MailMoreAction.replyAll,
+    MailMoreAction.forward,
+    MailMoreAction.later,
+    MailMoreAction.delete,
+    MailMoreAction.more,
   ];
 
   @override
-  List<MailBarAction> build() {
+  List<MailMoreAction> build() {
     final raw = ref.read(sharedPrefsProvider).getStringList(_k);
     if (raw == null) return leftHand;
-    final out = <MailBarAction>[
+    return clean([
       for (final name in raw)
-        for (final v in MailBarAction.values)
+        for (final v in MailMoreAction.values)
           if (v.name == name) v,
-    ];
-    // Сохранённый список без какой-то кнопки (появилась позже) — она в конец.
-    for (final v in MailBarAction.values) {
-      if (!out.contains(v)) out.add(v);
-    }
-    return out.toSet().toList();
+    ]);
   }
 
-  Future<void> set(List<MailBarAction> order) async {
-    state = List.unmodifiable(order);
-    await ref.read(sharedPrefsProvider).setStringList(_k, [for (final v in order) v.name]);
+  /// Без повторов, не больше [maxBar], «Ещё» — всегда (нет — в конец: без
+  /// неё до остальных действий не добраться).
+  static List<MailMoreAction> clean(List<MailMoreAction> list) {
+    final out = <MailMoreAction>[];
+    for (final a in list) {
+      if (!out.contains(a)) out.add(a);
+    }
+    if (!out.contains(MailMoreAction.more)) out.add(MailMoreAction.more);
+    while (out.length > maxBar) {
+      out.removeAt(out.lastIndexWhere((a) => a != MailMoreAction.more));
+    }
+    return List.unmodifiable(out);
+  }
+
+  Future<void> set(List<MailMoreAction> order) async {
+    state = clean(order);
+    await ref.read(sharedPrefsProvider).setStringList(_k, [for (final v in state) v.name]);
   }
 
   /// Переставить кнопку (ReorderableListView: [to] — до удаления [from]).
@@ -465,7 +481,24 @@ class MailBarOrderNotifier extends Notifier<List<MailBarAction>> {
     await set(list);
   }
 
-  static bool same(List<MailBarAction> a, List<MailBarAction> b) {
+  /// Кнопку — на панель, перед «Ещё» (панель полна — ничего).
+  Future<void> add(MailMoreAction a) async {
+    if (state.contains(a) || state.length >= maxBar) return;
+    final list = [...state];
+    final at = list.indexOf(MailMoreAction.more);
+    // «Ещё» справа — новая кнопка перед ней; «Ещё» слева (под правую руку)
+    // — после неё.
+    list.insert(at == list.length - 1 ? at : at + 1, a);
+    await set(list);
+  }
+
+  /// Кнопку — с панели в «Ещё»; саму «Ещё» не убрать.
+  Future<void> remove(MailMoreAction a) async {
+    if (a == MailMoreAction.more) return;
+    await set([for (final x in state) if (x != a) x]);
+  }
+
+  static bool same(List<MailMoreAction> a, List<MailMoreAction> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
       if (a[i] != b[i]) return false;
@@ -475,7 +508,7 @@ class MailBarOrderNotifier extends Notifier<List<MailBarAction>> {
 }
 
 final mailBarOrderProvider =
-    NotifierProvider<MailBarOrderNotifier, List<MailBarAction>>(MailBarOrderNotifier.new);
+    NotifierProvider<MailBarOrderNotifier, List<MailMoreAction>>(MailBarOrderNotifier.new);
 
 /// Спрашивать перед удалением письма кнопкой «Удалить» в письме (1.7.3):
 /// по умолчанию — да (письма удаляли случайно; «Вернуть» над лентой

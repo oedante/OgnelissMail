@@ -3188,7 +3188,7 @@
     <string name="mailBarLeftHand">기본: 답장이 왼쪽에</string>
     <string name="mailBarCustom">사용자 지정 순서</string>
     <string name="mailBarDragHint">여기서의 위에서 아래 순서가 메일 하단에서는 왼쪽에서 오른쪽 순서가 돼요. 오른쪽 핸들을 드래그하세요</string>
-    <string name="mailBarOrderHint">답장은 엄지손가락 아래에 있을 때 누르기 편하고, 삭제는 시스템 뒤로 가기 버튼에서 떨어져 있어야 실수로 메일을 삭제하지 않아 안전해요.\n\n기본적으로 대부분의 메일 앱처럼 답장이 왼쪽에 있어요. 오른손용은 좌우가 반대라 답장이 오른쪽에 있어요. 원하는 대로 직접 배치할 수도 있어요.\n\n답장… 입력란에 글을 입력하면 답장과 전체 답장 버튼의 색이 바뀌고, 누르면 바로 전송돼요.</string>
+    <string name="mailBarOrderHint">막대에는 \'더보기\'를 포함해 최대 6개의 버튼이 들어갑니다. ⊖ 버튼은 동작을 \'더보기\' 메뉴로 옮기고, \'버튼 추가\'는 그 메뉴의 어떤 동작이든 막대에 놓습니다.\n\n답장은 엄지손가락 아래에 있을 때 누르기 편하고, 삭제는 시스템 뒤로 가기 버튼에서 떨어져 있어야 실수로 메일을 삭제하지 않아 안전해요.\n\n기본적으로 대부분의 메일 앱처럼 답장이 왼쪽에 있어요. 오른손용은 좌우가 반대라 답장이 오른쪽에 있어요. 원하는 대로 직접 배치할 수도 있어요.\n\n답장… 입력란에 글을 입력하면 답장과 전체 답장 버튼의 색이 바뀌고, 누르면 바로 전송돼요.</string>
     <string name="confirmMailDelete">삭제 전 확인</string>
     <string name="confirmMailDeleteDesc">열어 본 메일의 삭제 버튼</string>
     <string name="deleteMailAskTitle">이 메일을 삭제할까요?</string>
@@ -4589,5 +4589,8 @@
     <string name="barIslandHint">모서리가 둥글고 가장자리에 여백이 있습니다. 끄면 전체 너비 바로 표시됩니다</string>
     <string name="mailMorePdfPrint">PDF 및 인쇄</string>
     <string name="peekButtonsMailMore">열린 메일의 \'더보기\'</string>
-    <string name="peekButtonsMailMoreIntro">열린 메일 아래 막대에 있는 \'더보기\' 버튼의 메뉴입니다. 막대에 이미 있는 버튼은 여기에 반복되지 않습니다. 순서는 \'열린 메일 → 메일 하단 버튼\'에서 바꿉니다. 메일에 해당하지 않는 동작은 건너뜁니다.</string>
+    <string name="peekButtonsMailMoreIntro">열린 메일 아래 막대에 있는 \'더보기\' 버튼의 메뉴입니다. 막대에 있는 버튼은 여기에 반복되지 않습니다. 막대에 둘 버튼과 순서는 \'열린 메일 → 메일 하단 버튼\'에서 바꿉니다. 메일에 해당하지 않는 동작은 건너뜁니다.</string>
+    <string name="mailBarFull">버튼이 이미 6개입니다. 다른 버튼을 추가하려면 하나를 빼세요</string>
+    <string name="mailBarRemove">막대에서 빼기</string>
+    <string name="mailBarCustomSet">사용자 지정 버튼</string>
 </resources>

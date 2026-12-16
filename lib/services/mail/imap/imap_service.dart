@@ -3678,9 +3678,9 @@ class ImapFolderState {
     this.fullAt,
   });
 
-  ImapFolderState copyWith({bool? historyDone, int? syncDays}) => ImapFolderState(
+  ImapFolderState copyWith({bool? historyDone, int? syncDays, int? minUid}) => ImapFolderState(
         uidValidity: uidValidity,
-        minUid: minUid,
+        minUid: minUid ?? this.minUid,
         maxUid: maxUid,
         historyDone: historyDone ?? this.historyDone,
         syncDays: syncDays ?? this.syncDays,

@@ -1536,6 +1536,11 @@ class SyncService {
     // там isSynced — лишь умолчание по типу папки, и включённые
     // пользователем папки никогда не синхронизировались.
     final chosen = await _chosenFolders(db, account.id, folders);
+    // Папки, загружаемые заново после расширения периода, — до оценки: у
+    // них нет ключа, оценка их не пропустит.
+    for (final f in chosen) {
+      await _easPeriodReset(engine, account, f);
+    }
     // Сначала одним запросом узнаём, где есть изменения, и ходим только туда.
     final estimate = await _stage(account, 'оценка изменений',
         () => engine.estimateMailChanges(account, [for (final f in chosen) f.id]),
@@ -1889,6 +1894,7 @@ class SyncService {
   ) async {
     final received = <EmailModel>[];
     var addedTotal = 0;
+    await _easPeriodReset(engine, account, folder);
     // Первая загрузка — и все её продолжения (догрузка остатка): старые
     // письма из хвоста первичной загрузки — тоже не «новая почта».
     final noKey = !engine.hasMailSyncState(account.id, folder.id);
@@ -1952,6 +1958,17 @@ class SyncService {
       _scheduleContinuation(account, folder);
     } else {
       _continuations.remove('${account.id}|${folder.id}');
+    }
+  }
+
+  /// Период расширили — письма старше прежнего среза ActiveSync уже
+  /// присылал (фильтр сервера для периода больше месяца — «всё»), а они не
+  /// сохранялись: папка загружается заново (в [_syncEasMailFolder] это
+  /// «загрузка заново»: устаревшие строки потом убираются).
+  Future<void> _easPeriodReset(MailEngineService engine, AccountModel account, FolderModel folder) async {
+    if (await _takePeriodWidened(account, folder) && engine.hasMailSyncState(account.id, folder.id)) {
+      await engine.resetMailFolderSync(account, folder.id);
+      AppLogger.info('ActiveSync ${folder.displayName}: период синхронизации расширен — папка загружается заново');
     }
   }
 
@@ -2192,6 +2209,16 @@ class SyncService {
       // следующая дельта отдаст остаток как «новые письма» и перекачает всё.
       final List<EmailModel> emails;
       final stateKey = _ewsDeltaKey(account.id, folder.id);
+      final primeKey = 'ews_prime_${account.id}_${folder.id}';
+      // Период расширили — курсор дельты прошёл письма старше прежнего
+      // среза, не сохранив их («перемотка» первой загрузки): начинаем папку
+      // заново. Загруженные письма обновятся на месте.
+      if (await _takePeriodWidened(account, folder)) {
+        await _prefs.remove(stateKey);
+        await _prefs.remove('${stateKey}_fails');
+        await _prefs.remove(primeKey);
+        AppLogger.info('EWS ${folder.displayName}: период синхронизации расширен — папка загружается заново');
+      }
       final deletedIds = <String>[];
       final readChanges = <String, bool>{};
       // Изменённые на сервере (Update дельты) — для черновиков (2.7.2).
@@ -2210,7 +2237,6 @@ class SyncService {
       // период аккаунта. Теперь при первой синхронизации: свежие письма — через
       // FindItem (от новых к старым, до среза периода), а курсор дельты
       // «перематывается» до конца запросами только с идентификаторами.
-      final primeKey = 'ews_prime_${account.id}_${folder.id}';
       final cutoff = _cutoffFor(account.id);
       var skipDelta = false;
       if ((state == null && cutoff != null) || (_prefs.getBool(primeKey) ?? false)) {
@@ -3076,14 +3102,32 @@ class SyncService {
     // Сервер с CONDSTORE/QRESYNC отдаёт только изменения с прошлого прохода
     // (1.9.x); HIGHESTMODSEQ хранится в том же состоянии папки.
     final stateKey = 'imap_state:${account.id}:${folder.id}';
-    final known = ImapFolderState.fromJson(_prefs.getString(stateKey));
+    var known = ImapFolderState.fromJson(_prefs.getString(stateKey));
     final cutoff = _cutoffFor(account.id);
     // История догружается, пока не дошли до начала папки или до среза
     // периода синхронизации. Период увеличили — догрузка возобновится.
     final days = account.syncDays;
-    final historyDone = known != null && known.historyDone && known.syncDays == days;
+    // Период расширили (16.12.2026, отзыв пользователя на форуме: «поставил
+    // период „весь период“, но показывает только за последний год»):
+    // последняя порция истории у среза прежнего периода была загружена, но
+    // не сохранена, а нижняя граница окна ушла ниже неё. Догрузка — от
+    // самого старого письма на устройстве; писем нет — папка заново.
+    if (known != null && known.historyDone && periodWidened(known.syncDays, days)) {
+      final oldest = await _oldestLocalUid(db, account.id, folder.id);
+      known = oldest == null ? null : (oldest > known.minUid ? known.copyWith(minUid: oldest) : known);
+      AppLogger.info('IMAP ${folder.displayName}: период синхронизации расширен — догружаю историю');
+    }
+    // «Весь период» — без предела в 10 000 писем на папку (до 2.7.22 история
+    // на нём останавливалась). Папки, где история уже признана загруженной
+    // с пределом, догружаются один раз.
+    final allKey = 'imap_all:${account.id}:${folder.id}';
+    var reopen = false;
+    if (days <= 0 && known != null && known.historyDone && known.syncDays == days && _prefs.getBool(allKey) != true) {
+      reopen = true;
+    }
+    final historyDone = !reopen && known != null && known.historyDone && known.syncDays == days;
     final delta = await imap.syncFolderDelta(account,
-        folderId: folder.id, known: known, backfill: historyDone ? 0 : 200);
+        folderId: folder.id, known: known, backfill: historyDone ? 0 : 200, keep: days <= 0 ? 1 << 30 : 10000);
     String idOf(int uid) => '${folder.id}:$uid';
     int uidOf(String id) => int.tryParse(id.substring(id.lastIndexOf(':') + 1)) ?? -1;
 
@@ -3245,6 +3289,7 @@ class SyncService {
           known != null && known.uidValidity == state.uidValidity ? known.highestModSeq : null);
     }
     await _prefs.setString(stateKey, jsonEncode(state.toJson()));
+    if (days <= 0 && _prefs.getBool(allKey) != true) await _prefs.setBool(allKey, true);
     // Уведомляем только о действительно новых: догруженная история и первая
     // загрузка уведомлений не дают.
     final newest = known?.maxUid ?? 1 << 62;
@@ -4322,6 +4367,49 @@ class SyncService {
 
   String _ewsDeltaKey(String accountId, String folderId) =>
       'ews_delta_${accountId}_$folderId';
+
+  /// Период синхронизации (дни, 0 — весь), с которым загружалась папка
+  /// ActiveSync или EWS. До 2.7.22 не хранился — тогда это 365, период по
+  /// умолчанию.
+  static const _periodBefore = 365;
+  String _periodKey(String accountId, String folderId) => 'sync_period:$accountId:$folderId';
+
+  /// Период расширили: с [from] дней до [to] (0 — весь период).
+  static bool periodWidened(int from, int to) => to <= 0 ? from > 0 : from > 0 && to > from;
+
+  /// Период ящика расширили с прошлой загрузки папки (16.12.2026, отзыв
+  /// пользователя на форуме: «поставил период „весь период“, но показывает
+  /// только за последний год»). ActiveSync для периода больше месяца и EWS
+  /// присылают письма старше среза, приложение их не сохраняло, а метка
+  /// синхронизации уходила дальше — сами они уже не придут. Новый период
+  /// отмечается сразу: прерванная загрузка заново продолжится, а не начнётся
+  /// ещё раз.
+  @visibleForTesting
+  Future<bool> takePeriodWidened(AccountModel account, FolderModel folder) => _takePeriodWidened(account, folder);
+
+  Future<bool> _takePeriodWidened(AccountModel account, FolderModel folder) async {
+    final key = _periodKey(account.id, folder.id);
+    final from = _prefs.getInt(key) ?? _periodBefore;
+    final to = account.syncDays;
+    if (from == to) return false;
+    await _prefs.setInt(key, to);
+    return periodWidened(from, to);
+  }
+
+  /// Самый старый UID письма папки IMAP на устройстве; null — писем нет.
+  Future<int?> _oldestLocalUid(AppDatabase db, String accountId, String folderId) async {
+    final ids = await (db.selectOnly(db.emails)
+          ..addColumns([db.emails.id])
+          ..where(db.emails.accountId.equals(accountId) & db.emails.folderId.equals(folderId)))
+        .map((r) => r.read(db.emails.id)!)
+        .get();
+    int? oldest;
+    for (final id in ids) {
+      final u = int.tryParse(id.substring(id.lastIndexOf(':') + 1));
+      if (u != null && u > 0 && (oldest == null || u < oldest)) oldest = u;
+    }
+    return oldest;
+  }
 
   /// Самая ранняя дата писем, которые хранит аккаунт; null — весь период.
   DateTime? _cutoffFor(String accountId) {

@@ -3232,7 +3232,7 @@
     <string name="mailBarLeftHand">Standardně: Odpovědět vlevo</string>
     <string name="mailBarCustom">Vlastní pořadí</string>
     <string name="mailBarDragHint">Shora dolů zde odpovídá zleva doprava pod zprávou. Přetahujte za úchyt vpravo</string>
-    <string name="mailBarOrderHint">Odpovědět je lépe po ruce pod palcem a Smazat je bezpečnější dál od systémového tlačítka Zpět, takže zprávu omylem nesmažete.\n\nVe výchozím nastavení je Odpovědět vlevo, jako ve většině poštovních aplikací. Pro pravou ruku jsou tlačítka zrcadlově otočená: Odpovědět vpravo. Můžete je také uspořádat po svém.\n\nKdyž je v poli Odpovědět… napsán text, tlačítka Odpovědět a Odpovědět všem se zbarví a odešlou ho.</string>
+    <string name="mailBarOrderHint">Na liště je až šest tlačítek včetně „Více“. Tlačítko ⊖ přesune akci do nabídky „Více“ a „Přidat tlačítko“ dá na lištu libovolnou akci z této nabídky.\n\nOdpovědět je lépe po ruce pod palcem a Smazat je bezpečnější dál od systémového tlačítka Zpět, takže zprávu omylem nesmažete.\n\nVe výchozím nastavení je Odpovědět vlevo, jako ve většině poštovních aplikací. Pro pravou ruku jsou tlačítka zrcadlově otočená: Odpovědět vpravo. Můžete je také uspořádat po svém.\n\nKdyž je v poli Odpovědět… napsán text, tlačítka Odpovědět a Odpovědět všem se zbarví a odešlou ho.</string>
     <string name="confirmMailDelete">Ptát se před smazáním</string>
     <string name="confirmMailDeleteDesc">Tlačítko Smazat v otevřené zprávě</string>
     <string name="deleteMailAskTitle">Smazat tuto zprávu?</string>
@@ -4649,5 +4649,8 @@
     <string name="barIslandHint">Zaoblený, s okraji po stranách. Vypněte pro panel přes celou šířku</string>
     <string name="mailMorePdfPrint">PDF a tisk</string>
     <string name="peekButtonsMailMore">„Více“ v otevřené zprávě</string>
-    <string name="peekButtonsMailMoreIntro">Nabídka tlačítka „Více“ na liště pod otevřenou zprávou. Tlačítka samotné lišty se v ní neopakují: jejich pořadí změníte v „Otevřený e-mail → Tlačítka pod zprávou“. Akce, která se ke zprávě nehodí, se vynechá.</string>
+    <string name="peekButtonsMailMoreIntro">Nabídka tlačítka „Více“ na liště pod otevřenou zprávou. Tlačítka, která jsou na liště, se v ní neopakují: která tlačítka na liště budou a v jakém pořadí, zvolíte v „Otevřený e-mail → Tlačítka pod zprávou“. Akce, která se ke zprávě nehodí, se vynechá.</string>
+    <string name="mailBarFull">Už je tu šest tlačítek — jedno odeberte, abyste mohli přidat jiné</string>
+    <string name="mailBarRemove">Odebrat z lišty</string>
+    <string name="mailBarCustomSet">Vlastní tlačítka</string>
 </resources>

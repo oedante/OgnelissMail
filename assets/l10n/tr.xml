@@ -3201,7 +3201,7 @@
     <string name="mailBarLeftHand">Standart: Yanıtla solda</string>
     <string name="mailBarCustom">Özel sıra</string>
     <string name="mailBarDragHint">Buradaki yukarıdan aşağıya sıra, iletinin altında soldan sağa sıradır. Sağdaki tutamaçtan sürükleyin</string>
-    <string name="mailBarOrderHint">Yanıtla başparmağın altında daha kullanışlıdır, Sil ise sistemin Geri düğmesinden uzakta daha güvenlidir; böylece bir iletiyi yanlışlıkla silmezsiniz.\n\nVarsayılan olarak Yanıtla, çoğu e-posta uygulamasında olduğu gibi soldadır. Sağ el için yerleri aynalanır: Yanıtla sağda. Düğmeleri kendinize göre de düzenleyebilirsiniz.\n\nYanıtla… alanına metin yazıldığında Yanıtla ve Tümünü yanıtla düğmeleri renklenir ve metni gönderir.</string>
+    <string name="mailBarOrderHint">Çubukta “Diğer” dahil en fazla altı düğme olur. ⊖ düğmesi bir işlemi “Diğer” menüsüne taşır, “Düğme ekle” ise bu menüdeki herhangi bir işlemi çubuğa koyar.\n\nYanıtla başparmağın altında daha kullanışlıdır, Sil ise sistemin Geri düğmesinden uzakta daha güvenlidir; böylece bir iletiyi yanlışlıkla silmezsiniz.\n\nVarsayılan olarak Yanıtla, çoğu e-posta uygulamasında olduğu gibi soldadır. Sağ el için yerleri aynalanır: Yanıtla sağda. Düğmeleri kendinize göre de düzenleyebilirsiniz.\n\nYanıtla… alanına metin yazıldığında Yanıtla ve Tümünü yanıtla düğmeleri renklenir ve metni gönderir.</string>
     <string name="confirmMailDelete">Silmeden önce sor</string>
     <string name="confirmMailDeleteDesc">Açık bir iletideki Sil düğmesi</string>
     <string name="deleteMailAskTitle">Bu ileti silinsin mi?</string>
@@ -4610,5 +4610,8 @@
     <string name="barIslandHint">Yuvarlatılmış, kenarlarda boşluklu. Tam genişlikte çubuk için kapatın</string>
     <string name="mailMorePdfPrint">PDF ve yazdırma</string>
     <string name="peekButtonsMailMore">Açık iletide “Diğer”</string>
-    <string name="peekButtonsMailMoreIntro">Açık bir iletinin altındaki çubukta bulunan “Diğer” düğmesinin menüsü. Çubuğun kendi düğmeleri burada tekrarlanmaz: sıralarını “Açık e-posta → İletinin altındaki düğmeler” bölümünden değiştirirsiniz. İletiye uymayan işlem atlanır.</string>
+    <string name="peekButtonsMailMoreIntro">Açık bir iletinin altındaki çubukta bulunan “Diğer” düğmesinin menüsü. Çubukta bulunan düğmeler burada tekrarlanmaz: çubukta hangi düğmelerin hangi sırayla olacağını “Açık e-posta → İletinin altındaki düğmeler” bölümünden değiştirirsiniz. İletiye uymayan işlem atlanır.</string>
+    <string name="mailBarFull">Zaten altı düğme var — başka birini eklemek için birini kaldırın</string>
+    <string name="mailBarRemove">Çubuktan kaldır</string>
+    <string name="mailBarCustomSet">Özel düğmeler</string>
 </resources>

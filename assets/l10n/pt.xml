@@ -3207,7 +3207,7 @@
     <string name="mailBarLeftHand">Padrão: Responder à esquerda</string>
     <string name="mailBarCustom">Ordem personalizada</string>
     <string name="mailBarDragHint">De cima para baixo aqui é da esquerda para a direita abaixo da mensagem. Arraste pela alça à direita</string>
-    <string name="mailBarOrderHint">Responder fica mais à mão sob o polegar, e Excluir é mais seguro longe do botão Voltar do sistema, para você não excluir uma mensagem por acidente.\n\nPor padrão, Responder fica à esquerda, como na maioria dos apps de e-mail. Para a mão direita, os botões ficam espelhados: Responder à direita. Você também pode organizá-los do seu jeito.\n\nQuando há texto no campo Responder…, os botões Responder e Responder a todos ficam coloridos e enviam esse texto.</string>
+    <string name="mailBarOrderHint">A barra tem até seis botões, incluindo «Mais». O botão ⊖ passa uma ação para o menu «Mais», e «Adicionar botão» coloca na barra qualquer ação desse menu.\n\nResponder fica mais à mão sob o polegar, e Excluir é mais seguro longe do botão Voltar do sistema, para você não excluir uma mensagem por acidente.\n\nPor padrão, Responder fica à esquerda, como na maioria dos apps de e-mail. Para a mão direita, os botões ficam espelhados: Responder à direita. Você também pode organizá-los do seu jeito.\n\nQuando há texto no campo Responder…, os botões Responder e Responder a todos ficam coloridos e enviam esse texto.</string>
     <string name="confirmMailDelete">Perguntar antes de excluir</string>
     <string name="confirmMailDeleteDesc">O botão Excluir em uma mensagem aberta</string>
     <string name="deleteMailAskTitle">Excluir esta mensagem?</string>
@@ -4616,5 +4616,8 @@
     <string name="barIslandHint">Arredondada, com margens nas bordas. Desative para uma barra de largura total</string>
     <string name="mailMorePdfPrint">PDF e impressão</string>
     <string name="peekButtonsMailMore">«Mais» na mensagem aberta</string>
-    <string name="peekButtonsMailMoreIntro">O menu do botão «Mais» na barra abaixo de uma mensagem aberta. Os botões da própria barra não se repetem nele: a ordem deles muda-se em «E-mail aberto → Botões abaixo da mensagem». Uma ação que não se aplica à mensagem é ignorada.</string>
+    <string name="peekButtonsMailMoreIntro">O menu do botão «Mais» na barra abaixo de uma mensagem aberta. Os botões que estão na barra não se repetem nele: quais botões ficam na barra e em que ordem escolhe-se em «E-mail aberto → Botões abaixo da mensagem». Uma ação que não se aplica à mensagem é ignorada.</string>
+    <string name="mailBarFull">Já existem seis botões — remova um para adicionar outro</string>
+    <string name="mailBarRemove">Remover da barra</string>
+    <string name="mailBarCustomSet">Botões personalizados</string>
 </resources>

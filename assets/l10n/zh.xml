@@ -3188,7 +3188,7 @@
     <string name="mailBarLeftHand">标准：“回复”在左侧</string>
     <string name="mailBarCustom">自定义顺序</string>
     <string name="mailBarDragHint">此处从上到下对应邮件下方从左到右。拖动右侧的手柄</string>
-    <string name="mailBarOrderHint">“回复”放在拇指下方更顺手，“删除”远离系统“返回”按钮更安全，以免误删邮件。\n\n默认与大多数邮件应用一样，“回复”在左侧；适合右手时则左右镜像，“回复”在右侧。您也可以按自己的方式排列。\n\n在“回复…”栏中输入文字后，“回复”和“全部回复”按钮会变色并直接发送。</string>
+    <string name="mailBarOrderHint">栏上最多六个按钮，包括“更多”。⊖ 按钮把操作移到“更多”菜单，“添加按钮”可把该菜单中的任一操作放到栏上。\n\n“回复”放在拇指下方更顺手，“删除”远离系统“返回”按钮更安全，以免误删邮件。\n\n默认与大多数邮件应用一样，“回复”在左侧；适合右手时则左右镜像，“回复”在右侧。您也可以按自己的方式排列。\n\n在“回复…”栏中输入文字后，“回复”和“全部回复”按钮会变色并直接发送。</string>
     <string name="confirmMailDelete">删除前询问</string>
     <string name="confirmMailDeleteDesc">打开的邮件中的“删除”按钮</string>
     <string name="deleteMailAskTitle">删除这封邮件？</string>
@@ -4589,5 +4589,8 @@
     <string name="barIslandHint">圆角，两侧留有边距。关闭后为全宽栏</string>
     <string name="mailMorePdfPrint">PDF 和打印</string>
     <string name="peekButtonsMailMore">已打开邮件中的“更多”</string>
-    <string name="peekButtonsMailMoreIntro">已打开邮件下方栏中“更多”按钮的菜单。栏上已有的按钮不会在其中重复：它们的顺序在“打开的邮件 → 邮件下方的按钮”中调整。不适用于该邮件的操作会被跳过。</string>
+    <string name="peekButtonsMailMoreIntro">已打开邮件下方栏中“更多”按钮的菜单。栏上的按钮不会在其中重复：栏上放哪些按钮及其顺序在“打开的邮件 → 邮件下方的按钮”中调整。不适用于该邮件的操作会被跳过。</string>
+    <string name="mailBarFull">已有六个按钮——移除一个才能添加其他按钮</string>
+    <string name="mailBarRemove">从栏中移除</string>
+    <string name="mailBarCustomSet">自定义按钮</string>
 </resources>

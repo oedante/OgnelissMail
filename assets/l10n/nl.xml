@@ -3207,7 +3207,7 @@
     <string name="mailBarLeftHand">Standaard: Beantwoorden links</string>
     <string name="mailBarCustom">Eigen volgorde</string>
     <string name="mailBarDragHint">Hier van boven naar beneden is van links naar rechts onder een bericht. Sleep aan de greep rechts</string>
-    <string name="mailBarOrderHint">Beantwoorden is handiger onder je duim, en Verwijderen is veiliger ver van de systeemknop Terug, zodat je niet per ongeluk een bericht verwijdert.\n\nStandaard staat Beantwoorden links, zoals in de meeste mail-apps. Voor de rechterhand zijn de knoppen gespiegeld: Beantwoorden rechts. Je kunt ze ook zelf indelen.\n\nAls er tekst in het veld Beantwoorden… staat, kleuren de knoppen Beantwoorden en Allen beantwoorden en versturen ze die.</string>
+    <string name="mailBarOrderHint">De balk heeft plaats voor zes knoppen, ‘Meer’ inbegrepen. Met ⊖ gaat een actie naar het menu ‘Meer’, en ‘Knop toevoegen’ zet elke actie uit dat menu op de balk.\n\nBeantwoorden is handiger onder je duim, en Verwijderen is veiliger ver van de systeemknop Terug, zodat je niet per ongeluk een bericht verwijdert.\n\nStandaard staat Beantwoorden links, zoals in de meeste mail-apps. Voor de rechterhand zijn de knoppen gespiegeld: Beantwoorden rechts. Je kunt ze ook zelf indelen.\n\nAls er tekst in het veld Beantwoorden… staat, kleuren de knoppen Beantwoorden en Allen beantwoorden en versturen ze die.</string>
     <string name="confirmMailDelete">Vragen vóór verwijderen</string>
     <string name="confirmMailDeleteDesc">De knop Verwijderen in een geopend bericht</string>
     <string name="deleteMailAskTitle">Dit bericht verwijderen?</string>
@@ -4616,5 +4616,8 @@
     <string name="barIslandHint">Afgerond, met marges aan de randen. Uitschakelen voor een balk over de volle breedte</string>
     <string name="mailMorePdfPrint">PDF en afdrukken</string>
     <string name="peekButtonsMailMore">‘Meer’ in een geopend bericht</string>
-    <string name="peekButtonsMailMoreIntro">Het menu van de knop ‘Meer’ in de balk onder een geopend bericht. Knoppen die al op de balk staan, komen er niet in terug: hun volgorde wijzigt u bij ‘Geopende e-mail → Knoppen onder het bericht’. Een actie die niet bij het bericht past, wordt overgeslagen.</string>
+    <string name="peekButtonsMailMoreIntro">Het menu van de knop ‘Meer’ in de balk onder een geopend bericht. Knoppen die op de balk staan, komen er niet in terug: welke knoppen op de balk staan en in welke volgorde, kiest u bij ‘Geopende e-mail → Knoppen onder het bericht’. Een actie die niet bij het bericht past, wordt overgeslagen.</string>
+    <string name="mailBarFull">Er zijn al zes knoppen — verwijder er een om een andere toe te voegen</string>
+    <string name="mailBarRemove">Van de balk verwijderen</string>
+    <string name="mailBarCustomSet">Eigen knoppen</string>
 </resources>

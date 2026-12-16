@@ -3207,7 +3207,7 @@
     <string name="mailBarLeftHand">Standard: Svara till vänster</string>
     <string name="mailBarCustom">Egen ordning</string>
     <string name="mailBarDragHint">Uppifrån och ned här motsvarar från vänster till höger under ett meddelande. Dra i handtaget till höger</string>
-    <string name="mailBarOrderHint">Svara är lättare att nå med tummen, och Ta bort är säkrare på avstånd från systemets Bakåt-knapp så att du inte tar bort ett meddelande av misstag.\n\nSom standard är Svara till vänster, som i de flesta e-postappar. För högerhanden är knapparna speglade: Svara till höger. Du kan också ordna dem på ditt eget sätt.\n\nNär text skrivs i fältet Svara… blir knapparna Svara och Svara alla färgade och skickar den.</string>
+    <string name="mailBarOrderHint">Fältet rymmer upp till sex knappar, ”Mer” inräknad. Med ⊖ flyttas en åtgärd till menyn ”Mer”, och ”Lägg till knapp” sätter valfri åtgärd från menyn i fältet.\n\nSvara är lättare att nå med tummen, och Ta bort är säkrare på avstånd från systemets Bakåt-knapp så att du inte tar bort ett meddelande av misstag.\n\nSom standard är Svara till vänster, som i de flesta e-postappar. För högerhanden är knapparna speglade: Svara till höger. Du kan också ordna dem på ditt eget sätt.\n\nNär text skrivs i fältet Svara… blir knapparna Svara och Svara alla färgade och skickar den.</string>
     <string name="confirmMailDelete">Fråga före borttagning</string>
     <string name="confirmMailDeleteDesc">Knappen Ta bort i ett öppet meddelande</string>
     <string name="deleteMailAskTitle">Ta bort det här meddelandet?</string>
@@ -4616,5 +4616,8 @@
     <string name="barIslandHint">Rundat, med marginaler vid kanterna. Stäng av för ett fält i full bredd</string>
     <string name="mailMorePdfPrint">PDF och utskrift</string>
     <string name="peekButtonsMailMore">”Mer” i ett öppet meddelande</string>
-    <string name="peekButtonsMailMoreIntro">Menyn för knappen ”Mer” i fältet under ett öppet meddelande. Knappar som redan finns i fältet upprepas inte där: deras ordning ändrar du under ”Öppnat mejl → Knappar under meddelandet”. En åtgärd som inte passar meddelandet hoppas över.</string>
+    <string name="peekButtonsMailMoreIntro">Menyn för knappen ”Mer” i fältet under ett öppet meddelande. Knappar som finns i fältet upprepas inte där: vilka knappar som finns i fältet och i vilken ordning väljer du under ”Öppnat mejl → Knappar under meddelandet”. En åtgärd som inte passar meddelandet hoppas över.</string>
+    <string name="mailBarFull">Redan sex knappar – ta bort en för att lägga till en annan</string>
+    <string name="mailBarRemove">Ta bort från fältet</string>
+    <string name="mailBarCustomSet">Egna knappar</string>
 </resources>

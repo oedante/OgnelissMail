@@ -3213,7 +3213,7 @@
     <string name="mailBarLeftHand">Standard : Répondre à gauche</string>
     <string name="mailBarCustom">Ordre personnalisé</string>
     <string name="mailBarDragHint">De haut en bas ici correspond à gauche à droite sous le message. Faites glisser par la poignée à droite</string>
-    <string name="mailBarOrderHint">Répondre est plus pratique sous le pouce, et Supprimer plus sûr loin du bouton Retour du système, pour ne pas supprimer un message par erreur.\n\nPar défaut, Répondre est à gauche, comme dans la plupart des applications de messagerie. Pour la main droite, en miroir : Répondre à droite. Vous pouvez aussi les disposer à votre façon.\n\nSi du texte est saisi dans le champ « Répondre… », les boutons Répondre et Répondre à tous se colorent et l’envoient.</string>
+    <string name="mailBarOrderHint">La barre accueille jusqu’à six boutons, « Plus » compris. Le bouton ⊖ envoie une action dans le menu « Plus », et « Ajouter un bouton » place sur la barre n’importe quelle action de ce menu.\n\nRépondre est plus pratique sous le pouce, et Supprimer plus sûr loin du bouton Retour du système, pour ne pas supprimer un message par erreur.\n\nPar défaut, Répondre est à gauche, comme dans la plupart des applications de messagerie. Pour la main droite, en miroir : Répondre à droite. Vous pouvez aussi les disposer à votre façon.\n\nSi du texte est saisi dans le champ « Répondre… », les boutons Répondre et Répondre à tous se colorent et l’envoient.</string>
     <string name="confirmMailDelete">Demander avant de supprimer</string>
     <string name="confirmMailDeleteDesc">Le bouton Supprimer dans un message ouvert</string>
     <string name="deleteMailAskTitle">Supprimer ce message ?</string>
@@ -4622,5 +4622,8 @@
     <string name="barIslandHint">Arrondie, avec des marges sur les bords. Désactivez pour une barre pleine largeur</string>
     <string name="mailMorePdfPrint">PDF et impression</string>
     <string name="peekButtonsMailMore">« Plus » dans un message ouvert</string>
-    <string name="peekButtonsMailMoreIntro">Le menu du bouton « Plus » de la barre sous un message ouvert. Les boutons déjà présents sur la barre n’y sont pas répétés : leur ordre se règle dans « E-mail ouvert → Boutons sous le message ». Une action qui ne s’applique pas au message est ignorée.</string>
+    <string name="peekButtonsMailMoreIntro">Le menu du bouton « Plus » de la barre sous un message ouvert. Les boutons présents sur la barre n’y sont pas répétés : le choix des boutons de la barre et leur ordre se règlent dans « E-mail ouvert → Boutons sous le message ». Une action qui ne s’applique pas au message est ignorée.</string>
+    <string name="mailBarFull">Déjà six boutons — retirez-en un pour en ajouter un autre</string>
+    <string name="mailBarRemove">Retirer de la barre</string>
+    <string name="mailBarCustomSet">Boutons personnalisés</string>
 </resources>

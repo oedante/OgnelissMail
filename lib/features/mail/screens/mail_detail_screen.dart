@@ -102,7 +102,7 @@ import '../widgets/mail_header.dart';
 import '../widgets/conversation_thread_view.dart';
 import '../widgets/quick_reply_bar.dart';
 import '../providers/drawer_prefs.dart'
-    show quickReplyBarProvider, mailBarOrderProvider, MailBarAction, confirmMailDeleteProvider, barIslandProvider;
+    show quickReplyBarProvider, mailBarOrderProvider, confirmMailDeleteProvider, barIslandProvider;
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar, BarIsland;
 import '../../../widgets/navigation/system_strip.dart' show SystemStripColor;
 import '../../../widgets/ui/confirm_dialog.dart' show confirmDestructive;
@@ -2866,10 +2866,16 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       tooltip: l10n.tr('more'),
       icon: const Icon(AppIcons.more_horiz),
       // Кнопки этой панели в «Ещё» не повторяются (2.7.21).
+      // Ответ, пересылка, удаление и «Позже» — тоже на панели (у черновика
+      // вместо ответа — «Изменить»; ответа в «Ещё» у него и раньше не было).
       onPressed: () => _showFullActionsSheet(context, l10n, email, settings, onBar: {
+        MailMoreAction.reply,
+        MailMoreAction.replyAll,
+        MailMoreAction.forward,
+        MailMoreAction.delete,
         MailMoreAction.flag,
         MailMoreAction.read,
-        if (!draft) ...[MailMoreAction.archive, MailMoreAction.move],
+        if (!draft) ...[MailMoreAction.archive, MailMoreAction.move, MailMoreAction.later],
       }),
     );
     final labelStyle = Theme.of(context).textTheme.labelLarge;
@@ -3051,7 +3057,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   Widget _islandBottomBar(
     BuildContext context, ThemeData theme, EmailModel email, AppSettings settings, AppLocalizations l10n, {
     required bool quick,
-    required List<MailBarAction> order,
+    required List<MailMoreAction> order,
     required bool draft,
   }) {
     final bar = SafeArea(
@@ -3063,7 +3069,10 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           maxWidth: 600,
           fill: true,
           heightFactor: 1,
+          // Над письмом (WebView) — почти плотный: размыть письмо нельзя,
+          // подписи кнопок терялись на картинках (владелец 16.12.2026).
           child: BarIsland(
+            overWeb: true,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.s),
               child: Row(
@@ -3102,35 +3111,38 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   /// стандартно: «Ответить» слева). Черновику — «Изменить» рядом с
   /// «Ответить», со стороны края.
   List<Widget> _barButtons(EmailModel email, AppSettings settings, AppLocalizations l10n,
-      {required List<MailBarAction> order, required bool draft}) {
+      {required List<MailMoreAction> order, required bool draft}) {
     final quick = _quickReply.hasText;
     final sending = _quickReply.sending;
-    final replyAt = order.indexOf(MailBarAction.reply);
+    final replyAt = order.indexOf(MailMoreAction.reply);
     final editAfter = replyAt >= order.length / 2;
     Widget edit() => _bottomAction(AppIcons.edit, l10n.tr('edit'), () {
           context.push('/compose?draftId=${Uri.encodeQueryComponent(email.id)}'
               '&accountId=${Uri.encodeQueryComponent(email.accountId)}');
         });
+    // Кнопки — что выбрал пользователь (2.7.22): «Ответить» и «Ответить
+    // всем» — со своим поведением (быстрый ответ, готовые формулировки),
+    // «Ещё» — без того, что уже на панели, остальное — как в «Ещё».
+    final actions = _mailActions(email, l10n);
     final out = <Widget>[];
+    // Черновик, а «Ответить» на панели нет — «Изменить» первой.
+    if (draft && replyAt < 0) out.add(edit());
     for (final a in order) {
-      if (draft && a == MailBarAction.reply && !editAfter) out.add(edit());
-      out.add(switch (a) {
-        MailBarAction.reply => _replyButton(email, l10n, all: false, quick: quick, sending: sending),
-        MailBarAction.replyAll => _replyButton(email, l10n, all: true, quick: quick, sending: sending),
-        MailBarAction.forward => _bottomAction(AppIcons.forward, l10n.tr('forward'), () => _forward(email)),
-        // «Посмотреть позже» — сейчас не до этого.
-        MailBarAction.later => _bottomAction(AppIcons.watch_later, l10n.tr('later'), () {
-            unawaited(_later(context, email));
-          }, filled: email.laterState != 0),
-        MailBarAction.delete => _bottomAction(AppIcons.delete, l10n.delete, () {
-            unawaited(_deleteFromBar(email, l10n));
-          }),
+      if (draft && a == MailMoreAction.reply && !editAfter) out.add(edit());
+      final Widget? button = switch (a) {
+        MailMoreAction.reply => _replyButton(email, l10n, all: false, quick: quick, sending: sending),
+        MailMoreAction.replyAll => _replyButton(email, l10n, all: true, quick: quick, sending: sending),
         // Подпись — для TalkBack и VoiceOver (раньше пустая: «кнопка» без имени).
-        MailBarAction.more => _bottomAction(AppIcons.more_horiz, l10n.tr('more'), () {
-            _showFullActionsSheet(context, l10n, email, settings);
+        MailMoreAction.more => _bottomAction(AppIcons.more_horiz, l10n.tr('more'), () {
+            _showFullActionsSheet(context, l10n, email, settings, onBar: order.toSet());
           }),
-      });
-      if (draft && a == MailBarAction.reply && editAfter) out.add(edit());
+        _ => switch (actions(a)) {
+            final p? => _bottomAction(p.icon, p.label, p.onTap, filled: p.filled, haptic: false),
+            null => null,
+          },
+      };
+      if (button != null) out.add(button);
+      if (draft && a == MailMoreAction.reply && editAfter) out.add(edit());
     }
     return out;
   }
@@ -3226,36 +3238,48 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   }
 
   /// [onTap] = null — кнопка неактивна (подсказка объясняет почему).
+  /// [haptic] = false — отклик уже в [onTap] (действие «Ещё», [_peekAction]).
   Widget _bottomAction(IconData icon, String tooltip, VoidCallback? onTap,
-      {VoidCallback? onLongPress, bool filled = false}) {
+      {VoidCallback? onLongPress, bool filled = false, bool haptic = true}) {
     final button = IconButton(
       icon: Icon(icon, fill: filled ? 1.0 : 0.0, color: filled ? Theme.of(context).colorScheme.primary : null),
       tooltip: onLongPress == null ? tooltip : null,
       onPressed: onTap == null
           ? null
           : () {
-              HapticFeedback.selectionClick();
+              if (haptic) HapticFeedback.selectionClick();
               onTap();
             },
       constraints: const BoxConstraints(minWidth: 48, minHeight: 40),
     );
     // Подпись под значком (оценка интерфейса 12.11.2026: «Позже» и «Ответить
-    // всем» без подписи не узнавались). Длинная — мельче, не обрезается.
+    // всем» без подписи не узнавались). Чуть длинная — мельче, не
+    // обрезается; длинная (кнопка из «Ещё», 2.7.22: «Создать задачу», «В
+    // архив Ogneliss») — в две строки: в одну она стала бы нечитаемо мелкой.
     // Низкий экран — без подписей (подсказка — по долгому нажатию).
+    const labelWidth = 64.0;
+    final style = Theme.of(context).textTheme.labelSmall?.copyWith(
+          fontSize: 10,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        );
+    Widget label() {
+      final tp = TextPainter(
+        text: TextSpan(text: tooltip, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final oneLine = tp.width <= labelWidth / 0.8;
+      tp.dispose();
+      if (oneLine) {
+        return FittedBox(fit: BoxFit.scaleDown, child: Text(tooltip, maxLines: 1, style: style));
+      }
+      return Text(tooltip,
+          maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: style?.copyWith(height: 1.1));
+    }
     final labeled = _denseBar ? button : Column(mainAxisSize: MainAxisSize.min, children: [
       button,
-      ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 64),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(tooltip,
-              maxLines: 1,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontSize: 10,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  )),
-        ),
-      ),
+      ConstrainedBox(constraints: const BoxConstraints(maxWidth: labelWidth), child: label()),
     ]);
     return Semantics(
       label: tooltip,
@@ -3339,15 +3363,57 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   }) {
     // Действия сгруппированы по смыслу (раньше — сплошная сетка из 20+
     // значков, где «Экспорт», «Сохранить PDF» и «Печать» делали одно и то же).
+    // Кнопки панели, откуда открыто «Ещё» ([onBar]), здесь не повторяются, а
+    // что показывать — выбирает пользователь (2.7.21, отзыв пользователя на
+    // форуме 15.12.2026: в карточке ленты повторы убрали, а в «Ещё»
+    // открытого письма — нет).
+    final build = _mailActions(email, l10n);
+    // Та же карточка, что по удержанию письма в ленте (1.8.8, замечание
+    // владельца 29.10.2026): шапка с письмом и действия по группам —
+    // круглыми кнопками, сразу развёрнуты; внизу — «Настроить кнопки».
+    unawaited(showMailPeek(
+      context,
+      email: email,
+      anchor: null,
+      previewLines: 2,
+      moreOpen: true,
+      actions: const [],
+      more: mailMoreLayout({...ref.read(peekButtonsProvider).mailHidden, ...onBar}, build, l10n),
+      customizeLabel: l10n.tr('peekButtonsCustomize'),
+      onCustomize: () => unawaited(context.push('/settings/peek-buttons')),
+    ));
+  }
+
+  /// Действие открытого письма (2.7.22): пункт «Ещё» или кнопка панели под
+  /// письмом — что поставил пользователь. null — у этого письма его нет
+  /// (переместить черновик, перевод без движка…), [MailMoreAction.more] —
+  /// не действие.
+  PeekAction? Function(MailMoreAction) _mailActions(EmailModel email, AppLocalizations l10n) {
     final convMuted = ref.read(mutedConversationsProvider.notifier).isMuted(email.accountId, email.conversationId);
     final contact = searchContact(email.from.email, [for (final r in [...email.to, ...email.cc]) r.email],
         {for (final a in ref.read(accountsProvider)) ...OwnAddresses.of(a)});
     final replyQuery = 'replyToId=${Uri.encodeQueryComponent(email.id)}&accountId=${Uri.encodeQueryComponent(email.accountId)}';
-    // Кнопки самой панели («Ответить», «Ответить всем», «Переслать», «Позже»,
-    // «Удалить») здесь не повторяются, а что показывать — выбирает
-    // пользователь (2.7.21, отзыв пользователя на форуме 15.12.2026: в
-    // карточке ленты повторы убрали, а в «Ещё» открытого письма — нет).
-    PeekAction? build(MailMoreAction a) => switch (a) {
+    // Ответ из «Ещё» (кнопки нет на панели): набранное в «Ответить…» — в
+    // начало ответа, как у «Переслать».
+    void reply({required bool all}) {
+      final text = _quickReply.hasText ? _quickReply.take() : '';
+      _compose({
+        'replyToId': email.id,
+        'accountId': email.accountId,
+        if (all) 'replyAll': 'true',
+        if (text.isNotEmpty) 'quick': text,
+      });
+    }
+    return (MailMoreAction a) => switch (a) {
+          MailMoreAction.reply => _peekAction(AppIcons.reply, l10n.tr('reply'), () => reply(all: false)),
+          MailMoreAction.replyAll => _peekAction(AppIcons.reply_all, l10n.tr('replyAll'), () => reply(all: true)),
+          MailMoreAction.forward => _peekAction(AppIcons.forward, l10n.tr('forward'), () => _forward(email)),
+          // «Посмотреть позже» — сейчас не до этого.
+          MailMoreAction.later => _peekAction(AppIcons.watch_later, l10n.tr('later'), fill: email.laterState != 0,
+              () => unawaited(_later(context, email))),
+          MailMoreAction.delete =>
+            _peekAction(AppIcons.delete, l10n.delete, () => unawaited(_deleteFromBar(email, l10n))),
+          MailMoreAction.more => null,
           // Ответ с файлами исходного письма (14.11.2026): «согласовано» —
           // и тот же документ обратно.
           MailMoreAction.replyFiles => email.hasFiles
@@ -3469,20 +3535,6 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
               ? _peekAction(AppIcons.undo, l10n.tr('recallMessage'), () => _confirmRecall(context, ref, email, l10n))
               : null,
         };
-    // Та же карточка, что по удержанию письма в ленте (1.8.8, замечание
-    // владельца 29.10.2026): шапка с письмом и действия по группам —
-    // круглыми кнопками, сразу развёрнуты; внизу — «Настроить кнопки».
-    unawaited(showMailPeek(
-      context,
-      email: email,
-      anchor: null,
-      previewLines: 2,
-      moreOpen: true,
-      actions: const [],
-      more: mailMoreLayout({...ref.read(peekButtonsProvider).mailHidden, ...onBar}, build, l10n),
-      customizeLabel: l10n.tr('peekButtonsCustomize'),
-      onCustomize: () => unawaited(context.push('/settings/peek-buttons')),
-    ));
   }
 
   /// Лента с поиском по человеку письма (05.12.2026): запрос забирает лента

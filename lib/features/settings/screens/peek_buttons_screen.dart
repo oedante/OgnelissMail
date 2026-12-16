@@ -13,7 +13,8 @@
 //
 // Третий список (2.7.21, отзыв пользователя на форуме 15.12.2026) —
 // «„Ещё“ в открытом письме»: переключатели меню кнопки «Ещё» на панели под
-// письмом. Кнопок самой панели в нём нет, порядок — по группам.
+// письмом. Кнопок, стоящих на панели (2.7.22 — набор свой), в нём нет,
+// порядок — по группам.
 
 import 'dart:async' show unawaited;
 
@@ -29,9 +30,23 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../../services/translation/translator.dart' show translationPlatformSupported;
 import '../../mail/message_window.dart' show MessageWindow;
+import '../../mail/providers/drawer_prefs.dart' show mailBarOrderProvider;
 import '../../mail/providers/peek_buttons.dart';
 import '../providers/feature_flags_provider.dart';
 import '../providers/settings_provider.dart';
+
+/// Бывает ли действие открытого письма на этом устройстве — для «Ещё» и
+/// панели под письмом (2.7.22): «На контроль» — если включён, отдельное окно
+/// — на компьютере, перевод — где есть движок, «Файлы отправителя» — с
+/// разделом файлов. Сама «Ещё» — только кнопка панели.
+bool mailMoreAvailable(WidgetRef ref, MailMoreAction a) => switch (a) {
+      MailMoreAction.control => ref.watch(settingsProvider.select((s) => s.mailControl)),
+      MailMoreAction.window => MessageWindow.supported,
+      MailMoreAction.translate => translationPlatformSupported,
+      MailMoreAction.senderFiles => ref.watch(featureFlagsProvider.select((f) => f.showFileHub)),
+      MailMoreAction.more => false,
+      _ => true,
+    };
 
 class PeekButtonsScreen extends ConsumerWidget {
   const PeekButtonsScreen({super.key});
@@ -109,19 +124,13 @@ class PeekButtonsScreen extends ConsumerWidget {
             ),
     ];
 
-    // «Ещё» открытого письма: только то, что на этом устройстве бывает.
-    final fileHub = ref.watch(featureFlagsProvider.select((f) => f.showFileHub));
-    bool mailAvailable(MailMoreAction a) => switch (a) {
-          MailMoreAction.control => control,
-          MailMoreAction.window => MessageWindow.supported,
-          MailMoreAction.translate => translationPlatformSupported,
-          MailMoreAction.senderFiles => fileHub,
-          _ => true,
-        };
+    // «Ещё» открытого письма: только то, что на этом устройстве бывает, и
+    // чего нет на панели под письмом (2.7.22: набор панели — свой).
+    final onBar = ref.watch(mailBarOrderProvider);
     final mailMore = <Widget>[
       for (final (_, items) in mailMoreGroups)
         for (final a in items)
-          if (mailAvailable(a))
+          if (mailMoreAvailable(ref, a) && !onBar.contains(a))
             SettingsSwitchItem(
               key: ValueKey('mail_more_${a.name}'),
               icon: mailMoreIcon(a),

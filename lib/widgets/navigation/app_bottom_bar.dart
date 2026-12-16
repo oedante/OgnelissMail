@@ -119,6 +119,14 @@ class AppBottomBar extends StatelessWidget {
   /// переводится в сигму как 0,577 × радиус + 0,5 — около 14.
   static const glassBlur = 14.0;
 
+  /// Непрозрачность острова над письмом и редактором (2.7.22, владелец
+  /// 16.12.2026: «Прозрачность нижней панели иногда не позволяет разглядеть
+  /// обозначение кнопок»). Письмо и редактор — WebView, а его размыть нельзя:
+  /// BackdropFilter не видит содержимого встроенного окна Android и iOS, и
+  /// под островом с [glassAlpha] читались строки и картинки письма. Почти
+  /// плотная подложка — остров с полями и скруглением, письмо видно рядом.
+  static const glassAlphaOverWeb = 0.94;
+
   /// Нижний отступ прокручиваемого списка корневого экрана. Под островом
   /// экран уходит под панель, и её высоту оболочка передаёт отступом снизу
   /// (MediaQuery.padding.bottom, Scaffold.extendBody): последняя строка
@@ -239,14 +247,19 @@ class AppBottomBar extends StatelessWidget {
 /// ([AppBottomBar.glassBlur]). Высокий контраст — плотная подложка без
 /// размытия. Поля прозрачные: за ними виден экран, касание поля доходит до
 /// него. Главная панель ([AppBottomBar]), панель под открытым письмом и
-/// действия карточки контакта.
+/// действия карточки контакта; над письмом и редактором — почти плотный
+/// ([overWeb]).
 class BarIsland extends StatelessWidget {
   final Widget child;
 
   /// Подложка; null — цвет нижней панели темы ([background]).
   final Color? color;
 
-  const BarIsland({super.key, required this.child, this.color});
+  /// Остров над WebView (письмо, редактор): почти плотный
+  /// ([AppBottomBar.glassAlphaOverWeb]) — размыть встроенное окно нельзя.
+  final bool overWeb;
+
+  const BarIsland({super.key, required this.child, this.color, this.overWeb = false});
 
   /// Цвет нижней панели темы — подложка острова по умолчанию.
   static Color background(BuildContext context) {
@@ -260,7 +273,9 @@ class BarIsland extends StatelessWidget {
     final radius = BorderRadius.circular(Radii.of(Radii.panel));
     final glass = !OgnelissLook.of(context).outlined;
     Widget body = Material(
-      color: glass ? bg.withValues(alpha: bg.a * AppBottomBar.glassAlpha) : bg,
+      color: glass
+          ? bg.withValues(alpha: bg.a * (overWeb ? AppBottomBar.glassAlphaOverWeb : AppBottomBar.glassAlpha))
+          : bg,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),

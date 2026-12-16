@@ -334,6 +334,7 @@ void main() {
       expect(reply, findsWidgets);
       if (island) {
         expect(find.descendant(of: find.byType(BarIsland), matching: reply), findsOneWidget);
+        expect(tester.widget<BarIsland>(find.byType(BarIsland)).overWeb, isTrue);
         final islandBox = tester.getRect(find.byType(BarIsland));
         final screen = tester.getRect(find.byType(Scaffold).first);
         // Поля — как у главной панели; полоса под приложением — цвета письма.
@@ -346,6 +347,41 @@ void main() {
       await _done(tester, db);
     });
   }
+
+  // 2.7.22, владелец 16.12.2026: «эти кнопки нельзя изменить, а только
+  // изменить порядок». Набор — свой: на панели «Ответить», «В архив», «Ещё»;
+  // убранное («Переслать», «Удалить») — в «Ещё», поставленное — не в «Ещё».
+  testWidgets('панель под письмом: свой набор кнопок, убранное — в «Ещё»', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    addTearDown(() => SystemStrip.color.value = null);
+    SharedPreferences.setMockInitialValues({
+      'mail_bar_order': ['reply', 'archive', 'more'],
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_db))!;
+    await tester.pumpWidget(_app(db, prefs, const MailDetailScreen(emailId: 'INBOX:42', accountId: 'a1')));
+    await _settle(tester);
+
+    final bar = find.byType(BarIsland);
+    expect(tester.widget<BarIsland>(bar).overWeb, isTrue, reason: 'над письмом — плотнее: WebView не размыть');
+    expect(find.descendant(of: bar, matching: find.byIcon(AppIcons.archive)), findsOneWidget);
+    expect(find.descendant(of: bar, matching: find.byIcon(AppIcons.reply)), findsOneWidget);
+    expect(find.descendant(of: bar, matching: find.byIcon(AppIcons.forward)), findsNothing);
+    expect(find.descendant(of: bar, matching: find.byIcon(AppIcons.delete)), findsNothing);
+    expect(find.descendant(of: bar, matching: find.byIcon(AppIcons.reply_all)), findsNothing);
+
+    await tester.tap(find.byTooltip('Ещё'));
+    await _settle(tester, rounds: 4);
+    expect(find.text('Переслать'), findsOneWidget);
+    expect(find.text('Ответить всем'), findsOneWidget);
+    expect(find.text('Удалить'), findsOneWidget);
+    // «В архив» — только на панели.
+    expect(find.byIcon(AppIcons.archive), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await _done(tester, db);
+  });
 
   testWidgets('письма нет в базе — сообщение, а не вечная загрузка', (tester) async {
     SharedPreferences.setMockInitialValues({});

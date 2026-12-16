@@ -3207,7 +3207,7 @@
     <string name="mailBarLeftHand">Standard: Reply on the left</string>
     <string name="mailBarCustom">Custom order</string>
     <string name="mailBarDragHint">Top to bottom here is left to right below a message. Drag by the handle on the right</string>
-    <string name="mailBarOrderHint">Reply is handier under your thumb, and Delete is safer away from the system Back button so you do not delete a message by accident.\n\nBy default Reply is on the left, as in most mail apps. For the right hand the buttons are mirrored: Reply on the right. You can also arrange them your own way.\n\nWhen text is typed in the Reply… field, the Reply and Reply all buttons turn colored and send it.</string>
+    <string name="mailBarOrderHint">The bar holds up to six buttons, More included. The ⊖ button moves an action to the More menu, and Add button puts any action from that menu on the bar.\n\nReply is handier under your thumb, and Delete is safer away from the system Back button so you do not delete a message by accident.\n\nBy default Reply is on the left, as in most mail apps. For the right hand the buttons are mirrored: Reply on the right. You can also arrange them your own way.\n\nWhen text is typed in the Reply… field, the Reply and Reply all buttons turn colored and send it.</string>
     <string name="confirmMailDelete">Ask before deleting</string>
     <string name="confirmMailDeleteDesc">The Delete button in an open message</string>
     <string name="deleteMailAskTitle">Delete this message?</string>
@@ -4616,5 +4616,8 @@
     <string name="barIslandHint">Rounded, with margins at the edges. Turn off for a full-width panel</string>
     <string name="mailMorePdfPrint">PDF and print</string>
     <string name="peekButtonsMailMore">More in an open email</string>
-    <string name="peekButtonsMailMoreIntro">The menu of the More button on the bar below an open email. Buttons that are already on the bar aren’t repeated in it: you change their order in Open email → Buttons below a message. An action that doesn’t apply to a message is skipped.</string>
+    <string name="peekButtonsMailMoreIntro">The menu of the More button on the bar below an open email. Buttons that are on the bar aren’t repeated in it: you choose which buttons are on the bar, and their order, in Open email → Buttons below a message. An action that doesn’t apply to a message is skipped.</string>
+    <string name="mailBarFull">Six buttons already — remove one to add another</string>
+    <string name="mailBarRemove">Remove from the bar</string>
+    <string name="mailBarCustomSet">Custom buttons</string>
 </resources>

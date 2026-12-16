@@ -3188,7 +3188,7 @@
     <string name="mailBarLeftHand">Standar: Balas di kiri</string>
     <string name="mailBarCustom">Urutan kustom</string>
     <string name="mailBarDragHint">Dari atas ke bawah di sini sama dengan dari kiri ke kanan di bawah email. Seret dengan gagang di sebelah kanan</string>
-    <string name="mailBarOrderHint">Balas lebih mudah dijangkau ibu jari, dan Hapus lebih aman jika jauh dari tombol Kembali sistem agar Anda tidak menghapus email secara tidak sengaja.\n\nSecara default Balas ada di kiri, seperti di sebagian besar aplikasi email. Untuk tangan kanan, susunannya dicerminkan: Balas di kanan. Anda juga dapat mengaturnya sendiri.\n\nSaat teks diketik di kolom Balas…, tombol Balas dan Balas semua berwarna dan mengirimkannya.</string>
+    <string name="mailBarOrderHint">Bilah memuat hingga enam tombol, termasuk «Lainnya». Tombol ⊖ memindahkan tindakan ke menu «Lainnya», dan «Tambah tombol» menaruh tindakan apa pun dari menu itu di bilah.\n\nBalas lebih mudah dijangkau ibu jari, dan Hapus lebih aman jika jauh dari tombol Kembali sistem agar Anda tidak menghapus email secara tidak sengaja.\n\nSecara default Balas ada di kiri, seperti di sebagian besar aplikasi email. Untuk tangan kanan, susunannya dicerminkan: Balas di kanan. Anda juga dapat mengaturnya sendiri.\n\nSaat teks diketik di kolom Balas…, tombol Balas dan Balas semua berwarna dan mengirimkannya.</string>
     <string name="confirmMailDelete">Tanya sebelum menghapus</string>
     <string name="confirmMailDeleteDesc">Tombol Hapus di email yang terbuka</string>
     <string name="deleteMailAskTitle">Hapus email ini?</string>
@@ -4589,5 +4589,8 @@
     <string name="barIslandHint">Membulat, dengan margin di tepi. Matikan untuk bilah selebar layar</string>
     <string name="mailMorePdfPrint">PDF dan cetak</string>
     <string name="peekButtonsMailMore">«Lainnya» di pesan yang dibuka</string>
-    <string name="peekButtonsMailMoreIntro">Menu tombol «Lainnya» di bilah bawah pesan yang dibuka. Tombol yang sudah ada di bilah tidak diulang di sini: urutannya diubah di «Email yang dibuka → Tombol di bawah email». Tindakan yang tidak berlaku untuk pesan dilewati.</string>
+    <string name="peekButtonsMailMoreIntro">Menu tombol «Lainnya» di bilah bawah pesan yang dibuka. Tombol yang ada di bilah tidak diulang di sini: tombol mana yang ada di bilah dan urutannya dipilih di «Email yang dibuka → Tombol di bawah email». Tindakan yang tidak berlaku untuk pesan dilewati.</string>
+    <string name="mailBarFull">Sudah ada enam tombol — hapus satu untuk menambahkan yang lain</string>
+    <string name="mailBarRemove">Hapus dari bilah</string>
+    <string name="mailBarCustomSet">Tombol sendiri</string>
 </resources>

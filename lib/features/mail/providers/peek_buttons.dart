@@ -144,12 +144,16 @@ String mailCardLabel(MailCardAction a, AppLocalizations l10n) => switch (a) {
       MailCardAction.delete => l10n.delete,
     };
 
-/// Действие «Ещё» под открытым письмом (2.7.21; отзыв на форуме 15.12.2026:
-/// «поправили только в списке писем, а если внутри письма на нижней панели
-/// нажать „ещё“ — остаётся полный набор иконок»). Кнопок самой панели
-/// («Ответить», «Ответить всем», «Переслать», «Позже», «Удалить») здесь
-/// нет; «Сохранить PDF» и «Печать» делали одно и то же — одна кнопка. Имя —
-/// ключ в настройках: не переименовывать.
+/// Действие открытого письма: кнопка панели под письмом или пункт её «Ещё»
+/// (2.7.21; отзыв на форуме 15.12.2026: «поправили только в списке писем, а
+/// если внутри письма на нижней панели нажать „ещё“ — остаётся полный набор
+/// иконок»). Что стоит на панели, в «Ещё» не повторяется. С 2.7.22
+/// (владелец 16.12.2026: «эти кнопки нельзя изменить, а только изменить
+/// порядок») на панель ставится любое действие: «Ответить», «Переслать»,
+/// «Позже», «Удалить» — тоже отсюда, а убранные с панели уходят в «Ещё».
+/// [more] — сама кнопка «Ещё»: только на панели. «Сохранить PDF» и «Печать»
+/// делали одно и то же — одна кнопка. Имя — ключ в настройках: не
+/// переименовывать.
 enum MailMoreAction {
   replyFiles,
   quickReplies,
@@ -181,13 +185,28 @@ enum MailMoreAction {
   redownload,
   mute,
   recall,
+  reply,
+  replyAll,
+  forward,
+  later,
+  delete,
+  more,
 }
 
 /// Группы «Ещё» открытого письма: подпись (ключ строки) и действия по
-/// порядку — как были (1.8.8), без кнопок панели.
+/// порядку — как были (1.8.8). Кнопки, стоящие на панели, пропускаются
+/// ([mailMoreLayout]); [MailMoreAction.more] — ни в одной группе.
 const mailMoreGroups = <(String, List<MailMoreAction>)>[
-  ('actionsRespond', [MailMoreAction.replyFiles, MailMoreAction.quickReplies, MailMoreAction.asEml]),
+  ('actionsRespond', [
+    MailMoreAction.reply,
+    MailMoreAction.replyAll,
+    MailMoreAction.forward,
+    MailMoreAction.replyFiles,
+    MailMoreAction.quickReplies,
+    MailMoreAction.asEml,
+  ]),
   ('actionsOrganize', [
+    MailMoreAction.later,
     MailMoreAction.archive,
     MailMoreAction.move,
     MailMoreAction.read,
@@ -198,6 +217,7 @@ const mailMoreGroups = <(String, List<MailMoreAction>)>[
     MailMoreAction.junk,
     MailMoreAction.block,
     MailMoreAction.sweep,
+    MailMoreAction.delete,
   ]),
   ('actionsCreate', [
     MailMoreAction.createEvent,
@@ -252,6 +272,12 @@ IconData mailMoreIcon(MailMoreAction a) => switch (a) {
       MailMoreAction.redownload => AppIcons.sync,
       MailMoreAction.mute => AppIcons.notifications_off,
       MailMoreAction.recall => AppIcons.undo,
+      MailMoreAction.reply => AppIcons.reply,
+      MailMoreAction.replyAll => AppIcons.reply_all,
+      MailMoreAction.forward => AppIcons.forward,
+      MailMoreAction.later => AppIcons.watch_later,
+      MailMoreAction.delete => AppIcons.delete,
+      MailMoreAction.more => AppIcons.more_horiz,
     };
 
 /// Название действия «Ещё» открытого письма на экране настройки.
@@ -286,6 +312,12 @@ String mailMoreLabel(MailMoreAction a, AppLocalizations l10n) => switch (a) {
       MailMoreAction.redownload => l10n.tr('redownload'),
       MailMoreAction.mute => l10n.tr('convMute'),
       MailMoreAction.recall => l10n.tr('recallMessage'),
+      MailMoreAction.reply => l10n.tr('reply'),
+      MailMoreAction.replyAll => l10n.tr('replyAll'),
+      MailMoreAction.forward => l10n.tr('forward'),
+      MailMoreAction.later => l10n.tr('later'),
+      MailMoreAction.delete => l10n.delete,
+      MailMoreAction.more => l10n.tr('more'),
     };
 
 /// Группы «Ещё» открытого письма: скрытое пользователем ([hidden]) и то,

@@ -3232,7 +3232,7 @@
     <string name="mailBarLeftHand">Štandardne: Odpovedať vľavo</string>
     <string name="mailBarCustom">Vlastné poradie</string>
     <string name="mailBarDragHint">Zhora nadol tu je zľava doprava pod správou. Ťahajte za úchyt vpravo</string>
-    <string name="mailBarOrderHint">Odpovedať je pohodlnejšie pod palcom a Odstrániť je bezpečnejšie ďalej od systémového tlačidla Späť, aby ste správu neodstránili omylom.\n\nPredvolene je Odpovedať vľavo, ako vo väčšine poštových aplikácií. Pre pravú ruku sú tlačidlá zrkadlovo obrátené: Odpovedať vpravo. Môžete ich usporiadať aj po svojom.\n\nKeď sa do poľa Odpovedať… zadá text, tlačidlá Odpovedať a Odpovedať všetkým sa zafarbia a text odošlú.</string>
+    <string name="mailBarOrderHint">Na lište je až šesť tlačidiel vrátane „Viac“. Tlačidlo ⊖ presunie akciu do ponuky „Viac“ a „Pridať tlačidlo“ dá na lištu ľubovoľnú akciu z tejto ponuky.\n\nOdpovedať je pohodlnejšie pod palcom a Odstrániť je bezpečnejšie ďalej od systémového tlačidla Späť, aby ste správu neodstránili omylom.\n\nPredvolene je Odpovedať vľavo, ako vo väčšine poštových aplikácií. Pre pravú ruku sú tlačidlá zrkadlovo obrátené: Odpovedať vpravo. Môžete ich usporiadať aj po svojom.\n\nKeď sa do poľa Odpovedať… zadá text, tlačidlá Odpovedať a Odpovedať všetkým sa zafarbia a text odošlú.</string>
     <string name="confirmMailDelete">Pýtať sa pred odstránením</string>
     <string name="confirmMailDeleteDesc">Tlačidlo Odstrániť v otvorenej správe</string>
     <string name="deleteMailAskTitle">Odstrániť túto správu?</string>
@@ -4649,5 +4649,8 @@
     <string name="barIslandHint">Zaoblený, s okrajmi po stranách. Vypnite pre panel cez celú šírku</string>
     <string name="mailMorePdfPrint">PDF a tlač</string>
     <string name="peekButtonsMailMore">„Viac“ v otvorenej správe</string>
-    <string name="peekButtonsMailMoreIntro">Ponuka tlačidla „Viac“ na lište pod otvorenou správou. Tlačidlá samotnej lišty sa v nej neopakujú: ich poradie zmeníte v „Otvorený e-mail → Tlačidlá pod správou“. Akcia, ktorá sa k správe nehodí, sa vynechá.</string>
+    <string name="peekButtonsMailMoreIntro">Ponuka tlačidla „Viac“ na lište pod otvorenou správou. Tlačidlá, ktoré sú na lište, sa v nej neopakujú: ktoré tlačidlá budú na lište a v akom poradí, zvolíte v „Otvorený e-mail → Tlačidlá pod správou“. Akcia, ktorá sa k správe nehodí, sa vynechá.</string>
+    <string name="mailBarFull">Už je tu šesť tlačidiel — jedno odoberte, aby ste mohli pridať iné</string>
+    <string name="mailBarRemove">Odobrať z lišty</string>
+    <string name="mailBarCustomSet">Vlastné tlačidlá</string>
 </resources>

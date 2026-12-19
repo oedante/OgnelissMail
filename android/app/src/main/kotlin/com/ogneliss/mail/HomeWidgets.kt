@@ -808,7 +808,12 @@ class CalendarWidget : OgnelissWidget() {
         val anchor = anchorOf(context, id, today)
         val e = st.edit().putLong("cal_at_$id", System.currentTimeMillis())
         when (op) {
-            "mode" -> e.putInt("cal_mode_$id", value.toInt().coerceIn(0, 3)).putLong("cal_anchor_$id", anchor)
+            // Вкладка — всегда с сегодняшнего дня, недели, месяца (замечание
+            // владельца 19.12.2026: после выбора дня в неделе «День» открывался
+            // на завтра — «плашка День должна быть на текущий день»). Другой
+            // день — стрелками или нажатием на день в неделе и месяце.
+            "mode" -> e.putInt("cal_mode_$id", value.toInt().coerceIn(0, 3))
+                .remove("cal_anchor_$id").remove("cal_sel_$id")
             "today" -> e.remove("cal_anchor_$id").remove("cal_sel_$id")
             // Месяц со встречами дня (1.6.49): нажатие на день — выбрать его.
             // День прошлого или следующего месяца по краю сетки (замечание

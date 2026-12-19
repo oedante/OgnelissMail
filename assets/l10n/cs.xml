@@ -4653,4 +4653,5 @@
     <string name="mailBarFull">Už je tu šest tlačítek — jedno odeberte, abyste mohli přidat jiné</string>
     <string name="mailBarRemove">Odebrat z lišty</string>
     <string name="mailBarCustomSet">Vlastní tlačítka</string>
+    <string name="folderLoadingCount">Načítání e-mailů: {count}</string>
 </resources>

@@ -45,6 +45,10 @@ class MailFreshnessLine extends ConsumerStatefulWidget {
   /// Строк текста (по умолчанию одна).
   final int maxLines;
 
+  /// Открытая папка долго загружается (2.7.23, FolderLoadWatch): сколько
+  /// писем уже пришло — «Загрузка писем: N» вместо времени обновления.
+  final int? loading;
+
   const MailFreshnessLine({
     super.key,
     required this.accounts,
@@ -53,6 +57,7 @@ class MailFreshnessLine extends ConsumerStatefulWidget {
     this.style,
     this.okColor,
     this.maxLines = 1,
+    this.loading,
   });
 
   @override
@@ -119,9 +124,14 @@ class _MailFreshnessLineState extends ConsumerState<MailFreshnessLine> with Widg
     final String text;
     IconData? icon;
     var ok = false;
+    final loading = widget.loading;
     if (!online) {
       text = at == null ? l10n.tr('offline') : l10n.tr('mailOfflineAsOf').replaceAll('{time}', _stamp(at, now));
       icon = AppIcons.cloud_off;
+    } else if (loading != null) {
+      text = loading > 0
+          ? l10n.tr('folderLoadingCount').replaceAll('{count}', AppDateFormat.number(context, loading))
+          : l10n.tr('mailUpdating');
     } else if ((f.stale || at == null) && syncing) {
       text = l10n.tr('mailUpdating');
     } else if (at == null) {

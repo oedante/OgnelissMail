@@ -4723,4 +4723,5 @@
     <string name="mailBarFull">توجد ستة أزرار بالفعل — أزل واحدًا لإضافة آخر</string>
     <string name="mailBarRemove">إزالة من الشريط</string>
     <string name="mailBarCustomSet">أزرار مخصصة</string>
+    <string name="folderLoadingCount">جارٍ تحميل الرسائل: {count}</string>
 </resources>

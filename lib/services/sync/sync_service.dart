@@ -74,6 +74,7 @@ import '../../services/notifications/messenger_notifications.dart' show Messenge
 import '../../services/rules/auto_rules_service.dart';
 import '../../widgets/common/sync_progress_indicator.dart';
 import '../../features/settings/providers/settings_provider.dart';
+import 'folder_load.dart';
 import '../../core/errors/error_text.dart';
 import '../../l10n/app_localizations.dart';
 import '../mail/own_identity_service.dart' show ownIdentityServiceProvider;
@@ -974,23 +975,72 @@ class SyncService {
   /// докачки истории, «Отправленных» и календаря — до нескольких минут
   /// (журнал пользователя 06.12.2026: 70 раз за час «ждёт предыдущую
   /// операцию»).
-  Future<void> syncSingleFolder(AccountModel account, FolderModel folder) =>
+  ///
+  /// [userAsked] — человек сам потянул список вниз или нажал «Обновить»:
+  /// пауза после сбоя связи ([_easOutageAt]) его не останавливает (2.7.23,
+  /// журнал пользователя 17.12.2026: ответ 502 при загрузке одной папки на
+  /// 20 с молча отменял обновление другой, открытой).
+  Future<void> syncSingleFolder(AccountModel account, FolderModel folder, {bool userAsked = false}) =>
       FinishInBackground.guard(() async {
-        if (_fullPass.contains(account.id) && await _askFullPass(account, folder)) return;
-        await _exclusive(account.id, () => _syncSingleFolderImpl(account, folder));
+        if (_fullPass.contains(account.id) && await _askFullPass(account, folder, userAsked: userAsked)) return;
+        await _exclusive(account.id, () => _syncSingleFolderImpl(account, folder, userAsked: userAsked));
       });
+
+  /// Когда папку, которую ящик сам не проверяет, последний раз проверяли
+  /// при открытии: «ящик|папка» → время.
+  final Map<String, DateTime> _openChecks = {};
+
+  /// Открытую папку проверяем не чаще этого.
+  static const openCheckEvery = Duration(minutes: 2);
+
+  /// Открыта папка ящика Exchange, которую ящик сам не проверяет (2.7.23,
+  /// отзыв пользователя на форуме 17.12.2026: «Не синхронизируются письма
+  /// в папках»). Свои папки Exchange (их наполняют правила Outlook) по
+  /// умолчанию не проверяются ни по таймеру, ни при открытии — только если
+  /// потянуть список вниз, и в них неделями лежали старые письма. Теперь
+  /// при открытии — проверка в фоне: список показывается сразу из базы, новые
+  /// письма появляются по ходу. Не чаще [openCheckEvery], без сети и в
+  /// ящике «Только вручную» — нет. IMAP — нет: там выключены по умолчанию
+  /// только «виртуальные» папки («Вся почта» Gmail — весь ящик целиком).
+  Future<void> checkOpenedFolder(AccountModel account, FolderModel folder) async {
+    if (folder.isSynced || !account.isMsExchange) return;
+    if (!account.isActive || account.authFailedAt != null) return;
+    if (account.syncInterval == SyncInterval.manual) return;
+    final net = _ref.read(connectivityServiceProvider);
+    if (!net.isConnected) return;
+    if ((_ref.read(settingsProvider).syncOnlyWifi || account.syncOnlyWifi) && !net.isWifi) return;
+    final key = '${account.id}|${folder.id}';
+    final now = DateTime.now();
+    final last = _openChecks[key];
+    if (last != null && now.difference(last) < openCheckEvery) return;
+    _openChecks[key] = now;
+    AppLogger.info('Папка ${folder.displayName} открыта — проверяю (сама не проверяется)');
+    try {
+      await syncSingleFolder(account, folder, userAsked: true);
+    } catch (e) {
+      AppLogger.info('Проверка открытой папки ${folder.displayName}: $e');
+    }
+  }
 
   /// Ящики, у которых идёт полный проход (он держит очередь ящика).
   final Set<String> _fullPass = {};
 
   /// Папки, которые ждут полного прохода (push, открытая папка): он проверит
   /// их между своими папками. true — проверена, false — проход кончился
-  /// раньше, проверять самому.
-  final Map<String, Map<String, ({FolderModel folder, Completer<bool> done})>> _urgent = {};
+  /// раньше, проверять самому. userAsked — среди ждущих есть жест
+  /// человека: пауза после сбоя связи папку не пропускает (2.7.23).
+  final Map<String, Map<String, ({FolderModel folder, Completer<bool> done, bool userAsked})>> _urgent = {};
 
-  Future<bool> _askFullPass(AccountModel account, FolderModel folder) {
+  Future<bool> _askFullPass(AccountModel account, FolderModel folder, {bool userAsked = false}) {
     final m = _urgent.putIfAbsent(account.id, () => {});
-    return m.putIfAbsent(folder.id, () => (folder: folder, done: Completer<bool>())).done.future;
+    final was = m[folder.id];
+    if (was != null) {
+      if (userAsked && !was.userAsked) m[folder.id] = (folder: was.folder, done: was.done, userAsked: true);
+      return was.done.future;
+    }
+    final r = (folder: folder, done: Completer<bool>(), userAsked: userAsked);
+    m[folder.id] = r;
+    return r.done.future;
   }
 
   /// Точка между папками полного прохода: проверить ждущие папки.
@@ -1000,7 +1050,7 @@ class SyncService {
     for (final r in m.values) {
       AppLogger.info('Синхронизация ${account.email}: «${r.folder.displayName}» — вне очереди, посреди проверки ящика');
       try {
-        await _syncSingleFolderImpl(account, r.folder);
+        await _syncSingleFolderImpl(account, r.folder, userAsked: r.userAsked);
       } catch (_) {
         // В журнале уже есть (syncSingleFolder … failed); push повторит.
       }
@@ -1128,7 +1178,7 @@ class SyncService {
         unawaited(_ref.read(draftSyncServiceProvider).uploadPending().catchError((_) {}));
       });
 
-  Future<void> _syncSingleFolderImpl(AccountModel account, FolderModel folder) async {
+  Future<void> _syncSingleFolderImpl(AccountModel account, FolderModel folder, {bool userAsked = false}) async {
     // Ключ — аккаунт и папка: id папки («INBOX», «5») совпадает у разных ящиков.
     final key = '${account.id}|${folder.id}';
     if (_foldersSyncing.contains(key)) return;
@@ -1146,11 +1196,12 @@ class SyncService {
       // следующий push после восстановления сети.
       if (account.usesEas) {
         final at = _easOutageAt[account.id];
-        if (at != null && DateTime.now().difference(at) < const Duration(seconds: 20)) {
+        if (!userAsked && at != null && DateTime.now().difference(at) < const Duration(seconds: 20)) {
           AppLogger.debug('syncSingleFolder(${folder.id}): нет связи с сервером — пропуск');
           return;
         }
       }
+      _loadBegin(key);
       await _flushQueueQuiet(account);
       if (account.usesEas) {
         final engine = _ref.read(mailEngineServiceProvider);
@@ -1174,7 +1225,28 @@ class SyncService {
       rethrow;
     } finally {
       _foldersSyncing.remove(key);
+      if (!_continuationPending.contains(key)) _loadEnd(key);
     }
+  }
+
+  /// Загрузка папки для индикатора в ленте (2.7.23, [folderLoadsProvider]):
+  /// началась — запись с числом писем (продолжение — с прежним числом).
+  void _loadBegin(String key) {
+    final m = _ref.read(folderLoadsProvider.notifier);
+    if (!m.state.containsKey(key)) m.state = {...m.state, key: 0};
+  }
+
+  /// Сервер прислал [n] писем папки, которая сейчас загружается.
+  void _loadAdd(String key, int n) {
+    final m = _ref.read(folderLoadsProvider.notifier);
+    final was = m.state[key];
+    if (was == null || n <= 0) return;
+    m.state = {...m.state, key: was + n};
+  }
+
+  void _loadEnd(String key) {
+    final m = _ref.read(folderLoadsProvider.notifier);
+    if (m.state.containsKey(key)) m.state = {...m.state}..remove(key);
   }
 
   /// Разобрать очередь аккаунта, если в ней что-то есть (без ошибок наверх).
@@ -1992,15 +2064,26 @@ class SyncService {
     _continuations[key] = n;
     AppLogger.info('Синк ${account.email}/${folder.displayName}: '
         'догружаем остаток (шаг $n)');
+    // Загрузка не закончена: индикатор в ленте остаётся на паузу между
+    // шагами.
+    _continuationPending.add(key);
     Future.delayed(const Duration(seconds: 2), () async {
+      _continuationPending.remove(key);
       try {
         await syncSingleFolder(account, folder);
       } catch (e) {
         _continuations.remove(key);
         AppLogger.warning('Продолжение синхронизации ${folder.displayName}: $e');
+      } finally {
+        // Шаг пропущен (папку уже синхронизируют, полный проход) или упал —
+        // индикатор не должен остаться навсегда.
+        if (!_continuationPending.contains(key) && !_foldersSyncing.contains(key)) _loadEnd(key);
       }
     });
   }
+
+  /// Папки, у которых следующий шаг загрузки ждёт своей паузы.
+  final Set<String> _continuationPending = {};
 
   /// Текст черновиков [ids], изменённых на сервере, — сбросить: при
   /// открытии он загрузится заново. Черновик, открытый сейчас в редакторе,
@@ -4504,6 +4587,7 @@ class SyncService {
     /// каждого письма): снятые в Outlook снимаются и здесь. Иначе — объединение.
     bool serverCategories = false,
   }) async {
+    _loadAdd(folderLoadKey(accountId, folder.id), emails.length);
     // Период синхронизации аккаунта (месяц / полгода / год / всё): письма
     // старше среза не сохраняем. ActiveSync для окон больше месяца отдаёт
     // всё, IMAP догружает историю — срез здесь общий для всех протоколов.

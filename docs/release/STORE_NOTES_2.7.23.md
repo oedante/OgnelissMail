@@ -1,0 +1,329 @@
+# «Что нового» — 2.7.23 (195), после 2.7.22 (194)
+
+Версию 2.7.23 владелец попросил 17.12.2026 («Предложение принимается.
+Делай, подними версию и пришли архив и что нового») по отзыву пользователя
+на форуме «Не синхронизируются письма в папках в почте на iOS», там же —
+«Может ещё можно сделать полосу загрузки при длительной синхронизации, чтобы
+пользователь понимал, что загрузка ещё идёт. Или иной индикатор загрузки».
+Тег `v2.7.22` владелец поставил на `89a23bd1` (PR #227, 15.12: остров под
+письмом и в карточке контакта). Поэтому 2.7.23 = слитое 16.12 после тега
+(PR #230 — плотный остров над письмом, свои кнопки под письмом, новое письмо
+островом, раздел 4.38 HANDOFF; PR #231 — «Весь период», 4.39; подробно —
+`STORE_NOTES_2.7.22.md`, «Сделано с 2.7.20», «Из 2.7.22», пункты с 16.12)
+и проверка папок Exchange при открытии, повтор после 502 шлюза и индикатор
+загрузки (раздел 4.40). Шаги владельца — `OWNER_STEPS_2.7.23.md`.
+
+С `v2.7.22` изменены код Dart (синхронизация, движок ActiveSync, лента,
+открытое и новое письмо, настройки кнопок) и строки интерфейса (4 новых на
+27 языках: 3 — шторка «Кнопки под письмом», 1 — «Загрузка писем: …»; 2
+дополненных). Схема базы (31), библиотеки, серверы, `Info.plist`, Swift,
+Kotlin, `AndroidManifest.xml` и файлы Xcode с 2.7.22 не менялись.
+
+**Какие тексты брать.** Основные тексты ниже — «после 2.7.22» (сборка из
+тега `v2.7.22`), пять пунктов. Если в магазин ушла сборка 2.7.22 из архива
+16.12 (с «Весь период» и своими кнопками) — в конце файла.
+
+## Сделано с 2.7.22
+
+Из 16.12 (после тега, подробно — `STORE_NOTES_2.7.22.md`):
+
+- **Над письмом остров почти непрозрачный** (владелец: «Прозрачность нижней
+  панели иногда не позволяет разглядеть обозначение кнопок на ней»). В
+  текстах — в четвёртом пункте («подписи лучше читаются»).
+- **Свои кнопки под письмом** (владелец: «эти кнопки нельзя изменить, а
+  только изменить порядок»). В текстах — четвёртый пункт.
+- **Новое письмо — островом** (владелец: «В новом письме старая нижняя
+  панель»). В текстах — пятый пункт.
+- **«Весь период» — вся почта, а не последний год** (отзыв пользователя на
+  форуме). В текстах — третий пункт.
+
+Из 2.7.23 (17.12):
+
+- **Свои папки Exchange проверяются при открытии** (отзыв пользователя на
+  форуме: «Не синхронизируются письма в папках в почте на iOS»). Папки, в
+  которые правила Outlook складывают почту, сами не проверялись — только
+  если потянуть ленту вниз, и в них лежали письма недельной давности. Теперь
+  при открытии такой папки ящика Exchange (ActiveSync или EWS) — проверка в фоне, не
+  чаще раза в 2 минуты; без сети, при «только Wi-Fi» без Wi-Fi и в ящике
+  «Только вручную» — нет. IMAP — без изменений. В текстах — первый пункт.
+- **«Потянуть вниз» не пропускается после сбоя сервера.** Ответ 502 от шлюза
+  перед Exchange на 20 секунд выключал обновление открытой папки; теперь
+  жест и проверка при открытии идут сразу. В тексты не входит (часть
+  первого пункта).
+- **Повтор порции после 502/504 шлюза** — один, через 3 секунды: загрузка
+  большой папки идёт дальше, а не обрывается. В текстах — во втором пункте
+  («продолжается после кратких сбоев сервера»: повтор один, при долгом сбое
+  загрузка всё же останавливается).
+- **Индикатор долгой загрузки папки** (владелец: «Может ещё можно сделать
+  полосу загрузки при длительной синхронизации»). Если открытая папка
+  загружается дольше 2 секунд — вверху ленты тонкая бегущая полоса (без
+  процента: Exchange не сообщает, сколько осталось), под заголовком —
+  «Обновление…», затем «Загрузка писем: 1 250». В текстах — второй пункт.
+
+## Кратко (RU / EN), после 2.7.22
+
+**RU.** Письма в своих папках Exchange, куда их складывают правила Outlook,
+теперь появляются сразу при открытии папки. Долгую загрузку видно по
+полосе вверху ленты и счётчику писем, а краткий сбой сервера её больше не
+обрывает. «Весь период» синхронизации загружает всю почту ящика. Кнопки под
+открытым письмом можно выбрать, их подписи лучше читаются, а у нового
+письма — тоже панель-«остров».
+
+**EN.** Emails in your own Exchange folders, where Outlook rules put them,
+now show up as soon as you open the folder. A long load shows a bar at the
+top of the list and an email count, and a brief server error no longer
+stops it. The “All time” sync period loads the whole mailbox. You can choose
+the buttons below an open email, their labels are easier to read, and new
+emails get the island bar too.
+
+## Google Play — короткий текст (27 языков), после 2.7.22
+
+Пять пунктов; все 27 текстов — до 500 знаков (самый длинный — 472,
+французский). «Весь период» и «Загрузка писем» — как в приложении (строки
+`syncPeriodAll`, `folderLoadingCount`).
+
+```
+<ru-RU>
+• Exchange: письма в своих папках (по правилам Outlook) появляются сразу при открытии папки
+• Долгая загрузка папки видна по полосе и счётчику писем, а после кратких сбоев сервера продолжается
+• «Весь период» синхронизации загружает всю почту, а не только последний год
+• Кнопки под открытым письмом теперь можно выбрать, а их подписи лучше читаются
+• Новое письмо — тоже с панелью-«островом»
+</ru-RU>
+<en-US>
+• Exchange: emails in your own folders (filled by Outlook rules) now show up as soon as you open the folder
+• A long folder load now shows a progress bar and an email count, and continues after brief server errors
+• The “All time” sync period now loads the whole mailbox, not just the last year
+• You can now choose the buttons below an open email, and their labels are easier to read
+• New emails now have the floating island bar too
+</en-US>
+<de-DE>
+• Exchange: Nachrichten in eigenen Ordnern (per Outlook-Regel) erscheinen jetzt sofort beim Öffnen des Ordners
+• Langes Laden eines Ordners zeigt einen Balken und die Zahl der Nachrichten und läuft nach kurzen Serverfehlern weiter
+• „Gesamter Zeitraum“ lädt jetzt das ganze Postfach, nicht nur das letzte Jahr
+• Die Schaltflächen unter einer geöffneten Nachricht sind jetzt frei wählbar und besser lesbar
+• Auch neue Nachrichten haben jetzt die schwebende Insel-Leiste
+</de-DE>
+<fr-FR>
+• Exchange : les e-mails de vos propres dossiers (règles Outlook) apparaissent dès l’ouverture du dossier
+• Un long chargement de dossier affiche une barre et le nombre d’e-mails, et reprend après une brève erreur du serveur
+• « Toute la période » charge désormais toute la boîte, pas seulement la dernière année
+• Les boutons sous un message ouvert se choisissent désormais, et leurs libellés sont plus lisibles
+• Les nouveaux messages ont aussi la barre en îlot flottant
+</fr-FR>
+<ar>
+• Exchange: تظهر الرسائل في مجلداتك الخاصة (التي تملؤها قواعد Outlook) فور فتح المجلد
+• يُظهر التحميل الطويل للمجلد شريطًا وعدد الرسائل، ويستمر بعد أعطال الخادم القصيرة
+• فترة المزامنة «كل الفترات» تحمّل الآن البريد كله، لا السنة الأخيرة فقط
+• يمكن الآن اختيار الأزرار أسفل الرسالة المفتوحة، وصارت تسمياتها أوضح
+• الرسالة الجديدة أيضًا بشريط عائم على شكل جزيرة
+</ar>
+<hu-HU>
+• Exchange: a saját mappák (Outlook-szabállyal töltöttek) levelei a mappa megnyitásakor azonnal megjelennek
+• A mappa hosszú betöltését sáv és a levelek száma jelzi, és rövid szerverhiba után folytatódik
+• A „Teljes időszak” most a teljes postafiókot betölti, nem csak az utolsó évet
+• A megnyitott üzenet alatti gombok most választhatók, és feliratuk jobban olvasható
+• Az új üzenet is lebegő sziget sávot kapott
+</hu-HU>
+<vi>
+• Exchange: thư trong thư mục riêng (do quy tắc Outlook sắp xếp) hiện ngay khi mở thư mục
+• Khi thư mục tải lâu sẽ có thanh tiến trình và số thư, và tiếp tục tải sau lỗi máy chủ ngắn
+• Khoảng đồng bộ «Toàn bộ thời gian» giờ tải toàn bộ hộp thư, không chỉ năm gần nhất
+• Giờ có thể chọn các nút bên dưới thư đang mở, và nhãn nút dễ đọc hơn
+• Thư mới cũng có thanh dạng đảo nổi
+</vi>
+<da-DK>
+• Exchange: e-mails i dine egne mapper (fra Outlook-regler) vises straks, når du åbner mappen
+• Lang indlæsning af en mappe viser nu en bjælke og antallet af e-mails og fortsætter efter korte serverfejl
+• “Hele perioden” indlæser nu hele postkassen, ikke kun det seneste år
+• Du kan nu vælge knapperne under en åben besked, og deres tekster er lettere at læse
+• Nye beskeder har nu også den svævende ø-bjælke
+</da-DK>
+<iw-IL>
+• Exchange: הודעות בתיקיות שלכם (לפי כללי Outlook) מופיעות מיד עם פתיחת התיקייה
+• טעינה ארוכה של תיקייה מציגה פס ומספר הודעות, וממשיכה אחרי תקלות שרת קצרות
+• „כל התקופה” טוענת עכשיו את כל תיבת הדואר, לא רק את השנה האחרונה
+• עכשיו אפשר לבחור את הכפתורים שמתחת להודעה פתוחה, והתוויות שלהם קריאות יותר
+• גם בהודעה חדשה יש עכשיו סרגל אי צף
+</iw-IL>
+<id>
+• Exchange: email di folder Anda sendiri (dari aturan Outlook) langsung muncul saat folder dibuka
+• Pemuatan folder yang lama kini menampilkan bilah dan jumlah email, dan berlanjut setelah gangguan server singkat
+• «Semua waktu» kini memuat seluruh kotak surat, bukan hanya setahun terakhir
+• Tombol di bawah pesan yang dibuka kini bisa dipilih, dan labelnya lebih mudah dibaca
+• Pesan baru kini juga memakai bilah pulau melayang
+</id>
+<es-ES>
+• Exchange: los correos de sus carpetas propias (por reglas de Outlook) aparecen al abrir la carpeta
+• La carga larga de una carpeta muestra una barra y el número de correos, y continúa tras fallos breves del servidor
+• «Todo el periodo» ahora carga todo el buzón, no solo el último año
+• Ahora puede elegir los botones bajo un mensaje abierto, y sus etiquetas se leen mejor
+• Los mensajes nuevos también tienen la barra en isla flotante
+</es-ES>
+<it-IT>
+• Exchange: le email nelle tue cartelle (riempite dalle regole di Outlook) compaiono appena apri la cartella
+• Il caricamento lungo di una cartella mostra una barra e il numero di email, e prosegue dopo brevi errori del server
+• «Tutto il periodo» ora carica l’intera casella, non solo l’ultimo anno
+• Ora puoi scegliere i pulsanti sotto un messaggio aperto, e le etichette si leggono meglio
+• Anche i nuovi messaggi hanno la barra a isola fluttuante
+</it-IT>
+<zh-CN>
+• Exchange：自建文件夹（按 Outlook 规则归档）中的邮件在打开文件夹时立即显示
+• 文件夹加载较久时会显示进度条和邮件数量，服务器短暂出错后也会继续
+• 同步期限“全部时间”现在会加载整个邮箱，而不只是最近一年
+• 现在可以自选已打开邮件下方的按钮，按钮文字也更清晰易读
+• 新邮件的栏也改为悬浮岛样式
+</zh-CN>
+<ko-KR>
+• Exchange: Outlook 규칙으로 정리된 내 폴더의 메일이 폴더를 열면 바로 표시됩니다
+• 폴더를 오래 불러올 때 진행 막대와 메일 수가 표시되며, 서버 오류가 잠깐 나도 계속 진행됩니다
+• '전체 기간'은 이제 최근 1년이 아니라 메일함 전체를 불러옵니다
+• 이제 열린 메일 아래 버튼을 직접 고를 수 있고, 버튼 이름도 더 잘 보입니다
+• 새 메일에도 떠 있는 섬 모양 막대가 적용됩니다
+</ko-KR>
+<nl-NL>
+• Exchange: e-mails in eigen mappen (via Outlook-regels) verschijnen direct bij het openen van de map
+• Lang laden van een map toont nu een balk en het aantal e-mails, en gaat door na korte serverfouten
+• Synchronisatieperiode ‘Alles’ laadt nu de hele mailbox, niet alleen het laatste jaar
+• U kiest nu zelf de knoppen onder een geopend bericht, en hun labels zijn beter leesbaar
+• Nieuwe berichten hebben nu ook de zwevende eilandbalk
+</nl-NL>
+<no-NO>
+• Exchange: e-post i egne mapper (fra Outlook-regler) vises straks når du åpner mappen
+• Lang innlasting av en mappe viser nå en linje og antall e-poster, og fortsetter etter korte serverfeil
+• «Hele perioden» laster nå inn hele postkassen, ikke bare det siste året
+• Du kan nå velge knappene under en åpen melding, og tekstene deres er lettere å lese
+• Nye meldinger har nå også den svevende øy-linjen
+</no-NO>
+<pl-PL>
+• Exchange: wiadomości we własnych folderach (z reguł Outlooka) pojawiają się od razu po otwarciu folderu
+• Długie wczytywanie folderu pokazuje pasek i liczbę wiadomości, a po krótkich błędach serwera trwa dalej
+• „Cały okres” wczytuje teraz całą skrzynkę, a nie tylko ostatni rok
+• Przyciski pod otwartą wiadomością można teraz wybrać, a ich podpisy są czytelniejsze
+• Nowa wiadomość też ma pływający pasek-wyspę
+</pl-PL>
+<pt-BR>
+• Exchange: os e-mails das suas pastas próprias (por regras do Outlook) aparecem assim que você abre a pasta
+• O carregamento longo de uma pasta mostra uma barra e o número de e-mails, e continua após falhas breves do servidor
+• “Todo o período” agora carrega a caixa inteira, não só o último ano
+• Agora você escolhe os botões abaixo da mensagem aberta, e os rótulos ficaram mais legíveis
+• A nova mensagem também tem a barra em ilha flutuante
+</pt-BR>
+<ro>
+• Exchange: e-mailurile din dosarele proprii (după regulile Outlook) apar imediat ce deschideți dosarul
+• Încărcarea lungă a unui dosar afișează o bară și numărul de e-mailuri și continuă după erori scurte ale serverului
+• „Toată perioada” încarcă acum toată căsuța, nu doar ultimul an
+• Butoanele de sub mesajul deschis se pot alege acum, iar etichetele lor se citesc mai ușor
+• Mesajul nou are și el bara în formă de insulă plutitoare
+</ro>
+<sk>
+• Exchange: e-maily vo vlastných priečinkoch (podľa pravidiel Outlooku) sa zobrazia hneď po otvorení priečinka
+• Dlhé načítavanie priečinka ukazuje pruh a počet e-mailov a po krátkych chybách servera pokračuje
+• „Celé obdobie“ teraz načíta celú schránku, nielen posledný rok
+• Tlačidlá pod otvorenou správou si teraz môžete vybrať a ich popisy sú čitateľnejšie
+• Aj nová správa má teraz plávajúcu lištu-ostrov
+</sk>
+<th>
+• Exchange: อีเมลในโฟลเดอร์ของคุณเอง (จากกฎของ Outlook) แสดงทันทีเมื่อเปิดโฟลเดอร์
+• เมื่อโหลดโฟลเดอร์นาน จะแสดงแถบความคืบหน้าและจำนวนอีเมล และโหลดต่อได้หลังเซิร์ฟเวอร์ขัดข้องชั่วครู่
+• ช่วงซิงค์ «ทั้งหมด» โหลดอีเมลทั้งกล่องแล้ว ไม่ใช่แค่ปีล่าสุด
+• เลือกปุ่มใต้อีเมลที่เปิดอยู่ได้เองแล้ว และป้ายปุ่มอ่านง่ายขึ้น
+• อีเมลใหม่ก็มีแถบแบบเกาะลอยแล้วเช่นกัน
+</th>
+<tr-TR>
+• Exchange: kendi klasörlerinizdeki (Outlook kurallarıyla gelen) iletiler klasörü açınca hemen görünür
+• Uzun süren klasör yüklemesi artık bir çubuk ve ileti sayısı gösterir, kısa sunucu hatalarından sonra da devam eder
+• “Tüm zamanlar” artık yalnızca son yılı değil, tüm posta kutusunu yükler
+• Açık iletinin altındaki düğmeleri artık siz seçebilirsiniz, etiketleri de daha okunaklı
+• Yeni iletide de yüzen ada çubuğu var
+</tr-TR>
+<fi-FI>
+• Exchange: omien kansioiden (Outlook-sääntöjen) viestit näkyvät heti, kun avaat kansion
+• Kansion pitkä lataus näyttää nyt palkin ja viestien määrän, ja jatkuu lyhyiden palvelinvirheiden jälkeen
+• ”Koko ajanjakso” lataa nyt koko postilaatikon, ei vain viimeistä vuotta
+• Avatun viestin alla olevat painikkeet voi nyt valita, ja niiden tekstit ovat selkeämpiä
+• Myös uudessa viestissä on nyt leijuva saarekepalkki
+</fi-FI>
+<hi-IN>
+• Exchange: आपके अपने फ़ोल्डरों (Outlook नियमों से भरे) के ईमेल फ़ोल्डर खोलते ही दिखते हैं
+• फ़ोल्डर देर तक लोड होने पर अब पट्टी और ईमेल की संख्या दिखती है, और सर्वर की छोटी गड़बड़ी के बाद भी लोडिंग जारी रहती है
+• «पूरी अवधि» अब केवल पिछला साल नहीं, पूरा मेलबॉक्स लोड करती है
+• खुले संदेश के नीचे के बटन अब आप खुद चुन सकते हैं, और उनके नाम पढ़ने में आसान हैं
+• नए संदेश में भी अब तैरती द्वीप पट्टी है
+</hi-IN>
+<cs-CZ>
+• Exchange: e-maily ve vlastních složkách (podle pravidel Outlooku) se zobrazí hned po otevření složky
+• Dlouhé načítání složky ukazuje pruh a počet e-mailů a po krátkých chybách serveru pokračuje
+• „Celé období“ teď načte celou schránku, ne jen poslední rok
+• Tlačítka pod otevřenou zprávou si teď můžete vybrat a jejich popisky jsou čitelnější
+• I nová zpráva má teď plovoucí lištu-ostrov
+</cs-CZ>
+<sv-SE>
+• Exchange: e-post i egna mappar (från Outlook-regler) visas direkt när du öppnar mappen
+• Lång inläsning av en mapp visar nu ett fält och antalet meddelanden och fortsätter efter korta serverfel
+• ”Hela perioden” läser nu in hela brevlådan, inte bara det senaste året
+• Du kan nu välja knapparna under ett öppet meddelande, och deras etiketter är lättare att läsa
+• Nya meddelanden har nu också det svävande ö-fältet
+</sv-SE>
+<ja-JP>
+• Exchange：Outlook のルールで振り分けた自分のフォルダーのメールが、フォルダーを開くとすぐに表示されます
+• フォルダーの読み込みが長いときはバーとメール数が表示され、サーバーの一時的なエラーの後も続行されます
+• 同期期間「すべての期間」で、直近 1 年だけでなくメールボックス全体を読み込むようになりました
+• 開いたメールの下のボタンを自由に選べるようになり、ラベルも読みやすくなりました
+• 新規メールのバーも浮かぶ島の形になりました
+</ja-JP>
+```
+
+## App Store — iPhone и iPad (ru, en, de, fr), после 2.7.22
+
+Острова и кнопки под письмом — только на телефоне, а тексты App Store общие
+для iPhone, iPad и Mac — четвёртый и пятый пункты начинаются с «На iPhone».
+Предел App Store — 4000 знаков.
+
+```
+<ru-RU>
+• Exchange: письма в своих папках (по правилам Outlook) появляются сразу при открытии папки
+• Долгая загрузка папки видна по полосе и счётчику писем, а после кратких сбоев сервера продолжается
+• «Весь период» синхронизации загружает всю почту, а не только последний год
+• На iPhone кнопки под открытым письмом теперь можно выбрать, а их подписи лучше читаются
+• На iPhone новое письмо — тоже с панелью-«островом»
+</ru-RU>
+<en-US>
+• Exchange: emails in your own folders (filled by Outlook rules) now show up as soon as you open the folder
+• A long folder load now shows a progress bar and an email count, and continues after brief server errors
+• The “All time” sync period now loads the whole mailbox, not just the last year
+• On iPhone you can now choose the buttons below an open email, and their labels are easier to read
+• On iPhone new emails now have the floating island bar too
+</en-US>
+<de-DE>
+• Exchange: Nachrichten in eigenen Ordnern (per Outlook-Regel) erscheinen jetzt sofort beim Öffnen des Ordners
+• Langes Laden eines Ordners zeigt einen Balken und die Zahl der Nachrichten und läuft nach kurzen Serverfehlern weiter
+• „Gesamter Zeitraum“ lädt jetzt das ganze Postfach, nicht nur das letzte Jahr
+• Auf dem iPhone sind die Schaltflächen unter einer geöffneten Nachricht jetzt frei wählbar und besser lesbar
+• Auf dem iPhone haben auch neue Nachrichten jetzt die schwebende Insel-Leiste
+</de-DE>
+<fr-FR>
+• Exchange : les e-mails de vos propres dossiers (règles Outlook) apparaissent dès l’ouverture du dossier
+• Un long chargement de dossier affiche une barre et le nombre d’e-mails, et reprend après une brève erreur du serveur
+• « Toute la période » charge désormais toute la boîte, pas seulement la dernière année
+• Sur iPhone, les boutons sous un message ouvert se choisissent désormais, et leurs libellés sont plus lisibles
+• Sur iPhone, les nouveaux messages ont aussi la barre en îlot flottant
+</fr-FR>
+```
+
+## Если в магазин ушла 2.7.22 из архива 16.12
+
+Тогда «Весь период», свои кнопки и остров нового письма уже у
+пользователей, и новое — только первые два пункта. Google Play и App Store —
+первые два пункта текстов выше, без изменений (самый длинный — 230 знаков,
+немецкий).
+
+**RU.** Письма в своих папках Exchange, куда их складывают правила Outlook,
+теперь появляются сразу при открытии папки. Долгую загрузку видно по
+полосе вверху ленты и счётчику писем, а краткий сбой сервера её больше не
+обрывает.
+
+**EN.** Emails in your own Exchange folders, where Outlook rules put them,
+now show up as soon as you open the folder. A long load shows a bar at the
+top of the list and an email count, and a brief server error no longer
+stops it.

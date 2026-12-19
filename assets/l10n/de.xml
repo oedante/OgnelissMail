@@ -4620,4 +4620,5 @@
     <string name="mailBarFull">Schon sechs Schaltflächen – entfernen Sie eine, um eine andere hinzuzufügen</string>
     <string name="mailBarRemove">Aus der Leiste entfernen</string>
     <string name="mailBarCustomSet">Eigene Schaltflächen</string>
+    <string name="folderLoadingCount">Nachrichten werden geladen: {count}</string>
 </resources>

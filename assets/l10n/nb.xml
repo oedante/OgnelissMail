@@ -4620,4 +4620,5 @@
     <string name="mailBarFull">Allerede seks knapper – fjern én for å legge til en annen</string>
     <string name="mailBarRemove">Fjern fra linjen</string>
     <string name="mailBarCustomSet">Egne knapper</string>
+    <string name="folderLoadingCount">Laster inn e-post: {count}</string>
 </resources>

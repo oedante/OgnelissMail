@@ -19,6 +19,7 @@ import '../providers/start_screen.dart' show startRouteProvider;
 import '../widgets/start_screen_choice.dart' show maybeOfferStartScreen;
 import '../providers/folder_follow.dart';
 import '../../../core/theme/app_icons.dart';
+import '../widgets/folder_load_bar.dart';
 import '../../../widgets/common/sync_progress_indicator.dart' show SyncStatusDot, SyncStatus, syncStatusProvider;
 import '../../../core/navigation/app_router.dart' show mailDetailPath, conversationPath, mailPagerPath;
 import '../../../core/logging/open_trace.dart';
@@ -902,15 +903,22 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                         );
                       })
                     else if (account != null)
-                      MailFreshnessLine(
-                        accounts: [account],
-                        warnColor: fg ?? AppColors.warningText(context),
-                        style: barTheme.textTheme.bodySmall?.copyWith(
-                          color: barTheme.colorScheme.onSurface.withValues(alpha: 0.6),
-                          fontSize: 11,
+                      // Открытая папка долго загружается — «Загрузка писем:
+                      // N» вместо времени обновления (2.7.23).
+                      FolderLoadWatch(
+                        accountId: account.id,
+                        folderId: _openFolderId(),
+                        builder: (_, loading) => MailFreshnessLine(
+                          accounts: [account],
+                          loading: loading,
+                          warnColor: fg ?? AppColors.warningText(context),
+                          style: barTheme.textTheme.bodySmall?.copyWith(
+                            color: barTheme.colorScheme.onSurface.withValues(alpha: 0.6),
+                            fontSize: 11,
+                          ),
+                          // Название ящика (2.6.1) — вместо адреса.
+                          tail: [TextSpan(text: ref.watch(accountLabelsProvider)[account.id] ?? account.email)],
                         ),
-                        // Название ящика (2.6.1) — вместо адреса.
-                        tail: [TextSpan(text: ref.watch(accountLabelsProvider)[account.id] ?? account.email)],
                       ),
                   ],
                 ),
@@ -1094,7 +1102,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         position: panePos,
         body: Focus(
           focusNode: _listFocus,
-          child: _withBottomStrips(_buildBodyKeepingPrevious(emailState, theme, l10n, settings)),
+          child: _withBottomStrips(_withFolderLoadBar(_buildBodyKeepingPrevious(emailState, theme, l10n, settings))),
         ),
       ),
     )),
@@ -1435,6 +1443,26 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
 
   /// Строки вверху ленты. Снизу — пустая полоса, если есть хоть одна
   /// строка (1.7.2): письма не уходят под нижний край строки вплотную.
+  /// Папка одного ящика, открытая в ленте; null — сводная лента, умная
+  /// папка, все ящики.
+  String? _openFolderId() {
+    if (ref.watch(unifiedModeProvider) || ref.watch(allAccountsModeProvider)) return null;
+    if (ref.watch(openSmartFolderProvider) != null) return null;
+    return ref.watch(selectedFolderIdProvider);
+  }
+
+  /// Полоса загрузки открытой папки — поверх верха ленты (2.7.23): не
+  /// сдвигает письма, когда появляется и пропадает.
+  Widget _withFolderLoadBar(Widget body) => Stack(children: [
+        body,
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: FolderLoadBar(accountId: ref.watch(activeAccountProvider)?.id, folderId: _openFolderId()),
+        ),
+      ]);
+
   Widget _topStrips() => const GapBelowIfNotEmpty(
         gap: Space.s,
         child: Column(mainAxisSize: MainAxisSize.min, children: [

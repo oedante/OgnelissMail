@@ -4593,4 +4593,5 @@
     <string name="mailBarFull">ボタンはすでに6個です。別のボタンを追加するには1つ外してください</string>
     <string name="mailBarRemove">バーから外す</string>
     <string name="mailBarCustomSet">カスタムボタン</string>
+    <string name="folderLoadingCount">メールを読み込み中: {count}</string>
 </resources>

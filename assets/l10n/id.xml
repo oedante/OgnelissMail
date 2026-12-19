@@ -4593,4 +4593,5 @@
     <string name="mailBarFull">Sudah ada enam tombol — hapus satu untuk menambahkan yang lain</string>
     <string name="mailBarRemove">Hapus dari bilah</string>
     <string name="mailBarCustomSet">Tombol sendiri</string>
+    <string name="folderLoadingCount">Memuat email: {count}</string>
 </resources>

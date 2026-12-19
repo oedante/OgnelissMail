@@ -4614,4 +4614,5 @@
     <string name="mailBarFull">Zaten altı düğme var — başka birini eklemek için birini kaldırın</string>
     <string name="mailBarRemove">Çubuktan kaldır</string>
     <string name="mailBarCustomSet">Özel düğmeler</string>
+    <string name="folderLoadingCount">E-postalar yükleniyor: {count}</string>
 </resources>

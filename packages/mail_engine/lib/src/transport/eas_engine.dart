@@ -1159,6 +1159,10 @@ class EasEngine implements MailEngine {
 
   // ─────────────────── FolderSync / Sync / SendMail ───────────────────
 
+  /// Пауза перед повтором порции Sync, на которую шлюз перед Exchange
+  /// ответил 502 или 504 (тесты ставят короче).
+  static Duration gatewayRetryDelay = const Duration(seconds: 3);
+
   final Map<String, String> _syncKeys = {}; // collectionId → syncKey
   final Map<String, String> _pimSyncKeys = {}; // PIM collectionId → syncKey
   bool _lastPimMoreAvailable = false;
@@ -1974,8 +1978,19 @@ class EasEngine implements MailEngine {
     final body = _buildEmailSync(folderId, key, initial: false);
     // 45 с: обычный ответ — меньше 4 с (порция до 0,5 МБ). Обрыв на шлюзе
     // раньше держал папку полторы минуты, а следующие папки и очередь ждали.
-    final resp = await _easCommand(cfg, 'Sync', body,
+    var resp = await _easCommand(cfg, 'Sync', body,
         policyKeyHeader: _policyKey ?? '0', timeout: const Duration(seconds: 45));
+    // Шлюз перед Exchange ответил 502/504 (2.7.23, журнал пользователя
+    // 17.12.2026: при загрузке большой папки — каждые 30–40 с, остальные
+    // команды тут же проходили). Раньше загрузка папки на этом обрывалась до
+    // следующего обновления. Теперь та же порция — ещё раз, через паузу:
+    // ключ прежний, и если сервер успел её выдать, он повторит ответ.
+    if (resp == null && (_lastStatus == 502 || _lastStatus == 504)) {
+      log.info(_t, 'Sync: шлюз ответил HTTP $_lastStatus — повтор порции через ${gatewayRetryDelay.inSeconds} с');
+      await Future<void>.delayed(gatewayRetryDelay);
+      resp = await _easCommand(cfg, 'Sync', body,
+          policyKeyHeader: _policyKey ?? '0', timeout: const Duration(seconds: 45));
+    }
     if (resp == null) {
       // Пустой ответ 200 в EAS — штатное «изменений нет»; ошибкой это не является.
       if (_lastStatus == 200) {

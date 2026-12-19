@@ -4645,4 +4645,5 @@
     <string name="mailBarFull">כבר יש שישה כפתורים — הסירו אחד כדי להוסיף אחר</string>
     <string name="mailBarRemove">הסרה מהסרגל</string>
     <string name="mailBarCustomSet">כפתורים משלכם</string>
+    <string name="folderLoadingCount">טוען הודעות: {count}</string>
 </resources>

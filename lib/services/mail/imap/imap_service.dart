@@ -3096,6 +3096,7 @@ class ImapService {
           searchCriteria: 'HEADER Message-ID "${messageId.replaceAll('"', '')}"');
       final seq = found.matchingSequence;
       if (seq == null || seq.isEmpty) return;
+      if (await _gmailPurge(account, c, seq, drafts.encodedPath)) return;
       await c.uidStore(seq, [MessageFlags.deleted], action: StoreAction.add, silent: true);
       // Без UIDPLUS EXPUNGE удалил бы и чужие помеченные письма папки —
       // тогда копия остаётся помеченной, сервер уберёт её сам.
@@ -3495,9 +3496,40 @@ class ImapService {
     await _withClient(account, (client) async {
       await client.selectMailboxByPath(folderId);
       final seq = MessageSequence.fromId(_uidInt(uid), isUid: true);
+      if (hard && await _gmailPurge(account, client, seq, folderId)) return;
       await client.uidStore(seq, [MessageFlags.deleted], action: StoreAction.add, silent: true);
       await _expungeOnly(client, seq);
     });
+  }
+
+  /// Gmail: \Deleted + EXPUNGE вне «Корзины» письмо не стирает — Gmail
+  /// делает то, что задано в настройках IMAP ящика: по умолчанию оставляет
+  /// во «Всей почте», а с «Переместить в корзину» — в «Корзине». Прежние
+  /// копии черновика (новая версия выгружается каждые 30 секунд правки)
+  /// так копились в «Корзине» (замечание владельца 19.12.2026). Безвозвратно
+  /// Gmail стирает только в самой «Корзине»: переносим туда и стираем там.
+  /// false — не Gmail (или нечем так удалить): удаление — обычным путём.
+  /// Папка [from] уже открыта.
+  Future<bool> _gmailPurge(AccountModel account, ImapClient client, MessageSequence seq, String from) async {
+    final info = client.serverInfo;
+    if (!info.supports('X-GM-EXT-1') || !info.supportsMove || !info.supportsUidPlus) return false;
+    var trash = _trashPath[account.id];
+    if (trash == null) {
+      final boxes = await client.listMailboxes(recursive: true);
+      trash = boxes.where((b) => b.isTrash).firstOrNull?.encodedPath;
+      if (trash != null) _trashPath[account.id] = trash;
+    }
+    if (trash == null || trash == from) return false;
+    final path = _pathForEnoughMail(client, trash);
+    final res = await client.uidMove(seq, targetMailboxPath: path);
+    final moved = res.responseCodeCopyUid?.targetSequence;
+    // Номера в «Корзине» сервер не назвал — письмо там, Gmail сотрёт его
+    // сам через 30 дней.
+    if (moved == null || moved.isEmpty) return true;
+    await client.selectMailboxByPath(path);
+    await client.uidStore(moved, [MessageFlags.deleted], action: StoreAction.add, silent: true);
+    await client.uidExpunge(moved);
+    return true;
   }
 
   /// Стереть помеченные письма [seq], не трогая остальные. Без UIDPLUS

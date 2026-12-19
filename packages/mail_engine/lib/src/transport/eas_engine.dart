@@ -4225,7 +4225,7 @@ class EasEngine implements MailEngine {
   }
 
   @override
-  Future<void> delete(MessageRef ref) async {
+  Future<void> delete(MessageRef ref, {bool hard = false}) async {
     final cfg = _cfg!;
     final serverId = ref.serverId ?? ref.id;
     final key = _syncKeys[ref.folderId] ?? '0';
@@ -4235,7 +4235,10 @@ class EasEngine implements MailEngine {
         .addChild('Collection', namespace: 'AirSync');
     collection.addChild('SyncKey', namespace: 'AirSync', text: key);
     collection.addChild('CollectionId', namespace: 'AirSync', text: ref.folderId);
-    collection.addChild('DeletesAsMoves', namespace: 'AirSync', text: '1');
+    // DeletesAsMoves=1 — в «Удалённые». Прежние копии черновика (новая
+    // версия выгружается каждые 30 секунд правки) — безвозвратно: раньше
+    // каждая из них появлялась в «Удалённых» (замечание владельца 19.12.2026).
+    collection.addChild('DeletesAsMoves', namespace: 'AirSync', text: hard ? '0' : '1');
     collection.addChild('GetChanges', namespace: 'AirSync', text: '0');
     final del = collection
         .addChild('Commands', namespace: 'AirSync')

@@ -243,7 +243,8 @@ class ImapSmtpEngine implements MailEngine {
   }
 
   @override
-  Future<void> delete(MessageRef ref) async {
+  Future<void> delete(MessageRef ref, {bool hard = false}) async {
+    // IMAP: письмо стирается в своей папке (в «Корзину» переносит move).
     final client = _imap;
     if (client == null) return;
     await client.selectMailboxByPath(ref.folderId);

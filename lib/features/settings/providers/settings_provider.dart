@@ -6,6 +6,7 @@
 // - Конфигурация для каждой платформы
 
 import '../../../core/logging/perf_mark.dart';
+import '../../../core/platform/graphics_mode.dart' show GraphicsMode;
 import '../../../core/platform/orientation_policy.dart';
 import 'dart:async' show unawaited;
 import 'dart:ui' as ui;
@@ -668,7 +669,15 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setThemeMode(ThemeMode v) async {
     await _p.setInt(_K.themeMode, v.index);
     state = state.copyWith(themeMode: v);
+    unawaited(GraphicsMode.setNightMode(nightModeName(v)));
   }
+
+  /// Тема приложения для системной заставки (GraphicsMode.setNightMode).
+  static String nightModeName(ThemeMode v) => switch (v) {
+        ThemeMode.dark => 'dark',
+        ThemeMode.light => 'light',
+        ThemeMode.system => 'system',
+      };
 
   Future<void> setAmoled(bool v) async {
     await _p.setBool(_K.amoled, v);

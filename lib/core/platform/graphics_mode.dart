@@ -195,6 +195,21 @@ class GraphicsMode {
     }
   }
 
+  /// Тема приложения — системе (Android 12+, 2.7.23): системная заставка
+  /// при запуске берёт её, а не тему телефона. Иначе при тёмной теме
+  /// приложения и светлой телефона запуск начинался с белого экрана
+  /// (отзыв пользователя на форуме: «вспышка белым цветом, в результате бьёт
+  /// по глазам»). [mode]: 'dark', 'light' или 'system'. Система запоминает
+  /// выбор сама; повторный вызов с тем же — ничего не делает.
+  static Future<void> setNightMode(String mode) async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      await _ch.invokeMethod<void>('nightMode', mode);
+    } catch (e) {
+      AppLogger.debug('Тема для заставки: $e');
+    }
+  }
+
   static String? _webView;
 
   /// Версия Android System WebView (2.7.12): «160.0.8195.6»; пакет не

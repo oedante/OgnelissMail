@@ -31,8 +31,15 @@ import 'services/security/pin_lock_service.dart';
 import 'widgets/common/app_logo.dart';
 
 /// Фон системной заставки: splash_background (Android) и LaunchBackground
-/// (iPhone) — белый в светлой и тёмной теме.
+/// (iPhone) — белый в светлой теме телефона, тёмный — в тёмной (2.7.23:
+/// раньше на Android и здесь он был белым всегда, и при тёмной теме запуск
+/// мигал белым — отзыв пользователя на форуме: «вспышка белым цветом, в
+/// результате бьёт по глазам»). На Android 12+ системная заставка берёт тему
+/// приложения (GraphicsMode.setNightMode) — тогда и platformBrightness она.
 const launchBackground = Color(0xFFFFFFFF);
+const launchBackgroundDark = Color(0xFF161A1E);
+
+Color launchBackgroundFor(Brightness b) => b == Brightness.dark ? launchBackgroundDark : launchBackground;
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -119,10 +126,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = MediaQuery.platformBrightnessOf(context);
+    final dark = brightness == Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+          .copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
-        backgroundColor: launchBackground,
+        backgroundColor: launchBackgroundFor(brightness),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -135,11 +145,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 child: _failed
                     ? _StartupFailed(onRetry: _retry)
                     : _slow
-                        ? const Align(
+                        ? Align(
                             alignment: Alignment.topCenter,
                             child: SizedBox.square(
                               dimension: 24,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.brandBlue),
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: dark ? AppTheme.selectionBlueDark : AppColors.brandBlue),
                             ),
                           )
                         : null,
@@ -152,8 +163,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 }
 
-/// Запуск не удался: коротко и «Повторить». Светлая тема — на белом фоне
-/// заставки, какая бы тема ни была выбрана.
+/// Запуск не удался: коротко и «Повторить». Тема — как у фона заставки
+/// (светлая или тёмная по телефону), какая бы ни была выбрана в приложении.
 class _StartupFailed extends StatelessWidget {
   const _StartupFailed({required this.onRetry});
 
@@ -162,15 +173,17 @@ class _StartupFailed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    final scale = MediaQuery.textScalerOf(context).scale(1);
     return Theme(
-      data: AppTheme.lightTheme(MediaQuery.textScalerOf(context).scale(1)),
+      data: dark ? AppTheme.darkTheme(scale) : AppTheme.lightTheme(scale),
       child: Builder(
         builder: (context) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.xl),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(l10n.tr('startupFailed'),
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.brandNavy)),
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: dark ? null : AppColors.brandNavy)),
             const SizedBox(height: Space.l),
             FilledButton(onPressed: onRetry, child: Text(l10n.tr('retry'))),
           ]),

@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Фон заставки запуска в тёмной теме (2.7.23; как LaunchBackground на
+         iPhone и launchBackgroundDark в lib/splash_screen.dart). Раньше был
+         белым всегда — при тёмной теме запуск мигал белым. -->
+    <color name="splash_background">#161A1E</color>
     <!-- Выделение текста в тёмной теме: светлый спокойный синий
          (как AppTheme.selectionBlueDark). -->
     <color name="selection_accent">#8AB1E6</color>

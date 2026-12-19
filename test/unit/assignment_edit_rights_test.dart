@@ -71,7 +71,7 @@ class _Outbox extends OfflineSendService {
 class _NoReminders extends ReminderSchedulerService {
   _NoReminders(AppDatabase db) : super(db, NotificationService());
   @override
-  Future<void> rescheduleAll({bool force = false}) async {}
+  Future<void> rescheduleAll({bool force = false, bool atLaunch = false}) async {}
 }
 
 /// Телефон участника: своя база, свой контейнер, свои письма.

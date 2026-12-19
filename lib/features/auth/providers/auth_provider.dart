@@ -575,9 +575,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
         createdAt: DateTime.now(),
       );
 
-      // Тест IMAP
+      // Тест IMAP — токеном, только что выданным: не принят — причина в
+      // ящике (IMAP выключен, нет прав), а не в токене; обновлять его незачем.
       final imap = _ref.read(imapServiceProvider);
-      final connected = await imap.testConnection(account);
+      final connected = await imap.testConnection(account, freshToken: true);
 
       if (!connected) {
         await secureStorage.deleteAccountTokens(accountId);

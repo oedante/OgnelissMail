@@ -16,10 +16,14 @@ import 'dart:io' show File, Platform;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/services.dart' show MethodChannel;
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/logging/app_logger.dart';
+import '../../core/utils/ui_quiet.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers/database_provider.dart';
@@ -87,25 +91,74 @@ class ReminderSchedulerService {
   /// Уведомление [id] уже выставлено ровно таким — повторять не нужно.
   bool _unchanged(int id, String sig) {
     _newSig['$id'] = sig;
-    return !_force && _oldSig['$id'] == sig;
+    final old = _oldSig['$id'];
+    if (old == sig) return !_force;
+    if (old == null) {
+      _nNew++;
+    } else {
+      _nChanged++;
+      _firstDiff ??= _diffPart(old, sig);
+    }
+    return false;
   }
+
+  // Для журнала (2.7.23, журнал владельца 17.12.2026: после каждого
+  // холодного запуска «Запланировано напоминаний о встречах: 44» — как будто
+  // изменились все): сколько новых, сколько изменённых и чем.
+  int _nNew = 0;
+  int _nChanged = 0;
+  String? _firstDiff;
+
+  /// Какая часть подписи встречи изменилась (части — через «|», см.
+  /// [_scheduleEvents]). Названия — для журнала, без самих значений.
+  static String _diffPart(String a, String b) {
+    const names = ['время', 'тема', 'текст', 'ссылка', 'будильник', 'данные', 'ящик'];
+    final x = a.split('|'), y = b.split('|');
+    if (x.length != y.length) return 'состав';
+    for (var i = 0; i < x.length; i++) {
+      if (x[i] != y[i]) return i < names.length && x.length == names.length ? names[i] : 'часть ${i + 1}';
+    }
+    return 'нет';
+  }
+
+  /// Приложение на экране (главный изолят, окно видно). В фоновом изоляте —
+  /// false. Тесты подменяют.
+  @visibleForTesting
+  static bool Function() onScreen = _onScreenNow;
+
+  static bool _onScreenNow() {
+    try {
+      final s = WidgetsBinding.instance.lifecycleState;
+      return s == AppLifecycleState.resumed || s == AppLifecycleState.inactive;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Значки ящиков в отложенных уведомлениях уже файлами (2.7.23, см.
+  /// NotificationService.scheduledIcon).
+  static const kIconFiles = 'reminder_icons_as_files';
 
   Future<void>? _running;
   bool _again = false;
   bool _againForce = false;
 
+  bool _againLaunch = false;
+
   /// Перевыставить напоминания на горизонт планирования. [force] — все
-  /// заново (запуск приложения, смена настроек): после «Остановить» в
-  /// настройках телефона ОС забывает отложенные уведомления.
-  Future<void> rescheduleAll({bool force = false}) async {
+  /// заново (смена настроек). [atLaunch] — проход при запуске приложения:
+  /// все заново, если ОС могла их снять («Остановить» в настройках телефона,
+  /// см. [osCheck]), иначе только новые и изменённые.
+  Future<void> rescheduleAll({bool force = false, bool atLaunch = false}) async {
     // Вызовы во время прохода (синхронизация нескольких ящиков подряд)
     // склеиваются в один следующий проход.
     if (_running != null) {
       _again = true;
       _againForce = _againForce || force;
+      _againLaunch = _againLaunch || atLaunch;
       return _running;
     }
-    final f = _rescheduleOnce(force);
+    final f = _rescheduleOnce(force, atLaunch);
     _running = f;
     try {
       await f;
@@ -113,15 +166,46 @@ class ReminderSchedulerService {
       _running = null;
     }
     if (_again) {
-      final fr = _againForce;
+      final fr = _againForce, fl = _againLaunch;
       _again = false;
       _againForce = false;
-      await rescheduleAll(force: fr);
+      _againLaunch = false;
+      await rescheduleAll(force: fr, atLaunch: fl);
     }
   }
 
-  Future<void> _rescheduleOnce(bool force) async {
+  /// Могла ли ОС снять отложенные уведомления с прошлого запуска
+  /// приложения. До 2.7.23 при каждом запуске перевыставлялись все (журнал
+  /// владельца 17.12.2026: 44 напоминания о встречах после каждого запуска,
+  /// каждое — работа на главном потоке, первые секунды с рывками), хотя
+  /// обычный выход — смахивание из недавних — их не снимает. Android:
+  /// по тому, как завершился прошлый процесс (ScheduledAlive.kt); на других
+  /// системах — как раньше, все заново. Тесты подменяют.
+  @visibleForTesting
+  static Future<({bool lost, String why})> Function() osCheck = _osCheckNow;
+
+  static Future<({bool lost, String why})> _osCheckNow() async {
+    if (!Platform.isAndroid) return (lost: true, why: '');
     try {
+      final m = await const MethodChannel('ogneliss/foreground_sync')
+          .invokeMapMethod<String, Object?>('scheduledLost');
+      return (lost: m?['lost'] != false, why: '${m?['why'] ?? ''}');
+    } catch (e) {
+      return (lost: true, why: 'нет ответа');
+    }
+  }
+
+  Future<void> _rescheduleOnce(bool force, bool atLaunch) async {
+    try {
+      // Приложение на экране: проход — в тихий момент (палец не на экране,
+      // нет анимаций; не дольше 30 с). Каждая постановка в ОС — вызов на
+      // главном потоке системы, а на Android он же поток интерфейса; сразу
+      // после запуска это совпадало с первыми кадрами ленты (2.7.23).
+      if (onScreen()) {
+        try {
+          await UiQuiet.settle();
+        } catch (_) {}
+      }
       final prefs = await SharedPreferences.getInstance();
       // Фоновая синхронизация идёт в своём изоляте — подписи могли измениться там.
       try {
@@ -137,8 +221,31 @@ class ReminderSchedulerService {
         AppLogger.info('Напоминания: телефон перезагружали — перевыставляю все');
         full = true;
       }
+      if (atLaunch && !full) {
+        final c = await osCheck();
+        if (c.lost) {
+          full = true;
+          if (c.why.isNotEmpty) AppLogger.info('Напоминания при запуске: перевыставляю все — ${c.why}');
+        } else {
+          AppLogger.debug('Напоминания при запуске: ОС их не снимала (${c.why}) — только новые и изменённые');
+        }
+      }
+      // Значки ящиков — файлами (2.7.23): уже выставленные напоминания
+      // хранят значок байтами, и строка плагина — мегабайты, пока каждое не
+      // перевыставят. Один раз — все заново, но не на виду: пока приложение
+      // на экране, ждём следующего прохода (в фоне, после сворачивания).
+      // Любой полный проход тоже перевыставляет все — уже с файлами.
+      final iconsAsBytes = Platform.isAndroid && prefs.getBool(kIconFiles) != true;
+      var migrate = false;
+      if (iconsAsBytes && !full && !onScreen()) {
+        migrate = true;
+        full = true;
+      }
       _force = full;
       _newSig.clear();
+      _nNew = 0;
+      _nChanged = 0;
+      _firstDiff = null;
       try {
         _oldSig = Map<String, String>.from(jsonDecode(prefs.getString(_kSig) ?? '{}') as Map);
       } catch (_) {
@@ -162,6 +269,15 @@ class ReminderSchedulerService {
       }
       await prefs.setStringList(key, [for (final i in ids) '$i']);
       await prefs.setString(_kSig, jsonEncode(_newSig));
+      if (iconsAsBytes && full) await prefs.setBool(kIconFiles, true);
+      if (migrate) {
+        AppLogger.info('Напоминания: значки ящиков — файлами, перевыставлено ${ids.length}');
+      } else if (!full && _nNew + _nChanged >= 5) {
+        AppLogger.info('Напоминания: заново ${_nNew + _nChanged} из ${_newSig.length} — '
+            'новых $_nNew, изменённых $_nChanged'
+            '${_firstDiff == null ? '' : ' (первое различие — $_firstDiff)'}; '
+            'подписей было ${_oldSig.length}');
+      }
     } catch (e, st) {
       AppLogger.error('Планировщик напоминаний: ошибка', e, st);
     }

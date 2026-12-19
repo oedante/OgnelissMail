@@ -117,4 +117,32 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.runAsync(db.close);
   });
+
+  // 2.7.23 (отзыв пользователя на форуме: «вспышка белым цветом, в
+  // результате бьёт по глазам»): фон — как у системной заставки, по теме
+  // телефона; раньше был белым всегда.
+  testWidgets('тёмная тема телефона — тёмный фон, светлая — белый', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    Color bg() => tester.widget<Scaffold>(find.descendant(
+        of: find.byType(SplashScreen), matching: find.byType(Scaffold))).backgroundColor!;
+
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pumpWidget(_app([
+      databaseProvider.overrideWith((ref) => throw StateError('база не открылась')),
+      sharedPrefsProvider.overrideWithValue(prefs),
+    ]));
+    await tester.pump();
+    await tester.pump();
+    expect(bg(), launchBackgroundDark);
+    expect(find.text('Повторить'), findsOneWidget, reason: 'и ошибка видна на тёмном фоне');
+
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    await tester.pump();
+    expect(bg(), launchBackground);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  });
 }

@@ -808,10 +808,25 @@ class ImapService {
   String? lastConnectError;
 
   /// Тест подключения
-  Future<bool> testConnection(AccountModel account) async {
+  /// [freshToken] — проверка сразу после входа OAuth (2.7.23): токен только
+  /// что выдан, и если IMAP его не принял, обновление не поможет. Раньше
+  /// после отказа токен обновлялся принудительно, Яндекс без секрета клиента
+  /// обновление не принимал, и вместо настоящей причины (обычно — в
+  /// настройках Яндекс Почты не разрешён доступ почтовым программам)
+  /// показывалось «Вход отозван … invalid_client: Wrong client secret»
+  /// (отзыв пользователя на форуме: «нет не заходит»).
+  Future<bool> testConnection(AccountModel account, {bool freshToken = false}) async {
     lastConnectError = null;
     try {
-      final client = await _getImapClient(account);
+      final ImapClient client;
+      if (freshToken) {
+        _dropClient(account.id);
+        client = await _connectAndLogin(account, tokenRetried: true);
+        _imapClients[account.id] = client;
+        _lastUsed[account.id] = DateTime.now();
+      } else {
+        client = await _getImapClient(account);
+      }
       final mailboxes = await client.listMailboxes(recursive: true);
       AppLogger.info('IMAP test: ${mailboxes.length} mailboxes');
       return mailboxes.isNotEmpty;

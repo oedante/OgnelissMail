@@ -4621,4 +4621,6 @@
     <string name="mailBarRemove">Ta bort från fältet</string>
     <string name="mailBarCustomSet">Egna knappar</string>
     <string name="folderLoadingCount">Läser in e-post: {count}</string>
+    <string name="ioswidget_count_label">Olästa</string>
+    <string name="ioswidget_count_desc">Antal olästa mejl; tryck för att öppna inkorgen</string>
 </resources>

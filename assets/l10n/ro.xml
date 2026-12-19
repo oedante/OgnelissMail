@@ -4648,4 +4648,6 @@
     <string name="mailBarRemove">Elimină de pe bară</string>
     <string name="mailBarCustomSet">Butoane proprii</string>
     <string name="folderLoadingCount">Se încarcă e-mailurile: {count}</string>
+    <string name="ioswidget_count_label">Necitite</string>
+    <string name="ioswidget_count_desc">Numărul de e-mailuri necitite; atingeți pentru a deschide Mesaje primite</string>
 </resources>

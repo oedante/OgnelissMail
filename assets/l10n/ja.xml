@@ -4594,4 +4594,6 @@
     <string name="mailBarRemove">バーから外す</string>
     <string name="mailBarCustomSet">カスタムボタン</string>
     <string name="folderLoadingCount">メールを読み込み中: {count}</string>
+    <string name="ioswidget_count_label">未読</string>
+    <string name="ioswidget_count_desc">未読メールの数。タップで受信トレイを開きます</string>
 </resources>

@@ -17,3 +17,5 @@
 "calweek_desc" = "Șapte zile și evenimentele săptămânii";
 "calmonth_label" = "Calendar: lună";
 "calmonth_desc" = "Luna sub formă de grilă, cu puncte pentru evenimente";
+"count_label" = "Necitite";
+"count_desc" = "Numărul de e-mailuri necitite; atingeți pentru a deschide Mesaje primite";

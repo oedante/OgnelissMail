@@ -182,6 +182,29 @@ object ForegroundSyncPlugin {
                         main.post { result.success(m) }
                     }
                 }
+                // Снять показанные уведомления о письмах одним вызовом
+                // (2.7.23): плагин уведомлений на каждое снятие читает и
+                // переписывает весь список запланированных напоминаний на
+                // главном потоке, а писем в этом списке нет.
+                "cancelShown" -> {
+                    val items = call.arguments as? List<*> ?: emptyList<Any?>()
+                    worker.execute {
+                        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE)
+                            as android.app.NotificationManager
+                        var n = 0
+                        for (item in items) {
+                            val m = item as? Map<*, *> ?: continue
+                            val id = (m["id"] as? Number)?.toInt() ?: continue
+                            val tag = m["tag"] as? String
+                            try {
+                                if (tag == null) nm.cancel(id) else nm.cancel(tag, id)
+                                n++
+                            } catch (_: Exception) {
+                            }
+                        }
+                        main.post { result.success(n) }
+                    }
+                }
                 "openOemSettings" -> result.success(BackgroundDiagnostics.openOemSettings(context))
                 "openAppDetails" -> result.success(BackgroundDiagnostics.openAppDetails(context))
                 "start" -> {

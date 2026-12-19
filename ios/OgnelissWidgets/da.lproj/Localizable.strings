@@ -17,3 +17,5 @@
 "calweek_desc" = "Syv dage og ugens begivenheder";
 "calmonth_label" = "Kalender: måned";
 "calmonth_desc" = "Måneden som gitter med prikker for begivenheder";
+"count_label" = "Ulæste";
+"count_desc" = "Antal ulæste e-mails; tryk for at åbne indbakken";

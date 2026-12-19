@@ -17,3 +17,5 @@
 "calweek_desc" = "Sedem dní a udalosti tohto týždňa";
 "calmonth_label" = "Kalendár: mesiac";
 "calmonth_desc" = "Mesiac v mriežke s bodkami udalostí";
+"count_label" = "Neprečítané";
+"count_desc" = "Počet neprečítaných e-mailov; ťuknutím otvoríte Doručenú poštu";

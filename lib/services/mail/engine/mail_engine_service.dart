@@ -1940,7 +1940,12 @@ class MailEngineService {
     if (!account.usesEas) return null;
     final eas = await _easEngine(account);
     if (eas == null) throw StateError('ActiveSync недоступен');
+    // Книга молчит после сбоя (502, обрыв) — ошибкой, а не «нет в книге»
+    // (2.7.23): иначе коллега считался сверенным на сутки, а ФИО — «не
+    // найденным».
+    if (eas.galPaused) throw StateError('GAL: поиск приостановлен после сбоя');
     final g = (await eas.searchGal(e, maxResults: 5)).where((g) => g.email.toLowerCase() == e).firstOrNull;
+    if (g == null && eas.galPaused) throw StateError('GAL: сервер недоступен');
     if (g == null) return fromGraph;
     final gal = ContactModel(
       id: 'gal_${e.hashCode}',

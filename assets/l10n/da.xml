@@ -4621,4 +4621,6 @@
     <string name="mailBarRemove">Fjern fra bjælken</string>
     <string name="mailBarCustomSet">Egne knapper</string>
     <string name="folderLoadingCount">Indlæser e-mails: {count}</string>
+    <string name="ioswidget_count_label">Ulæste</string>
+    <string name="ioswidget_count_desc">Antal ulæste e-mails; tryk for at åbne indbakken</string>
 </resources>

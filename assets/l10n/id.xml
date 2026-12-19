@@ -4594,4 +4594,6 @@
     <string name="mailBarRemove">Hapus dari bilah</string>
     <string name="mailBarCustomSet">Tombol sendiri</string>
     <string name="folderLoadingCount">Memuat email: {count}</string>
+    <string name="ioswidget_count_label">Belum dibaca</string>
+    <string name="ioswidget_count_desc">Jumlah email belum dibaca; ketuk untuk membuka kotak masuk</string>
 </resources>

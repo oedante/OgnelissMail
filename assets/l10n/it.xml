@@ -4621,4 +4621,6 @@
     <string name="mailBarRemove">Togli dalla barra</string>
     <string name="mailBarCustomSet">Pulsanti personalizzati</string>
     <string name="folderLoadingCount">Caricamento email: {count}</string>
+    <string name="ioswidget_count_label">Non letti</string>
+    <string name="ioswidget_count_desc">Numero di email non lette; tocca per aprire la posta in arrivo</string>
 </resources>

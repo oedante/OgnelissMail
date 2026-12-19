@@ -4675,4 +4675,6 @@
     <string name="mailBarRemove">Usuń z paska</string>
     <string name="mailBarCustomSet">Własne przyciski</string>
     <string name="folderLoadingCount">Pobieranie wiadomości: {count}</string>
+    <string name="ioswidget_count_label">Nieprzeczytane</string>
+    <string name="ioswidget_count_desc">Liczba nieprzeczytanych wiadomości; dotknij, aby otworzyć Odebrane</string>
 </resources>

@@ -4675,4 +4675,6 @@
     <string name="mailBarRemove">Убрать с панели</string>
     <string name="mailBarCustomSet">Свои кнопки</string>
     <string name="folderLoadingCount">Загрузка писем: {count}</string>
+    <string name="ioswidget_count_label">Непрочитанные</string>
+    <string name="ioswidget_count_desc">Число непрочитанных писем; нажатие открывает «Входящие»</string>
 </resources>

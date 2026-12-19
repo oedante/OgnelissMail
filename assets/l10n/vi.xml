@@ -4594,4 +4594,6 @@
     <string name="mailBarRemove">Bỏ khỏi thanh</string>
     <string name="mailBarCustomSet">Nút tùy chỉnh</string>
     <string name="folderLoadingCount">Đang tải email: {count}</string>
+    <string name="ioswidget_count_label">Chưa đọc</string>
+    <string name="ioswidget_count_desc">Số email chưa đọc; chạm để mở hộp thư đến</string>
 </resources>

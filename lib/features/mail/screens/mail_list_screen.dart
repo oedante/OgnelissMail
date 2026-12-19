@@ -862,11 +862,15 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                 ),
           title: _isSearching
               ? _buildSearchField(l10n)
-              // Нажатие на название — «Проверка почты» (1.6.45): когда ящики
-              // проверялись, в фоне и мгновенно, уведомления, «Проверить сейчас».
+              // Нажатие на название — папки ящика (2.7.23, отзыв пользователя
+              // на форуме: «нажимая на "Входящие", попадаем в "Проверку
+              // почты"; хочется в папки, как в панели слева»): выдвигается
+              // меню с папками. Папки уже стоят панелью — «Проверка почты»
+              // (1.6.45), как прежде; она же — по точке состояния и в ⋮.
               : InkWell(
+                  key: const ValueKey('mail_title_button'),
                   borderRadius: BorderRadius.circular(8),
-                  onTap: () => showMailCheckSheet(context),
+                  onTap: () => docked ? showMailCheckSheet(context) : _toggleMenu(open: true),
                   child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

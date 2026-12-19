@@ -17,3 +17,5 @@
 "calweek_desc" = "Bảy ngày và sự kiện trong tuần này";
 "calmonth_label" = "Lịch: tháng";
 "calmonth_desc" = "Tháng dạng lưới có chấm cho sự kiện";
+"count_label" = "Chưa đọc";
+"count_desc" = "Số email chưa đọc; chạm để mở hộp thư đến";

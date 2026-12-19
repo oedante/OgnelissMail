@@ -62,6 +62,18 @@ void main() {
       expect(extra['location'], 'кафе «Ромашка»');
     });
 
+    test('«+ Встреча» виджета iPhone на день из виджета', () {
+      // now — 02.11.2026 9:00: сегодня — со следующего часа, другой день — с 9:00.
+      final today = route('event?day=${DateTime(2026, 11, 2).millisecondsSinceEpoch}').extra as Map;
+      expect(today['start'], DateTime(2026, 11, 2, 10));
+      expect(today['end'], DateTime(2026, 11, 2, 11));
+      final other = route('event?day=${DateTime(2026, 11, 5).millisecondsSinceEpoch}').extra as Map;
+      expect(other['start'], DateTime(2026, 11, 5, 9));
+      expect(other['end'], DateTime(2026, 11, 5, 10));
+      // Непонятный день — как без него.
+      expect(route('event?day=abc').extra, isNull);
+    });
+
     test('встреча на весь день', () {
       final extra = route('event?phrase=${Uri.encodeQueryComponent('Отпуск завтра')}').extra as Map;
       expect(extra['allDay'], isTrue);

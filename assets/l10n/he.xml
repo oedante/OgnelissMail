@@ -4646,4 +4646,6 @@
     <string name="mailBarRemove">הסרה מהסרגל</string>
     <string name="mailBarCustomSet">כפתורים משלכם</string>
     <string name="folderLoadingCount">טוען הודעות: {count}</string>
+    <string name="ioswidget_count_label">לא נקראו</string>
+    <string name="ioswidget_count_desc">מספר ההודעות שלא נקראו; הקישו לפתיחת תיבת הדואר הנכנס</string>
 </resources>

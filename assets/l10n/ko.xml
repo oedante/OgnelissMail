@@ -4594,4 +4594,6 @@
     <string name="mailBarRemove">막대에서 빼기</string>
     <string name="mailBarCustomSet">사용자 지정 버튼</string>
     <string name="folderLoadingCount">이메일 불러오는 중: {count}</string>
+    <string name="ioswidget_count_label">읽지 않음</string>
+    <string name="ioswidget_count_desc">읽지 않은 이메일 수, 탭하면 받은편지함이 열립니다</string>
 </resources>

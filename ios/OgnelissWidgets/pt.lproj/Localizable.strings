@@ -17,3 +17,5 @@
 "calweek_desc" = "Sete dias e os eventos desta semana";
 "calmonth_label" = "Calendário: mês";
 "calmonth_desc" = "O mês em grade com pontos de eventos";
+"count_label" = "Não lidos";
+"count_desc" = "Número de emails não lidos; toque para abrir a caixa de entrada";

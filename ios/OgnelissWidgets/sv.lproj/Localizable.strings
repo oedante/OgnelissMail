@@ -17,3 +17,5 @@
 "calweek_desc" = "Sju dagar och veckans händelser";
 "calmonth_label" = "Kalender: månad";
 "calmonth_desc" = "Månaden som rutnät med prickar för händelser";
+"count_label" = "Olästa";
+"count_desc" = "Antal olästa mejl; tryck för att öppna inkorgen";

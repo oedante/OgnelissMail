@@ -4620,4 +4620,6 @@
     <string name="mailBarRemove">बार से हटाएँ</string>
     <string name="mailBarCustomSet">अपने बटन</string>
     <string name="folderLoadingCount">ईमेल लोड हो रहे हैं: {count}</string>
+    <string name="ioswidget_count_label">अपठित</string>
+    <string name="ioswidget_count_desc">अपठित ईमेल की संख्या; इनबॉक्स खोलने के लिए टैप करें</string>
 </resources>

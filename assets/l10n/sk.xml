@@ -4654,4 +4654,6 @@
     <string name="mailBarRemove">Odobrať z lišty</string>
     <string name="mailBarCustomSet">Vlastné tlačidlá</string>
     <string name="folderLoadingCount">Načítavanie e-mailov: {count}</string>
+    <string name="ioswidget_count_label">Neprečítané</string>
+    <string name="ioswidget_count_desc">Počet neprečítaných e-mailov; ťuknutím otvoríte Doručenú poštu</string>
 </resources>

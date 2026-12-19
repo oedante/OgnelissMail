@@ -12,6 +12,7 @@
 // альбомная ориентация), где они читаются.
 
 import 'package:flutter/material.dart';
+import '../../../core/utils/birthday_title.dart';
 import '../../../core/utils/category_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
@@ -230,8 +231,6 @@ class MonthGridView extends StatelessWidget {
     );
   }
 
-  static final _birthday = RegExp(r'день рождени|birthday|geburtstag|anniversaire', caseSensitive: false);
-
   /// Ячейка телефона: число и значки событий.
   Widget _markersCell(ThemeData theme, DateTime date, List<CalendarEvent> dayEvents, bool inMonth, bool isToday,
       bool isSelected, bool weekend) {
@@ -240,7 +239,7 @@ class MonthGridView extends StatelessWidget {
     final short = <CalendarEvent>[];
     for (final e in dayEvents) {
       final allDay = isRealEvent(e) && (e.isAllDay || e.endTime.difference(e.startTime).inHours >= 24);
-      (allDay && !_birthday.hasMatch(e.title) ? long : short).add(e);
+      (allDay && !looksLikeBirthday(e.title) ? long : short).add(e);
     }
     const maxMarks = 6;
     final bars = long.take(2).toList();
@@ -292,7 +291,7 @@ class MonthGridView extends StatelessWidget {
       icon = AppIcons.assignment_ind;
     } else if (isInviteItem(e)) {
       icon = AppIcons.event_available;
-    } else if (_birthday.hasMatch(e.title)) {
+    } else if (looksLikeBirthday(e.title)) {
       icon = AppIcons.cake;
     }
     if (icon != null) return Icon(icon, size: 11, color: c);

@@ -638,13 +638,17 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
       final keep = better ? c : old;
       final other = better ? old : c;
       String? pick(String? a, String? b) => (a != null && a.isNotEmpty) ? a : b;
+      String? photo(String? a, String? b) =>
+          (b != null && b.startsWith('data:') && !(a ?? '').startsWith('data:')) ? b : pick(a, b);
       out[i] = keep.copyWith(
         jobTitle: Value(pick(keep.jobTitle, other.jobTitle)),
         company: Value(pick(keep.company, other.company)),
         department: Value(pick(keep.department, other.department)),
         phoneWork: Value(pick(keep.phoneWork, other.phoneWork)),
         phoneMobile: Value(pick(keep.phoneMobile, other.phoneMobile)),
-        avatarUrl: Value(pick(keep.avatarUrl, other.avatarUrl)),
+        // Встроенное фото — раньше ссылки: ссылка может не открыться
+        // (19.12.2026: у контакта со звёздочкой — пустой круг).
+        avatarUrl: Value(photo(keep.avatarUrl, other.avatarUrl)),
         middleName: Value(pick(keep.middleName, other.middleName)),
         interactionCount: keep.interactionCount > other.interactionCount
             ? keep.interactionCount
@@ -1652,20 +1656,15 @@ class _ContactCard extends ConsumerWidget {
             onTap: photoImage(photo) == null
                 ? null
                 : () => unawaited(showPhotoViewer(context, photo: photo!, title: name)),
-            child: photoImage(photo) != null
-                ? PhotoRing(
-                    child: CircleAvatar(
-                    radius: 44,
-                    backgroundImage: photoImage(photo),
-                    onBackgroundImageError: (_, _) {},
-                  ))
-                : HeroEmailAvatar(
-                    emailId: 'contact_card_${c.id}',
-                    hero: false,
-                    radius: 44,
-                    initial: initials.isNotEmpty ? initials : '?',
-                    color: HeroEmailAvatar.colorForEmail(email.isNotEmpty ? email : name),
-                  ),
+            // Фото не открылось — буквы или другое фото адреса (19.12.2026).
+            child: HeroEmailAvatar(
+              emailId: 'contact_card_${c.id}',
+              hero: false,
+              radius: 44,
+              initial: initials.isNotEmpty ? initials : '?',
+              color: HeroEmailAvatar.colorForEmail(email.isNotEmpty ? email : name),
+              photo: photo,
+            ),
           ),
         ),
         const SizedBox(height: Space.m),

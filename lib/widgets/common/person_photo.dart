@@ -58,11 +58,18 @@ final personPhotosProvider = StreamProvider<Map<String, String>>((ref) {
     out.add(m);
   }
   final s1 = contacts.listen((rows) {
-    lastContacts = {
-      for (final r in rows)
-        if ((r.read(ct.email) ?? '').isNotEmpty && (r.read(ct.avatarUrl) ?? '').isNotEmpty)
-          r.read(ct.email)!.toLowerCase(): r.read(ct.avatarUrl)!,
-    };
+    // У одного адреса бывает несколько записей с фото (своя книга, CardDAV,
+    // собранные из переписки) — встроенное фото надёжнее ссылки: ссылка
+    // может не открыться (19.12.2026: пустой круг вместо фото).
+    final m = <String, String>{};
+    for (final r in rows) {
+      final e = (r.read(ct.email) ?? '').toLowerCase();
+      final p = r.read(ct.avatarUrl) ?? '';
+      if (e.isEmpty || p.isEmpty) continue;
+      final had = m[e];
+      if (had == null || (!had.startsWith('data:') && p.startsWith('data:'))) m[e] = p;
+    }
+    lastContacts = m;
     emit();
   }, onError: out.addError);
   final s2 = accounts.listen((rows) {

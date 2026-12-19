@@ -44,6 +44,18 @@ http.Response _empty() {
       headers: {'content-type': 'application/vnd.ms-sync.wbxml'});
 }
 
+http.Response _one(String email) {
+  final root = WbxmlElement(name: 'Search', namespace: 'Search');
+  root.addChild('Status', namespace: 'Search', text: '1');
+  final store = root.addChild('Response', namespace: 'Search').addChild('Store', namespace: 'Search');
+  store.addChild('Status', namespace: 'Search', text: '1');
+  final props = store.addChild('Result', namespace: 'Search').addChild('Properties', namespace: 'Search');
+  props.addChild('EmailAddress', namespace: 'GAL', text: email);
+  props.addChild('DisplayName', namespace: 'GAL', text: 'Иванов Иван Иванович');
+  return http.Response.bytes(WbxmlEncoder().encode(WbxmlDocument(root: root)), 200,
+      headers: {'content-type': 'application/vnd.ms-sync.wbxml'});
+}
+
 void main() {
   tearDown(() => EasEngine.loadSession = null);
 
@@ -83,6 +95,46 @@ void main() {
     final before = total;
     expect(await eng.searchGal('later@example.com'), isEmpty);
     expect(total, before);
+  });
+
+  // Журнал владельца 17.12.2026: один и тот же коллега искался до 15 раз за
+  // день, по 3–5 раз за секунду (ФИО участников встречи, сверка коллег,
+  // фото). Точный адрес — один запрос на полчаса; ответ с фото годится и
+  // запросу без фото, наоборот — нет.
+  test('точный адрес: повторы и одновременные запросы — один запрос к серверу', () async {
+    var total = 0;
+    final eng = await engine(MockClient((req) async {
+      total++;
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      return _one('ivanov@example.com');
+    }));
+    final first = await Future.wait([for (var i = 0; i < 5; i++) eng.searchGal('Ivanov@example.com', maxResults: 5)]);
+    expect(first.every((r) => r.length == 1 && r.first.displayName == 'Иванов Иван Иванович'), isTrue);
+    expect(total, 1, reason: 'одновременные — одним запросом');
+    expect(await eng.searchGal('ivanov@example.com', maxResults: 3), hasLength(1));
+    expect(total, 1, reason: 'повтор — из памяти');
+    expect(await eng.searchGal('ivanov@example.com', maxResults: 5, withPictures: true), hasLength(1));
+    expect(total, 2, reason: 'нужно фото — ответа без фото мало');
+    expect(await eng.searchGal('ivanov@example.com', maxResults: 5), hasLength(1));
+    expect(total, 2, reason: 'ответ с фото годится и без фото');
+    expect(await eng.searchGal('ivanov@example.com', maxResults: 10, withPictures: true), hasLength(1));
+    expect(total, 3, reason: 'просили больше результатов — новый запрос');
+    // Поиск по части имени (не адрес) не запоминается.
+    await eng.searchGal('Иван');
+    await eng.searchGal('Иван');
+    expect(total, 5);
+  });
+
+  test('сбой сервера не запоминается: следующий запрос того же адреса — к серверу', () async {
+    var total = 0;
+    final eng = await engine(MockClient((req) async {
+      total++;
+      return total == 1 ? http.Response('Internal Server Error', 500) : _one('petrov@example.com');
+    }));
+    expect(await eng.searchGal('petrov@example.com'), isEmpty);
+    expect(eng.galPaused, isFalse);
+    expect(await eng.searchGal('petrov@example.com'), hasLength(1));
+    expect(total, 2);
   });
 
   // Журнал владельца 22.11.2026: сервер недоступен, на каждую букву в «Кому»

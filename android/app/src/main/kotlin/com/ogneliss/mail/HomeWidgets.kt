@@ -66,6 +66,33 @@ internal object WidgetUi {
     fun state(context: Context) = context.getSharedPreferences(STATE, Context.MODE_PRIVATE)
 
     /**
+     * Убрать отмеченную задачу из данных виджета: из «items» и из разделов
+     * «cols» (2.7.23: «Мой день» рисуется разделами, и задача оставалась
+     * в «Предстоит» до перерисовки из приложения). true — что-то убрано.
+     */
+    fun dropTask(json: JSONObject, taskId: String, acc: String): Boolean {
+        fun strip(items: JSONArray?): JSONArray? {
+            if (items == null) return null
+            val left = JSONArray()
+            var removed = false
+            for (i in 0 until items.length()) {
+                val it = items.optJSONObject(i) ?: continue
+                if (it.optString("k") == "t" && it.optString("id") == taskId && it.optString("acc") == acc) removed = true
+                else left.put(it)
+            }
+            return if (removed) left else null
+        }
+        var removed = false
+        strip(json.optJSONArray("items"))?.let { json.put("items", it); removed = true }
+        val cols = json.optJSONArray("cols")
+        for (c in 0 until (cols?.length() ?: 0)) {
+            val col = cols?.optJSONObject(c) ?: continue
+            strip(col.optJSONArray("items"))?.let { col.put("items", it); removed = true }
+        }
+        return removed
+    }
+
+    /**
      * Фон виджетов (1.6.49, настройка приложения «Фон виджетов»): 0 — обычный,
      * 1 — полупрозрачный (видны обои), 2 — без фона (текст прямо на обоях:
      * для однотонных обоев; цвет текста — по теме телефона). [cards] —
@@ -437,20 +464,7 @@ class MyDayWidget : OgnelissWidget() {
         queue.put(JSONObject().put("op", "task").put("id", taskId).put("acc", acc).put("at", System.currentTimeMillis()))
         val edit = prefs.edit().putString(QUEUE, queue.toString())
         WidgetUi.json(context, KEY)?.let { json ->
-            val items = json.optJSONArray("items")
-            if (items != null) {
-                val left = JSONArray()
-                var removed = false
-                for (i in 0 until items.length()) {
-                    val it = items.optJSONObject(i) ?: continue
-                    if (it.optString("k") == "t" && it.optString("id") == taskId && it.optString("acc") == acc) removed = true
-                    else left.put(it)
-                }
-                if (removed) {
-                    json.put("items", left)
-                    edit.putString(KEY, json.toString())
-                }
-            }
+            if (WidgetUi.dropTask(json, taskId, acc)) edit.putString(KEY, json.toString())
         }
         edit.commit()
         runCatching { refreshAll(context.applicationContext) }
@@ -1544,16 +1558,7 @@ class TasksWidget : OgnelissWidget() {
         // Задача — сразу из обоих виджетов («Задачи» и «Мой день»).
         for (key in listOf(KEY, MYDAY)) {
             WidgetUi.json(context, key)?.let { json ->
-                val items = json.optJSONArray("items") ?: return@let
-                val left = JSONArray()
-                var removed = false
-                for (i in 0 until items.length()) {
-                    val it = items.optJSONObject(i) ?: continue
-                    if (it.optString("k") == "t" && it.optString("id") == taskId && it.optString("acc") == acc) removed = true
-                    else left.put(it)
-                }
-                if (removed) {
-                    json.put("items", left)
+                if (WidgetUi.dropTask(json, taskId, acc)) {
                     if (key == KEY) {
                         val n = json.optString("count").toIntOrNull()
                         if (n != null) json.put("count", if (n > 1) (n - 1).toString() else "")

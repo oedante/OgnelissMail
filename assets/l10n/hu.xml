@@ -4615,4 +4615,6 @@
     <string name="mailBarRemove">Eltávolítás a sávról</string>
     <string name="mailBarCustomSet">Saját gombok</string>
     <string name="folderLoadingCount">E-mailek betöltése: {count}</string>
+    <string name="ioswidget_count_label">Olvasatlan</string>
+    <string name="ioswidget_count_desc">Olvasatlan levelek száma; koppintson a beérkezett levelek megnyitásához</string>
 </resources>

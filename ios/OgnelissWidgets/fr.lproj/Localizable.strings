@@ -17,3 +17,5 @@
 "calweek_desc" = "Sept jours et les événements de la semaine";
 "calmonth_label" = "Agenda : mois";
 "calmonth_desc" = "Le mois en grille avec les événements";
+"count_label" = "Non lus";
+"count_desc" = "Nombre de messages non lus ; touchez pour ouvrir la boîte de réception";

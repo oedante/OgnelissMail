@@ -4594,4 +4594,6 @@
     <string name="mailBarRemove">从栏中移除</string>
     <string name="mailBarCustomSet">自定义按钮</string>
     <string name="folderLoadingCount">正在加载邮件：{count}</string>
+    <string name="ioswidget_count_label">未读</string>
+    <string name="ioswidget_count_desc">未读邮件数；点按打开收件箱</string>
 </resources>

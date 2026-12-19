@@ -17,3 +17,5 @@
 "calweek_desc" = "Siedem dni i wydarzenia tego tygodnia";
 "calmonth_label" = "Kalendarz: miesiąc";
 "calmonth_desc" = "Miesiąc w siatce z kropkami wydarzeń";
+"count_label" = "Nieprzeczytane";
+"count_desc" = "Liczba nieprzeczytanych wiadomości; dotknij, aby otworzyć Odebrane";

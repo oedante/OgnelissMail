@@ -4621,4 +4621,6 @@
     <string name="mailBarRemove">Quitar de la barra</string>
     <string name="mailBarCustomSet">Botones propios</string>
     <string name="folderLoadingCount">Cargando correos: {count}</string>
+    <string name="ioswidget_count_label">No leídos</string>
+    <string name="ioswidget_count_desc">Número de correos no leídos; toca para abrir la bandeja de entrada</string>
 </resources>

@@ -32,7 +32,11 @@ class AssistantAction {
   /// Фраза встречи или напоминания, запрос поиска.
   final String? text;
 
-  const AssistantAction(this.kind, {this.to, this.subject, this.text});
+  /// День новой встречи: «+ Встреча» виджета «Календарь» iPhone на день,
+  /// открытый в виджете (2.7.23; на Android — окно «Создать» с этим днём).
+  final DateTime? day;
+
+  const AssistantAction(this.kind, {this.to, this.subject, this.text, this.day});
 
   static const _kinds = {
     'compose': AssistantKind.compose,
@@ -85,7 +89,12 @@ class AssistantAction {
     }
     final kind = _kinds[uri.path];
     if (kind == null) return null;
-    return AssistantAction(kind, to: v('to'), subject: v('subject'), text: v('phrase') ?? v('q'));
+    final dayMs = int.tryParse(v('day') ?? '');
+    return AssistantAction(kind,
+        to: v('to'),
+        subject: v('subject'),
+        text: v('phrase') ?? v('q'),
+        day: dayMs == null || dayMs <= 0 ? null : DateTime.fromMillisecondsSinceEpoch(dayMs));
   }
 
   /// Раздел по словам Ассистента: id ярлыка из shortcuts.xml («myday»,
@@ -122,7 +131,19 @@ class AssistantAction {
         );
       case AssistantKind.event:
         final phrase = text;
-        if (phrase == null) return const AssistantRoute('/create-event', push: true);
+        if (phrase == null) {
+          final d = day;
+          if (d == null) return const AssistantRoute('/create-event', push: true);
+          // День из виджета: сегодня — со следующего часа, другой день — с 9:00.
+          final at = now ?? DateTime.now();
+          final today = DateTime(at.year, at.month, at.day);
+          final date = DateTime(d.year, d.month, d.day);
+          final start = date == today && at.hour < 23
+              ? DateTime(at.year, at.month, at.day, at.hour + 1)
+              : DateTime(date.year, date.month, date.day, 9);
+          return AssistantRoute('/create-event',
+              push: true, extra: {'start': start, 'end': start.add(const Duration(hours: 1))});
+        }
         // Редактор, заполненный по фразе, — как «Подробнее» во вводе
         // одной фразой: человек проверяет и сохраняет сам.
         final e = QuickEventParser.parse(phrase, now: now, monthFirst: monthFirst);

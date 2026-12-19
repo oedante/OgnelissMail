@@ -17,3 +17,5 @@
 "calweek_desc" = "Sieben Tage und die Termine der Woche";
 "calmonth_label" = "Kalender: Monat";
 "calmonth_desc" = "Der Monat als Raster mit Terminpunkten";
+"count_label" = "Ungelesen";
+"count_desc" = "Anzahl ungelesener E-Mails; Tippen öffnet den Posteingang";

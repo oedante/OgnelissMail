@@ -17,3 +17,5 @@
 "calweek_desc" = "七天和本周的日程";
 "calmonth_label" = "日历：月";
 "calmonth_desc" = "网格显示的月份，用圆点标记日程";
+"count_label" = "未读";
+"count_desc" = "未读邮件数；点按打开收件箱";

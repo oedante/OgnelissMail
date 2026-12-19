@@ -17,3 +17,5 @@
 "calweek_desc" = "Sju dager og ukens aktiviteter";
 "calmonth_label" = "Kalender: måned";
 "calmonth_desc" = "Måneden som rutenett med prikker for aktiviteter";
+"count_label" = "Uleste";
+"count_desc" = "Antall uleste e-poster; trykk for å åpne innboksen";

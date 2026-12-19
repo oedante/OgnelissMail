@@ -6,17 +6,23 @@
 //  2. письма этого человека в ящике (имя отправителя — у корпоративной
 //     почты обычно полное ФИО);
 //  3. адресная книга организации (Exchange), если выше не нашлось ФИО.
-// Результат запоминается на время работы приложения.
+// Результат запоминается на время работы приложения; ответ адресной книги —
+// ещё и на неделю (2.7.23): раньше при каждом запуске ФИО участников встреч
+// спрашивались заново, вместе с фото — по 30–60 КБ на человека (журнал
+// владельца 17.12.2026: один коллега — до 15 запросов за день).
 
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utils/person_names.dart';
+import '../../core/logging/app_logger.dart';
 import '../../data/models/account_model.dart';
 import '../../data/providers/database_provider.dart';
+import '../../data/providers/shared_prefs_provider.dart';
 import '../mail/engine/mail_engine_service.dart';
 import '../mail/own_addresses.dart';
 import '../../features/mail/providers/mail_providers.dart' show accountsProvider;
@@ -30,6 +36,63 @@ class PersonNameDirectory {
   /// Адрес (нижний регистр) → найденное ФИО.
   final Map<String, String?> _known = {};
   final Map<String, Future<String?>> _inflight = {};
+
+  // ── Ответы адресной книги между запусками ──
+  // Адрес → (когда спросили, имя из книги; '' — в книге нет). Найденное
+  // помнится неделю, «нет в книге» — сутки. В настройках, не больше
+  // [_dirMax] адресов.
+  static const dirKey = 'person_dir_names';
+  static const _dirMax = 600;
+  static const dirFoundTtl = Duration(days: 7);
+  static const dirMissTtl = Duration(days: 1);
+  Map<String, (int, String)>? _dir;
+  Timer? _dirSave;
+
+  Map<String, (int, String)> _dirLoad() {
+    final cached = _dir;
+    if (cached != null) return cached;
+    final out = <String, (int, String)>{};
+    try {
+      final raw = _ref.read(sharedPrefsProvider).getString(dirKey);
+      if (raw != null) {
+        (jsonDecode(raw) as Map).forEach((k, v) {
+          if (v is List && v.length == 2 && v[0] is num && v[1] is String) out['$k'] = ((v[0] as num).toInt(), v[1] as String);
+        });
+      }
+    } catch (_) {}
+    return _dir = out;
+  }
+
+  /// Имя из адресной книги, спрошенное недавно: null — не спрашивали или
+  /// давно; '' — в книге нет.
+  @visibleForTesting
+  String? savedDirectoryName(String email, {DateTime? now}) {
+    final hit = _dirLoad()[email];
+    if (hit == null) return null;
+    final age = (now ?? DateTime.now()).millisecondsSinceEpoch - hit.$1;
+    final ttl = hit.$2.isEmpty ? dirMissTtl : dirFoundTtl;
+    return age >= 0 && age < ttl.inMilliseconds ? hit.$2 : null;
+  }
+
+  void _dirRemember(String email, String name) {
+    final m = _dirLoad();
+    m.remove(email);
+    m[email] = (DateTime.now().millisecondsSinceEpoch, name);
+    while (m.length > _dirMax) {
+      m.remove(m.keys.first);
+    }
+    // Запись — одна на серию: ФИО участников встречи приходят пачкой.
+    _dirSave?.cancel();
+    _dirSave = Timer(const Duration(seconds: 2), () {
+      try {
+        unawaited(_ref.read(sharedPrefsProvider).setString(dirKey, jsonEncode({
+          for (final e in m.entries) e.key: [e.value.$1, e.value.$2],
+        })));
+      } catch (e) {
+        AppLogger.debug('ФИО из адресной книги: не записано — $e');
+      }
+    });
+  }
 
   /// Самое полное написание имени для [email]; null — не найдено.
   /// [account] — ящик, в письмах и адресной книге которого искать.
@@ -116,16 +179,28 @@ class PersonNameDirectory {
     if (PersonNames.words(best) < 3 &&
         account != null &&
         (account.usesEas || account.hasEwsExtras || account.isExchange)) {
-      try {
-        final p = await _ref
-            .read(mailEngineServiceProvider)
-            .lookupPerson(account, e)
-            .timeout(const Duration(seconds: 6));
-        if (p != null) {
-          take(p.fullName);
-          take(p.displayName);
+      final saved = savedDirectoryName(e);
+      if (saved != null) {
+        if (saved.isNotEmpty) take(saved);
+      } else {
+        try {
+          // Запись книги без фото (2.7.23): для имени фото не нужно, а с ним
+          // ответ на человека — 30–60 КБ вместо одного.
+          final p = await _ref
+              .read(mailEngineServiceProvider)
+              .directoryEntry(account, e)
+              .timeout(const Duration(seconds: 6));
+          String? dir;
+          for (final v in [p?.fullName, p?.displayName]) {
+            if (v != null && PersonNames.plausible(v) && PersonNames.better(dir, v)) dir = PersonNames.clean(v);
+          }
+          take(dir);
+          _dirRemember(e, dir ?? '');
+        } catch (_) {
+          // Нет связи, книга молчит после сбоя — не «нет в книге»: спросим
+          // в другой раз.
         }
-      } catch (_) {}
+      }
     }
     // Последнее: этому человеку писали — имя из адресатов своих писем
     // («Иванов Иван Иванович <ivanov@…>» в «Кому»). Без индекса, первые

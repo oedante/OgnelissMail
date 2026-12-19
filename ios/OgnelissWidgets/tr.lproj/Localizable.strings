@@ -17,3 +17,5 @@
 "calweek_desc" = "Yedi gün ve bu haftanın etkinlikleri";
 "calmonth_label" = "Takvim: ay";
 "calmonth_desc" = "Ay, etkinlik noktalarıyla ızgara olarak";
+"count_label" = "Okunmamış";
+"count_desc" = "Okunmamış e-posta sayısı; gelen kutusunu açmak için dokunun";

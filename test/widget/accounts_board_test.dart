@@ -191,6 +191,33 @@ void main() {
     expect(container.read(activeAccountProvider)?.id, 'a1');
     expect(container.read(selectedSmartFolderProvider), 'preset_unread');
 
+    // Долгое нажатие — «Папки на карточке»: «Входящие» тоже на выбор, первыми
+    // (2.7.23, отзыв пользователя на форуме). Отмечены — кнопка с числом
+    // непрочитанных, нажатие открывает «Входящие» ящика.
+    router.go('/accounts');
+    await settle(find.byKey(const ValueKey('board_a1')));
+    await tester.longPress(find.byKey(const ValueKey('board_a1')));
+    await tester.pumpAndSettle();
+    final pickInbox = find.byKey(const ValueKey('board_pick_a1in'));
+    expect(pickInbox, findsOneWidget);
+    final folderPicks = [
+      for (final w in tester.widgetList<CheckboxListTile>(find.byType(CheckboxListTile)))
+        if ((w.key as ValueKey<String>).value case final k when !k.startsWith('board_pick_smart_')) k,
+    ];
+    expect(folderPicks.first, 'board_pick_a1in', reason: '«Входящие» — первыми среди папок');
+    await tester.tap(pickInbox);
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Готово'));
+    await tester.pumpAndSettle();
+    expect(container.read(boardFoldersProvider)['a1'], containsAll(['a1in', 'a1proj']));
+    final inboxChip = find.byKey(const ValueKey('board_folder_a1in'));
+    await settle(inboxChip);
+    expect(find.descendant(of: inboxChip, matching: find.text('Входящие  4')), findsOneWidget);
+    await tester.tap(inboxChip);
+    await settle(find.text('ЛЕНТА'));
+    expect(container.read(activeAccountProvider)?.id, 'a1');
+    expect(container.read(selectedFolderIdProvider), 'a1in');
+
     // Потоки базы держит контейнер: сначала он (отписка потоков drift —
     // таймерами в поддельном времени теста, их прокручивает pump), потом база.
     await tester.pumpWidget(const SizedBox());

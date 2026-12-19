@@ -598,6 +598,10 @@ class SyncService {
     return out;
   }
 
+  /// Сверка коллег с адресной книгой — для тестов.
+  @visibleForTesting
+  Future<void> refreshColleaguesForTest(AccountModel account) => _refreshColleagues(account);
+
   Future<void> _refreshColleagues(AccountModel account) async {
     final force = _dirForce.remove(account.id);
     final pause = _dirPauseUntil[account.id];
@@ -627,15 +631,29 @@ class SyncService {
             r,
       ]..sort((a, b) => (a.dirCheckedAt ?? DateTime(2000)).compareTo(b.dirCheckedAt ?? DateTime(2000)));
       if (due.isEmpty) return;
+      // Один адрес — один запрос (2.7.23): у человека бывает несколько
+      // записей с тем же адресом (личный контакт, адресная книга, папки
+      // контактов), и каждая спрашивалась отдельно — в журнале владельца
+      // 17.12.2026 один коллега искался по 3–5 раз за проход.
+      final byEmail = <String, List<Contact>>{};
+      for (final r in due) {
+        (byEmail[r.email.trim().toLowerCase()] ??= []).add(r);
+      }
+      final emails = byEmail.keys.toList();
       final open = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
       final budget = force ? const Duration(minutes: 3) : Duration(seconds: open ? 20 : 8);
       final engine = _ref.read(mailEngineServiceProvider);
       final sw = Stopwatch()..start();
-      for (var i = 0; i < due.length && sw.elapsed < budget; i += 10) {
-        final part = due.sublist(i, i + 10 > due.length ? due.length : i + 10);
+      for (var i = 0; i < emails.length && sw.elapsed < budget; i += 10) {
+        final partEmails = emails.sublist(i, i + 10 > emails.length ? emails.length : i + 10);
+        final part = <Contact>[];
         final found = <ContactModel?>[];
-        for (final r in part) {
-          found.add(await engine.directoryEntry(acc, r.email));
+        for (final e in partEmails) {
+          final entry = await engine.directoryEntry(acc, e);
+          for (final r in byEmail[e]!) {
+            part.add(r);
+            found.add(entry);
+          }
         }
         final now = DateTime.now();
         await db.batch((b) {
@@ -671,7 +689,7 @@ class SyncService {
             );
           }
         });
-        checked += part.length;
+        checked += partEmails.length;
       }
     } catch (e) {
       // Фоновая проверка закончилась, пока шла сверка: службы приложения

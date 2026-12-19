@@ -382,9 +382,12 @@ class _AccountRow extends ConsumerWidget {
     final unread = ref.watch(folderUnreadProvider(account.id)).value ?? const <String, int>{};
     final inbox = folders.where((f) => f.type == FolderType.inbox).firstOrNull;
     final chosen = ref.watch(boardFoldersProvider)[account.id] ?? const <String>[];
+    // «Входящие» тоже можно вынести кнопкой (2.7.23, отзыв пользователя на
+    // форуме): карточка открывает их и так, но кнопка — с числом
+    // непрочитанных рядом с другими папками.
     final extra = [
       for (final id in chosen)
-        ?folders.where((f) => f.id == id && f.id != inbox?.id).firstOrNull,
+        ?folders.where((f) => f.id == id).firstOrNull,
     ];
     // Умные папки этого ящика (включённые и видные в нём).
     final smartAll = ref.watch(smartFoldersProvider);
@@ -704,12 +707,15 @@ class _Tile extends StatelessWidget {
 Future<void> pickBoardFolders(BuildContext context, WidgetRef ref, AccountModel account) async {
   final l10n = AppLocalizations.of(context);
   final folders = ref.read(accountFoldersProvider(account.id)).value ?? const <FolderModel>[];
-  final inbox = folders.where((f) => f.type == FolderType.inbox).firstOrNull;
   final chosen = ref.read(boardFoldersProvider)[account.id] ?? const <String>[];
   final smartAll = ref.read(smartFoldersProvider);
+  // «Входящие» — первыми и тоже на выбор (2.7.23; раньше их в списке не
+  // было: «добавьте возможность выбора папки "Входящие"», форум).
   final list = [
     for (final f in folders)
-      if (f.id != inbox?.id && f.type != FolderType.outbox) f,
+      if (f.type == FolderType.inbox) f,
+    for (final f in folders)
+      if (f.type != FolderType.inbox && f.type != FolderType.outbox) f,
   ];
   final smart = [for (final f in smartAll) if (f.enabled && f.visibleIn([account.id])) f];
   String smartKey(SmartFolder f) => '${BoardFoldersNotifier.smartPrefix}${f.id}';

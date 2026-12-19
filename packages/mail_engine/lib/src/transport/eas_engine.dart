@@ -1445,8 +1445,45 @@ class EasEngine implements MailEngine {
   /// по части строки, и возвращает должность, отдел, телефоны.
   Future<List<EasGalEntry>> searchGal(String query, {int maxResults = 30, bool withPictures = false}) {
     if (galPaused) return Future.value(const <EasGalEntry>[]);
-    return _galLimited(() => _searchGal(query, maxResults: maxResults, withPictures: withPictures));
+    final q = query.trim().toLowerCase();
+    if (!q.contains('@')) {
+      return _galLimited(() async =>
+          await _searchGal(query, maxResults: maxResults, withPictures: withPictures) ?? const <EasGalEntry>[]);
+    }
+    // Точный адрес — ответ на полчаса в памяти, одновременные запросы того же
+    // адреса — одним (журнал владельца 17.12.2026: один и тот же коллега
+    // искался до 15 раз за день и по 3–5 раз за секунду — ФИО участников
+    // встречи, сверка коллег, фото). Ответ с фото годится и запросу без фото.
+    final now = DateTime.now();
+    final hit = _galExact[q];
+    if (hit != null &&
+        now.difference(hit.at) < galExactTtl &&
+        hit.max >= maxResults &&
+        (hit.pictures || !withPictures)) {
+      return hit.result;
+    }
+    late final ({DateTime at, int max, bool pictures, Future<List<EasGalEntry>> result}) entry;
+    final result = _galLimited(() => _searchGal(query, maxResults: maxResults, withPictures: withPictures))
+        .then((r) {
+      // Сбой или пауза — не запоминаем: спросим снова.
+      if (r == null && identical(_galExact[q], entry)) _galExact.remove(q);
+      return r ?? const <EasGalEntry>[];
+    }, onError: (Object e, StackTrace st) {
+      if (identical(_galExact[q], entry)) _galExact.remove(q);
+      Error.throwWithStackTrace(e, st);
+    });
+    entry = (at: now, max: maxResults, pictures: withPictures, result: result);
+    if (_galExact.length >= 300) {
+      final oldest = _galExact.entries.reduce((a, b) => a.value.at.isBefore(b.value.at) ? a : b).key;
+      _galExact.remove(oldest);
+    }
+    _galExact[q] = entry;
+    return result;
   }
+
+  /// Сколько помнится ответ адресной книги на точный адрес.
+  static const galExactTtl = Duration(minutes: 30);
+  final Map<String, ({DateTime at, int max, bool pictures, Future<List<EasGalEntry>> result})> _galExact = {};
 
   // ── Адресная книга: не больше [_galMax] запросов сразу, пауза при сбое ──
   // Журнал владельца (02.11.2026): встреча со 120 участниками открылась из
@@ -1495,11 +1532,13 @@ class EasEngine implements MailEngine {
     }
   }
 
-  Future<List<EasGalEntry>> _searchGal(String query, {int maxResults = 30, bool withPictures = false}) async {
+  /// null — ответа нет (сбой, пауза после сбоя): не «не найдено».
+  Future<List<EasGalEntry>?> _searchGal(String query, {int maxResults = 30, bool withPictures = false}) async {
     final cfg = _cfg;
-    if (cfg == null || query.trim().length < 2) return const [];
+    if (cfg == null) return null;
+    if (query.trim().length < 2) return const [];
     // Пока ждали очереди, поиск могли приостановить.
-    if (galPaused) return const [];
+    if (galPaused) return null;
     final root = WbxmlElement(name: 'Search', namespace: 'Search');
     final store = root.addChild('Store', namespace: 'Search');
     store.addChild('Name', namespace: 'Search', text: 'GAL');
@@ -1516,7 +1555,7 @@ class EasEngine implements MailEngine {
         policyKeyHeader: _policyKey ?? '0');
     if (resp == null) {
       _pauseGalOnOutage();
-      return const [];
+      return null;
     }
     final st = resp.root.findChild('Response')?.findChild('Store') ??
         resp.root.findChild('Store');

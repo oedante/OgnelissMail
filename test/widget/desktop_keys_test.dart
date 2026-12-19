@@ -22,6 +22,7 @@ import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart';
 import 'package:ogneliss/features/mail/screens/mail_detail_screen.dart';
 import 'package:ogneliss/features/mail/screens/mail_list_screen.dart';
+import 'package:ogneliss/features/mail/widgets/mail_drawer.dart';
 import 'package:ogneliss/features/mail/widgets/mail_find.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/background/work_scheduler.dart';
@@ -305,6 +306,30 @@ void main() {
     // Шапка письма — одна узкая строка: тема и отправитель вместе.
     expect(
         find.descendant(of: find.byType(MailDetailScreen), matching: find.text(_subject(2))), findsOneWidget);
+    await _done(tester, db);
+  });
+
+  // Нажатие на название папки (2.7.23, отзыв пользователя на форуме:
+  // «нажимая на "Входящие", попадаем в "Проверку почты"; хочется в папки
+  // ящика, как в панели слева»): телефон — выезжает меню с папками; папки
+  // уже стоят панелью — «Проверка почты», как прежде.
+  testWidgets('название папки на телефоне — меню с папками ящика', (tester) async {
+    final db = (await tester.runAsync(_db))!;
+    await _pumpList(tester, db, await _prefs(), size: const Size(400, 860));
+    expect(find.byType(MailDrawer), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('mail_title_button')));
+    await _settle(tester);
+    expect(find.byType(MailDrawer), findsOneWidget);
+    expect(find.text('Проверка почты'), findsNothing);
+    await _done(tester, db);
+  });
+
+  testWidgets('название папки при панели папок слева — «Проверка почты»', (tester) async {
+    final db = (await tester.runAsync(_db))!;
+    await _pumpList(tester, db, await _prefs(), size: const Size(1280, 800));
+    expect(find.byType(MailDrawer), findsOneWidget, reason: 'папки — панелью');
+    await _click(tester, find.byKey(const ValueKey('mail_title_button')));
+    expect(find.text('Проверка почты'), findsWidgets);
     await _done(tester, db);
   });
 

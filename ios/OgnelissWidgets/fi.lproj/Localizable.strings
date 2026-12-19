@@ -17,3 +17,5 @@
 "calweek_desc" = "Seitsemän päivää ja viikon tapahtumat";
 "calmonth_label" = "Kalenteri: kuukausi";
 "calmonth_desc" = "Kuukausi ruudukkona, jossa tapahtumat näkyvät pisteinä";
+"count_label" = "Lukemattomat";
+"count_desc" = "Lukemattomien viestien määrä; avaa saapuneet napauttamalla";

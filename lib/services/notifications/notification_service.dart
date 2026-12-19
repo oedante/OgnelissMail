@@ -771,13 +771,12 @@ class NotificationService {
         if (!_initialized) await initialize();
         final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
         final active = await android?.getActiveNotifications() ?? const <ActiveNotification>[];
-        for (final n in active) {
-          final ch = n.channelId ?? '';
-          if (ch.startsWith('email_default') || ch.startsWith('email_vip') || ch == 'email_quiet') {
-            final id = n.id;
-            if (id != null) await _plugin.cancel(id: id, tag: n.tag);
-          }
-        }
+        await _cancelShownMail([
+          for (final n in active)
+            if ((n.channelId ?? '') case final ch
+                when ch.startsWith('email_default') || ch.startsWith('email_vip') || ch == 'email_quiet')
+              if (n.id case final id?) (id: id, tag: n.tag),
+        ]);
       } else if (Platform.isIOS) {
         await const MethodChannel('ogneliss/platform').invokeMethod<void>('clearBadge');
       }
@@ -819,10 +818,34 @@ class NotificationService {
   /// Снять уведомления о письмах ящика по номерам (HandledMail.pick); писем
   /// в группе не осталось — и сводное.
   Future<void> cancelMail(String accountId, Iterable<int> ids) async {
-    for (final id in ids) {
-      await cancelScheduled(id);
+    if (_skipOnThisPlatform()) return;
+    try {
+      await _cancelShownMail([for (final id in ids) (id: id, tag: null)]);
+    } catch (e) {
+      AppLogger.warning('cancelMail failed: $e');
     }
     await refreshMailGroup(accountId: accountId, tidyOnly: true);
+  }
+
+  /// Снять показанные уведомления о письмах одним вызовом (2.7.23). Плагин на
+  /// каждое снятие ещё и читает и переписывает весь список запланированных
+  /// напоминаний — на главном потоке, — а уведомлений о письмах в нём нет:
+  /// десяток писем в шторке при открытии приложения давал десяток таких
+  /// проходов. Своего канала нет (фоновый изолят, старая сборка) — через
+  /// плагин, как раньше.
+  Future<void> _cancelShownMail(List<({int id, String? tag})> items) async {
+    if (items.isEmpty) return;
+    if (Platform.isAndroid) {
+      try {
+        await const MethodChannel('ogneliss/foreground_sync').invokeMethod<int>('cancelShown', [
+          for (final i in items) {'id': i.id, 'tag': ?i.tag},
+        ]);
+        return;
+      } catch (_) {}
+    }
+    for (final i in items) {
+      await _plugin.cancel(id: i.id, tag: i.tag);
+    }
   }
 
   /// Сводное уведомление группы писем ящика (17.11.2026). Android

@@ -4594,4 +4594,6 @@
     <string name="mailBarRemove">นำออกจากแถบ</string>
     <string name="mailBarCustomSet">ปุ่มที่กำหนดเอง</string>
     <string name="folderLoadingCount">กำลังโหลดอีเมล: {count}</string>
+    <string name="ioswidget_count_label">ยังไม่อ่าน</string>
+    <string name="ioswidget_count_desc">จำนวนอีเมลที่ยังไม่อ่าน แตะเพื่อเปิดกล่องจดหมายเข้า</string>
 </resources>

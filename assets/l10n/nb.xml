@@ -4621,4 +4621,6 @@
     <string name="mailBarRemove">Fjern fra linjen</string>
     <string name="mailBarCustomSet">Egne knapper</string>
     <string name="folderLoadingCount">Laster inn e-post: {count}</string>
+    <string name="ioswidget_count_label">Uleste</string>
+    <string name="ioswidget_count_desc">Antall uleste e-poster; trykk for å åpne innboksen</string>
 </resources>

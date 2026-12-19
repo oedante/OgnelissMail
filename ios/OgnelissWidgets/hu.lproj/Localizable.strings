@@ -17,3 +17,5 @@
 "calweek_desc" = "Hét nap és a hét eseményei";
 "calmonth_label" = "Naptár: hónap";
 "calmonth_desc" = "A hónap rácsban, az események pontokkal jelölve";
+"count_label" = "Olvasatlan";
+"count_desc" = "Olvasatlan levelek száma; koppintson a beérkezett levelek megnyitásához";

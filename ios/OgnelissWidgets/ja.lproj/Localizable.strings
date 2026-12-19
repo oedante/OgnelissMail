@@ -17,3 +17,5 @@
 "calweek_desc" = "7日間と今週の予定";
 "calmonth_label" = "カレンダー：月";
 "calmonth_desc" = "予定をドットで示した月のグリッド";
+"count_label" = "未読";
+"count_desc" = "未読メールの数。タップで受信トレイを開きます";

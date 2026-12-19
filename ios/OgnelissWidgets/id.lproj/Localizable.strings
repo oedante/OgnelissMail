@@ -17,3 +17,5 @@
 "calweek_desc" = "Tujuh hari dan acara minggu ini";
 "calmonth_label" = "Kalender: bulan";
 "calmonth_desc" = "Bulan dalam bentuk kisi dengan titik acara";
+"count_label" = "Belum dibaca";
+"count_desc" = "Jumlah email belum dibaca; ketuk untuk membuka kotak masuk";

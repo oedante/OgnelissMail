@@ -4621,4 +4621,6 @@
     <string name="mailBarRemove">Van de balk verwijderen</string>
     <string name="mailBarCustomSet">Eigen knoppen</string>
     <string name="folderLoadingCount">E-mails laden: {count}</string>
+    <string name="ioswidget_count_label">Ongelezen</string>
+    <string name="ioswidget_count_desc">Aantal ongelezen e-mails; tik om het Postvak IN te openen</string>
 </resources>

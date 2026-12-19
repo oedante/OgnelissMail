@@ -14,17 +14,26 @@
 загрузки (раздел 4.40), а 19.12 — рывки в первые секунды после запуска на
 Android (раздел 4.41; диагностика владельца 17.12: «При открытии приложения
 после долгого сна тормозит интерфейс»), белая вспышка при запуске и
-понятная ошибка входа в Яндекс (раздел 4.42). Шаги владельца —
+понятная ошибка входа в Яндекс (раздел 4.42), а вторым PR 19.12 — цепочка
+фона и уведомлений по той же диагностике (4.43; владелец: «Давай пройдемся
+по всей цепочке в фоне и работе с уведомлениями и исправим и
+оптимизирует»), «Входящие» на «Мои аккаунты» и список папок по нажатию на
+название папки по отзыву с форума (4.44) и виджеты iPhone как на Android
+(4.45; владелец: «давай поправим в версии для ios виджеты. Они сильно
+отличаются от android по виду и функционалу»). Шаги владельца —
 `OWNER_STEPS_2.7.23.md`.
 
-С `v2.7.22` изменены код Dart (синхронизация, движок ActiveSync, лента,
-открытое и новое письмо, настройки кнопок) и строки интерфейса (4 новых на
-27 языках: 3 — шторка «Кнопки под письмом», 1 — «Загрузка писем: …»; 2
-дополненных), Kotlin (новый `ScheduledAlive.kt`, метод `scheduledLost` в
-`ForegroundSyncPlugin.kt`, метод `nightMode` в `GraphicsMode.kt`) и ночной
-цвет заставки Android (`values-night/colors.xml`). Схема базы (31), библиотеки, серверы,
-`Info.plist`, Swift, `AndroidManifest.xml` и файлы Xcode с 2.7.22 не
-менялись.
+С `v2.7.22` изменены код Dart (синхронизация, движок ActiveSync, адресная
+книга, лента, «Мои аккаунты», открытое и новое письмо, настройки кнопок,
+уведомления) и строки интерфейса (4 новых на 27 языках: 3 — шторка «Кнопки
+под письмом», 1 — «Загрузка писем: …»; 2 дополненных; ещё 2 новых — виджет
+«Непрочитанные» iPhone), Kotlin (новый `ScheduledAlive.kt`, методы
+`scheduledLost` и `cancelShown` в `ForegroundSyncPlugin.kt`, метод
+`nightMode` в `GraphicsMode.kt`, `HomeWidgets.kt`), Swift виджетов
+(`OgnelissWidgets.swift`) и ночной цвет заставки Android
+(`values-night/colors.xml`). Схема базы (31), библиотеки, серверы,
+`Info.plist`, `AndroidManifest.xml` и файлы Xcode с 2.7.22 не менялись,
+новых файлов Swift нет.
 
 **Какие тексты брать.** Основные тексты ниже — «после 2.7.22» (сборка из
 тега `v2.7.22`), по шесть пунктов в Google Play и App Store. Если в магазин ушла сборка 2.7.22 из архива
@@ -94,6 +103,32 @@ Android (раздел 4.41; диагностика владельца 17.12: «�
   отказ вместо ответа IMAP. Теперь при входе — ответ IMAP и подсказка
   включить доступ почтовым программам. В тексты не входит.
 
+Из 2.7.23 (19.12, второй PR):
+
+- **Фон и уведомления без лишней работы** (владелец: «Давай пройдемся по
+  всей цепочке в фоне и работе с уведомлениями и исправим и
+  оптимизирует»). ФИО участников встреч — из адресной книги Exchange без
+  фото и помнятся неделю (раньше — при каждом запуске и с фото, один
+  коллега — до 15 запросов за день); точный адрес — один запрос на 30
+  минут; сверка коллег — один запрос на адрес; при сворачивании показанные
+  картинки не забываются (после возврата не декодируются заново);
+  уведомления о письмах на Android снимаются одним вызовом, а не по
+  одному. В текстах — часть шестого пункта Google Play («Запуск плавнее»).
+- **«Входящие» на «Мои аккаунты»** (отзыв пользователя на форуме): в
+  выборе папок по долгому нажатию на ящик — «Входящие», первыми. В тексты
+  не входит (Google Play — предел 500 знаков).
+- **Название папки — список папок** (тот же отзыв): нажатие на название
+  папки слева вверху на телефоне открывает папки ящика, а не «Проверку
+  почты» («Проверка почты» — в «⋮»). В тексты не входит.
+- **Виджеты iPhone — как на Android** (владелец: «Они сильно отличаются от
+  android по виду и функционалу»): карточки, шапка с числом и круглой
+  кнопкой, «Мой день» разделами «Предстоит / В работе / Готово», цветная
+  метка ящика у писем, новый мини-виджет «Непрочитанные»; «Календарь» на
+  iOS 17+ — вкладки «День / Неделя / Месяц / Мой день», стрелки и «+
+  Встреча» / «+ Задача». В текстах App Store — седьмой пункт. На Android
+  галочка «Выполнено» сразу убирает задачу и из разделов «Моего дня» — в
+  тексты не входит.
+
 ## Кратко (RU / EN), после 2.7.22
 
 **RU.** Письма в своих папках Exchange, куда их складывают правила Outlook,
@@ -102,7 +137,8 @@ Android (раздел 4.41; диагностика владельца 17.12: «�
 обрывает. «Весь период» синхронизации загружает всю почту ящика. Кнопки под
 открытым письмом можно выбрать, их подписи лучше читаются, а у нового
 письма — тоже панель-«остров». В тёмной теме запуск без белой вспышки, а на
-Android — без рывков.
+Android — без рывков. Виджеты iPhone — как на Android: «Мой день»
+разделами, вкладки календаря и новый виджет «Непрочитанные».
 
 **EN.** Emails in your own Exchange folders, where Outlook rules put them,
 now show up as soon as you open the folder. A long load shows a bar at the
@@ -110,7 +146,8 @@ top of the list and an email count, and a brief server error no longer
 stops it. The “All time” sync period loads the whole mailbox. You can choose
 the buttons below an open email, their labels are easier to read, and new
 emails get the island bar too. No more white flash at launch in dark mode,
-and on Android the app starts more smoothly.
+and on Android the app starts more smoothly. iPhone widgets now match
+Android: My day in sections, calendar tabs and a new Unread widget.
 
 ## Google Play — короткий текст (27 языков), после 2.7.22
 
@@ -343,7 +380,9 @@ and on Android the app starts more smoothly.
 Острова и кнопки под письмом — только на телефоне, а тексты App Store общие
 для iPhone, iPad и Mac — четвёртый и пятый пункты начинаются с «На iPhone».
 Шестой (без белой вспышки) — для всех: заставка приложения на iPhone, iPad
-и Mac была белой и в тёмной теме.
+и Mac была белой и в тёмной теме. Седьмой — виджеты (iPhone и iPad;
+вкладки и кнопки в виджете — с iOS 17; названия — как в приложении:
+`qcMeeting`, `qcTask`, `ioswidget_count_label`).
 Предел App Store — 4000 знаков.
 
 ```
@@ -354,6 +393,7 @@ and on Android the app starts more smoothly.
 • На iPhone кнопки под открытым письмом теперь можно выбрать, а их подписи лучше читаются
 • На iPhone новое письмо — тоже с панелью-«островом»
 • Запуск без белой вспышки в тёмной теме
+• Виджеты — как на Android: «Мой день» разделами, вкладки и кнопки «+ Встреча» и «+ Задача» в «Календаре», новый виджет «Непрочитанные»
 </ru-RU>
 <en-US>
 • Exchange: emails in your own folders (filled by Outlook rules) now show up as soon as you open the folder
@@ -362,6 +402,7 @@ and on Android the app starts more smoothly.
 • On iPhone you can now choose the buttons below an open email, and their labels are easier to read
 • On iPhone new emails now have the floating island bar too
 • No more white flash at launch in dark mode
+• Widgets now match Android: My day in sections, Calendar tabs with “+ Meeting” and “+ Task” buttons, and a new Unread widget
 </en-US>
 <de-DE>
 • Exchange: Nachrichten in eigenen Ordnern (per Outlook-Regel) erscheinen jetzt sofort beim Öffnen des Ordners
@@ -370,6 +411,7 @@ and on Android the app starts more smoothly.
 • Auf dem iPhone sind die Schaltflächen unter einer geöffneten Nachricht jetzt frei wählbar und besser lesbar
 • Auf dem iPhone haben auch neue Nachrichten jetzt die schwebende Insel-Leiste
 • Kein weißer Blitz mehr beim Start im Dunkelmodus
+• Widgets wie unter Android: „Mein Tag“ in Abschnitten, Tabs und die Tasten „+ Termin“ und „+ Aufgabe“ im Kalender, neues Widget „Ungelesen“
 </de-DE>
 <fr-FR>
 • Exchange : les e-mails de vos propres dossiers (règles Outlook) apparaissent dès l’ouverture du dossier
@@ -378,6 +420,7 @@ and on Android the app starts more smoothly.
 • Sur iPhone, les boutons sous un message ouvert se choisissent désormais, et leurs libellés sont plus lisibles
 • Sur iPhone, les nouveaux messages ont aussi la barre en îlot flottant
 • Plus de flash blanc au démarrage en mode sombre
+• Widgets comme sur Android : « Ma journée » par sections, onglets et boutons « + Réunion » et « + Tâche » dans l’agenda, nouveau widget « Non lus »
 </fr-FR>
 ```
 
@@ -386,16 +429,18 @@ and on Android the app starts more smoothly.
 Тогда «Весь период», свои кнопки и остров нового письма уже у
 пользователей, и новое — первые два пункта и шестой. Google
 Play — первый, второй и шестой пункты текстов выше (самый длинный — 276
-знаков, румынский); App Store — первый, второй и шестой.
+знаков, румынский); App Store — первый, второй, шестой и седьмой.
 
 **RU.** Письма в своих папках Exchange, куда их складывают правила Outlook,
 теперь появляются сразу при открытии папки. Долгую загрузку видно по
 полосе вверху ленты и счётчику писем, а краткий сбой сервера её больше не
 обрывает. В тёмной теме запуск без белой вспышки, а на Android — без
-рывков.
+рывков. Виджеты iPhone — как на Android: «Мой день» разделами, вкладки
+календаря и новый виджет «Непрочитанные».
 
 **EN.** Emails in your own Exchange folders, where Outlook rules put them,
 now show up as soon as you open the folder. A long load shows a bar at the
 top of the list and an email count, and a brief server error no longer
 stops it. No more white flash at launch in dark mode, and on Android the app
-starts more smoothly.
+starts more smoothly. iPhone widgets now match Android: My day in sections,
+calendar tabs and a new Unread widget.

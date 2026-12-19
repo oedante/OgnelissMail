@@ -166,21 +166,39 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
 
   bool _keyboard = false;
 
+  /// Когда в журнал записано «Свёрнуто: временные данные очищены».
+  DateTime? _awayTrimLogged;
+
   /// Системе не хватает памяти: сбросить подготовленные письма и картинки
   /// (их соберёт заново открытие письма) и кэш декодированных картинок Flutter.
   @override
   void didHaveMemoryPressure() {
-    ref.read(mailOpenCacheProvider).clear();
-    PaintingBinding.instance.imageCache
-      ..clear()
-      ..clearLiveImages();
     // Android и iOS присылают этот сигнал и при каждом сворачивании — это не
     // нехватка памяти, а «приберитесь в фоне». В журнале — по-разному, чтобы
     // тестировщики не пугались «Мало памяти» после каждого выхода (1.6.32).
     final away = WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed;
-    AppLogger.info(away
-        ? 'Свёрнуто: временные данные очищены (подготовленные письма и картинки)'
-        : 'Системе не хватает памяти: временные данные очищены (подготовленные письма и картинки)');
+    if (away) {
+      // Сворачивание (2.7.23, журнал владельца 17.12.2026: 70 раз за день, и
+      // каждый раз по два сигнала): подготовленное уже урезано при уходе —
+      // последние письма остаются, их чаще всего открывают снова. Из кэша
+      // картинок — только то, чего нет на экране: показанные фото и картинки
+      // раньше тоже забывались и после возврата декодировались заново —
+      // рывки в первые секунды.
+      ref.read(mailOpenCacheProvider).trim();
+      PaintingBinding.instance.imageCache.clear();
+      final now = DateTime.now();
+      final last = _awayTrimLogged;
+      if (last == null || now.difference(last) > const Duration(seconds: 30)) {
+        _awayTrimLogged = now;
+        AppLogger.info('Свёрнуто: временные данные очищены (подготовленные письма и картинки)');
+      }
+      return;
+    }
+    ref.read(mailOpenCacheProvider).clear();
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+    AppLogger.info('Системе не хватает памяти: временные данные очищены (подготовленные письма и картинки)');
   }
 
   @override

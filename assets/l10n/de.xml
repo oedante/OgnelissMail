@@ -4621,4 +4621,6 @@
     <string name="mailBarRemove">Aus der Leiste entfernen</string>
     <string name="mailBarCustomSet">Eigene Schaltflächen</string>
     <string name="folderLoadingCount">Nachrichten werden geladen: {count}</string>
+    <string name="ioswidget_count_label">Ungelesen</string>
+    <string name="ioswidget_count_desc">Anzahl ungelesener E-Mails; Tippen öffnet den Posteingang</string>
 </resources>

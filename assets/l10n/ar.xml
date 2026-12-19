@@ -4724,4 +4724,6 @@
     <string name="mailBarRemove">إزالة من الشريط</string>
     <string name="mailBarCustomSet">أزرار مخصصة</string>
     <string name="folderLoadingCount">جارٍ تحميل الرسائل: {count}</string>
+    <string name="ioswidget_count_label">غير المقروءة</string>
+    <string name="ioswidget_count_desc">عدد الرسائل غير المقروءة؛ انقر لفتح البريد الوارد</string>
 </resources>

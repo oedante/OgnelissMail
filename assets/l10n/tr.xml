@@ -4615,4 +4615,6 @@
     <string name="mailBarRemove">Çubuktan kaldır</string>
     <string name="mailBarCustomSet">Özel düğmeler</string>
     <string name="folderLoadingCount">E-postalar yükleniyor: {count}</string>
+    <string name="ioswidget_count_label">Okunmamış</string>
+    <string name="ioswidget_count_desc">Okunmamış e-posta sayısı; gelen kutusunu açmak için dokunun</string>
 </resources>

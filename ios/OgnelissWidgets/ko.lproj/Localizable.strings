@@ -17,3 +17,5 @@
 "calweek_desc" = "7일과 이번 주 일정";
 "calmonth_label" = "캘린더: 월";
 "calmonth_desc" = "일정 점이 표시되는 격자형 월 보기";
+"count_label" = "읽지 않음";
+"count_desc" = "읽지 않은 이메일 수, 탭하면 받은편지함이 열립니다";

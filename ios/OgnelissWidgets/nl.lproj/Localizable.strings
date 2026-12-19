@@ -17,3 +17,5 @@
 "calweek_desc" = "Zeven dagen en de afspraken van deze week";
 "calmonth_label" = "Agenda: maand";
 "calmonth_desc" = "De maand als raster met stippen voor afspraken";
+"count_label" = "Ongelezen";
+"count_desc" = "Aantal ongelezen e-mails; tik om het Postvak IN te openen";

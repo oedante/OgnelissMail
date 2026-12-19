@@ -417,8 +417,8 @@ class EwsEngine implements MailEngine {
   }
 
   @override
-  Future<void> delete(MessageRef ref) async {
-    final body = '<m:DeleteItem DeleteType="MoveToDeletedItems">'
+  Future<void> delete(MessageRef ref, {bool hard = false}) async {
+    final body = '<m:DeleteItem DeleteType="${hard ? 'HardDelete' : 'MoveToDeletedItems'}">'
         '<m:ItemIds><t:ItemId Id="${_xmlEsc(ref.id)}"/></m:ItemIds>'
         '</m:DeleteItem>';
     _checkAction(await _soap(body), 'delete');

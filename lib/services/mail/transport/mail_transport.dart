@@ -147,7 +147,7 @@ class EngineTransport implements MailTransport {
   }
   @override
   Future<void> delete(AccountModel account, {required String emailId, required String folderId, bool hard = false}) =>
-      _engine.deleteMessage(account, folderId: folderId, serverId: emailId);
+      _engine.deleteMessage(account, folderId: folderId, serverId: emailId, hard: hard);
 }
 
 // ─────────────────────────── Фабрика ───────────────────────────

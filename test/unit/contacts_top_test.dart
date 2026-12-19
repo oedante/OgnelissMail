@@ -19,21 +19,21 @@ typedef _C = ({String key, String email, String name});
 
 void main() {
   final all = <_C>[
-    (key: 'a|1', email: 'a.tenishev@novatek.ru', name: 'Тенишев Андрей'),
-    (key: 'a|2', email: 'r.ganiev@yamalspg.ru', name: 'Ганиев Руслан'),
-    (key: 'a|3', email: 'yu.abramov@yamalspg.ru', name: 'Абрамов Юрий'),
-    (key: 'b|1', email: 'A.Tenishev@novatek.ru', name: 'Тенишев (копия)'),
+    (key: 'a|1', email: 'a.tikhonov@partnergas.example', name: 'Тихонов Андрей'),
+    (key: 'a|2', email: 'r.gimaev@northlng.example', name: 'Гимаев Руслан'),
+    (key: 'a|3', email: 'yu.agapov@northlng.example', name: 'Агапов Юрий'),
+    (key: 'b|1', email: 'A.Tikhonov@partnergas.example', name: 'Тихонов (копия)'),
   ];
 
   test('закреплённый VIP — только в «Закреплённых»; остальные VIP — в «VIP»', () {
-    final s = _split(all, {'a|1'}, {'a.tenishev@novatek.ru', 'r.ganiev@yamalspg.ru'});
+    final s = _split(all, {'a|1'}, {'a.tikhonov@partnergas.example', 'r.gimaev@northlng.example'});
     expect(s.pinned.map((c) => c.key), ['a|1']);
     // Копия того же адреса из другого ящика — тоже VIP (регистр не важен).
-    expect(s.vip.map((c) => c.name), ['Ганиев Руслан', 'Тенишев (копия)']);
+    expect(s.vip.map((c) => c.name), ['Гимаев Руслан', 'Тихонов (копия)']);
   });
 
   test('«Открепить» у VIP — контакт переходит в раздел «VIP»', () {
-    final vip = {'a.tenishev@novatek.ru'};
+    final vip = {'a.tikhonov@partnergas.example'};
     final before = _split(all, {'a|1'}, vip);
     final after = _split(all, {}, vip);
     expect(before.pinned.map((c) => c.key), contains('a|1'));
@@ -43,7 +43,7 @@ void main() {
 
   test('закреплённый не-VIP — в «Закреплённых»; по алфавиту', () {
     final s = _split(all, {'a|3', 'a|1'}, {});
-    expect(s.pinned.map((c) => c.name), ['Абрамов Юрий', 'Тенишев Андрей']);
+    expect(s.pinned.map((c) => c.name), ['Агапов Юрий', 'Тихонов Андрей']);
     expect(s.vip, isEmpty);
   });
 }

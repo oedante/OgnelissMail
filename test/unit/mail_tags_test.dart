@@ -17,12 +17,12 @@ void main() {
   test('русские и английские написания, любой регистр; ваши поля — как в подписях раньше', () {
     final v = MailTagValues(
       sender: MailTags.sender(
-          displayName: 'Ермишин Олег Андреевич', email: 'o@corp.example', card: const {'title': 'Инженер'}),
+          displayName: 'Рябинин Олег Андреевич', email: 'o@corp.example', card: const {'title': 'Инженер'}),
       now: morning,
     );
-    expect(MailTags.apply('{name}, {Должность}, {ПОЧТА}', v), 'Ермишин Олег Андреевич, Инженер, o@corp.example');
-    expect(MailTags.apply('{имя} {дата} {время}', v), 'Ермишин Олег Андреевич 18.11.2026 09:05');
-    expect(MailTags.apply('{фио}', v), 'Ермишин Олег Андреевич', reason: 'как в шаблонах ответов');
+    expect(MailTags.apply('{name}, {Должность}, {ПОЧТА}', v), 'Рябинин Олег Андреевич, Инженер, o@corp.example');
+    expect(MailTags.apply('{имя} {дата} {время}', v), 'Рябинин Олег Андреевич 18.11.2026 09:05');
+    expect(MailTags.apply('{фио}', v), 'Рябинин Олег Андреевич', reason: 'как в шаблонах ответов');
   });
 
   test('адресат: обращение как в стандартном приветствии, имя, фамилия', () {

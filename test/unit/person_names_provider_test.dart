@@ -32,7 +32,7 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await db.customStatement(
-        "INSERT INTO accounts (id, type, email, display_name, username, created_at) VALUES ('a1', 0, 'me@corp.ru', 'Ермишин Олег Андреевич', 'me', 0)");
+        "INSERT INTO accounts (id, type, email, display_name, username, created_at) VALUES ('a1', 0, 'me@corp.ru', 'Рябинин Олег Андреевич', 'me', 0)");
     await db.customStatement("INSERT INTO folders (id, account_id, display_name, type) VALUES ('INBOX','a1','Входящие',0)");
     await db.customStatement("INSERT INTO folders (id, account_id, display_name, type) VALUES ('Junk','a1','Спам',4)");
     c = ProviderContainer(overrides: [
@@ -60,7 +60,7 @@ void main() {
       {'email': 'one@corp.ru', 'displayName': 'Одно'},
       'не объект',
     ], cc: [
-      {'email': 'cc@corp.ru', 'displayName': 'Копиев Пётр'},
+      {'email': 'cc@corp.ru', 'displayName': 'Копылов Пётр'},
     ]);
     // Битый JSON адресатов — пропускается, остальное читается.
     await email('e3', to: '[{"email": "broken@corp.ru"', fromName: 'Битый Отправитель Иванович', from: 'b@corp.ru');
@@ -77,12 +77,12 @@ void main() {
     expect(names['petrov@corp.ru'], 'Петров Иван Сергеевич');
     expect(names['sidorov@corp.ru'], 'Сидоров Олег');
     expect(names['kuz@corp.ru'], 'Кузнецова Мария Петровна');
-    expect(names['cc@corp.ru'], 'Копиев Пётр');
+    expect(names['cc@corp.ru'], 'Копылов Пётр');
     expect(names['b@corp.ru'], 'Битый Отправитель Иванович');
     expect(names.containsKey('one@corp.ru'), isFalse);
     expect(names.containsKey('spam@corp.ru'), isFalse);
     expect(names.containsKey('victim@corp.ru'), isFalse);
-    expect(names['me@corp.ru'], 'Ермишин Олег Андреевич');
+    expect(names['me@corp.ru'], 'Рябинин Олег Андреевич');
   });
 
   test('новый счётчик непрочитанных у ящика не пересчитывает словарь', () async {

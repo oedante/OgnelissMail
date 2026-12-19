@@ -35,7 +35,7 @@ void main() {
   test('пустые ячейки по краям таблицы остаются — колонки не сдвигаются', () {
     final b = _body('<table width="100%"><tbody><tr height="40"></tr>'
         '<tr><td></td><td style="width: 560px"><center><img width="123" src="https://x.test/l.png"></center></td></tr>'
-        '<tr><td></td><td style="background:#fff">Dear oedante,</td></tr>'
+        '<tr><td></td><td style="background:#fff">Dear oleg,</td></tr>'
         '<tr><td></td><td>Unsubscribe</td><td></td></tr></tbody></table>');
     // Пустая строка-распорка сверху убирается целиком — как раньше.
     expect(b, isNot(contains('height="40"')));

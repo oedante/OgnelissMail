@@ -24,7 +24,7 @@ void main() {
   setUp(() async {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await db.into(db.accounts).insert(AccountsCompanion.insert(
-        id: 'a1', type: AccountType.imap.index, email: 'oleg@corp.ru', displayName: 'Ермишин Олег Андреевич',
+        id: 'a1', type: AccountType.imap.index, email: 'oleg@corp.ru', displayName: 'Рябинин Олег Андреевич',
         username: 'oleg@corp.ru', createdAt: DateTime(2026)));
     await db.into(db.folders).insert(FoldersCompanion.insert(
         id: 'INBOX', accountId: 'a1', displayName: 'Inbox', type: Value(FolderType.inbox.index)));
@@ -40,7 +40,7 @@ void main() {
   Future<Map<String, dynamic>> run(String key, Map<String, Object> prefs) async {
     SharedPreferences.setMockInitialValues(prefs);
     await HomeWidgetService.update(db, ['a1'], AppLocalizations(const Locale('ru')),
-        force: true, labels: const {'a1': 'Ермишин Олег Андреевич'});
+        force: true, labels: const {'a1': 'Рябинин Олег Андреевич'});
     final p = await SharedPreferences.getInstance();
     return jsonDecode(p.getString(key)!) as Map<String, dynamic>;
   }

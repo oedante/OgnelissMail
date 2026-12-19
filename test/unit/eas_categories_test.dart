@@ -40,7 +40,7 @@ WbxmlElement _sync() {
   final add = cmds.addChild('Add', namespace: 'AirSync');
   add.addChild('ServerId', namespace: 'AirSync', text: 'a1');
   final app = add.addChild('ApplicationData', namespace: 'AirSync');
-  app.addChild('From', namespace: 'Email', text: '"Ганиев Р." <ganiev@corp.example>');
+  app.addChild('From', namespace: 'Email', text: '"Гимаев Р." <gimaev@corp.example>');
   app.addChild('Subject', namespace: 'Email', text: 'Статусы договоров');
   app.addChild('DateReceived', namespace: 'Email', text: '2026-11-29T05:00:00.000Z');
   app.addChild('Read', namespace: 'Email', text: '0');

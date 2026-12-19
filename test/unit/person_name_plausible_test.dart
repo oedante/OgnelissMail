@@ -1,5 +1,5 @@
 // Имя из заголовка письма — имя, а не текст рассылки (2.3.2, замечание
-// владельца 11.11.2026). Плашка получателя «oedante@gmail.com» показывала
+// владельца 11.11.2026). Плашка получателя «home.user@gmail.com» показывала
 // «Вам перевод 166711 руб. получить тут https://tinyurl.com/…»: мошенники
 // пишут сообщение в поле имени и подставляют чужой адрес, а приложение
 // брало «самое полное» имя из встреченных в письмах.
@@ -31,7 +31,7 @@ void main() {
   test('имя для карточки из переписки: не адрес, не битое, похоже на имя', () {
     expect(MailContactsService.usableName('Анна Петрова', email: 'anna@example.com'), isTrue);
     expect(MailContactsService.usableName('anna@example.com', email: 'anna@example.com'), isFalse);
-    expect(MailContactsService.usableName('Ермишин Ол� 5г', email: 'o@example.com'), isFalse);
+    expect(MailContactsService.usableName('Рябинин Ол� 5г', email: 'o@example.com'), isFalse);
     expect(
         MailContactsService.usableName('Вам перевод 166711 руб. получить тут https://tinyurl.com/x',
             email: 'me@example.com'),

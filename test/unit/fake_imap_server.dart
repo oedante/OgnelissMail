@@ -4,7 +4,7 @@
 // smtp_yandex_xoauth2_test.dart. Умеет ровно то, что нужно синхронизации
 // и push: LOGIN, CAPABILITY, ENABLE, LIST, SELECT (CONDSTORE, QRESYNC),
 // FETCH / UID FETCH (CHANGEDSINCE), UID SEARCH (ESEARCH, HEADER Message-ID),
-// APPEND, IDLE, NOTIFY.
+// APPEND, IDLE, NOTIFY, UID MOVE (с COPYUID) и UID EXPUNGE.
 // «Чёрная дыра» (2.7.16): соединение принято, но ни приветствия, ни ответов
 // ([blackhole]); соединения замолкают посреди работы ([deafen]) — так
 // выглядят белые списки и забывчивый NAT оператора.
@@ -341,6 +341,36 @@ class _Conn {
           msg.flags.removeAll(fl);
         }
         msg.modSeq++;
+      }
+      _ok(tag);
+    } else if (upper.startsWith('UID MOVE ')) {
+      // UID MOVE 7 "Папка" — один UID; ответ с COPYUID (UIDPLUS).
+      final m = RegExp(r'^UID MOVE (\d+) (?:"([^"]*)"|(\S+))$', caseSensitive: false).firstMatch(cmd);
+      final from = _selected;
+      final to = m == null ? null : srv.boxes[m.group(2) ?? m.group(3)];
+      final msg = m == null || from == null ? null : from.messages.where((x) => x.uid == int.parse(m.group(1)!)).firstOrNull;
+      if (to == null) {
+        write('$tag NO [TRYCREATE] no such mailbox');
+      } else if (msg == null) {
+        _ok(tag, 'no messages');
+      } else {
+        final copy = to.add(msg.subject, flags: msg.flags, messageId: msg.messageId);
+        final src = from!;
+        final seq = src.visible.indexOf(msg) + 1;
+        src.expunge(msg.uid);
+        write('* OK [COPYUID ${to.uidValidity} ${msg.uid} ${copy.uid}] moved');
+        write('* $seq EXPUNGE');
+        _ok(tag);
+      }
+    } else if (upper.startsWith('UID EXPUNGE ')) {
+      // UID EXPUNGE 7 — стирает письмо, только если на нём \Deleted.
+      final uid = int.tryParse(cmd.substring('UID EXPUNGE '.length).trim());
+      final b = _selected;
+      final msg = uid == null || b == null ? null : b.messages.where((x) => x.uid == uid).firstOrNull;
+      if (msg != null && msg.flags.contains(r'\Deleted')) {
+        final seq = b!.visible.indexOf(msg) + 1;
+        b.expunge(msg.uid);
+        write('* $seq EXPUNGE');
       }
       _ok(tag);
     } else if (upper.startsWith('UID SEARCH ')) {

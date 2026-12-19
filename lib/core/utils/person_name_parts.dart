@@ -1,6 +1,6 @@
 // lib/core/utils/person_name_parts.dart
 // Части имени человека для обращения (14.11.2026, замечание владельца: в
-// письме поручения «Ситников, добрый день!» — одна фамилия). Обращение и
+// письме поручения «Семенов, добрый день!» — одна фамилия). Обращение и
 // шаблоны языков — GreetingHelper (приветствие редактора, быстрого ответа
 // и поручений); здесь — где в ФИО имя, отчество и фамилия:
 //  · «Фамилия, Имя Отчество» (так пишет Exchange) — фамилия до запятой;
@@ -75,7 +75,7 @@ class PersonNameParts {
     if (_vietFamilies.contains(w.first.toLowerCase()) && w.length >= 2 && (w.length >= 3 || locale == 'vi')) {
       return PersonNameParts(full: n, family: w.first, given: w.last);
     }
-    // Отчество: после имени из списка («Анна Сергеевна Пашкевич», где и
+    // Отчество: после имени из списка («Анна Сергеевна Петкевич», где и
     // фамилия на «-вич») или единственное слово на «-вич», «-вна»…
     if (w.length == 3) {
       for (final (g, f) in [(0, 2), (1, 0)]) {
@@ -87,7 +87,7 @@ class PersonNameParts {
       if (p.length == 1 && p.first == 2) return PersonNameParts(full: n, family: w[0], given: w[1], patronymic: w[2]);
       if (p.length == 1 && p.first == 1) return PersonNameParts(full: n, given: w[0], patronymic: w[1], family: w[2]);
     }
-    // «Имя Отчество» (без фамилии); «Анна Пашкевич» — не отчество: мужское
+    // «Имя Отчество» (без фамилии); «Анна Петкевич» — не отчество: мужское
     // «-вич» после женского имени.
     if (w.length == 2 && _patronymic.hasMatch(w[1]) && !_patronymic.hasMatch(w[0]) && !_femaleWithMale(w[0], w[1])) {
       return PersonNameParts(full: n, given: w[0], patronymic: w[1]);
@@ -128,7 +128,7 @@ class PersonNameParts {
 }
 
 /// Частые имена (русские, а также татарские, башкирские, кавказские,
-/// среднеазиатские, украинские в обиходе в России) — чтобы в «Ситников
+/// среднеазиатские, украинские в обиходе в России) — чтобы в «Семенов
 /// Дмитрий» узнать имя. Латиница — те же имена в транслитерации (Dmitry,
 /// Dmitriy, Dmitrii, Aleksandr, Alexander…).
 abstract final class GivenNames {

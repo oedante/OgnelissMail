@@ -119,11 +119,11 @@ void main() {
 
   group('Закодированные слова, разрезанные переносом (1.5.10)', () {
     final broken = _eml([
-      'From: "=?utf8?Q?=D0=9C=D0=B8=D1=81=D1=8E=D1=80=D0=B0_=D0=90=D1=80=D1=82=D0=B',
+      'From: "=?utf8?Q?=D0=9C=D0=B0=D0=B7=D1=83=D1=80=D0=B0_=D0=90=D1=80=D1=82=D0=B',
       '\t5?=',
-      '\t=?utf8?Q?=D0=BC?=" <a.misura@corp.ru>',
-      'To: "=?utf8?Q?=D0=A8=D1=83=D0=BB=D0=BE=D0=B2_=D0=A1=D0=B5=D1=80=D0=B3=D0=B5?',
-      '\t= =?utf8?Q?=D0=B9?=" <s.shulov@corp.ru>',
+      '\t=?utf8?Q?=D0=BC?=" <a.mazura@corp.ru>',
+      'To: "=?utf8?Q?=D0=A8=D0=B8=D0=BB=D0=BE=D0=B2_=D0=A1=D0=B5=D1=80=D0=B3=D0=B5?',
+      '\t= =?utf8?Q?=D0=B9?=" <s.shilov@corp.ru>',
       'Subject: =?utf8?Q?=D0=9C=D0=A2=D0=A0?=',
       'MIME-Version: 1.0',
       'Content-Type: text/plain; charset="utf-8"',
@@ -133,8 +133,8 @@ void main() {
 
     test('имена отправителя и получателя раскодированы', () {
       final m = EmlReader.parse(broken);
-      expect(m.from.single.name, 'Мисюра Артем');
-      expect(m.to.single.name, 'Шулов Сергей');
+      expect(m.from.single.name, 'Мазура Артем');
+      expect(m.to.single.name, 'Шилов Сергей');
       expect(m.subject, 'МТР');
     });
 

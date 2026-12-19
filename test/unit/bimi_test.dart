@@ -277,13 +277,13 @@ void main() {
 
   group('2.0.0: заголовок — только от сервера своего ящика', () {
     final own = ownMailServerDomains([
-      (email: 'o.e@yamalspg.ru', hosts: ['https://mail.yamalspg.ru/EWS/Exchange.asmx', null]),
+      (email: 'o.e@northlng.example', hosts: ['https://mail.northlng.example/EWS/Exchange.asmx', null]),
       (email: 'me@gmail.com', hosts: ['imap.gmail.com']),
       (email: 'me@yandex.ru', hosts: ['imap.yandex.ru']),
     ]);
 
     test('домены ящиков, их серверов и подписей крупных служб', () {
-      expect(own, containsAll(['yamalspg.ru', 'gmail.com', 'google.com', 'yandex.ru', 'yandex.net']));
+      expect(own, containsAll(['northlng.example', 'gmail.com', 'google.com', 'yandex.ru', 'yandex.net']));
     });
 
     test('свой сервер — логотип; чужой верхний заголовок — нет', () {
@@ -297,8 +297,8 @@ void main() {
 
     test('authserv-id с версией и точкой в конце', () {
       expect(isOwnAuthServ('mx.google.com 1', own), isTrue);
-      expect(isOwnAuthServ('mail.yamalspg.ru.', own), isTrue);
-      expect(isOwnAuthServ('notyamalspg.ru', own), isFalse);
+      expect(isOwnAuthServ('mail.northlng.example.', own), isTrue);
+      expect(isOwnAuthServ('notnorthlng.example', own), isFalse);
     });
   });
 

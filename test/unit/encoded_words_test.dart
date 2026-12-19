@@ -1,5 +1,5 @@
 // Имена из заголовков, где шлюз разрезал закодированное слово переносом
-// (замечание владельца 12.11.2026: «Олег Ермиши? ?utf8?QD0=BD?=»).
+// (замечание владельца 12.11.2026: «Олег Рябини? ?utf8?QD0=BD?=»).
 
 import 'package:enough_mail/enough_mail.dart' show MailCodec;
 import 'package:flutter_test/flutter_test.dart';
@@ -8,22 +8,22 @@ import 'package:ogneliss/data/models/email_model.dart';
 import 'package:ogneliss/services/contacts/mail_contacts_service.dart';
 
 void main() {
-  const q = '=D0=9E=D0=BB=D0=B5=D0=B3_=D0=95=D1=80=D0=BC=D0=B8=D1=88=D0=B8';
+  const q = '=D0=9E=D0=BB=D0=B5=D0=B3_=D0=A0=D1=8F=D0=B1=D0=B8=D0=BD=D0=B8';
 
   test('слово Q, разрезанное между «?» и «=» конца: как отдаёт разбор почты и как было на экране', () {
     // Так сервер IMAP отдаёт имя, а библиотека его раскодирует.
     final parsed = MailCodec.decodeHeader('=?utf8?Q?$q? = =?utf8?Q?=D0=BD?=')!;
-    expect(parsed, isNot('Олег Ермишин'), reason: 'сама библиотека такое не собирает');
-    expect(repairEncodedWordText(parsed), 'Олег Ермишин');
+    expect(parsed, isNot('Олег Рябинин'), reason: 'сама библиотека такое не собирает');
+    expect(repairEncodedWordText(parsed), 'Олег Рябинин');
     // Как на снимке владельца (после чистки имени — без «=» и с одним пробелом).
-    expect(repairEncodedWordText('Олег Ермиши? ?utf8?QD0=BD?='), 'Олег Ермишин');
-    expect(repairedDisplayName('Олег Ермиши?  =?utf8?QD0=BD?='), 'Олег Ермишин');
+    expect(repairEncodedWordText('Олег Рябини? ?utf8?QD0=BD?='), 'Олег Рябинин');
+    expect(repairedDisplayName('Олег Рябини?  =?utf8?QD0=BD?='), 'Олег Рябинин');
     // Продолжение из нескольких букв и латиницы.
     expect(repairEncodedWordText('Иванов Ив?  =?utf-8?QD0=B0=D0=BD_Jr?='), 'Иванов Иван Jr');
   });
 
   test('обычный текст и целые имена не меняются', () {
-    for (final s in ['Олег Ермишин', 'Что нового? Отвечаю', 'a = b? да', "'aho@engicom.ru'", 'Тест?=', '']) {
+    for (final s in ['Олег Рябинин', 'Что нового? Отвечаю', 'a = b? да', "'aho@firm.example'", 'Тест?=', '']) {
       expect(repairEncodedWordText(s), s);
     }
     expect(repairedDisplayName(null), isNull);
@@ -35,30 +35,30 @@ void main() {
     expect(repairedDisplayName(midChar), isNull);
     expect(repairedDisplayName('Имя =?utf8?Q?=D0'), isNull, reason: 'остаток слова — не имя');
     expect(repairedDisplayName('Имя ?koi8-r?Bxx?='), isNull);
-    expect(hasEncodedWordLeftovers('Олег Ермиши? ?utf8?QD0=BD?='), isTrue);
-    expect(hasEncodedWordLeftovers('Олег Ермишин'), isFalse);
+    expect(hasEncodedWordLeftovers('Олег Рябини? ?utf8?QD0=BD?='), isTrue);
+    expect(hasEncodedWordLeftovers('Олег Рябинин'), isFalse);
   });
 
   test('кодировка B с разорванным концом слова', () {
     // Библиотека на таком слове падает (FormatException) — в приложение оно
     // приходит нераскодированным; конец слова собирается, и оно читается.
-    const raw = '=?utf-8?B?0J7Qu9C10LMg0JXRgNC80LjRiNC4? = =?utf-8?B?0L0=?=';
+    const raw = '=?utf-8?B?0J7Qu9C10LMg0KDRj9Cx0LjQvdC4? = =?utf-8?B?0L0=?=';
     expect(() => MailCodec.decodeHeader(raw), throwsFormatException);
-    expect(repairEncodedWordText(raw), 'Олег Ермишин');
-    expect(repairedDisplayName(raw), 'Олег Ермишин');
+    expect(repairEncodedWordText(raw), 'Олег Рябинин');
+    expect(repairedDisplayName(raw), 'Олег Рябинин');
     // Не собирается — без имени, а не мусором.
     expect(repairedDisplayName('=?utf-8?B?0J7Qu9C1? x =?utf-8?B?0L0=?='), isNull);
   });
 
   test('сохранённые получатели письма читаются с восстановленным именем', () {
-    final a = EmailAddress.fromMap(const {'email': 'o@example.ru', 'displayName': 'Олег Ермиши?  =?utf8?QD0=BD?='});
-    expect(a.displayName, 'Олег Ермишин');
+    final a = EmailAddress.fromMap(const {'email': 'o@example.ru', 'displayName': 'Олег Рябини?  =?utf8?QD0=BD?='});
+    expect(a.displayName, 'Олег Рябинин');
     expect(EmailAddress.fromMap(const {'email': 'o@example.ru', 'name': 'Вера'}).displayName, 'Вера');
     expect(EmailAddress.fromMap(const {'email': 'o@example.ru'}).displayName, isNull);
   });
 
   test('в контакты из переписки такое имя не попадает', () {
-    expect(MailContactsService.usableName('Олег Ермиши? ?utf8?QD0=BD?='), isFalse);
-    expect(MailContactsService.usableName('Олег Ермишин'), isTrue);
+    expect(MailContactsService.usableName('Олег Рябини? ?utf8?QD0=BD?='), isFalse);
+    expect(MailContactsService.usableName('Олег Рябинин'), isTrue);
   });
 }

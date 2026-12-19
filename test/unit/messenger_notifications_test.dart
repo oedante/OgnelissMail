@@ -330,6 +330,6 @@ void main() {
     expect(MessengerNotify.mailboxLetterColor(0xFF1D4F91), 0xFFFFFFFF);
     expect(MessengerNotify.mailboxLetterColor(0xFFFFC928), 0xFF1F1F1F);
     expect(MessengerNotify.mailboxLetterColor(0xFF2E8B57), 0xFFFFFFFF);
-    expect(MessengerNotify.initial('', "'aho@engicom.ru'"), 'A');
+    expect(MessengerNotify.initial('', "'aho@firm.example'"), 'A');
   });
 }

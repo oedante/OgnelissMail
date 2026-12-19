@@ -24,7 +24,7 @@ EmailModel _mail({String? plain, String? html}) => EmailModel(
       bodyHtml: html,
     );
 
-const _reply = 'Hi Oedante,\n\nCongrats! Your contributor page is up. Thank you! '
+const _reply = 'Hi Oleg,\n\nCongrats! Your contributor page is up. Thank you! '
     'Your work helps us make the world better and more predictable.\n\nIvan';
 
 void main() {
@@ -34,7 +34,7 @@ void main() {
           '> Привет, Иван! Спасибо за письмо, посмотрю страницу на этой неделе.\n'
           '> Олег';
       final r = replyPartOfPlain(plain);
-      expect(r, startsWith('Hi Oedante'));
+      expect(r, startsWith('Hi Oleg'));
       expect(r, contains('Ivan'));
       expect(_cyr.hasMatch(r), isFalse, reason: r);
     });
@@ -63,14 +63,14 @@ void main() {
         plain: '$_reply\n\nOn Fri, Oct 31, 2026 at 3:33 AM Олег wrote:\n'
             '${List.filled(30, '> Привет, Иван! Это длинная цитата на русском языке.').join('\n')}',
       ));
-      expect(s, startsWith('Hi Oedante'));
+      expect(s, startsWith('Hi Oleg'));
       expect(_cyr.hasMatch(s), isFalse, reason: s);
     });
 
     test('HTML Gmail: блок gmail_quote не попадает в образец', () async {
       final quote = List.filled(30, '<p>Привет, Иван! Это длинная цитата на русском языке.</p>').join();
       final s = await MailTranslationController.debugSample(_mail(
-        html: '<html><body><div dir="ltr"><p>Hi Oedante,</p><p>Congrats! Your contributor page is up. '
+        html: '<html><body><div dir="ltr"><p>Hi Oleg,</p><p>Congrats! Your contributor page is up. '
             'Thank you! Your work helps us make the world better.</p><p>Ivan</p></div>'
             '<div class="gmail_quote"><div class="gmail_attr">On Fri, Oct 31, 2026 Олег wrote:</div>'
             '<blockquote class="gmail_quote">$quote</blockquote></div></body></html>',
@@ -88,12 +88,12 @@ void main() {
   // 1.10.5 (журнал владельца 03.11.2026: «Письма из нескольких писем по
   // прежнему не переводит», язык ответа со ссылками не определялся).
   test('образец без ссылок и адресов; Gmail «On … wrote:» на двух строках — начало цитаты', () async {
-    const plain = 'Hi Oedante,\r\n\r\nCongrats! Your page is up: https://hub.example.org/contributors/oedante\r\n\r\n'
+    const plain = 'Hi Oleg,\r\n\r\nCongrats! Your page is up: https://hub.example.org/contributors/oleg\r\n\r\n'
         'Thank you! Your work helps us make the world better.\r\n\r\nIvan\r\nhttps://github.com/example/x\r\n\r\n'
-        'On Thu, 29 Oct 2026 at 21:55, Олег Ермишин\r\n<oedante@example.com> wrote:\r\n'
+        'On Thu, 29 Oct 2026 at 21:55, Олег Рябинин\r\n<oleg@example.com> wrote:\r\n'
         '> Hi Ivan,\r\n> От: Ivan N <founders@example.org>\r\n> Отправлено: четверг, 29 октября 2026 г. 21:50\r\n';
     final s = await MailTranslationController.debugSample(_mail(plain: plain));
-    expect(s, startsWith('Hi Oedante, Congrats!'));
+    expect(s, startsWith('Hi Oleg, Congrats!'));
     expect(s, isNot(contains('http')));
     expect(s, isNot(contains('@')));
     expect(_cyr.hasMatch(s), isFalse, reason: 'имя из «On … wrote:» на двух строках — уже цитата');
@@ -102,7 +102,7 @@ void main() {
   });
 
   test('язык не определён: плашка, если письмо другим алфавитом, чем приложение', () {
-    const en = 'Hi Oedante, Congrats! Your page is up. Thank you for your work.';
+    const en = 'Hi Oleg, Congrats! Your page is up. Thank you for your work.';
     const ru = 'Коллеги, добрый день! Файл во вложении, прошу посмотреть до пятницы.';
     expect(MailTranslationController.otherScript(en, 'ru'), isTrue);
     expect(MailTranslationController.otherScript(ru, 'ru'), isFalse);
@@ -113,8 +113,8 @@ void main() {
 
   test('подпись на двух языках и письмо с переводом — язык по основному алфавиту (журнал 04.11.2026)', () {
     const ru = 'Сергей Анатольевич, добрый день! Прошу рассмотреть текущую редакцию плана мероприятий. '
-        'С уважением, Ганиев Руслан Ведущий инженер по планированию ОАО «Ямал СПГ» Тел: +7 (495) 228 98 50 '
-        'Best regards, Ganiev Ruslan Snr.Planning Engineer JSC «Yamal LNG» Tel: +7 (495) 228 98 50';
+        'С уважением, Гимаев Руслан Ведущий инженер по планированию ОАО «Северный СПГ» Тел: +7 (495) 000 00 00 '
+        'Best regards, Gimaev Ruslan Snr.Planning Engineer JSC «North LNG» Tel: +7 (495) 000 00 00';
     final s = MailTranslationController.mainScriptSample(ru);
     expect(s, contains('Сергей Анатольевич'));
     expect(s, isNot(contains('Best')));
@@ -122,7 +122,7 @@ void main() {
     // Английское письмо с русской подписью — английский.
     const en = 'Hello Sergey, please find attached the updated maintenance plan for the next quarter, '
         'with all comments from the planning team included. Kind regards, John. С уважением, Иван Петров, '
-        'ведущий инженер по планированию ОАО «Ямал СПГ»';
+        'ведущий инженер по планированию ОАО «Северный СПГ»';
     final e = MailTranslationController.mainScriptSample(en);
     expect(e, contains('Hello Sergey'));
     expect(e, isNot(contains('уважением')));

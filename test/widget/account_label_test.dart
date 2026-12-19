@@ -14,8 +14,8 @@ import 'package:ogneliss/services/accounts/account_labels.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final _acc = AccountModel(
-    id: 'a1', type: AccountType.yandex, email: 'o.ermishin@yandex.ru', displayName: 'Олег',
-    username: 'o.ermishin', colorValue: 0xFF1D4F91, createdAt: DateTime(2026));
+    id: 'a1', type: AccountType.yandex, email: 'o.ryabinin@yandex.ru', displayName: 'Олег',
+    username: 'o.ryabinin', colorValue: 0xFF1D4F91, createdAt: DateTime(2026));
 
 void main() {
   test('название: пробелы, управляющие знаки и длина', () {

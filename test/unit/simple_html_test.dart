@@ -31,7 +31,7 @@ void main() {
   });
 
   test('жирный, цвет, ссылки, списки', () {
-    final s = spans('<p><b>Докладчик:</b> Ермишин Олег</p>'
+    final s = spans('<p><b>Докладчик:</b> Рябинин Олег</p>'
         '<p><span style="color:#C00000">Важно</span> <font color="white">невидимо на белом</font></p>'
         '<a href="https://meet.example/join">Присоединиться к собранию</a> '
         '<a href="javascript:alert(1)">плохая</a>'

@@ -3528,7 +3528,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
 
     // Имена — «Фамилия Имя», полное ФИО, если оно известно по контактам и
-    // письмам (замечание 27.10.2026: в редакторе оставалось «Ситников, Дмитрий»).
+    // письмам (замечание 27.10.2026: в редакторе оставалось «Семенов, Дмитрий»).
     final names = ref.watch(personNamesProvider).value ?? const <String, String>{};
 
     Widget pill(EmailAddress r) {
@@ -4831,7 +4831,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       if (!mounted || seq != _mentionSeq) return;
       setState(() => _mentionHits = hits);
       // Адресная книга организации (Exchange) — коллега, с которым ещё не
-      // переписывались (замечание владельца 28.11.2026: «@ганиев» — пусто).
+      // переписывались (замечание владельца 28.11.2026: «@гимаев» — пусто).
       // Запрос к серверу — когда набор замер, с двух букв.
       final acc = _fromAccount;
       if (acc == null || !acc.isMsExchange || q.trim().length < 2) return;
@@ -4967,7 +4967,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       if (!target.any((r) => r.email.toLowerCase() == contact.email.toLowerCase())) {
         target.add(EmailAddress(
             email: contact.email,
-            // «Ситников, Дмитрий» из адресной книги → «Ситников Дмитрий».
+            // «Семенов, Дмитрий» из адресной книги → «Семенов Дмитрий».
             displayName: contact.displayName.isNotEmpty ? normalizePersonName(contact.displayName) : null));
       }
       if (contact.isGroup) _groupEmails.add(contact.email.toLowerCase());

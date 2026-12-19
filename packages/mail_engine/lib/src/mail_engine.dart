@@ -34,8 +34,9 @@ abstract class MailEngine {
   /// Переместить письмо.
   Future<void> move(MessageRef ref, String toFolderId);
 
-  /// Удалить письмо.
-  Future<void> delete(MessageRef ref);
+  /// Удалить письмо: в «Удалённые» или, с [hard], безвозвратно (прежние
+  /// копии черновика при выгрузке новой версии).
+  Future<void> delete(MessageRef ref, {bool hard = false});
 
   /// Закрыть соединения/освободить ресурсы.
   Future<void> dispose();

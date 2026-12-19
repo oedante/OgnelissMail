@@ -194,26 +194,26 @@ void main() {
 
   test('приветствие как в редакторе: «Имя Отчество» — ФИО из писем человека, а не фамилия (14.11.2026)', () async {
     final b = phones[boss]!;
-    const who = 'sitnikov@corp.ru';
+    const who = 'semenov@corp.ru';
     // Письмо от него в ящике постановщика — с полным ФИО.
     await b.db.into(b.db.emails).insert(EmailsCompanion.insert(
           id: 'sit1',
           accountId: 'a',
           folderId: 'in',
           fromEmail: who,
-          fromName: const Value('Ситников Дмитрий Александрович'),
+          fromName: const Value('Семенов Дмитрий Александрович'),
           toRecipients: json([a(boss)]),
           subject: 'Отчёт',
           receivedAt: DateTime(2026, 11, 12),
         ));
     // Справочник имён отвечает с первого раза (раньше ждал сам себя, и
-    // обращение бралось из «Ситников Дмитрий» по тайм-ауту).
+    // обращение бралось из «Семенов Дмитрий» по тайм-ауту).
     final t0 = DateTime.now();
-    await b.svc.create(account: acc(b), title: 'Тест', assignees: [const EmailAddress(email: who, displayName: 'Ситников Дмитрий')]);
+    await b.svc.create(account: acc(b), title: 'Тест', assignees: [const EmailAddress(email: who, displayName: 'Семенов Дмитрий')]);
     // Приветствие — по времени суток (22.11.2026): утро, день или вечер.
     expect(queue.last.html, matches(RegExp('$_greet, Дмитрий Александрович,')));
     expect(DateTime.now().difference(t0), lessThan(const Duration(seconds: 3)));
-    expect(await b.c.read(personNameDirectoryProvider).fullName(who, account: acc(b)), 'Ситников Дмитрий Александрович');
+    expect(await b.c.read(personNameDirectoryProvider).fullName(who, account: acc(b)), 'Семенов Дмитрий Александрович');
     // Имени нет вовсе — приветствие без имени, а не часть адреса.
     await b.svc.create(account: acc(b), title: 'Тест 2', assignees: [const EmailAddress(email: 'x.y@corp.ru')]);
     expect(queue.last.html, matches(RegExp('<p>$_greet!</p>')));

@@ -78,8 +78,8 @@ void main() {
             names: names, emails: emails, appLang: lang, now: DateTime(2026, 11, 22, hour, 30));
 
     test('утро, день, вечер, ночь', () {
-      final n = ['Ситников Дмитрий Сергеевич'];
-      final e = ['d.sitnikov@example.com'];
+      final n = ['Семенов Дмитрий Сергеевич'];
+      final e = ['d.semenov@example.com'];
       expect(at(8, n, e).full, 'Доброе утро, Дмитрий Сергеевич,');
       expect(at(13, n, e).full, 'Добрый день, Дмитрий Сергеевич,');
       expect(at(17, n, e).full, 'Добрый день, Дмитрий Сергеевич,');
@@ -93,7 +93,7 @@ void main() {
     });
 
     test('без времени — «Добрый день», как раньше', () {
-      expect(v(['Ситников Дмитрий Сергеевич'], ['d@example.com']).full, 'Добрый день, Дмитрий Сергеевич,');
+      expect(v(['Семенов Дмитрий Сергеевич'], ['d@example.com']).full, 'Добрый день, Дмитрий Сергеевич,');
     });
 
     test('другие языки: «Guten Abend», «Bonsoir»; «Hello» от часа не зависит', () {
@@ -123,23 +123,23 @@ void main() {
     });
   });
 
-  // Замечание владельца 14.11.2026: в письме поручения было «Ситников,
+  // Замечание владельца 14.11.2026: в письме поручения было «Семенов,
   // добрый день!» — одна фамилия. Разбор имени — PersonNameParts.
   group('обращение: имя и отчество в любом порядке, правила языков', () {
     String a(String n, [String lang = 'ru']) => GreetingHelper.addressOf(GreetingHelper.cleanName(n), lang: lang);
 
     test('русские ФИО', () {
-      expect(a('Ситников Дмитрий'), 'Дмитрий');
-      expect(a('Дмитрий Ситников'), 'Дмитрий');
-      expect(a('Ситников Дмитрий Александрович'), 'Дмитрий Александрович');
-      expect(a('Дмитрий Александрович Ситников'), 'Дмитрий Александрович');
+      expect(a('Семенов Дмитрий'), 'Дмитрий');
+      expect(a('Дмитрий Семенов'), 'Дмитрий');
+      expect(a('Семенов Дмитрий Александрович'), 'Дмитрий Александрович');
+      expect(a('Дмитрий Александрович Семенов'), 'Дмитрий Александрович');
       expect(a('Дмитрий Александрович'), 'Дмитрий Александрович');
-      expect(a('Ситников, Дмитрий'), 'Дмитрий');
-      expect(a('Ситников, Дмитрий Александрович'), 'Дмитрий Александрович');
-      expect(a('Пашкевич Анна Сергеевна'), 'Анна Сергеевна', reason: 'фамилия тоже на «-вич»');
-      expect(a('Анна Сергеевна Пашкевич'), 'Анна Сергеевна');
-      expect(a('Анна Пашкевич'), 'Анна');
-      expect(a('Мамедов Эльдар Рашидович'), 'Эльдар Рашидович');
+      expect(a('Семенов, Дмитрий'), 'Дмитрий');
+      expect(a('Семенов, Дмитрий Александрович'), 'Дмитрий Александрович');
+      expect(a('Петкевич Анна Сергеевна'), 'Анна Сергеевна', reason: 'фамилия тоже на «-вич»');
+      expect(a('Анна Сергеевна Петкевич'), 'Анна Сергеевна');
+      expect(a('Анна Петкевич'), 'Анна');
+      expect(a('Мусаев Эльдар Рашидович'), 'Эльдар Рашидович');
       expect(a('СИТНИКОВ ДМИТРИЙ'), 'Дмитрий');
     });
 
@@ -162,13 +162,13 @@ void main() {
     test('латиница: имя первым, транслитерация русских имён', () {
       expect(a('John Smith', 'en'), 'John');
       expect(a('Smith, John', 'en'), 'John');
-      expect(a('Sitnikov Dmitry', 'en'), 'Dmitry');
-      expect(a('Dmitriy Sitnikov', 'en'), 'Dmitriy');
+      expect(a('Semenov Dmitry', 'en'), 'Dmitry');
+      expect(a('Dmitriy Semenov', 'en'), 'Dmitriy');
       expect(a('Petrov Alexander', 'de'), 'Alexander');
       expect(a('Ivanova Natalia', 'fr'), 'Natalia');
       expect(a('Kuznetsov Sergei', 'en'), 'Sergei');
-      expect(a('Sitnikov Dmitry Aleksandrovich'), 'Dmitry Aleksandrovich');
-      expect(a('Sitnikov Dmitry Aleksandrovich', 'de'), 'Dmitry');
+      expect(a('Semenov Dmitry Aleksandrovich'), 'Dmitry Aleksandrovich');
+      expect(a('Semenov Dmitry Aleksandrovich', 'de'), 'Dmitry');
     });
 
     test('порядок «фамилия — имя»: венгерский, вьетнамский', () {
@@ -180,15 +180,15 @@ void main() {
     test('японский, корейский, китайский', () {
       expect(a('山田 太郎', 'ja'), '山田', reason: 'фамилия + 様');
       expect(a('山田太郎', 'ja'), '山田太郎');
-      expect(a('Dmitry Sitnikov', 'ja'), 'Dmitry');
+      expect(a('Dmitry Semenov', 'ja'), 'Dmitry');
       expect(a('홍 길동', 'ko'), '홍길동');
       expect(a('王 伟', 'zh'), '王伟');
     });
 
     test('приветствие целиком; язык письма задан — по нему, а не по имени', () {
-      expect(v(['Ситников Дмитрий Александрович'], ['s@corp.example']).full, 'Добрый день, Дмитрий Александрович,');
-      expect(v(['Ситников Дмитрий'], ['s@corp.example']).full, 'Добрый день, Дмитрий,');
-      final en = GreetingHelper.variants(names: ['Ситников Дмитрий'], emails: ['s@corp.example'], appLang: 'en', lang: 'en');
+      expect(v(['Семенов Дмитрий Александрович'], ['s@corp.example']).full, 'Добрый день, Дмитрий Александрович,');
+      expect(v(['Семенов Дмитрий'], ['s@corp.example']).full, 'Добрый день, Дмитрий,');
+      final en = GreetingHelper.variants(names: ['Семенов Дмитрий'], emails: ['s@corp.example'], appLang: 'en', lang: 'en');
       expect(en.full, 'Hello Дмитрий,');
     });
   });

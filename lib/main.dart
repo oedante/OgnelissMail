@@ -8,6 +8,7 @@ import 'core/logging/jank_monitor.dart';
 import 'core/utils/ui_quiet.dart';
 import 'core/platform/native_drag_drop.dart';
 import 'core/platform/portable_mode.dart';
+import 'core/platform/graphics_mode.dart' show GraphicsMode;
 import 'core/platform/device_time_zone.dart';
 import 'widgets/common/scroll_edge_fade.dart';
 import 'services/mail/dav/dav_discovery.dart';
@@ -346,6 +347,10 @@ Future<void> main() async {
     // ЦС Минцифры, включённый для отдельных ящиков, — по адресам их серверов.
     globalContainer.listen(accountsProvider, (_, next) => syncCaAccounts(next),
         fireImmediately: true);
+    // Тема приложения — системной заставке (Android 12+, 2.7.23): запуск с
+    // тёмной темой приложения не начинается с белого экрана.
+    unawaited(GraphicsMode.setNightMode(
+        SettingsNotifier.nightModeName(globalContainer.read(settingsProvider).themeMode)));
 
     // Разрешения ОС при запуске НЕ запрашиваются: системный диалог до первого
     // кадра держал заставку (в журнале — минута ожидания), а точные будильники
@@ -435,8 +440,9 @@ Future<void> main() async {
       // за время простоя данные могли измениться (синк, правки на другом устройстве).
       // Не в момент запуска: первые секунды — отрисовка ленты и push; пересчёт
       // напоминаний (запросы к базе, вызовы AlarmManager) подождёт 8 с.
+      // Все заново — только если ОС могла их снять (2.7.23, rescheduleAll).
       unawaited(Future<void>.delayed(const Duration(seconds: 8),
-          () => globalContainer.read(reminderSchedulerProvider).rescheduleAll(force: true)));
+          () => globalContainer.read(reminderSchedulerProvider).rescheduleAll(atLaunch: true)));
       // «На контроле» и «Позже» на всех устройствах (13.11.2026): правка
       // отметки уходит на сервер через несколько секунд.
       globalContainer.read(markSyncProvider).start();

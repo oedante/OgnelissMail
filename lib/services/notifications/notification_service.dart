@@ -23,6 +23,9 @@ import 'notification_text.dart';
 import 'handled_mail.dart' show ShownMail;
 import 'messenger_notifications.dart';
 import '../security/managed_config.dart';
+import 'package:crypto/crypto.dart' show sha1;
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 final notificationServiceProvider = Provider<NotificationService>((ref) => NotificationService(ref.read(sharedPrefsProvider)));
 
@@ -1067,7 +1070,7 @@ class NotificationService {
         category: category,
         actions: actions.isEmpty ? null : actions,
         subText: mailbox,
-        largeIcon: mailboxIcon == null ? null : ByteArrayAndroidBitmap(mailboxIcon),
+        largeIcon: await scheduledIcon(mailboxIcon),
         styleInformation: BigTextStyleInformation(body, summaryText: mailbox),
       ),
       iOS: DarwinNotificationDetails(presentSound: !quiet && _soundOn, subtitle: mailbox),
@@ -1106,6 +1109,62 @@ class NotificationService {
     } catch (e) {
       AppLogger.warning('scheduleReminder ($channelId) failed: $e');
     }
+  }
+
+  /// Значок ящика отложенного уведомления — файлом, а не байтами (2.7.23,
+  /// журнал владельца 17.12.2026: после запуска — серии «главный поток занят
+  /// 300 мс» и кадры по 250 мс, пока ставились ~44 напоминания о встречах).
+  /// Плагин уведомлений на Android хранит все отложенные уведомления одной
+  /// строкой JSON (Gson) в своих настройках и при каждой постановке и отмене
+  /// читает и пишет её целиком — на главном потоке системы, а он же поток
+  /// интерфейса. Значок PNG 128×128 байтами — десятки КБ, в JSON — массив
+  /// чисел: строка вырастала до мегабайт. Путь к файлу — несколько десятков
+  /// знаков. Файл с тем же значком пишется один раз (имя — по содержимому);
+  /// давно не нужные — убираются. Не вышло — без значка (подпись ящика
+  /// остаётся).
+  @visibleForTesting
+  static Future<AndroidBitmap<Object>?> scheduledIcon(Uint8List? bytes, {Directory? dir}) async {
+    if (bytes == null || bytes.isEmpty) return null;
+    try {
+      final folder = dir ?? Directory(p.join((await getApplicationSupportDirectory()).path, iconFolder));
+      final f = File(p.join(folder.path, '${sha1.convert(bytes)}.png'));
+      if (await f.exists()) {
+        // Значок снова нужен — не «давно не нужный».
+        try {
+          await f.setLastModified(DateTime.now());
+        } catch (_) {}
+      } else {
+        await folder.create(recursive: true);
+        final tmp = File('${f.path}.tmp');
+        await tmp.writeAsBytes(bytes, flush: true);
+        await tmp.rename(f.path);
+        await pruneIcons(folder);
+      }
+      return FilePathAndroidBitmap(f.path);
+    } catch (e) {
+      AppLogger.debug('Значок отложенного уведомления: $e');
+      return null;
+    }
+  }
+
+  /// Папка значков отложенных уведомлений (в папке данных приложения).
+  static const iconFolder = 'notification_icons';
+
+  /// Значок не нужен так долго — файл убирается: напоминания ставятся на 14
+  /// дней вперёд, а нужный значок при каждой постановке «освежается».
+  static const iconKeep = Duration(days: 45);
+
+  @visibleForTesting
+  static Future<void> pruneIcons(Directory folder, {DateTime? now}) async {
+    final edge = (now ?? DateTime.now()).subtract(iconKeep);
+    try {
+      await for (final e in folder.list()) {
+        if (e is! File) continue;
+        try {
+          if ((await e.lastModified()).isBefore(edge)) await e.delete();
+        } catch (_) {}
+      }
+    } catch (_) {}
   }
 
   /// Отменить запланированное уведомление (при снятии/переносе напоминания).

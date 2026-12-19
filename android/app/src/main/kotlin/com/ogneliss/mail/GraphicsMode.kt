@@ -47,6 +47,7 @@ package com.ogneliss.mail
 
 import android.app.ActivityManager
 import android.app.Application
+import android.app.UiModeManager
 import android.app.ApplicationExitInfo
 import android.content.Context
 import android.content.Intent
@@ -73,6 +74,7 @@ object GraphicsMode {
     private const val KEY_GLES_FP = "gles_fingerprint"
     private const val KEY_GLES_WHY = "gles_reason"
     private const val KEY_HCPP = "hcpp"
+    private const val KEY_NIGHT = "app_night_mode" // dark | light | system
     private const val KEY_HCPP_CRASH = "hcpp_crash_at"
     private const val KEY_HCPP_RECHECK = "hcpp_recheck_2721"
     private const val KEY_HCPP_SET_AT = "hcpp_set_at"
@@ -340,6 +342,33 @@ object GraphicsMode {
                     prefs(app).edit().putBoolean(KEY_HCPP, call.arguments == true)
                         .putLong(KEY_HCPP_SET_AT, System.currentTimeMillis()).commit()
                     result.success(state(app, readLog = false))
+                }
+                // Тема приложения — системной заставке (Android 12+, 2.7.23):
+                // при тёмной теме приложения и светлой телефона запуск
+                // начинался с белого экрана («вспышка белым цветом»).
+                // Система запоминает выбор; вызываем, только когда он сменился
+                // (смена — это смена конфигурации окна, uiMode).
+                "nightMode" -> {
+                    val m = call.arguments as? String ?: "system"
+                    // Не выбирали ничего, кроме «как в системе», — система и так
+                    // следует теме телефона.
+                    val was = prefs(app).getString(KEY_NIGHT, null) ?: "system"
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && was != m) {
+                        try {
+                            val um = app.getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
+                            um.setApplicationNightMode(
+                                when (m) {
+                                    "dark" -> UiModeManager.MODE_NIGHT_YES
+                                    "light" -> UiModeManager.MODE_NIGHT_NO
+                                    else -> UiModeManager.MODE_NIGHT_AUTO
+                                },
+                            )
+                            prefs(app).edit().putString(KEY_NIGHT, m).apply()
+                        } catch (e: Exception) {
+                            Log.w("GraphicsMode", "nightMode: $e")
+                        }
+                    }
+                    result.success(null)
                 }
                 "restart" -> {
                     result.success(null)

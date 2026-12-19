@@ -169,6 +169,19 @@ object ForegroundSyncPlugin {
                         main.post { result.success(r) }
                     }
                 }
+                // Могла ли ОС снять отложенные уведомления с прошлого
+                // запуска (2.7.23, см. ScheduledAlive): если нет — при
+                // запуске не перевыставлять все напоминания заново.
+                "scheduledLost" -> {
+                    worker.execute {
+                        val m: Map<String, Any> = try {
+                            ScheduledAlive.check(context)
+                        } catch (e: Exception) {
+                            mapOf("lost" to true, "why" to "ошибка: ${e.javaClass.simpleName}")
+                        }
+                        main.post { result.success(m) }
+                    }
+                }
                 "openOemSettings" -> result.success(BackgroundDiagnostics.openOemSettings(context))
                 "openAppDetails" -> result.success(BackgroundDiagnostics.openAppDetails(context))
                 "start" -> {

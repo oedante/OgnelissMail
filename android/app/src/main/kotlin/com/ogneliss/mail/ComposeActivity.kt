@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.WindowManager
 import androidx.activity.enableEdgeToEdge
 import io.flutter.FlutterInjector
@@ -322,8 +324,22 @@ class ComposeActivity : FlutterFragmentActivity() {
         if (finishing) {
             runCatching { main?.invokeMethod("composeClosed", mapOf("_window" to windowId)) }
         }
-        // Движок, отданный активностью, Flutter сам не уничтожает.
-        engine?.let { runCatching { it.destroy() } }
+        // Движок, отданный активностью, Flutter сам не уничтожает. Не сразу
+        // (19.12.2026, диагностика владельца: nubia, Android 15, HCPP —
+        // «Приложение закрылось при отправке сообщения»): «Отправить» →
+        // окно закрылось → через секунду SIGSEGV в потоке binder,
+        // libflutter → vkDestroyRenderPass (драйвер Adreno). С HCPP кадры
+        // окна уходят системе через SurfaceControl (Impeller,
+        // AHBSwapchainImplVK::Present): колбэк «кадр показан» держит
+        // последнюю картинку окна и приходит от системы чуть позже, в потоке
+        // binder. Движок окна — один в своей группе, с ним уничтожается и
+        // устройство Vulkan; картинка (её кэш render pass) освобождалась уже
+        // после устройства. Те же 1–2 с после закрытия окна — и падение
+        // 14.12 (HANDOFF 4.35). Пока движок жив, устройство на месте.
+        engine?.let { e -> Handler(Looper.getMainLooper()).postDelayed({ runCatching { e.destroy() } }, ENGINE_LINGER_MS) }
         engine = null
     }
 }
+
+/** Сколько движок закрытого окна письма живёт после окна (onDestroy). */
+private const val ENGINE_LINGER_MS = 10_000L

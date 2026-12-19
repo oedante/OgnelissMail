@@ -235,6 +235,14 @@ class PlatformDiagnostics {
     }
   }
 
+  /// Запись о завершении — процесса самого приложения, а не WebView
+  /// («…webview:sandboxed_process0:…») или служебного («…:restart»): у
+  /// своих процессов приложения в имени есть «:», у главного — нет.
+  static bool isAppProcess(Map<String, dynamic> e) {
+    final p = (e['process'] as String?) ?? '';
+    return p.isEmpty || !p.contains(':');
+  }
+
   /// Понятное имя причины завершения процесса.
   static String exitReasonText(String r) => switch (r) {
         'low_memory' => 'нехватка памяти',

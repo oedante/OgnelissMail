@@ -211,9 +211,12 @@ object BackgroundDiagnostics {
     internal fun crashTrace(info: ApplicationExitInfo): String? {
         val raw = crashBytes(info) ?: return null
         // 2.7.21: упавший поток и его стек из отчёта системы (Tombstone);
-        // не разобрался — строки из всего отчёта, как раньше.
+        // не разобрался — строки из всего отчёта, как раньше. 14 кадров
+        // (19.12.2026): в 8 падение при закрытии окна письма показывало
+        // только драйвер и libflutter, без того, кто их вызвал (колбэк
+        // SurfaceControl в потоке binder).
         Tombstone.parse(raw)?.takeIf { it.thread.isNotEmpty() || it.frames.isNotEmpty() }
-            ?.let { return it.summary().take(1500) }
+            ?.let { return it.summary(maxFrames = 14).take(2400) }
         return legacyTrace(raw)
     }
 

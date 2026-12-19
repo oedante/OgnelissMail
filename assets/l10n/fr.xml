@@ -3336,7 +3336,7 @@
     <string name="faq_widgets_4_q">Comment choisir un jour dans le widget agenda ?</string>
     <string name="faq_widgets_4_a">Dans la vue Mois, touchez une date : les réunions de ce jour apparaissent sous la grille ; les flèches changent de mois. Sur iPhone, à partir d’iOS 17.</string>
     <string name="faq_widgets_5_q">Pourquoi le widget n’affiche-t-il pas les objets des messages ?</string>
-    <string name="faq_widgets_5_a">Si un code PIN est activé dans l’application, les widgets n’affichent que les heures et les compteurs, sans objets, titres de réunions ni texte des notes.</string>
+    <string name="faq_widgets_5_a">Si un code PIN est activé dans l’application, les widgets n’affichent que les heures et les compteurs, sans objets, titres de réunions ni texte des notes. Pour les voir aussi avec un code PIN, activez Paramètres → Sécurité → Titres dans les widgets.</string>
     <string name="faq_exchange_title">Exchange : boîtes partagées et archive</string>
     <string name="faq_exchange_1_q">Comment ouvrir une boîte partagée ou celle de mon responsable ?</string>
     <string name="faq_exchange_1_a">Paramètres → votre boîte Exchange → Paramètres avancés → « Boîte partagée » : choisissez la personne dans l’annuaire et touchez « Vérifier l’accès et ajouter ». Si seul l’agenda est partagé, c’est l’agenda qui est ajouté.</string>
@@ -4629,4 +4629,6 @@
     <string name="folderLoadingCount">Chargement des e-mails : {count}</string>
     <string name="ioswidget_count_label">Non lus</string>
     <string name="ioswidget_count_desc">Nombre de messages non lus ; touchez pour ouvrir la boîte de réception</string>
+    <string name="pinWidgetTitles">Titres dans les widgets</string>
+    <string name="pinWidgetTitlesDesc">Afficher objets, titres de réunions et notes sur l’écran d’accueil sans le code PIN</string>
 </resources>

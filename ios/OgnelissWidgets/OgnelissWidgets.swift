@@ -1522,9 +1522,11 @@ private func calNavigate(op: String, value: Double, now: Date) {
   let stamp = now.timeIntervalSince1970
   switch op {
   case "mode":
+    // Вкладка — всегда с сегодняшнего дня, недели, месяца (как на Android,
+    // 19.12.2026: «плашка День должна быть на текущий день»).
     d?.set(max(0, min(3, Int(value))), forKey: calModeKey)
-    if let a = st.anchor { d?.set(a.timeIntervalSince1970, forKey: calAnchorKey) }
-    if let s = st.sel { d?.set(s.timeIntervalSince1970, forKey: calSelKey) }
+    d?.removeObject(forKey: calAnchorKey)
+    d?.removeObject(forKey: calSelKey)
     d?.set(stamp, forKey: calAtKey)
   case "today":
     d?.removeObject(forKey: calAnchorKey)

@@ -27,12 +27,14 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/logging/app_logger.dart';
+import '../core/utils/birthday_title.dart';
 import '../data/database/app_database.dart';
 import '../data/models/account_model.dart' show AccountModel;
 import '../data/models/email_model.dart' show EmailMeeting;
 import '../data/models/folder_model.dart' show FolderType;
 import '../data/providers/database_provider.dart';
-import '../features/settings/providers/widget_prefs.dart' show WidgetMailFilterNotifier, WidgetThemeNotifier, widgetThemeProvider;
+import '../features/settings/providers/widget_prefs.dart'
+    show WidgetMailFilterNotifier, WidgetThemeNotifier, WidgetTitlesWithPinNotifier, widgetThemeProvider, widgetTitlesWithPinProvider;
 import '../features/mail/providers/mail_providers.dart' show accountsProvider;
 import '../features/settings/providers/settings_provider.dart';
 import 'security/pin_lock_service.dart' show pinLockProvider;
@@ -75,7 +77,8 @@ class HomeWidgetService {
     await _refreshWeather(() => ref.read(weatherHttpProvider));
     try {
       await _updateFromState(ref.read(settingsProvider), ref.read(databaseProvider), ref.read(accountsProvider),
-          ref.read(pinLockProvider).isPinSet, force);
+          hideTitles(pinSet: ref.read(pinLockProvider).isPinSet, showWithPin: ref.read(widgetTitlesWithPinProvider)),
+          force);
     } catch (e) {
       AppLogger.debug('Виджет: $e');
     }
@@ -87,7 +90,8 @@ class HomeWidgetService {
     await _refreshWeather(() => c.read(weatherHttpProvider));
     try {
       await _updateFromState(c.read(settingsProvider), c.read(databaseProvider), c.read(accountsProvider),
-          c.read(pinLockProvider).isPinSet, force);
+          hideTitles(pinSet: c.read(pinLockProvider).isPinSet, showWithPin: c.read(widgetTitlesWithPinProvider)),
+          force);
     } catch (e) {
       AppLogger.debug('Виджет: $e');
     }
@@ -113,8 +117,15 @@ class HomeWidgetService {
     }
   }
 
+  /// Скрывать ли названия в виджетах: PIN-код задан и не включено
+  /// «Названия в виджетах» (19.12.2026); PIN-код требует организация —
+  /// скрывать всегда.
+  @visibleForTesting
+  static bool hideTitles({required bool pinSet, required bool showWithPin}) =>
+      pinSet && (!showWithPin || ManagedPolicy.current.requireAppLock);
+
   static Future<void> _updateFromState(
-      AppSettings settings, AppDatabase db, List<AccountModel> all, bool pinSet, bool force) {
+      AppSettings settings, AppDatabase db, List<AccountModel> all, bool hide, bool force) {
     // Выключенные ящики в виджетах не показываем — как и в приложении.
     final accounts = [for (final a in all) if (a.isActive) a];
     return update(
@@ -122,9 +133,10 @@ class HomeWidgetService {
       [for (final a in accounts) a.id],
       AppLocalizations(settings.locale),
       showControl: settings.mailControl,
-      // С PIN-кодом на рабочем столе — только время и счётчики: темы писем
-      // и названия встреч видны без разблокировки.
-      private: pinSet,
+      // С PIN-кодом на рабочем столе — только время, вид и счётчики: темы
+      // писем и названия встреч видны без разблокировки. Названия — по
+      // настройке «Названия в виджетах» ([hideTitles]).
+      private: hide,
       colors: {for (final a in accounts) a.id: a.colorValue},
       // Название ящика, заданное пользователем («Работа», «Семья»), — как в
       // приложении (21.11.2026: виджет показывал имя отправителя).
@@ -286,7 +298,7 @@ class HomeWidgetService {
           't': e.isAllDay ? l10n.tr('myDayAllDay') : hm.format(e.startTime),
           // Весь день — значок в колонке времени виджета (1.10.2).
           if (e.isAllDay) 'a': 1,
-          's': private ? l10n.tr('widgetMeeting') : (e.title.trim().isEmpty ? '—' : e.title.trim()),
+          's': private ? hiddenEvent(l10n, e.title) : (e.title.trim().isEmpty ? '—' : e.title.trim()),
           'at': e.isAllDay ? start.millisecondsSinceEpoch : e.startTime.millisecondsSinceEpoch,
           'end': (e.isAllDay ? end : e.endTime).millisecondsSinceEpoch,
           'k': 'e',
@@ -384,7 +396,7 @@ class HomeWidgetService {
               ..limit(20))
             .get()) {
           done.add({
-            's': title(e.title, l10n.tr('widgetMeeting')),
+            's': title(e.title, hiddenEvent(l10n, e.title)),
             't': hm.format(e.startTime),
             'sub': '${hm.format(e.startTime)}–${hm.format(e.endTime)}',
             'k': 'e',
@@ -706,6 +718,13 @@ for (final m in mails) {
     return lines.length > 120 ? '${lines.substring(0, 120)}…' : lines;
   }
 
+  /// Встреча при PIN-коде: название скрыто, вид — виден («День рождения»
+  /// или «Встреча»; замечание владельца 19.12.2026: день рождения в виджете
+  /// назывался «Встреча»).
+  @visibleForTesting
+  static String hiddenEvent(AppLocalizations l10n, String title) =>
+      l10n.tr(looksLikeBirthday(title) ? 'birthday' : 'widgetMeeting');
+
   /// Дела в календаре виджетов — те же слои, что на экране «Календарь»
   /// (замечание владельца 18.11.2026: «не все события, которые есть в
   /// календаре, отображаются в виджете» — задача «Проверка, срок сегодня»
@@ -727,13 +746,15 @@ for (final m in mails) {
       prefs = await SharedPreferences.getInstance();
     } catch (_) {}
     bool on(String key) => prefs?.getBool(key) ?? true;
-    Map<String, Object?> item(String mark, String title, DateTime st, bool allDay, int color, String open) {
+    // При PIN-коде — без названия, но по виду: «✓ Задача», «⚑ Поручение»
+    // (19.12.2026: задача в виджете была «✓ Встреча»).
+    Map<String, Object?> item(String mark, String title, String hidden, DateTime st, bool allDay, int color, String open) {
       final en = allDay ? DateTime(st.year, st.month, st.day + 1) : st.add(const Duration(minutes: 30));
       return {
         'st': st.millisecondsSinceEpoch,
         'en': en.millisecondsSinceEpoch,
         if (allDay) 'a': 1,
-        's': '$mark ${private ? l10n.tr('widgetMeeting') : (title.trim().isEmpty ? '—' : title.trim())}',
+        's': '$mark ${private ? l10n.tr(hidden) : (title.trim().isEmpty ? '—' : title.trim())}',
         'c': color,
         'o': open,
         'todo': 1,
@@ -759,7 +780,7 @@ for (final m in mails) {
         if (dateOnly(due) && rem != null && rem.year == due.year && rem.month == due.month && rem.day == due.day) {
           due = rem;
         }
-        out.add(item('✓', t.title, due, dateOnly(due), _taskColor,
+        out.add(item('✓', t.title, 'myDayTask', due, dateOnly(due), _taskColor,
             Uri(path: 'task', queryParameters: {'id': t.id, 'acc': t.accountId}).toString()));
       }
     }
@@ -774,7 +795,7 @@ for (final m in mails) {
               limit: 100)
           .get();
       for (final m in mails) {
-        out.add(item('✉', m.subject, m.followUpAt!.toLocal(), false, _mailColor,
+        out.add(item('✉', m.subject, 'emailWord', m.followUpAt!.toLocal(), false, _mailColor,
             Uri(path: 'email', queryParameters: {'id': m.id, 'acc': m.accountId}).toString()));
       }
     }
@@ -791,7 +812,7 @@ for (final m in mails) {
           .get();
       for (final a in rows) {
         final due = a.dueAt!.toLocal();
-        out.add(item('⚑', a.title, due, dateOnly(due), _assignColor,
+        out.add(item('⚑', a.title, 'assignTitle', due, dateOnly(due), _assignColor,
             Uri(path: 'assign', queryParameters: {'id': a.id}).toString()));
       }
     }
@@ -813,7 +834,7 @@ for (final m in mails) {
           .get();
       if (same.any((e) => subj.isEmpty || subj.endsWith(e.title.trim().toLowerCase()))) continue;
       // Встреча, а не дело: конец — из приглашения, без пометки «todo».
-      out.add(item('?', m.subject, st, meet.allDay, colors[m.accountId] ?? 0xFF5C7CFA,
+      out.add(item('?', m.subject, 'myDayInvite', st, meet.allDay, colors[m.accountId] ?? 0xFF5C7CFA,
           Uri(path: 'email', queryParameters: {'id': m.id, 'acc': m.accountId}).toString())
         ..['en'] = en.millisecondsSinceEpoch
         ..remove('todo'));
@@ -864,7 +885,7 @@ for (final m in mails) {
           't': e.isAllDay || st.isBefore(today) ? l10n.tr('myDayAllDay') : hm.format(st),
           // Весь день — значок в колонке времени (виджеты iPhone, 1.10.2).
           if (e.isAllDay || st.isBefore(today)) 'a': 1,
-          's': private ? l10n.tr('widgetMeeting') : (e.title.trim().isEmpty ? '—' : e.title.trim()),
+          's': private ? hiddenEvent(l10n, e.title) : (e.title.trim().isEmpty ? '—' : e.title.trim()),
           'end': en.millisecondsSinceEpoch,
           'c': colors[e.accountId] ?? 0xFF5C7CFA,
           'open': Uri(path: 'calevent', queryParameters: {'id': e.id, 'acc': e.accountId}).toString(),
@@ -915,7 +936,7 @@ for (final m in mails) {
           'st': st.millisecondsSinceEpoch,
           'en': en.millisecondsSinceEpoch,
           if (e.isAllDay) 'a': 1,
-          's': private ? l10n.tr('widgetMeeting') : (e.title.trim().isEmpty ? '—' : e.title.trim()),
+          's': private ? hiddenEvent(l10n, e.title) : (e.title.trim().isEmpty ? '—' : e.title.trim()),
           if (!private && (e.location ?? '').trim().isNotEmpty) 'l': e.location!.trim(),
           'c': colors[e.accountId] ?? 0xFF5C7CFA,
           'o': Uri(path: 'calevent', queryParameters: {'id': e.id, 'acc': e.accountId}).toString(),
@@ -1092,6 +1113,7 @@ for (final m in mails) {
     if (!_supported) return;
     // Сменили «что показывает виджет „Почта“» — данные сразу.
     WidgetMailFilterNotifier.onChanged = (ref) => updateFrom(ref, force: true);
+    WidgetTitlesWithPinNotifier.onChanged = (ref) => updateFrom(ref, force: true);
     _life ??= AppLifecycleListener(
       onHide: () => updateFromContainer(container, force: true),
       onResume: () => updateFromContainer(container),

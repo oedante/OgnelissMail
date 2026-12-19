@@ -3330,7 +3330,7 @@
     <string name="faq_widgets_4_q">Wie wähle ich einen Tag im Kalender-Widget?</string>
     <string name="faq_widgets_4_a">In der Monatsansicht auf ein Datum tippen — die Termine dieses Tages erscheinen unter dem Raster; die Pfeile wechseln den Monat. Auf dem iPhone ab iOS 17.</string>
     <string name="faq_widgets_5_q">Warum zeigt das Widget keine Betreffzeilen?</string>
-    <string name="faq_widgets_5_a">Ist in der App eine PIN-Sperre eingeschaltet, zeigen Widgets nur Uhrzeiten und Zähler — ohne Betreff, Termintitel und Notiztext.</string>
+    <string name="faq_widgets_5_a">Ist in der App eine PIN-Sperre eingeschaltet, zeigen Widgets nur Uhrzeiten und Zähler — ohne Betreff, Termintitel und Notiztext. Um sie auch mit PIN zu sehen, schalten Sie Einstellungen → Sicherheit → Titel in Widgets ein.</string>
     <string name="faq_exchange_title">Exchange: freigegebene Postfächer und Archiv</string>
     <string name="faq_exchange_1_q">Wie öffne ich ein freigegebenes Postfach oder das meiner Vorgesetzten?</string>
     <string name="faq_exchange_1_a">Einstellungen → Ihr Exchange-Postfach → Erweiterte Einstellungen → „Freigegebenes Postfach“: Person aus dem Adressbuch wählen und „Zugriff prüfen und hinzufügen“ tippen. Ist nur der Kalender freigegeben, wird der Kalender hinzugefügt.</string>
@@ -4623,4 +4623,6 @@
     <string name="folderLoadingCount">Nachrichten werden geladen: {count}</string>
     <string name="ioswidget_count_label">Ungelesen</string>
     <string name="ioswidget_count_desc">Anzahl ungelesener E-Mails; Tippen öffnet den Posteingang</string>
+    <string name="pinWidgetTitles">Titel in Widgets</string>
+    <string name="pinWidgetTitlesDesc">Betreffs, Termintitel und Notizen auf dem Startbildschirm ohne PIN zeigen</string>
 </resources>

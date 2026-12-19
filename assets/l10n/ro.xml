@@ -3349,7 +3349,7 @@
     <string name="faq_widgets_4_q">Cum aleg o zi în widgetul calendar?</string>
     <string name="faq_widgets_4_a">În vizualizarea Lună atinge o dată — întâlnirile din acea zi apar sub grilă; săgețile schimbă luna. Pe iPhone, aceasta funcționează începând cu iOS 17.</string>
     <string name="faq_widgets_5_q">De ce widgetul nu afișează subiectele mesajelor?</string>
-    <string name="faq_widgets_5_a">Dacă în aplicație este activată blocarea cu PIN, widgeturile afișează doar ore și contoare — fără subiecte de mesaje, titluri de întâlniri sau text din note.</string>
+    <string name="faq_widgets_5_a">Dacă în aplicație este activată blocarea cu PIN, widgeturile afișează doar ore și contoare — fără subiecte de mesaje, titluri de întâlniri sau text din note. Ca să le vedeți și cu PIN, activați Setări → Securitate → Titluri în widgeturi.</string>
     <string name="faq_exchange_title">Exchange: cutii poștale partajate și arhivă</string>
     <string name="faq_exchange_1_q">Cum deschid o cutie poștală partajată sau cutia managerului meu?</string>
     <string name="faq_exchange_1_a">Setări → cutia ta poștală Exchange → Setări avansate → Cutie poștală partajată: alege persoana din lista de adrese și atinge Verifică accesul și adaugă. Dacă ai acces doar la calendar, se adaugă calendarul.</string>
@@ -4650,4 +4650,6 @@
     <string name="folderLoadingCount">Se încarcă e-mailurile: {count}</string>
     <string name="ioswidget_count_label">Necitite</string>
     <string name="ioswidget_count_desc">Numărul de e-mailuri necitite; atingeți pentru a deschide Mesaje primite</string>
+    <string name="pinWidgetTitles">Titluri în widgeturi</string>
+    <string name="pinWidgetTitlesDesc">Afișează subiectele mesajelor, titlurile întâlnirilor și notele pe ecranul de pornire fără PIN</string>
 </resources>

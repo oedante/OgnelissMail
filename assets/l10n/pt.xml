@@ -3330,7 +3330,7 @@
     <string name="faq_widgets_4_q">Como escolher um dia no widget do calendário?</string>
     <string name="faq_widgets_4_a">Na visualização Mês, toque em uma data: as reuniões desse dia aparecem abaixo da grade; as setas mudam o mês. No iPhone, isso funciona a partir do iOS 17.</string>
     <string name="faq_widgets_5_q">Por que o widget não mostra os assuntos das mensagens?</string>
-    <string name="faq_widgets_5_a">Se o bloqueio por PIN estiver ativado no app, os widgets mostram apenas horários e contadores — sem assuntos de mensagens, títulos de reuniões ou texto de notas.</string>
+    <string name="faq_widgets_5_a">Se o bloqueio por PIN estiver ativado no app, os widgets mostram apenas horários e contadores — sem assuntos de mensagens, títulos de reuniões ou texto de notas. Para vê-los também com PIN, ative Configurações → Segurança → Títulos nos widgets.</string>
     <string name="faq_exchange_title">Exchange: caixas de correio compartilhadas e arquivo</string>
     <string name="faq_exchange_1_q">Como abrir uma caixa de correio compartilhada ou a do meu gerente?</string>
     <string name="faq_exchange_1_a">Configurações → sua caixa de correio do Exchange → Configurações avançadas → Caixa de correio compartilhada: escolha a pessoa no catálogo de endereços e toque em Verificar acesso e adicionar. Se você só tem acesso ao calendário, o calendário é adicionado.</string>
@@ -4623,4 +4623,6 @@
     <string name="folderLoadingCount">Carregando e-mails: {count}</string>
     <string name="ioswidget_count_label">Não lidos</string>
     <string name="ioswidget_count_desc">Número de emails não lidos; toque para abrir a caixa de entrada</string>
+    <string name="pinWidgetTitles">Títulos nos widgets</string>
+    <string name="pinWidgetTitlesDesc">Mostrar assuntos, títulos de reuniões e notas na tela inicial sem o PIN</string>
 </resources>

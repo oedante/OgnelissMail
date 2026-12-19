@@ -8,6 +8,7 @@ import 'dart:ui' show Locale;
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogneliss/core/utils/birthday_title.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/data/models/folder_model.dart';
@@ -48,9 +49,9 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<Map<String, dynamic>> run(String key, [Map<String, Object> prefs = const {}]) async {
+  Future<Map<String, dynamic>> run(String key, [Map<String, Object> prefs = const {}, bool private = false]) async {
     SharedPreferences.setMockInitialValues(prefs);
-    await HomeWidgetService.update(db, ['a1'], AppLocalizations(const Locale('ru')), force: true);
+    await HomeWidgetService.update(db, ['a1'], AppLocalizations(const Locale('ru')), force: true, private: private);
     final p = await SharedPreferences.getInstance();
     return jsonDecode(p.getString(key)!) as Map<String, dynamic>;
   }
@@ -132,5 +133,38 @@ void main() {
     expect(j['weekNums'], isFalse);
     j = await run(HomeWidgetService.calendarKey, {'mod_week_numbers': true});
     expect(j['weekNums'], isTrue);
+  });
+
+  // 19.12.2026, снимок владельца: при PIN-коде день рождения и задача в
+  // виджете были «Встреча» и «✓ Встреча». Название скрыто, вид — виден.
+  test('PIN-код: без названий, но по виду — задача, поручение, письмо, день рождения', () async {
+    await db.into(db.calendarEvents).insert(CalendarEventsCompanion.insert(
+        id: 'bd', accountId: 'a1', title: 'День рождения Иванова', startTime: today,
+        endTime: today.add(const Duration(days: 1)), isAllDay: const Value(true), createdAt: today));
+    await db.into(db.calendarEvents).insert(CalendarEventsCompanion.insert(
+        id: 'ev', accountId: 'a1', title: 'Планёрка', startTime: today.add(const Duration(hours: 23)),
+        endTime: today.add(const Duration(hours: 23, minutes: 30)), createdAt: today));
+    final j = await run(HomeWidgetService.calendarKey, const {}, true);
+    final titles = [for (final e in j['events'] as List) e['s'] as String];
+    expect(titles, containsAll(['✓ Задача', '⚑ Поручение', '✉ Письмо', 'День рождения', 'Встреча']));
+    expect(titles.any((t) => t.contains('Проверка') || t.contains('Иванова') || t.contains('Планёрка')), isFalse);
+    final my = await run(HomeWidgetService.prefKey, const {}, true);
+    expect([for (final e in my['items'] as List) e['s']], containsAll(['День рождения', '⚑ Поручение']));
+  });
+
+  test('день рождения по названию', () {
+    for (final t in ['День рождения Иванова', 'ДР Пети', 'др: мама', 'Д.р. Оли', "Anna's birthday", 'Geburtstag']) {
+      expect(looksLikeBirthday(t), isTrue, reason: t);
+    }
+    for (final t in ['Планёрка', 'Совещание, Петров и др.', 'Дружба', 'Дразнилка']) {
+      expect(looksLikeBirthday(t), isFalse, reason: t);
+    }
+  });
+
+  // 19.12.2026: «Названия в виджетах» при PIN-коде.
+  test('PIN-код: названия скрыты, пока не включено «Названия в виджетах»', () {
+    expect(HomeWidgetService.hideTitles(pinSet: false, showWithPin: false), isFalse);
+    expect(HomeWidgetService.hideTitles(pinSet: true, showWithPin: false), isTrue);
+    expect(HomeWidgetService.hideTitles(pinSet: true, showWithPin: true), isFalse);
   });
 }

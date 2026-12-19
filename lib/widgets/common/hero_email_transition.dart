@@ -62,9 +62,16 @@ class HeroEmailAvatar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     String? src = photo;
-    if (src == null && email != null && email!.isNotEmpty) {
+    // Второе фото того же адреса — на случай, если первое не загрузится.
+    String? alt;
+    if (email != null && email!.isNotEmpty) {
       final photos = ref.watch(personPhotosProvider);
-      src = photos.value?[email!.toLowerCase()];
+      final mapped = photos.value?[email!.toLowerCase()];
+      if (src == null) {
+        src = mapped;
+      } else if (mapped != src) {
+        alt = mapped;
+      }
       // Фото нет — спросить в адресной книге организации, как это делает
       // вкладка «Контакты» (1.6.32). Раньше лента ждала фонового прохода
       // (20 человек за синхронизацию, по частоте переписки), и у редких
@@ -80,21 +87,31 @@ class HeroEmailAvatar extends ConsumerWidget {
     }
     final image = photoImage(src);
     // Фото — в рамке (PhotoRing): светлые портреты сливались с белым фоном,
-    // тёмные — с тёмным (замечания 07.10 и 10.10.2026).
-    final avatar = image != null
-        ? PhotoRing(
-            width: radius >= 14 ? 1.5 : 1,
-            child: CircleAvatar(
-              radius: radius,
-              backgroundColor: color,
-              backgroundImage: image,
-              onBackgroundImageError: (_, _) {},
-            ),
-          )
-        : (authResults != null && email != null
-            ? BimiAvatar(
-                email: email!, authResults: authResults, folder: folder, radius: radius, fallback: _monogram(context))
-            : _monogram(context));
+    // тёмные — с тёмным (замечания 07.10 и 10.10.2026). Пока фото грузится
+    // или если не загрузилось — другое фото того же адреса или буквы
+    // (замечание владельца 19.12.2026: у контакта со звёздочкой вместо
+    // фото был пустой цветной круг — ссылка на фото из другой записи не
+    // открывалась, а рабочее фото было в карте адресов).
+    final Widget avatar;
+    if (image != null) {
+      final mono = _monogram(context);
+      final second = photoImage(alt);
+      final ring = radius >= 14 ? 1.5 : 1.0;
+      avatar = _PhotoCircle(
+        image: image,
+        radius: radius,
+        color: color,
+        ring: ring,
+        fallback: second == null
+            ? mono
+            : _PhotoCircle(image: second, radius: radius, color: color, ring: ring, fallback: mono),
+      );
+    } else {
+      avatar = authResults != null && email != null
+          ? BimiAvatar(
+              email: email!, authResults: authResults, folder: folder, radius: radius, fallback: _monogram(context))
+          : _monogram(context);
+    }
     if (hero && openHero && AppearanceLook.of(context).openAnimation) {
       return Hero(tag: 'avatar_$emailId', flightShuttleBuilder: mailAvatarShuttle, child: avatar);
     }
@@ -122,4 +139,36 @@ class HeroEmailAvatar extends ConsumerWidget {
 
   /// Цвет аватарки по email — общая палитра (core/utils/avatar_colors.dart).
   static Color colorForEmail(String email) => Color(avatarColorValue(email));
+}
+
+/// Круглое фото. Пока картинка не готова или не открылась — [fallback]
+/// (буквы или второе фото), а не пустой цветной круг.
+class _PhotoCircle extends StatelessWidget {
+  final ImageProvider image;
+  final double radius;
+  final Color color;
+  final double ring;
+  final Widget fallback;
+  const _PhotoCircle(
+      {required this.image, required this.radius, required this.color, required this.ring, required this.fallback});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: radius * 2,
+      child: Image(
+        image: image,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        excludeFromSemantics: true,
+        frameBuilder: (context, child, frame, sync) => frame == null && !sync
+            ? fallback
+            : PhotoRing(
+                width: ring,
+                child: ClipOval(child: DecoratedBox(decoration: BoxDecoration(color: color), child: child)),
+              ),
+        errorBuilder: (context, error, stack) => fallback,
+      ),
+    );
+  }
 }

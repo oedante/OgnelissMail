@@ -3330,7 +3330,7 @@
     <string name="faq_widgets_4_q">Hoe kies ik een dag in de agendawidget?</string>
     <string name="faq_widgets_4_a">Tik in de weergave Maand op een datum — de vergaderingen van die dag verschijnen onder het raster; met de pijlen wissel je van maand. Op de iPhone werkt dit vanaf iOS 17.</string>
     <string name="faq_widgets_5_q">Waarom toont de widget geen onderwerpen van berichten?</string>
-    <string name="faq_widgets_5_a">Als PIN-vergrendeling in de app aan staat, tonen widgets alleen tijden en tellers — geen onderwerpen van berichten, titels van vergaderingen of notitietekst.</string>
+    <string name="faq_widgets_5_a">Als PIN-vergrendeling in de app aan staat, tonen widgets alleen tijden en tellers — geen onderwerpen van berichten, titels van vergaderingen of notitietekst. Wil je ze ook met PIN zien, zet dan Instellingen → Beveiliging → Titels in widgets aan.</string>
     <string name="faq_exchange_title">Exchange: gedeelde mailboxen en archief</string>
     <string name="faq_exchange_1_q">Hoe open ik een gedeelde mailbox of de mailbox van mijn manager?</string>
     <string name="faq_exchange_1_a">Instellingen → je Exchange-mailbox → Geavanceerde instellingen → Gedeelde mailbox: kies de persoon uit de adreslijst en tik op Toegang controleren en toevoegen. Als je alleen toegang hebt tot de agenda, wordt de agenda toegevoegd.</string>
@@ -4623,4 +4623,6 @@
     <string name="folderLoadingCount">E-mails laden: {count}</string>
     <string name="ioswidget_count_label">Ongelezen</string>
     <string name="ioswidget_count_desc">Aantal ongelezen e-mails; tik om het Postvak IN te openen</string>
+    <string name="pinWidgetTitles">Titels in widgets</string>
+    <string name="pinWidgetTitlesDesc">Onderwerpen, titels van vergaderingen en notities op het startscherm tonen zonder PIN</string>
 </resources>

@@ -3347,7 +3347,7 @@
     <string name="faq_widgets_4_q">איך בוחרים יום בווידג\'ט לוח השנה?</string>
     <string name="faq_widgets_4_a">בתצוגת חודש הקש על תאריך — הפגישות של אותו יום יופיעו מתחת לרשת; החצים מחליפים חודש. ב-iPhone זה עובד החל מ-iOS 17.</string>
     <string name="faq_widgets_5_q">למה הווידג\'ט לא מציג נושאי הודעות?</string>
-    <string name="faq_widgets_5_a">אם נעילת PIN מופעלת באפליקציה, הווידג\'טים מציגים רק שעות ומונים — בלי נושאי הודעות, שמות פגישות או טקסט של הערות.</string>
+    <string name="faq_widgets_5_a">אם נעילת PIN מופעלת באפליקציה, הווידג\'טים מציגים רק שעות ומונים — בלי נושאי הודעות, שמות פגישות או טקסט של הערות. כדי לראות אותם גם עם PIN, הפעילו את הגדרות ← אבטחה ← כותרות בווידג\'טים.</string>
     <string name="faq_exchange_title">Exchange: תיבות דואר משותפות וארכיון</string>
     <string name="faq_exchange_1_q">איך פותחים תיבת דואר משותפת או תיבת דואר של מנהל?</string>
     <string name="faq_exchange_1_a">הגדרות → תיבת ה-Exchange שלך → הגדרות מתקדמות → תיבת דואר משותפת: בחר את האדם מספר הכתובות והקש על בדוק גישה והוסף. אם יש לך גישה רק ללוח השנה, יתווסף לוח השנה.</string>
@@ -4648,4 +4648,6 @@
     <string name="folderLoadingCount">טוען הודעות: {count}</string>
     <string name="ioswidget_count_label">לא נקראו</string>
     <string name="ioswidget_count_desc">מספר ההודעות שלא נקראו; הקישו לפתיחת תיבת הדואר הנכנס</string>
+    <string name="pinWidgetTitles">כותרות בווידג\'טים</string>
+    <string name="pinWidgetTitlesDesc">הצגת נושאי הודעות, שמות פגישות והערות במסך הבית בלי PIN</string>
 </resources>

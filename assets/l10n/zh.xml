@@ -3311,7 +3311,7 @@
     <string name="faq_widgets_4_q">如何在日历小组件中选择某一天？</string>
     <string name="faq_widgets_4_a">在“月”视图中点按日期——当天的会议会显示在网格下方；箭头用于切换月份。在 iPhone 上，此功能需要 iOS 17 及更高版本。</string>
     <string name="faq_widgets_5_q">为什么小组件不显示邮件主题？</string>
-    <string name="faq_widgets_5_a">如果应用中开启了 PIN 锁，小组件只显示时间和计数——不显示邮件主题、会议标题或笔记内容。</string>
+    <string name="faq_widgets_5_a">如果应用中开启了 PIN 锁，小组件只显示时间和计数——不显示邮件主题、会议标题或笔记内容。如需在开启 PIN 时也显示，请打开“设置 → 安全 → 在小组件中显示标题”。</string>
     <string name="faq_exchange_title">Exchange：共享邮箱和归档</string>
     <string name="faq_exchange_1_q">如何打开共享邮箱或上级的邮箱？</string>
     <string name="faq_exchange_1_a">设置 → 你的 Exchange 邮箱 → 高级设置 → 共享邮箱：从通讯录中选择人员，然后点按“检查访问权限并添加”。如果你只有日历的访问权限，则只会添加日历。</string>
@@ -4596,4 +4596,6 @@
     <string name="folderLoadingCount">正在加载邮件：{count}</string>
     <string name="ioswidget_count_label">未读</string>
     <string name="ioswidget_count_desc">未读邮件数；点按打开收件箱</string>
+    <string name="pinWidgetTitles">在小组件中显示标题</string>
+    <string name="pinWidgetTitlesDesc">无需 PIN 即可在主屏幕上显示邮件主题、会议标题和笔记</string>
 </resources>

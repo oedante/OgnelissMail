@@ -3368,7 +3368,7 @@
     <string name="faq_widgets_4_q">Как выбрать день в виджете календаря?</string>
     <string name="faq_widgets_4_a">В виде «Месяц» нажмите на число — под сеткой появятся встречи этого дня; стрелки листают месяцы. На iPhone это работает с iOS 17.</string>
     <string name="faq_widgets_5_q">Почему в виджете не видно тем писем?</string>
-    <string name="faq_widgets_5_a">Если в приложении включена PIN-блокировка, виджеты показывают только время и счётчики — без тем писем, названий встреч и текста заметок.</string>
+    <string name="faq_widgets_5_a">Если в приложении включена PIN-блокировка, виджеты показывают только время и счётчики — без тем писем, названий встреч и текста заметок. Чтобы видеть их и с PIN-кодом, включите «Настройки → Безопасность → Названия в виджетах».</string>
     <string name="faq_exchange_title">Exchange: общие ящики и архив</string>
     <string name="faq_exchange_1_q">Как открыть общий ящик или ящик руководителя?</string>
     <string name="faq_exchange_1_a">Настройки → ваш ящик Exchange → Расширенные настройки → «Общий ящик»: выберите человека из адресной книги и нажмите «Проверить доступ и добавить». Если вам дан доступ только к календарю, добавится календарь.</string>
@@ -4677,4 +4677,6 @@
     <string name="folderLoadingCount">Загрузка писем: {count}</string>
     <string name="ioswidget_count_label">Непрочитанные</string>
     <string name="ioswidget_count_desc">Число непрочитанных писем; нажатие открывает «Входящие»</string>
+    <string name="pinWidgetTitles">Названия в виджетах</string>
+    <string name="pinWidgetTitlesDesc">Темы писем, названия встреч и заметки видны на рабочем столе без PIN-кода</string>
 </resources>

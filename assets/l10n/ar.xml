@@ -3401,7 +3401,7 @@
     <string name="faq_widgets_4_q">كيف أختار يومًا في أداة التقويم؟</string>
     <string name="faq_widgets_4_a">في عرض الشهر انقر على تاريخ — تظهر اجتماعات ذلك اليوم تحت الشبكة؛ وتغيّر الأسهم الشهر. على iPhone يعمل هذا بدءًا من iOS 17.</string>
     <string name="faq_widgets_5_q">لماذا لا تعرض الأداة موضوعات الرسائل؟</string>
-    <string name="faq_widgets_5_a">إذا كان قفل PIN مفعّلًا في التطبيق، فتعرض الأدوات الأوقات والعدادات فقط — بلا موضوعات الرسائل أو عناوين الاجتماعات أو نص الملاحظات.</string>
+    <string name="faq_widgets_5_a">إذا كان قفل PIN مفعّلًا في التطبيق، فتعرض الأدوات الأوقات والعدادات فقط — بلا موضوعات الرسائل أو عناوين الاجتماعات أو نص الملاحظات. لرؤيتها مع قفل PIN أيضًا، فعّل الإعدادات ← الأمان ← العناوين في الأدوات.</string>
     <string name="faq_exchange_title">Exchange: صناديق البريد المشتركة والأرشيف</string>
     <string name="faq_exchange_1_q">كيف أفتح صندوق بريد مشتركًا أو صندوق بريد المدير؟</string>
     <string name="faq_exchange_1_a">الإعدادات → صندوق بريد Exchange الخاص بك → الإعدادات المتقدمة → صندوق بريد مشترك: اختر الشخص من دليل العناوين وانقر على التحقق من الوصول والإضافة. إذا كان لديك وصول إلى التقويم فقط، يُضاف التقويم.</string>
@@ -4726,4 +4726,6 @@
     <string name="folderLoadingCount">جارٍ تحميل الرسائل: {count}</string>
     <string name="ioswidget_count_label">غير المقروءة</string>
     <string name="ioswidget_count_desc">عدد الرسائل غير المقروءة؛ انقر لفتح البريد الوارد</string>
+    <string name="pinWidgetTitles">العناوين في الأدوات</string>
+    <string name="pinWidgetTitlesDesc">إظهار موضوعات الرسائل وعناوين الاجتماعات والملاحظات على الشاشة الرئيسية دون رمز PIN</string>
 </resources>

@@ -3,7 +3,9 @@
 // PIN-код при входе и «Защита писем» (фишинг и трекеры). Раньше — группа
 // «Конфиденциальность» на главном экране; разрешения системы — в
 // «Синхронизации и фоне», сертификаты и защита данных — в «Для опытных».
+// «Названия в виджетах» при PIN-коде — 19.12.2026, просьба владельца.
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +19,7 @@ import '../../../services/security/pin_lock_service.dart';
 import '../../../widgets/common/readable_width.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
+import '../providers/widget_prefs.dart' show widgetTitlesWithPinProvider;
 
 class PrivacySettingsScreen extends ConsumerWidget {
   const PrivacySettingsScreen({super.key});
@@ -26,6 +29,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final pinState = ref.watch(pinLockProvider);
     final mdmPin = ref.watch(managedPolicyProvider.select((p) => p.requireAppLock));
+    final widgetsHere = _widgetsSupported;
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('security')))),
       body: ReadableWidth(
@@ -52,6 +56,18 @@ class PrivacySettingsScreen extends ConsumerWidget {
                         }
                       },
               ),
+              // Названия в виджетах при PIN-коде (19.12.2026): по умолчанию
+              // скрыты. Только телефон и планшет; PIN-код требует
+              // организация — переключателя нет, названия скрыты.
+              if (pinState.isPinSet && !mdmPin && widgetsHere)
+                SettingsSwitchItem(
+                  key: const ValueKey('privacy_widget_titles'),
+                  icon: AppIcons.widgets,
+                  title: l10n.tr('pinWidgetTitles'),
+                  subtitle: l10n.tr('pinWidgetTitlesDesc'),
+                  value: ref.watch(widgetTitlesWithPinProvider),
+                  onChanged: (v) => ref.read(widgetTitlesWithPinProvider.notifier).set(v),
+                ),
               // «Защита писем» (2.7.2): фишинг, трекеры, картинки, спам.
               SettingsItem(
                 key: const ValueKey('privacy_mail_protection'),
@@ -99,3 +115,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
     );
   }
 }
+
+/// Виджеты рабочего стола есть только на Android и iPhone.
+bool get _widgetsSupported =>
+    !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);

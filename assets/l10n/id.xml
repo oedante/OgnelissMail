@@ -3311,7 +3311,7 @@
     <string name="faq_widgets_4_q">Bagaimana cara memilih hari di widget kalender?</string>
     <string name="faq_widgets_4_a">Di tampilan Bulan, ketuk tanggal — rapat pada hari itu muncul di bawah kisi; panah mengubah bulan. Di iPhone, ini berfungsi mulai iOS 17.</string>
     <string name="faq_widgets_5_q">Mengapa widget tidak menampilkan subjek email?</string>
-    <string name="faq_widgets_5_a">Jika kunci PIN aktif di aplikasi, widget hanya menampilkan waktu dan penghitung — tanpa subjek email, judul rapat, atau teks catatan.</string>
+    <string name="faq_widgets_5_a">Jika kunci PIN aktif di aplikasi, widget hanya menampilkan waktu dan penghitung — tanpa subjek email, judul rapat, atau teks catatan. Untuk melihatnya juga saat PIN aktif, nyalakan Pengaturan → Keamanan → Judul di widget.</string>
     <string name="faq_exchange_title">Exchange: kotak surat bersama dan arsip</string>
     <string name="faq_exchange_1_q">Bagaimana cara membuka kotak surat bersama atau kotak surat manajer saya?</string>
     <string name="faq_exchange_1_a">Pengaturan → kotak surat Exchange Anda → Pengaturan lanjutan → Kotak surat bersama: pilih orang dari buku alamat lalu ketuk Periksa akses dan tambahkan. Jika Anda hanya memiliki akses ke kalender, kalender yang ditambahkan.</string>
@@ -4596,4 +4596,6 @@
     <string name="folderLoadingCount">Memuat email: {count}</string>
     <string name="ioswidget_count_label">Belum dibaca</string>
     <string name="ioswidget_count_desc">Jumlah email belum dibaca; ketuk untuk membuka kotak masuk</string>
+    <string name="pinWidgetTitles">Judul di widget</string>
+    <string name="pinWidgetTitlesDesc">Tampilkan subjek email, judul rapat, dan catatan di layar utama tanpa PIN</string>
 </resources>

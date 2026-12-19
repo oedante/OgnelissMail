@@ -3355,7 +3355,7 @@
     <string name="faq_widgets_4_q">Ako vybrať deň v miniaplikácii kalendára?</string>
     <string name="faq_widgets_4_a">V zobrazení Mesiac ťuknite na dátum — stretnutia daného dňa sa zobrazia pod mriežkou; šípky menia mesiac. Na iPhone to funguje od iOS 17.</string>
     <string name="faq_widgets_5_q">Prečo miniaplikácia nezobrazuje predmety správ?</string>
-    <string name="faq_widgets_5_a">Ak je v aplikácii zapnutý zámok PIN, miniaplikácie zobrazujú iba časy a počty — žiadne predmety správ, názvy stretnutí ani text poznámok.</string>
+    <string name="faq_widgets_5_a">Ak je v aplikácii zapnutý zámok PIN, miniaplikácie zobrazujú iba časy a počty — žiadne predmety správ, názvy stretnutí ani text poznámok. Ak ich chcete vidieť aj s PIN, zapnite Nastavenia → Zabezpečenie → Názvy v miniaplikáciách.</string>
     <string name="faq_exchange_title">Exchange: zdieľané schránky a archív</string>
     <string name="faq_exchange_1_q">Ako otvoriť zdieľanú schránku alebo schránku nadriadeného?</string>
     <string name="faq_exchange_1_a">Nastavenia → vaša schránka Exchange → Rozšírené nastavenia → Zdieľaná schránka: vyberte osobu z adresára a ťuknite na Skontrolovať prístup a pridať. Ak máte prístup iba ku kalendáru, pridá sa kalendár.</string>
@@ -4656,4 +4656,6 @@
     <string name="folderLoadingCount">Načítavanie e-mailov: {count}</string>
     <string name="ioswidget_count_label">Neprečítané</string>
     <string name="ioswidget_count_desc">Počet neprečítaných e-mailov; ťuknutím otvoríte Doručenú poštu</string>
+    <string name="pinWidgetTitles">Názvy v miniaplikáciách</string>
+    <string name="pinWidgetTitlesDesc">Zobrazovať predmety správ, názvy stretnutí a poznámky na ploche bez PIN</string>
 </resources>

@@ -3324,7 +3324,7 @@
     <string name="faq_widgets_4_q">Takvim widget\'ında bir günü nasıl seçerim?</string>
     <string name="faq_widgets_4_a">Ay görünümünde bir tarihe dokunun: o günün toplantıları tablonun altında görünür; oklar ayı değiştirir. iPhone\'da bu özellik iOS 17\'den itibaren çalışır.</string>
     <string name="faq_widgets_5_q">Widget neden ileti konularını göstermiyor?</string>
-    <string name="faq_widgets_5_a">Uygulamada PIN kilidi açıksa widget\'lar yalnızca saatleri ve sayaçları gösterir — ileti konuları, toplantı başlıkları veya not metni görünmez.</string>
+    <string name="faq_widgets_5_a">Uygulamada PIN kilidi açıksa widget\'lar yalnızca saatleri ve sayaçları gösterir — ileti konuları, toplantı başlıkları veya not metni görünmez. PIN ile de görmek için Ayarlar → Güvenlik → Widget\'larda başlıklar seçeneğini açın.</string>
     <string name="faq_exchange_title">Exchange: paylaşılan posta kutuları ve arşiv</string>
     <string name="faq_exchange_1_q">Paylaşılan bir posta kutusunu veya yöneticimin posta kutusunu nasıl açarım?</string>
     <string name="faq_exchange_1_a">Ayarlar → Exchange posta kutunuz → Gelişmiş ayarlar → Paylaşılan posta kutusu: kişiyi rehberden seçin ve Erişimi denetle ve ekle seçeneğine dokunun. Yalnızca takvime erişiminiz varsa takvim eklenir.</string>
@@ -4617,4 +4617,6 @@
     <string name="folderLoadingCount">E-postalar yükleniyor: {count}</string>
     <string name="ioswidget_count_label">Okunmamış</string>
     <string name="ioswidget_count_desc">Okunmamış e-posta sayısı; gelen kutusunu açmak için dokunun</string>
+    <string name="pinWidgetTitles">Widget\'larda başlıklar</string>
+    <string name="pinWidgetTitlesDesc">İleti konularını, toplantı başlıklarını ve notları ana ekranda PIN olmadan göster</string>
 </resources>

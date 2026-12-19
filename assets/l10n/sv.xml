@@ -3330,7 +3330,7 @@
     <string name="faq_widgets_4_q">Hur väljer jag en dag i kalenderwidgeten?</string>
     <string name="faq_widgets_4_a">I månadsvyn trycker du på ett datum – dagens möten visas under rutnätet, och pilarna byter månad. På iPhone fungerar detta från iOS 17.</string>
     <string name="faq_widgets_5_q">Varför visar widgeten inte meddelandenas ämnen?</string>
-    <string name="faq_widgets_5_a">Om PIN-lås är på i appen visar widgetar bara tider och räknare – inga meddelandeämnen, mötestitlar eller anteckningstext.</string>
+    <string name="faq_widgets_5_a">Om PIN-lås är på i appen visar widgetar bara tider och räknare – inga meddelandeämnen, mötestitlar eller anteckningstext. Vill du se dem även med PIN, slå på Inställningar → Säkerhet → Titlar i widgetar.</string>
     <string name="faq_exchange_title">Exchange: delade postlådor och arkiv</string>
     <string name="faq_exchange_1_q">Hur öppnar jag en delad postlåda eller min chefs postlåda?</string>
     <string name="faq_exchange_1_a">Inställningar → din Exchange-postlåda → Avancerade inställningar → Delad postlåda: Välj personen i adresslistan och tryck på Kontrollera åtkomst och lägg till. Om du bara har åtkomst till kalendern läggs kalendern till.</string>
@@ -4623,4 +4623,6 @@
     <string name="folderLoadingCount">Läser in e-post: {count}</string>
     <string name="ioswidget_count_label">Olästa</string>
     <string name="ioswidget_count_desc">Antal olästa mejl; tryck för att öppna inkorgen</string>
+    <string name="pinWidgetTitles">Titlar i widgetar</string>
+    <string name="pinWidgetTitlesDesc">Visa meddelandeämnen, mötestitlar och anteckningar på hemskärmen utan PIN</string>
 </resources>

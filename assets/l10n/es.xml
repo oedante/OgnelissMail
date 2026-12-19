@@ -3330,7 +3330,7 @@
     <string name="faq_widgets_4_q">¿Cómo elijo un día en el widget del calendario?</string>
     <string name="faq_widgets_4_a">En la vista Mes toca una fecha: las reuniones de ese día aparecen bajo la cuadrícula; las flechas cambian el mes. En el iPhone esto funciona desde iOS 17.</string>
     <string name="faq_widgets_5_q">¿Por qué el widget no muestra los asuntos de los mensajes?</string>
-    <string name="faq_widgets_5_a">Si el bloqueo con PIN está activado en la aplicación, los widgets solo muestran horas y contadores: sin asuntos de mensajes, títulos de reuniones ni texto de notas.</string>
+    <string name="faq_widgets_5_a">Si el bloqueo con PIN está activado en la aplicación, los widgets solo muestran horas y contadores: sin asuntos de mensajes, títulos de reuniones ni texto de notas. Para verlos también con PIN, activa Ajustes → Seguridad → Títulos en widgets.</string>
     <string name="faq_exchange_title">Exchange: buzones compartidos y archivo</string>
     <string name="faq_exchange_1_q">¿Cómo abro un buzón compartido o el buzón de mi responsable?</string>
     <string name="faq_exchange_1_a">Ajustes → tu buzón de Exchange → Ajustes avanzados → Buzón compartido: elige a la persona en la libreta de direcciones y toca Comprobar acceso y añadir. Si solo tienes acceso al calendario, se añade el calendario.</string>
@@ -4623,4 +4623,6 @@
     <string name="folderLoadingCount">Cargando correos: {count}</string>
     <string name="ioswidget_count_label">No leídos</string>
     <string name="ioswidget_count_desc">Número de correos no leídos; toca para abrir la bandeja de entrada</string>
+    <string name="pinWidgetTitles">Títulos en widgets</string>
+    <string name="pinWidgetTitlesDesc">Mostrar asuntos, títulos de reuniones y notas en la pantalla de inicio sin el PIN</string>
 </resources>

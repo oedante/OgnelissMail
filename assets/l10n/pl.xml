@@ -3368,7 +3368,7 @@
     <string name="faq_widgets_4_q">Jak wybrać dzień w widżecie kalendarza?</string>
     <string name="faq_widgets_4_a">W widoku Miesiąc stuknij datę — spotkania z tego dnia pojawią się pod siatką; strzałki zmieniają miesiąc. Na iPhonie działa to od iOS 17.</string>
     <string name="faq_widgets_5_q">Dlaczego widżet nie pokazuje tematów wiadomości?</string>
-    <string name="faq_widgets_5_a">Jeśli w aplikacji jest włączona blokada PIN, widżety pokazują tylko godziny i liczniki — bez tematów wiadomości, tytułów spotkań ani tekstu notatek.</string>
+    <string name="faq_widgets_5_a">Jeśli w aplikacji jest włączona blokada PIN, widżety pokazują tylko godziny i liczniki — bez tematów wiadomości, tytułów spotkań ani tekstu notatek. Aby widzieć je także z PIN-em, włącz Ustawienia → Bezpieczeństwo → Tytuły w widżetach.</string>
     <string name="faq_exchange_title">Exchange: udostępnione skrzynki i archiwum</string>
     <string name="faq_exchange_1_q">Jak otworzyć udostępnioną skrzynkę lub skrzynkę przełożonego?</string>
     <string name="faq_exchange_1_a">Ustawienia → Twoja skrzynka Exchange → Ustawienia zaawansowane → Udostępniona skrzynka: wybierz osobę z książki adresowej i stuknij Sprawdź dostęp i dodaj. Jeśli masz dostęp tylko do kalendarza, zostanie dodany kalendarz.</string>
@@ -4677,4 +4677,6 @@
     <string name="folderLoadingCount">Pobieranie wiadomości: {count}</string>
     <string name="ioswidget_count_label">Nieprzeczytane</string>
     <string name="ioswidget_count_desc">Liczba nieprzeczytanych wiadomości; dotknij, aby otworzyć Odebrane</string>
+    <string name="pinWidgetTitles">Tytuły w widżetach</string>
+    <string name="pinWidgetTitlesDesc">Pokazuj tematy wiadomości, tytuły spotkań i notatki na ekranie głównym bez PIN-u</string>
 </resources>

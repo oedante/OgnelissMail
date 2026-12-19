@@ -4674,4 +4674,5 @@
     <string name="mailBarFull">Уже шесть кнопок — уберите одну, чтобы добавить другую</string>
     <string name="mailBarRemove">Убрать с панели</string>
     <string name="mailBarCustomSet">Свои кнопки</string>
+    <string name="folderLoadingCount">Загрузка писем: {count}</string>
 </resources>

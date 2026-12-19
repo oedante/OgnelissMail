@@ -4647,4 +4647,5 @@
     <string name="mailBarFull">Sunt deja șase butoane — eliminați unul ca să adăugați altul</string>
     <string name="mailBarRemove">Elimină de pe bară</string>
     <string name="mailBarCustomSet">Butoane proprii</string>
+    <string name="folderLoadingCount">Se încarcă e-mailurile: {count}</string>
 </resources>

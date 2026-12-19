@@ -4593,4 +4593,5 @@
     <string name="mailBarFull">มีปุ่มครบหกปุ่มแล้ว — นำออกหนึ่งปุ่มเพื่อเพิ่มปุ่มอื่น</string>
     <string name="mailBarRemove">นำออกจากแถบ</string>
     <string name="mailBarCustomSet">ปุ่มที่กำหนดเอง</string>
+    <string name="folderLoadingCount">กำลังโหลดอีเมล: {count}</string>
 </resources>

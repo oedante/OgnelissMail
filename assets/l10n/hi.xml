@@ -4619,4 +4619,5 @@
     <string name="mailBarFull">पहले से छह बटन हैं — दूसरा जोड़ने के लिए एक हटाएँ</string>
     <string name="mailBarRemove">बार से हटाएँ</string>
     <string name="mailBarCustomSet">अपने बटन</string>
+    <string name="folderLoadingCount">ईमेल लोड हो रहे हैं: {count}</string>
 </resources>

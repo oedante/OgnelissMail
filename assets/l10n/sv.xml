@@ -4620,4 +4620,5 @@
     <string name="mailBarFull">Redan sex knappar – ta bort en för att lägga till en annan</string>
     <string name="mailBarRemove">Ta bort från fältet</string>
     <string name="mailBarCustomSet">Egna knappar</string>
+    <string name="folderLoadingCount">Läser in e-post: {count}</string>
 </resources>

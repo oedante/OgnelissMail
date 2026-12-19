@@ -4674,4 +4674,5 @@
     <string name="mailBarFull">Jest już sześć przycisków — usuń jeden, aby dodać inny</string>
     <string name="mailBarRemove">Usuń z paska</string>
     <string name="mailBarCustomSet">Własne przyciski</string>
+    <string name="folderLoadingCount">Pobieranie wiadomości: {count}</string>
 </resources>

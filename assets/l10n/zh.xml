@@ -4593,4 +4593,5 @@
     <string name="mailBarFull">已有六个按钮——移除一个才能添加其他按钮</string>
     <string name="mailBarRemove">从栏中移除</string>
     <string name="mailBarCustomSet">自定义按钮</string>
+    <string name="folderLoadingCount">正在加载邮件：{count}</string>
 </resources>

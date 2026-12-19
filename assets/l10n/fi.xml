@@ -4620,4 +4620,5 @@
     <string name="mailBarFull">Painikkeita on jo kuusi – poista yksi lisätäksesi toisen</string>
     <string name="mailBarRemove">Poista palkista</string>
     <string name="mailBarCustomSet">Omat painikkeet</string>
+    <string name="folderLoadingCount">Ladataan sähköposteja: {count}</string>
 </resources>

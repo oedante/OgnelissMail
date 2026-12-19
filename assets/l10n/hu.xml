@@ -4614,4 +4614,5 @@
     <string name="mailBarFull">Már hat gomb van — vegyen ki egyet, hogy másikat adhasson hozzá</string>
     <string name="mailBarRemove">Eltávolítás a sávról</string>
     <string name="mailBarCustomSet">Saját gombok</string>
+    <string name="folderLoadingCount">E-mailek betöltése: {count}</string>
 </resources>

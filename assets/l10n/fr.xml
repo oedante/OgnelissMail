@@ -4626,4 +4626,5 @@
     <string name="mailBarFull">Déjà six boutons — retirez-en un pour en ajouter un autre</string>
     <string name="mailBarRemove">Retirer de la barre</string>
     <string name="mailBarCustomSet">Boutons personnalisés</string>
+    <string name="folderLoadingCount">Chargement des e-mails : {count}</string>
 </resources>

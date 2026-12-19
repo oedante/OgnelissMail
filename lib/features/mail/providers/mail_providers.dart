@@ -1004,6 +1004,22 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     this.smart,
   }) : super(const EmailListState()) {
     _subscribe();
+    unawaited(_checkOpenedFolder());
+  }
+
+  /// Открыта папка, которую ящик Exchange сам не проверяет, — проверить её в
+  /// фоне (2.7.23; условия и пауза — [SyncService.checkOpenedFolder]).
+  Future<void> _checkOpenedFolder() async {
+    final acc = account;
+    if (acc == null || !acc.isMsExchange || smart != null) return;
+    if (allAccountsMode || isUnified || groupAccountIds.isNotEmpty || folderId == null) return;
+    try {
+      final folder = await _currentFolder();
+      if (folder == null || folder.isSynced || !mounted) return;
+      await ref.read(syncServiceProvider).checkOpenedFolder(acc, folder);
+    } catch (e) {
+      AppLogger.debug('Проверка открытой папки: $e');
+    }
   }
 
   /// Подписка на БД. Окно растёт при пагинации; поток переизлучает данные при
@@ -1661,7 +1677,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
       if (oneFolder) {
         final folder = await _currentFolder();
         if (folder != null) {
-          await sync.syncSingleFolder(account!, folder);
+          await sync.syncSingleFolder(account!, folder, userAsked: true);
         } else {
           // Папка не найдена в БД (редко) — не молчим, обновим аккаунт целиком.
           await sync.syncAccount(account!);

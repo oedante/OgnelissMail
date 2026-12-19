@@ -3329,7 +3329,7 @@
     <string name="faq_widgets_4_q">कैलेंडर विजेट में कोई दिन कैसे चुनें?</string>
     <string name="faq_widgets_4_a">महीना व्यू में किसी तारीख पर टैप करें — उस दिन की मीटिंग ग्रिड के नीचे दिखती हैं; तीर महीना बदलते हैं। iPhone पर यह iOS 17 से काम करता है।</string>
     <string name="faq_widgets_5_q">विजेट में ईमेल के विषय क्यों नहीं दिखते?</string>
-    <string name="faq_widgets_5_a">अगर ऐप में PIN लॉक चालू है, तो विजेट सिर्फ़ समय और गिनती दिखाते हैं — ईमेल के विषय, मीटिंग के नाम या नोट का टेक्स्ट नहीं।</string>
+    <string name="faq_widgets_5_a">अगर ऐप में PIN लॉक चालू है, तो विजेट सिर्फ़ समय और गिनती दिखाते हैं — ईमेल के विषय, मीटिंग के नाम या नोट का टेक्स्ट नहीं। PIN के साथ भी देखने के लिए सेटिंग → सुरक्षा → विजेट में शीर्षक चालू करें।</string>
     <string name="faq_exchange_title">Exchange: साझा मेलबॉक्स और संग्रह</string>
     <string name="faq_exchange_1_q">साझा मेलबॉक्स या मैनेजर का मेलबॉक्स कैसे खोलें?</string>
     <string name="faq_exchange_1_a">सेटिंग → आपका Exchange मेलबॉक्स → उन्नत सेटिंग → साझा मेलबॉक्स: एड्रेस बुक से व्यक्ति चुनें और पहुंच जांचें और जोड़ें पर टैप करें। अगर आपके पास सिर्फ़ कैलेंडर की पहुंच है, तो कैलेंडर जुड़ जाता है।</string>
@@ -4622,4 +4622,6 @@
     <string name="folderLoadingCount">ईमेल लोड हो रहे हैं: {count}</string>
     <string name="ioswidget_count_label">अपठित</string>
     <string name="ioswidget_count_desc">अपठित ईमेल की संख्या; इनबॉक्स खोलने के लिए टैप करें</string>
+    <string name="pinWidgetTitles">विजेट में शीर्षक</string>
+    <string name="pinWidgetTitlesDesc">होम स्क्रीन पर बिना PIN के ईमेल के विषय, मीटिंग के नाम और नोट दिखाएँ</string>
 </resources>

@@ -3330,7 +3330,7 @@
     <string name="faq_widgets_4_q">Hvordan velger jeg en dag i kalenderwidgeten?</string>
     <string name="faq_widgets_4_a">I månedsvisningen trykker du på en dato – møtene den dagen vises under rutenettet, og pilene bytter måned. På iPhone fungerer dette fra iOS 17.</string>
     <string name="faq_widgets_5_q">Hvorfor viser ikke widgeten emnene på meldingene?</string>
-    <string name="faq_widgets_5_a">Hvis PIN-lås er slått på i appen, viser widgeter bare klokkeslett og tellere – ingen meldingsemner, møtetitler eller notattekst.</string>
+    <string name="faq_widgets_5_a">Hvis PIN-lås er slått på i appen, viser widgeter bare klokkeslett og tellere – ingen meldingsemner, møtetitler eller notattekst. For å se dem også med PIN, slå på Innstillinger → Sikkerhet → Titler i widgeter.</string>
     <string name="faq_exchange_title">Exchange: delte postbokser og arkiv</string>
     <string name="faq_exchange_1_q">Hvordan åpner jeg en delt postboks eller postboksen til lederen min?</string>
     <string name="faq_exchange_1_a">Innstillinger → Exchange-postboksen din → Avanserte innstillinger → Delt postboks: Velg personen fra adresselisten og trykk på Sjekk tilgang og legg til. Hvis du bare har tilgang til kalenderen, legges kalenderen til.</string>
@@ -4623,4 +4623,6 @@
     <string name="folderLoadingCount">Laster inn e-post: {count}</string>
     <string name="ioswidget_count_label">Uleste</string>
     <string name="ioswidget_count_desc">Antall uleste e-poster; trykk for å åpne innboksen</string>
+    <string name="pinWidgetTitles">Titler i widgeter</string>
+    <string name="pinWidgetTitlesDesc">Vis meldingsemner, møtetitler og notater på startskjermen uten PIN</string>
 </resources>

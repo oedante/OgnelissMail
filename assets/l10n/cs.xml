@@ -3355,7 +3355,7 @@
     <string name="faq_widgets_4_q">Jak vyberu den ve widgetu kalendáře?</string>
     <string name="faq_widgets_4_a">V zobrazení Měsíc klepněte na datum – schůzky daného dne se zobrazí pod mřížkou, šipkami se mění měsíc. V iPhonu to funguje od iOS 17.</string>
     <string name="faq_widgets_5_q">Proč widget nezobrazuje předměty zpráv?</string>
-    <string name="faq_widgets_5_a">Pokud je v aplikaci zapnutý zámek PIN, zobrazují widgety jen časy a počítadla – žádné předměty zpráv, názvy schůzek ani text poznámek.</string>
+    <string name="faq_widgets_5_a">Pokud je v aplikaci zapnutý zámek PIN, zobrazují widgety jen časy a počítadla – žádné předměty zpráv, názvy schůzek ani text poznámek. Chcete-li je vidět i s PIN, zapněte Nastavení → Zabezpečení → Názvy ve widgetech.</string>
     <string name="faq_exchange_title">Exchange: sdílené schránky a archiv</string>
     <string name="faq_exchange_1_q">Jak otevřu sdílenou schránku nebo schránku nadřízeného?</string>
     <string name="faq_exchange_1_a">Nastavení → vaše schránka Exchange → Rozšířená nastavení → Sdílená schránka: vyberte osobu z adresáře a klepněte na Zkontrolovat přístup a přidat. Pokud máte přístup jen ke kalendáři, přidá se kalendář.</string>
@@ -4656,4 +4656,6 @@
     <string name="folderLoadingCount">Načítání e-mailů: {count}</string>
     <string name="ioswidget_count_label">Nepřečtené</string>
     <string name="ioswidget_count_desc">Počet nepřečtených e-mailů; klepnutím otevřete Doručenou poštu</string>
+    <string name="pinWidgetTitles">Názvy ve widgetech</string>
+    <string name="pinWidgetTitlesDesc">Zobrazovat předměty zpráv, názvy schůzek a poznámky na ploše bez PIN</string>
 </resources>

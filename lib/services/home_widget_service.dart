@@ -33,7 +33,8 @@ import '../data/models/account_model.dart' show AccountModel;
 import '../data/models/email_model.dart' show EmailMeeting;
 import '../data/models/folder_model.dart' show FolderType;
 import '../data/providers/database_provider.dart';
-import '../features/settings/providers/widget_prefs.dart' show WidgetMailFilterNotifier, WidgetThemeNotifier, widgetThemeProvider;
+import '../features/settings/providers/widget_prefs.dart'
+    show WidgetMailFilterNotifier, WidgetThemeNotifier, WidgetTitlesWithPinNotifier, widgetThemeProvider, widgetTitlesWithPinProvider;
 import '../features/mail/providers/mail_providers.dart' show accountsProvider;
 import '../features/settings/providers/settings_provider.dart';
 import 'security/pin_lock_service.dart' show pinLockProvider;
@@ -76,7 +77,8 @@ class HomeWidgetService {
     await _refreshWeather(() => ref.read(weatherHttpProvider));
     try {
       await _updateFromState(ref.read(settingsProvider), ref.read(databaseProvider), ref.read(accountsProvider),
-          ref.read(pinLockProvider).isPinSet, force);
+          hideTitles(pinSet: ref.read(pinLockProvider).isPinSet, showWithPin: ref.read(widgetTitlesWithPinProvider)),
+          force);
     } catch (e) {
       AppLogger.debug('Виджет: $e');
     }
@@ -88,7 +90,8 @@ class HomeWidgetService {
     await _refreshWeather(() => c.read(weatherHttpProvider));
     try {
       await _updateFromState(c.read(settingsProvider), c.read(databaseProvider), c.read(accountsProvider),
-          c.read(pinLockProvider).isPinSet, force);
+          hideTitles(pinSet: c.read(pinLockProvider).isPinSet, showWithPin: c.read(widgetTitlesWithPinProvider)),
+          force);
     } catch (e) {
       AppLogger.debug('Виджет: $e');
     }
@@ -114,8 +117,15 @@ class HomeWidgetService {
     }
   }
 
+  /// Скрывать ли названия в виджетах: PIN-код задан и не включено
+  /// «Названия в виджетах» (19.12.2026); PIN-код требует организация —
+  /// скрывать всегда.
+  @visibleForTesting
+  static bool hideTitles({required bool pinSet, required bool showWithPin}) =>
+      pinSet && (!showWithPin || ManagedPolicy.current.requireAppLock);
+
   static Future<void> _updateFromState(
-      AppSettings settings, AppDatabase db, List<AccountModel> all, bool pinSet, bool force) {
+      AppSettings settings, AppDatabase db, List<AccountModel> all, bool hide, bool force) {
     // Выключенные ящики в виджетах не показываем — как и в приложении.
     final accounts = [for (final a in all) if (a.isActive) a];
     return update(
@@ -123,9 +133,10 @@ class HomeWidgetService {
       [for (final a in accounts) a.id],
       AppLocalizations(settings.locale),
       showControl: settings.mailControl,
-      // С PIN-кодом на рабочем столе — только время и счётчики: темы писем
-      // и названия встреч видны без разблокировки.
-      private: pinSet,
+      // С PIN-кодом на рабочем столе — только время, вид и счётчики: темы
+      // писем и названия встреч видны без разблокировки. Названия — по
+      // настройке «Названия в виджетах» ([hideTitles]).
+      private: hide,
       colors: {for (final a in accounts) a.id: a.colorValue},
       // Название ящика, заданное пользователем («Работа», «Семья»), — как в
       // приложении (21.11.2026: виджет показывал имя отправителя).
@@ -1102,6 +1113,7 @@ for (final m in mails) {
     if (!_supported) return;
     // Сменили «что показывает виджет „Почта“» — данные сразу.
     WidgetMailFilterNotifier.onChanged = (ref) => updateFrom(ref, force: true);
+    WidgetTitlesWithPinNotifier.onChanged = (ref) => updateFrom(ref, force: true);
     _life ??= AppLifecycleListener(
       onHide: () => updateFromContainer(container, force: true),
       onResume: () => updateFromContainer(container),

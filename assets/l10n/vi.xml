@@ -3311,7 +3311,7 @@
     <string name="faq_widgets_4_q">Làm thế nào để chọn một ngày trong tiện ích lịch?</string>
     <string name="faq_widgets_4_a">Trong chế độ xem Tháng, nhấn vào một ngày — các cuộc họp của ngày đó hiện bên dưới lưới; các mũi tên đổi tháng. Trên iPhone, tính năng này hoạt động từ iOS 17.</string>
     <string name="faq_widgets_5_q">Vì sao tiện ích không hiển thị chủ đề thư?</string>
-    <string name="faq_widgets_5_a">Nếu ứng dụng đang bật khóa PIN, tiện ích chỉ hiển thị thời gian và bộ đếm — không có chủ đề thư, tên cuộc họp hay nội dung ghi chú.</string>
+    <string name="faq_widgets_5_a">Nếu ứng dụng đang bật khóa PIN, tiện ích chỉ hiển thị thời gian và bộ đếm — không có chủ đề thư, tên cuộc họp hay nội dung ghi chú. Để xem cả khi bật PIN, hãy bật Cài đặt → Bảo mật → Tiêu đề trong tiện ích.</string>
     <string name="faq_exchange_title">Exchange: hộp thư dùng chung và kho lưu trữ</string>
     <string name="faq_exchange_1_q">Làm thế nào để mở hộp thư dùng chung hoặc hộp thư của quản lý?</string>
     <string name="faq_exchange_1_a">Cài đặt → hộp thư Exchange của bạn → Cài đặt nâng cao → Hộp thư dùng chung: chọn người từ sổ địa chỉ rồi nhấn Kiểm tra quyền truy cập và thêm. Nếu bạn chỉ có quyền truy cập lịch, lịch sẽ được thêm.</string>
@@ -4596,4 +4596,6 @@
     <string name="folderLoadingCount">Đang tải email: {count}</string>
     <string name="ioswidget_count_label">Chưa đọc</string>
     <string name="ioswidget_count_desc">Số email chưa đọc; chạm để mở hộp thư đến</string>
+    <string name="pinWidgetTitles">Tiêu đề trong tiện ích</string>
+    <string name="pinWidgetTitlesDesc">Hiện chủ đề thư, tên cuộc họp và ghi chú trên màn hình chính mà không cần PIN</string>
 </resources>

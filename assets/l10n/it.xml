@@ -3330,7 +3330,7 @@
     <string name="faq_widgets_4_q">Come scelgo un giorno nel widget del calendario?</string>
     <string name="faq_widgets_4_a">Nella vista Mese tocca una data: le riunioni di quel giorno compaiono sotto la griglia; le frecce cambiano il mese. Su iPhone funziona da iOS 17.</string>
     <string name="faq_widgets_5_q">Perché il widget non mostra gli oggetti dei messaggi?</string>
-    <string name="faq_widgets_5_a">Se nell\'app è attivo il blocco con PIN, i widget mostrano solo orari e contatori, senza oggetti dei messaggi, titoli delle riunioni o testo delle note.</string>
+    <string name="faq_widgets_5_a">Se nell\'app è attivo il blocco con PIN, i widget mostrano solo orari e contatori, senza oggetti dei messaggi, titoli delle riunioni o testo delle note. Per vederli anche con il PIN, attiva Impostazioni → Sicurezza → Titoli nei widget.</string>
     <string name="faq_exchange_title">Exchange: cassette postali condivise e archivio</string>
     <string name="faq_exchange_1_q">Come apro una cassetta postale condivisa o quella del mio responsabile?</string>
     <string name="faq_exchange_1_a">Impostazioni → la tua cassetta postale Exchange → Impostazioni avanzate → Cassetta postale condivisa: scegli la persona dalla rubrica e tocca Verifica accesso e aggiungi. Se hai accesso solo al calendario, viene aggiunto il calendario.</string>
@@ -4623,4 +4623,6 @@
     <string name="folderLoadingCount">Caricamento email: {count}</string>
     <string name="ioswidget_count_label">Non letti</string>
     <string name="ioswidget_count_desc">Numero di email non lette; tocca per aprire la posta in arrivo</string>
+    <string name="pinWidgetTitles">Titoli nei widget</string>
+    <string name="pinWidgetTitlesDesc">Mostra oggetti, titoli delle riunioni e note nella schermata Home senza PIN</string>
 </resources>

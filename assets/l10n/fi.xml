@@ -3330,7 +3330,7 @@
     <string name="faq_widgets_4_q">Miten valitsen päivän kalenterin widgetissä?</string>
     <string name="faq_widgets_4_a">Kuukausinäkymässä napauta päivämäärää – kyseisen päivän kokoukset näkyvät ruudukon alla, ja nuolilla vaihdetaan kuukautta. iPhonessa tämä toimii iOS 17:stä alkaen.</string>
     <string name="faq_widgets_5_q">Miksi widgetissä ei näy viestien aiheita?</string>
-    <string name="faq_widgets_5_a">Jos sovelluksessa on PIN-lukitus päällä, widgetit näyttävät vain kellonajat ja laskurit – ei viestien aiheita, kokousten otsikoita eikä muistiinpanojen tekstiä.</string>
+    <string name="faq_widgets_5_a">Jos sovelluksessa on PIN-lukitus päällä, widgetit näyttävät vain kellonajat ja laskurit – ei viestien aiheita, kokousten otsikoita eikä muistiinpanojen tekstiä. Jos haluat nähdä ne myös PIN-koodin kanssa, ota käyttöön Asetukset → Tietoturva → Otsikot widgeteissä.</string>
     <string name="faq_exchange_title">Exchange: jaetut postilaatikot ja arkisto</string>
     <string name="faq_exchange_1_q">Miten avaan jaetun postilaatikon tai esimieheni postilaatikon?</string>
     <string name="faq_exchange_1_a">Asetukset → Exchange-postilaatikkosi → Lisäasetukset → Jaettu postilaatikko: valitse henkilö osoitekirjasta ja napauta Tarkista käyttöoikeus ja lisää. Jos sinulla on käyttöoikeus vain kalenteriin, kalenteri lisätään.</string>
@@ -4623,4 +4623,6 @@
     <string name="folderLoadingCount">Ladataan sähköposteja: {count}</string>
     <string name="ioswidget_count_label">Lukemattomat</string>
     <string name="ioswidget_count_desc">Lukemattomien viestien määrä; avaa saapuneet napauttamalla</string>
+    <string name="pinWidgetTitles">Otsikot widgeteissä</string>
+    <string name="pinWidgetTitlesDesc">Näytä viestien aiheet, kokousten otsikot ja muistiinpanot aloitusnäytöllä ilman PIN-koodia</string>
 </resources>

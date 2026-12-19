@@ -183,6 +183,8 @@ const _entries = <_Entry>[
   // ── Безопасность ──
   _Entry('security', 'sectionApp', AppIcons.shield, '/settings/privacy'),
   _Entry('pinLock', 'security', AppIcons.pin, '/settings/privacy'),
+  // Названия в виджетах при PIN-коде (19.12.2026).
+  _Entry('pinWidgetTitles', 'security', AppIcons.widgets, '/settings/privacy', mobileOnly: true),
   _Entry('mailProtection', 'security', AppIcons.phishing, '/settings/mail/safety'),
   _Entry('antiPhishing', 'mailProtection', AppIcons.phishing, '/settings/mail/safety'),
   _Entry('trackerBlocker', 'mailProtection', AppIcons.visibility_off, '/settings/mail/safety'),

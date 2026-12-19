@@ -160,4 +160,11 @@ void main() {
       expect(looksLikeBirthday(t), isFalse, reason: t);
     }
   });
+
+  // 19.12.2026: «Названия в виджетах» при PIN-коде.
+  test('PIN-код: названия скрыты, пока не включено «Названия в виджетах»', () {
+    expect(HomeWidgetService.hideTitles(pinSet: false, showWithPin: false), isFalse);
+    expect(HomeWidgetService.hideTitles(pinSet: true, showWithPin: false), isTrue);
+    expect(HomeWidgetService.hideTitles(pinSet: true, showWithPin: true), isFalse);
+  });
 }

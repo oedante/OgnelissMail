@@ -3330,7 +3330,7 @@
     <string name="faq_widgets_4_q">How do I pick a day in the calendar widget?</string>
     <string name="faq_widgets_4_a">In the Month view tap a date — that day’s meetings appear under the grid; the arrows change the month. On iPhone this works from iOS 17.</string>
     <string name="faq_widgets_5_q">Why does the widget not show message subjects?</string>
-    <string name="faq_widgets_5_a">If a PIN lock is on in the app, widgets show only times and counters — no message subjects, meeting titles or note text.</string>
+    <string name="faq_widgets_5_a">If a PIN lock is on in the app, widgets show only times and counters — no message subjects, meeting titles or note text. To see them with a PIN too, turn on Settings → Security → Titles in widgets.</string>
     <string name="faq_exchange_title">Exchange: shared mailboxes and archive</string>
     <string name="faq_exchange_1_q">How do I open a shared mailbox or my manager’s mailbox?</string>
     <string name="faq_exchange_1_a">Settings → your Exchange mailbox → Advanced settings → Shared mailbox: pick the person from the address book and tap Check access and add. If you only have access to the calendar, the calendar is added.</string>
@@ -4623,4 +4623,6 @@
     <string name="folderLoadingCount">Loading emails: {count}</string>
     <string name="ioswidget_count_label">Unread</string>
     <string name="ioswidget_count_desc">Number of unread emails; tap to open the inbox</string>
+    <string name="pinWidgetTitles">Titles in widgets</string>
+    <string name="pinWidgetTitlesDesc">Show message subjects, meeting titles and notes on the home screen without the PIN</string>
 </resources>

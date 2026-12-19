@@ -3311,7 +3311,7 @@
     <string name="faq_widgets_4_q">カレンダーのウィジェットで日付を選ぶには？</string>
     <string name="faq_widgets_4_a">「月」表示で日付をタップすると、その日の会議がグリッドの下に表示されます。矢印で月を切り替えます。iPhoneではiOS 17以降で利用できます。</string>
     <string name="faq_widgets_5_q">ウィジェットにメールの件名が表示されないのはなぜですか？</string>
-    <string name="faq_widgets_5_a">アプリでPINロックがオンの場合、ウィジェットには時刻と件数のみが表示され、メールの件名、会議のタイトル、メモの内容は表示されません。</string>
+    <string name="faq_widgets_5_a">アプリでPINロックがオンの場合、ウィジェットには時刻と件数のみが表示され、メールの件名、会議のタイトル、メモの内容は表示されません。PINロック中も表示するには、「設定 → セキュリティ → ウィジェットにタイトルを表示」をオンにします。</string>
     <string name="faq_exchange_title">Exchange：共有メールボックスとアーカイブ</string>
     <string name="faq_exchange_1_q">共有メールボックスや上司のメールボックスを開くには？</string>
     <string name="faq_exchange_1_a">設定 → Exchangeのメールボックス → 詳細設定 → 共有メールボックス：アドレス帳から相手を選び、「アクセスを確認して追加」をタップします。カレンダーへのアクセス権しかない場合は、カレンダーのみが追加されます。</string>
@@ -4596,4 +4596,6 @@
     <string name="folderLoadingCount">メールを読み込み中: {count}</string>
     <string name="ioswidget_count_label">未読</string>
     <string name="ioswidget_count_desc">未読メールの数。タップで受信トレイを開きます</string>
+    <string name="pinWidgetTitles">ウィジェットにタイトルを表示</string>
+    <string name="pinWidgetTitlesDesc">PINなしでもホーム画面にメールの件名、会議のタイトル、メモを表示します</string>
 </resources>

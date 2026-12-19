@@ -3324,7 +3324,7 @@
     <string name="faq_widgets_4_q">Hogyan választhatok napot a naptár widgetben?</string>
     <string name="faq_widgets_4_a">Havi nézetben koppintson egy dátumra – az adott nap értekezletei a rács alatt jelennek meg, a nyilak pedig hónapot váltanak. iPhone-on ez az iOS 17-től működik.</string>
     <string name="faq_widgets_5_q">Miért nem látszanak a widgeten az üzenetek tárgyai?</string>
-    <string name="faq_widgets_5_a">Ha az alkalmazásban be van kapcsolva a PIN-zár, a widgetek csak időpontokat és számlálókat mutatnak – nincs üzenettárgy, értekezletcím vagy jegyzetszöveg.</string>
+    <string name="faq_widgets_5_a">Ha az alkalmazásban be van kapcsolva a PIN-zár, a widgetek csak időpontokat és számlálókat mutatnak – nincs üzenettárgy, értekezletcím vagy jegyzetszöveg. Ha PIN-kóddal is látni szeretné őket, kapcsolja be: Beállítások → Biztonság → Címek a widgetekben.</string>
     <string name="faq_exchange_title">Exchange: megosztott postafiókok és archívum</string>
     <string name="faq_exchange_1_q">Hogyan nyithatok meg megosztott postafiókot vagy a vezetőm postafiókját?</string>
     <string name="faq_exchange_1_a">Beállítások → az Exchange-postafiókja → Speciális beállítások → Megosztott postafiók: válassza ki a személyt a címjegyzékből, és koppintson a Hozzáférés ellenőrzése és hozzáadás lehetőségre. Ha csak a naptárhoz van hozzáférése, a naptár kerül hozzáadásra.</string>
@@ -4617,4 +4617,6 @@
     <string name="folderLoadingCount">E-mailek betöltése: {count}</string>
     <string name="ioswidget_count_label">Olvasatlan</string>
     <string name="ioswidget_count_desc">Olvasatlan levelek száma; koppintson a beérkezett levelek megnyitásához</string>
+    <string name="pinWidgetTitles">Címek a widgetekben</string>
+    <string name="pinWidgetTitlesDesc">Üzenettárgyak, értekezletcímek és jegyzetek a kezdőképernyőn PIN nélkül</string>
 </resources>

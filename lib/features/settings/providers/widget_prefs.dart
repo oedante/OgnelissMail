@@ -82,3 +82,27 @@ class WidgetMailFilterNotifier extends Notifier<String> {
 }
 
 final widgetMailFilterProvider = NotifierProvider<WidgetMailFilterNotifier, String>(WidgetMailFilterNotifier.new);
+
+/// Названия в виджетах при PIN-коде (просьба владельца 19.12.2026: «да» на
+/// «Хотите видеть названия событий в виджетах и при включённом PIN-коде?»).
+/// По умолчанию — нет: с PIN-кодом виджеты показывают только время, вид и
+/// счётчики. Включено — темы писем, названия встреч и задач, текст заметок,
+/// как без PIN-кода. PIN-код требует организация — всегда без названий.
+class WidgetTitlesWithPinNotifier extends Notifier<bool> {
+  static const key = 'widget_titles_with_pin';
+
+  @override
+  bool build() => ref.read(sharedPrefsProvider).getBool(key) ?? false;
+
+  Future<void> set(bool v) async {
+    state = v;
+    await ref.read(sharedPrefsProvider).setBool(key, v);
+    await onChanged?.call(ref);
+  }
+
+  /// Пересобрать данные виджетов (задаёт приложение: HomeWidgetService).
+  static Future<void> Function(Ref ref)? onChanged;
+}
+
+final widgetTitlesWithPinProvider =
+    NotifierProvider<WidgetTitlesWithPinNotifier, bool>(WidgetTitlesWithPinNotifier.new);

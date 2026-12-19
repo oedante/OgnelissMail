@@ -12,11 +12,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
+import 'package:ogneliss/features/settings/providers/widget_prefs.dart';
 import 'package:ogneliss/features/settings/screens/appearance_screen.dart';
 import 'package:ogneliss/features/settings/screens/data_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/general_settings_screen.dart';
@@ -202,6 +204,30 @@ void main() {
     expect(find.text(_ru.tr('security')), findsOneWidget);
     expect(find.byKey(const ValueKey('privacy_pin')), findsOneWidget);
     expect(find.byKey(const ValueKey('privacy_mail_protection')), findsOneWidget);
+    await _done(t, db);
+  });
+
+  // 19.12.2026, владелец: «да» на «Хотите видеть названия событий в
+  // виджетах и при включённом PIN-коде?». Переключатель — только с PIN-кодом.
+  testWidgets('«Безопасность»: названия в виджетах — только с PIN-кодом', (t) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    var (prefs, db) = await _setUp(t);
+    await t.pumpWidget(_app(prefs, db, home: const PrivacySettingsScreen()));
+    await _settle(t);
+    expect(find.byKey(const ValueKey('privacy_widget_titles')), findsNothing, reason: 'нет PIN-кода');
+    await _done(t, db);
+
+    FlutterSecureStorage.setMockInitialValues({'app_pin_hash': 'h', 'app_pin_salt': 's', 'app_pin_len': '4'});
+    (prefs, db) = await _setUp(t);
+    await t.pumpWidget(_app(prefs, db, home: const PrivacySettingsScreen()));
+    await _settle(t);
+    final item = find.byKey(const ValueKey('privacy_widget_titles'));
+    expect(item, findsOneWidget);
+    expect(find.text(_ru.tr('pinWidgetTitles')), findsOneWidget);
+    expect(prefs.getBool(WidgetTitlesWithPinNotifier.key), isNull, reason: 'по умолчанию — скрыты');
+    await t.tap(item);
+    await _settle(t);
+    expect(prefs.getBool(WidgetTitlesWithPinNotifier.key), isTrue);
     await _done(t, db);
   });
 

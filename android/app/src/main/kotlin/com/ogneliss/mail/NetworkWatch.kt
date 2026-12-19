@@ -127,9 +127,34 @@ object NetworkWatch {
         return try {
             cm.registerDefaultNetworkCallback(cb)
             callback = cb
-            snapshot()
+            // Сеть по умолчанию — сразу, не ждать первого обратного вызова
+            // (19.12.2026, журнал владельца: после каждого запуска «Сеть: нет
+            // сети», через 0,7 с «другая — Wi-Fi», и через 5 с «соединения
+            // закрыты — другая сеть, связь восстановлена»: только что
+            // открытые соединения рвались, push перезапускался, «Входящие»
+            // проверялись ещё раз). Обратный вызов приходит позже, через
+            // главный поток, а ответ уходил раньше — с пустым состоянием.
+            seed(cm)
+            snapshot().also { lastSent = it }
         } catch (e: Exception) {
             null
+        }
+    }
+
+    /** Текущая сеть по умолчанию — до первого обратного вызова. */
+    private fun seed(cm: ConnectivityManager) {
+        if (net != null) return
+        try {
+            val n = cm.activeNetwork ?: return
+            val caps = cm.getNetworkCapabilities(n) ?: return
+            net = n
+            validated = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            captive = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL)
+            transport = transportOf(caps)
+            addrs = cm.getLinkProperties(n)?.linkAddresses?.mapNotNull { it.address?.hostAddress }?.toSet()
+                ?: emptySet()
+        } catch (e: Exception) {
+            // Нет — состояние придёт с обратным вызовом, как раньше.
         }
     }
 

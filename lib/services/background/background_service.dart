@@ -668,7 +668,11 @@ class BackgroundService {
         try {
           final prefs = _ref.read(sharedPrefsProvider);
           final exits = await PlatformDiagnostics.logStartup(prefs);
-          for (final e in exits) {
+          // В историю — только процесс приложения: процессы WebView
+          // (sandboxed_process) завершаются вместе с ним, и одно смахивание
+          // давало две записи, а сбой — ещё и «завершилось само» (журнал
+          // владельца 19.12.2026). В журнале остаются все.
+          for (final e in exits.where(PlatformDiagnostics.isAppProcess)) {
             await BackgroundJournal.note('процесс завершён',
                 '${PlatformDiagnostics.exitReasonText('${e['reason']}')} [${e['reason']}]',
                 at: DateTime.fromMillisecondsSinceEpoch(e['ts'] as int));

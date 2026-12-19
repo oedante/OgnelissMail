@@ -77,6 +77,7 @@ object GraphicsMode {
     private const val KEY_NIGHT = "app_night_mode" // dark | light | system
     private const val KEY_HCPP_CRASH = "hcpp_crash_at"
     private const val KEY_HCPP_RECHECK = "hcpp_recheck_2721"
+    private const val KEY_HCPP_RECHECK_WINDOW = "hcpp_recheck_window_engine"
     private const val KEY_HCPP_SET_AT = "hcpp_set_at"
 
     /**
@@ -280,16 +281,44 @@ object GraphicsMode {
         list: List<ApplicationExitInfo>,
         edit: android.content.SharedPreferences.Editor,
     ) {
-        if (p.getBoolean(KEY_HCPP_RECHECK, false)) return
-        edit.putBoolean(KEY_HCPP_RECHECK, true)
+        recheckOnce(c, p, list, edit, KEY_HCPP_RECHECK, "было не во встраивании окон") { text ->
+            !isHcppCrash(text)
+        }
+        // Однократно после исправления 19.12.2026: падение при закрытии окна
+        // письма (поток binder, libflutter → vkDestroy…) было от уничтожения
+        // движка окна раньше колбэков SurfaceControl, а не от HCPP как
+        // такового — движок окна теперь живёт после окна
+        // (ComposeActivity.onDestroy). HCPP, который выключило это падение,
+        // включается снова; упадёт ещё раз — выключится сам, как раньше.
+        recheckOnce(c, p, list, edit, KEY_HCPP_RECHECK_WINDOW, "было при закрытии окна письма (исправлено)") { text ->
+            isWindowTeardownCrash(text)
+        }
+    }
+
+    /**
+     * Одна разовая проверка [key]: HCPP выключен падением (не вручную после
+     * него), запись о падении ещё хранится в системе, разобранный упавший
+     * поток подходит под [reenable] — HCPP снова включён.
+     */
+    private fun recheckOnce(
+        c: Context,
+        p: android.content.SharedPreferences,
+        list: List<ApplicationExitInfo>,
+        edit: android.content.SharedPreferences.Editor,
+        key: String,
+        why: String,
+        reenable: (String) -> Boolean,
+    ) {
+        if (p.getBoolean(key, false)) return
+        edit.putBoolean(key, true)
         val at = p.getLong(KEY_HCPP_CRASH, 0L)
         if (at == 0L || p.getBoolean(KEY_HCPP, HCPP_DEFAULT)) return
         if (p.getLong(KEY_HCPP_SET_AT, 0L) > at) return // выключили вручную после сбоя
         val info = list.firstOrNull { it.timestamp == at && it.processName == c.packageName } ?: return
         if (info.reason != ApplicationExitInfo.REASON_CRASH_NATIVE) return
         val sig = BackgroundDiagnostics.crashSignature(info, parsedOnly = true) ?: return
-        if (isHcppCrash((info.description ?: "") + " " + sig)) return
-        Log.i(TAG, "HCPP: падение $at было не во встраивании окон — HCPP снова включён")
+        if (!reenable((info.description ?: "") + " " + sig)) return
+        Log.i(TAG, "HCPP: падение $at $why — HCPP снова включён")
         edit.remove(KEY_HCPP).remove(KEY_HCPP_CRASH)
     }
 
@@ -311,6 +340,18 @@ object GraphicsMode {
             text.contains("ReleaseCallbackThread") ||
             text.contains("BLASTBufferQueue") ||
             (text.contains("gralloc", ignoreCase = true) && text.contains("uirenderer"))
+
+    /**
+     * Падение при закрытии окна письма с HCPP (19.12.2026): упал поток
+     * binder (колбэк SurfaceControl «кадр показан»), в его стеке — libflutter
+     * и освобождение объекта Vulkan (vkDestroyRenderPass и т. п.) после
+     * уничтожения устройства. [text] — описание и признаки упавшего потока
+     * (crashSignature: имя потока, abort, причины, стек).
+     */
+    fun isWindowTeardownCrash(text: String): Boolean =
+        Regex("""(^|\s)binder:""").containsMatchIn(text) &&
+            text.contains("libflutter.so") &&
+            text.contains("vkDestroy")
 
     /** Сообщение движка о падении — путь к исходнику Impeller в строке FATAL. */
     fun isImpellerCrash(trace: String): Boolean = trace.contains("impeller", ignoreCase = true)

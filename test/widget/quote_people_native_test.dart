@@ -16,11 +16,11 @@ import 'package:ogneliss/widgets/common/person_photo.dart';
 const _outlook = '<div class="WordSection1"><p class="MsoNormal">Добрый день!</p>'
     '<p class="MsoNormal">&nbsp;</p>'
     '<div style="border:none;border-top:solid #E1E1E1 1.0pt;padding:3.0pt 0cm 0cm 0cm">'
-    '<p class="MsoNormal"><b>From:</b> Петрякова Ирина Юрьевна &lt;petryakova@yamalspg.ru&gt;<br>'
+    '<p class="MsoNormal"><b>From:</b> Полякова Ирина Юрьевна &lt;polyakova@northlng.example&gt;<br>'
     '<b>Sent:</b> Monday, November 2, 2026 1:42 PM<br>'
-    '<b>To:</b> Хабиров Ренат Фанильевич &lt;r.khabirov@yamalspg.ru&gt;<br>'
-    '<b>Cc:</b> Ермишин Олег Андреевич &lt;o.ermishin@yamalspg.ru&gt;; Мисюра Артем Александрович '
-    '&lt;a.misura@yamalspg.ru&gt;<br><b>Subject:</b> RE: история</p></div>'
+    '<b>To:</b> Гарипов Ренат Фанильевич &lt;r.garipov@northlng.example&gt;<br>'
+    '<b>Cc:</b> Рябинин Олег Андреевич &lt;o.ryabinin@northlng.example&gt;; Мазура Артем Александрович '
+    '&lt;a.mazura@northlng.example&gt;<br><b>Subject:</b> RE: история</p></div>'
     '<p class="MsoNormal">Добрый день, в прошлом году делал Олег.</p></div>';
 
 void main() {
@@ -43,11 +43,11 @@ void main() {
     await t.pump();
     expect(find.byType(QuotePersonChip), findsNWidgets(4));
     expect(find.byType(HeroEmailAvatar), findsNWidgets(4));
-    expect(find.text('Мисюра Артем Александрович'), findsOneWidget);
+    expect(find.text('Мазура Артем Александрович'), findsOneWidget);
     // Строки шапки, которые не люди, — как были.
     expect(find.textContaining('RE: история', findRichText: true), findsOneWidget);
-    await t.tap(find.text('Хабиров Ренат Фанильевич'));
-    expect(links.single, startsWith('ogperson:r.khabirov%40yamalspg.ru'));
+    await t.tap(find.text('Гарипов Ренат Фанильевич'));
+    expect(links.single, startsWith('ogperson:r.garipov%40northlng.example'));
   });
 
   testWidgets('кратко (1.10.5, по умолчанию): «Фамилия И.О.», карточке — полное имя', (t) async {
@@ -63,11 +63,11 @@ void main() {
     ));
     await t.pump();
     expect(find.byType(QuotePersonChip), findsNWidgets(4));
-    expect(find.text('Мисюра А.А.'), findsOneWidget);
-    expect(find.text('Петрякова И.Ю.'), findsOneWidget);
-    expect(find.text('Мисюра Артем Александрович'), findsNothing);
-    expect(find.byTooltip('Мисюра Артем Александрович'), findsOneWidget);
-    await t.tap(find.text('Хабиров Р.Ф.'));
-    expect(QuotePeople.nameOf(links.single), 'Хабиров Ренат Фанильевич');
+    expect(find.text('Мазура А.А.'), findsOneWidget);
+    expect(find.text('Полякова И.Ю.'), findsOneWidget);
+    expect(find.text('Мазура Артем Александрович'), findsNothing);
+    expect(find.byTooltip('Мазура Артем Александрович'), findsOneWidget);
+    await t.tap(find.text('Гарипов Р.Ф.'));
+    expect(QuotePeople.nameOf(links.single), 'Гарипов Ренат Фанильевич');
   });
 }

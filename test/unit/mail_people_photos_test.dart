@@ -11,7 +11,7 @@ MailHtmlDocument _doc() {
       '<p>Ответ</p><div>'
       '<p><b>От:</b> Петров Иван &lt;ivan.petrov@corp.example&gt;</p>'
       '<p><b>Кому:</b> Сидорова Анна &lt;anna@corp.example&gt;; Петров Иван &lt;ivan.petrov@corp.example&gt;</p>'
-      '<p><b>Копия:</b> Хабиров Ренат Фанильевич</p>'
+      '<p><b>Копия:</b> Гарипов Ренат Фанильевич</p>'
       '<p><b>Тема:</b> Смета</p></div>';
   return MailHtmlDocument.build(QuotePeople.enrich(html), allowRemoteImages: false);
 }

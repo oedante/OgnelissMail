@@ -94,7 +94,7 @@ sudo bash ~/set-oauth-env.sh --yandex-only
 - политика 1.9: вход напрямую у служб, сервер входа — только Яндекс на
   Windows и Linux; страница «Серверы и данные»; Mac и TestFlight (это было
   в v3);
-- второй адрес ermishin.oleg@icloud.com рядом с oedante@gmail.com — в
+- второй адрес (iCloud) рядом с основным (Gmail) — в
   контактах, внизу страниц и в документах;
 - раздел «Рабочая почта» на странице Ogneliss Mail (ru, en, de, fr,
   `#corporate`): Exchange, Microsoft 365, IMAP организации, MDM; вход через

@@ -14,16 +14,16 @@ void main() {
     addTearDown(db.close);
     Future<void> add(String id, String? acc, String email, String name) => db.into(db.contacts).insert(
         ContactsCompanion.insert(id: id, email: email, displayName: name, accountId: Value(acc)));
-    await add('1', 'a1', 'colleague@yamalspg.ru', 'Коллега');
-    await add('2', null, 'T.Vasilieva@yamalspg.ru', 'Васильева Тамара Александровна');
+    await add('1', 'a1', 'colleague@northlng.example', 'Коллега');
+    await add('2', null, 'T.Voronova@northlng.example', 'Воронова Тамара Александровна');
     await add('3', null, 'random@example.com', 'Из переписки');
     await add('4', null, 'pinned@example.com', 'Закреплённый');
     await add('5', 'a2', 'other@example.com', 'Другой ящик');
 
     final q = db.select(db.contacts)
       ..where((c) => contactsScopeFilter(c, ['a1'],
-          vipLower: ['t.vasilieva@yamalspg.ru'], pinnedNoAccount: ['4']));
+          vipLower: ['t.voronova@northlng.example'], pinnedNoAccount: ['4']));
     final names = (await q.get()).map((c) => c.displayName).toSet();
-    expect(names, {'Коллега', 'Васильева Тамара Александровна', 'Закреплённый'});
+    expect(names, {'Коллега', 'Воронова Тамара Александровна', 'Закреплённый'});
   });
 }

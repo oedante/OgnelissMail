@@ -113,7 +113,7 @@ openssl s_client -starttls smtp -connect mail.ogneliss.ru:587 -servername mail.o
 | **SMTP** | `mail.ogneliss.ru` | 587 | STARTTLS |
 | SMTP (альт.) | `mail.ogneliss.ru` | 465 | SSL/TLS |
 
-Имя пользователя — полный адрес (`oedante@ogneliss.ru`).
+Имя пользователя — полный адрес (`user@ogneliss.ru`).
 
 ## Обновление сертификата (до 29.01.2027)
 

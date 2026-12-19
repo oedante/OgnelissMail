@@ -10,7 +10,7 @@
 // «Имя Отчество Фамилия». Отчество узнаётся по окончанию (-вич, -вна,
 // -ична, -ич, «оглы», «кызы»), имя — по списку частых имён, фамилия — по
 // окончанию (-ов, -ев, -ин, -ский…). Не ясно, где фамилия, — имя остаётся
-// как в письме: лучше длинно, чем «Олег Е.» вместо «Ермишин О.».
+// как в письме: лучше длинно, чем «Олег Е.» вместо «Рябинин О.».
 // Латиница — только с отчеством («Peredery Sergey Anatolyevich»):
 // «John Smith» сокращать не принято, а порядок слов не угадать.
 
@@ -33,7 +33,7 @@ class PersonName {
       r'(ов|ев|ёв|ин|ын|ова|ева|ёва|ина|ына|ский|цкий|ская|цкая|ской|цкой|ых|их|енко|ук|юк|ян|дзе|швили)$');
 
   /// Частые имена (русские, татарские, башкирские, кавказские) — по ним
-  /// видно, что первое слово не фамилия: «Олег Ермишин», «Марина Зеленина».
+  /// видно, что первое слово не фамилия: «Олег Рябинин», «Марина Зимина».
   static const _given = {
     // мужские
     'александр', 'алексей', 'анатолий', 'андрей', 'антон', 'аркадий', 'арсений', 'артём', 'артем',
@@ -66,7 +66,7 @@ class PersonName {
     if (t.isEmpty || t.contains('@') || RegExp(r'[\d()\[\]<>]').hasMatch(t)) return null;
     final w = t.split(' ');
     if (w.length < 2 || w.length > 4) return null;
-    if (w.skip(1).any(_initial.hasMatch)) return null; // уже «Зибров Д.Н.»
+    if (w.skip(1).any(_initial.hasMatch)) return null; // уже «Зубков Д.Н.»
     final cyr = w.every(_cyr.hasMatch);
     if (!cyr && !w.every(_lat.hasMatch)) return null;
     final patr = cyr ? _patrCyr : _patrLat;
@@ -74,13 +74,13 @@ class PersonName {
     bool isGiven(String s) => cyr && _given.contains(s.toLowerCase());
     bool isSurname(String s) => cyr && _surname.hasMatch(s.toLowerCase());
 
-    // «Мамедов Эльчин Акиф оглы»: отчество — два слова.
+    // «Мусаев Эльчин Акиф оглы»: отчество — два слова.
     if (w.length == 4) {
       if (!_patrTail.contains(w[3].toLowerCase())) return null;
       return _fio(w[0], w[1], w[2]);
     }
     if (w.length == 3) {
-      // «Дмитрий Николаевич Зибров» — имя первым, отчество вторым.
+      // «Дмитрий Николаевич Зубков» — имя первым, отчество вторым.
       if (isPatr(w[1]) && (isGiven(w[0]) || !isPatr(w[2]))) return _fio(w[2], w[0], w[1]);
       if (isPatr(w[2])) return _fio(w[0], w[1], w[2]);
       return null;
@@ -89,8 +89,8 @@ class PersonName {
     if (isPatr(w[1]) && !isSurname(w[0])) return null;
     if (!cyr) return null;
     final g0 = isGiven(w[0]), g1 = isGiven(w[1]);
-    if (g0 && !g1) return _fio(w[1], w[0], null); // «Олег Ермишин»
-    if (g1 && !g0) return _fio(w[0], w[1], null); // «Ганиев Руслан»
+    if (g0 && !g1) return _fio(w[1], w[0], null); // «Олег Рябинин»
+    if (g1 && !g0) return _fio(w[0], w[1], null); // «Гимаев Руслан»
     final s0 = isSurname(w[0]), s1 = isSurname(w[1]);
     if (s0 && !s1) return _fio(w[0], w[1], null);
     if (s1 && !s0) return _fio(w[1], w[0], null);

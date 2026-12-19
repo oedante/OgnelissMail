@@ -4,7 +4,7 @@ import 'package:ogneliss/core/platform/file_opener.dart';
 
 void main() {
   test('имя файла: запрещённые символы заменяются, расширение сохраняется', () {
-    expect(FileOpener.safeName('УВЕДОМЛЕНИЕ Хуснутдинова Ю.Р..pdf'), 'УВЕДОМЛЕНИЕ Хуснутдинова Ю.Р..pdf');
+    expect(FileOpener.safeName('УВЕДОМЛЕНИЕ Хасанова Ю.Р..pdf'), 'УВЕДОМЛЕНИЕ Хасанова Ю.Р..pdf');
     expect(FileOpener.safeName('a/b:c*?.docx'), 'a_b_c__.docx');
     expect(FileOpener.safeName('  .hidden.txt '), 'hidden.txt');
     expect(FileOpener.safeName(''), '');

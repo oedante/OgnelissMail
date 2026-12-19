@@ -8,17 +8,17 @@ import 'package:ogneliss/core/utils/quote_people.dart';
 void main() {
   group('разбор строки', () {
     test('Outlook: «Имя <адрес>; Имя <адрес>»', () {
-      final p = QuotePeople.parse('Москотов Сергей Федорович <sergey.moskotov@yamalspg.ru>; '
-          'Утешев Сергей Русланович <Sergey.Uteshev@yamalspg.ru>');
+      final p = QuotePeople.parse('Мельников Сергей Федорович <sergey.melnikov@northlng.example>; '
+          'Устинов Сергей Русланович <Sergey.Ustinov@northlng.example>');
       expect(p.map((e) => e.toString()), [
-        'Москотов Сергей Федорович <sergey.moskotov@yamalspg.ru>',
-        'Утешев Сергей Русланович <Sergey.Uteshev@yamalspg.ru>',
+        'Мельников Сергей Федорович <sergey.melnikov@northlng.example>',
+        'Устинов Сергей Русланович <Sergey.Ustinov@northlng.example>',
       ]);
     });
 
     test('внутренний адрес Exchange — имя без адреса', () {
-      final p = QuotePeople.parse(' Хабиров Ренат Фанильевич ');
-      expect(p.single.name, 'Хабиров Ренат Фанильевич');
+      final p = QuotePeople.parse(' Гарипов Ренат Фанильевич ');
+      expect(p.single.name, 'Гарипов Ренат Фанильевич');
       expect(p.single.email, isNull);
     });
 
@@ -33,7 +33,7 @@ void main() {
   test('шапка Outlook: От, Кому, Копия — плашками; Отправлено и Тема — как были', () {
     const html = '<div><p><b>От:</b> Rob Kowal (CELA) &lt;rkowal@microsoft.com&gt;<br>'
         '<b>Отправлено:</b> среда, 28 октября 2026 г. 18:00<br>'
-        '<b>Кому:</b> Олег Ермишин &lt;oedante@gmail.com&gt;<br>'
+        '<b>Кому:</b> Олег Рябинин &lt;home.user@gmail.com&gt;<br>'
         '<b>Тема:</b> Re: EAS Client</p></div><p>Hi Oleg</p>';
     final out = QuotePeople.enrich(html);
     expect(RegExp('href="ogperson:').allMatches(out).length, 2);
@@ -49,41 +49,41 @@ void main() {
   });
 
   test('Outlook: значение в соседнем span с переносом внутри; имя без адреса', () {
-    const html = '<p class="MsoNormal"><b><span>From:</span></b><span> Хабиров Ренат Фанильевич <br>'
+    const html = '<p class="MsoNormal"><b><span>From:</span></b><span> Гарипов Ренат Фанильевич <br>'
         '<b>Sent:</b> Thursday, October 29, 2026 8:08 AM<br>'
-        '<b>To:</b> Москотов Сергей &lt;sergey.moskotov@yamalspg.ru&gt;; Утешев Сергей &lt;Sergey.Uteshev@yamalspg.ru&gt;<br>'
-        '<b>Cc:</b> Ермишин Олег Андреевич &lt;o.ermishin@yamalspg.ru&gt;</span></p>';
+        '<b>To:</b> Мельников Сергей &lt;sergey.melnikov@northlng.example&gt;; Устинов Сергей &lt;Sergey.Ustinov@northlng.example&gt;<br>'
+        '<b>Cc:</b> Рябинин Олег Андреевич &lt;o.ryabinin@northlng.example&gt;</span></p>';
     final out = QuotePeople.enrich(html);
     expect(RegExp('href="ogperson:').allMatches(out).length, 4);
     // Без адреса — ссылка без адреса: плашка без карточки.
-    expect(out, contains('<a href="ogperson:?n=%D0%A5%D0%B0%D0%B1%D0%B8%D1%80%D0%BE%D0%B2'));
+    expect(out, contains('<a href="ogperson:?n=%D0%93%D0%B0%D1%80%D0%B8%D0%BF%D0%BE%D0%B2'));
     expect(QuotePeople.fromLink('ogperson:?n=%D0%A5'), isNull);
     expect(QuotePeople.nameOf('ogperson:?n=%D0%A5'), 'Х');
     expect(out, contains('Thursday, October 29, 2026 8:08 AM'));
   });
 
   test('кратко (1.10.5, по умолчанию): «Фамилия И.О.», полное имя — в ссылке и подсказке', () {
-    const html = '<p><b>From:</b> Зибров Дмитрий Николаевич &lt;d.zibrov@example.ru&gt;<br>'
-        '<b>To:</b> Олег Ермишин &lt;o.e@example.ru&gt;; Rob Kowal &lt;rk@example.com&gt;<br>'
-        '<b>Cc:</b> Хабиров Ренат Фанильевич</p>';
+    const html = '<p><b>From:</b> Зубков Дмитрий Николаевич &lt;d.zubkov@example.ru&gt;<br>'
+        '<b>To:</b> Олег Рябинин &lt;o.e@example.ru&gt;; Rob Kowal &lt;rk@example.com&gt;<br>'
+        '<b>Cc:</b> Гарипов Ренат Фанильевич</p>';
     final out = QuotePeople.enrichShort(html);
-    expect(out, contains('>Зибров Д.Н.</a>'));
-    expect(out, contains('title="Зибров Дмитрий Николаевич"'));
-    expect(out, contains('>Ермишин О.</a>'));
-    expect(out, contains('>Хабиров Р.Ф.</a>'));
+    expect(out, contains('>Зубков Д.Н.</a>'));
+    expect(out, contains('title="Зубков Дмитрий Николаевич"'));
+    expect(out, contains('>Рябинин О.</a>'));
+    expect(out, contains('>Гарипов Р.Ф.</a>'));
     // Латиницу без отчества не сокращаем — без подсказки.
     expect(out, contains('<a href="ogperson:rk%40example.com?n=Rob+Kowal" data-i=')); expect(out, contains('">Rob Kowal</a>'));
-    final zibrov = RegExp(r'href="(ogperson:d\.zibrov[^"]+)"').firstMatch(out)!.group(1)!;
-    expect(QuotePeople.nameOf(zibrov.replaceAll('&amp;', '&')), 'Зибров Дмитрий Николаевич');
+    final zubkov = RegExp(r'href="(ogperson:d\.zubkov[^"]+)"').firstMatch(out)!.group(1)!;
+    expect(QuotePeople.nameOf(zubkov.replaceAll('&amp;', '&')), 'Зубков Дмитрий Николаевич');
     // Полностью — как раньше.
-    expect(QuotePeople.enrich(html), contains('>Зибров Дмитрий Николаевич</a>'));
+    expect(QuotePeople.enrich(html), contains('>Зубков Дмитрий Николаевич</a>'));
   });
 
   test('пересылка Gmail: «From:» обычным текстом, адрес ссылкой mailto', () {
     const html = '<div class="gmail_quote">---------- Forwarded message ---------<br>'
         'From: <strong class="gmail_sendername" dir="auto">GitHub</strong> '
         '<span dir="auto">&lt;<a href="mailto:noreply@github.com">noreply@github.com</a>&gt;</span><br>'
-        'Date: Fri, Oct 30, 2026<br>To: &lt;<a href="mailto:oedante@gmail.com">oedante@gmail.com</a>&gt;<br></div>';
+        'Date: Fri, Oct 30, 2026<br>To: &lt;<a href="mailto:home.user@gmail.com">home.user@gmail.com</a>&gt;<br></div>';
     final out = QuotePeople.enrich(html);
     expect(RegExp('href="ogperson:').allMatches(out).length, 2);
     expect(out, contains('ogperson:noreply%40github.com?n=GitHub'));
@@ -142,10 +142,10 @@ void main() {
     });
 
     test('Outlook по-английски: подписи и дата — по-русски, люди — плашками', () {
-      const html = '<div><p class="MsoNormal"><b>From:</b> Ганиев Руслан Рамилевич &lt;r.ganiev@corp.ru&gt;<br>'
+      const html = '<div><p class="MsoNormal"><b>From:</b> Гимаев Руслан Рамилевич &lt;r.gimaev@corp.ru&gt;<br>'
           '<b>Sent:</b> Thursday, October 22, 2026 2:48 PM<br>'
-          '<b>To:</b> Передерий Сергей Анатольевич &lt;s.p@corp.ru&gt;<br>'
-          '<b>Cc:</b> Жаринов Александр Вячеславович &lt;a.z@corp.ru&gt;<br>'
+          '<b>To:</b> Гордий Сергей Анатольевич &lt;s.p@corp.ru&gt;<br>'
+          '<b>Cc:</b> Жуков Александр Вячеславович &lt;a.z@corp.ru&gt;<br>'
           '<b>Subject:</b> SWOT закупки МТР</p></div><p>Сергей Анатольевич, добрый день!</p>';
       final out = sp(QuotePeople.enrich(html, local: ru));
       expect(out, contains('<b>От:</b>'));
@@ -159,10 +159,10 @@ void main() {
     });
 
     test('без плашек людей — подписи и дата всё равно на языке приложения', () {
-      const html = '<p><b>From:</b> Зибров Дмитрий Николаевич &lt;d.z@corp.ru&gt;<br>'
+      const html = '<p><b>From:</b> Зубков Дмитрий Николаевич &lt;d.z@corp.ru&gt;<br>'
           '<b>Sent:</b> Monday, November 2, 2026 5:57 PM<br><b>Subject:</b> RE: Список</p>';
       final out = sp(QuotePeople.enrich(html, people: false, local: ru));
-      expect(out, contains('<b>От:</b> Зибров Дмитрий Николаевич &lt;d.z@corp.ru&gt;'));
+      expect(out, contains('<b>От:</b> Зубков Дмитрий Николаевич &lt;d.z@corp.ru&gt;'));
       expect(out, contains('<b>Отправлено:</b> понедельник, 2 ноября 2026 г. 17:57'));
       expect(out, isNot(contains('ogperson:')));
     });
@@ -172,7 +172,7 @@ void main() {
           'From: <strong class="gmail_sendername" dir="auto">GitHub</strong> '
           '<span dir="auto">&lt;<a href="mailto:noreply@github.com">noreply@github.com</a>&gt;</span><br>'
           'Date: Mon, Nov 2, 2026 at 5:57 PM<br>Subject: Your build<br>'
-          'To: &lt;<a href="mailto:oedante@gmail.com">oedante@gmail.com</a>&gt;<br></div>';
+          'To: &lt;<a href="mailto:home.user@gmail.com">home.user@gmail.com</a>&gt;<br></div>';
       final out = sp(QuotePeople.enrich(html, local: ru));
       expect(out, contains('От: '));
       expect(out, contains('Отправлено: понедельник, 2 ноября 2026 г. 17:57'));
@@ -211,36 +211,36 @@ void main() {
     });
   });
 
-  group('адрес по имени (13.11.2026, «От: Жаринов Александр Вячеславович» без адреса)', () {
+  group('адрес по имени (13.11.2026, «От: Жуков Александр Вячеславович» без адреса)', () {
     // Шапка Outlook из письма владельца: отправитель — без адреса, адресаты — с адресами.
-    const html = '<div><p class="MsoNormal"><b><span>From:</span></b><span> Жаринов Александр Вячеславович<br>'
+    const html = '<div><p class="MsoNormal"><b><span>From:</span></b><span> Жуков Александр Вячеславович<br>'
         '<b>Sent:</b> Thursday, November 12, 2026 6:27 PM<br>'
-        '<b>To:</b> Хабиров Ренат Фанильевич &lt;r.khabirov@corp.example&gt;; '
-        'Ермишин Олег Андреевич &lt;o.ermishin@corp.example&gt;<br>'
+        '<b>To:</b> Гарипов Ренат Фанильевич &lt;r.garipov@corp.example&gt;; '
+        'Рябинин Олег Андреевич &lt;o.ryabinin@corp.example&gt;<br>'
         '<b>Subject:</b> Внутренний документ</span></p></div>';
 
     test('имя без адреса получает адрес участника письма — у плашки будет фото', () {
       final index = QuotePeople.nameIndex([
-        (email: 'Aleksandr.Zharinov@corp.example', name: 'Жаринов Александр Вячеславович'),
-        (email: 'r.khabirov@corp.example', name: 'Хабиров Ренат Фанильевич'),
+        (email: 'Aleksandr.Zhukov@corp.example', name: 'Жуков Александр Вячеславович'),
+        (email: 'r.garipov@corp.example', name: 'Гарипов Ренат Фанильевич'),
       ]);
       final out = QuotePeople.enrich(html, shortNames: true, emailsByName: index);
-      expect(out, contains('ogperson:aleksandr.zharinov%40corp.example?n='));
-      expect(out, contains('ogperson:o.ermishin%40corp.example?n='));
+      expect(out, contains('ogperson:aleksandr.zhukov%40corp.example?n='));
+      expect(out, contains('ogperson:o.ryabinin%40corp.example?n='));
       // Без указателя — как раньше: плашка без адреса.
       expect(QuotePeople.enrich(html, shortNames: true), contains('href="ogperson:?n='));
     });
 
     test('ключи: полное имя, «Фамилия И.О.», два слова в обоих порядках; регистр и «ё» не важны', () {
       final index = QuotePeople.nameIndex([
-        (email: 'a@corp.example', name: 'Жаринов Александр Вячеславович'),
+        (email: 'a@corp.example', name: 'Жуков Александр Вячеславович'),
         (email: 'p@corp.example', name: 'Пётр Орлов'),
       ]);
-      expect(QuotePeople.emailForName('Жаринов А.В.', index), 'a@corp.example');
-      expect(QuotePeople.emailForName('жаринов  александр вячеславович', index), 'a@corp.example');
+      expect(QuotePeople.emailForName('Жуков А.В.', index), 'a@corp.example');
+      expect(QuotePeople.emailForName('жуков  александр вячеславович', index), 'a@corp.example');
       expect(QuotePeople.emailForName('Орлов Петр', index), 'p@corp.example');
       expect(QuotePeople.emailForName('Петр Орлов', index), 'p@corp.example');
-      expect(QuotePeople.emailForName('Жаринов', index), isNull, reason: 'одна фамилия — не ключ');
+      expect(QuotePeople.emailForName('Жуков', index), isNull, reason: 'одна фамилия — не ключ');
       expect(QuotePeople.emailForName('Сидоров И.И.', index), isNull);
     });
 

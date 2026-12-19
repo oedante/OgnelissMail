@@ -19,18 +19,18 @@ const _signature = '<div class="WordSection1"><p class="MsoNormal"><b>Уважа
     'style="width:1435.55pt;border-collapse:collapse"><tr>'
     '<td width="300" valign="top" style="width:225.15pt;padding:0cm 0cm 0cm 0cm">'
     '<p class="MsoNormal"><span style="color:#2F5496">С уважением,</span></p>'
-    '<p class="MsoNormal"><b><span style="color:#2F5496">Алексей Ожгибесов</span></b></p>'
+    '<p class="MsoNormal"><b><span style="color:#2F5496">Алексей Овсянников</span></b></p>'
     '<p class="MsoNormal"><span style="color:#2F5496">Главный специалист,</span></p>'
     '<p class="MsoNormal"><span style="color:#2F5496">Управление по технической поддержке производства</span></p>'
-    '<p class="MsoNormal"><b><span style="color:#2F5496">АО "Ямал СПГ"</span></b></p>'
+    '<p class="MsoNormal"><b><span style="color:#2F5496">АО "Северный СПГ"</span></b></p>'
     '<p class="MsoNormal"><span style="color:#2F5496">e-mail: </span>'
-    '<a href="mailto:Aleksey.Ozhgibesov@yamalspg.ru">Aleksey.Ozhgibesov@yamalspg.ru</a></p></td>'
+    '<a href="mailto:Aleksey.Ovsyannikov@northlng.example">Aleksey.Ovsyannikov@northlng.example</a></p></td>'
     '<td width="1614" valign="top" style="width:1210.4pt;padding:0cm 0cm 0cm 0cm">'
     '<p class="MsoNormal"><span lang="EN-US" style="color:#2F5496">Best regards,</span></p>'
-    '<p class="MsoNormal"><b><span lang="EN-US" style="color:#2F5496">Aleksey Ozhgibesov</span></b></p>'
+    '<p class="MsoNormal"><b><span lang="EN-US" style="color:#2F5496">Aleksey Ovsyannikov</span></b></p>'
     '<p class="MsoNormal"><span lang="EN-US" style="color:#2F5496">Operations Technical Support</span></p>'
     '<p class="MsoNormal"><span lang="EN-US">e-mail: </span>'
-    '<a href="mailto:Aleksey.Ozhgibesov@yamalspg.ru">Aleksey.Ozhgibesov@yamalspg.ru</a></p></td>'
+    '<a href="mailto:Aleksey.Ovsyannikov@northlng.example">Aleksey.Ovsyannikov@northlng.example</a></p></td>'
     '</tr></table></div>';
 
 Future<void> _show(WidgetTester t, String html, {double width = 400}) async {
@@ -110,10 +110,10 @@ void main() {
   testWidgets('подпись Outlook в две колонки: слова левой колонки не рвутся', (t) async {
     await _show(t, _signature);
     for (final text in [
-      'Алексей Ожгибесов',
+      'Алексей Овсянников',
       'Главный специалист,',
       'Управление по технической поддержке производства',
-      'АО "Ямал СПГ"',
+      'АО "Северный СПГ"',
     ]) {
       expect(_brokenWords(t, text), isEmpty, reason: text);
     }

@@ -377,7 +377,7 @@ class EasEngine implements MailEngine {
           _serverCommands = (headers['ms-asprotocolcommands'] ?? '').split(',').where((s) => s.isNotEmpty).toList();
           // Выбираем версию: 16.1 если сервер поддерживает, иначе максимум доступной.
           // Plain-query командная строка — как в проверенном рабочем PowerShell на
-          // cloudmail-sbt и как у Почты iPhone (журналы Exchange). Base64 —
+          // сервере Exchange владельца и как у Почты iPhone (журналы Exchange). Base64 —
           // только по явному cfg.easBase64Override (консоль).
           if (_protocolVersions.contains('16.1')) {
             _protocolVersion = '16.1'; _useBase64 = false;
@@ -763,7 +763,7 @@ class EasEngine implements MailEngine {
   static const _wafPause = Duration(minutes: 15);
 
   /// Адрес отправителя по данным сервера, если адрес ящика в настройках —
-  /// не его (18.11.2026: ящик «…@yamalspd.ru» вместо «…@yamalspg.ru», вход
+  /// не его (18.11.2026: ящик «…@northlnd.example» вместо «…@northlng.example», вход
   /// по логину домена работал, а все 19 писем — SendMail Status 120: Exchange
   /// не отправляет письмо от адреса, которого у ящика нет). Ключ — адрес из
   /// настроек; живёт до перезапуска приложения.

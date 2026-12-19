@@ -8,7 +8,7 @@ void main() {
     test('ответ Outlook: «Согласовано» без подписи и «From: … Sent: …»', () {
       expect(
         NotificationText.preview('Согласовано.\r\n\r\nС уважением,\r\nЗахаров Олег.\r\n'
-            'From: Ермишин Олег Андреевич Sent: Saturday, October 10, 2026 4:42 PM To: …'),
+            'From: Рябинин Олег Андреевич Sent: Saturday, October 10, 2026 4:42 PM To: …'),
         'Согласовано.',
       );
     });

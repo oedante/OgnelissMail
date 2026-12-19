@@ -405,7 +405,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     return (id == null ? null : accounts.where((a) => a.id == id).firstOrNull) ?? ref.read(activeAccountProvider);
   }
 
-  /// «Ермишин Олег» или адрес, если имени нет.
+  /// «Рябинин Олег» или адрес, если имени нет.
   static String _accountTitle(AccountModel a) {
     final n = a.displayName.trim();
     return n.isEmpty || n.toLowerCase() == a.email.toLowerCase() ? a.email : n;

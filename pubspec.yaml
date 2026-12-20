@@ -25,7 +25,8 @@ dependencies:
   # Значки встроенных элементов Flutter в стиле iOS (колёса выбора времени и
   # т. п.): без пакета сборка предупреждала «Expected to find fonts for
   # packages/cupertino_icons/CupertinoIcons», а такой значок был бы квадратом.
-  cupertino_icons: ^1.0.8
+  # 2.x (20.12.2026) — тот же шрифт, пакет переведён на cupertino_ui.
+  cupertino_icons: ^2.0.0
   # Единый движок синхронизации почты (EAS/EWS/IMAP-SMTP/OAuth) — локальный пакет.
   mail_engine:
     path: packages/mail_engine
@@ -42,7 +43,7 @@ dependencies:
   # drift 2.32+ (именно от 2.32) работает на sqlite3 3.x: SQLite собирается/скачивается
   # build-хуком пакета sqlite3, поэтому sqlite3_flutter_libs больше не нужен
   # (с 3.x он пустой, EOL) и удалён из зависимостей.
-  drift: ^2.32.0
+  drift: ^2.36.0
   # Прямой доступ к SQLite нужен для шифрования базы (проверка ключа,
   # перевод старой незашифрованной базы) — см. app_database.dart.
   sqlite3: ^3.4.0
@@ -155,7 +156,7 @@ dependencies:
   system_tray: ^2.0.3
   # Логотипы отправителей BIMI (1.9.x): отрисовка SVG без скриптов и внешних
   # ссылок. MIT; vector_graphics* — BSD-3-Clause (docs/LICENSING.md).
-  flutter_svg: ^2.3.2
+  flutter_svg: ^2.6.0
   desktop_multi_window: ^0.3.1
   # Перетаскивание вложения из письма наружу — в Проводник, Finder, другое
   # приложение (1.15.0, решение владельца 07.11.2026). MIT; ядро на Rust
@@ -205,38 +206,14 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  drift_dev: ^2.32.0
+  drift_dev: ^2.36.0
   build_runner: ^2.5.0
-  flutter_launcher_icons: ^0.14.4
 
   native_toolchain_rust: any
-flutter_launcher_icons:
-  # Все значки (Android, iOS, сайт, магазины) генерирует
-  # tool/branding/make_icon_v6.py build (светлая иконка с 08.11.2026; v5 —
-  # прежняя тёмная) — запускать плагин не нужно, он
-  # перезаписал бы ресурсы. Ниже — прежние настройки для справки. iOS: Xcode-проекта (Assets.xcassets) в репозитории
-  # нет — плагин падал с PathNotFoundException. Включить после
-  # `flutter create --platforms=ios .`
-  android: false
-  ios: false
-  image_path: "assets/icons/app_icon.png"
-  # Иконка (2026-10, ред. 3): строгая плоская — сланцевый фон #46566C, светлый
-  # конверт с клапаном-треугольником, без градиентов (tool/branding/make_icon_v3.py —
-  # он же сгенерировал ресурсы Android; flutter_launcher_icons нужен только для
-  # iOS/web/Windows). Адаптивная иконка Android = сплошной фон + конверт в
-  # безопасной зоне + одноцветный слой для тематических значков Android 13+.
-  adaptive_icon_background: "assets/icons/app_icon_background.png"
-  adaptive_icon_foreground: "assets/icons/app_icon_foreground.png"
-  adaptive_icon_monochrome: "assets/icons/app_icon_monochrome.png"
-  remove_alpha_ios: true
-  min_sdk_android: 21
-  web:
-    generate: false
-    image_path: "assets/icons/app_icon.png"
-  windows:
-    generate: false
-    image_path: "assets/icons/app_icon.png"
-    icon_size: 256
+# Значки приложения (Android, iOS, сайт, магазины, Windows) лежат в
+# репозитории — их делает tool/branding/make_icon_v5.py. flutter_launcher_icons убран
+# 20.12.2026: все его платформы были выключены, а его cli_util 0.4 не давал
+# поставить flutter_svg 2.6 (HANDOFF 4.51).
 
 # Шифрование локальной базы: вместо обычного SQLite build-хук пакета sqlite3
 # подключает SQLite3 Multiple Ciphers (на Android, iOS, Windows, macOS, Linux).

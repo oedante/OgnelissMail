@@ -130,7 +130,6 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /D_SILENCE_EXPERIMENTAL_COROUTINE_DEPREC
 ```powershell
 flutter pub get
 dart run build_runner build
-dart run flutter_launcher_icons
 flutter analyze
 flutter build windows --release --dart-define=OAUTH_PROXY_URL=https://www.ogneliss.ru/oauth --dart-define=OAUTH_PROXY_KEY=<ключ>
 ```

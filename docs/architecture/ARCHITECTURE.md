@@ -107,13 +107,14 @@ Redirect по платформам и регистрация у провайде
 
 ## Сборка и первый запуск
 ```bash
-./scripts/setup.sh            # Linux/macOS: flutter/dart, платформы, pub get, build_runner, иконки
+./scripts/setup.sh            # Linux/macOS: flutter/dart, платформы, pub get, build_runner, трей
 ./scripts/setup.sh --reset-db # пересоздать сгенерированный код БД
 .\scripts\setup.ps1           # Windows
 ```
 Скрипт ставит/проверяет инструменты, создаёт недостающие платформенные папки
-(`flutter create`), тянет зависимости, гоняет `build_runner` (Drift) и
-`flutter_launcher_icons`. Подробности — `scripts/README.md`.
+(`flutter create`), тянет зависимости и гоняет `build_runner` (Drift); значки
+приложения — в репозитории (`tool/branding/make_icon_v5.py`). Подробности —
+`scripts/README.md`.
 
 > Кодоген (`*.g.dart`) в этом репозитории не закоммичен — генерируется локально
 > скриптом. Тестовая БД создаётся на устройстве и мигрируется при запуске.

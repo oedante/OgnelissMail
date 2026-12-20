@@ -61,7 +61,7 @@
 | Группа приложений iOS (виджеты) | `group.com.ogneliss.mail`: `ios/Runner/WidgetBridgePlugin.swift`, `ios/OgnelissWidgets/OgnelissWidgets.swift`, файлы `*.entitlements` приложения и виджетов; на портале Apple — App Group с тем же именем |
 | Учётная запись Android (контакты и календарь в телефоне) | `com.ogneliss.mail.account`: `android/app/src/main/res/xml/account_authenticator.xml`, `sync_calendar.xml`, `sync_contacts.xml` и та же строка в Kotlin (`PhoneAccountServices.kt`); подпись учётной записи в телефоне — `lib/services/device/phone_mirror_service.dart` («Ogneliss — …») |
 | Константа пакета | `lib/core/constants/app_constants.dart` (`packageId`) |
-| Значок приложения | `assets/icons/app_icon.png` → `dart run flutter_launcher_icons` (раздел `flutter_launcher_icons` в `pubspec.yaml`); значок виджетов и уведомлений Android — `android/app/src/main/res/drawable*` |
+| Значок приложения | исходник `assets/branding/app-icon-source.png` → `python3 tool/branding/make_icon_v5.py build` (все размеры: Android, iOS, macOS, Windows, Linux, сайт, магазины); значок виджетов и уведомлений Android — `android/app/src/main/res/drawable*` |
 | Логотип в приложении | `assets/brand/` (экран входа, «О приложении», заставка) |
 | Тексты с названием и контактами | `assets/l10n/<код>.xml` — все языки (поиск по слову «Ogneliss»; адрес поддержки — строки `faq_*`); инструмент — `tool/l10n/l10n.py`; вопросы и ответы — `lib/features/help/faq_content.dart` |
 | Страница после входа | `lib/services/mail/oauth/direct_oauth.dart` (заголовок «Ogneliss Mail») |

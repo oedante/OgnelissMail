@@ -8,7 +8,7 @@
     2. создаёт папку windows\ (если её нет) и правит windows\CMakeLists.txt
        под новые версии MSVC;
     3. пакеты (версии из pubspec.lock — в git и в архиве с 2.7.10; -Upgrade —
-       обновить, не при выпуске) → код БД (build_runner) → иконки;
+       обновить, не при выпуске) → код БД (build_runner);
     4. flutter analyze (отчёт в файл, сборку не останавливает);
     5. flutter build windows (или flutter run -d windows с ключом -Run).
   Весь вывод пишется в build\logs\build_windows_<время>.log — этот файл
@@ -255,10 +255,9 @@ if (-not (Test-Path 'lib\data\database\app_database.g.dart')) {
 }
 Ok 'app_database.g.dart сгенерирован'
 
-if (-not $SkipIcons) {
-  Step 'Иконки приложения'
-  Exec 'flutter_launcher_icons' { dart run flutter_launcher_icons } -Soft | Out-Null
-}
+# Значки приложения — в репозитории (tool/branding): flutter_launcher_icons
+# убран 20.12.2026 (все его платформы были выключены); -SkipIcons оставлен
+# для совместимости и ничего не делает.
 
 # ── 5. Статический анализ ────────────────────────────────────────────────────
 if (-not $SkipAnalyze) {

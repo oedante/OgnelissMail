@@ -52,7 +52,8 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 4. `flutter pub get` — зависимости.
 5. `build_runner` — генерация кода БД (drift). С `--reset-db` сначала удаляет
    сгенерированные `*.g.dart`/`*.drift.dart` и локальную dev-базу.
-6. `flutter_launcher_icons` — иконки приложения из `assets/icons/app_icon.png`.
+6. Значки приложения уже в репозитории (`tool/branding`); готовит `.ico` трея,
+   если его нет.
 7. Создаёт служебные директории.
 
 ## После скрипта

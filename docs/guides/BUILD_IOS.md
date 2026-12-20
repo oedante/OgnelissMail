@@ -19,7 +19,7 @@ xcodebuild -downloadPlatform iOS          # симулятор iOS
 # Homebrew (если нет): https://brew.sh
 brew install cocoapods
 brew install --cask flutter               # или: git clone -b stable https://github.com/flutter/flutter ~/flutter
-flutter --version                         # нужен 3.38 или новее
+flutter --version                         # нужен 3.50 или новее
 flutter doctor                            # раздел Xcode должен быть зелёным
 ```
 

@@ -10,7 +10,7 @@ WebView2 SDK), повторные — 1–3 минуты.
 
 | Что | Зачем | Как проверить |
 |---|---|---|
-| **Flutter SDK 3.38 или новее** (Dart 3.10+) | компилятор и инструменты | `flutter --version` |
+| **Flutter SDK 3.50 или новее** (Dart 3.14+) | компилятор и инструменты | `flutter --version` |
 | **Visual Studio 2022** (Community подходит), нагрузка **«Разработка классических приложений на C++»** | сборка Windows-части | `flutter doctor` → строка Visual Studio ✓ |
 | **Git** | Flutter и пакеты скачиваются через него | `git --version` |
 | **Режим разработчика Windows** | без него Flutter не создаёт ссылки на плагины | `start ms-settings:developers` → включить |
@@ -26,7 +26,7 @@ WebView2 SDK), повторные — 1–3 минуты.
 
 **Flutter**: распакуйте SDK в путь без пробелов и кириллицы (например,
 `C:\src\flutter`) и добавьте `C:\src\flutter\bin` в PATH. Если Flutter уже
-стоит, но старее 3.38: `flutter upgrade`.
+стоит, но старее 3.50: `flutter upgrade`.
 
 **Проверка окружения:**
 ```powershell
@@ -66,8 +66,8 @@ $env:HTTP_PROXY  = $env:HTTPS_PROXY
 
 > **Не выполняйте `flutter pub upgrade --major-versions`.** Эта команда
 > переписывает ограничения версий в `pubspec.yaml` на самые новые — и
-> подтягивает версии пакетов с изменённым API (например, `enough_mail` 2.2,
-> `flutter_local_notifications` 19+), под которые код не написан. Обычный
+> подтягивает версии пакетов с изменённым API (например, `enough_mail` 2.2
+> и новее), под которые код ещё не переписан. Обычный
 > `flutter pub get` (его вызывает скрипт) безопасен.
 
 ---
@@ -90,7 +90,7 @@ build_windows.bat
 ```
 
 Что делает скрипт:
-1. Проверяет Flutter (Dart 3.10+), режим разработчика, NuGet.
+1. Проверяет Flutter (Dart 3.14+), режим разработчика, NuGet.
 2. Создаёт `windows\`, если её нет (`flutter create --platforms=windows`;
    код в `lib\` не перезаписывается).
 3. Дописывает в `windows\CMakeLists.txt` исправление для новых версий MSVC

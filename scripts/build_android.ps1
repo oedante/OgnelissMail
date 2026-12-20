@@ -6,7 +6,7 @@
 .DESCRIPTION
   1. Убирает файлы, удалённые из проекта (остаются после распаковки нового
      архива поверх папки).
-  2. Проверяет Flutter (Dart 3.10+), Rust (rustup), Android SDK и ключ подписи.
+  2. Проверяет Flutter (Dart 3.14+), Rust (rustup), Android SDK и ключ подписи.
   3. Пакеты — версии из pubspec.lock (в git и в архиве с 2.7.10): у всех
      сборок одни версии. -Upgrade — обновить (flutter pub upgrade), только
      отдельным шагом, не при выпуске.
@@ -96,8 +96,8 @@ try {
   $ver = $verJson | ConvertFrom-Json
   Write-Host "Flutter $($ver.frameworkVersion), Dart $($ver.dartSdkVersion)"
   $dart = ($ver.dartSdkVersion -split '[ .-]')
-  if ([int]$dart[0] -lt 3 -or ([int]$dart[0] -eq 3 -and [int]$dart[1] -lt 10)) {
-    Fail 'Нужен Dart 3.10+ (Flutter 3.38+). Выполните: flutter upgrade'
+  if ([int]$dart[0] -lt 3 -or ([int]$dart[0] -eq 3 -and [int]$dart[1] -lt 14)) {
+    Fail 'Нужен Dart 3.14+ (Flutter 3.50+). Выполните: flutter upgrade'
   }
   Ok 'Версия Flutter подходит'
 } catch {

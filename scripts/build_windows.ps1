@@ -4,7 +4,7 @@
 
 .DESCRIPTION
   Делает всё, что нужно перед первой компиляцией, и собирает приложение:
-    1. проверяет Flutter (Dart 3.10+), Visual Studio, режим разработчика, NuGet;
+    1. проверяет Flutter (Dart 3.14+), Visual Studio, режим разработчика, NuGet;
     2. создаёт папку windows\ (если её нет) и правит windows\CMakeLists.txt
        под новые версии MSVC;
     3. пакеты (версии из pubspec.lock — в git и в архиве с 2.7.10; -Upgrade —
@@ -90,8 +90,8 @@ try {
   $ver = $verJson | ConvertFrom-Json
   Write-Host "Flutter $($ver.frameworkVersion), Dart $($ver.dartSdkVersion)"
   $dart = ($ver.dartSdkVersion -split '[ .-]')
-  if ([int]$dart[0] -lt 3 -or ([int]$dart[0] -eq 3 -and [int]$dart[1] -lt 10)) {
-    Fail "Нужен Dart 3.10+ (Flutter 3.38+). Выполните: flutter upgrade"
+  if ([int]$dart[0] -lt 3 -or ([int]$dart[0] -eq 3 -and [int]$dart[1] -lt 14)) {
+    Fail "Нужен Dart 3.14+ (Flutter 3.50+). Выполните: flutter upgrade"
   }
   Ok 'Версия Flutter подходит'
 } catch {

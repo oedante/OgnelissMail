@@ -159,9 +159,8 @@ class SiteIconMemoryStore implements SiteIconStore {
 
 /// Значок сайта домена: поиск и кэш. Ошибок не бросает.
 class SiteIconService {
-  SiteIconService({SiteIconStore? store, http.Client? client, DateTime Function()? now})
+  SiteIconService({SiteIconStore? store, this._client, DateTime Function()? now})
       : _store = store ?? SiteIconFileStore(),
-        _client = client,
         _now = now ?? DateTime.now;
 
   static const found = Duration(days: 30);

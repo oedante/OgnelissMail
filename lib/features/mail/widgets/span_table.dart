@@ -157,9 +157,7 @@ class RenderSpanTable extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, SpanCellParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, SpanCellParentData> {
-  RenderSpanTable({required int rows, required List<double> columnFlex})
-      : _rows = rows,
-        _columnFlex = columnFlex;
+  RenderSpanTable({required this._rows, required this._columnFlex});
 
   int _rows;
   int get rows => _rows;

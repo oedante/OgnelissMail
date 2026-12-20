@@ -4679,4 +4679,5 @@
     <string name="ioswidget_count_desc">Liczba nieprzeczytanych wiadomości; dotknij, aby otworzyć Odebrane</string>
     <string name="pinWidgetTitles">Tytuły w widżetach</string>
     <string name="pinWidgetTitlesDesc">Pokazuj tematy wiadomości, tytuły spotkań i notatki na ekranie głównym bez PIN-u</string>
+    <string name="secureStorageLost">Po aktualizacji aplikacja nie mogła odczytać zapisanych haseł. Zaloguj się ponownie do skrzynek — poczta zostanie pobrana z serwerów.</string>
 </resources>

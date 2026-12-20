@@ -4679,4 +4679,5 @@
     <string name="ioswidget_count_desc">Число непрочитанных писем; нажатие открывает «Входящие»</string>
     <string name="pinWidgetTitles">Названия в виджетах</string>
     <string name="pinWidgetTitlesDesc">Темы писем, названия встреч и заметки видны на рабочем столе без PIN-кода</string>
+    <string name="secureStorageLost">После обновления приложение не смогло прочитать сохранённые пароли. Войдите в ящики заново — письма загрузятся с серверов.</string>
 </resources>

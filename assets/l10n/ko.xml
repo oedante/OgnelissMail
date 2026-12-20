@@ -4598,4 +4598,5 @@
     <string name="ioswidget_count_desc">읽지 않은 이메일 수, 탭하면 받은편지함이 열립니다</string>
     <string name="pinWidgetTitles">위젯에 제목 표시</string>
     <string name="pinWidgetTitlesDesc">PIN 없이도 홈 화면에 메일 제목, 회의 제목, 메모를 표시합니다</string>
+    <string name="secureStorageLost">업데이트 후 앱이 저장된 비밀번호를 읽지 못했습니다. 메일함에 다시 로그인하세요. 메일은 서버에서 다운로드됩니다.</string>
 </resources>

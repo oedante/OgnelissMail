@@ -1,18 +1,65 @@
 // lib/core/security/secure_storage_service.dart
 // Безопасное хранилище через flutter_secure_storage.
 
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../logging/app_logger.dart';
 
 final secureStorageProvider = Provider<SecureStorageService>((ref) => SecureStorageService());
 
 class SecureStorageService {
   final FlutterSecureStorage _storage = const FlutterSecureStorage(
     // encryptedSharedPreferences устарел (Jetpack Security снят с поддержки):
-    // flutter_secure_storage 10 сам переносит данные на свои шифры.
+    // flutter_secure_storage 10 перенёс данные на свои шифры, в 11 старого
+    // хранилища уже нет (см. [checkUpgrade]).
     aOptions: AndroidOptions(),
     iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
   );
+
+  /// Отметка: после обновления пакета хранилища (11, 20.12.2026) часть
+  /// сохранённого на Android не читается или уже стёрта — показать человеку
+  /// при следующем запуске с окном ([takeLostNotice]).
+  static const lostPrefsKey = 'secure_storage_lost_v11';
+
+  /// Проверка при запуске — ДО первого чтения хранилища (flutter_secure_storage
+  /// 11 удалил шифры версий до 10: что не перенеслось версией 10, не
+  /// читается, а первое чтение это стирает). Только Android, только чтение;
+  /// вызывать из основного процесса: состояние «уже стёрто» пакет сообщает
+  /// один раз. Ключ базы лежит здесь же: если он потерян, база откладывается
+  /// в сторону и приложение начинает с пустой (DbEncryption.prepare), ящики
+  /// нужно добавить заново — это критично, человеку сообщаем.
+  static Future<void> checkUpgrade(SharedPreferences prefs) async {
+    if (kIsWeb || !Platform.isAndroid) return;
+    try {
+      final s = await SecureStorageService()._storage.checkUpgradeStatus();
+      await recordUpgradeStatus(prefs, s);
+    } catch (e) {
+      AppLogger.warning('Хранилище паролей: проверка после обновления не удалась: $e');
+    }
+  }
+
+  /// Записать итог проверки: в журнал — всегда, кроме «всё в порядке»;
+  /// при потере данных — отметку для показа.
+  @visibleForTesting
+  static Future<void> recordUpgradeStatus(SharedPreferences prefs, SecureStorageUpgradeStatus s) async {
+    if (s.state == SecureStorageUpgradeState.ok) return;
+    AppLogger.warning('Хранилище паролей после обновления: ${s.state.name}, ${s.reason.name}, '
+        'записей ${s.entryCount}${s.willDiscardOnNextAccess ? ', будут стёрты' : ''}'
+        '${s.details == null ? '' : ' (${s.details})'}');
+    if (s.hasDataLoss) await prefs.setBool(lostPrefsKey, true);
+  }
+
+  /// Нужно ли показать сообщение о потере (и снять отметку).
+  static Future<bool> takeLostNotice(SharedPreferences prefs) async {
+    if (prefs.getBool(lostPrefsKey) != true) return false;
+    await prefs.remove(lostPrefsKey);
+    return true;
+  }
 
   Future<String?> read(String key) => _storage.read(key: key);
   Future<void> write(String key, String value) => _storage.write(key: key, value: value);

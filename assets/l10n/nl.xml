@@ -4625,4 +4625,5 @@
     <string name="ioswidget_count_desc">Aantal ongelezen e-mails; tik om het Postvak IN te openen</string>
     <string name="pinWidgetTitles">Titels in widgets</string>
     <string name="pinWidgetTitlesDesc">Onderwerpen, titels van vergaderingen en notities op het startscherm tonen zonder PIN</string>
+    <string name="secureStorageLost">Na de update kon de app de opgeslagen wachtwoorden niet lezen. Log opnieuw in bij je mailboxen — de e-mail wordt van de servers gedownload.</string>
 </resources>

@@ -4625,4 +4625,5 @@
     <string name="ioswidget_count_desc">Lukemattomien viestien määrä; avaa saapuneet napauttamalla</string>
     <string name="pinWidgetTitles">Otsikot widgeteissä</string>
     <string name="pinWidgetTitlesDesc">Näytä viestien aiheet, kokousten otsikot ja muistiinpanot aloitusnäytöllä ilman PIN-koodia</string>
+    <string name="secureStorageLost">Päivityksen jälkeen sovellus ei pystynyt lukemaan tallennettuja salasanoja. Kirjaudu postilaatikoihin uudelleen – viestit ladataan palvelimilta.</string>
 </resources>

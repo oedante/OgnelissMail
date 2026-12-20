@@ -4598,4 +4598,5 @@
     <string name="ioswidget_count_desc">จำนวนอีเมลที่ยังไม่อ่าน แตะเพื่อเปิดกล่องจดหมายเข้า</string>
     <string name="pinWidgetTitles">ชื่อในวิดเจ็ต</string>
     <string name="pinWidgetTitlesDesc">แสดงหัวเรื่องข้อความ ชื่อการประชุม และโน้ตบนหน้าจอหลักโดยไม่ต้องใส่ PIN</string>
+    <string name="secureStorageLost">หลังการอัปเดต แอปอ่านรหัสผ่านที่บันทึกไว้ไม่ได้ โปรดลงชื่อเข้าใช้กล่องจดหมายอีกครั้ง — อีเมลจะดาวน์โหลดจากเซิร์ฟเวอร์</string>
 </resources>

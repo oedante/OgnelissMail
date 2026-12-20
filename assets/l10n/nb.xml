@@ -4625,4 +4625,5 @@
     <string name="ioswidget_count_desc">Antall uleste e-poster; trykk for å åpne innboksen</string>
     <string name="pinWidgetTitles">Titler i widgeter</string>
     <string name="pinWidgetTitlesDesc">Vis meldingsemner, møtetitler og notater på startskjermen uten PIN</string>
+    <string name="secureStorageLost">Etter oppdateringen kunne ikke appen lese de lagrede passordene. Logg inn på postkassene dine på nytt – e-posten lastes ned fra serverne.</string>
 </resources>

@@ -4625,4 +4625,5 @@
     <string name="ioswidget_count_desc">Número de correos no leídos; toca para abrir la bandeja de entrada</string>
     <string name="pinWidgetTitles">Títulos en widgets</string>
     <string name="pinWidgetTitlesDesc">Mostrar asuntos, títulos de reuniones y notas en la pantalla de inicio sin el PIN</string>
+    <string name="secureStorageLost">Tras la actualización, la aplicación no pudo leer las contraseñas guardadas. Vuelve a iniciar sesión en tus buzones: el correo se descargará de los servidores.</string>
 </resources>

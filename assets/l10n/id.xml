@@ -4598,4 +4598,5 @@
     <string name="ioswidget_count_desc">Jumlah email belum dibaca; ketuk untuk membuka kotak masuk</string>
     <string name="pinWidgetTitles">Judul di widget</string>
     <string name="pinWidgetTitlesDesc">Tampilkan subjek email, judul rapat, dan catatan di layar utama tanpa PIN</string>
+    <string name="secureStorageLost">Setelah pembaruan, aplikasi tidak dapat membaca kata sandi yang tersimpan. Masuk kembali ke kotak surat Anda — email akan diunduh dari server.</string>
 </resources>

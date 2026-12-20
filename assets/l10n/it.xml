@@ -4625,4 +4625,5 @@
     <string name="ioswidget_count_desc">Numero di email non lette; tocca per aprire la posta in arrivo</string>
     <string name="pinWidgetTitles">Titoli nei widget</string>
     <string name="pinWidgetTitlesDesc">Mostra oggetti, titoli delle riunioni e note nella schermata Home senza PIN</string>
+    <string name="secureStorageLost">Dopo l\'aggiornamento l\'app non è riuscita a leggere le password salvate. Accedi di nuovo alle tue caselle di posta: i messaggi verranno scaricati dai server.</string>
 </resources>

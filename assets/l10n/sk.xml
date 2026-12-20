@@ -4658,4 +4658,5 @@
     <string name="ioswidget_count_desc">Počet neprečítaných e-mailov; ťuknutím otvoríte Doručenú poštu</string>
     <string name="pinWidgetTitles">Názvy v miniaplikáciách</string>
     <string name="pinWidgetTitlesDesc">Zobrazovať predmety správ, názvy stretnutí a poznámky na ploche bez PIN</string>
+    <string name="secureStorageLost">Po aktualizácii aplikácia nedokázala prečítať uložené heslá. Prihláste sa znova do schránok — pošta sa stiahne zo serverov.</string>
 </resources>

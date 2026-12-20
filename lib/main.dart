@@ -28,7 +28,7 @@ import 'core/platform/app_shortcuts.dart';
 import 'services/home_widget_service.dart';
 import 'services/calendar/quick_create_service.dart';
 import 'widgets/common/quiet_scaffold_messenger.dart';
-import 'widgets/common/inline_notice.dart' show InlineNoticeLayer;
+import 'widgets/common/inline_notice.dart' show InlineNoticeLayer, showInlineError;
 import 'widgets/navigation/system_strip.dart' show SystemStrip;
 import 'widgets/common/animated_appearance.dart' show uiAnimations;
 import 'services/mail/own_addresses.dart';
@@ -283,6 +283,10 @@ Future<void> main() async {
     // Удержание до карточки письма — 250 мс или системная задержка, если
     // она длиннее (спец. возможности Android, 1.6.46).
     unawaited(HoldTiming.init());
+
+    // Хранилище паролей после обновления пакета до 11 (20.12.2026) — до
+    // первого чтения из него (сертификаты клиента, ключ базы).
+    await SecureStorageService.checkUpgrade(sharedPrefs);
 
     // Certificate pinning (гибкие правила) + глобальный HttpOverrides
     final pinningService = CertificatePinningService(sharedPrefs);
@@ -588,6 +592,16 @@ Future<void> main() async {
         child: const MailApp(),
       ),
     );
+    // Хранилище паролей не пережило обновление (Android, почти невероятно:
+    // по магазинам все прошли через 2.7.22) — сказать, что ящики нужно
+    // добавить заново. После первого кадра: процесс, поднятый без окна
+    // (восстановление push), отметку не снимает.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (await SecureStorageService.takeLostNotice(sharedPrefs)) {
+        final l10n = await AppLocalizations.load(_startLanguage(sharedPrefs));
+        showInlineError(l10n.tr('secureStorageLost'));
+      }
+    });
     // Просьбы окон писем (ответить, переслать, удалить…) — компьютер.
     unawaited(MessageWindowHost.start(globalContainer));
     // Windows: есть ли WebView2 Runtime для сложных писем — до первого

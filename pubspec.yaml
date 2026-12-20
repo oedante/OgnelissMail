@@ -65,7 +65,7 @@ dependencies:
   # (imap_service.startIdle) написан под 2.1.x. Переход на 2.2 — в TECH_DEBT.
   enough_mail: ">=2.1.6 <2.2.0"
   local_auth: ^3.0.2
-  flutter_appauth: ^12.1.0
+  flutter_appauth: ^13.3.0
   crypto: ^3.0.3
   url_launcher: ^6.2.5
   pointycastle: ^4.0.0
@@ -114,9 +114,9 @@ dependencies:
   device_info_plus: ^13.3.0
   package_info_plus: ^10.2.2
   image: ^4.2.0
-  # 5.1 — последняя стабильная; встроенный Kotlin — только в 6.0 (пока alpha,
-  # требует Flutter 3.44 и Dart 3.12). Перейти, когда 6.0 выйдет.
-  flutter_web_auth_2: ^5.1.0
+  # 6.x (20.12.2026): встроенный Kotlin и AGP 9; окно входа на Linux и
+  # Windows — отдельным пакетом, нам не нужно (везде useWebview: false).
+  flutter_web_auth_2: ^6.1.0
   # Встроенный браузер: показ писем (MailHtmlView, JS выключен) и редактор
   # писем HugeRTE (MailEditor, файлы — assets/editor/, лицензия MIT).
   # 6.2 (бета): 6.1.5 не собирается с текущим Flutter (несовпадение

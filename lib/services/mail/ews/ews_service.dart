@@ -1812,6 +1812,7 @@ class EwsService {
     required String bodyHtml,
     String? newSubject,
     bool saveSentCopy = true,
+    bool rethrowErrors = false,
   }) =>
       _smartResponse(account,
           reply: false,
@@ -1822,7 +1823,8 @@ class EwsService {
           bcc: bcc,
           bodyHtml: bodyHtml,
           newSubject: newSubject,
-          saveSentCopy: saveSentCopy);
+          saveSentCopy: saveSentCopy,
+          rethrowErrors: rethrowErrors);
 
   /// Ответ силами сервера (ReplyToItem): исходное письмо с шапкой Outlook
   /// и встроенными картинками добавляет Exchange (1.5.12). Получателей
@@ -1833,6 +1835,7 @@ class EwsService {
     bool all = false,
     required String bodyHtml,
     String? newSubject,
+    bool rethrowErrors = false,
   }) =>
       _smartResponse(account,
           reply: true,
@@ -1840,7 +1843,8 @@ class EwsService {
           referenceItemId: referenceItemId,
           to: const [],
           bodyHtml: bodyHtml,
-          newSubject: newSubject);
+          newSubject: newSubject,
+          rethrowErrors: rethrowErrors);
 
   Future<bool> _smartResponse(
     AccountModel account, {
@@ -1854,6 +1858,9 @@ class EwsService {
     required String bodyHtml,
     String? newSubject,
     bool saveSentCopy = true,
+    /// Сбой связи — исключением, а не false: очередь «Исходящих» повторит
+    /// тот же путь, а не перейдёт на обычную отправку со скачиванием файлов.
+    bool rethrowErrors = false,
   }) async {
     final what = reply ? (all ? 'ReplyAllToItem' : 'ReplyToItem') : 'ForwardItem';
     try {
@@ -1889,6 +1896,7 @@ class EwsService {
       return ok;
     } catch (e, st) {
       AppLogger.error('EWS $what error', e, st);
+      if (rethrowErrors) rethrow;
       return false;
     }
   }

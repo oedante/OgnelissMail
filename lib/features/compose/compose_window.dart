@@ -487,6 +487,9 @@ abstract final class ComposeWindowHost {
                   (accountId: acc, id: id, folderId: f),
                 _ => null,
               },
+              // Ответ или пересылка силами сервера: решение окна, отправка —
+              // «Исходящими» главного окна (без скачивания вложений).
+              server: ServerSend.fromJson(a['server']),
             );
         return {'outboxId': id};
     }
@@ -715,6 +718,7 @@ class WindowSendService extends OfflineSendService {
     bool showInConversation = true,
     ({String accountId, String emailId})? quoteImages,
     ({String accountId, String id, String folderId})? dropDraft,
+    ServerSend? server,
   }) async {
     final r = await MessageWindow.request('composeSendUndo', {
       'accountId': accountId,
@@ -736,6 +740,7 @@ class WindowSendService extends OfflineSendService {
       'mdn': requestReadReceipt,
       if (quoteImages != null) 'quoteImages': {'accountId': quoteImages.accountId, 'emailId': quoteImages.emailId},
       if (dropDraft != null) 'dropDraft': {'accountId': dropDraft.accountId, 'id': dropDraft.id, 'folderId': dropDraft.folderId},
+      if (server != null) 'server': server.toJson(),
     });
     if (r is! Map || r['outboxId'] is! String) throw StateError('главное окно не поставило письмо в очередь');
     return r['outboxId'] as String;

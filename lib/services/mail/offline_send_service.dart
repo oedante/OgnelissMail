@@ -10,7 +10,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show File;
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
+import 'package:flutter/foundation.dart' show ValueNotifier, immutable, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/errors/error_text.dart';
@@ -89,6 +89,68 @@ class OutboxSending {
   final DateTime startedAt;
   const OutboxSending({required this.id, required this.accountId, required this.subject, required this.to, required this.startedAt});
 }
+
+/// Ответ или пересылка силами сервера Exchange (ActiveSync SmartReply /
+/// SmartForward, EWS ReplyToItem / ForwardItem): исходное письмо с его
+/// вложениями и картинками добавляет сервер, телефон ничего не качает и не
+/// загружает заново. Решение принимает редактор — только когда результат
+/// совпадёт с тем, что на экране; отправляет очередь «Исходящих».
+@immutable
+class ServerSend {
+  const ServerSend({
+    required this.reply,
+    required this.itemId,
+    required this.folderId,
+    required this.bodyHtml,
+    this.quoteHeader,
+    this.replyAll = false,
+    this.clientId,
+  });
+
+  /// true — ответ, false — пересылка.
+  final bool reply;
+
+  /// Исходное письмо: id и папка в базе.
+  final String itemId;
+  final String folderId;
+
+  /// Только новый текст, без цитаты: оригинал добавит сервер.
+  final String bodyHtml;
+
+  /// Шапка цитаты для ActiveSync (сервер дописывает оригинал без неё).
+  final String? quoteHeader;
+  final bool replyAll;
+
+  /// ClientId ActiveSync: повтор той же отправки сервер не выполнит дважды.
+  final String? clientId;
+
+  Map<String, dynamic> toJson() => {
+        'kind': reply ? 'reply' : 'forward',
+        'itemId': itemId,
+        'folderId': folderId,
+        'bodyHtml': bodyHtml,
+        'quoteHeader': ?quoteHeader,
+        if (replyAll) 'replyAll': true,
+        'clientId': ?clientId,
+      };
+
+  static ServerSend? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final itemId = raw['itemId'], folderId = raw['folderId'], body = raw['bodyHtml'];
+    if (itemId is! String || folderId is! String || body is! String) return null;
+    return ServerSend(
+      reply: raw['kind'] == 'reply',
+      itemId: itemId,
+      folderId: folderId,
+      bodyHtml: body,
+      quoteHeader: raw['quoteHeader'] as String?,
+      replyAll: raw['replyAll'] == true,
+      clientId: raw['clientId'] as String?,
+    );
+  }
+}
+
+enum _ServerOutcome { sent, fallback, skipped }
 
 class OfflineSendService {
   final Ref _ref;
@@ -538,6 +600,7 @@ class OfflineSendService {
     bool requestReadReceipt = false,
     ({String accountId, String emailId})? quoteImages,
     ({String accountId, String id, String folderId})? dropDraft,
+    ServerSend? server,
   }) async {
     final db = _ref.read(databaseProvider);
     final outboxId = 'undosend_${DateTime.now().millisecondsSinceEpoch}';
@@ -595,6 +658,9 @@ class OfflineSendService {
             'scheduledAt': scheduledAt.toIso8601String(),
             if (requestDeliveryReport) 'dsn': true,
             if (requestReadReceipt) 'mdn': true,
+            // Ответ или пересылка силами Exchange ([ServerSend]); остальное
+            // письмо — запасной путь, если сервер откажет.
+            if (server != null) 'server': server.toJson(),
           }),
           priority: const Value(10),
           createdAt: DateTime.now(),
@@ -841,6 +907,12 @@ class OfflineSendService {
     }
 
     for (final op in ops) {
+      // Запись уже разбирает другой проход этого же изолята (возврат в
+      // приложение и закрытое окно письма запускают очередь почти разом):
+      // раньше оба качали вложения пересылаемого письма, и мегабайтный файл
+      // скачивался дважды (журнал владельца 20.12.2026). Отправить дважды
+      // не давал и прежде захват записи ниже.
+      if (!_preparing.add(op.id)) continue;
       try {
         // Шлюз организации не пропускал запросы из этой сети (18.11.2026):
         // ждём смены сети или конца паузы шлюза — повторы в паузе анти-бот
@@ -883,6 +955,27 @@ class OfflineSendService {
         final bcc = (payload['bcc'] as List?)?.map((m) =>
             EmailAddress(email: m['email'] as String, displayName: m['displayName'] as String?)).toList() ?? [];
         final subject = payload['subject'] as String;
+        final importance = payload['importance'] as String? ?? 'Normal';
+        final sensitivity = payload['sensitivity'] as String? ?? 'Normal';
+
+        // Ответ или пересылка силами сервера (Exchange: SmartReply /
+        // SmartForward, ReplyToItem / ForwardItem): исходное письмо с
+        // вложениями сервер добавит сам — ничего не качаем и не загружаем
+        // заново. С 26.11.2026 этот путь не вызывался вовсе, а из окна
+        // письма (Android) — с 2.5.4: пересылка мегабайтного файла его
+        // скачивала и отправляла обратно (журнал владельца 20.12.2026).
+        final server = ServerSend.fromJson(payload['server']);
+        if (server != null) {
+          final r = await _sendViaServer(db, account, op, payload, server,
+              to: to, cc: cc, bcc: bcc, subject: subject, sensitivity: sensitivity, importance: importance);
+          if (r == _ServerOutcome.skipped) continue;
+          if (r == _ServerOutcome.sent) {
+            sent++;
+            continue;
+          }
+          // Сервер отказал — обычная отправка ниже, запись уже без «server».
+        }
+
         // Картинки цитаты, которых при «Отправить» не было на телефоне
         // (25.11.2026: окно письма закрывается сразу) — докачиваются здесь.
         final bodyHtml = await _embedQuoteImages(payload['quoteImages'], payload['bodyHtml'] as String);
@@ -892,8 +985,6 @@ class OfflineSendService {
               contentType: a['contentType'] as String?,
               bytes: base64Decode(a['base64'] as String),
             ))).toList();
-        final importance = payload['importance'] as String? ?? 'Normal';
-        final sensitivity = payload['sensitivity'] as String? ?? 'Normal';
         final fromMap = payload['from'] as Map<String, dynamic>?;
         final from = fromMap == null
             ? null
@@ -925,15 +1016,7 @@ class OfflineSendService {
         // они могли взять одну запись, и письмо уходило дважды. SQLite
         // сериализует записи между соединениями, поэтому захват работает и
         // между изолятами.
-        final claimed = await (db.update(db.syncQueue)
-              ..where((q) =>
-                  q.id.equals(op.id) &
-                  q.operationType.isIn(const ['send_email', 'send_pending'])))
-            .write(SyncQueueCompanion(
-          operationType: const Value(_inflight),
-          lastAttemptAt: Value(DateTime.now()),
-        ));
-        if (claimed != 1) continue; // уже отправляет другой участник (или отменено)
+        if (!await _claim(db, op.id)) continue; // уже отправляет другой участник (или отменено)
 
         AppLogger.info('Отправка из очереди: начало (queueId=${op.id}, $subject)');
         // Пока письмо уходит — отметка «жив» раз в [inflightBeat]: по ней
@@ -1057,11 +1140,118 @@ class OfflineSendService {
           // try и в catch-блоке недоступна.
           await _notifyNotSent(op.accountId, op.targetId, _subjectOf(op.payloadJson), queueId: op.id);
         }
+      } finally {
+        _preparing.remove(op.id);
       }
     }
 
     if (nextWake != null) _wakeAt(accountId, nextWake!);
     return sent;
+  }
+
+  /// Записи очереди, которые разбирает проход этого изолята (от проверки
+  /// до конца отправки).
+  final Set<int> _preparing = {};
+
+  /// Захват записи: отправляет только тот, кто атомарно перевёл её в
+  /// «отправляется».
+  Future<bool> _claim(AppDatabase db, int id) async =>
+      await (db.update(db.syncQueue)
+            ..where((q) => q.id.equals(id) & q.operationType.isIn(const ['send_email', 'send_pending'])))
+          .write(SyncQueueCompanion(
+        operationType: const Value(_inflight),
+        lastAttemptAt: Value(DateTime.now()),
+      )) ==
+      1;
+
+  /// Ответ или пересылка силами сервера ([ServerSend]).
+  ///  · sent — письмо ушло, запись очереди и строка «Исходящих» убраны;
+  ///  · fallback — сервер так не может или отказал: запись переписана без
+  ///    «server», письмо уходит обычной отправкой (с цитатой и файлами);
+  ///  · skipped — запись взял другой участник.
+  /// Временный сбой (сеть, таймаут, 5xx, шлюз) — исключение: запись остаётся
+  /// в очереди и повторяется тем же путём, без скачивания вложений. Повтор
+  /// ActiveSync безопасен — тот же ClientId сервер опознает (Status 118).
+  Future<_ServerOutcome> _sendViaServer(
+    AppDatabase db,
+    AccountModel account,
+    SyncQueueData op,
+    Map<String, dynamic> payload,
+    ServerSend server, {
+    required List<EmailAddress> to,
+    required List<EmailAddress> cc,
+    required List<EmailAddress> bcc,
+    required String subject,
+    required String sensitivity,
+    required String importance,
+  }) async {
+    if (!await _claim(db, op.id)) return _ServerOutcome.skipped;
+    AppLogger.info('Отправка из очереди: начало, ${server.reply ? 'ответ' : 'пересылка'} силами сервера '
+        '(queueId=${op.id}, $subject)');
+    final engine = _ref.read(mailEngineServiceProvider);
+    _sendingHere.add(op.id);
+    final beat = Timer.periodic(inflightBeat, (_) => _touchInflight(db, op.id));
+    var ok = false;
+    String? refused;
+    try {
+      ok = server.reply
+          ? await engine.replyOnServer(account,
+              itemId: server.itemId,
+              folderId: server.folderId,
+              to: to,
+              cc: cc,
+              subject: subject,
+              bodyHtml: server.bodyHtml,
+              clientId: server.clientId,
+              sensitivity: sensitivity,
+              importance: importance,
+              replyAll: server.replyAll,
+              easQuoteHeader: server.quoteHeader,
+              rethrowErrors: true)
+          : await engine.forwardOnServer(account,
+              itemId: server.itemId,
+              folderId: server.folderId,
+              to: to,
+              cc: cc,
+              bcc: bcc,
+              subject: subject,
+              bodyHtml: server.bodyHtml,
+              clientId: server.clientId,
+              sensitivity: sensitivity,
+              importance: importance,
+              easQuoteHeader: server.quoteHeader,
+              rethrowErrors: true);
+    } catch (e) {
+      if (e is me.GatewayBlocked || _isUncertainTimeout(e) || _isTransientError('$e')) rethrow;
+      refused = '$e';
+    } finally {
+      beat.cancel();
+      _sendingHere.remove(op.id);
+    }
+    if (!ok) {
+      payload.remove('server');
+      await (db.update(db.syncQueue)..where((q) => q.id.equals(op.id) & q.operationType.equals(_inflight)))
+          .write(SyncQueueCompanion(operationType: const Value('send_email'), payloadJson: Value(jsonEncode(payload))));
+      AppLogger.warning('Сервер не выполнил ${server.reply ? 'ответ' : 'пересылку'}'
+          '${refused == null ? '' : ' ($refused)'} — письмо уходит обычной отправкой (queueId=${op.id})');
+      return _ServerOutcome.fallback;
+    }
+    await (db.delete(db.syncQueue)..where((q) => q.id.equals(op.id))).go();
+    await (db.delete(db.emails)..where((e) => e.id.equals(op.targetId))).go();
+    AppLogger.info(server.reply
+        ? 'Ответ собран сервером: исходное письмо не скачивалось ($subject)'
+        : 'Пересылка выполнена сервером: вложения не скачивались ($subject)');
+    await _dropSentDraft(payload['dropDraft']);
+    unawaited(_showSentInConversation(account,
+        to: to,
+        cc: cc,
+        subject: subject,
+        html: payload['bodyHtml'] as String? ?? server.bodyHtml,
+        inReplyTo: payload['inReplyTo'] as String?,
+        hasAttachments: (payload['attachments'] as List?)?.isNotEmpty == true ||
+            (payload['remoteAttachments'] as List?)?.isNotEmpty == true));
+    _afterSent(account);
+    return _ServerOutcome.sent;
   }
 
   static const _inflight = 'send_inflight';

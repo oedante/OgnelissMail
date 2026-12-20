@@ -3498,6 +3498,52 @@ class MailEngineService {
   /// на найденном письме донести до сервера (см. applyFlagsToSearchHit).
   final Map<String, String> _searchHitFolders = {};
 
+  /// Тема, отправитель и дата писем серверного поиска ActiveSync (ключ — как
+  /// у [_searchHitFolders]): по ним письмо находится в своей папке командой
+  /// Find — для перемещения и удаления найденного письма.
+  final Map<String, ({String subject, String fromEmail, DateTime receivedAt})> _searchHitMeta = {};
+
+  /// Найденное серверным поиском письмо — в его папке: ServerId и папка
+  /// (Find по теме, отправителю и дате). null — папка неизвестна (поиск был
+  /// до перезапуска), Find не поддерживается или письма там нет.
+  Future<me.EasFindHit?> _findSearchHit(
+    AccountModel account,
+    me.EasEngine eas,
+    String emailId, {
+    String? subject,
+    String? fromEmail,
+    DateTime? receivedAt,
+  }) async {
+    final key = '${account.id}|$emailId';
+    final folder = _searchHitFolders[key];
+    final meta = _searchHitMeta[key];
+    final subj = subject ?? meta?.subject;
+    final from = fromEmail ?? meta?.fromEmail ?? '';
+    final at = receivedAt ?? meta?.receivedAt;
+    if (folder == null || subj == null) return null;
+    final query = subj.trim().isNotEmpty ? subj.trim() : from;
+    if (query.isEmpty) return null;
+    final hits = await eas.findInFolder(folder, query.length > 120 ? query.substring(0, 120) : query);
+    if (hits == null || hits.isEmpty) return null;
+    return pickSearchHit(hits, subject: subj, fromEmail: from, receivedAt: at);
+  }
+
+  /// Из ответа Find — то самое письмо: та же тема, тот же отправитель, дата
+  /// в пределах двух минут.
+  @visibleForTesting
+  static me.EasFindHit? pickSearchHit(List<me.EasFindHit> hits,
+      {required String subject, String fromEmail = '', DateTime? receivedAt}) {
+    String norm(String v) => v.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    for (final h in hits) {
+      if (norm(h.subject ?? '') != norm(subject)) continue;
+      if (fromEmail.isNotEmpty && !(h.from ?? '').toLowerCase().contains(fromEmail.toLowerCase())) continue;
+      final d = DateTime.tryParse(h.dateReceived ?? '');
+      if (receivedAt != null && d != null && d.difference(receivedAt).abs() > const Duration(minutes: 2)) continue;
+      return h;
+    }
+    return null;
+  }
+
   /// Прочитано/флаг для письма из серверного поиска ActiveSync. У такого
   /// письма есть только LongId, а команда Sync меняет письмо по ServerId
   /// папки. ServerId находим командой Find (ActiveSync 16.1) в папке письма
@@ -3511,24 +3557,11 @@ class MailEngineService {
     bool? read,
     bool? flagged,
   }) async {
-    final folder = _searchHitFolders['${account.id}|$emailId'];
-    if (folder == null || !account.usesEas) return false;
+    if (_searchHitFolders['${account.id}|$emailId'] == null || !account.usesEas) return false;
     final eas = await _easEngine(account);
     if (eas == null) return false;
-    String norm(String v) => v.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-    final query = subject.trim().isNotEmpty ? subject.trim() : fromEmail;
-    final hits = await eas.findInFolder(folder, query.length > 120 ? query.substring(0, 120) : query);
-    if (hits == null || hits.isEmpty) return false;
-    me.EasFindHit? match;
-    for (final h in hits) {
-      if (norm(h.subject ?? '') != norm(subject)) continue;
-      final from = (h.from ?? '').toLowerCase();
-      if (fromEmail.isNotEmpty && !from.contains(fromEmail.toLowerCase())) continue;
-      final d = DateTime.tryParse(h.dateReceived ?? '');
-      if (d != null && d.difference(receivedAt).abs() > const Duration(minutes: 2)) continue;
-      match = h;
-      break;
-    }
+    final match = await _findSearchHit(account, eas, emailId,
+        subject: subject, fromEmail: fromEmail, receivedAt: receivedAt);
     if (match == null) {
       AppLogger.info('Поиск: письмо «$subject» не найдено командой Find — изменение только на телефоне');
       return false;
@@ -3573,6 +3606,12 @@ class MailEngineService {
       name = m.group(1)!.trim().replaceAll('"', '');
       email = m.group(2)!.trim();
     }
+    final receivedAt = DateTime.tryParse(h.dateReceived ?? '') ?? DateTime.now();
+    if (col != null && col.isNotEmpty) {
+      if (_searchHitMeta.length > 2000) _searchHitMeta.clear();
+      _searchHitMeta['${account.id}|eas_${h.serverId}'] =
+          (subject: h.subject ?? '', fromEmail: email, receivedAt: receivedAt);
+    }
     return EmailModel(
       // Найденное письмо открывается по LongId (ItemOperations), а не по
       // ServerId папки: раньше оно не открывалось — в базе его не было,
@@ -3583,7 +3622,7 @@ class MailEngineService {
       from: EmailAddress(email: email, displayName: name?.isNotEmpty == true ? name : null),
       to: const [],
       subject: h.subject ?? '',
-      receivedAt: DateTime.tryParse(h.dateReceived ?? '') ?? DateTime.now(),
+      receivedAt: receivedAt,
       bodyPreview: h.preview,
     );
   }
@@ -3601,7 +3640,9 @@ class MailEngineService {
 
   /// Переслать письмо силами сервера: оригинальные вложения не скачиваются на
   /// устройство и не отправляются обратно. Возвращает false, если протокол так
-  /// не умеет — тогда вызывающий собирает письмо сам.
+  /// не умеет или сервер отказал — тогда вызывающий собирает письмо сам.
+  /// [rethrowErrors] — сбой (связь, таймаут, ответ сервера с ошибкой)
+  /// исключением: очередь «Исходящих» сама решает, повторить ли тот же путь.
   Future<bool> forwardOnServer(
     AccountModel account, {
     required String itemId,
@@ -3609,14 +3650,17 @@ class MailEngineService {
     required String folderId,
     required List<EmailAddress> to,
     List<EmailAddress> cc = const [],
+    List<EmailAddress> bcc = const [],
     required String subject,
     required String bodyHtml,
     String? clientId,
     /// Пометка Outlook и гриф в MIME («Confidential|dsp|no-forward»).
     String sensitivity = 'Normal',
+    String importance = 'Normal',
     /// Шапка цитаты («От / Отправлено / Кому / Тема» под линией) — для
     /// ActiveSync: SmartForward дописывает исходное письмо без неё.
     String? easQuoteHeader,
+    bool rethrowErrors = false,
   }) async {
     if (_ewsPrimary(account)) {
       // ForwardItem EWS не принимает своих заголовков письма: с грифом в
@@ -3628,8 +3672,10 @@ class MailEngineService {
         referenceChangeKey: changeKey,
         to: to,
         cc: cc,
+        bcc: bcc,
         bodyHtml: bodyHtml,
         newSubject: subject,
+        rethrowErrors: rethrowErrors,
       );
     }
     // Подписанное/зашифрованное письмо сервер дополнить не может.
@@ -3643,23 +3689,40 @@ class MailEngineService {
         await eas.smartForward(
           folderId: _serverId(folderId),
           itemId: _serverId(itemId),
-          message: me.OutgoingMessage(
-            to: [for (final a in to) me.MailAddress(a.email, a.displayName)],
-            cc: [for (final a in cc) me.MailAddress(a.email, a.displayName)],
-            subject: subject,
-            bodyHtml: withEasQuoteHeader(bodyHtml, easQuoteHeader),
-            sensitivity: sensitivity,
-            clientId: clientId,
-          ),
+          message: _serverMessage(to, cc, bcc, subject, withEasQuoteHeader(bodyHtml, easQuoteHeader),
+              sensitivity: sensitivity, importance: importance, clientId: clientId),
         );
         return true;
       } catch (e) {
         AppLogger.warning('EAS SmartForward ${account.email}: $e');
+        if (rethrowErrors) rethrow;
         return false;
       }
     }
     return false;
   }
+
+  /// Письмо для SmartReply / SmartForward: только новый текст и адресаты.
+  static me.OutgoingMessage _serverMessage(
+    List<EmailAddress> to,
+    List<EmailAddress> cc,
+    List<EmailAddress> bcc,
+    String subject,
+    String bodyHtml, {
+    required String sensitivity,
+    required String importance,
+    String? clientId,
+  }) =>
+      me.OutgoingMessage(
+        to: [for (final a in to) me.MailAddress(a.email, a.displayName)],
+        cc: [for (final a in cc) me.MailAddress(a.email, a.displayName)],
+        bcc: [for (final a in bcc) me.MailAddress(a.email, a.displayName)],
+        subject: subject,
+        bodyHtml: bodyHtml,
+        sensitivity: sensitivity,
+        importance: importance,
+        clientId: clientId,
+      );
 
   /// Пауза цикла push до срока [until] — короткими шагами, чтобы остановка
   /// ([stopped]) не ждала её окончания. Срок — по часам ([now]), а не по
@@ -3703,6 +3766,9 @@ class MailEngineService {
     /// подписью (замечание владельца 27.10.2026). EWS (ReplyToItem) шапку
     /// добавляет сам.
     String? easQuoteHeader,
+    String importance = 'Normal',
+    /// Как у [forwardOnServer]: сбой — исключением.
+    bool rethrowErrors = false,
   }) async {
     if (MailLabel.decode(sensitivity).smime) return false;
     if (_ewsPrimary(account)) {
@@ -3715,6 +3781,7 @@ class MailEngineService {
         all: replyAll,
         bodyHtml: bodyHtml,
         newSubject: subject,
+        rethrowErrors: rethrowErrors,
       );
     }
     if (!account.usesEas) return false;
@@ -3724,18 +3791,13 @@ class MailEngineService {
       await eas.smartReply(
         folderId: _serverId(folderId),
         itemId: _serverId(itemId),
-        message: me.OutgoingMessage(
-          to: [for (final a in to) me.MailAddress(a.email, a.displayName)],
-          cc: [for (final a in cc) me.MailAddress(a.email, a.displayName)],
-          subject: subject,
-          bodyHtml: withEasQuoteHeader(bodyHtml, easQuoteHeader),
-          sensitivity: sensitivity,
-          clientId: clientId,
-        ),
+        message: _serverMessage(to, cc, const [], subject, withEasQuoteHeader(bodyHtml, easQuoteHeader),
+            sensitivity: sensitivity, importance: importance, clientId: clientId),
       );
       return true;
     } catch (e) {
       AppLogger.warning('EAS SmartReply ${account.email}: $e');
+      if (rethrowErrors) rethrow;
       return false;
     }
   }
@@ -4528,12 +4590,42 @@ class MailEngineService {
   });
 
   Future<void> moveMessage(AccountModel account,
-      {required String fromFolderId, required String serverId, required String toFolderId}) => _serial(account.id, () async {
+      {required String fromFolderId, required String serverId, required String toFolderId}) async {
+    // Письмо из серверного поиска ActiveSync: у него LongId, а MoveItems
+    // требует ServerId его папки. Раньше перенос уходил с папкой «поиск»,
+    // сервер отвечал Status=5, и удаление повторялось при каждом проходе
+    // очереди (журнал владельца 20.12.2026).
+    if (fromFolderId == me.EasEngine.searchFolderId && account.usesEas) {
+      final hit = await _searchHitOnServer(account, serverId);
+      if (hit == null) return;
+      return _moveMessage(account,
+          fromFolderId: hit.collectionId, serverId: hit.serverId, toFolderId: toFolderId, localId: serverId);
+    }
+    return _moveMessage(account, fromFolderId: fromFolderId, serverId: serverId, toFolderId: toFolderId);
+  }
+
+  /// Письмо серверного поиска в его папке, для перемещения и удаления. null —
+  /// не нашли: изменение остаётся на телефоне, а не повторяется очередью
+  /// без конца.
+  Future<me.EasFindHit?> _searchHitOnServer(AccountModel account, String emailId) async {
+    final eas = await _easEngine(account);
+    final hit = eas == null ? null : await _findSearchHit(account, eas, emailId);
+    if (hit == null) {
+      AppLogger.info('Поиск: найденное письмо не нашлось в его папке на сервере — изменение только на телефоне');
+    }
+    return hit;
+  }
+
+  Future<void> _moveMessage(AccountModel account,
+      {required String fromFolderId, required String serverId, required String toFolderId, String? localId}) =>
+      _serial(account.id, () async {
     final engine = await _requireEngine(account);
     await engine.move(
       me.MessageRef(id: serverId, folderId: fromFolderId, serverId: serverId),
       toFolderId,
     );
+    // Строка в базе — под своим id (у письма из поиска это не ServerId).
+    final rowId = localId ?? serverId;
     // EAS выдаёт перемещённому письму НОВЫЙ ServerId. Если оставить старый,
     // синхронизация папки назначения пришлёт письмо под новым id — и в списке
     // окажутся два одинаковых письма, а действия над старым будут падать.
@@ -4543,12 +4635,12 @@ class MailEngineService {
       if (dst != null && dst.isNotEmpty && dst != serverId && db != null) {
         try {
           await (db.update(db.emails)
-                ..where((e) => e.id.equals(serverId) & e.accountId.equals(account.id)))
+                ..where((e) => e.id.equals(rowId) & e.accountId.equals(account.id)))
               .write(EmailsCompanion(id: Value(dst), folderId: Value(toFolderId)));
           // Поисковый индекс ключуется id письма — переносим запись, иначе
           // поиск находил бы письмо по старому id (и не открывал его).
           try {
-            await db.removeEmailFts(serverId, accountId: account.id);
+            await db.removeEmailFts(rowId, accountId: account.id);
             final row = await db.getEmailById(dst, accountId: account.id);
             if (row != null) {
               await db.indexEmailFts(
@@ -4563,7 +4655,7 @@ class MailEngineService {
         } catch (_) {
           // Строка с новым id уже пришла синком — старая просто лишняя.
           await (db.delete(db.emails)
-                ..where((e) => e.id.equals(serverId) & e.accountId.equals(account.id)))
+                ..where((e) => e.id.equals(rowId) & e.accountId.equals(account.id)))
               .go();
         }
       }
@@ -4571,6 +4663,17 @@ class MailEngineService {
   });
 
   Future<void> deleteMessage(AccountModel account,
+      {required String folderId, required String serverId, bool hard = false}) async {
+    // Письмо из серверного поиска — по ServerId его папки ([moveMessage]).
+    if (folderId == me.EasEngine.searchFolderId && account.usesEas) {
+      final hit = await _searchHitOnServer(account, serverId);
+      if (hit == null) return;
+      return _deleteMessage(account, folderId: hit.collectionId, serverId: hit.serverId, hard: hard);
+    }
+    return _deleteMessage(account, folderId: folderId, serverId: serverId, hard: hard);
+  }
+
+  Future<void> _deleteMessage(AccountModel account,
       {required String folderId, required String serverId, bool hard = false}) => _serial(account.id, () async {
     final engine = await _requireEngine(account);
     _seedKey(account, engine, folderId);

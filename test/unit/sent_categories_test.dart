@@ -20,14 +20,14 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final now = DateTime.now();
     await SentCategories.addPending(
-        accountId: 'a1', subject: 'Статусы  договоров', firstTo: 'Ganiev@corp.example', categories: ['Работа', ' ']);
+        accountId: 'a1', subject: 'Статусы  договоров', firstTo: 'Gimaev@corp.example', categories: ['Работа', ' ']);
     final found = await SentCategories.matchSent('a1', [
-      _sent('s0', 'Другое письмо', 'ganiev@corp.example', now),
-      _sent('s1', 'статусы договоров', 'ganiev@corp.example', now),
+      _sent('s0', 'Другое письмо', 'gimaev@corp.example', now),
+      _sent('s1', 'статусы договоров', 'gimaev@corp.example', now),
     ]);
     expect(found.map((f) => f.email.id), ['s1']);
     expect(found.single.categories, ['Работа']);
-    expect(await SentCategories.matchSent('a1', [_sent('s2', 'Статусы договоров', 'ganiev@corp.example', now)]),
+    expect(await SentCategories.matchSent('a1', [_sent('s2', 'Статусы договоров', 'gimaev@corp.example', now)]),
         isEmpty, reason: 'уже применено');
   });
 

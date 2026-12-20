@@ -27,7 +27,7 @@ class FileOpener {
 
   /// [name] — имя файла, как в письме. Вложение хранится в кэше под
   /// служебным именем (хеш), и внешнее приложение показывало его
-  /// («acf2592652c4…pdf» вместо «УВЕДОМЛЕНИЕ Хуснутдинова….pdf», 13.10.2026):
+  /// («acf2592652c4…pdf» вместо «УВЕДОМЛЕНИЕ Хасанова….pdf», 13.10.2026):
   /// перед открытием делается копия с настоящим именем.
   static Future<OpenFileOutcome> open(String path, {String? mime, String? name}) async {
     if (ManagedPolicy.deny(ManagedRule.openIn)) return OpenFileOutcome.blocked;

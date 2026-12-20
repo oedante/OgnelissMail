@@ -18,8 +18,8 @@ void main() {
     expect(initialOf('  иван'), 'И');
     expect(initialOf(''), '?');
     // Адрес в апострофах (Outlook), кавычки, скобки — буква, а не знак.
-    expect(initialOf("'aho@engicom.ru'"), 'A');
-    expect(initialOf("'Clinic-Yamal@sogaz.ru'"), 'C');
+    expect(initialOf("'aho@firm.example'"), 'A');
+    expect(initialOf("'Clinic-North@insurer.example'"), 'C');
     expect(initialOf('"Иванов Иван"'), 'И');
     expect(initialOf('«Ромашка», ООО'), 'Р');
     expect(initialOf('<ivan@example.com>'), 'I');

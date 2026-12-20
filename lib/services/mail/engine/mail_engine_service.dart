@@ -4571,11 +4571,12 @@ class MailEngineService {
   });
 
   Future<void> deleteMessage(AccountModel account,
-      {required String folderId, required String serverId}) => _serial(account.id, () async {
+      {required String folderId, required String serverId, bool hard = false}) => _serial(account.id, () async {
     final engine = await _requireEngine(account);
     _seedKey(account, engine, folderId);
     await engine.delete(
       me.MessageRef(id: serverId, folderId: folderId, serverId: serverId),
+      hard: hard,
     );
     await _persistKey(account, engine, folderId);
   });

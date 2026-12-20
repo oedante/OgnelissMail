@@ -52,16 +52,16 @@ void main() {
           id: 'a1',
           type: type,
           email: email,
-          displayName: 'Клинов',
+          displayName: 'Козлов',
           username: email,
           createdAt: DateTime(2026),
         );
 
     test('рабочий ящик: личная почта и чужие домены — внешние, поддомены своего — нет', () {
-      final work = acc(AccountType.exchange, 'a.klinov@yamalspg.ru');
+      final work = acc(AccountType.exchange, 'a.kozlov@northlng.example');
       expect(
-        externalDomainsOf(work, ['o.tostring@yandex.ru', 'r.k@msk.yamalspg.ru', 'x@YAMALSPG.ru', 'p@novatek.ru']),
-        {'yandex.ru', 'novatek.ru'},
+        externalDomainsOf(work, ['o.tostring@yandex.ru', 'r.k@msk.northlng.example', 'x@NORTHLNG.example', 'p@partnergas.example']),
+        {'yandex.ru', 'partnergas.example'},
       );
     });
 

@@ -176,7 +176,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
   static String _norm(String? s) => (s ?? '').toLowerCase().replaceAll('ё', 'е');
 
   /// Совпадение строки поиска: каждое слово — в имени, фамилии, отчестве,
-  /// адресе, должности, отделе или компании («артем мис» находит «Мисюра
+  /// адресе, должности, отделе или компании («артем маз» находит «Мазура
   /// Артем»); цифры (от трёх) — в телефонах без пробелов и дефисов.
   static bool _matches(Contact c, List<String> words, String digits) {
     final hay = _norm([

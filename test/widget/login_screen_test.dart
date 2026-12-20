@@ -259,7 +259,7 @@ void main() {
     expect(find.widgetWithText(TextFormField, 'Email'), findsOneWidget);
 
     // Поле адреса не пропадает, когда адрес стал похож на настоящий.
-    await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'oedante@ogneliss.ru');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'user@ogneliss.ru');
     await _settle(tester);
     expect(find.widgetWithText(TextFormField, 'Email'), findsOneWidget);
 

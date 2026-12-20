@@ -29,7 +29,7 @@ void main() {
         '<tbody><tr height="40"></tr>'
         '<tr><td></td><td style="width: 560px"><center>Логотип</center></td></tr>'
         '<tr height="20"></tr>'
-        '<tr><td></td><td style="background:#ffffff;padding:26px 40px">Hi oedante,<br><br>'
+        '<tr><td></td><td style="background:#ffffff;padding:26px 40px">Hi oleg,<br><br>'
         '<p>Welcome to the Google Cloud Security Community! We are excited to have you join.</p></td></tr>'
         '<tr height="60"><td></td><td><center><p>We look forward to seeing you!</p></center></td><td></td></tr>'
         '</tbody></table>';

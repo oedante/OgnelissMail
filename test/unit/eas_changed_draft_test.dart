@@ -59,8 +59,8 @@ WbxmlElement _fetch(String serverId) {
   f.addChild('CollectionId', namespace: 'AirSync', text: 'drafts');
   f.addChild('ServerId', namespace: 'AirSync', text: serverId);
   final p = f.addChild('Properties', namespace: 'ItemOperations');
-  p.addChild('To', namespace: 'Email', text: '"Клинов А.С." <andrey@corp.example>');
-  p.addChild('From', namespace: 'Email', text: '"Ермишин О.А." <oleg@corp.example>');
+  p.addChild('To', namespace: 'Email', text: '"Козлов А.С." <andrey@corp.example>');
+  p.addChild('From', namespace: 'Email', text: '"Рябинин О.А." <oleg@corp.example>');
   p.addChild('Subject', namespace: 'Email', text: 'Инструктаж — новое');
   p.addChild('DateReceived', namespace: 'Email', text: '2026-11-24T08:00:00.000Z');
   p.addChild('Read', namespace: 'Email', text: '1');

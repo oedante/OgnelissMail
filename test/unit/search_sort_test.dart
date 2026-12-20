@@ -10,7 +10,7 @@ import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/email_model.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart';
 
-EmailModel _m(String id, DateTime at, {String from = 'Зеленина Оксана', String subject = 'Отчёт', int size = 10}) =>
+EmailModel _m(String id, DateTime at, {String from = 'Зимина Оксана', String subject = 'Отчёт', int size = 10}) =>
     EmailModel(
       id: id,
       accountId: 'a1',
@@ -26,8 +26,8 @@ void main() {
   group('порядок найденного', () {
     final a = _m('1', DateTime(2026, 10, 16), from: 'Яковлев', subject: 'Б', size: 30);
     final b = _m('2', DateTime(2026, 11, 13, 9), from: 'Абрамов', subject: 'В', size: 10);
-    final c = _m('3', DateTime(2026, 10, 20), from: 'Зеленина', subject: 'А', size: 20);
-    final d = _m('4', DateTime(2026, 11, 13, 9), from: 'Зеленина', subject: 'А', size: 20);
+    final c = _m('3', DateTime(2026, 10, 20), from: 'Зимина', subject: 'А', size: 20);
+    final d = _m('4', DateTime(2026, 11, 13, 9), from: 'Зимина', subject: 'А', size: 20);
     List<String> by(MailSort s) => ([a, b, c, d]..sort((x, y) => EmailsNotifier.compareForSort(s, x, y))).map((e) => e.id).toList();
 
     test('по дате: новые и старые; одна дата — порядок стабилен', () {
@@ -58,13 +58,13 @@ void main() {
               id: id,
               accountId: 'a1',
               folderId: 'INBOX',
-              fromEmail: 'zelenina@corp.example',
+              fromEmail: 'zimina@corp.example',
               toRecipients: '[]',
-              subject: 'Зеленина: отчёт $id',
+              subject: 'Зимина: отчёт $id',
               receivedAt: DateTime(2026, 10, day),
             ));
         await db.indexEmailFts(
-            emailId: id, accountId: 'a1', subject: 'Зеленина: отчёт $id', fromText: 'zelenina@corp.example', body: '');
+            emailId: id, accountId: 'a1', subject: 'Зимина: отчёт $id', fromText: 'zimina@corp.example', body: '');
       }
     });
 
@@ -76,7 +76,7 @@ void main() {
     });
 
     Future<List<String>> find({bool? oldest, int limit = 3}) async => [
-          for (final e in await db.searchEmailsFts(accountId: 'a1', query: 'зеленина', limit: limit, oldestFirst: oldest)) e.id,
+          for (final e in await db.searchEmailsFts(accountId: 'a1', query: 'зимина', limit: limit, oldestFirst: oldest)) e.id,
         ];
 
     test('«Сначала новые» — самые новые совпадения, а не самые релевантные', () async {

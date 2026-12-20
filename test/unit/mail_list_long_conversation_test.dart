@@ -33,7 +33,7 @@ void main() {
             id: 'r$i',
             accountId: 'a',
             folderId: 'in',
-            fromEmail: 'klinov@corp.ru',
+            fromEmail: 'kozlov@corp.ru',
             toRecipients: '[]',
             subject: 'Re: Поручение: Гостиница',
             conversationId: const Value('conv-1'),

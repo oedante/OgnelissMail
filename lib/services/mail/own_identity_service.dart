@@ -3,7 +3,7 @@
 // раз в сутки после синхронизации — у ActiveSync спросить сервер
 // (UserInformation), у всех — посмотреть «Отправленные». Имя ящика,
 // которое осталось логином («i.petrov»), заменяется настоящим
-// («Ермишин Олег Андреевич»).
+// («Рябинин Олег Андреевич»).
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

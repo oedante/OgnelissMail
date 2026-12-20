@@ -40,10 +40,10 @@ void main() {
   testWidgets('нажатие открывает письмо; стрелка — превью; черновик — подпись и кому', (t) async {
     final opened = <String>[];
     final emails = [
-      _m('1', 'Ivan N', 29, 'Hi Oedante,\nCongrats! Your page is up.'),
-      _m('2', 'Олег Ермишин', 30, 'Hi Ivan,\nThanks a lot.'),
-      _m('3', 'Ivan N', 31, 'Hi Oedante,\nOne more thing.'),
-      _m('d', 'Олег Ермишин', 31, 'Тест', draft: true),
+      _m('1', 'Ivan N', 29, 'Hi Oleg,\nCongrats! Your page is up.'),
+      _m('2', 'Олег Рябинин', 30, 'Hi Ivan,\nThanks a lot.'),
+      _m('3', 'Ivan N', 31, 'Hi Oleg,\nOne more thing.'),
+      _m('d', 'Олег Рябинин', 31, 'Тест', draft: true),
     ];
     await t.pumpWidget(ProviderScope(
       overrides: [personPhotosProvider.overrideWith((ref) => const Stream<Map<String, String>>.empty())],
@@ -67,14 +67,14 @@ void main() {
 
     // Портрет — тот же, что в шапке письма.
     expect(find.byType(HeroEmailAvatar), findsNWidgets(4));
-    // Превью одной строкой, а не только «Hi Oedante,».
-    expect(find.text('Hi Oedante, Congrats! Your page is up.'), findsOneWidget);
+    // Превью одной строкой, а не только «Hi Oleg,».
+    expect(find.text('Hi Oleg, Congrats! Your page is up.'), findsOneWidget);
 
     await t.tap(find.text('Hi Ivan, Thanks a lot.'));
     expect(opened, ['2']);
 
     // Текущее письмо уже открыто.
-    await t.tap(find.text('Hi Oedante, One more thing.'));
+    await t.tap(find.text('Hi Oleg, One more thing.'));
     expect(opened, ['2']);
 
     // Черновик: «Черновик» и кому; нажатие — наверх, экран откроет редактор.
@@ -83,13 +83,13 @@ void main() {
     expect(opened, ['2', 'd']);
 
     // Новые сверху (1.14.0): последнее письмо выше первого.
-    expect(t.getTopLeft(find.text('Hi Oedante, One more thing.')).dy,
-        lessThan(t.getTopLeft(find.text('Hi Oedante, Congrats! Your page is up.')).dy));
+    expect(t.getTopLeft(find.text('Hi Oleg, One more thing.')).dy,
+        lessThan(t.getTopLeft(find.text('Hi Oleg, Congrats! Your page is up.')).dy));
 
     // Стрелка — больше текста, письмо не открывается (самое старое — внизу).
     await t.tap(find.byTooltip('Развернуть').last);
     await t.pumpAndSettle();
-    expect(find.text('Hi Oedante,\nCongrats! Your page is up.'), findsOneWidget);
+    expect(find.text('Hi Oleg,\nCongrats! Your page is up.'), findsOneWidget);
     expect(opened, ['2', 'd']);
   });
 

@@ -33,7 +33,7 @@ EmailModel _mail() => EmailModel(
       accountId: 'a1',
       folderId: 'sent',
       folderName: 'Sent Items',
-      from: const EmailAddress(email: 'sender', displayName: 'Клинов Андрей Сергеевич'),
+      from: const EmailAddress(email: 'sender', displayName: 'Козлов Андрей Сергеевич'),
       to: const [],
       subject: 'Тест',
       bodyPreview: 'Доброе утро',

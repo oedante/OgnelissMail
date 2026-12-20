@@ -13,11 +13,11 @@ import 'package:ogneliss/widgets/common/person_photo.dart';
 import 'package:ogneliss/widgets/ui/app_menu_button.dart';
 
 final _work = AccountModel(
-    id: 'w', type: AccountType.exchange, email: 'o.ermishin@yamalspg.ru', displayName: 'Ермишин Олег Андреевич',
-    username: 'o.ermishin', colorValue: 0xFF1D4F91, createdAt: DateTime(2026));
+    id: 'w', type: AccountType.exchange, email: 'o.ryabinin@northlng.example', displayName: 'Рябинин Олег Андреевич',
+    username: 'o.ryabinin', colorValue: 0xFF1D4F91, createdAt: DateTime(2026));
 final _home = AccountModel(
-    id: 'h', type: AccountType.google, email: 'oedante@gmail.com', displayName: 'oedante',
-    username: 'oedante', colorValue: 0xFFE07B39, createdAt: DateTime(2026));
+    id: 'h', type: AccountType.google, email: 'home.user@gmail.com', displayName: 'home.user',
+    username: 'home.user', colorValue: 0xFFE07B39, createdAt: DateTime(2026));
 
 void main() {
   testWidgets('поле и меню выбора ящика — с портретами', (tester) async {
@@ -42,17 +42,17 @@ void main() {
     await tester.pump();
     // В поле — портрет выбранного ящика и его имя.
     expect(find.byType(AccountAvatar), findsOneWidget);
-    expect(find.text('Ермишин Олег Андреевич'), findsOneWidget);
+    expect(find.text('Рябинин Олег Андреевич'), findsOneWidget);
 
     await tester.tap(find.byType(AppSelectField<String>));
     await tester.pumpAndSettle();
     // В меню — у каждого ящика портрет; имя совпадает с логином — только адрес.
     expect(find.byType(AccountAvatar), findsNWidgets(3));
-    expect(find.text('o.ermishin@yamalspg.ru'), findsOneWidget);
-    expect(find.text('oedante@gmail.com'), findsOneWidget);
-    expect(find.text('oedante'), findsNothing);
+    expect(find.text('o.ryabinin@northlng.example'), findsOneWidget);
+    expect(find.text('home.user@gmail.com'), findsOneWidget);
+    expect(find.text('home.user'), findsNothing);
 
-    await tester.tap(find.text('oedante@gmail.com'));
+    await tester.tap(find.text('home.user@gmail.com'));
     await tester.pumpAndSettle();
     expect(value, 'h');
   });
@@ -62,9 +62,9 @@ void main() {
     addTearDown(() => AccountLabels.current = const {});
     final work = accountMenuEntry(_work);
     expect(work.label, 'Работа');
-    expect(work.subtitle, 'o.ermishin@yamalspg.ru');
+    expect(work.subtitle, 'o.ryabinin@northlng.example');
     final home = accountMenuEntry(_home);
-    expect(home.label, 'oedante@gmail.com', reason: 'без названия — как раньше');
+    expect(home.label, 'home.user@gmail.com', reason: 'без названия — как раньше');
     expect(home.subtitle, isNull);
   });
 }

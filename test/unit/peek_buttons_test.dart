@@ -4,7 +4,7 @@
 // По умолчанию ряд — как раньше; в «Ещё» кнопки ряда не повторяются; письмо
 // лично мне — «Ответить» вместо «Ответить всем», без «Контроля» — флаг;
 // выбор пользователя сохраняется.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';

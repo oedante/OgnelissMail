@@ -15,7 +15,7 @@ import '../../../core/utils/text_safe.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show compute, listEquals, visibleForTesting;
 import 'package:html/parser.dart' as html_parser;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../contacts/widgets/person_card.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
@@ -468,7 +468,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       // Панель на месте, значок у края — виден с первых миллиметров (1.6.21).
       motion: const BehindMotion(),
       extentRatio: 0.28,
-      dismissible: DismissiblePane(
+      dismissible: SafeDismissiblePane(
         dismissThreshold: 0.4,
         closeOnCancel: true,
         confirmDismiss: removes

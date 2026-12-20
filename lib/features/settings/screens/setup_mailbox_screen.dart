@@ -11,7 +11,7 @@
 //    (2.7.8, предложение владельца 01.12.2026); «Готово» — на выбранный.
 // Показывается один раз после входа в первый ящик (AppPermissions.maybeShowSetup).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';

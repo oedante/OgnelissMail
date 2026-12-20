@@ -1,5 +1,5 @@
 // lib/core/theme/mail_page_color.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// «Тёплый фон письма» (Настройки → Общие): слегка кремовый вместо чисто
 /// белого в светлой теме — мягче для глаз при долгом чтении. Задаётся в

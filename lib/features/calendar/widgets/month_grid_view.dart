@@ -11,7 +11,7 @@
 // шести — «+N». Названия плашками — только в широкой ячейке (планшет,
 // альбомная ориентация), где они читаются.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/utils/birthday_title.dart';
 import '../../../core/utils/category_colors.dart';
 import '../../../core/theme/app_icons.dart';

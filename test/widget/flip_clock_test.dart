@@ -1,5 +1,5 @@
 // Перелистывающиеся часы «Моего дня» (1.15.1, просьба владельца 07.11.2026).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/features/my_day/flip_clock.dart';
 

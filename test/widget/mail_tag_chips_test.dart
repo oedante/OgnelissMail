@@ -1,7 +1,8 @@
 // Кнопки полей {…} в конструкторах подписи и приветствия (18.11.2026):
 // помещаются на узком телефоне, нажатие вставляет поле в место курсора.
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/features/settings/widgets/mail_tag_chips.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';

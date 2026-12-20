@@ -3,8 +3,9 @@
 // прежнюю плашку, раскрыта одна; перевод и изображения — действием сразу,
 // остальное — «▾»; крупный шрифт и узкий телефон — без переполнения.
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/database/app_database.dart';
@@ -89,6 +90,11 @@ Future<void> _pump(
 
 /// Нажать на чип: в строке телефона он может быть за краем — сначала
 /// прокрутить строку к нему (шрифт тестов широкий: буква — квадрат 14 px).
+/// Подсказка «▾» без семантики (её даёт Semantics вокруг): find.byTooltip
+/// из flutter_test в этом случае узнаёт только Tooltip старого
+/// package:flutter/material.dart, а приложение с 20.12.2026 на material_ui.
+Finder _byTooltip(String message) => find.byWidgetPredicate((w) => w is Tooltip && w.message == message);
+
 Future<void> _tapChip(WidgetTester t, String label) async {
   await t.ensureVisible(find.text(label));
   await t.pumpAndSettle();
@@ -222,9 +228,9 @@ void main() {
     expect(find.text('ПЛАШКА ОТПИСКИ'), findsNothing);
 
     // «▾» — меню с остальным.
-    await t.ensureVisible(find.byTooltip('Ещё'));
+    await t.ensureVisible(_byTooltip('Ещё'));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Ещё'));
+    await t.tap(_byTooltip('Ещё'));
     await t.pumpAndSettle();
     expect(find.text('Что заблокировано'), findsOneWidget);
     await t.tap(find.text('Всегда от этого домена'));
@@ -281,7 +287,7 @@ void main() {
       ..fromName = 'английский'
       ..showOriginal();
     await t.pump();
-    await t.tap(find.byTooltip('Ещё'));
+    await t.tap(_byTooltip('Ещё'));
     await t.pumpAndSettle();
     expect(find.text('Не переводить с языка «английский»'), findsOneWidget);
     await t.tap(find.text('Закрыть'));
@@ -299,14 +305,14 @@ void main() {
       ..fromName = 'английский'
       ..showOriginal();
     await t.pump();
-    await t.tap(find.byTooltip('Ещё'));
+    await t.tap(_byTooltip('Ещё'));
     await t.pumpAndSettle();
     expect(find.text('Указать язык письма'), findsOneWidget);
     await t.tap(find.text('Всегда переводить с языка «английский»'));
     await t.pumpAndSettle();
     expect(c.alwaysFromCurrent, isTrue);
 
-    await t.tap(find.byTooltip('Ещё'));
+    await t.tap(_byTooltip('Ещё'));
     await t.pumpAndSettle();
     expect(find.text('Всегда переводить с языка «английский»'), findsNothing);
     await t.tap(find.text('Не переводить автоматически'));

@@ -9,7 +9,7 @@
 // [maxWidth] по центру, по бокам — фон приложения и тонкие линии. Уже —
 // ничего не меняется (телефон, планшет в портрете, разделённый экран).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'adaptive_layout.dart' show Breakpoints;
 

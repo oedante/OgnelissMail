@@ -18,7 +18,7 @@ import '../providers/folder_names.dart' show localizedFolderLabel;
 import '../providers/conversation_mute.dart';
 import '../../../services/notifications/account_notify_mode.dart' show ConversationNotify;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';

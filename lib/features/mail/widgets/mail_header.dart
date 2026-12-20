@@ -5,7 +5,7 @@
 // раздел 5): шапка зависит только от письма и не тянет за собой состояние
 // экрана.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_icons.dart';

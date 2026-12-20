@@ -41,11 +41,12 @@ import 'dart:io';
 import '../../../services/mail/transport_capabilities.dart';
 import '../../../services/mail/engine/mail_engine_service.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../widgets/ui/file_type_icon.dart';
 import '../../../widgets/ui/action_sheet.dart';
 import 'package:flutter/services.dart' hide UndoManager;
 import '../../../core/theme/mail_page_color.dart';
+import '../../../core/theme/legacy_material_scope.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -1625,7 +1626,8 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           'a': Style(color: AppColors.linkBlue),
         };
     return SelectionArea(
-        child: Html(data: plain, style: htmlStyle(), onLinkTap: (url, _, el) => _onLinkTap(url, el)));
+        child: LegacyMaterialScope(
+            child: Html(data: plain, style: htmlStyle(), onLinkTap: (url, _, el) => _onLinkTap(url, el))));
   }
 
   static final _styleBlock = RegExp(r'<style[^>]*>[\s\S]*?</style>', caseSensitive: false);

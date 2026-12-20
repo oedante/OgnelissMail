@@ -19,7 +19,7 @@ import 'dart:async';
 import 'dart:math' show min;
 import '../../../core/theme/app_icons.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../widgets/common/account_avatar.dart' show distinctAccountInitials;

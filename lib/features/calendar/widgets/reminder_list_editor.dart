@@ -4,7 +4,7 @@
 // владельца 24.10.2026). Нажатие на напоминание — сменить время, «×» —
 // убрать. Как хранится и что уходит на сервер — `EventReminders`.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../core/theme/app_icons.dart';

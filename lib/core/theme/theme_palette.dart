@@ -7,7 +7,7 @@
 // яркостью ([AccentFit]). Контраст всех пар «текст — фон» проверяет
 // test/unit/theme_presets_test.dart.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'appearance.dart';
 

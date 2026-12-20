@@ -1,7 +1,7 @@
 // lib/features/settings/screens/templates_settings_screen.dart
 // Настройки подписи (с динамическими полями) и шаблонов ответов.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

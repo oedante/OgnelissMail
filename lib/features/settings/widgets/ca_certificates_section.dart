@@ -9,7 +9,7 @@ import '../../../core/theme/app_icons.dart';
 
 import '../../../core/platform/file_pick.dart' show FilePick;
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';

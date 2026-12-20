@@ -15,7 +15,7 @@ import 'dart:io' show File;
 import '../../../core/logging/app_logger.dart';
 import 'package:drift/drift.dart' show Value, InsertMode, BooleanExpressionOperators;
 import '../../../data/database/app_database.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

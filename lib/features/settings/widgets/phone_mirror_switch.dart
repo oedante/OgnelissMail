@@ -6,7 +6,7 @@
 // сам — они не дублируются (PhoneMirrorService.eligible). Раньше — по
 // переключателю у каждого ящика, выключено.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/permissions/app_permissions.dart';

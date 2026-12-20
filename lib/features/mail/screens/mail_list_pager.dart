@@ -9,7 +9,7 @@
 // страницы, на которой листание остановилось (как в беседе): окно соседней
 // страницы, созданное на ходу, давало рывок.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../widgets/common/paging_slop.dart';

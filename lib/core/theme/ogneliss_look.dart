@@ -11,7 +11,7 @@
 // Виджеты узнают вид через OgnelissLook.of(context) — правок в каждом месте
 // использования полос, групп и фото не нужно.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 @immutable
 class OgnelissLook extends ThemeExtension<OgnelissLook> {

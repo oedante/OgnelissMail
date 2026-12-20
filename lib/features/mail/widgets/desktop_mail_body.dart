@@ -6,9 +6,10 @@
 // — на вёрстке таблицами рассылок падал при раскладке, и вместо письма были
 // пустые и серые места.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_html/flutter_html.dart';
 
+import '../../../core/theme/legacy_material_scope.dart';
 import '../../../core/security/mail_body_processor.dart';
 import 'mail_clipped_bar.dart';
 import 'mail_native_body.dart';
@@ -88,11 +89,13 @@ class _DesktopMailBodyState extends State<DesktopMailBody> {
         }
         // Разбор не удался — flutter_html без таблиц и без <style> письма.
         return SelectionArea(
-          child: Html(
-            data: widget.html.replaceAll(_styleBlock, ''),
-            onLinkTap: (url, _, el) {
-              if (url != null) widget.onLink(url, el?.text);
-            },
+          child: LegacyMaterialScope(
+            child: Html(
+              data: widget.html.replaceAll(_styleBlock, ''),
+              onLinkTap: (url, _, el) {
+                if (url != null) widget.onLink(url, el?.text);
+              },
+            ),
           ),
         );
       },

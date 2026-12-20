@@ -4,8 +4,9 @@
 // 10.11.2026: результат — не плашкой поверх строки, а строкой внизу с
 // «Вернуть», как при удалении.
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/models/email_model.dart';
 import 'package:ogneliss/data/models/folder_model.dart';

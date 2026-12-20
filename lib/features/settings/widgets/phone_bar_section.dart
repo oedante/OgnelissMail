@@ -7,7 +7,7 @@
 // 10.11.2026): «Почту» можно только переставить, «Меню» — с левого или
 // правого края, той же стороной, что и меню («Меню ящиков и папок»).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_icons.dart';

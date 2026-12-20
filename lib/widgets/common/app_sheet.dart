@@ -6,7 +6,7 @@
 // отступы не добавляет — кнопки внизу шторки уходили под жестовую полосу или
 // кнопки навигации. Все шторки приложения открываются через эту функцию.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<T?> showAppSheet<T>({
   required BuildContext context,

@@ -1,6 +1,6 @@
 // «Флаг» со сроком — одной кнопкой (2.7.5, замечание владельца 28.11.2026):
 // одно меню для экрана письма, карточки в ленте и панели широкого экрана.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/models/email_model.dart';
 import 'package:ogneliss/features/mail/widgets/flag_due_sheet.dart';

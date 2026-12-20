@@ -20,7 +20,7 @@ import 'dart:io';
 import '../theme/app_icons.dart';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../platform/file_opener.dart';
 import 'package:share_plus/share_plus.dart';
 

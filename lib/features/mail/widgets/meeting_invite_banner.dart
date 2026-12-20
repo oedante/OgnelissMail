@@ -13,7 +13,7 @@ import 'dart:convert' show HtmlEscape;
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../core/theme/app_icons.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../widgets/common/message_sheet.dart' show showMessageSheet;
 import 'package:intl/intl.dart';

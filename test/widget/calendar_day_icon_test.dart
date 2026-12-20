@@ -2,7 +2,7 @@
 // 1.7.2+108: число на значке календаря — по центру листа (5/8 высоты,
 // середина ширины), системный крупный шрифт его не увеличивает, цвет — как
 // у значка; без числа в параметрах — сегодняшнее.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/widgets/common/calendar_day_icon.dart';
 

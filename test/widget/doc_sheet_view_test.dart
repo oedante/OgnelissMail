@@ -2,9 +2,10 @@
 // столбцов и номера строк, значения ячеек, вкладки листов, полный текст
 // ячейки в строке над сеткой, жест вбок листает сетку внутри PageView,
 // щипок меняет масштаб.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
 import 'package:ogneliss/features/mail/widgets/doc_sheet_view.dart';

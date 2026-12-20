@@ -8,7 +8,7 @@
 // ([pillLevel], [pillLabel], [colorOf], [iconOf], [summary]), а эта карточка
 // — то, что раскрывается по нажатию ([report] уже посчитан экраном).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

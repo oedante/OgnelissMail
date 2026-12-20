@@ -9,7 +9,7 @@
 // экрана или у кнопки [anchor], шапка с объектом, строки со значками,
 // необратимые действия — цветом ошибки.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../core/theme/app_theme.dart';

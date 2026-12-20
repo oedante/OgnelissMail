@@ -2,7 +2,7 @@
 // 31.10.2026): текст во всех темах — светлых, тёмных и AMOLED, со своим
 // акцентом и с оттенком ленты — не ниже нормы WCAG AA (4,5:1).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
 import 'package:ogneliss/core/theme/appearance.dart';

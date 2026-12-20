@@ -19,7 +19,7 @@ import '../../../core/theme/app_icons.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart';
 import '../../../services/accounts/account_labels.dart' show AccountLabels;
 import '../../../services/mail/dav/dav_pim_service.dart';

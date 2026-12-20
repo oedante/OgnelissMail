@@ -11,7 +11,7 @@
 // (чёрный в тёмной теме, белый в светлой), — цветом темы.
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 

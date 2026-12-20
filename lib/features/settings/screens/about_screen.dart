@@ -3,7 +3,7 @@
 // на документы сайта ogneliss.ru/mail: условия, политика, лицензионное
 // соглашение, открытые компоненты.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import 'package:package_info_plus/package_info_plus.dart';

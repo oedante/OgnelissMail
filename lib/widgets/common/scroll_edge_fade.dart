@@ -15,7 +15,7 @@
 // владельца 04.11.2026): тень у левого и правого края. Её экран
 // оборачивает сам — общее правило ScrollBehavior только для вертикальных.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ScrollEdgeFade extends StatefulWidget {
   final Widget child;

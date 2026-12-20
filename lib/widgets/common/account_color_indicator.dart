@@ -2,7 +2,7 @@
 // Цветовая метка аккаунта — тонкая полоска слева на письме,
 // показывающая из какого аккаунта пришло письмо.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/mail/providers/mail_providers.dart';
 

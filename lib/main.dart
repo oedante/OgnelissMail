@@ -22,7 +22,7 @@ import 'core/theme/mail_page_color.dart' show mailPageWarm;
 import 'core/platform/startup_system_ui.dart';
 import 'dart:io';
 import 'core/theme/app_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'core/theme/tokens.dart';
 import 'core/platform/app_shortcuts.dart';
 import 'services/home_widget_service.dart';
@@ -50,7 +50,8 @@ import 'core/device/device_user_agent.dart';
 import 'package:flutter/foundation.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/theme/app_theme.dart';

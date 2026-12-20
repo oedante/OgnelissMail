@@ -7,7 +7,7 @@ import 'dart:developer' show Timeline;
 import 'dart:io' show sleep;
 import 'dart:ui' show FrameTiming;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/logging/jank_monitor.dart';
 import 'package:ogneliss/core/logging/perf_mark.dart';

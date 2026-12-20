@@ -6,7 +6,7 @@
 // решение владельца: «без перелетающего аватара, как раньше».
 
 import '../../core/utils/text_safe.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/utils/avatar_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

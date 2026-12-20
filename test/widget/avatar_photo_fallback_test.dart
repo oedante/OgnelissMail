@@ -1,7 +1,7 @@
 // Фото не открылось — буквы или другое фото того же адреса, а не пустой
 // цветной круг (замечание владельца 19.12.2026: контакт со звёздочкой в
 // разделе VIP — пустой круг, без звёздочки — с фото).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/widgets/common/hero_email_transition.dart';

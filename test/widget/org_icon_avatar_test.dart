@@ -1,7 +1,7 @@
 // Иконки организаций (2.6.1): в «Спаме» и у похожих на бренды доменов —
 // только буква (просьба владельца 16.11.2026: «отключить у спама всегда»).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/services/security/bimi/org_icon.dart';

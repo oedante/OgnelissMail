@@ -19,7 +19,7 @@
 //   приложения обязателен» — PIN приложения на любой платформе, длина — не
 //   меньше заданной. Здесь же политика MDM загружается при запуске.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import 'package:flutter/services.dart';

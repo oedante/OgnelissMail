@@ -4,7 +4,7 @@
 // начало» и «Показать письмо целиком». Одна на экран письма, письмо архива и
 // письмо на компьютере.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';

@@ -12,7 +12,7 @@
 // прокрутки (не меньше 32 точек — иначе прокрутка, как раньше). Длинная
 // встреча через ночь (больше 4 часов) ночь не разворачивает.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../widgets/common/quick_long_press.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';

@@ -3,7 +3,7 @@
 // рабочем столе (с 09.10.2026 — конверт с огненной лисой; ресурсы —
 // tool/branding/make_icon_v5.py).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppLogo extends StatelessWidget {
   final double size;

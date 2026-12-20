@@ -12,7 +12,7 @@
 // - всё остальное (javascript:, file:, cid: …) не открывается.
 
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import 'package:flutter/services.dart';

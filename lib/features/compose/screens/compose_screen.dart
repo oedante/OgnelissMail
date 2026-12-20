@@ -46,7 +46,7 @@ import '../../../services/mail/engine/mail_engine_service.dart';
 // - SafeAsync для всех операций
 
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../services/mail/control_service.dart';
 import '../../../core/theme/mail_page_color.dart';
 import 'package:flutter/services.dart';

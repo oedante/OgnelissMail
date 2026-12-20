@@ -1,7 +1,7 @@
 // Фото адресатов того же размера, что фото отправителя (2.7.2, замечание
 // владельца 23.11.2026: «фото контакта и фото отправителя разные по
 // размеру» — в редакторе письма и в полученном письме).
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/models/account_model.dart';

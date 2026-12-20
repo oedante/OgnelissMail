@@ -36,6 +36,8 @@ import '../../../services/mail/reply_builder.dart';
 import '../../../core/utils/person_names.dart';
 import '../../../services/contacts/person_name_directory.dart';
 import '../../../services/mail/engine/mail_engine_service.dart';
+import 'package:mail_engine/mail_engine.dart' show EasEngine;
+import '../server_send_rules.dart';
 // Создание/ответ/пересылка письма:
 // - DLP-проверка перед отправкой (в Isolate)
 // - Автодополнение контактов из GAL (debounce)
@@ -252,12 +254,40 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   MailHtmlDocument? _quoteDoc;
   bool _quoteExpanded = false;
 
-  /// Тело для отправки: новый текст и цитата.
-  String _withQuote(String editorHtml) {
+  /// Шапка цитаты («От / Отправлено / Кому / Тема» под линией) — отдельно:
+  /// ответ и пересылка ActiveSync силами сервера получают её в конце нового
+  /// текста, исходное письмо сервер допишет сам (27.10.2026).
+  String? _quoteHeader;
+
+  /// Цитату правили, убрали или в ней только выделенный фрагмент: серверные
+  /// ответ и пересылка (оригинал они добавляют целиком) не годятся.
+  bool _quoteChanged = false;
+
+  /// Получатели ответа, как их предложили при открытии («кому|копия|скрытая»).
+  /// Exchange (EWS) при серверном ответе выбирает получателей сам —
+  /// серверный ответ возможен, только пока их не меняли.
+  String? _replyRecipientsAtStart;
+
+  /// У исходного письма есть Reply-To или оно своё (из «Отправленных»):
+  /// Exchange выбрал бы получателей иначе, чем экран.
+  bool _replySpecialCase = false;
+
+  String _recipientsKey() {
+    String k(List<EmailAddress> l) => (l.map((a) => a.email.trim().toLowerCase()).toList()..sort()).join(',');
+    return '${k(_toRecipients)}|${k(_ccRecipients)}|${k(_bccRecipients)}';
+  }
+
+  /// Новый текст письма в стиле ящика, без цитаты.
+  String _styledBody(String editorHtml) {
     // Служебные метки приветствия и подписи получателю не нужны. Текст — в
     // стиле аккаунта (шрифт и размер), как его видел автор при наборе.
     final stripped = editorHtml.replaceAll(RegExp(r'\s+id="ogn-(greeting|signature)"'), '');
-    final body = '<div style="${_style.css.replaceAll('"', "'")}">$stripped</div>';
+    return '<div style="${_style.css.replaceAll('"', "'")}">$stripped</div>';
+  }
+
+  /// Тело для отправки: новый текст и цитата.
+  String _withQuote(String editorHtml) {
+    final body = _styledBody(editorHtml);
     // Пустая строка между подписью и линией цитаты, как в Outlook: с одним
     // <br> исходное письмо начиналось вплотную под подписью (27.10.2026).
     return _quoteHtml == null ? body : '$body<div><br></div>${_quoteHtml!}';
@@ -312,6 +342,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     setState(() {
       _quoteHtml = null;
       _quoteDoc = null;
+      _quoteChanged = true;
     });
     _markDraftChanged();
   }
@@ -320,6 +351,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     setState(() {
       _quoteHtml = null;
       _quoteDoc = null;
+      _quoteChanged = true;
     });
     _markDraftChanged();
   }
@@ -1312,6 +1344,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           if (hit != null) _fromAlias = aliases[hit];
         }
         if (_ccRecipients.isNotEmpty) _showCc = true;
+        _replyRecipientsAtStart = _recipientsKey();
+        _replySpecialCase = replyTo.isNotEmpty || mine(from.email);
       }
 
       // Вы уже писали в этой переписке — приветствие короткое («Максим
@@ -1377,6 +1411,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
               : (row.bodyPlain != null ? '<pre>${_esc(row.bodyPlain!)}</pre>' : '');
       if (!mounted) return;
       final quote = ReplyBuilder.quote(header, quotedBody);
+      _quoteHeader = header;
+      // Только выделенный фрагмент: сервер приложил бы письмо целиком.
+      if (fragment != null && fragment.isNotEmpty) _quoteChanged = true;
 
       if (_useHtmlEditor) {
         // Цитата — под редактором, только для чтения (см. _quoteHtml).
@@ -5474,14 +5511,21 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final bodyPlain = _bodyPlain;
     // Прежде здесь уходил текст без оформления (`<br>` вместо HTML редактора):
     // таблицы, списки и выделение терялись при «отправке с отменой».
-    final bodyHtml = await _embedQuoteImages(_withQuote(await _getBodyHtmlAsync()));
+    final editorHtml = await _getBodyHtmlAsync();
+    final bodyHtml = await _embedQuoteImages(_withQuote(editorHtml));
     final quoteImages = await _quoteImagesRef(bodyHtml);
+    // Сбой проверки не мешает отправке: письмо уйдёт обычным путём.
+    final server = await _serverSendPlan(account, _styledBody(editorHtml)).catchError((Object e) {
+      AppLogger.warning('Ответ или пересылка силами сервера: проверка не удалась — $e');
+      return null;
+    });
     final offlineSend = ref.read(offlineSendProvider);
 
     // Файлы пересылки, которые ещё качаются, — ссылками: «Исходящие» возьмут
     // их из памяти телефона, если загрузка успеет, иначе докачают сами.
     final outboxId = await offlineSend.scheduleUndoSend(
       quoteImages: quoteImages,
+      server: server,
       dropDraft: _draftHeldForFiles(),
       accountId: account.id,
             importance: _importance,
@@ -5512,6 +5556,71 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     AppLogger.info(window > Duration.zero
         ? '${l10n.tr('sendingInOutbox').replaceAll('{secs}', '${window.inSeconds}')} ($outboxId)'
         : 'Письмо в «Исходящих», отправка в фоне ($outboxId)');
+  }
+
+  /// Ответ или пересылка силами сервера Exchange ([ServerSend]): исходное
+  /// письмо с вложениями и картинками добавит сервер, телефон их не качает
+  /// и не загружает заново. Только когда результат совпадёт с тем, что на
+  /// экране; иначе null — обычная отправка с цитатой. Отправляют
+  /// «Исходящие» — и из окна письма: раньше ответ и пересылку сервером
+  /// делала только отправка без отмены в главном окне, а с 26.11.2026 они
+  /// не вызывались вовсе (журнал владельца 20.12.2026: пересылка
+  /// мегабайтного файла скачала его и отправила обратно).
+  ///
+  /// [body] — только новый текст, без цитаты.
+  Future<ServerSend?> _serverSendPlan(AccountModel account, String body) async {
+    final reply = widget.replyToId != null;
+    final srcId = widget.replyToId ?? widget.forwardFromId;
+    if (srcId == null) return null;
+    // IMAP и SMTP так не умеют: пересылки на сервере там не существует.
+    if (!ref.read(mailEngineServiceProvider).supportsServerForward(account)) return null;
+    final ews = !account.usesEas;
+    final row = await ref.read(databaseProvider).getEmailById(srcId, accountId: widget.accountId ?? account.id);
+    final why = row == null
+        ? 'исходного письма нет в базе'
+        : serverSendBlocker(
+            reply: reply,
+            ews: ews,
+            body: body,
+            hasQuote: _quoteHtml != null,
+            quoteChanged: _quoteChanged,
+            smime: _smimeActive,
+            otherFrom: _fromOverride != null,
+            receipts: _requestDeliveryReport || _readReceipt,
+            sameAccount: row.accountId == account.id,
+            fromSearch: row.folderId == EasEngine.searchFolderId,
+            files: [for (final f in _attachments) f.name, for (final p in _pendingOriginal) p.name],
+            originalFiles: _originalAttachmentNames(row.attachmentsJson),
+            bcc: _bccRecipients.isNotEmpty,
+            recipientsChanged: _replySpecialCase || _replyRecipientsAtStart != _recipientsKey(),
+          );
+    if (why != null || row == null) {
+      AppLogger.info('${reply ? 'Ответ' : 'Пересылка'} силами сервера не подходит: $why');
+      return null;
+    }
+    return ServerSend(
+      reply: reply,
+      itemId: srcId,
+      folderId: row.folderId,
+      bodyHtml: body,
+      // Шапка нужна только ActiveSync: EWS добавляет её сам.
+      quoteHeader: ews ? null : _quoteHeader,
+      replyAll: reply && widget.replyAll,
+      clientId: '${reply ? 'r' : 'f'}$_draftId',
+    );
+  }
+
+  /// Имена вложений исходного письма (без встроенных картинок), по порядку.
+  static List<String> _originalAttachmentNames(String? raw) {
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      return [
+        for (final m in (jsonDecode(raw) as List).whereType<Map>())
+          if (!_isInlineImage(m)) EmailAttachment.fromMap(Map<String, dynamic>.from(m)).name,
+      ]..sort();
+    } catch (_) {
+      return const [];
+    }
   }
 
   /// Порог «большого списка» для предупреждения о reply-all.

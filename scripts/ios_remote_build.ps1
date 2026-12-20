@@ -9,7 +9,7 @@
 
   Один раз:
     1. На Mac: Системные настройки → Основные → Общий доступ → «Удалённый вход» (SSH).
-    2. На Mac установить Xcode, Flutter 3.38+, CocoaPods (docs/guides/BUILD_IOS.md).
+    2. На Mac установить Xcode, Flutter 3.50+, CocoaPods (docs/guides/BUILD_IOS.md).
     3. На Windows: ssh-keygen; затем
          type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh user@mac "cat >> ~/.ssh/authorized_keys"
     4. Заполнить scripts\ios_remote.json (пример — scripts\ios_remote.example.json).

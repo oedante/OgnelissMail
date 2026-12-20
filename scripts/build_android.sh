@@ -70,7 +70,7 @@ say "Окружение"
 command -v flutter >/dev/null || fail "Нет flutter в PATH (docs/guides/QUICKSTART.md)"
 FV=$(flutter --version 2>/dev/null | head -1 | awk '{print $2}')
 echo "Flutter $FV"
-case "$FV" in 3.3[89]*|3.[4-9]*|[4-9].*) ;; *) fail "Нужен Flutter 3.38 или новее (сейчас $FV): flutter upgrade" ;; esac
+case "$FV" in 3.5[0-9]*|3.[6-9][0-9]*|3.[1-9][0-9][0-9]*|[4-9].*) ;; *) fail "Нужен Flutter 3.50 или новее (сейчас $FV): flutter upgrade" ;; esac
 # Rust (rustup) — ядро перетаскивания вложений (super_drag_and_drop) собирается
 # из исходников и для Android; версию Rust и цели Android rustup скачает сам.
 command -v rustup >/dev/null 2>&1 || [ -x "$HOME/.cargo/bin/rustup" ] ||

@@ -43,7 +43,7 @@
 |---|---|---|
 | **Android Studio** (Quail 2 2026.1.2 или новее — для AGP 9.3) | среда разработки, Android SDK, эмулятор | — |
 | Плагины **Flutter** и **Dart** (File → Settings → Plugins → Marketplace) | запуск, отладка, hot reload | кнопка ▶ рядом со списком устройств |
-| **Flutter SDK 3.38+** (Dart 3.10+) в пути без пробелов и кириллицы | компилятор | `flutter --version` |
+| **Flutter SDK 3.50+** (Dart 3.14+) в пути без пробелов и кириллицы | компилятор | `flutter --version` |
 | **Git** | Flutter и пакеты скачиваются через него | `git --version` |
 | В SDK Manager (Settings → Languages & Frameworks → Android SDK): **Android SDK Platform 36**, вкладка SDK Tools — **Build-Tools**, **NDK (Side by side)**, **CMake**, **Command-line Tools**, **Android Emulator** | сборка APK (NDK нужен шифрованной SQLite), эмулятор | `flutter doctor` → Android toolchain ✓ |
 | **Visual Studio 2022** (Community подходит), нагрузка **«Разработка классических приложений на C++»** с компонентом **C++ ATL** | сборка под Windows. Это не VS Code | `flutter doctor` → Visual Studio ✓ |

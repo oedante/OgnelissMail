@@ -40,7 +40,6 @@ linter:
     - avoid_void_async
 
     # Null safety
-    - avoid_null_checks_in_equality_operators
     - null_check_on_nullable_type_parameter
 
     # Документация

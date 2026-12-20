@@ -328,8 +328,8 @@ class OfficeSheetsDoc extends OfficeDoc {
     required this.sheets,
     this.styles = const [DocCellStyle.plain],
     this.activeSheet = 0,
-    bool truncated = false,
-  }) : _truncated = truncated;
+    this._truncated = false,
+  });
 
   @override
   bool get truncated => _truncated || sheets.any((s) => s.truncated);

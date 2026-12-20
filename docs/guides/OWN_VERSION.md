@@ -30,7 +30,7 @@
 
 ## 2. Что понадобится
 
-- **Инструменты:** Flutter 3.38 или новее (Dart 3.10+), Android Studio с
+- **Инструменты:** Flutter 3.50 или новее (Dart 3.14+), Android Studio с
   Android SDK и Java 17; для iOS — Mac с Xcode 16 или новее и CocoaPods.
 - **Учётные записи разработчика** — на вашу организацию:
   - Android: Google Play Console. Для выпуска только своим сотрудникам —

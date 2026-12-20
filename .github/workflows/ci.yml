@@ -27,7 +27,7 @@
 #    скорости (integration_test/emulator_test.dart, tool/perf/README.md).
 #
 # 23.10.2026 (аудит движка 07.10, п. 5): Flutter — текущий stable (pubspec
-# требует Flutter 3.38+ и Dart 3.10+).
+# требует Flutter 3.50+ и Dart 3.14+ с 20.12.2026).
 
 name: CI/CD
 

@@ -178,9 +178,8 @@ class PushWakeService {
   /// 'disabled', 'unknown'; null — ещё не спрашивали (тогда пробуем Google).
   String? _gms;
 
-  PushWakeService(this._ref, {PushWakeOs? os, http.Client? client, bool? fcmAvailable, String? googleServices})
+  PushWakeService(this._ref, {PushWakeOs? os, this._client, bool? fcmAvailable, String? googleServices})
       : os = os ?? platformOs,
-        _client = client,
         _gms = googleServices,
         fcmAvailable = fcmAvailable ?? (os != null || AppConstants.firebaseConfigured);
 

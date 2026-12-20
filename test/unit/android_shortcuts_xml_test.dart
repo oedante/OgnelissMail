@@ -22,31 +22,31 @@ void main() {
 
   test('корень и встроенные намерения', () {
     expect(root.name.local, 'shortcuts');
-    final caps = root.findElements('capability').map((c) => c.getAttribute('name', namespace: _ns)).toList();
+    final caps = root.findElements('capability').map((c) => c.getAttribute('name', namespaceUri: _ns)).toList();
     expect(caps, ['actions.intent.OPEN_APP_FEATURE', 'actions.intent.GET_THING']);
     for (final c in root.findElements('capability')) {
       final intent = c.getElement('intent')!;
-      expect(intent.getAttribute('targetClass', namespace: _ns), 'com.ogneliss.mail.MainActivity');
-      expect(intent.getAttribute('action', namespace: _ns), 'com.ogneliss.mail.ASSISTANT');
-      expect(intent.getElement('parameter')!.getAttribute('key', namespace: _ns), isIn(['feature', 'q']));
+      expect(intent.getAttribute('targetClass', namespaceUri: _ns), 'com.ogneliss.mail.MainActivity');
+      expect(intent.getAttribute('action', namespaceUri: _ns), 'com.ogneliss.mail.ASSISTANT');
+      expect(intent.getElement('parameter')!.getAttribute('key', namespaceUri: _ns), isIn(['feature', 'q']));
     }
   });
 
   test('первые четыре ярлыка — прежние быстрые действия; экраны понимает Dart', () {
-    final ids = shortcuts.map((s) => s.getAttribute('shortcutId', namespace: _ns)).toList();
+    final ids = shortcuts.map((s) => s.getAttribute('shortcutId', namespaceUri: _ns)).toList();
     expect(ids.take(4), ['myday', 'compose', 'event', 'reminder']);
     expect(ids.toSet().length, ids.length);
     for (final s in shortcuts) {
       final intent = s.getElement('intent')!;
-      expect(intent.getAttribute('targetPackage', namespace: _ns), 'com.ogneliss.mail');
-      expect(intent.getAttribute('targetClass', namespace: _ns), 'com.ogneliss.mail.MainActivity');
+      expect(intent.getAttribute('targetPackage', namespaceUri: _ns), 'com.ogneliss.mail');
+      expect(intent.getAttribute('targetClass', namespaceUri: _ns), 'com.ogneliss.mail.MainActivity');
       final extra = intent.getElement('extra')!;
-      expect(extra.getAttribute('name', namespace: _ns), 'ogneliss_widget');
-      final type = extra.getAttribute('value', namespace: _ns)!;
+      expect(extra.getAttribute('name', namespaceUri: _ns), 'ogneliss_widget');
+      final type = extra.getAttribute('value', namespaceUri: _ns)!;
       expect(AssistantAction.parse(type), isNotNull, reason: type);
       // OPEN_APP_FEATURE передаёт id ярлыка — его тоже понимает Dart.
       expect(
-        AssistantAction.parse('feature?f=${s.getAttribute('shortcutId', namespace: _ns)}')?.kind,
+        AssistantAction.parse('feature?f=${s.getAttribute('shortcutId', namespaceUri: _ns)}')?.kind,
         AssistantAction.parse(type)!.kind,
       );
     }
@@ -59,13 +59,13 @@ void main() {
     expect(arraysRu, arraysEn);
     for (final s in shortcuts) {
       for (final a in ['shortcutShortLabel', 'shortcutLongLabel']) {
-        final v = s.getAttribute(a, namespace: _ns)!;
+        final v = s.getAttribute(a, namespaceUri: _ns)!;
         expect(strings, contains(v.replaceFirst('@string/', '')), reason: v);
       }
-      final icon = s.getAttribute('icon', namespace: _ns);
+      final icon = s.getAttribute('icon', namespaceUri: _ns);
       if (icon != null) expect(File('$_res/drawable/${icon.replaceFirst('@drawable/', '')}.xml').existsSync(), isTrue);
       final binding = s.getElement('capability-binding')!.getElement('parameter-binding')!;
-      expect(arraysEn, contains(binding.getAttribute('value', namespace: _ns)!.replaceFirst('@array/', '')));
+      expect(arraysEn, contains(binding.getAttribute('value', namespaceUri: _ns)!.replaceFirst('@array/', '')));
     }
   });
 
@@ -73,11 +73,11 @@ void main() {
     final manifest = XmlDocument.parse(File('android/app/src/main/AndroidManifest.xml').readAsStringSync());
     final main = manifest
         .findAllElements('activity')
-        .firstWhere((a) => a.getAttribute('name', namespace: _ns) == '.MainActivity');
+        .firstWhere((a) => a.getAttribute('name', namespaceUri: _ns) == '.MainActivity');
     final meta = main
         .findElements('meta-data')
-        .where((m) => m.getAttribute('name', namespace: _ns) == 'android.app.shortcuts')
+        .where((m) => m.getAttribute('name', namespaceUri: _ns) == 'android.app.shortcuts')
         .single;
-    expect(meta.getAttribute('resource', namespace: _ns), '@xml/shortcuts');
+    expect(meta.getAttribute('resource', namespaceUri: _ns), '@xml/shortcuts');
   });
 }

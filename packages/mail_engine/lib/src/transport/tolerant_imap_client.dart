@@ -183,18 +183,79 @@ class TolerantImapClient extends em.ImapClient {
     try {
       super.onServerResponse(imapResponse);
     } catch (e) {
-      final seq = int.tryParse(_fetchLine.firstMatch(text)?.group(1) ?? '');
-      final uid = seq == null ? null : int.tryParse(_uid.firstMatch(text)?.group(1) ?? '');
-      final error = '${e.runtimeType}: ${_short('$e')}';
-      if (_failures.length < maxKept) {
-        _failures.add(ImapParseFailure(sequenceId: seq, uid: uid, error: error));
-      }
-      try {
-        onParseFailure?.call(seq == null
-            ? 'IMAP: ответ сервера не разобран — $error'
-            : 'IMAP: письмо №$seq${uid == null ? '' : ' (UID $uid)'} не разобрано — $error');
-      } catch (_) {}
+      _recordFailure(text, '${e.runtimeType}: ${_short('$e')}');
     }
+  }
+
+  // enough_mail 3 сам ловит сбой разбора строки без метки («* N FETCH …»):
+  // пишет его в свой журнал (logApp) и идёт дальше — команда завершается, но
+  // письма из этой строки в результате нет. Без отметки здесь ImapService не
+  // узнал бы о сбое и не загрузил бы письмо ещё раз без структуры: оно
+  // молча пропало бы из папки. Текст строки — до разбора, сбой — из
+  // сообщения enough_mail «Unable to parse untagged response [ответ]: ошибка
+  // стек» (проверяет imap_parse_failure_test).
+
+  String? _untaggedText;
+  String? _untaggedLine;
+
+  /// Только для тестов: строки, на которых разбор «не удался» — как у
+  /// enough_mail 3 при сбое (строка пропущена, сбой — в журнале). Настоящий
+  /// сбой в разборщике 3.0 вызвать нечем: он стал терпимым.
+  static bool Function(String line)? failParseForTest;
+
+  @override
+  void onUntaggedResponse(imapResponse) {
+    // enough_mail уже снял «* » в начале строки — для номера письма
+    // (_fetchLine) он нужен.
+    final String line = '* ${imapResponse.parseText}';
+    if (failParseForTest?.call(line) ?? false) {
+      _recordFailure(line, 'StateError: проверка — строка не разобрана');
+      return;
+    }
+    _untaggedLine = line;
+    _untaggedText = '$imapResponse';
+    try {
+      super.onUntaggedResponse(imapResponse);
+    } finally {
+      _untaggedText = null;
+      _untaggedLine = null;
+    }
+  }
+
+  @override
+  void logApp(dynamic logObject) {
+    final shown = _untaggedText;
+    final line = _untaggedLine;
+    if (shown != null && line != null && logObject is String) {
+      final error = untaggedParseError(logObject, shown);
+      if (error != null) _recordFailure(line, error);
+    }
+    super.logApp(logObject);
+  }
+
+  /// Сбой разбора из сообщения enough_mail о строке без метки [shown]
+  /// («Unable to parse untagged response [ответ]: ошибка стек»); null — это
+  /// другое сообщение.
+  static String? untaggedParseError(String message, String shown) {
+    final prefix = 'Unable to parse untagged response [$shown]: ';
+    if (!message.startsWith(prefix)) return null;
+    final rest = message.substring(prefix.length);
+    // Стек начинается с «#0».
+    final stack = rest.indexOf(RegExp(r'\s#0\s'));
+    return _short((stack < 0 ? rest : rest.substring(0, stack)).trim());
+  }
+
+  void _recordFailure(String text, String error) {
+    final seq = int.tryParse(_fetchLine.firstMatch(text)?.group(1) ?? '');
+    final uid = seq == null ? null : int.tryParse(_uid.firstMatch(text)?.group(1) ?? '');
+    if (_failures.length < maxKept) {
+      _failures.add(ImapParseFailure(sequenceId: seq, uid: uid, error: error));
+    }
+    try {
+      onParseFailure?.call(seq == null
+          ? 'IMAP: ответ сервера не разобран — $error'
+          : 'IMAP: письмо №$seq${uid == null ? '' : ' (UID $uid)'} не разобрано — $error');
+    } catch (_) {}
   }
 
   static String _short(String s) => s.length <= 160 ? s : '${s.substring(0, 160)}…';

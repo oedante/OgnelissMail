@@ -36,7 +36,8 @@ import 'package:mail_engine/mail_engine.dart'
         Preheader,
         SmtpNotSentException,
         TolerantImapClient,
-        TolerantSmtpClient;
+        TolerantSmtpClient,
+        WireMailboxPaths;
 import 'package:drift/drift.dart' show Value, BooleanExpressionOperators;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -321,17 +322,11 @@ class ImapService {
     if (c != null) _close(c, 'закрыто');
   }
 
-  /// Путь папки для MOVE/APPEND. enough_mail кодирует последний сегмент
-  /// пути в modified UTF-7 ещё раз, поэтому передаём его РАСКОДИРОВАННЫМ:
-  /// иначе «&BBoEPgRABDcEOAQ9BDA-» превращался в «&-BBoE...» и перенос в
-  /// кириллическую папку («Удалённые» у Яндекса/Mail.ru) отвергался.
-  static String _pathForEnoughMail(ImapClient client, String encodedPath) {
-    if (client.serverInfo.supportsUtf8) return encodedPath;
-    final sep = client.serverInfo.pathSeparator ?? '/';
-    final i = encodedPath.lastIndexOf(sep);
-    if (i < 0) return decodeMutf7(encodedPath);
-    return '${encodedPath.substring(0, i)}$sep${decodeMutf7(encodedPath.substring(i + sep.length))}';
-  }
+  // Папки по пути сервера (modified UTF-7) — selectWirePath и wireMailbox
+  // (packages/mail_engine/lib/src/transport/wire_mailbox.dart): enough_mail
+  // 3 сам кодирует путь-строку, и готовый путь сервера закодировался бы
+  // второй раз. До 20.12.2026 (enough_mail 2.1) здесь был _pathForEnoughMail:
+  // раскодировать последний сегмент для MOVE/APPEND.
 
   /// Раскодировать modified UTF-7 (RFC 3501, 5.1.3).
   static String decodeMutf7(String s) {
@@ -715,8 +710,9 @@ class ImapService {
           .timeout(const Duration(seconds: 15));
       await client.ehlo().timeout(const Duration(seconds: 10));
       if (!useSSL && account.smtpEncryption != EncryptionType.none) {
-        await client.startTls().timeout(const Duration(seconds: 10));
-        await client.ehlo().timeout(const Duration(seconds: 10));
+        // enough_mail 3 после STARTTLS сам повторяет EHLO (новые возможности
+        // сервера — уже по защищённому соединению).
+        await client.startTls().timeout(const Duration(seconds: 20));
       }
     } catch (e) {
       // Fallback: если 465 (SSL) не подключился — пробуем 587 STARTTLS
@@ -728,8 +724,7 @@ class ImapService {
         await client.connectToServer(smtpServer, 587, isSecure: false)
             .timeout(const Duration(seconds: 15));
         await client.ehlo().timeout(const Duration(seconds: 10));
-        await client.startTls().timeout(const Duration(seconds: 10));
-        await client.ehlo().timeout(const Duration(seconds: 10));
+        await client.startTls().timeout(const Duration(seconds: 20));
       } else {
         // Соединение закрыть сразу: иначе сервер держит его до своего
         // тайм-аута (Mercury — 30 с после «554 Invalid HELO format»).
@@ -897,8 +892,8 @@ class ImapService {
   // ════════════════════════ ПАПКИ НА СЕРВЕРЕ ════════════════════════
   // Раньше у IMAP-ящиков создание папки всегда «не удавалось»: движок
   // поддерживал только Exchange. Пути — как в getFolders (encodedPath);
-  // последний сегмент enough_mail кодирует сам, поэтому передаётся
-  // раскодированным (см. _pathForEnoughMail).
+  // в CREATE и RENAME enough_mail кодирует последний сегмент сам, поэтому
+  // новое имя передаётся раскодированным, а путь родителя — как у сервера.
 
   /// Создать папку в корне или внутри [parentPath]. Возвращает её путь.
   Future<String?> createFolder(AccountModel account, String name, {String? parentPath}) =>
@@ -999,7 +994,7 @@ class ImapService {
     // и чужой SELECT переключит текущую папку посреди работы.
     return _withClient(account, (client) async {
     try {
-      final mailbox = await client.selectMailboxByPath(folderId);
+      final mailbox = await client.selectWirePath(folderId);
 
       final total = mailbox.messagesExists;
       if (total <= 0) {
@@ -1194,7 +1189,7 @@ class ImapService {
   Future<List<EmailModel>> fetchByUids(AccountModel account, {required String folderId, required List<int> uids}) {
     if (uids.isEmpty) return Future.value(const <EmailModel>[]);
     return _withClient(account, (client) async {
-      await client.selectMailboxByPath(folderId);
+      await client.selectWirePath(folderId);
       return _fetchEach(client, account, folderId, uids);
     });
   }
@@ -1243,11 +1238,11 @@ class ImapService {
       final condStore = _condStore(client) && !_fastOff.contains('${account.id}|$folderId');
       Mailbox box;
       try {
-        box = await client.selectMailboxByPath(folderId, enableCondStore: condStore);
+        box = await client.selectWirePath(folderId, enableCondStore: condStore);
       } catch (e) {
         if (!condStore || _isConnectionError(e)) rethrow;
         _fastSyncFailed(account, folderId, e);
-        box = await client.selectMailboxByPath(folderId);
+        box = await client.selectWirePath(folderId);
       }
       final total = box.messagesExists;
       final validity = box.uidValidity ?? 0;
@@ -1426,20 +1421,23 @@ class ImapService {
     if (qresync) {
       // SELECT (QRESYNC (UIDVALIDITY MODSEQ окно-UID)): изменённые флаги
       // приходят строками FETCH, удалённые — VANISHED (EARLIER). enough_mail
-      // передаёт их событиями шины клиента, а не в результате SELECT.
+      // передаёт их событиями клиента (eventStream), а не в результате SELECT.
       final gone = vanished = <int>{};
       final subs = [
-        client.eventBus.on<ImapFetchEvent>().listen((e) => take(e.message)),
-        client.eventBus.on<ImapVanishedEvent>().listen((e) {
-          final seq = e.vanishedMessages;
-          if (seq != null && !seq.isNil && seq.isNotEmpty) gone.addAll(seq.toList());
+        client.eventStream.listen((e) {
+          if (e is ImapFetchEvent) {
+            take(e.message);
+          } else if (e is ImapVanishedEvent) {
+            final seq = e.vanishedMessages;
+            if (seq != null && !seq.isNil && seq.isNotEmpty) gone.addAll(seq.toList());
+          }
         }),
       ];
       try {
-        box = await client.selectMailboxByPath(folderId,
+        box = await client.selectWirePath(folderId,
             qresync: QResyncParameters(known.uidValidity, known.highestModSeq)
               ..knownUids = MessageSequence.fromRange(known.minUid, known.maxUid, isUidSequence: true));
-        // События шины доставляются асинхронно — даём им дойти.
+        // События доставляются асинхронно — даём им дойти.
         await Future<void>.delayed(Duration.zero);
       } finally {
         for (final s in subs) {
@@ -1447,7 +1445,7 @@ class ImapService {
         }
       }
     } else {
-      box = await client.selectMailboxByPath(folderId, enableCondStore: true);
+      box = await client.selectWirePath(folderId, enableCondStore: true);
     }
     final validity = box.uidValidity ?? 0;
     final modSeq = box.highestModSequence;
@@ -1651,7 +1649,7 @@ class ImapService {
     // с параллельным запросом к другой папке (см. _withAccountLock).
     return _withClient(account, (client) async {
     try {
-      await client.selectMailboxByPath(folderId);
+      await client.selectWirePath(folderId);
 
       final sequence = MessageSequence.fromId(uid, isUid: true);
 
@@ -2295,7 +2293,7 @@ class ImapService {
               });
             }
           }
-          final box = await c.selectMailboxByPath(folderId).timeout(idleStep);
+          final box = await c.selectWirePath(folderId).timeout(idleStep);
           final state = box.uidValidity == null || box.uidNext == null
               ? null
               : '${box.uidValidity}/${box.uidNext}/${box.messagesExists}/${box.highestModSequence}';
@@ -2342,7 +2340,7 @@ class ImapService {
           // Ждём событие сервера, плановый перезапуск или «толчок» сторожа.
           final wake = waiting = StreamController<Object?>();
           final subs = <StreamSubscription<dynamic>>[
-            c.eventBus.on<ImapEvent>().listen((e) {
+            c.eventStream.listen((e) {
               if (!wake.isClosed) wake.add(e);
             }),
             poke.stream.listen((_) {
@@ -2558,7 +2556,7 @@ class ImapService {
   /// письма старше периода синхронизации на устройстве не лежат (29.10.2026).
   Future<List<int>> uidsBefore(AccountModel account, {required String folderId, required DateTime before}) =>
       _withClient<List<int>>(account, (client) async {
-        await client.selectMailboxByPath(folderId);
+        await client.selectWirePath(folderId);
         final r = await client.uidSearchMessages(searchCriteria: 'BEFORE ${imapSearchDate(before)} NOT DELETED');
         final seq = r.matchingSequence;
         if (seq == null || seq.isEmpty) return const <int>[];
@@ -2579,7 +2577,7 @@ class ImapService {
   Future<List<EmailAttachment>?> fetchAttachmentList(AccountModel account,
           {required String folderId, required int uid}) =>
       _withClient<List<EmailAttachment>?>(account, (client) async {
-        await client.selectMailboxByPath(folderId);
+        await client.selectWirePath(folderId);
         final r = await _fetchSafe(client, MessageSequence.fromId(uid, isUid: true), '(UID BODYSTRUCTURE)');
         if (r.messages.isEmpty) return null;
         final structure = r.messages.first.body;
@@ -2608,7 +2606,7 @@ class ImapService {
   Future<Uint8List?> fetchRawMessage(AccountModel account,
       {required String folderId, required int uid}) async {
     return _withClient<Uint8List?>(account, (client) async {
-      await client.selectMailboxByPath(folderId);
+      await client.selectWirePath(folderId);
       final r = await client.uidFetchMessages(MessageSequence.fromId(uid, isUid: true), '(BODY.PEEK[])');
       final m = r.messages.firstOrNull;
       if (m == null) return null;
@@ -2909,14 +2907,14 @@ class ImapService {
         AppLogger.warning('IMAP $who: папки «Отправленные» на сервере нет — копия не сохранена');
         return;
       }
-      final path = _pathForEnoughMail(c, sent.encodedPath);
+      final path = sent.encodedPath;
       appending = true;
       final text = protectedText;
       final GenericImapResult r;
       if (text != null) {
-        r = await c.appendMessageText(text, flags: [MessageFlags.seen], targetMailboxPath: path);
+        r = await c.appendMessageText(text, flags: [MessageFlags.seen], targetMailbox: c.wireMailbox(path));
       } else {
-        r = await c.appendMessage(message, flags: [MessageFlags.seen], targetMailboxPath: path);
+        r = await c.appendMessage(message, flags: [MessageFlags.seen], targetMailbox: c.wireMailbox(path));
       }
       final uids = r.responseCodeAppendUid?.targetSequence.toList() ?? const <int>[];
       if (uids.length == 1 && uids.first > 0) {
@@ -2927,7 +2925,7 @@ class ImapService {
       bool? there;
       if (mid.isNotEmpty) {
         try {
-          final box = await c.selectMailboxByPath(path);
+          final box = await c.selectWirePath(path);
           there = await _recentHasMessageId(c, box.messagesExists, mid);
         } catch (e) {
           if (_isConnectionError(e)) rethrow;
@@ -2969,7 +2967,7 @@ class ImapService {
         if (sent == null) return null;
         final Mailbox box;
         try {
-          box = await c.selectMailboxByPath(_pathForEnoughMail(c, sent.encodedPath));
+          box = await c.selectWirePath(sent.encodedPath);
         } catch (e) {
           if (_isConnectionError(e)) rethrow;
           AppLogger.debug('IMAP: «Отправленные» не открылись — $e');
@@ -3075,10 +3073,9 @@ class ImapService {
       final boxes = await c.listMailboxes(recursive: true);
       final drafts = boxes.where((b) => b.isDrafts).firstOrNull;
       if (drafts == null) return null;
-      final path = _pathForEnoughMail(c, drafts.encodedPath);
       appending = true;
       final r = await c.appendMessage(message,
-          flags: [MessageFlags.draft, MessageFlags.seen], targetMailboxPath: path);
+          flags: [MessageFlags.draft, MessageFlags.seen], targetMailbox: c.wireMailbox(drafts.encodedPath));
       final uids = r.responseCodeAppendUid?.targetSequence.toList() ?? const <int>[];
       return (path: drafts.encodedPath, uid: uids.length == 1 && uids.first > 0 ? uids.first : null);
     });
@@ -3091,7 +3088,7 @@ class ImapService {
       final boxes = await c.listMailboxes(recursive: true);
       final drafts = boxes.where((b) => b.isDrafts).firstOrNull;
       if (drafts == null) return;
-      await c.selectMailboxByPath(_pathForEnoughMail(c, drafts.encodedPath));
+      await c.selectWirePath(drafts.encodedPath);
       final found = await c.uidSearchMessages(
           searchCriteria: 'HEADER Message-ID "${messageId.replaceAll('"', '')}"');
       final seq = found.matchingSequence;
@@ -3134,7 +3131,7 @@ class ImapService {
     return _withClient(account, (c) async {
       final box = await _notesBox(c);
       if (box == null) return null;
-      final sel = await c.selectMailboxByPath(_pathForEnoughMail(c, box.encodedPath));
+      final sel = await c.selectWirePath(box.encodedPath);
       final sig = notesSignature(
           exists: sel.messagesExists, uidNext: sel.uidNext, uidValidity: sel.uidValidity, modSeq: sel.highestModSequence);
       onSignature?.call(sig);
@@ -3199,9 +3196,9 @@ class ImapService {
     await _withClient(account, canRetry: () => !appended, (c) async {
       final box = await _notesBox(c, create: true);
       if (box == null) throw Exception('IMAP: нет папки Notes');
-      final path = _pathForEnoughMail(c, box.encodedPath);
+      final path = box.encodedPath;
       appended = true;
-      await c.appendMessage(message, flags: [MessageFlags.seen], targetMailboxPath: path);
+      await c.appendMessage(message, flags: [MessageFlags.seen], targetMailbox: c.wireMailbox(path));
       // Прежние копии (тот же UUID) — удалить, кроме только что добавленной.
       if (uuid != null && uuid.isNotEmpty) await _deleteNoteCopies(c, path, uuid, keepNewest: true);
     });
@@ -3213,11 +3210,11 @@ class ImapService {
       _withClient(account, (c) async {
         final box = await _notesBox(c);
         if (box == null) return;
-        await _deleteNoteCopies(c, _pathForEnoughMail(c, box.encodedPath), uuid, keepNewest: false);
+        await _deleteNoteCopies(c, box.encodedPath, uuid, keepNewest: false);
       });
 
   Future<void> _deleteNoteCopies(ImapClient c, String path, String uuid, {required bool keepNewest}) async {
-    await c.selectMailboxByPath(path);
+    await c.selectWirePath(path);
     final MessageSequence seq;
     if (uuid.startsWith('uid:')) {
       final u = int.tryParse(uuid.substring(4));
@@ -3286,7 +3283,7 @@ class ImapService {
     return _withClient(account, limit: const Duration(minutes: 20), download: true, stall: attachmentStall,
         (client) async {
     try {
-      await client.selectMailboxByPath(folderId);
+      await client.selectWirePath(folderId);
 
       final sequence = MessageSequence.fromId(uid, isUid: true);
       // PEEK — открытие вложения не должно помечать письмо прочитанным.
@@ -3344,7 +3341,7 @@ class ImapService {
 
   Future<void> markAsRead(AccountModel account, {required String folderId, required String uid, required bool isRead}) {
     return _withClient(account, (client) async {
-      await client.selectMailboxByPath(folderId);
+      await client.selectWirePath(folderId);
       await client.uidStore(MessageSequence.fromId(_uidInt(uid), isUid: true), [MessageFlags.seen],
           action: isRead ? StoreAction.add : StoreAction.remove, silent: true);
     });
@@ -3352,7 +3349,7 @@ class ImapService {
 
   Future<void> flagEmail(AccountModel account, {required String folderId, required String uid, required bool isFlagged}) {
     return _withClient(account, (client) async {
-      await client.selectMailboxByPath(folderId);
+      await client.selectWirePath(folderId);
       await client.uidStore(MessageSequence.fromId(_uidInt(uid), isUid: true), [MessageFlags.flagged],
           action: isFlagged ? StoreAction.add : StoreAction.remove, silent: true);
     });
@@ -3404,7 +3401,7 @@ class ImapService {
   Future<Map<int, DateTime>> arrivalDates(AccountModel account,
       {required String folderId, required int minUid, required int maxUid}) {
     return _withClient(account, (client) async {
-      await client.selectMailboxByPath(folderId);
+      await client.selectWirePath(folderId);
       final r = await client.uidFetchMessages(
           MessageSequence.fromRange(minUid, maxUid, isUidSequence: true), '(UID INTERNALDATE)');
       return {
@@ -3432,7 +3429,7 @@ class ImapService {
   Future<bool> setMarks(AccountModel account,
       {required String folderId, required String uid, bool? control, bool? later}) {
     return _withClient(account, (client) async {
-      final box = await client.selectMailboxByPath(folderId);
+      final box = await client.selectWirePath(folderId);
       final perm = box.permanentMessageFlags;
       if (perm.isNotEmpty && !perm.contains(r'\*')) return false;
       final seq = MessageSequence.fromId(_uidInt(uid), isUid: true);
@@ -3453,16 +3450,16 @@ class ImapService {
     // идут параллельно и не должны путать id друг друга.
     String? newId;
     await _withClient(account, (client) async {
-      await client.selectMailboxByPath(fromFolderId);
+      await client.selectWirePath(fromFolderId);
       final seq = MessageSequence.fromId(_uidInt(uid), isUid: true);
-      final target = _pathForEnoughMail(client, toFolderId);
+      final target = client.wireMailbox(toFolderId);
       GenericImapResult res;
       if (client.serverInfo.supportsMove) {
-        res = await client.uidMove(seq, targetMailboxPath: target);
+        res = await client.uidMove(seq, targetMailbox: target);
       } else {
         // Сервер без MOVE: копия + пометка на удаление + удаление только ЭТОГО
         // письма (UID EXPUNGE), а не всех помеченных в папке.
-        res = await client.uidCopy(seq, targetMailboxPath: target);
+        res = await client.uidCopy(seq, targetMailbox: target);
         await client.uidStore(seq, [MessageFlags.deleted], action: StoreAction.add, silent: true);
         await _expungeOnly(client, seq);
       }
@@ -3494,7 +3491,7 @@ class ImapService {
       return;
     }
     await _withClient(account, (client) async {
-      await client.selectMailboxByPath(folderId);
+      await client.selectWirePath(folderId);
       final seq = MessageSequence.fromId(_uidInt(uid), isUid: true);
       if (hard && await _gmailPurge(account, client, seq, folderId)) return;
       await client.uidStore(seq, [MessageFlags.deleted], action: StoreAction.add, silent: true);
@@ -3520,13 +3517,12 @@ class ImapService {
       if (trash != null) _trashPath[account.id] = trash;
     }
     if (trash == null || trash == from) return false;
-    final path = _pathForEnoughMail(client, trash);
-    final res = await client.uidMove(seq, targetMailboxPath: path);
+    final res = await client.uidMove(seq, targetMailbox: client.wireMailbox(trash));
     final moved = res.responseCodeCopyUid?.targetSequence;
     // Номера в «Корзине» сервер не назвал — письмо там, Gmail сотрёт его
     // сам через 30 дней.
     if (moved == null || moved.isEmpty) return true;
-    await client.selectMailboxByPath(path);
+    await client.selectWirePath(trash);
     await client.uidStore(moved, [MessageFlags.deleted], action: StoreAction.add, silent: true);
     await client.uidExpunge(moved);
     return true;

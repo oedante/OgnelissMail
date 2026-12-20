@@ -26,7 +26,7 @@ const _rules = '''<?xml version="1.0"?>
 
 void main() {
   test('правило для SetRule: префикс t:, новый IsEnabled, без полей только для чтения', () {
-    final rule = XmlDocument.parse(_rules).findAllElements('Rule', namespace: '*').first;
+    final rule = XmlDocument.parse(_rules).findAllElements('Rule', namespaceUri: '*').first;
     final xml = EwsServerTools.ruleXmlForSet(rule, false);
     expect(xml, startsWith('<t:Rule><t:RuleId>AQAAAA1</t:RuleId>'));
     expect(xml, contains('<t:IsEnabled>false</t:IsEnabled>'));

@@ -1949,7 +1949,7 @@ class EwsService {
       found.setAttribute('color', '$color');
       return doc.toXmlString();
     }
-    final el = XmlElement(XmlName('category'));
+    final el = XmlElement(const XmlName.parts('category'));
     final sample = cats.firstOrNull;
     if (sample != null) {
       for (final a in sample.attributes) {

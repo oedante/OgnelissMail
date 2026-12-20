@@ -8,8 +8,14 @@
 // (TolerantImapClient) сбой одной строки не останавливает разбор остальных,
 // команда завершается в срок, а такое письмо загружается ещё раз без
 // структуры. Сервер — поддельный (fake_imap_server.dart).
+//
+// enough_mail 3 (20.12.2026) такой список разбирает сам, а при сбое
+// разбора строки пропускает её и пишет в свой журнал — письмо пропало бы
+// молча. TolerantImapClient замечает это по журналу; сбой здесь
+// имитируется (failParseForTest) — в разборщике 3.0 его нечем вызвать.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:enough_mail/enough_mail.dart' show ImapException;
@@ -46,6 +52,8 @@ void main() {
       );
 
   setUp(() async {
+    // Строка FETCH с «неразбираемой» структурой — как сбой в enough_mail 3.
+    TolerantImapClient.failParseForTest = (line) => line.contains('"BOUNDARY" "b1" "A" "1"');
     FlutterSecureStorage.setMockInitialValues({'pwd_a1': 'secret'});
     imap = ImapService(SecureStorageService());
     srv = FakeImapServer(caps: 'IMAP4rev1 IDLE', capsAtLogin: true);
@@ -54,6 +62,7 @@ void main() {
   });
 
   tearDown(() async {
+    TolerantImapClient.failParseForTest = null;
     imap.dispose();
     await srv.close();
   });
@@ -116,6 +125,41 @@ void main() {
         .fetchAttachment(account(), folderId: 'INBOX', uid: m.uid, partNumber: files.single.id)
         .timeout(const Duration(seconds: 20), onTimeout: () => fail('FETCH завис'));
     expect(String.fromCharCodes(data), '%PDF-1.4\n');
+  });
+
+  test('enough_mail 3 без имитации: нечётный список параметров разбирается сам', () async {
+    TolerantImapClient.failParseForTest = null;
+    inbox.add('Первое');
+    inbox.add('Чек').bodyStructure = _broken;
+    final d = await imap
+        .syncFolderDelta(account(), folderId: 'INBOX', backfill: 0)
+        .timeout(const Duration(seconds: 20), onTimeout: () => fail('FETCH завис'));
+    expect([for (final e in d.added) e.subject]..sort(), ['Первое', 'Чек']);
+    expect(srv.commands.where((c) => c.contains('FETCH') && c.contains('ENVELOPE') && !c.contains('BODYSTRUCTURE')),
+        isEmpty,
+        reason: 'повторная загрузка без структуры не нужна');
+  });
+
+  // Сбой разбора enough_mail 3 сообщает только строкой журнала — если её
+  // вид в новой версии изменится, TolerantImapClient перестанет замечать
+  // сбои, и письма снова будут пропадать молча.
+  test('сообщение enough_mail о сбое разбора — в ожидаемом виде', () async {
+    // Путь к пакету — из .dart_tool/package_config.json (Isolate.resolvePackageUri
+    // в flutter test недоступен).
+    final config = File('.dart_tool/package_config.json');
+    final pkgs = (jsonDecode(await config.readAsString()) as Map<String, dynamic>)['packages'] as List;
+    final em = pkgs.cast<Map<String, dynamic>>().firstWhere((p) => p['name'] == 'enough_mail');
+    final root = config.absolute.uri.resolve('${em['rootUri']}/');
+    final src = await File.fromUri(root.resolve('lib/src/imap/imap_client.dart')).readAsString();
+    expect(src, contains(r"logApp('Unable to parse untagged response [$imapResponse]: $e $s');"));
+    expect(
+        TolerantImapClient.untaggedParseError(
+            'Unable to parse untagged response [* 2 FETCH (UID 7)]: RangeError (index): Invalid value '
+                '#0      List.[] (dart:core-patch/growable_array.dart)\n#1 …',
+            '* 2 FETCH (UID 7)'),
+        'RangeError (index): Invalid value');
+    expect(TolerantImapClient.untaggedParseError('untagged not handled: [* 2 FETCH (UID 7)]', '* 2 FETCH (UID 7)'),
+        isNull);
   });
 
   test('запрос без BODYSTRUCTURE', () {

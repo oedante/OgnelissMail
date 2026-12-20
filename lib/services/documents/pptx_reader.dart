@@ -460,7 +460,7 @@ class _Ctx {
 
   /// Цвет темы по имени схемы (tx1, hlink …) через таблицу цветов.
   int? scheme(String name) =>
-      _baseColor(XmlElement(XmlName('schemeClr'), [XmlAttribute(XmlName('val'), name)]), clrMap, theme);
+      _baseColor(XmlElement(const XmlName.parts('schemeClr'), [XmlAttribute(const XmlName.parts('val'), name)]), clrMap, theme);
 
   // ─────────────────────────────── заливки ───────────────────────────────
 
@@ -543,7 +543,7 @@ class _Ctx {
     if (idx >= 1001 && idx - 1001 < theme.bgFills.length) e = theme.bgFills[idx - 1001];
     if (idx >= 1 && idx <= 999 && idx - 1 < theme.fills.length) e = theme.fills[idx - 1];
     if (e == null) return idx == 0 || ph == null ? null : DocFill.solid(ph);
-    final holder = XmlElement(XmlName('x'), const [], [e.copy()]);
+    final holder = XmlElement(const XmlName.parts('x'), const [], [e.copy()]);
     // Картинки заготовок темы — в связях темы; их почти не бывает, без них.
     return fill(holder, src, ph: ph).fill;
   }
@@ -1230,16 +1230,16 @@ class _Ctx {
       }
       final refColor = fontRef?.childElements.firstOrNull;
       if (refColor != null && !kids.any((e) => e.local == 'solidFill')) {
-        kids.add(XmlElement(XmlName('solidFill'), const [], [refColor.copy()]));
+        kids.add(XmlElement(const XmlName.parts('solidFill'), const [], [refColor.copy()]));
       }
       if (fr == 'major' || fr == 'minor') {
         kids.add(
-          XmlElement(XmlName('latin'), [XmlAttribute(XmlName('typeface'), fr == 'major' ? '+mj-lt' : '+mn-lt')]),
+          XmlElement(const XmlName.parts('latin'), [XmlAttribute(const XmlName.parts('typeface'), fr == 'major' ? '+mj-lt' : '+mn-lt')]),
         );
       }
-      refRPr = XmlElement(XmlName('defRPr'), [
+      refRPr = XmlElement(const XmlName.parts('defRPr'), [
         for (final at in tableText?.attributes ?? const <XmlAttribute>[])
-          XmlAttribute(XmlName(at.name.local), at.value),
+          XmlAttribute(XmlName.parts(at.name.local), at.value),
       ], kids);
     }
     final runChain = <XmlElement?>[
@@ -1593,7 +1593,7 @@ class _Ctx {
         for (final p in parts.reversed) {
           final s = p.kid('tcTxStyle');
           if (s == null) continue;
-          txt ??= XmlElement(XmlName('defRPr'));
+          txt ??= XmlElement(const XmlName.parts('defRPr'));
           if (txt.getAttribute('b') == null && s.attr('b') != null) {
             txt.setAttribute('b', s.attr('b') == 'on' ? '1' : '0');
           }
@@ -1603,8 +1603,8 @@ class _Ctx {
           final c = color(s, ph: null) ?? color(s.kid('fontRef'));
           if (c != null && txt.childElements.isEmpty) {
             txt.children.add(
-              XmlElement(XmlName('solidFill'), const [], [
-                XmlElement(XmlName('srgbClr'), [XmlAttribute(XmlName('val'), _hex(c))]),
+              XmlElement(const XmlName.parts('solidFill'), const [], [
+                XmlElement(const XmlName.parts('srgbClr'), [XmlAttribute(const XmlName.parts('val'), _hex(c))]),
               ]),
             );
           }
@@ -1616,7 +1616,7 @@ class _Ctx {
                 tx,
                 _TextStyles([tx.kid('lstStyle')], [master?.txStyle('otherStyle'), r._defaultStyle], null),
                 src,
-                cellPr: tcPr ?? XmlElement(XmlName('tcPr')),
+                cellPr: tcPr ?? XmlElement(const XmlName.parts('tcPr')),
                 tableText: txt,
               );
         cells.add(

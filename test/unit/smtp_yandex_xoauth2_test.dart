@@ -1,6 +1,7 @@
 // Отправка с ящика Яндекса через OAuth (1.8.12, журнал владельца 30.10.2026
-// 13:29): на «AUTH XOAUTH2» сервер отвечает голым «334», enough_mail падал
-// на разборе (RangeError), вход висел до тайм-аута — письма не уходили.
+// 13:29): на «AUTH XOAUTH2» сервер отвечает голым «334», enough_mail 2.1
+// падал на разборе (RangeError), вход висел до тайм-аута — письма не
+// уходили. В enough_mail 3 (20.12.2026) это исправлено и в самой библиотеке.
 // Сервер здесь — локальный, отвечает как smtp.yandex.ru.
 
 import 'dart:async';
@@ -63,7 +64,11 @@ void main() {
     await client.disconnect();
   });
 
-  test('без исправления вход не завершается (то, что было в журнале)', () async {
+  // В enough_mail 2.1 тот же вход без TolerantSmtpClient висел до тайм-аута
+  // (RangeError в обработчике сокета — то, что было в журнале). В 3.0
+  // голый код ответа разбирает и сама библиотека; дополнение пробелом
+  // (normalize) оставлено — оно ничему не мешает.
+  test('enough_mail 3: голое «334» разбирает и сама библиотека', () async {
     final got = <String>[];
     final server = await _yandexLike(got);
     addTearDown(server.close);
@@ -72,14 +77,14 @@ void main() {
       final client = SmtpClient('test.local');
       await client.connectToServer('127.0.0.1', server.port, isSecure: false);
       await client.ehlo();
-      await expectLater(
-        client.authenticate('user@yandex.ru', 'token-1', AuthMechanism.xoauth2).timeout(const Duration(seconds: 2)),
-        throwsA(isA<TimeoutException>()),
-      );
+      final r = await client
+          .authenticate('user@yandex.ru', 'token-1', AuthMechanism.xoauth2)
+          .timeout(const Duration(seconds: 5));
+      expect(r.code, 235);
       try {
         await client.disconnect();
       } catch (_) {}
     }, (e, _) => errors.add(e));
-    expect(errors.whereType<RangeError>(), isNotEmpty);
+    expect(errors.whereType<RangeError>(), isEmpty);
   });
 }

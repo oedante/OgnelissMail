@@ -100,11 +100,11 @@ dependencies {
     // Connector тянет JVM-сборку com.google.crypto.tink:tink, а в приложении
     // уже есть Android-сборка tink-android (те же классы) — из-за этого
     // сборка падала на «Duplicate class». Берём только tink-android той же
-    // версии, что нужна connector.
-    implementation("org.unifiedpush.android:connector:3.3.5") {
+    // версии, что нужна connector (3.3.6 — Tink 1.24.0, 20.12.2026).
+    implementation("org.unifiedpush.android:connector:3.3.6") {
         exclude(group = "com.google.crypto.tink", module = "tink")
     }
-    implementation("com.google.crypto.tink:tink-android:1.23.0")
+    implementation("com.google.crypto.tink:tink-android:1.24.0")
     // Сигнал ставит разовую задачу плагина workmanager (его BackgroundWorker);
     // версия — та же, что у плагина (workmanager_android 0.10.9).
     implementation("androidx.work:work-runtime:2.11.2")

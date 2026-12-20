@@ -7,9 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/data/models/email_model.dart';
 import 'package:ogneliss/services/notifications/ios_notify_extension.dart';
+import 'package:ogneliss/services/notifications/notification_action_handler.dart' show NotificationPinGuard;
 import 'package:ogneliss/services/notifications/notification_router.dart';
 import 'package:ogneliss/services/rules/device_rules_service.dart';
 import 'package:ogneliss/services/rules/sender_rules_service.dart';
+import 'package:ogneliss/services/security/managed_config.dart';
 import 'package:ogneliss/services/sync/sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -260,6 +262,26 @@ void main() {
           isNull);
       expect(NotificationRouter.extMessage(jsonEncode({'type': 'mail_summary', 'accountId': '1'})), isNull);
       expect(NotificationRouter.extMessage('summary:1'), isNull);
+    });
+  });
+
+  // «Копировать код» (19.12.2026): расширение ставит кнопку, только если
+  // приложение разрешило.
+  group('кнопка «Копировать код» в уведомлениях расширения', () {
+    test('по умолчанию — да', () async {
+      final p = await _prefs();
+      expect(_build(p, const [], const [])['code'], isTrue);
+    });
+
+    test('PIN, запрет копирования или скрытое содержимое — нет', () async {
+      for (final v in <Map<String, Object>>[
+        {NotificationPinGuard.pinSetKey: true},
+        {ManagedPolicy.prefKey: '{"${ManagedKeys.blockCopy}": true}'},
+        {ManagedPolicy.prefKey: '{"${ManagedKeys.hideNotificationContent}": true}'},
+      ]) {
+        final p = await _prefs(v);
+        expect(_build(p, const [], const [])['code'], isFalse, reason: '$v');
+      }
     });
   });
 }

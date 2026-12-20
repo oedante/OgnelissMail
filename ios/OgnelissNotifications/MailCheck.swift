@@ -377,6 +377,14 @@ enum MailCheck {
       payload["fromEmail"] = s.mail.fromEmail
       payload["subject"] = s.mail.subject
     }
+    // Одноразовый код в теме (19.12.2026) — кнопка «Копировать код»: она
+    // открывает приложение, и оно копирует код из payload. Категорию
+    // CODE_EXT регистрирует приложение (NotificationService.initialize).
+    if cfg.code && !cfg.hide, let code = OneTimeCode.find(s.mail.subject) {
+      c.categoryIdentifier = "CODE_EXT"
+      payload["code"] = code
+      if !cfg.copied.isEmpty { payload["copied"] = cfg.copied }
+    }
     c.userInfo = userInfo(payload: json(payload), loud: s.loud)
     return c
   }
@@ -424,5 +432,120 @@ enum MailCheck {
       h = (h ^ UInt32(c)) &* 0x01000193
     }
     return Int(h & 0x7FFF_FFFF)
+  }
+}
+
+/// Одноразовый код в теме письма («482913 — ваш код», «G-123456 is your
+/// Google verification code») для кнопки «Копировать код». Копия правил
+/// OneTimeCode из приложения (lib/services/mail/one_time_code.dart): правите
+/// там — поправьте и здесь. Текста письма расширение не загружает, поэтому —
+/// только по теме.
+enum OneTimeCode {
+  static let maxAfterKeyword = 60
+  static let maxBeforeKeyword = 40
+
+  private static let word = try? NSRegularExpression(
+    pattern: [
+      #"(?<![\p{L}\p{N}])("#,
+      #"код(?:а|у|ом|е|ы|ов)?|пароль|пароля|паролем|одноразов\p{L}*|подтвержд\p{L}*|підтвердж\p{L}*|верификац\p{L}*|"#,
+      #"codes?|passcode|otp|pin|verification|verify|one[- ]time|2fa|"#,
+      #"código|codigo|codice|verificaci\p{L}*|verificação|verifica|vérification|"#,
+      #"bestätigungscode|sicherheitscode|einmalcode|anmeldecode|verifizierungscode|zugangscode|"#,
+      #"verificatiecode|beveiligingscode|verifieringskod|bekræftelseskode|bekreftelseskode|vahvistuskoodi|"#,
+      #"kod|kodu|kodunuz|kód|kódu|koodi|kode|weryfikac\p{L}*|doğrulama|ověřovací|overovací|"#,
+      #"κωδικ\p{L}*|رمز|קוד"#,
+      #")(?![\p{L}])"#,
+    ].joined(),
+    options: [.caseInsensitive])
+
+  private static let wordCjk = try? NSRegularExpression(
+    pattern: #"(验证码|驗證碼|校验码|动态码|認証コード|確認コード|認証番号|ワンタイム|인증\s?번호|인증\s?코드)"#)
+
+  private static let number = try? NSRegularExpression(
+    pattern: [
+      #"(?<![\p{L}\p{N}#№+\-/.,:@_\$€£₽=\&?%])(?<!\p{N}[ \u00A0])(?:G-)?([0-9]{3}[ \-][0-9]{3}|[0-9]{4,8})"#,
+      #"(?![\p{N}\p{L}]|[.,:/\-]\p{N}|[ \u00A0]\p{N}|@)"#,
+    ].joined())
+
+  private static let currency = try? NSRegularExpression(
+    pattern: #"^[ \u00A0]?(₽|\$|€|£|¥|₸|₴|руб|р\.|rub|usd|eur|грн|тенге|сум)"#, options: [.caseInsensitive])
+
+  private static let wordOrNumber = try? NSRegularExpression(pattern: #"[\p{L}\p{N}]+"#)
+  private static let letters = try? NSRegularExpression(pattern: #"\p{L}+"#)
+
+  private static let badBefore = [
+    "promo", "промо", "discount", "скидоч", "coupon", "купон", "voucher", "gift", "подароч",
+    "zip", "post", "area", "country", "region", "qr", "bar", "source", "error", "ошибк", "status",
+    "referral", "invite", "invitation", "реферал", "пригласит", "card",
+  ]
+  private static let badAfter = [
+    "товар", "город", "регион", "стран", "подразделен", "продукт", "ошибк", "скидк", "акци", "купон",
+    "error", "product", "postal", "qr", "промо", "promo", "discount", "coupon",
+  ]
+  private static let badLeft = [
+    "заказ", "order", "номер", "тел", "phone", "счет", "счёт", "invoice", "инн", "огрн", "бик",
+    "кпп", "договор", "contract", "ticket", "билет", "рейс", "flight", "трек", "track", "copyright",
+  ]
+  private static let badSigns = ["№", "#", "©", "(c)"]
+
+  static func find(_ text: String) -> String? {
+    guard let word, let number else { return nil }
+    let ns = text as NSString
+    let all = NSRange(location: 0, length: ns.length)
+
+    func slice(_ from: Int, _ to: Int) -> String {
+      let a = max(0, from)
+      let b = min(ns.length, to)
+      return a < b ? ns.substring(with: NSRange(location: a, length: b - a)).lowercased() : ""
+    }
+    func tokens(_ re: NSRegularExpression?, _ s: String) -> [String] {
+      let n = s as NSString
+      return (re?.matches(in: s, range: NSRange(location: 0, length: n.length)) ?? []).map { n.substring(with: $0.range) }
+    }
+
+    var words: [NSRange] = []
+    for m in word.matches(in: text, range: all) {
+      let start = m.range.location
+      let end = m.range.location + m.range.length
+      if let prev = tokens(wordOrNumber, slice(start - 24, start)).last,
+         badBefore.contains(where: { prev.hasPrefix($0) }) { continue }
+      let after = slice(end, end + 16).trimmingCharacters(in: .whitespaces)
+      if badAfter.contains(where: { after.hasPrefix($0) }) { continue }
+      words.append(m.range)
+    }
+    for m in wordCjk?.matches(in: text, range: all) ?? [] { words.append(m.range) }
+    if words.isEmpty { return nil }
+
+    var best: String?
+    var bestDistance = maxAfterKeyword + 1
+    for m in number.matches(in: text, range: all) {
+      let start = m.range.location
+      let end = m.range.location + m.range.length
+      let left = slice(start - 12, start)
+      if badSigns.contains(where: { left.contains($0) }) { continue }
+      if tokens(letters, left).contains(where: { w in badLeft.contains(where: { w.hasPrefix($0) }) }) { continue }
+      let tail = ns.substring(from: end)
+      if let currency, currency.firstMatch(in: tail, range: NSRange(location: 0, length: (tail as NSString).length)) != nil {
+        continue
+      }
+      let digits = ns.substring(with: m.range(at: 1))
+        .replacingOccurrences(of: " ", with: "")
+        .replacingOccurrences(of: "-", with: "")
+      var distance = maxAfterKeyword + 1
+      for w in words {
+        let ws = w.location
+        let we = w.location + w.length
+        if we <= start && start - we < distance { distance = start - we }
+        if ws >= end && ws - end <= maxBeforeKeyword && ws - end < distance { distance = ws - end }
+      }
+      if distance > maxAfterKeyword { continue }
+      // Год («© 2026») — только сразу после слова «код».
+      if digits.count == 4, let n = Int(digits), n >= 1900 && n <= 2099 && distance > 15 { continue }
+      if distance < bestDistance {
+        bestDistance = distance
+        best = digits
+      }
+    }
+    return best
   }
 }

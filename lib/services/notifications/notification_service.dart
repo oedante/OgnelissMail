@@ -22,6 +22,7 @@ import 'notification_background.dart';
 import 'notification_text.dart';
 import 'handled_mail.dart' show ShownMail;
 import 'messenger_notifications.dart';
+import '../mail/one_time_code.dart';
 import '../security/managed_config.dart';
 import 'package:crypto/crypto.dart' show sha1;
 import 'package:path/path.dart' as p;
@@ -123,6 +124,7 @@ class NotificationService {
   Map<String, Object?> extensionTexts() => {
         'noSubject': _t('noSubject'),
         'newMessage': _t('newMessage'),
+        'copied': _t('copied'),
         'count': [for (var n = 0; n <= 20; n++) _newMailCount(n)],
       };
 
@@ -161,6 +163,22 @@ class NotificationService {
           DarwinNotificationAction.plain('mark_read', _t('ntfMarkRead')),
           DarwinNotificationAction.plain('delete', _t('ntfDelete'),
               options: {DarwinNotificationActionOption.destructive}),
+        ]),
+        // Письмо с одноразовым кодом (19.12.2026): Копировать код ·
+        // Прочитано · Удалить. Копирует открытое приложение: в фоне iOS
+        // буфер обмена не обещает.
+        DarwinNotificationCategory('CODE', actions: [
+          DarwinNotificationAction.plain('copy_code', _t('actionCopyCode'),
+              options: {DarwinNotificationActionOption.foreground}),
+          DarwinNotificationAction.plain('mark_read', _t('ntfMarkRead')),
+          DarwinNotificationAction.plain('delete', _t('ntfDelete'),
+              options: {DarwinNotificationActionOption.destructive}),
+        ]),
+        // То же из расширения уведомлений iPhone (MailCheck.swift): номера
+        // письма в базе расширение не знает — только «Копировать код».
+        DarwinNotificationCategory('CODE_EXT', actions: [
+          DarwinNotificationAction.plain('copy_code', _t('actionCopyCode'),
+              options: {DarwinNotificationActionOption.foreground}),
         ]),
         // Приглашение на встречу (письмо Exchange с запросом ответа).
         DarwinNotificationCategory('INVITE', actions: [
@@ -331,6 +349,10 @@ class NotificationService {
       smartReplyBodies = const [];
       folderLabel = null;
     }
+    // Одноразовый код (19.12.2026): «Копировать код» вместо «Ответить» —
+    // на такие письма не отвечают. Нет кнопки при скрытом содержимом, PIN
+    // приложения и запрете копирования (MDM).
+    final code = emailCode(_prefs, hidden: hideContent, isInvite: isInvite, subject: subject, text: fullText ?? preview);
     final payload = jsonEncode({
       'type': 'email',
       'accountId': accountId,
@@ -339,6 +361,8 @@ class NotificationService {
       'fromEmail': fromEmail,
       'subject': subject,
       'smartReplies': smartReplyBodies,
+      'code': ?code,
+      if (code != null) 'copied': _t('copied'),
     });
     // PIN приложения (2.0.0): без кнопок — нажатие открывает приложение, и
     // оно спрашивает PIN (NotificationPinGuard).
@@ -351,6 +375,8 @@ class NotificationService {
             AndroidNotificationAction('invite_tentative', _t('meetingTentative')),
             AndroidNotificationAction('invite_decline', _t('decline')),
           ]
+        : code != null
+        ? <AndroidNotificationAction>[AndroidNotificationAction('copy_code', _t('actionCopyCode'))]
         : <AndroidNotificationAction>[
       // Ответ прямо из шторки: обрабатывает фоновый обработчик и при открытом,
       // и при выгруженном приложении (09.10.2026). С showsUserInterface: true
@@ -360,7 +386,7 @@ class NotificationService {
           inputs: [AndroidNotificationActionInput(label: _t('ntfReplyInput'))]),
     ];
     if (!isInvite && !pinLocked) {
-      for (var i = 0; i < smartReplyLabels.length && i < 2; i++) {
+      for (var i = 0; code == null && i < smartReplyLabels.length && i < 2; i++) {
         actions.add(AndroidNotificationAction('smart_reply_$i', smartReplyLabels[i]));
       }
       // Android показывает не больше трёх кнопок: Ответить · Прочитано ·
@@ -415,7 +441,7 @@ class NotificationService {
     final darwin = DarwinNotificationDetails(
         presentAlert: true, presentSound: _soundOn && !silent && !quiet, presentBadge: true, badgeNumber: badge,
         subtitle: subj,
-        categoryIdentifier: isInvite ? 'INVITE' : 'EMAIL', threadIdentifier: thread);
+        categoryIdentifier: _category(isInvite: isInvite, code: code), threadIdentifier: thread);
 
     final avatar = messenger
         ? await MessengerNotify.avatar(
@@ -428,7 +454,7 @@ class NotificationService {
     if (messenger && Platform.isIOS) {
       final shown = await MessengerNotify.showIos(MessengerNotify.iosArgs(
         id: id, title: title, subtitle: subj, body: body,
-        threadId: thread, category: isInvite ? 'INVITE' : 'EMAIL',
+        threadId: thread, category: _category(isInvite: isInvite, code: code),
         sound: _soundOn && !silent && !quiet, badge: badge, payload: payload,
         senderEmail: fromEmail, avatar: avatar,
       ));
@@ -1202,6 +1228,39 @@ class NotificationService {
 
   /// Payload уведомления, нажатием на которое запущено приложение
   /// (холодный старт). Кнопки уведомлений сюда не попадают.
+  /// Категория уведомления о письме на iPhone и Mac — набор кнопок.
+  static String _category({required bool isInvite, String? code}) => categoryFor(isInvite: isInvite, code: code);
+
+  @visibleForTesting
+  static String categoryFor({required bool isInvite, String? code}) =>
+      isInvite ? 'INVITE' : (code != null ? 'CODE' : 'EMAIL');
+
+  /// Одноразовый код для кнопки «Копировать код»; null — кнопки нет:
+  /// содержимое скрыто политикой, приглашение, PIN приложения, запрет
+  /// копирования (MDM) или кода в письме нет.
+  @visibleForTesting
+  static String? emailCode(SharedPreferences? prefs,
+      {required bool hidden, required bool isInvite, required String subject, String? text}) {
+    if (hidden || isInvite || NotificationPinGuard.pinSet(prefs) || ManagedPolicy.fromPrefs(prefs).blockCopy) {
+      return null;
+    }
+    return OneTimeCode.find(subject, text);
+  }
+
+  /// Приложение открыто кнопкой «Копировать код» (iPhone, Mac: кнопка
+  /// открывает приложение) — данные уведомления; иначе null.
+  Future<String?> launchCodePayload() async {
+    if (_skipOnThisPlatform() || Platform.isAndroid) return null;
+    try {
+      final d = await _plugin.getNotificationAppLaunchDetails();
+      final r = d?.notificationResponse;
+      if (d == null || !d.didNotificationLaunchApp || r == null || r.actionId != 'copy_code') return null;
+      return r.payload;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<String?> launchPayload() async {
     if (_skipOnThisPlatform()) return null;
     try {

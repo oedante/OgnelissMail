@@ -22,6 +22,7 @@ import 'package:ogneliss/features/mail/screens/mail_detail_screen.dart';
 import 'package:ogneliss/features/mail/widgets/conversation_thread_view.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/background/work_scheduler.dart';
+import 'package:ogneliss/services/notifications/code_clipboard.dart';
 import 'package:ogneliss/widgets/common/hide_on_scroll.dart';
 import 'package:ogneliss/widgets/navigation/app_bottom_bar.dart';
 import 'package:ogneliss/widgets/navigation/system_strip.dart';
@@ -380,6 +381,64 @@ void main() {
     // «В архив» — только на панели.
     expect(find.byIcon(AppIcons.archive), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await _done(tester, db);
+  });
+
+  // «Копировать код» (19.12.2026): письмо с одноразовым кодом — чип в строке
+  // сведений, нажатие копирует код.
+  testWidgets('письмо с кодом — «Копировать код · 482913», нажатие копирует', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    final copied = <String>[];
+    CodeClipboard.debugCopy = (c, _) async {
+      copied.add(c);
+      return true;
+    };
+    addTearDown(() => CodeClipboard.debugCopy = null);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(() async {
+      final db = await _db();
+      await db.into(db.emails).insert(EmailsCompanion.insert(
+            id: 'INBOX:45',
+            accountId: 'a1',
+            folderId: 'INBOX',
+            fromEmail: 'noreply@service.example',
+            fromName: const Value('Сервис'),
+            toRecipients: '[]',
+            subject: 'Код подтверждения',
+            bodyPlain: const Value('Ваш код: 482913. Никому не сообщайте его.'),
+            bodyPreview: const Value('Ваш код: 482913. Никому не сообщайте его.'),
+            receivedAt: DateTime(2026, 12, 19, 9, 0),
+            isRead: const Value(true),
+          ));
+      return db;
+    }))!;
+    await tester.pumpWidget(_app(db, prefs, const MailDetailScreen(emailId: 'INBOX:45', accountId: 'a1')));
+    await _settle(tester, rounds: 16);
+
+    expect(find.text('Копировать код · 482913'), findsOneWidget);
+    await tester.tap(find.text('Копировать код · 482913'));
+    await _settle(tester, rounds: 4);
+    expect(copied, ['482913']);
+    // Строка сведений «Скопировано» (её показывает оболочка приложения)
+    // скрывается сама через 5 с.
+    await tester.pump(const Duration(seconds: 6));
+    expect(tester.takeException(), isNull);
+    await _done(tester, db);
+  });
+
+  testWidgets('письмо без кода — чипа нет', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_db))!;
+    await tester.pumpWidget(_app(db, prefs, const MailDetailScreen(emailId: 'INBOX:42', accountId: 'a1')));
+    await _settle(tester);
+    expect(find.textContaining('Копировать код'), findsNothing);
     await _done(tester, db);
   });
 

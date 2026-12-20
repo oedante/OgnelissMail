@@ -55,6 +55,7 @@ import '../rules/device_rules_service.dart';
 import '../rules/sender_rules_service.dart';
 import '../security/managed_config.dart' show ManagedPolicy;
 import 'account_notify_mode.dart';
+import 'notification_action_handler.dart' show NotificationPinGuard;
 import 'notification_service.dart';
 import 'notification_text.dart';
 
@@ -185,6 +186,11 @@ class IosNotifyExtension {
       'fg': foreground,
       'sound': prefs.getBool('s_notif_sound') ?? true,
       'hide': ManagedPolicy.fromPrefs(prefs).hideNotificationContent,
+      // «Копировать код» (19.12.2026) — как у уведомлений приложения: нет
+      // при PIN, запрете копирования и скрытом содержимом.
+      'code': !NotificationPinGuard.pinSet(prefs) &&
+          !ManagedPolicy.fromPrefs(prefs).blockCopy &&
+          !ManagedPolicy.fromPrefs(prefs).hideNotificationContent,
       'quiet': _quietHours(prefs),
       'focus': _focus(prefs),
       'rules': rulesOn ? _deviceRules(prefs) : const <Object>[],

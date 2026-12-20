@@ -3,7 +3,7 @@
 // выбор основного (для отправки по умолчанию), удаление, полная
 // пересинхронизация; группы ящиков — строкой (05.12.2026).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../widgets/ui/confirm_dialog.dart';

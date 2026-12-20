@@ -6,7 +6,7 @@
 // Раньше главный экран настроек был плоским списком с кружками-значками, а
 // экран аккаунта — карточками: два вида в одном приложении.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_theme.dart' show AppColors;
 import '../../core/theme/ogneliss_look.dart';

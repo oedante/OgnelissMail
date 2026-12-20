@@ -5,7 +5,7 @@
 // swipe_done_test.
 // Подсказка о свайпах — один раз.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/widgets/common/slidable_spring_back.dart';

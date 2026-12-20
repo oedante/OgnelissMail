@@ -7,7 +7,7 @@
 // Рисуется прямо в тексте письма (WidgetSpan в MailNativeBody), поэтому
 // письмо остаётся «простым» и показывается виджетами в обычном размере.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/text_safe.dart' show initialOf;
 import '../../../widgets/common/hero_email_transition.dart';

@@ -2,7 +2,7 @@
 // 31.10.2026): условие @media по схеме цветов решает приложение — блоки под
 // нужную схему без условия, под другую — убраны.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/utils/mail_color_scheme.dart';
 import 'package:ogneliss/features/mail/widgets/mail_html_view.dart';

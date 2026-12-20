@@ -10,7 +10,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' hide Column, Table;
-import 'package:flutter/material.dart' show Theme, Brightness;
+import 'package:material_ui/material_ui.dart' show Theme, Brightness;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

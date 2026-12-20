@@ -9,7 +9,7 @@
 // Разделы приложения». Теперь он и здесь, где его ищут.
 
 import '../../../widgets/ui/action_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../widgets/ui/settings_group.dart';

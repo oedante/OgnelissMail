@@ -7,7 +7,7 @@
 // 8 dp, без теней: спокойный деловой вид. Выбранная — цветом выбора темы.
 // Число (непрочитанные) — в правом верхнем углу.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/tokens.dart';
 import 'quick_long_press.dart' show secondaryAsHold;

@@ -20,7 +20,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show Variable, Value, BooleanExpressionOperators;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:go_router/go_router.dart';
@@ -34,6 +34,7 @@ import '../../../data/database/app_database.dart';
 import '../../../data/providers/database_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/offline_send_service.dart';
+import '../../../widgets/common/slidable_spring_back.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../data/models/folder_model.dart';
@@ -477,7 +478,7 @@ class _OutboxListState extends ConsumerState<OutboxList> {
       endActionPane: ActionPane(
         motion: const BehindMotion(),
         extentRatio: 0.35,
-        dismissible: DismissiblePane(
+        dismissible: SafeDismissiblePane(
           confirmDismiss: () => _cancel(item),
           onDismissed: () => setState(() => _hidden.add(item.queueId)),
         ),

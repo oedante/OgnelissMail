@@ -2,7 +2,7 @@
 // Настройки модуля Заметки: превью в списке, порядок сортировки.
 
 import '../../../widgets/ui/app_radio_tile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

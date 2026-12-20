@@ -2,7 +2,7 @@
 // (классификатор и блоки), планировщик фоновой работы, документ окна
 // письма. Чистая логика — без WebView, базы и сети.
 
-import 'package:flutter/material.dart' show Colors;
+import 'package:material_ui/material_ui.dart' show Colors;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/utils/linkify.dart';
 import 'package:ogneliss/features/mail/widgets/mail_html_view.dart';

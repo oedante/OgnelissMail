@@ -2,7 +2,7 @@
 // Поиск и объединение дублей контактов (по нормализованному email). Слияние заполняет
 // пустые поля основного контакта из дублей и удаляет остальные (локально + на сервере).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import 'package:drift/drift.dart' hide Column;

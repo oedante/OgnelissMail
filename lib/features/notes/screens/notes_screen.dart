@@ -3,7 +3,7 @@
 // заголовок, поиск, пустое состояние «No Notes», синяя FAB «+».
 
 import '../../../widgets/ui/section_band.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart';
 import '../../../core/theme/tokens.dart';

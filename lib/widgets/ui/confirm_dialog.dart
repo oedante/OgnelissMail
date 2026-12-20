@@ -4,7 +4,7 @@
 // заголовок-вопрос, пояснение, «Отмена» и действие цветом ошибки темы.
 // Раньше кнопка удаления была то синей, то красной — в зависимости от экрана.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 

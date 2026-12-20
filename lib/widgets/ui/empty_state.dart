@@ -5,7 +5,7 @@
 // размеры значков (72–80), цвета (disabledColor, hintColor, alpha 0.15–0.5)
 // и отступы, а у контактов — просто строка текста.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_icons.dart';
 
 import '../../core/theme/tokens.dart';

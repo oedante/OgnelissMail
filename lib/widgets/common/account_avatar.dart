@@ -6,7 +6,7 @@
 // службы — как в меню и на нижней панели (HeroEmailAvatar), вокруг — кольцо
 // цвета ящика: цвет по-прежнему различает ящики с похожими фото.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/text_safe.dart' show initialOf;
 import '../../data/models/account_model.dart';

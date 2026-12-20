@@ -33,7 +33,7 @@
 //    пока тянешь. Подпись — справа от значка (слева у правой панели):
 //    значок на месте, как и раньше.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
 import '../../core/theme/tokens.dart';

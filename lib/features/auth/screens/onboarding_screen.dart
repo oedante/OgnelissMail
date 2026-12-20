@@ -5,7 +5,7 @@
 // 3. Безопасность
 
 import '../../../core/constants/exchange_feature.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import 'package:flutter/services.dart';

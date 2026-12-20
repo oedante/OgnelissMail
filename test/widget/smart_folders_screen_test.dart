@@ -1,7 +1,7 @@
 // Умные папки (29.11.2026): окно папки, список с выключателями, раздел
 // бокового меню между «Папками» и «Избранным».
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/database/app_database.dart';

@@ -8,7 +8,7 @@
 // «Далее» или Enter — карточка задачи (showTaskEditor) с заполненными
 // полями: там можно поправить и сохранить. Сразу ничего не создаётся.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_icons.dart';

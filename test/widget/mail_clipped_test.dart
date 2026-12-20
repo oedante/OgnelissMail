@@ -1,7 +1,7 @@
 // Очень длинное письмо — начало и «Показать письмо целиком» (1.9.x, просьба
 // владельца 31.10.2026): плашка под письмом, по кнопке — письмо целиком.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/utils/mail_clip.dart';
 import 'package:ogneliss/features/mail/widgets/desktop_mail_body.dart';

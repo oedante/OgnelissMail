@@ -5,7 +5,7 @@
 // RadioGroup вокруг одной строки: выбранной считается строка, у которой
 // value == groupValue, нажатие вызывает onChanged.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppRadioTile<T> extends StatelessWidget {
   final T value;

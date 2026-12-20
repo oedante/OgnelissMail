@@ -2,7 +2,7 @@
 // «Тихие часы»: в заданном интервале уведомления о письмах не показываются.
 // Хранится в SharedPreferences. Поддерживает интервал через полночь (22:00–08:00).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

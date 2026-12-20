@@ -9,7 +9,7 @@
 // Здесь кнопка — 36 без запаса касания, плашка — с равными отступами сверху и
 // снизу ([bannerPadding]) и строкой по центру.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/tokens.dart';
 

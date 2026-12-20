@@ -4,7 +4,7 @@
 // Вкладка правил категоризации ИИ убрана вместе с локальным ИИ (этап 1
 // плана); маршрут /settings/automation сохранён, чтобы не менять точки входа.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'rules_screen.dart';
 

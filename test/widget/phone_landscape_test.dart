@@ -6,7 +6,7 @@
 // не размер одной стороны?»), и широкий — лента слева, письмо справа во всю
 // высоту, панели узкие («слева папки и меню, а справа только прокручивание
 // письма»). Окно компьютера — по ширине, низкое — по высоте.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/widgets/common/adaptive_layout.dart';

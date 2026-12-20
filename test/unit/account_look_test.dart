@@ -2,7 +2,7 @@
 // эффект и на верхней, и на нижней панели (замечание 13.10.2026: «градиент
 // ни на что не влияет» — после переноса ящика в нижнюю панель).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/features/mail/providers/account_look.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart' show AccountsNotifier;

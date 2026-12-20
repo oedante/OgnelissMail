@@ -3,7 +3,7 @@
 // 31.10.2026): в ленте, беседе и заголовке письма. Пока логотипа нет (или
 // письмо не прошло DMARC у сервера пользователя) — обычная буква.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 

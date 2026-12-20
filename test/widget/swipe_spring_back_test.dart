@@ -4,8 +4,12 @@
 // Панель с одним действием устроена как в ленте (_buildActionPane):
 // extentRatio 0,28, полный свайп — от 0,4. Раньше строка, отпущенная между
 // ними (или до 0,28 быстрым движением), оставалась открытой.
+//
+// flutter_slidable с 4.0.3 и в 5.x выполняет действие, даже если строку
+// протянули за порог и повели назад; приложение ставит SafeDismissiblePane
+// (20.12.2026) — тесты ниже собраны так же.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/widgets/common/slidable_spring_back.dart';
@@ -23,7 +27,7 @@ Widget _singleRow(_Row r, String title, {bool removes = false}) => Slidable(
       startActionPane: ActionPane(
         motion: const BehindMotion(),
         extentRatio: 0.28,
-        dismissible: DismissiblePane(
+        dismissible: SafeDismissiblePane(
           dismissThreshold: 0.4,
           closeOnCancel: true,
           confirmDismiss: removes
@@ -51,7 +55,7 @@ Widget _twoRow(_Row r, String title) => Slidable(
         extentRatio: 0.5,
         // Как в ленте с 07.11.2026: длинный свайп (от 75 %) — основное
         // действие, короткий — кнопки.
-        dismissible: DismissiblePane(
+        dismissible: SafeDismissiblePane(
           dismissThreshold: 0.75,
           closeOnCancel: true,
           confirmDismiss: () async {
@@ -180,6 +184,23 @@ void main() {
     await _dragHoldRelease(tester, 'Второе', 0.4);
     expect(_ratio(b), closeTo(0.5, 0.001));
     expect(_ratio(a), 0, reason: 'прежняя строка закрылась');
+  });
+
+  testWidgets('две кнопки: протянули за порог и повели назад — действие не выполняется', (tester) async {
+    final r = _Row();
+    await _host(tester, [_twoRow(r, 'Письмо')]);
+    final g = await tester.startGesture(tester.getCenter(find.text('Письмо')));
+    await g.moveBy(const Offset(30, 0));
+    await tester.pump();
+    await g.moveBy(const Offset(_w * 0.8, 0));
+    await tester.pump();
+    for (var i = 0; i < 5; i++) {
+      await g.moveBy(const Offset(-12, 0), timeStamp: Duration(milliseconds: 500 + i * 8));
+    }
+    await g.up(timeStamp: const Duration(milliseconds: 545));
+    await tester.pumpAndSettle();
+    expect(r.fired, 0);
+    expect(r.dismissed, 0);
   });
 
   testWidgets('две кнопки: длинный свайп сразу выполняет основное действие', (tester) async {

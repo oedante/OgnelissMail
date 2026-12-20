@@ -2,7 +2,7 @@
 // Карточка события в списках («Расписание», день под месяцем): цветная полоса
 // ящика, время, тема, место, отметки (онлайн-встреча, повтор, участники).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../widgets/common/quick_long_press.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/category_colors.dart';

@@ -6,7 +6,7 @@ import '../../features/mail/screens/mail_list_pager.dart';
 import '../../features/mail/screens/outbox_screen.dart';
 import '../../features/mail/screens/attachment_preview_screen.dart' show AttachmentPreviewScreen, PreviewItem;
 import '../../features/contacts/my_contact.dart' show MyContactScreen;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
 import '../theme/app_theme.dart';

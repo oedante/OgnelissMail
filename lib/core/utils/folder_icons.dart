@@ -4,7 +4,7 @@
 // папки серверов (Заметки, Чаты Gmail, Шаблоны, Важное, Помеченные,
 // Календарь, Контакты, Задачи, Журнал) — по имени, остальные — папкой.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme/app_icons.dart';
 
 import '../../data/models/folder_model.dart';

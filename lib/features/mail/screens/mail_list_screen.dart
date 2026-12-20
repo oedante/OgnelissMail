@@ -55,7 +55,7 @@ import '../../../services/mail/offline_send_service.dart';
 // - Адаптивный layout (tablet = 2-panel)
 
 import 'package:flutter/gestures.dart' show kTouchSlop, HitTestResult;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../services/mail/control_service.dart';
 import '../../../services/mail/later_service.dart';
 import '../widgets/later_sheet.dart';
@@ -2252,7 +2252,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       // стоит значок: он виден с первых миллиметров (1.6.21).
       motion: const BehindMotion(),
       extentRatio: 0.28,
-      dismissible: DismissiblePane(
+      dismissible: SafeDismissiblePane(
         // Отпустили дальше 40 % — строка сама доезжает до конца и действие
         // срабатывает (по умолчанию было 75 %).
         dismissThreshold: _swipeArmAt,
@@ -2303,7 +2303,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     return ActionPane(
       motion: const DrawerMotion(),
       extentRatio: 0.5,
-      dismissible: DismissiblePane(
+      dismissible: SafeDismissiblePane(
         dismissThreshold: _swipeArmAtPair,
         dismissalDuration: const Duration(milliseconds: 220),
         resizeDuration: const Duration(milliseconds: 220),

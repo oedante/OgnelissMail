@@ -12,7 +12,7 @@
 // чтобы в журнале их было видно сразу; остальное — обычной строкой. Строка
 // вверху экрана осталась для мест, которые зовут [showInlineError] сами.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/logging/app_logger.dart';
 import '../../core/theme/app_theme.dart' show AppColors;

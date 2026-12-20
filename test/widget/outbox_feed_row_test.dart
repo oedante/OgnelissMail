@@ -2,7 +2,7 @@
 // добавим на это письмо кнопку „Отменить“ и сделаем анимацию отправки
 // (волна по письму)»): состояние и «Отменить» под строкой, волна — пока
 // письмо ждёт отправки и уходит.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/models/email_model.dart';

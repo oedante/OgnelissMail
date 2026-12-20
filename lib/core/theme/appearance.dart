@@ -20,7 +20,7 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Цветовые темы. Порядок — порядок плиток на экране; в настройках
 /// хранится имя ([name]), а не номер.

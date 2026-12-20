@@ -6,7 +6,7 @@
 //   две строки → «Добрый день, Олег Андреевич,» / «Хочу Вас уведомить…».
 // Одна строка — как раньше: весь текст подряд, одной строкой.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Строки превью без пустых, не больше [max].
 List<String> previewLinesOf(String text, int max) {

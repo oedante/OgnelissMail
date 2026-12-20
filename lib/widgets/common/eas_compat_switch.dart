@@ -4,7 +4,7 @@
 // Используется на экране входа (дополнительно) и в настройках аккаунтов.
 
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_icons.dart';
 
 import '../../core/device/device_user_agent.dart';

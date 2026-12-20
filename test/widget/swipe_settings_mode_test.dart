@@ -2,8 +2,9 @@
 // (одно действие срабатывает сразу, два — кнопки на выбор); «Короткий и
 // длинный свайп» — по желанию в настройках, подписи действий меняются.
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';

@@ -5,7 +5,7 @@
 // поверх правого края строки, на месте даты. На сенсорном экране наведения
 // нет — строка как прежде (действия — свайпом и удержанием).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/tokens.dart';

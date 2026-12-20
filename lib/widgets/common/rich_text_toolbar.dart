@@ -3,7 +3,7 @@
 // Bold, Italic, Underline, Lists, Link, Color, Size.
 // Работает через HTML-теги (обёртка вокруг TextField).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../ui/app_menu_button.dart';

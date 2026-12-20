@@ -11,7 +11,7 @@ import '../../../core/platform/orientation_policy.dart';
 import 'dart:async' show unawaited;
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/theme/appearance.dart';

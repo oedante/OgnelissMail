@@ -15,6 +15,13 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  # Material и Cupertino — отдельными пакетами команды Flutter (BSD-3): в
+  # Flutter 3.47+ package:flutter/material.dart и cupertino.dart устарели.
+  # Переход 20.12.2026 (HANDOFF 4.51) — вместе с go_router 18, badges 4,
+  # shimmer 4, flutter_slidable 5 и dynamic_color 2: они уже на material_ui
+  # и не видят тему приложения на старом Material.
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
   # Значки встроенных элементов Flutter в стиле iOS (колёса выбора времени и
   # т. п.): без пакета сборка предупреждала «Expected to find fonts for
   # packages/cupertino_icons/CupertinoIcons», а такой значок был бы квадратом.
@@ -31,7 +38,7 @@ dependencies:
   # riverpod_annotation / riverpod_generator удалены: аннотации @riverpod в
   # проекте не используются, а версии 2.x конфликтовали с Riverpod 3.
   flutter_riverpod: ^3.3.2
-  go_router: ^17.5.0
+  go_router: ^18.2.1
   # drift 2.32+ (именно от 2.32) работает на sqlite3 3.x: SQLite собирается/скачивается
   # build-хуком пакета sqlite3, поэтому sqlite3_flutter_libs больше не нужен
   # (с 3.x он пустой, EOL) и удалён из зависимостей.
@@ -77,14 +84,15 @@ dependencies:
   # flutter_html_table убран в 1.8.14: его таблицы падали при раскладке
   # (LayoutBuilder в ячейке) — письма на компьютере показываются виджетами
   # (desktop_mail_body.dart).
-  shimmer: ^3.0.0
+  shimmer: ^4.0.0
   # 4.0.2, не 4.0.3 (2.7.7): в 4.0.3 действие срабатывает, если строку
   # протянули за порог и повели назад — человек передумал, а письмо уже в
-  # архиве (test/widget/swipe_spring_back_test.dart).
-  flutter_slidable: 4.0.2
-  badges: ^3.2.0
+  # архиве (test/widget/swipe_spring_back_test.dart). 5.x — на material_ui
+  # (20.12.2026); тот же тест проверяет, что ошибки 4.0.3 в ней нет.
+  flutter_slidable: 5.2.0
+  badges: ^4.0.1
   # Цвета от обоев Android 12+ (Material You), выключаются в «Общих».
-  dynamic_color: ^1.9.0
+  dynamic_color: ^2.1.0
   # Значки Material Symbols Rounded (решение владельца 08.10.2026).
   material_symbols_icons: ^4.2719.3
   intl: ^0.20.2

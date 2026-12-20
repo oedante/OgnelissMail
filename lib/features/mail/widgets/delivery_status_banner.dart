@@ -10,7 +10,7 @@
 // чип строки сведений ([noticeOf]): «Не доставлено» цветом ошибки,
 // «Задерживается», «Доставлено»; плашка — по нажатию на чип.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 

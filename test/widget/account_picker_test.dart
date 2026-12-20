@@ -2,7 +2,7 @@
 // только цвета, но и аватары»): в поле — портрет выбранного ящика, в меню —
 // портрет, имя и адрес у каждого ящика.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/models/account_model.dart';

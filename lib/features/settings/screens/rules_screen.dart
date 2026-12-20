@@ -4,7 +4,7 @@
 // Визуальный конструктор: ЕСЛИ [условие] → ТО [действие].
 
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../widgets/ui/empty_state.dart';

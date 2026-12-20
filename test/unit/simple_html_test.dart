@@ -2,7 +2,7 @@
 // владельца: «ссылки, цвета, картинки и прочее»), файлы встречи.
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/models/calendar_event_model.dart';
 import 'package:ogneliss/widgets/common/simple_html_text.dart';

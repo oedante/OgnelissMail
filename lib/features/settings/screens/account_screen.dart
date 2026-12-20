@@ -20,7 +20,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import '../../../core/logging/app_logger.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/platform/file_pick.dart' show FilePick, FileType;
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
 import '../../mail/providers/account_look.dart';

@@ -6,7 +6,7 @@ import '../../core/theme/app_icons.dart';
 // Поддерживает: зум, прокрутку, поиск по тексту, шаринг.
 
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';

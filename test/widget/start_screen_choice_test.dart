@@ -2,7 +2,7 @@
 // первом открытии показать, что первым экраном можно выбрать „Мои
 // аккаунты“, „Мой день“ или оставить почту»): окно один раз — тем, кто
 // начальный экран не выбирал; «Готово» с другим экраном — сразу на него.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

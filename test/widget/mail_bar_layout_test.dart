@@ -6,7 +6,7 @@
 // занимал всю высоту, которую Scaffold даёт панели, — весь экран. Со
 // строкой «Ответить…» панель стоит в Column, и этого не было видно.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/widgets/common/keyboard_shortcuts.dart';

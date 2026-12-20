@@ -3,7 +3,7 @@
 // Предотвращает setState после dispose, утечки подписок, дубли запросов.
 
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Миксин для State — безопасные async-операции
 mixin SafeAsyncState<T extends StatefulWidget> on State<T> {

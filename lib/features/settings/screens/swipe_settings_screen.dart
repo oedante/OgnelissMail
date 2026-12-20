@@ -12,7 +12,7 @@
 //  · два — кнопки раскрываются и ждут выбора.
 // Это подсказано прямо на экране, чтобы результат не был сюрпризом.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';

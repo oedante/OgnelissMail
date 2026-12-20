@@ -9,7 +9,7 @@
 // цвета фона между частями, легенда при двух рядах и больше, текст — цветом
 // текста, а не цветом ряда. Цвета — статусов приложения.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';

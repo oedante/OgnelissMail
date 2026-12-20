@@ -2,7 +2,7 @@
 // 1.6.28: деление «список + панель» — по ширине области; на широком окне
 // панель есть и до выбора (подсказка), потомки узнают раскладку через
 // AdaptiveLayout.isSplit.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/widgets/common/adaptive_layout.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,7 +1,7 @@
 // Smoke test. Полноценный запуск MailApp требует инициализации БД и
 // провайдеров (см. main.dart), поэтому здесь проверяется лишь базовая сборка
 // дерева виджетов в ProviderScope без падения.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

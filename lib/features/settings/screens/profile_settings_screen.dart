@@ -6,7 +6,7 @@
 // (раньше — четыре строки на главном экране настроек).
 
 import '../../../widgets/ui/wheel_pickers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

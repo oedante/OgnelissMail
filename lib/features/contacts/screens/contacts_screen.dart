@@ -9,7 +9,7 @@ import '../../../core/logging/app_logger.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../widgets/person_card.dart';
 import '../widgets/contact_editor.dart';

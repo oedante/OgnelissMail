@@ -2,7 +2,7 @@
 // Gesture preview — иконка и цвет появляются при свайпе,
 // показывая какое действие будет выполнено до отпускания.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/app_theme.dart';

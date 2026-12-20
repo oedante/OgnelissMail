@@ -17,7 +17,7 @@ import '../../../widgets/ui/section_band.dart';
 import 'dart:async';
 import 'package:drift/drift.dart' hide Column;
 import '../../../core/theme/app_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../widgets/navigation/panel_requests.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/theme/tokens.dart';

@@ -4,7 +4,7 @@
 // виджетами, в обычном размере), а люди в шапках цитат — плашками с тем же
 // портретом, что в шапке письма. Нажатие — карточка человека.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/utils/quote_people.dart';

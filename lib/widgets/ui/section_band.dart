@@ -5,7 +5,7 @@
 // тонкими линиями сверху и снизу (боковое меню почты с 09.10.2026, весь
 // интерфейс с 10.10.2026).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart' show AppColors;
 import '../../core/theme/ogneliss_look.dart';

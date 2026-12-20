@@ -1,7 +1,7 @@
 // Звонок и SMS контактам с полным номером (2.7.5, просьба владельца
 // 28.11.2026): SMS — только на полный номер (с кодом страны или города),
 // звонок — на полный, если он есть; короткий внутренний — не для SMS.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/features/contacts/phone_actions.dart';

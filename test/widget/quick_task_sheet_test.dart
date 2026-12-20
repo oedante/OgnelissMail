@@ -1,7 +1,7 @@
 // Задача одной фразой (1.10.2): предпросмотр и переход в карточку задачи с
 // заполненными полями (встреча одной фразой убрана по просьбе владельца).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/features/tasks/task_quick_parser.dart';
 import 'package:ogneliss/features/tasks/widgets/quick_task_sheet.dart';

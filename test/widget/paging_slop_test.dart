@@ -4,7 +4,7 @@
 // от малейшего сдвига пальца в сторону.
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/widgets/common/paging_slop.dart';
 

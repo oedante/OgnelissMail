@@ -27,6 +27,7 @@ Contributions are accepted under the same license (section 5 of the license).
 | Component | License | Where |
 |---|---|---|
 | Flutter, Dart and most packages from pub.dev | BSD-3-Clause, BSD-2-Clause, MIT, Apache-2.0 | `pubspec.yaml` |
+| material_ui 1.14.0 and cupertino_ui 1.1.8 (Flutter team; checked 20.12.2026) — the Material and Cupertino widgets as separate packages: Flutter 3.47+ deprecates `package:flutter/material.dart` and `cupertino.dart` | BSD-3-Clause, free | pub.dev, unmodified; licence text in the app comes from the packages |
 | enough_mail, enough_convert (IMAP/SMTP, MIME); dbus, nm (Linux network status) | MPL-2.0 | pub.dev, unmodified |
 | HugeRTE message editor (includes DOMPurify) | MIT (DOMPurify: Apache-2.0 or MPL-2.0) | `assets/editor/` |
 | SQLite3 Multiple Ciphers (encrypted database) | MIT; SQLite — public domain | built by the `sqlite3` package |

@@ -1,6 +1,6 @@
 // 1.8.0: тело письма увеличивается разведением двух пальцев и
 // возвращается к обычному размеру; одним пальцем экран листается.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/theme/app_icons.dart';
 import 'package:ogneliss/features/mail/widgets/mail_html_view.dart' show MailScaleAction, MailScaleControl;

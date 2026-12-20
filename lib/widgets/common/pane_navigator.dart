@@ -6,7 +6,7 @@
 // он, панель возвращается к письму. Системное «Назад» (планшет Android)
 // сначала закрывает то, что открыто в панели.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PaneNavigator extends StatefulWidget {
   final Widget child;

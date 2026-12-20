@@ -10,7 +10,8 @@
 //    вызывает openCurrentActionPane();
 //  · отпустили до 28 %, но пальцем «вперёд» или дальше половины панели —
 //    ActionPane открывает панель по своим порогам;
-//  · протянули за порог и вернули пальцем назад — снова открытие.
+//  · протянули за порог и вернули пальцем назад — снова открытие (с 4.0.3 и в
+//    5.x хуже: действие выполняется; это ловит [SafeDismissiblePane] ниже).
 // Строка застывала со значком сбоку; групповое автозакрытие в ленте не было
 // подключено, поэтому так оставалось сразу несколько писем.
 //
@@ -20,8 +21,14 @@
 // том, чтобы протянуть до порога. Две кнопки (выбор действия) открываются, как
 // раньше, — их закрывает SlidableAutoCloseBehavior ленты.
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+// Вид последнего жеста библиотека не выносит в публичный API, а без него не
+// отличить «протянул и отпустил» от «протянул и повёл назад» (SafeDismissiblePane).
+// ignore: implementation_imports
+import 'package:flutter_slidable/src/controller.dart' show ClosingGesture;
 
 class SlidableSpringBack extends StatefulWidget {
   /// Порог полного свайпа (DismissiblePane.dismissThreshold): дальше него
@@ -113,3 +120,50 @@ class SwipeStage {
 /// [position] (доля ширины строки).
 @visibleForTesting
 bool springsBackAt(double position, double dismissThreshold) => position > 0 && position < dismissThreshold;
+
+/// [DismissiblePane], который не выполняет действие, если строку протянули
+/// за порог и повели назад (палец ещё в движении к закрытию).
+///
+/// flutter_slidable до 4.0.2 в этом случае открывал панель, с 4.0.3 и в 5.x
+/// выполняет действие при любом жесте за порогом — человек передумал, а
+/// письмо уже в архиве (2.7.7 держались за 4.0.2; с 20.12.2026 — 5.x и эта
+/// обёртка, HANDOFF 4.51). Как в 4.0.2: панель открывается, а при
+/// [closeOnCancel] строка возвращается на место.
+class SafeDismissiblePane extends StatelessWidget {
+  final VoidCallback onDismissed;
+  final double dismissThreshold;
+  final Duration dismissalDuration;
+  final Duration resizeDuration;
+  final Future<bool> Function()? confirmDismiss;
+  final bool closeOnCancel;
+
+  const SafeDismissiblePane({
+    super.key,
+    required this.onDismissed,
+    this.dismissThreshold = 0.75,
+    this.dismissalDuration = const Duration(milliseconds: 300),
+    this.resizeDuration = const Duration(milliseconds: 300),
+    this.confirmDismiss,
+    this.closeOnCancel = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Slidable.of(context);
+    return DismissiblePane(
+      onDismissed: onDismissed,
+      dismissThreshold: dismissThreshold,
+      dismissalDuration: dismissalDuration,
+      resizeDuration: resizeDuration,
+      closeOnCancel: closeOnCancel,
+      // Панель спрашивает сразу при отпускании: вид жеста — этого отпускания.
+      confirmDismiss: () async {
+        if (c != null && c.endGesture.value is ClosingGesture) {
+          unawaited(c.openCurrentActionPane());
+          return false;
+        }
+        return confirmDismiss?.call() ?? true;
+      },
+    );
+  }
+}

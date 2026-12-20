@@ -4,7 +4,7 @@
 // тоже нажимаемые (1.9.x, [dates], ссылки `ogdate:` — DateLinks).
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/date_links.dart';
 import 'mail_find.dart';

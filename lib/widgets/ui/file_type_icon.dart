@@ -3,7 +3,7 @@
 // Раньше три копии с цветами Material (Colors.red/green/blue/orange/grey):
 // мимо фирменной палитры и без учёта тёмной темы (серый на тёмном фоне).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_icons.dart';
 
 import '../../core/theme/app_theme.dart';

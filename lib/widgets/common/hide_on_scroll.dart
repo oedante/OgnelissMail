@@ -5,7 +5,7 @@
 // нижнюю панели, прокрутка вверх и начало текста возвращают их — как в
 // браузере телефона.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 

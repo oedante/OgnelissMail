@@ -1,7 +1,7 @@
 // Текст письма (1.8.12, замечания владельца 30.10.2026): «у нас очень мелкий
 // шрифт» и «письмо можно бесконечно проматывать».
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/features/mail/widgets/mail_html_view.dart';
 import 'package:ogneliss/widgets/common/ui_zoom.dart';

@@ -11,7 +11,7 @@
 #   ./scripts/setup.sh --reset-db      # + пересоздать сгенерированный код БД
 #   ./scripts/setup.sh --clean         # + flutter clean перед настройкой
 #   ./scripts/setup.sh --clean-logs    # + удалить *.log и logs/
-#   ./scripts/setup.sh --icons-only    # только перегенерировать иконки (вкл. трей)
+#   ./scripts/setup.sh --icons-only    # значки уже в репозитории (tool/branding) — только сообщение
 #   ./scripts/setup.sh --no-doctor     # пропустить flutter doctor
 #   ./scripts/setup.sh --platforms=android,web,linux   # явный список платформ
 # По умолчанию создаются папки всех платформ (android,ios,web,windows,macos,linux);
@@ -75,10 +75,8 @@ flutter --version | head -1 || true
 ok "Flutter найден"
 
 if [ "$ICONS_ONLY" -eq 1 ]; then
-  step "Перегенерация иконок (только иконки)"
-  flutter pub get
-  dart run flutter_launcher_icons
-  ok "Иконки обновлены"; exit 0
+  step "Иконки"
+  ok "Значки приложения уже в репозитории (tool/branding); flutter_launcher_icons убран 20.12.2026 — все его платформы были выключены"; exit 0
 fi
 
 if [ "$RUN_DOCTOR" -eq 1 ]; then
@@ -201,13 +199,8 @@ step "Генерация кода (drift / build_runner)"
 dart run build_runner build
 ok "Код БД сгенерирован"
 
-# ── 6. Иконки приложения ──
-step "Генерация иконок приложения"
-dart run flutter_launcher_icons || warn "flutter_launcher_icons завершился с предупреждением (проверьте assets/icons/app_icon.png)"
-ok "Иконки сгенерированы"
-
 # ── 6b. Иконки системного трея (десктоп) ──
-# Трей-иконку flutter_launcher_icons не делает — готовим отдельно. Гарантируем
+# Значки приложения — в репозитории (tool/branding). Трей — отдельно. Гарантируем
 # наличие assets/icons/tray_icon.png (копия app_icon.png, если нет) и, при
 # наличии ImageMagick, .ico для Windows-трея.
 step "Иконки системного трея"

@@ -54,10 +54,8 @@ if (-not (Get-Command rustup -ErrorAction SilentlyContinue) -and -not (Test-Path
 }
 
 if ($IconsOnly) {
-  Step "Перегенерация иконок (только иконки)"
-  flutter pub get
-  dart run flutter_launcher_icons
-  Ok "Иконки обновлены"; exit 0
+  Step "Иконки"
+  Ok "Значки приложения уже в репозитории (tool/branding); flutter_launcher_icons убран 20.12.2026 — все его платформы были выключены"; exit 0
 }
 
 if (-not $NoDoctor) {
@@ -254,42 +252,10 @@ dart run build_runner build
 if ($LASTEXITCODE -ne 0) { Die "Генерация кода не удалась — без неё проект не соберётся (см. вывод выше)" }
 Ok "Код БД сгенерирован"
 
-# 6. Иконки
-Step "Генерация иконок приложения"
-# Только для платформ, папки которых есть: иначе flutter_launcher_icons падает
-# на первой отсутствующей (например, ios\) и не доходит до Windows и web.
-$hasIos = Test-Path "ios/Runner/Assets.xcassets/AppIcon.appiconset"
-$hasAndroid = Test-Path "android/app/src/main/res"
-$hasWeb = Test-Path "web/index.html"
+# 6. Значки приложения — в репозитории (tool/branding); flutter_launcher_icons
+# убран 20.12.2026: все его платформы были выключены. Значок программы
+# Windows — из assets/icons/tray_icon.ico (скруглённая плитка, все размеры).
 $hasWin = Test-Path "windows/runner/resources"
-function YN($b) { if ($b) { 'true' } else { 'false' } }
-# Android и iOS — нет: их значки (v5) уже в репозитории, их собирает
-# tool/branding/make_icon_v5.py; плагин перезаписал бы их прежним синим.
-# Windows — нет: значок программы ставится ниже из assets/icons/tray_icon.ico
-# (скруглённая плитка, все размеры), плагин сделал бы квадрат из app_icon.png.
-$iconCfg = @"
-flutter_launcher_icons:
-  android: false
-  ios: false
-  image_path: "assets/icons/app_icon.png"
-  adaptive_icon_background: "#1D4F91"
-  adaptive_icon_foreground: "assets/icons/app_icon_foreground.png"
-  remove_alpha_ios: true
-  min_sdk_android: 21
-  web:
-    generate: $(YN $hasWeb)
-    image_path: "assets/icons/app_icon.png"
-  windows:
-    generate: false
-    image_path: "assets/icons/app_icon.png"
-    icon_size: 256
-"@
-New-Item -ItemType Directory -Force -Path "build" | Out-Null
-$iconCfgPath = "build/launcher_icons.yaml"
-[IO.File]::WriteAllText((Join-Path $Root $iconCfgPath), $iconCfg, (New-Object System.Text.UTF8Encoding $false))
-dart run flutter_launcher_icons -f $iconCfgPath
-if ($LASTEXITCODE -ne 0) { Warn "flutter_launcher_icons: иконки не созданы (см. вывод выше), сборка возможна и без них" }
-else { Ok "Иконки приложения: web=$(YN $hasWeb)" }
 if ($hasWin) {
   Copy-Item "assets/icons/tray_icon.ico" "windows/runner/resources/app_icon.ico" -Force
   Ok "Значок программы Windows: assets/icons/tray_icon.ico"

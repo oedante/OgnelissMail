@@ -75,6 +75,9 @@ public class NativeHttpPlugin implements FlutterPlugin, ActivityAware, MethodCha
     // Ярлыки бесед уведомлений (ConversationShortcuts, 18.11.2026) — тоже во
     // всех движках: письма фоновой проверки показывает фоновый движок.
     private MethodChannel messengerChannel;
+    // «Копировать код» из уведомления (CodeClipboard, 19.12.2026) — кнопка
+    // уведомления выполняется в фоновом движке.
+    private MethodChannel codeChannel;
 
     // Сертификат клиента из KeyChain (2.6.5): контекст приложения — для
     // ключа и цепочки (и в фоновом движке), окно — для выбора сертификата.
@@ -110,6 +113,8 @@ public class NativeHttpPlugin implements FlutterPlugin, ActivityAware, MethodCha
         avatarChannel.setMethodCallHandler(new AvatarPainter());
         messengerChannel = new MethodChannel(binding.getBinaryMessenger(), ConversationShortcuts.CHANNEL);
         messengerChannel.setMethodCallHandler(new ConversationShortcuts(binding.getApplicationContext()));
+        codeChannel = new MethodChannel(binding.getBinaryMessenger(), CodeClipboard.CHANNEL);
+        codeChannel.setMethodCallHandler(new CodeClipboard(binding.getApplicationContext()));
     }
 
     @Override
@@ -120,6 +125,8 @@ public class NativeHttpPlugin implements FlutterPlugin, ActivityAware, MethodCha
         avatarChannel = null;
         if (messengerChannel != null) messengerChannel.setMethodCallHandler(null);
         messengerChannel = null;
+        if (codeChannel != null) codeChannel.setMethodCallHandler(null);
+        codeChannel = null;
     }
 
     @Override

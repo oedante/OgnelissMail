@@ -5,6 +5,7 @@
 
 import '../mail/later_service.dart';
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +22,8 @@ import '../../data/providers/database_provider.dart';
 import '../../data/database/app_database.dart';
 import 'package:drift/drift.dart';
 import '../mail/quick_reply_service.dart';
+import '../../widgets/common/inline_notice.dart' show showInlineNotice;
+import 'code_clipboard.dart';
 import '../tasks/task_actions_service.dart';
 import 'reminder_scheduler_service.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -151,6 +154,17 @@ class NotificationActionHandler {
 
         case 'flag':
           return await _flagEmail(accountId, emailId);
+
+        // «Копировать код» (19.12.2026). iPhone и Mac: кнопка открыла
+        // приложение — подтверждение строкой сведений; Android показывает
+        // своё (до Android 13 — тост из CodeClipboard.java).
+        case 'copy_code':
+          final code = data['code'] as String?;
+          if (code == null) return true;
+          final copied = data['copied'] as String?;
+          final ok = await CodeClipboard.copy(code, confirm: copied);
+          if (ok && !Platform.isAndroid && copied != null) showInlineNotice(copied);
+          return true;
 
         case 'mark_read':
           return await _markRead(accountId, emailId, folderId);
@@ -490,6 +504,7 @@ class NotificationPinGuard {
       id == 'delete' ||
       id == 'archive' ||
       id == 'flag' ||
+      id == 'copy_code' ||
       id.startsWith('invite_');
 
   static bool blocks(String actionId, SharedPreferences? prefs) => pinSet(prefs) && _mailAction(actionId);

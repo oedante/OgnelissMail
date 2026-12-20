@@ -464,6 +464,11 @@ Future<void> main() async {
       };
       // Приложение запущено нажатием на уведомление (процесс был выгружен).
       unawaited(notificationRouter.checkLaunch(notificationService));
+      // iPhone и Mac: приложение открыто кнопкой «Копировать код» (процесс
+      // был выгружен) — код копируется сейчас.
+      unawaited(notificationService.launchCodePayload().then((p) {
+        if (p != null) actionHandler.handleAction('copy_code', p, null);
+      }));
       // Кнопки уведомлений, нажатые при выгруженном приложении (очередь из
       // notificationBackgroundHandler) — выполняем сейчас.
       unawaited(actionHandler.runPending());

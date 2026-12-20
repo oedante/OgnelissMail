@@ -61,6 +61,8 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/logging/open_trace.dart';
 import '../../../services/mail/ews/ews_service.dart' show ewsServiceProvider;
 import '../../../core/security/mail_body_processor.dart';
+import '../../../services/mail/one_time_code.dart';
+import '../../../services/notifications/code_clipboard.dart';
 import '../../../services/security/tracker_blocker.dart';
 import '../../../core/utils/async_guard.dart';
 import '../../../l10n/app_localizations.dart';
@@ -2249,9 +2251,29 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     );
   }
 
+  // «Копировать код» (19.12.2026): код ищется один раз на письмо и заново,
+  // когда догрузился текст.
+  String? _codeKey;
+  String? _code;
+
+  String? _oneTimeCode(EmailModel email) {
+    if (ManagedPolicy.current.blockCopy) return null;
+    final key = '${email.id}|${email.bodyPlain?.length}|${email.bodyHtml?.length}';
+    if (key == _codeKey) return _code;
+    _codeKey = key;
+    final html = email.bodyHtml;
+    final text = (email.bodyPlain?.trim().isNotEmpty ?? false)
+        ? email.bodyPlain
+        : html != null && html.isNotEmpty
+        ? MailBodyProcessor.htmlToPlain(html.length > 30000 ? html.substring(0, 30000) : html)
+        : email.bodyPreview;
+    return _code = OneTimeCode.find(email.subject, text);
+  }
+
   List<MailNotice> _notices(WidgetRef r, EmailModel email, {required bool settled, required bool mailControl}) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final code = settled ? _oneTimeCode(email) : null;
     final acc = ref.read(accountsProvider).where((a) => a.id == email.accountId).firstOrNull;
 
     // Рассылка: «Отписаться» (по заголовку List-Unsubscribe) — после
@@ -2292,6 +2314,17 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           label: SenderSafetyBanner.pillLabel(safetyLevel, l10n),
           detail: SenderSafetyBanner.summary(safety, l10n),
           expanded: (_) => SenderSafetyBanner(account: acc, email: email, report: safety),
+        ),
+
+      // ── «Копировать код · 482913» — письмо с одноразовым кодом ──
+      if (code != null)
+        MailNotice(
+          id: 'code',
+          icon: AppIcons.content_copy,
+          label: '${l10n.tr('actionCopyCode')} · $code',
+          onTap: () async {
+            if (await CodeClipboard.copy(code)) showInlineNotice(l10n.tr('copied'));
+          },
         ),
 
       // ── Поручение (2.2.0): письмо с тегом OGN-… в теле ──

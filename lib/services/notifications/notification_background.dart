@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/logging/app_logger.dart';
 import '../background/background_service.dart';
+import 'code_clipboard.dart';
 import 'notification_action_handler.dart';
 import 'notification_service.dart';
 
@@ -31,6 +32,22 @@ Future<void> notificationBackgroundHandler(NotificationResponse response) async 
   AppLogger.setTag('фон');
   await AppLogger.init();
   AppLogger.info('Действие уведомления в фоне: $id');
+  // «Копировать код» (19.12.2026): без сервисов приложения и без очереди —
+  // код нужен сейчас, при следующем запуске он уже ни к чему.
+  if (id == 'copy_code') {
+    try {
+      final data = jsonDecode(response.payload ?? '{}') as Map<String, dynamic>;
+      final code = data['code'] as String?;
+      final prefs = await SharedPreferences.getInstance();
+      if (code != null && !NotificationPinGuard.blocks(id, prefs)) {
+        await CodeClipboard.copy(code, confirm: data['copied'] as String?, prefs: prefs);
+      }
+    } catch (e) {
+      AppLogger.warning('Действие уведомления $id: $e');
+    }
+    AppLogger.flushNow();
+    return;
+  }
   // Ответы уходят через очередь отправки (sendOrQueue) — у неё своя доставка
   // без сети. Повтор ответа после таймаута мог бы отправить его дважды,
   // поэтому ответы в очередь действий не ставятся.

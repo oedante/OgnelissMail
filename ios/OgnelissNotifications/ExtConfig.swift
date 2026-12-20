@@ -74,12 +74,16 @@ struct ExtConfig {
   var foreground: Bool
   var sound: Bool
   var hide: Bool
+  /// Кнопка «Копировать код» (19.12.2026): нет при PIN приложения, запрете
+  /// копирования политикой организации и скрытом содержимом.
+  var code: Bool
   var quiet: Quiet
   var focus: Focus
   var rules: [Rule]
   var blocks: [Block]
   var noSubject: String
   var newMessage: String
+  var copied: String
   var counts: [String]
   var accounts: [Mailbox]
 
@@ -139,12 +143,14 @@ struct ExtConfig {
       foreground: flag(m, "fg"),
       sound: flag(m, "sound", true),
       hide: flag(m, "hide"),
+      code: flag(m, "code"),
       quiet: q,
       focus: f,
       rules: rules,
       blocks: blocks,
       noSubject: (texts["noSubject"] as? String) ?? "",
       newMessage: (texts["newMessage"] as? String) ?? "",
+      copied: (texts["copied"] as? String) ?? "",
       counts: strings(texts, "count"),
       accounts: accounts)
   }

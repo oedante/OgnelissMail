@@ -4631,4 +4631,5 @@
     <string name="ioswidget_count_desc">Nombre de messages non lus ; touchez pour ouvrir la boîte de réception</string>
     <string name="pinWidgetTitles">Titres dans les widgets</string>
     <string name="pinWidgetTitlesDesc">Afficher objets, titres de réunions et notes sur l’écran d’accueil sans le code PIN</string>
+    <string name="secureStorageLost">Après la mise à jour, l\'application n\'a pas pu lire les mots de passe enregistrés. Reconnectez-vous à vos boîtes mail : les messages seront téléchargés depuis les serveurs.</string>
 </resources>

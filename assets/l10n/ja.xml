@@ -4598,4 +4598,5 @@
     <string name="ioswidget_count_desc">未読メールの数。タップで受信トレイを開きます</string>
     <string name="pinWidgetTitles">ウィジェットにタイトルを表示</string>
     <string name="pinWidgetTitlesDesc">PINなしでもホーム画面にメールの件名、会議のタイトル、メモを表示します</string>
+    <string name="secureStorageLost">アップデート後、保存されたパスワードを読み取れませんでした。メールボックスにもう一度サインインしてください。メールはサーバーからダウンロードされます。</string>
 </resources>

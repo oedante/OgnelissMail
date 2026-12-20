@@ -4625,4 +4625,5 @@
     <string name="ioswidget_count_desc">Antal olästa mejl; tryck för att öppna inkorgen</string>
     <string name="pinWidgetTitles">Titlar i widgetar</string>
     <string name="pinWidgetTitlesDesc">Visa meddelandeämnen, mötestitlar och anteckningar på hemskärmen utan PIN</string>
+    <string name="secureStorageLost">Efter uppdateringen kunde appen inte läsa de sparade lösenorden. Logga in på dina postlådor igen – e-posten hämtas från servrarna.</string>
 </resources>

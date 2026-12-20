@@ -4598,4 +4598,5 @@
     <string name="ioswidget_count_desc">Số email chưa đọc; chạm để mở hộp thư đến</string>
     <string name="pinWidgetTitles">Tiêu đề trong tiện ích</string>
     <string name="pinWidgetTitlesDesc">Hiện chủ đề thư, tên cuộc họp và ghi chú trên màn hình chính mà không cần PIN</string>
+    <string name="secureStorageLost">Sau khi cập nhật, ứng dụng không đọc được mật khẩu đã lưu. Hãy đăng nhập lại vào các hộp thư — thư sẽ được tải về từ máy chủ.</string>
 </resources>

@@ -4625,4 +4625,5 @@
     <string name="ioswidget_count_desc">Number of unread emails; tap to open the inbox</string>
     <string name="pinWidgetTitles">Titles in widgets</string>
     <string name="pinWidgetTitlesDesc">Show message subjects, meeting titles and notes on the home screen without the PIN</string>
+    <string name="secureStorageLost">After the update, the app couldn\'t read your saved passwords. Sign in to your mailboxes again — your mail will download from the servers.</string>
 </resources>

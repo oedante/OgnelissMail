@@ -4619,4 +4619,5 @@
     <string name="ioswidget_count_desc">Okunmamış e-posta sayısı; gelen kutusunu açmak için dokunun</string>
     <string name="pinWidgetTitles">Widget\'larda başlıklar</string>
     <string name="pinWidgetTitlesDesc">İleti konularını, toplantı başlıklarını ve notları ana ekranda PIN olmadan göster</string>
+    <string name="secureStorageLost">Güncellemeden sonra uygulama kayıtlı parolaları okuyamadı. Posta kutularınızda yeniden oturum açın — postalar sunuculardan indirilecek.</string>
 </resources>

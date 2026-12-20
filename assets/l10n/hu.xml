@@ -4619,4 +4619,5 @@
     <string name="ioswidget_count_desc">Olvasatlan levelek száma; koppintson a beérkezett levelek megnyitásához</string>
     <string name="pinWidgetTitles">Címek a widgetekben</string>
     <string name="pinWidgetTitlesDesc">Üzenettárgyak, értekezletcímek és jegyzetek a kezdőképernyőn PIN nélkül</string>
+    <string name="secureStorageLost">A frissítés után az alkalmazás nem tudta beolvasni a mentett jelszavakat. Jelentkezzen be újra a postafiókokba – a levelek letöltődnek a szerverekről.</string>
 </resources>

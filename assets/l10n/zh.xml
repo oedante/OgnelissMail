@@ -4598,4 +4598,5 @@
     <string name="ioswidget_count_desc">未读邮件数；点按打开收件箱</string>
     <string name="pinWidgetTitles">在小组件中显示标题</string>
     <string name="pinWidgetTitlesDesc">无需 PIN 即可在主屏幕上显示邮件主题、会议标题和笔记</string>
+    <string name="secureStorageLost">更新后，应用无法读取已保存的密码。请重新登录您的邮箱，邮件将从服务器重新下载。</string>
 </resources>

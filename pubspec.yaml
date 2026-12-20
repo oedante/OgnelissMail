@@ -49,7 +49,11 @@ dependencies:
   sqlite3: ^3.4.0
   path_provider: ^2.1.2
   path: ^1.9.0
-  flutter_secure_storage: ^10.3.4
+  # 11 (20.12.2026, HANDOFF 4.51): старые шифры удалены — данные версий до 10
+  # не читаются. 10 стоит с 21.11.2026 и переносит данные при первом чтении;
+  # по магазинам все на 2.7.22 (решение владельца 20.12). На всякий случай —
+  # проверка при запуске (SecureStorageService.checkUpgrade).
+  flutter_secure_storage: ^11.2.0
   shared_preferences: ^2.2.2
   # Переносная версия для Windows (13.11.2026, lib/core/platform/portable_mode_io.dart):
   # папки приложения и настроек — в папке программы. Пакеты уже были в сборке

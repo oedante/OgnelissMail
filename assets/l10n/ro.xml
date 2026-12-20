@@ -4652,4 +4652,5 @@
     <string name="ioswidget_count_desc">Numărul de e-mailuri necitite; atingeți pentru a deschide Mesaje primite</string>
     <string name="pinWidgetTitles">Titluri în widgeturi</string>
     <string name="pinWidgetTitlesDesc">Afișează subiectele mesajelor, titlurile întâlnirilor și notele pe ecranul de pornire fără PIN</string>
+    <string name="secureStorageLost">După actualizare, aplicația nu a putut citi parolele salvate. Conectați-vă din nou la căsuțele de e-mail — mesajele se vor descărca de pe servere.</string>
 </resources>

@@ -4625,4 +4625,5 @@
     <string name="ioswidget_count_desc">Anzahl ungelesener E-Mails; Tippen öffnet den Posteingang</string>
     <string name="pinWidgetTitles">Titel in Widgets</string>
     <string name="pinWidgetTitlesDesc">Betreffs, Termintitel und Notizen auf dem Startbildschirm ohne PIN zeigen</string>
+    <string name="secureStorageLost">Nach dem Update konnte die App die gespeicherten Passwörter nicht lesen. Melden Sie sich erneut bei Ihren Postfächern an – die E-Mails werden von den Servern geladen.</string>
 </resources>

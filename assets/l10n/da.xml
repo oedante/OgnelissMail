@@ -4625,4 +4625,5 @@
     <string name="ioswidget_count_desc">Antal ulæste e-mails; tryk for at åbne indbakken</string>
     <string name="pinWidgetTitles">Titler i widgets</string>
     <string name="pinWidgetTitlesDesc">Vis mailemner, mødetitler og noter på hjemmeskærmen uden PIN</string>
+    <string name="secureStorageLost">Efter opdateringen kunne appen ikke læse de gemte adgangskoder. Log ind på dine postkasser igen — mailene hentes fra serverne.</string>
 </resources>

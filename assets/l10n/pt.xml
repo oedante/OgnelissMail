@@ -4625,4 +4625,5 @@
     <string name="ioswidget_count_desc">Número de emails não lidos; toque para abrir a caixa de entrada</string>
     <string name="pinWidgetTitles">Títulos nos widgets</string>
     <string name="pinWidgetTitlesDesc">Mostrar assuntos, títulos de reuniões e notas na tela inicial sem o PIN</string>
+    <string name="secureStorageLost">Após a atualização, o app não conseguiu ler as senhas salvas. Entre novamente nas suas caixas de correio — os e-mails serão baixados dos servidores.</string>
 </resources>

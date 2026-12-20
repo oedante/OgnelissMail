@@ -4624,4 +4624,5 @@
     <string name="ioswidget_count_desc">अपठित ईमेल की संख्या; इनबॉक्स खोलने के लिए टैप करें</string>
     <string name="pinWidgetTitles">विजेट में शीर्षक</string>
     <string name="pinWidgetTitlesDesc">होम स्क्रीन पर बिना PIN के ईमेल के विषय, मीटिंग के नाम और नोट दिखाएँ</string>
+    <string name="secureStorageLost">अपडेट के बाद ऐप सहेजे गए पासवर्ड नहीं पढ़ सका। अपने मेलबॉक्स में फिर से साइन इन करें — मेल सर्वर से डाउनलोड हो जाएगा।</string>
 </resources>

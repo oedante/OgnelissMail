@@ -4650,4 +4650,5 @@
     <string name="ioswidget_count_desc">מספר ההודעות שלא נקראו; הקישו לפתיחת תיבת הדואר הנכנס</string>
     <string name="pinWidgetTitles">כותרות בווידג\'טים</string>
     <string name="pinWidgetTitlesDesc">הצגת נושאי הודעות, שמות פגישות והערות במסך הבית בלי PIN</string>
+    <string name="secureStorageLost">לאחר העדכון האפליקציה לא הצליחה לקרוא את הסיסמאות השמורות. התחבר שוב לתיבות הדואר — הדואר יורד מהשרתים.</string>
 </resources>

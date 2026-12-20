@@ -4728,4 +4728,5 @@
     <string name="ioswidget_count_desc">عدد الرسائل غير المقروءة؛ انقر لفتح البريد الوارد</string>
     <string name="pinWidgetTitles">العناوين في الأدوات</string>
     <string name="pinWidgetTitlesDesc">إظهار موضوعات الرسائل وعناوين الاجتماعات والملاحظات على الشاشة الرئيسية دون رمز PIN</string>
+    <string name="secureStorageLost">بعد التحديث، تعذّر على التطبيق قراءة كلمات المرور المحفوظة. سجّل الدخول إلى صناديق البريد مرة أخرى — سيتم تنزيل الرسائل من الخوادم.</string>
 </resources>

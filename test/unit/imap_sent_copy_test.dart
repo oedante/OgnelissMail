@@ -18,6 +18,10 @@ import 'package:ogneliss/services/mail/imap/imap_service.dart';
 
 import 'fake_imap_server.dart';
 
+/// APPEND в «Отправленные». Папку enough_mail 3 передаёт в кавычках
+/// («APPEND "Sent" …»), 2.1 — без них.
+bool _appendToSent(String c) => RegExp(r'^APPEND "?Sent"? ').hasMatch(c);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeImapServer srv;
@@ -76,7 +80,7 @@ void main() {
     expect(sent.messages.single.flags, contains(r'\Seen'));
     expect(srv.commands.where((c) => c.startsWith('UID SEARCH HEADER Message-ID')), hasLength(2),
         reason: 'две проверки до сохранения');
-    expect(srv.commands.where((c) => c.startsWith('APPEND Sent')), hasLength(1));
+    expect(srv.commands.where(_appendToSent), hasLength(1));
   });
 
   test('сервер положил копию сам — второй не появляется', () async {
@@ -108,7 +112,7 @@ void main() {
     await imap.saveSentCopy(account(), m, verify: true);
     expect(sent.messages, hasLength(2));
     expect(sent.messages.last.messageId, m.getHeaderValue('message-id'));
-    expect(srv.commands.where((c) => c.startsWith('APPEND Sent')), hasLength(1));
+    expect(srv.commands.where(_appendToSent), hasLength(1));
   });
 
   test('Message-ID сравнивается без скобок и регистра', () {

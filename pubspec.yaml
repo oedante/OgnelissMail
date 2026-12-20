@@ -65,17 +65,20 @@ dependencies:
   shared_preferences_windows: ^2.4.1
   ffi: ^2.1.3
   http: ^1.2.0
-  xml: ^6.6.0
+  # 7 (20.12.2026, вместе с enough_mail 3 и pdf 3.14). Не 7.1+: flutter_svg
+  # 2.6 (vector_graphics_compiler) разрешает xml не выше 7.0.1.
+  xml: ">=7.0.0 <8.0.0"
   # 4.5+: этого требует свежий image (4.12 — archive ^4.5.0). Используемый
   # API (Archive, ArchiveFile, ZipEncoder/ZipDecoder) в 4.x не менялся.
-  # Конфликт с pdf 3.12 снят переопределением ниже (dependency_overrides).
   # 4.6+: CappedOutputFileStream (zip_view.dart) перекрывает writeRange и
   # writeZeros, которых в 4.5 нет. 08.11.2026 у владельца pubspec.lock держал
   # 4.5.2 — сборка падала («writeRange isn't defined in a superclass»).
   archive: ^4.6.0
-  # 2.2.x (форк, затем слит) заменил eventBus на eventStream — IMAP IDLE
-  # (imap_service.startIdle) написан под 2.1.x. Переход на 2.2 — в TECH_DEBT.
-  enough_mail: ">=2.1.6 <2.2.0"
+  # 3.x (20.12.2026, HANDOFF 4.51): исправления безопасности и обрывов
+  # связи; события — eventStream вместо eventBus. Пути папок enough_mail 3
+  # кодирует сам — приложение передаёт их объектом с путём сервера
+  # (packages/mail_engine/lib/src/transport/wire_mailbox.dart).
+  enough_mail: ^3.0.0
   local_auth: ^3.0.2
   flutter_appauth: ^13.3.0
   crypto: ^3.0.3
@@ -142,7 +145,7 @@ dependencies:
   # Генерация PDF: «Экспорт в PDF» и «Печать» в меню письма (не просмотр —
   # PDF-вложения открываются во внешнем приложении, pdfx удалён в 1.6.2).
   # Чистый Dart, без платформенной настройки.
-  pdf: ^3.12.0
+  pdf: ^3.14.0
   # «Поделиться» (2.7.5). Версия закреплена точно (30.11.2026): нужный
   # расширению iPhone код пакета скопирован в ios/OgnelissShare (RSI*.swift) —
   # пакет с 1.9.0 только для Swift Package Manager и, подключённый к
@@ -195,14 +198,9 @@ dependency_overrides:
   # удалил: сборка падает с «Method not found: 'matches'». Держим 0.15.6,
   # пока flutter_html не выпустит исправление (issue #1522).
   html: 0.15.6
-  # pdf 3.12 объявляет archive <4.1, а image 4.12 требует archive ^4.5.
-  # pdf 3.13 разрешает archive <5, но требует xml 7, а enough_mail 2.1.x —
-  # xml <7, так что pdf 3.13 недоступен. Переопределение безопасно: в pdf
-  # 3.12 archive импортируется только в веб-сборке (io/js.dart); на Android,
-  # iOS и Windows сжатие идёт через dart:io zlib. Между 3.12 и 3.13 код pdf,
-  # связанный с archive, не менялся — изменилась только граница версии.
-  # ^4.6.0 — как в dependencies выше (переопределение задаёт версию само).
-  archive: ^4.6.0
+  # archive больше не переопределяется (20.12.2026): pdf 3.14 сам разрешает
+  # archive 4.x — переопределение было нужно, пока enough_mail 2.1 держал
+  # xml 6, а с ним pdf 3.12.
 
 dev_dependencies:
   integration_test:

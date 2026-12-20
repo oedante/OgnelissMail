@@ -136,14 +136,14 @@ class EwsServerTools implements ServerTools {
   Future<ServerRulesResult> getRules(AccountModel account) async {
     try {
       final doc = await _ews.rawSoapRequest(account, '<m:GetInboxRules/>');
-      final blob = doc.findAllElements('OutlookRuleBlobExists', namespace: '*').firstOrNull?.innerText.trim() == 'true';
+      final blob = doc.findAllElements('OutlookRuleBlobExists', namespaceUri: '*').firstOrNull?.innerText.trim() == 'true';
       final out = <ServerRule>[];
-      for (final r in doc.findAllElements('Rule', namespace: '*')) {
-        String? f(String n) => r.findElements(n, namespace: '*').firstOrNull?.innerText.trim();
+      for (final r in doc.findAllElements('Rule', namespaceUri: '*')) {
+        String? f(String n) => r.findElements(n, namespaceUri: '*').firstOrNull?.innerText.trim();
         final id = f('RuleId');
         if (id == null || id.isEmpty) continue;
         final actions = <String>{};
-        final actionsEl = r.findElements('Actions', namespace: '*').firstOrNull;
+        final actionsEl = r.findElements('Actions', namespaceUri: '*').firstOrNull;
         if (actionsEl != null) {
           for (final a in actionsEl.childElements) {
             final code = _actionMap[a.name.local];
@@ -181,7 +181,7 @@ class EwsServerTools implements ServerTools {
           '<m:Operations><t:SetRuleOperation>${ruleXmlForSet(raw, enabled)}</t:SetRuleOperation></m:Operations>'
           '</m:UpdateInboxRules>';
       final doc = await _ews.rawSoapRequest(account, body);
-      final code = doc.findAllElements('ResponseCode', namespace: '*').firstOrNull?.innerText.trim();
+      final code = doc.findAllElements('ResponseCode', namespaceUri: '*').firstOrNull?.innerText.trim();
       if (code != null && code != 'NoError') {
         return code.contains('OutlookRuleBlob') ? 'outlookBlob' : code;
       }
@@ -320,9 +320,9 @@ class EwsServerTools implements ServerTools {
   Future<String?> _update(AccountModel account, String body, String what) async {
     try {
       final doc = await _ews.rawSoapRequest(account, body);
-      final code = doc.findAllElements('ResponseCode', namespace: '*').firstOrNull?.innerText.trim();
+      final code = doc.findAllElements('ResponseCode', namespaceUri: '*').firstOrNull?.innerText.trim();
       if (code != null && code != 'NoError') {
-        final text = doc.findAllElements('MessageText', namespace: '*').firstOrNull?.innerText.trim() ?? '';
+        final text = doc.findAllElements('MessageText', namespaceUri: '*').firstOrNull?.innerText.trim() ?? '';
         AppLogger.warning('EWS $what: $code ${text.isEmpty ? '' : '— $text'}');
         return code.contains('OutlookRuleBlob') ? 'outlookBlob' : (text.isEmpty ? code : '$code: $text');
       }
@@ -380,16 +380,16 @@ class EwsServerTools implements ServerTools {
 
   static List<RecoverableItem> parseRecoverable(XmlDocument doc) {
     final out = <RecoverableItem>[];
-    final items = doc.findAllElements('Items', namespace: '*').firstOrNull;
+    final items = doc.findAllElements('Items', namespaceUri: '*').firstOrNull;
     if (items == null) return out;
     for (final it in items.childElements) {
-      final idEl = it.findElements('ItemId', namespace: '*').firstOrNull;
+      final idEl = it.findElements('ItemId', namespaceUri: '*').firstOrNull;
       final id = idEl?.getAttribute('Id');
       if (id == null || id.isEmpty) continue;
-      String f(String n) => it.findElements(n, namespace: '*').firstOrNull?.innerText.trim() ?? '';
-      final mailbox = it.findAllElements('Mailbox', namespace: '*').firstOrNull;
-      final name = mailbox?.findElements('Name', namespace: '*').firstOrNull?.innerText.trim() ?? '';
-      final addr = mailbox?.findElements('EmailAddress', namespace: '*').firstOrNull?.innerText.trim() ?? '';
+      String f(String n) => it.findElements(n, namespaceUri: '*').firstOrNull?.innerText.trim() ?? '';
+      final mailbox = it.findAllElements('Mailbox', namespaceUri: '*').firstOrNull;
+      final name = mailbox?.findElements('Name', namespaceUri: '*').firstOrNull?.innerText.trim() ?? '';
+      final addr = mailbox?.findElements('EmailAddress', namespaceUri: '*').firstOrNull?.innerText.trim() ?? '';
       out.add(RecoverableItem(
         id: id,
         changeKey: idEl?.getAttribute('ChangeKey') ?? '',
@@ -411,7 +411,7 @@ class EwsServerTools implements ServerTools {
         '<m:ItemIds>$ids</m:ItemIds></m:MoveItem>';
     final doc = await _ews.rawSoapRequest(account, body);
     return doc
-        .findAllElements('MoveItemResponseMessage', namespace: '*')
+        .findAllElements('MoveItemResponseMessage', namespaceUri: '*')
         .where((m) => m.getAttribute('ResponseClass') == 'Success')
         .length;
   }

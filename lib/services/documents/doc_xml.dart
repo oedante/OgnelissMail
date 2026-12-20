@@ -10,7 +10,7 @@
 // покажут: на границе абзаца или таблицы верхнего уровня, а в огромной
 // таблице — прямо внутри неё (незакрытые элементы просто остаются
 // последними). Читателю достаётся обычное дерево XmlElement: работают
-// OfficeXml (local, attr, kids) и пространства имён (xmlns копируются).
+// OfficeXml (local, attr, kids) и пространства имён (адреса — из разбора, withNamespace).
 //
 // Начало части, прочитанное через OfficeZip.readHead, обрывается на
 // середине — ошибка разбора в конце такого текста не повреждение.
@@ -47,7 +47,10 @@ class DocXml {
     var cut = false;
     var done = false;
     try {
-      for (final e in parseEvents(text)) {
+      // withNamespace: xml 7 вычисляет адрес пространства имён (r:id —
+      // «…/relationships») только при разборе; в 6.x его находило само
+      // дерево по скопированным xmlns.
+      for (final e in parseEvents(text, withNamespace: true)) {
         switch (e) {
           case XmlStartElementEvent():
             if (root != null && stack.isEmpty) {
@@ -55,8 +58,9 @@ class DocXml {
               done = true;
               break;
             }
-            final el = XmlElement(XmlName.fromString(e.name), [
-              for (final a in e.attributes) XmlAttribute(XmlName.fromString(a.name), a.value),
+            final el = XmlElement(XmlName.qualified(e.name, namespaceUri: e.namespaceUri), [
+              for (final a in e.attributes)
+                XmlAttribute(XmlName.qualified(a.name, namespaceUri: a.namespaceUri), a.value),
             ]);
             if (stack.isEmpty) {
               root = el;

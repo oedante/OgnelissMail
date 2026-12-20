@@ -174,9 +174,8 @@ ActiveSync важнее любого рефакторинга — если пр�
    счётчике в трее). Переход на 19+ требует `WindowsInitializationSettings` и
    правки `zonedSchedule` (параметр `uiLocalNotificationDateInterpretation`
    удалён).
-2. **`enough_mail` 2.2.x** (исправления безопасности STARTTLS/SMTP) — заменить
-   `client.eventBus.on<ImapEvent>()` на `client.eventStream` в
-   `imap_service.startIdle`, снять ограничение `<2.2.0`.
+2. ~~**`enough_mail` 2.2.x**~~ — сделано 20.12.2026: `enough_mail` 3,
+   `eventStream`, пути папок объектом с путём сервера (HANDOFF 4.51).
 3. **Контакты: первичный ключ только `id`.** У двух EAS-аккаунтов могут совпасть
    ServerId контактов (`eas_3:1`) — записи перезапишут друг друга. Ключ
    `{id, accountId}` + миграция схемы.

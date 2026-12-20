@@ -12,6 +12,7 @@ import 'package:enough_mail/enough_mail.dart' as em;
 import 'tolerant_imap_client.dart';
 
 import 'tolerant_smtp_client.dart';
+import 'wire_mailbox.dart';
 
 import '../debug_log.dart';
 import '../mail_engine.dart';
@@ -102,7 +103,7 @@ class ImapSmtpEngine implements MailEngine {
   Future<SyncResult> syncFolder(String folderId, {SyncState? since}) async {
     final client = _imap;
     if (client == null) return const SyncResult();
-    final box = await client.selectMailboxByPath(folderId);
+    final box = await client.selectWirePath(folderId);
     final total = box.messagesExists;
     if (total == 0) return SyncResult(newState: SyncState('${box.uidValidity}:0'));
 
@@ -146,7 +147,7 @@ class ImapSmtpEngine implements MailEngine {
   Future<MailMessage> fetchMessage(MessageRef ref) async {
     final client = _imap;
     if (client == null) throw StateError('IMAP не подключён');
-    await client.selectMailboxByPath(ref.folderId);
+    await client.selectWirePath(ref.folderId);
     final uid = ref.uid ?? int.tryParse(ref.id.split(':').last) ?? 0;
     final seq = em.MessageSequence.fromId(uid, isUid: true);
     final fetched = await client.uidFetchMessages(seq, '(FLAGS ENVELOPE BODY[] RFC822.SIZE)');
@@ -210,7 +211,7 @@ class ImapSmtpEngine implements MailEngine {
   Future<void> applyFlags(MessageRef ref, {bool? read, bool? flagged}) async {
     final client = _imap;
     if (client == null) return;
-    await client.selectMailboxByPath(ref.folderId);
+    await client.selectWirePath(ref.folderId);
     final uid = ref.uid ?? int.tryParse(ref.id.split(':').last) ?? 0;
     final seq = em.MessageSequence.fromId(uid, isUid: true);
     if (read != null) {
@@ -230,13 +231,13 @@ class ImapSmtpEngine implements MailEngine {
   Future<void> move(MessageRef ref, String toFolderId) async {
     final client = _imap;
     if (client == null) return;
-    await client.selectMailboxByPath(ref.folderId);
+    await client.selectWirePath(ref.folderId);
     final uid = ref.uid ?? int.tryParse(ref.id.split(':').last) ?? 0;
     final seq = em.MessageSequence.fromId(uid, isUid: true);
     if (client.serverInfo.supportsMove) {
-      await client.uidMove(seq, targetMailboxPath: toFolderId);
+      await client.uidMove(seq, targetMailbox: client.wireMailbox(toFolderId));
     } else {
-      await client.uidCopy(seq, targetMailboxPath: toFolderId);
+      await client.uidCopy(seq, targetMailbox: client.wireMailbox(toFolderId));
       await client.uidStore(seq, [r'\Deleted'], action: em.StoreAction.add, silent: true);
       if (client.serverInfo.supportsUidPlus) await client.uidExpunge(seq);
     }
@@ -247,7 +248,7 @@ class ImapSmtpEngine implements MailEngine {
     // IMAP: письмо стирается в своей папке (в «Корзину» переносит move).
     final client = _imap;
     if (client == null) return;
-    await client.selectMailboxByPath(ref.folderId);
+    await client.selectWirePath(ref.folderId);
     final uid = ref.uid ?? int.tryParse(ref.id.split(':').last) ?? 0;
     final seq = em.MessageSequence.fromId(uid, isUid: true);
     await client.uidStore(seq, [r'\Deleted'], action: em.StoreAction.add, silent: true);

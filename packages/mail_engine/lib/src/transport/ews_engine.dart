@@ -231,7 +231,7 @@ class EwsEngine implements MailEngine {
     if (xml == null) return const SyncResult();
     final doc = XmlDocument.parse(xml);
     final added = <MailMessage>[];
-    for (final msg in doc.findAllElements('Message', namespace: _nsT)) {
+    for (final msg in doc.findAllElements('Message', namespaceUri: _nsT)) {
       added.add(_parseEwsMessage(msg, fid));
     }
     // Иногда сообщения как t:Message без namespace-резолва — фолбэк по локальному имени.
@@ -246,9 +246,9 @@ class EwsEngine implements MailEngine {
 
   MailMessage _parseEwsMessage(XmlElement msg, String folderId) {
     String? local(String n) => msg.descendants.whereType<XmlElement>()
-        .firstWhere((e) => e.name.local == n, orElse: () => XmlElement(XmlName('x'))).innerText;
+        .firstWhere((e) => e.name.local == n, orElse: () => XmlElement(const XmlName.parts('x'))).innerText;
     final itemId = msg.descendants.whereType<XmlElement>()
-        .firstWhere((e) => e.name.local == 'ItemId', orElse: () => XmlElement(XmlName('x')))
+        .firstWhere((e) => e.name.local == 'ItemId', orElse: () => XmlElement(const XmlName.parts('x')))
         .getAttribute('Id') ?? '';
     final subject = local('Subject') ?? '';
     final isRead = (local('IsRead') ?? 'false') == 'true';
@@ -258,9 +258,9 @@ class EwsEngine implements MailEngine {
     final fromEl = msg.descendants.whereType<XmlElement>().where((e) => e.name.local == 'From').firstOrNull;
     if (fromEl != null) {
       fromEmail = fromEl.descendants.whereType<XmlElement>()
-          .firstWhere((e) => e.name.local == 'EmailAddress', orElse: () => XmlElement(XmlName('x'))).innerText;
+          .firstWhere((e) => e.name.local == 'EmailAddress', orElse: () => XmlElement(const XmlName.parts('x'))).innerText;
       fromName = fromEl.descendants.whereType<XmlElement>()
-          .firstWhere((e) => e.name.local == 'Name', orElse: () => XmlElement(XmlName('x'))).innerText;
+          .firstWhere((e) => e.name.local == 'Name', orElse: () => XmlElement(const XmlName.parts('x'))).innerText;
     }
     return MailMessage(
       id: itemId, folderId: folderId, serverId: itemId,

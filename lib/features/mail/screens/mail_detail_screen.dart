@@ -3007,7 +3007,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         description: l10n.tr('emailMoved'),
         execute: () => actions.moveTo(account, email.id, email.folderId, targetId),
         undo: () async {},
-        onUndo: () => notifier.unhideLocally(email),
+        onUndo: () => notifier.unhideLocally(email, now: true),
         onSettled: () => notifier.unhideLocally(email),
       ),
     );
@@ -3890,7 +3890,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       context,
       UndoableAction(
         description: l10n.tr('emailDeleted'),
-        onUndo: () => notifier.unhideLocally(email),
+        onUndo: () => notifier.unhideLocally(email, now: true),
         onSettled: () => notifier.unhideLocally(email),
         // Через единый слой действий: EAS→движок, EWS→ews_service, IMAP→imap.
         execute: () => actions.delete(account, email.id, email.folderId),
@@ -4396,7 +4396,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         description: l10n.tr('emailMoved'),
         execute: () => actions.moveTo(account, email.id, email.folderId, archiveId),
         undo: () async {},
-        onUndo: () => notifier.unhideLocally(email),
+        onUndo: () => notifier.unhideLocally(email, now: true),
         onSettled: () => notifier.unhideLocally(email),
       ),
     );

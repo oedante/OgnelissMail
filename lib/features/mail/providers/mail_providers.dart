@@ -1099,7 +1099,13 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
 
   void _subscribe() {
     _sub?.cancel();
+    // Обнулить, а не только остановить (21.12.2026): остановленный таймер
+    // оставался в поле, «_emitTimer ??=» новый не заводил, и после догрузки
+    // ленты во время синхронизации изменения из базы до неё больше не
+    // доходили — до следующего перезапуска подписки.
     _emitTimer?.cancel();
+    _emitTimer = null;
+    _pendingRows = null;
     () async {
       if (_firstEmit) await _loadExcludedFolders();
       if (!mounted) return;
@@ -1115,8 +1121,14 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
           // секунду, и поток переизлучает всё окно на каждое изменение.
           // Первую порцию показываем сразу, последующие — не чаще раза в
           // 250 мс (последняя побеждает): без этого список дёргался.
-          if (_firstEmit) {
+          // Сразу — и выборку, которую ждут письма после выполненного
+          // действия (unhideLocally): она уже без них.
+          if (_firstEmit || _releasing.isNotEmpty) {
             _firstEmit = false;
+            _releaseWaiting();
+            _emitTimer?.cancel();
+            _emitTimer = null;
+            _pendingRows = null;
             _emit(rows);
             return;
           }
@@ -1161,17 +1173,59 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   }
 
   void hideLocally(EmailModel e) {
-    _hidden.add('${e.accountId}|${e.id}');
+    final key = '${e.accountId}|${e.id}';
+    _releasing.remove(key)?.cancel();
+    _hidden.add(key);
     if (mounted) {
       state = state.copyWith(
           emails: state.emails.where((x) => !(x.id == e.id && x.accountId == e.accountId)).toList());
     }
   }
 
-  void unhideLocally(EmailModel e) {
+  /// Снять скрытие письма.
+  ///
+  /// [now] — «Вернуть»: действие отменено, база не менялась — письмо в ленту
+  /// сразу. Без [now] действие выполнено (перенос, удаление): последняя
+  /// выборка ленты могла прийти до его записи в базу (поток — не чаще раза в
+  /// 250 мс), и показ её возвращал письмо в ленту на мгновение (21.12.2026,
+  /// отзыв: «после второго свайпа список передёргивается и появляется значок
+  /// непрочитанного» — второе удаление выполняет первое сразу, а у быстрого
+  /// сервера перенос завершается раньше, чем лента получит свежую выборку).
+  /// Тогда письмо скрыто до следующей выборки из базы или, если действие
+  /// базу не изменило (сбой), — 2 секунды.
+  void unhideLocally(EmailModel e, {bool now = false}) {
+    final key = '${e.accountId}|${e.id}';
+    _releasing.remove(key)?.cancel();
+    if (!_hidden.contains(key)) return;
     // В режиме поиска (_sub == null) список строится не из потока — только
     // снимаем отметку.
-    if (_hidden.remove('${e.accountId}|${e.id}') && mounted && _sub != null) _emit(_lastRows);
+    if (now || !mounted || _sub == null) {
+      _hidden.remove(key);
+      if (mounted && _sub != null) _emit(_lastRows);
+      return;
+    }
+    bool has(List<Email>? rows) => rows != null && rows.any((r) => r.id == e.id && r.accountId == e.accountId);
+    if (!has(_lastRows) && !has(_pendingRows)) {
+      // В выборках письма уже нет — возвращать в ленту нечего.
+      _hidden.remove(key);
+      return;
+    }
+    _releasing[key] = Timer(const Duration(seconds: 2), () {
+      _releasing.remove(key);
+      if (_hidden.remove(key) && mounted && _sub != null) _emit(_lastRows);
+    });
+  }
+
+  /// Письма после выполненного действия, которые ждут свежей выборки из
+  /// базы ([unhideLocally]); значение — запасной таймер.
+  final Map<String, Timer> _releasing = {};
+
+  void _releaseWaiting() {
+    for (final w in _releasing.entries) {
+      w.value.cancel();
+      _hidden.remove(w.key);
+    }
+    _releasing.clear();
   }
 
   bool _groupLogged = false;
@@ -1403,6 +1457,9 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   void dispose() {
     _sub?.cancel();
     _emitTimer?.cancel();
+    for (final t in _releasing.values) {
+      t.cancel();
+    }
     super.dispose();
   }
 

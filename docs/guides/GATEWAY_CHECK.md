@@ -41,6 +41,12 @@ dart pub get
 dart run bin/connect_test.dart --email ivanov@corp.ru --server mail.corp.ru --domain CORP --as windows --compare
 ```
 
+`dart pub get` оставляет в `packages\mail_engine` свои `.dart_tool` и
+`pubspec.lock`. После обновления библиотек проекта анализатор берёт для
+файлов пакета старые версии оттуда: `flutter analyze` показывает ошибки,
+которых в коде нет (21.12.2026 — пять ошибок про `xml` в `ews_engine.dart`).
+Их удаляет `scripts\remove_stale_files.ps1`; его запускают и скрипты сборки.
+
 - `--server` — адрес сервера, как при входе в приложении (без `https://`);
   без него — Autodiscover по домену адреса.
 - `--domain` — домен Windows, если вход в форме `ДОМЕН\логин`; без него —

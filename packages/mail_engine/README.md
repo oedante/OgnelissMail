@@ -17,6 +17,9 @@ cd packages/mail_engine
 dart pub get
 dart run bin/connect_test.dart --email ivanov@corp.ru --server mail.corp.ru --domain CORP --as iphone --mail
 ```
+`dart pub get` здесь оставляет свои `.dart_tool` и `pubspec.lock`; после обновления библиотек проекта
+`flutter analyze` из корня берёт для этого пакета старые версии оттуда. Их удаляет `scripts/remove_stale_files.ps1`
+(`.sh` на Mac), его запускают и скрипты сборки (21.12.2026).
 Тот же путь, что в приложении: OPTIONS → Provision → FolderSync (→ Sync «Входящих» с `--mail`).
 Профили `--as`: `iphone` (как Почта iPhone), `android` (режим совместимости Android), `windows` и `mac`
 (режим совместимости на компьютерах), `ogneliss` (без совместимости). `--ua none` — без User-Agent.

@@ -3610,7 +3610,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
           if (after != null) await after(account);
         },
         undo: () async {},
-        onUndo: () => notifier.unhideLocally(email),
+        onUndo: () => notifier.unhideLocally(email, now: true),
         onSettled: () => notifier.unhideLocally(email),
       ),
     );
@@ -3712,9 +3712,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     for (final e in toMove) {
       notifier.hideLocally(e);
     }
-    void unhide() {
+    void unhide({bool now = false}) {
       for (final e in toMove) {
-        notifier.unhideLocally(e);
+        notifier.unhideLocally(e, now: now);
       }
     }
     EmailUndoManager.perform(
@@ -3727,7 +3727,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
           }
         },
         undo: () async {},
-        onUndo: unhide,
+        onUndo: () => unhide(now: true),
         onSettled: unhide,
       ),
     );

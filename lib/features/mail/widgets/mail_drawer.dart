@@ -1722,9 +1722,9 @@ class _FolderDropTarget extends ConsumerWidget {
     for (final e in emails) {
       notifier.hideLocally(e);
     }
-    void unhide() {
+    void unhide({bool now = false}) {
       for (final e in emails) {
-        notifier.unhideLocally(e);
+        notifier.unhideLocally(e, now: now);
       }
     }
 
@@ -1740,7 +1740,7 @@ class _FolderDropTarget extends ConsumerWidget {
           }
         },
         undo: () async {},
-        onUndo: unhide,
+        onUndo: () => unhide(now: true),
         onSettled: unhide,
       ),
     );

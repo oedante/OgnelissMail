@@ -56,6 +56,7 @@ import '../widgets/agenda_view.dart';
 import '../widgets/event_tile.dart';
 import '../widgets/month_grid_view.dart';
 import '../widgets/time_grid_view.dart';
+import '../widgets/today_pill.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/calendar_day_icon.dart';
 import '../../../widgets/common/adaptive_layout.dart';
@@ -108,9 +109,22 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   late DateTime _agendaFrom = CalendarViewUtils.dayOf(DateTime.now());
   late DateTime _agendaTo = _agendaFrom.add(const Duration(days: 60));
 
+  /// Прокрутка «Расписания»: начало ленты (сегодня) ушло с экрана — кнопка
+  /// «Сегодня» (21.12.2026).
+  // Без PageStorage: открытое заново «Расписание» — с начала ленты.
+  final _agendaScroll = ScrollController(keepScrollOffset: false);
+  bool _agendaScrolled = false;
+
+  void _onAgendaScroll() {
+    final p = _agendaScroll.position;
+    final away = p.pixels > p.viewportDimension / 2;
+    if (away != _agendaScrolled) setState(() => _agendaScrolled = away);
+  }
+
   @override
   void initState() {
     super.initState();
+    _agendaScroll.addListener(_onAgendaScroll);
     // Опорная дата первой страницы по виду: у недели — её первый день.
     _anchor = _pageStart(_currentView, _base);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -176,6 +190,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   void dispose() {
     _pager.dispose();
     _gridScroll.dispose();
+    _agendaScroll.dispose();
     super.dispose();
   }
 
@@ -226,6 +241,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         _agendaFrom = d;
         _agendaTo = d.add(const Duration(days: 60));
       }
+      _agendaScrolled = false;
       // Старый контроллер ещё привязан к PageView до перестройки — освобождаем
       // его после кадра.
       final old = _pager;
@@ -233,6 +249,13 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
       _pagerGeneration++;
     });
+  }
+
+  /// К сегодняшнему дню (кнопка с числом в шапке и всплывающая «Сегодня»):
+  /// «Расписание» — ещё и к началу ленты.
+  void _goToday() {
+    _jumpTo(DateTime.now());
+    if (_agendaScroll.hasClients) _agendaScroll.jumpTo(0);
   }
 
   void _setView(CalendarDefaultView v) {
@@ -318,7 +341,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           if (inlineSwitch) Padding(padding: const EdgeInsets.only(right: Space.s), child: SizedBox(width: 420, child: switcher)),
           IconButton(
             tooltip: l10n.tr('today'),
-            onPressed: () => _jumpTo(DateTime.now()),
+            onPressed: _goToday,
             // Число дня — тем же значком, что вкладка внизу (CalendarDayIcon).
             icon: CalendarDayIcon(day: now.day),
           ),
@@ -339,11 +362,39 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             : TextScaleCap.grid(child: _body(view, mod, ru, now, l10n));
         // Хаб: строка ящиков над сеткой — нажатие включает и выключает
         // календарь ящика, долгое нажатие — «только этот».
+        // «Сегодня» — над нижней панелью, когда сегодняшнего дня нет на
+        // экране (21.12.2026, просьба владельца: «пользователи не всегда
+        // понимают, куда перелистнули»).
+        final toToday = todayDirection(
+          view: view,
+          today: now,
+          anchor: _anchor,
+          days: _daysOf(view),
+          agendaFrom: _agendaFrom,
+          agendaScrolled: _agendaScrolled,
+        );
         final grid = Column(children: [
           _AccountChips(l10n: l10n),
           // Приглашения без ответа — на любой день (1.6.33).
           _PendingInvitesBar(l10n: l10n),
-          Expanded(child: inner),
+          Expanded(
+            child: Stack(children: [
+              Positioned.fill(child: inner),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: AppBottomBar.scrollEnd(context, Space.l),
+                child: Center(
+                  child: CalendarTodayPill(
+                    direction: toToday,
+                    vertical: view == CalendarDefaultView.agenda,
+                    label: l10n.tr('today'),
+                    onTap: _goToday,
+                  ),
+                ),
+              ),
+            ]),
+          ),
         ]);
         final pane = _pane;
         // Широкое окно без открытой встречи — справа ближайшие события (как
@@ -473,6 +524,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     return RefreshIndicator(
       onRefresh: _refresh,
       child: AgendaView(
+        controller: _agendaScroll,
         from: _agendaFrom,
         to: _agendaTo,
         events: events,

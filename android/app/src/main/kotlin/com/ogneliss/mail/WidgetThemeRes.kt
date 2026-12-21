@@ -63,9 +63,11 @@ internal object WidgetThemeRes {
         R.drawable.widget_ic_mail to (R.drawable.widget_ic_mail_lt to R.drawable.widget_ic_mail_dk),
         R.drawable.widget_ic_next to (R.drawable.widget_ic_next_lt to R.drawable.widget_ic_next_dk),
         R.drawable.widget_ic_prev to (R.drawable.widget_ic_prev_lt to R.drawable.widget_ic_prev_dk),
+        R.drawable.widget_ic_today to (R.drawable.widget_ic_today_lt to R.drawable.widget_ic_today_dk),
         R.drawable.widget_join_bg to (R.drawable.widget_join_bg_lt to R.drawable.widget_join_bg_dk),
         R.drawable.widget_tab_sel_bg to (R.drawable.widget_tab_sel_bg_lt to R.drawable.widget_tab_sel_bg_dk),
         R.drawable.widget_tabs_bg to (R.drawable.widget_tabs_bg_lt to R.drawable.widget_tabs_bg_dk),
+        R.drawable.widget_today_bg to (R.drawable.widget_today_bg_lt to R.drawable.widget_today_bg_dk),
         R.drawable.widget_today_cell to (R.drawable.widget_today_cell_lt to R.drawable.widget_today_cell_dk),
         R.drawable.widget_today_circle to (R.drawable.widget_today_circle_lt to R.drawable.widget_today_circle_dk),
     )

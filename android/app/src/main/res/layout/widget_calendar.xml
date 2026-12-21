@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Виджет «Календарь» (CalendarWidget): День · Неделя · Месяц · Мой день.
-     Шапка — период (нажатие — сегодня) и стрелки; ниже переключатель вида;
+     Шапка — период (нажатие — сегодня), «Сегодня», когда
+     показан другой период, и стрелки; ниже переключатель вида;
      содержимое строит код: День — встречи дня карточкой; Неделя — полоса из
      7 дней и встречи недели по дням; Месяц — сетка 7 × 5–6 с цветными
      точками встреч; Мой день (18.11.2026, просьба владельца: «чтобы
@@ -49,6 +50,17 @@
                 style="@style/WidgetSubtitle"
                 android:visibility="gone" />
         </LinearLayout>
+        <!-- «Сегодня» рядом со стрелками (21.12.2026): показан не сегодняшний
+             день, неделя или месяц. Узкий виджет — значком (cal_today_icon). -->
+        <TextView
+            android:id="@+id/cal_today"
+            style="@style/WidgetTodayChip"
+            android:visibility="gone" />
+        <ImageView
+            android:id="@+id/cal_today_icon"
+            style="@style/WidgetNavButton"
+            android:src="@drawable/widget_ic_today"
+            android:visibility="gone" />
         <ImageView
             android:id="@+id/cal_prev"
             style="@style/WidgetNavButton"

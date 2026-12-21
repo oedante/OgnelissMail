@@ -766,6 +766,12 @@ class CalendarWidget : OgnelissWidget() {
         private const val ADD_BAR = 48
         /** Ширина, с которой виджет делится на две колонки (и вдвое шире высоты на треть). */
         private const val WIDE_MIN_DP = 440
+        /**
+         * Место периода в шапке, с которого «Сегодня» — подписью: рядом
+         * остаются ~110 dp на «Декабрь 2026» или «16 дек. – 22 дек.». Уже —
+         * значком календаря.
+         */
+        private const val TODAY_CHIP_FREE_DP = 190
         fun refreshAll(context: Context) = CalendarWidget().drawAll(context)
     }
 
@@ -1067,6 +1073,34 @@ class CalendarWidget : OgnelissWidget() {
         // «Подключиться» — когда на экране сегодняшний день.
         val showsToday = mode == 0 && anchor == today || mode == 1 && today >= weekStart && today < WidgetUi.addDays(weekStart, 7) ||
             mode == 3
+
+        // «Сегодня» рядом со стрелками (21.12.2026, просьба владельца:
+        // пользователи не всегда понимают, куда перелистнули): показан не
+        // сегодняшний день, неделя или месяц — кнопка возвращает к сегодня.
+        // Нажатие на период в шапке делает то же, но о нём мало кто знает.
+        // Узкий виджет — значком: подписи не хватило бы места рядом с периодом.
+        val away = when (mode) {
+            0, 1 -> !showsToday
+            2 -> {
+                val a = Calendar.getInstance().apply { timeInMillis = anchor }
+                val t = Calendar.getInstance().apply { timeInMillis = today }
+                a.get(Calendar.YEAR) != t.get(Calendar.YEAR) || a.get(Calendar.MONTH) != t.get(Calendar.MONTH)
+            }
+            else -> false
+        }
+        val todayLabel = json?.optString("today").orEmpty()
+        // Место периода: ширина без полей, стрелок и «+» в шапке.
+        val headFree = width - WidgetUi.PAD - 64 - (if (addBar) 0 else 44)
+        val todayChip = away && todayLabel.isNotEmpty() && headFree >= TODAY_CHIP_FREE_DP
+        v.setViewVisibility(R.id.cal_today, if (todayChip) View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.cal_today_icon, if (away && !todayChip) View.VISIBLE else View.GONE)
+        if (away) {
+            v.setTextViewText(R.id.cal_today, todayLabel)
+            v.setContentDescription(R.id.cal_today, todayLabel)
+            v.setContentDescription(R.id.cal_today_icon, todayLabel)
+            v.setOnClickPendingIntent(if (todayChip) R.id.cal_today else R.id.cal_today_icon,
+                nav(context, id, "today", 0, 8))
+        }
         val join = if (showsToday && json?.optBoolean("private") != true) {
             evs.firstOrNull { it.join.isNotEmpty() && it.en > now && it.st - now <= 15L * 60 * 1000 }
         } else null

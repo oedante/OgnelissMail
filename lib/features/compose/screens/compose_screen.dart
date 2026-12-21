@@ -3252,6 +3252,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// письма), фото уменьшается сразу; при отправке его уже не уменьшаем.
   Future<void> _compressFile(ChosenFile f) async {
     if (!mounted) return;
+    await _hideKeyboard();
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final rest = _messageBytes - f.size;
     final scale = await showImageSizeSheet(context, [(name: f.name, size: f.size)],
@@ -5144,6 +5146,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         ];
     // Дата и время — одной шторкой с барабанами (10.10.2026); сверху —
     // быстрые варианты, как в меню «Отправить» (1.6.49).
+    if (at == null || !at.isAfter(now)) {
+      await _hideKeyboard();
+      if (!mounted) return;
+    }
     final picked = (at != null && at.isAfter(now))
         ? at
         : await showWheelDateTimePicker(context,
@@ -5403,6 +5409,23 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
   }
 
+  /// Спрятать клавиатуру перед шторкой (размер фото, время отложенной
+  /// отправки): шторка встаёт к низу экрана, и открытая клавиатура
+  /// закрывала её — казалось, что письмо просто не уходит (замечание
+  /// владельца 21.12.2026). Клавиатуру текста письма (окно WebView) фокус
+  /// Flutter не прячет — её закрывает редактор. Шторка открывается, когда
+  /// клавиатура уехала (ждём не дольше 0,4 с), — сразу на своём месте.
+  Future<void> _hideKeyboard() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (_useHtmlEditor) {
+      _caretToHeader();
+      await _editor.hideKeyboard();
+    }
+    for (var i = 0; i < 8 && mounted && (View.maybeOf(context)?.viewInsets.bottom ?? 0) > 0; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+  }
+
   /// Размер фото для отправки (1.7.2+109): «Размер фото при отправке» в
   /// настройках или шторка «Как есть / 75% / 50% / 25%». Фото нет или их
   /// мало (меньше [ImageShrink.askFromBytes] вместе) — как есть, без
@@ -5421,6 +5444,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       return true;
     }
     final limit = _sizeLimit();
+    await _hideKeyboard();
+    if (!mounted) return false;
     final picked = await showImageSizeSheet(context, images, other: _messageBytes - total, limit: limit);
     if (picked == null) return false;
     _imageScale = picked;

@@ -1636,7 +1636,8 @@ struct CalProvider: TimelineProvider {
   }
 }
 
-/// Шапка «Календаря»: период (нажатие — «сегодня»), погода, стрелки, «+».
+/// Шапка «Календаря»: период (нажатие — «сегодня»), погода, «Сегодня»
+/// (показан другой день, неделя или месяц), стрелки, «+».
 @available(iOSApplicationExtension 17.0, *)
 private struct CalHeader: View {
   let title: String
@@ -1647,6 +1648,9 @@ private struct CalHeader: View {
   let home: String
   let plus: String
   let plusLabel: String
+  /// Показан не сегодняшний период — рядом со стрелками «Сегодня».
+  var away = false
+  var todayLabel = ""
 
   var body: some View {
     HStack(spacing: 4) {
@@ -1655,6 +1659,10 @@ private struct CalHeader: View {
       }
       .buttonStyle(.plain)
       Spacer(minLength: 4)
+      if arrows && away && !todayLabel.isEmpty {
+        Button(intent: CalNavIntent(op: home)) { TodayChip(label: todayLabel) }
+          .buttonStyle(.plain)
+      }
       if arrows {
         arrow(prev, "chevron.left")
         arrow(next, "chevron.right")
@@ -1671,6 +1679,20 @@ private struct CalHeader: View {
         .background(Circle().fill(cCard))
     }
     .buttonStyle(.plain)
+  }
+}
+
+/// «Сегодня» рядом со стрелками календаря (21.12.2026, просьба владельца:
+/// пользователи не всегда понимают, куда перелистнули; нажатие на период в
+/// шапке делает то же, но о нём мало кто знает).
+private struct TodayChip: View {
+  let label: String
+  var body: some View {
+    Text(label).font(.system(size: 12, weight: .bold)).foregroundColor(cAccent)
+      .lineLimit(1).minimumScaleFactor(0.8)
+      .padding(.horizontal, 10)
+      .frame(height: 30)
+      .background(Capsule().fill(cTabSel))
   }
 }
 
@@ -1765,7 +1787,8 @@ private struct CalendarNavView: View {
     VStack(alignment: .leading, spacing: gapH) {
       CalHeader(title: periodTitle(mode: 0, anchor: day, weekStart: day, now: now, j: j, lang: lang),
                 sub: (entry.myDay ?? [:]).str("weather"), arrows: true, prev: "dprev", next: "dnext",
-                home: "dtoday", plus: "event?day=\(msText(day))", plusLabel: j.str("add"))
+                home: "dtoday", plus: "event?day=\(msText(day))", plusLabel: j.str("add"),
+                away: !isToday, todayLabel: j.str("today"))
       if let jn = join {
         JoinButton(e: jn, label: j.str("joinLabel"), time: tf.string(from: jn.st))
       }
@@ -1790,6 +1813,8 @@ private struct CalendarNavView: View {
     let weekEnd = cal.date(byAdding: .day, value: 7, to: weekStart) ?? weekStart
     let showsToday = (mode == 0 && cal.isDate(anchor, inSameDayAs: today))
       || (mode == 1 && today >= weekStart && today < weekEnd) || mode == 3
+    // «Сегодня» рядом со стрелками: показан не сегодняшний день, неделя или месяц.
+    let away = !showsToday && !(mode == 2 && cal.isDate(anchor, equalTo: today, toGranularity: .month))
     let join = showsToday && !j.flag("private") ? joinEvent(evs, now: now) : nil
     let myDay = entry.myDay ?? [:]
     let line = mode == 3 ? [myDay.str("unread"), myDay.str("work")].filter { !$0.isEmpty }.joined(separator: "  ·  ") : ""
@@ -1812,7 +1837,8 @@ private struct CalendarNavView: View {
     VStack(alignment: .leading, spacing: gapH) {
       CalHeader(title: periodTitle(mode: mode, anchor: anchor, weekStart: weekStart, now: now, j: j, lang: lang),
                 sub: myDay.str("weather"), arrows: mode != 3, prev: "prev", next: "next", home: "today",
-                plus: addBar ? "" : "event?day=\(msText(createDay))", plusLabel: j.str("add"))
+                plus: addBar ? "" : "event?day=\(msText(createDay))", plusLabel: j.str("add"),
+                away: away, todayLabel: j.str("today"))
       CalTabs(mode: mode, labels: tabLabels(j))
       if !line.isEmpty {
         Text(line).font(.system(size: 12)).foregroundColor(cSub).lineLimit(1).frame(height: footerH)
@@ -2332,6 +2358,22 @@ struct ShiftMonthIntent: AppIntent {
   }
 }
 
+/// «Сегодня» — текущий месяц и сегодняшний день (21.12.2026).
+@available(iOS 17.0, *)
+struct MonthTodayIntent: AppIntent {
+  static let title: LocalizedStringResource = "Today"
+  static let isDiscoverable = false
+
+  init() {}
+
+  func perform() async throws -> some IntentResult {
+    let cal = Calendar.current
+    let today = cal.startOfDay(for: Date())
+    saveMonthState(anchor: cal.dateInterval(of: .month, for: today)?.start ?? today, selected: today)
+    return .result()
+  }
+}
+
 /// Лента «Календарь: месяц»: как [DayProvider] и выбранный день с месяцем.
 struct MonthProvider: TimelineProvider {
   let key: String
@@ -2356,7 +2398,8 @@ struct MonthProvider: TimelineProvider {
   }
 }
 
-/// Заголовок месяца: на iOS 17 — со стрелками «‹ ›», раньше — обычный.
+/// Заголовок месяца: на iOS 17 — со стрелками «‹ ›» (и «Сегодня», когда
+/// показан другой месяц), раньше — обычный.
 private struct MonthHeader: View {
   let title: String
   let sub: String
@@ -2365,6 +2408,8 @@ private struct MonthHeader: View {
   let canFwd: Bool
   let plus: String
   let plusLabel: String
+  var away = false
+  var todayLabel = ""
 
   var body: some View {
     if #available(iOSApplicationExtension 17.0, *) {
@@ -2372,6 +2417,10 @@ private struct MonthHeader: View {
         HStack(spacing: 4) {
           HeaderText(title: title, sub: sub)
           Spacer(minLength: 4)
+          if away && !todayLabel.isEmpty {
+            Button(intent: MonthTodayIntent()) { TodayChip(label: todayLabel) }
+              .buttonStyle(.plain)
+          }
           arrow(-1, "chevron.left", canBack)
           arrow(1, "chevron.right", canFwd)
           RoundLink(target: plus, icon: "plus", label: plusLabel)
@@ -2438,7 +2487,8 @@ struct CalendarMonthView: View {
     VStack(alignment: .leading, spacing: gapH) {
       MonthHeader(title: capFirst(fmt(lang, "LLLLyyyy").string(from: shown), lang), sub: j.str("title"),
                   interactive: interactive, canBack: canBack, canFwd: canFwd,
-                  plus: "event?day=\(msText(selDay))", plusLabel: j.str("add"))
+                  plus: "event?day=\(msText(selDay))", plusLabel: j.str("add"),
+                  away: monthStart != thisMonth, todayLabel: j.str("today"))
       MonthGrid(anchor: shown, today: today, sel: interactive ? selDay : nil, evs: evs, lang: lang,
                 weekend: weekendDays(j), weekNums: j.flag("weekNums"), cellH: 28, target: interactive ? 1 : 0)
       if entry.json == nil {

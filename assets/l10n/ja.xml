@@ -4607,4 +4607,5 @@
     <string name="quotaHintGoogle">Google アカウントの保存容量は Gmail、Google ドライブ、Google フォトで共有されます。内訳は Google One →「保存容量」で確認できます。メールの容量を空けるには、下で大きいメールや古いメールを削除し、ゴミ箱を空にしてください。</string>
     <string name="quotaHintICloud">iCloud メールは iCloud Drive や写真と iCloud ストレージを共有します。内訳は iPhone の「設定」→ ユーザ名 →「iCloud」で確認できます。メールの容量を空けるには、下で大きいメールや古いメールを削除し、「削除済み」を空にしてください。</string>
     <string name="quotaHintMail">サーバー上のメールボックス容量：すべてのフォルダのメールと添付ファイル（「削除済み」と迷惑メールを含む）。空けるには、下で大きいメールや古いメールを削除し、「削除済み」を空にしてください。</string>
+    <string name="listOlderViaSearch">それより古いメールは検索で探せます</string>
 </resources>

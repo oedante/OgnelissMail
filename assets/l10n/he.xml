@@ -4659,4 +4659,5 @@
     <string name="quotaHintGoogle">נפח האחסון של חשבון Google משותף ל-Gmail, ל-Google Drive ול-Google Photos. מה תופס אותו: Google One ← אחסון. כדי לפנות מקום לדואר, מחקו למטה הודעות גדולות וישנות ואז רוקנו את האשפה.</string>
     <string name="quotaHintICloud">הדואר של iCloud חולק את אחסון iCloud עם iCloud Drive ו״תמונות״. מה תופס אותו: ב-iPhone, הגדרות ← השם שלך ← iCloud. כדי לפנות מקום לדואר, מחקו למטה הודעות גדולות וישנות ואז רוקנו את ״פריטים שנמחקו״.</string>
     <string name="quotaHintMail">המקום של התיבה בשרת: הודעות בכל התיקיות עם הקבצים המצורפים, כולל ״פריטים שנמחקו״ ודואר זבל. כדי לפנות אותו, מחקו למטה הודעות גדולות וישנות ורוקנו את ״פריטים שנמחקו״.</string>
+    <string name="listOlderViaSearch">חפשו הודעות ישנות יותר באמצעות החיפוש</string>
 </resources>

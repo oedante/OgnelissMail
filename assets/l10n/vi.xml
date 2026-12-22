@@ -4607,4 +4607,5 @@
     <string name="quotaHintGoogle">Dung lượng tài khoản Google được dùng chung cho Gmail, Google Drive và Google Photos. Xem thứ gì chiếm dung lượng: Google One → Bộ nhớ. Để giải phóng chỗ cho thư, hãy xóa thư lớn và thư cũ bên dưới, rồi dọn sạch thùng rác.</string>
     <string name="quotaHintICloud">Thư iCloud dùng chung dung lượng iCloud với iCloud Drive và Ảnh. Xem thứ gì chiếm dung lượng trên iPhone: Cài đặt → tên của bạn → iCloud. Để giải phóng chỗ cho thư, hãy xóa thư lớn và thư cũ bên dưới, rồi dọn sạch “Đã xóa”.</string>
     <string name="quotaHintMail">Dung lượng hộp thư trên máy chủ: thư trong mọi thư mục kèm tệp đính kèm, gồm cả “Đã xóa” và thư rác. Để giải phóng, hãy xóa thư lớn và thư cũ bên dưới và dọn sạch “Đã xóa”.</string>
+    <string name="listOlderViaSearch">Tìm thư cũ hơn bằng tìm kiếm</string>
 </resources>

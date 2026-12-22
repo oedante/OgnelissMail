@@ -4634,4 +4634,5 @@
     <string name="quotaHintGoogle">El almacenamiento de la cuenta de Google lo comparten Gmail, Google Drive y Google Fotos. Qué lo ocupa: Google One → Almacenamiento. Para liberar espacio de correo, elimina los mensajes pesados y antiguos de abajo y vacía la papelera.</string>
     <string name="quotaHintICloud">iCloud Mail comparte el almacenamiento de iCloud con iCloud Drive y Fotos. Qué lo ocupa: en el iPhone, Ajustes → tu nombre → iCloud. Para liberar espacio de correo, elimina los mensajes pesados y antiguos de abajo y vacía «Eliminados».</string>
     <string name="quotaHintMail">Espacio del buzón en el servidor: mensajes de todas las carpetas con adjuntos, incluidos «Eliminados» y el spam. Para liberarlo, elimina los mensajes pesados y antiguos de abajo y vacía «Eliminados».</string>
+    <string name="listOlderViaSearch">Busca los mensajes más antiguos con la búsqueda</string>
 </resources>

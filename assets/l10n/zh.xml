@@ -4607,4 +4607,5 @@
     <string name="quotaHintGoogle">Google 账号的存储空间由 Gmail、Google 云端硬盘和 Google 相册共用。占用情况请查看 Google One →“存储空间”。要释放邮件空间，请在下方删除大邮件和旧邮件，然后清空回收站。</string>
     <string name="quotaHintICloud">iCloud 邮件与 iCloud 云盘和照片共用 iCloud 存储空间。占用情况请在 iPhone 上查看：设置 → 你的姓名 → iCloud。要释放邮件空间，请在下方删除大邮件和旧邮件，然后清空“已删除”。</string>
     <string name="quotaHintMail">服务器上的邮箱空间：所有文件夹中的邮件及附件，包括“已删除”和垃圾邮件。要释放空间，请在下方删除大邮件和旧邮件，并清空“已删除”。</string>
+    <string name="listOlderViaSearch">更早的邮件请通过搜索查找</string>
 </resources>

@@ -4667,4 +4667,5 @@
     <string name="quotaHintGoogle">Úložiště účtu Google sdílí Gmail, Disk Google a Fotky Google. Co ho zabírá: Google One → Úložiště. Místo pro poštu uvolníte smazáním velkých a starých zpráv níže a vysypáním koše.</string>
     <string name="quotaHintICloud">Pošta iCloud sdílí úložiště iCloud s iCloud Drive a Fotkami. Co ho zabírá: na iPhonu Nastavení → vaše jméno → iCloud. Místo pro poštu uvolníte smazáním velkých a starých zpráv níže a vyprázdněním „Smazané“.</string>
     <string name="quotaHintMail">Místo schránky na serveru: zprávy ve všech složkách s přílohami, včetně „Smazané“ a spamu. Uvolníte ho smazáním velkých a starých zpráv níže a vyprázdněním „Smazané“.</string>
+    <string name="listOlderViaSearch">Starší zprávy najdete vyhledáváním</string>
 </resources>

@@ -1194,6 +1194,46 @@ class ImapService {
     });
   }
 
+  /// Письма папки по списку UID — пачками по 100 одним запросом на пачку
+  /// (22.12.2026, сверка истории папки: сотни писем, по одному — долго).
+  /// Письма, которые сервер не отдал, в ответе просто отсутствуют.
+  Future<List<EmailModel>> fetchUidBatch(AccountModel account,
+      {required String folderId, required List<int> uids}) {
+    if (uids.isEmpty) return Future.value(const <EmailModel>[]);
+    return _withClient(account, (client) async {
+      await client.selectWirePath(folderId);
+      final want = uids.toSet();
+      final out = <EmailModel>[];
+      for (var i = 0; i < uids.length; i += 100) {
+        final part = uids.sublist(i, i + 100 > uids.length ? uids.length : i + 100);
+        final got = await _fetchList(client, uidRanges(part), account, folderId);
+        out.addAll(got.where((e) => want.contains(_uidOf(e.id))));
+      }
+      return out;
+    });
+  }
+
+  /// UID одним набором диапазонов: «51:90,120,130:135», а не каждый номер.
+  @visibleForTesting
+  static MessageSequence uidRanges(Iterable<int> uids) {
+    final sorted = uids.toSet().toList()..sort();
+    final seq = MessageSequence(isUidSequence: true);
+    var i = 0;
+    while (i < sorted.length) {
+      var j = i;
+      while (j + 1 < sorted.length && sorted[j + 1] == sorted[j] + 1) {
+        j++;
+      }
+      if (j == i) {
+        seq.add(sorted[i]);
+      } else {
+        seq.addRange(sorted[i], sorted[j]);
+      }
+      i = j + 1;
+    }
+    return seq;
+  }
+
   /// «6901, 6905, 6910 и ещё 12» — номера писем для журнала.
   static String briefUids(List<int> uids) =>
       uids.length <= 5 ? uids.join(', ') : '${uids.take(5).join(', ')} и ещё ${uids.length - 5}';
@@ -1220,9 +1260,12 @@ class ImapService {
     int initial = 200,
     int backfill = 100,
     int keep = 10000,
+    /// Полный способ и при загруженной истории: нужны номера всех писем окна
+    /// (сверка истории папки, [SyncService] — «дыра» после 2.7.22).
+    bool full = false,
   }) {
     return _withClient(account, (client) async {
-      if (known != null && _canSyncFast(client, account, folderId, known, backfill)) {
+      if (!full && known != null && _canSyncFast(client, account, folderId, known, backfill)) {
         try {
           final fast = await _syncFolderFast(client, account, folderId, known);
           if (fast != null) return fast;

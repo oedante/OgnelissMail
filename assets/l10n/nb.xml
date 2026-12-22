@@ -4634,4 +4634,5 @@
     <string name="quotaHintGoogle">Lagringsplassen på Google-kontoen deles av Gmail, Google Disk og Google Foto. Hva som tar plass: Google One → Lagring. Frigjør plass til e-post ved å slette store og gamle meldinger nedenfor og tømme papirkurven.</string>
     <string name="quotaHintICloud">iCloud Mail deler iCloud-lagringen med iCloud Drive og Bilder. Hva som tar plass: på iPhone, Innstillinger → navnet ditt → iCloud. Frigjør plass til e-post ved å slette store og gamle meldinger nedenfor og tømme «Slettet».</string>
     <string name="quotaHintMail">Postkassens plass på serveren: meldinger i alle mapper med vedlegg, også «Slettet» og søppelpost. Frigjør den ved å slette store og gamle meldinger nedenfor og tømme «Slettet».</string>
+    <string name="listOlderViaSearch">Finn eldre e-poster med søk</string>
 </resources>

@@ -3227,8 +3227,16 @@ class SyncService {
       reopen = true;
     }
     final historyDone = !reopen && known != null && known.historyDone && known.syncDays == days;
+    // Сверка истории (_fillImapGap) не закончена или ещё не проходила —
+    // полным способом: нужны номера всех писем окна, а не только изменённых.
+    final gapMore = _prefs.getBool(_gapMoreKey(account.id, folder.id)) == true ||
+        (historyDone && _prefs.getInt(_gapKey(account.id, folder.id)) != days);
     final delta = await imap.syncFolderDelta(account,
-        folderId: folder.id, known: known, backfill: historyDone ? 0 : 200, keep: days <= 0 ? 1 << 30 : 10000);
+        folderId: folder.id,
+        known: known,
+        backfill: historyDone ? 0 : 200,
+        keep: days <= 0 ? 1 << 30 : 10000,
+        full: gapMore);
     String idOf(int uid) => '${folder.id}:$uid';
     int uidOf(String id) => int.tryParse(id.substring(id.lastIndexOf(':') + 1)) ?? -1;
 
@@ -3391,6 +3399,22 @@ class SyncService {
     }
     await _prefs.setString(stateKey, jsonEncode(state.toJson()));
     if (days <= 0 && _prefs.getBool(allKey) != true) await _prefs.setBool(allKey, true);
+    // История загружена — один раз на период сверить её целиком. Папка
+    // загружена заново (первая загрузка, новый UIDVALIDITY) или пуста —
+    // историю грузит эта версия, потерянных писем в ней нет.
+    var gap = (saved: 0, left: false);
+    final gapKey = _gapKey(account.id, folder.id);
+    if (delta.reset || delta.empty) {
+      if (_prefs.getInt(gapKey) != days) await _prefs.setInt(gapKey, days);
+    } else if (done && !delta.fast && _prefs.getInt(gapKey) != days) {
+      try {
+        gap = await _fillImapGap(imap, db, account, folder, delta, await local(), cutoff,
+            exclude: {for (final e in [...delta.added, ...recovered]) uidOf(e.id)});
+      } catch (e) {
+        if (_isAuthError(e)) rethrow;
+        AppLogger.debug('IMAP ${folder.displayName}: сверка истории — $e');
+      }
+    }
     // Уведомляем только о действительно новых: догруженная история и первая
     // загрузка уведомлений не дают.
     final newest = known?.maxUid ?? 1 << 62;
@@ -3425,12 +3449,112 @@ class SyncService {
     if (fresh.isNotEmpty) await _maybeAutoReply(account, folder, notify);
     // История ещё не догружена — продолжаем сразу (порциями по 200), а не
     // при следующем синке через 15 минут.
-    if (!done) {
+    if (!done || gap.left) {
       _scheduleContinuation(account, folder);
     } else {
       _continuations.remove('${account.id}|${folder.id}');
     }
-    return added + recovered.length;
+    return added + recovered.length + gap.saved;
+  }
+
+  String _gapKey(String accountId, String folderId) => 'imap_gap:$accountId:$folderId';
+  String _gapMoreKey(String accountId, String folderId) => 'imap_gap_more:$accountId:$folderId';
+
+  /// Сколько писем за проход догружает сверка истории.
+  static const _gapBatch = 200;
+
+  /// Сверка истории папки IMAP целиком — один раз на период синхронизации
+  /// (22.12.2026, отзыв пользователя на форуме: «не получается загрузить
+  /// письма старше одного года во „Входящих“»). До 2.7.23 последняя порция
+  /// истории у среза прежнего периода загружалась и не сохранялась, а нижняя
+  /// граница окна уходила ниже неё; расширили период на 2.7.22 — история
+  /// догрузилась дальше, а эти письма (до нескольких сотен сразу за прежним
+  /// срезом) так и остались только на сервере. Обычная сверка
+  /// ([_recoverMissingImap]) смотрит лишь верх папки. Здесь — все письма
+  /// окна выше самого старого письма на устройстве в пределах периода;
+  /// недостающие догружаются пачками по [_gapBatch], без уведомлений. Пачка
+  /// ничего не сохранила — сверка закончена (не повторять без конца).
+  Future<({int saved, bool left})> _fillImapGap(
+    ImapService imap,
+    AppDatabase db,
+    AccountModel account,
+    FolderModel folder,
+    ImapFolderDelta delta,
+    List<({String id, bool edited, DateTime at})> rows,
+    DateTime? cutoff, {
+    Set<int> exclude = const {},
+  }) async {
+    int uidOf(String id) => int.tryParse(id.substring(id.lastIndexOf(':') + 1)) ?? -1;
+    String idOf(int uid) => '${folder.id}:$uid';
+    Future<({int saved, bool left})> finish([int saved = 0]) async {
+      await _prefs.setInt(_gapKey(account.id, folder.id), account.syncDays);
+      await _prefs.remove(_gapMoreKey(account.id, folder.id));
+      return (saved: saved, left: false);
+    }
+
+    final local = <int>{};
+    int? floor;
+    for (final r in rows) {
+      final u = uidOf(r.id);
+      if (u <= 0) continue;
+      local.add(u);
+      if (cutoff != null && r.at.isBefore(cutoff)) continue;
+      if (floor == null || u < floor) floor = u;
+    }
+    if (floor == null) return finish();
+    final server = <int>{...delta.present, ...delta.flags.keys}..removeAll(exclude);
+    final cands = [for (final u in server) if (u > floor && !local.contains(u)) u];
+    if (cands.isEmpty) return finish();
+    // Есть на устройстве в другой папке (перенесено здесь, сервер ещё не
+    // знает) или действие с письмом ждёт отправки — не догружать.
+    final have = <int>{};
+    final pending = <int>{};
+    for (var i = 0; i < cands.length; i += 400) {
+      final part = [for (final u in cands.skip(i).take(400)) idOf(u)];
+      have.addAll(await (db.selectOnly(db.emails)
+            ..addColumns([db.emails.id])
+            ..where(db.emails.accountId.equals(account.id) & db.emails.id.isIn(part)))
+          .map((r) => uidOf(r.read(db.emails.id)!))
+          .get());
+      pending.addAll((await (db.selectOnly(db.syncQueue)
+                ..addColumns([db.syncQueue.targetId])
+                ..where(db.syncQueue.accountId.equals(account.id) & db.syncQueue.targetId.isIn(part)))
+              .map((r) => r.read(db.syncQueue.targetId))
+              .get())
+          .whereType<String>()
+          .map(uidOf));
+    }
+    final skipKey = 'imap_skip:${account.id}:${folder.id}';
+    final now = DateTime.now();
+    final skipped = ImapReconcile.readSkipped(_prefs.getStringList(skipKey), now);
+    final missing = [
+      for (final u in cands)
+        if (!have.contains(u) && !pending.contains(u) && !skipped.contains(u)) u,
+    ]..sort((a, b) => b.compareTo(a));
+    if (missing.isEmpty) return finish();
+    final batch = missing.take(_gapBatch).toList();
+    var fetched = const <EmailModel>[];
+    try {
+      fetched = await imap.fetchUidBatch(account, folderId: folder.id, uids: batch);
+    } catch (e) {
+      // Обрыв — следующий проход повторит; отказ сервера — пачка пустая,
+      // сверка ниже закончится (не повторять без конца).
+      if (_isNetworkError(e) || _isAuthError(e)) rethrow;
+      AppLogger.warning('IMAP ${folder.displayName}: сверка истории — сервер не отдал письма: $e');
+    }
+    final saved = <EmailModel>[];
+    if (fetched.isNotEmpty) await _batchSaveEmails(db, account.id, folder, fetched, collectNewInto: saved);
+    final savedUids = {for (final e in saved) uidOf(e.id)};
+    final notSaved = [for (final u in batch) if (!savedUids.contains(u)) u];
+    if (notSaved.isNotEmpty) {
+      await _prefs.setStringList(skipKey, ImapReconcile.writeSkipped(_prefs.getStringList(skipKey), notSaved, now));
+    }
+    final rest = missing.length - batch.length;
+    AppLogger.info('IMAP ${folder.displayName}: сверка истории папки — на сервере писем, которых нет на устройстве: '
+        '${missing.length}; догружено ${saved.length}${rest > 0 && saved.isNotEmpty ? ', осталось $rest' : ''}');
+    if (rest <= 0 || saved.isEmpty) return finish(saved.length);
+    await _prefs.setBool(_gapMoreKey(account.id, folder.id), true);
+    return (saved: saved.length, left: true);
   }
 
   /// В папке есть письма с локальными правками, ещё не отправленными на сервер.

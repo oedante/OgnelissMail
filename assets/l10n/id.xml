@@ -4607,4 +4607,5 @@
     <string name="quotaHintGoogle">Penyimpanan akun Google dipakai bersama oleh Gmail, Google Drive, dan Google Foto. Apa yang memakainya: Google One → Penyimpanan. Untuk mengosongkan ruang email, hapus pesan besar dan lama di bawah, lalu kosongkan sampah.</string>
     <string name="quotaHintICloud">Mail iCloud berbagi penyimpanan iCloud dengan iCloud Drive dan Foto. Apa yang memakainya: di iPhone, Pengaturan → nama Anda → iCloud. Untuk mengosongkan ruang email, hapus pesan besar dan lama di bawah, lalu kosongkan “Dihapus”.</string>
     <string name="quotaHintMail">Ruang kotak surat di server: pesan di semua folder beserta lampiran, termasuk “Dihapus” dan spam. Untuk mengosongkannya, hapus pesan besar dan lama di bawah dan kosongkan “Dihapus”.</string>
+    <string name="listOlderViaSearch">Temukan pesan lama dengan pencarian</string>
 </resources>

@@ -4628,4 +4628,5 @@
     <string name="quotaHintGoogle">Google hesabının depolama alanı Gmail, Google Drive ve Google Fotoğraflar arasında paylaşılır. Neyin yer kapladığı: Google One → Depolama. E-posta için yer açmak üzere aşağıdan büyük ve eski iletileri silin, ardından çöp kutusunu boşaltın.</string>
     <string name="quotaHintICloud">iCloud Mail, iCloud depolama alanını iCloud Drive ve Fotoğraflar ile paylaşır. Neyin yer kapladığı: iPhone’da Ayarlar → adınız → iCloud. E-posta için yer açmak üzere aşağıdan büyük ve eski iletileri silin, ardından “Silinenler”i boşaltın.</string>
     <string name="quotaHintMail">Posta kutusunun sunucudaki alanı: tüm klasörlerdeki iletiler ve ekleri, “Silinenler” ve istenmeyenler dahil. Boşaltmak için aşağıdan büyük ve eski iletileri silin ve “Silinenler”i boşaltın.</string>
+    <string name="listOlderViaSearch">Daha eski iletileri aramayla bulun</string>
 </resources>

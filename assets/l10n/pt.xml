@@ -4634,4 +4634,5 @@
     <string name="quotaHintGoogle">O armazenamento da conta Google é compartilhado pelo Gmail, Google Drive e Google Fotos. O que o ocupa: Google One → Armazenamento. Para liberar espaço de e-mail, exclua as mensagens pesadas e antigas abaixo e esvazie a lixeira.</string>
     <string name="quotaHintICloud">O Mail do iCloud compartilha o armazenamento do iCloud com o iCloud Drive e o Fotos. O que o ocupa: no iPhone, Ajustes → seu nome → iCloud. Para liberar espaço de e-mail, exclua as mensagens pesadas e antigas abaixo e esvazie «Excluídos».</string>
     <string name="quotaHintMail">Espaço da caixa no servidor: mensagens de todas as pastas com anexos, incluindo «Excluídos» e spam. Para liberá-lo, exclua as mensagens pesadas e antigas abaixo e esvazie «Excluídos».</string>
+    <string name="listOlderViaSearch">Encontre mensagens mais antigas pela pesquisa</string>
 </resources>

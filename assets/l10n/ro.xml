@@ -4661,4 +4661,5 @@
     <string name="quotaHintGoogle">Spațiul contului Google este comun pentru Gmail, Google Drive și Google Foto. Ce îl ocupă: Google One → Spațiu de stocare. Pentru a elibera spațiu de e-mail, ștergeți mesajele mari și vechi de mai jos, apoi goliți coșul.</string>
     <string name="quotaHintICloud">iCloud Mail împarte spațiul iCloud cu iCloud Drive și Poze. Ce îl ocupă: pe iPhone, Configurări → numele dvs. → iCloud. Pentru a elibera spațiu de e-mail, ștergeți mesajele mari și vechi de mai jos, apoi goliți „Șterse”.</string>
     <string name="quotaHintMail">Spațiul căsuței pe server: mesajele din toate dosarele, cu atașamente, inclusiv „Șterse” și spamul. Pentru a-l elibera, ștergeți mesajele mari și vechi de mai jos și goliți „Șterse”.</string>
+    <string name="listOlderViaSearch">Găsiți mesajele mai vechi prin căutare</string>
 </resources>

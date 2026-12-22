@@ -4607,4 +4607,5 @@
     <string name="quotaHintGoogle">Google 계정 저장용량은 Gmail, Google Drive, Google 포토가 함께 사용합니다. 무엇이 차지하는지는 Google One → 저장용량에서 확인하세요. 메일 공간을 확보하려면 아래에서 큰 메일과 오래된 메일을 삭제한 뒤 휴지통을 비우세요.</string>
     <string name="quotaHintICloud">iCloud 메일은 iCloud Drive, 사진과 iCloud 저장 공간을 공유합니다. 무엇이 차지하는지는 iPhone의 설정 → 사용자 이름 → iCloud에서 확인하세요. 메일 공간을 확보하려면 아래에서 큰 메일과 오래된 메일을 삭제한 뒤 ‘삭제됨’을 비우세요.</string>
     <string name="quotaHintMail">서버의 메일함 공간: 모든 폴더의 메일과 첨부파일(‘삭제됨’과 스팸 포함). 확보하려면 아래에서 큰 메일과 오래된 메일을 삭제하고 ‘삭제됨’을 비우세요.</string>
+    <string name="listOlderViaSearch">이전 메일은 검색으로 찾으세요</string>
 </resources>

@@ -4633,4 +4633,5 @@
     <string name="quotaHintGoogle">Google खाते का स्टोरेज Gmail, Google Drive और Google Photos में साझा है। किसने जगह ली है: Google One → स्टोरेज। मेल के लिए जगह खाली करने हेतु नीचे बड़े और पुराने संदेश हटाएँ, फिर ट्रैश खाली करें।</string>
     <string name="quotaHintICloud">iCloud मेल, iCloud Drive और Photos के साथ iCloud स्टोरेज साझा करता है। किसने जगह ली है: iPhone पर सेटिंग्स → आपका नाम → iCloud। मेल के लिए जगह खाली करने हेतु नीचे बड़े और पुराने संदेश हटाएँ, फिर «हटाए गए» खाली करें।</string>
     <string name="quotaHintMail">सर्वर पर मेलबॉक्स की जगह: सभी फ़ोल्डरों के संदेश अटैचमेंट सहित, «हटाए गए» और स्पैम भी। इसे खाली करने के लिए नीचे बड़े और पुराने संदेश हटाएँ और «हटाए गए» खाली करें।</string>
+    <string name="listOlderViaSearch">पुराने संदेश खोज से ढूँढें</string>
 </resources>

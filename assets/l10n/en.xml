@@ -4626,4 +4626,12 @@
     <string name="pinWidgetTitles">Titles in widgets</string>
     <string name="pinWidgetTitlesDesc">Show message subjects, meeting titles and notes on the home screen without the PIN</string>
     <string name="secureStorageLost">After the update, the app couldn\'t read your saved passwords. Sign in to your mailboxes again — your mail will download from the servers.</string>
+    <string name="storageOnDevice">On this device</string>
+    <string name="storageOnDeviceNote">Database: mail from all mailboxes (text and headers), its search index, calendar, contacts and tasks. Attachments and images are in the cache below, which cleans itself up.</string>
+    <string name="storageReclaimable">Optimizing will free up: {size}</string>
+    <string name="storageMailbox">Mailbox</string>
+    <string name="quotaOfLimit">{used} of {limit}</string>
+    <string name="quotaHintGoogle">Google account storage is shared by Gmail, Google Drive and Google Photos. See what uses it in Google One → Storage. To free up mail space, delete large and old messages below, then empty Trash.</string>
+    <string name="quotaHintICloud">iCloud Mail shares iCloud storage with iCloud Drive and Photos. See what uses it on iPhone: Settings → your name → iCloud. To free up mail space, delete large and old messages below, then empty Deleted.</string>
+    <string name="quotaHintMail">Mailbox space on the server: messages in all folders with attachments, including Deleted and Spam. To free it up, delete large and old messages below and empty Deleted.</string>
 </resources>

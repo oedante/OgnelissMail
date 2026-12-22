@@ -4651,4 +4651,12 @@
     <string name="pinWidgetTitles">כותרות בווידג\'טים</string>
     <string name="pinWidgetTitlesDesc">הצגת נושאי הודעות, שמות פגישות והערות במסך הבית בלי PIN</string>
     <string name="secureStorageLost">לאחר העדכון האפליקציה לא הצליחה לקרוא את הסיסמאות השמורות. התחבר שוב לתיבות הדואר — הדואר יורד מהשרתים.</string>
+    <string name="storageOnDevice">במכשיר זה</string>
+    <string name="storageOnDeviceNote">מסד הנתונים: הדואר של כל התיבות (טקסט וכותרות), אינדקס החיפוש, היומן, אנשי הקשר והמשימות. קבצים מצורפים ותמונות נמצאים במטמון שלמטה, שמתנקה מעצמו.</string>
+    <string name="storageReclaimable">האופטימיזציה תפנה: {size}</string>
+    <string name="storageMailbox">תיבת דואר</string>
+    <string name="quotaOfLimit">{used} מתוך {limit}</string>
+    <string name="quotaHintGoogle">נפח האחסון של חשבון Google משותף ל-Gmail, ל-Google Drive ול-Google Photos. מה תופס אותו: Google One ← אחסון. כדי לפנות מקום לדואר, מחקו למטה הודעות גדולות וישנות ואז רוקנו את האשפה.</string>
+    <string name="quotaHintICloud">הדואר של iCloud חולק את אחסון iCloud עם iCloud Drive ו״תמונות״. מה תופס אותו: ב-iPhone, הגדרות ← השם שלך ← iCloud. כדי לפנות מקום לדואר, מחקו למטה הודעות גדולות וישנות ואז רוקנו את ״פריטים שנמחקו״.</string>
+    <string name="quotaHintMail">המקום של התיבה בשרת: הודעות בכל התיקיות עם הקבצים המצורפים, כולל ״פריטים שנמחקו״ ודואר זבל. כדי לפנות אותו, מחקו למטה הודעות גדולות וישנות ורוקנו את ״פריטים שנמחקו״.</string>
 </resources>

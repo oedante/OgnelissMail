@@ -3097,6 +3097,14 @@ class AppDatabase extends _$AppDatabase {
     return pages * size;
   }
 
+  /// Свободное место внутри файла базы (страницы после удалений): его
+  /// возвращает системе сжатие (VACUUM, «Оптимизировать хранилище»).
+  Future<int> freeBytes() async {
+    final pages = (await customSelect('PRAGMA freelist_count').getSingle()).data.values.first as int? ?? 0;
+    final size = (await customSelect('PRAGMA page_size').getSingle()).data.values.first as int? ?? 4096;
+    return pages * size;
+  }
+
   /// Статистика для планировщика запросов SQLite (дёшево, раз в сутки).
   Future<void> optimize() async {
     await customStatement('PRAGMA optimize');

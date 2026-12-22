@@ -4626,4 +4626,12 @@
     <string name="pinWidgetTitles">Titler i widgeter</string>
     <string name="pinWidgetTitlesDesc">Vis meldingsemner, møtetitler og notater på startskjermen uten PIN</string>
     <string name="secureStorageLost">Etter oppdateringen kunne ikke appen lese de lagrede passordene. Logg inn på postkassene dine på nytt – e-posten lastes ned fra serverne.</string>
+    <string name="storageOnDevice">På denne enheten</string>
+    <string name="storageOnDeviceNote">Database: e-post fra alle postkasser (tekst og overskrifter), søkeindeksen, kalender, kontakter og oppgaver. Vedlegg og bilder ligger i bufferen nedenfor, som rydder seg selv.</string>
+    <string name="storageReclaimable">Optimalisering frigjør: {size}</string>
+    <string name="storageMailbox">Postkasse</string>
+    <string name="quotaOfLimit">{used} av {limit}</string>
+    <string name="quotaHintGoogle">Lagringsplassen på Google-kontoen deles av Gmail, Google Disk og Google Foto. Hva som tar plass: Google One → Lagring. Frigjør plass til e-post ved å slette store og gamle meldinger nedenfor og tømme papirkurven.</string>
+    <string name="quotaHintICloud">iCloud Mail deler iCloud-lagringen med iCloud Drive og Bilder. Hva som tar plass: på iPhone, Innstillinger → navnet ditt → iCloud. Frigjør plass til e-post ved å slette store og gamle meldinger nedenfor og tømme «Slettet».</string>
+    <string name="quotaHintMail">Postkassens plass på serveren: meldinger i alle mapper med vedlegg, også «Slettet» og søppelpost. Frigjør den ved å slette store og gamle meldinger nedenfor og tømme «Slettet».</string>
 </resources>

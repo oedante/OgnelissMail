@@ -4626,4 +4626,12 @@
     <string name="pinWidgetTitles">Titlar i widgetar</string>
     <string name="pinWidgetTitlesDesc">Visa meddelandeämnen, mötestitlar och anteckningar på hemskärmen utan PIN</string>
     <string name="secureStorageLost">Efter uppdateringen kunde appen inte läsa de sparade lösenorden. Logga in på dina postlådor igen – e-posten hämtas från servrarna.</string>
+    <string name="storageOnDevice">På den här enheten</string>
+    <string name="storageOnDeviceNote">Databas: mejl från alla brevlådor (text och rubriker), sökindexet, kalender, kontakter och uppgifter. Bilagor och bilder ligger i cachen nedan, som rensar sig själv.</string>
+    <string name="storageReclaimable">Optimering frigör: {size}</string>
+    <string name="storageMailbox">Brevlåda</string>
+    <string name="quotaOfLimit">{used} av {limit}</string>
+    <string name="quotaHintGoogle">Google-kontots lagring delas av Gmail, Google Drive och Google Foto. Vad som tar plats: Google One → Lagring. Frigör plats för mejl genom att radera stora och gamla meddelanden nedan och tömma papperskorgen.</string>
+    <string name="quotaHintICloud">iCloud Mail delar iCloud-lagringen med iCloud Drive och Bilder. Vad som tar plats: på iPhone, Inställningar → ditt namn → iCloud. Frigör plats för mejl genom att radera stora och gamla meddelanden nedan och tömma ”Raderat”.</string>
+    <string name="quotaHintMail">Brevlådans plats på servern: meddelanden i alla mappar med bilagor, även ”Raderat” och skräppost. Frigör den genom att radera stora och gamla meddelanden nedan och tömma ”Raderat”.</string>
 </resources>

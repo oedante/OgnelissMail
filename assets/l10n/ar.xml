@@ -4729,4 +4729,12 @@
     <string name="pinWidgetTitles">العناوين في الأدوات</string>
     <string name="pinWidgetTitlesDesc">إظهار موضوعات الرسائل وعناوين الاجتماعات والملاحظات على الشاشة الرئيسية دون رمز PIN</string>
     <string name="secureStorageLost">بعد التحديث، تعذّر على التطبيق قراءة كلمات المرور المحفوظة. سجّل الدخول إلى صناديق البريد مرة أخرى — سيتم تنزيل الرسائل من الخوادم.</string>
+    <string name="storageOnDevice">على هذا الجهاز</string>
+    <string name="storageOnDeviceNote">قاعدة البيانات: بريد جميع الصناديق (النص والترويسات) وفهرس البحث والتقويم وجهات الاتصال والمهام. المرفقات والصور في ذاكرة التخزين المؤقت أدناه، وهي تُفرَّغ تلقائيًا.</string>
+    <string name="storageReclaimable">سيحرر التحسين: {size}</string>
+    <string name="storageMailbox">صندوق البريد</string>
+    <string name="quotaOfLimit">{used} من {limit}</string>
+    <string name="quotaHintGoogle">مساحة حساب Google مشتركة بين Gmail وGoogle Drive وصور Google. لمعرفة ما يشغلها: Google One ← مساحة التخزين. لتحرير مساحة البريد، احذف الرسائل الكبيرة والقديمة أدناه ثم أفرغ سلة المهملات.</string>
+    <string name="quotaHintICloud">يتشارك بريد iCloud مساحة iCloud مع iCloud Drive والصور. لمعرفة ما يشغلها: على iPhone، الإعدادات ← اسمك ← iCloud. لتحرير مساحة البريد، احذف الرسائل الكبيرة والقديمة أدناه ثم أفرغ «المحذوفة».</string>
+    <string name="quotaHintMail">مساحة الصندوق على الخادم: رسائل جميع المجلدات مع مرفقاتها، بما فيها «المحذوفة» والبريد العشوائي. لتحريرها، احذف الرسائل الكبيرة والقديمة أدناه وأفرغ «المحذوفة».</string>
 </resources>

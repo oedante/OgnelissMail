@@ -4626,4 +4626,12 @@
     <string name="pinWidgetTitles">Titel in Widgets</string>
     <string name="pinWidgetTitlesDesc">Betreffs, Termintitel und Notizen auf dem Startbildschirm ohne PIN zeigen</string>
     <string name="secureStorageLost">Nach dem Update konnte die App die gespeicherten Passwörter nicht lesen. Melden Sie sich erneut bei Ihren Postfächern an – die E-Mails werden von den Servern geladen.</string>
+    <string name="storageOnDevice">Auf diesem Gerät</string>
+    <string name="storageOnDeviceNote">Datenbank: E-Mails aller Postfächer (Text und Kopfzeilen), ihr Suchindex, Kalender, Kontakte und Aufgaben. Anhänge und Bilder liegen im Cache unten, der sich selbst leert.</string>
+    <string name="storageReclaimable">Optimieren gibt frei: {size}</string>
+    <string name="storageMailbox">Postfach</string>
+    <string name="quotaOfLimit">{used} von {limit}</string>
+    <string name="quotaHintGoogle">Der Speicher des Google-Kontos wird von Gmail, Google Drive und Google Fotos geteilt. Was ihn belegt, zeigt Google One → Speicher. Platz für E-Mails schaffen: große und alte Nachrichten unten löschen, dann den Papierkorb leeren.</string>
+    <string name="quotaHintICloud">iCloud Mail teilt den iCloud-Speicher mit iCloud Drive und Fotos. Was ihn belegt, zeigt das iPhone: Einstellungen → Ihr Name → iCloud. Platz für E-Mails schaffen: große und alte Nachrichten unten löschen, dann „Gelöscht“ leeren.</string>
+    <string name="quotaHintMail">Platz des Postfachs auf dem Server: Nachrichten aller Ordner mit Anhängen, auch „Gelöscht“ und Spam. Platz schaffen: große und alte Nachrichten unten löschen und „Gelöscht“ leeren.</string>
 </resources>

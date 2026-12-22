@@ -4626,4 +4626,12 @@
     <string name="pinWidgetTitles">Titels in widgets</string>
     <string name="pinWidgetTitlesDesc">Onderwerpen, titels van vergaderingen en notities op het startscherm tonen zonder PIN</string>
     <string name="secureStorageLost">Na de update kon de app de opgeslagen wachtwoorden niet lezen. Log opnieuw in bij je mailboxen — de e-mail wordt van de servers gedownload.</string>
+    <string name="storageOnDevice">Op dit apparaat</string>
+    <string name="storageOnDeviceNote">Database: mail van alle postvakken (tekst en kopteksten), de zoekindex, agenda, contacten en taken. Bijlagen en afbeeldingen staan in de cache hieronder, die zichzelf opruimt.</string>
+    <string name="storageReclaimable">Optimaliseren maakt vrij: {size}</string>
+    <string name="storageMailbox">Postvak</string>
+    <string name="quotaOfLimit">{used} van {limit}</string>
+    <string name="quotaHintGoogle">De opslag van het Google-account wordt gedeeld door Gmail, Google Drive en Google Foto’s. Wat het inneemt: Google One → Opslag. Ruimte vrijmaken voor mail: verwijder grote en oude berichten hieronder en leeg daarna de prullenbak.</string>
+    <string name="quotaHintICloud">iCloud Mail deelt de iCloud-opslag met iCloud Drive en Foto’s. Wat het inneemt: op de iPhone, Instellingen → je naam → iCloud. Ruimte vrijmaken voor mail: verwijder grote en oude berichten hieronder en leeg daarna ‘Verwijderd’.</string>
+    <string name="quotaHintMail">Ruimte van het postvak op de server: berichten in alle mappen met bijlagen, ook ‘Verwijderd’ en spam. Vrijmaken: verwijder grote en oude berichten hieronder en leeg ‘Verwijderd’.</string>
 </resources>

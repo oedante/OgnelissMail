@@ -4599,4 +4599,12 @@
     <string name="pinWidgetTitles">위젯에 제목 표시</string>
     <string name="pinWidgetTitlesDesc">PIN 없이도 홈 화면에 메일 제목, 회의 제목, 메모를 표시합니다</string>
     <string name="secureStorageLost">업데이트 후 앱이 저장된 비밀번호를 읽지 못했습니다. 메일함에 다시 로그인하세요. 메일은 서버에서 다운로드됩니다.</string>
+    <string name="storageOnDevice">이 기기에</string>
+    <string name="storageOnDeviceNote">데이터베이스: 모든 메일함의 메일(본문과 헤더), 검색 색인, 캘린더, 연락처, 할 일. 첨부파일과 이미지는 아래 캐시에 있으며 자동으로 정리됩니다.</string>
+    <string name="storageReclaimable">최적화하면 확보되는 공간: {size}</string>
+    <string name="storageMailbox">메일함</string>
+    <string name="quotaOfLimit">{used} / {limit}</string>
+    <string name="quotaHintGoogle">Google 계정 저장용량은 Gmail, Google Drive, Google 포토가 함께 사용합니다. 무엇이 차지하는지는 Google One → 저장용량에서 확인하세요. 메일 공간을 확보하려면 아래에서 큰 메일과 오래된 메일을 삭제한 뒤 휴지통을 비우세요.</string>
+    <string name="quotaHintICloud">iCloud 메일은 iCloud Drive, 사진과 iCloud 저장 공간을 공유합니다. 무엇이 차지하는지는 iPhone의 설정 → 사용자 이름 → iCloud에서 확인하세요. 메일 공간을 확보하려면 아래에서 큰 메일과 오래된 메일을 삭제한 뒤 ‘삭제됨’을 비우세요.</string>
+    <string name="quotaHintMail">서버의 메일함 공간: 모든 폴더의 메일과 첨부파일(‘삭제됨’과 스팸 포함). 확보하려면 아래에서 큰 메일과 오래된 메일을 삭제하고 ‘삭제됨’을 비우세요.</string>
 </resources>

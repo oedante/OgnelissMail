@@ -4626,4 +4626,12 @@
     <string name="pinWidgetTitles">Títulos nos widgets</string>
     <string name="pinWidgetTitlesDesc">Mostrar assuntos, títulos de reuniões e notas na tela inicial sem o PIN</string>
     <string name="secureStorageLost">Após a atualização, o app não conseguiu ler as senhas salvas. Entre novamente nas suas caixas de correio — os e-mails serão baixados dos servidores.</string>
+    <string name="storageOnDevice">Neste dispositivo</string>
+    <string name="storageOnDeviceNote">Banco de dados: os e-mails de todas as caixas (texto e cabeçalhos), o índice de pesquisa, a agenda, os contatos e as tarefas. Anexos e imagens ficam no cache abaixo, que se limpa sozinho.</string>
+    <string name="storageReclaimable">A otimização vai liberar: {size}</string>
+    <string name="storageMailbox">Caixa de correio</string>
+    <string name="quotaOfLimit">{used} de {limit}</string>
+    <string name="quotaHintGoogle">O armazenamento da conta Google é compartilhado pelo Gmail, Google Drive e Google Fotos. O que o ocupa: Google One → Armazenamento. Para liberar espaço de e-mail, exclua as mensagens pesadas e antigas abaixo e esvazie a lixeira.</string>
+    <string name="quotaHintICloud">O Mail do iCloud compartilha o armazenamento do iCloud com o iCloud Drive e o Fotos. O que o ocupa: no iPhone, Ajustes → seu nome → iCloud. Para liberar espaço de e-mail, exclua as mensagens pesadas e antigas abaixo e esvazie «Excluídos».</string>
+    <string name="quotaHintMail">Espaço da caixa no servidor: mensagens de todas as pastas com anexos, incluindo «Excluídos» e spam. Para liberá-lo, exclua as mensagens pesadas e antigas abaixo e esvazie «Excluídos».</string>
 </resources>

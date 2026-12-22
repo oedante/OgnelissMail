@@ -4680,4 +4680,12 @@
     <string name="pinWidgetTitles">Tytuły w widżetach</string>
     <string name="pinWidgetTitlesDesc">Pokazuj tematy wiadomości, tytuły spotkań i notatki na ekranie głównym bez PIN-u</string>
     <string name="secureStorageLost">Po aktualizacji aplikacja nie mogła odczytać zapisanych haseł. Zaloguj się ponownie do skrzynek — poczta zostanie pobrana z serwerów.</string>
+    <string name="storageOnDevice">Na tym urządzeniu</string>
+    <string name="storageOnDeviceNote">Baza danych: poczta wszystkich skrzynek (treść i nagłówki), jej indeks wyszukiwania, kalendarz, kontakty i zadania. Załączniki i obrazy są w pamięci podręcznej poniżej, która czyści się sama.</string>
+    <string name="storageReclaimable">Optymalizacja zwolni: {size}</string>
+    <string name="storageMailbox">Skrzynka</string>
+    <string name="quotaOfLimit">{used} z {limit}</string>
+    <string name="quotaHintGoogle">Miejsce konta Google jest wspólne dla Gmaila, Dysku Google i Zdjęć Google. Co je zajmuje: Google One → Miejsce na dane. Aby zwolnić miejsce na pocztę, usuń duże i stare wiadomości poniżej, a potem opróżnij kosz.</string>
+    <string name="quotaHintICloud">Poczta iCloud dzieli miejsce iCloud z iCloud Drive i Zdjęciami. Co je zajmuje: na iPhonie Ustawienia → Twoje imię → iCloud. Aby zwolnić miejsce na pocztę, usuń duże i stare wiadomości poniżej, a potem opróżnij „Usunięte”.</string>
+    <string name="quotaHintMail">Miejsce skrzynki na serwerze: wiadomości ze wszystkich folderów z załącznikami, także „Usunięte” i spam. Aby je zwolnić, usuń duże i stare wiadomości poniżej i opróżnij „Usunięte”.</string>
 </resources>

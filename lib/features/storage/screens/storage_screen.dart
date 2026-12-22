@@ -4,6 +4,14 @@
 // — колонка emails.size, которую ActiveSync не заполняет: было «0 Б»).
 // «Тяжёлые письма» — по размеру с сервера, а без него — по тексту и списку
 // вложений письма.
+//
+// 22.12.2026 (снимки владельца и отзыв пользователя: «5.0 МБ или 50.0?»,
+// «квота — чем занято?»): наверху — всё место приложения на телефоне, как
+// на плитке «Хранилище» (база и вложения), и «Оптимизировать хранилище»
+// при базе, а не при кэше; у кэша — только занятое, порог — у ползунка
+// (было «0 Б / 50.0 МБ», порог читали как размер). Квота, размер ящика и
+// очистка — для выбранного ящика (выбор, если ящиков несколько; раньше —
+// молча для открытого), у квоты — что она значит у Google и iCloud.
 
 import 'dart:async';
 
@@ -29,6 +37,27 @@ import '../../../widgets/ui/settings_group.dart' show SettingsSectionTitle;
 import '../../../core/utils/format_bytes.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice, quietNotice;
 
+/// Ящик Google: его 15 ГБ — общие с Google Диском и Фото.
+@visibleForTesting
+bool storageIsGoogle(AccountModel a) =>
+    a.type == AccountType.google || _hostIn(a.imapServer, const ['gmail.com', 'googlemail.com']) ||
+    _domainIn(a.email, const ['gmail.com', 'googlemail.com']);
+
+/// Ящик iCloud: почта занимает общее место iCloud (с iCloud Drive и Фото).
+@visibleForTesting
+bool storageIsICloud(AccountModel a) =>
+    _hostIn(a.imapServer, const ['mail.me.com']) || _domainIn(a.email, const ['icloud.com', 'me.com', 'mac.com']);
+
+bool _hostIn(String? host, List<String> domains) {
+  final h = (host ?? '').trim().toLowerCase();
+  return h.isNotEmpty && domains.any((d) => h == d || h.endsWith('.$d'));
+}
+
+bool _domainIn(String email, List<String> domains) {
+  final at = email.lastIndexOf('@');
+  return at >= 0 && domains.contains(email.substring(at + 1).trim().toLowerCase());
+}
+
 class StorageScreen extends ConsumerStatefulWidget {
   const StorageScreen({super.key});
   @override
@@ -44,19 +73,70 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
   int _cacheBytes = 0;        // сколько занимают скачанные вложения
   int _cacheFiles = 0;
   int _cacheMax = AttachmentCacheService.defaultMaxBytes;
+  int _dbBytes = 0;           // файл базы целиком (как на плитке «Хранилище»)
+  int _dbFree = 0;            // свободно внутри базы — вернёт сжатие
+
+  /// Выбранный ящик (квота, размер, очистка); сначала — открытый.
+  String? _accountId;
+
+  /// Для какого ящика загружены размер и квота: список ящиков может прийти
+  /// позже экрана, а выбранный ящик — исчезнуть (удалили, отключили).
+  String? _loadedFor;
 
   /// Размер с единицами на языке интерфейса.
   String _fb(int bytes) => formatBytes(bytes, AppLocalizations.of(context));
 
   AppDatabase get _db => ref.read(databaseProvider);
-  AccountModel? get _account => ref.read(activeAccountProvider);
+
+  List<AccountModel> get _accounts => [for (final a in ref.read(accountsProvider)) if (a.isActive) a];
+
+  AccountModel? get _account {
+    final list = _accounts;
+    return list.where((a) => a.id == _accountId).firstOrNull ??
+        list.where((a) => a.id == ref.read(activeAccountProvider)?.id).firstOrNull ??
+        list.firstOrNull;
+  }
 
   @override
   void initState() {
     super.initState();
+    _accountId = ref.read(activeAccountProvider)?.id;
+    ref.listenManual(accountsProvider, (_, _) => _loadAccount());
+    _loadAccount(force: true);
+    unawaited(_loadCache());
+    unawaited(_loadDb());
+  }
+
+  Future<void> _loadDb() async {
+    try {
+      final total = await _db.fileBytes();
+      final free = await _db.freeBytes();
+      if (mounted) setState(() { _dbBytes = total; _dbFree = free; });
+    } catch (e) {
+      AppLogger.debug('Хранилище: размер базы — $e');
+    }
+  }
+
+  void _selectAccount(String id) {
+    if (id == _account?.id) return;
+    setState(() => _accountId = id);
+    _loadAccount();
+  }
+
+  /// Размер ящика и квота — для выбранного ящика, если ещё не загружены.
+  void _loadAccount({bool force = false}) {
+    final id = _account?.id;
+    if (!force && id == _loadedFor) return;
+    _loadedFor = id;
+    if (!force && mounted) {
+      setState(() {
+        _stats = null;
+        _quota = null;
+        _quotaLoading = true;
+      });
+    }
     _loadStats();
     _loadQuota();
-    unawaited(_loadCache());
   }
 
   Future<void> _loadCache() async {
@@ -119,6 +199,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     await _loadStats();
+    await _loadDb();
     AppLogger.info(l10n.tr('storageOptimized'));
   }
 
@@ -131,18 +212,18 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
       return;
     }
     final q = await ref.read(imapServiceProvider).getServerQuota(acc);
-    if (mounted) setState(() { _quota = q; _quotaLoading = false; });
+    // Пока шёл запрос, выбрали другой ящик — ответ уже не про него.
+    if (mounted && _account?.id == acc.id) setState(() { _quota = q; _quotaLoading = false; });
   }
 
   Future<void> _loadStats() async {
     final acc = _account;
     if (acc == null) {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
       return;
     }
-    setState(() => _loading = true);
     final s = await _db.mailboxStats(acc.id);
-    if (mounted) setState(() { _stats = s; _loading = false; });
+    if (mounted && _account?.id == acc.id) setState(() { _stats = s; _loading = false; });
   }
 
   int _epochSecDaysAgo(int days) =>
@@ -182,6 +263,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     final done = await ref.read(emailActionsProvider).cleanupDelete(acc, items);
     await ref.read(emailsProvider.notifier).refresh();
     await _loadStats();
+    await _loadDb();
     if (!mounted) return;
     setState(() => _busy = false);
     showInlineNotice(l10n.tr('movedToTrashN').replaceAll('{done}', '$done'));
@@ -229,6 +311,9 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    ref.watch(accountsProvider);
+    final accounts = _accounts;
+    final acc = _account;
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('storage')))),
@@ -239,6 +324,60 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
               children: [
                 // Разделы — серыми полосами, содержимое — на подложке группы
                 // настроек (как остальные экраны настроек, 11.10.2026).
+                // Всё место приложения на телефоне — те же числа, что на
+                // плитке «Хранилище» в «Моих аккаунтах».
+                SettingsSectionTitle(l10n.tr('storageOnDevice')),
+                _Panel(
+                  key: const ValueKey('storage_on_device'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(Space.l),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _fb(_cacheBytes + _dbBytes),
+                          style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: Space.s),
+                        _SplitBar(parts: [
+                          (theme.colorScheme.primary, _cacheBytes),
+                          (theme.colorScheme.tertiary, _dbBytes),
+                        ]),
+                        const SizedBox(height: Space.s),
+                        _Legend(color: theme.colorScheme.primary, label: l10n.tr('boardStorageFiles'), value: _fb(_cacheBytes)),
+                        _Legend(color: theme.colorScheme.tertiary, label: l10n.tr('boardStorageDb'), value: _fb(_dbBytes)),
+                        const SizedBox(height: Space.xs),
+                        Text(
+                          l10n.tr('storageOnDeviceNote'),
+                          style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context)),
+                        ),
+                        // Свободное после удалений место внутри базы — меньше
+                        // мегабайта не стоит упоминания.
+                        if (_dbFree >= 1024 * 1024) ...[
+                          const SizedBox(height: Space.xs),
+                          Text(
+                            l10n.tr('storageReclaimable').replaceAll('{size}', _fb(_dbFree)),
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                        const SizedBox(height: Space.m),
+                        // Сжатие БД (VACUUM): после удаления писем/очистки Корзины
+                        // файл SQLite не уменьшается сам — место освобождается
+                        // только VACUUM. Раньше метод db.vacuum() не вызывался
+                        // нигде, и БД росла на диске без сжатия.
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            icon: const Icon(AppIcons.compress, size: 18),
+                            label: Text(l10n.tr('optimizeStorage')),
+                            onPressed: _busy ? null : _optimizeDb,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
                 SettingsSectionTitle(l10n.tr('attachmentCache')),
                 _Panel(
                   child: Padding(
@@ -246,8 +385,11 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Только занятое: порог — у ползунка ниже. Было
+                        // «0 Б / 50.0 МБ», и порог читали как размер.
                         Text(
-                          '${_fb(_cacheBytes)} / ${_fb(_cacheMax)}',
+                          _fb(_cacheBytes),
+                          key: const ValueKey('storage_cache_used'),
                           style: theme.textTheme.headlineSmall
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -300,6 +442,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                             SizedBox(
                               width: 74,
                               child: Text(_fb(_cacheMax),
+                                  key: const ValueKey('storage_cache_threshold'),
                                   textAlign: TextAlign.end,
                                   style: theme.textTheme.bodyMedium),
                             ),
@@ -314,28 +457,36 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                             onPressed: _cacheBytes == 0 ? null : _clearCache,
                           ),
                         ),
-                        const SizedBox(height: Space.s),
-                        // Сжатие БД (VACUUM): после удаления писем/очистки Корзины
-                        // файл SQLite не уменьшается сам — место освобождается
-                        // только VACUUM. Раньше метод db.vacuum() не вызывался
-                        // нигде, и БД росла на диске без сжатия.
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            icon: const Icon(AppIcons.compress, size: 18),
-                            label: Text(l10n.tr('optimizeStorage')),
-                            onPressed: _busy ? null : _optimizeDb,
-                          ),
-                        ),
                       ],
                     ),
                   ),
                 ),
 
+                // Дальше — для одного ящика: какого, видно и можно выбрать
+                // (раньше — молча для открытого в ленте).
+                if (accounts.length > 1) ...[
+                  SettingsSectionTitle(l10n.tr('storageMailbox')),
+                  Wrap(
+                    spacing: Space.s,
+                    runSpacing: Space.s,
+                    children: [
+                      for (final a in accounts)
+                        ChoiceChip(
+                          key: ValueKey('storage_account_${a.id}'),
+                          label: Text(a.displayName.trim().isNotEmpty ? a.displayName : a.email),
+                          tooltip: a.email,
+                          selected: a.id == acc?.id,
+                          onSelected: _busy ? null : (_) => _selectAccount(a.id),
+                        ),
+                    ],
+                  ),
+                ],
+
                 // Квота на сервере (IMAP QUOTA)
                 if (_quotaLoading || _quota != null) SettingsSectionTitle(l10n.tr('serverQuota')),
                 if (_quotaLoading || _quota != null)
                   _Panel(
+                    key: const ValueKey('storage_quota'),
                     child: Padding(
                       padding: const EdgeInsets.all(Space.l),
                       child: Column(
@@ -346,7 +497,9 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                           else if (_quota != null) ...[
                             Text(
                               _quota!.limitBytes != null
-                                  ? '${_fb(_quota!.usedBytes)} / ${_fb(_quota!.limitBytes!)}'
+                                  ? l10n.tr('quotaOfLimit')
+                                      .replaceAll('{used}', _fb(_quota!.usedBytes))
+                                      .replaceAll('{limit}', _fb(_quota!.limitBytes!))
                                   : _fb(_quota!.usedBytes),
                               style: theme.textTheme.headlineSmall
                                   ?.copyWith(fontWeight: FontWeight.bold),
@@ -364,9 +517,11 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                                       : theme.colorScheme.primary,
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: Space.xs),
                               Text(
-                                l10n.tr('quotaUsedFree').replaceAll('{pct}', (_quota!.usedFraction! * 100).toStringAsFixed(1)).replaceAll('{free}', _fb(_quota!.freeBytes ?? 0)),
+                                l10n.tr('quotaUsedFree')
+                                    .replaceAll('{pct}', formatDecimal(_quota!.usedFraction! * 100, l10n))
+                                    .replaceAll('{free}', _fb(_quota!.freeBytes ?? 0)),
                                 style: theme.textTheme.bodySmall,
                               ),
                               if (_quota!.isNearLimit) ...[
@@ -375,7 +530,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                                   children: [
                                     const Icon(AppIcons.warning,
                                         size: 16, color: AppColors.errorRed),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(width: Space.xs),
                                     Expanded(
                                       child: Text(
                                         l10n.tr('mailboxAlmostFull'),
@@ -389,6 +544,23 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                             ] else
                               Text(l10n.tr('noLimitSet'),
                                   style: theme.textTheme.bodySmall),
+                            // Что это за место и как его освободить
+                            // (отзыв: «чем занято? где посмотреть, чтобы
+                            // очистить?»). У Google и iCloud место общее с
+                            // файлами и фото — письма могут быть малой его
+                            // частью.
+                            if (acc != null) ...[
+                              const SizedBox(height: Space.s),
+                              Text(
+                                storageIsGoogle(acc)
+                                    ? l10n.tr('quotaHintGoogle')
+                                    : storageIsICloud(acc)
+                                        ? l10n.tr('quotaHintICloud')
+                                        : l10n.tr('quotaHintMail'),
+                                key: const ValueKey('storage_quota_hint'),
+                                style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context)),
+                              ),
+                            ],
                           ],
                         ],
                       ),
@@ -476,7 +648,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
 /// тонкая граница, скругление 16.
 class _Panel extends StatelessWidget {
   final Widget child;
-  const _Panel({required this.child});
+  const _Panel({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -488,4 +660,49 @@ class _Panel extends StatelessWidget {
         ),
         child: child,
       );
+}
+
+/// Полоса из частей по размеру (цвета — как на плитке «Хранилище»).
+class _SplitBar extends StatelessWidget {
+  final List<(Color, int)> parts;
+  const _SplitBar({required this.parts});
+
+  @override
+  Widget build(BuildContext context) {
+    final total = parts.fold<int>(0, (s, p) => s + p.$2);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: SizedBox(
+        height: 8,
+        child: total <= 0
+            ? ColoredBox(color: Theme.of(context).colorScheme.surfaceContainerHighest)
+            : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                for (final (color, bytes) in parts)
+                  if (bytes > 0) Expanded(flex: (bytes * 1000 ~/ total).clamp(1, 1000), child: ColoredBox(color: color)),
+              ]),
+      ),
+    );
+  }
+}
+
+/// Строка подписи полосы: цвет, что это, сколько.
+class _Legend extends StatelessWidget {
+  final Color color;
+  final String label;
+  final String value;
+  const _Legend({required this.color, required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.xxs),
+      child: Row(children: [
+        Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: Space.s),
+        Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+        Text(value, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+      ]),
+    );
+  }
 }

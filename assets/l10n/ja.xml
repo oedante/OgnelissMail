@@ -4599,4 +4599,12 @@
     <string name="pinWidgetTitles">ウィジェットにタイトルを表示</string>
     <string name="pinWidgetTitlesDesc">PINなしでもホーム画面にメールの件名、会議のタイトル、メモを表示します</string>
     <string name="secureStorageLost">アップデート後、保存されたパスワードを読み取れませんでした。メールボックスにもう一度サインインしてください。メールはサーバーからダウンロードされます。</string>
+    <string name="storageOnDevice">このデバイス上</string>
+    <string name="storageOnDeviceNote">データベース：すべてのメールボックスのメール（本文とヘッダー）、検索インデックス、カレンダー、連絡先、タスク。添付ファイルと画像は下のキャッシュにあり、自動的に整理されます。</string>
+    <string name="storageReclaimable">最適化で空く容量：{size}</string>
+    <string name="storageMailbox">メールボックス</string>
+    <string name="quotaOfLimit">{used} / {limit}</string>
+    <string name="quotaHintGoogle">Google アカウントの保存容量は Gmail、Google ドライブ、Google フォトで共有されます。内訳は Google One →「保存容量」で確認できます。メールの容量を空けるには、下で大きいメールや古いメールを削除し、ゴミ箱を空にしてください。</string>
+    <string name="quotaHintICloud">iCloud メールは iCloud Drive や写真と iCloud ストレージを共有します。内訳は iPhone の「設定」→ ユーザ名 →「iCloud」で確認できます。メールの容量を空けるには、下で大きいメールや古いメールを削除し、「削除済み」を空にしてください。</string>
+    <string name="quotaHintMail">サーバー上のメールボックス容量：すべてのフォルダのメールと添付ファイル（「削除済み」と迷惑メールを含む）。空けるには、下で大きいメールや古いメールを削除し、「削除済み」を空にしてください。</string>
 </resources>

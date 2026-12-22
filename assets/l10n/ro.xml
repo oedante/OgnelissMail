@@ -4653,4 +4653,12 @@
     <string name="pinWidgetTitles">Titluri în widgeturi</string>
     <string name="pinWidgetTitlesDesc">Afișează subiectele mesajelor, titlurile întâlnirilor și notele pe ecranul de pornire fără PIN</string>
     <string name="secureStorageLost">După actualizare, aplicația nu a putut citi parolele salvate. Conectați-vă din nou la căsuțele de e-mail — mesajele se vor descărca de pe servere.</string>
+    <string name="storageOnDevice">Pe acest dispozitiv</string>
+    <string name="storageOnDeviceNote">Baza de date: e-mailurile tuturor căsuțelor (text și antete), indexul de căutare, calendarul, contactele și sarcinile. Atașamentele și imaginile sunt în memoria cache de mai jos, care se golește singură.</string>
+    <string name="storageReclaimable">Optimizarea va elibera: {size}</string>
+    <string name="storageMailbox">Căsuță poștală</string>
+    <string name="quotaOfLimit">{used} din {limit}</string>
+    <string name="quotaHintGoogle">Spațiul contului Google este comun pentru Gmail, Google Drive și Google Foto. Ce îl ocupă: Google One → Spațiu de stocare. Pentru a elibera spațiu de e-mail, ștergeți mesajele mari și vechi de mai jos, apoi goliți coșul.</string>
+    <string name="quotaHintICloud">iCloud Mail împarte spațiul iCloud cu iCloud Drive și Poze. Ce îl ocupă: pe iPhone, Configurări → numele dvs. → iCloud. Pentru a elibera spațiu de e-mail, ștergeți mesajele mari și vechi de mai jos, apoi goliți „Șterse”.</string>
+    <string name="quotaHintMail">Spațiul căsuței pe server: mesajele din toate dosarele, cu atașamente, inclusiv „Șterse” și spamul. Pentru a-l elibera, ștergeți mesajele mari și vechi de mai jos și goliți „Șterse”.</string>
 </resources>

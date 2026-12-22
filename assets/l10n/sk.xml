@@ -4659,4 +4659,12 @@
     <string name="pinWidgetTitles">Názvy v miniaplikáciách</string>
     <string name="pinWidgetTitlesDesc">Zobrazovať predmety správ, názvy stretnutí a poznámky na ploche bez PIN</string>
     <string name="secureStorageLost">Po aktualizácii aplikácia nedokázala prečítať uložené heslá. Prihláste sa znova do schránok — pošta sa stiahne zo serverov.</string>
+    <string name="storageOnDevice">V tomto zariadení</string>
+    <string name="storageOnDeviceNote">Databáza: pošta všetkých schránok (text a hlavičky), jej vyhľadávací index, kalendár, kontakty a úlohy. Prílohy a obrázky sú vo vyrovnávacej pamäti nižšie, ktorá sa čistí sama.</string>
+    <string name="storageReclaimable">Optimalizácia uvoľní: {size}</string>
+    <string name="storageMailbox">Schránka</string>
+    <string name="quotaOfLimit">{used} z {limit}</string>
+    <string name="quotaHintGoogle">Úložisko účtu Google zdieľajú Gmail, Disk Google a Fotky Google. Čo ho zaberá: Google One → Úložisko. Miesto na poštu uvoľníte odstránením veľkých a starých správ nižšie a vyprázdnením koša.</string>
+    <string name="quotaHintICloud">Pošta iCloud zdieľa úložisko iCloud s iCloud Drive a Fotkami. Čo ho zaberá: na iPhone Nastavenia → vaše meno → iCloud. Miesto na poštu uvoľníte odstránením veľkých a starých správ nižšie a vyprázdnením „Odstránené“.</string>
+    <string name="quotaHintMail">Miesto schránky na serveri: správy vo všetkých priečinkoch s prílohami vrátane „Odstránené“ a spamu. Uvoľníte ho odstránením veľkých a starých správ nižšie a vyprázdnením „Odstránené“.</string>
 </resources>

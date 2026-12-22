@@ -1,7 +1,7 @@
 name: ogneliss
 description: Ogneliss Mail — почтовый клиент для Exchange, Gmail, Яндекс и Mail.ru
 publish_to: "none"
-version: 2.7.23+195
+version: 2.8.0+196
 
 environment:
   # Flutter 3.50 / Dart 3.14 — версия в CI и у владельца. Ограничение по

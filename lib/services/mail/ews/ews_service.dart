@@ -1331,12 +1331,23 @@ class EwsService {
   /// (FindItem не обходит подпапки сам — список папок берётся FindFolder
   /// Deep и передаётся целиком, частями по 100).
   Future<List<EmailModel>> searchEmails(AccountModel account, {required String query, String? folderId, int maxResults = 50}) async {
+    final page = await searchEmailsPage(account, query: query, folderId: folderId, limit: maxResults);
+    return page.emails.length > maxResults ? page.emails.sublist(0, maxResults) : page.emails;
+  }
+
+  /// Поиск порциями (22.12.2026): [offset] — сколько писем уже получено
+  /// (FindItem, IndexedPageItemView). Папок больше 100 — запросом на каждую
+  /// сотню, тогда в порции до [limit] писем от каждого. [more] — на сервере
+  /// есть ещё.
+  Future<({List<EmailModel> emails, bool more})> searchEmailsPage(AccountModel account,
+      {required String query, String? folderId, int limit = 50, int offset = 0}) async {
     if (folderId != null) {
       final body = EwsXmlBuilder.buildSearchItems(
-          query: query, folderId: folderId, maxResults: maxResults,
+          query: query, folderId: folderId, maxResults: limit, offset: offset,
           sharedMailbox: account.sharedMailboxEmail);
       final xmlDoc = await _soapRequest(account, body);
-      return EwsXmlParser.parseEmails(xmlDoc, account.id, folderId);
+      final got = EwsXmlParser.parseEmails(xmlDoc, account.id, folderId);
+      return (emails: got, more: got.length >= limit);
     }
     List<String> ids;
     try {
@@ -1347,18 +1358,22 @@ class EwsService {
     }
     if (ids.isEmpty) {
       final xmlDoc = await _soapRequest(account, EwsXmlBuilder.buildSearchItems(
-          query: query, maxResults: maxResults, sharedMailbox: account.sharedMailboxEmail));
-      return EwsXmlParser.parseEmails(xmlDoc, account.id, 'search');
+          query: query, maxResults: limit, offset: offset, sharedMailbox: account.sharedMailboxEmail));
+      final got = EwsXmlParser.parseEmails(xmlDoc, account.id, 'search');
+      return (emails: got, more: got.length >= limit);
     }
     final out = <EmailModel>[];
+    var more = false;
     for (var i = 0; i < ids.length; i += 100) {
       final part = ids.sublist(i, i + 100 > ids.length ? ids.length : i + 100);
       final xmlDoc = await _soapRequest(account, EwsXmlBuilder.buildSearchItems(
-          query: query, maxResults: maxResults, folderIds: part));
-      out.addAll(EwsXmlParser.parseEmails(xmlDoc, account.id, 'search'));
+          query: query, maxResults: limit, offset: offset, folderIds: part));
+      final got = EwsXmlParser.parseEmails(xmlDoc, account.id, 'search');
+      if (got.length >= limit) more = true;
+      out.addAll(got);
     }
     out.sort((a, b) => b.receivedAt.compareTo(a.receivedAt));
-    return out.length > maxResults ? out.sublist(0, maxResults) : out;
+    return (emails: out, more: more);
   }
 
   /// Почтовые папки ящика (FolderClass IPF.Note), кэш на 10 минут.

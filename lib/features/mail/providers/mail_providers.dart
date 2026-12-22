@@ -1221,6 +1221,11 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     // снимаем отметку.
     if (now || !mounted || _sub == null) {
       _hidden.remove(key);
+      // Поиск: действие выполнено — письма нет и среди найденного.
+      if (_sub == null && _sources.isNotEmpty) {
+        if (!now) _found.remove(key);
+        if (mounted) _showFound(_searchSeq);
+      }
       if (mounted && _sub != null) _emit(_lastRows);
       return;
     }
@@ -1592,37 +1597,21 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     super.dispose();
   }
 
-  /// Полнотекстовый поиск (FTS5) с откатом на LIKE. Пустой запрос — обычная загрузка.
-  /// Серверный поиск через EWS (AQS QueryString) по всему ящику.
-  /// Для EWS/Exchange-аккаунтов; ошибки отдельного аккаунта не прерывают поиск.
-  Future<List<EmailModel>> _serverSearchEws(String q, {MailSearchQuery? scoped}) async {
-    final targets = allAccountsMode
-        ? accounts
-        : (account != null ? [account!] : const <AccountModel>[]);
-    // Серверный поиск: EWS (FindItem), EAS (Search cp15), IMAP (UID SEARCH).
-    // Ящики — параллельно: медленный сервер одного не задерживает остальные.
-    final serverTargets = targets.where((a) => TransportCapabilities.forAccount(a).serverSearch).toList();
-    if (serverTargets.isEmpty) return const [];
-    final svc = ref.read(mailEngineServiceProvider);
-    final parts = await Future.wait([
-      for (final a in serverTargets)
-        svc.serverSearch(a, q, maxResults: 50, scoped: scoped).timeout(const Duration(seconds: 30)).catchError((Object e) {
-          AppLogger.error('Серверный поиск (${a.email}): $e');
-          return const <EmailModel>[];
-        }),
-    ]);
-    return [for (final p in parts) ...p];
-  }
-
   /// Найденные на сервере письма — в базу, чтобы их можно было открыть
   /// (экран письма читает его из базы). Письма ActiveSync — в псевдопапку
   /// «search» (её нет в списке папок); прежние результаты убираются.
-  Future<void> _storeServerHits(List<EmailModel> hits) async {
+  Future<void> _storeServerHits(List<EmailModel> hits, {bool replace = true}) async {
     try {
       final accIds = {for (final h in hits) h.accountId};
-      for (final a in accIds) {
+      // Следующие порции того же поиска — к прежним, не вместо них. Найденное
+      // этим поиском раньше (оно и в ленте) не убирается.
+      for (final a in replace ? accIds : const <String>{}) {
+        final keep = [
+          for (final f in _found.values)
+            if (f.accountId == a && f.folderId == 'search') f.id,
+        ];
         await (db.delete(db.emails)
-              ..where((e) => e.accountId.equals(a) & e.folderId.equals('search')))
+              ..where((e) => e.accountId.equals(a) & e.folderId.equals('search') & e.id.isNotIn(keep)))
             .go();
       }
       for (final h in hits) {
@@ -1705,95 +1694,262 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     // поиска. Подписка вернётся при сбросе поиска — search('') → loadFirstPage().
     await _sub?.cancel();
     _sub = null;
+    _dropTail();
+    final targets = allAccountsMode ? accounts : [account!];
+    _searchQ = q;
+    _searchScoped = scoped;
+    _found.clear();
+    _foundMsg.clear();
+    _shownEdge = null;
+    _shownAll = false;
+    _sources = [for (final a in targets) _SearchSource(a.id)];
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final List<dynamic> rows;
-      Future<List<Email>> local(String accountId, int limit) => scoped != null
-          ? db.searchEmailsScoped(accountId: accountId, query: scoped, limit: limit, oldestFirst: _oldestFirst)
-          : db.searchEmailsFts(accountId: accountId, query: q, limit: limit, oldestFirst: _oldestFirst);
-      if (allAccountsMode) {
-        final all = <dynamic>[];
-        for (final a in accounts) {
-          all.addAll(await local(a.id, 50));
-        }
-        rows = all;
-      } else {
-        rows = await local(account!.id, 100);
+      // Найденное на телефоне — сразу, когда прочитаны первые порции всех
+      // ящиков (иначе письма второго ящика встали бы в середину показанного).
+      _searchStarting = true;
+      try {
+        await Future.wait([for (final s in _sources) _readLocal(seq, s)]);
+      } finally {
+        if (seq == _searchSeq) _searchStarting = false;
       }
       if (seq != _searchSeq || !mounted) return;
-      final found = _dedupByMessageId(rows.cast<Email>());
-      // Найдено только в тексте вложения (1.12.x, поиск по тексту вложений):
-      // вместо начала письма — фрагмент вложения, видно, почему письмо в
-      // результатах.
-      final inAttachment = <String, String>{};
-      final byAccount = <String, List<String>>{};
-      for (final r in found) {
-        byAccount.putIfAbsent(r.accountId, () => []).add(r.id);
-      }
-      // Текст вложения — только для слов запроса (не адресов).
-      final words = scoped?.text ?? q;
-      for (final e in byAccount.entries) {
-        if (words.isEmpty) break;
-        final hits = await db.ftsAttachmentHits(accountId: e.key, query: words, ids: e.value);
-        hits.forEach((id, s) => inAttachment['${e.key}|$id'] = s);
-      }
-      if (seq != _searchSeq || !mounted) return;
-      final l10n = inAttachment.isEmpty ? null : AppLocalizations(ref.read(settingsProvider).locale);
-      final emails = [
-        for (final r in found)
-          if (inAttachment['${r.accountId}|${r.id}'] case final s? when l10n != null)
-            _rowToListModel(r).copyWith(bodyPreview: l10n.tr('searchFoundInAttachment').replaceAll('{text}', s))
-          else
-            _rowToListModel(r),
-      ];
-      // Найденное на телефоне — сразу; серверный поиск — когда пользователь
-      // перестал печатать (ещё 0,7 с): иначе каждая пауза в наборе уходила
-      // запросом на сервер и занимала соединение ящика (у IMAP — единственное).
-      _sortFound(emails);
-      state = EmailListState(emails: List.of(emails), isLoading: false, hasMore: false, currentPage: 0);
+      _showFound(seq);
+      // Серверный поиск — когда пользователь перестал печатать (ещё 0,7 с):
+      // иначе каждая пауза в наборе уходила запросом на сервер и занимала
+      // соединение ящика (у IMAP — единственное). Находит письма вне
+      // локального кэша (вся почта).
       await Future<void>.delayed(const Duration(milliseconds: 700));
       if (seq != _searchSeq || !mounted) return;
-      // Серверный поиск — находит письма вне локального кэша (вся почта).
-      try {
-        final server = await _serverSearchEws(q, scoped: scoped);
-        if (server.isNotEmpty) {
-          final ids = emails.map((e) => e.id).toSet();
-          // Письмо ActiveSync из серверного поиска приходит с LongId, а не с
-          // id папки: локальная копия того же письма показывалась вторым
-          // экземпляром, и действия над «поисковым» не доходили до сервера.
-          // Есть копия в папке — показываем её (все действия работают как
-          // обычно); нет — найденное на сервере.
-          bool same(EmailModel a, EmailModel b) =>
-              a.accountId == b.accountId &&
-              a.subject == b.subject &&
-              a.from.email.toLowerCase() == b.from.email.toLowerCase() &&
-              a.receivedAt.difference(b.receivedAt).abs() <= const Duration(minutes: 2);
-          final fresh = <EmailModel>[];
-          for (final h in server) {
-            if (ids.contains(h.id) || emails.any((e) => same(e, h))) continue;
-            if (h.folderId == 'search') {
-              final twin = await findLocalTwin(db, h.accountId,
-                  subject: h.subject, fromEmail: h.from.email, receivedAt: h.receivedAt);
-              if (twin != null) {
-                if (ids.add(twin.id)) emails.add(_rowToListModel(twin));
-                continue;
-              }
-            }
-            fresh.add(h);
-          }
-          emails.addAll(fresh);
-          await _storeServerHits(fresh);
-        }
-      } catch (e) {
-        AppLogger.error('Emails: серверный поиск не удался', e);
-      }
-      if (seq != _searchSeq || !mounted) return;
-      _sortFound(emails);
-      state = EmailListState(emails: emails, isLoading: false, hasMore: false, currentPage: 0);
+      final server = [
+        for (final a in targets)
+          if (TransportCapabilities.forAccount(a).serverSearch) _SearchSource(a.id, account: a),
+      ];
+      if (server.isEmpty) return;
+      _sources = [..._sources, ...server];
+      await Future.wait([for (final s in server) _readServer(seq, s)]);
     } catch (e, stack) {
       if (seq != _searchSeq) return;
       AppLogger.error('Emails: ошибка поиска', e, stack);
       state = EmailListState(isLoading: false, error: e.toString());
+    }
+  }
+
+  // ─────────── Поиск порциями (22.12.2026) ───────────
+  //
+  // Просьба владельца: «снять ограничения и догружать при прокрутке или по
+  // мере нахождения. Иначе получается, что старые письма вообще никогда не
+  // покажутся пользователю». Раньше — 100 самых новых совпадений на телефоне
+  // (по 50 на ящик в «Моих аккаунтах») и 50 на сервере. Теперь у каждого
+  // ящика два источника — телефон (порции по [_searchLocalPage]) и сервер
+  // (по [_searchServerPage]); следующие порции — при прокрутке. При
+  // сортировке по дате лента показывает найденное только до края самого
+  // «короткого» источника: письма следующих порций всегда ниже уже
+  // показанных, строки не перескакивают.
+
+  static const _searchLocalPage = 200;
+  static const _searchServerPage = 50;
+
+  List<_SearchSource> _sources = const [];
+  final Map<String, EmailModel> _found = {};
+  final Set<String> _foundMsg = {};
+  String _searchQ = '';
+  MailSearchQuery? _searchScoped;
+  DateTime? _shownEdge;
+  bool _shownAll = false;
+  bool _searchBusy = false;
+  bool _searchStarting = false;
+
+  Future<void> _readLocal(int seq, _SearchSource s) async {
+    if (s.done || s.loading) return;
+    s.loading = true;
+    try {
+      final p = await db.searchPage(
+          accountId: s.accountId,
+          query: _searchQ,
+          scoped: _searchScoped,
+          offset: s.offset,
+          limit: _searchLocalPage,
+          oldestFirst: _oldestFirst);
+      if (seq != _searchSeq || !mounted) return;
+      s
+        ..offset += p.scanned
+        ..done = p.scanned < _searchLocalPage
+        ..started = true
+        ..edge = p.lastAt ?? s.edge;
+      // Копии одного письма (ярлыки Gmail) — одной строкой и между порциями.
+      final rows = [
+        for (final r in _dedupByMessageId(p.rows))
+          if ((r.internetMessageId?.trim() ?? '').isEmpty ||
+              _foundMsg.add('${r.accountId}|${r.internetMessageId!.trim().toLowerCase()}'))
+            r,
+      ];
+      // Найдено только в тексте вложения (1.12.x): вместо начала письма —
+      // фрагмент вложения, видно, почему письмо в результатах.
+      final words = _searchScoped?.text ?? _searchQ;
+      final inAttachment = words.isEmpty || rows.isEmpty
+          ? const <String, String>{}
+          : await db.ftsAttachmentHits(accountId: s.accountId, query: words, ids: [for (final r in rows) r.id]);
+      if (seq != _searchSeq || !mounted) return;
+      final l10n = inAttachment.isEmpty ? null : AppLocalizations(ref.read(settingsProvider).locale);
+      for (final r in rows) {
+        final m = _rowToListModel(r);
+        final hit = inAttachment[r.id];
+        _found.putIfAbsent('${r.accountId}|${r.id}',
+            () => hit != null && l10n != null ? m.copyWith(bodyPreview: l10n.tr('searchFoundInAttachment').replaceAll('{text}', hit)) : m);
+      }
+    } catch (e, st) {
+      // Порция не прочитана — дальше по этому ящику не ищем (найденное остаётся).
+      AppLogger.error('Поиск на устройстве', e, st);
+      s.done = true;
+    } finally {
+      s.loading = false;
+    }
+    if (seq == _searchSeq && mounted) _showFound(seq);
+  }
+
+  Future<void> _readServer(int seq, _SearchSource s) async {
+    if (s.done || s.loading) return;
+    s.loading = true;
+    if (seq == _searchSeq && mounted) _showFound(seq);
+    final first = s.offset == 0;
+    try {
+      final p = await ref
+          .read(mailEngineServiceProvider)
+          .serverSearchPage(s.account!, _searchQ, limit: _searchServerPage, offset: s.offset, scoped: _searchScoped)
+          .timeout(const Duration(seconds: 30));
+      if (seq != _searchSeq || !mounted) return;
+      s
+        ..offset = p.next
+        ..done = !p.more
+        ..started = true;
+      for (final e in p.emails) {
+        if (s.edge == null || e.receivedAt.isBefore(s.edge!)) s.edge = e.receivedAt;
+      }
+      // Письмо ActiveSync из серверного поиска приходит с LongId, а не с
+      // id папки: локальная копия того же письма показывалась вторым
+      // экземпляром, и действия над «поисковым» не доходили до сервера.
+      // Есть копия в папке — показываем её (все действия работают как
+      // обычно); нет — найденное на сервере.
+      bool same(EmailModel a, EmailModel b) =>
+          a.accountId == b.accountId &&
+          a.subject == b.subject &&
+          a.from.email.toLowerCase() == b.from.email.toLowerCase() &&
+          a.receivedAt.difference(b.receivedAt).abs() <= const Duration(minutes: 2);
+      final fresh = <EmailModel>[];
+      for (final h in p.emails) {
+        final key = '${h.accountId}|${h.id}';
+        if (_found.containsKey(key) || _found.values.any((e) => same(e, h))) continue;
+        if (h.folderId == 'search') {
+          final twin = await findLocalTwin(db, h.accountId,
+              subject: h.subject, fromEmail: h.from.email, receivedAt: h.receivedAt);
+          if (seq != _searchSeq || !mounted) return;
+          if (twin != null) {
+            _found.putIfAbsent('${twin.accountId}|${twin.id}', () => _rowToListModel(twin));
+            continue;
+          }
+        }
+        fresh.add(h);
+        _found[key] = h;
+      }
+      await _storeServerHits(fresh, replace: first);
+    } catch (e) {
+      // Сервер не ответил или отказал — дальше по этому ящику только то, что
+      // на телефоне (без сообщения: поиск на телефоне работает).
+      AppLogger.error('Серверный поиск (${s.account!.email}): $e');
+      s.done = true;
+    } finally {
+      s.loading = false;
+    }
+    if (seq == _searchSeq && mounted) _showFound(seq);
+  }
+
+  /// Источник, до края которого видна лента; null — граница не нужна.
+  _SearchSource? _searchLimiter() {
+    final newest = sortBy == MailSort.dateNewest;
+    if (!newest && sortBy != MailSort.dateOldest) return null;
+    _SearchSource? best;
+    for (final s in _sources) {
+      // Сервер отдаёт новые первыми — при «Сначала старые» он ленту не ограничивает.
+      if (s.done || !s.started || s.edge == null || (s.server && !newest)) continue;
+      if (best == null || (newest ? s.edge!.isAfter(best.edge!) : s.edge!.isBefore(best.edge!))) best = s;
+    }
+    return best;
+  }
+
+  void _showFound(int seq) {
+    // Поиск закрыт (лента снова из потока) — опоздавшая порция не показывается.
+    if (seq != _searchSeq || !mounted || _searchStarting || _sub != null) return;
+    final all = [
+      for (final e in _found.entries)
+        if (!_hidden.contains(e.key)) e.value,
+    ];
+    _sortFound(all);
+    var shown = all;
+    final limiter = _searchLimiter();
+    if (sortBy == MailSort.dateNewest || sortBy == MailSort.dateOldest) {
+      final newest = sortBy == MailSort.dateNewest;
+      if (_shownAll || limiter == null) {
+        _shownAll = true;
+      } else {
+        // Край ленты не поднимается: показанное остаётся на месте.
+        var edge = limiter.edge!;
+        final was = _shownEdge;
+        if (was != null && (newest ? was.isBefore(edge) : was.isAfter(edge))) edge = was;
+        _shownEdge = edge;
+        shown = [
+          for (final e in all)
+            if (newest ? !e.receivedAt.isBefore(edge) : !e.receivedAt.isAfter(edge)) e,
+        ];
+      }
+    }
+    final more = _sources.any((s) => !s.done);
+    state = EmailListState(
+        emails: shown,
+        isLoading: false,
+        isLoadingMore: _sources.any((s) => s.loading),
+        hasMore: more,
+        currentPage: 0);
+    if (more && shown.length < _minVisibleRows && !_searchBusy) {
+      scheduleMicrotask(() {
+        if (mounted && seq == _searchSeq) unawaited(_searchMore());
+      });
+    }
+  }
+
+  /// Следующие порции поиска: у источника, до края которого видна лента
+  /// (при сортировке не по дате — у всех), пока лента не прирастёт.
+  Future<void> _searchMore() async {
+    final seq = _searchSeq;
+    if (_searchBusy || _sources.isEmpty) return;
+    _searchBusy = true;
+    final before = state.emails.length;
+    try {
+      for (var i = 0; i < 8; i++) {
+        if (seq != _searchSeq || !mounted) return;
+        final dated = sortBy == MailSort.dateNewest || sortBy == MailSort.dateOldest;
+        final limiter = _searchLimiter();
+        List<_SearchSource> pick;
+        if (dated && limiter != null) {
+          // Край — у источника, который ещё грузит: дождётся его.
+          if (limiter.loading) break;
+          pick = [limiter];
+        } else {
+          pick = [for (final s in _sources) if (!s.done && !s.loading && s.started) s];
+        }
+        if (pick.isEmpty) break;
+        await Future.wait([for (final s in pick) s.server ? _readServer(seq, s) : _readLocal(seq, s)]);
+        if (state.emails.length >= before + 30) break;
+      }
+    } finally {
+      _searchBusy = false;
+    }
+    // Лента всё ещё короткая (не прокрутить — догрузка по прокрутке не
+    // сработает) — следующий шаг сам.
+    if (mounted && seq == _searchSeq && state.hasMore && state.emails.length < _minVisibleRows) {
+      scheduleMicrotask(() {
+        if (mounted && seq == _searchSeq) unawaited(_searchMore());
+      });
     }
   }
 
@@ -1802,6 +1958,11 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     if (!mounted) return;
     _window = _pageSize;
     _dropTail();
+    _searchSeq++;
+    _searchStarting = false;
+    _sources = const [];
+    _found.clear();
+    _foundMsg.clear();
     _firstEmit = true;
     _subscribe();
   }
@@ -1809,7 +1970,10 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   /// Подгрузить ещё (infinite scroll): расширяем окно потока, а не докачиваем
   /// страницу вручную. Поток сам переизлучит расширенный список.
   Future<void> loadNextPage() async {
-    if (!mounted || !state.hasMore || state.isLoadingMore) return;
+    if (!mounted) return;
+    // Поиск — следующие порции найденного (свои проверки занятости).
+    if (_sub == null && _sources.isNotEmpty) return _searchMore();
+    if (!state.hasMore || state.isLoadingMore) return;
     // Окно на пределе — дальше «хвост» порциями.
     if (_window >= _maxInMemory) return _readTail();
     state = state.copyWith(isLoadingMore: true);
@@ -1847,6 +2011,17 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
               remindAt: clearRemind ? const Value(null) : (remindAt != null ? Value(remindAt) : const Value.absent()),
             ),
       ];
+    }
+    for (final k in [for (final e in _found.entries) if (e.value.id == emailId) e.key]) {
+      final e = _found[k]!;
+      _found[k] = e.copyWith(
+        isRead: isRead ?? e.isRead,
+        isFlagged: isFlagged ?? e.isFlagged,
+        controlState: controlState ?? e.controlState,
+        laterState: laterState ?? e.laterState,
+        remindAt: remindAt,
+        clearReminder: clearRemind,
+      );
     }
     final updated = state.emails.map((e) {
       if (e.id != emailId) return e;
@@ -2062,3 +2237,23 @@ final folderEmailCountProvider = FutureProvider.family<int, String>((ref, folder
   final db = ref.watch(databaseProvider);
   return db.countEmailsInFolder(account.id, folderId);
 });
+
+/// Источник найденного ([EmailsNotifier.search]): ящик на телефоне или на
+/// сервере ([account] задан).
+class _SearchSource {
+  _SearchSource(this.accountId, {this.account});
+  final String accountId;
+  final AccountModel? account;
+  bool get server => account != null;
+
+  /// Сколько уже просмотрено (следующая порция — отсюда).
+  int offset = 0;
+  bool done = false;
+  bool loading = false;
+
+  /// Первая порция получена.
+  bool started = false;
+
+  /// Дата последнего письма полученных порций: дальше источник ещё не смотрел.
+  DateTime? edge;
+}

@@ -1624,64 +1624,115 @@ class ImapService {
   /// enough_mail отправляет части команды, разделённые переводом строки,
   /// после приглашения сервера «+» — так и передаётся литерал.
   Future<List<EmailModel>> searchMailbox(AccountModel account, String query,
-          {int limit = 50, MailSearchQuery? scoped}) =>
+          {int limit = 50, MailSearchQuery? scoped}) async =>
+      (await searchMailboxPage(account, query, limit: limit, scoped: scoped)).emails;
+
+  /// Начатые поиски на сервере: ящик → курсор (следующие порции).
+  final Map<String, _ImapSearchCursor> _searchCursors = {};
+
+  /// Поиск на сервере порциями (22.12.2026, просьба владельца: «снять
+  /// ограничения и догружать при прокрутке» — найденное раньше обрезалось
+  /// до 50 самых новых писем, и старые письма не показывались никогда).
+  /// [restart] — новый поиск (SEARCH в папках); иначе — следующие [limit]
+  /// писем того же запроса. Порядок — по дате, новые первыми, по всем
+  /// папкам вместе: из каждой папки письма берутся по UID сверху вниз, и
+  /// следующим идёт самое новое из голов папок. [more] — на сервере есть ещё.
+  Future<({List<EmailModel> emails, bool more})> searchMailboxPage(AccountModel account, String query,
+          {int limit = 50, MailSearchQuery? scoped, bool restart = true}) =>
       _withClient(account, (client) async {
         final q = (scoped?.freeText ?? query).replaceAll(RegExp(r'["\\\r\n]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
-        if (q.length < 2) return const <EmailModel>[];
-        final boxes = (await client.listMailboxes(recursive: true))
-            .where((b) => !b.flags.contains(MailboxFlag.noSelect))
-            .toList();
-        final domain = account.email.split('@').last.toLowerCase();
-        final gmail = account.type == AccountType.google || domain == 'gmail.com' || domain == 'googlemail.com';
-        final allMail = gmail ? boxes.where((b) => b.flags.contains(MailboxFlag.all)).firstOrNull : null;
-        bool skip(Mailbox b) => b.isTrash || b.isJunk || b.isDrafts;
-        final targets = allMail != null
-            ? [allMail]
-            : [
-                ...boxes.where((b) => b.isInbox),
-                ...boxes.where((b) => b.isSent || b.isArchive),
-                ...boxes.where((b) => !b.isInbox && !b.isSent && !b.isArchive && !skip(b)),
-              ].take(12).toList();
-        final ascii = q.codeUnits.every((c) => c < 128);
-        final variants = scoped != null
-            ? imapScopedVariants(scoped, gmail: allMail != null)
-            : imapSearchVariants(q, gmail: allMail != null);
-        if (!ascii) AppLogger.debug('IMAP поиск: запрос не латиницей — литералом, CHARSET UTF-8');
+        if (q.length < 2) return (emails: const <EmailModel>[], more: false);
+        final key = [query, ...?scoped?.from, '|', ...?scoped?.to, '|', scoped?.text ?? ''].join('\u0001');
+        var cur = restart ? null : _searchCursors[account.id];
+        if (cur != null && cur.key != key) cur = null;
+        if (cur == null) {
+          cur = await _startSearch(client, account, q, key, scoped);
+          _searchCursors[account.id] = cur;
+        }
         final out = <EmailModel>[];
-        for (final box in targets) {
+        while (out.length < limit) {
+          for (final b in cur.boxes) {
+            if (b.buf.isNotEmpty || b.next >= b.uids.length) continue;
+            // Первая порция папки — поменьше: папок до 12, письма нужны не все.
+            final n = b.next == 0 ? 25 : limit;
+            final part = b.uids.sublist(b.next, b.next + n > b.uids.length ? b.uids.length : b.next + n);
+            b.next += part.length;
+            try {
+              await client.selectMailbox(b.box);
+              b.buf
+                ..addAll(await _fetchList(client, uidRanges(part), account, b.box.encodedPath))
+                ..sort((x, y) => y.receivedAt.compareTo(x.receivedAt));
+            } catch (e) {
+              if (_isConnectionError(e)) rethrow;
+              AppLogger.warning('IMAP поиск в ${b.box.name}: $e');
+              b.next = b.uids.length;
+            }
+          }
+          _ImapBoxCursor? best;
+          for (final b in cur.boxes) {
+            if (b.buf.isEmpty) continue;
+            if (best == null || b.buf.first.receivedAt.isAfter(best.buf.first.receivedAt)) best = b;
+          }
+          if (best == null) break;
+          out.add(best.buf.removeAt(0));
+        }
+        final more = cur.boxes.any((b) => b.buf.isNotEmpty || b.next < b.uids.length);
+        if (!more) _searchCursors.remove(account.id);
+        AppLogger.info('IMAP поиск: папок ${cur.boxes.length}, порция ${out.length}${more ? ', есть ещё' : ''}');
+        return (emails: out, more: more);
+      });
+
+  /// SEARCH во всех папках поиска: номера найденных писем, новые первыми.
+  Future<_ImapSearchCursor> _startSearch(
+      ImapClient client, AccountModel account, String q, String key, MailSearchQuery? scoped) async {
+    final boxes = (await client.listMailboxes(recursive: true))
+        .where((b) => !b.flags.contains(MailboxFlag.noSelect))
+        .toList();
+    final domain = account.email.split('@').last.toLowerCase();
+    final gmail = account.type == AccountType.google || domain == 'gmail.com' || domain == 'googlemail.com';
+    final allMail = gmail ? boxes.where((b) => b.flags.contains(MailboxFlag.all)).firstOrNull : null;
+    bool skip(Mailbox b) => b.isTrash || b.isJunk || b.isDrafts;
+    final targets = allMail != null
+        ? [allMail]
+        : [
+            ...boxes.where((b) => b.isInbox),
+            ...boxes.where((b) => b.isSent || b.isArchive),
+            ...boxes.where((b) => !b.isInbox && !b.isSent && !b.isArchive && !skip(b)),
+          ].take(12).toList();
+    final ascii = q.codeUnits.every((c) => c < 128);
+    final variants = scoped != null
+        ? imapScopedVariants(scoped, gmail: allMail != null)
+        : imapSearchVariants(q, gmail: allMail != null);
+    if (!ascii) AppLogger.debug('IMAP поиск: запрос не латиницей — литералом, CHARSET UTF-8');
+    final out = <_ImapBoxCursor>[];
+    for (final box in targets) {
+      try {
+        await client.selectMailbox(box);
+        SearchImapResult? found;
+        Object? lastError;
+        for (final v in [...variants]) {
           try {
-            await client.selectMailbox(box);
-            SearchImapResult? found;
-            Object? lastError;
-            for (final v in [...variants]) {
-              try {
-                found = await client.uidSearchMessages(searchCriteria: v);
-                variants
-                  ..clear()
-                  ..add(v);
-                break;
-              } catch (e) {
-                lastError = e;
-              }
-            }
-            if (found == null) throw lastError ?? StateError('SEARCH не выполнен');
-            final seq = found.matchingSequence;
-            if (seq == null || seq.isEmpty) continue;
-            final uids = seq.toList()..sort();
-            final last = uids.length > limit ? uids.sublist(uids.length - limit) : uids;
-            final fetch = MessageSequence(isUidSequence: true);
-            for (final u in last) {
-              fetch.add(u);
-            }
-            out.addAll(await _fetchList(client, fetch, account, box.encodedPath));
+            found = await client.uidSearchMessages(searchCriteria: v);
+            variants
+              ..clear()
+              ..add(v);
+            break;
           } catch (e) {
-            AppLogger.warning('IMAP поиск в ${box.name}: $e');
+            lastError = e;
           }
         }
-        out.sort((a, b) => b.receivedAt.compareTo(a.receivedAt));
-        AppLogger.info('IMAP поиск: папок ${targets.length}, найдено ${out.length}');
-        return out.length > limit ? out.sublist(0, limit) : out;
-      });
+        if (found == null) throw lastError ?? StateError('SEARCH не выполнен');
+        final seq = found.matchingSequence;
+        if (seq == null || seq.isEmpty) continue;
+        out.add(_ImapBoxCursor(box, seq.toList()..sort((a, b) => b.compareTo(a))));
+      } catch (e) {
+        if (_isConnectionError(e)) rethrow;
+        AppLogger.warning('IMAP поиск в ${box.name}: $e');
+      }
+    }
+    AppLogger.info('IMAP поиск: папок ${targets.length}, найдено ${out.fold<int>(0, (n, b) => n + b.uids.length)}');
+    return _ImapSearchCursor(key, out);
+  }
 
   /// Получить полное тело письма
   Future<EmailModel?> getEmailDetail(AccountModel account,
@@ -4008,4 +4059,21 @@ Future<Uint8List?> _decodeOffThread({String? text, Uint8List? bytes, required St
   final size = text?.length ?? bytes?.length ?? 0;
   if (size < 256 * 1024) return Future.value(work());
   return Isolate.run(work);
+}
+
+/// Начатый поиск на сервере IMAP ([ImapService.searchMailboxPage]).
+class _ImapSearchCursor {
+  _ImapSearchCursor(this.key, this.boxes);
+  final String key;
+  final List<_ImapBoxCursor> boxes;
+}
+
+/// Папка начатого поиска: найденные UID (новые первыми), сколько из них
+/// уже запрошено и загруженные, но ещё не отданные письма.
+class _ImapBoxCursor {
+  _ImapBoxCursor(this.box, this.uids);
+  final Mailbox box;
+  final List<int> uids;
+  int next = 0;
+  final List<EmailModel> buf = [];
 }

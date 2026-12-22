@@ -3,7 +3,7 @@
 // по локальному сокету, как сервер «как Яндекс» в
 // smtp_yandex_xoauth2_test.dart. Умеет ровно то, что нужно синхронизации
 // и push: LOGIN, CAPABILITY, ENABLE, LIST, SELECT (CONDSTORE, QRESYNC),
-// FETCH / UID FETCH (CHANGEDSINCE), UID SEARCH (ESEARCH, HEADER Message-ID),
+// FETCH / UID FETCH (CHANGEDSINCE), UID SEARCH (ESEARCH, HEADER Message-ID, SUBJECT),
 // APPEND, IDLE, NOTIFY, UID MOVE (с COPYUID) и UID EXPUNGE.
 // «Чёрная дыра» (2.7.16): соединение принято, но ни приветствия, ни ответов
 // ([blackhole]); соединения замолкают посреди работы ([deafen]) — так
@@ -505,12 +505,17 @@ class _Conn {
     if (extended) crit = crit.substring(crit.indexOf(')') + 2);
     final m = RegExp(r'^UID ([0-9:,*]+)$', caseSensitive: false).firstMatch(crit);
     final byId = RegExp(r'^HEADER Message-ID "(.*)"$', caseSensitive: false).firstMatch(crit);
+    // Поиск по теме (SUBJECT "…", и внутри OR … FROM … TO …): тема содержит текст.
+    final bySubject = RegExp(r'SUBJECT "([^"]*)"', caseSensitive: false).firstMatch(crit)?.group(1)?.toLowerCase();
     final shown = b.visible;
     final star = shown.isEmpty ? 0 : shown.last.uid;
     final set = m == null ? null : _parseSet(m.group(1)!);
     final uids = [
       for (final x in shown)
-        if ((set != null && _contains(set, x.uid, star)) || (byId != null && x.messageId == byId.group(1))) x.uid,
+        if ((set != null && _contains(set, x.uid, star)) ||
+            (byId != null && x.messageId == byId.group(1)) ||
+            (bySubject != null && x.subject.toLowerCase().contains(bySubject)))
+          x.uid,
     ];
     if (extended) {
       write('* ESEARCH (TAG "$tag") UID${uids.isEmpty ? '' : ' ALL ${_compact(uids)}'}');

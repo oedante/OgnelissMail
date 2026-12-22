@@ -3474,23 +3474,46 @@ class MailEngineService {
   /// текстом с отбором по отправителю (получателей поиск ActiveSync не
   /// возвращает — по «Кому» он не используется).
   Future<List<EmailModel>> serverSearch(AccountModel account, String query,
-      {int maxResults = 50, MailSearchQuery? scoped}) async {
+      {int maxResults = 50, MailSearchQuery? scoped}) async =>
+      (await serverSearchPage(account, query, limit: maxResults, scoped: scoped)).emails;
+
+  /// Серверный поиск порциями (22.12.2026, просьба владельца: найденное
+  /// обрезалось до 50 писем, старые не показывались никогда). [offset] —
+  /// сколько писем этого поиска уже получено; 0 — новый поиск. [more] — на
+  /// сервере есть ещё.
+  ///
+  /// [next] — [offset] следующей порции (у ActiveSync с отбором по
+  /// отправителю писем в порции меньше, чем просмотрено).
+  Future<({List<EmailModel> emails, bool more, int next})> serverSearchPage(AccountModel account, String query,
+      {int limit = 50, int offset = 0, MailSearchQuery? scoped}) async {
+    const none = (emails: <EmailModel>[], more: false);
     if (_ewsPrimary(account)) {
-      return _ews.searchEmails(account, query: scoped?.toAqs() ?? query, maxResults: maxResults);
+      final p = await _ews.searchEmailsPage(account, query: scoped?.toAqs() ?? query, limit: limit, offset: offset);
+      return (emails: p.emails, more: p.more, next: offset + limit);
     }
     if (account.usesEas) {
-      if (scoped != null && scoped.to.isNotEmpty) return const [];
+      if (scoped != null && scoped.to.isNotEmpty) return (emails: none.emails, more: false, next: offset);
       final eas = await _easEngine(account);
-      if (eas == null) return const [];
-      final hits = await eas.searchMailbox(scoped?.freeText ?? query, limit: maxResults);
+      if (eas == null) return (emails: none.emails, more: false, next: offset);
+      final hits = await eas.searchMailbox(scoped?.freeText ?? query, limit: limit, offset: offset);
       final found = hits.map((h) => _hitToEmail(account, h)).toList();
-      if (scoped == null) return found;
-      return [for (final e in found) if (scoped.fromMatches(e.from.email, e.from.displayName)) e];
+      final more = hits.length >= limit;
+      final next = offset + hits.length;
+      if (scoped == null) return (emails: found, more: more, next: next);
+      return (
+        emails: [for (final e in found) if (scoped.fromMatches(e.from.email, e.from.displayName)) e],
+        more: more,
+        next: next,
+      );
     }
-    // IMAP (Gmail, Яндекс, Mail.ru, Yahoo, свой сервер): UID SEARCH.
+    // IMAP (Gmail, Яндекс, Mail.ru, Yahoo, свой сервер): UID SEARCH; следующие
+    // порции — из начатого поиска (offset не 0).
     final imap = _ref?.read(imapServiceProvider);
-    if (imap != null) return imap.searchMailbox(account, query, limit: maxResults, scoped: scoped);
-    return const [];
+    if (imap != null) {
+      final p = await imap.searchMailboxPage(account, query, limit: limit, scoped: scoped, restart: offset == 0);
+      return (emails: p.emails, more: p.more, next: offset + (p.emails.isEmpty ? 1 : p.emails.length));
+    }
+    return (emails: none.emails, more: false, next: offset);
   }
 
   /// Папка (CollectionId) писем из серверного поиска ActiveSync:

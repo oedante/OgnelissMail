@@ -441,7 +441,7 @@ $mailboxes
   /// подпапки (Deep — только у FindFolder), а поиск Shallow по корню ящика
   /// («msgfolderroot») ничего не находил — писем в самом корне нет.
   static String buildSearchItems({required String query, String? folderId, int maxResults = 50,
-      String? sharedMailbox, List<String>? folderIds}) {
+      String? sharedMailbox, List<String>? folderIds, int offset = 0}) {
     final folderRef = folderId != null
         ? folderIdFor(folderId, sharedMailbox: sharedMailbox)
         : (folderIds != null && folderIds.isNotEmpty)
@@ -464,7 +464,7 @@ $mailboxes
       <t:FieldURI FieldURI="item:Flag"/>
     </t:AdditionalProperties>
   </m:ItemShape>
-  <m:IndexedPageItemView MaxEntriesReturned="$maxResults" Offset="0" BasePoint="Beginning"/>
+  <m:IndexedPageItemView MaxEntriesReturned="$maxResults" Offset="$offset" BasePoint="Beginning"/>
   <m:SortOrder>
     <t:FieldOrder Order="Descending">
       <t:FieldURI FieldURI="item:DateTimeReceived"/>

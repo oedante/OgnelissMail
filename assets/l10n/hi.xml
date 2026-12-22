@@ -4625,4 +4625,12 @@
     <string name="pinWidgetTitles">विजेट में शीर्षक</string>
     <string name="pinWidgetTitlesDesc">होम स्क्रीन पर बिना PIN के ईमेल के विषय, मीटिंग के नाम और नोट दिखाएँ</string>
     <string name="secureStorageLost">अपडेट के बाद ऐप सहेजे गए पासवर्ड नहीं पढ़ सका। अपने मेलबॉक्स में फिर से साइन इन करें — मेल सर्वर से डाउनलोड हो जाएगा।</string>
+    <string name="storageOnDevice">इस डिवाइस पर</string>
+    <string name="storageOnDeviceNote">डेटाबेस: सभी मेलबॉक्स के ईमेल (टेक्स्ट और हेडर), उनका खोज इंडेक्स, कैलेंडर, संपर्क और कार्य। अटैचमेंट और तस्वीरें नीचे के कैश में हैं, जो अपने आप साफ़ होता है।</string>
+    <string name="storageReclaimable">ऑप्टिमाइज़ करने से खाली होगा: {size}</string>
+    <string name="storageMailbox">मेलबॉक्स</string>
+    <string name="quotaOfLimit">{limit} में से {used}</string>
+    <string name="quotaHintGoogle">Google खाते का स्टोरेज Gmail, Google Drive और Google Photos में साझा है। किसने जगह ली है: Google One → स्टोरेज। मेल के लिए जगह खाली करने हेतु नीचे बड़े और पुराने संदेश हटाएँ, फिर ट्रैश खाली करें।</string>
+    <string name="quotaHintICloud">iCloud मेल, iCloud Drive और Photos के साथ iCloud स्टोरेज साझा करता है। किसने जगह ली है: iPhone पर सेटिंग्स → आपका नाम → iCloud। मेल के लिए जगह खाली करने हेतु नीचे बड़े और पुराने संदेश हटाएँ, फिर «हटाए गए» खाली करें।</string>
+    <string name="quotaHintMail">सर्वर पर मेलबॉक्स की जगह: सभी फ़ोल्डरों के संदेश अटैचमेंट सहित, «हटाए गए» और स्पैम भी। इसे खाली करने के लिए नीचे बड़े और पुराने संदेश हटाएँ और «हटाए गए» खाली करें।</string>
 </resources>

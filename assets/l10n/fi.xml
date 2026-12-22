@@ -4626,4 +4626,12 @@
     <string name="pinWidgetTitles">Otsikot widgeteissä</string>
     <string name="pinWidgetTitlesDesc">Näytä viestien aiheet, kokousten otsikot ja muistiinpanot aloitusnäytöllä ilman PIN-koodia</string>
     <string name="secureStorageLost">Päivityksen jälkeen sovellus ei pystynyt lukemaan tallennettuja salasanoja. Kirjaudu postilaatikoihin uudelleen – viestit ladataan palvelimilta.</string>
+    <string name="storageOnDevice">Tällä laitteella</string>
+    <string name="storageOnDeviceNote">Tietokanta: kaikkien postilaatikoiden viestit (teksti ja otsakkeet), hakuhakemisto, kalenteri, yhteystiedot ja tehtävät. Liitteet ja kuvat ovat alla olevassa välimuistissa, joka tyhjenee itsestään.</string>
+    <string name="storageReclaimable">Optimointi vapauttaa: {size}</string>
+    <string name="storageMailbox">Postilaatikko</string>
+    <string name="quotaOfLimit">{used} / {limit}</string>
+    <string name="quotaHintGoogle">Google-tilin tallennustila on yhteinen Gmailille, Google Drivelle ja Google Kuville. Mikä vie tilaa: Google One → Tallennustila. Vapauta tilaa postille poistamalla alla suuret ja vanhat viestit ja tyhjentämällä roskakori.</string>
+    <string name="quotaHintICloud">iCloud Mail jakaa iCloud-tallennustilan iCloud Driven ja Kuvien kanssa. Mikä vie tilaa: iPhonessa Asetukset → oma nimesi → iCloud. Vapauta tilaa postille poistamalla alla suuret ja vanhat viestit ja tyhjentämällä ”Poistetut”.</string>
+    <string name="quotaHintMail">Postilaatikon tila palvelimella: kaikkien kansioiden viestit liitteineen, myös ”Poistetut” ja roskaposti. Vapauta sitä poistamalla alla suuret ja vanhat viestit ja tyhjentämällä ”Poistetut”.</string>
 </resources>

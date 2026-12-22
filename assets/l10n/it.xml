@@ -4626,4 +4626,12 @@
     <string name="pinWidgetTitles">Titoli nei widget</string>
     <string name="pinWidgetTitlesDesc">Mostra oggetti, titoli delle riunioni e note nella schermata Home senza PIN</string>
     <string name="secureStorageLost">Dopo l\'aggiornamento l\'app non è riuscita a leggere le password salvate. Accedi di nuovo alle tue caselle di posta: i messaggi verranno scaricati dai server.</string>
+    <string name="storageOnDevice">Su questo dispositivo</string>
+    <string name="storageOnDeviceNote">Database: la posta di tutte le caselle (testo e intestazioni), il suo indice di ricerca, calendario, contatti e attività. Allegati e immagini sono nella cache qui sotto, che si svuota da sola.</string>
+    <string name="storageReclaimable">L’ottimizzazione libererà: {size}</string>
+    <string name="storageMailbox">Casella</string>
+    <string name="quotaOfLimit">{used} di {limit}</string>
+    <string name="quotaHintGoogle">Lo spazio dell’account Google è condiviso da Gmail, Google Drive e Google Foto. Cosa lo occupa: Google One → Spazio di archiviazione. Per liberare spazio nella posta, elimina i messaggi pesanti e vecchi qui sotto, poi svuota il cestino.</string>
+    <string name="quotaHintICloud">La posta di iCloud condivide lo spazio iCloud con iCloud Drive e Foto. Cosa lo occupa: sull’iPhone, Impostazioni → il tuo nome → iCloud. Per liberare spazio nella posta, elimina i messaggi pesanti e vecchi qui sotto, poi svuota «Eliminati».</string>
+    <string name="quotaHintMail">Spazio della casella sul server: messaggi di tutte le cartelle con allegati, inclusi «Eliminati» e lo spam. Per liberarlo, elimina i messaggi pesanti e vecchi qui sotto e svuota «Eliminati».</string>
 </resources>

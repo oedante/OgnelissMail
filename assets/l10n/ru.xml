@@ -4680,4 +4680,12 @@
     <string name="pinWidgetTitles">Названия в виджетах</string>
     <string name="pinWidgetTitlesDesc">Темы писем, названия встреч и заметки видны на рабочем столе без PIN-кода</string>
     <string name="secureStorageLost">После обновления приложение не смогло прочитать сохранённые пароли. Войдите в ящики заново — письма загрузятся с серверов.</string>
+    <string name="storageOnDevice">На этом устройстве</string>
+    <string name="storageOnDeviceNote">База — письма всех ящиков (тексты и заголовки), поиск по ним, календарь, контакты и задачи. Вложения и картинки — в кэше ниже, он очищается сам.</string>
+    <string name="storageReclaimable">Освободится при оптимизации: {size}</string>
+    <string name="storageMailbox">Ящик</string>
+    <string name="quotaOfLimit">{used} из {limit}</string>
+    <string name="quotaHintGoogle">Место аккаунта Google общее: Gmail, Google Диск и Google Фото. Что сколько занимает — в Google One → «Хранилище». Место в почте освобождают тяжёлые и старые письма ниже — после очистки «Корзины».</string>
+    <string name="quotaHintICloud">Почта iCloud занимает общее место iCloud вместе с iCloud Drive и Фото. Что сколько занимает — на iPhone: «Настройки» → ваше имя → iCloud. Место в почте освобождают тяжёлые и старые письма ниже — после очистки «Удалённых».</string>
+    <string name="quotaHintMail">Место ящика на сервере: письма всех папок с вложениями, в том числе «Удалённые» и «Спам». Освободить — удалить тяжёлые и старые письма ниже и очистить «Удалённые».</string>
 </resources>

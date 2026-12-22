@@ -4626,4 +4626,12 @@
     <string name="pinWidgetTitles">Títulos en widgets</string>
     <string name="pinWidgetTitlesDesc">Mostrar asuntos, títulos de reuniones y notas en la pantalla de inicio sin el PIN</string>
     <string name="secureStorageLost">Tras la actualización, la aplicación no pudo leer las contraseñas guardadas. Vuelve a iniciar sesión en tus buzones: el correo se descargará de los servidores.</string>
+    <string name="storageOnDevice">En este dispositivo</string>
+    <string name="storageOnDeviceNote">Base de datos: el correo de todos los buzones (texto y encabezados), su índice de búsqueda, el calendario, los contactos y las tareas. Los adjuntos y las imágenes están en la caché de abajo, que se vacía sola.</string>
+    <string name="storageReclaimable">Al optimizar se liberarán: {size}</string>
+    <string name="storageMailbox">Buzón</string>
+    <string name="quotaOfLimit">{used} de {limit}</string>
+    <string name="quotaHintGoogle">El almacenamiento de la cuenta de Google lo comparten Gmail, Google Drive y Google Fotos. Qué lo ocupa: Google One → Almacenamiento. Para liberar espacio de correo, elimina los mensajes pesados y antiguos de abajo y vacía la papelera.</string>
+    <string name="quotaHintICloud">iCloud Mail comparte el almacenamiento de iCloud con iCloud Drive y Fotos. Qué lo ocupa: en el iPhone, Ajustes → tu nombre → iCloud. Para liberar espacio de correo, elimina los mensajes pesados y antiguos de abajo y vacía «Eliminados».</string>
+    <string name="quotaHintMail">Espacio del buzón en el servidor: mensajes de todas las carpetas con adjuntos, incluidos «Eliminados» y el spam. Para liberarlo, elimina los mensajes pesados y antiguos de abajo y vacía «Eliminados».</string>
 </resources>

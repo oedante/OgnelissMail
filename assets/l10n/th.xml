@@ -4599,4 +4599,12 @@
     <string name="pinWidgetTitles">ชื่อในวิดเจ็ต</string>
     <string name="pinWidgetTitlesDesc">แสดงหัวเรื่องข้อความ ชื่อการประชุม และโน้ตบนหน้าจอหลักโดยไม่ต้องใส่ PIN</string>
     <string name="secureStorageLost">หลังการอัปเดต แอปอ่านรหัสผ่านที่บันทึกไว้ไม่ได้ โปรดลงชื่อเข้าใช้กล่องจดหมายอีกครั้ง — อีเมลจะดาวน์โหลดจากเซิร์ฟเวอร์</string>
+    <string name="storageOnDevice">บนอุปกรณ์นี้</string>
+    <string name="storageOnDeviceNote">ฐานข้อมูล: อีเมลของทุกกล่องจดหมาย (ข้อความและส่วนหัว) ดัชนีการค้นหา ปฏิทิน รายชื่อติดต่อ และงาน ไฟล์แนบและรูปภาพอยู่ในแคชด้านล่าง ซึ่งล้างเองโดยอัตโนมัติ</string>
+    <string name="storageReclaimable">การปรับให้เหมาะสมจะคืนพื้นที่: {size}</string>
+    <string name="storageMailbox">กล่องจดหมาย</string>
+    <string name="quotaOfLimit">{used} จาก {limit}</string>
+    <string name="quotaHintGoogle">พื้นที่ของบัญชี Google ใช้ร่วมกันระหว่าง Gmail, Google ไดรฟ์ และ Google Photos ดูว่าอะไรใช้พื้นที่ได้ที่ Google One → พื้นที่เก็บข้อมูล หากต้องการเพิ่มพื้นที่อีเมล ให้ลบข้อความขนาดใหญ่และข้อความเก่าด้านล่าง แล้วล้างถังขยะ</string>
+    <string name="quotaHintICloud">เมล iCloud ใช้พื้นที่ iCloud ร่วมกับ iCloud Drive และรูปภาพ ดูว่าอะไรใช้พื้นที่ได้บน iPhone: การตั้งค่า → ชื่อของคุณ → iCloud หากต้องการเพิ่มพื้นที่อีเมล ให้ลบข้อความขนาดใหญ่และข้อความเก่าด้านล่าง แล้วล้าง “ลบแล้ว”</string>
+    <string name="quotaHintMail">พื้นที่ของกล่องจดหมายบนเซิร์ฟเวอร์: ข้อความในทุกโฟลเดอร์พร้อมไฟล์แนบ รวมถึง “ลบแล้ว” และสแปม หากต้องการเพิ่มพื้นที่ ให้ลบข้อความขนาดใหญ่และข้อความเก่าด้านล่าง แล้วล้าง “ลบแล้ว”</string>
 </resources>

@@ -4599,4 +4599,12 @@
     <string name="pinWidgetTitles">Judul di widget</string>
     <string name="pinWidgetTitlesDesc">Tampilkan subjek email, judul rapat, dan catatan di layar utama tanpa PIN</string>
     <string name="secureStorageLost">Setelah pembaruan, aplikasi tidak dapat membaca kata sandi yang tersimpan. Masuk kembali ke kotak surat Anda — email akan diunduh dari server.</string>
+    <string name="storageOnDevice">Di perangkat ini</string>
+    <string name="storageOnDeviceNote">Database: email semua kotak surat (teks dan header), indeks pencariannya, kalender, kontak, dan tugas. Lampiran dan gambar ada di cache di bawah, yang dibersihkan otomatis.</string>
+    <string name="storageReclaimable">Optimasi akan mengosongkan: {size}</string>
+    <string name="storageMailbox">Kotak surat</string>
+    <string name="quotaOfLimit">{used} dari {limit}</string>
+    <string name="quotaHintGoogle">Penyimpanan akun Google dipakai bersama oleh Gmail, Google Drive, dan Google Foto. Apa yang memakainya: Google One → Penyimpanan. Untuk mengosongkan ruang email, hapus pesan besar dan lama di bawah, lalu kosongkan sampah.</string>
+    <string name="quotaHintICloud">Mail iCloud berbagi penyimpanan iCloud dengan iCloud Drive dan Foto. Apa yang memakainya: di iPhone, Pengaturan → nama Anda → iCloud. Untuk mengosongkan ruang email, hapus pesan besar dan lama di bawah, lalu kosongkan “Dihapus”.</string>
+    <string name="quotaHintMail">Ruang kotak surat di server: pesan di semua folder beserta lampiran, termasuk “Dihapus” dan spam. Untuk mengosongkannya, hapus pesan besar dan lama di bawah dan kosongkan “Dihapus”.</string>
 </resources>

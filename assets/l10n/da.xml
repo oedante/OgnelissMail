@@ -4626,4 +4626,12 @@
     <string name="pinWidgetTitles">Titler i widgets</string>
     <string name="pinWidgetTitlesDesc">Vis mailemner, mødetitler og noter på hjemmeskærmen uden PIN</string>
     <string name="secureStorageLost">Efter opdateringen kunne appen ikke læse de gemte adgangskoder. Log ind på dine postkasser igen — mailene hentes fra serverne.</string>
+    <string name="storageOnDevice">På denne enhed</string>
+    <string name="storageOnDeviceNote">Database: mail fra alle postkasser (tekst og overskrifter), søgeindeks, kalender, kontakter og opgaver. Vedhæftede filer og billeder ligger i cachen nedenfor, som rydder op selv.</string>
+    <string name="storageReclaimable">Optimering frigør: {size}</string>
+    <string name="storageMailbox">Postkasse</string>
+    <string name="quotaOfLimit">{used} af {limit}</string>
+    <string name="quotaHintGoogle">Google-kontoens lagerplads deles af Gmail, Google Drev og Google Fotos. Hvad der fylder: Google One → Lagerplads. Frigør plads til mail ved at slette store og gamle beskeder nedenfor og tømme papirkurven.</string>
+    <string name="quotaHintICloud">iCloud Mail deler iCloud-lagerpladsen med iCloud Drive og Fotos. Hvad der fylder: på iPhone, Indstillinger → dit navn → iCloud. Frigør plads til mail ved at slette store og gamle beskeder nedenfor og tømme »Slettet«.</string>
+    <string name="quotaHintMail">Postkassens plads på serveren: beskeder i alle mapper med vedhæftede filer, også »Slettet« og spam. Frigør den ved at slette store og gamle beskeder nedenfor og tømme »Slettet«.</string>
 </resources>

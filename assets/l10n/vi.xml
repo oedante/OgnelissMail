@@ -4599,4 +4599,12 @@
     <string name="pinWidgetTitles">Tiêu đề trong tiện ích</string>
     <string name="pinWidgetTitlesDesc">Hiện chủ đề thư, tên cuộc họp và ghi chú trên màn hình chính mà không cần PIN</string>
     <string name="secureStorageLost">Sau khi cập nhật, ứng dụng không đọc được mật khẩu đã lưu. Hãy đăng nhập lại vào các hộp thư — thư sẽ được tải về từ máy chủ.</string>
+    <string name="storageOnDevice">Trên thiết bị này</string>
+    <string name="storageOnDeviceNote">Cơ sở dữ liệu: thư của tất cả hộp thư (nội dung và tiêu đề), chỉ mục tìm kiếm, lịch, danh bạ và việc cần làm. Tệp đính kèm và hình ảnh nằm trong bộ nhớ đệm bên dưới, tự dọn dẹp.</string>
+    <string name="storageReclaimable">Tối ưu hóa sẽ giải phóng: {size}</string>
+    <string name="storageMailbox">Hộp thư</string>
+    <string name="quotaOfLimit">{used} / {limit}</string>
+    <string name="quotaHintGoogle">Dung lượng tài khoản Google được dùng chung cho Gmail, Google Drive và Google Photos. Xem thứ gì chiếm dung lượng: Google One → Bộ nhớ. Để giải phóng chỗ cho thư, hãy xóa thư lớn và thư cũ bên dưới, rồi dọn sạch thùng rác.</string>
+    <string name="quotaHintICloud">Thư iCloud dùng chung dung lượng iCloud với iCloud Drive và Ảnh. Xem thứ gì chiếm dung lượng trên iPhone: Cài đặt → tên của bạn → iCloud. Để giải phóng chỗ cho thư, hãy xóa thư lớn và thư cũ bên dưới, rồi dọn sạch “Đã xóa”.</string>
+    <string name="quotaHintMail">Dung lượng hộp thư trên máy chủ: thư trong mọi thư mục kèm tệp đính kèm, gồm cả “Đã xóa” và thư rác. Để giải phóng, hãy xóa thư lớn và thư cũ bên dưới và dọn sạch “Đã xóa”.</string>
 </resources>

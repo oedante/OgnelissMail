@@ -1387,6 +1387,118 @@ class AppDatabase extends _$AppDatabase {
     return searchEmails(accountId: accountId, query: query, limit: limit, oldestFirst: oldestFirst ?? false);
   }
 
+  /// Порция поиска на устройстве (22.12.2026, просьба владельца: «снять
+  /// ограничения и догружать при прокрутке» — раньше 100 самых новых
+  /// совпадений, а по частому отправителю письма старше года не показывались
+  /// никогда). Строки — без текстов писем, по дате. [offset] — сколько строк
+  /// уже просмотрено ([scanned] прошлых порций); [scanned] меньше [limit] —
+  /// дальше ничего. С отправителем или получателями ([scoped]) строки ещё
+  /// проверяются точно — в порции может быть меньше [scanned]. [lastAt] —
+  /// дата последней просмотренной строки (граница порции).
+  Future<({List<Email> rows, int scanned, DateTime? lastAt})> searchPage({
+    required String accountId,
+    required String query,
+    MailSearchQuery? scoped,
+    required int offset,
+    required int limit,
+    bool oldestFirst = false,
+  }) async {
+    final dir = oldestFirst ? OrderingMode.asc : OrderingMode.desc;
+    final text = scoped != null ? scoped.text : query.trim();
+    List<Email> raw;
+    var scanned = 0;
+    if (text.isNotEmpty) {
+      List<String>? ids;
+      try {
+        final ftsQuery = text
+            .split(RegExp(r'\s+'))
+            .where((w) => w.isNotEmpty)
+            .map((w) => '${w.replaceAll('"', '')}*')
+            .join(' ');
+        final idRows = await customSelect(
+          '''SELECT f.email_id AS eid FROM emails_fts f
+             JOIN emails e ON e.id = f.email_id AND e.account_id = f.account_id
+             WHERE f.emails_fts MATCH ? AND f.account_id = ?
+             ORDER BY e.received_at ${oldestFirst ? 'ASC' : 'DESC'}, e.id ${oldestFirst ? 'ASC' : 'DESC'}
+             LIMIT ? OFFSET ?''',
+          variables: [
+            Variable.withString(ftsQuery),
+            Variable.withString(accountId),
+            Variable.withInt(limit),
+            Variable.withInt(offset),
+          ],
+          readsFrom: {emails},
+        ).get();
+        ids = [for (final r in idRows) r.data['eid'] as String];
+      } catch (_) {
+        ids = null; // FTS недоступен или запрос не разобран — LIKE ниже
+      }
+      if (ids != null) {
+        scanned = ids.length;
+        final byId = ids.isEmpty
+            ? const <String, Email>{}
+            : {
+                for (final e in await emailsLight((e) => e.id.isIn(ids!) & e.accountId.equals(accountId)).get()) e.id: e,
+              };
+        raw = [for (final id in ids) ?byId[id]];
+      } else {
+        final q = text;
+        final variants = <String>{
+          q,
+          q.toLowerCase(),
+          q.toUpperCase(),
+          q[0].toUpperCase() + q.substring(1).toLowerCase(),
+        }.map((v) => '%$v%').toList();
+        raw = await emailsLight(
+          (e) {
+            Expression<bool> any(GeneratedColumn<String> c) =>
+                variants.map((p) => c.like(p)).reduce((a, b) => a | b);
+            return e.accountId.equals(accountId) &
+                (any(e.subject) | any(e.fromName) | any(e.fromEmail) | any(e.bodyPreview));
+          },
+          orderBy: (e) => [OrderingTerm(expression: e.receivedAt, mode: dir), OrderingTerm(expression: e.id, mode: dir)],
+          limit: limit,
+          offset: offset,
+        ).get();
+        scanned = raw.length;
+      }
+    } else if (scoped != null && scoped.scoped) {
+      Expression<bool> any(GeneratedColumn<String> c, String w) => {
+            w,
+            w.toLowerCase(),
+            w.toUpperCase(),
+            w[0].toUpperCase() + w.substring(1).toLowerCase(),
+          }.map((v) => c.like('%${v.replaceAll('%', '').replaceAll('_', '')}%')).reduce((a, b) => a | b);
+      raw = await emailsLight(
+        (e) {
+          Expression<bool> cond = e.accountId.equals(accountId);
+          for (final w in scoped.from) {
+            cond = cond & (any(e.fromEmail, w) | any(e.fromName, w));
+          }
+          for (final w in scoped.to) {
+            cond = cond & (any(e.toRecipients, w) | any(e.ccJson, w));
+          }
+          return cond;
+        },
+        orderBy: (e) => [OrderingTerm(expression: e.receivedAt, mode: dir), OrderingTerm(expression: e.id, mode: dir)],
+        limit: limit,
+        offset: offset,
+      ).get();
+      scanned = raw.length;
+    } else {
+      return (rows: const <Email>[], scanned: 0, lastAt: null);
+    }
+    final lastAt = raw.isEmpty ? null : raw.last.receivedAt;
+    if (scoped == null || !scoped.scoped) return (rows: raw, scanned: scanned, lastAt: lastAt);
+    final out = [
+      for (final r in raw)
+        if (scoped.fromMatches(r.fromEmail, r.fromName) &&
+            (scoped.to.isEmpty || scoped.toMatches(MailSearchQuery.recipientsFromJson([r.toRecipients, r.ccJson]))))
+          r,
+    ];
+    return (rows: out, scanned: scanned, lastAt: lastAt);
+  }
+
   /// Найденные письма [ids], у которых совпадение — только в тексте вложений
   /// (тема, отправитель и текст письма запросу не отвечают): id → фрагмент
   /// текста вложения вокруг найденного (1.12.x, поиск по тексту вложений,

@@ -1780,7 +1780,9 @@ class EasEngine implements MailEngine {
 
   /// Серверный поиск писем по свободному тексту во всём ящике.
   /// Возвращает найденные письма (ServerId + основные поля из Properties).
-  Future<List<EasSearchHit>> searchMailbox(String query, {int limit = 25}) async {
+  /// [offset] — следующие порции того же поиска (Range, 22.12.2026): сервер
+  /// строит результаты заново только для первой (RebuildResults).
+  Future<List<EasSearchHit>> searchMailbox(String query, {int limit = 25, int offset = 0}) async {
     final cfg = _cfg;
     if (cfg == null || query.trim().isEmpty) return const [];
     final root = WbxmlElement(name: 'Search', namespace: 'Search');
@@ -1791,9 +1793,9 @@ class EasEngine implements MailEngine {
     and.addChild('Class', namespace: 'AirSync', text: 'Email');
     and.addChild('FreeText', namespace: 'Search', text: query);
     final opts = store.addChild('Options', namespace: 'Search');
-    opts.addChild('Range', namespace: 'Search', text: '0-${limit - 1}');
+    opts.addChild('Range', namespace: 'Search', text: '$offset-${offset + limit - 1}');
     opts.addChild('DeepTraversal', namespace: 'Search');
-    opts.addChild('RebuildResults', namespace: 'Search');
+    if (offset == 0) opts.addChild('RebuildResults', namespace: 'Search');
 
     final resp = await _easCommand(cfg, 'Search',
         WbxmlDocument(root: root), policyKeyHeader: _policyKey ?? '0');

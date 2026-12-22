@@ -1,0 +1,260 @@
+// Поиск без пределов (22.12.2026, просьба владельца: «снять эти ограничения и
+// догружать при прокрутке или по мере нахождения. Иначе получается, что
+// старые письма вообще никогда не покажутся пользователю»).
+//
+// Раньше поиск показывал 100 самых новых совпадений на телефоне (по 50 на
+// ящик в «Моих аккаунтах») и 50 с сервера. Теперь найденное догружается
+// порциями при прокрутке. Проверяется: все совпадения по порядку и без
+// повторов; лента не перескакивает — каждый показ продолжает предыдущий
+// (письма двух ящиков и с сервера); «Сначала старые»; отбор по отправителю;
+// порции поиска в базе.
+
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ogneliss/core/security/secure_storage_service.dart';
+import 'package:ogneliss/data/database/app_database.dart';
+import 'package:ogneliss/data/models/account_model.dart';
+import 'package:ogneliss/data/models/email_model.dart';
+import 'package:ogneliss/data/models/folder_model.dart' show FolderType;
+import 'package:ogneliss/features/mail/providers/mail_providers.dart';
+import 'package:ogneliss/services/mail/engine/mail_engine_service.dart';
+import 'package:ogneliss/services/mail/mail_search_query.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Сервер без сети: найденное — порциями из списка, считает запросы.
+class _Engine extends MailEngineService {
+  _Engine(SharedPreferences prefs) : super(SecureStorageService(), prefs);
+
+  final hits = <String, List<EmailModel>>{};
+  final asked = <({String account, int offset})>[];
+
+  @override
+  Future<({List<EmailModel> emails, bool more, int next})> serverSearchPage(AccountModel account, String query,
+      {int limit = 50, int offset = 0, MailSearchQuery? scoped}) async {
+    asked.add((account: account.id, offset: offset));
+    final all = hits[account.id] ?? const <EmailModel>[];
+    final end = offset + limit > all.length ? all.length : offset + limit;
+    final page = offset >= all.length ? const <EmailModel>[] : all.sublist(offset, end);
+    return (emails: page, more: end < all.length, next: end);
+  }
+}
+
+void main() {
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  late AppDatabase db;
+  late ProviderContainer c;
+  late _Engine engine;
+  late StateNotifierProvider<EmailsNotifier, EmailListState> provider;
+  final base = DateTime(2026, 12, 22, 12);
+  // Все показанные ленты поиска — по порядку.
+  late List<List<String>> shown;
+
+  AccountModel acc(String id) => AccountModel(
+      id: id, type: AccountType.imap, email: '$id@example.com', displayName: id, username: id, createdAt: DateTime(2026));
+
+  EmailsCompanion email(String account, String id, int minutesAgo, {String subject = 'Отчёт', String from = 'boss@example.com'}) =>
+      EmailsCompanion.insert(
+        id: id,
+        accountId: account,
+        folderId: 'in-$account',
+        fromEmail: from,
+        toRecipients: '[]',
+        subject: '$subject $id',
+        conversationId: Value('c-$id'),
+        receivedAt: base.subtract(Duration(minutes: minutesAgo)),
+      );
+
+  Future<void> wait(int ms) => Future<void>.delayed(Duration(milliseconds: ms));
+
+  EmailListState st() => c.read(provider);
+  List<String> ids() => [for (final e in st().emails) e.id];
+
+  Future<void> until(bool Function() ok, {int ms = 8000}) async {
+    for (var t = 0; t < ms && !ok(); t += 20) {
+      await wait(20);
+    }
+  }
+
+  /// Листать найденное до конца.
+  Future<void> scrollAll() async {
+    final n = c.read(provider.notifier);
+    for (var i = 0; i < 200; i++) {
+      await until(() => !st().isLoadingMore && !st().isLoading);
+      if (!st().hasMore) return;
+      final before = st().emails.length;
+      await n.loadNextPage();
+      await until(() => st().emails.length > before || !st().hasMore);
+    }
+  }
+
+  Future<void> open(List<String> accounts, List<EmailsCompanion> rows, {MailSort sort = MailSort.dateNewest}) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    engine = _Engine(prefs);
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    for (final a in accounts) {
+      await db.into(db.accounts).insert(AccountsCompanion.insert(
+          id: a, type: AccountType.imap.index, email: '$a@example.com', displayName: a, username: a, createdAt: DateTime(2026)));
+      await db.into(db.folders).insert(
+          FoldersCompanion.insert(id: 'in-$a', accountId: a, displayName: 'Входящие', type: Value(FolderType.inbox.index)));
+    }
+    await db.batch((b) => b.insertAll(db.emails, rows));
+    await db.rebuildFts();
+    final all = [for (final a in accounts) acc(a)];
+    provider = StateNotifierProvider<EmailsNotifier, EmailListState>((ref) => EmailsNotifier(
+          ref: ref,
+          db: db,
+          account: all.length == 1 ? all.first : null,
+          accounts: all,
+          folderId: all.length == 1 ? 'in-${all.first.id}' : null,
+          isUnified: false,
+          allAccountsMode: all.length > 1,
+          groupByConversation: false,
+          sortBy: sort,
+        ));
+    c = ProviderContainer(overrides: [mailEngineServiceProvider.overrideWithValue(engine)]);
+    shown = [];
+    final sub = c.listen(provider, (_, s) {
+      if (!s.isLoading) shown.add([for (final e in s.emails) e.id]);
+    });
+    await until(() => !st().isLoading);
+    addTearDown(() async {
+      sub.close();
+      c.dispose();
+      await db.close();
+    });
+  }
+
+  Future<void> search(String q) async {
+    shown.clear();
+    await c.read(provider.notifier).search(q);
+    await until(() => !st().isLoading);
+  }
+
+  /// Каждый показ продолжает предыдущий: строки не перескакивают, новые —
+  /// только ниже показанных.
+  void expectNoJumps(List<String> expected) {
+    for (final s in shown) {
+      expect(s, expected.sublist(0, s.length), reason: 'показ ${s.length} строк — не начало итоговой ленты');
+    }
+  }
+
+  void expectAll(List<String> expected) {
+    final got = ids();
+    expect(got.toSet(), hasLength(got.length), reason: 'повторы в ленте');
+    expect(got, expected);
+    expect(st().hasMore, isFalse);
+  }
+
+  test('больше 100 совпадений — догружаются при прокрутке, по порядку', () async {
+    await open(['a'], [
+      for (var i = 0; i < 450; i++) email('a', 'r$i', 2 * i),
+      for (var i = 0; i < 100; i++) email('a', 'x$i', 2 * i + 1, subject: 'Счёт'),
+    ]);
+    await search('отчёт');
+    expect(st().emails, hasLength(200), reason: 'первая порция на телефоне');
+    expect(st().hasMore, isTrue, reason: 'раньше здесь было 100 писем и конец');
+    await scrollAll();
+    final expected = [for (var i = 0; i < 450; i++) 'r$i'];
+    expectAll(expected);
+    expectNoJumps(expected);
+    // Сервер спрошен (там ничего) — один раз.
+    expect(engine.asked, [(account: 'a', offset: 0)]);
+  });
+
+  test('«Мои аккаунты»: письма двух ящиков — вперемешку по дате, без перескоков', () async {
+    await open(['a', 'b'], [
+      for (var i = 0; i < 300; i++) email('a', 'a$i', 2 * i),
+      for (var i = 0; i < 300; i++) email('b', 'b$i', 2 * i + 1),
+    ]);
+    await search('отчёт');
+    expect(st().hasMore, isTrue);
+    expect(st().emails.length, greaterThan(100), reason: 'раньше — по 50 с ящика');
+    await scrollAll();
+    final expected = [for (var i = 0; i < 300; i++) ...['a$i', 'b$i']];
+    expectAll(expected);
+    expectNoJumps(expected);
+  });
+
+  test('найденное на сервере — порциями при прокрутке, без копий найденного на телефоне', () async {
+    await open(['a'], [for (var i = 0; i < 30; i++) email('a', 'r$i', i)]);
+    EmailModel hit(String id, int minutesAgo) => EmailModel(
+          id: id,
+          accountId: 'a',
+          folderId: 'in-a',
+          from: const EmailAddress(email: 'boss@example.com'),
+          to: const [],
+          subject: 'Отчёт $id',
+          receivedAt: base.subtract(Duration(minutes: minutesAgo)),
+        );
+    engine.hits['a'] = [
+      // Те же письма, что на телефоне, и ещё 120 более старых.
+      for (var i = 0; i < 30; i++) hit('r$i', i),
+      for (var i = 0; i < 120; i++) hit('s$i', 1000 + i),
+    ];
+    await search('отчёт');
+    await until(() => engine.asked.isNotEmpty && !st().isLoadingMore);
+    expect(st().hasMore, isTrue, reason: 'на сервере есть ещё');
+    await scrollAll();
+    final expected = [for (var i = 0; i < 30; i++) 'r$i', for (var i = 0; i < 120; i++) 's$i'];
+    expectAll(expected);
+    expectNoJumps(expected);
+    expect([for (final a in engine.asked) a.offset], [0, 50, 100]);
+    // Найденное на сервере — в базе (письмо открывается из неё).
+    expect(await (db.select(db.emails)..where((e) => e.id.equals('s119'))).getSingleOrNull(), isNotNull);
+  });
+
+  test('«Сначала старые» — с самого старого, догрузка дальше по дате', () async {
+    await open(['a'], [for (var i = 0; i < 260; i++) email('a', 'r$i', i)], sort: MailSort.dateOldest);
+    await search('отчёт');
+    expect(st().emails.first.id, 'r259');
+    await scrollAll();
+    final expected = [for (var i = 259; i >= 0; i--) 'r$i'];
+    expectAll(expected);
+    expectNoJumps(expected);
+  });
+
+  test('отбор по отправителю: все письма отправителя, не только 100 новых', () async {
+    await open(['a'], [
+      for (var i = 0; i < 300; i++) email('a', 'r$i', 2 * i, subject: 'Новости', from: 'news@example.com'),
+      for (var i = 0; i < 300; i++) email('a', 'o$i', 2 * i + 1, subject: 'Новости', from: 'other@example.com'),
+    ]);
+    await search('from:news@example.com');
+    await scrollAll();
+    final expected = [for (var i = 0; i < 300; i++) 'r$i'];
+    expectAll(expected);
+    expectNoJumps(expected);
+  });
+
+  test('порции поиска в базе: смещение, граница, конец', () async {
+    await open(['a'], [
+      for (var i = 0; i < 450; i++) email('a', 'r$i', i),
+      for (var i = 0; i < 50; i++) email('a', 'o$i', i, subject: 'Счёт', from: 'other@example.com'),
+    ]);
+    final got = <String>[];
+    var offset = 0;
+    final pages = <int>[];
+    while (true) {
+      final p = await db.searchPage(accountId: 'a', query: 'отчёт', offset: offset, limit: 200);
+      got.addAll([for (final r in p.rows) r.id]);
+      pages.add(p.scanned);
+      if (p.rows.isNotEmpty) expect(p.lastAt, p.rows.last.receivedAt);
+      offset += p.scanned;
+      if (p.scanned < 200) break;
+    }
+    expect(pages, [200, 200, 50]);
+    expect(got, [for (var i = 0; i < 450; i++) 'r$i']);
+    // Строки ленты — без текстов писем.
+    final p = await db.searchPage(accountId: 'a', query: 'отчёт', offset: 0, limit: 1);
+    expect(p.rows.single.bodyHtml, isNull);
+    // С отправителем: в порции только его письма, просмотрено — сколько строк.
+    final s = await db.searchPage(
+        accountId: 'a', query: '', scoped: MailSearchQuery.parse('from:other'), offset: 0, limit: 200);
+    expect(s.rows, hasLength(50));
+    expect(s.scanned, 50);
+  });
+}

@@ -1832,8 +1832,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       // время последнего письма, и прокрутить его из-под кнопки было нельзя.
       // Под островом — не меньше его высоты (13.12.2026).
       padding: EdgeInsets.only(bottom: AppBottomBar.scrollEnd(context, 96)),
-      // +1 для индикатора подгрузки снизу
-      itemCount: grouped.length + (emailState.hasMore ? 1 : 0),
+      // +1 для индикатора подгрузки снизу (или строки «дальше — поиском»)
+      itemCount: grouped.length + (emailState.hasMore || emailState.limitReached ? 1 : 0),
       itemBuilder: (context, index) => _RowMark(index: index, marks: _rowMarks, child: _itemAt(context, index)),
     );
     return Stack(children: [
@@ -1908,12 +1908,28 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         final grouped = _cachedGrouped ?? const [];
         // Индикатор подгрузки
         if (index == grouped.length) {
-          return emailState.isLoadingMore
-              ? const Padding(
-                  padding: EdgeInsets.all(Space.l),
-                  child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                )
-              : const SizedBox(height: 80);
+          if (emailState.isLoadingMore) {
+            return const Padding(
+              padding: EdgeInsets.all(Space.l),
+              child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+            );
+          }
+          // Лента дошла до мягкого предела (maxListRows) — более старые
+          // письма ищутся поиском.
+          if (emailState.limitReached) {
+            return Padding(
+              padding: const EdgeInsets.all(Space.l),
+              child: Center(
+                child: TextButton.icon(
+                  key: const ValueKey('list_limit_search'),
+                  onPressed: () => setState(() => _isSearching = true),
+                  icon: const Icon(AppIcons.search, size: 18),
+                  label: Text(l10n.tr('listOlderViaSearch'), textAlign: TextAlign.center),
+                ),
+              ),
+            );
+          }
+          return const SizedBox(height: 80);
         }
 
         final item = grouped[index];

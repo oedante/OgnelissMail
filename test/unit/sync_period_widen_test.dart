@@ -12,7 +12,13 @@
 //    последняя порция у прежнего среза, загруженная и не сохранённая, не
 //    теряется;
 //  · IMAP, «весь период»: история, остановленная пределом в 10 000 писем на
-//    папку (до 2.7.22), догружается один раз.
+//    папку (до 2.7.22), догружается один раз;
+//  · IMAP: «дыра» в истории — письма у прежнего среза, потерянные, когда
+//    период расширили ещё на 2.7.22 (22.12.2026, отзыв пользователя на
+//    форуме: «не получается загрузить письма старше одного года во
+//    „Входящих“»), — догружаются сверкой истории папки, один раз на период,
+//    пачками по 200; на сервере с CONDSTORE — полным способом, пока не
+//    догружены.
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
@@ -27,6 +33,7 @@ import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart';
 import 'package:ogneliss/services/mail/imap/imap_service.dart';
+import 'package:ogneliss/services/sync/folder_load.dart';
 import 'package:ogneliss/services/sync/sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -73,8 +80,8 @@ void main() {
         );
 
     /// Ящик: [old] писем позапрошлого года, затем [fresh] свежих.
-    Future<void> serve({required int old, required int fresh}) async {
-      srv = FakeImapServer(caps: _plain, capsAtLogin: true);
+    Future<void> serve({required int old, required int fresh, String caps = _plain}) async {
+      srv = FakeImapServer(caps: caps, capsAtLogin: true);
       final box = srv.box('INBOX');
       for (var i = 1; i <= old; i++) {
         box.add('Старое $i').internalDate = '01-Mar-2024 10:00:00 +0000';
@@ -180,6 +187,93 @@ void main() {
       srv.commands.clear();
       await sync.syncSingleFolder(account(0), folder);
       expect(srv.commands, ['SELECT "INBOX"', 'UID FETCH 1:* (UID FLAGS)']);
+    });
+
+    /// Как после расширения периода на 2.7.22: история загружена до начала
+    /// папки, но писем с UID [from]…[to] на устройстве нет, а отметки о
+    /// сверке истории — тоже нет.
+    Future<void> punchHole(int from, int to) async {
+      await (db.delete(db.emails)..where((e) => e.id.isIn([for (var u = from; u <= to; u++) 'INBOX:$u']))).go();
+      await prefs.remove('imap_gap:a1:INBOX');
+      await prefs.remove('imap_gap_more:a1:INBOX');
+    }
+
+    /// Синхронизация папки и её продолжения (шаги через 2 секунды) — до конца.
+    Future<void> syncAll(SyncService sync) async {
+      await sync.syncSingleFolder(account(0), folder);
+      for (var i = 0; i < 300 && c.read(folderLoadsProvider).isNotEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      expect(c.read(folderLoadsProvider), isEmpty, reason: 'загрузка папки закончилась');
+    }
+
+    /// Папка из [n] писем загружена целиком (первая загрузка — 200 новых,
+    /// остальное — догрузкой истории).
+    Future<SyncService> loaded(int n, {String caps = _plain}) async {
+      await serve(old: 0, fresh: n, caps: caps);
+      await init(0);
+      final sync = c.read(syncServiceProvider);
+      await syncAll(sync);
+      expect(await count(), n);
+      expect(prefs.getInt('imap_gap:a1:INBOX'), 0, reason: 'папку загрузила эта версия — сверять нечего');
+      return sync;
+    }
+
+    test('IMAP: «дыра» в истории после 2.7.22 — догружается один раз', () async {
+      final sync = await loaded(400);
+      // Глубже трёхсот самых новых писем — обычная сверка верха папки их не видит.
+      await punchHole(51, 90);
+      expect(await count(), 360);
+      srv.commands.clear();
+      await sync.syncSingleFolder(account(0), folder);
+      expect(await count(), 400);
+      expect(srv.commands.where((c) => c.startsWith('UID FETCH 51:90 ')), hasLength(1),
+          reason: 'недостающие — одним запросом');
+      expect(prefs.getInt('imap_gap:a1:INBOX'), 0);
+      expect(prefs.getBool('imap_gap_more:a1:INBOX'), isNull);
+
+      // Сверка закончена — дальше только флаги.
+      srv.commands.clear();
+      await sync.syncSingleFolder(account(0), folder);
+      expect(srv.commands, ['SELECT "INBOX"', 'UID FETCH 1:* (UID FLAGS)']);
+    });
+
+    test('IMAP: большая «дыра» — пачками по 200; на сервере с CONDSTORE — полным способом', () async {
+      final sync = await loaded(700, caps: 'IMAP4rev1 IDLE CONDSTORE ESEARCH');
+      srv.commands.clear();
+      await sync.syncSingleFolder(account(0), folder);
+      expect(srv.commands, isNot(contains('UID FETCH 1:* (UID FLAGS)')), reason: 'обычно — быстрым способом');
+
+      await punchHole(51, 300);
+      expect(await count(), 450);
+      srv.commands.clear();
+      await syncAll(sync);
+      expect(srv.commands.where((c) => c == 'UID FETCH 1:* (UID FLAGS)'), hasLength(2),
+          reason: 'сверки не было — номера всех писем окна, а не только изменённых, оба прохода');
+      // Первая пачка — 200 самых новых из недостающих (запросами по 100), вторая — остаток.
+      expect(
+          srv.commands.where((c) => RegExp(r'^UID FETCH \d+:\d+ \(UID FLAGS INTERNALDATE').hasMatch(c)).map((c) => c.split(' ')[2]),
+          ['201:300', '101:200', '51:100']);
+      expect(await count(), 700);
+      expect(prefs.getBool('imap_gap_more:a1:INBOX'), isNull);
+      expect(prefs.getInt('imap_gap:a1:INBOX'), 0);
+
+      // Дальше — снова быстрым способом.
+      srv.commands.clear();
+      await sync.syncSingleFolder(account(0), folder);
+      expect(srv.commands, isNot(contains('UID FETCH 1:* (UID FLAGS)')));
+    });
+
+    test('IMAP: сервер не отдаёт недостающие — сверка не повторяется без конца', () async {
+      final sync = await loaded(400);
+      await punchHole(51, 60);
+      srv.failOn.add('UID FETCH 51:60 ');
+      await sync.syncSingleFolder(account(0), folder);
+      expect(await count(), 390);
+      expect(prefs.getInt('imap_gap:a1:INBOX'), 0, reason: 'пачка ничего не дала — сверка закончена');
+      srv.commands.clear();
+      await sync.syncSingleFolder(account(0), folder);
+      expect(srv.commands.where((c) => c.startsWith('UID FETCH 51:60 ')), isEmpty);
     });
   });
 }

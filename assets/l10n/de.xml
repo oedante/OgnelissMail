@@ -4634,4 +4634,5 @@
     <string name="quotaHintGoogle">Der Speicher des Google-Kontos wird von Gmail, Google Drive und Google Fotos geteilt. Was ihn belegt, zeigt Google One → Speicher. Platz für E-Mails schaffen: große und alte Nachrichten unten löschen, dann den Papierkorb leeren.</string>
     <string name="quotaHintICloud">iCloud Mail teilt den iCloud-Speicher mit iCloud Drive und Fotos. Was ihn belegt, zeigt das iPhone: Einstellungen → Ihr Name → iCloud. Platz für E-Mails schaffen: große und alte Nachrichten unten löschen, dann „Gelöscht“ leeren.</string>
     <string name="quotaHintMail">Platz des Postfachs auf dem Server: Nachrichten aller Ordner mit Anhängen, auch „Gelöscht“ und Spam. Platz schaffen: große und alte Nachrichten unten löschen und „Gelöscht“ leeren.</string>
+    <string name="listOlderViaSearch">Ältere E-Mails über die Suche finden</string>
 </resources>

@@ -22,6 +22,7 @@ import '../../../services/mail/oauth/oauth_revocation.dart';
 import '../../../services/mail/transport_capabilities.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' show min;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -877,6 +878,10 @@ class EmailListState {
   final int currentPage;
   final String? error;
 
+  /// В ленте [maxListRows] писем, а в базе есть ещё: дальше — поиском
+  /// (строка в конце ленты).
+  final bool limitReached;
+
   const EmailListState({
     this.emails = const [],
     this.isLoading = true,
@@ -884,6 +889,7 @@ class EmailListState {
     this.hasMore = true,
     this.currentPage = 0,
     this.error,
+    this.limitReached = false,
   });
 
   EmailListState copyWith({
@@ -893,6 +899,7 @@ class EmailListState {
     bool? hasMore,
     int? currentPage,
     String? error,
+    bool? limitReached,
   }) {
     return EmailListState(
       emails: emails ?? this.emails,
@@ -901,6 +908,7 @@ class EmailListState {
       hasMore: hasMore ?? this.hasMore,
       currentPage: currentPage ?? this.currentPage,
       error: error,
+      limitReached: limitReached ?? this.limitReached,
     );
   }
 }
@@ -911,8 +919,20 @@ const int _pageSize = 30;
 /// Меньше строк в ленте при заполненном окне — окно расширяется само.
 const int _minVisibleRows = 15;
 
-/// Максимум писем в памяти (контроль RAM)
+/// Живое окно ленты: столько писем подписано на базу и перечитывается при
+/// каждом её изменении. Дальше — «хвост» ([EmailsNotifier]): порции по
+/// [_tailPage] без подписки.
 const int _maxInMemory = 2000;
+
+/// Порция «хвоста» ленты.
+const int _tailPage = 500;
+
+/// «Хвост» начинается внутри живого окна на столько писем раньше его конца:
+/// новые письма сверху сдвигают окно, и письма у его края не теряются.
+const int _tailOverlap = 200;
+
+/// Мягкий предел ленты (память): дальше — поиском.
+const int maxListRows = 20000;
 
 /// Спец-фильтр списка писем (избранные категории из drawer).
 /// Фильтры списка писем.
@@ -1204,7 +1224,14 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
       if (mounted && _sub != null) _emit(_lastRows);
       return;
     }
-    bool has(List<Email>? rows) => rows != null && rows.any((r) => r.id == e.id && r.accountId == e.accountId);
+    bool same(Email r) => r.id == e.id && r.accountId == e.accountId;
+    bool has(List<Email>? rows) => rows != null && rows.any(same);
+    // Действие выполнено — из «хвоста» (он не перечитывается сам) письмо
+    // убирается сразу: иначе оно вернулось бы в ленту оттуда.
+    if (_tail.any(same)) {
+      _tail = [for (final r in _tail) if (!same(r)) r];
+      _scheduleTailRefresh();
+    }
     if (!has(_lastRows) && !has(_pendingRows)) {
       // В выборках письма уже нет — возвращать в ленту нечего.
       _hidden.remove(key);
@@ -1239,6 +1266,8 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   }
 
   void _emit(List<Email> rows) {
+    // Живое окно изменилось — «хвост» перечитать (не чаще раза в 3 секунды).
+    if (_tail.isNotEmpty && !identical(rows, _lastRows) && !sameRows(rows, _lastRows)) _scheduleTailRefresh();
     _lastRows = rows;
     // Группа ящиков: в журнал — сколько писем каждого ящика попало в ленту
     // (1.6.27, замечание «письма только с одного ящика»).
@@ -1256,13 +1285,18 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     // Серверная копия черновика, который правится здесь (выгружена во время
     // правки, 2.6.8), — не второй строкой рядом с ним.
     final shadow = _shadowedDrafts(rows);
-    var filtered = _dedupByMessageId(_applyFilters(rows).where((e) =>
+    final all = _withTail(rows);
+    var filtered = _dedupByMessageId(_applyFilters(all).where((e) =>
             (_hidden.isEmpty || !_hidden.contains('${e.accountId}|${e.id}')) &&
             (shadow.isEmpty || !shadow.contains('${e.accountId}|${e.id}'))))
         .toList();
     if (groupByConversation) filtered = _collapseConversations(filtered);
     final models = _modelsFor(filtered);
-    final hasMore = rows.length >= _window && _window < _maxInMemory;
+    final full = rows.length >= _window;
+    // Окно на пределе — дальше «хвост»: есть ещё, пока база отдаёт порции и
+    // лента не дошла до мягкого предела.
+    final limitReached = full && _window >= _maxInMemory && !_tailDone && all.length >= maxListRows;
+    final hasMore = full && (_window < _maxInMemory || (!_tailDone && !limitReached));
     final page = (_window ~/ _pageSize) - 1;
     // Строк в ленте мало, а окно заполнено (15.11.2026: беседа из 41 письма
     // заняла все 30 писем окна — в «Всей почте» одна строка): прокрутки нет,
@@ -1283,6 +1317,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
         !old.isLoadingMore &&
         old.error == null &&
         old.hasMore == hasMore &&
+        old.limitReached == limitReached &&
         old.currentPage == page &&
         _sameModels(old.emails, models)) {
       return;
@@ -1294,7 +1329,100 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
       // Окно заполнено — вероятно, в БД есть ещё.
       hasMore: hasMore,
       currentPage: page,
+      limitReached: limitReached,
     );
+  }
+
+  /// «Хвост» ленты (22.12.2026, отзыв пользователя на форуме: «не получается
+  /// загрузить письма старше одного года во „Входящих“»): лента
+  /// останавливалась на 2000 письмах — во «Входящих» это около года, а в
+  /// других папках писем меньше, и там видна вся история. Живое окно
+  /// по-прежнему не больше [_maxInMemory] писем; дальше при прокрутке —
+  /// порции по [_tailPage] разовым запросом, с [_tailOverlap] писем внутри
+  /// окна. Перечитывается «хвост» одним запросом, только когда изменилось
+  /// живое окно (не чаще раза в 3 секунды), — не на каждую запись в базу.
+  List<Email> _tail = const [];
+  bool _tailDone = false;
+  bool _tailLoading = false;
+  Timer? _tailRefresh;
+
+  int get _tailFrom => _maxInMemory - _tailOverlap;
+
+  static String _rowKey(Email r) => '${r.accountId}|${r.id}';
+
+  /// Живое окно и за ним «хвост» — без повторов. Письма «хвоста» до
+  /// последнего письма окна уже есть в окне (или удалены — тогда их нет
+  /// нигде). Последнего письма окна в «хвосте» нет (сдвиг больше запаса или
+  /// письмо новое) — «хвост» без писем окна, и он перечитывается.
+  List<Email> _withTail(List<Email> live) {
+    if (_tail.isEmpty) return live;
+    if (live.length < _window) {
+      // Всё поместилось в окно — «хвост» больше не нужен.
+      _tail = const [];
+      _tailDone = false;
+      return live;
+    }
+    final last = _rowKey(live.last);
+    final j = _tail.indexWhere((r) => _rowKey(r) == last);
+    if (j >= 0) return [...live, ..._tail.skip(j + 1)];
+    _scheduleTailRefresh();
+    final seen = {for (final r in live) _rowKey(r)};
+    return [...live, for (final r in _tail) if (!seen.contains(_rowKey(r))) r];
+  }
+
+  void _scheduleTailRefresh() {
+    if (_tail.isEmpty || _tailRefresh != null) return;
+    _tailRefresh = Timer(const Duration(seconds: 3), () {
+      _tailRefresh = null;
+      unawaited(_readTail(refresh: true));
+    });
+  }
+
+  void _dropTail() {
+    _tailRefresh?.cancel();
+    _tailRefresh = null;
+    _tail = const [];
+    _tailDone = false;
+  }
+
+  /// Следующая порция «хвоста» или ([refresh]) весь «хвост» заново.
+  Future<void> _readTail({bool refresh = false}) async {
+    if (!mounted || _tailLoading || _sub == null) return;
+    if (refresh ? _tail.isEmpty : _tailDone) return;
+    // До мягкого предела ленты — не дальше.
+    final room = maxListRows - _tailFrom - (refresh ? 0 : _tail.length);
+    if (room <= 0) return;
+    _tailLoading = true;
+    final sub = _sub;
+    // Заново — с запасом на сдвиг: новые письма сверху сдвигают «хвост» вниз.
+    final want = min(refresh ? _tail.length + _tailOverlap : _tailPage, room);
+    final offset = refresh ? _tailFrom : _tailFrom + _tail.length;
+    if (!refresh) state = state.copyWith(isLoadingMore: true);
+    try {
+      final rows = await PerfMark.run(
+          'лента: письма дальше 2000', () async => await _watchWindow(want, offset: offset)?.first ?? const <Email>[]);
+      // Подписка сменилась (сброс ленты, поиск) — порция уже не к месту.
+      if (!mounted || sub != _sub) return;
+      final end = rows.length < want;
+      if (refresh) {
+        // Конец «хвоста» — прежний: запас на сдвиг не догружает ленту сам.
+        final last = _tail.isEmpty ? null : _rowKey(_tail.last);
+        final k = end || last == null ? -1 : rows.indexWhere((r) => _rowKey(r) == last);
+        _tail = k >= 0 ? rows.sublist(0, k + 1) : rows;
+      } else {
+        _tail = [..._tail, ...rows];
+      }
+      _tailDone = end;
+    } catch (e) {
+      AppLogger.warning('Лента: письма дальше 2000 не прочитаны — $e');
+      if (mounted && !refresh) _tailDone = true;
+    } finally {
+      _tailLoading = false;
+    }
+    if (mounted && _sub != null) {
+      if (!refresh) state = state.copyWith(isLoadingMore: false);
+      _emit(_lastRows);
+    }
   }
 
   static bool _sameModels(List<EmailModel> a, List<EmailModel> b) {
@@ -1368,7 +1496,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   void invalidateConversationSizes() => _sizedSignature = null;
 
   /// Поток для текущего режима списка. null — показывать нечего.
-  Stream<List<Email>>? _watchWindow(int limit) {
+  Stream<List<Email>>? _watchWindow(int limit, {int offset = 0}) {
     // Умная папка — свои ящики (все подключённые или выбранные в ней).
     final sf = smart;
     if (sf != null) {
@@ -1382,7 +1510,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
       final ids = sf.scope(active, view: view);
       if (ids.isEmpty) return null;
       return db.watchAllAccountsUnifiedPage(
-          accountIds: ids, limit: limit, offset: 0, sortBy: sortBy, filter: _sqlFilter());
+          accountIds: ids, limit: limit, offset: offset, sortBy: sortBy, filter: _sqlFilter());
     }
     // Группа задаёт область явно: если она выбрана, работаем по её аккаунтам
     // независимо от режима «все/один» — иначе выбор группы ничего не значил бы.
@@ -1393,22 +1521,22 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
           .toList();
       if (ids.isEmpty) return null;
       return db.watchAllAccountsUnifiedPage(
-          accountIds: ids, limit: limit, offset: 0, sortBy: sortBy, filter: _sqlFilter());
+          accountIds: ids, limit: limit, offset: offset, sortBy: sortBy, filter: _sqlFilter());
     }
     if (allAccountsMode) {
       final ids = accounts.where((a) => a.isActive).map((a) => a.id).toList();
       if (ids.isEmpty) return null;
       return db.watchAllAccountsUnifiedPage(
-          accountIds: ids, limit: limit, offset: 0, sortBy: sortBy, filter: _sqlFilter());
+          accountIds: ids, limit: limit, offset: offset, sortBy: sortBy, filter: _sqlFilter());
     }
     final acc = account;
     if (acc == null) return null;
     if (isUnified || folderId == null) {
       return db.watchUnifiedInboxPage(
-          accountId: acc.id, limit: limit, offset: 0, sortBy: sortBy, filter: _sqlFilter());
+          accountId: acc.id, limit: limit, offset: offset, sortBy: sortBy, filter: _sqlFilter());
     }
     return db.watchEmailsPage(
-        accountId: acc.id, folderId: folderId!, limit: limit, offset: 0, sortBy: sortBy, filter: _sqlFilter());
+        accountId: acc.id, folderId: folderId!, limit: limit, offset: offset, sortBy: sortBy, filter: _sqlFilter());
   }
 
   /// Фильтры уже выполнены в SQL (_sqlFilter); здесь — только точные
@@ -1457,6 +1585,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   void dispose() {
     _sub?.cancel();
     _emitTimer?.cancel();
+    _tailRefresh?.cancel();
     for (final t in _releasing.values) {
       t.cancel();
     }
@@ -1672,6 +1801,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   Future<void> loadFirstPage() async {
     if (!mounted) return;
     _window = _pageSize;
+    _dropTail();
     _firstEmit = true;
     _subscribe();
   }
@@ -1680,7 +1810,8 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   /// страницу вручную. Поток сам переизлучит расширенный список.
   Future<void> loadNextPage() async {
     if (!mounted || !state.hasMore || state.isLoadingMore) return;
-    if (_window >= _maxInMemory) return; // предел RAM
+    // Окно на пределе — дальше «хвост» порциями.
+    if (_window >= _maxInMemory) return _readTail();
     state = state.copyWith(isLoadingMore: true);
     // Шаг растёт с глубиной прокрутки: 30, 60, 120 … — к 2000-му письму
     // это десяток запросов, а не 66.
@@ -1700,6 +1831,23 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   void applyLocalFlags(String emailId,
       {bool? isRead, bool? isFlagged, int? controlState, int? laterState, DateTime? remindAt, bool clearRemind = false}) {
     if (!mounted) return;
+    // «Хвост» сам не перечитывается — отметка и в нём, иначе следующий вывод
+    // ленты вернул бы прежнюю.
+    if (_tail.any((r) => r.id == emailId)) {
+      _tail = [
+        for (final r in _tail)
+          if (r.id != emailId)
+            r
+          else
+            r.copyWith(
+              isRead: isRead ?? r.isRead,
+              isFlagged: isFlagged ?? r.isFlagged,
+              controlState: controlState ?? r.controlState,
+              laterState: laterState ?? r.laterState,
+              remindAt: clearRemind ? const Value(null) : (remindAt != null ? Value(remindAt) : const Value.absent()),
+            ),
+      ];
+    }
     final updated = state.emails.map((e) {
       if (e.id != emailId) return e;
       return e.copyWith(

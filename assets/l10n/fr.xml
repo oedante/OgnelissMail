@@ -4640,4 +4640,5 @@
     <string name="quotaHintGoogle">L’espace du compte Google est partagé entre Gmail, Google Drive et Google Photos. Ce qui l’occupe : Google One → Stockage. Pour libérer de l’espace mail, supprimez les messages lourds et anciens ci-dessous, puis videz la corbeille.</string>
     <string name="quotaHintICloud">iCloud Mail partage le stockage iCloud avec iCloud Drive et Photos. Ce qui l’occupe : sur l’iPhone, Réglages → votre nom → iCloud. Pour libérer de l’espace mail, supprimez les messages lourds et anciens ci-dessous, puis videz « Éléments supprimés ».</string>
     <string name="quotaHintMail">Espace de la boîte sur le serveur : messages de tous les dossiers avec pièces jointes, y compris « Éléments supprimés » et le spam. Pour le libérer, supprimez les messages lourds et anciens ci-dessous et videz « Éléments supprimés ».</string>
+    <string name="listOlderViaSearch">Retrouvez les messages plus anciens avec la recherche</string>
 </resources>

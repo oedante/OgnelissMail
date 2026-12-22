@@ -4634,4 +4634,5 @@
     <string name="quotaHintGoogle">De opslag van het Google-account wordt gedeeld door Gmail, Google Drive en Google Foto’s. Wat het inneemt: Google One → Opslag. Ruimte vrijmaken voor mail: verwijder grote en oude berichten hieronder en leeg daarna de prullenbak.</string>
     <string name="quotaHintICloud">iCloud Mail deelt de iCloud-opslag met iCloud Drive en Foto’s. Wat het inneemt: op de iPhone, Instellingen → je naam → iCloud. Ruimte vrijmaken voor mail: verwijder grote en oude berichten hieronder en leeg daarna ‘Verwijderd’.</string>
     <string name="quotaHintMail">Ruimte van het postvak op de server: berichten in alle mappen met bijlagen, ook ‘Verwijderd’ en spam. Vrijmaken: verwijder grote en oude berichten hieronder en leeg ‘Verwijderd’.</string>
+    <string name="listOlderViaSearch">Vind oudere berichten via zoeken</string>
 </resources>

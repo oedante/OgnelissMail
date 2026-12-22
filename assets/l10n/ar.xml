@@ -4737,4 +4737,5 @@
     <string name="quotaHintGoogle">مساحة حساب Google مشتركة بين Gmail وGoogle Drive وصور Google. لمعرفة ما يشغلها: Google One ← مساحة التخزين. لتحرير مساحة البريد، احذف الرسائل الكبيرة والقديمة أدناه ثم أفرغ سلة المهملات.</string>
     <string name="quotaHintICloud">يتشارك بريد iCloud مساحة iCloud مع iCloud Drive والصور. لمعرفة ما يشغلها: على iPhone، الإعدادات ← اسمك ← iCloud. لتحرير مساحة البريد، احذف الرسائل الكبيرة والقديمة أدناه ثم أفرغ «المحذوفة».</string>
     <string name="quotaHintMail">مساحة الصندوق على الخادم: رسائل جميع المجلدات مع مرفقاتها، بما فيها «المحذوفة» والبريد العشوائي. لتحريرها، احذف الرسائل الكبيرة والقديمة أدناه وأفرغ «المحذوفة».</string>
+    <string name="listOlderViaSearch">ابحث عن الرسائل الأقدم باستخدام البحث</string>
 </resources>

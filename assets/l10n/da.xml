@@ -4634,4 +4634,5 @@
     <string name="quotaHintGoogle">Google-kontoens lagerplads deles af Gmail, Google Drev og Google Fotos. Hvad der fylder: Google One → Lagerplads. Frigør plads til mail ved at slette store og gamle beskeder nedenfor og tømme papirkurven.</string>
     <string name="quotaHintICloud">iCloud Mail deler iCloud-lagerpladsen med iCloud Drive og Fotos. Hvad der fylder: på iPhone, Indstillinger → dit navn → iCloud. Frigør plads til mail ved at slette store og gamle beskeder nedenfor og tømme »Slettet«.</string>
     <string name="quotaHintMail">Postkassens plads på serveren: beskeder i alle mapper med vedhæftede filer, også »Slettet« og spam. Frigør den ved at slette store og gamle beskeder nedenfor og tømme »Slettet«.</string>
+    <string name="listOlderViaSearch">Find ældre beskeder med søgning</string>
 </resources>

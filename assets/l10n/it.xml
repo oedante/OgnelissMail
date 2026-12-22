@@ -4634,4 +4634,5 @@
     <string name="quotaHintGoogle">Lo spazio dell’account Google è condiviso da Gmail, Google Drive e Google Foto. Cosa lo occupa: Google One → Spazio di archiviazione. Per liberare spazio nella posta, elimina i messaggi pesanti e vecchi qui sotto, poi svuota il cestino.</string>
     <string name="quotaHintICloud">La posta di iCloud condivide lo spazio iCloud con iCloud Drive e Foto. Cosa lo occupa: sull’iPhone, Impostazioni → il tuo nome → iCloud. Per liberare spazio nella posta, elimina i messaggi pesanti e vecchi qui sotto, poi svuota «Eliminati».</string>
     <string name="quotaHintMail">Spazio della casella sul server: messaggi di tutte le cartelle con allegati, inclusi «Eliminati» e lo spam. Per liberarlo, elimina i messaggi pesanti e vecchi qui sotto e svuota «Eliminati».</string>
+    <string name="listOlderViaSearch">Trova i messaggi più vecchi con la ricerca</string>
 </resources>

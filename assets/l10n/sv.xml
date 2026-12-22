@@ -4634,4 +4634,5 @@
     <string name="quotaHintGoogle">Google-kontots lagring delas av Gmail, Google Drive och Google Foto. Vad som tar plats: Google One → Lagring. Frigör plats för mejl genom att radera stora och gamla meddelanden nedan och tömma papperskorgen.</string>
     <string name="quotaHintICloud">iCloud Mail delar iCloud-lagringen med iCloud Drive och Bilder. Vad som tar plats: på iPhone, Inställningar → ditt namn → iCloud. Frigör plats för mejl genom att radera stora och gamla meddelanden nedan och tömma ”Raderat”.</string>
     <string name="quotaHintMail">Brevlådans plats på servern: meddelanden i alla mappar med bilagor, även ”Raderat” och skräppost. Frigör den genom att radera stora och gamla meddelanden nedan och tömma ”Raderat”.</string>
+    <string name="listOlderViaSearch">Hitta äldre meddelanden med sökning</string>
 </resources>

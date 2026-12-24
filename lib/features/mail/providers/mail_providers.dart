@@ -1117,6 +1117,8 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     );
   }
 
+  int _subTurn = 0;
+
   void _subscribe() {
     _sub?.cancel();
     // Обнулить, а не только остановить (21.12.2026): остановленный таймер
@@ -1126,9 +1128,12 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     _emitTimer?.cancel();
     _emitTimer = null;
     _pendingRows = null;
+    final turn = ++_subTurn;
     () async {
       if (_firstEmit) await _loadExcludedFolders();
-      if (!mounted) return;
+      // Пока читались папки, начался поиск или другая подписка — эта не
+      // нужна (24.12.2026): включилась бы поверх найденного.
+      if (!mounted || turn != _subTurn) return;
       final stream = _watchWindow(_window);
       if (stream == null) {
         state = const EmailListState(isLoading: false, emails: []);
@@ -1591,6 +1596,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     _sub?.cancel();
     _emitTimer?.cancel();
     _tailRefresh?.cancel();
+    _searchNext?.cancel();
     for (final t in _releasing.values) {
       t.cancel();
     }
@@ -1692,10 +1698,20 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     // Во время поиска отписываемся от потока списка: иначе любое изменение в БД
     // (фоновая синхронизация) переизлучит письма папки и затрёт результаты
     // поиска. Подписка вернётся при сбросе поиска — search('') → loadFirstPage().
-    await _sub?.cancel();
+    _subTurn++;
+    final feed = _sub;
     _sub = null;
+    // И отложенный показ ленты — он затёр бы найденное.
+    _emitTimer?.cancel();
+    _emitTimer = null;
+    _pendingRows = null;
+    await feed?.cancel();
+    // Пока подписка закрывалась, начался другой поиск или поиск закрыли.
+    if (seq != _searchSeq || !mounted) return;
     _dropTail();
     final targets = allAccountsMode ? accounts : [account!];
+    _searchNext?.cancel();
+    _searchNext = null;
     _searchQ = q;
     _searchScoped = scoped;
     _found.clear();
@@ -1714,6 +1730,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
         if (seq == _searchSeq) _searchStarting = false;
       }
       if (seq != _searchSeq || !mounted) return;
+      AppLogger.info('Поиск: на телефоне ${_found.length}${_sources.any((s) => !s.done) ? ', есть ещё' : ''}');
       _showFound(seq);
       // Серверный поиск — когда пользователь перестал печатать (ещё 0,7 с):
       // иначе каждая пауза в наборе уходила запросом на сервер и занимала
@@ -1757,8 +1774,13 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   MailSearchQuery? _searchScoped;
   DateTime? _shownEdge;
   bool _shownAll = false;
-  bool _searchBusy = false;
   bool _searchStarting = false;
+
+  /// Номер поиска, порции которого сейчас догружает [_searchMore]. Порция
+  /// прежнего запроса (сервер отвечает до 30 с) новому поиску не мешает.
+  int _searchBusyFor = -1;
+  bool get _searchBusy => _searchBusyFor == _searchSeq;
+  Timer? _searchNext;
 
   Future<void> _readLocal(int seq, _SearchSource s) async {
     if (s.done || s.loading) return;
@@ -1819,13 +1841,18 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
           .serverSearchPage(s.account!, _searchQ, limit: _searchServerPage, offset: s.offset, scoped: _searchScoped)
           .timeout(const Duration(seconds: 30));
       if (seq != _searchSeq || !mounted) return;
-      s
-        ..offset = p.next
-        ..done = !p.more
-        ..started = true;
+      // Сервер повторяет уже отданное или не продвигается — дальше не
+      // спрашиваем: догрузка короткой ленты шла бы без конца (24.12.2026).
+      var fresher = false;
       for (final e in p.emails) {
+        if (s.seen.add('${e.id}|${e.receivedAt.microsecondsSinceEpoch}')) fresher = true;
         if (s.edge == null || e.receivedAt.isBefore(s.edge!)) s.edge = e.receivedAt;
       }
+      s
+        ..repeats = p.emails.isEmpty || fresher ? 0 : s.repeats + 1
+        ..done = !p.more || p.next <= s.offset || s.repeats >= 3
+        ..offset = p.next
+        ..started = true;
       // Письмо ActiveSync из серверного поиска приходит с LongId, а не с
       // id папки: локальная копия того же письма показывалась вторым
       // экземпляром, и действия над «поисковым» не доходили до сервера.
@@ -1852,6 +1879,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
         fresh.add(h);
         _found[key] = h;
       }
+      AppLogger.info('Поиск: с сервера ${p.emails.length}, новых ${fresh.length}, всего ${_found.length}${s.done ? '' : ', есть ещё'}');
       await _storeServerHits(fresh, replace: first);
     } catch (e) {
       // Сервер не ответил или отказал — дальше по этому ящику только то, что
@@ -1910,47 +1938,60 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
         isLoadingMore: _sources.any((s) => s.loading),
         hasMore: more,
         currentPage: 0);
-    if (more && shown.length < _minVisibleRows && !_searchBusy) {
-      scheduleMicrotask(() {
-        if (mounted && seq == _searchSeq) unawaited(_searchMore());
-      });
-    }
+    _fillShortSearch();
   }
 
-  /// Следующие порции поиска: у источника, до края которого видна лента
-  /// (при сортировке не по дате — у всех), пока лента не прирастёт.
+  /// Лента поиска короткая (не прокрутить — догрузка по прокрутке не
+  /// сработает) — следующая порция сама.
+  ///
+  /// Только когда есть что читать (24.12.2026, отзыв владельца: «при поиске
+  /// приложение зависло, выдало черный экран и вылетело»). Раньше догрузка
+  /// повторяла себя микрозадачей, даже когда единственный источник — сервер
+  /// — ещё отвечал: читать нечего, она сразу повторялась снова, и очередь
+  /// микрозадач не кончалась. Ответ сервера, касания и отрисовка так и не
+  /// выполнялись — Android закрывал приложение (ANR). Источник, который
+  /// грузит, по окончании сам вызовет [_showFound]. И повтор — таймером, а
+  /// не микрозадачей: между шагами приложение отвечает и рисует.
+  void _fillShortSearch() {
+    if (!mounted || _searchBusy || _searchNext != null || _sub != null) return;
+    if (!state.hasMore || state.emails.length >= _minVisibleRows || _nextSources().isEmpty) return;
+    final seq = _searchSeq;
+    _searchNext = Timer(Duration.zero, () {
+      _searchNext = null;
+      if (mounted && seq == _searchSeq) unawaited(_searchMore());
+    });
+  }
+
+  /// У кого читать следующую порцию: у источника, до края которого видна
+  /// лента (при сортировке не по дате — у всех). Пусто — нечего или порция
+  /// этого источника уже грузится.
+  List<_SearchSource> _nextSources() {
+    final limiter = _searchLimiter();
+    if (limiter != null) return limiter.loading ? const [] : [limiter];
+    return [
+      for (final s in _sources)
+        if (!s.done && !s.loading && s.started) s,
+    ];
+  }
+
+  /// Следующие порции поиска ([_nextSources]), пока лента не прирастёт.
   Future<void> _searchMore() async {
     final seq = _searchSeq;
     if (_searchBusy || _sources.isEmpty) return;
-    _searchBusy = true;
+    _searchBusyFor = seq;
     final before = state.emails.length;
     try {
       for (var i = 0; i < 8; i++) {
-        if (seq != _searchSeq || !mounted) return;
-        final dated = sortBy == MailSort.dateNewest || sortBy == MailSort.dateOldest;
-        final limiter = _searchLimiter();
-        List<_SearchSource> pick;
-        if (dated && limiter != null) {
-          // Край — у источника, который ещё грузит: дождётся его.
-          if (limiter.loading) break;
-          pick = [limiter];
-        } else {
-          pick = [for (final s in _sources) if (!s.done && !s.loading && s.started) s];
-        }
+        final pick = _nextSources();
         if (pick.isEmpty) break;
         await Future.wait([for (final s in pick) s.server ? _readServer(seq, s) : _readLocal(seq, s)]);
+        if (seq != _searchSeq || !mounted) return;
         if (state.emails.length >= before + 30) break;
       }
     } finally {
-      _searchBusy = false;
+      if (_searchBusyFor == seq) _searchBusyFor = -1;
     }
-    // Лента всё ещё короткая (не прокрутить — догрузка по прокрутке не
-    // сработает) — следующий шаг сам.
-    if (mounted && seq == _searchSeq && state.hasMore && state.emails.length < _minVisibleRows) {
-      scheduleMicrotask(() {
-        if (mounted && seq == _searchSeq) unawaited(_searchMore());
-      });
-    }
+    if (seq == _searchSeq) _fillShortSearch();
   }
 
   /// Сбросить список к первой странице. Данные придут из потока — ждать нечего.
@@ -1960,6 +2001,8 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     _dropTail();
     _searchSeq++;
     _searchStarting = false;
+    _searchNext?.cancel();
+    _searchNext = null;
     _sources = const [];
     _found.clear();
     _foundMsg.clear();
@@ -2256,4 +2299,8 @@ class _SearchSource {
 
   /// Дата последнего письма полученных порций: дальше источник ещё не смотрел.
   DateTime? edge;
+
+  /// Уже отданное сервером и сколько порций подряд — без новых писем.
+  final Set<String> seen = {};
+  int repeats = 0;
 }

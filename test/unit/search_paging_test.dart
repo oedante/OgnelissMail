@@ -9,6 +9,8 @@
 // (письма двух ящиков и с сервера); «Сначала старые»; отбор по отправителю;
 // порции поиска в базе.
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,11 +33,20 @@ class _Engine extends MailEngineService {
   final hits = <String, List<EmailModel>>{};
   final asked = <({String account, int offset})>[];
 
+  /// Ответ сервера приходит не сразу — как настоящий (24.12.2026).
+  final delays = <String, Duration>{};
+
+  /// Сервер отдаёт на любую порцию одно и то же и говорит, что есть ещё.
+  bool stuck = false;
+
   @override
   Future<({List<EmailModel> emails, bool more, int next})> serverSearchPage(AccountModel account, String query,
       {int limit = 50, int offset = 0, MailSearchQuery? scoped}) async {
     asked.add((account: account.id, offset: offset));
     final all = hits[account.id] ?? const <EmailModel>[];
+    final delay = delays[account.id];
+    if (delay != null) await Future<void>.delayed(delay);
+    if (stuck) return (emails: all, more: true, next: offset + limit);
     final end = offset + limit > all.length ? all.length : offset + limit;
     final page = offset >= all.length ? const <EmailModel>[] : all.sublist(offset, end);
     return (emails: page, more: end < all.length, next: end);
@@ -53,8 +64,8 @@ void main() {
   // Все показанные ленты поиска — по порядку.
   late List<List<String>> shown;
 
-  AccountModel acc(String id) => AccountModel(
-      id: id, type: AccountType.imap, email: '$id@example.com', displayName: id, username: id, createdAt: DateTime(2026));
+  AccountModel acc(String id, [AccountType type = AccountType.imap]) => AccountModel(
+      id: id, type: type, email: '$id@example.com', displayName: id, username: id, createdAt: DateTime(2026));
 
   EmailsCompanion email(String account, String id, int minutesAgo, {String subject = 'Отчёт', String from = 'boss@example.com'}) =>
       EmailsCompanion.insert(
@@ -91,20 +102,21 @@ void main() {
     }
   }
 
-  Future<void> open(List<String> accounts, List<EmailsCompanion> rows, {MailSort sort = MailSort.dateNewest}) async {
+  Future<void> open(List<String> accounts, List<EmailsCompanion> rows,
+      {MailSort sort = MailSort.dateNewest, AccountType type = AccountType.imap}) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     engine = _Engine(prefs);
     db = AppDatabase.forTesting(NativeDatabase.memory());
     for (final a in accounts) {
       await db.into(db.accounts).insert(AccountsCompanion.insert(
-          id: a, type: AccountType.imap.index, email: '$a@example.com', displayName: a, username: a, createdAt: DateTime(2026)));
+          id: a, type: type.index, email: '$a@example.com', displayName: a, username: a, createdAt: DateTime(2026)));
       await db.into(db.folders).insert(
           FoldersCompanion.insert(id: 'in-$a', accountId: a, displayName: 'Входящие', type: Value(FolderType.inbox.index)));
     }
     await db.batch((b) => b.insertAll(db.emails, rows));
     await db.rebuildFts();
-    final all = [for (final a in accounts) acc(a)];
+    final all = [for (final a in accounts) acc(a, type)];
     provider = StateNotifierProvider<EmailsNotifier, EmailListState>((ref) => EmailsNotifier(
           ref: ref,
           db: db,
@@ -150,6 +162,16 @@ void main() {
     expect(st().hasMore, isFalse);
   }
 
+  EmailModel hit(String id, int minutesAgo, {String account = 'a'}) => EmailModel(
+        id: id,
+        accountId: account,
+        folderId: 'in-$account',
+        from: const EmailAddress(email: 'boss@example.com'),
+        to: const [],
+        subject: 'Отчёт $id',
+        receivedAt: base.subtract(Duration(minutes: minutesAgo)),
+      );
+
   test('больше 100 совпадений — догружаются при прокрутке, по порядку', () async {
     await open(['a'], [
       for (var i = 0; i < 450; i++) email('a', 'r$i', 2 * i),
@@ -182,15 +204,6 @@ void main() {
 
   test('найденное на сервере — порциями при прокрутке, без копий найденного на телефоне', () async {
     await open(['a'], [for (var i = 0; i < 30; i++) email('a', 'r$i', i)]);
-    EmailModel hit(String id, int minutesAgo) => EmailModel(
-          id: id,
-          accountId: 'a',
-          folderId: 'in-a',
-          from: const EmailAddress(email: 'boss@example.com'),
-          to: const [],
-          subject: 'Отчёт $id',
-          receivedAt: base.subtract(Duration(minutes: minutesAgo)),
-        );
     engine.hits['a'] = [
       // Те же письма, что на телефоне, и ещё 120 более старых.
       for (var i = 0; i < 30; i++) hit('r$i', i),
@@ -228,6 +241,141 @@ void main() {
     final expected = [for (var i = 0; i < 300; i++) 'r$i'];
     expectAll(expected);
     expectNoJumps(expected);
+  });
+
+  /// Бесконечный цикл микрозадач не даёт выполниться ничему другому — ни
+  /// ответу сервера, ни таймеру теста (на телефоне это «Приложение не
+  /// отвечает»). Здесь такой цикл обрывается ошибкой.
+  Future<void> noSpin(Future<void> Function() body) async {
+    var inTurn = 0;
+    Object? spin;
+    final beat = Timer.periodic(const Duration(milliseconds: 1), (_) => inTurn = 0);
+    try {
+      await runZonedGuarded(
+        body,
+        (e, st) => spin ??= e,
+        zoneSpecification: ZoneSpecification(scheduleMicrotask: (self, parent, zone, f) {
+          if (++inTurn > 200000) throw StateError('цикл микрозадач: приложение зависло бы');
+          parent.scheduleMicrotask(zone, f);
+        }),
+      )?.timeout(const Duration(seconds: 20), onTimeout: () => spin ??= 'не дождались');
+    } finally {
+      beat.cancel();
+    }
+    expect(spin, isNull);
+  }
+
+  // 24.12.2026, отзыв владельца: «При поиске приложение зависло, выдало
+  // черный экран и вылетело с ошибкой».
+  test('на телефоне найдено мало, сервер ещё отвечает — приложение не зависает', () async {
+    await open(['a'], [for (var i = 0; i < 3; i++) email('a', 'r$i', i)]);
+    engine.delays['a'] = const Duration(milliseconds: 80);
+    engine.hits['a'] = [for (var i = 0; i < 120; i++) hit('s$i', 1000 + i)];
+    await noSpin(() async {
+      await search('отчёт');
+      await until(() => st().emails.length > 3);
+    });
+    expect(st().emails.length, greaterThan(15));
+    await scrollAll();
+    final expected = [for (var i = 0; i < 3; i++) 'r$i', for (var i = 0; i < 120; i++) 's$i'];
+    expectAll(expected);
+    expectNoJumps(expected);
+    expect([for (final a in engine.asked) a.offset], [0, 50, 100]);
+  });
+
+  test('ничего не найдено на телефоне, один сервер отвечает раньше другого', () async {
+    await open(['a', 'b'], []);
+    engine.delays['a'] = const Duration(milliseconds: 20);
+    engine.delays['b'] = const Duration(milliseconds: 300);
+    engine.hits['a'] = [for (var i = 0; i < 4; i++) hit('a$i', 2 * i)];
+    engine.hits['b'] = [for (var i = 0; i < 60; i++) hit('b$i', 2 * i + 1, account: 'b')];
+    await noSpin(() async {
+      await search('отчёт');
+      await until(() => !st().hasMore || st().emails.length > 15);
+    });
+    await scrollAll();
+    expect(ids(), hasLength(64));
+    expect(st().hasMore, isFalse);
+  });
+
+  // Как у владельца: ящик Exchange (ActiveSync) отдаёт найденное «поисковыми»
+  // копиями, часть писем есть и на телефоне; запрос дописывают, и на телефоне
+  // остаётся меньше 15 писем.
+  test('Exchange: запрос дописали, на телефоне осталось мало — без зависания и копий', () async {
+    await open(['a'], [
+      for (var i = 0; i < 40; i++) email('a', 'r$i', i * 10),
+      for (var i = 0; i < 2; i++) email('a', 'z$i', 500 + i * 10, subject: 'Отчётность'),
+    ], type: AccountType.activesync);
+    EmailModel easHit(String id, String subject, int minutesAgo) => EmailModel(
+          id: 'eas_$id',
+          accountId: 'a',
+          folderId: 'search',
+          from: const EmailAddress(email: 'boss@example.com'),
+          to: const [],
+          subject: subject,
+          receivedAt: base.subtract(Duration(minutes: minutesAgo)),
+        );
+    engine.delays['a'] = const Duration(milliseconds: 60);
+    engine.hits['a'] = [
+      for (var i = 0; i < 2; i++) easHit('z$i', 'Отчётность z$i', 500 + i * 10),
+      for (var i = 0; i < 70; i++) easHit('s$i', 'Отчётность s$i', 2000 + i * 10),
+    ];
+    await noSpin(() async {
+      await search('отчёт');
+      await until(() => !st().isLoadingMore);
+      await search('отчётность');
+      await until(() => st().emails.length > 15 && !st().isLoadingMore);
+    });
+    await scrollAll();
+    expectAll(['z0', 'z1', for (var i = 0; i < 70; i++) 'eas_s$i']);
+  });
+
+  test('прокрутка, пока сервер отвечает, — тоже без зависания', () async {
+    await open(['a'], [for (var i = 0; i < 5; i++) email('a', 'r$i', i)]);
+    engine.delays['a'] = const Duration(milliseconds: 100);
+    engine.hits['a'] = [for (var i = 0; i < 5; i++) hit('s$i', 1000 + i)];
+    await noSpin(() async {
+      final done = search('отчёт');
+      await until(() => engine.asked.isNotEmpty);
+      for (var i = 0; i < 5; i++) {
+        await c.read(provider.notifier).loadNextPage();
+      }
+      await done;
+      await until(() => !st().hasMore);
+    });
+    expect(ids(), [for (var i = 0; i < 5; i++) 'r$i', for (var i = 0; i < 5; i++) 's$i']);
+  });
+
+  test('новый запрос, пока грузится порция прежнего, — новый поиск идёт до конца', () async {
+    await open(['a'], [
+      for (var i = 0; i < 3; i++) email('a', 'r$i', i),
+      for (var i = 0; i < 3; i++) email('a', 'x$i', i, subject: 'Счёт'),
+    ]);
+    engine.delays['a'] = const Duration(milliseconds: 1500);
+    engine.hits['a'] = [for (var i = 0; i < 6; i++) hit('s$i', 1000 + i)];
+    await noSpin(() async {
+      final first = c.read(provider.notifier).search('счёт');
+      await until(() => engine.asked.isNotEmpty);
+      engine.delays['a'] = const Duration(milliseconds: 20);
+      await search('отчёт');
+      await until(() => !st().hasMore);
+      await first;
+    });
+    expect(ids(), [for (var i = 0; i < 3; i++) 'r$i', for (var i = 0; i < 6; i++) 's$i']);
+  });
+
+  test('сервер повторяет одну и ту же порцию — поиск заканчивается сам', () async {
+    await open(['a'], []);
+    engine.delays['a'] = const Duration(milliseconds: 5);
+    engine.stuck = true;
+    engine.hits['a'] = [for (var i = 0; i < 4; i++) hit('s$i', i)];
+    await noSpin(() async {
+      await search('отчёт');
+      await until(() => !st().hasMore, ms: 4000);
+    });
+    expect(st().hasMore, isFalse);
+    expect(ids(), hasLength(4));
+    expect(engine.asked.length, lessThan(8), reason: 'без бесконечных запросов');
   });
 
   test('порции поиска в базе: смещение, граница, конец', () async {

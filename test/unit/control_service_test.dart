@@ -12,6 +12,8 @@ import 'package:ogneliss/data/models/email_model.dart';
 import 'package:ogneliss/services/mail/control_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/temp_dir.dart';
+
 const _me = 'me@example.com';
 
 Future<void> _mail(
@@ -63,7 +65,7 @@ void main() {
   tearDown(() async {
     await db.close();
     try {
-      await dir.delete(recursive: true);
+      await dir.remove();
     } catch (_) {}
   });
 

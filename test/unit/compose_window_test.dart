@@ -20,6 +20,8 @@ import 'package:ogneliss/services/mail/draft_sync_service.dart';
 import 'package:ogneliss/services/mail/offline_send_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/temp_dir.dart';
+
 /// Отправка главного окна в тесте: запоминает письмо, отвечает заданным.
 class _FakeSend extends OfflineSendService {
   _FakeSend(super.ref, this.answer);
@@ -145,7 +147,7 @@ void main() {
 
   test('окно открывает ту же базу вторым соединением', () async {
     final dir = await Directory.systemTemp.createTemp('cw');
-    addTearDown(() => dir.delete(recursive: true));
+    addTearDown(() => dir.remove());
     final file = File('${dir.path}/ogneliss.db');
     final main = AppDatabase.forTesting(NativeDatabase(file));
     await main.into(main.accounts).insert(AccountsCompanion.insert(

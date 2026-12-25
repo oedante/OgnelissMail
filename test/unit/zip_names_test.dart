@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/utils/zip_names.dart';
 import 'package:ogneliss/features/mail/widgets/zip_view.dart';
 
+import '../support/temp_dir.dart';
+
 // Байты имён — как их пишут архиваторы (проверено по таблицам CP866,
 // CP437 и CP1251).
 Uint8List _cp866(String s) => Uint8List.fromList([
@@ -138,7 +140,7 @@ void main() {
   group('архив целиком', () {
     late Directory dir;
     setUp(() => dir = Directory.systemTemp.createTempSync('zip_names_'));
-    tearDown(() => dir.deleteSync(recursive: true));
+    tearDown(() => dir.removeSync());
 
     test('оглавление — по-русски; файл распаковывается под русским именем', () async {
       final path = '${dir.path}/a.zip';

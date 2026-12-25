@@ -13,6 +13,8 @@ import 'package:ogneliss/core/theme/app_theme.dart';
 import 'package:ogneliss/features/mail/screens/attachment_preview_screen.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 
+import '../support/temp_dir.dart';
+
 Future<void> _pump(WidgetTester tester, PreviewItem item, bool Function() ready) async {
   await tester.pumpWidget(MaterialApp(
     theme: AppTheme.lightTheme(1.0),
@@ -47,7 +49,7 @@ void main() {
 
   tearDown(() async {
     try {
-      await dir.delete(recursive: true);
+      await dir.remove();
     } catch (_) {}
   });
 

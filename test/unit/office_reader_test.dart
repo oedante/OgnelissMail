@@ -14,6 +14,7 @@ import 'package:ogneliss/services/documents/office_document.dart';
 import 'package:ogneliss/services/documents/office_package.dart';
 import 'package:ogneliss/services/documents/office_reader.dart';
 
+import '../support/temp_dir.dart';
 import 'cfb_writer.dart';
 
 Uint8List _fx(String name) => File('test/fixtures/office/$name').readAsBytesSync();
@@ -86,7 +87,7 @@ void main() {
       final book = await OfficeReader.readFile(x.path, 'Смета.xls', lang: 'ru');
       expect((book as OfficeSheetsDoc).sheets.first.name, 'Отчёт');
     } finally {
-      await dir.delete(recursive: true);
+      await dir.remove();
     }
   });
 }

@@ -16,6 +16,8 @@ import 'package:ogneliss/features/mail/screens/attachment_preview_screen.dart';
 import 'package:ogneliss/features/mail/widgets/pdf_view.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 
+import '../support/temp_dir.dart';
+
 Widget _app(Widget home) => MaterialApp(
       theme: AppTheme.lightTheme(1.0),
       locale: const Locale('ru'),
@@ -42,7 +44,7 @@ int _turnsOf(WidgetTester tester) => tester.widget<RotatedBox>(find.byType(Rotat
 void main() {
   testWidgets('картинка во вложении поворачивается кнопкой', (tester) async {
     final dir = Directory.systemTemp.createTempSync('rot');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => dir.removeSync());
     final file = File('${dir.path}/scan.png')..writeAsBytesSync(img.encodePng(img.Image(width: 40, height: 20)));
     await tester.pumpWidget(_app(AttachmentPreviewScreen(
       items: [PreviewItem(filePath: file.path, fileName: 'scan.png', sizeBytes: file.lengthSync())],

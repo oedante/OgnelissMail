@@ -10,6 +10,8 @@ import 'package:ogneliss/core/security/html_sanitizer.dart';
 import 'package:ogneliss/core/utils/charset_handler.dart';
 import 'package:ogneliss/services/documents/text_doc_reader.dart';
 
+import '../support/temp_dir.dart';
+
 const _ru = 'Добрый день! Высылаю отчёт за октябрь, прошу проверить цифры и ответить до пятницы.';
 
 /// Байты [s] в однобайтовой кодировке [cp] (обратная таблица декодера).
@@ -165,7 +167,7 @@ void main() {}
 
     test('большой файл — начало и отметка «показано только начало»', () async {
       final dir = await Directory.systemTemp.createTemp('textdoc');
-      addTearDown(() => dir.delete(recursive: true));
+      addTearDown(() => dir.remove());
       final f = File('${dir.path}/big.txt');
       final line = '${'Строка текста ' * 8}\n';
       final sb = StringBuffer();
@@ -181,7 +183,7 @@ void main() {}
 
     test('Markdown из файла в Windows-1251', () async {
       final dir = await Directory.systemTemp.createTemp('textdoc');
-      addTearDown(() => dir.delete(recursive: true));
+      addTearDown(() => dir.remove());
       final f = File('${dir.path}/readme.md');
       await f.writeAsBytes(_encode('# Заголовок\n\nТекст абзаца по-русски, без ошибок кодировки.', 'windows-1251'));
       final doc = await TextDocReader.readFile(f.path, 'readme.md');

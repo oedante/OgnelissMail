@@ -13,6 +13,8 @@ import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/mail/providers/smart_folders.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/temp_dir.dart';
+
 void main() {
   test('значок: выбранный сохраняется; «Авто» — по условию; незнакомый ключ — «Авто»', () {
     const f = SmartFolder(id: 's', name: 'Счета', words: 'счёт', icon: 'bills');
@@ -182,7 +184,7 @@ void main() {
 
     tearDown(() async {
       await db.close();
-      await dir.delete(recursive: true);
+      await dir.remove();
     });
 
     Future<List<String>> ids(SmartFolder f, {List<String> accounts = const ['a1', 'a2'], bool unread = false}) async {

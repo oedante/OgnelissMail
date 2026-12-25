@@ -17,6 +17,8 @@ import 'package:ogneliss/services/archive/archive_db.dart';
 import 'package:ogneliss/services/archive/archive_runner.dart';
 import 'package:ogneliss/services/archive/archive_settings.dart';
 
+import '../support/temp_dir.dart';
+
 void main() {
   group('ключ архива', () {
     test('конверт паролем и кодом: верный открывает, неверный — нет', () async {
@@ -81,7 +83,7 @@ void main() {
         await ArchiveContainer.extractDb(out, h.dataOffset, back);
         expect(back.readAsBytesSync(), db.readAsBytesSync());
       } finally {
-        await dir.delete(recursive: true);
+        await dir.remove();
       }
     });
   });
@@ -331,7 +333,7 @@ void main() {
     });
     tearDown(() async {
       await app.close();
-      await dir.delete(recursive: true);
+      await dir.remove();
     });
 
     Future<Email> row(String id,

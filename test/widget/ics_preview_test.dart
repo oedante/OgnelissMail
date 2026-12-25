@@ -18,6 +18,8 @@ import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/calendar/imip_service.dart';
 import 'package:ogneliss/services/mail/dav/ical_parser.dart';
 
+import '../support/temp_dir.dart';
+
 const _booking = 'BEGIN:VCALENDAR\r\n'
     'VERSION:2.0\r\n'
     'PRODID:BookingSystem\r\n'
@@ -118,6 +120,6 @@ void main() {
     expect(find.textContaining('BEGIN:VCALENDAR'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
-    await tester.runAsync(() => dir.delete(recursive: true));
+    await tester.runAsync(() => dir.remove());
   });
 }

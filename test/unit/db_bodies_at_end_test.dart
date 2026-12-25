@@ -8,6 +8,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 
+import '../support/temp_dir.dart';
+
 void main() {
   test('определения столбцов делятся только по запятым верхнего уровня', () {
     final parts = AppDatabase.splitColumnDefs(
@@ -60,6 +62,6 @@ void main() {
     final idx = await db.customSelect("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'emails'").get();
     expect(idx.map((r) => r.data['name']), contains('idx_emails_account_folder_date'));
     await db.close();
-    await dir.delete(recursive: true);
+    await dir.remove();
   });
 }

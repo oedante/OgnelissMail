@@ -21,6 +21,8 @@ import 'package:ogneliss/widgets/common/file_drop_zone.dart';
 import 'package:super_clipboard/super_clipboard.dart' show DataReader, DataReaderFile, ReadProgress;
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
+import '../support/temp_dir.dart';
+
 EmailModel _mail(String id, {String account = 'a1', String folder = 'INBOX'}) => EmailModel(
       id: id,
       accountId: account,
@@ -150,7 +152,7 @@ void main() {
   // во временную папку под своим именем; текст и ссылки файлом не считаются.
   test('файл без пути — во временную папку; текст — не файл', () async {
     final dir = Directory.systemTemp.createTempSync('drop_test');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => dir.removeSync());
     final photo = Uri.file('/tmp/photo.jpg');
     final items = [
       _DroppedItem(null, formats: const ['application/pdf'], content: [1, 2, 3], name: 'Смета: итог.pdf'),

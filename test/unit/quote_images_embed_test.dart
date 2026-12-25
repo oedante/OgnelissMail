@@ -13,6 +13,8 @@ import 'package:ogneliss/features/mail/providers/mail_open_cache.dart';
 import 'package:ogneliss/services/mail/attachment_cache_service.dart';
 import 'package:ogneliss/services/mail/engine/mail_engine_service.dart';
 
+import '../support/temp_dir.dart';
+
 const _png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg==';
 
 class _Cache extends AttachmentCacheService {
@@ -41,7 +43,7 @@ void main() {
 
   tearDown(() async {
     c.dispose();
-    await dir.delete(recursive: true);
+    await dir.remove();
   });
 
   EmailModel original() => EmailModel(

@@ -30,6 +30,8 @@ import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/mail/draft_sync_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/temp_dir.dart';
+
 Future<AppDatabase> _db() async {
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   await db.into(db.accounts).insert(AccountsCompanion.insert(
@@ -163,7 +165,7 @@ void main() {
     DraftSyncService.editing.clear();
     FlutterSecureStorage.setMockInitialValues({});
     final dir = Directory.systemTemp.createTempSync('ogn_window_');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => dir.removeSync());
     messenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/path_provider'), (_) async => dir.path);
     // Это движок окна письма на Android.
     MessageWindow.debugAndroid = true;

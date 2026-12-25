@@ -28,6 +28,8 @@ import 'package:ogneliss/services/mail/draft_sync_service.dart';
 import 'package:ogneliss/widgets/navigation/app_bottom_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/temp_dir.dart';
+
 Future<AppDatabase> _db() async {
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   await db.into(db.accounts).insert(AccountsCompanion.insert(
@@ -149,7 +151,7 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
     // Файлы черновика — во временную папку.
     final dir = Directory.systemTemp.createTempSync('ogn_minimize_');
-    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => dir.removeSync());
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('plugins.flutter.io/path_provider'), (_) async => dir.path);
   });

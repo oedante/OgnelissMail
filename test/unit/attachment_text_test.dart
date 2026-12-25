@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/services/documents/office_reader.dart';
 import 'package:ogneliss/services/search/attachment_text.dart';
 
+import '../support/temp_dir.dart';
 import 'msg_builder.dart';
 
 Uint8List _fx(String name) => File('test/fixtures/office/$name').readAsBytesSync();
@@ -41,7 +42,7 @@ void main() {
   setUp(() async => dir = await Directory.systemTemp.createTemp('attachment_text'));
   tearDown(() async {
     try {
-      await dir.delete(recursive: true);
+      await dir.remove();
     } catch (_) {}
   });
 

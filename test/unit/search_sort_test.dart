@@ -10,6 +10,8 @@ import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/email_model.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart';
 
+import '../support/temp_dir.dart';
+
 EmailModel _m(String id, DateTime at, {String from = 'Зимина Оксана', String subject = 'Отчёт', int size = 10}) =>
     EmailModel(
       id: id,
@@ -71,7 +73,7 @@ void main() {
     tearDown(() async {
       await db.close();
       try {
-        await dir.delete(recursive: true);
+        await dir.remove();
       } catch (_) {}
     });
 

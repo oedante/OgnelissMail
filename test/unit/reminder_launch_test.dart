@@ -16,6 +16,8 @@ import 'package:ogneliss/services/notifications/notification_service.dart';
 import 'package:ogneliss/services/notifications/reminder_scheduler_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/temp_dir.dart';
+
 class _Notifications extends NotificationService {
   int scheduled = 0;
   int cancelled = 0;
@@ -47,7 +49,7 @@ void main() {
   group('значок ящика в отложенном уведомлении — файлом', () {
     late Directory dir;
     setUp(() => dir = Directory.systemTemp.createTempSync('ogn_icons'));
-    tearDown(() => dir.deleteSync(recursive: true));
+    tearDown(() => dir.removeSync());
 
     test('один файл на содержимое; путь вместо байтов', () async {
       final a = Uint8List.fromList(List.generate(500, (i) => i % 251));

@@ -9,6 +9,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ogneliss/widgets/common/photo_disk_cache.dart';
 
+import '../support/temp_dir.dart';
+
 void main() {
   late Directory dir;
   setUp(() {
@@ -21,7 +23,7 @@ void main() {
     await PhotoDiskCache.debugIdle();
     PhotoDiskCache.debugDir = null;
     PhotoDiskCache.debugClient = null;
-    dir.deleteSync(recursive: true);
+    dir.removeSync();
   });
 
   const url = 'https://lh3.googleusercontent.com/a/photo=s100';

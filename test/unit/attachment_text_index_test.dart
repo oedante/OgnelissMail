@@ -19,6 +19,8 @@ import 'package:ogneliss/services/search/attachment_text.dart';
 import 'package:ogneliss/services/search/attachment_text_index.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/temp_dir.dart';
+
 /// Кэш вложений без диска приложения: ключ → путь к файлу.
 class _FakeCache extends AttachmentCacheService {
   _FakeCache(this.files);
@@ -77,7 +79,7 @@ void main() {
   tearDown(() async {
     await db.close();
     try {
-      await dir.delete(recursive: true);
+      await dir.remove();
     } catch (_) {}
   });
 

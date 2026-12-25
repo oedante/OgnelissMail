@@ -13,6 +13,8 @@ import 'package:ogneliss/services/translation/bergamot/bergamot_models.dart';
 import 'package:ogneliss/services/translation/bergamot/bergamot_server.dart';
 import 'package:ogneliss/services/translation/bergamot/bergamot_translator.dart';
 
+import '../support/temp_dir.dart';
+
 /// Файлы «сервера»: пара → имя → содержимое.
 Map<String, Map<String, List<int>>> _files(List<String> pairs) => {
       for (final p in pairs)
@@ -54,7 +56,7 @@ http.Client Function() _client(Map<String, Map<String, List<int>>> files, {Strin
 void main() {
   late Directory tmp;
   setUp(() => tmp = Directory.systemTemp.createTempSync('bergamot_test'));
-  tearDown(() => tmp.deleteSync(recursive: true));
+  tearDown(() => tmp.removeSync());
 
   group('index.json', () {
     test('плохие записи пропускаются: путь в имени, нет хэша, нет словаря', () {

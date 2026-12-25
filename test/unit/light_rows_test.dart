@@ -12,6 +12,8 @@ import 'package:ogneliss/core/security/mail_body_processor.dart';
 import 'package:ogneliss/core/utils/text_safe.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 
+import '../support/temp_dir.dart';
+
 Future<AppDatabase> _db(Directory dir) async {
   final db = AppDatabase.forTesting(NativeDatabase(File('${dir.path}/l.db')));
   await db.into(db.accounts).insert(AccountsCompanion.insert(
@@ -81,7 +83,7 @@ void main() {
     expect(await db.fillMissingPreviews(), 0); // второй раз — ничего
 
     await db.close();
-    await dir.delete(recursive: true);
+    await dir.remove();
   });
 
   test('беседа: строки без тел, копии из «Вся почта» убраны, превью из текста', () async {
@@ -105,7 +107,7 @@ void main() {
     expect(thread.first.bodyPlain, isNull);
 
     await db.close();
-    await dir.delete(recursive: true);
+    await dir.remove();
   });
 
   test('дубли ActiveSync: остаётся свежая строка, отметки переносятся', () async {
@@ -138,6 +140,6 @@ void main() {
     expect(rows['8:900']!.tagsStr, 'важно');
     expect(await db.removeEasDuplicates(['a1']), 0);
     await db.close();
-    await dir.delete(recursive: true);
+    await dir.remove();
   });
 }

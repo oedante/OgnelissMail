@@ -10,6 +10,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 
+import '../support/temp_dir.dart';
+
 Future<void> _addAccount(AppDatabase db, String id) => db.into(db.accounts).insert(
       AccountsCompanion.insert(
         id: id,
@@ -35,7 +37,7 @@ void main() {
 
   tearDown(() async {
     try {
-      await dir.delete(recursive: true);
+      await dir.remove();
     } catch (_) {}
   });
 

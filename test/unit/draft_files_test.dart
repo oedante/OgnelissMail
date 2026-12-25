@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/services/mail/draft_autosave_service.dart';
 import 'package:ogneliss/services/mail/draft_files.dart';
 
+import '../support/temp_dir.dart';
+
 void main() {
   late Directory root;
   late Directory src;
@@ -23,7 +25,7 @@ void main() {
   tearDown(() {
     DraftFiles.debugRoot = null;
     for (final d in [root, src]) {
-      if (d.existsSync()) d.deleteSync(recursive: true);
+      if (d.existsSync()) d.removeSync();
     }
   });
 

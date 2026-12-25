@@ -7,12 +7,14 @@ import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/features/mail/widgets/zip_view.dart';
 
+import '../support/temp_dir.dart';
+
 void main() {
   late Directory dir;
   setUp(() async => dir = await Directory.systemTemp.createTemp('ogneliss_zip'));
   tearDown(() async {
     try {
-      await dir.delete(recursive: true);
+      await dir.remove();
     } catch (_) {}
   });
 

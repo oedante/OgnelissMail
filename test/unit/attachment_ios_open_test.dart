@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/platform/file_opener.dart';
 import 'package:ogneliss/core/security/attachment_safety.dart';
 
+import '../support/temp_dir.dart';
+
 List<int> _zip({String? password}) {
   final a = Archive()..add(ArchiveFile.bytes('Расчётный листок.pdf', utf8.encode('%PDF-1.4 тест')));
   return ZipEncoder(password: password).encode(a);
@@ -47,7 +49,7 @@ void main() {
       expect(await AttachmentSafety.isEncryptedZip(f.path), isTrue);
       expect(await AttachmentSafety.isEncryptedZip('${dir.path}/нет.zip'), isFalse);
     } finally {
-      await dir.delete(recursive: true);
+      await dir.remove();
     }
   });
 }

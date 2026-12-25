@@ -15,6 +15,8 @@ import 'package:ogneliss/services/mail/imap/imap_service.dart' show imapConversa
 import 'package:ogneliss/services/mail/own_addresses.dart';
 import 'package:ogneliss/services/mail/thread_linker.dart';
 
+import '../support/temp_dir.dart';
+
 ThreadMsg _m(String id, {String? mid, List<String> refs = const [], String? conv, int day = 1,
         String subject = 'S', String from = 'x@ext', Set<String> people = const {}}) =>
     ThreadMsg(
@@ -177,7 +179,7 @@ void main() {
     tearDown(() async {
       await db.close();
       try {
-        await dir.delete(recursive: true);
+        await dir.remove();
       } catch (_) {}
     });
 

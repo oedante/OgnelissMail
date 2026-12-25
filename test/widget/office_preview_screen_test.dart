@@ -17,6 +17,7 @@ import 'package:ogneliss/features/mail/widgets/doc_sheet_view.dart';
 import 'package:ogneliss/features/mail/widgets/doc_slides_view.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 
+import '../support/temp_dir.dart';
 import '../unit/cfb_writer.dart';
 
 Future<void> _pump(WidgetTester tester, PreviewItem item, bool Function() ready) async {
@@ -53,7 +54,7 @@ void main() {
 
   tearDown(() async {
     try {
-      await dir.delete(recursive: true);
+      await dir.remove();
     } catch (_) {}
   });
 

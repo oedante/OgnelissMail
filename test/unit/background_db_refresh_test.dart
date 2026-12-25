@@ -21,6 +21,8 @@ import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/services/background/background_service.dart' show notifyMainDbChanged;
 import 'package:ogneliss/services/sync/sync_service.dart' show SyncService;
 
+import '../support/temp_dir.dart';
+
 Future<void> _mail(AppDatabase db, String id) => db.into(db.emails).insert(EmailsCompanion.insert(
       id: id,
       accountId: 'a1',
@@ -60,7 +62,7 @@ void main() {
     await bg.close();
     await app.close();
     try {
-      await dir.delete(recursive: true);
+      await dir.remove();
     } catch (_) {}
   });
 

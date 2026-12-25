@@ -10,6 +10,8 @@ import 'package:ogneliss/features/mail/screens/attachment_preview_screen.dart';
 import 'package:ogneliss/services/documents/doc_preview_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/temp_dir.dart';
+
 void main() {
   late Directory dir;
   late SharedPreferences prefs;
@@ -23,7 +25,7 @@ void main() {
 
   tearDown(() async {
     DocPreviewSettings.reset();
-    await dir.delete(recursive: true);
+    await dir.remove();
   });
 
   Future<bool> inApp(String name, [List<int> bytes = const [0x50, 0x4B, 0x03, 0x04]]) async {

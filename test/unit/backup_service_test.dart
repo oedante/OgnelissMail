@@ -14,6 +14,8 @@ import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/services/backup/backup_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/temp_dir.dart';
+
 void main() {
   late Directory dir;
 
@@ -23,7 +25,7 @@ void main() {
 
   tearDown(() async {
     try {
-      await dir.delete(recursive: true);
+      await dir.remove();
     } catch (_) {}
   });
 

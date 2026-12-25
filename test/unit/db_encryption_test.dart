@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:sqlite3/sqlite3.dart' as s3;
 
+import '../support/temp_dir.dart';
+
 void main() {
   late Directory dir;
   late File file;
@@ -21,7 +23,7 @@ void main() {
   tearDown(() {
     DbEncryption.cipherProbe = DbEncryption.cipherAvailable;
     DbEncryption.requireCipher = false;
-    dir.deleteSync(recursive: true);
+    dir.removeSync();
   });
 
   bool plaintext(File f) => String.fromCharCodes(f.readAsBytesSync().take(15)) == 'SQLite format 3';

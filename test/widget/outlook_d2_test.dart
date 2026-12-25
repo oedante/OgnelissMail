@@ -32,6 +32,8 @@ import 'package:ogneliss/widgets/common/adaptive_layout.dart';
 import 'package:ogneliss/widgets/common/pane_navigator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/temp_dir.dart';
+
 const _n = 8;
 
 String _subject(int i) => 'Смета участка $i';
@@ -372,7 +374,7 @@ void main() {
       path = '${dir.path}/smeta.log';
       File(path).writeAsStringSync('Смета на ремонт кровли');
     });
-    tearDown(() => dir.deleteSync(recursive: true));
+    tearDown(() => dir.removeSync());
 
     Widget host({required bool pane}) {
       final message = Builder(

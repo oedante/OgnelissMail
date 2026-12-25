@@ -14,6 +14,7 @@ import 'package:ogneliss/core/theme/app_theme.dart';
 import 'package:ogneliss/features/mail/screens/attachment_preview_screen.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 
+import '../support/temp_dir.dart';
 import '../unit/msg_builder.dart';
 
 Future<void> _pump(WidgetTester tester, PreviewItem item, bool Function() ready) async {
@@ -51,7 +52,7 @@ void main() {
 
   tearDown(() async {
     try {
-      await dir.delete(recursive: true);
+      await dir.remove();
     } catch (_) {}
   });
 

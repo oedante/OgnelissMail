@@ -4257,7 +4257,6 @@
     <string name="projFromTemplate">من قالب</string>
     <string name="projSaveTemplate">حفظ كقالب</string>
     <string name="projTemplateName">اسم القالب</string>
-    <string name="projNoTemplates">لا توجد قوالب بعد. احفظ مشروعًا كقالب.</string>
     <string name="projStage">مرحلة</string>
     <string name="projStageTitleHint">المطلوب في هذه المرحلة</string>
     <string name="projOrder">الترتيب</string>
@@ -4741,4 +4740,24 @@
     <string name="quotaHintICloud">يتشارك بريد iCloud مساحة iCloud مع iCloud Drive والصور. لمعرفة ما يشغلها: على iPhone، الإعدادات ← اسمك ← iCloud. لتحرير مساحة البريد، احذف الرسائل الكبيرة والقديمة أدناه ثم أفرغ «المحذوفة».</string>
     <string name="quotaHintMail">مساحة الصندوق على الخادم: رسائل جميع المجلدات مع مرفقاتها، بما فيها «المحذوفة» والبريد العشوائي. لتحريرها، احذف الرسائل الكبيرة والقديمة أدناه وأفرغ «المحذوفة».</string>
     <string name="listOlderViaSearch">ابحث عن الرسائل الأقدم باستخدام البحث</string>
+    <string name="unsavedTitle">الخروج دون حفظ؟</string>
+    <string name="unsavedBody">سيُفقد ما أدخلته.</string>
+    <string name="unsavedLeave">عدم الحفظ</string>
+    <string name="deleteNamedQ">حذف “{name}”؟</string>
+    <string name="smimeRemoveBody">لن تُفتح الرسائل المشفّرة على هذا الجهاز حتى تضيف الشهادة مجددًا.</string>
+    <string name="projCancelBody">المراحل التي ستُلغى: {n}. سيتلقى المكلَّفون رسائل بإلغاء التكليفات.</string>
+    <string name="mergeOneQ">دمج جهات الاتصال؟</string>
+    <string name="mergeOneBody">ستبقى بطاقة واحدة بالبيانات المجمّعة، وتُحذف البقية من الخادم أيضًا.</string>
+    <string name="dlpVioClassified">رسالة مصنّفة سرية موجّهة إلى مستلمين خارجيين</string>
+    <string name="dlpVioSnils">تحتوي الرسالة على رقم SNILS (التأمين الروسي)</string>
+    <string name="dlpVioPassport">تحتوي الرسالة على بيانات جواز سفر</string>
+    <string name="dlpVioAccount">تحتوي الرسالة على رقم حساب مصرفي</string>
+    <string name="dlpVioCard">تحتوي الرسالة على رقم بطاقة مصرفية</string>
+    <string name="dlpVioMass">إرسال جماعي، عدد المستلمين: {n}</string>
+    <string name="dlpVioExe">برنامج في المرفق: {name}</string>
+    <string name="pinRemoveQ">إزالة رمز PIN؟</string>
+    <string name="pinRemoveBody">سيُفتح البريد دون رمز.</string>
+    <string name="sendingInMin">الإرسال خلال {n} دقيقة</string>
+    <string name="calFreeUntil">لا أحداث حتى {date}</string>
+    <string name="hiddenFoldersN">المجلدات المخفية: {n}</string>
 </resources>

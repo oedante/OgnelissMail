@@ -38,6 +38,7 @@ import '../../calendar/event_conflicts.dart' show meetingConflicts;
 import '../../calendar/widgets/ics_events_view.dart' show createEventExtra, eventRangeText;
 import 'package:drift/drift.dart' hide Column;
 import '../../../widgets/common/inline_notice.dart' show showInlineError;
+import '../../../core/errors/error_text.dart';
 
 class MeetingInviteBanner extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -156,7 +157,7 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
                 : !widget.account.usesEas && !isReplyOrForward));
     if (meeting == null && !canRespond) return const SizedBox.shrink();
 
-    const color = AppColors.infoBlue;
+    final color = AppColors.infoText(context);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 0),
@@ -171,11 +172,11 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
         children: [
           Row(
             children: [
-              const Icon(AppIcons.event_available, size: 18, color: color),
+              Icon(AppIcons.event_available, size: 18, color: color),
               const SizedBox(width: Space.s),
               Expanded(
                 child: Text(l10n.tr(invite != null && !invite.canReply && !invite.isCancel ? 'icsEvent' : 'meetingInvitation'),
-                    style: const TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 13)),
+                    style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 13)),
               ),
             ],
           ),
@@ -242,9 +243,9 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
               spacing: 8,
               runSpacing: 4,
               children: [
-                _btn(AppIcons.check, l10n.tr('accept'), 'accept', AppColors.successGreen, meeting, invite),
-                _btn(AppIcons.help, l10n.tr('meetingTentative'), 'tentative', AppColors.accentOrange, meeting, invite),
-                _btn(AppIcons.close, l10n.tr('decline'), 'decline', AppColors.errorRed, meeting, invite),
+                _btn(AppIcons.check, l10n.tr('accept'), 'accept', AppColors.successText(context), meeting, invite),
+                _btn(AppIcons.help, l10n.tr('meetingTentative'), 'tentative', AppColors.accentOrangeText(context), meeting, invite),
+                _btn(AppIcons.close, l10n.tr('decline'), 'decline', AppColors.errorText(context), meeting, invite),
               ],
             ),
           if (_error != null && _responded == null && !_busy)
@@ -461,9 +462,9 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
       subtitle: widget.email.subject.trim().isEmpty ? null : widget.email.subject.trim(),
       icon: switch (response) { 'accept' => AppIcons.check, 'tentative' => AppIcons.help, _ => AppIcons.close },
       iconColor: switch (response) {
-        'accept' => AppColors.successGreen,
-        'tentative' => AppColors.accentOrange,
-        _ => AppColors.errorRed,
+        'accept' => AppColors.successText(context),
+        'tentative' => AppColors.accentOrangeText(context),
+        _ => AppColors.errorText(context),
       },
       hint: l10n.tr('meetingCommentHint'),
       actionLabel: l10n.tr('send'),
@@ -563,7 +564,7 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
     } catch (e) {
       if (mounted) {
         setState(() => _error = '${l10n.tr('couldNotSendResponse')}: $e');
-        showInlineError('${l10n.error}: $e');
+        showInlineError('${l10n.tr('couldNotSendResponse')}: ${shownErrorText(e, l10n)}');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -584,7 +585,7 @@ class _ReplyCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final loc = l10n.localeCode;
     final kind = meeting.responseKind;
-    final color = switch (kind) { 1 => AppColors.successGreen, 2 => AppColors.accentOrange, _ => AppColors.errorRed };
+    final color = switch (kind) { 1 => AppColors.successText(context), 2 => AppColors.accentOrangeText(context), _ => AppColors.errorText(context) };
     final label = l10n.tr(switch (kind) { 1 => 'meetingReplyAccepted', 2 => 'meetingReplyTentative', _ => 'meetingReplyDeclined' });
     String range(DateTime a, DateTime b) {
       final s = a.toLocal(), e = b.toLocal();

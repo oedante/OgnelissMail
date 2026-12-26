@@ -21,6 +21,7 @@ import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../../services/mail/ews/ews_directory_extras.dart' show DirectoryRoom;
 import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/ui/section_band.dart';
+import '../../../core/errors/error_text.dart';
 
 /// Итог выбора: переговорная или «искать в адресной книге».
 sealed class RoomChoice {
@@ -88,7 +89,7 @@ class _RoomSheetState extends ConsumerState<_RoomSheet> {
       });
       if (pick != null) await _loadRooms(pick.email);
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = shownErrorText(e, AppLocalizations.of(context)));
     }
   }
 
@@ -121,7 +122,7 @@ class _RoomSheetState extends ConsumerState<_RoomSheet> {
         if (mounted && _list == listEmail) setState(() => _busyLoading = false);
       }
     } catch (e) {
-      if (mounted && _list == listEmail) setState(() => _error = '$e');
+      if (mounted && _list == listEmail) setState(() => _error = shownErrorText(e, AppLocalizations.of(context)));
     }
   }
 

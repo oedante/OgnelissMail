@@ -115,7 +115,7 @@ void main() {
       final draft = await (db.select(db.emails)..where((e) => e.id.equals(outboxId))).getSingle();
       expect(draft.folderId, 'drafts');
       final replaces = jsonDecode(prefs.getString('draft_replaces')!) as Map;
-      expect(replaces[outboxId], {'id': 'INBOX.Drafts:42', 'folderId': 'INBOX.Drafts'});
+      expect(replaces[outboxId], {'id': 'INBOX.Drafts:42', 'folderId': 'INBOX.Drafts', 'acc': 'a1'});
     });
 
     // «Отменить» на строке письма в ленте (01.12.2026): по id строки — и

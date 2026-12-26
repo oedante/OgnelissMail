@@ -32,6 +32,7 @@ import '../../mail/providers/mail_providers.dart';
 import '../../../widgets/ui/settings_group.dart' show SettingsSectionTitle;
 import '../../../core/theme/ogneliss_look.dart';
 import '../../../core/platform/app_share.dart';
+import '../../../widgets/ui/unsaved_guard.dart';
 
 class ContactGroupsScreen extends ConsumerWidget {
   const ContactGroupsScreen({super.key});
@@ -248,6 +249,15 @@ class _GroupEditorState extends ConsumerState<_GroupEditor> {
   late List<GroupMember> _members = [...?widget.group?.members];
   String? _error;
 
+  String _snapshot() => [_name.text, for (final m in _members) m.email].join('\n');
+  late final String _initial = _snapshot();
+
+  @override
+  void initState() {
+    super.initState();
+    _initial; // отсчёт — до первой правки
+  }
+
   @override
   void dispose() {
     _name.dispose();
@@ -292,7 +302,10 @@ class _GroupEditorState extends ConsumerState<_GroupEditor> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final current = DistributionGroup(name: _name.text.trim(), members: _members);
-    return Scaffold(
+    return UnsavedGuard(
+      isDirty: () => _snapshot() != _initial,
+      listenable: _name,
+      child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
         title: Text(l10n.tr(widget.group == null ? 'groupNew' : 'contactGroup')),
         actions: [
@@ -361,6 +374,7 @@ class _GroupEditorState extends ConsumerState<_GroupEditor> {
             ),
         ],
       ),
+    ),
     );
   }
 }

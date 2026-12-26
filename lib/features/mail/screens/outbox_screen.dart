@@ -38,6 +38,7 @@ import '../../../widgets/common/slidable_spring_back.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../data/models/folder_model.dart';
+import '../widgets/pending_send_strip.dart' show sendingInText;
 import '../providers/mail_providers.dart'
     show accountsProvider, emailsProvider, foldersProvider, selectedFolderIdProvider;
 
@@ -394,7 +395,7 @@ class _OutboxListState extends ConsumerState<OutboxList> {
     } else if (item.waiting(now)) {
       // Отсчёт (до часа) — секундами, отложенное — временем.
       status = left <= 3600
-          ? l10n.tr('sendingIn').replaceAll('{secs}', '$left')
+          ? sendingInText(l10n, left)
           : l10n.tr('queueScheduledAt').replaceAll('{time}', fmt.format(item.scheduledAt!));
     } else if (item.retryCount > 0) {
       status = l10n.tr('queueRetryN').replaceAll('{n}', '${item.retryCount}');

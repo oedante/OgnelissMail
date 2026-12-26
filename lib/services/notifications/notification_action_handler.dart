@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/logging/app_logger.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/models/email_model.dart';
+import '../../features/compose/widgets/dlp_check.dart';
 import '../../features/mail/providers/mail_providers.dart';
 import '../../data/providers/database_provider.dart';
 import '../../data/database/app_database.dart';
@@ -132,6 +133,7 @@ class NotificationActionHandler {
               subject: subject,
               replyText: inputText,
               originalEmailId: emailId,
+              folderId: folderId,
             );
           }
           break;
@@ -148,6 +150,7 @@ class NotificationActionHandler {
               subject: subject,
               replyText: replyText,
               originalEmailId: emailId,
+              folderId: folderId,
             );
           }
           break;
@@ -218,10 +221,11 @@ class NotificationActionHandler {
     required String subject,
     required String replyText,
     required String originalEmailId,
+    required String folderId,
   }) async {
     try {
-      AppLogger.info(
-          'Quick reply: "$replyText" -> $toEmail (re: $subject)');
+      // Текст, адрес и тему в журнал не пишем: он уходит в поддержку.
+      AppLogger.info('Быстрый ответ из уведомления: ${replyText.length} знаков');
 
       final accounts = _ref.read(accountsProvider);
       // Аккаунт мог быть удалён (уведомление/очередь пережили удаление) —
@@ -229,6 +233,31 @@ class NotificationActionHandler {
       final account = accounts.where((a) => a.id == accountId).firstOrNull;
       if (account == null) {
         AppLogger.warning('Аккаунт $accountId не найден — операция пропущена');
+        return;
+      }
+
+      // «Защита данных» (26.12.2026): в шторке спросить нельзя. Запрет —
+      // ответ не уходит, набранное показывает уведомление; предупреждение —
+      // только запись в журнале «Защиты данных».
+      final prefs = await SharedPreferences.getInstance();
+      final l10n = await AppLocalizations.load(prefs.getString('s_locale') ?? PlatformDispatcher.instance.locale.languageCode);
+      final dlp = checkDlp(
+        _ref.read,
+        l10n: l10n,
+        account: account,
+        recipients: [EmailAddress(email: toEmail)],
+        subject: subject,
+        body: replyText,
+      );
+      if (dlp != null && dlp.hasBlockingViolations) {
+        AppLogger.warning('Быстрый ответ из уведомления остановлен «Защитой данных»');
+        await _ref.read(notificationServiceProvider).showReplyBlockedNotification(
+          accountId: accountId,
+          emailId: originalEmailId,
+          folderId: folderId,
+          reason: dlpViolationText(dlp.violations.firstWhere((v) => v.blocking), l10n),
+          text: replyText,
+        );
         return;
       }
 

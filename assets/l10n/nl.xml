@@ -4154,7 +4154,6 @@
     <string name="projFromTemplate">Uit sjabloon</string>
     <string name="projSaveTemplate">Opslaan als sjabloon</string>
     <string name="projTemplateName">Naam van sjabloon</string>
-    <string name="projNoTemplates">Nog geen sjablonen. Sla een project op als sjabloon.</string>
     <string name="projStage">Fase</string>
     <string name="projStageTitleHint">Wat er in deze fase moet gebeuren</string>
     <string name="projOrder">Volgorde</string>
@@ -4638,4 +4637,24 @@
     <string name="quotaHintICloud">iCloud Mail deelt de iCloud-opslag met iCloud Drive en Foto’s. Wat het inneemt: op de iPhone, Instellingen → je naam → iCloud. Ruimte vrijmaken voor mail: verwijder grote en oude berichten hieronder en leeg daarna ‘Verwijderd’.</string>
     <string name="quotaHintMail">Ruimte van het postvak op de server: berichten in alle mappen met bijlagen, ook ‘Verwijderd’ en spam. Vrijmaken: verwijder grote en oude berichten hieronder en leeg ‘Verwijderd’.</string>
     <string name="listOlderViaSearch">Vind oudere berichten via zoeken</string>
+    <string name="unsavedTitle">Verlaten zonder op te slaan?</string>
+    <string name="unsavedBody">Wat u hebt ingevoerd, gaat verloren.</string>
+    <string name="unsavedLeave">Niet opslaan</string>
+    <string name="deleteNamedQ">“{name}” verwijderen?</string>
+    <string name="smimeRemoveBody">Versleutelde berichten gaan op dit apparaat niet open totdat u het certificaat opnieuw toevoegt.</string>
+    <string name="projCancelBody">In te trekken fasen: {n}. De uitvoerders krijgen een e-mail dat de opdrachten zijn ingetrokken.</string>
+    <string name="mergeOneQ">Contacten samenvoegen?</string>
+    <string name="mergeOneBody">Er blijft één kaart met alle gegevens over; de rest wordt verwijderd, ook op de server.</string>
+    <string name="dlpVioClassified">Als vertrouwelijk gemarkeerd bericht aan externe ontvangers</string>
+    <string name="dlpVioSnils">Het bericht bevat een SNILS-nummer (Russische verzekering)</string>
+    <string name="dlpVioPassport">Het bericht bevat paspoortgegevens</string>
+    <string name="dlpVioAccount">Het bericht bevat een bankrekeningnummer</string>
+    <string name="dlpVioCard">Het bericht bevat een bankkaartnummer</string>
+    <string name="dlpVioMass">Massaverzending, ontvangers: {n}</string>
+    <string name="dlpVioExe">Programma in de bijlage: {name}</string>
+    <string name="pinRemoveQ">Pincode verwijderen?</string>
+    <string name="pinRemoveBody">E-mail wordt zonder code geopend.</string>
+    <string name="sendingInMin">Verzenden over {n} min</string>
+    <string name="calFreeUntil">Geen afspraken tot {date}</string>
+    <string name="hiddenFoldersN">Verborgen mappen: {n}</string>
 </resources>

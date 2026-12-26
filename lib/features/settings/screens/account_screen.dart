@@ -119,8 +119,7 @@ class AccountScreen extends ConsumerWidget {
       // Аккаунт удалили (в том числе с этого экрана) — показывать нечего.
       return Scaffold(appBar: TextScaleCapBar(child: AppBar()), body: Center(child: Text(l10n.tr('noAccounts'))));
     }
-    final settings = ref.watch(settingsProvider);
-    final isPrimary = account.isPrimary || settings.activeAccountId == account.id;
+    final isPrimary = account.isPrimary;
     final q = '?accountId=${Uri.encodeQueryComponent(account.id)}';
     final dav = DavPimService.providerOf(account);
 

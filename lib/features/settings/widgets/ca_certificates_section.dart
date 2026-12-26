@@ -19,6 +19,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/common/quick_long_press.dart' show SecondaryTap;
+import '../../../widgets/ui/confirm_dialog.dart';
 
 class CaCertificatesSection extends StatefulWidget {
   const CaCertificatesSection({super.key});
@@ -239,6 +240,10 @@ class _CaCertificatesSectionState extends State<CaCertificatesSection>
             subtitle: Text(store.imported.isEmpty ? l10n.tr('caImportedEmpty') : l10n.tr('caImportedDesc')),
           ),
           ...store.imported.map((c) => _cert(c, onDelete: () async {
+                if (!await confirmDestructive(context,
+                    title: l10n.tr('deleteNamedQ').replaceAll('{name}', c.commonName))) {
+                  return;
+                }
                 await store.removeImported(c.fingerprint);
                 _restartNote();
                 if (mounted) setState(() {});

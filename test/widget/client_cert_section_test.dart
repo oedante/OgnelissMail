@@ -123,6 +123,10 @@ void main() {
     // Кнопки — только у своего.
     expect(find.byTooltip(l10n.tr('clientCertEditDomains')), findsOneWidget);
     await tester.tap(find.byTooltip(l10n.tr('delete')));
+    await tester.pumpAndSettle();
+    // Удаление — с вопросом (26.12.2026).
+    expect(find.text('EC User'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, l10n.delete));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
     expect(find.text('EC User'), findsNothing);

@@ -47,6 +47,7 @@ import '../../mail/providers/mail_providers.dart';
 import 'attachment_preview_screen.dart';
 import '../../../core/platform/app_share.dart';
 import '../../../widgets/common/quick_long_press.dart' show SecondaryTap, secondaryAsHold;
+import '../../../core/errors/error_text.dart';
 
 /// Модель вложения в хабе
 class AttachmentHubItem {
@@ -340,7 +341,7 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
           .getAttachmentBytes(account, item.attachmentId, emailId: item.emailId, waitForNetwork: true);
       return await cache.put(cacheKey, item.name, bytes);
     } catch (e) {
-      showInlineError('${l10n.tr('attachDownloadFailed')}: $e');
+      showInlineError('${l10n.tr('attachDownloadFailed')}: ${shownErrorText(e, l10n)}');
       return null;
     } finally {
       if (mounted) setState(() => _busy.remove(item.key));
@@ -684,7 +685,7 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('$e')),
+              error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
             ),
           ),
         ],

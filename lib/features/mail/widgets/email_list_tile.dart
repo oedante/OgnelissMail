@@ -163,7 +163,7 @@ class EmailListTile extends ConsumerWidget {
     }
     final (icon, color) = switch (state) {
       3 => (AppIcons.bookmark_added, AppColors.successText(context)),
-      2 => (AppIcons.bookmark, AppColors.accentOrange),
+      2 => (AppIcons.bookmark, AppColors.accentOrangeText(context)),
       _ => (AppIcons.bookmark, Theme.of(context).colorScheme.primary),
     };
     return Icon(icon, size: 14, fill: 1, color: color);
@@ -173,7 +173,7 @@ class EmailListTile extends ConsumerWidget {
         AppIcons.watch_later,
         size: 14,
         fill: 1,
-        color: state == 2 ? AppColors.accentOrange : const Color(0xFF7B61B8),
+        color: state == 2 ? AppColors.accentOrangeText(context) : AppColors.laterText(context),
       );
 
   /// Цвет и короткое имя ящика для отметки в общей ленте. Имя — то, что
@@ -371,7 +371,7 @@ class EmailListTile extends ConsumerWidget {
       fontWeight: isUnread ? FontWeight.w600 : FontWeight.w400,
     );
     final previewStyle = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+      color: AppColors.mutedText(context),
       fontWeight: FontWeight.w400,
     );
 
@@ -595,7 +595,7 @@ class EmailListTile extends ConsumerWidget {
                                         ? AppColors.errorText(context)
                                         : fresh
                                             ? theme.colorScheme.primary
-                                            : theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                                            : AppColors.mutedText(context),
                                     fontWeight: overdue ? FontWeight.w600 : (fresh ? FontWeight.w700 : null),
                                     fontSize: 12,
                                   ),
@@ -657,12 +657,12 @@ class EmailListTile extends ConsumerWidget {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(AppIcons.forum, size: 10, color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+                                      Icon(AppIcons.forum, size: 10, color: AppColors.mutedText(context)),
                                       const SizedBox(width: 2),
                                       Text(
                                         '$convCount',
                                         style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600,
-                                            color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+                                            color: AppColors.mutedText(context)),
                                       ),
                                     ],
                                   ),
@@ -694,7 +694,7 @@ class EmailListTile extends ConsumerWidget {
                                         maxLines: previewLines,
                                         overflow: TextOverflow.ellipsis,
                                         style: theme.textTheme.bodySmall?.copyWith(
-                                          color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+                                          color: AppColors.mutedText(context),
                                         ),
                                       )
                                     : PreviewText(
@@ -703,7 +703,7 @@ class EmailListTile extends ConsumerWidget {
                                         email.preview,
                                         lines: previewLines,
                                         style: theme.textTheme.bodySmall?.copyWith(
-                                          color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+                                          color: AppColors.mutedText(context),
                                         ),
                                       ),
                               ),

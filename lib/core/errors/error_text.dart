@@ -5,10 +5,25 @@
 // «Exception: EAS SendMail: HTTP 0 (письмо не отправлено)»).
 
 import '../../l10n/app_localizations.dart';
+import '../logging/app_logger.dart';
 import '../utils/text_safe.dart';
 
+/// То же для экрана (26.12.2026): человеку — коротко, полный текст — в
+/// журнал: по нему поддержка и разбирается. Строится и при перерисовке
+/// экрана, поэтому одна и та же ошибка подряд записывается один раз.
+String shownErrorText(Object e, AppLocalizations l10n) {
+  final full = '$e';
+  if (full != _lastShown) {
+    _lastShown = full;
+    AppLogger.warning('Ошибка на экране: $full');
+  }
+  return shortErrorText(e, l10n);
+}
+
+String? _lastShown;
+
 String shortErrorText(Object e, AppLocalizations l10n) {
-  var t = '$e'.replaceFirst(RegExp(r'^(Exception|[A-Za-z]+Exception|[A-Za-z]+Error):\s*'), '');
+  var t = '$e'.replaceFirst(RegExp(r'^(Exception|Bad state|[A-Za-z]+Exception|[A-Za-z]+Error):\s*'), '');
   final l = t.toLowerCase();
   if (l.contains('failed host lookup') ||
       l.contains('no address associated') ||

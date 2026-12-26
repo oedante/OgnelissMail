@@ -4154,7 +4154,6 @@
     <string name="projFromTemplate">Da modello</string>
     <string name="projSaveTemplate">Salva come modello</string>
     <string name="projTemplateName">Nome del modello</string>
-    <string name="projNoTemplates">Ancora nessun modello. Salvate un progetto come modello.</string>
     <string name="projStage">Fase</string>
     <string name="projStageTitleHint">Cosa fare in questa fase</string>
     <string name="projOrder">Ordine</string>
@@ -4638,4 +4637,24 @@
     <string name="quotaHintICloud">La posta di iCloud condivide lo spazio iCloud con iCloud Drive e Foto. Cosa lo occupa: sull’iPhone, Impostazioni → il tuo nome → iCloud. Per liberare spazio nella posta, elimina i messaggi pesanti e vecchi qui sotto, poi svuota «Eliminati».</string>
     <string name="quotaHintMail">Spazio della casella sul server: messaggi di tutte le cartelle con allegati, inclusi «Eliminati» e lo spam. Per liberarlo, elimina i messaggi pesanti e vecchi qui sotto e svuota «Eliminati».</string>
     <string name="listOlderViaSearch">Trova i messaggi più vecchi con la ricerca</string>
+    <string name="unsavedTitle">Uscire senza salvare?</string>
+    <string name="unsavedBody">I dati inseriti andranno persi.</string>
+    <string name="unsavedLeave">Non salvare</string>
+    <string name="deleteNamedQ">Eliminare “{name}”?</string>
+    <string name="smimeRemoveBody">I messaggi cifrati non si apriranno su questo dispositivo finché non aggiungi di nuovo il certificato.</string>
+    <string name="projCancelBody">Fasi da annullare: {n}. Gli incaricati riceveranno un’email di annullamento.</string>
+    <string name="mergeOneQ">Unire i contatti?</string>
+    <string name="mergeOneBody">Rimarrà una sola scheda con tutti i dati; le altre saranno eliminate, anche sul server.</string>
+    <string name="dlpVioClassified">Messaggio contrassegnato come riservato a destinatari esterni</string>
+    <string name="dlpVioSnils">Il messaggio contiene un numero SNILS (assicurazione russa)</string>
+    <string name="dlpVioPassport">Il messaggio contiene dati del passaporto</string>
+    <string name="dlpVioAccount">Il messaggio contiene un numero di conto bancario</string>
+    <string name="dlpVioCard">Il messaggio contiene un numero di carta bancaria</string>
+    <string name="dlpVioMass">Invio di massa, destinatari: {n}</string>
+    <string name="dlpVioExe">Programma in allegato: {name}</string>
+    <string name="pinRemoveQ">Rimuovere il PIN?</string>
+    <string name="pinRemoveBody">La posta si aprirà senza codice.</string>
+    <string name="sendingInMin">Invio tra {n} min</string>
+    <string name="calFreeUntil">Nessun evento fino al {date}</string>
+    <string name="hiddenFoldersN">Cartelle nascoste: {n}</string>
 </resources>

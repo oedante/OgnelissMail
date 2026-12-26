@@ -16,6 +16,7 @@ import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
+import '../../../widgets/ui/confirm_dialog.dart';
 
 class DuplicateContactsScreen extends ConsumerStatefulWidget {
   const DuplicateContactsScreen({super.key});
@@ -119,6 +120,10 @@ class _DuplicateContactsScreenState extends ConsumerState<DuplicateContactsScree
   }
 
   Future<void> _mergeOne(List<Contact> g) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirmDestructive(context,
+        title: l10n.tr('mergeOneQ'), message: l10n.tr('mergeOneBody'), action: l10n.tr('merge'));
+    if (!ok || !mounted) return;
     setState(() => _busy = true);
     await _mergeGroup(g);
     await _find();
@@ -126,18 +131,11 @@ class _DuplicateContactsScreenState extends ConsumerState<DuplicateContactsScree
   }
 
   Future<void> _mergeAll(AppLocalizations l10n) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('mergeAll')),
-        content: Text(l10n.tr('mergeAllConfirm').replaceAll('{n}', '${_groups.length}')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tr('cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('merge'))),
-        ],
-      ),
-    );
-    if (ok != true) return;
+    final ok = await confirmDestructive(context,
+        title: l10n.tr('mergeAll'),
+        message: l10n.tr('mergeAllConfirm').replaceAll('{n}', '${_groups.length}'),
+        action: l10n.tr('merge'));
+    if (!ok) return;
     setState(() => _busy = true);
     for (final g in [..._groups]) {
       await _mergeGroup(g);

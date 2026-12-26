@@ -39,6 +39,12 @@ final pendingSendsProvider = StreamProvider.autoDispose<List<Email>>((ref) {
       .watch();
 });
 
+/// «Отправка через 12 с»; дольше полутора минут — минутами («через 29 мин»):
+/// «через 1740 с» человек считал в уме (26.12.2026).
+String sendingInText(AppLocalizations l10n, int seconds) => seconds <= 90
+    ? l10n.tr('sendingIn').replaceAll('{secs}', '$seconds')
+    : l10n.tr('sendingInMin').replaceAll('{n}', '${(seconds / 60).ceil()}');
+
 class PendingSendStrip extends ConsumerStatefulWidget {
   const PendingSendStrip({super.key});
 
@@ -109,7 +115,7 @@ class _PendingSendStripState extends ConsumerState<PendingSendStrip> {
                   () {
                     final left = e.sentAt == null ? 0 : e.sentAt!.difference(now).inSeconds;
                     return left > 0
-                        ? l10n.tr('sendingIn').replaceAll('{secs}', '$left')
+                        ? sendingInText(l10n, left)
                         : l10n.tr('sendingNow');
                   }(),
                   style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),

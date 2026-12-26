@@ -86,7 +86,7 @@ class _OfflineIndicatorState extends ConsumerState<OfflineIndicator> {
     // Очередь пуста — значка нет (сеть показывает строка под названием папки).
     if (!_shown || pending == 0) return const SizedBox.shrink();
 
-    final color = offline ? AppColors.warningYellow : AppColors.primaryBlue;
+    final color = offline ? AppColors.warningText(context) : Theme.of(context).colorScheme.primary;
 
     return Tooltip(
       message: l10n.tr('pendingInQueue'),
@@ -95,7 +95,8 @@ class _OfflineIndicatorState extends ConsumerState<OfflineIndicator> {
         // Список с действиями: отправить, удалить, отменить изменения.
         onTap: () => showQueueSheet(context),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: 6),
+          // Высота нажатия — 40 (было 30).
+          padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: 11),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

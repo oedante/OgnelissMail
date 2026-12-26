@@ -23,6 +23,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../screens/outbox_screen.dart' show OutboxItem, outboxItemsProvider;
+import 'pending_send_strip.dart' show sendingInText;
 
 /// Письмо — строка «Исходящих» в ленте: отсчёт перед отправкой (Undo Send).
 bool isOutboxFeedEmail(EmailModel e) => e.folderId == 'outbox' && e.id.startsWith('undosend_');
@@ -137,7 +138,7 @@ class _OutboxFeedRowState extends ConsumerState<OutboxFeedRow> with SingleTicker
       OutboxRowState.scheduled => _capital(l10n
           .tr('queueScheduledAt')
           .replaceAll('{time}', DateFormat('d MMM, HH:mm', l10n.localeCode).format(at!))),
-      OutboxRowState.waiting => l10n.tr('sendingIn').replaceAll('{secs}', '${(left / 1000).ceil()}'),
+      OutboxRowState.waiting => sendingInText(l10n, (left / 1000).ceil()),
     };
     final color = state == OutboxRowState.failed ? scheme.error : scheme.primary;
     // Полоса отсчёта: от «Отправить» (время строки) до отправки.

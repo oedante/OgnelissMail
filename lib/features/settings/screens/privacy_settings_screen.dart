@@ -5,6 +5,8 @@
 // «Синхронизации и фоне», сертификаты и защита данных — в «Для опытных».
 // «Названия в виджетах» при PIN-коде — 19.12.2026, просьба владельца.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -20,6 +22,7 @@ import '../../../widgets/common/readable_width.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../providers/widget_prefs.dart' show widgetTitlesWithPinProvider;
+import '../../../widgets/ui/confirm_dialog.dart';
 
 class PrivacySettingsScreen extends ConsumerWidget {
   const PrivacySettingsScreen({super.key});
@@ -52,7 +55,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                         if (v) {
                           _showSetPinDialog(context, ref, l10n);
                         } else {
-                          ref.read(pinLockProvider.notifier).removePin();
+                          unawaited(_removePin(context, ref, l10n));
                         }
                       },
               ),
@@ -83,35 +86,102 @@ class PrivacySettingsScreen extends ConsumerWidget {
     );
   }
 
+  /// Выключить PIN-код — с вопросом: раньше его снимало одно касание
+  /// (26.12.2026).
+  Future<void> _removePin(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    final pin = ref.read(pinLockProvider.notifier);
+    if (await confirmDestructive(context,
+        title: l10n.tr('pinRemoveQ'), message: l10n.tr('pinRemoveBody'), action: l10n.tr('turnOff'))) {
+      await pin.removePin();
+    }
+  }
+
   void _showSetPinDialog(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
-    final controller = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('setPin')),
-        content: TextField(
-          controller: controller,
-          keyboardType: TextInputType.number,
-          // Только цифры: экран блокировки вводит только цифры, и PIN с
-          // буквами навсегда закрыл бы доступ к приложению.
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          maxLength: 6,
-          obscureText: true,
-          decoration: InputDecoration(hintText: l10n.tr('pinHint')),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(l10n.cancel)),
-          FilledButton(
-              onPressed: () {
-                if (controller.text.length >= 4) {
-                  ref.read(pinLockProvider.notifier).setPin(controller.text);
-                  Navigator.of(ctx).pop();
-                  HapticFeedback.mediumImpact();
-                }
-              },
-              child: Text(l10n.save)),
-        ],
-      ),
+    unawaited(showDialog<void>(context: context, builder: (_) => const SetPinDialog()));
+  }
+}
+
+/// Новый PIN-код — дважды (26.12.2026): поле скрыто, и опечатка в
+/// единственном вводе закрыла бы приложение кодом, которого никто не знает.
+class SetPinDialog extends ConsumerStatefulWidget {
+  const SetPinDialog({super.key});
+
+  @override
+  ConsumerState<SetPinDialog> createState() => _SetPinDialogState();
+}
+
+class _SetPinDialogState extends ConsumerState<SetPinDialog> {
+  final _pin = TextEditingController();
+  final _again = TextEditingController();
+  final _againFocus = FocusNode();
+  String? _pinError;
+  String? _againError;
+
+  @override
+  void dispose() {
+    _pin.dispose();
+    _again.dispose();
+    _againFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save(AppLocalizations l10n) async {
+    if (_pin.text.length < 4) {
+      setState(() => _pinError = l10n.tr('pinTooShort').replaceAll('{n}', '4'));
+      return;
+    }
+    if (_pin.text != _again.text) {
+      setState(() => _againError = l10n.tr('pinMismatch'));
+      _againFocus.requestFocus();
+      return;
+    }
+    final ok = await ref.read(pinLockProvider.notifier).setPin(_pin.text);
+    if (!mounted) return;
+    if (!ok) {
+      setState(() => _pinError = l10n.tr('pinHint'));
+      return;
+    }
+    unawaited(HapticFeedback.mediumImpact());
+    Navigator.of(context).pop();
+  }
+
+  Widget _field(TextEditingController c, String label,
+          {String? hint, String? error, FocusNode? focus, required VoidCallback onDone, bool first = false}) =>
+      TextField(
+        controller: c,
+        focusNode: focus,
+        autofocus: first,
+        keyboardType: TextInputType.number,
+        textInputAction: first ? TextInputAction.next : TextInputAction.done,
+        // Только цифры: экран блокировки вводит только цифры, и PIN с
+        // буквами навсегда закрыл бы доступ к приложению.
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        maxLength: 6,
+        obscureText: true,
+        onChanged: (_) {
+          if (_pinError != null || _againError != null) setState(() => _pinError = _againError = null);
+        },
+        onSubmitted: (_) => onDone(),
+        decoration: InputDecoration(labelText: label, helperText: hint, errorText: error),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.tr('setPin')),
+      scrollable: true,
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        _field(_pin, l10n.tr('pinCode'),
+            hint: l10n.tr('pinHint'), error: _pinError, first: true, onDone: _againFocus.requestFocus),
+        const SizedBox(height: Space.s),
+        _field(_again, l10n.tr('pinConfirm'),
+            error: _againError, focus: _againFocus, onDone: () => unawaited(_save(l10n))),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        FilledButton(onPressed: () => unawaited(_save(l10n)), child: Text(l10n.save)),
+      ],
     );
   }
 }

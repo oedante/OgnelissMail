@@ -33,6 +33,7 @@ import '../../../widgets/common/inline_notice.dart' show showInlineError;
 import '../../../widgets/common/peek_card.dart';
 import '../providers/mail_providers.dart' show emailsProvider;
 import '../screens/attachment_preview_screen.dart' show PreviewItem, openAttachment;
+import '../../../core/errors/error_text.dart';
 
 /// Можно ли ответить на приглашение прямо из карточки: запрос на встречу от
 /// сервера Exchange (ActiveSync MeetingRequest, EWS), ещё без ответа, не
@@ -109,7 +110,7 @@ Future<bool> peekRespondInvite(
     unawaited(emails.refresh().catchError((Object _) {}));
     return true;
   } catch (err) {
-    showInlineError('${l10n.tr('couldNotSendResponse')}: $err');
+    showInlineError('${l10n.tr('couldNotSendResponse')}: ${shownErrorText(err, l10n)}');
     return false;
   }
 }
@@ -138,7 +139,7 @@ Future<String?> peekFetchFile(WidgetRef ref, AccountModel? account, EmailModel e
     final bytes = await engine.getAttachmentBytes(account, a.id, emailId: e.id, waitForNetwork: true);
     return await cache.put(key, a.name, bytes);
   } catch (err) {
-    showInlineError('${l10n.tr('attachDownloadFailed')}: $err');
+    showInlineError('${l10n.tr('attachDownloadFailed')}: ${shownErrorText(err, l10n)}');
     return null;
   }
 }

@@ -4160,7 +4160,6 @@
     <string name="projFromTemplate">Depuis un modèle</string>
     <string name="projSaveTemplate">Enregistrer comme modèle</string>
     <string name="projTemplateName">Nom du modèle</string>
-    <string name="projNoTemplates">Aucun modèle pour l\'instant. Enregistrez un projet comme modèle.</string>
     <string name="projStage">Étape</string>
     <string name="projStageTitleHint">Que faire à cette étape</string>
     <string name="projOrder">Ordre</string>
@@ -4644,4 +4643,24 @@
     <string name="quotaHintICloud">iCloud Mail partage le stockage iCloud avec iCloud Drive et Photos. Ce qui l’occupe : sur l’iPhone, Réglages → votre nom → iCloud. Pour libérer de l’espace mail, supprimez les messages lourds et anciens ci-dessous, puis videz « Éléments supprimés ».</string>
     <string name="quotaHintMail">Espace de la boîte sur le serveur : messages de tous les dossiers avec pièces jointes, y compris « Éléments supprimés » et le spam. Pour le libérer, supprimez les messages lourds et anciens ci-dessous et videz « Éléments supprimés ».</string>
     <string name="listOlderViaSearch">Retrouvez les messages plus anciens avec la recherche</string>
+    <string name="unsavedTitle">Quitter sans enregistrer ?</string>
+    <string name="unsavedBody">Votre saisie sera perdue.</string>
+    <string name="unsavedLeave">Ne pas enregistrer</string>
+    <string name="deleteNamedQ">Supprimer « {name} » ?</string>
+    <string name="smimeRemoveBody">Les messages chiffrés ne s’ouvriront plus sur cet appareil tant que vous n’aurez pas rajouté le certificat.</string>
+    <string name="projCancelBody">Étapes à annuler : {n}. Les personnes recevront un e-mail indiquant que leurs missions sont annulées.</string>
+    <string name="mergeOneQ">Fusionner les contacts ?</string>
+    <string name="mergeOneBody">Une seule fiche avec toutes les données restera ; les autres seront supprimées, sur le serveur aussi.</string>
+    <string name="dlpVioClassified">Message marqué confidentiel vers des destinataires externes</string>
+    <string name="dlpVioSnils">Le message contient un numéro SNILS (assurance russe)</string>
+    <string name="dlpVioPassport">Le message contient des données de passeport</string>
+    <string name="dlpVioAccount">Le message contient un numéro de compte bancaire</string>
+    <string name="dlpVioCard">Le message contient un numéro de carte bancaire</string>
+    <string name="dlpVioMass">Envoi en masse, destinataires : {n}</string>
+    <string name="dlpVioExe">Programme en pièce jointe : {name}</string>
+    <string name="pinRemoveQ">Supprimer le code PIN ?</string>
+    <string name="pinRemoveBody">Le courrier s’ouvrira sans code.</string>
+    <string name="sendingInMin">Envoi dans {n} min</string>
+    <string name="calFreeUntil">Aucun événement jusqu’au {date}</string>
+    <string name="hiddenFoldersN">Dossiers masqués : {n}</string>
 </resources>

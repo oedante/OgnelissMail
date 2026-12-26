@@ -352,7 +352,9 @@ Future<void> showAssignmentPeek(BuildContext context, WidgetRef ref, AssignmentV
             color: AppColors.errorText(context),
             onTap: () => unawaited(() async {
               final ok = await confirmDestructive(context,
-                  title: l10n.tr('assignCancel'), message: l10n.tr('assignCancelConfirm'));
+                  title: l10n.tr('assignCancel'),
+                  message: l10n.tr('assignCancelConfirm'),
+                  action: l10n.tr('assignCancel'));
               if (ok && context.mounted) assignmentGuarded(context, v, () => svc.setStatus(v, AssignmentStatus.cancelled));
             }()),
           ),
@@ -360,7 +362,11 @@ Future<void> showAssignmentPeek(BuildContext context, WidgetRef ref, AssignmentV
           icon: AppIcons.delete,
           label: l10n.tr('assignDeleteLocal'),
           color: AppColors.errorText(context),
-          onTap: () => assignmentGuarded(context, v, () => svc.delete(v)),
+          onTap: () => unawaited(() async {
+            final ok = await confirmDestructive(context,
+                title: l10n.tr('deleteNamedQ').replaceAll('{name}', v.row.title), action: l10n.tr('assignDeleteLocal'));
+            if (ok && context.mounted) assignmentGuarded(context, v, () => svc.delete(v));
+          }()),
         ),
       ]),
     ],

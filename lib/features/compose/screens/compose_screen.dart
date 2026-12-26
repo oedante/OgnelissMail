@@ -73,8 +73,7 @@ import '../../../data/models/contact_model.dart';
 import '../../../services/mail/offline_send_service.dart';
 import '../../settings/providers/feature_flags_provider.dart';
 import '../widgets/recipients_check.dart';
-import '../../../services/security/dlp_service.dart';
-import '../../settings/screens/dlp_settings_screen.dart' show dlpSettingsProvider;
+import '../widgets/dlp_check.dart';
 import '../../../services/mail/attachment_hint_service.dart';
 import '../../../services/mail/paste_cleaner.dart';
 import '../../../widgets/common/shared_mailbox_badge.dart';
@@ -117,6 +116,7 @@ import '../../../core/theme/ogneliss_look.dart';
 import '../../../widgets/common/account_avatar.dart';
 import '../../mail/screens/attachment_hub_screen.dart' show PickedHubFile;
 import '../minimized_compose.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
 
 
 class ComposeScreen extends ConsumerStatefulWidget {
@@ -791,6 +791,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// ответ, продолжает тот черновик — под его id (см. [_resumeReplyDraft]).
   String _draftId = 'draft-';
   ({String id, String folderId})? _serverDraft;
+
+  /// Ящик, в котором лежит [_serverDraft]: «От» в письме могут сменить.
+  String? _serverDraftAccountId;
   late final DraftSyncService _draftSync;
   late final ReplyDraftsNotifier _replyDrafts;
 
@@ -2051,7 +2054,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         _draftId = id;
         _draftSync.beginEdit(_draftId);
       }
-      if (!local) _serverDraft = (id: row.id, folderId: row.folderId);
+      if (!local) {
+        _serverDraft = (id: row.id, folderId: row.folderId);
+        _serverDraftAccountId = row.accountId;
+      }
       // «Ответить» продолжает начатый ответ, а он свёрнут, — тоже возврат.
       if (_resumed == null) {
         final r = _minimized.take(id);
@@ -2189,7 +2195,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
     if (complete) {
       // Новая версия заменит эту копию при выгрузке.
-      unawaited(_draftSync.rememberReplace(_draftId, sd));
+      unawaited(_draftSync.rememberReplace(_draftId, sd, accountId: row.accountId));
     } else {
       AppLogger.warning('Черновик с сервера открыт не целиком — прежняя копия на сервере сохранится');
     }
@@ -2899,7 +2905,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         ? SizedBox(
             width: Sizes.iconRow,
             height: Sizes.iconRow,
-            child: CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).colorScheme.onPrimary),
+            // Кнопка в это время серая: белый круг на ней не был виден.
+            child: CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).colorScheme.onSurfaceVariant),
           )
         : const Icon(AppIcons.send);
     void send() => _onSend(l10n, settings);
@@ -3008,7 +3015,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                         )
                       else
                         Icon(p.failed ? AppIcons.warning : AppIcons.download,
-                            size: 18, color: p.failed ? AppColors.errorRed : scheme.primary),
+                            size: 18, color: p.failed ? AppColors.errorText(context) : scheme.primary),
                       const SizedBox(width: Space.xs + 2),
                       Flexible(
                         child: InkWell(
@@ -3031,7 +3038,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.labelSmall?.copyWith(
-                                      color: p.failed ? AppColors.errorRed : scheme.onSurfaceVariant)),
+                                      color: p.failed ? AppColors.errorText(context) : scheme.onSurfaceVariant)),
                             ],
                           ),
                         ),
@@ -3847,9 +3854,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   Widget _fieldToggle(ThemeData theme, String text, VoidCallback onTap) => TextButton(
         onPressed: onTap,
         style: TextButton.styleFrom(
-          visualDensity: VisualDensity.compact,
           padding: const EdgeInsets.symmetric(horizontal: Space.s),
-          minimumSize: const Size(0, 32),
+          minimumSize: const Size(48, 40),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: Text(text, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
@@ -3983,7 +3989,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     ));
   }
 
-  Future<void> _applyControlOnSend() async {
+  /// Отметка «На контроль» у отправляемого письма ([at] — отправка по
+  /// расписанию: копия в «Отправленных» появится не раньше).
+  Future<void> _applyControlOnSend({DateTime? at}) async {
     final account = _fromAccount;
     if (account == null || !ref.read(settingsProvider).mailControl) return;
     try {
@@ -3992,11 +4000,13 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           accountId: account.id,
           subject: _subjectController.text.trim(),
           firstTo: _toRecipients.first.email,
+          notBefore: at,
         );
       }
-      // Ответ на письмо «должен ответить» — сразу «Исполнено».
+      // Ответ на письмо «должен ответить» — сразу «Исполнено»; отложенный
+      // ещё можно отменить — отметку снимет проверка, когда он уйдёт.
       final src = widget.replyToId;
-      if (src != null) {
+      if (src != null && at == null) {
         final db = ref.read(databaseProvider);
         final row = await db.getEmailById(src, accountId: widget.accountId ?? account.id);
         if (row != null && row.controlState == ControlState.mustReply) {
@@ -4633,8 +4643,12 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                               trailing: IconButton(
                                 tooltip: l10n.tr('delete'),
                                 icon: const Icon(AppIcons.delete, size: 20),
-                                onPressed: () =>
-                                    ref2.read(distributionGroupsProvider.notifier).deleteGroup(g.name),
+                                onPressed: () async {
+                                  final groups = ref2.read(distributionGroupsProvider.notifier);
+                                  final ok = await confirmDestructive(ctx,
+                                      title: l10n.tr('groupDeleteTitle').replaceAll('{name}', g.name));
+                                  if (ok) await groups.deleteGroup(g.name);
+                                },
                               ),
                             ))
                         .toList(),
@@ -5135,8 +5149,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       unawaited(HapticFeedback.heavyImpact());
       return;
     }
-    if (!await _smimeAllowsSend(l10n)) return;
-    if (!mounted) return;
+    if (!await _checksBeforeSend(l10n) || !mounted) return;
 
     // Выбор даты
     final now = DateTime.now();
@@ -5199,6 +5212,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
             requestDeliveryReport: _requestDeliveryReport,
             requestReadReceipt: _readReceipt,
           );
+      unawaited(_applyControlOnSend(at: scheduledAt));
       _rememberCategories(at: scheduledAt);
       // Письмо в очереди — черновик больше не нужен (25.11.2026: раньше окно
       // при закрытии сохраняло его, и письмо оставалось в «Черновиках»).
@@ -5237,25 +5251,13 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
   }
 
-  Future<void> _onSendGuarded(AppLocalizations l10n, AppSettings settings) async {
-    // Захватываем незакоммиченный текст из полей (если пользователь не нажал Enter)
-    _commitPendingRecipient(_toController, _toRecipients);
-    _commitPendingRecipient(_ccController, _ccRecipients);
-    _commitPendingRecipient(_bccController, _bccRecipients);
-    if (!_addressesOk(l10n)) return;
-
-    if (_toRecipients.isEmpty) {
-      // Подсказка у поля «Кому» (всплывающие сообщения отключены — раньше
-      // нажатие «Отправить» без адресата выглядело так, будто ничего не
-      // произошло).
-      setState(() => _toError = l10n.tr('specifyRecipient'));
-      _toFocus.requestFocus();
-      unawaited(HapticFeedback.heavyImpact());
-      return;
-    }
-
-    if (!await _smimeAllowsSend(l10n)) return;
-    if (!mounted) return;
+  /// Проверки перед отправкой — одни и те же для «Отправить» и «Отправить
+  /// позже» (26.12.2026). Раньше отложенное письмо уходило без вопросов о
+  /// группе рассылки, внешних получателях и забытом вложении и мимо «Защиты
+  /// данных», даже когда она запрещает отправку. false — не отправлять.
+  Future<bool> _checksBeforeSend(AppLocalizations l10n) async {
+    if (!await _smimeAllowsSend(l10n)) return false;
+    if (!mounted) return false;
 
     // Группы рассылки среди получателей: письмо уйдёт всем их участникам —
     // одна строка в «Кому» может означать сотни человек. Подтверждение один
@@ -5276,39 +5278,25 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           ],
         ),
       );
-      if (ok != true || !mounted) return;
+      if (ok != true || !mounted) return false;
     }
 
-    // DLP-проверка (если включена)
-    // Правила защиты от утечек — политика организации, для рабочих ящиков.
-    if (settings.dlpEnabled && (_fromAccount?.isMsExchange ?? false)) {
-      final dlpService = ref.read(dlpServiceProvider);
-      final policy = ref.read(dlpSettingsProvider);
-      final dlpResult = dlpService.checkOutgoingEmail(
-        senderEmail: _fromAccount?.email ?? '',
-        recipients: [..._toRecipients, ..._ccRecipients, ..._bccRecipients],
-        subject: _subjectController.text.trim(),
-        body: _authoredPlain,
-        attachmentNames: _attachments.map((f) => f.name).toList(),
-        checkPersonalData: policy.blockPersonalData,
-        checkBankData: policy.blockBankData,
-        checkClassified: policy.blockClassified,
-        checkMassSend: policy.warnMassSend,
-        massSendThreshold: policy.massSendThreshold,
-        extraInternalDomains: policy.internalDomains,
-      );
-
-      if (dlpResult.hasViolations) {
-        ref.read(dlpSettingsProvider.notifier).logViolations(dlpResult.violations);
-        if (!mounted) return;
-        final confirmed = await showDlpWarningDialog(context, dlpResult);
-        if (!confirmed) return;
-      }
-    }
+    // «Защита данных» — политика организации, для рабочих ящиков.
+    final dlp = checkDlp(
+      ref.read,
+      l10n: l10n,
+      account: _fromAccount,
+      recipients: [..._toRecipients, ..._ccRecipients, ..._bccRecipients],
+      subject: _subjectController.text.trim(),
+      body: _authoredPlain,
+      attachmentNames: [for (final f in _attachments) f.name],
+    );
+    if (dlp != null && !await showDlpWarningDialog(context, dlp)) return false;
+    if (!mounted) return false;
 
     // Подтверждение получателей: внешние адресаты и/или большой список (reply-all).
     // Защита от случайной отправки за пределы организации и reply-all-штормов.
-    if (!await _confirmRecipients(l10n)) return;
+    if (!await _confirmRecipients(l10n)) return false;
 
     // Часть вложений оригинала не скачана: их докачивает фон, а что не
     // успело — отправка (сразу или из очереди, когда будет связь) либо
@@ -5321,7 +5309,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final bodyForCheck = await _getBodyHtmlAsync();
     final inline = PasteCleaner.inlineImages(bodyForCheck);
     if (PasteCleaner.bodyBytes(bodyForCheck) > PasteCleaner.warnBodyBytes) {
-      if (!mounted) return;
+      if (!mounted) return false;
       final proceed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -5342,7 +5330,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           ],
         ),
       );
-      if (proceed != true) return;
+      if (proceed != true) return false;
     }
 
     // «Вы упомянули вложение, но не прикрепили файл» — типовая ошибка деловой
@@ -5352,7 +5340,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       bodyText: _bodyPlain,
       hasAttachments: _attachments.isNotEmpty,
     )) {
-      if (!mounted) return;
+      if (!mounted) return false;
       final proceed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -5371,8 +5359,33 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           ],
         ),
       );
-      if (proceed != true) return;
+      // «Добавить вложение» открывает выбор файла (26.12.2026: раньше кнопка
+      // только закрывала окно); касание мимо окна — вернуться к письму.
+      if (proceed == false && mounted) await _pickAttachments();
+      if (proceed != true) return false;
     }
+
+    return mounted;
+  }
+
+  Future<void> _onSendGuarded(AppLocalizations l10n, AppSettings settings) async {
+    // Захватываем незакоммиченный текст из полей (если пользователь не нажал Enter)
+    _commitPendingRecipient(_toController, _toRecipients);
+    _commitPendingRecipient(_ccController, _ccRecipients);
+    _commitPendingRecipient(_bccController, _bccRecipients);
+    if (!_addressesOk(l10n)) return;
+
+    if (_toRecipients.isEmpty) {
+      // Подсказка у поля «Кому» (всплывающие сообщения отключены — раньше
+      // нажатие «Отправить» без адресата выглядело так, будто ничего не
+      // произошло).
+      setState(() => _toError = l10n.tr('specifyRecipient'));
+      _toFocus.requestFocus();
+      unawaited(HapticFeedback.heavyImpact());
+      return;
+    }
+
+    if (!await _checksBeforeSend(l10n) || !mounted) return;
 
     // Фото во вложениях: как есть или уменьшить (1.7.2+109). Шторку смахнули —
     // письмо не уходит.
@@ -5717,6 +5730,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     _autosave?.stopAutosave();
     final sd = _serverDraft;
     final acc = _fromAccount;
+    // Черновик открыт из папки другого ящика («От» сменили) — удаляется там.
+    final owner = sd == null || _serverDraftAccountId == acc?.id
+        ? acc
+        : ref.read(accountsProvider).where((a) => a.id == _serverDraftAccountId).firstOrNull;
     // Файлы, которые отправка ещё возьмёт с сервера (не скачаны): письма с
     // ними пока не удаляем.
     final keep = discard ? const <String>{} : {for (final r in _pendingRefs()) r.emailId};
@@ -5738,11 +5755,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
             .go();
       } catch (_) {}
     }
-    if (acc == null) {
+    if (owner == null) {
       unawaited(_draftSync.forget(_draftId));
       return;
     }
-    unawaited(_draftSync.dropServerCopy(acc, _draftId, original: sd, keep: keep, hard: !discard));
+    unawaited(_draftSync.dropServerCopy(owner, _draftId, original: sd, keep: keep, hard: !discard));
   }
 
   /// Серверная копия черновика, из которой отправка возьмёт ещё не
@@ -6092,12 +6109,17 @@ class _RecipientPill extends StatelessWidget {
               ),
               ),
             ),
-            InkResponse(
-              onTap: onRemove,
-              radius: 14,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Icon(AppIcons.close, size: 16, color: scheme.onSecondaryContainer),
+            // Нажатие — на всю высоту плашки и 36 в ширину (было 28 × 16).
+            Semantics(
+              button: true,
+              label: AppLocalizations.of(context).tr('delete'),
+              child: InkResponse(
+                onTap: onRemove,
+                radius: 16,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.s, Space.s, Space.m, Space.s),
+                  child: Icon(AppIcons.close, size: 16, color: scheme.onSecondaryContainer),
+                ),
               ),
             ),
           ],

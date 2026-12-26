@@ -145,7 +145,7 @@ class TaskPeekCard extends StatelessWidget {
           ]),
         );
     final desc = (t.description ?? '').trim();
-    final overdue = !t.isDone && t.dueDate != null && t.dueDate!.toLocal().isBefore(DateTime.now());
+    final overdue = t.isOverdue;
     return Padding(
       padding: const EdgeInsets.all(Space.l),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

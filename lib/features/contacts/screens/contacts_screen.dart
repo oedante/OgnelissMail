@@ -59,12 +59,23 @@ import '../../../core/utils/person_names.dart' show PersonNames;
 import '../../../core/theme/ogneliss_look.dart';
 import '../../../core/utils/mail_domains.dart' show sameOrgDomain, mailDomainOf, isPublicMailDomain;
 import '../../../core/platform/app_share.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../core/errors/error_text.dart';
 
 class ContactsScreen extends ConsumerStatefulWidget {
   const ContactsScreen({super.key});
   @override
   ConsumerState<ContactsScreen> createState() => _ContactsScreenState();
 }
+
+/// Строка контакта из базы: правка и удаление видны сразу.
+final _contactRowProvider = StreamProvider.autoDispose.family<Contact?, (String, String?)>((ref, key) {
+  final db = ref.watch(databaseProvider);
+  return (db.select(db.contacts)
+        ..where((c) => c.id.equals(key.$1) & (key.$2 == null ? c.accountId.isNull() : c.accountId.equals(key.$2!)))
+        ..limit(1))
+      .watchSingleOrNull();
+});
 
 class _ContactsScreenState extends ConsumerState<ContactsScreen> {
   String _search = '';
@@ -75,6 +86,15 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
 
   /// Выбранный контакт для правой панели (только планшет/десктоп).
   Contact? _selectedContact;
+
+  /// Карточка справа — всегда по базе (26.12.2026: после правки или
+  /// удаления в ней оставались прежние данные).
+  Contact? _selectedNow() {
+    final c = _selectedContact;
+    if (c == null) return null;
+    final row = ref.watch(_contactRowProvider((c.id, c.accountId)));
+    return row.hasValue ? row.value : c;
+  }
 
   /// Поиск в адресной книге организации (1.7.2, замечание 20.10.2026: «в
   /// контактах не ищет все контакты, через отправителя находит»). Поле
@@ -254,6 +274,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     final hasDirectory = _directoryAccounts().isNotEmpty;
 
     final phone = AppBottomBar.inUse(context);
+    final selected = _selectedNow();
     return Scaffold(
       // Список — на белом, как лента писем (1.6.40, замечание 19.10.2026:
       // «контакты и поле поиска не соответствуют остальному интерфейсу»).
@@ -318,10 +339,8 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
       // На телефоне AdaptiveLayout показывает только список (как раньше).
       body: AdaptiveLayout(
         widthKey: 'contacts',
-        showDetail: _selectedContact != null,
-        detailBody: _selectedContact != null
-            ? _ContactDetailsPane(contact: _selectedContact!, l10n: l10n)
-            : null,
+        showDetail: selected != null,
+        detailBody: selected != null ? _ContactDetailsPane(contact: selected, l10n: l10n) : null,
         placeholder: Center(child: Text(l10n.tr('contactSelectPrompt'))),
         body: Column(
         children: [
@@ -459,7 +478,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                                   onSelect: AdaptiveLayout.splitOf(context)
                                       ? (picked) => setState(() => _selectedContact = picked)
                                       : null,
-                                  selected: _selectedContact?.id == c.id,
+                                  selected: selected?.id == c.id && selected?.accountId == c.accountId,
                                 ),
                                 // Линия между строками от начала текста, как в
                                 // ленте писем и настройках.
@@ -591,7 +610,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
         subject: l10n.tr('contactsN').replaceAll('{n}', '${models.length}'),
       ));
     } catch (e) {
-      showInlineError(l10n.tr('exportFailed').replaceAll('{e}', '$e'));
+      showInlineError(l10n.tr('exportFailed').replaceAll('{e}', shownErrorText(e, l10n)));
     }
   }
 
@@ -1200,45 +1219,35 @@ class _ContactTile extends ConsumerWidget {
       ref.invalidate(calendarEventsProvider);
       AppLogger.info('День рождения ${contact.email} — в календаре');
     } catch (e) {
-      showInlineError('$e');
+      AppLogger.warning('День рождения в календарь: $e');
+      showInlineError(l10n.tr('failedToSave'));
     }
   }
 
-  void _deleteContact(BuildContext context, ProviderContainer ref) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('deleteContactQ')),
-        content: Text((contact.displayName.isNotEmpty ? contact.displayName : contact.email)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-          FilledButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              final db = ref.read(databaseProvider);
-              // Локально (отобразится сразу через watch)
-              await (db.delete(db.contacts)
-                    ..where((c) => c.id.equals(contact.id) &
-                        (contact.accountId == null
-                            ? c.accountId.isNull()
-                            : c.accountId.equals(contact.accountId!))))
-                  .go();
-              // На сервере — в аккаунте самого контакта (раньше удаление
-              // уходило в активный аккаунт, даже если контакт из другого).
-              final account = ref.read(accountsProvider)
-                  .where((a) => a.id == contact.accountId).firstOrNull;
-              if (account != null && !contact.id.startsWith('local_')) {
-                try {
-                  // EAS — Sync Delete, EWS — DeleteItem, прочие — no-op.
-                  await ref.read(mailEngineServiceProvider).deleteContactEntry(account, contact.id);
-                } catch (_) {/* локально уже удалено */}
-              }
-            },
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
-    );
+  Future<void> _deleteContact(BuildContext context, ProviderContainer ref) async {
+    if (!await confirmDestructive(context,
+        title: l10n.tr('deleteContactQ'),
+        message: contact.displayName.isNotEmpty ? contact.displayName : contact.email)) {
+      return;
+    }
+    final db = ref.read(databaseProvider);
+    // Локально (отобразится сразу через watch)
+    await (db.delete(db.contacts)
+          ..where((c) => c.id.equals(contact.id) &
+              (contact.accountId == null
+                  ? c.accountId.isNull()
+                  : c.accountId.equals(contact.accountId!))))
+        .go();
+    // На сервере — в аккаунте самого контакта (раньше удаление
+    // уходило в активный аккаунт, даже если контакт из другого).
+    final account = ref.read(accountsProvider)
+        .where((a) => a.id == contact.accountId).firstOrNull;
+    if (account != null && !contact.id.startsWith('local_')) {
+      try {
+        // EAS — Sync Delete, EWS — DeleteItem, прочие — no-op.
+        await ref.read(mailEngineServiceProvider).deleteContactEntry(account, contact.id);
+      } catch (_) {/* локально уже удалено */}
+    }
   }
 
   void _editContact(BuildContext context, WidgetRef ref) {

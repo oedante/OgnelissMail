@@ -4179,7 +4179,6 @@
     <string name="projFromTemplate">מתבנית</string>
     <string name="projSaveTemplate">שמירה כתבנית</string>
     <string name="projTemplateName">שם התבנית</string>
-    <string name="projNoTemplates">אין עדיין תבניות. אפשר לשמור פרויקט כתבנית.</string>
     <string name="projStage">שלב</string>
     <string name="projStageTitleHint">מה לעשות בשלב</string>
     <string name="projOrder">סדר</string>
@@ -4663,4 +4662,24 @@
     <string name="quotaHintICloud">הדואר של iCloud חולק את אחסון iCloud עם iCloud Drive ו״תמונות״. מה תופס אותו: ב-iPhone, הגדרות ← השם שלך ← iCloud. כדי לפנות מקום לדואר, מחקו למטה הודעות גדולות וישנות ואז רוקנו את ״פריטים שנמחקו״.</string>
     <string name="quotaHintMail">המקום של התיבה בשרת: הודעות בכל התיקיות עם הקבצים המצורפים, כולל ״פריטים שנמחקו״ ודואר זבל. כדי לפנות אותו, מחקו למטה הודעות גדולות וישנות ורוקנו את ״פריטים שנמחקו״.</string>
     <string name="listOlderViaSearch">חפשו הודעות ישנות יותר באמצעות החיפוש</string>
+    <string name="unsavedTitle">לצאת בלי לשמור?</string>
+    <string name="unsavedBody">מה שהזנת יאבד.</string>
+    <string name="unsavedLeave">לא לשמור</string>
+    <string name="deleteNamedQ">למחוק את “{name}”?</string>
+    <string name="smimeRemoveBody">הודעות מוצפנות לא ייפתחו במכשיר הזה עד שתוסיפו שוב את האישור.</string>
+    <string name="projCancelBody">שלבים לביטול: {n}. המבצעים יקבלו הודעות שהמשימות בוטלו.</string>
+    <string name="mergeOneQ">למזג את אנשי הקשר?</string>
+    <string name="mergeOneBody">יישאר כרטיס אחד עם כל הפרטים, והשאר יימחקו – גם בשרת.</string>
+    <string name="dlpVioClassified">הודעה שסומנה כסודית נשלחת לנמענים חיצוניים</string>
+    <string name="dlpVioSnils">ההודעה מכילה מספר SNILS (ביטוח רוסי)</string>
+    <string name="dlpVioPassport">ההודעה מכילה פרטי דרכון</string>
+    <string name="dlpVioAccount">ההודעה מכילה מספר חשבון בנק</string>
+    <string name="dlpVioCard">ההודעה מכילה מספר כרטיס בנק</string>
+    <string name="dlpVioMass">שליחה המונית, נמענים: {n}</string>
+    <string name="dlpVioExe">תוכנה בקובץ המצורף: {name}</string>
+    <string name="pinRemoveQ">להסיר את קוד ה-PIN?</string>
+    <string name="pinRemoveBody">הדואר ייפתח בלי קוד.</string>
+    <string name="sendingInMin">שליחה בעוד {n} דק׳</string>
+    <string name="calFreeUntil">אין אירועים עד {date}</string>
+    <string name="hiddenFoldersN">תיקיות מוסתרות: {n}</string>
 </resources>

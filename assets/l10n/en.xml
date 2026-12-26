@@ -4154,7 +4154,6 @@
     <string name="projFromTemplate">From template</string>
     <string name="projSaveTemplate">Save as template</string>
     <string name="projTemplateName">Template name</string>
-    <string name="projNoTemplates">No templates yet. Save a project as a template.</string>
     <string name="projStage">Stage</string>
     <string name="projStageTitleHint">What to do at this stage</string>
     <string name="projOrder">Order</string>
@@ -4638,4 +4637,24 @@
     <string name="quotaHintICloud">iCloud Mail shares iCloud storage with iCloud Drive and Photos. See what uses it on iPhone: Settings → your name → iCloud. To free up mail space, delete large and old messages below, then empty Deleted.</string>
     <string name="quotaHintMail">Mailbox space on the server: messages in all folders with attachments, including Deleted and Spam. To free it up, delete large and old messages below and empty Deleted.</string>
     <string name="listOlderViaSearch">Find older messages with search</string>
+    <string name="unsavedTitle">Leave without saving?</string>
+    <string name="unsavedBody">What you entered will be lost.</string>
+    <string name="unsavedLeave">Don’t save</string>
+    <string name="deleteNamedQ">Delete “{name}”?</string>
+    <string name="smimeRemoveBody">Encrypted messages won’t open on this device until you add the certificate again.</string>
+    <string name="projCancelBody">Stages to cancel: {n}. Assignees will get emails that their assignments are cancelled.</string>
+    <string name="mergeOneQ">Merge contacts?</string>
+    <string name="mergeOneBody">One card with the combined details will remain; the others will be deleted, on the server too.</string>
+    <string name="dlpVioClassified">Message marked confidential is going to external recipients</string>
+    <string name="dlpVioSnils">The message contains a SNILS number (Russian insurance number)</string>
+    <string name="dlpVioPassport">The message contains passport details</string>
+    <string name="dlpVioAccount">The message contains a bank account number</string>
+    <string name="dlpVioCard">The message contains a bank card number</string>
+    <string name="dlpVioMass">Mass mailing, recipients: {n}</string>
+    <string name="dlpVioExe">Program in the attachment: {name}</string>
+    <string name="pinRemoveQ">Remove the PIN?</string>
+    <string name="pinRemoveBody">Mail will open without a code.</string>
+    <string name="sendingInMin">Sending in {n} min</string>
+    <string name="calFreeUntil">No events until {date}</string>
+    <string name="hiddenFoldersN">Hidden folders: {n}</string>
 </resources>

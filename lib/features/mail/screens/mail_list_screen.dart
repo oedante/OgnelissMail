@@ -891,7 +891,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                           accounts: shown,
                           warnColor: fg ?? AppColors.warningText(context),
                           style: barTheme.textTheme.bodySmall?.copyWith(
-                            color: barTheme.colorScheme.onSurface.withValues(alpha: 0.6),
+                            color: AppColors.mutedOn(barTheme),
                             fontSize: 11,
                           ),
                           tail: [
@@ -917,7 +917,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                           loading: loading,
                           warnColor: fg ?? AppColors.warningText(context),
                           style: barTheme.textTheme.bodySmall?.copyWith(
-                            color: barTheme.colorScheme.onSurface.withValues(alpha: 0.6),
+                            color: AppColors.mutedOn(barTheme),
                             fontSize: 11,
                           ),
                           // Название ящика (2.6.1) — вместо адреса.
@@ -1377,7 +1377,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                 () => _bulkMove(l10n)),
             action(AppIcons.archive, l10n.tr('archive'), _bulkArchive),
             action(AppIcons.delete, l10n.delete, _bulkDelete,
-                color: AppColors.errorRed),
+                color: AppColors.errorText(context)),
           ],
         ),
       ),
@@ -1393,7 +1393,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             style: OutlinedButton.styleFrom(
               alignment: AlignmentDirectional.centerStart,
               padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.m),
-              foregroundColor: danger ? AppColors.errorRed : null,
+              foregroundColor: danger ? AppColors.errorText(context) : null,
             ),
             onPressed: onTap,
             icon: Icon(icon, size: 20),
@@ -3687,6 +3687,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             child: Text(l10n.tr(bulk ? 'convDeleteOnlySelected' : 'convDeleteOnlyThis')),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(ctx).colorScheme.error, foregroundColor: Theme.of(ctx).colorScheme.onError),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.tr(bulk ? 'convDeleteWholeBulk' : 'convDeleteWhole').replaceAll('{n}', '$n')),
           ),
@@ -4050,20 +4052,11 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     final folder = _currentFolder();
     if (account == null || folder == null) return;
     final junk = folder.type == FolderType.junk;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(junk ? l10n.tr('clearJunk') : l10n.emptyTrashTitle),
-        // Exchange хранит удалённое ещё ~14 дней (Recoverable Items) —
-        // «безвозвратно» там неправда.
-        content: Text(l10n.tr(account.isMsExchange ? 'emptyTrashBodyExchange' : 'emptyTrashBody')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.emptyAction)),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+    final confirmed = await confirmDestructive(context,
+        title: junk ? l10n.tr('clearJunk') : l10n.emptyTrashTitle,
+        message: l10n.tr(account.isMsExchange ? 'emptyTrashBodyExchange' : 'emptyTrashBody'),
+        action: l10n.emptyAction);
+    if (!confirmed) return;
     try {
       final (done, total) = await ref.read(folderActionsProvider).emptyFolder(account, folder);
       if (mounted && done < total) {

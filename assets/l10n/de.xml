@@ -4154,7 +4154,6 @@
     <string name="projFromTemplate">Aus Vorlage</string>
     <string name="projSaveTemplate">Als Vorlage speichern</string>
     <string name="projTemplateName">Name der Vorlage</string>
-    <string name="projNoTemplates">Noch keine Vorlagen. Speichern Sie ein Projekt als Vorlage.</string>
     <string name="projStage">Phase</string>
     <string name="projStageTitleHint">Was in dieser Phase zu tun ist</string>
     <string name="projOrder">Reihenfolge</string>
@@ -4638,4 +4637,24 @@
     <string name="quotaHintICloud">iCloud Mail teilt den iCloud-Speicher mit iCloud Drive und Fotos. Was ihn belegt, zeigt das iPhone: Einstellungen → Ihr Name → iCloud. Platz für E-Mails schaffen: große und alte Nachrichten unten löschen, dann „Gelöscht“ leeren.</string>
     <string name="quotaHintMail">Platz des Postfachs auf dem Server: Nachrichten aller Ordner mit Anhängen, auch „Gelöscht“ und Spam. Platz schaffen: große und alte Nachrichten unten löschen und „Gelöscht“ leeren.</string>
     <string name="listOlderViaSearch">Ältere E-Mails über die Suche finden</string>
+    <string name="unsavedTitle">Ohne Speichern verlassen?</string>
+    <string name="unsavedBody">Ihre Eingaben gehen verloren.</string>
+    <string name="unsavedLeave">Nicht speichern</string>
+    <string name="deleteNamedQ">„{name}“ löschen?</string>
+    <string name="smimeRemoveBody">Verschlüsselte E-Mails lassen sich auf diesem Gerät erst wieder öffnen, wenn Sie das Zertifikat erneut hinzufügen.</string>
+    <string name="projCancelBody">Zurückzuziehende Etappen: {n}. Die Empfänger erhalten E-Mails, dass die Aufträge zurückgezogen sind.</string>
+    <string name="mergeOneQ">Kontakte zusammenführen?</string>
+    <string name="mergeOneBody">Eine Karte mit allen Daten bleibt, die übrigen werden gelöscht – auch auf dem Server.</string>
+    <string name="dlpVioClassified">Als vertraulich gekennzeichnete E-Mail an externe Empfänger</string>
+    <string name="dlpVioSnils">Die E-Mail enthält eine SNILS (russische Versicherungsnummer)</string>
+    <string name="dlpVioPassport">Die E-Mail enthält Passdaten</string>
+    <string name="dlpVioAccount">Die E-Mail enthält eine Kontonummer</string>
+    <string name="dlpVioCard">Die E-Mail enthält eine Bankkartennummer</string>
+    <string name="dlpVioMass">Massenversand, Empfänger: {n}</string>
+    <string name="dlpVioExe">Programm im Anhang: {name}</string>
+    <string name="pinRemoveQ">PIN entfernen?</string>
+    <string name="pinRemoveBody">E-Mails werden dann ohne Code geöffnet.</string>
+    <string name="sendingInMin">Senden in {n} Min.</string>
+    <string name="calFreeUntil">Keine Termine bis {date}</string>
+    <string name="hiddenFoldersN">Ausgeblendete Ordner: {n}</string>
 </resources>

@@ -160,6 +160,7 @@ import '../../../core/platform/app_share.dart';
 import '../../../widgets/common/pane_navigator.dart';
 import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
 import '../widgets/spam_learn.dart' show junkUndoText;
+import '../../../core/errors/error_text.dart';
 
 class MailDetailScreen extends ConsumerStatefulWidget {
   final String emailId;
@@ -2313,12 +2314,12 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     final safetyLevel = SenderSafetyBanner.pillLevel(safety, r.watch(featureFlagsProvider));
     final scale = _scale.action;
 
-    return [
+    return MailNotice.byImportance([
       if (safety != null && safetyLevel != null && acc != null)
         MailNotice(
           id: 'safety',
           icon: SenderSafetyBanner.iconOf(safetyLevel),
-          color: SenderSafetyBanner.colorOf(safetyLevel),
+          color: SenderSafetyBanner.colorOf(context, safetyLevel),
           iconFilled: safetyLevel == SafetyLevel.danger,
           label: SenderSafetyBanner.pillLabel(safetyLevel, l10n),
           detail: SenderSafetyBanner.summary(safety, l10n),
@@ -2508,7 +2509,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           detail: '$c · ${l10n.tr('categoriesTitle')}',
           onTap: () => unawaited(_editCategories(email)),
         ),
-    ];
+    ]);
   }
 
   /// Проверка отправителя для пилюли предупреждения — один раз на письмо
@@ -2970,11 +2971,17 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           row.add(_commandButton(cmd, labeled(cmd), scheme));
         }
       }
-      row.add(more);
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(mainAxisSize: MainAxisSize.min, children: row),
-      );
+      // «Ещё» — вне прокрутки (26.12.2026): в узкой панели она уходила за
+      // край, а в ней — все остальные действия.
+      return Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(mainAxisSize: MainAxisSize.min, children: row),
+          ),
+        ),
+        more,
+      ]);
     });
   }
 
@@ -3321,7 +3328,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     // Низкий экран — без подписей (подсказка — по долгому нажатию).
     const labelWidth = 64.0;
     final style = Theme.of(context).textTheme.labelSmall?.copyWith(
-          fontSize: 10,
+          fontSize: 11,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         );
     var width = 48.0;
@@ -3740,7 +3747,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     );
   }
 
-  static const _laterColor = Color(0xFF7B61B8);
+  Color get _laterColor => AppColors.laterText(context);
 
   /// Текст плашки «Позже»: «Отложено до …» или «Без даты».
   String _laterText(EmailModel email, AppLocalizations l10n) {
@@ -3749,7 +3756,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   }
 
   Widget _laterBanner(EmailModel email, ThemeData theme, AppLocalizations l10n) {
-    const color = _laterColor;
+    final color = _laterColor;
     final text = _laterText(email, l10n);
     return Container(
       margin: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 0),
@@ -3757,7 +3764,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       constraints: const BoxConstraints(minHeight: bannerMinHeight),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: Radii.chipAll),
       child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        const Icon(AppIcons.watch_later, size: Sizes.iconInline, color: color, fill: 1),
+        Icon(AppIcons.watch_later, size: Sizes.iconInline, color: color, fill: 1),
         const SizedBox(width: Space.s),
         Expanded(child: Text(text, style: theme.textTheme.labelLarge?.copyWith(color: color))),
         BannerButton(
@@ -3805,7 +3812,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         quietError(l10n.tr('recallUnavailable'));
       }
     } catch (e) {
-      showInlineError('${l10n.error}: $e');
+      showInlineError('${l10n.error}: ${shownErrorText(e, l10n)}');
     }
   }
 

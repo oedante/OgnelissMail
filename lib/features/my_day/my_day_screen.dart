@@ -562,7 +562,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
         title: _subjectOf(m, l10n),
         subtitle: '${l10n.tr('myDayLaterReturns')} · ${m.fromName ?? m.fromEmail}',
         icon: AppIcons.watch_later,
-        color: const Color(0xFF7B61B8),
+        color: AppColors.laterText(context),
         onTap: () => context.push(mailOpenPath(context, m.id, accountId: m.accountId)),
       ));
     }

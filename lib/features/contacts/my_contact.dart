@@ -32,6 +32,7 @@ import '../../widgets/common/app_sheet.dart';
 import '../../widgets/common/text_scale_cap.dart';
 import '../mail/providers/mail_providers.dart';
 import '../../core/platform/app_share.dart';
+import '../../widgets/ui/unsaved_guard.dart';
 
 /// Карточка vCard 3.0 для QR и файла: только то, что нужно для звонка и
 /// письма, — короткая карточка даёт крупные, легко читаемые точки QR.
@@ -337,7 +338,11 @@ class _MyContactFormState extends State<_MyContactForm> {
     super.initState();
     final m = _toMap(widget.contact);
     _c = {for (final k in m.keys) k: TextEditingController(text: m[k] ?? '')};
+    _initial = _snapshot();
   }
+
+  String _snapshot() => [for (final c in _c.values) c.text].join('\n');
+  late final String _initial;
 
   @override
   void dispose() {
@@ -358,7 +363,10 @@ class _MyContactFormState extends State<_MyContactForm> {
             decoration: InputDecoration(labelText: label),
           ),
         );
-    return Padding(
+    return UnsavedGuard(
+      isDirty: () => _snapshot() != _initial,
+      listenable: Listenable.merge(_c.values),
+      child: Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
         child: SingleChildScrollView(
@@ -400,6 +408,7 @@ class _MyContactFormState extends State<_MyContactForm> {
           ]),
         ),
       ),
+    ),
     );
   }
 }

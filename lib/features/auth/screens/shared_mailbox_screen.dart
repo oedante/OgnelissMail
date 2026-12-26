@@ -39,6 +39,7 @@ import '../../compose/widgets/people_picker_sheet.dart';
 import '../../mail/providers/mail_providers.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/account_avatar.dart';
+import '../../../core/errors/error_text.dart';
 
 class SharedMailboxScreen extends ConsumerStatefulWidget {
   /// Основной ящик (из настроек ящика); null — активный.
@@ -156,7 +157,7 @@ class _SharedMailboxScreenState extends ConsumerState<SharedMailboxScreen> {
       }
     } catch (e) {
       AppLogger.error('Не удалось добавить общий ящик', e);
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = shownErrorText(e, AppLocalizations.of(context)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

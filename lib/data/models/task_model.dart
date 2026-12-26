@@ -66,7 +66,18 @@ class TaskModel {
     this.reminderAt, this.repeatDays,
   });
 
-  bool get isOverdue => dueDate != null && DateTime.now().isAfter(dueDate!) && status != TaskStatus.completed;
+  /// Просрочена. Срок без времени — весь его день: задача «на сегодня» не
+  /// просрочена до полуночи (26.12.2026: карточка по удержанию писала
+  /// сегодняшний срок красным с самого утра).
+  bool get isOverdue => !isDone && dueOverdue(dueDate, DateTime.now());
+
+  static bool dueOverdue(DateTime? due, DateTime now) {
+    final d = due?.toLocal();
+    if (d == null) return false;
+    final dateOnly = d.hour == 0 && d.minute == 0;
+    return d.isBefore(dateOnly ? DateTime(now.year, now.month, now.day) : now);
+  }
+
   bool get isDone => status == TaskStatus.completed;
   bool get isRepeating => (repeatDays ?? 0) != 0;
 

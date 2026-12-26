@@ -4148,7 +4148,6 @@
     <string name="projFromTemplate">Şablondan</string>
     <string name="projSaveTemplate">Şablon olarak kaydet</string>
     <string name="projTemplateName">Şablon adı</string>
-    <string name="projNoTemplates">Henüz şablon yok. Bir projeyi şablon olarak kaydedin.</string>
     <string name="projStage">Aşama</string>
     <string name="projStageTitleHint">Bu aşamada yapılacak iş</string>
     <string name="projOrder">Sıra</string>
@@ -4632,4 +4631,24 @@
     <string name="quotaHintICloud">iCloud Mail, iCloud depolama alanını iCloud Drive ve Fotoğraflar ile paylaşır. Neyin yer kapladığı: iPhone’da Ayarlar → adınız → iCloud. E-posta için yer açmak üzere aşağıdan büyük ve eski iletileri silin, ardından “Silinenler”i boşaltın.</string>
     <string name="quotaHintMail">Posta kutusunun sunucudaki alanı: tüm klasörlerdeki iletiler ve ekleri, “Silinenler” ve istenmeyenler dahil. Boşaltmak için aşağıdan büyük ve eski iletileri silin ve “Silinenler”i boşaltın.</string>
     <string name="listOlderViaSearch">Daha eski iletileri aramayla bulun</string>
+    <string name="unsavedTitle">Kaydetmeden çıkılsın mı?</string>
+    <string name="unsavedBody">Girdikleriniz kaybolacak.</string>
+    <string name="unsavedLeave">Kaydetme</string>
+    <string name="deleteNamedQ">“{name}” silinsin mi?</string>
+    <string name="smimeRemoveBody">Sertifikayı yeniden ekleyene kadar şifreli e-postalar bu cihazda açılmaz.</string>
+    <string name="projCancelBody">İptal edilecek aşama: {n}. Görevlilere görevlerin iptal edildiğine dair e-posta gider.</string>
+    <string name="mergeOneQ">Kişiler birleştirilsin mi?</string>
+    <string name="mergeOneBody">Birleştirilmiş bilgilerle tek kart kalır; diğerleri sunucudan da silinir.</string>
+    <string name="dlpVioClassified">Gizli işaretli e-posta dış alıcılara gidiyor</string>
+    <string name="dlpVioSnils">E-postada SNILS numarası (Rus sigorta numarası) var</string>
+    <string name="dlpVioPassport">E-postada pasaport bilgileri var</string>
+    <string name="dlpVioAccount">E-postada banka hesap numarası var</string>
+    <string name="dlpVioCard">E-postada banka kartı numarası var</string>
+    <string name="dlpVioMass">Toplu gönderim, alıcı: {n}</string>
+    <string name="dlpVioExe">Ekte program: {name}</string>
+    <string name="pinRemoveQ">PIN kaldırılsın mı?</string>
+    <string name="pinRemoveBody">E-posta kodsuz açılacak.</string>
+    <string name="sendingInMin">{n} dk içinde gönderilecek</string>
+    <string name="calFreeUntil">{date} tarihine kadar etkinlik yok</string>
+    <string name="hiddenFoldersN">Gizli klasörler: {n}</string>
 </resources>

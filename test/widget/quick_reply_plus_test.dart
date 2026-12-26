@@ -95,4 +95,22 @@ void main() {
     // Есть текст — круглая кнопка отправляет, а не открывает редактор.
     expect(find.byIcon(AppIcons.send), findsOneWidget);
   });
+
+  // 26.12.2026: письмо с номером карты уходило через «Ответить…» без вопроса,
+  // хотя обычное «Отправить» о нём предупреждало.
+  testWidgets('Быстрый ответ рабочего ящика: «Защита данных» спрашивает', (t) async {
+    await db.into(db.accounts).insertOnConflictUpdate(AccountsCompanion.insert(
+        id: 'a1', type: 1, email: 'me@corp.example', displayName: 'Иван', username: 'me', createdAt: DateTime(2026)));
+    await pump(t);
+    await t.enterText(find.byType(TextField), 'Карта: 4111 1111 1111 1111');
+    await t.pumpAndSettle();
+    await t.tap(find.byIcon(AppIcons.send).first);
+    await t.pumpAndSettle();
+    expect(find.textContaining('номер банковской карты'), findsOneWidget);
+    // Передумал — текст на месте, письмо не ушло.
+    await t.tap(find.text('Отмена'));
+    await t.pumpAndSettle();
+    expect(find.text('Карта: 4111 1111 1111 1111'), findsOneWidget);
+    expect(await db.select(db.syncQueue).get(), isEmpty);
+  });
 }

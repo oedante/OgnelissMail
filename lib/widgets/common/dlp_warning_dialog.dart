@@ -7,6 +7,7 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../features/compose/widgets/dlp_check.dart' show dlpViolationText;
 import '../../l10n/app_localizations.dart';
 import '../../services/security/dlp_service.dart';
 
@@ -28,11 +29,10 @@ Future<bool> showDlpWarningDialog(
       return AlertDialog(
         icon: Icon(
           hasBlocking ? AppIcons.block : AppIcons.warning,
-          color: hasBlocking
-              ? AppColors.errorRed
-              : AppColors.warningYellow,
-          size: 48,
+          color: hasBlocking ? AppColors.errorText(ctx) : AppColors.accentOrangeText(ctx),
         ),
+        // Несколько нарушений и крупный шрифт — длиннее экрана.
+        scrollable: true,
         title: Text(
           hasBlocking
               ? l10n.tr('dlpSendBlocked')
@@ -64,8 +64,8 @@ Future<bool> showDlpWarningDialog(
                               : AppIcons.info,
                           size: 20,
                           color: v.blocking
-                              ? AppColors.errorRed
-                              : AppColors.warningYellow,
+                              ? AppColors.errorText(ctx)
+                              : AppColors.accentOrangeText(ctx),
                         ),
                         const SizedBox(width: Space.s),
                         Expanded(
@@ -73,7 +73,7 @@ Future<bool> showDlpWarningDialog(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                v.description,
+                                dlpViolationText(v, l10n),
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -82,8 +82,7 @@ Future<bool> showDlpWarningDialog(
                                 Text(
                                   l10n.tr('dlpFound').replaceAll('{text}', v.matchedText ?? ''),
                                   style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.6),
+                                    color: AppColors.mutedText(ctx),
                                   ),
                                 ),
                             ],
@@ -105,10 +104,12 @@ Future<bool> showDlpWarningDialog(
                   children: [
                     const Icon(AppIcons.security, size: 18),
                     const SizedBox(width: Space.s),
-                    Text(
-                      l10n.tr('dlpClassification')
-                          .replaceAll('{label}', _classLabel(result.highestClassification, l10n)),
-                      style: theme.textTheme.bodySmall,
+                    Expanded(
+                      child: Text(
+                        l10n.tr('dlpClassification')
+                            .replaceAll('{label}', _classLabel(result.highestClassification, l10n)),
+                        style: theme.textTheme.bodySmall,
+                      ),
                     ),
                   ],
                 ),
@@ -116,17 +117,25 @@ Future<bool> showDlpWarningDialog(
             ],
           ),
         ),
-        actions: [
-          if (!hasBlocking)
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(l10n.tr('dlpSendAnyway')),
-            ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(hasBlocking ? l10n.tr('gotIt') : l10n.tr('dlpCancel')),
-          ),
-        ],
+        // Порядок — как в остальных окнах перед отправкой: «Отмена» слева,
+        // действие справа (раньше залитой справа была «Отменить»).
+        actions: hasBlocking
+            ? [
+                FilledButton(
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                  child: Text(l10n.tr('gotIt')),
+                ),
+              ]
+            : [
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(false),
+                  child: Text(l10n.cancel),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(ctx).pop(true),
+                  child: Text(l10n.tr('sendAnyway')),
+                ),
+              ],
       );
     },
   );

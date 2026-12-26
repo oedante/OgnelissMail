@@ -31,6 +31,7 @@ import '../../../services/mail/ews/ews_service.dart' show OofSettings;
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart';
+import '../../../widgets/ui/unsaved_guard.dart';
 
 enum _Reason { vacation, offline, sick, custom }
 
@@ -136,7 +137,20 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
       });
     }
     if (_internal.text.trim().isEmpty && mounted) _applyTemplate();
+    if (mounted) setState(() => _savedState = _snapshot());
   }
+
+  /// Что введено — «Назад» с несохранённым автоответом спрашивает
+  /// (26.12.2026). null — ещё не прочитан.
+  String _snapshot() => [
+        _enabled,
+        _scheduled,
+        if (_scheduled) ...[_start, _end],
+        _sendExternal,
+        _internal.text,
+        if (_sendExternal) _external.text,
+      ].join('\n');
+  String? _savedState;
 
   /// Текст по причине, дате окончания и замещающему (на языке приложения).
   void _applyTemplate() {
@@ -227,6 +241,7 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
         );
       }
       if (ok) {
+        _savedState = _snapshot();
         _done = !_enabled ? l10n.tr('oofSavedOff') : l10n.tr(_serverSide(account) ? 'oofSaved' : 'oofSavedDevice');
       } else {
         _error = l10n.tr('oofSaveFailed');
@@ -286,7 +301,10 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
           ]),
         );
 
-    return Scaffold(
+    return UnsavedGuard(
+      isDirty: () => _savedState != null && !_saving && _snapshot() != _savedState,
+      listenable: Listenable.merge([_internal, _external]),
+      child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
         title: Text(l10n.tr('autoReplies')),
         actions: [
@@ -471,6 +489,7 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
                     ),
                   ],
                 ),
+    ),
     );
   }
 }

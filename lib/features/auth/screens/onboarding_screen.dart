@@ -70,7 +70,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             children: [
               // Skip
               Align(
-                alignment: Alignment.topRight,
+                alignment: AlignmentDirectional.topEnd,
                 child: TextButton(
                   onPressed: _finish,
                   child: Text(l10n.tr('skip')),
@@ -158,9 +158,12 @@ class _OnboardingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
+    // По центру, а крупный шрифт или низкий экран — с прокруткой.
+    return LayoutBuilder(builder: (context, box) => SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: Space.xxl),
-      child: Column(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: box.maxHeight),
+        child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
@@ -177,7 +180,8 @@ class _OnboardingPage extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
         ],
+        ),
       ),
-    );
+    ));
   }
 }

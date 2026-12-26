@@ -48,12 +48,12 @@ void main() {
 
     test('violation blocking property', () {
       const violation = DlpViolation(
-        type: 'test', description: 'test violation',
+        type: 'test', textKey: 'dlpVioCard',
         severity: DlpSeverity.block,
       );
       expect(violation.blocking, isTrue);
       const warning = DlpViolation(
-        type: 'test', description: 'warning', severity: DlpSeverity.warning,
+        type: 'test', textKey: 'dlpVioCard', severity: DlpSeverity.warning,
       );
       expect(warning.blocking, isFalse);
     });

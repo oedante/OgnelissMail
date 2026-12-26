@@ -21,6 +21,8 @@ import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../mail/providers/folder_names.dart' show localizedFolderName;
 import '../../mail/providers/mail_providers.dart' show accountsProvider, folderFromRow;
+import '../../../widgets/ui/unsaved_guard.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
 
 /// Открыть редактор правила. [initial] — правка; без него — новое правило
 /// (можно подставить отправителя и ящик из письма).
@@ -76,6 +78,15 @@ class _DeviceRuleScreenState extends ConsumerState<DeviceRuleScreen> {
     _tag.dispose();
     _sender.dispose();
     super.dispose();
+  }
+
+  String _snapshot() => [_name.text, _subject.text, _tag.text, _sender.text, _r.toJson()].join('\n');
+  late final String _initial;
+
+  @override
+  void initState() {
+    super.initState();
+    _initial = _snapshot();
   }
 
   void _addSender() {
@@ -141,7 +152,10 @@ class _DeviceRuleScreenState extends ConsumerState<DeviceRuleScreen> {
           ),
         );
 
-    return Scaffold(
+    return UnsavedGuard(
+      isDirty: () => _snapshot() != _initial,
+      listenable: Listenable.merge([_name, _subject, _tag, _sender]),
+      child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
         title: Text(l10n.tr(widget.isNew ? 'ruleNew' : 'ruleEdit')),
         actions: [
@@ -150,7 +164,8 @@ class _DeviceRuleScreenState extends ConsumerState<DeviceRuleScreen> {
             IconButton(
               tooltip: l10n.tr('delete'),
               icon: const Icon(AppIcons.delete),
-              onPressed: () {
+              onPressed: () async {
+                if (!await confirmDestructive(context, title: l10n.tr('deleteRuleQ')) || !context.mounted) return;
                 ref.read(deviceRulesProvider.notifier).remove(_r.id);
                 Navigator.of(context).pop();
               },
@@ -316,6 +331,7 @@ class _DeviceRuleScreenState extends ConsumerState<DeviceRuleScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 

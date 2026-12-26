@@ -35,6 +35,7 @@ import '../../mail/screens/attachment_preview_screen.dart' show PreviewItem, ope
 import '../../mail/widgets/desktop_mail_body.dart';
 import '../../mail/widgets/mail_clipped_bar.dart';
 import '../../mail/widgets/mail_html_view.dart';
+import '../../../core/errors/error_text.dart';
 
 class ArchiveMessageScreen extends ConsumerStatefulWidget {
   final int id;
@@ -113,7 +114,7 @@ class _ArchiveMessageScreenState extends ConsumerState<ArchiveMessageScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _loading = false);
-        showInlineError('${AppLocalizations.of(context).tr('errorLbl')}: $e');
+        showInlineError('${AppLocalizations.of(context).tr('errorLbl')}: ${shownErrorText(e, AppLocalizations.of(context))}');
       }
     }
   }
@@ -128,7 +129,7 @@ class _ArchiveMessageScreenState extends ConsumerState<ArchiveMessageScreen> {
       final doc = await MailHtmlDocument.buildAsync(html, allowRemoteImages: false, inlineImages: _images);
       if (mounted) setState(() => _doc = doc);
     } catch (e) {
-      if (mounted) showInlineError('${AppLocalizations.of(context).tr('errorLbl')}: $e');
+      if (mounted) showInlineError('${AppLocalizations.of(context).tr('errorLbl')}: ${shownErrorText(e, AppLocalizations.of(context))}');
     } finally {
       if (mounted) setState(() => _wholeBusy = false);
     }

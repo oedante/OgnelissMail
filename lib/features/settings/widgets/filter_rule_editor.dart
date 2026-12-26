@@ -18,6 +18,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/sieve/sieve_rules.dart';
 import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/ui/settings_group.dart' show SettingsSectionTitle;
+import '../../../widgets/ui/unsaved_guard.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
 
 /// Папка для «Переложить в папку»: [id] — то, что пишется в правило.
 typedef FilterFolder = ({String id, String label});
@@ -112,6 +114,24 @@ class _FilterRuleEditorState extends State<FilterRuleEditor> {
   late final _arg = TextEditingController(text: _r.action == SieveAction.forward ? _r.arg : '');
   bool _invalid = false;
 
+  String _snapshot() => [
+        _name.text,
+        _value.text,
+        _arg.text,
+        _r.field,
+        _r.op,
+        _r.action,
+        _r.arg,
+        _r.stop,
+      ].join('\n');
+  late final String _initial;
+
+  @override
+  void initState() {
+    super.initState();
+    _initial = _snapshot();
+  }
+
   @override
   void dispose() {
     _name.dispose();
@@ -143,7 +163,10 @@ class _FilterRuleEditorState extends State<FilterRuleEditor> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final folders = widget.folders;
-    return Padding(
+    return UnsavedGuard(
+      isDirty: () => _snapshot() != _initial,
+      listenable: Listenable.merge([_name, _value, _arg]),
+      child: Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.l),
@@ -221,7 +244,10 @@ class _FilterRuleEditorState extends State<FilterRuleEditor> {
                   icon: const Icon(AppIcons.delete),
                   label: Text(l10n.tr('sieveRuleDelete')),
                   style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
-                  onPressed: () => Navigator.of(context).pop(const FilterRuleEditResult.remove()),
+                  onPressed: () async {
+                    if (!await confirmDestructive(context, title: l10n.tr('deleteRuleQ')) || !context.mounted) return;
+                    Navigator.of(context).pop(const FilterRuleEditResult.remove());
+                  },
                 ),
               const Spacer(),
               TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.tr('cancel'))),
@@ -231,6 +257,7 @@ class _FilterRuleEditorState extends State<FilterRuleEditor> {
           ],
         ),
       ),
+    ),
     );
   }
 }

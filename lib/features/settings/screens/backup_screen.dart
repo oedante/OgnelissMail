@@ -26,6 +26,8 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart';
 import '../../../core/platform/app_share.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../core/errors/error_text.dart';
 
 class BackupScreen extends ConsumerStatefulWidget {
   const BackupScreen({super.key});
@@ -93,7 +95,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       if (!mounted) return;
       setState(() => _createDone = l10n.tr('backupCreated').replaceAll('{name}', name));
     } catch (e) {
-      if (mounted) setState(() => _createError = '${l10n.tr('errorLbl')}: $e');
+      if (mounted) setState(() => _createError = '${l10n.tr('errorLbl')}: ${shownErrorText(e, l10n)}');
     } finally {
       if (mounted) setState(() => _busyCreate = false);
     }
@@ -121,18 +123,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       _restoreError = null;
       _restoreDone = null;
     });
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('backupRestoreQ')),
-        content: Text(l10n.tr('backupRestoreQBody')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('backupRestore'))),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
+    final ok = await confirmDestructive(context,
+        title: l10n.tr('backupRestoreQ'),
+        message: l10n.tr('backupRestoreQBody'),
+        action: l10n.tr('backupRestore'));
+    if (!ok || !mounted) return;
     setState(() => _busyRestore = true);
     try {
       final payload = await BackupService.open(bytes, _pwRestore.text);
@@ -161,7 +156,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     } on BackupException catch (e) {
       if (mounted) setState(() => _restoreError = l10n.tr(e.key));
     } catch (e) {
-      if (mounted) setState(() => _restoreError = '${l10n.tr('errorLbl')}: $e');
+      if (mounted) setState(() => _restoreError = '${l10n.tr('errorLbl')}: ${shownErrorText(e, l10n)}');
     } finally {
       if (mounted) setState(() => _busyRestore = false);
     }

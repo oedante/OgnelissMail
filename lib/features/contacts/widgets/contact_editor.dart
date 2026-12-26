@@ -39,6 +39,8 @@ import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart';
 import '../person_names.dart' show personNamesProvider;
 import '../../../widgets/common/account_avatar.dart';
+import '../../../widgets/ui/unsaved_guard.dart';
+import '../../../core/errors/error_text.dart';
 
 /// Открыть форму. [existing] — правка, иначе — новый контакт ([email] и
 /// [name] — подстановка, например из карточки человека).
@@ -112,8 +114,17 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
       final active = ref.read(activeAccountProvider);
       if (active != null && _writable(active)) _target = active.id;
     }
+    _initial = _snapshot();
     unawaited(_loadDirectory());
   }
+
+  late final List<TextEditingController> _fields = [
+    _last, _first, _middle, _email, _mobile, _work, _company, _department, _title, _manager, _office, _notes,
+  ];
+
+  /// Что введено — «Назад» с несохранённым контактом спрашивает (26.12.2026).
+  String _snapshot() => [for (final c in _fields) c.text].join('\n');
+  late final String _initial;
 
   /// Карточка человека из адресной книги организации (ActiveSync и EWS) —
   /// чтобы предложить недостающие поля.
@@ -182,7 +193,7 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
 
   @override
   void dispose() {
-    for (final c in [_last, _first, _middle, _email, _mobile, _work, _company, _department, _title, _manager, _office, _notes]) {
+    for (final c in _fields) {
       c.dispose();
     }
     super.dispose();
@@ -306,7 +317,7 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = '${l10n.tr('error')}: $e';
+        _error = '${l10n.tr('failedToSave')}: ${shownErrorText(e, l10n)}';
       });
     }
   }
@@ -362,7 +373,10 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
           ]),
         );
 
-    return Scaffold(
+    return UnsavedGuard(
+      isDirty: () => !_saving && _snapshot() != _initial,
+      listenable: Listenable.merge(_fields),
+      child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
         title: Text(l10n.tr(_isNew ? 'newContact' : 'editContact')),
         actions: [
@@ -502,6 +516,7 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
           ]),
         ],
       ),
+    ),
     );
   }
 }

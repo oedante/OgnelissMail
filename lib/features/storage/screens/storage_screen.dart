@@ -36,6 +36,7 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart' show SettingsSectionTitle;
 import '../../../core/utils/format_bytes.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice, quietNotice;
+import '../../../widgets/ui/confirm_dialog.dart';
 
 /// Ящик Google: его 15 ГБ — общие с Google Диском и Фото.
 @visibleForTesting
@@ -245,18 +246,11 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
       return;
     }
 
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: Text(l10n.tr('moveToTrashConfirm').replaceAll('{count}', '${st.count}').replaceAll('{size}', _fb(st.bytes))),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tr('cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('cleanUp'))),
-        ],
-      ),
-    );
-    if (ok != true) return;
+    final ok = await confirmDestructive(context,
+        title: title,
+        message: l10n.tr('moveToTrashConfirm').replaceAll('{count}', '${st.count}').replaceAll('{size}', _fb(st.bytes)),
+        action: l10n.tr('cleanUp'));
+    if (!ok) return;
 
     setState(() => _busy = true);
     final items = await _db.cleanupCandidates(acc.id, olderThanEpochSec: olderSec, largerThanBytes: largerThanBytes);

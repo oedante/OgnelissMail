@@ -31,6 +31,7 @@ import 'assignments_summary_screen.dart' show sendAssignmentReport;
 import 'assignment_widgets.dart';
 import 'gantt_chart.dart';
 import 'project_editor.dart';
+import '../../widgets/ui/confirm_dialog.dart';
 
 /// С этой ширины — две панели (этапы и план рядом).
 const projectTwoPaneMin = 1000.0;
@@ -321,7 +322,7 @@ class ProjectScreen extends ConsumerWidget {
               if (v == 'edit') unawaited(showProjectEdit(context, project, stages));
               if (v == 'rights') unawaited(showRightsSheet(context, ref, project));
               if (v == 'template') unawaited(_saveTemplate(context, ref));
-              if (v == 'cancel') assignmentFire(_cancelAll(ref, stages));
+              if (v == 'cancel') unawaited(_askCancel(context, ref, stages));
             },
             itemBuilder: (_) => [
               if (project.active) PopupMenuItem(value: 'edit', child: Text(l10n.tr('projEdit'))),
@@ -426,6 +427,15 @@ class ProjectScreen extends ConsumerWidget {
     ctrl.dispose();
     if (name == null || name.isEmpty) return;
     assignmentFire(ref.read(assignmentServiceProvider).saveProjectAsTemplate(project, name));
+  }
+
+  Future<void> _askCancel(BuildContext context, WidgetRef ref, List<AssignmentView> stages) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirmDestructive(context,
+        title: l10n.tr('projCancel'),
+        message: l10n.tr('projCancelBody').replaceAll('{n}', '${stages.where((s) => s.active).length}'),
+        action: l10n.tr('projCancel'));
+    if (ok && context.mounted) assignmentFire(_cancelAll(ref, stages));
   }
 
   /// Снять проект: снять все действующие этапы (письма их исполнителям) и

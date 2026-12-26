@@ -85,6 +85,9 @@ class AppColors {
   static Color accentOrangeText(BuildContext c) =>
       _isDark(c) ? const Color(0xFFE59A4E) : const Color(0xFFA85F12);
 
+  /// «Позже» (часы и плашка срока) как текст: 4.95:1 на светлой, 6.2:1 на тёмной.
+  static Color laterText(BuildContext c) => _isDark(c) ? const Color(0xFFA48EDB) : const Color(0xFF7B61B8);
+
   /// Ссылка как текст: 4.70:1 на светлой, 4.51:1 на тёмной (6.02:1 на AMOLED).
   static Color linkText(BuildContext c) =>
       _isDark(c) ? const Color(0xFF5388E5) : linkBlue;
@@ -348,6 +351,10 @@ class AppTheme {
           ? const ColorScheme.highContrastLight(
               primary: Color(0xFF003087),
               secondary: Color(0xFFE31E24),
+              // Без своего значения подложка плашек (адресаты, чипы) была
+              // красной — цвета secondary (26.12.2026).
+              secondaryContainer: Color(0xFFDCE6FF),
+              onSecondaryContainer: Colors.black,
             )
           // Цвета «Классики» (прежние) и других тем — ThemePalette (1.9.x).
           : dynamicScheme ?? palette.scheme,
@@ -553,6 +560,8 @@ class AppTheme {
           ? const ColorScheme.highContrastDark(
               primary: Color(0xFF6BA3FF),
               secondary: Color(0xFFFF6B70),
+              secondaryContainer: Color(0xFF1E3358),
+              onSecondaryContainer: Colors.white,
             )
           // Цвета «Классики» (прежние) и других тем — ThemePalette (1.9.x).
           : dynamicScheme ?? palette.scheme,

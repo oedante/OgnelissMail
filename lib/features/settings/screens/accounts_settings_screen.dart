@@ -15,7 +15,6 @@ import '../../mail/providers/mail_providers.dart';
 import '../../../widgets/common/eas_compat_switch.dart';
 import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../../services/mail/alias_service.dart';
-import '../providers/settings_provider.dart';
 import '../../../data/models/account_model.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../help/faq_screen.dart' show FaqButton;
@@ -30,7 +29,6 @@ class AccountsSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final accounts = ref.watch(accountsProvider);
-    final settings = ref.watch(settingsProvider);
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('manageMailboxes')), actions: const [FaqButton(section: 'exchange')])),
@@ -101,7 +99,9 @@ class AccountsSettingsScreen extends ConsumerWidget {
               },
               itemBuilder: (context, i) {
                 final a = accounts[i];
-                final isPrimary = a.isPrimary || (settings.activeAccountId == a.id);
+                // «Основной» — отметка ящика, а не открытый сейчас (26.12.2026:
+                // звёздочка бывала у двух сразу).
+                final isPrimary = a.isPrimary;
                 return ReorderableDelayedDragStartListener(
                   key: ValueKey('acc_${a.id}'),
                   index: i,

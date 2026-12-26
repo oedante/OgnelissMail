@@ -25,6 +25,7 @@ import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../../services/sync/sync_service.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart';
+import '../../../core/errors/error_text.dart';
 
 class OnlineArchiveItem extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -86,7 +87,7 @@ class _OnlineArchiveItemState extends ConsumerState<OnlineArchiveItem> {
       }));
     } catch (e) {
       AppLogger.warning('Архив Exchange: $e');
-      if (mounted) setState(() => _error = '${l10n.tr('error')}: $e');
+      if (mounted) setState(() => _error = '${l10n.tr('error')}: ${shownErrorText(e, l10n)}');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

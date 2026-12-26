@@ -4208,7 +4208,6 @@
     <string name="projFromTemplate">Из шаблона</string>
     <string name="projSaveTemplate">Сохранить как шаблон</string>
     <string name="projTemplateName">Название шаблона</string>
-    <string name="projNoTemplates">Шаблонов пока нет — сохраните проект шаблоном.</string>
     <string name="projStage">Этап</string>
     <string name="projStageTitleHint">Что сделать на этапе</string>
     <string name="projOrder">Порядок</string>
@@ -4692,4 +4691,24 @@
     <string name="quotaHintICloud">Почта iCloud занимает общее место iCloud вместе с iCloud Drive и Фото. Что сколько занимает — на iPhone: «Настройки» → ваше имя → iCloud. Место в почте освобождают тяжёлые и старые письма ниже — после очистки «Удалённых».</string>
     <string name="quotaHintMail">Место ящика на сервере: письма всех папок с вложениями, в том числе «Удалённые» и «Спам». Освободить — удалить тяжёлые и старые письма ниже и очистить «Удалённые».</string>
     <string name="listOlderViaSearch">Более старые письма — через поиск</string>
+    <string name="unsavedTitle">Выйти без сохранения?</string>
+    <string name="unsavedBody">Введённое пропадёт.</string>
+    <string name="unsavedLeave">Не сохранять</string>
+    <string name="deleteNamedQ">Удалить «{name}»?</string>
+    <string name="smimeRemoveBody">Зашифрованные письма на этом устройстве не откроются, пока вы не добавите сертификат снова.</string>
+    <string name="projCancelBody">Этапов к снятию: {n}. Исполнители получат письма, что поручения сняты.</string>
+    <string name="mergeOneQ">Объединить контакты?</string>
+    <string name="mergeOneBody">Останется одна карточка с общими данными, остальные удалятся — и на сервере тоже.</string>
+    <string name="dlpVioClassified">Письмо с пометкой о конфиденциальности — внешним получателям</string>
+    <string name="dlpVioSnils">В письме есть СНИЛС</string>
+    <string name="dlpVioPassport">В письме есть паспортные данные</string>
+    <string name="dlpVioAccount">В письме есть расчётный счёт</string>
+    <string name="dlpVioCard">В письме есть номер банковской карты</string>
+    <string name="dlpVioMass">Массовая рассылка, получателей: {n}</string>
+    <string name="dlpVioExe">Программа во вложении: {name}</string>
+    <string name="pinRemoveQ">Убрать PIN-код?</string>
+    <string name="pinRemoveBody">Почта будет открываться без кода.</string>
+    <string name="sendingInMin">Отправка через {n} мин</string>
+    <string name="calFreeUntil">До {date} событий нет</string>
+    <string name="hiddenFoldersN">Скрыто папок: {n}</string>
 </resources>

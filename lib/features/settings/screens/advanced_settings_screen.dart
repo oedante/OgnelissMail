@@ -13,7 +13,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/platform/graphics_mode.dart';
 import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/security/remote_wipe_service.dart';
@@ -23,6 +22,7 @@ import '../../../widgets/ui/settings_group.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/feature_settings_sections.dart' show MailOpeningSection;
 import '../widgets/graphics_item.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
 
 class AdvancedSettingsScreen extends ConsumerWidget {
   const AdvancedSettingsScreen({super.key});
@@ -90,27 +90,14 @@ class AdvancedSettingsScreen extends ConsumerWidget {
     );
   }
 
-  void _showResetDialog(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        icon: Icon(AppIcons.warning, color: AppColors.errorText(ctx), size: 48),
-        title: Text(l10n.tr('resetApp')),
-        content: Text(l10n.tr('wipeWarning')),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(l10n.cancel)),
-          TextButton(
-            onPressed: () async {
-              Navigator.of(ctx).pop();
-              // Полная очистка всех данных (как remote wipe) + сброс настроек
-              await ref.read(remoteWipeProvider).wipeAll();
-              await ref.read(settingsProvider.notifier).resetAll();
-              if (context.mounted) context.go('/login');
-            },
-            child: Text(l10n.tr('resetApp'), style: TextStyle(color: AppColors.errorText(context))),
-          ),
-        ],
-      ),
-    );
+  Future<void> _showResetDialog(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    final ok = await confirmDestructive(context,
+        title: l10n.tr('resetApp'), message: l10n.tr('wipeWarning'), action: l10n.tr('resetApp'));
+    if (!ok || !context.mounted) return;
+    // Полная очистка всех данных (как remote wipe) + сброс настроек
+    final settings = ref.read(settingsProvider.notifier);
+    await ref.read(remoteWipeProvider).wipeAll();
+    await settings.resetAll();
+    if (context.mounted) context.go('/login');
   }
 }

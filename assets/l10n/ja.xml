@@ -4127,7 +4127,6 @@
     <string name="projFromTemplate">テンプレートから</string>
     <string name="projSaveTemplate">テンプレートとして保存</string>
     <string name="projTemplateName">テンプレート名</string>
-    <string name="projNoTemplates">テンプレートはまだありません。プロジェクトをテンプレートとして保存してください。</string>
     <string name="projStage">フェーズ</string>
     <string name="projStageTitleHint">このフェーズで行うこと</string>
     <string name="projOrder">順序</string>
@@ -4611,4 +4610,24 @@
     <string name="quotaHintICloud">iCloud メールは iCloud Drive や写真と iCloud ストレージを共有します。内訳は iPhone の「設定」→ ユーザ名 →「iCloud」で確認できます。メールの容量を空けるには、下で大きいメールや古いメールを削除し、「削除済み」を空にしてください。</string>
     <string name="quotaHintMail">サーバー上のメールボックス容量：すべてのフォルダのメールと添付ファイル（「削除済み」と迷惑メールを含む）。空けるには、下で大きいメールや古いメールを削除し、「削除済み」を空にしてください。</string>
     <string name="listOlderViaSearch">それより古いメールは検索で探せます</string>
+    <string name="unsavedTitle">保存せずに終了しますか?</string>
+    <string name="unsavedBody">入力した内容は失われます。</string>
+    <string name="unsavedLeave">保存しない</string>
+    <string name="deleteNamedQ">「{name}」を削除しますか?</string>
+    <string name="smimeRemoveBody">証明書を再度追加するまで、このデバイスでは暗号化されたメールを開けません。</string>
+    <string name="projCancelBody">取り消す段階: {n}。担当者に取り消しのメールが届きます。</string>
+    <string name="mergeOneQ">連絡先を統合しますか?</string>
+    <string name="mergeOneBody">情報をまとめた1件だけが残り、ほかはサーバーからも削除されます。</string>
+    <string name="dlpVioClassified">機密と記されたメールが社外の宛先に送られます</string>
+    <string name="dlpVioSnils">メールにSNILS番号（ロシアの保険番号）が含まれています</string>
+    <string name="dlpVioPassport">メールにパスポート情報が含まれています</string>
+    <string name="dlpVioAccount">メールに銀行口座番号が含まれています</string>
+    <string name="dlpVioCard">メールに銀行カード番号が含まれています</string>
+    <string name="dlpVioMass">一斉送信、宛先: {n}</string>
+    <string name="dlpVioExe">添付ファイルにプログラム: {name}</string>
+    <string name="pinRemoveQ">PINを削除しますか?</string>
+    <string name="pinRemoveBody">コードなしでメールが開きます。</string>
+    <string name="sendingInMin">{n}分後に送信</string>
+    <string name="calFreeUntil">{date}まで予定はありません</string>
+    <string name="hiddenFoldersN">非表示のフォルダ: {n}</string>
 </resources>

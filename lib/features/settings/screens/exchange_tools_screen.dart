@@ -38,6 +38,7 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart' show accountsProvider, activeAccountProvider, emailsProvider;
+import '../../../core/errors/error_text.dart';
 
 /// Ящики, где есть EWS (основной транспорт или «спутник» ActiveSync).
 List<AccountModel> ewsAccounts(WidgetRef ref) =>
@@ -187,7 +188,7 @@ class _ServerRulesScreenState extends ConsumerState<ServerRulesScreen> {
   String _errorText(String err, AppLocalizations l10n) => switch (err) {
         'outlookBlob' => l10n.tr('srvRulesOutlookBlob'),
         'readOnly' => l10n.tr('srvRulesReadOnly'),
-        _ => '${l10n.tr('error')}: $err',
+        _ => '${l10n.tr('error')}: ${shownErrorText(err, l10n)}',
       };
 
   /// Новое правило (1.7.3): одно условие, одно действие — тот же редактор,
@@ -504,7 +505,7 @@ class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
         _picked.removeWhere((id) => !items.any((i) => i.id == id));
       });
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = shownErrorText(e, AppLocalizations.of(context)));
     } finally {
       if (mounted) setState(() => _loading = false);
     }

@@ -13,6 +13,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/common/app_sheet.dart';
+import '../../../widgets/ui/unsaved_guard.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
 
 class TemplatesSettingsScreen extends ConsumerStatefulWidget {
   const TemplatesSettingsScreen({super.key});
@@ -77,7 +79,7 @@ class _TemplatesSettingsScreenState extends ConsumerState<TemplatesSettingsScree
                 trailing: IconButton(
                   tooltip: l10n.tr('delete'),
                   icon: const Icon(AppIcons.delete, size: Sizes.iconRow),
-                  onPressed: () => ref.read(templatesProvider.notifier).removeAt(i),
+                  onPressed: () => _deleteTemplate(context, templates[i].title, i),
                 ),
               ),
             SettingsItem(
@@ -115,6 +117,12 @@ class _TemplatesSettingsScreenState extends ConsumerState<TemplatesSettingsScree
     );
   }
 
+  Future<void> _deleteTemplate(BuildContext context, String title, int index) async {
+    final l10n = AppLocalizations.of(context);
+    if (!await confirmDestructive(context, title: l10n.tr('deleteNamedQ').replaceAll('{name}', title))) return;
+    await ref.read(templatesProvider.notifier).removeAt(index);
+  }
+
   Future<void> _editTemplate(BuildContext context, bool ru, int? index) async {
     final l10n = AppLocalizations.of(context);
     final existing = index != null ? ref.read(templatesProvider)[index].resolve(l10n.tr) : null;
@@ -126,7 +134,10 @@ class _TemplatesSettingsScreenState extends ConsumerState<TemplatesSettingsScree
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (ctx) => Padding(
+      builder: (ctx) => UnsavedGuard(
+        isDirty: () => titleCtrl.text != (existing?.title ?? '') || bodyCtrl.text != (existing?.body ?? ''),
+        listenable: Listenable.merge([titleCtrl, bodyCtrl]),
+        child: Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(ctx).viewInsets.bottom,
           left: Space.l,
@@ -170,6 +181,7 @@ class _TemplatesSettingsScreenState extends ConsumerState<TemplatesSettingsScree
             ],
           ),
         ),
+      ),
       ),
     );
     if (saved != true) return;

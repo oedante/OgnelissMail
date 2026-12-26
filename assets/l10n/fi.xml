@@ -4154,7 +4154,6 @@
     <string name="projFromTemplate">Mallista</string>
     <string name="projSaveTemplate">Tallenna mallina</string>
     <string name="projTemplateName">Mallin nimi</string>
-    <string name="projNoTemplates">Malleja ei vielä ole. Tallenna projekti malliksi.</string>
     <string name="projStage">Vaihe</string>
     <string name="projStageTitleHint">Mitä vaiheessa tehdään</string>
     <string name="projOrder">Järjestys</string>
@@ -4638,4 +4637,24 @@
     <string name="quotaHintICloud">iCloud Mail jakaa iCloud-tallennustilan iCloud Driven ja Kuvien kanssa. Mikä vie tilaa: iPhonessa Asetukset → oma nimesi → iCloud. Vapauta tilaa postille poistamalla alla suuret ja vanhat viestit ja tyhjentämällä ”Poistetut”.</string>
     <string name="quotaHintMail">Postilaatikon tila palvelimella: kaikkien kansioiden viestit liitteineen, myös ”Poistetut” ja roskaposti. Vapauta sitä poistamalla alla suuret ja vanhat viestit ja tyhjentämällä ”Poistetut”.</string>
     <string name="listOlderViaSearch">Etsi vanhemmat viestit haulla</string>
+    <string name="unsavedTitle">Poistutaanko tallentamatta?</string>
+    <string name="unsavedBody">Kirjoittamasi tiedot häviävät.</string>
+    <string name="unsavedLeave">Älä tallenna</string>
+    <string name="deleteNamedQ">Poistetaanko ”{name}”?</string>
+    <string name="smimeRemoveBody">Salatut viestit eivät avaudu tällä laitteella, ennen kuin lisäät varmenteen uudelleen.</string>
+    <string name="projCancelBody">Peruttavia vaiheita: {n}. Vastaanottajat saavat viestin, että toimeksiannot on peruttu.</string>
+    <string name="mergeOneQ">Yhdistetäänkö yhteystiedot?</string>
+    <string name="mergeOneBody">Yksi kortti yhdistetyin tiedoin jää, muut poistetaan – myös palvelimelta.</string>
+    <string name="dlpVioClassified">Luottamukselliseksi merkitty viesti ulkoisille vastaanottajille</string>
+    <string name="dlpVioSnils">Viestissä on SNILS-numero (venäläinen vakuutusnumero)</string>
+    <string name="dlpVioPassport">Viestissä on passitietoja</string>
+    <string name="dlpVioAccount">Viestissä on tilinumero</string>
+    <string name="dlpVioCard">Viestissä on maksukortin numero</string>
+    <string name="dlpVioMass">Joukkolähetys, vastaanottajia: {n}</string>
+    <string name="dlpVioExe">Ohjelma liitteenä: {name}</string>
+    <string name="pinRemoveQ">Poistetaanko PIN-koodi?</string>
+    <string name="pinRemoveBody">Posti avautuu ilman koodia.</string>
+    <string name="sendingInMin">Lähetetään {n} min kuluttua</string>
+    <string name="calFreeUntil">Ei tapahtumia {date} asti</string>
+    <string name="hiddenFoldersN">Piilotettuja kansioita: {n}</string>
 </resources>

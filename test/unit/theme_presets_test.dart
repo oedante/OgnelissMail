@@ -136,4 +136,18 @@ void main() {
     final t = AppTheme.lightTheme(1.0, highContrast: true, appearance: const Appearance(tint: ListTint.soft));
     expect(t.extension<AppearanceLook>()!.listFill, isNull);
   });
+
+  // 26.12.2026: плашки адресатов в высоком контрасте были красными — у
+  // подложки не было своего цвета, и она бралась у secondary.
+  test('Высокий контраст: плашки — свой цвет, надпись не ниже 7:1', () {
+    for (final (name, t) in [
+      ('light', AppTheme.lightTheme(1.0, highContrast: true)),
+      ('dark', AppTheme.darkTheme(1.0, highContrast: true)),
+      ('amoled', AppTheme.amoledTheme(1.0, highContrast: true)),
+    ]) {
+      final s = t.colorScheme;
+      expect(s.secondaryContainer, isNot(s.secondary), reason: name);
+      expect(AccentFit.contrast(s.onSecondaryContainer, s.secondaryContainer), greaterThanOrEqualTo(7), reason: name);
+    }
+  });
 }

@@ -38,6 +38,7 @@ import '../../data/providers/shared_prefs_provider.dart';
 import '../../services/calendar/pending_invites.dart' show markInvitesForEvent;
 import '../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
 import '../../core/platform/app_share.dart';
+import '../../core/errors/error_text.dart';
 
 class CalendarEventActions {
   /// Удалить событие на сервере и локально.
@@ -157,7 +158,7 @@ class CalendarEventActions {
       return true;
     } catch (e) {
       AppLogger.warning('Удаление события ${event.id}: $e');
-      if (context.mounted) showInlineError('${l10n.error}: $e');
+      if (context.mounted) showInlineError('${l10n.error}: ${shownErrorText(e, l10n)}');
       return false;
     }
   }
@@ -389,7 +390,7 @@ class CalendarEventActions {
       unawaited(HapticFeedback.mediumImpact());
       return true;
     } catch (err) {
-      showInlineError('${l10n.tr('couldNotSendResponse')}: $err');
+      showInlineError('${l10n.tr('couldNotSendResponse')}: ${shownErrorText(err, l10n)}');
       return false;
     }
   }

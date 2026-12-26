@@ -1,7 +1,9 @@
 // lib/features/settings/screens/folder_sync_settings_screen.dart
-// Выбор папок для синхронизации. По умолчанию включены все обнаруженные папки;
-// технические (архивы автоматики, служебные выгрузки) можно отключить — они
-// перестанут тянуть трафик и занимать место.
+// Выбор папок для синхронизации. При подключении ящика IMAP и EWS включены все
+// папки; у ActiveSync — только основные (в своих годами копятся десятки тысяч
+// писем). Папка, появившаяся на сервере позже, — как соседние
+// (services/sync/new_folders.dart). Лишнее (архивы автоматики, служебные
+// выгрузки) можно отключить — оно перестанет тянуть трафик и занимать место.
 //
 // Хранится в колонке folders.isSynced (была в схеме, миграция не нужна).
 // Синхронизация уже фильтрует папки по этому флагу; отдельно исправлено, что
@@ -37,6 +39,8 @@ import '../../../services/sync/sync_service.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice, quietNotice;
 import '../../../widgets/ui/app_menu_button.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../core/errors/error_text.dart';
 
 /// Выключенные уведомления папок («ящик|папка»).
 final folderNotifyOffProvider = NotifierProvider<FolderNotifyOffNotifier, Set<String>>(FolderNotifyOffNotifier.new);
@@ -96,7 +100,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
       )),
       body: foldersAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
+        error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
         data: (folders) {
           if (folders.isEmpty) {
             return Center(
@@ -293,7 +297,11 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
             .replaceAll('{n}', '$n')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tr('folderDropKeep'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('folderDropDelete'))),
+          FilledButton(
+              style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(ctx).colorScheme.error, foregroundColor: Theme.of(ctx).colorScheme.onError),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.tr('folderDropDelete'))),
         ],
       ),
     );
@@ -315,21 +323,14 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
       quietNotice(l10n.tr('folderCleanupNothing'));
       return;
     }
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('folderCleanupTitle')),
-        content: Text(l10n
+    final ok = await confirmDestructive(context,
+        title: l10n.tr('folderCleanupTitle'),
+        message: l10n
             .tr('folderCleanupBody')
             .replaceAll('{folders}', '${off.length}')
-            .replaceAll('{n}', '$n')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tr('cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('folderCleanupGo'))),
-        ],
-      ),
-    );
-    if (ok != true || !context.mounted) return;
+            .replaceAll('{n}', '$n'),
+        action: l10n.tr('folderCleanupGo'));
+    if (!ok || !context.mounted) return;
     _startCleanup(context, ref, account, off, n);
   }
 
@@ -340,7 +341,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
     unawaited(FolderCleanup.run(sync, account, ids, total).then((removed) {
       showInlineNotice(l10n.tr('folderDropDone').replaceAll('{n}', '$removed'));
     }, onError: (Object e) {
-      showInlineError('${l10n.tr('folderCleanupFailed')}: $e');
+      showInlineError('${l10n.tr('folderCleanupFailed')}: ${shownErrorText(e, l10n)}');
     }));
   }
 

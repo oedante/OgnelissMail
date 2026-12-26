@@ -1356,7 +1356,7 @@ class OfflineSendService {
       if (ref is! Map || ref['accountId'] != op.accountId) return;
       final id = ref['id'], folderId = ref['folderId'];
       if (id is! String || folderId is! String) return;
-      await _ref.read(draftSyncServiceProvider).rememberReplace(draftId, (id: id, folderId: folderId));
+      await _ref.read(draftSyncServiceProvider).rememberReplace(draftId, (id: id, folderId: folderId), accountId: op.accountId);
     } catch (e) {
       AppLogger.debug('Черновик из «Исходящих»: связь с серверной копией не записана — $e');
     }

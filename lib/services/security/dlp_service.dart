@@ -11,14 +11,19 @@ enum DataClassification { public, internal, confidential, secret }
 
 class DlpViolation {
   final String type;
-  final String description;
+
+  /// Ключ строки «что найдено» (assets/l10n) и подстановка в неё: раньше
+  /// описание было готовой русской фразой и на всех языках.
+  final String textKey;
+  final String? arg;
   final String? matchedText;
   final DlpSeverity severity;
   final String? rule;
   bool get blocking => severity == DlpSeverity.block;
   const DlpViolation({
     required this.type,
-    required this.description,
+    required this.textKey,
+    this.arg,
     this.matchedText,
     this.severity = DlpSeverity.warning,
     this.rule,
@@ -93,7 +98,7 @@ class DlpService {
         if (checkClassified && externalRecipients.isNotEmpty) {
           violations.add(DlpViolation(
             type: 'classified',
-            description: 'Документ с грифом отправляется внешним получателям',
+            textKey: 'dlpVioClassified',
             matchedText: match.group(0),
             severity: DlpSeverity.block,
           ));
@@ -103,15 +108,15 @@ class DlpService {
 
     // 2. Персональные данные
     for (final match in (checkPersonalData ? RegExp(r'\d{3}-\d{3}-\d{3}\s*\d{2}').allMatches(fullText) : const <RegExpMatch>[])) {
-      violations.add(DlpViolation(type: 'personal_data', description: 'Обнаружен СНИЛС', matchedText: match.group(0), severity: DlpSeverity.warning));
+      violations.add(DlpViolation(type: 'personal_data', textKey: 'dlpVioSnils', matchedText: match.group(0), severity: DlpSeverity.warning));
     }
     for (final match in !checkPersonalData ? const <RegExpMatch>[] : RegExp(r'(?:серия|паспорт)\s*:?\s*\d{2}\s*\d{2}\s*(?:номер|№|N)\s*:?\s*\d{6}', caseSensitive: false).allMatches(fullText)) {
-      violations.add(DlpViolation(type: 'personal_data', description: 'Обнаружены паспортные данные', matchedText: match.group(0), severity: DlpSeverity.warning));
+      violations.add(DlpViolation(type: 'personal_data', textKey: 'dlpVioPassport', matchedText: match.group(0), severity: DlpSeverity.warning));
     }
 
     // 3. Банковские реквизиты
     for (final match in !checkBankData ? const <RegExpMatch>[] : RegExp(r'(?:р/?с|расчётный счёт|р/с)\s*:?\s*\d{20}', caseSensitive: false).allMatches(fullText)) {
-      violations.add(DlpViolation(type: 'bank_data', description: 'Обнаружен расчётный счёт', matchedText: match.group(0), severity: DlpSeverity.warning));
+      violations.add(DlpViolation(type: 'bank_data', textKey: 'dlpVioAccount', matchedText: match.group(0), severity: DlpSeverity.warning));
     }
 
     // Номер банковской карты: 13–19 цифр (с пробелами/дефисами) и верная
@@ -119,19 +124,19 @@ class DlpService {
     for (final match in !checkBankData ? const <RegExpMatch>[] : RegExp(r'(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)').allMatches(fullText)) {
       final digits = match.group(0)!.replaceAll(RegExp(r'\D'), '');
       if (_luhnValid(digits)) {
-        violations.add(DlpViolation(type: 'bank_data', description: 'Обнаружен номер банковской карты', matchedText: match.group(0), severity: DlpSeverity.warning));
+        violations.add(DlpViolation(type: 'bank_data', textKey: 'dlpVioCard', matchedText: match.group(0), severity: DlpSeverity.warning));
       }
     }
 
     // 4. Массовая рассылка
     if (checkMassSend && recipients.length > massSendThreshold) {
-      violations.add(DlpViolation(type: 'mass_send', description: 'Массовая рассылка: ${recipients.length} получателей', severity: DlpSeverity.warning));
+      violations.add(DlpViolation(type: 'mass_send', textKey: 'dlpVioMass', arg: '${recipients.length}', severity: DlpSeverity.warning));
     }
 
     // 5. Подозрительные вложения
     for (final name in attachmentNames) {
       if (name.toLowerCase().endsWith('.exe') || name.toLowerCase().endsWith('.bat') || name.toLowerCase().endsWith('.cmd')) {
-        violations.add(DlpViolation(type: 'suspicious_attachment', description: 'Исполняемый файл: $name', matchedText: name, severity: DlpSeverity.block));
+        violations.add(DlpViolation(type: 'suspicious_attachment', textKey: 'dlpVioExe', arg: name, matchedText: name, severity: DlpSeverity.block));
       }
     }
 

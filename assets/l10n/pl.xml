@@ -4208,7 +4208,6 @@
     <string name="projFromTemplate">Z szablonu</string>
     <string name="projSaveTemplate">Zapisz jako szablon</string>
     <string name="projTemplateName">Nazwa szablonu</string>
-    <string name="projNoTemplates">Brak szablonów. Zapisz projekt jako szablon.</string>
     <string name="projStage">Etap</string>
     <string name="projStageTitleHint">Co zrobić na tym etapie</string>
     <string name="projOrder">Kolejność</string>
@@ -4692,4 +4691,24 @@
     <string name="quotaHintICloud">Poczta iCloud dzieli miejsce iCloud z iCloud Drive i Zdjęciami. Co je zajmuje: na iPhonie Ustawienia → Twoje imię → iCloud. Aby zwolnić miejsce na pocztę, usuń duże i stare wiadomości poniżej, a potem opróżnij „Usunięte”.</string>
     <string name="quotaHintMail">Miejsce skrzynki na serwerze: wiadomości ze wszystkich folderów z załącznikami, także „Usunięte” i spam. Aby je zwolnić, usuń duże i stare wiadomości poniżej i opróżnij „Usunięte”.</string>
     <string name="listOlderViaSearch">Starsze wiadomości znajdziesz wyszukiwaniem</string>
+    <string name="unsavedTitle">Wyjść bez zapisywania?</string>
+    <string name="unsavedBody">Wprowadzone dane przepadną.</string>
+    <string name="unsavedLeave">Nie zapisuj</string>
+    <string name="deleteNamedQ">Usunąć „{name}”?</string>
+    <string name="smimeRemoveBody">Zaszyfrowane wiadomości nie otworzą się na tym urządzeniu, dopóki nie dodasz certyfikatu ponownie.</string>
+    <string name="projCancelBody">Etapy do anulowania: {n}. Wykonawcy otrzymają e-maile o anulowaniu zleceń.</string>
+    <string name="mergeOneQ">Scalić kontakty?</string>
+    <string name="mergeOneBody">Zostanie jedna karta z połączonymi danymi, pozostałe zostaną usunięte – także na serwerze.</string>
+    <string name="dlpVioClassified">Wiadomość oznaczona jako poufna do odbiorców zewnętrznych</string>
+    <string name="dlpVioSnils">Wiadomość zawiera numer SNILS (rosyjskie ubezpieczenie)</string>
+    <string name="dlpVioPassport">Wiadomość zawiera dane paszportowe</string>
+    <string name="dlpVioAccount">Wiadomość zawiera numer rachunku bankowego</string>
+    <string name="dlpVioCard">Wiadomość zawiera numer karty bankowej</string>
+    <string name="dlpVioMass">Wysyłka masowa, odbiorców: {n}</string>
+    <string name="dlpVioExe">Program w załączniku: {name}</string>
+    <string name="pinRemoveQ">Usunąć kod PIN?</string>
+    <string name="pinRemoveBody">Poczta będzie się otwierać bez kodu.</string>
+    <string name="sendingInMin">Wysyłka za {n} min</string>
+    <string name="calFreeUntil">Brak wydarzeń do {date}</string>
+    <string name="hiddenFoldersN">Ukryte foldery: {n}</string>
 </resources>

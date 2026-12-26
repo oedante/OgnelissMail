@@ -246,9 +246,8 @@ class EventTile extends StatelessWidget {
                                   icon: const Icon(AppIcons.videocam, size: 16),
                                   label: Text(l10n.tr('calJoin')),
                                   style: TextButton.styleFrom(
-                                    visualDensity: VisualDensity.compact,
                                     padding: const EdgeInsets.symmetric(horizontal: Space.s),
-                                    minimumSize: const Size(0, 32),
+                                    minimumSize: const Size(48, 40),
                                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                   ),
                                 ),

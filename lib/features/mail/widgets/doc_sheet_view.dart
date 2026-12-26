@@ -367,6 +367,7 @@ class _DocSheetViewState extends State<DocSheetView> {
             ),
             if (c != null && long)
               IconButton(
+                tooltip: l10n.tr(_barOpen ? 'collapse' : 'expand'),
                 icon: Icon(_barOpen ? AppIcons.expand_less : AppIcons.expand_more),
                 visualDensity: VisualDensity.compact,
                 onPressed: () => setState(() => _barOpen = !_barOpen),

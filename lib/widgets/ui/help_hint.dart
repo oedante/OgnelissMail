@@ -105,7 +105,7 @@ class HelpButton extends StatelessWidget {
       iconSize: compact ? 18 : null,
       visualDensity: compact ? VisualDensity.compact : null,
       padding: compact ? EdgeInsets.zero : null,
-      constraints: compact ? const BoxConstraints.tightFor(width: 32, height: 32) : null,
+      constraints: compact ? const BoxConstraints.tightFor(width: 40, height: 40) : null,
       onPressed: () => showHelpSheet(context, title: title, text: text),
     );
   }

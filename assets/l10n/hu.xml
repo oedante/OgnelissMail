@@ -4148,7 +4148,6 @@
     <string name="projFromTemplate">Sablonból</string>
     <string name="projSaveTemplate">Mentés sablonként</string>
     <string name="projTemplateName">Sablon neve</string>
-    <string name="projNoTemplates">Még nincs sablon. Mentsen el egy projektet sablonként.</string>
     <string name="projStage">Szakasz</string>
     <string name="projStageTitleHint">Teendő ebben a szakaszban</string>
     <string name="projOrder">Sorrend</string>
@@ -4632,4 +4631,24 @@
     <string name="quotaHintICloud">Az iCloud Mail az iCloud-tárhelyen osztozik az iCloud Drive-val és a Fotókkal. Mi foglalja: iPhone-on Beállítások → az Ön neve → iCloud. Levelezési hely felszabadításához törölje lent a nagy és régi leveleket, majd ürítse a „Törölt” mappát.</string>
     <string name="quotaHintMail">A postafiók helye a szerveren: az összes mappa levelei mellékletekkel, a „Törölt” és a levélszemét mappát is beleértve. Felszabadításához törölje lent a nagy és régi leveleket, és ürítse a „Törölt” mappát.</string>
     <string name="listOlderViaSearch">A régebbi leveleket kereséssel találja meg</string>
+    <string name="unsavedTitle">Kilépsz mentés nélkül?</string>
+    <string name="unsavedBody">A beírt adatok elvesznek.</string>
+    <string name="unsavedLeave">Ne mentse</string>
+    <string name="deleteNamedQ">Törlöd: „{name}”?</string>
+    <string name="smimeRemoveBody">A titkosított levelek nem nyílnak meg ezen az eszközön, amíg újra hozzá nem adod a tanúsítványt.</string>
+    <string name="projCancelBody">Visszavonandó szakaszok: {n}. A címzettek e-mailt kapnak, hogy a megbízásokat visszavonták.</string>
+    <string name="mergeOneQ">Egyesíted a névjegyeket?</string>
+    <string name="mergeOneBody">Egy kártya marad az összesített adatokkal, a többi törlődik – a szerveren is.</string>
+    <string name="dlpVioClassified">Bizalmasnak jelölt levél külső címzetteknek</string>
+    <string name="dlpVioSnils">A levél SNILS-számot (orosz biztosítási szám) tartalmaz</string>
+    <string name="dlpVioPassport">A levél útlevéladatokat tartalmaz</string>
+    <string name="dlpVioAccount">A levél bankszámlaszámot tartalmaz</string>
+    <string name="dlpVioCard">A levél bankkártyaszámot tartalmaz</string>
+    <string name="dlpVioMass">Tömeges küldés, címzettek: {n}</string>
+    <string name="dlpVioExe">Program a mellékletben: {name}</string>
+    <string name="pinRemoveQ">Eltávolítod a PIN-kódot?</string>
+    <string name="pinRemoveBody">A levelezés kód nélkül nyílik meg.</string>
+    <string name="sendingInMin">Küldés {n} perc múlva</string>
+    <string name="calFreeUntil">Nincs esemény eddig: {date}</string>
+    <string name="hiddenFoldersN">Rejtett mappák: {n}</string>
 </resources>

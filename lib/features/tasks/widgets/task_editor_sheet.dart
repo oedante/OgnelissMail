@@ -7,10 +7,12 @@
 
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../widgets/ui/app_menu_button.dart';
+import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../widgets/ui/wheel_pickers.dart';
 import '../../../widgets/ui/settings_group.dart' show SettingsGroup, SettingsSectionTitle;
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:drift/drift.dart' hide Column;
 import '../../../core/theme/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -164,7 +166,25 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
     _done = t?.isDone ?? false;
     _title.addListener(_scheduleMention);
     _findMention();
+    _initial = _snapshot();
   }
+
+  /// Что ввёл человек — шторка не закрывается молча (26.12.2026).
+  List<Object?> _snapshot() => [
+        _title.text,
+        _notes.text,
+        _subCtrl.text,
+        _tagCtrl.text,
+        _due,
+        _reminder,
+        _repeat,
+        _important,
+        _priority,
+        encodeSubtasks(_subs),
+        _tags.join(';'),
+        _done,
+      ];
+  late final List<Object?> _initial;
 
   /// Человек из названия («позвонить Смирнову Андрею») — кнопки связи.
   void _scheduleMention() {
@@ -312,7 +332,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
     // настройки и правка контакта (1.7.2+110, замечание владельца
     // 24.10.2026: «экраны создать встречу и задачу сильно отличаются —
     // сплошные серые»).
-    return Column(children: [
+    final form = Column(children: [
       Expanded(child: ListView(
       controller: widget.scrollController,
       padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.l),
@@ -669,6 +689,13 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
         ),
       ),
     ]);
+    // Встроена справа от списка — закрывать нечего.
+    if (widget.onDone != null) return form;
+    return UnsavedGuard(
+      isDirty: () => !_saving && !listEquals(_snapshot(), _initial),
+      listenable: Listenable.merge([_title, _notes, _subCtrl, _tagCtrl]),
+      child: form,
+    );
   }
 
   /// Напоминания от срока задачи.

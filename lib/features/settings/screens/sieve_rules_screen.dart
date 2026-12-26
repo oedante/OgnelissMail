@@ -31,6 +31,8 @@ import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../widgets/filter_rule_editor.dart';
 import '../../mail/providers/mail_providers.dart' show accountsProvider, activeAccountProvider;
+import '../../../widgets/ui/unsaved_guard.dart';
+import '../../../core/errors/error_text.dart';
 
 /// Папки ящика для «Переложить в папку»: (путь для Sieve, подпись).
 Future<List<FilterFolder>> _sieveFolders(AppDatabase db, String accountId) async {
@@ -92,7 +94,7 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
       if (e.message == 'connection closed') return l10n.tr('sieveNoAnswer').replaceAll('{server}', server);
     }
     if (e is TimeoutException) return l10n.tr('sieveNoAnswer').replaceAll('{server}', server);
-    return '$e';
+    return shownErrorText(e, l10n);
   }
 
   Future<void> _load() async {
@@ -423,7 +425,7 @@ class _ScriptEditorState extends ConsumerState<_ScriptEditor> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = '${l10n.tr('sieveSaveFailed')}: $e';
+        _error = '${l10n.tr('sieveSaveFailed')}: ${shownErrorText(e, l10n)}';
       });
     }
   }
@@ -431,7 +433,10 @@ class _ScriptEditorState extends ConsumerState<_ScriptEditor> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
+    return UnsavedGuard(
+      isDirty: () => !_saving && _c.text != widget.text,
+      listenable: _c,
+      child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
         title: Text(widget.name),
         actions: [
@@ -467,6 +472,7 @@ class _ScriptEditorState extends ConsumerState<_ScriptEditor> {
           ),
         ),
       ]),
+    ),
     );
   }
 }

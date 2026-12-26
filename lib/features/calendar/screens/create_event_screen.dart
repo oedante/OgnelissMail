@@ -5,6 +5,7 @@
 
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../widgets/ui/app_menu_button.dart';
+import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../widgets/ui/wheel_pickers.dart';
 import '../../../widgets/ui/settings_group.dart' show SettingsGroup, SettingsSectionTitle;
 import '../../../core/utils/text_safe.dart';
@@ -13,6 +14,7 @@ import '../../../core/theme/app_icons.dart';
 import 'dart:async';
 import 'dart:io' show File;
 import '../../../core/logging/app_logger.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:drift/drift.dart' show Value, InsertMode, BooleanExpressionOperators;
 import '../../../data/database/app_database.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,6 +57,7 @@ import '../../../services/calendar/event_reminders.dart';
 import '../../../widgets/ui/help_hint.dart' show TitleWithHelp;
 import '../widgets/reminder_list_editor.dart';
 import '../../../widgets/common/account_avatar.dart';
+import '../../../core/errors/error_text.dart';
 
 class CreateEventScreen extends ConsumerStatefulWidget {
   /// Письмо-источник (если создаём из письма)
@@ -213,6 +216,25 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
 
   bool _prefilled = false;
 
+  /// Что ввёл человек: «Назад» с несохранённой встречей спрашивает
+  /// (26.12.2026). Имена участников дополняются сами — в счёт идут адреса.
+  List<Object?> _snapshot() => [
+        _titleController.text,
+        _locationController.text,
+        _onlineLinkController.text,
+        _descriptionController.text,
+        _startDate,
+        _endDate,
+        _isAllDay,
+        _recurrence,
+        _priority,
+        _reminders.join(','),
+        _selectedColor,
+        _isPrivate,
+        for (final a in _attendees) a.email.toLowerCase(),
+      ];
+  List<Object?> _initial = const [];
+
   @override
   void initState() {
     super.initState();
@@ -238,6 +260,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
         }
       }
       _originalAttendees.addAll(_attendees.map((a) => a.email.trim().toLowerCase()));
+      _initial = _snapshot();
       WidgetsBinding.instance.addPostFrameCallback((_) => _fillAttendeeNames());
     }
   }
@@ -574,7 +597,11 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
           ),
         );
 
-    return Scaffold(
+    return UnsavedGuard(
+      isDirty: () => !_isSaving && !listEquals(_snapshot(), _initial),
+      listenable: Listenable.merge(
+          [_titleController, _locationController, _onlineLinkController, _descriptionController]),
+      child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
         title: Text(l10n.tr(widget.editEvent != null ? 'editMeeting' : 'createMeeting')),
         actions: [
@@ -894,7 +921,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
           ],
         ],
       ),
-    );
+    ));
   }
 
   /// « · 1 ч 30 мин» — длительность встречи у строки «Конец».
@@ -1046,7 +1073,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     } catch (e) {
       if (mounted) Navigator.of(context).pop();
       // Плашки скрыты (19.10) — ошибка строкой на экране.
-      showInlineError('${l10n.error}: $e');
+      showInlineError('${l10n.error}: ${shownErrorText(e, l10n)}');
     }
   }
 
@@ -1083,7 +1110,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
       _showFreeSlots(view.isEmpty, slots, duration);
     } catch (e) {
       if (mounted) Navigator.of(context).pop();
-      showInlineError('${l10n.error}: $e');
+      showInlineError('${l10n.error}: ${shownErrorText(e, l10n)}');
     }
   }
 
@@ -1578,5 +1605,5 @@ String eventSaveErrorText(Object e, AppLocalizations l10n) {
     AppLogger.warning('Встреча не сохранена: $e');
     return l10n.tr('eventServerNoAnswer');
   }
-  return '${l10n.tr('error')}: $e';
+  return '${l10n.tr('error')}: ${shownErrorText(e, l10n)}';
 }

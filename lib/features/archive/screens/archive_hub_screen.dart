@@ -210,6 +210,7 @@ class _ArchiveHubScreenState extends ConsumerState<ArchiveHubScreen> {
                 ? null
                 : IconButton(
                     visualDensity: VisualDensity.compact,
+                    tooltip: AppLocalizations.of(context).tr(expand ? 'collapse' : 'expand'),
                     icon: Icon(expand ? AppIcons.expand_less : AppIcons.expand_more, size: 20, color: muted),
                     onPressed: onExpand,
                   ),

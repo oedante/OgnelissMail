@@ -133,8 +133,21 @@ class DraftSyncService {
   /// прежняя копия удаляется. Связь хранится, пока черновик не выгружен.
   /// Версия, выгруженная во время правки (2.6.8), — такая же связь, с
   /// отпечатком содержимого (sig) и, у IMAP, Message-ID копии (mid).
-  Future<void> rememberReplace(String localId, ({String id, String folderId}) server) =>
-      _writeReplace(localId, {'id': server.id, 'folderId': server.folderId});
+  ///
+  /// [accountId] — ящик, в котором лежит копия (26.12.2026): «От» в письме
+  /// могут сменить, и копия остаётся в прежнем ящике. Раньше её искали в
+  /// новом: прежняя не удалялась, а под тем же номером там могло быть
+  /// другое письмо — стиралось оно.
+  Future<void> rememberReplace(String localId, ({String id, String folderId}) server, {String? accountId}) =>
+      _writeReplace(localId, {'id': server.id, 'folderId': server.folderId, 'acc': ?accountId});
+
+  /// Ящик, в котором лежит копия [copy]. Записи без ящика (до 26.12.2026) —
+  /// [fallback]; null — ящика в приложении больше нет.
+  AccountModel? _ownerOf(Map<String, String> copy, AccountModel fallback) {
+    final acc = copy['acc'];
+    if (acc == null || acc == fallback.id) return fallback;
+    return _ref.read(accountsProvider).where((a) => a.id == acc).firstOrNull;
+  }
 
   Future<void> _writeReplace(String localId, Map<String, String> copy) async {
     final prefs = _ref.read(sharedPrefsProvider);
@@ -174,7 +187,7 @@ class DraftSyncService {
     if (m.isEmpty) return const {};
     return {
       for (final r in local)
-        if ((m[r.id]?['id'] ?? '').isNotEmpty) '${r.accountId}|${m[r.id]!['id']}',
+        if ((m[r.id]?['id'] ?? '').isNotEmpty) '${m[r.id]!['acc'] ?? r.accountId}|${m[r.id]!['id']}',
     };
   }
 
@@ -231,8 +244,8 @@ class DraftSyncService {
     return next;
   }
 
-  /// Копии, уже удалённые с сервера этим устройством: окно письма могло не
-  /// успеть узнать, что открытой из папки копии больше нет.
+  /// Копии, уже удалённые с сервера этим устройством («ящик|id»): окно
+  /// письма могло не успеть узнать, что открытой из папки копии больше нет.
   static final Set<String> _dropped = {};
 
   static const _none = (done: false, dropped: null);
@@ -268,7 +281,8 @@ class DraftSyncService {
 
     final sig = contentSig(row);
     final before = _readReplaces()[localId];
-    if (before != null && before['sig'] == sig) {
+    // «От» сменили — в новом ящике этой версии ещё нет.
+    if (before != null && before['sig'] == sig && (before['acc'] ?? account.id) == account.id) {
       // Эта версия уже на сервере (выгружена во время правки).
       if (interim) return _none;
       await _settle(account, db, row, html, before);
@@ -344,12 +358,13 @@ class DraftSyncService {
     // уже выгружали во время правки.
     String? dropped;
     if (before != null) {
-      await _drop(account, before, hard: true);
+      final owner = _ownerOf(before, account);
+      if (owner != null) await _drop(owner, before, hard: true);
       dropped = before['id'];
     }
 
     if (interim) {
-      await _writeReplace(localId, {...copy, 'sig': sig});
+      await _writeReplace(localId, {...copy, 'sig': sig, 'acc': account.id});
       return (done: true, dropped: dropped);
     }
     await forget(localId);
@@ -469,15 +484,19 @@ class DraftSyncService {
   /// серверной папки, открытое в окне; [keep] — id писем, из которых
   /// отправка ещё берёт файлы. Выгруженная во время правки копия удаляется
   /// безвозвратно, остальные — как скажет [hard] (false — в корзину).
+  /// [account] — ящик, в котором лежит [original] (или ящик письма, если
+  /// его нет); у выгруженной копии свой ящик записан ([rememberReplace]).
   Future<void> dropServerCopy(AccountModel account, String localId,
           {({String id, String folderId})? original, Set<String> keep = const {}, bool hard = true}) =>
       _one(localId, () async {
         final rec = _readReplaces()[localId];
         await forget(localId);
-        if (rec != null && !keep.contains(rec['id']) && rec['id'] != original?.id) {
-          await _drop(account, rec, hard: hard || rec['sig'] != null);
+        final owner = rec == null ? null : _ownerOf(rec, account);
+        if (rec != null && owner != null && !keep.contains(rec['id']) &&
+            (owner.id != account.id || rec['id'] != original?.id)) {
+          await _drop(owner, rec, hard: hard || rec['sig'] != null);
         }
-        if (original != null && !keep.contains(original.id) && !_dropped.contains(original.id)) {
+        if (original != null && !keep.contains(original.id) && !_dropped.contains('${account.id}|${original.id}')) {
           await _drop(account, {'id': original.id, 'folderId': original.folderId}, hard: hard);
         }
       });
@@ -490,7 +509,7 @@ class DraftSyncService {
     try {
       if (id.isNotEmpty) {
         if (_dropped.length > 200) _dropped.clear();
-        _dropped.add(id);
+        _dropped.add('${account.id}|$id');
         await _ref.read(emailActionsProvider).delete(account, id, copy['folderId'] ?? '', hard: hard);
       } else if (mid.isNotEmpty && !account.usesEas && !account.usesEws) {
         await _ref.read(imapServiceProvider).deleteDraftByMessageId(account, mid);

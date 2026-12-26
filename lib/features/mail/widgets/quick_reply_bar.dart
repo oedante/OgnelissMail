@@ -45,14 +45,17 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/image_shrink.dart';
 import '../../../services/mail/own_addresses.dart';
 import '../../../services/mail/quick_reply_service.dart';
+import '../../../widgets/common/dlp_warning_dialog.dart';
 import '../../../widgets/common/haptic_wrapper.dart';
 import '../../../widgets/ui/action_sheet.dart';
 import '../../compose/providers/attachment_limit_provider.dart';
 import '../../compose/providers/templates_provider.dart';
+import '../../compose/widgets/dlp_check.dart';
 import '../../compose/widgets/image_size_sheet.dart';
 import '../../compose/widgets/mail_tips_strip.dart';
 import '../../settings/providers/feature_flags_provider.dart';
 import '../providers/mail_providers.dart' show accountsProvider;
+import '../../../core/errors/error_text.dart';
 
 /// Связь строки быстрого ответа с кнопками под письмом (1.7.3): кнопки
 /// «Ответить» и «Ответить всем» узнают, набран ли текст, и отправляют его.
@@ -194,6 +197,18 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     final r = _recipients((all ?? _all) && _canAll());
     final to = r.to;
     if (account == null || to.isEmpty) return;
+    // «Защита данных» — как в новом письме (26.12.2026).
+    final dlp = checkDlp(
+      ref.read,
+      l10n: l10n,
+      account: account,
+      recipients: [...to, ...r.cc],
+      subject: e.subject,
+      body: text,
+      attachmentNames: [for (final f in _files) f.name],
+    );
+    if (dlp != null && !await showDlpWarningDialog(context, dlp)) return;
+    if (!mounted) return;
     final scale = await _photoScale();
     if (scale == null || !mounted) return;
     setState(() {
@@ -220,7 +235,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
       FocusScope.of(context).unfocus();
       unawaited(HapticHelper.success());
     } catch (err) {
-      if (mounted) setState(() => _error = '${l10n.tr('sendError')}: $err');
+      if (mounted) setState(() => _error = '${l10n.tr('sendError')}: ${shownErrorText(err, l10n)}');
     } finally {
       // Экран могли закрыть, пока шла отправка: тогда и связь уже снята.
       if (mounted) {

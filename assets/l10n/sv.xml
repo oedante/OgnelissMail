@@ -4154,7 +4154,6 @@
     <string name="projFromTemplate">Från mall</string>
     <string name="projSaveTemplate">Spara som mall</string>
     <string name="projTemplateName">Mallnamn</string>
-    <string name="projNoTemplates">Inga mallar än. Spara ett projekt som mall.</string>
     <string name="projStage">Etapp</string>
     <string name="projStageTitleHint">Vad som ska göras i etappen</string>
     <string name="projOrder">Ordning</string>
@@ -4638,4 +4637,24 @@
     <string name="quotaHintICloud">iCloud Mail delar iCloud-lagringen med iCloud Drive och Bilder. Vad som tar plats: på iPhone, Inställningar → ditt namn → iCloud. Frigör plats för mejl genom att radera stora och gamla meddelanden nedan och tömma ”Raderat”.</string>
     <string name="quotaHintMail">Brevlådans plats på servern: meddelanden i alla mappar med bilagor, även ”Raderat” och skräppost. Frigör den genom att radera stora och gamla meddelanden nedan och tömma ”Raderat”.</string>
     <string name="listOlderViaSearch">Hitta äldre meddelanden med sökning</string>
+    <string name="unsavedTitle">Lämna utan att spara?</string>
+    <string name="unsavedBody">Det du har skrivit går förlorat.</string>
+    <string name="unsavedLeave">Spara inte</string>
+    <string name="deleteNamedQ">Ta bort ”{name}”?</string>
+    <string name="smimeRemoveBody">Krypterade mejl går inte att öppna på den här enheten förrän du lägger till certifikatet igen.</string>
+    <string name="projCancelBody">Etapper som ställs in: {n}. Mottagarna får mejl om att uppdragen är inställda.</string>
+    <string name="mergeOneQ">Slå ihop kontakter?</string>
+    <string name="mergeOneBody">Ett kort med alla uppgifter blir kvar; de andra tas bort, även på servern.</string>
+    <string name="dlpVioClassified">Mejl märkt som konfidentiellt till externa mottagare</string>
+    <string name="dlpVioSnils">Mejlet innehåller ett SNILS-nummer (rysk försäkring)</string>
+    <string name="dlpVioPassport">Mejlet innehåller passuppgifter</string>
+    <string name="dlpVioAccount">Mejlet innehåller ett bankkontonummer</string>
+    <string name="dlpVioCard">Mejlet innehåller ett kortnummer</string>
+    <string name="dlpVioMass">Massutskick, mottagare: {n}</string>
+    <string name="dlpVioExe">Program i bilagan: {name}</string>
+    <string name="pinRemoveQ">Ta bort PIN-koden?</string>
+    <string name="pinRemoveBody">Mejlen öppnas utan kod.</string>
+    <string name="sendingInMin">Skickas om {n} min</string>
+    <string name="calFreeUntil">Inga händelser till {date}</string>
+    <string name="hiddenFoldersN">Dolda mappar: {n}</string>
 </resources>

@@ -529,7 +529,7 @@ abstract final class ComposeWindowHost {
         s.endEdit(id);
         if (ComposeWindow.editing[id] == a['window']) ComposeWindow.editing.remove(id);
       case 'replace':
-        await s.rememberReplace(id, (id: '${a['server']}', folderId: '${a['folder']}'));
+        await s.rememberReplace(id, (id: '${a['server']}', folderId: '${a['folder']}'), accountId: a['acc'] as String?);
       case 'forget':
         await s.forget(id);
       case 'upload':
@@ -767,9 +767,10 @@ class WindowDraftSyncService extends DraftSyncService {
   }
 
   @override
-  Future<void> rememberReplace(String localId, ({String id, String folderId}) server) async {
-    await super.rememberReplace(localId, server);
-    await MessageWindow.ask('composeDraft', {'op': 'replace', 'id': localId, 'server': server.id, 'folder': server.folderId});
+  Future<void> rememberReplace(String localId, ({String id, String folderId}) server, {String? accountId}) async {
+    await super.rememberReplace(localId, server, accountId: accountId);
+    await MessageWindow.ask('composeDraft',
+        {'op': 'replace', 'id': localId, 'server': server.id, 'folder': server.folderId, 'acc': ?accountId});
   }
 
   @override

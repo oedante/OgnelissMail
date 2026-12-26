@@ -10,6 +10,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -33,6 +34,8 @@ import '../compose/widgets/people_picker_sheet.dart' show showPeoplePicker;
 import '../mail/providers/mail_providers.dart' show accountsProvider, activeAccountProvider;
 import '../compose/widgets/recipients_check.dart' show confirmExternalRecipients;
 import 'assignment_widgets.dart' show AssignmentAccountField, assignmentColumnWidth, stageEmails;
+import '../../widgets/ui/unsaved_guard.dart';
+import '../../widgets/ui/confirm_dialog.dart';
 
 /// «Изменить проект» (13.11.2026): название, описание, начало, видимость
 /// плана, участники, файлы, этапы — добавить, изменить, удалить. true —
@@ -140,9 +143,21 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
     super.initState();
     final e = widget.edit;
     if (e != null) _d = ProjectDraft.fromProject(e, widget.editStages);
+    // Название из «Поручить» человек уже набрал — для нового проекта
+    // отсчёт от пустых полей.
+    if (e == null) _initial = _snapshot();
     _title.text = e?.row.title ?? widget.title ?? '';
     _desc.text = e?.row.description ?? widget.description ?? '';
+    if (e != null) _initial = _snapshot();
     _title.addListener(() => setState(() {}));
+    if (!_editing) unawaited(_checkTemplates());
+  }
+
+  bool _hasTemplates = false;
+
+  Future<void> _checkTemplates() async {
+    final list = await ref.read(assignmentServiceProvider).templates();
+    if (mounted && list.isNotEmpty != _hasTemplates) setState(() => _hasTemplates = list.isNotEmpty);
   }
 
   @override
@@ -159,6 +174,19 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
         EmailAddress(email: c.email, displayName: c.displayName.trim().isEmpty ? null : c.displayName),
     ];
   }
+
+  /// Что введено — «Назад» с несохранённым проектом спрашивает (26.12.2026).
+  String _snapshot() => [
+        _title.text,
+        _desc.text,
+        _d.toTemplateJson(_origin),
+        '${_d.start}',
+        '${_d.visibility}',
+        for (final f in _d.files) f.name,
+        for (final s in _d.stages) for (final f in s.files) f.name,
+      ].join('\n');
+  final DateTime _origin = _today();
+  late final String _initial;
 
   Future<void> _pickStart() async {
     final l10n = AppLocalizations.of(context);
@@ -178,7 +206,12 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
     });
   }
 
-  void _removeStage(int i) {
+  Future<void> _removeStage(int i) async {
+    final l10n = AppLocalizations.of(context);
+    final title = _d.stages[i].title.trim();
+    final ok = await confirmDestructive(context,
+        title: title.isEmpty ? l10n.tr('projDeleteStage') : l10n.tr('deleteNamedQ').replaceAll('{name}', title));
+    if (!ok || !mounted) return;
     setState(() {
       _d.stages.removeAt(i);
       // Ссылки «после этапа» — на прежние номера.
@@ -200,13 +233,7 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
     final list = await svc.templates();
     if (!mounted) return;
     if (list.isEmpty) {
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          content: Text(l10n.tr('projNoTemplates')),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.tr('ok')))],
-        ),
-      );
+      setState(() => _hasTemplates = false);
       return;
     }
     final chosen = await showAppSheet<String>(
@@ -223,9 +250,11 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
               trailing: IconButton(
                 tooltip: l10n.delete,
                 icon: const Icon(AppIcons.delete),
-                onPressed: () {
+                onPressed: () async {
+                  final ok = await confirmDestructive(ctx, title: l10n.tr('deleteNamedQ').replaceAll('{name}', t.name));
+                  if (!ok) return;
                   unawaited(svc.deleteTemplate(t.id));
-                  Navigator.pop(ctx);
+                  if (ctx.mounted) Navigator.pop(ctx);
                 },
               ),
             ),
@@ -266,6 +295,7 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
       ..title = _title.text.trim()
       ..description = _desc.text.trim();
     await ref.read(assignmentServiceProvider).saveTemplate(name, _d);
+    if (mounted) setState(() => _hasTemplates = true);
   }
 
   bool get _ready =>
@@ -311,11 +341,15 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
             ?trailing,
           ]),
         );
-    return Scaffold(
+    return UnsavedGuard(
+      isDirty: () => !_sending && _snapshot() != _initial,
+      listenable: _desc,
+      child: Scaffold(
       appBar: AppBar(
         title: Text(l10n.tr(_editing ? 'projEdit' : 'projNew')),
         actions: [
-          if (!_editing)
+          // Шаблонов нет — нет и кнопки (раньше — окно «Шаблонов нет»).
+          if (!_editing && _hasTemplates)
           IconButton(
             key: const ValueKey('proj_from_template'),
             tooltip: l10n.tr('projFromTemplate'),
@@ -442,6 +476,7 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
             onDelete: () => _removeStage(i),
           ),
       ])),
+    ),
     );
   }
 }
@@ -592,6 +627,7 @@ class _StageSheetState extends State<_StageSheet> {
       _due = d.due;
       _after = stages.isEmpty ? null : stages.length - 1;
     }
+    _initial = _snapshot();
     _title.addListener(() => setState(() {}));
   }
 
@@ -628,6 +664,23 @@ class _StageSheetState extends State<_StageSheet> {
       }
     });
   }
+
+  List<Object?> _snapshot() => [
+        _title.text,
+        _desc.text,
+        _check.text,
+        _executor?.email,
+        for (final a in _co) a.email,
+        '·',
+        _controller?.email,
+        for (final a in _observers) a.email,
+        _start,
+        _due,
+        _after,
+        ..._checklist,
+        for (final f in _files) f.name,
+      ];
+  late final List<Object?> _initial;
 
   /// Время срока этапа (13.11.2026).
   Future<void> _time() async {
@@ -669,7 +722,10 @@ class _StageSheetState extends State<_StageSheet> {
           child: Text(t, style: theme.textTheme.labelLarge?.copyWith(color: muted)),
         );
     final stages = widget.project.stages;
-    return Padding(
+    return UnsavedGuard(
+      isDirty: () => !listEquals(_snapshot(), _initial),
+      listenable: Listenable.merge([_desc, _check]),
+      child: Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SafeArea(
         child: SingleChildScrollView(
@@ -799,6 +855,7 @@ class _StageSheetState extends State<_StageSheet> {
                 const SizedBox(width: Space.s),
                 Expanded(child: Text(_checklist[i])),
                 IconButton(
+                  tooltip: l10n.delete,
                   icon: const Icon(AppIcons.close, size: 18),
                   onPressed: () => setState(() => _checklist.removeAt(i)),
                 ),
@@ -851,6 +908,7 @@ class _StageSheetState extends State<_StageSheet> {
           ]),
         ),
       ),
+    ),
     );
   }
 }

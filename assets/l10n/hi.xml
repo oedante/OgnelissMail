@@ -4153,7 +4153,6 @@
     <string name="projFromTemplate">टेम्पलेट से</string>
     <string name="projSaveTemplate">टेम्पलेट के रूप में सहेजें</string>
     <string name="projTemplateName">टेम्पलेट का नाम</string>
-    <string name="projNoTemplates">अभी कोई टेम्पलेट नहीं। किसी परियोजना को टेम्पलेट के रूप में सहेजें।</string>
     <string name="projStage">चरण</string>
     <string name="projStageTitleHint">इस चरण में क्या करना है</string>
     <string name="projOrder">क्रम</string>
@@ -4637,4 +4636,24 @@
     <string name="quotaHintICloud">iCloud मेल, iCloud Drive और Photos के साथ iCloud स्टोरेज साझा करता है। किसने जगह ली है: iPhone पर सेटिंग्स → आपका नाम → iCloud। मेल के लिए जगह खाली करने हेतु नीचे बड़े और पुराने संदेश हटाएँ, फिर «हटाए गए» खाली करें।</string>
     <string name="quotaHintMail">सर्वर पर मेलबॉक्स की जगह: सभी फ़ोल्डरों के संदेश अटैचमेंट सहित, «हटाए गए» और स्पैम भी। इसे खाली करने के लिए नीचे बड़े और पुराने संदेश हटाएँ और «हटाए गए» खाली करें।</string>
     <string name="listOlderViaSearch">पुराने संदेश खोज से ढूँढें</string>
+    <string name="unsavedTitle">बिना सहेजे बाहर जाएं?</string>
+    <string name="unsavedBody">आपने जो लिखा है वह खो जाएगा।</string>
+    <string name="unsavedLeave">न सहेजें</string>
+    <string name="deleteNamedQ">“{name}” मिटाएं?</string>
+    <string name="smimeRemoveBody">जब तक आप सर्टिफ़िकेट फिर से नहीं जोड़ते, इस डिवाइस पर एन्क्रिप्टेड ईमेल नहीं खुलेंगे।</string>
+    <string name="projCancelBody">रद्द होने वाले चरण: {n}। कार्यकर्ताओं को ईमेल मिलेगा कि उनके कार्य रद्द हो गए हैं।</string>
+    <string name="mergeOneQ">संपर्क मिलाएं?</string>
+    <string name="mergeOneBody">सभी जानकारी वाला एक कार्ड रहेगा, बाकी मिटा दिए जाएंगे — सर्वर से भी।</string>
+    <string name="dlpVioClassified">गोपनीय चिह्नित ईमेल बाहरी प्राप्तकर्ताओं को जा रहा है</string>
+    <string name="dlpVioSnils">ईमेल में SNILS नंबर (रूसी बीमा नंबर) है</string>
+    <string name="dlpVioPassport">ईमेल में पासपोर्ट की जानकारी है</string>
+    <string name="dlpVioAccount">ईमेल में बैंक खाता संख्या है</string>
+    <string name="dlpVioCard">ईमेल में बैंक कार्ड नंबर है</string>
+    <string name="dlpVioMass">सामूहिक ईमेल, प्राप्तकर्ता: {n}</string>
+    <string name="dlpVioExe">अटैचमेंट में प्रोग्राम: {name}</string>
+    <string name="pinRemoveQ">पिन हटाएं?</string>
+    <string name="pinRemoveBody">ईमेल बिना कोड के खुलेगा।</string>
+    <string name="sendingInMin">{n} मिनट में भेजा जाएगा</string>
+    <string name="calFreeUntil">{date} तक कोई ईवेंट नहीं</string>
+    <string name="hiddenFoldersN">छिपे हुए फ़ोल्डर: {n}</string>
 </resources>

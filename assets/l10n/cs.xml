@@ -4187,7 +4187,6 @@
     <string name="projFromTemplate">Ze šablony</string>
     <string name="projSaveTemplate">Uložit jako šablonu</string>
     <string name="projTemplateName">Název šablony</string>
-    <string name="projNoTemplates">Zatím žádné šablony. Uložte projekt jako šablonu.</string>
     <string name="projStage">Etapa</string>
     <string name="projStageTitleHint">Co udělat v této etapě</string>
     <string name="projOrder">Pořadí</string>
@@ -4671,4 +4670,24 @@
     <string name="quotaHintICloud">Pošta iCloud sdílí úložiště iCloud s iCloud Drive a Fotkami. Co ho zabírá: na iPhonu Nastavení → vaše jméno → iCloud. Místo pro poštu uvolníte smazáním velkých a starých zpráv níže a vyprázdněním „Smazané“.</string>
     <string name="quotaHintMail">Místo schránky na serveru: zprávy ve všech složkách s přílohami, včetně „Smazané“ a spamu. Uvolníte ho smazáním velkých a starých zpráv níže a vyprázdněním „Smazané“.</string>
     <string name="listOlderViaSearch">Starší zprávy najdete vyhledáváním</string>
+    <string name="unsavedTitle">Odejít bez uložení?</string>
+    <string name="unsavedBody">Zadané údaje se ztratí.</string>
+    <string name="unsavedLeave">Neukládat</string>
+    <string name="deleteNamedQ">Smazat „{name}“?</string>
+    <string name="smimeRemoveBody">Šifrované zprávy se na tomto zařízení neotevřou, dokud certifikát znovu nepřidáte.</string>
+    <string name="projCancelBody">Etap ke zrušení: {n}. Řešitelé dostanou e-maily, že úkoly jsou zrušeny.</string>
+    <string name="mergeOneQ">Sloučit kontakty?</string>
+    <string name="mergeOneBody">Zůstane jedna karta se spojenými údaji, ostatní se smažou – i na serveru.</string>
+    <string name="dlpVioClassified">Zpráva označená jako důvěrná jde externím příjemcům</string>
+    <string name="dlpVioSnils">Zpráva obsahuje číslo SNILS (ruské pojištění)</string>
+    <string name="dlpVioPassport">Zpráva obsahuje údaje z pasu</string>
+    <string name="dlpVioAccount">Zpráva obsahuje číslo účtu</string>
+    <string name="dlpVioCard">Zpráva obsahuje číslo platební karty</string>
+    <string name="dlpVioMass">Hromadné odeslání, příjemců: {n}</string>
+    <string name="dlpVioExe">Program v příloze: {name}</string>
+    <string name="pinRemoveQ">Odebrat PIN?</string>
+    <string name="pinRemoveBody">Pošta se bude otevírat bez kódu.</string>
+    <string name="sendingInMin">Odeslání za {n} min</string>
+    <string name="calFreeUntil">Do {date} žádné události</string>
+    <string name="hiddenFoldersN">Skryté složky: {n}</string>
 </resources>

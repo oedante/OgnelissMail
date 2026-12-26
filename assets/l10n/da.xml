@@ -4154,7 +4154,6 @@
     <string name="projFromTemplate">Fra skabelon</string>
     <string name="projSaveTemplate">Gem som skabelon</string>
     <string name="projTemplateName">Skabelonnavn</string>
-    <string name="projNoTemplates">Ingen skabeloner endnu. Gem et projekt som skabelon.</string>
     <string name="projStage">Fase</string>
     <string name="projStageTitleHint">Hvad der skal gøres i fasen</string>
     <string name="projOrder">Rækkefølge</string>
@@ -4638,4 +4637,24 @@
     <string name="quotaHintICloud">iCloud Mail deler iCloud-lagerpladsen med iCloud Drive og Fotos. Hvad der fylder: på iPhone, Indstillinger → dit navn → iCloud. Frigør plads til mail ved at slette store og gamle beskeder nedenfor og tømme »Slettet«.</string>
     <string name="quotaHintMail">Postkassens plads på serveren: beskeder i alle mapper med vedhæftede filer, også »Slettet« og spam. Frigør den ved at slette store og gamle beskeder nedenfor og tømme »Slettet«.</string>
     <string name="listOlderViaSearch">Find ældre beskeder med søgning</string>
+    <string name="unsavedTitle">Forlad uden at gemme?</string>
+    <string name="unsavedBody">Det indtastede går tabt.</string>
+    <string name="unsavedLeave">Gem ikke</string>
+    <string name="deleteNamedQ">Slet »{name}«?</string>
+    <string name="smimeRemoveBody">Krypterede mails kan ikke åbnes på denne enhed, før du tilføjer certifikatet igen.</string>
+    <string name="projCancelBody">Etaper, der annulleres: {n}. Modtagerne får mails om, at opgaverne er annulleret.</string>
+    <string name="mergeOneQ">Flet kontakter?</string>
+    <string name="mergeOneBody">Ét kort med de samlede oplysninger bevares; de andre slettes, også på serveren.</string>
+    <string name="dlpVioClassified">Mail markeret som fortrolig sendes til eksterne modtagere</string>
+    <string name="dlpVioSnils">Mailen indeholder et SNILS-nummer (russisk forsikring)</string>
+    <string name="dlpVioPassport">Mailen indeholder pasoplysninger</string>
+    <string name="dlpVioAccount">Mailen indeholder et kontonummer</string>
+    <string name="dlpVioCard">Mailen indeholder et betalingskortnummer</string>
+    <string name="dlpVioMass">Masseudsendelse, modtagere: {n}</string>
+    <string name="dlpVioExe">Program i vedhæftet fil: {name}</string>
+    <string name="pinRemoveQ">Fjern pinkoden?</string>
+    <string name="pinRemoveBody">Mails åbnes uden kode.</string>
+    <string name="sendingInMin">Sendes om {n} min.</string>
+    <string name="calFreeUntil">Ingen begivenheder indtil {date}</string>
+    <string name="hiddenFoldersN">Skjulte mapper: {n}</string>
 </resources>

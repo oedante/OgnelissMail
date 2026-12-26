@@ -75,6 +75,7 @@ import '../../../widgets/navigation/section_nav.dart';
 import '../../../core/utils/reorder_index.dart';
 import '../providers/folder_names.dart';
 import '../../../widgets/common/quick_long_press.dart' show DoubleClick, SecondaryTap, secondaryAsHold;
+import '../../../core/errors/error_text.dart';
 
 class MailDrawer extends ConsumerWidget {
   /// Панель на широком окне (1.6.28): стоит слева от ленты постоянно, а не
@@ -364,6 +365,8 @@ class MailDrawer extends ConsumerWidget {
                           child: _withUnread(
                             context,
                             unread,
+                            name: ref.watch(accountLabelsProvider)[account.id] ?? account.email,
+                            selected: isActive,
                             Container(
                               padding: const EdgeInsets.all(1),
                               decoration: BoxDecoration(
@@ -871,7 +874,12 @@ class MailDrawer extends ConsumerWidget {
         // 1.6.10: свой порядок папок и скрытие несинхронизируемых.
         final hide = account != null && ref.watch(hideUnsyncedFoldersProvider).contains(account.id);
         final order = ref.watch(folderOrderProvider);
-        final tree = _FolderTreeData.build(hide ? withoutUnsynced(folders) : folders, local,
+        final shown = hide ? withoutUnsynced(folders) : folders;
+        // Скрытые папки — строкой с их числом (отзыв пользователя
+        // 26.12.2026: новые папки ящика пришли выключенными, и казалось,
+        // что папки удалились).
+        final hiddenCount = folders.length - shown.length;
+        final tree = _FolderTreeData.build(shown, local,
             order: order, accountId: account?.id);
         final canManage = account != null && TransportCapabilities.forAccount(account).serverFolders;
         final unified = ref.watch(unifiedModeProvider);
@@ -953,6 +961,16 @@ class MailDrawer extends ConsumerWidget {
           for (final f in tree.roots) ...branch(f, 0),
           // Своей папки «Исходящие» у ящика нет — строкой в конце дерева.
           if (!serverOutbox) outboxTile(0),
+          if (hiddenCount > 0)
+            _FolderTile(
+              key: const Key('drawer_hidden_folders'),
+              icon: AppIcons.visibility_off,
+              label: l10n.tr('hiddenFoldersN').replaceAll('{n}', '$hiddenCount'),
+              onTap: () {
+                _close(context);
+                context.push('/settings/folder-sync?accountId=${Uri.encodeQueryComponent(account!.id)}');
+              },
+            ),
           // «Рассылки» этого ящика — как папка в конце дерева, со значком
           // «?»: это не папка на сервере, а подборка по заголовку отписки
           // (10.10.2026; раньше — пункт «Ещё», общий для всех ящиков).
@@ -1301,10 +1319,19 @@ class MailDrawer extends ConsumerWidget {
 
   /// Число непрочитанных на портрете ящика (1.7.3) — как на значке «Почта»
   /// внизу: красный кружок справа сверху, больше 99 — «99+».
-  static Widget _withUnread(BuildContext context, int count, Widget child) {
+  /// Для чтения с экрана — чей это ящик и сколько непрочитанных (26.12.2026:
+  /// у портретов не было имени).
+  static Widget _withUnread(BuildContext context, int count, Widget child,
+      {required String name, required bool selected}) {
     final label = count > 99 ? '99+' : '$count';
     return Semantics(
-      label: count > 0 ? AppLocalizations.of(context).tr('unreadCountA11y').replaceAll('{n}', label) : null,
+      button: true,
+      selected: selected,
+      label: [
+        name,
+        if (count > 0) AppLocalizations.of(context).tr('unreadCountA11y').replaceAll('{n}', label),
+      ].join(', '),
+      excludeSemantics: true,
       child: badges.Badge(
         showBadge: count > 0,
         position: badges.BadgePosition.topEnd(top: -6, end: -10),
@@ -1379,18 +1406,11 @@ class MailDrawer extends ConsumerWidget {
       BuildContext context, WidgetRef ref, FolderModel folder, AppLocalizations l10n) async {
     final account = _accountOf(ref, folder);
     if (account == null) return;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(folder.type == FolderType.trash ? l10n.emptyTrashTitle : l10n.tr('clearJunk')),
-        content: Text(l10n.tr(account.isMsExchange ? 'emptyTrashBodyExchange' : 'emptyTrashBody')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.emptyAction)),
-        ],
-      ),
-    );
-    if (ok != true || !context.mounted) return;
+    final ok = await confirmDestructive(context,
+        title: folder.type == FolderType.trash ? l10n.emptyTrashTitle : l10n.tr('clearJunk'),
+        message: l10n.tr(account.isMsExchange ? 'emptyTrashBodyExchange' : 'emptyTrashBody'),
+        action: l10n.emptyAction);
+    if (!ok || !context.mounted) return;
     // Службы — до ожидания: на компьютере меню папок закрывается, пока
     // папка очищается, и ref после этого читать нельзя (журнал Mac
     // 16.11.2026: «Using ref when a widget … has been unmounted»).
@@ -1535,7 +1555,7 @@ class MailDrawer extends ConsumerWidget {
       ref.invalidate(foldersProvider);
     } catch (e) {
       AppLogger.warning('Создание папки: $e');
-      showInlineError('${l10n.error}: $e');
+      showInlineError('${l10n.error}: ${shownErrorText(e, l10n)}');
     }
   }
 
@@ -1566,7 +1586,7 @@ class MailDrawer extends ConsumerWidget {
       ref.invalidate(foldersProvider);
     } catch (e) {
       AppLogger.warning('Перенос папки: $e');
-      showInlineError('${l10n.error}: $e');
+      showInlineError('${l10n.error}: ${shownErrorText(e, l10n)}');
     }
   }
 

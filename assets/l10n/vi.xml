@@ -4127,7 +4127,6 @@
     <string name="projFromTemplate">Từ mẫu</string>
     <string name="projSaveTemplate">Lưu làm mẫu</string>
     <string name="projTemplateName">Tên mẫu</string>
-    <string name="projNoTemplates">Chưa có mẫu. Hãy lưu một dự án làm mẫu.</string>
     <string name="projStage">Giai đoạn</string>
     <string name="projStageTitleHint">Việc cần làm ở giai đoạn này</string>
     <string name="projOrder">Thứ tự</string>
@@ -4611,4 +4610,24 @@
     <string name="quotaHintICloud">Thư iCloud dùng chung dung lượng iCloud với iCloud Drive và Ảnh. Xem thứ gì chiếm dung lượng trên iPhone: Cài đặt → tên của bạn → iCloud. Để giải phóng chỗ cho thư, hãy xóa thư lớn và thư cũ bên dưới, rồi dọn sạch “Đã xóa”.</string>
     <string name="quotaHintMail">Dung lượng hộp thư trên máy chủ: thư trong mọi thư mục kèm tệp đính kèm, gồm cả “Đã xóa” và thư rác. Để giải phóng, hãy xóa thư lớn và thư cũ bên dưới và dọn sạch “Đã xóa”.</string>
     <string name="listOlderViaSearch">Tìm thư cũ hơn bằng tìm kiếm</string>
+    <string name="unsavedTitle">Thoát mà không lưu?</string>
+    <string name="unsavedBody">Nội dung bạn đã nhập sẽ bị mất.</string>
+    <string name="unsavedLeave">Không lưu</string>
+    <string name="deleteNamedQ">Xóa “{name}”?</string>
+    <string name="smimeRemoveBody">Thư mã hóa sẽ không mở được trên thiết bị này cho đến khi bạn thêm lại chứng chỉ.</string>
+    <string name="projCancelBody">Số giai đoạn sẽ hủy: {n}. Người nhận sẽ nhận email báo việc giao bị hủy.</string>
+    <string name="mergeOneQ">Gộp liên hệ?</string>
+    <string name="mergeOneBody">Sẽ còn một thẻ với đầy đủ dữ liệu; các thẻ khác sẽ bị xóa, cả trên máy chủ.</string>
+    <string name="dlpVioClassified">Thư được đánh dấu mật gửi tới người nhận bên ngoài</string>
+    <string name="dlpVioSnils">Thư có số SNILS (bảo hiểm Nga)</string>
+    <string name="dlpVioPassport">Thư có thông tin hộ chiếu</string>
+    <string name="dlpVioAccount">Thư có số tài khoản ngân hàng</string>
+    <string name="dlpVioCard">Thư có số thẻ ngân hàng</string>
+    <string name="dlpVioMass">Gửi hàng loạt, người nhận: {n}</string>
+    <string name="dlpVioExe">Chương trình trong tệp đính kèm: {name}</string>
+    <string name="pinRemoveQ">Xóa mã PIN?</string>
+    <string name="pinRemoveBody">Thư sẽ mở mà không cần mã.</string>
+    <string name="sendingInMin">Gửi sau {n} phút</string>
+    <string name="calFreeUntil">Không có sự kiện đến {date}</string>
+    <string name="hiddenFoldersN">Thư mục ẩn: {n}</string>
 </resources>

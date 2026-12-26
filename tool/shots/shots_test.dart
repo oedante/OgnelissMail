@@ -1222,7 +1222,8 @@ void main() {
       await peek(t);
       await t.tap(find.text('Ещё'));
       await _settle(t);
-      expect(find.text('Письма отправителя'), findsOneWidget);
+      // «От кого» — кнопкой карточки; в «Ещё» без повторов (4.25).
+      expect(find.text('Письма отправителя'), findsNothing);
     });
     await _shot(tester, 'peek_from_search', const MailListScreen(),
         theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs, textScale: 1.0, before: (t) async {

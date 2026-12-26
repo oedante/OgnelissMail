@@ -443,13 +443,21 @@ class _Item extends StatelessWidget {
               ),
             ),
             SizedBox(height: labelGap),
-            Text(
-              destination.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            // Крупный или широкий шрифт (свой файл шрифта): подпись мельче, а
+            // не «Календ…» (проверка экранов 26.12.2026).
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.xxs),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  destination.label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
               ),
             ),
           ],

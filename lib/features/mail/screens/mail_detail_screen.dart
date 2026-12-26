@@ -17,7 +17,7 @@ import '../../../widgets/ui/section_band.dart';
 import '../../../widgets/common/adaptive_layout.dart' show Breakpoints;
 import '../../../widgets/common/hide_on_scroll.dart';
 import '../../../widgets/common/quick_long_press.dart';
-import '../../../widgets/common/peek_card.dart' show AppMenuEntry, PeekAction;
+import '../../../widgets/common/peek_card.dart' show AppMenuEntry, PeekAction, PeekLabel;
 import '../message_window.dart';
 import '../../assignments/assign_sheet.dart' show showAssignSheet;
 import '../../assignments/assignment_widgets.dart';
@@ -3076,6 +3076,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             heightFactor: 1,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
+              crossAxisAlignment: _barAlign,
               children: _barButtons(email, settings, l10n, order: order, draft: draft),
             ),
           ),
@@ -3132,6 +3133,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
               padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.s),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
+                crossAxisAlignment: _barAlign,
                 children: _barButtons(email, settings, l10n, order: order, draft: draft),
               ),
             ),
@@ -3161,6 +3163,10 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             ),
     );
   }
+
+  /// Значки ряда — на одной высоте, даже если у соседней кнопки подпись в две
+  /// строки; кнопки отправки быстрого ответа (без подписей) — по середине.
+  CrossAxisAlignment get _barAlign => _quickReply.hasText ? CrossAxisAlignment.center : CrossAxisAlignment.start;
 
   /// Кнопки под письмом в порядке из настройки (1.7.3; по умолчанию с 2.6.9 —
   /// стандартно: «Ответить» слева). Черновику — «Изменить» рядом с
@@ -3292,6 +3298,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     _deleteEmail(email, l10n);
   }
 
+  /// Кнопка ряда под письмом — ребёнок Row ([Flexible]).
   /// [onTap] = null — кнопка неактивна (подсказка объясняет почему).
   /// [haptic] = false — отклик уже в [onTap] (действие «Ещё», [_peekAction]).
   Widget _bottomAction(IconData icon, String tooltip, VoidCallback? onTap,
@@ -3317,7 +3324,9 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           fontSize: 10,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         );
-    Widget label() {
+    var width = 48.0;
+    var labeled = button as Widget;
+    if (!_denseBar) {
       final tp = TextPainter(
         text: TextSpan(text: tooltip, style: style),
         textDirection: Directionality.of(context),
@@ -3325,31 +3334,40 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         maxLines: 1,
       )..layout();
       final oneLine = tp.width <= labelWidth / 0.8;
+      width = tp.width.clamp(width, labelWidth);
       tp.dispose();
-      if (oneLine) {
-        return FittedBox(fit: BoxFit.scaleDown, child: Text(tooltip, maxLines: 1, style: style));
-      }
-      return Text(tooltip,
-          maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: style?.copyWith(height: 1.1));
+      labeled = Column(mainAxisSize: MainAxisSize.min, children: [
+        button,
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: labelWidth),
+          // Крупный системный шрифт: слово мельче, а не с переносом посреди
+          // («Пересл / ать», проверка экранов 26.12.2026).
+          child: oneLine
+              ? FittedBox(fit: BoxFit.scaleDown, child: Text(tooltip, maxLines: 1, style: style))
+              : PeekLabel(tooltip, style: style?.copyWith(height: 1.1)),
+        ),
+      ]);
     }
-    final labeled = _denseBar ? button : Column(mainAxisSize: MainAxisSize.min, children: [
-      button,
-      ConstrainedBox(constraints: const BoxConstraints(maxWidth: labelWidth), child: label()),
-    ]);
-    return Semantics(
-      label: tooltip,
-      button: true,
-      excludeSemantics: true,
-      child: onLongPress == null
-          ? labeled
-          : GestureDetector(
-              onLongPress: () {
-                HapticFeedback.mediumImpact();
-                onLongPress();
-              },
-              onSecondaryTapUp: secondaryAsHold(onLongPress),
-              child: labeled,
-            ),
+    // Место в ряду — по ширине подписи. Помещаются все — ничего не меняется;
+    // не помещаются (узкий экран, крупный шрифт, шесть длинных своих кнопок)
+    // — каждая чуть уже, а не крайняя за краем панели.
+    return Flexible(
+      flex: (width * 10).round(),
+      child: Semantics(
+        label: tooltip,
+        button: true,
+        excludeSemantics: true,
+        child: onLongPress == null
+            ? labeled
+            : GestureDetector(
+                onLongPress: () {
+                  HapticFeedback.mediumImpact();
+                  onLongPress();
+                },
+                onSecondaryTapUp: secondaryAsHold(onLongPress),
+                child: labeled,
+              ),
+      ),
     );
   }
 

@@ -3657,6 +3657,9 @@
     <string name="uiFontRobotoHint">これまでどおり</string>
     <string name="uiFontSystem">システム</string>
     <string name="uiFontSystemHint">端末のフォント（他のアプリと同じ）</string>
+    <string name="uiFontCustom">自分のフォント</string>
+    <string name="uiFontCustomHint">TTF または OTF ファイル</string>
+    <string name="uiFontFileBad">フォントファイルではありません。TTF または OTF を選択してください</string>
     <string name="uiFontDyslexiaNote">ディスレクシア向けフォントがオンです（アクセシビリティ）。こちらが優先されます。</string>
     <string name="loginOrChoose">またはメールを選択</string>
     <string name="folderToOgna">フォルダーを Ogneliss アーカイブへ</string>

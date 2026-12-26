@@ -3657,6 +3657,9 @@
     <string name="uiFontRobotoHint">แบบเดิม</string>
     <string name="uiFontSystem">ระบบ</string>
     <string name="uiFontSystemHint">แบบอักษรของอุปกรณ์ เหมือนในแอปอื่น</string>
+    <string name="uiFontCustom">แบบอักษรของคุณ</string>
+    <string name="uiFontCustomHint">ไฟล์ TTF หรือ OTF</string>
+    <string name="uiFontFileBad">ไฟล์นี้ไม่ใช่แบบอักษร: เลือกไฟล์ TTF หรือ OTF</string>
     <string name="uiFontDyslexiaNote">เปิดแบบอักษรสำหรับผู้มีภาวะดิสเล็กเซียอยู่ (การช่วยการเข้าถึง) ซึ่งมีผลก่อนตัวเลือกนี้</string>
     <string name="loginOrChoose">หรือเลือกบริการอีเมล</string>
     <string name="folderToOgna">โฟลเดอร์ไปยังคลังเก็บ Ogneliss</string>

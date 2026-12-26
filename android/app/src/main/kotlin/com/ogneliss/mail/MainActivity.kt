@@ -3,6 +3,7 @@ package com.ogneliss.mail
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.MotionEvent
 import androidx.activity.enableEdgeToEdge
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -75,6 +76,8 @@ class MainActivity : FlutterFragmentActivity() {
             runCatching { WidgetBridge.register(messenger, app) }
             runCatching { FileOpenBridge.register(messenger, app) }
             runCatching { TimeZoneBridge.register(messenger) }
+            // Шрифт, выбранный в настройках телефона (26.12.2026).
+            runCatching { PhoneFontPlugin.register(messenger, app) }
             runCatching { PushWakeFcm.register(messenger, app) }
             runCatching { PushWakeUnifiedPush.register(messenger, app) }
             // Перевод писем на устройстве (ML Kit, 1.9.x).
@@ -148,6 +151,10 @@ class MainActivity : FlutterFragmentActivity() {
         super.onPause()
     }
 
+    /** Наведение пера — не мышь: до Flutter не доходит (PenHover.kt). */
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean =
+        PenHover.isPenHover(ev) || super.dispatchGenericMotionEvent(ev)
+
     /** Движок не уничтожается вместе с активностью (см. описание класса). */
     override fun shouldDestroyEngineWithHost(): Boolean = false
 
@@ -172,6 +179,7 @@ class MainActivity : FlutterFragmentActivity() {
         // PDF внутри приложения (1.8.14) — системным PdfRenderer.
         PdfRendererPlugin.register(messenger)
         TimeZoneBridge.register(messenger)
+        PhoneFontPlugin.register(messenger, this)
         // Сигналы сервера (1.9.x): токен FCM для «будильника».
         PushWakeFcm.register(messenger, this)
         // Без сервисов Google (1.10.x): UnifiedPush.

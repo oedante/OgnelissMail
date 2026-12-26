@@ -9,7 +9,6 @@ import 'dart:async';
 import '../notifications/notification_service.dart';
 import 'engine/mail_engine_service.dart';
 import 'flag_due.dart';
-import 'package:mail_engine/mail_engine.dart' as me show MailFollowUp;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart';
 
@@ -86,38 +85,76 @@ class EmailActionsService {
   /// него свой срок); снятый флажок снимает и срок. В Exchange (ActiveSync)
   /// срок уходит датами флажка — Outlook показывает «Сегодня»; письмо с
   /// «На контроле» или «Позже» (их флажок — свой) — простым флажком, как
-  /// раньше.
+  /// раньше. [at] — своя дата и время (26.12.2026): в это время —
+  /// напоминание на устройстве; EWS получает даты, ActiveSync — и напоминание.
   Future<void> setFlag(AccountModel account, String emailId, String folderId, bool isFlagged,
-      {FlagDue due = FlagDue.today}) async {
+      {FlagDue due = FlagDue.today, DateTime? at}) async {
     await (_db.update(_db.emails)..where((e) => _mine(e, account.id, emailId)))
         .write(EmailsCompanion(isFlagged: Value(isFlagged), isLocallyModified: const Value(true)));
-    final dates = isFlagged ? FlagDues.datesOf(due) : null;
+    final plan = isFlagged ? FlagPlan.of(due, at: at) : null;
     await (_db.update(_db.emails)
           ..where((e) => _mine(e, account.id, emailId) & e.controlState.equals(0)))
-        .write(EmailsCompanion(followUpAt: Value(dates == null ? null : FlagDues.at(dates.due))));
+        .write(EmailsCompanion(followUpAt: Value(plan?.followUpAt)));
+    final row = await _db.emailsLight((e) => _mine(e, account.id, emailId), limit: 1).getSingleOrNull();
+    await _remindFlag(account.id, emailId, row?.controlState == 0 ? row : null, plan?.remindAt);
     if (folderId == 'search' && account.usesEas) {
       await _applyToSearchHit(account, emailId, flagged: isFlagged);
       return;
     }
     if (_deviceOnly(emailId)) return;
+    final own = row != null && row.controlState == 0 && row.laterState == 0 ? plan : null;
     try {
-      final row = isFlagged && dates != null && account.usesEas
-          ? await (_db.select(_db.emails)..where((e) => _mine(e, account.id, emailId))).getSingleOrNull()
-          : null;
-      if (row != null && row.controlState == 0 && row.laterState == 0) {
-        await _ref.read(mailEngineServiceProvider).setFollowUp(account,
-            folderId: folderId,
-            serverId: emailId,
-            followUp: me.MailFollowUp(flagType: 'Flag for follow up', start: dates!.start, due: dates.due));
-      } else {
-        await _transport(account).setFlag(account, emailId: emailId, folderId: folderId, isFlagged: isFlagged);
-      }
+      await _transport(account)
+          .setFlag(account, emailId: emailId, folderId: folderId, isFlagged: isFlagged, plan: own);
       await _clearLocalMark(account, emailId);
     } catch (e) {
       AppLogger.warning('setFlag remote failed (локально применено, в очередь): $e');
-      await _enqueueOffline(account, 'flag', emailId, {'isFlagged': isFlagged, 'folderId': folderId});
+      await _enqueueOffline(
+          account, 'flag', emailId, {'isFlagged': isFlagged, 'folderId': folderId, 'plan': ?own?.toMap()});
     }
   }
+
+  /// Письмо удалено или в «Корзине» — «Позже» и флажок о нём не напомнят.
+  Future<void> _cancelReminders(String accountId, String emailId) async {
+    final notif = _ref.read(notificationServiceProvider);
+    await notif.cancelScheduled(laterNotificationId(accountId, emailId));
+    await notif.cancelScheduled(flagNotificationId(accountId, emailId));
+  }
+
+  static int flagNotificationId(String accountId, String emailId) =>
+      NotificationService.stableId('flag|$accountId|$emailId');
+
+  /// Напоминание о флажке со своим временем: планирует ОС (придёт и при
+  /// выгруженном приложении); [at] null — прежнее снимается.
+  Future<void> _remindFlag(String accountId, String emailId, Email? row, DateTime? at) async {
+    // Сбой уведомлений флажку не мешает: на сервер он уходит в любом случае.
+    try {
+      final notif = _ref.read(notificationServiceProvider);
+      final id = flagNotificationId(accountId, emailId);
+      await notif.cancelScheduled(id);
+      if (row == null || at == null || !at.isAfter(DateTime.now())) return;
+      final l10n = AppLocalizations(_ref.read(settingsProvider).locale);
+      final from = row.fromName?.isNotEmpty == true ? row.fromName! : row.fromEmail;
+      await notif.scheduleEmailReminder(
+        id: id,
+        title: '${l10n.tr('flagDueTitle')} · $from',
+        body: row.subject.isEmpty ? l10n.tr('noSubject') : row.subject,
+        when: at,
+        payload: _notifPayload(row),
+      );
+    } catch (e) {
+      AppLogger.warning('Напоминание о флажке не запланировано: $e');
+    }
+  }
+
+  static String _notifPayload(Email row) => jsonEncode({
+        'type': 'email',
+        'accountId': row.accountId,
+        'emailId': row.id,
+        'folderId': row.folderId,
+        'fromEmail': row.fromEmail,
+        'subject': row.subject,
+      });
 
   /// Прочитано/флаг для письма из серверного поиска ActiveSync.
   ///  1. Есть копия письма в синхронизируемой папке (та же тема, отправитель,
@@ -203,21 +240,13 @@ class EmailActionsService {
     final row = await _db.getEmailById(emailId, accountId: accountId);
     if (row == null) return;
     final l10n = AppLocalizations(_ref.read(settingsProvider).locale);
-    final payload = jsonEncode({
-      'type': 'email',
-      'accountId': row.accountId,
-      'emailId': emailId,
-      'folderId': row.folderId,
-      'fromEmail': row.fromEmail,
-      'subject': row.subject,
-    });
     final from = row.fromName?.isNotEmpty == true ? row.fromName! : row.fromEmail;
     await notif.scheduleEmailReminder(
       id: notifId,
       title: l10n.tr('laterNotifTitle').replaceAll('{from}', from),
       body: row.subject.isEmpty ? l10n.tr('noSubject') : row.subject,
       when: at,
-      payload: payload,
+      payload: _notifPayload(row),
     );
   }
 
@@ -311,13 +340,53 @@ class EmailActionsService {
     return f.isEmpty ? folderId : f.first.displayName;
   }
 
+  /// Удалённое непрочитанное письмо ложится в «Корзину» прочитанным
+  /// (26.12.2026, просьба на форуме): иначе «Корзина» копит счётчик
+  /// непрочитанных. Не отмечаем: письмо уже в «Корзине»; отправитель просил
+  /// уведомление о прочтении — сервер сообщил бы ему, что письмо прочитано;
+  /// письмо из серверного поиска (у него нет папки).
+  Future<bool> _readBeforeTrash(String accountId, String emailId, String folderId) async {
+    if (folderId == 'search' || _deviceOnly(emailId)) return false;
+    try {
+      final row = await _db.emailsLight((e) => _mine(e, accountId, emailId), limit: 1).getSingleOrNull();
+      if (row == null || row.isRead || row.readReceiptRequested) return false;
+      return !await _isTrash(accountId, folderId);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _isTrash(String accountId, String folderId) async {
+    final f = await (_db.select(_db.folders)
+          ..where((x) => x.accountId.equals(accountId) & x.id.equals(folderId))
+          ..limit(1))
+        .getSingleOrNull();
+    return f?.type == FolderType.trash.index;
+  }
+
+  /// Отметить прочитанным на сервере до удаления; true — осталось сделать
+  /// (нет связи): отметка уйдёт вместе с удалением из очереди.
+  Future<bool> _sendReadBeforeTrash(AccountModel account, String emailId, String folderId) async {
+    try {
+      await _transport(account).setRead(account, emailId: emailId, folderId: folderId, isRead: true);
+      return false;
+    } catch (e) {
+      AppLogger.debug('Удаление: «прочитано» не отправлено: $e');
+      return true;
+    }
+  }
+
   Future<void> moveTo(AccountModel account, String emailId, String fromFolderId, String targetFolderId) async {
+    final toTrash = await _isTrash(account.id, targetFolderId);
+    if (toTrash) unawaited(_cancelReminders(account.id, emailId));
+    var markRead = toTrash && await _readBeforeTrash(account.id, emailId, fromFolderId);
     await (_db.update(_db.emails)..where((e) => _mine(e, account.id, emailId)))
         .write(EmailsCompanion(
           folderId: Value(targetFolderId),
           // Имя папки из списка папок аккаунта (раньше писался её id — и
           // письмо, перенесённое в «Нежелательные», оставалось в сводной ленте).
           folderName: Value(await _folderName(account.id, targetFolderId)),
+          isRead: markRead ? const Value(true) : const Value.absent(),
           isLocallyModified: const Value(true),
         ));
     // В «Корзину» или «Спам» — файлы и картинки письма из кэша телефона.
@@ -328,6 +397,7 @@ class EmailActionsService {
       AppLogger.info('moveTo: транспорт без серверного перемещения — применено локально');
       return;
     }
+    if (markRead) markRead = await _sendReadBeforeTrash(account, emailId, fromFolderId);
     try {
       final newId = await _transport(account)
           .move(account, emailId: emailId, fromFolderId: fromFolderId, toFolderId: targetFolderId);
@@ -338,7 +408,7 @@ class EmailActionsService {
     } catch (e) {
       AppLogger.warning('moveTo remote failed (локально применено, в очередь): $e');
       await _enqueueOffline(account, 'move', emailId,
-          {'targetFolderId': targetFolderId, 'fromFolderId': fromFolderId});
+          {'targetFolderId': targetFolderId, 'fromFolderId': fromFolderId, if (markRead) 'markRead': true});
     }
   }
 
@@ -357,14 +427,17 @@ class EmailActionsService {
   }
 
   Future<void> delete(AccountModel account, String emailId, String folderId, {bool hard = false}) async {
+    var markRead = !hard && await _readBeforeTrash(account.id, emailId, folderId);
     await (_db.delete(_db.emails)..where((e) => _mine(e, account.id, emailId))).go();
     // Удалённое письмо не оставляет на телефоне файлов и картинок.
     unawaited(_ref.read(attachmentCacheProvider).removeForEmail(account.id, emailId).catchError((Object _) => 0));
     _dismissNotification(account.id, emailId);
+    unawaited(_cancelReminders(account.id, emailId));
     await _db.removeEmailFts(emailId, accountId: account.id); // не оставляем сироту в поисковом индексе
     // Черновик приложения есть только на устройстве — на сервер не ходим
     // (иначе неудачное удаление вставало в очередь и повторялось).
     if (_deviceOnly(emailId)) return;
+    if (markRead) markRead = await _sendReadBeforeTrash(account, emailId, folderId);
     try {
       await _transport(account).delete(account, emailId: emailId, folderId: folderId, hard: hard);
     } catch (e) {
@@ -376,7 +449,8 @@ class EmailActionsService {
         return;
       }
       AppLogger.warning('delete remote failed (локально применено, в очередь): $e');
-      await _enqueueOffline(account, 'delete', emailId, {'folderId': folderId, 'hard': hard});
+      await _enqueueOffline(
+          account, 'delete', emailId, {'folderId': folderId, 'hard': hard, if (markRead) 'markRead': true});
     }
   }
 

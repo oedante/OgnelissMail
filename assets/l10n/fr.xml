@@ -3688,6 +3688,9 @@
     <string name="uiFontRobotoHint">Comme avant</string>
     <string name="uiFontSystem">Système</string>
     <string name="uiFontSystemHint">Police de l’appareil, comme dans les autres applis</string>
+    <string name="uiFontCustom">Votre police</string>
+    <string name="uiFontCustomHint">Fichier TTF ou OTF</string>
+    <string name="uiFontFileBad">Ce fichier n\'est pas une police : choisissez un fichier TTF ou OTF</string>
     <string name="uiFontDyslexiaNote">La police pour la dyslexie est activée (Accessibilité) — elle prime sur ce choix.</string>
     <string name="loginOrChoose">ou choisissez votre messagerie</string>
     <string name="folderToOgna">Dossier vers l\'archive Ogneliss</string>

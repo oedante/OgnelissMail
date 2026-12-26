@@ -3682,6 +3682,9 @@
     <string name="uiFontRobotoHint">Como antes</string>
     <string name="uiFontSystem">Do sistema</string>
     <string name="uiFontSystemHint">Fonte do dispositivo, como nos outros apps</string>
+    <string name="uiFontCustom">Fonte própria</string>
+    <string name="uiFontCustomHint">Arquivo TTF ou OTF</string>
+    <string name="uiFontFileBad">O arquivo não é uma fonte: escolha TTF ou OTF</string>
     <string name="uiFontDyslexiaNote">A fonte para dislexia está ativada (Acessibilidade) e tem prioridade sobre esta escolha.</string>
     <string name="loginOrChoose">ou escolha o seu e-mail</string>
     <string name="folderToOgna">Pasta para o arquivo Ogneliss</string>

@@ -8,8 +8,13 @@
 // «Тексты лицензий» не нужны. Все с латиницей, кириллицей и греческим;
 // остальные письменности (арабская, иврит, деванагари, тайская, CJK)
 // система подставляет сама, как и раньше.
+//
+// С 26.12.2026 «Системный» на Android 12+ — шрифт, выбранный в настройках
+// телефона, и есть «Свой шрифт» — файл пользователя (ui_font_loader.dart).
 
 import 'package:flutter/foundation.dart';
+
+import 'ui_font_loader.dart';
 
 class UiFont {
   /// Значение настройки `uiFont`.
@@ -30,6 +35,10 @@ abstract final class UiFonts {
 
   static const system = UiFont('system', null, null);
   static const roboto = UiFont('roboto', 'Roboto', robotoFamily);
+
+  /// «Свой шрифт» — файл пользователя; есть на всех платформах, в списке —
+  /// последним (look_sections.dart).
+  static const customId = 'custom';
 
   /// Варианты на этой платформе: системный, Roboto и шрифты системы.
   static List<UiFont> forPlatform(TargetPlatform p) => switch (p) {
@@ -67,13 +76,23 @@ abstract final class UiFonts {
 
   /// Выбранный шрифт на этой платформе; неизвестный (настройки с другого
   /// устройства, прежний Medeo Sans) — Roboto.
-  static UiFont resolve(String id, TargetPlatform p) =>
-      forPlatform(p).where((f) => f.id == id).firstOrNull ?? roboto;
+  static UiFont resolve(String id, TargetPlatform p) {
+    if (id == customId) {
+      final family = UiFontLoader.customFamily;
+      return family == null ? roboto : UiFont(customId, UiFontLoader.customName, family);
+    }
+    return forPlatform(p).where((f) => f.id == id).firstOrNull ?? roboto;
+  }
+
+  /// Семейство для темы: «Системный» — шрифт телефона, если он прочитан.
+  static String? familyFor(String id, TargetPlatform p) =>
+      id == system.id ? UiFontLoader.phoneFamily : resolve(id, p).family;
 
   /// Все известные значения настройки (для проверки при сохранении).
   static final Set<String> ids = {
     for (final p in TargetPlatform.values)
       for (final f in forPlatform(p)) f.id,
+    customId,
   };
 
   /// Образец под названием шрифта: латиница, кириллица, греческий, цифры.

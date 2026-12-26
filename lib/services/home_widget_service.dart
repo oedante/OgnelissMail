@@ -580,8 +580,11 @@ class HomeWidgetService {
     if (ids.isNotEmpty) {
       final accRows = await (db.select(db.accounts)..where((a) => a.id.isIn(ids))).get();
       final auto = [for (final r in accRows) if (staleMin.containsKey(r.id)) r];
+      final prefs = await SharedPreferences.getInstance();
       for (final r in auto.isNotEmpty ? auto : accRows) {
-        final at = r.lastSyncAt;
+        final inbox = prefs.getInt('$inboxCheckedPrefix${r.id}');
+        final at = MailFreshness.latest(
+            r.lastSyncAt, inbox == null ? null : DateTime.fromMillisecondsSinceEpoch(inbox));
         if (at == null) continue;
         final ms = at.millisecondsSinceEpoch;
         if (upd == null || ms < upd) upd = ms;

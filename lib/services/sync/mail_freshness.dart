@@ -13,10 +13,36 @@
 // открытого приложения тикает раз в 5 минут, проверка ящика — по его
 // интервалу. «Только вручную» и общая «Никогда» давними не бывают.
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
+
 import '../../data/models/account_model.dart';
+import '../../data/providers/shared_prefs_provider.dart';
 import 'sync_schedule.dart';
 
+/// Когда ящик последний раз успешно проверил «Входящие» — не полной
+/// синхронизацией, а push, открытием папки или таймером (26.12.2026, отзыв на
+/// форуме: «письмо пришло, а время обновления прежнее»). Отдельно от
+/// accounts.lastSyncAt: по нему решается, пора ли проверить остальные папки.
+final inboxCheckedProvider = StateProvider.family<DateTime?, String>((ref, accountId) {
+  final ms = ref.watch(sharedPrefsProvider).getInt('$inboxCheckedPrefix$accountId');
+  return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+});
+
+const inboxCheckedPrefix = 'inbox_checked:';
+
+void markInboxChecked(Ref ref, String accountId) {
+  final now = DateTime.now();
+  ref.read(sharedPrefsProvider).setInt('$inboxCheckedPrefix$accountId', now.millisecondsSinceEpoch);
+  ref.read(inboxCheckedProvider(accountId).notifier).state = now;
+}
+
 class MailFreshness {
+  /// Последнее обновление почты ящика: полная синхронизация или проверка
+  /// «Входящих» — что позже.
+  static DateTime? latest(DateTime? sync, DateTime? inbox) =>
+      sync == null || (inbox != null && inbox.isAfter(sync)) ? inbox ?? sync : sync;
+
   /// Когда почта на экране была свежей (по самому несвежему ящику);
   /// null — ящики ещё не обновлялись.
   final DateTime? at;

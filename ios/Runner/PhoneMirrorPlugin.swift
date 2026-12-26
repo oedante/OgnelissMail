@@ -29,6 +29,7 @@ enum PhoneMirrorPlugin {
                     let value: Any
                     switch call.method {
                     case "syncContacts": value = try syncContacts(args)
+                    case "ownContactKeys": value = try ownContactKeys()
                     case "syncEvents": value = try syncEvents(args)
                     case "remove": try remove(args); value = true
                     case "prune": value = prune(args)
@@ -124,6 +125,29 @@ enum PhoneMirrorPlugin {
             return CNContactStore.authorizationStatus(for: .contacts) == .limited
         }
         return false
+    }
+
+    /// Номера и адреса, которые есть в телефоне и без Ogneliss: такие
+    /// контакты ящика не записываются второй раз (26.12.2026).
+    private static func ownContactKeys() throws -> [String: [String]] {
+        guard CNContactStore.authorizationStatus(for: .contacts) == .authorized || contactsLimited() else {
+            throw MirrorError.noPermission
+        }
+        var ours = Set<String>()
+        for account in defaults.stringArray(forKey: accountsKey) ?? [] {
+            for v in loadMap(contactsKey(account)).values { if let id = v.first { ours.insert(id) } }
+        }
+        var phones = Set<String>()
+        var emails = Set<String>()
+        let req = CNContactFetchRequest(keysToFetch: [CNContactPhoneNumbersKey, CNContactEmailAddressesKey] as [CNKeyDescriptor])
+        // Каждая запись отдельно: объединённая несла бы номер нашей копии.
+        req.unifyResults = false
+        try CNContactStore().enumerateContacts(with: req) { c, _ in
+            if ours.contains(c.identifier) { return }
+            for p in c.phoneNumbers { phones.insert(p.value.stringValue) }
+            for e in c.emailAddresses { emails.insert(e.value as String) }
+        }
+        return ["phones": Array(phones), "emails": Array(emails)]
     }
 
     private static func syncContacts(_ args: [String: Any]) throws -> Int {

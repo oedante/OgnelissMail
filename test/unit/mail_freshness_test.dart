@@ -25,6 +25,16 @@ void main() {
     expect(f.stale, isFalse);
   });
 
+  test('письмо пришло по push — время проверки «Входящих», а не полной синхронизации (26.12.2026)', () {
+    final sync = now.subtract(const Duration(minutes: 50));
+    final inbox = now.subtract(const Duration(minutes: 3));
+    expect(MailFreshness.latest(sync, inbox), inbox);
+    expect(MailFreshness.latest(inbox, sync), inbox);
+    expect(MailFreshness.latest(sync, null), sync);
+    expect(MailFreshness.latest(null, inbox), inbox);
+    expect(MailFreshness.latest(null, null), isNull);
+  });
+
   test('зависла проверка: больше двух интервалов — «давно»', () {
     final f = MailFreshness.of([(account: _acc('a'), last: now.subtract(const Duration(minutes: 40)))],
         now: now, pushAlive: noPush);

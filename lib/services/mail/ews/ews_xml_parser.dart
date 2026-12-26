@@ -5,6 +5,8 @@
 // FindCalendarItems, Autodiscover, SyncFolderItems.
 
 import '../../../core/utils/category_colors.dart';
+import '../flag_due.dart' show FlagDues;
+import 'ews_meeting.dart';
 import '../unsubscribe_service.dart' show encodeListUnsubscribe;
 import '../../security/mail_classification.dart' show MailLabel;
 import 'dart:convert';
@@ -268,7 +270,8 @@ class EwsXmlParser {
     ];
 
     // Flag
-    final flagStatus = msg.findElements('Flag').firstOrNull?.findElements('FlagStatus').firstOrNull?.innerText;
+    final flag = msg.findElements('Flag').firstOrNull;
+    final flagStatus = flag?.findElements('FlagStatus').firstOrNull?.innerText;
     final isFlagged = flagStatus == 'Flagged';
 
     // Categories
@@ -305,12 +308,14 @@ class EwsXmlParser {
       sentAt: dateSent != null ? DateTime.tryParse(dateSent)?.toUtc() : null,
       isRead: isRead,
       isFlagged: isFlagged,
+      followUpAt: isFlagged ? FlagDues.fromEws(flag?.findElements('DueDate').firstOrNull?.innerText) : null,
       hasAttachments: hasAttachments,
       priority: priority,
       categories: categories,
       size: size,
       sensitivity: sensitivity,
       readReceiptRequested: readReceipt,
+      meetingJson: EwsMeetings.jsonOf(msg),
     );
   }
 

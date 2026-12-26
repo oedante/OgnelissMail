@@ -13,10 +13,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
+import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/mail/widgets/folder_load_bar.dart';
 import 'package:ogneliss/features/mail/widgets/mail_freshness_line.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/sync/folder_load.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   final acc = AccountModel(
@@ -30,9 +32,11 @@ void main() {
 
   testWidgets('полоса и «Загрузка писем: N» — через 2 с загрузки открытой папки', (t) async {
     final db = (await t.runAsync(() async => AppDatabase.forTesting(NativeDatabase.memory())))!;
+    SharedPreferences.setMockInitialValues({});
+    final prefs = (await t.runAsync(SharedPreferences.getInstance))!;
     late WidgetRef r;
     await t.pumpWidget(ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db)],
+      overrides: [databaseProvider.overrideWithValue(db), sharedPrefsProvider.overrideWithValue(prefs)],
       child: MaterialApp(
         locale: const Locale('ru'),
         supportedLocales: AppLocalizations.supportedLocales,

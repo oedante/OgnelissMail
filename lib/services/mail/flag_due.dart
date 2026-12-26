@@ -7,9 +7,13 @@
 // флажка в письме — выбор: сегодня, завтра, на этой неделе, на следующей
 // неделе, без даты. Срок хранится в поле follow_up_at письма (то же, что
 // срок «На контроле»; у письма с «На контроле» срок — его, флажок срок не
-// меняет), в Exchange (ActiveSync) уходит датами начала и срока флажка —
-// Outlook показывает «Сегодня», «Завтра» и т. д. В IMAP у флажка дат нет:
-// срок остаётся на устройстве.
+// меняет), в Exchange (ActiveSync и EWS) уходит датами начала и срока
+// флажка — Outlook показывает «Сегодня», «Завтра» и т. д. В IMAP у флажка
+// дат нет: срок остаётся на устройстве.
+//
+// Своя дата и время (26.12.2026, просьба на форуме): напоминание на
+// устройстве в это время; в ActiveSync — и напоминанием флажка Outlook.
+// В EWS уходит день: время остаётся на устройстве.
 //
 // Время срока — 18:00 дня (как у «На контроле»): флажок со сроком виден в
 // календаре («Письма с флажком») и в виджете календаря в конце рабочего
@@ -20,6 +24,41 @@ import 'package:intl/intl.dart';
 import '../../l10n/app_localizations.dart';
 
 enum FlagDue { today, tomorrow, thisWeek, nextWeek, none }
+
+/// Флажок для сервера: дни начала и срока и напоминание (своё время).
+class FlagPlan {
+  final DateTime start;
+  final DateTime due;
+  final DateTime? remindAt;
+  const FlagPlan({required this.start, required this.due, this.remindAt});
+
+  /// null — флажок без даты. [at] — своя дата и время, важнее [due].
+  static FlagPlan? of(FlagDue due, {DateTime? at, DateTime? now}) {
+    if (at != null) {
+      final day = DateTime(at.year, at.month, at.day);
+      return FlagPlan(start: day, due: day, remindAt: at);
+    }
+    final d = FlagDues.datesOf(due, now);
+    return d == null ? null : FlagPlan(start: d.start, due: d.due);
+  }
+
+  /// Значение follow_up_at.
+  DateTime get followUpAt => remindAt ?? FlagDues.at(due);
+
+  /// Для очереди отложенных действий.
+  Map<String, String> toMap() => {
+        'start': start.toIso8601String(),
+        'due': due.toIso8601String(),
+        'remindAt': ?remindAt?.toIso8601String(),
+      };
+
+  static FlagPlan? fromMap(Object? m) {
+    if (m is! Map) return null;
+    DateTime? d(String k) => DateTime.tryParse('${m[k]}');
+    final start = d('start'), due = d('due');
+    return start == null || due == null ? null : FlagPlan(start: start, due: due, remindAt: d('remindAt'));
+  }
+}
 
 /// Начало и срок флажка (дни, полночь по местному времени).
 typedef FlagDates = ({DateTime start, DateTime due});
@@ -70,11 +109,51 @@ abstract final class FlagDues {
   }
 
   /// Срок с сервера Exchange («плавающая» дата — полночь UTC дня срока) —
-  /// в follow_up_at: тот же календарный день, 18:00 по местному времени.
-  static DateTime? fromServer(DateTime? due) {
+  /// в follow_up_at: тот же календарный день, 18:00 по местному времени;
+  /// напоминание флажка в тот же день ([reminder]) — его время.
+  static DateTime? fromServer(DateTime? due, {DateTime? reminder}) {
     if (due == null) return null;
     final u = due.toUtc();
+    final r = reminder?.toLocal();
+    if (r != null && r.year == u.year && r.month == u.month && r.day == u.day) return r;
     return DateTime(u.year, u.month, u.day, dueHour);
+  }
+
+  /// Срок флажка EWS (Flag/DueDate). Exchange отдаёт полночь дня срока —
+  /// «плавающую» (00:00 UTC) или местную; местная узнаётся с запасом в 6
+  /// часов на другой часовой пояс ящика.
+  static DateTime? fromEws(String? due) {
+    final u = DateTime.tryParse(due ?? '')?.toUtc();
+    if (u == null) return null;
+    if (u.hour == 0 && u.minute == 0) return fromServer(u);
+    final l = u.toLocal().add(const Duration(hours: 6));
+    return DateTime(l.year, l.month, l.day, dueHour);
+  }
+
+  /// follow_up_at письма, которое сервер прислал снова: день тот же —
+  /// остаётся известное время; сервер снял флажок — срока нет; флажок без
+  /// даты — как было (сервер IMAP дат не знает).
+  static DateTime? merge({required bool wasFlagged, DateTime? was, required bool flagged, DateTime? server}) {
+    if (!flagged) return wasFlagged ? null : was;
+    if (server == null) return was;
+    return was != null && _sameDay(was.toLocal(), server.toLocal()) ? was : server;
+  }
+
+  static bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+
+  /// У срока своё время (не 18:00 «дня без времени»).
+  static bool hasTime(DateTime dueAt) {
+    final l = dueAt.toLocal();
+    return l.hour != dueHour || l.minute != 0;
+  }
+
+  /// Срок стоит показать в открытом письме: у него своё время или день позже
+  /// сегодняшнего.
+  static bool worthShowing(DateTime? dueAt, [DateTime? now]) {
+    if (dueAt == null) return false;
+    final n = now ?? DateTime.now();
+    final l = dueAt.toLocal();
+    return hasTime(dueAt) || DateTime(l.year, l.month, l.day).isAfter(DateTime(n.year, n.month, n.day));
   }
 
   /// Просрочен: день срока раньше сегодняшнего (не по часам — как в
@@ -85,8 +164,14 @@ abstract final class FlagDues {
     return DateTime(l.year, l.month, l.day).isBefore(DateTime(n.year, n.month, n.day));
   }
 
-  /// «Сегодня», «Завтра», «Вчера», «пт, 28 нояб.», «28 нояб.».
+  /// «Сегодня», «Завтра», «Вчера», «пт, 28 нояб.», «28 нояб.»; своё время —
+  /// «Завтра, 15:30».
   static String label(DateTime dueAt, AppLocalizations l10n, [DateTime? now]) {
+    final day = _dayLabel(dueAt, l10n, now);
+    return hasTime(dueAt) ? '$day, ${DateFormat.Hm(l10n.localeCode).format(dueAt.toLocal())}' : day;
+  }
+
+  static String _dayLabel(DateTime dueAt, AppLocalizations l10n, DateTime? now) {
     final n = now ?? DateTime.now();
     final l = dueAt.toLocal();
     final diff = DateTime(l.year, l.month, l.day).difference(DateTime(n.year, n.month, n.day)).inDays;

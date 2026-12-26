@@ -3681,6 +3681,9 @@
     <string name="uiFontRobotoHint">पहले जैसा</string>
     <string name="uiFontSystem">सिस्टम</string>
     <string name="uiFontSystemHint">डिवाइस का फ़ॉन्ट, जैसा दूसरे ऐप्स में</string>
+    <string name="uiFontCustom">अपना फ़ॉन्ट</string>
+    <string name="uiFontCustomHint">TTF या OTF फ़ाइल</string>
+    <string name="uiFontFileBad">यह फ़ाइल फ़ॉन्ट नहीं है: TTF या OTF फ़ाइल चुनें</string>
     <string name="uiFontDyslexiaNote">डिस्लेक्सिया फ़ॉन्ट चालू है (सुलभता) — इसे इस विकल्प पर प्राथमिकता मिलती है।</string>
     <string name="loginOrChoose">या अपना मेल चुनें</string>
     <string name="folderToOgna">फ़ोल्डर को Ogneliss संग्रह में</string>

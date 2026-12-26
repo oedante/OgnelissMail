@@ -264,6 +264,32 @@ void main() {
       expect(srv.commands, isNot(contains('UID FETCH 1:* (UID FLAGS)')));
     });
 
+    /// Телефон после восстановления из копии до 26.12.2026: отметка
+    /// «история загружена» приехала, а писем нет — кроме [kept] новых.
+    Future<void> restoredWith(List<int> kept) async {
+      await (db.delete(db.emails)..where((e) => e.id.isNotIn([for (final u in kept) 'INBOX:$u']))).go();
+      await prefs.remove('imap_hist:a1:INBOX');
+      expect(await count(), kept.length);
+    }
+
+    test('IMAP: ящик из старой копии, писем нет — папка загружается заново', () async {
+      final sync = await loaded(400);
+      await restoredWith(const []);
+      await syncAll(sync);
+      expect(await count(), 400);
+      expect(prefs.getBool('imap_hist:a1:INBOX'), isTrue);
+    });
+
+    test('IMAP: ящик из старой копии, есть только новые письма — догружаются старые, один раз', () async {
+      final sync = await loaded(400);
+      await restoredWith(const [398, 399, 400]);
+      await syncAll(sync);
+      expect(await count(), 400);
+      srv.commands.clear();
+      await sync.syncSingleFolder(account(0), folder);
+      expect(srv.commands, ['SELECT "INBOX"', 'UID FETCH 1:* (UID FLAGS)']);
+    });
+
     test('IMAP: сервер не отдаёт недостающие — сверка не повторяется без конца', () async {
       final sync = await loaded(400);
       await punchHole(51, 60);
@@ -274,6 +300,23 @@ void main() {
       srv.commands.clear();
       await sync.syncSingleFolder(account(0), folder);
       expect(srv.commands.where((c) => c.startsWith('UID FETCH 51:60 ')), isEmpty);
+    });
+
+    test('флажок сняли на другом устройстве — срока больше нет (26.12.2026)', () async {
+      await serve(old: 0, fresh: 3);
+      srv.boxes['INBOX']!.setFlags(1, {r'\Flagged'});
+      srv.boxes['INBOX']!.setFlags(2, {r'\Flagged'});
+      await init(0);
+      final sync = c.read(syncServiceProvider);
+      await sync.syncSingleFolder(account(0), folder);
+      final due = DateTime(2030, 5, 14, 18);
+      await db.update(db.emails).write(EmailsCompanion(followUpAt: Value(due)));
+      srv.boxes['INBOX']!.setFlags(1, {});
+      await sync.syncSingleFolder(account(0), folder);
+      final rows = {for (final e in await db.select(db.emails).get()) e.id: e};
+      expect((rows['INBOX:1']!.isFlagged, rows['INBOX:1']!.followUpAt), (false, null));
+      expect(rows['INBOX:2']!.isFlagged, isTrue);
+      expect(rows['INBOX:2']!.followUpAt!.toLocal(), due, reason: 'флажок стоит — срок на устройстве остаётся');
     });
   });
 }

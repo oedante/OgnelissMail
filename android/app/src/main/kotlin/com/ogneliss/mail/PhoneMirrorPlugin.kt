@@ -48,6 +48,7 @@ object PhoneMirrorPlugin {
                 try {
                     val value: Any? = when (call.method) {
                         "syncContacts" -> syncContacts(app, args)
+                        "ownContactKeys" -> ownContactKeys(app)
                         "syncEvents" -> syncEvents(app, args)
                         "remove" -> { remove(app, args); true }
                         "prune" -> prune(app, args)
@@ -128,6 +129,61 @@ object PhoneMirrorPlugin {
         .appendQueryParameter(ContactsContract.RawContacts.ACCOUNT_NAME, a.name)
         .appendQueryParameter(ContactsContract.RawContacts.ACCOUNT_TYPE, a.type)
         .build()
+
+    /**
+     * Номера и адреса, которые есть в телефоне и без Ogneliss: такие контакты
+     * ящика не записываются второй раз (26.12.2026). Записи мессенджеров не в
+     * счёт: они сами копируют контакты телефона, в том числе наши, — иначе
+     * контакт то появлялся бы, то исчезал.
+     */
+    private fun ownContactKeys(ctx: Context): Map<String, List<String>> {
+        val cr = ctx.contentResolver
+        val foreign = HashSet<Long>()
+        cr.query(
+            ContactsContract.RawContacts.CONTENT_URI,
+            arrayOf(
+                ContactsContract.RawContacts._ID, ContactsContract.RawContacts.ACCOUNT_TYPE,
+                ContactsContract.RawContacts.DELETED,
+            ),
+            null, null, null,
+        )?.use { c ->
+            while (c.moveToNext()) {
+                val type = c.getString(1) ?: ""
+                if (type == OGNELISS_ACCOUNT_TYPE || c.getInt(2) != 0 || messengers.any { type.startsWith(it) }) {
+                    foreign.add(c.getLong(0))
+                }
+            }
+        }
+        fun values(uri: Uri, rawId: String, value: String): List<String> {
+            val out = HashSet<String>()
+            cr.query(uri, arrayOf(rawId, value), null, null, null)?.use { c ->
+                while (c.moveToNext()) {
+                    if (c.getLong(0) in foreign) continue
+                    c.getString(1)?.takeIf { it.isNotBlank() }?.let { out.add(it) }
+                }
+            }
+            return out.toList()
+        }
+        return mapOf(
+            "phones" to values(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                ContactsContract.CommonDataKinds.Phone.RAW_CONTACT_ID,
+                ContactsContract.CommonDataKinds.Phone.NUMBER,
+            ),
+            "emails" to values(
+                ContactsContract.CommonDataKinds.Email.CONTENT_URI,
+                ContactsContract.CommonDataKinds.Email.RAW_CONTACT_ID,
+                ContactsContract.CommonDataKinds.Email.ADDRESS,
+            ),
+        )
+    }
+
+    /** Учётные записи приложений, которые копируют к себе контакты телефона. */
+    private val messengers = listOf(
+        "com.whatsapp", "org.telegram", "com.viber", "org.thoughtcrime", "com.vk", "ru.ok", "ru.oneme",
+        "com.skype", "com.facebook", "com.instagram", "com.imo", "com.tencent", "com.snapchat", "com.truecaller",
+        "com.microsoft.teams", "com.google.android.apps.tachyon", "com.linkedin", "jp.naver.line", "com.discord",
+    )
 
     /** Возвращает число записанных (новых и изменённых) контактов. */
     private fun syncContacts(ctx: Context, args: Map<String, Any?>): Int {

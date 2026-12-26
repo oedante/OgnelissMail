@@ -3676,6 +3676,9 @@
     <string name="uiFontRobotoHint">Önceki gibi</string>
     <string name="uiFontSystem">Sistem</string>
     <string name="uiFontSystemHint">Cihazın yazı tipi, diğer uygulamalardaki gibi</string>
+    <string name="uiFontCustom">Kendi yazı tipiniz</string>
+    <string name="uiFontCustomHint">TTF veya OTF dosyası</string>
+    <string name="uiFontFileBad">Bu dosya yazı tipi değil: TTF veya OTF seçin</string>
     <string name="uiFontDyslexiaNote">Disleksi yazı tipi açık (Erişilebilirlik) — bu seçimin önüne geçer.</string>
     <string name="loginOrChoose">veya e-posta hizmetini seçin</string>
     <string name="folderToOgna">Klasörü Ogneliss arşivine</string>

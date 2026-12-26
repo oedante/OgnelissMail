@@ -40,7 +40,7 @@ import '../screens/attachment_preview_screen.dart' show PreviewItem, openAttachm
 /// Яндекса) — в письме: их сначала нужно прочитать из вложения.
 bool peekCanRespondInvite(AccountModel? account, EmailModel e) {
   final m = e.meeting;
-  if (account == null || m == null || !m.isRequest || e.isReplied) return false;
+  if (account == null || m == null || !m.isRequest || m.answered || e.isReplied) return false;
   if (!TransportCapabilities.forAccount(account).meetingResponse) return false;
   final end = m.end ?? m.start;
   if (end != null && end.isBefore(DateTime.now())) return false;

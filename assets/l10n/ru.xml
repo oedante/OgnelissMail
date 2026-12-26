@@ -3732,6 +3732,9 @@
     <string name="uiFontRobotoHint">Как раньше</string>
     <string name="uiFontSystem">Системный</string>
     <string name="uiFontSystemHint">Шрифт устройства, как в других приложениях</string>
+    <string name="uiFontCustom">Свой шрифт</string>
+    <string name="uiFontCustomHint">Файл TTF или OTF</string>
+    <string name="uiFontFileBad">Это не шрифт: нужен файл TTF или OTF</string>
     <string name="uiFontDyslexiaNote">Сейчас включён шрифт для дислексии (Специальные возможности) — он важнее этого выбора.</string>
     <string name="loginOrChoose">или выберите почту</string>
     <string name="folderToOgna">Папку в архив Ogneliss</string>

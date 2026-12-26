@@ -4914,7 +4914,7 @@ class MailEngineService {
       isFlagged: m.isFlagged && MarkFlag.codeOf(m.followUp?.flagType) == null,
       // Срок флажка из Outlook («Сегодня», «Завтра»…) — срок письма (2.7.2).
       followUpAt: m.isFlagged && MarkFlag.codeOf(m.followUp?.flagType) == null
-          ? FlagDues.fromServer(m.followUp?.due)
+          ? FlagDues.fromServer(m.followUp?.due, reminder: m.followUp?.reminder)
           : null,
       hasAttachments: m.hasAttachments,
       // Категории Outlook (ActiveSync, 29.11.2026): раньше не читались — в

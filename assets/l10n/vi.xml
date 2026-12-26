@@ -3657,6 +3657,9 @@
     <string name="uiFontRobotoHint">Như trước</string>
     <string name="uiFontSystem">Hệ thống</string>
     <string name="uiFontSystemHint">Phông chữ của thiết bị, như trong các ứng dụng khác</string>
+    <string name="uiFontCustom">Phông chữ riêng</string>
+    <string name="uiFontCustomHint">Tệp TTF hoặc OTF</string>
+    <string name="uiFontFileBad">Tệp này không phải phông chữ: hãy chọn TTF hoặc OTF</string>
     <string name="uiFontDyslexiaNote">Phông chữ cho người khó đọc đang bật (Trợ năng) — phông này được ưu tiên hơn lựa chọn này.</string>
     <string name="loginOrChoose">hoặc chọn dịch vụ thư</string>
     <string name="folderToOgna">Thư mục vào kho lưu trữ Ogneliss</string>

@@ -3777,6 +3777,9 @@
     <string name="uiFontRobotoHint">كما كان من قبل</string>
     <string name="uiFontSystem">النظام</string>
     <string name="uiFontSystemHint">خط الجهاز، كما في التطبيقات الأخرى</string>
+    <string name="uiFontCustom">خط خاص</string>
+    <string name="uiFontCustomHint">ملف TTF أو OTF</string>
+    <string name="uiFontFileBad">هذا الملف ليس خطًا: اختر ملف TTF أو OTF</string>
     <string name="uiFontDyslexiaNote">خط عُسر القراءة مفعَّل (تسهيلات الاستخدام)، وله الأولوية على هذا الاختيار.</string>
     <string name="loginOrChoose">أو اختر بريدك</string>
     <string name="folderToOgna">المجلد إلى أرشيف Ogneliss</string>

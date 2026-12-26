@@ -113,7 +113,10 @@ class _MailFreshnessLineState extends ConsumerState<MailFreshnessLine> with Widg
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final boxes = [
-      for (final a in widget.accounts) (account: a, last: ref.watch(lastSyncAtProvider(a.id)).value),
+      for (final a in widget.accounts) (
+          account: a,
+          last: MailFreshness.latest(ref.watch(lastSyncAtProvider(a.id)).value, ref.watch(inboxCheckedProvider(a.id)))
+        ),
     ];
     final online = ref.watch(connectivityServiceProvider).isConnected;
     final syncing = ref.watch(syncStatusProvider) == SyncStatus.syncing;

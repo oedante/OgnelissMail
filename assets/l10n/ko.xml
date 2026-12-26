@@ -3657,6 +3657,9 @@
     <string name="uiFontRobotoHint">기존과 같이</string>
     <string name="uiFontSystem">시스템</string>
     <string name="uiFontSystemHint">기기 글꼴(다른 앱과 같음)</string>
+    <string name="uiFontCustom">내 글꼴</string>
+    <string name="uiFontCustomHint">TTF 또는 OTF 파일</string>
+    <string name="uiFontFileBad">글꼴 파일이 아닙니다. TTF 또는 OTF 파일을 선택하세요</string>
     <string name="uiFontDyslexiaNote">난독증용 글꼴이 켜져 있습니다(접근성). 이 선택보다 우선합니다.</string>
     <string name="loginOrChoose">또는 메일 선택</string>
     <string name="folderToOgna">폴더를 Ogneliss 보관함으로</string>

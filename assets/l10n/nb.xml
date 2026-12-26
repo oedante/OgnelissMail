@@ -3682,6 +3682,9 @@
     <string name="uiFontRobotoHint">Som før</string>
     <string name="uiFontSystem">System</string>
     <string name="uiFontSystemHint">Enhetens skrifttype, som i andre apper</string>
+    <string name="uiFontCustom">Egen skrifttype</string>
+    <string name="uiFontCustomHint">TTF- eller OTF-fil</string>
+    <string name="uiFontFileBad">Filen er ikke en skrifttype: velg TTF eller OTF</string>
     <string name="uiFontDyslexiaNote">Skrifttypen for dysleksi er på (Tilgjengelighet) og går foran dette valget.</string>
     <string name="loginOrChoose">eller velg e-posttjeneste</string>
     <string name="folderToOgna">Mappe til Ogneliss-arkivet</string>

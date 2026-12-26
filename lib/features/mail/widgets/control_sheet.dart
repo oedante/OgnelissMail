@@ -17,6 +17,7 @@ import '../../../data/providers/database_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/own_addresses.dart';
 import '../../../services/mail/control_service.dart';
+import '../../../services/mail/flag_due.dart';
 import '../../../widgets/ui/action_sheet.dart';
 import '../providers/mail_providers.dart';
 
@@ -45,6 +46,13 @@ String controlDeadlineLabel(DateTime d, AppLocalizations l10n) {
   if (diff == 1) return l10n.tr('tomorrow').toLowerCase();
   if (diff > 1 && diff < 7) return DateFormat('EEE, d MMM', l10n.localeCode).format(d);
   return DateFormat('d MMM', l10n.localeCode).format(d);
+}
+
+/// Срок флажка: «срок завтра», со своим временем — «срок завтра, 15:30».
+String flagUntilLabel(DateTime due, AppLocalizations l10n) {
+  final at = due.toLocal();
+  final time = FlagDues.hasTime(due) ? ', ${DateFormat.Hm(l10n.localeCode).format(at)}' : '';
+  return l10n.tr('controlUntil').replaceAll('{when}', controlDeadlineLabel(at, l10n) + time);
 }
 
 Future<ControlChoice?> showControlSheet(BuildContext context, WidgetRef ref, EmailModel email) async {

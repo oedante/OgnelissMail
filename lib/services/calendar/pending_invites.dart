@@ -48,7 +48,7 @@ Future<List<Email>> loadPendingInvites(AppDatabase db, List<String> ids, {DateTi
   final out = <({Email mail, DateTime sort})>[];
   for (final m in rows) {
     final meet = EmailMeeting.parse(m.meetingJson);
-    if (meet == null || !meet.isRequest || meet.responseKind != 0) continue;
+    if (meet == null || !meet.isRequest || meet.responseKind != 0 || meet.answered) continue;
     final when = meet.end ?? meet.start;
     if (when != null && when.isBefore(at)) continue;
     out.add((mail: m, sort: meet.start ?? m.receivedAt));

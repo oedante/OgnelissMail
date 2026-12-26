@@ -145,6 +145,30 @@ void main() {
     await initializeDateFormatting('ru');
   });
 
+  // Проверка экранов 26.12.2026: на узком экране с крупным системным шрифтом
+  // крайняя кнопка под письмом уходила за край панели, а подписи рвались
+  // посреди слова («Пересл / ать»).
+  testWidgets('узкий экран, шрифт ×1.6: кнопки под письмом помещаются, слова целы', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_db))!;
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MediaQuery(
+      data: const MediaQueryData(size: Size(320, 640), textScaler: TextScaler.linear(1.6)),
+      child: _app(db, prefs, const MailDetailScreen(emailId: 'INBOX:42', accountId: 'a1')),
+    ));
+    await _settle(tester);
+    expect(tester.takeException(), isNull, reason: 'панель не шире экрана');
+    final more = tester.getRect(find.byIcon(AppIcons.more_horiz).last);
+    expect(more.right, lessThanOrEqualTo(320));
+    // Одно слово — одна строка: высота подписи меньше двух строк.
+    final label = tester.renderObject<RenderBox>(find.text('Переслать').last);
+    expect(label.size.height, lessThan(10 * 1.6 * 2));
+    await _done(tester, db);
+  });
+
   testWidgets('письмо из базы: шапка, текст, вложение, кнопки ответа', (tester) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.75;

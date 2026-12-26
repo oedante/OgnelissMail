@@ -852,8 +852,16 @@ $mailboxes
 </m:UpdateItem>''';
   }
 
-  static String buildUpdateItemFlag(String itemId, bool isFlagged, {String? changeKey}) {
+  /// [start] и [due] — дни; сервер принимает их только вместе. Полночь дня
+  /// в UTC — «плавающая» дата, как в ActiveSync.
+  static String buildUpdateItemFlag(String itemId, bool isFlagged,
+      {String? changeKey, DateTime? start, DateTime? due}) {
     final flagStatus = isFlagged ? 'Flagged' : 'NotFlagged';
+    String day(DateTime d) => '${DateTime.utc(d.year, d.month, d.day).toIso8601String().split('.').first}Z';
+    final dates = !isFlagged || start == null || due == null
+        ? ''
+        : '\n              <t:StartDate>${day(start)}</t:StartDate>'
+            '\n              <t:DueDate>${day(due)}</t:DueDate>';
     return '''<m:UpdateItem MessageDisposition="SaveOnly" ConflictResolution="AlwaysOverwrite">
   <m:ItemChanges>
     <t:ItemChange>
@@ -863,7 +871,7 @@ $mailboxes
           <t:FieldURI FieldURI="item:Flag"/>
           <t:Message>
             <t:Flag>
-              <t:FlagStatus>$flagStatus</t:FlagStatus>
+              <t:FlagStatus>$flagStatus</t:FlagStatus>$dates
             </t:Flag>
           </t:Message>
         </t:SetItemField>

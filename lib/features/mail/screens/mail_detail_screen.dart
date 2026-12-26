@@ -17,7 +17,7 @@ import '../../../widgets/ui/section_band.dart';
 import '../../../widgets/common/adaptive_layout.dart' show Breakpoints;
 import '../../../widgets/common/hide_on_scroll.dart';
 import '../../../widgets/common/quick_long_press.dart';
-import '../../../widgets/common/peek_card.dart' show AppMenuEntry, PeekAction;
+import '../../../widgets/common/peek_card.dart' show AppMenuEntry, PeekAction, PeekLabel;
 import '../message_window.dart';
 import '../../assignments/assign_sheet.dart' show showAssignSheet;
 import '../../assignments/assignment_widgets.dart';
@@ -582,7 +582,12 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         final toChanged = toJson != null && toJson != cachedRow?.toRecipients;
         final ccChanged = ccJson != null && ccJson != cachedRow?.ccJson;
         final rtChanged = rtJson != null && rtJson != cachedRow?.replyToEmail;
-        if (bodyChanged || attChanged || authChanged || sensChanged || luChanged || toChanged || ccChanged || rtChanged) {
+        // Приглашение, сохранённое без данных встречи (до 26.12.2026), —
+        // кнопки ответа появятся сразу.
+        final meetJson = EmailMeeting.merge(email.meetingJson, cachedRow?.meetingJson);
+        final meetChanged = meetJson != cachedRow?.meetingJson;
+        if (meetChanged ||
+            bodyChanged || attChanged || authChanged || sensChanged || luChanged || toChanged || ccChanged || rtChanged) {
           await (db.update(db.emails)
                 ..where((e) => e.id.equals(widget.emailId) & e.accountId.equals(widget.accountId)))
               .write(EmailsCompanion(
@@ -595,6 +600,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
                 toRecipients: toJson != null && toJson != cachedRow?.toRecipients ? Value(toJson) : const Value.absent(),
                 ccJson: ccChanged ? Value(ccJson) : const Value.absent(),
                 replyToEmail: rtChanged ? Value(rtJson) : const Value.absent(),
+                meetingJson: meetChanged ? Value(meetJson) : const Value.absent(),
               ));
           cache.forgetRow(widget.accountId, widget.emailId);
         }
@@ -613,7 +619,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         // Authentication-Results, гриф в MIME и рассылка (EWS даёт заголовки
         // только при открытии письма) записаны выше одной записью; на уже
         // показанное письмо — только если что-то изменилось.
-        if (sameBody && _email != null && (sensChanged || luChanged || authChanged || attChanged)) {
+        if (sameBody && _email != null && (sensChanged || luChanged || authChanged || attChanged || meetChanged)) {
           final sens = email.sensitivity;
           final lu = email.listUnsubscribe;
           final ar = email.authResults;
@@ -627,6 +633,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
               listUnsubscribe: luChanged ? lu : null,
               authResults: authChanged ? ar : null,
               attachments: attChanged ? atts : null,
+              meetingJson: meetChanged ? meetJson : null,
             );
             if (attChanged) {
               for (final att in atts) {
@@ -2416,6 +2423,19 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           expanded: (_) => _controlBanner(email, theme, l10n),
         ),
 
+      // ── Свой срок флажка (26.12.2026): «срок завтра, 15:30», нажатие —
+      // выбор срока. Быстрый флажок («Сегодня») и давно прошедший день —
+      // без чипа: он был бы у каждого письма с флажком ──
+      if (email.isFlagged && email.controlState == ControlState.none && FlagDues.worthShowing(email.followUpAt))
+        MailNotice(
+          id: 'flagDue',
+          icon: AppIcons.flag,
+          iconColor: FlagDues.overdue(email.followUpAt!) ? AppColors.errorText(context) : theme.colorScheme.primary,
+          label: flagUntilLabel(email.followUpAt!, l10n),
+          detail: '${l10n.tr('flagDueTitle')}: ${FlagDues.label(email.followUpAt!, l10n)}',
+          onTap: () => unawaited(_pickFlagDue(email, l10n)),
+        ),
+
       // ── «Позже: завтра, 09:00» (письмо открыто из списка «Позже») ──
       if (email.laterState == LaterState.waiting)
         MailNotice(
@@ -3056,6 +3076,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             heightFactor: 1,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
+              crossAxisAlignment: _barAlign,
               children: _barButtons(email, settings, l10n, order: order, draft: draft),
             ),
           ),
@@ -3112,6 +3133,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
               padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.s),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
+                crossAxisAlignment: _barAlign,
                 children: _barButtons(email, settings, l10n, order: order, draft: draft),
               ),
             ),
@@ -3141,6 +3163,10 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             ),
     );
   }
+
+  /// Значки ряда — на одной высоте, даже если у соседней кнопки подпись в две
+  /// строки; кнопки отправки быстрого ответа (без подписей) — по середине.
+  CrossAxisAlignment get _barAlign => _quickReply.hasText ? CrossAxisAlignment.center : CrossAxisAlignment.start;
 
   /// Кнопки под письмом в порядке из настройки (1.7.3; по умолчанию с 2.6.9 —
   /// стандартно: «Ответить» слева). Черновику — «Изменить» рядом с
@@ -3272,6 +3298,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     _deleteEmail(email, l10n);
   }
 
+  /// Кнопка ряда под письмом — ребёнок Row ([Flexible]).
   /// [onTap] = null — кнопка неактивна (подсказка объясняет почему).
   /// [haptic] = false — отклик уже в [onTap] (действие «Ещё», [_peekAction]).
   Widget _bottomAction(IconData icon, String tooltip, VoidCallback? onTap,
@@ -3297,7 +3324,9 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           fontSize: 10,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         );
-    Widget label() {
+    var width = 48.0;
+    var labeled = button as Widget;
+    if (!_denseBar) {
       final tp = TextPainter(
         text: TextSpan(text: tooltip, style: style),
         textDirection: Directionality.of(context),
@@ -3305,31 +3334,40 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         maxLines: 1,
       )..layout();
       final oneLine = tp.width <= labelWidth / 0.8;
+      width = tp.width.clamp(width, labelWidth);
       tp.dispose();
-      if (oneLine) {
-        return FittedBox(fit: BoxFit.scaleDown, child: Text(tooltip, maxLines: 1, style: style));
-      }
-      return Text(tooltip,
-          maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: style?.copyWith(height: 1.1));
+      labeled = Column(mainAxisSize: MainAxisSize.min, children: [
+        button,
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: labelWidth),
+          // Крупный системный шрифт: слово мельче, а не с переносом посреди
+          // («Пересл / ать», проверка экранов 26.12.2026).
+          child: oneLine
+              ? FittedBox(fit: BoxFit.scaleDown, child: Text(tooltip, maxLines: 1, style: style))
+              : PeekLabel(tooltip, style: style?.copyWith(height: 1.1)),
+        ),
+      ]);
     }
-    final labeled = _denseBar ? button : Column(mainAxisSize: MainAxisSize.min, children: [
-      button,
-      ConstrainedBox(constraints: const BoxConstraints(maxWidth: labelWidth), child: label()),
-    ]);
-    return Semantics(
-      label: tooltip,
-      button: true,
-      excludeSemantics: true,
-      child: onLongPress == null
-          ? labeled
-          : GestureDetector(
-              onLongPress: () {
-                HapticFeedback.mediumImpact();
-                onLongPress();
-              },
-              onSecondaryTapUp: secondaryAsHold(onLongPress),
-              child: labeled,
-            ),
+    // Место в ряду — по ширине подписи. Помещаются все — ничего не меняется;
+    // не помещаются (узкий экран, крупный шрифт, шесть длинных своих кнопок)
+    // — каждая чуть уже, а не крайняя за краем панели.
+    return Flexible(
+      flex: (width * 10).round(),
+      child: Semantics(
+        label: tooltip,
+        button: true,
+        excludeSemantics: true,
+        child: onLongPress == null
+            ? labeled
+            : GestureDetector(
+                onLongPress: () {
+                  HapticFeedback.mediumImpact();
+                  onLongPress();
+                },
+                onSecondaryTapUp: secondaryAsHold(onLongPress),
+                child: labeled,
+              ),
+      ),
     );
   }
 
@@ -3801,13 +3839,13 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   /// Поставленный — со сроком «Сегодня», как быстрый флажок Outlook (2.7.2).
   void _toggleFlag(EmailModel email) => _setFlag(email, !email.isFlagged, FlagDue.today);
 
-  void _setFlag(EmailModel email, bool flagged, FlagDue due) {
+  void _setFlag(EmailModel email, bool flagged, FlagDue due, {DateTime? at}) {
     final acc = ref.read(accountsProvider).where((a) => a.id == email.accountId).firstOrNull;
     if (acc == null) return;
     HapticFeedback.selectionClick();
-    unawaited(ref.read(emailActionsProvider).setFlag(acc, email.id, email.folderId, flagged, due: due));
+    unawaited(ref.read(emailActionsProvider).setFlag(acc, email.id, email.folderId, flagged, due: due, at: at));
     ref.read(emailsProvider.notifier).applyLocalFlags(email.id, isFlagged: flagged);
-    final dueAt = flagged ? FlagDues.atFor(due) : null;
+    final dueAt = flagged ? at ?? FlagDues.atFor(due) : null;
     // У письма «На контроле» срок — его, флажок срок не меняет.
     final keepDue = email.controlState != ControlState.none;
     safeSetState(() => _email = keepDue
@@ -3820,7 +3858,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   Future<void> _pickFlagDue(EmailModel email, AppLocalizations l10n) async {
     final picked = await pickFlagDue(context, email);
     if (!mounted || picked == null) return;
-    _setFlag(_email ?? email, picked.flagged, picked.due);
+    _setFlag(_email ?? email, picked.flagged, picked.due, at: picked.at);
   }
 
   /// Кнопка «Ещё» письма (1.8.8) — круглая, как в карточке по удержанию.

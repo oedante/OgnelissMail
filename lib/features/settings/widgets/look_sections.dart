@@ -5,15 +5,21 @@
 // панель телефона — «Текст и экран»; начальный экран — «Список писем»;
 // тема и фон виджетов — «Виджеты».
 
+import 'dart:async' show unawaited;
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/logging/app_logger.dart';
+import '../../../core/platform/file_pick.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_theme.dart' show AppColors;
 import '../../../core/theme/tokens.dart';
+import '../../../core/theme/ui_font_loader.dart';
 import '../../../core/theme/ui_fonts.dart';
+import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
@@ -50,6 +56,75 @@ class WarmPageSection extends ConsumerWidget {
   }
 }
 
+/// «Свой шрифт»: файл TTF или OTF с устройства (26.12.2026, просьба на
+/// форуме). Нажатие — выбрать файл; файл уже есть — включить его, другой —
+/// кнопкой справа.
+class _CustomFontTile extends ConsumerStatefulWidget {
+  const _CustomFontTile();
+
+  @override
+  ConsumerState<_CustomFontTile> createState() => _CustomFontTileState();
+}
+
+class _CustomFontTileState extends ConsumerState<_CustomFontTile> {
+  bool _bad = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Файл выбран раньше, но включён другой шрифт — образец своим шрифтом.
+    unawaited(UiFontLoader.loadCustom(ref.read(sharedPrefsProvider)));
+  }
+
+  Future<void> _pick() async {
+    final f = await FilePick.file();
+    if (f == null || !mounted) return;
+    final notifier = ref.read(settingsProvider.notifier);
+    var ok = false;
+    try {
+      ok = f.size <= UiFontLoader.maxBytes &&
+          await UiFontLoader.setCustom(ref.read(sharedPrefsProvider), f.name, await f.readBytes());
+    } catch (e) {
+      AppLogger.info('Свой шрифт: $e');
+    }
+    if (ok) await notifier.setUiFont(UiFonts.customId);
+    if (mounted) setState(() => _bad = !ok);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(uiFontRevisionProvider);
+    final l10n = AppLocalizations.of(context);
+    final uiFont = ref.watch(settingsProvider.select((s) => s.uiFont));
+    final family = UiFontLoader.customFamily;
+    final name = UiFontLoader.customName;
+    final style = TextStyle(fontFamily: family);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      AppRadioTile<String>(
+        title: Text(l10n.tr('uiFontCustom'), style: style),
+        subtitle: Text(family == null ? l10n.tr('uiFontCustomHint') : '$name · ${UiFonts.sample}', style: style),
+        secondary: family == null
+            ? null
+            : IconButton(
+                icon: const Icon(AppIcons.folder_open),
+                tooltip: l10n.tr('uiFontCustomHint'),
+                onPressed: _pick,
+              ),
+        value: UiFonts.customId,
+        groupValue: UiFonts.resolve(uiFont, Theme.of(context).platform).id,
+        onChanged: (_) =>
+            family == null ? _pick() : ref.read(settingsProvider.notifier).setUiFont(UiFonts.customId),
+      ),
+      if (_bad)
+        Padding(
+          padding: const EdgeInsets.only(left: Space.m, right: Space.m, bottom: Space.s),
+          child: Text(l10n.tr('uiFontFileBad'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.errorText(context))),
+        ),
+    ]);
+  }
+}
+
 /// Шрифт, размер шрифта, масштаб интерфейса.
 class TextLookSections extends ConsumerWidget {
   const TextLookSections({super.key});
@@ -59,27 +134,31 @@ class TextLookSections extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
+    ref.watch(uiFontRevisionProvider);
+    final platform = Theme.of(context).platform;
+    String? family(UiFont f) => UiFonts.familyFor(f.id, platform);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // ── Шрифт интерфейса (1.8.8; с 1.10.2 — шрифты платформы) ──
       // Каждый вариант подписан своим шрифтом — видно, как он выглядит;
       // образец — латиница, кириллица и греческий.
       SettingsSectionTitle(l10n.tr('uiFontTitle')),
       SettingsGroup(children: [
-        for (final f in UiFonts.forPlatform(Theme.of(context).platform))
+        for (final f in UiFonts.forPlatform(platform))
           AppRadioTile<String>(
-            title: Text(f.label ?? l10n.tr('uiFontSystem'), style: TextStyle(fontFamily: f.family)),
+            title: Text(f.label ?? l10n.tr('uiFontSystem'), style: TextStyle(fontFamily: family(f))),
             subtitle: Text(
               switch (f.id) {
                 'system' => '${l10n.tr('uiFontSystemHint')} · ${UiFonts.sample}',
                 'roboto' => '${l10n.tr('uiFontRobotoHint')} · ${UiFonts.sample}',
                 _ => UiFonts.sample,
               },
-              style: TextStyle(fontFamily: f.family),
+              style: TextStyle(fontFamily: family(f)),
             ),
             value: f.id,
-            groupValue: UiFonts.resolve(settings.uiFont, Theme.of(context).platform).id,
+            groupValue: UiFonts.resolve(settings.uiFont, platform).id,
             onChanged: (v) => notifier.setUiFont(v ?? 'roboto'),
           ),
+        const _CustomFontTile(),
         if (settings.dyslexiaFont)
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.s),

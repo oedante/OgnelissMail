@@ -203,7 +203,7 @@ class AppTheme {
   /// main.dart ставит его до сборки тем. null — шрифт системы.
   static String? fontFamily = robotoFamily;
 
-  static String? familyFor(String uiFont) => UiFonts.resolve(uiFont, defaultTargetPlatform).family;
+  static String? familyFor(String uiFont) => UiFonts.familyFor(uiFont, defaultTargetPlatform);
 
   /// Переходы между экранами — без анимации (замечание 07.10.2026: переходы
   /// были рваными и не к месту). Прежние: Android — предиктивный «назад»,

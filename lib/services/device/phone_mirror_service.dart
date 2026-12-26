@@ -20,6 +20,13 @@
 // Выключение переключателя или удаление ящика удаляет его данные из
 // телефона. Нативная часть — PhoneMirrorPlugin (Kotlin/Swift).
 //
+// Кто уже есть в телефоне (26.12.2026, отзыв на форуме: «в телефонной книге
+// около тысячи лишних контактов»): контакт ящика, все номера которого — а если
+// номеров нет, все адреса — уже записаны в телефоне не нами, второй раз не
+// пишется ([alreadyInPhone]). Однажды записанный остаётся ([_kWritten]):
+// другое приложение могло скопировать его себе, и он то исчезал бы, то
+// появлялся.
+//
 // Обновление — после синхронизации ящика (не чаще раза в 10 минут) и сразу
 // при включении. Неизменённые записи не переписываются (хэш полей).
 // Только при запущенном приложении: в фоновой задаче канала нет — пропуск.
@@ -28,7 +35,7 @@ import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -58,6 +65,8 @@ class PhoneMirrorService {
   // Google) остаётся включённым.
   static String _kContacts(String id) => 'mirror_contacts_$id';
   static String _kCalendar(String id) => 'mirror_calendar_$id';
+  /// Какие контакты ящика записаны в телефон (id).
+  static String _kWritten(String id) => 'mirror_written_$id';
   static const kContactsAll = 'mirror_contacts_all';
   static const kCalendarAll = 'mirror_calendar_all';
 
@@ -115,6 +124,7 @@ class PhoneMirrorService {
       return;
     }
     for (final a in before) {
+      await _ref.read(sharedPrefsProvider).remove(_kWritten(a.id));
       await _invoke('remove', {'account': a.email, 'contacts': true, 'removeAccount': !calendarOn(a.id)});
     }
   }
@@ -137,6 +147,7 @@ class PhoneMirrorService {
     final prefs = _ref.read(sharedPrefsProvider);
     await prefs.remove(_kContacts(a.id));
     await prefs.remove(_kCalendar(a.id));
+    await prefs.remove(_kWritten(a.id));
     if (!isAvailable) return;
     await _invoke('remove', {'account': a.email, 'removeAccount': true});
   }
@@ -168,9 +179,24 @@ class PhoneMirrorService {
     // Нет разрешения — пропуск без записи в журнал при каждой проверке:
     // спросит «Разрешения» (первая настройка, «Разрешить всё»).
     if (contactsOn(a.id) && await Permission.contacts.isGranted) {
-      final items = await _contacts(db, a.id);
+      final all = await _contacts(db, a.id);
+      final prefs = _ref.read(sharedPrefsProvider);
+      final own = await _invoke('ownContactKeys', const {});
+      // Не прочитались — записываем все, как раньше, и решаем в другой раз.
+      final items = own is! Map
+          ? all
+          : toWrite(all,
+              written: {...?prefs.getStringList(_kWritten(a.id))},
+              phones: _strings(own['phones']),
+              emails: _strings(own['emails']));
       final n = await _invoke('syncContacts', {'account': a.email, 'groupName': label, 'contacts': items});
       ok = ok && n != null;
+      if (n != null && own is Map) {
+        await prefs.setStringList(_kWritten(a.id), [for (final m in items) '${m['id']}']);
+        if (items.length < all.length) {
+          AppLogger.debug('В телефоне уже есть контактов ящика: ${all.length - items.length} — не дублируются');
+        }
+      }
       if (n is int && n > 0) AppLogger.info('В телефоне: контактов записано $n (${a.email})');
     }
     if (calendarOn(a.id) && await Permission.calendarFullAccess.isGranted) {
@@ -185,6 +211,37 @@ class PhoneMirrorService {
       if (n is int && n > 0) AppLogger.info('В телефоне: встреч записано $n (${a.email})');
     }
     return ok;
+  }
+
+  static List<String> _strings(Object? v) => v is List ? v.whereType<String>().toList() : const [];
+
+  /// Контакты [all], которые нужно записать: уже записанные раньше
+  /// ([written]) и те, кого в телефоне ещё нет ([phones], [emails] — что
+  /// записано в телефоне не нами).
+  @visibleForTesting
+  static List<Map<String, Object?>> toWrite(List<Map<String, Object?>> all,
+      {required Set<String> written, required Iterable<String> phones, required Iterable<String> emails}) {
+    final p = {for (final x in phones) ?phoneKey(x)};
+    final e = {for (final x in emails) x.trim().toLowerCase()};
+    return [for (final m in all) if (written.contains(m['id']) || !alreadyInPhone(m, p, e)) m];
+  }
+
+  /// Все номера контакта (нет номеров — все адреса) уже есть в телефоне.
+  static bool alreadyInPhone(Map<String, Object?> m, Set<String> phones, Set<String> emails) {
+    final nums = [for (final k in const ['phoneMobile', 'phoneWork']) ?phoneKey(m[k] as String?)];
+    if (nums.isNotEmpty) return nums.every(phones.contains);
+    final mails = [
+      for (final x in _strings(m['emails']))
+        if (x.trim().isNotEmpty) x.trim().toLowerCase(),
+    ];
+    return mails.isNotEmpty && mails.every(emails.contains);
+  }
+
+  /// Номер для сравнения: +7 912…, 8 (912)… и 912… — один и тот же.
+  static String? phoneKey(String? v) {
+    final d = (v ?? '').replaceAll(RegExp(r'\D'), '');
+    if (d.isEmpty) return null;
+    return d.length > 10 ? d.substring(d.length - 10) : d;
   }
 
   Future<Object?> _invoke(String method, Map<String, Object?> args) async {

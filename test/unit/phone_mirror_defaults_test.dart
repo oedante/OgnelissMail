@@ -95,4 +95,39 @@ void main() {
     expect(m.calendarOn('work'), isFalse);
     expect(m.contactsOn('work'), isTrue, reason: 'контакты — свой выключатель');
   });
+
+  group('кто уже есть в телефоне — второй раз не пишется (26.12.2026)', () {
+    Map<String, Object?> c(String id, {String? mobile, String? work, List<String> mails = const []}) =>
+        {'id': id, 'phoneMobile': mobile, 'phoneWork': work, 'emails': mails};
+    List<Object?> ids(List<Map<String, Object?>> all,
+            {Set<String> written = const {}, List<String> phones = const [], List<String> emails = const []}) =>
+        [for (final m in PhoneMirrorService.toWrite(all, written: written, phones: phones, emails: emails)) m['id']];
+
+    test('номер в любой записи: +7, 8, скобки и дефисы', () {
+      final all = [c('a', mobile: '+7 912 000-11-22'), c('b', mobile: '+7 912 000-11-33')];
+      expect(ids(all, phones: ['8 (912) 000-11-22']), ['b']);
+    });
+
+    test('есть новый рабочий номер — пишется: определитель должен его знать', () {
+      final all = [c('a', mobile: '+79120001122', work: '+73490000000', mails: ['a@example.com'])];
+      expect(ids(all, phones: ['+79120001122'], emails: ['a@example.com']), ['a']);
+      expect(ids(all, phones: ['+79120001122', '83490000000']), isEmpty);
+    });
+
+    test('без номеров — по адресу, без учёта регистра', () {
+      final all = [c('a', mails: ['Ivan@Example.com']), c('b', mails: ['new@example.com'])];
+      expect(ids(all, emails: ['ivan@example.com']), ['b']);
+    });
+
+    test('записанный раньше остаётся, даже если его скопировало другое приложение', () {
+      final all = [c('a', mobile: '+79120001122')];
+      expect(ids(all, written: {'a'}, phones: ['+79120001122']), ['a']);
+    });
+
+    test('короткие номера сравниваются целиком', () {
+      final all = [c('a', work: '1122')];
+      expect(ids(all, phones: ['+79120001122']), ['a']);
+      expect(ids(all, phones: ['11-22']), isEmpty);
+    });
+  });
 }

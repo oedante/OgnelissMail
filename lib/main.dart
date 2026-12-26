@@ -24,6 +24,7 @@ import 'dart:io';
 import 'core/theme/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'core/theme/tokens.dart';
+import 'core/theme/ui_font_loader.dart';
 import 'core/platform/app_shortcuts.dart';
 import 'services/home_widget_service.dart';
 import 'services/calendar/quick_create_service.dart';
@@ -583,6 +584,9 @@ Future<void> main() async {
     HomeWidgetService.onMailAction = () => globalContainer.read(widgetMailActionsProvider).drain();
     unawaited(Future<void>.delayed(const Duration(seconds: 3), () => globalContainer.read(widgetMailActionsProvider).drain()));
 
+    // Шрифт телефона или свой (26.12.2026) — до первого кадра.
+    await UiFontLoader.prepare(sharedPrefs, globalContainer.read(settingsProvider).uiFont);
+
     // Цвет значков системных панелей задаётся по теме в MailApp.builder
     // (раньше всегда тёмные — в тёмной теме их не было видно).
 
@@ -703,6 +707,7 @@ Future<void> _runComposeWindow(ComposeWindowArgs args,
     try {
       await globalContainer.read(attachmentCacheProvider).init();
     } catch (_) {}
+    await UiFontLoader.prepare(prefs, globalContainer.read(settingsProvider).uiFont);
     await ComposeWindowFrame.setup(title: composeWindowTitle(l10n, args.query), windowId: windowId);
     await ComposeWindowFrame.listenFocus();
     runApp(UncontrolledProviderScope(
@@ -757,6 +762,7 @@ class MailApp extends ConsumerWidget {
     uiAnimations = settings.uiAnimations && !settings.reduceMotion && !systemNoAnimations;
     mailPageWarm = settings.warmPage || settings.reading;
     // Шрифт интерфейса (1.8.8): его читают все темы ниже.
+    ref.watch(uiFontRevisionProvider);
     AppTheme.fontFamily = AppTheme.familyFor(settings.uiFont);
     // «Оформление» (1.9.x, просьба владельца 31.10.2026): цветовая тема,
     // акцент, оттенок ленты, скругление, плотность, анимация открытия

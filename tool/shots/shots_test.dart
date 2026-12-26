@@ -7,6 +7,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'dart:ui' as ui;
 
@@ -26,7 +27,9 @@ import 'package:ogneliss/core/theme/app_icons.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
 import 'package:ogneliss/core/theme/appearance.dart';
 import 'package:ogneliss/core/theme/tokens.dart';
+import 'package:ogneliss/core/theme/ui_font_loader.dart';
 import 'package:ogneliss/data/database/app_database.dart';
+import 'package:ogneliss/data/models/account_model.dart' show AccountType;
 import 'package:ogneliss/data/models/email_model.dart';
 import 'package:ogneliss/data/models/contact_model.dart' show ContactSource;
 import 'package:ogneliss/data/models/folder_model.dart';
@@ -59,6 +62,7 @@ import 'package:ogneliss/features/mail/screens/conversation_screen.dart';
 import 'package:ogneliss/features/mail/screens/mail_detail_screen.dart';
 import 'package:ogneliss/features/mail/screens/mail_list_screen.dart';
 import 'package:ogneliss/features/mail/widgets/email_list_tile.dart';
+import 'package:ogneliss/features/mail/widgets/flag_due_sheet.dart' show pickFlagDue;
 import 'package:ogneliss/features/mail/widgets/mail_drawer.dart';
 import 'package:ogneliss/features/settings/screens/settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/account_screen.dart';
@@ -245,6 +249,60 @@ Future<void> _inbox(AppDatabase db) async {
   }
 }
 
+/// Своя дата флажка для снимков: послезавтра, 15:30.
+DateTime _flagAt() {
+  final n = DateTime.now();
+  return DateTime(n.year, n.month, n.day + 2, 15, 30);
+}
+
+/// Ящик Exchange (EWS) для снимков 4.60: приглашение на встречу, письмо с
+/// флажком на своё время и обычные письма.
+Future<AppDatabase> _ewsDb() async {
+  final db = await _db();
+  await (db.update(db.accounts)..where((a) => a.id.equals('a1')))
+      .write(AccountsCompanion(type: Value(AccountType.exchange.index)));
+  await _inbox(db);
+  final now = DateTime.now();
+  final start = DateTime(now.year, now.month, now.day + 1, 11);
+  await db.into(db.emails).insert(EmailsCompanion.insert(
+        id: 'inv',
+        accountId: 'a1',
+        folderId: 'inbox',
+        fromEmail: 'v.belova@corp.example',
+        fromName: const Value('Вера Белова'),
+        toRecipients: '[{"email":"i.petrov@corp.example","displayName":"Иван Петров"}]',
+        subject: 'Планёрка отдела',
+        bodyPlain: const Value('Коллеги, обсудим план на январь.'),
+        bodyPreview: const Value('Коллеги, обсудим план на январь.'),
+        receivedAt: now.subtract(const Duration(minutes: 20)),
+        meetingJson: Value(jsonEncode({
+          'class': 'IPM.Schedule.Meeting.Request',
+          'start': start.toUtc().toIso8601String(),
+          'end': start.add(const Duration(hours: 1)).toUtc().toIso8601String(),
+          'location': 'Переговорная 4',
+          'organizer': 'v.belova@corp.example',
+          'responseRequested': true,
+          'uid': 'UID-1',
+        })),
+      ));
+  await db.into(db.emails).insert(EmailsCompanion.insert(
+        id: 'fl',
+        accountId: 'a1',
+        folderId: 'inbox',
+        fromEmail: 'b.orlov@corp.example',
+        fromName: const Value('Борис Орлов'),
+        toRecipients: '[{"email":"i.petrov@corp.example","displayName":"Иван Петров"}]',
+        subject: 'Протокол совещания',
+        bodyPlain: const Value('Иван, проверьте, пожалуйста, протокол.'),
+        bodyPreview: const Value('Иван, проверьте, пожалуйста, протокол.'),
+        receivedAt: now.subtract(const Duration(minutes: 45)),
+        isRead: const Value(true),
+        isFlagged: const Value(true),
+        followUpAt: Value(_flagAt()),
+      ));
+  return db;
+}
+
 /// Поручения для снимков: свои и полученные, с разными сроками и статусами.
 Future<void> _demoAssignments(AppDatabase db) async {
   final now = DateTime.now();
@@ -317,6 +375,7 @@ Future<void> _shellShot(
         GoRoute(path: '/assignments', builder: (_, _) => const AssignmentsScreen()),
       ],
     ),
+    GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
   ]);
   await tester.pumpWidget(ProviderScope(
     overrides: [
@@ -1163,7 +1222,8 @@ void main() {
       await peek(t);
       await t.tap(find.text('Ещё'));
       await _settle(t);
-      expect(find.text('Письма отправителя'), findsOneWidget);
+      // «От кого» — кнопкой карточки; в «Ещё» без повторов (4.25).
+      expect(find.text('Письма отправителя'), findsNothing);
     });
     await _shot(tester, 'peek_from_search', const MailListScreen(),
         theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs, textScale: 1.0, before: (t) async {
@@ -1836,6 +1896,108 @@ void main() {
       await tester.runAsync(db.close);
     });
   }
+
+  // Предложения с форума (26.12.2026, HANDOFF 4.60): приглашение ящика
+  // Exchange, флажок со своей датой и временем, перо над строкой, поиск
+  // настроек, шрифт из файла.
+  // Запуск: flutter test tool/shots --plain-name «форум» --update-goldens
+  for (final t in const ['light', 'dark']) {
+    testWidgets('форум: приглашение — $t', (tester) async {
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1'});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(_ewsDb))!;
+      await _shot(tester, 'forum_invite_$t', const MailDetailScreen(emailId: 'inv', accountId: 'a1'),
+          theme: _themes[t]!(), db: db, prefs: prefs);
+      await tester.runAsync(db.close);
+    });
+    testWidgets('форум: флажок — $t', (tester) async {
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1'});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(_ewsDb))!;
+      final mail = EmailModel(
+        id: 'fl',
+        accountId: 'a1',
+        folderId: 'inbox',
+        from: const EmailAddress(email: 'v.belova@corp.example', displayName: 'Вера Белова'),
+        to: const [EmailAddress(email: 'i.petrov@corp.example', displayName: 'Иван Петров')],
+        subject: 'Протокол совещания',
+        receivedAt: DateTime.now(),
+        isFlagged: true,
+        followUpAt: _flagAt(),
+      );
+      await _shot(tester, 'forum_flag_sheet_$t', const _MailRows(), theme: _themes[t]!(), db: db, prefs: prefs,
+          before: (tt) async => unawaited(pickFlagDue(tt.element(find.byType(ListView)), mail)));
+      await _shot(tester, 'forum_flag_pick_$t', const _MailRows(), theme: _themes[t]!(), db: db, prefs: prefs,
+          before: (tt) async {
+        unawaited(pickFlagDue(tt.element(find.byType(ListView)), mail));
+        await _settle(tt);
+        await tt.tap(find.byIcon(AppIcons.edit_calendar));
+      });
+      await tester.runAsync(db.close);
+    });
+    testWidgets('форум: лента — $t', (tester) async {
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1'});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(_ewsDb))!;
+      await _shellShot(tester, 'forum_list_$t', '/mail', db: db, prefs: prefs, theme: _themes[t]!());
+      await tester.runAsync(db.close);
+    });
+  }
+  testWidgets('форум: письмо с флажком', (tester) async {
+    SharedPreferences.setMockInitialValues({'s_active_account': 'a1'});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_ewsDb))!;
+    await _shot(tester, 'forum_flag_letter', const MailDetailScreen(emailId: 'fl', accountId: 'a1'),
+        theme: _themes['light']!(), db: db, prefs: prefs);
+    await tester.runAsync(db.close);
+  });
+  for (final (name, kind) in const [('mouse', PointerDeviceKind.mouse), ('pen', PointerDeviceKind.stylus)]) {
+    testWidgets('форум: над строкой $name', (tester) async {
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(_ewsDb))!;
+      await _shellShot(tester, 'forum_hover_$name', '/mail', db: db, prefs: prefs, before: (t) async {
+        final g = await t.createGesture(kind: kind);
+        await g.addPointer(location: Offset.zero);
+        await g.moveTo(t.getCenter(find.text('Протокол совещания')));
+        addTearDown(g.removePointer);
+      });
+      await tester.runAsync(db.close);
+    });
+  }
+  for (final (name, query) in const [('contacts', 'контакты на'), ('font', 'шрифт')]) {
+    testWidgets('форум: поиск настроек — $name', (tester) async {
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1'});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(_db))!;
+      await _shellShot(tester, 'forum_search_$name', '/settings', db: db, prefs: prefs, before: (t) async {
+        await t.tap(find.byKey(const ValueKey('settings_search_field')));
+        await _settle(t);
+        await t.enterText(find.byType(TextField).first, query);
+      });
+      await tester.runAsync(db.close);
+    });
+  }
+  testWidgets('форум: шрифт из файла', (tester) async {
+    SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 's_ui_font': 'custom'});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_ewsDb))!;
+    final dir = Directory.systemTemp.createTempSync('shot_font');
+    addTearDown(() {
+      dir.deleteSync(recursive: true);
+      UiFontLoader.customFamily = null;
+      UiFontLoader.customName = null;
+      AppTheme.fontFamily = AppTheme.robotoFamily;
+    });
+    final ok = await tester.runAsync(() async => UiFontLoader.setCustom(
+        prefs, 'MyFont.otf', await File('assets/fonts/OpenDyslexic-Regular.otf').readAsBytes(), dir: dir));
+    expect(ok, isTrue);
+    AppTheme.fontFamily = AppTheme.familyFor('custom');
+    await _shot(tester, 'forum_font_settings', const AppearanceScreen(),
+        theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs, size: const Size(393, 3200), dpr: 1, textScale: 1.0);
+    await _shellShot(tester, 'forum_font_list', '/mail', db: db, prefs: prefs, theme: AppTheme.lightTheme(1.0));
+    await tester.runAsync(db.close);
+  });
 
   for (final t in const ['light', 'dark', 'contrast']) {
     testWidgets('настройки — $t', (tester) async {

@@ -11,6 +11,8 @@ import '../../../data/models/email_model.dart';
 import '../ews/ews_service.dart';
 import '../imap/imap_service.dart';
 import '../engine/mail_engine_service.dart';
+import '../flag_due.dart' show FlagPlan;
+import 'package:mail_engine/mail_engine.dart' as me show MailFollowUp;
 import '../../security/smime_service.dart';
 import 'dart:typed_data';
 
@@ -42,7 +44,9 @@ abstract class MailTransport {
   });
 
   Future<void> setRead(AccountModel account, {required String emailId, required String folderId, required bool isRead});
-  Future<void> setFlag(AccountModel account, {required String emailId, required String folderId, required bool isFlagged});
+  /// [plan] — дни и напоминание флажка (Exchange; у IMAP дат нет).
+  Future<void> setFlag(AccountModel account,
+      {required String emailId, required String folderId, required bool isFlagged, FlagPlan? plan});
   /// Переместить письмо. Возвращает новый id письма, если транспорт его
   /// меняет и сообщает (EWS); null — id не изменился или обновлён самим
   /// транспортом (ActiveSync, IMAP переименовывают строку сами).
@@ -69,8 +73,9 @@ class EwsTransport implements MailTransport {
   Future<void> setRead(AccountModel account, {required String emailId, required String folderId, required bool isRead}) =>
       _ews.markAsRead(account, emailId: emailId, isRead: isRead);
   @override
-  Future<void> setFlag(AccountModel account, {required String emailId, required String folderId, required bool isFlagged}) =>
-      _ews.flagEmail(account, emailId: emailId, isFlagged: isFlagged);
+  Future<void> setFlag(AccountModel account,
+          {required String emailId, required String folderId, required bool isFlagged, FlagPlan? plan}) =>
+      _ews.flagEmail(account, emailId: emailId, isFlagged: isFlagged, start: plan?.start, due: plan?.due);
   @override
   Future<String?> move(AccountModel account, {required String emailId, required String fromFolderId, required String toFolderId}) =>
       _ews.moveEmail(account, emailId: emailId, targetFolderId: toFolderId);
@@ -99,7 +104,8 @@ class ImapTransport implements MailTransport {
   Future<void> setRead(AccountModel account, {required String emailId, required String folderId, required bool isRead}) =>
       _imap.markAsRead(account, folderId: folderId, uid: emailId, isRead: isRead);
   @override
-  Future<void> setFlag(AccountModel account, {required String emailId, required String folderId, required bool isFlagged}) =>
+  Future<void> setFlag(AccountModel account,
+          {required String emailId, required String folderId, required bool isFlagged, FlagPlan? plan}) =>
       _imap.flagEmail(account, folderId: folderId, uid: emailId, isFlagged: isFlagged);
   @override
   Future<String?> move(AccountModel account, {required String emailId, required String fromFolderId, required String toFolderId}) async {
@@ -138,8 +144,15 @@ class EngineTransport implements MailTransport {
   Future<void> setRead(AccountModel account, {required String emailId, required String folderId, required bool isRead}) =>
       _engine.setRead(account, folderId: folderId, serverId: emailId, isRead: isRead);
   @override
-  Future<void> setFlag(AccountModel account, {required String emailId, required String folderId, required bool isFlagged}) =>
-      _engine.setFlag(account, folderId: folderId, serverId: emailId, isFlagged: isFlagged);
+  Future<void> setFlag(AccountModel account,
+          {required String emailId, required String folderId, required bool isFlagged, FlagPlan? plan}) =>
+      isFlagged && plan != null && account.usesEas
+          ? _engine.setFollowUp(account,
+              folderId: folderId,
+              serverId: emailId,
+              followUp: me.MailFollowUp(
+                  flagType: 'Flag for follow up', start: plan.start, due: plan.due, reminder: plan.remindAt))
+          : _engine.setFlag(account, folderId: folderId, serverId: emailId, isFlagged: isFlagged);
   @override
   Future<String?> move(AccountModel account, {required String emailId, required String fromFolderId, required String toFolderId}) async {
     await _engine.moveMessage(account, fromFolderId: fromFolderId, serverId: emailId, toFolderId: toFolderId);

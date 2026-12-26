@@ -19,6 +19,7 @@ import 'package:xml/xml.dart';
 
 import 'ews_directory_extras.dart';
 import 'ews_mail_tips.dart';
+import 'ews_meeting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/constants/app_constants.dart';
@@ -943,11 +944,34 @@ class EwsService {
       // Санитизация HTML — пачкой в отдельном изоляте (разбор DOM сотни писем
       // на главном изоляте подвешивал интерфейс во время синхронизации).
       final cleaned = await MailBodyProcessor.sanitizeAll([for (final e in emails) e.bodyHtml]);
-      return [
+      return fillMeetings(account, [
         for (var i = 0; i < emails.length; i++)
           cleaned[i] == null ? emails[i] : emails[i].copyWith(bodyHtml: cleaned[i]),
-      ];
+      ]);
     });
+  }
+
+  /// Приглашения, отмены и ответы на встречи в [emails] — с временем, местом
+  /// и видом ответа (26.12.2026). Список писем Exchange отдаёт эти поля не
+  /// всегда, поэтому — GetItem пачками по 50, только для таких писем: в
+  /// запрос списка они не добавлены, чтобы сервер, который их там не
+  /// принимает, не отверг всю синхронизацию. Ошибка не мешает: письмо
+  /// останется приглашением без времени, кнопки ответа работают.
+  Future<List<EmailModel>> fillMeetings(AccountModel account, List<EmailModel> emails) async {
+    final ids = [for (final e in emails) if (EwsMeetings.needsDetails(e.meetingJson)) e.id];
+    if (ids.isEmpty) return emails;
+    final full = <String, String>{};
+    for (var i = 0; i < ids.length; i += 50) {
+      try {
+        full.addAll(EwsMeetings.detailsOf(await _soapRequest(account,
+            EwsXmlBuilder.buildGetCalendarItems(ids.sublist(i, i + 50 > ids.length ? ids.length : i + 50)))));
+      } catch (e) {
+        AppLogger.debug('EWS GetItem (приглашения): $e');
+        break;
+      }
+    }
+    if (full.isEmpty) return emails;
+    return [for (final e in emails) full[e.id] == null ? e : e.copyWith(meetingJson: full[e.id])];
   }
 
   /// Получить детали письма (полное тело + вложения metadata)
@@ -1239,10 +1263,24 @@ class EwsService {
   }
 
   /// Пометить флагом
-  Future<void> flagEmail(AccountModel account, {required String emailId, required bool isFlagged}) async {
-    final doc = await _updateMark(
-        account, emailId, (ck) => EwsXmlBuilder.buildUpdateItemFlag(emailId, isFlagged, changeKey: ck));
-    _ensureSuccess(doc, 'flag');
+  ///
+  /// [start], [due] — дни начала и срока (26.12.2026): Outlook показывает
+  /// «Сегодня», «Завтра». Сервер даты не принял — флажок без них.
+  Future<void> flagEmail(AccountModel account,
+      {required String emailId, required bool isFlagged, DateTime? start, DateTime? due}) async {
+    Future<void> send(DateTime? s, DateTime? d) async {
+      final doc = await _updateMark(account, emailId,
+          (ck) => EwsXmlBuilder.buildUpdateItemFlag(emailId, isFlagged, changeKey: ck, start: s, due: d));
+      _ensureSuccess(doc, 'flag');
+    }
+
+    if (!isFlagged || start == null || due == null) return send(null, null);
+    try {
+      await send(start, due);
+    } catch (e) {
+      AppLogger.info('EWS: флажок со сроком не принят, ставлю без срока: $e');
+      await send(null, null);
+    }
   }
 
   /// Переместить

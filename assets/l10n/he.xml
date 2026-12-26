@@ -3705,6 +3705,9 @@
     <string name="uiFontRobotoHint">כמו קודם</string>
     <string name="uiFontSystem">מערכת</string>
     <string name="uiFontSystemHint">הגופן של המכשיר, כמו ביישומים אחרים</string>
+    <string name="uiFontCustom">גופן משלך</string>
+    <string name="uiFontCustomHint">קובץ TTF או OTF</string>
+    <string name="uiFontFileBad">הקובץ אינו גופן: יש לבחור קובץ TTF או OTF</string>
     <string name="uiFontDyslexiaNote">גופן לדיסלקציה מופעל (נגישות) — הוא קודם לבחירה הזו.</string>
     <string name="loginOrChoose">או בחרו את הדואר</string>
     <string name="folderToOgna">תיקייה לארכיון Ogneliss</string>

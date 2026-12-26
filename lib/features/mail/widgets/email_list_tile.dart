@@ -31,7 +31,8 @@ import '../../../data/models/email_model.dart';
 import '../../../services/rules/device_rules_service.dart' show highlightTagsProvider;
 import '../../../services/mail/own_addresses.dart';
 import '../../../services/mail/control_service.dart';
-import 'control_sheet.dart' show controlDeadlineLabel;
+import 'control_sheet.dart' show controlDeadlineLabel, flagUntilLabel;
+import 'row_hover_actions.dart' show isMouseHover;
 import '../../../services/mail/conversation_counter.dart';
 import '../../../services/mail/reply_drafts.dart';
 import '../../../widgets/common/hero_email_transition.dart';
@@ -576,10 +577,12 @@ class EmailListTile extends ConsumerWidget {
                                 final l10n = AppLocalizations.of(context);
                                 final text = later
                                     ? laterTimeLabel(email.remindAt!.toLocal(), l10n)
-                                    : due || flagDue
-                                        ? l10n.tr('controlUntil').replaceAll(
-                                            '{when}', controlDeadlineLabel(email.followUpAt!.toLocal(), l10n))
-                                        : _formatTime(context, email.receivedAt);
+                                    : flagDue
+                                        ? flagUntilLabel(email.followUpAt!, l10n)
+                                        : due
+                                            ? l10n.tr('controlUntil').replaceAll(
+                                                '{when}', controlDeadlineLabel(email.followUpAt!.toLocal(), l10n))
+                                            : _formatTime(context, email.receivedAt);
                                 // Непрочитанное (14.11.2026, замечание владельца:
                                 // «новые письма почти незаметны»; дизайн-система,
                                 // «Строка списка»): время — цветом акцента, точка —
@@ -874,8 +877,12 @@ class _HoverCheckState extends State<_HoverCheck> {
     final select = widget.onSelect;
     if (select == null) return widget.child;
     return MouseRegion(
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
+      onEnter: (e) {
+        if (isMouseHover(e.kind)) setState(() => _hover = true);
+      },
+      onExit: (_) {
+        if (_hover) setState(() => _hover = false);
+      },
       child: _hover
           ? Checkbox(
               value: false,

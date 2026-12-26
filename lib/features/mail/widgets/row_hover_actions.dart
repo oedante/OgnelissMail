@@ -3,12 +3,19 @@
 // Быстрые кнопки строки письма при наведении мыши (1.10.5, по образцу
 // Outlook, планшет и компьютер): удалить, в архив, прочитано, флажок —
 // поверх правого края строки, на месте даты. На сенсорном экране наведения
-// нет — строка как прежде (действия — свайпом и удержанием).
+// нет — строка как прежде (действия — свайпом и удержанием). Стилус у экрана
+// Android тоже сообщает о наведении — кнопки появлялись под пером на
+// телефоне (26.12.2026, отзыв на форуме), поэтому — только мышь и тачпад.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/tokens.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+
+/// Наведение мышью или тачпадом; стилус и палец — нет.
+bool isMouseHover(PointerDeviceKind kind) =>
+    kind == PointerDeviceKind.mouse || kind == PointerDeviceKind.trackpad;
 
 class RowHoverAction {
   final IconData icon;
@@ -51,8 +58,16 @@ class _RowHoverActionsState extends State<RowHoverActions> {
     // портрета включало выбор, а палец, ведущий выбор дальше, уже ничего не
     // отмечал (выбор проведением не работал с 1.10.5).
     return MouseRegion(
-      onEnter: on ? (_) => setState(() => _hover = true) : null,
-      onExit: on ? (_) => setState(() => _hover = false) : null,
+      onEnter: on
+          ? (e) {
+              if (isMouseHover(e.kind)) setState(() => _hover = true);
+            }
+          : null,
+      onExit: on
+          ? (_) {
+              if (_hover) setState(() => _hover = false);
+            }
+          : null,
       child: Stack(children: [
         widget.child,
         if (on && _hover)

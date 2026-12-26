@@ -3682,6 +3682,9 @@
     <string name="uiFontRobotoHint">Zoals voorheen</string>
     <string name="uiFontSystem">Systeem</string>
     <string name="uiFontSystemHint">Lettertype van het apparaat, zoals in andere apps</string>
+    <string name="uiFontCustom">Eigen lettertype</string>
+    <string name="uiFontCustomHint">TTF- of OTF-bestand</string>
+    <string name="uiFontFileBad">Dit bestand is geen lettertype: kies TTF of OTF</string>
     <string name="uiFontDyslexiaNote">Het dyslexielettertype staat aan (Toegankelijkheid) en gaat voor deze keuze.</string>
     <string name="loginOrChoose">of kies je e-maildienst</string>
     <string name="folderToOgna">Map naar Ogneliss-archief</string>

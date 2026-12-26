@@ -19,6 +19,7 @@ import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../l10n/app_localizations.dart' show AppLocalizations;
 import '../../../services/documents/doc_preview_settings.dart';
 import '../../../services/notifications/messenger_notifications.dart' show MessengerNotify;
+import '../../../core/theme/ui_font_loader.dart';
 import '../../../core/theme/ui_fonts.dart';
 import '../../../services/notifications/notification_text.dart' show NotificationLines;
 
@@ -780,6 +781,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     final value = UiFonts.ids.contains(v) ? v : 'roboto';
     await _p.setString(_K.uiFont, value);
     state = state.copyWith(uiFont: value);
+    if (value == UiFonts.system.id) unawaited(UiFontLoader.loadPhone());
   }
 
   // ── Оформление (1.9.x) ──

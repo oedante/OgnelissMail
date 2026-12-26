@@ -3707,6 +3707,9 @@
     <string name="uiFontRobotoHint">Ca până acum</string>
     <string name="uiFontSystem">Sistem</string>
     <string name="uiFontSystemHint">Fontul dispozitivului, ca în alte aplicații</string>
+    <string name="uiFontCustom">Font propriu</string>
+    <string name="uiFontCustomHint">Fișier TTF sau OTF</string>
+    <string name="uiFontFileBad">Fișierul nu este un font: alegeți TTF sau OTF</string>
     <string name="uiFontDyslexiaNote">Fontul pentru dislexie este activat (Accesibilitate) și are prioritate față de această alegere.</string>
     <string name="loginOrChoose">sau alegeți e-mailul</string>
     <string name="folderToOgna">Dosarul în arhiva Ogneliss</string>

@@ -38,7 +38,7 @@ import '../mail/sent_categories.dart';
 import '../mail/marks/mark_sync.dart' show MarkFlag;
 import '../mail/marks/mark_sync_service.dart' show markSyncProvider;
 import '../assignments/assignment_service.dart' show AssignmentService, assignmentServiceProvider;
-import '../mail/email_actions_service.dart' show emailActionsProvider;
+import '../mail/email_actions_service.dart' show EmailActionsService, emailActionsProvider;
 import 'package:http/http.dart' as http;
 import 'package:drift/drift.dart';
 import 'package:flutter/widgets.dart' show WidgetsBinding, AppLifecycleState;
@@ -75,6 +75,7 @@ import '../../services/rules/auto_rules_service.dart';
 import '../../widgets/common/sync_progress_indicator.dart';
 import '../../features/settings/providers/settings_provider.dart';
 import 'folder_load.dart';
+import 'mail_freshness.dart' show markInboxChecked;
 import '../../core/errors/error_text.dart';
 import '../../l10n/app_localizations.dart';
 import '../mail/own_identity_service.dart' show ownIdentityServiceProvider;
@@ -1201,6 +1202,7 @@ class SyncService {
     final key = '${account.id}|${folder.id}';
     if (_foldersSyncing.contains(key)) return;
     _foldersSyncing.add(key);
+    var failed = false;
     try {
       final db = _ref.read(databaseProvider);
       final settings = _ref.read(settingsProvider);
@@ -1227,10 +1229,14 @@ class SyncService {
         _easOutageAt.remove(account.id);
       } else if (account.usesEws || account.isExchange) {
         final ews = _ref.read(ewsServiceProvider);
+        final errors = _ewsFolderErrors[account.id]?.length ?? 0;
         await _syncFolder(account, folder, ews, db, settings);
+        failed = (_ewsFolderErrors[account.id]?.length ?? 0) > errors;
       } else {
         await _syncImapFolder(_ref.read(imapServiceProvider), db, account, folder, settings);
       }
+      // «Обновлено в …» — и по проверке «Входящих» (push, открытие папки).
+      if (folder.type == FolderType.inbox && !failed) markInboxChecked(_ref, account.id);
       await _dropHandledNotifications(account);
       // ВАЖНО: раньше здесь принудительно ставился isSynced = true — открыл папку,
       // и она попадала в автосинк. С появлением пользовательской настройки это
@@ -2139,6 +2145,7 @@ class SyncService {
               .go();
           _noteGone(accountId, r.deletedIds);
         }
+        await _dropFlagDue(db, accountId, [for (final c in r.flagChanges) if (c.flagged == false) c.id]);
         for (final c in r.flagChanges) {
           await (db.update(db.emails)
                 ..where((e) =>
@@ -2164,7 +2171,9 @@ class SyncService {
                       e.isLocallyModified.equals(false) &
                       e.controlState.equals(0)))
                 .write(EmailsCompanion(
-                    followUpAt: Value(c.flagged! ? FlagDues.fromServer(c.followUp?.due) : null)));
+                    followUpAt: Value(c.flagged!
+                        ? FlagDues.fromServer(c.followUp?.due, reminder: c.followUp?.reminder)
+                        : null)));
           }
         }
       });
@@ -2521,12 +2530,37 @@ class SyncService {
       } else {
         _continuations.remove('${account.id}|${folder.id}');
       }
+      if (folder.type == FolderType.inbox) await _fillStoredEwsMeetings(account, folder, ews, db);
       return added;
     } catch (e) {
       AppLogger.error('Sync folder ${folder.displayName}: $e');
       (_ewsFolderErrors[account.id] ??= []).add('${folder.displayName}: ${_shortError(e)}');
       if (_isAuthError(e)) rethrow; // неверный пароль — не «часть папок»
       return 0;
+    }
+  }
+
+  /// Приглашения EWS, сохранённые до 26.12.2026, лежат в базе без данных
+  /// встречи: дельта их больше не пришлёт. Один раз на ящик — свежие письма
+  /// «Входящих» списком и время встреч для приглашений среди них.
+  Future<void> _fillStoredEwsMeetings(
+      AccountModel account, FolderModel folder, EwsService ews, AppDatabase db) async {
+    final key = 'ews_meetings_filled:${account.id}';
+    if (_prefs.getBool(key) ?? false) return;
+    try {
+      final recent = await ews.getEmails(account, folderId: folder.id, count: 200);
+      var n = 0;
+      for (final e in recent) {
+        if (e.meetingJson == null) continue;
+        n += await (db.update(db.emails)
+              ..where((t) => t.id.equals(e.id) & t.accountId.equals(account.id) & t.meetingJson.isNull()))
+            .write(EmailsCompanion(meetingJson: Value(e.meetingJson)));
+      }
+      await _prefs.setBool(key, true);
+      if (n > 0) AppLogger.info('EWS: данные встречи добавлены к сохранённым приглашениям — $n');
+    } catch (e) {
+      // Нет связи — в следующий раз.
+      AppLogger.debug('EWS: сохранённые приглашения не дополнены: $e');
     }
   }
 
@@ -3226,6 +3260,20 @@ class SyncService {
     if (days <= 0 && known != null && known.historyDone && known.syncDays == days && _prefs.getBool(allKey) != true) {
       reopen = true;
     }
+    // Восстановление из копии до 26.12.2026 (отзыв на форуме: «после
+    // восстановления старых писем нет») переносило отметку «история
+    // загружена» без самих писем. Один раз на папку: писем на устройстве нет
+    // — папка заново, есть только новые — история от самого старого из них.
+    final histKey = 'imap_hist:${account.id}:${folder.id}';
+    if (known != null && known.historyDone && _prefs.getBool(histKey) != true) {
+      final oldest = await _oldestLocalUid(db, account.id, folder.id);
+      if (oldest == null) {
+        known = null;
+      } else if (oldest > known.minUid) {
+        known = known.copyWith(minUid: oldest);
+        reopen = true;
+      }
+    }
     final historyDone = !reopen && known != null && known.historyDone && known.syncDays == days;
     // Сверка истории (_fillImapGap) не закончена или ещё не проходила —
     // полным способом: нужны номера всех писем окна, а не только изменённых.
@@ -3265,6 +3313,7 @@ class SyncService {
     // Флаги (прочитано, флажок), изменённые на другом устройстве. Локальные
     // правки, ждущие отправки, не трогаем.
     if (delta.flags.isNotEmpty) {
+      await _dropFlagDue(db, account.id, [for (final e in delta.flags.entries) if (!e.value.flagged) idOf(e.key)]);
       final groups = <(bool, bool), List<String>>{};
       for (final e in delta.flags.entries) {
         (groups[(e.value.read, e.value.flagged)] ??= []).add(idOf(e.key));
@@ -3399,6 +3448,7 @@ class SyncService {
     }
     await _prefs.setString(stateKey, jsonEncode(state.toJson()));
     if (days <= 0 && _prefs.getBool(allKey) != true) await _prefs.setBool(allKey, true);
+    if (_prefs.getBool(histKey) != true) await _prefs.setBool(histKey, true);
     // История загружена — один раз на период сверить её целиком. Папка
     // загружена заново (первая загрузка, новый UIDVALIDITY) или пуста —
     // историю грузит эта версия, потерянных писем в ней нет.
@@ -4795,6 +4845,7 @@ class SyncService {
         .map((q) => q.targetId)
         .toSet();
 
+    await _dropFlagDue(db, accountId, [for (final e in emails) if (!e.isFlagged && !pendingOps.contains(e.id)) e.id]);
     final resolver = _ref.read(conflictResolverProvider);
     int newCount = 0;
     final newEmails = <EmailModel>[];
@@ -4943,7 +4994,7 @@ class SyncService {
             bodyPreview: Value.absentIfNull(Preheader.of(email.bodyHtml) ?? email.bodyPreview),
             authResults: Value.absentIfNull(email.authResults),
             listUnsubscribe: Value.absentIfNull(email.listUnsubscribe),
-            meetingJson: Value.absentIfNull(email.meetingJson),
+            meetingJson: Value.absentIfNull(EmailMeeting.merge(email.meetingJson, prevRow.meetingJson)),
             attachmentsJson: email.attachments.isNotEmpty
                 ? Value(jsonEncode(email.attachments.map((a) => a.toMap()).toList()))
                 : const Value.absent(),
@@ -4951,6 +5002,15 @@ class SyncService {
             sentAt: Value(email.sentAt),
             isRead: Value(serverSide.isRead),
             isFlagged: Value(serverSide.isFlagged),
+            // Срок флажка: сняли в Outlook — срока нет, поставили другой день
+            // — он; у «На контроле» срок свой (26.12.2026).
+            followUpAt: keepLocal || prevRow.controlState != 0
+                ? const Value.absent()
+                : Value(FlagDues.merge(
+                    wasFlagged: prevRow.isFlagged,
+                    was: prevRow.followUpAt,
+                    flagged: serverSide.isFlagged,
+                    server: email.followUpAt)),
             isDraft: Value(email.isDraft || (folder.type == FolderType.drafts && serverSide.folderId == folder.id)),
             hasAttachments: Value(email.hasAttachments),
             size: Value(email.size),
@@ -5283,10 +5343,12 @@ class SyncService {
             await _transportFor(account).setFlag(account,
                 emailId: op.targetId,
                 folderId: await _queueFolder(db, account.id, op.targetId, payload['folderId']),
-                isFlagged: payload['isFlagged'] as bool? ?? true);
+                isFlagged: payload['isFlagged'] as bool? ?? true,
+                plan: FlagPlan.fromMap(payload['plan']));
             await _clearLocalMark(db, account.id, op.targetId);
             break;
           case 'move':
+            await _readBeforeTrash(account, op.targetId, payload, (payload['fromFolderId'] as String?) ?? '');
             final newId = await _transportFor(account).move(account,
                 emailId: op.targetId,
                 // Исходная папка: после локального перемещения строка уже
@@ -5313,6 +5375,7 @@ class SyncService {
             await _ref.read(mailEngineServiceProvider).deleteTaskServer(account, op.targetId);
             break;
           case 'delete':
+            await _readBeforeTrash(account, op.targetId, payload, (payload['folderId'] as String?) ?? '');
             await _transportFor(account).delete(account,
                 emailId: op.targetId,
                 // Строка письма уже удалена локально — папка только из payload.
@@ -5484,6 +5547,43 @@ class SyncService {
           );
     } catch (e) {
       AppLogger.warning('Откат операции ${op.id}: $e');
+    }
+  }
+
+  /// Флажок письма сняли на другом устройстве: срока и напоминания о нём
+  /// больше нет (26.12.2026). Раньше срок оставался, и вечером приходило
+  /// «нет ответа». Вызывать до записи новых отметок.
+  Future<void> _dropFlagDue(AppDatabase db, String accountId, List<String> ids) async {
+    for (var i = 0; i < ids.length; i += 500) {
+      final part = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+      Expression<bool> mine($EmailsTable e) =>
+          e.accountId.equals(accountId) &
+          e.id.isIn(part) &
+          e.isFlagged.equals(true) &
+          e.followUpAt.isNotNull() &
+          e.controlState.equals(0) &
+          e.isLocallyModified.equals(false);
+      final gone = await db.emailsLight(mine).get();
+      if (gone.isEmpty) continue;
+      await (db.update(db.emails)..where(mine)).write(const EmailsCompanion(followUpAt: Value(null)));
+      for (final e in gone) {
+        if (!e.followUpAt!.isAfter(DateTime.now())) continue;
+        await _ref
+            .read(notificationServiceProvider)
+            .cancelScheduled(EmailActionsService.flagNotificationId(accountId, e.id));
+      }
+    }
+  }
+
+  /// Письмо удалили без связи непрочитанным — в «Корзину» прочитанным
+  /// (EmailActionsService). Сбой отметки удалению не мешает.
+  Future<void> _readBeforeTrash(
+      AccountModel account, String emailId, Map<String, dynamic> payload, String folderId) async {
+    if (payload['markRead'] != true) return;
+    try {
+      await _transportFor(account).setRead(account, emailId: emailId, folderId: folderId, isRead: true);
+    } catch (e) {
+      AppLogger.debug('Удаление из очереди: «прочитано» не отправлено: $e');
     }
   }
 

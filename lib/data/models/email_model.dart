@@ -299,9 +299,13 @@ class EmailMeeting {
 
   /// Организатор запретил предлагать новое время.
   final bool disallowNewTime;
+
+  /// На приглашение уже ответили в другой программе (EWS, MyResponseType).
+  final bool answered;
   const EmailMeeting({this.start, this.end, this.allDay = false, this.location,
       this.organizer, this.responseRequested = false, this.messageClass, this.uid,
-      this.isOccurrence = false, this.proposedStart, this.proposedEnd, this.disallowNewTime = false});
+      this.isOccurrence = false, this.proposedStart, this.proposedEnd, this.disallowNewTime = false,
+      this.answered = false});
 
   bool get isCanceled => (messageClass ?? '').toLowerCase().contains('canceled');
   bool get isRequest => !isCanceled && !(messageClass ?? '').toLowerCase().contains('resp.');
@@ -336,9 +340,19 @@ class EmailMeeting {
         proposedStart: d('propStart'),
         proposedEnd: d('propEnd'),
         disallowNewTime: m['noNewTime'] == true,
+        answered: m['answered'] == true,
       );
     } catch (_) {
       return null;
     }
+  }
+
+  /// Что сохранить при синхронизации: сведения с сервера, но не беднее уже
+  /// известных — ответ без времени встречи (EWS, сбой второго запроса) не
+  /// стирает время, полученное раньше.
+  static String? merge(String? server, String? local) {
+    if (server == null) return local;
+    if (local == null || parse(server)?.start != null) return server;
+    return parse(local)?.start != null ? local : server;
   }
 }

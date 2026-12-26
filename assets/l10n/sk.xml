@@ -3713,6 +3713,9 @@
     <string name="uiFontRobotoHint">Ako doteraz</string>
     <string name="uiFontSystem">Systémové</string>
     <string name="uiFontSystemHint">Písmo zariadenia, ako v iných aplikáciách</string>
+    <string name="uiFontCustom">Vlastné písmo</string>
+    <string name="uiFontCustomHint">Súbor TTF alebo OTF</string>
+    <string name="uiFontFileBad">Súbor nie je písmo: vyberte TTF alebo OTF</string>
     <string name="uiFontDyslexiaNote">Je zapnuté písmo pre dyslektikov (Dostupnosť) — má prednosť pred touto voľbou.</string>
     <string name="loginOrChoose">alebo vyberte poštu</string>
     <string name="folderToOgna">Priečinok do archívu Ogneliss</string>

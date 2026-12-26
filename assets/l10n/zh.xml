@@ -3657,6 +3657,9 @@
     <string name="uiFontRobotoHint">与以前相同</string>
     <string name="uiFontSystem">系统</string>
     <string name="uiFontSystemHint">设备字体，与其他应用相同</string>
+    <string name="uiFontCustom">自定义字体</string>
+    <string name="uiFontCustomHint">TTF 或 OTF 文件</string>
+    <string name="uiFontFileBad">该文件不是字体：请选择 TTF 或 OTF 文件</string>
     <string name="uiFontDyslexiaNote">已开启阅读障碍字体（无障碍），它优先于此选项。</string>
     <string name="loginOrChoose">或选择邮箱</string>
     <string name="folderToOgna">文件夹存入 Ogneliss 归档</string>

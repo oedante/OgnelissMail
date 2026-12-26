@@ -3657,6 +3657,9 @@
     <string name="uiFontRobotoHint">Seperti sebelumnya</string>
     <string name="uiFontSystem">Sistem</string>
     <string name="uiFontSystemHint">Font perangkat, seperti di aplikasi lain</string>
+    <string name="uiFontCustom">Font sendiri</string>
+    <string name="uiFontCustomHint">File TTF atau OTF</string>
+    <string name="uiFontFileBad">File ini bukan font: pilih file TTF atau OTF</string>
     <string name="uiFontDyslexiaNote">Font disleksia aktif (Aksesibilitas) — font itu didahulukan dari pilihan ini.</string>
     <string name="loginOrChoose">atau pilih email Anda</string>
     <string name="folderToOgna">Folder ke arsip Ogneliss</string>

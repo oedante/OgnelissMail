@@ -3676,6 +3676,9 @@
     <string name="uiFontRobotoHint">Mint eddig</string>
     <string name="uiFontSystem">Rendszer</string>
     <string name="uiFontSystemHint">Az eszköz betűtípusa, mint más alkalmazásokban</string>
+    <string name="uiFontCustom">Saját betűtípus</string>
+    <string name="uiFontCustomHint">TTF- vagy OTF-fájl</string>
+    <string name="uiFontFileBad">A fájl nem betűtípus: válasszon TTF- vagy OTF-fájlt</string>
     <string name="uiFontDyslexiaNote">A diszlexiás betűtípus be van kapcsolva (Kisegítő lehetőségek) — ez elsőbbséget élvez.</string>
     <string name="loginOrChoose">vagy válassza ki a levelezést</string>
     <string name="folderToOgna">Mappa az Ogneliss-archívumba</string>

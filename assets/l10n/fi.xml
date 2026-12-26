@@ -3682,6 +3682,9 @@
     <string name="uiFontRobotoHint">Kuten ennen</string>
     <string name="uiFontSystem">Järjestelmä</string>
     <string name="uiFontSystemHint">Laitteen fontti, kuten muissa sovelluksissa</string>
+    <string name="uiFontCustom">Oma fontti</string>
+    <string name="uiFontCustomHint">TTF- tai OTF-tiedosto</string>
+    <string name="uiFontFileBad">Tiedosto ei ole fontti: valitse TTF tai OTF</string>
     <string name="uiFontDyslexiaNote">Lukihäiriöfontti on käytössä (Esteettömyys), ja se ohittaa tämän valinnan.</string>
     <string name="loginOrChoose">tai valitse sähköposti</string>
     <string name="folderToOgna">Kansio Ogneliss-arkistoon</string>

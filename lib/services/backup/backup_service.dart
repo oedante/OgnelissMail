@@ -71,12 +71,30 @@ class BackupService {
   static const _skipPrefixes = [
     'synctok_', 'ews_delta_', 'calfull_', 'easfolders_', 'eas_device_id_', 'eas_policy_',
     'dav_', 'widget_', 'startup_last_', 'attachment_cache_', 'bg_journal', 'diag_', 'log_',
-    'perm_', 'device_admin_', 'reminder_scheduled_ids', 'booking_added', 'db_encryption_key',
+    'perm_', 'device_admin_', 'reminder_scheduled_', 'booking_added', 'db_encryption_key',
     'search_history', 'oauth_', 'pending_', 'last_sync', 'heartbeat', 'undosend_',
     // Архив Ogneliss (1.7.3): какой архив подключён и его расписание —
     // свои у каждого устройства.
     'ogna_',
+    // До какого места загружена почта ящиков (26.12.2026, отзыв на форуме:
+    // «после восстановления из копии IMAP не показывает старые письма»).
+    // Письма в копию не входят, а отметка «папка уже загружена» попадала —
+    // и на новом телефоне загружались только новые письма. У ActiveSync и
+    // EWS такие отметки не копировались с самого начала (synctok_, ews_delta_).
+    'imap_state:', 'imap_all:', 'imap_skip:', 'imap_dates:', 'imap_gap', 'imap_hist:', 'imap_notes_',
+    'imap_idle_tuner', 'sync_period:', 'ews_prime_', 'ews_dir_', 'ews_meetings_filled:', 'eas_reinit:',
+    'eas_ping_heartbeat_', 'eassession_', 'graph_state_', 'contactsfull_req_', 'mail_contacts_backfill:',
+    'mark_sync_snap_', 'cat_master_at_', 'cal_files_html_', 'acc_photo_checked:', 'own_learned_at_',
+    'offline_cleanup_', 'davt_', 'inbox_checked:', 'mirror_written_', 'ui_font_',
+    // Незаконченные письма, отправка и регистрация push этого телефона.
+    // Отметка «PIN задан» без самого PIN — тоже.
+    'app_pin_',
+    'draft_editing', 'draft_replaces', 'send_inflight', 'push_wake_token', 'push_wake_sent', 'last_db_maintenance',
   ];
+
+  /// Служебный ключ — в копию не входит и из старой копии не берётся.
+  @visibleForTesting
+  static bool isServiceKey(String k) => _skipKey(k);
 
   static bool _skipKey(String k) => _skipPrefixes.any(k.startsWith);
 

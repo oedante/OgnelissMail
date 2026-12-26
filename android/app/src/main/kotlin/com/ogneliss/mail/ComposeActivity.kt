@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.activity.enableEdgeToEdge
 import io.flutter.FlutterInjector
@@ -189,6 +190,10 @@ class ComposeActivity : FlutterFragmentActivity() {
         return g.createAndRunEngine(FlutterEngineGroup.Options(app).setDartEntrypoint(entry)).also { engine = it }
     }
 
+    /** Наведение пера — не мышь: до Flutter не доходит (PenHover.kt). */
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean =
+        PenHover.isPenHover(ev) || super.dispatchGenericMotionEvent(ev)
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
@@ -200,6 +205,7 @@ class ComposeActivity : FlutterFragmentActivity() {
         runCatching { FileOpenBridge.register(messenger, this) }
         runCatching { PdfRendererPlugin.register(messenger) }
         runCatching { TimeZoneBridge.register(messenger) }
+        runCatching { PhoneFontPlugin.register(messenger, this) }
         runCatching { TranslationBridge.register(messenger) }
         // Запрет снимков экрана и миниатюры в «Недавних» — для этого окна:
         // PIN-код приложения, ответ на письмо под грифом.

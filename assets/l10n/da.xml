@@ -3682,6 +3682,9 @@
     <string name="uiFontRobotoHint">Som hidtil</string>
     <string name="uiFontSystem">System</string>
     <string name="uiFontSystemHint">Enhedens skrifttype, som i andre apps</string>
+    <string name="uiFontCustom">Egen skrifttype</string>
+    <string name="uiFontCustomHint">TTF- eller OTF-fil</string>
+    <string name="uiFontFileBad">Filen er ikke en skrifttype: vælg TTF eller OTF</string>
     <string name="uiFontDyslexiaNote">Skrifttypen til ordblinde er slået til (Tilgængelighed) og har forrang for dette valg.</string>
     <string name="loginOrChoose">eller vælg din mail</string>
     <string name="folderToOgna">Mappe til Ogneliss-arkivet</string>

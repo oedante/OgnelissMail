@@ -3682,6 +3682,9 @@
     <string name="uiFontRobotoHint">As before</string>
     <string name="uiFontSystem">System</string>
     <string name="uiFontSystemHint">Your device\'s font, as in other apps</string>
+    <string name="uiFontCustom">Your own font</string>
+    <string name="uiFontCustomHint">TTF or OTF file</string>
+    <string name="uiFontFileBad">This file is not a font: choose a TTF or OTF file</string>
     <string name="uiFontDyslexiaNote">The dyslexia font is on (Accessibility) — it takes priority over this choice.</string>
     <string name="loginOrChoose">or choose your mail</string>
     <string name="folderToOgna">Folder to Ogneliss archive</string>

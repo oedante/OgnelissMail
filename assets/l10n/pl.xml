@@ -3732,6 +3732,9 @@
     <string name="uiFontRobotoHint">Jak dotychczas</string>
     <string name="uiFontSystem">Systemowa</string>
     <string name="uiFontSystemHint">Czcionka urządzenia, jak w innych aplikacjach</string>
+    <string name="uiFontCustom">Własna czcionka</string>
+    <string name="uiFontCustomHint">Plik TTF lub OTF</string>
+    <string name="uiFontFileBad">Ten plik nie jest czcionką: wybierz plik TTF lub OTF</string>
     <string name="uiFontDyslexiaNote">Włączona jest czcionka dla dyslektyków (Ułatwienia dostępu) — ma pierwszeństwo przed tym wyborem.</string>
     <string name="loginOrChoose">lub wybierz pocztę</string>
     <string name="folderToOgna">Folder do archiwum Ogneliss</string>

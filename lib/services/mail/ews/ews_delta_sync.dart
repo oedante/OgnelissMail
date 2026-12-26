@@ -3,6 +3,8 @@
 // Вместо полной перезагрузки получаем только изменения (Create/Update/Delete).
 // Экономит трафик и время на 90%+ при повторных синхронизациях.
 
+import '../flag_due.dart' show FlagDues;
+import 'ews_meeting.dart';
 import 'ews_xml_builder.dart';
 import 'ews_xml_parser.dart';
 import 'package:xml/xml.dart';
@@ -42,7 +44,17 @@ class EwsDeltaSync {
       // каждый синк откатывался на полную перезагрузку FindItem.
       final xmlDoc = await _ews.rawSoapRequest(account, soapBody);
 
-      return parseResponse(xmlDoc, account.id, folderId);
+      final r = parseResponse(xmlDoc, account.id, folderId);
+      if (idOnly || r.error != null) return r;
+      // Приглашения и ответы на встречи: время и вид — отдельным запросом.
+      return EwsDeltaSyncResult(
+        syncState: r.syncState,
+        created: await _ews.fillMeetings(account, r.created),
+        updated: await _ews.fillMeetings(account, r.updated),
+        deletedIds: r.deletedIds,
+        readChanges: r.readChanges,
+        includesLastItem: r.includesLastItem,
+      );
     } catch (e, stack) {
       AppLogger.error('EWS DeltaSync error', e, stack);
       rethrow;
@@ -216,7 +228,8 @@ class EwsDeltaSync {
       }
 
       // Flag
-      final flagStatus = message.findElements('Flag').firstOrNull?.findElements('FlagStatus').firstOrNull?.innerText;
+      final flag = message.findElements('Flag').firstOrNull;
+      final flagStatus = flag?.findElements('FlagStatus').firstOrNull?.innerText;
       final isFlagged = flagStatus == 'Flagged';
 
       // Priority
@@ -249,10 +262,12 @@ class EwsDeltaSync {
         receivedAt: dateReceived != null ? DateTime.tryParse(dateReceived) ?? DateTime.now() : DateTime.now(),
         isRead: isRead,
         isFlagged: isFlagged,
+        followUpAt: isFlagged ? FlagDues.fromEws(flag?.findElements('DueDate').firstOrNull?.innerText) : null,
         hasAttachments: hasAttachments,
         priority: priority,
         categories: categories,
         size: size,
+        meetingJson: EwsMeetings.jsonOf(message),
       );
     } catch (e) {
       AppLogger.warning('EWS DeltaSync: parse message error: $e');

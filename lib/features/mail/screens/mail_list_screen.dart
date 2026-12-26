@@ -3430,7 +3430,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     if (account == null) return;
     unawaited(HapticFeedback.selectionClick());
     ref.read(emailsProvider.notifier).applyLocalFlags(email.id, isFlagged: picked.flagged);
-    unawaited(ref.read(emailActionsProvider).setFlag(account, email.id, email.folderId, picked.flagged, due: picked.due));
+    unawaited(ref.read(emailActionsProvider).setFlag(account, email.id, email.folderId, picked.flagged,
+        due: picked.due, at: picked.at));
   }
 
   void _toggleFlag(EmailModel email) {

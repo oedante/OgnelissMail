@@ -29,6 +29,20 @@ void main() {
     } catch (_) {}
   });
 
+  test('состояние загрузки почты — служебное, настройки — нет', () {
+    for (final k in [
+      'imap_state:a:INBOX', 'imap_all:a:INBOX', 'imap_gap_more:a:INBOX', 'imap_hist:a:INBOX', 'sync_period:a:f',
+      'ews_prime_a_f', 'ews_meetings_filled:a', 'eassession_me@example.com', 'graph_state_a', 'contactsfull_req_a',
+      'offline_cleanup_a', 'push_wake_token', 'send_inflight', 'draft_editing',
+    ]) {
+      expect(BackupService.isServiceKey(k), isTrue, reason: k);
+    }
+    for (final k in ['s_locale', 's_mark_sync', 'push_wake_enabled', 'push_wake_interval', 'account_label_a',
+        'attach_limit_a', 'evt_resp:a:1', 'peek_buttons_row', 'drawer_pinned']) {
+      expect(BackupService.isServiceKey(k), isFalse, reason: k);
+    }
+  });
+
   test('копия: пароль, состав, восстановление на «новом телефоне»', () async {
     final db1 = AppDatabase.forTesting(NativeDatabase(File('${dir.path}/a.db')));
     await db1.into(db1.accounts).insert(AccountsCompanion.insert(
@@ -52,6 +66,11 @@ void main() {
       's_mail_control': true,
       'eas_device_id_a1': 'DEVICE',
       'synctok_mail_a1_INBOX': 'tok',
+      'imap_state:a1:INBOX': '{"v":1,"min":1,"max":900,"d":1,"days":0}',
+      'imap_all:a1:INBOX': true,
+      'imap_gap:a1:INBOX': 0,
+      'reminder_scheduled_sig': 'x',
+      'app_pin_set': true,
       'focus_vips': <String>['boss@example.com'],
     });
     var prefs = await SharedPreferences.getInstance();
@@ -86,6 +105,12 @@ void main() {
     );
 
     final payload = await BackupService.open(bytes, 'correct horse');
+    // Отметка «папка IMAP уже загружена» без самих писем оставляла новый
+    // телефон без старой почты (26.12.2026).
+    expect((payload['settings'] as Map).keys, isNot(contains(startsWith('imap_'))));
+    // Копия, сделанная до 26.12.2026, такие отметки содержит — при
+    // восстановлении они пропускаются.
+    (payload['settings'] as Map)['imap_state:a1:INBOX'] = {'t': 's', 'v': '{"v":1}'};
 
     // «Новый телефон»: пустая база и настройки.
     final db2 = AppDatabase.forTesting(NativeDatabase(File('${dir.path}/b.db')));
@@ -114,6 +139,9 @@ void main() {
     expect(prefs.getStringList('focus_vips'), ['boss@example.com']);
     expect(prefs.containsKey('eas_device_id_a1'), isFalse);
     expect(prefs.containsKey('synctok_mail_a1_INBOX'), isFalse);
+    expect(prefs.containsKey('imap_state:a1:INBOX'), isFalse);
+    expect(prefs.containsKey('reminder_scheduled_sig'), isFalse, reason: 'иначе напоминания не поставятся');
+    expect(prefs.containsKey('app_pin_set'), isFalse, reason: 'сам PIN-код в копию не входит');
 
     // Повторное восстановление: ящик уже есть — не дублируется.
     final again = await BackupService.restore(

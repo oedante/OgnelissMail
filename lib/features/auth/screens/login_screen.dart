@@ -901,9 +901,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     return Row(children: [
       Expanded(child: Divider(color: color)),
       // Длинная подпись (крупный шрифт, другой язык) переносится, а не
-      // вылезает за край.
-      Flexible(
-        flex: 4,
+      // вылезает за край; черты по бокам — одинаковые.
+      ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.6),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.m),
           child: Text(text,
@@ -1257,7 +1257,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           child: FilledButton.icon(
             onPressed: busy ? null : _onOAuth,
             icon: busy
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: theme.colorScheme.onSurfaceVariant))
                 : Icon(_providerIcon(_selectedType)),
             label: Text(busy ? l10n.tr('connecting') : l10n.tr('loginWithProvider').replaceAll('{provider}', name)),
             style: FilledButton.styleFrom(backgroundColor: _providerColor(_selectedType), foregroundColor: Colors.white),
@@ -1465,7 +1465,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           child: FilledButton(
             onPressed: busy ? null : _onLogin,
             child: busy
-                ? const SizedBox(width: Space.xl, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                ? SizedBox(width: Space.xl, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: scheme.onSurfaceVariant))
                 : Row(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(AppIcons.login),
                     const SizedBox(width: Space.s),
@@ -1898,9 +1898,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   Color _providerColor(AccountType t) {
     switch (t) {
       case AccountType.google:
-        return const Color(0xFF4285F4);
+        // Чуть темнее фирменного: белая надпись читается (4,5:1).
+        return const Color(0xFF1A73E8);
       case AccountType.yandex:
-        return const Color(0xFFFC3F1D);
+        return const Color(0xFFD9300F);
       case AccountType.yahoo:
         return const Color(0xFF720E9E);
       case AccountType.mailru:

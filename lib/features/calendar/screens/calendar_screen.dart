@@ -67,6 +67,8 @@ import '../../../widgets/ui/settings_group.dart' show SettingsSectionTitle;
 import '../../../widgets/common/account_avatar.dart';
 import '../../../widgets/common/section_search_button.dart';
 import '../../../widgets/common/quick_long_press.dart' show secondaryAsHold;
+import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
+import '../../tasks/screens/tasks_screen.dart' show taskUndoBars;
 
 export '../calendar_data.dart' show calendarEventsProvider, calendarLayersProvider, CalendarLayers;
 
@@ -498,7 +500,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     Icon(AppIcons.event_available, size: 48, color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
                     const SizedBox(height: Space.m),
                     Text(
-                      months == 2 ? l10n.tr('calFree2Months') : l10n.tr('noEventsThisDay'),
+                      // Показали дальше — до какого числа пусто (раньше —
+                      // «Нет событий на этот день»).
+                      months == 2
+                          ? l10n.tr('calFree2Months')
+                          : l10n.tr('calFreeUntil').replaceAll(
+                              '{date}', DateFormat('d MMMM yyyy', l10n.localeCode).format(_agendaTo)),
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
@@ -935,7 +942,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       case 'open':
         await _openTask(e);
       case 'delete':
-        await actions.delete(e.accountId, id);
+        // «Отменить» — как в разделе «Задачи» (26.12.2026).
+        final l10n = AppLocalizations.of(context);
+        final row = await actions.delete(e.accountId, id);
+        if (row == null || !taskUndoBars) return;
+        showInlineNotice(l10n.tr('taskDeleted'), actionLabel: l10n.tr('undo'), onAction: () => actions.restore(row));
     }
   }
 

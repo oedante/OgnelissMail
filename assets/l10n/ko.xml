@@ -4127,7 +4127,6 @@
     <string name="projFromTemplate">템플릿에서</string>
     <string name="projSaveTemplate">템플릿으로 저장</string>
     <string name="projTemplateName">템플릿 이름</string>
-    <string name="projNoTemplates">아직 템플릿이 없습니다. 프로젝트를 템플릿으로 저장하세요.</string>
     <string name="projStage">단계</string>
     <string name="projStageTitleHint">이 단계에서 할 일</string>
     <string name="projOrder">순서</string>
@@ -4611,4 +4610,24 @@
     <string name="quotaHintICloud">iCloud 메일은 iCloud Drive, 사진과 iCloud 저장 공간을 공유합니다. 무엇이 차지하는지는 iPhone의 설정 → 사용자 이름 → iCloud에서 확인하세요. 메일 공간을 확보하려면 아래에서 큰 메일과 오래된 메일을 삭제한 뒤 ‘삭제됨’을 비우세요.</string>
     <string name="quotaHintMail">서버의 메일함 공간: 모든 폴더의 메일과 첨부파일(‘삭제됨’과 스팸 포함). 확보하려면 아래에서 큰 메일과 오래된 메일을 삭제하고 ‘삭제됨’을 비우세요.</string>
     <string name="listOlderViaSearch">이전 메일은 검색으로 찾으세요</string>
+    <string name="unsavedTitle">저장하지 않고 나갈까요?</string>
+    <string name="unsavedBody">입력한 내용이 사라집니다.</string>
+    <string name="unsavedLeave">저장 안 함</string>
+    <string name="deleteNamedQ">“{name}”을(를) 삭제할까요?</string>
+    <string name="smimeRemoveBody">인증서를 다시 추가할 때까지 이 기기에서 암호화된 메일을 열 수 없습니다.</string>
+    <string name="projCancelBody">취소할 단계: {n}. 담당자에게 취소 메일이 발송됩니다.</string>
+    <string name="mergeOneQ">연락처를 병합할까요?</string>
+    <string name="mergeOneBody">모든 정보를 합친 카드 하나만 남고 나머지는 서버에서도 삭제됩니다.</string>
+    <string name="dlpVioClassified">기밀 표시된 메일을 외부 수신자에게 보냅니다</string>
+    <string name="dlpVioSnils">메일에 SNILS 번호(러시아 보험 번호)가 있습니다</string>
+    <string name="dlpVioPassport">메일에 여권 정보가 있습니다</string>
+    <string name="dlpVioAccount">메일에 은행 계좌 번호가 있습니다</string>
+    <string name="dlpVioCard">메일에 은행 카드 번호가 있습니다</string>
+    <string name="dlpVioMass">대량 발송, 수신자: {n}</string>
+    <string name="dlpVioExe">첨부 파일에 프로그램: {name}</string>
+    <string name="pinRemoveQ">PIN을 삭제할까요?</string>
+    <string name="pinRemoveBody">코드 없이 메일이 열립니다.</string>
+    <string name="sendingInMin">{n}분 후 보내기</string>
+    <string name="calFreeUntil">{date}까지 일정이 없습니다</string>
+    <string name="hiddenFoldersN">숨겨진 폴더: {n}</string>
 </resources>

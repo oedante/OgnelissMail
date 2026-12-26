@@ -19,7 +19,6 @@ import '../../../data/providers/shared_prefs_provider.dart';
 import '../providers/settings_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_date_format.dart';
-import '../../../services/security/dlp_service.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 
@@ -179,13 +178,13 @@ class DlpSettingsNotifier extends StateNotifier<DlpSettings> {
   /// Записать найденное при отправке в журнал экрана (раньше журнал
   /// никто не пополнял — он всегда был пуст). Одинаковые нарушения одного
   /// письма — одной строкой.
-  void logViolations(List<DlpViolation> violations) {
+  void logViolations(List<({String text, bool blocking})> violations) {
     if (violations.isEmpty) return;
     final now = DateTime.now();
     final seen = <String>{};
     final fresh = [
       for (final v in violations)
-        if (seen.add(v.description)) DlpLogEntry(v.description, v.blocking, now),
+        if (seen.add(v.text)) DlpLogEntry(v.text, v.blocking, now),
     ];
     final updated = [...fresh, ...state.recentViolations].take(_logMax).toList();
     state = state.copyWith(recentViolations: updated);

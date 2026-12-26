@@ -22,6 +22,7 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart' show SettingsSectionTitle;
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
 import '../../../widgets/ui/app_menu_button.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
 
 class RulesScreen extends ConsumerWidget {
   const RulesScreen({super.key, this.embedded = false, this.accountId});
@@ -198,37 +199,21 @@ class RulesScreen extends ConsumerWidget {
     );
   }
 
-  void _deleteRule(BuildContext context, WidgetRef ref, AutoRule rule) {
+  Future<void> _deleteRule(BuildContext context, WidgetRef ref, AutoRule rule) async {
     final l10n = AppLocalizations.of(context);
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('deleteRuleQ')),
-        content: Text('«${rule.name}» ${l10n.tr('ruleWillBeDeleted')}'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.tr('cancel')),
-          ),
-          TextButton(
-            onPressed: () async {
-              // Если у правила есть серверная копия — снять её с сервера.
-              if (rule.serverRuleId != null) {
-                final acc = ref.read(accountOrActiveProvider(accountId));
-                if (acc != null && TransportCapabilities.forAccount(acc).serverRules) {
-                  await ref.read(ewsServiceProvider).deleteInboxRule(acc, rule.serverRuleId!);
-                }
-              }
-              ref.read(autoRulesProvider.notifier).deleteRule(rule.id);
-              if (ctx.mounted) Navigator.of(ctx).pop();
-              unawaited(HapticFeedback.mediumImpact());
-            },
-            child: Text(l10n.tr('delete'),
-                style: TextStyle(color: AppColors.errorText(context))),
-          ),
-        ],
-      ),
-    );
+    final ok = await confirmDestructive(context,
+        title: l10n.tr('deleteRuleQ'), message: '«${rule.name}» ${l10n.tr('ruleWillBeDeleted')}');
+    if (!ok || !context.mounted) return;
+    final rules = ref.read(autoRulesProvider.notifier);
+    // Если у правила есть серверная копия — снять её с сервера.
+    if (rule.serverRuleId != null) {
+      final acc = ref.read(accountOrActiveProvider(accountId));
+      if (acc != null && TransportCapabilities.forAccount(acc).serverRules) {
+        await ref.read(ewsServiceProvider).deleteInboxRule(acc, rule.serverRuleId!);
+      }
+    }
+    rules.deleteRule(rule.id);
+    unawaited(HapticFeedback.mediumImpact());
   }
 
   void _showHelp(BuildContext context) {
@@ -320,25 +305,13 @@ class RulesScreen extends ConsumerWidget {
     );
   }
 
-  void _resetRules(BuildContext context, WidgetRef ref) {
+  Future<void> _resetRules(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('resetRulesQ')),
-        content: Text(l10n.tr('resetRulesConfirm')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.tr('cancel'))),
-          FilledButton(
-            onPressed: () {
-              ref.read(autoRulesProvider.notifier).resetToDefaults();
-              Navigator.pop(ctx);
-            },
-            child: Text(l10n.tr('reset')),
-          ),
-        ],
-      ),
-    );
+    final rules = ref.read(autoRulesProvider.notifier);
+    if (await confirmDestructive(context,
+        title: l10n.tr('resetRulesQ'), message: l10n.tr('resetRulesConfirm'), action: l10n.tr('reset'))) {
+      await rules.resetToDefaults();
+    }
   }
 }
 

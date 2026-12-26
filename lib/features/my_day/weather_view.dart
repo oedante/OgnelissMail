@@ -371,7 +371,8 @@ class _WeatherSheetState extends ConsumerState<_WeatherSheet> {
     final async = place == null ? ref.watch(weatherProvider) : ref.watch(weatherForProvider(place.key));
     final f = async.value;
     final muted = AppColors.mutedText(context);
-    return Padding(
+    // С прокруткой: несколько городов или крупный шрифт — выше экрана.
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.l),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(place == null ? l10n.tr('weather') : place.name, style: theme.textTheme.titleLarge),

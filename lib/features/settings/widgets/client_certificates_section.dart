@@ -20,6 +20,7 @@ import '../../../features/mail/providers/mail_providers.dart' show accountsProvi
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/inline_notice.dart' show quietError;
 import '../../../widgets/ui/settings_group.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
 
 class ClientCertificatesSection extends ConsumerStatefulWidget {
   const ClientCertificatesSection({super.key});
@@ -170,6 +171,10 @@ class _ClientCertificatesSectionState extends ConsumerState<ClientCertificatesSe
                 tooltip: l10n.tr('delete'),
                 icon: const Icon(AppIcons.delete),
                 onPressed: () async {
+                  if (!await confirmDestructive(context,
+                      title: l10n.tr('deleteNamedQ').replaceAll('{name}', c.name))) {
+                    return;
+                  }
                   await _store?.remove(c.id);
                   if (mounted) setState(() {});
                 },

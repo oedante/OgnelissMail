@@ -4127,7 +4127,6 @@
     <string name="projFromTemplate">Dari templat</string>
     <string name="projSaveTemplate">Simpan sebagai templat</string>
     <string name="projTemplateName">Nama templat</string>
-    <string name="projNoTemplates">Belum ada templat. Simpan proyek sebagai templat.</string>
     <string name="projStage">Tahap</string>
     <string name="projStageTitleHint">Yang dikerjakan di tahap ini</string>
     <string name="projOrder">Urutan</string>
@@ -4611,4 +4610,24 @@
     <string name="quotaHintICloud">Mail iCloud berbagi penyimpanan iCloud dengan iCloud Drive dan Foto. Apa yang memakainya: di iPhone, Pengaturan → nama Anda → iCloud. Untuk mengosongkan ruang email, hapus pesan besar dan lama di bawah, lalu kosongkan “Dihapus”.</string>
     <string name="quotaHintMail">Ruang kotak surat di server: pesan di semua folder beserta lampiran, termasuk “Dihapus” dan spam. Untuk mengosongkannya, hapus pesan besar dan lama di bawah dan kosongkan “Dihapus”.</string>
     <string name="listOlderViaSearch">Temukan pesan lama dengan pencarian</string>
+    <string name="unsavedTitle">Keluar tanpa menyimpan?</string>
+    <string name="unsavedBody">Yang Anda ketik akan hilang.</string>
+    <string name="unsavedLeave">Jangan simpan</string>
+    <string name="deleteNamedQ">Hapus “{name}”?</string>
+    <string name="smimeRemoveBody">Email terenkripsi tidak akan terbuka di perangkat ini sampai Anda menambahkan sertifikat lagi.</string>
+    <string name="projCancelBody">Tahap yang dibatalkan: {n}. Penerima akan mendapat email bahwa penugasan dibatalkan.</string>
+    <string name="mergeOneQ">Gabungkan kontak?</string>
+    <string name="mergeOneBody">Satu kartu dengan data gabungan akan tersisa; lainnya dihapus, juga di server.</string>
+    <string name="dlpVioClassified">Email bertanda rahasia dikirim ke penerima eksternal</string>
+    <string name="dlpVioSnils">Email berisi nomor SNILS (asuransi Rusia)</string>
+    <string name="dlpVioPassport">Email berisi data paspor</string>
+    <string name="dlpVioAccount">Email berisi nomor rekening bank</string>
+    <string name="dlpVioCard">Email berisi nomor kartu bank</string>
+    <string name="dlpVioMass">Pengiriman massal, penerima: {n}</string>
+    <string name="dlpVioExe">Program di lampiran: {name}</string>
+    <string name="pinRemoveQ">Hapus PIN?</string>
+    <string name="pinRemoveBody">Email akan terbuka tanpa kode.</string>
+    <string name="sendingInMin">Dikirim dalam {n} mnt</string>
+    <string name="calFreeUntil">Tidak ada acara hingga {date}</string>
+    <string name="hiddenFoldersN">Folder tersembunyi: {n}</string>
 </resources>

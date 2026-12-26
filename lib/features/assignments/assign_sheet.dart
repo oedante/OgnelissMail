@@ -25,6 +25,7 @@ import '../../services/mail/own_addresses.dart';
 import '../../services/tasks/task_actions_service.dart' show TaskReschedule;
 import '../../widgets/common/app_sheet.dart';
 import '../../widgets/common/hero_email_transition.dart';
+import '../../widgets/ui/unsaved_guard.dart';
 import '../../widgets/ui/wheel_pickers.dart';
 import '../compose/widgets/people_picker_sheet.dart' show showPeoplePicker;
 import '../mail/providers/mail_providers.dart' show accountsProvider, activeAccountProvider, emailModelFromRow;
@@ -138,7 +139,7 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
     setState(() {
       _source = row;
       _suggest = people.values.take(8).toList();
-      if (_title.text.isEmpty) _title.text = SubjectPrefix.strip(row.subject);
+      if (_title.text.isEmpty) _ownTitle = _title.text = SubjectPrefix.strip(row.subject);
     });
   }
 
@@ -149,6 +150,19 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
     _checkCtrl.dispose();
     super.dispose();
   }
+
+  /// Название, подставленное из письма, — не набранное.
+  String _ownTitle = '';
+
+  /// Есть что терять при случайном закрытии (26.12.2026).
+  bool _dirty() =>
+      !_sending &&
+      (_title.text != _ownTitle ||
+          _note.text.isNotEmpty ||
+          _checkCtrl.text.isNotEmpty ||
+          _to.isNotEmpty ||
+          _files.isNotEmpty ||
+          (_checks?.isNotEmpty ?? false));
 
   void _add(EmailAddress a) {
     if (_to.any((x) => x.email.toLowerCase() == a.email.toLowerCase())) return;
@@ -255,7 +269,10 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
       for (final a in _suggest)
         if (!_to.any((x) => x.email.toLowerCase() == a.email.toLowerCase())) a,
     ];
-    return Padding(
+    return UnsavedGuard(
+      isDirty: _dirty,
+      listenable: Listenable.merge([_title, _note, _checkCtrl]),
+      child: Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: SafeArea(
         child: SingleChildScrollView(
@@ -452,6 +469,7 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
           ]),
         ),
       ),
+    ),
     );
   }
 }

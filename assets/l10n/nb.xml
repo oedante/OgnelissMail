@@ -4154,7 +4154,6 @@
     <string name="projFromTemplate">Fra mal</string>
     <string name="projSaveTemplate">Lagre som mal</string>
     <string name="projTemplateName">Malnavn</string>
-    <string name="projNoTemplates">Ingen maler ennå. Lagre et prosjekt som mal.</string>
     <string name="projStage">Fase</string>
     <string name="projStageTitleHint">Hva som skal gjøres i fasen</string>
     <string name="projOrder">Rekkefølge</string>
@@ -4638,4 +4637,24 @@
     <string name="quotaHintICloud">iCloud Mail deler iCloud-lagringen med iCloud Drive og Bilder. Hva som tar plass: på iPhone, Innstillinger → navnet ditt → iCloud. Frigjør plass til e-post ved å slette store og gamle meldinger nedenfor og tømme «Slettet».</string>
     <string name="quotaHintMail">Postkassens plass på serveren: meldinger i alle mapper med vedlegg, også «Slettet» og søppelpost. Frigjør den ved å slette store og gamle meldinger nedenfor og tømme «Slettet».</string>
     <string name="listOlderViaSearch">Finn eldre e-poster med søk</string>
+    <string name="unsavedTitle">Forlate uten å lagre?</string>
+    <string name="unsavedBody">Det du har skrevet, går tapt.</string>
+    <string name="unsavedLeave">Ikke lagre</string>
+    <string name="deleteNamedQ">Slette «{name}»?</string>
+    <string name="smimeRemoveBody">Krypterte e-poster kan ikke åpnes på denne enheten før du legger til sertifikatet igjen.</string>
+    <string name="projCancelBody">Etapper som avlyses: {n}. Mottakerne får e-post om at oppdragene er avlyst.</string>
+    <string name="mergeOneQ">Slå sammen kontakter?</string>
+    <string name="mergeOneBody">Ett kort med samlede opplysninger blir igjen; resten slettes, også på serveren.</string>
+    <string name="dlpVioClassified">E-post merket som konfidensiell går til eksterne mottakere</string>
+    <string name="dlpVioSnils">E-posten inneholder et SNILS-nummer (russisk forsikring)</string>
+    <string name="dlpVioPassport">E-posten inneholder passopplysninger</string>
+    <string name="dlpVioAccount">E-posten inneholder et kontonummer</string>
+    <string name="dlpVioCard">E-posten inneholder et bankkortnummer</string>
+    <string name="dlpVioMass">Masseutsendelse, mottakere: {n}</string>
+    <string name="dlpVioExe">Program i vedlegg: {name}</string>
+    <string name="pinRemoveQ">Fjerne PIN-koden?</string>
+    <string name="pinRemoveBody">E-posten åpnes uten kode.</string>
+    <string name="sendingInMin">Sendes om {n} min</string>
+    <string name="calFreeUntil">Ingen hendelser til {date}</string>
+    <string name="hiddenFoldersN">Skjulte mapper: {n}</string>
 </resources>

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import '../../core/theme/app_theme.dart';
 import 'inline_notice.dart' show showInlineError;
+import '../../l10n/app_localizations.dart';
 
 enum SyncStatus { idle, syncing, success, error }
 
@@ -105,12 +106,17 @@ class SyncStatusDot extends ConsumerWidget {
         return InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap ?? (message == null ? null : () => showInlineError(message)),
-          child: Padding(
-            padding: const EdgeInsets.all(Space.xs),
+          child: Semantics(
+            button: true,
+            label: AppLocalizations.of(context).tr('error'),
+            child: Padding(
+            // Нажатие 32 × 24, точка прежняя: выше — раздвинула бы шапку.
+            padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.s),
             child: Container(
               width: 8,
               height: 8,
               decoration: BoxDecoration(color: scheme.error, shape: BoxShape.circle),
+            ),
             ),
           ),
         );

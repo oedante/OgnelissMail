@@ -51,6 +51,7 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/adaptive_layout.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
 import '../../../widgets/ui/app_menu_button.dart';
+import '../../../core/errors/error_text.dart';
 
 /// Умные списки.
 enum TaskList { myDay, planned, important, all, mail, completed }
@@ -339,7 +340,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           Expanded(
             child: async.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('$e')),
+              error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
               data: (_) => RefreshIndicator(
                 onRefresh: () async {
                   unawaited(HapticFeedback.mediumImpact());
@@ -432,12 +433,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       return wa.compareTo(wb);
     }
 
-    bool overdue(TaskModel t) {
-      final d = t.dueDate?.toLocal();
-      if (d == null) return false;
-      final dateOnly = d.hour == 0 && d.minute == 0;
-      return dateOnly ? d.isBefore(today) : d.isBefore(now);
-    }
+    bool overdue(TaskModel t) => TaskModel.dueOverdue(t.dueDate, now);
 
     final active = all.where((t) => !t.isDone).toList()..sort(byWhen);
     final sections = <(String, List<TaskModel>, Color?)>[];
@@ -446,7 +442,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       case TaskList.myDay:
         final od = active.where(overdue).toList();
         final td = active.where((t) => !overdue(t) && _inMyDay(t, now)).toList();
-        sections.add((l10n.tr('overdue'), od, AppColors.errorRed));
+        sections.add((l10n.tr('overdue'), od, AppColors.errorText(context)));
         sections.add((l10n.tr('today'), td, null));
         break;
       case TaskList.planned:
@@ -457,7 +453,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           final w = when(t)!;
           return !w.isBefore(a) && w.isBefore(b);
         }
-        sections.add((l10n.tr('overdue'), od, AppColors.errorRed));
+        sections.add((l10n.tr('overdue'), od, AppColors.errorText(context)));
         sections.add((l10n.tr('today'), rest.where((t) => when(t)!.isBefore(tomorrow)).toList(), null));
         sections.add((l10n.tr('tomorrow'), rest.where((t) => inDay(t, tomorrow, tomorrow.add(const Duration(days: 1)))).toList(), null));
         sections.add((l10n.tr('thisWeek'), rest.where((t) => inDay(t, tomorrow.add(const Duration(days: 1)), weekEnd)).toList(), null));
@@ -617,7 +613,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           leading: CircleAvatar(
             backgroundColor: (due ? AppColors.errorRed : theme.colorScheme.primary).withValues(alpha: 0.12),
             child: Icon(flag ? AppIcons.flag : (followUp ? AppIcons.reply : AppIcons.alarm),
-                color: due ? AppColors.errorRed : theme.colorScheme.primary, size: 20),
+                color: due ? AppColors.errorText(context) : theme.colorScheme.primary, size: 20),
           ),
           title: Text(e.subject.isEmpty ? l10n.tr('noSubject') : e.subject, maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: Text(
@@ -681,7 +677,7 @@ class _TaskTile extends StatelessWidget {
     final theme = Theme.of(context);
     final t = task;
     final scheme = theme.colorScheme;
-    final meta = _meta(theme);
+    final meta = _meta(context, theme);
 
     return Dismissible(
       key: ValueKey('dismiss_${t.accountId}|${t.id}'),
@@ -773,7 +769,7 @@ class _TaskTile extends StatelessWidget {
     );
   }
 
-  List<Widget> _meta(ThemeData theme) {
+  List<Widget> _meta(BuildContext context, ThemeData theme) {
     final t = task;
     final out = <Widget>[];
     final now = DateTime.now();
@@ -804,11 +800,10 @@ class _TaskTile extends StatelessWidget {
 
     final due = t.dueDate?.toLocal();
     if (due != null) {
-      final dateOnly = due.hour == 0 && due.minute == 0;
-      final od = !t.isDone && (dateOnly ? due.isBefore(today) : due.isBefore(now));
+      final od = !t.isDone && TaskModel.dueOverdue(due, now);
       final isToday = DateTime(due.year, due.month, due.day) == today;
       out.add(item(AppIcons.event, rel(due),
-          color: od ? AppColors.errorRed : (isToday && !t.isDone ? theme.colorScheme.primary : null)));
+          color: od ? AppColors.errorText(context) : (isToday && !t.isDone ? theme.colorScheme.primary : null)));
     }
     final rem = t.reminderAt?.toLocal();
     if (rem != null && !t.isDone) {
@@ -822,7 +817,7 @@ class _TaskTile extends StatelessWidget {
     if ((t.description ?? '').trim().isNotEmpty) out.add(Icon(AppIcons.notes, size: 14, color: theme.hintColor));
     if (t.linkedEmailId != null) out.add(Icon(AppIcons.mail, size: 14, color: theme.hintColor));
     if (t.priority == TaskPriority.high || t.priority == TaskPriority.urgent) {
-      out.add(const Icon(AppIcons.priority_high, size: 14, color: AppColors.errorRed));
+      out.add(Icon(AppIcons.priority_high, size: 14, color: AppColors.errorText(context)));
     }
     for (final tag in t.tags.take(3)) {
       out.add(Container(

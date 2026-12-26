@@ -45,6 +45,10 @@ class _FakeImap extends ImapService {
   bool uidPlus = true;
   var _uid = 0;
 
+  /// Номер следующей копии: удалённые копии приложение помнит до
+  /// перезапуска — тест, которому это мешает, берёт свои номера.
+  set nextUid(int v) => _uid = v - 1;
+
   @override
   Future<({String path, int? uid})?> saveDraft(
     AccountModel account, {
@@ -70,9 +74,14 @@ class _FakeActions extends EmailActionsService {
   _FakeActions(super.ref);
   final deleted = <({String id, String folderId, bool hard})>[];
 
+  /// Ящики, в которых удаляли, — по порядку [deleted].
+  final boxes = <String>[];
+
   @override
-  Future<void> delete(AccountModel account, String emailId, String folderId, {bool hard = false}) async =>
-      deleted.add((id: emailId, folderId: folderId, hard: hard));
+  Future<void> delete(AccountModel account, String emailId, String folderId, {bool hard = false}) async {
+    boxes.add(account.id);
+    deleted.add((id: emailId, folderId: folderId, hard: hard));
+  }
 }
 
 class _Accounts extends AccountsNotifier {
@@ -101,10 +110,20 @@ void main() {
     createdAt: DateTime(2026),
   );
 
-  Future<void> draft(String body, {String? parentId = 'r|a1|INBOX:7', String? files}) =>
+  final other = AccountModel(
+    id: 'a2',
+    type: AccountType.imap,
+    email: 'me@home.example',
+    displayName: 'Me',
+    username: 'me@home.example',
+    imapServer: '127.0.0.1',
+    createdAt: DateTime(2026),
+  );
+
+  Future<void> draft(String body, {String? parentId = 'r|a1|INBOX:7', String? files, String box = 'a1'}) =>
       db.into(db.emails).insertOnConflictUpdate(EmailsCompanion.insert(
             id: 'draft-1',
-            accountId: 'a1',
+            accountId: box,
             folderId: 'drafts',
             fromEmail: '',
             toRecipients: jsonEncode([
@@ -127,6 +146,8 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await db.into(db.accounts).insert(AccountsCompanion.insert(
         id: 'a1', type: 0, email: 'me@example.com', displayName: 'Me', username: 'me', createdAt: DateTime(2026)));
+    await db.into(db.accounts).insert(AccountsCompanion.insert(
+        id: 'a2', type: 0, email: 'me@home.example', displayName: 'Me', username: 'me', createdAt: DateTime(2026)));
     // Исходное письмо ответа: его Message-ID и цепочка.
     await db.into(db.emails).insert(EmailsCompanion.insert(
           id: 'INBOX:7',
@@ -146,7 +167,7 @@ void main() {
       sharedPrefsProvider.overrideWithValue(prefs),
       imapServiceProvider.overrideWithValue(imap),
       emailActionsProvider.overrideWith((ref) => actions = _FakeActions(ref)),
-      accountsProvider.overrideWith((ref) => accounts = _Accounts(db, [acc])),
+      accountsProvider.overrideWith((ref) => accounts = _Accounts(db, [acc, other])),
     ]);
     c.read(accountsProvider);
     await accounts.loaded;
@@ -230,6 +251,69 @@ void main() {
       (id: 'Drafts:40', folderId: 'Drafts', hard: true),
       (id: 'Drafts:1', folderId: 'Drafts', hard: true),
     ], reason: 'открытую копию уже заменили — второй раз её не трогаем');
+  });
+
+  // «От» в письме сменили (26.12.2026): копия осталась в прежнем ящике, а
+  // удалялась в новом — там под тем же номером могло быть другое письмо.
+  Future<void> switchBox(String body) async {
+    await (db.delete(db.emails)..where((e) => e.id.equals('draft-1'))).go();
+    await draft(body, box: 'a2');
+  }
+
+  test('сменили «От»: копия — в новом ящике, прежняя удаляется в прежнем', () async {
+    await draft('<p>Начало</p>');
+    await sync.uploadWhileEditing('draft-1', 'a1');
+    await switchBox('<p>Начало</p>');
+    expect(await sync.uploadWhileEditing('draft-1', 'a2'), 'Drafts:1', reason: 'текст тот же, а ящик другой');
+    expect(imap.saved, hasLength(2));
+    expect(actions.deleted.single, (id: 'Drafts:1', folderId: 'Drafts', hard: true));
+    expect(actions.boxes, ['a1']);
+
+    // Отправили — удаляется копия в новом ящике.
+    await sync.dropServerCopy(other, 'draft-1');
+    expect(actions.deleted.last.id, 'Drafts:2');
+    expect(actions.boxes, ['a1', 'a2']);
+  });
+
+  test('сменили «От» и закрыли сразу: выгружается в новый ящик, прежняя копия удаляется', () async {
+    await draft('<p>Начало</p>');
+    await sync.uploadWhileEditing('draft-1', 'a1');
+    await switchBox('<p>Начало</p>');
+    expect(await sync.upload('draft-1', 'a2'), isTrue);
+    expect(imap.saved, hasLength(2));
+    expect(actions.boxes, ['a1']);
+  });
+
+  test('сменили «От» у открытого из папки черновика и отправили: он удаляется в своём ящике', () async {
+    const opened = (id: 'Drafts:40', folderId: 'Drafts');
+    await sync.rememberReplace('draft-1', opened, accountId: 'a1');
+    await switchBox('<p>Правка</p>');
+    expect(await sync.uploadWhileEditing('draft-1', 'a2'), 'Drafts:40');
+    expect(actions.boxes, ['a1']);
+    // Окно не успело узнать о замене: открытую копию второй раз не трогаем,
+    // выгруженная — в новом ящике.
+    await sync.dropServerCopy(acc, 'draft-1', original: opened);
+    expect(actions.deleted, [
+      (id: 'Drafts:40', folderId: 'Drafts', hard: true),
+      (id: 'Drafts:1', folderId: 'Drafts', hard: true),
+    ]);
+    expect(actions.boxes, ['a1', 'a2']);
+  });
+
+  test('номера совпали: черновик другого ящика с тем же номером — удаляются оба, каждый в своём', () async {
+    imap.nextUid = 77;
+    await draft('<p>Правка</p>', box: 'a2');
+    await sync.uploadWhileEditing('draft-1', 'a2'); // «Drafts:77» во втором ящике
+    await sync.dropServerCopy(acc, 'draft-1', original: (id: 'Drafts:77', folderId: 'Drafts'));
+    expect([for (final d in actions.deleted) d.id], ['Drafts:77', 'Drafts:77']);
+    expect(actions.boxes, ['a2', 'a1']);
+  });
+
+  test('ящик прежней копии отключён от приложения — в другом ничего не удаляется', () async {
+    await sync.rememberReplace('draft-1', (id: 'Drafts:40', folderId: 'Drafts'), accountId: 'нет');
+    await draft('<p>Правка</p>');
+    expect(await sync.upload('draft-1', 'a1'), isTrue);
+    expect(actions.deleted, isEmpty);
   });
 
   test('файлы, которые отправка берёт с сервера, — письмо с ними не удаляется', () async {

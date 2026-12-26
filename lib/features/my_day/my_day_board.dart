@@ -494,11 +494,17 @@ extension _MyDayBoard on _MyDayScreenState {
               padding: const EdgeInsets.fromLTRB(Space.m, Space.m, Space.m, Space.xs),
               child: Row(children: [
                 Expanded(
-                  child: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                  child: Text(title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: col == _Col.overdue && cards.isNotEmpty ? AppColors.errorText(context) : null)),
                 ),
                 Text('${cards.length}', style: theme.textTheme.labelMedium?.copyWith(color: AppColors.mutedText(context))),
               ]),
             ),
+            // «Всё на сегодня» — и на широкой доске, как в узкой (26.12.2026).
+            if (col == _Col.overdue && cards.isNotEmpty)
+              Align(alignment: AlignmentDirectional.centerStart, child: _allTodayButton(cards, l10n)),
             Expanded(
               child: cards.isEmpty
                   ? ListView(children: [

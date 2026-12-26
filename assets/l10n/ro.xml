@@ -4181,7 +4181,6 @@
     <string name="projFromTemplate">Din șablon</string>
     <string name="projSaveTemplate">Salvează ca șablon</string>
     <string name="projTemplateName">Numele șablonului</string>
-    <string name="projNoTemplates">Încă nu există șabloane. Salvați un proiect ca șablon.</string>
     <string name="projStage">Etapă</string>
     <string name="projStageTitleHint">Ce trebuie făcut în această etapă</string>
     <string name="projOrder">Ordine</string>
@@ -4665,4 +4664,24 @@
     <string name="quotaHintICloud">iCloud Mail împarte spațiul iCloud cu iCloud Drive și Poze. Ce îl ocupă: pe iPhone, Configurări → numele dvs. → iCloud. Pentru a elibera spațiu de e-mail, ștergeți mesajele mari și vechi de mai jos, apoi goliți „Șterse”.</string>
     <string name="quotaHintMail">Spațiul căsuței pe server: mesajele din toate dosarele, cu atașamente, inclusiv „Șterse” și spamul. Pentru a-l elibera, ștergeți mesajele mari și vechi de mai jos și goliți „Șterse”.</string>
     <string name="listOlderViaSearch">Găsiți mesajele mai vechi prin căutare</string>
+    <string name="unsavedTitle">Ieși fără a salva?</string>
+    <string name="unsavedBody">Datele introduse se vor pierde.</string>
+    <string name="unsavedLeave">Nu salva</string>
+    <string name="deleteNamedQ">Ștergi „{name}”?</string>
+    <string name="smimeRemoveBody">Mesajele criptate nu se vor deschide pe acest dispozitiv până nu adaugi din nou certificatul.</string>
+    <string name="projCancelBody">Etape de anulat: {n}. Executanții vor primi e-mailuri că sarcinile sunt anulate.</string>
+    <string name="mergeOneQ">Îmbini contactele?</string>
+    <string name="mergeOneBody">Va rămâne o singură fișă cu toate datele; celelalte se șterg, inclusiv de pe server.</string>
+    <string name="dlpVioClassified">Mesaj marcat confidențial către destinatari externi</string>
+    <string name="dlpVioSnils">Mesajul conține un număr SNILS (asigurare rusă)</string>
+    <string name="dlpVioPassport">Mesajul conține date de pașaport</string>
+    <string name="dlpVioAccount">Mesajul conține un număr de cont bancar</string>
+    <string name="dlpVioCard">Mesajul conține un număr de card bancar</string>
+    <string name="dlpVioMass">Trimitere în masă, destinatari: {n}</string>
+    <string name="dlpVioExe">Program în atașament: {name}</string>
+    <string name="pinRemoveQ">Elimini codul PIN?</string>
+    <string name="pinRemoveBody">E-mailul se va deschide fără cod.</string>
+    <string name="sendingInMin">Se trimite în {n} min</string>
+    <string name="calFreeUntil">Niciun eveniment până la {date}</string>
+    <string name="hiddenFoldersN">Dosare ascunse: {n}</string>
 </resources>

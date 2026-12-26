@@ -602,6 +602,43 @@ class NotificationService {
     );
   }
 
+  /// Быстрый ответ из шторки остановила «Защита данных» (26.12.2026): письмо
+  /// не ушло. Причина и набранный текст — здесь же, чтобы он не пропал;
+  /// нажатие открывает письмо.
+  Future<void> showReplyBlockedNotification({
+    required String accountId,
+    required String emailId,
+    required String folderId,
+    required String reason,
+    required String text,
+  }) async {
+    if (_skipOnThisPlatform()) return;
+    if (!_initialized) await initialize();
+    final title = _t('dlpSendBlocked');
+    const darwin = DarwinNotificationDetails(presentAlert: true, presentSound: false);
+    await _plugin.show(
+      id: notificationIdForEmail(accountId, emailId),
+      title: title,
+      body: '$reason\n$text',
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'email_default_${_soundOn ? 's' : 'n'}${_vibrationOn ? 'v' : 'n'}',
+          _t('ntfChMail'),
+          importance: Importance.high,
+          priority: Priority.high,
+          visibility: NotificationVisibility.private,
+          groupKey: 'email_$accountId',
+          playSound: false,
+          enableVibration: false,
+          styleInformation: BigTextStyleInformation('$reason\n$text', contentTitle: title),
+        ),
+        iOS: darwin,
+        macOS: darwin,
+      ),
+      payload: jsonEncode({'type': 'email', 'accountId': accountId, 'emailId': emailId, 'folderId': folderId}),
+    );
+  }
+
   /// Вид уведомления о письме на Android. [messenger] — «как в
   /// мессенджерах» (1.9.x): MessagingStyle, отправитель — Person с фото или
   /// буквой, сообщение — тема и ниже начало письма. Иначе — прежний

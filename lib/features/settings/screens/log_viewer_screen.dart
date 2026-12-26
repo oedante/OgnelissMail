@@ -29,6 +29,8 @@ import '../../mail/providers/mail_providers.dart' show accountsProvider;
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
+import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../widgets/ui/app_menu_button.dart';
 
 class LogViewerScreen extends ConsumerStatefulWidget {
   const LogViewerScreen({super.key});
@@ -151,18 +153,11 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
 
   Future<void> _clearLogs() async {
     final l10n = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('clearLogsQ')),
-        content: Text(l10n.tr('clearLogsWarn')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tr('cancel'))),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('clear'))),
-        ],
-      ),
-    );
-    if (ok != true) return;
+    final ok = await confirmDestructive(context,
+        title: l10n.tr('clearLogsQ'),
+        message: l10n.tr('clearLogsWarn'),
+        action: l10n.tr('clear'));
+    if (!ok) return;
     await AppLogger.clearLogs();
     await _load();
     AppLogger.info(l10n.tr('logsCleared'));
@@ -178,44 +173,40 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
         actions: [
           HelpButton(text: l10n.tr('logsHelp'), title: l10n.tr('logsTitle')),
           IconButton(
-            icon: const Icon(AppIcons.refresh),
-            tooltip: l10n.tr('refresh'),
-            onPressed: _load,
-          ),
-          IconButton(
-            icon: const Icon(AppIcons.content_copy),
-            tooltip: l10n.tr('copy'),
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: _logs));
-              showInlineNotice(l10n.tr('logsCopied'), duration: const Duration(seconds: 2));
-            },
-          ),
-          IconButton(
             icon: const Icon(AppIcons.support_agent),
             tooltip: l10n.tr('logSendSupport'),
             onPressed: _busy ? null : _sendToSupport,
           ),
-          IconButton(
-            icon: const Icon(AppIcons.save_alt),
-            tooltip: l10n.tr('logSave'),
-            onPressed: _busy ? null : _saveFile,
-          ),
-          if (!_desktop)
-            IconButton(
-              icon: const Icon(AppIcons.share),
-              tooltip: l10n.tr('shareFile'),
-              onPressed: _busy ? null : _sharePackage,
-            ),
-          if (_desktop)
-            IconButton(
-              icon: const Icon(AppIcons.folder_open),
-              tooltip: l10n.tr('logOpenFolder'),
-              onPressed: _openFolder,
-            ),
-          IconButton(
-            icon: const Icon(AppIcons.delete),
-            tooltip: l10n.tr('clear'),
-            onPressed: _clearLogs,
+          // Остальное — в меню (26.12.2026): семь значков подряд сжимали
+          // заголовок до пары букв, а «Очистить» стояла рядом с «Поделиться».
+          AppMenuButton<String>(
+            tooltip: l10n.tr('more'),
+            onSelected: (v) {
+              switch (v) {
+                case 'refresh':
+                  unawaited(_load());
+                case 'copy':
+                  unawaited(Clipboard.setData(ClipboardData(text: _logs)));
+                  showInlineNotice(l10n.tr('logsCopied'), duration: const Duration(seconds: 2));
+                case 'save':
+                  if (!_busy) unawaited(_saveFile());
+                case 'share':
+                  if (!_busy) unawaited(_sharePackage());
+                case 'folder':
+                  unawaited(_openFolder());
+                case 'clear':
+                  unawaited(_clearLogs());
+              }
+            },
+            itemBuilder: (_) => [
+              AppMenuEntry(value: 'refresh', icon: AppIcons.refresh, label: l10n.tr('refresh')),
+              AppMenuEntry(value: 'copy', icon: AppIcons.content_copy, label: l10n.tr('copy')),
+              AppMenuEntry(value: 'save', icon: AppIcons.save_alt, label: l10n.tr('logSave')),
+              if (!_desktop) AppMenuEntry(value: 'share', icon: AppIcons.share, label: l10n.tr('shareFile')),
+              if (_desktop) AppMenuEntry(value: 'folder', icon: AppIcons.folder_open, label: l10n.tr('logOpenFolder')),
+              const AppMenuEntry.divider(),
+              AppMenuEntry(value: 'clear', icon: AppIcons.delete, label: l10n.tr('clear'), destructive: true),
+            ],
           ),
         ],
       )),

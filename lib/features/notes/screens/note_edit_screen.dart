@@ -16,13 +16,14 @@ import '../../mail/providers/mail_providers.dart';
 import '../providers/notes_provider.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError;
+import '../../../core/errors/error_text.dart';
 
 class NoteEditScreen extends ConsumerStatefulWidget {
   /// id существующей заметки (null — создание новой).
   final String? noteId;
   /// Панель справа от списка (планшет): вместо возврата назад — этот вызов,
-  /// вместо стрелки «Назад» — крестик; несохранённое сохраняется при смене
-  /// заметки или закрытии панели.
+  /// вместо стрелки «Назад» — крестик. Несохранённое сохраняется само — при
+  /// смене заметки, закрытии панели и «Назад» на телефоне (26.12.2026).
   final VoidCallback? onDone;
   const NoteEditScreen({super.key, this.noteId, this.onDone});
 
@@ -38,6 +39,9 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
   bool _saved = false;
   late final NotesNotifier _notes;
   String? _accountId;
+
+  /// Ящик открытой заметки (null — личная, только на этом устройстве).
+  String? _noteAccountId;
 
   bool get _embedded => widget.onDone != null;
 
@@ -57,26 +61,35 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
     if (widget.noteId != null) {
       _load();
     }
-    _titleController.addListener(() => _dirty = true);
-    _bodyController.addListener(() => _dirty = true);
+    // Слушатель срабатывает и от движения курсора — правкой считается
+    // только другой текст.
+    _titleController.addListener(_touched);
+    _bodyController.addListener(_touched);
   }
+
+  String _loadedTitle = '', _loadedBody = '';
+  void _touched() => _dirty = _titleController.text != _loadedTitle || _bodyController.text != _loadedBody;
 
   Future<void> _load() async {
     setState(() => _loading = true);
     final note = await ref.read(notesNotifierProvider).getById(widget.noteId!);
     if (note != null && mounted) {
+      _loadedTitle = note.title;
+      _loadedBody = note.body;
       _titleController.text = note.title;
       _bodyController.text = note.body;
       _dirty = false;
+      _noteAccountId = note.accountId;
     }
     if (mounted) setState(() => _loading = false);
   }
 
   @override
   void dispose() {
-    // Панель планшета: открыли другую заметку или закрыли панель — правка
-    // не теряется (на телефоне по-прежнему «Сохранить» или назад без записи).
-    if (_embedded && _dirty && !_saved) {
+    // Вышли без «Сохранить» — правка не теряется, как в любых заметках:
+    // раньше это было только в панели планшета, а на телефоне «Назад»
+    // молча стирал набранное (26.12.2026).
+    if (_dirty && !_saved) {
       final title = _titleController.text.trim();
       final body = _bodyController.text;
       if (title.isNotEmpty || body.trim().isNotEmpty) {
@@ -103,6 +116,8 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
 
     final account = ref.read(activeAccountProvider);
     final notifier = ref.read(notesNotifierProvider);
+    // До записи: «Назад», нажатый в это время, сохранил бы заметку вторично.
+    _saved = true;
     try {
       if (widget.noteId == null) {
         await notifier.create(title: title, body: body, accountId: account?.id);
@@ -110,11 +125,11 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
         await notifier.update(widget.noteId!, title: title, body: body);
       }
       unawaited(HapticFeedback.mediumImpact());
-      _saved = true;
       if (mounted) _close();
     } catch (e) {
+      _saved = false;
       if (mounted) {
-        showInlineError('${l10n.error}: $e');
+        showInlineError('${l10n.tr('failedToSave')}: ${shownErrorText(e, l10n)}');
       }
     }
   }
@@ -122,7 +137,12 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final account = ref.watch(activeAccountProvider);
+    // Свой ящик заметки, а не открытый в почте (26.12.2026); у новой —
+    // тот, куда она сохранится.
+    final active = ref.watch(activeAccountProvider);
+    final account = widget.noteId == null
+        ? active
+        : ref.watch(accountsProvider).where((a) => a.id == _noteAccountId).firstOrNull;
     final canSave = _titleController.text.trim().isNotEmpty || _bodyController.text.trim().isNotEmpty;
 
     return Scaffold(

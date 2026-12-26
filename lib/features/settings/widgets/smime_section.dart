@@ -19,6 +19,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/security/smime_service.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError;
 import '../../../widgets/ui/settings_group.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
 
 class SmimeSection extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -76,7 +77,7 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
-      showInlineError('${l10n.tr('smimeBadFile')}: $e');
+      showInlineError(l10n.tr('smimeBadFile'));
     }
   }
 
@@ -114,6 +115,11 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
   }
 
   Future<void> _remove() async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirmDestructive(context,
+        title: l10n.tr('deleteNamedQ').replaceAll('{name}', _cert?.commonName ?? ''),
+        message: l10n.tr('smimeRemoveBody'));
+    if (!ok || !mounted) return;
     await ref.read(smimeServiceProvider).removeIdentity(widget.account.id);
     if (mounted) setState(() => _cert = null);
   }
@@ -195,7 +201,7 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
             SettingsItem(
               icon: AppIcons.delete,
               title: l10n.tr('smimeRemove'),
-              color: AppColors.mutedText(context),
+              color: AppColors.errorText(context),
               onTap: _remove,
             ),
           ],

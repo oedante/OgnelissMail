@@ -90,12 +90,13 @@ class SenderSafetyBanner extends ConsumerStatefulWidget {
     return s.detail != null ? '$base: ${s.detail}' : base;
   }
 
-  static Color colorOf(SafetyLevel level) {
+  /// Цвет надписи и значка — для чтения на светлой и тёмной теме.
+  static Color colorOf(BuildContext context, SafetyLevel level) {
     switch (level) {
-      case SafetyLevel.danger: return AppColors.errorRed;
-      case SafetyLevel.warning: return AppColors.accentOrange;
-      case SafetyLevel.info: return AppColors.infoBlue;
-      case SafetyLevel.none: return AppColors.infoBlue;
+      case SafetyLevel.danger: return AppColors.errorText(context);
+      case SafetyLevel.warning: return AppColors.accentOrangeText(context);
+      case SafetyLevel.info: return AppColors.infoText(context);
+      case SafetyLevel.none: return AppColors.infoText(context);
     }
   }
 
@@ -164,7 +165,7 @@ class _SenderSafetyBannerState extends ConsumerState<SenderSafetyBanner> {
         // Порог показа задаётся профилем (Базовый — только danger).
         if (!flags.showSafetyLevel(level.index)) return const SizedBox.shrink();
 
-        final color = SenderSafetyBanner.colorOf(level);
+        final color = SenderSafetyBanner.colorOf(context, level);
         final title = SenderSafetyBanner._title(level, l10n);
 
         return Container(

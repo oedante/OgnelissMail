@@ -41,6 +41,31 @@ enum MailNoticeTone { neutral, info, warning }
 
 /// Одно сведение о письме — чип строки сведений.
 class MailNotice {
+  /// Порядок чипов (26.12.2026): на телефоне видны первые два-три, и
+  /// предупреждение не должно стоять за «Отписаться» и масштабом. Сначала —
+  /// чему нельзя верить и что не дошло, потом — что ждёт вас, потом —
+  /// удобства.
+  static const _order = [
+    'safety', 'smime', 'delivery', 'folder', 'code', 'assignment', 'control', 'flagDue', 'later', 'importance', //
+    'images', 'translate', 'readReceipt', 'unsubscribe', 'scale',
+  ];
+
+  static List<MailNotice> byImportance(List<MailNotice> list) {
+    int rank(MailNotice n) {
+      final i = _order.indexOf(n.id);
+      return i < 0 ? _order.length : i;
+    }
+
+    // Равные (категории) — в прежнем порядке: сортировка списка в Dart не
+    // обещает его сохранить.
+    final indexed = list.indexed.toList()
+      ..sort((a, b) {
+        final byRank = rank(a.$2).compareTo(rank(b.$2));
+        return byRank != 0 ? byRank : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, n) in indexed) n];
+  }
+
   /// Постоянный ключ: по нему строка помнит, какой чип раскрыт.
   final String id;
   final IconData? icon;

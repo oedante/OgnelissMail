@@ -26,6 +26,8 @@ import '../../../widgets/ui/app_menu_button.dart';
 import '../../../services/mail/mail_tags.dart';
 import '../../../data/models/account_model.dart';
 import '../widgets/mail_tag_chips.dart';
+import '../../../widgets/ui/unsaved_guard.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
 
 class SignaturesSettingsScreen extends ConsumerWidget {
   const SignaturesSettingsScreen({super.key, this.accountId});
@@ -65,6 +67,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
               ),
       )),
       floatingActionButton: FloatingActionButton(
+        tooltip: l10n.tr('add'),
         onPressed: () => _editSignature(context, ref, null),
         child: const Icon(AppIcons.add),
       ),
@@ -101,7 +104,9 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                       case 'down':
                         n.move(g.id, 1);
                       case 'delete':
-                        n.remove(g.id);
+                        unawaited(confirmDestructive(context,
+                                title: l10n.tr('deleteNamedQ').replaceAll('{name}', _sampleGreeting(l10n, g.text, account)))
+                            .then((ok) => ok ? n.remove(g.id) : null));
                     }
                   },
                   // Порядок своих приветствий — в выборе по умолчанию и в
@@ -157,7 +162,9 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                     if (action == 'default') {
                       ref.read(signaturesProvider.notifier).setDefault(sig.id);
                     } else if (action == 'delete') {
-                      ref.read(signaturesProvider.notifier).deleteSignature(sig.id);
+                      final n = ref.read(signaturesProvider.notifier);
+                      unawaited(confirmDestructive(context, title: l10n.tr('deleteNamedQ').replaceAll('{name}', sig.name))
+                          .then((ok) => ok ? n.deleteSignature(sig.id) : null));
                     }
                   },
                   itemBuilder: (_) => [
@@ -245,7 +252,10 @@ class SignaturesSettingsScreen extends ConsumerWidget {
     return showAppSheet(
       context: context,
       isScrollControlled: true,
-      builder: (ctx) => Padding(
+      builder: (ctx) => UnsavedGuard(
+        isDirty: () => text.text != (existing?.text ?? ''),
+        listenable: text,
+        child: Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(ctx).viewInsets.bottom,
           left: Space.l, right: Space.l, top: Space.l,
@@ -328,6 +338,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -375,14 +386,24 @@ class SignaturesSettingsScreen extends ConsumerWidget {
     // при вставке в письмо пропадал.
     final initialHtml = SignatureService.normalizeFont(existing?.htmlContent ?? '');
     String? lastHtml = existing == null ? null : initialHtml;
+    // Правка в редакторе. Окно из запаса само присылает HTML сразу после
+    // подстановки подписи — в счёт идёт то, что после касания текста.
+    final htmlTouched = ValueNotifier(false);
+    var editorFocused = false;
     final bodyStyle = ComposeStylesNotifier.styleFor(
             ref.read(composeStylesProvider), ref.read(accountOrActiveProvider(accountId))?.id)
         .css;
 
-    showAppSheet(
+    unawaited(showAppSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (ctx) => Padding(
+      builder: (ctx) => UnsavedGuard(
+        isDirty: () =>
+            htmlTouched.value ||
+            nameController.text != (existing?.name ?? '') ||
+            plainController.text != (existing?.plainContent ?? ''),
+        listenable: Listenable.merge([nameController, plainController, htmlTouched]),
+        child: Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(ctx).viewInsets.bottom,
           left: Space.l, right: Space.l, top: Space.l,
@@ -415,7 +436,11 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                           bodyStyle: bodyStyle,
                           placeholder: l10n.tr('signatureText'),
                           height: 320,
-                          onChanged: (h) => lastHtml = h,
+                          onChanged: (h) {
+                            lastHtml = h;
+                            if (editorFocused) htmlTouched.value = true;
+                          },
+                          onFocus: () => editorFocused = true,
                           onPickImage: pickInlineImageDataUri,
                           onFailed: () => setLocal(() => editorFailed = true),
                         ),
@@ -439,6 +464,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                   onInsert: (t) {
                     if (useHtml && !editorFailed) {
                       unawaited(htmlController.insertHtml(t));
+                      htmlTouched.value = true;
                     } else {
                       insertAtCursor(plainController, t);
                     }
@@ -466,6 +492,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                         final html = SignatureService.normalizeFont(imported.html);
                         unawaited(htmlController.setHtml(html));
                         lastHtml = html;
+                        htmlTouched.value = true;
                       } else {
                         plainController.text = imported.plain;
                       }
@@ -533,6 +560,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
           ),
         ),
       ),
-    );
+      ),
+    ));
   }
 }

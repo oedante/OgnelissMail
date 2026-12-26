@@ -53,6 +53,7 @@ import '../../../widgets/common/simple_html_text.dart';
 import '../../../services/security/tracker_blocker.dart' show trackerBlockerProvider;
 import '../../../services/mail/attachment_cache_service.dart' show attachmentCacheProvider;
 import '../../../data/models/calendar_event_model.dart' show EventFile;
+import '../../../core/errors/error_text.dart';
 
 /// Событие по (id, аккаунт) — поток: правка или синхронизация обновляют экран.
 final eventByIdProvider =
@@ -77,7 +78,7 @@ class EventDetailsScreen extends ConsumerWidget {
     final async = ref.watch(eventByIdProvider((eventId, accountId)));
     return async.when(
       loading: () => Scaffold(appBar: TextScaleCapBar(child: _bar(context)), body: const Center(child: CircularProgressIndicator())),
-      error: (e, _) => Scaffold(appBar: TextScaleCapBar(child: _bar(context)), body: Center(child: Text('${l10n.error}: $e'))),
+      error: (e, _) => Scaffold(appBar: TextScaleCapBar(child: _bar(context)), body: Center(child: Text('${l10n.error}: ${shownErrorText(e, l10n)}'))),
       data: (event) {
         if (event == null) {
           return Scaffold(
@@ -596,9 +597,9 @@ class _RepliesSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.m),
           child: Wrap(spacing: Space.s, runSpacing: Space.s, children: [
-            chip(AppIcons.check_circle, AppColors.successGreen, l10n.tr('repliesAccepted'), sum.accepted),
-            chip(AppIcons.help, AppColors.accentOrange, l10n.tr('repliesTentative'), sum.tentative),
-            chip(AppIcons.cancel, AppColors.errorRed, l10n.tr('repliesDeclined'), sum.declined),
+            chip(AppIcons.check_circle, AppColors.successText(context), l10n.tr('repliesAccepted'), sum.accepted),
+            chip(AppIcons.help, AppColors.accentOrangeText(context), l10n.tr('repliesTentative'), sum.tentative),
+            chip(AppIcons.cancel, AppColors.errorText(context), l10n.tr('repliesDeclined'), sum.declined),
             chip(AppIcons.schedule, theme.hintColor, l10n.tr('repliesNone'), sum.none),
           ]),
         ),
@@ -612,7 +613,7 @@ class _RepliesSection extends StatelessWidget {
                   Icon(
                     switch (r.kind) { 1 => AppIcons.check_circle, 2 => AppIcons.help, _ => AppIcons.cancel },
                     size: 18,
-                    color: switch (r.kind) { 1 => AppColors.successGreen, 2 => AppColors.accentOrange, _ => AppColors.errorRed },
+                    color: switch (r.kind) { 1 => AppColors.successText(context), 2 => AppColors.accentOrangeText(context), _ => AppColors.errorText(context) },
                   ),
                   const SizedBox(width: Space.s),
                   Expanded(child: Text(nameOf(r), style: theme.textTheme.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis)),
@@ -835,8 +836,8 @@ class _Person extends StatelessWidget {
                   },
                   size: 16,
                   color: switch (response) {
-                    1 => AppColors.successGreen,
-                    2 => AppColors.accentOrange,
+                    1 => AppColors.successText(context),
+                    2 => AppColors.accentOrangeText(context),
                     _ => theme.colorScheme.error,
                   },
                 ),
@@ -980,7 +981,7 @@ class _MyResponseState extends ConsumerState<_MyResponse> {
               ? l10n.tr('yourResponseNone')
               : l10n.tr(switch (cur) { 'accept' => 'youAccepted', 'tentative' => 'youTentative', _ => 'youDeclined' }),
           style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w600, color: cur == null ? AppColors.accentOrange : null),
+              fontWeight: FontWeight.w600, color: cur == null ? AppColors.accentOrangeText(context) : null),
         ),
         if (series)
           Padding(
@@ -997,9 +998,9 @@ class _MyResponseState extends ConsumerState<_MyResponse> {
         else
           LayoutBuilder(builder: (context, box) {
             final buttons = [
-              btn(AppIcons.check, 'accept', AppColors.successGreen),
-              btn(AppIcons.help, 'tentative', AppColors.accentOrange),
-              btn(AppIcons.close, 'decline', AppColors.errorRed),
+              btn(AppIcons.check, 'accept', AppColors.successText(context)),
+              btn(AppIcons.help, 'tentative', AppColors.accentOrangeText(context)),
+              btn(AppIcons.close, 'decline', AppColors.errorText(context)),
             ];
             final row = box.maxWidth >= MediaQuery.textScalerOf(context).scale(3 * 104 + 2 * Space.s);
             if (row) {
@@ -1076,9 +1077,9 @@ class _MyResponseState extends ConsumerState<_MyResponse> {
       subtitle: widget.event.title.trim().isEmpty ? null : widget.event.title.trim(),
       icon: switch (response) { 'accept' => AppIcons.check, 'tentative' => AppIcons.help, _ => AppIcons.close },
       iconColor: switch (response) {
-        'accept' => AppColors.successGreen,
-        'tentative' => AppColors.accentOrange,
-        _ => AppColors.errorRed,
+        'accept' => AppColors.successText(context),
+        'tentative' => AppColors.accentOrangeText(context),
+        _ => AppColors.errorText(context),
       },
       hint: l10n.tr('meetingCommentHint'),
       actionLabel: l10n.tr('send'),
@@ -1166,7 +1167,7 @@ class _MyResponseState extends ConsumerState<_MyResponse> {
             : (proposedStart != null && r.proposed ? l10n.tr('meetingProposalSent') : null);
       });
     } catch (err) {
-      if (mounted) setState(() => _error = '${l10n.tr('couldNotSendResponse')}: $err');
+      if (mounted) setState(() => _error = '${l10n.tr('couldNotSendResponse')}: ${shownErrorText(err, l10n)}');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

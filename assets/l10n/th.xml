@@ -4127,7 +4127,6 @@
     <string name="projFromTemplate">จากเทมเพลต</string>
     <string name="projSaveTemplate">บันทึกเป็นเทมเพลต</string>
     <string name="projTemplateName">ชื่อเทมเพลต</string>
-    <string name="projNoTemplates">ยังไม่มีเทมเพลต บันทึกโครงการเป็นเทมเพลตได้</string>
     <string name="projStage">ขั้นตอน</string>
     <string name="projStageTitleHint">สิ่งที่ต้องทำในขั้นตอนนี้</string>
     <string name="projOrder">ลำดับ</string>
@@ -4611,4 +4610,24 @@
     <string name="quotaHintICloud">เมล iCloud ใช้พื้นที่ iCloud ร่วมกับ iCloud Drive และรูปภาพ ดูว่าอะไรใช้พื้นที่ได้บน iPhone: การตั้งค่า → ชื่อของคุณ → iCloud หากต้องการเพิ่มพื้นที่อีเมล ให้ลบข้อความขนาดใหญ่และข้อความเก่าด้านล่าง แล้วล้าง “ลบแล้ว”</string>
     <string name="quotaHintMail">พื้นที่ของกล่องจดหมายบนเซิร์ฟเวอร์: ข้อความในทุกโฟลเดอร์พร้อมไฟล์แนบ รวมถึง “ลบแล้ว” และสแปม หากต้องการเพิ่มพื้นที่ ให้ลบข้อความขนาดใหญ่และข้อความเก่าด้านล่าง แล้วล้าง “ลบแล้ว”</string>
     <string name="listOlderViaSearch">ค้นหาข้อความที่เก่ากว่าด้วยการค้นหา</string>
+    <string name="unsavedTitle">ออกโดยไม่บันทึกหรือไม่</string>
+    <string name="unsavedBody">สิ่งที่คุณป้อนจะหายไป</string>
+    <string name="unsavedLeave">ไม่บันทึก</string>
+    <string name="deleteNamedQ">ลบ “{name}” หรือไม่</string>
+    <string name="smimeRemoveBody">อีเมลที่เข้ารหัสจะเปิดบนอุปกรณ์นี้ไม่ได้จนกว่าคุณจะเพิ่มใบรับรองอีกครั้ง</string>
+    <string name="projCancelBody">ขั้นตอนที่จะยกเลิก: {n} ผู้รับงานจะได้รับอีเมลว่ายกเลิกงานแล้ว</string>
+    <string name="mergeOneQ">รวมรายชื่อหรือไม่</string>
+    <string name="mergeOneBody">จะเหลือบัตรเดียวที่รวมข้อมูลทั้งหมด ส่วนที่เหลือจะถูกลบรวมถึงบนเซิร์ฟเวอร์</string>
+    <string name="dlpVioClassified">อีเมลที่ระบุว่าเป็นความลับกำลังส่งถึงผู้รับภายนอก</string>
+    <string name="dlpVioSnils">อีเมลมีหมายเลข SNILS (ประกันสังคมรัสเซีย)</string>
+    <string name="dlpVioPassport">อีเมลมีข้อมูลหนังสือเดินทาง</string>
+    <string name="dlpVioAccount">อีเมลมีเลขบัญชีธนาคาร</string>
+    <string name="dlpVioCard">อีเมลมีหมายเลขบัตรธนาคาร</string>
+    <string name="dlpVioMass">การส่งจำนวนมาก ผู้รับ: {n}</string>
+    <string name="dlpVioExe">โปรแกรมในไฟล์แนบ: {name}</string>
+    <string name="pinRemoveQ">ลบ PIN หรือไม่</string>
+    <string name="pinRemoveBody">อีเมลจะเปิดได้โดยไม่ต้องใช้รหัส</string>
+    <string name="sendingInMin">จะส่งใน {n} นาที</string>
+    <string name="calFreeUntil">ไม่มีกิจกรรมจนถึง {date}</string>
+    <string name="hiddenFoldersN">โฟลเดอร์ที่ซ่อนอยู่: {n}</string>
 </resources>

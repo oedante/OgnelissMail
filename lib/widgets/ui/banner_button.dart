@@ -16,8 +16,8 @@ import '../../core/theme/tokens.dart';
 /// Отступы плашки с кнопкой справа: одинаковые сверху и снизу.
 const bannerPadding = EdgeInsets.fromLTRB(Space.m, Space.xs, Space.xs, Space.xs);
 
-/// Наименьшая высота плашки: кнопка 36 + отступы.
-const bannerMinHeight = 44.0;
+/// Наименьшая высота плашки: кнопка 40 + отступы.
+const bannerMinHeight = 48.0;
 
 class BannerButton extends StatelessWidget {
   final String label;
@@ -29,9 +29,8 @@ class BannerButton extends StatelessWidget {
 
   static ButtonStyle style({Color? color}) => TextButton.styleFrom(
         foregroundColor: color,
-        visualDensity: VisualDensity.compact,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        minimumSize: const Size(48, 36),
+        minimumSize: const Size(48, 40),
         padding: const EdgeInsets.symmetric(horizontal: Space.m),
       );
 

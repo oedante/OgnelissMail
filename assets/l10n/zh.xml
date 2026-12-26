@@ -4127,7 +4127,6 @@
     <string name="projFromTemplate">从模板</string>
     <string name="projSaveTemplate">另存为模板</string>
     <string name="projTemplateName">模板名称</string>
-    <string name="projNoTemplates">暂无模板。可将项目另存为模板。</string>
     <string name="projStage">阶段</string>
     <string name="projStageTitleHint">此阶段要做的事</string>
     <string name="projOrder">顺序</string>
@@ -4611,4 +4610,24 @@
     <string name="quotaHintICloud">iCloud 邮件与 iCloud 云盘和照片共用 iCloud 存储空间。占用情况请在 iPhone 上查看：设置 → 你的姓名 → iCloud。要释放邮件空间，请在下方删除大邮件和旧邮件，然后清空“已删除”。</string>
     <string name="quotaHintMail">服务器上的邮箱空间：所有文件夹中的邮件及附件，包括“已删除”和垃圾邮件。要释放空间，请在下方删除大邮件和旧邮件，并清空“已删除”。</string>
     <string name="listOlderViaSearch">更早的邮件请通过搜索查找</string>
+    <string name="unsavedTitle">不保存就离开？</string>
+    <string name="unsavedBody">输入的内容将丢失。</string>
+    <string name="unsavedLeave">不保存</string>
+    <string name="deleteNamedQ">删除“{name}”？</string>
+    <string name="smimeRemoveBody">在您重新添加证书之前，此设备无法打开加密邮件。</string>
+    <string name="projCancelBody">将撤销的阶段：{n}。执行人会收到任务已撤销的邮件。</string>
+    <string name="mergeOneQ">合并联系人？</string>
+    <string name="mergeOneBody">只保留一张合并了信息的名片，其余的会被删除，服务器上也会删除。</string>
+    <string name="dlpVioClassified">标为机密的邮件将发给外部收件人</string>
+    <string name="dlpVioSnils">邮件中含有 SNILS 号码（俄罗斯保险号）</string>
+    <string name="dlpVioPassport">邮件中含有护照信息</string>
+    <string name="dlpVioAccount">邮件中含有银行账号</string>
+    <string name="dlpVioCard">邮件中含有银行卡号</string>
+    <string name="dlpVioMass">群发邮件，收件人：{n}</string>
+    <string name="dlpVioExe">附件中有程序：{name}</string>
+    <string name="pinRemoveQ">移除 PIN 码？</string>
+    <string name="pinRemoveBody">邮件将无需密码即可打开。</string>
+    <string name="sendingInMin">{n} 分钟后发送</string>
+    <string name="calFreeUntil">{date} 之前没有日程</string>
+    <string name="hiddenFoldersN">已隐藏的文件夹：{n}</string>
 </resources>

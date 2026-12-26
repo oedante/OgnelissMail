@@ -29,6 +29,8 @@ import 'note_edit_screen.dart';
 import '../../../widgets/common/section_search_button.dart';
 import '../../../core/theme/ogneliss_look.dart';
 import '../../../core/platform/app_share.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../core/errors/error_text.dart';
 
 class NotesScreen extends ConsumerStatefulWidget {
   const NotesScreen({super.key});
@@ -39,6 +41,23 @@ class NotesScreen extends ConsumerStatefulWidget {
 
 class _NotesScreenState extends ConsumerState<NotesScreen> {
   String _search = '';
+
+  /// Поле поиска — в шапке, как в «Задачах» (26.12.2026: отдельный экран
+  /// поиска оставался пустым — найденное было под ним).
+  bool _searchActive = false;
+  final _searchCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  void _closeSearch() => setState(() {
+        _searchActive = false;
+        _search = '';
+        _searchCtrl.clear();
+      });
 
   /// Заметка в панели справа (планшет, широкое окно): id (null — новая) и
   /// номер открытия — новый номер пересоздаёт редактор.
@@ -64,9 +83,20 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('notes')),
+        title: _searchActive
+            ? TextField(
+                key: const ValueKey('notes_search'),
+                controller: _searchCtrl,
+                autofocus: true,
+                decoration: InputDecoration(hintText: l10n.tr('search'), border: InputBorder.none, filled: false),
+                onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
+              )
+            : Text(l10n.tr('notes')),
         actions: [
-          SectionSearchButton(onTap: () => _showSearch(context, l10n)),
+          if (_searchActive)
+            IconButton(tooltip: l10n.tr('close'), icon: const Icon(AppIcons.close), onPressed: _closeSearch)
+          else
+            SectionSearchButton(onTap: () => setState(() => _searchActive = true)),
         ],
       )),
       body: LayoutBuilder(builder: (context, c) {
@@ -206,7 +236,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   Widget _listBody(AsyncValue<List<Note>> notesAsync, ThemeData theme, AppLocalizations l10n, {bool grid = false}) {
     return notesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('${l10n.tr('error')}: $e')),
+        error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
         data: (notes) {
           final filtered = _search.isEmpty
               ? notes
@@ -215,7 +245,9 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                   n.body.toLowerCase().contains(_search)).toList();
 
           if (filtered.isEmpty) {
-            return _buildEmptyState(theme, l10n);
+            return _search.isEmpty
+                ? _buildEmptyState(theme, l10n)
+                : EmptyState(icon: AppIcons.search_off, title: l10n.tr('noResults'));
           }
           if (grid) return _grid(filtered, theme, l10n);
 
@@ -283,12 +315,11 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                 : theme.colorScheme.onPrimaryContainer),
       ),
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        preview.isEmpty ? modified : '$preview\n$modified',
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-      isThreeLine: preview.isNotEmpty,
+      // Дата — своей строкой: длинный текст вытеснял её (26.12.2026).
+      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (preview.isNotEmpty) Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(modified, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ]),
       selected: _pane?.id == note.id && _pane != null,
       onTap: () => _open(note.id),
     ),
@@ -348,49 +379,14 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   }
 
   Future<void> _delete(Note note) async {
+    final l10n = AppLocalizations.of(context);
+    final name = note.title.trim().isEmpty ? note.body.trim().split('\n').first : note.title.trim();
+    final ok = await confirmDestructive(context,
+        title: l10n.tr('deleteNamedQ').replaceAll('{name}', name.length > 60 ? '${name.substring(0, 60)}…' : name));
+    if (!ok || !mounted) return;
     if (_pane?.id == note.id) setState(() => _pane = null);
     await ref.read(notesNotifierProvider).delete(note.id);
     unawaited(HapticFeedback.mediumImpact());
-  }
-
-  void _showSearch(BuildContext context, AppLocalizations l10n) {
-    showSearch(
-      context: context,
-      delegate: _NotesSearchDelegate(
-        onQuery: (q) => setState(() => _search = q.toLowerCase()),
-        hint: l10n.search,
-      ),
-    );
-  }
-}
-
-class _NotesSearchDelegate extends SearchDelegate<String> {
-  final void Function(String) onQuery;
-  final String hint;
-  _NotesSearchDelegate({required this.onQuery, required this.hint});
-
-  @override
-  String get searchFieldLabel => hint;
-
-  @override
-  List<Widget> buildActions(BuildContext context) =>
-      [IconButton(tooltip: AppLocalizations.of(context).tr('clear'), icon: const Icon(AppIcons.clear), onPressed: () => query = '')];
-
-  @override
-  Widget buildLeading(BuildContext context) =>
-      IconButton(tooltip: AppLocalizations.of(context).tr('back'), icon: const Icon(AppIcons.arrow_back), onPressed: () => close(context, query));
-
-  @override
-  Widget buildResults(BuildContext context) {
-    onQuery(query);
-    close(context, query);
-    return const SizedBox.shrink();
-  }
-
-  @override
-  Widget buildSuggestions(BuildContext context) {
-    onQuery(query);
-    return const SizedBox.shrink();
   }
 }
 

@@ -107,6 +107,7 @@ import '../mail/auto_responder_service.dart';
 import '../mail/transport/mail_transport.dart';
 import '../home_widget_service.dart';
 import '../../features/mail/providers/folder_names.dart' show localizedFolderName;
+import 'new_folders.dart';
 import '../../features/mail/providers/mail_providers.dart'
     show emailModelFromRow, accountsProvider, activeAccountProvider, folderFromRow, controlRevisionProvider;
 
@@ -4525,6 +4526,26 @@ class SyncService {
     // То же для избранного и ручного порядка: insertOrReplace сбрасывал их
     // в умолчание при каждой синхронизации — звёздочка папки «не работала».
     final knownRow = {for (final k in known) k.id: k};
+    // Папки, появившиеся после подключения ящика (new_folders.dart): выбор —
+    // как у прежней с тем же именем, у родительской или у своих папок
+    // ящика. Архив Exchange — по умолчанию сервера: он бывает большим.
+    final chosenNew = accountId.startsWith('archive_')
+        ? const <String, NewFolderChoice>{}
+        : chooseNewFolders([
+            for (final k in known)
+              (
+                id: k.id,
+                parentId: k.parentId,
+                name: k.displayName,
+                type: FolderType.values.elementAtOrNull(k.type) ?? FolderType.custom,
+                isSynced: k.isSynced,
+              ),
+          ], folders);
+    // Избранное, место в списке и значок — от прежней папки с тем же именем.
+    for (final e in chosenNew.entries) {
+      final old = knownRow[e.value.replaces];
+      if (old != null) knownRow[e.key] = old;
+    }
     // В журнал — только когда тип особой папки меняется (первое
     // распознавание, ручной выбор), а не при каждом проходе.
     final retyped = [
@@ -4550,7 +4571,7 @@ class SyncService {
             unreadCount: Value(f.unreadCount),
             totalCount: Value(f.totalCount),
             showInUnified: Value(f.showInUnified),
-            isSynced: Value(knownSync[f.id] ?? f.isSynced),
+            isSynced: Value(knownSync[f.id] ?? chosenNew[f.id]?.isSynced ?? f.isSynced),
             isFavorite: Value(knownRow[f.id]?.isFavorite ?? f.isFavorite),
             sortOrder: Value(knownRow[f.id]?.sortOrder ?? f.sortOrder),
             iconName: Value(knownRow[f.id]?.iconName ?? f.iconName),
@@ -4559,6 +4580,16 @@ class SyncService {
         );
       }
     });
+    if (chosenNew.isNotEmpty) {
+      // Выключенные уведомления прежней папки — и у новой.
+      final muted = [
+        for (final e in chosenNew.entries)
+          if (e.value.replaces case final old? when FolderNotify.isMuted(_prefs, accountId, old)) e.key,
+      ];
+      if (muted.isNotEmpty) await FolderNotify.set(_prefs, accountId, muted, false);
+      final on = chosenNew.values.where((c) => c.isSynced).length;
+      AppLogger.info('Новые папки на сервере: ${chosenNew.length}, обновляются $on');
+    }
     return folders;
   }
 

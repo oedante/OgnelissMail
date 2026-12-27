@@ -109,7 +109,6 @@
     <string name="archive">Archiv</string>
     <string name="assignments">Úkoly</string>
     <string name="attachFile">Přiložit soubor</string>
-    <string name="attachmentHub">Centrum souborů</string>
     <string name="attachments">Přílohy</string>
     <string name="autoClean">Automatický úklid</string>
     <string name="autoCleanDesc">Automatické mazání starých oznámení, registrací a newsletterů</string>
@@ -196,7 +195,6 @@
     <string name="from">Od</string>
     <string name="fullScreen">Celá obrazovka</string>
     <string name="general">Obecné</string>
-    <string name="getStarted">Začít</string>
     <string name="gptSettings">AI asistent</string>
     <string name="gptWorksOnDevice">Funguje v zařízení, bez internetu</string>
     <string name="highContrast">Vysoký kontrast</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Zvýrazněná upozornění od důležitých lidí</string>
     <string name="numberedList">Číslování</string>
     <string name="offline">Offline</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync a EWS), Gmail, Yandex, Mail.ru, Outlook a jakýkoli účet IMAP.\n\nKalendář, kontakty, úkoly a poznámky hned vedle pošty.</string>
-    <string name="onboardingDesc2">Můj den, Sledované a Později – co čeká na odpověď a k čemu se vrátit.\n\nVIP, pravidla a automatická odpověď na pár klepnutí.</string>
-    <string name="onboardingDesc3">PIN a otisk prstu, upozornění na phishing, blokování sledovacích prvků ve zprávách, zásady Exchange.\n\nPošta putuje z vašeho serveru přímo do zařízení.</string>
-    <string name="onboardingTitle1">Veškerá pošta\nna jednom místě</string>
-    <string name="onboardingTitle2">Nic vám neunikne</string>
-    <string name="onboardingTitle3">Zabezpečení</string>
     <string name="outbox">K odeslání</string>
     <string name="overdue">Po termínu</string>
     <string name="participants">Účastníci</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Náhled tohoto formátu není podporován</string>
     <string name="openExternallyApp">Otevřít v jiné aplikaci</string>
     <string name="fileAlreadyDownloaded">Soubor je již stažen</string>
-    <string name="fileHub">Centrum souborů</string>
+    <string name="fileHub">Soubory ze zpráv</string>
     <string name="docsCategory">Dokumenty</string>
     <string name="sheetsCategory">Tabulky</string>
     <string name="imagesCategory">Obrázky</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Vše</string>
     <string name="mailReminders">Zprávy</string>
     <string name="thisWeek">Tento týden</string>
-    <string name="later">Později</string>
+    <string name="later">Odložit</string>
     <string name="withDate">S termínem</string>
     <string name="myDayEmpty">Na dnešek je vše hotovo. Níže přidejte úkol – například „Zavolat Janovi v 15:00“</string>
     <string name="plannedEmpty">Žádné úkoly s termínem nebo připomenutím</string>
@@ -2221,7 +2213,7 @@
     <string name="myDayTasks">Úkoly</string>
     <string name="myDayReminders">Zatím bez odpovědi</string>
     <string name="myDayNow">právě teď</string>
-    <string name="myDaySettingDesc">Kapesní asistent na jedné obrazovce (nabídka Více):\n• teď — aktuální a další schůzka, „Na schůzku“ se související poštou;\n• den na první pohled — schůzky a jejich časy, nejbližší volné okno, úkoly „N z M“, dnešní pošta;\n• rozvrh podle rána, odpoledne a večera, překrývající se schůzky, nesplněné úkoly;\n• pošta v řešení — Sledované, Později, pozvánky, naplánovaná odeslání; pošta od VIP;\n• večer — jak začne zítřek.\n\nVše se počítá v tomto zařízení, bez dotazů na server. Součástí je i zobrazení nástěnky a widget pro plochu.</string>
+    <string name="myDaySettingDesc">Kapesní asistent na jedné obrazovce (nabídka Více):\n• teď — aktuální a další schůzka, „Na schůzku“ se související poštou;\n• den na první pohled — schůzky a jejich časy, nejbližší volné okno, úkoly „N z M“, dnešní pošta;\n• rozvrh podle rána, odpoledne a večera, překrývající se schůzky, nesplněné úkoly;\n• pošta v řešení — Sledované, Odložené, pozvánky, naplánovaná odeslání; pošta od VIP;\n• večer — jak začne zítřek.\n\nVše se počítá v tomto zařízení, bez dotazů na server. Součástí je i zobrazení nástěnky a widget pro plochu.</string>
     <string name="myDayInvites">Pozvánky čekající na odpověď</string>
     <string name="myDayOverdue">Nesplněno</string>
     <string name="myDayAllDay">Celý den</string>
@@ -2232,7 +2224,7 @@
     <string name="ntfChQuiet">Pošta (bez zvuku)</string>
     <string name="ruleAllAccounts">Všechny účty</string>
     <string name="vipRulesTitle">VIP a pravidla</string>
-    <string name="vipRulesDesc">VIP odesílatelé, slova v předmětu a pravidla: tiše, do složky, Později, sledovat</string>
+    <string name="vipRulesDesc">VIP odesílatelé, slova v předmětu a pravidla: tiše, do složky, odložit, sledovat</string>
     <string name="rulesSection">Pravidla v zařízení</string>
     <string name="rulesHint">Spustí se u nové pošty v Doručené poště, když ji toto zařízení přijme, před oznámením.</string>
     <string name="noDeviceRules">Zatím žádná pravidla</string>
@@ -2268,7 +2260,6 @@
     <string name="ruleControl">Sledovat — „musím odpovědět“</string>
     <string name="ruleControlDesc">Zpráva se zobrazí ve Sledovaných a v Mém dni</string>
     <string name="ruleControlShort">sledovat</string>
-    <string name="ruleLater">Odložit (Později)</string>
     <string name="ruleLaterNone">Neodkládat</string>
     <string name="ruleLaterEvening">Do večera (18:00)</string>
     <string name="ruleLaterTomorrow">Do zítřka (9:00)</string>
@@ -2407,9 +2398,9 @@
     <string name="laterNextWeek">Příští týden</string>
     <string name="laterNoDate">Bez data</string>
     <string name="laterPick">Vybrat datum a čas</string>
-    <string name="laterClear">Odebrat z „Později“</string>
+    <string name="laterClear">Odebrat z odložených</string>
     <string name="laterReturned">Vráceno</string>
-    <string name="laterFilter">Později</string>
+    <string name="laterFilter">Odložené</string>
     <string name="laterAll">Všechny odložené ({n})</string>
     <string name="laterNotifTitle">Podívat se teď: {from}</string>
     <plurals name="digestLaterN">
@@ -2542,7 +2533,7 @@
     <string name="expSectionMail">Práce s poštou</string>
     <string name="expSectionDay">Den a kalendář</string>
     <string name="expRulesTitle">Pravidla v zařízení</string>
-    <string name="expRulesDesc">Bez zvuku, do složky, Později, sledování, barva řádku</string>
+    <string name="expRulesDesc">Bez zvuku, do složky, odložit, sledování, barva řádku</string>
     <string name="expRulesHint">Pravidla se spouštějí, když zařízení přijme novou zprávu do Doručené pošty — před oznámením. Nastavíte je v části VIP a pravidla. Tento přepínač zastaví všechna pravidla najednou; samotná pravidla zůstanou zachována.</string>
     <string name="expBoardTitle">Nástěnka v Mém dni</string>
     <string name="expBoardDesc">Nadcházející · V řešení · Hotovo</string>
@@ -2584,7 +2575,7 @@
     <string name="meetingPrepHelp">Zprávy z posledních 30 dnů k tématu schůzky s jejími účastníky — od nich i od vás jim — a soubory v přílohách. Vybírá se podle slov z názvu schůzky a adres účastníků, jen z této schránky a v tomto zařízení, bez dotazů na server.\n\nJedno vlákno je jeden řádek (jeho poslední zpráva). Koš, spam a pozvánky se přeskakují.</string>
     <string name="expMeetingPrepDesc">V kartě schůzky — pošta k tématu s účastníky a soubory</string>
     <string name="continueTitle">Pokračovat tam, kde jste skončili</string>
-    <string name="continueHelp">Nedokončené koncepty z posledních dvou dnů a zprávy, které jste otevřeli včera nebo dnes, ale neodpověděli na ně ani je neuložili do archivu. Zprávy ve Sledovaných nebo Později se zde neopakují — jsou výše.\n\nPouze zařízení si pamatuje, které zprávy jste otevřeli: odkaz na zprávu a čas, bez textu, po dobu 3 dnů.</string>
+    <string name="continueHelp">Nedokončené koncepty z posledních dvou dnů a zprávy, které jste otevřeli včera nebo dnes, ale neodpověděli na ně ani je neuložili do archivu. Zprávy ve Sledovaných nebo Odložených se zde neopakují — jsou výše.\n\nPouze zařízení si pamatuje, které zprávy jste otevřeli: odkaz na zprávu a čas, bez textu, po dobu 3 dnů.</string>
     <string name="continueDraft">Koncept</string>
     <string name="continueOpenedAt">otevřeno {when}</string>
     <string name="dayStatMeetings">Schůzky</string>
@@ -2636,14 +2627,14 @@
     <string name="triageSkip">Přeskočit</string>
     <string name="triageSumArchive">Archivováno</string>
     <string name="triageSumDelete">Smazáno</string>
-    <string name="triageSumLater">Později</string>
+    <string name="triageSumLater">Odloženo</string>
     <string name="triageSumControl">Sledované</string>
     <string name="triageSumRead">Přečteno</string>
     <string name="triageSumSkip">Přeskočeno</string>
     <string name="triageNothing">Žádné nepřečtené zprávy</string>
     <string name="triageDone">Nepřečtené zprávy jsou roztříděny</string>
     <string name="myDayDeferred">Odložené</string>
-    <string name="myDayDeferredHelp">Později: zprávy se vrátí do Doručené pošty v nastavený čas. Naplánované odeslání: zpráva se odešle sama; křížek odeslání zruší. Zobrazuje se pět nejbližších.</string>
+    <string name="myDayDeferredHelp">Odložené: zprávy se vrátí do Doručené pošty v nastavený čas. Naplánované odeslání: zpráva se odešle sama; křížek odeslání zruší. Zobrazuje se pět nejbližších.</string>
     <string name="myDayDeferredReturns">vrátí se {when}</string>
     <string name="myDayDeferredSends">odešle se {when}</string>
     <string name="myDayDeferredCancel">Zrušit odeslání</string>
@@ -2947,7 +2938,6 @@
     <string name="meetingDeclinedSent">Schůzka odmítnuta, organizátor dostane upozornění</string>
     <string name="meetingDeclinedLocal">Schůzka odmítnuta a odstraněna z kalendáře</string>
     <string name="barMenu">Nabídka</string>
-    <string name="drawerThemeSwitch">Přepnutí motivu</string>
     <string name="drawerPin">Připnout panel</string>
     <string name="drawerUnpin">Odepnout panel</string>
     <string name="menuSideTitle">Nabídka schránek a složek</string>
@@ -3680,8 +3670,6 @@
     <string name="tmplReviewB">Prosím, podívejte se na to a pošlete zpětnou vazbu do konce týdne.</string>
     <string name="tmplReceivedT">Obdrženo, odpovím později</string>
     <string name="tmplReceivedB">Vaši zprávu jsem obdržel(a), odpovím později.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook a libovolný účet IMAP.\n\nKalendář, kontakty, úkoly a poznámky hned vedle pošty.</string>
-    <string name="onboardingDesc3NoEx">PIN a otisk prstu, upozornění na phishing, blokování sledování v e-mailech.\n\nPošta jde z vašeho serveru přímo do vašeho zařízení.</string>
     <string name="exchangeHiddenTitle">Skryté schránky Exchange: {n}</string>
     <string name="exchangeHiddenDesc">Exchange není v této verzi podporován. Schránky a jejich data zůstanou na tomto zařízení a vrátí se ve verzi s Exchange. Poštu můžete přidat přes IMAP.</string>
     <string name="policyHiddenTitle">Skryto vaší organizací: {n}</string>
@@ -3951,7 +3939,7 @@
     <string name="noticeSafetyCaution">Pozor</string>
     <string name="noticeSafetyExternal">Externí odesílatel</string>
     <string name="noticeReadReceipt">Potvrzení o přečtení</string>
-    <string name="noticeLaterUntil">Později: {when}</string>
+    <string name="noticeLaterUntil">Odloženo: {when}</string>
     <string name="noticeDsnFailed">Nedoručeno</string>
     <string name="noticeDsnDelayed">Zpožděno</string>
     <string name="noticeDsnDelivered">Doručeno</string>
@@ -4339,7 +4327,6 @@
     <string name="composeWindowFailed">Okno e-mailu se nespustilo</string>
     <string name="oauthGoogleUserCap">Google teď nepřijímá nové uživatele: dokud aplikace neprojde ověřením Googlu, může se přes Google přihlásit nejvýše 100 lidí. Gmail můžete připojit heslem aplikace.</string>
     <string name="oauthGoogleUserCapAction">Použít heslo aplikace</string>
-    <string name="gmailAppPwNote">Potřebujete heslo aplikace Google: zapněte v účtu Google dvoufázové ověření a vytvořte heslo na stránce „Hesla aplikací“. Takto se připojí jen pošta; Kalendář a Kontakty Google vyžadují přihlášení přes Google.</string>
     <string name="assignReminded">Připomenuto v {time}</string>
     <string name="loginPersonalMail">Osobní e-mail</string>
     <string name="loginWorkMail">Pracovní e-mail</string>
@@ -4429,7 +4416,6 @@
     <string name="faq_drafts_11_q">Jak vytvořit vlastní pozdrav?</string>
     <string name="faq_drafts_11_a">Nastavení → schránka → Odesílání → Podpisy → „Přidat vlastní pozdrav“. Napište text a tlačítky vložte pole: {to_address} — jméno jako ve standardním pozdravu; {to_first_name} a {to_last_name}; {part_of_day} — „Dobré ráno“, „Dobrý den“ nebo „Dobrý večer“ podle času odeslání; vaše jméno, pozice a telefon. Pole bez hodnoty zmizí i s nadbytečnou čárkou. Nový pozdrav se hned stane pozdravem schránky a v e-mailu najdete všechny své pozdravy pod tlačítkem „Pozdrav“ nad textem. Stejná pole jsou v editoru podpisu.</string>
     <string name="gmailAppPwTitle">Gmail — heslo aplikace</string>
-    <string name="gmailAppPwHint">Gmail se připojuje pomocí hesla aplikace — samostatného hesla pro poštovní programy, které můžete kdykoli zrušit; hlavní heslo Google nezadáváte. Zapněte v účtu Google dvoufázové ověření, na stránce „Hesla aplikací“ vytvořte heslo (např. s názvem Ogneliss) a zadejte ho sem.</string>
     <string name="gmailConnectGoogleServices">Kalendář a kontakty Google</string>
     <string name="gmailConnectGoogleServicesHint">Otevře se stránka Google: přihlaste se stejným účtem a povolte přístup ke kalendáři a kontaktům. Pošta funguje i bez toho.</string>
     <string name="googleServicesConnected">Kalendář a kontakty Google připojeny</string>
@@ -4502,7 +4488,7 @@
     <string name="threadUnderStandaloneDesc">I z hledání, odkazu či widgetu – když zpráva není otevřena z obrazovky konverzace</string>
     <string name="threadUnderNever">Nikdy</string>
     <string name="feedFolderNames">Názvy složek v seznamu</string>
-    <string name="feedFolderNamesShow">Zobrazovat</string>
+    <string name="feedFolderNamesShow">Zobrazovat kromě „Doručená pošta“</string>
     <string name="feedFolderNamesHide">Nezobrazovat</string>
     <string name="showAllN">Zobrazit všechny ({n})</string>
     <string name="boardNextAt">Nejbližší v {time}</string>
@@ -4706,4 +4692,11 @@
     <string name="authWrongPassword">Nesprávné jméno nebo heslo</string>
     <string name="pinFingerprintBad">Toto nevypadá jako otisk SHA-256</string>
     <string name="domainInvalid">Zadejte doménu, např. example.com</string>
+    <string name="fileHubShort">Soubory</string>
+    <string name="welcomeOneLine">Veškerá pošta na jednom místě — s kalendářem, kontakty a úkoly.</string>
+    <string name="gmailAppPwIntro">Google pouští poštovní aplikace na samostatné heslo, hlavní zadávat nemusíte. Zabere to asi 5 minut.</string>
+    <string name="gmailStep1">Zapněte v účtu Google dvoufázové ověření, pokud ještě není zapnuté.</string>
+    <string name="gmailStep1Open">Otevřít nastavení Google</string>
+    <string name="gmailStep2">Vytvořte heslo aplikace. Název může být libovolný, například Ogneliss.</string>
+    <string name="gmailStep3">Zkopírujte heslo ze 16 písmen a vložte ho do pole níže.</string>
 </resources>

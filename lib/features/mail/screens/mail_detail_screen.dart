@@ -2445,7 +2445,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           iconColor: _laterColor,
           iconFilled: true,
           label: laterAt == null
-              ? l10n.tr('later')
+              ? l10n.tr('triageSumLater')
               : l10n.tr('noticeLaterUntil').replaceAll('{when}', laterWhenLabel(laterAt, l10n)),
           detail: _laterText(email, l10n),
           expanded: (_) => _laterBanner(email, theme, l10n),

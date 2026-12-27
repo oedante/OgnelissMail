@@ -109,7 +109,6 @@
     <string name="archive">Архив</string>
     <string name="assignments">Поручения</string>
     <string name="attachFile">Прикрепить файл</string>
-    <string name="attachmentHub">Файловый хаб</string>
     <string name="attachments">Вложения</string>
     <string name="autoClean">Гигиена ящика</string>
     <string name="autoCleanDesc">Автоматическое удаление старых уведомлений, регистраций и рассылок</string>
@@ -196,7 +195,6 @@
     <string name="from">От</string>
     <string name="fullScreen">Полный экран</string>
     <string name="general">Общие</string>
-    <string name="getStarted">Начать работу</string>
     <string name="gptSettings">ИИ-ассистент</string>
     <string name="gptWorksOnDevice">Работает на устройстве, без интернета</string>
     <string name="highContrast">Высокая контрастность</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Усиленные уведомления от важных людей</string>
     <string name="numberedList">Нумерованный список</string>
     <string name="offline">Нет сети</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync и EWS), Gmail, Яндекс, Mail.ru, Outlook и любой IMAP.\n\nКалендарь, контакты, задачи и заметки — рядом с почтой.</string>
-    <string name="onboardingDesc2">«Мой день», «На контроле» и «Позже» — что ждёт ответа и что вернуть.\n\nVIP, правила и автоответ — в пару нажатий.</string>
-    <string name="onboardingDesc3">PIN-код и отпечаток, предупреждения о фишинге, блокировка трекеров в письмах, политики Exchange.\n\nПочта идёт с вашего сервера прямо на ваше устройство.</string>
-    <string name="onboardingTitle1">Вся почта\nв одном месте</string>
-    <string name="onboardingTitle2">Ничего не теряется</string>
-    <string name="onboardingTitle3">Безопасность</string>
     <string name="outbox">Исходящие</string>
     <string name="overdue">Просрочено</string>
     <string name="participants">Участники</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Предпросмотр для этого формата не поддерживается</string>
     <string name="openExternallyApp">Открыть во внешнем приложении</string>
     <string name="fileAlreadyDownloaded">Файл уже загружен на устройство</string>
-    <string name="fileHub">Файловый хаб</string>
+    <string name="fileHub">Файлы из писем</string>
     <string name="docsCategory">Документы</string>
     <string name="sheetsCategory">Таблицы</string>
     <string name="imagesCategory">Фото</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Все</string>
     <string name="mailReminders">Письма</string>
     <string name="thisWeek">На этой неделе</string>
-    <string name="later">Позже</string>
+    <string name="later">Отложить</string>
     <string name="withDate">Со сроком</string>
     <string name="myDayEmpty">На сегодня всё. Добавьте задачу ниже — например, «Позвонить Иванову в 15:00»</string>
     <string name="plannedEmpty">Задач со сроком или напоминанием нет</string>
@@ -2229,7 +2221,7 @@
     <string name="myDayTasks">Задачи</string>
     <string name="myDayReminders">Нет ответа</string>
     <string name="myDayNow">идёт сейчас</string>
-    <string name="myDaySettingDesc">Мини-секретарь на одном экране (меню «Ещё»):\n• сейчас — идущая и следующая встреча, «К встрече» с письмами по теме;\n• итог дня — встречи и их время, ближайшее свободное окно, задачи «N из M», почта за сегодня;\n• расписание по утру, дню и вечеру, пересечения встреч, просроченные задачи;\n• письма в работе — «На контроле», «Позже», приглашения, отложенная отправка; письма от VIP;\n• вечером — с чего начнётся завтра.\n\nВсё считается на устройстве, без запросов к серверу. Вид «доска» и виджет на рабочий стол — там же.</string>
+    <string name="myDaySettingDesc">Мини-секретарь на одном экране (меню «Ещё»):\n• сейчас — идущая и следующая встреча, «К встрече» с письмами по теме;\n• итог дня — встречи и их время, ближайшее свободное окно, задачи «N из M», почта за сегодня;\n• расписание по утру, дню и вечеру, пересечения встреч, просроченные задачи;\n• письма в работе — «На контроле», «Отложенные», приглашения, отложенная отправка; письма от VIP;\n• вечером — с чего начнётся завтра.\n\nВсё считается на устройстве, без запросов к серверу. Вид «доска» и виджет на рабочий стол — там же.</string>
     <string name="myDayInvites">Приглашения без ответа</string>
     <string name="myDayOverdue">Не выполнено</string>
     <string name="myDayAllDay">Весь день</string>
@@ -2240,7 +2232,7 @@
     <string name="ntfChQuiet">Почта без звука</string>
     <string name="ruleAllAccounts">Все ящики</string>
     <string name="vipRulesTitle">VIP и правила</string>
-    <string name="vipRulesDesc">VIP-отправители, слова в теме и правила: без звука, в папку, «Позже», на контроль</string>
+    <string name="vipRulesDesc">VIP-отправители, слова в теме и правила: без звука, в папку, отложить, на контроль</string>
     <string name="rulesSection">Правила на устройстве</string>
     <string name="rulesHint">Срабатывают на новые письма во «Входящих», когда устройство их получает, — до уведомления.</string>
     <string name="noDeviceRules">Правил пока нет</string>
@@ -2276,7 +2268,6 @@
     <string name="ruleControl">На контроль — «ответить мне»</string>
     <string name="ruleControlDesc">Письмо появится в «На контроле» и в «Моём дне»</string>
     <string name="ruleControlShort">на контроль</string>
-    <string name="ruleLater">Отложить «Позже»</string>
     <string name="ruleLaterNone">Не откладывать</string>
     <string name="ruleLaterEvening">До вечера (18:00)</string>
     <string name="ruleLaterTomorrow">До завтра (9:00)</string>
@@ -2418,9 +2409,9 @@
     <string name="laterNextWeek">На следующей неделе</string>
     <string name="laterNoDate">Без даты</string>
     <string name="laterPick">Выбрать дату и время</string>
-    <string name="laterClear">Убрать из «Позже»</string>
+    <string name="laterClear">Убрать из отложенных</string>
     <string name="laterReturned">Вернулись</string>
-    <string name="laterFilter">Позже</string>
+    <string name="laterFilter">Отложенные</string>
     <string name="laterAll">Все отложенные ({n})</string>
     <string name="laterNotifTitle">Посмотреть сейчас: {from}</string>
     <plurals name="digestLaterN">
@@ -2554,7 +2545,7 @@
     <string name="expSectionMail">Работа с почтой</string>
     <string name="expSectionDay">День и календарь</string>
     <string name="expRulesTitle">Правила на устройстве</string>
-    <string name="expRulesDesc">Без звука, в папку, «Позже», на контроль, цвет строки</string>
+    <string name="expRulesDesc">Без звука, в папку, отложить, на контроль, цвет строки</string>
     <string name="expRulesHint">Правила срабатывают, когда устройство получает новое письмо во «Входящие», — до уведомления. Настраиваются в «VIP и правила». Выключатель здесь останавливает все правила сразу, сами правила сохраняются.</string>
     <string name="expBoardTitle">Доска в «Моём дне»</string>
     <string name="expBoardDesc">Предстоит · В работе · Готово</string>
@@ -2596,7 +2587,7 @@
     <string name="meetingPrepHelp">Письма за 30 дней по теме встречи с её участниками — от них или ваши им — и вложения из этих писем. Подбираются по словам из названия встречи и адресам участников, только из этого ящика и только на устройстве, без запросов к серверу.\n\nОдна переписка — одной строкой (последнее письмо). Корзина, спам и приглашения не учитываются.</string>
     <string name="expMeetingPrepDesc">В карточке встречи — письма по теме с участниками и вложения</string>
     <string name="continueTitle">Продолжить</string>
-    <string name="continueHelp">Недописанные черновики за два дня и письма, которые вы открывали вчера или сегодня, но не ответили и не убрали. Письма «На контроле» и «Позже» здесь не повторяются — они выше.\n\nКакие письма открывались, помнит только устройство: адрес письма и время, без текста, 3 дня.</string>
+    <string name="continueHelp">Недописанные черновики за два дня и письма, которые вы открывали вчера или сегодня, но не ответили и не убрали. Письма «На контроле» и «Отложенные» здесь не повторяются — они выше.\n\nКакие письма открывались, помнит только устройство: адрес письма и время, без текста, 3 дня.</string>
     <string name="continueDraft">Черновик</string>
     <string name="continueOpenedAt">открыто {when}</string>
     <string name="dayStatMeetings">Встречи</string>
@@ -2648,14 +2639,14 @@
     <string name="triageSkip">Пропустить</string>
     <string name="triageSumArchive">В архиве</string>
     <string name="triageSumDelete">Удалено</string>
-    <string name="triageSumLater">Позже</string>
+    <string name="triageSumLater">Отложено</string>
     <string name="triageSumControl">На контроле</string>
     <string name="triageSumRead">Прочитано</string>
     <string name="triageSumSkip">Пропущено</string>
     <string name="triageNothing">Непрочитанных писем нет</string>
     <string name="triageDone">Непрочитанные разобраны</string>
     <string name="myDayDeferred">Отложенные</string>
-    <string name="myDayDeferredHelp">Письма «Позже» — вернутся во «Входящие» в указанное время. Отложенная отправка — письмо уйдёт само; крестик отменяет отправку. Показаны пять ближайших.</string>
+    <string name="myDayDeferredHelp">Отложенные письма вернутся во «Входящие» в указанное время. Отложенная отправка — письмо уйдёт само; крестик отменяет отправку. Показаны пять ближайших.</string>
     <string name="myDayDeferredReturns">вернётся {when}</string>
     <string name="myDayDeferredSends">уйдёт {when}</string>
     <string name="myDayDeferredCancel">Отменить отправку</string>
@@ -2959,7 +2950,6 @@
     <string name="meetingDeclinedSent">Встреча отклонена, организатор получит ответ</string>
     <string name="meetingDeclinedLocal">Встреча отклонена и убрана из календаря</string>
     <string name="barMenu">Меню</string>
-    <string name="drawerThemeSwitch">Выбор темы</string>
     <string name="drawerPin">Закрепить панель</string>
     <string name="drawerUnpin">Открепить панель</string>
     <string name="menuSideTitle">Меню ящиков и папок</string>
@@ -3699,8 +3689,6 @@
     <string name="tmplReviewB">Прошу посмотреть и дать обратную связь до конца недели.</string>
     <string name="tmplReceivedT">Получил, отвечу позже</string>
     <string name="tmplReceivedB">Письмо получил, отвечу позже.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Яндекс, Mail.ru, Outlook и любой IMAP.\n\nКалендарь, контакты, задачи и заметки — рядом с почтой.</string>
-    <string name="onboardingDesc3NoEx">PIN-код и отпечаток, предупреждения о фишинге, блокировка трекеров в письмах.\n\nПочта идёт с вашего сервера прямо на ваше устройство.</string>
     <string name="exchangeHiddenTitle">Ящики Exchange скрыты: {n}</string>
     <string name="exchangeHiddenDesc">В этой версии Exchange не поддерживается. Ящики и их данные остались на устройстве и вернутся в версии с Exchange. Почту можно подключить по IMAP.</string>
     <string name="policyHiddenTitle">Скрыто правилами организации: {n}</string>
@@ -3972,7 +3960,7 @@
     <string name="noticeSafetyCaution">Осторожно</string>
     <string name="noticeSafetyExternal">Внешний отправитель</string>
     <string name="noticeReadReceipt">Уведомление о прочтении</string>
-    <string name="noticeLaterUntil">Позже: {when}</string>
+    <string name="noticeLaterUntil">Отложено: {when}</string>
     <string name="noticeDsnFailed">Не доставлено</string>
     <string name="noticeDsnDelayed">Задерживается</string>
     <string name="noticeDsnDelivered">Доставлено</string>
@@ -4360,7 +4348,6 @@
     <string name="composeWindowFailed">Окно письма не запустилось</string>
     <string name="oauthGoogleUserCap">Google сейчас не пускает новых пользователей: пока приложение проходит проверку Google, войти через Google могут не больше 100 человек. Почту Gmail можно подключить паролем приложения.</string>
     <string name="oauthGoogleUserCapAction">Подключить паролем приложения</string>
-    <string name="gmailAppPwNote">Нужен пароль приложения Google: включите двухэтапную проверку в аккаунте Google и создайте пароль на странице «Пароли приложений». Так подключается почта; календарь и контакты Google — только при входе через Google.</string>
     <string name="assignReminded">Напомнили в {time}</string>
     <string name="loginPersonalMail">Личная почта</string>
     <string name="loginWorkMail">Рабочая почта</string>
@@ -4450,7 +4437,6 @@
     <string name="faq_drafts_11_q">Как сделать своё приветствие?</string>
     <string name="faq_drafts_11_a">Настройки → ящик → Отправка → Подписи → «Добавить своё приветствие». Напишите текст и вставьте поля кнопками: {обращение} — «Иван Петрович», как в обычном приветствии; {имя_адресата} и {фамилия_адресата}; {время_суток} — «Доброе утро», «Добрый день» или «Добрый вечер» по времени отправки; ваши имя, должность и телефон. Поле без значения пропадает вместе с лишней запятой. Новое приветствие сразу становится приветствием ящика, а в письме все свои приветствия есть в кнопке «Приветствие» над текстом. Те же поля — в конструкторе подписи.</string>
     <string name="gmailAppPwTitle">Gmail — пароль приложения</string>
-    <string name="gmailAppPwHint">Почта Gmail подключается по паролю приложения — отдельному паролю для почтовых программ, который можно отозвать в любой момент; основной пароль Google вводить не нужно. Включите двухэтапную проверку в аккаунте Google, создайте пароль на странице «Пароли приложений» (название — например, Ogneliss) и введите его здесь.</string>
     <string name="gmailConnectGoogleServices">Календарь и контакты Google</string>
     <string name="gmailConnectGoogleServicesHint">После входа откроется страница Google: войдите тем же аккаунтом и разрешите доступ к календарю и контактам. Почта работает и без этого.</string>
     <string name="googleServicesConnected">Календарь и контакты Google подключены</string>
@@ -4523,7 +4509,7 @@
     <string name="threadUnderStandaloneDesc">И из поиска, ссылки, виджета — когда письмо открыто не с экрана беседы</string>
     <string name="threadUnderNever">Никогда</string>
     <string name="feedFolderNames">Названия папок в ленте</string>
-    <string name="feedFolderNamesShow">Показывать</string>
+    <string name="feedFolderNamesShow">Показывать, кроме «Входящих»</string>
     <string name="feedFolderNamesHide">Не показывать</string>
     <string name="showAllN">Показать всех ({n})</string>
     <string name="boardNextAt">Ближайшая в {time}</string>
@@ -4727,4 +4713,11 @@
     <string name="authWrongPassword">Неверный логин или пароль</string>
     <string name="pinFingerprintBad">Отпечаток не похож на SHA-256</string>
     <string name="domainInvalid">Введите домен, например example.com</string>
+    <string name="fileHubShort">Файлы</string>
+    <string name="welcomeOneLine">Вся почта в одном месте — вместе с календарём, контактами и задачами.</string>
+    <string name="gmailAppPwIntro">Google пускает почтовые программы по отдельному паролю, основной вводить не нужно. Займёт около 5 минут.</string>
+    <string name="gmailStep1">Включите двухэтапную проверку в аккаунте Google, если она ещё не включена.</string>
+    <string name="gmailStep1Open">Открыть настройки Google</string>
+    <string name="gmailStep2">Создайте пароль приложения. Название — любое, например Ogneliss.</string>
+    <string name="gmailStep3">Скопируйте пароль из 16 букв и вставьте его в поле ниже.</string>
 </resources>

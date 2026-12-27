@@ -185,7 +185,7 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
         null,
         [for (final v in shown) if (rest(v) && day(v) != null && day(v)!.isAfter(today) && day(v)!.isBefore(weekEnd)) v]
       ),
-      (l10n.tr('later'), null, [for (final v in shown) if (rest(v) && day(v) != null && !day(v)!.isBefore(weekEnd)) v]),
+      (l10n.tr('deadline_later'), null, [for (final v in shown) if (rest(v) && day(v) != null && !day(v)!.isBefore(weekEnd)) v]),
       (l10n.tr('noDueDate'), null, [for (final v in shown) if (rest(v) && day(v) == null) v]),
     ]);
 

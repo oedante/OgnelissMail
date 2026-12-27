@@ -99,6 +99,8 @@ import 'package:ogneliss/widgets/ui/section_band.dart';
 import 'package:ogneliss/widgets/ui/settings_group.dart';
 import 'package:ogneliss/widgets/ui/wheel_pickers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ogneliss/features/auth/screens/license_agreement_screen.dart';
+import 'package:ogneliss/widgets/ui/theme_quick_switch.dart';
 
 /// Темы снимков: светлая, тёмная, AMOLED, высокий контраст.
 final _themes = <String, ThemeData Function()>{
@@ -1020,7 +1022,7 @@ void main() {
     await _shot(tester, 'account_switch', const AccountScreen(accountId: 'a1'), theme: _themes['light']!(), db: db,
         prefs: prefs);
     // «Получение» и «Отправка» — отдельными экранами (26.12.2026).
-    for (final p in [AccountPage.receiving, AccountPage.sending, AccountPage.advanced]) {
+    for (final p in [AccountPage.receiving, AccountPage.sending]) {
       await _shot(tester, 'account_${p.name}', AccountScreen(accountId: 'a1', page: p), theme: _themes['light']!(), db: db,
           prefs: prefs);
     }
@@ -1677,6 +1679,27 @@ void main() {
         await tester.ensureVisible(find.text('Exchange'));
         await tester.tap(find.text('Exchange'));
       });
+      await tester.runAsync(db.close);
+    });
+  }
+
+  // Первый запуск (27.12.2026): условия с одной фразой о приложении, пароль
+  // Gmail в три шага, тема шторкой.
+  for (final (tag, theme, ts) in const [('light', 'light', 1.0), ('dark_x13', 'dark', 1.3)]) {
+    testWidgets('первый запуск — $tag', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      await _shot(tester, 'first_terms_$tag', const LicenseAgreementScreen(), theme: _themes[theme]!(), db: db,
+          prefs: prefs, textScale: ts);
+      await _shot(tester, 'first_gmail_$tag', const LoginScreen(), theme: _themes[theme]!(), db: db, prefs: prefs,
+          textScale: ts, before: (tester) async {
+        await tester.enterText(find.byType(TextField).first, 'ivan@gmail.com');
+        await tester.tap(find.text('Далее'));
+      });
+      await _shot(tester, 'theme_sheet_$tag',
+          Scaffold(body: Builder(builder: (c) => TextButton(onPressed: () => showThemeQuickSheet(c), child: const Text('тема')))),
+          theme: _themes[theme]!(), db: db, prefs: prefs, textScale: ts, before: (tester) => tester.tap(find.text('тема')));
       await tester.runAsync(db.close);
     });
   }

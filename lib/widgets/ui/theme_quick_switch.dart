@@ -1,5 +1,5 @@
 // lib/widgets/ui/theme_quick_switch.dart
-// Быстрый выбор темы в меню «Ещё»: «Авто» · «Светлая» · «Тёмная» · «Чтение»
+// Быстрый выбор темы — «⋮» ленты → «Тема»: «Авто» · «Светлая» · «Тёмная» · «Чтение»
 // (просьба 10.10.2026 — не ходить за этим в Настройки → Общие). Тема
 // меняется сразу, шторка остаётся открытой — видно, как выглядит.
 // «Тёмная» — переключатель тёмной и AMOLED (1.5.11): первое нажатие —
@@ -13,6 +13,24 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../features/settings/providers/settings_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../common/app_sheet.dart';
+
+/// Шторка с выбором темы — одна на телефоне, планшете и компьютере.
+Future<void> showThemeQuickSheet(BuildContext context) => showAppSheet<void>(
+      context: context,
+      builder: (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.m),
+            child: Text(AppLocalizations.of(ctx).tr('theme'), style: Theme.of(ctx).textTheme.titleMedium),
+          ),
+          const ThemeQuickSwitch(),
+          const SizedBox(height: Space.l),
+        ],
+      ),
+    );
 
 class ThemeQuickSwitch extends ConsumerWidget {
   const ThemeQuickSwitch({super.key});

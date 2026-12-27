@@ -146,7 +146,7 @@ class SpamGuard {
     for (final e in marked) {
       if (e.folderId == junk || await isProtected(account, e.from.email)) continue;
       try {
-        await actions.moveTo(account, e.id, e.folderId, junk);
+        await actions.moveTo(account, e.id, e.folderId, junk, keepUnread: true);
         out[e.id] = const RuleOutcome(RuleNotify.none, true);
         AppLogger.info('Спам: сервер пометил письмо от ${AppLogger.mask(e.from.email)} — перенесено в «Спам»');
       } catch (err) {

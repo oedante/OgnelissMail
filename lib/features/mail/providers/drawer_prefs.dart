@@ -12,7 +12,7 @@ import '../../../data/providers/shared_prefs_provider.dart';
 import 'peek_buttons.dart' show MailMoreAction;
 
 /// Быстрые разделы «Избранного». Порядок — как в меню.
-/// fileHub — «Файловый хаб» (все вложения): по умолчанию виден.
+/// fileHub — «Файлы из писем»: по умолчанию виден.
 /// notes — «Заметки» (раньше отдельный раздел «Разделы»), tasks — «Задачи»,
 /// показываются, только если их вкладка скрыта в нижней панели.
 /// myDay, settings, theme — из бывшего меню «Ещё» (1.6.40): по умолчанию
@@ -23,7 +23,7 @@ import 'peek_buttons.dart' show MailMoreAction;
 /// «Избранном»); по умолчанию скрыты, пока их не включат или не уберут с
 /// панели.
 /// board — «Сводка ящиков» (2.7.4): по умолчанию видна.
-enum DrawerQuickItem { allAccounts, allMail, unread, flagged, vip, attachments, fileHub, notes, tasks, control, later, triage, myDay, settings, theme, assignments, calendar, contacts, board }
+enum DrawerQuickItem { allAccounts, allMail, unread, flagged, vip, attachments, fileHub, notes, tasks, control, later, triage, myDay, settings, assignments, calendar, contacts, board }
 
 const _kHiddenQuick = 'drawer_quick_hidden';
 const _kCollapsed = 'drawer_collapsed_folders';

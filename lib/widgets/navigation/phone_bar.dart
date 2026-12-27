@@ -37,7 +37,7 @@ String barLabel(BarItem i, AppLocalizations l10n) => switch (i) {
       BarItem.board => l10n.tr('boardBar'),
       BarItem.notes => l10n.tr('notes'),
       BarItem.assignments => l10n.tr('assignments'),
-      BarItem.files => l10n.tr('attachments'),
+      BarItem.files => l10n.tr('fileHubShort'),
       BarItem.menu => l10n.tr('barMenu'),
     };
 

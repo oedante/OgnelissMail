@@ -97,6 +97,23 @@ void main() {
     expect(c.read(provider).emails.map((e) => e.id), isNot(contains('m1')), reason: 'второе ещё ждёт «Вернуть»');
   });
 
+  // 27.12.2026: при двух удалениях подряд первой приходит выборка, сделанная
+  // до второго, — письмо в ней ещё на месте, и показывать его рано.
+  test('выборка, сделанная до удаления, не возвращает письмо', () async {
+    final n = c.read(provider.notifier);
+    final first = row('m0');
+    n.hideLocally(first);
+    seen.clear();
+    n.unhideLocally(first);
+    await addEmail('new1', minutesAgo: -1); // выборка, где m0 ещё во «Входящих»
+    await wait(400);
+    expect(c.read(provider).emails.map((e) => e.id), contains('new1'));
+    expect(seen.where((ids) => ids.contains('m0')), isEmpty, reason: 'm0 мелькнуло в ленте: $seen');
+    await moveToBin('m0');
+    await wait(2300); // и запасной таймер его не возвращает
+    expect(seen.where((ids) => ids.contains('m0')), isEmpty, reason: 'm0 вернулось в ленту');
+  });
+
   test('«Вернуть» — письмо в ленте сразу', () async {
     final n = c.read(provider.notifier);
     final first = row('m0');

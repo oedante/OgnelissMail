@@ -109,7 +109,6 @@
     <string name="archive">Arkiv</string>
     <string name="assignments">Opgaver</string>
     <string name="attachFile">Vedhæft fil</string>
-    <string name="attachmentHub">Filhub</string>
     <string name="attachments">Vedhæftede filer</string>
     <string name="autoClean">Automatisk oprydning</string>
     <string name="autoCleanDesc">Slet automatisk gamle notifikationer, registreringer og nyhedsbreve</string>
@@ -196,7 +195,6 @@
     <string name="from">Fra</string>
     <string name="fullScreen">Fuld skærm</string>
     <string name="general">Generelt</string>
-    <string name="getStarted">Kom i gang</string>
     <string name="gptSettings">AI-assistent</string>
     <string name="gptWorksOnDevice">Virker på enheden, uden internet</string>
     <string name="highContrast">Høj kontrast</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Forstærkede notifikationer fra vigtige personer</string>
     <string name="numberedList">Nummereret liste</string>
     <string name="offline">Offline</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync og EWS), Gmail, Yandex, Mail.ru, Outlook og enhver IMAP-konto.\n\nKalender, kontakter, opgaver og noter lige ved siden af din mail.</string>
-    <string name="onboardingDesc2">Min dag, Overvåget og Senere – hvad der venter på svar, og hvad du skal vende tilbage til.\n\nVIP-afsendere, regler og automatisk svar med få tryk.</string>
-    <string name="onboardingDesc3">PIN og fingeraftryk, advarsler mod phishing, blokering af trackere i mails, Exchange-politikker.\n\nMails går fra din server direkte til din enhed.</string>
-    <string name="onboardingTitle1">Al din mail\npå ét sted</string>
-    <string name="onboardingTitle2">Intet går tabt</string>
-    <string name="onboardingTitle3">Sikkerhed</string>
     <string name="outbox">Udbakke</string>
     <string name="overdue">Forfaldne</string>
     <string name="participants">Deltagere</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Forhåndsvisning understøttes ikke for dette format</string>
     <string name="openExternallyApp">Åbn i ekstern app</string>
     <string name="fileAlreadyDownloaded">Filen er allerede downloadet</string>
-    <string name="fileHub">Filhub</string>
+    <string name="fileHub">Filer fra mails</string>
     <string name="docsCategory">Dokumenter</string>
     <string name="sheetsCategory">Regneark</string>
     <string name="imagesCategory">Billeder</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Alle</string>
     <string name="mailReminders">Mails</string>
     <string name="thisWeek">I denne uge</string>
-    <string name="later">Senere</string>
+    <string name="later">Udskyd</string>
     <string name="withDate">Med dato</string>
     <string name="myDayEmpty">Alt er klaret for i dag. Tilføj en opgave nedenfor – f.eks. »Ring til John kl. 15«</string>
     <string name="plannedEmpty">Ingen opgaver med dato eller påmindelse</string>
@@ -2201,7 +2193,7 @@
     <string name="myDayTasks">Opgaver</string>
     <string name="myDayReminders">Intet svar endnu</string>
     <string name="myDayNow">nu</string>
-    <string name="myDaySettingDesc">En lommeassistent på én skærm (menuen Mere):\n• nu — det aktuelle og næste møde, “Til mødet” med relateret mail;\n• dagen i overblik — møder og tidspunkter, næste ledige tidsrum, opgaver “N af M”, dagens mail;\n• plan fordelt på morgen, eftermiddag og aften, overlappende møder, forfaldne opgaver;\n• mail i gang — Overvåget, Senere, invitationer, planlagte afsendelser; mail fra VIP\'er;\n• om aftenen — hvordan i morgen starter.\n\nAlt beregnes på denne enhed uden serverforespørgsler. Tavlevisning og widget til startskærmen er også med.</string>
+    <string name="myDaySettingDesc">En lommeassistent på én skærm (menuen Mere):\n• nu — det aktuelle og næste møde, “Til mødet” med relateret mail;\n• dagen i overblik — møder og tidspunkter, næste ledige tidsrum, opgaver “N af M”, dagens mail;\n• plan fordelt på morgen, eftermiddag og aften, overlappende møder, forfaldne opgaver;\n• mail i gang — Overvåget, Udskudt, invitationer, planlagte afsendelser; mail fra VIP\'er;\n• om aftenen — hvordan i morgen starter.\n\nAlt beregnes på denne enhed uden serverforespørgsler. Tavlevisning og widget til startskærmen er også med.</string>
     <string name="myDayInvites">Invitationer, der afventer svar</string>
     <string name="myDayOverdue">Ikke udført</string>
     <string name="myDayAllDay">Hele dagen</string>
@@ -2212,7 +2204,7 @@
     <string name="ntfChQuiet">Mail (lydløs)</string>
     <string name="ruleAllAccounts">Alle konti</string>
     <string name="vipRulesTitle">VIP-afsendere og regler</string>
-    <string name="vipRulesDesc">VIP-afsendere, emneord og regler: lydløst, til en mappe, Senere, hold øje med</string>
+    <string name="vipRulesDesc">VIP-afsendere, emneord og regler: lydløst, til en mappe, udskyd, hold øje med</string>
     <string name="rulesSection">Regler på enheden</string>
     <string name="rulesHint">Køres på ny mail i indbakken, når denne enhed modtager den — før notifikationen.</string>
     <string name="noDeviceRules">Ingen regler endnu</string>
@@ -2248,7 +2240,6 @@
     <string name="ruleControl">Overvåg — “jeg skal svare”</string>
     <string name="ruleControlDesc">Mailen vises i Overvåget og Min dag</string>
     <string name="ruleControlShort">overvåg</string>
-    <string name="ruleLater">Udskyd (Senere)</string>
     <string name="ruleLaterNone">Udskyd ikke</string>
     <string name="ruleLaterEvening">Til i aften (kl. 18)</string>
     <string name="ruleLaterTomorrow">Til i morgen (kl. 9)</string>
@@ -2384,9 +2375,9 @@
     <string name="laterNextWeek">Næste uge</string>
     <string name="laterNoDate">Ingen dato</string>
     <string name="laterPick">Vælg dato og tidspunkt</string>
-    <string name="laterClear">Fjern fra Senere</string>
+    <string name="laterClear">Fjern fra Udskudt</string>
     <string name="laterReturned">Tilbage nu</string>
-    <string name="laterFilter">Senere</string>
+    <string name="laterFilter">Udskudt</string>
     <string name="laterAll">Alle udskudte ({n})</string>
     <string name="laterNotifTitle">Se nu: {from}</string>
     <plurals name="digestLaterN">
@@ -2518,7 +2509,7 @@
     <string name="expSectionMail">Arbejde med mail</string>
     <string name="expSectionDay">Dag og kalender</string>
     <string name="expRulesTitle">Regler på enheden</string>
-    <string name="expRulesDesc">Lydløs, til en mappe, Senere, overvågning, rækkefarve</string>
+    <string name="expRulesDesc">Lydløs, til en mappe, udskyd, overvågning, rækkefarve</string>
     <string name="expRulesHint">Reglerne køres, når enheden modtager en ny mail i indbakken — før notifikationen. Opsæt dem under VIP og regler. Denne kontakt stopper alle regler på én gang; selve reglerne beholdes.</string>
     <string name="expBoardTitle">Tavle i Min dag</string>
     <string name="expBoardDesc">Kommende · I gang · Færdig</string>
@@ -2560,7 +2551,7 @@
     <string name="meetingPrepHelp">Mails fra de seneste 30 dage om mødets emne med deltagerne — fra dem eller fra dig til dem — og de filer, der er vedhæftet. Udvalgt efter ord fra mødets titel og deltagernes adresser, kun fra denne postkasse og på denne enhed, uden serverforespørgsler.\n\nÉn tråd er én linje (dens seneste mail). Papirkurv, spam og invitationer springes over.</string>
     <string name="expMeetingPrepDesc">I mødekortet — mails om emnet med deltagere og filer</string>
     <string name="continueTitle">Fortsæt, hvor du slap</string>
-    <string name="continueHelp">Ufærdige kladder fra de seneste to dage og mails, du åbnede i går eller i dag, men ikke har besvaret eller arkiveret. Mails under Overvåget eller Senere gentages ikke her — de ligger ovenfor.\n\nKun enheden husker, hvilke mails du har åbnet: henvisningen til mailen og tidspunktet, ingen tekst, i 3 dage.</string>
+    <string name="continueHelp">Ufærdige kladder fra de seneste to dage og mails, du åbnede i går eller i dag, men ikke har besvaret eller arkiveret. Mails under Overvåget eller Udskudt gentages ikke her — de ligger ovenfor.\n\nKun enheden husker, hvilke mails du har åbnet: henvisningen til mailen og tidspunktet, ingen tekst, i 3 dage.</string>
     <string name="continueDraft">Kladde</string>
     <string name="continueOpenedAt">åbnet {when}</string>
     <string name="dayStatMeetings">Møder</string>
@@ -2612,14 +2603,14 @@
     <string name="triageSkip">Spring over</string>
     <string name="triageSumArchive">Arkiveret</string>
     <string name="triageSumDelete">Slettet</string>
-    <string name="triageSumLater">Senere</string>
+    <string name="triageSumLater">Udskudt</string>
     <string name="triageSumControl">Overvåget</string>
     <string name="triageSumRead">Læst</string>
     <string name="triageSumSkip">Sprunget over</string>
     <string name="triageNothing">Ingen ulæste mails</string>
     <string name="triageDone">Ulæste mails gennemgået</string>
     <string name="myDayDeferred">Udskudt</string>
-    <string name="myDayDeferredHelp">Senere: mails vender tilbage til indbakken på det valgte tidspunkt. Planlagt afsendelse: mailen sendes af sig selv; krydset annullerer afsendelsen. De fem nærmeste vises.</string>
+    <string name="myDayDeferredHelp">Udskudt: mails vender tilbage til indbakken på det valgte tidspunkt. Planlagt afsendelse: mailen sendes af sig selv; krydset annullerer afsendelsen. De fem nærmeste vises.</string>
     <string name="myDayDeferredReturns">vender tilbage {when}</string>
     <string name="myDayDeferredSends">sendes {when}</string>
     <string name="myDayDeferredCancel">Annuller afsendelse</string>
@@ -2923,7 +2914,6 @@
     <string name="meetingDeclinedSent">Mødet er afvist, arrangøren får besked</string>
     <string name="meetingDeclinedLocal">Mødet er afvist og fjernet fra kalenderen</string>
     <string name="barMenu">Menu</string>
-    <string name="drawerThemeSwitch">Skift tema</string>
     <string name="drawerPin">Fastgør panel</string>
     <string name="drawerUnpin">Frigør panel</string>
     <string name="menuSideTitle">Menu med postkasser og mapper</string>
@@ -3649,8 +3639,6 @@
     <string name="tmplReviewB">Se venligst på det, og giv din feedback inden udgangen af ugen.</string>
     <string name="tmplReceivedT">Modtaget, svarer senere</string>
     <string name="tmplReceivedB">Jeg har modtaget din mail og svarer senere.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook og enhver IMAP-konto.\n\nKalender, kontakter, opgaver og noter lige ved siden af din mail.</string>
-    <string name="onboardingDesc3NoEx">PIN og fingeraftryk, advarsler om phishing, blokering af sporing i mails.\n\nMails går direkte fra din server til din enhed.</string>
     <string name="exchangeHiddenTitle">Exchange-postkasser skjult: {n}</string>
     <string name="exchangeHiddenDesc">Exchange understøttes ikke i denne version. Postkasserne og deres data bliver på denne enhed og vender tilbage i en version med Exchange. Du kan tilføje mailen via IMAP.</string>
     <string name="policyHiddenTitle">Skjult af din organisation: {n}</string>
@@ -3918,7 +3906,7 @@
     <string name="noticeSafetyCaution">Vær forsigtig</string>
     <string name="noticeSafetyExternal">Ekstern afsender</string>
     <string name="noticeReadReceipt">Læsekvittering</string>
-    <string name="noticeLaterUntil">Senere: {when}</string>
+    <string name="noticeLaterUntil">Udskudt: {when}</string>
     <string name="noticeDsnFailed">Ikke leveret</string>
     <string name="noticeDsnDelayed">Forsinket</string>
     <string name="noticeDsnDelivered">Leveret</string>
@@ -4306,7 +4294,6 @@
     <string name="composeWindowFailed">Mailvinduet startede ikke</string>
     <string name="oauthGoogleUserCap">Google tager ikke imod nye brugere lige nu: indtil appen er godkendt af Google, kan højst 100 personer logge ind med Google. Du kan forbinde Gmail med en app-adgangskode.</string>
     <string name="oauthGoogleUserCapAction">Brug app-adgangskode</string>
-    <string name="gmailAppPwNote">Du skal bruge en Google-app-adgangskode: slå totrinsbekræftelse til i din Google-konto, og opret en adgangskode på siden »App-adgangskoder«. Sådan forbindes kun mail; Google Kalender og Kontakter kræver login med Google.</string>
     <string name="assignReminded">Påmindet kl. {time}</string>
     <string name="loginPersonalMail">Privat e-mail</string>
     <string name="loginWorkMail">Arbejdsmail</string>
@@ -4396,7 +4383,6 @@
     <string name="faq_drafts_11_q">Hvordan laver jeg min egen hilsen?</string>
     <string name="faq_drafts_11_a">Indstillinger → postkasse → Afsendelse → Signaturer → »Tilføj egen hilsen«. Skriv teksten, og indsæt felter med knapperne: {to_address} — navnet som i standardhilsenen; {to_first_name} og {to_last_name}; {part_of_day} — »Godmorgen«, »Goddag« eller »Godaften« efter afsendelsestidspunktet; dit navn, din stilling og dit telefonnummer. Et felt uden værdi forsvinder sammen med det overflødige komma. En ny hilsen bliver straks postkassens hilsen, og i en besked finder du alle dine hilsner under knappen »Hilsen« over teksten. De samme felter findes i signatureditoren.</string>
     <string name="gmailAppPwTitle">Gmail – app-adgangskode</string>
-    <string name="gmailAppPwHint">Gmail forbindes med en app-adgangskode – en separat adgangskode til mailapps, som du når som helst kan tilbagekalde; du indtaster ikke din Google-adgangskode. Slå totrinsbekræftelse til i din Google-konto, opret en adgangskode på siden \"Adgangskoder til apps\" (f.eks. med navnet Ogneliss), og indtast den her.</string>
     <string name="gmailConnectGoogleServices">Google Kalender og Kontakter</string>
     <string name="gmailConnectGoogleServicesHint">En Google-side åbnes: log ind med samme konto, og giv adgang til kalender og kontakter. Mail virker også uden.</string>
     <string name="googleServicesConnected">Google Kalender og Kontakter forbundet</string>
@@ -4469,7 +4455,7 @@
     <string name="threadUnderStandaloneDesc">Også fra søgning, links og widgets – når mailen ikke åbnes fra samtaleskærmen</string>
     <string name="threadUnderNever">Aldrig</string>
     <string name="feedFolderNames">Mappenavne på listen</string>
-    <string name="feedFolderNamesShow">Vis</string>
+    <string name="feedFolderNamesShow">Vis, undtagen Indbakke</string>
     <string name="feedFolderNamesHide">Skjul</string>
     <string name="showAllN">Vis alle ({n})</string>
     <string name="boardNextAt">Næste kl. {time}</string>
@@ -4673,4 +4659,11 @@
     <string name="authWrongPassword">Forkert brugernavn eller adgangskode</string>
     <string name="pinFingerprintBad">Det ligner ikke et SHA-256-fingeraftryk</string>
     <string name="domainInvalid">Angiv et domæne, f.eks. example.com</string>
+    <string name="fileHubShort">Filer</string>
+    <string name="welcomeOneLine">Al din mail på ét sted — med kalender, kontakter og opgaver.</string>
+    <string name="gmailAppPwIntro">Google lukker mailapps ind med en særskilt adgangskode – du skal ikke indtaste din primære. Det tager cirka 5 minutter.</string>
+    <string name="gmailStep1">Slå totrinsbekræftelse til på din Google-konto, hvis den ikke allerede er slået til.</string>
+    <string name="gmailStep1Open">Åbn Google-indstillinger</string>
+    <string name="gmailStep2">Opret en app-adgangskode. Navnet er valgfrit, for eksempel Ogneliss.</string>
+    <string name="gmailStep3">Kopiér adgangskoden på 16 bogstaver, og indsæt den i feltet nedenfor.</string>
 </resources>

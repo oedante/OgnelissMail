@@ -109,7 +109,6 @@
     <string name="archive">Archiv</string>
     <string name="assignments">Aufträge</string>
     <string name="attachFile">Datei anhängen</string>
-    <string name="attachmentHub">Datei-Hub</string>
     <string name="attachments">Anhänge</string>
     <string name="autoClean">Postfachpflege</string>
     <string name="autoCleanDesc">Alte Benachrichtigungen, Registrierungen und Newsletter automatisch löschen</string>
@@ -196,7 +195,6 @@
     <string name="from">Von</string>
     <string name="fullScreen">Vollbild</string>
     <string name="general">Allgemein</string>
-    <string name="getStarted">Los geht’s</string>
     <string name="gptSettings">KI-Assistent</string>
     <string name="gptWorksOnDevice">Läuft auf dem Gerät, ohne Internet</string>
     <string name="highContrast">Hoher Kontrast</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Verstärkte Benachrichtigungen von wichtigen Personen</string>
     <string name="numberedList">Nummerierte Liste</string>
     <string name="offline">Offline</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync und EWS), Gmail, Yandex, Mail.ru, Outlook und jedes IMAP.\n\nKalender, Kontakte, Aufgaben und Notizen direkt neben der Mail.</string>
-    <string name="onboardingDesc2">„Mein Tag“, „Nachverfolgt“ und „Später“ — was auf Antwort wartet und worauf Sie zurückkommen.\n\nVIPs, Regeln und Abwesenheitsnotiz mit wenigen Tipps.</string>
-    <string name="onboardingDesc3">PIN und Fingerabdruck, Phishing-Warnungen, Tracker-Blockierung, Exchange-Richtlinien.\n\nDie Mail kommt direkt von Ihrem Server auf Ihr Gerät.</string>
-    <string name="onboardingTitle1">Alle E-Mails\nan einem Ort</string>
-    <string name="onboardingTitle2">Nichts geht verloren</string>
-    <string name="onboardingTitle3">Sicherheit</string>
     <string name="outbox">Postausgang</string>
     <string name="overdue">Überfällig</string>
     <string name="participants">Teilnehmer</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Vorschau für dieses Format wird nicht unterstützt</string>
     <string name="openExternallyApp">In externer App öffnen</string>
     <string name="fileAlreadyDownloaded">Die Datei ist bereits heruntergeladen</string>
-    <string name="fileHub">Datei-Hub</string>
+    <string name="fileHub">Dateien aus E-Mails</string>
     <string name="docsCategory">Dokumente</string>
     <string name="sheetsCategory">Tabellen</string>
     <string name="imagesCategory">Bilder</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Alle</string>
     <string name="mailReminders">E-Mails</string>
     <string name="thisWeek">Diese Woche</string>
-    <string name="later">Später</string>
+    <string name="later">Zurückstellen</string>
     <string name="withDate">Mit Datum</string>
     <string name="myDayEmpty">Für heute alles erledigt. Unten eine Aufgabe hinzufügen</string>
     <string name="plannedEmpty">Keine Aufgaben mit Datum oder Erinnerung</string>
@@ -2201,7 +2193,7 @@
     <string name="myDayTasks">Aufgaben</string>
     <string name="myDayReminders">Noch keine Antwort</string>
     <string name="myDayNow">läuft</string>
-    <string name="myDaySettingDesc">Ein persönlicher Assistent auf einem Bildschirm (Menü „Mehr“):\n• jetzt — laufender und nächster Termin, „Zum Termin“ mit passenden E-Mails;\n• der Tag im Überblick — Termine und ihre Dauer, die nächste freie Lücke, Aufgaben „N von M“, E-Mails von heute;\n• Zeitplan nach Vormittag, Nachmittag und Abend, Überschneidungen, überfällige Aufgaben;\n• E-Mails in Arbeit — Nachverfolgen, Später, Einladungen, geplante Sendungen; E-Mails von VIPs;\n• abends — wie morgen beginnt.\n\nAlles wird auf dem Gerät berechnet, ohne Serveranfragen. Tafelansicht und Widget gibt es auch.</string>
+    <string name="myDaySettingDesc">Ein persönlicher Assistent auf einem Bildschirm (Menü „Mehr“):\n• jetzt — laufender und nächster Termin, „Zum Termin“ mit passenden E-Mails;\n• der Tag im Überblick — Termine und ihre Dauer, die nächste freie Lücke, Aufgaben „N von M“, E-Mails von heute;\n• Zeitplan nach Vormittag, Nachmittag und Abend, Überschneidungen, überfällige Aufgaben;\n• E-Mails in Arbeit — Nachverfolgen, Zurückgestellt, Einladungen, geplante Sendungen; E-Mails von VIPs;\n• abends — wie morgen beginnt.\n\nAlles wird auf dem Gerät berechnet, ohne Serveranfragen. Tafelansicht und Widget gibt es auch.</string>
     <string name="myDayInvites">Unbeantwortete Einladungen</string>
     <string name="myDayOverdue">Nicht erledigt</string>
     <string name="myDayAllDay">Ganztägig</string>
@@ -2212,7 +2204,7 @@
     <string name="ntfChQuiet">E-Mail (lautlos)</string>
     <string name="ruleAllAccounts">Alle Postfächer</string>
     <string name="vipRulesTitle">VIPs und Regeln</string>
-    <string name="vipRulesDesc">VIP-Absender, Betreffwörter und Regeln: lautlos, in Ordner, Später, nachverfolgen</string>
+    <string name="vipRulesDesc">VIP-Absender, Betreffwörter und Regeln: lautlos, in Ordner, zurückstellen, nachverfolgen</string>
     <string name="rulesSection">Regeln auf diesem Gerät</string>
     <string name="rulesHint">Greifen bei neuen E-Mails im Posteingang, sobald das Gerät sie empfängt — vor der Benachrichtigung.</string>
     <string name="noDeviceRules">Noch keine Regeln</string>
@@ -2248,7 +2240,6 @@
     <string name="ruleControl">Nachverfolgen — „Ich muss antworten“</string>
     <string name="ruleControlDesc">Die E-Mail erscheint in „Nachverfolgt“ und „Mein Tag“</string>
     <string name="ruleControlShort">nachverfolgen</string>
-    <string name="ruleLater">Später ansehen</string>
     <string name="ruleLaterNone">Nicht zurückstellen</string>
     <string name="ruleLaterEvening">Bis heute Abend (18 Uhr)</string>
     <string name="ruleLaterTomorrow">Bis morgen (9 Uhr)</string>
@@ -2384,9 +2375,9 @@
     <string name="laterNextWeek">Nächste Woche</string>
     <string name="laterNoDate">Ohne Datum</string>
     <string name="laterPick">Datum und Uhrzeit wählen</string>
-    <string name="laterClear">Aus „Später“ entfernen</string>
+    <string name="laterClear">Aus „Zurückgestellt“ entfernen</string>
     <string name="laterReturned">Zurück</string>
-    <string name="laterFilter">Später</string>
+    <string name="laterFilter">Zurückgestellt</string>
     <string name="laterAll">Alle zurückgestellten ({n})</string>
     <string name="laterNotifTitle">Jetzt ansehen: {from}</string>
     <plurals name="digestLaterN">
@@ -2518,7 +2509,7 @@
     <string name="expSectionMail">Arbeiten mit E-Mail</string>
     <string name="expSectionDay">Tag und Kalender</string>
     <string name="expRulesTitle">Regeln auf dem Gerät</string>
-    <string name="expRulesDesc">Lautlos, in Ordner, Später, nachverfolgen, Zeilenfarbe</string>
+    <string name="expRulesDesc">Lautlos, in Ordner, zurückstellen, nachverfolgen, Zeilenfarbe</string>
     <string name="expRulesHint">Regeln greifen, wenn das Gerät eine neue Nachricht im Posteingang erhält — vor der Benachrichtigung. Einrichtung unter „VIPs und Regeln“. Dieser Schalter stoppt alle Regeln, die Regeln bleiben erhalten.</string>
     <string name="expBoardTitle">Board in „Mein Tag“</string>
     <string name="expBoardDesc">Anstehend · In Arbeit · Erledigt</string>
@@ -2560,7 +2551,7 @@
     <string name="meetingPrepHelp">E-Mails der letzten 30 Tage zum Thema des Termins mit den Teilnehmenden — von ihnen oder Ihre an sie — und deren Anhänge. Ausgewählt nach Wörtern aus dem Titel und den Teilnehmeradressen, nur aus diesem Postfach und auf dem Gerät, ohne Serveranfragen.\n\nEine Unterhaltung ist eine Zeile (die neueste E-Mail). Papierkorb, Spam und Einladungen werden ignoriert.</string>
     <string name="expMeetingPrepDesc">E-Mails zum Thema und Anhänge in der Terminkarte</string>
     <string name="continueTitle">Weitermachen</string>
-    <string name="continueHelp">Unfertige Entwürfe der letzten zwei Tage und E-Mails, die Sie gestern oder heute geöffnet, aber nicht beantwortet oder abgelegt haben. „Nachverfolgen“ und „Später“ stehen weiter oben.\n\nWelche E-Mails geöffnet wurden, speichert nur das Gerät: Verweis und Zeit, ohne Text, 3 Tage.</string>
+    <string name="continueHelp">Unfertige Entwürfe der letzten zwei Tage und E-Mails, die Sie gestern oder heute geöffnet, aber nicht beantwortet oder abgelegt haben. „Nachverfolgen“ und „Zurückgestellt“ stehen weiter oben.\n\nWelche E-Mails geöffnet wurden, speichert nur das Gerät: Verweis und Zeit, ohne Text, 3 Tage.</string>
     <string name="continueDraft">Entwurf</string>
     <string name="continueOpenedAt">geöffnet {when}</string>
     <string name="dayStatMeetings">Termine</string>
@@ -2612,14 +2603,14 @@
     <string name="triageSkip">Überspringen</string>
     <string name="triageSumArchive">Archiviert</string>
     <string name="triageSumDelete">Gelöscht</string>
-    <string name="triageSumLater">Später</string>
+    <string name="triageSumLater">Zurückgestellt</string>
     <string name="triageSumControl">Wiedervorlage</string>
     <string name="triageSumRead">Gelesen</string>
     <string name="triageSumSkip">Übersprungen</string>
     <string name="triageNothing">Keine ungelesenen E-Mails</string>
     <string name="triageDone">Ungelesene abgearbeitet</string>
     <string name="myDayDeferred">Zurückgestellt</string>
-    <string name="myDayDeferredHelp">Später: Nachrichten kehren zur eingestellten Zeit in den Posteingang zurück. Geplantes Senden: Die Nachricht geht selbst hinaus; das Kreuz bricht ab. Die fünf nächsten werden gezeigt.</string>
+    <string name="myDayDeferredHelp">Zurückgestellt: Nachrichten kehren zur eingestellten Zeit in den Posteingang zurück. Geplantes Senden: Die Nachricht geht selbst hinaus; das Kreuz bricht ab. Die fünf nächsten werden gezeigt.</string>
     <string name="myDayDeferredReturns">kommt zurück {when}</string>
     <string name="myDayDeferredSends">wird gesendet {when}</string>
     <string name="myDayDeferredCancel">Senden abbrechen</string>
@@ -2923,7 +2914,6 @@
     <string name="meetingDeclinedSent">Besprechung abgelehnt, der Organisator wird benachrichtigt</string>
     <string name="meetingDeclinedLocal">Besprechung abgelehnt und aus dem Kalender entfernt</string>
     <string name="barMenu">Menü</string>
-    <string name="drawerThemeSwitch">Designauswahl</string>
     <string name="drawerPin">Leiste anheften</string>
     <string name="drawerUnpin">Leiste lösen</string>
     <string name="menuSideTitle">Menü für Postfächer und Ordner</string>
@@ -3649,8 +3639,6 @@
     <string name="tmplReviewB">Bitte sehen Sie es sich an und geben Sie mir bis Ende der Woche Rückmeldung.</string>
     <string name="tmplReceivedT">Erhalten, antworte später</string>
     <string name="tmplReceivedB">Ihre Nachricht ist angekommen, ich antworte später.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook und jedes IMAP.\n\nKalender, Kontakte, Aufgaben und Notizen direkt neben der Mail.</string>
-    <string name="onboardingDesc3NoEx">PIN und Fingerabdruck, Phishing-Warnungen, Tracker-Blockierung.\n\nDie Mail kommt direkt von Ihrem Server auf Ihr Gerät.</string>
     <string name="exchangeHiddenTitle">Exchange-Postfächer ausgeblendet: {n}</string>
     <string name="exchangeHiddenDesc">Exchange wird in dieser Version nicht unterstützt. Die Postfächer und ihre Daten bleiben auf dem Gerät und kehren in einer Version mit Exchange zurück. Sie können die E-Mail per IMAP hinzufügen.</string>
     <string name="policyHiddenTitle">Von Ihrer Organisation ausgeblendet: {n}</string>
@@ -3918,7 +3906,7 @@
     <string name="noticeSafetyCaution">Vorsicht</string>
     <string name="noticeSafetyExternal">Externer Absender</string>
     <string name="noticeReadReceipt">Lesebestätigung</string>
-    <string name="noticeLaterUntil">Später: {when}</string>
+    <string name="noticeLaterUntil">Zurückgestellt: {when}</string>
     <string name="noticeDsnFailed">Nicht zugestellt</string>
     <string name="noticeDsnDelayed">Verzögert</string>
     <string name="noticeDsnDelivered">Zugestellt</string>
@@ -4306,7 +4294,6 @@
     <string name="composeWindowFailed">Das E-Mail-Fenster wurde nicht gestartet</string>
     <string name="oauthGoogleUserCap">Google lässt derzeit keine neuen Nutzer zu: Bis die App Googles Prüfung bestanden hat, können sich höchstens 100 Personen mit Google anmelden. Gmail können Sie mit einem App-Passwort verbinden.</string>
     <string name="oauthGoogleUserCapAction">Mit App-Passwort verbinden</string>
-    <string name="gmailAppPwNote">Sie brauchen ein Google-App-Passwort: Aktivieren Sie die Bestätigung in zwei Schritten in Ihrem Google-Konto und erstellen Sie ein Passwort auf der Seite „App-Passwörter“. So wird nur die E-Mail verbunden; Google Kalender und Kontakte erfordern die Anmeldung mit Google.</string>
     <string name="assignReminded">Erinnert um {time}</string>
     <string name="loginPersonalMail">Private E-Mail</string>
     <string name="loginWorkMail">Geschäftliche E-Mail</string>
@@ -4396,7 +4383,6 @@
     <string name="faq_drafts_11_q">Wie erstelle ich eine eigene Begrüßung?</string>
     <string name="faq_drafts_11_a">Einstellungen → Postfach → Senden → Signaturen → „Eigene Begrüßung hinzufügen“. Geben Sie den Text ein und fügen Sie Felder über die Schaltflächen ein: {to_address} — der Name wie in der Standardbegrüßung; {to_first_name} und {to_last_name}; {part_of_day} — „Guten Morgen“, „Guten Tag“ oder „Guten Abend“ je nach Sendezeit; Ihr Name, Ihre Position und Telefonnummer. Ein Feld ohne Wert entfällt samt überflüssigem Komma. Eine neue Begrüßung wird sofort zur Begrüßung des Postfachs; in der E-Mail finden Sie alle eigenen Begrüßungen unter der Schaltfläche „Begrüßung“ über dem Text. Dieselben Felder gibt es im Signatur-Editor.</string>
     <string name="gmailAppPwTitle">Gmail – App-Passwort</string>
-    <string name="gmailAppPwHint">Gmail wird mit einem App-Passwort verbunden – einem eigenen Passwort für Mail-Apps, das Sie jederzeit widerrufen können; Ihr Google-Passwort geben Sie nicht ein. Aktivieren Sie die Bestätigung in zwei Schritten in Ihrem Google-Konto, erstellen Sie auf der Seite „App-Passwörter“ ein Passwort (Name z. B. Ogneliss) und geben Sie es hier ein.</string>
     <string name="gmailConnectGoogleServices">Google Kalender und Kontakte</string>
     <string name="gmailConnectGoogleServicesHint">Es öffnet sich eine Google-Seite: Melden Sie sich mit demselben Konto an und erlauben Sie den Zugriff auf Kalender und Kontakte. E-Mail funktioniert auch ohne.</string>
     <string name="googleServicesConnected">Google Kalender und Kontakte verbunden</string>
@@ -4469,7 +4455,7 @@
     <string name="threadUnderStandaloneDesc">Auch aus Suche, Links und Widgets – wenn die E-Mail nicht aus der Unterhaltung geöffnet wird</string>
     <string name="threadUnderNever">Nie</string>
     <string name="feedFolderNames">Ordnernamen in der Liste</string>
-    <string name="feedFolderNamesShow">Anzeigen</string>
+    <string name="feedFolderNamesShow">Anzeigen, außer „Posteingang“</string>
     <string name="feedFolderNamesHide">Ausblenden</string>
     <string name="showAllN">Alle anzeigen ({n})</string>
     <string name="boardNextAt">Nächster um {time}</string>
@@ -4673,4 +4659,11 @@
     <string name="authWrongPassword">Falscher Benutzername oder falsches Passwort</string>
     <string name="pinFingerprintBad">Das ist kein SHA-256-Fingerabdruck</string>
     <string name="domainInvalid">Domain eingeben, z. B. example.com</string>
+    <string name="fileHubShort">Dateien</string>
+    <string name="welcomeOneLine">Alle E-Mails an einem Ort — mit Kalender, Kontakten und Aufgaben.</string>
+    <string name="gmailAppPwIntro">Google lässt Mail-Apps mit einem eigenen Passwort zu; Ihr Hauptpasswort geben Sie nicht ein. Das dauert etwa 5 Minuten.</string>
+    <string name="gmailStep1">Aktivieren Sie die Bestätigung in zwei Schritten im Google-Konto, falls sie noch nicht aktiv ist.</string>
+    <string name="gmailStep1Open">Google-Einstellungen öffnen</string>
+    <string name="gmailStep2">Erstellen Sie ein App-Passwort. Der Name ist beliebig, zum Beispiel Ogneliss.</string>
+    <string name="gmailStep3">Kopieren Sie das Passwort aus 16 Buchstaben und fügen Sie es unten ein.</string>
 </resources>

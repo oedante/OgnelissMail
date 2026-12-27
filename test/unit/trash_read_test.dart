@@ -1,5 +1,5 @@
 // Удалённое письмо — в «Корзине» прочитанным (26.12.2026, просьба на
-// форуме): «Корзина» не копит счётчик непрочитанных. Отправитель, просивший
+// форуме), «В спам» — тоже (27.12.2026): папки не копят счётчик. Отправитель, просивший
 // уведомление о прочтении, ложного «прочитано» не получает.
 
 import 'dart:convert';
@@ -59,7 +59,7 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await db.into(db.accounts).insert(AccountsCompanion.insert(
         id: 'a', type: AccountType.imap.index, email: acc.email, displayName: 'Я', username: acc.email, createdAt: DateTime(2026)));
-    for (final (id, type) in [('INBOX', FolderType.inbox), ('Trash', FolderType.trash), ('Work', FolderType.custom)]) {
+    for (final (id, type) in [('INBOX', FolderType.inbox), ('Trash', FolderType.trash), ('Spam', FolderType.junk), ('Work', FolderType.custom)]) {
       await db.into(db.folders)
           .insert(FoldersCompanion.insert(id: id, accountId: 'a', displayName: id, type: Value(type.index)));
     }
@@ -120,6 +120,25 @@ void main() {
     expect(imap.calls, ['move INBOX:3 → Work', 'read INBOX:1=true', 'move INBOX:1 → Trash']);
     expect((await db.getEmailById('INBOX:1', accountId: 'a'))!.isRead, isTrue);
     expect((await db.getEmailById('INBOX:3', accountId: 'a'))!.isRead, isFalse);
+  });
+
+  test('«В спам» — прочитанным; просившему уведомление и по отметке сервера — как есть', () async {
+    await actions().moveTo(acc, 'INBOX:2', 'INBOX', 'Spam');
+    await actions().moveTo(acc, 'INBOX:3', 'INBOX', 'Spam');
+    await actions().moveTo(acc, 'INBOX:1', 'INBOX', 'Spam', keepUnread: true);
+    expect(imap.calls, ['move INBOX:2 → Spam', 'move INBOX:3 → Spam', 'move INBOX:1 → Spam']);
+    expect((await db.getEmailById('INBOX:1', accountId: 'a'))!.isRead, isFalse);
+    imap.calls.clear();
+    await actions().moveTo(acc, 'INBOX:1', 'INBOX', 'Spam');
+    expect(imap.calls, ['read INBOX:1=true', 'move INBOX:1 → Spam']);
+    expect((await db.getEmailById('INBOX:1', accountId: 'a'))!.isRead, isTrue);
+  });
+
+  test('без связи — «В спам» ждёт в очереди с отметкой', () async {
+    imap.offline = true;
+    await actions().moveTo(acc, 'INBOX:1', 'INBOX', 'Spam');
+    final q = await db.select(db.syncQueue).get();
+    expect((jsonDecode(q.single.payloadJson) as Map)['markRead'], isTrue);
   });
 
   test('без связи — отметка ждёт в очереди вместе с удалением', () async {

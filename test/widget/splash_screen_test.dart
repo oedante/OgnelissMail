@@ -31,7 +31,7 @@ class _FakeBg extends BackgroundService {
 Widget _app(List<Override> overrides) {
   final router = GoRouter(initialLocation: '/splash', routes: [
     GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
-    for (final p in const ['/license', '/onboarding', '/login', '/mail'])
+    for (final p in const ['/license', '/login', '/mail'])
       GoRoute(path: p, builder: (_, _) => Scaffold(body: Text('route:$p'))),
   ]);
   return ProviderScope(

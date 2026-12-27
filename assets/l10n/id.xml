@@ -109,7 +109,6 @@
     <string name="archive">Arsip</string>
     <string name="assignments">Penugasan</string>
     <string name="attachFile">Lampirkan file</string>
-    <string name="attachmentHub">Pusat file</string>
     <string name="attachments">Lampiran</string>
     <string name="autoClean">Pembersihan otomatis</string>
     <string name="autoCleanDesc">Hapus otomatis notifikasi, pendaftaran, dan buletin lama</string>
@@ -196,7 +195,6 @@
     <string name="from">Dari</string>
     <string name="fullScreen">Layar penuh</string>
     <string name="general">Umum</string>
-    <string name="getStarted">Mulai</string>
     <string name="gptSettings">Asisten AI</string>
     <string name="gptWorksOnDevice">Berjalan di perangkat, tanpa internet</string>
     <string name="highContrast">Kontras tinggi</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Peringatan yang ditingkatkan dari orang-orang penting</string>
     <string name="numberedList">Daftar bernomor</string>
     <string name="offline">Tidak ada jaringan</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync dan EWS), Gmail, Yandex, Mail.ru, Outlook, dan IMAP apa pun.\n\nKalender, kontak, tugas, dan catatan tepat di samping email Anda.</string>
-    <string name="onboardingDesc2">“Hari saya”, “Dipantau”, dan “Nanti” — apa yang menunggu balasan dan apa yang perlu dibuka lagi.\n\nVIP, aturan, dan balasan otomatis hanya dengan beberapa ketukan.</string>
-    <string name="onboardingDesc3">PIN dan sidik jari, peringatan phishing, pemblokiran pelacak di email, kebijakan Exchange.\n\nEmail langsung masuk dari server Anda ke perangkat Anda.</string>
-    <string name="onboardingTitle1">Semua email Anda\ndi satu tempat</string>
-    <string name="onboardingTitle2">Tidak ada yang terlewat</string>
-    <string name="onboardingTitle3">Keamanan</string>
     <string name="outbox">Kotak keluar</string>
     <string name="overdue">Terlambat</string>
     <string name="participants">Peserta</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Pratinjau tidak didukung untuk format ini</string>
     <string name="openExternallyApp">Buka di aplikasi lain</string>
     <string name="fileAlreadyDownloaded">File sudah diunduh ke perangkat</string>
-    <string name="fileHub">Pusat file</string>
+    <string name="fileHub">File dari email</string>
     <string name="docsCategory">Dokumen</string>
     <string name="sheetsCategory">Spreadsheet</string>
     <string name="imagesCategory">Gambar</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Semua</string>
     <string name="mailReminders">Email</string>
     <string name="thisWeek">Minggu ini</string>
-    <string name="later">Nanti</string>
+    <string name="later">Tunda</string>
     <string name="withDate">Dengan tanggal</string>
     <string name="myDayEmpty">Tidak ada yang perlu dikerjakan hari ini. Tambahkan tugas di bawah — misalnya “Telepon John pukul 15.00”</string>
     <string name="plannedEmpty">Tidak ada tugas dengan tanggal atau pengingat</string>
@@ -2187,7 +2179,7 @@
     <string name="myDayTasks">Tugas</string>
     <string name="myDayReminders">Belum dibalas</string>
     <string name="myDayNow">sedang berlangsung</string>
-    <string name="myDaySettingDesc">Asisten saku dalam satu layar (menu Lainnya):\n• sekarang — rapat saat ini dan berikutnya, “Untuk rapat” beserta email terkait;\n• hari ini sekilas — rapat dan waktunya, jeda kosong berikutnya, tugas “N dari M”, email hari ini;\n• jadwal pagi, siang, dan malam, rapat yang bentrok, tugas yang terlambat;\n• email yang sedang diproses — Dipantau, Nanti, undangan, pengiriman terjadwal; email dari VIP;\n• di malam hari — bagaimana besok dimulai.\n\nSemuanya dihitung di perangkat ini, tanpa permintaan ke server. Tampilan Papan dan widget layar utama juga tersedia.</string>
+    <string name="myDaySettingDesc">Asisten saku dalam satu layar (menu Lainnya):\n• sekarang — rapat saat ini dan berikutnya, “Untuk rapat” beserta email terkait;\n• hari ini sekilas — rapat dan waktunya, jeda kosong berikutnya, tugas “N dari M”, email hari ini;\n• jadwal pagi, siang, dan malam, rapat yang bentrok, tugas yang terlambat;\n• email yang sedang diproses — Dipantau, Ditunda, undangan, pengiriman terjadwal; email dari VIP;\n• di malam hari — bagaimana besok dimulai.\n\nSemuanya dihitung di perangkat ini, tanpa permintaan ke server. Tampilan Papan dan widget layar utama juga tersedia.</string>
     <string name="myDayInvites">Undangan yang belum dijawab</string>
     <string name="myDayOverdue">Belum selesai</string>
     <string name="myDayAllDay">Sepanjang hari</string>
@@ -2198,7 +2190,7 @@
     <string name="ntfChQuiet">Email (senyap)</string>
     <string name="ruleAllAccounts">Semua akun</string>
     <string name="vipRulesTitle">VIP dan aturan</string>
-    <string name="vipRulesDesc">Pengirim VIP, kata di subjek, dan aturan: senyap, ke folder, Nanti, pantau</string>
+    <string name="vipRulesDesc">Pengirim VIP, kata di subjek, dan aturan: senyap, ke folder, tunda, pantau</string>
     <string name="rulesSection">Aturan di perangkat</string>
     <string name="rulesHint">Dijalankan pada email baru di Kotak masuk saat perangkat menerimanya, sebelum notifikasi.</string>
     <string name="noDeviceRules">Belum ada aturan</string>
@@ -2234,7 +2226,6 @@
     <string name="ruleControl">Pantau — “saya harus membalas”</string>
     <string name="ruleControlDesc">Email akan muncul di Dipantau dan Hari saya</string>
     <string name="ruleControlShort">pantau</string>
-    <string name="ruleLater">Tunda (Nanti)</string>
     <string name="ruleLaterNone">Jangan tunda</string>
     <string name="ruleLaterEvening">Sampai malam ini (18.00)</string>
     <string name="ruleLaterTomorrow">Sampai besok (09.00)</string>
@@ -2367,9 +2358,9 @@
     <string name="laterNextWeek">Minggu depan</string>
     <string name="laterNoDate">Tanpa tanggal</string>
     <string name="laterPick">Pilih tanggal dan waktu</string>
-    <string name="laterClear">Hapus dari “Nanti”</string>
+    <string name="laterClear">Hapus dari “Ditunda”</string>
     <string name="laterReturned">Kembali sekarang</string>
-    <string name="laterFilter">Nanti</string>
+    <string name="laterFilter">Ditunda</string>
     <string name="laterAll">Semua yang ditunda ({n})</string>
     <string name="laterNotifTitle">Lihat sekarang: {from}</string>
     <plurals name="digestLaterN">
@@ -2500,7 +2491,7 @@
     <string name="expSectionMail">Bekerja dengan email</string>
     <string name="expSectionDay">Hari dan kalender</string>
     <string name="expRulesTitle">Aturan di perangkat</string>
-    <string name="expRulesDesc">Senyap, ke folder, Nanti, pantau, warna baris</string>
+    <string name="expRulesDesc">Senyap, ke folder, tunda, pantau, warna baris</string>
     <string name="expRulesHint">Aturan dijalankan saat perangkat menerima email baru di Kotak masuk — sebelum notifikasi. Atur di VIP dan aturan. Sakelar ini menghentikan semua aturan sekaligus; aturannya sendiri tetap tersimpan.</string>
     <string name="expBoardTitle">Papan di Hari saya</string>
     <string name="expBoardDesc">Akan datang · Diproses · Selesai</string>
@@ -2542,7 +2533,7 @@
     <string name="meetingPrepHelp">Email 30 hari terakhir tentang topik rapat dengan pesertanya — dari mereka atau dari Anda kepada mereka — beserta file yang dilampirkan. Dipilih berdasarkan kata dari judul rapat dan alamat peserta, hanya dari kotak surat ini dan di perangkat ini, tanpa permintaan ke server.\n\nSatu utas adalah satu baris (email terbarunya). Sampah, spam, dan undangan dilewati.</string>
     <string name="expMeetingPrepDesc">Di kartu rapat — email topik bersama peserta dan lampiran</string>
     <string name="continueTitle">Lanjutkan dari terakhir kali</string>
-    <string name="continueHelp">Draf yang belum selesai dari dua hari terakhir dan email yang Anda buka kemarin atau hari ini tetapi belum dibalas atau diarsipkan. Email di Dipantau atau Nanti tidak diulang di sini — email itu ada di atas.\n\nHanya perangkat yang mengingat email mana yang Anda buka: referensi email dan waktunya, tanpa isi, selama 3 hari.</string>
+    <string name="continueHelp">Draf yang belum selesai dari dua hari terakhir dan email yang Anda buka kemarin atau hari ini tetapi belum dibalas atau diarsipkan. Email di Dipantau atau Ditunda tidak diulang di sini — email itu ada di atas.\n\nHanya perangkat yang mengingat email mana yang Anda buka: referensi email dan waktunya, tanpa isi, selama 3 hari.</string>
     <string name="continueDraft">Draf</string>
     <string name="continueOpenedAt">dibuka {when}</string>
     <string name="dayStatMeetings">Rapat</string>
@@ -2594,14 +2585,14 @@
     <string name="triageSkip">Lewati</string>
     <string name="triageSumArchive">Diarsipkan</string>
     <string name="triageSumDelete">Dihapus</string>
-    <string name="triageSumLater">Nanti</string>
+    <string name="triageSumLater">Ditunda</string>
     <string name="triageSumControl">Dipantau</string>
     <string name="triageSumRead">Dibaca</string>
     <string name="triageSumSkip">Dilewati</string>
     <string name="triageNothing">Tidak ada email belum dibaca</string>
     <string name="triageDone">Email belum dibaca sudah dirapikan</string>
     <string name="myDayDeferred">Ditunda</string>
-    <string name="myDayDeferredHelp">Nanti: email kembali ke Kotak masuk pada waktu yang ditentukan. Pengiriman terjadwal: email terkirim sendiri; tanda silang membatalkan pengiriman. Lima yang terdekat ditampilkan.</string>
+    <string name="myDayDeferredHelp">Ditunda: email kembali ke Kotak masuk pada waktu yang ditentukan. Pengiriman terjadwal: email terkirim sendiri; tanda silang membatalkan pengiriman. Lima yang terdekat ditampilkan.</string>
     <string name="myDayDeferredReturns">kembali {when}</string>
     <string name="myDayDeferredSends">terkirim {when}</string>
     <string name="myDayDeferredCancel">Batalkan pengiriman</string>
@@ -2905,7 +2896,6 @@
     <string name="meetingDeclinedSent">Rapat ditolak, penyelenggara akan diberi tahu</string>
     <string name="meetingDeclinedLocal">Rapat ditolak dan dihapus dari kalender</string>
     <string name="barMenu">Menu</string>
-    <string name="drawerThemeSwitch">Pilih tema</string>
     <string name="drawerPin">Sematkan panel</string>
     <string name="drawerUnpin">Lepas sematan panel</string>
     <string name="menuSideTitle">Menu kotak surat dan folder</string>
@@ -3624,8 +3614,6 @@
     <string name="tmplReviewB">Mohon ditinjau dan berikan masukan Anda sebelum akhir minggu.</string>
     <string name="tmplReceivedT">Diterima, saya balas nanti</string>
     <string name="tmplReceivedB">Email Anda sudah saya terima dan akan saya balas nanti.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook, dan IMAP apa pun.\n\nKalender, kontak, tugas, dan catatan tepat di samping email.</string>
-    <string name="onboardingDesc3NoEx">PIN dan sidik jari, peringatan phishing, pemblokiran pelacak di email.\n\nEmail masuk dari server langsung ke perangkat.</string>
     <string name="exchangeHiddenTitle">Kotak surat Exchange disembunyikan: {n}</string>
     <string name="exchangeHiddenDesc">Exchange tidak didukung di versi ini. Kotak surat dan datanya tetap berada di perangkat ini dan akan kembali di versi yang mendukung Exchange. Email dapat ditambahkan lewat IMAP.</string>
     <string name="policyHiddenTitle">Disembunyikan oleh organisasi Anda: {n}</string>
@@ -3891,7 +3879,7 @@
     <string name="noticeSafetyCaution">Hati-hati</string>
     <string name="noticeSafetyExternal">Pengirim eksternal</string>
     <string name="noticeReadReceipt">Tanda terima baca</string>
-    <string name="noticeLaterUntil">Nanti: {when}</string>
+    <string name="noticeLaterUntil">Ditunda: {when}</string>
     <string name="noticeDsnFailed">Tidak terkirim</string>
     <string name="noticeDsnDelayed">Tertunda</string>
     <string name="noticeDsnDelivered">Terkirim</string>
@@ -4279,7 +4267,6 @@
     <string name="composeWindowFailed">Jendela email tidak dimulai</string>
     <string name="oauthGoogleUserCap">Google sedang tidak menerima pengguna baru: sampai aplikasi lolos peninjauan Google, paling banyak 100 orang bisa masuk dengan Google. Anda bisa menghubungkan Gmail dengan sandi aplikasi.</string>
     <string name="oauthGoogleUserCapAction">Gunakan sandi aplikasi</string>
-    <string name="gmailAppPwNote">Anda perlu sandi aplikasi Google: aktifkan Verifikasi 2 Langkah di Akun Google dan buat sandi di halaman “Sandi aplikasi”. Cara ini hanya menghubungkan email; Google Kalender dan Kontak memerlukan masuk dengan Google.</string>
     <string name="assignReminded">Diingatkan pukul {time}</string>
     <string name="loginPersonalMail">Email pribadi</string>
     <string name="loginWorkMail">Email kantor</string>
@@ -4369,7 +4356,6 @@
     <string name="faq_drafts_11_q">Bagaimana membuat salam sendiri?</string>
     <string name="faq_drafts_11_a">Pengaturan → kotak surat → Pengiriman → Tanda tangan → «Tambah salam khusus». Tulis teksnya dan sisipkan kolom dengan tombol: {to_address} — nama seperti pada salam standar; {to_first_name} dan {to_last_name}; {part_of_day} — «Selamat pagi», «Selamat siang», atau «Selamat malam» sesuai waktu pengiriman; nama, jabatan, dan telepon Anda. Kolom tanpa nilai hilang beserta koma berlebih. Salam baru langsung menjadi salam kotak surat, dan di pesan semua salam Anda ada di tombol «Salam» di atas teks. Kolom yang sama tersedia di editor tanda tangan.</string>
     <string name="gmailAppPwTitle">Gmail — sandi aplikasi</string>
-    <string name="gmailAppPwHint">Gmail terhubung dengan sandi aplikasi — sandi terpisah untuk aplikasi email yang dapat Anda cabut kapan saja; Anda tidak memasukkan sandi utama Google. Aktifkan Verifikasi 2 Langkah di Akun Google, buat sandi di halaman \"Sandi aplikasi\" (beri nama misalnya Ogneliss), lalu masukkan di sini.</string>
     <string name="gmailConnectGoogleServices">Kalender dan Kontak Google</string>
     <string name="gmailConnectGoogleServicesHint">Halaman Google akan terbuka: masuk dengan akun yang sama dan izinkan akses ke kalender dan kontak. Email tetap berfungsi tanpa ini.</string>
     <string name="googleServicesConnected">Kalender dan Kontak Google terhubung</string>
@@ -4442,7 +4428,7 @@
     <string name="threadUnderStandaloneDesc">Juga dari pencarian, tautan, atau widget — saat email tidak dibuka dari layar percakapan</string>
     <string name="threadUnderNever">Tidak pernah</string>
     <string name="feedFolderNames">Nama folder di daftar</string>
-    <string name="feedFolderNamesShow">Tampilkan</string>
+    <string name="feedFolderNamesShow">Tampilkan, kecuali “Kotak masuk”</string>
     <string name="feedFolderNamesHide">Sembunyikan</string>
     <string name="showAllN">Tampilkan semua ({n})</string>
     <string name="boardNextAt">Berikutnya pukul {time}</string>
@@ -4646,4 +4632,11 @@
     <string name="authWrongPassword">Nama pengguna atau kata sandi salah</string>
     <string name="pinFingerprintBad">Ini bukan sidik jari SHA-256</string>
     <string name="domainInvalid">Masukkan domain, misalnya example.com</string>
+    <string name="fileHubShort">File</string>
+    <string name="welcomeOneLine">Semua email Anda di satu tempat — bersama kalender, kontak, dan tugas.</string>
+    <string name="gmailAppPwIntro">Google mengizinkan aplikasi email masuk dengan sandi terpisah, sandi utama tidak perlu dimasukkan. Perlu sekitar 5 menit.</string>
+    <string name="gmailStep1">Aktifkan verifikasi 2 langkah di akun Google jika belum aktif.</string>
+    <string name="gmailStep1Open">Buka setelan Google</string>
+    <string name="gmailStep2">Buat sandi aplikasi. Namanya bebas, misalnya Ogneliss.</string>
+    <string name="gmailStep3">Salin sandi 16 huruf itu dan tempel di kolom di bawah.</string>
 </resources>

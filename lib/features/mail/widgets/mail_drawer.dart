@@ -12,7 +12,6 @@
 import '../screens/outbox_screen.dart' show kOutboxFolderId, outboxCountProvider, outboxItemsProvider;
 import '../../../widgets/ui/section_band.dart';
 import '../../../services/accounts/account_labels.dart';
-import '../../../widgets/ui/theme_quick_switch.dart' show ThemeQuickSwitch;
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../../../core/utils/text_safe.dart';
 import 'dart:async';
@@ -474,14 +473,9 @@ class MailDrawer extends ConsumerWidget {
     'settings',
   };
 
-  static const _themeSwitch = Padding(
-    padding: EdgeInsets.only(top: Space.xs, bottom: Space.s),
-    child: ThemeQuickSwitch(),
-  );
-
   /// Группы аккаунтов, быстрые разделы (видимость — в настройке избранного)
   /// и избранные папки активного ящика.
-  /// Почтовое — плитками (и выбор темы на телефоне), разделы приложения —
+  /// Почтовое — плитками, разделы приложения —
   /// отдельно, рядом значков ([IconRow], 26.12.2026).
   (List<Widget>, List<TileItem>) _buildFavorites(BuildContext context, WidgetRef ref, AppLocalizations l10n,
       int accountCount, List<AccountGroup> groups, String? activeGroupId, bool isAllAccounts) {
@@ -493,11 +487,6 @@ class MailDrawer extends ConsumerWidget {
     // Открыта умная папка — «Вся почта» и отборы не выделены.
     final inUnifiedView = unified && folderId == null && ref.watch(selectedSmartFolderProvider) == null;
     void closeSmart() => ref.read(smartFolderSelectionProvider.notifier).close();
-    // Панель планшета и компьютера — закреплённая или выдвижная: вид
-    // «Избранного» один и тот же (2.5.4), иначе полоса «Папки» со значком
-    // закрепления стояла бы на разной высоте.
-    final panel = docked || !AppBottomBar.inUse(context);
-
     // Плитки в стиле «Пуска» Windows 10 (1.10.3, просьба владельца
     // 02.11.2026): каждый пункт — значок с подписью или только значок
     // (настройка избранного). Ключ пункта — для этого выбора.
@@ -757,9 +746,6 @@ class MailDrawer extends ConsumerWidget {
     final mail = [for (final t in ordered) if (!_navTiles.contains(t.id)) t];
     return ([
       if (mail.isNotEmpty) TileGrid(items: mail),
-      // Выбор темы — под избранным на телефоне; на планшете и компьютере
-      // (избранное сверху, 1.11.0) тема — в меню «⋮» ленты.
-      if (!panel && !hidden.contains(DrawerQuickItem.theme)) _themeSwitch,
     ], [for (final t in ordered) if (_navTiles.contains(t.id)) t]);
   }
 
@@ -2195,8 +2181,6 @@ class _FavoritesEditor extends ConsumerWidget {
       (DrawerQuickItem.board, AppIcons.dashboard, l10n.tr('boardTitle')),
       (DrawerQuickItem.assignments, AppIcons.assignment_ind, l10n.tr('assignments')),
       if (accountCount < 2) (DrawerQuickItem.settings, AppIcons.settings, l10n.tr('settings')),
-      // Планшет и компьютер: тема — в «⋮» ленты.
-      if (phone) (DrawerQuickItem.theme, AppIcons.dark_mode, l10n.tr('drawerThemeSwitch')),
     ];
     final quick = [...mailItems, ...appItems];
 
@@ -2220,9 +2204,8 @@ class _FavoritesEditor extends ConsumerWidget {
           title: Text(label),
           onTap: () => ref.read(hiddenQuickItemsProvider.notifier).setVisible(item, hidden.contains(item)),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            // Выбор темы — не плитка, а ряд кнопок под плитками.
             // Разделы приложения — всегда значками.
-            if (item != DrawerQuickItem.theme && !MailDrawer._navTiles.contains(item.name))
+            if (!MailDrawer._navTiles.contains(item.name))
               sizeToggle(item.name, enabled: !hidden.contains(item)),
             Switch(
               key: ValueKey('favSwitch_${item.name}'),

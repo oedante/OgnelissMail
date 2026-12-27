@@ -109,7 +109,6 @@
     <string name="archive">Archívum</string>
     <string name="assignments">Megbízások</string>
     <string name="attachFile">Fájl csatolása</string>
-    <string name="attachmentHub">Fájlközpont</string>
     <string name="attachments">Mellékletek</string>
     <string name="autoClean">Automatikus tisztítás</string>
     <string name="autoCleanDesc">A régi értesítések, regisztrációk és hírlevelek automatikus törlése</string>
@@ -196,7 +195,6 @@
     <string name="from">Feladó</string>
     <string name="fullScreen">Teljes képernyő</string>
     <string name="general">Általános</string>
-    <string name="getStarted">Első lépések</string>
     <string name="gptSettings">MI-asszisztens</string>
     <string name="gptWorksOnDevice">Az eszközön működik, internet nélkül</string>
     <string name="highContrast">Nagy kontraszt</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Kiemelt értesítések fontos emberektől</string>
     <string name="numberedList">Számozott lista</string>
     <string name="offline">Offline</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync és EWS), Gmail, Yandex, Mail.ru, Outlook és bármilyen IMAP-fiók.\n\nNaptár, névjegyek, feladatok és jegyzetek közvetlenül a levelezés mellett.</string>
-    <string name="onboardingDesc2">Saját napom, Követett és Később – ami választ vár, és amihez még vissza kell térni.\n\nVIP-feladók, szabályok és automatikus válasz néhány koppintással.</string>
-    <string name="onboardingDesc3">PIN-kód és ujjlenyomat, adathalászat elleni figyelmeztetések, nyomkövetők blokkolása az üzenetekben, Exchange-szabályzatok.\n\nAz üzenetek közvetlenül a szerverről érkeznek az eszközre.</string>
-    <string name="onboardingTitle1">Minden levele\negy helyen</string>
-    <string name="onboardingTitle2">Semmi sem vész el</string>
-    <string name="onboardingTitle3">Biztonság</string>
     <string name="outbox">Postázandó üzenetek</string>
     <string name="overdue">Lejárt</string>
     <string name="participants">Résztvevők</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Az előnézet nem támogatott ennél a formátumnál</string>
     <string name="openExternallyApp">Megnyitás külső alkalmazásban</string>
     <string name="fileAlreadyDownloaded">A fájl már le van töltve</string>
-    <string name="fileHub">Fájlközpont</string>
+    <string name="fileHub">Fájlok az üzenetekből</string>
     <string name="docsCategory">Dokumentumok</string>
     <string name="sheetsCategory">Táblázatok</string>
     <string name="imagesCategory">Képek</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Összes</string>
     <string name="mailReminders">Üzenetek</string>
     <string name="thisWeek">Ezen a héten</string>
-    <string name="later">Később</string>
+    <string name="later">Elhalasztás</string>
     <string name="withDate">Dátummal</string>
     <string name="myDayEmpty">Mára minden kész. Adjon hozzá egy feladatot lent – például „John felhívása 15 órakor”</string>
     <string name="plannedEmpty">Nincs dátummal vagy emlékeztetővel ellátott feladat</string>
@@ -2195,7 +2187,7 @@
     <string name="myDayTasks">Feladatok</string>
     <string name="myDayReminders">Még nincs válasz</string>
     <string name="myDayNow">most</string>
-    <string name="myDaySettingDesc">Zsebasszisztens egyetlen képernyőn (Továbbiak menü):\n• most — az aktuális és a következő értekezlet, „Az értekezlethez” kapcsolódó üzenetekkel;\n• a nap áttekintése — értekezletek és időpontjaik, a következő szabad időpont, feladatok „N / M”, a mai levelezés;\n• napirend reggelre, délutánra és estére bontva, átfedő értekezletek, lejárt feladatok;\n• folyamatban lévő üzenetek — Követett, Később, meghívók, ütemezett küldések; VIP-feladók üzenetei;\n• este — hogyan indul a holnap.\n\nMinden ezen az eszközön számolódik, szerverkérések nélkül. A tábla nézet és a kezdőképernyő-widget is elérhető.</string>
+    <string name="myDaySettingDesc">Zsebasszisztens egyetlen képernyőn (Továbbiak menü):\n• most — az aktuális és a következő értekezlet, „Az értekezlethez” kapcsolódó üzenetekkel;\n• a nap áttekintése — értekezletek és időpontjaik, a következő szabad időpont, feladatok „N / M”, a mai levelezés;\n• napirend reggelre, délutánra és estére bontva, átfedő értekezletek, lejárt feladatok;\n• folyamatban lévő üzenetek — Követett, Elhalasztott, meghívók, ütemezett küldések; VIP-feladók üzenetei;\n• este — hogyan indul a holnap.\n\nMinden ezen az eszközön számolódik, szerverkérések nélkül. A tábla nézet és a kezdőképernyő-widget is elérhető.</string>
     <string name="myDayInvites">Megválaszolatlan meghívók</string>
     <string name="myDayOverdue">Nincs kész</string>
     <string name="myDayAllDay">Egész napos</string>
@@ -2206,7 +2198,7 @@
     <string name="ntfChQuiet">Levelezés (hang nélkül)</string>
     <string name="ruleAllAccounts">Minden fiók</string>
     <string name="vipRulesTitle">VIP-feladók és szabályok</string>
-    <string name="vipRulesDesc">VIP-feladók, tárgyszavak és szabályok: néma, mappába, Később, követés</string>
+    <string name="vipRulesDesc">VIP-feladók, tárgyszavak és szabályok: néma, mappába, elhalasztás, követés</string>
     <string name="rulesSection">Szabályok az eszközön</string>
     <string name="rulesHint">Az új Beérkezett üzenetek között lévő levelekre fut le, amikor az eszköz megkapja őket, az értesítés előtt.</string>
     <string name="noDeviceRules">Még nincsenek szabályok</string>
@@ -2242,7 +2234,6 @@
     <string name="ruleControl">Követés — „válaszolnom kell”</string>
     <string name="ruleControlDesc">Az üzenet megjelenik a Követett és a Saját napom részben</string>
     <string name="ruleControlShort">követés</string>
-    <string name="ruleLater">Elhalasztás (Később)</string>
     <string name="ruleLaterNone">Ne halassza el</string>
     <string name="ruleLaterEvening">Estig (18:00)</string>
     <string name="ruleLaterTomorrow">Holnapig (9:00)</string>
@@ -2378,9 +2369,9 @@
     <string name="laterNextWeek">Jövő héten</string>
     <string name="laterNoDate">Nincs dátum</string>
     <string name="laterPick">Dátum és időpont kiválasztása</string>
-    <string name="laterClear">Eltávolítás a Később közül</string>
+    <string name="laterClear">Eltávolítás az elhalasztottak közül</string>
     <string name="laterReturned">Visszatértek</string>
-    <string name="laterFilter">Később</string>
+    <string name="laterFilter">Elhalasztott</string>
     <string name="laterAll">Összes elhalasztott ({n})</string>
     <string name="laterNotifTitle">Nézze meg most: {from}</string>
     <plurals name="digestLaterN">
@@ -2512,7 +2503,7 @@
     <string name="expSectionMail">Munka a levelekkel</string>
     <string name="expSectionDay">Nap és naptár</string>
     <string name="expRulesTitle">Szabályok az eszközön</string>
-    <string name="expRulesDesc">Hang nélkül, mappába, Később, követés, sor színe</string>
+    <string name="expRulesDesc">Hang nélkül, mappába, elhalasztás, követés, sor színe</string>
     <string name="expRulesHint">A szabályok akkor futnak le, amikor az eszköz új üzenetet kap a Beérkezett üzenetek közé — az értesítés előtt. A VIP-feladók és szabályok részben állíthatja be őket. Ez a kapcsoló az összes szabályt egyszerre leállítja; maguk a szabályok megmaradnak.</string>
     <string name="expBoardTitle">Tábla a Saját napomban</string>
     <string name="expBoardDesc">Közelgő · Folyamatban · Kész</string>
@@ -2554,7 +2545,7 @@
     <string name="meetingPrepHelp">Az elmúlt 30 nap üzenetei az értekezlet témájáról a résztvevőkkel — tőlük vagy Öntől nekik —, valamint a hozzájuk csatolt fájlok. Az értekezlet címének szavai és a résztvevők címei alapján választjuk ki, csak ebből a postafiókból és ezen az eszközön, szerverkérések nélkül.\n\nEgy beszélgetés egy sor (a legutóbbi üzenete). A Kuka, a spam és a meghívók kimaradnak.</string>
     <string name="expMeetingPrepDesc">Az értekezlet kártyáján — a témába vágó üzenetek a résztvevőkkel és a fájlok</string>
     <string name="continueTitle">Folytatás ott, ahol abbahagyta</string>
-    <string name="continueHelp">Befejezetlen piszkozatok az elmúlt két napból, valamint a tegnap vagy ma megnyitott üzenetek, amelyekre nem válaszolt, és nem archivált. A Követett vagy Később részben lévő üzenetek itt nem ismétlődnek — azok fentebb vannak.\n\nCsak az eszköz jegyzi meg, mely üzeneteket nyitotta meg: az üzenet hivatkozását és az időpontot, szöveg nélkül, 3 napig.</string>
+    <string name="continueHelp">Befejezetlen piszkozatok az elmúlt két napból, valamint a tegnap vagy ma megnyitott üzenetek, amelyekre nem válaszolt, és nem archivált. A Követett vagy Elhalasztott részben lévő üzenetek itt nem ismétlődnek — azok fentebb vannak.\n\nCsak az eszköz jegyzi meg, mely üzeneteket nyitotta meg: az üzenet hivatkozását és az időpontot, szöveg nélkül, 3 napig.</string>
     <string name="continueDraft">Piszkozat</string>
     <string name="continueOpenedAt">megnyitva: {when}</string>
     <string name="dayStatMeetings">Értekezletek</string>
@@ -2606,14 +2597,14 @@
     <string name="triageSkip">Kihagyás</string>
     <string name="triageSumArchive">Archiválva</string>
     <string name="triageSumDelete">Törölve</string>
-    <string name="triageSumLater">Később</string>
+    <string name="triageSumLater">Elhalasztva</string>
     <string name="triageSumControl">Követett</string>
     <string name="triageSumRead">Olvasott</string>
     <string name="triageSumSkip">Kihagyva</string>
     <string name="triageNothing">Nincs olvasatlan üzenet</string>
     <string name="triageDone">Az olvasatlan üzenetek átnézve</string>
     <string name="myDayDeferred">Elhalasztott</string>
-    <string name="myDayDeferredHelp">Később: az üzenetek a megadott időpontban visszakerülnek a Beérkezett üzenetek közé. Ütemezett küldés: az üzenet magától elmegy; a kereszt megszakítja a küldést. A legközelebbi öt jelenik meg.</string>
+    <string name="myDayDeferredHelp">Elhalasztott: az üzenetek a megadott időpontban visszakerülnek a Beérkezett üzenetek közé. Ütemezett küldés: az üzenet magától elmegy; a kereszt megszakítja a küldést. A legközelebbi öt jelenik meg.</string>
     <string name="myDayDeferredReturns">visszatér: {when}</string>
     <string name="myDayDeferredSends">küldés: {when}</string>
     <string name="myDayDeferredCancel">Küldés megszakítása</string>
@@ -2917,7 +2908,6 @@
     <string name="meetingDeclinedSent">Az értekezletet elutasítottad, a szervező értesítést kap</string>
     <string name="meetingDeclinedLocal">Az értekezletet elutasítottad, és eltávolítottuk a naptárból</string>
     <string name="barMenu">Menü</string>
-    <string name="drawerThemeSwitch">Téma váltása</string>
     <string name="drawerPin">Panel rögzítése</string>
     <string name="drawerUnpin">Panel rögzítésének feloldása</string>
     <string name="menuSideTitle">A postafiókok és mappák menüje</string>
@@ -3643,8 +3633,6 @@
     <string name="tmplReviewB">Kérem, nézze át, és a hét végéig adjon visszajelzést.</string>
     <string name="tmplReceivedT">Megkaptam, később válaszolok</string>
     <string name="tmplReceivedB">Megkaptam az üzenetét, később válaszolok.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook és bármilyen IMAP-fiók.\n\nNaptár, névjegyek, feladatok és jegyzetek közvetlenül a levelezés mellett.</string>
-    <string name="onboardingDesc3NoEx">PIN-kód és ujjlenyomat, adathalászat elleni figyelmeztetések, nyomkövetők blokkolása az e-mailekben.\n\nA levelek közvetlenül a kiszolgálóról kerülnek az eszközre.</string>
     <string name="exchangeHiddenTitle">Rejtett Exchange-postafiókok: {n}</string>
     <string name="exchangeHiddenDesc">Az Exchange nem támogatott ebben a verzióban. A postafiókok és adataik ezen az eszközön maradnak, és az Exchange-et támogató verzióban újra megjelennek. A levelezést IMAP-on keresztül hozzáadhatja.</string>
     <string name="policyHiddenTitle">A szervezete elrejtette: {n}</string>
@@ -3912,7 +3900,7 @@
     <string name="noticeSafetyCaution">Vigyázat</string>
     <string name="noticeSafetyExternal">Külső feladó</string>
     <string name="noticeReadReceipt">Olvasási visszaigazolás</string>
-    <string name="noticeLaterUntil">Később: {when}</string>
+    <string name="noticeLaterUntil">Elhalasztva: {when}</string>
     <string name="noticeDsnFailed">Nem kézbesített</string>
     <string name="noticeDsnDelayed">Késik</string>
     <string name="noticeDsnDelivered">Kézbesítve</string>
@@ -4300,7 +4288,6 @@
     <string name="composeWindowFailed">A levél ablaka nem indult el</string>
     <string name="oauthGoogleUserCap">A Google most nem enged be új felhasználókat: amíg az alkalmazás át nem megy a Google ellenőrzésén, legfeljebb 100 ember léphet be Google-fiókkal. A Gmailt alkalmazásjelszóval csatlakoztathatja.</string>
     <string name="oauthGoogleUserCapAction">Alkalmazásjelszó használata</string>
-    <string name="gmailAppPwNote">Google-alkalmazásjelszó kell: kapcsolja be a kétlépcsős azonosítást a Google-fiókjában, és hozzon létre jelszót az „Alkalmazásjelszavak” oldalon. Így csak a levelezés csatlakozik; a Google Naptárhoz és Névjegyekhez Google-bejelentkezés kell.</string>
     <string name="assignReminded">Emlékeztetve: {time}</string>
     <string name="loginPersonalMail">Személyes e-mail</string>
     <string name="loginWorkMail">Munkahelyi e-mail</string>
@@ -4390,7 +4377,6 @@
     <string name="faq_drafts_11_q">Hogyan készíthetek saját megszólítást?</string>
     <string name="faq_drafts_11_a">Beállítások → postafiók → Küldés → Aláírások → „Saját megszólítás hozzáadása”. Írja be a szöveget, és a gombokkal szúrjon be mezőket: {to_address} — a név, ahogy a szokásos megszólításban; {to_first_name} és {to_last_name}; {part_of_day} — „Jó reggelt”, „Jó napot” vagy „Jó estét” a küldés ideje szerint; az Ön neve, beosztása és telefonszáma. Az érték nélküli mező a fölösleges vesszővel együtt eltűnik. Az új megszólítás azonnal a postafiók megszólítása lesz, a levélben pedig az összes saját megszólítás a szöveg fölötti „Megszólítás” gombban van. Ugyanezek a mezők az aláírásszerkesztőben is megvannak.</string>
     <string name="gmailAppPwTitle">Gmail – alkalmazásjelszó</string>
-    <string name="gmailAppPwHint">A Gmail alkalmazásjelszóval csatlakozik – ez egy külön jelszó levelezőprogramokhoz, amelyet bármikor visszavonhat; a Google-jelszavát nem kell megadnia. Kapcsolja be a kétlépcsős azonosítást Google-fiókjában, hozzon létre jelszót az „Alkalmazásjelszavak” oldalon (például Ogneliss névvel), és írja be ide.</string>
     <string name="gmailConnectGoogleServices">Google Naptár és Névjegyek</string>
     <string name="gmailConnectGoogleServicesHint">Megnyílik egy Google-oldal: jelentkezzen be ugyanazzal a fiókkal, és engedélyezze a naptár és a névjegyek elérését. A levelezés enélkül is működik.</string>
     <string name="googleServicesConnected">Google Naptár és Névjegyek csatlakoztatva</string>
@@ -4463,7 +4449,7 @@
     <string name="threadUnderStandaloneDesc">Keresésből, hivatkozásból, widgetről is – ha a levél nem a beszélgetés képernyőjéről nyílik</string>
     <string name="threadUnderNever">Soha</string>
     <string name="feedFolderNames">Mappanevek a listában</string>
-    <string name="feedFolderNamesShow">Megjelenítés</string>
+    <string name="feedFolderNamesShow">Megjelenítés, kivéve: Beérkezett üzenetek</string>
     <string name="feedFolderNamesHide">Elrejtés</string>
     <string name="showAllN">Összes megjelenítése ({n})</string>
     <string name="boardNextAt">Következő: {time}</string>
@@ -4667,4 +4653,11 @@
     <string name="authWrongPassword">Hibás felhasználónév vagy jelszó</string>
     <string name="pinFingerprintBad">Ez nem SHA-256 ujjlenyomat</string>
     <string name="domainInvalid">Adjon meg egy domaint, pl. example.com</string>
+    <string name="fileHubShort">Fájlok</string>
+    <string name="welcomeOneLine">Minden levele egy helyen — naptárral, névjegyekkel és feladatokkal.</string>
+    <string name="gmailAppPwIntro">A Google külön jelszóval engedi be a levelezőappokat, a fő jelszót nem kell megadni. Körülbelül 5 percet vesz igénybe.</string>
+    <string name="gmailStep1">Kapcsolja be a kétlépcsős azonosítást a Google-fiókban, ha még nincs bekapcsolva.</string>
+    <string name="gmailStep1Open">Google-beállítások megnyitása</string>
+    <string name="gmailStep2">Hozzon létre alkalmazásjelszót. A neve bármi lehet, például Ogneliss.</string>
+    <string name="gmailStep3">Másolja ki a 16 betűs jelszót, és illessze be az alábbi mezőbe.</string>
 </resources>

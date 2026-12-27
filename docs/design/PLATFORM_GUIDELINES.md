@@ -114,6 +114,8 @@ Interface Guidelines (HIG). Ссылки — в конце.
 | Поле ввода | `InputDecoration` без `border` | своя рамка |
 | Главная кнопка | `FilledButton` | `ElevatedButton` |
 | Пустой экран | `EmptyState` | текст по центру |
+| Действия по порядку | `NumberedSteps` | длинный абзац |
+| Выбор темы | `showThemeQuickSheet` | своё окно |
 | Сообщение | `showInlineError`, `showInlineNotice`, `quietNotice` | `SnackBar` |
 
 Одно действие — один значок: «В спам» — `report`, «Создать задачу» —

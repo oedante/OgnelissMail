@@ -34,9 +34,9 @@ class _LicenseAgreementScreenState extends ConsumerState<LicenseAgreementScreen>
   Future<void> _accept() async {
     await ref.read(settingsProvider.notifier).acceptLicense();
     if (!mounted) return;
-    // Дальше — обычный путь первого запуска: онбординг/логин.
-    final settings = ref.read(settingsProvider);
-    context.go(settings.isFirstLaunch ? '/onboarding' : '/login');
+    // Дальше — сразу вход. Трёх вводных страниц нет (27.12.2026, решение
+    // владельца): о приложении — одна фраза на этом экране.
+    context.go('/login');
   }
 
   @override
@@ -63,6 +63,8 @@ class _LicenseAgreementScreenState extends ConsumerState<LicenseAgreementScreen>
                   style: theme.textTheme.headlineSmall,
                 ),
                 const SizedBox(height: Space.s),
+                Text(l10n.tr('welcomeOneLine'), style: theme.textTheme.bodyLarge),
+                const SizedBox(height: Space.m),
                 Text(
                   l10n.tr('licenseIntro'),
                   style: theme.textTheme.bodyMedium,

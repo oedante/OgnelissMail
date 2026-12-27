@@ -19,7 +19,6 @@ import '../../l10n/app_localizations.dart';
 
 import '../../splash_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
-import '../../features/auth/screens/onboarding_screen.dart';
 import '../../features/auth/screens/license_agreement_screen.dart';
 import '../../features/mail/screens/mail_list_screen.dart';
 import '../../features/mail/screens/mail_detail_screen.dart';
@@ -110,7 +109,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     observers: [JankMonitor.observer()],
     routes: [
       GoRoute(path: '/splash', name: 'splash', builder: (_, _) => const SplashScreen()),
-      GoRoute(path: '/onboarding', name: 'onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: '/license', name: 'license', builder: (_, _) => const LicenseAgreementScreen()),
       GoRoute(path: '/login', name: 'login', builder: (_, state) =>
           LoginScreen(

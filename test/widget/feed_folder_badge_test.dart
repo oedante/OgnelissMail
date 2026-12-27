@@ -26,14 +26,19 @@ Future<AppDatabase> _db() async {
       id: 'a1', type: 7, email: 'me@corp.example', displayName: 'Я', username: 'me', createdAt: DateTime(2026)));
   await db.into(db.folders).insert(FoldersCompanion.insert(
       id: 'sent', accountId: 'a1', displayName: 'Отправленные', type: Value(FolderType.sent.index)));
+  // «Входящие» сервера на другом языке: узнаём по типу папки.
+  await db.into(db.folders).insert(FoldersCompanion.insert(
+      id: 'in', accountId: 'a1', displayName: 'Posteingang', type: Value(FolderType.inbox.index)));
+  await db.into(db.folders).insert(FoldersCompanion.insert(
+      id: 'work', accountId: 'a1', displayName: 'Проекты', type: Value(FolderType.custom.index)));
   return db;
 }
 
-EmailModel _mail() => EmailModel(
+EmailModel _mail({String folderId = 'sent', String folderName = 'Sent Items'}) => EmailModel(
       id: 'm1',
       accountId: 'a1',
-      folderId: 'sent',
-      folderName: 'Sent Items',
+      folderId: folderId,
+      folderName: folderName,
       from: const EmailAddress(email: 'sender', displayName: 'Козлов Андрей Сергеевич'),
       to: const [],
       subject: 'Тест',
@@ -91,6 +96,43 @@ void main() {
     await pump();
     expect(find.textContaining('Отправленные', findRichText: true), findsNothing);
     expect(find.text('Тест'), findsOneWidget, reason: 'строка письма на месте');
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(db.close);
+  });
+  testWidgets('«Входящие» не подписываются, остальные папки — да (27.12.2026)', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_db))!;
+    Future<void> pump(EmailModel mail) async {
+      await tester.pumpWidget(ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db), sharedPrefsProvider.overrideWithValue(prefs)],
+        child: MaterialApp(
+          locale: const Locale('ru'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: Scaffold(body: ListView(children: [EmailListTile(email: mail, showFolderBadge: true, onTap: () {})])),
+        ),
+      ));
+      for (var i = 0; i < 6; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await pump(_mail(folderId: 'in', folderName: 'Posteingang'));
+    expect(find.textContaining('Posteingang', findRichText: true), findsNothing, reason: 'по типу папки');
+    // Папки в списке нет — по названию.
+    await pump(_mail(folderId: 'other', folderName: 'INBOX'));
+    expect(find.textContaining('Входящие', findRichText: true), findsNothing);
+    await pump(_mail(folderId: 'work', folderName: 'Проекты'));
+    expect(find.textContaining('Проекты', findRichText: true), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

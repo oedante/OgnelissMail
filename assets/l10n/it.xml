@@ -109,7 +109,6 @@
     <string name="archive">Archivio</string>
     <string name="assignments">Incarichi</string>
     <string name="attachFile">Allega file</string>
-    <string name="attachmentHub">Hub file</string>
     <string name="attachments">Allegati</string>
     <string name="autoClean">Pulizia automatica</string>
     <string name="autoCleanDesc">Elimina automaticamente notifiche, registrazioni e newsletter vecchie</string>
@@ -196,7 +195,6 @@
     <string name="from">Da</string>
     <string name="fullScreen">Schermo intero</string>
     <string name="general">Generali</string>
-    <string name="getStarted">Inizia</string>
     <string name="gptSettings">Assistente IA</string>
     <string name="gptWorksOnDevice">Funziona sul dispositivo, senza internet</string>
     <string name="highContrast">Contrasto elevato</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Avvisi potenziati dalle persone importanti</string>
     <string name="numberedList">Elenco numerato</string>
     <string name="offline">Offline</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync ed EWS), Gmail, Yandex, Mail.ru, Outlook e qualsiasi IMAP.\n\nCalendario, contatti, attività e note accanto alla tua posta.</string>
-    <string name="onboardingDesc2">Il mio giorno, Monitorati e Più tardi: ciò che attende risposta e ciò a cui tornare.\n\nVIP, regole e risposta automatica in un paio di tocchi.</string>
-    <string name="onboardingDesc3">PIN e impronta digitale, avvisi di phishing, blocco dei tracker nelle email, criteri di Exchange.\n\nLa posta va dal tuo server direttamente al tuo dispositivo.</string>
-    <string name="onboardingTitle1">Tutta la posta\nin un unico posto</string>
-    <string name="onboardingTitle2">Niente va perso</string>
-    <string name="onboardingTitle3">Sicurezza</string>
     <string name="outbox">Posta in uscita</string>
     <string name="overdue">Scadute</string>
     <string name="participants">Partecipanti</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">L\'anteprima non è supportata per questo formato</string>
     <string name="openExternallyApp">Apri in un\'altra applicazione</string>
     <string name="fileAlreadyDownloaded">Il file è già stato scaricato</string>
-    <string name="fileHub">Hub file</string>
+    <string name="fileHub">File dai messaggi</string>
     <string name="docsCategory">Documenti</string>
     <string name="sheetsCategory">Fogli di calcolo</string>
     <string name="imagesCategory">Immagini</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Tutte</string>
     <string name="mailReminders">Email</string>
     <string name="thisWeek">Questa settimana</string>
-    <string name="later">Più tardi</string>
+    <string name="later">Posticipa</string>
     <string name="withDate">Con data</string>
     <string name="myDayEmpty">Per oggi è tutto libero. Aggiungi un\'attività qui sotto, ad esempio «Chiamare Marco alle 15»</string>
     <string name="plannedEmpty">Nessuna attività con data o promemoria</string>
@@ -2201,7 +2193,7 @@
     <string name="myDayTasks">Attività</string>
     <string name="myDayReminders">Senza risposta</string>
     <string name="myDayNow">adesso</string>
-    <string name="myDaySettingDesc">Un assistente tascabile in una sola schermata (menu Altro):\n• adesso: la riunione in corso e la prossima, «Per la riunione» con la posta correlata;\n• la giornata in sintesi: riunioni e orari, la prossima fascia libera, attività «N di M», posta di oggi;\n• programma per mattina, pomeriggio e sera, riunioni sovrapposte, attività in ritardo;\n• posta in lavorazione: Monitorati, Più tardi, inviti, invii pianificati; posta dei VIP;\n• la sera: come inizia domani.\n\nTutto viene calcolato su questo dispositivo, senza richieste al server. Ci sono anche la vista Bacheca e il widget per la schermata Home.</string>
+    <string name="myDaySettingDesc">Un assistente tascabile in una sola schermata (menu Altro):\n• adesso: la riunione in corso e la prossima, «Per la riunione» con la posta correlata;\n• la giornata in sintesi: riunioni e orari, la prossima fascia libera, attività «N di M», posta di oggi;\n• programma per mattina, pomeriggio e sera, riunioni sovrapposte, attività in ritardo;\n• posta in lavorazione: Monitorati, Posticipati, inviti, invii pianificati; posta dei VIP;\n• la sera: come inizia domani.\n\nTutto viene calcolato su questo dispositivo, senza richieste al server. Ci sono anche la vista Bacheca e il widget per la schermata Home.</string>
     <string name="myDayInvites">Inviti senza risposta</string>
     <string name="myDayOverdue">Non completate</string>
     <string name="myDayAllDay">Tutto il giorno</string>
@@ -2212,7 +2204,7 @@
     <string name="ntfChQuiet">Posta (silenziosa)</string>
     <string name="ruleAllAccounts">Tutti gli account</string>
     <string name="vipRulesTitle">VIP e regole</string>
-    <string name="vipRulesDesc">Mittenti VIP, parole nell\'oggetto e regole: in silenzio, in una cartella, Più tardi, monitora</string>
+    <string name="vipRulesDesc">Mittenti VIP, parole nell\'oggetto e regole: in silenzio, in una cartella, posticipa, monitora</string>
     <string name="rulesSection">Regole sul dispositivo</string>
     <string name="rulesHint">Si applicano alla nuova posta in arrivo quando questo dispositivo la riceve, prima della notifica.</string>
     <string name="noDeviceRules">Nessuna regola per ora</string>
@@ -2248,7 +2240,6 @@
     <string name="ruleControl">Monitora: «devo rispondere»</string>
     <string name="ruleControlDesc">Il messaggio comparirà in Monitorati e in Il mio giorno</string>
     <string name="ruleControlShort">monitora</string>
-    <string name="ruleLater">Posticipa (Più tardi)</string>
     <string name="ruleLaterNone">Non posticipare</string>
     <string name="ruleLaterEvening">Fino a stasera (18:00)</string>
     <string name="ruleLaterTomorrow">Fino a domani (9:00)</string>
@@ -2384,9 +2375,9 @@
     <string name="laterNextWeek">La settimana prossima</string>
     <string name="laterNoDate">Senza data</string>
     <string name="laterPick">Scegli data e ora</string>
-    <string name="laterClear">Rimuovi da “Più tardi”</string>
+    <string name="laterClear">Rimuovi dai posticipati</string>
     <string name="laterReturned">Tornati ora</string>
-    <string name="laterFilter">Più tardi</string>
+    <string name="laterFilter">Posticipati</string>
     <string name="laterAll">Tutti i posticipati ({n})</string>
     <string name="laterNotifTitle">Guardalo ora: {from}</string>
     <plurals name="digestLaterN">
@@ -2518,7 +2509,7 @@
     <string name="expSectionMail">Lavoro con la posta</string>
     <string name="expSectionDay">Giornata e calendario</string>
     <string name="expRulesTitle">Regole sul dispositivo</string>
-    <string name="expRulesDesc">Senza suono, in una cartella, Più tardi, monitoraggio, colore della riga</string>
+    <string name="expRulesDesc">Senza suono, in una cartella, posticipa, monitoraggio, colore della riga</string>
     <string name="expRulesHint">Le regole vengono eseguite quando il dispositivo riceve un nuovo messaggio in Posta in arrivo, prima della notifica. Configurale in VIP e regole. Questo interruttore ferma tutte le regole insieme; le regole restano salvate.</string>
     <string name="expBoardTitle">Bacheca in Il mio giorno</string>
     <string name="expBoardDesc">In programma · In corso · Completati</string>
@@ -2560,7 +2551,7 @@
     <string name="meetingPrepHelp">Messaggi degli ultimi 30 giorni sull’argomento della riunione con i suoi partecipanti (da loro o tuoi per loro) e i file allegati. Vengono scelti in base alle parole del titolo della riunione e agli indirizzi dei partecipanti, solo da questa cassetta postale e su questo dispositivo, senza richieste al server.\n\nUna conversazione è una riga (il suo ultimo messaggio). Cestino, spam e inviti vengono saltati.</string>
     <string name="expMeetingPrepDesc">Nella scheda della riunione: posta sull’argomento con partecipanti e file</string>
     <string name="continueTitle">Riprendi da dove eri rimasto</string>
-    <string name="continueHelp">Bozze non finite degli ultimi due giorni e messaggi che hai aperto ieri o oggi ma a cui non hai risposto o che non hai archiviato. I messaggi in Monitorati o Più tardi non si ripetono qui: sono sopra.\n\nSolo il dispositivo ricorda quali messaggi hai aperto: il riferimento al messaggio e l’ora, senza testo, per 3 giorni.</string>
+    <string name="continueHelp">Bozze non finite degli ultimi due giorni e messaggi che hai aperto ieri o oggi ma a cui non hai risposto o che non hai archiviato. I messaggi in Monitorati o Posticipati non si ripetono qui: sono sopra.\n\nSolo il dispositivo ricorda quali messaggi hai aperto: il riferimento al messaggio e l’ora, senza testo, per 3 giorni.</string>
     <string name="continueDraft">Bozza</string>
     <string name="continueOpenedAt">aperto {when}</string>
     <string name="dayStatMeetings">Riunioni</string>
@@ -2612,14 +2603,14 @@
     <string name="triageSkip">Salta</string>
     <string name="triageSumArchive">Archiviati</string>
     <string name="triageSumDelete">Eliminati</string>
-    <string name="triageSumLater">Più tardi</string>
+    <string name="triageSumLater">Posticipato</string>
     <string name="triageSumControl">Monitorati</string>
     <string name="triageSumRead">Letti</string>
     <string name="triageSumSkip">Saltati</string>
     <string name="triageNothing">Nessun messaggio non letto</string>
     <string name="triageDone">Messaggi non letti ordinati</string>
     <string name="myDayDeferred">Posticipati</string>
-    <string name="myDayDeferredHelp">Più tardi: i messaggi tornano in Posta in arrivo all’ora impostata. Invio pianificato: il messaggio parte da solo; la croce annulla l’invio. Vengono mostrati i cinque più vicini.</string>
+    <string name="myDayDeferredHelp">Posticipati: i messaggi tornano in Posta in arrivo all’ora impostata. Invio pianificato: il messaggio parte da solo; la croce annulla l’invio. Vengono mostrati i cinque più vicini.</string>
     <string name="myDayDeferredReturns">torna {when}</string>
     <string name="myDayDeferredSends">invio {when}</string>
     <string name="myDayDeferredCancel">Annulla invio</string>
@@ -2923,7 +2914,6 @@
     <string name="meetingDeclinedSent">Riunione rifiutata, l\'organizzatore riceverà una notifica</string>
     <string name="meetingDeclinedLocal">Riunione rifiutata e rimossa dal calendario</string>
     <string name="barMenu">Menu</string>
-    <string name="drawerThemeSwitch">Cambio tema</string>
     <string name="drawerPin">Fissa il pannello</string>
     <string name="drawerUnpin">Sblocca il pannello</string>
     <string name="menuSideTitle">Menu delle cassette postali e delle cartelle</string>
@@ -3649,8 +3639,6 @@
     <string name="tmplReviewB">Per favore, dai un\'occhiata e condividi il tuo parere entro la fine della settimana.</string>
     <string name="tmplReceivedT">Ricevuto, risponderò più tardi</string>
     <string name="tmplReceivedB">Ho ricevuto il tuo messaggio e risponderò più tardi.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook e qualsiasi IMAP.\n\nCalendario, contatti, attività e note accanto alla tua posta.</string>
-    <string name="onboardingDesc3NoEx">PIN e impronta digitale, avvisi anti-phishing, blocco dei tracker nelle email.\n\nLa posta arriva dal tuo server direttamente sul tuo dispositivo.</string>
     <string name="exchangeHiddenTitle">Cassette postali Exchange nascoste: {n}</string>
     <string name="exchangeHiddenDesc">Exchange non è supportato in questa versione. Le cassette postali e i loro dati restano su questo dispositivo e torneranno in una versione con Exchange. Puoi aggiungere la posta tramite IMAP.</string>
     <string name="policyHiddenTitle">Nascoste dalla tua organizzazione: {n}</string>
@@ -3918,7 +3906,7 @@
     <string name="noticeSafetyCaution">Attenzione</string>
     <string name="noticeSafetyExternal">Mittente esterno</string>
     <string name="noticeReadReceipt">Conferma di lettura</string>
-    <string name="noticeLaterUntil">Più tardi: {when}</string>
+    <string name="noticeLaterUntil">Posticipato: {when}</string>
     <string name="noticeDsnFailed">Non recapitato</string>
     <string name="noticeDsnDelayed">In ritardo</string>
     <string name="noticeDsnDelivered">Recapitato</string>
@@ -4306,7 +4294,6 @@
     <string name="composeWindowFailed">La finestra dell\'email non si è avviata</string>
     <string name="oauthGoogleUserCap">Google al momento non accetta nuovi utenti: finché l\'app non supera la verifica di Google, possono accedere con Google al massimo 100 persone. Puoi collegare Gmail con una password per le app.</string>
     <string name="oauthGoogleUserCapAction">Usa una password per le app</string>
-    <string name="gmailAppPwNote">Serve una password per le app di Google: attiva la verifica in due passaggi nel tuo Account Google e crea una password nella pagina «Password per le app». Così si collega solo la posta; Google Calendar e Contatti richiedono l\'accesso con Google.</string>
     <string name="assignReminded">Promemoria inviato alle {time}</string>
     <string name="loginPersonalMail">Posta personale</string>
     <string name="loginWorkMail">Posta di lavoro</string>
@@ -4396,7 +4383,6 @@
     <string name="faq_drafts_11_q">Come creo un saluto personalizzato?</string>
     <string name="faq_drafts_11_a">Impostazioni → casella → Invio → Firme → «Aggiungi saluto». Scrivi il testo e inserisci i campi con i pulsanti: {to_address} — il nome come nel saluto standard; {to_first_name} e {to_last_name}; {part_of_day} — «Buongiorno» o «Buonasera» in base all’ora di invio; il tuo nome, ruolo e telefono. Un campo senza valore scompare insieme alla virgola in più. Un nuovo saluto diventa subito quello della casella; nel messaggio tutti i tuoi saluti sono nel pulsante «Saluto» sopra il testo. Gli stessi campi sono nell’editor della firma.</string>
     <string name="gmailAppPwTitle">Gmail — password per le app</string>
-    <string name="gmailAppPwHint">Gmail si collega con una password per le app: una password separata per le app di posta, revocabile in qualsiasi momento; non inserisci la password di Google. Attiva la verifica in due passaggi nel tuo Account Google, crea una password nella pagina «Password per le app» (ad esempio con il nome Ogneliss) e inseriscila qui.</string>
     <string name="gmailConnectGoogleServices">Calendario e Contatti Google</string>
     <string name="gmailConnectGoogleServicesHint">Si aprirà una pagina Google: accedi con lo stesso account e consenti l\'accesso a calendario e contatti. La posta funziona anche senza.</string>
     <string name="googleServicesConnected">Calendario e Contatti Google collegati</string>
@@ -4469,7 +4455,7 @@
     <string name="threadUnderStandaloneDesc">Anche da ricerca, link o widget, quando l’email non è aperta dalla conversazione</string>
     <string name="threadUnderNever">Mai</string>
     <string name="feedFolderNames">Nomi delle cartelle nell\'elenco</string>
-    <string name="feedFolderNamesShow">Mostra</string>
+    <string name="feedFolderNamesShow">Mostra, tranne “Posta in arrivo”</string>
     <string name="feedFolderNamesHide">Nascondi</string>
     <string name="showAllN">Mostra tutti ({n})</string>
     <string name="boardNextAt">Prossimo alle {time}</string>
@@ -4673,4 +4659,11 @@
     <string name="authWrongPassword">Nome utente o password errati</string>
     <string name="pinFingerprintBad">Non sembra un’impronta SHA-256</string>
     <string name="domainInvalid">Inserisci un dominio, ad esempio example.com</string>
+    <string name="fileHubShort">File</string>
+    <string name="welcomeOneLine">Tutta la posta in un unico posto, con calendario, contatti e attività.</string>
+    <string name="gmailAppPwIntro">Google fa accedere le app di posta con una password separata; quella principale non serve. Ci vogliono circa 5 minuti.</string>
+    <string name="gmailStep1">Attiva la verifica in due passaggi nell’account Google, se non è già attiva.</string>
+    <string name="gmailStep1Open">Apri le impostazioni Google</string>
+    <string name="gmailStep2">Crea una password per l’app. Il nome può essere qualsiasi, per esempio Ogneliss.</string>
+    <string name="gmailStep3">Copia la password di 16 lettere e incollala nel campo qui sotto.</string>
 </resources>

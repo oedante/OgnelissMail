@@ -22,3 +22,8 @@
 "siriEventAsk" = "Cuộc họp gì và khi nào?";
 "siriReminderAsk" = "Nhắc việc gì và khi nào?";
 "siriSearchAsk" = "Tìm gì?";
+"NSMicrophoneUsageDescription" = "Micrô chỉ được dùng khi bạn đọc nội dung thư.";
+"NSSpeechRecognitionUsageDescription" = "Giọng nói được chuyển thành nội dung thư. Nếu iPhone không tự nhận dạng được ngôn ngữ, máy chủ Apple sẽ làm việc này. Ứng dụng không lưu âm thanh.";
+"siriDictate" = "Đọc nội dung thư";
+"siriText" = "Nội dung thư";
+"siriTextAsk" = "Bạn muốn viết gì?";

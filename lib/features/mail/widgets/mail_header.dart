@@ -17,6 +17,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/hero_email_transition.dart';
 import '../../contacts/widgets/person_card.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../core/utils/motion.dart';
 
 /// Размер портрета в шапке: отправитель (верхняя панель) и получатели —
 /// одинаковые.
@@ -255,7 +256,7 @@ class _MailRecipientsPanelState extends State<MailRecipientsPanel> {
         collapsed,
         // Плавное раскрытие полного списка.
         AnimatedSize(
-          duration: const Duration(milliseconds: 220),
+          duration: Motion.ms(context, 220),
           curve: Curves.easeOutCubic,
           alignment: Alignment.topCenter,
           child: _open ? _full(context) : const SizedBox(width: double.infinity),

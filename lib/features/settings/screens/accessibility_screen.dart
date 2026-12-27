@@ -18,6 +18,8 @@ import '../../../widgets/common/keyboard_shortcuts.dart' show showKeyboardHelp;
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/utils/action_time.dart';
+import '../../../data/providers/shared_prefs_provider.dart';
 
 
 /// Windows, Mac, Linux: клавиатура вместо жестов.
@@ -26,6 +28,20 @@ bool get _desktop =>
     (defaultTargetPlatform == TargetPlatform.windows ||
         defaultTargetPlatform == TargetPlatform.macOS ||
         defaultTargetPlatform == TargetPlatform.linux);
+
+/// «Время на отмену действия», секунды (27.12.2026): сколько на экране
+/// «Вернуть» и строки с кнопкой.
+class ActionTimeNotifier extends Notifier<int> {
+  @override
+  int build() => ActionTime.seconds;
+
+  Future<void> set(int seconds) async {
+    await ActionTime.set(ref.read(sharedPrefsProvider), seconds);
+    state = seconds;
+  }
+}
+
+final actionTimeProvider = NotifierProvider<ActionTimeNotifier, int>(ActionTimeNotifier.new);
 
 class AccessibilityScreen extends ConsumerWidget {
   const AccessibilityScreen({super.key});
@@ -119,6 +135,12 @@ class AccessibilityScreen extends ConsumerWidget {
                 subtitle: l10n.tr('gestureNavDesc'),
                 onTap: () => _showGestureHelp(context),
               ),
+            SettingsItem(
+              icon: AppIcons.undo,
+              title: l10n.tr('actionTimeTitle'),
+              subtitle: _actionTime(ref.watch(actionTimeProvider), l10n),
+              onTap: () => _pickActionTime(context, ref),
+            ),
           ]),
 
           // «Экранный диктор» (строка без действия) и плашка «соответствует
@@ -127,6 +149,21 @@ class AccessibilityScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  String _actionTime(int seconds, AppLocalizations l10n) =>
+      seconds == 0 ? l10n.tr('actionTimeUsual') : '$seconds ${l10n.tr('secShort')}';
+
+  void _pickActionTime(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    unawaited(showChoiceSheet<int>(
+      context,
+      title: l10n.tr('actionTimeTitle'),
+      selected: ref.read(actionTimeProvider),
+      entries: [for (final s in ActionTime.choices) AppMenuEntry(value: s, label: _actionTime(s, l10n))],
+    ).then((v) {
+      if (v != null) ref.read(actionTimeProvider.notifier).set(v);
+    }));
   }
 
   String _colorBlindLabel(int mode, AppLocalizations l10n) {

@@ -50,6 +50,7 @@ import '../../core/theme/tokens.dart';
 import '../../features/mail/providers/account_look.dart' show BarLook;
 import '../common/adaptive_layout.dart' show Breakpoints;
 import '../common/text_scale_cap.dart';
+import '../../core/platform/reduce_transparency.dart';
 
 /// Центральное действие панели.
 class PanelAction {
@@ -110,16 +111,6 @@ class AppBottomBar extends StatelessWidget {
 
   /// Поля острова: по бокам, сверху и снизу.
   static const islandMargin = EdgeInsets.fromLTRB(Space.m, Space.xs, Space.m, Space.s);
-
-  /// Высота острова с полями, без системного отступа снизу: строка поверх
-  /// экранов ([UndoNoticeHost]) встаёт над ним. Подпись — labelMedium с
-  /// ограничением крупного шрифта ([TextScaleCap]).
-  static double islandHeight(BuildContext context) {
-    final label = Theme.of(context).textTheme.labelMedium;
-    final line = (label?.fontSize ?? 12) * (label?.height ?? 1.34);
-    final scaled = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: TextScaleLimits.chrome).scale(line);
-    return islandMargin.vertical + Space.m * 2 + Sizes.panelPillHeight + Space.xs + scaled;
-  }
 
   /// Непрозрачность подложки острова (Dialer: GLASS_ALPHA): сквозь неё видна
   /// размытая лента.
@@ -278,10 +269,15 @@ class BarIsland extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: ReduceTransparency.on,
+        builder: (context, solid, _) => _build(context, solid: solid),
+      );
+
+  Widget _build(BuildContext context, {required bool solid}) {
     final bg = color ?? background(context);
     final radius = BorderRadius.circular(Radii.of(Radii.panel));
-    final glass = !OgnelissLook.of(context).outlined;
+    final glass = !solid && !OgnelissLook.of(context).outlined;
     Widget body = Material(
       color: glass
           ? bg.withValues(alpha: bg.a * (overWeb ? AppBottomBar.glassAlphaOverWeb : AppBottomBar.glassAlpha))

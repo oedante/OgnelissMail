@@ -118,7 +118,7 @@ Interface Guidelines (HIG). Ссылки — в конце.
 | Действия по порядку | `NumberedSteps` | длинный абзац |
 | Выбор темы | `showThemeQuickSheet` | своё окно |
 | Плитки в боковом меню | `TileGrid`: размер, порядок и показ — в «Настроить избранное» | отдельный раздел или ряд значков |
-| Сообщение | `showInlineError`, `showInlineNotice`, `quietNotice` | `SnackBar` |
+| Сообщение — всегда внизу | `showInlineError`, `showInlineNotice`, `showUndoNotice`, `quietNotice`; нижняя панель экрана — в `BottomObstacle` | `SnackBar`, своя плашка |
 
 Одно действие — один значок: «В спам» — `report`, «Создать задачу» —
 `check_box`, «Создать встречу» — `event`, «На контроль» — `task_alt`,

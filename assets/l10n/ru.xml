@@ -34,7 +34,7 @@
     <string name="permNotifications">Уведомления</string>
     <string name="permNotificationsWhy">Сообщать о новых письмах, напоминать о встречах и сроках.</string>
     <string name="permMicrophone">Микрофон</string>
-    <string name="permMicrophoneWhy">Диктовка писем. Звук распознаётся сервисом речи Android и не сохраняется.</string>
+    <string name="permMicrophoneWhy">Диктовать письма голосом</string>
     <string name="permCamera">Камера</string>
     <string name="permCameraWhy">Сфотографировать документ для вложения.</string>
     <string name="permContacts">Контакты устройства</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Синхронизация и данные</string>
     <string name="sendingFromShared">Письмо уйдёт от имени общего ящика {mailbox}</string>
     <string name="quickReply">Быстрый ответ</string>
-    <string name="dictateReply">Продиктовать ответ</string>
-    <string name="dictateReplyHint">Откроется редактор с распознаванием речи</string>
     <string name="writeReply">Написать ответ</string>
     <string name="replyAcceptedLabel">Принято</string>
     <string name="replyAccepted">Принято, беру в работу.</string>
@@ -2648,9 +2646,6 @@
     <string name="myDayDeferred">Отложенные</string>
     <string name="myDayDeferredHelp">Отложенные письма вернутся во «Входящие» в указанное время. Отложенная отправка — письмо уйдёт само; крестик отменяет отправку. Показаны пять ближайших.</string>
     <string name="myDayDeferredReturns">вернётся {when}</string>
-    <string name="myDayDeferredSends">уйдёт {when}</string>
-    <string name="myDayDeferredCancel">Отменить отправку</string>
-    <string name="myDayDeferredCancelQ">Отменить отложенную отправку?</string>
     <string name="srvRulesTitle">Правила на сервере</string>
     <string name="srvRulesSection">Правила Exchange</string>
     <string name="srvRulesIntro">Правила выполняет сервер, даже когда устройство выключено</string>
@@ -3033,9 +3028,6 @@
     <string name="schedMonday">В понедельник в {time}</string>
     <string name="schedPick">Выбрать дату и время…</string>
     <string name="schedStrip">Запланировано писем: {n} · ближайшее {when}</string>
-    <string name="schedTitle">Запланированные письма</string>
-    <string name="schedEmpty">Запланированных писем нет</string>
-    <string name="schedSendNow">Отправить сейчас</string>
     <string name="schedChange">Другое время</string>
     <string name="schedGone">Письмо уже отправляется или отправлено</string>
     <string name="pickerMonth">Дата месяцем</string>
@@ -4732,4 +4724,26 @@
     <string name="a11yReplied">Отвечено</string>
     <string name="a11yForwarded">Переслано</string>
     <string name="a11yFromSystem">Включено в настройках устройства</string>
+    <string name="dictationSpeak">Говорите…</string>
+    <string name="dictationSigns">Знаки — словами: {words}</string>
+    <string name="dictationLanguage">Язык диктовки</string>
+    <string name="dictationCloudTitle">Отправлять речь в {service}?</string>
+    <string name="dictationCloudBody">Этот язык телефон сам не распознаёт. Пока вы диктуете, звук уходит на серверы {service} и возвращается текстом. Ogneliss Mail звук не сохраняет. Выключить можно в «Настройки → Почта».</string>
+    <string name="dictationDownload">Скачать язык</string>
+    <string name="dictationNone">Телефон не распознаёт речь на этом языке: {lang}</string>
+    <string name="dictationNoMic">Нет доступа к микрофону. Разрешите его в настройках телефона</string>
+    <string name="dictationStopped">Диктовка остановилась. Нажмите на микрофон ещё раз</string>
+    <string name="dictationCloudSetting">Диктовка через интернет</string>
+    <string name="dictationCloudSettingDesc">Для языков, которые телефон не распознаёт сам: звук уходит на серверы {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">Микрофон нужен, только пока вы диктуете письмо.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Речь превращается в текст письма. Если iPhone не умеет распознавать язык сам, это делают серверы Apple. Приложение звук не сохраняет.</string>
+    <string name="ios_siriDictate">Продиктовать письмо</string>
+    <string name="ios_siriText">Текст письма</string>
+    <string name="ios_siriTextAsk">Что написать?</string>
+    <string name="actionTimeTitle">Время на отмену действия</string>
+    <string name="actionTimeUsual">Обычное</string>
+    <string name="imageAlt">Изображение</string>
+    <string name="dictationBusiness">Деловой стиль</string>
+    <string name="schedBadge">Запланированная отправка</string>
+    <string name="schedKeep">Запланировать: {when}</string>
 </resources>

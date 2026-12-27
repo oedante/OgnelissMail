@@ -22,3 +22,8 @@
 "siriEventAsk" = "Vilket möte, och när?";
 "siriReminderAsk" = "Vad ska jag påminna dig om, och när?";
 "siriSearchAsk" = "Vad ska jag söka efter?";
+"NSMicrophoneUsageDescription" = "Mikrofonen används bara medan du dikterar ett mejl.";
+"NSSpeechRecognitionUsageDescription" = "Ditt tal blir mejltext. Om iPhone inte själv känner igen språket gör Apples servrar det. Appen sparar inte ljudet.";
+"siriDictate" = "Diktera mejl";
+"siriText" = "Mejltext";
+"siriTextAsk" = "Vad ska det stå i mejlet?";

@@ -34,7 +34,7 @@
     <string name="permNotifications">Notifikasi</string>
     <string name="permNotificationsWhy">Memberi tahu tentang email baru, mengingatkan rapat dan tenggat.</string>
     <string name="permMicrophone">Mikrofon</string>
-    <string name="permMicrophoneWhy">Mendikte email. Audio dikenali oleh layanan ucapan Android dan tidak disimpan.</string>
+    <string name="permMicrophoneWhy">Untuk mendikte email dengan suara</string>
     <string name="permCamera">Kamera</string>
     <string name="permCameraWhy">Memotret dokumen untuk dilampirkan.</string>
     <string name="permContacts">Kontak perangkat</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Sinkronisasi dan data</string>
     <string name="sendingFromShared">Email ini akan dikirim dari kotak surat bersama {mailbox}</string>
     <string name="quickReply">Balasan cepat</string>
-    <string name="dictateReply">Diktekan balasan</string>
-    <string name="dictateReplyHint">Membuka editor dengan pengenalan suara</string>
     <string name="writeReply">Tulis balasan</string>
     <string name="replyAcceptedLabel">Diterima</string>
     <string name="replyAccepted">Diterima, saya segera menanganinya.</string>
@@ -2594,9 +2592,6 @@
     <string name="myDayDeferred">Ditunda</string>
     <string name="myDayDeferredHelp">Ditunda: email kembali ke Kotak masuk pada waktu yang ditentukan. Pengiriman terjadwal: email terkirim sendiri; tanda silang membatalkan pengiriman. Lima yang terdekat ditampilkan.</string>
     <string name="myDayDeferredReturns">kembali {when}</string>
-    <string name="myDayDeferredSends">terkirim {when}</string>
-    <string name="myDayDeferredCancel">Batalkan pengiriman</string>
-    <string name="myDayDeferredCancelQ">Batalkan pengiriman terjadwal?</string>
     <string name="srvRulesTitle">Aturan server</string>
     <string name="srvRulesSection">Aturan Exchange</string>
     <string name="srvRulesIntro">Server menjalankan aturan ini, bahkan saat perangkat mati</string>
@@ -2976,9 +2971,6 @@
     <string name="schedMonday">Senin pukul {time}</string>
     <string name="schedPick">Pilih tanggal dan waktu…</string>
     <string name="schedStrip">Terjadwal: {n} · berikutnya {when}</string>
-    <string name="schedTitle">Email terjadwal</string>
-    <string name="schedEmpty">Tidak ada email terjadwal</string>
-    <string name="schedSendNow">Kirim sekarang</string>
     <string name="schedChange">Ubah waktu</string>
     <string name="schedGone">Email sedang atau sudah dikirim</string>
     <string name="pickerMonth">Tampilan bulan</string>
@@ -4651,4 +4643,26 @@
     <string name="a11yReplied">Sudah dibalas</string>
     <string name="a11yForwarded">Sudah diteruskan</string>
     <string name="a11yFromSystem">Diaktifkan di pengaturan perangkat</string>
+    <string name="dictationSpeak">Bicaralah…</string>
+    <string name="dictationSigns">Ucapkan tanda baca: {words}</string>
+    <string name="dictationLanguage">Bahasa dikte</string>
+    <string name="dictationCloudTitle">Kirim suara Anda ke {service}?</string>
+    <string name="dictationCloudBody">Ponsel ini tidak mengenali bahasa ini sendiri. Saat Anda mendikte, suara dikirim ke server {service} dan kembali sebagai teks. Ogneliss Mail tidak menyimpannya. Matikan di Setelan → Email.</string>
+    <string name="dictationDownload">Unduh bahasa</string>
+    <string name="dictationNone">Ponsel ini tidak mengenali ucapan dalam bahasa ini: {lang}</string>
+    <string name="dictationNoMic">Tidak ada akses mikrofon. Izinkan di setelan ponsel</string>
+    <string name="dictationStopped">Dikte berhenti. Ketuk mikrofon lagi</string>
+    <string name="dictationCloudSetting">Dikte daring</string>
+    <string name="dictationCloudSettingDesc">Untuk bahasa yang tidak dikenali ponsel: suara dikirim ke server {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">Mikrofon hanya digunakan saat Anda mendikte email.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Ucapan Anda diubah menjadi teks email. Jika iPhone tidak mengenali bahasanya sendiri, server Apple yang melakukannya. App tidak menyimpan suara.</string>
+    <string name="ios_siriDictate">Dikte email</string>
+    <string name="ios_siriText">Teks email</string>
+    <string name="ios_siriTextAsk">Apa isi emailnya?</string>
+    <string name="actionTimeTitle">Waktu untuk membatalkan tindakan</string>
+    <string name="actionTimeUsual">Biasa</string>
+    <string name="imageAlt">Gambar</string>
+    <string name="dictationBusiness">Gaya formal</string>
+    <string name="schedBadge">Pengiriman terjadwal</string>
+    <string name="schedKeep">Jadwalkan: {when}</string>
 </resources>

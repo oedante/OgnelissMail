@@ -34,7 +34,7 @@
     <string name="permNotifications">התראות</string>
     <string name="permNotificationsWhy">הודעה על דואר חדש ותזכורות לפגישות ולמועדים.</string>
     <string name="permMicrophone">מיקרופון</string>
-    <string name="permMicrophoneWhy">הכתבת הודעות. האודיו מזוהה על ידי שירות הזיהוי הקולי של Android ואינו נשמר.</string>
+    <string name="permMicrophoneWhy">להכתבת הודעות בקול</string>
     <string name="permCamera">מצלמה</string>
     <string name="permCameraWhy">צילום מסמך לצירוף.</string>
     <string name="permContacts">אנשי קשר במכשיר</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">סנכרון ונתונים</string>
     <string name="sendingFromShared">ההודעה תישלח מתיבת הדואר המשותפת {mailbox}</string>
     <string name="quickReply">תשובה מהירה</string>
-    <string name="dictateReply">הכתבת תשובה</string>
-    <string name="dictateReplyHint">ייפתח העורך עם זיהוי דיבור</string>
     <string name="writeReply">כתיבת תשובה</string>
     <string name="replyAcceptedLabel">התקבל</string>
     <string name="replyAccepted">התקבל, אני מטפל בזה.</string>
@@ -2628,9 +2626,6 @@
     <string name="myDayDeferred">נדחו</string>
     <string name="myDayDeferredHelp">נדחו: הודעות חוזרות לדואר נכנס בשעה שנקבעה. שליחה מתוזמנת: ההודעה יוצאת מעצמה; ה-X מבטל את השליחה. מוצגים חמשת הקרובים.</string>
     <string name="myDayDeferredReturns">יחזור {when}</string>
-    <string name="myDayDeferredSends">יישלח {when}</string>
-    <string name="myDayDeferredCancel">בטל שליחה</string>
-    <string name="myDayDeferredCancelQ">לבטל את השליחה המתוזמנת?</string>
     <string name="srvRulesTitle">כללי שרת</string>
     <string name="srvRulesSection">כללי Exchange</string>
     <string name="srvRulesIntro">השרת מפעיל את הכללים גם כשהמכשיר כבוי</string>
@@ -3012,9 +3007,6 @@
     <string name="schedMonday">ביום שני ב-{time}</string>
     <string name="schedPick">בחר תאריך ושעה…</string>
     <string name="schedStrip">מתוזמנים: {n} · הבא: {when}</string>
-    <string name="schedTitle">אימיילים מתוזמנים</string>
-    <string name="schedEmpty">אין אימיילים מתוזמנים</string>
-    <string name="schedSendNow">שלח עכשיו</string>
     <string name="schedChange">שנה שעה</string>
     <string name="schedGone">האימייל כבר נשלח או נמצא בתהליך שליחה</string>
     <string name="pickerMonth">תצוגת חודש</string>
@@ -4703,4 +4695,26 @@
     <string name="a11yReplied">נענה</string>
     <string name="a11yForwarded">הועבר</string>
     <string name="a11yFromSystem">מופעל בהגדרות המכשיר</string>
+    <string name="dictationSpeak">דברו…</string>
+    <string name="dictationSigns">אמרו את סימני הפיסוק: {words}</string>
+    <string name="dictationLanguage">שפת ההכתבה</string>
+    <string name="dictationCloudTitle">לשלוח את הדיבור אל {service}?</string>
+    <string name="dictationCloudBody">הטלפון אינו מזהה את השפה בעצמו. בזמן ההכתבה הקול נשלח לשרתי {service} וחוזר כטקסט. Ogneliss Mail אינו שומר אותו. אפשר לכבות בהגדרות ← דואר.</string>
+    <string name="dictationDownload">הורדת השפה</string>
+    <string name="dictationNone">הטלפון אינו מזהה דיבור בשפה זו: {lang}</string>
+    <string name="dictationNoMic">אין גישה למיקרופון. אפשרו אותה בהגדרות הטלפון</string>
+    <string name="dictationStopped">ההכתבה נעצרה. הקישו שוב על המיקרופון</string>
+    <string name="dictationCloudSetting">הכתבה דרך האינטרנט</string>
+    <string name="dictationCloudSettingDesc">לשפות שהטלפון אינו מזהה: הקול נשלח לשרתי {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">המיקרופון משמש רק בזמן הכתבת הודעה.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">הדיבור הופך לטקסט ההודעה. אם ה-iPhone אינו מזהה את השפה בעצמו, שרתי Apple עושים זאת. היישום אינו שומר את הקול.</string>
+    <string name="ios_siriDictate">הכתבת הודעה</string>
+    <string name="ios_siriText">טקסט ההודעה</string>
+    <string name="ios_siriTextAsk">מה לכתוב בהודעה?</string>
+    <string name="actionTimeTitle">זמן לביטול פעולה</string>
+    <string name="actionTimeUsual">רגיל</string>
+    <string name="imageAlt">תמונה</string>
+    <string name="dictationBusiness">סגנון עסקי</string>
+    <string name="schedBadge">שליחה מתוזמנת</string>
+    <string name="schedKeep">תזמון: {when}</string>
 </resources>

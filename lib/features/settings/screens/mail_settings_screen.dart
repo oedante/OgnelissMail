@@ -54,6 +54,8 @@ import '../../compose/widgets/image_size_sheet.dart' show photoSizeLabel;
 import '../../../services/rules/sender_rules_service.dart' show SenderAction, senderRulesProvider;
 import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
 import '../widgets/settings_split.dart' show SettingsInSplit;
+import '../../../services/speech/dictation.dart';
+import '../../../widgets/common/dictation_strip.dart' show speechService;
 
 /// Какой экран настроек почты показать.
 enum MailSettingsPart { reading, open, compose, files, translate, safety }
@@ -466,6 +468,16 @@ class MailSettingsScreen extends ConsumerWidget {
               value: f.readReceipts,
               onChanged: fn.setReadReceipts,
             ),
+            // Согласие отправлять звук диктовки (27.12.2026); сама диктовка —
+            // кнопка с микрофоном в письме.
+            if (Dictation.supported)
+              SettingsSwitchItem(
+                icon: AppIcons.mic,
+                title: l10n.tr('dictationCloudSetting'),
+                subtitle: l10n.tr('dictationCloudSettingDesc').replaceAll('{service}', speechService),
+                value: ref.watch(dictationCloudProvider),
+                onChanged: ref.read(dictationCloudProvider.notifier).set,
+              ),
           ]),
           // Шаблоны и подписи — строкой (раньше — на главном экране).
           const SizedBox(height: Space.s),

@@ -16,7 +16,7 @@ workflows:
     integrations:
       app_store_connect: Ogneliss ASC
     environment:
-      flutter: 3.38.0
+      flutter: stable
       xcode: latest
       cocoapods: default
       groups:

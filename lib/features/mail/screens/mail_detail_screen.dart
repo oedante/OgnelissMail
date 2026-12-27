@@ -161,6 +161,7 @@ import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
 import '../widgets/spam_learn.dart' show junkUndoText;
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/common/bottom_notices.dart';
 
 class MailDetailScreen extends ConsumerStatefulWidget {
   final String emailId;
@@ -1588,7 +1589,6 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           alignment: Alignment.centerRight,
           child: TextButton.icon(
             onPressed: () => unawaited(_openInBrowser(email)),
-            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
             icon: const Icon(AppIcons.open_in_new, size: 18),
             label: Text(l10n.tr('mailOpenInBrowser')),
           ),
@@ -2219,13 +2219,13 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       // ── Нижняя панель ──
       // Над клавиатурой, пока пишется быстрый ответ (1.6.49): нижняя панель
       // Scaffold сама не поднимается.
-      bottomNavigationBar: Padding(
+      bottomNavigationBar: BottomObstacle(child: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
         child: _hideableBottom(
           low,
           wide ? _wideReplyBar(theme, email) : _buildBottomBar(context, theme, l10n, email, settings),
         ),
-      ),
+      )),
     ),
       ),
     );
@@ -3337,7 +3337,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       final tp = TextPainter(
         text: TextSpan(text: tooltip, style: style),
         textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
+        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: TextScaleLimits.chrome),
         maxLines: 1,
       )..layout();
       final oneLine = tp.width <= labelWidth / 0.8;
@@ -3349,9 +3349,13 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           constraints: const BoxConstraints(maxWidth: labelWidth),
           // Крупный системный шрифт: слово мельче, а не с переносом посреди
           // («Пересл / ать», проверка экранов 26.12.2026).
-          child: oneLine
-              ? FittedBox(fit: BoxFit.scaleDown, child: Text(tooltip, maxLines: 1, style: style))
-              : PeekLabel(tooltip, style: style?.copyWith(height: 1.1)),
+          // Предел — как у панели разделов: без него короткое «Ещё» росло
+          // вдвое, а «Переслать» рядом ужималось до мелкого.
+          child: TextScaleCap(
+            child: oneLine
+                ? FittedBox(fit: BoxFit.scaleDown, child: Text(tooltip, maxLines: 1, style: style))
+                : PeekLabel(tooltip, style: style?.copyWith(height: 1.1)),
+          ),
         ),
       ]);
     }

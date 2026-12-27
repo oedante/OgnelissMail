@@ -1238,7 +1238,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               if (_reauth == null)
                 TextButton(
                   onPressed: busy ? null : _backToAddress,
-                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
                   child: Text(l10n.tr('loginChangeAddress')),
                 ),
             ],

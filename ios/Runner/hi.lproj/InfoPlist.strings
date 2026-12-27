@@ -22,3 +22,8 @@
 "siriEventAsk" = "कौन-सी मीटिंग और कब?";
 "siriReminderAsk" = "किस बारे में और कब याद दिलाऊँ?";
 "siriSearchAsk" = "क्या खोजूँ?";
+"NSMicrophoneUsageDescription" = "माइक्रोफ़ोन का उपयोग केवल ईमेल बोलकर लिखवाते समय होता है।";
+"NSSpeechRecognitionUsageDescription" = "आपकी आवाज़ ईमेल के टेक्स्ट में बदलती है। अगर iPhone भाषा को खुद नहीं पहचानता, तो Apple के सर्वर पहचानते हैं। ऐप आवाज़ सहेजता नहीं।";
+"siriDictate" = "ईमेल बोलकर लिखें";
+"siriText" = "ईमेल का टेक्स्ट";
+"siriTextAsk" = "ईमेल में क्या लिखना है?";

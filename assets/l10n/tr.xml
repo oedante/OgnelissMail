@@ -34,7 +34,7 @@
     <string name="permNotifications">Bildirimler</string>
     <string name="permNotificationsWhy">Yeni e-postaları bildirmek, toplantıları ve son tarihleri hatırlatmak için.</string>
     <string name="permMicrophone">Mikrofon</string>
-    <string name="permMicrophoneWhy">E-postaları sesle yazmak için. Ses, Android\'in konuşma hizmeti tarafından tanınır ve saklanmaz.</string>
+    <string name="permMicrophoneWhy">İletileri sesle dikte etmek için</string>
     <string name="permCamera">Kamera</string>
     <string name="permCameraWhy">Eklemek üzere bir belgenin fotoğrafını çekmek için.</string>
     <string name="permContacts">Cihaz kişileri</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Senkronizasyon ve veriler</string>
     <string name="sendingFromShared">Bu ileti {mailbox} paylaşılan posta kutusundan gönderilecek</string>
     <string name="quickReply">Hızlı yanıt</string>
-    <string name="dictateReply">Yanıtı dikte et</string>
-    <string name="dictateReplyHint">Düzenleyiciyi konuşma tanıma ile açar</string>
     <string name="writeReply">Yanıt yaz</string>
     <string name="replyAcceptedLabel">Alındı</string>
     <string name="replyAccepted">Alındı, ilgileniyorum.</string>
@@ -2606,9 +2604,6 @@
     <string name="myDayDeferred">Ertelenenler</string>
     <string name="myDayDeferredHelp">Ertelenenler: iletiler belirlenen saatte Gelen kutusuna döner. Zamanlanmış gönderim: ileti kendiliğinden gönderilir; çarpı gönderimi iptal eder. En yakın beş tanesi gösterilir.</string>
     <string name="myDayDeferredReturns">geri gelir: {when}</string>
-    <string name="myDayDeferredSends">{when} gönderilecek</string>
-    <string name="myDayDeferredCancel">Gönderimi iptal et</string>
-    <string name="myDayDeferredCancelQ">Zamanlanmış gönderim iptal edilsin mi?</string>
     <string name="srvRulesTitle">Sunucu kuralları</string>
     <string name="srvRulesSection">Exchange kuralları</string>
     <string name="srvRulesIntro">Kuralları sunucu uygular, cihaz kapalıyken bile</string>
@@ -2989,9 +2984,6 @@
     <string name="schedMonday">Pazartesi {time}</string>
     <string name="schedPick">Tarih ve saat seçin…</string>
     <string name="schedStrip">Zamanlanan: {n} · sıradaki {when}</string>
-    <string name="schedTitle">Zamanlanmış e-postalar</string>
-    <string name="schedEmpty">Zamanlanmış e-posta yok</string>
-    <string name="schedSendNow">Şimdi gönder</string>
     <string name="schedChange">Saati değiştir</string>
     <string name="schedGone">E-posta zaten gönderiliyor veya gönderildi</string>
     <string name="pickerMonth">Ay görünümü</string>
@@ -4672,4 +4664,26 @@
     <string name="a11yReplied">Yanıtlandı</string>
     <string name="a11yForwarded">İletildi</string>
     <string name="a11yFromSystem">Cihaz ayarlarında açık</string>
+    <string name="dictationSpeak">Konuşun…</string>
+    <string name="dictationSigns">Noktalamayı söyleyin: {words}</string>
+    <string name="dictationLanguage">Dikte dili</string>
+    <string name="dictationCloudTitle">Konuşmanız {service} hizmetine gönderilsin mi?</string>
+    <string name="dictationCloudBody">Telefon bu dili kendisi tanımıyor. Siz dikte ederken ses {service} sunucularına gider ve metin olarak döner. Ogneliss Mail sesi saklamaz. Ayarlar → E-posta bölümünden kapatabilirsiniz.</string>
+    <string name="dictationDownload">Dili indir</string>
+    <string name="dictationNone">Telefon bu dilde konuşmayı tanımıyor: {lang}</string>
+    <string name="dictationNoMic">Mikrofon erişimi yok. Telefon ayarlarından izin verin</string>
+    <string name="dictationStopped">Dikte durdu. Mikrofona yeniden dokunun</string>
+    <string name="dictationCloudSetting">Çevrimiçi dikte</string>
+    <string name="dictationCloudSettingDesc">Telefonun tanımadığı diller için: ses {service} sunucularına gider</string>
+    <string name="ios_NSMicrophoneUsageDescription">Mikrofon yalnızca bir iletiyi dikte ederken kullanılır.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Konuşmanız ileti metnine dönüşür. iPhone dili kendisi tanıyamazsa bunu Apple sunucuları yapar. Uygulama sesi saklamaz.</string>
+    <string name="ios_siriDictate">E-posta dikte et</string>
+    <string name="ios_siriText">İleti metni</string>
+    <string name="ios_siriTextAsk">İletide ne yazsın?</string>
+    <string name="actionTimeTitle">İşlemi geri alma süresi</string>
+    <string name="actionTimeUsual">Normal</string>
+    <string name="imageAlt">Resim</string>
+    <string name="dictationBusiness">Resmî üslup</string>
+    <string name="schedBadge">Zamanlanmış gönderim</string>
+    <string name="schedKeep">Zamanla: {when}</string>
 </resources>

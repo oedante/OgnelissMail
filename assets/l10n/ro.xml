@@ -34,7 +34,7 @@
     <string name="permNotifications">Notificări</string>
     <string name="permNotificationsWhy">Te anunță despre mesaje noi și îți amintește de întâlniri și termene limită.</string>
     <string name="permMicrophone">Microfon</string>
-    <string name="permMicrophoneWhy">Dictarea mesajelor. Sunetul este recunoscut de serviciul de recunoaștere vocală Android și nu este stocat.</string>
+    <string name="permMicrophoneWhy">Pentru a dicta mesaje prin voce</string>
     <string name="permCamera">Cameră</string>
     <string name="permCameraWhy">Fotografiază un document pentru a-l atașa.</string>
     <string name="permContacts">Contactele dispozitivului</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Sincronizare și date</string>
     <string name="sendingFromShared">Mesajul va fi trimis din cutia poștală partajată {mailbox}</string>
     <string name="quickReply">Răspuns rapid</string>
-    <string name="dictateReply">Dictează răspunsul</string>
-    <string name="dictateReplyHint">Se deschide editorul cu recunoaștere vocală</string>
     <string name="writeReply">Scrie răspunsul</string>
     <string name="replyAcceptedLabel">Confirmat</string>
     <string name="replyAccepted">Am primit, mă ocup.</string>
@@ -2630,9 +2628,6 @@
     <string name="myDayDeferred">Amânate</string>
     <string name="myDayDeferredHelp">Amânate: mesajele revin în Primite la ora stabilită. Trimitere programată: mesajul pleacă singur; cruciulița anulează trimiterea. Sunt afișate cele mai apropiate cinci.</string>
     <string name="myDayDeferredReturns">revine {when}</string>
-    <string name="myDayDeferredSends">se trimite {when}</string>
-    <string name="myDayDeferredCancel">Anulează trimiterea</string>
-    <string name="myDayDeferredCancelQ">Anulezi trimiterea programată?</string>
     <string name="srvRulesTitle">Reguli de server</string>
     <string name="srvRulesSection">Reguli Exchange</string>
     <string name="srvRulesIntro">Serverul execută regulile chiar și când dispozitivul este oprit</string>
@@ -3014,9 +3009,6 @@
     <string name="schedMonday">Luni la {time}</string>
     <string name="schedPick">Alege data și ora…</string>
     <string name="schedStrip">Programate: {n} · următorul {when}</string>
-    <string name="schedTitle">E-mailuri programate</string>
-    <string name="schedEmpty">Niciun e-mail programat</string>
-    <string name="schedSendNow">Trimite acum</string>
     <string name="schedChange">Schimbă ora</string>
     <string name="schedGone">E-mailul se trimite deja sau a fost trimis</string>
     <string name="pickerMonth">Vizualizare lunară</string>
@@ -4705,4 +4697,26 @@
     <string name="a11yReplied">S-a răspuns</string>
     <string name="a11yForwarded">Redirecționat</string>
     <string name="a11yFromSystem">Activat în setările dispozitivului</string>
+    <string name="dictationSpeak">Vorbiți…</string>
+    <string name="dictationSigns">Spuneți semnele: {words}</string>
+    <string name="dictationLanguage">Limba dictării</string>
+    <string name="dictationCloudTitle">Trimiteți vocea către {service}?</string>
+    <string name="dictationCloudBody">Telefonul nu recunoaște singur această limbă. În timpul dictării, sunetul ajunge pe serverele {service} și revine ca text. Ogneliss Mail nu îl păstrează. Se poate dezactiva din Setări → E-mail.</string>
+    <string name="dictationDownload">Descărcați limba</string>
+    <string name="dictationNone">Telefonul nu recunoaște vorbirea în această limbă: {lang}</string>
+    <string name="dictationNoMic">Fără acces la microfon. Permiteți-l în setările telefonului</string>
+    <string name="dictationStopped">Dictarea s-a oprit. Atingeți din nou microfonul</string>
+    <string name="dictationCloudSetting">Dictare online</string>
+    <string name="dictationCloudSettingDesc">Pentru limbile pe care telefonul nu le recunoaște: sunetul ajunge pe serverele {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">Microfonul este folosit doar cât timp dictați un mesaj.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Vocea devine textul mesajului. Dacă iPhone nu recunoaște singur limba, o fac serverele Apple. Aplicația nu păstrează sunetul.</string>
+    <string name="ios_siriDictate">Dictați un e-mail</string>
+    <string name="ios_siriText">Textul mesajului</string>
+    <string name="ios_siriTextAsk">Ce să scriu în mesaj?</string>
+    <string name="actionTimeTitle">Timp pentru anularea unei acțiuni</string>
+    <string name="actionTimeUsual">Obișnuit</string>
+    <string name="imageAlt">Imagine</string>
+    <string name="dictationBusiness">Stil oficial</string>
+    <string name="schedBadge">Trimitere programată</string>
+    <string name="schedKeep">Programează: {when}</string>
 </resources>

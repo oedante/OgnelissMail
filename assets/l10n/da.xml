@@ -34,7 +34,7 @@
     <string name="permNotifications">Notifikationer</string>
     <string name="permNotificationsWhy">Giv besked om nye mails, og mind om møder og frister.</string>
     <string name="permMicrophone">Mikrofon</string>
-    <string name="permMicrophoneWhy">Diktering af mails. Lyden genkendes af Androids taletjeneste og gemmes ikke.</string>
+    <string name="permMicrophoneWhy">Til at diktere mails med stemmen</string>
     <string name="permCamera">Kamera</string>
     <string name="permCameraWhy">Tag et billede af et dokument, så du kan vedhæfte det.</string>
     <string name="permContacts">Enhedens kontakter</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Synkronisering og data</string>
     <string name="sendingFromShared">Denne mail sendes fra den delte postkasse {mailbox}</string>
     <string name="quickReply">Hurtigt svar</string>
-    <string name="dictateReply">Dikter svar</string>
-    <string name="dictateReplyHint">Åbner editoren med talegenkendelse</string>
     <string name="writeReply">Skriv svar</string>
     <string name="replyAcceptedLabel">Modtaget</string>
     <string name="replyAccepted">Modtaget, jeg tager mig af det.</string>
@@ -2612,9 +2610,6 @@
     <string name="myDayDeferred">Udskudt</string>
     <string name="myDayDeferredHelp">Udskudt: mails vender tilbage til indbakken på det valgte tidspunkt. Planlagt afsendelse: mailen sendes af sig selv; krydset annullerer afsendelsen. De fem nærmeste vises.</string>
     <string name="myDayDeferredReturns">vender tilbage {when}</string>
-    <string name="myDayDeferredSends">sendes {when}</string>
-    <string name="myDayDeferredCancel">Annuller afsendelse</string>
-    <string name="myDayDeferredCancelQ">Annuller den planlagte afsendelse?</string>
     <string name="srvRulesTitle">Serverregler</string>
     <string name="srvRulesSection">Exchange-regler</string>
     <string name="srvRulesIntro">Serveren udfører reglerne, også når enheden er slukket</string>
@@ -2995,9 +2990,6 @@
     <string name="schedMonday">Mandag kl. {time}</string>
     <string name="schedPick">Vælg dato og tidspunkt…</string>
     <string name="schedStrip">Planlagt: {n} · næste {when}</string>
-    <string name="schedTitle">Planlagte mails</string>
-    <string name="schedEmpty">Ingen planlagte mails</string>
-    <string name="schedSendNow">Send nu</string>
     <string name="schedChange">Skift tidspunkt</string>
     <string name="schedGone">Mailen er allerede ved at blive sendt eller er sendt</string>
     <string name="pickerMonth">Månedsvisning</string>
@@ -4678,4 +4670,26 @@
     <string name="a11yReplied">Besvaret</string>
     <string name="a11yForwarded">Videresendt</string>
     <string name="a11yFromSystem">Slået til i enhedens indstillinger</string>
+    <string name="dictationSpeak">Tal…</string>
+    <string name="dictationSigns">Sig tegnene: {words}</string>
+    <string name="dictationLanguage">Dikteringssprog</string>
+    <string name="dictationCloudTitle">Send din tale til {service}?</string>
+    <string name="dictationCloudBody">Telefonen kan ikke selv genkende sproget. Mens du dikterer, sendes lyden til {service}s servere og kommer tilbage som tekst. Ogneliss Mail gemmer den ikke. Slå fra i Indstillinger → Mail.</string>
+    <string name="dictationDownload">Hent sprog</string>
+    <string name="dictationNone">Telefonen genkender ikke tale på dette sprog: {lang}</string>
+    <string name="dictationNoMic">Ingen adgang til mikrofonen. Tillad det i telefonens indstillinger</string>
+    <string name="dictationStopped">Dikteringen stoppede. Tryk på mikrofonen igen</string>
+    <string name="dictationCloudSetting">Diktering via internettet</string>
+    <string name="dictationCloudSettingDesc">Til sprog, telefonen ikke selv genkender: lyden går til {service}s servere</string>
+    <string name="ios_NSMicrophoneUsageDescription">Mikrofonen bruges kun, mens du dikterer en mail.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Din tale bliver til mailtekst. Hvis iPhone ikke selv genkender sproget, gør Apples servere det. Appen gemmer ikke lyden.</string>
+    <string name="ios_siriDictate">Diktér mail</string>
+    <string name="ios_siriText">Mailtekst</string>
+    <string name="ios_siriTextAsk">Hvad skal der stå i mailen?</string>
+    <string name="actionTimeTitle">Tid til at fortryde en handling</string>
+    <string name="actionTimeUsual">Normal</string>
+    <string name="imageAlt">Billede</string>
+    <string name="dictationBusiness">Forretningsstil</string>
+    <string name="schedBadge">Planlagt afsendelse</string>
+    <string name="schedKeep">Planlæg: {when}</string>
 </resources>

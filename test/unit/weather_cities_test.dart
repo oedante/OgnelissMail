@@ -2,6 +2,7 @@
 // погода до пяти городов в «Моём дне», в виджетах — отмеченные (не больше
 // двух); часовой пояс — от сервера поиска (GeoNames).
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/services/home_widget_service.dart';
@@ -127,5 +128,33 @@ void main() {
     expect(line, contains('Казань'));
     expect(line, isNot(contains('Москва')));
     expect(line.indexOf('Екатеринбург'), lessThan(line.indexOf('Казань')));
+
+    // Карточки над календарём (27.12.2026): те же города, время — по их поясу.
+    final cards = HomeWidgetService.weatherCards(prefs, DateTime.now());
+    expect([for (final c in cards) (c['n'], c['t'], c['z'])], [
+      ('Екатеринбург', '−3°', _ekb.tz),
+      ('Казань', '1°', _kzn.tz),
+    ].map((e) => (e.$1, e.$2, e.$3)).toList());
+    expect(cards.first['sky'], startsWith('cloudy'));
+    // Прогноз старше 6 часов — без карточек, как и без строки.
+    expect(HomeWidgetService.weatherCards(prefs, DateTime.now().add(const Duration(hours: 14))), isEmpty);
+  });
+
+  test('рисунок и значок есть у каждой погоды (Android)', () {
+    const res = 'android/app/src/main/res';
+    final kt = File('android/app/src/main/kotlin/com/ogneliss/mail/HomeWidgets.kt').readAsStringSync();
+    for (final kind in WeatherKind.values) {
+      for (final night in [false, true]) {
+        for (final temp in [-20.0, 10.0]) {
+          final sky = HomeWidgetService.weatherSky(kind, night: night, temp: temp);
+          expect(File('$res/drawable-nodpi/widget_sky_$sky.webp').existsSync(), isTrue, reason: sky);
+          expect(kt, contains('"$sky" to R.drawable.widget_sky_$sky'));
+        }
+      }
+    }
+    for (final sign in '☀ 🌙 🌤 ⛅ ☁ 🌫 🌦 🌧 🌨 ❄ ⛈'.split(' ')) {
+      expect(kt, contains('"$sign" to R.drawable.widget_wx_'));
+      expect(File('ios/OgnelissWidgets/OgnelissWidgets.swift').readAsStringSync(), contains('"$sign": "'));
+    }
   });
 }

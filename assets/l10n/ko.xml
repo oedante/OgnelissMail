@@ -34,7 +34,7 @@
     <string name="permNotifications">알림</string>
     <string name="permNotificationsWhy">새 메일을 알리고 회의와 마감일을 미리 알려 줍니다.</string>
     <string name="permMicrophone">마이크</string>
-    <string name="permMicrophoneWhy">메일을 음성으로 받아쓸 때 사용합니다. 음성은 Android 음성 인식 서비스에서 처리되며 저장되지 않습니다.</string>
+    <string name="permMicrophoneWhy">음성으로 메일을 받아쓰기 위해</string>
     <string name="permCamera">카메라</string>
     <string name="permCameraWhy">문서를 촬영해 첨부합니다.</string>
     <string name="permContacts">기기 연락처</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">동기화 및 데이터</string>
     <string name="sendingFromShared">이 메일은 공유 메일함 {mailbox}에서 전송됩니다</string>
     <string name="quickReply">빠른 답장</string>
-    <string name="dictateReply">음성으로 답장</string>
-    <string name="dictateReplyHint">음성 인식이 켜진 편집기가 열려요</string>
     <string name="writeReply">답장 쓰기</string>
     <string name="replyAcceptedLabel">확인했습니다</string>
     <string name="replyAccepted">확인했습니다. 처리하겠습니다.</string>
@@ -2594,9 +2592,6 @@
     <string name="myDayDeferred">미룬 항목</string>
     <string name="myDayDeferredHelp">미룬 메일: 설정한 시간에 메시지가 받은 편지함으로 돌아와요. 예약 전송: 메시지가 저절로 전송돼요. X를 누르면 전송이 취소돼요. 가장 가까운 5개를 표시해요.</string>
     <string name="myDayDeferredReturns">{when}에 돌아와요</string>
-    <string name="myDayDeferredSends">{when}에 전송</string>
-    <string name="myDayDeferredCancel">전송 취소</string>
-    <string name="myDayDeferredCancelQ">예약 전송을 취소할까요?</string>
     <string name="srvRulesTitle">서버 규칙</string>
     <string name="srvRulesSection">Exchange 규칙</string>
     <string name="srvRulesIntro">기기가 꺼져 있어도 서버가 규칙을 실행합니다</string>
@@ -2976,9 +2971,6 @@
     <string name="schedMonday">월요일 {time}</string>
     <string name="schedPick">날짜 및 시간 선택…</string>
     <string name="schedStrip">예약됨: {n} · 다음 {when}</string>
-    <string name="schedTitle">예약된 메일</string>
-    <string name="schedEmpty">예약된 메일이 없어요</string>
-    <string name="schedSendNow">지금 보내기</string>
     <string name="schedChange">시간 변경</string>
     <string name="schedGone">메일을 이미 보내는 중이거나 보냈어요</string>
     <string name="pickerMonth">월 보기</string>
@@ -4651,4 +4643,26 @@
     <string name="a11yReplied">답장함</string>
     <string name="a11yForwarded">전달함</string>
     <string name="a11yFromSystem">기기 설정에서 켜져 있음</string>
+    <string name="dictationSpeak">말씀하세요…</string>
+    <string name="dictationSigns">문장 부호는 말로: {words}</string>
+    <string name="dictationLanguage">받아쓰기 언어</string>
+    <string name="dictationCloudTitle">음성을 {service}(으)로 보낼까요?</string>
+    <string name="dictationCloudBody">이 휴대전화는 이 언어를 자체적으로 인식하지 못합니다. 말하는 동안 소리가 {service} 서버로 전송되고 텍스트로 돌아옵니다. Ogneliss Mail은 소리를 저장하지 않습니다. 설정 → 메일에서 끌 수 있습니다.</string>
+    <string name="dictationDownload">언어 다운로드</string>
+    <string name="dictationNone">이 휴대전화는 다음 언어의 음성을 인식하지 못합니다: {lang}</string>
+    <string name="dictationNoMic">마이크에 접근할 수 없습니다. 휴대전화 설정에서 허용하세요</string>
+    <string name="dictationStopped">받아쓰기가 중지되었습니다. 마이크를 다시 누르세요</string>
+    <string name="dictationCloudSetting">온라인 받아쓰기</string>
+    <string name="dictationCloudSettingDesc">휴대전화가 인식하지 못하는 언어용: 소리가 {service} 서버로 전송됩니다</string>
+    <string name="ios_NSMicrophoneUsageDescription">마이크는 메일을 받아쓰는 동안에만 사용됩니다.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">말한 내용이 메일 본문이 됩니다. iPhone이 언어를 자체적으로 인식하지 못하면 Apple 서버가 처리합니다. 앱은 소리를 저장하지 않습니다.</string>
+    <string name="ios_siriDictate">메일 받아쓰기</string>
+    <string name="ios_siriText">메일 본문</string>
+    <string name="ios_siriTextAsk">무엇이라고 쓸까요?</string>
+    <string name="actionTimeTitle">작업 실행 취소 시간</string>
+    <string name="actionTimeUsual">보통</string>
+    <string name="imageAlt">이미지</string>
+    <string name="dictationBusiness">비즈니스 문체</string>
+    <string name="schedBadge">예약 전송</string>
+    <string name="schedKeep">예약: {when}</string>
 </resources>

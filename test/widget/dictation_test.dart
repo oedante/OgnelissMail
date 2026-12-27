@@ -1,0 +1,233 @@
+// Диктовка письма (27.12.2026): кнопка с микрофоном в быстром ответе и в новом
+// письме. Распознаватель телефона подменён каналом 'ogneliss/speech'.
+
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ogneliss/core/theme/app_icons.dart';
+import 'package:ogneliss/core/theme/app_theme.dart';
+import 'package:ogneliss/data/database/app_database.dart';
+import 'package:ogneliss/data/models/email_model.dart';
+import 'package:ogneliss/data/providers/database_provider.dart';
+import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
+import 'package:ogneliss/features/mail/widgets/quick_reply_bar.dart';
+import 'package:ogneliss/l10n/app_localizations.dart';
+import 'package:ogneliss/services/speech/dictation.dart';
+import 'package:ogneliss/widgets/common/inline_notice.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _channel = MethodChannel('ogneliss/speech');
+final _ru = AppLocalizations(const Locale('ru'));
+
+final _email = EmailModel(
+  id: 'INBOX:1',
+  accountId: 'a1',
+  folderId: 'INBOX',
+  from: const EmailAddress(email: 'anna@corp.example', displayName: 'Анна Петрова'),
+  to: const [EmailAddress(email: 'me@corp.example', displayName: 'Я')],
+  subject: 'Отчёт',
+  receivedAt: DateTime(2026, 11, 8),
+);
+
+void main() {
+  late AppDatabase db;
+  late SharedPreferences prefs;
+  final calls = <MethodCall>[];
+  var support = <String, bool>{};
+  final reply = QuickReplyController();
+
+  setUp(() async {
+    calls.clear();
+    support = {'available': true, 'onDevice': true, 'downloadable': false};
+    Dictation.debugSupported = true;
+    hideInlineError();
+    FlutterSecureStorage.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    await db.into(db.accounts).insert(AccountsCompanion.insert(
+        id: 'a1', type: 7, email: 'me@corp.example', displayName: 'Иван', username: 'me', createdAt: DateTime(2026)));
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, (c) async {
+      calls.add(c);
+      return c.method == 'support' ? support : null;
+    });
+  });
+
+  tearDown(() async {
+    Dictation.debugSupported = null;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, null);
+    await db.close();
+  });
+
+  Future<void> pump(WidgetTester t, {QuickReplyController? controller}) async {
+    await t.pumpWidget(ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        sharedPrefsProvider.overrideWithValue(prefs),
+      ],
+      child: MaterialApp(
+        theme: AppTheme.lightTheme(1.0),
+        locale: const Locale('ru'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: QuickReplyBar(email: _email, controller: controller),
+          ),
+        ),
+      ),
+    ));
+    await t.pumpAndSettle();
+  }
+
+  /// Сообщение распознавателя о последней начатой диктовке.
+  Future<void> native(WidgetTester t, String method, [Map<String, Object?> extra = const {}]) async {
+    final start = calls.lastWhere((c) => c.method == 'start');
+    final id = (start.arguments as Map)['id'];
+    await t.binding.defaultBinaryMessenger.handlePlatformMessage(
+      _channel.name,
+      _channel.codec.encodeMethodCall(MethodCall(method, {'id': id, ...extra})),
+      (_) {},
+    );
+    await t.pumpAndSettle();
+  }
+
+  Future<void> mic(WidgetTester t) async {
+    await t.tap(find.byTooltip(_ru.tr('dictate')));
+    await t.pumpAndSettle();
+  }
+
+  String text(WidgetTester t) => t.widget<TextField>(find.byType(TextField)).controller!.text;
+  final strip = find.byKey(const ValueKey('dictation_strip'));
+
+  testWidgets('Фразы встают в поле по порядку, «Готово» забирает недоговорённую', (t) async {
+    await pump(t);
+    expect(strip, findsNothing);
+    await mic(t);
+    expect(strip, findsOneWidget);
+    expect((calls.last.arguments as Map)['locale'], 'ru-RU');
+    expect((calls.last.arguments as Map)['onDevice'], isTrue);
+
+    await native(t, 'partial', {'text': 'смету посмотрел'});
+    expect(find.text('смету посмотрел'), findsOneWidget);
+    expect(text(t), isEmpty);
+    await native(t, 'phrase', {'text': 'смету посмотрел точка'});
+    await native(t, 'phrase', {'text': 'Замечаний нет'});
+    expect(text(t), 'Смету посмотрел. Замечаний нет');
+
+    await native(t, 'partial', {'text': 'запятая можно отправлять'});
+    await t.tap(find.text(_ru.tr('done')));
+    await t.pumpAndSettle();
+    expect(text(t), 'Смету посмотрел. Замечаний нет, можно отправлять');
+    expect(calls.last.method, 'stop');
+    expect(strip, findsNothing);
+  });
+
+  testWidgets('«Деловой стиль» включён; выключили посреди записи — дальше как сказано', (t) async {
+    await pump(t);
+    await mic(t);
+    await native(t, 'phrase', {'text': 'ты отправил договор вопросительный знак'});
+    expect(text(t), 'Вы отправили договор?');
+    await t.tap(find.byKey(const ValueKey('dictation_business')));
+    await t.pumpAndSettle();
+    expect(strip, findsOneWidget, reason: 'запись не прерывается');
+    await native(t, 'phrase', {'text': 'ты молодец'});
+    expect(text(t), 'Вы отправили договор? Ты молодец');
+    expect(prefs.getBool('dictation_business'), isFalse);
+  });
+
+  testWidgets('Телефон сам не умеет — сначала согласие, и только один раз', (t) async {
+    support = {'available': true, 'onDevice': false, 'downloadable': false};
+    await pump(t);
+    await mic(t);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await t.tap(find.text(_ru.cancel));
+    await t.pumpAndSettle();
+    expect(calls.where((c) => c.method == 'start'), isEmpty, reason: 'без согласия звук не уходит');
+
+    await mic(t);
+    await t.tap(find.text(_ru.tr('permAllow')));
+    await t.pumpAndSettle();
+    expect((calls.last.arguments as Map)['onDevice'], isFalse);
+    expect(prefs.getBool('dictation_cloud_ok'), isTrue);
+
+    await mic(t); // выключить
+    await mic(t); // снова включить
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(strip, findsOneWidget);
+    await mic(t);
+  });
+
+  testWidgets('Сбой: сказанное остаётся, сообщение — одно', (t) async {
+    await pump(t);
+    await mic(t);
+    await native(t, 'partial', {'text': 'добрый день'});
+    await native(t, 'failed', {'reason': 'network', 'code': 2});
+    expect(text(t), 'Добрый день');
+    expect(strip, findsNothing);
+    expect(appNotice.value?.text, _ru.tr('dictationStopped'));
+    hideInlineError();
+  });
+
+  testWidgets('Язык не поддерживается — диктовка не начинается', (t) async {
+    support = {'available': false, 'onDevice': false, 'downloadable': false};
+    await pump(t);
+    await mic(t);
+    expect(strip, findsNothing);
+    expect(appNotice.value?.text, contains('Русский'));
+    hideInlineError();
+  });
+
+  testWidgets('Полный редактор забирает текст вместе с последней фразой', (t) async {
+    await pump(t, controller: reply);
+    await mic(t);
+    await native(t, 'phrase', {'text': 'добрый день точка'});
+    await native(t, 'partial', {'text': 'отчёт готов'});
+    expect(reply.take(), 'Добрый день. Отчёт готов');
+    await t.pumpAndSettle();
+    expect(text(t), isEmpty);
+    expect(calls.last.method, 'stop');
+  });
+
+  testWidgets('Свернули приложение — микрофон выключен', (t) async {
+    await pump(t);
+    await mic(t);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await t.pump();
+    expect(calls.last.method, 'stop');
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await t.pumpAndSettle();
+    expect(strip, findsNothing);
+  });
+
+  testWidgets('Язык диктовки выбирается в полоске', (t) async {
+    await pump(t);
+    await mic(t);
+    await t.tap(find.text('RU'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('English').last);
+    await t.pumpAndSettle();
+    expect((calls.last.arguments as Map)['locale'], startsWith('en-'));
+    expect(prefs.getString('dictation_lang'), startsWith('en-'));
+    await mic(t);
+  });
+
+  testWidgets('На компьютере кнопки нет', (t) async {
+    Dictation.debugSupported = false;
+    await pump(t);
+    expect(find.byIcon(AppIcons.mic), findsNothing);
+  });
+}

@@ -19,8 +19,12 @@
     <color name="widget_muted_dk">#858E99</color>
     <color name="widget_on_accent_lt">#FFFFFF</color>
     <color name="widget_on_accent_dk">#10223A</color>
+    <color name="widget_rain_lt">#2F6FB5</color>
+    <color name="widget_rain_dk">#7FB2EE</color>
     <color name="widget_sub_lt">#5B6470</color>
     <color name="widget_sub_dk">#9AA3AE</color>
+    <color name="widget_sun_lt">#B26A00</color>
+    <color name="widget_sun_dk">#F2B84B</color>
     <color name="widget_tab_sel_lt">#D6E3F4</color>
     <color name="widget_tab_sel_dk">#2B3B50</color>
     <color name="widget_task_lt">#3F6E4B</color>

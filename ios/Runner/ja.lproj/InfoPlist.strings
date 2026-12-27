@@ -22,3 +22,8 @@
 "siriEventAsk" = "どんな会議をいつ?";
 "siriReminderAsk" = "何をいつリマインドしますか?";
 "siriSearchAsk" = "何を検索しますか?";
+"NSMicrophoneUsageDescription" = "マイクは、メールを音声入力している間だけ使用されます。";
+"NSSpeechRecognitionUsageDescription" = "話した内容がメールの本文になります。iPhoneだけで認識できない言語は、Appleのサーバーが認識します。音声は保存されません。";
+"siriDictate" = "メールを音声入力";
+"siriText" = "メールの本文";
+"siriTextAsk" = "何と書きますか？";

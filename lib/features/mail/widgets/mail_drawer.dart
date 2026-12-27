@@ -9,7 +9,7 @@
 // - Добавить аккаунт
 // - Контекстное меню на папках (очистить, переименовать)
 
-import '../screens/outbox_screen.dart' show kOutboxFolderId, outboxCountProvider, outboxItemsProvider;
+import '../screens/outbox_screen.dart' show kOutboxFolderId, openOutboxFolder, outboxCountProvider, outboxItemsProvider;
 import '../../../widgets/ui/section_band.dart';
 import '../../../services/accounts/account_labels.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
@@ -860,11 +860,7 @@ class MailDrawer extends ConsumerWidget {
               isSelected: selectedId == kOutboxFolderId ||
                   folders.any((x) => x.id == selectedId && x.type == FolderType.outbox),
               onTap: () {
-                ref.read(activeGroupIdProvider.notifier).state = null;
-                ref.read(allAccountsModeProvider.notifier).state = false;
-                ref.read(unifiedModeProvider.notifier).state = false;
-                ref.read(selectedFolderIdProvider.notifier).state = kOutboxFolderId;
-                ref.read(mailFilterProvider.notifier).state = MailFilter.none;
+                openOutboxFolder(ref);
                 _close(context);
               },
             );

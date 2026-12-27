@@ -22,3 +22,8 @@
 "siriEventAsk" = "Jakie spotkanie i kiedy?";
 "siriReminderAsk" = "O czym i kiedy przypomnieć?";
 "siriSearchAsk" = "Czego szukać?";
+"NSMicrophoneUsageDescription" = "Mikrofon jest używany tylko podczas dyktowania wiadomości.";
+"NSSpeechRecognitionUsageDescription" = "Mowa zamienia się w tekst wiadomości. Jeśli iPhone sam nie rozpoznaje języka, robią to serwery Apple. Aplikacja nie zapisuje dźwięku.";
+"siriDictate" = "Podyktuj wiadomość";
+"siriText" = "Treść wiadomości";
+"siriTextAsk" = "Co napisać?";

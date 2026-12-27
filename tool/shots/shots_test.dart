@@ -21,6 +21,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalization
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/services.dart' show MethodCall, MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ogneliss/core/theme/app_icons.dart';
@@ -102,6 +103,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ogneliss/features/auth/screens/license_agreement_screen.dart';
 import 'package:ogneliss/widgets/ui/theme_quick_switch.dart';
 import 'package:ogneliss/features/contacts/phone_actions.dart';
+import 'package:ogneliss/services/speech/dictation.dart';
+import 'package:ogneliss/widgets/common/text_scale_cap.dart';
 
 /// Темы снимков: светлая, тёмная, AMOLED, высокий контраст.
 final _themes = <String, ThemeData Function()>{
@@ -500,7 +503,7 @@ Future<void> _shot(
           ? null
           : (context, child) {
               final mq = MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale));
-              final zoom = UiZoom.auto(mq.size, textScale.clamp(0.8, 1.6));
+              final zoom = UiZoom.auto(mq.size, textScale.clamp(0.8, TextScaleLimits.app));
               UiZoom.current = zoom;
               return MediaQuery(
                 data: mq,
@@ -508,7 +511,7 @@ Future<void> _shot(
                   zoom: zoom,
                   child: MediaQuery(
                       data: UiZoom.scaleData(mq, zoom).copyWith(
-                          textScaler: TextScaler.linear(textScale).clamp(maxScaleFactor: 1.6)),
+                          textScaler: TextScaler.linear(textScale).clamp(maxScaleFactor: TextScaleLimits.app)),
                       child: child!),
                 ),
               );
@@ -755,6 +758,31 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final db = (await tester.runAsync(_db))!;
       await _shot(tester, 'compose_$t', const ComposeScreen(accountId: 'a1'), theme: _themes[t]!(), db: db, prefs: prefs);
+      await tester.runAsync(db.close);
+    });
+    testWidgets('диктовка — $t', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(_db))!;
+      Dictation.debugSupported = true;
+      const channel = MethodChannel('ogneliss/speech');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      Object? id;
+      messenger.setMockMethodCallHandler(channel, (c) async {
+        if (c.method == 'start') id = (c.arguments as Map)['id'];
+        return c.method == 'support' ? {'available': true, 'onDevice': true} : null;
+      });
+      await _shot(tester, 'dictation_$t', const ComposeScreen(accountId: 'a1'), theme: _themes[t]!(), db: db, prefs: prefs,
+          before: (tester) async {
+        await tester.tap(find.byIcon(AppIcons.mic));
+        await tester.pump(const Duration(milliseconds: 300));
+        Future<void> say(String method, String text) => messenger.handlePlatformMessage(channel.name,
+            channel.codec.encodeMethodCall(MethodCall(method, {'id': id, 'text': text})), (_) {});
+        await say('phrase', 'смету посмотрел точка замечаний нет точка');
+        if (t == 'dark') await say('partial', 'можно отправлять клиенту');
+      });
+      Dictation.debugSupported = null;
+      messenger.setMockMethodCallHandler(channel, null);
       await tester.runAsync(db.close);
     });
     testWidgets('ответ — $t', (tester) async {
@@ -1277,6 +1305,35 @@ void main() {
     }
   }
 
+  // Крупный системный шрифт (27.12.2026, доступность): 200 % на телефоне.
+  // Запуск: flutter test tool/shots --plain-name "крупный шрифт" --update-goldens
+  for (final (name, screen) in <(String, Widget)>[
+    ('inbox', const MailListScreen()),
+    ('letter', const MailDetailScreen(emailId: 'e1', accountId: 'a1')),
+    ('compose', const ComposeScreen(accountId: 'a1')),
+    ('calendar', const CalendarScreen()),
+    ('tasks', const TasksScreen()),
+    ('contacts', const ContactsScreen()),
+    ('notes', const NotesScreen()),
+    ('settings', const SettingsScreen()),
+    ('myday', const MyDayScreen()),
+    ('assignments', const AssignmentsScreen()),
+  ]) {
+    testWidgets('крупный шрифт — $name', (tester) async {
+      SharedPreferences.setMockInitialValues({'reading_pane_asked_v1': true});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(_db))!;
+      await tester.runAsync(() async {
+        await _letter(db);
+        await _inbox(db);
+        await _demoPim(db);
+      });
+      await _shot(tester, 'big_$name', screen,
+          theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs, size: const Size(393, 852), textScale: 2.0);
+      await tester.runAsync(db.close);
+    });
+  }
+
   // Презентации 2.6.8 (просьба владельца 22.11.2026: «со скриншотами
   // мобильного интерфейса»): календарь, задачи, контакты и заметки телефона —
   // с демонстрационными данными (в «обзоре» выше эти разделы пустые).
@@ -1554,6 +1611,18 @@ void main() {
               }),
               createdAt: DateTime.now().subtract(const Duration(minutes: 12)),
               errorMessage: const Value('Сервер не принял письмо: ящик получателя переполнен'),
+            ));
+        await db.into(db.syncQueue).insert(SyncQueueCompanion.insert(
+              accountId: 'a1',
+              operationType: 'send_email',
+              targetId: 'scheduled_1',
+              payloadJson: jsonEncode({
+                'to': [{'email': 'a.smirnova@corp.example', 'displayName': 'Анна Смирнова'}],
+                'subject': 'Смета на ремонт',
+                'bodyHtml': '<p>Анна, добрый день! Смета во вложении, жду замечаний до пятницы.</p>',
+                'scheduledAt': DateTime.now().add(const Duration(days: 1)).toIso8601String(),
+              }),
+              createdAt: DateTime.now().add(const Duration(seconds: 1)),
             ));
       });
       await _shot(tester, 'v268_outbox_$name', const MailListScreen(),

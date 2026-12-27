@@ -290,7 +290,7 @@ extension _MyDayTimeline on _MyDayScreenState {
           final body = column
               ? ListView(padding: const EdgeInsets.symmetric(horizontal: Space.m), children: cards)
               : SizedBox(
-                  height: tray.isEmpty ? 0 : 56,
+                  height: tray.isEmpty ? 0 : context.textExtent(36, fixed: 20),
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: Space.m),

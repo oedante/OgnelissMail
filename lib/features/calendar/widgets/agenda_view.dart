@@ -14,6 +14,7 @@ import '../../../l10n/app_localizations.dart';
 import '../calendar_data.dart';
 import 'event_tile.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
+import '../../../widgets/common/text_scale_cap.dart';
 
 class AgendaView extends StatelessWidget {
   final DateTime from;
@@ -179,21 +180,24 @@ class AgendaView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 64,
+            width: context.textExtent(64, max: TextScaleLimits.compact),
             child: InkWell(
               onTap: onEmptyDayTap == null ? null : () => onEmptyDayTap!(day),
-              child: Column(
+              // Дата — в кружке: растёт вместе с ним, но не вдвое, иначе
+              // «Сегодня» переносилось посреди слова, а число не входило.
+              child: TextScaleCap.compact(child: Column(
                 children: [
                   Text(
                     weekday,
+                    maxLines: 1,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: isToday ? scheme.primary : theme.hintColor,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: context.textExtent(36, max: TextScaleLimits.compact),
+                    height: context.textExtent(36, max: TextScaleLimits.compact),
                     margin: const EdgeInsets.only(top: 2),
                     alignment: Alignment.center,
                     decoration: isToday
@@ -208,7 +212,7 @@ class AgendaView extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
+              )),
             ),
           ),
           Expanded(

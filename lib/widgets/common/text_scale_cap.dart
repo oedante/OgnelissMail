@@ -12,9 +12,11 @@ import 'package:flutter/widgets.dart';
 
 /// Пределы масштаба для разных зон интерфейса.
 abstract final class TextScaleLimits {
-  /// Предел для всего приложения. Выше — вёрстка большинства экранов
-  /// разваливается; для очень слабого зрения есть системная экранная лупа.
-  static const double app = 1.6;
+  /// Предел для всего приложения — 200 %, крупнее Android и не предлагает
+  /// (iPhone с «Увеличенным текстом» — предлагает). До 27.12.2026 был 1,6:
+  /// вёрстка разваливалась; теперь экраны на 200 % проверяет
+  /// large_font_test.dart.
+  static const double app = 2.0;
 
   /// Панели вкладок и действий, заголовки AppBar.
   static const double chrome = 1.25;
@@ -63,4 +65,13 @@ extension TextScaleContext on BuildContext {
 
   /// Крупный шрифт: плотные строки стоит перестраивать в столбец.
   bool get isLargeText => textScale >= 1.3;
+
+  /// Сколько строк дать названию: обычно [usual], при очень крупном шрифте —
+  /// на одну больше, иначе от него остаётся одно слово.
+  int textLines(int usual) => textScale >= 1.5 ? usual + 1 : usual;
+
+  /// Высота или ширина места под текст: [text] растёт вместе со шрифтом (не
+  /// больше [max]), [fixed] — поля и значки — нет.
+  double textExtent(double text, {double fixed = 0, double max = TextScaleLimits.app}) =>
+      fixed + text * textScale.clamp(1.0, max);
 }

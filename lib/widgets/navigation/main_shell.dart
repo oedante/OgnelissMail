@@ -58,7 +58,7 @@ import '../../services/background/background_service.dart';
 import '../../services/background/foreground_sync_controller.dart';
 import '../../services/notifications/notification_action_handler.dart';
 import '../common/calendar_day_icon.dart';
-import '../common/error_banner.dart';
+import '../common/bottom_notices.dart';
 import '../common/keyboard_shortcuts.dart';
 import '../../services/background/background_journal.dart';
 import '../../core/logging/app_logger.dart';
@@ -342,7 +342,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
       // «Настройки» (SectionNav).
       final onMail = GoRouterState.of(context).uri.path.startsWith('/mail');
       body = Scaffold(
-        body: _withSyncOverlay(Column(
+        body: Column(
           children: [
             if (focusState.isEnabled && focusState.isCurrentlyActive)
               _buildFocusBanner(l10n, theme),
@@ -381,7 +381,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
               ),
             ),
           ],
-        )),
+        ),
       );
     } else {
       // Phone: BottomNav
@@ -392,7 +392,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
         // краям острова видно ленту (владелец: «то что за панелью видно по
         // краям»); высоту панели экран получает отступом снизу.
         extendBody: phoneRoot && ref.watch(barIslandProvider) && !_keyboard,
-        body: _withSyncOverlay(Column(
+        body: Column(
           children: [
             if (focusState.isEnabled && focusState.isCurrentlyActive)
               _buildFocusBanner(l10n, theme),
@@ -400,12 +400,12 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
             // письмо (замечание владельца 06.12.2026, см. выше).
             Expanded(child: widget.child),
           ],
-        )),
+        ),
         // Панель — только на корневых экранах разделов. Письмо и беседа
         // открываются внутри оболочки, и под их собственной панелью действий
         // вкладки стояли второй полосой (замечание 05.10.2026).
         // Плавающей кнопки на телефоне нет: «Создать» — в центре панели.
-        bottomNavigationBar: phoneRoot ? _phoneBar(context, l10n, theme, unreadCount) : null,
+        bottomNavigationBar: phoneRoot ? BottomObstacle(child: _phoneBar(context, l10n, theme, unreadCount)) : null,
       );
     }
 
@@ -777,20 +777,4 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
       ),
     ]));
   }
-
-  /// Полоска синхронизации — поверх содержимого, сразу под строкой
-  /// состояния. Раньше она стояла в колонке над экраном и рисовалась под
-  /// часами и значками (приложение занимает весь экран, edge-to-edge).
-  // Полоса синхронизации сверху убрана (05.10.2026): состояние показывает
-  // SyncStatusDot рядом с названием папки.
-  /// Ошибки синхронизации (временные, с автоскрытием и кнопкой повтора) —
-  /// плашкой поверх экрана сверху (1.10.2, замечание владельца: полоса в
-  /// разметке сдвигала письмо вниз, а уходя — поднимала обратно). Офлайн
-  /// сюда не попадает — для него пиктограмма OfflineIndicator в шапке.
-  Widget _withSyncOverlay(Widget child) => Stack(
-        children: [
-          Positioned.fill(child: child),
-          const Positioned(top: 0, left: 0, right: 0, child: ErrorBanner()),
-        ],
-      );
 }

@@ -15,10 +15,30 @@ import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/data/models/folder_model.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
-import 'package:ogneliss/features/mail/providers/mail_providers.dart' show foldersProvider, selectedFolderIdProvider;
+import 'package:ogneliss/features/mail/providers/mail_providers.dart';
 import 'package:ogneliss/features/mail/screens/outbox_screen.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ogneliss/features/compose/minimized_compose.dart' show MinimizedLetter;
+
+/// Сервера в проверке нет.
+class _NoSyncEmails extends EmailsNotifier {
+  _NoSyncEmails(Ref ref)
+      : super(
+          ref: ref,
+          db: ref.watch(databaseProvider),
+          account: ref.watch(activeAccountProvider),
+          accounts: ref.watch(accountsProvider),
+          folderId: ref.watch(selectedFolderIdProvider),
+          isUnified: ref.watch(unifiedModeProvider),
+          allAccountsMode: ref.watch(allAccountsModeProvider),
+          groupByConversation: false,
+        );
+
+  @override
+  Future<void> refresh() async {}
+}
 
 void main() {
   testWidgets('отсчёт, ошибка и «Отменить» свайпом', (tester) async {
@@ -131,6 +151,83 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
+    await tester.runAsync(db.close);
+  });
+
+  testWidgets('запланированное: плашка, «Другое время» и «Удалить» в меню, нажатие — в редактор', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    final at = DateTime.now().add(const Duration(days: 1));
+    await tester.runAsync(() => db.into(db.accounts).insert(AccountsCompanion.insert(
+        id: 'a1', type: AccountType.imap.index, email: 'me@example.com', displayName: 'Me',
+        username: 'me', createdAt: DateTime(2026))));
+    await tester.runAsync(() => db.into(db.syncQueue).insert(SyncQueueCompanion.insert(
+          accountId: 'a1',
+          operationType: 'send_email',
+          targetId: 'scheduled_1',
+          payloadJson: jsonEncode({
+            'to': [{'email': 'boss@example.com'}],
+            'subject': 'Смета',
+            'bodyHtml': '<p>Текст</p>',
+            'scheduledAt': at.toIso8601String(),
+          }),
+          createdAt: DateTime.now(),
+        )));
+    Uri? opened;
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        sharedPrefsProvider.overrideWithValue(prefs),
+        emailsProvider.overrideWith(_NoSyncEmails.new),
+      ],
+      child: MaterialApp.router(
+        theme: AppTheme.lightTheme(1.0),
+        locale: const Locale('ru'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        routerConfig: GoRouter(routes: [
+          GoRoute(path: '/', builder: (_, _) => const OutboxScreen()),
+          GoRoute(
+              path: '/compose',
+              builder: (_, s) {
+                opened = s.uri;
+                return const Scaffold(body: Text('РЕДАКТОР'));
+              }),
+        ]),
+      ),
+    ));
+    Future<void> until(bool Function() ok) async {
+      for (var i = 0; i < 40 && !ok(); i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    await until(() => find.text('Смета').evaluate().isNotEmpty);
+    expect(find.textContaining('Запланированная отправка · завтра'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('outbox_more_1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Отправить сейчас'), findsOneWidget);
+    expect(find.text('Другое время'), findsOneWidget);
+    expect(find.text('Удалить'), findsOneWidget);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Смета'));
+    await until(() => opened != null);
+    final resume = MinimizedLetter.fromJson(jsonDecode(opened!.queryParameters['resume']!))!;
+    expect(resume.draftId, opened!.queryParameters['draftId']);
+    expect(resume.sendAt!.difference(at).inSeconds, 0);
+    expect(await tester.runAsync(() => db.select(db.syncQueue).get()), isEmpty);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 6));
     await tester.runAsync(db.close);
   });
 }

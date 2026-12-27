@@ -142,6 +142,8 @@ import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
 import '../widgets/spam_learn.dart' show junkUndoText;
 import '../widgets/feed_strips.dart';
 import '../../../widgets/common/tap_area.dart';
+import '../../../core/utils/motion.dart';
+import '../../../widgets/common/bottom_notices.dart';
 
 class MailListScreen extends ConsumerStatefulWidget {
   const MailListScreen({super.key});
@@ -556,7 +558,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     final off = _scrollController.offset;
     // Далеко внизу — сразу почти к началу, затем короткая анимация.
     if (off > 4000) _scrollController.jumpTo(600);
-    _scrollController.animateTo(0, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+    Motion.scrollTo(context, _scrollController, 0);
   }
 
   @override
@@ -1091,7 +1093,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       // В режиме выбора действия показываем внизу — до них можно дотянуться
       // одной рукой. В обычном режиме панели нет: место занимает список.
       bottomNavigationBar: inSelection && !summary
-          ? _selectionBottomBar(l10n, theme)
+          ? BottomObstacle(child: _selectionBottomBar(l10n, theme))
           : null,
 
       body: AdaptiveLayout(
@@ -1521,10 +1523,12 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
               left: 0,
               right: 0,
               bottom: Space.s + MediaQuery.paddingOf(context).bottom,
-              child: const Column(mainAxisSize: MainAxisSize.min, children: [
-                PendingSendStrip(),
-                UndoStrip(),
-              ]),
+              child: const BottomObstacle(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  PendingSendStrip(),
+                  UndoStrip(),
+                ]),
+              ),
             ),
           ]));
 
@@ -1720,7 +1724,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     if (ref.read(mailFilterProvider) == MailFilter.unread) return;
     HapticFeedback.mediumImpact();
     ref.read(mailFilterProvider.notifier).state = MailFilter.unread;
-    _pinchToast(AppLocalizations.of(context).tr('pinchUnreadOn'));
+    // Дольше обычного: жест могли сделать случайно — как вернуть, надо успеть
+    // прочитать.
+    showInlineNotice(AppLocalizations.of(context).tr('pinchUnreadOn'));
   }
 
   void _pinchClear() {
@@ -1729,12 +1735,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     HapticFeedback.lightImpact();
     ref.read(mailFilterProvider.notifier).state = MailFilter.none;
     ref.read(tagFilterProvider.notifier).state = null;
-    _pinchToast(AppLocalizations.of(context).tr('pinchFilterOff'));
-  }
-
-  /// Короткая подсказка, что жест сработал (строкой вверху, 1.8.0).
-  void _pinchToast(String text) {
-    showInlineNotice(text, duration: const Duration(milliseconds: 1500));
+    quietNotice(AppLocalizations.of(context).tr('pinchFilterOff'));
   }
 
   /// Подписи включённых фильтров: «Непрочитанные», «#Проект».

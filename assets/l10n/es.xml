@@ -34,7 +34,7 @@
     <string name="permNotifications">Notificaciones</string>
     <string name="permNotificationsWhy">Avisar de correo nuevo y recordar reuniones y plazos.</string>
     <string name="permMicrophone">Micrófono</string>
-    <string name="permMicrophoneWhy">Dictar correos. El audio lo reconoce el servicio de voz de Android y no se guarda.</string>
+    <string name="permMicrophoneWhy">Para dictar mensajes por voz</string>
     <string name="permCamera">Cámara</string>
     <string name="permCameraWhy">Hacer una foto de un documento para adjuntarla.</string>
     <string name="permContacts">Contactos del dispositivo</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Sincronización y datos</string>
     <string name="sendingFromShared">Este mensaje se enviará desde el buzón compartido {mailbox}</string>
     <string name="quickReply">Respuesta rápida</string>
-    <string name="dictateReply">Dictar respuesta</string>
-    <string name="dictateReplyHint">Se abre el editor con reconocimiento de voz</string>
     <string name="writeReply">Escribir respuesta</string>
     <string name="replyAcceptedLabel">Recibido</string>
     <string name="replyAccepted">Recibido, me pongo con ello.</string>
@@ -2612,9 +2610,6 @@
     <string name="myDayDeferred">Pospuestos</string>
     <string name="myDayDeferredHelp">Pospuestos: los mensajes vuelven a la Bandeja de entrada a la hora fijada. Envío programado: el mensaje se envía solo; la cruz cancela el envío. Se muestran los cinco más próximos.</string>
     <string name="myDayDeferredReturns">vuelve {when}</string>
-    <string name="myDayDeferredSends">se envía {when}</string>
-    <string name="myDayDeferredCancel">Cancelar envío</string>
-    <string name="myDayDeferredCancelQ">¿Cancelar el envío programado?</string>
     <string name="srvRulesTitle">Reglas del servidor</string>
     <string name="srvRulesSection">Reglas de Exchange</string>
     <string name="srvRulesIntro">El servidor aplica estas reglas incluso con el dispositivo apagado</string>
@@ -2995,9 +2990,6 @@
     <string name="schedMonday">El lunes a las {time}</string>
     <string name="schedPick">Elegir fecha y hora…</string>
     <string name="schedStrip">Programados: {n} · próximo {when}</string>
-    <string name="schedTitle">Mensajes programados</string>
-    <string name="schedEmpty">No hay mensajes programados</string>
-    <string name="schedSendNow">Enviar ahora</string>
     <string name="schedChange">Cambiar hora</string>
     <string name="schedGone">El mensaje ya se está enviando o se ha enviado</string>
     <string name="pickerMonth">Vista de mes</string>
@@ -4678,4 +4670,26 @@
     <string name="a11yReplied">Respondido</string>
     <string name="a11yForwarded">Reenviado</string>
     <string name="a11yFromSystem">Activado en los ajustes del dispositivo</string>
+    <string name="dictationSpeak">Hable…</string>
+    <string name="dictationSigns">Diga los signos: {words}</string>
+    <string name="dictationLanguage">Idioma de dictado</string>
+    <string name="dictationCloudTitle">¿Enviar su voz a {service}?</string>
+    <string name="dictationCloudBody">Este teléfono no reconoce el idioma por sí mismo. Mientras dicta, el sonido va a los servidores de {service} y vuelve como texto. Ogneliss Mail no lo guarda. Puede desactivarlo en Ajustes → Correo.</string>
+    <string name="dictationDownload">Descargar idioma</string>
+    <string name="dictationNone">Este teléfono no reconoce la voz en este idioma: {lang}</string>
+    <string name="dictationNoMic">Sin acceso al micrófono. Permítalo en los ajustes del teléfono</string>
+    <string name="dictationStopped">El dictado se detuvo. Toque de nuevo el micrófono</string>
+    <string name="dictationCloudSetting">Dictado por internet</string>
+    <string name="dictationCloudSettingDesc">Para idiomas que el teléfono no reconoce: el sonido va a los servidores de {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">El micrófono se usa solo mientras dicta un mensaje.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Su voz se convierte en el texto del mensaje. Si el iPhone no reconoce el idioma por sí mismo, lo hacen los servidores de Apple. La app no guarda el sonido.</string>
+    <string name="ios_siriDictate">Dictar un correo</string>
+    <string name="ios_siriText">Texto del mensaje</string>
+    <string name="ios_siriTextAsk">¿Qué debe decir el mensaje?</string>
+    <string name="actionTimeTitle">Tiempo para deshacer una acción</string>
+    <string name="actionTimeUsual">Normal</string>
+    <string name="imageAlt">Imagen</string>
+    <string name="dictationBusiness">Estilo formal</string>
+    <string name="schedBadge">Envío programado</string>
+    <string name="schedKeep">Programar: {when}</string>
 </resources>

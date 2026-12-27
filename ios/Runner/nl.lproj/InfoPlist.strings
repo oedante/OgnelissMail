@@ -22,3 +22,8 @@
 "siriEventAsk" = "Welke afspraak en wanneer?";
 "siriReminderAsk" = "Waaraan moet ik je herinneren, en wanneer?";
 "siriSearchAsk" = "Waar moet ik naar zoeken?";
+"NSMicrophoneUsageDescription" = "De microfoon wordt alleen gebruikt terwijl je een bericht dicteert.";
+"NSSpeechRecognitionUsageDescription" = "Je spraak wordt berichttekst. Als de iPhone de taal niet zelf herkent, doen de servers van Apple dat. De app bewaart het geluid niet.";
+"siriDictate" = "E-mail dicteren";
+"siriText" = "Berichttekst";
+"siriTextAsk" = "Wat moet er in het bericht staan?";

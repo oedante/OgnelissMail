@@ -61,6 +61,8 @@ import '../../../core/theme/ui_fonts.dart' show UiFonts;
 import '../../../services/mail/compose_style_service.dart';
 import '../../../services/mail/letter_fonts.dart';
 import '../../settings/providers/settings_provider.dart' show settingsProvider;
+import '../../../widgets/common/dictation_strip.dart';
+import '../../../services/speech/dictation.dart';
 
 /// Связь строки быстрого ответа с кнопками под письмом (1.7.3): кнопки
 /// «Ответить» и «Ответить всем» узнают, набран ли текст, и отправляют его.
@@ -102,6 +104,9 @@ class QuickReplyBar extends ConsumerStatefulWidget {
 class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   final _text = TextEditingController();
 
+  /// Диктовка ответа (27.12.2026).
+  late final DictationField _dictation = DictationField.text(_text);
+
   /// Поле в фокусе — человек начал отвечать: показать подсказки Exchange.
   final _focus = FocusNode();
   bool _sending = false;
@@ -128,6 +133,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     widget.controller?._bar = this;
     _text.addListener(_onText);
     _focus.addListener(_onFocus);
+    _dictation.dictation.addListener(_onFocus);
   }
 
   void _onFocus() {
@@ -146,6 +152,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   @override
   void dispose() {
     if (widget.controller?._bar == this) widget.controller?._bar = null;
+    _dictation.dispose();
     _text.removeListener(_onText);
     _text.dispose();
     _focus.removeListener(_onFocus);
@@ -195,6 +202,9 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   /// [all] — от кнопки «Ответить всем» под письмом; null — по переключателю.
   Future<void> _send({bool? all}) async {
     final l10n = AppLocalizations.of(context);
+    // Последняя фраза — тоже в ответ, микрофон выключить.
+    await _dictation.dictation.stop();
+    if (!mounted) return;
     final text = _text.text.trim();
     if ((text.isEmpty && _files.isEmpty) || _sending) return;
     final e = widget.email;
@@ -300,10 +310,14 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
         AppMenuEntry(value: 'photo', label: l10n.tr('quickReplyPhoto'), icon: AppIcons.photo_library),
         AppMenuEntry(value: 'file', label: l10n.tr('attachFile'), icon: AppIcons.attach_file),
         AppMenuEntry(value: 'template', label: l10n.tr('insertTemplate'), icon: AppIcons.article),
+        // Кнопка с микрофоном — в пустом поле; продолжить диктовку — здесь.
+        if (Dictation.supported && _hasContent)
+          AppMenuEntry(value: 'dictate', label: l10n.tr('dictate'), icon: AppIcons.mic),
       ],
     );
     if (!mounted || what == null) return;
     if (what == 'template') return _template();
+    if (what == 'dictate') return _dictation.toggle(context, ref);
     List<ChosenFile> picked;
     try {
       picked = await FilePick.files(type: what == 'photo' ? FileType.media : FileType.any);
@@ -385,7 +399,9 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
 
   /// Набранный текст — забрать и очистить поле.
   String _take() {
-    final text = _text.text.trim();
+    // Диктуют прямо сейчас — с последней фразой (27.12.2026).
+    final spoken = _dictation.cut(_text.text.split('\n').last);
+    final text = '${_text.text}$spoken'.trim();
     _text.clear();
     return text;
   }
@@ -463,6 +479,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
           borderRadius: Radii.cardAll,
           clipBehavior: Clip.antiAlias,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          DictationStrip(field: _dictation),
           // Фото и файлы ответа — плашками над полем.
           if (_files.isNotEmpty)
             Padding(
@@ -525,6 +542,12 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
                 ),
               ),
             ),
+            // Поле пусто — микрофон на месте «Очистить» (27.12.2026).
+            if (Dictation.supported && (!hasText || _dictation.dictation.listening))
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.xs),
+                child: DictationButton(field: _dictation, enabled: !_sending),
+              ),
             if (external && _sending)
               const Padding(padding: EdgeInsets.all(Space.m), child: spinner)
             else if (hasText)

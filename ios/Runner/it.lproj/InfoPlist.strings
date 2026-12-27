@@ -22,3 +22,8 @@
 "siriEventAsk" = "Quale riunione e quando?";
 "siriReminderAsk" = "Cosa devo ricordarti e quando?";
 "siriSearchAsk" = "Cosa devo cercare?";
+"NSMicrophoneUsageDescription" = "Il microfono viene usato solo mentre detti un messaggio.";
+"NSSpeechRecognitionUsageDescription" = "La voce diventa testo del messaggio. Se iPhone non riconosce la lingua da solo, lo fanno i server Apple. L’app non conserva il suono.";
+"siriDictate" = "Detta un’email";
+"siriText" = "Testo del messaggio";
+"siriTextAsk" = "Cosa deve dire il messaggio?";

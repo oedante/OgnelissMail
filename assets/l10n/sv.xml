@@ -34,7 +34,7 @@
     <string name="permNotifications">Aviseringar</string>
     <string name="permNotificationsWhy">Avisera om nya meddelanden och påminna om möten och tidsfrister.</string>
     <string name="permMicrophone">Mikrofon</string>
-    <string name="permMicrophoneWhy">Diktering av e-post. Ljudet tolkas av Androids taltjänst och sparas inte.</string>
+    <string name="permMicrophoneWhy">För att diktera mejl med rösten</string>
     <string name="permCamera">Kamera</string>
     <string name="permCameraWhy">Fotografera ett dokument som du vill bifoga.</string>
     <string name="permContacts">Enhetens kontakter</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Synkronisering och data</string>
     <string name="sendingFromShared">Det här meddelandet skickas från den delade postlådan {mailbox}</string>
     <string name="quickReply">Snabbsvar</string>
-    <string name="dictateReply">Diktera svar</string>
-    <string name="dictateReplyHint">Öppnar redigeraren med taligenkänning</string>
     <string name="writeReply">Skriv svar</string>
     <string name="replyAcceptedLabel">Mottaget</string>
     <string name="replyAccepted">Mottaget, jag tar hand om det.</string>
@@ -2612,9 +2610,6 @@
     <string name="myDayDeferred">Uppskjutet</string>
     <string name="myDayDeferredHelp">Uppskjutet: meddelanden kommer tillbaka till Inkorgen vid den angivna tiden. Schemalagd sändning: meddelandet skickas av sig självt; krysset avbryter sändningen. De fem närmaste visas.</string>
     <string name="myDayDeferredReturns">kommer tillbaka {when}</string>
-    <string name="myDayDeferredSends">skickas {when}</string>
-    <string name="myDayDeferredCancel">Avbryt sändning</string>
-    <string name="myDayDeferredCancelQ">Avbryta den schemalagda sändningen?</string>
     <string name="srvRulesTitle">Serverregler</string>
     <string name="srvRulesSection">Exchange-regler</string>
     <string name="srvRulesIntro">Servern kör reglerna även när enheten är avstängd</string>
@@ -2995,9 +2990,6 @@
     <string name="schedMonday">Måndag kl. {time}</string>
     <string name="schedPick">Välj datum och tid…</string>
     <string name="schedStrip">Schemalagda: {n} · nästa {when}</string>
-    <string name="schedTitle">Schemalagda meddelanden</string>
-    <string name="schedEmpty">Inga schemalagda meddelanden</string>
-    <string name="schedSendNow">Skicka nu</string>
     <string name="schedChange">Ändra tid</string>
     <string name="schedGone">Meddelandet skickas redan eller har skickats</string>
     <string name="pickerMonth">Månadsvy</string>
@@ -4678,4 +4670,26 @@
     <string name="a11yReplied">Besvarat</string>
     <string name="a11yForwarded">Vidarebefordrat</string>
     <string name="a11yFromSystem">Aktiverat i enhetens inställningar</string>
+    <string name="dictationSpeak">Tala…</string>
+    <string name="dictationSigns">Säg skiljetecknen: {words}</string>
+    <string name="dictationLanguage">Dikteringsspråk</string>
+    <string name="dictationCloudTitle">Skicka ditt tal till {service}?</string>
+    <string name="dictationCloudBody">Telefonen känner inte igen språket själv. När du dikterar skickas ljudet till {service}s servrar och kommer tillbaka som text. Ogneliss Mail sparar det inte. Stäng av i Inställningar → E-post.</string>
+    <string name="dictationDownload">Ladda ned språk</string>
+    <string name="dictationNone">Telefonen känner inte igen tal på detta språk: {lang}</string>
+    <string name="dictationNoMic">Ingen åtkomst till mikrofonen. Tillåt det i telefonens inställningar</string>
+    <string name="dictationStopped">Dikteringen stoppades. Tryck på mikrofonen igen</string>
+    <string name="dictationCloudSetting">Diktering via internet</string>
+    <string name="dictationCloudSettingDesc">För språk som telefonen inte själv känner igen: ljudet går till {service}s servrar</string>
+    <string name="ios_NSMicrophoneUsageDescription">Mikrofonen används bara medan du dikterar ett mejl.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Ditt tal blir mejltext. Om iPhone inte själv känner igen språket gör Apples servrar det. Appen sparar inte ljudet.</string>
+    <string name="ios_siriDictate">Diktera mejl</string>
+    <string name="ios_siriText">Mejltext</string>
+    <string name="ios_siriTextAsk">Vad ska det stå i mejlet?</string>
+    <string name="actionTimeTitle">Tid att ångra en åtgärd</string>
+    <string name="actionTimeUsual">Normal</string>
+    <string name="imageAlt">Bild</string>
+    <string name="dictationBusiness">Affärsstil</string>
+    <string name="schedBadge">Schemalagd sändning</string>
+    <string name="schedKeep">Schemalägg: {when}</string>
 </resources>

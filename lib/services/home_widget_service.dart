@@ -186,7 +186,7 @@ class HomeWidgetService {
       // виджет показывает колонки.
       const board = true;
       final json = jsonEncode(await _build(db, ids, l10n, showControl, now, private,
-          board: board, colors: colors, weather: weatherLine(prefs, now)));
+          board: board, colors: colors, weather: weatherLine(prefs, now), weatherCards: weatherCards(prefs, now)));
       // Что показывает виджет «Почта» (08.11.2026, план п. 8.1): все
       // входящие, VIP, с флажком, «На контроле» или один ящик.
       final mailFilter = prefs.getString(mailFilterKey) ?? 'all';
@@ -268,7 +268,7 @@ class HomeWidgetService {
 
   static Future<Map<String, Object?>> _build(
       AppDatabase db, List<String> ids, AppLocalizations l10n, bool showControl, DateTime now, bool private,
-      {bool board = false, Map<String, int> colors = const {}, String? weather}) async {
+      {bool board = false, Map<String, int> colors = const {}, String? weather, List<Map<String, Object>> weatherCards = const []}) async {
     final lang = l10n.locale.languageCode;
     String date;
     try {
@@ -464,6 +464,7 @@ class HomeWidgetService {
       },
       // Погода (21.11.2026) — из прогноза «Моего дня», без сети.
       'weather': ?weather,
+      if (weatherCards.isNotEmpty) 'wx': weatherCards,
       'updated': now.millisecondsSinceEpoch,
     };
   }
@@ -495,29 +496,87 @@ class HomeWidgetService {
   }
 
   static String? _weatherOne(SharedPreferences prefs, DateTime now, String cacheKey, String city) {
+    final w = _weatherNow(prefs, now, cacheKey);
+    if (w == null) return null;
+    final icon = _weatherSign(w.kind, w.night);
+    return '${icon.isEmpty ? '' : '$icon '}${_degrees(w.temp)}${city.isEmpty ? '' : ' $city'}';
+  }
+
+  /// Города с погодой карточками над календарём (27.12.2026, просьба
+  /// владельца): название, градусы, рисунок фоном и часовой пояс — время города
+  /// виджет показывает сам. Пусто — погоды нет, как у [weatherLine].
+  static List<Map<String, Object>> weatherCards(SharedPreferences prefs, DateTime now) {
+    try {
+      if (prefs.getBool('weather_on') != true || ManagedPolicy.current.blockWeather) return const [];
+      final r = WeatherSettingsNotifier.readPlaces(prefs);
+      final s = WeatherSettings(enabled: true, places: r.places, widgetKeys: r.widgets);
+      return [
+        for (final p in s.widgetPlaces)
+          if (_weatherNow(prefs, now, WeatherSettingsNotifier.cacheKeyFor(s, p)) case final w?)
+            {
+              'n': p.name,
+              't': _degrees(w.temp),
+              'e': _weatherSign(w.kind, w.night),
+              'sky': weatherSky(w.kind, night: w.night, temp: w.temp),
+              'z': ?p.tz,
+            },
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static ({WeatherKind? kind, bool night, double temp})? _weatherNow(
+      SharedPreferences prefs, DateTime now, String cacheKey) {
     final cached = WeatherCache.read(prefs, key: cacheKey);
     if (cached == null) return null;
     final fetched = cached.fetched;
     if (fetched != null && now.difference(fetched) > widgetMaxAge) return null;
     final f = WeatherApi.parseMet(cached.body, now: now);
-    if (f == null) return null;
-    final t = f.now.temp.round();
-    final icon = switch (f.now.kind) {
-      WeatherKind.clear => f.now.night ? '🌙' : '☀',
-      WeatherKind.fair => f.now.night ? '🌙' : '🌤',
-      WeatherKind.partlyCloudy => '⛅',
-      WeatherKind.cloudy => '☁',
-      WeatherKind.fog => '🌫',
-      WeatherKind.lightRain => '🌦',
-      WeatherKind.rain || WeatherKind.heavyRain => '🌧',
-      WeatherKind.sleet => '🌨',
-      WeatherKind.snow => '❄',
-      WeatherKind.thunder => '⛈',
-      null => '',
-    };
-    return '${icon.isEmpty ? '' : '$icon '}${t < 0 ? '−${-t}' : '$t'}°${city.isEmpty ? '' : ' $city'}';
+    return f == null ? null : (kind: f.now.kind, night: f.now.night, temp: f.now.temp);
   }
 
+  static String _degrees(double temp) {
+    final t = temp.round();
+    return '${t < 0 ? '−${-t}' : '$t'}°';
+  }
+
+  /// Знак погоды в тексте; виджет показывает вместо него свой значок
+  /// (HomeWidgets.kt, OgnelissWidgets.swift).
+  static String _weatherSign(WeatherKind? kind, bool night) => switch (kind) {
+        WeatherKind.clear => night ? '🌙' : '☀',
+        WeatherKind.fair => night ? '🌙' : '🌤',
+        WeatherKind.partlyCloudy => '⛅',
+        WeatherKind.cloudy => '☁',
+        WeatherKind.fog => '🌫',
+        WeatherKind.lightRain => '🌦',
+        WeatherKind.rain || WeatherKind.heavyRain => '🌧',
+        WeatherKind.sleet => '🌨',
+        WeatherKind.snow => '❄',
+        WeatherKind.thunder => '⛈',
+        null => '',
+      };
+
+  /// Рисунок фоном карточки — widget_sky_<имя> (tool/dev/weather_art/widget.py),
+  /// по тем же правилам, что карточка «Сейчас» (weatherLayers).
+  @visibleForTesting
+  static String weatherSky(WeatherKind? kind, {required bool night, required double temp}) {
+    final disc = night ? '_night' : (temp <= -5 ? '_cold' : '');
+    return switch (kind) {
+      WeatherKind.clear => 'clear$disc',
+      WeatherKind.fair => 'fair$disc',
+      WeatherKind.partlyCloudy => 'partly$disc',
+      WeatherKind.cloudy => night ? 'cloudy_night' : 'cloudy',
+      WeatherKind.fog => 'fog',
+      WeatherKind.lightRain => 'drizzle',
+      WeatherKind.rain => 'rain',
+      WeatherKind.heavyRain => 'heavy_rain',
+      WeatherKind.sleet => 'sleet',
+      WeatherKind.snow => 'snow',
+      WeatherKind.thunder => 'thunder',
+      null => '',
+    };
+  }
 
   /// Виджет «Почта»: непрочитанные во «Входящих» по ящикам и четыре
   /// последних непрочитанных письма (нажатие — письмо).

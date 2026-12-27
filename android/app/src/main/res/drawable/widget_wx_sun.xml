@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Погода в шапке виджета: ясно, 27.12.2026. Облако — Material cloud. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp" android:height="16dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@color/widget_sun" android:pathData="M12,7a5,5 0 1,0 0,10a5,5 0 1,0 0,-10z" />
+    <path android:strokeColor="@color/widget_sun" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M12,2v2M12,20v2M2,12h2M20,12h2M4.9,4.9l1.5,1.5M17.6,17.6l1.5,1.5M4.9,19.1l1.5,-1.5M17.6,6.4l1.5,-1.5" />
+</vector>

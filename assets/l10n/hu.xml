@@ -34,7 +34,7 @@
     <string name="permNotifications">Értesítések</string>
     <string name="permNotificationsWhy">Értesítés új levelekről, emlékeztetés az értekezletekre és a határidőkre.</string>
     <string name="permMicrophone">Mikrofon</string>
-    <string name="permMicrophoneWhy">Levelek diktálása. A hangot az Android beszédfelismerő szolgáltatása ismeri fel, és nem kerül tárolásra.</string>
+    <string name="permMicrophoneWhy">Levelek diktálásához</string>
     <string name="permCamera">Kamera</string>
     <string name="permCameraWhy">Dokumentum lefényképezése csatoláshoz.</string>
     <string name="permContacts">Az eszköz névjegyei</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Szinkronizálás és adatok</string>
     <string name="sendingFromShared">Ez az üzenet a(z) {mailbox} megosztott postafiókból lesz elküldve</string>
     <string name="quickReply">Gyors válasz</string>
-    <string name="dictateReply">Válasz diktálása</string>
-    <string name="dictateReplyHint">Megnyitja a szerkesztőt beszédfelismeréssel</string>
     <string name="writeReply">Válasz írása</string>
     <string name="replyAcceptedLabel">Tudomásul véve</string>
     <string name="replyAccepted">Tudomásul vettem, intézem.</string>
@@ -2606,9 +2604,6 @@
     <string name="myDayDeferred">Elhalasztott</string>
     <string name="myDayDeferredHelp">Elhalasztott: az üzenetek a megadott időpontban visszakerülnek a Beérkezett üzenetek közé. Ütemezett küldés: az üzenet magától elmegy; a kereszt megszakítja a küldést. A legközelebbi öt jelenik meg.</string>
     <string name="myDayDeferredReturns">visszatér: {when}</string>
-    <string name="myDayDeferredSends">küldés: {when}</string>
-    <string name="myDayDeferredCancel">Küldés megszakítása</string>
-    <string name="myDayDeferredCancelQ">Megszakítja az ütemezett küldést?</string>
     <string name="srvRulesTitle">Szerverszabályok</string>
     <string name="srvRulesSection">Exchange-szabályok</string>
     <string name="srvRulesIntro">A szabályokat a kiszolgáló hajtja végre, kikapcsolt eszköznél is</string>
@@ -2989,9 +2984,6 @@
     <string name="schedMonday">Hétfőn {time}</string>
     <string name="schedPick">Dátum és időpont kiválasztása…</string>
     <string name="schedStrip">Ütemezve: {n} · következő: {when}</string>
-    <string name="schedTitle">Ütemezett üzenetek</string>
-    <string name="schedEmpty">Nincs ütemezett üzenet</string>
-    <string name="schedSendNow">Küldés most</string>
     <string name="schedChange">Időpont módosítása</string>
     <string name="schedGone">Az üzenet küldése már folyamatban van, vagy már elküldték</string>
     <string name="pickerMonth">Hónapnézet</string>
@@ -4672,4 +4664,26 @@
     <string name="a11yReplied">Megválaszolva</string>
     <string name="a11yForwarded">Továbbítva</string>
     <string name="a11yFromSystem">Bekapcsolva az eszköz beállításaiban</string>
+    <string name="dictationSpeak">Beszéljen…</string>
+    <string name="dictationSigns">Mondja ki az írásjeleket: {words}</string>
+    <string name="dictationLanguage">Diktálás nyelve</string>
+    <string name="dictationCloudTitle">Elküldi a beszédet a {service} részére?</string>
+    <string name="dictationCloudBody">A telefon ezt a nyelvet magától nem ismeri fel. Diktálás közben a hang a {service} szervereire kerül, és szövegként tér vissza. Az Ogneliss Mail nem tárolja. Kikapcsolás: Beállítások → Levelek.</string>
+    <string name="dictationDownload">Nyelv letöltése</string>
+    <string name="dictationNone">A telefon nem ismeri fel a beszédet ezen a nyelven: {lang}</string>
+    <string name="dictationNoMic">Nincs hozzáférés a mikrofonhoz. Engedélyezze a telefon beállításaiban</string>
+    <string name="dictationStopped">A diktálás leállt. Koppintson újra a mikrofonra</string>
+    <string name="dictationCloudSetting">Diktálás interneten át</string>
+    <string name="dictationCloudSettingDesc">A telefon által fel nem ismert nyelvekhez: a hang a {service} szervereire kerül</string>
+    <string name="ios_NSMicrophoneUsageDescription">A mikrofont az alkalmazás csak levél diktálása közben használja.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">A beszédből levélszöveg lesz. Ha az iPhone nem ismeri fel a nyelvet, az Apple szerverei végzik el. Az alkalmazás nem tárolja a hangot.</string>
+    <string name="ios_siriDictate">Levél diktálása</string>
+    <string name="ios_siriText">A levél szövege</string>
+    <string name="ios_siriTextAsk">Mi legyen a levélben?</string>
+    <string name="actionTimeTitle">Idő a művelet visszavonására</string>
+    <string name="actionTimeUsual">Szokásos</string>
+    <string name="imageAlt">Kép</string>
+    <string name="dictationBusiness">Hivatalos stílus</string>
+    <string name="schedBadge">Ütemezett küldés</string>
+    <string name="schedKeep">Ütemezés: {when}</string>
 </resources>

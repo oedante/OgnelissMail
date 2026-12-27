@@ -58,65 +58,69 @@ class _LicenseAgreementScreenState extends ConsumerState<LicenseAgreementScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: Space.m),
-                const AppLogo(size: 64),
-                const SizedBox(height: Space.l),
-                Text(
-                  l10n.tr('welcomeTo').replaceAll('{app}', AppConstants.appName),
-                  style: theme.textTheme.headlineSmall,
-                ),
-                const SizedBox(height: Space.s),
-                Text(l10n.tr('welcomeOneLine'), style: theme.textTheme.bodyLarge),
-                const SizedBox(height: Space.m),
-                Text(
-                  l10n.tr('licenseIntro'),
-                  style: theme.textTheme.bodyMedium,
-                ),
-                const SizedBox(height: Space.l),
+                // Прокручивается всё, кроме согласия и кнопки: с крупным шрифтом
+                // вступление занимало больше экрана.
                 Expanded(
                   child: SingleChildScrollView(
-                    child: Container(
-                      padding: const EdgeInsets.all(Space.l),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      const SizedBox(height: Space.m),
+                      const AppLogo(size: 64),
+                      const SizedBox(height: Space.l),
+                      Text(
+                        l10n.tr('welcomeTo').replaceAll('{app}', AppConstants.appName),
+                        style: theme.textTheme.headlineSmall,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.tr('inBrief'),
-                            style: theme.textTheme.titleSmall,
-                          ),
-                          const SizedBox(height: Space.s),
-                          Text(
-                            l10n.tr('licenseBrief'),
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                          const SizedBox(height: Space.m),
-                          Wrap(
-                            spacing: 12,
-                            children: [
-                              TextButton.icon(
-                                icon: const Icon(AppIcons.description, size: 18),
-                                label: Text(l10n.tr('termsOfUse')),
-                                onPressed: () => _open(AppConstants.termsUrl),
-                              ),
-                              TextButton.icon(
-                                icon: const Icon(AppIcons.privacy_tip, size: 18),
-                                label: Text(l10n.tr('privacyPolicy')),
-                                onPressed: () => _open(AppConstants.privacyUrl),
-                              ),
-                              TextButton.icon(
-                                icon: const Icon(AppIcons.workspace_premium, size: 18),
-                                label: Text(l10n.tr('appLicense')),
-                                onPressed: () => _open(AppConstants.eulaUrl),
-                              ),
-                            ],
-                          ),
-                        ],
+                      const SizedBox(height: Space.s),
+                      Text(l10n.tr('welcomeOneLine'), style: theme.textTheme.bodyLarge),
+                      const SizedBox(height: Space.m),
+                      Text(
+                        l10n.tr('licenseIntro'),
+                        style: theme.textTheme.bodyMedium,
                       ),
-                    ),
+                      const SizedBox(height: Space.l),
+                      Container(
+                        padding: const EdgeInsets.all(Space.l),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.tr('inBrief'),
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: Space.s),
+                            Text(
+                              l10n.tr('licenseBrief'),
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: Space.m),
+                            Wrap(
+                              spacing: 12,
+                              children: [
+                                TextButton.icon(
+                                  icon: const Icon(AppIcons.description, size: 18),
+                                  label: Text(l10n.tr('termsOfUse')),
+                                  onPressed: () => _open(AppConstants.termsUrl),
+                                ),
+                                TextButton.icon(
+                                  icon: const Icon(AppIcons.privacy_tip, size: 18),
+                                  label: Text(l10n.tr('privacyPolicy')),
+                                  onPressed: () => _open(AppConstants.privacyUrl),
+                                ),
+                                TextButton.icon(
+                                  icon: const Icon(AppIcons.workspace_premium, size: 18),
+                                  label: Text(l10n.tr('appLicense')),
+                                  onPressed: () => _open(AppConstants.eulaUrl),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ]),
                   ),
                 ),
                 const SizedBox(height: Space.s),

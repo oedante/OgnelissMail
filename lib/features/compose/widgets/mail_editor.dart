@@ -48,6 +48,7 @@ import '../../../services/background/work_scheduler.dart';
 import '../../../widgets/common/ui_zoom.dart';
 import '../../../core/theme/ui_font_loader.dart' show OwnFont, UiFontLoader;
 import '../../../services/mail/letter_fonts.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Где редактор работает. Остальные платформы — простое текстовое поле.
 ///
@@ -68,11 +69,29 @@ void registerMailEditorLicense() {
   });
 }
 
-/// Выбрать картинку для вставки в письмо: data URI или null. Тип — по
+/// Картинка для вставки в текст: data URI и имя файла — для описания, которое
+/// прочтёт экранный диктор адресата.
+typedef InlineImage = ({String uri, String name});
+
+/// Описание картинки по имени файла: «Смета_корпус-2.png» → «Смета корпус-2».
+/// Имя от камеры или снимка экрана («IMG_2041», «1000012») ничего не говорит —
+/// null, вместо него слово «Изображение».
+String? imageAltFromName(String name) {
+  final base = name.replaceFirst(RegExp(r'\.[A-Za-z0-9]{2,5}$'), '').replaceAll('_', ' ').trim();
+  if (!RegExp(r'\p{L}{3}', unicode: true).hasMatch(base)) return null;
+  if (RegExp(r'^(img|image|dsc|pxl|photo|screenshot|scaled|picture|signal|telegram|whatsapp|фото|снимок|изображение)',
+          caseSensitive: false, unicode: true)
+      .hasMatch(base)) {
+    return null;
+  }
+  return base;
+}
+
+/// Выбрать картинку для вставки в письмо; null — не выбрана. Тип — по
 /// сигнатуре файла (не по расширению); SVG не принимается (может содержать
 /// скрипт); не больше 3 МБ — письмо с крупной встроенной картинкой не
 /// пропустят многие серверы.
-Future<String?> pickInlineImageDataUri() async {
+Future<InlineImage?> pickInlineImage() async {
   try {
     final f = await FilePick.file(type: FileType.image);
     // Размер — до чтения: картинку больше 3 МБ не читаем вовсе.
@@ -81,7 +100,7 @@ Future<String?> pickInlineImageDataUri() async {
     if (bytes.isEmpty || bytes.length > 3 * 1024 * 1024) return null;
     final mime = imageMimeBySignature(bytes);
     if (mime == null) return null;
-    return 'data:$mime;base64,${base64.encode(bytes)}';
+    return (uri: 'data:$mime;base64,${base64.encode(bytes)}', name: f.name);
   } catch (_) {
     return null;
   }
@@ -159,6 +178,20 @@ class MailEditorController {
 
   /// Вставить в позицию курсора.
   Future<void> insertHtml(String html) => _run('OgnEditor.insert(${_js(html)})');
+
+  /// Диктовка (27.12.2026): текст перед курсором в его строке.
+  Future<String> dictateBefore() async {
+    if (!_ready || _web == null) return '';
+    try {
+      return '${await _web!.evaluateJavascript(source: 'OgnEditor.dictateBefore()') ?? ''}';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// Вставить продиктованный текст на место курсора, не открывая клавиатуру;
+  /// `\n` — новая строка.
+  Future<void> dictate(String text) => _run('OgnEditor.dictate(${_js(text)})');
 
   /// @-упоминание вместо «@запроса» перед курсором (2.7.5).
   Future<void> insertMention(String name, String email) =>
@@ -415,7 +448,7 @@ class MailEditor extends StatefulWidget {
   final VoidCallback? onFailed;
 
   /// Кнопка «Картинка»: вернуть data URI выбранной картинки или null.
-  final Future<String?> Function()? onPickImage;
+  final Future<InlineImage?> Function()? onPickImage;
 
   /// Курсор в тексте письма (нажатие в редактор).
   final VoidCallback? onFocus;
@@ -786,9 +819,12 @@ class _MailEditorState extends State<MailEditor> {
           callback: (_) async {
             final pick = widget.onPickImage;
             if (pick == null) return null;
-            final uri = await pick();
-            if (uri != null && uri.startsWith('data:image/')) {
-              await widget.controller.insertHtml('<img src="${_attr(uri)}" alt="">');
+            // Слово — до выбора файла: пока он открыт, экран могли закрыть.
+            final word = AppLocalizations.of(context).tr('imageAlt');
+            final image = await pick();
+            if (image != null && image.uri.startsWith('data:image/')) {
+              final alt = imageAltFromName(image.name) ?? word;
+              await widget.controller.insertHtml('<img src="${_attr(image.uri)}" alt="${_attr(alt)}">');
             }
             return null;
           },

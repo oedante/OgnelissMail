@@ -631,7 +631,6 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
                 for (final tag in _tags)
                   InputChip(
                     label: Text(tag),
-                    visualDensity: VisualDensity.compact,
                     onDeleted: () => setState(() => _tags.remove(tag)),
                   ),
                 SizedBox(
@@ -799,7 +798,6 @@ class _Field extends StatelessWidget {
                 if (onClear != null)
                   IconButton(
                     tooltip: AppLocalizations.of(context).tr('clear'),
-                    visualDensity: VisualDensity.compact,
                     icon: const Icon(AppIcons.close, size: 18),
                     onPressed: onClear,
                   ),
@@ -817,7 +815,6 @@ class _Field extends StatelessWidget {
                 for (final c in chips!)
                   ActionChip(
                     label: Text(c.label),
-                    visualDensity: VisualDensity.compact,
                     onPressed: c.onTap,
                   ),
               ],

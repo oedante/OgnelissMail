@@ -224,6 +224,7 @@ private let tabsH: CGFloat = 28
 private let joinH: CGFloat = 30
 private let addBarH: CGFloat = 30
 private let stripH: CGFloat = 50
+private let weatherH: CGFloat = 44
 
 /// Сумма высот — отдельной функцией: длинные выражения с «?:» компилятор
 /// Swift разбирает долго.
@@ -255,6 +256,74 @@ private struct RoundLink: View {
   }
 }
 
+/// Погода в подписи: вместо эмодзи — системные значки, как на Android свои
+/// (27.12.2026: эмодзи «туман» — картинка с белым фоном).
+private let weatherSymbols: [Character: String] = [
+  "☀": "sun.max.fill", "🌙": "moon.fill", "🌤": "cloud.sun.fill", "⛅": "cloud.sun.fill", "☁": "cloud.fill",
+  "🌫": "cloud.fog.fill", "🌦": "cloud.sun.rain.fill", "🌧": "cloud.rain.fill", "🌨": "cloud.sleet.fill",
+  "❄": "snowflake", "⛈": "cloud.bolt.rain.fill",
+]
+
+private func withWeatherSymbols(_ s: String) -> Text {
+  var out = Text("")
+  var plain = ""
+  for ch in s {
+    if let name = weatherSymbols[ch] {
+      out = out + Text(plain) + Text(Image(systemName: name))
+      plain = ""
+    } else {
+      plain.append(ch)
+    }
+  }
+  return out + Text(plain)
+}
+
+/// Город с погодой над календарём (27.12.2026, просьба владельца): название,
+/// градусы, фоном — погода. Вместо часов города — разница с телефоном, как в
+/// «Моём дне»: между обновлениями виджет iPhone неподвижен, и время отставало
+/// бы.
+private struct WeatherCard: View {
+  let w: [String: Any]
+  let now: Date
+
+  var body: some View {
+    let shift = zoneShift(w.str("z"), now)
+    VStack(alignment: .leading, spacing: 1) {
+      if !w.str("n").isEmpty {
+        Text(w.str("n")).font(.system(size: 12)).foregroundColor(cSub).lineLimit(1)
+      }
+      HStack(alignment: .firstTextBaseline, spacing: 6) {
+        Text(w.str("t")).font(.system(size: 16, weight: .bold)).foregroundColor(cText)
+        if !shift.isEmpty { Text(shift).font(.system(size: 12)).foregroundColor(cSub) }
+      }
+      .lineLimit(1)
+    }
+    .padding(.horizontal, 12)
+    .frame(maxWidth: .infinity, minHeight: weatherH, maxHeight: weatherH, alignment: .leading)
+    .background(sky)
+  }
+
+  private var sky: some View {
+    ZStack(alignment: .trailing) {
+      RoundedRectangle(cornerRadius: 12).fill(cCard)
+      if let sign = w.str("e").first, let name = weatherSymbols[sign] {
+        Image(systemName: name).font(.system(size: 30))
+          .foregroundColor("☀🌙🌤⛅".contains(sign) ? Color.orange : cAccent)
+          .opacity(0.45)
+          .padding(.trailing, 12)
+      }
+    }
+  }
+}
+
+/// Разница часов пояса [id] с телефоном: «+2:00»; тот же час — пусто.
+private func zoneShift(_ id: String, _ now: Date) -> String {
+  guard !id.isEmpty, let zone = TimeZone(identifier: id) else { return "" }
+  let min = (zone.secondsFromGMT(for: now) - TimeZone.current.secondsFromGMT(for: now)) / 60
+  if min == 0 { return "" }
+  return String(format: "%@%d:%02d", min > 0 ? "+" : "−", abs(min) / 60, abs(min) % 60)
+}
+
 private struct HeaderText: View {
   let title: String
   var badge = ""
@@ -267,7 +336,7 @@ private struct HeaderText: View {
         if !badge.isEmpty { Badge(text: badge) }
       }
       if !sub.isEmpty {
-        Text(sub).font(.system(size: 12, weight: subWarn ? .semibold : .regular))
+        withWeatherSymbols(sub).font(.system(size: 12, weight: subWarn ? .semibold : .regular))
           .foregroundColor(subWarn ? cWarn : cSub).lineLimit(1)
       }
     }
@@ -1825,11 +1894,17 @@ private struct CalendarNavView: View {
     let createDay = mode == 0 ? anchor : (mode == 2 ? sel : today)
     let fixed: CGFloat = sum(headerH, gapH, tabsH, gapH, line.isEmpty ? 0 : footerH + gapH,
                              join == nil ? 0 : joinH + gapH, addBar ? addBarH + gapH : 0)
-    let rest: CGFloat = size.height - fixed
     let tf = timeFmt(lang)
     // Месяц: сетка 26 pt на неделю и под ней встречи выбранного дня, если
     // входит заголовок и строка; иначе — сетка на всю высоту.
     let gridH = monthGridHeight(anchor, cellH: 26)
+    // Города с погодой — карточками сверху, если ниже остаётся место; иначе —
+    // строкой под периодом.
+    let wx = myDay.items("wx")
+    let above: CGFloat = mode == 2 ? gridH + gapH : (mode == 1 ? stripH + gapH : m.row)
+    let need: CGFloat = sum(above, cardPad * 2, 2, m.head, m.row)
+    let wxShown = !wx.isEmpty && size.height - fixed - weatherH - gapH >= need
+    let rest: CGFloat = size.height - fixed - (wxShown ? weatherH + gapH : 0)
     let listAvail: CGFloat = rest - sum(gridH, gapH, cardPad * 2, 2)
     let monthList = listAvail >= m.head + m.row
     let weeks: CGFloat = max(1, (gridH - 16) / 26)
@@ -1837,8 +1912,13 @@ private struct CalendarNavView: View {
     let cols = largeColumns(mode: mode, j: j, lang: lang, evs: evs, anchor: anchor, sel: sel, weekStart: weekStart,
                             today: today, now: now, tf: tf, m: m, rest: rest, listAvail: listAvail, myDay: entry.myDay)
     VStack(alignment: .leading, spacing: gapH) {
+      if wxShown {
+        HStack(spacing: gapH) {
+          ForEach(0..<min(wx.count, 2), id: \.self) { i in WeatherCard(w: wx[i], now: now) }
+        }
+      }
       CalHeader(title: periodTitle(mode: mode, anchor: anchor, weekStart: weekStart, now: now, j: j, lang: lang),
-                sub: myDay.str("weather"), arrows: mode != 3, prev: "prev", next: "next", home: "today",
+                sub: wxShown ? "" : myDay.str("weather"), arrows: mode != 3, prev: "prev", next: "next", home: "today",
                 plus: addBar ? "" : "event?day=\(msText(createDay))", plusLabel: j.str("add"),
                 away: away, todayLabel: j.str("today"))
       CalTabs(mode: mode, labels: tabLabels(j))

@@ -867,7 +867,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                   Row(children: [
                     Icon(AppIcons.palette, color: muted),
                     const SizedBox(width: Space.l),
-                    Text(l10n.tr('eventCategory'), style: theme.textTheme.bodyLarge),
+                    Expanded(child: Text(l10n.tr('eventCategory'), style: theme.textTheme.bodyLarge)),
                   ]),
                   const SizedBox(height: Space.s),
                   Padding(

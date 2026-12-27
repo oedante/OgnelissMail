@@ -120,11 +120,40 @@ class AppColors {
         : const Color(0xFFC3CBD6);
   }
 
-  /// Фон ленты писем и беседы (1.6.25, замечание владельца «интерфейс стал
+  /// Фон ленты писем (1.6.25, замечание владельца «интерфейс стал
   /// очень серым, беседы сливаются»): светлая тема — белый, строки разделены
   /// тонкой линией; тёмная — на ступень светлее фона экрана. С оттенком из
   /// «Оформления» (1.9.x) — чуть цвета акцента поверх.
   static Color listFill(BuildContext c) => AppearanceLook.of(c).listFill ?? Theme.of(c).colorScheme.surface;
+
+  /// Беседа (замечание владельца 27.12.2026: «фон ленты сливается с
+  /// сообщениями» — оттенок из «Оформления» сближал фон с карточками до
+  /// 1 %). Как в мессенджерах: чужое письмо светлее фона, своё — с цветом
+  /// акцента и темнее; в тёмной теме оба светлее фона. Все цвета считаются от
+  /// фона, поэтому не сливаются ни при каком оттенке (theme_presets_test).
+  static Color threadFill(ThemeData t) =>
+      t.extension<AppearanceLook>()?.threadFill ?? t.scaffoldBackgroundColor;
+
+  /// Карточка письма в беседе: чужого или своего ([mine]).
+  static Color threadCard(ThemeData t, {bool mine = false}) {
+    final s = t.colorScheme;
+    final bg = threadFill(t);
+    if (t.brightness == Brightness.dark) {
+      return mine
+          ? Color.alphaBlend(s.primary.withValues(alpha: 0.19), bg)
+          : Color.alphaBlend(s.onSurface.withValues(alpha: 0.07), bg);
+    }
+    return mine ? Color.alphaBlend(s.primary.withValues(alpha: 0.10), bg) : s.surfaceContainerLowest;
+  }
+
+  /// Вторичный текст беседы — на фоне, в карточках и на дате: плотнее
+  /// onSurfaceVariant, иначе на своём письме ниже AA (theme_presets_test).
+  static Color threadMuted(ThemeData t) =>
+      t.colorScheme.onSurface.withValues(alpha: t.brightness == Brightness.dark ? 0.70 : 0.76);
+
+  /// Подложка даты между письмами беседы.
+  static Color threadChip(ThemeData t) =>
+      Color.alphaBlend(t.colorScheme.onSurface.withValues(alpha: t.brightness == Brightness.dark ? 0.12 : 0.06), threadFill(t));
 
   /// Подложка карточки или группы строк — отличима от фона экрана в любой
   /// теме: светлая — белая на светло-сером фоне, тёмная — на ступень светлее.
@@ -278,6 +307,12 @@ class AppTheme {
     final look = AppearanceLook(
       density: a.density,
       listFill: tint && alpha > 0 ? Color.alphaBlend(s.primary.withValues(alpha: alpha), s.surface) : null,
+      // Беседа — от фона экрана: карточки на нём белые (в тёмной — светлее).
+      // Без оттенка тоже чуть темнее экрана, чтобы белое было видно.
+      threadFill: tint
+          ? Color.alphaBlend(
+              s.primary.withValues(alpha: dark ? alpha * 0.7 : 0.02 + alpha * 0.8), base.scaffoldBackgroundColor)
+          : null,
       openAnimation: a.openAnimation,
     );
     final themed = t.copyWith(extensions: [
@@ -772,12 +807,14 @@ class AppTheme {
   /// Цветовая тема и акцент к «Чтению» не применяются (у него своя
   /// палитра); скругление, плотность и анимация из [appearance] — да.
   static ThemeData readingTheme(double fontScale, {bool dyslexiaFont = false, Appearance appearance = Appearance.classic}) =>
-      _withAppearance(_readingBase(fontScale, dyslexiaFont: dyslexiaFont), appearance);
+      _withAppearance(
+          _readingBase(fontScale, dyslexiaFont: dyslexiaFont, colorBlind: appearance.colorBlind), appearance);
 
-  static ThemeData _readingBase(double fontScale, {bool dyslexiaFont = false}) {
+  static ThemeData _readingBase(double fontScale, {bool dyslexiaFont = false, int colorBlind = 0}) {
+    final accent = AccentFit.keep(const Color(0xFF3F5D84), const Color(0xFFE1D9CB), dark: false, colorBlind: colorBlind);
     final light = _lightBase(fontScale, dyslexiaFont: dyslexiaFont, palette: ThemePalette.light(Appearance.classic));
     final scheme = light.colorScheme.copyWith(
-      primary: const Color(0xFF3F5D84),
+      primary: accent,
       onPrimary: Colors.white,
       primaryContainer: const Color(0xFFE2E1D8),
       onPrimaryContainer: const Color(0xFF1E2C40),
@@ -813,7 +850,7 @@ class AppTheme {
       dividerTheme: light.dividerTheme.copyWith(color: const Color(0xFFEAE2D5)),
       navigationBarTheme: light.navigationBarTheme.copyWith(backgroundColor: const Color(0xFFE8E0D2)),
       tabBarTheme: light.tabBarTheme.copyWith(
-          labelColor: const Color(0xFF3F5D84), indicatorColor: const Color(0xFF3F5D84)),
+          labelColor: accent, indicatorColor: accent),
       bottomSheetTheme: const BottomSheetThemeData(backgroundColor: Color(0xFFF7F3EC)),
       dialogTheme: const DialogThemeData(backgroundColor: Color(0xFFF7F3EC)),
       drawerTheme: const DrawerThemeData(backgroundColor: Color(0xFFF7F3EC)),

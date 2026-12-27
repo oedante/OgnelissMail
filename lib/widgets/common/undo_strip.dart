@@ -17,14 +17,16 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
-import '../navigation/app_bottom_bar.dart';
 import 'undo_manager.dart';
 
 /// Подложка строки поверх ленты: непрозрачная (письма под ней не
 /// просвечивают), спокойного оттенка акцента, с лёгкой тенью.
 class FloatingStripSurface extends StatelessWidget {
   final Widget child;
-  const FloatingStripSurface({super.key, required this.child});
+
+  /// null — спокойный оттенок акцента; у ошибки — цвет ошибки.
+  final Color? color;
+  const FloatingStripSurface({super.key, required this.child, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +34,7 @@ class FloatingStripSurface extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 0),
       child: Material(
-        color: Color.alphaBlend(scheme.primary.withValues(alpha: 0.10), scheme.surfaceContainerHigh),
+        color: color ?? Color.alphaBlend(scheme.primary.withValues(alpha: 0.10), scheme.surfaceContainerHigh),
         elevation: 3,
         shadowColor: Colors.black.withValues(alpha: 0.35),
         borderRadius: Radii.chipAll,
@@ -74,7 +76,7 @@ class FloatingStripSwitcher extends StatelessWidget {
 
 /// Строка «… · Вернуть» с отсчётом: кольцо с секундами (как в Telegram),
 /// текст и кнопка. Одна для писем ([UndoStrip]) и для задач и заметок
-/// ([UndoNoticeHost]). Перерисовывается сама, пока видна.
+/// ([showUndoNotice]). Перерисовывается сама, пока видна.
 class UndoBar extends StatefulWidget {
   final String text;
 
@@ -201,44 +203,4 @@ void showUndoNotice(String text, VoidCallback onUndo) {
 void hideUndoNotice() {
   _undoNoticeTimer?.cancel();
   undoNotice.value = null;
-}
-
-/// Место строки «… · Вернуть» над всеми экранами: внизу, над островом нижней
-/// панели или клавиатурой; на планшете и компьютере — не во всю ширину.
-class UndoNoticeHost extends StatelessWidget {
-  const UndoNoticeHost({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    final bar = AppBottomBar.inUse(context) ? AppBottomBar.islandHeight(context) : 0.0;
-    final bottom = media.viewInsets.bottom > 0 ? media.viewInsets.bottom : media.viewPadding.bottom + bar;
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottom + Space.s),
-      child: Center(
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: ValueListenableBuilder<UndoNotice?>(
-            valueListenable: undoNotice,
-            builder: (context, notice, _) => FloatingStripSwitcher(
-              child: notice == null
-                  ? null
-                  : UndoBar(
-                      key: ObjectKey(notice),
-                      text: notice.text,
-                      deadline: notice.deadline,
-                      total: EmailUndoManager.delay,
-                      onUndo: () {
-                        hideUndoNotice();
-                        unawaited(HapticFeedback.selectionClick());
-                        notice.onUndo();
-                      },
-                    ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

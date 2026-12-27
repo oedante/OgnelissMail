@@ -43,6 +43,9 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" tools:node="remove"/>
+    <!-- Диктовка письма (27.12.2026): спрашивается при первой диктовке. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <!-- 2.0.0 (решение владельца 08.11.2026): тип specialUse вместо dataSync —
          у dataSync на Android 15+ лимит 6 часов в сутки, после него почта
@@ -421,6 +424,8 @@
     </application>
 
     <queries>
+        <!-- Диктовка письма (27.12.2026): служба распознавания речи. -->
+        <intent><action android:name="android.speech.RecognitionService"/></intent>
         <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
         <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent>
         <!-- Удержание номера телефона (2.7.1): звонок и SMS приложением по

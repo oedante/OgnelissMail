@@ -79,6 +79,7 @@ import '../../../services/security/smime_service.dart';
 import '../../../services/security/smime_mime.dart';
 import '../../../core/platform/app_share.dart';
 import '../../../widgets/ui/app_menu_button.dart';
+import '../../../core/utils/motion.dart';
 
 enum _Kind { image, pdf, text, pass, mail, zip, document, contact, calendar, other }
 
@@ -329,8 +330,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
     _tabs.addListener(() {
       if (_tabs.indexIsChanging) return;
       if (_pages.hasClients && _pages.page?.round() != _tabs.index) {
-        _pages.animateToPage(_tabs.index,
-            duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+        Motion.toPage(context, _pages, _tabs.index, milliseconds: 200, curve: Curves.easeOut);
       }
       final i = _attIndex(_tabs.index);
       if (i != null) _ensureLoaded(i);
@@ -717,7 +717,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
         controller: _pages,
         itemCount: _tabCount,
         onPageChanged: (tab) {
-          _tabs.animateTo(tab);
+          _tabs.animateTo(tab, duration: Motion.off(context) ? Duration.zero : null);
           final i = _attIndex(tab);
           if (i != null) _ensureLoaded(i);
           setState(() {});

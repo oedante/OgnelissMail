@@ -9,7 +9,6 @@ import 'package:ogneliss/features/contacts/contact_prefs.dart' show isVipEmail;
 import 'package:ogneliss/services/mail/focus_mode_service.dart' show FocusModeState;
 import 'package:ogneliss/data/models/free_busy_view.dart';
 import 'package:ogneliss/features/mail/providers/pinned_mail.dart';
-import 'package:ogneliss/features/mail/widgets/scheduled_sends.dart';
 import 'package:ogneliss/services/mail/ews/ews_directory_extras.dart';
 import 'package:ogneliss/services/mail/ews/ews_xml_builder.dart';
 import 'package:xml/xml.dart';
@@ -130,25 +129,6 @@ void main() {
       expect(back.inbox, isTrue);
       expect(PinRef.fromJson('{bad'), isNull);
     });
-  });
-
-  test('запланированное письмо из очереди: время, тема, «Кому» с +N', () {
-    final s = ScheduledSend.fromPayload(
-        7,
-        'acc',
-        jsonEncode({
-          'scheduledAt': '2026-10-21T09:00:00.000',
-          'subject': ' Отчёт ',
-          'to': [
-            {'email': 'ivanov@corp.ru', 'displayName': 'Иванов'},
-            {'email': 'petrov@corp.ru'},
-          ],
-        }))!;
-    expect(s.queueId, 7);
-    expect(s.subject, 'Отчёт');
-    expect(s.who, 'Иванов +1');
-    expect(s.at, DateTime(2026, 10, 21, 9));
-    expect(ScheduledSend.fromPayload(1, 'acc', '{"subject":"x"}'), isNull);
   });
 
   test('VIP по адресу — без учёта регистра и пробелов', () {

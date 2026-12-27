@@ -1,5 +1,7 @@
+import AVFoundation
 import Flutter
 import Intents
+import Speech
 import UIKit
 import SwiftUI
 import NaturalLanguage
@@ -77,6 +79,10 @@ import workmanager_apple
     AppDelegate.registerAppChannels(registry)
     if let r = registry.registrar(forPlugin: "OgnelissPlatform") {
       AppDelegate.registerPlatformChannel(r.messenger())
+    }
+    // Диктовка письма (27.12.2026).
+    if let r = registry.registrar(forPlugin: "OgnelissSpeech") {
+      SpeechInputPlugin.register(with: r.messenger())
     }
     // Виджеты iPhone: данные — в App Group, нажатия — сюда (WidgetBridgePlugin).
     if let r = registry.registrar(forPlugin: "OgnelissWidget") {
@@ -294,6 +300,9 @@ import workmanager_apple
           AppDelegate.endBackground(UIBackgroundTaskIdentifier(rawValue: raw))
         }
         result(nil)
+      case "reduceTransparency":
+        // «Понижение прозрачности» — острова без стекла (27.12.2026).
+        result(UIAccessibility.isReduceTransparencyEnabled)
       case "copyImage":
         // Картинка из письма — в буфер обмена (1.8.12).
         guard let data = (call.arguments as? FlutterStandardTypedData)?.data,
@@ -680,6 +689,246 @@ struct TranslationHostView: View {
   }
 }
 #endif
+
+// MARK: Диктовка письма (27.12.2026, просьба владельца)
+//
+// Канал 'ogneliss/speech' (Dart: lib/services/speech/dictation.dart).
+// Распознаёт системный SFSpeechRecognizer: где iPhone умеет язык сам —
+// без сети (requiresOnDeviceRecognition), иначе звук уходит на серверы Apple,
+// согласие на это спрашивает Dart. Звук приложение не хранит.
+// Новый файл потребовал бы правки project.pbxproj — поэтому здесь.
+final class SpeechInputPlugin {
+  /// Микрофон один: новая диктовка закрывает прежнюю.
+  private static var session: SpeechSession?
+
+  static func register(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "ogneliss/speech", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      let args = call.arguments as? [String: Any] ?? [:]
+      let locale = Locale(identifier: args["locale"] as? String ?? "ru-RU")
+      let id = args["id"] as? Int ?? 0
+      switch call.method {
+      case "support":
+        let r = SFSpeechRecognizer(locale: locale)
+        result(["available": r != nil, "onDevice": r?.supportsOnDeviceRecognition ?? false, "downloadable": false])
+      case "permit":
+        permit { ok in result(ok) }
+      case "start":
+        session?.close()
+        session = nil
+        guard let r = SFSpeechRecognizer(locale: locale) else {
+          channel.invokeMethod("failed", arguments: ["id": id, "reason": "language", "code": 0])
+          result(nil)
+          return
+        }
+        let s = SpeechSession(id: id, channel: channel, recognizer: r, onDevice: args["onDevice"] as? Bool ?? false)
+        session = s
+        s.begin()
+        result(nil)
+      case "stop":
+        if session?.id == id {
+          session?.close()
+          session = nil
+        }
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  /// Распознавание речи и микрофон — два вопроса iOS подряд, только в первый
+  /// раз; дальше ответ известен сразу.
+  private static func permit(_ done: @escaping (Bool) -> Void) {
+    SFSpeechRecognizer.requestAuthorization { status in
+      guard status == .authorized else {
+        DispatchQueue.main.async { done(false) }
+        return
+      }
+      AVAudioSession.sharedInstance().requestRecordPermission { ok in
+        DispatchQueue.main.async { done(ok) }
+      }
+    }
+  }
+}
+
+private final class SpeechSession {
+  let id: Int
+  private let channel: FlutterMethodChannel
+  private let recognizer: SFSpeechRecognizer
+  private let onDevice: Bool
+  private let engine = AVAudioEngine()
+  private var task: SFSpeechRecognitionTask?
+  private var active = true
+  private var last = ""
+  private var errors = 0
+
+  /// Номер распознавания: ответы закрытого — не слушать.
+  private var round = 0
+  private var roundStarted = Date()
+  private var heard = Date()
+  private var pause: Timer?
+  private var watch: Timer?
+  private var observers: [NSObjectProtocol] = []
+
+  /// Звук приходит из своего потока движка записи.
+  private let lock = NSLock()
+  private var request: SFSpeechAudioBufferRecognitionRequest?
+
+  init(id: Int, channel: FlutterMethodChannel, recognizer: SFSpeechRecognizer, onDevice: Bool) {
+    self.id = id
+    self.channel = channel
+    self.recognizer = recognizer
+    self.onDevice = onDevice
+  }
+
+  func begin() {
+    do {
+      let audio = AVAudioSession.sharedInstance()
+      try audio.setCategory(.record, mode: .measurement, options: .duckOthers)
+      try audio.setActive(true, options: .notifyOthersOnDeactivation)
+      let input = engine.inputNode
+      let format = input.outputFormat(forBus: 0)
+      // Без микрофона (симулятор) формат пустой, и installTap уронил бы
+      // приложение.
+      guard format.sampleRate > 0, format.channelCount > 0 else {
+        fail("audio", 0)
+        return
+      }
+      input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
+        guard let self = self else { return }
+        self.lock.lock()
+        self.request?.append(buffer)
+        self.lock.unlock()
+      }
+      engine.prepare()
+      try engine.start()
+    } catch {
+      fail("audio", (error as NSError).code)
+      return
+    }
+    // Звонок, другая запись, сменились наушники — запись закончена.
+    for name in [AVAudioSession.interruptionNotification, Notification.Name.AVAudioEngineConfigurationChange] {
+      observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) {
+        [weak self] _ in self?.end()
+      })
+    }
+    listen()
+    watch = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
+  }
+
+  /// Новое распознавание; запись при этом не прерывается.
+  private func listen() {
+    guard active else { return }
+    round += 1
+    let mine = round
+    roundStarted = Date()
+    let r = SFSpeechAudioBufferRecognitionRequest()
+    r.shouldReportPartialResults = true
+    r.taskHint = .dictation
+    r.requiresOnDeviceRecognition = onDevice
+    if #available(iOS 16.0, *) { r.addsPunctuation = true }
+    lock.lock()
+    let old = request
+    request = r
+    lock.unlock()
+    old?.endAudio()
+    task?.cancel()
+    task = recognizer.recognitionTask(with: r) { [weak self] res, error in
+      let text = res?.bestTranscription.formattedString
+      let final = res?.isFinal ?? false
+      let code = (error as NSError?)?.code
+      DispatchQueue.main.async {
+        guard let self = self, self.active, mine == self.round else { return }
+        self.got(text, final: final, code: code)
+      }
+    }
+  }
+
+  private func got(_ text: String?, final: Bool, code: Int?) {
+    if let t = text, !t.isEmpty {
+      errors = 0
+      heard = Date()
+      // После паузы iOS 18+ начинает текст заново: прежний уже закончен.
+      if last.count > 12 && t.count * 3 < last.count { phrase() }
+      last = t
+      send("partial", ["text": t])
+      pause?.invalidate()
+      pause = Timer.scheduledTimer(withTimeInterval: 1.6, repeats: false) { [weak self] _ in self?.next() }
+    }
+    if final {
+      next()
+      return
+    }
+    guard let code = code else { return }
+    phrase()
+    errors += 1
+    // 1110 — тишина: это не ошибка, слушаем дальше.
+    if code != 1110 && errors > 3 {
+      fail(onDevice ? "other" : "network", code)
+      return
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.listen() }
+  }
+
+  /// Фраза закончена — отдать её и слушать следующую.
+  private func next() {
+    phrase()
+    listen()
+  }
+
+  private func phrase() {
+    pause?.invalidate()
+    pause = nil
+    let t = last
+    last = ""
+    if !t.isEmpty { send("phrase", ["text": t]) }
+  }
+
+  private func tick() {
+    // Одно распознавание через сервер — не дольше минуты.
+    if Date().timeIntervalSince(roundStarted) > 50 && !last.isEmpty { next() }
+    if Date().timeIntervalSince(heard) > 20 { end() }
+  }
+
+  private func send(_ method: String, _ extra: [String: Any] = [:]) {
+    guard active else { return }
+    channel.invokeMethod(method, arguments: extra.merging(["id": id]) { a, _ in a })
+  }
+
+  private func end() {
+    guard active else { return }
+    phrase()
+    send("end")
+    close()
+  }
+
+  private func fail(_ reason: String, _ code: Int) {
+    phrase()
+    send("failed", ["reason": reason, "code": code])
+    close()
+  }
+
+  func close() {
+    guard active else { return }
+    active = false
+    pause?.invalidate()
+    watch?.invalidate()
+    observers.forEach { NotificationCenter.default.removeObserver($0) }
+    observers = []
+    if engine.isRunning { engine.stop() }
+    engine.inputNode.removeTap(onBus: 0)
+    lock.lock()
+    let r = request
+    request = nil
+    lock.unlock()
+    r?.endAudio()
+    task?.cancel()
+    task = nil
+    // Музыка и видео других приложений — снова в полный голос.
+    try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+  }
+}
 
 // MARK: Сцена главного окна (1.15.1)
 //

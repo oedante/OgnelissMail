@@ -314,7 +314,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                 ? Colors.white
                 : theme.colorScheme.onPrimaryContainer),
       ),
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(title, maxLines: context.textLines(1), overflow: TextOverflow.ellipsis),
       // Дата — своей строкой: длинный текст вытеснял её (26.12.2026).
       subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (preview.isNotEmpty) Text(preview, maxLines: 1, overflow: TextOverflow.ellipsis),

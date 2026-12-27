@@ -20,6 +20,7 @@ import '../../../widgets/common/app_sheet.dart';
 import '../task_quick_parser.dart';
 import 'task_editor_sheet.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../core/utils/motion.dart';
 
 /// Открыть ввод задачи одной фразой. [day] — день, выбранный в календаре:
 /// «в 15» встаёт на него. [due] — срок, если во фразе его нет (ячейка
@@ -133,7 +134,7 @@ class _QuickTaskPanelState extends State<QuickTaskPanel> {
             const SizedBox(height: Space.m),
             // Предпросмотр: что будет в карточке задачи.
             AnimatedSize(
-              duration: const Duration(milliseconds: 150),
+              duration: Motion.ms(context, 150),
               child: p == null
                   ? const SizedBox(width: double.infinity)
                   : Card(

@@ -1,5 +1,6 @@
-// Умные папки (29.11.2026): окно папки, список с выключателями, раздел
-// бокового меню между «Папками» и «Избранным».
+// Умные папки (29.11.2026): окно папки, список с выключателями, плитки в
+// «Избранном» бокового меню (27.12.2026 — раньше отдельный раздел) и их
+// размер в «Настроить избранное».
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -145,27 +146,22 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('smart_switch_preset_files')));
     await tester.pump();
     expect(container.read(smartFoldersProvider).firstWhere((f) => f.id == 'preset_files').enabled, isTrue);
-    // Размер плитки в меню (30.11.2026): только значок — и обратно.
-    await tester.tap(find.byKey(const ValueKey('smart_size_preset_files')));
-    await tester.pump();
-    expect(container.read(favoriteIconOnlyProvider), contains('smart:preset_files'));
-    await tester.tap(find.byKey(const ValueKey('smart_size_preset_files')));
-    await tester.pump();
-    expect(container.read(favoriteIconOnlyProvider), isNot(contains('smart:preset_files')));
+    // Где размер и порядок плиток — в подсказке.
+    expect(find.textContaining('Настроить избранное'), findsOneWidget);
     await tearDownApp(tester);
   });
 
-  testWidgets('меню: раздел умных папок — только включённые; «Папки» сворачиваются', (tester) async {
+  testWidgets('меню: умные папки — в «Избранном», только включённые; «Папки» сворачиваются', (tester) async {
     await setUpApp(tester, const Scaffold(body: Row(children: [SizedBox(width: 360, child: MailDrawer(docked: true))])),
         animated: true);
-    expect(find.text('Умные папки'), findsOneWidget);
+    expect(find.text('Умные папки'), findsNothing, reason: 'отдельного раздела нет');
     expect(find.byKey(const ValueKey('tile_smart:preset_unread')), findsOneWidget);
     expect(find.byKey(const ValueKey('tile_smart:preset_tome')), findsOneWidget);
     expect(find.byKey(const ValueKey('tile_smart:preset_files')), findsNothing, reason: 'выключенная — не в меню');
     // Отборов в «Избранном» больше нет — они умные папки.
     expect(find.text('С флагом'), findsNothing);
-    // Раздел «Умные папки» — ниже «Папок».
-    expect(tester.getTopLeft(find.text('Умные папки')).dy, greaterThan(tester.getTopLeft(find.text('Папки')).dy));
+    expect(tester.getTopLeft(find.byKey(const ValueKey('tile_smart:preset_unread'))).dy,
+        greaterThan(tester.getTopLeft(find.text('Избранное')).dy));
 
     await tester.tap(find.text('Папки'));
     await settle(tester);
@@ -182,6 +178,43 @@ void main() {
     expect(find.byKey(const ValueKey('tile_smart:preset_unread')), findsNothing);
     await tearDownApp(tester);
   });
+
+  // 27.12.2026, отзыв владельца: «в боковой панели пропала возможность
+  // настраивать размер».
+  testWidgets('«Настроить избранное»: размер и показ — у умных папок и у разделов', (tester) async {
+    await setUpApp(tester, const Scaffold(body: Row(children: [SizedBox(width: 360, child: MailDrawer(docked: true))])),
+        animated: true);
+    Finder tile(String id) => find.byKey(ValueKey('tile_$id'));
+    Future<void> tap(Finder f) async {
+      await tester.scrollUntilVisible(f, 120, scrollable: find.byType(Scrollable).last);
+      await tester.tap(f);
+      await settle(tester);
+    }
+
+    final small = tester.getSize(tile('notes')).width;
+    expect(tester.getSize(tile('smart:preset_unread')).width, greaterThan(small * 1.9));
+    await tester.tap(find.byTooltip('Настроить избранное'));
+    await settle(tester);
+    await tap(find.byKey(const ValueKey('favSize_smart:preset_unread')));
+    await tap(find.byKey(const ValueKey('favSwitch_smart:preset_files')));
+    await tap(find.byKey(const ValueKey('favSize_notes')));
+    expect(container.read(favoriteIconOnlyProvider), allOf(contains('smart:preset_unread'), isNot(contains('notes'))));
+    expect(container.read(smartFoldersProvider).firstWhere((f) => f.id == 'preset_files').enabled, isTrue);
+    // У выключенного пункта плитки нет — и размера тоже.
+    IconButton size(String id) => tester.widget<IconButton>(find.byKey(ValueKey('favSize_$id')));
+    await tap(find.byKey(const ValueKey('favSwitch_board')));
+    expect(size('board').onPressed, isNull);
+    expect(size('notes').onPressed, isNotNull);
+
+    await tester.tapAt(const Offset(880, 20));
+    await settle(tester);
+    expect(tester.getSize(tile('smart:preset_unread')).width, lessThan(small * 1.5));
+    expect(tester.getSize(tile('notes')).width, greaterThan(small * 1.9));
+    expect(tile('smart:preset_files'), findsOneWidget);
+    expect(tile('board'), findsNothing);
+    await tearDownApp(tester);
+  });
+
   // Просьба пользователей 07.12.2026: разделы меню можно убрать, вернуть — в
   // настройках, а вход в настройки остаётся всегда.
   testWidgets('меню: разделы убираются, «Настройки» в меню остаются всегда', (tester) async {
@@ -189,7 +222,6 @@ void main() {
         animated: true);
     const settingsRow = ValueKey('drawer_settings_row');
     expect(find.text('Папки'), findsOneWidget);
-    expect(find.text('Умные папки'), findsOneWidget);
     expect(find.text('Избранное'), findsOneWidget);
     expect(find.byKey(settingsRow), findsNothing, reason: 'есть плитка «Настройки» в избранном');
 
@@ -205,10 +237,8 @@ void main() {
 
     final hidden = container.read(hiddenDrawerSectionsProvider.notifier);
     await hidden.setVisible(DrawerSection.folders, false);
-    await hidden.setVisible(DrawerSection.smart, false);
     await settle(tester);
     expect(find.text('Папки'), findsNothing);
-    expect(find.text('Умные папки'), findsNothing);
     expect(find.byKey(const ValueKey('tile_smart:preset_unread')), findsNothing);
     expect(find.byIcon(AppIcons.push_pin), findsOneWidget, reason: 'значок закрепления на месте');
     expect(find.byKey(settingsRow), findsOneWidget);
@@ -276,9 +306,10 @@ void main() {
   testWidgets('настройки: убранный раздел меню включается обратно', (tester) async {
     await setUpApp(tester, const Scaffold(body: SingleChildScrollView(child: PhoneLayoutSections())));
     expect(find.text('Разделы бокового меню'), findsOneWidget);
-    await container.read(hiddenDrawerSectionsProvider.notifier).setVisible(DrawerSection.smart, false);
+    await container.read(hiddenDrawerSectionsProvider.notifier).setVisible(DrawerSection.favorites, false);
     await tester.pumpAndSettle();
-    final sw = find.byKey(const ValueKey('drawerSection_smart'));
+    expect(find.text('Умные папки'), findsNothing, reason: 'с 27.12.2026 — плитки «Избранного»');
+    final sw = find.byKey(const ValueKey('drawerSection_favorites'));
     expect(tester.widget<SwitchListTile>(find.descendant(of: sw, matching: find.byType(SwitchListTile))).value, isFalse);
     await tester.tap(sw);
     await tester.pumpAndSettle();

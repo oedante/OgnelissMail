@@ -3835,7 +3835,7 @@
     <string name="notifyLinesHint">Hvor mange linjer af beskeden en udvidet notifikation viser. 8 og 12 linjer kræver teksten på enheden; ellers vises begyndelsen.</string>
     <string name="tileIconOnly">Kun ikon</string>
     <string name="tileIconText">Ikon og tekst</string>
-    <string name="favoritesTilesHint">Favoritter vises som felter. Knappen før kontakten gør et felt bredt (ikon og tekst) eller lille (kun ikon). Appens sektioner er altid ikoner i en række under felterne.</string>
+    <string name="favoritesTilesHint">Favoritter vises som felter. Knappen før kontakten gør et felt bredt (ikon og tekst) eller lille (kun ikon).</string>
     <string name="experimentalTitle">Eksperimentelle funktioner</string>
     <string name="experimentalDesc">Funktioner på prøve, slået fra som standard</string>
     <string name="experimentalIntro">Nye funktioner, vi afprøver. De er slået fra som standard og kan ændre sig, flytte til de almindelige indstillinger eller forsvinde.</string>
@@ -4468,7 +4468,7 @@
     <string name="categoriesOgneliss">Ogneliss-kategorier</string>
     <string name="smartFoldersManage">Administrer smarte mapper</string>
     <string name="smartFoldersHint">En smart mappe er et filter for dine mails. Den gemmes kun på denne enhed og sendes ikke til serveren; mails bliver i deres mapper, kopieres ikke og giver ikke ekstra notifikationer. En slået fra mappe forsvinder fra menuen.</string>
-    <string name="smartTilesHint">Felter i menuen: træk for at ændre rækkefølgen; knappen ved siden af kontakten ændrer størrelsen.</string>
+    <string name="smartTilesHint">En slået til-mappe er et felt i „Favoritter“ i sidemenuen. Felternes størrelse og rækkefølge ændres samme sted i „Tilpas favoritter“.</string>
     <string name="smartFolderCreate">Opret smart mappe</string>
     <string name="smartFolderNew">Ny smart mappe</string>
     <string name="smartFolderEdit">Rediger smart mappe</string>
@@ -4506,7 +4506,6 @@
     <string name="smartPresetMentions">Omtaler</string>
     <string name="favoritesGroupMail">Mail</string>
     <string name="favoritesGroupApps">Sektioner</string>
-    <string name="favoritesSmartHint">Ulæste, med flag, til opfølgning, senere, VIP og med vedhæftede filer er nu smarte mapper: slå dem til, du har brug for</string>
     <string name="smartScopeView">Åben postkasse</string>
     <string name="smartScopeHint">Åben postkasse er den, der er valgt i menuen (i »Alle postkasser« eller en gruppe – alle deres postkasser). En mappe med valgte postkasser vises kun i menuen, når en af dem er åben: arbejds- og privat postkasse får hver deres smarte mapper.</string>
     <string name="tasksShow">Vis opgaver</string>
@@ -4666,4 +4665,5 @@
     <string name="gmailStep1Open">Åbn Google-indstillinger</string>
     <string name="gmailStep2">Opret en app-adgangskode. Navnet er valgfrit, for eksempel Ogneliss.</string>
     <string name="gmailStep3">Kopiér adgangskoden på 16 bogstaver, og indsæt den i feltet nedenfor.</string>
+    <string name="smartFoldersManageHint">Opret din egen, ret betingelser, slet</string>
 </resources>

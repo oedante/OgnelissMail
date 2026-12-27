@@ -3829,7 +3829,7 @@
     <string name="notifyLinesHint">Genişletilmiş bildirimde iletinin kaç satırı gösterilsin. 8 ve 12 satır için metnin cihazda olması gerekir; yoksa başı gösterilir.</string>
     <string name="tileIconOnly">Yalnızca simge</string>
     <string name="tileIconText">Simge ve etiket</string>
-    <string name="favoritesTilesHint">Sık kullanılanlar kutucuk olarak görünür. Anahtardan önceki düğme kutucuğu geniş (simge ve etiket) ya da küçük (yalnızca simge) yapar. Uygulama bölümleri her zaman kutucukların altında bir sırada simge olarak durur.</string>
+    <string name="favoritesTilesHint">Sık kullanılanlar kutucuk olarak görünür. Anahtardan önceki düğme kutucuğu geniş (simge ve etiket) ya da küçük (yalnızca simge) yapar.</string>
     <string name="experimentalTitle">Deneysel özellikler</string>
     <string name="experimentalDesc">Denemedeki özellikler, varsayılan olarak kapalı</string>
     <string name="experimentalIntro">Denediğimiz yeni özellikler. Varsayılan olarak kapalıdır; değişebilir, ana ayarlara taşınabilir veya kaldırılabilir.</string>
@@ -4462,7 +4462,7 @@
     <string name="categoriesOgneliss">Ogneliss kategorileri</string>
     <string name="smartFoldersManage">Akıllı klasörleri yönet</string>
     <string name="smartFoldersHint">Akıllı klasör, e-postalarınız için bir filtredir. Yalnızca bu cihazda saklanır ve sunucuya gönderilmez; e-postalar kendi klasörlerinde kalır, kopyalanmaz ve ek bildirim oluşturmaz. Kapatılan klasör menüden kaybolur.</string>
-    <string name="smartTilesHint">Menüdeki kutucuklar: sırayı değiştirmek için sürükleyin; anahtarın yanındaki düğme boyutu değiştirir.</string>
+    <string name="smartTilesHint">Açık olan klasör, yan menüdeki “Sık kullanılanlar” bölümünde bir kutucuktur. Kutucukların boyutu ve sırası aynı yerde, “Favorileri özelleştir” içinde değiştirilir.</string>
     <string name="smartFolderCreate">Akıllı klasör oluştur</string>
     <string name="smartFolderNew">Yeni akıllı klasör</string>
     <string name="smartFolderEdit">Akıllı klasörü düzenle</string>
@@ -4500,7 +4500,6 @@
     <string name="smartPresetMentions">Bahsetmeler</string>
     <string name="favoritesGroupMail">Posta</string>
     <string name="favoritesGroupApps">Bölümler</string>
-    <string name="favoritesSmartHint">Okunmamış, işaretli, takipte, sonra, VIP ve ekli olanlar artık akıllı klasör: ihtiyacınız olanları açın</string>
     <string name="smartScopeView">Açık posta kutusu</string>
     <string name="smartScopeHint">Açık posta kutusu, menüde seçili olandır (“Tüm posta kutuları” görünümünde veya grupta tüm kutuları). Seçili posta kutuları olan klasör yalnızca bunlardan biri açıkken menüde görünür: iş ve kişisel posta kutusunun kendi akıllı klasörleri olur.</string>
     <string name="tasksShow">Görevleri göster</string>
@@ -4660,4 +4659,5 @@
     <string name="gmailStep1Open">Google ayarlarını aç</string>
     <string name="gmailStep2">Bir uygulama şifresi oluşturun. Ad fark etmez, örneğin Ogneliss.</string>
     <string name="gmailStep3">16 harfli şifreyi kopyalayıp aşağıdaki alana yapıştırın.</string>
+    <string name="smartFoldersManageHint">Kendi klasörünüzü oluşturun, koşulları değiştirin, silin</string>
 </resources>

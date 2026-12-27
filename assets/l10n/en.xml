@@ -3835,7 +3835,7 @@
     <string name="notifyLinesHint">How many lines of the message to show in an expanded notification. 8 and 12 lines need the message text on the device; otherwise the beginning is shown.</string>
     <string name="tileIconOnly">Icon only</string>
     <string name="tileIconText">Icon and label</string>
-    <string name="favoritesTilesHint">Favorites are shown as tiles. The button before the switch makes a tile wide (icon and label) or small (icon only). App sections are always icons, in a row below the tiles.</string>
+    <string name="favoritesTilesHint">Favorites are shown as tiles. The button before the switch makes a tile wide (icon and label) or small (icon only).</string>
     <string name="experimentalTitle">Experimental features</string>
     <string name="experimentalDesc">Features on trial, off by default</string>
     <string name="experimentalIntro">New features we are trying out. They are off by default and may change, move to the main settings or be removed.</string>
@@ -4468,7 +4468,7 @@
     <string name="categoriesOgneliss">Ogneliss categories</string>
     <string name="smartFoldersManage">Manage smart folders</string>
     <string name="smartFoldersHint">A smart folder is a filter for your emails. It is stored only on this device and is not sent to the server; emails stay in their folders, are not copied and give no extra notifications. A switched-off folder disappears from the menu.</string>
-    <string name="smartTilesHint">Menu tiles: drag to reorder; the button next to the switch changes the size.</string>
+    <string name="smartTilesHint">A switched-on folder is a tile in “Favorites” in the side menu. Change the size and order of tiles there, in “Customize favorites”.</string>
     <string name="smartFolderCreate">Create smart folder</string>
     <string name="smartFolderNew">New smart folder</string>
     <string name="smartFolderEdit">Edit smart folder</string>
@@ -4506,7 +4506,6 @@
     <string name="smartPresetMentions">Mentions</string>
     <string name="favoritesGroupMail">Mail</string>
     <string name="favoritesGroupApps">Sections</string>
-    <string name="favoritesSmartHint">Unread, flagged, follow-up, later, VIP and with attachments are now smart folders: turn on the ones you need</string>
     <string name="smartScopeView">Open mailbox</string>
     <string name="smartScopeHint">Open mailbox is the one selected in the menu (in “All mailboxes” or a group — all of their mailboxes). A folder with chosen mailboxes shows in the menu only when one of them is open: your work and personal mailboxes get their own smart folders.</string>
     <string name="tasksShow">Show tasks</string>
@@ -4666,4 +4665,5 @@
     <string name="gmailStep1Open">Open Google settings</string>
     <string name="gmailStep2">Create an app password. Any name will do, for example Ogneliss.</string>
     <string name="gmailStep3">Copy the 16-letter password and paste it into the field below.</string>
+    <string name="smartFoldersManageHint">Create your own, change conditions, delete</string>
 </resources>

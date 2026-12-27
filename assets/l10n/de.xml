@@ -3835,7 +3835,7 @@
     <string name="notifyLinesHint">Wie viele Zeilen der Nachricht eine aufgeklappte Mitteilung zeigt. Für 8 und 12 Zeilen muss der Text auf dem Gerät sein, sonst erscheint der Anfang.</string>
     <string name="tileIconOnly">Nur Symbol</string>
     <string name="tileIconText">Symbol und Text</string>
-    <string name="favoritesTilesHint">Favoriten erscheinen als Kacheln. Die Taste vor dem Schalter macht eine Kachel breit (Symbol und Text) oder klein (nur Symbol). App-Bereiche sind immer Symbole, in einer Reihe unter den Kacheln.</string>
+    <string name="favoritesTilesHint">Favoriten erscheinen als Kacheln. Die Taste vor dem Schalter macht eine Kachel breit (Symbol und Text) oder klein (nur Symbol).</string>
     <string name="experimentalTitle">Experimentelle Funktionen</string>
     <string name="experimentalDesc">Funktionen zum Ausprobieren, standardmäßig aus</string>
     <string name="experimentalIntro">Neue Funktionen, die wir ausprobieren. Sie sind standardmäßig aus und können sich ändern, in die Haupteinstellungen wandern oder entfallen.</string>
@@ -4468,7 +4468,7 @@
     <string name="categoriesOgneliss">Ogneliss-Kategorien</string>
     <string name="smartFoldersManage">Intelligente Ordner verwalten</string>
     <string name="smartFoldersHint">Ein intelligenter Ordner ist ein Filter für Ihre E-Mails. Er wird nur auf diesem Gerät gespeichert und nicht an den Server gesendet; E-Mails bleiben in ihren Ordnern, werden nicht kopiert und lösen keine zusätzlichen Benachrichtigungen aus. Ein ausgeschalteter Ordner verschwindet aus dem Menü.</string>
-    <string name="smartTilesHint">Kacheln im Menü: Reihenfolge durch Ziehen ändern, Größe mit der Schaltfläche neben dem Schalter.</string>
+    <string name="smartTilesHint">Ein eingeschalteter Ordner ist eine Kachel unter „Favoriten“ im Seitenmenü. Größe und Reihenfolge der Kacheln ändern Sie dort unter „Favoriten anpassen“.</string>
     <string name="smartFolderCreate">Intelligenten Ordner erstellen</string>
     <string name="smartFolderNew">Neuer intelligenter Ordner</string>
     <string name="smartFolderEdit">Intelligenten Ordner bearbeiten</string>
@@ -4506,7 +4506,6 @@
     <string name="smartPresetMentions">Erwähnungen</string>
     <string name="favoritesGroupMail">E-Mail</string>
     <string name="favoritesGroupApps">Bereiche</string>
-    <string name="favoritesSmartHint">Ungelesen, markiert, Nachverfolgung, später, VIP und mit Anhängen sind jetzt intelligente Ordner: schalten Sie die gewünschten ein</string>
     <string name="smartScopeView">Geöffnetes Postfach</string>
     <string name="smartScopeHint">Geöffnetes Postfach ist das im Menü gewählte (in „Alle Postfächer“ oder einer Gruppe – alle ihre Postfächer). Ein Ordner mit gewählten Postfächern erscheint im Menü nur, wenn eines davon geöffnet ist: Arbeits- und privates Postfach haben eigene intelligente Ordner.</string>
     <string name="tasksShow">Aufgaben anzeigen</string>
@@ -4666,4 +4665,5 @@
     <string name="gmailStep1Open">Google-Einstellungen öffnen</string>
     <string name="gmailStep2">Erstellen Sie ein App-Passwort. Der Name ist beliebig, zum Beispiel Ogneliss.</string>
     <string name="gmailStep3">Kopieren Sie das Passwort aus 16 Buchstaben und fügen Sie es unten ein.</string>
+    <string name="smartFoldersManageHint">Eigene erstellen, Bedingungen ändern, löschen</string>
 </resources>

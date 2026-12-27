@@ -75,7 +75,6 @@ import '../../../core/utils/reorder_index.dart';
 import '../providers/folder_names.dart';
 import '../../../widgets/common/quick_long_press.dart' show DoubleClick, SecondaryTap, secondaryAsHold;
 import '../../../core/errors/error_text.dart';
-import '../../../widgets/common/icon_row.dart';
 
 class MailDrawer extends ConsumerWidget {
   /// Панель на широком окне (1.6.28): стоит слева от ленты постоянно, а не
@@ -116,12 +115,10 @@ class MailDrawer extends ConsumerWidget {
     final activeGroupId = ref.watch(activeGroupIdProvider);
     final collapsedSections = ref.watch(drawerCollapsedSectionsProvider);
     final foldersCollapsed = collapsedSections.contains(DrawerSectionsNotifier.folders);
-    final smartCollapsed = collapsedSections.contains(DrawerSectionsNotifier.smart);
     // Разделы, убранные пользователем (2.7.17): вернуть — в настройках
     // («Текст и экран → Разделы бокового меню»).
     final hiddenSections = ref.watch(hiddenDrawerSectionsProvider);
     final foldersShown = !hiddenSections.contains(DrawerSection.folders);
-    final smartShown = !hiddenSections.contains(DrawerSection.smart);
     final favoritesShown = !hiddenSections.contains(DrawerSection.favorites);
     void hide(DrawerSection s) => unawaited(ref.read(hiddenDrawerSectionsProvider.notifier).setVisible(s, false));
     // Вход в настройки — всегда (2.7.17): плитка «Избранного» и шестерёнка
@@ -130,10 +127,11 @@ class MailDrawer extends ConsumerWidget {
     final settingsElsewhere = accounts.length > 1 ||
         (favoritesShown && !ref.watch(hiddenQuickItemsProvider).contains(DrawerQuickItem.settings));
 
-    // ── Избранное: полоса, почтовые плитки и ряд значков разделов ──
-    final (favoriteTiles, sectionIcons) = favoritesShown
+    // ── Избранное: полоса и плитки ──
+    final favorites = favoritesShown
         ? _buildFavorites(context, ref, l10n, accounts.length, groups, activeGroupId, isAllAccounts)
-        : (const <Widget>[], const <TileItem>[]);
+        : const <TileItem>[];
+    final favoriteTiles = [if (favorites.isNotEmpty) TileGrid(items: favorites)];
     final favoritesBand = _DrawerBand(
       shadowUp: true,
       title: l10n.tr('favorites'),
@@ -180,8 +178,7 @@ class MailDrawer extends ConsumerWidget {
             child: SectionNav(onNavigate: docked ? null : () => Navigator.of(context).pop()),
           ),
         );
-    // Середина меню: папки (null — раздел убран или свёрнут), умные папки,
-    // «Избранное».
+    // Середина меню: папки (null — раздел убран или свёрнут) и «Избранное».
     _DrawerMiddle middle(BuildContext context, WidgetRef ref) {
       final showFolders = foldersShown && !foldersCollapsed;
       return _DrawerMiddle(
@@ -192,28 +189,6 @@ class MailDrawer extends ConsumerWidget {
                 ..._buildArchiveSection(context, ref, l10n, theme),
               ]
             : null,
-        smartBand: !smartShown
-            ? null
-            : _DrawerBand(
-                shadowUp: true,
-                title: l10n.tr('smartFolders'),
-                onHide: () => hide(DrawerSection.smart),
-                collapsed: smartCollapsed,
-                onToggle: () => unawaited(
-                    ref.read(drawerCollapsedSectionsProvider.notifier).toggle(DrawerSectionsNotifier.smart)),
-                trailing: IconButton(
-                  key: const ValueKey('drawer_smart_manage'),
-                  tooltip: l10n.tr('smartFoldersManage'),
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(AppIcons.tune, size: 20, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
-                  onPressed: () {
-                    final nav = Navigator.of(context);
-                    _close(context);
-                    unawaited(openSmartFoldersScreen(nav));
-                  },
-                ),
-              ),
-        smart: !smartShown || smartCollapsed ? const [] : _buildSmartSection(context, ref, l10n),
         favoritesBand: favoritesShown ? favoritesBand : null,
         favorites: favoriteTiles,
       );
@@ -266,10 +241,10 @@ class MailDrawer extends ConsumerWidget {
             // «Папки» убраны — значок закрепления остаётся на своём месте.
             else if (pin != null)
               Align(alignment: AlignmentDirectional.centerEnd, child: pin),
-            // Папки, умные папки и «Избранное» делят место до ряда значков:
-            // папкам — не меньше четырёх строк, «Избранному» и умным — своей
-            // высоты, дальше прокрутка ([_MiddleLayout]). Папки свёрнуты —
-            // умным всё место. Места совсем мало — всё в одной прокрутке.
+            // Папки и «Избранное» делят место до ряда ящиков: папкам — не
+            // меньше четырёх строк, «Избранному» — своей высоты, дальше
+            // прокрутка ([_MiddleLayout]). Папки свёрнуты — «Избранному» всё
+            // место. Места совсем мало — всё в одной прокрутке.
             if (low)
               ...middle(context, ref).flat()
             else
@@ -279,18 +254,15 @@ class MailDrawer extends ConsumerWidget {
                 Widget list(List<Widget> items, {bool shrink = true}) =>
                     ListView(shrinkWrap: shrink, padding: EdgeInsets.zero, children: items);
                 return CustomMultiChildLayout(
-                  delegate: _MiddleLayout(smartMax: min(box.maxHeight * 0.3, mid.maxHeight * 0.5)),
+                  delegate: _MiddleLayout(),
                   children: [
                     if (m.folders != null)
                       LayoutId(id: _Mid.folders, child: list(m.folders!, shrink: false)),
-                    if (m.smartBand != null) LayoutId(id: _Mid.smartBand, child: m.smartBand!),
-                    if (m.smart.isNotEmpty) LayoutId(id: _Mid.smart, child: list(m.smart)),
                     if (favoritesShown) LayoutId(id: _Mid.favBand, child: favoritesBand),
                     if (favoriteTiles.isNotEmpty) LayoutId(id: _Mid.fav, child: list(favoriteTiles)),
                   ],
                 );
               })),
-            if (sectionIcons.isNotEmpty) IconRow(items: sectionIcons),
             if (!settingsElsewhere) ...[
               Divider(height: 1, thickness: 1, color: theme.colorScheme.outlineVariant),
               ListTile(
@@ -460,24 +432,12 @@ class MailDrawer extends ConsumerWidget {
 
   // ════════════════════════ ИЗБРАННОЕ ════════════════════════
 
-  /// Плитки разделов приложения (не почтовых папок и отборов).
-  static final _navTiles = {
-    DrawerQuickItem.calendar.name,
-    DrawerQuickItem.contacts.name,
-    DrawerQuickItem.myDay.name,
-    DrawerQuickItem.board.name,
-    DrawerQuickItem.assignments.name,
-    DrawerQuickItem.fileHub.name,
-    DrawerQuickItem.notes.name,
-    DrawerQuickItem.tasks.name,
-    'settings',
-  };
-
-  /// Группы аккаунтов, быстрые разделы (видимость — в настройке избранного)
-  /// и избранные папки активного ящика.
-  /// Почтовое — плитками, разделы приложения —
-  /// отдельно, рядом значков ([IconRow], 26.12.2026).
-  (List<Widget>, List<TileItem>) _buildFavorites(BuildContext context, WidgetRef ref, AppLocalizations l10n,
+  /// Плитки «Избранного»: группы ящиков, почта, умные папки, избранные папки
+  /// активного ящика и разделы приложения (видимость, размер и порядок —
+  /// в «Настроить избранное»). Одной сеткой (27.12.2026, предложение
+  /// владельца: «объединить умные папки и избранное, чтобы не делить их»;
+  /// ряд значков разделов под плитками — убран: у него не было размера).
+  List<TileItem> _buildFavorites(BuildContext context, WidgetRef ref, AppLocalizations l10n,
       int accountCount, List<AccountGroup> groups, String? activeGroupId, bool isAllAccounts) {
     ref.watch(assignmentsHiddenForNewUserProvider); // первое поручение откроет раздел
     final hidden = ref.watch(hiddenQuickItemsProvider);
@@ -581,10 +541,26 @@ class MailDrawer extends ConsumerWidget {
       ));
     }
 
-    // Отборы (непрочитанные, с флагом, на контроле, позже, VIP, вложения) —
-    // умными папками (29.11.2026, просьба владельца: «у нас теперь есть умные
-    // папки — убрать лишнее из Избранного»); включённые раньше здесь стали
-    // включёнными умными папками (SmartFoldersNotifier).
+    // Отборы (непрочитанные, с флажком, VIP, свои условия…) — включённые
+    // умные папки: число непрочитанных, удержание — изменить, скрыть. Папки с
+    // выбранными ящиками — только когда открыт один из них (29.11.2026: у
+    // рабочего и личного ящика свои умные папки).
+    final smartOpen = ref.watch(selectedSmartFolderProvider);
+    final view = smartViewAccounts(ref.watch);
+    for (final f in ref.watch(smartFoldersProvider)) {
+      if (!f.enabled || !f.visibleIn(view)) continue;
+      tiles.add(fav(FavoriteIconOnlyNotifier.smartKey(f.id),
+        icon: smartFolderIcon(f),
+        label: f.title(l10n.tr),
+        count: switch (ref.watch(smartFolderUnreadProvider(f.id)).value) { final n? when n > 0 => n, _ => null },
+        isSelected: smartOpen == f.id,
+        onTap: () {
+          ref.read(smartFolderSelectionProvider.notifier).open(f.id);
+          _close(context);
+        },
+        onLongPressAt: (anchor) => _showSmartActions(context, ref, f, l10n, anchor: anchor),
+      ));
+    }
 
     // «Разобрать непрочитанные» — только из избранного, включается в его
     // настройке (решение владельца 11.10.2026).
@@ -742,12 +718,8 @@ class MailDrawer extends ConsumerWidget {
         },
       ));
     }
-    // Порядок — из настройки избранного (1.10.5), у плиток и у значков.
-    final ordered = orderFavorites(tiles, (t) => t.id, ref.watch(favoriteOrderProvider));
-    final mail = [for (final t in ordered) if (!_navTiles.contains(t.id)) t];
-    return ([
-      if (mail.isNotEmpty) TileGrid(items: mail),
-    ], [for (final t in ordered) if (_navTiles.contains(t.id)) t]);
+    // Порядок — из настройки избранного (1.10.5).
+    return orderFavorites(tiles, (t) => t.id, ref.watch(favoriteOrderProvider));
   }
 
   /// «Задачи» в меню: на телефоне — если задачи включены (вкладки у них
@@ -770,57 +742,7 @@ class MailDrawer extends ConsumerWidget {
 
   // ════════════════════════ УМНЫЕ ПАПКИ ════════════════════════
 
-  /// Включённые умные папки (29.11.2026) — плитками, как «Избранное»
-  /// (30.11.2026, просьба владельца: «раздел умных папок — панелями, с
-  /// настройкой размера и порядка»): число непрочитанных, удержание —
-  /// изменить, выключить. Порядок и размер плиток — в «Умных папках». Ни
-  /// одной — строка «Создать умную папку».
-  List<Widget> _buildSmartSection(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
-    final selected = ref.watch(selectedSmartFolderProvider);
-    // Папки с выбранными ящиками — только когда открыт один из них
-    // (29.11.2026: у рабочего и личного ящика свои умные папки).
-    final view = smartViewAccounts(ref.watch);
-    final list = ref.watch(smartFoldersProvider).where((f) => f.enabled && f.visibleIn(view)).toList();
-    void create() {
-      final nav = Navigator.of(context);
-      _close(context);
-      unawaited(() async {
-        final f = await openSmartFolderEditor(nav);
-        if (f != null) ref.read(smartFolderSelectionProvider.notifier).open(f.id);
-      }());
-    }
-
-    if (list.isEmpty) {
-      return [
-        _FolderTile(
-          key: const ValueKey('drawer_smart_create'),
-          icon: AppIcons.add,
-          label: l10n.tr('smartFolderCreate'),
-          onTap: create,
-        ),
-      ];
-    }
-    final iconOnly = ref.watch(favoriteIconOnlyProvider);
-    return [
-      TileGrid(items: [
-        for (final f in list)
-          TileItem(
-            id: FavoriteIconOnlyNotifier.smartKey(f.id),
-            icon: smartFolderIcon(f),
-            label: f.title(l10n.tr),
-            iconOnly: iconOnly.contains(FavoriteIconOnlyNotifier.smartKey(f.id)),
-            count: switch (ref.watch(smartFolderUnreadProvider(f.id)).value) { final n? when n > 0 => n, _ => null },
-            selected: selected == f.id,
-            onTap: () {
-              ref.read(smartFolderSelectionProvider.notifier).open(f.id);
-              _close(context);
-            },
-            onLongPressAt: (anchor) => _showSmartActions(context, ref, f, l10n, anchor: anchor),
-          ),
-      ]),
-    ];
-  }
-
+  /// Удержание плитки умной папки: открыть, изменить, скрыть, все папки.
   void _showSmartActions(BuildContext context, WidgetRef ref, SmartFolder f, AppLocalizations l10n, {Rect? anchor}) {
     HapticFeedback.mediumImpact();
     final theme = Theme.of(context);
@@ -1934,46 +1856,29 @@ class _FolderTreeData {
   }
 }
 
-/// Середина меню: папки, умные папки и «Избранное».
+/// Середина меню: папки и «Избранное».
 class _DrawerMiddle {
   final List<Widget>? folders;
-  final Widget? smartBand;
-  final List<Widget> smart;
   final Widget? favoritesBand;
   final List<Widget> favorites;
-  const _DrawerMiddle(
-      {required this.folders,
-      required this.smartBand,
-      required this.smart,
-      required this.favoritesBand,
-      required this.favorites});
+  const _DrawerMiddle({required this.folders, required this.favoritesBand, required this.favorites});
 
-  List<Widget> flat() => [...?folders, ?smartBand, ...smart, ?favoritesBand, ...favorites];
+  List<Widget> flat() => [...?folders, ?favoritesBand, ...favorites];
 
   /// Меньше этой высоты части друг над другом не помещаются: четыре строки
-  /// папок, полосы разделов и по ряду плиток.
-  double get needed {
-    var h = folders == null ? 0.0 : MailDrawer._minFolderRows * MailDrawer._folderRow;
-    if (smartBand != null) h += _band;
-    if (smart.isNotEmpty) h += _tileRow;
-    if (favoritesBand != null) h += _band;
-    if (favorites.isNotEmpty) h += _tileRow;
-    return h;
-  }
-
-  static const _band = 52.0;
-  static const _tileRow = 72.0;
+  /// папок, полоса «Избранного» и ряд плиток.
+  double get needed =>
+      (folders == null ? 0.0 : MailDrawer._minFolderRows * MailDrawer._folderRow) +
+      (favoritesBand == null ? 0.0 : 52.0) +
+      (favorites.isEmpty ? 0.0 : 72.0);
 }
 
-enum _Mid { folders, smartBand, smart, favBand, fav }
+enum _Mid { folders, favBand, fav }
 
-/// Папкам — не меньше [MailDrawer._minFolderRows] строк, «Избранному» и
-/// умным папкам — их высота, но не больше оставшегося; папки занимают всё
+/// Папкам — не меньше [MailDrawer._minFolderRows] строк, «Избранному» — его
+/// высота, но не больше 60 % места, пока рядом папки; папки занимают всё
 /// остальное. «Избранное» прижато к низу.
 class _MiddleLayout extends MultiChildLayoutDelegate {
-  final double smartMax;
-  _MiddleLayout({required this.smartMax});
-
   @override
   void performLayout(Size size) {
     double lay(_Mid id, double maxHeight, {bool fill = false}) {
@@ -1983,35 +1888,26 @@ class _MiddleLayout extends MultiChildLayoutDelegate {
         minWidth: size.width, maxWidth: size.width, minHeight: fill ? h : 0, maxHeight: h)).height;
     }
 
-    final hasFolders = hasChild(_Mid.folders);
-    final smartBand = lay(_Mid.smartBand, size.height);
-    final favBand = lay(_Mid.favBand, size.height - smartBand);
-    final free = max(0.0, size.height - smartBand - favBand);
-    final forFolders = hasFolders ? min(MailDrawer._minFolderRows * MailDrawer._folderRow, free) : 0.0;
-    final forSmart = hasChild(_Mid.smart) ? _DrawerMiddle._tileRow : 0.0;
-    final fav = lay(_Mid.fav, min(size.height * 0.5, free - forFolders - forSmart));
-    final left = free - fav;
-    final smart = hasFolders
-        ? lay(_Mid.smart, min(max(smartMax, forSmart), left - forFolders))
-        : lay(_Mid.smart, left, fill: true);
-    final folders = lay(_Mid.folders, left - smart, fill: true);
+    final band = lay(_Mid.favBand, size.height);
+    final free = max(0.0, size.height - band);
+    final fav = lay(
+        _Mid.fav,
+        hasChild(_Mid.folders)
+            ? min(size.height * 0.6, free - MailDrawer._minFolderRows * MailDrawer._folderRow)
+            : free);
+    lay(_Mid.folders, free - fav, fill: true);
 
-    var y = 0.0;
     void put(_Mid id, double at) {
       if (hasChild(id)) positionChild(id, Offset(0, at));
     }
 
-    put(_Mid.folders, y);
-    y += folders;
-    put(_Mid.smartBand, y);
-    y += smartBand;
-    put(_Mid.smart, y);
-    put(_Mid.favBand, size.height - fav - favBand);
+    put(_Mid.folders, 0);
+    put(_Mid.favBand, free - fav);
     put(_Mid.fav, size.height - fav);
   }
 
   @override
-  bool shouldRelayout(_MiddleLayout old) => old.smartMax != smartMax;
+  bool shouldRelayout(_MiddleLayout old) => false;
 }
 
 /// Тайл папки (и пункта избранного). У папки с подпапками — стрелка
@@ -2163,7 +2059,7 @@ class _FavoritesEditor extends ConsumerWidget {
     final phone = AppBottomBar.inUse(context);
     // По группам (29.11.2026, просьба владельца: «убрать лишнее из
     // Избранного, поделить на категории»): почта и разделы приложения.
-    // Отборы писем — в умных папках.
+    // Отборы писем — умные папки, отдельной группой.
     final mailItems = <(DrawerQuickItem, IconData, String)>[
       if (accountCount > 1) (DrawerQuickItem.allAccounts, AppIcons.all_inbox, l10n.tr('allAccounts')),
       (DrawerQuickItem.allMail, AppIcons.mail, l10n.allMail),
@@ -2183,10 +2079,11 @@ class _FavoritesEditor extends ConsumerWidget {
       (DrawerQuickItem.assignments, AppIcons.assignment_ind, l10n.tr('assignments')),
       if (accountCount < 2) (DrawerQuickItem.settings, AppIcons.settings, l10n.tr('settings')),
     ];
-    final quick = [...mailItems, ...appItems];
 
     // Плитка с подписью или только значок (1.10.3) — кнопка перед
-    // переключателем; у скрытого пункта она неактивна.
+    // переключателем; у скрытого пункта она неактивна. Размер — у каждой
+    // плитки, и у разделов приложения (27.12.2026, отзыв владельца:
+    // «пропала возможность настраивать размер»).
     final iconOnly = ref.watch(favoriteIconOnlyProvider);
     Widget sizeToggle(String key, {bool enabled = true}) {
       final small = iconOnly.contains(key);
@@ -2199,56 +2096,45 @@ class _FavoritesEditor extends ConsumerWidget {
       );
     }
 
-    Widget quickRow(DrawerQuickItem item, IconData icon, String label) => ListTile(
+    Widget row(String key, IconData icon, String label, {required bool on, required void Function(bool on) set}) =>
+        ListTile(
           dense: true,
           leading: Icon(icon),
           title: Text(label),
-          onTap: () => ref.read(hiddenQuickItemsProvider.notifier).setVisible(item, hidden.contains(item)),
+          onTap: () => set(!on),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            // Разделы приложения — всегда значками.
-            if (!MailDrawer._navTiles.contains(item.name))
-              sizeToggle(item.name, enabled: !hidden.contains(item)),
-            Switch(
-              key: ValueKey('favSwitch_${item.name}'),
-              value: !hidden.contains(item),
-              onChanged: (v) => ref.read(hiddenQuickItemsProvider.notifier).setVisible(item, v),
-            ),
+            sizeToggle(key, enabled: on),
+            Switch(key: ValueKey('favSwitch_$key'), value: on, onChanged: set),
           ]),
         );
+    Widget quickRow((DrawerQuickItem, IconData, String) q) => row(q.$1.name, q.$2, q.$3,
+        on: !hidden.contains(q.$1),
+        set: (v) => unawaited(ref.read(hiddenQuickItemsProvider.notifier).setVisible(q.$1, v)));
+
+    final smartFolders = ref.watch(smartFoldersProvider);
+    final view = smartViewAccounts(ref.watch);
 
     // Порядок плиток (1.10.5, просьба владельца 03.11.2026): все показанные
-    // плитки — в порядке меню (группы, разделы, избранные папки,
-    // «Настройки»); перетаскиванием за ручку — свой порядок.
+    // плитки — как в меню; перетаскиванием за ручку — свой порядок.
     final order = ref.watch(favoriteOrderProvider);
-    const drawerOrder = [
-      DrawerQuickItem.allAccounts, DrawerQuickItem.allMail,
-      DrawerQuickItem.triage, DrawerQuickItem.calendar, DrawerQuickItem.contacts, DrawerQuickItem.myDay,
-      DrawerQuickItem.board,
-      DrawerQuickItem.assignments, DrawerQuickItem.fileHub, DrawerQuickItem.notes, DrawerQuickItem.tasks,
-    ];
-    final quickByItem = {for (final q in quick) q.$1: q};
     final starred = folders.where((f) => f.isFavorite).toList()
       ..sort((a, b) => MailDrawer._localizedFolderName(a, l10n).toLowerCase()
           .compareTo(MailDrawer._localizedFolderName(b, l10n).toLowerCase()));
-    final all = orderFavorites<({String key, IconData icon, String label})>([
+    final tilesNow = orderFavorites<({String key, IconData icon, String label})>([
       for (final g in ref.watch(accountGroupsProvider))
         (key: FavoriteIconOnlyNotifier.groupKey(g.id), icon: AppIcons.folder_shared, label: g.name),
-      for (final item in drawerOrder)
-        if (quickByItem[item] case final q? when !hidden.contains(item)) (key: item.name, icon: q.$2, label: q.$3),
+      for (final q in [...mailItems, ...appItems])
+        if (!hidden.contains(q.$1)) (key: q.$1.name, icon: q.$2, label: q.$3),
+      for (final f in smartFolders)
+        if (f.enabled && f.visibleIn(view))
+          (key: FavoriteIconOnlyNotifier.smartKey(f.id), icon: smartFolderIcon(f), label: f.title(l10n.tr)),
       for (final f in starred)
         (
           key: FavoriteIconOnlyNotifier.folderKey(f.accountId, f.id),
           icon: folderIconOf(f),
           label: MailDrawer._localizedFolderName(f, l10n),
         ),
-      if (quickByItem[DrawerQuickItem.settings] case final q? when !hidden.contains(DrawerQuickItem.settings))
-        (key: DrawerQuickItem.settings.name, icon: q.$2, label: q.$3),
     ], (e) => e.key, order);
-    // Как в меню: сначала плитки, затем ряд значков.
-    final tilesNow = [
-      ...all.where((e) => !MailDrawer._navTiles.contains(e.key)),
-      ...all.where((e) => MailDrawer._navTiles.contains(e.key)),
-    ];
 
     Iterable<Widget> folderRows(FolderModel f, int depth) sync* {
       yield ListTile(
@@ -2293,23 +2179,19 @@ class _FavoritesEditor extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.s),
             child: Text(l10n.tr('favoritesTilesHint'), style: theme.textTheme.bodySmall),
           ),
-          for (final (group, items) in [
-            (l10n.tr('favoritesGroupMail'), mailItems),
-            (l10n.tr('favoritesGroupApps'), appItems),
-          ]) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, 0),
-              child: Text(group, style: theme.textTheme.titleSmall),
-            ),
-            for (final (item, icon, label) in items) quickRow(item, icon, label),
-            // Отборы писем — умные папки (раздел меню над «Избранным»).
-            if (identical(items, mailItems))
+          for (final (group, rows) in [
+            (l10n.tr('favoritesGroupMail'), [for (final q in mailItems) quickRow(q)]),
+            (l10n.tr('smartFolders'), [
+              for (final f in smartFolders)
+                row(FavoriteIconOnlyNotifier.smartKey(f.id), smartFolderIcon(f), f.title(l10n.tr),
+                    on: f.enabled, set: (v) => unawaited(ref.read(smartFoldersProvider.notifier).setEnabled(f.id, v))),
+              // Создать, изменить условия, удалить — на своём экране.
               ListTile(
                 key: const ValueKey('favSmartFolders'),
                 dense: true,
-                leading: const Icon(AppIcons.manage_search),
-                title: Text(l10n.tr('smartFolders')),
-                subtitle: Text(l10n.tr('favoritesSmartHint')),
+                leading: const Icon(AppIcons.tune),
+                title: Text(l10n.tr('smartFoldersManage')),
+                subtitle: Text(l10n.tr('smartFoldersManageHint')),
                 trailing: const Icon(AppIcons.chevron_right),
                 onTap: () {
                   final nav = Navigator.of(context);
@@ -2317,6 +2199,14 @@ class _FavoritesEditor extends ConsumerWidget {
                   unawaited(openSmartFoldersScreen(nav));
                 },
               ),
+            ]),
+            (l10n.tr('favoritesGroupApps'), [for (final q in appItems) quickRow(q)]),
+          ]) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, 0),
+              child: Text(group, style: theme.textTheme.titleSmall),
+            ),
+            ...rows,
           ],
           const Divider(height: 16),
           // Порядок плиток (1.10.5).

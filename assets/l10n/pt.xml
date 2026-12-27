@@ -3835,7 +3835,7 @@
     <string name="notifyLinesHint">Quantas linhas da mensagem mostrar na notificação expandida. Para 8 e 12 linhas o texto precisa estar no aparelho; caso contrário, aparece o início.</string>
     <string name="tileIconOnly">Só ícone</string>
     <string name="tileIconText">Ícone e texto</string>
-    <string name="favoritesTilesHint">Os favoritos aparecem como blocos. O botão antes do interruptor deixa o bloco largo (ícone e texto) ou pequeno (só ícone). As seções do aplicativo são sempre ícones, em uma fileira abaixo dos blocos.</string>
+    <string name="favoritesTilesHint">Os favoritos aparecem como blocos. O botão antes do interruptor deixa o bloco largo (ícone e texto) ou pequeno (só ícone).</string>
     <string name="experimentalTitle">Recursos experimentais</string>
     <string name="experimentalDesc">Recursos em teste, desativados por padrão</string>
     <string name="experimentalIntro">Recursos novos em teste. Vêm desativados e podem mudar, ir para as configurações principais ou ser removidos.</string>
@@ -4468,7 +4468,7 @@
     <string name="categoriesOgneliss">Categorias do Ogneliss</string>
     <string name="smartFoldersManage">Gerenciar pastas inteligentes</string>
     <string name="smartFoldersHint">Uma pasta inteligente é um filtro dos seus e-mails. Fica salva só neste dispositivo e não é enviada ao servidor; os e-mails continuam em suas pastas, não são copiados e não geram notificações extras. Uma pasta desativada some do menu.</string>
-    <string name="smartTilesHint">Blocos no menu: arraste para mudar a ordem; o botão ao lado do interruptor muda o tamanho.</string>
+    <string name="smartTilesHint">Uma pasta ativada é um bloco em “Favoritos” no menu lateral. O tamanho e a ordem dos blocos são alterados lá, em “Personalizar favoritos”.</string>
     <string name="smartFolderCreate">Criar pasta inteligente</string>
     <string name="smartFolderNew">Nova pasta inteligente</string>
     <string name="smartFolderEdit">Editar pasta inteligente</string>
@@ -4506,7 +4506,6 @@
     <string name="smartPresetMentions">Menções</string>
     <string name="favoritesGroupMail">E-mail</string>
     <string name="favoritesGroupApps">Seções</string>
-    <string name="favoritesSmartHint">Não lidos, sinalizados, em acompanhamento, mais tarde, VIP e com anexos agora são pastas inteligentes: ative as que precisar</string>
     <string name="smartScopeView">Caixa aberta</string>
     <string name="smartScopeHint">A caixa aberta é a escolhida no menu (em “Todas as caixas” ou em um grupo, todas as caixas dele). Uma pasta com caixas escolhidas só aparece no menu quando uma delas está aberta: as caixas de trabalho e pessoal têm suas próprias pastas inteligentes.</string>
     <string name="tasksShow">Mostrar tarefas</string>
@@ -4666,4 +4665,5 @@
     <string name="gmailStep1Open">Abrir as configurações do Google</string>
     <string name="gmailStep2">Crie uma senha de app. O nome pode ser qualquer um, por exemplo Ogneliss.</string>
     <string name="gmailStep3">Copie a senha de 16 letras e cole no campo abaixo.</string>
+    <string name="smartFoldersManageHint">Criar a sua, alterar condições, excluir</string>
 </resources>

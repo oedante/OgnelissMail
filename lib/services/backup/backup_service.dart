@@ -27,6 +27,7 @@ import '../../core/logging/app_logger.dart';
 import '../../core/security/secure_storage_service.dart';
 import '../../data/database/app_database.dart';
 import '../../features/mail/providers/drawer_prefs.dart' show HiddenQuickItemsNotifier;
+import '../../features/mail/providers/favorites_merge.dart' show favoritesMergedKey;
 
 class BackupException implements Exception {
   /// Ключ строки перевода: backupErrPassword, backupErrFormat, backupErrNewer.
@@ -271,7 +272,12 @@ class BackupService {
     var settings = 0;
     final s = (payload['settings'] as Map?)?.cast<String, dynamic>() ?? const {};
     // Копия — от того, кто приложением уже пользовался: меню — как у него.
-    if (s.isNotEmpty) await prefs.remove(HiddenQuickItemsNotifier.newUserKey);
+    if (s.isNotEmpty) {
+      await prefs.remove(HiddenQuickItemsNotifier.newUserKey);
+      // Копия из прежней версии: «Умные папки» там отдельным разделом меню —
+      // перенести в «Избранное» (в новой копии отметка о переносе есть).
+      await prefs.remove(favoritesMergedKey);
+    }
     for (final e in s.entries) {
       if (_skipKey(e.key)) continue;
       final m = (e.value as Map).cast<String, dynamic>();

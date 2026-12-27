@@ -390,14 +390,14 @@ class _AccountRow extends ConsumerWidget {
       for (final id in chosen)
         ?folders.where((f) => f.id == id).firstOrNull,
     ];
-    // Умные папки этого ящика (включённые и видные в нём).
+    // Умные папки, видные в этом ящике; выключатель в меню их не убирает.
     final smartAll = ref.watch(smartFoldersProvider);
     final smart = [
       for (final id in chosen)
         if (id.startsWith(BoardFoldersNotifier.smartPrefix))
           ?smartAll
               .where((f) => f.id == id.substring(BoardFoldersNotifier.smartPrefix.length) &&
-                  f.enabled && f.visibleIn([account.id]))
+                  f.visibleIn([account.id]))
               .firstOrNull,
     ];
     final label = ref.watch(accountLabelsProvider)[account.id] ??
@@ -718,8 +718,11 @@ Future<void> pickBoardFolders(BuildContext context, WidgetRef ref, AccountModel 
     for (final f in folders)
       if (f.type != FolderType.inbox && f.type != FolderType.outbox) f,
   ];
-  final smart = [for (final f in smartAll) if (f.enabled && f.visibleIn([account.id])) f];
   String smartKey(SmartFolder f) => '${BoardFoldersNotifier.smartPrefix}${f.id}';
+  // Те, что в меню или уже на карточке; в меню нет ни одной — на выбор все.
+  final smartHere = [for (final f in smartAll) if (f.visibleIn([account.id])) f];
+  final smartUsed = [for (final f in smartHere) if (f.enabled || chosen.contains(smartKey(f))) f];
+  final smart = smartUsed.isEmpty ? smartHere : smartUsed;
   final picked = {...chosen};
   final result = await showAppSheet<List<String>>(
     context: context,

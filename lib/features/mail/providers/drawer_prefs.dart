@@ -6,13 +6,15 @@
 // переустановке теряются без вреда. Избранные ПАПКИ хранятся в базе
 // (folders.is_favorite), рядом с самой папкой.
 
-import 'dart:async' show scheduleMicrotask;
+import 'dart:async' show scheduleMicrotask, unawaited;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart' show SharedPreferences;
 
 import '../../../data/providers/shared_prefs_provider.dart';
 import 'peek_buttons.dart' show MailMoreAction;
 import '../../../services/assignments/assignment_service.dart' show assignmentsProvider;
+import 'favorites_merge.dart';
 
 /// Быстрые разделы «Избранного». Порядок — как в меню.
 /// fileHub — «Файлы из писем»: по умолчанию виден.
@@ -35,6 +37,7 @@ const _kCollapsed = 'drawer_collapsed_folders';
 class HiddenQuickItemsNotifier extends Notifier<Set<DrawerQuickItem>> {
   @override
   Set<DrawerQuickItem> build() {
+    mergeSmartIntoFavorites(ref.read(sharedPrefsProvider));
     final raw = ref.read(sharedPrefsProvider).getStringList(_kHiddenQuick);
     // По умолчанию фильтры (Непрочитанные, С флагом, VIP, Вложения) скрыты:
     // они дублируют кнопку фильтра в шапке списка и занимали полменю.
@@ -67,6 +70,14 @@ class HiddenQuickItemsNotifier extends Notifier<Set<DrawerQuickItem>> {
     if (prefs.getStringList(_kHiddenQuick) != null) return;
     await prefs.setBool(newUserKey, true);
     state = {...state, DrawerQuickItem.assignments};
+  }
+
+  /// Убрать все быстрые разделы (перенос прежнего меню).
+  static Future<void> hideAll(SharedPreferences prefs) async {
+    for (final v in _optIn) {
+      unawaited(prefs.setBool('$_kOptInOn${v.name}', false));
+    }
+    await prefs.setStringList(_kHiddenQuick, [for (final v in DrawerQuickItem.values) v.name]);
   }
 
   /// Появилось первое поручение — раздел нужен, правило для новых снято.
@@ -122,27 +133,49 @@ final assignmentsHiddenForNewUserProvider = Provider.autoDispose<bool>((ref) {
   return true;
 });
 
+/// Разделы приложения в «Избранном» — ключи плиток, в порядке меню (по
+/// умолчанию — после почты, умных папок и избранных папок).
+final favoriteSections = [
+  for (final v in const [
+    DrawerQuickItem.calendar,
+    DrawerQuickItem.contacts,
+    DrawerQuickItem.myDay,
+    DrawerQuickItem.board,
+    DrawerQuickItem.assignments,
+    DrawerQuickItem.fileHub,
+    DrawerQuickItem.notes,
+    DrawerQuickItem.tasks,
+    DrawerQuickItem.settings,
+  ])
+    v.name,
+];
+
 /// Плитки «Избранного» (1.10.2, просьба владельца: «панелями в стиле пуска
 /// Windows 10»): ключи пунктов, показанных только значком; остальные — значок
 /// с подписью. Ключ — DrawerQuickItem.name, «group:<id>»,
-/// «folder:<ящик>/<папка>» или «smart:<id>» (умная папка).
+/// «folder:<ящик>/<папка>» или «smart:<id>» (умная папка). Разделы
+/// приложения по умолчанию маленькие (27.12.2026): почта и папки важнее.
 class FavoriteIconOnlyNotifier extends Notifier<Set<String>> {
-  static const _k = 'drawer_fav_icon_only';
+  static const prefKey = 'drawer_fav_icon_only';
 
   @override
-  Set<String> build() => (ref.read(sharedPrefsProvider).getStringList(_k) ?? const []).toSet();
+  Set<String> build() {
+    final prefs = ref.read(sharedPrefsProvider);
+    mergeSmartIntoFavorites(prefs);
+    return (prefs.getStringList(prefKey) ?? const []).toSet();
+  }
 
   static String folderKey(String accountId, String folderId) => 'folder:$accountId/$folderId';
   static String groupKey(String id) => 'group:$id';
 
-  /// Плитка умной папки (30.11.2026: раздел «Умные папки» — тоже плитками).
+  /// Плитка умной папки.
   static String smartKey(String id) => 'smart:$id';
 
   Future<void> set(String key, bool iconOnly) async {
     final next = {...state};
     iconOnly ? next.add(key) : next.remove(key);
     state = next;
-    await ref.read(sharedPrefsProvider).setStringList(_k, next.toList());
+    await ref.read(sharedPrefsProvider).setStringList(prefKey, next.toList());
   }
 }
 
@@ -174,21 +207,25 @@ final collapsedFoldersProvider =
     NotifierProvider<CollapsedFoldersNotifier, Set<String>>(CollapsedFoldersNotifier.new);
 
 /// Разделы бокового меню, которые пользователь убрал (2.7.17, просьба
-/// пользователей 07.12.2026): «Папки», «Умные папки», «Избранное». По
-/// умолчанию видны все. Вернуть — «Настройки → Текст и экран → Разделы
+/// пользователей 07.12.2026): «Папки», «Избранное» (умные папки с 27.12.2026 —
+/// его плитки). По умолчанию видны все. Вернуть — «Настройки → Текст и экран → Разделы
 /// бокового меню»; вход в настройки в меню остаётся всегда (MailDrawer:
 /// без плитки «Настройки» и ряда ящиков — строка «Настройки» внизу).
-enum DrawerSection { folders, smart, favorites }
+enum DrawerSection { folders, favorites }
 
 class HiddenDrawerSectionsNotifier extends Notifier<Set<DrawerSection>> {
   static const prefKey = 'drawer_sections_hidden';
 
   @override
-  Set<DrawerSection> build() => {
-        for (final name in ref.read(sharedPrefsProvider).getStringList(prefKey) ?? const <String>[])
-          for (final v in DrawerSection.values)
-            if (v.name == name) v,
-      };
+  Set<DrawerSection> build() {
+    final prefs = ref.read(sharedPrefsProvider);
+    mergeSmartIntoFavorites(prefs);
+    return {
+      for (final name in prefs.getStringList(prefKey) ?? const <String>[])
+        for (final v in DrawerSection.values)
+          if (v.name == name) v,
+    };
+  }
 
   Future<void> setVisible(DrawerSection section, bool visible) async {
     final next = {...state};
@@ -576,16 +613,26 @@ final confirmMailDeleteProvider =
 /// Порядок плиток «Избранного» (1.10.5, просьба владельца 03.11.2026:
 /// «возможность менять порядок пунктов»): ключи плиток в нужном порядке
 /// (те же, что у [FavoriteIconOnlyNotifier]). Плитки, которых в списке нет
-/// (новые), — после упорядоченных, в обычном порядке.
+/// (новые), — за своей обычной соседкой ([orderFavorites]).
 class FavoriteOrderNotifier extends Notifier<List<String>> {
   static const _k = 'drawer_fav_order';
 
   @override
   List<String> build() => ref.read(sharedPrefsProvider).getStringList(_k) ?? const [];
 
+  /// [keys] — плитки, которые сейчас в меню, в новом порядке. Остальные
+  /// (папки другого ящика, выключенные пункты) сохраняют свои места.
   Future<void> set(List<String> keys) async {
-    state = List.unmodifiable(keys);
-    await ref.read(sharedPrefsProvider).setStringList(_k, keys);
+    final next = keys.iterator;
+    final order = [
+      for (final k in state)
+        if (!keys.contains(k)) k else if (next.moveNext()) next.current,
+    ];
+    while (next.moveNext()) {
+      order.add(next.current);
+    }
+    state = List.unmodifiable(order);
+    await ref.read(sharedPrefsProvider).setStringList(_k, order);
   }
 
   Future<void> reset() async {
@@ -597,17 +644,37 @@ class FavoriteOrderNotifier extends Notifier<List<String>> {
 final favoriteOrderProvider =
     NotifierProvider<FavoriteOrderNotifier, List<String>>(FavoriteOrderNotifier.new);
 
-/// [items] в порядке [order] (по ключу [key]); не упомянутые — следом, в
-/// прежнем порядке.
-List<T> orderFavorites<T>(List<T> items, String Function(T) key, List<String> order) {
-  if (order.isEmpty) return items;
-  final pos = {for (final (i, k) in order.indexed) k: i};
-  final indexed = [for (final (i, t) in items.indexed) (i, t)];
-  indexed.sort((a, b) {
-    final pa = pos[key(a.$2)] ?? order.length + a.$1;
-    final pb = pos[key(b.$2)] ?? order.length + b.$1;
-    return pa.compareTo(pb);
-  });
-  return [for (final e in indexed) e.$2];
+/// Обычное место плитки: группы, «Все ящики», «Вся почта», умные папки,
+/// прочее почтовое, избранные папки, разделы приложения.
+int _favoriteRank(String key) {
+  if (key.startsWith('group:')) return 0;
+  if (key == DrawerQuickItem.allAccounts.name) return 1;
+  if (key == DrawerQuickItem.allMail.name) return 2;
+  if (key.startsWith('smart:')) return 3;
+  if (key.startsWith('folder:')) return 5;
+  final section = favoriteSections.indexOf(key);
+  return section < 0 ? 4 : 10 + section;
 }
 
+/// [items] в порядке [order] (по ключу [key]). Не упомянутая (новая) плитка —
+/// сразу за той, что стоит перед ней в обычном порядке: умная папка — рядом с
+/// почтой, раздел — рядом с разделами, а не в конце.
+List<T> orderFavorites<T>(List<T> items, String Function(T) key, List<String> order) {
+  final usual = [for (final (i, t) in items.indexed) (i, t)]
+    ..sort((a, b) {
+      final d = _favoriteRank(key(a.$2)).compareTo(_favoriteRank(key(b.$2)));
+      return d != 0 ? d : a.$1.compareTo(b.$1);
+    });
+  if (order.isEmpty) return [for (final e in usual) e.$2];
+  final pos = {for (final (i, k) in order.indexed) k: i};
+  final result = [
+    for (final e in usual)
+      if (pos.containsKey(key(e.$2))) e.$2,
+  ]..sort((a, b) => pos[key(a)]!.compareTo(pos[key(b)]!));
+  for (final (i, e) in usual.indexed) {
+    if (pos.containsKey(key(e.$2))) continue;
+    final before = i == 0 ? -1 : result.indexWhere((t) => key(t) == key(usual[i - 1].$2));
+    result.insert(before + 1, e.$2);
+  }
+  return result;
+}

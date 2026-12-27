@@ -5,7 +5,9 @@
 // четырёх колонок (на широком экране — больше); плитка «только значок»
 // занимает одну клетку, «значок с подписью» — две. Плоские, со скруглением
 // 8 dp, без теней: спокойный деловой вид. Выбранная — цветом выбора темы.
-// Число (непрочитанные) — в правом верхнем углу.
+// Число (непрочитанные) — в правом верхнем углу. Следующая плитка не
+// поместилась — широкие плитки ряда занимают его до края, дыр в сетке нет;
+// последний ряд заканчивается, где закончился (27.12.2026).
 
 import 'package:material_ui/material_ui.dart';
 
@@ -71,26 +73,70 @@ class TileGrid extends StatelessWidget {
         final w = c.maxWidth;
         var cols = ((w + gap) / (minCell + gap)).floor();
         if (cols < 4) cols = 4;
+        var rows = _rows(items, cols);
+        // Одинокая плитка в последнем ряду — на колонку меньше, если рядов от
+        // этого не прибавится.
+        if (cols > 4 && rows.length > 1 && rows.last.length == 1) {
+          final fewer = _rows(items, cols - 1);
+          if (fewer.length == rows.length && fewer.last.length > 1) {
+            rows = fewer;
+            cols--;
+          }
+        }
         final cell = (w - gap * (cols - 1)) / cols;
         // Крупный шрифт — плитка выше: подпись с числом обрезалась снизу.
         // Высота одна на всю сетку, чтобы ряды не рвались.
         final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
         final h = height + (scale > 1 ? 14 * (scale - 1) : 0);
-        return Wrap(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           spacing: gap,
-          runSpacing: gap,
           children: [
-            for (final t in items)
-              SizedBox(
-                key: ValueKey('tile_${t.id}'),
-                width: t.iconOnly ? cell : cell * 2 + gap,
-                height: h,
-                child: _Tile(item: t),
+            for (final (i, row) in rows.indexed)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: gap,
+                children: [
+                  for (final wide in [
+                    cell * 2 + gap + (i < rows.length - 1 || i == 0 ? _spare(row, cols) * (cell + gap) : 0),
+                  ])
+                    for (final t in row)
+                      SizedBox(
+                        key: ValueKey('tile_${t.id}'),
+                        width: t.iconOnly ? cell : wide,
+                        height: h,
+                        child: _Tile(item: t),
+                      ),
+                ],
               ),
           ],
         );
       }),
     );
+  }
+
+  static int _span(TileItem t) => t.iconOnly ? 1 : 2;
+
+  /// Плитки по рядам, в своём порядке.
+  static List<List<TileItem>> _rows(List<TileItem> items, int cols) {
+    final rows = <List<TileItem>>[];
+    var used = cols;
+    for (final t in items) {
+      if (used + _span(t) > cols) {
+        rows.add([]);
+        used = 0;
+      }
+      rows.last.add(t);
+      used += _span(t);
+    }
+    return rows;
+  }
+
+  /// Сколько свободных клеток ряда приходится на каждую его широкую плитку.
+  static double _spare(List<TileItem> row, int cols) {
+    final wide = row.where((t) => !t.iconOnly).length;
+    return wide == 0 ? 0 : (cols - row.fold(0, (n, t) => n + _span(t))) / wide;
   }
 }
 

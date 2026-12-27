@@ -33,4 +33,39 @@ void main() {
       await done(tester, db);
     });
   }
+
+  // Свой набор: умных папок нет, разделы разного размера, свой порядок;
+  // настройка «Избранного» — сверху и ниже.
+  for (final (tag, prefs) in const [
+    ('sections', {
+      'drawer_sections_hidden': ['smart'],
+      'drawer_quick_hidden': ['triage', 'myDay', 'board', 'tasks', 'unread', 'flagged', 'vip', 'attachments'],
+      'drawer_quick_on_contacts': true,
+      'drawer_fav_order': ['allMail', 'contacts', 'assignments', 'notes', 'fileHub'],
+    }),
+    ('sizes', {
+      'drawer_favorites_merged_v1': true,
+      'drawer_fav_icon_only': ['board', 'myDay', 'notes', 'tasks', 'smart:preset_flagged'],
+    }),
+  ]) {
+    testWidgets('menu $tag', (tester) async {
+      catchOverflow(tag);
+      final db = (await tester.runAsync(() => seed(accounts: 2, custom: 3)))!;
+      await pumpShell(tester, db: db, prefs: await prefsOf({...prefs}), size: const Size(411, 891));
+      await openMenu(tester);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/menu_$tag.png'));
+      if (tag == 'sizes') {
+        await tester.tap(find.byTooltip('Настроить избранное'));
+        await settle(tester);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/menu_editor.png'));
+        for (var i = 0; i < 2; i++) {
+          await tester.drag(find.byKey(const ValueKey('favSwitch_smart:preset_flagged')).hitTestable(), Offset(0, i == 0 ? -250 : -560));
+          await settle(tester);
+        }
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/menu_editor_2.png'));
+      }
+      expect(errors, isEmpty);
+      await done(tester, db);
+    });
+  }
 }

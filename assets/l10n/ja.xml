@@ -4647,4 +4647,5 @@
     <string name="phoneOpenChat">チャットを開く</string>
     <string name="calls">通話</string>
     <string name="uiFontAdd">フォントを追加</string>
+    <string name="authEx403It">サーバーが接続を拒否しました（403）。IT 部門にお問い合わせください。このアプリからのメールアクセスがブロックされている可能性があります。</string>
 </resources>

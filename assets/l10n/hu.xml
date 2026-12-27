@@ -4668,4 +4668,5 @@
     <string name="phoneOpenChat">Csevegés megnyitása</string>
     <string name="calls">Hívások</string>
     <string name="uiFontAdd">Betűtípus hozzáadása</string>
+    <string name="authEx403It">A kiszolgáló elutasította a kapcsolatot (403). Forduljon az IT-osztályhoz: a levelezés elérése ebből az alkalmazásból le lehet tiltva.</string>
 </resources>

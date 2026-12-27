@@ -4674,4 +4674,5 @@
     <string name="phoneOpenChat">Åpne chat</string>
     <string name="calls">Anrop</string>
     <string name="uiFontAdd">Legg til skrifttype</string>
+    <string name="authEx403It">Serveren avviste tilkoblingen (403). Kontakt IT-avdelingen: tilgang til e-post fra denne appen kan være blokkert.</string>
 </resources>

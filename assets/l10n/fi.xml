@@ -4674,4 +4674,5 @@
     <string name="phoneOpenChat">Avaa keskustelu</string>
     <string name="calls">Puhelut</string>
     <string name="uiFontAdd">Lisää fontti</string>
+    <string name="authEx403It">Palvelin hylkäsi yhteyden (403). Ota yhteyttä IT-osastoon: sähköpostin käyttö tästä sovelluksesta voi olla estetty.</string>
 </resources>

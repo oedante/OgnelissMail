@@ -4674,4 +4674,5 @@
     <string name="phoneOpenChat">Abrir chat</string>
     <string name="calls">Llamadas</string>
     <string name="uiFontAdd">Añadir fuente</string>
+    <string name="authEx403It">El servidor rechazó la conexión (403). Contacta con tu departamento de TI: puede que el acceso al correo desde esta app esté bloqueado.</string>
 </resources>

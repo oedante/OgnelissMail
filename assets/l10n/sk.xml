@@ -4707,4 +4707,5 @@
     <string name="phoneOpenChat">Otvoriť čet</string>
     <string name="calls">Hovory</string>
     <string name="uiFontAdd">Pridať písmo</string>
+    <string name="authEx403It">Server odmietol pripojenie (403). Obráťte sa na svoje IT oddelenie: prístup k pošte z tejto aplikácie môže byť zablokovaný.</string>
 </resources>

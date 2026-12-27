@@ -4647,4 +4647,5 @@
     <string name="phoneOpenChat">打开聊天</string>
     <string name="calls">通话</string>
     <string name="uiFontAdd">添加字体</string>
+    <string name="authEx403It">服务器拒绝了连接（403）。请联系 IT 部门：通过此应用访问邮件可能已被禁止。</string>
 </resources>

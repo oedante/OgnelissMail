@@ -4673,4 +4673,5 @@
     <string name="phoneOpenChat">चैट खोलें</string>
     <string name="calls">कॉल</string>
     <string name="uiFontAdd">फ़ॉन्ट जोड़ें</string>
+    <string name="authEx403It">सर्वर ने कनेक्शन अस्वीकार कर दिया (403)। अपने IT विभाग से संपर्क करें: हो सकता है इस ऐप से मेल का एक्सेस ब्लॉक हो।</string>
 </resources>

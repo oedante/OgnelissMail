@@ -4647,4 +4647,5 @@
     <string name="phoneOpenChat">Buka chat</string>
     <string name="calls">Panggilan</string>
     <string name="uiFontAdd">Tambahkan font</string>
+    <string name="authEx403It">Server menolak koneksi (403). Hubungi departemen TI Anda: akses email dari aplikasi ini mungkin diblokir.</string>
 </resources>

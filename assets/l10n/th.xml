@@ -4647,4 +4647,5 @@
     <string name="phoneOpenChat">เปิดแชต</string>
     <string name="calls">การโทร</string>
     <string name="uiFontAdd">เพิ่มแบบอักษร</string>
+    <string name="authEx403It">เซิร์ฟเวอร์ปฏิเสธการเชื่อมต่อ (403) ติดต่อฝ่ายไอที: อาจมีการบล็อกการเข้าถึงอีเมลจากแอปนี้</string>
 </resources>

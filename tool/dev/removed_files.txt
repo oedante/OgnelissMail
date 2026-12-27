@@ -10,6 +10,13 @@ assets/fonts/medeo/MedeoSans-Medium.ttf
 assets/fonts/medeo/MedeoSans-OFL.txt
 assets/fonts/medeo/MedeoSans-Regular.ttf
 assets/fonts/medeo/MedeoSans-SemiBold.ttf
+docs/screenshots/desktop-mail.png
+docs/screenshots/phone-calendar.png
+docs/screenshots/phone-contacts.png
+docs/screenshots/phone-mail.png
+docs/screenshots/phone-message.png
+docs/screenshots/phone-my-day.png
+docs/screenshots/phone-tasks.png
 lib/features/assignments/providers/assignments_provider.dart
 lib/features/assignments/screens/assignment_detail_screen.dart
 lib/features/assignments/screens/assignment_list_screen.dart

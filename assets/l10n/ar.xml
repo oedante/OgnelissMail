@@ -4777,4 +4777,5 @@
     <string name="phoneOpenChat">فتح المحادثة</string>
     <string name="calls">المكالمات</string>
     <string name="uiFontAdd">إضافة خط</string>
+    <string name="authEx403It">رفض الخادم الاتصال (403). تواصل مع قسم تقنية المعلومات لديك: قد يكون الوصول إلى البريد من هذا التطبيق محظورًا.</string>
 </resources>

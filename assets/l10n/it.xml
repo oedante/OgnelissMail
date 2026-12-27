@@ -4674,4 +4674,5 @@
     <string name="phoneOpenChat">Apri chat</string>
     <string name="calls">Chiamate</string>
     <string name="uiFontAdd">Aggiungi carattere</string>
+    <string name="authEx403It">Il server ha rifiutato la connessione (403). Contatta il reparto IT: l\'accesso alla posta da questa app potrebbe essere bloccato.</string>
 </resources>

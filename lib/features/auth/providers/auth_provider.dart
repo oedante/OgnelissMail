@@ -7,7 +7,7 @@
 // - Сохранение аккаунтов в БД (не требует повторного ввода)
 
 import '../../../services/security/managed_config.dart' show ManagedPolicy;
-import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../../services/mail/engine/mail_engine_service.dart';
@@ -365,10 +365,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
       return msg('authExCert');
     }
     if (e.contains('403')) {
-      return l10n.tr('authEx403').replaceAll('{setting}', l10n.tr(EasCompatSwitch.keys.$1)) + tech;
+      return refused403Text(l10n, compat: DeviceUserAgent.compatMode) + tech;
     }
     return msg('authExGeneric');
   }
+
+  /// Совет при 403. Переключатель совместимости предлагаем, только пока он
+  /// выключен: с включённым решает организация — сразу к ИТ (2.10.1).
+  @visibleForTesting
+  static String refused403Text(AppLocalizations l10n, {required bool compat}) => compat
+      ? l10n.tr('authEx403It')
+      : l10n.tr('authEx403').replaceAll('{setting}', l10n.tr(EasCompatSwitch.keys.$1));
 
   /// Завершение успешного входа Exchange (общее для EWS и EAS).
   Future<void> _finishExchangeLogin(AccountModel account, String password, String email, String via) async {

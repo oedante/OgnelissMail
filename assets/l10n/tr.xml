@@ -4668,4 +4668,5 @@
     <string name="phoneOpenChat">Sohbeti aç</string>
     <string name="calls">Aramalar</string>
     <string name="uiFontAdd">Yazı tipi ekle</string>
+    <string name="authEx403It">Sunucu bağlantıyı reddetti (403). BT departmanınıza başvurun: bu uygulamadan posta erişimi engellenmiş olabilir.</string>
 </resources>

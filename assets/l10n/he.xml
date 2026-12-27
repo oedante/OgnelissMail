@@ -4699,4 +4699,5 @@
     <string name="phoneOpenChat">פתיחת צ׳אט</string>
     <string name="calls">שיחות</string>
     <string name="uiFontAdd">הוספת גופן</string>
+    <string name="authEx403It">השרת סירב לחיבור (403). פנה למחלקת ה-IT: ייתכן שהגישה לדואר מהאפליקציה הזו חסומה.</string>
 </resources>

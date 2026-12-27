@@ -4675,4 +4675,7 @@
     <string name="calls">Samtal</string>
     <string name="uiFontAdd">Lägg till teckensnitt</string>
     <string name="authEx403It">Servern avvisade anslutningen (403). Kontakta it-avdelningen: åtkomst till e-post från den här appen kan vara blockerad.</string>
+    <string name="a11yReplied">Besvarat</string>
+    <string name="a11yForwarded">Vidarebefordrat</string>
+    <string name="a11yFromSystem">Aktiverat i enhetens inställningar</string>
 </resources>

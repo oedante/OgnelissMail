@@ -94,6 +94,9 @@ class NSpan {
   final double? imageWidth;
   final double? imageHeight;
 
+  /// Описание картинки из письма (alt) — для экранного диктора.
+  final String? alt;
+
   /// Шрифт, выбранный в редакторе приложения ([LetterFonts.nameOf]);
   /// null или '' — обычный.
   final String? font;
@@ -112,6 +115,7 @@ class NSpan {
     this.image,
     this.imageWidth,
     this.imageHeight,
+    this.alt,
     this.font,
   });
 }
@@ -884,7 +888,8 @@ class _Builder {
             // Картинка в ссылке — нажатие открывает ссылку (1.8.12).
             href: x.href,
             imageWidth: _dim(e.attributes['width'], st, 'width'),
-            imageHeight: _dim(e.attributes['height'], st, 'height')));
+            imageHeight: _dim(e.attributes['height'], st, 'height'),
+            alt: (e.attributes['alt'] ?? '').trim()));
         _space = false;
         return;
       case 'hr':
@@ -1555,11 +1560,17 @@ class _MailNativeBodyState extends State<MailNativeBody> {
           : () => ImageActions.download(s.image ?? '');
       return MouseRegion(
         cursor: SystemMouseCursors.click,
-        child: GestureDetector(
+        // Имя кнопки — описание из письма, без него — «Фото».
+        child: Semantics(
+          image: true,
+          button: true,
+          label: (s.alt ?? '').isEmpty ? AppLocalizations.of(context).tr('imagesCategory') : s.alt,
+          child: GestureDetector(
           onTap: href != null
               ? () => widget.onLink(href, s.text.trim())
               : () => showImageViewer(context, full, bytes: bytes),
           child: child,
+          ),
         ),
       );
     }

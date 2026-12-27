@@ -4675,4 +4675,7 @@
     <string name="calls">Gesprekken</string>
     <string name="uiFontAdd">Lettertype toevoegen</string>
     <string name="authEx403It">De server heeft de verbinding geweigerd (403). Neem contact op met je IT-afdeling: toegang tot e-mail via deze app is mogelijk geblokkeerd.</string>
+    <string name="a11yReplied">Beantwoord</string>
+    <string name="a11yForwarded">Doorgestuurd</string>
+    <string name="a11yFromSystem">Ingeschakeld in de apparaatinstellingen</string>
 </resources>

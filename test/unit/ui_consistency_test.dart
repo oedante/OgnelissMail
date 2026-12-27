@@ -87,4 +87,28 @@ void main() {
     }
     expect(bad, isEmpty);
   });
+
+  // Доступность (27.12.2026): Semantics с excludeSemantics прячет нажатие
+  // внутреннего виджета. Без своего onTap кнопка только называется — голосом
+  // и переключателем её не нажать (так молчала панель под письмом).
+  test('кнопка с excludeSemantics отдаёт своё нажатие', () {
+    final bad = <String>[];
+    for (final e in _code.entries) {
+      for (final m in RegExp(r'\bSemantics\(').allMatches(e.value)) {
+        final own = StringBuffer();
+        var depth = 1;
+        for (var i = m.end; i < e.value.length && depth > 0; i++) {
+          final c = e.value[i];
+          if ('([{'.contains(c)) depth++;
+          if (depth == 1) own.write(c);
+          if (')]}'.contains(c)) depth--;
+        }
+        final args = own.toString();
+        if (args.contains('excludeSemantics: true') && args.contains('button:') && !args.contains('onTap:')) {
+          bad.add('${e.key}: ${args.replaceAll(RegExp(r'\s+'), ' ').trim()}');
+        }
+      }
+    }
+    expect(bad, isEmpty, reason: 'Добавьте в Semantics onTap (и onLongPress)');
+  });
 }

@@ -4708,4 +4708,7 @@
     <string name="calls">Hovory</string>
     <string name="uiFontAdd">Pridať písmo</string>
     <string name="authEx403It">Server odmietol pripojenie (403). Obráťte sa na svoje IT oddelenie: prístup k pošte z tejto aplikácie môže byť zablokovaný.</string>
+    <string name="a11yReplied">Odpovedané</string>
+    <string name="a11yForwarded">Preposlané</string>
+    <string name="a11yFromSystem">Zapnuté v nastaveniach zariadenia</string>
 </resources>

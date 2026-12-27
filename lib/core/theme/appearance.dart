@@ -267,6 +267,21 @@ abstract final class AccentFit {
   /// Запас над нормой AA (4,5:1): расчёт яркости округляет.
   static const target = 4.6;
 
+  /// Цвет [base] текстом на [on]: тон тот же, яркость — ровно такая, чтобы
+  /// надпись читалась ([target]). Проверка доступности 27.12.2026: имя ящика и
+  /// категория в строке письма были 2,2–4,2 : 1.
+  static Color textOn(Color base, Color on) {
+    if (contrast(base, on) >= target) return base;
+    final darker = on.computeLuminance() > 0.18;
+    var h = HSLColor.fromColor(base);
+    for (var i = 0; i < 50; i++) {
+      h = h.withLightness((h.lightness + (darker ? -0.02 : 0.02)).clamp(0.0, 1.0));
+      final c = h.toColor();
+      if (contrast(c, on) >= target) return c;
+    }
+    return darker ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
+  }
+
   /// Акцент для светлой темы: тон и насыщенность [base], яркость — не выше
   /// 45 % и такая, чтобы и белый текст на акценте, и акцент как текст на
   /// фоне [on] проходили AA.

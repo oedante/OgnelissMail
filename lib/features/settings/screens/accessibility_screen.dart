@@ -49,9 +49,9 @@ class AccessibilityScreen extends ConsumerWidget {
             SettingsSwitchItem(
               icon: AppIcons.contrast,
               title: l10n.tr('highContrast'),
-              subtitle: l10n.tr('highContrastDesc'),
-              value: settings.highContrast,
-              onChanged: (v) => notifier.setHighContrast(v),
+              subtitle: l10n.tr(MediaQuery.highContrastOf(context) ? 'a11yFromSystem' : 'highContrastDesc'),
+              value: settings.highContrast || MediaQuery.highContrastOf(context),
+              onChanged: MediaQuery.highContrastOf(context) ? null : notifier.setHighContrast,
             ),
             // Размер шрифта — одна настройка, в «Тексте и экране»; второй
             // ползунок под другим названием путал (26.12.2026).

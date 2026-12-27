@@ -235,7 +235,13 @@ class _QuickLongPressState extends State<QuickLongPress> with SingleTickerProvid
         child: child,
       );
     }
-    return RawGestureDetector(
+    // Экранному диктору — только само удержание: распознаватель правой кнопки
+    // мыши объявлял «нажать», которое ничего не делает, и строка звучала
+    // двумя элементами (проверка доступности 27.12.2026).
+    return Semantics(
+      onLongPress: cb,
+      child: RawGestureDetector(
+      excludeFromSemantics: true,
       behavior: widget.behavior,
       gestures: <Type, GestureRecognizerFactory>{
         // Правая кнопка мыши и нажатие двумя пальцами на тачпаде (14.11.2026,
@@ -267,6 +273,7 @@ class _QuickLongPressState extends State<QuickLongPress> with SingleTickerProvid
         ),
       },
       child: child,
+      ),
     );
   }
 }
@@ -292,7 +299,12 @@ class SecondaryTap extends StatelessWidget {
   @override
   Widget build(BuildContext context) => onTap == null
       ? child
-      : GestureDetector(behavior: HitTestBehavior.deferToChild, onSecondaryTapUp: secondaryAsHold(onTap), child: child);
+      : GestureDetector(
+          behavior: HitTestBehavior.deferToChild,
+          onSecondaryTapUp: secondaryAsHold(onTap),
+          // Диктору — нечего: удержание называет сам [child].
+          excludeFromSemantics: true,
+          child: child);
 }
 
 /// Двойной щелчок мышью на компьютере (14.11.2026). Обычный onDoubleTap Flutter

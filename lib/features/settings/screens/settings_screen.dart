@@ -368,6 +368,7 @@ class _SearchField extends StatelessWidget {
         button: true,
         label: label,
         excludeSemantics: true,
+        onTap: onTap,
         child: Material(
           color: theme.colorScheme.surfaceContainerHigh,
           shape: const StadiumBorder(),

@@ -776,6 +776,7 @@ class _MonthGrid extends StatelessWidget {
         selected: sel,
         label: DateFormat.yMMMMEEEEd(loc).format(d),
         excludeSemantics: true,
+        onTap: ok ? () => onPick(d) : null,
         child: InkResponse(
           onTap: ok ? () => onPick(d) : null,
           radius: _cell / 2,

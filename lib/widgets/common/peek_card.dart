@@ -50,6 +50,10 @@ class PeekAction {
   /// Карточка не закрывается (кнопка «Ещё» — развернуть список).
   final bool keepOpen;
 
+  /// «Ещё»: список развёрнут или нет — для экранного диктора; null — обычная
+  /// кнопка.
+  final bool? expanded;
+
   const PeekAction({
     required this.icon,
     required this.label,
@@ -57,6 +61,7 @@ class PeekAction {
     this.filled = false,
     this.color,
     this.keepOpen = false,
+    this.expanded,
   });
 }
 
@@ -139,12 +144,16 @@ class _PeekBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Positioned.fill(
-      child: GestureDetector(
+      child: Semantics(
+        button: true,
+        label: MaterialLocalizations.of(context).closeButtonLabel,
+        child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => Navigator.of(context).pop(),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
           child: ColoredBox(color: Colors.black.withValues(alpha: dark ? 0.45 : 0.28)),
+        ),
         ),
       ),
     );
@@ -224,6 +233,7 @@ class _PeekOverlayState extends State<_PeekOverlay> {
           icon: _expanded ? AppIcons.expand_less : AppIcons.more_horiz,
           label: widget.moreLabel,
           keepOpen: true,
+          expanded: _expanded,
           onTap: _toggle,
         ),
     ];
@@ -564,6 +574,7 @@ class _PeekActionsRowState extends State<PeekActionsRow> implements HoldTarget {
                 child: Semantics(
                   button: true,
                   label: a.label,
+                  expanded: a.expanded,
                   child: InkWell(
                     key: _keys[i],
                     borderRadius: BorderRadius.circular(16),

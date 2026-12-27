@@ -4681,4 +4681,7 @@
     <string name="calls">Appels</string>
     <string name="uiFontAdd">Ajouter une police</string>
     <string name="authEx403It">Le serveur a refusé la connexion (403). Contactez le service informatique : l’accès à la messagerie depuis cette app est peut-être bloqué.</string>
+    <string name="a11yReplied">Répondu</string>
+    <string name="a11yForwarded">Transféré</string>
+    <string name="a11yFromSystem">Activé dans les réglages de l’appareil</string>
 </resources>

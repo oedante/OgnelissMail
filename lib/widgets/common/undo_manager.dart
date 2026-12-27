@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/logging/app_logger.dart';
+import '../../core/utils/action_time.dart';
 
 class UndoableAction {
   final String description;
@@ -47,7 +48,11 @@ class EmailUndoManager {
   static UndoableAction? _pendingAction;
 
   /// Сколько времени можно вернуть письмо, задачу или заметку.
-  static const delay = Duration(seconds: 7);
+  /// С экранным диктором и по настройке Android — дольше ([ActionTime]).
+  static Duration get delay => ActionTime.of(const Duration(seconds: 7));
+
+  /// Время, данное ожидающему действию (для кольца отсчёта).
+  static Duration pendingFor = delay;
 
   /// Ожидающее действие (null — нет) — для строки «· Вернуть».
   static final ValueNotifier<UndoableAction?> pending = ValueNotifier<UndoableAction?>(null);
@@ -104,10 +109,11 @@ class EmailUndoManager {
     _timer?.cancel();
     _pendingAction = action;
     if (previous != null) unawaited(_run(previous));
-    deadline = DateTime.now().add(delay);
+    final time = pendingFor = delay;
+    deadline = DateTime.now().add(time);
     pending.value = action;
 
-    _timer = Timer(delay, () {
+    _timer = Timer(time, () {
       if (_pendingAction == action) {
         _pendingAction = null;
         _clearPending(action);

@@ -66,6 +66,7 @@ class QuotePersonChip extends StatelessWidget {
       button: e != null,
       label: e == null ? full : '$full, $e',
       excludeSemantics: true,
+      onTap: e == null ? null : onTap,
       child: e == null || onTap == null
           ? chip
           : InkWell(borderRadius: BorderRadius.circular(radius + 2), onTap: onTap, child: chip),

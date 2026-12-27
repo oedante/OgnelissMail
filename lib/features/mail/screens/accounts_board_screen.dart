@@ -893,6 +893,8 @@ class _StripItem extends StatelessWidget {
       button: true,
       label: unread > 0 ? '$label, $unread' : label,
       excludeSemantics: true,
+      onTap: onTap,
+      onLongPress: () => context.go('/accounts'),
       child: InkWell(
         borderRadius: BorderRadius.circular(Radii.chip),
         onTap: onTap,

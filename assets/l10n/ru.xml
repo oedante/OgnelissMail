@@ -4729,4 +4729,7 @@
     <string name="calls">Звонки</string>
     <string name="uiFontAdd">Добавить шрифт</string>
     <string name="authEx403It">Сервер отклонил подключение (403). Обратитесь в ИТ-отдел: доступ к почте из этого приложения может быть закрыт.</string>
+    <string name="a11yReplied">Отвечено</string>
+    <string name="a11yForwarded">Переслано</string>
+    <string name="a11yFromSystem">Включено в настройках устройства</string>
 </resources>

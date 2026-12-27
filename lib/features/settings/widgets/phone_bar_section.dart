@@ -40,6 +40,7 @@ class PhoneBarSection extends ConsumerWidget {
           button: true,
           label: '${l10n.tr('barSlot')} ${i + 1}: $label',
           excludeSemantics: true,
+          onTap: () => _pick(context, ref, i),
           child: InkWell(
             key: ValueKey('bar_slot_$i'),
             borderRadius: BorderRadius.circular(Radii.chip),

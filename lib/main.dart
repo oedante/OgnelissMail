@@ -105,6 +105,7 @@ import 'widgets/common/quick_long_press.dart' show HoldTiming;
 import 'widgets/common/ui_zoom.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'widgets/common/clock_format_watch.dart';
+import 'core/utils/action_time.dart';
 
 /// Глобальный контейнер Riverpod для фоновых сервисов
 late ProviderContainer globalContainer;
@@ -290,6 +291,7 @@ Future<void> main() async {
     // Удержание до карточки письма — 250 мс или системная задержка, если
     // она длиннее (спец. возможности Android, 1.6.46).
     unawaited(HoldTiming.init());
+    unawaited(ActionTime.init());
 
     // Хранилище паролей после обновления пакета до 11 (20.12.2026) — до
     // первого чтения из него (сертификаты клиента, ключ базы).
@@ -766,7 +768,12 @@ class MailApp extends ConsumerWidget {
     // «Уменьшить движение» и системное «Убрать анимацию» важнее. Переходы
     // между экранами — обычные, есть всегда; смена разделов с 06.12.2026 —
     // тем же переходом, без своего слоя (main_shell.dart).
-    final systemNoAnimations = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    // iPhone и Mac: «Уменьшение движения» — отдельный признак, Android —
+    // «Убрать анимацию» (проверка доступности 27.12.2026).
+    final systemNoAnimations = (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        (MediaQuery.maybeReduceMotionOf(context) ?? false);
+    // «Увеличение контрастности» системы — как свой «Высокий контраст».
+    final highContrast = settings.highContrast || (MediaQuery.maybeHighContrastOf(context) ?? false);
     uiAnimations = settings.uiAnimations && !settings.reduceMotion && !systemNoAnimations;
     mailPageWarm = settings.warmPage || settings.reading;
     // Шрифт интерфейса (1.8.8): его читают все темы ниже.
@@ -791,7 +798,7 @@ class MailApp extends ConsumerWidget {
       darkSeed: darkSeed,
       reading: settings.reading,
       amoled: settings.amoled,
-      highContrast: settings.highContrast,
+      highContrast: highContrast,
       dyslexiaFont: settings.dyslexiaFont,
       fontScale: settings.fontScale,
       fontFamily: AppTheme.fontFamily,
@@ -853,7 +860,7 @@ class MailApp extends ConsumerWidget {
                     ? mq.textScaler
                     : TextScaler.linear((systemScale * settings.fontScale).clamp(0.8, 3.0)))
                 .clamp(maxScaleFactor: TextScaleLimits.app),
-            disableAnimations: settings.reduceMotion || mq.disableAnimations,
+            disableAnimations: settings.reduceMotion || mq.disableAnimations || mq.reduceMotion,
           ),
           // Экран PIN — над навигатором, закрывает любое открытое окно.
           // Свой ScaffoldMessenger: чёрные плашки выключены во всём приложении.

@@ -3363,17 +3363,25 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       child: Semantics(
         label: tooltip,
         button: true,
+        enabled: onTap != null,
         excludeSemantics: true,
-        child: onLongPress == null
-            ? labeled
-            : GestureDetector(
-                onLongPress: () {
+        // Внутри всё скрыто — действие отдаём здесь, иначе кнопку не нажать
+        // голосом и переключателем.
+        onTap: button.onPressed,
+        onLongPress: onLongPress,
+        // Подпись под значком — тоже кнопка (была только сам значок, 48×40).
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: button.onPressed,
+          onLongPress: onLongPress == null
+              ? null
+              : () {
                   HapticFeedback.mediumImpact();
                   onLongPress();
                 },
-                onSecondaryTapUp: secondaryAsHold(onLongPress),
-                child: labeled,
-              ),
+          onSecondaryTapUp: secondaryAsHold(onLongPress),
+          child: labeled,
+        ),
       ),
     );
   }

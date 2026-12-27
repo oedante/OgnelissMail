@@ -89,6 +89,7 @@ class CalendarTodayPill extends StatelessWidget {
             button: true,
             label: label,
             excludeSemantics: true,
+            onTap: shown ? onTap : null,
             child: Material(
               key: const ValueKey('calendar_today_pill'),
               color: scheme.primaryContainer,

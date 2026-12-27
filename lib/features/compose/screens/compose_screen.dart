@@ -2634,7 +2634,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                   ),
 
                   // Subject
-                  TextField(
+                  Semantics(
+                    label: l10n.tr('subject'),
+                    child: TextField(
                     controller: _subjectController,
                     focusNode: _subjectFocus,
                     showCursor: !_caretInBody,
@@ -2647,6 +2649,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     ),
                     style: theme.textTheme.titleMedium,
                     textCapitalization: TextCapitalization.sentences,
+                    ),
                   ),
                   // Выбранные категории — метками под темой; касание — выбор.
                   if (_categories.isNotEmpty)
@@ -3622,7 +3625,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                 ),
               SizedBox(
                 width: 180,
-                child: TextField(
+                // Имя поля — и когда подсказки уже нет (есть адресаты).
+                child: Semantics(
+                  label: label,
+                  child: TextField(
                     controller: controller,
                     focusNode: focusNode,
                     showCursor: !_caretInBody,
@@ -3651,6 +3657,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       _onRecipientSearch(v, controller, recipients);
                     },
                     onSubmitted: add,
+                ),
                 ),
               ),
             ],
@@ -6081,7 +6088,7 @@ class _RecipientPill extends StatelessWidget {
             // Нажатие — на всю высоту плашки и 36 в ширину (было 28 × 16).
             Semantics(
               button: true,
-              label: AppLocalizations.of(context).tr('delete'),
+              label: '${AppLocalizations.of(context).tr('delete')}: $text',
               child: InkResponse(
                 onTap: onRemove,
                 radius: 16,

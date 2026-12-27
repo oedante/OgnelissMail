@@ -4648,4 +4648,7 @@
     <string name="calls">Panggilan</string>
     <string name="uiFontAdd">Tambahkan font</string>
     <string name="authEx403It">Server menolak koneksi (403). Hubungi departemen TI Anda: akses email dari aplikasi ini mungkin diblokir.</string>
+    <string name="a11yReplied">Sudah dibalas</string>
+    <string name="a11yForwarded">Sudah diteruskan</string>
+    <string name="a11yFromSystem">Diaktifkan di pengaturan perangkat</string>
 </resources>

@@ -4674,4 +4674,7 @@
     <string name="calls">कॉल</string>
     <string name="uiFontAdd">फ़ॉन्ट जोड़ें</string>
     <string name="authEx403It">सर्वर ने कनेक्शन अस्वीकार कर दिया (403)। अपने IT विभाग से संपर्क करें: हो सकता है इस ऐप से मेल का एक्सेस ब्लॉक हो।</string>
+    <string name="a11yReplied">जवाब दिया गया</string>
+    <string name="a11yForwarded">अग्रेषित किया गया</string>
+    <string name="a11yFromSystem">डिवाइस की सेटिंग में चालू है</string>
 </resources>

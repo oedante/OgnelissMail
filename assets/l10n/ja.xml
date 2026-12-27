@@ -4648,4 +4648,7 @@
     <string name="calls">通話</string>
     <string name="uiFontAdd">フォントを追加</string>
     <string name="authEx403It">サーバーが接続を拒否しました（403）。IT 部門にお問い合わせください。このアプリからのメールアクセスがブロックされている可能性があります。</string>
+    <string name="a11yReplied">返信済み</string>
+    <string name="a11yForwarded">転送済み</string>
+    <string name="a11yFromSystem">デバイスの設定でオンになっています</string>
 </resources>

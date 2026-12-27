@@ -2097,6 +2097,18 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                 child: Builder(builder: (rowCtx) => EmailListTile(
               email: item,
               timeOnly: underDay,
+              spokenActions: _selectionMode
+                  ? const {}
+                  : {
+                      l10n.delete: () => unawaited(_deleteEmail(item, l10n)),
+                      l10n.tr('archiveLbl'): () => _archiveEmail(item, l10n),
+                      l10n.tr(item.isRead ? 'markUnread' : 'markRead'): () => _toggleRead(item),
+                      l10n.tr(item.isFlagged ? 'flagClear' : 'flag'): () => _toggleFlag(item),
+                      l10n.tr('selectEmails'): () => setState(() {
+                            _selectionMode = true;
+                            _selectedIds.add(item.id);
+                          }),
+                    },
               // В «Позже» вместо даты получения — когда письмо вернётся.
               showLaterTime: ref.read(mailFilterProvider) == MailFilter.later,
               showControlDue: ref.read(mailFilterProvider) == MailFilter.control,

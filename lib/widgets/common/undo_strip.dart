@@ -165,7 +165,7 @@ class UndoStrip extends StatelessWidget {
                   key: const ValueKey('undo'),
                   text: action.description,
                   deadline: EmailUndoManager.deadline,
-                  total: EmailUndoManager.delay,
+                  total: EmailUndoManager.pendingFor,
                   onUndo: () {
                     if (EmailUndoManager.undoPending()) unawaited(HapticFeedback.selectionClick());
                   },
@@ -192,7 +192,7 @@ void showUndoNotice(String text, VoidCallback onUndo) {
   final notice = UndoNotice(text, onUndo, DateTime.now().add(EmailUndoManager.delay));
   _undoNoticeTimer?.cancel();
   undoNotice.value = notice;
-  _undoNoticeTimer = Timer(EmailUndoManager.delay, () {
+  _undoNoticeTimer = Timer(notice.deadline.difference(DateTime.now()), () {
     if (undoNotice.value == notice) undoNotice.value = null;
   });
 }

@@ -4702,4 +4702,7 @@
     <string name="calls">Apeluri</string>
     <string name="uiFontAdd">Adaugă font</string>
     <string name="authEx403It">Serverul a refuzat conexiunea (403). Contactează departamentul IT: accesul la e-mail din această aplicație poate fi blocat.</string>
+    <string name="a11yReplied">S-a răspuns</string>
+    <string name="a11yForwarded">Redirecționat</string>
+    <string name="a11yFromSystem">Activat în setările dispozitivului</string>
 </resources>

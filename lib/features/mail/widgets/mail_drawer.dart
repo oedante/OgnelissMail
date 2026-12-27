@@ -1287,14 +1287,16 @@ class MailDrawer extends ConsumerWidget {
         name,
         if (count > 0) AppLocalizations.of(context).tr('unreadCountA11y').replaceAll('{n}', label),
       ].join(', '),
-      excludeSemantics: true,
-      child: badges.Badge(
+      // Нажатие — у внешнего InkWell; здесь только имя.
+      child: ExcludeSemantics(
+        child: badges.Badge(
         showBadge: count > 0,
         position: badges.BadgePosition.topEnd(top: -6, end: -10),
         badgeContent: Text(label,
             style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
         badgeStyle: const badges.BadgeStyle(badgeColor: AppColors.errorRed, padding: EdgeInsets.all(Space.xs)),
         child: child,
+      ),
       ),
     );
   }
@@ -2353,12 +2355,17 @@ class _DrawerBand extends StatelessWidget {
           size: 20, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
       onPressed: toggle,
     );
-    return Semantics(
-      expanded: !collapsed,
-      child: InkWell(
-        onTap: toggle,
-        child: _band(context, Row(mainAxisSize: MainAxisSize.min, children: [?trailing, arrow])),
-      ),
+    return InkWell(
+      onTap: toggle,
+      // Диктору — стрелка с именем и состоянием: вся полоса вторым,
+      // безымянным нажатием только мешала (27.12.2026).
+      excludeFromSemantics: true,
+      child: _band(
+          context,
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            ?trailing,
+            Semantics(expanded: !collapsed, child: arrow),
+          ])),
     );
   }
 

@@ -4729,4 +4729,7 @@
     <string name="calls">Połączenia</string>
     <string name="uiFontAdd">Dodaj czcionkę</string>
     <string name="authEx403It">Serwer odmówił połączenia (403). Skontaktuj się z działem IT: dostęp do poczty z tej aplikacji może być zablokowany.</string>
+    <string name="a11yReplied">Odpowiedziano</string>
+    <string name="a11yForwarded">Przekazano</string>
+    <string name="a11yFromSystem">Włączone w ustawieniach urządzenia</string>
 </resources>

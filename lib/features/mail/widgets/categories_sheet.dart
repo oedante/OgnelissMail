@@ -31,6 +31,7 @@ import '../../../services/mail/engine/mail_engine_service.dart' show mailEngineS
 import '../../../widgets/common/app_sheet.dart';
 import '../../settings/providers/categories_provider.dart';
 import '../providers/mail_providers.dart' show accountsProvider;
+import '../../../core/theme/appearance.dart';
 
 /// Категории письма: категории Exchange и прежние теги (без повторов).
 List<String> mailCategoriesOf(EmailModel e) => [
@@ -542,7 +543,9 @@ class CategoryChip extends ConsumerWidget {
       child: Text(name,
           style: theme.textTheme.labelSmall?.copyWith(
               fontWeight: FontWeight.w600,
-              color: CategoryColors.ink(color, dark: theme.brightness == Brightness.dark))),
+              // Самая трудная подложка — выбранная строка.
+              color: AccentFit.textOn(
+                  color, Color.alphaBlend(color.withValues(alpha: 0.18), theme.colorScheme.secondaryContainer)))),
     );
   }
 }

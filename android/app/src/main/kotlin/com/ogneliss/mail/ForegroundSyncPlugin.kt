@@ -135,6 +135,18 @@ object ForegroundSyncPlugin {
                 // письма открывается через 250 мс, но если человек выбрал
                 // задержку длиннее — по ней.
                 "longPressTimeout" -> result.success(android.view.ViewConfiguration.getLongPressTimeout())
+                // «Время на выполнение действия» из специальных возможностей
+                // (Android 10+): сколько держать «Вернуть». Не задано — 0.
+                "actionTimeout" -> {
+                    val am = context.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE)
+                        as? android.view.accessibility.AccessibilityManager
+                    val ms = if (am != null && android.os.Build.VERSION.SDK_INT >= 29) {
+                        am.getRecommendedTimeoutMillis(1, android.view.accessibility.AccessibilityManager.FLAG_CONTENT_CONTROLS)
+                    } else {
+                        0
+                    }
+                    result.success(if (ms > 1) ms else 0)
+                }
                 // Закрыта ли приложению сеть (1.6.43): свёрнутому приложению
                 // без службы Android 16 / оболочка закрывают её — таймер
                 // главного изолята тогда не стучится к серверу зря.

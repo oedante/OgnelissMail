@@ -4648,4 +4648,7 @@
     <string name="calls">通话</string>
     <string name="uiFontAdd">添加字体</string>
     <string name="authEx403It">服务器拒绝了连接（403）。请联系 IT 部门：通过此应用访问邮件可能已被禁止。</string>
+    <string name="a11yReplied">已回复</string>
+    <string name="a11yForwarded">已转发</string>
+    <string name="a11yFromSystem">已在设备设置中开启</string>
 </resources>

@@ -2,6 +2,7 @@
 // Настройки модуля Контакты: сортировка, фото, приоритет глобального каталога.
 
 import '../../../widgets/ui/action_sheet.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
@@ -11,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../help/faq_screen.dart' show FaqButton;
 import '../../../l10n/app_localizations.dart';
 import '../../../services/device/device_contacts_sync.dart';
+import '../../../data/providers/shared_prefs_provider.dart';
+import '../../contacts/phone_actions.dart';
 import '../../mail/providers/mail_providers.dart';
 import '../providers/module_settings_provider.dart';
 import '../../../core/permissions/app_permissions.dart';
@@ -67,6 +70,7 @@ class ContactsSettingsScreen extends ConsumerWidget {
               onChanged: n.setShowContactPhotos,
             ),
           ]),
+          if (defaultTargetPlatform == TargetPlatform.android) const _CallViaSection(),
           // «Сначала глобальный каталог» убрано: поиск адресатов ранжирует
           // по частоте переписки, адресная книга организации дополняет его
           // автоматически; переключатель ни на что не влиял.
@@ -76,6 +80,53 @@ class ContactsSettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// «Чем звонить» (27.12.2026, просьба пользователя): спрашивать, телефон или
+/// звонок мессенджера, запомненный в карточке «Чем позвонить».
+class _CallViaSection extends ConsumerStatefulWidget {
+  const _CallViaSection();
+
+  @override
+  ConsumerState<_CallViaSection> createState() => _CallViaSectionState();
+}
+
+class _CallViaSectionState extends ConsumerState<_CallViaSection> {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final prefs = ref.watch(sharedPrefsProvider);
+    final via = PhoneActions.viaOf(prefs);
+    String label(CallVia? v) => v == null
+        ? l10n.tr('callViaAsk')
+        : (v.mime == PhoneActions.viaPhone || v.app.isEmpty ? l10n.tr('callViaPhone') : v.app);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SettingsSectionTitle(l10n.tr('calls')),
+      SettingsGroup(children: [
+        SettingsItem(
+          key: const ValueKey('call_via'),
+          icon: AppIcons.phone,
+          title: l10n.tr('callViaSetting'),
+          subtitle: label(via),
+          onTap: () async {
+            const phone = (mime: PhoneActions.viaPhone, app: '');
+            // Мессенджер — только запомненный: какие есть, зависит от номера.
+            final options = <CallVia?>[null, phone, if (via != null && via.mime != phone.mime) via];
+            final i = await showChoiceSheet<int>(
+              context,
+              title: l10n.tr('callViaSetting'),
+              subtitle: l10n.tr('callViaHint'),
+              selected: options.indexOf(via),
+              entries: [for (var i = 0; i < options.length; i++) AppMenuEntry(value: i, label: label(options[i]))],
+            );
+            if (i == null) return;
+            await PhoneActions.setVia(prefs, options[i]);
+            if (mounted) setState(() {});
+          },
+        ),
+      ]),
+    ]);
   }
 }
 

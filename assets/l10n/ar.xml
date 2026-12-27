@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">رد على الكل</string>
     <string name="forwardTitle">إعادة توجيه</string>
     <string name="composeStyle">نمط النص</string>
-    <string name="composeStyleHint">الخط والحجم للرسائل من صندوق البريد هذا. يُفتح شريط التنسيق بزر «Aa».</string>
+    <string name="composeStyleHint">الخط والحجم للرسائل من صندوق البريد هذا. لتغييرهما داخل الرسالة استخدم زر «Aa». يرى المستلم خطك الخاص فقط إذا كان موجودًا على جهازه، وإلا فخطًا قياسيًا مشابهًا.</string>
     <string name="composeStyleSample">مرحبًا بالجميع،\nهكذا سيبدو نص رسالتك.</string>
     <string name="font">الخط</string>
     <string name="formatting">التنسيق</string>
@@ -3765,7 +3765,6 @@
     <string name="uiFontRobotoHint">كما كان من قبل</string>
     <string name="uiFontSystem">النظام</string>
     <string name="uiFontSystemHint">خط الجهاز، كما في التطبيقات الأخرى</string>
-    <string name="uiFontCustom">خط خاص</string>
     <string name="uiFontCustomHint">ملف TTF أو OTF</string>
     <string name="uiFontFileBad">هذا الملف ليس خطًا: اختر ملف TTF أو OTF</string>
     <string name="uiFontDyslexiaNote">خط عُسر القراءة مفعَّل (تسهيلات الاستخدام)، وله الأولوية على هذا الاختيار.</string>
@@ -4769,4 +4768,13 @@
     <string name="gmailStep2">أنشئ كلمة مرور للتطبيق. الاسم اختياري، مثل Ogneliss.</string>
     <string name="gmailStep3">انسخ كلمة المرور المكوّنة من 16 حرفًا والصقها في الحقل أدناه.</string>
     <string name="smartFoldersManageHint">إنشاء مجلد خاص بك أو تغيير الشروط أو الحذف</string>
+    <string name="callVia">الاتصال عبر</string>
+    <string name="callViaPhone">الهاتف</string>
+    <string name="callViaAlways">الاتصال دائمًا بهذه الطريقة</string>
+    <string name="callViaSetting">الاتصال عبر</string>
+    <string name="callViaAsk">السؤال كل مرة</string>
+    <string name="callViaHint">إذا كان يمكن الاتصال بالرقم عبر WhatsApp أو Telegram أو Viber أو Signal</string>
+    <string name="phoneOpenChat">فتح المحادثة</string>
+    <string name="calls">المكالمات</string>
+    <string name="uiFontAdd">إضافة خط</string>
 </resources>

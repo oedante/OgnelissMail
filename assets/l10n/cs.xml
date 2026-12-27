@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Odpovědět všem</string>
     <string name="forwardTitle">Přeposlání</string>
     <string name="composeStyle">Styl textu</string>
-    <string name="composeStyleHint">Písmo a velikost pro zprávy z této schránky. Panel formátování se otevře tlačítkem „Aa“.</string>
+    <string name="composeStyleHint">Písmo a velikost pro zprávy z této schránky. Ve zprávě je změníte tlačítkem „Aa“. Vlastní písmo příjemce uvidí, jen pokud ho má i na svém zařízení, jinak podobné standardní.</string>
     <string name="composeStyleSample">Dobrý den, kolegové,\ntakto bude vypadat text vaší zprávy.</string>
     <string name="font">Písmo</string>
     <string name="formatting">Formátování</string>
@@ -3701,7 +3701,6 @@
     <string name="uiFontRobotoHint">Jako dosud</string>
     <string name="uiFontSystem">Systémové</string>
     <string name="uiFontSystemHint">Písmo zařízení, jako v jiných aplikacích</string>
-    <string name="uiFontCustom">Vlastní písmo</string>
     <string name="uiFontCustomHint">Soubor TTF nebo OTF</string>
     <string name="uiFontFileBad">Soubor není písmo: vyberte TTF nebo OTF</string>
     <string name="uiFontDyslexiaNote">Je zapnuté písmo pro dyslektiky (Přístupnost) — má přednost před touto volbou.</string>
@@ -4699,4 +4698,13 @@
     <string name="gmailStep2">Vytvořte heslo aplikace. Název může být libovolný, například Ogneliss.</string>
     <string name="gmailStep3">Zkopírujte heslo ze 16 písmen a vložte ho do pole níže.</string>
     <string name="smartFoldersManageHint">Vytvořit vlastní, změnit podmínky, odstranit</string>
+    <string name="callVia">Zavolat přes</string>
+    <string name="callViaPhone">Telefon</string>
+    <string name="callViaAlways">Vždy volat takto</string>
+    <string name="callViaSetting">Čím volat</string>
+    <string name="callViaAsk">Ptát se</string>
+    <string name="callViaHint">Pokud lze číslu volat přes WhatsApp, Telegram, Viber nebo Signal</string>
+    <string name="phoneOpenChat">Otevřít chat</string>
+    <string name="calls">Hovory</string>
+    <string name="uiFontAdd">Přidat písmo</string>
 </resources>

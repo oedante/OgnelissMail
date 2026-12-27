@@ -101,6 +101,7 @@ import 'package:ogneliss/widgets/ui/wheel_pickers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ogneliss/features/auth/screens/license_agreement_screen.dart';
 import 'package:ogneliss/widgets/ui/theme_quick_switch.dart';
+import 'package:ogneliss/features/contacts/phone_actions.dart';
 
 /// Темы снимков: светлая, тёмная, AMOLED, высокий контраст.
 final _themes = <String, ThemeData Function()>{
@@ -2011,19 +2012,74 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     final db = (await tester.runAsync(_ewsDb))!;
     final dir = Directory.systemTemp.createTempSync('shot_font');
+    UiFontLoader.debugDir = dir;
     addTearDown(() {
       dir.deleteSync(recursive: true);
-      UiFontLoader.customFamily = null;
-      UiFontLoader.customName = null;
+      UiFontLoader.reset();
       AppTheme.fontFamily = AppTheme.robotoFamily;
     });
-    final ok = await tester.runAsync(() async => UiFontLoader.setCustom(
-        prefs, 'MyFont.otf', await File('assets/fonts/OpenDyslexic-Regular.otf').readAsBytes(), dir: dir));
-    expect(ok, isTrue);
+    await tester.runAsync(() async {
+      final f = await UiFontLoader.addOwn(
+          prefs, 'MyFont.otf', await File('assets/fonts/OpenDyslexic-Regular.otf').readAsBytes());
+      await UiFontLoader.selectOwn(prefs, f!);
+    });
     AppTheme.fontFamily = AppTheme.familyFor('custom');
-    await _shot(tester, 'forum_font_settings', const AppearanceScreen(),
+    await _shot(tester, 'forum_font_settings', const GeneralSettingsScreen(),
         theme: AppTheme.lightTheme(1.0), db: db, prefs: prefs, size: const Size(393, 3200), dpr: 1, textScale: 1.0);
     await _shellShot(tester, 'forum_font_list', '/mail', db: db, prefs: prefs, theme: AppTheme.lightTheme(1.0));
+    await tester.runAsync(db.close);
+  });
+
+  // Свои шрифты — в интерфейсе и в письмах, «Чем позвонить» (27.12.2026).
+  testWidgets('шрифты письма и звонок', (tester) async {
+    SharedPreferences.setMockInitialValues({'s_active_account': 'a1'});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_ewsDb))!;
+    final dir = Directory.systemTemp.createTempSync('shot_fonts');
+    UiFontLoader.debugDir = dir;
+    addTearDown(() {
+      dir.deleteSync(recursive: true);
+      UiFontLoader.reset();
+      PhoneActions.debugApps = null;
+    });
+    await tester.runAsync(() async {
+      for (final f in const ['Regular', 'Bold']) {
+        await UiFontLoader.addOwn(prefs, '$f.otf', await File('assets/fonts/OpenDyslexic-$f.otf').readAsBytes());
+      }
+    });
+    await _shot(tester, 'fonts_ui', const GeneralSettingsScreen(),
+        theme: _themes['light']!(), db: db, prefs: prefs, size: const Size(393, 3400), dpr: 1);
+    await _shot(tester, 'fonts_letter', const AccountScreen(accountId: 'a1', page: AccountPage.sending),
+        theme: _themes['light']!(), db: db, prefs: prefs, before: (t) async {
+      await t.tap(find.text('Стиль текста'));
+      await _settle(t);
+      await t.tap(find.text('OpenDyslexic'));
+      await _settle(t);
+    });
+    PhoneActions.debugApps = (_) => const [
+          PhoneApp(id: 1, mime: 'x.com.whatsapp.voip.call', label: 'Голосовой звонок +7 912 345-67-89', app: 'WhatsApp'),
+          PhoneApp(id: 2, mime: 'x.com.whatsapp.video.call', label: 'Видеозвонок +7 912 345-67-89', app: 'WhatsApp'),
+          PhoneApp(id: 3, mime: 'x.telegram.messenger.android.call', label: 'Аудиозвонок +7 912 345-67-89', app: 'Telegram'),
+          PhoneApp(id: 4, mime: 'x.viber_number_call', label: 'Бесплатный звонок +7 912 345-67-89', app: 'Viber'),
+        ];
+    for (final theme in const ['light', 'dark']) {
+      await _shot(
+          tester,
+          'call_via_$theme',
+          Builder(
+              builder: (c) => Scaffold(
+                    appBar: AppBar(title: const Text('Контакт')),
+                    body: ListTile(
+                        title: const Text('+7 912 345-67-89'),
+                        onTap: () => PhoneActions.call('+7 912 345-67-89', AppLocalizations.of(c), context: c)),
+                  )),
+          theme: _themes[theme]!(),
+          db: db,
+          prefs: prefs, before: (t) async {
+        await t.tap(find.text('+7 912 345-67-89'));
+        await _settle(t);
+      });
+    }
     await tester.runAsync(db.close);
   });
 

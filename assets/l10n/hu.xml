@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Válasz mindenkinek</string>
     <string name="forwardTitle">Továbbítás</string>
     <string name="composeStyle">Szövegstílus</string>
-    <string name="composeStyleHint">Betűtípus és méret az ebből a postafiókból küldött üzenetekhez. A formázósáv az „Aa” gombbal nyitható meg.</string>
+    <string name="composeStyleHint">Betűtípus és méret az ebből a postafiókból küldött üzenetekhez. Az üzenetben az „Aa” gombbal módosítható. A címzett csak akkor látja a saját betűtípust, ha az az ő eszközén is megvan, különben egy hasonló szabványosat.</string>
     <string name="composeStyleSample">Kedves Kollégák,\naz üzenet szövege így fog kinézni.</string>
     <string name="font">Betűtípus</string>
     <string name="formatting">Formázás</string>
@@ -3664,7 +3664,6 @@
     <string name="uiFontRobotoHint">Mint eddig</string>
     <string name="uiFontSystem">Rendszer</string>
     <string name="uiFontSystemHint">Az eszköz betűtípusa, mint más alkalmazásokban</string>
-    <string name="uiFontCustom">Saját betűtípus</string>
     <string name="uiFontCustomHint">TTF- vagy OTF-fájl</string>
     <string name="uiFontFileBad">A fájl nem betűtípus: válasszon TTF- vagy OTF-fájlt</string>
     <string name="uiFontDyslexiaNote">A diszlexiás betűtípus be van kapcsolva (Kisegítő lehetőségek) — ez elsőbbséget élvez.</string>
@@ -4660,4 +4659,13 @@
     <string name="gmailStep2">Hozzon létre alkalmazásjelszót. A neve bármi lehet, például Ogneliss.</string>
     <string name="gmailStep3">Másolja ki a 16 betűs jelszót, és illessze be az alábbi mezőbe.</string>
     <string name="smartFoldersManageHint">Saját létrehozása, feltételek módosítása, törlés</string>
+    <string name="callVia">Hívás ezzel</string>
+    <string name="callViaPhone">Telefon</string>
+    <string name="callViaAlways">Mindig így hívjon</string>
+    <string name="callViaSetting">Hívás módja</string>
+    <string name="callViaAsk">Kérdezzen rá</string>
+    <string name="callViaHint">Ha a szám hívható WhatsAppon, Telegramon, Viberen vagy Signalon</string>
+    <string name="phoneOpenChat">Csevegés megnyitása</string>
+    <string name="calls">Hívások</string>
+    <string name="uiFontAdd">Betűtípus hozzáadása</string>
 </resources>

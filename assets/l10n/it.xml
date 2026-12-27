@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Rispondi a tutti</string>
     <string name="forwardTitle">Inoltro</string>
     <string name="composeStyle">Stile del testo</string>
-    <string name="composeStyleHint">Carattere e dimensione dei messaggi di questa cassetta postale. La barra di formattazione si apre con il pulsante «Aa».</string>
+    <string name="composeStyleHint">Carattere e dimensione dei messaggi di questa cassetta postale. Nel messaggio si cambiano con il pulsante «Aa». Il destinatario vede il carattere personale solo se è presente anche sul suo dispositivo, altrimenti uno standard simile.</string>
     <string name="composeStyleSample">Buongiorno a tutti,\ncosì apparirà il testo del tuo messaggio.</string>
     <string name="font">Carattere</string>
     <string name="formatting">Formattazione</string>
@@ -3670,7 +3670,6 @@
     <string name="uiFontRobotoHint">Come prima</string>
     <string name="uiFontSystem">Di sistema</string>
     <string name="uiFontSystemHint">Font del dispositivo, come nelle altre app</string>
-    <string name="uiFontCustom">Carattere personale</string>
     <string name="uiFontCustomHint">File TTF o OTF</string>
     <string name="uiFontFileBad">Il file non è un carattere: scegli un file TTF o OTF</string>
     <string name="uiFontDyslexiaNote">Il carattere per la dislessia è attivo (Accessibilità) e ha la precedenza su questa scelta.</string>
@@ -4666,4 +4665,13 @@
     <string name="gmailStep2">Crea una password per l’app. Il nome può essere qualsiasi, per esempio Ogneliss.</string>
     <string name="gmailStep3">Copia la password di 16 lettere e incollala nel campo qui sotto.</string>
     <string name="smartFoldersManageHint">Creane una, cambia le condizioni, elimina</string>
+    <string name="callVia">Chiama con</string>
+    <string name="callViaPhone">Telefono</string>
+    <string name="callViaAlways">Chiama sempre così</string>
+    <string name="callViaSetting">Chiama con</string>
+    <string name="callViaAsk">Chiedi</string>
+    <string name="callViaHint">Se il numero si può chiamare con WhatsApp, Telegram, Viber o Signal</string>
+    <string name="phoneOpenChat">Apri chat</string>
+    <string name="calls">Chiamate</string>
+    <string name="uiFontAdd">Aggiungi carattere</string>
 </resources>

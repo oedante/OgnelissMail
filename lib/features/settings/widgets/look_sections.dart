@@ -12,8 +12,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/logging/app_logger.dart';
-import '../../../core/platform/file_pick.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart' show AppColors;
 import '../../../core/theme/tokens.dart';
@@ -31,6 +29,9 @@ import '../providers/settings_provider.dart';
 import '../providers/widget_prefs.dart';
 import 'phone_bar_section.dart';
 import 'settings_split.dart' show SettingsInSplit;
+import '../../../services/mail/compose_style_service.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
+import 'own_font_pick.dart';
 
 /// Тёплый фон страницы (в теме «Чтение» он и так везде).
 class WarmPageSection extends ConsumerWidget {
@@ -57,39 +58,46 @@ class WarmPageSection extends ConsumerWidget {
   }
 }
 
-/// «Свой шрифт»: файл TTF или OTF с устройства (26.12.2026, просьба на
-/// форуме). Нажатие — выбрать файл; файл уже есть — включить его, другой —
-/// кнопкой справа.
-class _CustomFontTile extends ConsumerStatefulWidget {
-  const _CustomFontTile();
+/// Свои шрифты: файлы TTF и OTF с устройства (26.12.2026, просьба на
+/// форуме; с 27.12.2026 — несколько, они же — в письмах). Нажатие — включить,
+/// корзина — убрать, последней строкой — добавить.
+class _OwnFontTiles extends ConsumerStatefulWidget {
+  const _OwnFontTiles();
 
   @override
-  ConsumerState<_CustomFontTile> createState() => _CustomFontTileState();
+  ConsumerState<_OwnFontTiles> createState() => _OwnFontTilesState();
 }
 
-class _CustomFontTileState extends ConsumerState<_CustomFontTile> {
+class _OwnFontTilesState extends ConsumerState<_OwnFontTiles> {
   bool _bad = false;
 
   @override
   void initState() {
     super.initState();
-    // Файл выбран раньше, но включён другой шрифт — образец своим шрифтом.
-    unawaited(UiFontLoader.loadCustom(ref.read(sharedPrefsProvider)));
+    // Каждый — своим начертанием, как и остальные шрифты списка.
+    unawaited(UiFontLoader.loadOwn());
   }
 
-  Future<void> _pick() async {
-    final f = await FilePick.file();
-    if (f == null || !mounted) return;
-    final notifier = ref.read(settingsProvider.notifier);
-    var ok = false;
-    try {
-      ok = f.size <= UiFontLoader.maxBytes &&
-          await UiFontLoader.setCustom(ref.read(sharedPrefsProvider), f.name, await f.readBytes());
-    } catch (e) {
-      AppLogger.info('Свой шрифт: $e');
+  Future<void> _select(OwnFont f) async {
+    await UiFontLoader.selectOwn(ref.read(sharedPrefsProvider), f);
+    await ref.read(settingsProvider.notifier).setUiFont(UiFonts.customId);
+  }
+
+  Future<void> _add() async {
+    final r = await pickOwnFont(ref.read(sharedPrefsProvider));
+    if (r.font != null && mounted) await _select(r.font!);
+    if (mounted) setState(() => _bad = r.bad);
+  }
+
+  Future<void> _remove(OwnFont f, {required bool selected}) async {
+    final l10n = AppLocalizations.of(context);
+    if (!await confirmDestructive(context, title: l10n.tr('deleteNamedQ').replaceAll('{name}', f.name)) || !mounted) {
+      return;
     }
-    if (ok) await notifier.setUiFont(UiFonts.customId);
-    if (mounted) setState(() => _bad = !ok);
+    if (selected) await ref.read(settingsProvider.notifier).setUiFont('roboto');
+    await UiFontLoader.removeOwn(ref.read(sharedPrefsProvider), f);
+    if (!mounted || UiFontLoader.own.any((x) => x.css == f.css)) return;
+    await ref.read(composeStylesProvider.notifier).forgetFont(f.css);
   }
 
   @override
@@ -97,24 +105,29 @@ class _CustomFontTileState extends ConsumerState<_CustomFontTile> {
     ref.watch(uiFontRevisionProvider);
     final l10n = AppLocalizations.of(context);
     final uiFont = ref.watch(settingsProvider.select((s) => s.uiFont));
-    final family = UiFontLoader.customFamily;
-    final name = UiFontLoader.customName;
-    final style = TextStyle(fontFamily: family);
+    final current =
+        UiFonts.resolve(uiFont, Theme.of(context).platform).id == UiFonts.customId ? UiFontLoader.customFamily : null;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      AppRadioTile<String>(
-        title: Text(l10n.tr('uiFontCustom'), style: style),
-        subtitle: Text(family == null ? l10n.tr('uiFontCustomHint') : '$name · ${UiFonts.sample}', style: style),
-        secondary: family == null
-            ? null
-            : IconButton(
-                icon: const Icon(AppIcons.folder_open),
-                tooltip: l10n.tr('uiFontCustomHint'),
-                onPressed: _pick,
-              ),
-        value: UiFonts.customId,
-        groupValue: UiFonts.resolve(uiFont, Theme.of(context).platform).id,
-        onChanged: (_) =>
-            family == null ? _pick() : ref.read(settingsProvider.notifier).setUiFont(UiFonts.customId),
+      for (final f in UiFontLoader.own)
+        AppRadioTile<String>(
+          key: ValueKey('own_font_${f.name}'),
+          title: Text(f.name, style: TextStyle(fontFamily: f.isLoaded ? f.family : null)),
+          subtitle: Text(UiFonts.sample, style: TextStyle(fontFamily: f.isLoaded ? f.family : null)),
+          secondary: IconButton(
+            icon: const Icon(AppIcons.delete),
+            tooltip: l10n.tr('delete'),
+            onPressed: () => _remove(f, selected: current == f.family),
+          ),
+          value: f.family,
+          groupValue: current,
+          onChanged: (_) => _select(f),
+        ),
+      SettingsItem(
+        key: const ValueKey('own_font_add'),
+        icon: AppIcons.add,
+        title: l10n.tr('uiFontAdd'),
+        subtitle: l10n.tr('uiFontCustomHint'),
+        onTap: _add,
       ),
       if (_bad)
         Padding(
@@ -159,7 +172,7 @@ class TextLookSections extends ConsumerWidget {
             groupValue: UiFonts.resolve(settings.uiFont, platform).id,
             onChanged: (v) => notifier.setUiFont(v ?? 'roboto'),
           ),
-        const _CustomFontTile(),
+        const _OwnFontTiles(),
         if (settings.dyslexiaFont)
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.s),

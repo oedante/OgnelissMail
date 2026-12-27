@@ -46,6 +46,8 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/utils/ui_quiet.dart';
 import '../../../services/background/work_scheduler.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../core/theme/ui_font_loader.dart' show OwnFont, UiFontLoader;
+import '../../../services/mail/letter_fonts.dart';
 
 /// Где редактор работает. Остальные платформы — простое текстовое поле.
 ///
@@ -127,6 +129,25 @@ class MailEditorController {
     try {
       await _web!.evaluateJavascript(source: js);
     } catch (_) {}
+    unawaited(_addFonts(UiFontLoader.own.where((f) => js.contains(f.css))));
+  }
+
+  /// Свои шрифты, переданные в это окно ([OwnFont.file]).
+  final Set<String> _fonts = {};
+
+  /// Передать окну файлы своих шрифтов (27.12.2026): те, что есть в тексте
+  /// или стиле ящика, — сразу, все — когда открыта панель форматирования.
+  Future<void> _addFonts(Iterable<OwnFont> fonts) async {
+    for (final f in fonts.toList()) {
+      final web = _web;
+      if (web == null) return;
+      if (!_fonts.add(f.file)) continue;
+      final uri = await LetterFonts.dataUri(f);
+      if (uri == null || !identical(web, _web)) continue;
+      try {
+        await web.evaluateJavascript(source: 'OgnEditor.addFont(${_js(f.css)}, ${_js(uri)})');
+      } catch (_) {}
+    }
   }
 
   /// Заменить содержимое (история отмены начинается заново).
@@ -198,7 +219,10 @@ class MailEditorController {
   Future<void> setSignature(String html) => _run('OgnEditor.setSignature(${_js(html)})');
 
   /// Показать или скрыть панель форматирования.
-  Future<void> showToolbar(bool show) => _run('OgnEditor.toolbar(${show ? 'true' : 'false'})');
+  Future<void> showToolbar(bool show) async {
+    await _run('OgnEditor.toolbar(${show ? 'true' : 'false'})');
+    if (show) unawaited(_addFonts(UiFontLoader.own));
+  }
 
   /// Стиль текста (CSS: шрифт и размер) — у каждого аккаунта свой.
   Future<void> setBodyStyle(String css) => _run('OgnEditor.setBodyStyle(${_js(css)})');
@@ -222,9 +246,11 @@ class MailEditorController {
   static String _js(String s) =>
       jsonEncode(s).replaceAll('\u2028', r'\u2028').replaceAll('\u2029', r'\u2029');
 
-  Future<void> _attach(InAppWebViewController c) async {
+  /// [css] — стиль ящика, с которым окно создано; [toolbar] — панель открыта.
+  Future<void> _attach(InAppWebViewController c, {required String css, required bool toolbar}) async {
     _web = c;
     _ready = true;
+    _fonts.clear();
     final queued = List<String>.of(_pending);
     _pending.clear();
     for (final js in queued) {
@@ -232,6 +258,7 @@ class MailEditorController {
         await c.evaluateJavascript(source: js);
       } catch (_) {}
     }
+    unawaited(_addFonts(UiFontLoader.own.where((f) => toolbar || css.contains(f.css) || queued.any((js) => js.contains(f.css)))));
   }
 
   void _detach() {
@@ -321,6 +348,9 @@ String buildMailEditorPage({
       // Компактные кнопки: 32 px вместо 40, группы без широких отступов.
       '.tox .tox-tbtn{height:32px!important;width:32px!important;margin:1px 0!important;}'
       '.tox .tox-tbtn--select,.tox .tox-tbtn--bespoke{width:auto!important;}'
+      // Шрифт — в первой строке панели и на узком телефоне (27.12.2026).
+      '.tox [data-mce-name="fontfamily"] .tox-tbtn__select-label{width:4.6em!important;}'
+      '.tox [data-mce-name="fontsize"] .tox-tbtn__select-label{width:2.4em!important;}'
       '.tox .tox-split-button{height:32px!important;margin:1px 0!important;}'
       '.tox .tox-split-button .tox-tbtn{width:28px!important;}'
       '.tox .tox-tbtn svg{transform:scale(.85);}'
@@ -480,6 +510,7 @@ class _MailEditorState extends State<MailEditor> {
           'imageTooltip': _imageTooltip(lang),
           'bodyStyle': widget.bodyStyle,
           'toolbarHidden': widget.toolbarHidden,
+          'fonts': LetterFonts.formats,
         },
       );
       if (mounted) {
@@ -658,7 +689,7 @@ class _MailEditorState extends State<MailEditor> {
     if (_done) return;
     _done = true;
     _watchdog?.cancel();
-    await widget.controller._attach(c);
+    await widget.controller._attach(c, css: widget.bodyStyle, toolbar: !widget.toolbarHidden);
     if (widget.initialHtml.isNotEmpty) {
       await widget.controller.setHtml(widget.initialHtml);
     }
@@ -821,10 +852,10 @@ class MailEditorPool {
   @visibleForTesting
   static bool get debugSpareReady => _spare != null && _ready;
 
-  /// Ключ окна: язык, тема, подсказка и масштаб интерфейса (textZoom окна
-  /// задаётся при создании).
+  /// Ключ окна: язык, тема, подсказка, масштаб интерфейса (textZoom окна
+  /// задаётся при создании) и список шрифтов панели (тоже).
   static String keyOf({required String lang, required bool dark, required String placeholder, double zoom = 1}) =>
-      jsonEncode({'l': lang, 'd': dark, 'p': placeholder, 'z': (zoom * 100).round()});
+      jsonEncode({'l': lang, 'd': dark, 'p': placeholder, 'z': (zoom * 100).round(), 'f': LetterFonts.formats});
 
   /// Открыт экран с редактором: второе окно в это время не готовится —
   /// не разбирать 1,3 МБ скрипта, пока человек пишет письмо.
@@ -911,6 +942,7 @@ class MailEditorPool {
         'imageTooltip': _MailEditorState._imageTooltip(lang),
         'bodyStyle': '',
         'toolbarHidden': true,
+        'fonts': cfg['f'] as String?,
       },
     );
     late final HeadlessInAppWebView h;

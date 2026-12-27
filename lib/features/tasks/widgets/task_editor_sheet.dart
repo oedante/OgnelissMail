@@ -36,10 +36,10 @@ import '../task_quick_parser.dart';
 import '../../../data/models/contact_model.dart';
 import '../../../data/models/email_model.dart';
 import '../../../data/providers/database_provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../task_undo.dart';
 import '../../../widgets/common/account_avatar.dart';
 import '../../../core/utils/reorder_index.dart';
+import '../../contacts/phone_actions.dart';
 
 /// Задача из письма: карточка задачи с названием из темы (без «Re:»,
 /// «Fwd:»), сроком из темы («обновить до 17:00 10.10.2026» → 10.10, 17:00)
@@ -939,7 +939,7 @@ class _MentionRow extends StatelessWidget {
           IconButton(
             tooltip: l10n.tr('call'),
             icon: const Icon(AppIcons.phone),
-            onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone!.replaceAll(RegExp(r'[^0-9+,;]'), ''))),
+            onPressed: () => unawaited(PhoneActions.call(phone!, l10n, context: context, email: contact.email)),
           ),
         if (contact.email.isNotEmpty)
           IconButton(

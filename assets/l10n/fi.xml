@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Vastaa kaikille</string>
     <string name="forwardTitle">Välitä</string>
     <string name="composeStyle">Tekstityyli</string>
-    <string name="composeStyleHint">Fontti ja koko tämän postilaatikon viesteille. Muotoilupalkki avautuu ”Aa”-painikkeesta.</string>
+    <string name="composeStyleHint">Fontti ja koko tämän postilaatikon viesteille. Viestissä ne vaihdetaan ”Aa”-painikkeella. Vastaanottaja näkee oman fonttisi vain, jos se on myös hänen laitteessaan, muuten samankaltaisen vakiofontin.</string>
     <string name="composeStyleSample">Hei kaikki,\ntältä viestisi teksti näyttää.</string>
     <string name="font">Fontti</string>
     <string name="formatting">Muotoilu</string>
@@ -3670,7 +3670,6 @@
     <string name="uiFontRobotoHint">Kuten ennen</string>
     <string name="uiFontSystem">Järjestelmä</string>
     <string name="uiFontSystemHint">Laitteen fontti, kuten muissa sovelluksissa</string>
-    <string name="uiFontCustom">Oma fontti</string>
     <string name="uiFontCustomHint">TTF- tai OTF-tiedosto</string>
     <string name="uiFontFileBad">Tiedosto ei ole fontti: valitse TTF tai OTF</string>
     <string name="uiFontDyslexiaNote">Lukihäiriöfontti on käytössä (Esteettömyys), ja se ohittaa tämän valinnan.</string>
@@ -4666,4 +4665,13 @@
     <string name="gmailStep2">Luo sovellussalasana. Nimi voi olla mikä tahansa, esimerkiksi Ogneliss.</string>
     <string name="gmailStep3">Kopioi 16-kirjaiminen salasana ja liitä se alla olevaan kenttään.</string>
     <string name="smartFoldersManageHint">Luo oma, muuta ehtoja, poista</string>
+    <string name="callVia">Soita sovelluksella</string>
+    <string name="callViaPhone">Puhelin</string>
+    <string name="callViaAlways">Soita aina näin</string>
+    <string name="callViaSetting">Soittotapa</string>
+    <string name="callViaAsk">Kysy</string>
+    <string name="callViaHint">Jos numeroon voi soittaa WhatsAppissa, Telegramissa, Viberissä tai Signalissa</string>
+    <string name="phoneOpenChat">Avaa keskustelu</string>
+    <string name="calls">Puhelut</string>
+    <string name="uiFontAdd">Lisää fontti</string>
 </resources>

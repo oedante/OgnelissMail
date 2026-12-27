@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Svara alla</string>
     <string name="forwardTitle">Vidarebefordra</string>
     <string name="composeStyle">Textstil</string>
-    <string name="composeStyleHint">Teckensnitt och storlek för meddelanden från den här postlådan. Formateringsfältet öppnas med knappen ”Aa”.</string>
+    <string name="composeStyleHint">Teckensnitt och storlek för meddelanden från den här postlådan. I meddelandet ändras de med knappen ”Aa”. Mottagaren ser ditt eget typsnitt bara om det också finns på mottagarens enhet, annars ett liknande standardtypsnitt.</string>
     <string name="composeStyleSample">Hej alla,\nså här kommer texten i ditt meddelande att se ut.</string>
     <string name="font">Teckensnitt</string>
     <string name="formatting">Formatering</string>
@@ -3670,7 +3670,6 @@
     <string name="uiFontRobotoHint">Som tidigare</string>
     <string name="uiFontSystem">System</string>
     <string name="uiFontSystemHint">Enhetens typsnitt, som i andra appar</string>
-    <string name="uiFontCustom">Eget typsnitt</string>
     <string name="uiFontCustomHint">TTF- eller OTF-fil</string>
     <string name="uiFontFileBad">Filen är inte ett typsnitt: välj TTF eller OTF</string>
     <string name="uiFontDyslexiaNote">Typsnittet för dyslexi är på (Tillgänglighet) och går före detta val.</string>
@@ -4666,4 +4665,13 @@
     <string name="gmailStep2">Skapa ett applösenord. Namnet är valfritt, till exempel Ogneliss.</string>
     <string name="gmailStep3">Kopiera lösenordet på 16 bokstäver och klistra in det i fältet nedan.</string>
     <string name="smartFoldersManageHint">Skapa en egen, ändra villkor, ta bort</string>
+    <string name="callVia">Ring med</string>
+    <string name="callViaPhone">Telefon</string>
+    <string name="callViaAlways">Ring alltid så här</string>
+    <string name="callViaSetting">Ring med</string>
+    <string name="callViaAsk">Fråga</string>
+    <string name="callViaHint">Om numret kan ringas i WhatsApp, Telegram, Viber eller Signal</string>
+    <string name="phoneOpenChat">Öppna chatt</string>
+    <string name="calls">Samtal</string>
+    <string name="uiFontAdd">Lägg till teckensnitt</string>
 </resources>

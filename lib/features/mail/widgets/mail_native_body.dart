@@ -66,6 +66,8 @@ import 'span_table.dart';
 import '../../../services/security/managed_config.dart';
 import '../../../widgets/common/peek_card.dart' show AppMenuEntry, showAnchoredMenu;
 import '../../../core/theme/app_icons.dart';
+import '../../../services/mail/letter_fonts.dart';
+import '../../../core/theme/ui_font_loader.dart' show UiFontLoader;
 
 // ───────────────────────── модель (передаётся из изолята) ─────────────────────────
 
@@ -92,6 +94,10 @@ class NSpan {
   final double? imageWidth;
   final double? imageHeight;
 
+  /// Шрифт, выбранный в редакторе приложения ([LetterFonts.nameOf]);
+  /// null или '' — обычный.
+  final String? font;
+
   const NSpan(
     this.text, {
     this.bold = false,
@@ -106,6 +112,7 @@ class NSpan {
     this.image,
     this.imageWidth,
     this.imageHeight,
+    this.font,
   });
 }
 
@@ -248,7 +255,8 @@ extension on NBlock {
             color: s.color,
             background: s.background,
             size: s.size,
-            href: s.href));
+            href: s.href,
+            font: s.font));
       }
       break;
     }
@@ -459,7 +467,8 @@ NSpan _spanText(NSpan s, String t, {String? href}) => NSpan(t,
     color: s.color,
     background: s.background,
     size: s.size,
-    href: href ?? s.href);
+    href: href ?? s.href,
+    font: s.font);
 
 /// Письмо со сложной вёрсткой — тоже виджетами (компьютер, 1.8.14). Окна
 /// браузера в письме на Windows, macOS и Linux нет, а прежний показ
@@ -697,7 +706,7 @@ class _Ctx {
   final bool bold, italic, underline, strike, mono, pre;
   final int? color, background;
   final double size;
-  final String? href;
+  final String? href, font;
   final int quote, list, align;
   const _Ctx({
     this.bold = false,
@@ -710,6 +719,7 @@ class _Ctx {
     this.background,
     this.size = 1,
     this.href,
+    this.font,
     this.quote = 0,
     this.list = 0,
     this.align = 0,
@@ -726,6 +736,7 @@ class _Ctx {
     int? background,
     double? size,
     String? href,
+    String? font,
     int? quote,
     int? list,
     int? align,
@@ -741,6 +752,7 @@ class _Ctx {
         background: background ?? this.background,
         size: size ?? this.size,
         href: href ?? this.href,
+        font: font ?? this.font,
         quote: quote ?? this.quote,
         list: list ?? this.list,
         align: align ?? this.align,
@@ -838,7 +850,8 @@ class _Builder {
       color: c.color,
       background: c.background,
       size: c.size,
-      href: href);
+      href: href,
+      font: c.font);
 
   void walk(dom.Node node, _Ctx c) {
     for (final n in node.nodes) {
@@ -1096,6 +1109,7 @@ class _Builder {
           background: x.background,
           size: x.size,
           href: x.href,
+          font: x.font,
           quote: x.quote,
           list: x.list,
           align: x.align);
@@ -1117,6 +1131,7 @@ class _Builder {
     }
     final ff = RegExp(r'font-family\s*:([^;]*)').firstMatch(st)?.group(1) ?? '';
     if (ff.contains('courier') || ff.contains('consolas') || ff.contains('monospace')) x = x.copy(mono: true);
+    if (ff.isNotEmpty) x = x.copy(font: LetterFonts.nameOf(ff) ?? '');
     return x;
   }
 
@@ -1129,7 +1144,8 @@ class _Builder {
       color: s.color,
       background: s.background,
       size: s.size,
-      href: s.href);
+      href: s.href,
+      font: s.font);
 }
 
 int? _alignOf(dom.Element e, String st) {
@@ -1240,6 +1256,8 @@ class _MailNativeBodyState extends State<MailNativeBody> {
   void initState() {
     super.initState();
     widget.find?.addListener(_onFind);
+    // Свой шрифт письма загрузился ([LetterFonts.viewFamily]).
+    UiFontLoader.revision.addListener(_onFind);
     // Письмо видно в первом же кадре экрана.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.onShown?.call();
@@ -1259,6 +1277,7 @@ class _MailNativeBodyState extends State<MailNativeBody> {
   void dispose() {
     widget.scaleControl?.release(this);
     widget.find?.removeListener(_onFind);
+    UiFontLoader.revision.removeListener(_onFind);
     for (final t in _taps) {
       t.dispose();
     }
@@ -1634,7 +1653,9 @@ class _MailNativeBodyState extends State<MailNativeBody> {
           fontStyle: s.italic ? FontStyle.italic : null,
           decoration: deco.isEmpty ? null : TextDecoration.combine(deco),
           decorationStyle: href != null && DateLinks.isDateLink(href) ? TextDecorationStyle.dotted : null,
-          fontFamily: s.mono ? 'monospace' : null,
+          fontFamily: s.mono
+              ? 'monospace'
+              : ((s.font ?? '').isEmpty ? null : LetterFonts.viewFamily(s.font!, Theme.of(context).platform)),
           fontSize: s.size == 1 ? null : base.fontSize! * s.size,
           color: mark != null ? Colors.black : textColor(s, cellBg),
           backgroundColor: mark ?? (s.background == null ? null : Color(s.background!)),

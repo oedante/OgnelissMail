@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">全員に返信</string>
     <string name="forwardTitle">転送</string>
     <string name="composeStyle">文字のスタイル</string>
-    <string name="composeStyleHint">このメールボックスから送るメールのフォントとサイズ。書式バーは「Aa」ボタンで開きます。</string>
+    <string name="composeStyleHint">このメールボックスから送るメールのフォントとサイズ。メール作成中は「Aa」ボタンで変更できます。自分のフォントは、受信者の端末にもある場合だけ表示され、ない場合は似た標準フォントになります。</string>
     <string name="composeStyleSample">皆様\nメール本文はこのように表示されます。</string>
     <string name="font">フォント</string>
     <string name="formatting">書式</string>
@@ -3645,7 +3645,6 @@
     <string name="uiFontRobotoHint">これまでどおり</string>
     <string name="uiFontSystem">システム</string>
     <string name="uiFontSystemHint">端末のフォント（他のアプリと同じ）</string>
-    <string name="uiFontCustom">自分のフォント</string>
     <string name="uiFontCustomHint">TTF または OTF ファイル</string>
     <string name="uiFontFileBad">フォントファイルではありません。TTF または OTF を選択してください</string>
     <string name="uiFontDyslexiaNote">ディスレクシア向けフォントがオンです（アクセシビリティ）。こちらが優先されます。</string>
@@ -4639,4 +4638,13 @@
     <string name="gmailStep2">アプリ パスワードを作成します。名前は何でもかまいません（例：Ogneliss）。</string>
     <string name="gmailStep3">16文字のパスワードをコピーし、下の欄に貼り付けます。</string>
     <string name="smartFoldersManageHint">新規作成、条件の変更、削除</string>
+    <string name="callVia">発信に使うアプリ</string>
+    <string name="callViaPhone">電話</string>
+    <string name="callViaAlways">常にこの方法で発信</string>
+    <string name="callViaSetting">発信方法</string>
+    <string name="callViaAsk">毎回確認</string>
+    <string name="callViaHint">WhatsApp、Telegram、Viber、Signal で発信できる番号の場合</string>
+    <string name="phoneOpenChat">チャットを開く</string>
+    <string name="calls">通話</string>
+    <string name="uiFontAdd">フォントを追加</string>
 </resources>

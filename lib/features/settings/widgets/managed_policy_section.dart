@@ -20,6 +20,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/security/managed_config.dart';
 import '../../../widgets/common/inline_notice.dart';
 import '../../../widgets/ui/settings_group.dart';
+import '../../contacts/phone_actions.dart';
 
 class ManagedPolicySection extends ConsumerWidget {
   const ManagedPolicySection({super.key});
@@ -113,6 +114,8 @@ class ManagedPolicySection extends ConsumerWidget {
             subtitle: contact,
             onTap: () async {
               final uri = contactUri(contact);
+              // Телефон — как у любого номера в приложении.
+              if (uri?.scheme == 'tel') return PhoneActions.call(contact, l10n, context: context);
               if (uri != null && await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
               await Clipboard.setData(ClipboardData(text: contact));
               showInlineNotice(l10n.tr('copied'));

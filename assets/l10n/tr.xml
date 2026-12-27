@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Tümünü yanıtla</string>
     <string name="forwardTitle">İletme</string>
     <string name="composeStyle">Metin stili</string>
-    <string name="composeStyleHint">Bu posta kutusundaki iletiler için yazı tipi ve boyut. Biçimlendirme çubuğu “Aa” düğmesiyle açılır.</string>
+    <string name="composeStyleHint">Bu posta kutusundaki iletiler için yazı tipi ve boyut. İletide bunları “Aa” düğmesiyle değiştirin. Alıcı kendi yazı tipinizi yalnızca kendi cihazında da varsa görür; yoksa benzer bir standart yazı tipi görür.</string>
     <string name="composeStyleSample">Herkese merhaba,\niletinizin metni şöyle görünecek.</string>
     <string name="font">Yazı tipi</string>
     <string name="formatting">Biçimlendirme</string>
@@ -3664,7 +3664,6 @@
     <string name="uiFontRobotoHint">Önceki gibi</string>
     <string name="uiFontSystem">Sistem</string>
     <string name="uiFontSystemHint">Cihazın yazı tipi, diğer uygulamalardaki gibi</string>
-    <string name="uiFontCustom">Kendi yazı tipiniz</string>
     <string name="uiFontCustomHint">TTF veya OTF dosyası</string>
     <string name="uiFontFileBad">Bu dosya yazı tipi değil: TTF veya OTF seçin</string>
     <string name="uiFontDyslexiaNote">Disleksi yazı tipi açık (Erişilebilirlik) — bu seçimin önüne geçer.</string>
@@ -4660,4 +4659,13 @@
     <string name="gmailStep2">Bir uygulama şifresi oluşturun. Ad fark etmez, örneğin Ogneliss.</string>
     <string name="gmailStep3">16 harfli şifreyi kopyalayıp aşağıdaki alana yapıştırın.</string>
     <string name="smartFoldersManageHint">Kendi klasörünüzü oluşturun, koşulları değiştirin, silin</string>
+    <string name="callVia">Şununla ara</string>
+    <string name="callViaPhone">Telefon</string>
+    <string name="callViaAlways">Her zaman böyle ara</string>
+    <string name="callViaSetting">Arama yöntemi</string>
+    <string name="callViaAsk">Sor</string>
+    <string name="callViaHint">Numara WhatsApp, Telegram, Viber veya Signal ile aranabiliyorsa</string>
+    <string name="phoneOpenChat">Sohbeti aç</string>
+    <string name="calls">Aramalar</string>
+    <string name="uiFontAdd">Yazı tipi ekle</string>
 </resources>

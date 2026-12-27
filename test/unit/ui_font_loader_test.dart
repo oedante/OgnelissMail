@@ -28,6 +28,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
     dir = Directory.systemTemp.createTempSync('ui_font');
+    UiFontLoader.debugDir = dir;
   });
   tearDown(() => dir.removeSync());
 
@@ -38,39 +39,75 @@ void main() {
     expect(FontFile.parse(otf.sublist(0, otf.length ~/ 2)), isNull);
   });
 
+  Future<OwnFont?> use(String name, Uint8List bytes) async {
+    final f = await UiFontLoader.addOwn(prefs, name, bytes);
+    if (f != null) await UiFontLoader.selectOwn(prefs, f);
+    return f;
+  }
+
   test('свой шрифт: копия в папке, после перезапуска — тот же', () async {
-    expect(await UiFontLoader.setCustom(prefs, 'my.otf', otf, dir: dir), isTrue);
+    final f = await use('my.otf', otf);
+    expect(f!.css, startsWith('OpenDyslexic'));
     expect(UiFonts.resolve(UiFonts.customId, TargetPlatform.android).family, UiFontLoader.customFamily);
     expect(dir.listSync(), hasLength(1));
     final family = UiFontLoader.customFamily, name = UiFontLoader.customName;
 
     UiFontLoader.reset();
+    UiFontLoader.debugDir = dir;
     expect(UiFonts.resolve(UiFonts.customId, TargetPlatform.android).id, 'roboto', reason: 'ещё не загружен');
-    await UiFontLoader.loadCustom(prefs, dir: dir);
+    UiFontLoader.readOwn(prefs);
+    await UiFontLoader.loadCustom(prefs);
     expect((UiFontLoader.customFamily, UiFontLoader.customName), (family, name));
   });
 
-  test('другой файл — новое семейство, прежняя копия удалена', () async {
-    await UiFontLoader.setCustom(prefs, 'a.otf', otf, dir: dir);
-    final first = UiFontLoader.customFamily;
-    final before = UiFontLoader.revision.value;
-    await UiFontLoader.setCustom(prefs, 'b.otf', bold, dir: dir);
-    expect(UiFontLoader.customFamily, isNot(first));
-    expect(UiFontLoader.revision.value, before + 1);
-    expect(dir.listSync(), hasLength(1));
+  test('второй шрифт — рядом с первым; тот же ещё раз — вместо прежнего', () async {
+    final a = (await use('a.otf', otf))!;
+    final b = (await use('b.otf', bold))!;
+    expect(UiFontLoader.own.map((f) => f.name), [a.name, b.name]);
+    expect(UiFontLoader.customFamily, b.family);
+    expect(dir.listSync(), hasLength(2));
+
+    final again = (await UiFontLoader.addOwn(prefs, 'b2.otf', bold))!;
+    expect(UiFontLoader.own, hasLength(2));
+    expect(again.file, isNot(b.file), reason: 'загруженный шрифт из Flutter не убирается — имя новое');
+    expect(UiFontLoader.customFamily, again.family, reason: 'был включён — включён новый файл');
+    expect(dir.listSync(), hasLength(2));
+  });
+
+  test('удаление: файл, список и шрифт интерфейса', () async {
+    final a = (await use('a.otf', otf))!;
+    final b = (await UiFontLoader.addOwn(prefs, 'b.otf', bold))!;
+    await UiFontLoader.removeOwn(prefs, b);
+    expect(UiFontLoader.customFamily, a.family, reason: 'включён другой — остаётся');
+    await UiFontLoader.removeOwn(prefs, a);
+    expect(UiFontLoader.own, isEmpty);
+    expect(UiFontLoader.customFamily, isNull);
+    expect(UiFonts.familyFor(UiFonts.customId, TargetPlatform.android), UiFonts.robotoFamily);
+    expect(dir.listSync(), isEmpty);
   });
 
   test('не шрифт — прежний остаётся', () async {
-    await UiFontLoader.setCustom(prefs, 'a.otf', otf, dir: dir);
+    await use('a.otf', otf);
     final family = UiFontLoader.customFamily;
-    expect(await UiFontLoader.setCustom(prefs, 'b.ttf', Uint8List(100), dir: dir), isFalse);
+    expect(await use('b.ttf', Uint8List(100)), isNull);
     expect(UiFontLoader.customFamily, family);
     expect(dir.listSync(), hasLength(1));
   });
 
+  test('шрифт, выбранный до списка своих шрифтов, — первым в списке', () async {
+    File('${dir.path}/f1.font').writeAsBytesSync(otf);
+    await prefs.setString(UiFontLoader.fileKey, 'f1.font');
+    await prefs.setString(UiFontLoader.nameKey, 'Мой "шрифт"; <b>');
+    UiFontLoader.readOwn(prefs);
+    expect(UiFontLoader.own.single.css, 'Мой шрифт b', reason: 'имя попадает в стиль письма');
+    await UiFontLoader.loadCustom(prefs);
+    expect(UiFontLoader.customFamily, UiFontLoader.own.single.family);
+    expect(BackupService.isServiceKey(UiFontLoader.ownKey), isTrue);
+  });
+
   test('файла нет (настройки с другого устройства) — Roboto', () async {
     await prefs.setString(UiFontLoader.fileKey, 'f1.font');
-    await UiFontLoader.loadCustom(prefs, dir: dir);
+    await UiFontLoader.loadCustom(prefs);
     expect(UiFontLoader.customFamily, isNull);
     expect(UiFonts.familyFor(UiFonts.customId, TargetPlatform.android), UiFonts.robotoFamily);
     expect(BackupService.isServiceKey(UiFontLoader.fileKey), isTrue);

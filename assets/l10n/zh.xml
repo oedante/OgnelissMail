@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">回复全部</string>
     <string name="forwardTitle">转发</string>
     <string name="composeStyle">文字样式</string>
-    <string name="composeStyleHint">此邮箱所发邮件的字体和大小。格式栏可通过“Aa”按钮打开。</string>
+    <string name="composeStyleHint">此邮箱所发邮件的字体和大小。在邮件中可用“Aa”按钮更改。只有收件人的设备上也有您的自定义字体时才会显示，否则显示相近的标准字体。</string>
     <string name="composeStyleSample">大家好，\n你的邮件文字将如下显示。</string>
     <string name="font">字体</string>
     <string name="formatting">格式</string>
@@ -3645,7 +3645,6 @@
     <string name="uiFontRobotoHint">与以前相同</string>
     <string name="uiFontSystem">系统</string>
     <string name="uiFontSystemHint">设备字体，与其他应用相同</string>
-    <string name="uiFontCustom">自定义字体</string>
     <string name="uiFontCustomHint">TTF 或 OTF 文件</string>
     <string name="uiFontFileBad">该文件不是字体：请选择 TTF 或 OTF 文件</string>
     <string name="uiFontDyslexiaNote">已开启阅读障碍字体（无障碍），它优先于此选项。</string>
@@ -4639,4 +4638,13 @@
     <string name="gmailStep2">创建应用专用密码。名称随意，例如 Ogneliss。</string>
     <string name="gmailStep3">复制 16 位字母密码并粘贴到下面的输入框。</string>
     <string name="smartFoldersManageHint">新建、修改条件、删除</string>
+    <string name="callVia">拨打方式</string>
+    <string name="callViaPhone">电话</string>
+    <string name="callViaAlways">始终以此方式拨打</string>
+    <string name="callViaSetting">拨打方式</string>
+    <string name="callViaAsk">每次询问</string>
+    <string name="callViaHint">当该号码可通过 WhatsApp、Telegram、Viber 或 Signal 拨打时</string>
+    <string name="phoneOpenChat">打开聊天</string>
+    <string name="calls">通话</string>
+    <string name="uiFontAdd">添加字体</string>
 </resources>

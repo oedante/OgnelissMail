@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">ตอบกลับทั้งหมด</string>
     <string name="forwardTitle">ส่งต่อ</string>
     <string name="composeStyle">รูปแบบข้อความ</string>
-    <string name="composeStyleHint">แบบอักษรและขนาดสำหรับอีเมลจากกล่องจดหมายนี้ เปิดแถบการจัดรูปแบบได้ที่ปุ่ม “Aa”</string>
+    <string name="composeStyleHint">แบบอักษรและขนาดสำหรับอีเมลจากกล่องจดหมายนี้ ในอีเมลเปลี่ยนได้ที่ปุ่ม “Aa” ผู้รับจะเห็นแบบอักษรของคุณเมื่อมีอยู่ในอุปกรณ์ของผู้รับด้วย มิฉะนั้นจะเห็นแบบอักษรมาตรฐานที่คล้ายกัน</string>
     <string name="composeStyleSample">สวัสดีทุกท่าน\nข้อความอีเมลของคุณจะแสดงแบบนี้</string>
     <string name="font">แบบอักษร</string>
     <string name="formatting">การจัดรูปแบบ</string>
@@ -3645,7 +3645,6 @@
     <string name="uiFontRobotoHint">แบบเดิม</string>
     <string name="uiFontSystem">ระบบ</string>
     <string name="uiFontSystemHint">แบบอักษรของอุปกรณ์ เหมือนในแอปอื่น</string>
-    <string name="uiFontCustom">แบบอักษรของคุณ</string>
     <string name="uiFontCustomHint">ไฟล์ TTF หรือ OTF</string>
     <string name="uiFontFileBad">ไฟล์นี้ไม่ใช่แบบอักษร: เลือกไฟล์ TTF หรือ OTF</string>
     <string name="uiFontDyslexiaNote">เปิดแบบอักษรสำหรับผู้มีภาวะดิสเล็กเซียอยู่ (การช่วยการเข้าถึง) ซึ่งมีผลก่อนตัวเลือกนี้</string>
@@ -4639,4 +4638,13 @@
     <string name="gmailStep2">สร้างรหัสผ่านสำหรับแอป ตั้งชื่ออะไรก็ได้ เช่น Ogneliss</string>
     <string name="gmailStep3">คัดลอกรหัสผ่าน 16 ตัวอักษรแล้ววางในช่องด้านล่าง</string>
     <string name="smartFoldersManageHint">สร้างเอง เปลี่ยนเงื่อนไข ลบ</string>
+    <string name="callVia">โทรด้วย</string>
+    <string name="callViaPhone">โทรศัพท์</string>
+    <string name="callViaAlways">โทรแบบนี้เสมอ</string>
+    <string name="callViaSetting">โทรด้วย</string>
+    <string name="callViaAsk">ถามทุกครั้ง</string>
+    <string name="callViaHint">หากโทรหาหมายเลขนี้ผ่าน WhatsApp, Telegram, Viber หรือ Signal ได้</string>
+    <string name="phoneOpenChat">เปิดแชต</string>
+    <string name="calls">การโทร</string>
+    <string name="uiFontAdd">เพิ่มแบบอักษร</string>
 </resources>

@@ -4,10 +4,16 @@
 // номер связан в контактах телефона (Google или самого телефона): WhatsApp,
 // Telegram, Viber и другие — те же пункты, что в системных «Контактах»
 // («Сообщение +7 …», «Голосовой звонок …»; подписи задают сами приложения).
-// Связи нет — пунктов мессенджеров нет.
+// Такие строки — только Android (на iPhone чужие приложения их не оставляют).
 //
-// Мессенджеры — только Android (на iPhone чужие приложения в контактах
-// таких строк не оставляют).
+// 27.12.2026 (просьба пользователя: «выбирать, через что звонить»):
+//  · «Позвонить» у номера со звонками в мессенджерах — карточка «Чем
+//    позвонить»: телефон и эти звонки; «Всегда звонить так» — запомнить,
+//    изменить — «Настройки → Контакты → Чем звонить». Системное окно Android
+//    показывает только приложения, которые сами открывают ссылки tel:
+//    (телефон, Viber), — WhatsApp, Telegram и Signal туда не попадают;
+//  · у номера без таких строк — «Открыть чат» в установленных мессенджерах,
+//    по номеру (на всех платформах).
 
 import 'dart:async';
 import 'dart:convert';
@@ -22,6 +28,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/logging/app_logger.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/tokens.dart';
 import '../../core/utils/mail_domains.dart' show kPublicMailDomains;
 import '../../data/models/account_model.dart';
 import '../mail/providers/mail_providers.dart' show accountsProvider;
@@ -40,7 +47,22 @@ class PhoneApp {
   /// Название приложения («WhatsApp»).
   final String app;
   const PhoneApp({required this.id, required this.mime, required this.label, required this.app});
+
+  /// Звонок, а не сообщение: WhatsApp — `….voip.call`, `….video.call`,
+  /// Telegram — `….call`, `….call.video`, Signal — `….call`, `….videocall`,
+  /// Viber — `….viber_number_call`.
+  bool get isCall => mime.toLowerCase().contains('call');
+  bool get isVideo => mime.toLowerCase().contains('video');
+
+  IconData get icon => isVideo ? AppIcons.videocam : (isCall ? AppIcons.phone : AppIcons.forum);
 }
+
+/// Чем звонить без вопроса: [mime] — [PhoneActions.viaPhone] или вид звонка
+/// мессенджера ([PhoneApp.mime]), [app] — его название.
+typedef CallVia = ({String mime, String app});
+
+/// Мессенджер, который открывает чат по номеру.
+typedef PhoneChat = ({String app, Uri uri});
 
 abstract final class PhoneActions {
   static const _channel = MethodChannel('ogneliss/device_contacts');
@@ -173,8 +195,79 @@ abstract final class PhoneActions {
   static String? smsNumber({String? mobile, String? work}) =>
       [mobile, work].map((p) => (p ?? '').trim()).where(canSms).firstOrNull;
 
+  // ── Чем звонить ──
+
+  static const viaPhone = 'phone';
+  static const _viaKey = 'call_via_v1';
+  static const _viaAppKey = 'call_via_app_v1';
+
+  /// Запомненный выбор; null — спрашивать.
+  static CallVia? viaOf(SharedPreferences prefs) {
+    final mime = prefs.getString(_viaKey);
+    return mime == null ? null : (mime: mime, app: prefs.getString(_viaAppKey) ?? '');
+  }
+
+  static Future<void> setVia(SharedPreferences prefs, CallVia? via) async {
+    if (via == null) {
+      await prefs.remove(_viaKey);
+      await prefs.remove(_viaAppKey);
+    } else {
+      await prefs.setString(_viaAppKey, via.app);
+      await prefs.setString(_viaKey, via.mime);
+    }
+  }
+
+  // ── Чат по номеру ──
+
+  /// Номер с кодом страны, только цифры («79105214092»); null — код страны
+  /// неизвестен. Запись через «8» — Россия и Казахстан.
+  @visibleForTesting
+  static String? international(String phone) {
+    if (_extOf(phone).isNotEmpty) return null;
+    var d = clean(phone);
+    if (d.startsWith('+')) {
+      d = d.substring(1);
+    } else if (d.startsWith('00')) {
+      d = d.substring(2);
+    } else if (RegExp(r'^8[34789]\d{9}$').hasMatch(d)) {
+      d = '7${d.substring(1)}';
+    } else if (!RegExp(r'^7[34789]\d{9}$').hasMatch(d)) {
+      return null;
+    }
+    return RegExp(r'^[1-9]\d{7,14}$').hasMatch(d) ? d : null;
+  }
+
+  static List<PhoneChat> _chats(String d) => [
+        (app: 'WhatsApp', uri: Uri.parse('whatsapp://send?phone=$d')),
+        (app: 'Telegram', uri: Uri.parse('tg://resolve?phone=$d')),
+        (app: 'Viber', uri: Uri.parse('viber://chat?number=%2B$d')),
+        (app: 'Signal', uri: Uri.parse('sgnl://signal.me/#p/+$d')),
+      ];
+
+  /// Установленные мессенджеры, где можно открыть чат по номеру, — кроме
+  /// тех, что уже есть в [apps] (своими строками из контактов телефона).
+  static Future<List<PhoneChat>> chatsFor(String phone, List<PhoneApp> apps) async {
+    final d = international(phone);
+    if (kIsWeb || d == null) return const [];
+    final out = <PhoneChat>[];
+    for (final c in _chats(d)) {
+      if (apps.any((a) => a.app.toLowerCase().contains(c.app.toLowerCase()))) continue;
+      try {
+        if (debugCanLaunch?.call(c.uri) ?? await canLaunchUrl(c.uri)) out.add(c);
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  /// Подмена в тестах: мессенджеры номера, открытие ссылок.
+  @visibleForTesting
+  static List<PhoneApp> Function(String phone)? debugApps;
+  @visibleForTesting
+  static bool Function(Uri uri)? debugCanLaunch, debugLaunch;
+
   /// Мессенджеры, связанные с номером в контактах телефона (Android).
   static Future<List<PhoneApp>> appsFor(String phone) async {
+    if (debugApps != null) return debugApps!(phone);
     if (kIsWeb || !Platform.isAndroid) return const [];
     try {
       final list = await _channel
@@ -197,7 +290,8 @@ abstract final class PhoneActions {
     }
   }
 
-  /// Позвонить (системное приложение телефона). Добавочный («39-397») —
+  /// Позвонить. У номера есть звонки в мессенджерах — спросить, чем
+  /// ([context]), или запомненным способом. Добавочный («39-397») —
   /// через основной номер организации адреса [email]: его набор, после
   /// ответа — добавочный. Основной номер не задан — спросить ([context]).
   static Future<void> call(String phone, AppLocalizations l10n, {BuildContext? context, String? email}) async {
@@ -210,8 +304,91 @@ abstract final class PhoneActions {
         main = asked.isEmpty ? null : asked; // пусто — «Набрать как есть»
       }
       if (main != null) return _open(Uri.parse('tel:${viaMain(main, phone)}'), phone, l10n);
+    } else if (context != null && canSms(phone)) {
+      final prefs = await SharedPreferences.getInstance();
+      final via = viaOf(prefs);
+      if (via?.mime == viaPhone) return _dial(phone, l10n);
+      final calls = [for (final a in await appsFor(phone)) if (a.isCall) a];
+      if (via != null) {
+        // У номера такого звонка нет — обычный.
+        final a = calls.where((a) => a.mime == via.mime).firstOrNull;
+        return a == null ? _dial(phone, l10n) : _openApp(a, l10n);
+      }
+      if (calls.isNotEmpty && context.mounted) return _askVia(context, phone, calls, prefs);
     }
     return _open(Uri.parse('tel:${dialString(phone)}'), phone, l10n);
+  }
+
+  /// Карточка «Чем позвонить»: телефон и звонки мессенджеров.
+  static Future<void> _askVia(
+      BuildContext context, String phone, List<PhoneApp> calls, SharedPreferences prefs) async {
+    final l10n = AppLocalizations.of(context);
+    final dialer = await _dialerName();
+    if (!context.mounted) return;
+    var always = false;
+    final picked = await showActionSheet<int>(
+      context,
+      title: l10n.tr('callVia'),
+      subtitle: phone.trim(),
+      leading: const Icon(AppIcons.phone),
+      items: [
+        ActionSheetItem(icon: AppIcons.smartphone, label: l10n.tr('callViaPhone'), subtitle: dialer, value: -1),
+        for (var i = 0; i < calls.length; i++)
+          ActionSheetItem(
+            icon: calls[i].icon,
+            label: calls[i].app.isEmpty ? calls[i].label : calls[i].app,
+            subtitle: calls[i].app.isEmpty ? null : calls[i].label,
+            value: i,
+          ),
+      ],
+      footer: StatefulBuilder(
+        builder: (_, setLocal) => CheckboxListTile(
+          key: const ValueKey('call_via_always'),
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: const EdgeInsetsDirectional.only(start: Space.s, end: Space.l),
+          title: Text(l10n.tr('callViaAlways')),
+          value: always,
+          onChanged: (v) => setLocal(() => always = v ?? false),
+        ),
+      ),
+    );
+    if (picked == null) return;
+    final app = picked < 0 ? null : calls[picked];
+    if (always) await setVia(prefs, app == null ? (mime: viaPhone, app: '') : (mime: app.mime, app: app.app));
+    return app == null ? _dial(phone, l10n) : _openApp(app, l10n);
+  }
+
+  /// Звонок самим приложением «Телефон», выбранным на устройстве, — без
+  /// системного окна «Открыть с помощью» (способ уже выбран).
+  static Future<void> _dial(String phone, AppLocalizations l10n) async {
+    final uri = 'tel:${dialString(phone)}';
+    if (!kIsWeb && Platform.isAndroid) {
+      try {
+        if (await _channel.invokeMethod<bool>('dial', {'uri': uri}) == true) return;
+      } catch (e) {
+        AppLogger.debug('Звонок через «Телефон»: $e');
+      }
+    }
+    return _open(Uri.parse(uri), phone, l10n);
+  }
+
+  /// Название приложения «Телефон» («True Phone»); null — неизвестно.
+  static Future<String?> _dialerName() async {
+    if (kIsWeb || !Platform.isAndroid) return null;
+    try {
+      return await _channel.invokeMethod<String>('dialerName').timeout(const Duration(seconds: 1));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Действие мессенджера у номера (строка контактов телефона).
+  static Future<void> _openApp(PhoneApp a, AppLocalizations l10n) async {
+    var ok = false;
+    try {
+      ok = await _channel.invokeMethod<bool>('openData', {'id': a.id, 'mime': a.mime}) == true;
+    } catch (_) {}
+    if (!ok) showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', a.app));
   }
 
   /// Окно «Добавочный номер»: основной номер организации (запоминается).
@@ -244,9 +421,9 @@ abstract final class PhoneActions {
   static Future<void> sms(String phone, AppLocalizations l10n) => _open(Uri.parse('sms:${clean(phone)}'), phone, l10n);
 
   static Future<void> _open(Uri uri, String phone, AppLocalizations l10n) async {
-    if (uri.path.isEmpty) return;
+    if (uri.path.isEmpty && uri.host.isEmpty) return;
     try {
-      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final ok = debugLaunch?.call(uri) ?? await launchUrl(uri, mode: LaunchMode.externalApplication);
       // Нечем открыть — нужно действие человека (поставить приложение).
       if (!ok) showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', phone));
     } catch (_) {
@@ -265,6 +442,7 @@ abstract final class PhoneActions {
     // Основной номер — только для добавочных своей организации.
     final org = ext && orgDomainFor(email, _accountsOf(context)) != null;
     final apps = ext ? const <PhoneApp>[] : await appsFor(number);
+    final chats = ext ? const <PhoneChat>[] : await chatsFor(number, apps);
     final main = org ? await mainNumberFor(email) : null;
     if (!context.mounted) return;
     final picked = await showActionSheet<String>(
@@ -279,7 +457,10 @@ abstract final class PhoneActions {
           ActionSheetItem(
               icon: AppIcons.business, label: l10n.tr('phoneExtMain'), subtitle: main, value: 'main'),
         for (var i = 0; i < apps.length; i++)
-          ActionSheetItem(icon: AppIcons.forum, label: apps[i].label, subtitle: apps[i].app, value: 'app$i'),
+          ActionSheetItem(icon: apps[i].icon, label: apps[i].label, subtitle: apps[i].app, value: 'app$i'),
+        for (var i = 0; i < chats.length; i++)
+          ActionSheetItem(
+              icon: AppIcons.forum, label: l10n.tr('phoneOpenChat'), subtitle: chats[i].app, value: 'chat$i'),
         ActionSheetItem(icon: AppIcons.content_copy, label: l10n.tr('copyPhone'), value: 'copy'),
       ],
     );
@@ -287,7 +468,12 @@ abstract final class PhoneActions {
       case null:
         return;
       case 'call':
-        if (context.mounted) await call(number, l10n, context: context, email: email);
+        // Способы — в этом же листе: «Позвонить» — телефоном, без вопроса.
+        if (apps.any((a) => a.isCall)) {
+          await _dial(number, l10n);
+        } else if (context.mounted) {
+          await call(number, l10n, context: context, email: email);
+        }
       case 'main':
         if (!context.mounted) return;
         final main = await askMainNumber(context, number, email);
@@ -298,13 +484,11 @@ abstract final class PhoneActions {
       case 'copy':
         await Clipboard.setData(ClipboardData(text: number));
       default:
-        final i = int.tryParse(picked.substring(3));
-        if (i == null || i >= apps.length) return;
-        try {
-          final ok = await _channel.invokeMethod<bool>('openData', {'id': apps[i].id, 'mime': apps[i].mime});
-          if (ok != true) showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', apps[i].app));
-        } catch (_) {
-          showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', apps[i].app));
+        if (picked.startsWith('chat')) {
+          final c = chats[int.parse(picked.substring(4))];
+          await _open(c.uri, c.app, l10n);
+        } else {
+          await _openApp(apps[int.parse(picked.substring(3))], l10n);
         }
     }
   }

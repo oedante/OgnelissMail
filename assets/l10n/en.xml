@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Reply all</string>
     <string name="forwardTitle">Forward</string>
     <string name="composeStyle">Text style</string>
-    <string name="composeStyleHint">Font and size for messages from this mailbox. The formatting bar opens with the \"Aa\" button.</string>
+    <string name="composeStyleHint">Font and size for messages from this mailbox. To change them in a message, tap \"Aa\". Recipients see your own font only if it is also on their device; otherwise a similar standard one.</string>
     <string name="composeStyleSample">Hello all,\nthis is how your message text will look.</string>
     <string name="font">Font</string>
     <string name="formatting">Formatting</string>
@@ -3670,7 +3670,6 @@
     <string name="uiFontRobotoHint">As before</string>
     <string name="uiFontSystem">System</string>
     <string name="uiFontSystemHint">Your device\'s font, as in other apps</string>
-    <string name="uiFontCustom">Your own font</string>
     <string name="uiFontCustomHint">TTF or OTF file</string>
     <string name="uiFontFileBad">This file is not a font: choose a TTF or OTF file</string>
     <string name="uiFontDyslexiaNote">The dyslexia font is on (Accessibility) — it takes priority over this choice.</string>
@@ -4666,4 +4665,13 @@
     <string name="gmailStep2">Create an app password. Any name will do, for example Ogneliss.</string>
     <string name="gmailStep3">Copy the 16-letter password and paste it into the field below.</string>
     <string name="smartFoldersManageHint">Create your own, change conditions, delete</string>
+    <string name="callVia">Call with</string>
+    <string name="callViaPhone">Phone</string>
+    <string name="callViaAlways">Always call this way</string>
+    <string name="callViaSetting">Call with</string>
+    <string name="callViaAsk">Ask</string>
+    <string name="callViaHint">If the number can be called in WhatsApp, Telegram, Viber or Signal</string>
+    <string name="phoneOpenChat">Open chat</string>
+    <string name="calls">Calls</string>
+    <string name="uiFontAdd">Add a font</string>
 </resources>

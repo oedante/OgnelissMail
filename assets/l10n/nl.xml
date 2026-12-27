@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Allen beantwoorden</string>
     <string name="forwardTitle">Doorsturen</string>
     <string name="composeStyle">Tekststijl</string>
-    <string name="composeStyleHint">Lettertype en grootte voor berichten uit deze mailbox. De opmaakbalk open je met de knop “Aa”.</string>
+    <string name="composeStyleHint">Lettertype en grootte voor berichten uit deze mailbox. In het bericht wijzig je ze met de knop “Aa”. De ontvanger ziet je eigen lettertype alleen als dat ook op zijn apparaat staat, anders een vergelijkbaar standaardlettertype.</string>
     <string name="composeStyleSample">Hallo allemaal,\nzo ziet de tekst van je bericht eruit.</string>
     <string name="font">Lettertype</string>
     <string name="formatting">Opmaak</string>
@@ -3670,7 +3670,6 @@
     <string name="uiFontRobotoHint">Zoals voorheen</string>
     <string name="uiFontSystem">Systeem</string>
     <string name="uiFontSystemHint">Lettertype van het apparaat, zoals in andere apps</string>
-    <string name="uiFontCustom">Eigen lettertype</string>
     <string name="uiFontCustomHint">TTF- of OTF-bestand</string>
     <string name="uiFontFileBad">Dit bestand is geen lettertype: kies TTF of OTF</string>
     <string name="uiFontDyslexiaNote">Het dyslexielettertype staat aan (Toegankelijkheid) en gaat voor deze keuze.</string>
@@ -4666,4 +4665,13 @@
     <string name="gmailStep2">Maak een app-wachtwoord. De naam mag je zelf kiezen, bijvoorbeeld Ogneliss.</string>
     <string name="gmailStep3">Kopieer het wachtwoord van 16 letters en plak het in het veld hieronder.</string>
     <string name="smartFoldersManageHint">Eigen map maken, voorwaarden wijzigen, verwijderen</string>
+    <string name="callVia">Bellen met</string>
+    <string name="callViaPhone">Telefoon</string>
+    <string name="callViaAlways">Altijd zo bellen</string>
+    <string name="callViaSetting">Bellen met</string>
+    <string name="callViaAsk">Vragen</string>
+    <string name="callViaHint">Als het nummer via WhatsApp, Telegram, Viber of Signal bereikbaar is</string>
+    <string name="phoneOpenChat">Chat openen</string>
+    <string name="calls">Gesprekken</string>
+    <string name="uiFontAdd">Lettertype toevoegen</string>
 </resources>

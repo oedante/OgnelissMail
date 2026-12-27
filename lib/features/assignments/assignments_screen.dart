@@ -30,6 +30,7 @@ import 'assignment_widgets.dart';
 import 'assignments_summary_screen.dart' show showAssignmentsSummary;
 import 'project_editor.dart' show showProjectEditor;
 import '../../widgets/common/quick_long_press.dart' show secondaryAsHold;
+import '../../widgets/common/glass_surface.dart';
 
 enum _Filter { all, overdue, review, control, help, observe }
 
@@ -80,11 +81,10 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
     int active(List<AssignmentView> l) => l.where((v) => v.active).length;
     final fab = AppBottomBar.inUse(context)
         ? null
-        : FloatingActionButton.extended(
-            heroTag: 'fab_assign',
+        : AppFab.extended(
             onPressed: () => unawaited(showAssignSheet(context)),
             icon: const Icon(AppIcons.add),
-            label: Text(l10n.tr('assignNew')),
+            label: l10n.tr('assignNew'),
           );
     // Широкое окно (компьютер, планшет; просьба владельца 12.11.2026):
     // «Я поручил» и «Мне поручили» рядом, а не вкладками.

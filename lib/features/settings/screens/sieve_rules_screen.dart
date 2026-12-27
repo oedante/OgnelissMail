@@ -33,6 +33,7 @@ import '../widgets/filter_rule_editor.dart';
 import '../../mail/providers/mail_providers.dart' show accountsProvider, activeAccountProvider;
 import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/common/glass_surface.dart';
 
 /// Папки ящика для «Переложить в папку»: (путь для Sieve, подпись).
 Future<List<FilterFolder>> _sieveFolders(AppDatabase db, String accountId) async {
@@ -252,10 +253,10 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
       )),
       floatingActionButton: st == null || _saving
           ? null
-          : FloatingActionButton.extended(
+          : AppFab.extended(
               onPressed: () => _edit(),
               icon: const Icon(AppIcons.add),
-              label: Text(l10n.tr('sieveRuleNew')),
+              label: l10n.tr('sieveRuleNew'),
             ),
       body: acc == null
           ? EmptyState(

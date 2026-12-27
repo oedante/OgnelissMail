@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import '../../settings/providers/module_settings_provider.dart' show CalendarDefaultView;
+import '../../../widgets/common/glass_surface.dart';
 
 /// Где сегодняшний день относительно показанного: 0 — на экране, -1 —
 /// раньше (листать назад, в «Расписании» — вверх), 1 — позже.
@@ -90,11 +91,11 @@ class CalendarTodayPill extends StatelessWidget {
             label: label,
             excludeSemantics: true,
             onTap: shown ? onTap : null,
-            child: Material(
+            child: GlassSurface(
               key: const ValueKey('calendar_today_pill'),
               color: scheme.primaryContainer,
-              shape: const StadiumBorder(),
-              elevation: 3,
+              foreground: scheme.onPrimaryContainer,
+              radius: BorderRadius.circular(Space.xl),
               child: InkWell(
                 customBorder: const StadiumBorder(),
                 onTap: shown ? onTap : null,

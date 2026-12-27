@@ -62,6 +62,7 @@ import '../../../core/platform/app_share.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/motion.dart';
+import '../../../widgets/common/glass_surface.dart';
 
 class ContactsScreen extends ConsumerStatefulWidget {
   const ContactsScreen({super.key});
@@ -519,10 +520,10 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
       ),
       ),
       // На телефоне «Новый контакт» — в центре нижней панели.
-      floatingActionButton: AppBottomBar.inUse(context) ? null : FloatingActionButton(
+      floatingActionButton: AppBottomBar.inUse(context) ? null : AppFab(
         tooltip: AppLocalizations.of(context).tr('create'),
         onPressed: () => _addContact(db),
-        child: const Icon(AppIcons.add),
+        icon: const Icon(AppIcons.add),
       ),
     );
   }

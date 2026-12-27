@@ -144,6 +144,7 @@ import '../widgets/feed_strips.dart';
 import '../../../widgets/common/tap_area.dart';
 import '../../../core/utils/motion.dart';
 import '../../../widgets/common/bottom_notices.dart';
+import '../../../widgets/common/glass_surface.dart';
 
 class MailListScreen extends ConsumerStatefulWidget {
   const MailListScreen({super.key});
@@ -4914,10 +4915,10 @@ class _NewAbovePill extends StatelessWidget {
       button: true,
       liveRegion: true,
       label: label,
-      child: Material(
+      child: GlassSurface(
         color: scheme.primary,
-        shape: const StadiumBorder(),
-        elevation: 3,
+        foreground: scheme.onPrimary,
+        radius: BorderRadius.circular(Space.xl),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,

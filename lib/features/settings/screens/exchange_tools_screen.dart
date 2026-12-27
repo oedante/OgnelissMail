@@ -40,6 +40,7 @@ import '../../mail/providers/mail_providers.dart' show accountsProvider, activeA
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/bottom_notices.dart';
+import '../../../widgets/common/glass_surface.dart';
 
 /// Ящики, где есть EWS (основной транспорт или «спутник» ActiveSync).
 List<AccountModel> ewsAccounts(WidgetRef ref) =>
@@ -335,12 +336,12 @@ class _ServerRulesScreenState extends ConsumerState<ServerRulesScreen> {
       )),
       floatingActionButton: _ews == null || _result == null || _result!.error != null
           ? null
-          : FloatingActionButton.extended(
+          : AppFab.extended(
               onPressed: _busy ? null : _create,
               icon: _busy
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(AppIcons.add),
-              label: Text(l10n.tr('sieveRuleNew')),
+              label: l10n.tr('sieveRuleNew'),
             ),
       body: acc == null
           ? EmptyState(icon: AppIcons.rule, title: l10n.tr('srvNoEws'), message: l10n.tr('srvNoEwsHint'))

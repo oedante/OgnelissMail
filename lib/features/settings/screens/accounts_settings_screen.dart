@@ -23,6 +23,7 @@ import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/common/account_avatar.dart';
 import '../../../services/accounts/account_labels.dart' show accountLabelsProvider;
 import 'dart:async';
+import '../../../widgets/common/glass_surface.dart';
 
 class AccountsSettingsScreen extends ConsumerWidget {
   const AccountsSettingsScreen({super.key});
@@ -35,10 +36,10 @@ class AccountsSettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('manageMailboxes')), actions: const [FaqButton(section: 'exchange')])),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: AppFab.extended(
         onPressed: () => context.push('/login?mode=add'),
         icon: const Icon(AppIcons.add),
-        label: Text(l10n.tr('addAccount')),
+        label: l10n.tr('addAccount'),
       ),
       body: accounts.isEmpty
           ? EmptyState(icon: AppIcons.mail, title: l10n.tr('noAccounts'))

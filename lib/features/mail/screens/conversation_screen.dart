@@ -83,6 +83,7 @@ import '../../../widgets/ui/empty_state.dart';
 import '../widgets/mail_marks.dart';
 import '../../../core/utils/motion.dart';
 import '../../../widgets/common/bottom_notices.dart';
+import '../../../widgets/common/glass_surface.dart';
 
 /// Письма беседы и другие копии каждого из них (письмо самому себе лежит и в
 /// «Отправленных», и во «Входящих»: одна карточка с обеими метками папок;
@@ -1029,13 +1030,13 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 child: Badge(
                   isLabelVisible: _newCount > 0,
                   label: Text('$_newCount'),
-                  child: FloatingActionButton.small(
-                    heroTag: null,
+                  child: AppFab.small(
+                    overWeb: true,
                     tooltip: _newCount > 0
                         ? l10n.tr('convNewMessages').replaceAll('{n}', '$_newCount')
                         : l10n.tr('convToLatest'),
                     onPressed: _toLatest,
-                    child: Icon(chat ? AppIcons.arrow_downward : AppIcons.arrow_upward),
+                    icon: Icon(chat ? AppIcons.arrow_downward : AppIcons.arrow_upward),
                   ),
                 ),
               ),

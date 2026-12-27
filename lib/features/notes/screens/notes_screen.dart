@@ -31,6 +31,7 @@ import '../../../core/platform/app_share.dart';
 import '../../../widgets/common/undo_strip.dart' show showUndoNotice;
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/common/glass_surface.dart';
 
 class NotesScreen extends ConsumerStatefulWidget {
   const NotesScreen({super.key});
@@ -126,10 +127,10 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       // На телефоне «Новая заметка» — в центре нижней панели.
       floatingActionButton: AppBottomBar.inUse(context)
           ? null
-          : FloatingActionButton(
+          : AppFab(
               tooltip: AppLocalizations.of(context).tr('newNote'),
               onPressed: () => _open(null),
-              child: const Icon(AppIcons.add),
+              icon: const Icon(AppIcons.add),
             ),
     );
   }

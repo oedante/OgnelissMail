@@ -24,6 +24,7 @@ import '../../settings/providers/categories_provider.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../providers/mail_providers.dart';
 import '../providers/smart_folders.dart';
+import '../../../widgets/common/glass_surface.dart';
 
 /// Открыть список умных папок.
 Future<void> openSmartFoldersScreen(NavigatorState nav) =>
@@ -134,11 +135,11 @@ class SmartFoldersScreen extends ConsumerWidget {
             ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: AppFab.extended(
         key: const ValueKey('smart_create'),
         onPressed: () => unawaited(openSmartFolderEditor(Navigator.of(context))),
         icon: const Icon(AppIcons.add),
-        label: Text(l10n.tr('smartFolderCreate')),
+        label: l10n.tr('smartFolderCreate'),
       ),
     );
   }

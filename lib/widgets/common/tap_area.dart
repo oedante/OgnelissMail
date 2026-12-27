@@ -16,18 +16,23 @@ import '../../core/theme/tokens.dart';
 
 class TapArea extends SingleChildRenderObjectWidget {
   final double minHeight;
-  const TapArea({super.key, this.minHeight = Sizes.tapTarget, required Widget super.child});
+
+  /// Узкая кнопка (один значок) — ещё и по ширине; у плашек с текстом — 0.
+  final double minWidth;
+  const TapArea({super.key, this.minHeight = Sizes.tapTarget, this.minWidth = 0, required Widget super.child});
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderTapArea(minHeight);
+  RenderObject createRenderObject(BuildContext context) => _RenderTapArea(minHeight, minWidth);
 
   @override
   void updateRenderObject(BuildContext context, covariant RenderObject renderObject) =>
-      (renderObject as _RenderTapArea).minHeight = minHeight;
+      (renderObject as _RenderTapArea)
+        ..minHeight = minHeight
+        ..minWidth = minWidth;
 }
 
 class _RenderTapArea extends RenderShiftedBox {
-  _RenderTapArea(this._minHeight) : super(null);
+  _RenderTapArea(this._minHeight, this._minWidth) : super(null);
 
   double _minHeight;
   set minHeight(double v) {
@@ -36,7 +41,21 @@ class _RenderTapArea extends RenderShiftedBox {
     markNeedsLayout();
   }
 
-  Size _size(Size child, BoxConstraints c) => c.constrain(Size(child.width, math.max(child.height, _minHeight)));
+  double _minWidth;
+  set minWidth(double v) {
+    if (v == _minWidth) return;
+    _minWidth = v;
+    markNeedsLayout();
+  }
+
+  Size _size(Size child, BoxConstraints c) =>
+      c.constrain(Size(math.max(child.width, _minWidth), math.max(child.height, _minHeight)));
+
+  @override
+  double computeMinIntrinsicWidth(double height) => math.max(super.computeMinIntrinsicWidth(height), _minWidth);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => math.max(super.computeMaxIntrinsicWidth(height), _minWidth);
 
   @override
   double computeMinIntrinsicHeight(double width) => math.max(super.computeMinIntrinsicHeight(width), _minHeight);

@@ -26,6 +26,7 @@ import '../../services/mail/draft_sync_service.dart';
 import '../../core/logging/app_logger.dart';
 import '../../widgets/ui/action_sheet.dart';
 import 'compose_window.dart';
+import '../../widgets/common/glass_surface.dart';
 
 /// Свёрнутое письмо: его черновик и то, чего черновик не хранит.
 class MinimizedLetter {
@@ -334,15 +335,12 @@ class MinimizedComposeButton extends ConsumerWidget {
     final list = ref.watch(minimizedComposeProvider);
     if (list.isEmpty || MediaQuery.viewInsetsOf(context).bottom > 0) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return FloatingActionButton.small(
+    return AppFab.small(
       key: const ValueKey('minimized_compose_button'),
-      heroTag: null,
       tooltip: l10n.tr('minimizedReturn'),
-      backgroundColor: scheme.primaryContainer,
-      foregroundColor: scheme.onPrimaryContainer,
+      overWeb: true,
       onPressed: () => unawaited(showMinimizedLetters(context, ref, withNew: false)),
-      child: Badge(
+      icon: Badge(
         isLabelVisible: list.length > 1,
         label: Text('${list.length}'),
         child: const Icon(AppIcons.edit_note),

@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart' show TargetPlatform;
 
 import '../../core/theme/ui_font_loader.dart';
 import 'compose_style_service.dart';
+import '../../core/theme/ui_fonts.dart';
 
 abstract final class LetterFonts {
   /// Свои шрифты без повторов: у файлов одного семейства (обычный и жирный)
@@ -72,6 +73,12 @@ abstract final class LetterFonts {
       _ => null,
     };
   }
+
+  /// Семейство для поля быстрого ответа: шрифт писем ящика [name], чтобы
+  /// набранное выглядело как письмо. null — шрифт интерфейса; [ownUi] — им
+  /// выбран свой файл: письмо им не уйдёт, поэтому Roboto, как в редакторе.
+  static String? fieldFamily(String name, TargetPlatform p, {required bool ownUi}) =>
+      viewFamily(name, p) ?? (ownUi ? UiFonts.robotoFamily : null);
 
   /// Файлы, загрузка которых для письма уже начата.
   static final Set<String> _asked = {};

@@ -283,7 +283,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // Служебные метки приветствия и подписи получателю не нужны. Текст — в
     // стиле аккаунта (шрифт и размер), как его видел автор при наборе.
     final stripped = editorHtml.replaceAll(RegExp(r'\s+id="ogn-(greeting|signature)"'), '');
-    return '<div style="${_style.css.replaceAll('"', "'")}">$stripped</div>';
+    return _style.wrap(stripped);
   }
 
   /// Тело для отправки: новый текст и цитата.

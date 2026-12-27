@@ -19,6 +19,11 @@ import 'package:ogneliss/features/compose/providers/templates_provider.dart';
 import 'package:ogneliss/features/mail/widgets/quick_reply_bar.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ogneliss/core/theme/ui_fonts.dart';
+import 'package:ogneliss/services/mail/compose_style_service.dart';
+import 'package:ogneliss/services/mail/offline_send_service.dart';
+import 'package:ogneliss/services/mail/quick_reply_service.dart';
+import 'package:ogneliss/data/models/account_model.dart';
 
 final _email = EmailModel(
   id: 'INBOX:1',
@@ -71,6 +76,57 @@ void main() {
     await t.pumpAndSettle();
   }
 
+  // 27.12.2026, отзыв пользователя: в новом письме один шрифт, в ответе —
+  // другой. Поле показывало шрифт интерфейса, письмо уходило без шрифта.
+  group('шрифт писем ящика', () {
+    String? field(WidgetTester t) => t.widget<TextField>(find.byType(TextField)).style?.fontFamily;
+
+    testWidgets('в поле ответа — он же', (t) async {
+      await pump(t);
+      expect(field(t), isNull, reason: 'Calibri — шрифтом интерфейса');
+      final c = ProviderScope.containerOf(t.element(find.byType(QuickReplyBar)));
+      await c.read(composeStylesProvider.notifier).set('a1', const ComposeStyle(font: 'Georgia'));
+      await t.pumpAndSettle();
+      expect(field(t), 'serif');
+    });
+
+    testWidgets('интерфейс — своим шрифтом, письма — нет: в поле Roboto, как в редакторе', (t) async {
+      await prefs.setString('s_ui_font', UiFonts.customId);
+      await pump(t);
+      expect(field(t), UiFonts.robotoFamily);
+    });
+
+    testWidgets('ответ уходит в стиле ящика', (t) async {
+      final sent = _Sent();
+      final c = ProviderContainer(overrides: [
+        databaseProvider.overrideWithValue(db),
+        sharedPrefsProvider.overrideWithValue(prefs),
+        offlineSendProvider.overrideWithValue(sent),
+      ]);
+      addTearDown(c.dispose);
+      await t.runAsync(() async {
+        await c.read(composeStylesProvider.notifier).set('a1', const ComposeStyle(font: 'Times New Roman', sizePt: 12));
+        await c.read(quickReplyServiceProvider).send(
+              account: AccountModel(
+                  id: 'a1',
+                  type: AccountType.imap,
+                  email: 'me@corp.example',
+                  displayName: 'Иван',
+                  username: 'me',
+                  createdAt: DateTime(2026)),
+              to: _email.to,
+              subject: 'Отчёт',
+              text: 'Принято',
+            );
+      });
+      expect(
+          sent.html,
+          startsWith("<html><body><div style=\"font-family:'Times New Roman', Times, 'Noto Serif', serif;"
+              'font-size:12pt">'));
+      expect(sent.html, contains('<div>Принято</div>'));
+    });
+  });
+
   testWidgets('«+» — фото, файл или шаблон', (t) async {
     await pump(t);
     expect(find.byTooltip('Фото, файл или шаблон'), findsOneWidget);
@@ -113,4 +169,14 @@ void main() {
     expect(find.text('Карта: 4111 1111 1111 1111'), findsOneWidget);
     expect(await db.select(db.syncQueue).get(), isEmpty);
   });
+}
+
+class _Sent implements OfflineSendService {
+  String html = '';
+
+  @override
+  dynamic noSuchMethod(Invocation i) {
+    html = i.namedArguments[#bodyHtml] as String;
+    return Future<bool>.value(false);
+  }
 }

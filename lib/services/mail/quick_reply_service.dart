@@ -29,6 +29,7 @@ import 'greeting_mode.dart';
 import 'mail_tags.dart';
 import 'own_addresses.dart';
 import '../../features/settings/providers/feature_flags_provider.dart' show FeatureFlags;
+import 'compose_style_service.dart';
 
 class QuickReplyService {
   QuickReplyService(this._ref);
@@ -58,11 +59,13 @@ class QuickReplyService {
     final signature = await SignatureService.replySignatureHtml(db, prefs, account) ??
         const HtmlEscape().convert(account.displayName);
     final body = const HtmlEscape().convert(text.trim()).replaceAll('\n', '<br>');
-    final html = '<html><body>'
-        '${greeting.isEmpty ? '' : '<div>${const HtmlEscape().convert(greeting)}</div><div><br></div>'}'
+    // Шрифт и размер — стиль писем ящика, как в редакторе (27.12.2026: ответ
+    // уходил без шрифта, и у получателя был не тот, что в новых письмах).
+    final style = ComposeStylesNotifier.styleFor(_ref.read(composeStylesProvider), account.id);
+    final content = '${greeting.isEmpty ? '' : '<div>${const HtmlEscape().convert(greeting)}</div><div><br></div>'}'
         '${body.isEmpty ? '' : '<div>$body</div><div><br></div>'}'
-        '<div>$signature</div>'
-        '</body></html>';
+        '<div>$signature</div>';
+    final html = '<html><body>${style.wrap(content)}</body></html>';
     // Цепочка «References родителя + его Message-ID» (1.8.13), как у ответа
     // из редактора: с одним Message-ID родителя ответ в длинной переписке
     // уходил в отдельную беседу — и у нас, и у получателей.

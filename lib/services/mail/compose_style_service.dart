@@ -52,6 +52,9 @@ class ComposeStyle {
   /// CSS для тела письма.
   String get css => 'font-family:$family;font-size:${sizePt}pt';
 
+  /// Текст письма в этом стиле — так он уходит получателю.
+  String wrap(String html) => '<div style="${css.replaceAll('"', "'")}">$html</div>';
+
   String get label => '$font, $sizePt';
 
   Map<String, Object> toJson() => {'font': font, 'size': sizePt};

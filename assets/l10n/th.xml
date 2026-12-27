@@ -34,7 +34,7 @@
     <string name="permNotifications">การแจ้งเตือน</string>
     <string name="permNotificationsWhy">แจ้งเตือนอีเมลใหม่ เตือนเรื่องการประชุมและกำหนดส่ง</string>
     <string name="permMicrophone">ไมโครโฟน</string>
-    <string name="permMicrophoneWhy">สำหรับเขียนอีเมลด้วยเสียง บริการรู้จำเสียงของ Android จะประมวลผลเสียงและไม่มีการเก็บบันทึกไว้</string>
+    <string name="permMicrophoneWhy">เพื่อพูดแทนการพิมพ์อีเมล</string>
     <string name="permCamera">กล้อง</string>
     <string name="permCameraWhy">ถ่ายภาพเอกสารเพื่อแนบ</string>
     <string name="permContacts">ผู้ติดต่อในอุปกรณ์</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">การซิงค์และข้อมูล</string>
     <string name="sendingFromShared">อีเมลนี้จะส่งจากกล่องจดหมายที่ใช้ร่วมกัน {mailbox}</string>
     <string name="quickReply">ตอบกลับด่วน</string>
-    <string name="dictateReply">พูดเพื่อตอบกลับ</string>
-    <string name="dictateReplyHint">เปิดตัวแก้ไขพร้อมการรู้จำเสียงพูด</string>
     <string name="writeReply">เขียนตอบกลับ</string>
     <string name="replyAcceptedLabel">รับทราบ</string>
     <string name="replyAccepted">รับทราบ จะดำเนินการต่อ</string>
@@ -4651,4 +4649,20 @@
     <string name="a11yReplied">ตอบกลับแล้ว</string>
     <string name="a11yForwarded">ส่งต่อแล้ว</string>
     <string name="a11yFromSystem">เปิดอยู่ในการตั้งค่าอุปกรณ์</string>
+    <string name="dictationSpeak">พูดได้เลย…</string>
+    <string name="dictationSigns">พูดเครื่องหมาย: {words}</string>
+    <string name="dictationLanguage">ภาษาสำหรับป้อนตามคำบอก</string>
+    <string name="dictationCloudTitle">ส่งเสียงพูดของคุณไปยัง {service} ไหม</string>
+    <string name="dictationCloudBody">โทรศัพท์นี้จดจำภาษานี้เองไม่ได้ ขณะที่คุณพูด เสียงจะถูกส่งไปยังเซิร์ฟเวอร์ของ {service} และกลับมาเป็นข้อความ Ogneliss Mail ไม่เก็บเสียงไว้ ปิดได้ที่ การตั้งค่า → อีเมล</string>
+    <string name="dictationDownload">ดาวน์โหลดภาษา</string>
+    <string name="dictationNone">โทรศัพท์นี้จดจำเสียงพูดในภาษานี้ไม่ได้: {lang}</string>
+    <string name="dictationNoMic">ไม่มีสิทธิ์ใช้ไมโครโฟน โปรดอนุญาตในการตั้งค่าโทรศัพท์</string>
+    <string name="dictationStopped">การป้อนตามคำบอกหยุดแล้ว แตะไมโครโฟนอีกครั้ง</string>
+    <string name="dictationCloudSetting">ป้อนตามคำบอกออนไลน์</string>
+    <string name="dictationCloudSettingDesc">สำหรับภาษาที่โทรศัพท์จดจำเองไม่ได้: เสียงจะถูกส่งไปยังเซิร์ฟเวอร์ของ {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">ไมโครโฟนจะถูกใช้เฉพาะขณะที่คุณพูดเพื่อเขียนอีเมลเท่านั้น</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">เสียงพูดของคุณจะกลายเป็นข้อความอีเมล หาก iPhone จดจำภาษาเองไม่ได้ เซิร์ฟเวอร์ของ Apple จะทำแทน แอปไม่เก็บเสียงไว้</string>
+    <string name="ios_siriDictate">พูดเพื่อเขียนอีเมล</string>
+    <string name="ios_siriText">ข้อความอีเมล</string>
+    <string name="ios_siriTextAsk">จะให้เขียนว่าอะไร</string>
 </resources>

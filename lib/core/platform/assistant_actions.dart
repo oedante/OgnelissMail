@@ -6,7 +6,7 @@
 // приложение и передают «экран» тем же путём, что нажатие на виджет
 // (канал ogneliss/widget: «take» — забрать, «open» — пришло новое; пока
 // Dart не готов, экран ждёт в очереди на стороне платформы):
-//   compose[?to=…&subject=…]  — новое письмо;
+//   compose[?to=…&subject=…&body=…] — новое письмо;
 //   event[?phrase=…]          — новая встреча (фраза — QuickEventParser);
 //   reminder[?phrase=…]       — новое напоминание (TaskQuickParser);
 //   myday, mail, calendar, tasks, notes — разделы;
@@ -29,7 +29,7 @@ class AssistantAction {
   final String? to;
   final String? subject;
 
-  /// Фраза встречи или напоминания, запрос поиска.
+  /// Фраза встречи или напоминания, запрос поиска, текст письма.
   final String? text;
 
   /// День новой встречи: «+ Встреча» виджета «Календарь» iPhone на день,
@@ -93,7 +93,7 @@ class AssistantAction {
     return AssistantAction(kind,
         to: v('to'),
         subject: v('subject'),
-        text: v('phrase') ?? v('q'),
+        text: v('phrase') ?? v('q') ?? v('body'),
         day: dayMs == null || dayMs <= 0 ? null : DateTime.fromMillisecondsSinceEpoch(dayMs));
   }
 
@@ -119,12 +119,14 @@ class AssistantAction {
           Uri(
             path: '/compose',
             // Без параметров — без «?» в конце.
-            queryParameters: accountId == null && to == null && subject == null
+            queryParameters: accountId == null && to == null && subject == null && text == null
                 ? null
                 : {
                     'accountId': ?accountId,
                     'to': ?to,
                     'subject': ?subject,
+                    // Продиктованное Siri — под приветствие (27.12.2026).
+                    'quick': ?text,
                   },
           ).toString(),
           push: true,

@@ -22,3 +22,8 @@
 "siriEventAsk" = "איזו פגישה ומתי?";
 "siriReminderAsk" = "על מה להזכיר ומתי?";
 "siriSearchAsk" = "מה לחפש?";
+"NSMicrophoneUsageDescription" = "המיקרופון משמש רק בזמן הכתבת הודעה.";
+"NSSpeechRecognitionUsageDescription" = "הדיבור הופך לטקסט ההודעה. אם ה-iPhone אינו מזהה את השפה בעצמו, שרתי Apple עושים זאת. היישום אינו שומר את הקול.";
+"siriDictate" = "הכתבת הודעה";
+"siriText" = "טקסט ההודעה";
+"siriTextAsk" = "מה לכתוב בהודעה?";

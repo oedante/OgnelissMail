@@ -34,7 +34,7 @@
     <string name="permNotifications">알림</string>
     <string name="permNotificationsWhy">새 메일을 알리고 회의와 마감일을 미리 알려 줍니다.</string>
     <string name="permMicrophone">마이크</string>
-    <string name="permMicrophoneWhy">메일을 음성으로 받아쓸 때 사용합니다. 음성은 Android 음성 인식 서비스에서 처리되며 저장되지 않습니다.</string>
+    <string name="permMicrophoneWhy">음성으로 메일을 받아쓰기 위해</string>
     <string name="permCamera">카메라</string>
     <string name="permCameraWhy">문서를 촬영해 첨부합니다.</string>
     <string name="permContacts">기기 연락처</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">동기화 및 데이터</string>
     <string name="sendingFromShared">이 메일은 공유 메일함 {mailbox}에서 전송됩니다</string>
     <string name="quickReply">빠른 답장</string>
-    <string name="dictateReply">음성으로 답장</string>
-    <string name="dictateReplyHint">음성 인식이 켜진 편집기가 열려요</string>
     <string name="writeReply">답장 쓰기</string>
     <string name="replyAcceptedLabel">확인했습니다</string>
     <string name="replyAccepted">확인했습니다. 처리하겠습니다.</string>
@@ -4651,4 +4649,20 @@
     <string name="a11yReplied">답장함</string>
     <string name="a11yForwarded">전달함</string>
     <string name="a11yFromSystem">기기 설정에서 켜져 있음</string>
+    <string name="dictationSpeak">말씀하세요…</string>
+    <string name="dictationSigns">문장 부호는 말로: {words}</string>
+    <string name="dictationLanguage">받아쓰기 언어</string>
+    <string name="dictationCloudTitle">음성을 {service}(으)로 보낼까요?</string>
+    <string name="dictationCloudBody">이 휴대전화는 이 언어를 자체적으로 인식하지 못합니다. 말하는 동안 소리가 {service} 서버로 전송되고 텍스트로 돌아옵니다. Ogneliss Mail은 소리를 저장하지 않습니다. 설정 → 메일에서 끌 수 있습니다.</string>
+    <string name="dictationDownload">언어 다운로드</string>
+    <string name="dictationNone">이 휴대전화는 다음 언어의 음성을 인식하지 못합니다: {lang}</string>
+    <string name="dictationNoMic">마이크에 접근할 수 없습니다. 휴대전화 설정에서 허용하세요</string>
+    <string name="dictationStopped">받아쓰기가 중지되었습니다. 마이크를 다시 누르세요</string>
+    <string name="dictationCloudSetting">온라인 받아쓰기</string>
+    <string name="dictationCloudSettingDesc">휴대전화가 인식하지 못하는 언어용: 소리가 {service} 서버로 전송됩니다</string>
+    <string name="ios_NSMicrophoneUsageDescription">마이크는 메일을 받아쓰는 동안에만 사용됩니다.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">말한 내용이 메일 본문이 됩니다. iPhone이 언어를 자체적으로 인식하지 못하면 Apple 서버가 처리합니다. 앱은 소리를 저장하지 않습니다.</string>
+    <string name="ios_siriDictate">메일 받아쓰기</string>
+    <string name="ios_siriText">메일 본문</string>
+    <string name="ios_siriTextAsk">무엇이라고 쓸까요?</string>
 </resources>

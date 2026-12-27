@@ -22,3 +22,8 @@
 "siriEventAsk" = "Milyen megbeszélés, és mikor?";
 "siriReminderAsk" = "Mire és mikor emlékeztesselek?";
 "siriSearchAsk" = "Mit keressek?";
+"NSMicrophoneUsageDescription" = "A mikrofont az alkalmazás csak levél diktálása közben használja.";
+"NSSpeechRecognitionUsageDescription" = "A beszédből levélszöveg lesz. Ha az iPhone nem ismeri fel a nyelvet, az Apple szerverei végzik el. Az alkalmazás nem tárolja a hangot.";
+"siriDictate" = "Levél diktálása";
+"siriText" = "A levél szövege";
+"siriTextAsk" = "Mi legyen a levélben?";

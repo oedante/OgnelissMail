@@ -206,6 +206,7 @@ class ComposeActivity : FlutterFragmentActivity() {
         runCatching { PdfRendererPlugin.register(messenger) }
         runCatching { TimeZoneBridge.register(this, messenger) }
         runCatching { PhoneFontPlugin.register(messenger, this) }
+        runCatching { SpeechInput.register(messenger, this) }
         runCatching { TranslationBridge.register(messenger) }
         // Запрет снимков экрана и миниатюры в «Недавних» — для этого окна:
         // PIN-код приложения, ответ на письмо под грифом.

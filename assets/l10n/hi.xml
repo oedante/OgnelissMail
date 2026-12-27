@@ -34,7 +34,7 @@
     <string name="permNotifications">सूचनाएं</string>
     <string name="permNotificationsWhy">नए मेल की सूचना देना, मीटिंग और समय-सीमाओं की याद दिलाना।</string>
     <string name="permMicrophone">माइक्रोफ़ोन</string>
-    <string name="permMicrophoneWhy">बोलकर ईमेल लिखना। ऑडियो को Android की स्पीच सेवा पहचानती है और उसे सेव नहीं किया जाता।</string>
+    <string name="permMicrophoneWhy">आवाज़ से ईमेल लिखवाने के लिए</string>
     <string name="permCamera">कैमरा</string>
     <string name="permCameraWhy">अटैच करने के लिए दस्तावेज़ की फ़ोटो लेना।</string>
     <string name="permContacts">डिवाइस के संपर्क</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">सिंक और डेटा</string>
     <string name="sendingFromShared">यह ईमेल साझा मेलबॉक्स {mailbox} से भेजा जाएगा</string>
     <string name="quickReply">त्वरित जवाब</string>
-    <string name="dictateReply">बोलकर जवाब लिखें</string>
-    <string name="dictateReplyHint">वाक् पहचान के साथ एडिटर खुलेगा</string>
     <string name="writeReply">जवाब लिखें</string>
     <string name="replyAcceptedLabel">प्राप्त हुआ</string>
     <string name="replyAccepted">प्राप्त हुआ, इस पर काम शुरू कर रहा हूं।</string>
@@ -4677,4 +4675,20 @@
     <string name="a11yReplied">जवाब दिया गया</string>
     <string name="a11yForwarded">अग्रेषित किया गया</string>
     <string name="a11yFromSystem">डिवाइस की सेटिंग में चालू है</string>
+    <string name="dictationSpeak">बोलिए…</string>
+    <string name="dictationSigns">विराम चिह्न बोलें: {words}</string>
+    <string name="dictationLanguage">श्रुतलेख की भाषा</string>
+    <string name="dictationCloudTitle">अपनी आवाज़ {service} को भेजें?</string>
+    <string name="dictationCloudBody">यह फ़ोन इस भाषा को खुद नहीं पहचानता। बोलते समय आवाज़ {service} के सर्वर पर जाती है और टेक्स्ट बनकर लौटती है। Ogneliss Mail इसे सहेजता नहीं। इसे सेटिंग → मेल में बंद कर सकते हैं।</string>
+    <string name="dictationDownload">भाषा डाउनलोड करें</string>
+    <string name="dictationNone">यह फ़ोन इस भाषा में बोली नहीं पहचानता: {lang}</string>
+    <string name="dictationNoMic">माइक्रोफ़ोन की अनुमति नहीं है। फ़ोन की सेटिंग में अनुमति दें</string>
+    <string name="dictationStopped">श्रुतलेख रुक गया। माइक्रोफ़ोन पर फिर से टैप करें</string>
+    <string name="dictationCloudSetting">ऑनलाइन श्रुतलेख</string>
+    <string name="dictationCloudSettingDesc">जिन भाषाओं को फ़ोन नहीं पहचानता: आवाज़ {service} के सर्वर पर जाती है</string>
+    <string name="ios_NSMicrophoneUsageDescription">माइक्रोफ़ोन का उपयोग केवल ईमेल बोलकर लिखवाते समय होता है।</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">आपकी आवाज़ ईमेल के टेक्स्ट में बदलती है। अगर iPhone भाषा को खुद नहीं पहचानता, तो Apple के सर्वर पहचानते हैं। ऐप आवाज़ सहेजता नहीं।</string>
+    <string name="ios_siriDictate">ईमेल बोलकर लिखें</string>
+    <string name="ios_siriText">ईमेल का टेक्स्ट</string>
+    <string name="ios_siriTextAsk">ईमेल में क्या लिखना है?</string>
 </resources>

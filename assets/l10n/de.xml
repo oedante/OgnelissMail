@@ -34,7 +34,7 @@
     <string name="permNotifications">Benachrichtigungen</string>
     <string name="permNotificationsWhy">Über neue E-Mails informieren, an Besprechungen und Fristen erinnern.</string>
     <string name="permMicrophone">Mikrofon</string>
-    <string name="permMicrophoneWhy">Diktieren von E-Mails. Der Ton wird vom Android-Sprachdienst erkannt und nicht gespeichert.</string>
+    <string name="permMicrophoneWhy">Nachrichten per Stimme diktieren</string>
     <string name="permCamera">Kamera</string>
     <string name="permCameraWhy">Ein Dokument als Anhang fotografieren.</string>
     <string name="permContacts">Gerätekontakte</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Synchronisierung und Daten</string>
     <string name="sendingFromShared">Diese E-Mail wird vom freigegebenen Postfach {mailbox} gesendet</string>
     <string name="quickReply">Schnellantwort</string>
-    <string name="dictateReply">Antwort diktieren</string>
-    <string name="dictateReplyHint">Öffnet den Editor mit Spracherkennung</string>
     <string name="writeReply">Antwort schreiben</string>
     <string name="replyAcceptedLabel">Zur Kenntnis genommen</string>
     <string name="replyAccepted">Zur Kenntnis genommen, ich kümmere mich darum.</string>
@@ -4678,4 +4676,20 @@
     <string name="a11yReplied">Beantwortet</string>
     <string name="a11yForwarded">Weitergeleitet</string>
     <string name="a11yFromSystem">In den Geräteeinstellungen aktiviert</string>
+    <string name="dictationSpeak">Sprechen Sie…</string>
+    <string name="dictationSigns">Satzzeichen sagen: {words}</string>
+    <string name="dictationLanguage">Diktiersprache</string>
+    <string name="dictationCloudTitle">Sprache an {service} senden?</string>
+    <string name="dictationCloudBody">Dieses Telefon erkennt die Sprache nicht selbst. Während Sie diktieren, geht der Ton an die Server von {service} und kommt als Text zurück. Ogneliss Mail speichert ihn nicht. Ausschalten: Einstellungen → E-Mail.</string>
+    <string name="dictationDownload">Sprache laden</string>
+    <string name="dictationNone">Dieses Telefon erkennt keine Sprache in: {lang}</string>
+    <string name="dictationNoMic">Kein Mikrofonzugriff. Erlauben Sie ihn in den Telefoneinstellungen</string>
+    <string name="dictationStopped">Diktat beendet. Tippen Sie erneut auf das Mikrofon</string>
+    <string name="dictationCloudSetting">Diktat über das Internet</string>
+    <string name="dictationCloudSettingDesc">Für Sprachen, die das Telefon nicht selbst erkennt: Der Ton geht an die Server von {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">Das Mikrofon wird nur verwendet, während Sie eine Nachricht diktieren.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Ihre Sprache wird zu Nachrichtentext. Kann das iPhone Ihre Sprache nicht selbst erkennen, übernehmen das Apple-Server. Die App speichert den Ton nicht.</string>
+    <string name="ios_siriDictate">E-Mail diktieren</string>
+    <string name="ios_siriText">Nachrichtentext</string>
+    <string name="ios_siriTextAsk">Was soll in der Nachricht stehen?</string>
 </resources>

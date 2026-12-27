@@ -75,6 +75,39 @@
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  // Последнее место курсора в тексте (диктовка, 27.12.2026): клавиатуру на
+  // время диктовки прячем, а с ней уходит и выделение документа. Range живой —
+  // правки текста его сдвигают сами.
+  var lastRng = null;
+  function keepRng() {
+    try {
+      if (!ed || !ed.hasFocus()) return;
+      var s = ed.getWin().getSelection();
+      if (!s || !s.rangeCount) return;
+      var r = s.getRangeAt(0);
+      if (ed.getBody().contains(r.startContainer)) lastRng = r.cloneRange();
+    } catch (e) {}
+  }
+  function textRng() {
+    var body = ed.getBody();
+    if (lastRng && body.contains(lastRng.startContainer)) return lastRng;
+    // Текста ещё не касались — на строку под приветствием, как focusText.
+    var g = body.querySelector('#ogn-greeting');
+    var first = g ? g.nextElementSibling : body.firstElementChild;
+    var next = first && first.nextElementSibling;
+    var line = next && next.id !== 'ogn-signature' && !(first.textContent || '').trim() ? next : first;
+    var r = ed.getDoc().createRange();
+    if (!line || line.id === 'ogn-signature') {
+      var div = ed.getDoc().createElement('div');
+      body.insertBefore(div, line || (g ? g.nextSibling : body.firstChild));
+      line = div;
+    }
+    r.selectNodeContents(line);
+    r.collapse(!(line.textContent || '').trim());
+    lastRng = r;
+    return r;
+  }
+
   var hTimer = null;
   var lastH = 0;
   function measure() {
@@ -159,6 +192,63 @@
       lastMention = '';
       send('mention', '');
       changed();
+    },
+    // Диктовка (27.12.2026): текст перед курсором в его строке — по нему
+    // приложение решает, нужны ли пробел и заглавная буква.
+    dictateBefore: function () {
+      try {
+        if (!ed) return '';
+        var r = textRng();
+        var n = r.startContainer;
+        var top = ed.dom.getParent(n, function (e) { return e.nodeType === 1 && ed.dom.isBlock(e); }) || ed.getBody();
+        var before = ed.getDoc().createRange();
+        before.selectNodeContents(top);
+        before.setEnd(r.startContainer, r.startOffset);
+        var box = ed.getDoc().createElement('div');
+        box.appendChild(before.cloneContents());
+        var br = box.querySelectorAll('br');
+        for (var i = 0; i < br.length; i++) br[i].parentNode.replaceChild(ed.getDoc().createTextNode('\n'), br[i]);
+        return (box.textContent || '').replace(/[\u00a0\ufeff]/g, ' ').split('\n').pop();
+      } catch (e) { return ''; }
+    },
+    // Вставить продиктованное на место курсора; «\n» — новая строка. Без
+    // ed.focus(): фокус открыл бы клавиатуру посреди диктовки.
+    dictate: function (text) {
+      if (!ed || !text) return;
+      try {
+        ed.undoManager.transact(function () {
+          var doc = ed.getDoc();
+          var r = textRng();
+          if (!r.collapsed) r.deleteContents();
+          // Не внутрь ссылки или упоминания, а после них.
+          var link = ed.dom.getParent(r.startContainer, 'a');
+          if (link) { r.setStartAfter(link); r.collapse(true); }
+          if (r.startContainer === ed.getBody()) {
+            var div = doc.createElement('div');
+            r.insertNode(div);
+            r.selectNodeContents(div);
+            r.collapse(true);
+          }
+          var parts = String(text).split('\n');
+          for (var i = 0; i < parts.length; i++) {
+            var node = i > 0 ? doc.createElement('br') : null;
+            if (node) { r.insertNode(node); r.setStartAfter(node); r.collapse(true); }
+            if (parts[i]) {
+              node = doc.createTextNode(parts[i]);
+              r.insertNode(node);
+              r.setStart(node, node.length);
+              r.collapse(true);
+            }
+          }
+          lastRng = r;
+          var el = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode;
+          if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+          if (ed.hasFocus()) ed.selection.setRng(r.cloneRange());
+        });
+      } catch (e) {}
+      ed.nodeChanged();
+      changed();
+      measure();
     },
     focus: function () { if (ed) ed.focus(); },
     // Фокус ушёл в поле приложения (тема, адресаты): убрать курсор и
@@ -369,6 +459,7 @@
         // (адрес становится плашкой, курсор поля гаснет), 1.6.2.
         editor.on('focus', function () { send('focus'); });
         editor.on('input keyup NodeChange', mentionCheck);
+        editor.on('input keyup mouseup touchend NodeChange SelectionChange', keepRng);
         // Касание текста, когда документ редактора и так в фокусе (курсор
         // успели перенести в тему): событие focus не приходит, и курсоров
         // было два — в теме и в тексте (27.10.2026). Касание сообщает о

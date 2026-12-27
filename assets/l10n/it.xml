@@ -34,7 +34,7 @@
     <string name="permNotifications">Notifiche</string>
     <string name="permNotificationsWhy">Avvisare dei nuovi messaggi e ricordare riunioni e scadenze.</string>
     <string name="permMicrophone">Microfono</string>
-    <string name="permMicrophoneWhy">Dettare le email. L\'audio viene riconosciuto dal servizio vocale di Android e non viene salvato.</string>
+    <string name="permMicrophoneWhy">Per dettare i messaggi a voce</string>
     <string name="permCamera">Fotocamera</string>
     <string name="permCameraWhy">Fotografare un documento da allegare.</string>
     <string name="permContacts">Contatti del dispositivo</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Sincronizzazione e dati</string>
     <string name="sendingFromShared">Questo messaggio verrà inviato dalla cassetta postale condivisa {mailbox}</string>
     <string name="quickReply">Risposta rapida</string>
-    <string name="dictateReply">Detta la risposta</string>
-    <string name="dictateReplyHint">Apre l\'editor con il riconoscimento vocale</string>
     <string name="writeReply">Scrivi la risposta</string>
     <string name="replyAcceptedLabel">Preso in carico</string>
     <string name="replyAccepted">Ricevuto, me ne occupo.</string>
@@ -4678,4 +4676,20 @@
     <string name="a11yReplied">Con risposta</string>
     <string name="a11yForwarded">Inoltrato</string>
     <string name="a11yFromSystem">Attivo nelle impostazioni del dispositivo</string>
+    <string name="dictationSpeak">Parla…</string>
+    <string name="dictationSigns">Pronuncia la punteggiatura: {words}</string>
+    <string name="dictationLanguage">Lingua di dettatura</string>
+    <string name="dictationCloudTitle">Inviare la voce a {service}?</string>
+    <string name="dictationCloudBody">Il telefono non riconosce questa lingua da solo. Mentre detti, il suono va ai server di {service} e torna come testo. Ogneliss Mail non lo conserva. Puoi disattivarlo in Impostazioni → Posta.</string>
+    <string name="dictationDownload">Scarica lingua</string>
+    <string name="dictationNone">Il telefono non riconosce il parlato in questa lingua: {lang}</string>
+    <string name="dictationNoMic">Nessun accesso al microfono. Consentilo nelle impostazioni del telefono</string>
+    <string name="dictationStopped">La dettatura si è interrotta. Tocca di nuovo il microfono</string>
+    <string name="dictationCloudSetting">Dettatura online</string>
+    <string name="dictationCloudSettingDesc">Per le lingue che il telefono non riconosce: il suono va ai server di {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">Il microfono viene usato solo mentre detti un messaggio.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">La voce diventa testo del messaggio. Se iPhone non riconosce la lingua da solo, lo fanno i server Apple. L’app non conserva il suono.</string>
+    <string name="ios_siriDictate">Detta un’email</string>
+    <string name="ios_siriText">Testo del messaggio</string>
+    <string name="ios_siriTextAsk">Cosa deve dire il messaggio?</string>
 </resources>

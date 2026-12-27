@@ -51,6 +51,9 @@ enum AppPermission {
   calendar,
   exactAlarms,
   battery,
+
+  /// Диктовка письма — только когда её начинают (27.12.2026).
+  microphone,
 }
 
 /// Состояние для экрана разрешений.
@@ -83,6 +86,7 @@ class AppPermissions {
         'permExactAlarms', 'permExactAlarmsWhy', special: true),
     AppPermissionInfo(AppPermission.battery, AppIcons.battery_saver,
         'permBattery', 'permBatteryWhy', special: true),
+    AppPermissionInfo(AppPermission.microphone, AppIcons.mic, 'permMicrophone', 'permMicrophoneWhy'),
   ];
 
   static AppPermissionInfo info(AppPermission p) => all.firstWhere((i) => i.id == p);
@@ -132,6 +136,10 @@ class AppPermissions {
         return Platform.isAndroid ? Permission.scheduleExactAlarm : null;
       case AppPermission.battery:
         return null; // не разрешение, а системный список — см. _battery*
+      case AppPermission.microphone:
+        // iPhone спрашивает микрофон и распознавание речи вместе, перед
+        // первой диктовкой (SpeechInputPlugin).
+        return Platform.isAndroid ? Permission.microphone : null;
     }
   }
 

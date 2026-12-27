@@ -22,3 +22,8 @@
 "siriEventAsk" = "Что за встреча и когда?";
 "siriReminderAsk" = "О чём и когда напомнить?";
 "siriSearchAsk" = "Что найти?";
+"NSMicrophoneUsageDescription" = "Микрофон нужен, только пока вы диктуете письмо.";
+"NSSpeechRecognitionUsageDescription" = "Речь превращается в текст письма. Если iPhone не умеет распознавать язык сам, это делают серверы Apple. Приложение звук не сохраняет.";
+"siriDictate" = "Продиктовать письмо";
+"siriText" = "Текст письма";
+"siriTextAsk" = "Что написать?";

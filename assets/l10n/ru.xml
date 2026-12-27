@@ -34,7 +34,7 @@
     <string name="permNotifications">Уведомления</string>
     <string name="permNotificationsWhy">Сообщать о новых письмах, напоминать о встречах и сроках.</string>
     <string name="permMicrophone">Микрофон</string>
-    <string name="permMicrophoneWhy">Диктовка писем. Звук распознаётся сервисом речи Android и не сохраняется.</string>
+    <string name="permMicrophoneWhy">Диктовать письма голосом</string>
     <string name="permCamera">Камера</string>
     <string name="permCameraWhy">Сфотографировать документ для вложения.</string>
     <string name="permContacts">Контакты устройства</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Синхронизация и данные</string>
     <string name="sendingFromShared">Письмо уйдёт от имени общего ящика {mailbox}</string>
     <string name="quickReply">Быстрый ответ</string>
-    <string name="dictateReply">Продиктовать ответ</string>
-    <string name="dictateReplyHint">Откроется редактор с распознаванием речи</string>
     <string name="writeReply">Написать ответ</string>
     <string name="replyAcceptedLabel">Принято</string>
     <string name="replyAccepted">Принято, беру в работу.</string>
@@ -4732,4 +4730,20 @@
     <string name="a11yReplied">Отвечено</string>
     <string name="a11yForwarded">Переслано</string>
     <string name="a11yFromSystem">Включено в настройках устройства</string>
+    <string name="dictationSpeak">Говорите…</string>
+    <string name="dictationSigns">Знаки — словами: {words}</string>
+    <string name="dictationLanguage">Язык диктовки</string>
+    <string name="dictationCloudTitle">Отправлять речь в {service}?</string>
+    <string name="dictationCloudBody">Этот язык телефон сам не распознаёт. Пока вы диктуете, звук уходит на серверы {service} и возвращается текстом. Ogneliss Mail звук не сохраняет. Выключить можно в «Настройки → Почта».</string>
+    <string name="dictationDownload">Скачать язык</string>
+    <string name="dictationNone">Телефон не распознаёт речь на этом языке: {lang}</string>
+    <string name="dictationNoMic">Нет доступа к микрофону. Разрешите его в настройках телефона</string>
+    <string name="dictationStopped">Диктовка остановилась. Нажмите на микрофон ещё раз</string>
+    <string name="dictationCloudSetting">Диктовка через интернет</string>
+    <string name="dictationCloudSettingDesc">Для языков, которые телефон не распознаёт сам: звук уходит на серверы {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">Микрофон нужен, только пока вы диктуете письмо.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Речь превращается в текст письма. Если iPhone не умеет распознавать язык сам, это делают серверы Apple. Приложение звук не сохраняет.</string>
+    <string name="ios_siriDictate">Продиктовать письмо</string>
+    <string name="ios_siriText">Текст письма</string>
+    <string name="ios_siriTextAsk">Что написать?</string>
 </resources>

@@ -109,6 +109,10 @@
 	<string>Ogneliss Mail does not use the camera itself. A web page opened from a message (for example, a video meeting) may ask for it.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Ogneliss Mail does not track your location. A web page opened from a message may ask for it.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The microphone is used only while you dictate a message.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Your speech is turned into message text. If iPhone cannot recognize your language by itself, Apple servers do it. The app does not store the sound.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Photos are used only when you attach them to a message or choose a mailbox photo.</string>
 

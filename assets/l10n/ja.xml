@@ -34,7 +34,7 @@
     <string name="permNotifications">通知</string>
     <string name="permNotificationsWhy">新着メールをお知らせし、会議や期限をリマインドします。</string>
     <string name="permMicrophone">マイク</string>
-    <string name="permMicrophoneWhy">メールの音声入力に使用します。音声は Android の音声認識サービスで処理され、保存されません。</string>
+    <string name="permMicrophoneWhy">メールを音声で入力するため</string>
     <string name="permCamera">カメラ</string>
     <string name="permCameraWhy">書類を撮影して添付します。</string>
     <string name="permContacts">デバイスの連絡先</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">同期とデータ</string>
     <string name="sendingFromShared">このメールは共有メールボックス {mailbox} から送信されます</string>
     <string name="quickReply">クイック返信</string>
-    <string name="dictateReply">音声で返信</string>
-    <string name="dictateReplyHint">音声認識付きのエディターが開きます</string>
     <string name="writeReply">返信を作成</string>
     <string name="replyAcceptedLabel">承知しました</string>
     <string name="replyAccepted">承知しました。対応します。</string>
@@ -4651,4 +4649,20 @@
     <string name="a11yReplied">返信済み</string>
     <string name="a11yForwarded">転送済み</string>
     <string name="a11yFromSystem">デバイスの設定でオンになっています</string>
+    <string name="dictationSpeak">お話しください…</string>
+    <string name="dictationSigns">句読点は言葉で: {words}</string>
+    <string name="dictationLanguage">音声入力の言語</string>
+    <string name="dictationCloudTitle">音声を{service}に送信しますか？</string>
+    <string name="dictationCloudBody">この言語は端末だけでは認識できません。入力中の音声は{service}のサーバーに送られ、テキストになって戻ります。Ogneliss Mailは音声を保存しません。「設定 → メール」でオフにできます。</string>
+    <string name="dictationDownload">言語をダウンロード</string>
+    <string name="dictationNone">この端末では次の言語の音声を認識できません: {lang}</string>
+    <string name="dictationNoMic">マイクを使用できません。端末の設定で許可してください</string>
+    <string name="dictationStopped">音声入力が停止しました。もう一度マイクをタップしてください</string>
+    <string name="dictationCloudSetting">オンライン音声入力</string>
+    <string name="dictationCloudSettingDesc">端末だけで認識できない言語用: 音声は{service}のサーバーに送られます</string>
+    <string name="ios_NSMicrophoneUsageDescription">マイクは、メールを音声入力している間だけ使用されます。</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">話した内容がメールの本文になります。iPhoneだけで認識できない言語は、Appleのサーバーが認識します。音声は保存されません。</string>
+    <string name="ios_siriDictate">メールを音声入力</string>
+    <string name="ios_siriText">メールの本文</string>
+    <string name="ios_siriTextAsk">何と書きますか？</string>
 </resources>

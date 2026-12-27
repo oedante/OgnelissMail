@@ -160,6 +160,20 @@ class MailEditorController {
   /// Вставить в позицию курсора.
   Future<void> insertHtml(String html) => _run('OgnEditor.insert(${_js(html)})');
 
+  /// Диктовка (27.12.2026): текст перед курсором в его строке.
+  Future<String> dictateBefore() async {
+    if (!_ready || _web == null) return '';
+    try {
+      return '${await _web!.evaluateJavascript(source: 'OgnEditor.dictateBefore()') ?? ''}';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// Вставить продиктованный текст на место курсора, не открывая клавиатуру;
+  /// `\n` — новая строка.
+  Future<void> dictate(String text) => _run('OgnEditor.dictate(${_js(text)})');
+
   /// @-упоминание вместо «@запроса» перед курсором (2.7.5).
   Future<void> insertMention(String name, String email) =>
       _run('OgnEditor.insertMention(${_js(name)}, ${_js(email)})');

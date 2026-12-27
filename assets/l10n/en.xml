@@ -34,7 +34,7 @@
     <string name="permNotifications">Notifications</string>
     <string name="permNotificationsWhy">Notify about new mail, remind about meetings and deadlines.</string>
     <string name="permMicrophone">Microphone</string>
-    <string name="permMicrophoneWhy">Dictating emails. Audio is recognized by the Android speech service and is not stored.</string>
+    <string name="permMicrophoneWhy">To dictate messages by voice</string>
     <string name="permCamera">Camera</string>
     <string name="permCameraWhy">Take a photo of a document to attach.</string>
     <string name="permContacts">Device contacts</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Sync and data</string>
     <string name="sendingFromShared">This message will be sent from the shared mailbox {mailbox}</string>
     <string name="quickReply">Quick reply</string>
-    <string name="dictateReply">Dictate reply</string>
-    <string name="dictateReplyHint">Opens the editor with speech recognition</string>
     <string name="writeReply">Write reply</string>
     <string name="replyAcceptedLabel">Acknowledged</string>
     <string name="replyAccepted">Acknowledged, taking it into work.</string>
@@ -4678,4 +4676,20 @@
     <string name="a11yReplied">Replied</string>
     <string name="a11yForwarded">Forwarded</string>
     <string name="a11yFromSystem">Turned on in device settings</string>
+    <string name="dictationSpeak">Speak…</string>
+    <string name="dictationSigns">Say punctuation: {words}</string>
+    <string name="dictationLanguage">Dictation language</string>
+    <string name="dictationCloudTitle">Send your speech to {service}?</string>
+    <string name="dictationCloudBody">This phone cannot recognize this language by itself. While you dictate, the sound goes to {service} servers and comes back as text. Ogneliss Mail does not store it. You can turn this off in Settings → Mail.</string>
+    <string name="dictationDownload">Download language</string>
+    <string name="dictationNone">This phone cannot recognize speech in this language: {lang}</string>
+    <string name="dictationNoMic">No microphone access. Allow it in the phone settings</string>
+    <string name="dictationStopped">Dictation stopped. Tap the microphone again</string>
+    <string name="dictationCloudSetting">Online dictation</string>
+    <string name="dictationCloudSettingDesc">For languages the phone cannot recognize by itself: the sound goes to {service} servers</string>
+    <string name="ios_NSMicrophoneUsageDescription">The microphone is used only while you dictate a message.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Your speech is turned into message text. If iPhone cannot recognize your language by itself, Apple servers do it. The app does not store the sound.</string>
+    <string name="ios_siriDictate">Dictate email</string>
+    <string name="ios_siriText">Message text</string>
+    <string name="ios_siriTextAsk">What should the message say?</string>
 </resources>

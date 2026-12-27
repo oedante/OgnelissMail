@@ -126,9 +126,34 @@ struct OgnelissComposeIntent: AppIntent {
   @Parameter(title: LocalizedStringResource("siriSubject", defaultValue: "Subject", table: "InfoPlist"))
   var subject: String?
 
+  /// Текст — для своих команд; Siri его не спрашивает: «Новое письмо» чаще
+  /// открывают, чтобы набрать самому. Спрашивает — «Продиктовать письмо».
+  @Parameter(title: LocalizedStringResource("siriText", defaultValue: "Message text", table: "InfoPlist"))
+  var text: String?
+
   @MainActor
   func perform() async throws -> some IntentResult {
-    WidgetBridgePlugin.open(WidgetBridgePlugin.screen("compose", [("to", recipient), ("subject", subject)]))
+    WidgetBridgePlugin.open(
+      WidgetBridgePlugin.screen("compose", [("to", recipient), ("subject", subject), ("body", text)]))
+    return .result()
+  }
+}
+
+/// «Продиктовать письмо» (27.12.2026): Siri спрашивает текст, редактор
+/// открывается с ним под приветствием — остаётся выбрать адресата.
+@available(iOS 16.0, *)
+struct OgnelissDictateIntent: AppIntent {
+  static var title: LocalizedStringResource = LocalizedStringResource("siriDictate", defaultValue: "Dictate email", table: "InfoPlist")
+  static var openAppWhenRun = true
+
+  @Parameter(
+    title: LocalizedStringResource("siriText", defaultValue: "Message text", table: "InfoPlist"),
+    requestValueDialog: IntentDialog(LocalizedStringResource("siriTextAsk", defaultValue: "What should the message say?", table: "InfoPlist")))
+  var text: String
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    WidgetBridgePlugin.open(WidgetBridgePlugin.screen("compose", [("body", text)]))
     return .result()
   }
 }
@@ -239,6 +264,16 @@ struct OgnelissAppShortcuts: AppShortcutsProvider {
       ],
       shortTitle: LocalizedStringResource("siriCompose", defaultValue: "New email", table: "InfoPlist"),
       systemImageName: "square.and.pencil")
+    AppShortcut(
+      intent: OgnelissDictateIntent(),
+      phrases: [
+        "Dictate an email in \(.applicationName)",
+        "Dictate a message in \(.applicationName)",
+        "Продиктовать письмо в \(.applicationName)",
+        "Диктовка письма в \(.applicationName)",
+      ],
+      shortTitle: LocalizedStringResource("siriDictate", defaultValue: "Dictate email", table: "InfoPlist"),
+      systemImageName: "mic")
     AppShortcut(
       intent: OgnelissEventIntent(),
       phrases: [

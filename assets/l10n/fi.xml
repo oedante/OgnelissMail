@@ -34,7 +34,7 @@
     <string name="permNotifications">Ilmoitukset</string>
     <string name="permNotificationsWhy">Ilmoita uusista viesteistä sekä muistuta kokouksista ja määräajoista.</string>
     <string name="permMicrophone">Mikrofoni</string>
-    <string name="permMicrophoneWhy">Viestien sanelu. Androidin puhepalvelu tunnistaa äänen, eikä sitä tallenneta.</string>
+    <string name="permMicrophoneWhy">Viestien saneluun äänellä</string>
     <string name="permCamera">Kamera</string>
     <string name="permCameraWhy">Ota valokuva asiakirjasta liitettäväksi.</string>
     <string name="permContacts">Laitteen yhteystiedot</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Synkronointi ja tiedot</string>
     <string name="sendingFromShared">Tämä viesti lähetetään jaetusta postilaatikosta {mailbox}</string>
     <string name="quickReply">Pikavastaus</string>
-    <string name="dictateReply">Sanele vastaus</string>
-    <string name="dictateReplyHint">Avaa editorin puheentunnistuksella</string>
     <string name="writeReply">Kirjoita vastaus</string>
     <string name="replyAcceptedLabel">Vastaanotettu</string>
     <string name="replyAccepted">Vastaanotettu, hoidan asian.</string>
@@ -4678,4 +4676,20 @@
     <string name="a11yReplied">Vastattu</string>
     <string name="a11yForwarded">Välitetty</string>
     <string name="a11yFromSystem">Käytössä laitteen asetuksissa</string>
+    <string name="dictationSpeak">Puhu…</string>
+    <string name="dictationSigns">Sano välimerkit: {words}</string>
+    <string name="dictationLanguage">Sanelukieli</string>
+    <string name="dictationCloudTitle">Lähetetäänkö puhe {service}-palveluun?</string>
+    <string name="dictationCloudBody">Puhelin ei tunnista tätä kieltä itse. Sanelun aikana ääni lähetetään palvelimille ({service}) ja palaa tekstinä. Ogneliss Mail ei tallenna ääntä. Voit poistaa tämän käytöstä: Asetukset → Posti.</string>
+    <string name="dictationDownload">Lataa kieli</string>
+    <string name="dictationNone">Puhelin ei tunnista puhetta tällä kielellä: {lang}</string>
+    <string name="dictationNoMic">Ei pääsyä mikrofoniin. Salli se puhelimen asetuksissa</string>
+    <string name="dictationStopped">Sanelu pysähtyi. Napauta mikrofonia uudelleen</string>
+    <string name="dictationCloudSetting">Sanelu verkon kautta</string>
+    <string name="dictationCloudSettingDesc">Kielille, joita puhelin ei tunnista: ääni lähetetään palvelimille ({service})</string>
+    <string name="ios_NSMicrophoneUsageDescription">Mikrofonia käytetään vain, kun sanelet viestiä.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Puhe muutetaan viestin tekstiksi. Jos iPhone ei tunnista kieltä itse, sen tekevät Applen palvelimet. Appi ei tallenna ääntä.</string>
+    <string name="ios_siriDictate">Sanele viesti</string>
+    <string name="ios_siriText">Viestin teksti</string>
+    <string name="ios_siriTextAsk">Mitä viestissä lukee?</string>
 </resources>

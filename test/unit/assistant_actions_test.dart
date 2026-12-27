@@ -51,6 +51,12 @@ void main() {
       expect(route('compose?to=&subject=%20').location, '/compose');
     });
 
+    test('продиктованный текст — под приветствие нового письма', () {
+      final uri = Uri.parse(route('compose?body=${Uri.encodeQueryComponent('Смета готова. Замечаний нет?')}', acc: 'a1').location);
+      expect(uri.path, '/compose');
+      expect(uri.queryParameters, {'accountId': 'a1', 'quick': 'Смета готова. Замечаний нет?'});
+    });
+
     test('новая встреча по фразе — редактор, заполненный разбором фразы', () {
       final r = route('event?phrase=${Uri.encodeQueryComponent('Обед завтра в 13 в кафе «Ромашка»')}');
       expect(r.location, '/create-event');

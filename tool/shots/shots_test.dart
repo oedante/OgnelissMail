@@ -21,6 +21,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalization
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/services.dart' show MethodCall, MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ogneliss/core/theme/app_icons.dart';
@@ -102,6 +103,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ogneliss/features/auth/screens/license_agreement_screen.dart';
 import 'package:ogneliss/widgets/ui/theme_quick_switch.dart';
 import 'package:ogneliss/features/contacts/phone_actions.dart';
+import 'package:ogneliss/services/speech/dictation.dart';
 
 /// Темы снимков: светлая, тёмная, AMOLED, высокий контраст.
 final _themes = <String, ThemeData Function()>{
@@ -755,6 +757,31 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final db = (await tester.runAsync(_db))!;
       await _shot(tester, 'compose_$t', const ComposeScreen(accountId: 'a1'), theme: _themes[t]!(), db: db, prefs: prefs);
+      await tester.runAsync(db.close);
+    });
+    testWidgets('диктовка — $t', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(_db))!;
+      Dictation.debugSupported = true;
+      const channel = MethodChannel('ogneliss/speech');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      Object? id;
+      messenger.setMockMethodCallHandler(channel, (c) async {
+        if (c.method == 'start') id = (c.arguments as Map)['id'];
+        return c.method == 'support' ? {'available': true, 'onDevice': true} : null;
+      });
+      await _shot(tester, 'dictation_$t', const ComposeScreen(accountId: 'a1'), theme: _themes[t]!(), db: db, prefs: prefs,
+          before: (tester) async {
+        await tester.tap(find.byIcon(AppIcons.mic));
+        await tester.pump(const Duration(milliseconds: 300));
+        Future<void> say(String method, String text) => messenger.handlePlatformMessage(channel.name,
+            channel.codec.encodeMethodCall(MethodCall(method, {'id': id, 'text': text})), (_) {});
+        await say('phrase', 'смету посмотрел точка замечаний нет точка');
+        if (t == 'dark') await say('partial', 'можно отправлять клиенту');
+      });
+      Dictation.debugSupported = null;
+      messenger.setMockMethodCallHandler(channel, null);
       await tester.runAsync(db.close);
     });
     testWidgets('ответ — $t', (tester) async {

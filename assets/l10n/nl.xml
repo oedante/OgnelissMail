@@ -34,7 +34,7 @@
     <string name="permNotifications">Meldingen</string>
     <string name="permNotificationsWhy">Melden over nieuwe e-mail en herinneren aan vergaderingen en deadlines.</string>
     <string name="permMicrophone">Microfoon</string>
-    <string name="permMicrophoneWhy">E-mails dicteren. Audio wordt herkend door de Android-spraakservice en niet opgeslagen.</string>
+    <string name="permMicrophoneWhy">Om berichten in te spreken</string>
     <string name="permCamera">Camera</string>
     <string name="permCameraWhy">Een foto van een document maken om bij te voegen.</string>
     <string name="permContacts">Contacten van apparaat</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Synchronisatie en gegevens</string>
     <string name="sendingFromShared">Dit bericht wordt verzonden vanuit de gedeelde mailbox {mailbox}</string>
     <string name="quickReply">Snel antwoord</string>
-    <string name="dictateReply">Antwoord dicteren</string>
-    <string name="dictateReplyHint">Opent de editor met spraakherkenning</string>
     <string name="writeReply">Antwoord schrijven</string>
     <string name="replyAcceptedLabel">Ontvangen</string>
     <string name="replyAccepted">Ontvangen, ik ga ermee aan de slag.</string>
@@ -4678,4 +4676,20 @@
     <string name="a11yReplied">Beantwoord</string>
     <string name="a11yForwarded">Doorgestuurd</string>
     <string name="a11yFromSystem">Ingeschakeld in de apparaatinstellingen</string>
+    <string name="dictationSpeak">Spreek…</string>
+    <string name="dictationSigns">Spreek leestekens uit: {words}</string>
+    <string name="dictationLanguage">Dicteertaal</string>
+    <string name="dictationCloudTitle">Spraak naar {service} sturen?</string>
+    <string name="dictationCloudBody">Deze telefoon herkent de taal niet zelf. Tijdens het dicteren gaat het geluid naar de servers van {service} en komt het terug als tekst. Ogneliss Mail bewaart het niet. Uitschakelen kan via Instellingen → E-mail.</string>
+    <string name="dictationDownload">Taal downloaden</string>
+    <string name="dictationNone">Deze telefoon herkent geen spraak in deze taal: {lang}</string>
+    <string name="dictationNoMic">Geen toegang tot de microfoon. Sta dit toe in de telefooninstellingen</string>
+    <string name="dictationStopped">Dicteren is gestopt. Tik opnieuw op de microfoon</string>
+    <string name="dictationCloudSetting">Online dicteren</string>
+    <string name="dictationCloudSettingDesc">Voor talen die de telefoon niet zelf herkent: het geluid gaat naar servers van {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">De microfoon wordt alleen gebruikt terwijl je een bericht dicteert.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Je spraak wordt berichttekst. Als de iPhone de taal niet zelf herkent, doen de servers van Apple dat. De app bewaart het geluid niet.</string>
+    <string name="ios_siriDictate">E-mail dicteren</string>
+    <string name="ios_siriText">Berichttekst</string>
+    <string name="ios_siriTextAsk">Wat moet er in het bericht staan?</string>
 </resources>

@@ -180,6 +180,8 @@ class MainActivity : FlutterFragmentActivity() {
         PdfRendererPlugin.register(messenger)
         TimeZoneBridge.register(this, messenger)
         PhoneFontPlugin.register(messenger, this)
+        // Диктовка письма (27.12.2026).
+        SpeechInput.register(messenger, this)
         // Сигналы сервера (1.9.x): токен FCM для «будильника».
         PushWakeFcm.register(messenger, this)
         // Без сервисов Google (1.10.x): UnifiedPush.

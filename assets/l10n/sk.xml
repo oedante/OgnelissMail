@@ -34,7 +34,7 @@
     <string name="permNotifications">Upozornenia</string>
     <string name="permNotificationsWhy">Oznamovať nové správy, pripomínať stretnutia a termíny.</string>
     <string name="permMicrophone">Mikrofón</string>
-    <string name="permMicrophoneWhy">Diktovanie správ. Zvuk rozpoznáva služba rozpoznávania reči v systéme Android a neukladá sa.</string>
+    <string name="permMicrophoneWhy">Na diktovanie správ hlasom</string>
     <string name="permCamera">Fotoaparát</string>
     <string name="permCameraWhy">Odfotiť dokument na pripojenie ako prílohu.</string>
     <string name="permContacts">Kontakty zariadenia</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Synchronizácia a dáta</string>
     <string name="sendingFromShared">Správa bude odoslaná zo zdieľanej schránky {mailbox}</string>
     <string name="quickReply">Rýchla odpoveď</string>
-    <string name="dictateReply">Nadiktovať odpoveď</string>
-    <string name="dictateReplyHint">Otvorí sa editor s rozpoznávaním reči</string>
     <string name="writeReply">Napísať odpoveď</string>
     <string name="replyAcceptedLabel">Potvrdené</string>
     <string name="replyAccepted">Prijaté, beriem to do práce.</string>
@@ -4711,4 +4709,20 @@
     <string name="a11yReplied">Odpovedané</string>
     <string name="a11yForwarded">Preposlané</string>
     <string name="a11yFromSystem">Zapnuté v nastaveniach zariadenia</string>
+    <string name="dictationSpeak">Hovorte…</string>
+    <string name="dictationSigns">Interpunkciu hovorte slovami: {words}</string>
+    <string name="dictationLanguage">Jazyk diktovania</string>
+    <string name="dictationCloudTitle">Odosielať reč spoločnosti {service}?</string>
+    <string name="dictationCloudBody">Telefón tento jazyk sám nerozpozná. Počas diktovania ide zvuk na servery {service} a vracia sa ako text. Ogneliss Mail ho neukladá. Vypnúť sa dá v Nastavenia → Pošta.</string>
+    <string name="dictationDownload">Stiahnuť jazyk</string>
+    <string name="dictationNone">Telefón nerozpozná reč v tomto jazyku: {lang}</string>
+    <string name="dictationNoMic">Bez prístupu k mikrofónu. Povoľte ho v nastaveniach telefónu</string>
+    <string name="dictationStopped">Diktovanie sa zastavilo. Ťuknite znova na mikrofón</string>
+    <string name="dictationCloudSetting">Diktovanie cez internet</string>
+    <string name="dictationCloudSettingDesc">Pre jazyky, ktoré telefón sám nerozpozná: zvuk ide na servery {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">Mikrofón sa používa iba počas diktovania správy.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Reč sa mení na text správy. Ak iPhone jazyk sám nerozpozná, urobia to servery Apple. Aplikácia zvuk neukladá.</string>
+    <string name="ios_siriDictate">Nadiktovať e-mail</string>
+    <string name="ios_siriText">Text správy</string>
+    <string name="ios_siriTextAsk">Čo má byť v správe?</string>
 </resources>

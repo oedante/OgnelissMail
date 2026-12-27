@@ -34,7 +34,7 @@
     <string name="permNotifications">Varsler</string>
     <string name="permNotificationsWhy">Varsle om nye meldinger og minne om møter og frister.</string>
     <string name="permMicrophone">Mikrofon</string>
-    <string name="permMicrophoneWhy">Diktering av e-post. Lyden gjenkjennes av Androids taletjeneste og lagres ikke.</string>
+    <string name="permMicrophoneWhy">For å diktere meldinger med stemmen</string>
     <string name="permCamera">Kamera</string>
     <string name="permCameraWhy">Ta et bilde av et dokument som du vil legge ved.</string>
     <string name="permContacts">Enhetens kontakter</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Synkronisering og data</string>
     <string name="sendingFromShared">Denne meldingen sendes fra den delte postboksen {mailbox}</string>
     <string name="quickReply">Hurtigsvar</string>
-    <string name="dictateReply">Dikter svar</string>
-    <string name="dictateReplyHint">Åpner editoren med talegjenkjenning</string>
     <string name="writeReply">Skriv svar</string>
     <string name="replyAcceptedLabel">Mottatt</string>
     <string name="replyAccepted">Mottatt, jeg tar det videre.</string>
@@ -4678,4 +4676,20 @@
     <string name="a11yReplied">Besvart</string>
     <string name="a11yForwarded">Videresendt</string>
     <string name="a11yFromSystem">Slått på i enhetsinnstillingene</string>
+    <string name="dictationSpeak">Snakk…</string>
+    <string name="dictationSigns">Si tegnene: {words}</string>
+    <string name="dictationLanguage">Dikteringsspråk</string>
+    <string name="dictationCloudTitle">Sende talen din til {service}?</string>
+    <string name="dictationCloudBody">Telefonen gjenkjenner ikke språket selv. Mens du dikterer, går lyden til serverne til {service} og kommer tilbake som tekst. Ogneliss Mail lagrer den ikke. Slå av i Innstillinger → E-post.</string>
+    <string name="dictationDownload">Last ned språk</string>
+    <string name="dictationNone">Telefonen gjenkjenner ikke tale på dette språket: {lang}</string>
+    <string name="dictationNoMic">Ingen tilgang til mikrofonen. Tillat det i telefoninnstillingene</string>
+    <string name="dictationStopped">Dikteringen stoppet. Trykk på mikrofonen igjen</string>
+    <string name="dictationCloudSetting">Diktering via Internett</string>
+    <string name="dictationCloudSettingDesc">For språk telefonen ikke gjenkjenner selv: lyden går til serverne til {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">Mikrofonen brukes bare mens du dikterer en melding.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Talen din blir til meldingstekst. Hvis iPhone ikke gjenkjenner språket selv, gjør Apples servere det. Appen lagrer ikke lyden.</string>
+    <string name="ios_siriDictate">Dikter e-post</string>
+    <string name="ios_siriText">Meldingstekst</string>
+    <string name="ios_siriTextAsk">Hva skal det stå i meldingen?</string>
 </resources>

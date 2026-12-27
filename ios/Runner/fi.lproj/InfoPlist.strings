@@ -22,3 +22,8 @@
 "siriEventAsk" = "Mikä tapaaminen ja milloin?";
 "siriReminderAsk" = "Mistä ja milloin muistutan?";
 "siriSearchAsk" = "Mitä haetaan?";
+"NSMicrophoneUsageDescription" = "Mikrofonia käytetään vain, kun sanelet viestiä.";
+"NSSpeechRecognitionUsageDescription" = "Puhe muutetaan viestin tekstiksi. Jos iPhone ei tunnista kieltä itse, sen tekevät Applen palvelimet. Appi ei tallenna ääntä.";
+"siriDictate" = "Sanele viesti";
+"siriText" = "Viestin teksti";
+"siriTextAsk" = "Mitä viestissä lukee?";

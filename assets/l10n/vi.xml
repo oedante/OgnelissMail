@@ -34,7 +34,7 @@
     <string name="permNotifications">Thông báo</string>
     <string name="permNotificationsWhy">Báo thư mới, nhắc về cuộc họp và thời hạn.</string>
     <string name="permMicrophone">Micrô</string>
-    <string name="permMicrophoneWhy">Đọc để soạn thư. Âm thanh được dịch vụ nhận dạng giọng nói của Android xử lý và không được lưu.</string>
+    <string name="permMicrophoneWhy">Để đọc thư bằng giọng nói</string>
     <string name="permCamera">Máy ảnh</string>
     <string name="permCameraWhy">Chụp ảnh tài liệu để đính kèm.</string>
     <string name="permContacts">Danh bạ thiết bị</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">Đồng bộ và dữ liệu</string>
     <string name="sendingFromShared">Thư này sẽ được gửi từ hộp thư dùng chung {mailbox}</string>
     <string name="quickReply">Trả lời nhanh</string>
-    <string name="dictateReply">Đọc để trả lời</string>
-    <string name="dictateReplyHint">Mở trình soạn thảo với nhận dạng giọng nói</string>
     <string name="writeReply">Viết thư trả lời</string>
     <string name="replyAcceptedLabel">Đã nhận</string>
     <string name="replyAccepted">Đã nhận, tôi sẽ xử lý.</string>
@@ -4651,4 +4649,20 @@
     <string name="a11yReplied">Đã trả lời</string>
     <string name="a11yForwarded">Đã chuyển tiếp</string>
     <string name="a11yFromSystem">Đã bật trong cài đặt thiết bị</string>
+    <string name="dictationSpeak">Hãy nói…</string>
+    <string name="dictationSigns">Đọc dấu câu: {words}</string>
+    <string name="dictationLanguage">Ngôn ngữ đọc chính tả</string>
+    <string name="dictationCloudTitle">Gửi giọng nói của bạn đến {service}?</string>
+    <string name="dictationCloudBody">Điện thoại không tự nhận dạng được ngôn ngữ này. Khi bạn đọc, âm thanh được gửi đến máy chủ của {service} và trả về dạng văn bản. Ogneliss Mail không lưu âm thanh. Có thể tắt trong Cài đặt → Thư.</string>
+    <string name="dictationDownload">Tải ngôn ngữ</string>
+    <string name="dictationNone">Điện thoại không nhận dạng được giọng nói bằng ngôn ngữ này: {lang}</string>
+    <string name="dictationNoMic">Không có quyền dùng micrô. Hãy cho phép trong cài đặt điện thoại</string>
+    <string name="dictationStopped">Đã dừng đọc chính tả. Chạm lại vào micrô</string>
+    <string name="dictationCloudSetting">Đọc chính tả trực tuyến</string>
+    <string name="dictationCloudSettingDesc">Cho ngôn ngữ điện thoại không tự nhận dạng: âm thanh được gửi đến máy chủ của {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">Micrô chỉ được dùng khi bạn đọc nội dung thư.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Giọng nói được chuyển thành nội dung thư. Nếu iPhone không tự nhận dạng được ngôn ngữ, máy chủ Apple sẽ làm việc này. Ứng dụng không lưu âm thanh.</string>
+    <string name="ios_siriDictate">Đọc nội dung thư</string>
+    <string name="ios_siriText">Nội dung thư</string>
+    <string name="ios_siriTextAsk">Bạn muốn viết gì?</string>
 </resources>

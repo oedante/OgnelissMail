@@ -118,6 +118,7 @@ import '../../../widgets/common/account_avatar.dart';
 import '../../mail/screens/attachment_hub_screen.dart' show PickedHubFile;
 import '../minimized_compose.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../widgets/common/dictation_strip.dart';
 
 
 class ComposeScreen extends ConsumerStatefulWidget {
@@ -239,6 +240,24 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   // HTML-редактор (HugeRTE во встроенном браузере): таблицы, списки, вставка
   // с оформлением. Вызовы до загрузки копятся в контроллере.
   final MailEditorController _editor = MailEditorController();
+
+  /// Диктовка текста письма (27.12.2026) — в редактор или в простое поле.
+  late final DictationField _plainDictation = DictationField.text(
+    _plainController,
+    // Под приветствие, а не за подпись — как в редакторе.
+    untouched: (text) {
+      final gap = text.indexOf('\n\n');
+      return gap < 0 ? text.length : gap + 1;
+    },
+  );
+  late final DictationField _dictation = DictationField(
+    before: () => _useHtmlEditor ? _editor.dictateBefore() : _plainDictation.before(),
+    insert: (text) => _useHtmlEditor ? _editor.dictate(text) : _plainDictation.insert(text),
+    prepare: () async {
+      FocusManager.instance.primaryFocus?.unfocus();
+      if (_useHtmlEditor) await _editor.hideKeyboard();
+    },
+  );
   String _lastHtml = '';
   /// Редактор не загрузился — работаем в простом текстовом поле.
   bool _editorFailed = false;
@@ -2272,6 +2291,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   void dispose() {
     _editorWatch?.cancel();
     _lifecycle?.dispose();
+    _dictation.dispose();
+    _plainDictation.dispose();
     _copyTimer?.cancel();
     _mentionGalTimer?.cancel();
     // Дослать черновик ДО освобождения контроллеров: снимок уже сделан в
@@ -2803,6 +2824,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           // клавиатурой — её и не было видно, пока набираешь «@…»).
           if (_mentionQuery != null) _mentionStrip(l10n),
 
+          // Диктовка (27.12.2026): что телефон слышит, язык и «Готово».
+          DictationStrip(field: _dictation),
+
           // Нижняя панель: островом или во всю ширину (2.7.22).
           _bottomPanel(
             context,
@@ -2815,6 +2839,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     scrollDirection: Axis.horizontal,
                     child: Row(children: [
                 IconButton(icon: const Icon(AppIcons.attach_file), onPressed: _pickAttachments, tooltip: l10n.tr('attachFile')),
+                DictationButton(field: _dictation, enabled: !_isSending),
                 IconButton(
                   icon: const Icon(AppIcons.article),
                   onPressed: _insertTemplate,
@@ -2945,6 +2970,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
 
   /// Меню «Отправить позже» над кнопкой [button].
   void _sendLaterMenu(BuildContext button, AppLocalizations l10n, AppSettings settings) {
+    unawaited(_dictation.dictation.stop());
     if (_isSending) return;
     final anchor = peekAnchorOf(button);
     final presets = SendLaterPresets.of(DateTime.now());
@@ -5369,6 +5395,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   }
 
   Future<void> _onSendGuarded(AppLocalizations l10n, AppSettings settings) async {
+    // Последняя фраза — тоже в письмо, микрофон выключить.
+    await _dictation.dictation.stop();
+    if (!mounted) return;
     // Захватываем незакоммиченный текст из полей (если пользователь не нажал Enter)
     _commitPendingRecipient(_toController, _toRecipients);
     _commitPendingRecipient(_ccController, _ccRecipients);

@@ -7,7 +7,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/services.dart' show MethodCall, MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogneliss/services/speech/dictation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
@@ -123,6 +125,34 @@ void main() {
     await sendInHour(t);
     expect(find.textContaining(_ru.tr('dlpVioCard')), findsOneWidget);
     expect(await queue(t), isEmpty);
+    await done(t);
+  });
+
+  testWidgets('Диктовка: кнопка в панели, фраза — на место курсора', (t) async {
+    Dictation.debugSupported = true;
+    addTearDown(() => Dictation.debugSupported = null);
+    const channel = MethodChannel('ogneliss/speech');
+    Map? started;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (c) async {
+      if (c.method == 'start') started = c.arguments as Map;
+      return c.method == 'support' ? {'available': true, 'onDevice': true} : null;
+    });
+    addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    await open(t, type: 7, to: 'anna@corp.example', body: 'Добрый день!');
+    await t.tap(find.byTooltip(_ru.tr('dictate')));
+    await _settle(t);
+    expect(find.byKey(const ValueKey('dictation_strip')), findsOneWidget);
+    await t.binding.defaultBinaryMessenger.handlePlatformMessage(
+        channel.name,
+        channel.codec.encodeMethodCall(
+            MethodCall('phrase', {'id': started!['id'], 'text': 'отчёт готов точка новый абзац спасибо'})),
+        (_) {});
+    await _settle(t);
+    final field = t.widget<TextField>(_field(_ru.tr('messageBodyHint')));
+    expect(field.controller!.text, 'Добрый день! Отчёт готов.\n\nСпасибо');
+    await t.tap(find.text(_ru.tr('done')));
+    await _settle(t);
+    expect(find.byKey(const ValueKey('dictation_strip')), findsNothing);
     await done(t);
   });
 }

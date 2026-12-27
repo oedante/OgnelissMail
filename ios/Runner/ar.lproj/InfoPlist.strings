@@ -22,3 +22,8 @@
 "siriEventAsk" = "ما الاجتماع ومتى؟";
 "siriReminderAsk" = "بماذا أذكّرك ومتى؟";
 "siriSearchAsk" = "عمّ أبحث؟";
+"NSMicrophoneUsageDescription" = "يُستخدم الميكروفون فقط أثناء إملاء رسالة.";
+"NSSpeechRecognitionUsageDescription" = "يتحوّل كلامك إلى نص الرسالة. إذا لم يتعرّف iPhone على اللغة بنفسه، تتولى خوادم Apple ذلك. لا يحتفظ التطبيق بالصوت.";
+"siriDictate" = "إملاء رسالة";
+"siriText" = "نص الرسالة";
+"siriTextAsk" = "ماذا تريد أن تكتب في الرسالة؟";

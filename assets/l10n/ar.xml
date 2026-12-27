@@ -34,7 +34,7 @@
     <string name="permNotifications">الإشعارات</string>
     <string name="permNotificationsWhy">التنبيه بالرسائل الجديدة والتذكير بالاجتماعات والمواعيد النهائية.</string>
     <string name="permMicrophone">الميكروفون</string>
-    <string name="permMicrophoneWhy">إملاء الرسائل. يتعرّف على الصوت خدمة التعرف على الكلام في Android ولا يتم حفظه.</string>
+    <string name="permMicrophoneWhy">لإملاء الرسائل بالصوت</string>
     <string name="permCamera">الكاميرا</string>
     <string name="permCameraWhy">تصوير مستند لإرفاقه.</string>
     <string name="permContacts">جهات اتصال الجهاز</string>
@@ -1652,8 +1652,6 @@
     <string name="sectionSyncData">المزامنة والبيانات</string>
     <string name="sendingFromShared">سيتم إرسال هذه الرسالة من صندوق البريد المشترك {mailbox}</string>
     <string name="quickReply">رد سريع</string>
-    <string name="dictateReply">إملاء الرد</string>
-    <string name="dictateReplyHint">سيُفتح المحرر مع التعرف على الكلام</string>
     <string name="writeReply">كتابة رد</string>
     <string name="replyAcceptedLabel">تم الاستلام</string>
     <string name="replyAccepted">تم الاستلام، سأتولى الأمر.</string>
@@ -4781,4 +4779,20 @@
     <string name="a11yReplied">تم الرد</string>
     <string name="a11yForwarded">تمت إعادة التوجيه</string>
     <string name="a11yFromSystem">مفعّل في إعدادات الجهاز</string>
+    <string name="dictationSpeak">تحدّث…</string>
+    <string name="dictationSigns">انطق علامات الترقيم: {words}</string>
+    <string name="dictationLanguage">لغة الإملاء</string>
+    <string name="dictationCloudTitle">هل تريد إرسال صوتك إلى {service}؟</string>
+    <string name="dictationCloudBody">لا يستطيع هذا الهاتف التعرّف على هذه اللغة بنفسه. أثناء الإملاء يُرسل الصوت إلى خوادم {service} ويعود نصًا. لا يحتفظ Ogneliss Mail بالصوت. يمكن إيقاف ذلك من الإعدادات ← البريد.</string>
+    <string name="dictationDownload">تنزيل اللغة</string>
+    <string name="dictationNone">لا يتعرّف هذا الهاتف على الكلام بهذه اللغة: {lang}</string>
+    <string name="dictationNoMic">لا يمكن الوصول إلى الميكروفون. اسمح به من إعدادات الهاتف</string>
+    <string name="dictationStopped">توقّف الإملاء. اضغط على الميكروفون مرة أخرى</string>
+    <string name="dictationCloudSetting">الإملاء عبر الإنترنت</string>
+    <string name="dictationCloudSettingDesc">للغات التي لا يتعرّف عليها الهاتف: يُرسل الصوت إلى خوادم {service}</string>
+    <string name="ios_NSMicrophoneUsageDescription">يُستخدم الميكروفون فقط أثناء إملاء رسالة.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">يتحوّل كلامك إلى نص الرسالة. إذا لم يتعرّف iPhone على اللغة بنفسه، تتولى خوادم Apple ذلك. لا يحتفظ التطبيق بالصوت.</string>
+    <string name="ios_siriDictate">إملاء رسالة</string>
+    <string name="ios_siriText">نص الرسالة</string>
+    <string name="ios_siriTextAsk">ماذا تريد أن تكتب في الرسالة؟</string>
 </resources>

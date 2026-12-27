@@ -41,6 +41,7 @@ import '../../../widgets/common/inline_notice.dart' show showInlineError, showIn
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/empty_state.dart';
 
 /// Выключенные уведомления папок («ящик|папка»).
 final folderNotifyOffProvider = NotifierProvider<FolderNotifyOffNotifier, Set<String>>(FolderNotifyOffNotifier.new);
@@ -103,9 +104,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
         error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
         data: (folders) {
           if (folders.isEmpty) {
-            return Center(
-              child: Text(l10n.tr('noFoldersYet')),
-            );
+            return EmptyState(icon: AppIcons.folder, title: l10n.tr('noFoldersYet'));
           }
           // Корень — папка без родителя или с родителем вне списка (служебный
           // корень ящика, «0» у ActiveSync до обновления списка папок).
@@ -271,12 +270,23 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
     final ids = enable
         ? const <String>[]
         : [
-            for (final r in await (db.select(db.folders)..where((t) => t.accountId.equals(account.id))).get())
+            for (final r in await (db.select(db.folders)
+                  ..where((t) => t.accountId.equals(account.id) & t.type.equals(FolderType.inbox.index).not()))
+                .get())
               r.id,
           ];
-    await (db.update(db.folders)..where((t) => t.accountId.equals(account.id)))
+    // «Отключить все» — кроме «Входящих»: без них новая почта не приходит.
+    await (db.update(db.folders)
+          ..where((t) => enable
+              ? t.accountId.equals(account.id)
+              : t.accountId.equals(account.id) & t.type.equals(FolderType.inbox.index).not()))
         .write(FoldersCompanion(isSynced: Value(enable)));
-    if (!enable && context.mounted) await _askDrop(context, ref, account, ids, null);
+    if (enable) {
+      // Сразу загрузить: иначе папки оставались пустыми до проверки почты.
+      unawaited(ref.read(syncServiceProvider).syncAccount(account));
+    } else if (context.mounted) {
+      await _askDrop(context, ref, account, ids, null);
+    }
   }
 
   /// Папки выключены: убрать ли их письма с телефона (1.5.9). На сервере

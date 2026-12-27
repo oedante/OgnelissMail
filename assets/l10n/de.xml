@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo gewährt Zugriff auf Kalender und Kontakte mit einem App-Passwort: Yahoo-Kontoeinstellungen → Sicherheit → App-Passwort.</string>
     <string name="davAppPwHintYandex">Bei Anmeldung mit Yandex ID ist kein Passwort nötig. Für ein per Passwort verbundenes Postfach erstellen Sie App-Passwörter für Kalender und Kontakte unter id.yandex.ru → Sicherheit.</string>
     <string name="davAppPwSaved">Gespeichert. Der Kalender wird bei der nächsten Synchronisierung aktualisiert.</string>
-    <string name="allAccounts">Konten-Hub</string>
+    <string name="allAccounts">Alle Postfächer</string>
     <string name="allDay">Ganztägig</string>
     <string name="appearance">Darstellung</string>
     <string name="archive">Archiv</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Nachrichtengröße begrenzen</string>
     <string name="threadingDesc">Nachrichten mit demselben Betreff als Unterhaltungen gruppieren</string>
     <string name="noAccounts">Keine Konten</string>
-    <string name="accountsHint">Das Hauptkonto wird standardmäßig zum Senden verwendet. Beim Verfassen können Sie ein beliebiges Konto wählen („Senden als“).</string>
+    <string name="accountsHint">Eine neue E-Mail wird vom geöffneten Postfach gesendet, in „Alle Postfächer“ und in einer Gruppe vom Hauptpostfach. In der E-Mail selbst können Sie jedes Postfach wählen.</string>
     <string name="primaryChip">Haupt</string>
     <string name="unreadShort">ungel.</string>
     <string name="resyncStarted">Neusynchronisierung gestartet</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Vertrauenswürdige Domänen</string>
     <string name="trustedDomainsDesc">Für diese Domänen werden Unternehmens-/selbstsignierte CAs akzeptiert</string>
     <string name="pinningRules">Zertifikate per Fingerabdruck</string>
-    <string name="pinningRulesDesc">Für diese Server wird ein Zertifikat mit dem angegebenen SHA-256-Fingerabdruck akzeptiert, auch wenn das System ihm nicht vertraut (selbstsigniert oder von einer internen CA).</string>
+    <string name="pinningRulesDesc">Mit diesen Servern und ihren Subdomains verbindet sich die App nur, wenn der Fingerabdruck des Zertifikats stimmt. Sonst gibt es keine Verbindung.</string>
     <string name="pinNoRules">Noch keine. Hier erscheint auch ein Zertifikat, das Sie bei der Anmeldung per Fingerabdruck akzeptieren.</string>
     <string name="fingerprintsCount">Fingerabdruck/-drücke</string>
     <string name="deleteRule">Regel löschen</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Verfügbare Befehle:\n\n• „E-Mail schreiben [Name]“ – neue E-Mail\n• „Antworten“ – auf aktuelle antworten\n• „Löschen“ – E-Mail löschen\n• „Suchen [Text]“ – Suche\n• „Vorlesen“ – E-Mail vorlesen\n• „Archivieren“ – ins Archiv\n• „Besprechung erstellen“ – neuer Termin\n• „Aufgaben“ – Aufgabenliste\n• „Einstellungen“ – Einstellungen öffnen</string>
     <string name="close">Schließen</string>
     <string name="gesturesTitle">Steuerungsgesten</string>
-    <string name="gesturesBody">In der Nachrichtenliste:\n• Wischen nach rechts oder links — Aktionen aus Einstellungen → E-Mail-Liste → Wischgesten. Pro Seite sind zwei Aktionen möglich.\n• Langes Drücken — Nachrichten auswählen.\n• Zwei Finger zusammenziehen — nur Ungelesene; auseinanderziehen — Filter aufheben.\n• Nach unten ziehen — E-Mails abrufen.\n• „Zurück“ aus Ordner oder Filter — zum Posteingang.\n\nIm Verlauf:\n• Wischen nach links oder rechts — nächste oder vorherige Nachricht.</string>
+    <string name="gesturesBody">In der Nachrichtenliste:\n• Wischen nach rechts oder links — Aktionen aus Einstellungen → E-Mail-Liste → Wischgesten. Pro Seite sind zwei Aktionen möglich.\n• Nachricht halten — Karte mit Schaltflächen; Kreis links — auswählen.\n• Zwei Finger zusammenziehen — nur Ungelesene; auseinanderziehen — Filter aufheben.\n• Nach unten ziehen — E-Mails abrufen.\n• „Zurück“ aus Ordner oder Filter — zum Posteingang.\n\nIm Verlauf:\n• Wischen nach links oder rechts — nächste oder vorherige Nachricht.</string>
     <string name="newRule">Neue Regel</string>
     <string name="noRules">Keine Regeln</string>
     <string name="noRulesHint">Erstellen Sie Regeln zur automatischen\nVerarbeitung eingehender E-Mails</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">„{name}“ ist ein Programm oder Skript. Solche Anhänge enthalten oft Schadsoftware, daher führt die App sie nicht aus. Wenn Sie die Datei erwartet haben, speichern Sie sie und prüfen Sie sie mit einem Virenscanner oder wenden Sie sich an Ihren Administrator.</string>
     <string name="attWarnTitle">Datei öffnen?</string>
     <string name="attWarnBody">„{name}“ kann Makros oder aktive Inhalte enthalten. Öffnen Sie die Datei nur, wenn Sie dem Absender vertrauen und sie erwartet haben.</string>
-    <string name="archiveFolderNotFound">Kein Archivordner gefunden. Wählen Sie ihn unter Einstellungen → Postfach → Erweiterte Einstellungen → Archivordner.</string>
+    <string name="archiveFolderNotFound">Kein Archivordner gefunden. Wählen Sie ihn unter Einstellungen → Postfach → Empfang → Archivordner.</string>
     <string name="trashFolderNotFound">Ordner „Gelöschte Elemente“ nicht gefunden</string>
     <string name="deleteForeverTitle">Endgültig löschen?</string>
     <string name="deleteForeverBody">Die Nachricht befindet sich bereits in „Gelöschte Elemente“. Sie wird vom Server entfernt und kann nicht wiederhergestellt werden.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">PDF wird erstellt…</string>
     <string name="pdfExportFailed">PDF konnte nicht erstellt werden</string>
     <string name="account">Konto</string>
-    <string name="junkFolderNotFound">Kein Spam-Ordner gefunden. Wählen Sie ihn unter Einstellungen → Postfach → Spam-Ordner.</string>
+    <string name="junkFolderNotFound">Kein Spam-Ordner gefunden. Wählen Sie ihn unter Einstellungen → Postfach → Empfang → Spam-Ordner.</string>
     <string name="movedToJunk">In Junk-E-Mail verschoben</string>
     <string name="movedToJunkLearned">In Junk-E-Mail verschoben. Weitere E-Mails von {sender} landen ebenfalls dort</string>
     <string name="spamLearn">Spam-Absender merken</string>
@@ -2282,7 +2282,7 @@
     <string name="oofStatusOn">Automatische Antworten sind aktiv</string>
     <string name="oofStatusOff">Automatische Antworten sind aus</string>
     <string name="oofStatusScheduled">Geplant: {from} — {to}</string>
-    <string name="oofLoadFailed">Der Server antwortet nicht — Einstellungen nicht geladen. Prüfen Sie die Verbindung und öffnen Sie den Bildschirm erneut.</string>
+    <string name="oofLoadFailed">Der Server hat nicht geantwortet. Ob die automatische Antwort aktiv ist, ist unbekannt – ändern ist hier noch nicht möglich.</string>
     <string name="oofServerNote">Auf dem Exchange-Server gespeichert: funktioniert auch bei ausgeschaltetem Gerät und ist in Outlook sichtbar.</string>
     <string name="oofDeviceNote">Dieses Postfach hat per IMAP keine Server-Abwesenheitsnotiz: Das Gerät antwortet, nur solange die App E-Mails empfängt. Zuverlässiger ist es in den Einstellungen auf der Website.</string>
     <string name="oofOpenWeb">Mail-Einstellungen auf der Website öffnen</string>
@@ -2497,7 +2497,7 @@
     <string name="backupFromLogin">Aus einer Sicherung wiederherstellen</string>
     <string name="helpWhat">Mehr erfahren</string>
     <string name="notifySectionMail">Neue E-Mails</string>
-    <string name="notifyNewMailHint">Eine Benachrichtigung erscheint, wenn die App eine E-Mail empfängt: sofort (Modus „Sofort“) oder beim geplanten Abruf. Wie abgerufen wird, legen Sie je Konto fest: Einstellungen → Konto → E-Mail-Abruf.\n\nKeine Benachrichtigung für: Gesendet, Entwürfe und Spam, eigene E-Mails, E-Mails älter als zwei Tage und E-Mails, die eine Regel stumm geschaltet hat.</string>
+    <string name="notifyNewMailHint">Eine Benachrichtigung erscheint, wenn die App eine E-Mail empfängt: sofort (Modus „Sofort“) oder beim geplanten Abruf. Wie abgerufen wird, legen Sie je Konto fest: Einstellungen → Konto → Empfang → E-Mail-Abruf.\n\nKeine Benachrichtigung für: Gesendet, Entwürfe und Spam, eigene E-Mails, E-Mails älter als zwei Tage und E-Mails, die eine Regel stumm geschaltet hat.</string>
     <string name="focusModeHint">Außerhalb der gewählten Zeiten gibt es keine E-Mail-Benachrichtigungen. Um jede Zeit (±15 Minuten) kommt eine Zusammenfassung: wie viele E-Mails in der Ruhezeit kamen und von wem.\n\nSofort benachrichtigen E-Mails von VIPs, mit VIP-Wörtern im Betreff und aus einer Regel „Immer benachrichtigen“.\n\nDie E-Mails selbst kommen wie gewohnt. In Ruhezeiten wartet die Zusammenfassung auf deren Ende.</string>
     <string name="notifySectionImportant">Wichtige E-Mails</string>
     <string name="sectionNotifyBg">Benachrichtigungen und Hintergrund</string>
@@ -2543,9 +2543,9 @@
     <string name="scheduleOffHours">Übrige Zeit</string>
     <string name="scheduleAccounts">Konten nach Zeitplan</string>
     <string name="scheduleNoAccounts">Noch keines: „Nach Zeitplan“ im E-Mail-Abruf des Kontos wählen</string>
-    <string name="scheduleHelp">Sofortige Zustellung (Push) hält eine Verbindung zum Server und weckt das Gerät alle paar Minuten. Nachts und am Wochenende kostet das unnötig Akku.\n\nMit „Nach Zeitplan“ kommen E-Mails zur Arbeitszeit sofort, sonst ruft die App alle 15, 30 oder 60 Minuten ab.\n\nDer Zeitplan gilt für alle Konten mit „Nach Zeitplan“ (Einstellungen → Konto → E-Mail-Abruf). Andere Modi arbeiten wie bisher.</string>
+    <string name="scheduleHelp">Sofortige Zustellung (Push) hält eine Verbindung zum Server und weckt das Gerät alle paar Minuten. Nachts und am Wochenende kostet das unnötig Akku.\n\nMit „Nach Zeitplan“ kommen E-Mails zur Arbeitszeit sofort, sonst ruft die App alle 15, 30 oder 60 Minuten ab.\n\nDer Zeitplan gilt für alle Konten mit „Nach Zeitplan“ (Einstellungen → Konto → Empfang → E-Mail-Abruf). Andere Modi arbeiten wie bisher.</string>
     <string name="expScheduleDesc">Sofort zur Arbeitszeit, sonst im Intervall</string>
-    <string name="expScheduleHint">Abrufmodus „Nach Zeitplan“ eines Kontos. Zur Arbeitszeit (standardmäßig 7:00–19:00, Mo–Fr) kommt E-Mail sofort, sonst Abruf alle 15, 30 oder 60 Minuten. Pro Konto: Einstellungen → Konto → E-Mail-Abruf.</string>
+    <string name="expScheduleHint">Abrufmodus „Nach Zeitplan“ eines Kontos. Zur Arbeitszeit (standardmäßig 7:00–19:00, Mo–Fr) kommt E-Mail sofort, sonst Abruf alle 15, 30 oder 60 Minuten. Pro Konto: Einstellungen → Konto → Empfang → E-Mail-Abruf.</string>
     <string name="ruleAlwaysNoMove">„Immer benachrichtigen“ und „In Ordner verschieben“ gehen nicht zusammen: nach dem Verschieben öffnet die Benachrichtigung die Nachricht nicht. Wählen Sie eines.</string>
     <string name="focusDigestTitle">E-Mails während der Fokuszeit</string>
     <string name="bgHintStrip">Das Gerät kann die App im Hintergrund stoppen — Benachrichtigungen kommen verspätet</string>
@@ -2626,8 +2626,8 @@
     <string name="myDayDeferredCancelQ">Geplantes Senden abbrechen?</string>
     <string name="srvRulesTitle">Serverregeln</string>
     <string name="srvRulesSection">Exchange-Regeln</string>
-    <string name="srvRulesIntro">Regeln aus Outlook und OWA: ein- oder ausschalten</string>
-    <string name="srvRulesMore">Diese Regeln führt Exchange selbst aus – auch bei ausgeschaltetem Gerät. Angelegt und bearbeitet werden sie in Outlook oder OWA, hier lassen sie sich ein- oder ausschalten.\n\nRegeln, die nur Outlook auf dem Computer ausführt, zeigt der Server nicht. Gibt es solche, kann der Server Änderungen von hier ablehnen – dann die Regel in Outlook ändern.</string>
+    <string name="srvRulesIntro">Der Server führt die Regeln aus, auch wenn das Gerät aus ist</string>
+    <string name="srvRulesMore">Exchange führt diese Regeln selbst aus, auch wenn das Gerät aus ist. Hier können Sie sie erstellen, ein- und ausschalten und löschen. Bedingungen ändern Sie in Outlook oder OWA.\n\nRegeln, die nur Outlook auf dem Computer ausführt, zeigt der Server nicht. Gibt es solche, kann der Server Änderungen von hier ablehnen – dann die Regel in Outlook ändern.</string>
     <string name="srvRulesEmpty">Keine Regeln auf dem Server</string>
     <string name="srvRulesOutlookBlob">Der Server hat die Änderung abgelehnt: Im Postfach gibt es Regeln, die nur Outlook auf dem Computer ausführt. Damit sie erhalten bleiben, die Regel in Outlook oder OWA ändern.</string>
     <string name="srvRulesBlobHint">Das Postfach hat Outlook-Regeln nur für den Computer – der Server kann Änderungen von hier ablehnen.</string>
@@ -3247,7 +3247,7 @@
     <string name="faq_mail_3_q">Wie hole ich eine gelöschte Nachricht zurück?</string>
     <string name="faq_mail_3_a">Direkt nach dem Löschen erscheint unten in der Liste, über der unteren Leiste, die Zeile „E-Mail gelöscht · Rückgängig“ mit 7 Sekunden Countdown. Archivieren und In Junk-E-Mail verschieben lassen sich genauso rückgängig machen. Später finden Sie die Nachricht im Ordner „Gelöschte Elemente“; bei Exchange gibt es zusätzlich „Gelöschte wiederherstellen“ in den Einstellungen.</string>
     <string name="faq_mail_4_q">Wohin verschieben Archivieren und In Junk-E-Mail verschieben?</string>
-    <string name="faq_mail_4_a">Archivieren verschiebt die Nachricht aus dem Posteingang in den Archivordner, ohne etwas zu löschen, wie die Schaltfläche „Archivieren“ in Outlook. In Junk-E-Mail verschieben legt sie in den Spam-Ordner: dessen Nachrichten erscheinen nicht in „Alle E-Mails“ und lösen keine Benachrichtigungen aus; „Kein Spam“ holt eine Nachricht in den Posteingang zurück. Exchange kennzeichnet diese Ordner nicht besonders, daher erkennt die App sie am Namen in vielen Sprachen (Archiv, Archive, Junk-E-Mail, Нежелательная почта…). Falscher oder kein Ordner gefunden? Selbst wählen: Einstellungen → Postfach → Erweiterte Einstellungen → Archivordner und Spam-Ordner.</string>
+    <string name="faq_mail_4_a">Archivieren verschiebt die Nachricht aus dem Posteingang in den Archivordner, ohne etwas zu löschen, wie die Schaltfläche „Archivieren“ in Outlook. In Junk-E-Mail verschieben legt sie in den Spam-Ordner: dessen Nachrichten erscheinen nicht in „Alle E-Mails“ und lösen keine Benachrichtigungen aus; „Kein Spam“ holt eine Nachricht in den Posteingang zurück. Exchange kennzeichnet diese Ordner nicht besonders, daher erkennt die App sie am Namen in vielen Sprachen (Archiv, Archive, Junk-E-Mail, Нежелательная почта…). Falscher oder kein Ordner gefunden? Selbst wählen: Einstellungen → Postfach → Empfang → Archivordner und Spam-Ordner.</string>
     <string name="faq_mail_5_q">Was bewirkt langes Tippen auf eine Nachricht?</string>
     <string name="faq_mail_5_a">Es öffnet die Nachrichtenkarte mit Schaltflächen: antworten, weiterleiten, gelesen, nachverfolgen. „Mehr“ zeigt alle Aktionen nach Gruppen. Sie können den Finger auf eine Schaltfläche ziehen und loslassen. Langes Tippen auf das Bild des Absenders wählt mehrere Nachrichten aus.</string>
     <string name="faq_mail_6_q">Wie hefte ich eine Nachricht oben an?</string>
@@ -3313,7 +3313,7 @@
     <string name="faq_notify_1_q">Warum kommen Benachrichtigungen auf dem iPhone verspätet?</string>
     <string name="faq_notify_1_a">Solange die App geöffnet ist, kommt E-Mail sofort. Im Hintergrund entscheidet iOS selbst, wann es die App weckt: öfter, wenn Sie die App täglich nutzen, seltener im Stromsparmodus oder bei niedrigem Akkustand. Damit sie öfter geweckt wird, sendet der Server des Entwicklers alle 15 Minuten über Apple ein leeres Signal „E-Mails prüfen“ (außer wenn alle Postfächer auf „Nur manuell“ stehen), und die App prüft Ihre Postfächer selbst vom Gerät aus; an den Server geht nur das Benachrichtigungs-Token. Schließen Sie die App nicht durch Wegwischen im App-Umschalter: danach weckt iOS sie weder selbst noch per Signal, bis Sie die App wieder öffnen. Prüfen Sie, dass „Hintergrundaktualisierung“ für Ogneliss Mail in den iOS-Einstellungen an ist.</string>
     <string name="faq_notify_2_q">Wie schalte ich Benachrichtigungen für einen Ordner aus?</string>
-    <string name="faq_notify_2_a">Einstellungen → Konto → „Ordnersynchronisierung“: Die Glocke neben dem Schalter eines Ordners schaltet Benachrichtigungen über seine neuen Nachrichten ein oder aus (mit Unterordnern), der Ordner wird weiter synchronisiert. Im Menü „⋮“ gibt es „Benachrichtigungen: alle Ordner“ und „Benachrichtigungen: keine Ordner“. Für Gesendet, Entwürfe, Papierkorb und Spam gibt es nie Benachrichtigungen.</string>
+    <string name="faq_notify_2_a">Einstellungen → Konto → Empfang → „Ordnersynchronisierung“: Die Glocke neben dem Schalter eines Ordners schaltet Benachrichtigungen über seine neuen Nachrichten ein oder aus (mit Unterordnern), der Ordner wird weiter synchronisiert. Im Menü „⋮“ gibt es „Benachrichtigungen: alle Ordner“ und „Benachrichtigungen: keine Ordner“. Für Gesendet, Entwürfe, Papierkorb und Spam gibt es nie Benachrichtigungen.</string>
     <string name="faq_notify_3_q">Warum kommen Benachrichtigungen unter Android verspätet?</string>
     <string name="faq_notify_3_a">Nach dem Hinzufügen eines Postfachs prüft die App selbst, was dieses Telefon für Benachrichtigungen über neue Nachrichten braucht, und zeigt alles in einem einzigen Schritt: Benachrichtigungen, uneingeschränkte Akkunutzung, exakte Erinnerungen und den Autostart-Bildschirm im System Ihres Herstellers (Xiaomi, Huawei, Samsung, nubia u. a.). Die Schaltfläche „Alle erlauben“ öffnet die nötigen Systembildschirme nacheinander. Ohne Google-Dienste kommen die Signale zu neuen Nachrichten über eine UnifiedPush-App (zum Beispiel ntfy), ohne sie wird E-Mail nach Zeitplan abgerufen. Dieselbe Liste: Einstellungen → Synchronisierung und Hintergrund → „Berechtigungen“.</string>
     <string name="faq_notify_4_q">Wie prüfe ich, ob Benachrichtigungen funktionieren?</string>
@@ -3466,7 +3466,7 @@
     <string name="archiveWhatSection">Was archivieren</string>
     <string name="archiveKindMail">E-Mails</string>
     <string name="archiveKindMailDesc">Mit Anhängen und Ordnern wie im Postfach</string>
-    <string name="archivePeriodHint">Bei IMAP- und Exchange-Postfächern (EWS) holt die Archivierung Nachrichten, die älter als der Synchronisierungszeitraum sind, direkt vom Server. Bei ActiveSync nur die Nachrichten auf dem Gerät, im Synchronisierungszeitraum (Postfacheinstellungen → Zeitraum; „Alle E-Mails“ — alles). Entwürfe, Postausgang, Papierkorb und Spam werden nicht archiviert.</string>
+    <string name="archivePeriodHint">Bei IMAP- und Exchange-Postfächern (EWS) holt die Archivierung Nachrichten, die älter als der Synchronisierungszeitraum sind, direkt vom Server. Bei ActiveSync nur die Nachrichten auf dem Gerät, im Synchronisierungszeitraum (Postfacheinstellungen → Empfang → Zeitraum; „Alle E-Mails“ — alles). Entwürfe, Postausgang, Papierkorb und Spam werden nicht archiviert.</string>
     <string name="archiveIncludeFlagged">Gekennzeichnet und im Blick</string>
     <string name="archiveIncludeFlaggedDesc">Auch Nachrichten archivieren, die noch in Arbeit sind</string>
     <string name="archiveDeleteFromServer">Nachrichten vom Server entfernen</string>
@@ -3526,7 +3526,7 @@
     <string name="faq_archive_3_q">Was tun, wenn ich das Archivpasswort vergessen habe?</string>
     <string name="faq_archive_3_a">Geben Sie statt des Passworts den Wiederherstellungscode ein, der beim Erstellen angezeigt wurde, und legen Sie ein neues Passwort fest. Code verloren, Archiv aber geöffnet? Einstellungen → Daten und Speicher → Ogneliss-Archiv → Neuer Wiederherstellungscode. Ohne Passwort und Code kann niemand das Archiv öffnen: Der Schlüssel liegt nicht auf unseren Servern.</string>
     <string name="faq_archive_4_q">Warum kamen manche Nachrichten nicht ins Archiv?</string>
-    <string name="faq_archive_4_a">Prüfen Sie zuerst das Alter: Standardmäßig kommen Nachrichten ins Archiv, die älter als 6 Monate sind; gibt es keine, ist nichts zu archivieren — wählen Sie ein kürzeres Alter oder „Alle E-Mails“ (Jetzt archivieren). Bei IMAP und Exchange (EWS) holt die Archivierung Nachrichten, die älter als der Synchronisierungszeitraum sind, direkt vom Server; bei ActiveSync nur die Nachrichten auf dem Gerät (Postfacheinstellungen → Zeitraum → Alle E-Mails — alles). Gekennzeichnete Nachrichten und Nachrichten im Blick werden standardmäßig nicht archiviert (Schalter in den Archiveinstellungen), ebenso Entwürfe, Papierkorb und Spam. Wurde Text oder Anhang nicht geladen, bleibt die Nachricht im Postfach und folgt bei der nächsten Archivierung.</string>
+    <string name="faq_archive_4_a">Prüfen Sie zuerst das Alter: Standardmäßig kommen Nachrichten ins Archiv, die älter als 6 Monate sind; gibt es keine, ist nichts zu archivieren — wählen Sie ein kürzeres Alter oder „Alle E-Mails“ (Jetzt archivieren). Bei IMAP und Exchange (EWS) holt die Archivierung Nachrichten, die älter als der Synchronisierungszeitraum sind, direkt vom Server; bei ActiveSync nur die Nachrichten auf dem Gerät (Postfacheinstellungen → Empfang → Zeitraum → Alle E-Mails — alles). Gekennzeichnete Nachrichten und Nachrichten im Blick werden standardmäßig nicht archiviert (Schalter in den Archiveinstellungen), ebenso Entwürfe, Papierkorb und Spam. Wurde Text oder Anhang nicht geladen, bleibt die Nachricht im Postfach und folgt bei der nächsten Archivierung.</string>
     <string name="faq_archive_5_q">Wie hole ich Postfächer und Einstellungen aus dem Archiv auf ein neues Gerät?</string>
     <string name="faq_archive_5_a">Tippen Sie auf dem Anmeldebildschirm auf Ogneliss-Archiv verbinden (oder Einstellungen → Daten und Speicher → Ogneliss-Archiv), verbinden Sie die Archivkopie und tippen Sie unter App-Einstellungen im Archiv auf Auf diesem Gerät wiederherstellen. Postfächer, Signaturen, Notizen und Einstellungen werden hinzugefügt; enthielt das Archiv Postfachpasswörter, ist keine neue Anmeldung nötig.</string>
     <string name="greetHelloOnly">Guten Tag,</string>
@@ -3544,10 +3544,10 @@
     <string name="sigNameShort">Kurz</string>
     <string name="sigNameFormal">Formell</string>
     <string name="faq_drafts_9_q">Wie ändere ich Begrüßung und Signatur in einer Nachricht?</string>
-    <string name="faq_drafts_9_a">Die App beginnt eine Nachricht mit einer Begrüßung: „Guten Tag Name,“, bei mehreren Empfängern „Liebe Kolleginnen und Kollegen,“. Haben Sie in dieser Unterhaltung schon geschrieben, bekommt die Antwort eine kurze Form: „Hallo Name,“ oder „Hallo zusammen,“. „Liebe Kolleginnen und Kollegen“ wird nur verwendet, wenn alle Empfänger aus Ihrer Organisation sind; gehören Adressen zu anderen Organisationen oder öffentlichen Maildiensten (Gmail, GMX…), heißt es einfach „Guten Tag,“. Über dem Nachrichtentext gibt es die Schaltfläche Begrüßung mit allen Varianten: vollständig, kurz, ohne Namen und ohne Begrüßung. Die Begrüßung steht in der Sprache der App, bei kyrillisch geschriebenen Namen auf Russisch. Für jedes Postfach lässt sich die Begrüßung ausschalten oder ohne Namen verwenden: Einstellungen → Postfach → Signaturen → Begrüßung in Nachrichten. Die Signatur wird automatisch eingefügt; eine andere wählen Sie mit dem Stift unten in der Nachricht, eigene Signaturen verwalten Sie unter Signaturen.</string>
+    <string name="faq_drafts_9_a">Die App beginnt eine Nachricht mit einer Begrüßung: „Guten Tag Name,“, bei mehreren Empfängern „Liebe Kolleginnen und Kollegen,“. Haben Sie in dieser Unterhaltung schon geschrieben, bekommt die Antwort eine kurze Form: „Hallo Name,“ oder „Hallo zusammen,“. „Liebe Kolleginnen und Kollegen“ wird nur verwendet, wenn alle Empfänger aus Ihrer Organisation sind; gehören Adressen zu anderen Organisationen oder öffentlichen Maildiensten (Gmail, GMX…), heißt es einfach „Guten Tag,“. Über dem Nachrichtentext gibt es die Schaltfläche Begrüßung mit allen Varianten: vollständig, kurz, ohne Namen und ohne Begrüßung. Die Begrüßung steht in der Sprache der App, bei kyrillisch geschriebenen Namen auf Russisch. Für jedes Postfach lässt sich die Begrüßung ausschalten oder ohne Namen verwenden: Einstellungen → Postfach → Senden → Signaturen → Begrüßung in Nachrichten. Die Signatur wird automatisch eingefügt; eine andere wählen Sie mit dem Stift unten in der Nachricht, eigene Signaturen verwalten Sie unter Signaturen.</string>
     <string name="accSectionLook">Darstellung</string>
     <string name="accSectionData">Daten</string>
-    <string name="accAdvancedDesc">Server, Anmeldung, Archiv- und Spam-Ordner, Abgleich mit dem Gerät, S/MIME</string>
+    <string name="accAdvancedDesc">Server, Anmeldung, Sicherheit</string>
     <string name="accAdvancedDescExchange">Server, Anmeldung, freigegebenes Postfach, Archiv- und Spam-Ordner, Organisationsrichtlinie, S/MIME</string>
     <string name="advancedSettingsDesc">Synchronisierung und Hintergrund, Zertifikate, Datenschutz, App-Bereiche, Protokoll, Zurücksetzen</string>
     <string name="sectionData">Daten</string>
@@ -3847,7 +3847,7 @@
     <string name="notifyLinesHint">Wie viele Zeilen der Nachricht eine aufgeklappte Mitteilung zeigt. Für 8 und 12 Zeilen muss der Text auf dem Gerät sein, sonst erscheint der Anfang.</string>
     <string name="tileIconOnly">Nur Symbol</string>
     <string name="tileIconText">Symbol und Text</string>
-    <string name="favoritesTilesHint">Favoriten erscheinen als Kacheln. Die Taste vor dem Schalter macht eine Kachel breit (Symbol und Text) oder klein (nur Symbol).</string>
+    <string name="favoritesTilesHint">Favoriten erscheinen als Kacheln. Die Taste vor dem Schalter macht eine Kachel breit (Symbol und Text) oder klein (nur Symbol). App-Bereiche sind immer Symbole, in einer Reihe unter den Kacheln.</string>
     <string name="experimentalTitle">Experimentelle Funktionen</string>
     <string name="experimentalDesc">Funktionen zum Ausprobieren, standardmäßig aus</string>
     <string name="experimentalIntro">Neue Funktionen, die wir ausprobieren. Sie sind standardmäßig aus und können sich ändern, in die Haupteinstellungen wandern oder entfallen.</string>
@@ -4394,7 +4394,7 @@
     <string name="customGreetingHint">Zum Beispiel: Hallo {to_first_name},</string>
     <string name="customGreetingSample">In der E-Mail</string>
     <string name="faq_drafts_11_q">Wie erstelle ich eine eigene Begrüßung?</string>
-    <string name="faq_drafts_11_a">Einstellungen → Postfach → Signaturen → „Eigene Begrüßung hinzufügen“. Geben Sie den Text ein und fügen Sie Felder über die Schaltflächen ein: {to_address} — der Name wie in der Standardbegrüßung; {to_first_name} und {to_last_name}; {part_of_day} — „Guten Morgen“, „Guten Tag“ oder „Guten Abend“ je nach Sendezeit; Ihr Name, Ihre Position und Telefonnummer. Ein Feld ohne Wert entfällt samt überflüssigem Komma. Eine neue Begrüßung wird sofort zur Begrüßung des Postfachs; in der E-Mail finden Sie alle eigenen Begrüßungen unter der Schaltfläche „Begrüßung“ über dem Text. Dieselben Felder gibt es im Signatur-Editor.</string>
+    <string name="faq_drafts_11_a">Einstellungen → Postfach → Senden → Signaturen → „Eigene Begrüßung hinzufügen“. Geben Sie den Text ein und fügen Sie Felder über die Schaltflächen ein: {to_address} — der Name wie in der Standardbegrüßung; {to_first_name} und {to_last_name}; {part_of_day} — „Guten Morgen“, „Guten Tag“ oder „Guten Abend“ je nach Sendezeit; Ihr Name, Ihre Position und Telefonnummer. Ein Feld ohne Wert entfällt samt überflüssigem Komma. Eine neue Begrüßung wird sofort zur Begrüßung des Postfachs; in der E-Mail finden Sie alle eigenen Begrüßungen unter der Schaltfläche „Begrüßung“ über dem Text. Dieselben Felder gibt es im Signatur-Editor.</string>
     <string name="gmailAppPwTitle">Gmail – App-Passwort</string>
     <string name="gmailAppPwHint">Gmail wird mit einem App-Passwort verbunden – einem eigenen Passwort für Mail-Apps, das Sie jederzeit widerrufen können; Ihr Google-Passwort geben Sie nicht ein. Aktivieren Sie die Bestätigung in zwei Schritten in Ihrem Google-Konto, erstellen Sie auf der Seite „App-Passwörter“ ein Passwort (Name z. B. Ogneliss) und geben Sie es hier ein.</string>
     <string name="gmailConnectGoogleServices">Google Kalender und Kontakte</string>
@@ -4522,7 +4522,7 @@
     <string name="favoritesGroupApps">Bereiche</string>
     <string name="favoritesSmartHint">Ungelesen, markiert, Nachverfolgung, später, VIP und mit Anhängen sind jetzt intelligente Ordner: schalten Sie die gewünschten ein</string>
     <string name="smartScopeView">Geöffnetes Postfach</string>
-    <string name="smartScopeHint">Geöffnetes Postfach ist das im Menü gewählte (im Konten-Hub oder einer Gruppe – alle ihre Postfächer). Ein Ordner mit gewählten Postfächern erscheint im Menü nur, wenn eines davon geöffnet ist: Arbeits- und privates Postfach haben eigene intelligente Ordner.</string>
+    <string name="smartScopeHint">Geöffnetes Postfach ist das im Menü gewählte (in „Alle Postfächer“ oder einer Gruppe – alle ihre Postfächer). Ein Ordner mit gewählten Postfächern erscheint im Menü nur, wenn eines davon geöffnet ist: Arbeits- und privates Postfach haben eigene intelligente Ordner.</string>
     <string name="tasksShow">Aufgaben anzeigen</string>
     <string name="tasksShowDesc">Im Menü und in der unteren Leiste. Aus: Aufgaben sind ausgeblendet, werden aber nicht gelöscht und weiter mit den Postfächern synchronisiert</string>
     <string name="tasksHiddenHint">Aufgaben ausgeblendet – einschalten</string>
@@ -4657,4 +4657,20 @@
     <string name="sendingInMin">Senden in {n} Min.</string>
     <string name="calFreeUntil">Keine Termine bis {date}</string>
     <string name="hiddenFoldersN">Ausgeblendete Ordner: {n}</string>
+    <string name="checkMessageTitle">Nachricht prüfen</string>
+    <string name="noteDeleted">Notiz gelöscht</string>
+    <string name="peekAllActions">Alle Aktionen</string>
+    <string name="accSending">Senden</string>
+    <string name="sigInReplies">{a}, in Antworten: {b}</string>
+    <string name="oofOtherAccount">Die automatische Antwort ist für {email} aktiv. Wenn Sie sie hier einschalten, wird sie dort ausgeschaltet.</string>
+    <string name="oofReplaceTitle">Ihren Text durch die Vorlage ersetzen?</string>
+    <string name="replaceAction">Ersetzen</string>
+    <string name="sigTextEmpty">Signaturtext eingeben</string>
+    <string name="serverHostEmpty">Serveradresse eingeben</string>
+    <string name="serverPortBad">Port: Zahl von 1 bis 65535</string>
+    <string name="encryptionNone">Keine Verschlüsselung</string>
+    <string name="smimeReplaceCert">Zertifikat ersetzen</string>
+    <string name="authWrongPassword">Falscher Benutzername oder falsches Passwort</string>
+    <string name="pinFingerprintBad">Das ist kein SHA-256-Fingerabdruck</string>
+    <string name="domainInvalid">Domain eingeben, z. B. example.com</string>
 </resources>

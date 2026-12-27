@@ -20,13 +20,13 @@ import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.dart';
 import '../../../data/models/account_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/auto_reply_status.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../services/mail/auto_responder_service.dart';
 import '../providers/mail_providers.dart' show accountsProvider;
+import 'feed_strips.dart';
 
 /// Ящики, у которых автоответ работает сейчас: Exchange — по состоянию с
 /// сервера, остальные — автоответчик телефона (одна строка на все ящики без
@@ -162,58 +162,27 @@ class _AutoReplyStripState extends ConsumerState<AutoReplyStrip> {
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final muted = AppColors.mutedText(context);
     final fmt = DateFormat('d MMM, HH:mm', l10n.localeCode);
     final many = accounts.length > 1;
     return Column(children: [
       for (final (a, s) in rows)
-        Container(
-          margin: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 0),
-          constraints: const BoxConstraints(minHeight: 40),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: () => context.push('/settings/auto-reply?accountId=${Uri.encodeQueryComponent(a.id)}'),
-            child: Padding(
-              padding: const EdgeInsets.only(left: Space.m),
-              child: Row(children: [
-                Icon(AppIcons.beach_access, size: 18, color: theme.colorScheme.primary),
-                const SizedBox(width: Space.s),
-                Expanded(
-                  child: Text(
-                    _failed.contains(a.id)
-                        ? l10n.tr('oofTurnOffFailed')
-                        : [
-                            l10n.tr('oofStripOn'),
-                            if (many) a.email,
-                            if (s.until != null) l10n.tr('oofStripUntil').replaceAll('{date}', fmt.format(s.until!)),
-                          ].join(' · '),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                        color: _failed.contains(a.id) ? AppColors.errorText(context) : muted),
-                  ),
-                ),
-                _busy.contains(a.id)
-                    ? const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: Space.l),
-                        child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                      )
-                    : TextButton(onPressed: () => _off(a), child: Text(l10n.tr('oofTurnOff'))),
-                // Скрыть строку, автоответ остаётся (1.7.2).
-                IconButton(
-                  tooltip: l10n.tr('oofStripHide'),
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(AppIcons.close, size: 18, color: muted),
-                  onPressed: () => ref.read(oofStripHiddenProvider.notifier).hide(_hideKey(a, s)),
-                ),
-              ]),
-            ),
-          ),
+        FeedStrip(
+          icon: AppIcons.beach_access,
+          text: _failed.contains(a.id)
+              ? l10n.tr('oofTurnOffFailed')
+              : [
+                  l10n.tr('oofStripOn'),
+                  if (many) a.email,
+                  if (s.until != null) l10n.tr('oofStripUntil').replaceAll('{date}', fmt.format(s.until!)),
+                ].join(' · '),
+          textColor: _failed.contains(a.id) ? AppColors.errorText(context) : null,
+          onTap: () => context.push('/settings/auto-reply?accountId=${Uri.encodeQueryComponent(a.id)}'),
+          busy: _busy.contains(a.id),
+          actionLabel: l10n.tr('oofTurnOff'),
+          onAction: () => _off(a),
+          // Скрыть строку, автоответ остаётся (1.7.2).
+          closeTooltip: l10n.tr('oofStripHide'),
+          onClose: () => ref.read(oofStripHiddenProvider.notifier).hide(_hideKey(a, s)),
         ),
     ]);
   }

@@ -12,7 +12,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/rules/auto_rules_service.dart';
 import '../../../services/mail/ews/ews_service.dart';
@@ -279,7 +278,6 @@ class RulesScreen extends ConsumerWidget {
             onChanged: (_) => error.value = null,
             decoration: InputDecoration(
               hintText: l10n.tr('importRulesHint'),
-              border: const OutlineInputBorder(),
               errorText: err,
             ),
           ),
@@ -549,8 +547,7 @@ class _RuleEditorScreenState extends State<_RuleEditorScreen> {
                 ),
                 trailing: IconButton(
                   tooltip: l10n.tr('delete'),
-                  icon: const Icon(AppIcons.remove_circle,
-                      color: AppColors.errorRed),
+                  icon: const Icon(AppIcons.delete),
                   onPressed: () =>
                       setState(() => _conditions.removeAt(i)),
                 ),
@@ -599,8 +596,7 @@ class _RuleEditorScreenState extends State<_RuleEditorScreen> {
                 ),
                 trailing: IconButton(
                   tooltip: l10n.tr('delete'),
-                  icon: const Icon(AppIcons.remove_circle,
-                      color: AppColors.errorRed),
+                  icon: const Icon(AppIcons.delete),
                   onPressed: () =>
                       setState(() => _actions.removeAt(i)),
                 ),

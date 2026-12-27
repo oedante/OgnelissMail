@@ -150,7 +150,7 @@ void main() {
     expect(find.text(_ru.tr('peekRead')), findsOneWidget);
     // Остальное — в «Ещё»; внизу — «Настроить кнопки».
     expect(find.text(_ru.tr('reply')), findsOneWidget);
-    expect(find.text(_ru.tr('archive')), findsOneWidget);
+    expect(find.text(_ru.tr('archiveLbl')), findsOneWidget);
     expect(find.byKey(const ValueKey('peek_customize')), findsOneWidget);
 
     await t.ensureVisible(find.byKey(const ValueKey('peek_customize')));
@@ -165,7 +165,7 @@ void main() {
       PeekButtonsNotifier.rowKey: ['archive', 'delete', 'replyAll'],
       PeekButtonsNotifier.hiddenKey: ['sweep', 'forward'],
     });
-    expect(find.text(_ru.tr('archive')), findsOneWidget);
+    expect(find.text(_ru.tr('archiveLbl')), findsOneWidget);
     expect(find.text(_ru.tr('delete')), findsOneWidget);
     // Письмо лично мне — вместо «Ответить всем» под карточкой «Ответить».
     expect(find.text(_ru.tr('replyAll')), findsNothing);

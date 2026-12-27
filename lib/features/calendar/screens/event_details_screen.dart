@@ -54,6 +54,8 @@ import '../../../services/security/tracker_blocker.dart' show trackerBlockerProv
 import '../../../services/mail/attachment_cache_service.dart' show attachmentCacheProvider;
 import '../../../data/models/calendar_event_model.dart' show EventFile;
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/wheel_pickers.dart';
+import '../../../widgets/ui/empty_state.dart';
 
 /// Событие по (id, аккаунт) — поток: правка или синхронизация обновляют экран.
 final eventByIdProvider =
@@ -83,7 +85,7 @@ class EventDetailsScreen extends ConsumerWidget {
         if (event == null) {
           return Scaffold(
             appBar: TextScaleCapBar(child: _bar(context)),
-            body: Center(child: Text(l10n.tr('eventNotFound'))),
+            body: EmptyState(icon: AppIcons.event, title: l10n.tr('eventNotFound')),
           );
         }
         return _EventDetails(event: event, onClose: onClose);
@@ -431,7 +433,7 @@ class _EventDetails extends ConsumerWidget {
                         style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
                         loadImages: () {
                           final t = ref.watch(trackerBlockerProvider);
-                          return !(t.isEnabled && t.blockExternalImages);
+                          return !t.blockExternalImages;
                         }(),
                         onLink: (url) => _openLink(context, url, account),
                       )
@@ -1089,26 +1091,9 @@ class _MyResponseState extends ConsumerState<_MyResponse> {
 
   /// Новое время: день, начало и конец (по умолчанию — длительность встречи).
   Future<({DateTime start, DateTime end})?> _pickTime() async {
-    final now = DateTime.now();
     final ms = widget.event.startTime.toLocal();
     final length = widget.event.endTime.difference(widget.event.startTime);
-    final day = await showDatePicker(
-      context: context,
-      initialDate: ms.isBefore(now) ? now : ms,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: now.add(const Duration(days: 730)),
-    );
-    if (day == null || !mounted) return null;
-    final st = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(ms));
-    if (st == null || !mounted) return null;
-    final start = DateTime(day.year, day.month, day.day, st.hour, st.minute);
-    final suggested = start.add(length.isNegative || length == Duration.zero ? const Duration(hours: 1) : length);
-    final et = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(suggested));
-    if (et == null) return null;
-    var end = DateTime(suggested.year, suggested.month, suggested.day, et.hour, et.minute);
-    if (!end.isAfter(start)) end = DateTime(day.year, day.month, day.day, et.hour, et.minute);
-    if (!end.isAfter(start)) end = end.add(const Duration(days: 1));
-    return (start: start, end: end);
+    return showWheelRangePicker(context, start: ms, length: length);
   }
 
   Future<void> _respond(String response,

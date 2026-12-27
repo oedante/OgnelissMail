@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo oferă acces la calendar și contacte cu o parolă pentru aplicație: setările contului Yahoo → Securitate → Parolă pentru aplicație.</string>
     <string name="davAppPwHintYandex">Nu este nevoie de parolă când te conectezi cu Yandex ID. Pentru o cutie poștală adăugată cu parolă, creează parole pentru aplicație pentru Calendar și Contacte la id.yandex.ru → Securitate.</string>
     <string name="davAppPwSaved">Salvat. Calendarul se va actualiza la următoarea sincronizare.</string>
-    <string name="allAccounts">Centrul de conturi</string>
+    <string name="allAccounts">Toate căsuțele</string>
     <string name="allDay">Toată ziua</string>
     <string name="appearance">Aspect</string>
     <string name="archive">Arhivă</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Limitează dimensiunea mesajelor</string>
     <string name="threadingDesc">Grupează mesajele cu același subiect în conversații</string>
     <string name="noAccounts">Niciun cont</string>
-    <string name="accountsHint">Contul principal este folosit implicit pentru trimitere. Poți alege orice cont la redactarea mesajului („trimite ca”).</string>
+    <string name="accountsHint">Un mesaj nou pleacă din căsuța deschisă, iar în „Toate căsuțele” și într-un grup — din cea principală. În mesaj poți alege orice căsuță.</string>
     <string name="primaryChip">principal</string>
     <string name="unreadShort">necitite</string>
     <string name="resyncStarted">Resincronizarea a început</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Domenii de încredere</string>
     <string name="trustedDomainsDesc">Pentru aceste domenii sunt acceptate CA corporative sau autosemnate</string>
     <string name="pinningRules">Certificate după amprentă</string>
-    <string name="pinningRulesDesc">Pentru aceste servere este acceptat un certificat cu amprenta SHA-256 indicată, chiar dacă sistemul nu are încredere în el (autosemnat sau emis de o CA internă).</string>
+    <string name="pinningRulesDesc">Aplicația se conectează la aceste servere și la subdomeniile lor numai dacă amprenta certificatului corespunde. Altfel nu există conexiune.</string>
     <string name="pinNoRules">Încă niciuna. Un certificat acceptat după amprentă la conectare apare și aici.</string>
     <string name="fingerprintsCount">amprente</string>
     <string name="deleteRule">Șterge regula</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Comenzi disponibile:\n\n• „Scrie [nume]” — mesaj nou\n• „Răspunde” — răspuns la mesajul curent\n• „Șterge” — șterge mesajul\n• „Caută [text]” — căutare\n• „Citește” — citește mesajul cu voce tare\n• „Arhivează” — mută în arhivă\n• „Creează întâlnire” — eveniment nou\n• „Activități” — lista de activități\n• „Setări” — deschide setările</string>
     <string name="close">Închide</string>
     <string name="gesturesTitle">Gesturi de control</string>
-    <string name="gesturesBody">În lista de mesaje:\n• Glisare la dreapta sau la stânga — acțiunile din Setări → Lista de e-mailuri → Glisări. Poți seta două acțiuni pentru fiecare parte.\n• Apăsare lungă — selectează mesaje.\n• Apropierea degetelor — doar necitite; depărtarea degetelor — golește filtrul.\n• Tragere în jos — verifică e-mailul.\n• Înapoi dintr-un dosar sau filtru — la Primite.\n\nÎntr-o conversație:\n• Glisare la stânga sau la dreapta — mesajul următor sau anterior din conversație.</string>
+    <string name="gesturesBody">În lista de mesaje:\n• Glisare la dreapta sau la stânga — acțiunile din Setări → Lista de e-mailuri → Glisări. Poți seta două acțiuni pentru fiecare parte.\n• Țineți apăsat un mesaj — card cu butoane; cercul din stânga — selectare.\n• Apropierea degetelor — doar necitite; depărtarea degetelor — golește filtrul.\n• Tragere în jos — verifică e-mailul.\n• Înapoi dintr-un dosar sau filtru — la Primite.\n\nÎntr-o conversație:\n• Glisare la stânga sau la dreapta — mesajul următor sau anterior din conversație.</string>
     <string name="newRule">Regulă nouă</string>
     <string name="noRules">Nicio regulă</string>
     <string name="noRulesHint">Creează reguli pentru procesarea\nautomată a mesajelor primite</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">„{name}” este un program sau un script. Astfel de atașamente conțin adesea programe malware, de aceea aplicația nu le rulează. Dacă te așteptai la acest fișier, salvează-l și scanează-l cu un antivirus sau contactează administratorul.</string>
     <string name="attWarnTitle">Deschizi fișierul?</string>
     <string name="attWarnBody">„{name}” poate conține macrocomenzi sau conținut activ. Deschide-l doar dacă ai încredere în expeditor și te așteptai la acest fișier.</string>
-    <string name="archiveFolderNotFound">Nu s-a găsit niciun dosar de arhivă. Alege unul din Setări → cutie poștală → Setări avansate → Dosar de arhivă.</string>
+    <string name="archiveFolderNotFound">Nu s-a găsit niciun dosar de arhivă. Alege unul din Setări → cutie poștală → Primire → Dosar de arhivă.</string>
     <string name="trashFolderNotFound">Dosarul „Elemente șterse” nu a fost găsit</string>
     <string name="deleteForeverTitle">Ștergi definitiv?</string>
     <string name="deleteForeverBody">Mesajul se află deja în Elemente șterse. Va fi eliminat de pe server și nu va mai putea fi recuperat.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">Se pregătește PDF-ul…</string>
     <string name="pdfExportFailed">Nu s-a putut crea PDF-ul</string>
     <string name="account">Cont</string>
-    <string name="junkFolderNotFound">Nu s-a găsit niciun dosar pentru mesaje nedorite. Alege unul din Setări → cutie poștală → Dosar spam.</string>
+    <string name="junkFolderNotFound">Nu s-a găsit niciun dosar pentru mesaje nedorite. Alege unul din Setări → cutie poștală → Primire → Dosar spam.</string>
     <string name="movedToJunk">Mutat în Mesaje nedorite</string>
     <string name="movedToJunkLearned">Mutat în spam. Următoarele e-mailuri de la {sender} vor merge tot acolo</string>
     <string name="spamLearn">Ține minte expeditorii de spam</string>
@@ -2296,7 +2296,7 @@
     <string name="oofStatusOn">Răspunsurile automate sunt activate</string>
     <string name="oofStatusOff">Răspunsurile automate sunt dezactivate</string>
     <string name="oofStatusScheduled">Programat: {from} — {to}</string>
-    <string name="oofLoadFailed">Serverul nu a răspuns — setările nu au fost încărcate. Verifică conexiunea și deschide din nou acest ecran.</string>
+    <string name="oofLoadFailed">Serverul nu a răspuns. Nu se știe dacă răspunsul automat este activ, deci încă nu poate fi modificat aici.</string>
     <string name="oofServerNote">Se păstrează pe serverul Exchange: funcționează chiar și când dispozitivul este oprit și apare în Outlook.</string>
     <string name="oofDeviceNote">Acest cont nu are răspunsuri automate pe server prin IMAP: răspunde dispozitivul, și numai cât timp aplicația primește e-mailuri. Este mai sigur să le activezi din setările e-mailului de pe site.</string>
     <string name="oofOpenWeb">Deschide setările e-mailului pe site</string>
@@ -2515,7 +2515,7 @@
     <string name="backupFromLogin">Restaurează dintr-o copie de rezervă</string>
     <string name="helpWhat">Află mai multe</string>
     <string name="notifySectionMail">E-mail nou</string>
-    <string name="notifyNewMailHint">O notificare apare când aplicația primește un mesaj: imediat (modul Instant) sau la o verificare programată. Modul de verificare a e-mailului se setează pentru fiecare cont: Setări → cont → Verificare e-mail.\n\nNu apare notificare pentru: Trimise, Ciorne și Spam, mesajele tale, mesajele mai vechi de două zile și mesajele marcate de o regulă ca silențioase.</string>
+    <string name="notifyNewMailHint">O notificare apare când aplicația primește un mesaj: imediat (modul Instant) sau la o verificare programată. Modul de verificare a e-mailului se setează pentru fiecare cont: Setări → cont → Primire → Verificare e-mail.\n\nNu apare notificare pentru: Trimise, Ciorne și Spam, mesajele tale, mesajele mai vechi de două zile și mesajele marcate de o regulă ca silențioase.</string>
     <string name="focusModeHint">În afara intervalelor alese nu primești notificări de e-mail. În jurul fiecărui interval (±15 minute) sosește un singur rezumat: câte mesaje au venit cât timp a fost liniște și de la cine.\n\nMesajele de la expeditori VIP, cele cu cuvinte VIP în subiect și cele care se potrivesc unei reguli „Notifică întotdeauna” sunt notificate imediat.\n\nE-mailul în sine sosește ca de obicei — se schimbă doar notificările. În orele de liniște, rezumatul așteaptă până se termină.</string>
     <string name="notifySectionImportant">E-mail important</string>
     <string name="sectionNotifyBg">Notificări și fundal</string>
@@ -2561,9 +2561,9 @@
     <string name="scheduleOffHours">Restul timpului</string>
     <string name="scheduleAccounts">Conturi conform programului</string>
     <string name="scheduleNoAccounts">Niciunul încă: alege Conform programului în Verificarea e-mailului din cont</string>
-    <string name="scheduleHelp">Livrarea instantanee (push) menține o conexiune cu serverul și activează dispozitivul la fiecare câteva minute. Noaptea și în weekend asta consumă bateria degeaba.\n\nCu Conform programului, e-mailul sosește instantaneu în orele și zilele de lucru, iar în restul timpului aplicația verifică la fiecare 15, 30 sau 60 de minute.\n\nProgramul este comun tuturor conturilor setate pe Conform programului (Setări → cont → Verificarea e-mailului). Celelalte moduri — Instantaneu, La fiecare 15 minute etc. — funcționează ca până acum.</string>
+    <string name="scheduleHelp">Livrarea instantanee (push) menține o conexiune cu serverul și activează dispozitivul la fiecare câteva minute. Noaptea și în weekend asta consumă bateria degeaba.\n\nCu Conform programului, e-mailul sosește instantaneu în orele și zilele de lucru, iar în restul timpului aplicația verifică la fiecare 15, 30 sau 60 de minute.\n\nProgramul este comun tuturor conturilor setate pe Conform programului (Setări → cont → Primire → Verificarea e-mailului). Celelalte moduri — Instantaneu, La fiecare 15 minute etc. — funcționează ca până acum.</string>
     <string name="expScheduleDesc">Instantaneu în orele de lucru, în rest — la interval</string>
-    <string name="expScheduleHint">Modul „Conform programului” al Verificării e-mailului din cont. În orele și zilele de lucru (implicit 7:00–19:00, luni–vineri) e-mailul sosește instantaneu; în rest este verificat la fiecare 15, 30 sau 60 de minute. Se activează pentru fiecare cont: Setări → cont → Verificarea e-mailului.</string>
+    <string name="expScheduleHint">Modul „Conform programului” al Verificării e-mailului din cont. În orele și zilele de lucru (implicit 7:00–19:00, luni–vineri) e-mailul sosește instantaneu; în rest este verificat la fiecare 15, 30 sau 60 de minute. Se activează pentru fiecare cont: Setări → cont → Primire → Verificarea e-mailului.</string>
     <string name="ruleAlwaysNoMove">„Notifică întotdeauna” și „Mută în dosar” nu funcționează împreună: după mutare, notificarea nu mai poate deschide mesajul. Alege una dintre ele.</string>
     <string name="focusDigestTitle">E-mailuri din timpul concentrării</string>
     <string name="bgHintStrip">Dispozitivul poate opri aplicația din fundal — notificările vor întârzia</string>
@@ -2644,8 +2644,8 @@
     <string name="myDayDeferredCancelQ">Anulezi trimiterea programată?</string>
     <string name="srvRulesTitle">Reguli de server</string>
     <string name="srvRulesSection">Reguli Exchange</string>
-    <string name="srvRulesIntro">Reguli din Outlook și OWA: activează sau dezactivează</string>
-    <string name="srvRulesMore">Aceste reguli sunt rulate chiar de Exchange — și când dispozitivul este oprit. Creează-le și editează-le în Outlook sau OWA; aici le poți activa sau dezactiva.\n\nRegulile pe care le rulează doar Outlook de pe computer (de exemplu, redarea unui sunet sau pornirea unui program) nu sunt afișate de server. Dacă există astfel de reguli, serverul poate refuza modificările făcute de aici — modifică atunci regula în Outlook.</string>
+    <string name="srvRulesIntro">Serverul execută regulile chiar și când dispozitivul este oprit</string>
+    <string name="srvRulesMore">Exchange execută singur aceste reguli, chiar și când dispozitivul este oprit. Aici le puteți crea, activa, dezactiva și șterge. Condițiile se modifică în Outlook sau OWA.\n\nRegulile pe care le rulează doar Outlook de pe computer (de exemplu, redarea unui sunet sau pornirea unui program) nu sunt afișate de server. Dacă există astfel de reguli, serverul poate refuza modificările făcute de aici — modifică atunci regula în Outlook.</string>
     <string name="srvRulesEmpty">Nu există reguli pe server</string>
     <string name="srvRulesOutlookBlob">Serverul a refuzat modificarea regulii: cutia poștală are reguli pe care le execută doar Outlook de pe computer. Pentru a le păstra, modifică regula în Outlook sau în OWA.</string>
     <string name="srvRulesBlobHint">Cutia poștală are reguli Outlook doar pentru computer — serverul poate refuza modificările făcute de aici.</string>
@@ -3266,7 +3266,7 @@
     <string name="faq_mail_3_q">Cum recuperez un mesaj șters?</string>
     <string name="faq_mail_3_a">Imediat după ștergere, în partea de jos a listei, deasupra panoului de jos, apare bara „Mesaj șters · Anulează” cu o numărătoare inversă de 7 secunde — atinge Anulează. Arhivează și Mută în Mesaje nedorite pot fi anulate la fel. Mai târziu poți găsi mesajul în Elemente șterse și îl poți muta înapoi; pentru cutiile poștale Exchange, în Setări există și Recuperează elementele șterse.</string>
     <string name="faq_mail_4_q">Unde pun Arhivează și Mută în Mesaje nedorite un mesaj?</string>
-    <string name="faq_mail_4_a">Arhivează mută mesajul din Primite în dosarul de arhivă, fără să șteargă nimic, ca butonul Arhivează din Outlook. Mută în Mesaje nedorite îl pune în dosarul de mesaje nedorite: mesajele lui nu apar în Toate mesajele și nu trimit notificări, iar Nu este spam readuce mesajul în Primite. Exchange nu marchează special aceste dosare, așa că aplicația le recunoaște după nume, în multe limbi (Archive, Arhivă, Junk Email, Mesaje nedorite…). Dacă a ales dosarul greșit sau niciunul, alege-l tu: Setări → cutie poștală → Setări avansate → Dosar de arhivă și Dosar spam.</string>
+    <string name="faq_mail_4_a">Arhivează mută mesajul din Primite în dosarul de arhivă, fără să șteargă nimic, ca butonul Arhivează din Outlook. Mută în Mesaje nedorite îl pune în dosarul de mesaje nedorite: mesajele lui nu apar în Toate mesajele și nu trimit notificări, iar Nu este spam readuce mesajul în Primite. Exchange nu marchează special aceste dosare, așa că aplicația le recunoaște după nume, în multe limbi (Archive, Arhivă, Junk Email, Mesaje nedorite…). Dacă a ales dosarul greșit sau niciunul, alege-l tu: Setări → cutie poștală → Primire → Dosar de arhivă și Dosar spam.</string>
     <string name="faq_mail_5_q">Ce face apăsarea lungă pe un mesaj?</string>
     <string name="faq_mail_5_a">Deschide cardul mesajului cu butoane: răspunde, redirecționează, citit, urmărește. Mai multe arată toate acțiunile, pe grupuri. Poți ține degetul apăsat, îl poți aluneca pe un buton și apoi îl ridici. Apăsarea lungă pe imaginea expeditorului selectează mai multe mesaje.</string>
     <string name="faq_mail_6_q">Cum fixez un mesaj sus?</string>
@@ -3332,7 +3332,7 @@
     <string name="faq_notify_1_q">De ce sosesc notificările cu întârziere pe iPhone?</string>
     <string name="faq_notify_1_a">Cât timp aplicația este deschisă, mesajele sosesc imediat. Când este în fundal, iOS decide singur când o activează: mai des dacă folosești aplicația zilnic, mai rar în modul de consum redus sau când bateria este slabă. Pentru ca aplicația să se activeze mai des, serverul dezvoltatorului trimite prin Apple, la fiecare 15 minute, un semnal gol „verifică poșta” (cu excepția cazului în care toate cutiile poștale sunt pe „Doar manual”), iar aplicația își verifică singură cutiile poștale, de pe acest dispozitiv; pe server este trimis doar tokenul de notificare. Nu închide aplicația glisând-o din comutatorul de aplicații: după aceea iOS nu o mai activează nici singur, nici printr-un semnal, până nu deschizi din nou aplicația. Asigură-te că Reîmprospătarea aplicațiilor în fundal este activată pentru Ogneliss Mail în Setările iOS.</string>
     <string name="faq_notify_2_q">Cum dezactivez notificările pentru un singur dosar?</string>
-    <string name="faq_notify_2_a">Setări → cont → Sincronizare dosare: clopoțelul de lângă comutatorul unui dosar activează sau dezactivează notificările despre mesajele noi din el (împreună cu subdosarele), iar dosarul rămâne sincronizat. Meniul ⋮ conține Notificări: toate dosarele și Notificări: niciun dosar. Nu există niciodată notificări pentru Trimise, Ciorne, Elemente șterse sau Mesaje nedorite.</string>
+    <string name="faq_notify_2_a">Setări → cont → Primire → Sincronizare dosare: clopoțelul de lângă comutatorul unui dosar activează sau dezactivează notificările despre mesajele noi din el (împreună cu subdosarele), iar dosarul rămâne sincronizat. Meniul ⋮ conține Notificări: toate dosarele și Notificări: niciun dosar. Nu există niciodată notificări pentru Trimise, Ciorne, Elemente șterse sau Mesaje nedorite.</string>
     <string name="faq_notify_3_q">De ce sosesc notificările cu întârziere pe Android?</string>
     <string name="faq_notify_3_a">După adăugarea unei cutii poștale, aplicația verifică singură de ce are nevoie acest telefon pentru notificările despre mesaje noi și îți arată totul într-un singur pas: notificări, utilizarea nerestricționată a bateriei, mementouri exacte și ecranul de pornire automată din sistemul producătorului (Xiaomi, Huawei, Samsung, nubia și alții). Butonul Permite tot deschide pe rând ecranele de sistem necesare. Fără serviciile Google, semnalele despre mesaje noi vin printr-o aplicație UnifiedPush (de exemplu, ntfy), iar fără ea e-mailul este verificat după program. Aceeași listă: Setări → Sincronizare și fundal → Permisiuni.</string>
     <string name="faq_notify_4_q">Cum verific dacă notificările funcționează?</string>
@@ -3491,7 +3491,7 @@
     <string name="archiveWhatSection">Ce se arhivează</string>
     <string name="archiveKindMail">E-mail</string>
     <string name="archiveKindMailDesc">Cu atașamente și dosare, ca în cutia poștală</string>
-    <string name="archivePeriodHint">Arhiva preia mesajele aflate pe acest dispozitiv, în limita perioadei de sincronizare a cutiei poștale (setările cutiei poștale → Perioadă). Pentru a arhiva mesaje mai vechi, alege acolo Toate mesajele. Ciornele, Mesajele de expediat, Coșul de gunoi și Mesajele nedorite nu se arhivează.</string>
+    <string name="archivePeriodHint">Arhiva preia mesajele aflate pe acest dispozitiv, în limita perioadei de sincronizare a cutiei poștale (setările cutiei poștale → Primire → Perioadă). Pentru a arhiva mesaje mai vechi, alege acolo Toate mesajele. Ciornele, Mesajele de expediat, Coșul de gunoi și Mesajele nedorite nu se arhivează.</string>
     <string name="archiveIncludeFlagged">Semnalizate și urmărite</string>
     <string name="archiveIncludeFlaggedDesc">Arhivează și mesajele care sunt încă în lucru</string>
     <string name="archiveDeleteFromServer">Elimină mesajele de pe server</string>
@@ -3569,10 +3569,10 @@
     <string name="sigNameShort">Scurtă</string>
     <string name="sigNameFormal">Formală</string>
     <string name="faq_drafts_9_q">Cum schimb salutul și semnătura dintr-un mesaj?</string>
-    <string name="faq_drafts_9_a">Aplicația începe mesajul cu un salut: „Bună ziua, Nume,” sau „Bună ziua tuturor,” pentru mai mulți destinatari. Dacă ai scris deja în această conversație, răspunsul primește o formă scurtă: „Nume,” sau „Tuturor,”. „Bună ziua tuturor,” se folosește doar când toți destinatarii sunt din organizația ta; dacă unele adrese aparțin altor organizații sau serviciilor de e-mail publice (Gmail, Yahoo…), este doar „Bună ziua,”. Deasupra textului mesajului există un buton Salut cu toate variantele: complet, scurt, fără nume și fără salut. Salutul este scris în limba aplicației sau în rusă, dacă numele destinatarului este scris cu chirilice. Pentru fiecare cutie poștală poți dezactiva salutul sau îl poți lăsa fără nume: Setări → cutie poștală → Semnături → Salut în mesaje. Semnătura este inserată automat; alege alta cu butonul cu creion din partea de jos a mesajului și gestionează semnăturile în Semnături.</string>
+    <string name="faq_drafts_9_a">Aplicația începe mesajul cu un salut: „Bună ziua, Nume,” sau „Bună ziua tuturor,” pentru mai mulți destinatari. Dacă ai scris deja în această conversație, răspunsul primește o formă scurtă: „Nume,” sau „Tuturor,”. „Bună ziua tuturor,” se folosește doar când toți destinatarii sunt din organizația ta; dacă unele adrese aparțin altor organizații sau serviciilor de e-mail publice (Gmail, Yahoo…), este doar „Bună ziua,”. Deasupra textului mesajului există un buton Salut cu toate variantele: complet, scurt, fără nume și fără salut. Salutul este scris în limba aplicației sau în rusă, dacă numele destinatarului este scris cu chirilice. Pentru fiecare cutie poștală poți dezactiva salutul sau îl poți lăsa fără nume: Setări → cutie poștală → Trimitere → Semnături → Salut în mesaje. Semnătura este inserată automat; alege alta cu butonul cu creion din partea de jos a mesajului și gestionează semnăturile în Semnături.</string>
     <string name="accSectionLook">Aspect</string>
     <string name="accSectionData">Date</string>
-    <string name="accAdvancedDesc">Server, conectare, dosarele Arhivă și Mesaje nedorite, sincronizare cu dispozitivul, S/MIME</string>
+    <string name="accAdvancedDesc">Server, autentificare, securitate</string>
     <string name="accAdvancedDescExchange">Server, conectare, cutie poștală partajată, dosarele Arhivă și Mesaje nedorite, politica organizației, S/MIME</string>
     <string name="advancedSettingsDesc">Sincronizare și lucru în fundal, certificate, protecția datelor, secțiunile aplicației, jurnal, resetare</string>
     <string name="sectionData">Date</string>
@@ -3874,7 +3874,7 @@
     <string name="notifyLinesHint">Câte rânduri din mesaj să arate notificarea extinsă. Pentru 8 și 12 rânduri textul trebuie să fie pe dispozitiv; altfel apare începutul.</string>
     <string name="tileIconOnly">Doar pictogramă</string>
     <string name="tileIconText">Pictogramă și etichetă</string>
-    <string name="favoritesTilesHint">Favoritele apar ca plăci. Butonul dinaintea comutatorului face placa lată (pictogramă și etichetă) sau mică (doar pictogramă).</string>
+    <string name="favoritesTilesHint">Favoritele apar ca plăci. Butonul dinaintea comutatorului face placa lată (pictogramă și etichetă) sau mică (doar pictogramă). Secțiunile aplicației sunt mereu pictograme, pe un rând sub plăci.</string>
     <string name="experimentalTitle">Funcții experimentale</string>
     <string name="experimentalDesc">Funcții de probă, dezactivate implicit</string>
     <string name="experimentalIntro">Funcții noi pe care le încercăm. Sunt dezactivate implicit și se pot schimba, pot trece în setările principale sau pot dispărea.</string>
@@ -4421,7 +4421,7 @@
     <string name="customGreetingHint">De exemplu: Bună, {to_first_name},</string>
     <string name="customGreetingSample">În e-mail</string>
     <string name="faq_drafts_11_q">Cum îmi creez propriul salut?</string>
-    <string name="faq_drafts_11_a">Setări → căsuță → Semnături → „Adaugă salut personalizat”. Scrieți textul și inserați câmpuri cu butoanele: {to_address} — numele ca în salutul standard; {to_first_name} și {to_last_name}; {part_of_day} — „Bună dimineața”, „Bună ziua” sau „Bună seara” după ora trimiterii; numele, funcția și telefonul dvs. Un câmp fără valoare dispare împreună cu virgula în plus. Un salut nou devine imediat salutul căsuței, iar în mesaj toate saluturile dvs. sunt în butonul „Salut” de deasupra textului. Aceleași câmpuri sunt în editorul de semnătură.</string>
+    <string name="faq_drafts_11_a">Setări → căsuță → Trimitere → Semnături → „Adaugă salut personalizat”. Scrieți textul și inserați câmpuri cu butoanele: {to_address} — numele ca în salutul standard; {to_first_name} și {to_last_name}; {part_of_day} — „Bună dimineața”, „Bună ziua” sau „Bună seara” după ora trimiterii; numele, funcția și telefonul dvs. Un câmp fără valoare dispare împreună cu virgula în plus. Un salut nou devine imediat salutul căsuței, iar în mesaj toate saluturile dvs. sunt în butonul „Salut” de deasupra textului. Aceleași câmpuri sunt în editorul de semnătură.</string>
     <string name="gmailAppPwTitle">Gmail — parolă pentru aplicație</string>
     <string name="gmailAppPwHint">Gmail se conectează cu o parolă pentru aplicație — o parolă separată pentru aplicațiile de e-mail, pe care o puteți revoca oricând; nu introduceți parola Google. Activați verificarea în doi pași în Contul Google, creați o parolă pe pagina „Parole pentru aplicații” (de exemplu cu numele Ogneliss) și introduceți-o aici.</string>
     <string name="gmailConnectGoogleServices">Calendar și Agendă Google</string>
@@ -4549,7 +4549,7 @@
     <string name="favoritesGroupApps">Secțiuni</string>
     <string name="favoritesSmartHint">Necitite, marcate, de urmărit, mai târziu, VIP și cu atașamente sunt acum dosare inteligente: activați-le pe cele necesare</string>
     <string name="smartScopeView">Căsuța deschisă</string>
-    <string name="smartScopeHint">Căsuța deschisă este cea aleasă în meniu (în hubul de conturi sau într-un grup — toate căsuțele lor). Un dosar cu căsuțe alese apare în meniu doar când una dintre ele este deschisă: căsuța de serviciu și cea personală au propriile dosare inteligente.</string>
+    <string name="smartScopeHint">Căsuța deschisă este cea aleasă în meniu (în „Toate căsuțele” sau într-un grup — toate căsuțele lor). Un dosar cu căsuțe alese apare în meniu doar când una dintre ele este deschisă: căsuța de serviciu și cea personală au propriile dosare inteligente.</string>
     <string name="tasksShow">Afișează activitățile</string>
     <string name="tasksShowDesc">În meniu și în bara de jos. Dezactivat: activitățile sunt ascunse, dar nu se șterg și se sincronizează în continuare cu căsuțele</string>
     <string name="tasksHiddenHint">Activități ascunse — activează</string>
@@ -4684,4 +4684,20 @@
     <string name="sendingInMin">Se trimite în {n} min</string>
     <string name="calFreeUntil">Niciun eveniment până la {date}</string>
     <string name="hiddenFoldersN">Dosare ascunse: {n}</string>
+    <string name="checkMessageTitle">Verificați mesajul</string>
+    <string name="noteDeleted">Notiță ștearsă</string>
+    <string name="peekAllActions">Toate acțiunile</string>
+    <string name="accSending">Trimitere</string>
+    <string name="sigInReplies">{a}, în răspunsuri: {b}</string>
+    <string name="oofOtherAccount">Răspunsul automat este activ pentru {email}. Dacă îl activați aici, acolo se va dezactiva.</string>
+    <string name="oofReplaceTitle">Înlocuiți textul cu șablonul?</string>
+    <string name="replaceAction">Înlocuiește</string>
+    <string name="sigTextEmpty">Introduceți textul semnăturii</string>
+    <string name="serverHostEmpty">Introduceți adresa serverului</string>
+    <string name="serverPortBad">Portul este un număr de la 1 la 65535</string>
+    <string name="encryptionNone">Fără criptare</string>
+    <string name="smimeReplaceCert">Înlocuiește certificatul</string>
+    <string name="authWrongPassword">Nume de utilizator sau parolă greșite</string>
+    <string name="pinFingerprintBad">Nu pare o amprentă SHA-256</string>
+    <string name="domainInvalid">Introduceți un domeniu, de ex. example.com</string>
 </resources>

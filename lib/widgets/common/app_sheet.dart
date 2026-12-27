@@ -6,6 +6,10 @@
 // отступы не добавляет — кнопки внизу шторки уходили под жестовую полосу или
 // кнопки навигации. Все шторки приложения открываются через эту функцию.
 
+// 26.12.2026: ручка сверху — у каждой шторки (раньше у десяти её не было, и
+// казалось, что их нельзя смахнуть). Без ручки — только барабаны: там
+// движение вниз крутит барабан.
+
 import 'package:material_ui/material_ui.dart';
 
 Future<T?> showAppSheet<T>({
@@ -14,7 +18,7 @@ Future<T?> showAppSheet<T>({
   ShapeBorder? shape,
   bool isScrollControlled = false,
   Color? backgroundColor,
-  bool? showDragHandle,
+  bool showDragHandle = true,
   BoxConstraints? constraints,
 }) {
   return showModalBottomSheet<T>(

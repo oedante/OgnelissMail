@@ -35,6 +35,23 @@ GitHub Actions сверх бесплатных): заметный расход �
 (`showInlineError` — только критическое; `quietError`, `quietNotice` — в
 журнал).
 
+## Единый вид
+
+Правило владельца 26.12.2026: «UI и правила интерфейса должны быть едиными для
+всего приложения. Иначе это будет выглядеть как куски из разных приложений».
+Экран собирается из общих элементов, своих не заводить:
+
+- шторка — `showAppSheet`; меню — `AppMenuButton`, `showAnchoredMenu`; выбор
+  из списка — `showChoiceSheet`; действия — `showActionSheet`;
+- дата и время — `showWheel…Picker`; пустой экран — `EmptyState`;
+- настройки — `SettingsGroup`, `SettingsItem`, `SettingsSwitchItem`;
+- удаление с вопросом — `confirmDestructive`; редактор — `UnsavedGuard`;
+- вид полей ввода — из темы; одно действие — один значок и одно слово везде.
+
+Следит `test/unit/ui_consistency_test.dart`: нарушение останавливает проверки.
+Нужного элемента нет — сделать общий, а не для одного экрана. Подробно —
+docs/design/PLATFORM_GUIDELINES.md.
+
 ## Сборка и выпуск
 
 - Версию (pubspec.yaml) не менять без просьбы владельца.

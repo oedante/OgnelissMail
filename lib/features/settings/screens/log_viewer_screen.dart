@@ -43,6 +43,13 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
   String _logs = '';
   bool _loading = true;
   bool _busy = false; // собирается пакет диагностики
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   bool get _desktop => !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
 
@@ -55,7 +62,12 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
   Future<void> _load() async {
     setState(() => _loading = true);
     final logs = await AppLogger.readRecentLogs(maxLines: 800);
-    if (mounted) setState(() { _logs = logs; _loading = false; });
+    if (!mounted) return;
+    setState(() { _logs = logs; _loading = false; });
+    // Свежие записи — внизу: открываем сразу на них.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+    });
   }
 
   Future<T?> _withBusy<T>(Future<T> Function() job) async {
@@ -205,7 +217,7 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
               if (!_desktop) AppMenuEntry(value: 'share', icon: AppIcons.share, label: l10n.tr('shareFile')),
               if (_desktop) AppMenuEntry(value: 'folder', icon: AppIcons.folder_open, label: l10n.tr('logOpenFolder')),
               const AppMenuEntry.divider(),
-              AppMenuEntry(value: 'clear', icon: AppIcons.delete, label: l10n.tr('clear'), destructive: true),
+              AppMenuEntry(value: 'clear', icon: AppIcons.delete_sweep, label: l10n.tr('clear'), destructive: true),
             ],
           ),
         ],
@@ -231,10 +243,11 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
                 const Divider(height: 1),
                 Expanded(
                   child: SingleChildScrollView(
+                    controller: _scroll,
                     padding: const EdgeInsets.all(Space.m),
                     child: SelectableText(
                       _logs.isEmpty ? (l10n.tr('logsEmpty')) : _logs,
-                      style: const TextStyle(fontFamily: 'monospace', fontSize: 11, height: 1.4),
+                      style: const TextStyle(fontFamily: 'monospace', fontSize: 12, height: 1.4),
                     ),
                   ),
                 ),

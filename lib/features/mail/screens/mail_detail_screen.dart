@@ -2903,7 +2903,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       ],
       [
         _Cmd(AppIcons.delete, l10n.delete, () => unawaited(_deleteFromBar(email, l10n))),
-        if (!draft) _Cmd(AppIcons.archive, l10n.tr('archive'), () => unawaited(_archiveEmail(email, l10n))),
+        if (!draft) _Cmd(AppIcons.archive, l10n.tr('archiveLbl'), () => unawaited(_archiveEmail(email, l10n))),
         if (!draft) _Cmd(AppIcons.drive_file_move, l10n.tr('moveTo'), () => unawaited(_moveEmail(email, l10n))),
       ],
       [
@@ -3505,7 +3505,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           MailMoreAction.asEml =>
             _peekAction(AppIcons.attach_email, l10n.tr('asEml'), () => unawaited(_forwardAsEml(email))),
           MailMoreAction.archive =>
-            _peekAction(AppIcons.archive, l10n.tr('archive'), () => _archiveEmail(email, l10n)),
+            _peekAction(AppIcons.archive, l10n.tr('archiveLbl'), () => _archiveEmail(email, l10n)),
           // «Переместить» (1.15.0, замечание владельца 07.11.2026: в письме
           // на телефоне его не было — только на панели команд компьютера).
           MailMoreAction.move => email.isDraft || email.folderId == 'drafts'

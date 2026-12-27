@@ -32,6 +32,7 @@ import 'assignment_widgets.dart';
 import 'gantt_chart.dart';
 import 'project_editor.dart';
 import '../../widgets/ui/confirm_dialog.dart';
+import '../../widgets/ui/app_menu_button.dart';
 
 /// С этой ширины — две панели (этапы и план рядом).
 const projectTwoPaneMin = 1000.0;
@@ -315,7 +316,7 @@ class ProjectScreen extends ConsumerWidget {
       title: Text(l10n.tr('projTitle')),
       actions: [
         if (project.outgoing)
-          PopupMenuButton<String>(
+          AppMenuButton<String>(
             key: const ValueKey('proj_menu'),
             tooltip: l10n.tr('more'),
             onSelected: (v) {
@@ -325,10 +326,10 @@ class ProjectScreen extends ConsumerWidget {
               if (v == 'cancel') unawaited(_askCancel(context, ref, stages));
             },
             itemBuilder: (_) => [
-              if (project.active) PopupMenuItem(value: 'edit', child: Text(l10n.tr('projEdit'))),
-              if (project.active) PopupMenuItem(value: 'rights', child: Text(l10n.tr('assignRights'))),
-              PopupMenuItem(value: 'template', child: Text(l10n.tr('projSaveTemplate'))),
-              if (project.active) PopupMenuItem(value: 'cancel', child: Text(l10n.tr('projCancel'))),
+              if (project.active) AppMenuEntry(value: 'edit', icon: AppIcons.edit, label: l10n.tr('projEdit')),
+              if (project.active) AppMenuEntry(value: 'rights', icon: AppIcons.groups, label: l10n.tr('assignRights')),
+              AppMenuEntry(value: 'template', icon: AppIcons.article, label: l10n.tr('projSaveTemplate')),
+              if (project.active) AppMenuEntry(value: 'cancel', icon: AppIcons.cancel, label: l10n.tr('projCancel'), destructive: true),
             ],
           ),
       ],

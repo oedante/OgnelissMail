@@ -11,6 +11,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/tokens.dart';
 import 'quick_long_press.dart' show secondaryAsHold;
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/ogneliss_look.dart';
 
 class TileItem {
   /// Ключ (для настроек и тестов).
@@ -70,6 +72,10 @@ class TileGrid extends StatelessWidget {
         var cols = ((w + gap) / (minCell + gap)).floor();
         if (cols < 4) cols = 4;
         final cell = (w - gap * (cols - 1)) / cols;
+        // Крупный шрифт — плитка выше: подпись с числом обрезалась снизу.
+        // Высота одна на всю сетку, чтобы ряды не рвались.
+        final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
+        final h = height + (scale > 1 ? 14 * (scale - 1) : 0);
         return Wrap(
           spacing: gap,
           runSpacing: gap,
@@ -78,7 +84,7 @@ class TileGrid extends StatelessWidget {
               SizedBox(
                 key: ValueKey('tile_${t.id}'),
                 width: t.iconOnly ? cell : cell * 2 + gap,
-                height: height,
+                height: h,
                 child: _Tile(item: t),
               ),
           ],
@@ -97,7 +103,11 @@ class _Tile extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final t = item;
-    final fg = t.selected ? scheme.primary : scheme.onSurface.withValues(alpha: t.muted ? 0.5 : 0.85);
+    final fg = t.selected
+        ? scheme.primary
+        : t.muted
+            ? AppColors.mutedOn(theme)
+            : scheme.onSurface.withValues(alpha: 0.85);
     final bg = t.selected ? scheme.secondaryContainer : scheme.surfaceContainerHigh;
     final n = t.count ?? 0;
     final badge = n <= 0
@@ -112,7 +122,8 @@ class _Tile extends StatelessWidget {
             child: Text(
               n > 999 ? '999+' : '$n',
               textAlign: TextAlign.center,
-              style: theme.textTheme.labelSmall?.copyWith(color: scheme.onPrimary, fontWeight: FontWeight.w600),
+              style: theme.textTheme.labelSmall?.copyWith(
+                  color: t.countColor == null ? scheme.onPrimary : Colors.white, fontWeight: FontWeight.w600),
             ),
           );
     // Как плитки «Пуска» Windows 10: у широкой — значок слева вверху, число
@@ -154,7 +165,11 @@ class _Tile extends StatelessWidget {
           };
     final tile = Material(
       color: bg,
-      borderRadius: BorderRadius.circular(8),
+      // Высокий контраст: фон плитки не виден — рамка.
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: OgnelissLook.of(context).outlined ? BorderSide(color: scheme.outline) : BorderSide.none,
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: t.onTap,
@@ -175,6 +190,9 @@ class _Tile extends StatelessWidget {
       selected: t.selected,
       label: n > 0 ? '${t.label}, $n' : t.label,
       excludeSemantics: true,
+      // Без действия плитки не находили управление переключателем и голосом.
+      onTap: t.onTap,
+      onLongPress: hold,
       child: t.iconOnly ? Tooltip(message: t.label, child: tile) : tile,
     );
   }

@@ -33,6 +33,7 @@ import '../../../widgets/ui/wheel_pickers.dart';
 import '../providers/mail_providers.dart' show accountsProvider;
 import 'later_sheet.dart' show laterWhenLabel;
 import '../../../core/theme/ogneliss_look.dart';
+import 'feed_strips.dart';
 
 class ScheduledSend {
   final int queueId;
@@ -146,38 +147,13 @@ class ScheduledSendStrip extends ConsumerWidget {
     final list = ref.watch(scheduledSendsProvider).value ?? const <ScheduledSend>[];
     if (list.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final next = list.first;
-    return Padding(
-      padding: const EdgeInsets.only(left: Space.l, top: Space.s, right: Space.l),
-      child: Material(
-        color: scheme.primary.withValues(alpha: 0.08),
-        borderRadius: Radii.chipAll,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => showScheduledSends(context),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.s),
-            child: Row(children: [
-              Icon(AppIcons.schedule_send, size: Sizes.iconInline, color: scheme.primary),
-              const SizedBox(width: Space.s),
-              Expanded(
-                child: Text(
-                  l10n
-                      .tr('schedStrip')
-                      .replaceAll('{n}', '${list.length}')
-                      .replaceAll('{when}', laterWhenLabel(next.at, l10n)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(color: scheme.primary),
-                ),
-              ),
-              Icon(AppIcons.chevron_right, size: Sizes.iconInline, color: scheme.primary),
-            ]),
-          ),
-        ),
-      ),
+    return FeedStrip(
+      icon: AppIcons.schedule_send,
+      text: l10n
+          .tr('schedStrip')
+          .replaceAll('{n}', '${list.length}')
+          .replaceAll('{when}', laterWhenLabel(list.first.at, l10n)),
+      onTap: () => showScheduledSends(context),
     );
   }
 }

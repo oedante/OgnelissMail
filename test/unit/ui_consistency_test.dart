@@ -1,0 +1,78 @@
+// Единый вид приложения (правило владельца 26.12.2026: «UI и правила
+// интерфейса должны быть едиными для всего приложения. Иначе это будет
+// выглядеть как куски из разных приложений»).
+//
+// Проверяется исходный код: экран, который заведёт своё поле, меню, шторку,
+// окно выбора времени или пустой экран вместо общих, не пройдёт сборку.
+// Что чем заменить — в тексте ошибки и в docs/design/PLATFORM_GUIDELINES.md.
+
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// Файлы lib/ с путями от корня, без комментариев и строк импорта.
+final Map<String, String> _code = {
+  for (final f in Directory('lib').listSync(recursive: true).whereType<File>())
+    if (f.path.endsWith('.dart') && !f.path.endsWith('.g.dart'))
+      f.path.replaceAll(r'\', '/'): [
+        for (final l in f.readAsLinesSync())
+          if (!l.trimLeft().startsWith('//') && !l.startsWith('import ')) l,
+      ].join('\n'),
+};
+
+List<String> _where(Pattern p, {Set<String> except = const {}}) => [
+      for (final e in _code.entries)
+        if (!except.contains(e.key))
+          for (final m in p.allMatches(e.value))
+            '${e.key}: ${m.group(0)!.replaceAll(RegExp(r'\s+'), ' ')}',
+    ];
+
+void main() {
+  void only(String name, Pattern p, String instead, {Set<String> except = const {}}) =>
+      test(name, () => expect(_where(p, except: except), isEmpty, reason: 'Вместо этого — $instead'));
+
+  only('шторки — общие', RegExp(r'\bshow(Modal|Cupertino\w*)?BottomSheet\b|\bshowCupertinoModalPopup\b'), 'showAppSheet',
+      except: {'lib/widgets/common/app_sheet.dart'});
+
+  only('дата и время — барабанами',
+      RegExp(r'\bshow(Date|Time|DateRange)Picker\s*\(|\bCupertino(Date|Timer)Picker\b'),
+      'showWheelDatePicker / showWheelTimePicker / showWheelDateTimePicker / showWheelRangePicker');
+
+  only('меню — общие', RegExp(r'\bPopupMenuButton\b|\bPopupMenuItem\b|\bDropdownButton\w*\b|\bshowMenu\s*[<(]'),
+      'AppMenuButton с AppMenuEntry, AppSelectField, showChoiceSheet или showAnchoredMenu',
+      except: {'lib/widgets/ui/app_menu_button.dart'});
+
+  only('поля ввода — рамка из темы', RegExp(r'\bborder:\s*(const\s+)?OutlineInputBorder\(\s*\)'),
+      'InputDecoration без border: вид полей задаёт app_theme.dart');
+
+  only('кнопки — FilledButton, OutlinedButton, TextButton', RegExp(r'\bElevatedButton\b(?!Theme)'), 'FilledButton',
+      except: {'lib/core/theme/app_theme.dart'});
+
+  // Под сеткой месяца — строка в списке дня, а не пустой экран.
+  only('пустой экран — общий', RegExp(r"Center\(\s*child:\s*Text\(\s*l10n\.tr\('(no|empty)(?!EventsThisDay)\w*"), 'EmptyState');
+
+  only('сообщения — не всплывающие', RegExp(r'\bSnackBar\('), 'showInlineError, showInlineNotice, quietNotice (docs/guides/ERRORS.md)',
+      except: {'lib/widgets/common/quiet_scaffold_messenger.dart'});
+
+  test('одно действие — один значок', () {
+    const icons = {
+      'moveToJunk': {'report'},
+      'createTask': {'check_box'},
+      'createEvent': {'event'},
+      'controlSet': {'task_alt'},
+      'markAllRead': {'done_all'},
+      'archiveLbl': {'archive'},
+    };
+    final bad = <String>[];
+    for (final e in _code.entries) {
+      for (final i in icons.entries) {
+        final p = RegExp(r'icon:\s*(?:const Icon\()?AppIcons\.(\w+)[^\n]{0,24}?,\s*'
+            r"(?:label|title|tooltip):\s*(?:Text\()?l10n\.tr\('" '${i.key}' r"'\)");
+        for (final m in p.allMatches(e.value)) {
+          if (!i.value.contains(m.group(1))) bad.add('${e.key}: ${i.key} — ${m.group(1)}, нужен ${i.value.first}');
+        }
+      }
+    }
+    expect(bad, isEmpty);
+  });
+}

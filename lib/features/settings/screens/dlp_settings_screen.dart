@@ -21,6 +21,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
+import '../widgets/domain_dialog.dart';
+import '../../../widgets/ui/confirm_dialog.dart' show confirmDestructive;
 
 /// Провайдер настроек DLP. Раньше настройки жили только в памяти (терялись
 /// при перезапуске) и ни на что не влияли: проверка перед отправкой брала
@@ -234,40 +236,40 @@ class DlpSettingsScreen extends ConsumerWidget {
           SettingsSectionTitle(l10n.tr('dlpPoliciesHeader')),
           SettingsGroup(children: [
 
-          SwitchListTile(
-            title: Text(l10n.tr('dlpPersonalData')),
-            subtitle: Text(
-                l10n.tr('dlpPersonalDataDesc')),
+          SettingsSwitchItem(
+            icon: AppIcons.badge,
+            title: l10n.tr('dlpPersonalData'),
+            subtitle: l10n.tr('dlpPersonalDataDesc'),
             value: dlp.blockPersonalData,
             onChanged: dlp.isEnabled
                 ? (v) => notifier.setBlockPersonalData(v)
                 : null,
           ),
 
-          SwitchListTile(
-            title: Text(l10n.tr('dlpBankDetails')),
-            subtitle: Text(
-                l10n.tr('dlpBankDetailsDesc')),
+          SettingsSwitchItem(
+            icon: AppIcons.account_balance,
+            title: l10n.tr('dlpBankDetails'),
+            subtitle: l10n.tr('dlpBankDetailsDesc'),
             value: dlp.blockBankData,
             onChanged: dlp.isEnabled
                 ? (v) => notifier.setBlockBankData(v)
                 : null,
           ),
 
-          SwitchListTile(
-            title: Text(l10n.tr('dlpClassified')),
-            subtitle: Text(
-                l10n.tr('dlpClassifiedDesc')),
+          SettingsSwitchItem(
+            icon: AppIcons.lock,
+            title: l10n.tr('dlpClassified'),
+            subtitle: l10n.tr('dlpClassifiedDesc'),
             value: dlp.blockClassified,
             onChanged: dlp.isEnabled
                 ? (v) => notifier.setBlockClassified(v)
                 : null,
           ),
 
-          SwitchListTile(
-            title: Text(l10n.tr('dlpMassSend')),
-            subtitle: Text(
-                '${l10n.tr('dlpMassSendWarnOver')} ${dlp.massSendThreshold} ${l10n.tr('recipients')}'),
+          SettingsSwitchItem(
+            icon: AppIcons.groups,
+            title: l10n.tr('dlpMassSend'),
+            subtitle: '${l10n.tr('dlpMassSendWarnOver')} ${dlp.massSendThreshold} ${l10n.tr('recipients')}',
             value: dlp.warnMassSend,
             onChanged: dlp.isEnabled
                 ? (v) => notifier.setWarnMassSend(v)
@@ -304,8 +306,7 @@ class DlpSettingsScreen extends ConsumerWidget {
                 title: Text(domain),
                 trailing: IconButton(
                   tooltip: l10n.tr('delete'),
-                  icon: const Icon(AppIcons.remove_circle,
-                      size: 20, color: AppColors.errorRed),
+                  icon: const Icon(AppIcons.delete),
                   onPressed: () => notifier.removeInternalDomain(domain),
                 ),
                 dense: true,
@@ -314,6 +315,7 @@ class DlpSettingsScreen extends ConsumerWidget {
           SettingsItem(
             icon: AppIcons.add,
             title: l10n.tr('addDomain'),
+            trailing: const SizedBox.shrink(),
             onTap: () => _addDomain(context, notifier),
           ),
           ]),
@@ -344,9 +346,14 @@ class DlpSettingsScreen extends ConsumerWidget {
                   dense: true,
                 )),
             SettingsItem(
-              icon: AppIcons.clear_all,
+              icon: AppIcons.delete_sweep,
               title: l10n.tr('trackerClearLog'),
-              onTap: notifier.clearLog,
+              color: theme.colorScheme.error,
+              onTap: () async {
+                final ok = await confirmDestructive(context,
+                    title: '${l10n.tr('trackerClearLog')}?', action: l10n.tr('clear'));
+                if (ok) notifier.clearLog();
+              },
             ),
           ],
           ]),
@@ -355,37 +362,8 @@ class DlpSettingsScreen extends ConsumerWidget {
     );
   }
 
-  void _addDomain(BuildContext context, DlpSettingsNotifier notifier) {
-    final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('addDomain')),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            hintText: 'example.com',
-          ),
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.tr('cancel')),
-          ),
-          FilledButton(
-            onPressed: () {
-              final domain = controller.text.trim().toLowerCase();
-              if (domain.isNotEmpty && domain.contains('.')) {
-                notifier.addInternalDomain(domain);
-                Navigator.of(ctx).pop();
-              }
-            },
-            child: Text(l10n.tr('add')),
-          ),
-        ],
-      ),
-    );
+  Future<void> _addDomain(BuildContext context, DlpSettingsNotifier notifier) async {
+    final d = await askDomain(context, title: AppLocalizations.of(context).tr('addDomain'));
+    if (d != null) notifier.addInternalDomain(d);
   }
 }

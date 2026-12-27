@@ -379,14 +379,14 @@ class _TriageScreenState extends ConsumerState<TriageScreen> {
         SwipeAction.delete => AppIcons.delete,
         SwipeAction.markRead => AppIcons.mark_email_read,
         SwipeAction.snooze => AppIcons.watch_later,
-        SwipeAction.control => AppIcons.bookmark,
+        SwipeAction.control => AppIcons.task_alt,
         SwipeAction.flag => AppIcons.flag,
         SwipeAction.reply => AppIcons.reply,
         _ => AppIcons.skip_next,
       };
 
   static String _swipeLabel(SwipeAction a, AppLocalizations l10n) => switch (a) {
-        SwipeAction.archive => l10n.tr('archive'),
+        SwipeAction.archive => l10n.tr('archiveLbl'),
         SwipeAction.delete => l10n.delete,
         SwipeAction.markRead => l10n.tr('triageRead'),
         SwipeAction.snooze => l10n.tr('later'),
@@ -434,13 +434,13 @@ class _TriageScreenState extends ConsumerState<TriageScreen> {
       padding: const EdgeInsets.fromLTRB(Space.s, 0, Space.s, Space.s),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
-          b(_Act.archive, AppIcons.archive, l10n.tr('archive')),
+          b(_Act.archive, AppIcons.archive, l10n.tr('archiveLbl')),
           b(_Act.delete, AppIcons.delete, l10n.delete, color: AppColors.errorText(context)),
           b(_Act.read, AppIcons.mark_email_read, l10n.tr('triageRead')),
         ]),
         Row(children: [
           b(_Act.later, AppIcons.watch_later, l10n.tr('later')),
-          b(_Act.control, AppIcons.bookmark, l10n.tr('triageControl')),
+          b(_Act.control, AppIcons.task_alt, l10n.tr('triageControl')),
           b(_Act.skip, AppIcons.skip_next, l10n.tr('triageSkip')),
         ]),
       ]),

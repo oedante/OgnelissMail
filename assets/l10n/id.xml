@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo memberi akses kalender dan kontak dengan kata sandi aplikasi: pengaturan akun Yahoo → Keamanan → Kata sandi aplikasi.</string>
     <string name="davAppPwHintYandex">Tidak perlu kata sandi saat masuk dengan Yandex ID. Untuk kotak surat yang ditambahkan dengan kata sandi, buat kata sandi aplikasi Kalender dan Kontak di id.yandex.ru → Keamanan.</string>
     <string name="davAppPwSaved">Tersimpan. Kalender akan diperbarui pada sinkronisasi berikutnya.</string>
-    <string name="allAccounts">Pusat akun</string>
+    <string name="allAccounts">Semua kotak surat</string>
     <string name="allDay">Sepanjang hari</string>
     <string name="appearance">Tampilan</string>
     <string name="archive">Arsip</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Batasi ukuran email</string>
     <string name="threadingDesc">Kelompokkan email dengan subjek yang sama menjadi percakapan</string>
     <string name="noAccounts">Tidak ada akun</string>
-    <string name="accountsHint">Akun utama dipakai untuk mengirim secara default. Anda dapat memilih akun mana pun saat menulis (“kirim sebagai”).</string>
+    <string name="accountsHint">Email baru dikirim dari kotak surat yang dibuka; di “Semua kotak surat” dan di grup — dari kotak surat utama. Di dalam email Anda dapat memilih kotak surat mana pun.</string>
     <string name="primaryChip">utama</string>
     <string name="unreadShort">belum dibaca</string>
     <string name="resyncStarted">Sinkronisasi ulang dimulai</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Domain tepercaya</string>
     <string name="trustedDomainsDesc">CA perusahaan/tanda tangan sendiri diterima untuk domain ini</string>
     <string name="pinningRules">Sertifikat berdasarkan sidik jari</string>
-    <string name="pinningRulesDesc">Untuk server ini, sertifikat dengan sidik jari SHA-256 yang ditentukan diterima meski tidak dipercaya sistem (tanda tangan sendiri atau diterbitkan CA internal).</string>
+    <string name="pinningRulesDesc">Aplikasi terhubung ke server ini dan subdomainnya hanya jika sidik jari sertifikat cocok. Jika tidak, tidak ada koneksi.</string>
     <string name="pinNoRules">Belum ada. Sertifikat yang Anda terima berdasarkan sidik jari saat masuk juga akan muncul di sini.</string>
     <string name="fingerprintsCount">sidik jari</string>
     <string name="deleteRule">Hapus aturan</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Perintah yang tersedia:\n\n• “Tulis [nama]” — email baru\n• “Balas” — balas email yang sedang dibuka\n• “Hapus” — hapus email\n• “Cari [teks]” — pencarian\n• “Baca” — bacakan email\n• “Arsip” — pindahkan ke arsip\n• “Buat rapat” — acara baru\n• “Tugas” — daftar tugas\n• “Pengaturan” — buka pengaturan</string>
     <string name="close">Tutup</string>
     <string name="gesturesTitle">Gestur kontrol</string>
-    <string name="gesturesBody">Di daftar email:\n• Geser ke kanan atau kiri — tindakan dari Pengaturan → Daftar email → Geser. Anda dapat menetapkan dua tindakan per sisi.\n• Tekan lama — pilih email.\n• Cubit ke dalam — hanya yang belum dibaca; cubit ke luar — hapus filter.\n• Tarik ke bawah — periksa email.\n• Kembali dari folder atau filter — ke Kotak masuk.\n\nDi percakapan:\n• Geser ke kiri atau kanan — email berikutnya atau sebelumnya dalam percakapan.</string>
+    <string name="gesturesBody">Di daftar email:\n• Geser ke kanan atau kiri — tindakan dari Pengaturan → Daftar email → Geser. Anda dapat menetapkan dua tindakan per sisi.\n• Tahan email — kartu dengan tombol; lingkaran di kiri — pilih.\n• Cubit ke dalam — hanya yang belum dibaca; cubit ke luar — hapus filter.\n• Tarik ke bawah — periksa email.\n• Kembali dari folder atau filter — ke Kotak masuk.\n\nDi percakapan:\n• Geser ke kiri atau kanan — email berikutnya atau sebelumnya dalam percakapan.</string>
     <string name="newRule">Aturan baru</string>
     <string name="noRules">Tidak ada aturan</string>
     <string name="noRulesHint">Buat aturan untuk memproses\nemail masuk secara otomatis</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">“{name}” adalah program atau skrip. Lampiran seperti ini sering membawa malware, jadi aplikasi tidak menjalankannya. Jika Anda memang mengharapkan file ini, simpan dan pindai dengan antivirus, atau hubungi administrator Anda.</string>
     <string name="attWarnTitle">Buka file?</string>
     <string name="attWarnBody">“{name}” mungkin berisi makro atau konten aktif. Buka hanya jika Anda memercayai pengirim dan memang mengharapkan file ini.</string>
-    <string name="archiveFolderNotFound">Folder arsip tidak ditemukan. Pilih satu di Pengaturan → kotak surat → Pengaturan lanjutan → Folder arsip.</string>
+    <string name="archiveFolderNotFound">Folder arsip tidak ditemukan. Pilih satu di Pengaturan → kotak surat → Penerimaan → Folder arsip.</string>
     <string name="trashFolderNotFound">Folder \"Item yang dihapus\" tidak ditemukan</string>
     <string name="deleteForeverTitle">Hapus permanen?</string>
     <string name="deleteForeverBody">Email ini sudah ada di Item yang dihapus. Email akan dihapus dari server dan tidak dapat dipulihkan.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">Menyiapkan PDF…</string>
     <string name="pdfExportFailed">Gagal membuat PDF</string>
     <string name="account">Akun</string>
-    <string name="junkFolderNotFound">Folder spam tidak ditemukan. Pilih satu di Pengaturan → kotak surat → Folder spam.</string>
+    <string name="junkFolderNotFound">Folder spam tidak ditemukan. Pilih satu di Pengaturan → kotak surat → Penerimaan → Folder spam.</string>
     <string name="movedToJunk">Dipindahkan ke Spam</string>
     <string name="movedToJunkLearned">Dipindahkan ke spam. Email berikutnya dari {sender} juga akan ke sana</string>
     <string name="spamLearn">Ingat pengirim spam</string>
@@ -2268,7 +2268,7 @@
     <string name="oofStatusOn">Balasan otomatis aktif</string>
     <string name="oofStatusOff">Balasan otomatis nonaktif</string>
     <string name="oofStatusScheduled">Terjadwal: {from} — {to}</string>
-    <string name="oofLoadFailed">Server tidak merespons — pengaturan tidak dimuat. Periksa koneksi dan buka layar ini lagi.</string>
+    <string name="oofLoadFailed">Server tidak merespons. Tidak diketahui apakah balasan otomatis aktif, jadi belum bisa diubah di sini.</string>
     <string name="oofServerNote">Disimpan di server Exchange: berfungsi meskipun perangkat mati, dan tampil di Outlook.</string>
     <string name="oofDeviceNote">Akun ini tidak memiliki balasan otomatis di sisi server melalui IMAP: perangkat yang membalas, dan hanya saat aplikasi menerima email. Lebih andal jika diaktifkan di pengaturan email pada situs web.</string>
     <string name="oofOpenWeb">Buka pengaturan email di situs web</string>
@@ -2479,7 +2479,7 @@
     <string name="backupFromLogin">Pulihkan dari cadangan</string>
     <string name="helpWhat">Pelajari lebih lanjut</string>
     <string name="notifySectionMail">Email baru</string>
-    <string name="notifyNewMailHint">Notifikasi muncul saat aplikasi menerima email: seketika (mode Instan) atau saat pemeriksaan terjadwal. Cara email diperiksa diatur per akun: Pengaturan → akun → Periksa email.\n\nTidak ada notifikasi untuk: Terkirim, Draf, dan Spam, email Anda sendiri, email yang lebih lama dari dua hari, serta email yang ditandai senyap oleh aturan.</string>
+    <string name="notifyNewMailHint">Notifikasi muncul saat aplikasi menerima email: seketika (mode Instan) atau saat pemeriksaan terjadwal. Cara email diperiksa diatur per akun: Pengaturan → akun → Penerimaan → Periksa email.\n\nTidak ada notifikasi untuk: Terkirim, Draf, dan Spam, email Anda sendiri, email yang lebih lama dari dua hari, serta email yang ditandai senyap oleh aturan.</string>
     <string name="focusModeHint">Di luar waktu yang dipilih, tidak ada notifikasi email. Di sekitar setiap waktu (±15 menit) akan datang satu ringkasan: berapa email yang masuk saat tidak ada notifikasi dan dari siapa.\n\nEmail dari VIP, dengan kata VIP di subjek, dan dari aturan “Selalu beri tahu” memberi notifikasi seketika.\n\nEmail tetap masuk seperti biasa — hanya notifikasi yang berubah. Selama jam tenang, ringkasan menunggu hingga jam tenang berakhir.</string>
     <string name="notifySectionImportant">Email penting</string>
     <string name="sectionNotifyBg">Notifikasi dan latar belakang</string>
@@ -2525,9 +2525,9 @@
     <string name="scheduleOffHours">Waktu lainnya</string>
     <string name="scheduleAccounts">Akun dengan jadwal</string>
     <string name="scheduleNoAccounts">Belum ada: pilih Sesuai jadwal di Periksa email pada akun</string>
-    <string name="scheduleHelp">Pengiriman instan (push) menjaga koneksi ke server dan membangunkan perangkat setiap beberapa menit. Di malam hari dan akhir pekan ini memboroskan baterai.\n\nDengan Sesuai jadwal, email masuk seketika pada jam dan hari kerja, dan di waktu lainnya aplikasi memeriksa setiap 15, 30, atau 60 menit.\n\nJadwal ini berlaku untuk semua akun yang diatur ke Sesuai jadwal (Pengaturan → akun → Periksa email). Mode lain — Instan, Setiap 15 menit, dan seterusnya — berfungsi seperti sebelumnya.</string>
+    <string name="scheduleHelp">Pengiriman instan (push) menjaga koneksi ke server dan membangunkan perangkat setiap beberapa menit. Di malam hari dan akhir pekan ini memboroskan baterai.\n\nDengan Sesuai jadwal, email masuk seketika pada jam dan hari kerja, dan di waktu lainnya aplikasi memeriksa setiap 15, 30, atau 60 menit.\n\nJadwal ini berlaku untuk semua akun yang diatur ke Sesuai jadwal (Pengaturan → akun → Penerimaan → Periksa email). Mode lain — Instan, Setiap 15 menit, dan seterusnya — berfungsi seperti sebelumnya.</string>
     <string name="expScheduleDesc">Instan pada jam kerja, pada waktu lain sesuai interval</string>
-    <string name="expScheduleHint">Mode Periksa email akun “Sesuai jadwal”. Pada jam dan hari kerja (secara default 07.00–19.00, Senin–Jumat) email masuk seketika; selain itu diperiksa setiap 15, 30, atau 60 menit. Diaktifkan per akun: Pengaturan → akun → Periksa email.</string>
+    <string name="expScheduleHint">Mode Periksa email akun “Sesuai jadwal”. Pada jam dan hari kerja (secara default 07.00–19.00, Senin–Jumat) email masuk seketika; selain itu diperiksa setiap 15, 30, atau 60 menit. Diaktifkan per akun: Pengaturan → akun → Penerimaan → Periksa email.</string>
     <string name="ruleAlwaysNoMove">“Selalu beri notifikasi” dan “Pindahkan ke folder” tidak dapat digunakan bersamaan: setelah dipindahkan, notifikasi tidak dapat membuka email. Pilih salah satu.</string>
     <string name="focusDigestTitle">Email selama waktu fokus</string>
     <string name="bgHintStrip">Perangkat dapat menghentikan aplikasi di latar belakang — notifikasi akan terlambat</string>
@@ -2608,8 +2608,8 @@
     <string name="myDayDeferredCancelQ">Batalkan pengiriman terjadwal?</string>
     <string name="srvRulesTitle">Aturan server</string>
     <string name="srvRulesSection">Aturan Exchange</string>
-    <string name="srvRulesIntro">Aturan dari Outlook dan OWA: aktifkan atau nonaktifkan</string>
-    <string name="srvRulesMore">Aturan ini dijalankan oleh Exchange sendiri — bahkan saat perangkat mati. Buat dan edit aturan di Outlook atau OWA; di sini Anda dapat mengaktifkan atau menonaktifkannya.\n\nAturan yang hanya dijalankan Outlook di komputer (misalnya memutar suara atau menjalankan program) tidak ditampilkan oleh server. Jika ada aturan seperti itu, server mungkin menolak perubahan dari sini — ubah aturannya di Outlook.</string>
+    <string name="srvRulesIntro">Server menjalankan aturan ini, bahkan saat perangkat mati</string>
+    <string name="srvRulesMore">Exchange sendiri menjalankan aturan ini, bahkan saat perangkat mati. Di sini Anda dapat membuat, mengaktifkan, menonaktifkan, dan menghapusnya. Ubah syaratnya di Outlook atau OWA.\n\nAturan yang hanya dijalankan Outlook di komputer (misalnya memutar suara atau menjalankan program) tidak ditampilkan oleh server. Jika ada aturan seperti itu, server mungkin menolak perubahan dari sini — ubah aturannya di Outlook.</string>
     <string name="srvRulesEmpty">Tidak ada aturan di server</string>
     <string name="srvRulesOutlookBlob">Server menolak mengubah aturan: kotak surat memiliki aturan yang hanya dijalankan oleh Outlook di komputer. Untuk mempertahankannya, ubah aturan di Outlook atau OWA.</string>
     <string name="srvRulesBlobHint">Kotak surat memiliki aturan Outlook khusus komputer — server mungkin menolak perubahan dari sini.</string>
@@ -3228,7 +3228,7 @@
     <string name="faq_mail_3_q">Bagaimana cara mengembalikan email yang dihapus?</string>
     <string name="faq_mail_3_a">Segera setelah menghapus, bilah “Email dihapus · Urungkan” dengan hitung mundur 7 detik muncul di bagian bawah daftar, di atas panel bawah — ketuk Urungkan. Arsipkan dan Pindahkan ke spam dapat diurungkan dengan cara yang sama. Nanti Anda dapat menemukan email di Item yang dihapus dan memindahkannya kembali; untuk kotak surat Exchange, ada juga Pulihkan item yang dihapus di Pengaturan.</string>
     <string name="faq_mail_4_q">Ke mana Arsipkan dan Pindahkan ke spam memindahkan email?</string>
-    <string name="faq_mail_4_a">Arsipkan memindahkan email dari Kotak masuk ke folder arsip tanpa menghapus apa pun, seperti tombol Arsipkan di Outlook. Pindahkan ke spam menaruhnya di folder spam: emailnya tidak ditampilkan di Semua email dan tidak memunculkan notifikasi, dan Bukan spam mengembalikan email ke Kotak masuk. Exchange tidak menandai folder ini secara khusus, jadi aplikasi mengenalinya dari nama dalam banyak bahasa (Archive, Arsip, Junk Email, Email sampah…). Jika aplikasi memilih folder yang salah atau tidak memilih sama sekali, pilih sendiri: Pengaturan → kotak surat → Pengaturan lanjutan → Folder arsip dan Folder spam.</string>
+    <string name="faq_mail_4_a">Arsipkan memindahkan email dari Kotak masuk ke folder arsip tanpa menghapus apa pun, seperti tombol Arsipkan di Outlook. Pindahkan ke spam menaruhnya di folder spam: emailnya tidak ditampilkan di Semua email dan tidak memunculkan notifikasi, dan Bukan spam mengembalikan email ke Kotak masuk. Exchange tidak menandai folder ini secara khusus, jadi aplikasi mengenalinya dari nama dalam banyak bahasa (Archive, Arsip, Junk Email, Email sampah…). Jika aplikasi memilih folder yang salah atau tidak memilih sama sekali, pilih sendiri: Pengaturan → kotak surat → Penerimaan → Folder arsip dan Folder spam.</string>
     <string name="faq_mail_5_q">Apa fungsi menekan lama pada email?</string>
     <string name="faq_mail_5_a">Kartu email terbuka dengan tombol: balas, teruskan, dibaca, pantau. Lainnya menampilkan semua tindakan dalam grup. Anda bisa menahan jari, menggesernya ke sebuah tombol, lalu melepaskannya. Menekan lama foto pengirim memilih beberapa email.</string>
     <string name="faq_mail_6_q">Bagaimana cara menyematkan email di atas?</string>
@@ -3294,7 +3294,7 @@
     <string name="faq_notify_1_q">Mengapa notifikasi terlambat di iPhone?</string>
     <string name="faq_notify_1_a">Saat aplikasi terbuka, email masuk seketika. Saat berada di latar belakang, iOS menentukan sendiri kapan membangunkannya: lebih sering jika Anda memakai aplikasi setiap hari, lebih jarang dalam Mode Daya Rendah atau saat baterai hampir habis. Agar aplikasi lebih sering bangun, server pengembang mengirim sinyal kosong “periksa email” melalui Apple setiap 15 menit (kecuali semua kotak surat diatur ke Hanya manual), dan aplikasi memeriksa kotak surat Anda sendiri, dari perangkat ini; hanya token notifikasi yang dikirim ke server. Jangan menutup aplikasi dengan menggesernya di pengalih aplikasi: setelah itu iOS tidak membangunkannya, baik sendiri maupun lewat sinyal, sampai Anda membuka aplikasi lagi. Pastikan Penyegaran App di Latar Belakang aktif untuk Ogneliss Mail di Pengaturan iOS.</string>
     <string name="faq_notify_2_q">Bagaimana cara mematikan notifikasi untuk satu folder?</string>
-    <string name="faq_notify_2_a">Pengaturan → akun → Sinkronisasi folder: lonceng di samping sakelar folder mengaktifkan atau menonaktifkan notifikasi email barunya (beserta subfolder), dan folder tetap disinkronkan. Menu ⋮ berisi Notifikasi: semua folder dan Notifikasi: tanpa folder. Tidak pernah ada notifikasi untuk Terkirim, Draf, Item yang dihapus, atau Email sampah.</string>
+    <string name="faq_notify_2_a">Pengaturan → akun → Penerimaan → Sinkronisasi folder: lonceng di samping sakelar folder mengaktifkan atau menonaktifkan notifikasi email barunya (beserta subfolder), dan folder tetap disinkronkan. Menu ⋮ berisi Notifikasi: semua folder dan Notifikasi: tanpa folder. Tidak pernah ada notifikasi untuk Terkirim, Draf, Item yang dihapus, atau Email sampah.</string>
     <string name="faq_notify_3_q">Mengapa notifikasi tertunda di Android?</string>
     <string name="faq_notify_3_a">Setelah Anda menambahkan kotak surat, aplikasi memeriksa sendiri apa yang dibutuhkan ponsel ini untuk notifikasi email baru, lalu menampilkannya dalam satu langkah: notifikasi, penggunaan baterai tanpa batasan, pengingat tepat waktu, dan layar mulai otomatis dari sistem pabrikan ponsel Anda (Xiaomi, Huawei, Samsung, nubia, dan lainnya). Tombol Izinkan semua membuka layar sistem yang diperlukan satu per satu. Tanpa layanan Google, sinyal email baru datang melalui aplikasi UnifiedPush (misalnya ntfy), dan tanpa aplikasi itu email diperiksa sesuai jadwal. Daftar yang sama: Pengaturan → Sinkronisasi dan latar belakang → Izin.</string>
     <string name="faq_notify_4_q">Bagaimana cara memeriksa apakah notifikasi berfungsi?</string>
@@ -3441,7 +3441,7 @@
     <string name="archiveWhatSection">Yang diarsipkan</string>
     <string name="archiveKindMail">Email</string>
     <string name="archiveKindMailDesc">Dengan lampiran dan folder, seperti di kotak surat</string>
-    <string name="archivePeriodHint">Arsip mengambil email yang ada di perangkat ini, dalam periode sinkronisasi kotak surat (pengaturan kotak surat → Periode). Untuk mengarsipkan email yang lebih lama, pilih Semua email di sana. Draf, Kotak keluar, Sampah, dan Email sampah tidak diarsipkan.</string>
+    <string name="archivePeriodHint">Arsip mengambil email yang ada di perangkat ini, dalam periode sinkronisasi kotak surat (pengaturan kotak surat → Penerimaan → Periode). Untuk mengarsipkan email yang lebih lama, pilih Semua email di sana. Draf, Kotak keluar, Sampah, dan Email sampah tidak diarsipkan.</string>
     <string name="archiveIncludeFlagged">Berbendera dan dipantau</string>
     <string name="archiveIncludeFlaggedDesc">Arsipkan juga email yang masih dalam proses</string>
     <string name="archiveDeleteFromServer">Hapus email dari server</string>
@@ -3519,10 +3519,10 @@
     <string name="sigNameShort">Singkat</string>
     <string name="sigNameFormal">Formal</string>
     <string name="faq_drafts_9_q">Bagaimana cara mengubah salam pembuka dan tanda tangan di email?</string>
-    <string name="faq_drafts_9_a">Aplikasi memulai email dengan salam pembuka: “Halo Nama,” atau “Halo semuanya,” untuk beberapa penerima. Jika sudah menulis di percakapan ini, balasan mendapat bentuk singkat: “Nama,” atau “Semuanya,”. “Halo semuanya,” hanya dipakai jika semua penerima berasal dari organisasi sendiri; jika sebagian alamat milik organisasi lain atau layanan email publik (Gmail, Yahoo…), salamnya hanya “Halo,”. Di atas teks email ada tombol Salam pembuka dengan semua varian: lengkap, singkat, tanpa nama, dan tanpa salam. Salam ditulis dalam bahasa aplikasi, atau bahasa Rusia jika nama penerima ditulis dengan huruf Sirilik. Untuk setiap kotak surat, salam pembuka dapat dimatikan atau dibuat tanpa nama: Pengaturan → kotak surat → Tanda tangan → Salam pembuka di email. Tanda tangan disisipkan otomatis; pilih yang lain dengan tombol pena di bagian bawah email, dan kelola tanda tangan di Tanda tangan.</string>
+    <string name="faq_drafts_9_a">Aplikasi memulai email dengan salam pembuka: “Halo Nama,” atau “Halo semuanya,” untuk beberapa penerima. Jika sudah menulis di percakapan ini, balasan mendapat bentuk singkat: “Nama,” atau “Semuanya,”. “Halo semuanya,” hanya dipakai jika semua penerima berasal dari organisasi sendiri; jika sebagian alamat milik organisasi lain atau layanan email publik (Gmail, Yahoo…), salamnya hanya “Halo,”. Di atas teks email ada tombol Salam pembuka dengan semua varian: lengkap, singkat, tanpa nama, dan tanpa salam. Salam ditulis dalam bahasa aplikasi, atau bahasa Rusia jika nama penerima ditulis dengan huruf Sirilik. Untuk setiap kotak surat, salam pembuka dapat dimatikan atau dibuat tanpa nama: Pengaturan → kotak surat → Pengiriman → Tanda tangan → Salam pembuka di email. Tanda tangan disisipkan otomatis; pilih yang lain dengan tombol pena di bagian bawah email, dan kelola tanda tangan di Tanda tangan.</string>
     <string name="accSectionLook">Tampilan</string>
     <string name="accSectionData">Data</string>
-    <string name="accAdvancedDesc">Server, masuk, folder Arsip dan Spam, sinkronisasi dengan perangkat, S/MIME</string>
+    <string name="accAdvancedDesc">Server, masuk, keamanan</string>
     <string name="accAdvancedDescExchange">Server, masuk, kotak surat bersama, folder Arsip dan Spam, kebijakan organisasi, S/MIME</string>
     <string name="advancedSettingsDesc">Sinkronisasi dan proses latar belakang, sertifikat, perlindungan data, bagian aplikasi, log, reset</string>
     <string name="sectionData">Data</string>
@@ -3820,7 +3820,7 @@
     <string name="notifyLinesHint">Berapa baris pesan yang ditampilkan di notifikasi yang dibuka. 8 dan 12 baris butuh teks pesan di perangkat; jika tidak, hanya awalnya yang tampil.</string>
     <string name="tileIconOnly">Hanya ikon</string>
     <string name="tileIconText">Ikon dan label</string>
-    <string name="favoritesTilesHint">Favorit tampil sebagai ubin. Tombol sebelum sakelar membuat ubin lebar (ikon dan label) atau kecil (hanya ikon).</string>
+    <string name="favoritesTilesHint">Favorit tampil sebagai ubin. Tombol sebelum sakelar membuat ubin lebar (ikon dan label) atau kecil (hanya ikon). Bagian aplikasi selalu berupa ikon, dalam satu baris di bawah ubin.</string>
     <string name="experimentalTitle">Fitur eksperimental</string>
     <string name="experimentalDesc">Fitur uji coba, nonaktif secara bawaan</string>
     <string name="experimentalIntro">Fitur baru yang sedang kami coba. Nonaktif secara bawaan; bisa berubah, pindah ke pengaturan utama, atau dihapus.</string>
@@ -4367,7 +4367,7 @@
     <string name="customGreetingHint">Contoh: Halo {to_first_name},</string>
     <string name="customGreetingSample">Di email</string>
     <string name="faq_drafts_11_q">Bagaimana membuat salam sendiri?</string>
-    <string name="faq_drafts_11_a">Pengaturan → kotak surat → Tanda tangan → «Tambah salam khusus». Tulis teksnya dan sisipkan kolom dengan tombol: {to_address} — nama seperti pada salam standar; {to_first_name} dan {to_last_name}; {part_of_day} — «Selamat pagi», «Selamat siang», atau «Selamat malam» sesuai waktu pengiriman; nama, jabatan, dan telepon Anda. Kolom tanpa nilai hilang beserta koma berlebih. Salam baru langsung menjadi salam kotak surat, dan di pesan semua salam Anda ada di tombol «Salam» di atas teks. Kolom yang sama tersedia di editor tanda tangan.</string>
+    <string name="faq_drafts_11_a">Pengaturan → kotak surat → Pengiriman → Tanda tangan → «Tambah salam khusus». Tulis teksnya dan sisipkan kolom dengan tombol: {to_address} — nama seperti pada salam standar; {to_first_name} dan {to_last_name}; {part_of_day} — «Selamat pagi», «Selamat siang», atau «Selamat malam» sesuai waktu pengiriman; nama, jabatan, dan telepon Anda. Kolom tanpa nilai hilang beserta koma berlebih. Salam baru langsung menjadi salam kotak surat, dan di pesan semua salam Anda ada di tombol «Salam» di atas teks. Kolom yang sama tersedia di editor tanda tangan.</string>
     <string name="gmailAppPwTitle">Gmail — sandi aplikasi</string>
     <string name="gmailAppPwHint">Gmail terhubung dengan sandi aplikasi — sandi terpisah untuk aplikasi email yang dapat Anda cabut kapan saja; Anda tidak memasukkan sandi utama Google. Aktifkan Verifikasi 2 Langkah di Akun Google, buat sandi di halaman \"Sandi aplikasi\" (beri nama misalnya Ogneliss), lalu masukkan di sini.</string>
     <string name="gmailConnectGoogleServices">Kalender dan Kontak Google</string>
@@ -4495,7 +4495,7 @@
     <string name="favoritesGroupApps">Bagian</string>
     <string name="favoritesSmartHint">Belum dibaca, ditandai, dipantau, nanti, VIP, dan dengan lampiran kini menjadi folder pintar: aktifkan yang Anda perlukan</string>
     <string name="smartScopeView">Kotak surat yang dibuka</string>
-    <string name="smartScopeHint">Kotak surat yang dibuka adalah yang dipilih di menu (di hub akun atau grup — semua kotak suratnya). Folder dengan kotak surat terpilih hanya muncul di menu saat salah satunya dibuka: kotak surat kerja dan pribadi punya folder pintar masing-masing.</string>
+    <string name="smartScopeHint">Kotak surat yang dibuka adalah yang dipilih di menu (di “Semua kotak surat” atau grup — semua kotak suratnya). Folder dengan kotak surat terpilih hanya muncul di menu saat salah satunya dibuka: kotak surat kerja dan pribadi punya folder pintar masing-masing.</string>
     <string name="tasksShow">Tampilkan tugas</string>
     <string name="tasksShowDesc">Di menu dan bilah bawah. Jika mati, tugas disembunyikan tetapi tidak dihapus dan tetap disinkronkan dengan kotak surat</string>
     <string name="tasksHiddenHint">Tugas disembunyikan — aktifkan</string>
@@ -4630,4 +4630,20 @@
     <string name="sendingInMin">Dikirim dalam {n} mnt</string>
     <string name="calFreeUntil">Tidak ada acara hingga {date}</string>
     <string name="hiddenFoldersN">Folder tersembunyi: {n}</string>
+    <string name="checkMessageTitle">Periksa pesan</string>
+    <string name="noteDeleted">Catatan dihapus</string>
+    <string name="peekAllActions">Semua tindakan</string>
+    <string name="accSending">Pengiriman</string>
+    <string name="sigInReplies">{a}, dalam balasan: {b}</string>
+    <string name="oofOtherAccount">Balasan otomatis aktif untuk {email}. Jika diaktifkan di sini, di sana akan nonaktif.</string>
+    <string name="oofReplaceTitle">Ganti teks Anda dengan templat?</string>
+    <string name="replaceAction">Ganti</string>
+    <string name="sigTextEmpty">Masukkan teks tanda tangan</string>
+    <string name="serverHostEmpty">Masukkan alamat server</string>
+    <string name="serverPortBad">Port adalah angka 1 sampai 65535</string>
+    <string name="encryptionNone">Tanpa enkripsi</string>
+    <string name="smimeReplaceCert">Ganti sertifikat</string>
+    <string name="authWrongPassword">Nama pengguna atau kata sandi salah</string>
+    <string name="pinFingerprintBad">Ini bukan sidik jari SHA-256</string>
+    <string name="domainInvalid">Masukkan domain, misalnya example.com</string>
 </resources>

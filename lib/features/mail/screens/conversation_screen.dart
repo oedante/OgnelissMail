@@ -79,6 +79,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import '../../../core/theme/appearance.dart' show AppearanceLook, ListDensity;
 import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
 import '../widgets/spam_learn.dart' show junkUndoText;
+import '../../../widgets/ui/empty_state.dart';
 
 /// Письма беседы и другие копии каждого из них (письмо самому себе лежит и в
 /// «Отправленных», и во «Входящих»: одна карточка с обеими метками папок;
@@ -519,9 +520,9 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
             AppColors.infoBlue
           ),
         SwipeAction.flag => (AppIcons.flag, l10n.tr('flag'), AppColors.warningYellow),
-        SwipeAction.archive => (AppIcons.archive, l10n.tr('archive'), AppColors.primaryBlue),
+        SwipeAction.archive => (AppIcons.archive, l10n.tr('archiveLbl'), AppColors.primaryBlue),
         SwipeAction.delete => (AppIcons.delete, l10n.delete, AppColors.errorRed),
-        SwipeAction.moveToJunk => (AppIcons.block, l10n.tr('moveToJunk'), AppColors.accentOrange),
+        SwipeAction.moveToJunk => (AppIcons.report, l10n.tr('moveToJunk'), AppColors.accentOrange),
         SwipeAction.moveTo => (AppIcons.drive_file_move, l10n.tr('moveTo'), AppColors.primaryBlue),
         SwipeAction.snooze => (AppIcons.watch_later, l10n.tr('later'), AppColors.accentOrange),
         SwipeAction.control => (AppIcons.task_alt, l10n.tr(e.controlState == 0 ? 'controlSet' : 'controlClear'), AppColors.successGreen),
@@ -954,7 +955,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               if (hasUnread)
                 IconButton(
                   tooltip: l10n.tr('markAllRead'),
-                  icon: const Icon(AppIcons.mark_email_read),
+                  icon: const Icon(AppIcons.done_all),
                   onPressed: _busy ? null : () => _markAllRead([...emails, for (final c in copies.values) ...c]),
                 ),
               if (emails != null && emails.isNotEmpty)
@@ -999,12 +1000,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
             shown == null
               ? const Center(child: CircularProgressIndicator())
               : shown.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(Space.xxl),
-                        child: Text(l10n.tr('convEmpty'), textAlign: TextAlign.center),
-                      ),
-                    )
+                  ? EmptyState(icon: AppIcons.forum, title: l10n.tr('convEmpty'))
                   : ReadableWidth(
                       maxWidth: ReadableWidth.mailWidth(),
                       child: ListView.separated(
@@ -1511,7 +1507,7 @@ class _ConversationPagerScreenState extends ConsumerState<ConversationPagerScree
         if (ids.isEmpty) {
           return Scaffold(
             appBar: TextScaleCapBar(child: AppBar()),
-            body: Center(child: Text(l10n.tr('convEmpty'))),
+            body: EmptyState(icon: AppIcons.forum, title: l10n.tr('convEmpty')),
           );
         }
         if (_controller == null) {

@@ -32,6 +32,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../navigation/app_bottom_bar.dart' show BarIsland;
 import 'quick_long_press.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Кнопка под карточкой (или пункт меню).
 class PeekAction {
@@ -64,7 +65,11 @@ class PeekAction {
 class PeekGroup {
   final String? title;
   final List<PeekAction> items;
-  const PeekGroup({this.title, required this.items});
+
+  /// Редкие действия: сначала свёрнуты за кнопкой «Все действия»
+  /// (26.12.2026: в «Ещё» открытого письма было до 24 кнопок сразу).
+  final bool rare;
+  const PeekGroup({this.title, required this.items, this.rare = false});
 }
 
 /// Показать карточку над [anchor] (глобальные координаты строки; null — по
@@ -292,17 +297,31 @@ class _PeekOverlayState extends State<_PeekOverlay> {
 /// столбик пунктов был высоким — карточка письма уезжала вверх за экран).
 /// В ряду 4–6 кнопок по ширине: «Отметки» из шести действий — два ряда, а
 /// не шесть строк.
-class _PeekMoreList extends StatelessWidget {
+class _PeekMoreList extends StatefulWidget {
   final List<PeekGroup> groups;
   final VoidCallback? onCustomize;
   final String? customizeLabel;
   const _PeekMoreList({required this.groups, this.onCustomize, this.customizeLabel});
 
   @override
+  State<_PeekMoreList> createState() => _PeekMoreListState();
+}
+
+class _PeekMoreListState extends State<_PeekMoreList> {
+  /// Показаны и редкие действия.
+  bool _all = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = AppColors.mutedText(context);
-    final shown = [for (final g in groups) if (g.items.isNotEmpty) g];
+    final customizeLabel = widget.customizeLabel;
+    final onCustomize = widget.onCustomize;
+    final groups = [for (final g in widget.groups) if (g.items.isNotEmpty) g];
+    final rare = groups.fold(0, (n, g) => n + (g.rare ? g.items.length : 0));
+    // Прятать одно-два действия — только лишнее нажатие.
+    final fold = !_all && rare > 2 && groups.any((g) => !g.rare);
+    final shown = [for (final g in groups) if (!fold || !g.rare) g];
     return Material(
       color: AppColors.cardFill(context),
       elevation: 8,
@@ -329,6 +348,20 @@ class _PeekMoreList extends StatelessWidget {
                 for (final a in g.items) SizedBox(width: cell, child: _PeekGridButton(action: a)),
               ]),
             ],
+            if (fold) ...[
+              const Divider(height: Space.s, indent: Space.m, endIndent: Space.m),
+              Align(
+                child: TextButton.icon(
+                  key: const ValueKey('peek_all'),
+                  icon: const Icon(AppIcons.expand_more, size: 18),
+                  label: Text('${AppLocalizations.of(context).tr('peekAllActions')} · $rare'),
+                  onPressed: () {
+                    unawaited(HapticFeedback.selectionClick());
+                    setState(() => _all = true);
+                  },
+                ),
+              ),
+            ],
             // «Настроить кнопки» (12.12.2026): какие кнопки под карточкой и
             // что скрыть из «Ещё».
             if (onCustomize != null && (customizeLabel ?? '').isNotEmpty) ...[
@@ -340,7 +373,7 @@ class _PeekMoreList extends StatelessWidget {
                   label: Text(customizeLabel!),
                   onPressed: () {
                     Navigator.of(context).pop();
-                    onCustomize!();
+                    onCustomize();
                   },
                 ),
               ),

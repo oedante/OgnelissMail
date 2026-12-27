@@ -445,6 +445,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       _smtpServerController.text = preset.smtpHost;
       _smtpPortController.text = '${preset.smtpPort}';
       _smtpEncryption = preset.smtpEncryption;
+    } else if (k == MailKind.imap && !_emailValid) {
+      // Адреса ещё нет, а в полях могли остаться серверы другого способа:
+      // «Google» → «Назад» → «IMAP» оставляло imap.gmail.com, и пароль от
+      // другой почты ушёл бы туда (26.12.2026).
+      _clearImapServers();
     }
     // Серверы IMAP неизвестны или это догадка — «Расширенные настройки»
     // открыты сразу: их стоит проверить.
@@ -457,14 +462,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     final d = MailProviderDetect.domainOf(_email);
     if (d == _filledFor) return;
     _filledFor = d;
+    _clearImapServers();
+    _serverController.text = AppConstants.defaultExchangeServer;
+    _domainController.text = AppConstants.defaultDomain;
+  }
+
+  void _clearImapServers() {
     _imapServerController.clear();
     _imapPortController.text = AppConstants.defaultImapPort.toString();
     _imapEncryption = EncryptionType.ssl;
     _smtpServerController.clear();
     _smtpPortController.text = AppConstants.defaultSmtpPort.toString();
     _smtpEncryption = EncryptionType.starttls;
-    _serverController.text = AppConstants.defaultExchangeServer;
-    _domainController.text = AppConstants.defaultDomain;
   }
 
   /// Серверы, логин и домен из политики организации (MDM, 1.10.5) — для
@@ -1092,7 +1101,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           const SizedBox(height: Space.l),
         ],
         _buildProviderHeader(theme, l10n, busy),
-        if (!reauth && kExchangeEnabled && (kind == MailKind.exchange || kind == MailKind.imap)) ...[
+        // Служба с паролем приложения (Gmail) — выбирать «Exchange | IMAP»
+        // нечего: человек нажал «Google» и должен видеть «Google».
+        if (!reauth && kExchangeEnabled && _appPwFor == null && (kind == MailKind.exchange || kind == MailKind.imap)) ...[
           const SizedBox(height: Space.l),
           Center(child: _buildProtocolSwitch(l10n, busy)),
         ],
@@ -1137,6 +1148,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             when !reauth &&
                 store.userTrustAllowed &&
                 l10n.isRussian &&
+                _appPwFor == null &&
                 (kind == MailKind.exchange || kind == MailKind.imap)) ...[
           const SizedBox(height: Space.s),
           StatefulBuilder(
@@ -1192,7 +1204,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   /// Шапка шага 2: способ входа и адрес («Изменить» — к первому шагу).
   Widget _buildProviderHeader(ThemeData theme, AppLocalizations l10n, bool busy) {
     final scheme = theme.colorScheme;
-    final kind = _kind;
+    // Gmail входит по IMAP, но выбирали «Google» — его и показываем.
+    final kind = switch (_appPwFor) {
+      'google' => MailKind.google,
+      'yandex' => MailKind.yandex,
+      'mailru' => MailKind.mailru,
+      'icloud' => MailKind.icloud,
+      _ => _kind,
+    };
     return Column(
       children: [
         CircleAvatar(
@@ -1523,10 +1542,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             Expanded(flex: 3, child: AppSelectField<EncryptionType>(
               value: _imapEncryption,
               decoration: InputDecoration(labelText: l10n.tr('encryption')),
-              entries: const [
-                AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
-                AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
-                AppMenuEntry(value: EncryptionType.none, label: 'None'),
+              entries: [
+                const AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
+                const AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
+                AppMenuEntry(value: EncryptionType.none, label: l10n.tr('encryptionNone')),
               ],
               onChanged: (v) async {
                 // Без шифрования пароль уходит открытым текстом (08.11.2026,
@@ -1552,10 +1571,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             Expanded(flex: 3, child: AppSelectField<EncryptionType>(
               value: _smtpEncryption,
               decoration: InputDecoration(labelText: l10n.tr('encryption')),
-              entries: const [
-                AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
-                AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
-                AppMenuEntry(value: EncryptionType.none, label: 'None'),
+              entries: [
+                const AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
+                const AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
+                AppMenuEntry(value: EncryptionType.none, label: l10n.tr('encryptionNone')),
               ],
               onChanged: (v) async {
                 // Без шифрования пароль уходит открытым текстом (08.11.2026,
@@ -1863,8 +1882,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     if (err != null) {
       setState(() {
         _reauthBusy = false;
-        _reauthError = err == 'password'
-            ? l10n.tr('invalidPassword')
+        _reauthError = err == 'password' || authErrorKindOf(err) == AuthErrorKind.password
+            ? l10n.tr('authWrongPassword')
             : serverWantsAppPassword(err)
                 ? l10n.tr('authAppPasswordRequired')
                 : err;

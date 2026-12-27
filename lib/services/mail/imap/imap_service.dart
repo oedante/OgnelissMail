@@ -1037,7 +1037,7 @@ class ImapService {
   }
 
   static const _listSpec =
-      '(UID FLAGS INTERNALDATE ENVELOPE BODYSTRUCTURE RFC822.SIZE BODY.PEEK[HEADER.FIELDS (REFERENCES IN-REPLY-TO AUTHENTICATION-RESULTS LIST-UNSUBSCRIBE LIST-UNSUBSCRIBE-POST LIST-ID SENSITIVITY X-OGNELISS-CLASSIFICATION X-OGNELISS-HANDLING '
+      '(UID FLAGS INTERNALDATE ENVELOPE BODYSTRUCTURE RFC822.SIZE BODY.PEEK[HEADER.FIELDS (SUBJECT REFERENCES IN-REPLY-TO AUTHENTICATION-RESULTS LIST-UNSUBSCRIBE LIST-UNSUBSCRIBE-POST LIST-ID SENSITIVITY X-OGNELISS-CLASSIFICATION X-OGNELISS-HANDLING '
       // Отметки спама от сервера (01.12.2026) — server_spam.dart, serverSpamHeaders.
       'X-SPAM-FLAG X-SPAM-STATUS X-SPAM X-YANDEX-SPAM X-FOREFRONT-ANTISPAM-REPORT)])';
 
@@ -1884,9 +1884,8 @@ class ImapService {
     }
     if (!v.contains('=?')) return v;
     try {
-      // decodeHeader сам склеивает соседние закодированные слова.
-      final d = MailCodec.decodeHeader(v);
-      return (d == null || d.isEmpty) ? v : d;
+      final d = decodeEncodedWords(v);
+      return d.isEmpty ? v : d;
     } catch (_) {
       return v;
     }
@@ -2041,9 +2040,15 @@ class ImapService {
       final replyTo =
           (envelope.replyTo ?? []).map((a) => EmailAddress(email: a.email, displayName: _cleanName(a.personalName))).toList();
 
-      final subject = envelope.subject != null
-          ? repairEncodedWordText(CharsetHandler.decodeMimeEncodedWord(envelope.subject!))
-          : '';
+      // Библиотека уже раскодировала тему из ENVELOPE и между словами разных
+      // видов (B и Q) оставила лишний пробел — точнее заголовок, как он есть.
+      final rawSubject = msg.getHeader('subject')?.map((h) => h.value ?? '').where((v) => v.contains('=?')).firstOrNull;
+      final exact = rawSubject == null ? null : decodeEncodedWords(rawSubject.replaceAll(RegExp(r'\r?\n(?=[ \t])'), ''));
+      final subject = exact != null && exact.isNotEmpty && !hasEncodedWordLeftovers(exact)
+          ? exact
+          : envelope.subject != null
+              ? repairEncodedWordText(CharsetHandler.decodeMimeEncodedWord(envelope.subject!))
+              : '';
 
       final isRead = msg.flags?.contains(MessageFlags.seen) ?? false;
       final isFlagged = msg.flags?.contains(MessageFlags.flagged) ?? false;

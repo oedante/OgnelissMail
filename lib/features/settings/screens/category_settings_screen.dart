@@ -19,6 +19,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
 import '../../../widgets/ui/app_menu_button.dart';
+import '../../../widgets/ui/empty_state.dart';
 
 class CategorySettingsScreen extends ConsumerStatefulWidget {
   const CategorySettingsScreen({super.key});
@@ -85,7 +86,7 @@ class _CategorySettingsScreenState extends ConsumerState<CategorySettingsScreen>
           ),
           Expanded(
             child: categories.isEmpty && server.isEmpty
-                ? Center(child: Text(l10n.tr('noCategories')))
+                ? EmptyState(icon: AppIcons.label, title: l10n.tr('noCategories'))
                 : ListView(
                     padding: const EdgeInsets.only(bottom: 88),
                     children: [
@@ -172,7 +173,6 @@ class _CategorySettingsScreenState extends ConsumerState<CategorySettingsScreen>
           maxLines: 6,
           decoration: InputDecoration(
             hintText: l10n.tr('pasteCategoriesJson'),
-            border: const OutlineInputBorder(),
           ),
         ),
         actions: [

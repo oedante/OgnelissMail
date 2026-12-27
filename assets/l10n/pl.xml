@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo udostępnia kalendarz i kontakty z hasłem aplikacji: ustawienia konta Yahoo → Bezpieczeństwo → Hasło aplikacji.</string>
     <string name="davAppPwHintYandex">Po zalogowaniu przez Yandex ID hasło nie jest potrzebne. Dla skrzynki dodanej z hasłem utwórz hasła aplikacji do Kalendarza i Kontaktów na id.yandex.ru → Bezpieczeństwo.</string>
     <string name="davAppPwSaved">Zapisano. Kalendarz zaktualizuje się przy następnej synchronizacji.</string>
-    <string name="allAccounts">Centrum kont</string>
+    <string name="allAccounts">Wszystkie skrzynki</string>
     <string name="allDay">Cały dzień</string>
     <string name="appearance">Wygląd</string>
     <string name="archive">Archiwum</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Ogranicz rozmiar wiadomości</string>
     <string name="threadingDesc">Grupuj wiadomości na jeden temat w konwersacje</string>
     <string name="noAccounts">Brak kont</string>
-    <string name="accountsHint">Konto główne jest domyślnie używane do wysyłania. Podczas pisania wiadomości możesz wybrać dowolne konto („wyślij jako”).</string>
+    <string name="accountsHint">Nowa wiadomość jest wysyłana z otwartej skrzynki, a w widoku „Wszystkie skrzynki” i w grupie — z głównej. W samej wiadomości możesz wybrać dowolną skrzynkę.</string>
     <string name="primaryChip">główne</string>
     <string name="unreadShort">nieprzecz.</string>
     <string name="resyncStarted">Rozpoczęto ponowną synchronizację</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Zaufane domeny</string>
     <string name="trustedDomainsDesc">Dla tych domen akceptowane są firmowe i samopodpisane urzędy CA</string>
     <string name="pinningRules">Certyfikaty według odcisku</string>
-    <string name="pinningRulesDesc">Dla tych serwerów akceptowany jest certyfikat o podanym odcisku SHA-256, nawet jeśli system mu nie ufa (samopodpisany lub wystawiony przez wewnętrzny urząd CA).</string>
+    <string name="pinningRulesDesc">Aplikacja łączy się z tymi serwerami i ich subdomenami tylko wtedy, gdy odcisk certyfikatu się zgadza. W przeciwnym razie połączenia nie będzie.</string>
     <string name="pinNoRules">Na razie brak. Certyfikat zaakceptowany według odcisku podczas logowania również pojawi się tutaj.</string>
     <string name="fingerprintsCount">odcisk(ów)</string>
     <string name="deleteRule">Usuń regułę</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Dostępne polecenia:\n\n• „Napisz [imię]” — nowa wiadomość\n• „Odpowiedz” — odpowiedź na bieżącą\n• „Usuń” — usunięcie wiadomości\n• „Znajdź [tekst]” — wyszukiwanie\n• „Czytaj” — przeczytanie wiadomości na głos\n• „Archiwizuj” — przeniesienie do archiwum\n• „Utwórz spotkanie” — nowe wydarzenie\n• „Zadania” — lista zadań\n• „Ustawienia” — otwarcie ustawień</string>
     <string name="close">Zamknij</string>
     <string name="gesturesTitle">Gesty sterowania</string>
-    <string name="gesturesBody">Na liście wiadomości:\n• Przesunięcie w prawo lub w lewo — działania z Ustawienia → Lista wiadomości → Przesunięcia. Dla każdej strony można ustawić dwa działania.\n• Długie naciśnięcie — zaznaczanie wiadomości.\n• Ściągnięcie palców — tylko nieprzeczytane; rozsunięcie palców — wyczyszczenie filtra.\n• Pociągnięcie w dół — sprawdzenie poczty.\n• Wstecz z folderu lub filtra — do Odebranych.\n\nW konwersacji:\n• Przesunięcie w lewo lub w prawo — następna lub poprzednia wiadomość w konwersacji.</string>
+    <string name="gesturesBody">Na liście wiadomości:\n• Przesunięcie w prawo lub w lewo — działania z Ustawienia → Lista wiadomości → Przesunięcia. Dla każdej strony można ustawić dwa działania.\n• Przytrzymaj wiadomość — karta z przyciskami; kółko po lewej — zaznacz.\n• Ściągnięcie palców — tylko nieprzeczytane; rozsunięcie palców — wyczyszczenie filtra.\n• Pociągnięcie w dół — sprawdzenie poczty.\n• Wstecz z folderu lub filtra — do Odebranych.\n\nW konwersacji:\n• Przesunięcie w lewo lub w prawo — następna lub poprzednia wiadomość w konwersacji.</string>
     <string name="newRule">Nowa reguła</string>
     <string name="noRules">Brak reguł</string>
     <string name="noRulesHint">Utwórz reguły, aby automatycznie\nprzetwarzać przychodzące wiadomości</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">„{name}” to program lub skrypt. Takie załączniki często zawierają złośliwe oprogramowanie, dlatego aplikacja ich nie uruchamia. Jeśli spodziewałeś się tego pliku, zapisz go i sprawdź programem antywirusowym lub skontaktuj się z administratorem.</string>
     <string name="attWarnTitle">Otworzyć plik?</string>
     <string name="attWarnBody">„{name}” może zawierać makra lub zawartość aktywną. Otwórz go tylko wtedy, gdy ufasz nadawcy i spodziewałeś się tego pliku.</string>
-    <string name="archiveFolderNotFound">Nie znaleziono folderu archiwum. Wybierz go w: Ustawienia → skrzynka → Ustawienia zaawansowane → Folder archiwum.</string>
+    <string name="archiveFolderNotFound">Nie znaleziono folderu archiwum. Wybierz go w: Ustawienia → skrzynka → Odbieranie → Folder archiwum.</string>
     <string name="trashFolderNotFound">Nie znaleziono folderu Elementy usunięte</string>
     <string name="deleteForeverTitle">Usunąć bezpowrotnie?</string>
     <string name="deleteForeverBody">Wiadomość jest już w folderze Elementy usunięte. Zostanie usunięta z serwera i nie będzie można jej odzyskać.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">Przygotowywanie PDF…</string>
     <string name="pdfExportFailed">Nie udało się utworzyć PDF</string>
     <string name="account">Konto</string>
-    <string name="junkFolderNotFound">Nie znaleziono folderu wiadomości-śmieci. Wybierz go w: Ustawienia → skrzynka → Folder wiadomości-śmieci.</string>
+    <string name="junkFolderNotFound">Nie znaleziono folderu wiadomości-śmieci. Wybierz go w: Ustawienia → skrzynka → Odbieranie → Folder wiadomości-śmieci.</string>
     <string name="movedToJunk">Przeniesiono do wiadomości-śmieci</string>
     <string name="movedToJunkLearned">Przeniesiono do spamu. Kolejne wiadomości od {sender} też tam trafią</string>
     <string name="spamLearn">Zapamiętuj nadawców spamu</string>
@@ -2310,7 +2310,7 @@
     <string name="oofStatusOn">Automatyczne odpowiedzi są włączone</string>
     <string name="oofStatusOff">Automatyczne odpowiedzi są wyłączone</string>
     <string name="oofStatusScheduled">Według harmonogramu: {from} — {to}</string>
-    <string name="oofLoadFailed">Serwer nie odpowiedział — ustawienia nie zostały wczytane. Sprawdź połączenie i otwórz ten ekran ponownie.</string>
+    <string name="oofLoadFailed">Serwer nie odpowiedział. Nie wiadomo, czy autoodpowiedź jest włączona, więc na razie nie można jej tu zmienić.</string>
     <string name="oofServerNote">Zapisane na serwerze Exchange: działa także przy wyłączonym urządzeniu i jest widoczne w Outlooku.</string>
     <string name="oofDeviceNote">To konto nie ma serwerowych automatycznych odpowiedzi przez IMAP: odpowiada urządzenie, i to tylko gdy aplikacja odbiera pocztę. Pewniej jest włączyć je w ustawieniach poczty na stronie internetowej.</string>
     <string name="oofOpenWeb">Otwórz ustawienia poczty na stronie internetowej</string>
@@ -2533,7 +2533,7 @@
     <string name="backupFromLogin">Przywróć z kopii zapasowej</string>
     <string name="helpWhat">Więcej informacji</string>
     <string name="notifySectionMail">Nowa poczta</string>
-    <string name="notifyNewMailHint">Powiadomienie pojawia się, gdy aplikacja odbierze wiadomość: od razu (tryb Natychmiastowy) lub podczas zaplanowanego sprawdzenia. Sposób sprawdzania poczty ustawia się osobno dla każdego konta: Ustawienia → konto → Sprawdzanie poczty.\n\nBrak powiadomień dla: Wysłane, Wersje robocze i Spam, własnych wiadomości, wiadomości starszych niż dwa dni oraz wiadomości oznaczonych przez regułę jako ciche.</string>
+    <string name="notifyNewMailHint">Powiadomienie pojawia się, gdy aplikacja odbierze wiadomość: od razu (tryb Natychmiastowy) lub podczas zaplanowanego sprawdzenia. Sposób sprawdzania poczty ustawia się osobno dla każdego konta: Ustawienia → konto → Odbieranie → Sprawdzanie poczty.\n\nBrak powiadomień dla: Wysłane, Wersje robocze i Spam, własnych wiadomości, wiadomości starszych niż dwa dni oraz wiadomości oznaczonych przez regułę jako ciche.</string>
     <string name="focusModeHint">Poza wybranymi godzinami nie ma powiadomień o poczcie. Wokół każdej godziny (±15 minut) przychodzi jedno podsumowanie: ile wiadomości dotarło w czasie ciszy i od kogo.\n\nWiadomości od nadawców VIP, ze słowami VIP w temacie i zgodne z regułą „Zawsze powiadamiaj” powiadamiają od razu.\n\nSama poczta przychodzi jak zwykle — zmieniają się tylko powiadomienia. W godzinach ciszy podsumowanie czeka do ich końca.</string>
     <string name="notifySectionImportant">Ważna poczta</string>
     <string name="sectionNotifyBg">Powiadomienia i praca w tle</string>
@@ -2579,9 +2579,9 @@
     <string name="scheduleOffHours">W pozostałym czasie</string>
     <string name="scheduleAccounts">Konta według harmonogramu</string>
     <string name="scheduleNoAccounts">Na razie żadnego: wybierz „Według harmonogramu” w „Sprawdzaniu poczty” konta</string>
-    <string name="scheduleHelp">Natychmiastowe dostarczanie (push) utrzymuje połączenie z serwerem i budzi urządzenie co kilka minut. W nocy i w weekendy marnuje to baterię.\n\nPrzy „Według harmonogramu” poczta przychodzi natychmiast w godzinach i dniach pracy, a w pozostałym czasie aplikacja sprawdza ją co 15, 30 lub 60 minut.\n\nHarmonogram jest wspólny dla wszystkich kont ustawionych na „Według harmonogramu” (Ustawienia → konto → Sprawdzanie poczty). Inne tryby — Natychmiast, Co 15 minut itd. — działają jak dotąd.</string>
+    <string name="scheduleHelp">Natychmiastowe dostarczanie (push) utrzymuje połączenie z serwerem i budzi urządzenie co kilka minut. W nocy i w weekendy marnuje to baterię.\n\nPrzy „Według harmonogramu” poczta przychodzi natychmiast w godzinach i dniach pracy, a w pozostałym czasie aplikacja sprawdza ją co 15, 30 lub 60 minut.\n\nHarmonogram jest wspólny dla wszystkich kont ustawionych na „Według harmonogramu” (Ustawienia → konto → Odbieranie → Sprawdzanie poczty). Inne tryby — Natychmiast, Co 15 minut itd. — działają jak dotąd.</string>
     <string name="expScheduleDesc">Natychmiast w godzinach pracy, w pozostałym czasie co jakiś interwał</string>
-    <string name="expScheduleHint">Tryb „Według harmonogramu” w Sprawdzaniu poczty konta. W godzinach i dniach pracy (domyślnie 7:00–19:00, pon–pt) poczta przychodzi natychmiast; poza nimi jest sprawdzana co 15, 30 lub 60 minut. Włączane dla każdego konta: Ustawienia → konto → Sprawdzanie poczty.</string>
+    <string name="expScheduleHint">Tryb „Według harmonogramu” w Sprawdzaniu poczty konta. W godzinach i dniach pracy (domyślnie 7:00–19:00, pon–pt) poczta przychodzi natychmiast; poza nimi jest sprawdzana co 15, 30 lub 60 minut. Włączane dla każdego konta: Ustawienia → konto → Odbieranie → Sprawdzanie poczty.</string>
     <string name="ruleAlwaysNoMove">„Zawsze powiadamiaj” i „Przenieś do folderu” nie działają razem: po przeniesieniu powiadomienie nie może otworzyć wiadomości. Wybierz jedno.</string>
     <string name="focusDigestTitle">Poczta z czasu skupienia</string>
     <string name="bgHintStrip">Urządzenie może zatrzymać aplikację w tle — powiadomienia będą spóźnione</string>
@@ -2662,8 +2662,8 @@
     <string name="myDayDeferredCancelQ">Anulować zaplanowane wysyłanie?</string>
     <string name="srvRulesTitle">Reguły serwerowe</string>
     <string name="srvRulesSection">Reguły Exchange</string>
-    <string name="srvRulesIntro">Reguły z Outlooka i OWA: włącz lub wyłącz</string>
-    <string name="srvRulesMore">Te reguły wykonuje sam Exchange — także gdy urządzenie jest wyłączone. Twórz je i edytuj w Outlooku lub OWA; tutaj możesz je włączać i wyłączać.\n\nReguł, które wykonuje tylko Outlook na komputerze (na przykład odtworzenie dźwięku lub uruchomienie programu), serwer nie pokazuje. Jeśli takie reguły istnieją, serwer może odrzucić zmiany stąd — wtedy zmień regułę w Outlooku.</string>
+    <string name="srvRulesIntro">Reguły wykonuje serwer, nawet gdy urządzenie jest wyłączone</string>
+    <string name="srvRulesMore">Reguły wykonuje sam Exchange, nawet gdy urządzenie jest wyłączone. Tutaj można je tworzyć, włączać, wyłączać i usuwać. Warunki zmienia się w Outlooku lub OWA.\n\nReguł, które wykonuje tylko Outlook na komputerze (na przykład odtworzenie dźwięku lub uruchomienie programu), serwer nie pokazuje. Jeśli takie reguły istnieją, serwer może odrzucić zmiany stąd — wtedy zmień regułę w Outlooku.</string>
     <string name="srvRulesEmpty">Brak reguł na serwerze</string>
     <string name="srvRulesOutlookBlob">Serwer odmówił zmiany reguły: skrzynka ma reguły, które uruchamia tylko Outlook na komputerze. Aby je zachować, zmień regułę w Outlooku lub OWA.</string>
     <string name="srvRulesBlobHint">Skrzynka ma reguły, które uruchamia tylko Outlook na komputerze — serwer może odrzucać zmiany wprowadzane stąd.</string>
@@ -3285,7 +3285,7 @@
     <string name="faq_mail_3_q">Jak odzyskać usuniętą wiadomość?</string>
     <string name="faq_mail_3_a">Zaraz po usunięciu na dole listy, nad dolnym panelem, pojawia się pasek „Wiadomość usunięta · Cofnij” z 7-sekundowym odliczaniem — dotknij Cofnij. Archiwizuj i Przenieś do wiadomości-śmieci można cofnąć w ten sam sposób. Później wiadomość znajdziesz w Elementach usuniętych i możesz ją przenieść z powrotem; w skrzynkach Exchange w Ustawieniach jest też Odzyskaj usunięte elementy.</string>
     <string name="faq_mail_4_q">Gdzie trafiają wiadomości po użyciu Archiwizuj i Przenieś do wiadomości-śmieci?</string>
-    <string name="faq_mail_4_a">Archiwizuj przenosi wiadomość z Odebranych do folderu archiwum, niczego nie usuwając, tak jak przycisk Archiwizuj w Outlooku. Przenieś do wiadomości-śmieci umieszcza ją w folderze wiadomości-śmieci: wiadomości z tego folderu nie są pokazywane w Całej poczcie i nie wysyłają powiadomień, a To nie spam zwraca wiadomość do Odebranych. Exchange nie oznacza tych folderów w szczególny sposób, dlatego aplikacja rozpoznaje je po nazwie w wielu językach (Archiwum, Archive, Junk Email, Wiadomości-śmieci…). Jeśli aplikacja wybrała zły folder albo żadnego, wskaż właściwy: Ustawienia → skrzynka → Ustawienia zaawansowane → Folder archiwum i Folder wiadomości-śmieci.</string>
+    <string name="faq_mail_4_a">Archiwizuj przenosi wiadomość z Odebranych do folderu archiwum, niczego nie usuwając, tak jak przycisk Archiwizuj w Outlooku. Przenieś do wiadomości-śmieci umieszcza ją w folderze wiadomości-śmieci: wiadomości z tego folderu nie są pokazywane w Całej poczcie i nie wysyłają powiadomień, a To nie spam zwraca wiadomość do Odebranych. Exchange nie oznacza tych folderów w szczególny sposób, dlatego aplikacja rozpoznaje je po nazwie w wielu językach (Archiwum, Archive, Junk Email, Wiadomości-śmieci…). Jeśli aplikacja wybrała zły folder albo żadnego, wskaż właściwy: Ustawienia → skrzynka → Odbieranie → Folder archiwum i Folder wiadomości-śmieci.</string>
     <string name="faq_mail_5_q">Co robi długie naciśnięcie wiadomości?</string>
     <string name="faq_mail_5_a">Otwiera kartę wiadomości z przyciskami: odpowiedz, przekaż dalej, przeczytane, śledź. Więcej pokazuje wszystkie działania w grupach. Możesz przytrzymać palec, przesunąć go na przycisk i puścić. Długie naciśnięcie obrazka nadawcy zaznacza kilka wiadomości.</string>
     <string name="faq_mail_6_q">Jak przypiąć wiadomość na górze?</string>
@@ -3351,7 +3351,7 @@
     <string name="faq_notify_1_q">Dlaczego powiadomienia na iPhonie przychodzą z opóźnieniem?</string>
     <string name="faq_notify_1_a">Gdy aplikacja jest otwarta, poczta przychodzi natychmiast. Gdy działa w tle, iOS sam decyduje, kiedy ją wybudzić: częściej, jeśli korzystasz z aplikacji codziennie, rzadziej w trybie niskiego zużycia energii lub przy słabej baterii. Aby wybudzała się częściej, serwer dewelopera co 15 minut wysyła przez Apple pusty sygnał „sprawdź pocztę” (chyba że wszystkie skrzynki mają ustawione Tylko ręcznie), a aplikacja sama sprawdza Twoje skrzynki z tego urządzenia; na serwer trafia tylko token powiadomień. Nie zamykaj aplikacji przez przesunięcie jej w przełączniku aplikacji: potem iOS nie wybudza jej ani sam, ani sygnałem, dopóki jej nie otworzysz ponownie. Upewnij się, że Odświeżanie aplikacji w tle jest włączone dla Ogneliss Mail w Ustawieniach iOS.</string>
     <string name="faq_notify_2_q">Jak wyłączyć powiadomienia dla jednego folderu?</string>
-    <string name="faq_notify_2_a">Ustawienia → konto → Synchronizacja folderów: dzwonek obok przełącznika folderu włącza lub wyłącza powiadomienia o jego nowych wiadomościach (razem z podfolderami), a folder nadal się synchronizuje. Menu ⋮ zawiera Powiadomienia: wszystkie foldery i Powiadomienia: brak folderów. Nigdy nie ma powiadomień dla folderów Wysłane, Wersje robocze, Elementy usunięte ani Wiadomości-śmieci.</string>
+    <string name="faq_notify_2_a">Ustawienia → konto → Odbieranie → Synchronizacja folderów: dzwonek obok przełącznika folderu włącza lub wyłącza powiadomienia o jego nowych wiadomościach (razem z podfolderami), a folder nadal się synchronizuje. Menu ⋮ zawiera Powiadomienia: wszystkie foldery i Powiadomienia: brak folderów. Nigdy nie ma powiadomień dla folderów Wysłane, Wersje robocze, Elementy usunięte ani Wiadomości-śmieci.</string>
     <string name="faq_notify_3_q">Dlaczego powiadomienia na Androidzie przychodzą z opóźnieniem?</string>
     <string name="faq_notify_3_a">Po dodaniu skrzynki aplikacja sama sprawdza, czego ten telefon potrzebuje do powiadomień o nowych wiadomościach, i pokazuje to w jednym kroku: powiadomienia, nieograniczone użycie baterii, dokładne przypomnienia i ekran autostartu w nakładce producenta (Xiaomi, Huawei, Samsung, nubia i innych). Przycisk Zezwól na wszystko otwiera kolejno potrzebne ekrany systemowe. Bez usług Google sygnały o nowych wiadomościach przychodzą przez aplikację UnifiedPush (np. ntfy), a bez niej poczta jest sprawdzana według harmonogramu. Ta sama lista: Ustawienia → Synchronizacja i tło → Uprawnienia.</string>
     <string name="faq_notify_4_q">Jak sprawdzić, czy powiadomienia działają?</string>
@@ -3516,7 +3516,7 @@
     <string name="archiveWhatSection">Co archiwizować</string>
     <string name="archiveKindMail">Poczta</string>
     <string name="archiveKindMailDesc">Z załącznikami i folderami, jak w skrzynce</string>
-    <string name="archivePeriodHint">Archiwum obejmuje wiadomości znajdujące się na tym urządzeniu, w okresie synchronizacji skrzynki (ustawienia skrzynki → Okres). Aby zarchiwizować starszą pocztę, wybierz tam Cała poczta. Wersje robocze, Skrzynka nadawcza, Kosz i Wiadomości-śmieci nie są archiwizowane.</string>
+    <string name="archivePeriodHint">Archiwum obejmuje wiadomości znajdujące się na tym urządzeniu, w okresie synchronizacji skrzynki (ustawienia skrzynki → Odbieranie → Okres). Aby zarchiwizować starszą pocztę, wybierz tam Cała poczta. Wersje robocze, Skrzynka nadawcza, Kosz i Wiadomości-śmieci nie są archiwizowane.</string>
     <string name="archiveIncludeFlagged">Oflagowane i śledzone</string>
     <string name="archiveIncludeFlaggedDesc">Archiwizuj także wiadomości, które są jeszcze w toku</string>
     <string name="archiveDeleteFromServer">Usuwaj wiadomości z serwera</string>
@@ -3594,10 +3594,10 @@
     <string name="sigNameShort">Krótki</string>
     <string name="sigNameFormal">Formalny</string>
     <string name="faq_drafts_9_q">Jak zmienić powitanie i podpis w wiadomości?</string>
-    <string name="faq_drafts_9_a">Aplikacja zaczyna wiadomość od powitania: „Dzień dobry, Imię,” albo „Dzień dobry wszystkim,” przy kilku odbiorcach. Jeśli w tej konwersacji już pisano, odpowiedź dostaje krótką formę: „Imię,” albo „Wszyscy,”. „Dzień dobry wszystkim,” jest używane tylko wtedy, gdy wszyscy odbiorcy są w Twojej organizacji; jeśli część adresów należy do innych organizacji lub publicznych usług pocztowych (Gmail, Yahoo…), jest tylko „Dzień dobry,”. Nad tekstem wiadomości jest przycisk Powitanie ze wszystkimi wariantami: pełnym, krótkim, bez imienia i bez powitania. Powitanie jest pisane w języku aplikacji albo po rosyjsku, jeśli imię odbiorcy jest zapisane cyrylicą. Dla każdej skrzynki możesz wyłączyć powitanie lub zostawić je bez imienia: Ustawienia → skrzynka → Podpisy → Powitanie w wiadomościach. Podpis jest wstawiany automatycznie; wybierz inny przyciskiem z piórem na dole wiadomości, a podpisami zarządzaj w sekcji Podpisy.</string>
+    <string name="faq_drafts_9_a">Aplikacja zaczyna wiadomość od powitania: „Dzień dobry, Imię,” albo „Dzień dobry wszystkim,” przy kilku odbiorcach. Jeśli w tej konwersacji już pisano, odpowiedź dostaje krótką formę: „Imię,” albo „Wszyscy,”. „Dzień dobry wszystkim,” jest używane tylko wtedy, gdy wszyscy odbiorcy są w Twojej organizacji; jeśli część adresów należy do innych organizacji lub publicznych usług pocztowych (Gmail, Yahoo…), jest tylko „Dzień dobry,”. Nad tekstem wiadomości jest przycisk Powitanie ze wszystkimi wariantami: pełnym, krótkim, bez imienia i bez powitania. Powitanie jest pisane w języku aplikacji albo po rosyjsku, jeśli imię odbiorcy jest zapisane cyrylicą. Dla każdej skrzynki możesz wyłączyć powitanie lub zostawić je bez imienia: Ustawienia → skrzynka → Wysyłanie → Podpisy → Powitanie w wiadomościach. Podpis jest wstawiany automatycznie; wybierz inny przyciskiem z piórem na dole wiadomości, a podpisami zarządzaj w sekcji Podpisy.</string>
     <string name="accSectionLook">Wygląd</string>
     <string name="accSectionData">Dane</string>
-    <string name="accAdvancedDesc">Serwer, logowanie, foldery Archiwum i Wiadomości-śmieci, synchronizacja z urządzeniem, S/MIME</string>
+    <string name="accAdvancedDesc">Serwer, logowanie, bezpieczeństwo</string>
     <string name="accAdvancedDescExchange">Serwer, logowanie, udostępniona skrzynka, foldery Archiwum i Wiadomości-śmieci, zasady organizacji, S/MIME</string>
     <string name="advancedSettingsDesc">Synchronizacja i praca w tle, certyfikaty, ochrona danych, sekcje aplikacji, dziennik, resetowanie</string>
     <string name="sectionData">Dane</string>
@@ -3901,7 +3901,7 @@
     <string name="notifyLinesHint">Ile wierszy wiadomości pokazać w rozwiniętym powiadomieniu. Dla 8 i 12 wierszy tekst musi być na urządzeniu; inaczej widać początek.</string>
     <string name="tileIconOnly">Tylko ikona</string>
     <string name="tileIconText">Ikona i podpis</string>
-    <string name="favoritesTilesHint">Ulubione są kafelkami. Przycisk przed przełącznikiem robi kafelek szeroki (ikona i podpis) lub mały (tylko ikona).</string>
+    <string name="favoritesTilesHint">Ulubione są kafelkami. Przycisk przed przełącznikiem robi kafelek szeroki (ikona i podpis) lub mały (tylko ikona). Sekcje aplikacji to zawsze ikony w rzędzie pod kafelkami.</string>
     <string name="experimentalTitle">Funkcje eksperymentalne</string>
     <string name="experimentalDesc">Funkcje testowe, domyślnie wyłączone</string>
     <string name="experimentalIntro">Nowe funkcje, które testujemy. Domyślnie wyłączone; mogą się zmienić, trafić do głównych ustawień lub zniknąć.</string>
@@ -4448,7 +4448,7 @@
     <string name="customGreetingHint">Na przykład: Witaj {to_first_name},</string>
     <string name="customGreetingSample">W wiadomości</string>
     <string name="faq_drafts_11_q">Jak utworzyć własne powitanie?</string>
-    <string name="faq_drafts_11_a">Ustawienia → skrzynka → Podpisy → „Dodaj własne powitanie”. Wpisz tekst i wstaw pola przyciskami: {to_address} — imię jak w standardowym powitaniu; {to_first_name} i {to_last_name}; {part_of_day} — „Dzień dobry” lub „Dobry wieczór” zależnie od godziny wysłania; Twoje imię, stanowisko i telefon. Pole bez wartości znika razem z nadmiarowym przecinkiem. Nowe powitanie od razu staje się powitaniem skrzynki, a w wiadomości wszystkie Twoje powitania są w przycisku „Powitanie” nad tekstem. Te same pola są w edytorze podpisu.</string>
+    <string name="faq_drafts_11_a">Ustawienia → skrzynka → Wysyłanie → Podpisy → „Dodaj własne powitanie”. Wpisz tekst i wstaw pola przyciskami: {to_address} — imię jak w standardowym powitaniu; {to_first_name} i {to_last_name}; {part_of_day} — „Dzień dobry” lub „Dobry wieczór” zależnie od godziny wysłania; Twoje imię, stanowisko i telefon. Pole bez wartości znika razem z nadmiarowym przecinkiem. Nowe powitanie od razu staje się powitaniem skrzynki, a w wiadomości wszystkie Twoje powitania są w przycisku „Powitanie” nad tekstem. Te same pola są w edytorze podpisu.</string>
     <string name="gmailAppPwTitle">Gmail — hasło do aplikacji</string>
     <string name="gmailAppPwHint">Gmail łączy się za pomocą hasła do aplikacji — osobnego hasła dla programów pocztowych, które można w każdej chwili unieważnić; nie wpisujesz hasła Google. Włącz weryfikację dwuetapową na koncie Google, utwórz hasło na stronie „Hasła do aplikacji” (np. o nazwie Ogneliss) i wpisz je tutaj.</string>
     <string name="gmailConnectGoogleServices">Kalendarz i Kontakty Google</string>
@@ -4576,7 +4576,7 @@
     <string name="favoritesGroupApps">Sekcje</string>
     <string name="favoritesSmartHint">Nieprzeczytane, oflagowane, do kontroli, później, VIP i z załącznikami to teraz inteligentne foldery: włącz potrzebne</string>
     <string name="smartScopeView">Otwarta skrzynka</string>
-    <string name="smartScopeHint">Otwarta skrzynka to ta wybrana w menu (w centrum kont lub grupie — wszystkie ich skrzynki). Folder z wybranymi skrzynkami widać w menu tylko, gdy jedna z nich jest otwarta: skrzynka służbowa i prywatna mają własne inteligentne foldery.</string>
+    <string name="smartScopeHint">Otwarta skrzynka to ta wybrana w menu (w widoku „Wszystkie skrzynki” lub grupie — wszystkie ich skrzynki). Folder z wybranymi skrzynkami widać w menu tylko, gdy jedna z nich jest otwarta: skrzynka służbowa i prywatna mają własne inteligentne foldery.</string>
     <string name="tasksShow">Pokazuj zadania</string>
     <string name="tasksShowDesc">W menu i na dolnym pasku. Wyłączone: zadania są ukryte, ale nie są usuwane i nadal synchronizują się ze skrzynkami</string>
     <string name="tasksHiddenHint">Zadania ukryte — włącz</string>
@@ -4711,4 +4711,20 @@
     <string name="sendingInMin">Wysyłka za {n} min</string>
     <string name="calFreeUntil">Brak wydarzeń do {date}</string>
     <string name="hiddenFoldersN">Ukryte foldery: {n}</string>
+    <string name="checkMessageTitle">Sprawdź wiadomość</string>
+    <string name="noteDeleted">Notatka usunięta</string>
+    <string name="peekAllActions">Wszystkie działania</string>
+    <string name="accSending">Wysyłanie</string>
+    <string name="sigInReplies">{a}, w odpowiedziach: {b}</string>
+    <string name="oofOtherAccount">Autoodpowiedź jest włączona dla {email}. Włączenie jej tutaj wyłączy ją tam.</string>
+    <string name="oofReplaceTitle">Zastąpić Twój tekst szablonem?</string>
+    <string name="replaceAction">Zastąp</string>
+    <string name="sigTextEmpty">Wpisz treść podpisu</string>
+    <string name="serverHostEmpty">Wpisz adres serwera</string>
+    <string name="serverPortBad">Port to liczba od 1 do 65535</string>
+    <string name="encryptionNone">Bez szyfrowania</string>
+    <string name="smimeReplaceCert">Zastąp certyfikat</string>
+    <string name="authWrongPassword">Nieprawidłowy login lub hasło</string>
+    <string name="pinFingerprintBad">To nie wygląda na odcisk SHA-256</string>
+    <string name="domainInvalid">Wpisz domenę, np. example.com</string>
 </resources>

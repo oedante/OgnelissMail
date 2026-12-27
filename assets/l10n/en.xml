@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo gives calendar and contacts access with an app password: Yahoo account settings → Security → App password.</string>
     <string name="davAppPwHintYandex">No password is needed when signed in with Yandex ID. For a mailbox added with a password, create Calendar and Contacts app passwords at id.yandex.ru → Security.</string>
     <string name="davAppPwSaved">Saved. The calendar will update on the next sync.</string>
-    <string name="allAccounts">Accounts Hub</string>
+    <string name="allAccounts">All mailboxes</string>
     <string name="allDay">All Day</string>
     <string name="appearance">Appearance</string>
     <string name="archive">Archive</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Limit message size</string>
     <string name="threadingDesc">Group messages of one subject into threads</string>
     <string name="noAccounts">No accounts</string>
-    <string name="accountsHint">The primary account is used for sending by default. You can choose any account when composing (\"send as\").</string>
+    <string name="accountsHint">A new message is sent from the open mailbox; in “All mailboxes” and in a group — from the primary one. You can choose any mailbox in the message itself.</string>
     <string name="primaryChip">primary</string>
     <string name="unreadShort">unread</string>
     <string name="resyncStarted">Resync started</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Trusted domains</string>
     <string name="trustedDomainsDesc">Corporate/self-signed CAs accepted for these domains</string>
     <string name="pinningRules">Certificates by fingerprint</string>
-    <string name="pinningRulesDesc">For these servers a certificate with the given SHA-256 fingerprint is accepted even if the system does not trust it (self-signed or issued by an internal CA).</string>
+    <string name="pinningRulesDesc">The app connects to these servers and their subdomains only if the certificate fingerprint matches. If it doesn’t match, there is no connection.</string>
     <string name="pinNoRules">None yet. A certificate you accept by fingerprint at sign-in also appears here.</string>
     <string name="fingerprintsCount">fingerprint(s)</string>
     <string name="deleteRule">Delete rule</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Available commands:\n\n• \"Compose [name]\" — new email\n• \"Reply\" — reply to current\n• \"Delete\" — delete email\n• \"Find [text]\" — search\n• \"Read\" — read email aloud\n• \"Archive\" — move to archive\n• \"Create meeting\" — new event\n• \"Tasks\" — task list\n• \"Settings\" — open settings</string>
     <string name="close">Close</string>
     <string name="gesturesTitle">Control gestures</string>
-    <string name="gesturesBody">In the message list:\n• Swipe right or left — actions from Settings → Email list → Swipes. You can set two actions per side.\n• Long press — select messages.\n• Pinch in — unread only; pinch out — clear the filter.\n• Pull down — check mail.\n• Back from a folder or filter — to the Inbox.\n\nIn a thread:\n• Swipe left or right — next or previous message of the thread.</string>
+    <string name="gesturesBody">In the message list:\n• Swipe right or left — actions from Settings → Email list → Swipes. You can set two actions per side.\n• Hold a message — card with buttons; circle on the left — select.\n• Pinch in — unread only; pinch out — clear the filter.\n• Pull down — check mail.\n• Back from a folder or filter — to the Inbox.\n\nIn a thread:\n• Swipe left or right — next or previous message of the thread.</string>
     <string name="newRule">New rule</string>
     <string name="noRules">No rules</string>
     <string name="noRulesHint">Create rules to automatically\nprocess incoming emails</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">“{name}” is a program or script. Such attachments often carry malware, so the app does not run them. If you expected this file, save it and scan it with antivirus software or contact your administrator.</string>
     <string name="attWarnTitle">Open file?</string>
     <string name="attWarnBody">“{name}” may contain macros or active content. Open it only if you trust the sender and expected this file.</string>
-    <string name="archiveFolderNotFound">No archive folder found. Choose one in Settings → mailbox → Advanced settings → Archive folder.</string>
+    <string name="archiveFolderNotFound">No archive folder found. Choose one in Settings → mailbox → Receiving → Archive folder.</string>
     <string name="trashFolderNotFound">Deleted Items folder not found</string>
     <string name="deleteForeverTitle">Delete permanently?</string>
     <string name="deleteForeverBody">The message is already in Deleted Items. It will be removed from the server and cannot be recovered.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">Preparing PDF…</string>
     <string name="pdfExportFailed">Could not create PDF</string>
     <string name="account">Account</string>
-    <string name="junkFolderNotFound">No junk folder found. Choose one in Settings → mailbox → Junk folder.</string>
+    <string name="junkFolderNotFound">No junk folder found. Choose one in Settings → mailbox → Receiving → Junk folder.</string>
     <string name="movedToJunk">Moved to Junk</string>
     <string name="movedToJunkLearned">Moved to Spam. Future emails from {sender} will go there too</string>
     <string name="spamLearn">Remember spam senders</string>
@@ -2282,7 +2282,7 @@
     <string name="oofStatusOn">Automatic replies are on</string>
     <string name="oofStatusOff">Automatic replies are off</string>
     <string name="oofStatusScheduled">Scheduled: {from} — {to}</string>
-    <string name="oofLoadFailed">The server didn’t respond — settings weren’t loaded. Check the connection and open this screen again.</string>
+    <string name="oofLoadFailed">The server didn’t respond. It isn’t known whether auto reply is on, so it can’t be changed here yet.</string>
     <string name="oofServerNote">Stored on the Exchange server: works even when the device is off, and shows in Outlook.</string>
     <string name="oofDeviceNote">This account has no server-side auto-reply over IMAP: the device replies, and only while the app receives mail. It’s more reliable to turn it on in the mail website settings.</string>
     <string name="oofOpenWeb">Open mail settings on the website</string>
@@ -2497,7 +2497,7 @@
     <string name="backupFromLogin">Restore from a backup</string>
     <string name="helpWhat">Learn more</string>
     <string name="notifySectionMail">New mail</string>
-    <string name="notifyNewMailHint">A notification appears when the app receives a message: at once (Instant mode) or at a scheduled check. How mail is checked is set per account: Settings → account → Check mail.\n\nNo notification for: Sent, Drafts and Spam, your own messages, messages older than two days and messages a rule marked as silent.</string>
+    <string name="notifyNewMailHint">A notification appears when the app receives a message: at once (Instant mode) or at a scheduled check. How mail is checked is set per account: Settings → account → Receiving → Check mail.\n\nNo notification for: Sent, Drafts and Spam, your own messages, messages older than two days and messages a rule marked as silent.</string>
     <string name="focusModeHint">Outside the chosen times there are no mail notifications. Around each time (±15 minutes) one summary arrives: how many messages came while it was quiet and from whom.\n\nMessages from VIPs, with VIP words in the subject and from an \"Always notify\" rule notify at once.\n\nMail itself arrives as usual — only notifications change. During quiet hours the summary waits until they end.</string>
     <string name="notifySectionImportant">Important mail</string>
     <string name="sectionNotifyBg">Notifications and background</string>
@@ -2543,9 +2543,9 @@
     <string name="scheduleOffHours">The rest of the time</string>
     <string name="scheduleAccounts">Accounts on the schedule</string>
     <string name="scheduleNoAccounts">None yet: choose On a schedule in the account’s Check mail</string>
-    <string name="scheduleHelp">Instant delivery (push) keeps a connection to the server and wakes the device every few minutes. At night and on weekends that wastes battery.\n\nWith On a schedule, mail arrives instantly during working hours and days, and the rest of the time the app checks every 15, 30 or 60 minutes.\n\nThe schedule is shared by all accounts set to On a schedule (Settings → account → Check mail). Other modes — Instant, Every 15 minutes, etc. — work as before.</string>
+    <string name="scheduleHelp">Instant delivery (push) keeps a connection to the server and wakes the device every few minutes. At night and on weekends that wastes battery.\n\nWith On a schedule, mail arrives instantly during working hours and days, and the rest of the time the app checks every 15, 30 or 60 minutes.\n\nThe schedule is shared by all accounts set to On a schedule (Settings → account → Receiving → Check mail). Other modes — Instant, Every 15 minutes, etc. — work as before.</string>
     <string name="expScheduleDesc">Instant during working hours, at an interval otherwise</string>
-    <string name="expScheduleHint">The account’s Check mail mode “On a schedule”. During working hours and days (by default 7:00–19:00, Mon–Fri) mail arrives instantly; otherwise it is checked every 15, 30 or 60 minutes. Turned on per account: Settings → account → Check mail.</string>
+    <string name="expScheduleHint">The account’s Check mail mode “On a schedule”. During working hours and days (by default 7:00–19:00, Mon–Fri) mail arrives instantly; otherwise it is checked every 15, 30 or 60 minutes. Turned on per account: Settings → account → Receiving → Check mail.</string>
     <string name="ruleAlwaysNoMove">\"Always notify\" and \"Move to folder\" don\'t work together: after moving, the notification can\'t open the message. Choose one.</string>
     <string name="focusDigestTitle">Mail during focus time</string>
     <string name="bgHintStrip">The device may stop the app in the background — notifications will be late</string>
@@ -2626,8 +2626,8 @@
     <string name="myDayDeferredCancelQ">Cancel the scheduled send?</string>
     <string name="srvRulesTitle">Server rules</string>
     <string name="srvRulesSection">Exchange rules</string>
-    <string name="srvRulesIntro">Rules from Outlook and OWA: turn on or off</string>
-    <string name="srvRulesMore">Exchange itself runs these rules — even when the device is off. Create and edit them in Outlook or OWA; here you can turn them on or off.\n\nRules that only Outlook on a computer runs (for example, playing a sound or starting a program) are not shown by the server. If there are such rules, the server may refuse changes from here — change the rule in Outlook then.</string>
+    <string name="srvRulesIntro">The server runs these rules, even when the device is off</string>
+    <string name="srvRulesMore">Exchange itself runs these rules, even when the device is off. Here you can create, turn on, turn off and delete them. To change the conditions, use Outlook or OWA.\n\nRules that only Outlook on a computer runs (for example, playing a sound or starting a program) are not shown by the server. If there are such rules, the server may refuse changes from here — change the rule in Outlook then.</string>
     <string name="srvRulesEmpty">No rules on the server</string>
     <string name="srvRulesOutlookBlob">The server refused to change the rule: the mailbox has rules that only Outlook on a computer runs. To keep them, change the rule in Outlook or OWA.</string>
     <string name="srvRulesBlobHint">The mailbox has computer-only Outlook rules — the server may refuse changes from here.</string>
@@ -3247,7 +3247,7 @@
     <string name="faq_mail_3_q">How do I get a deleted message back?</string>
     <string name="faq_mail_3_a">Right after deleting, an “Email Deleted · Undo” bar with a 7-second countdown appears at the bottom of the list, above the bottom panel — tap Undo. Archive and Move to Junk can be undone the same way. Later you can find the message in Deleted Items and move it back; for Exchange mailboxes there is also Recover deleted items in Settings.</string>
     <string name="faq_mail_4_q">Where do Archive and Move to Junk put a message?</string>
-    <string name="faq_mail_4_a">Archive moves the message out of the Inbox into the archive folder without deleting anything, like the Archive button in Outlook. Move to Junk puts it into the junk folder: its messages are not shown in All Mail and do not notify you, and Not spam brings a message back to the Inbox. Exchange does not mark these folders specially, so the app recognizes them by name in many languages (Archive, Архив, Junk Email, Нежелательная почта…). If it picked the wrong folder or none, choose one yourself: Settings → mailbox → Advanced settings → Archive folder and Junk folder.</string>
+    <string name="faq_mail_4_a">Archive moves the message out of the Inbox into the archive folder without deleting anything, like the Archive button in Outlook. Move to Junk puts it into the junk folder: its messages are not shown in All Mail and do not notify you, and Not spam brings a message back to the Inbox. Exchange does not mark these folders specially, so the app recognizes them by name in many languages (Archive, Архив, Junk Email, Нежелательная почта…). If it picked the wrong folder or none, choose one yourself: Settings → mailbox → Receiving → Archive folder and Junk folder.</string>
     <string name="faq_mail_5_q">What does a long press on a message do?</string>
     <string name="faq_mail_5_a">It opens the message card with buttons: reply, forward, read, follow up. More shows all actions in groups. You can keep your finger down, slide it onto a button and release. A long press on the sender picture selects several messages.</string>
     <string name="faq_mail_6_q">How do I pin a message to the top?</string>
@@ -3313,7 +3313,7 @@
     <string name="faq_notify_1_q">Why do notifications arrive late on iPhone?</string>
     <string name="faq_notify_1_a">While the app is open, mail arrives immediately. When it is in the background, iOS decides on its own when to wake it: more often if you use the app every day, less often in Low Power Mode or when the battery is low. To make it wake up more often, the developer’s server sends an empty “check your mail” signal through Apple every 15 minutes (unless all your mailboxes are set to Manually only), and the app checks your mailboxes itself, from this device; only the notification token is sent to the server. Don’t close the app by swiping it away in the app switcher: after that iOS wakes it neither on its own nor by a signal until you open the app again. Make sure Background App Refresh is on for Ogneliss Mail in iOS Settings.</string>
     <string name="faq_notify_2_q">How do I turn off notifications for one folder?</string>
-    <string name="faq_notify_2_a">Settings → account → Folder sync: the bell next to a folder’s switch turns notifications about its new messages on or off (with subfolders), and the folder keeps syncing. The ⋮ menu has Notifications: all folders and Notifications: no folders. There are never notifications for Sent, Drafts, Deleted Items or Junk.</string>
+    <string name="faq_notify_2_a">Settings → account → Receiving → Folder sync: the bell next to a folder’s switch turns notifications about its new messages on or off (with subfolders), and the folder keeps syncing. The ⋮ menu has Notifications: all folders and Notifications: no folders. There are never notifications for Sent, Drafts, Deleted Items or Junk.</string>
     <string name="faq_notify_3_q">Why are notifications delayed on Android?</string>
     <string name="faq_notify_3_a">After you add a mailbox, the app checks by itself what this phone needs for new-mail notifications and shows it as a single step: notifications, unrestricted battery use, exact reminders and the autostart screen of your phone manufacturer’s system (Xiaomi, Huawei, Samsung, nubia and others). The Allow all button opens the required system screens one by one. Without Google services, new-mail signals come through a UnifiedPush app (for example, ntfy); without one, mail is checked on a schedule. The same list: Settings → Sync and background → Permissions.</string>
     <string name="faq_notify_4_q">How do I check that notifications work?</string>
@@ -3466,7 +3466,7 @@
     <string name="archiveWhatSection">What to archive</string>
     <string name="archiveKindMail">Mail</string>
     <string name="archiveKindMailDesc">With attachments and folders, as in the mailbox</string>
-    <string name="archivePeriodHint">For IMAP and Exchange (EWS) mailboxes, messages older than the sync period are taken straight from the server. For ActiveSync, only the messages on this device, within the sync period (mailbox settings → Period; All mail — everything). Drafts, Outbox, Trash and Junk are not archived.</string>
+    <string name="archivePeriodHint">For IMAP and Exchange (EWS) mailboxes, messages older than the sync period are taken straight from the server. For ActiveSync, only the messages on this device, within the sync period (mailbox settings → Receiving → Period; All mail — everything). Drafts, Outbox, Trash and Junk are not archived.</string>
     <string name="archiveIncludeFlagged">Flagged and tracked</string>
     <string name="archiveIncludeFlaggedDesc">Archive messages that are still in progress too</string>
     <string name="archiveDeleteFromServer">Remove messages from the server</string>
@@ -3526,7 +3526,7 @@
     <string name="faq_archive_3_q">What if I forget the archive password?</string>
     <string name="faq_archive_3_a">Enter the recovery code shown when the archive was created instead of the password, then set a new password. Lost the code while the archive is open? Settings → Data and storage → Ogneliss archive → New recovery code. Without the password and the code nobody can open the archive: the key is not on our servers.</string>
     <string name="faq_archive_4_q">Why did some messages not go to the archive?</string>
-    <string name="faq_archive_4_a">Check the age first: by default messages older than 6 months go to the archive; if there are none, there is nothing to archive — choose a shorter age or All mail (Archive now). For IMAP and Exchange (EWS), messages older than the sync period are taken straight from the server; for ActiveSync, only the messages on this device (mailbox settings → Period → All mail — everything). Flagged and tracked messages are not archived by default (there is a switch in the archive settings), nor are drafts, Trash and Junk. If a text or an attachment did not download, the message stays in the mailbox and goes with the next archiving run.</string>
+    <string name="faq_archive_4_a">Check the age first: by default messages older than 6 months go to the archive; if there are none, there is nothing to archive — choose a shorter age or All mail (Archive now). For IMAP and Exchange (EWS), messages older than the sync period are taken straight from the server; for ActiveSync, only the messages on this device (mailbox settings → Receiving → Period → All mail — everything). Flagged and tracked messages are not archived by default (there is a switch in the archive settings), nor are drafts, Trash and Junk. If a text or an attachment did not download, the message stays in the mailbox and goes with the next archiving run.</string>
     <string name="faq_archive_5_q">How do I bring back mailboxes and settings from the archive on a new device?</string>
     <string name="faq_archive_5_a">On the sign-in screen tap Connect an Ogneliss archive (or Settings → Data and storage → Ogneliss archive), connect the archive copy and, under App settings in the archive, tap Restore on this device. Mailboxes, signatures, notes and settings are added; if the archive kept mailbox passwords, you do not need to sign in again.</string>
     <string name="greetHelloOnly">Hello,</string>
@@ -3544,10 +3544,10 @@
     <string name="sigNameShort">Short</string>
     <string name="sigNameFormal">Formal</string>
     <string name="faq_drafts_9_q">How do I change the greeting and signature in a message?</string>
-    <string name="faq_drafts_9_a">The app starts a message with a greeting: “Hello Name,”, or “Hello all,” for several recipients. If you have already written in this conversation, the reply gets a short form: “Name,” or “All,”. “Hello all,” is used only when every recipient is in your organisation; if some addresses belong to other organisations or public mail services (Gmail, Yahoo…), it is just “Hello,”. Above the message text there is a Greeting button with all variants: full, short, without a name and no greeting. The greeting is written in the app language, or in Russian if the recipient’s name is in Cyrillic. For each mailbox you can turn the greeting off or leave it without a name: Settings → mailbox → Signatures → Greeting in messages. The signature is inserted automatically; pick another one with the pen button at the bottom of the message, and manage signatures in Signatures.</string>
+    <string name="faq_drafts_9_a">The app starts a message with a greeting: “Hello Name,”, or “Hello all,” for several recipients. If you have already written in this conversation, the reply gets a short form: “Name,” or “All,”. “Hello all,” is used only when every recipient is in your organisation; if some addresses belong to other organisations or public mail services (Gmail, Yahoo…), it is just “Hello,”. Above the message text there is a Greeting button with all variants: full, short, without a name and no greeting. The greeting is written in the app language, or in Russian if the recipient’s name is in Cyrillic. For each mailbox you can turn the greeting off or leave it without a name: Settings → mailbox → Sending → Signatures → Greeting in messages. The signature is inserted automatically; pick another one with the pen button at the bottom of the message, and manage signatures in Signatures.</string>
     <string name="accSectionLook">Appearance</string>
     <string name="accSectionData">Data</string>
-    <string name="accAdvancedDesc">Server, sign-in, Archive and Junk folders, sync with the device, S/MIME</string>
+    <string name="accAdvancedDesc">Server, sign-in, security</string>
     <string name="accAdvancedDescExchange">Server, sign-in, shared mailbox, Archive and Junk folders, organisation policy, S/MIME</string>
     <string name="advancedSettingsDesc">Sync and background work, certificates, data protection, app sections, log, reset</string>
     <string name="sectionData">Data</string>
@@ -3847,7 +3847,7 @@
     <string name="notifyLinesHint">How many lines of the message to show in an expanded notification. 8 and 12 lines need the message text on the device; otherwise the beginning is shown.</string>
     <string name="tileIconOnly">Icon only</string>
     <string name="tileIconText">Icon and label</string>
-    <string name="favoritesTilesHint">Favorites are shown as tiles. The button before the switch makes a tile wide (icon and label) or small (icon only).</string>
+    <string name="favoritesTilesHint">Favorites are shown as tiles. The button before the switch makes a tile wide (icon and label) or small (icon only). App sections are always icons, in a row below the tiles.</string>
     <string name="experimentalTitle">Experimental features</string>
     <string name="experimentalDesc">Features on trial, off by default</string>
     <string name="experimentalIntro">New features we are trying out. They are off by default and may change, move to the main settings or be removed.</string>
@@ -4394,7 +4394,7 @@
     <string name="customGreetingHint">For example: Hello {to_first_name},</string>
     <string name="customGreetingSample">In the email</string>
     <string name="faq_drafts_11_q">How do I make my own greeting?</string>
-    <string name="faq_drafts_11_a">Settings → mailbox → Signatures → “Add custom greeting”. Type the text and insert fields with the buttons: {to_address} — the name as in the standard greeting; {to_first_name} and {to_last_name}; {part_of_day} — “Good morning”, “Good afternoon” or “Good evening” by the time of sending; your name, job title and phone. A field without a value disappears together with the extra comma. A new greeting becomes the mailbox greeting right away, and in a message all your greetings are in the “Greeting” button above the text. The same fields are available in the signature editor.</string>
+    <string name="faq_drafts_11_a">Settings → mailbox → Sending → Signatures → “Add custom greeting”. Type the text and insert fields with the buttons: {to_address} — the name as in the standard greeting; {to_first_name} and {to_last_name}; {part_of_day} — “Good morning”, “Good afternoon” or “Good evening” by the time of sending; your name, job title and phone. A field without a value disappears together with the extra comma. A new greeting becomes the mailbox greeting right away, and in a message all your greetings are in the “Greeting” button above the text. The same fields are available in the signature editor.</string>
     <string name="gmailAppPwTitle">Gmail — app password</string>
     <string name="gmailAppPwHint">Gmail connects with an app password — a separate password for mail apps that you can revoke at any time; you don\'t enter your main Google password. Turn on 2-Step Verification in your Google Account, create a password on the “App passwords” page (name it, for example, Ogneliss) and enter it here.</string>
     <string name="gmailConnectGoogleServices">Google Calendar and Contacts</string>
@@ -4522,7 +4522,7 @@
     <string name="favoritesGroupApps">Sections</string>
     <string name="favoritesSmartHint">Unread, flagged, follow-up, later, VIP and with attachments are now smart folders: turn on the ones you need</string>
     <string name="smartScopeView">Open mailbox</string>
-    <string name="smartScopeHint">Open mailbox is the one selected in the menu (in the account hub or a group — all of their mailboxes). A folder with chosen mailboxes shows in the menu only when one of them is open: your work and personal mailboxes get their own smart folders.</string>
+    <string name="smartScopeHint">Open mailbox is the one selected in the menu (in “All mailboxes” or a group — all of their mailboxes). A folder with chosen mailboxes shows in the menu only when one of them is open: your work and personal mailboxes get their own smart folders.</string>
     <string name="tasksShow">Show tasks</string>
     <string name="tasksShowDesc">In the menu and the bottom bar. When off, tasks are hidden but not deleted and keep syncing with your mailboxes</string>
     <string name="tasksHiddenHint">Tasks are hidden — turn on</string>
@@ -4657,4 +4657,20 @@
     <string name="sendingInMin">Sending in {n} min</string>
     <string name="calFreeUntil">No events until {date}</string>
     <string name="hiddenFoldersN">Hidden folders: {n}</string>
+    <string name="checkMessageTitle">Check your message</string>
+    <string name="noteDeleted">Note deleted</string>
+    <string name="peekAllActions">All actions</string>
+    <string name="accSending">Sending</string>
+    <string name="sigInReplies">{a}, in replies: {b}</string>
+    <string name="oofOtherAccount">Auto reply is on for {email}. If you turn it on here, it will be turned off there.</string>
+    <string name="oofReplaceTitle">Replace your text with the template?</string>
+    <string name="replaceAction">Replace</string>
+    <string name="sigTextEmpty">Enter the signature text</string>
+    <string name="serverHostEmpty">Enter the server address</string>
+    <string name="serverPortBad">The port is a number from 1 to 65535</string>
+    <string name="encryptionNone">No encryption</string>
+    <string name="smimeReplaceCert">Replace the certificate</string>
+    <string name="authWrongPassword">Wrong username or password</string>
+    <string name="pinFingerprintBad">This doesn’t look like a SHA-256 fingerprint</string>
+    <string name="domainInvalid">Enter a domain, for example example.com</string>
 </resources>

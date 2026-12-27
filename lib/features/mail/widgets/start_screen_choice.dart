@@ -5,7 +5,7 @@
 //  · в первой настройке (шаг 2, SetupMailboxScreen) — разделом;
 //  · у тех, кто настроил приложение раньше и начальный экран не выбирал, —
 //    один раз окном (maybeOfferStartScreen, после первой настройки).
-// Тот же выбор — «Настройки → Оформление → Начальный экран».
+// Тот же выбор — «Настройки → Список писем → Начальный экран».
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,9 +20,9 @@ import '../../../widgets/common/app_sheet.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../providers/start_screen.dart';
 
-/// Путь к настройке: «Настройки → Оформление → Начальный экран».
+/// Путь к настройке: «Настройки → Список писем → Начальный экран».
 String startScreenSettingPath(AppLocalizations l10n) =>
-    '${l10n.tr('settings')} → ${l10n.tr('appearanceTitle')} → ${l10n.tr('startScreen')}';
+    '${l10n.tr('settings')} → ${l10n.tr('mailListSettings')} → ${l10n.tr('startScreen')}';
 
 /// Окно выбора уже показано (или выбор сделан в первой настройке).
 const startScreenOfferedKey = 'start_screen_offered_v1';

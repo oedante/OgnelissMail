@@ -50,11 +50,11 @@ class SwipeActionPreview extends StatelessWidget {
       case SwipeAction.flag:
         return _SwipeConfig(AppIcons.flag, l10n.tr('flag'), AppColors.warningYellow);
       case SwipeAction.archive:
-        return _SwipeConfig(AppIcons.archive, l10n.tr('ntfArchive'), AppColors.primaryBlue);
+        return _SwipeConfig(AppIcons.archive, l10n.tr('archiveLbl'), AppColors.primaryBlue);
       case SwipeAction.delete:
         return _SwipeConfig(AppIcons.delete, l10n.tr('deleteLbl'), AppColors.errorRed);
       case SwipeAction.moveToJunk:
-        return _SwipeConfig(AppIcons.report, l10n.tr('spam'), AppColors.accentOrange);
+        return _SwipeConfig(AppIcons.report, l10n.tr('moveToJunk'), AppColors.accentOrange);
       case SwipeAction.moveTo:
         return _SwipeConfig(AppIcons.drive_file_move, l10n.tr('move'), AppColors.primaryBlue);
       case SwipeAction.snooze:
@@ -64,13 +64,13 @@ class SwipeActionPreview extends StatelessWidget {
       case SwipeAction.forward:
         return _SwipeConfig(AppIcons.forward, l10n.tr('forwardLbl'), AppColors.primaryBlue);
       case SwipeAction.createTask:
-        return _SwipeConfig(AppIcons.add_task, l10n.tr('swipePrevTask'), AppColors.successGreen);
+        return _SwipeConfig(AppIcons.check_box, l10n.tr('createTask'), AppColors.successGreen);
       case SwipeAction.findBySender:
         return _SwipeConfig(AppIcons.person_search, l10n.tr('swipePrevSender'), AppColors.primaryBlue);
       case SwipeAction.control:
         return _SwipeConfig(AppIcons.task_alt, l10n.tr('controlSet'), AppColors.successGreen);
       case SwipeAction.toOgna:
-        return _SwipeConfig(AppIcons.inventory_2, l10n.tr('ognaArchive'), AppColors.primaryBlue);
+        return _SwipeConfig(AppIcons.inventory_2, l10n.tr('toOgnaArchive'), AppColors.primaryBlue);
       case SwipeAction.none:
         return const _SwipeConfig(AppIcons.more_horiz, '', AppColors.tagGeneral);
     }

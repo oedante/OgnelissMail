@@ -1154,7 +1154,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
       context: context,
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(Space.l),
+          padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.l),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

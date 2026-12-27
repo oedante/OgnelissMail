@@ -18,6 +18,7 @@ import '../widgets/client_certificates_section.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../widgets/domain_dialog.dart';
 
 class SecuritySettingsScreen extends ConsumerStatefulWidget {
   const SecuritySettingsScreen({super.key});
@@ -175,60 +176,85 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
       );
 
   Future<void> _addTrustedHost() async {
-    final l10n = AppLocalizations.of(context);
-    final ctrl = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('trustedHost')),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          decoration: const InputDecoration(hintText: 'mail.example.com / 217.114.43.126'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tr('cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('add'))),
-        ],
-      ),
-    );
-    if (ok == true && ctrl.text.trim().isNotEmpty) {
-      await _svc.ensureTrustedCaDomain(ctrl.text.trim());
-      if (mounted) setState(() {});
-    }
-    ctrl.dispose();
+    // Доменом может быть и адрес сервера в цифрах.
+    final host = await askDomain(context,
+        title: AppLocalizations.of(context).tr('trustedHost'), hint: 'mail.example.com / 192.0.2.10');
+    if (host == null) return;
+    await _svc.ensureTrustedCaDomain(host);
+    if (mounted) setState(() {});
   }
 
   Future<void> _addPinRule() async {
+    final rule = await showDialog<PinRule>(context: context, builder: (_) => const _PinRuleDialog());
+    if (rule == null) return;
+    await _svc.addRule(rule);
+    if (mounted) setState(() {});
+  }
+}
+
+/// Домен и отпечатки сертификата. Пустой или непохожий на SHA-256 отпечаток
+/// не сохраняется: такое правило закрыло бы сервер совсем.
+class _PinRuleDialog extends StatefulWidget {
+  const _PinRuleDialog();
+
+  @override
+  State<_PinRuleDialog> createState() => _PinRuleDialogState();
+}
+
+class _PinRuleDialogState extends State<_PinRuleDialog> {
+  final _domain = TextEditingController();
+  final _prints = TextEditingController();
+  bool _badDomain = false;
+  bool _badPrint = false;
+
+  @override
+  void dispose() {
+    _domain.dispose();
+    _prints.dispose();
+    super.dispose();
+  }
+
+  void _add() {
+    final domain = cleanDomain(_domain.text);
+    final lines = _prints.text.split('\n').map((s) => s.trim()).where((s) => s.isNotEmpty);
+    final prints = lines.map(normalizeFingerprint).toList();
+    setState(() {
+      _badDomain = domain == null;
+      _badPrint = prints.isEmpty || prints.contains(null);
+    });
+    if (domain == null || _badPrint) return;
+    Navigator.of(context).pop(PinRule(domain: domain, sha256Fingerprints: prints.whereType<String>().toList()));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final domainCtrl = TextEditingController();
-    final fpCtrl = TextEditingController();
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('addPinRule')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(controller: domainCtrl, decoration: InputDecoration(labelText: l10n.tr('domain'))),
-            const SizedBox(height: Space.s),
-            TextField(
-              controller: fpCtrl,
-              decoration: InputDecoration(labelText: l10n.tr('sha256FieldLabel')),
-              maxLines: 3,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tr('cancel'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('add'))),
+    return AlertDialog(
+      scrollable: true,
+      title: Text(l10n.tr('addPinRule')),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _domain,
+            autofocus: true,
+            keyboardType: TextInputType.url,
+            decoration: InputDecoration(
+                labelText: l10n.tr('domain'), errorText: _badDomain ? l10n.tr('domainInvalid') : null),
+          ),
+          const SizedBox(height: Space.s),
+          TextField(
+            controller: _prints,
+            maxLines: 3,
+            decoration: InputDecoration(
+                labelText: l10n.tr('sha256FieldLabel'), errorText: _badPrint ? l10n.tr('pinFingerprintBad') : null),
+          ),
         ],
       ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        FilledButton(onPressed: _add, child: Text(l10n.tr('add'))),
+      ],
     );
-    if (result == true && domainCtrl.text.trim().isNotEmpty) {
-      final fps = fpCtrl.text.split('\n').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
-      await _svc.addRule(PinRule(domain: domainCtrl.text.trim(), sha256Fingerprints: fps));
-      setState(() {});
-    }
   }
 }

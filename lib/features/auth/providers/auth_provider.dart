@@ -817,6 +817,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
             status: AuthStatus.error,
             errorMessage: serverWantsAppPassword(why)
                 ? _l10n().tr('authAppPasswordRequired')
+                // Ответ сервера («[AUTHENTICATIONFAILED] Invalid credentials»)
+                // — в журнале, человеку — обычными словами.
+                : authErrorKindOf(why) == AuthErrorKind.password
+                    ? _l10n().tr('authWrongPassword')
                 : why.isNotEmpty
                     ? _l10n().tr('authImapFailedWhy').replaceAll('{why}', why)
                     : _l10n().tr('authImapFailed'),

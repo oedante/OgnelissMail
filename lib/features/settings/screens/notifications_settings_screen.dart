@@ -102,6 +102,7 @@ class NotificationsSettingsScreen extends ConsumerWidget {
               icon: AppIcons.notifications_active,
               title: l10n.tr('ntfTestAction'),
               subtitle: l10n.tr('ntfTestHint'),
+              trailing: const SizedBox.shrink(),
               onTap: () => unawaited(ref.read(notificationServiceProvider).showTestNotification()),
             ),
           ]),
@@ -356,7 +357,7 @@ class _NotificationLinesTileState extends ConsumerState<_NotificationLinesTile> 
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(AppIcons.notes, size: Sizes.icon, color: theme.colorScheme.onSurfaceVariant),
+            Icon(AppIcons.notes, size: Sizes.icon, color: theme.colorScheme.primary),
             const SizedBox(width: Space.l),
             Expanded(child: Text(l10n.tr('notifyLinesTitle'), style: theme.textTheme.bodyLarge)),
           ]),

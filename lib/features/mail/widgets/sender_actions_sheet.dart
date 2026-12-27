@@ -19,6 +19,7 @@ import '../../../services/mail/server_filters.dart';
 import '../../../services/rules/sender_rules_service.dart';
 import '../../../widgets/common/app_sheet.dart';
 import 'sender_block_server.dart';
+import '../../../widgets/common/inline_notice.dart' show quietNotice;
 
 String _domainOf(String email) {
   final e = email.toLowerCase().trim();
@@ -249,7 +250,7 @@ class _SweepSheet extends StatelessWidget {
 /// Показать итог действия строкой внизу экрана.
 void showSenderActionResult(BuildContext context, String? message) {
   if (message == null || !context.mounted) return;
-  ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(message)));
+  quietNotice(message);
 }
 
 /// Для меню письма: заблокирован ли отправитель (подпись пункта).

@@ -31,10 +31,10 @@ import '../../../core/permissions/app_permissions.dart';
 import '../../../core/platform/platform_diagnostics.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/background/foreground_sync_controller.dart';
+import 'feed_strips.dart';
 
 class BackgroundHintStrip extends ConsumerStatefulWidget {
   const BackgroundHintStrip({super.key});
@@ -208,40 +208,13 @@ class _BackgroundHintStripState extends ConsumerState<BackgroundHintStrip> with 
       required String action,
       required VoidCallback onAction,
       required VoidCallback onClose}) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 0),
-      constraints: const BoxConstraints(minHeight: 40),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: onAction,
-        child: Padding(
-          padding: const EdgeInsets.only(left: Space.m),
-          child: Row(children: [
-            Icon(AppIcons.notifications_off, size: 18, color: AppColors.warningText(context)),
-            const SizedBox(width: Space.s),
-            Expanded(
-              child: Text(
-                text,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelLarge?.copyWith(color: AppColors.mutedText(context)),
-              ),
-            ),
-            TextButton(onPressed: onAction, child: Text(action)),
-            IconButton(
-              tooltip: l10n.tr('close'),
-              icon: const Icon(AppIcons.close, size: 18),
-              onPressed: onClose,
-            ),
-          ]),
-        ),
-      ),
+    return FeedStrip(
+      icon: AppIcons.notifications_off,
+      iconColor: AppColors.warningText(context),
+      text: text,
+      actionLabel: action,
+      onAction: onAction,
+      onClose: onClose,
     );
   }
 }

@@ -48,6 +48,7 @@ import 'attachment_preview_screen.dart';
 import '../../../core/platform/app_share.dart';
 import '../../../widgets/common/quick_long_press.dart' show SecondaryTap, secondaryAsHold;
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/empty_state.dart';
 
 /// Модель вложения в хабе
 class AttachmentHubItem {
@@ -755,28 +756,17 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
     );
   }
 
-  Widget _empty(ThemeData theme, AppLocalizations l10n) => Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(AppIcons.attach_file, size: 64, color: theme.colorScheme.onSurface.withValues(alpha: 0.15)),
-            const SizedBox(height: Space.l),
-            Text(l10n.tr('noAttachmentsFound'), style: theme.textTheme.bodyMedium),
-            if (_filtersActive) ...[
-              const SizedBox(height: Space.s),
-              TextButton(
-                onPressed: () => setState(() {
+  Widget _empty(ThemeData theme, AppLocalizations l10n) => EmptyState(
+        icon: AppIcons.attach_file,
+        title: l10n.tr('noAttachmentsFound'),
+        actionLabel: _filtersActive ? l10n.tr('reset') : null,
+        onAction: () => setState(() {
                   _searchController.clear();
                   _searchQuery = '';
                   _period = _Period.all;
                   _sender = null;
                   _senderName = null;
                 }),
-                child: Text(l10n.tr('reset')),
-              ),
-            ],
-          ],
-        ),
       );
 
   Widget _buildItem(AttachmentHubItem item, ThemeData theme, AppLocalizations l10n) {

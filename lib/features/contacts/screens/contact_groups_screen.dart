@@ -97,9 +97,9 @@ class ContactGroupsScreen extends ConsumerWidget {
       subtitle: l10n.tr('groupMembersN').replaceAll('{n}', '${g.members.length}'),
       leading: const Icon(AppIcons.groups),
       items: [
-        ActionSheetItem(icon: AppIcons.edit, label: l10n.tr('compose'), value: 'write'),
+        ActionSheetItem(icon: AppIcons.mail, label: l10n.tr('compose'), value: 'write'),
         ActionSheetItem(icon: AppIcons.ios_share, label: l10n.tr('groupShare'), value: 'share'),
-        ActionSheetItem(icon: AppIcons.edit_note, label: l10n.tr('edit'), value: 'edit'),
+        ActionSheetItem(icon: AppIcons.edit, label: l10n.tr('edit'), value: 'edit'),
         ActionSheetItem(icon: AppIcons.delete, label: l10n.tr('delete'), value: 'delete', destructive: true),
       ],
     );
@@ -362,7 +362,7 @@ class _GroupEditorState extends ConsumerState<_GroupEditor> {
                   : Text(m.email, style: TextStyle(color: AppColors.mutedText(context))),
               trailing: IconButton(
                 tooltip: l10n.tr('delete'),
-                icon: const Icon(AppIcons.close),
+                icon: const Icon(AppIcons.delete),
                 onPressed: () => setState(() => _members = _members.where((x) => x != m).toList()),
               ),
             ),

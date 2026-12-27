@@ -190,9 +190,13 @@ void main() {
     expect(find.byType(HideableTopBar), findsNothing);
     expect(find.byType(HideableBottomBar), findsNothing);
 
-    // «Ещё» — карточка со всеми действиями по группам; «Переместить» — в
-    // «Упорядочить» (1.15.0).
+    // «Ещё» — сначала частые действия, остальные по группам — за «Все
+    // действия» (26.12.2026).
     await tester.tap(find.byTooltip('Ещё'));
+    await _settle(tester, rounds: 4);
+    expect(find.text('УПОРЯДОЧИТЬ'), findsNothing);
+    expect(find.text('Переместить'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('peek_all')));
     await _settle(tester, rounds: 4);
     expect(find.text('УПОРЯДОЧИТЬ'), findsOneWidget);
     expect(find.text('Переместить'), findsOneWidget);

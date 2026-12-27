@@ -69,6 +69,7 @@ class SectionNav extends ConsumerWidget {
           selected: selected,
           label: label,
           excludeSemantics: true,
+          onTap: () => go(route),
           child: InkWell(
             key: ValueKey('section_$key'),
             borderRadius: BorderRadius.circular(Radii.chip),

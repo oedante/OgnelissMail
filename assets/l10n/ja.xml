@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo では、アプリパスワードでカレンダーと連絡先にアクセスできます。Yahoo アカウント設定 → セキュリティ → アプリパスワード。</string>
     <string name="davAppPwHintYandex">Yandex ID でサインインしている場合、パスワードは不要です。パスワードで追加したメールボックスでは、id.yandex.ru → セキュリティで、カレンダーと連絡先用のアプリパスワードを作成してください。</string>
     <string name="davAppPwSaved">保存しました。カレンダーは次回の同期で更新されます。</string>
-    <string name="allAccounts">アカウントハブ</string>
+    <string name="allAccounts">すべてのメールボックス</string>
     <string name="allDay">終日</string>
     <string name="appearance">外観</string>
     <string name="archive">アーカイブ</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">メールのサイズを制限</string>
     <string name="threadingDesc">件名が同じメールを会話にまとめます</string>
     <string name="noAccounts">アカウントがありません</string>
-    <string name="accountsHint">送信には、既定でメインのアカウントが使われます。作成時には任意のアカウントを選べます（「代理送信」）。</string>
+    <string name="accountsHint">新しいメールは開いているメールボックスから送信され、「すべてのメールボックス」やグループではメインのメールボックスから送信されます。メール作成画面で別のメールボックスも選べます。</string>
     <string name="primaryChip">メイン</string>
     <string name="unreadShort">未読</string>
     <string name="resyncStarted">再同期を開始しました</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">信頼するドメイン</string>
     <string name="trustedDomainsDesc">これらのドメインでは、組織の CA や自己署名の CA を受け入れます</string>
     <string name="pinningRules">フィンガープリントで指定する証明書</string>
-    <string name="pinningRulesDesc">これらのサーバーでは、指定した SHA-256 フィンガープリントの証明書を、システムが信頼していなくても（自己署名または社内 CA 発行）受け入れます。</string>
+    <string name="pinningRulesDesc">これらのサーバーとそのサブドメインには、証明書のフィンガープリントが一致した場合だけ接続します。一致しなければ接続しません。</string>
     <string name="pinNoRules">まだありません。サインイン時にフィンガープリントで受け入れた証明書もここに表示されます。</string>
     <string name="fingerprintsCount">件のフィンガープリント</string>
     <string name="deleteRule">ルールを削除</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 使用できるコマンド:\n\n• 「作成 [名前]」— 新規メール\n• 「返信」— 表示中のメールに返信\n• 「削除」— メールを削除\n• 「検索 [テキスト]」— 検索\n• 「読み上げ」— メールを読み上げ\n• 「アーカイブ」— アーカイブに移動\n• 「会議を作成」— 新しい予定\n• 「タスク」— タスク一覧\n• 「設定」— 設定を開く</string>
     <string name="close">閉じる</string>
     <string name="gesturesTitle">操作のジェスチャー</string>
-    <string name="gesturesBody">メール一覧では:\n• 右または左にスワイプ — 設定 → メール一覧 → スワイプで決めた操作。左右それぞれに 2 つまで設定できます。\n• 長押し — メールを選択します。\n• ピンチイン — 未読のみ表示、ピンチアウト — フィルターを解除します。\n• 下に引く — メールを確認します。\n• フォルダーやフィルターから戻る — 受信トレイに戻ります。\n\n会話では:\n• 左または右にスワイプ — 会話内の次または前のメールに移動します。</string>
+    <string name="gesturesBody">メール一覧では:\n• 右または左にスワイプ — 設定 → メール一覧 → スワイプで決めた操作。左右それぞれに 2 つまで設定できます。\n• メールを長押し — ボタン付きカード、左の丸 — 選択。\n• ピンチイン — 未読のみ表示、ピンチアウト — フィルターを解除します。\n• 下に引く — メールを確認します。\n• フォルダーやフィルターから戻る — 受信トレイに戻ります。\n\n会話では:\n• 左または右にスワイプ — 会話内の次または前のメールに移動します。</string>
     <string name="newRule">新しいルール</string>
     <string name="noRules">ルールはありません</string>
     <string name="noRulesHint">ルールを作成すると、受信メールを\n自動で処理できます</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">「{name}」はプログラムまたはスクリプトです。このような添付ファイルにはマルウェアが含まれていることが多いため、アプリでは実行しません。心当たりのあるファイルの場合は、保存してウイルス対策ソフトでスキャンするか、管理者に問い合わせてください。</string>
     <string name="attWarnTitle">ファイルを開きますか？</string>
     <string name="attWarnBody">「{name}」にはマクロやアクティブコンテンツが含まれている可能性があります。差出人を信頼でき、このファイルに心当たりがある場合のみ開いてください。</string>
-    <string name="archiveFolderNotFound">アーカイブフォルダーが見つかりません。［設定］→［メールボックス］→［詳細設定］→［アーカイブフォルダー］で選択してください。</string>
+    <string name="archiveFolderNotFound">アーカイブフォルダーが見つかりません。［設定］→［メールボックス］→［受信］→［アーカイブフォルダー］で選択してください。</string>
     <string name="trashFolderNotFound">削除済みアイテムのフォルダーが見つかりません</string>
     <string name="deleteForeverTitle">完全に削除しますか？</string>
     <string name="deleteForeverBody">このメールはすでに削除済みアイテムにあります。サーバーから削除され、復元できません。</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">PDFを準備しています…</string>
     <string name="pdfExportFailed">PDFを作成できませんでした</string>
     <string name="account">アカウント</string>
-    <string name="junkFolderNotFound">迷惑メールフォルダーが見つかりません。［設定］→［メールボックス］→［迷惑メールフォルダー］で選択してください。</string>
+    <string name="junkFolderNotFound">迷惑メールフォルダーが見つかりません。［設定］→［メールボックス］→［受信］→［迷惑メールフォルダー］で選択してください。</string>
     <string name="movedToJunk">迷惑メールに移動しました</string>
     <string name="movedToJunkLearned">迷惑メールに移動しました。{sender} からの今後のメールも迷惑メールに入ります</string>
     <string name="spamLearn">迷惑メールの送信者を記憶</string>
@@ -2268,7 +2268,7 @@
     <string name="oofStatusOn">自動応答はオンです</string>
     <string name="oofStatusOff">自動応答はオフです</string>
     <string name="oofStatusScheduled">スケジュール設定: {from} — {to}</string>
-    <string name="oofLoadFailed">サーバーが応答しないため、設定を読み込めませんでした。接続を確認して、この画面を開き直してください。</string>
+    <string name="oofLoadFailed">サーバーが応答しませんでした。自動返信が有効か不明なため、ここではまだ変更できません。</string>
     <string name="oofServerNote">Exchangeサーバーに保存されます。デバイスの電源が切れていても動作し、Outlookにも表示されます。</string>
     <string name="oofDeviceNote">このIMAPアカウントにはサーバー側の自動応答がありません。返信はデバイスが行い、アプリがメールを受信している間のみ動作します。メールのウェブサイトの設定でオンにするほうが確実です。</string>
     <string name="oofOpenWeb">ウェブサイトでメール設定を開く</string>
@@ -2479,7 +2479,7 @@
     <string name="backupFromLogin">バックアップから復元</string>
     <string name="helpWhat">詳細</string>
     <string name="notifySectionMail">新着メール</string>
-    <string name="notifyNewMailHint">アプリがメッセージを受信すると通知が表示されます。即時（即時モード）または定期チェック時に表示されます。メールの確認方法はアカウントごとに設定します：設定 → アカウント → メールの確認。\n\n次の場合は通知されません：送信済み、下書き、迷惑メール、自分が送信したメッセージ、2日より古いメッセージ、ルールでサイレントに設定されたメッセージ。</string>
+    <string name="notifyNewMailHint">アプリがメッセージを受信すると通知が表示されます。即時（即時モード）または定期チェック時に表示されます。メールの確認方法はアカウントごとに設定します：設定 → アカウント → 受信 → メールの確認。\n\n次の場合は通知されません：送信済み、下書き、迷惑メール、自分が送信したメッセージ、2日より古いメッセージ、ルールでサイレントに設定されたメッセージ。</string>
     <string name="focusModeHint">選択した時刻以外は、メールの通知は届きません。各時刻の前後（±15分）に、静かな間に届いたメッセージの件数と差出人をまとめた通知が1件届きます。\n\nVIPからのメッセージ、件名にVIPのキーワードを含むメッセージ、「常に通知」ルールに該当するメッセージはすぐに通知されます。\n\nメール自体はいつもどおり届き、変わるのは通知だけです。サイレント時間中は、サイレント時間が終わるまで要約通知は保留されます。</string>
     <string name="notifySectionImportant">重要なメール</string>
     <string name="sectionNotifyBg">通知とバックグラウンド</string>
@@ -2525,9 +2525,9 @@
     <string name="scheduleOffHours">それ以外の時間</string>
     <string name="scheduleAccounts">スケジュール設定のアカウント</string>
     <string name="scheduleNoAccounts">まだありません: アカウントの「メールの確認」で「スケジュール」を選択してください</string>
-    <string name="scheduleHelp">即時配信（プッシュ）はサーバーとの接続を維持し、数分ごとにデバイスを起動します。夜間や週末にはバッテリーの無駄になります。\n\n「スケジュール」を使うと、勤務時間と勤務日はメールが即時に届き、それ以外の時間はアプリが15分、30分、または60分ごとに確認します。\n\nスケジュールは、「スケジュール」に設定したすべてのアカウントで共通です（設定 → アカウント → メールの確認）。ほかのモード（即時、15分ごとなど）はこれまでどおり動作します。</string>
+    <string name="scheduleHelp">即時配信（プッシュ）はサーバーとの接続を維持し、数分ごとにデバイスを起動します。夜間や週末にはバッテリーの無駄になります。\n\n「スケジュール」を使うと、勤務時間と勤務日はメールが即時に届き、それ以外の時間はアプリが15分、30分、または60分ごとに確認します。\n\nスケジュールは、「スケジュール」に設定したすべてのアカウントで共通です（設定 → アカウント → 受信 → メールの確認）。ほかのモード（即時、15分ごとなど）はこれまでどおり動作します。</string>
     <string name="expScheduleDesc">勤務時間は即時、それ以外は一定間隔で確認</string>
-    <string name="expScheduleHint">アカウントの「メールの確認」モードの「スケジュール」。勤務時間と勤務日（初期設定は月〜金の7:00〜19:00）はメールが即時に届き、それ以外は15分、30分、または60分ごとに確認されます。アカウントごとにオンにします: 設定 → アカウント → メールの確認。</string>
+    <string name="expScheduleHint">アカウントの「メールの確認」モードの「スケジュール」。勤務時間と勤務日（初期設定は月〜金の7:00〜19:00）はメールが即時に届き、それ以外は15分、30分、または60分ごとに確認されます。アカウントごとにオンにします: 設定 → アカウント → 受信 → メールの確認。</string>
     <string name="ruleAlwaysNoMove">「常に通知」と「フォルダーに移動」は併用できません。移動後は、通知からメッセージを開けなくなります。どちらか一方を選択してください。</string>
     <string name="focusDigestTitle">集中モード中のメール</string>
     <string name="bgHintStrip">デバイスがバックグラウンドのアプリを停止することがあります — 通知が遅れます</string>
@@ -2608,8 +2608,8 @@
     <string name="myDayDeferredCancelQ">予約送信を取り消しますか？</string>
     <string name="srvRulesTitle">サーバールール</string>
     <string name="srvRulesSection">Exchangeのルール</string>
-    <string name="srvRulesIntro">OutlookとOWAのルール: オン／オフを切り替えます</string>
-    <string name="srvRulesMore">これらのルールはExchange自身が実行します — デバイスの電源が切れていても動作します。作成と編集はOutlookまたはOWAで行ってください。ここではオン／オフを切り替えられます。\n\nコンピューター上のOutlookだけが実行するルール（たとえば音を鳴らす、プログラムを起動するなど）は、サーバーから表示されません。そのようなルールがある場合、ここからの変更をサーバーが拒否することがあります。その場合はOutlookでルールを変更してください。</string>
+    <string name="srvRulesIntro">デバイスの電源が切れていても、サーバーがルールを実行します</string>
+    <string name="srvRulesMore">デバイスの電源が切れていても、Exchange がこれらのルールを実行します。ここでは作成、有効化、無効化、削除ができます。条件の変更は Outlook または OWA で行います。\n\nコンピューター上のOutlookだけが実行するルール（たとえば音を鳴らす、プログラムを起動するなど）は、サーバーから表示されません。そのようなルールがある場合、ここからの変更をサーバーが拒否することがあります。その場合はOutlookでルールを変更してください。</string>
     <string name="srvRulesEmpty">サーバーにルールはありません</string>
     <string name="srvRulesOutlookBlob">サーバーがルールの変更を拒否しました。このメールボックスには、パソコンの Outlook だけが実行するルールがあります。それらを残すには、Outlook または OWA でルールを変更してください。</string>
     <string name="srvRulesBlobHint">このメールボックスにはパソコン専用の Outlook ルールがあります。ここからの変更はサーバーに拒否される場合があります。</string>
@@ -3228,7 +3228,7 @@
     <string name="faq_mail_3_q">削除したメールを元に戻すには？</string>
     <string name="faq_mail_3_a">削除した直後、リストの下部、下部パネルの上に、7秒のカウントダウン付きの「メールを削除しました · 元に戻す」バーが表示されます。「元に戻す」をタップしてください。「アーカイブ」と「迷惑メールへ移動」も同じ方法で取り消せます。あとから「削除済みアイテム」でメールを見つけて戻すこともできます。Exchangeのメールボックスでは、設定の「削除済みアイテムを復元」も使えます。</string>
     <string name="faq_mail_4_q">「アーカイブ」と「迷惑メールへ移動」でメールはどこに移動しますか？</string>
-    <string name="faq_mail_4_a">「アーカイブ」は、何も削除せずにメールを受信トレイからアーカイブフォルダーに移動します。Outlookのアーカイブボタンと同じです。「迷惑メールへ移動」はメールを迷惑メールフォルダーに入れます。そのフォルダー内のメールは「すべてのメール」に表示されず、通知も届きません。「迷惑メールではない」を選ぶと受信トレイに戻ります。Exchangeはこれらのフォルダーを特別に区別しないため、アプリは多くの言語のフォルダー名から判別します（Archive、アーカイブ、Junk Email、迷惑メール…）。違うフォルダーが選ばれた場合や、見つからなかった場合は、自分で選択してください：設定 → メールボックス → 詳細設定 → アーカイブフォルダーと迷惑メールフォルダー。</string>
+    <string name="faq_mail_4_a">「アーカイブ」は、何も削除せずにメールを受信トレイからアーカイブフォルダーに移動します。Outlookのアーカイブボタンと同じです。「迷惑メールへ移動」はメールを迷惑メールフォルダーに入れます。そのフォルダー内のメールは「すべてのメール」に表示されず、通知も届きません。「迷惑メールではない」を選ぶと受信トレイに戻ります。Exchangeはこれらのフォルダーを特別に区別しないため、アプリは多くの言語のフォルダー名から判別します（Archive、アーカイブ、Junk Email、迷惑メール…）。違うフォルダーが選ばれた場合や、見つからなかった場合は、自分で選択してください：設定 → メールボックス → 受信 → アーカイブフォルダーと迷惑メールフォルダー。</string>
     <string name="faq_mail_5_q">メールを長押しするとどうなりますか？</string>
     <string name="faq_mail_5_a">ボタン付きのメールカードが開きます：返信、転送、既読、追跡。「その他」をタップすると、すべての操作がグループ別に表示されます。指を押したままボタンの上にスライドして離すこともできます。差出人のアイコンを長押しすると、複数のメールを選択できます。</string>
     <string name="faq_mail_6_q">メールを上部に固定するには？</string>
@@ -3294,7 +3294,7 @@
     <string name="faq_notify_1_q">iPhoneで通知が遅れて届くのはなぜですか？</string>
     <string name="faq_notify_1_a">アプリを開いている間は、メールがすぐに届きます。バックグラウンドにある場合は、iOSがいつアプリを起動するかを自分で判断します。毎日アプリを使っていると頻度が上がり、低電力モード中やバッテリー残量が少ないときは下がります。起動の頻度を上げるため、開発者のサーバーが15分ごとにAppleを通じて空の「メールを確認」シグナルを送り（すべてのメールボックスが「手動のみ」の場合を除く）、アプリがこのデバイスから自分でメールボックスを確認します。サーバーに送られるのは通知トークンだけです。アプリスイッチャーでスワイプして終了しないでください。終了すると、アプリを再び開くまで、iOSは自動でもシグナルでもアプリを起動しなくなります。iOSの設定で、Ogneliss Mailの「Appのバックグラウンド更新」がオンになっていることを確認してください。</string>
     <string name="faq_notify_2_q">1つのフォルダーの通知をオフにするには？</string>
-    <string name="faq_notify_2_a">設定 → アカウント → フォルダー同期：フォルダーのスイッチの横にあるベルで、そのフォルダー（サブフォルダー含む）の新着メール通知をオン・オフできます。フォルダーの同期は続きます。⋮メニューには「通知：すべてのフォルダー」と「通知：フォルダーなし」があります。送信済み、下書き、削除済みアイテム、迷惑メールの通知は常にありません。</string>
+    <string name="faq_notify_2_a">設定 → アカウント → 受信 → フォルダー同期：フォルダーのスイッチの横にあるベルで、そのフォルダー（サブフォルダー含む）の新着メール通知をオン・オフできます。フォルダーの同期は続きます。⋮メニューには「通知：すべてのフォルダー」と「通知：フォルダーなし」があります。送信済み、下書き、削除済みアイテム、迷惑メールの通知は常にありません。</string>
     <string name="faq_notify_3_q">Androidで通知がすぐに届かないのはなぜですか？</string>
     <string name="faq_notify_3_a">メールボックスを追加すると、新着メールの通知にこのスマートフォンで何が必要かをアプリが自動で確認し、1 つのステップにまとめて表示します：通知、バッテリー使用の制限なし、正確なリマインダー、メーカー独自のシステムの自動起動の画面（Xiaomi、Huawei、Samsung、nubia など）。「すべて許可」ボタンで、必要なシステム画面が順番に開きます。Google サービスがない場合、新着メールのシグナルは UnifiedPush アプリ（ntfy など）経由で届き、それもない場合はメールが定期的に確認されます。同じ一覧：設定 → 同期とバックグラウンド → 権限。</string>
     <string name="faq_notify_4_q">通知が機能しているか確認するには？</string>
@@ -3441,7 +3441,7 @@
     <string name="archiveWhatSection">アーカイブする内容</string>
     <string name="archiveKindMail">メール</string>
     <string name="archiveKindMailDesc">添付ファイルとフォルダーを含め、メールボックスと同じ状態で保存します</string>
-    <string name="archivePeriodHint">アーカイブの対象は、このデバイスにあるメールのうち、メールボックスの同期期間内のものです（メールボックスの設定 → 期間）。それより古いメールをアーカイブするには、そこで「すべてのメール」を選んでください。下書き、送信トレイ、ゴミ箱、迷惑メールはアーカイブされません。</string>
+    <string name="archivePeriodHint">アーカイブの対象は、このデバイスにあるメールのうち、メールボックスの同期期間内のものです（メールボックスの設定 → 受信 → 期間）。それより古いメールをアーカイブするには、そこで「すべてのメール」を選んでください。下書き、送信トレイ、ゴミ箱、迷惑メールはアーカイブされません。</string>
     <string name="archiveIncludeFlagged">フラグ付きと追跡中</string>
     <string name="archiveIncludeFlaggedDesc">対応中のメールもアーカイブします</string>
     <string name="archiveDeleteFromServer">サーバーからメールを削除</string>
@@ -3519,10 +3519,10 @@
     <string name="sigNameShort">簡易</string>
     <string name="sigNameFormal">フォーマル</string>
     <string name="faq_drafts_9_q">メールのあいさつ文と署名を変更するには？</string>
-    <string name="faq_drafts_9_a">アプリはメールの冒頭にあいさつ文を入れます。「名前様」、宛先が複数の場合は「皆様」です。この会話ですでに書いたことがある場合、返信には短い形「名前さん」または「皆さん」が使われます。「皆様」は、すべての宛先が自分の組織内にある場合のみ使われます。他の組織や一般のメールサービス（Gmail、Yahoo…）のアドレスが含まれる場合は、「お世話になっております。」だけになります。メール本文の上にある「あいさつ文」ボタンから、すべてのパターン（フル、短縮、名前なし、あいさつ文なし）を選べます。あいさつ文はアプリの言語で書かれますが、宛先の名前がキリル文字の場合はロシア語になります。メールボックスごとに、あいさつ文をオフにしたり、名前なしにしたりできます：設定 → メールボックス → 署名 → メールのあいさつ文。署名は自動で挿入されます。別の署名は、メール下部のペンのボタンで選べます。署名の管理は「署名」で行います。</string>
+    <string name="faq_drafts_9_a">アプリはメールの冒頭にあいさつ文を入れます。「名前様」、宛先が複数の場合は「皆様」です。この会話ですでに書いたことがある場合、返信には短い形「名前さん」または「皆さん」が使われます。「皆様」は、すべての宛先が自分の組織内にある場合のみ使われます。他の組織や一般のメールサービス（Gmail、Yahoo…）のアドレスが含まれる場合は、「お世話になっております。」だけになります。メール本文の上にある「あいさつ文」ボタンから、すべてのパターン（フル、短縮、名前なし、あいさつ文なし）を選べます。あいさつ文はアプリの言語で書かれますが、宛先の名前がキリル文字の場合はロシア語になります。メールボックスごとに、あいさつ文をオフにしたり、名前なしにしたりできます：設定 → メールボックス → 送信 → 署名 → メールのあいさつ文。署名は自動で挿入されます。別の署名は、メール下部のペンのボタンで選べます。署名の管理は「署名」で行います。</string>
     <string name="accSectionLook">外観</string>
     <string name="accSectionData">データ</string>
-    <string name="accAdvancedDesc">サーバー、サインイン、アーカイブと迷惑メールのフォルダー、デバイスとの同期、S/MIME</string>
+    <string name="accAdvancedDesc">サーバー、サインイン、セキュリティ</string>
     <string name="accAdvancedDescExchange">サーバー、サインイン、共有メールボックス、アーカイブと迷惑メールのフォルダー、組織のポリシー、S/MIME</string>
     <string name="advancedSettingsDesc">同期とバックグラウンド動作、証明書、データ保護、アプリのセクション、ログ、リセット</string>
     <string name="sectionData">データ</string>
@@ -3820,7 +3820,7 @@
     <string name="notifyLinesHint">展開した通知に表示するメール本文の行数。8 行と 12 行は本文が端末にある場合のみ。ない場合は冒頭を表示します。</string>
     <string name="tileIconOnly">アイコンのみ</string>
     <string name="tileIconText">アイコンと名前</string>
-    <string name="favoritesTilesHint">お気に入りはタイルで表示されます。スイッチの前のボタンで、幅広（アイコンと名前）か小（アイコンのみ）を選びます。</string>
+    <string name="favoritesTilesHint">お気に入りはタイルで表示されます。スイッチの前のボタンで、幅広（アイコンと名前）か小（アイコンのみ）を選びます。アプリの各セクションは常にアイコンで、タイルの下に並びます。</string>
     <string name="experimentalTitle">試験的な機能</string>
     <string name="experimentalDesc">お試し中の機能（初期設定はオフ）</string>
     <string name="experimentalIntro">試験中の新機能です。初期設定はオフで、変更されたり、通常の設定に移ったり、削除されたりすることがあります。</string>
@@ -4367,7 +4367,7 @@
     <string name="customGreetingHint">例: {to_last_name}様</string>
     <string name="customGreetingSample">メールでは</string>
     <string name="faq_drafts_11_q">自分の挨拶を作るには？</string>
-    <string name="faq_drafts_11_a">設定 → メールボックス → 署名 →「挨拶を追加」。文面を入力し、ボタンでフィールドを挿入します：{to_address} — 通常の挨拶と同じ宛名、{to_first_name} と {to_last_name}、{part_of_day} — 送信時刻に応じて「おはようございます」「こんにちは」「こんばんは」、そしてあなたの名前・役職・電話番号。値のないフィールドは余分な読点とともに消えます。新しい挨拶はすぐにそのメールボックスの挨拶になり、メールでは本文上の「挨拶」ボタンにすべての挨拶が表示されます。同じフィールドは署名エディタでも使えます。</string>
+    <string name="faq_drafts_11_a">設定 → メールボックス → 送信 → 署名 →「挨拶を追加」。文面を入力し、ボタンでフィールドを挿入します：{to_address} — 通常の挨拶と同じ宛名、{to_first_name} と {to_last_name}、{part_of_day} — 送信時刻に応じて「おはようございます」「こんにちは」「こんばんは」、そしてあなたの名前・役職・電話番号。値のないフィールドは余分な読点とともに消えます。新しい挨拶はすぐにそのメールボックスの挨拶になり、メールでは本文上の「挨拶」ボタンにすべての挨拶が表示されます。同じフィールドは署名エディタでも使えます。</string>
     <string name="gmailAppPwTitle">Gmail — アプリ パスワード</string>
     <string name="gmailAppPwHint">Gmail はアプリ パスワードで接続します。メールアプリ専用の別のパスワードで、いつでも取り消せます。Google のメインのパスワードは入力しません。Google アカウントで 2 段階認証プロセスを有効にし、「アプリ パスワード」ページでパスワードを作成して（名前は例えば Ogneliss）、ここに入力してください。</string>
     <string name="gmailConnectGoogleServices">Google カレンダーと連絡先</string>
@@ -4495,7 +4495,7 @@
     <string name="favoritesGroupApps">セクション</string>
     <string name="favoritesSmartHint">未読・フラグ付き・フォローアップ・後で・VIP・添付ありはスマートフォルダになりました。必要なものをオンにしてください</string>
     <string name="smartScopeView">開いているメールボックス</string>
-    <string name="smartScopeHint">開いているメールボックスはメニューで選んだもの（アカウントハブやグループではそのすべて）。特定のメールボックス用フォルダは、そのいずれかを開いているときだけメニューに表示されます。仕事用と個人用で別々のスマートフォルダを使えます。</string>
+    <string name="smartScopeHint">開いているメールボックスはメニューで選んだもの（「すべてのメールボックス」やグループではそのすべて）。特定のメールボックス用フォルダは、そのいずれかを開いているときだけメニューに表示されます。仕事用と個人用で別々のスマートフォルダを使えます。</string>
     <string name="tasksShow">タスクを表示</string>
     <string name="tasksShowDesc">メニューと下部バーに表示します。オフにするとタスクは非表示になりますが、削除されず、メールボックスとの同期も続きます</string>
     <string name="tasksHiddenHint">タスクは非表示 — オンにする</string>
@@ -4630,4 +4630,20 @@
     <string name="sendingInMin">{n}分後に送信</string>
     <string name="calFreeUntil">{date}まで予定はありません</string>
     <string name="hiddenFoldersN">非表示のフォルダ: {n}</string>
+    <string name="checkMessageTitle">メールを確認してください</string>
+    <string name="noteDeleted">メモを削除しました</string>
+    <string name="peekAllActions">すべての操作</string>
+    <string name="accSending">送信</string>
+    <string name="sigInReplies">{a}、返信：{b}</string>
+    <string name="oofOtherAccount">自動返信は {email} で有効です。ここで有効にすると、そちらは無効になります。</string>
+    <string name="oofReplaceTitle">入力した文章をテンプレートに置き換えますか？</string>
+    <string name="replaceAction">置き換える</string>
+    <string name="sigTextEmpty">署名の文章を入力してください</string>
+    <string name="serverHostEmpty">サーバーのアドレスを入力してください</string>
+    <string name="serverPortBad">ポートは 1～65535 の数字です</string>
+    <string name="encryptionNone">暗号化なし</string>
+    <string name="smimeReplaceCert">証明書を置き換える</string>
+    <string name="authWrongPassword">ユーザー名またはパスワードが正しくありません</string>
+    <string name="pinFingerprintBad">SHA-256 フィンガープリントではないようです</string>
+    <string name="domainInvalid">ドメインを入力してください（例: example.com）</string>
 </resources>

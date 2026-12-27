@@ -24,6 +24,7 @@ import '../../widgets/common/app_sheet.dart';
 import '../settings/providers/settings_provider.dart';
 import 'flip_clock.dart';
 import 'weather_scene.dart' show nowCardPlaceProvider, nowCardSwipeProvider;
+import '../../widgets/ui/app_menu_button.dart';
 
 IconData weatherIcon(WeatherKind? k, {bool night = false}) => switch (k) {
       WeatherKind.clear => night ? AppIcons.clear_night : AppIcons.clear_day,
@@ -548,13 +549,13 @@ class _Cities extends ConsumerWidget {
                   icon: Icon(AppIcons.widgets, fill: 0, color: muted.withValues(alpha: full ? 0.4 : 1)),
                   onPressed: full ? null : () => unawaited(n.setInWidgets(p.key, true)),
                 ),
-              PopupMenuButton<String>(
+              AppMenuButton<String>(
                 key: ValueKey('weather_menu_${p.key}'),
                 icon: Icon(AppIcons.more_vert, color: muted),
                 onSelected: (v) => unawaited(v == 'first' ? n.makeFirst(p.key) : n.removePlace(p.key)),
                 itemBuilder: (_) => [
-                  if (i > 0) PopupMenuItem(value: 'first', child: Text(l10n.tr('weatherMakeFirst'))),
-                  PopupMenuItem(value: 'remove', child: Text(l10n.tr('weatherRemoveSecond'))),
+                  if (i > 0) AppMenuEntry(value: 'first', icon: AppIcons.arrow_upward, label: l10n.tr('weatherMakeFirst')),
+                  AppMenuEntry(value: 'remove', icon: AppIcons.delete, label: l10n.tr('weatherRemoveSecond'), destructive: true),
                 ],
               ),
             ]),

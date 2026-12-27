@@ -23,6 +23,7 @@ import 'msg_reader.dart';
 import 'tnef/mapi_contacts.dart';
 import 'tnef/tnef_decoder.dart';
 import 'tnef/tnef_props.dart';
+import '../../core/utils/encoded_words.dart';
 
 /// Адрес из заголовка письма.
 class EmlAddress {
@@ -479,7 +480,7 @@ class EmlReader {
       if (raw == null) return null;
       var v = raw.trim();
       if (v.length > 1 && v.startsWith('"') && v.endsWith('"')) v = v.substring(1, v.length - 1);
-      if (v.contains('=?')) v = MailCodec.decodeHeader(v) ?? v;
+      if (v.contains('=?')) v = decodeEncodedWords(v);
       v = fix8bit(v);
       v = v.replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1f]'), '_').trim();
       return v.isEmpty ? null : v;

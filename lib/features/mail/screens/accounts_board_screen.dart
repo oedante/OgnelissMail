@@ -50,6 +50,7 @@ import '../providers/mail_providers.dart';
 import '../providers/smart_folders.dart';
 import '../widgets/mail_freshness_line.dart';
 import 'outbox_screen.dart' show OutboxItem, outboxItemsProvider, kOutboxFolderId;
+import '../../../widgets/ui/empty_state.dart';
 
 /// Папки ящиков на карточке (кроме «Входящих» — они всегда): ящик → папки.
 /// Умные папки — «smart:<id>» (30.11.2026).
@@ -210,7 +211,7 @@ class AccountsBoardScreen extends ConsumerWidget {
             if (accounts.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(Space.xl),
-                child: Center(child: Text(l10n.tr('noAccounts'))),
+                child: EmptyState(icon: AppIcons.mail, title: l10n.tr('noAccounts')),
               )
             else ...[
               _BoardSummary(accounts: accounts),
@@ -308,7 +309,7 @@ class _BoardSummary extends ConsumerWidget {
           Expanded(
             child: _SummaryHalf(
               key: const ValueKey('board_summary_events'),
-              icon: AppIcons.calendar_today,
+              icon: AppIcons.today,
               value: events,
               label: l10n.plural('boardEventsTodayLabel', events),
               onTap: () => context.go('/calendar'),
@@ -447,7 +448,7 @@ class _AccountRow extends ConsumerWidget {
             child: LayoutBuilder(builder: (context, box) {
               final newStat = stat(AppIcons.mail, l10n.plural('boardNewN', inboxUnread),
                   key: ValueKey('board_new_${account.id}'));
-              final eventStat = stat(AppIcons.calendar_today, events > 0 ? l10n.plural('boardEventsN', events) : '—',
+              final eventStat = stat(AppIcons.today, events > 0 ? l10n.plural('boardEventsN', events) : '—',
                   key: ValueKey('board_events_${account.id}'));
               final status = MailFreshnessLine(
                 accounts: [account],
@@ -555,7 +556,7 @@ class _BoardTiles extends ConsumerWidget {
     final tiles = <Widget>[
       _Tile(
         key: const ValueKey('board_tile_today'),
-        icon: AppIcons.calendar_today,
+        icon: AppIcons.today,
         title: l10n.tr('today'),
         value: l10n.plural('boardEventsN', events.length),
         note: Text(eventsNote, maxLines: 3, overflow: TextOverflow.ellipsis,

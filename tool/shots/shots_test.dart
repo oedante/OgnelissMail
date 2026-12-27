@@ -1019,6 +1019,11 @@ void main() {
     }))!;
     await _shot(tester, 'account_switch', const AccountScreen(accountId: 'a1'), theme: _themes['light']!(), db: db,
         prefs: prefs);
+    // «Получение» и «Отправка» — отдельными экранами (26.12.2026).
+    for (final p in [AccountPage.receiving, AccountPage.sending, AccountPage.advanced]) {
+      await _shot(tester, 'account_${p.name}', AccountScreen(accountId: 'a1', page: p), theme: _themes['light']!(), db: db,
+          prefs: prefs);
+    }
     await tester.runAsync(db.close);
   });
 

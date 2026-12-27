@@ -7,6 +7,8 @@
 // Каждая правка: локальная база → напоминания в ОС → сервер (ActiveSync/EWS),
 // при сбое сети — офлайн-очередь (иначе правку перезаписал бы следующий синк).
 
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -14,6 +16,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/logging/app_logger.dart';
 import '../../data/database/app_database.dart';
+import '../../data/models/account_model.dart';
 import '../../data/models/task_model.dart';
 import '../../data/providers/database_provider.dart';
 import '../../features/mail/providers/mail_providers.dart';
@@ -143,9 +146,17 @@ class TaskActionsService {
     await update(accountId, id, TasksCompanion(isFlagged: Value(!row.isFlagged)));
   }
 
+  /// Задача есть на сервере: созданная локально и ещё не выгруженная (uuid)
+  /// там отсутствует.
+  static bool _onServer(String id) => id.startsWith('eas_') || id.startsWith('davt_') || id.length > 60;
+
+  /// Удаления, которые ещё идут на сервере: их дожидается [restore].
+  final _deleting = <String, Future<void>>{};
+
   /// Удалить задачу: локально, напоминание, на сервере (офлайн — через очередь).
-  /// Возвращает удалённую строку — для «Отменить».
-  Future<Task?> delete(String accountId, String id) async {
+  /// Возвращает удалённую строку — для «Вернуть». [background] — не ждать
+  /// сервер: строка «Задача удалена · Вернуть» появляется сразу.
+  Future<Task?> delete(String accountId, String id, {bool background = false}) async {
     final row = await _row(accountId, id);
     if (row == null) return null;
     await (_db.delete(_db.tasks)..where((t) => t.id.equals(id) & t.accountId.equals(accountId))).go();
@@ -154,36 +165,63 @@ class TaskActionsService {
     } catch (_) {}
     _bump();
     final account = _ref.read(accountsProvider).where((a) => a.id == accountId).firstOrNull;
-    // Созданная локально и ещё не выгруженная задача (uuid) на сервере
-    // отсутствует — удалять там нечего.
-    final onServer = id.startsWith('eas_') || id.startsWith('davt_') || id.length > 60;
-    if (account != null && onServer) {
-      try {
-        await _ref.read(mailEngineServiceProvider).deleteTaskServer(account, id);
-      } catch (e) {
-        AppLogger.warning('Удаление задачи на сервере отложено: $e');
-        try {
-          await _ref.read(syncServiceProvider).enqueueOperation(
-              accountId: accountId, operationType: 'delete_task', targetId: id);
-        } catch (_) {}
+    if (account != null && _onServer(id)) {
+      final key = '$accountId|$id';
+      // Скобки обязательны: remove возвращает этот же Future, и без них
+      // whenComplete ждал бы сам себя.
+      final work = _deleteOnServer(account, id).whenComplete(() {
+        _deleting.remove(key);
+      });
+      _deleting[key] = work;
+      if (background) {
+        unawaited(work);
+      } else {
+        await work;
       }
     }
     return row;
   }
 
-  /// Вернуть удалённую задачу («Отменить» в подсказке).
-  Future<void> restore(Task row) async {
-    await _db.into(_db.tasks).insert(row, mode: InsertMode.insertOrReplace);
-    // Если удаление уже ушло в очередь — снимаем его.
+  Future<void> _deleteOnServer(AccountModel account, String id) async {
     try {
-      await (_db.delete(_db.syncQueue)
+      await _ref.read(mailEngineServiceProvider).deleteTaskServer(account, id);
+    } catch (e) {
+      AppLogger.warning('Удаление задачи на сервере отложено: $e');
+      try {
+        await _ref.read(syncServiceProvider).enqueueOperation(
+            accountId: account.id, operationType: 'delete_task', targetId: id);
+      } catch (_) {}
+    }
+  }
+
+  /// Вернуть удалённую задачу («Вернуть» в строке внизу).
+  ///
+  /// С 26.12.2026 — новой задачей, если на сервере прежней уже нет: раньше
+  /// строка возвращалась с прежним серверным номером, сервер такую правку не
+  /// принимал, и «возвращённая» задача жила только на этом устройстве, а у
+  /// ящика EWS пропадала при следующей синхронизации.
+  Future<void> restore(Task row) async {
+    var id = _onServer(row.id) ? const Uuid().v4() : row.id;
+    // Сразу на экран: сервер может отвечать долго.
+    await _db.into(_db.tasks).insert(row.copyWith(id: id), mode: InsertMode.insertOrReplace);
+    _bump();
+    await _deleting['${row.accountId}|${row.id}'];
+    var unsent = 0;
+    try {
+      unsent = await (_db.delete(_db.syncQueue)
             ..where((q) =>
                 q.accountId.equals(row.accountId) &
                 q.targetId.equals(row.id) &
                 q.operationType.equals('delete_task')))
           .go();
     } catch (_) {}
-    await _afterChange(row.accountId, row.id);
+    // Удаление не ушло и снято с очереди — на сервере задача прежняя.
+    if (unsent > 0 && id != row.id) {
+      await (_db.update(_db.tasks)..where((t) => t.id.equals(id) & t.accountId.equals(row.accountId)))
+          .write(TasksCompanion(id: Value(row.id)));
+      id = row.id;
+    }
+    await _afterChange(row.accountId, id);
   }
 
   /// После правки: напоминания, список, сервер.

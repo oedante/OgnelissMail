@@ -11,7 +11,6 @@ import 'dart:async';
 import '../../../core/theme/app_icons.dart';
 
 import 'package:material_ui/material_ui.dart';
-import '../../../core/theme/tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,6 +23,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../providers/mail_providers.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
+import 'feed_strips.dart';
 
 class AccountAuthBanner extends ConsumerWidget {
   const AccountAuthBanner({super.key});
@@ -34,34 +34,17 @@ class AccountAuthBanner extends ConsumerWidget {
         .select((l) => l.where((a) => a.isActive && a.authFailedAt != null).toList()));
     if (failed.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        for (final a in failed)
-          Material(
-            color: scheme.errorContainer,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(Space.l, 6, Space.s, 6),
-              child: Row(
-                children: [
-                  Icon(AppIcons.lock_reset, size: 20, color: scheme.onErrorContainer),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      l10n.tr('authFailedBanner').replaceAll('{email}', a.email),
-                      style: TextStyle(color: scheme.onErrorContainer, fontSize: 13),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => reauthenticateFlow(context, ref, a),
-                    child: Text(l10n.tr('signInAgain')),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
+    return Column(children: [
+      for (final a in failed)
+        FeedStrip(
+          icon: AppIcons.lock_reset,
+          text: l10n.tr('authFailedBanner').replaceAll('{email}', a.email),
+          maxLines: 3,
+          error: true,
+          actionLabel: l10n.tr('signInAgain'),
+          onAction: () => reauthenticateFlow(context, ref, a),
+        ),
+    ]);
   }
 }
 

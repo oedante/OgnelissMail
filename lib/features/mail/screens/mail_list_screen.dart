@@ -129,7 +129,6 @@ import '../../../data/database/app_database.dart';
 import '../../../data/providers/database_provider.dart';
 import '../../../services/mail/special_folders.dart';
 import '../../../core/permissions/app_permissions.dart';
-import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/section_band.dart';
@@ -141,6 +140,7 @@ import '../../../widgets/common/keyboard_shortcuts.dart' show textInputFocused;
 import '../providers/reading_pane.dart';
 import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
 import '../widgets/spam_learn.dart' show junkUndoText;
+import '../widgets/feed_strips.dart';
 
 class MailListScreen extends ConsumerStatefulWidget {
   const MailListScreen({super.key});
@@ -750,6 +750,13 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       });
     }
     void handleBack() {
+      // Открыто боковое меню — «Назад» закрывает его, а не уводит из папки.
+      final scaffold = _scaffoldKey.currentState;
+      if (scaffold != null && (scaffold.isDrawerOpen || scaffold.isEndDrawerOpen)) {
+        scaffold.closeDrawer();
+        scaffold.closeEndDrawer();
+        return;
+      }
       final now = DateTime.now();
       if (_lastBackAt != null && now.difference(_lastBackAt!) < const Duration(milliseconds: 250)) return;
       _lastBackAt = now;
@@ -981,10 +988,12 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                 });
               },
             ),
-            IconButton(
-              tooltip: l10n.tr('filter'),
-              icon: const Icon(AppIcons.filter_list),
-              onPressed: () => _showFilterSheet(context, l10n),
+            Builder(
+              builder: (button) => IconButton(
+                tooltip: l10n.tr('filter'),
+                icon: const Icon(AppIcons.filter_list),
+                onPressed: () => unawaited(_showFilterMenu(button, l10n)),
+              ),
             ),
             AppMenuButton<String>(
               itemBuilder: (ctx) => [
@@ -1036,11 +1045,16 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (docked) ...[
-              SizedBox(width: _dockedWidth(box.maxWidth), child: const MailDrawer(docked: true)),
+              // Своя группа обхода: Tab не прыгал между папками и письмами.
+              SizedBox(
+                width: _dockedWidth(box.maxWidth),
+                child: FocusTraversalGroup(child: const MailDrawer(docked: true)),
+              ),
               // Ширина панели папок — разделителем (мышью и пальцем),
               // двойное нажатие — как была.
               PaneSplitter(
-                onDrag: (dx) => setState(() => _foldersWidth = (_dockedWidth(box.maxWidth) + dx)
+                onDrag: (dx) => setState(() => _foldersWidth = (_dockedWidth(box.maxWidth) +
+                        (Directionality.of(context) .name == 'rtl' ? -dx : dx))
                     .clamp(foldersMinWidth, foldersMaxWidth)
                     .toDouble()),
                 onDragEnd: () {
@@ -1063,8 +1077,10 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       // справа и свайп от правого края — под большим пальцем).
       // Планшет и компьютер: выдвижное меню — той же ширины, что
       // закреплённая панель (значок закрепления не прыгает, 2.5.4).
-      drawer: docked || _menuAtEnd ? null : MailDrawer(width: phone ? null : _dockedWidth(box.maxWidth)),
-      endDrawer: _menuAtEnd ? const MailDrawer() : null,
+      drawer: docked || _menuAtEnd
+          ? null
+          : MailDrawer(width: phone ? MailDrawer.phoneWidth(box.maxWidth) : _dockedWidth(box.maxWidth)),
+      endDrawer: _menuAtEnd ? MailDrawer(width: MailDrawer.phoneWidth(box.maxWidth)) : null,
       // Полоса края для меню — 10 точек вместо 20 (2.2.0, план 08.11.2026
       // п. 7): свайп строки, начатый у края, открывал меню вместо действия
       // строки. Меню — и от самого края, и кнопкой «Меню» внизу.
@@ -1375,7 +1391,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                 () => _bulkSetFlag(true)),
             action(AppIcons.drive_file_move, l10n.tr('move'),
                 () => _bulkMove(l10n)),
-            action(AppIcons.archive, l10n.tr('archive'), _bulkArchive),
+            action(AppIcons.archive, l10n.tr('archiveLbl'), _bulkArchive),
             action(AppIcons.delete, l10n.delete, _bulkDelete,
                 color: AppColors.errorText(context)),
           ],
@@ -1418,7 +1434,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
               action(AppIcons.mark_email_unread, l10n.tr('markUnread'), () => _bulkSetRead(false)),
               action(AppIcons.flag, l10n.tr('flag'), () => _bulkSetFlag(true)),
               action(AppIcons.drive_file_move, l10n.tr('move'), () => _bulkMove(l10n)),
-              action(AppIcons.archive, l10n.tr('archive'), _bulkArchive),
+              action(AppIcons.archive, l10n.tr('archiveLbl'), _bulkArchive),
               action(AppIcons.watch_later, l10n.tr('later'), () => unawaited(_bulkLater())),
               action(AppIcons.label, l10n.tr('categoriesTitle'), () => unawaited(_bulkCategories())),
               if (control) action(AppIcons.task_alt, l10n.tr('controlSet'), _bulkControl),
@@ -1467,20 +1483,24 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         ),
       ]);
 
+  /// Видна одна, самая важная, остальные — по «+N» (26.12.2026): порядок —
+  /// по тому, чего нельзя пропустить.
   Widget _topStrips() => const GapBelowIfNotEmpty(
         gap: Space.s,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        // «Отправка через N с · Отменить» и «Письмо удалено · Вернуть» —
+        // с 1.7.2+106 поверх ленты внизу (_withBottomStrips): здесь они
+        // при появлении и исчезновении сдвигали всю ленту.
+        child: FeedStrips(strips: [
+          // Ящик не обновляется, пока не войти снова.
           AccountAuthBanner(),
-          // «Отправка через N с · Отменить» и «Письмо удалено · Вернуть» —
-          // с 1.7.2+106 поверх ленты внизу (_withBottomStrips): здесь они
-          // при появлении и исчезновении сдвигали всю ленту.
-          // Отложенные письма (1.6.49): «Запланировано: N · ближайшее …».
-          ScheduledSendStrip(),
+          // Уведомления выключены; Honor, Xiaomi… — телефон может
+          // останавливать приложение в фоне.
+          BackgroundHintStrip(),
           // Автоответ включён — «до 20 окт · Выключить» (вернувшись, не
           // забыть); с 1.7.2 строку можно скрыть крестиком.
           AutoReplyStrip(),
-          // Honor, Xiaomi…: телефон может останавливать приложение в фоне.
-          BackgroundHintStrip(),
+          // Отложенные письма (1.6.49): «Запланировано: N · ближайшее …».
+          ScheduledSendStrip(),
           // Первая загрузка писем на телефон: расход выше обычного.
           FirstLoadStrip(),
         ]),
@@ -1938,6 +1958,16 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         // (СЕГОДНЯ / ВЧЕРА / дни) — серой полосой, как разделы бокового меню.
         if (item is String) return SectionBand.light(title: item);
 
+        // Дата — в заголовке дня, у письма — только время (26.12.2026,
+        // решение владельца). У закреплённых и при сортировке не по дате
+        // заголовка с датой нет — там дата остаётся.
+        final sortNow = ref.read(mailSortProvider);
+        final underDay = (sortNow == MailSort.dateNewest || sortNow == MailSort.dateOldest) &&
+            ref.read(mailFilterProvider) != MailFilter.later &&
+            index < _groupLabelAt.length &&
+            _groupLabelAt[index] != null &&
+            _groupLabelAt[index] != l10n.tr('pinnedBand');
+
         if (item is EmailModel) {
           // Отложенное письмо в Исходящих (Undo Send) — отдельный свайп «Отменить
           // отправку» вместо настраиваемых действий: убрать из очереди, вернуть в
@@ -1972,6 +2002,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                 onCancel: cancel,
                 child: EmailListTile(
                   email: item,
+                  timeOnly: underDay,
                   showConversationIndicator: settings.groupByConversation,
                   // Метка папки нужна там, где письма из разных папок: сводные
                   // режимы и результаты поиска. Внутри папки она избыточна.
@@ -2027,7 +2058,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             // заранее; тело готовится при нажатии (касанием начинается и
             // прокрутка ленты — готовить каждое письмо под пальцем незачем).
             // Подсказка о свайпах — один раз, на первой строке (2.2.0).
-            child: SwipeHint(
+            child: _dragRow(item, l10n, child: SwipeHint(
               prefs: ref.read(sharedPrefsProvider),
               start: !_selectionMode &&
                   ((rtl ? settings.swipeRightPrimary : settings.swipeLeftPrimary) != SwipeAction.none ||
@@ -2057,7 +2088,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                 enabled: !_selectionMode,
                 actions: [
                   RowHoverAction(AppIcons.delete, l10n.delete, () => unawaited(_deleteEmail(item, l10n))),
-                  RowHoverAction(AppIcons.archive, l10n.tr('archive'), () => _archiveEmail(item, l10n)),
+                  RowHoverAction(AppIcons.archive, l10n.tr('archiveLbl'), () => _archiveEmail(item, l10n)),
                   RowHoverAction(item.isRead ? AppIcons.mark_email_unread : AppIcons.mark_email_read,
                       l10n.tr(item.isRead ? 'markUnread' : 'markRead'), () => _toggleRead(item)),
                   RowHoverAction(AppIcons.flag, l10n.tr('flag'), () => _toggleFlag(item),
@@ -2065,6 +2096,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                 ],
                 child: Builder(builder: (rowCtx) => EmailListTile(
               email: item,
+              timeOnly: underDay,
               // В «Позже» вместо даты получения — когда письмо вернётся.
               showLaterTime: ref.read(mailFilterProvider) == MailFilter.later,
               showControlDue: ref.read(mailFilterProvider) == MailFilter.control,
@@ -2146,37 +2178,45 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
               },
             )),
               )),
-            ),
+            )),
           ));
-          // Постоянная панель папок (широкое окно): письма перетаскиваются на
-          // папку (1.6.28). 1.9.x (просьба владельца 31.10.2026): выбранные —
-          // разом; мышью — сразу, пальцем и пером — удержанием выбранной
-          // строки в режиме выбора (обычное удержание — карточка письма, а
-          // палец без удержания прокручивает и свайпает строку, как раньше).
-          if (!_foldersDocked) return row;
-          final group = _selectionMode && _selectedIds.contains(item.id);
-          if (_selectionMode && !group) return row;
-          final data = MailDragData(group ? _selectedEmails() : [item]);
-          final n = data.emails.length;
-          final feedback = _DragChip(
-              subject: n > 1
-                  ? l10n.plural('dragNMails', n)
-                  : (item.subject.isEmpty ? l10n.tr('noSubject') : SubjectPrefix.display(item.subject)),
-              many: n > 1);
-          Widget drag({required bool touch, required Widget child}) => MailDraggable(
-                touch: touch,
-                data: data,
-                feedback: feedback,
-                childWhenDragging: Opacity(opacity: 0.4, child: row),
-                onDragStarted: () => MailDrag.active.value = data,
-                onDragEnd: (_) => MailDrag.active.value = null,
-                child: child,
-              );
-          final byMouse = drag(touch: false, child: row);
-          return group ? drag(touch: true, child: byMouse) : byMouse;
+          return row;
         }
 
         return const SizedBox.shrink();
+  }
+
+  /// Постоянная панель папок (широкое окно): письма перетаскиваются на папку
+  /// (1.6.28). 1.9.x (просьба владельца 31.10.2026): выбранные — разом;
+  /// мышью — сразу, пальцем и пером — удержанием выбранной строки в режиме
+  /// выбора (обычное удержание — карточка письма, а палец без удержания
+  /// прокручивает и свайпает строку, как раньше).
+  ///
+  /// Обязательно ВНУТРИ Slidable (26.12.2026): мышь, как и свайп, начинает
+  /// движение с первой точки, и выигрывает тот, кто глубже. Снаружи письмо,
+  /// которое тащили на папку влево, уезжало свайпом «Удалить» в корзину.
+  Widget _dragRow(EmailModel item, AppLocalizations l10n, {required Widget child}) {
+    if (!_foldersDocked) return child;
+    final group = _selectionMode && _selectedIds.contains(item.id);
+    if (_selectionMode && !group) return child;
+    final data = MailDragData(group ? _selectedEmails() : [item]);
+    final n = data.emails.length;
+    final feedback = _DragChip(
+        subject: n > 1
+            ? l10n.plural('dragNMails', n)
+            : (item.subject.isEmpty ? l10n.tr('noSubject') : SubjectPrefix.display(item.subject)),
+        many: n > 1);
+    Widget drag({required bool touch, required Widget inner}) => MailDraggable(
+          touch: touch,
+          data: data,
+          feedback: feedback,
+          childWhenDragging: Opacity(opacity: 0.4, child: child),
+          onDragStarted: () => MailDrag.active.value = data,
+          onDragEnd: (_) => MailDrag.active.value = null,
+          child: inner,
+        );
+    final byMouse = drag(touch: false, inner: child);
+    return group ? drag(touch: true, inner: byMouse) : byMouse;
   }
 
   /// Какая группа сейчас вверху ленты — плашка с её датой. Если вверху сам
@@ -2680,7 +2720,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
           backgroundColor: AppColors.primaryBlue,
           foregroundColor: Colors.white,
           icon: AppIcons.archive,
-          label: l10n.tr('archive'),
+          label: l10n.tr('archiveLbl'),
         );
       case SwipeAction.delete:
         return _swipe(
@@ -2735,8 +2775,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
           onPressed: (_) => _createTaskFromEmail(email, l10n),
           backgroundColor: AppColors.successGreen,
           foregroundColor: Colors.white,
-          icon: AppIcons.add_task,
-          label: l10n.tr('tasksLabel'),
+          icon: AppIcons.check_box,
+          label: l10n.tr('createTask'),
         );
       case SwipeAction.findBySender:
         return _swipe(
@@ -2744,7 +2784,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
           backgroundColor: AppColors.primaryBlue,
           foregroundColor: Colors.white,
           icon: AppIcons.person_search,
-          label: l10n.tr('from'),
+          label: l10n.tr('swipePrevSender'),
         );
       case SwipeAction.control:
         return _swipe(
@@ -3272,7 +3312,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
           onTap: () => _searchBySender(email),
         );
       case MailCardAction.createEvent:
-        return PeekAction(icon: AppIcons.calendar_today, label: l10n.tr('createEvent'), onTap: () => _planMeeting(email));
+        return PeekAction(icon: AppIcons.event, label: l10n.tr('createEvent'), onTap: () => _planMeeting(email));
       case MailCardAction.createTask:
         return PeekAction(
             icon: AppIcons.check_box,
@@ -3358,7 +3398,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         return PeekAction(
             icon: AppIcons.drive_file_move, label: l10n.tr('moveTo'), onTap: () => unawaited(_moveSingle(email, l10n)));
       case MailCardAction.archive:
-        return PeekAction(icon: AppIcons.archive, label: l10n.tr('archive'), onTap: () => _archiveEmail(email, l10n));
+        return PeekAction(icon: AppIcons.archive, label: l10n.tr('archiveLbl'), onTap: () => _archiveEmail(email, l10n));
       case MailCardAction.ognaArchive:
         // В архив Ogneliss на устройстве (29.10.2026: в карточке не было).
         return PeekAction(
@@ -3752,102 +3792,52 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     );
   }
 
-  void _showFilterSheet(BuildContext context, AppLocalizations l10n) {
-    showAppSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      // Высота — по содержимому (до 90 % экрана), дальше прокрутка. Раньше
-      // шторка была не выше 9/16 экрана, и ряд тегов уходил под её край
-      // (09.10.2026: «фильтры за шторкой»).
-      isScrollControlled: true,
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
-      builder: (ctx) => SafeArea(
-        child: SingleChildScrollView(
-         child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(Space.l),
-              child: Text(l10n.tr('filterBy'), style: Theme.of(context).textTheme.titleMedium),
-            ),
-            Consumer(builder: (context, ref, _) {
-              final current = ref.watch(mailFilterProvider);
-              Widget tile(IconData icon, String label, MailFilter f) => ListTile(
-                    leading: Icon(icon),
-                    title: Text(label),
-                    trailing: current == f
-                        ? Icon(AppIcons.check, color: Theme.of(context).colorScheme.primary)
-                        : null,
-                    onTap: () {
-                      ref.read(mailFilterProvider.notifier).state = f;
-                      Navigator.of(ctx).pop();
-                    },
-                  );
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  tile(AppIcons.inbox, l10n.tr('allMail'), MailFilter.none),
-                  tile(AppIcons.mark_email_unread, l10n.tr('unread'), MailFilter.unread),
-                  // «Мне лично» — что требует ответа, в отличие от копий
-                  // для сведения. Дополняет пункт «прочитано, где я в копии».
-                  tile(AppIcons.person, l10n.tr('filterToMe'), MailFilter.toMe),
-                  // Где вас упомянули — «@» (2.2.0).
-                  tile(AppIcons.alternate_email, l10n.tr('mentionsFilter'), MailFilter.mentions),
-                  tile(AppIcons.today, l10n.tr('today'), MailFilter.today),
-                  tile(AppIcons.flag, l10n.tr('flagged'), MailFilter.flagged),
-                  // Как в меню почты: письма в работе.
-                  if (ref.watch(settingsProvider).mailControl)
-                    tile(AppIcons.task_alt, l10n.tr('controlFilter'), MailFilter.control),
-                  tile(AppIcons.watch_later, l10n.tr('laterFilter'), MailFilter.later),
-                  tile(AppIcons.star, 'VIP', MailFilter.vip),
-                  tile(AppIcons.attach_file, l10n.tr('withAttachments'), MailFilter.attachments),
-                ],
-              );
-            }),
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.s),
-              child: Text(l10n.tr('byTag'), style: Theme.of(context).textTheme.titleSmall),
-            ),
-            SizedBox(
-              height: 32 + 16 * context.textScale.clamp(1.0, TextScaleLimits.app),
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: Space.l),
-                // Свои категории и категории Outlook ящиков Exchange (2.7.5).
-                children: [
-                  ...ref.watch(categoriesProvider),
-                  for (final c in CategoryColors.serverList)
-                    if (!ref.watch(categoriesProvider).contains(c.name)) c.name,
-                ].map((tag) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: Space.s),
-                    child: Consumer(builder: (context, ref, _) {
-                      final selected = ref.watch(tagFilterProvider) == tag;
-                      return FilterChip(
-                        label: Text(tag, style: Theme.of(context).textTheme.labelMedium),
-                        selected: selected,
-                        onSelected: (_) {
-                          ref.read(tagFilterProvider.notifier).state = selected ? null : tag;
-                          Navigator.of(ctx).pop();
-                        },
-                        avatar: Icon(AppIcons.label, fill: 1, size: 18,
-                            color: categoryColor(tag, ref.watch(categoryColorsProvider))),
-                        backgroundColor: categoryColor(tag, ref.watch(categoryColorsProvider)).withValues(alpha: 0.1),
-                      );
-                    }),
-                  );
-                }).toList(),
-              ),
-            ),
-            const SizedBox(height: Space.l),
-          ],
-         ),
-        ),
-      ),
+  /// Фильтр ленты — карточкой у кнопки, как остальные меню (26.12.2026):
+  /// выбранное с галочкой, ниже — категории, свои и Outlook (2.7.5).
+  Future<void> _showFilterMenu(BuildContext button, AppLocalizations l10n) async {
+    final colors = ref.read(categoryColorsProvider);
+    final own = ref.read(categoriesProvider);
+    final tag = ref.read(tagFilterProvider);
+    final filter = ref.read(mailFilterProvider);
+    final tags = [
+      ...own,
+      for (final c in CategoryColors.serverList)
+        if (!own.contains(c.name)) c.name,
+    ];
+    AppMenuEntry<Object> f(IconData icon, String label, MailFilter v) =>
+        AppMenuEntry(value: v, icon: icon, label: label, checked: filter == v);
+    final picked = await showChoiceSheet<Object>(
+      button,
+      anchor: peekAnchorOf(button),
+      title: l10n.tr('filterBy'),
+      entries: [
+        f(AppIcons.inbox, l10n.tr('allMail'), MailFilter.none),
+        f(AppIcons.mark_email_unread, l10n.tr('unread'), MailFilter.unread),
+        // «Мне лично» — что требует ответа, в отличие от копий для сведения.
+        f(AppIcons.person, l10n.tr('filterToMe'), MailFilter.toMe),
+        // Где вас упомянули — «@» (2.2.0).
+        f(AppIcons.alternate_email, l10n.tr('mentionsFilter'), MailFilter.mentions),
+        f(AppIcons.today, l10n.tr('today'), MailFilter.today),
+        f(AppIcons.flag, l10n.tr('flagged'), MailFilter.flagged),
+        // Как в меню почты: письма в работе.
+        if (ref.read(settingsProvider).mailControl)
+          f(AppIcons.task_alt, l10n.tr('controlFilter'), MailFilter.control),
+        f(AppIcons.watch_later, l10n.tr('laterFilter'), MailFilter.later),
+        f(AppIcons.star, 'VIP', MailFilter.vip),
+        f(AppIcons.attach_file, l10n.tr('withAttachments'), MailFilter.attachments),
+        if (tags.isNotEmpty) const AppMenuEntry.divider(),
+        for (final t in tags)
+          AppMenuEntry(
+              value: t, icon: AppIcons.label, iconColor: categoryColor(t, colors), label: t, checked: tag == t),
+      ],
     );
+    if (picked == null || !mounted) return;
+    switch (picked) {
+      case final MailFilter v:
+        ref.read(mailFilterProvider.notifier).state = v;
+      case final String t:
+        ref.read(tagFilterProvider.notifier).state = tag == t ? null : t;
+    }
   }
 
   /// Умная папка из того, что сейчас в ленте: быстрый фильтр, категория,

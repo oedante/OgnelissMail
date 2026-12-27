@@ -623,7 +623,7 @@ class HomeWidgetService {
       'items': rows,
       // Подписи кнопок строки (для озвучивания) — на языке приложения.
       'actRead': l10n.tr('markRead'),
-      'actArchive': l10n.tr('archive'),
+      'actArchive': l10n.tr('archiveLbl'),
     };
   }
 

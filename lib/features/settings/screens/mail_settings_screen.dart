@@ -53,6 +53,7 @@ import '../../mail/widgets/mail_html_view.dart' show MailHtmlView;
 import '../../compose/widgets/image_size_sheet.dart' show photoSizeLabel;
 import '../../../services/rules/sender_rules_service.dart' show SenderAction, senderRulesProvider;
 import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
+import '../widgets/settings_split.dart' show SettingsInSplit;
 
 /// Какой экран настроек почты показать.
 enum MailSettingsPart { reading, open, compose, files, translate, safety }
@@ -865,7 +866,7 @@ class _MailImagesSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final t = ref.watch(trackerBlockerProvider);
     final n = ref.read(trackerBlockerProvider.notifier);
-    final blocked = t.isEnabled && t.blockExternalImages;
+    final blocked = t.blockExternalImages;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -876,14 +877,7 @@ class _MailImagesSection extends ConsumerWidget {
             title: l10n.tr('loadRemoteImages'),
             subtitle: l10n.tr('loadRemoteImagesDesc'),
             value: !blocked,
-            onChanged: (load) {
-              if (load) {
-                n.setBlockExternalImages(false);
-              } else {
-                if (!t.isEnabled) n.setEnabled(true);
-                n.setBlockExternalImages(true);
-              }
-            },
+            onChanged: (load) => n.setBlockExternalImages(!load),
           ),
           SettingsItem(
             icon: AppIcons.verified_user,
@@ -942,7 +936,7 @@ class _SpamSectionState extends ConsumerState<_SpamSection> {
           key: const ValueKey('safety_spam_blocked'),
           icon: AppIcons.block,
           title: l10n.tr('senderRulesSection'),
-          subtitle: '$blocked',
+          subtitle: blocked == 0 ? l10n.tr('none') : '$blocked',
           onTap: () => context.push('/vip-settings'),
         ),
       ]),
@@ -958,7 +952,8 @@ class _ReadingPaneSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final wide = AdaptiveLayout.isTablet(context) ||
+    final wide = SettingsInSplit.of(context) ||
+        AdaptiveLayout.isTablet(context) ||
         (!kIsWeb &&
             (defaultTargetPlatform == TargetPlatform.windows ||
                 defaultTargetPlatform == TargetPlatform.macOS ||

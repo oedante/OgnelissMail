@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo consente l\'accesso a calendario e contatti con una password per app: Impostazioni dell\'account Yahoo → Sicurezza → Password per app.</string>
     <string name="davAppPwHintYandex">Non serve alcuna password se accedi con Yandex ID. Per una cassetta postale aggiunta con una password, crea le password per app di Calendario e Contatti su id.yandex.ru → Sicurezza.</string>
     <string name="davAppPwSaved">Salvato. Il calendario si aggiornerà alla prossima sincronizzazione.</string>
-    <string name="allAccounts">Hub account</string>
+    <string name="allAccounts">Tutte le caselle</string>
     <string name="allDay">Tutto il giorno</string>
     <string name="appearance">Aspetto</string>
     <string name="archive">Archivio</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Limita le dimensioni dei messaggi</string>
     <string name="threadingDesc">Raggruppa in conversazioni i messaggi con lo stesso oggetto</string>
     <string name="noAccounts">Nessun account</string>
-    <string name="accountsHint">L\'account principale è usato per l\'invio per impostazione predefinita. Puoi scegliere qualsiasi account durante la scrittura (“invia come”).</string>
+    <string name="accountsHint">Un nuovo messaggio parte dalla casella aperta; in “Tutte le caselle” e in un gruppo, da quella principale. Nel messaggio puoi scegliere qualsiasi casella.</string>
     <string name="primaryChip">principale</string>
     <string name="unreadShort">non letti</string>
     <string name="resyncStarted">Risincronizzazione avviata</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Domini attendibili</string>
     <string name="trustedDomainsDesc">Per questi domini sono accettate CA aziendali o autofirmate</string>
     <string name="pinningRules">Certificati per impronta</string>
-    <string name="pinningRulesDesc">Per questi server viene accettato un certificato con l\'impronta SHA-256 indicata anche se il sistema non lo considera attendibile (autofirmato o emesso da una CA interna).</string>
+    <string name="pinningRulesDesc">L’app si connette a questi server e ai loro sottodomini solo se l’impronta del certificato coincide. Altrimenti nessuna connessione.</string>
     <string name="pinNoRules">Ancora nessuno. Anche un certificato accettato per impronta all\'accesso compare qui.</string>
     <string name="fingerprintsCount">impronta/e</string>
     <string name="deleteRule">Elimina regola</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Comandi disponibili:\n\n• “Scrivi [nome]” — nuova email\n• “Rispondi” — rispondi a quella corrente\n• “Elimina” — elimina l\'email\n• “Cerca [testo]” — ricerca\n• “Leggi” — leggi l\'email ad alta voce\n• “Archivia” — sposta nell\'archivio\n• “Crea riunione” — nuovo evento\n• “Attività” — elenco delle attività\n• “Impostazioni” — apri le impostazioni</string>
     <string name="close">Chiudi</string>
     <string name="gesturesTitle">Gesti di controllo</string>
-    <string name="gesturesBody">Nell\'elenco dei messaggi:\n• Scorri a destra o a sinistra — azioni da Impostazioni → Elenco email → Azioni di scorrimento. Puoi impostare due azioni per lato.\n• Pressione prolungata — seleziona i messaggi.\n• Avvicina le dita — solo non letti; allarga le dita — rimuovi il filtro.\n• Trascina verso il basso — controlla la posta.\n• Indietro da una cartella o da un filtro — alla Posta in arrivo.\n\nIn una conversazione:\n• Scorri a sinistra o a destra — messaggio successivo o precedente della conversazione.</string>
+    <string name="gesturesBody">Nell\\\'elenco dei messaggi:\n• Scorri a destra o a sinistra — azioni da Impostazioni → Elenco email → Azioni di scorrimento. Puoi impostare due azioni per lato.\n• Tieni premuto un messaggio — scheda con pulsanti; cerchio a sinistra — seleziona.\n• Avvicina le dita — solo non letti; allarga le dita — rimuovi il filtro.\n• Trascina verso il basso — controlla la posta.\n• Indietro da una cartella o da un filtro — alla Posta in arrivo.\n\nIn una conversazione:\n• Scorri a sinistra o a destra — messaggio successivo o precedente della conversazione.</string>
     <string name="newRule">Nuova regola</string>
     <string name="noRules">Nessuna regola</string>
     <string name="noRulesHint">Crea regole per elaborare\nautomaticamente le email in arrivo</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">“{name}” è un programma o uno script. Questi allegati spesso contengono malware, quindi l\'app non li esegue. Se aspettavi questo file, salvalo e controllalo con un antivirus oppure contatta l\'amministratore.</string>
     <string name="attWarnTitle">Aprire il file?</string>
     <string name="attWarnBody">“{name}” potrebbe contenere macro o contenuti attivi. Aprilo solo se ti fidi del mittente e aspettavi questo file.</string>
-    <string name="archiveFolderNotFound">Nessuna cartella archivio trovata. Scegline una in Impostazioni → cassetta postale → Impostazioni avanzate → Cartella archivio.</string>
+    <string name="archiveFolderNotFound">Nessuna cartella archivio trovata. Scegline una in Impostazioni → cassetta postale → Ricezione → Cartella archivio.</string>
     <string name="trashFolderNotFound">Cartella Posta eliminata non trovata</string>
     <string name="deleteForeverTitle">Eliminare definitivamente?</string>
     <string name="deleteForeverBody">Il messaggio è già in Posta eliminata. Verrà rimosso dal server e non potrà essere recuperato.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">Preparazione del PDF…</string>
     <string name="pdfExportFailed">Impossibile creare il PDF</string>
     <string name="account">Account</string>
-    <string name="junkFolderNotFound">Nessuna cartella spam trovata. Scegline una in Impostazioni → cassetta postale → Cartella spam.</string>
+    <string name="junkFolderNotFound">Nessuna cartella spam trovata. Scegline una in Impostazioni → cassetta postale → Ricezione → Cartella spam.</string>
     <string name="movedToJunk">Spostato in Posta indesiderata</string>
     <string name="movedToJunkLearned">Spostato nello spam. Anche i prossimi messaggi di {sender} finiranno lì</string>
     <string name="spamLearn">Ricorda i mittenti di spam</string>
@@ -2282,7 +2282,7 @@
     <string name="oofStatusOn">Le risposte automatiche sono attive</string>
     <string name="oofStatusOff">Le risposte automatiche sono disattivate</string>
     <string name="oofStatusScheduled">Pianificate: {from} — {to}</string>
-    <string name="oofLoadFailed">Il server non ha risposto e le impostazioni non sono state caricate. Controlla la connessione e riapri questa schermata.</string>
+    <string name="oofLoadFailed">Il server non ha risposto. Non si sa se la risposta automatica è attiva, quindi qui non si può ancora modificare.</string>
     <string name="oofServerNote">Salvate sul server Exchange: funzionano anche a dispositivo spento e si vedono in Outlook.</string>
     <string name="oofDeviceNote">Questo account non ha risposte automatiche sul server tramite IMAP: risponde il dispositivo, e solo mentre l’app riceve la posta. È più affidabile attivarle nelle impostazioni del sito web della posta.</string>
     <string name="oofOpenWeb">Apri le impostazioni della posta sul sito</string>
@@ -2497,7 +2497,7 @@
     <string name="backupFromLogin">Ripristina da un backup</string>
     <string name="helpWhat">Scopri di più</string>
     <string name="notifySectionMail">Nuova posta</string>
-    <string name="notifyNewMailHint">Una notifica compare quando l\'app riceve un messaggio: subito (modalità Istantanea) o a un controllo programmato. Il modo in cui viene controllata la posta si imposta per ogni account: Impostazioni → account → Controllo della posta.\n\nNessuna notifica per: Posta inviata, Bozze e Spam, i tuoi messaggi, i messaggi più vecchi di due giorni e i messaggi che una regola ha contrassegnato come silenziosi.</string>
+    <string name="notifyNewMailHint">Una notifica compare quando l\'app riceve un messaggio: subito (modalità Istantanea) o a un controllo programmato. Il modo in cui viene controllata la posta si imposta per ogni account: Impostazioni → account → Ricezione → Controllo della posta.\n\nNessuna notifica per: Posta inviata, Bozze e Spam, i tuoi messaggi, i messaggi più vecchi di due giorni e i messaggi che una regola ha contrassegnato come silenziosi.</string>
     <string name="focusModeHint">Al di fuori degli orari scelti non ci sono notifiche di posta. Intorno a ogni orario (±15 minuti) arriva un riepilogo: quanti messaggi sono arrivati durante il silenzio e da chi.\n\nI messaggi dei VIP, con parole VIP nell\'oggetto e di una regola “Notifica sempre” notificano subito.\n\nLa posta arriva come sempre: cambiano solo le notifiche. Durante le ore di silenzio il riepilogo attende la fine.</string>
     <string name="notifySectionImportant">Posta importante</string>
     <string name="sectionNotifyBg">Notifiche e background</string>
@@ -2543,9 +2543,9 @@
     <string name="scheduleOffHours">Il resto del tempo</string>
     <string name="scheduleAccounts">Account con pianificazione</string>
     <string name="scheduleNoAccounts">Ancora nessuno: scegli «Pianificato» in «Controllo posta» dell’account</string>
-    <string name="scheduleHelp">La consegna immediata (push) mantiene una connessione con il server e riattiva il dispositivo ogni pochi minuti. Di notte e nei fine settimana consuma batteria.\n\nCon «Pianificato», la posta arriva subito durante gli orari e i giorni lavorativi, e il resto del tempo l’app controlla ogni 15, 30 o 60 minuti.\n\nLa pianificazione è condivisa da tutti gli account impostati su «Pianificato» (Impostazioni → account → Controllo posta). Le altre modalità (Immediato, Ogni 15 minuti ecc.) funzionano come prima.</string>
+    <string name="scheduleHelp">La consegna immediata (push) mantiene una connessione con il server e riattiva il dispositivo ogni pochi minuti. Di notte e nei fine settimana consuma batteria.\n\nCon «Pianificato», la posta arriva subito durante gli orari e i giorni lavorativi, e il resto del tempo l’app controlla ogni 15, 30 o 60 minuti.\n\nLa pianificazione è condivisa da tutti gli account impostati su «Pianificato» (Impostazioni → account → Ricezione → Controllo posta). Le altre modalità (Immediato, Ogni 15 minuti ecc.) funzionano come prima.</string>
     <string name="expScheduleDesc">Immediato in orario di lavoro, a intervalli il resto del tempo</string>
-    <string name="expScheduleHint">La modalità «Pianificato» di Controllo posta dell’account. Negli orari e nei giorni lavorativi (di default 7:00–19:00, lun–ven) la posta arriva subito; altrimenti viene controllata ogni 15, 30 o 60 minuti. Si attiva per account: Impostazioni → account → Controllo posta.</string>
+    <string name="expScheduleHint">La modalità «Pianificato» di Controllo posta dell’account. Negli orari e nei giorni lavorativi (di default 7:00–19:00, lun–ven) la posta arriva subito; altrimenti viene controllata ogni 15, 30 o 60 minuti. Si attiva per account: Impostazioni → account → Ricezione → Controllo posta.</string>
     <string name="ruleAlwaysNoMove">«Notifica sempre» e «Sposta nella cartella» non funzionano insieme: dopo lo spostamento la notifica non può aprire il messaggio. Scegline una.</string>
     <string name="focusDigestTitle">Posta durante il tempo di concentrazione</string>
     <string name="bgHintStrip">Il dispositivo può fermare l’app in background: le notifiche arriveranno in ritardo</string>
@@ -2626,8 +2626,8 @@
     <string name="myDayDeferredCancelQ">Annullare l\'invio pianificato?</string>
     <string name="srvRulesTitle">Regole del server</string>
     <string name="srvRulesSection">Regole di Exchange</string>
-    <string name="srvRulesIntro">Regole di Outlook e OWA: attivale o disattivale</string>
-    <string name="srvRulesMore">Exchange esegue da solo queste regole, anche a dispositivo spento. Creale e modificale in Outlook o OWA; qui puoi attivarle o disattivarle.\n\nLe regole eseguite solo da Outlook su un computer (per esempio, riprodurre un suono o avviare un programma) non vengono mostrate dal server. Se ci sono regole di questo tipo, il server può rifiutare le modifiche da qui: cambia la regola in Outlook.</string>
+    <string name="srvRulesIntro">Il server esegue le regole anche a dispositivo spento</string>
+    <string name="srvRulesMore">Exchange esegue da sé queste regole, anche a dispositivo spento. Qui puoi crearle, attivarle, disattivarle ed eliminarle. Le condizioni si modificano in Outlook o OWA.\n\nLe regole eseguite solo da Outlook su un computer (per esempio, riprodurre un suono o avviare un programma) non vengono mostrate dal server. Se ci sono regole di questo tipo, il server può rifiutare le modifiche da qui: cambia la regola in Outlook.</string>
     <string name="srvRulesEmpty">Nessuna regola sul server</string>
     <string name="srvRulesOutlookBlob">Il server ha rifiutato la modifica della regola: la cassetta postale ha regole che esegue solo Outlook per computer. Per mantenerle, modifica la regola in Outlook o in OWA.</string>
     <string name="srvRulesBlobHint">La cassetta postale ha regole che esegue solo Outlook per computer: il server potrebbe rifiutare le modifiche fatte da qui.</string>
@@ -3247,7 +3247,7 @@
     <string name="faq_mail_3_q">Come recupero un messaggio eliminato?</string>
     <string name="faq_mail_3_a">Subito dopo l\'eliminazione, in basso nell\'elenco, sopra il pannello inferiore, compare una barra «Email eliminata · Annulla» con un conto alla rovescia di 7 secondi — tocca Annulla. Archivia e Sposta in spam si possono annullare allo stesso modo. Più tardi puoi trovare il messaggio in Posta eliminata e rimetterlo a posto; per le cassette postali Exchange c\'è anche Recupera elementi eliminati nelle Impostazioni.</string>
     <string name="faq_mail_4_q">Dove finiscono i messaggi con Archivia e Sposta in spam?</string>
-    <string name="faq_mail_4_a">Archivia sposta il messaggio dalla posta in arrivo nella cartella archivio senza eliminare nulla, come il pulsante Archivia di Outlook. Sposta in spam lo mette nella cartella spam: i suoi messaggi non compaiono in Tutti i messaggi e non inviano notifiche, e Non è spam riporta un messaggio nella posta in arrivo. Exchange non contrassegna queste cartelle in modo speciale, quindi l\'app le riconosce dal nome in molte lingue (Archivio, Archive, Junk Email, Posta indesiderata…). Se ha scelto la cartella sbagliata o nessuna, sceglila tu: Impostazioni → cassetta postale → Impostazioni avanzate → Cartella archivio e Cartella spam.</string>
+    <string name="faq_mail_4_a">Archivia sposta il messaggio dalla posta in arrivo nella cartella archivio senza eliminare nulla, come il pulsante Archivia di Outlook. Sposta in spam lo mette nella cartella spam: i suoi messaggi non compaiono in Tutti i messaggi e non inviano notifiche, e Non è spam riporta un messaggio nella posta in arrivo. Exchange non contrassegna queste cartelle in modo speciale, quindi l\'app le riconosce dal nome in molte lingue (Archivio, Archive, Junk Email, Posta indesiderata…). Se ha scelto la cartella sbagliata o nessuna, sceglila tu: Impostazioni → cassetta postale → Ricezione → Cartella archivio e Cartella spam.</string>
     <string name="faq_mail_5_q">Cosa fa una pressione prolungata su un messaggio?</string>
     <string name="faq_mail_5_a">Apre la scheda del messaggio con i pulsanti: rispondi, inoltra, letto, monitora. Altro mostra tutte le azioni in gruppi. Puoi tenere il dito premuto, farlo scorrere su un pulsante e rilasciare. Una pressione prolungata sull\'immagine del mittente seleziona più messaggi.</string>
     <string name="faq_mail_6_q">Come fisso un messaggio in alto?</string>
@@ -3313,7 +3313,7 @@
     <string name="faq_notify_1_q">Perché le notifiche arrivano in ritardo su iPhone?</string>
     <string name="faq_notify_1_a">Quando l\'app è aperta, la posta arriva subito. Quando è in background, iOS decide da solo quando attivarla: più spesso se usi l\'app ogni giorno, meno spesso in modalità Risparmio Energetico o con la batteria scarica. Per farla attivare più spesso, il server dello sviluppatore invia tramite Apple ogni 15 minuti un segnale vuoto «controlla la posta» (a meno che tutte le caselle siano su «Solo manuale»), e l\'app controlla da sola le tue cassette postali, da questo dispositivo; al server viene inviato solo il token delle notifiche. Non chiudere l\'app scorrendola via nel selettore app: dopo, iOS non la attiva né da solo né con un segnale finché non riapri l\'app. Verifica che l\'opzione Aggiorna app in background sia attiva per Ogneliss Mail nelle Impostazioni di iOS.</string>
     <string name="faq_notify_2_q">Come disattivo le notifiche per una cartella?</string>
-    <string name="faq_notify_2_a">Impostazioni → account → Sincronizzazione cartelle: la campanella accanto all\'interruttore di una cartella attiva o disattiva le notifiche per i suoi nuovi messaggi (con le sottocartelle), e la cartella continua a sincronizzarsi. Il menu ⋮ ha Notifiche: tutte le cartelle e Notifiche: nessuna cartella. Non ci sono mai notifiche per Posta inviata, Bozze, Posta eliminata o Posta indesiderata.</string>
+    <string name="faq_notify_2_a">Impostazioni → account → Ricezione → Sincronizzazione cartelle: la campanella accanto all\'interruttore di una cartella attiva o disattiva le notifiche per i suoi nuovi messaggi (con le sottocartelle), e la cartella continua a sincronizzarsi. Il menu ⋮ ha Notifiche: tutte le cartelle e Notifiche: nessuna cartella. Non ci sono mai notifiche per Posta inviata, Bozze, Posta eliminata o Posta indesiderata.</string>
     <string name="faq_notify_3_q">Perché le notifiche arrivano in ritardo su Android?</string>
     <string name="faq_notify_3_a">Dopo l\'aggiunta di una cassetta postale, l\'app controlla da sola cosa serve a questo telefono per le notifiche dei nuovi messaggi e lo mostra in un unico passaggio: notifiche, uso illimitato della batteria, promemoria esatti e la schermata di avvio automatico del sistema del produttore (Xiaomi, Huawei, Samsung, nubia e altri). Il pulsante Consenti tutto apre una dopo l\'altra le schermate di sistema necessarie. Senza i servizi Google, i segnali dei nuovi messaggi arrivano tramite un\'app UnifiedPush (per esempio ntfy); senza di essa, la posta viene controllata a orari fissi. Lo stesso elenco: Impostazioni → Sincronizzazione e background → Autorizzazioni.</string>
     <string name="faq_notify_4_q">Come verifico che le notifiche funzionino?</string>
@@ -3466,7 +3466,7 @@
     <string name="archiveWhatSection">Cosa archiviare</string>
     <string name="archiveKindMail">Posta</string>
     <string name="archiveKindMailDesc">Con allegati e cartelle, come nella cassetta postale</string>
-    <string name="archivePeriodHint">L\'archivio prende i messaggi presenti su questo dispositivo, entro il periodo di sincronizzazione della cassetta postale (impostazioni della cassetta postale → Periodo). Per archiviare la posta più vecchia, scegli lì Tutti i messaggi. Bozze, Posta in uscita, Cestino e Posta indesiderata non vengono archiviati.</string>
+    <string name="archivePeriodHint">L\'archivio prende i messaggi presenti su questo dispositivo, entro il periodo di sincronizzazione della cassetta postale (impostazioni della cassetta postale → Ricezione → Periodo). Per archiviare la posta più vecchia, scegli lì Tutti i messaggi. Bozze, Posta in uscita, Cestino e Posta indesiderata non vengono archiviati.</string>
     <string name="archiveIncludeFlagged">Contrassegnati e monitorati</string>
     <string name="archiveIncludeFlaggedDesc">Archivia anche i messaggi ancora in lavorazione</string>
     <string name="archiveDeleteFromServer">Rimuovi i messaggi dal server</string>
@@ -3544,10 +3544,10 @@
     <string name="sigNameShort">Breve</string>
     <string name="sigNameFormal">Formale</string>
     <string name="faq_drafts_9_q">Come cambio il saluto e la firma in un messaggio?</string>
-    <string name="faq_drafts_9_a">L\'app inizia il messaggio con un saluto: «Ciao Nome,» oppure «Ciao a tutti,» per più destinatari. Se hai già scritto in questa conversazione, la risposta ha una forma breve: «Nome,» o «Tutti,». «Ciao a tutti,» si usa solo quando tutti i destinatari sono nella tua organizzazione; se alcuni indirizzi appartengono ad altre organizzazioni o a servizi di posta pubblici (Gmail, Yahoo…), resta solo «Ciao,». Sopra il testo del messaggio c\'è il pulsante Saluto con tutte le varianti: completo, breve, senza nome e senza saluto. Il saluto è scritto nella lingua dell\'app oppure in russo se il nome del destinatario è in cirillico. Per ogni cassetta postale puoi disattivare il saluto o lasciarlo senza nome: Impostazioni → cassetta postale → Firme → Saluto nei messaggi. La firma viene inserita automaticamente; scegline un\'altra con il pulsante a forma di penna in fondo al messaggio e gestisci le firme in Firme.</string>
+    <string name="faq_drafts_9_a">L\'app inizia il messaggio con un saluto: «Ciao Nome,» oppure «Ciao a tutti,» per più destinatari. Se hai già scritto in questa conversazione, la risposta ha una forma breve: «Nome,» o «Tutti,». «Ciao a tutti,» si usa solo quando tutti i destinatari sono nella tua organizzazione; se alcuni indirizzi appartengono ad altre organizzazioni o a servizi di posta pubblici (Gmail, Yahoo…), resta solo «Ciao,». Sopra il testo del messaggio c\'è il pulsante Saluto con tutte le varianti: completo, breve, senza nome e senza saluto. Il saluto è scritto nella lingua dell\'app oppure in russo se il nome del destinatario è in cirillico. Per ogni cassetta postale puoi disattivare il saluto o lasciarlo senza nome: Impostazioni → cassetta postale → Invio → Firme → Saluto nei messaggi. La firma viene inserita automaticamente; scegline un\'altra con il pulsante a forma di penna in fondo al messaggio e gestisci le firme in Firme.</string>
     <string name="accSectionLook">Aspetto</string>
     <string name="accSectionData">Dati</string>
-    <string name="accAdvancedDesc">Server, accesso, cartelle Archivio e Posta indesiderata, sincronizzazione con il dispositivo, S/MIME</string>
+    <string name="accAdvancedDesc">Server, accesso, sicurezza</string>
     <string name="accAdvancedDescExchange">Server, accesso, cassetta postale condivisa, cartelle Archivio e Posta indesiderata, criteri dell’organizzazione, S/MIME</string>
     <string name="advancedSettingsDesc">Sincronizzazione e lavoro in background, certificati, protezione dei dati, sezioni dell\'app, log, reimpostazione</string>
     <string name="sectionData">Dati</string>
@@ -3847,7 +3847,7 @@
     <string name="notifyLinesHint">Quante righe del messaggio mostrare nella notifica espansa. Per 8 e 12 righe serve il testo sul dispositivo; altrimenti si vede l’inizio.</string>
     <string name="tileIconOnly">Solo icona</string>
     <string name="tileIconText">Icona ed etichetta</string>
-    <string name="favoritesTilesHint">I preferiti sono riquadri. Il pulsante prima dell’interruttore rende il riquadro largo (icona ed etichetta) o piccolo (solo icona).</string>
+    <string name="favoritesTilesHint">I preferiti sono riquadri. Il pulsante prima dell’interruttore rende il riquadro largo (icona ed etichetta) o piccolo (solo icona). Le sezioni dell’app sono sempre icone, in fila sotto i riquadri.</string>
     <string name="experimentalTitle">Funzioni sperimentali</string>
     <string name="experimentalDesc">Funzioni in prova, disattivate per impostazione predefinita</string>
     <string name="experimentalIntro">Nuove funzioni in prova. Sono disattivate per impostazione predefinita e possono cambiare, passare nelle impostazioni principali o sparire.</string>
@@ -4394,7 +4394,7 @@
     <string name="customGreetingHint">Ad esempio: Ciao {to_first_name},</string>
     <string name="customGreetingSample">Nell’email</string>
     <string name="faq_drafts_11_q">Come creo un saluto personalizzato?</string>
-    <string name="faq_drafts_11_a">Impostazioni → casella → Firme → «Aggiungi saluto». Scrivi il testo e inserisci i campi con i pulsanti: {to_address} — il nome come nel saluto standard; {to_first_name} e {to_last_name}; {part_of_day} — «Buongiorno» o «Buonasera» in base all’ora di invio; il tuo nome, ruolo e telefono. Un campo senza valore scompare insieme alla virgola in più. Un nuovo saluto diventa subito quello della casella; nel messaggio tutti i tuoi saluti sono nel pulsante «Saluto» sopra il testo. Gli stessi campi sono nell’editor della firma.</string>
+    <string name="faq_drafts_11_a">Impostazioni → casella → Invio → Firme → «Aggiungi saluto». Scrivi il testo e inserisci i campi con i pulsanti: {to_address} — il nome come nel saluto standard; {to_first_name} e {to_last_name}; {part_of_day} — «Buongiorno» o «Buonasera» in base all’ora di invio; il tuo nome, ruolo e telefono. Un campo senza valore scompare insieme alla virgola in più. Un nuovo saluto diventa subito quello della casella; nel messaggio tutti i tuoi saluti sono nel pulsante «Saluto» sopra il testo. Gli stessi campi sono nell’editor della firma.</string>
     <string name="gmailAppPwTitle">Gmail — password per le app</string>
     <string name="gmailAppPwHint">Gmail si collega con una password per le app: una password separata per le app di posta, revocabile in qualsiasi momento; non inserisci la password di Google. Attiva la verifica in due passaggi nel tuo Account Google, crea una password nella pagina «Password per le app» (ad esempio con il nome Ogneliss) e inseriscila qui.</string>
     <string name="gmailConnectGoogleServices">Calendario e Contatti Google</string>
@@ -4522,7 +4522,7 @@
     <string name="favoritesGroupApps">Sezioni</string>
     <string name="favoritesSmartHint">Non letti, contrassegnati, da seguire, più tardi, VIP e con allegati ora sono cartelle smart: attiva quelle che ti servono</string>
     <string name="smartScopeView">Casella aperta</string>
-    <string name="smartScopeHint">La casella aperta è quella scelta nel menu (nell’hub account o in un gruppo, tutte le loro caselle). Una cartella con caselle scelte compare nel menu solo quando una di esse è aperta: casella di lavoro e personale hanno cartelle smart proprie.</string>
+    <string name="smartScopeHint">La casella aperta è quella scelta nel menu (in “Tutte le caselle” o in un gruppo, tutte le loro caselle). Una cartella con caselle scelte compare nel menu solo quando una di esse è aperta: casella di lavoro e personale hanno cartelle smart proprie.</string>
     <string name="tasksShow">Mostra attività</string>
     <string name="tasksShowDesc">Nel menu e nella barra in basso. Se disattivato, le attività sono nascoste ma non eliminate e restano sincronizzate con le caselle</string>
     <string name="tasksHiddenHint">Attività nascoste — attiva</string>
@@ -4657,4 +4657,20 @@
     <string name="sendingInMin">Invio tra {n} min</string>
     <string name="calFreeUntil">Nessun evento fino al {date}</string>
     <string name="hiddenFoldersN">Cartelle nascoste: {n}</string>
+    <string name="checkMessageTitle">Controlla il messaggio</string>
+    <string name="noteDeleted">Nota eliminata</string>
+    <string name="peekAllActions">Tutte le azioni</string>
+    <string name="accSending">Invio</string>
+    <string name="sigInReplies">{a}, nelle risposte: {b}</string>
+    <string name="oofOtherAccount">La risposta automatica è attiva per {email}. Se la attivi qui, lì verrà disattivata.</string>
+    <string name="oofReplaceTitle">Sostituire il testo con il modello?</string>
+    <string name="replaceAction">Sostituisci</string>
+    <string name="sigTextEmpty">Inserisci il testo della firma</string>
+    <string name="serverHostEmpty">Inserisci l’indirizzo del server</string>
+    <string name="serverPortBad">La porta è un numero da 1 a 65535</string>
+    <string name="encryptionNone">Senza cifratura</string>
+    <string name="smimeReplaceCert">Sostituisci il certificato</string>
+    <string name="authWrongPassword">Nome utente o password errati</string>
+    <string name="pinFingerprintBad">Non sembra un’impronta SHA-256</string>
+    <string name="domainInvalid">Inserisci un dominio, ad esempio example.com</string>
 </resources>

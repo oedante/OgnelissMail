@@ -111,6 +111,16 @@ class AppBottomBar extends StatelessWidget {
   /// Поля острова: по бокам, сверху и снизу.
   static const islandMargin = EdgeInsets.fromLTRB(Space.m, Space.xs, Space.m, Space.s);
 
+  /// Высота острова с полями, без системного отступа снизу: строка поверх
+  /// экранов ([UndoNoticeHost]) встаёт над ним. Подпись — labelMedium с
+  /// ограничением крупного шрифта ([TextScaleCap]).
+  static double islandHeight(BuildContext context) {
+    final label = Theme.of(context).textTheme.labelMedium;
+    final line = (label?.fontSize ?? 12) * (label?.height ?? 1.34);
+    final scaled = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: TextScaleLimits.chrome).scale(line);
+    return islandMargin.vertical + Space.m * 2 + Sizes.panelPillHeight + Space.xs + scaled;
+  }
+
   /// Непрозрачность подложки острова (Dialer: GLASS_ALPHA): сквозь неё видна
   /// размытая лента.
   static const glassAlpha = 0.72;
@@ -311,6 +321,7 @@ class _Center extends StatelessWidget {
       label: action.label,
       value: action.badge > 0 ? '${action.badge}' : null,
       excludeSemantics: true,
+      onTap: action.onPressed,
       onLongPress: hold == null ? null : () => hold(context),
       // Align с heightFactor: 1 — по высоте кнопки. Center растягивался на
       // всю доступную высоту, и панель занимала весь экран (1.4.0+22).
@@ -413,6 +424,10 @@ class _Item extends StatelessWidget {
       button: true,
       label: destination.label,
       excludeSemantics: true,
+      // Действие — и для управления переключателем и голосом: внутри всё
+      // скрыто от них, и пункт не нажимался.
+      onTap: onTap,
+      onLongPress: onLongPress,
       child: _PillInkResponse(
         onTap: onTap,
         onLongPress: onLongPress,

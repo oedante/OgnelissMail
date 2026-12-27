@@ -27,6 +27,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
+import 'undo_strip.dart' show UndoNoticeHost;
 
 /// Вид строки: ошибка или сведения.
 enum AppNoticeKind { error, info }
@@ -150,6 +151,9 @@ class InlineNoticeLayer extends StatelessWidget {
             ),
           ),
         ),
+        // «Задача удалена · Вернуть» — внизу, под большим пальцем, как у
+        // писем (26.12.2026).
+        const Positioned(left: 0, right: 0, bottom: 0, child: UndoNoticeHost()),
       ],
     );
   }
@@ -211,9 +215,11 @@ class _NoticeCard extends StatelessWidget {
                         ),
                       IconButton(
                         visualDensity: VisualDensity.compact,
-                        icon: Icon(AppIcons.close, size: 20, color: fg),
+                        // Плашка — над навигатором, слоя для подсказки там нет:
+                        // название кнопки — только для экранного чтения.
+                        icon: Icon(AppIcons.close,
+                            size: 20, color: fg, semanticLabel: MaterialLocalizations.of(context).closeButtonTooltip),
                         onPressed: hideInlineError,
-                        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                       ),
                     ],
                   ),

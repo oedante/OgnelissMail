@@ -33,6 +33,7 @@ import '../../widgets/common/text_scale_cap.dart';
 import '../mail/providers/mail_providers.dart';
 import '../../core/platform/app_share.dart';
 import '../../widgets/ui/unsaved_guard.dart';
+import '../../widgets/ui/empty_state.dart';
 
 /// Карточка vCard 3.0 для QR и файла: только то, что нужно для звонка и
 /// письма, — короткая карточка даёт крупные, легко читаемые точки QR.
@@ -306,7 +307,7 @@ class _MyContactScreenState extends ConsumerState<MyContactScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : me == null
-              ? Center(child: Text(l10n.tr('noAccountsAdded')))
+              ? EmptyState(icon: AppIcons.mail, title: l10n.tr('noAccountsAdded'))
               : SingleChildScrollView(
                   padding: const EdgeInsets.all(Space.xl),
                   child: _QrCard(contact: me, extraActions: [

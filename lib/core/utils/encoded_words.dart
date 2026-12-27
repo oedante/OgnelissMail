@@ -16,6 +16,7 @@
 // разобранной строке: из конверта IMAP сырого заголовка нет, и такие имена
 // уже лежат в базе.
 
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:enough_mail/enough_mail.dart' show MailCodec;
@@ -49,6 +50,47 @@ Uint8List _qBytes(String text) {
     i++;
   }
   return out.takeBytes();
+}
+
+/// Закодированное слово RFC 2047.
+final _word = RegExp(r'=\?([^?\s*]+)(?:\*[^?\s]*)?\?([bBqQ])\?([^?]*)\?=');
+
+/// Заголовок с закодированными словами → текст. Пробел между двумя такими
+/// словами — не часть текста (RFC 2047, 6.2), в том числе когда одно в B, а
+/// другое в Q: enough_mail склеивает только одинаковые, и в теме появлялся
+/// лишний пробел. Соседние слова одной кодировки раскодируются вместе:
+/// буква, разрезанная между ними, не портится.
+String decodeEncodedWords(String v) {
+  final words = _word.allMatches(v).toList();
+  if (words.isEmpty) return v;
+  final out = StringBuffer();
+  final bytes = BytesBuilder();
+  var charset = '';
+  void flush() {
+    if (bytes.isNotEmpty) out.write(CharsetHandler.decode(bytes.takeBytes(), charset));
+  }
+
+  var end = 0;
+  try {
+    for (final (i, m) in words.indexed) {
+      final gap = v.substring(end, m.start);
+      final joined = i > 0 && gap.trim().isEmpty;
+      final cs = m.group(1)!.toLowerCase();
+      if (!joined || cs != charset) flush();
+      if (!joined) out.write(gap);
+      charset = cs;
+      final text = m.group(3)!;
+      bytes.add(m.group(2)!.toLowerCase() == 'q' ? _qBytes(text) : base64Decode(base64.normalize(text.trim())));
+      end = m.end;
+    }
+    flush();
+    out.write(v.substring(end));
+    final text = out.toString();
+    if (!text.contains('\uFFFD')) return text;
+  } catch (_) {
+    // Непонятная запись — как умеет библиотека почты.
+  }
+  return MailCodec.decodeHeader(v) ?? v;
 }
 
 /// Текст заголовка (имя, тема) с восстановленными разрезанными словами.

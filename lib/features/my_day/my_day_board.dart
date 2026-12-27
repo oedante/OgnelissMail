@@ -571,11 +571,7 @@ extension _MyDayBoard on _MyDayScreenState {
       anchor: peekAnchorOf(tileCtx),
       onEdit: () => showTaskEditor(context, task: t, accountId: t.accountId),
       onToggleDone: () => unawaited(_moveTask(row, t.isDone ? _Col.upcoming : _Col.done)),
-      onDelete: () => unawaited(() async {
-        final deleted = await actions.delete(t.accountId, t.id);
-        if (deleted == null) return;
-        showInlineNotice(l10n.tr('taskDeleted'), actionLabel: l10n.tr('undo'), onAction: () => actions.restore(deleted));
-      }()),
+      onDelete: () => unawaited(deleteTaskWithUndo(actions, t.accountId, t.id, l10n)),
     ));
   }
 

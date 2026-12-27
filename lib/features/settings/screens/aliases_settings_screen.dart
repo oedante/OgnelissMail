@@ -10,6 +10,8 @@ import '../../mail/providers/mail_providers.dart';
 import '../providers/settings_provider.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/help_hint.dart';
+import '../../../widgets/ui/empty_state.dart';
+import '../../../core/theme/app_icons.dart';
 
 class AliasesSettingsScreen extends ConsumerWidget {
   const AliasesSettingsScreen({super.key});
@@ -26,7 +28,7 @@ class AliasesSettingsScreen extends ConsumerWidget {
         HelpButton(text: l10n.tr('aliasHint'), title: l10n.tr('sendingAddresses')),
       ])),
       body: accounts.isEmpty
-          ? Center(child: Text(l10n.tr('noAccountsAdded')))
+          ? EmptyState(icon: AppIcons.mail, title: l10n.tr('noAccountsAdded'))
           : ListView(
               children: [
                 ...accounts.map((a) => AppRadioTile<String>(

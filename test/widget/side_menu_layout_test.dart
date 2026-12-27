@@ -1,0 +1,126 @@
+// Боковое меню в настоящей оболочке (26.12.2026, обзор интерфейса): папкам —
+// не меньше четырёх строк, разделы — рядом значков, группа не мешает
+// открыть папку, «Назад» закрывает меню, мышь тащит письмо на папку, а не
+// удаляет его свайпом.
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:ogneliss/features/mail/providers/mail_providers.dart';
+import 'package:ogneliss/features/mail/widgets/mail_drag.dart';
+import 'package:ogneliss/features/mail/widgets/mail_drawer.dart';
+import 'package:ogneliss/features/settings/providers/account_groups_provider.dart';
+import 'package:ogneliss/widgets/common/icon_row.dart';
+
+import '../support/menu_harness.dart';
+
+Finder _inMenu(Finder f) => find.descendant(of: find.byType(MailDrawer), matching: f);
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  for (final (name, size, accounts, desktop, scale) in const [
+    ('телефон 360×800, один ящик', Size(360, 800), 1, false, 1.0),
+    ('телефон 360×800, семь ящиков', Size(360, 800), 7, false, 1.0),
+    ('телефон 411×891, семь ящиков', Size(411, 891), 7, false, 1.0),
+    ('планшет, семь ящиков', Size(1280, 800), 7, true, 1.0),
+    ('компьютер, семь ящиков', Size(1440, 900), 7, true, 1.0),
+  ]) {
+    testWidgets('$name — не меньше четырёх папок', (t) async {
+      catchOverflow(name);
+      final prefs = await prefsOf();
+      final db = (await t.runAsync(() => seed(accounts: accounts, favorites: desktop)))!;
+      await pumpShell(t, db: db, prefs: prefs, size: size, desktop: desktop, textScale: scale);
+      if (!desktop) await openMenu(t);
+      expect(fullFolderRows(t), greaterThanOrEqualTo(4));
+      expect(errors, isEmpty);
+      // Разделы — значками в одном ряду, с названием для экранного чтения.
+      final icons = _inMenu(find.byType(IconRow));
+      expect(icons, findsOneWidget);
+      expect(t.getSize(icons).height, lessThanOrEqualTo(104));
+      expect(find.descendant(of: icons, matching: find.byTooltip('Поручения')), findsOneWidget);
+      await done(t, db);
+    });
+  }
+
+  testWidgets('телефон боком: папки и ряд ящиков достижимы прокруткой', (t) async {
+    catchOverflow('боком');
+    final prefs = await prefsOf();
+    final db = (await t.runAsync(() => seed(accounts: 7)))!;
+    await pumpShell(t, db: db, prefs: prefs, size: const Size(891, 411), desktop: true);
+    await openMenu(t);
+    expect(errors, isEmpty);
+    final list = _inMenu(find.byType(Scrollable)).first;
+    await t.scrollUntilVisible(_inMenu(find.text('Черновики')), 120, scrollable: list);
+    expect(_inMenu(find.text('Черновики')).hitTestable(), findsOneWidget);
+    await t.scrollUntilVisible(_inMenu(find.byTooltip('Настройки')), 160, scrollable: list);
+    expect(_inMenu(find.byTooltip('Настройки')), findsWidgets);
+    await done(t, db);
+  });
+
+  testWidgets('открыта группа — папка из меню открывается', (t) async {
+    catchOverflow('группа');
+    final prefs = await prefsOf({
+      'account_groups': jsonEncode([{'id': 'g1', 'name': 'Рабочие', 'accounts': ['a1', 'a2']}]),
+    });
+    final db = (await t.runAsync(() => seed(accounts: 3, unread: const [7, 3, 2])))!;
+    await pumpShell(t, db: db, prefs: prefs, size: const Size(1440, 900), desktop: true);
+    final c = box(t);
+    await t.tap(find.byKey(const ValueKey('tile_group:g1')));
+    await settle(t, 6);
+    expect(c.read(activeGroupIdProvider), 'g1');
+    expect(_inMenu(find.text('Папки · Иван Петров')), findsOneWidget, reason: 'чьи папки — в заголовке');
+    await t.tap(_inMenu(find.text('Входящие')));
+    await settle(t, 6);
+    expect(c.read(activeGroupIdProvider), isNull);
+    expect(c.read(selectedFolderIdProvider), 'INBOX');
+    expect({for (final e in c.read(emailsProvider).emails) e.accountId}, {'a1'});
+    await done(t, db);
+  });
+
+  testWidgets('«Назад» при открытом меню закрывает его и не уводит из папки', (t) async {
+    catchOverflow('назад');
+    final prefs = await prefsOf();
+    final db = (await t.runAsync(() => seed()))!;
+    await pumpShell(t, db: db, prefs: prefs, size: const Size(411, 891));
+    final c = box(t);
+    c.read(unifiedModeProvider.notifier).state = false;
+    c.read(selectedFolderIdProvider.notifier).state = 'c1';
+    await settle(t, 5);
+    await openMenu(t);
+    expect(find.byType(MailDrawer), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await settle(t, 6);
+    expect(find.byType(MailDrawer), findsNothing);
+    expect(c.read(selectedFolderIdProvider), 'c1');
+    await done(t, db);
+  });
+
+  testWidgets('мышь тащит письмо на папку, а не свайпает его в корзину', (t) async {
+    catchOverflow('мышь');
+    final prefs = await prefsOf({'drawer_sections_hidden': ['smart']});
+    final db = (await t.runAsync(() => seed()))!;
+    await pumpShell(t, db: db, prefs: prefs, size: const Size(1440, 900), desktop: true);
+    final from = t.getCenter(find.textContaining('Смета по ремонту № 2').first);
+    final to = t.getCenter(_inMenu(find.text('Архив')).first);
+    final g = await t.startGesture(from, kind: PointerDeviceKind.mouse);
+    final n = ((to - from).distance / 6).ceil();
+    var dragged = false;
+    for (var i = 1; i <= n; i++) {
+      await g.moveTo(Offset.lerp(from, to, i / n)!);
+      await t.pump(const Duration(milliseconds: 8));
+      dragged |= MailDrag.active.value != null;
+    }
+    await g.up();
+    await settle(t, 6);
+    expect(dragged, isTrue);
+    // Письмо ушло в «Архив»: семь секунд на «Вернуть», затем — перенос.
+    await t.pump(const Duration(seconds: 8));
+    await settle(t, 6);
+    final row = await t.runAsync(() => db.customSelect("SELECT folder_id FROM emails WHERE id = 'e0-2'").getSingle());
+    expect(row!.data['folder_id'], 'Archive');
+    await done(t, db);
+  });
+}

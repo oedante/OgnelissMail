@@ -41,6 +41,7 @@ import '../../mail/providers/mail_providers.dart' show accountsProvider;
 import '../archive_providers.dart';
 import '../archive_sheets.dart';
 import '../../../core/platform/app_share.dart';
+import '../../../core/errors/error_text.dart';
 
 class ArchiveScreen extends ConsumerStatefulWidget {
   const ArchiveScreen({super.key});
@@ -162,7 +163,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
       if (mounted) {
         setState(() {
           _appError = true;
-          _appNote = e is BackupException ? l10n.tr(e.key) : '${l10n.tr('errorLbl')}: $e';
+          _appNote = e is BackupException ? l10n.tr(e.key) : '${l10n.tr('errorLbl')}: ${shownErrorText(e, l10n)}';
         });
       }
     } finally {

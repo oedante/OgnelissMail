@@ -364,7 +364,8 @@ class _AdaptiveLayoutState extends State<AdaptiveLayout> {
               // ширина по умолчанию.
               PaneSplitter(
                 onDrag: (dx) => setState(() {
-                  final w = (listWidth + dx).clamp(_minList, total - _minDetail);
+                  final d = Directionality.of(context) == TextDirection.rtl ? -dx : dx;
+                  final w = (listWidth + d).clamp(_minList, total - _minDetail);
                   _ratio = w / total;
                 }),
                 onDragEnd: _save,

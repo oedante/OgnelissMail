@@ -17,12 +17,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/tokens.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/sync/offline_store_service.dart';
 import '../providers/mail_providers.dart';
+import 'feed_strips.dart';
 
 class FirstLoadStrip extends ConsumerStatefulWidget {
   const FirstLoadStrip({super.key});
@@ -87,41 +86,12 @@ class _FirstLoadStripState extends ConsumerState<FirstLoadStrip> {
     if (!_visible) return const SizedBox.shrink();
     _shownOnce = true;
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 0),
-      constraints: const BoxConstraints(minHeight: 40),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHigh,
-        borderRadius: Radii.chipAll,
-      ),
-      child: InkWell(
-        borderRadius: Radii.chipAll,
-        onTap: () => context.push('/settings/mail/files'),
-        child: Padding(
-          padding: const EdgeInsets.only(left: Space.m),
-          child: Row(children: [
-            Icon(AppIcons.cloud_download, size: Sizes.iconInline, color: theme.colorScheme.primary),
-            const SizedBox(width: Space.s),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: Space.s),
-                child: Text(
-                  l10n.tr('firstLoadStrip').replaceAll('{n}', '$_waiting'),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(color: AppColors.mutedText(context)),
-                ),
-              ),
-            ),
-            IconButton(
-              tooltip: l10n.tr('close'),
-              icon: const Icon(AppIcons.close, size: Sizes.iconInline),
-              onPressed: _dismiss,
-            ),
-          ]),
-        ),
-      ),
+    return FeedStrip(
+      icon: AppIcons.cloud_download,
+      text: l10n.tr('firstLoadStrip').replaceAll('{n}', '$_waiting'),
+      maxLines: 3,
+      onTap: () => context.push('/settings/mail/files'),
+      onClose: _dismiss,
     );
   }
 }

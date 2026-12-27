@@ -136,6 +136,19 @@ Page<void> settingsRoutePage(GoRouterState state, Widget child,
       child: SettingsSplitFrame(split: split, maxWidth: maxWidth, splitChild: splitChild, child: child),
     );
 
+/// Экран показан справа от списка настроек: окно широкое, хотя колонка узкая
+/// (её ширину экран видит как ширину окна). Настройки «только для телефона»
+/// и «только для широкого окна» решают по этому признаку: в окне 840–890
+/// показывались настройки нижней панели, которой там нет (26.12.2026).
+class SettingsInSplit extends InheritedWidget {
+  const SettingsInSplit({super.key, required super.child});
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<SettingsInSplit>() != null;
+
+  @override
+  bool updateShouldNotify(SettingsInSplit oldWidget) => false;
+}
+
 /// Страница экрана настроек. На узком окне — как обычная страница
 /// приложения (MaterialPage). На широком: без анимации всей страницы
 /// (список слева не «уезжает» при выборе раздела) и без «Назад» у
@@ -261,10 +274,10 @@ class SettingsSplitFrame extends StatelessWidget {
                   key: const ValueKey('settings_split_detail'),
                   width: w,
                   // Экран справа считает своей ширину колонки.
-                  child: MediaQuery(
+                  child: SettingsInSplit(child: MediaQuery(
                     data: _side(mq, w, removeLeft: !rtl, removeRight: rtl),
                     child: splitChild ?? child,
-                  ),
+                  )),
                 ),
               ),
             ]);

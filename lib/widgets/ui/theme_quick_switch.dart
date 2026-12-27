@@ -100,6 +100,7 @@ class _Choice extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
+      onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.xs / 2),
         child: Material(

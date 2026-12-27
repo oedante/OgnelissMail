@@ -80,6 +80,32 @@ Future<TimeOfDay?> showWheelTimePicker(
   return r == null ? null : TimeOfDay(hour: r.hour, minute: r.minute);
 }
 
+/// Начало и конец встречи: две шторки с барабанами вместо трёх системных окон
+/// (день, начало, конец — 26.12.2026). Конец предлагается с прежней
+/// длительностью и не раньше начала.
+Future<({DateTime start, DateTime end})?> showWheelRangePicker(
+  BuildContext context, {
+  required DateTime start,
+  required Duration length,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final last = now.add(const Duration(days: 730));
+  final s = await showWheelDateTimePicker(context,
+      initial: start.isBefore(now) ? DateTime(now.year, now.month, now.day, start.hour, start.minute) : start,
+      first: today,
+      last: last,
+      title: l10n.tr('start'));
+  if (s == null || !context.mounted) return null;
+  final e = await showWheelDateTimePicker(context,
+      initial: s.add(length > Duration.zero ? length : const Duration(hours: 1)),
+      first: s.add(const Duration(minutes: 5)),
+      last: last.add(const Duration(days: 1)),
+      title: l10n.tr('end'));
+  return e == null ? null : (start: s, end: e);
+}
+
 Future<DateTime?> _show(
   BuildContext context, {
   required WheelMode mode,
@@ -93,6 +119,7 @@ Future<DateTime?> _show(
   return showAppSheet<DateTime>(
     context: context,
     isScrollControlled: true,
+    showDragHandle: false,
     builder: (_) => _WheelSheet(
       mode: mode,
       initial: initial,

@@ -323,7 +323,6 @@ class _ServerRulesScreenState extends ConsumerState<ServerRulesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final acc = _account;
     final rules = _result?.rules ?? const <ServerRule>[];
     return Scaffold(
@@ -383,26 +382,21 @@ class _ServerRulesScreenState extends ConsumerState<ServerRulesScreen> {
                     ),
                   ],
                   if (_error != null) _notice(context, _error!),
-                  if (_result?.error != null) _notice(context, '${l10n.tr('srvLoadFailed')}: ${_result!.error}'),
+                  if (_result?.error != null) _notice(context, '${l10n.tr('srvLoadFailed')}: ${shownErrorText(_result!.error!, l10n)}'),
                   if (_result?.outlookBlob == true) _notice(context, l10n.tr('srvRulesBlobHint'), warn: false),
                   if (_loading && _result == null)
                     const Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: CircularProgressIndicator()))
                   else if (_noEws)
                     const SizedBox.shrink()
                   else if (rules.isEmpty && _result?.error == null)
-                    Padding(
-                      padding: const EdgeInsets.all(Space.xl),
-                      child: Text(l10n.tr('srvRulesEmpty'),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.mutedText(context))),
-                    )
-                  else ...[
+                    EmptyState(icon: AppIcons.rule, title: l10n.tr('srvRulesEmpty'))
+                  else if (rules.isNotEmpty) ...[
                     SettingsSectionTitle(l10n.tr('srvRulesSection')),
                     SettingsGroup(children: [
                       for (final r in rules)
                         SettingsItem(
                           icon: r.inError ? AppIcons.error : AppIcons.rule,
-                          color: r.enabled ? null : theme.disabledColor,
+                          color: r.enabled ? null : AppColors.mutedText(context),
                           title: r.name.trim().isEmpty ? l10n.tr('srvRuleNoName') : r.name.trim(),
                           subtitle: [
                             _actions(r, l10n),
@@ -534,7 +528,7 @@ class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
       unawaited(ref.read(emailsProvider.notifier).refresh());
       await _load();
     } catch (e) {
-      if (mounted) setState(() => _error = '${l10n.tr('error')}: $e');
+      if (mounted) setState(() => _error = '${l10n.tr('error')}: ${shownErrorText(e, l10n)}');
     } finally {
       if (mounted) setState(() => _restoring = false);
     }
@@ -543,7 +537,6 @@ class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final acc = _account;
     final items = _items ?? const <RecoverableItem>[];
     return Scaffold(
@@ -599,13 +592,8 @@ class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
                   else if (_noEws)
                     const SizedBox.shrink()
                   else if (items.isEmpty && _error == null)
-                    Padding(
-                      padding: const EdgeInsets.all(Space.xl),
-                      child: Text(l10n.tr('srvRecoverEmpty'),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.mutedText(context))),
-                    )
-                  else ...[
+                    EmptyState(icon: AppIcons.restore, title: l10n.tr('srvRecoverEmpty'))
+                  else if (items.isNotEmpty) ...[
                     SettingsSectionTitle('${l10n.tr('srvRecoverSection')} · ${items.length}'),
                     SettingsGroup(children: [
                       for (final i in items)
@@ -617,8 +605,8 @@ class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
                               maxLines: 1, overflow: TextOverflow.ellipsis),
                           subtitle: Text(
                             [
-                              if (i.from.isNotEmpty) i.from,
                               if (i.received != null) DateFormat('d MMM yyyy, HH:mm', l10n.localeCode).format(i.received!),
+                              if (i.from.isNotEmpty) i.from,
                               if (!i.isMail) l10n.tr('srvNotMail'),
                             ].join(' · '),
                             maxLines: 1,

@@ -39,6 +39,7 @@ import '../../services/calendar/pending_invites.dart' show markInvitesForEvent;
 import '../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
 import '../../core/platform/app_share.dart';
 import '../../core/errors/error_text.dart';
+import '../../core/utils/clock_format.dart';
 
 class CalendarEventActions {
   /// Удалить событие на сервере и локально.
@@ -205,7 +206,7 @@ class CalendarEventActions {
     // Шторка в стиле приложения (1.6.38): кому — с портретами (убрать,
     // добавить ещё), текст, «Отправить».
     final s = event.startTime.toLocal();
-    final when = DateFormat('EEE, d MMM, HH:mm', l10n.localeCode).format(s);
+    final when = ClockFormat.at('EEE, d MMM', l10n.localeCode).format(s);
     final res = await showMessageSheet(
       context,
       title: l10n.tr('forwardInvite'),
@@ -398,8 +399,8 @@ class CalendarEventActions {
   /// Поделиться событием текстом (тема, время, место, ссылка).
   static Future<void> share(BuildContext context, CalendarEvent event) async {
     final l10n = AppLocalizations.of(context);
-    final f = DateFormat('d MMMM yyyy, HH:mm', l10n.localeCode);
-    final t = DateFormat('HH:mm');
+    final f = ClockFormat.at('d MMMM yyyy', l10n.localeCode);
+    final t = ClockFormat.time(l10n.localeCode);
     final b = StringBuffer(event.title)
       ..write('\n')
       ..write(event.isAllDay

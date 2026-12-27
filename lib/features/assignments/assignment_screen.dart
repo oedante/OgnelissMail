@@ -38,6 +38,7 @@ import 'assign_sheet.dart';
 import 'project_editor.dart' show pickAssignmentFiles;
 import 'project_screen.dart';
 import 'assignment_widgets.dart';
+import '../../core/utils/clock_format.dart';
 
 class AssignmentScreen extends ConsumerWidget {
   final String id;
@@ -138,7 +139,7 @@ class AssignmentScreen extends ConsumerWidget {
                 icon: Icon(recent ? AppIcons.check : AppIcons.notifications, size: 18),
                 label: Text(
                   recent
-                      ? l10n.tr('assignReminded').replaceAll('{time}', DateFormat.Hm(l10n.localeCode).format(last!))
+                      ? l10n.tr('assignReminded').replaceAll('{time}', ClockFormat.time(l10n.localeCode).format(last!))
                       : l10n.tr('assignRemind'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -289,7 +290,9 @@ class AssignmentScreen extends ConsumerWidget {
                 ? '${fmtDate.format(v.start!)} — ${v.due == null ? l10n.tr('noDueDate') : assignmentDueText(v.due!, l10n)}'
                 : (v.due == null
                     ? l10n.tr('noDueDate')
-                    : DateFormat(dueHasTime(v.due) ? 'EEEE, d MMMM, HH:mm' : 'EEEE, d MMMM', l10n.localeCode)
+                    : (dueHasTime(v.due)
+                            ? ClockFormat.at('EEEE, d MMMM', l10n.localeCode)
+                            : DateFormat('EEEE, d MMMM', l10n.localeCode))
                         .format(v.due!)),
             style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w500, color: overdue ? AppColors.errorText(context) : null),
@@ -586,7 +589,7 @@ class _EventRow extends StatelessWidget {
         const SizedBox(width: Space.m),
         SizedBox(
           width: 96,
-          child: Text(DateFormat('d MMM, HH:mm', l10n.localeCode).format(e.createdAt.toLocal()),
+          child: Text(ClockFormat.at('d MMM', l10n.localeCode).format(e.createdAt.toLocal()),
               style: theme.textTheme.bodySmall?.copyWith(color: muted)),
         ),
         Expanded(child: Text(line, style: theme.textTheme.bodySmall)),
@@ -806,7 +809,7 @@ class AssignmentResult extends StatelessWidget {
           Text(l10n.tr('assignResult'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(width: Space.s),
           Expanded(
-            child: Text('$who · ${DateFormat('d MMM, HH:mm', l10n.localeCode).format(e.createdAt.toLocal())}',
+            child: Text('$who · ${ClockFormat.at('d MMM', l10n.localeCode).format(e.createdAt.toLocal())}',
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
           ),
         ]),

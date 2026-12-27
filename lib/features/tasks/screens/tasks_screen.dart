@@ -54,6 +54,7 @@ import '../../../widgets/ui/app_menu_button.dart';
 import '../../../core/errors/error_text.dart';
 import '../task_undo.dart';
 import '../../../widgets/ui/unsaved_guard.dart';
+import '../../../core/utils/clock_format.dart';
 
 /// Умные списки.
 enum TaskList { myDay, planned, important, all, mail, completed }
@@ -629,7 +630,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             flag
                 ? '${l10n.tr('flagged')} · ${FlagDues.label(w, l10n)}'
                 : '${followUp ? l10n.tr('followUpNoReply') : l10n.tr('remindMe')} · '
-                    '${capitalize(DateFormat('EEE, d MMM, HH:mm', locale).format(w))}',
+                    '${capitalize(ClockFormat.at('EEE, d MMM', locale).format(w))}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(color: due ? AppColors.errorTextOn(theme) : null),
@@ -798,7 +799,7 @@ class _TaskTile extends StatelessWidget {
     String rel(DateTime d) {
       final day = DateTime(d.year, d.month, d.day);
       final hasTime = d.hour != 0 || d.minute != 0;
-      final tm = hasTime ? ' ${DateFormat('HH:mm').format(d)}' : '';
+      final tm = hasTime ? ' ${ClockFormat.time(locale).format(d)}' : '';
       if (day == today) return '${l10n.tr('today')}$tm';
       if (day == today.add(const Duration(days: 1))) return '${l10n.tr('tomorrow')}$tm';
       if (day == today.subtract(const Duration(days: 1))) return '${l10n.tr('yesterday')}$tm';
@@ -816,7 +817,7 @@ class _TaskTile extends StatelessWidget {
     }
     final rem = t.reminderAt?.toLocal();
     if (rem != null && !t.isDone) {
-      out.add(item(AppIcons.notifications, DateFormat('HH:mm').format(rem) == '00:00' ? rel(rem) : rel(rem),
+      out.add(item(AppIcons.notifications, rel(rem),
           color: rem.isBefore(now) ? theme.hintColor : null));
     }
     if (t.isRepeating) out.add(Icon(AppIcons.repeat, size: 14, color: theme.hintColor));
@@ -886,7 +887,7 @@ class _QuickAddBarState extends State<_QuickAddBar> {
     final p = _parsed;
     String fmt(DateTime d) => (d.hour == 0 && d.minute == 0)
         ? DateFormat('EEE, d MMM', locale).format(d)
-        : DateFormat('EEE, d MMM, HH:mm', locale).format(d);
+        : ClockFormat.at('EEE, d MMM', locale).format(d);
 
     // Плоская строка с тонкой линией сверху, цвета страницы — как нижние
     // панели «воздушного» вида (замечание владельца 27.10.2026: «окно задач

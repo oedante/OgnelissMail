@@ -11,7 +11,6 @@ import '../../../widgets/ui/settings_group.dart' show SettingsGroup, SettingsSec
 import 'dart:async';
 import '../../../core/utils/text_safe.dart';
 import 'package:drift/drift.dart' hide Column;
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,6 +36,7 @@ import '../../settings/providers/feature_flags_provider.dart';
 import 'contact_editor.dart';
 import '../contact_prefs.dart' show isVipEmail, toggleVipEmail;
 import '../../../services/mail/focus_mode_service.dart' show focusModeProvider;
+import '../../../core/utils/clock_format.dart';
 
 /// Открыть карточку человека. [accountId] — ящик письма: через него
 /// запрашивается адресная книга организации.
@@ -449,7 +449,7 @@ class _PersonMailsState extends ConsumerState<PersonMails> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: m.isRead ? null : const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text(DateFormat('d MMM yyyy, HH:mm', l10n.localeCode).format(m.receivedAt.toLocal())),
+                subtitle: Text(ClockFormat.at('d MMM yyyy', l10n.localeCode).format(m.receivedAt.toLocal())),
                 onTap: () => _openMail(m),
               ),
             if (_more)
@@ -482,7 +482,7 @@ class _PersonMailsState extends ConsumerState<PersonMails> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: m.isRead ? null : const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text(DateFormat('d MMM yyyy, HH:mm', l10n.localeCode).format(m.receivedAt.toLocal())),
+            subtitle: Text(ClockFormat.at('d MMM yyyy', l10n.localeCode).format(m.receivedAt.toLocal())),
             onTap: () => _openMail(m),
           ),
         if (_more)

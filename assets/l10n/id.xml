@@ -994,7 +994,7 @@
     <string name="checkAvailability">Periksa ketersediaan</string>
     <string name="attendeeAvailability">Ketersediaan peserta</string>
     <string name="noAvailabilityData">Tidak ada data ketersediaan</string>
-    <string name="everyoneFree">Semua orang tersedia pada hari yang dipilih (8:00–20:00)</string>
+    <string name="everyoneFree">Semua orang tersedia pada hari yang dipilih ({window})</string>
     <string name="busyIntervals">Interval sibuk:</string>
     <string name="freeStatus">bebas</string>
     <string name="busyStatus">sibuk</string>
@@ -4326,7 +4326,7 @@
     <string name="faq_settings_4_a">Tekan lama item pengaturan (di komputer, klik kanan): penjelasan tentang apa yang dipengaruhinya akan terbuka, beserta jawaban tentangnya dari “Tanya jawab”. Ikon “?” di samping nama membuka hal yang sama.</string>
     <string name="notifyPeopleConversations">Percakapan untuk email dari orang</string>
     <string name="notifyPeopleConversationsDesc">Potret pengirim dengan ikon aplikasi di atasnya untuk email dari rekan kerja, kontak, orang yang pernah Anda surati, dan kotak pribadi (Gmail, Outlook…) yang mencantumkan Anda sebagai penerima (hingga 50); buletin sebagai notifikasi biasa</string>
-    <string name="offlineErrGateway">Gateway organisasi Anda memblokir pesan dari jaringan ini (misalnya VPN) — pesan akan terkirim otomatis saat jaringan berganti</string>
+    <string name="offlineErrGateway">Gateway organisasi Anda menolak pesan (403) — aplikasi akan mencoba lagi otomatis. Jika memakai VPN, coba tanpa VPN</string>
     <string name="tagsInsert">Sisipkan kolom:</string>
     <string name="tagGroupRecipient">Penerima</string>
     <string name="tagGroupTime">Waktu</string>

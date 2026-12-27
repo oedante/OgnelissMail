@@ -6,7 +6,6 @@
 // экрана.
 
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
@@ -17,6 +16,7 @@ import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/hero_email_transition.dart';
 import '../../contacts/widgets/person_card.dart';
+import '../../../core/utils/clock_format.dart';
 
 /// Размер портрета в шапке: отправитель (верхняя панель) и получатели —
 /// одинаковые.
@@ -45,7 +45,7 @@ class MailSenderTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final date = DateFormat('d MMM, HH:mm', l10n.localeCode).format(email.receivedAt);
+    final date = ClockFormat.at('d MMM', l10n.localeCode).format(email.receivedAt);
     final sub = pagerLabel == null ? date : '$date · $pagerLabel';
     final name = email.from.displayName ?? email.from.email;
     final subject = this.subject;

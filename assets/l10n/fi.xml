@@ -994,7 +994,7 @@
     <string name="checkAvailability">Tarkista saatavuus</string>
     <string name="attendeeAvailability">Osallistujien saatavuus</string>
     <string name="noAvailabilityData">Ei saatavuustietoja</string>
-    <string name="everyoneFree">Kaikki ovat vapaina valittuna päivänä (8.00–20.00)</string>
+    <string name="everyoneFree">Kaikki ovat vapaina valittuna päivänä ({window})</string>
     <string name="busyIntervals">Varatut ajat:</string>
     <string name="freeStatus">vapaa</string>
     <string name="busyStatus">varattu</string>
@@ -4353,7 +4353,7 @@
     <string name="faq_settings_4_a">Paina asetuskohdetta pitkään (tietokoneella napsauta sitä hiiren oikealla painikkeella): avautuu selitys siitä, mihin se vaikuttaa, ja sitä koskevat vastaukset kohdasta ”Kysymykset ja vastaukset”. Nimen vieressä oleva ”?”-kuvake avaa saman.</string>
     <string name="notifyPeopleConversations">Keskustelut ihmisten viesteille</string>
     <string name="notifyPeopleConversationsDesc">Lähettäjän kuva sovelluksen kuvakkeella kollegoiden, yhteystietojen, kirjeenvaihtokumppanien ja henkilökohtaisten postilaatikoiden (Gmail, Outlook…) viesteissä, joiden vastaanottajissa olet (enintään 50); uutiskirjeet tavallisena ilmoituksena</string>
-    <string name="offlineErrGateway">Organisaation yhdyskäytävä esti viestin tästä verkosta (esimerkiksi VPN) — se lähetetään automaattisesti, kun verkko vaihtuu</string>
+    <string name="offlineErrGateway">Organisaation yhdyskäytävä hylkäsi viestin (403) — sovellus yrittää uudelleen automaattisesti. Jos käytät VPN-yhteyttä, kokeile ilman sitä</string>
     <string name="tagsInsert">Lisää kenttä:</string>
     <string name="tagGroupRecipient">Vastaanottaja</string>
     <string name="tagGroupTime">Aika</string>

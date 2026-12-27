@@ -40,6 +40,7 @@ import '../task_undo.dart';
 import '../../../widgets/common/account_avatar.dart';
 import '../../../core/utils/reorder_index.dart';
 import '../../contacts/phone_actions.dart';
+import '../../../core/utils/clock_format.dart';
 
 /// Задача из письма: карточка задачи с названием из темы (без «Re:»,
 /// «Fwd:»), сроком из темы («обновить до 17:00 10.10.2026» → 10.10, 17:00)
@@ -312,7 +313,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
     String dateLabel(DateTime d, {bool time = true}) {
       final day = DateTime(d.year, d.month, d.day);
       final hasTime = time && (d.hour != 0 || d.minute != 0);
-      final t = hasTime ? ', ${DateFormat('HH:mm').format(d)}' : '';
+      final t = hasTime ? ', ${ClockFormat.time(locale).format(d)}' : '';
       if (day == today) return '${l10n.tr('today')}$t';
       if (day == today.add(const Duration(days: 1))) return '${l10n.tr('tomorrow')}$t';
       return '${capitalize(DateFormat(d.year == now.year ? 'EEE, d MMM' : 'd MMM yyyy', locale).format(d))}$t';

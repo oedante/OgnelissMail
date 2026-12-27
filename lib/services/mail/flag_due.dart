@@ -22,6 +22,7 @@
 import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../core/utils/clock_format.dart';
 
 enum FlagDue { today, tomorrow, thisWeek, nextWeek, none }
 
@@ -168,7 +169,7 @@ abstract final class FlagDues {
   /// «Завтра, 15:30».
   static String label(DateTime dueAt, AppLocalizations l10n, [DateTime? now]) {
     final day = _dayLabel(dueAt, l10n, now);
-    return hasTime(dueAt) ? '$day, ${DateFormat.Hm(l10n.localeCode).format(dueAt.toLocal())}' : day;
+    return hasTime(dueAt) ? '$day, ${ClockFormat.time(l10n.localeCode).format(dueAt.toLocal())}' : day;
   }
 
   static String _dayLabel(DateTime dueAt, AppLocalizations l10n, DateTime? now) {

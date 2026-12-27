@@ -40,6 +40,7 @@ import 'package:drift/drift.dart' hide Column;
 import '../../../widgets/common/inline_notice.dart' show showInlineError;
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/wheel_pickers.dart';
+import '../../../core/utils/clock_format.dart';
 
 class MeetingInviteBanner extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -344,7 +345,7 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
           builder: (context, snap) {
             final list = snap.data;
             if (list == null) return const SizedBox.shrink();
-            final t = DateFormat.Hm(loc);
+            final t = ClockFormat.time(loc);
             if (list.isEmpty) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -435,7 +436,7 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
   String _fmtRange(DateTime s, DateTime e) {
     final loc = AppLocalizations.of(context).localeCode;
     final day = DateFormat.yMMMMEEEEd(loc).format(s);
-    final t = DateFormat.Hm(loc);
+    final t = ClockFormat.time(loc);
     final sameDay = s.year == e.year && s.month == e.month && s.day == e.day;
     return sameDay
         ? '$day, ${t.format(s)}–${t.format(e)}'
@@ -574,7 +575,7 @@ class _ReplyCard extends ConsumerWidget {
     final label = l10n.tr(switch (kind) { 1 => 'meetingReplyAccepted', 2 => 'meetingReplyTentative', _ => 'meetingReplyDeclined' });
     String range(DateTime a, DateTime b) {
       final s = a.toLocal(), e = b.toLocal();
-      return '${DateFormat('EEE, d MMM', loc).format(s)}, ${DateFormat.Hm(loc).format(s)}–${DateFormat.Hm(loc).format(e)}';
+      return '${DateFormat('EEE, d MMM', loc).format(s)}, ${ClockFormat.time(loc).format(s)}–${ClockFormat.time(loc).format(e)}';
     }
 
     return Container(

@@ -994,7 +994,7 @@
     <string name="checkAvailability">Verifică disponibilitatea</string>
     <string name="attendeeAvailability">Disponibilitatea participanților</string>
     <string name="noAvailabilityData">Nu există date despre disponibilitate</string>
-    <string name="everyoneFree">Toți sunt liberi în ziua selectată (8:00–20:00)</string>
+    <string name="everyoneFree">Toți sunt liberi în ziua selectată ({window})</string>
     <string name="busyIntervals">Intervale ocupate:</string>
     <string name="freeStatus">liber</string>
     <string name="busyStatus">ocupat</string>
@@ -4380,7 +4380,7 @@
     <string name="faq_settings_4_a">Țineți apăsat pe un element din setări (pe computer, faceți clic dreapta pe el): se deschide o explicație despre ce influențează, împreună cu răspunsurile despre el din „Întrebări și răspunsuri”. Pictograma „?” de lângă nume deschide același lucru.</string>
     <string name="notifyPeopleConversations">Conversații pentru mesajele de la oameni</string>
     <string name="notifyPeopleConversationsDesc">Portretul expeditorului cu pictograma aplicației la e-mailurile de la colegi, contacte, persoane cu care ați corespondat și căsuțe personale (Gmail, Yahoo…) în care sunteți printre destinatari (până la 50); buletinele — ca notificare simplă</string>
-    <string name="offlineErrGateway">Gateway-ul organizației a blocat mesajul din această rețea (de exemplu, un VPN) — va fi trimis automat după schimbarea rețelei</string>
+    <string name="offlineErrGateway">Gateway-ul organizației a respins mesajul (403) — aplicația va reîncerca automat. Dacă folosiți un VPN, încercați fără el</string>
     <string name="tagsInsert">Inserează câmp:</string>
     <string name="tagGroupRecipient">Destinatar</string>
     <string name="tagGroupTime">Ora</string>

@@ -48,6 +48,7 @@ import '../providers/pinned_mail.dart' show pinnedMailProvider;
 import '../../../core/theme/ogneliss_look.dart';
 import '../../../core/theme/appearance.dart';
 import '../../../widgets/common/mail_open_motion.dart' show MailHeroTags, MailSubjectHero;
+import '../../../core/utils/clock_format.dart';
 
 class EmailListTile extends ConsumerWidget {
   final EmailModel email;
@@ -912,7 +913,7 @@ String laterTimeLabel(DateTime d, AppLocalizations l10n) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final diff = DateTime(d.year, d.month, d.day).difference(today).inDays;
-  final hm = DateFormat('HH:mm').format(d);
+  final hm = ClockFormat.time(l10n.localeCode).format(d);
   if (diff <= 0) return hm;
   if (diff == 1) return '${l10n.tr('tomorrow').toLowerCase()} $hm';
   if (diff < 7) return '${DateFormat('EEE', l10n.localeCode).format(d)} $hm';

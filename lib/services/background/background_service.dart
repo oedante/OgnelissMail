@@ -55,6 +55,7 @@ import '../../core/security/client_cert_store.dart';
 import '../../core/security/secure_storage_service.dart' show SecureStorageService;
 import '../security/managed_config.dart' show ManagedPolicy;
 import '../../core/security/account_ca_sync.dart';
+import '../../core/utils/clock_format.dart';
 
 /// Провайдер фоновых сервисов
 final backgroundServiceProvider = Provider<BackgroundService>((ref) {
@@ -453,6 +454,8 @@ Future<bool> _runIosTask(String taskName, DateTime wokeAt) async {
   SharedPreferences? prefs;
   try {
     prefs = await SharedPreferences.getInstance();
+    // Время в уведомлениях и виджетах — в формате телефона.
+    ClockFormat.restore(prefs);
     await prefs.reload();
     final other = prefs.getInt(_iosTaskRunningKey);
     if (other != null) {

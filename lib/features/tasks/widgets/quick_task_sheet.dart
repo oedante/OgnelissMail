@@ -19,6 +19,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/app_sheet.dart';
 import '../task_quick_parser.dart';
 import 'task_editor_sheet.dart';
+import '../../../core/utils/clock_format.dart';
 
 /// Открыть ввод задачи одной фразой. [day] — день, выбранный в календаре:
 /// «в 15» встаёт на него. [due] — срок, если во фразе его нет (ячейка
@@ -107,7 +108,7 @@ class _QuickTaskPanelState extends State<QuickTaskPanel> {
     final locale = l10n.localeCode;
     String fmt(DateTime d) => (d.hour == 0 && d.minute == 0)
         ? DateFormat('EEE, d MMM', locale).format(d)
-        : DateFormat('EEE, d MMM, HH:mm', locale).format(d);
+        : ClockFormat.at('EEE, d MMM', locale).format(d);
     final p = _parsed == null ? null : _draft();
     return SafeArea(
       top: false,

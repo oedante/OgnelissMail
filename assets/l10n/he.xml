@@ -994,7 +994,7 @@
     <string name="checkAvailability">בדוק זמינות</string>
     <string name="attendeeAvailability">זמינות המשתתפים</string>
     <string name="noAvailabilityData">אין נתוני זמינות</string>
-    <string name="everyoneFree">כולם פנויים ביום שנבחר (8:00–20:00)</string>
+    <string name="everyoneFree">כולם פנויים ביום שנבחר ({window})</string>
     <string name="busyIntervals">מרווחי זמן תפוסים:</string>
     <string name="freeStatus">פנוי</string>
     <string name="busyStatus">תפוס</string>
@@ -4378,7 +4378,7 @@
     <string name="faq_settings_4_a">לחצו לחיצה ארוכה על פריט בהגדרות (במחשב – לחיצה ימנית בעכבר): ייפתח הסבר על מה הוא משפיע, יחד עם התשובות עליו מתוך „שאלות ותשובות”. הסמל „?” ליד השם פותח את אותו הדבר.</string>
     <string name="notifyPeopleConversations">שיחות להודעות מאנשים</string>
     <string name="notifyPeopleConversationsDesc">דיוקן השולח עם סמל האפליקציה עליו בדואר מעמיתים, מאנשי קשר, מאנשים שהתכתבת איתם ומתיבות אישיות (Gmail, Outlook…) שבהן אתה בין הנמענים (עד 50); ניוזלטרים כהתראה רגילה</string>
-    <string name="offlineErrGateway">השער של הארגון חסם את ההודעה מהרשת הזו (למשל VPN) — היא תישלח אוטומטית כשהרשת תשתנה</string>
+    <string name="offlineErrGateway">השער של הארגון דחה את ההודעה (403) — האפליקציה תנסה שוב אוטומטית. אם נעשה שימוש ב-VPN, כדאי לנסות בלעדיו</string>
     <string name="tagsInsert">הוספת שדה:</string>
     <string name="tagGroupRecipient">נמען</string>
     <string name="tagGroupTime">זמן</string>

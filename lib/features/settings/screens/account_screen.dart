@@ -674,7 +674,7 @@ class AccountScreen extends ConsumerWidget {
   /// Пояснение к «По расписанию»: «Мгновенно 7:00–19:00 пн–пт, иначе раз в 15 мин».
   static String scheduleSummary(AppLocalizations l10n) => l10n
       .tr('checkScheduledDesc')
-      .replaceAll('{window}', SyncSchedule.windowLabel())
+      .replaceAll('{window}', SyncSchedule.windowLabel(l10n.localeCode))
       .replaceAll('{days}', scheduleDaysLabel(SyncSchedule.days, l10n))
       .replaceAll('{n}', '${SyncSchedule.offMinutes}');
 

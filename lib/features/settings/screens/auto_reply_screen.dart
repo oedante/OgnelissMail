@@ -35,6 +35,7 @@ import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/utils/mail_domains.dart' show isPublicMailDomain;
 import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/ui/confirm_dialog.dart' show confirmDestructive;
+import '../../../core/utils/clock_format.dart';
 
 enum _Reason { vacation, offline, sick, custom }
 
@@ -328,7 +329,7 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
   String _status(AppLocalizations l10n) {
     final s = _server;
     if (s == null) return '';
-    final fmt = DateFormat('d MMM, HH:mm', l10n.localeCode);
+    final fmt = ClockFormat.at('d MMM', l10n.localeCode);
     if (!s.enabled) return l10n.tr('oofStatusOff');
     if (s.scheduled && s.start != null && s.end != null) {
       return l10n.tr('oofStatusScheduled')
@@ -345,7 +346,7 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
     final account = ref.watch(accountOrActiveProvider(widget.accountId));
     final serverSide = _serverSide(account);
     final muted = AppColors.mutedText(context);
-    final fmt = DateFormat('EEE, d MMM, HH:mm', l10n.localeCode);
+    final fmt = ClockFormat.at('EEE, d MMM', l10n.localeCode);
 
     Widget note(IconData icon, String text, {Color? color}) => Padding(
           padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 0),

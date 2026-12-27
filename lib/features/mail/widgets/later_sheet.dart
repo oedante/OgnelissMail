@@ -17,6 +17,7 @@ import '../../../services/mail/email_actions_service.dart';
 import '../../../services/mail/later_service.dart';
 import '../../../widgets/common/app_sheet.dart';
 import '../providers/mail_providers.dart';
+import '../../../core/utils/clock_format.dart';
 
 /// Выбор в меню: срок [at] (null — без даты) или [clear] — убрать из «Позже».
 class LaterChoice {
@@ -32,7 +33,7 @@ String laterWhenLabel(DateTime at, AppLocalizations l10n, {DateTime? now}) {
   final today = DateTime(n.year, n.month, n.day);
   final day = DateTime(at.year, at.month, at.day);
   final diff = day.difference(today).inDays;
-  final time = DateFormat('HH:mm', loc).format(at);
+  final time = ClockFormat.time(loc).format(at);
   if (diff == 0) return time;
   if (diff == 1) return '${l10n.tr('tomorrow').toLowerCase()}, $time';
   if (diff > 1 && diff < 7) return '${DateFormat('EEE', loc).format(at)}, $time';

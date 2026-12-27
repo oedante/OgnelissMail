@@ -23,7 +23,6 @@ import 'package:flutter/services.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/navigation/app_router.dart' show mailOpenPath;
 import '../../../core/theme/app_icons.dart';
@@ -47,6 +46,7 @@ import '../../settings/providers/settings_provider.dart' show settingsProvider, 
 import '../providers/mail_providers.dart';
 import '../widgets/control_sheet.dart';
 import '../widgets/later_sheet.dart';
+import '../../../core/utils/clock_format.dart';
 
 enum _Act { archive, delete, read, later, control, skip, flag }
 
@@ -247,8 +247,8 @@ class _TriageScreenState extends ConsumerState<TriageScreen> {
     final now = DateTime.now();
     final r = e.receivedAt.toLocal();
     final when = DateUtils.isSameDay(r, now)
-        ? DateFormat('HH:mm').format(r)
-        : DateFormat('d MMM, HH:mm', l10n.localeCode).format(r);
+        ? ClockFormat.time(l10n.localeCode).format(r)
+        : ClockFormat.at('d MMM', l10n.localeCode).format(r);
     // Свайпы — как в ленте (первые действия) или свой набор: «Настройки →
     // Свайпы → Разобрать входящие».
     final (right, left) = ref.watch(settingsProvider.select((s) => s.triageSwipes));

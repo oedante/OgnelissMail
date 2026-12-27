@@ -16,6 +16,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/dav/ical_parser.dart';
 import '../../mail/widgets/meeting_invite_banner.dart' show inviteRecurrenceText;
+import '../../../core/utils/clock_format.dart';
 
 /// «четверг, 17 декабря 2026, 16:00–18:00»; событие на несколько дней —
 /// «17 дек., 16:00 – 18 дек., 08:30» (раньше конец показывался одним
@@ -34,7 +35,7 @@ String eventRangeText(DateTime start, DateTime? end, {required bool allDay, requ
     }
     return '${day.format(s)} · ${l10n.tr('allDay')}';
   }
-  final t = DateFormat.Hm(locale);
+  final t = ClockFormat.time(locale);
   if (e == null) return '${day.format(s)}, ${t.format(s)}';
   if (DateUtils.isSameDay(s, e)) return '${day.format(s)}, ${t.format(s)}–${t.format(e)}';
   final short = DateFormat.MMMEd(locale);

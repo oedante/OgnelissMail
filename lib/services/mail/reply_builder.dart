@@ -14,6 +14,7 @@
 import 'package:intl/intl.dart';
 
 import '../../data/models/email_model.dart';
+import '../../core/utils/clock_format.dart';
 
 class ReplyBuilder {
   ReplyBuilder._();
@@ -71,11 +72,11 @@ class ReplyBuilder {
   }
 
   /// Дата в шапке цитаты, как пишет Outlook: «понедельник, 12 октября
-  /// 2026 г. 16:38», «Monday, October 12, 2026 4:38 PM».
+  /// 2026 г. 16:38», «Monday, October 12, 2026 4:38 PM». Время — в формате
+  /// телефона, как у Outlook.
   static String sentDate(DateTime d, String locale) {
     final l = d.toLocal();
-    final day = DateFormat.yMMMMEEEEd(locale);
-    return (locale.startsWith('en') ? day.add_jm() : day.add_Hm()).format(l);
+    return '${DateFormat.yMMMMEEEEd(locale).format(l)} ${ClockFormat.time(locale).format(l)}';
   }
 
   /// «Имя <адрес>» (или только адрес), через «; » — как в Outlook.

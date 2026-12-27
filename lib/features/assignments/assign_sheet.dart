@@ -34,6 +34,7 @@ import 'project_editor.dart' show pickAssignmentFiles, showProjectEditor;
 import '../../services/assignments/assignment_store.dart' show AssignmentFile;
 import '../compose/widgets/recipients_check.dart' show confirmExternalRecipients;
 import 'assignment_widgets.dart' show AssignmentAccountField;
+import '../../core/utils/clock_format.dart';
 
 /// Срок подзадачи по умолчанию — срок родительского поручения, если он не
 /// прошёл.
@@ -360,7 +361,7 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
                   ? InputChip(
                       key: const ValueKey('assign_time'),
                       avatar: const Icon(AppIcons.schedule, size: 18),
-                      label: Text(l10n.tr('calUntilTime').replaceAll('{time}', DateFormat('HH:mm').format(_due!))),
+                      label: Text(l10n.tr('calUntilTime').replaceAll('{time}', ClockFormat.time(l10n.localeCode).format(_due!))),
                       onPressed: () => unawaited(_pickTime()),
                       onDeleted: () => setState(() => _due = DateTime(_due!.year, _due!.month, _due!.day)),
                     )

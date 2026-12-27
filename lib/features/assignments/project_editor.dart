@@ -36,6 +36,7 @@ import '../compose/widgets/recipients_check.dart' show confirmExternalRecipients
 import 'assignment_widgets.dart' show AssignmentAccountField, assignmentColumnWidth, stageEmails;
 import '../../widgets/ui/unsaved_guard.dart';
 import '../../widgets/ui/confirm_dialog.dart';
+import '../../core/utils/clock_format.dart';
 
 /// «Изменить проект» (13.11.2026): название, описание, начало, видимость
 /// плана, участники, файлы, этапы — добавить, изменить, удалить. true —
@@ -836,7 +837,7 @@ class _StageSheetState extends State<_StageSheet> {
                 InputChip(
                   key: const ValueKey('stage_time'),
                   avatar: const Icon(AppIcons.schedule, size: 18),
-                  label: Text(l10n.tr('calUntilTime').replaceAll('{time}', DateFormat('HH:mm').format(_due!))),
+                  label: Text(l10n.tr('calUntilTime').replaceAll('{time}', ClockFormat.time(l10n.localeCode).format(_due!))),
                   onPressed: () => unawaited(_time()),
                   onDeleted: () => setState(() => _due = DateTime(_due!.year, _due!.month, _due!.day)),
                 )

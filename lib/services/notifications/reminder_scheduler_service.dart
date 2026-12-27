@@ -33,6 +33,7 @@ import '../mail/own_addresses.dart';
 import 'messenger_notifications.dart';
 import 'notification_service.dart';
 import 'notification_text.dart';
+import '../../core/utils/clock_format.dart';
 
 class ReminderSchedulerService {
   final AppDatabase _db;
@@ -438,8 +439,7 @@ class ReminderSchedulerService {
     final s = e.startTime.toLocal();
     final at = e.isAllDay
         ? l10n.tr('reminderAllDay')
-        : '${s.hour.toString().padLeft(2, '0')}:'
-            '${s.minute.toString().padLeft(2, '0')}';
+        : ClockFormat.time(l10n.localeCode).format(s);
     final where = (e.location != null && e.location!.isNotEmpty)
         ? ' · ${e.location}'
         : '';
@@ -716,9 +716,7 @@ class ReminderSchedulerService {
     final d = '${due.day.toString().padLeft(2, '0')}.'
         '${due.month.toString().padLeft(2, '0')}';
     final hasTime = due.hour != 0 || due.minute != 0;
-    final tm = hasTime
-        ? ' ${due.hour.toString().padLeft(2, '0')}:${due.minute.toString().padLeft(2, '0')}'
-        : '';
+    final tm = hasTime ? ' ${ClockFormat.time(l10n.localeCode).format(due)}' : '';
     return l10n.tr('reminderTaskDueBody').replaceAll('{when}', '$d$tm');
   }
 

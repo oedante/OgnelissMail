@@ -75,7 +75,7 @@ class MainActivity : FlutterFragmentActivity() {
             runCatching { PhoneMirrorPlugin.register(messenger, app) }
             runCatching { WidgetBridge.register(messenger, app) }
             runCatching { FileOpenBridge.register(messenger, app) }
-            runCatching { TimeZoneBridge.register(messenger) }
+            runCatching { TimeZoneBridge.register(app, messenger) }
             // Шрифт, выбранный в настройках телефона (26.12.2026).
             runCatching { PhoneFontPlugin.register(messenger, app) }
             runCatching { PushWakeFcm.register(messenger, app) }
@@ -178,7 +178,7 @@ class MainActivity : FlutterFragmentActivity() {
         FileOpenBridge.register(messenger, this)
         // PDF внутри приложения (1.8.14) — системным PdfRenderer.
         PdfRendererPlugin.register(messenger)
-        TimeZoneBridge.register(messenger)
+        TimeZoneBridge.register(this, messenger)
         PhoneFontPlugin.register(messenger, this)
         // Сигналы сервера (1.9.x): токен FCM для «будильника».
         PushWakeFcm.register(messenger, this)

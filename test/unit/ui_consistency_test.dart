@@ -54,6 +54,18 @@ void main() {
   only('сообщения — не всплывающие', RegExp(r'\bSnackBar\('), 'showInlineError, showInlineNotice, quietNotice (docs/guides/ERRORS.md)',
       except: {'lib/widgets/common/quiet_scaffold_messenger.dart'});
 
+  // Решение владельца 27.12.2026: везде — формат из настроек телефона.
+  only(
+      'время — в формате телефона',
+      RegExp(r'\bDateFormat\.(Hms?|jms?|H|j)\(|\.add_(Hms?|jms?|H|j)\(|\bDateFormat\([^;\n]*[Hh]:mm'
+          r'|\bformatTimeOfDay\(|\balwaysUse24HourFormat\b'),
+      'ClockFormat.time / at / hour / minutes или AppDateFormat.time',
+      except: {
+        'lib/core/utils/clock_format.dart',
+        // Журнал: служебные отметки времени.
+        'lib/core/logging/app_logger.dart',
+      });
+
   test('одно действие — один значок', () {
     const icons = {
       'moveToJunk': {'report'},

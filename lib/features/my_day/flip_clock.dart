@@ -8,12 +8,16 @@
 // минуты чаще всего одна. Время часы берут сами и меняют ровно в начале
 // минуты (экран «Моего дня» перестраивается раз в полминуты). «Уменьшить
 // движение» (настройка или система) — без анимации.
+//
+// 24 часа или 12 — как в телефоне (27.12.2026): во втором случае час без
+// ведущего нуля, «AM» / «PM» — мелко справа внизу.
 
 import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
+import '../../core/utils/clock_format.dart';
+import '../../l10n/app_localizations.dart';
 
 class FlipClock extends StatefulWidget {
   /// Высота цифры (карточки).
@@ -64,21 +68,42 @@ class _FlipClockState extends State<FlipClock> {
 
   @override
   Widget build(BuildContext context) {
-    final text = DateFormat('HH:mm').format(_now);
+    final locale = AppLocalizations.of(context).localeCode;
+    final use24 = ClockFormat.use24(locale);
+    final hour = use24 ? '${_now.hour}'.padLeft(2, '0') : '${_now.hour % 12 == 0 ? 12 : _now.hour % 12}';
+    final minute = '${_now.minute}'.padLeft(2, '0');
     final still = widget.reduceMotion || MediaQuery.disableAnimationsOf(context);
     final h = widget.height;
-    Widget digit(int i) => _FlipDigit(value: text[i], height: h, animate: !still);
+    // Ключ — место цифры справа налево: «9:59» → «10:00» перелистывает единицы.
+    List<Widget> digits(String s, String key) => [
+          for (var i = 0; i < s.length; i++) ...[
+            if (i > 0) SizedBox(width: h * 0.06),
+            _FlipDigit(key: ValueKey('$key${s.length - i}'), value: s[i], height: h, animate: !still),
+          ],
+        ];
     return Semantics(
-      label: text,
+      label: ClockFormat.time(locale).format(_now),
       excludeSemantics: true,
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        digit(0),
-        SizedBox(width: h * 0.06),
-        digit(1),
+        ...digits(hour, 'h'),
         _Colon(height: h),
-        digit(3),
-        SizedBox(width: h * 0.06),
-        digit(4),
+        ...digits(minute, 'm'),
+        if (!use24)
+          Container(
+            height: h,
+            alignment: Alignment.bottomLeft,
+            padding: EdgeInsets.only(left: h * 0.12, bottom: h * 0.06),
+            child: Text(
+              ClockFormat.half(_now, locale),
+              textScaler: TextScaler.noScaling,
+              style: TextStyle(
+                fontSize: h * 0.3,
+                height: 1,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
       ]),
     );
   }
@@ -106,7 +131,7 @@ class _FlipDigit extends StatefulWidget {
   final String value;
   final double height;
   final bool animate;
-  const _FlipDigit({required this.value, required this.height, required this.animate});
+  const _FlipDigit({super.key, required this.value, required this.height, required this.animate});
 
   @override
   State<_FlipDigit> createState() => _FlipDigitState();

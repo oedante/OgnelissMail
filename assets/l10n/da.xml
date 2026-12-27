@@ -994,7 +994,7 @@
     <string name="checkAvailability">Tjek tilgængelighed</string>
     <string name="attendeeAvailability">Deltagernes tilgængelighed</string>
     <string name="noAvailabilityData">Ingen tilgængelighedsdata</string>
-    <string name="everyoneFree">Alle er ledige den valgte dag (8.00–20.00)</string>
+    <string name="everyoneFree">Alle er ledige den valgte dag ({window})</string>
     <string name="busyIntervals">Optagede tidsrum:</string>
     <string name="freeStatus">ledig</string>
     <string name="busyStatus">optaget</string>
@@ -4353,7 +4353,7 @@
     <string name="faq_settings_4_a">Hold fingeren på et punkt i indstillingerne (på en computer: højreklik på det): Der åbnes en forklaring på, hvad det påvirker, og svar om det fra „Spørgsmål og svar“. Ikonet „?“ ved siden af navnet åbner det samme.</string>
     <string name="notifyPeopleConversations">Samtaler for mails fra personer</string>
     <string name="notifyPeopleConversationsDesc">Afsenderens portræt med appens ikon på mail fra kolleger, kontakter, personer, du har skrevet med, og private postkasser (Gmail, Outlook…), hvor du er blandt modtagerne (op til 50); nyhedsbreve som almindelig notifikation</string>
-    <string name="offlineErrGateway">Organisationens gateway blokerede beskeden fra dette netværk (for eksempel et VPN) — den sendes automatisk, når netværket skifter</string>
+    <string name="offlineErrGateway">Organisationens gateway afviste beskeden (403) — appen prøver igen automatisk. Hvis du bruger VPN, så prøv uden</string>
     <string name="tagsInsert">Indsæt felt:</string>
     <string name="tagGroupRecipient">Modtager</string>
     <string name="tagGroupTime">Tid</string>

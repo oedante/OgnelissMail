@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/category_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/database/app_database.dart';
@@ -16,6 +15,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/calendar/meeting_link_service.dart';
 import '../calendar_data.dart';
 import '../../contacts/person_names.dart' show personNamesProvider, fullPersonNameProvider, bestPersonName;
+import '../../../core/utils/clock_format.dart';
 
 class EventTile extends StatelessWidget {
   final CalendarEvent event;
@@ -43,7 +43,7 @@ class EventTile extends StatelessWidget {
     final e = event;
     final s = e.startTime.toLocal();
     final en = e.endTime.toLocal();
-    final hm = DateFormat('HH:mm');
+    final hm = ClockFormat.time(l10n.localeCode);
     // Срок без времени: «Срок сегодня» — только у сегодняшнего дня; у
     // остальных — «Срок», дата — в заголовке дня (2.6.8: в «Расписании»
     // задача на завтра тоже была «Срок сегодня»).

@@ -994,7 +994,7 @@
     <string name="checkAvailability">참석 가능 여부 확인</string>
     <string name="attendeeAvailability">참석자 가능 여부</string>
     <string name="noAvailabilityData">가능 여부 데이터가 없습니다</string>
-    <string name="everyoneFree">선택한 날에는 모두 가능합니다(8:00–20:00)</string>
+    <string name="everyoneFree">선택한 날에는 모두 가능합니다({window})</string>
     <string name="busyIntervals">바쁜 시간대:</string>
     <string name="freeStatus">한가함</string>
     <string name="busyStatus">바쁨</string>
@@ -4326,7 +4326,7 @@
     <string name="faq_settings_4_a">설정 항목을 길게 누르세요(컴퓨터에서는 마우스 오른쪽 버튼으로 클릭). 그 항목이 무엇에 영향을 주는지에 대한 설명과 \'질문과 답변\'의 관련 답변이 열립니다. 이름 옆의 \'?\' 아이콘도 같은 내용을 엽니다.</string>
     <string name="notifyPeopleConversations">사람이 보낸 메일을 대화로</string>
     <string name="notifyPeopleConversationsDesc">동료, 연락처, 메일을 주고받은 사람, 개인 메일함(Gmail, Outlook…)에서 온 메일 중 내가 수신자에 포함된(최대 50명) 메일은 앱 아이콘이 붙은 보낸 사람 사진으로, 뉴스레터는 일반 알림으로</string>
-    <string name="offlineErrGateway">조직의 게이트웨이가 이 네트워크(예: VPN)에서 보낸 메시지를 차단했습니다. 네트워크가 바뀌면 자동으로 전송됩니다</string>
+    <string name="offlineErrGateway">조직의 게이트웨이가 메시지를 거부했습니다(403). 앱이 자동으로 다시 시도합니다. VPN을 사용 중이면 끄고 시도해 보세요</string>
     <string name="tagsInsert">필드 삽입:</string>
     <string name="tagGroupRecipient">받는 사람</string>
     <string name="tagGroupTime">시간</string>

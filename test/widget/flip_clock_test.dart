@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/features/my_day/flip_clock.dart';
+import 'package:ogneliss/core/utils/clock_format.dart';
 
 void main() {
   testWidgets('время — подписью; в начале минуты цифры перелистываются', (tester) async {
@@ -50,5 +51,21 @@ void main() {
       expect(b.center.dy, closeTo(card.center.dy, 0.6), reason: 'середина карточки');
     }
     expect(digit.center.dy, closeTo(card.center.dy, 0.6), reason: 'цифра — тоже посередине');
+  });
+
+  testWidgets('12 часов: час без нуля, AM / PM — рядом (27.12.2026)', (tester) async {
+    ClockFormat.phone = false;
+    addTearDown(() => ClockFormat.phone = null);
+    var now = DateTime(2026, 12, 27, 9, 59, 59);
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: Center(child: FlipClock(clock: () => now)))));
+    expect(find.text('0'), findsNothing);
+    expect(find.text('AM'), findsOneWidget);
+    now = DateTime(2026, 12, 27, 12, 0, 0, 100);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('PM'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('0'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
   });
 }

@@ -2,28 +2,55 @@
 
 **English** · [Русский](README.ru.md)
 
-**Open-source email you can verify.** Mail, calendar, contacts and tasks for
-Microsoft Exchange (ActiveSync and EWS) and IMAP/SMTP mailboxes, with
-CalDAV/CardDAV calendars and contacts. Android, iPhone and iPad; Windows,
-macOS and Linux builds are in preview.
+**All your mail, calendars, contacts and tasks in one free app.** Works with
+Microsoft Exchange, Gmail, Outlook.com, Yandex, Mail.ru, iCloud and any other
+IMAP mailbox. Open source, no ads, no subscription.
 
-> **Don't trust us — verify.** An email client sees your most private
-> correspondence, so nothing below asks you to take our word for it: every
-> claim can be checked in this repository.
+### Get the app
+
+**[Google Play](https://play.google.com/store/apps/details?id=com.ogneliss.mail)** · **[App Store](https://apps.apple.com/app/ogneliss-mail/id6822718339)** · **[RuStore](https://www.rustore.ru/catalog/app/com.ogneliss.mail)** · **[APK, Windows, macOS, Linux](https://github.com/oedante/OgnelissMail/releases/latest)**
 
 <p align="center">
-  <img src="docs/screenshots/phone-mail.png" width="200" alt="Mail list">
-  <img src="docs/screenshots/phone-message.png" width="200" alt="Message">
-  <img src="docs/screenshots/phone-calendar.png" width="200" alt="Calendar">
-  <img src="docs/screenshots/phone-my-day.png" width="200" alt="My Day">
+  <img src="docs/screenshots/en/mail.webp" width="200" alt="Work and personal mail in one list">
+  <img src="docs/screenshots/en/message.webp" width="200" alt="An open message with attachments">
+  <img src="docs/screenshots/en/calendar.webp" width="200" alt="Calendar: meetings and tasks together">
+  <img src="docs/screenshots/en/my-day.webp" width="200" alt="My day: tasks and meetings for today">
 </p>
 <p align="center">
-  <img src="docs/screenshots/phone-contacts.png" width="200" alt="Contacts">
-  <img src="docs/screenshots/phone-tasks.png" width="200" alt="Tasks">
-  <img src="docs/screenshots/desktop-mail.png" width="560" alt="Mail on a computer: folders, list and message side by side">
+  <img src="docs/screenshots/en/menu.webp" width="200" alt="Side menu with Favorites tiles">
+  <img src="docs/screenshots/en/tasks.webp" width="200" alt="Tasks">
+  <img src="docs/screenshots/en/dark.webp" width="200" alt="Mail list in the dark theme">
+</p>
+<p align="center">
+  <img src="docs/screenshots/en/desktop.webp" width="820" alt="Mail on a computer: folders, list and message side by side">
 </p>
 
-<p align="center"><sub>Interface in Russian; the app speaks 27 languages. Demo data.</sub></p>
+<p align="center"><sub>Demo data.</sub></p>
+
+## What it does
+
+- **Every mailbox in one place.** Read work and personal mail in one list or
+  separately. Sign in with OAuth where the provider supports it, or with an
+  app password.
+- **Made for work with Exchange.** Meeting invitations and replies, the
+  organisation address book, automatic replies, shared and delegated
+  mailboxes, server rules, tasks and notes, device policies.
+- **The whole mailbox within reach.** Search covers the device and the
+  server, back to your oldest messages. New mail arrives by push where the
+  server supports it.
+- **Your day on one screen.** My Day puts meetings and tasks together. Snooze
+  a message, track a reply, assign a task by email, add home screen widgets.
+- **Comfortable writing.** Undo send, scheduled sending, templates and
+  signatures. Choose the font of your messages, including your own TTF or OTF
+  files.
+- **Translation on the device.** Message text is not sent to the internet
+  (Android, iOS 18, macOS 15, Windows).
+- **Fits your habits.** Choose the buttons, swipes and side menu tiles. Light,
+  dark and high-contrast themes, 27 interface languages.
+- **Protection.** Encrypted storage, PIN and biometric lock, S/MIME, warnings
+  about phishing and external senders, tracker blocking.
+- **Encrypted archive.** Keep messages with attachments, meetings, tasks and
+  contacts on the device, search them and copy them to another device.
 
 ## Download
 
@@ -35,9 +62,9 @@ macOS and Linux builds are in preview.
 
 Website: https://ogneliss.ru/mail/
 
-Files on GitHub Releases are built by GitHub Actions from a tagged commit,
-with `SHA256SUMS.txt` and build provenance attestations. Android APKs come in
-three variants — `arm64-v8a` fits almost every modern phone.
+Android APKs come in three variants; `arm64-v8a` fits almost every modern
+phone. Files on GitHub Releases are built by GitHub Actions from a tagged
+commit, with `SHA256SUMS.txt` and build provenance attestations.
 
 **Windows:** Windows 10 or 11, 64-bit. Windows 7 and 8 are not supported: the
 app's framework (Flutter, since 3.24) needs system functions that Windows 7
@@ -45,31 +72,20 @@ does not have — the app stops at launch with "The procedure entry point
 GetHostNameW could not be located in the dynamic link library WS2_32.dll" —
 and the email viewer (WebView2) and translation need Windows 10.
 
-## Supported protocols
+## Don't trust us, verify
 
-| Protocol | What it is used for |
-|---|---|
-| **Exchange ActiveSync** (EAS 14.1, 16.0, 16.1) | Mail, calendar, contacts, tasks and notes; push; device policies and remote wipe |
-| **Exchange Web Services** (EWS) | Mail, calendar, contacts, tasks and notes on Exchange 2013 and later; streaming notifications; organisation address book, MailTips, server rules, automatic replies |
-| **Microsoft Graph** | Exchange Online: directory, MailTips, server rules |
-| **IMAP** with IDLE and NOTIFY | Any IMAP mailbox — Gmail, Outlook.com, Yandex, Mail.ru, iCloud and others — with instant new-mail push |
-| **SMTP** | Sending mail for IMAP mailboxes |
-| **CalDAV / CardDAV** | Calendars and contacts (Google, iCloud, Yandex, Nextcloud…) |
-| **OAuth 2.0** | Sign-in without a password where the provider supports it; app passwords otherwise |
-| **S/MIME** | Signed and encrypted messages |
-
-## Principles
+An email client sees your most private correspondence, so nothing here asks
+you to take our word for it: every claim can be checked in this repository.
 
 - **Open source.** The app, the mail engine and both servers are here, under
   the Apache License 2.0.
 - **Direct connection.** Mail travels between your device and your mail
   server; it never passes through Ogneliss servers.
 - **Local-first.** Mail is stored on the device in an encrypted database.
-- **No ads, no analytics.** No advertising or tracking SDKs, no telemetry, no
-  crash reporters.
+- **No ads, no analytics.** No advertising or tracking SDKs and no crash
+  reporters. One thing to know: on Android, translation uses Google ML Kit,
+  which sends Google its own usage metrics, but not your text.
 - **Free.** No subscriptions, no premium tier, no paid features.
-
-## Verify it yourself
 
 | Claim | Where to look |
 |---|---|
@@ -83,23 +99,18 @@ The Google Play and App Store builds are made from the same code with the
 author's signing keys and OAuth client IDs, which are not in this repository,
 so they cannot be compared byte for byte.
 
-## Features
+## Supported protocols
 
-- **Microsoft Exchange** via ActiveSync and EWS, Exchange Online also via
-  Microsoft Graph (directory, MailTips, server rules): mail, calendar, contacts,
-  tasks and notes, meeting responses, automatic replies, the organisation
-  address book, MailTips, shared and delegated mailboxes, server rules,
-  device policies and remote wipe.
-- **Any IMAP/SMTP mailbox** — Gmail, Outlook.com, Yandex, Mail.ru, iCloud and
-  others; OAuth sign-in or app passwords; CalDAV and CardDAV.
-- **Every day:** My Day, follow-ups and snooze, conversations (mute any of
-  them), undo send, scheduled sending, rules, VIP and quiet hours, widgets.
-- **Ogneliss archive:** an encrypted archive on the device — messages with
-  attachments and the folder structure, meetings, tasks, contacts and
-  settings; archive search, a copy for another device.
-- **Security:** S/MIME, phishing and external-sender warnings, tracker
-  blocking, PIN and biometric lock.
-- 27 interface languages; interface font: Roboto, the system font or other standard fonts of the platform.
+| Protocol | What it is used for |
+|---|---|
+| **Exchange ActiveSync** (EAS 14.1, 16.0, 16.1) | Mail, calendar, contacts, tasks and notes; push; device policies and remote wipe |
+| **Exchange Web Services** (EWS) | Mail, calendar, contacts, tasks and notes on Exchange 2013 and later; streaming notifications; organisation address book, MailTips, server rules, automatic replies |
+| **Microsoft Graph** | Exchange Online: directory, MailTips, server rules |
+| **IMAP** with IDLE and NOTIFY | Any IMAP mailbox — Gmail, Outlook.com, Yandex, Mail.ru, iCloud and others — with instant new-mail push |
+| **SMTP** | Sending mail for IMAP mailboxes |
+| **CalDAV / CardDAV** | Calendars and contacts (Google, iCloud, Yandex, Nextcloud…) |
+| **OAuth 2.0** | Sign-in without a password where the provider supports it; app passwords otherwise |
+| **S/MIME** | Signed and encrypted messages |
 
 ## Building
 

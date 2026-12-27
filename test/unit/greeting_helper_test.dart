@@ -193,6 +193,17 @@ void main() {
     });
   });
 
+  test('приветствие в тексте письма: выбранный шрифт остаётся', () {
+    const rest = '<div><br></div><div>Текст</div>';
+    const styled = '<div id="ogn-greeting" style="font-family: \'My Font\', Arial, sans-serif;">';
+    expect(GreetingHelper.replaceHtml('$styledДобрый день!<br>27.12</div>$rest', 'Анна,'), '$styledАнна,</div>$rest');
+    expect(GreetingHelper.replaceHtml('<div id="ogn-greeting">Добрый день!</div>$rest', 'Анна,'),
+        '<div id="ogn-greeting">Анна,</div>$rest');
+    expect(GreetingHelper.replaceHtml('$styledДобрый день!</div>$rest', ''), rest);
+    expect(GreetingHelper.replaceHtml(rest, 'Анна,'), '<div id="ogn-greeting">Анна,</div>$rest');
+    expect(GreetingHelper.replaceHtml(rest, ''), rest);
+  });
+
   test('Message-ID из References — со скобками и без', () {
     expect(GreetingHistory.messageIds('<a@b.c> <d@e.f>'), {'a@b.c', '<a@b.c>', 'd@e.f', '<d@e.f>'});
     expect(GreetingHistory.messageIds(null), isEmpty);

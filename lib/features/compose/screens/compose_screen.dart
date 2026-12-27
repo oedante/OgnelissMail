@@ -413,7 +413,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         final open = html.lastIndexOf('<div', sig);
         html = html.substring(0, open >= 0 ? open : sig);
       }
-      html = html.replaceFirst(RegExp(r'<div id="ogn-greeting">[\s\S]*?</div>'), '');
+      html = html.replaceFirst(GreetingHelper.htmlBlock, '');
       return html
           .replaceAll(RegExp(r'<br\s*/?>|</(div|p)>'), '\n')
           .replaceAll(RegExp(r'<[^>]*>'), '')
@@ -5110,7 +5110,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     _autoGreeting = greeting;
     if (_useHtmlEditor) {
       _editor.setGreeting(greeting, force ? null : prev);
-      _lastHtml = _withGreetingHtml(_lastHtml, greeting);
+      _lastHtml = GreetingHelper.replaceHtml(_lastHtml, _escText(greeting));
       return;
     }
     final lines = _plainController.text.split('\n');
@@ -5131,15 +5131,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     } else if (force && greeting.isNotEmpty) {
       _plainController.text = '$greeting\n\n${_plainController.text}';
     }
-  }
-
-  /// [html] с приветствием [greeting] в первой строке (блок #ogn-greeting;
-  /// '' — без блока).
-  String _withGreetingHtml(String html, String greeting) {
-    final re = RegExp(r'<div id="ogn-greeting">[\s\S]*?</div>');
-    final div = '<div id="ogn-greeting">${_escText(greeting)}</div>';
-    if (re.hasMatch(html)) return html.replaceFirst(re, greeting.isEmpty ? '' : div);
-    return greeting.isEmpty ? html : '$div$html';
   }
 
   // ════════════════════════ ОТПРАВКА с DLP ════════════════════════

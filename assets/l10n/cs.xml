@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo poskytuje přístup ke kalendáři a kontaktům s heslem aplikace: Nastavení účtu Yahoo → Zabezpečení → Heslo aplikace.</string>
     <string name="davAppPwHintYandex">Při přihlášení přes Yandex ID není heslo potřeba. Pro schránku přidanou s heslem vytvořte hesla aplikací pro Kalendář a Kontakty na id.yandex.ru → Zabezpečení.</string>
     <string name="davAppPwSaved">Uloženo. Kalendář se aktualizuje při příští synchronizaci.</string>
-    <string name="allAccounts">Centrum účtů</string>
+    <string name="allAccounts">Všechny schránky</string>
     <string name="allDay">Celý den</string>
     <string name="appearance">Vzhled</string>
     <string name="archive">Archiv</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Omezit velikost zpráv</string>
     <string name="threadingDesc">Seskupovat zprávy se stejným předmětem do konverzací</string>
     <string name="noAccounts">Žádné účty</string>
-    <string name="accountsHint">Pro odesílání se ve výchozím nastavení používá hlavní účet. Při psaní zprávy můžete vybrat libovolný účet („odeslat jako“).</string>
+    <string name="accountsHint">Nová zpráva se odesílá z otevřené schránky, v zobrazení „Všechny schránky“ a ve skupině z hlavní. V samotné zprávě můžete vybrat libovolnou schránku.</string>
     <string name="primaryChip">hlavní</string>
     <string name="unreadShort">nepřeč.</string>
     <string name="resyncStarted">Opětovná synchronizace spuštěna</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Důvěryhodné domény</string>
     <string name="trustedDomainsDesc">Pro tyto domény se přijímají firemní a samopodepsané CA</string>
     <string name="pinningRules">Certifikáty podle otisku</string>
-    <string name="pinningRulesDesc">Pro tyto servery se přijme certifikát s uvedeným otiskem SHA-256, i když mu systém nedůvěřuje (podepsaný sám sebou nebo vydaný interní CA).</string>
+    <string name="pinningRulesDesc">K těmto serverům a jejich subdoménám se aplikace připojí, jen když souhlasí otisk certifikátu. Jinak se nepřipojí.</string>
     <string name="pinNoRules">Zatím žádné. Certifikát, který při přihlášení přijmete podle otisku, se zobrazí také tady.</string>
     <string name="fingerprintsCount">otisk(ů)</string>
     <string name="deleteRule">Smazat pravidlo</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Dostupné příkazy:\n\n• „Napsat [jméno]“ — nový e-mail\n• „Odpovědět“ — odpověď na aktuální zprávu\n• „Smazat“ — smazání e-mailu\n• „Najít [text]“ — hledání\n• „Přečíst“ — přečtení e-mailu nahlas\n• „Archivovat“ — přesun do archivu\n• „Vytvořit schůzku“ — nová událost\n• „Úkoly“ — seznam úkolů\n• „Nastavení“ — otevření nastavení</string>
     <string name="close">Zavřít</string>
     <string name="gesturesTitle">Gesta ovládání</string>
-    <string name="gesturesBody">V seznamu zpráv:\n• Přejetí doprava nebo doleva — akce z Nastavení → Seznam e-mailů → Přejetí. Na každou stranu lze nastavit dvě akce.\n• Dlouhé stisknutí — výběr zpráv.\n• Sevření prstů — jen nepřečtené; roztažení prstů — zrušení filtru.\n• Přetažení dolů — kontrola pošty.\n• Zpět ze složky nebo filtru — do Doručené pošty.\n\nV konverzaci:\n• Přejetí doleva nebo doprava — další nebo předchozí zpráva v konverzaci.</string>
+    <string name="gesturesBody">V seznamu zpráv:\n• Přejetí doprava nebo doleva — akce z Nastavení → Seznam e-mailů → Přejetí. Na každou stranu lze nastavit dvě akce.\n• Podržet zprávu — karta s tlačítky; kroužek vlevo — vybrat.\n• Sevření prstů — jen nepřečtené; roztažení prstů — zrušení filtru.\n• Přetažení dolů — kontrola pošty.\n• Zpět ze složky nebo filtru — do Doručené pošty.\n\nV konverzaci:\n• Přejetí doleva nebo doprava — další nebo předchozí zpráva v konverzaci.</string>
     <string name="newRule">Nové pravidlo</string>
     <string name="noRules">Žádná pravidla</string>
     <string name="noRulesHint">Vytvořte pravidla pro automatické\nzpracování příchozích e-mailů</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">„{name}“ je program nebo skript. Takové přílohy často obsahují malware, proto je aplikace nespouští. Pokud jste tento soubor čekali, uložte ho a zkontrolujte antivirem nebo se obraťte na správce.</string>
     <string name="attWarnTitle">Otevřít soubor?</string>
     <string name="attWarnBody">„{name}“ může obsahovat makra nebo aktivní obsah. Otevřete ho, jen pokud odesílateli důvěřujete a soubor jste čekali.</string>
-    <string name="archiveFolderNotFound">Složka archivu nebyla nalezena. Vyberte ji v Nastavení → schránka → Pokročilá nastavení → Složka archivu.</string>
+    <string name="archiveFolderNotFound">Složka archivu nebyla nalezena. Vyberte ji v Nastavení → schránka → Příjem → Složka archivu.</string>
     <string name="trashFolderNotFound">Složka „Odstraněná pošta“ nebyla nalezena</string>
     <string name="deleteForeverTitle">Smazat natrvalo?</string>
     <string name="deleteForeverBody">Zpráva už je ve složce Odstraněná pošta. Bude odstraněna ze serveru a nepůjde obnovit.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">Příprava PDF…</string>
     <string name="pdfExportFailed">PDF se nepodařilo vytvořit</string>
     <string name="account">Účet</string>
-    <string name="junkFolderNotFound">Složka nevyžádané pošty nebyla nalezena. Vyberte ji v Nastavení → schránka → Složka nevyžádané pošty.</string>
+    <string name="junkFolderNotFound">Složka nevyžádané pošty nebyla nalezena. Vyberte ji v Nastavení → schránka → Příjem → Složka nevyžádané pošty.</string>
     <string name="movedToJunk">Přesunuto do nevyžádané pošty</string>
     <string name="movedToJunkLearned">Přesunuto do spamu. Další e-maily od {sender} půjdou také tam</string>
     <string name="spamLearn">Pamatovat si odesílatele spamu</string>
@@ -2302,7 +2302,7 @@
     <string name="oofStatusOn">Automatické odpovědi jsou zapnuté</string>
     <string name="oofStatusOff">Automatické odpovědi jsou vypnuté</string>
     <string name="oofStatusScheduled">Podle plánu: {from} — {to}</string>
-    <string name="oofLoadFailed">Server neodpověděl — nastavení se nenačetlo. Zkontrolujte připojení a otevřete tuto obrazovku znovu.</string>
+    <string name="oofLoadFailed">Server neodpověděl. Není známo, zda je automatická odpověď zapnutá, proto ji zde zatím nelze měnit.</string>
     <string name="oofServerNote">Uloženo na serveru Exchange: funguje i při vypnutém zařízení a zobrazuje se v Outlooku.</string>
     <string name="oofDeviceNote">Tento účet nemá přes IMAP serverové automatické odpovědi: odpovídá zařízení, a to jen když aplikace přijímá poštu. Spolehlivější je zapnout je v nastavení na webu pošty.</string>
     <string name="oofOpenWeb">Otevřít nastavení pošty na webu</string>
@@ -2521,7 +2521,7 @@
     <string name="backupFromLogin">Obnovit ze zálohy</string>
     <string name="helpWhat">Další informace</string>
     <string name="notifySectionMail">Nová pošta</string>
-    <string name="notifyNewMailHint">Oznámení se zobrazí, když aplikace přijme zprávu: okamžitě (režim Okamžitě) nebo při naplánované kontrole. Způsob kontroly pošty se nastavuje pro každý účet: Nastavení → účet → Kontrola pošty.\n\nOznámení se nezobrazí pro: Odeslané, Koncepty a Spam, vaše vlastní zprávy, zprávy starší než dva dny a zprávy, které pravidlo označilo jako tiché.</string>
+    <string name="notifyNewMailHint">Oznámení se zobrazí, když aplikace přijme zprávu: okamžitě (režim Okamžitě) nebo při naplánované kontrole. Způsob kontroly pošty se nastavuje pro každý účet: Nastavení → účet → Příjem → Kontrola pošty.\n\nOznámení se nezobrazí pro: Odeslané, Koncepty a Spam, vaše vlastní zprávy, zprávy starší než dva dny a zprávy, které pravidlo označilo jako tiché.</string>
     <string name="focusModeHint">Mimo zvolené časy se oznámení o poště nezobrazují. Kolem každého z těchto časů (±15 minut) přijde jedno shrnutí: kolik zpráv přišlo v době ticha a od koho.\n\nZprávy od VIP odesílatelů, se slovy VIP v předmětu a podle pravidla „Vždy upozornit“ se oznamují okamžitě.\n\nPošta sama chodí jako obvykle — mění se jen oznámení. Během tichých hodin shrnutí počká, dokud neskončí.</string>
     <string name="notifySectionImportant">Důležitá pošta</string>
     <string name="sectionNotifyBg">Oznámení a pozadí</string>
@@ -2567,9 +2567,9 @@
     <string name="scheduleOffHours">Ve zbývajícím čase</string>
     <string name="scheduleAccounts">Účty podle plánu</string>
     <string name="scheduleNoAccounts">Zatím žádný: vyberte Podle plánu v části Kontrola pošty u účtu</string>
-    <string name="scheduleHelp">Okamžité doručování (push) udržuje spojení se serverem a každých pár minut probouzí zařízení. V noci a o víkendech tím zbytečně ubývá baterie.\n\nSe režimem Podle plánu chodí pošta v pracovní dobu a v pracovní dny okamžitě a ve zbývajícím čase aplikace kontroluje každých 15, 30 nebo 60 minut.\n\nPlán je společný pro všechny účty nastavené na Podle plánu (Nastavení → účet → Kontrola pošty). Ostatní režimy — Okamžitě, Každých 15 minut apod. — fungují jako dřív.</string>
+    <string name="scheduleHelp">Okamžité doručování (push) udržuje spojení se serverem a každých pár minut probouzí zařízení. V noci a o víkendech tím zbytečně ubývá baterie.\n\nSe režimem Podle plánu chodí pošta v pracovní dobu a v pracovní dny okamžitě a ve zbývajícím čase aplikace kontroluje každých 15, 30 nebo 60 minut.\n\nPlán je společný pro všechny účty nastavené na Podle plánu (Nastavení → účet → Příjem → Kontrola pošty). Ostatní režimy — Okamžitě, Každých 15 minut apod. — fungují jako dřív.</string>
     <string name="expScheduleDesc">V pracovní době okamžitě, jinak v intervalech</string>
-    <string name="expScheduleHint">Režim „Podle plánu“ v Kontrole pošty u účtu. V pracovní dobu a v pracovní dny (ve výchozím nastavení 7:00–19:00, po–pá) chodí pošta okamžitě; jinak se kontroluje každých 15, 30 nebo 60 minut. Zapíná se pro každý účet zvlášť: Nastavení → účet → Kontrola pošty.</string>
+    <string name="expScheduleHint">Režim „Podle plánu“ v Kontrole pošty u účtu. V pracovní dobu a v pracovní dny (ve výchozím nastavení 7:00–19:00, po–pá) chodí pošta okamžitě; jinak se kontroluje každých 15, 30 nebo 60 minut. Zapíná se pro každý účet zvlášť: Nastavení → účet → Příjem → Kontrola pošty.</string>
     <string name="ruleAlwaysNoMove">„Vždy oznamovat“ a „Přesunout do složky“ spolu nefungují: po přesunu oznámení zprávu neotevře. Vyberte jedno.</string>
     <string name="focusDigestTitle">Pošta za dobu soustředění</string>
     <string name="bgHintStrip">Zařízení může aplikaci na pozadí zastavit — oznámení budou chodit se zpožděním</string>
@@ -2650,8 +2650,8 @@
     <string name="myDayDeferredCancelQ">Zrušit naplánované odeslání?</string>
     <string name="srvRulesTitle">Pravidla na serveru</string>
     <string name="srvRulesSection">Pravidla Exchange</string>
-    <string name="srvRulesIntro">Pravidla z Outlooku a OWA: zapnout nebo vypnout</string>
-    <string name="srvRulesMore">Tato pravidla spouští sám Exchange — i když je zařízení vypnuté. Vytvářejte je a upravujte v Outlooku nebo OWA; tady je můžete zapnout nebo vypnout.\n\nPravidla, která spouští jen Outlook v počítači (například přehrání zvuku nebo spuštění programu), server nezobrazuje. Pokud takové pravidlo existuje, server může změny odsud odmítnout — změňte pak pravidlo v Outlooku.</string>
+    <string name="srvRulesIntro">Pravidla provádí server, i když je zařízení vypnuté</string>
+    <string name="srvRulesMore">Tato pravidla provádí sám Exchange, i když je zařízení vypnuté. Zde je můžete vytvořit, zapnout, vypnout a smazat. Podmínky změníte v Outlooku nebo OWA.\n\nPravidla, která spouští jen Outlook v počítači (například přehrání zvuku nebo spuštění programu), server nezobrazuje. Pokud takové pravidlo existuje, server může změny odsud odmítnout — změňte pak pravidlo v Outlooku.</string>
     <string name="srvRulesEmpty">Na serveru nejsou žádná pravidla</string>
     <string name="srvRulesOutlookBlob">Server odmítl změnit pravidlo: ve schránce jsou pravidla, která spouští pouze Outlook v počítači. Chcete-li je zachovat, změňte pravidlo v Outlooku nebo OWA.</string>
     <string name="srvRulesBlobHint">Ve schránce jsou pravidla Outlooku jen pro počítač – server může změny odtud odmítnout.</string>
@@ -3272,7 +3272,7 @@
     <string name="faq_mail_3_q">Jak získat zpět smazanou zprávu?</string>
     <string name="faq_mail_3_a">Hned po smazání se dole v seznamu, nad spodním panelem, objeví lišta „Zpráva smazána · Zpět“ s odpočtem 7 sekund – klepněte na Zpět. Archivovat a Přesunout do nevyžádané pošty lze vrátit stejně. Později zprávu najdete v Odstraněné poště a můžete ji přesunout zpět; u schránek Exchange je v Nastavení také Obnovit smazané položky.</string>
     <string name="faq_mail_4_q">Kam Archivovat a Přesunout do nevyžádané pošty zprávu uloží?</string>
-    <string name="faq_mail_4_a">Archivovat přesune zprávu z doručené pošty do složky archivu, aniž by cokoli smazalo, stejně jako tlačítko Archivovat v Outlooku. Přesunout do nevyžádané pošty ji uloží do složky nevyžádané pošty: její zprávy se nezobrazují ve Všech zprávách a neposílají oznámení, a Nejde o spam vrátí zprávu do doručené pošty. Exchange tyto složky zvlášť neoznačuje, proto je aplikace rozpoznává podle názvu v mnoha jazycích (Archive, Archiv, Junk Email, Nevyžádaná pošta…). Pokud vybrala špatnou složku nebo žádnou, vyberte si sami: Nastavení → schránka → Upřesnit nastavení → Složka archivu a Složka nevyžádané pošty.</string>
+    <string name="faq_mail_4_a">Archivovat přesune zprávu z doručené pošty do složky archivu, aniž by cokoli smazalo, stejně jako tlačítko Archivovat v Outlooku. Přesunout do nevyžádané pošty ji uloží do složky nevyžádané pošty: její zprávy se nezobrazují ve Všech zprávách a neposílají oznámení, a Nejde o spam vrátí zprávu do doručené pošty. Exchange tyto složky zvlášť neoznačuje, proto je aplikace rozpoznává podle názvu v mnoha jazycích (Archive, Archiv, Junk Email, Nevyžádaná pošta…). Pokud vybrala špatnou složku nebo žádnou, vyberte si sami: Nastavení → schránka → Příjem → Složka archivu a Složka nevyžádané pošty.</string>
     <string name="faq_mail_5_q">Co dělá dlouhé stisknutí zprávy?</string>
     <string name="faq_mail_5_a">Otevře kartu zprávy s tlačítky: odpovědět, přeposlat, přečteno, sledovat. Více zobrazí všechny akce ve skupinách. Můžete držet prst, přejet jím na tlačítko a pustit. Dlouhé stisknutí obrázku odesílatele vybere více zpráv.</string>
     <string name="faq_mail_6_q">Jak připnout zprávu nahoru?</string>
@@ -3338,7 +3338,7 @@
     <string name="faq_notify_1_q">Proč chodí oznámení na iPhonu se zpožděním?</string>
     <string name="faq_notify_1_a">Dokud je aplikace otevřená, pošta dorazí okamžitě. Když je na pozadí, iOS sám rozhoduje, kdy ji probudí: častěji, pokud aplikaci používáte každý den, méně často v Úsporném režimu nebo při nízkém stavu baterie. Aby se probouzela častěji, server vývojáře posílá přes Apple každých 15 minut prázdný signál „zkontrolujte poštu“ (pokud nejsou všechny schránky nastavené na Pouze ručně) a aplikace si schránky zkontroluje sama, z tohoto zařízení; na server se odesílá jen token oznámení. Aplikaci neukončujte přejetím v přepínači aplikací: poté ji iOS neprobudí ani sám od sebe, ani signálem, dokud aplikaci znovu neotevřete. Zkontrolujte, že je v nastavení iOS pro Ogneliss Mail zapnuté Obnovení na pozadí.</string>
     <string name="faq_notify_2_q">Jak vypnu oznámení pro jednu složku?</string>
-    <string name="faq_notify_2_a">Nastavení → účet → Synchronizace složek: zvonek vedle přepínače složky zapne nebo vypne oznámení o nových zprávách v ní (včetně podsložek) a složka se dál synchronizuje. Nabídka ⋮ obsahuje Oznámení: všechny složky a Oznámení: žádné složky. Pro složky Odeslané, Koncepty, Odstraněná pošta a Nevyžádaná pošta se oznámení nezobrazují nikdy.</string>
+    <string name="faq_notify_2_a">Nastavení → účet → Příjem → Synchronizace složek: zvonek vedle přepínače složky zapne nebo vypne oznámení o nových zprávách v ní (včetně podsložek) a složka se dál synchronizuje. Nabídka ⋮ obsahuje Oznámení: všechny složky a Oznámení: žádné složky. Pro složky Odeslané, Koncepty, Odstraněná pošta a Nevyžádaná pošta se oznámení nezobrazují nikdy.</string>
     <string name="faq_notify_3_q">Proč chodí oznámení na Androidu se zpožděním?</string>
     <string name="faq_notify_3_a">Po přidání schránky aplikace sama zkontroluje, co tento telefon potřebuje pro oznámení o nových zprávách, a ukáže to jako jediný krok: oznámení, neomezené využití baterie, přesná připomenutí a obrazovku automatického spouštění v nadstavbě výrobce (Xiaomi, Huawei, Samsung, nubia a další). Tlačítko Povolit vše postupně otevře potřebné systémové obrazovky. Bez služeb Google chodí signály o nových zprávách přes aplikaci UnifiedPush (například ntfy) a bez ní se pošta kontroluje podle plánu. Stejný seznam: Nastavení → Synchronizace a pozadí → Oprávnění.</string>
     <string name="faq_notify_4_q">Jak zjistím, že oznámení fungují?</string>
@@ -3497,7 +3497,7 @@
     <string name="archiveWhatSection">Co archivovat</string>
     <string name="archiveKindMail">Pošta</string>
     <string name="archiveKindMailDesc">S přílohami a složkami jako ve schránce</string>
-    <string name="archivePeriodHint">Archiv převezme zprávy, které jsou na tomto zařízení, v rámci období synchronizace schránky (nastavení schránky → Období). Chcete-li archivovat starší poštu, vyberte tam Všechny zprávy. Koncepty, K odeslání, Koš a Nevyžádaná pošta se nearchivují.</string>
+    <string name="archivePeriodHint">Archiv převezme zprávy, které jsou na tomto zařízení, v rámci období synchronizace schránky (nastavení schránky → Příjem → Období). Chcete-li archivovat starší poštu, vyberte tam Všechny zprávy. Koncepty, K odeslání, Koš a Nevyžádaná pošta se nearchivují.</string>
     <string name="archiveIncludeFlagged">S příznakem a sledované</string>
     <string name="archiveIncludeFlaggedDesc">Archivovat i zprávy, které jsou stále rozpracované</string>
     <string name="archiveDeleteFromServer">Odebírat zprávy ze serveru</string>
@@ -3575,10 +3575,10 @@
     <string name="sigNameShort">Krátký</string>
     <string name="sigNameFormal">Formální</string>
     <string name="faq_drafts_9_q">Jak změním oslovení a podpis ve zprávě?</string>
-    <string name="faq_drafts_9_a">Aplikace začíná zprávu oslovením: „Dobrý den, Jméno,“ nebo „Dobrý den všem,“ při více příjemcích. Pokud jste už v konverzaci psali, odpověď dostane krátkou podobu: „Jméno,“ nebo „Všem,“. „Dobrý den všem,“ se používá jen tehdy, když jsou všichni příjemci ve vaší organizaci; pokud některé adresy patří jiným organizacím nebo veřejným poštovním službám (Gmail, Yahoo…), je to jen „Dobrý den,“. Nad textem zprávy je tlačítko Oslovení se všemi variantami: plná, krátká, bez jména a bez oslovení. Oslovení se píše v jazyce aplikace nebo rusky, pokud je jméno příjemce v azbuce. Pro každou schránku můžete oslovení vypnout nebo ponechat bez jména: Nastavení → schránka → Podpisy → Oslovení ve zprávách. Podpis se vkládá automaticky; jiný vyberete tlačítkem s perem ve spodní části zprávy a podpisy spravujete v části Podpisy.</string>
+    <string name="faq_drafts_9_a">Aplikace začíná zprávu oslovením: „Dobrý den, Jméno,“ nebo „Dobrý den všem,“ při více příjemcích. Pokud jste už v konverzaci psali, odpověď dostane krátkou podobu: „Jméno,“ nebo „Všem,“. „Dobrý den všem,“ se používá jen tehdy, když jsou všichni příjemci ve vaší organizaci; pokud některé adresy patří jiným organizacím nebo veřejným poštovním službám (Gmail, Yahoo…), je to jen „Dobrý den,“. Nad textem zprávy je tlačítko Oslovení se všemi variantami: plná, krátká, bez jména a bez oslovení. Oslovení se píše v jazyce aplikace nebo rusky, pokud je jméno příjemce v azbuce. Pro každou schránku můžete oslovení vypnout nebo ponechat bez jména: Nastavení → schránka → Odesílání → Podpisy → Oslovení ve zprávách. Podpis se vkládá automaticky; jiný vyberete tlačítkem s perem ve spodní části zprávy a podpisy spravujete v části Podpisy.</string>
     <string name="accSectionLook">Vzhled</string>
     <string name="accSectionData">Data</string>
-    <string name="accAdvancedDesc">Server, přihlášení, složky Archiv a Nevyžádaná pošta, synchronizace se zařízením, S/MIME</string>
+    <string name="accAdvancedDesc">Server, přihlášení, zabezpečení</string>
     <string name="accAdvancedDescExchange">Server, přihlášení, sdílená schránka, složky Archiv a Nevyžádaná pošta, zásady organizace, S/MIME</string>
     <string name="advancedSettingsDesc">Synchronizace a práce na pozadí, certifikáty, ochrana dat, sekce aplikace, protokol, reset</string>
     <string name="sectionData">Data</string>
@@ -3880,7 +3880,7 @@
     <string name="notifyLinesHint">Kolik řádků zprávy ukázat v rozbaleném oznámení. Pro 8 a 12 řádků musí být text v zařízení; jinak se zobrazí začátek.</string>
     <string name="tileIconOnly">Jen ikona</string>
     <string name="tileIconText">Ikona a popisek</string>
-    <string name="favoritesTilesHint">Oblíbené jsou dlaždice. Tlačítko před přepínačem udělá dlaždici širokou (ikona a popisek) nebo malou (jen ikona).</string>
+    <string name="favoritesTilesHint">Oblíbené jsou dlaždice. Tlačítko před přepínačem udělá dlaždici širokou (ikona a popisek) nebo malou (jen ikona). Oddíly aplikace jsou vždy ikony v řadě pod dlaždicemi.</string>
     <string name="experimentalTitle">Experimentální funkce</string>
     <string name="experimentalDesc">Funkce na zkoušku, ve výchozím stavu vypnuté</string>
     <string name="experimentalIntro">Nové funkce, které zkoušíme. Ve výchozím stavu jsou vypnuté; mohou se změnit, přejít do hlavního nastavení nebo zmizet.</string>
@@ -4427,7 +4427,7 @@
     <string name="customGreetingHint">Například: Dobrý den, {to_first_name},</string>
     <string name="customGreetingSample">V e-mailu</string>
     <string name="faq_drafts_11_q">Jak vytvořit vlastní pozdrav?</string>
-    <string name="faq_drafts_11_a">Nastavení → schránka → Podpisy → „Přidat vlastní pozdrav“. Napište text a tlačítky vložte pole: {to_address} — jméno jako ve standardním pozdravu; {to_first_name} a {to_last_name}; {part_of_day} — „Dobré ráno“, „Dobrý den“ nebo „Dobrý večer“ podle času odeslání; vaše jméno, pozice a telefon. Pole bez hodnoty zmizí i s nadbytečnou čárkou. Nový pozdrav se hned stane pozdravem schránky a v e-mailu najdete všechny své pozdravy pod tlačítkem „Pozdrav“ nad textem. Stejná pole jsou v editoru podpisu.</string>
+    <string name="faq_drafts_11_a">Nastavení → schránka → Odesílání → Podpisy → „Přidat vlastní pozdrav“. Napište text a tlačítky vložte pole: {to_address} — jméno jako ve standardním pozdravu; {to_first_name} a {to_last_name}; {part_of_day} — „Dobré ráno“, „Dobrý den“ nebo „Dobrý večer“ podle času odeslání; vaše jméno, pozice a telefon. Pole bez hodnoty zmizí i s nadbytečnou čárkou. Nový pozdrav se hned stane pozdravem schránky a v e-mailu najdete všechny své pozdravy pod tlačítkem „Pozdrav“ nad textem. Stejná pole jsou v editoru podpisu.</string>
     <string name="gmailAppPwTitle">Gmail — heslo aplikace</string>
     <string name="gmailAppPwHint">Gmail se připojuje pomocí hesla aplikace — samostatného hesla pro poštovní programy, které můžete kdykoli zrušit; hlavní heslo Google nezadáváte. Zapněte v účtu Google dvoufázové ověření, na stránce „Hesla aplikací“ vytvořte heslo (např. s názvem Ogneliss) a zadejte ho sem.</string>
     <string name="gmailConnectGoogleServices">Kalendář a kontakty Google</string>
@@ -4555,7 +4555,7 @@
     <string name="favoritesGroupApps">Sekce</string>
     <string name="favoritesSmartHint">Nepřečtené, s příznakem, ke sledování, později, VIP a s přílohami jsou teď chytré složky: zapněte ty, které potřebujete</string>
     <string name="smartScopeView">Otevřená schránka</string>
-    <string name="smartScopeHint">Otevřená schránka je ta vybraná v nabídce (v centru účtů nebo skupině všechny jejich schránky). Složka s vybranými schránkami je v nabídce vidět, jen když je jedna z nich otevřená: pracovní a osobní schránka mají vlastní chytré složky.</string>
+    <string name="smartScopeHint">Otevřená schránka je ta vybraná v nabídce (v zobrazení „Všechny schránky“ nebo ve skupině všechny jejich schránky). Složka s vybranými schránkami je v nabídce vidět, jen když je jedna z nich otevřená: pracovní a osobní schránka mají vlastní chytré složky.</string>
     <string name="tasksShow">Zobrazovat úkoly</string>
     <string name="tasksShowDesc">V nabídce a na dolní liště. Vypnuto: úkoly jsou skryté, ale nemažou se a dál se synchronizují se schránkami</string>
     <string name="tasksHiddenHint">Úkoly jsou skryté — zapnout</string>
@@ -4690,4 +4690,20 @@
     <string name="sendingInMin">Odeslání za {n} min</string>
     <string name="calFreeUntil">Do {date} žádné události</string>
     <string name="hiddenFoldersN">Skryté složky: {n}</string>
+    <string name="checkMessageTitle">Zkontrolujte zprávu</string>
+    <string name="noteDeleted">Poznámka byla smazána</string>
+    <string name="peekAllActions">Všechny akce</string>
+    <string name="accSending">Odesílání</string>
+    <string name="sigInReplies">{a}, v odpovědích: {b}</string>
+    <string name="oofOtherAccount">Automatická odpověď je zapnutá u schránky {email}. Když ji zapnete zde, tam se vypne.</string>
+    <string name="oofReplaceTitle">Nahradit váš text šablonou?</string>
+    <string name="replaceAction">Nahradit</string>
+    <string name="sigTextEmpty">Zadejte text podpisu</string>
+    <string name="serverHostEmpty">Zadejte adresu serveru</string>
+    <string name="serverPortBad">Port je číslo od 1 do 65535</string>
+    <string name="encryptionNone">Bez šifrování</string>
+    <string name="smimeReplaceCert">Nahradit certifikát</string>
+    <string name="authWrongPassword">Nesprávné jméno nebo heslo</string>
+    <string name="pinFingerprintBad">Toto nevypadá jako otisk SHA-256</string>
+    <string name="domainInvalid">Zadejte doménu, např. example.com</string>
 </resources>

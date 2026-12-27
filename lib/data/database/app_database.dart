@@ -2592,8 +2592,14 @@ class AppDatabase extends _$AppDatabase {
   String _cleanupWhere(String accountId, int? olderThanEpochSec, int? largerThanBytes, List<Variable> vars) {
     final where = StringBuffer('account_id = ?');
     vars.add(Variable.withString(accountId));
-    // Не трогаем несохранённые локальные (черновики/исходящие).
-    where.write(" AND folder_id NOT IN ('drafts', 'outbox')");
+    // Не трогаем несохранённые локальные (черновики/исходящие), а также
+    // серверные «Черновики» и «Корзину»: у сервера свои id папок, и письма
+    // из «Корзины» IMAP удалял насовсем, хотя вопрос обещал «будет
+    // перемещено в Корзину» (26.12.2026). Письма с флажком — тоже нет.
+    // Типы папок: 2 — черновики, 3 — корзина, 6 — исходящие.
+    where.write(" AND folder_id NOT IN ('drafts', 'outbox') AND is_draft = 0 AND is_flagged = 0"
+        ' AND NOT EXISTS (SELECT 1 FROM folders f WHERE f.account_id = emails.account_id AND f.id = emails.folder_id'
+        ' AND f.type IN (2, 3, 6))');
     if (olderThanEpochSec != null) {
       where.write(' AND received_at < ?');
       vars.add(Variable.withInt(olderThanEpochSec));

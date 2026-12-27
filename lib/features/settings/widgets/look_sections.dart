@@ -30,6 +30,7 @@ import '../../mail/providers/start_screen.dart';
 import '../providers/settings_provider.dart';
 import '../providers/widget_prefs.dart';
 import 'phone_bar_section.dart';
+import 'settings_split.dart' show SettingsInSplit;
 
 /// Тёплый фон страницы (в теме «Чтение» он и так везде).
 class WarmPageSection extends ConsumerWidget {
@@ -187,18 +188,21 @@ class TextLookSections extends ConsumerWidget {
       SettingsGroup(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xs),
-          child: Wrap(
-            spacing: Space.s,
-            runSpacing: Space.xs,
-            children: [
-              for (final v in [0.0, ...UiZoom.manual])
-                ChoiceChip(
-                  label: Text(v == 0 ? l10n.tr('uiScaleAuto') : '${(v * 100).round()}%'),
-                  selected: settings.uiScale == v ||
-                      (v != 0 && settings.uiScale > 0 && (settings.uiScale - v).abs() < 0.001),
-                  onSelected: (_) => notifier.setUiScale(v),
-                ),
-            ],
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Wrap(
+              spacing: Space.s,
+              runSpacing: Space.xs,
+              children: [
+                for (final v in [0.0, ...UiZoom.manual])
+                  ChoiceChip(
+                    label: Text(v == 0 ? l10n.tr('uiScaleAuto') : '${(v * 100).round()}%'),
+                    selected: settings.uiScale == v ||
+                        (v != 0 && settings.uiScale > 0 && (settings.uiScale - v).abs() < 0.001),
+                    onSelected: (_) => notifier.setUiScale(v),
+                  ),
+              ],
+            ),
           ),
         ),
         Padding(
@@ -275,7 +279,7 @@ class PhoneLayoutSections extends ConsumerWidget {
       // ── Меню ящиков и папок (телефон, 1.6.40) ──
       // Слева (по умолчанию) или справа: портрет «Меню» внизу и свайп от
       // края — с выбранной стороны.
-      if (AppBottomBar.inUse(context)) ...[
+      if (!SettingsInSplit.of(context) && AppBottomBar.inUse(context)) ...[
         SettingsSectionTitle(l10n.tr('menuSideTitle')),
         SettingsGroup(children: [
           for (final o in [

@@ -249,8 +249,14 @@ class SignaturesNotifier extends StateNotifier<List<SignatureModel>> {
     await _save();
   }
 
+  /// Основная — среди подписей того же ящика (или общих): раньше отметка
+  /// снималась и у подписей других ящиков, и там менялась вставляемая.
   Future<void> setDefault(String id) async {
-    state = state.map((s) => s.copyWith(isDefault: s.id == id)).toList();
+    final owner = state.where((s) => s.id == id).firstOrNull;
+    if (owner == null) return;
+    state = [
+      for (final s in state) s.accountId == owner.accountId ? s.copyWith(isDefault: s.id == id) : s,
+    ];
     await _save();
   }
 }

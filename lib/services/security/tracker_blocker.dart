@@ -159,7 +159,10 @@ class TrackerBlockerNotifier extends StateNotifier<TrackerBlockerState> {
         final m = jsonDecode(json) as Map<String, dynamic>;
         state = TrackerBlockerState(
           isEnabled: m['isEnabled'] as bool? ?? true,
-          blockExternalImages: m['blockExternalImages'] as bool? ?? true,
+          // Раньше при выключенной блокировке трекеров картинки загружались
+          // всегда: у таких людей всё остаётся, как было.
+          blockExternalImages: (m['blockExternalImages'] as bool? ?? true) &&
+              (m['split'] == true || (m['isEnabled'] as bool? ?? true)),
           whitelistedDomains: (m['whitelistedDomains'] as List?)?.cast<String>().toSet() ?? {},
           totalBlocked: m['totalBlocked'] as int? ?? 0,
           byHost: (m['byHost'] as Map?)?.map((k, v) => MapEntry('$k', (v as num).toInt())) ?? const {},
@@ -176,6 +179,8 @@ class TrackerBlockerNotifier extends StateNotifier<TrackerBlockerState> {
   Future<void> _save() async {
     await _prefs.setString(_key, jsonEncode({
       'isEnabled': state.isEnabled,
+      // Картинки и трекеры — независимые настройки (26.12.2026).
+      'split': true,
       'blockExternalImages': state.blockExternalImages,
       'whitelistedDomains': state.whitelistedDomains.toList(),
       'totalBlocked': state.totalBlocked,
@@ -293,7 +298,9 @@ class TrackerBlockerNotifier extends StateNotifier<TrackerBlockerState> {
   /// Каждый тег <img> разбирается отдельно и получает причину блокировки —
   /// она попадает в журнал и в список «Что заблокировано» на экране письма.
   static TrackerBlockResult block(String html, TrackerBlockOptions o) {
-    if (!o.enabled) return TrackerBlockResult(html: html, blockedCount: 0);
+    // Счётчики и картинки — две разные настройки (26.12.2026): выключенная
+    // «Блокировка трекеров» больше не включает загрузку всех картинок.
+    if (!o.enabled && !o.blockExternal) return TrackerBlockResult(html: html, blockedCount: 0);
     final items = <BlockedImage>[];
     var external = 0;
     final imgRe = RegExp(r'<img\b[^>]*>', caseSensitive: false);
@@ -306,7 +313,7 @@ class TrackerBlockerNotifier extends StateNotifier<TrackerBlockerState> {
 
       final allowed = host.isNotEmpty &&
           o.allowedHosts.any((a) => host == a || host.endsWith('.$a'));
-      final reason = allowed ? null : _trackerReason(tag, uri, host, remote);
+      final reason = allowed || !o.enabled ? null : _trackerReason(tag, uri, host, remote);
       if (reason != null) {
         items.add(BlockedImage(reason: reason, host: host.isEmpty ? '—' : host, path: _shortPath(uri)));
         return '<!-- blocked: ${reason.name} -->';

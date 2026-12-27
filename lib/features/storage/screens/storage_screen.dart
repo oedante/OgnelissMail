@@ -35,7 +35,6 @@ import '../../../services/mail/attachment_cache_service.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart' show SettingsSectionTitle;
 import '../../../core/utils/format_bytes.dart';
-import '../../../widgets/common/inline_notice.dart' show showInlineNotice, quietNotice;
 import '../../../widgets/ui/confirm_dialog.dart';
 
 /// Ящик Google: его 15 ГБ — общие с Google Диском и Фото.
@@ -69,6 +68,14 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
   ({int count, int bytes, int withText})? _stats;
   bool _loading = true;
   bool _busy = false;
+
+  /// Итог последнего действия — строкой на экране: «Подходящих писем не
+  /// найдено», «Перемещено…». Раньше нажатие без результата выглядело
+  /// неработающим (26.12.2026).
+  String? _note;
+
+  /// Сжатие закончено — под кнопкой «Хранилище оптимизировано».
+  bool _optimized = false;
   MailQuota? _quota;          // квота на сервере (IMAP QUOTA); null — недоступна
   bool _quotaLoading = true;
   int _cacheBytes = 0;        // сколько занимают скачанные вложения
@@ -201,6 +208,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     setState(() => _busy = false);
     await _loadStats();
     await _loadDb();
+    if (mounted) setState(() => _optimized = true);
     AppLogger.info(l10n.tr('storageOptimized'));
   }
 
@@ -212,7 +220,13 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
       if (mounted) setState(() => _quotaLoading = false);
       return;
     }
-    final q = await ref.read(imapServiceProvider).getServerQuota(acc);
+    MailQuota? q;
+    try {
+      q = await ref.read(imapServiceProvider).getServerQuota(acc);
+    } catch (e) {
+      // Без сети: раздел просто не показывается, а не грузится вечно.
+      AppLogger.warning('Квота ящика не получена: $e');
+    }
     // Пока шёл запрос, выбрали другой ящик — ответ уже не про него.
     if (mounted && _account?.id == acc.id) setState(() { _quota = q; _quotaLoading = false; });
   }
@@ -236,13 +250,16 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     if (acc == null) return;
     final olderSec = olderThanDays != null ? _epochSecDaysAgo(olderThanDays) : null;
 
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _note = null;
+    });
     final st = await _db.cleanupStats(acc.id, olderThanEpochSec: olderSec, largerThanBytes: largerThanBytes);
     if (mounted) setState(() => _busy = false);
     if (!mounted) return;
 
     if (st.count == 0) {
-      quietNotice(l10n.tr('noMatchingMail'));
+      setState(() => _note = l10n.tr('noMatchingMail'));
       return;
     }
 
@@ -260,7 +277,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     await _loadDb();
     if (!mounted) return;
     setState(() => _busy = false);
-    showInlineNotice(l10n.tr('movedToTrashN').replaceAll('{done}', '$done'));
+    setState(() => _note = l10n.tr('movedToTrashN').replaceAll('{done}', '$done'));
   }
 
   Future<void> _customDays(AppLocalizations l10n) async {
@@ -270,6 +287,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('olderThanDaysField')),
         content: TextField(controller: ctrl, keyboardType: TextInputType.number, autofocus: true,
+            onSubmitted: (v) => Navigator.pop(ctx, int.tryParse(v)),
             decoration: InputDecoration(labelText: l10n.tr('daysField'))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.tr('cancel'))),
@@ -289,6 +307,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('largerThanMbField')),
         content: TextField(controller: ctrl, keyboardType: TextInputType.number, autofocus: true,
+            onSubmitted: (v) => Navigator.pop(ctx, double.tryParse(v.replaceAll(',', '.'))),
             decoration: InputDecoration(labelText: l10n.tr('mbUnit'))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.tr('cancel'))),
@@ -297,7 +316,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
       ),
     );
     if (mb != null && mb > 0) {
-      await _cleanup(l10n, largerThanBytes: (mb * 1024 * 1024).round(), title: l10n.tr('largerThanNMb').replaceAll('{n}', mb.toStringAsFixed(0)));
+      await _cleanup(l10n, largerThanBytes: (mb * 1024 * 1024).round(), title: l10n.tr('largerThanNMb').replaceAll('{n}', formatDecimal(mb, l10n)));
     }
   }
 
@@ -367,6 +386,14 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                             onPressed: _busy ? null : _optimizeDb,
                           ),
                         ),
+                        if (_optimized) ...[
+                          const SizedBox(height: Space.s),
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(l10n.tr('storageOptimized'),
+                                style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -587,6 +614,16 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                   ),
                 ),
 
+                if (_busy) const Padding(padding: EdgeInsets.only(top: Space.m), child: LinearProgressIndicator()),
+                if (_note != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, 0),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(_note!, key: const ValueKey('storage_note'), style: theme.textTheme.bodyMedium),
+                    ),
+                  ),
+
                 // Очистка по возрасту
                 SettingsSectionTitle(l10n.tr('deleteOldMail')),
                 Text(l10n.tr('deleteOldMailDesc'),
@@ -628,10 +665,6 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                     ),
                   ],
                 ),
-                if (_busy) ...[
-                  const SizedBox(height: Space.xl),
-                  const Center(child: CircularProgressIndicator()),
-                ],
               ],
             ),
     );

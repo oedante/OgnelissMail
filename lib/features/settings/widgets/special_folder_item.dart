@@ -50,7 +50,7 @@ class _SpecialFolderItemState extends ConsumerState<SpecialFolderItem> {
         ? l10n.tr('specialFolderNone')
         : l10n
             .tr(current.id == chosenId ? 'specialFolderManual' : 'specialFolderAuto')
-            .replaceAll('{name}', current.displayName);
+            .replaceAll('{name}', localizedFolderName(current, l10n));
     return SettingsItem(
       icon: _archive ? AppIcons.archive : AppIcons.report,
       title: l10n.tr(_titleKey),

@@ -91,11 +91,6 @@ class _SetupMailboxScreenState extends ConsumerState<SetupMailboxScreen> {
             onPressed: () => context.go(ref.read(startRouteProvider)),
             child: Text(l10n.tr('setupDone')),
           ),
-          const SizedBox(height: Space.xs),
-          TextButton(
-            onPressed: () => context.go(ref.read(startRouteProvider)),
-            child: Text(l10n.tr('setupLater')),
-          ),
         ],
       ),
     );

@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo geeft toegang tot agenda en contacten met een app-wachtwoord: Yahoo-accountinstellingen → Beveiliging → App-wachtwoord.</string>
     <string name="davAppPwHintYandex">Bij inloggen met Yandex ID is geen wachtwoord nodig. Maak voor een mailbox die met een wachtwoord is toegevoegd app-wachtwoorden voor Agenda en Contacten aan op id.yandex.ru → Beveiliging.</string>
     <string name="davAppPwSaved">Opgeslagen. De agenda wordt bijgewerkt bij de volgende synchronisatie.</string>
-    <string name="allAccounts">Accounthub</string>
+    <string name="allAccounts">Alle postvakken</string>
     <string name="allDay">Hele dag</string>
     <string name="appearance">Weergave</string>
     <string name="archive">Archief</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Berichtgrootte beperken</string>
     <string name="threadingDesc">Berichten met hetzelfde onderwerp groeperen in gesprekken</string>
     <string name="noAccounts">Geen accounts</string>
-    <string name="accountsHint">Het hoofdaccount wordt standaard gebruikt om te verzenden. Tijdens het opstellen kun je elk account kiezen (“verzenden als”).</string>
+    <string name="accountsHint">Een nieuw bericht wordt verzonden vanuit het geopende postvak; in ‘Alle postvakken’ en in een groep vanuit het primaire. In het bericht zelf kun je elk postvak kiezen.</string>
     <string name="primaryChip">primair</string>
     <string name="unreadShort">ongelezen</string>
     <string name="resyncStarted">Opnieuw synchroniseren gestart</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Vertrouwde domeinen</string>
     <string name="trustedDomainsDesc">Zakelijke en zelfondertekende CA\'s worden voor deze domeinen geaccepteerd</string>
     <string name="pinningRules">Certificaten op vingerafdruk</string>
-    <string name="pinningRulesDesc">Voor deze servers wordt een certificaat met de opgegeven SHA-256-vingerafdruk geaccepteerd, ook als het systeem het niet vertrouwt (zelfondertekend of uitgegeven door een interne CA).</string>
+    <string name="pinningRulesDesc">De app maakt alleen verbinding met deze servers en hun subdomeinen als de vingerafdruk van het certificaat klopt. Anders is er geen verbinding.</string>
     <string name="pinNoRules">Nog geen. Een certificaat dat je bij het inloggen op vingerafdruk accepteert, verschijnt hier ook.</string>
     <string name="fingerprintsCount">vingerafdruk(ken)</string>
     <string name="deleteRule">Regel verwijderen</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Beschikbare opdrachten:\n\n• “Opstellen [naam]” — nieuwe e-mail\n• “Beantwoorden” — huidig bericht beantwoorden\n• “Verwijderen” — e-mail verwijderen\n• “Zoeken [tekst]” — zoeken\n• “Voorlezen” — e-mail hardop voorlezen\n• “Archiveren” — naar archief verplaatsen\n• “Vergadering maken” — nieuwe afspraak\n• “Taken” — takenlijst\n• “Instellingen” — instellingen openen</string>
     <string name="close">Sluiten</string>
     <string name="gesturesTitle">Bediening met gebaren</string>
-    <string name="gesturesBody">In de berichtenlijst:\n• Naar rechts of links vegen — acties uit Instellingen → E-maillijst → Veegacties. Je kunt per kant twee acties instellen.\n• Lang indrukken — berichten selecteren.\n• Samenknijpen — alleen ongelezen; uitspreiden — filter wissen.\n• Omlaag trekken — e-mail ophalen.\n• Terug vanuit een map of filter — naar het Postvak IN.\n\nIn een gesprek:\n• Naar links of rechts vegen — volgend of vorig bericht in het gesprek.</string>
+    <string name="gesturesBody">In de berichtenlijst:\n• Naar rechts of links vegen — acties uit Instellingen → E-maillijst → Veegacties. Je kunt per kant twee acties instellen.\n• Bericht ingedrukt houden — kaart met knoppen; cirkel links — selecteren.\n• Samenknijpen — alleen ongelezen; uitspreiden — filter wissen.\n• Omlaag trekken — e-mail ophalen.\n• Terug vanuit een map of filter — naar het Postvak IN.\n\nIn een gesprek:\n• Naar links of rechts vegen — volgend of vorig bericht in het gesprek.</string>
     <string name="newRule">Nieuwe regel</string>
     <string name="noRules">Geen regels</string>
     <string name="noRulesHint">Maak regels om binnenkomende\ne-mails automatisch te verwerken</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">“{name}” is een programma of script. Zulke bijlagen bevatten vaak malware, dus de app voert ze niet uit. Verwachtte je dit bestand, sla het dan op en scan het met antivirussoftware of neem contact op met je beheerder.</string>
     <string name="attWarnTitle">Bestand openen?</string>
     <string name="attWarnBody">“{name}” kan macro\'s of actieve inhoud bevatten. Open het alleen als je de afzender vertrouwt en dit bestand verwachtte.</string>
-    <string name="archiveFolderNotFound">Geen archiefmap gevonden. Kies er een via Instellingen → mailbox → Geavanceerde instellingen → Archiefmap.</string>
+    <string name="archiveFolderNotFound">Geen archiefmap gevonden. Kies er een via Instellingen → mailbox → Ontvangen → Archiefmap.</string>
     <string name="trashFolderNotFound">Map Verwijderde items niet gevonden</string>
     <string name="deleteForeverTitle">Definitief verwijderen?</string>
     <string name="deleteForeverBody">Het bericht staat al in Verwijderde items. Het wordt van de server verwijderd en kan niet worden hersteld.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">PDF voorbereiden…</string>
     <string name="pdfExportFailed">PDF maken is mislukt</string>
     <string name="account">Account</string>
-    <string name="junkFolderNotFound">Geen map voor ongewenste e-mail gevonden. Kies er een via Instellingen → mailbox → Spammap.</string>
+    <string name="junkFolderNotFound">Geen map voor ongewenste e-mail gevonden. Kies er een via Instellingen → mailbox → Ontvangen → Spammap.</string>
     <string name="movedToJunk">Verplaatst naar ongewenste e-mail</string>
     <string name="movedToJunkLearned">Naar spam verplaatst. Volgende e-mails van {sender} gaan daar ook heen</string>
     <string name="spamLearn">Spamafzenders onthouden</string>
@@ -2282,7 +2282,7 @@
     <string name="oofStatusOn">Automatische antwoorden staan aan</string>
     <string name="oofStatusOff">Automatische antwoorden staan uit</string>
     <string name="oofStatusScheduled">Gepland: {from} — {to}</string>
-    <string name="oofLoadFailed">De server reageerde niet — de instellingen zijn niet geladen. Controleer de verbinding en open dit scherm opnieuw.</string>
+    <string name="oofLoadFailed">De server reageerde niet. Het is niet bekend of automatisch antwoord aanstaat, dus wijzigen kan hier nog niet.</string>
     <string name="oofServerNote">Opgeslagen op de Exchange-server: werkt ook als het apparaat uit staat en is zichtbaar in Outlook.</string>
     <string name="oofDeviceNote">Dit account heeft via IMAP geen automatische antwoorden op de server: het apparaat antwoordt, en alleen terwijl de app e-mail ontvangt. Het is betrouwbaarder om ze in te schakelen in de instellingen van de e-mailwebsite.</string>
     <string name="oofOpenWeb">E-mailinstellingen op de website openen</string>
@@ -2497,7 +2497,7 @@
     <string name="backupFromLogin">Herstellen vanuit een back-up</string>
     <string name="helpWhat">Meer informatie</string>
     <string name="notifySectionMail">Nieuwe e-mail</string>
-    <string name="notifyNewMailHint">Er verschijnt een melding wanneer de app een bericht ontvangt: direct (modus Direct) of bij een geplande controle. Hoe e-mail wordt gecontroleerd, stel je per account in: Instellingen → account → E-mail controleren.\n\nGeen melding voor: Verzonden, Concepten en Spam, je eigen berichten, berichten die ouder zijn dan twee dagen en berichten die een regel als stil heeft gemarkeerd.</string>
+    <string name="notifyNewMailHint">Er verschijnt een melding wanneer de app een bericht ontvangt: direct (modus Direct) of bij een geplande controle. Hoe e-mail wordt gecontroleerd, stel je per account in: Instellingen → account → Ontvangen → E-mail controleren.\n\nGeen melding voor: Verzonden, Concepten en Spam, je eigen berichten, berichten die ouder zijn dan twee dagen en berichten die een regel als stil heeft gemarkeerd.</string>
     <string name="focusModeHint">Buiten de gekozen tijden zijn er geen e-mailmeldingen. Rond elk tijdstip (±15 minuten) komt er één samenvatting: hoeveel berichten er binnenkwamen terwijl het stil was en van wie.\n\nBerichten van VIP\'s, met VIP-woorden in het onderwerp en van een regel ‘Altijd melden’ geven direct een melding.\n\nDe e-mail zelf komt gewoon binnen: alleen de meldingen veranderen. Tijdens stille uren wacht de samenvatting tot die voorbij zijn.</string>
     <string name="notifySectionImportant">Belangrijke e-mail</string>
     <string name="sectionNotifyBg">Meldingen en achtergrond</string>
@@ -2543,9 +2543,9 @@
     <string name="scheduleOffHours">De rest van de tijd</string>
     <string name="scheduleAccounts">Accounts volgens schema</string>
     <string name="scheduleNoAccounts">Nog geen: kies “Volgens schema” bij “E-mail controleren” van het account</string>
-    <string name="scheduleHelp">Directe bezorging (push) houdt een verbinding met de server open en maakt het apparaat om de paar minuten wakker. ’s Nachts en in het weekend kost dat batterij.\n\nMet “Volgens schema” komt e-mail tijdens werkuren en werkdagen direct binnen en controleert de app de rest van de tijd elke 15, 30 of 60 minuten.\n\nHet schema geldt voor alle accounts die op “Volgens schema” staan (Instellingen → account → E-mail controleren). Andere modi — Direct, Elke 15 minuten enz. — werken zoals voorheen.</string>
+    <string name="scheduleHelp">Directe bezorging (push) houdt een verbinding met de server open en maakt het apparaat om de paar minuten wakker. ’s Nachts en in het weekend kost dat batterij.\n\nMet “Volgens schema” komt e-mail tijdens werkuren en werkdagen direct binnen en controleert de app de rest van de tijd elke 15, 30 of 60 minuten.\n\nHet schema geldt voor alle accounts die op “Volgens schema” staan (Instellingen → account → Ontvangen → E-mail controleren). Andere modi — Direct, Elke 15 minuten enz. — werken zoals voorheen.</string>
     <string name="expScheduleDesc">Direct tijdens werkuren, de rest van de tijd met een interval</string>
-    <string name="expScheduleHint">De modus “Volgens schema” bij E-mail controleren van het account. Tijdens werkuren en werkdagen (standaard 7:00–19:00, ma–vr) komt e-mail direct binnen; anders wordt er elke 15, 30 of 60 minuten gecontroleerd. Per account in te schakelen: Instellingen → account → E-mail controleren.</string>
+    <string name="expScheduleHint">De modus “Volgens schema” bij E-mail controleren van het account. Tijdens werkuren en werkdagen (standaard 7:00–19:00, ma–vr) komt e-mail direct binnen; anders wordt er elke 15, 30 of 60 minuten gecontroleerd. Per account in te schakelen: Instellingen → account → Ontvangen → E-mail controleren.</string>
     <string name="ruleAlwaysNoMove">“Altijd melden” en “Verplaatsen naar map” werken niet samen: na het verplaatsen kan de melding het bericht niet openen. Kies er één.</string>
     <string name="focusDigestTitle">E-mail tijdens focustijd</string>
     <string name="bgHintStrip">Het apparaat kan de app op de achtergrond stoppen — meldingen komen dan te laat</string>
@@ -2626,8 +2626,8 @@
     <string name="myDayDeferredCancelQ">Geplande verzending annuleren?</string>
     <string name="srvRulesTitle">Serverregels</string>
     <string name="srvRulesSection">Exchange-regels</string>
-    <string name="srvRulesIntro">Regels uit Outlook en OWA: aan- of uitzetten</string>
-    <string name="srvRulesMore">Exchange voert deze regels zelf uit — ook als het apparaat uit staat. Maak en bewerk ze in Outlook of OWA; hier kun je ze aan- of uitzetten.\n\nRegels die alleen Outlook op een computer uitvoert (bijvoorbeeld een geluid afspelen of een programma starten) worden niet door de server getoond. Als er zulke regels zijn, kan de server wijzigingen van hier weigeren — wijzig de regel dan in Outlook.</string>
+    <string name="srvRulesIntro">De server voert deze regels uit, ook als het apparaat uit staat</string>
+    <string name="srvRulesMore">Exchange voert deze regels zelf uit, ook als het apparaat uit staat. Hier kunt u ze maken, in- en uitschakelen en verwijderen. Voorwaarden wijzigt u in Outlook of OWA.\n\nRegels die alleen Outlook op een computer uitvoert (bijvoorbeeld een geluid afspelen of een programma starten) worden niet door de server getoond. Als er zulke regels zijn, kan de server wijzigingen van hier weigeren — wijzig de regel dan in Outlook.</string>
     <string name="srvRulesEmpty">Geen regels op de server</string>
     <string name="srvRulesOutlookBlob">De server heeft de wijziging van de regel geweigerd: de mailbox heeft regels die alleen Outlook op een computer uitvoert. Wil je ze behouden, wijzig de regel dan in Outlook of OWA.</string>
     <string name="srvRulesBlobHint">De mailbox heeft regels die alleen Outlook op een computer uitvoert — de server kan wijzigingen van hieruit weigeren.</string>
@@ -3247,7 +3247,7 @@
     <string name="faq_mail_3_q">Hoe krijg ik een verwijderd bericht terug?</string>
     <string name="faq_mail_3_a">Direct na het verwijderen verschijnt onderaan de lijst, boven het onderpaneel, een balk “E-mail verwijderd · Ongedaan maken” met een aftelling van 7 seconden — tik op Ongedaan maken. Archiveren en Naar spam verplaatsen kun je op dezelfde manier ongedaan maken. Later kun je het bericht vinden in Verwijderde items en terugzetten; voor Exchange-mailboxen staat in Instellingen ook Verwijderde items herstellen.</string>
     <string name="faq_mail_4_q">Waar zetten Archiveren en Naar spam verplaatsen een bericht neer?</string>
-    <string name="faq_mail_4_a">Archiveren verplaatst het bericht uit Postvak IN naar de archiefmap zonder iets te verwijderen, zoals de knop Archiveren in Outlook. Naar spam verplaatsen zet het in de spammap: de berichten daarin worden niet in Alle e-mail getoond en geven geen melding, en Geen spam brengt een bericht terug naar Postvak IN. Exchange markeert deze mappen niet speciaal, dus de app herkent ze aan de naam in veel talen (Archief, Archive, Junk Email, Ongewenste e-mail…). Als de app de verkeerde map of geen map heeft gekozen, kies er zelf een: Instellingen → mailbox → Geavanceerde instellingen → Archiefmap en Spammap.</string>
+    <string name="faq_mail_4_a">Archiveren verplaatst het bericht uit Postvak IN naar de archiefmap zonder iets te verwijderen, zoals de knop Archiveren in Outlook. Naar spam verplaatsen zet het in de spammap: de berichten daarin worden niet in Alle e-mail getoond en geven geen melding, en Geen spam brengt een bericht terug naar Postvak IN. Exchange markeert deze mappen niet speciaal, dus de app herkent ze aan de naam in veel talen (Archief, Archive, Junk Email, Ongewenste e-mail…). Als de app de verkeerde map of geen map heeft gekozen, kies er zelf een: Instellingen → mailbox → Ontvangen → Archiefmap en Spammap.</string>
     <string name="faq_mail_5_q">Wat doet lang drukken op een bericht?</string>
     <string name="faq_mail_5_a">Het opent de berichtkaart met knoppen: beantwoorden, doorsturen, gelezen, in de gaten houden. Meer toont alle acties in groepen. Je kunt je vinger ingedrukt houden, naar een knop schuiven en loslaten. Lang drukken op de afbeelding van de afzender selecteert meerdere berichten.</string>
     <string name="faq_mail_6_q">Hoe zet ik een bericht bovenaan vast?</string>
@@ -3313,7 +3313,7 @@
     <string name="faq_notify_1_q">Waarom komen meldingen op de iPhone te laat binnen?</string>
     <string name="faq_notify_1_a">Zolang de app open is, komt e-mail direct binnen. Staat de app op de achtergrond, dan bepaalt iOS zelf wanneer hij wordt gewekt: vaker als je de app elke dag gebruikt, minder vaak in de Stroombesparingsmodus of bij een bijna lege batterij. Om hem vaker te wekken, stuurt de server van de ontwikkelaar elke 15 minuten via Apple een leeg ‘controleer je e-mail’-signaal (tenzij alle mailboxen op Alleen handmatig staan) en de app controleert zelf je mailboxen, vanaf dit apparaat; er wordt alleen het meldingstoken naar de server gestuurd. Sluit de app niet af door hem weg te vegen in de appkiezer: daarna wekt iOS hem niet meer, niet uit zichzelf en niet via een signaal, tot je de app weer opent. Controleer of Ververs op achtergrond aan staat voor Ogneliss Mail in de iOS-instellingen.</string>
     <string name="faq_notify_2_q">Hoe zet ik meldingen uit voor één map?</string>
-    <string name="faq_notify_2_a">Instellingen → account → Mapsynchronisatie: de bel naast de schakelaar van een map zet meldingen over nieuwe berichten in die map (met submappen) aan of uit, en de map blijft synchroniseren. Het menu ⋮ heeft Meldingen: alle mappen en Meldingen: geen mappen. Er zijn nooit meldingen voor Verzonden, Concepten, Verwijderde items of Ongewenste e-mail.</string>
+    <string name="faq_notify_2_a">Instellingen → account → Ontvangen → Mapsynchronisatie: de bel naast de schakelaar van een map zet meldingen over nieuwe berichten in die map (met submappen) aan of uit, en de map blijft synchroniseren. Het menu ⋮ heeft Meldingen: alle mappen en Meldingen: geen mappen. Er zijn nooit meldingen voor Verzonden, Concepten, Verwijderde items of Ongewenste e-mail.</string>
     <string name="faq_notify_3_q">Waarom komen meldingen op Android niet meteen binnen?</string>
     <string name="faq_notify_3_a">Na het toevoegen van een mailbox controleert de app zelf wat deze telefoon nodig heeft voor meldingen van nieuwe berichten en toont dat als één stap: meldingen, onbeperkt batterijgebruik, exacte herinneringen en het autostartscherm in het systeem van je fabrikant (Xiaomi, Huawei, Samsung, nubia en andere). De knop Alles toestaan opent de benodigde systeemschermen een voor een. Zonder Google-services komen signalen over nieuwe berichten via een UnifiedPush-app (bijvoorbeeld ntfy); zonder zo\'n app wordt mail volgens schema gecontroleerd. Dezelfde lijst: Instellingen → Synchronisatie en achtergrond → Machtigingen.</string>
     <string name="faq_notify_4_q">Hoe controleer ik of meldingen werken?</string>
@@ -3466,7 +3466,7 @@
     <string name="archiveWhatSection">Wat archiveren</string>
     <string name="archiveKindMail">E-mail</string>
     <string name="archiveKindMailDesc">Met bijlagen en mappen, zoals in de mailbox</string>
-    <string name="archivePeriodHint">Het archief neemt de berichten die op dit apparaat staan, binnen de synchronisatieperiode van de mailbox (mailboxinstellingen → Periode). Kies daar Alle e-mail om oudere e-mail te archiveren. Concepten, Postvak UIT, Prullenbak en Ongewenste e-mail worden niet gearchiveerd.</string>
+    <string name="archivePeriodHint">Het archief neemt de berichten die op dit apparaat staan, binnen de synchronisatieperiode van de mailbox (mailboxinstellingen → Ontvangen → Periode). Kies daar Alle e-mail om oudere e-mail te archiveren. Concepten, Postvak UIT, Prullenbak en Ongewenste e-mail worden niet gearchiveerd.</string>
     <string name="archiveIncludeFlagged">Gemarkeerd en in de gaten gehouden</string>
     <string name="archiveIncludeFlaggedDesc">Ook berichten archiveren die nog in behandeling zijn</string>
     <string name="archiveDeleteFromServer">Berichten van de server verwijderen</string>
@@ -3544,10 +3544,10 @@
     <string name="sigNameShort">Kort</string>
     <string name="sigNameFormal">Formeel</string>
     <string name="faq_drafts_9_q">Hoe wijzig ik de aanhef en handtekening in een bericht?</string>
-    <string name="faq_drafts_9_a">De app begint een bericht met een aanhef: “Hallo Naam,” of “Hallo allemaal,” bij meerdere ontvangers. Als je in dit gesprek al hebt geschreven, krijgt het antwoord een korte vorm: “Naam,” of “Allemaal,”. “Hallo allemaal,” wordt alleen gebruikt als alle ontvangers in je organisatie zitten; als sommige adressen bij andere organisaties of openbare e-mailservices (Gmail, Yahoo…) horen, staat er alleen “Hallo,”. Boven de berichttekst staat een knop Aanhef met alle varianten: volledig, kort, zonder naam en geen aanhef. De aanhef wordt geschreven in de taal van de app, of in het Russisch als de naam van de ontvanger in Cyrillisch schrift staat. Voor elke mailbox kun je de aanhef uitschakelen of zonder naam laten: Instellingen → mailbox → Handtekeningen → Aanhef in berichten. De handtekening wordt automatisch ingevoegd; kies een andere met de penknop onderaan het bericht en beheer handtekeningen onder Handtekeningen.</string>
+    <string name="faq_drafts_9_a">De app begint een bericht met een aanhef: “Hallo Naam,” of “Hallo allemaal,” bij meerdere ontvangers. Als je in dit gesprek al hebt geschreven, krijgt het antwoord een korte vorm: “Naam,” of “Allemaal,”. “Hallo allemaal,” wordt alleen gebruikt als alle ontvangers in je organisatie zitten; als sommige adressen bij andere organisaties of openbare e-mailservices (Gmail, Yahoo…) horen, staat er alleen “Hallo,”. Boven de berichttekst staat een knop Aanhef met alle varianten: volledig, kort, zonder naam en geen aanhef. De aanhef wordt geschreven in de taal van de app, of in het Russisch als de naam van de ontvanger in Cyrillisch schrift staat. Voor elke mailbox kun je de aanhef uitschakelen of zonder naam laten: Instellingen → mailbox → Verzenden → Handtekeningen → Aanhef in berichten. De handtekening wordt automatisch ingevoegd; kies een andere met de penknop onderaan het bericht en beheer handtekeningen onder Handtekeningen.</string>
     <string name="accSectionLook">Weergave</string>
     <string name="accSectionData">Gegevens</string>
-    <string name="accAdvancedDesc">Server, inloggen, mappen Archief en Ongewenste e-mail, synchronisatie met het apparaat, S/MIME</string>
+    <string name="accAdvancedDesc">Server, aanmelding, beveiliging</string>
     <string name="accAdvancedDescExchange">Server, inloggen, gedeelde mailbox, mappen Archief en Ongewenste e-mail, organisatiebeleid, S/MIME</string>
     <string name="advancedSettingsDesc">Synchronisatie en achtergrondwerk, certificaten, gegevensbescherming, appsecties, logboek, resetten</string>
     <string name="sectionData">Gegevens</string>
@@ -3847,7 +3847,7 @@
     <string name="notifyLinesHint">Hoeveel regels van het bericht een uitgevouwen melding toont. Voor 8 en 12 regels moet de tekst op het apparaat staan; anders zie je het begin.</string>
     <string name="tileIconOnly">Alleen pictogram</string>
     <string name="tileIconText">Pictogram en tekst</string>
-    <string name="favoritesTilesHint">Favorieten staan als tegels. De knop voor de schakelaar maakt een tegel breed (pictogram en tekst) of klein (alleen pictogram).</string>
+    <string name="favoritesTilesHint">Favorieten staan als tegels. De knop voor de schakelaar maakt een tegel breed (pictogram en tekst) of klein (alleen pictogram). App-onderdelen zijn altijd pictogrammen, in een rij onder de tegels.</string>
     <string name="experimentalTitle">Experimentele functies</string>
     <string name="experimentalDesc">Functies op proef, standaard uit</string>
     <string name="experimentalIntro">Nieuwe functies die we uitproberen. Standaard uit; ze kunnen veranderen, naar de gewone instellingen gaan of verdwijnen.</string>
@@ -4394,7 +4394,7 @@
     <string name="customGreetingHint">Bijvoorbeeld: Beste {to_first_name},</string>
     <string name="customGreetingSample">In de e-mail</string>
     <string name="faq_drafts_11_q">Hoe maak ik een eigen begroeting?</string>
-    <string name="faq_drafts_11_a">Instellingen → postvak → Handtekeningen → ‘Eigen begroeting toevoegen’. Typ de tekst en voeg velden in met de knoppen: {to_address} — de naam zoals in de standaardbegroeting; {to_first_name} en {to_last_name}; {part_of_day} — ‘Goedemorgen’, ‘Goedemiddag’ of ‘Goedenavond’ naar het tijdstip van verzenden; uw naam, functie en telefoon. Een veld zonder waarde verdwijnt samen met de overbodige komma. Een nieuwe begroeting wordt meteen die van het postvak; in een bericht staan al uw begroetingen onder de knop ‘Begroeting’ boven de tekst. Dezelfde velden staan in de handtekeningeditor.</string>
+    <string name="faq_drafts_11_a">Instellingen → postvak → Verzenden → Handtekeningen → ‘Eigen begroeting toevoegen’. Typ de tekst en voeg velden in met de knoppen: {to_address} — de naam zoals in de standaardbegroeting; {to_first_name} en {to_last_name}; {part_of_day} — ‘Goedemorgen’, ‘Goedemiddag’ of ‘Goedenavond’ naar het tijdstip van verzenden; uw naam, functie en telefoon. Een veld zonder waarde verdwijnt samen met de overbodige komma. Een nieuwe begroeting wordt meteen die van het postvak; in een bericht staan al uw begroetingen onder de knop ‘Begroeting’ boven de tekst. Dezelfde velden staan in de handtekeningeditor.</string>
     <string name="gmailAppPwTitle">Gmail — app-wachtwoord</string>
     <string name="gmailAppPwHint">Gmail wordt verbonden met een app-wachtwoord: een apart wachtwoord voor mail-apps dat je altijd kunt intrekken; je voert je Google-wachtwoord niet in. Zet verificatie in twee stappen aan in je Google-account, maak een wachtwoord op de pagina \'App-wachtwoorden\' (bijvoorbeeld met de naam Ogneliss) en vul het hier in.</string>
     <string name="gmailConnectGoogleServices">Google Agenda en Contacten</string>
@@ -4522,7 +4522,7 @@
     <string name="favoritesGroupApps">Onderdelen</string>
     <string name="favoritesSmartHint">Ongelezen, gemarkeerd, opvolgen, later, VIP en met bijlagen zijn nu slimme mappen: zet aan wat je nodig hebt</string>
     <string name="smartScopeView">Geopend postvak</string>
-    <string name="smartScopeHint">Geopend postvak is het postvak dat in het menu is gekozen (in de accounthub of een groep: al hun postvakken). Een map met gekozen postvakken staat alleen in het menu als een ervan geopend is: werk- en privépostvak krijgen elk hun eigen slimme mappen.</string>
+    <string name="smartScopeHint">Geopend postvak is het postvak dat in het menu is gekozen (in ‘Alle postvakken’ of een groep: al hun postvakken). Een map met gekozen postvakken staat alleen in het menu als een ervan geopend is: werk- en privépostvak krijgen elk hun eigen slimme mappen.</string>
     <string name="tasksShow">Taken tonen</string>
     <string name="tasksShowDesc">In het menu en de onderbalk. Uit: taken zijn verborgen, maar worden niet verwijderd en blijven synchroniseren met de mailboxen</string>
     <string name="tasksHiddenHint">Taken verborgen — inschakelen</string>
@@ -4657,4 +4657,20 @@
     <string name="sendingInMin">Verzenden over {n} min</string>
     <string name="calFreeUntil">Geen afspraken tot {date}</string>
     <string name="hiddenFoldersN">Verborgen mappen: {n}</string>
+    <string name="checkMessageTitle">Controleer het bericht</string>
+    <string name="noteDeleted">Notitie verwijderd</string>
+    <string name="peekAllActions">Alle acties</string>
+    <string name="accSending">Verzenden</string>
+    <string name="sigInReplies">{a}, in antwoorden: {b}</string>
+    <string name="oofOtherAccount">Automatisch antwoord staat aan voor {email}. Als u het hier aanzet, gaat het daar uit.</string>
+    <string name="oofReplaceTitle">Uw tekst vervangen door de sjabloon?</string>
+    <string name="replaceAction">Vervangen</string>
+    <string name="sigTextEmpty">Voer de handtekeningtekst in</string>
+    <string name="serverHostEmpty">Voer het serveradres in</string>
+    <string name="serverPortBad">De poort is een getal van 1 tot 65535</string>
+    <string name="encryptionNone">Geen versleuteling</string>
+    <string name="smimeReplaceCert">Certificaat vervangen</string>
+    <string name="authWrongPassword">Onjuiste gebruikersnaam of wachtwoord</string>
+    <string name="pinFingerprintBad">Dit lijkt geen SHA-256-vingerafdruk</string>
+    <string name="domainInvalid">Voer een domein in, bijvoorbeeld example.com</string>
 </resources>

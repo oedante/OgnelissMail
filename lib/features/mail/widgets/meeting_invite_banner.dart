@@ -39,6 +39,7 @@ import '../../calendar/widgets/ics_events_view.dart' show createEventExtra, even
 import 'package:drift/drift.dart' hide Column;
 import '../../../widgets/common/inline_notice.dart' show showInlineError;
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/wheel_pickers.dart';
 
 class MeetingInviteBanner extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -479,23 +480,7 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
     final me = meeting?.end;
     final from = ms ?? DateTime(now.year, now.month, now.day, now.hour + 1);
     final length = (ms != null && me != null) ? me.difference(ms) : const Duration(hours: 1);
-    final day = await showDatePicker(
-      context: context,
-      initialDate: from.isBefore(now) ? now : from,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: now.add(const Duration(days: 730)),
-    );
-    if (day == null || !mounted) return null;
-    final st = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(from));
-    if (st == null || !mounted) return null;
-    final start = DateTime(day.year, day.month, day.day, st.hour, st.minute);
-    final suggestedEnd = start.add(length.isNegative || length == Duration.zero ? const Duration(hours: 1) : length);
-    final et = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(suggestedEnd));
-    if (et == null) return null;
-    var end = DateTime(suggestedEnd.year, suggestedEnd.month, suggestedEnd.day, et.hour, et.minute);
-    if (!end.isAfter(start)) end = DateTime(day.year, day.month, day.day, et.hour, et.minute);
-    if (!end.isAfter(start)) end = end.add(const Duration(days: 1));
-    return (start: start, end: end);
+    return showWheelRangePicker(context, start: from, length: length);
   }
 
   Future<void> _respond(String response,

@@ -29,6 +29,8 @@ import '../../../widgets/ui/app_menu_button.dart';
 import '../../mail/providers/account_look.dart' show onAccountColor;
 import '../../mail/providers/mail_providers.dart';
 import '../providers/account_groups_provider.dart';
+import '../../../widgets/ui/unsaved_guard.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 
 /// Имя ящика для списков: имя владельца, если оно есть, иначе адрес.
 String _accountName(AccountModel a) {
@@ -177,6 +179,13 @@ class _AccountGroupEditorState extends ConsumerState<AccountGroupEditor> {
   late final TextEditingController _name = TextEditingController(text: widget.existing?.name ?? '');
   late final Set<String> _selected = {...?widget.existing?.accountIds};
   bool _tried = false;
+  bool _saved = false;
+
+  bool get _dirty {
+    if (_saved) return false;
+    final was = {...?widget.existing?.accountIds};
+    return _name.text != (widget.existing?.name ?? '') || !setEquals(was, _selected);
+  }
 
   @override
   void dispose() {
@@ -203,11 +212,14 @@ class _AccountGroupEditorState extends ConsumerState<AccountGroupEditor> {
     } else {
       await notifier.update(ex.copyWith(name: _name.text.trim(), accountIds: ids));
     }
+    _saved = true;
     if (mounted) Navigator.of(context).pop();
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => UnsavedGuard(isDirty: () => _dirty, listenable: _name, child: _editor(context));
+
+  Widget _editor(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final accounts = ref.watch(accountsProvider);
@@ -220,7 +232,7 @@ class _AccountGroupEditorState extends ConsumerState<AccountGroupEditor> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: Space.s),
-            child: FilledButton(onPressed: _valid ? _save : null, child: Text(l10n.save)),
+            child: FilledButton(onPressed: _save, child: Text(l10n.save)),
           ),
         ],
       )),

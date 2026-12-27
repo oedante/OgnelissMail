@@ -1,6 +1,8 @@
 // Имена из заголовков, где шлюз разрезал закодированное слово переносом
 // (замечание владельца 12.11.2026: «Олег Рябини? ?utf8?QD0=BD?=»).
 
+import 'dart:convert';
+
 import 'package:enough_mail/enough_mail.dart' show MailCodec;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/utils/encoded_words.dart';
@@ -20,6 +22,18 @@ void main() {
     expect(repairedDisplayName('Олег Рябини?  =?utf8?QD0=BD?='), 'Олег Рябинин');
     // Продолжение из нескольких букв и латиницы.
     expect(repairEncodedWordText('Иванов Ив?  =?utf-8?QD0=B0=D0=BD_Jr?='), 'Иванов Иван Jr');
+  });
+
+  test('соседние слова B и Q — без лишнего пробела; буква, разрезанная между словами, цела (26.12.2026)', () {
+    String b(List<int> x) => '=?UTF-8?B?${base64Encode(x)}?=';
+    const q = '=?utf-8?Q?=D0=B2=D0=BE=D1=80?=';
+    final w = utf8.encode('Договор');
+    expect(decodeEncodedWords('${b(w.sublist(0, 8))} $q'), 'Договор');
+    expect(decodeEncodedWords('Re: ${b(w.sublist(0, 7))}  ${b(w.sublist(7))} и срок'), 'Re: Договор и срок');
+    expect(decodeEncodedWords('=?koi8-r?B?5M/Hz9fP0g==?= $q'), 'Договорвор');
+    // Пробел в самом слове и вокруг обычного текста — на месте.
+    expect(decodeEncodedWords('=?utf-8?Q?Re=3A_a?= b =?utf-8?Q?c?='), 'Re: a b c');
+    expect(decodeEncodedWords('Просто тема'), 'Просто тема');
   });
 
   test('обычный текст и целые имена не меняются', () {

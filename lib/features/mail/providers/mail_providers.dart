@@ -147,6 +147,22 @@ final activeAccountProvider = Provider<AccountModel?>((ref) {
   return accounts.firstWhere((a) => a.isPrimary, orElse: () => accounts.first);
 });
 
+/// Ящик, с которого уходит новое письмо (26.12.2026): открыт один ящик —
+/// он; «Все ящики» — основной; группа — основной, если он в ней, иначе её
+/// первый. Раньше во «Всех ящиках» и группе — последний открытый, то есть
+/// случайный, а «основной» ни на что не влиял.
+final newMailAccountProvider = Provider<AccountModel?>((ref) {
+  final active = ref.watch(activeAccountProvider);
+  final group = ref.watch(activeGroupAccountIdsProvider);
+  if (group.isEmpty && !ref.watch(allAccountsModeProvider)) return active;
+  final from = [
+    for (final a in ref.watch(accountsProvider))
+      if (a.isActive && !a.isOnlineArchive && (group.isEmpty || group.contains(a.id))) a,
+  ];
+  if (from.isEmpty) return active;
+  return from.where((a) => a.isPrimary).firstOrNull ?? from.first;
+});
+
 /// Непрочитанные «Всей почты» по набору аккаунтов (ключ — id через запятую,
 /// пустая строка — ни одного). Живой поток из базы: прочитали письмо —
 /// число уменьшилось сразу, а не после следующей синхронизации.

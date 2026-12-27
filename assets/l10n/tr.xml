@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo, takvim ve kişi erişimini bir uygulama şifresiyle verir: Yahoo hesap ayarları → Güvenlik → Uygulama şifresi.</string>
     <string name="davAppPwHintYandex">Yandex ID ile oturum açıldığında şifre gerekmez. Şifreyle eklenen bir posta kutusu için id.yandex.ru → Güvenlik bölümünde Takvim ve Kişiler uygulama şifreleri oluşturun.</string>
     <string name="davAppPwSaved">Kaydedildi. Takvim bir sonraki senkronizasyonda güncellenecek.</string>
-    <string name="allAccounts">Hesap merkezi</string>
+    <string name="allAccounts">Tüm posta kutuları</string>
     <string name="allDay">Tüm gün</string>
     <string name="appearance">Görünüm</string>
     <string name="archive">Arşiv</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">İleti boyutunu sınırla</string>
     <string name="threadingDesc">Aynı konudaki iletileri konuşmalar halinde grupla</string>
     <string name="noAccounts">Hesap yok</string>
-    <string name="accountsHint">Gönderim için varsayılan olarak ana hesap kullanılır. Yazarken herhangi bir hesabı seçebilirsiniz (“şu adla gönder”).</string>
+    <string name="accountsHint">Yeni ileti açık olan posta kutusundan gönderilir; “Tüm posta kutuları” görünümünde ve grupta ana posta kutusundan gönderilir. İletinin içinde istediğiniz posta kutusunu seçebilirsiniz.</string>
     <string name="primaryChip">birincil</string>
     <string name="unreadShort">okunmamış</string>
     <string name="resyncStarted">Yeniden senkronizasyon başladı</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Güvenilen alan adları</string>
     <string name="trustedDomainsDesc">Bu alan adları için kurumsal/kendinden imzalı CA\'lar kabul edilir</string>
     <string name="pinningRules">Parmak izine göre sertifikalar</string>
-    <string name="pinningRulesDesc">Bu sunucular için, sistem güvenmese bile belirtilen SHA-256 parmak izine sahip sertifika kabul edilir (kendinden imzalı veya dahili bir CA tarafından verilmiş).</string>
+    <string name="pinningRulesDesc">Uygulama bu sunuculara ve alt alan adlarına yalnızca sertifika parmak izi eşleşirse bağlanır. Eşleşmezse bağlantı kurulmaz.</string>
     <string name="pinNoRules">Henüz yok. Oturum açarken parmak iziyle kabul ettiğiniz sertifika da burada görünür.</string>
     <string name="fingerprintsCount">parmak izi</string>
     <string name="deleteRule">Kuralı sil</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Kullanılabilir komutlar:\n\n• “Yaz [ad]” — yeni e-posta\n• “Yanıtla” — açık olana yanıt ver\n• “Sil” — e-postayı sil\n• “Bul [metin]” — arama\n• “Oku” — e-postayı sesli oku\n• “Arşivle” — arşive taşı\n• “Toplantı oluştur” — yeni etkinlik\n• “Görevler” — görev listesi\n• “Ayarlar” — ayarları aç</string>
     <string name="close">Kapat</string>
     <string name="gesturesTitle">Kontrol hareketleri</string>
-    <string name="gesturesBody">İleti listesinde:\n• Sağa veya sola kaydırma — Ayarlar → E-posta listesi → Kaydırma bölümündeki eylemler. Her taraf için iki eylem ayarlayabilirsiniz.\n• Uzun basma — iletileri seçer.\n• Parmakları birbirine yaklaştırma — yalnızca okunmamışlar; parmakları açma — filtreyi temizler.\n• Aşağı çekme — e-postayı kontrol eder.\n• Klasörden veya filtreden geri — Gelen kutusuna.\n\nBir konuşmada:\n• Sola veya sağa kaydırma — konuşmadaki sonraki veya önceki ileti.</string>
+    <string name="gesturesBody">İleti listesinde:\n• Sağa veya sola kaydırma — Ayarlar → E-posta listesi → Kaydırma bölümündeki eylemler. Her taraf için iki eylem ayarlayabilirsiniz.\n• Iletiyi basılı tutun — düğmeli kart; soldaki daire — seç.\n• Parmakları birbirine yaklaştırma — yalnızca okunmamışlar; parmakları açma — filtreyi temizler.\n• Aşağı çekme — e-postayı kontrol eder.\n• Klasörden veya filtreden geri — Gelen kutusuna.\n\nBir konuşmada:\n• Sola veya sağa kaydırma — konuşmadaki sonraki veya önceki ileti.</string>
     <string name="newRule">Yeni kural</string>
     <string name="noRules">Kural yok</string>
     <string name="noRulesHint">Gelen e-postaları otomatik işlemek\niçin kurallar oluşturun</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">“{name}” bir program veya komut dosyasıdır. Bu tür ekler çoğunlukla kötü amaçlı yazılım içerir, bu yüzden uygulama bunları çalıştırmaz. Bu dosyayı bekliyorsanız kaydedip antivirüs yazılımıyla tarayın veya yöneticinizle iletişime geçin.</string>
     <string name="attWarnTitle">Dosya açılsın mı?</string>
     <string name="attWarnBody">“{name}” makro veya etkin içerik barındırabilir. Yalnızca göndericiye güveniyorsanız ve bu dosyayı bekliyorsanız açın.</string>
-    <string name="archiveFolderNotFound">Arşiv klasörü bulunamadı. Ayarlar → posta kutusu → Gelişmiş ayarlar → Arşiv klasörü bölümünden bir tane seçin.</string>
+    <string name="archiveFolderNotFound">Arşiv klasörü bulunamadı. Ayarlar → posta kutusu → Alma → Arşiv klasörü bölümünden bir tane seçin.</string>
     <string name="trashFolderNotFound">Silinmiş öğeler klasörü bulunamadı</string>
     <string name="deleteForeverTitle">Kalıcı olarak silinsin mi?</string>
     <string name="deleteForeverBody">İleti zaten Silinmiş öğeler klasöründe. Sunucudan kaldırılacak ve geri getirilemeyecek.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">PDF hazırlanıyor…</string>
     <string name="pdfExportFailed">PDF oluşturulamadı</string>
     <string name="account">Hesap</string>
-    <string name="junkFolderNotFound">Gereksiz e-posta klasörü bulunamadı. Ayarlar → posta kutusu → Gereksiz e-posta klasörü bölümünden bir tane seçin.</string>
+    <string name="junkFolderNotFound">Gereksiz e-posta klasörü bulunamadı. Ayarlar → posta kutusu → Alma → Gereksiz e-posta klasörü bölümünden bir tane seçin.</string>
     <string name="movedToJunk">Gereksiz e-postaya taşındı</string>
     <string name="movedToJunkLearned">Spama taşındı. {sender} gönderenin sonraki e-postaları da oraya gidecek</string>
     <string name="spamLearn">Spam gönderenleri hatırla</string>
@@ -2276,7 +2276,7 @@
     <string name="oofStatusOn">Otomatik yanıtlar açık</string>
     <string name="oofStatusOff">Otomatik yanıtlar kapalı</string>
     <string name="oofStatusScheduled">Zamanlanmış: {from} — {to}</string>
-    <string name="oofLoadFailed">Sunucu yanıt vermedi — ayarlar yüklenemedi. Bağlantıyı kontrol edin ve bu ekranı yeniden açın.</string>
+    <string name="oofLoadFailed">Sunucu yanıt vermedi. Otomatik yanıtın açık olup olmadığı bilinmiyor, bu yüzden burada henüz değiştirilemez.</string>
     <string name="oofServerNote">Exchange sunucusunda saklanır: cihaz kapalıyken de çalışır ve Outlook\'ta görünür.</string>
     <string name="oofDeviceNote">Bu hesapta IMAP üzerinden sunucu tarafı otomatik yanıt yok: yanıtı cihaz verir ve yalnızca uygulama posta aldığı sürece. E-posta web sitesinin ayarlarından açmak daha güvenilirdir.</string>
     <string name="oofOpenWeb">E-posta ayarlarını web sitesinde aç</string>
@@ -2491,7 +2491,7 @@
     <string name="backupFromLogin">Yedekten geri yükle</string>
     <string name="helpWhat">Daha fazla bilgi</string>
     <string name="notifySectionMail">Yeni postalar</string>
-    <string name="notifyNewMailHint">Uygulama bir ileti aldığında bildirim görünür: anında (Anında modu) veya zamanlanmış bir denetimde. Postanın nasıl denetleneceği her hesap için ayrı ayarlanır: Ayarlar → hesap → Postayı denetle.\n\nŞunlar için bildirim gelmez: Gönderilenler, Taslaklar ve Spam, kendi iletileriniz, iki günden eski iletiler ve bir kuralın sessiz olarak işaretlediği iletiler.</string>
+    <string name="notifyNewMailHint">Uygulama bir ileti aldığında bildirim görünür: anında (Anında modu) veya zamanlanmış bir denetimde. Postanın nasıl denetleneceği her hesap için ayrı ayarlanır: Ayarlar → hesap → Alma → Postayı denetle.\n\nŞunlar için bildirim gelmez: Gönderilenler, Taslaklar ve Spam, kendi iletileriniz, iki günden eski iletiler ve bir kuralın sessiz olarak işaretlediği iletiler.</string>
     <string name="focusModeHint">Seçilen saatlerin dışında posta bildirimi gelmez. Her saatin çevresinde (±15 dakika) tek bir özet gelir: sessizken kaç ileti geldiği ve kimden geldiği.\n\nVIP\'lerden gelen, konusunda VIP sözcükleri bulunan ve “Her zaman bildir” kuralına uyan iletiler hemen bildirilir.\n\nPostanın kendisi her zamanki gibi gelir — yalnızca bildirimler değişir. Sessiz saatlerde özet, bu saatler bitene kadar bekler.</string>
     <string name="notifySectionImportant">Önemli postalar</string>
     <string name="sectionNotifyBg">Bildirimler ve arka plan</string>
@@ -2537,9 +2537,9 @@
     <string name="scheduleOffHours">Diğer zamanlarda</string>
     <string name="scheduleAccounts">Programa göre hesaplar</string>
     <string name="scheduleNoAccounts">Henüz yok: hesabın «Postayı denetle» bölümünde «Programa göre» seçin</string>
-    <string name="scheduleHelp">Anında teslimat (push), sunucuyla bir bağlantı tutar ve cihazı birkaç dakikada bir uyandırır. Geceleri ve hafta sonları bu pili boşa harcar.\n\n«Programa göre» ile posta, çalışma saatlerinde ve günlerinde anında gelir; diğer zamanlarda uygulama 15, 30 veya 60 dakikada bir kontrol eder.\n\nProgram, «Programa göre» ayarlı tüm hesaplar için ortaktır (Ayarlar → hesap → Postayı denetle). Diğer modlar — Anında, 15 dakikada bir vb. — eskisi gibi çalışır.</string>
+    <string name="scheduleHelp">Anında teslimat (push), sunucuyla bir bağlantı tutar ve cihazı birkaç dakikada bir uyandırır. Geceleri ve hafta sonları bu pili boşa harcar.\n\n«Programa göre» ile posta, çalışma saatlerinde ve günlerinde anında gelir; diğer zamanlarda uygulama 15, 30 veya 60 dakikada bir kontrol eder.\n\nProgram, «Programa göre» ayarlı tüm hesaplar için ortaktır (Ayarlar → hesap → Alma → Postayı denetle). Diğer modlar — Anında, 15 dakikada bir vb. — eskisi gibi çalışır.</string>
     <string name="expScheduleDesc">Çalışma saatlerinde anında, diğer zamanlarda aralıklarla</string>
-    <string name="expScheduleHint">Hesabın Postayı denetle modu «Programa göre». Çalışma saatlerinde ve günlerinde (varsayılan 07:00–19:00, Pzt–Cum) posta anında gelir; aksi halde 15, 30 veya 60 dakikada bir kontrol edilir. Hesap başına açılır: Ayarlar → hesap → Postayı denetle.</string>
+    <string name="expScheduleHint">Hesabın Postayı denetle modu «Programa göre». Çalışma saatlerinde ve günlerinde (varsayılan 07:00–19:00, Pzt–Cum) posta anında gelir; aksi halde 15, 30 veya 60 dakikada bir kontrol edilir. Hesap başına açılır: Ayarlar → hesap → Alma → Postayı denetle.</string>
     <string name="ruleAlwaysNoMove">«Her zaman bildir» ve «Klasöre taşı» birlikte çalışmaz: taşıdıktan sonra bildirim iletiyi açamaz. Birini seçin.</string>
     <string name="focusDigestTitle">Odaklanma süresince gelen postalar</string>
     <string name="bgHintStrip">Cihaz uygulamayı arka planda durdurabilir — bildirimler geç gelir</string>
@@ -2620,8 +2620,8 @@
     <string name="myDayDeferredCancelQ">Zamanlanmış gönderim iptal edilsin mi?</string>
     <string name="srvRulesTitle">Sunucu kuralları</string>
     <string name="srvRulesSection">Exchange kuralları</string>
-    <string name="srvRulesIntro">Outlook ve OWA kuralları: açın veya kapatın</string>
-    <string name="srvRulesMore">Bu kuralları Exchange kendisi çalıştırır — cihaz kapalıyken de. Bunları Outlook veya OWA\'da oluşturun ve düzenleyin; burada açıp kapatabilirsiniz.\n\nYalnızca bilgisayardaki Outlook\'un çalıştırdığı kurallar (örneğin ses çalmak veya program başlatmak) sunucu tarafından gösterilmez. Böyle kurallar varsa sunucu buradan yapılan değişiklikleri reddedebilir — o zaman kuralı Outlook\'ta değiştirin.</string>
+    <string name="srvRulesIntro">Kuralları sunucu uygular, cihaz kapalıyken bile</string>
+    <string name="srvRulesMore">Bu kuralları cihaz kapalıyken bile Exchange kendisi uygular. Burada kural oluşturabilir, açabilir, kapatabilir ve silebilirsiniz. Koşulları Outlook veya OWA’da değiştirin.\n\nYalnızca bilgisayardaki Outlook\\\'un çalıştırdığı kurallar (örneğin ses çalmak veya program başlatmak) sunucu tarafından gösterilmez. Böyle kurallar varsa sunucu buradan yapılan değişiklikleri reddedebilir — o zaman kuralı Outlook\\\'ta değiştirin.</string>
     <string name="srvRulesEmpty">Sunucuda kural yok</string>
     <string name="srvRulesOutlookBlob">Sunucu kuralın değiştirilmesini reddetti: posta kutusunda yalnızca bilgisayardaki Outlook\'un çalıştırdığı kurallar var. Bunları korumak için kuralı Outlook\'ta veya OWA\'da değiştirin.</string>
     <string name="srvRulesBlobHint">Posta kutusunda yalnızca bilgisayardaki Outlook\'un çalıştırdığı kurallar var; sunucu buradan yapılan değişiklikleri reddedebilir.</string>
@@ -3241,7 +3241,7 @@
     <string name="faq_mail_3_q">Silinen bir iletiyi nasıl geri alırım?</string>
     <string name="faq_mail_3_a">Sildikten hemen sonra listenin altında, alt panelin üstünde 7 saniyelik geri sayımlı bir “E-posta silindi · Geri al” çubuğu görünür — Geri al\'a dokunun. Arşivle ve Gereksiz e-postaya taşı da aynı şekilde geri alınabilir. Daha sonra iletiyi Silinmiş öğeler\'de bulup geri taşıyabilirsiniz; Exchange posta kutularında Ayarlar\'da ayrıca Silinmiş öğeleri kurtar da vardır.</string>
     <string name="faq_mail_4_q">Arşivle ve Gereksiz e-postaya taşı iletiyi nereye koyar?</string>
-    <string name="faq_mail_4_a">Arşivle, hiçbir şeyi silmeden iletiyi Gelen kutusundan arşiv klasörüne taşır; tıpkı Outlook\'taki Arşivle düğmesi gibi. Gereksiz e-postaya taşı iletiyi gereksiz e-posta klasörüne koyar: bu klasördeki iletiler Tüm postalar\'da gösterilmez ve bildirim vermez, Gereksiz değil ise iletiyi Gelen kutusuna geri getirir. Exchange bu klasörleri özel olarak işaretlemez, bu yüzden uygulama onları birçok dildeki adlarına göre tanır (Arşiv, Archive, Junk Email, Gereksiz e-posta…). Yanlış klasörü seçtiyse ya da hiçbirini seçmediyse kendiniz seçin: Ayarlar → posta kutusu → Gelişmiş ayarlar → Arşiv klasörü ve Gereksiz e-posta klasörü.</string>
+    <string name="faq_mail_4_a">Arşivle, hiçbir şeyi silmeden iletiyi Gelen kutusundan arşiv klasörüne taşır; tıpkı Outlook\'taki Arşivle düğmesi gibi. Gereksiz e-postaya taşı iletiyi gereksiz e-posta klasörüne koyar: bu klasördeki iletiler Tüm postalar\'da gösterilmez ve bildirim vermez, Gereksiz değil ise iletiyi Gelen kutusuna geri getirir. Exchange bu klasörleri özel olarak işaretlemez, bu yüzden uygulama onları birçok dildeki adlarına göre tanır (Arşiv, Archive, Junk Email, Gereksiz e-posta…). Yanlış klasörü seçtiyse ya da hiçbirini seçmediyse kendiniz seçin: Ayarlar → posta kutusu → Alma → Arşiv klasörü ve Gereksiz e-posta klasörü.</string>
     <string name="faq_mail_5_q">Bir iletiye uzun basmak ne yapar?</string>
     <string name="faq_mail_5_a">Düğmeli ileti kartını açar: yanıtla, ilet, okundu, takibe al. Diğer, tüm eylemleri gruplar halinde gösterir. Parmağınızı basılı tutup bir düğmenin üstüne kaydırabilir ve bırakabilirsiniz. Gönderen resmine uzun basmak birden fazla iletiyi seçer.</string>
     <string name="faq_mail_6_q">Bir iletiyi en üste nasıl sabitlerim?</string>
@@ -3307,7 +3307,7 @@
     <string name="faq_notify_1_q">iPhone\'da bildirimler neden geç geliyor?</string>
     <string name="faq_notify_1_a">Uygulama açıkken posta hemen gelir. Arka plandayken iOS uygulamayı ne zaman uyandıracağına kendisi karar verir: uygulamayı her gün kullanıyorsanız daha sık, Düşük Güç Modu\'nda veya pil azken daha seyrek. Daha sık uyanması için geliştiricinin sunucusu Apple üzerinden 15 dakikada bir boş bir “postanızı denetleyin” sinyali gönderir (tüm posta kutuları Yalnızca elle olarak ayarlı değilse) ve uygulama posta kutularınızı bu cihazdan kendisi denetler; sunucuya yalnızca bildirim belirteci gönderilir. Uygulamayı uygulama değiştiriciden kaydırarak kapatmayın: bundan sonra iOS uygulamayı siz yeniden açana kadar ne kendiliğinden ne de sinyalle uyandırır. iOS Ayarları\'nda Ogneliss Mail için Arka Planda Uygulama Yenileme\'nin açık olduğundan emin olun.</string>
     <string name="faq_notify_2_q">Tek bir klasör için bildirimleri nasıl kapatırım?</string>
-    <string name="faq_notify_2_a">Ayarlar → hesap → Klasör senkronizasyonu: bir klasörün anahtarının yanındaki zil, o klasördeki yeni iletilerin bildirimlerini (alt klasörlerle birlikte) açar veya kapatır; klasör senkronize olmaya devam eder. ⋮ menüsünde Bildirimler: tüm klasörler ve Bildirimler: hiçbir klasör seçenekleri bulunur. Gönderilenler, Taslaklar, Silinmiş öğeler veya Gereksiz e-posta için hiçbir zaman bildirim gelmez.</string>
+    <string name="faq_notify_2_a">Ayarlar → hesap → Alma → Klasör senkronizasyonu: bir klasörün anahtarının yanındaki zil, o klasördeki yeni iletilerin bildirimlerini (alt klasörlerle birlikte) açar veya kapatır; klasör senkronize olmaya devam eder. ⋮ menüsünde Bildirimler: tüm klasörler ve Bildirimler: hiçbir klasör seçenekleri bulunur. Gönderilenler, Taslaklar, Silinmiş öğeler veya Gereksiz e-posta için hiçbir zaman bildirim gelmez.</string>
     <string name="faq_notify_3_q">Android\'de bildirimler neden hemen gelmiyor?</string>
     <string name="faq_notify_3_a">Bir posta kutusu ekledikten sonra uygulama, bu telefonun yeni ileti bildirimleri için neye ihtiyacı olduğunu kendisi denetler ve bunu tek bir adımda gösterir: bildirimler, sınırsız pil kullanımı, tam zamanlı hatırlatıcılar ve üreticinizin sistemindeki otomatik başlatma ekranı (Xiaomi, Huawei, Samsung, nubia ve diğerleri). Tümüne izin ver düğmesi gereken sistem ekranlarını sırayla açar. Google hizmetleri olmadan yeni ileti sinyalleri bir UnifiedPush uygulaması (örneğin ntfy) üzerinden gelir; o da yoksa posta bir programa göre denetlenir. Aynı liste: Ayarlar → Senkronizasyon ve arka plan → İzinler.</string>
     <string name="faq_notify_4_q">Bildirimlerin çalıştığını nasıl denetlerim?</string>
@@ -3460,7 +3460,7 @@
     <string name="archiveWhatSection">Neler arşivlensin</string>
     <string name="archiveKindMail">E-posta</string>
     <string name="archiveKindMailDesc">Ekler ve klasörlerle, posta kutusundaki gibi</string>
-    <string name="archivePeriodHint">Arşiv, bu cihazdaki iletileri posta kutusunun senkronizasyon dönemi içinde alır (posta kutusu ayarları → Dönem). Daha eski postaları arşivlemek için orada Tüm postalar seçeneğini belirleyin. Taslaklar, Giden kutusu, Çöp kutusu ve Gereksiz e-posta arşivlenmez.</string>
+    <string name="archivePeriodHint">Arşiv, bu cihazdaki iletileri posta kutusunun senkronizasyon dönemi içinde alır (posta kutusu ayarları → Alma → Dönem). Daha eski postaları arşivlemek için orada Tüm postalar seçeneğini belirleyin. Taslaklar, Giden kutusu, Çöp kutusu ve Gereksiz e-posta arşivlenmez.</string>
     <string name="archiveIncludeFlagged">Bayraklı ve takipteki</string>
     <string name="archiveIncludeFlaggedDesc">Hâlâ üzerinde çalışılan iletileri de arşivle</string>
     <string name="archiveDeleteFromServer">İletileri sunucudan kaldır</string>
@@ -3538,10 +3538,10 @@
     <string name="sigNameShort">Kısa</string>
     <string name="sigNameFormal">Resmi</string>
     <string name="faq_drafts_9_q">İletideki selamlamayı ve imzayı nasıl değiştiririm?</string>
-    <string name="faq_drafts_9_a">Uygulama iletiyi bir selamlamayla başlatır: “Merhaba Ad,” veya birden çok alıcı varsa “Herkese merhaba,”. Bu konuşmada daha önce yazdıysanız yanıt kısa biçimde başlar: “Ad,” veya “Herkes,”. “Herkese merhaba,” yalnızca tüm alıcılar kuruluşunuzdaysa kullanılır; bazı adresler başka kuruluşlara veya herkese açık posta hizmetlerine (Gmail, Yahoo…) aitse yalnızca “Merhaba,” yazılır. İleti metninin üstünde tüm seçeneklerin bulunduğu bir Selamlama düğmesi vardır: tam, kısa, adsız ve selamlamasız. Selamlama uygulamanın dilinde yazılır; alıcının adı Kiril harfleriyle yazılmışsa Rusça yazılır. Her posta kutusu için selamlamayı kapatabilir veya adsız bırakabilirsiniz: Ayarlar → posta kutusu → İmzalar → İletilerde selamlama. İmza otomatik eklenir; iletinin altındaki kalem düğmesiyle başka bir imza seçebilir, imzaları İmzalar bölümünde yönetebilirsiniz.</string>
+    <string name="faq_drafts_9_a">Uygulama iletiyi bir selamlamayla başlatır: “Merhaba Ad,” veya birden çok alıcı varsa “Herkese merhaba,”. Bu konuşmada daha önce yazdıysanız yanıt kısa biçimde başlar: “Ad,” veya “Herkes,”. “Herkese merhaba,” yalnızca tüm alıcılar kuruluşunuzdaysa kullanılır; bazı adresler başka kuruluşlara veya herkese açık posta hizmetlerine (Gmail, Yahoo…) aitse yalnızca “Merhaba,” yazılır. İleti metninin üstünde tüm seçeneklerin bulunduğu bir Selamlama düğmesi vardır: tam, kısa, adsız ve selamlamasız. Selamlama uygulamanın dilinde yazılır; alıcının adı Kiril harfleriyle yazılmışsa Rusça yazılır. Her posta kutusu için selamlamayı kapatabilir veya adsız bırakabilirsiniz: Ayarlar → posta kutusu → Gönderme → İmzalar → İletilerde selamlama. İmza otomatik eklenir; iletinin altındaki kalem düğmesiyle başka bir imza seçebilir, imzaları İmzalar bölümünde yönetebilirsiniz.</string>
     <string name="accSectionLook">Görünüm</string>
     <string name="accSectionData">Veriler</string>
-    <string name="accAdvancedDesc">Sunucu, oturum açma, Arşiv ve Gereksiz E-posta klasörleri, cihazla senkronizasyon, S/MIME</string>
+    <string name="accAdvancedDesc">Sunucu, oturum açma, güvenlik</string>
     <string name="accAdvancedDescExchange">Sunucu, oturum açma, paylaşılan posta kutusu, Arşiv ve Gereksiz E-posta klasörleri, kuruluş ilkesi, S/MIME</string>
     <string name="advancedSettingsDesc">Senkronizasyon ve arka plan çalışması, sertifikalar, veri koruması, uygulama bölümleri, günlük, sıfırlama</string>
     <string name="sectionData">Veriler</string>
@@ -3841,7 +3841,7 @@
     <string name="notifyLinesHint">Genişletilmiş bildirimde iletinin kaç satırı gösterilsin. 8 ve 12 satır için metnin cihazda olması gerekir; yoksa başı gösterilir.</string>
     <string name="tileIconOnly">Yalnızca simge</string>
     <string name="tileIconText">Simge ve etiket</string>
-    <string name="favoritesTilesHint">Sık kullanılanlar kutucuk olarak görünür. Anahtardan önceki düğme kutucuğu geniş (simge ve etiket) ya da küçük (yalnızca simge) yapar.</string>
+    <string name="favoritesTilesHint">Sık kullanılanlar kutucuk olarak görünür. Anahtardan önceki düğme kutucuğu geniş (simge ve etiket) ya da küçük (yalnızca simge) yapar. Uygulama bölümleri her zaman kutucukların altında bir sırada simge olarak durur.</string>
     <string name="experimentalTitle">Deneysel özellikler</string>
     <string name="experimentalDesc">Denemedeki özellikler, varsayılan olarak kapalı</string>
     <string name="experimentalIntro">Denediğimiz yeni özellikler. Varsayılan olarak kapalıdır; değişebilir, ana ayarlara taşınabilir veya kaldırılabilir.</string>
@@ -4388,7 +4388,7 @@
     <string name="customGreetingHint">Örneğin: Merhaba {to_first_name},</string>
     <string name="customGreetingSample">E-postada</string>
     <string name="faq_drafts_11_q">Kendi selamlamamı nasıl oluştururum?</string>
-    <string name="faq_drafts_11_a">Ayarlar → posta kutusu → İmzalar → “Özel selamlama ekle”. Metni yazın ve düğmelerle alan ekleyin: {to_address} — standart selamlamadaki gibi ad; {to_first_name} ve {to_last_name}; {part_of_day} — gönderim saatine göre “Günaydın”, “İyi günler” veya “İyi akşamlar”; adınız, unvanınız ve telefonunuz. Değeri olmayan alan, fazla virgülle birlikte kaybolur. Yeni selamlama hemen posta kutusunun selamlaması olur; iletide tüm selamlamalarınız metnin üstündeki “Selamlama” düğmesindedir. Aynı alanlar imza düzenleyicide de vardır.</string>
+    <string name="faq_drafts_11_a">Ayarlar → posta kutusu → Gönderme → İmzalar → “Özel selamlama ekle”. Metni yazın ve düğmelerle alan ekleyin: {to_address} — standart selamlamadaki gibi ad; {to_first_name} ve {to_last_name}; {part_of_day} — gönderim saatine göre “Günaydın”, “İyi günler” veya “İyi akşamlar”; adınız, unvanınız ve telefonunuz. Değeri olmayan alan, fazla virgülle birlikte kaybolur. Yeni selamlama hemen posta kutusunun selamlaması olur; iletide tüm selamlamalarınız metnin üstündeki “Selamlama” düğmesindedir. Aynı alanlar imza düzenleyicide de vardır.</string>
     <string name="gmailAppPwTitle">Gmail — uygulama şifresi</string>
     <string name="gmailAppPwHint">Gmail bir uygulama şifresiyle bağlanır: e-posta uygulamaları için istediğiniz zaman iptal edebileceğiniz ayrı bir şifre; ana Google şifrenizi girmezsiniz. Google Hesabınızda 2 Adımlı Doğrulama\'yı açın, \"Uygulama şifreleri\" sayfasında bir şifre oluşturun (örneğin Ogneliss adıyla) ve buraya girin.</string>
     <string name="gmailConnectGoogleServices">Google Takvim ve Kişiler</string>
@@ -4516,7 +4516,7 @@
     <string name="favoritesGroupApps">Bölümler</string>
     <string name="favoritesSmartHint">Okunmamış, işaretli, takipte, sonra, VIP ve ekli olanlar artık akıllı klasör: ihtiyacınız olanları açın</string>
     <string name="smartScopeView">Açık posta kutusu</string>
-    <string name="smartScopeHint">Açık posta kutusu, menüde seçili olandır (hesap merkezinde veya grupta tüm kutuları). Seçili posta kutuları olan klasör yalnızca bunlardan biri açıkken menüde görünür: iş ve kişisel posta kutusunun kendi akıllı klasörleri olur.</string>
+    <string name="smartScopeHint">Açık posta kutusu, menüde seçili olandır (“Tüm posta kutuları” görünümünde veya grupta tüm kutuları). Seçili posta kutuları olan klasör yalnızca bunlardan biri açıkken menüde görünür: iş ve kişisel posta kutusunun kendi akıllı klasörleri olur.</string>
     <string name="tasksShow">Görevleri göster</string>
     <string name="tasksShowDesc">Menüde ve alt çubukta. Kapalıyken görevler gizlenir ama silinmez ve posta kutularıyla eşitlenmeye devam eder</string>
     <string name="tasksHiddenHint">Görevler gizli — aç</string>
@@ -4651,4 +4651,20 @@
     <string name="sendingInMin">{n} dk içinde gönderilecek</string>
     <string name="calFreeUntil">{date} tarihine kadar etkinlik yok</string>
     <string name="hiddenFoldersN">Gizli klasörler: {n}</string>
+    <string name="checkMessageTitle">İletiyi kontrol edin</string>
+    <string name="noteDeleted">Not silindi</string>
+    <string name="peekAllActions">Tüm işlemler</string>
+    <string name="accSending">Gönderme</string>
+    <string name="sigInReplies">{a}, yanıtlarda: {b}</string>
+    <string name="oofOtherAccount">Otomatik yanıt {email} için açık. Burada açarsanız orada kapanır.</string>
+    <string name="oofReplaceTitle">Metniniz şablonla değiştirilsin mi?</string>
+    <string name="replaceAction">Değiştir</string>
+    <string name="sigTextEmpty">İmza metnini girin</string>
+    <string name="serverHostEmpty">Sunucu adresini girin</string>
+    <string name="serverPortBad">Bağlantı noktası 1–65535 arası bir sayıdır</string>
+    <string name="encryptionNone">Şifreleme yok</string>
+    <string name="smimeReplaceCert">Sertifikayı değiştir</string>
+    <string name="authWrongPassword">Kullanıcı adı veya parola yanlış</string>
+    <string name="pinFingerprintBad">Bu bir SHA-256 parmak izine benzemiyor</string>
+    <string name="domainInvalid">Bir alan adı girin, örn. example.com</string>
 </resources>

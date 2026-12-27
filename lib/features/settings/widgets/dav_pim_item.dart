@@ -88,6 +88,8 @@ class _DavPimItemState extends ConsumerState<DavPimItem> {
     final contacts = provider != null && DavPimService.hasContacts(provider, widget.account.email);
     final cal = TextEditingController(text: saved.cal ?? '');
     final card = TextEditingController(text: saved.card ?? '');
+    // Пароль скрыт точками; глаз справа показывает.
+    final hidden = {cal, card};
     final storage = ref.read(secureStorageProvider);
     final result = await showAppSheet<bool>(
       context: context,
@@ -102,9 +104,9 @@ class _DavPimItemState extends ConsumerState<DavPimItem> {
                 Icon(icon, color: muted),
                 const SizedBox(width: Space.l),
                 Expanded(
-                  child: TextField(
+                  child: StatefulBuilder(builder: (ctx, setField) => TextField(
                     controller: c,
-                    obscureText: true,
+                    obscureText: hidden.contains(c),
                     autocorrect: false,
                     enableSuggestions: false,
                     decoration: InputDecoration(
@@ -116,8 +118,13 @@ class _DavPimItemState extends ConsumerState<DavPimItem> {
                       focusedBorder: UnderlineInputBorder(
                           borderSide: BorderSide(color: theme.colorScheme.primary, width: 1.5)),
                       contentPadding: const EdgeInsets.symmetric(vertical: Space.s),
+                      suffixIcon: IconButton(
+                        tooltip: AppLocalizations.of(ctx).tr(hidden.contains(c) ? 'showPassword' : 'hidePassword'),
+                        icon: Icon(hidden.contains(c) ? AppIcons.visibility : AppIcons.visibility_off),
+                        onPressed: () => setField(() => hidden.contains(c) ? hidden.remove(c) : hidden.add(c)),
+                      ),
                     ),
-                  ),
+                  )),
                 ),
               ]),
             );

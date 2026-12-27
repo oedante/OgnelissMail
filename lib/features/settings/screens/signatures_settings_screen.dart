@@ -28,6 +28,9 @@ import '../../../data/models/account_model.dart';
 import '../widgets/mail_tag_chips.dart';
 import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../widgets/ui/empty_state.dart';
+import '../../../widgets/ui/settings_group.dart';
+import '../../../core/utils/text_safe.dart' show cutSafe;
 
 class SignaturesSettingsScreen extends ConsumerWidget {
   const SignaturesSettingsScreen({super.key, this.accountId});
@@ -53,18 +56,24 @@ class SignaturesSettingsScreen extends ConsumerWidget {
       return s?.name ?? l10n.tr('noSignature');
     }
 
+    // Звёздочка — у подписи, которая вставится в новое письмо.
+    final inUse = account == null
+        ? signatures.where((s) => s.isDefault).firstOrNull?.id
+        : SignatureChoicesNotifier.resolve(all, choices, account.id, reply: false)?.id;
+
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('signatures')),
-        bottom: account == null
-            ? null
-            : PreferredSize(
-                preferredSize: const Size.fromHeight(20),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Text(account.email, style: Theme.of(context).textTheme.bodySmall),
-                ),
-              ),
+        title: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(l10n.tr('signatures')),
+          if (account != null)
+            Text(account.email,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        ]),
       )),
       floatingActionButton: FloatingActionButton(
         tooltip: l10n.tr('add'),
@@ -72,14 +81,70 @@ class SignaturesSettingsScreen extends ConsumerWidget {
         child: const Icon(AppIcons.add),
       ),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 88),
         children: [
-          SwitchListTile(
-            title: Text(l10n.tr('autoSignature')),
-            subtitle: Text(l10n.tr('autoInsertSignatureDesc')),
+          SettingsGroup(children: [
+          SettingsSwitchItem(
+            icon: AppIcons.draw,
+            title: l10n.tr('autoSignature'),
+            subtitle: l10n.tr('autoInsertSignatureDesc'),
             value: settings.autoInsertSignature,
             onChanged: (v) => ref.read(settingsProvider.notifier).setAutoInsertSignature(v),
           ),
           if (account != null) ...[
+            ListTile(
+              enabled: settings.autoInsertSignature,
+              leading: const Icon(AppIcons.edit),
+              title: Text(l10n.tr('signatureForNew')),
+              subtitle: Text(choiceLabel(false)),
+              onTap: () => _pickChoice(context, ref, account.id, signatures, reply: false),
+            ),
+            ListTile(
+              enabled: settings.autoInsertSignature,
+              leading: const Icon(AppIcons.reply),
+              title: Text(l10n.tr('signatureForReplies')),
+              subtitle: Text(choiceLabel(true)),
+              onTap: () => _pickChoice(context, ref, account.id, signatures, reply: true),
+            ),
+          ],
+          ]),
+          SettingsSectionTitle(l10n.tr('signatures')),
+          if (signatures.isEmpty)
+            EmptyState(icon: AppIcons.draw, title: l10n.tr('noSignatures'))
+          else
+            SettingsGroup(children: [
+              ...signatures.map((sig) => ListTile(
+                leading: Icon(sig.id == inUse ? AppIcons.star : AppIcons.draw,
+                    color: sig.id == inUse ? AppColors.brandAmber : null),
+                title: Text(sig.name),
+                subtitle: Text(_sampleGreeting(l10n, sig.plainContent, account),
+                    maxLines: 2, overflow: TextOverflow.ellipsis),
+                onTap: () => _editSignature(context, ref, sig),
+                trailing: AppMenuButton<String>(
+                  onSelected: (action) {
+                    if (action == 'default') {
+                      ref.read(signaturesProvider.notifier).setDefault(sig.id);
+                      // Звёздочка — у той, что вставится: явный выбор ящика
+                      // («Подпись для новых писем») меняем на неё же.
+                      if (account != null) {
+                        ref.read(signatureChoicesProvider.notifier).set(account.id, reply: false, signatureId: sig.id);
+                      }
+                    } else if (action == 'delete') {
+                      final n = ref.read(signaturesProvider.notifier);
+                      unawaited(confirmDestructive(context, title: l10n.tr('deleteNamedQ').replaceAll('{name}', sig.name))
+                          .then((ok) => ok ? n.deleteSignature(sig.id) : null));
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    AppMenuEntry(value: 'default', icon: AppIcons.star, label: l10n.tr('makeDefault')),
+                    AppMenuEntry(value: 'delete', icon: AppIcons.delete, label: l10n.tr('delete'), destructive: true),
+                  ],
+                ),
+              )),
+            ]),
+          if (account != null) ...[
+            SettingsSectionTitle(l10n.tr('greetingSetting')),
+            SettingsGroup(children: [
             // Приветствие в начале письма — своё для ящика.
             ListTile(
               leading: const Icon(AppIcons.waving_hand),
@@ -129,51 +194,8 @@ class SignaturesSettingsScreen extends ConsumerWidget {
               trailing: const Icon(AppIcons.add),
               onTap: () => _editGreeting(context, ref, account, null),
             ),
-            ListTile(
-              enabled: settings.autoInsertSignature,
-              leading: const Icon(AppIcons.edit),
-              title: Text(l10n.tr('signatureForNew')),
-              subtitle: Text(choiceLabel(false)),
-              onTap: () => _pickChoice(context, ref, account.id, signatures, reply: false),
-            ),
-            ListTile(
-              enabled: settings.autoInsertSignature,
-              leading: const Icon(AppIcons.reply),
-              title: Text(l10n.tr('signatureForReplies')),
-              subtitle: Text(choiceLabel(true)),
-              onTap: () => _pickChoice(context, ref, account.id, signatures, reply: true),
-            ),
+            ]),
           ],
-          const Divider(),
-          if (signatures.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(Space.xl),
-              child: Center(child: Text(l10n.tr('noSignatures'))),
-            ),
-          ...signatures.map((sig) => ListTile(
-                leading: Icon(sig.isDefault ? AppIcons.star : AppIcons.draw,
-                    color: sig.isDefault ? AppColors.brandAmber : null),
-                title: Text(sig.name),
-                subtitle: Text(sig.plainContent,
-                    maxLines: 2, overflow: TextOverflow.ellipsis),
-                onTap: () => _editSignature(context, ref, sig),
-                trailing: AppMenuButton<String>(
-                  onSelected: (action) {
-                    if (action == 'default') {
-                      ref.read(signaturesProvider.notifier).setDefault(sig.id);
-                    } else if (action == 'delete') {
-                      final n = ref.read(signaturesProvider.notifier);
-                      unawaited(confirmDestructive(context, title: l10n.tr('deleteNamedQ').replaceAll('{name}', sig.name))
-                          .then((ok) => ok ? n.deleteSignature(sig.id) : null));
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    AppMenuEntry(value: 'default', icon: AppIcons.star, label: l10n.tr('makeDefault')),
-                    AppMenuEntry(value: 'delete', icon: AppIcons.delete, label: l10n.tr('delete'), destructive: true),
-                  ],
-                ),
-              )),
-          const SizedBox(height: 80),
         ],
       ),
     );
@@ -258,7 +280,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
         child: Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(ctx).viewInsets.bottom,
-          left: Space.l, right: Space.l, top: Space.l,
+          left: Space.l, right: Space.l,
         ),
         child: SingleChildScrollView(
           child: StatefulBuilder(
@@ -281,7 +303,6 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                     onChanged: (_) => setLocal(() {}),
                     decoration: InputDecoration(
                       hintText: l10n.tr('customGreetingHint'),
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: Space.s),
@@ -390,6 +411,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
     // подстановки подписи — в счёт идёт то, что после касания текста.
     final htmlTouched = ValueNotifier(false);
     var editorFocused = false;
+    final emptyText = ValueNotifier(false);
     final bodyStyle = ComposeStylesNotifier.styleFor(
             ref.read(composeStylesProvider), ref.read(accountOrActiveProvider(accountId))?.id)
         .css;
@@ -406,7 +428,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
         child: Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(ctx).viewInsets.bottom,
-          left: Space.l, right: Space.l, top: Space.l,
+          left: Space.l, right: Space.l,
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -427,7 +449,6 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                           decoration: InputDecoration(
                             labelText: l10n.tr('signatureText'),
                             alignLabelWithHint: true,
-                            border: const OutlineInputBorder(),
                           ),
                         )
                       : MailEditor(
@@ -452,9 +473,18 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                   decoration: InputDecoration(
                     labelText: l10n.tr('signatureText'),
                     alignLabelWithHint: true,
-                    border: const OutlineInputBorder(),
                   ),
                 ),
+              ValueListenableBuilder<bool>(
+                valueListenable: emptyText,
+                builder: (ctx, empty, _) => empty
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: Space.xs),
+                        child: Text(l10n.tr('sigTextEmpty'),
+                            style: Theme.of(ctx).textTheme.bodySmall?.copyWith(color: AppColors.errorText(ctx))),
+                      )
+                    : const SizedBox.shrink(),
+              ),
               const SizedBox(height: Space.m),
               // Поля {…} подписи (18.11.2026): вставляются в место курсора.
               Align(
@@ -481,6 +511,15 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                   onPressed: () async {
                     final account = ref.read(accountOrActiveProvider(accountId));
                     if (account == null) return;
+                    // Текст уже есть — импорт его заменит: спрашиваем.
+                    final has = useHtml && !editorFailed
+                        ? (lastHtml ?? '').replaceAll(RegExp(r'<[^>]*>|&nbsp;'), '').trim().isNotEmpty
+                        : plainController.text.trim().isNotEmpty;
+                    if (has &&
+                        !await confirmDestructive(ctx,
+                            title: l10n.tr('oofReplaceTitle'), action: l10n.tr('replaceAction'))) {
+                      return;
+                    }
                     quietNotice(l10n.tr('importingSignature'));
                     final imported =
                         await ref.read(signatureImportServiceProvider).importSignature(account);
@@ -517,7 +556,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                   Expanded(
                     child: FilledButton(
                       onPressed: () async {
-                        final name = nameController.text.trim();
+                        var name = nameController.text.trim();
                         String html;
                         String plain;
                         if (useHtml && !editorFailed) {
@@ -530,7 +569,17 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                           plain = plainController.text.trim();
                           html = '<div>${plain.replaceAll('\n', '<br>')}</div>';
                         }
-                        if (name.isEmpty || (html.trim().isEmpty && plain.isEmpty)) return;
+                        // Без названия — по первой строке текста; без текста
+                        // сохранять нечего: говорим об этом, а не молчим.
+                        final bare = plain.replaceAll('&nbsp;', ' ').trim();
+                        if (bare.isEmpty && !html.contains('<img')) {
+                          emptyText.value = true;
+                          return;
+                        }
+                        if (name.isEmpty) {
+                          final first = bare.split('\n').firstWhere((l) => l.trim().isNotEmpty, orElse: () => l10n.tr('signature')).trim();
+                          name = first.length > 40 ? '${cutSafe(first, 40)}…' : first;
+                        }
                         final notifier = ref.read(signaturesProvider.notifier);
                         if (existing == null) {
                           // Создана на экране аккаунта — подпись этого аккаунта.

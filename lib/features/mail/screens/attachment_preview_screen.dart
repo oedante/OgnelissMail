@@ -78,6 +78,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import '../../../services/security/smime_service.dart';
 import '../../../services/security/smime_mime.dart';
 import '../../../core/platform/app_share.dart';
+import '../../../widgets/ui/app_menu_button.dart';
 
 enum _Kind { image, pdf, text, pass, mail, zip, document, contact, calendar, other }
 
@@ -373,13 +374,13 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
                 onPressed: c.rotatePage,
               );
             }
-            return PopupMenuButton<bool>(
+            return AppMenuButton<bool>(
               icon: const Icon(AppIcons.rotate_90_degrees_cw),
               tooltip: l10n.tr('imageRotate'),
               onSelected: (all) => all ? c.rotateAll() : c.rotatePage(),
               itemBuilder: (_) => [
-                PopupMenuItem(value: false, child: Text(l10n.tr('pdfRotatePage'))),
-                PopupMenuItem(value: true, child: Text(l10n.tr('pdfRotateAll'))),
+                AppMenuEntry(value: false, icon: AppIcons.rotate_90_degrees_cw, label: l10n.tr('pdfRotatePage')),
+                AppMenuEntry(value: true, icon: AppIcons.description, label: l10n.tr('pdfRotateAll')),
               ],
             );
           },

@@ -91,6 +91,24 @@ class RejectedCertificate {
   bool get expired => DateTime.now().isAfter(validTo);
 }
 
+/// Отпечаток SHA-256 в виде правил (base64): из base64 или из записи hex —
+/// `AB:CD:…`, с пробелами или слитно. null — это не SHA-256. Пустое и
+/// `AB:CD` раньше сохранялись как есть, не совпадали никогда — и сервер
+/// становился недоступен (26.12.2026).
+String? normalizeFingerprint(String raw) {
+  final s = raw.trim().replaceFirst(RegExp(r'^sha-?256\s*[/:=]\s*', caseSensitive: false), '');
+  final hex = s.replaceAll(RegExp(r'[:\s-]'), '');
+  if (RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(hex)) {
+    return base64Encode([for (var i = 0; i < 64; i += 2) int.parse(hex.substring(i, i + 2), radix: 16)]);
+  }
+  try {
+    final bytes = base64Decode(base64.normalize(s));
+    return bytes.length == 32 ? base64Encode(bytes) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 class CertificatePinningService {
   static const _kMode = 'cert_pinning_mode';
   static const _kRules = 'cert_pinning_rules';

@@ -100,7 +100,28 @@ Interface Guidelines (HIG). Ссылки — в конце.
 - **Свои тема, шрифт и размер.** Apple советует не повторять системные
   настройки. У нас они — часть оформления, начальное значение — как в системе.
 
-## 4. Источники
+## 4. Общие элементы — один вид на всё приложение
+
+Правило владельца 26.12.2026. Сборка проверяет его сама
+(`test/unit/ui_consistency_test.dart`).
+
+| Что нужно | Чем делать | Чего не заводить |
+|---|---|---|
+| Шторка снизу | `showAppSheet` | `showModalBottomSheet` |
+| Меню у кнопки, у ссылки | `AppMenuButton`, `showAnchoredMenu` | `PopupMenuButton`, `showMenu` |
+| Выбор из списка | `showChoiceSheet`, `AppSelectField` | `DropdownButton` |
+| Дата, время, срок | `showWheelDatePicker` и другие `showWheel…` | `showDatePicker`, `showTimePicker` |
+| Поле ввода | `InputDecoration` без `border` | своя рамка |
+| Главная кнопка | `FilledButton` | `ElevatedButton` |
+| Пустой экран | `EmptyState` | текст по центру |
+| Сообщение | `showInlineError`, `showInlineNotice`, `quietNotice` | `SnackBar` |
+
+Одно действие — один значок: «В спам» — `report`, «Создать задачу» —
+`check_box`, «Создать встречу» — `event`, «На контроль» — `task_alt`,
+«Прочитать всё» — `done_all`, «В архив» — `archive`, удаление из списка —
+`delete`. Строка настройки, которая что-то делает сразу, — без «›».
+
+## 5. Источники
 
 Google: [область нажатия](https://support.google.com/accessibility/android/answer/7101858?hl=en),
 [плотность и сетка](https://m3.material.io/foundations/layout/grids-spacing/density),

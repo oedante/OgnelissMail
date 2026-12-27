@@ -10,8 +10,10 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_icons.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import 'dart:math' show max;
+import 'settings_keywords.dart';
+import '../../widgets/ui/empty_state.dart';
 
 class _Entry {
   final String key;
@@ -41,6 +43,9 @@ const _entries = <_Entry>[
   _Entry('addAccount', 'manageMailboxes', AppIcons.add, '/login?mode=add'),
   _Entry('accountGroups', 'manageMailboxes', AppIcons.folder_shared, '/settings/groups'),
   _Entry('syncPeriod', 'manageMailboxes', AppIcons.date_range, '/settings/accounts'),
+  _Entry('accSectionSync', 'manageMailboxes', AppIcons.inbox, '/settings/accounts'),
+  _Entry('accSending', 'manageMailboxes', AppIcons.send, '/settings/accounts'),
+  _Entry('folderSync', 'manageMailboxes', AppIcons.folder_copy, '/settings/folder-sync'),
   // ── Оформление ──
   _Entry('appearanceTitle', 'sectionGeneral', AppIcons.format_paint, '/settings/appearance'),
   _Entry('theme', 'appearanceTitle', AppIcons.palette, '/settings/appearance'),
@@ -64,13 +69,16 @@ const _entries = <_Entry>[
   _Entry('drawerSectionsTitle', 'textScreenTitle', AppIcons.menu, '/settings/general'),
   // Нижняя панель «островом» (13.12.2026).
   _Entry('barIsland', 'textScreenTitle', AppIcons.rounded_corner, '/settings/general', mobileOnly: true),
+  _Entry('barSettingsTitle', 'textScreenTitle', AppIcons.view_week, '/settings/general', mobileOnly: true),
   // ── Уведомления ──
   _Entry('notifications', 'sectionGeneral', AppIcons.notifications, '/settings/notifications'),
   _Entry('notifyNewMail', 'notifications', AppIcons.notifications, '/settings/notifications'),
   _Entry('sound', 'notifications', AppIcons.volume_up, '/settings/notifications'),
-  _Entry('vibration', 'notifications', AppIcons.vibration, '/settings/notifications'),
+  _Entry('vibration', 'notifications', AppIcons.vibration, '/settings/notifications', mobileOnly: true),
   _Entry('quietHours', 'notifications', AppIcons.bedtime, '/settings/notifications'),
   _Entry('focusMode', 'notifications', AppIcons.do_not_disturb_on, '/settings/notifications'),
+  _Entry('notifyMessengerStyle', 'notifications', AppIcons.chat, '/settings/notifications', androidOnly: true),
+  _Entry('notifyLinesTitle', 'notifications', AppIcons.notes, '/settings/notifications'),
   // 1.6.45: пробное уведомление.
   _Entry('ntfTestAction', 'notifications', AppIcons.notifications_active, '/settings/notifications'),
   // Беседы в уведомлениях (Android) — из «Расширенных», 05.12.2026.
@@ -84,6 +92,8 @@ const _entries = <_Entry>[
   _Entry('widgetBgTitle', 'widgetsSettingsTitle', AppIcons.palette, '/settings/widgets', androidOnly: true),
   // ── Специальные возможности ──
   _Entry('highContrast', 'accessibility', AppIcons.contrast, '/settings/accessibility'),
+  _Entry('accessibility', 'sectionGeneral', AppIcons.accessibility_new, '/settings/accessibility'),
+  _Entry('gestureNav', 'accessibility', AppIcons.gesture, '/settings/accessibility'),
   _Entry('colorBlind', 'accessibility', AppIcons.palette, '/settings/accessibility'),
   _Entry('dyslexiaFont', 'accessibility', AppIcons.font_download, '/settings/accessibility'),
   _Entry('reduceMotion', 'accessibility', AppIcons.animation, '/settings/accessibility'),
@@ -93,6 +103,8 @@ const _entries = <_Entry>[
   _Entry('startupFolder', 'mailListSettings', AppIcons.start, '/settings/mail'),
   _Entry('quickFilters', 'mailListSettings', AppIcons.filter_list, '/settings/mail'),
   _Entry('threading', 'mailListSettings', AppIcons.forum, '/settings/mail'),
+  _Entry('previewLinesList', 'mailListSettings', AppIcons.notes, '/settings/mail'),
+  _Entry('previewLinesPeek', 'mailListSettings', AppIcons.notes, '/settings/mail'),
   _Entry('feedFolderNames', 'mailListSettings', AppIcons.folder, '/settings/mail'),
   _Entry('orgIcons', 'mailListSettings', AppIcons.verified, '/settings/mail'),
   _Entry('readingPane', 'mailListSettings', AppIcons.vertical_split, '/settings/mail'),
@@ -139,6 +151,7 @@ const _entries = <_Entry>[
   // ── VIP и правила ──
   _Entry('vipRulesTitle', 'sectionMail', AppIcons.rule, '/vip-settings'),
   _Entry('vipManage', 'vipRulesTitle', AppIcons.star, '/vip-settings'),
+  _Entry('senderRulesSection', 'vipRulesTitle', AppIcons.block, '/vip-settings'),
   _Entry('rulesSection', 'vipRulesTitle', AppIcons.rule, '/vip-settings'),
   // Фильтры на сервере — выбор ящика в «Правилах» (1.7.3), у ящика — в его настройках.
   _Entry('sieveTitle', 'vipRulesTitle', AppIcons.filter_list, '/vip-settings'),
@@ -155,13 +168,15 @@ const _entries = <_Entry>[
   _Entry('myDay', 'sectionModules', AppIcons.myDay, '/settings/profile'),
   _Entry('controlFilter', 'sectionModules', AppIcons.task_alt, '/settings/profile'),
   _Entry('digestSetting', 'sectionModules', AppIcons.notifications_active, '/settings/profile'),
+  _Entry('fileHub', 'sectionModules', AppIcons.folder, '/settings/profile'),
+  _Entry('markSyncTitle', 'sectionModules', AppIcons.sync, '/settings/profile'),
   _Entry('defaultView', 'calendar', AppIcons.view_module, '/settings/calendar'),
   _Entry('phoneMirrorCalendar', 'calendar', AppIcons.calendar_today, '/settings/calendar', mobileOnly: true),
   _Entry('weekStartsOn', 'calendar', AppIcons.today, '/settings/calendar'),
   _Entry('weekNumbers', 'calendar', AppIcons.format_list_numbered, '/settings/calendar'),
   _Entry('defaultReminder', 'calendar', AppIcons.notifications, '/settings/calendar'),
   _Entry('eventFallbackReminder', 'calendar', AppIcons.notifications_active, '/settings/calendar'),
-  _Entry('eventAlarmClock', 'calendar', AppIcons.alarm, '/settings/calendar'),
+  _Entry('eventAlarmClock', 'calendar', AppIcons.alarm, '/settings/calendar', androidOnly: true),
   _Entry('deviceCalendar', 'calendar', AppIcons.upload, '/settings/calendar'),
   _Entry('meetingPrepTitle', 'calendar', AppIcons.groups, '/settings/calendar'),
   _Entry('expHubTitle', 'calendar', AppIcons.calendar_today, '/settings/calendar'),
@@ -180,9 +195,9 @@ const _entries = <_Entry>[
   _Entry('scheduleTitle', 'syncBgTitle', AppIcons.schedule, '/settings/delivery-schedule'),
   _Entry('checkScheduled', 'syncBgTitle', AppIcons.schedule, '/settings/delivery-schedule'),
   _Entry('syncConflicts', 'syncBgTitle', AppIcons.sync_problem, '/settings/conflicts'),
-  _Entry('permissions', 'syncBgTitle', AppIcons.admin_panel_settings, '/settings/permissions'),
-  _Entry('runInBackground', 'permissions', AppIcons.cloud_sync, '/settings/permissions'),
-  _Entry('bgNotifHide', 'permissions', AppIcons.notifications_off, '/settings/permissions'),
+  _Entry('permissions', 'syncBgTitle', AppIcons.admin_panel_settings, '/settings/permissions', mobileOnly: true),
+  _Entry('runInBackground', 'permissions', AppIcons.cloud_sync, '/settings/permissions', mobileOnly: true),
+  _Entry('bgNotifHide', 'permissions', AppIcons.notifications_off, '/settings/permissions', mobileOnly: true),
   // ── Безопасность ──
   _Entry('security', 'sectionApp', AppIcons.shield, '/settings/privacy'),
   _Entry('pinLock', 'security', AppIcons.pin, '/settings/privacy'),
@@ -190,6 +205,8 @@ const _entries = <_Entry>[
   _Entry('pinWidgetTitles', 'security', AppIcons.widgets, '/settings/privacy', mobileOnly: true),
   _Entry('mailProtection', 'security', AppIcons.phishing, '/settings/mail/safety'),
   _Entry('antiPhishing', 'mailProtection', AppIcons.phishing, '/settings/mail/safety'),
+  _Entry('spamLearn', 'mailProtection', AppIcons.report, '/settings/mail/safety'),
+  _Entry('spamServerMarks', 'mailProtection', AppIcons.report, '/settings/mail/safety'),
   _Entry('trackerBlocker', 'mailProtection', AppIcons.visibility_off, '/settings/mail/safety'),
   _Entry('blockExternalImages', 'mailProtection', AppIcons.image_not_supported, '/settings/trackers'),
   // ── Данные и место ──
@@ -201,6 +218,8 @@ const _entries = <_Entry>[
   _Entry('archiveAppSection', 'ognaArchive', AppIcons.settings_backup_restore, '/settings/archive'),
   _Entry('backupTitle', 'sectionStorageData', AppIcons.settings_backup_restore, '/settings/backup'),
   _Entry('storage', 'sectionStorageData', AppIcons.storage, '/settings/storage'),
+  _Entry('clearCache', 'storage', AppIcons.delete_sweep, '/settings/storage'),
+  _Entry('optimizeStorage', 'storage', AppIcons.compress, '/settings/storage'),
   // ── Справка ──
   _Entry('faqTitle', 'sectionHelp', AppIcons.help, '/settings/faq'),
   _Entry('about', 'sectionHelp', AppIcons.info, '/settings/about'),
@@ -215,6 +234,7 @@ const _entries = <_Entry>[
   _Entry('connectionSecurity', 'forExperts', AppIcons.verified_user, '/settings/security'),
   _Entry('dlpTitle', 'forExperts', AppIcons.shield, '/settings/dlp'),
   _Entry('logsTitle', 'forExperts', AppIcons.bug_report, '/settings/logs'),
+  _Entry('logDetailed', 'logsTitle', AppIcons.bug_report, '/settings/logs'),
   _Entry('resetApp', 'forExperts', AppIcons.delete_forever, '/settings/advanced'),
   // На пробе в «Экспериментальном» с 05.12.2026; с 06.12.2026 включены по
   // умолчанию и стоят в «Специальных возможностях → Движение».
@@ -251,27 +271,40 @@ class SettingsSearchDelegate extends SearchDelegate<void> {
   @override
   Widget buildSuggestions(BuildContext context) => _list(context);
 
+  static String _plain(String s) => s.toLowerCase().replaceAll('ё', 'е');
+
+  static List<String> _words(String q) =>
+      _plain(q).split(RegExp(r'[\s,.;:!?«»"()-]+')).where((w) => w.isNotEmpty).toList();
+
+  /// Каждое слово запроса — внутри названия настройки или её экрана либо
+  /// началом одного из слов [kSettingsKeywords].
+  bool _matches(_Entry e, List<String> words) {
+    final name = '${_plain(l10n.tr(e.key))} ${_plain(l10n.tr(e.screenKey))}';
+    final keys = _words('${kSettingsKeywords['${e.key}|${e.screenKey}'] ?? kSettingsKeywords[e.key] ?? ''} $name');
+    return words.every((w) => name.contains(w) || keys.any((k) => k.startsWith(w)));
+  }
+
   Widget _list(BuildContext context) {
-    final q = query.trim().toLowerCase();
+    final words = _words(query);
     final router = GoRouter.of(context);
     final android = defaultTargetPlatform == TargetPlatform.android;
     final mobile = android || defaultTargetPlatform == TargetPlatform.iOS;
-    final hits = [
+    final all = [
       for (final e in _entries)
-        if ((android || !e.androidOnly) && (mobile || !e.mobileOnly) && (!mobile || !e.desktopOnly) &&
-            (q.isEmpty ||
-                l10n.tr(e.key).toLowerCase().contains(q) ||
-                l10n.tr(e.screenKey).toLowerCase().contains(q)))
-          e,
+        if ((android || !e.androidOnly) && (mobile || !e.mobileOnly) && (!mobile || !e.desktopOnly)) e,
     ];
+    var hits = words.isEmpty ? all : [for (final e in all) if (_matches(e, words)) e];
+    // Ничего — ещё раз без окончаний: «картинка» вместо «картинки».
     if (hits.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(Space.xl),
-          child: Text(l10n.tr('noResults'), style: Theme.of(context).textTheme.bodyLarge),
-        ),
-      );
+      final stems = [for (final w in words) w.length > 4 ? w.substring(0, max(4, w.length - 2)) : w];
+      hits = [for (final e in all) if (_matches(e, stems)) e];
     }
+    // Сначала те, у кого слово в названии, потом найденные по смыслу.
+    if (words.isNotEmpty) {
+      bool named(_Entry e) => words.every(_plain(l10n.tr(e.key)).contains);
+      hits = [...hits.where(named), ...hits.where((e) => !named(e))];
+    }
+    if (hits.isEmpty) return EmptyState(icon: AppIcons.search_off, title: l10n.tr('noResults'));
     final scheme = Theme.of(context).colorScheme;
     return ListView.builder(
       itemCount: hits.length,

@@ -68,7 +68,17 @@ class CalendarSettingsScreen extends ConsumerWidget {
               icon: AppIcons.today,
               title: l10n.tr('weekStartsOn'),
               subtitle: s.weekStartDay == 1 ? l10n.tr('monday') : l10n.tr('sunday'),
-              onTap: () => n.setWeekStartDay(s.weekStartDay == 1 ? 7 : 1),
+              onTap: () => unawaited(showChoiceSheet<int>(
+                context,
+                title: l10n.tr('weekStartsOn'),
+                selected: s.weekStartDay == 1 ? 1 : 7,
+                entries: [
+                  AppMenuEntry(value: 1, label: l10n.tr('monday')),
+                  AppMenuEntry(value: 7, label: l10n.tr('sunday')),
+                ],
+              ).then((v) {
+                if (v != null) unawaited(n.setWeekStartDay(v));
+              })),
             ),
             SettingsSwitchItem(
               icon: AppIcons.format_list_numbered,
@@ -124,6 +134,7 @@ class CalendarSettingsScreen extends ConsumerWidget {
 
   String _reminderLabel(int min, AppLocalizations l10n) {
     if (min <= 0) return l10n.tr('none');
+    if (min == 1440) return l10n.tr('oneDayBefore');
     if (min < 60) return '$min ${l10n.tr('minShort')}';
     return '${min ~/ 60} ${l10n.tr('hourShort')}';
   }

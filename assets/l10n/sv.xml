@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo ger åtkomst till kalender och kontakter med ett applösenord: Yahoo-kontoinställningar → Säkerhet → Applösenord.</string>
     <string name="davAppPwHintYandex">Inget lösenord behövs när du är inloggad med Yandex ID. För en postlåda som har lagts till med lösenord skapar du applösenord för Kalender och Kontakter på id.yandex.ru → Säkerhet.</string>
     <string name="davAppPwSaved">Sparat. Kalendern uppdateras vid nästa synkronisering.</string>
-    <string name="allAccounts">Kontohubb</string>
+    <string name="allAccounts">Alla brevlådor</string>
     <string name="allDay">Heldag</string>
     <string name="appearance">Utseende</string>
     <string name="archive">Arkiv</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Begränsa meddelandestorlek</string>
     <string name="threadingDesc">Gruppera meddelanden med samma ämne i konversationer</string>
     <string name="noAccounts">Inga konton</string>
-    <string name="accountsHint">Huvudkontot används som standard för sändning. Du kan välja vilket konto som helst när du skriver ett meddelande (”skicka som”).</string>
+    <string name="accountsHint">Ett nytt meddelande skickas från den öppna brevlådan; i ”Alla brevlådor” och i en grupp från den primära. I själva meddelandet kan du välja vilken brevlåda som helst.</string>
     <string name="primaryChip">primärt</string>
     <string name="unreadShort">olästa</string>
     <string name="resyncStarted">Omsynkronisering har startat</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Betrodda domäner</string>
     <string name="trustedDomainsDesc">Företags-/självsignerade CA accepteras för de här domänerna</string>
     <string name="pinningRules">Certifikat via fingeravtryck</string>
-    <string name="pinningRulesDesc">För de här servrarna accepteras ett certifikat med det angivna SHA-256-fingeravtrycket även om systemet inte litar på det (självsignerat eller utfärdat av en intern CA).</string>
+    <string name="pinningRulesDesc">Appen ansluter till dessa servrar och deras underdomäner bara om certifikatets fingeravtryck stämmer. Annars blir det ingen anslutning.</string>
     <string name="pinNoRules">Inga ännu. Ett certifikat som du godkänner via fingeravtryck vid inloggning visas också här.</string>
     <string name="fingerprintsCount">fingeravtryck</string>
     <string name="deleteRule">Ta bort regel</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Tillgängliga kommandon:\n\n• ”Skriv [namn]” — nytt e-postmeddelande\n• ”Svara” — svara på det aktuella\n• ”Ta bort” — ta bort meddelandet\n• ”Hitta [text]” — sök\n• ”Läs” — läs upp meddelandet\n• ”Arkivera” — flytta till arkiv\n• ”Skapa möte” — ny händelse\n• ”Uppgifter” — uppgiftslista\n• ”Inställningar” — öppna inställningar</string>
     <string name="close">Stäng</string>
     <string name="gesturesTitle">Styrgester</string>
-    <string name="gesturesBody">I meddelandelistan:\n• Svep åt höger eller vänster — åtgärder från Inställningar → Mejllista → Svep. Du kan ange två åtgärder per sida.\n• Långt tryck — markera meddelanden.\n• Nyp ihop — endast olästa; nyp isär — rensa filtret.\n• Dra nedåt — kontrollera e-post.\n• Tillbaka från en mapp eller ett filter — till Inkorg.\n\nI en konversation:\n• Svep åt vänster eller höger — nästa eller föregående meddelande i konversationen.</string>
+    <string name="gesturesBody">I meddelandelistan:\n• Svep åt höger eller vänster — åtgärder från Inställningar → Mejllista → Svep. Du kan ange två åtgärder per sida.\n• Håll på ett meddelande — kort med knappar; cirkeln till vänster — markera.\n• Nyp ihop — endast olästa; nyp isär — rensa filtret.\n• Dra nedåt — kontrollera e-post.\n• Tillbaka från en mapp eller ett filter — till Inkorg.\n\nI en konversation:\n• Svep åt vänster eller höger — nästa eller föregående meddelande i konversationen.</string>
     <string name="newRule">Ny regel</string>
     <string name="noRules">Inga regler</string>
     <string name="noRulesHint">Skapa regler för att automatiskt\nbearbeta inkommande e-post</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">”{name}” är ett program eller skript. Sådana bilagor innehåller ofta skadlig kod, så appen kör dem inte. Om du väntade dig filen, spara den och sök igenom den med antivirusprogram eller kontakta administratören.</string>
     <string name="attWarnTitle">Öppna filen?</string>
     <string name="attWarnBody">”{name}” kan innehålla makron eller aktivt innehåll. Öppna den bara om du litar på avsändaren och väntade dig filen.</string>
-    <string name="archiveFolderNotFound">Ingen arkivmapp hittades. Välj en under Inställningar → postlåda → Avancerade inställningar → Arkivmapp.</string>
+    <string name="archiveFolderNotFound">Ingen arkivmapp hittades. Välj en under Inställningar → postlåda → Mottagning → Arkivmapp.</string>
     <string name="trashFolderNotFound">Mappen Borttagna objekt hittades inte</string>
     <string name="deleteForeverTitle">Ta bort permanent?</string>
     <string name="deleteForeverBody">Meddelandet finns redan i Borttagna objekt. Det tas bort från servern och kan inte återställas.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">Förbereder PDF…</string>
     <string name="pdfExportFailed">Det gick inte att skapa PDF-filen</string>
     <string name="account">Konto</string>
-    <string name="junkFolderNotFound">Ingen skräppostmapp hittades. Välj en under Inställningar → postlåda → Skräppostmapp.</string>
+    <string name="junkFolderNotFound">Ingen skräppostmapp hittades. Välj en under Inställningar → postlåda → Mottagning → Skräppostmapp.</string>
     <string name="movedToJunk">Flyttat till skräppost</string>
     <string name="movedToJunkLearned">Flyttat till skräppost. Kommande mejl från {sender} hamnar också där</string>
     <string name="spamLearn">Kom ihåg skräppostavsändare</string>
@@ -2282,7 +2282,7 @@
     <string name="oofStatusOn">Automatiska svar är på</string>
     <string name="oofStatusOff">Automatiska svar är av</string>
     <string name="oofStatusScheduled">Schemalagt: {from} — {to}</string>
-    <string name="oofLoadFailed">Servern svarade inte — inställningarna lästes inte in. Kontrollera anslutningen och öppna den här skärmen igen.</string>
+    <string name="oofLoadFailed">Servern svarade inte. Det är okänt om autosvar är på, så det kan inte ändras här ännu.</string>
     <string name="oofServerNote">Sparas på Exchange-servern: fungerar även när enheten är avstängd och visas i Outlook.</string>
     <string name="oofDeviceNote">Det här kontot har inga automatiska svar på servern via IMAP: enheten svarar, och bara medan appen tar emot e-post. Det är säkrare att slå på det i inställningarna på e-postens webbplats.</string>
     <string name="oofOpenWeb">Öppna e-postinställningar på webbplatsen</string>
@@ -2497,7 +2497,7 @@
     <string name="backupFromLogin">Återställ från en säkerhetskopia</string>
     <string name="helpWhat">Läs mer</string>
     <string name="notifySectionMail">Ny e-post</string>
-    <string name="notifyNewMailHint">En avisering visas när appen tar emot ett meddelande: direkt (läget Omedelbart) eller vid en schemalagd kontroll. Hur e-post kontrolleras ställs in per konto: Inställningar → konto → Kontrollera e-post.\n\nIngen avisering för: Skickat, Utkast och Skräppost, dina egna meddelanden, meddelanden som är äldre än två dagar och meddelanden som en regel har markerat som tysta.</string>
+    <string name="notifyNewMailHint">En avisering visas när appen tar emot ett meddelande: direkt (läget Omedelbart) eller vid en schemalagd kontroll. Hur e-post kontrolleras ställs in per konto: Inställningar → konto → Mottagning → Kontrollera e-post.\n\nIngen avisering för: Skickat, Utkast och Skräppost, dina egna meddelanden, meddelanden som är äldre än två dagar och meddelanden som en regel har markerat som tysta.</string>
     <string name="focusModeHint">Utanför de valda tiderna kommer inga e-postaviseringar. Runt varje tidpunkt (±15 minuter) kommer en sammanfattning: hur många meddelanden som kom medan det var tyst, och från vilka.\n\nMeddelanden från VIP-personer, med VIP-ord i ämnet och från en ”Avisera alltid”-regel aviseras direkt.\n\nSjälva e-posten kommer som vanligt – bara aviseringarna ändras. Under tysta timmar väntar sammanfattningen tills de är slut.</string>
     <string name="notifySectionImportant">Viktig e-post</string>
     <string name="sectionNotifyBg">Aviseringar och bakgrund</string>
@@ -2543,9 +2543,9 @@
     <string name="scheduleOffHours">Resten av tiden</string>
     <string name="scheduleAccounts">Konton enligt schema</string>
     <string name="scheduleNoAccounts">Inga ännu: välj Enligt schema under kontots Kontrollera e-post</string>
-    <string name="scheduleHelp">Omedelbar leverans (push) håller en anslutning till servern öppen och väcker enheten med några minuters mellanrum. På natten och i helger slösar det med batteriet.\n\nMed Enligt schema kommer e-post omedelbart under arbetstid och arbetsdagar, och resten av tiden kontrollerar appen var 15:e, 30:e eller 60:e minut.\n\nSchemat delas av alla konton som är inställda på Enligt schema (Inställningar → konto → Kontrollera e-post). Andra lägen — Omedelbart, Var 15:e minut osv. — fungerar som förut.</string>
+    <string name="scheduleHelp">Omedelbar leverans (push) håller en anslutning till servern öppen och väcker enheten med några minuters mellanrum. På natten och i helger slösar det med batteriet.\n\nMed Enligt schema kommer e-post omedelbart under arbetstid och arbetsdagar, och resten av tiden kontrollerar appen var 15:e, 30:e eller 60:e minut.\n\nSchemat delas av alla konton som är inställda på Enligt schema (Inställningar → konto → Mottagning → Kontrollera e-post). Andra lägen — Omedelbart, Var 15:e minut osv. — fungerar som förut.</string>
     <string name="expScheduleDesc">Omedelbart under arbetstid, annars med ett intervall</string>
-    <string name="expScheduleHint">Kontots läge ”Enligt schema” under Kontrollera e-post. Under arbetstid och arbetsdagar (som standard 7:00–19:00, mån–fre) kommer e-post omedelbart; annars kontrolleras den var 15:e, 30:e eller 60:e minut. Slås på per konto: Inställningar → konto → Kontrollera e-post.</string>
+    <string name="expScheduleHint">Kontots läge ”Enligt schema” under Kontrollera e-post. Under arbetstid och arbetsdagar (som standard 7:00–19:00, mån–fre) kommer e-post omedelbart; annars kontrolleras den var 15:e, 30:e eller 60:e minut. Slås på per konto: Inställningar → konto → Mottagning → Kontrollera e-post.</string>
     <string name="ruleAlwaysNoMove">”Avisera alltid” och ”Flytta till mapp” fungerar inte tillsammans: efter flyttningen kan aviseringen inte öppna meddelandet. Välj ett av dem.</string>
     <string name="focusDigestTitle">E-post under fokustid</string>
     <string name="bgHintStrip">Enheten kan stoppa appen i bakgrunden — aviseringar kommer sent</string>
@@ -2626,8 +2626,8 @@
     <string name="myDayDeferredCancelQ">Avbryta den schemalagda sändningen?</string>
     <string name="srvRulesTitle">Serverregler</string>
     <string name="srvRulesSection">Exchange-regler</string>
-    <string name="srvRulesIntro">Regler från Outlook och OWA: slå på eller av</string>
-    <string name="srvRulesMore">Exchange kör själv de här reglerna — även när enheten är avstängd. Skapa och redigera dem i Outlook eller OWA; här kan du slå på eller av dem.\n\nRegler som bara Outlook på en dator kör (till exempel att spela upp ett ljud eller starta ett program) visas inte av servern. Om sådana regler finns kan servern avvisa ändringar härifrån — ändra då regeln i Outlook.</string>
+    <string name="srvRulesIntro">Servern kör reglerna även när enheten är avstängd</string>
+    <string name="srvRulesMore">Exchange kör själv reglerna, även när enheten är avstängd. Här kan du skapa, slå på, stänga av och ta bort dem. Villkoren ändras i Outlook eller OWA.\n\nRegler som bara Outlook på en dator kör (till exempel att spela upp ett ljud eller starta ett program) visas inte av servern. Om sådana regler finns kan servern avvisa ändringar härifrån — ändra då regeln i Outlook.</string>
     <string name="srvRulesEmpty">Inga regler på servern</string>
     <string name="srvRulesOutlookBlob">Servern avvisade ändringen av regeln: postlådan har regler som bara Outlook på en dator kör. Om du vill behålla dem ändrar du regeln i Outlook eller OWA.</string>
     <string name="srvRulesBlobHint">Postlådan har Outlook-regler som bara gäller på datorn – servern kan avvisa ändringar härifrån.</string>
@@ -3247,7 +3247,7 @@
     <string name="faq_mail_3_q">Hur får jag tillbaka ett borttaget meddelande?</string>
     <string name="faq_mail_3_a">Direkt efter borttagning visas ett fält ”E-post borttagen · Ångra” med 7 sekunders nedräkning längst ned i listan, ovanför den nedre panelen – tryck på Ångra. Arkivera och Flytta till skräppost kan ångras på samma sätt. Senare kan du hitta meddelandet i Borttagna objekt och flytta tillbaka det; för Exchange-postlådor finns också Återställ borttagna objekt i Inställningar.</string>
     <string name="faq_mail_4_q">Vart flyttar Arkivera och Flytta till skräppost ett meddelande?</string>
-    <string name="faq_mail_4_a">Arkivera flyttar meddelandet från inkorgen till arkivmappen utan att ta bort något, som knappen Arkivera i Outlook. Flytta till skräppost lägger det i skräppostmappen: dess meddelanden visas inte i All e-post och ger dig inga aviseringar, och Inte skräppost flyttar tillbaka ett meddelande till inkorgen. Exchange markerar inte de här mapparna särskilt, så appen känner igen dem på namn på många språk (Archive, Arkiv, Junk Email, Skräppost…). Om den valde fel mapp eller ingen, välj en själv: Inställningar → postlåda → Avancerade inställningar → Arkivmapp och Skräppostmapp.</string>
+    <string name="faq_mail_4_a">Arkivera flyttar meddelandet från inkorgen till arkivmappen utan att ta bort något, som knappen Arkivera i Outlook. Flytta till skräppost lägger det i skräppostmappen: dess meddelanden visas inte i All e-post och ger dig inga aviseringar, och Inte skräppost flyttar tillbaka ett meddelande till inkorgen. Exchange markerar inte de här mapparna särskilt, så appen känner igen dem på namn på många språk (Archive, Arkiv, Junk Email, Skräppost…). Om den valde fel mapp eller ingen, välj en själv: Inställningar → postlåda → Mottagning → Arkivmapp och Skräppostmapp.</string>
     <string name="faq_mail_5_q">Vad gör ett långt tryck på ett meddelande?</string>
     <string name="faq_mail_5_a">Det öppnar meddelandekortet med knappar: svara, vidarebefordra, läst, bevaka. Mer visar alla åtgärder i grupper. Du kan hålla fingret nere, dra det till en knapp och släppa. Ett långt tryck på avsändarens bild markerar flera meddelanden.</string>
     <string name="faq_mail_6_q">Hur fäster jag ett meddelande högst upp?</string>
@@ -3313,7 +3313,7 @@
     <string name="faq_notify_1_q">Varför kommer aviseringar sent på iPhone?</string>
     <string name="faq_notify_1_a">Medan appen är öppen kommer e-post direkt. När den ligger i bakgrunden bestämmer iOS själv när den ska väckas: oftare om du använder appen varje dag, mer sällan i Lågeffektläge eller när batteriet är lågt. För att den ska väckas oftare skickar utvecklarens server en tom ”kolla din e-post”-signal via Apple var 15:e minut (om inte alla postlådor är inställda på Endast manuellt), och appen kontrollerar dina postlådor själv, från den här enheten. Bara aviseringstoken skickas till servern. Stäng inte appen genom att svepa bort den i appväljaren: Efter det väcker iOS den varken av sig själv eller med en signal förrän du öppnar appen igen. Kontrollera att Bakgrundsuppdatering är på för Ogneliss Mail i iOS-inställningarna.</string>
     <string name="faq_notify_2_q">Hur stänger jag av aviseringar för en mapp?</string>
-    <string name="faq_notify_2_a">Inställningar → konto → Mappsynkronisering: Klockan bredvid mappens reglage slår på eller av aviseringar om nya meddelanden i den (med undermappar), och mappen synkroniseras fortfarande. Menyn ⋮ har Aviseringar: alla mappar och Aviseringar: inga mappar. Det kommer aldrig aviseringar för Skickat, Utkast, Borttagna objekt eller Skräppost.</string>
+    <string name="faq_notify_2_a">Inställningar → konto → Mottagning → Mappsynkronisering: Klockan bredvid mappens reglage slår på eller av aviseringar om nya meddelanden i den (med undermappar), och mappen synkroniseras fortfarande. Menyn ⋮ har Aviseringar: alla mappar och Aviseringar: inga mappar. Det kommer aldrig aviseringar för Skickat, Utkast, Borttagna objekt eller Skräppost.</string>
     <string name="faq_notify_3_q">Varför kommer aviseringar sent på Android?</string>
     <string name="faq_notify_3_a">När du har lagt till en postlåda kontrollerar appen själv vad den här telefonen behöver för aviseringar om nya meddelanden och visar det som ett enda steg: aviseringar, obegränsad batterianvändning, exakta påminnelser och autostartskärmen i din tillverkares system (Xiaomi, Huawei, Samsung, nubia och andra). Knappen Tillåt alla öppnar de systemskärmar som behövs, en i taget. Utan Googles tjänster kommer signaler om nya meddelanden via en UnifiedPush-app (till exempel ntfy); utan en sådan kontrolleras e-posten enligt schema. Samma lista: Inställningar → Synkronisering och bakgrund → Behörigheter.</string>
     <string name="faq_notify_4_q">Hur kontrollerar jag att aviseringarna fungerar?</string>
@@ -3466,7 +3466,7 @@
     <string name="archiveWhatSection">Vad som ska arkiveras</string>
     <string name="archiveKindMail">E-post</string>
     <string name="archiveKindMailDesc">Med bilagor och mappar, som i postlådan</string>
-    <string name="archivePeriodHint">Arkivet tar de meddelanden som finns på den här enheten, inom postlådans synkroniseringsperiod (postlådans inställningar → Period). Om du vill arkivera äldre e-post väljer du All e-post där. Utkast, Utkorg, Papperskorg och Skräppost arkiveras inte.</string>
+    <string name="archivePeriodHint">Arkivet tar de meddelanden som finns på den här enheten, inom postlådans synkroniseringsperiod (postlådans inställningar → Mottagning → Period). Om du vill arkivera äldre e-post väljer du All e-post där. Utkast, Utkorg, Papperskorg och Skräppost arkiveras inte.</string>
     <string name="archiveIncludeFlagged">Flaggade och bevakade</string>
     <string name="archiveIncludeFlaggedDesc">Arkivera även meddelanden som fortfarande pågår</string>
     <string name="archiveDeleteFromServer">Ta bort meddelanden från servern</string>
@@ -3544,10 +3544,10 @@
     <string name="sigNameShort">Kort</string>
     <string name="sigNameFormal">Formell</string>
     <string name="faq_drafts_9_q">Hur ändrar jag hälsningen och signaturen i ett meddelande?</string>
-    <string name="faq_drafts_9_a">Appen inleder ett meddelande med en hälsning: ”Hej Namn,” eller ”Hej alla,” vid flera mottagare. Om du redan har skrivit i konversationen får svaret en kort form: ”Namn,” eller ”Alla,”. ”Hej alla,” används bara när alla mottagare finns i din organisation; om några adresser tillhör andra organisationer eller publika e-posttjänster (Gmail, Yahoo…) blir det bara ”Hej,”. Ovanför meddelandetexten finns en knapp Hälsning med alla varianter: full, kort, utan namn och ingen hälsning. Hälsningen skrivs på appens språk, eller på ryska om mottagarens namn är skrivet med kyrilliska tecken. För varje postlåda kan du stänga av hälsningen eller låta den vara utan namn: Inställningar → postlåda → Signaturer → Hälsning i meddelanden. Signaturen infogas automatiskt; välj en annan med pennknappen längst ned i meddelandet och hantera signaturer under Signaturer.</string>
+    <string name="faq_drafts_9_a">Appen inleder ett meddelande med en hälsning: ”Hej Namn,” eller ”Hej alla,” vid flera mottagare. Om du redan har skrivit i konversationen får svaret en kort form: ”Namn,” eller ”Alla,”. ”Hej alla,” används bara när alla mottagare finns i din organisation; om några adresser tillhör andra organisationer eller publika e-posttjänster (Gmail, Yahoo…) blir det bara ”Hej,”. Ovanför meddelandetexten finns en knapp Hälsning med alla varianter: full, kort, utan namn och ingen hälsning. Hälsningen skrivs på appens språk, eller på ryska om mottagarens namn är skrivet med kyrilliska tecken. För varje postlåda kan du stänga av hälsningen eller låta den vara utan namn: Inställningar → postlåda → Skicka → Signaturer → Hälsning i meddelanden. Signaturen infogas automatiskt; välj en annan med pennknappen längst ned i meddelandet och hantera signaturer under Signaturer.</string>
     <string name="accSectionLook">Utseende</string>
     <string name="accSectionData">Data</string>
-    <string name="accAdvancedDesc">Server, inloggning, mapparna Arkiv och Skräppost, synkronisering med enheten, S/MIME</string>
+    <string name="accAdvancedDesc">Server, inloggning, säkerhet</string>
     <string name="accAdvancedDescExchange">Server, inloggning, delad postlåda, mapparna Arkiv och Skräppost, organisationens policy, S/MIME</string>
     <string name="advancedSettingsDesc">Synkronisering och bakgrundsarbete, certifikat, dataskydd, appavsnitt, logg, återställning</string>
     <string name="sectionData">Data</string>
@@ -3847,7 +3847,7 @@
     <string name="notifyLinesHint">Hur många rader av meddelandet en expanderad avisering visar. 8 och 12 rader kräver texten på enheten; annars visas början.</string>
     <string name="tileIconOnly">Endast ikon</string>
     <string name="tileIconText">Ikon och text</string>
-    <string name="favoritesTilesHint">Favoriter visas som paneler. Knappen före reglaget gör en panel bred (ikon och text) eller liten (endast ikon).</string>
+    <string name="favoritesTilesHint">Favoriter visas som paneler. Knappen före reglaget gör en panel bred (ikon och text) eller liten (endast ikon). Appens avsnitt är alltid ikoner i en rad under panelerna.</string>
     <string name="experimentalTitle">Experimentella funktioner</string>
     <string name="experimentalDesc">Funktioner på prov, avstängda som standard</string>
     <string name="experimentalIntro">Nya funktioner som vi provar. De är avstängda som standard och kan ändras, flyttas till de vanliga inställningarna eller tas bort.</string>
@@ -4394,7 +4394,7 @@
     <string name="customGreetingHint">Till exempel: Hej {to_first_name}!</string>
     <string name="customGreetingSample">I mejlet</string>
     <string name="faq_drafts_11_q">Hur skapar jag en egen hälsning?</string>
-    <string name="faq_drafts_11_a">Inställningar → brevlåda → Signaturer → ”Lägg till egen hälsning”. Skriv texten och infoga fält med knapparna: {to_address} — namnet som i standardhälsningen; {to_first_name} och {to_last_name}; {part_of_day} — ”God morgon”, ”God dag” eller ”God kväll” efter sändningstiden; ditt namn, din befattning och ditt telefonnummer. Ett fält utan värde försvinner tillsammans med det överflödiga kommatecknet. En ny hälsning blir direkt brevlådans hälsning, och i ett meddelande finns alla dina hälsningar under knappen ”Hälsning” ovanför texten. Samma fält finns i signaturredigeraren.</string>
+    <string name="faq_drafts_11_a">Inställningar → brevlåda → Skicka → Signaturer → ”Lägg till egen hälsning”. Skriv texten och infoga fält med knapparna: {to_address} — namnet som i standardhälsningen; {to_first_name} och {to_last_name}; {part_of_day} — ”God morgon”, ”God dag” eller ”God kväll” efter sändningstiden; ditt namn, din befattning och ditt telefonnummer. Ett fält utan värde försvinner tillsammans med det överflödiga kommatecknet. En ny hälsning blir direkt brevlådans hälsning, och i ett meddelande finns alla dina hälsningar under knappen ”Hälsning” ovanför texten. Samma fält finns i signaturredigeraren.</string>
     <string name="gmailAppPwTitle">Gmail – applösenord</string>
     <string name="gmailAppPwHint">Gmail ansluts med ett applösenord – ett separat lösenord för e-postappar som du kan återkalla när som helst; du anger inte ditt Google-lösenord. Aktivera tvåstegsverifiering i ditt Google-konto, skapa ett lösenord på sidan ”Applösenord” (till exempel med namnet Ogneliss) och ange det här.</string>
     <string name="gmailConnectGoogleServices">Google Kalender och Kontakter</string>
@@ -4522,7 +4522,7 @@
     <string name="favoritesGroupApps">Avsnitt</string>
     <string name="favoritesSmartHint">Olästa, flaggade, uppföljning, senare, VIP och med bilagor är nu smarta mappar: slå på dem du behöver</string>
     <string name="smartScopeView">Öppen brevlåda</string>
-    <string name="smartScopeHint">Öppen brevlåda är den som valts i menyn (i kontohubben eller en grupp – alla deras brevlådor). En mapp med valda brevlådor syns i menyn bara när någon av dem är öppen: jobb- och privatbrevlådan får egna smarta mappar.</string>
+    <string name="smartScopeHint">Öppen brevlåda är den som valts i menyn (i ”Alla brevlådor” eller en grupp – alla deras brevlådor). En mapp med valda brevlådor syns i menyn bara när någon av dem är öppen: jobb- och privatbrevlådan får egna smarta mappar.</string>
     <string name="tasksShow">Visa uppgifter</string>
     <string name="tasksShowDesc">I menyn och bottenfältet. Av: uppgifter döljs men raderas inte och synkroniseras fortfarande med brevlådorna</string>
     <string name="tasksHiddenHint">Uppgifter dolda — slå på</string>
@@ -4657,4 +4657,20 @@
     <string name="sendingInMin">Skickas om {n} min</string>
     <string name="calFreeUntil">Inga händelser till {date}</string>
     <string name="hiddenFoldersN">Dolda mappar: {n}</string>
+    <string name="checkMessageTitle">Kontrollera meddelandet</string>
+    <string name="noteDeleted">Anteckning borttagen</string>
+    <string name="peekAllActions">Alla åtgärder</string>
+    <string name="accSending">Skicka</string>
+    <string name="sigInReplies">{a}, i svar: {b}</string>
+    <string name="oofOtherAccount">Autosvar är på för {email}. Slår du på det här stängs det av där.</string>
+    <string name="oofReplaceTitle">Ersätta din text med mallen?</string>
+    <string name="replaceAction">Ersätt</string>
+    <string name="sigTextEmpty">Ange signaturtexten</string>
+    <string name="serverHostEmpty">Ange serveradressen</string>
+    <string name="serverPortBad">Porten är ett tal från 1 till 65535</string>
+    <string name="encryptionNone">Ingen kryptering</string>
+    <string name="smimeReplaceCert">Byt certifikat</string>
+    <string name="authWrongPassword">Fel användarnamn eller lösenord</string>
+    <string name="pinFingerprintBad">Det ser inte ut som ett SHA-256-fingeravtryck</string>
+    <string name="domainInvalid">Ange en domän, t.ex. example.com</string>
 </resources>

@@ -30,6 +30,7 @@ import '../../features/mail/screens/outbox_screen.dart' show outboxSendTypes;
 import '../../l10n/app_localizations.dart';
 import '../../services/mail/offline_send_service.dart';
 import '../../services/sync/sync_service.dart';
+import '../../widgets/ui/empty_state.dart';
 
 const _sendTypes = outboxSendTypes;
 
@@ -212,7 +213,7 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
               if (snap.connectionState == ConnectionState.done && ops.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(Space.xl),
-                  child: Center(child: Text(l10n.tr('queueEmpty'))),
+                  child: EmptyState(icon: AppIcons.done_all, title: l10n.tr('queueEmpty')),
                 ),
               for (final op in sends) _sendTile(l10n, theme, fmt, accounts, op),
               for (final e in byAccount.entries)

@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo antaa pääsyn kalenteriin ja yhteystietoihin sovelluskohtaisella salasanalla: Yahoo-tilin asetukset → Tietoturva → Sovelluskohtainen salasana.</string>
     <string name="davAppPwHintYandex">Salasanaa ei tarvita, kun olet kirjautunut Yandex ID:llä. Salasanalla lisätylle postilaatikolle luo sovelluskohtaiset salasanat Kalenterille ja Yhteystiedoille osoitteessa id.yandex.ru → Tietoturva.</string>
     <string name="davAppPwSaved">Tallennettu. Kalenteri päivittyy seuraavan synkronoinnin yhteydessä.</string>
-    <string name="allAccounts">Tilikeskus</string>
+    <string name="allAccounts">Kaikki postilaatikot</string>
     <string name="allDay">Koko päivä</string>
     <string name="appearance">Ulkoasu</string>
     <string name="archive">Arkisto</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Rajoita viestin kokoa</string>
     <string name="threadingDesc">Ryhmittele samaa aihetta koskevat viestit keskusteluiksi</string>
     <string name="noAccounts">Ei tilejä</string>
-    <string name="accountsHint">Ensisijaista tiliä käytetään oletuksena lähettämiseen. Viestiä kirjoittaessasi voit valita minkä tahansa tilin (”lähetä nimellä”).</string>
+    <string name="accountsHint">Uusi viesti lähtee avoimesta postilaatikosta, ”Kaikki postilaatikot” -näkymässä ja ryhmässä ensisijaisesta. Viestissä voit valita minkä tahansa postilaatikon.</string>
     <string name="primaryChip">ensisijainen</string>
     <string name="unreadShort">lukematonta</string>
     <string name="resyncStarted">Uudelleensynkronointi käynnistyi</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Luotetut verkkotunnukset</string>
     <string name="trustedDomainsDesc">Näille verkkotunnuksille hyväksytään yritysten/itse allekirjoitetut CA:t</string>
     <string name="pinningRules">Varmenteet sormenjäljen mukaan</string>
-    <string name="pinningRulesDesc">Näille palvelimille hyväksytään varmenne, jolla on annettu SHA-256-sormenjälki, vaikka järjestelmä ei luota siihen (itse allekirjoitettu tai sisäisen CA:n myöntämä).</string>
+    <string name="pinningRulesDesc">Sovellus yhdistää näihin palvelimiin ja niiden alidomaineihin vain, jos varmenteen sormenjälki täsmää. Muuten yhteyttä ei synny.</string>
     <string name="pinNoRules">Ei vielä yhtään. Myös kirjautumisen yhteydessä sormenjäljen perusteella hyväksymäsi varmenne näkyy täällä.</string>
     <string name="fingerprintsCount">sormenjälkeä</string>
     <string name="deleteRule">Poista sääntö</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Käytettävissä olevat komennot:\n\n• ”Kirjoita [nimi]” — uusi viesti\n• ”Vastaa” — vastaa nykyiseen\n• ”Poista” — poista viesti\n• ”Etsi [teksti]” — haku\n• ”Lue” — lue viesti ääneen\n• ”Arkistoi” — siirrä arkistoon\n• ”Luo kokous” — uusi tapahtuma\n• ”Tehtävät” — tehtäväluettelo\n• ”Asetukset” — avaa asetukset</string>
     <string name="close">Sulje</string>
     <string name="gesturesTitle">Ohjauseleet</string>
-    <string name="gesturesBody">Viestiluettelossa:\n• Pyyhkäise oikealle tai vasemmalle — toiminnot kohdasta Asetukset → Viestiluettelo → Pyyhkäisyt. Kummallekin puolelle voi asettaa kaksi toimintoa.\n• Pitkä painallus — valitse viestejä.\n• Purista yhteen — vain lukemattomat; levitä — tyhjennä suodatin.\n• Vedä alas — tarkista sähköposti.\n• Takaisin kansiosta tai suodattimesta — Saapuneisiin.\n\nKeskustelussa:\n• Pyyhkäise vasemmalle tai oikealle — keskustelun seuraava tai edellinen viesti.</string>
+    <string name="gesturesBody">Viestiluettelossa:\n• Pyyhkäise oikealle tai vasemmalle — toiminnot kohdasta Asetukset → Viestiluettelo → Pyyhkäisyt. Kummallekin puolelle voi asettaa kaksi toimintoa.\n• Paina viestiä pitkään — kortti painikkeineen; ympyrä vasemmalla — valitse.\n• Purista yhteen — vain lukemattomat; levitä — tyhjennä suodatin.\n• Vedä alas — tarkista sähköposti.\n• Takaisin kansiosta tai suodattimesta — Saapuneisiin.\n\nKeskustelussa:\n• Pyyhkäise vasemmalle tai oikealle — keskustelun seuraava tai edellinen viesti.</string>
     <string name="newRule">Uusi sääntö</string>
     <string name="noRules">Ei sääntöjä</string>
     <string name="noRulesHint">Luo säännöt saapuvien viestien\nautomaattiseen käsittelyyn</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">”{name}” on ohjelma tai komentosarja. Tällaiset liitteet sisältävät usein haittaohjelmia, joten sovellus ei suorita niitä. Jos odotit tätä tiedostoa, tallenna se ja tarkista se virustorjuntaohjelmalla tai ota yhteyttä järjestelmänvalvojaan.</string>
     <string name="attWarnTitle">Avataanko tiedosto?</string>
     <string name="attWarnBody">”{name}” voi sisältää makroja tai aktiivista sisältöä. Avaa se vain, jos luotat lähettäjään ja odotit tätä tiedostoa.</string>
-    <string name="archiveFolderNotFound">Arkistokansiota ei löytynyt. Valitse se kohdassa Asetukset → postilaatikko → Lisäasetukset → Arkistokansio.</string>
+    <string name="archiveFolderNotFound">Arkistokansiota ei löytynyt. Valitse se kohdassa Asetukset → postilaatikko → Vastaanotto → Arkistokansio.</string>
     <string name="trashFolderNotFound">Poistetut-kansiota ei löytynyt</string>
     <string name="deleteForeverTitle">Poistetaanko pysyvästi?</string>
     <string name="deleteForeverBody">Viesti on jo Poistetut-kansiossa. Se poistetaan palvelimelta, eikä sitä voi palauttaa.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">Valmistellaan PDF-tiedostoa…</string>
     <string name="pdfExportFailed">PDF-tiedoston luonti epäonnistui</string>
     <string name="account">Tili</string>
-    <string name="junkFolderNotFound">Roskapostikansiota ei löytynyt. Valitse se kohdassa Asetukset → postilaatikko → Roskapostikansio.</string>
+    <string name="junkFolderNotFound">Roskapostikansiota ei löytynyt. Valitse se kohdassa Asetukset → postilaatikko → Vastaanotto → Roskapostikansio.</string>
     <string name="movedToJunk">Siirretty roskapostiin</string>
     <string name="movedToJunkLearned">Siirretty roskapostiin. Myös seuraavat viestit lähettäjältä {sender} menevät sinne</string>
     <string name="spamLearn">Muista roskapostin lähettäjät</string>
@@ -2282,7 +2282,7 @@
     <string name="oofStatusOn">Automaattiset vastaukset ovat käytössä</string>
     <string name="oofStatusOff">Automaattiset vastaukset ovat pois käytöstä</string>
     <string name="oofStatusScheduled">Ajoitettu: {from} — {to}</string>
-    <string name="oofLoadFailed">Palvelin ei vastannut — asetuksia ei ladattu. Tarkista yhteys ja avaa tämä näyttö uudelleen.</string>
+    <string name="oofLoadFailed">Palvelin ei vastannut. Ei tiedetä, onko automaattinen vastaus käytössä, joten sitä ei voi vielä muuttaa täällä.</string>
     <string name="oofServerNote">Tallennettu Exchange-palvelimelle: toimii, vaikka laite olisi sammutettu, ja näkyy Outlookissa.</string>
     <string name="oofDeviceNote">Tällä tilillä ei ole palvelimen automaattista vastausta IMAP-yhteydellä: laite vastaa, ja vain silloin, kun sovellus vastaanottaa viestejä. Luotettavampaa on ottaa se käyttöön sähköpostin verkkosivuston asetuksista.</string>
     <string name="oofOpenWeb">Avaa sähköpostiasetukset verkkosivustolla</string>
@@ -2497,7 +2497,7 @@
     <string name="backupFromLogin">Palauta varmuuskopiosta</string>
     <string name="helpWhat">Lisätietoja</string>
     <string name="notifySectionMail">Uusi sähköposti</string>
-    <string name="notifyNewMailHint">Ilmoitus tulee, kun sovellus vastaanottaa viestin: heti (Välitön-tila) tai ajoitetussa tarkistuksessa. Sähköpostin tarkistustapa määritetään tilikohtaisesti: Asetukset → tili → Tarkista sähköposti.\n\nEi ilmoitusta kohteista: Lähetetyt, Luonnokset ja Roskaposti, omat viestit, yli kaksi päivää vanhat viestit sekä viestit, jotka sääntö on merkinnyt hiljaisiksi.</string>
+    <string name="notifyNewMailHint">Ilmoitus tulee, kun sovellus vastaanottaa viestin: heti (Välitön-tila) tai ajoitetussa tarkistuksessa. Sähköpostin tarkistustapa määritetään tilikohtaisesti: Asetukset → tili → Vastaanotto → Tarkista sähköposti.\n\nEi ilmoitusta kohteista: Lähetetyt, Luonnokset ja Roskaposti, omat viestit, yli kaksi päivää vanhat viestit sekä viestit, jotka sääntö on merkinnyt hiljaisiksi.</string>
     <string name="focusModeHint">Valittujen aikojen ulkopuolella sähköposti-ilmoituksia ei tule. Kunkin ajankohdan ympärillä (±15 minuuttia) tulee yksi yhteenveto: kuinka monta viestiä saapui hiljaisen jakson aikana ja keneltä.\n\nVIP-henkilöiden viesteistä, viesteistä, joiden aiheessa on VIP-sana, ja ”Ilmoita aina” -säännön viesteistä ilmoitetaan heti.\n\nSähköposti itse saapuu kuten tavallisesti – vain ilmoitukset muuttuvat. Hiljaisten tuntien aikana yhteenveto odottaa niiden päättymistä.</string>
     <string name="notifySectionImportant">Tärkeät viestit</string>
     <string name="sectionNotifyBg">Ilmoitukset ja tausta</string>
@@ -2543,9 +2543,9 @@
     <string name="scheduleOffHours">Muu aika</string>
     <string name="scheduleAccounts">Aikataulun mukaiset tilit</string>
     <string name="scheduleNoAccounts">Ei vielä yhtään: valitse tilin kohdassa Tarkista sähköposti vaihtoehto Aikataulun mukaan</string>
-    <string name="scheduleHelp">Välitön toimitus (push) pitää yhteyden palvelimeen auki ja herättää laitteen muutaman minuutin välein. Öisin ja viikonloppuisin se kuluttaa akkua turhaan.\n\nAikataulun mukaan -tilassa viestit saapuvat välittömästi työaikana ja työpäivinä, ja muuna aikana sovellus tarkistaa 15, 30 tai 60 minuutin välein.\n\nAikataulu on yhteinen kaikille tileille, joiden asetus on Aikataulun mukaan (Asetukset → tili → Tarkista sähköposti). Muut tilat — Välittömästi, 15 minuutin välein jne. — toimivat kuten ennenkin.</string>
+    <string name="scheduleHelp">Välitön toimitus (push) pitää yhteyden palvelimeen auki ja herättää laitteen muutaman minuutin välein. Öisin ja viikonloppuisin se kuluttaa akkua turhaan.\n\nAikataulun mukaan -tilassa viestit saapuvat välittömästi työaikana ja työpäivinä, ja muuna aikana sovellus tarkistaa 15, 30 tai 60 minuutin välein.\n\nAikataulu on yhteinen kaikille tileille, joiden asetus on Aikataulun mukaan (Asetukset → tili → Vastaanotto → Tarkista sähköposti). Muut tilat — Välittömästi, 15 minuutin välein jne. — toimivat kuten ennenkin.</string>
     <string name="expScheduleDesc">Välittömästi työaikana, muuten tietyin väliajoin</string>
-    <string name="expScheduleHint">Tilin Tarkista sähköposti -tila ”Aikataulun mukaan”. Työaikana ja työpäivinä (oletuksena 7.00–19.00, ma–pe) viestit saapuvat välittömästi; muuten ne tarkistetaan 15, 30 tai 60 minuutin välein. Otetaan käyttöön tilikohtaisesti: Asetukset → tili → Tarkista sähköposti.</string>
+    <string name="expScheduleHint">Tilin Tarkista sähköposti -tila ”Aikataulun mukaan”. Työaikana ja työpäivinä (oletuksena 7.00–19.00, ma–pe) viestit saapuvat välittömästi; muuten ne tarkistetaan 15, 30 tai 60 minuutin välein. Otetaan käyttöön tilikohtaisesti: Asetukset → tili → Vastaanotto → Tarkista sähköposti.</string>
     <string name="ruleAlwaysNoMove">”Ilmoita aina” ja ”Siirrä kansioon” eivät toimi yhdessä: siirron jälkeen ilmoitus ei voi avata viestiä. Valitse toinen.</string>
     <string name="focusDigestTitle">Viestit keskittymisajan aikana</string>
     <string name="bgHintStrip">Laite voi pysäyttää sovelluksen taustalla — ilmoitukset tulevat myöhässä</string>
@@ -2626,8 +2626,8 @@
     <string name="myDayDeferredCancelQ">Perutaanko ajoitettu lähetys?</string>
     <string name="srvRulesTitle">Palvelinsäännöt</string>
     <string name="srvRulesSection">Exchange-säännöt</string>
-    <string name="srvRulesIntro">Säännöt Outlookista ja OWA:sta: ota käyttöön tai poista käytöstä</string>
-    <string name="srvRulesMore">Exchange suorittaa nämä säännöt itse — myös silloin, kun laite on sammutettu. Luo ja muokkaa niitä Outlookissa tai OWA:ssa; täällä voit ottaa ne käyttöön tai poistaa käytöstä.\n\nSääntöjä, joita vain tietokoneen Outlook suorittaa (esimerkiksi äänen toistaminen tai ohjelman käynnistäminen), palvelin ei näytä. Jos tällaisia sääntöjä on, palvelin voi hylätä muutokset täältä — muuta silloin sääntöä Outlookissa.</string>
+    <string name="srvRulesIntro">Palvelin suorittaa säännöt, vaikka laite olisi pois päältä</string>
+    <string name="srvRulesMore">Exchange suorittaa säännöt itse, vaikka laite olisi pois päältä. Täällä voit luoda, ottaa käyttöön, poistaa käytöstä ja poistaa niitä. Ehdot muutetaan Outlookissa tai OWA:ssa.\n\nSääntöjä, joita vain tietokoneen Outlook suorittaa (esimerkiksi äänen toistaminen tai ohjelman käynnistäminen), palvelin ei näytä. Jos tällaisia sääntöjä on, palvelin voi hylätä muutokset täältä — muuta silloin sääntöä Outlookissa.</string>
     <string name="srvRulesEmpty">Palvelimella ei ole sääntöjä</string>
     <string name="srvRulesOutlookBlob">Palvelin hylkäsi säännön muutoksen: postilaatikossa on sääntöjä, joita suorittaa vain tietokoneen Outlook. Jos haluat säilyttää ne, muuta sääntöä Outlookissa tai OWA:ssa.</string>
     <string name="srvRulesBlobHint">Postilaatikossa on vain tietokoneen Outlookin säännöt – palvelin saattaa hylätä täältä tehdyt muutokset.</string>
@@ -3247,7 +3247,7 @@
     <string name="faq_mail_3_q">Miten saan poistetun viestin takaisin?</string>
     <string name="faq_mail_3_a">Heti poistamisen jälkeen luettelon alareunaan, alapaneelin yläpuolelle, ilmestyy palkki ”Sähköposti poistettu · Kumoa” 7 sekunnin laskurilla – napauta Kumoa. Arkistoinnin ja roskapostiin siirtämisen voi kumota samalla tavalla. Myöhemmin löydät viestin Poistetut-kansiosta ja voit siirtää sen takaisin; Exchange-postilaatikoille on lisäksi Palauta poistetut kohteet Asetuksissa.</string>
     <string name="faq_mail_4_q">Minne Arkistoi ja Siirrä roskapostiin viestin vievät?</string>
-    <string name="faq_mail_4_a">Arkistoi siirtää viestin Saapuneet-kansiosta arkistokansioon poistamatta mitään, kuten Arkistoi-painike Outlookissa. Siirrä roskapostiin vie sen roskapostikansioon: sen viestejä ei näytetä kohdassa Kaikki viestit eivätkä ne anna ilmoituksia, ja Ei roskapostia palauttaa viestin Saapuneet-kansioon. Exchange ei merkitse näitä kansioita erikseen, joten sovellus tunnistaa ne nimen perusteella monella kielellä (Archive, Arkisto, Junk Email, Roskaposti…). Jos se valitsi väärän kansion tai ei mitään, valitse itse: Asetukset → postilaatikko → Lisäasetukset → Arkistokansio ja Roskapostikansio.</string>
+    <string name="faq_mail_4_a">Arkistoi siirtää viestin Saapuneet-kansiosta arkistokansioon poistamatta mitään, kuten Arkistoi-painike Outlookissa. Siirrä roskapostiin vie sen roskapostikansioon: sen viestejä ei näytetä kohdassa Kaikki viestit eivätkä ne anna ilmoituksia, ja Ei roskapostia palauttaa viestin Saapuneet-kansioon. Exchange ei merkitse näitä kansioita erikseen, joten sovellus tunnistaa ne nimen perusteella monella kielellä (Archive, Arkisto, Junk Email, Roskaposti…). Jos se valitsi väärän kansion tai ei mitään, valitse itse: Asetukset → postilaatikko → Vastaanotto → Arkistokansio ja Roskapostikansio.</string>
     <string name="faq_mail_5_q">Mitä viestin pitkä painallus tekee?</string>
     <string name="faq_mail_5_a">Se avaa viestikortin painikkeineen: vastaa, välitä, lue, ota seurantaan. Lisää näyttää kaikki toiminnot ryhmiteltyinä. Voit pitää sormen painettuna, liu’uttaa sen painikkeen päälle ja päästää irti. Lähettäjän kuvan pitkä painallus valitsee useita viestejä.</string>
     <string name="faq_mail_6_q">Miten kiinnitän viestin ylös?</string>
@@ -3313,7 +3313,7 @@
     <string name="faq_notify_1_q">Miksi ilmoitukset saapuvat iPhonessa myöhässä?</string>
     <string name="faq_notify_1_a">Kun sovellus on auki, posti saapuu heti. Kun se on taustalla, iOS päättää itse, milloin se herätetään: useammin, jos käytät sovellusta päivittäin, harvemmin Virransäästötilassa tai kun akku on vähissä. Jotta se heräisi useammin, kehittäjän palvelin lähettää Applen kautta 15 minuutin välein tyhjän ”tarkista postisi” -signaalin (paitsi jos kaikissa postilaatikoissa on Vain manuaalisesti), ja sovellus tarkistaa postilaatikkosi itse tältä laitteelta. Palvelimelle lähetetään vain ilmoitustunnus. Älä sulje sovellusta pyyhkäisemällä sitä pois sovellusvalitsimessa: sen jälkeen iOS ei herätä sitä itse eikä signaalilla, ennen kuin avaat sovelluksen uudelleen. Varmista, että Taustapäivitys on päällä Ogneliss Mailille iOS:n asetuksissa.</string>
     <string name="faq_notify_2_q">Miten poistan ilmoitukset käytöstä yhdeltä kansiolta?</string>
-    <string name="faq_notify_2_a">Asetukset → tili → Kansioiden synkronointi: kansion kytkimen vieressä oleva kello ottaa kansion (alikansioineen) uusien viestien ilmoitukset käyttöön tai pois käytöstä, ja kansio synkronoidaan edelleen. ⋮-valikossa on Ilmoitukset: kaikki kansiot ja Ilmoitukset: ei kansioita. Kansioista Lähetetyt, Luonnokset, Poistetut ja Roskaposti ei tule koskaan ilmoituksia.</string>
+    <string name="faq_notify_2_a">Asetukset → tili → Vastaanotto → Kansioiden synkronointi: kansion kytkimen vieressä oleva kello ottaa kansion (alikansioineen) uusien viestien ilmoitukset käyttöön tai pois käytöstä, ja kansio synkronoidaan edelleen. ⋮-valikossa on Ilmoitukset: kaikki kansiot ja Ilmoitukset: ei kansioita. Kansioista Lähetetyt, Luonnokset, Poistetut ja Roskaposti ei tule koskaan ilmoituksia.</string>
     <string name="faq_notify_3_q">Miksi ilmoitukset saapuvat Androidissa myöhässä?</string>
     <string name="faq_notify_3_a">Kun olet lisännyt postilaatikon, sovellus tarkistaa itse, mitä tämä puhelin tarvitsee uusien viestien ilmoituksiin, ja näyttää sen yhtenä vaiheena: ilmoitukset, rajoittamaton akunkäyttö, tarkat muistutukset ja valmistajan järjestelmän automaattisen käynnistyksen näkymä (Xiaomi, Huawei, Samsung, nubia ja muut). Salli kaikki -painike avaa tarvittavat järjestelmänäkymät yksi kerrallaan. Ilman Googlen palveluita uusien viestien signaalit tulevat UnifiedPush-sovelluksen (esimerkiksi ntfy) kautta, ja ilman sitä posti tarkistetaan aikataulun mukaan. Sama luettelo: Asetukset → Synkronointi ja tausta → Käyttöoikeudet.</string>
     <string name="faq_notify_4_q">Miten tarkistan, että ilmoitukset toimivat?</string>
@@ -3466,7 +3466,7 @@
     <string name="archiveWhatSection">Mitä arkistoidaan</string>
     <string name="archiveKindMail">Sähköposti</string>
     <string name="archiveKindMailDesc">Liitteineen ja kansioineen, kuten postilaatikossa</string>
-    <string name="archivePeriodHint">Arkistoon otetaan tällä laitteella olevat viestit postilaatikon synkronoinnin ajanjakson rajoissa (postilaatikon asetukset → Ajanjakso). Jos haluat arkistoida vanhempaa postia, valitse siellä Kaikki viestit. Kansioita Luonnokset, Lähtevät, Roskakori ja Roskaposti ei arkistoida.</string>
+    <string name="archivePeriodHint">Arkistoon otetaan tällä laitteella olevat viestit postilaatikon synkronoinnin ajanjakson rajoissa (postilaatikon asetukset → Vastaanotto → Ajanjakso). Jos haluat arkistoida vanhempaa postia, valitse siellä Kaikki viestit. Kansioita Luonnokset, Lähtevät, Roskakori ja Roskaposti ei arkistoida.</string>
     <string name="archiveIncludeFlagged">Liputetut ja seurannassa olevat</string>
     <string name="archiveIncludeFlaggedDesc">Arkistoi myös viestit, jotka ovat vielä työn alla</string>
     <string name="archiveDeleteFromServer">Poista viestit palvelimelta</string>
@@ -3544,10 +3544,10 @@
     <string name="sigNameShort">Lyhyt</string>
     <string name="sigNameFormal">Muodollinen</string>
     <string name="faq_drafts_9_q">Miten vaihdan viestin tervehdyksen ja allekirjoituksen?</string>
-    <string name="faq_drafts_9_a">Sovellus aloittaa viestin tervehdyksellä: ”Hei Nimi,” tai usealle vastaanottajalle ”Hei kaikki,”. Jos olet jo kirjoittanut keskustelussa, vastaus saa lyhyen muodon: ”Nimi,” tai ”Kaikki,”. ”Hei kaikki,” käytetään vain, kun kaikki vastaanottajat ovat organisaatiossasi; jos osa osoitteista kuuluu muille organisaatioille tai julkisille sähköpostipalveluille (Gmail, Yahoo…), tervehdys on pelkkä ”Hei,”. Viestin tekstin yläpuolella on Tervehdys-painike, jossa on kaikki vaihtoehdot: täysi, lyhyt, ilman nimeä ja ei tervehdystä. Tervehdys kirjoitetaan sovelluksen kielellä tai venäjäksi, jos vastaanottajan nimi on kirjoitettu kyrillisin kirjaimin. Voit poistaa tervehdyksen käytöstä kunkin postilaatikon kohdalla tai jättää sen ilman nimeä: Asetukset → postilaatikko → Allekirjoitukset → Tervehdys viesteissä. Allekirjoitus lisätään automaattisesti; valitse toinen viestin alareunan kynäpainikkeella ja hallitse allekirjoituksia kohdassa Allekirjoitukset.</string>
+    <string name="faq_drafts_9_a">Sovellus aloittaa viestin tervehdyksellä: ”Hei Nimi,” tai usealle vastaanottajalle ”Hei kaikki,”. Jos olet jo kirjoittanut keskustelussa, vastaus saa lyhyen muodon: ”Nimi,” tai ”Kaikki,”. ”Hei kaikki,” käytetään vain, kun kaikki vastaanottajat ovat organisaatiossasi; jos osa osoitteista kuuluu muille organisaatioille tai julkisille sähköpostipalveluille (Gmail, Yahoo…), tervehdys on pelkkä ”Hei,”. Viestin tekstin yläpuolella on Tervehdys-painike, jossa on kaikki vaihtoehdot: täysi, lyhyt, ilman nimeä ja ei tervehdystä. Tervehdys kirjoitetaan sovelluksen kielellä tai venäjäksi, jos vastaanottajan nimi on kirjoitettu kyrillisin kirjaimin. Voit poistaa tervehdyksen käytöstä kunkin postilaatikon kohdalla tai jättää sen ilman nimeä: Asetukset → postilaatikko → Lähetys → Allekirjoitukset → Tervehdys viesteissä. Allekirjoitus lisätään automaattisesti; valitse toinen viestin alareunan kynäpainikkeella ja hallitse allekirjoituksia kohdassa Allekirjoitukset.</string>
     <string name="accSectionLook">Ulkoasu</string>
     <string name="accSectionData">Tiedot</string>
-    <string name="accAdvancedDesc">Palvelin, kirjautuminen, Arkisto- ja Roskaposti-kansiot, synkronointi laitteen kanssa, S/MIME</string>
+    <string name="accAdvancedDesc">Palvelin, kirjautuminen, suojaus</string>
     <string name="accAdvancedDescExchange">Palvelin, kirjautuminen, jaettu postilaatikko, Arkisto- ja Roskaposti-kansiot, organisaation käytäntö, S/MIME</string>
     <string name="advancedSettingsDesc">Synkronointi ja taustatoiminta, varmenteet, tietosuoja, sovelluksen osiot, loki, nollaus</string>
     <string name="sectionData">Tiedot</string>
@@ -3847,7 +3847,7 @@
     <string name="notifyLinesHint">Montako viestin riviä avattu ilmoitus näyttää. 8 ja 12 riviä vaativat viestin tekstin laitteella; muuten näkyy alku.</string>
     <string name="tileIconOnly">Vain kuvake</string>
     <string name="tileIconText">Kuvake ja teksti</string>
-    <string name="favoritesTilesHint">Suosikit näkyvät ruutuina. Kytkimen edessä oleva painike tekee ruudusta leveän (kuvake ja teksti) tai pienen (vain kuvake).</string>
+    <string name="favoritesTilesHint">Suosikit näkyvät ruutuina. Kytkimen edessä oleva painike tekee ruudusta leveän (kuvake ja teksti) tai pienen (vain kuvake). Sovelluksen osiot ovat aina kuvakkeina rivissä ruutujen alla.</string>
     <string name="experimentalTitle">Kokeelliset ominaisuudet</string>
     <string name="experimentalDesc">Kokeiltavia ominaisuuksia, oletuksena pois</string>
     <string name="experimentalIntro">Uusia ominaisuuksia kokeilussa. Ne ovat oletuksena pois päältä ja voivat muuttua, siirtyä tavallisiin asetuksiin tai poistua.</string>
@@ -4394,7 +4394,7 @@
     <string name="customGreetingHint">Esimerkiksi: Hei {to_first_name},</string>
     <string name="customGreetingSample">Viestissä</string>
     <string name="faq_drafts_11_q">Miten teen oman tervehdyksen?</string>
-    <string name="faq_drafts_11_a">Asetukset → postilaatikko → Allekirjoitukset → ”Lisää oma tervehdys”. Kirjoita teksti ja lisää kenttiä painikkeilla: {to_address} — nimi kuten vakiotervehdyksessä; {to_first_name} ja {to_last_name}; {part_of_day} — ”Hyvää huomenta”, ”Hyvää päivää” tai ”Hyvää iltaa” lähetysajan mukaan; oma nimesi, tehtävänimikkeesi ja puhelinnumerosi. Kenttä ilman arvoa poistuu ylimääräisen pilkun kanssa. Uusi tervehdys tulee heti postilaatikon tervehdykseksi, ja viestissä kaikki omat tervehdyksesi ovat tekstin yläpuolella olevassa ”Tervehdys”-painikkeessa. Samat kentät ovat allekirjoituseditorissa.</string>
+    <string name="faq_drafts_11_a">Asetukset → postilaatikko → Lähetys → Allekirjoitukset → ”Lisää oma tervehdys”. Kirjoita teksti ja lisää kenttiä painikkeilla: {to_address} — nimi kuten vakiotervehdyksessä; {to_first_name} ja {to_last_name}; {part_of_day} — ”Hyvää huomenta”, ”Hyvää päivää” tai ”Hyvää iltaa” lähetysajan mukaan; oma nimesi, tehtävänimikkeesi ja puhelinnumerosi. Kenttä ilman arvoa poistuu ylimääräisen pilkun kanssa. Uusi tervehdys tulee heti postilaatikon tervehdykseksi, ja viestissä kaikki omat tervehdyksesi ovat tekstin yläpuolella olevassa ”Tervehdys”-painikkeessa. Samat kentät ovat allekirjoituseditorissa.</string>
     <string name="gmailAppPwTitle">Gmail – sovellussalasana</string>
     <string name="gmailAppPwHint">Gmail yhdistetään sovellussalasanalla – erillisellä salasanalla sähköpostisovelluksille, jonka voit perua milloin tahansa; Google-salasanaasi ei syötetä. Ota kaksivaiheinen vahvistus käyttöön Google-tililläsi, luo salasana Sovellussalasanat-sivulla (esimerkiksi nimellä Ogneliss) ja syötä se tähän.</string>
     <string name="gmailConnectGoogleServices">Google-kalenteri ja -yhteystiedot</string>
@@ -4522,7 +4522,7 @@
     <string name="favoritesGroupApps">Osiot</string>
     <string name="favoritesSmartHint">Lukemattomat, merkityt, seurattavat, myöhemmin, VIP ja liitteelliset ovat nyt älykansioita: ota tarvitsemasi käyttöön</string>
     <string name="smartScopeView">Avoin postilaatikko</string>
-    <string name="smartScopeHint">Avoin postilaatikko on valikosta valittu (tilikeskuksessa tai ryhmässä kaikki niiden laatikot). Kansio, jolle on valittu postilaatikot, näkyy valikossa vain, kun jokin niistä on auki: työ- ja henkilökohtaisella laatikolla on omat älykansiot.</string>
+    <string name="smartScopeHint">Avoin postilaatikko on valikosta valittu (”Kaikki postilaatikot” -näkymässä tai ryhmässä kaikki niiden laatikot). Kansio, jolle on valittu postilaatikot, näkyy valikossa vain, kun jokin niistä on auki: työ- ja henkilökohtaisella laatikolla on omat älykansiot.</string>
     <string name="tasksShow">Näytä tehtävät</string>
     <string name="tasksShowDesc">Valikossa ja alapalkissa. Pois päältä: tehtävät piilotetaan, mutta niitä ei poisteta ja ne synkronoidaan edelleen postilaatikoiden kanssa</string>
     <string name="tasksHiddenHint">Tehtävät piilotettu — ota käyttöön</string>
@@ -4657,4 +4657,20 @@
     <string name="sendingInMin">Lähetetään {n} min kuluttua</string>
     <string name="calFreeUntil">Ei tapahtumia {date} asti</string>
     <string name="hiddenFoldersN">Piilotettuja kansioita: {n}</string>
+    <string name="checkMessageTitle">Tarkista viesti</string>
+    <string name="noteDeleted">Muistiinpano poistettu</string>
+    <string name="peekAllActions">Kaikki toiminnot</string>
+    <string name="accSending">Lähetys</string>
+    <string name="sigInReplies">{a}, vastauksissa: {b}</string>
+    <string name="oofOtherAccount">Automaattinen vastaus on käytössä postilaatikossa {email}. Jos otat sen käyttöön täällä, se poistuu käytöstä siellä.</string>
+    <string name="oofReplaceTitle">Korvataanko tekstisi mallilla?</string>
+    <string name="replaceAction">Korvaa</string>
+    <string name="sigTextEmpty">Kirjoita allekirjoituksen teksti</string>
+    <string name="serverHostEmpty">Anna palvelimen osoite</string>
+    <string name="serverPortBad">Portti on luku väliltä 1–65535</string>
+    <string name="encryptionNone">Ei salausta</string>
+    <string name="smimeReplaceCert">Vaihda varmenne</string>
+    <string name="authWrongPassword">Väärä käyttäjätunnus tai salasana</string>
+    <string name="pinFingerprintBad">Tämä ei näytä SHA-256-sormenjäljeltä</string>
+    <string name="domainInvalid">Anna verkkotunnus, esim. example.com</string>
 </resources>

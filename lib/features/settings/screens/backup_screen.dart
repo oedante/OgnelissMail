@@ -28,6 +28,7 @@ import '../../mail/providers/mail_providers.dart';
 import '../../../core/platform/app_share.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/errors/error_text.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class BackupScreen extends ConsumerStatefulWidget {
   const BackupScreen({super.key});
@@ -90,9 +91,18 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       final f = File('${dir.path}/$name');
       await f.writeAsBytes(bytes, flush: true);
       if (!mounted) return;
-      // «Поделиться»: сохранить в «Файлы», на Диск, отправить себе.
-      await appShare(ShareParams(files: [XFile(f.path, name: name)], subject: name));
-      if (!mounted) return;
+      // Компьютер — обычное «Сохранить как» (на Linux «Поделиться» файлом
+      // нельзя), телефон — «Поделиться»: «Файлы», Диск, себе. Окно закрыли,
+      // ничего не выбрав, — копии нет, и «создана» не пишем: человек был бы
+      // уверен, что она есть (26.12.2026).
+      if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+        final saved = await FilePick.save(fileName: name, bytes: bytes, dialogTitle: name);
+        if (saved == null || !mounted) return;
+        setState(() => _createDone = l10n.tr('archiveCopySaved').replaceAll('{where}', saved.shown));
+        return;
+      }
+      final shared = await appShare(ShareParams(files: [XFile(f.path, name: name)], subject: name));
+      if (!mounted || shared.status == ShareResultStatus.dismissed) return;
       setState(() => _createDone = l10n.tr('backupCreated').replaceAll('{name}', name));
     } catch (e) {
       if (mounted) setState(() => _createError = '${l10n.tr('errorLbl')}: ${shownErrorText(e, l10n)}');

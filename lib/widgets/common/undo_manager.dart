@@ -45,7 +45,9 @@ class EmailUndoManager {
 
   static Timer? _timer;
   static UndoableAction? _pendingAction;
-  static const _undoDelaySeconds = 7;
+
+  /// Сколько времени можно вернуть письмо, задачу или заметку.
+  static const delay = Duration(seconds: 7);
 
   /// Ожидающее действие (null — нет) — для строки «· Вернуть».
   static final ValueNotifier<UndoableAction?> pending = ValueNotifier<UndoableAction?>(null);
@@ -102,10 +104,10 @@ class EmailUndoManager {
     _timer?.cancel();
     _pendingAction = action;
     if (previous != null) unawaited(_run(previous));
-    deadline = DateTime.now().add(const Duration(seconds: _undoDelaySeconds));
+    deadline = DateTime.now().add(delay);
     pending.value = action;
 
-    _timer = Timer(const Duration(seconds: _undoDelaySeconds), () {
+    _timer = Timer(delay, () {
       if (_pendingAction == action) {
         _pendingAction = null;
         _clearPending(action);

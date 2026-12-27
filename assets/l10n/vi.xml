@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo cho truy cập lịch và danh bạ bằng mật khẩu ứng dụng: Cài đặt tài khoản Yahoo → Bảo mật → Mật khẩu ứng dụng.</string>
     <string name="davAppPwHintYandex">Không cần mật khẩu khi đăng nhập bằng Yandex ID. Với hộp thư được thêm bằng mật khẩu, hãy tạo mật khẩu ứng dụng cho Lịch và Danh bạ tại id.yandex.ru → Bảo mật.</string>
     <string name="davAppPwSaved">Đã lưu. Lịch sẽ được cập nhật ở lần đồng bộ tiếp theo.</string>
-    <string name="allAccounts">Trung tâm tài khoản</string>
+    <string name="allAccounts">Tất cả hộp thư</string>
     <string name="allDay">Cả ngày</string>
     <string name="appearance">Hiển thị</string>
     <string name="archive">Lưu trữ</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Giới hạn kích thước thư</string>
     <string name="threadingDesc">Gộp các thư cùng chủ đề thành cuộc hội thoại</string>
     <string name="noAccounts">Không có tài khoản</string>
-    <string name="accountsHint">Tài khoản chính được dùng để gửi theo mặc định. Bạn có thể chọn bất kỳ tài khoản nào khi soạn thư (“gửi dưới tên”).</string>
+    <string name="accountsHint">Thư mới được gửi từ hộp thư đang mở; trong “Tất cả hộp thư” và trong nhóm thì gửi từ hộp thư chính. Bạn có thể chọn bất kỳ hộp thư nào ngay trong thư.</string>
     <string name="primaryChip">chính</string>
     <string name="unreadShort">chưa đọc</string>
     <string name="resyncStarted">Đã bắt đầu đồng bộ lại</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Miền tin cậy</string>
     <string name="trustedDomainsDesc">CA của công ty/tự ký được chấp nhận cho các miền này</string>
     <string name="pinningRules">Chứng chỉ theo vân tay</string>
-    <string name="pinningRulesDesc">Với các máy chủ này, chứng chỉ có vân tay SHA-256 đã nêu sẽ được chấp nhận ngay cả khi hệ thống không tin cậy (tự ký hoặc do CA nội bộ cấp).</string>
+    <string name="pinningRulesDesc">Ứng dụng chỉ kết nối với các máy chủ này và tên miền phụ khi dấu vân tay chứng chỉ khớp. Nếu không khớp sẽ không kết nối.</string>
     <string name="pinNoRules">Chưa có. Chứng chỉ bạn chấp nhận theo vân tay khi đăng nhập cũng sẽ xuất hiện ở đây.</string>
     <string name="fingerprintsCount">vân tay</string>
     <string name="deleteRule">Xóa quy tắc</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Các lệnh có sẵn:\n\n• “Soạn thư [tên]” — thư mới\n• “Trả lời” — trả lời thư đang mở\n• “Xóa” — xóa thư\n• “Tìm [văn bản]” — tìm kiếm\n• “Đọc” — đọc to thư\n• “Lưu trữ” — chuyển vào lưu trữ\n• “Tạo cuộc họp” — sự kiện mới\n• “Nhiệm vụ” — danh sách nhiệm vụ\n• “Cài đặt” — mở cài đặt</string>
     <string name="close">Đóng</string>
     <string name="gesturesTitle">Cử chỉ điều khiển</string>
-    <string name="gesturesBody">Trong danh sách thư:\n• Vuốt sang phải hoặc trái — các thao tác trong Cài đặt → Danh sách thư → Vuốt. Mỗi bên có thể đặt hai thao tác.\n• Nhấn giữ — chọn thư.\n• Chụm vào — chỉ thư chưa đọc; mở ra — bỏ bộ lọc.\n• Kéo xuống — kiểm tra thư.\n• Quay lại từ thư mục hoặc bộ lọc — về Hộp thư đến.\n\nTrong cuộc hội thoại:\n• Vuốt sang trái hoặc phải — thư kế tiếp hoặc thư trước trong cuộc hội thoại.</string>
+    <string name="gesturesBody">Trong danh sách thư:\n• Vuốt sang phải hoặc trái — các thao tác trong Cài đặt → Danh sách thư → Vuốt. Mỗi bên có thể đặt hai thao tác.\n• Nhấn giữ thư — thẻ có các nút; vòng tròn bên trái — chọn.\n• Chụm vào — chỉ thư chưa đọc; mở ra — bỏ bộ lọc.\n• Kéo xuống — kiểm tra thư.\n• Quay lại từ thư mục hoặc bộ lọc — về Hộp thư đến.\n\nTrong cuộc hội thoại:\n• Vuốt sang trái hoặc phải — thư kế tiếp hoặc thư trước trong cuộc hội thoại.</string>
     <string name="newRule">Quy tắc mới</string>
     <string name="noRules">Không có quy tắc</string>
     <string name="noRulesHint">Tạo quy tắc để tự động\nxử lý thư đến</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">“{name}” là chương trình hoặc tập lệnh. Những tệp đính kèm như vậy thường chứa mã độc nên ứng dụng không chạy chúng. Nếu bạn đang chờ tệp này, hãy lưu và quét bằng phần mềm diệt vi-rút hoặc liên hệ quản trị viên.</string>
     <string name="attWarnTitle">Mở tệp?</string>
     <string name="attWarnBody">“{name}” có thể chứa macro hoặc nội dung chủ động. Chỉ mở nếu bạn tin cậy người gửi và đang chờ tệp này.</string>
-    <string name="archiveFolderNotFound">Không tìm thấy thư mục lưu trữ. Hãy chọn một thư mục trong Cài đặt → hộp thư → Cài đặt nâng cao → Thư mục lưu trữ.</string>
+    <string name="archiveFolderNotFound">Không tìm thấy thư mục lưu trữ. Hãy chọn một thư mục trong Cài đặt → hộp thư → Nhận thư → Thư mục lưu trữ.</string>
     <string name="trashFolderNotFound">Không tìm thấy thư mục \"Mục đã xóa\"</string>
     <string name="deleteForeverTitle">Xóa vĩnh viễn?</string>
     <string name="deleteForeverBody">Thư đã nằm trong Mục đã xóa. Thư sẽ bị xóa khỏi máy chủ và không thể khôi phục.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">Đang chuẩn bị PDF…</string>
     <string name="pdfExportFailed">Không thể tạo PDF</string>
     <string name="account">Tài khoản</string>
-    <string name="junkFolderNotFound">Không tìm thấy thư mục thư rác. Hãy chọn một thư mục trong Cài đặt → hộp thư → Thư mục thư rác.</string>
+    <string name="junkFolderNotFound">Không tìm thấy thư mục thư rác. Hãy chọn một thư mục trong Cài đặt → hộp thư → Nhận thư → Thư mục thư rác.</string>
     <string name="movedToJunk">Đã chuyển vào thư rác</string>
     <string name="movedToJunkLearned">Đã chuyển vào thư rác. Các thư sau từ {sender} cũng sẽ vào đó</string>
     <string name="spamLearn">Ghi nhớ người gửi thư rác</string>
@@ -2268,7 +2268,7 @@
     <string name="oofStatusOn">Trả lời tự động đang bật</string>
     <string name="oofStatusOff">Trả lời tự động đang tắt</string>
     <string name="oofStatusScheduled">Theo lịch: {from} — {to}</string>
-    <string name="oofLoadFailed">Máy chủ không phản hồi — chưa tải được cài đặt. Hãy kiểm tra kết nối và mở lại màn hình này.</string>
+    <string name="oofLoadFailed">Máy chủ không phản hồi. Không rõ trả lời tự động có đang bật không nên chưa thể thay đổi ở đây.</string>
     <string name="oofServerNote">Được lưu trên máy chủ Exchange: hoạt động kể cả khi thiết bị tắt và hiển thị trong Outlook.</string>
     <string name="oofDeviceNote">Tài khoản IMAP này không có trả lời tự động phía máy chủ: thiết bị sẽ trả lời, và chỉ khi ứng dụng đang nhận thư. Bật trong cài đặt trên trang web của dịch vụ thư sẽ đáng tin cậy hơn.</string>
     <string name="oofOpenWeb">Mở cài đặt thư trên trang web</string>
@@ -2479,7 +2479,7 @@
     <string name="backupFromLogin">Khôi phục từ bản sao lưu</string>
     <string name="helpWhat">Tìm hiểu thêm</string>
     <string name="notifySectionMail">Thư mới</string>
-    <string name="notifyNewMailHint">Thông báo xuất hiện khi ứng dụng nhận được thư: ngay lập tức (chế độ Tức thì) hoặc khi kiểm tra theo lịch. Cách kiểm tra thư được đặt riêng cho từng tài khoản: Cài đặt → tài khoản → Kiểm tra thư.\n\nKhông có thông báo cho: Đã gửi, Thư nháp và Thư rác, thư của chính bạn, thư cũ hơn hai ngày và thư được quy tắc đánh dấu là im lặng.</string>
+    <string name="notifyNewMailHint">Thông báo xuất hiện khi ứng dụng nhận được thư: ngay lập tức (chế độ Tức thì) hoặc khi kiểm tra theo lịch. Cách kiểm tra thư được đặt riêng cho từng tài khoản: Cài đặt → tài khoản → Nhận thư → Kiểm tra thư.\n\nKhông có thông báo cho: Đã gửi, Thư nháp và Thư rác, thư của chính bạn, thư cũ hơn hai ngày và thư được quy tắc đánh dấu là im lặng.</string>
     <string name="focusModeHint">Ngoài khung giờ đã chọn sẽ không có thông báo thư. Quanh mỗi mốc giờ (±15 phút) bạn nhận một bản tóm tắt: có bao nhiêu thư đến trong lúc không có thông báo và từ ai.\n\nThư từ VIP, thư có từ khóa VIP trong chủ đề và thư theo quy tắc “Luôn thông báo” sẽ báo ngay.\n\nBản thân thư vẫn đến như bình thường — chỉ thông báo thay đổi. Trong giờ yên tĩnh, bản tóm tắt chờ đến khi giờ yên tĩnh kết thúc.</string>
     <string name="notifySectionImportant">Thư quan trọng</string>
     <string name="sectionNotifyBg">Thông báo và chạy nền</string>
@@ -2525,9 +2525,9 @@
     <string name="scheduleOffHours">Thời gian còn lại</string>
     <string name="scheduleAccounts">Tài khoản theo lịch</string>
     <string name="scheduleNoAccounts">Chưa có tài khoản nào: hãy chọn “Theo lịch” trong Kiểm tra thư của tài khoản</string>
-    <string name="scheduleHelp">Nhận thư tức thì (push) giữ kết nối với máy chủ và đánh thức thiết bị vài phút một lần. Ban đêm và cuối tuần điều đó làm hao pin.\n\nVới chế độ Theo lịch, thư đến tức thì trong giờ và ngày làm việc, còn thời gian còn lại ứng dụng kiểm tra mỗi 15, 30 hoặc 60 phút.\n\nLịch này dùng chung cho tất cả tài khoản được đặt là Theo lịch (Cài đặt → tài khoản → Kiểm tra thư). Các chế độ khác — Tức thì, Mỗi 15 phút, v.v. — hoạt động như trước.</string>
+    <string name="scheduleHelp">Nhận thư tức thì (push) giữ kết nối với máy chủ và đánh thức thiết bị vài phút một lần. Ban đêm và cuối tuần điều đó làm hao pin.\n\nVới chế độ Theo lịch, thư đến tức thì trong giờ và ngày làm việc, còn thời gian còn lại ứng dụng kiểm tra mỗi 15, 30 hoặc 60 phút.\n\nLịch này dùng chung cho tất cả tài khoản được đặt là Theo lịch (Cài đặt → tài khoản → Nhận thư → Kiểm tra thư). Các chế độ khác — Tức thì, Mỗi 15 phút, v.v. — hoạt động như trước.</string>
     <string name="expScheduleDesc">Tức thì trong giờ làm việc, ngoài giờ thì theo khoảng thời gian</string>
-    <string name="expScheduleHint">Chế độ Kiểm tra thư “Theo lịch” của tài khoản. Trong giờ và ngày làm việc (mặc định 7:00–19:00, Thứ Hai–Thứ Sáu) thư đến tức thì; ngoài ra thư được kiểm tra mỗi 15, 30 hoặc 60 phút. Bật riêng cho từng tài khoản: Cài đặt → tài khoản → Kiểm tra thư.</string>
+    <string name="expScheduleHint">Chế độ Kiểm tra thư “Theo lịch” của tài khoản. Trong giờ và ngày làm việc (mặc định 7:00–19:00, Thứ Hai–Thứ Sáu) thư đến tức thì; ngoài ra thư được kiểm tra mỗi 15, 30 hoặc 60 phút. Bật riêng cho từng tài khoản: Cài đặt → tài khoản → Nhận thư → Kiểm tra thư.</string>
     <string name="ruleAlwaysNoMove">“Luôn thông báo” và “Di chuyển vào thư mục” không dùng chung được: sau khi di chuyển, thông báo không mở được thư. Hãy chọn một trong hai.</string>
     <string name="focusDigestTitle">Thư trong thời gian tập trung</string>
     <string name="bgHintStrip">Thiết bị có thể dừng ứng dụng chạy nền — thông báo sẽ đến muộn</string>
@@ -2608,8 +2608,8 @@
     <string name="myDayDeferredCancelQ">Hủy việc gửi đã lên lịch?</string>
     <string name="srvRulesTitle">Quy tắc máy chủ</string>
     <string name="srvRulesSection">Quy tắc Exchange</string>
-    <string name="srvRulesIntro">Quy tắc từ Outlook và OWA: bật hoặc tắt</string>
-    <string name="srvRulesMore">Chính Exchange chạy các quy tắc này — kể cả khi thiết bị tắt. Hãy tạo và chỉnh sửa chúng trong Outlook hoặc OWA; tại đây bạn có thể bật hoặc tắt chúng.\n\nCác quy tắc chỉ Outlook trên máy tính chạy (ví dụ phát âm thanh hoặc khởi động chương trình) không được máy chủ hiển thị. Nếu có những quy tắc như vậy, máy chủ có thể từ chối thay đổi từ đây — khi đó hãy thay đổi quy tắc trong Outlook.</string>
+    <string name="srvRulesIntro">Máy chủ thực hiện các quy tắc ngay cả khi thiết bị tắt</string>
+    <string name="srvRulesMore">Exchange tự thực hiện các quy tắc này ngay cả khi thiết bị tắt. Tại đây bạn có thể tạo, bật, tắt và xóa chúng. Sửa điều kiện trong Outlook hoặc OWA.\n\nCác quy tắc chỉ Outlook trên máy tính chạy (ví dụ phát âm thanh hoặc khởi động chương trình) không được máy chủ hiển thị. Nếu có những quy tắc như vậy, máy chủ có thể từ chối thay đổi từ đây — khi đó hãy thay đổi quy tắc trong Outlook.</string>
     <string name="srvRulesEmpty">Không có quy tắc nào trên máy chủ</string>
     <string name="srvRulesOutlookBlob">Máy chủ từ chối thay đổi quy tắc: hộp thư có các quy tắc chỉ chạy trong Outlook trên máy tính. Để giữ chúng, hãy thay đổi quy tắc trong Outlook hoặc OWA.</string>
     <string name="srvRulesBlobHint">Hộp thư có các quy tắc Outlook chỉ dành cho máy tính — máy chủ có thể từ chối các thay đổi từ đây.</string>
@@ -3228,7 +3228,7 @@
     <string name="faq_mail_3_q">Làm thế nào để lấy lại thư đã xóa?</string>
     <string name="faq_mail_3_a">Ngay sau khi xóa, thanh “Đã xóa thư · Hoàn tác” với bộ đếm ngược 7 giây xuất hiện ở cuối danh sách, phía trên bảng dưới cùng — chạm Hoàn tác. Lưu trữ và Chuyển vào thư rác cũng có thể hoàn tác theo cách tương tự. Sau đó bạn có thể tìm thư trong Mục đã xóa và chuyển về lại; với hộp thư Exchange còn có Khôi phục các mục đã xóa trong Cài đặt.</string>
     <string name="faq_mail_4_q">Lưu trữ và Chuyển vào thư rác đưa thư đến đâu?</string>
-    <string name="faq_mail_4_a">Lưu trữ chuyển thư từ Hộp thư đến sang thư mục lưu trữ mà không xóa gì, giống nút Lưu trữ trong Outlook. Chuyển vào thư rác đưa thư vào thư mục thư rác: thư trong đó không hiện trong Tất cả thư và không gửi thông báo cho bạn, còn Không phải thư rác đưa thư trở lại Hộp thư đến. Exchange không đánh dấu riêng các thư mục này, nên ứng dụng nhận biết chúng theo tên bằng nhiều ngôn ngữ (Archive, Lưu trữ, Junk Email, Thư rác…). Nếu ứng dụng chọn sai thư mục hoặc không chọn được, hãy tự chọn: Cài đặt → hộp thư → Cài đặt nâng cao → Thư mục lưu trữ và Thư mục thư rác.</string>
+    <string name="faq_mail_4_a">Lưu trữ chuyển thư từ Hộp thư đến sang thư mục lưu trữ mà không xóa gì, giống nút Lưu trữ trong Outlook. Chuyển vào thư rác đưa thư vào thư mục thư rác: thư trong đó không hiện trong Tất cả thư và không gửi thông báo cho bạn, còn Không phải thư rác đưa thư trở lại Hộp thư đến. Exchange không đánh dấu riêng các thư mục này, nên ứng dụng nhận biết chúng theo tên bằng nhiều ngôn ngữ (Archive, Lưu trữ, Junk Email, Thư rác…). Nếu ứng dụng chọn sai thư mục hoặc không chọn được, hãy tự chọn: Cài đặt → hộp thư → Nhận thư → Thư mục lưu trữ và Thư mục thư rác.</string>
     <string name="faq_mail_5_q">Nhấn giữ một thư sẽ làm gì?</string>
     <string name="faq_mail_5_a">Thao tác này mở thẻ thư với các nút: trả lời, chuyển tiếp, đã đọc, theo dõi. Thêm hiển thị tất cả hành động theo nhóm. Bạn có thể giữ ngón tay, trượt lên một nút rồi thả ra. Nhấn giữ ảnh đại diện của người gửi để chọn nhiều thư.</string>
     <string name="faq_mail_6_q">Làm thế nào để ghim thư lên đầu?</string>
@@ -3294,7 +3294,7 @@
     <string name="faq_notify_1_q">Vì sao thông báo đến chậm trên iPhone?</string>
     <string name="faq_notify_1_a">Khi ứng dụng đang mở, thư đến ngay lập tức. Khi ứng dụng chạy nền, iOS tự quyết định thời điểm đánh thức ứng dụng: thường xuyên hơn nếu bạn dùng ứng dụng mỗi ngày, ít hơn ở chế độ Nguồn điện thấp hoặc khi pin yếu. Để ứng dụng được đánh thức thường xuyên hơn, máy chủ của nhà phát triển gửi một tín hiệu “kiểm tra thư” trống qua Apple mỗi 15 phút (trừ khi mọi hộp thư đều đặt Chỉ thủ công), còn ứng dụng tự kiểm tra các hộp thư của bạn, từ thiết bị này; chỉ mã thông báo được gửi đến máy chủ. Đừng đóng ứng dụng bằng cách vuốt nó đi trong trình chuyển đổi ứng dụng: sau đó iOS sẽ không đánh thức ứng dụng, dù tự động hay bằng tín hiệu, cho đến khi bạn mở lại ứng dụng. Hãy đảm bảo Làm mới ứng dụng trong nền được bật cho Ogneliss Mail trong Cài đặt iOS.</string>
     <string name="faq_notify_2_q">Làm thế nào để tắt thông báo cho một thư mục?</string>
-    <string name="faq_notify_2_a">Cài đặt → tài khoản → Đồng bộ thư mục: biểu tượng chuông bên cạnh công tắc của thư mục bật hoặc tắt thông báo về thư mới của thư mục đó (kể cả thư mục con), và thư mục vẫn tiếp tục đồng bộ. Menu ⋮ có Thông báo: tất cả thư mục và Thông báo: không thư mục nào. Không bao giờ có thông báo cho Đã gửi, Thư nháp, Thùng rác hoặc Thư rác.</string>
+    <string name="faq_notify_2_a">Cài đặt → tài khoản → Nhận thư → Đồng bộ thư mục: biểu tượng chuông bên cạnh công tắc của thư mục bật hoặc tắt thông báo về thư mới của thư mục đó (kể cả thư mục con), và thư mục vẫn tiếp tục đồng bộ. Menu ⋮ có Thông báo: tất cả thư mục và Thông báo: không thư mục nào. Không bao giờ có thông báo cho Đã gửi, Thư nháp, Thùng rác hoặc Thư rác.</string>
     <string name="faq_notify_3_q">Vì sao thông báo bị chậm trên Android?</string>
     <string name="faq_notify_3_a">Sau khi bạn thêm hộp thư, ứng dụng tự kiểm tra xem điện thoại này cần gì để nhận thông báo thư mới và gộp tất cả thành một bước: thông báo, dùng pin không hạn chế, nhắc nhở chính xác và màn hình tự khởi động trong hệ thống của nhà sản xuất (Xiaomi, Huawei, Samsung, nubia và các hãng khác). Nút Cho phép tất cả lần lượt mở các màn hình hệ thống cần thiết. Không có dịch vụ Google, tín hiệu thư mới đến qua ứng dụng UnifiedPush (ví dụ ntfy), còn nếu không có ứng dụng đó thì thư được kiểm tra theo lịch. Cùng danh sách đó: Cài đặt → Đồng bộ và chạy nền → Quyền.</string>
     <string name="faq_notify_4_q">Làm thế nào để kiểm tra thông báo có hoạt động không?</string>
@@ -3441,7 +3441,7 @@
     <string name="archiveWhatSection">Nội dung cần lưu trữ</string>
     <string name="archiveKindMail">Thư</string>
     <string name="archiveKindMailDesc">Kèm tệp đính kèm và thư mục, như trong hộp thư</string>
-    <string name="archivePeriodHint">Kho lưu trữ lấy những thư có trên thiết bị này, trong khoảng thời gian đồng bộ của hộp thư (cài đặt hộp thư → Khoảng thời gian). Để lưu trữ thư cũ hơn, hãy chọn Tất cả thư tại đó. Thư nháp, Hộp thư đi, Thùng rác và Thư rác không được lưu trữ.</string>
+    <string name="archivePeriodHint">Kho lưu trữ lấy những thư có trên thiết bị này, trong khoảng thời gian đồng bộ của hộp thư (cài đặt hộp thư → Nhận thư → Khoảng thời gian). Để lưu trữ thư cũ hơn, hãy chọn Tất cả thư tại đó. Thư nháp, Hộp thư đi, Thùng rác và Thư rác không được lưu trữ.</string>
     <string name="archiveIncludeFlagged">Đã gắn cờ và đang theo dõi</string>
     <string name="archiveIncludeFlaggedDesc">Lưu trữ cả những thư vẫn đang xử lý</string>
     <string name="archiveDeleteFromServer">Gỡ thư khỏi máy chủ</string>
@@ -3519,10 +3519,10 @@
     <string name="sigNameShort">Ngắn</string>
     <string name="sigNameFormal">Trang trọng</string>
     <string name="faq_drafts_9_q">Làm thế nào để đổi lời chào và chữ ký trong thư?</string>
-    <string name="faq_drafts_9_a">Ứng dụng bắt đầu thư bằng lời chào: “Chào Tên,” hoặc “Chào mọi người,” khi có nhiều người nhận. Nếu bạn đã viết trong cuộc trò chuyện này, thư trả lời sẽ dùng dạng ngắn: “Tên,” hoặc “Mọi người,”. “Chào mọi người,” chỉ được dùng khi tất cả người nhận đều thuộc tổ chức của bạn; nếu có địa chỉ thuộc tổ chức khác hoặc dịch vụ thư công cộng (Gmail, Yahoo…), thì chỉ là “Xin chào,”. Phía trên nội dung thư có nút Lời chào với mọi lựa chọn: đầy đủ, ngắn, không tên và không có lời chào. Lời chào được viết bằng ngôn ngữ của ứng dụng, hoặc bằng tiếng Nga nếu tên người nhận viết bằng chữ Cyrillic. Với từng hộp thư, bạn có thể tắt lời chào hoặc để không có tên: Cài đặt → hộp thư → Chữ ký → Lời chào trong thư. Chữ ký được chèn tự động; chọn chữ ký khác bằng nút bút ở cuối thư, và quản lý chữ ký trong Chữ ký.</string>
+    <string name="faq_drafts_9_a">Ứng dụng bắt đầu thư bằng lời chào: “Chào Tên,” hoặc “Chào mọi người,” khi có nhiều người nhận. Nếu bạn đã viết trong cuộc trò chuyện này, thư trả lời sẽ dùng dạng ngắn: “Tên,” hoặc “Mọi người,”. “Chào mọi người,” chỉ được dùng khi tất cả người nhận đều thuộc tổ chức của bạn; nếu có địa chỉ thuộc tổ chức khác hoặc dịch vụ thư công cộng (Gmail, Yahoo…), thì chỉ là “Xin chào,”. Phía trên nội dung thư có nút Lời chào với mọi lựa chọn: đầy đủ, ngắn, không tên và không có lời chào. Lời chào được viết bằng ngôn ngữ của ứng dụng, hoặc bằng tiếng Nga nếu tên người nhận viết bằng chữ Cyrillic. Với từng hộp thư, bạn có thể tắt lời chào hoặc để không có tên: Cài đặt → hộp thư → Gửi thư → Chữ ký → Lời chào trong thư. Chữ ký được chèn tự động; chọn chữ ký khác bằng nút bút ở cuối thư, và quản lý chữ ký trong Chữ ký.</string>
     <string name="accSectionLook">Giao diện</string>
     <string name="accSectionData">Dữ liệu</string>
-    <string name="accAdvancedDesc">Máy chủ, đăng nhập, thư mục Lưu trữ và Thư rác, đồng bộ với thiết bị, S/MIME</string>
+    <string name="accAdvancedDesc">Máy chủ, đăng nhập, bảo mật</string>
     <string name="accAdvancedDescExchange">Máy chủ, đăng nhập, hộp thư dùng chung, thư mục Lưu trữ và Thư rác, chính sách của tổ chức, S/MIME</string>
     <string name="advancedSettingsDesc">Đồng bộ và hoạt động nền, chứng chỉ, bảo vệ dữ liệu, các mục của ứng dụng, nhật ký, đặt lại</string>
     <string name="sectionData">Dữ liệu</string>
@@ -3820,7 +3820,7 @@
     <string name="notifyLinesHint">Số dòng của thư hiển thị trong thông báo mở rộng. 8 và 12 dòng cần có nội dung thư trên máy; nếu không sẽ hiện phần đầu.</string>
     <string name="tileIconOnly">Chỉ biểu tượng</string>
     <string name="tileIconText">Biểu tượng và nhãn</string>
-    <string name="favoritesTilesHint">Mục yêu thích hiển thị dạng ô. Nút trước công tắc chọn ô rộng (biểu tượng và nhãn) hoặc ô nhỏ (chỉ biểu tượng).</string>
+    <string name="favoritesTilesHint">Mục yêu thích hiển thị dạng ô. Nút trước công tắc chọn ô rộng (biểu tượng và nhãn) hoặc ô nhỏ (chỉ biểu tượng). Các mục của ứng dụng luôn là biểu tượng, xếp thành hàng dưới các ô.</string>
     <string name="experimentalTitle">Tính năng thử nghiệm</string>
     <string name="experimentalDesc">Tính năng đang thử, mặc định tắt</string>
     <string name="experimentalIntro">Các tính năng mới đang thử. Mặc định tắt; có thể thay đổi, chuyển sang cài đặt chính hoặc bị gỡ bỏ.</string>
@@ -4367,7 +4367,7 @@
     <string name="customGreetingHint">Ví dụ: Chào {to_first_name},</string>
     <string name="customGreetingSample">Trong email</string>
     <string name="faq_drafts_11_q">Làm sao tạo lời chào riêng?</string>
-    <string name="faq_drafts_11_a">Cài đặt → hộp thư → Chữ ký → «Thêm lời chào riêng». Nhập văn bản và chèn trường bằng các nút: {to_address} — tên như trong lời chào chuẩn; {to_first_name} và {to_last_name}; {part_of_day} — «Chào buổi sáng», «Chào buổi chiều» hoặc «Chào buổi tối» theo giờ gửi; tên, chức danh và điện thoại của bạn. Trường không có giá trị sẽ biến mất cùng dấu phẩy thừa. Lời chào mới lập tức trở thành lời chào của hộp thư, và trong thư mọi lời chào của bạn nằm ở nút «Lời chào» phía trên văn bản. Các trường này cũng có trong trình chỉnh sửa chữ ký.</string>
+    <string name="faq_drafts_11_a">Cài đặt → hộp thư → Gửi thư → Chữ ký → «Thêm lời chào riêng». Nhập văn bản và chèn trường bằng các nút: {to_address} — tên như trong lời chào chuẩn; {to_first_name} và {to_last_name}; {part_of_day} — «Chào buổi sáng», «Chào buổi chiều» hoặc «Chào buổi tối» theo giờ gửi; tên, chức danh và điện thoại của bạn. Trường không có giá trị sẽ biến mất cùng dấu phẩy thừa. Lời chào mới lập tức trở thành lời chào của hộp thư, và trong thư mọi lời chào của bạn nằm ở nút «Lời chào» phía trên văn bản. Các trường này cũng có trong trình chỉnh sửa chữ ký.</string>
     <string name="gmailAppPwTitle">Gmail — mật khẩu ứng dụng</string>
     <string name="gmailAppPwHint">Gmail kết nối bằng mật khẩu ứng dụng — mật khẩu riêng cho các ứng dụng thư mà bạn có thể thu hồi bất cứ lúc nào; bạn không nhập mật khẩu Google chính. Bật Xác minh 2 bước trong Tài khoản Google, tạo mật khẩu trên trang \"Mật khẩu ứng dụng\" (đặt tên, ví dụ Ogneliss) rồi nhập vào đây.</string>
     <string name="gmailConnectGoogleServices">Lịch và Danh bạ Google</string>
@@ -4495,7 +4495,7 @@
     <string name="favoritesGroupApps">Mục</string>
     <string name="favoritesSmartHint">Chưa đọc, đã gắn cờ, theo dõi, để sau, VIP và có tệp đính kèm giờ là thư mục thông minh: hãy bật những mục bạn cần</string>
     <string name="smartScopeView">Hộp thư đang mở</string>
-    <string name="smartScopeHint">Hộp thư đang mở là hộp được chọn trong menu (trong trung tâm tài khoản hoặc nhóm là tất cả hộp thư của chúng). Thư mục có hộp thư được chọn chỉ hiện trong menu khi một trong các hộp đó đang mở: hộp thư công việc và cá nhân có thư mục thông minh riêng.</string>
+    <string name="smartScopeHint">Hộp thư đang mở là hộp được chọn trong menu (trong “Tất cả hộp thư” hoặc nhóm là tất cả hộp thư của chúng). Thư mục có hộp thư được chọn chỉ hiện trong menu khi một trong các hộp đó đang mở: hộp thư công việc và cá nhân có thư mục thông minh riêng.</string>
     <string name="tasksShow">Hiển thị tác vụ</string>
     <string name="tasksShowDesc">Trong menu và thanh dưới cùng. Khi tắt, tác vụ bị ẩn nhưng không bị xóa và vẫn đồng bộ với hộp thư</string>
     <string name="tasksHiddenHint">Tác vụ bị ẩn — bật</string>
@@ -4630,4 +4630,20 @@
     <string name="sendingInMin">Gửi sau {n} phút</string>
     <string name="calFreeUntil">Không có sự kiện đến {date}</string>
     <string name="hiddenFoldersN">Thư mục ẩn: {n}</string>
+    <string name="checkMessageTitle">Kiểm tra thư</string>
+    <string name="noteDeleted">Đã xóa ghi chú</string>
+    <string name="peekAllActions">Tất cả thao tác</string>
+    <string name="accSending">Gửi thư</string>
+    <string name="sigInReplies">{a}, khi trả lời: {b}</string>
+    <string name="oofOtherAccount">Trả lời tự động đang bật cho {email}. Nếu bật ở đây, ở đó sẽ tắt.</string>
+    <string name="oofReplaceTitle">Thay văn bản của bạn bằng mẫu?</string>
+    <string name="replaceAction">Thay</string>
+    <string name="sigTextEmpty">Nhập nội dung chữ ký</string>
+    <string name="serverHostEmpty">Nhập địa chỉ máy chủ</string>
+    <string name="serverPortBad">Cổng là số từ 1 đến 65535</string>
+    <string name="encryptionNone">Không mã hóa</string>
+    <string name="smimeReplaceCert">Thay chứng chỉ</string>
+    <string name="authWrongPassword">Sai tên đăng nhập hoặc mật khẩu</string>
+    <string name="pinFingerprintBad">Không giống dấu vân tay SHA-256</string>
+    <string name="domainInvalid">Nhập tên miền, ví dụ example.com</string>
 </resources>

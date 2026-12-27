@@ -95,9 +95,13 @@ class EmailListTile extends ConsumerWidget {
   /// «На контроле»: вместо даты получения — срок («до завтра»).
   final bool showControlDue;
 
+  /// Дата стоит в заголовке дня над письмом — справа только время.
+  final bool timeOnly;
+
   const EmailListTile({
     this.showLaterTime = false,
     this.showControlDue = false,
+    this.timeOnly = false,
     this.showFolderBadge = false,
     this.showAccountMark = false,
     this.sharedMailboxEmail,
@@ -775,11 +779,11 @@ class EmailListTile extends ConsumerWidget {
     return name.isNotEmpty ? initialOf(name) : '?';
   }
 
-  // Локале-зависимый штамп: сегодня — время, в этом году — день и месяц, иначе
+  // Под заголовком дня — время ([timeOnly]). Иначе локале-зависимый штамп: сегодня — время, в этом году — день и месяц, иначе
   // дата. Форматы кэшируются внутри AppDateFormat (раньше локаль 'ru' и 24-часовое
   // время были зашиты — для en это неверно).
   String _formatTime(BuildContext context, DateTime dateUtc) =>
-      AppDateFormat.listStamp(context, dateUtc);
+      timeOnly ? AppDateFormat.time(context, dateUtc) : AppDateFormat.listStamp(context, dateUtc);
 }
 
 

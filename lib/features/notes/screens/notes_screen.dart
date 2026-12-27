@@ -29,7 +29,7 @@ import 'note_edit_screen.dart';
 import '../../../widgets/common/section_search_button.dart';
 import '../../../core/theme/ogneliss_look.dart';
 import '../../../core/platform/app_share.dart';
-import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../widgets/common/undo_strip.dart' show showUndoNotice;
 import '../../../core/errors/error_text.dart';
 
 class NotesScreen extends ConsumerStatefulWidget {
@@ -380,13 +380,11 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
 
   Future<void> _delete(Note note) async {
     final l10n = AppLocalizations.of(context);
-    final name = note.title.trim().isEmpty ? note.body.trim().split('\n').first : note.title.trim();
-    final ok = await confirmDestructive(context,
-        title: l10n.tr('deleteNamedQ').replaceAll('{name}', name.length > 60 ? '${name.substring(0, 60)}…' : name));
-    if (!ok || !mounted) return;
+    final notes = ref.read(notesNotifierProvider);
     if (_pane?.id == note.id) setState(() => _pane = null);
-    await ref.read(notesNotifierProvider).delete(note.id);
     unawaited(HapticFeedback.mediumImpact());
+    final deleted = await notes.delete(note.id);
+    if (deleted != null) showUndoNotice(l10n.tr('noteDeleted'), () => unawaited(notes.restore(deleted)));
   }
 }
 

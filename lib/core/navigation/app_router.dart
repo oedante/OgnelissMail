@@ -100,6 +100,7 @@ import '../../features/settings/screens/privacy_settings_screen.dart';
 import '../../features/settings/screens/data_settings_screen.dart';
 import '../../features/settings/screens/widgets_settings_screen.dart';
 import '../../features/mail/screens/accounts_board_screen.dart' show AccountsBoardScreen;
+import '../../features/mail/providers/mail_providers.dart' show newMailAccountProvider;
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -236,7 +237,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/compose', name: 'compose',
         pageBuilder: (_, state) {
-          final q = state.uri.queryParameters;
+          var q = state.uri.queryParameters;
+          // Новое письмо — от ящика по правилу [newMailAccountProvider]:
+          // отдельное окно не знает, открыты ли сейчас «Все ящики».
+          if (!q.containsKey('accountId') &&
+              !q.containsKey('replyToId') && !q.containsKey('forwardFromId') && !q.containsKey('draftId')) {
+            final from = ref.read(newMailAccountProvider)?.id;
+            if (from != null) q = {...q, 'accountId': from};
+          }
           // Компьютер (2.5.4, «многооконный режим как в Outlook»): новое
           // письмо, ответ, пересылка, черновик — отдельным окном; эта
           // страница только открывает его и закрывается. Окно не создалось
@@ -445,9 +453,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/settings/auto-reply', name: 'auto-reply', pageBuilder: (_, st) => settingsRoutePage(st, AutoReplyScreen(accountId: st.uri.queryParameters['accountId']))),
       GoRoute(path: '/settings/signatures', name: 'signatures-settings', pageBuilder: (_, st) => settingsRoutePage(st, SignaturesSettingsScreen(accountId: st.uri.queryParameters['accountId']))),
       GoRoute(path: '/settings/accounts', name: 'accounts-settings', pageBuilder: (_, st) => settingsRoutePage(st, const AccountsSettingsScreen())),
-      GoRoute(path: '/settings/account/:id', name: 'account-settings', pageBuilder: (_, st) => settingsRoutePage(st, AccountScreen(accountId: st.pathParameters['id']!))),
-      // «Расширенные настройки» ящика (1.8.0).
-      GoRoute(path: '/settings/account/:id/advanced', name: 'account-advanced', pageBuilder: (_, st) => settingsRoutePage(st, AccountScreen(accountId: st.pathParameters['id']!, advanced: true))),
+      // Ключ — по ящику: при переключении ящика (replace) страница та же, и
+      // поля вложенных строк оставались от прежнего — пароль приложения
+      // одного ящика можно было записать другому (26.12.2026).
+      GoRoute(
+          path: '/settings/account/:id',
+          name: 'account-settings',
+          pageBuilder: (_, st) => settingsRoutePage(
+              st, AccountScreen(key: ValueKey('account-${st.pathParameters['id']}'), accountId: st.pathParameters['id']!))),
+      // «Получение», «Отправка» (26.12.2026) и «Расширенные» (1.8.0).
+      for (final p in const [AccountPage.receiving, AccountPage.sending, AccountPage.advanced])
+        GoRoute(
+            path: '/settings/account/:id/${p.name}',
+            name: 'account-${p.name}',
+            pageBuilder: (_, st) => settingsRoutePage(
+                st,
+                AccountScreen(
+                    key: ValueKey('account-${p.name}-${st.pathParameters['id']}'),
+                    accountId: st.pathParameters['id']!,
+                    page: p))),
       GoRoute(path: '/settings/security', name: 'security-settings', pageBuilder: (_, st) => settingsRoutePage(st, const SecuritySettingsScreen())),
       GoRoute(
           path: '/settings/permissions',
@@ -488,7 +512,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               const SizedBox(height: Space.l),
               Text('${state.uri}'),
               const SizedBox(height: Space.xl),
-              ElevatedButton(onPressed: () => context.go('/mail'), child: Text(l10n.tr('routerGoHome'))),
+              FilledButton(onPressed: () => context.go('/mail'), child: Text(l10n.tr('routerGoHome'))),
             ],
           ),
         ),

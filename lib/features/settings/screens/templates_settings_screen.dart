@@ -97,7 +97,6 @@ class _TemplatesSettingsScreenState extends ConsumerState<TemplatesSettingsScree
                     controller: _phoneCtrl,
                     decoration: InputDecoration(
                       labelText: l10n.tr('phoneForField'),
-                      border: const OutlineInputBorder(),
                       isDense: true,
                     ),
                     keyboardType: TextInputType.phone,
@@ -165,7 +164,6 @@ class _TemplatesSettingsScreenState extends ConsumerState<TemplatesSettingsScree
                 decoration: InputDecoration(
                   labelText: l10n.tr('templateBodyHint'),
                   alignLabelWithHint: true,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: Space.m),

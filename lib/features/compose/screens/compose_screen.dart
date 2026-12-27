@@ -74,6 +74,7 @@ import '../../../services/mail/offline_send_service.dart';
 import '../../settings/providers/feature_flags_provider.dart';
 import '../widgets/recipients_check.dart';
 import '../widgets/dlp_check.dart';
+import '../widgets/send_check.dart';
 import '../../../services/mail/attachment_hint_service.dart';
 import '../../../services/mail/paste_cleaner.dart';
 import '../../../widgets/common/shared_mailbox_badge.dart';
@@ -2506,7 +2507,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
             },
             itemBuilder: (_) => [
               _menuItem('later', AppIcons.schedule_send, l10n.tr('scheduleSend')),
-              _menuItem('importance', AppIcons.flag, l10n.tr('importance')),
+              _menuItem('importance', AppIcons.priority_high, l10n.tr('importance')),
               // Категории письма (29.11.2026) — на копию в «Отправленных».
               AppMenuEntry(
                 value: 'categories',
@@ -4122,43 +4123,20 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         (v) => setState(() => _importance = v),
       );
 
-  /// Гриф письма: метка в начале темы («[ДСП] …») — видна в любом клиенте,
-  /// у получателя с Ogneliss письмо защищено. Пометка Outlook
-  /// (чувствительность) выводится из грифа при отправке — см. [_sensitivity].
-  /// Шифрование: у каждого получателя должен быть сертификат (он
-  /// запоминается из его подписанного письма). Нет — предложить отправить без
-  /// шифрования (подпись остаётся) или вернуться.
-  Future<bool> _smimeAllowsSend(AppLocalizations l10n) async {
-    if (!_smimeAvailable || !_smimeEncrypt) return true;
+  /// Адресаты без сертификата, если письмо просили зашифровать (сертификат
+  /// запоминается из подписанного письма адресата): спросить, отправлять ли
+  /// без шифрования — подпись остаётся.
+  List<String> _smimeMissingPeers() {
+    if (!_smimeAvailable || !_smimeEncrypt) return const [];
     final missing = ref.read(smimeServiceProvider).missingPeers([
       for (final r in [..._toRecipients, ..._ccRecipients, ..._bccRecipients]) r.email,
     ]);
-    if (missing.isEmpty) return true;
+    if (missing.isEmpty || _smimeTouched) return missing;
     // Шифрование включено настройкой ящика («если возможно») — письмо уходит
     // подписанным без шифрования, без вопросов. Включено в этом письме —
     // спросить.
-    if (!_smimeTouched) {
-      setState(() => _smimeEncrypt = false);
-      return true;
-    }
-    final choice = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        icon: const Icon(AppIcons.no_encryption),
-        title: Text(l10n.tr('smimeNoPeerTitle')),
-        content: Text(l10n.tr('smimeNoPeer').replaceAll('{list}', missing.join(', '))),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, 'plain'), child: Text(l10n.tr('smimeSendUnencrypted'))),
-        ],
-      ),
-    );
-    if (choice != 'plain' || !mounted) return false;
-    setState(() {
-      _smimeTouched = true;
-      _smimeEncrypt = false;
-    });
-    return true;
+    setState(() => _smimeEncrypt = false);
+    return const [];
   }
 
   /// Подпись и шифрование S/MIME этого письма (у ящика есть сертификат).
@@ -4593,7 +4571,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(Space.l, Space.l, Space.s, Space.s),
+                padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.s, Space.s),
                 child: Row(
                   children: [
                     Text(l10n.tr('distributionGroups'),
@@ -5256,32 +5234,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// группе рассылки, внешних получателях и забытом вложении и мимо «Защиты
   /// данных», даже когда она запрещает отправку. false — не отправлять.
   Future<bool> _checksBeforeSend(AppLocalizations l10n) async {
-    if (!await _smimeAllowsSend(l10n)) return false;
-    if (!mounted) return false;
-
-    // Группы рассылки среди получателей: письмо уйдёт всем их участникам —
-    // одна строка в «Кому» может означать сотни человек. Подтверждение один
-    // раз перед отправкой (раскрыть группу можно нажатием на неё).
-    final groups = [..._toRecipients, ..._ccRecipients]
-        .where((r) => _groupEmails.contains(r.email.toLowerCase()))
-        .toList();
-    if (groups.isNotEmpty) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          icon: const Icon(AppIcons.groups),
-          title: Text(l10n.tr('groupSendTitle')),
-          content: Text(l10n.tr('groupSendBody').replaceAll('{groups}', groups.map((g) => g.label).join(', '))),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('send'))),
-          ],
-        ),
-      );
-      if (ok != true || !mounted) return false;
-    }
-
-    // «Защита данных» — политика организации, для рабочих ящиков.
+    // «Защита данных» — политика организации, для рабочих ящиков. Запрещает
+    // отправку — остальные вопросы не нужны.
     final dlp = checkDlp(
       ref.read,
       l10n: l10n,
@@ -5291,81 +5245,120 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       body: _authoredPlain,
       attachmentNames: [for (final f in _attachments) f.name],
     );
-    if (dlp != null && !await showDlpWarningDialog(context, dlp)) return false;
-    if (!mounted) return false;
-
-    // Подтверждение получателей: внешние адресаты и/или большой список (reply-all).
-    // Защита от случайной отправки за пределы организации и reply-all-штормов.
-    if (!await _confirmRecipients(l10n)) return false;
+    if (dlp != null && dlp.hasBlockingViolations) {
+      await showDlpWarningDialog(context, dlp);
+      return false;
+    }
 
     // Часть вложений оригинала не скачана: их докачивает фон, а что не
     // успело — отправка (сразу или из очереди, когда будет связь) либо
     // приложит сервер при пересылке Exchange (1.6.18). Окна «скачиваю…»
     // перед отправкой больше нет.
+    final body = await _getBodyHtmlAsync();
+    if (!mounted) return false;
 
+    final unencrypted = _smimeMissingPeers();
+    final items = [
+      if (unencrypted.isNotEmpty)
+        SendCheckItem(
+          icon: AppIcons.no_encryption,
+          title: l10n.tr('smimeNoPeerTitle'),
+          lines: [l10n.tr('smimeNoPeer').replaceAll('{list}', unencrypted.join(', '))],
+        ),
+      if (dlp != null)
+        SendCheckItem(
+          icon: AppIcons.security,
+          title: l10n.tr('dlpSecurityWarning'),
+          lines: [
+            for (final v in dlp.violations)
+              [
+                dlpViolationText(v, l10n),
+                if (v.matchedText?.isNotEmpty ?? false) l10n.tr('dlpFound').replaceAll('{text}', v.matchedText!),
+              ].join('\n'),
+          ],
+        ),
+      ..._recipientChecks(l10n),
+      ..._contentChecks(body, l10n),
+    ];
+    final answer = await showSendCheck(
+      context,
+      items,
+      sendLabel: unencrypted.isNotEmpty ? l10n.tr('smimeSendUnencrypted') : null,
+    );
+    if (!mounted) return false;
+    // «Добавить вложение» открывает выбор файла (26.12.2026: раньше кнопка
+    // только закрывала окно); касание мимо окна — вернуться к письму.
+    if (answer == SendCheckAnswer.attach) await _pickAttachments();
+    if (answer != SendCheckAnswer.send || !mounted) return false;
+    if (unencrypted.isNotEmpty) {
+      setState(() {
+        _smimeTouched = true;
+        _smimeEncrypt = false;
+      });
+    }
+    return true;
+  }
+
+  /// Что проверить в получателях: группы рассылки, большой список, адреса
+  /// вне организации.
+  List<SendCheckItem> _recipientChecks(AppLocalizations l10n) {
+    // Группы рассылки: письмо уйдёт всем их участникам — одна строка в
+    // «Кому» может означать сотни человек (раскрыть группу можно нажатием).
+    final groups = [..._toRecipients, ..._ccRecipients]
+        .where((r) => _groupEmails.contains(r.email.toLowerCase()))
+        .toList();
+    // Внешние адресаты — только у рабочего ящика (recipients_check.dart: та
+    // же проверка у поручений). Защита от случайной отправки за пределы
+    // организации и от «ответить всем» на сотню адресов.
+    final all = [..._toRecipients, ..._ccRecipients, ..._bccRecipients];
+    final confirm = ref.read(featureFlagsProvider).confirmRecipients;
+    final external = confirm ? externalDomainsOf(_fromAccount, [for (final r in all) r.email]) : const <String>{};
+    final lines = [
+      if (confirm && all.length >= _manyRecipientsThreshold)
+        l10n.tr('goesToNRecipients').replaceAll('{n}', '${all.length}'),
+      if (external.isNotEmpty) externalRecipientsLine(external, l10n),
+    ];
+    return [
+      if (groups.isNotEmpty)
+        SendCheckItem(
+          icon: AppIcons.groups,
+          title: l10n.tr('groupSendTitle'),
+          lines: [l10n.tr('groupSendBody').replaceAll('{groups}', groups.map((g) => g.label).join(', '))],
+        ),
+      if (lines.isNotEmpty)
+        SendCheckItem(icon: AppIcons.group, title: l10n.tr('checkRecipients'), lines: lines),
+    ];
+  }
+
+  /// Что проверить в самом письме: размер и забытое вложение.
+  List<SendCheckItem> _contentChecks(String bodyHtml, AppLocalizations l10n) {
     // Встроенные картинки (скриншот вставили прямо в письмо) раздувают тело:
     // base64 длиннее оригинала на треть, а серверы режут письма по общему
-    // размеру. Предупреждаем один раз, решение оставляем за человеком.
-    final bodyForCheck = await _getBodyHtmlAsync();
-    final inline = PasteCleaner.inlineImages(bodyForCheck);
-    if (PasteCleaner.bodyBytes(bodyForCheck) > PasteCleaner.warnBodyBytes) {
-      if (!mounted) return false;
-      final proceed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          icon: const Icon(AppIcons.photo_size_select_large),
-          title: Text(l10n.tr('largeBodyTitle')),
-          content: Text(l10n.tr('largeBodyBody')
-              .replaceAll('{mb}', (PasteCleaner.bodyBytes(bodyForCheck) / 1048576).toStringAsFixed(1))
-              .replaceAll('{n}', '${inline.count}')),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.tr('cancel')),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.tr('sendAnyway')),
-            ),
+    // размеру. Решение оставляем за человеком.
+    final bytes = PasteCleaner.bodyBytes(bodyHtml);
+    return [
+      if (bytes > PasteCleaner.warnBodyBytes)
+        SendCheckItem(
+          icon: AppIcons.photo_size_select_large,
+          title: l10n.tr('largeBodyTitle'),
+          lines: [
+            l10n
+                .tr('largeBodyBody')
+                .replaceAll('{mb}', (bytes / 1048576).toStringAsFixed(1))
+                .replaceAll('{n}', '${PasteCleaner.inlineImages(bodyHtml).count}'),
           ],
         ),
-      );
-      if (proceed != true) return false;
-    }
-
-    // «Вы упомянули вложение, но не прикрепили файл» — типовая ошибка деловой
-    // переписки. Цитируемая часть исключается, иначе предупреждение
-    // срабатывало бы почти на каждый ответ.
-    if (AttachmentHintService.shouldWarn(
-      bodyText: _bodyPlain,
-      hasAttachments: _attachments.isNotEmpty,
-    )) {
-      if (!mounted) return false;
-      final proceed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          icon: const Icon(AppIcons.attach_file),
-          title: Text(l10n.tr('attachmentMissingTitle')),
-          content: Text(l10n.tr('attachmentMissingBody')),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(l10n.tr('addAttachment')),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(l10n.tr('sendAnyway')),
-            ),
-          ],
+      // «Вы упомянули вложение, но не прикрепили файл» — типовая ошибка
+      // деловой переписки. Цитируемая часть исключается, иначе предупреждение
+      // срабатывало бы почти на каждый ответ.
+      if (AttachmentHintService.shouldWarn(bodyText: _bodyPlain, hasAttachments: _attachments.isNotEmpty))
+        SendCheckItem(
+          icon: AppIcons.attach_file,
+          title: l10n.tr('attachmentMissingTitle'),
+          lines: [l10n.tr('attachmentMissingBody')],
+          offersAttach: true,
         ),
-      );
-      // «Добавить вложение» открывает выбор файла (26.12.2026: раньше кнопка
-      // только закрывала окно); касание мимо окна — вернуться к письму.
-      if (proceed == false && mounted) await _pickAttachments();
-      if (proceed != true) return false;
-    }
-
-    return mounted;
+    ];
   }
 
   Future<void> _onSendGuarded(AppLocalizations l10n, AppSettings settings) async {
@@ -5663,30 +5656,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
 
   /// Порог «большого списка» для предупреждения о reply-all.
   static const int _manyRecipientsThreshold = 8;
-
-  /// Подтверждение получателей: если есть внешние адресаты (домен вне
-  /// организации) и/или получателей слишком много — показать предупреждение.
-  /// Возвращает true, если можно отправлять. Управляется флагом (по умолчанию вкл).
-  Future<bool> _confirmRecipients(AppLocalizations l10n) async {
-    final flags = ref.read(featureFlagsProvider);
-    if (!flags.confirmRecipients) return true;
-
-    final all = [..._toRecipients, ..._ccRecipients, ..._bccRecipients];
-    if (all.isEmpty) return true;
-
-    // Внешние адресаты — только у рабочего ящика (recipients_check.dart:
-    // та же проверка у поручений).
-    final externalDomains = externalDomainsOf(_fromAccount, [for (final r in all) r.email]);
-    final many = all.length >= _manyRecipientsThreshold;
-
-    if (externalDomains.isEmpty && !many) return true; // всё в порядке
-
-    final lines = <String>[
-      if (many) l10n.tr('goesToNRecipients').replaceAll('{n}', '${all.length}'),
-      if (externalDomains.isNotEmpty) externalRecipientsLine(externalDomains, l10n),
-    ];
-    return showRecipientsWarning(context, lines);
-  }
 
   /// Настоящая отправка: sendOrQueue → уведомление → закрыть экран.
   /// Письмо ушло (отправлено/запланировано/переслано сервером) — черновик

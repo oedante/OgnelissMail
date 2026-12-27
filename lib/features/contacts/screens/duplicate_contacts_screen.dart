@@ -17,6 +17,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../widgets/ui/empty_state.dart';
 
 class DuplicateContactsScreen extends ConsumerStatefulWidget {
   const DuplicateContactsScreen({super.key});
@@ -166,17 +167,7 @@ class _DuplicateContactsScreenState extends ConsumerState<DuplicateContactsScree
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _groups.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(AppIcons.done_all, size: 48, color: theme.colorScheme.onSurfaceVariant),
-                      const SizedBox(height: Space.m),
-                      Text(l10n.tr('noDuplicatesFound'),
-                          style: TextStyle(color: AppColors.mutedText(context))),
-                    ],
-                  ),
-                )
+              ? EmptyState(icon: AppIcons.done_all, title: l10n.tr('noDuplicatesFound'))
               : Stack(
                   children: [
                     ListView.builder(

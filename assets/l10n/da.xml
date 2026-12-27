@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo giver adgang til kalender og kontakter med en app-adgangskode: Yahoo-kontoindstillinger → Sikkerhed → App-adgangskode.</string>
     <string name="davAppPwHintYandex">Ingen adgangskode er nødvendig, når du er logget ind med Yandex ID. For en postkasse, der er tilføjet med en adgangskode, skal du oprette app-adgangskoder til Kalender og Kontakter på id.yandex.ru → Sikkerhed.</string>
     <string name="davAppPwSaved">Gemt. Kalenderen opdateres ved næste synkronisering.</string>
-    <string name="allAccounts">Kontohub</string>
+    <string name="allAccounts">Alle postkasser</string>
     <string name="allDay">Hele dagen</string>
     <string name="appearance">Udseende</string>
     <string name="archive">Arkiv</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Begræns mailstørrelse</string>
     <string name="threadingDesc">Saml mails med samme emne i samtaler</string>
     <string name="noAccounts">Ingen konti</string>
-    <string name="accountsHint">Hovedkontoen bruges som standard til afsendelse. Du kan vælge en hvilken som helst konto, når du skriver en mail (»send som«).</string>
+    <string name="accountsHint">En ny mail sendes fra den åbne postkasse; i »Alle postkasser« og i en gruppe fra den primære. I selve mailen kan du vælge en hvilken som helst postkasse.</string>
     <string name="primaryChip">primær</string>
     <string name="unreadShort">ulæst</string>
     <string name="resyncStarted">Gensynkronisering er startet</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Betroede domæner</string>
     <string name="trustedDomainsDesc">Virksomheds-/selvsignerede CA\'er accepteres for disse domæner</string>
     <string name="pinningRules">Certifikater efter fingeraftryk</string>
-    <string name="pinningRulesDesc">For disse servere accepteres et certifikat med det angivne SHA-256-fingeraftryk, selv om systemet ikke stoler på det (selvsigneret eller udstedt af en intern CA).</string>
+    <string name="pinningRulesDesc">Appen opretter kun forbindelse til disse servere og deres underdomæner, hvis certifikatets fingeraftryk passer. Ellers ingen forbindelse.</string>
     <string name="pinNoRules">Ingen endnu. Et certifikat, du accepterer via fingeraftryk ved login, vises også her.</string>
     <string name="fingerprintsCount">fingeraftryk</string>
     <string name="deleteRule">Slet regel</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Tilgængelige kommandoer:\n\n• »Skriv [navn]« — ny mail\n• »Svar« — svar på den aktuelle\n• »Slet« — slet mailen\n• »Find [tekst]« — søg\n• »Læs« — læs mailen højt\n• »Arkivér« — flyt til arkiv\n• »Opret møde« — ny begivenhed\n• »Opgaver« — opgaveliste\n• »Indstillinger« — åbn indstillinger</string>
     <string name="close">Luk</string>
     <string name="gesturesTitle">Styringsbevægelser</string>
-    <string name="gesturesBody">I maillisten:\n• Stryg til højre eller venstre — handlinger fra Indstillinger → Mailliste → Stryg. Du kan angive to handlinger pr. side.\n• Langt tryk — markér mails.\n• Knib sammen — kun ulæste; knib ud — ryd filteret.\n• Træk ned — tjek mail.\n• Tilbage fra en mappe eller et filter — til Indbakke.\n\nI en samtale:\n• Stryg til venstre eller højre — næste eller forrige mail i samtalen.</string>
+    <string name="gesturesBody">I maillisten:\n• Stryg til højre eller venstre — handlinger fra Indstillinger → Mailliste → Stryg. Du kan angive to handlinger pr. side.\n• Hold på en mail — kort med knapper; cirklen til venstre — markér.\n• Knib sammen — kun ulæste; knib ud — ryd filteret.\n• Træk ned — tjek mail.\n• Tilbage fra en mappe eller et filter — til Indbakke.\n\nI en samtale:\n• Stryg til venstre eller højre — næste eller forrige mail i samtalen.</string>
     <string name="newRule">Ny regel</string>
     <string name="noRules">Ingen regler</string>
     <string name="noRulesHint">Opret regler til automatisk\nbehandling af indgående mails</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">»{name}« er et program eller et script. Den slags vedhæftede filer indeholder ofte malware, så appen kører dem ikke. Hvis du forventede filen, så gem den og scan den med antivirussoftware, eller kontakt din administrator.</string>
     <string name="attWarnTitle">Åbn filen?</string>
     <string name="attWarnBody">»{name}« kan indeholde makroer eller aktivt indhold. Åbn den kun, hvis du har tillid til afsenderen og forventede filen.</string>
-    <string name="archiveFolderNotFound">Ingen arkivmappe fundet. Vælg en under Indstillinger → postkasse → Avancerede indstillinger → Arkivmappe.</string>
+    <string name="archiveFolderNotFound">Ingen arkivmappe fundet. Vælg en under Indstillinger → postkasse → Modtagelse → Arkivmappe.</string>
     <string name="trashFolderNotFound">Mappen Slettet post blev ikke fundet</string>
     <string name="deleteForeverTitle">Slet permanent?</string>
     <string name="deleteForeverBody">Mailen ligger allerede i Slettet post. Den fjernes fra serveren og kan ikke gendannes.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">Forbereder PDF…</string>
     <string name="pdfExportFailed">PDF\'en kunne ikke oprettes</string>
     <string name="account">Konto</string>
-    <string name="junkFolderNotFound">Ingen mappe til uønsket mail fundet. Vælg en under Indstillinger → postkasse → Spammappe.</string>
+    <string name="junkFolderNotFound">Ingen mappe til uønsket mail fundet. Vælg en under Indstillinger → postkasse → Modtagelse → Spammappe.</string>
     <string name="movedToJunk">Flyttet til Uønsket mail</string>
     <string name="movedToJunkLearned">Flyttet til spam. Fremtidige mails fra {sender} havner også der</string>
     <string name="spamLearn">Husk spamafsendere</string>
@@ -2282,7 +2282,7 @@
     <string name="oofStatusOn">Automatiske svar er slået til</string>
     <string name="oofStatusOff">Automatiske svar er slået fra</string>
     <string name="oofStatusScheduled">Planlagt: {from} — {to}</string>
-    <string name="oofLoadFailed">Serveren svarede ikke — indstillingerne blev ikke indlæst. Tjek forbindelsen, og åbn skærmen igen.</string>
+    <string name="oofLoadFailed">Serveren svarede ikke. Det vides ikke, om autosvar er slået til, så det kan ikke ændres her endnu.</string>
     <string name="oofServerNote">Gemt på Exchange-serveren: virker også, når enheden er slukket, og vises i Outlook.</string>
     <string name="oofDeviceNote">Denne konto har ingen automatiske svar på serveren via IMAP: enheden svarer, og kun mens appen modtager mail. Det er mere pålideligt at slå det til i indstillingerne på mailens websted.</string>
     <string name="oofOpenWeb">Åbn mailindstillinger på webstedet</string>
@@ -2497,7 +2497,7 @@
     <string name="backupFromLogin">Gendan fra en sikkerhedskopi</string>
     <string name="helpWhat">Læs mere</string>
     <string name="notifySectionMail">Ny mail</string>
-    <string name="notifyNewMailHint">Der vises en notifikation, når appen modtager en mail: med det samme (Øjeblikkelig tilstand) eller ved en planlagt kontrol. Hvordan mail kontrolleres, indstilles for hver konto: Indstillinger → konto → Tjek mail.\n\nIngen notifikation for: Sendt, Kladder og Spam, dine egne mails, mails, der er ældre end to dage, og mails, som en regel har markeret som lydløse.</string>
+    <string name="notifyNewMailHint">Der vises en notifikation, når appen modtager en mail: med det samme (Øjeblikkelig tilstand) eller ved en planlagt kontrol. Hvordan mail kontrolleres, indstilles for hver konto: Indstillinger → konto → Modtagelse → Tjek mail.\n\nIngen notifikation for: Sendt, Kladder og Spam, dine egne mails, mails, der er ældre end to dage, og mails, som en regel har markeret som lydløse.</string>
     <string name="focusModeHint">Uden for de valgte tidspunkter får du ingen mailnotifikationer. Omkring hvert tidspunkt (±15 minutter) kommer der én samlet oversigt: hvor mange mails der kom, mens der var stille, og fra hvem.\n\nMails fra VIP\'er, med VIP-ord i emnet og fra en “Giv altid notifikation”-regel giver besked med det samme.\n\nSelve mailen kommer som sædvanlig – kun notifikationerne ændres. I stille timer venter oversigten, til de slutter.</string>
     <string name="notifySectionImportant">Vigtige mails</string>
     <string name="sectionNotifyBg">Notifikationer og baggrund</string>
@@ -2543,9 +2543,9 @@
     <string name="scheduleOffHours">Resten af tiden</string>
     <string name="scheduleAccounts">Konti efter plan</string>
     <string name="scheduleNoAccounts">Ingen endnu: vælg Efter plan under kontoens Tjek mail</string>
-    <string name="scheduleHelp">Øjeblikkelig levering (push) holder en forbindelse til serveren åben og vækker enheden hvert par minutter. Om natten og i weekenden spilder det batteri.\n\nMed Efter plan ankommer mail øjeblikkeligt i arbejdstiden og på arbejdsdage, og resten af tiden tjekker appen hvert 15., 30. eller 60. minut.\n\nPlanen deles af alle konti, der er sat til Efter plan (Indstillinger → konto → Tjek mail). Andre tilstande — Øjeblikkelig, Hvert 15. minut osv. — virker som før.</string>
+    <string name="scheduleHelp">Øjeblikkelig levering (push) holder en forbindelse til serveren åben og vækker enheden hvert par minutter. Om natten og i weekenden spilder det batteri.\n\nMed Efter plan ankommer mail øjeblikkeligt i arbejdstiden og på arbejdsdage, og resten af tiden tjekker appen hvert 15., 30. eller 60. minut.\n\nPlanen deles af alle konti, der er sat til Efter plan (Indstillinger → konto → Modtagelse → Tjek mail). Andre tilstande — Øjeblikkelig, Hvert 15. minut osv. — virker som før.</string>
     <string name="expScheduleDesc">Øjeblikkeligt i arbejdstiden, ellers med et interval</string>
-    <string name="expScheduleHint">Kontoens tilstand “Efter plan” under Tjek mail. I arbejdstiden og på arbejdsdage (som standard 7:00–19:00, man–fre) ankommer mail øjeblikkeligt; ellers tjekkes den hvert 15., 30. eller 60. minut. Slås til pr. konto: Indstillinger → konto → Tjek mail.</string>
+    <string name="expScheduleHint">Kontoens tilstand “Efter plan” under Tjek mail. I arbejdstiden og på arbejdsdage (som standard 7:00–19:00, man–fre) ankommer mail øjeblikkeligt; ellers tjekkes den hvert 15., 30. eller 60. minut. Slås til pr. konto: Indstillinger → konto → Modtagelse → Tjek mail.</string>
     <string name="ruleAlwaysNoMove">“Giv altid besked” og “Flyt til mappe” virker ikke sammen: efter flytningen kan notifikationen ikke åbne mailen. Vælg én.</string>
     <string name="focusDigestTitle">Mail i fokustiden</string>
     <string name="bgHintStrip">Enheden kan stoppe appen i baggrunden — notifikationer kommer for sent</string>
@@ -2626,8 +2626,8 @@
     <string name="myDayDeferredCancelQ">Annuller den planlagte afsendelse?</string>
     <string name="srvRulesTitle">Serverregler</string>
     <string name="srvRulesSection">Exchange-regler</string>
-    <string name="srvRulesIntro">Regler fra Outlook og OWA: slå til eller fra</string>
-    <string name="srvRulesMore">Exchange kører selv disse regler — også når enheden er slukket. Opret og rediger dem i Outlook eller OWA; her kan du slå dem til eller fra.\n\nRegler, som kun Outlook på en computer kører (f.eks. afspilning af en lyd eller start af et program), vises ikke af serveren. Hvis der findes sådanne regler, kan serveren afvise ændringer herfra — ændr da reglen i Outlook.</string>
+    <string name="srvRulesIntro">Serveren udfører reglerne, også når enheden er slukket</string>
+    <string name="srvRulesMore">Exchange udfører selv reglerne, også når enheden er slukket. Her kan du oprette, slå til, slå fra og slette dem. Betingelser ændres i Outlook eller OWA.\n\nRegler, som kun Outlook på en computer kører (f.eks. afspilning af en lyd eller start af et program), vises ikke af serveren. Hvis der findes sådanne regler, kan serveren afvise ændringer herfra — ændr da reglen i Outlook.</string>
     <string name="srvRulesEmpty">Ingen regler på serveren</string>
     <string name="srvRulesOutlookBlob">Serveren afviste at ændre reglen: postkassen har regler, som kun Outlook på en computer kører. Hvis du vil beholde dem, skal du ændre reglen i Outlook eller OWA.</string>
     <string name="srvRulesBlobHint">Postkassen har Outlook-regler, der kun gælder på computeren – serveren afviser muligvis ændringer herfra.</string>
@@ -3247,7 +3247,7 @@
     <string name="faq_mail_3_q">Hvordan får jeg en slettet mail tilbage?</string>
     <string name="faq_mail_3_a">Lige efter sletning vises en bjælke »Mail slettet · Fortryd« med en nedtælling på 7 sekunder nederst på listen, over det nederste panel – tryk på Fortryd. Arkivér og Flyt til uønsket mail kan fortrydes på samme måde. Senere kan du finde mailen i Slettet post og flytte den tilbage; for Exchange-postkasser findes også Gendan slettede elementer i Indstillinger.</string>
     <string name="faq_mail_4_q">Hvor lægger Arkivér og Flyt til uønsket mail en mail?</string>
-    <string name="faq_mail_4_a">Arkivér flytter mailen ud af indbakken til arkivmappen uden at slette noget, ligesom knappen Arkivér i Outlook. Flyt til uønsket mail lægger den i spammappen: dens mails vises ikke i Al mail og giver dig ikke notifikationer, og Ikke spam flytter en mail tilbage til indbakken. Exchange markerer ikke disse mapper særskilt, så appen genkender dem på navn på mange sprog (Archive, Arkiv, Junk Email, Uønsket mail…). Hvis den valgte den forkerte mappe eller ingen, så vælg selv en: Indstillinger → postkasse → Avancerede indstillinger → Arkivmappe og Spammappe.</string>
+    <string name="faq_mail_4_a">Arkivér flytter mailen ud af indbakken til arkivmappen uden at slette noget, ligesom knappen Arkivér i Outlook. Flyt til uønsket mail lægger den i spammappen: dens mails vises ikke i Al mail og giver dig ikke notifikationer, og Ikke spam flytter en mail tilbage til indbakken. Exchange markerer ikke disse mapper særskilt, så appen genkender dem på navn på mange sprog (Archive, Arkiv, Junk Email, Uønsket mail…). Hvis den valgte den forkerte mappe eller ingen, så vælg selv en: Indstillinger → postkasse → Modtagelse → Arkivmappe og Spammappe.</string>
     <string name="faq_mail_5_q">Hvad gør et langt tryk på en mail?</string>
     <string name="faq_mail_5_a">Det åbner mailkortet med knapper: svar, videresend, læst, hold øje med. Mere viser alle handlinger i grupper. Du kan holde fingeren nede, glide den hen på en knap og slippe. Et langt tryk på afsenderens billede markerer flere mails.</string>
     <string name="faq_mail_6_q">Hvordan fastgør jeg en mail øverst?</string>
@@ -3313,7 +3313,7 @@
     <string name="faq_notify_1_q">Hvorfor kommer notifikationer sent på iPhone?</string>
     <string name="faq_notify_1_a">Mens appen er åben, kommer mails med det samme. Når den kører i baggrunden, bestemmer iOS selv, hvornår den vækkes: oftere, hvis du bruger appen hver dag, sjældnere i Strømsparetilstand eller når batteriet er lavt. For at den vækkes oftere, sender udviklerens server et tomt »tjek din mail«-signal via Apple hvert 15. minut (medmindre alle postkasser står på Kun manuelt), og appen tjekker selv dine postkasser fra denne enhed. Kun notifikationstokenet sendes til serveren. Luk ikke appen ved at stryge den væk i appvælgeren: Derefter vækker iOS den hverken af sig selv eller med et signal, før du åbner appen igen. Kontrollér, at Opdatering af app i baggrunden er slået til for Ogneliss Mail i iOS-indstillingerne.</string>
     <string name="faq_notify_2_q">Hvordan slår jeg notifikationer fra for én mappe?</string>
-    <string name="faq_notify_2_a">Indstillinger → konto → Mappesynkronisering: Klokken ved siden af mappens til/fra-knap slår notifikationer om nye mails i den til eller fra (med undermapper), og mappen bliver ved med at synkronisere. Menuen ⋮ har Notifikationer: alle mapper og Notifikationer: ingen mapper. Der er aldrig notifikationer for Sendt, Kladder, Slettet post eller Uønsket mail.</string>
+    <string name="faq_notify_2_a">Indstillinger → konto → Modtagelse → Mappesynkronisering: Klokken ved siden af mappens til/fra-knap slår notifikationer om nye mails i den til eller fra (med undermapper), og mappen bliver ved med at synkronisere. Menuen ⋮ har Notifikationer: alle mapper og Notifikationer: ingen mapper. Der er aldrig notifikationer for Sendt, Kladder, Slettet post eller Uønsket mail.</string>
     <string name="faq_notify_3_q">Hvorfor kommer notifikationer sent på Android?</string>
     <string name="faq_notify_3_a">Når du har tilføjet en postkasse, tjekker appen selv, hvad denne telefon har brug for til notifikationer om nye mails, og viser det som ét trin: notifikationer, ubegrænset batteriforbrug, præcise påmindelser og autostartskærmen i din producents system (Xiaomi, Huawei, Samsung, nubia og andre). Knappen Tillad alle åbner de nødvendige systemskærme en efter en. Uden Google-tjenester kommer signaler om nye mails via en UnifiedPush-app (for eksempel ntfy); uden den tjekkes mail efter en tidsplan. Samme liste: Indstillinger → Synkronisering og baggrund → Tilladelser.</string>
     <string name="faq_notify_4_q">Hvordan kontrollerer jeg, at notifikationer virker?</string>
@@ -3466,7 +3466,7 @@
     <string name="archiveWhatSection">Hvad der skal arkiveres</string>
     <string name="archiveKindMail">Mail</string>
     <string name="archiveKindMailDesc">Med vedhæftede filer og mapper, som i postkassen</string>
-    <string name="archivePeriodHint">Arkivet tager de mails, der er på denne enhed, inden for postkassens synkroniseringsperiode (postkassens indstillinger → Periode). Vil du arkivere ældre mails, skal du vælge Al mail der. Kladder, Udbakke, Papirkurv og Uønsket mail arkiveres ikke.</string>
+    <string name="archivePeriodHint">Arkivet tager de mails, der er på denne enhed, inden for postkassens synkroniseringsperiode (postkassens indstillinger → Modtagelse → Periode). Vil du arkivere ældre mails, skal du vælge Al mail der. Kladder, Udbakke, Papirkurv og Uønsket mail arkiveres ikke.</string>
     <string name="archiveIncludeFlagged">Med flag og overvågede</string>
     <string name="archiveIncludeFlaggedDesc">Arkivér også mails, der stadig er under behandling</string>
     <string name="archiveDeleteFromServer">Fjern mails fra serveren</string>
@@ -3544,10 +3544,10 @@
     <string name="sigNameShort">Kort</string>
     <string name="sigNameFormal">Formel</string>
     <string name="faq_drafts_9_q">Hvordan ændrer jeg hilsen og signatur i en mail?</string>
-    <string name="faq_drafts_9_a">Appen begynder en mail med en hilsen: »Hej Navn,« eller »Hej alle,« ved flere modtagere. Hvis du allerede har skrevet i samtalen, får svaret en kort form: »Navn,« eller »Alle,«. »Hej alle,« bruges kun, når alle modtagere er i din organisation; hvis nogle adresser tilhører andre organisationer eller offentlige mailtjenester (Gmail, Yahoo…), er det bare »Hej,«. Over mailens tekst er der en knap Indledende hilsen med alle varianter: fuld, kort, uden navn og ingen hilsen. Hilsenen skrives på appens sprog eller på russisk, hvis modtagerens navn er på kyrillisk. For hver postkasse kan du slå hilsenen fra eller lade den stå uden navn: Indstillinger → postkasse → Signaturer → Indledende hilsen i mails. Signaturen indsættes automatisk; vælg en anden med pen-knappen nederst i mailen, og administrer signaturer under Signaturer.</string>
+    <string name="faq_drafts_9_a">Appen begynder en mail med en hilsen: »Hej Navn,« eller »Hej alle,« ved flere modtagere. Hvis du allerede har skrevet i samtalen, får svaret en kort form: »Navn,« eller »Alle,«. »Hej alle,« bruges kun, når alle modtagere er i din organisation; hvis nogle adresser tilhører andre organisationer eller offentlige mailtjenester (Gmail, Yahoo…), er det bare »Hej,«. Over mailens tekst er der en knap Indledende hilsen med alle varianter: fuld, kort, uden navn og ingen hilsen. Hilsenen skrives på appens sprog eller på russisk, hvis modtagerens navn er på kyrillisk. For hver postkasse kan du slå hilsenen fra eller lade den stå uden navn: Indstillinger → postkasse → Afsendelse → Signaturer → Indledende hilsen i mails. Signaturen indsættes automatisk; vælg en anden med pen-knappen nederst i mailen, og administrer signaturer under Signaturer.</string>
     <string name="accSectionLook">Udseende</string>
     <string name="accSectionData">Data</string>
-    <string name="accAdvancedDesc">Server, login, mapperne Arkiv og Uønsket mail, synkronisering med enheden, S/MIME</string>
+    <string name="accAdvancedDesc">Server, login, sikkerhed</string>
     <string name="accAdvancedDescExchange">Server, login, delt postkasse, mapperne Arkiv og Uønsket mail, organisationens politik, S/MIME</string>
     <string name="advancedSettingsDesc">Synkronisering og baggrundsarbejde, certifikater, databeskyttelse, appens sektioner, log, nulstilling</string>
     <string name="sectionData">Data</string>
@@ -3847,7 +3847,7 @@
     <string name="notifyLinesHint">Hvor mange linjer af beskeden en udvidet notifikation viser. 8 og 12 linjer kræver teksten på enheden; ellers vises begyndelsen.</string>
     <string name="tileIconOnly">Kun ikon</string>
     <string name="tileIconText">Ikon og tekst</string>
-    <string name="favoritesTilesHint">Favoritter vises som felter. Knappen før kontakten gør et felt bredt (ikon og tekst) eller lille (kun ikon).</string>
+    <string name="favoritesTilesHint">Favoritter vises som felter. Knappen før kontakten gør et felt bredt (ikon og tekst) eller lille (kun ikon). Appens sektioner er altid ikoner i en række under felterne.</string>
     <string name="experimentalTitle">Eksperimentelle funktioner</string>
     <string name="experimentalDesc">Funktioner på prøve, slået fra som standard</string>
     <string name="experimentalIntro">Nye funktioner, vi afprøver. De er slået fra som standard og kan ændre sig, flytte til de almindelige indstillinger eller forsvinde.</string>
@@ -4394,7 +4394,7 @@
     <string name="customGreetingHint">For eksempel: Hej {to_first_name},</string>
     <string name="customGreetingSample">I e-mailen</string>
     <string name="faq_drafts_11_q">Hvordan laver jeg min egen hilsen?</string>
-    <string name="faq_drafts_11_a">Indstillinger → postkasse → Signaturer → »Tilføj egen hilsen«. Skriv teksten, og indsæt felter med knapperne: {to_address} — navnet som i standardhilsenen; {to_first_name} og {to_last_name}; {part_of_day} — »Godmorgen«, »Goddag« eller »Godaften« efter afsendelsestidspunktet; dit navn, din stilling og dit telefonnummer. Et felt uden værdi forsvinder sammen med det overflødige komma. En ny hilsen bliver straks postkassens hilsen, og i en besked finder du alle dine hilsner under knappen »Hilsen« over teksten. De samme felter findes i signatureditoren.</string>
+    <string name="faq_drafts_11_a">Indstillinger → postkasse → Afsendelse → Signaturer → »Tilføj egen hilsen«. Skriv teksten, og indsæt felter med knapperne: {to_address} — navnet som i standardhilsenen; {to_first_name} og {to_last_name}; {part_of_day} — »Godmorgen«, »Goddag« eller »Godaften« efter afsendelsestidspunktet; dit navn, din stilling og dit telefonnummer. Et felt uden værdi forsvinder sammen med det overflødige komma. En ny hilsen bliver straks postkassens hilsen, og i en besked finder du alle dine hilsner under knappen »Hilsen« over teksten. De samme felter findes i signatureditoren.</string>
     <string name="gmailAppPwTitle">Gmail – app-adgangskode</string>
     <string name="gmailAppPwHint">Gmail forbindes med en app-adgangskode – en separat adgangskode til mailapps, som du når som helst kan tilbagekalde; du indtaster ikke din Google-adgangskode. Slå totrinsbekræftelse til i din Google-konto, opret en adgangskode på siden \"Adgangskoder til apps\" (f.eks. med navnet Ogneliss), og indtast den her.</string>
     <string name="gmailConnectGoogleServices">Google Kalender og Kontakter</string>
@@ -4522,7 +4522,7 @@
     <string name="favoritesGroupApps">Sektioner</string>
     <string name="favoritesSmartHint">Ulæste, med flag, til opfølgning, senere, VIP og med vedhæftede filer er nu smarte mapper: slå dem til, du har brug for</string>
     <string name="smartScopeView">Åben postkasse</string>
-    <string name="smartScopeHint">Åben postkasse er den, der er valgt i menuen (i kontohubben eller en gruppe – alle deres postkasser). En mappe med valgte postkasser vises kun i menuen, når en af dem er åben: arbejds- og privat postkasse får hver deres smarte mapper.</string>
+    <string name="smartScopeHint">Åben postkasse er den, der er valgt i menuen (i »Alle postkasser« eller en gruppe – alle deres postkasser). En mappe med valgte postkasser vises kun i menuen, når en af dem er åben: arbejds- og privat postkasse får hver deres smarte mapper.</string>
     <string name="tasksShow">Vis opgaver</string>
     <string name="tasksShowDesc">I menuen og bundlinjen. Slået fra: opgaver skjules, men slettes ikke og synkroniseres fortsat med postkasserne</string>
     <string name="tasksHiddenHint">Opgaver er skjult — slå til</string>
@@ -4657,4 +4657,20 @@
     <string name="sendingInMin">Sendes om {n} min.</string>
     <string name="calFreeUntil">Ingen begivenheder indtil {date}</string>
     <string name="hiddenFoldersN">Skjulte mapper: {n}</string>
+    <string name="checkMessageTitle">Tjek beskeden</string>
+    <string name="noteDeleted">Note slettet</string>
+    <string name="peekAllActions">Alle handlinger</string>
+    <string name="accSending">Afsendelse</string>
+    <string name="sigInReplies">{a}, i svar: {b}</string>
+    <string name="oofOtherAccount">Autosvar er slået til for {email}. Slår du det til her, slås det fra der.</string>
+    <string name="oofReplaceTitle">Erstat din tekst med skabelonen?</string>
+    <string name="replaceAction">Erstat</string>
+    <string name="sigTextEmpty">Skriv signaturens tekst</string>
+    <string name="serverHostEmpty">Angiv serveradressen</string>
+    <string name="serverPortBad">Porten er et tal fra 1 til 65535</string>
+    <string name="encryptionNone">Ingen kryptering</string>
+    <string name="smimeReplaceCert">Erstat certifikatet</string>
+    <string name="authWrongPassword">Forkert brugernavn eller adgangskode</string>
+    <string name="pinFingerprintBad">Det ligner ikke et SHA-256-fingeraftryk</string>
+    <string name="domainInvalid">Angiv et domæne, f.eks. example.com</string>
 </resources>

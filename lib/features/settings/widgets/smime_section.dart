@@ -170,7 +170,7 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
               trailing: _busy
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                   : null,
-              onTap: _busy ? null : _import,
+              onTap: null,
             ),
             // По умолчанию для новых писем ящика; в письме меняется в шторке
             // грифа (значок замка в редакторе).
@@ -197,6 +197,13 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
                       await svc.setEncryptByDefault(widget.account.id, v);
                       if (mounted) setState(() {});
                     },
+            ),
+            // Отдельной строкой: нажатие на сам сертификат открывало выбор
+            // файла, и его легко было заменить, желая посмотреть.
+            SettingsItem(
+              icon: AppIcons.sync,
+              title: l10n.tr('smimeReplaceCert'),
+              onTap: _busy ? null : _import,
             ),
             SettingsItem(
               icon: AppIcons.delete,

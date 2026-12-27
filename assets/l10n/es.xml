@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo da acceso al calendario y a los contactos con una contraseña de aplicación: Ajustes de la cuenta de Yahoo → Seguridad → Contraseña de aplicación.</string>
     <string name="davAppPwHintYandex">No hace falta contraseña si inicias sesión con Yandex ID. Para un buzón añadido con contraseña, crea contraseñas de aplicación de Calendario y Contactos en id.yandex.ru → Seguridad.</string>
     <string name="davAppPwSaved">Guardado. El calendario se actualizará en la próxima sincronización.</string>
-    <string name="allAccounts">Centro de cuentas</string>
+    <string name="allAccounts">Todos los buzones</string>
     <string name="allDay">Todo el día</string>
     <string name="appearance">Apariencia</string>
     <string name="archive">Archivo</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Limitar el tamaño de los mensajes</string>
     <string name="threadingDesc">Agrupar en conversaciones los mensajes de un mismo asunto</string>
     <string name="noAccounts">Sin cuentas</string>
-    <string name="accountsHint">La cuenta principal se usa de forma predeterminada para enviar. Puedes elegir cualquier cuenta al redactar («enviar como»).</string>
+    <string name="accountsHint">Un mensaje nuevo se envía desde el buzón abierto; en «Todos los buzones» y en un grupo, desde el principal. En el propio mensaje puedes elegir cualquier buzón.</string>
     <string name="primaryChip">principal</string>
     <string name="unreadShort">sin leer</string>
     <string name="resyncStarted">Resincronización iniciada</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Dominios de confianza</string>
     <string name="trustedDomainsDesc">Se aceptan CA corporativas o autofirmadas para estos dominios</string>
     <string name="pinningRules">Certificados por huella</string>
-    <string name="pinningRulesDesc">Para estos servidores se acepta un certificado con la huella SHA-256 indicada aunque el sistema no confíe en él (autofirmado o emitido por una CA interna).</string>
+    <string name="pinningRulesDesc">La aplicación solo se conecta a estos servidores y sus subdominios si la huella del certificado coincide. Si no, no habrá conexión.</string>
     <string name="pinNoRules">Aún no hay ninguno. Un certificado que aceptes por huella al iniciar sesión también aparecerá aquí.</string>
     <string name="fingerprintsCount">huella(s)</string>
     <string name="deleteRule">Eliminar regla</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Comandos disponibles:\n\n• «Redactar [nombre]» — correo nuevo\n• «Responder» — responder al correo actual\n• «Eliminar» — eliminar el correo\n• «Buscar [texto]» — búsqueda\n• «Leer» — leer el correo en voz alta\n• «Archivar» — mover al archivo\n• «Crear reunión» — evento nuevo\n• «Tareas» — lista de tareas\n• «Ajustes» — abrir los ajustes</string>
     <string name="close">Cerrar</string>
     <string name="gesturesTitle">Gestos de control</string>
-    <string name="gesturesBody">En la lista de mensajes:\n• Desliza a la derecha o a la izquierda — acciones de Ajustes → Lista de correos → Deslizamientos. Puedes definir dos acciones por lado.\n• Pulsación larga — seleccionar mensajes.\n• Pellizcar hacia dentro — solo no leídos; pellizcar hacia fuera — quitar el filtro.\n• Deslizar hacia abajo — comprobar el correo.\n• Atrás desde una carpeta o un filtro — a la Bandeja de entrada.\n\nEn una conversación:\n• Desliza a la izquierda o a la derecha — mensaje siguiente o anterior de la conversación.</string>
+    <string name="gesturesBody">En la lista de mensajes:\n• Desliza a la derecha o a la izquierda — acciones de Ajustes → Lista de correos → Deslizamientos. Puedes definir dos acciones por lado.\n• Mantener pulsado un mensaje — tarjeta con botones; círculo a la izquierda — seleccionar.\n• Pellizcar hacia dentro — solo no leídos; pellizcar hacia fuera — quitar el filtro.\n• Deslizar hacia abajo — comprobar el correo.\n• Atrás desde una carpeta o un filtro — a la Bandeja de entrada.\n\nEn una conversación:\n• Desliza a la izquierda o a la derecha — mensaje siguiente o anterior de la conversación.</string>
     <string name="newRule">Regla nueva</string>
     <string name="noRules">No hay reglas</string>
     <string name="noRulesHint">Crea reglas para procesar\nautomáticamente el correo entrante</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">“{name}” es un programa o un script. Estos archivos adjuntos suelen contener malware, por eso la aplicación no los ejecuta. Si esperabas este archivo, guárdalo y analízalo con un antivirus o consulta a tu administrador.</string>
     <string name="attWarnTitle">¿Abrir el archivo?</string>
     <string name="attWarnBody">“{name}” puede contener macros o contenido activo. Ábrelo solo si confías en el remitente y esperabas este archivo.</string>
-    <string name="archiveFolderNotFound">No se encontró la carpeta de archivo. Elige una en Ajustes → buzón → Ajustes avanzados → Carpeta de archivo.</string>
+    <string name="archiveFolderNotFound">No se encontró la carpeta de archivo. Elige una en Ajustes → buzón → Recepción → Carpeta de archivo.</string>
     <string name="trashFolderNotFound">No se encontró la carpeta Elementos eliminados</string>
     <string name="deleteForeverTitle">¿Eliminar definitivamente?</string>
     <string name="deleteForeverBody">El mensaje ya está en Elementos eliminados. Se borrará del servidor y no se podrá recuperar.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">Preparando PDF…</string>
     <string name="pdfExportFailed">No se pudo crear el PDF</string>
     <string name="account">Cuenta</string>
-    <string name="junkFolderNotFound">No se encontró la carpeta de spam. Elige una en Ajustes → buzón → Carpeta de spam.</string>
+    <string name="junkFolderNotFound">No se encontró la carpeta de spam. Elige una en Ajustes → buzón → Recepción → Carpeta de spam.</string>
     <string name="movedToJunk">Movido a Correo no deseado</string>
     <string name="movedToJunkLearned">Movido a spam. Los próximos correos de {sender} irán allí también</string>
     <string name="spamLearn">Recordar remitentes de spam</string>
@@ -2282,7 +2282,7 @@
     <string name="oofStatusOn">Las respuestas automáticas están activadas</string>
     <string name="oofStatusOff">Las respuestas automáticas están desactivadas</string>
     <string name="oofStatusScheduled">Programadas: {from} — {to}</string>
-    <string name="oofLoadFailed">El servidor no respondió y no se cargaron los ajustes. Comprueba la conexión y vuelve a abrir esta pantalla.</string>
+    <string name="oofLoadFailed">El servidor no respondió. No se sabe si la respuesta automática está activada, así que aún no se puede cambiar aquí.</string>
     <string name="oofServerNote">Se guardan en el servidor Exchange: funcionan incluso con el dispositivo apagado y se ven en Outlook.</string>
     <string name="oofDeviceNote">Esta cuenta no tiene respuestas automáticas en el servidor mediante IMAP: responde el dispositivo, y solo mientras la aplicación recibe correo. Es más fiable activarlas en los ajustes del sitio web del correo.</string>
     <string name="oofOpenWeb">Abrir los ajustes del correo en el sitio web</string>
@@ -2497,7 +2497,7 @@
     <string name="backupFromLogin">Restaurar desde una copia de seguridad</string>
     <string name="helpWhat">Más información</string>
     <string name="notifySectionMail">Correo nuevo</string>
-    <string name="notifyNewMailHint">Aparece una notificación cuando la aplicación recibe un mensaje: al instante (modo Instantáneo) o en una comprobación programada. Cómo se comprueba el correo se configura en cada cuenta: Ajustes → cuenta → Comprobar correo.\n\nNo hay notificación para: Enviados, Borradores y Spam, tus propios mensajes, mensajes de más de dos días y mensajes que una regla marcó como silenciosos.</string>
+    <string name="notifyNewMailHint">Aparece una notificación cuando la aplicación recibe un mensaje: al instante (modo Instantáneo) o en una comprobación programada. Cómo se comprueba el correo se configura en cada cuenta: Ajustes → cuenta → Recepción → Comprobar correo.\n\nNo hay notificación para: Enviados, Borradores y Spam, tus propios mensajes, mensajes de más de dos días y mensajes que una regla marcó como silenciosos.</string>
     <string name="focusModeHint">Fuera del horario elegido no hay notificaciones de correo. Alrededor de cada hora (±15 minutos) llega un resumen: cuántos mensajes llegaron mientras había silencio y de quién.\n\nLos mensajes de remitentes VIP, con palabras VIP en el asunto y los de una regla “Notificar siempre” avisan al instante.\n\nEl correo en sí llega como siempre; solo cambian las notificaciones. Durante las horas de silencio, el resumen espera a que terminen.</string>
     <string name="notifySectionImportant">Correo importante</string>
     <string name="sectionNotifyBg">Notificaciones y segundo plano</string>
@@ -2543,9 +2543,9 @@
     <string name="scheduleOffHours">El resto del tiempo</string>
     <string name="scheduleAccounts">Cuentas con horario</string>
     <string name="scheduleNoAccounts">Ninguna todavía: elige «Según horario» en «Comprobar correo» de la cuenta</string>
-    <string name="scheduleHelp">La entrega instantánea (push) mantiene una conexión con el servidor y despierta el dispositivo cada pocos minutos. De noche y los fines de semana eso gasta batería.\n\nCon «Según horario», el correo llega al instante en las horas y los días laborables, y el resto del tiempo la aplicación lo comprueba cada 15, 30 o 60 minutos.\n\nEl horario es común a todas las cuentas con «Según horario» (Ajustes → cuenta → Comprobar correo). Los demás modos (Al instante, Cada 15 minutos, etc.) funcionan como antes.</string>
+    <string name="scheduleHelp">La entrega instantánea (push) mantiene una conexión con el servidor y despierta el dispositivo cada pocos minutos. De noche y los fines de semana eso gasta batería.\n\nCon «Según horario», el correo llega al instante en las horas y los días laborables, y el resto del tiempo la aplicación lo comprueba cada 15, 30 o 60 minutos.\n\nEl horario es común a todas las cuentas con «Según horario» (Ajustes → cuenta → Recepción → Comprobar correo). Los demás modos (Al instante, Cada 15 minutos, etc.) funcionan como antes.</string>
     <string name="expScheduleDesc">Al instante en horario laboral, y con un intervalo el resto del tiempo</string>
-    <string name="expScheduleHint">El modo «Según horario» de Comprobar correo de la cuenta. En las horas y los días laborables (por defecto 7:00–19:00, lun–vie) el correo llega al instante; si no, se comprueba cada 15, 30 o 60 minutos. Se activa por cuenta: Ajustes → cuenta → Comprobar correo.</string>
+    <string name="expScheduleHint">El modo «Según horario» de Comprobar correo de la cuenta. En las horas y los días laborables (por defecto 7:00–19:00, lun–vie) el correo llega al instante; si no, se comprueba cada 15, 30 o 60 minutos. Se activa por cuenta: Ajustes → cuenta → Recepción → Comprobar correo.</string>
     <string name="ruleAlwaysNoMove">«Notificar siempre» y «Mover a la carpeta» no funcionan juntas: tras mover el mensaje, la notificación no puede abrirlo. Elige una.</string>
     <string name="focusDigestTitle">Correo durante el tiempo de concentración</string>
     <string name="bgHintStrip">El dispositivo puede detener la aplicación en segundo plano: las notificaciones llegarán tarde</string>
@@ -2626,8 +2626,8 @@
     <string name="myDayDeferredCancelQ">¿Cancelar el envío programado?</string>
     <string name="srvRulesTitle">Reglas del servidor</string>
     <string name="srvRulesSection">Reglas de Exchange</string>
-    <string name="srvRulesIntro">Reglas de Outlook y OWA: activar o desactivar</string>
-    <string name="srvRulesMore">Exchange ejecuta estas reglas por sí mismo, incluso con el dispositivo apagado. Créalas y edítalas en Outlook u OWA; aquí puedes activarlas o desactivarlas.\n\nEl servidor no muestra las reglas que solo ejecuta Outlook en un ordenador (por ejemplo, reproducir un sonido o iniciar un programa). Si hay reglas así, el servidor puede rechazar los cambios desde aquí; entonces cambia la regla en Outlook.</string>
+    <string name="srvRulesIntro">El servidor aplica estas reglas incluso con el dispositivo apagado</string>
+    <string name="srvRulesMore">Exchange aplica estas reglas por sí mismo, incluso con el dispositivo apagado. Aquí puede crearlas, activarlas, desactivarlas y eliminarlas. Las condiciones se cambian en Outlook u OWA.\n\nEl servidor no muestra las reglas que solo ejecuta Outlook en un ordenador (por ejemplo, reproducir un sonido o iniciar un programa). Si hay reglas así, el servidor puede rechazar los cambios desde aquí; entonces cambia la regla en Outlook.</string>
     <string name="srvRulesEmpty">No hay reglas en el servidor</string>
     <string name="srvRulesOutlookBlob">El servidor rechazó el cambio de la regla: el buzón tiene reglas que solo ejecuta Outlook de escritorio. Para conservarlas, cambia la regla en Outlook o en OWA.</string>
     <string name="srvRulesBlobHint">El buzón tiene reglas que solo ejecuta Outlook de escritorio; el servidor puede rechazar los cambios desde aquí.</string>
@@ -3247,7 +3247,7 @@
     <string name="faq_mail_3_q">¿Cómo recupero un mensaje eliminado?</string>
     <string name="faq_mail_3_a">Justo después de eliminar, aparece en la parte inferior de la lista, encima del panel inferior, una barra «Correo eliminado · Deshacer» con una cuenta atrás de 7 segundos: toca Deshacer. Archivar y Mover a spam se pueden deshacer del mismo modo. Más tarde puedes encontrar el mensaje en Elementos eliminados y volver a moverlo; en los buzones de Exchange también está Recuperar elementos eliminados en Ajustes.</string>
     <string name="faq_mail_4_q">¿Adónde van los mensajes con Archivar y Mover a spam?</string>
-    <string name="faq_mail_4_a">Archivar saca el mensaje de la bandeja de entrada y lo mueve a la carpeta de archivo sin eliminar nada, como el botón Archivar de Outlook. Mover a spam lo coloca en la carpeta de spam: sus mensajes no se muestran en Todos los mensajes y no generan notificaciones, y No es spam devuelve un mensaje a la bandeja de entrada. Exchange no marca estas carpetas de forma especial, así que la app las reconoce por su nombre en muchos idiomas (Archivo, Archive, Junk Email, Correo no deseado…). Si eligió una carpeta equivocada o ninguna, elige una tú: Ajustes → buzón → Ajustes avanzados → Carpeta de archivo y Carpeta de spam.</string>
+    <string name="faq_mail_4_a">Archivar saca el mensaje de la bandeja de entrada y lo mueve a la carpeta de archivo sin eliminar nada, como el botón Archivar de Outlook. Mover a spam lo coloca en la carpeta de spam: sus mensajes no se muestran en Todos los mensajes y no generan notificaciones, y No es spam devuelve un mensaje a la bandeja de entrada. Exchange no marca estas carpetas de forma especial, así que la app las reconoce por su nombre en muchos idiomas (Archivo, Archive, Junk Email, Correo no deseado…). Si eligió una carpeta equivocada o ninguna, elige una tú: Ajustes → buzón → Recepción → Carpeta de archivo y Carpeta de spam.</string>
     <string name="faq_mail_5_q">¿Qué hace una pulsación larga en un mensaje?</string>
     <string name="faq_mail_5_a">Abre la tarjeta del mensaje con botones: responder, reenviar, leído, hacer seguimiento. Más muestra todas las acciones agrupadas. Puedes mantener el dedo pulsado, deslizarlo hasta un botón y soltar. Una pulsación larga en la imagen del remitente selecciona varios mensajes.</string>
     <string name="faq_mail_6_q">¿Cómo fijo un mensaje arriba?</string>
@@ -3313,7 +3313,7 @@
     <string name="faq_notify_1_q">¿Por qué las notificaciones llegan con retraso en el iPhone?</string>
     <string name="faq_notify_1_a">Mientras la aplicación está abierta, el correo llega al instante. Cuando está en segundo plano, iOS decide por su cuenta cuándo activarla: con más frecuencia si usas la aplicación a diario, con menos en el modo de bajo consumo o con la batería baja. Para que se active más a menudo, el servidor del desarrollador envía a través de Apple, cada 15 minutos, una señal vacía de «revisa tu correo» (salvo que todos los buzones estén en «Solo manualmente»), y la aplicación comprueba tus buzones por sí misma, desde este dispositivo; al servidor solo se envía el token de notificaciones. No cierres la aplicación deslizándola en el selector de apps: después, iOS no la activa ni por sí solo ni mediante una señal hasta que vuelvas a abrirla. Comprueba que la Actualización en segundo plano esté activada para Ogneliss Mail en los Ajustes de iOS.</string>
     <string name="faq_notify_2_q">¿Cómo desactivo las notificaciones de una carpeta?</string>
-    <string name="faq_notify_2_a">Ajustes → cuenta → Sincronización de carpetas: la campana junto al interruptor de una carpeta activa o desactiva las notificaciones de sus mensajes nuevos (con las subcarpetas), y la carpeta sigue sincronizándose. El menú ⋮ tiene Notificaciones: todas las carpetas y Notificaciones: ninguna carpeta. Nunca hay notificaciones para Enviados, Borradores, Elementos eliminados ni Correo no deseado.</string>
+    <string name="faq_notify_2_a">Ajustes → cuenta → Recepción → Sincronización de carpetas: la campana junto al interruptor de una carpeta activa o desactiva las notificaciones de sus mensajes nuevos (con las subcarpetas), y la carpeta sigue sincronizándose. El menú ⋮ tiene Notificaciones: todas las carpetas y Notificaciones: ninguna carpeta. Nunca hay notificaciones para Enviados, Borradores, Elementos eliminados ni Correo no deseado.</string>
     <string name="faq_notify_3_q">¿Por qué las notificaciones no llegan al instante en Android?</string>
     <string name="faq_notify_3_a">Al añadir un buzón, la app comprueba por sí misma qué necesita este teléfono para las notificaciones de correo nuevo y lo muestra en un solo paso: notificaciones, uso de la batería sin restricciones, recordatorios exactos y la pantalla de inicio automático del sistema de tu fabricante (Xiaomi, Huawei, Samsung, nubia y otros). El botón Permitir todo abre una tras otra las pantallas del sistema necesarias. Sin los servicios de Google, los avisos de correo nuevo llegan a través de una app UnifiedPush (por ejemplo, ntfy); sin ella, el correo se comprueba según un horario. La misma lista: Ajustes → Sincronización y segundo plano → Permisos.</string>
     <string name="faq_notify_4_q">¿Cómo compruebo que las notificaciones funcionan?</string>
@@ -3466,7 +3466,7 @@
     <string name="archiveWhatSection">Qué archivar</string>
     <string name="archiveKindMail">Correo</string>
     <string name="archiveKindMailDesc">Con archivos adjuntos y carpetas, como en el buzón</string>
-    <string name="archivePeriodHint">El archivo toma los mensajes que hay en este dispositivo, dentro del periodo de sincronización del buzón (ajustes del buzón → Periodo). Para archivar correo más antiguo, elige allí Todos los mensajes. Borradores, Bandeja de salida, Papelera y Correo no deseado no se archivan.</string>
+    <string name="archivePeriodHint">El archivo toma los mensajes que hay en este dispositivo, dentro del periodo de sincronización del buzón (ajustes del buzón → Recepción → Periodo). Para archivar correo más antiguo, elige allí Todos los mensajes. Borradores, Bandeja de salida, Papelera y Correo no deseado no se archivan.</string>
     <string name="archiveIncludeFlagged">Marcados y en seguimiento</string>
     <string name="archiveIncludeFlaggedDesc">Archivar también los mensajes que aún están en curso</string>
     <string name="archiveDeleteFromServer">Quitar los mensajes del servidor</string>
@@ -3544,10 +3544,10 @@
     <string name="sigNameShort">Corta</string>
     <string name="sigNameFormal">Formal</string>
     <string name="faq_drafts_9_q">¿Cómo cambio el saludo y la firma de un mensaje?</string>
-    <string name="faq_drafts_9_a">La aplicación empieza el mensaje con un saludo: «Hola Nombre,» o «Hola a todos,» si hay varios destinatarios. Si ya has escrito en esta conversación, la respuesta lleva una forma corta: «Nombre,» o «Todos,». «Hola a todos,» solo se usa cuando todos los destinatarios son de tu organización; si algunas direcciones pertenecen a otras organizaciones o a servicios de correo públicos (Gmail, Yahoo…), solo se pone «Hola,». Encima del texto del mensaje hay un botón Saludo con todas las variantes: completo, corto, sin nombre y sin saludo. El saludo se escribe en el idioma de la aplicación, o en ruso si el nombre del destinatario está en cirílico. En cada buzón puedes desactivar el saludo o dejarlo sin nombre: Ajustes → buzón → Firmas → Saludo en los mensajes. La firma se inserta automáticamente; elige otra con el botón del lápiz en la parte inferior del mensaje y gestiona las firmas en Firmas.</string>
+    <string name="faq_drafts_9_a">La aplicación empieza el mensaje con un saludo: «Hola Nombre,» o «Hola a todos,» si hay varios destinatarios. Si ya has escrito en esta conversación, la respuesta lleva una forma corta: «Nombre,» o «Todos,». «Hola a todos,» solo se usa cuando todos los destinatarios son de tu organización; si algunas direcciones pertenecen a otras organizaciones o a servicios de correo públicos (Gmail, Yahoo…), solo se pone «Hola,». Encima del texto del mensaje hay un botón Saludo con todas las variantes: completo, corto, sin nombre y sin saludo. El saludo se escribe en el idioma de la aplicación, o en ruso si el nombre del destinatario está en cirílico. En cada buzón puedes desactivar el saludo o dejarlo sin nombre: Ajustes → buzón → Envío → Firmas → Saludo en los mensajes. La firma se inserta automáticamente; elige otra con el botón del lápiz en la parte inferior del mensaje y gestiona las firmas en Firmas.</string>
     <string name="accSectionLook">Apariencia</string>
     <string name="accSectionData">Datos</string>
-    <string name="accAdvancedDesc">Servidor, inicio de sesión, carpetas Archivo y Correo no deseado, sincronización con el dispositivo, S/MIME</string>
+    <string name="accAdvancedDesc">Servidor, inicio de sesión, seguridad</string>
     <string name="accAdvancedDescExchange">Servidor, inicio de sesión, buzón compartido, carpetas Archivo y Correo no deseado, política de la organización, S/MIME</string>
     <string name="advancedSettingsDesc">Sincronización y trabajo en segundo plano, certificados, protección de datos, secciones de la app, registro, restablecimiento</string>
     <string name="sectionData">Datos</string>
@@ -3847,7 +3847,7 @@
     <string name="notifyLinesHint">Cuántas líneas del mensaje mostrar en una notificación desplegada. Para 8 y 12 líneas el texto debe estar en el dispositivo; si no, se muestra el comienzo.</string>
     <string name="tileIconOnly">Solo icono</string>
     <string name="tileIconText">Icono y texto</string>
-    <string name="favoritesTilesHint">Los favoritos se muestran como mosaicos. El botón antes del interruptor hace el mosaico ancho (icono y texto) o pequeño (solo icono).</string>
+    <string name="favoritesTilesHint">Los favoritos se muestran como mosaicos. El botón antes del interruptor hace el mosaico ancho (icono y texto) o pequeño (solo icono). Las secciones de la aplicación son siempre iconos, en una fila bajo los mosaicos.</string>
     <string name="experimentalTitle">Funciones experimentales</string>
     <string name="experimentalDesc">Funciones en prueba, desactivadas por defecto</string>
     <string name="experimentalIntro">Funciones nuevas que estamos probando. Vienen desactivadas y pueden cambiar, pasar a los ajustes principales o desaparecer.</string>
@@ -4394,7 +4394,7 @@
     <string name="customGreetingHint">Por ejemplo: Hola, {to_first_name}:</string>
     <string name="customGreetingSample">En el correo</string>
     <string name="faq_drafts_11_q">¿Cómo creo mi propio saludo?</string>
-    <string name="faq_drafts_11_a">Ajustes → buzón → Firmas → «Añadir saludo». Escriba el texto e inserte campos con los botones: {to_address} — el nombre como en el saludo estándar; {to_first_name} y {to_last_name}; {part_of_day} — «Buenos días», «Buenas tardes» o «Buenas noches» según la hora de envío; su nombre, cargo y teléfono. Un campo sin valor desaparece junto con la coma sobrante. Un saludo nuevo pasa a ser el del buzón de inmediato y, en un mensaje, todos sus saludos están en el botón «Saludo» sobre el texto. Los mismos campos están en el editor de firmas.</string>
+    <string name="faq_drafts_11_a">Ajustes → buzón → Envío → Firmas → «Añadir saludo». Escriba el texto e inserte campos con los botones: {to_address} — el nombre como en el saludo estándar; {to_first_name} y {to_last_name}; {part_of_day} — «Buenos días», «Buenas tardes» o «Buenas noches» según la hora de envío; su nombre, cargo y teléfono. Un campo sin valor desaparece junto con la coma sobrante. Un saludo nuevo pasa a ser el del buzón de inmediato y, en un mensaje, todos sus saludos están en el botón «Saludo» sobre el texto. Los mismos campos están en el editor de firmas.</string>
     <string name="gmailAppPwTitle">Gmail: contraseña de aplicación</string>
     <string name="gmailAppPwHint">Gmail se conecta con una contraseña de aplicación: una contraseña aparte para apps de correo que puedes revocar en cualquier momento; no introduces tu contraseña de Google. Activa la verificación en dos pasos en tu cuenta de Google, crea una contraseña en la página «Contraseñas de aplicación» (por ejemplo, con el nombre Ogneliss) e introdúcela aquí.</string>
     <string name="gmailConnectGoogleServices">Calendario y Contactos de Google</string>
@@ -4522,7 +4522,7 @@
     <string name="favoritesGroupApps">Secciones</string>
     <string name="favoritesSmartHint">No leídos, marcados, en seguimiento, más tarde, VIP y con adjuntos ahora son carpetas inteligentes: activa las que necesites</string>
     <string name="smartScopeView">Buzón abierto</string>
-    <string name="smartScopeHint">El buzón abierto es el elegido en el menú (en el centro de cuentas o un grupo, todos sus buzones). Una carpeta con buzones elegidos solo aparece en el menú cuando uno de ellos está abierto: el buzón del trabajo y el personal tienen sus propias carpetas inteligentes.</string>
+    <string name="smartScopeHint">El buzón abierto es el elegido en el menú (en «Todos los buzones» o un grupo, todos sus buzones). Una carpeta con buzones elegidos solo aparece en el menú cuando uno de ellos está abierto: el buzón del trabajo y el personal tienen sus propias carpetas inteligentes.</string>
     <string name="tasksShow">Mostrar tareas</string>
     <string name="tasksShowDesc">En el menú y la barra inferior. Desactivado: las tareas se ocultan, pero no se eliminan y siguen sincronizándose con los buzones</string>
     <string name="tasksHiddenHint">Tareas ocultas — activar</string>
@@ -4657,4 +4657,20 @@
     <string name="sendingInMin">Se envía en {n} min</string>
     <string name="calFreeUntil">Sin eventos hasta el {date}</string>
     <string name="hiddenFoldersN">Carpetas ocultas: {n}</string>
+    <string name="checkMessageTitle">Revise el mensaje</string>
+    <string name="noteDeleted">Nota eliminada</string>
+    <string name="peekAllActions">Todas las acciones</string>
+    <string name="accSending">Envío</string>
+    <string name="sigInReplies">{a}, en respuestas: {b}</string>
+    <string name="oofOtherAccount">La respuesta automática está activada en {email}. Si la activa aquí, allí se desactivará.</string>
+    <string name="oofReplaceTitle">¿Sustituir su texto por la plantilla?</string>
+    <string name="replaceAction">Sustituir</string>
+    <string name="sigTextEmpty">Escriba el texto de la firma</string>
+    <string name="serverHostEmpty">Escriba la dirección del servidor</string>
+    <string name="serverPortBad">El puerto es un número del 1 al 65535</string>
+    <string name="encryptionNone">Sin cifrado</string>
+    <string name="smimeReplaceCert">Sustituir el certificado</string>
+    <string name="authWrongPassword">Usuario o contraseña incorrectos</string>
+    <string name="pinFingerprintBad">No parece una huella SHA-256</string>
+    <string name="domainInvalid">Escriba un dominio, por ejemplo example.com</string>
 </resources>

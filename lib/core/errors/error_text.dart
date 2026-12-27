@@ -7,6 +7,7 @@
 import '../../l10n/app_localizations.dart';
 import '../logging/app_logger.dart';
 import '../utils/text_safe.dart';
+import 'app_exceptions.dart';
 
 /// То же для экрана (26.12.2026): человеку — коротко, полный текст — в
 /// журнал: по нему поддержка и разбирается. Строится и при перерисовке
@@ -23,6 +24,8 @@ String shownErrorText(Object e, AppLocalizations l10n) {
 String? _lastShown;
 
 String shortErrorText(Object e, AppLocalizations l10n) {
+  // У своих ошибок текст уже человеческий и переведён.
+  if (e is AppException) return e.localizedMessage(l10n);
   var t = '$e'.replaceFirst(RegExp(r'^(Exception|Bad state|[A-Za-z]+Exception|[A-Za-z]+Error):\s*'), '');
   final l = t.toLowerCase();
   if (l.contains('failed host lookup') ||

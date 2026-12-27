@@ -102,7 +102,6 @@ class _ArchiveHubScreenState extends ConsumerState<ArchiveHubScreen> {
             prefixIcon: const Icon(AppIcons.search),
             hintText: l10n.tr('archiveSearchHint'),
             isDense: true,
-            border: const OutlineInputBorder(),
           ),
           onSubmitted: _find,
         ),

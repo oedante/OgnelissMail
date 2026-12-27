@@ -32,6 +32,9 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart';
 import '../../../widgets/ui/unsaved_guard.dart';
+import '../../../core/utils/mail_domains.dart' show isPublicMailDomain;
+import '../../../widgets/ui/empty_state.dart';
+import '../../../widgets/ui/confirm_dialog.dart' show confirmDestructive;
 
 enum _Reason { vacation, offline, sick, custom }
 
@@ -62,6 +65,16 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
   String? _error;
   String? _done;
   OofSettings? _server;
+
+  /// Автоответчик устройства настроен у этого ящика (или ещё ни у какого).
+  bool _mine = true;
+
+  /// Ящик, у которого автоответ устройства включён сейчас (если не этот).
+  String? _otherEmail;
+
+  /// Общедоступная почта (gmail.com, yandex.ru): «своей организации» нет —
+  /// отвечаем всем одним текстом, без вопроса про внешних.
+  bool _everyone(AccountModel a) => !_serverSide(a) && isPublicMailDomain(a.email.split('@').last);
 
   static DateTime _defaultStart() {
     final n = DateTime.now();
@@ -123,11 +136,29 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
       });
     } else {
       final st = ref.read(autoResponderProvider);
+      // Автоответчик устройства — один на все такие ящики. Настроен у
+      // другого — здесь пусто и сказано, у какого он работает: раньше экран
+      // показывал чужой текст как свой (26.12.2026).
+      _mine = st.accountId == null || st.accountId == account.id;
+      if (!_mine) {
+        setState(() {
+          _sendExternal = true;
+          _otherEmail = st.isEnabled
+              ? ref.read(accountsProvider).where((a) => a.id == st.accountId).firstOrNull?.email
+              : null;
+          _loading = false;
+        });
+        _applyTemplate();
+        setState(() => _savedState = _snapshot());
+        return;
+      }
       setState(() {
         _enabled = st.isEnabled;
         _internal.text = st.internalMessage;
         _external.text = st.externalMessage;
-        _sendExternal = st.sendToExternal;
+        // Не настраивали — отвечать всем: у обычной почты «не из вашей
+        // организации» почти все, и автоответ молчал бы.
+        _sendExternal = _everyone(account) || st.internalMessage.trim().isEmpty || st.sendToExternal;
         _externalEdited = st.externalMessage.trim().isNotEmpty && st.externalMessage != st.internalMessage;
         _scheduled = st.startDate != null || st.endDate != null;
         if (st.startDate != null) _start = st.startDate!;
@@ -173,6 +204,17 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
     });
   }
 
+  /// Причина выбрана. Свой текст шаблоном не затираем молча.
+  Future<void> _pickReason(_Reason r) async {
+    if (_reason == _Reason.custom && r != _Reason.custom && _internal.text.trim().isNotEmpty) {
+      final l10n = AppLocalizations.of(context);
+      final ok = await confirmDestructive(context, title: l10n.tr('oofReplaceTitle'), action: l10n.tr('replaceAction'));
+      if (!ok || !mounted) return;
+    }
+    setState(() => _reason = r);
+    _applyTemplate();
+  }
+
   Future<DateTime?> _pick(DateTime initial) async {
     // Автоответ уже идёт (начало в прошлом) — начало не может быть позже
     // исходного значения.
@@ -200,7 +242,18 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
       return;
     }
     setState(() => _saving = true);
-    final external = _externalEdited && _external.text.trim().isNotEmpty ? _external.text : _internal.text;
+    final everyone = _everyone(account);
+    final external =
+        !everyone && _externalEdited && _external.text.trim().isNotEmpty ? _external.text : _internal.text;
+    // Здесь выключен и не включали: чужой автоответ не трогаем.
+    if (!_enabled && !_mine && !_serverSide(account)) {
+      setState(() {
+        _saving = false;
+        _savedState = _snapshot();
+        _done = l10n.tr('oofSavedOff');
+      });
+      return;
+    }
     var ok = true;
     if (_serverSide(account)) {
       ok = await ref.read(mailEngineServiceProvider).setOof(
@@ -217,9 +270,11 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
       await n.setAccountId(account.id);
       await n.setInternalMessage(_internal.text);
       await n.setExternalMessage(external);
-      await n.setSendToExternal(_sendExternal);
+      await n.setSendToExternal(everyone || _sendExternal);
       await n.setDates(_scheduled ? _start : null, _scheduled ? _end : null);
       await n.setEnabled(_enabled); // сбрасывает «кому уже ответили» — последним
+      _mine = true;
+      _otherEmail = null;
     }
     if (!mounted) return;
     if (ok) {
@@ -307,24 +362,28 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
       child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
         title: Text(l10n.tr('autoReplies')),
-        actions: [
-          if (account != null)
-            _saving
-                ? const Padding(
-                    padding: EdgeInsets.all(Space.l),
-                    child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))
-                : IconButton(tooltip: l10n.tr('save'), icon: const Icon(AppIcons.check), onPressed: _save),
-        ],
       )),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : account == null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(Space.xl),
-                    child: Text(l10n.tr('noActiveAccount'), textAlign: TextAlign.center),
-                  ),
-                )
+              ? EmptyState(icon: AppIcons.beach_access, title: l10n.tr('noActiveAccount'))
+              // Не прочитано — формы нет: в ней был бы «выключен», и
+              // «Сохранить» выключало бы работающий автоответ.
+              : _loadFailed
+                  ? EmptyState(
+                      icon: AppIcons.cloud_off,
+                      title: l10n.tr('oofLoadFailed'),
+                      message: account.email,
+                      actionLabel: l10n.tr('retry'),
+                      actionIcon: AppIcons.refresh,
+                      onAction: () {
+                        setState(() {
+                          _loading = true;
+                          _loadFailed = false;
+                        });
+                        unawaited(_load());
+                      },
+                    )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xxl),
                   children: [
@@ -333,7 +392,8 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
                       child: Text(account.email, style: theme.textTheme.titleSmall),
                     ),
                     if (serverSide && _status(l10n).isNotEmpty) note(AppIcons.info, _status(l10n)),
-                    if (_loadFailed) note(AppIcons.error, l10n.tr('oofLoadFailed'), color: AppColors.errorText(context)),
+                    if (_otherEmail != null)
+                      note(AppIcons.info, l10n.tr('oofOtherAccount').replaceAll('{email}', _otherEmail!)),
                     note(serverSide ? AppIcons.cloud_done : AppIcons.smartphone,
                         l10n.tr(serverSide ? 'oofServerNote' : 'oofDeviceNote')),
                     if (!serverSide && _webSettingsUrl(account) != null)
@@ -375,10 +435,7 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
                                 _Reason.custom => 'oofCustom',
                               })),
                               selected: _reason == r,
-                              onSelected: (_) {
-                                setState(() => _reason = r);
-                                _applyTemplate();
-                              },
+                              onSelected: (_) => unawaited(_pickReason(r)),
                             ),
                         ]),
                       ),
@@ -447,11 +504,11 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
                             if (_reason != _Reason.custom) setState(() => _reason = _Reason.custom);
                             if (!_externalEdited) _external.text = _internal.text;
                           },
-                          decoration: const InputDecoration(border: OutlineInputBorder()),
+                          decoration: const InputDecoration(),
                         ),
                       ),
                       const SizedBox(height: Space.s),
-                      SettingsGroup(children: [
+                      if (!_everyone(account)) SettingsGroup(children: [
                         SettingsSwitchItem(
                           icon: AppIcons.public,
                           title: l10n.tr('replyToExternal'),
@@ -460,7 +517,7 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
                           onChanged: (v) => setState(() => _sendExternal = v),
                         ),
                       ]),
-                      if (_sendExternal)
+                      if (_sendExternal && !_everyone(account))
                         Padding(
                           padding: const EdgeInsets.fromLTRB(Space.s, Space.s, Space.s, 0),
                           child: TextField(
@@ -469,7 +526,6 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
                             maxLines: 8,
                             onChanged: (_) => _externalEdited = true,
                             decoration: InputDecoration(
-                              border: const OutlineInputBorder(),
                               labelText: l10n.tr('replyForExternal'),
                             ),
                           ),

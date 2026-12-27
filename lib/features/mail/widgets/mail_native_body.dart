@@ -64,6 +64,8 @@ import 'mail_find.dart';
 import 'mail_html_view.dart' show MailScaleAction, MailScaleControl;
 import 'span_table.dart';
 import '../../../services/security/managed_config.dart';
+import '../../../widgets/common/peek_card.dart' show AppMenuEntry, showAnchoredMenu;
+import '../../../core/theme/app_icons.dart';
 
 // ───────────────────────── модель (передаётся из изолята) ─────────────────────────
 
@@ -1456,16 +1458,17 @@ class _MailNativeBodyState extends State<MailNativeBody> {
   /// Меню ссылки по правой кнопке: открыть (с той же проверкой адреса, что
   /// и нажатие) или скопировать адрес (у mailto: — сам адрес почты).
   Future<void> _linkMenu(Offset at, String href, String text) async {
-    final overlay = Overlay.maybeOf(context)?.context.findRenderObject() as RenderBox?;
-    if (overlay == null) return;
     final l10n = AppLocalizations.of(context);
     final mail = href.toLowerCase().startsWith('mailto:');
-    final choice = await showMenu<String>(
-      context: context,
-      position: RelativeRect.fromRect(at & const Size(1, 1), Offset.zero & overlay.size),
-      items: [
-        PopupMenuItem(value: 'open', child: Text(l10n.tr(mail ? 'writeEmail' : 'openLink'))),
-        PopupMenuItem(value: 'copy', child: Text(l10n.tr(mail ? 'copyEmail' : 'copyLink'))),
+    final choice = await showAnchoredMenu<String>(
+      context,
+      anchor: at & const Size(1, 1),
+      entries: [
+        AppMenuEntry(
+            value: 'open',
+            icon: mail ? AppIcons.mail : AppIcons.open_in_new,
+            label: l10n.tr(mail ? 'writeEmail' : 'openLink')),
+        AppMenuEntry(value: 'copy', icon: AppIcons.content_copy, label: l10n.tr(mail ? 'copyEmail' : 'copyLink')),
       ],
     );
     if (!mounted) return;

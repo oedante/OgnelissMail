@@ -37,8 +37,7 @@ import '../../../data/models/contact_model.dart';
 import '../../../data/models/email_model.dart';
 import '../../../data/providers/database_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../screens/tasks_screen.dart' show taskUndoBars;
-import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
+import '../task_undo.dart';
 import '../../../widgets/common/account_avatar.dart';
 import '../../../core/utils/reorder_index.dart';
 
@@ -99,6 +98,13 @@ Future<void> showTaskEditor(
   );
 }
 
+/// Есть ли в карточке справа от списка (планшет) несохранённая правка: список
+/// спрашивает, прежде чем открыть там другую задачу (26.12.2026).
+class TaskEditorDirty {
+  bool Function()? _probe;
+  bool get value => _probe?.call() ?? false;
+}
+
 class TaskEditor extends ConsumerStatefulWidget {
   final TaskModel? task;
   final ParsedTask? draft;
@@ -109,7 +115,9 @@ class TaskEditor extends ConsumerStatefulWidget {
   /// Встроенный режим (правая панель на планшете): вызывается вместо
   /// закрытия листа после сохранения, удаления или перехода к письму.
   final VoidCallback? onDone;
-  const TaskEditor({super.key, this.task, this.draft, this.accountId, this.fromEmail, this.scrollController, this.onDone});
+  final TaskEditorDirty? dirty;
+  const TaskEditor(
+      {super.key, this.task, this.draft, this.accountId, this.fromEmail, this.scrollController, this.onDone, this.dirty});
 
   @override
   ConsumerState<TaskEditor> createState() => _TaskEditorState();
@@ -167,6 +175,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
     _title.addListener(_scheduleMention);
     _findMention();
     _initial = _snapshot();
+    widget.dirty?._probe = _isDirty;
   }
 
   /// Что ввёл человек — шторка не закрывается молча (26.12.2026).
@@ -185,6 +194,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
         _done,
       ];
   late final List<Object?> _initial;
+  bool _isDirty() => !_saving && !listEquals(_snapshot(), _initial);
 
   /// Человек из названия («позвонить Смирнову Андрею») — кнопки связи.
   void _scheduleMention() {
@@ -202,6 +212,8 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
 
   @override
   void dispose() {
+    // Новая карточка создаётся раньше, чем убирается прежняя.
+    if (widget.dirty?._probe == _isDirty) widget.dirty?._probe = null;
     _mentionTimer?.cancel();
     _title.dispose();
     _notes.dispose();
@@ -273,9 +285,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
     final l10n = AppLocalizations.of(context);
     final actions = ref.read(taskActionsProvider);
     _close();
-    final row = await actions.delete(t.accountId, t.id);
-    if (row == null || !taskUndoBars) return;
-    showInlineNotice(l10n.tr('taskDeleted'), actionLabel: l10n.tr('undo'), onAction: () => actions.restore(row));
+    await deleteTaskWithUndo(actions, t.accountId, t.id, l10n);
   }
 
   // ── Выбор даты и времени ──
@@ -692,7 +702,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
     // Встроена справа от списка — закрывать нечего.
     if (widget.onDone != null) return form;
     return UnsavedGuard(
-      isDirty: () => !_saving && !listEquals(_snapshot(), _initial),
+      isDirty: _isDirty,
       listenable: Listenable.merge([_title, _notes, _subCtrl, _tagCtrl]),
       child: form,
     );

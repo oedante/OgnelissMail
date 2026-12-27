@@ -12,8 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../mail/providers/mail_providers.dart';
-import '../../../widgets/common/eas_compat_switch.dart';
-import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../../services/mail/alias_service.dart';
 import '../../../data/models/account_model.dart';
 import '../../../core/theme/app_icons.dart';
@@ -21,6 +19,10 @@ import '../../help/faq_screen.dart' show FaqButton;
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
+import '../../../widgets/ui/empty_state.dart';
+import '../../../widgets/common/account_avatar.dart';
+import '../../../services/accounts/account_labels.dart' show accountLabelsProvider;
+import 'dart:async';
 
 class AccountsSettingsScreen extends ConsumerWidget {
   const AccountsSettingsScreen({super.key});
@@ -29,6 +31,7 @@ class AccountsSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final accounts = ref.watch(accountsProvider);
+    final labels = ref.watch(accountLabelsProvider);
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('manageMailboxes')), actions: const [FaqButton(section: 'exchange')])),
@@ -38,7 +41,7 @@ class AccountsSettingsScreen extends ConsumerWidget {
         label: Text(l10n.tr('addAccount')),
       ),
       body: accounts.isEmpty
-          ? Center(child: Text(l10n.tr('noAccounts')))
+          ? EmptyState(icon: AppIcons.mail, title: l10n.tr('noAccounts'))
           // Порядок ящиков — перетаскиванием за ручку справа (или долгим
           // нажатием на карточку). Тот же порядок — в меню почты (аватарки
           // внизу), в выборе отправителя и в переключателе ящиков.
@@ -71,18 +74,6 @@ class AccountsSettingsScreen extends ConsumerWidget {
                       ),
                     ]),
                   ),
-                  if (accounts.any((a) => a.isMsExchange))
-                    EasCompatSwitch(
-                      onChanged: () {
-                        // UA задаётся при подключении — сбрасываем открытые
-                        // подключения Exchange, следующая синхронизация
-                        // подключится заново.
-                        final engine = ref.read(mailEngineServiceProvider);
-                        for (final a in accounts.where((a) => a.isMsExchange)) {
-                          engine.disconnect(a.id);
-                        }
-                      },
-                    ),
                 ],
               ),
               itemCount: accounts.length,
@@ -102,16 +93,20 @@ class AccountsSettingsScreen extends ConsumerWidget {
                 // «Основной» — отметка ящика, а не открытый сейчас (26.12.2026:
                 // звёздочка бывала у двух сразу).
                 final isPrimary = a.isPrimary;
+                // Название ящика или имя — как на его экране; адрес ниже.
+                final name = a.displayName.trim();
+                final title = labels[a.id] ?? (name.isEmpty ? a.email : name);
+                final unread = ref.watch(unifiedUnreadByKeyProvider(a.id)).value ?? a.unreadCount;
                 return ReorderableDelayedDragStartListener(
                   key: ValueKey('acc_${a.id}'),
                   index: i,
                   child: Card(
                     margin: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.xs),
                     child: ListTile(
-                      leading: Icon(AppIcons.forAccountType(a.type.name), color: Color(a.colorValue)),
+                      leading: AccountAvatar(account: a, radius: 16),
                       title: Row(
                         children: [
-                          Flexible(child: Text(a.email, overflow: TextOverflow.ellipsis)),
+                          Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
                           if (isPrimary)
                             Padding(
                               padding: const EdgeInsets.only(left: Space.s),
@@ -126,7 +121,15 @@ class AccountsSettingsScreen extends ConsumerWidget {
                       // Непрочитанные — живым числом из базы (то же, что у
                       // ящика в меню), а не полем списка ящиков.
                       subtitle: Text(
-                          '${accountTypeLabel(a.type, l10n)} · ${ref.watch(unifiedUnreadByKeyProvider(a.id)).value ?? a.unreadCount} ${l10n.tr('unreadShort')}'),
+                        [
+                          if (title != a.email) a.email,
+                          [
+                            accountTypeLabel(a.type, l10n),
+                            if (unread > 0) '$unread ${l10n.tr('unreadShort')}',
+                          ].join(' · '),
+                        ].join('\n'),
+                      ),
+                      isThreeLine: title != a.email,
                       // Все настройки ящика — на его экране (тип, подпись,
                       // адреса, синхронизация, календарь, автоответ, правила,
                       // удаление).
@@ -228,7 +231,19 @@ Future<void> manageAliases(BuildContext context, WidgetRef ref, AccountModel a) 
       builder: (ctx, dref, _) {
         final aliases = dref.watch(aliasServiceProvider)[a.id] ?? const <String>[];
         final notifier = dref.read(aliasServiceProvider.notifier);
+        Future<bool> add() async {
+          final v = ctrl.text.trim();
+          if (!validEmail(v)) {
+            aliasError.value = l10n.tr('invalidEmail');
+            return false;
+          }
+          await notifier.addAlias(a.id, v);
+          ctrl.clear();
+          return true;
+        }
+
         return AlertDialog(
+          scrollable: true,
           title: Text(l10n.tr('aliases')),
           content: SizedBox(
             width: double.maxFinite,
@@ -258,7 +273,7 @@ Future<void> manageAliases(BuildContext context, WidgetRef ref, AccountModel a) 
                         title: Text(e, overflow: TextOverflow.ellipsis),
                         trailing: IconButton(
                           tooltip: l10n.tr('delete'),
-                          icon: const Icon(AppIcons.close, size: 18),
+                          icon: const Icon(AppIcons.delete, size: 20),
                           onPressed: () => notifier.removeAlias(a.id, e),
                         ),
                       )),
@@ -274,6 +289,7 @@ Future<void> manageAliases(BuildContext context, WidgetRef ref, AccountModel a) 
                           autocorrect: false,
                           enableSuggestions: false,
                           onChanged: (_) => aliasError.value = null,
+                          onSubmitted: (_) => unawaited(add()),
                           decoration: InputDecoration(
                             isDense: true,
                             hintText: l10n.tr('newAliasEmail'),
@@ -285,15 +301,7 @@ Future<void> manageAliases(BuildContext context, WidgetRef ref, AccountModel a) 
                     IconButton(
                       tooltip: l10n.tr('add'),
                       icon: const Icon(AppIcons.add),
-                      onPressed: () async {
-                        final v = ctrl.text.trim();
-                        if (!validEmail(v)) {
-                          aliasError.value = l10n.tr('invalidEmail');
-                          return;
-                        }
-                        await notifier.addAlias(a.id, v);
-                        ctrl.clear();
-                      },
+                      onPressed: () => unawaited(add()),
                     ),
                   ],
                 ),
@@ -302,7 +310,11 @@ Future<void> manageAliases(BuildContext context, WidgetRef ref, AccountModel a) 
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(ctx),
+              // Введённый, но не добавленный адрес не теряем.
+              onPressed: () async {
+                if (ctrl.text.trim().isNotEmpty && !await add()) return;
+                if (ctx.mounted) Navigator.pop(ctx);
+              },
               child: Text(l10n.tr('close')),
             ),
           ],

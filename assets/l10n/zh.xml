@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo 允许通过应用专用密码访问日历和联系人：Yahoo 账户设置 → 安全 → 应用密码。</string>
     <string name="davAppPwHintYandex">使用 Yandex ID 登录时不需要密码。对于使用密码添加的邮箱，请在 id.yandex.ru → 安全中创建日历和联系人的应用专用密码。</string>
     <string name="davAppPwSaved">已保存。日历将在下次同步时更新。</string>
-    <string name="allAccounts">账户中心</string>
+    <string name="allAccounts">所有邮箱</string>
     <string name="allDay">全天</string>
     <string name="appearance">外观</string>
     <string name="archive">归档</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">限制邮件大小</string>
     <string name="threadingDesc">将同一主题的邮件归为会话</string>
     <string name="noAccounts">没有账户</string>
-    <string name="accountsHint">默认使用主账户发送邮件。写邮件时可以选择任意账户（“代发”）。</string>
+    <string name="accountsHint">新邮件从当前打开的邮箱发出；在“所有邮箱”和分组中则从主邮箱发出。在写邮件时可以选择任意邮箱。</string>
     <string name="primaryChip">主账户</string>
     <string name="unreadShort">未读</string>
     <string name="resyncStarted">已开始重新同步</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">受信任的域</string>
     <string name="trustedDomainsDesc">对这些域接受企业/自签名 CA</string>
     <string name="pinningRules">按指纹识别的证书</string>
-    <string name="pinningRulesDesc">对于这些服务器，即使系统不信任（自签名或由内部 CA 颁发），具有指定 SHA-256 指纹的证书也会被接受。</string>
+    <string name="pinningRulesDesc">仅当证书指纹匹配时，应用才会连接这些服务器及其子域。不匹配则不连接。</string>
     <string name="pinNoRules">暂无。登录时按指纹接受的证书也会显示在这里。</string>
     <string name="fingerprintsCount">个指纹</string>
     <string name="deleteRule">删除规则</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 可用命令：\n\n• “写邮件 [姓名]”——新邮件\n• “回复”——回复当前邮件\n• “删除”——删除邮件\n• “查找 [文字]”——搜索\n• “朗读”——朗读邮件\n• “归档”——移到归档\n• “创建会议”——新建日程\n• “任务”——任务列表\n• “设置”——打开设置</string>
     <string name="close">关闭</string>
     <string name="gesturesTitle">操控手势</string>
-    <string name="gesturesBody">在邮件列表中：\n• 向右或向左滑动——执行设置 → 邮件列表 → 滑动中的操作。每侧可设置两个操作。\n• 长按——选择邮件。\n• 双指捏合——仅显示未读；双指张开——清除筛选。\n• 下拉——检查邮件。\n• 从文件夹或筛选结果返回——回到收件箱。\n\n在会话中：\n• 向左或向右滑动——会话中的下一封或上一封邮件。</string>
+    <string name="gesturesBody">在邮件列表中：\n• 向右或向左滑动——执行设置 → 邮件列表 → 滑动中的操作。每侧可设置两个操作。\n• 长按邮件——按钮卡片；左侧圆圈——选择。\n• 双指捏合——仅显示未读；双指张开——清除筛选。\n• 下拉——检查邮件。\n• 从文件夹或筛选结果返回——回到收件箱。\n\n在会话中：\n• 向左或向右滑动——会话中的下一封或上一封邮件。</string>
     <string name="newRule">新建规则</string>
     <string name="noRules">没有规则</string>
     <string name="noRulesHint">创建规则，自动\n处理收到的邮件</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">“{name}”是程序或脚本。此类附件常带有恶意软件，因此应用不会运行它们。如果您正在等待此文件，请先保存并用杀毒软件扫描，或联系管理员。</string>
     <string name="attWarnTitle">打开文件？</string>
     <string name="attWarnBody">“{name}”可能包含宏或活动内容。仅当您信任发件人并且正在等待此文件时才打开。</string>
-    <string name="archiveFolderNotFound">未找到归档文件夹。请在“设置 → 邮箱 → 高级设置 → 归档文件夹”中选择。</string>
+    <string name="archiveFolderNotFound">未找到归档文件夹。请在“设置 → 邮箱 → 接收 → 归档文件夹”中选择。</string>
     <string name="trashFolderNotFound">未找到“已删除邮件”文件夹</string>
     <string name="deleteForeverTitle">要永久删除吗？</string>
     <string name="deleteForeverBody">该邮件已在已删除邮件中。它将从服务器中移除，且无法恢复。</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">正在准备 PDF…</string>
     <string name="pdfExportFailed">无法创建 PDF</string>
     <string name="account">账户</string>
-    <string name="junkFolderNotFound">未找到垃圾邮件文件夹。请在“设置 → 邮箱 → 垃圾邮件文件夹”中选择。</string>
+    <string name="junkFolderNotFound">未找到垃圾邮件文件夹。请在“设置 → 邮箱 → 接收 → 垃圾邮件文件夹”中选择。</string>
     <string name="movedToJunk">已移至垃圾邮件</string>
     <string name="movedToJunkLearned">已移至垃圾邮件。今后来自 {sender} 的邮件也会进入那里</string>
     <string name="spamLearn">记住垃圾邮件发件人</string>
@@ -2268,7 +2268,7 @@
     <string name="oofStatusOn">自动回复已开启</string>
     <string name="oofStatusOff">自动回复已关闭</string>
     <string name="oofStatusScheduled">已计划：{from} — {to}</string>
-    <string name="oofLoadFailed">服务器没有响应——设置未能加载。请检查网络连接，然后重新打开此界面。</string>
+    <string name="oofLoadFailed">服务器没有响应。无法得知自动回复是否已开启，因此暂时不能在此更改。</string>
     <string name="oofServerNote">保存在 Exchange 服务器上：即使设备关机也能工作，并会在 Outlook 中显示。</string>
     <string name="oofDeviceNote">此 IMAP 账户没有服务器端自动回复：由设备回复，且仅在应用接收邮件时有效。在邮箱网站的设置中开启会更可靠。</string>
     <string name="oofOpenWeb">在网站上打开邮箱设置</string>
@@ -2479,7 +2479,7 @@
     <string name="backupFromLogin">从备份恢复</string>
     <string name="helpWhat">了解更多</string>
     <string name="notifySectionMail">新邮件</string>
-    <string name="notifyNewMailHint">应用收到邮件时会显示通知：即时（即时模式）或按计划检查时。邮件的检查方式按账户分别设置：设置 → 账户 → 检查邮件。\n\n以下情况不会通知：已发送邮件、草稿和垃圾邮件，自己发出的邮件，超过两天的邮件，以及被规则标记为静音的邮件。</string>
+    <string name="notifyNewMailHint">应用收到邮件时会显示通知：即时（即时模式）或按计划检查时。邮件的检查方式按账户分别设置：设置 → 账户 → 接收 → 检查邮件。\n\n以下情况不会通知：已发送邮件、草稿和垃圾邮件，自己发出的邮件，超过两天的邮件，以及被规则标记为静音的邮件。</string>
     <string name="focusModeHint">在所选时间之外不会有邮件通知。每个所选时间前后（±15 分钟）会收到一条摘要：安静期间来了多少封邮件，以及来自谁。\n\n来自 VIP 的邮件、主题中含有 VIP 关键词的邮件，以及符合“始终通知”规则的邮件会立即通知。\n\n邮件本身照常接收，只有通知会改变。在免打扰时段内，摘要会等到时段结束后再发出。</string>
     <string name="notifySectionImportant">重要邮件</string>
     <string name="sectionNotifyBg">通知和后台</string>
@@ -2525,9 +2525,9 @@
     <string name="scheduleOffHours">其余时间</string>
     <string name="scheduleAccounts">按计划的账户</string>
     <string name="scheduleNoAccounts">暂无：请在账户的“检查邮件”中选择“按计划”</string>
-    <string name="scheduleHelp">即时送达（推送）会保持与服务器的连接，并每隔几分钟唤醒设备。夜间和周末这样会浪费电量。\n\n使用“按计划”时，邮件在工作时间和工作日即时送达，其余时间应用每 15、30 或 60 分钟检查一次。\n\n所有设为“按计划”的账户共用该计划（设置 → 账户 → 检查邮件）。其他模式——即时、每 15 分钟等——照常工作。</string>
+    <string name="scheduleHelp">即时送达（推送）会保持与服务器的连接，并每隔几分钟唤醒设备。夜间和周末这样会浪费电量。\n\n使用“按计划”时，邮件在工作时间和工作日即时送达，其余时间应用每 15、30 或 60 分钟检查一次。\n\n所有设为“按计划”的账户共用该计划（设置 → 账户 → 接收 → 检查邮件）。其他模式——即时、每 15 分钟等——照常工作。</string>
     <string name="expScheduleDesc">工作时间即时送达，其余时间按间隔检查</string>
-    <string name="expScheduleHint">账户的“检查邮件”模式为“按计划”。在工作时间和工作日（默认 7:00–19:00，周一至周五）邮件即时送达；其余时间每 15、30 或 60 分钟检查一次。按账户开启：设置 → 账户 → 检查邮件。</string>
+    <string name="expScheduleHint">账户的“检查邮件”模式为“按计划”。在工作时间和工作日（默认 7:00–19:00，周一至周五）邮件即时送达；其余时间每 15、30 或 60 分钟检查一次。按账户开启：设置 → 账户 → 接收 → 检查邮件。</string>
     <string name="ruleAlwaysNoMove">“始终通知”和“移动到文件夹”不能同时使用：移动后，通知无法打开该邮件。请选择其一。</string>
     <string name="focusDigestTitle">专注时段内的邮件</string>
     <string name="bgHintStrip">设备可能会停止后台应用——通知会延迟</string>
@@ -2608,8 +2608,8 @@
     <string name="myDayDeferredCancelQ">取消定时发送？</string>
     <string name="srvRulesTitle">服务器规则</string>
     <string name="srvRulesSection">Exchange 规则</string>
-    <string name="srvRulesIntro">来自 Outlook 和 OWA 的规则：开启或关闭</string>
-    <string name="srvRulesMore">这些规则由 Exchange 自身运行——即使设备已关机。请在 Outlook 或 OWA 中创建和编辑；在这里只能开启或关闭。\n\n仅计算机上的 Outlook 才会运行的规则（例如播放声音或启动程序）不会由服务器显示。如果存在这类规则，服务器可能会拒绝来自这里的更改——此时请在 Outlook 中修改规则。</string>
+    <string name="srvRulesIntro">即使设备关机，服务器也会执行这些规则</string>
+    <string name="srvRulesMore">即使设备关机，Exchange 也会自行执行这些规则。您可以在此创建、开启、关闭和删除规则。修改条件请使用 Outlook 或 OWA。\n\n仅计算机上的 Outlook 才会运行的规则（例如播放声音或启动程序）不会由服务器显示。如果存在这类规则，服务器可能会拒绝来自这里的更改——此时请在 Outlook 中修改规则。</string>
     <string name="srvRulesEmpty">服务器上没有规则</string>
     <string name="srvRulesOutlookBlob">服务器拒绝更改规则：该邮箱中有仅由计算机上的 Outlook 运行的规则。若要保留这些规则，请在 Outlook 或 OWA 中更改规则。</string>
     <string name="srvRulesBlobHint">该邮箱中有仅限计算机端 Outlook 的规则——服务器可能会拒绝在此处所做的更改。</string>
@@ -3228,7 +3228,7 @@
     <string name="faq_mail_3_q">如何找回已删除的邮件？</string>
     <string name="faq_mail_3_a">删除后，列表底部、底部栏上方会出现带 7 秒倒计时的“邮件已删除 · 撤消”条——点按“撤消”即可。“归档”和“移至垃圾邮件”也可以用同样的方式撤消。之后可以在“已删除邮件”中找到该邮件并移回；对于 Exchange 邮箱，设置中还有“恢复已删除邮件”。</string>
     <string name="faq_mail_4_q">“归档”和“移至垃圾邮件”会把邮件放到哪里？</string>
-    <string name="faq_mail_4_a">“归档”会将邮件从收件箱移到归档文件夹，不会删除任何内容，类似 Outlook 中的“归档”按钮。“移至垃圾邮件”会将邮件放入垃圾邮件文件夹：其中的邮件不会显示在“所有邮件”中，也不会通知您，而“非垃圾邮件”会将邮件放回收件箱。Exchange 不会对这些文件夹做特殊标记，因此应用会按多种语言的名称识别它们（Archive、归档、Junk Email、垃圾邮件……）。如果应用选错了文件夹或没有选出，请自行选择：设置 → 邮箱 → 高级设置 → 归档文件夹和垃圾邮件文件夹。</string>
+    <string name="faq_mail_4_a">“归档”会将邮件从收件箱移到归档文件夹，不会删除任何内容，类似 Outlook 中的“归档”按钮。“移至垃圾邮件”会将邮件放入垃圾邮件文件夹：其中的邮件不会显示在“所有邮件”中，也不会通知您，而“非垃圾邮件”会将邮件放回收件箱。Exchange 不会对这些文件夹做特殊标记，因此应用会按多种语言的名称识别它们（Archive、归档、Junk Email、垃圾邮件……）。如果应用选错了文件夹或没有选出，请自行选择：设置 → 邮箱 → 接收 → 归档文件夹和垃圾邮件文件夹。</string>
     <string name="faq_mail_5_q">长按邮件会怎样？</string>
     <string name="faq_mail_5_a">会打开带按钮的邮件卡片：回复、转发、已读、跟进。“更多”会按组显示所有操作。您可以按住不放，滑到某个按钮上再松开。长按发件人头像可选择多封邮件。</string>
     <string name="faq_mail_6_q">如何将邮件置顶？</string>
@@ -3294,7 +3294,7 @@
     <string name="faq_notify_1_q">为什么 iPhone 上的通知会延迟？</string>
     <string name="faq_notify_1_a">应用打开时，邮件会立即到达。应用在后台时，iOS 会自行决定何时唤醒它：如果你每天都使用该应用，唤醒会更频繁；在低电量模式或电量不足时则较少。为了让应用更频繁地被唤醒，开发者的服务器每 15 分钟通过 Apple 发送一个空的“检查邮件”信号（所有邮箱都设为“仅手动”时除外），应用会在此设备上自行检查你的邮箱；只有通知令牌会发送到服务器。请不要在 App 切换器中上滑关闭应用：这样之后，iOS 既不会自行唤醒它，也不会因信号唤醒，直到你再次打开应用。请确保在 iOS 设置中已为 Ogneliss Mail 开启“后台 App 刷新”。</string>
     <string name="faq_notify_2_q">如何关闭某个文件夹的通知？</string>
-    <string name="faq_notify_2_a">设置 → 账户 → 文件夹同步：文件夹开关旁的铃铛可开启或关闭该文件夹新邮件的通知（包括子文件夹），文件夹仍会继续同步。⋮ 菜单中有“通知：所有文件夹”和“通知：无文件夹”。已发送邮件、草稿、已删除邮件和垃圾邮件永远不会有通知。</string>
+    <string name="faq_notify_2_a">设置 → 账户 → 接收 → 文件夹同步：文件夹开关旁的铃铛可开启或关闭该文件夹新邮件的通知（包括子文件夹），文件夹仍会继续同步。⋮ 菜单中有“通知：所有文件夹”和“通知：无文件夹”。已发送邮件、草稿、已删除邮件和垃圾邮件永远不会有通知。</string>
     <string name="faq_notify_3_q">为什么 Android 上的通知不能及时到达？</string>
     <string name="faq_notify_3_a">添加邮箱后，应用会自动检查这部手机接收新邮件通知还需要什么，并在一个步骤中列出：通知、不受限制地使用电池、精确提醒，以及您手机厂商系统的自启动界面（Xiaomi、Huawei、Samsung、nubia 等）。“全部允许”按钮会依次打开所需的系统界面。没有 Google 服务时，新邮件信号通过 UnifiedPush 应用（例如 ntfy）送达；如果也没有该应用，则按计划检查邮件。同一列表：设置 → 同步和后台 → 权限。</string>
     <string name="faq_notify_4_q">如何检查通知是否正常工作？</string>
@@ -3441,7 +3441,7 @@
     <string name="archiveWhatSection">归档内容</string>
     <string name="archiveKindMail">邮件</string>
     <string name="archiveKindMailDesc">包含附件和文件夹，与邮箱中一致</string>
-    <string name="archivePeriodHint">归档会收录此设备上已有的邮件，范围为邮箱的同步期限内（邮箱设置 → 时间范围）。若要归档更早的邮件，请在那里选择“所有邮件”。草稿、发件箱、已删除邮件和垃圾邮件不会被归档。</string>
+    <string name="archivePeriodHint">归档会收录此设备上已有的邮件，范围为邮箱的同步期限内（邮箱设置 → 接收 → 时间范围）。若要归档更早的邮件，请在那里选择“所有邮件”。草稿、发件箱、已删除邮件和垃圾邮件不会被归档。</string>
     <string name="archiveIncludeFlagged">已标记和跟进中</string>
     <string name="archiveIncludeFlaggedDesc">同时归档仍在处理中的邮件</string>
     <string name="archiveDeleteFromServer">从服务器移除邮件</string>
@@ -3519,10 +3519,10 @@
     <string name="sigNameShort">简短</string>
     <string name="sigNameFormal">正式</string>
     <string name="faq_drafts_9_q">如何更改邮件中的问候语和签名？</string>
-    <string name="faq_drafts_9_a">应用会以问候语开头撰写邮件：“姓名，你好”，有多位收件人时则为“大家好”。如果你已在此会话中写过邮件，回复会使用简短形式：“姓名，”或“各位，”。仅当所有收件人都在你的组织内时才会使用“大家好”；如果有地址属于其他组织或公共邮件服务（Gmail、Yahoo…），则只写“你好，”。邮件正文上方有“问候语”按钮，提供全部选项：完整、简短、不带姓名和无问候语。问候语使用应用语言书写；如果收件人姓名是西里尔字母，则使用俄语。对每个邮箱，你都可以关闭问候语或不带姓名：设置 → 邮箱 → 签名 → 邮件中的问候语。签名会自动插入；可用邮件底部的笔形按钮选择其他签名，并在“签名”中管理签名。</string>
+    <string name="faq_drafts_9_a">应用会以问候语开头撰写邮件：“姓名，你好”，有多位收件人时则为“大家好”。如果你已在此会话中写过邮件，回复会使用简短形式：“姓名，”或“各位，”。仅当所有收件人都在你的组织内时才会使用“大家好”；如果有地址属于其他组织或公共邮件服务（Gmail、Yahoo…），则只写“你好，”。邮件正文上方有“问候语”按钮，提供全部选项：完整、简短、不带姓名和无问候语。问候语使用应用语言书写；如果收件人姓名是西里尔字母，则使用俄语。对每个邮箱，你都可以关闭问候语或不带姓名：设置 → 邮箱 → 发送 → 签名 → 邮件中的问候语。签名会自动插入；可用邮件底部的笔形按钮选择其他签名，并在“签名”中管理签名。</string>
     <string name="accSectionLook">外观</string>
     <string name="accSectionData">数据</string>
-    <string name="accAdvancedDesc">服务器、登录、归档和垃圾邮件文件夹、与设备同步、S/MIME</string>
+    <string name="accAdvancedDesc">服务器、登录、安全</string>
     <string name="accAdvancedDescExchange">服务器、登录、共享邮箱、归档和垃圾邮件文件夹、组织策略、S/MIME</string>
     <string name="advancedSettingsDesc">同步与后台运行、证书、数据保护、应用模块、日志、重置</string>
     <string name="sectionData">数据</string>
@@ -3820,7 +3820,7 @@
     <string name="notifyLinesHint">展开的通知中显示邮件正文的行数。8 行和 12 行需要正文已在设备上，否则只显示开头。</string>
     <string name="tileIconOnly">仅图标</string>
     <string name="tileIconText">图标和名称</string>
-    <string name="favoritesTilesHint">收藏以磁贴显示。开关前的按钮可选宽磁贴（图标和名称）或小磁贴（仅图标）。</string>
+    <string name="favoritesTilesHint">收藏以磁贴显示。开关前的按钮可选宽磁贴（图标和名称）或小磁贴（仅图标）。应用各版块始终为图标，在磁贴下方排成一行。</string>
     <string name="experimentalTitle">实验性功能</string>
     <string name="experimentalDesc">试用中的功能，默认关闭</string>
     <string name="experimentalIntro">正在试用的新功能。默认关闭，之后可能调整、移入常规设置或移除。</string>
@@ -4367,7 +4367,7 @@
     <string name="customGreetingHint">例如：{to_full_name}，您好！</string>
     <string name="customGreetingSample">邮件中</string>
     <string name="faq_drafts_11_q">如何创建自己的问候语？</string>
-    <string name="faq_drafts_11_a">设置 → 邮箱 → 签名 → “添加问候语”。输入文本，并用按钮插入字段：{to_address} — 与标准问候语相同的称呼；{to_first_name} 和 {to_last_name}；{part_of_day} — 按发送时间显示“早上好”“下午好”或“晚上好”；以及您的姓名、职位和电话。没有值的字段会连同多余的逗号一起消失。新的问候语会立即成为该邮箱的问候语；在邮件中，所有问候语都在正文上方的“问候语”按钮里。签名编辑器中也有相同的字段。</string>
+    <string name="faq_drafts_11_a">设置 → 邮箱 → 发送 → 签名 → “添加问候语”。输入文本，并用按钮插入字段：{to_address} — 与标准问候语相同的称呼；{to_first_name} 和 {to_last_name}；{part_of_day} — 按发送时间显示“早上好”“下午好”或“晚上好”；以及您的姓名、职位和电话。没有值的字段会连同多余的逗号一起消失。新的问候语会立即成为该邮箱的问候语；在邮件中，所有问候语都在正文上方的“问候语”按钮里。签名编辑器中也有相同的字段。</string>
     <string name="gmailAppPwTitle">Gmail — 应用专用密码</string>
     <string name="gmailAppPwHint">Gmail 通过应用专用密码连接：这是供邮件应用使用的独立密码，可随时撤销，无需输入 Google 主密码。请在 Google 账号中开启两步验证，在“应用专用密码”页面创建密码（名称例如 Ogneliss），然后在此输入。</string>
     <string name="gmailConnectGoogleServices">Google 日历和通讯录</string>
@@ -4495,7 +4495,7 @@
     <string name="favoritesGroupApps">版块</string>
     <string name="favoritesSmartHint">未读、已标记、跟进、稍后、VIP 和带附件现在是智能文件夹：请打开所需的文件夹</string>
     <string name="smartScopeView">当前打开的邮箱</string>
-    <string name="smartScopeHint">当前打开的邮箱即菜单中选中的邮箱（在账户中心或分组中为其全部邮箱）。指定了邮箱的文件夹仅在打开其中某个邮箱时显示在菜单中：工作邮箱和个人邮箱可以各有一套智能文件夹。</string>
+    <string name="smartScopeHint">当前打开的邮箱即菜单中选中的邮箱（在“所有邮箱”或分组中为其全部邮箱）。指定了邮箱的文件夹仅在打开其中某个邮箱时显示在菜单中：工作邮箱和个人邮箱可以各有一套智能文件夹。</string>
     <string name="tasksShow">显示任务</string>
     <string name="tasksShowDesc">显示在菜单和底部栏中。关闭后任务会隐藏，但不会删除，并继续与邮箱同步</string>
     <string name="tasksHiddenHint">任务已隐藏 — 开启</string>
@@ -4630,4 +4630,20 @@
     <string name="sendingInMin">{n} 分钟后发送</string>
     <string name="calFreeUntil">{date} 之前没有日程</string>
     <string name="hiddenFoldersN">已隐藏的文件夹：{n}</string>
+    <string name="checkMessageTitle">请检查邮件</string>
+    <string name="noteDeleted">笔记已删除</string>
+    <string name="peekAllActions">所有操作</string>
+    <string name="accSending">发送</string>
+    <string name="sigInReplies">{a}，回复时：{b}</string>
+    <string name="oofOtherAccount">{email} 已开启自动回复。若在此开启，那边将关闭。</string>
+    <string name="oofReplaceTitle">用模板替换您的文字？</string>
+    <string name="replaceAction">替换</string>
+    <string name="sigTextEmpty">请输入签名内容</string>
+    <string name="serverHostEmpty">请输入服务器地址</string>
+    <string name="serverPortBad">端口为 1 至 65535 的数字</string>
+    <string name="encryptionNone">不加密</string>
+    <string name="smimeReplaceCert">替换证书</string>
+    <string name="authWrongPassword">用户名或密码错误</string>
+    <string name="pinFingerprintBad">这不像是 SHA-256 指纹</string>
+    <string name="domainInvalid">请输入域名，例如 example.com</string>
 </resources>

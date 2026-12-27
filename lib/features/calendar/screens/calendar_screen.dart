@@ -67,8 +67,8 @@ import '../../../widgets/ui/settings_group.dart' show SettingsSectionTitle;
 import '../../../widgets/common/account_avatar.dart';
 import '../../../widgets/common/section_search_button.dart';
 import '../../../widgets/common/quick_long_press.dart' show secondaryAsHold;
-import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
-import '../../tasks/screens/tasks_screen.dart' show taskUndoBars;
+import '../../tasks/task_undo.dart';
+import '../../../widgets/ui/empty_state.dart';
 
 export '../calendar_data.dart' show calendarEventsProvider, calendarLayersProvider, CalendarLayers;
 
@@ -942,11 +942,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       case 'open':
         await _openTask(e);
       case 'delete':
-        // «Отменить» — как в разделе «Задачи» (26.12.2026).
-        final l10n = AppLocalizations.of(context);
-        final row = await actions.delete(e.accountId, id);
-        if (row == null || !taskUndoBars) return;
-        showInlineNotice(l10n.tr('taskDeleted'), actionLabel: l10n.tr('undo'), onAction: () => actions.restore(row));
+        // «Вернуть» — как в разделе «Задачи» (26.12.2026).
+        await deleteTaskWithUndo(actions, e.accountId, id, AppLocalizations.of(context));
     }
   }
 
@@ -1091,7 +1088,7 @@ class _EventSearchDelegate extends SearchDelegate<CalendarEvent?> {
   Widget _list(BuildContext context) {
     final q = query.trim();
     if (q.length < 2) {
-      return Center(child: Text(l10n.tr('calendarSearchHint')));
+      return EmptyState(icon: AppIcons.search, title: l10n.tr('calendarSearchHint'));
     }
     final locale = l10n.localeCode;
     final now = DateTime.now();
@@ -1100,7 +1097,7 @@ class _EventSearchDelegate extends SearchDelegate<CalendarEvent?> {
       builder: (context, snap) {
         if (!snap.hasData) return const Center(child: CircularProgressIndicator());
         final results = snap.data!;
-        if (results.isEmpty) return Center(child: Text(l10n.tr('recipientSearchNone')));
+        if (results.isEmpty) return EmptyState(icon: AppIcons.search, title: l10n.tr('recipientSearchNone'));
         // Сначала будущие (ближайшие сверху), затем прошедшие.
         final future = results.where((e) => e.endTime.isAfter(now)).toList()
           ..sort((a, b) => a.startTime.compareTo(b.startTime));

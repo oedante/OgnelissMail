@@ -707,7 +707,7 @@ class _ReplyDialogState extends State<_ReplyDialog> {
             minLines: 2,
             maxLines: 6,
             textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(hintText: widget.hint, border: const OutlineInputBorder()),
+            decoration: InputDecoration(hintText: widget.hint),
           ),
           const SizedBox(height: Space.s),
           Wrap(spacing: Space.xs, runSpacing: Space.xs, children: [
@@ -851,7 +851,7 @@ Future<String?> _askNote(BuildContext context, String title, String hint, {Strin
         minLines: 2,
         maxLines: 5,
         textCapitalization: TextCapitalization.sentences,
-        decoration: InputDecoration(hintText: hint, border: const OutlineInputBorder()),
+        decoration: InputDecoration(hintText: hint),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),

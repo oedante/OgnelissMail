@@ -96,7 +96,8 @@ class NotesNotifier {
 
   /// Удалить заметку (мягко — помечаем удалённой для синхронизации,
   /// затем физически удаляем после успешной отправки на сервер).
-  Future<void> delete(String id) async {
+  /// Возвращает удалённую заметку — для «Вернуть».
+  Future<Note?> delete(String id) async {
     // Узнаём serverId до пометки удаления — нужен для серверного удаления EAS.
     final note = await getById(id);
     await (_db.update(_db.notes)..where((n) => n.id.equals(id))).write(
@@ -109,10 +110,25 @@ class NotesNotifier {
     // Личная заметка без аккаунта — на сервер не уходит, удаляем сразу.
     if (note?.accountId == null) {
       await (_db.delete(_db.notes)..where((n) => n.id.equals(id))).go();
-      return;
+      return note;
     }
     // Серверное удаление; без сети — при следующей синхронизации.
     unawaited(_push(note?.accountId));
+    return note;
+  }
+
+  /// Вернуть удалённую заметку. Новой записью: удаление прежней могло уже
+  /// уйти на сервер (или идёт сейчас), и правка по её номеру потерялась бы.
+  Future<void> restore(Note note) async {
+    await _db.into(_db.notes).insert(note
+        .copyWith(
+          id: 'note_${DateTime.now().toUtc().microsecondsSinceEpoch}',
+          serverId: const Value(null),
+          isDeleted: false,
+          isLocallyModified: true,
+        )
+        .toCompanion(true));
+    unawaited(_push(note.accountId));
   }
 
   /// Получить заметку по id.

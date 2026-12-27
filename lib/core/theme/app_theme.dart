@@ -10,6 +10,7 @@ import 'ogneliss_look.dart';
 import 'theme_palette.dart';
 import 'tokens.dart';
 import 'ui_fonts.dart';
+import 'field_border.dart';
 
 class AppColors {
   AppColors._();
@@ -263,8 +264,9 @@ class AppTheme {
   /// 31.10.2026): плотность, оттенок ленты и анимация — расширением темы
   /// (AppearanceLook), скругление — формой карточек, полей, кнопок, меню,
   /// диалогов и шторок. Среднее скругление тему не трогает.
-  static ThemeData _withAppearance(ThemeData t, Appearance a, {bool tint = true}) {
-    final s = t.colorScheme;
+  static ThemeData _withAppearance(ThemeData base, Appearance a, {bool tint = true}) {
+    final s = base.colorScheme;
+    final t = _fieldStates(base);
     final dark = s.brightness == Brightness.dark;
     // Оттенок фона ленты — доля акцента поверх поверхности: заметно, но
     // текст строк остаётся выше AA (проверка — theme_presets_test).
@@ -285,6 +287,23 @@ class AppTheme {
     ]);
     final k = a.radiusScale;
     return k == 1.0 ? themed : _scaledCorners(themed, k);
+  }
+
+  /// Поле ввода: активное — с рамкой цвета темы, с ошибкой — с красной
+  /// (26.12.2026: без рамки не было видно, в каком поле курсор).
+  static ThemeData _fieldStates(ThemeData t) {
+    final b = t.inputDecorationTheme.border;
+    if (b is! OutlineInputBorder || b is FieldBorder) return t;
+    return t.copyWith(
+      inputDecorationTheme: t.inputDecorationTheme.copyWith(
+        border: FieldBorder(
+          focus: t.colorScheme.primary,
+          error: t.colorScheme.error,
+          borderSide: b.borderSide,
+          borderRadius: b.borderRadius,
+        ),
+      ),
+    );
   }
 
   /// Формы темы со скруглением ×[k]. Диалоги и шторки (у Material 3 — 28)

@@ -389,7 +389,7 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
           controller: _title,
           autofocus: !_editing,
           textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(border: const OutlineInputBorder(), labelText: l10n.tr('projTitleHint')),
+          decoration: InputDecoration(labelText: l10n.tr('projTitleHint')),
         ),
         const SizedBox(height: Space.m),
         TextField(
@@ -397,7 +397,7 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
           minLines: 2,
           maxLines: 6,
           textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(border: const OutlineInputBorder(), labelText: l10n.tr('projDescription')),
+          decoration: InputDecoration(labelText: l10n.tr('projDescription')),
         ),
         // С какого ящика уйдут письма проекта.
         if (ref.watch(accountsProvider).length > 1 && _account != null) ...[
@@ -742,7 +742,7 @@ class _StageSheetState extends State<_StageSheet> {
               controller: _title,
               autofocus: widget.index == null,
               textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(border: const OutlineInputBorder(), labelText: l10n.tr('projStageTitleHint')),
+              decoration: InputDecoration(labelText: l10n.tr('projStageTitleHint')),
             ),
             const SizedBox(height: Space.s),
             TextField(
@@ -750,7 +750,7 @@ class _StageSheetState extends State<_StageSheet> {
               minLines: 1,
               maxLines: 4,
               textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(border: const OutlineInputBorder(), labelText: l10n.tr('assignNote')),
+              decoration: InputDecoration(labelText: l10n.tr('assignNote')),
             ),
             label(l10n.tr('projExecutor')),
             Wrap(spacing: Space.xs, runSpacing: Space.xs, children: [

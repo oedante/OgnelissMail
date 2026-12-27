@@ -72,7 +72,10 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
     _account = list.where((a) => a.id == widget.accountId).firstOrNull ??
         list.where((a) => a.id == ref.read(activeAccountProvider)?.id).firstOrNull ??
         list.firstOrNull;
-    unawaited(_load());
+    // После первого кадра: текст ошибки берёт язык из context.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_load());
+    });
   }
 
   String _describe(Object e, AppLocalizations l10n) {
@@ -334,7 +337,7 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
                         for (var i = 0; i < _rules.length; i++)
                           SettingsItem(
                             icon: filterActionIcon(_rules[i].action),
-                            color: _rules[i].enabled ? null : theme.disabledColor,
+                            color: _rules[i].enabled ? null : AppColors.mutedText(context),
                             title: _rules[i].name.trim().isNotEmpty ? _rules[i].name.trim() : _rules[i].value,
                             subtitle: _ruleSummary(_rules[i], l10n),
                             trailing: Switch(
@@ -465,7 +468,6 @@ class _ScriptEditorState extends ConsumerState<_ScriptEditor> {
               textAlignVertical: TextAlignVertical.top,
               style: const TextStyle(fontFamily: 'monospace'),
               decoration: InputDecoration(
-                border: const OutlineInputBorder(),
                 hintText: l10n.tr('sieveScriptHint'),
               ),
             ),

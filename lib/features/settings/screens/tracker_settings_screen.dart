@@ -16,6 +16,7 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../widgets/ui/app_menu_button.dart';
+import '../widgets/domain_dialog.dart';
 
 class TrackerSettingsScreen extends ConsumerWidget {
   const TrackerSettingsScreen({super.key});
@@ -70,7 +71,7 @@ class TrackerSettingsScreen extends ConsumerWidget {
               title: l10n.tr('blockExternalImages'),
               subtitle: l10n.tr('trackerExternalDesc'),
               value: t.blockExternalImages,
-              onChanged: t.isEnabled ? n.setBlockExternalImages : null,
+              onChanged: n.setBlockExternalImages,
             ),
             SettingsItem(
               icon: AppIcons.analytics,
@@ -166,13 +167,14 @@ class TrackerSettingsScreen extends ConsumerWidget {
               title: Text(d),
               trailing: IconButton(
                 tooltip: l10n.tr('delete'),
-                icon: const Icon(AppIcons.close),
+                icon: const Icon(AppIcons.delete),
                 onPressed: () => n.removeWhitelist(d),
               ),
             ),
           SettingsItem(
             icon: AppIcons.add,
-            title: l10n.tr('trustedDomain'),
+            title: l10n.tr('addDomain'),
+            trailing: const SizedBox.shrink(),
             onTap: () => _addDomain(context, n, l10n),
           ),
           ]),
@@ -182,26 +184,7 @@ class TrackerSettingsScreen extends ConsumerWidget {
   }
 
   Future<void> _addDomain(BuildContext context, TrackerBlockerNotifier n, AppLocalizations l10n) async {
-    final ctrl = TextEditingController();
-    final domain = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('trustedDomain')),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          keyboardType: TextInputType.url,
-          decoration: const InputDecoration(hintText: 'example.com'),
-          onSubmitted: (v) => Navigator.pop(ctx, v),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: Text(l10n.tr('add'))),
-        ],
-      ),
-    );
-    ctrl.dispose();
-    final d = (domain ?? '').trim().toLowerCase().replaceFirst(RegExp(r'^@'), '');
-    if (d.isNotEmpty && d.contains('.')) n.addWhitelist(d);
+    final d = await askDomain(context, title: l10n.tr('trustedDomain'));
+    if (d != null) n.addWhitelist(d);
   }
 }

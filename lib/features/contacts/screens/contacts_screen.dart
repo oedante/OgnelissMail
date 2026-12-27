@@ -341,7 +341,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
         widthKey: 'contacts',
         showDetail: selected != null,
         detailBody: selected != null ? _ContactDetailsPane(contact: selected, l10n: l10n) : null,
-        placeholder: Center(child: Text(l10n.tr('contactSelectPrompt'))),
+        placeholder: EmptyState(icon: AppIcons.person, title: l10n.tr('contactSelectPrompt')),
         body: Column(
         children: [
           // Поиск — в стиле полей приложения: заливка, скругление, без рамки

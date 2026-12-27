@@ -275,15 +275,16 @@ class AppLogger {
   /// Прочитать последние строки лог-файла (для просмотра в приложении).
   static Future<String> readRecentLogs({int maxLines = 500}) async {
     try {
-      if (kIsWeb) return 'Логи недоступны в веб-версии';
+      if (kIsWeb) return '';
       flushNow();
       final f = _logFile;
-      if (f == null || !await f.exists()) return 'Лог-файл пуст';
+      if (f == null || !await f.exists()) return '';
       final lines = await f.readAsLines();
       final tail = lines.length > maxLines ? lines.sublist(lines.length - maxLines) : lines;
       return tail.join('\n');
     } catch (e) {
-      return 'Не удалось прочитать логи: $e';
+      debugPrint('Журнал не прочитан: $e');
+      return '';
     }
   }
 

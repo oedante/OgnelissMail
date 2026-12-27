@@ -320,7 +320,7 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
               minLines: 1,
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(border: const OutlineInputBorder(), hintText: l10n.tr('assignWhatHint')),
+              decoration: InputDecoration(hintText: l10n.tr('assignWhatHint')),
             ),
             label(l10n.tr('assignWho')),
             Wrap(spacing: Space.xs, runSpacing: Space.xs, children: [
@@ -377,7 +377,7 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
               minLines: 2,
               maxLines: 6,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(border: OutlineInputBorder()),
+              decoration: const InputDecoration(),
             ),
             // Файлы и «Важное» (как вложения и приоритет в Jira и Битрикс24).
             const SizedBox(height: Space.s),

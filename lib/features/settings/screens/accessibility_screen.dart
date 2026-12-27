@@ -17,6 +17,7 @@ import '../providers/settings_provider.dart';
 import '../../../widgets/common/keyboard_shortcuts.dart' show showKeyboardHelp;
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
+import 'package:go_router/go_router.dart';
 
 
 /// Windows, Mac, Linux: клавиатура вместо жестов.
@@ -31,7 +32,6 @@ class AccessibilityScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
@@ -53,27 +53,13 @@ class AccessibilityScreen extends ConsumerWidget {
               value: settings.highContrast,
               onChanged: (v) => notifier.setHighContrast(v),
             ),
-            // Крупный текст
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: Space.l),
-              leading: Icon(AppIcons.text_fields, color: theme.colorScheme.primary),
-              title: Text(l10n.tr('largeText')),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('${l10n.tr('currentScale')}: ${(settings.fontScale * 100).round()}%'),
-                  Slider(
-                    value: settings.fontScale.clamp(0.8, 1.6),
-                    min: 0.8,
-                    // Как в «Общих»: выше ×1,6 вёрстка не держится (общий предел
-                    // приложения, TextScaleLimits.app) — ползунок дальше не ведёт.
-                    max: 1.6,
-                    divisions: 8,
-                    label: '${(settings.fontScale * 100).round()}%',
-                    onChanged: (v) => notifier.setFontScale(v),
-                  ),
-                ],
-              ),
+            // Размер шрифта — одна настройка, в «Тексте и экране»; второй
+            // ползунок под другим названием путал (26.12.2026).
+            SettingsItem(
+              icon: AppIcons.format_size,
+              title: l10n.tr('fontSize'),
+              subtitle: '${(settings.fontScale * 100).round()}%',
+              onTap: () => context.push('/settings/general'),
             ),
             SettingsItem(
               icon: AppIcons.palette,

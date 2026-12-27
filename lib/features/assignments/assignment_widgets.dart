@@ -168,7 +168,6 @@ class AssignmentAccountField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: l10n.tr('assignFromMailbox'),
         prefixIcon: const Icon(AppIcons.inbox),
-        border: const OutlineInputBorder(),
         isDense: true,
       ),
     );

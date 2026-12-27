@@ -128,7 +128,7 @@ void main() {
         missing.contains(a) ? null : PeekAction(icon: Icons.circle, label: a.name, onTap: () {});
     List<String> labels(List<PeekGroup> g) => [for (final x in g) for (final a in x.items) a.label];
 
-    test('кнопок панели нет; «PDF» и «Печать» — одна кнопка; группы — как были', () {
+    test('кнопок панели нет; «PDF» и «Печать» — одна кнопка; частые — сразу, редкие — по группам', () {
       // 2.7.22: кнопки панели — любые; в «Ещё» не повторяются те, что на ней
       // (сюда — набор панели по умолчанию). Самой «Ещё» в меню нет никогда.
       final bar = {
@@ -147,8 +147,14 @@ void main() {
       expect(all.where((n) => n == 'pdf'), hasLength(1));
       expect(all.toSet(), hasLength(all.length), reason: 'повторы');
       expect(all, hasLength(MailMoreAction.values.length - bar.length - 1));
+      // Частые (26.12.2026) — первой группой без подписи, не больше трёх
+      // рядов по пять; остальные — за «Все действия».
+      expect(g.first.rare, isFalse);
+      expect(g.first.items.length, lessThanOrEqualTo(15));
+      expect([for (final a in g.first.items) a.label], containsAll(['archive', 'move', 'read', 'flag', 'junk']));
+      expect(g.skip(1).every((x) => x.rare), isTrue);
       expect([for (final x in g) x.title], [
-        _l10n.tr('actionsRespond'), _l10n.tr('actionsOrganize'), _l10n.tr('actionsCreate'),
+        null, _l10n.tr('actionsRespond'), _l10n.tr('actionsOrganize'), _l10n.tr('actionsCreate'),
         _l10n.tr('actionsSave'), _l10n.tr('actionsMore'),
       ]);
     });
@@ -156,12 +162,11 @@ void main() {
     test('убранная с панели кнопка — в «Ещё» на своём месте', () {
       // На панели: «Ответить», «Архив», «Ещё».
       final g = mailMoreLayout({MailMoreAction.reply, MailMoreAction.archive}, build, _l10n);
-      final respond = [for (final a in g.first.items) a.label];
-      expect(respond.take(2).toList(), ['replyAll', 'forward']);
-      final organize = [for (final a in g[1].items) a.label];
-      expect(organize.first, 'later');
-      expect(organize.last, 'delete');
-      expect(organize, isNot(contains('archive')));
+      // «Отозвать» — только у своих отправленных, тогда первой.
+      final main = [for (final a in g.first.items) a.label];
+      expect(main.take(4).toList(), ['recall', 'replyAll', 'forward', 'later']);
+      expect(main.last, 'delete');
+      expect(labels(g), isNot(contains('archive')));
     });
 
     test('скрытое и то, чего у письма нет, пропускается; пустая группа — тоже', () {

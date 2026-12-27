@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">A Yahoo alkalmazásjelszóval ad hozzáférést a naptárhoz és a névjegyekhez: Yahoo-fiókbeállítások → Biztonság → Alkalmazásjelszó.</string>
     <string name="davAppPwHintYandex">Yandex ID-vel történő bejelentkezéskor nincs szükség jelszóra. Jelszóval hozzáadott postafiókhoz a Naptár és a Névjegyek alkalmazásjelszavát az id.yandex.ru → Biztonság oldalon hozhatja létre.</string>
     <string name="davAppPwSaved">Mentve. A naptár a következő szinkronizáláskor frissül.</string>
-    <string name="allAccounts">Fiókközpont</string>
+    <string name="allAccounts">Minden postafiók</string>
     <string name="allDay">Egész napos</string>
     <string name="appearance">Megjelenés</string>
     <string name="archive">Archívum</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Levélméret korlátozása</string>
     <string name="threadingDesc">Az azonos tárgyú üzenetek csoportosítása beszélgetésekbe</string>
     <string name="noAccounts">Nincs fiók</string>
-    <string name="accountsHint">Alapértelmezés szerint az elsődleges fiók szolgál a küldésre. Íráskor bármelyik fiókot kiválaszthatja („küldés mint”).</string>
+    <string name="accountsHint">Az új levél a megnyitott postafiókból megy el, a „Minden postafiók” nézetben és csoportban az elsődlegesből. A levélben bármelyik postafiókot kiválaszthatja.</string>
     <string name="primaryChip">elsődleges</string>
     <string name="unreadShort">olvasatlan</string>
     <string name="resyncStarted">Az újraszinkronizálás elindult</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Megbízható domainek</string>
     <string name="trustedDomainsDesc">Ezekhez a domainekhez a céges és az önaláírt CA-k elfogadottak</string>
     <string name="pinningRules">Tanúsítványok ujjlenyomat alapján</string>
-    <string name="pinningRulesDesc">Ezeknél a szervereknél a megadott SHA-256 ujjlenyomatú tanúsítvány akkor is elfogadott, ha a rendszer nem bízik benne (önaláírt vagy belső CA által kiállított).</string>
+    <string name="pinningRulesDesc">Az alkalmazás csak akkor csatlakozik ezekhez a kiszolgálókhoz és aldomainjeikhez, ha a tanúsítvány ujjlenyomata egyezik. Ha nem, nincs kapcsolat.</string>
     <string name="pinNoRules">Még nincs. A bejelentkezéskor ujjlenyomat alapján elfogadott tanúsítvány is itt jelenik meg.</string>
     <string name="fingerprintsCount">ujjlenyomat</string>
     <string name="deleteRule">Szabály törlése</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Elérhető parancsok:\n\n• „Új üzenet [név]” — új levél\n• „Válasz” — válasz az aktuális levélre\n• „Törlés” — levél törlése\n• „Keresés [szöveg]” — keresés\n• „Felolvasás” — levél felolvasása\n• „Archiválás” — áthelyezés az archívumba\n• „Értekezlet létrehozása” — új esemény\n• „Feladatok” — feladatlista\n• „Beállítások” — beállítások megnyitása</string>
     <string name="close">Bezárás</string>
     <string name="gesturesTitle">Vezérlő kézmozdulatok</string>
-    <string name="gesturesBody">Az üzenetlistában:\n• Elhúzás jobbra vagy balra — a Beállítások → Levéllista → Elhúzások menüpontban megadott műveletek. Oldalanként két művelet adható meg.\n• Hosszú érintés — üzenetek kijelölése.\n• Összecsípés — csak az olvasatlanok; széthúzás — a szűrő törlése.\n• Lehúzás — levelek ellenőrzése.\n• Vissza egy mappából vagy szűrőből — a Beérkezett üzenetekhez.\n\nBeszélgetésben:\n• Elhúzás balra vagy jobbra — a beszélgetés következő vagy előző üzenete.</string>
+    <string name="gesturesBody">Az üzenetlistában:\n• Elhúzás jobbra vagy balra — a Beállítások → Levéllista → Elhúzások menüpontban megadott műveletek. Oldalanként két művelet adható meg.\n• Üzenet nyomva tartása — kártya gombokkal; a bal oldali kör — kijelölés.\n• Összecsípés — csak az olvasatlanok; széthúzás — a szűrő törlése.\n• Lehúzás — levelek ellenőrzése.\n• Vissza egy mappából vagy szűrőből — a Beérkezett üzenetekhez.\n\nBeszélgetésben:\n• Elhúzás balra vagy jobbra — a beszélgetés következő vagy előző üzenete.</string>
     <string name="newRule">Új szabály</string>
     <string name="noRules">Nincsenek szabályok</string>
     <string name="noRulesHint">Hozzon létre szabályokat a beérkező\nlevelek automatikus feldolgozásához</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">A(z) „{name}” program vagy szkript. Az ilyen mellékletek gyakran kártevőt tartalmaznak, ezért az alkalmazás nem futtatja őket. Ha számított erre a fájlra, mentse el, és ellenőrizze víruskeresővel, vagy forduljon a rendszergazdához.</string>
     <string name="attWarnTitle">Megnyitja a fájlt?</string>
     <string name="attWarnBody">A(z) „{name}” makrókat vagy aktív tartalmat tartalmazhat. Csak akkor nyissa meg, ha megbízik a feladóban, és számított erre a fájlra.</string>
-    <string name="archiveFolderNotFound">Nem található archív mappa. Válasszon egyet itt: Beállítások → postafiók → Speciális beállítások → Archív mappa.</string>
+    <string name="archiveFolderNotFound">Nem található archív mappa. Válasszon egyet itt: Beállítások → postafiók → Fogadás → Archív mappa.</string>
     <string name="trashFolderNotFound">A Törölt elemek mappa nem található</string>
     <string name="deleteForeverTitle">Végleges törlés?</string>
     <string name="deleteForeverBody">Az üzenet már a Törölt elemek mappában van. Törlődik a szerverről, és nem állítható vissza.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">PDF előkészítése…</string>
     <string name="pdfExportFailed">A PDF létrehozása nem sikerült</string>
     <string name="account">Fiók</string>
-    <string name="junkFolderNotFound">Nem található levélszemét mappa. Válasszon egyet itt: Beállítások → postafiók → Levélszemét mappa.</string>
+    <string name="junkFolderNotFound">Nem található levélszemét mappa. Válasszon egyet itt: Beállítások → postafiók → Fogadás → Levélszemét mappa.</string>
     <string name="movedToJunk">Áthelyezve a levélszemétbe</string>
     <string name="movedToJunkLearned">Áthelyezve a levélszemétbe. A(z) {sender} további levelei is oda kerülnek</string>
     <string name="spamLearn">Spamküldők megjegyzése</string>
@@ -2276,7 +2276,7 @@
     <string name="oofStatusOn">Az automatikus válaszok be vannak kapcsolva</string>
     <string name="oofStatusOff">Az automatikus válaszok ki vannak kapcsolva</string>
     <string name="oofStatusScheduled">Ütemezve: {from} — {to}</string>
-    <string name="oofLoadFailed">A szerver nem válaszolt — a beállítások nem töltődtek be. Ellenőrizze a kapcsolatot, és nyissa meg újra ezt a képernyőt.</string>
+    <string name="oofLoadFailed">A kiszolgáló nem válaszolt. Nem tudni, hogy az automatikus válasz be van-e kapcsolva, ezért itt még nem módosítható.</string>
     <string name="oofServerNote">Az Exchange-szerveren tárolva: akkor is működik, ha az eszköz ki van kapcsolva, és megjelenik az Outlookban.</string>
     <string name="oofDeviceNote">Ennek a fióknak IMAP-on keresztül nincs szerveroldali automatikus válasza: az eszköz válaszol, és csak amíg az alkalmazás fogadja a leveleket. Megbízhatóbb, ha a levelezés weboldalának beállításaiban kapcsolja be.</string>
     <string name="oofOpenWeb">Levelezési beállítások megnyitása a weboldalon</string>
@@ -2491,7 +2491,7 @@
     <string name="backupFromLogin">Visszaállítás biztonsági mentésből</string>
     <string name="helpWhat">További információ</string>
     <string name="notifySectionMail">Új üzenetek</string>
-    <string name="notifyNewMailHint">Értesítés jelenik meg, amikor az alkalmazás üzenetet kap: azonnal (Azonnali mód) vagy ütemezett ellenőrzéskor. Az üzenetek ellenőrzésének módja fiókonként állítható be: Beállítások → fiók → Üzenetek ellenőrzése.\n\nNincs értesítés ezekről: Elküldött üzenetek, Piszkozatok és Spam, saját üzenetek, két napnál régebbi üzenetek, valamint azok az üzenetek, amelyeket egy szabály némának jelölt.</string>
+    <string name="notifyNewMailHint">Értesítés jelenik meg, amikor az alkalmazás üzenetet kap: azonnal (Azonnali mód) vagy ütemezett ellenőrzéskor. Az üzenetek ellenőrzésének módja fiókonként állítható be: Beállítások → fiók → Fogadás → Üzenetek ellenőrzése.\n\nNincs értesítés ezekről: Elküldött üzenetek, Piszkozatok és Spam, saját üzenetek, két napnál régebbi üzenetek, valamint azok az üzenetek, amelyeket egy szabály némának jelölt.</string>
     <string name="focusModeHint">A kiválasztott időpontokon kívül nem érkezik levelezési értesítés. Minden időpont körül (±15 perc) egy összesítés érkezik: hány üzenet jött a csendes időszak alatt, és kiktől.\n\nA VIP-ektől érkező, tárgyukban VIP-szót tartalmazó, valamint a „Mindig értesítsen” szabály alá eső üzenetekről azonnal érkezik értesítés.\n\nMaguk az üzenetek a szokásos módon érkeznek – csak az értesítések változnak. A csendes órák alatt az összesítés megvárja azok végét.</string>
     <string name="notifySectionImportant">Fontos üzenetek</string>
     <string name="sectionNotifyBg">Értesítések és háttér</string>
@@ -2537,9 +2537,9 @@
     <string name="scheduleOffHours">A többi időben</string>
     <string name="scheduleAccounts">Ütemezés szerinti fiókok</string>
     <string name="scheduleNoAccounts">Még egy sincs: válassza az Ütemezés szerint lehetőséget a fiók Levelek ellenőrzése beállításánál</string>
-    <string name="scheduleHelp">Az azonnali kézbesítés (push) nyitva tartja a kapcsolatot a szerverrel, és néhány percenként felébreszti az eszközt. Éjjel és hétvégén ez az akkumulátort pazarolja.\n\nAz Ütemezés szerint módban a levelek munkaidőben és munkanapokon azonnal megérkeznek, a többi időben az alkalmazás 15, 30 vagy 60 percenként ellenőriz.\n\nAz ütemezés közös az összes Ütemezés szerint módra állított fiókra (Beállítások → fiók → Levelek ellenőrzése). A többi mód — Azonnal, 15 percenként stb. — a korábbiak szerint működik.</string>
+    <string name="scheduleHelp">Az azonnali kézbesítés (push) nyitva tartja a kapcsolatot a szerverrel, és néhány percenként felébreszti az eszközt. Éjjel és hétvégén ez az akkumulátort pazarolja.\n\nAz Ütemezés szerint módban a levelek munkaidőben és munkanapokon azonnal megérkeznek, a többi időben az alkalmazás 15, 30 vagy 60 percenként ellenőriz.\n\nAz ütemezés közös az összes Ütemezés szerint módra állított fiókra (Beállítások → fiók → Fogadás → Levelek ellenőrzése). A többi mód — Azonnal, 15 percenként stb. — a korábbiak szerint működik.</string>
     <string name="expScheduleDesc">Munkaidőben azonnal, egyébként időközönként</string>
-    <string name="expScheduleHint">A fiók Levelek ellenőrzése módja: „Ütemezés szerint”. Munkaidőben és munkanapokon (alapértelmezés szerint 7:00–19:00, hétfő–péntek) a levelek azonnal megérkeznek; egyébként 15, 30 vagy 60 percenként ellenőrzi őket. Fiókonként kapcsolható be: Beállítások → fiók → Levelek ellenőrzése.</string>
+    <string name="expScheduleHint">A fiók Levelek ellenőrzése módja: „Ütemezés szerint”. Munkaidőben és munkanapokon (alapértelmezés szerint 7:00–19:00, hétfő–péntek) a levelek azonnal megérkeznek; egyébként 15, 30 vagy 60 percenként ellenőrzi őket. Fiókonként kapcsolható be: Beállítások → fiók → Fogadás → Levelek ellenőrzése.</string>
     <string name="ruleAlwaysNoMove">A „Mindig értesítsen” és az „Áthelyezés mappába” nem működik együtt: az áthelyezés után az értesítés nem tudja megnyitni az üzenetet. Válasszon egyet.</string>
     <string name="focusDigestTitle">Levelek a fókuszidő alatt</string>
     <string name="bgHintStrip">Az eszköz leállíthatja az alkalmazást a háttérben — az értesítések késni fognak</string>
@@ -2620,8 +2620,8 @@
     <string name="myDayDeferredCancelQ">Megszakítja az ütemezett küldést?</string>
     <string name="srvRulesTitle">Szerverszabályok</string>
     <string name="srvRulesSection">Exchange-szabályok</string>
-    <string name="srvRulesIntro">Az Outlook és az OWA szabályai: be- vagy kikapcsolás</string>
-    <string name="srvRulesMore">Az Exchange maga futtatja ezeket a szabályokat — akkor is, ha az eszköz ki van kapcsolva. Az Outlookban vagy az OWA-ban hozhatja létre és szerkesztheti őket; itt be- vagy kikapcsolhatja őket.\n\nAzokat a szabályokat, amelyeket csak a számítógépes Outlook futtat (például hang lejátszása vagy program indítása), a szerver nem jeleníti meg. Ha vannak ilyen szabályok, a szerver elutasíthatja az innen érkező módosításokat — ilyenkor az Outlookban módosítsa a szabályt.</string>
+    <string name="srvRulesIntro">A szabályokat a kiszolgáló hajtja végre, kikapcsolt eszköznél is</string>
+    <string name="srvRulesMore">A szabályokat maga az Exchange hajtja végre, kikapcsolt eszköznél is. Itt létrehozhatja, be- és kikapcsolhatja, törölheti őket. A feltételeket az Outlookban vagy az OWA-ban módosíthatja.\n\nAzokat a szabályokat, amelyeket csak a számítógépes Outlook futtat (például hang lejátszása vagy program indítása), a szerver nem jeleníti meg. Ha vannak ilyen szabályok, a szerver elutasíthatja az innen érkező módosításokat — ilyenkor az Outlookban módosítsa a szabályt.</string>
     <string name="srvRulesEmpty">Nincsenek szabályok a szerveren</string>
     <string name="srvRulesOutlookBlob">A szerver elutasította a szabály módosítását: a postafiókban olyan szabályok vannak, amelyeket csak a számítógépen futó Outlook hajt végre. Ha meg szeretnéd őrizni őket, módosítsd a szabályt az Outlookban vagy az OWA-ban.</string>
     <string name="srvRulesBlobHint">A postafiókban csak számítógépes Outlook-szabályok vannak – a szerver elutasíthatja az innen végzett módosításokat.</string>
@@ -3241,7 +3241,7 @@
     <string name="faq_mail_3_q">Hogyan kaphatok vissza egy törölt üzenetet?</string>
     <string name="faq_mail_3_a">Közvetlenül a törlés után a lista alján, az alsó panel fölött megjelenik egy „Üzenet törölve · Visszavonás” sáv 7 másodperces visszaszámlálással – koppints a Visszavonásra. Az Archiválás és az Áthelyezés levélszemétbe ugyanígy visszavonható. Később az üzenetet megtalálod a Törölt elemek között, és visszahelyezheted; Exchange-postafiókoknál a Beállításokban ott van a Törölt elemek helyreállítása is.</string>
     <string name="faq_mail_4_q">Hová teszi az üzenetet az Archiválás és az Áthelyezés levélszemétbe?</string>
-    <string name="faq_mail_4_a">Az Archiválás törlés nélkül kiveszi az üzenetet a Beérkezett üzenetek mappából, és az archív mappába teszi, mint az Archiválás gomb az Outlookban. Az Áthelyezés levélszemétbe a levélszemét mappába teszi: ennek üzenetei nem jelennek meg az Összes üzenet nézetben, és nem küldenek értesítést, a Nem levélszemét pedig visszahelyezi az üzenetet a Beérkezett üzenetek mappába. Az Exchange nem jelöli meg külön ezeket a mappákat, ezért az alkalmazás a nevük alapján ismeri fel őket sok nyelven (Archive, Archívum, Junk Email, Levélszemét…). Ha rossz mappát választott, vagy egyet sem, válaszd ki magad: Beállítások → postafiók → Speciális beállítások → Archív mappa és Levélszemét mappa.</string>
+    <string name="faq_mail_4_a">Az Archiválás törlés nélkül kiveszi az üzenetet a Beérkezett üzenetek mappából, és az archív mappába teszi, mint az Archiválás gomb az Outlookban. Az Áthelyezés levélszemétbe a levélszemét mappába teszi: ennek üzenetei nem jelennek meg az Összes üzenet nézetben, és nem küldenek értesítést, a Nem levélszemét pedig visszahelyezi az üzenetet a Beérkezett üzenetek mappába. Az Exchange nem jelöli meg külön ezeket a mappákat, ezért az alkalmazás a nevük alapján ismeri fel őket sok nyelven (Archive, Archívum, Junk Email, Levélszemét…). Ha rossz mappát választott, vagy egyet sem, válaszd ki magad: Beállítások → postafiók → Fogadás → Archív mappa és Levélszemét mappa.</string>
     <string name="faq_mail_5_q">Mit csinál az üzenet hosszú megnyomása?</string>
     <string name="faq_mail_5_a">Megnyitja az üzenetkártyát gombokkal: válasz, továbbítás, olvasott, követés. A Továbbiak minden műveletet csoportokban mutat. Az ujjadat lenyomva tarthatod, ráhúzhatod egy gombra, és felengedheted. A feladó képének hosszú megnyomása több üzenetet jelöl ki.</string>
     <string name="faq_mail_6_q">Hogyan tűzhetek ki egy üzenetet felülre?</string>
@@ -3307,7 +3307,7 @@
     <string name="faq_notify_1_q">Miért késnek az értesítések iPhone-on?</string>
     <string name="faq_notify_1_a">Amíg az alkalmazás nyitva van, a levelek azonnal megérkeznek. Ha a háttérben van, az iOS maga dönti el, mikor ébressze fel: gyakrabban, ha naponta használja az alkalmazást, ritkábban Alacsony fogyasztású módban vagy alacsony akkumulátorszintnél. Hogy gyakrabban ébredjen fel, a fejlesztő kiszolgálója az Apple-en keresztül 15 percenként üres „ellenőrizze a leveleit” jelet küld (kivéve, ha minden postafiók „Csak kézzel” módban van), az alkalmazás pedig maga ellenőrzi a postafiókjait, erről az eszközről; a kiszolgálóra csak az értesítési azonosító kerül. Ne zárja be az alkalmazást az alkalmazásváltóból való elhúzással: ezután az iOS sem magától, sem jellel nem ébreszti fel, amíg újra meg nem nyitja az alkalmazást. Győződjön meg róla, hogy az iOS beállításaiban a Háttérben való frissítés be van kapcsolva az Ogneliss Mail számára.</string>
     <string name="faq_notify_2_q">Hogyan kapcsolom ki az értesítéseket egyetlen mappához?</string>
-    <string name="faq_notify_2_a">Beállítások → fiók → Mappák szinkronizálása: a mappa kapcsolója melletti harang be- vagy kikapcsolja a mappa (almappákkal együtt) új üzeneteiről szóló értesítéseket, a mappa pedig továbbra is szinkronizálódik. A ⋮ menüben ott van az Értesítések: minden mappa és az Értesítések: egyik mappa sem. Az Elküldött üzenetek, a Piszkozatok, a Törölt elemek és a Levélszemét mappához soha nincs értesítés.</string>
+    <string name="faq_notify_2_a">Beállítások → fiók → Fogadás → Mappák szinkronizálása: a mappa kapcsolója melletti harang be- vagy kikapcsolja a mappa (almappákkal együtt) új üzeneteiről szóló értesítéseket, a mappa pedig továbbra is szinkronizálódik. A ⋮ menüben ott van az Értesítések: minden mappa és az Értesítések: egyik mappa sem. Az Elküldött üzenetek, a Piszkozatok, a Törölt elemek és a Levélszemét mappához soha nincs értesítés.</string>
     <string name="faq_notify_3_q">Miért késnek az értesítések Androidon?</string>
     <string name="faq_notify_3_a">Egy postafiók hozzáadása után az alkalmazás maga ellenőrzi, mire van szüksége ennek a telefonnak az új üzenetekről szóló értesítésekhez, és ezt egyetlen lépésben mutatja meg: értesítések, korlátlan akkumulátorhasználat, pontos emlékeztetők és a gyártói rendszer automatikus indítási képernyője (Xiaomi, Huawei, Samsung, nubia és mások). Az Összes engedélyezése gomb sorban megnyitja a szükséges rendszerképernyőket. Google-szolgáltatások nélkül az új levelek jelzései egy UnifiedPush-alkalmazáson (például ntfy) keresztül érkeznek, nélküle pedig a levelek ütemezetten frissülnek. Ugyanez a lista: Beállítások → Szinkronizálás és háttér → Engedélyek.</string>
     <string name="faq_notify_4_q">Hogyan ellenőrizhetem, hogy az értesítések működnek?</string>
@@ -3460,7 +3460,7 @@
     <string name="archiveWhatSection">Mit archiváljon</string>
     <string name="archiveKindMail">Levelezés</string>
     <string name="archiveKindMailDesc">Mellékletekkel és mappákkal, mint a postafiókban</string>
-    <string name="archivePeriodHint">Az archívum az ezen az eszközön lévő üzeneteket veszi át a postafiók szinkronizálási időszakán belül (postafiók beállításai → Időszak). Régebbi levelek archiválásához válassza ott az Összes üzenet lehetőséget. A Piszkozatok, a Postázandó üzenetek, a Kuka és a Levélszemét mappa tartalma nem kerül archiválásra.</string>
+    <string name="archivePeriodHint">Az archívum az ezen az eszközön lévő üzeneteket veszi át a postafiók szinkronizálási időszakán belül (postafiók beállításai → Fogadás → Időszak). Régebbi levelek archiválásához válassza ott az Összes üzenet lehetőséget. A Piszkozatok, a Postázandó üzenetek, a Kuka és a Levélszemét mappa tartalma nem kerül archiválásra.</string>
     <string name="archiveIncludeFlagged">Megjelölt és követett</string>
     <string name="archiveIncludeFlaggedDesc">A még folyamatban lévő üzeneteket is archiválja</string>
     <string name="archiveDeleteFromServer">Üzenetek eltávolítása a kiszolgálóról</string>
@@ -3538,10 +3538,10 @@
     <string name="sigNameShort">Rövid</string>
     <string name="sigNameFormal">Hivatalos</string>
     <string name="faq_drafts_9_q">Hogyan módosíthatom az üzenet megszólítását és aláírását?</string>
-    <string name="faq_drafts_9_a">Az alkalmazás az üzenetet megszólítással kezdi: „Kedves Név!”, több címzett esetén „Kedves Mindenki!”. Ha már írt a beszélgetésben, a válasz rövid formát kap: „Név!” vagy „Mindenki!”. A „Kedves Mindenki!” csak akkor használatos, ha minden címzett az Ön szervezetéhez tartozik; ha egyes címek más szervezeteké vagy nyilvános levelezőszolgáltatásoké (Gmail, Yahoo…), akkor csak „Üdvözlöm!” szerepel. Az üzenet szövege felett található egy Megszólítás gomb az összes változattal: teljes, rövid, név nélkül és megszólítás nélkül. A megszólítás az alkalmazás nyelvén íródik, vagy oroszul, ha a címzett neve cirill betűs. Minden postafiókhoz kikapcsolhatja a megszólítást, vagy név nélkül hagyhatja: Beállítások → postafiók → Aláírások → Megszólítás az üzenetekben. Az aláírás automatikusan beszúrásra kerül; másikat az üzenet alján lévő toll gombbal választhat, az aláírásokat pedig az Aláírások menüpontban kezelheti.</string>
+    <string name="faq_drafts_9_a">Az alkalmazás az üzenetet megszólítással kezdi: „Kedves Név!”, több címzett esetén „Kedves Mindenki!”. Ha már írt a beszélgetésben, a válasz rövid formát kap: „Név!” vagy „Mindenki!”. A „Kedves Mindenki!” csak akkor használatos, ha minden címzett az Ön szervezetéhez tartozik; ha egyes címek más szervezeteké vagy nyilvános levelezőszolgáltatásoké (Gmail, Yahoo…), akkor csak „Üdvözlöm!” szerepel. Az üzenet szövege felett található egy Megszólítás gomb az összes változattal: teljes, rövid, név nélkül és megszólítás nélkül. A megszólítás az alkalmazás nyelvén íródik, vagy oroszul, ha a címzett neve cirill betűs. Minden postafiókhoz kikapcsolhatja a megszólítást, vagy név nélkül hagyhatja: Beállítások → postafiók → Küldés → Aláírások → Megszólítás az üzenetekben. Az aláírás automatikusan beszúrásra kerül; másikat az üzenet alján lévő toll gombbal választhat, az aláírásokat pedig az Aláírások menüpontban kezelheti.</string>
     <string name="accSectionLook">Megjelenés</string>
     <string name="accSectionData">Adatok</string>
-    <string name="accAdvancedDesc">Szerver, bejelentkezés, Archívum és Levélszemét mappák, szinkronizálás az eszközzel, S/MIME</string>
+    <string name="accAdvancedDesc">Kiszolgáló, bejelentkezés, biztonság</string>
     <string name="accAdvancedDescExchange">Szerver, bejelentkezés, megosztott postafiók, Archívum és Levélszemét mappák, szervezeti házirend, S/MIME</string>
     <string name="advancedSettingsDesc">Szinkronizálás és háttérmunka, tanúsítványok, adatvédelem, alkalmazásrészek, napló, alaphelyzetbe állítás</string>
     <string name="sectionData">Adatok</string>
@@ -3841,7 +3841,7 @@
     <string name="notifyLinesHint">Hány sort mutasson az üzenetből a kinyitott értesítés. 8 és 12 sorhoz a szövegnek a készüléken kell lennie, különben az eleje látszik.</string>
     <string name="tileIconOnly">Csak ikon</string>
     <string name="tileIconText">Ikon és felirat</string>
-    <string name="favoritesTilesHint">A kedvencek csempékként jelennek meg. A kapcsoló előtti gomb széles (ikon és felirat) vagy kicsi (csak ikon) csempét választ.</string>
+    <string name="favoritesTilesHint">A kedvencek csempékként jelennek meg. A kapcsoló előtti gomb széles (ikon és felirat) vagy kicsi (csak ikon) csempét választ. Az alkalmazás részei mindig ikonok, egy sorban a csempék alatt.</string>
     <string name="experimentalTitle">Kísérleti funkciók</string>
     <string name="experimentalDesc">Kipróbálható funkciók, alapból kikapcsolva</string>
     <string name="experimentalIntro">Új funkciók, amelyeket kipróbálunk. Alapból ki vannak kapcsolva; változhatnak, átkerülhetnek a fő beállításokba vagy megszűnhetnek.</string>
@@ -4388,7 +4388,7 @@
     <string name="customGreetingHint">Például: Kedves {to_first_name}!</string>
     <string name="customGreetingSample">Az e-mailben</string>
     <string name="faq_drafts_11_q">Hogyan készíthetek saját megszólítást?</string>
-    <string name="faq_drafts_11_a">Beállítások → postafiók → Aláírások → „Saját megszólítás hozzáadása”. Írja be a szöveget, és a gombokkal szúrjon be mezőket: {to_address} — a név, ahogy a szokásos megszólításban; {to_first_name} és {to_last_name}; {part_of_day} — „Jó reggelt”, „Jó napot” vagy „Jó estét” a küldés ideje szerint; az Ön neve, beosztása és telefonszáma. Az érték nélküli mező a fölösleges vesszővel együtt eltűnik. Az új megszólítás azonnal a postafiók megszólítása lesz, a levélben pedig az összes saját megszólítás a szöveg fölötti „Megszólítás” gombban van. Ugyanezek a mezők az aláírásszerkesztőben is megvannak.</string>
+    <string name="faq_drafts_11_a">Beállítások → postafiók → Küldés → Aláírások → „Saját megszólítás hozzáadása”. Írja be a szöveget, és a gombokkal szúrjon be mezőket: {to_address} — a név, ahogy a szokásos megszólításban; {to_first_name} és {to_last_name}; {part_of_day} — „Jó reggelt”, „Jó napot” vagy „Jó estét” a küldés ideje szerint; az Ön neve, beosztása és telefonszáma. Az érték nélküli mező a fölösleges vesszővel együtt eltűnik. Az új megszólítás azonnal a postafiók megszólítása lesz, a levélben pedig az összes saját megszólítás a szöveg fölötti „Megszólítás” gombban van. Ugyanezek a mezők az aláírásszerkesztőben is megvannak.</string>
     <string name="gmailAppPwTitle">Gmail – alkalmazásjelszó</string>
     <string name="gmailAppPwHint">A Gmail alkalmazásjelszóval csatlakozik – ez egy külön jelszó levelezőprogramokhoz, amelyet bármikor visszavonhat; a Google-jelszavát nem kell megadnia. Kapcsolja be a kétlépcsős azonosítást Google-fiókjában, hozzon létre jelszót az „Alkalmazásjelszavak” oldalon (például Ogneliss névvel), és írja be ide.</string>
     <string name="gmailConnectGoogleServices">Google Naptár és Névjegyek</string>
@@ -4516,7 +4516,7 @@
     <string name="favoritesGroupApps">Részek</string>
     <string name="favoritesSmartHint">Az olvasatlan, megjelölt, követendő, később, VIP és mellékletes levelek most intelligens mappák: kapcsolja be, amelyekre szüksége van</string>
     <string name="smartScopeView">Megnyitott postafiók</string>
-    <string name="smartScopeHint">A megnyitott postafiók a menüben kiválasztott (a fiókközpontban vagy csoportban mindegyik postafiókjuk). A kiválasztott postafiókokhoz tartozó mappa csak akkor látszik a menüben, ha valamelyikük meg van nyitva: a munkahelyi és a személyes postafióknak saját intelligens mappái vannak.</string>
+    <string name="smartScopeHint">A megnyitott postafiók a menüben kiválasztott (a „Minden postafiók” nézetben vagy csoportban mindegyik postafiókjuk). A kiválasztott postafiókokhoz tartozó mappa csak akkor látszik a menüben, ha valamelyikük meg van nyitva: a munkahelyi és a személyes postafióknak saját intelligens mappái vannak.</string>
     <string name="tasksShow">Feladatok megjelenítése</string>
     <string name="tasksShowDesc">A menüben és az alsó sávban. Kikapcsolva a feladatok rejtve vannak, de nem törlődnek, és továbbra is szinkronizálódnak a postafiókokkal</string>
     <string name="tasksHiddenHint">A feladatok rejtve — bekapcsolás</string>
@@ -4651,4 +4651,20 @@
     <string name="sendingInMin">Küldés {n} perc múlva</string>
     <string name="calFreeUntil">Nincs esemény eddig: {date}</string>
     <string name="hiddenFoldersN">Rejtett mappák: {n}</string>
+    <string name="checkMessageTitle">Ellenőrizze az üzenetet</string>
+    <string name="noteDeleted">Jegyzet törölve</string>
+    <string name="peekAllActions">Minden művelet</string>
+    <string name="accSending">Küldés</string>
+    <string name="sigInReplies">{a}, válaszokban: {b}</string>
+    <string name="oofOtherAccount">Az automatikus válasz a(z) {email} postafióknál be van kapcsolva. Ha itt bekapcsolja, ott kikapcsol.</string>
+    <string name="oofReplaceTitle">Lecseréli a szövegét a sablonra?</string>
+    <string name="replaceAction">Csere</string>
+    <string name="sigTextEmpty">Írja be az aláírás szövegét</string>
+    <string name="serverHostEmpty">Adja meg a kiszolgáló címét</string>
+    <string name="serverPortBad">A port 1 és 65535 közötti szám</string>
+    <string name="encryptionNone">Titkosítás nélkül</string>
+    <string name="smimeReplaceCert">Tanúsítvány cseréje</string>
+    <string name="authWrongPassword">Hibás felhasználónév vagy jelszó</string>
+    <string name="pinFingerprintBad">Ez nem SHA-256 ujjlenyomat</string>
+    <string name="domainInvalid">Adjon meg egy domaint, pl. example.com</string>
 </resources>

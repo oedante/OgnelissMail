@@ -4,15 +4,14 @@ import '../../core/utils/encoded_words.dart';
 import '../../core/utils/text_safe.dart';
 import 'dart:convert';
 
-import 'package:enough_mail/enough_mail.dart' show MailCodec;
 
 /// «=?UTF-8?B?…?=» (RFC 2047) → текст. Имена вложений IMAP, сохранённые до
 /// исправления, раскодируются при чтении.
 String? decodeMimeWords(String? v) {
   if (v == null || !v.contains('=?')) return v;
   try {
-    final d = MailCodec.decodeHeader(v.trim());
-    return (d == null || d.isEmpty) ? v : d;
+    final d = decodeEncodedWords(v.trim());
+    return d.isEmpty ? v : d;
   } catch (_) {
     return v;
   }

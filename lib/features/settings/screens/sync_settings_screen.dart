@@ -28,9 +28,13 @@ import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart' show accountsProvider;
 import 'account_screen.dart' show AccountScreen;
 import 'delivery_schedule_screen.dart' show scheduleDaysLabel, deliveryScheduleRevisionProvider;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 
 class SyncSettingsScreen extends ConsumerWidget {
   const SyncSettingsScreen({super.key});
+
+  static bool get _mobile =>
+      !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -75,6 +79,8 @@ class SyncSettingsScreen extends ConsumerWidget {
             ]),
             // ── Работа в фоне: разрешения системы (батарея, уведомления,
             // точные напоминания…) ──
+            // На компьютере отдельных разрешений нет — и раздела нет.
+            if (_mobile) ...[
             SettingsSectionTitle(l10n.tr('bgWorkSection')),
             SettingsGroup(children: [
               SettingsItem(
@@ -88,6 +94,7 @@ class SyncSettingsScreen extends ConsumerWidget {
                 onTap: () => context.push('/settings/permissions'),
               ),
             ]),
+            ],
           ],
         ),
       ),

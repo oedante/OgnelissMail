@@ -52,6 +52,8 @@ import '../../../widgets/common/adaptive_layout.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../core/errors/error_text.dart';
+import '../task_undo.dart';
+import '../../../widgets/ui/unsaved_guard.dart';
 
 /// Умные списки.
 enum TaskList { myDay, planned, important, all, mail, completed }
@@ -79,11 +81,6 @@ final mailRemindersProvider = StreamProvider.autoDispose<List<Email>>((ref) {
       .watch();
 });
 
-/// «Задача удалена — Отменить» (1.8.0: строкой вверху экрана вместо чёрной
-/// плашки внизу, которая мешала — замечание 07.10.2026). «Выполнена» строкой
-/// не сообщается: отметка видна в списке и снимается повторным нажатием.
-bool taskUndoBars = true;
-
 class TasksScreen extends ConsumerStatefulWidget {
   /// Открыть карточку задачи (из уведомления или календаря).
   final String? openTaskId;
@@ -109,12 +106,25 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
   /// Открыть карточку: на широком экране — справа от списка, на телефоне —
   /// снизу листом (как раньше).
-  void _openEditor({TaskModel? task, ParsedTask? draft, String? accountId}) {
+  Future<void> _openEditor({TaskModel? task, ParsedTask? draft, String? accountId}) async {
     if (_bodyWidth >= Breakpoints.tablet) {
+      // Та же задача уже открыта и правится — не сбрасывать.
+      if (task != null && _pane?.task?.id == task.id && _paneDirty.value) return;
+      if (!await _leavePane()) return;
       setState(() => _pane = (task: task, draft: draft, accountId: accountId, gen: ++_paneGen));
       return;
     }
-    showTaskEditor(context, task: task, draft: draft, accountId: accountId);
+    await showTaskEditor(context, task: task, draft: draft, accountId: accountId);
+  }
+
+  final _paneDirty = TaskEditorDirty();
+
+  /// Карточку справа можно убрать: правок нет или человек согласился их
+  /// потерять. Раньше выбор другой задачи терял набранное молча.
+  Future<bool> _leavePane() async {
+    if (_pane == null || !_paneDirty.value) return true;
+    final leave = await confirmLeaveUnsaved(context);
+    return leave && mounted;
   }
 
   static const _kList = 'tasks_last_list';
@@ -308,7 +318,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 child: IconButton(
                   tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                   icon: const Icon(AppIcons.close),
-                  onPressed: () => setState(() => _pane = null),
+                  onPressed: () async {
+                    if (await _leavePane()) setState(() => _pane = null);
+                  },
                 ),
               ),
               Expanded(
@@ -317,6 +329,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   task: pane.task,
                   draft: pane.draft,
                   accountId: pane.accountId,
+                  dirty: _paneDirty,
                   onDone: () => setState(() => _pane = null),
                 ),
               ),
@@ -541,13 +554,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   }
 
   Future<void> _delete(TaskModel t, AppLocalizations l10n) async {
-    final actions = ref.read(taskActionsProvider);
     setState(() => _hidden.add(_key(t)));
-    final row = await actions.delete(t.accountId, t.id);
-    if (!mounted) return;
-    setState(() => _hidden.remove(_key(t)));
-    if (row == null || !taskUndoBars) return;
-    showInlineNotice(l10n.tr('taskDeleted'), actionLabel: l10n.tr('undo'), onAction: () => actions.restore(row));
+    await deleteTaskWithUndo(ref.read(taskActionsProvider), t.accountId, t.id, l10n);
+    if (mounted) setState(() => _hidden.remove(_key(t)));
   }
 
   Future<void> _clearCompleted(AppLocalizations l10n, List<TaskModel> all) async {

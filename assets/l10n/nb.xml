@@ -103,7 +103,7 @@
     <string name="davAppPwHintYahoo">Yahoo gir tilgang til kalender og kontakter med et app-passord: Yahoo-kontoinnstillinger → Sikkerhet → App-passord.</string>
     <string name="davAppPwHintYandex">Du trenger ikke passord når du er logget på med Yandex ID. For en postboks som er lagt til med passord, oppretter du app-passord for Kalender og Kontakter på id.yandex.ru → Sikkerhet.</string>
     <string name="davAppPwSaved">Lagret. Kalenderen oppdateres ved neste synkronisering.</string>
-    <string name="allAccounts">Kontohub</string>
+    <string name="allAccounts">Alle postbokser</string>
     <string name="allDay">Hele dagen</string>
     <string name="appearance">Utseende</string>
     <string name="archive">Arkiv</string>
@@ -267,7 +267,7 @@
     <string name="economyModes">Begrens meldingsstørrelse</string>
     <string name="threadingDesc">Grupper meldinger med samme emne i samtaler</string>
     <string name="noAccounts">Ingen kontoer</string>
-    <string name="accountsHint">Hovedkontoen brukes som standard til sending. Du kan velge en hvilken som helst konto når du skriver en melding («send som»).</string>
+    <string name="accountsHint">En ny e-post sendes fra den åpne postboksen; i «Alle postbokser» og i en gruppe fra hovedpostboksen. I selve e-posten kan du velge hvilken som helst postboks.</string>
     <string name="primaryChip">primær</string>
     <string name="unreadShort">ulest</string>
     <string name="resyncStarted">Ny synkronisering er startet</string>
@@ -305,7 +305,7 @@
     <string name="trustedDomains">Klarerte domener</string>
     <string name="trustedDomainsDesc">Bedrifts-/selvsignerte CA-er godtas for disse domenene</string>
     <string name="pinningRules">Sertifikater etter fingeravtrykk</string>
-    <string name="pinningRulesDesc">For disse serverne godtas et sertifikat med oppgitt SHA-256-fingeravtrykk selv om systemet ikke stoler på det (selvsignert eller utstedt av en intern CA).</string>
+    <string name="pinningRulesDesc">Appen kobler til disse serverne og underdomenene deres bare hvis sertifikatets fingeravtrykk stemmer. Ellers blir det ingen tilkobling.</string>
     <string name="pinNoRules">Ingen ennå. Et sertifikat du godtar via fingeravtrykk ved pålogging, vises også her.</string>
     <string name="fingerprintsCount">fingeravtrykk</string>
     <string name="deleteRule">Slett regel</string>
@@ -346,7 +346,7 @@
     <string name="voiceCommandsBody">🎤 Tilgjengelige kommandoer:\n\n• «Skriv [navn]» — ny e-post\n• «Svar» — svar på den gjeldende\n• «Slett» — slett e-posten\n• «Finn [tekst]» — søk\n• «Les» — les e-posten høyt\n• «Arkiver» — flytt til arkiv\n• «Opprett møte» — ny aktivitet\n• «Oppgaver» — oppgaveliste\n• «Innstillinger» — åpne innstillinger</string>
     <string name="close">Lukk</string>
     <string name="gesturesTitle">Styringsbevegelser</string>
-    <string name="gesturesBody">I meldingslisten:\n• Sveip til høyre eller venstre — handlinger fra Innstillinger → E-postliste → Sveip. Du kan angi to handlinger per side.\n• Langt trykk — velg meldinger.\n• Klyp sammen — bare uleste; klyp ut — fjern filteret.\n• Dra ned — se etter ny e-post.\n• Tilbake fra en mappe eller et filter — til Innboks.\n\nI en samtale:\n• Sveip til venstre eller høyre — neste eller forrige melding i samtalen.</string>
+    <string name="gesturesBody">I meldingslisten:\n• Sveip til høyre eller venstre — handlinger fra Innstillinger → E-postliste → Sveip. Du kan angi to handlinger per side.\n• Hold på en melding — kort med knapper; sirkelen til venstre — velg.\n• Klyp sammen — bare uleste; klyp ut — fjern filteret.\n• Dra ned — se etter ny e-post.\n• Tilbake fra en mappe eller et filter — til Innboks.\n\nI en samtale:\n• Sveip til venstre eller høyre — neste eller forrige melding i samtalen.</string>
     <string name="newRule">Ny regel</string>
     <string name="noRules">Ingen regler</string>
     <string name="noRulesHint">Opprett regler for automatisk\nbehandling av innkommende e-post</string>
@@ -1070,7 +1070,7 @@
     <string name="attBlockedBody">«{name}» er et program eller skript. Slike vedlegg inneholder ofte skadelig programvare, så appen kjører dem ikke. Hvis du ventet denne filen, lagre den og skann den med antivirusprogram, eller kontakt administratoren din.</string>
     <string name="attWarnTitle">Åpne filen?</string>
     <string name="attWarnBody">«{name}» kan inneholde makroer eller aktivt innhold. Åpne den bare hvis du stoler på avsenderen og ventet denne filen.</string>
-    <string name="archiveFolderNotFound">Fant ingen arkivmappe. Velg en under Innstillinger → postboks → Avanserte innstillinger → Arkivmappe.</string>
+    <string name="archiveFolderNotFound">Fant ingen arkivmappe. Velg en under Innstillinger → postboks → Mottak → Arkivmappe.</string>
     <string name="trashFolderNotFound">Fant ikke mappen Slettede elementer</string>
     <string name="deleteForeverTitle">Slette permanent?</string>
     <string name="deleteForeverBody">Meldingen ligger allerede i Slettede elementer. Den fjernes fra serveren og kan ikke gjenopprettes.</string>
@@ -1589,7 +1589,7 @@
     <string name="preparingPdf">Forbereder PDF…</string>
     <string name="pdfExportFailed">Kunne ikke opprette PDF</string>
     <string name="account">Konto</string>
-    <string name="junkFolderNotFound">Fant ingen søppelpostmappe. Velg en under Innstillinger → postboks → Søppelpostmappe.</string>
+    <string name="junkFolderNotFound">Fant ingen søppelpostmappe. Velg en under Innstillinger → postboks → Mottak → Søppelpostmappe.</string>
     <string name="movedToJunk">Flyttet til søppelpost</string>
     <string name="movedToJunkLearned">Flyttet til spam. Fremtidige e-poster fra {sender} havner også der</string>
     <string name="spamLearn">Husk spamavsendere</string>
@@ -2282,7 +2282,7 @@
     <string name="oofStatusOn">Automatiske svar er på</string>
     <string name="oofStatusOff">Automatiske svar er av</string>
     <string name="oofStatusScheduled">Planlagt: {from} — {to}</string>
-    <string name="oofLoadFailed">Serveren svarte ikke — innstillingene ble ikke lastet. Sjekk tilkoblingen og åpne denne skjermen på nytt.</string>
+    <string name="oofLoadFailed">Serveren svarte ikke. Det er ukjent om autosvar er på, så det kan ikke endres her ennå.</string>
     <string name="oofServerNote">Lagret på Exchange-serveren: fungerer også når enheten er av, og vises i Outlook.</string>
     <string name="oofDeviceNote">Denne kontoen har ingen automatiske svar på serveren via IMAP: enheten svarer, og bare mens appen mottar e-post. Det er mer pålitelig å slå det på i innstillingene på e-postens nettsted.</string>
     <string name="oofOpenWeb">Åpne e-postinnstillinger på nettstedet</string>
@@ -2497,7 +2497,7 @@
     <string name="backupFromLogin">Gjenopprett fra en sikkerhetskopi</string>
     <string name="helpWhat">Les mer</string>
     <string name="notifySectionMail">Ny e-post</string>
-    <string name="notifyNewMailHint">Et varsel vises når appen mottar en melding: umiddelbart (Umiddelbar modus) eller ved en planlagt kontroll. Hvordan e-post sjekkes, angis per konto: Innstillinger → konto → Sjekk e-post.\n\nIngen varsel for: Sendt, Utkast og Spam, egne meldinger, meldinger som er eldre enn to dager, og meldinger som en regel har markert som stille.</string>
+    <string name="notifyNewMailHint">Et varsel vises når appen mottar en melding: umiddelbart (Umiddelbar modus) eller ved en planlagt kontroll. Hvordan e-post sjekkes, angis per konto: Innstillinger → konto → Mottak → Sjekk e-post.\n\nIngen varsel for: Sendt, Utkast og Spam, egne meldinger, meldinger som er eldre enn to dager, og meldinger som en regel har markert som stille.</string>
     <string name="focusModeHint">Utenfor de valgte tidene kommer det ingen e-postvarsler. Rundt hvert tidspunkt (±15 minutter) kommer ett sammendrag: hvor mange meldinger som kom mens det var stille, og fra hvem.\n\nMeldinger fra VIP-er, med VIP-ord i emnet og fra en «Varsle alltid»-regel varsler umiddelbart.\n\nSelve e-posten kommer som vanlig – bare varslene endres. I stille timer venter sammendraget til de er over.</string>
     <string name="notifySectionImportant">Viktig e-post</string>
     <string name="sectionNotifyBg">Varsler og bakgrunn</string>
@@ -2543,9 +2543,9 @@
     <string name="scheduleOffHours">Resten av tiden</string>
     <string name="scheduleAccounts">Kontoer etter plan</string>
     <string name="scheduleNoAccounts">Ingen ennå: velg Etter plan under kontoens Sjekk e-post</string>
-    <string name="scheduleHelp">Umiddelbar levering (push) holder en forbindelse til serveren åpen og vekker enheten hvert par minutter. Om natten og i helgene sløser det med batteriet.\n\nMed Etter plan kommer e-post umiddelbart i arbeidstiden og på arbeidsdager, og resten av tiden sjekker appen hvert 15., 30. eller 60. minutt.\n\nPlanen deles av alle kontoer som er satt til Etter plan (Innstillinger → konto → Sjekk e-post). Andre moduser — Umiddelbart, Hvert 15. minutt osv. — fungerer som før.</string>
+    <string name="scheduleHelp">Umiddelbar levering (push) holder en forbindelse til serveren åpen og vekker enheten hvert par minutter. Om natten og i helgene sløser det med batteriet.\n\nMed Etter plan kommer e-post umiddelbart i arbeidstiden og på arbeidsdager, og resten av tiden sjekker appen hvert 15., 30. eller 60. minutt.\n\nPlanen deles av alle kontoer som er satt til Etter plan (Innstillinger → konto → Mottak → Sjekk e-post). Andre moduser — Umiddelbart, Hvert 15. minutt osv. — fungerer som før.</string>
     <string name="expScheduleDesc">Umiddelbart i arbeidstiden, ellers med et intervall</string>
-    <string name="expScheduleHint">Kontoens modus «Etter plan» under Sjekk e-post. I arbeidstiden og på arbeidsdager (som standard 7:00–19:00, man–fre) kommer e-post umiddelbart; ellers sjekkes den hvert 15., 30. eller 60. minutt. Slås på per konto: Innstillinger → konto → Sjekk e-post.</string>
+    <string name="expScheduleHint">Kontoens modus «Etter plan» under Sjekk e-post. I arbeidstiden og på arbeidsdager (som standard 7:00–19:00, man–fre) kommer e-post umiddelbart; ellers sjekkes den hvert 15., 30. eller 60. minutt. Slås på per konto: Innstillinger → konto → Mottak → Sjekk e-post.</string>
     <string name="ruleAlwaysNoMove">«Alltid varsle» og «Flytt til mappe» fungerer ikke sammen: etter flyttingen kan ikke varselet åpne meldingen. Velg én.</string>
     <string name="focusDigestTitle">E-post i fokustiden</string>
     <string name="bgHintStrip">Enheten kan stoppe appen i bakgrunnen — varsler kommer for sent</string>
@@ -2626,8 +2626,8 @@
     <string name="myDayDeferredCancelQ">Avbryte den planlagte sendingen?</string>
     <string name="srvRulesTitle">Serverregler</string>
     <string name="srvRulesSection">Exchange-regler</string>
-    <string name="srvRulesIntro">Regler fra Outlook og OWA: slå på eller av</string>
-    <string name="srvRulesMore">Exchange kjører disse reglene selv — også når enheten er av. Opprett og rediger dem i Outlook eller OWA; her kan du slå dem på eller av.\n\nRegler som bare Outlook på en datamaskin kjører (for eksempel å spille av en lyd eller starte et program), vises ikke av serveren. Hvis det finnes slike regler, kan serveren avvise endringer herfra — endre da regelen i Outlook.</string>
+    <string name="srvRulesIntro">Serveren utfører reglene, også når enheten er av</string>
+    <string name="srvRulesMore">Exchange utfører selv reglene, også når enheten er av. Her kan du opprette, slå på, slå av og slette dem. Vilkårene endres i Outlook eller OWA.\n\nRegler som bare Outlook på en datamaskin kjører (for eksempel å spille av en lyd eller starte et program), vises ikke av serveren. Hvis det finnes slike regler, kan serveren avvise endringer herfra — endre da regelen i Outlook.</string>
     <string name="srvRulesEmpty">Ingen regler på serveren</string>
     <string name="srvRulesOutlookBlob">Serveren avslo å endre regelen: postboksen har regler som bare Outlook på en datamaskin kjører. Hvis du vil beholde dem, må du endre regelen i Outlook eller OWA.</string>
     <string name="srvRulesBlobHint">Postboksen har Outlook-regler som bare gjelder på datamaskinen – serveren kan avvise endringer herfra.</string>
@@ -3247,7 +3247,7 @@
     <string name="faq_mail_3_q">Hvordan får jeg tilbake en slettet melding?</string>
     <string name="faq_mail_3_a">Rett etter sletting vises en linje «E-post slettet · Angre» med 7 sekunders nedtelling nederst i listen, over det nederste panelet – trykk Angre. Arkiver og Flytt til søppelpost kan angres på samme måte. Senere finner du meldingen i Slettede elementer og kan flytte den tilbake; for Exchange-postbokser finnes også Gjenopprett slettede elementer i Innstillinger.</string>
     <string name="faq_mail_4_q">Hvor legger Arkiver og Flytt til søppelpost en melding?</string>
-    <string name="faq_mail_4_a">Arkiver flytter meldingen ut av innboksen til arkivmappen uten å slette noe, som Arkiver-knappen i Outlook. Flytt til søppelpost legger den i søppelpostmappen: meldingene der vises ikke i All e-post og gir deg ikke varsler, og Ikke søppelpost flytter en melding tilbake til innboksen. Exchange markerer ikke disse mappene spesielt, så appen gjenkjenner dem på navn på mange språk (Archive, Arkiv, Junk Email, Søppelpost…). Hvis den valgte feil mappe eller ingen, velg selv: Innstillinger → postboks → Avanserte innstillinger → Arkivmappe og Søppelpostmappe.</string>
+    <string name="faq_mail_4_a">Arkiver flytter meldingen ut av innboksen til arkivmappen uten å slette noe, som Arkiver-knappen i Outlook. Flytt til søppelpost legger den i søppelpostmappen: meldingene der vises ikke i All e-post og gir deg ikke varsler, og Ikke søppelpost flytter en melding tilbake til innboksen. Exchange markerer ikke disse mappene spesielt, så appen gjenkjenner dem på navn på mange språk (Archive, Arkiv, Junk Email, Søppelpost…). Hvis den valgte feil mappe eller ingen, velg selv: Innstillinger → postboks → Mottak → Arkivmappe og Søppelpostmappe.</string>
     <string name="faq_mail_5_q">Hva gjør et langt trykk på en melding?</string>
     <string name="faq_mail_5_a">Det åpner meldingskortet med knapper: svar, videresend, les, hold øye med. Mer viser alle handlinger i grupper. Du kan holde fingeren nede, skyve den over på en knapp og slippe. Et langt trykk på avsenderbildet merker flere meldinger.</string>
     <string name="faq_mail_6_q">Hvordan fester jeg en melding øverst?</string>
@@ -3313,7 +3313,7 @@
     <string name="faq_notify_1_q">Hvorfor kommer varsler sent på iPhone?</string>
     <string name="faq_notify_1_a">Mens appen er åpen, kommer e-post med en gang. Når den ligger i bakgrunnen, bestemmer iOS selv når den skal vekkes: oftere hvis du bruker appen hver dag, sjeldnere i Lavstrømmodus eller når batteriet er lavt. For at den skal vekkes oftere, sender utviklerens server et tomt «sjekk e-posten»-signal via Apple hvert 15. minutt (med mindre alle postbokser står på Bare manuelt), og appen sjekker postboksene dine selv, fra denne enheten. Bare varseltokenet sendes til serveren. Ikke lukk appen ved å sveipe den bort i appvelgeren: Etter det vekker iOS den verken av seg selv eller med et signal før du åpner appen igjen. Sjekk at Bakgrunnsoppdatering er slått på for Ogneliss Mail i iOS-innstillingene.</string>
     <string name="faq_notify_2_q">Hvordan slår jeg av varsler for én mappe?</string>
-    <string name="faq_notify_2_a">Innstillinger → konto → Mappesynkronisering: Bjellen ved siden av mappens bryter slår varsler om nye meldinger i den (med undermapper) på eller av, og mappen synkroniseres fortsatt. Menyen ⋮ har Varsler: alle mapper og Varsler: ingen mapper. Det kommer aldri varsler for Sendt, Utkast, Slettede elementer eller Søppelpost.</string>
+    <string name="faq_notify_2_a">Innstillinger → konto → Mottak → Mappesynkronisering: Bjellen ved siden av mappens bryter slår varsler om nye meldinger i den (med undermapper) på eller av, og mappen synkroniseres fortsatt. Menyen ⋮ har Varsler: alle mapper og Varsler: ingen mapper. Det kommer aldri varsler for Sendt, Utkast, Slettede elementer eller Søppelpost.</string>
     <string name="faq_notify_3_q">Hvorfor kommer varsler sent på Android?</string>
     <string name="faq_notify_3_a">Når du har lagt til en postboks, sjekker appen selv hva denne telefonen trenger for varsler om nye meldinger, og viser det som ett trinn: varsler, ubegrenset batteribruk, nøyaktige påminnelser og autostartskjermen i produsentens system (Xiaomi, Huawei, Samsung, nubia og andre). Knappen Tillat alle åpner de nødvendige systemskjermene etter tur. Uten Google-tjenester kommer signaler om nye meldinger via en UnifiedPush-app (for eksempel ntfy); uten en slik app sjekkes e-posten etter en tidsplan. Samme liste: Innstillinger → Synkronisering og bakgrunn → Tillatelser.</string>
     <string name="faq_notify_4_q">Hvordan sjekker jeg at varsler fungerer?</string>
@@ -3466,7 +3466,7 @@
     <string name="archiveWhatSection">Hva som skal arkiveres</string>
     <string name="archiveKindMail">E-post</string>
     <string name="archiveKindMailDesc">Med vedlegg og mapper, som i postboksen</string>
-    <string name="archivePeriodHint">Arkivet tar meldingene som finnes på denne enheten, innenfor postboksens synkroniseringsperiode (postboksinnstillinger → Periode). For å arkivere eldre e-post, velg All e-post der. Utkast, Utboks, Papirkurv og Søppelpost arkiveres ikke.</string>
+    <string name="archivePeriodHint">Arkivet tar meldingene som finnes på denne enheten, innenfor postboksens synkroniseringsperiode (postboksinnstillinger → Mottak → Periode). For å arkivere eldre e-post, velg All e-post der. Utkast, Utboks, Papirkurv og Søppelpost arkiveres ikke.</string>
     <string name="archiveIncludeFlagged">Flaggede og overvåkede</string>
     <string name="archiveIncludeFlaggedDesc">Arkiver også meldinger som fortsatt er under arbeid</string>
     <string name="archiveDeleteFromServer">Fjern meldinger fra serveren</string>
@@ -3544,10 +3544,10 @@
     <string name="sigNameShort">Kort</string>
     <string name="sigNameFormal">Formell</string>
     <string name="faq_drafts_9_q">Hvordan endrer jeg hilsen og signatur i en melding?</string>
-    <string name="faq_drafts_9_a">Appen starter en melding med en hilsen: «Hei Navn,», eller «Hei alle,» ved flere mottakere. Hvis du allerede har skrevet i samtalen, får svaret en kort form: «Navn,» eller «Alle,». «Hei alle,» brukes bare når alle mottakerne er i organisasjonen din; hvis noen adresser tilhører andre organisasjoner eller offentlige e-posttjenester (Gmail, Yahoo…), blir det bare «Hei,». Over meldingsteksten er det en Åpningshilsen-knapp med alle variantene: full, kort, uten navn og ingen hilsen. Hilsenen skrives på appens språk, eller på russisk hvis mottakerens navn er skrevet med kyrilliske bokstaver. For hver postboks kan du slå av hilsenen eller la den stå uten navn: Innstillinger → postboks → Signaturer → Åpningshilsen i meldinger. Signaturen settes inn automatisk; velg en annen med penneknappen nederst i meldingen, og administrer signaturer under Signaturer.</string>
+    <string name="faq_drafts_9_a">Appen starter en melding med en hilsen: «Hei Navn,», eller «Hei alle,» ved flere mottakere. Hvis du allerede har skrevet i samtalen, får svaret en kort form: «Navn,» eller «Alle,». «Hei alle,» brukes bare når alle mottakerne er i organisasjonen din; hvis noen adresser tilhører andre organisasjoner eller offentlige e-posttjenester (Gmail, Yahoo…), blir det bare «Hei,». Over meldingsteksten er det en Åpningshilsen-knapp med alle variantene: full, kort, uten navn og ingen hilsen. Hilsenen skrives på appens språk, eller på russisk hvis mottakerens navn er skrevet med kyrilliske bokstaver. For hver postboks kan du slå av hilsenen eller la den stå uten navn: Innstillinger → postboks → Sending → Signaturer → Åpningshilsen i meldinger. Signaturen settes inn automatisk; velg en annen med penneknappen nederst i meldingen, og administrer signaturer under Signaturer.</string>
     <string name="accSectionLook">Utseende</string>
     <string name="accSectionData">Data</string>
-    <string name="accAdvancedDesc">Server, pålogging, mappene Arkiv og Søppelpost, synkronisering med enheten, S/MIME</string>
+    <string name="accAdvancedDesc">Server, pålogging, sikkerhet</string>
     <string name="accAdvancedDescExchange">Server, pålogging, delt postboks, mappene Arkiv og Søppelpost, organisasjonens retningslinjer, S/MIME</string>
     <string name="advancedSettingsDesc">Synkronisering og bakgrunnsarbeid, sertifikater, databeskyttelse, appdeler, logg, tilbakestilling</string>
     <string name="sectionData">Data</string>
@@ -3847,7 +3847,7 @@
     <string name="notifyLinesHint">Hvor mange linjer av meldingen et utvidet varsel viser. 8 og 12 linjer krever teksten på enheten; ellers vises begynnelsen.</string>
     <string name="tileIconOnly">Bare ikon</string>
     <string name="tileIconText">Ikon og tekst</string>
-    <string name="favoritesTilesHint">Favoritter vises som fliser. Knappen før bryteren gjør en flis bred (ikon og tekst) eller liten (bare ikon).</string>
+    <string name="favoritesTilesHint">Favoritter vises som fliser. Knappen før bryteren gjør en flis bred (ikon og tekst) eller liten (bare ikon). Appens deler er alltid ikoner i en rad under flisene.</string>
     <string name="experimentalTitle">Eksperimentelle funksjoner</string>
     <string name="experimentalDesc">Funksjoner på prøve, slått av som standard</string>
     <string name="experimentalIntro">Nye funksjoner vi prøver ut. De er slått av som standard og kan endres, flyttes til de vanlige innstillingene eller fjernes.</string>
@@ -4394,7 +4394,7 @@
     <string name="customGreetingHint">For eksempel: Hei {to_first_name},</string>
     <string name="customGreetingSample">I e-posten</string>
     <string name="faq_drafts_11_q">Hvordan lager jeg min egen hilsen?</string>
-    <string name="faq_drafts_11_a">Innstillinger → postboks → Signaturer → «Legg til egen hilsen». Skriv teksten og sett inn felt med knappene: {to_address} — navnet som i standardhilsenen; {to_first_name} og {to_last_name}; {part_of_day} — «God morgen», «God dag» eller «God kveld» etter sendetidspunktet; ditt navn, stilling og telefon. Et felt uten verdi forsvinner sammen med det overflødige kommaet. En ny hilsen blir straks postboksens hilsen, og i en melding finner du alle hilsenene dine under knappen «Hilsen» over teksten. De samme feltene finnes i signaturredigeringen.</string>
+    <string name="faq_drafts_11_a">Innstillinger → postboks → Sending → Signaturer → «Legg til egen hilsen». Skriv teksten og sett inn felt med knappene: {to_address} — navnet som i standardhilsenen; {to_first_name} og {to_last_name}; {part_of_day} — «God morgen», «God dag» eller «God kveld» etter sendetidspunktet; ditt navn, stilling og telefon. Et felt uten verdi forsvinner sammen med det overflødige kommaet. En ny hilsen blir straks postboksens hilsen, og i en melding finner du alle hilsenene dine under knappen «Hilsen» over teksten. De samme feltene finnes i signaturredigeringen.</string>
     <string name="gmailAppPwTitle">Gmail – app-passord</string>
     <string name="gmailAppPwHint">Gmail kobles til med et app-passord – et eget passord for e-postapper som du kan trekke tilbake når som helst; du skriver ikke inn Google-passordet ditt. Slå på totrinnsbekreftelse i Google-kontoen, lag et passord på siden «App-passord» (for eksempel med navnet Ogneliss) og skriv det inn her.</string>
     <string name="gmailConnectGoogleServices">Google Kalender og Kontakter</string>
@@ -4522,7 +4522,7 @@
     <string name="favoritesGroupApps">Seksjoner</string>
     <string name="favoritesSmartHint">Uleste, flagget, til oppfølging, senere, VIP og med vedlegg er nå smarte mapper: slå på dem du trenger</string>
     <string name="smartScopeView">Åpen postboks</string>
-    <string name="smartScopeHint">Åpen postboks er den som er valgt i menyen (i kontohuben eller en gruppe – alle postboksene deres). En mappe med valgte postbokser vises i menyen bare når en av dem er åpen: jobb- og privatpostboksen får egne smarte mapper.</string>
+    <string name="smartScopeHint">Åpen postboks er den som er valgt i menyen (i «Alle postbokser» eller en gruppe – alle postboksene deres). En mappe med valgte postbokser vises i menyen bare når en av dem er åpen: jobb- og privatpostboksen får egne smarte mapper.</string>
     <string name="tasksShow">Vis oppgaver</string>
     <string name="tasksShowDesc">I menyen og bunnlinjen. Av: oppgaver skjules, men slettes ikke og synkroniseres fortsatt med postkassene</string>
     <string name="tasksHiddenHint">Oppgaver er skjult — slå på</string>
@@ -4657,4 +4657,20 @@
     <string name="sendingInMin">Sendes om {n} min</string>
     <string name="calFreeUntil">Ingen hendelser til {date}</string>
     <string name="hiddenFoldersN">Skjulte mapper: {n}</string>
+    <string name="checkMessageTitle">Kontroller meldingen</string>
+    <string name="noteDeleted">Notat slettet</string>
+    <string name="peekAllActions">Alle handlinger</string>
+    <string name="accSending">Sending</string>
+    <string name="sigInReplies">{a}, i svar: {b}</string>
+    <string name="oofOtherAccount">Autosvar er på for {email}. Slår du det på her, slås det av der.</string>
+    <string name="oofReplaceTitle">Erstatte teksten din med malen?</string>
+    <string name="replaceAction">Erstatt</string>
+    <string name="sigTextEmpty">Skriv inn signaturteksten</string>
+    <string name="serverHostEmpty">Skriv inn serveradressen</string>
+    <string name="serverPortBad">Porten er et tall fra 1 til 65535</string>
+    <string name="encryptionNone">Ingen kryptering</string>
+    <string name="smimeReplaceCert">Bytt sertifikat</string>
+    <string name="authWrongPassword">Feil brukernavn eller passord</string>
+    <string name="pinFingerprintBad">Dette ligner ikke et SHA-256-fingeravtrykk</string>
+    <string name="domainInvalid">Skriv inn et domene, f.eks. example.com</string>
 </resources>

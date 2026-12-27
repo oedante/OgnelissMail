@@ -99,7 +99,7 @@ IconData mailCardIcon(MailCardAction a) => switch (a) {
       MailCardAction.replyFiles => AppIcons.attach_file,
       MailCardAction.forward => AppIcons.forward,
       MailCardAction.sender => AppIcons.person_search,
-      MailCardAction.createEvent => AppIcons.calendar_today,
+      MailCardAction.createEvent => AppIcons.event,
       MailCardAction.createTask => AppIcons.check_box,
       MailCardAction.read => AppIcons.mark_email_read,
       MailCardAction.flag => AppIcons.flag,
@@ -136,7 +136,7 @@ String mailCardLabel(MailCardAction a, AppLocalizations l10n) => switch (a) {
       MailCardAction.mute => l10n.tr('convMute'),
       MailCardAction.select => l10n.tr('selectEmails'),
       MailCardAction.move => l10n.tr('moveTo'),
-      MailCardAction.archive => l10n.tr('archive'),
+      MailCardAction.archive => l10n.tr('archiveLbl'),
       MailCardAction.ognaArchive => l10n.tr('toOgnaArchive'),
       MailCardAction.junk => l10n.tr('moveToJunk'),
       MailCardAction.block => l10n.tr('blockSender'),
@@ -285,7 +285,7 @@ String mailMoreLabel(MailMoreAction a, AppLocalizations l10n) => switch (a) {
       MailMoreAction.replyFiles => l10n.tr('replyWithAttachments'),
       MailMoreAction.quickReplies => l10n.tr('quickReplies'),
       MailMoreAction.asEml => l10n.tr('asEml'),
-      MailMoreAction.archive => l10n.tr('archive'),
+      MailMoreAction.archive => l10n.tr('archiveLbl'),
       MailMoreAction.move => l10n.tr('moveTo'),
       MailMoreAction.read => l10n.tr('peekButtonsRead'),
       MailMoreAction.flag => l10n.tr('flag'),
@@ -320,21 +320,51 @@ String mailMoreLabel(MailMoreAction a, AppLocalizations l10n) => switch (a) {
       MailMoreAction.more => l10n.tr('more'),
     };
 
-/// Группы «Ещё» открытого письма: скрытое пользователем ([hidden]) и то,
-/// чего у письма нет ([build] вернул null), пропускаются, пустые группы —
-/// тоже.
+/// Частые действия «Ещё» открытого письма — видны сразу, одной группой без
+/// подписи; остальные — за «Все действия» (26.12.2026, обзор интерфейса:
+/// до 24 кнопок сразу — нужную долго искать). Ответ, пересылка, «Позже» и
+/// «Удалить» — здесь же: в «Ещё» они, только если сняты с панели. «Отозвать»
+/// бывает лишь у своих отправленных и нужно быстро.
+const mailMoreMain = <MailMoreAction>[
+  MailMoreAction.recall,
+  MailMoreAction.reply,
+  MailMoreAction.replyAll,
+  MailMoreAction.forward,
+  MailMoreAction.later,
+  MailMoreAction.archive,
+  MailMoreAction.move,
+  MailMoreAction.read,
+  MailMoreAction.flag,
+  MailMoreAction.control,
+  MailMoreAction.categories,
+  MailMoreAction.junk,
+  MailMoreAction.createTask,
+  MailMoreAction.createEvent,
+  MailMoreAction.pdf,
+  MailMoreAction.find,
+  MailMoreAction.delete,
+];
+
+/// Группы «Ещё» открытого письма: сначала частые ([mailMoreMain]), затем
+/// редкие по группам ([PeekGroup.rare]). Скрытое пользователем ([hidden]) и
+/// то, чего у письма нет ([build] вернул null), пропускаются, пустые
+/// группы — тоже.
 List<PeekGroup> mailMoreLayout(
   Set<MailMoreAction> hidden,
   PeekAction? Function(MailMoreAction a) build,
   AppLocalizations l10n,
 ) {
-  final out = <PeekGroup>[];
+  final main = <PeekAction>[
+    for (final a in mailMoreMain)
+      if (!hidden.contains(a)) ?build(a),
+  ];
+  final out = <PeekGroup>[if (main.isNotEmpty) PeekGroup(items: main)];
   for (final (title, items) in mailMoreGroups) {
     final shown = <PeekAction>[
       for (final a in items)
-        if (!hidden.contains(a)) ?build(a),
+        if (!hidden.contains(a) && !mailMoreMain.contains(a)) ?build(a),
     ];
-    if (shown.isNotEmpty) out.add(PeekGroup(title: l10n.tr(title), items: shown));
+    if (shown.isNotEmpty) out.add(PeekGroup(title: l10n.tr(title), items: shown, rare: true));
   }
   return out;
 }

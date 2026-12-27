@@ -218,6 +218,54 @@ void main() {
 
   // 1.8.8 (замечание 29.10.2026): способ входа — плиткой, без адреса;
   // у рабочей почты — переключатель «Exchange | IMAP».
+  testWidgets('«Google» → «Назад» → «IMAP»: серверы Gmail не остаются (26.12.2026)', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    tester.view.physicalSize = const Size(400, 900) * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        sharedPrefsProvider.overrideWithValue(prefs),
+        crossPlatformOAuthProvider.overrideWithValue(const _NoDirect()),
+      ],
+      child: MaterialApp(
+        theme: AppTheme.lightTheme(1.0),
+        locale: const Locale('ru'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: const LoginScreen(),
+      ),
+    ));
+    await _settle(tester);
+    // Адреса ещё нет: Google — по паролю приложения, шапка — «Google».
+    await tester.ensureVisible(find.text('Google'));
+    await tester.tap(find.text('Google'));
+    await _settle(tester);
+    expect(find.text('Другая почта (IMAP)'), findsNothing);
+    expect(find.byType(SegmentedButton<MailKind>), findsNothing);
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+    // Пароль от другой почты на серверы Gmail уйти не должен.
+    await tester.ensureVisible(find.text('IMAP'));
+    await tester.tap(find.text('IMAP'));
+    await _settle(tester);
+    expect(find.text('Другая почта (IMAP)'), findsOneWidget);
+    for (final f in tester.widgetList<EditableText>(find.byType(EditableText, skipOffstage: false))) {
+      expect(f.controller.text, isNot(contains('gmail')));
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(db.close);
+  });
+
   testWidgets('плитки способов входа и переключатель Exchange | IMAP', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -257,12 +305,12 @@ void main() {
     await tester.tap(find.text('Exchange'));
     await _settle(tester);
     expect(find.byType(SegmentedButton<MailKind>), findsOneWidget);
-    expect(find.widgetWithText(TextFormField, 'Email'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Адрес почты'), findsOneWidget);
 
     // Поле адреса не пропадает, когда адрес стал похож на настоящий.
-    await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'user@ogneliss.ru');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Адрес почты'), 'user@ogneliss.ru');
     await _settle(tester);
-    expect(find.widgetWithText(TextFormField, 'Email'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Адрес почты'), findsOneWidget);
 
     // IMAP — серверы домена в «Расширенных настройках».
     await tester.tap(find.descendant(of: find.byType(SegmentedButton<MailKind>), matching: find.text('IMAP')));

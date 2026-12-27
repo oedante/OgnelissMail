@@ -13,6 +13,7 @@ import 'package:ogneliss/features/settings/providers/settings_provider.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/widgets/ui/theme_quick_switch.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ogneliss/features/mail/providers/drawer_prefs.dart' show DrawerQuickItem, hiddenQuickItemsProvider;
 
 const _l10n = [
   AppLocalizations.delegate,
@@ -52,6 +53,10 @@ void main() {
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     expect(find.text('route:/login'), findsOneWidget);
+    // «Поручения» в меню нового пользователя скрыты.
+    final again = ProviderContainer(overrides: [sharedPrefsProvider.overrideWithValue(prefs)]);
+    addTearDown(again.dispose);
+    expect(again.read(hiddenQuickItemsProvider), contains(DrawerQuickItem.assignments));
   });
 
   testWidgets('тема — шторкой: выбор применяется сразу', (tester) async {

@@ -26,6 +26,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/security/secure_storage_service.dart';
 import '../../data/database/app_database.dart';
+import '../../features/mail/providers/drawer_prefs.dart' show HiddenQuickItemsNotifier;
 
 class BackupException implements Exception {
   /// Ключ строки перевода: backupErrPassword, backupErrFormat, backupErrNewer.
@@ -269,6 +270,8 @@ class BackupService {
 
     var settings = 0;
     final s = (payload['settings'] as Map?)?.cast<String, dynamic>() ?? const {};
+    // Копия — от того, кто приложением уже пользовался: меню — как у него.
+    if (s.isNotEmpty) await prefs.remove(HiddenQuickItemsNotifier.newUserKey);
     for (final e in s.entries) {
       if (_skipKey(e.key)) continue;
       final m = (e.value as Map).cast<String, dynamic>();

@@ -479,6 +479,7 @@ class MailDrawer extends ConsumerWidget {
   /// отдельно, рядом значков ([IconRow], 26.12.2026).
   (List<Widget>, List<TileItem>) _buildFavorites(BuildContext context, WidgetRef ref, AppLocalizations l10n,
       int accountCount, List<AccountGroup> groups, String? activeGroupId, bool isAllAccounts) {
+    ref.watch(assignmentsHiddenForNewUserProvider); // первое поручение откроет раздел
     final hidden = ref.watch(hiddenQuickItemsProvider);
     final activeAccount = ref.watch(activeAccountProvider);
     final unified = ref.watch(unifiedModeProvider);

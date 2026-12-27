@@ -6,10 +6,13 @@
 // переустановке теряются без вреда. Избранные ПАПКИ хранятся в базе
 // (folders.is_favorite), рядом с самой папкой.
 
+import 'dart:async' show scheduleMicrotask;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/providers/shared_prefs_provider.dart';
 import 'peek_buttons.dart' show MailMoreAction;
+import '../../../services/assignments/assignment_service.dart' show assignmentsProvider;
 
 /// Быстрые разделы «Избранного». Порядок — как в меню.
 /// fileHub — «Файлы из писем»: по умолчанию виден.
@@ -36,7 +39,12 @@ class HiddenQuickItemsNotifier extends Notifier<Set<DrawerQuickItem>> {
     // По умолчанию фильтры (Непрочитанные, С флагом, VIP, Вложения) скрыты:
     // они дублируют кнопку фильтра в шапке списка и занимали полменю.
     // Включаются в настройке избранного.
-    if (raw == null) return _defaultHidden;
+    if (raw == null) {
+      return {
+        ..._defaultHidden,
+        if (ref.read(sharedPrefsProvider).getBool(newUserKey) ?? false) DrawerQuickItem.assignments,
+      };
+    }
     return {
       for (final name in raw)
         for (final v in DrawerQuickItem.values)
@@ -48,7 +56,29 @@ class HiddenQuickItemsNotifier extends Notifier<Set<DrawerQuickItem>> {
     };
   }
 
+  /// «Поручения» скрыты как у нового пользователя, а не им самим.
+  static const newUserKey = 'drawer_quick_new_user';
+
+  /// Первый запуск (27.12.2026, решение владельца): «Поручения» в меню не
+  /// показываются, пока их не включат или пока не появится первое поручение.
+  /// У тех, кто пользовался приложением раньше, всё остаётся.
+  Future<void> startAsNewUser() async {
+    final prefs = ref.read(sharedPrefsProvider);
+    if (prefs.getStringList(_kHiddenQuick) != null) return;
+    await prefs.setBool(newUserKey, true);
+    state = {...state, DrawerQuickItem.assignments};
+  }
+
+  /// Появилось первое поручение — раздел нужен, правило для новых снято.
+  Future<void> revealAssignments() async {
+    if (ref.read(sharedPrefsProvider).getBool(newUserKey) ?? false) {
+      await setVisible(DrawerQuickItem.assignments, true);
+    }
+  }
+
   Future<void> setVisible(DrawerQuickItem item, bool visible) async {
+    // Решил сам — дальше только его выбор.
+    if (item == DrawerQuickItem.assignments) await ref.read(sharedPrefsProvider).remove(newUserKey);
     if (_optIn.contains(item)) {
       await ref.read(sharedPrefsProvider).setBool('$_kOptInOn${item.name}', visible);
     }
@@ -77,6 +107,20 @@ const _defaultHidden = {
 final hiddenQuickItemsProvider =
     NotifierProvider<HiddenQuickItemsNotifier, Set<DrawerQuickItem>>(
         HiddenQuickItemsNotifier.new);
+
+/// true — «Поручения» скрыты как у нового пользователя. Кто показывает меню,
+/// следит за этим провайдером: первое поручение (своё или пришедшее) открывает
+/// раздел насовсем.
+final assignmentsHiddenForNewUserProvider = Provider.autoDispose<bool>((ref) {
+  if (!ref.watch(hiddenQuickItemsProvider).contains(DrawerQuickItem.assignments)) return false;
+  if (!(ref.read(sharedPrefsProvider).getBool(HiddenQuickItemsNotifier.newUserKey) ?? false)) return false;
+  final items = ref.read(hiddenQuickItemsProvider.notifier);
+  ref.listen(assignmentsProvider, fireImmediately: true, (_, next) {
+    // Во время построения чужое состояние менять нельзя — сразу после него.
+    if (next.value?.isNotEmpty ?? false) scheduleMicrotask(items.revealAssignments);
+  });
+  return true;
+});
 
 /// Плитки «Избранного» (1.10.2, просьба владельца: «панелями в стиле пуска
 /// Windows 10»): ключи пунктов, показанных только значком; остальные — значок

@@ -15,6 +15,7 @@ import '../../../widgets/common/readable_width.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../../../widgets/common/app_logo.dart';
+import '../../mail/providers/drawer_prefs.dart' show hiddenQuickItemsProvider;
 
 class LicenseAgreementScreen extends ConsumerStatefulWidget {
   const LicenseAgreementScreen({super.key});
@@ -33,6 +34,8 @@ class _LicenseAgreementScreenState extends ConsumerState<LicenseAgreementScreen>
 
   Future<void> _accept() async {
     await ref.read(settingsProvider.notifier).acceptLicense();
+    if (!mounted) return;
+    await ref.read(hiddenQuickItemsProvider.notifier).startAsNewUser();
     if (!mounted) return;
     // Дальше — сразу вход. Трёх вводных страниц нет (27.12.2026, решение
     // владельца): о приложении — одна фраза на этом экране.

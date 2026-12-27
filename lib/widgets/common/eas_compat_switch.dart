@@ -22,13 +22,8 @@ class EasCompatSwitch extends StatefulWidget {
 
   const EasCompatSwitch({super.key, this.onChanged, this.contentPadding, this.accountId});
 
-  @override
-  State<EasCompatSwitch> createState() => _EasCompatSwitchState();
-}
-
-class _EasCompatSwitchState extends State<EasCompatSwitch> {
   /// Подпись и пояснение — своя штатная почта у каждой платформы (2.2.x).
-  static (String, String) get _keys => kIsWeb
+  static (String, String) get keys => kIsWeb
       ? ('easCompatUa', 'easCompatUaHint')
       : switch (defaultTargetPlatform) {
           TargetPlatform.iOS => ('easCompatUaIos', 'easCompatUaIosHint'),
@@ -38,6 +33,11 @@ class _EasCompatSwitchState extends State<EasCompatSwitch> {
           _ => ('easCompatUa', 'easCompatUaHint'),
         };
 
+  @override
+  State<EasCompatSwitch> createState() => _EasCompatSwitchState();
+}
+
+class _EasCompatSwitchState extends State<EasCompatSwitch> {
   late bool _on = widget.accountId == null
       ? DeviceUserAgent.compatMode
       : DeviceUserAgent.compatFor(widget.accountId!);
@@ -52,7 +52,7 @@ class _EasCompatSwitchState extends State<EasCompatSwitch> {
       // на экране входа отодвигал поля вниз.
       // На iPhone — «как Почта iPhone» (1.6.12), на компьютерах — своя
       // штатная почта (2.2.x), на Android — как прежде.
-      title: TitleWithHelp(l10n.tr(_keys.$1), hint: l10n.tr(_keys.$2)),
+      title: TitleWithHelp(l10n.tr(EasCompatSwitch.keys.$1), hint: l10n.tr(EasCompatSwitch.keys.$2)),
       value: _on,
       onChanged: (v) async {
         setState(() => _on = v);

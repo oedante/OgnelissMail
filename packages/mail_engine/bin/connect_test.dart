@@ -27,7 +27,7 @@
 //                 Windows и Outlook. ЦС организации curl берёт из хранилища
 //                 Windows (--ca ему не нужен), прокси — из HTTPS_PROXY.
 //   --curl      путь к curl (по умолчанию curl.exe в Windows, curl в остальных)
-//   --compare   три подключения подряд — dart, dart-case, curl — и вывод, в чём причина 403
+//   --compare   три подключения подряд — curl, dart, dart-case — и вывод, в чём причина 403
 //   --winbuild  сборка Windows для профиля windows (по умолчанию — этого компьютера
 //               или 19045)
 //   --macos     версия и сборка macOS для профиля mac (по умолчанию «15.1 24B83»)
@@ -206,7 +206,7 @@ Future<void> main(List<String> argv) async {
   stdout.writeln('   User-Agent: ${ua.isEmpty ? '(нет)' : ua}${ewsUa == null ? '' : '; EWS: $ewsUa'}');
   stdout.writeln('   Соединение: ${switch (via) {
     'curl' => 'curl — $curlVersion',
-    'compare' => 'dart, dart-case, затем curl — $curlVersion',
+    'compare' => 'curl, dart, затем dart-case — $curlVersion',
     'dart-case' => 'Dart, имена заголовков как у почтовых программ',
     _ => 'Dart (TLS Dart, как у приложения на компьютере)',
   }}');
@@ -266,19 +266,21 @@ Future<void> main(List<String> argv) async {
   final wantMail = a.containsKey('mail');
   if (via == 'compare') {
     stdout.writeln();
-    stdout.writeln('== 1/3: соединение Dart (как приложение)');
-    final dart = await _attempt(cfg, IOClient(newHc()), quiet: quiet, mail: false);
-    stdout.writeln();
-    stdout.writeln('== 2/3: соединение Dart, имена заголовков как у почтовых программ');
-    final dartCase = await _attempt(cfg, PreserveCaseClient(newHc()), quiet: quiet, mail: false);
-    stdout.writeln();
-    stdout.writeln('== 3/3: соединение curl ($curlVersion)');
+    // Первым — системный curl: до него шлюз ещё не получал отказов, и итог
+    // самой важной попытки ничем не испорчен.
+    stdout.writeln('== 1/3: соединение curl ($curlVersion)');
     final curl = await _attempt(cfg, CurlClient(curlExe, insecure: a.containsKey('insecure')), quiet: quiet, mail: wantMail);
     stdout.writeln();
+    stdout.writeln('== 2/3: соединение Dart (как приложение)');
+    final dart = await _attempt(cfg, IOClient(newHc()), quiet: quiet, mail: false);
+    stdout.writeln();
+    stdout.writeln('== 3/3: соединение Dart, имена заголовков как у почтовых программ');
+    final dartCase = await _attempt(cfg, PreserveCaseClient(newHc()), quiet: quiet, mail: false);
+    stdout.writeln();
     stdout.writeln('== Итог (профиль $profile)');
+    stdout.writeln('   curl:      ${curl.ok ? 'подключилось' : 'нет — ${curl.error}'}');
     stdout.writeln('   Dart:      ${dart.ok ? 'подключилось' : 'нет — ${dart.error}'}');
     stdout.writeln('   Dart-case: ${dartCase.ok ? 'подключилось' : 'нет — ${dartCase.error}'}');
-    stdout.writeln('   curl:      ${curl.ok ? 'подключилось' : 'нет — ${curl.error}'}');
     if (!dart.ok && dartCase.ok) {
       stdout.writeln('   → Шлюзу важен регистр имён заголовков: исправляется в самом приложении, '
           'без смены сетевого стека.');
@@ -335,6 +337,12 @@ Future<({bool ok, bool forbidden, String? error})> _attempt(AccountConfig cfg, h
     stdout.writeln('  Папок: ${folders.length}');
     for (final f in folders.where((f) => f.type != MailFolderType.user).take(12)) {
       stdout.writeln('   · ${f.displayName} (${f.type.name}, id ${f.id})');
+    }
+    if (folders.isEmpty) {
+      // Ответ 401/403 на FolderSync — пустой список, а не исключение.
+      ok = false;
+      error = client.lastRefusal ?? 'папки не получены';
+      stdout.writeln('✗ Папки не получены: $error');
     }
     if (mail) {
       final inbox = folders.where((f) => f.type == MailFolderType.inbox).firstOrNull;

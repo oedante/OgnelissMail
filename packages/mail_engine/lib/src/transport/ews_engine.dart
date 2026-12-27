@@ -104,14 +104,6 @@ class EwsEngine implements MailEngine {
 
     for (final ep in endpoints) {
       final url = Uri.parse(ep);
-      // Шлюз недавно отверг EWS с этого клиента — не повторяем (повторы анти-бот
-      // засчитывает как атаку и продлевает блокировку адреса).
-      final wafKey = 'ews:${url.host}';
-      final left = EasEngine.wafPauseMinutesLeft(wafKey);
-      if (left > 0) {
-        log.warn(_t, 'EWS ${url.host}: шлюз недавно отклонил запросы — пауза ещё $left мин, пропуск.');
-        continue;
-      }
       log.info(_t, 'EWS GetFolder → $url');
       final h = {
         'Authorization': auth,
@@ -140,10 +132,8 @@ class EwsEngine implements MailEngine {
         if (resp.statusCode == 403) {
           final body = resp.bodyBytes;
           final html = ct.contains('text/html') || (body.isNotEmpty && body[0] == 0x3c);
-          if (html) {
-            // Страница анти-бот шлюза (не ответ IIS): пауза для EWS этого хоста.
-            EasEngine.markWafBlocked(wafKey);
-            log.warn(_t, 'EWS → 403 от шлюза перед Exchange — EWS к ${url.host} приостановлен на 15 мин.');
+          if (html && !EasEngine.isExchangeAnswer(resp.headers)) {
+            log.warn(_t, 'EWS → 403 от шлюза перед Exchange (${url.host}).');
           } else {
             log.info(_t, 'EWS → 403 Forbidden (часто EWS закрыт политикой → используйте EAS)');
           }

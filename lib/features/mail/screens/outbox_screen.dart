@@ -24,7 +24,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/logging/app_logger.dart';
 import '../../../core/theme/app_icons.dart';
@@ -41,6 +40,7 @@ import '../../../data/models/folder_model.dart';
 import '../widgets/pending_send_strip.dart' show sendingInText;
 import '../providers/mail_providers.dart'
     show accountsProvider, emailsProvider, foldersProvider, selectedFolderIdProvider;
+import '../../../core/utils/clock_format.dart';
 
 /// Виды строк очереди, которые — письма к отправке.
 const outboxSendTypes = {'send_email', 'send_pending', 'send_inflight', 'send_failed'};
@@ -317,8 +317,7 @@ class _OutboxListState extends ConsumerState<OutboxList> {
           payloadJson: Value(jsonEncode(p)),
         ));
         if (n == 0) return null;
-        final service = ref.read(offlineSendProvider)..releaseGatewayHold(op.id);
-        await service.processQueue(op.accountId);
+        await ref.read(offlineSendProvider).processQueue(op.accountId);
         return true;
       });
 
@@ -384,7 +383,7 @@ class _OutboxListState extends ConsumerState<OutboxList> {
     final theme = Theme.of(context);
     final muted = AppColors.mutedText(context);
     final accounts = {for (final a in ref.watch(accountsProvider)) a.id: a.email};
-    final fmt = DateFormat('d MMM, HH:mm', l10n.localeCode);
+    final fmt = ClockFormat.at('d MMM', l10n.localeCode);
     final busy = _busy.contains(item.queueId);
     final left = item.scheduledAt?.difference(now).inSeconds ?? 0;
     final String status;

@@ -948,12 +948,11 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     return Padding(
       // С линии текста строк карточки (поле 16 · значок 24 · 16).
       padding: const EdgeInsets.fromLTRB(Space.l + Sizes.icon + Space.l, 0, Space.l, Space.m),
-      child: Wrap(spacing: Space.s, runSpacing: Space.xs, children: [
+      child: Wrap(spacing: Space.s, children: [
         for (final m in const [15, 30, 45, 60, 90, 120])
           ChoiceChip(
             label: Text(label(m)),
             showCheckmark: false,
-            visualDensity: VisualDensity.compact,
             selected: current == m,
             onSelected: (_) => setState(() => _endDate = _startDate.add(Duration(minutes: m))),
           ),

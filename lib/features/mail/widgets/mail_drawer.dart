@@ -140,7 +140,6 @@ class MailDrawer extends ConsumerWidget {
       onHide: () => hide(DrawerSection.favorites),
       trailing: IconButton(
         tooltip: l10n.tr('favoritesEdit'),
-        visualDensity: VisualDensity.compact,
         icon: Icon(AppIcons.tune, size: 20, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
         onPressed: () => _showFavoritesEditor(context),
       ),
@@ -155,7 +154,6 @@ class MailDrawer extends ConsumerWidget {
         ? null
         : IconButton(
             tooltip: l10n.tr(docked ? 'drawerUnpin' : 'drawerPin'),
-            visualDensity: VisualDensity.compact,
             icon: Icon(AppIcons.push_pin,
                 size: 20,
                 fill: docked ? 1 : 0,
@@ -208,7 +206,6 @@ class MailDrawer extends ConsumerWidget {
             TransportCapabilities.forAccount(activeAccount).serverFolders &&
             (foldersAsync.value ?? const <FolderModel>[]).isNotEmpty
         ? IconButton(
-            visualDensity: VisualDensity.compact,
             tooltip: l10n.tr('newFolder'),
             icon: Icon(AppIcons.create_new_folder, size: 20, color: theme.colorScheme.primary),
             onPressed: () => _createFolder(context, ref, l10n),
@@ -973,7 +970,6 @@ class MailDrawer extends ConsumerWidget {
         if (vault.isOpen)
           IconButton(
             tooltip: l10n.tr('archiveSearchTitle'),
-            visualDensity: VisualDensity.compact,
             icon: Icon(AppIcons.search, size: 20, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
             onPressed: () {
               _close(context);
@@ -988,7 +984,6 @@ class MailDrawer extends ConsumerWidget {
           ),
         IconButton(
           tooltip: l10n.tr('settings'),
-          visualDensity: VisualDensity.compact,
           icon: Icon(AppIcons.settings, size: 20, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
           onPressed: () {
             _close(context);
@@ -2014,7 +2009,6 @@ class _FolderTile extends StatelessWidget {
             if (inTree)
               hasChildren
                   ? IconButton(
-                      visualDensity: VisualDensity.compact,
                       tooltip: expanded ? l10n.tr('collapse') : l10n.tr('expand'),
                       icon: Icon(expanded ? AppIcons.expand_less : AppIcons.expand_more, size: 20),
                       onPressed: () {
@@ -2023,7 +2017,7 @@ class _FolderTile extends StatelessWidget {
                       },
                     )
                   // Место стрелки у листьев — чтобы числа стояли в одну колонку.
-                  : const SizedBox(width: 40),
+                  : const SizedBox(width: Sizes.tapTarget),
           ],
         ),
         dense: true,
@@ -2350,7 +2344,6 @@ class _DrawerBand extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final arrow = IconButton(
       tooltip: l10n.tr(collapsed ? 'expand' : 'collapse'),
-      visualDensity: VisualDensity.compact,
       icon: Icon(collapsed ? AppIcons.expand_more : AppIcons.expand_less,
           size: 20, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
       onPressed: toggle,

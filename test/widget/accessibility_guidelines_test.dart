@@ -43,6 +43,12 @@ void main() {
     await openMenu(t);
     expect(find.byType(MailDrawer), findsOneWidget);
     await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+    // Значки меню — не меньше 48 точек.
+    final small = [
+      for (final e in find.descendant(of: find.byType(MailDrawer), matching: find.byType(IconButton)).evaluate())
+        if (e.size!.width < 48 || e.size!.height < 48) '${(e.widget as IconButton).tooltip}: ${e.size}',
+    ];
+    expect(small, isEmpty);
     Navigator.of(t.element(find.byType(MailDrawer))).pop();
     await settle(t, 8);
 

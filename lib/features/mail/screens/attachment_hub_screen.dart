@@ -706,7 +706,6 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
         Padding(
           padding: const EdgeInsets.only(right: Space.s),
           child: FilterChip(
-            visualDensity: VisualDensity.compact,
             showCheckmark: false,
             avatar: Icon(icon, size: 18),
             label: Text(label, overflow: TextOverflow.ellipsis),
@@ -717,7 +716,7 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
           ),
         );
     return SizedBox(
-      height: 44,
+      height: Sizes.tapTarget,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: Space.m),
@@ -847,7 +846,7 @@ class _FilesAccountChips extends ConsumerWidget {
       height: 48,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 0),
+        padding: const EdgeInsets.symmetric(horizontal: Space.m),
         children: [
           for (final a in accounts)
             Padding(
@@ -856,7 +855,6 @@ class _FilesAccountChips extends ConsumerWidget {
                 onLongPress: () => n.set({for (final o in accounts) if (o.id != a.id) o.id}),
                 onSecondaryTapUp: secondaryAsHold(() => n.set({for (final o in accounts) if (o.id != a.id) o.id})),
                 child: FilterChip(
-                  visualDensity: VisualDensity.compact,
                   showCheckmark: false,
                   selected: !hidden.contains(a.id),
                   onSelected: (_) => n.toggle(a.id),

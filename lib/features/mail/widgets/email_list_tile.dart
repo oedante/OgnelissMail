@@ -50,6 +50,7 @@ import '../../../core/theme/appearance.dart';
 import '../../../widgets/common/mail_open_motion.dart' show MailHeroTags, MailSubjectHero;
 import '../../../core/utils/clock_format.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'mail_marks.dart';
 
 class EmailListTile extends ConsumerWidget {
   final EmailModel email;
@@ -172,19 +173,14 @@ class EmailListTile extends ConsumerWidget {
         ),
       );
     }
-    final (icon, color) = switch (state) {
-      3 => (AppIcons.bookmark_added, AppColors.successText(context)),
-      2 => (AppIcons.bookmark, AppColors.accentOrangeText(context)),
-      _ => (AppIcons.bookmark, Theme.of(context).colorScheme.primary),
-    };
-    return Icon(icon, size: 14, fill: 1, color: color);
+    return Icon(MailMarks.controlIcon(state), size: 14, fill: 1, color: MailMarks.controlColor(context, state));
   }
 
   static Widget _laterMark(BuildContext context, int state) => Icon(
-        AppIcons.watch_later,
+        MailMarks.laterIcon(state),
         size: 14,
         fill: 1,
-        color: state == 2 ? AppColors.accentOrangeText(context) : AppColors.laterText(context),
+        color: MailMarks.laterColor(context, state),
       );
 
   /// Цвет и короткое имя ящика для отметки в общей ленте. Имя — то, что
@@ -465,7 +461,7 @@ class EmailListTile extends ConsumerWidget {
       if (showReplyDraft) l10n.tr('draftPrefix').replaceAll(':', ''),
       if (pinned) l10n.tr('pinnedBand'),
       if (muted) l10n.tr('convMute'),
-      if (controlState != 0 && showControl) l10n.tr('controlFilter'),
+      if (controlState != 0 && showControl) l10n.tr(MailMarks.controlLabel(controlState)),
       if (email.laterState != 0) l10n.tr('triageSumLater'),
       ...mailCategoriesOf(email).take(3),
       if (accountMark != null) accountMark.label,
@@ -558,9 +554,9 @@ class EmailListTile extends ConsumerWidget {
                     ),
                     ),
                     // Отметки в поле слева от портрета: вверху — «На контроле»
-                    // (закладка: синяя — жду ответа, оранжевая — должен ответить,
-                    // зелёная с галочкой — исполнено), внизу — «Позже» (часы;
-                    // оранжевые — письмо вернулось).
+                    // (песочные часы — жду ответа, закладка — должен ответить,
+                    // закладка с галочкой — исполнено), внизу — «Позже» (часы;
+                    // колокольчик — письмо вернулось): MailMarks.
                     if (!isInSelectionMode && controlState != 0 && showControl)
                       Positioned(
                           left: 1,

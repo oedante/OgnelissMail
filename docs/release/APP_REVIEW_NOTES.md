@@ -122,6 +122,7 @@ The demo mailbox is in Sign-In Information (<service, e.g. Mail.ru>). Launch > t
 - Sender logos (BIMI): the same server is asked for the logo of a sender's domain; only the domain name is sent.
 - Apple Push Notification service: the developer's relay (https://www.ogneliss.ru/push) sends "check mail" signals; it knows only the device token, never addresses or messages.
 - Apple Translation framework (iOS 18+) for on-device translation of messages.
+- Apple Speech framework for dictating a message (New message → microphone button): the microphone is used only while the user dictates; recognition is on the device when available, otherwise the app first asks for consent to use Apple's online recognition. Audio is never stored by the app or sent to the developer.
 No payment processors, analytics, advertising or cloud AI services are used.
 
 5. REGIONS

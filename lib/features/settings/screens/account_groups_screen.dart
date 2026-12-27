@@ -31,6 +31,7 @@ import '../../mail/providers/mail_providers.dart';
 import '../providers/account_groups_provider.dart';
 import '../../../widgets/ui/unsaved_guard.dart';
 import 'package:flutter/foundation.dart' show setEquals;
+import '../../../widgets/common/glass_surface.dart';
 
 /// Имя ящика для списков: имя владельца, если оно есть, иначе адрес.
 String _accountName(AccountModel a) {
@@ -69,10 +70,10 @@ class AccountGroupsScreen extends ConsumerWidget {
       ])),
       floatingActionButton: accounts.length < 2
           ? null // группировать нечего
-          : FloatingActionButton.extended(
+          : AppFab.extended(
               onPressed: () => _openEditor(context, null),
               icon: const Icon(AppIcons.add),
-              label: Text(l10n.tr('createGroup')),
+              label: l10n.tr('createGroup'),
             ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 96),

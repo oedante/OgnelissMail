@@ -48,6 +48,11 @@ void main() {
   only('кнопки — FilledButton, OutlinedButton, TextButton', RegExp(r'\bElevatedButton\b(?!Theme)'), 'FilledButton',
       except: {'lib/core/theme/app_theme.dart'});
 
+  only('плавающие кнопки — общие, стекло', RegExp(r'\bFloatingActionButton\b'), 'AppFab, AppFab.small, AppFab.extended');
+
+  only('стекло — общее', RegExp(r'\bBackdropFilter\b'), 'GlassSurface',
+      except: {'lib/widgets/common/glass_surface.dart', 'lib/widgets/common/peek_card.dart'});
+
   // Под сеткой месяца — строка в списке дня, а не пустой экран.
   only('пустой экран — общий', RegExp(r"Center\(\s*child:\s*Text\(\s*l10n\.tr\('(no|empty)(?!EventsThisDay)\w*"), 'EmptyState');
 

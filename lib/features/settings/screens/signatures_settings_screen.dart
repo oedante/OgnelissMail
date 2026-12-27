@@ -31,6 +31,7 @@ import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../../core/utils/text_safe.dart' show cutSafe;
+import '../../../widgets/common/glass_surface.dart';
 
 class SignaturesSettingsScreen extends ConsumerWidget {
   const SignaturesSettingsScreen({super.key, this.accountId});
@@ -75,10 +76,10 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                     ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ]),
       )),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: AppFab(
         tooltip: l10n.tr('add'),
         onPressed: () => _editSignature(context, ref, null),
-        child: const Icon(AppIcons.add),
+        icon: const Icon(AppIcons.add),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 88),

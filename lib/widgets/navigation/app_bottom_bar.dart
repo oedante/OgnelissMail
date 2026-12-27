@@ -38,7 +38,6 @@
 
 import 'dart:io' show Platform;
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
@@ -49,8 +48,8 @@ import '../../core/theme/ogneliss_look.dart';
 import '../../core/theme/tokens.dart';
 import '../../features/mail/providers/account_look.dart' show BarLook;
 import '../common/adaptive_layout.dart' show Breakpoints;
+import '../common/glass_surface.dart';
 import '../common/text_scale_cap.dart';
-import '../../core/platform/reduce_transparency.dart';
 
 /// Центральное действие панели.
 class PanelAction {
@@ -112,13 +111,9 @@ class AppBottomBar extends StatelessWidget {
   /// Поля острова: по бокам, сверху и снизу.
   static const islandMargin = EdgeInsets.fromLTRB(Space.m, Space.xs, Space.m, Space.s);
 
-  /// Непрозрачность подложки острова (Dialer: GLASS_ALPHA): сквозь неё видна
-  /// размытая лента.
-  static const glassAlpha = 0.72;
-
-  /// Размытие ленты под островом. Dialer — радиус 24 dp; у Android радиус
-  /// переводится в сигму как 0,577 × радиус + 0,5 — около 14.
-  static const glassBlur = 14.0;
+  /// Стекло острова — общее для приложения ([GlassSurface]).
+  static const glassAlpha = GlassSurface.alpha;
+  static const glassBlur = GlassSurface.blur;
 
   /// Непрозрачность острова над письмом и редактором (2.7.22, владелец
   /// 16.12.2026: «Прозрачность нижней панели иногда не позволяет разглядеть
@@ -126,7 +121,7 @@ class AppBottomBar extends StatelessWidget {
   /// BackdropFilter не видит содержимого встроенного окна Android и iOS, и
   /// под островом с [glassAlpha] читались строки и картинки письма. Почти
   /// плотная подложка — остров с полями и скруглением, письмо видно рядом.
-  static const glassAlphaOverWeb = 0.94;
+  static const glassAlphaOverWeb = GlassSurface.alphaOverWeb;
 
   /// Нижний отступ прокручиваемого списка корневого экрана. Под островом
   /// экран уходит под панель, и её высоту оболочка передаёт отступом снизу
@@ -204,7 +199,7 @@ class AppBottomBar extends StatelessWidget {
         children: [
           if (leading != null) SizedBox(width: Sizes.bottomLeadingWidth, child: leading),
           for (var i = 0; i < half; i++) tab(i),
-          if (center != null) Expanded(child: _Center(action: center!)),
+          if (center != null) Expanded(child: _Center(action: center!, glass: island && look == null)),
           for (var i = half; i < destinations.length; i++) tab(i),
         ],
       ),
@@ -269,44 +264,47 @@ class BarIsland extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-        valueListenable: ReduceTransparency.on,
-        builder: (context, solid, _) => _build(context, solid: solid),
-      );
-
-  Widget _build(BuildContext context, {required bool solid}) {
-    final bg = color ?? background(context);
-    final radius = BorderRadius.circular(Radii.of(Radii.panel));
-    final glass = !solid && !OgnelissLook.of(context).outlined;
-    Widget body = Material(
-      color: glass
-          ? bg.withValues(alpha: bg.a * (overWeb ? AppBottomBar.glassAlphaOverWeb : AppBottomBar.glassAlpha))
-          : bg,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: child,
-    );
-    if (glass) {
-      // Размытие — только в пределах острова: BackdropFilter размывает всё
-      // под собой до ближайшего клипа.
-      body = ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: AppBottomBar.glassBlur, sigmaY: AppBottomBar.glassBlur),
-          child: body,
+  Widget build(BuildContext context) => Padding(
+        padding: AppBottomBar.islandMargin,
+        child: GlassSurface(
+          color: color ?? background(context),
+          radius: BorderRadius.circular(Radii.of(Radii.panel)),
+          overWeb: overWeb,
+          child: child,
         ),
       );
-    }
-    return Padding(padding: AppBottomBar.islandMargin, child: body);
-  }
 }
 
 class _Center extends StatelessWidget {
   final PanelAction action;
-  const _Center({required this.action});
+
+  /// На острове — стекло оттенка темы, как у всех плавающих кнопок
+  /// ([GlassSurface]). У панели во всю ширину и у острова цвета ящика кнопка
+  /// плотная: сквозь стекло она смешалась бы с чужим цветом.
+  final bool glass;
+  const _Center({required this.action, required this.glass});
+
+  static final _radius = BorderRadius.circular(Sizes.tapTarget / 2);
+
+  Widget _surface(BuildContext context, {required Widget child}) {
+    final scheme = Theme.of(context).colorScheme;
+    if (glass) {
+      return GlassSurface(
+        color: scheme.primaryContainer,
+        foreground: scheme.onPrimaryContainer,
+        radius: _radius,
+        onGlass: true,
+        child: child,
+      );
+    }
+    return Material(
+      color: scheme.primaryContainer,
+      shape: const StadiumBorder(),
+      // Без тени (1.8.0, «воздушный» вид), тень — в высоком контрасте.
+      elevation: OgnelissLook.of(context).outlined ? 1 : 0,
+      child: child,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -335,11 +333,8 @@ class _Center extends StatelessWidget {
                   hold(button);
                 },
           tracker: HoldPointer.instance,
-          child: Material(
-            color: scheme.primaryContainer,
-            shape: const StadiumBorder(),
-            // Без тени (1.8.0, «воздушный» вид), тень — в высоком контрасте.
-            elevation: OgnelissLook.of(context).outlined ? 1 : 0,
+          child: _surface(
+            context,
             child: InkWell(
               customBorder: const StadiumBorder(),
               onTap: () {

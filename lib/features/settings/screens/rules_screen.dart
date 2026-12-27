@@ -22,6 +22,7 @@ import '../../../widgets/ui/settings_group.dart' show SettingsSectionTitle;
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../widgets/common/glass_surface.dart';
 
 class RulesScreen extends ConsumerWidget {
   const RulesScreen({super.key, this.embedded = false, this.accountId});
@@ -113,11 +114,10 @@ class RulesScreen extends ConsumerWidget {
               ],
             )
           : list,
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'fab_rules',
+      floatingActionButton: AppFab.extended(
         onPressed: () => _createRule(context, ref),
         icon: const Icon(AppIcons.add),
-        label: Text(l10n.tr('newRule')),
+        label: l10n.tr('newRule'),
       ),
     );
   }

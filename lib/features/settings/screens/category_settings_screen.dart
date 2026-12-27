@@ -20,6 +20,7 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/empty_state.dart';
+import '../../../widgets/common/glass_surface.dart';
 
 class CategorySettingsScreen extends ConsumerStatefulWidget {
   const CategorySettingsScreen({super.key});
@@ -125,10 +126,10 @@ class _CategorySettingsScreenState extends ConsumerState<CategorySettingsScreen>
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: AppFab.extended(
         onPressed: () => _addDialog(context, ref, ru),
         icon: const Icon(AppIcons.add),
-        label: Text(l10n.tr('add')),
+        label: l10n.tr('add'),
       ),
     );
   }

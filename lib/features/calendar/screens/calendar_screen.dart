@@ -70,6 +70,7 @@ import '../../../widgets/common/quick_long_press.dart' show secondaryAsHold;
 import '../../tasks/task_undo.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/common/glass_surface.dart';
 
 export '../calendar_data.dart' show calendarEventsProvider, calendarLayersProvider, CalendarLayers;
 
@@ -425,11 +426,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         ]);
       }),
       // На телефоне «Создать встречу» — в центре нижней панели.
-      floatingActionButton: AppBottomBar.inUse(context) ? null : FloatingActionButton(
-        heroTag: 'fab_calendar_add',
+      floatingActionButton: AppBottomBar.inUse(context) ? null : AppFab(
         tooltip: l10n.tr('createMeeting'),
         onPressed: () => _createAt(null),
-        child: const Icon(AppIcons.add),
+        icon: const Icon(AppIcons.add),
       ),
     );
   }

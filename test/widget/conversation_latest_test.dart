@@ -19,6 +19,7 @@ import 'package:ogneliss/features/mail/screens/conversation_screen.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/widgets/common/person_photo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ogneliss/widgets/common/glass_surface.dart' show AppFab;
 
 void main() {
   late AppDatabase db;
@@ -81,14 +82,14 @@ void main() {
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await t.pump(const Duration(milliseconds: 50));
     }
-    expect(find.byType(FloatingActionButton), findsNothing, reason: 'у последнего письма кнопки нет');
+    expect(find.byType(AppFab), findsNothing, reason: 'у последнего письма кнопки нет');
 
     // «Как чат» (reverse) — последнее письмо внизу: от него — вниз пальцем;
     // иначе — вверх.
     final chat = t.widget<ListView>(find.byType(ListView)).reverse;
     await t.drag(find.byType(ListView), Offset(0, chat ? 1500 : -1500));
     await t.pumpAndSettle();
-    final fab = find.byType(FloatingActionButton);
+    final fab = find.byType(AppFab);
     expect(fab, findsOneWidget);
 
     await t.runAsync(() => mail(31));
@@ -100,7 +101,7 @@ void main() {
 
     await t.tap(fab);
     await t.pumpAndSettle();
-    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.byType(AppFab), findsNothing);
     // Экран закрыт — отложенные таймеры экрана (запись «прочитано» и т. п.)
     // доходят до конца.
     await t.pumpWidget(const SizedBox());

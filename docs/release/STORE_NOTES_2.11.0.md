@@ -2,7 +2,7 @@
 
 Номер версии — просьба владельца 27.12.2026 («Подними версию, пришли итоговый
 архив и что нового»). В 2.11.0 — всё, что сделано после тега `v2.10.1`:
-HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
+HANDOFF 4.73–4.77. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 
 **Какие тексты брать:**
 
@@ -22,6 +22,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Виджет календаря: погода городов карточками, с местным временем
 • Крупный шрифт системы — до 200 %, удобнее работать с TalkBack
 • Письма в беседе лучше отличаются от фона
+• Плавающие кнопки — матовое стекло, как нижняя панель
 </ru-RU>
 <en-US>
 • Dictate emails by voice, with punctuation and a business tone
@@ -29,6 +30,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Calendar widget: city weather cards with local time
 • Large system font up to 200%, better TalkBack support
 • Messages in a conversation stand out from the background
+• Floating buttons in frosted glass, like the bottom bar
 </en-US>
 <de-DE>
 • E-Mails per Sprache diktieren
@@ -36,6 +38,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Kalender-Widget: Wetter der Städte als Karten mit Ortszeit
 • Große Systemschrift bis 200 %, bessere TalkBack-Unterstützung
 • Nachrichten einer Unterhaltung heben sich besser vom Hintergrund ab
+• Schwebende Schaltflächen in Milchglas-Optik wie die untere Leiste
 </de-DE>
 <fr-FR>
 • Dictée des e-mails à la voix
@@ -43,6 +46,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Widget calendrier : météo des villes en cartes, avec l’heure locale
 • Grande police système jusqu’à 200 %, meilleure prise en charge de TalkBack
 • Les messages d’une conversation ressortent mieux sur le fond
+• Boutons flottants en verre dépoli, comme la barre inférieure
 </fr-FR>
 <ar>
 • إملاء الرسائل بالصوت
@@ -50,6 +54,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • أداة التقويم: بطاقات طقس المدن مع التوقيت المحلي
 • خط النظام الكبير حتى 200٪ ودعم أفضل لـ TalkBack
 • رسائل المحادثة أوضح على الخلفية
+• أزرار عائمة بمظهر الزجاج المصنفر مثل الشريط السفلي
 </ar>
 <hu-HU>
 • E-mailek diktálása hanggal
@@ -57,6 +62,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Naptár widget: városok időjárása kártyákon, helyi idővel
 • Nagy rendszerbetű 200%-ig, jobb TalkBack-támogatás
 • A beszélgetés üzenetei jobban elválnak a háttértől
+• Lebegő gombok tejüveg hatással, mint az alsó sáv
 </hu-HU>
 <vi>
 • Đọc thư bằng giọng nói
@@ -64,6 +70,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Tiện ích lịch: thẻ thời tiết các thành phố kèm giờ địa phương
 • Phông chữ hệ thống lớn đến 200%, hỗ trợ TalkBack tốt hơn
 • Thư trong cuộc trò chuyện nổi rõ hơn trên nền
+• Nút nổi kiểu kính mờ, giống thanh dưới cùng
 </vi>
 <da-DK>
 • Diktér mails med stemmen
@@ -71,6 +78,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Kalenderwidget: byernes vejr som kort med lokal tid
 • Stor systemskrift op til 200 %, bedre TalkBack-understøttelse
 • Beskeder i en samtale skiller sig bedre ud fra baggrunden
+• Flydende knapper i matteret glas ligesom bundlinjen
 </da-DK>
 <iw-IL>
 • הכתבת הודעות בקול
@@ -78,6 +86,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • ווידג׳ט יומן: כרטיסי מזג אוויר של ערים עם שעה מקומית
 • גופן מערכת גדול עד 200%, תמיכה טובה יותר ב-TalkBack
 • הודעות בשיחה בולטות יותר על הרקע
+• כפתורים צפים במראה זכוכית חלבית, כמו הסרגל התחתון
 </iw-IL>
 <id>
 • Diktekan email dengan suara
@@ -85,6 +94,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Widget kalender: kartu cuaca kota dengan waktu setempat
 • Font sistem besar hingga 200%, dukungan TalkBack lebih baik
 • Pesan dalam percakapan lebih jelas terhadap latar
+• Tombol mengambang bergaya kaca buram, seperti bilah bawah
 </id>
 <es-ES>
 • Dicta los correos con la voz
@@ -92,6 +102,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Widget de calendario: tiempo de las ciudades en tarjetas, con hora local
 • Letra grande del sistema hasta el 200 %, mejor uso con TalkBack
 • Los mensajes de una conversación destacan más sobre el fondo
+• Botones flotantes de vidrio esmerilado, como la barra inferior
 </es-ES>
 <it-IT>
 • Detta le email a voce
@@ -99,6 +110,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Widget calendario: meteo delle città in schede, con ora locale
 • Carattere di sistema grande fino al 200%, migliore supporto TalkBack
 • I messaggi di una conversazione risaltano meglio sullo sfondo
+• Pulsanti mobili in vetro satinato, come la barra inferiore
 </it-IT>
 <zh-CN>
 • 语音听写邮件
@@ -106,6 +118,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • 日历小组件：城市天气卡片，显示当地时间
 • 支持最大 200% 的系统大字体，更好地支持 TalkBack
 • 会话中的邮件与背景区分更清晰
+• 悬浮按钮采用毛玻璃效果，与底部栏一致
 </zh-CN>
 <ko-KR>
 • 음성으로 메일 받아쓰기
@@ -113,6 +126,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • 캘린더 위젯: 현지 시간이 있는 도시별 날씨 카드
 • 최대 200%의 큰 시스템 글꼴, 향상된 TalkBack 지원
 • 대화의 메시지가 배경과 더 잘 구분됨
+• 하단 바처럼 반투명 유리 느낌의 플로팅 버튼
 </ko-KR>
 <nl-NL>
 • Dicteer e-mails met je stem
@@ -120,6 +134,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Agendawidget: stadsweer op kaarten met lokale tijd
 • Groot systeemlettertype tot 200%, betere TalkBack-ondersteuning
 • Berichten in een gesprek steken beter af tegen de achtergrond
+• Zwevende knoppen van matglas, net als de onderste balk
 </nl-NL>
 <no-NO>
 • Dikter e-poster med stemmen
@@ -127,6 +142,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Kalenderwidget: byvær som kort med lokal tid
 • Stor systemskrift opptil 200 %, bedre TalkBack-støtte
 • Meldinger i en samtale skiller seg bedre fra bakgrunnen
+• Flytende knapper i frostet glass, som bunnlinjen
 </no-NO>
 <pl-PL>
 • Dyktowanie wiadomości głosem
@@ -134,6 +150,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Widżet kalendarza: pogoda w miastach na kartach z czasem lokalnym
 • Duża czcionka systemowa do 200%, lepsza obsługa TalkBack
 • Wiadomości w rozmowie lepiej odróżniają się od tła
+• Pływające przyciski z matowego szkła, jak dolny pasek
 </pl-PL>
 <pt-BR>
 • Dite e-mails por voz
@@ -141,6 +158,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Widget de calendário: clima das cidades em cartões, com hora local
 • Fonte grande do sistema até 200%, melhor suporte ao TalkBack
 • As mensagens de uma conversa se destacam mais do fundo
+• Botões flutuantes em vidro fosco, como a barra inferior
 </pt-BR>
 <ro>
 • Dictează e-mailurile cu vocea
@@ -148,6 +166,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Widget calendar: vremea orașelor pe carduri, cu ora locală
 • Font mare de sistem până la 200%, suport TalkBack mai bun
 • Mesajele dintr-o conversație se disting mai bine de fundal
+• Butoane flotante din sticlă mată, ca bara de jos
 </ro>
 <sk>
 • Diktovanie e-mailov hlasom
@@ -155,6 +174,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Widget kalendára: počasie miest na kartách s miestnym časom
 • Veľké systémové písmo až do 200 %, lepšia podpora TalkBack
 • Správy v konverzácii sa lepšie odlišujú od pozadia
+• Plávajúce tlačidlá z matného skla ako spodný panel
 </sk>
 <th>
 • พิมพ์อีเมลด้วยเสียง
@@ -162,6 +182,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • วิดเจ็ตปฏิทิน: การ์ดสภาพอากาศของเมืองพร้อมเวลาท้องถิ่น
 • รองรับแบบอักษรระบบขนาดใหญ่ถึง 200% และ TalkBack ดีขึ้น
 • ข้อความในการสนทนาแยกจากพื้นหลังชัดเจนขึ้น
+• ปุ่มลอยแบบกระจกฝ้า เหมือนแถบด้านล่าง
 </th>
 <tr-TR>
 • E-postaları sesle dikte edin
@@ -169,6 +190,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Takvim widget’ı: yerel saatle şehirlerin hava durumu kartları
 • %200’e kadar büyük sistem yazı tipi, daha iyi TalkBack desteği
 • Yazışmadaki iletiler arka plandan daha iyi ayrılıyor
+• Alt çubuk gibi buzlu cam görünümlü kayan düğmeler
 </tr-TR>
 <fi-FI>
 • Sanele sähköpostit puheella
@@ -176,6 +198,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Kalenteriwidget: kaupunkien sää kortteina paikallisen ajan kanssa
 • Suuri järjestelmäfontti 200 %:iin asti, parempi TalkBack-tuki
 • Keskustelun viestit erottuvat taustasta paremmin
+• Kelluvat painikkeet himmeää lasia kuten alapalkki
 </fi-FI>
 <hi-IN>
 • आवाज़ से ईमेल लिखें
@@ -183,6 +206,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • कैलेंडर विजेट: स्थानीय समय के साथ शहरों के मौसम कार्ड
 • 200% तक बड़ा सिस्टम फ़ॉन्ट, बेहतर TalkBack सपोर्ट
 • बातचीत के संदेश पृष्ठभूमि से बेहतर अलग दिखते हैं
+• फ़्लोटिंग बटन निचली पट्टी की तरह फ़्रॉस्टेड ग्लास में
 </hi-IN>
 <cs-CZ>
 • Diktování e-mailů hlasem
@@ -190,6 +214,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Widget kalendáře: počasí měst na kartách s místním časem
 • Velké systémové písmo až do 200 %, lepší podpora TalkBack
 • Zprávy v konverzaci se lépe odlišují od pozadí
+• Plovoucí tlačítka z matného skla jako spodní panel
 </cs-CZ>
 <sv-SE>
 • Diktera e-post med rösten
@@ -197,6 +222,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Kalenderwidget: städernas väder som kort med lokal tid
 • Stor systemtext upp till 200 %, bättre TalkBack-stöd
 • Meddelanden i en konversation syns bättre mot bakgrunden
+• Flytande knappar i frostat glas, som bottenfältet
 </sv-SE>
 <ja-JP>
 • 音声でメールを入力
@@ -204,6 +230,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • カレンダーウィジェット：都市の天気を現地時刻付きのカードで表示
 • 最大 200% のシステム文字サイズに対応、TalkBack も改善
 • スレッド内のメールが背景と見分けやすく
+• フローティングボタンを下部バーと同じすりガラス調に
 </ja-JP>
 ```
 
@@ -219,6 +246,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Удобнее с VoiceOver: письмо в списке читается целиком, действия — без свайпов
 • Письма в беседе лучше отличаются от фона, у списков — лёгкий оттенок
 • Все сообщения приложения появляются внизу, в одном виде
+• Плавающие кнопки — матовое стекло, как нижняя панель
 </ru-RU>
 <en-US>
 • Dictation on iPhone and iPad: speak and the email writes itself, with punctuation and a business tone you can turn off
@@ -229,6 +257,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Better with VoiceOver: a message in the list is read as a whole, with actions instead of swipes
 • Messages in a conversation stand out from the background, and lists have a light tint
 • All app messages now appear at the bottom in one style
+• Floating buttons in frosted glass, like the bottom bar
 </en-US>
 <de-DE>
 • Diktieren auf iPhone und iPad: E-Mails per Sprache schreiben
@@ -239,6 +268,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Besser mit VoiceOver: Eine E-Mail in der Liste wird als Ganzes vorgelesen, mit Aktionen statt Wischgesten
 • Nachrichten einer Unterhaltung heben sich besser vom Hintergrund ab, Listen haben einen leichten Farbton
 • Alle Meldungen der App erscheinen einheitlich unten
+• Schwebende Schaltflächen in Milchglas-Optik wie die untere Leiste
 </de-DE>
 <fr-FR>
 • Dictée sur iPhone et iPad : écrivez vos e-mails à la voix
@@ -249,6 +279,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Meilleure prise en charge de VoiceOver : un e-mail de la liste est lu en entier, avec des actions à la place des balayages
 • Les messages d’une conversation ressortent mieux sur le fond, les listes ont une légère teinte
 • Tous les messages de l’app s’affichent en bas, dans un même style
+• Boutons flottants en verre dépoli, comme la barre inférieure
 </fr-FR>
 ```
 
@@ -399,6 +430,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • 应用、通知和小组件中的时间跟随手机：24 或 12 小时制
 • 标记可自选日期和时间
 • 发送前只有一个“请检查邮件”窗口
+• 悬浮按钮采用毛玻璃效果，与底部栏一致
 </zh-CN>
 <ko-KR>
 • 음성으로 메일 받아쓰기
@@ -414,6 +446,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • 앱, 알림, 위젯의 시간이 휴대전화 설정을 따름: 24시간제 또는 12시간제
 • 원하는 날짜와 시간으로 플래그 설정
 • 보내기 전 확인은 ‘메일을 확인하세요’ 창 하나로
+• 하단 바처럼 반투명 유리 느낌의 플로팅 버튼
 </ko-KR>
 <nl-NL>
 • Dicteer e-mails met je stem
@@ -528,6 +561,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Písmo a velikost přímo ve zprávě tlačítkem „Aa“
 • Vlastní písma TTF / OTF: i více, pro aplikaci a zprávy
 • Volat přes telefon, WhatsApp, Telegram, Viber nebo Signal
+• Plovoucí tlačítka z matného skla jako spodní panel
 </cs-CZ>
 <sv-SE>
 • Diktera e-post med rösten
@@ -554,6 +588,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • アプリ、通知、ウィジェットの時刻表示が端末の設定（24／12 時間制）に対応
 • 好きな日時を指定してフラグを設定
 • 送信前の確認は「メールを確認してください」の画面ひとつに
+• フローティングボタンを下部バーと同じすりガラス調に
 </ja-JP>
 ```
 
@@ -589,6 +624,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Exchange: после отказа сервера почта больше не останавливается на 15 минут — отправка повторяется сама
 • Если сервер организации не пускает приложение, сообщение сразу советует обратиться в ИТ-отдел
 • Единый вид экранов: меню, выбор даты и времени, поля и значки
+• Плавающие кнопки — матовое стекло, как нижняя панель
 </ru-RU>
 <en-US>
 • Dictation on iPhone and iPad: speak and the email writes itself, with punctuation and a business tone you can turn off
@@ -619,6 +655,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Exchange: mail no longer stops for 15 minutes after the server refuses a request; sending retries on its own
 • If your organization’s server does not admit the app, the message now points you to your IT department
 • One consistent look: menus, date and time pickers, fields and icons
+• Floating buttons in frosted glass, like the bottom bar
 </en-US>
 <de-DE>
 • Diktieren auf iPhone und iPad: E-Mails per Sprache schreiben
@@ -649,6 +686,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Exchange: Nach einer Ablehnung durch den Server pausiert E-Mail nicht mehr 15 Minuten; der Versand wird automatisch wiederholt
 • Lässt der Server Ihrer Organisation die App nicht zu, verweist die Meldung direkt an die IT-Abteilung
 • Einheitliches Aussehen: Menüs, Datums- und Zeitauswahl, Felder und Symbole
+• Schwebende Schaltflächen in Milchglas-Optik wie die untere Leiste
 </de-DE>
 <fr-FR>
 • Dictée sur iPhone et iPad : écrivez vos e-mails à la voix
@@ -679,6 +717,7 @@ HANDOFF 4.73–4.76. Шаги владельца — `OWNER_STEPS_2.11.0.md`.
 • Exchange : après un refus du serveur, les e-mails ne s’arrêtent plus 15 minutes ; l’envoi est relancé automatiquement
 • Si le serveur de votre organisation n’admet pas l’app, le message vous oriente directement vers le service informatique
 • Présentation uniforme : menus, choix de la date et de l’heure, champs et icônes
+• Boutons flottants en verre dépoli, comme la barre inférieure
 </fr-FR>
 ```
 

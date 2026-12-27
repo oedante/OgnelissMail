@@ -3602,9 +3602,27 @@ ActiveSync, два ящика, прокрутка во время ответа, 
 в счёт. curl теперь первый.
 
 **Windows — причина 403 не устранена.** Режим совместимости там меняет только
-заголовки, соединение — TLS Dart (4.28, 4.33). Нужен итог проверки у владельца
-([guides/GATEWAY_CHECK.md](guides/GATEWAY_CHECK.md)): подключился curl — делаем
-WinHTTP; не подключился и он — дело не в TLS.
+заголовки, соединение — TLS Dart (4.28, 4.33). Что показали проверки владельца
+27.12:
+- соединение Dart: OPTIONS проходит (200 от Exchange), первая команда
+  (Provision) — 403 шлюза при любом User-Agent (семь вариантов) и с двух разных
+  внешних адресов. User-Agent и адрес — не причина;
+- iPhone через тот же шлюз проходит по HTTP/1.1 и TLS 1.3 (журнал,
+  `x-ogneliss-net`): протокол — не причина, остаётся приветствие TLS;
+- curl в первый раз до шлюза не дошёл: Windows не знает ЦС сервера, а русский
+  текст curl об этом ронял проверку (`FormatException`). Со второго раза пришла,
+  судя по выводу, сжатая страница 403 — проверка её не распаковывала. Обе ошибки
+  исправлены (`bin/src/body_decoder.dart`).
+
+Добавлены способы `winhttp`, `winhttp-h2`, `winhttp-tls12`
+(`bin/src/winhttp_client.dart`, `dart:ffi`): приветствие WinHTTP отличается и от
+Dart, и от curl — проверено на Windows в GitHub Actions
+(`tool/gateway_selfcheck.dart`, `.github/workflows/gateway-check.yml`). Ждём
+таблицу владельца ([guides/GATEWAY_CHECK.md](guides/GATEWAY_CHECK.md)): прошёл
+какой-то вид WinHTTP — переносим этот клиент в приложение
+(`createCorporateHttpClient`, режим совместимости на Windows; сертификаты — через
+`CertificatePinningBridge`, как у `NativeAndroidHttpClient`); 403 у всех — дело
+не в TLS.
 
 Тесты: `gateway_size_test.dart`.
 

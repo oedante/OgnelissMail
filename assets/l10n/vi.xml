@@ -4644,7 +4644,7 @@
     <string name="a11yForwarded">Đã chuyển tiếp</string>
     <string name="a11yFromSystem">Đã bật trong cài đặt thiết bị</string>
     <string name="dictationSpeak">Hãy nói…</string>
-    <string name="dictationSigns">Đọc dấu câu: {words}</string>
+    <string name="dictationSigns">Bạn có thể nói: {words}</string>
     <string name="dictationLanguage">Ngôn ngữ đọc chính tả</string>
     <string name="dictationCloudTitle">Gửi giọng nói của bạn đến {service}?</string>
     <string name="dictationCloudBody">Điện thoại không tự nhận dạng được ngôn ngữ này. Khi bạn đọc, âm thanh được gửi đến máy chủ của {service} và trả về dạng văn bản. Ogneliss Mail không lưu âm thanh. Có thể tắt trong Cài đặt → Thư.</string>
@@ -4665,4 +4665,7 @@
     <string name="dictationBusiness">Văn phong trang trọng</string>
     <string name="schedBadge">Gửi theo lịch</string>
     <string name="schedKeep">Lên lịch: {when}</string>
+    <string name="dictationText">Nội dung</string>
+    <string name="dictationSayTo">Hãy nói tên người nhận</string>
+    <string name="dictationSaySubject">Hãy nói chủ đề thư</string>
 </resources>

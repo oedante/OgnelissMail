@@ -54,6 +54,7 @@ class Dictation extends ChangeNotifier {
   bool _listening = false;
   String _partial = '';
   Future<void> Function(String phrase)? _onPhrase;
+  Future<void> Function()? _onDone;
   DictationFailed? _onFailed;
   Future<void> _tail = Future.value();
 
@@ -101,11 +102,13 @@ class Dictation extends ChangeNotifier {
     }
   }
 
-  /// Начать слушать. [onPhrase] получает готовые фразы по одной, по порядку.
+  /// Начать слушать. [onPhrase] получает готовые фразы по одной, по порядку;
+  /// [onDone] — после последней, когда запись закончена.
   Future<void> start({
     required String locale,
     required bool onDevice,
     required Future<void> Function(String phrase) onPhrase,
+    Future<void> Function()? onDone,
     required DictationFailed onFailed,
   }) async {
     final other = _current;
@@ -114,6 +117,7 @@ class Dictation extends ChangeNotifier {
     _current = this;
     _id = ++_ids;
     _onPhrase = onPhrase;
+    _onDone = onDone;
     _onFailed = onFailed;
     _partial = '';
     _listening = true;
@@ -137,6 +141,7 @@ class Dictation extends ChangeNotifier {
       final last = _partial;
       _partial = '';
       if (last.trim().isNotEmpty) _phrase(last);
+      _done();
       try {
         await _channel.invokeMethod('stop', {'id': _id});
       } catch (_) {}
@@ -197,9 +202,17 @@ class Dictation extends ChangeNotifier {
 
   void _phrase(String text) {
     final f = _onPhrase;
-    if (f == null) return;
-    _tail = _tail.then((_) => f(text)).catchError((Object e) => AppLogger.warning('Диктовка: фраза не вставлена — $e'));
+    if (f != null) unawaited(enqueue(() => f(text)));
   }
+
+  void _done() {
+    final f = _onDone;
+    if (f != null) unawaited(enqueue(f));
+  }
+
+  /// После уже принятых фраз: текст меняют по одному.
+  Future<void> enqueue(Future<void> Function() f) =>
+      _tail = _tail.then((_) => f()).catchError((Object e) => AppLogger.warning('Диктовка: фраза не вставлена — $e'));
 
   void _finish(String? reason) {
     if (!_listening) return;
@@ -207,6 +220,7 @@ class Dictation extends ChangeNotifier {
     final last = _partial;
     _partial = '';
     if (last.trim().isNotEmpty) _phrase(last);
+    _done();
     if (!_gone) notifyListeners();
     if (reason != null) _onFailed?.call(reason);
   }
@@ -216,14 +230,14 @@ class Dictation extends ChangeNotifier {
 
 /// Язык диктовки: выбранный в полоске записи; null — язык приложения.
 class DictationLangNotifier extends Notifier<String?> {
-  static const _k = 'dictation_lang';
+  static const key = 'dictation_lang';
 
   @override
-  String? build() => ref.read(sharedPrefsProvider).getString(_k);
+  String? build() => ref.read(sharedPrefsProvider).getString(key);
 
   Future<void> set(String tag) async {
     state = tag;
-    await ref.read(sharedPrefsProvider).setString(_k, tag);
+    await ref.read(sharedPrefsProvider).setString(key, tag);
   }
 }
 
@@ -233,30 +247,34 @@ final dictationLangProvider = NotifierProvider<DictationLangNotifier, String?>(D
 /// телефон язык не распознаёт. Спрашивается один раз, отменяется в «Настройки →
 /// Почта».
 class DictationCloudNotifier extends Notifier<bool> {
-  static const _k = 'dictation_cloud_ok';
+  static const key = 'dictation_cloud_ok';
 
   @override
-  bool build() => ref.read(sharedPrefsProvider).getBool(_k) ?? false;
+  bool build() => ref.read(sharedPrefsProvider).getBool(key) ?? false;
 
   Future<void> set(bool ok) async {
     state = ok;
-    await ref.read(sharedPrefsProvider).setBool(_k, ok);
+    await ref.read(sharedPrefsProvider).setBool(key, ok);
   }
 }
+
+/// «Скачать язык» уже нажимали: дальше в вопросе его нет — скачивание идёт
+/// или телефону не удалось.
+const kDictationDownloadAsked = 'dictation_download_asked';
 
 final dictationCloudProvider = NotifierProvider<DictationCloudNotifier, bool>(DictationCloudNotifier.new);
 
 /// «Деловой стиль» (business_tone.dart): включён, пока не выключили в полоске
 /// записи.
 class DictationBusinessNotifier extends Notifier<bool> {
-  static const _k = 'dictation_business';
+  static const key = 'dictation_business';
 
   @override
-  bool build() => ref.read(sharedPrefsProvider).getBool(_k) ?? true;
+  bool build() => ref.read(sharedPrefsProvider).getBool(key) ?? true;
 
   Future<void> set(bool on) async {
     state = on;
-    await ref.read(sharedPrefsProvider).setBool(_k, on);
+    await ref.read(sharedPrefsProvider).setBool(key, on);
   }
 }
 

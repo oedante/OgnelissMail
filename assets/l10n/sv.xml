@@ -4671,7 +4671,7 @@
     <string name="a11yForwarded">Vidarebefordrat</string>
     <string name="a11yFromSystem">Aktiverat i enhetens inställningar</string>
     <string name="dictationSpeak">Tala…</string>
-    <string name="dictationSigns">Säg skiljetecknen: {words}</string>
+    <string name="dictationSigns">Du kan säga: {words}</string>
     <string name="dictationLanguage">Dikteringsspråk</string>
     <string name="dictationCloudTitle">Skicka ditt tal till {service}?</string>
     <string name="dictationCloudBody">Telefonen känner inte igen språket själv. När du dikterar skickas ljudet till {service}s servrar och kommer tillbaka som text. Ogneliss Mail sparar det inte. Stäng av i Inställningar → E-post.</string>
@@ -4692,4 +4692,7 @@
     <string name="dictationBusiness">Affärsstil</string>
     <string name="schedBadge">Schemalagd sändning</string>
     <string name="schedKeep">Schemalägg: {when}</string>
+    <string name="dictationText">Text</string>
+    <string name="dictationSayTo">Säg mottagarens namn</string>
+    <string name="dictationSaySubject">Säg ämnet</string>
 </resources>

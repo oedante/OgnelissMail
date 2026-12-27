@@ -4644,7 +4644,7 @@
     <string name="a11yForwarded">転送済み</string>
     <string name="a11yFromSystem">デバイスの設定でオンになっています</string>
     <string name="dictationSpeak">お話しください…</string>
-    <string name="dictationSigns">句読点は言葉で: {words}</string>
+    <string name="dictationSigns">話せる言葉: {words}</string>
     <string name="dictationLanguage">音声入力の言語</string>
     <string name="dictationCloudTitle">音声を{service}に送信しますか？</string>
     <string name="dictationCloudBody">この言語は端末だけでは認識できません。入力中の音声は{service}のサーバーに送られ、テキストになって戻ります。Ogneliss Mailは音声を保存しません。「設定 → メール」でオフにできます。</string>
@@ -4665,4 +4665,7 @@
     <string name="dictationBusiness">ビジネス文体</string>
     <string name="schedBadge">予約送信</string>
     <string name="schedKeep">送信予約: {when}</string>
+    <string name="dictationText">本文</string>
+    <string name="dictationSayTo">宛先の名前を話してください</string>
+    <string name="dictationSaySubject">件名を話してください</string>
 </resources>

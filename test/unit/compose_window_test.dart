@@ -5,6 +5,7 @@
 // в тестах не создать — проверяется всё, что между ними.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -15,9 +16,12 @@ import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/email_model.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/features/compose/compose_window.dart';
+import 'package:ogneliss/features/compose/providers/distribution_groups_provider.dart';
+import 'package:ogneliss/features/mail/message_window.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/services/mail/draft_sync_service.dart';
 import 'package:ogneliss/services/mail/offline_send_service.dart';
+import 'package:ogneliss/services/speech/dictation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/temp_dir.dart';
@@ -63,6 +67,10 @@ class _FakeSend extends OfflineSendService {
     return answer();
   }
 }
+
+String _group(String name, String email) => jsonEncode([
+      DistributionGroup(name: name, members: [GroupMember(email: email, name: name)]).toJson(),
+    ]);
 
 void main() {
   // Окно и главное окно — две базы на один файл намеренно.
@@ -178,6 +186,61 @@ void main() {
     await ComposeWindowHost.handle(c, 'composeDbChanged', {'tables': ['emails', 'folders']});
     await Future<void>.delayed(Duration.zero);
     expect(seen, containsAll(['emails', 'folders']));
+  });
+
+  // Замечание владельца 28.12.2026: вопрос «Отправлять речь в Google?»
+  // задавался в каждом письме — окно хранило ответ только у себя.
+  test('выбор, сделанный в окне письма, сохраняет главное окно', () async {
+    SharedPreferences.setMockInitialValues({
+      'tr_recent_targets': ['de'],
+      kDistributionGroupsKey: _group('Склад', 'sklad@corp.example'),
+    });
+    final main = await SharedPreferences.getInstance();
+    final c = ProviderContainer(overrides: [sharedPrefsProvider.overrideWithValue(main)]);
+    addTearDown(c.dispose);
+    expect(c.read(dictationCloudProvider), isFalse);
+
+    // Окно: запись в своей копии уходит просьбой главному.
+    TestWidgetsFlutterBinding.ensureInitialized();
+    MessageWindow.debugAndroid = true;
+    addTearDown(() => MessageWindow.debugAndroid = null);
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final asked = <String>[];
+    messenger.setMockMethodCallHandler(MessageWindow.androidChannel, (call) async {
+      final a = Map<String, Object?>.from(call.arguments as Map);
+      asked.add('${a['key']}');
+      return ComposeWindowHost.handle(c, call.method, a);
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(MessageWindow.androidChannel, null));
+    final window = WindowPrefsStore({'dictation_lang': 'ru-RU'});
+    expect(await window.getAll(), {'flutter.dictation_lang': 'ru-RU'});
+    await window.setValue('Bool', 'flutter.dictation_cloud_ok', true);
+    await window.setValue('Bool', 'flutter.dictation_business', false);
+    await window.setValue('String', 'flutter.dictation_lang', 'en-US');
+    await window.setValue('String', 'flutter.dictation_download_asked', 'ru-RU');
+    await window.setValue('StringList', 'flutter.tr_recent_targets', ['en', 'de']);
+    await window.setValue('String', 'flutter.tr_compose_mode', 'replace');
+    await window.setValue('Bool', 'flutter.s_translate_wifi', false);
+    await window.setValue(
+        'String', 'flutter.$kDistributionGroupsKey', _group('Бухгалтерия', 'buh@corp.example'));
+    // Остальное остаётся в окне.
+    await window.setValue('String', 'flutter.s_active_account', 'a2');
+
+    expect(main.getBool('dictation_cloud_ok'), isTrue);
+    expect(c.read(dictationCloudProvider), isTrue);
+    expect(c.read(dictationBusinessProvider), isFalse);
+    expect(c.read(dictationLangProvider), 'en-US');
+    expect(main.getString('dictation_download_asked'), 'ru-RU');
+    expect(main.getStringList('tr_recent_targets'), ['en', 'de']);
+    expect(main.getString('tr_compose_mode'), 'replace');
+    expect(main.getBool('s_translate_wifi'), isFalse);
+    // Группа из окна добавилась, прежняя осталась.
+    expect([for (final g in c.read(distributionGroupsProvider)) g.name], ['Бухгалтерия', 'Склад']);
+    expect(asked, isNot(contains('s_active_account')));
+    expect(main.getString('s_active_account'), isNull);
+    // Чужой ключ или не тот тип — не записывается.
+    expect(await ComposeWindowHost.pref(c, 's_active_account', 'a2'), isFalse);
+    expect(await ComposeWindowHost.pref(c, 'dictation_cloud_ok', 'да'), isFalse);
   });
 
   test('главное окно помнит, какой черновик в каком окне: второе окно не открывается', () async {

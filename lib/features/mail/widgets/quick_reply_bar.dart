@@ -400,8 +400,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   /// Набранный текст — забрать и очистить поле.
   String _take() {
     // Диктуют прямо сейчас — с последней фразой (27.12.2026).
-    final spoken = _dictation.cut(_text.text.split('\n').last);
-    final text = '${_text.text}$spoken'.trim();
+    final text = _dictation.cut(_text.text).trim();
     _text.clear();
     return text;
   }

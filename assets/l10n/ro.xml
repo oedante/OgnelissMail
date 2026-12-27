@@ -4698,7 +4698,7 @@
     <string name="a11yForwarded">Redirecționat</string>
     <string name="a11yFromSystem">Activat în setările dispozitivului</string>
     <string name="dictationSpeak">Vorbiți…</string>
-    <string name="dictationSigns">Spuneți semnele: {words}</string>
+    <string name="dictationSigns">Puteți spune: {words}</string>
     <string name="dictationLanguage">Limba dictării</string>
     <string name="dictationCloudTitle">Trimiteți vocea către {service}?</string>
     <string name="dictationCloudBody">Telefonul nu recunoaște singur această limbă. În timpul dictării, sunetul ajunge pe serverele {service} și revine ca text. Ogneliss Mail nu îl păstrează. Se poate dezactiva din Setări → E-mail.</string>
@@ -4719,4 +4719,7 @@
     <string name="dictationBusiness">Stil oficial</string>
     <string name="schedBadge">Trimitere programată</string>
     <string name="schedKeep">Programează: {when}</string>
+    <string name="dictationText">Text</string>
+    <string name="dictationSayTo">Spuneți numele destinatarului</string>
+    <string name="dictationSaySubject">Spuneți subiectul mesajului</string>
 </resources>

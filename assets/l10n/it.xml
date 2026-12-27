@@ -4671,7 +4671,7 @@
     <string name="a11yForwarded">Inoltrato</string>
     <string name="a11yFromSystem">Attivo nelle impostazioni del dispositivo</string>
     <string name="dictationSpeak">Parla…</string>
-    <string name="dictationSigns">Pronuncia la punteggiatura: {words}</string>
+    <string name="dictationSigns">Può dire: {words}</string>
     <string name="dictationLanguage">Lingua di dettatura</string>
     <string name="dictationCloudTitle">Inviare la voce a {service}?</string>
     <string name="dictationCloudBody">Il telefono non riconosce questa lingua da solo. Mentre detti, il suono va ai server di {service} e torna come testo. Ogneliss Mail non lo conserva. Puoi disattivarlo in Impostazioni → Posta.</string>
@@ -4692,4 +4692,7 @@
     <string name="dictationBusiness">Stile formale</string>
     <string name="schedBadge">Invio programmato</string>
     <string name="schedKeep">Programma: {when}</string>
+    <string name="dictationText">Testo</string>
+    <string name="dictationSayTo">Dica il nome del destinatario</string>
+    <string name="dictationSaySubject">Dica l’oggetto del messaggio</string>
 </resources>

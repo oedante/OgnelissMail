@@ -4644,7 +4644,7 @@
     <string name="a11yForwarded">전달함</string>
     <string name="a11yFromSystem">기기 설정에서 켜져 있음</string>
     <string name="dictationSpeak">말씀하세요…</string>
-    <string name="dictationSigns">문장 부호는 말로: {words}</string>
+    <string name="dictationSigns">이렇게 말할 수 있습니다: {words}</string>
     <string name="dictationLanguage">받아쓰기 언어</string>
     <string name="dictationCloudTitle">음성을 {service}(으)로 보낼까요?</string>
     <string name="dictationCloudBody">이 휴대전화는 이 언어를 자체적으로 인식하지 못합니다. 말하는 동안 소리가 {service} 서버로 전송되고 텍스트로 돌아옵니다. Ogneliss Mail은 소리를 저장하지 않습니다. 설정 → 메일에서 끌 수 있습니다.</string>
@@ -4665,4 +4665,7 @@
     <string name="dictationBusiness">비즈니스 문체</string>
     <string name="schedBadge">예약 전송</string>
     <string name="schedKeep">예약: {when}</string>
+    <string name="dictationText">본문</string>
+    <string name="dictationSayTo">받는 사람 이름을 말씀하세요</string>
+    <string name="dictationSaySubject">제목을 말씀하세요</string>
 </resources>

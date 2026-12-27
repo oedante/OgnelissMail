@@ -108,6 +108,54 @@
     return r;
   }
 
+  // Текст куска письма: перенос строки — «\n», неразрывный пробел — пробел.
+  function rangeText(part) {
+    var box = ed.getDoc().createElement('div');
+    box.appendChild(part.nodeType === 1 ? part.cloneNode(true) : part);
+    var br = box.querySelectorAll('br');
+    for (var i = 0; i < br.length; i++) br[i].parentNode.replaceChild(ed.getDoc().createTextNode('\n'), br[i]);
+    return (box.textContent || '').replace(/\u00a0/g, ' ').replace(/[\ufeff\u200b]/g, '');
+  }
+  // Где начинается [cut], стоящий прямо перед курсором: [узел, место]; null —
+  // перед курсором другой текст.
+  function before(r, cut) {
+    var node = r.startContainer;
+    var off = r.startOffset;
+    var i = cut.length;
+    while (i > 0) {
+      if (node.nodeType === 3) {
+        while (off > 0 && i > 0) {
+          var c = node.data.charAt(off - 1);
+          if (c === '\ufeff' || c === '\u200b') { off--; continue; }
+          if ((c === '\u00a0' ? ' ' : c) !== cut.charAt(i - 1)) return null;
+          off--;
+          i--;
+        }
+        if (i === 0) break;
+      } else if (off > 0) {
+        var ch = node.childNodes[off - 1];
+        if (ch.nodeName === 'BR') {
+          if (cut.charAt(i - 1) !== '\n') return null;
+          off--;
+          i--;
+        } else if (ch.nodeType === 3) {
+          node = ch;
+          off = ch.length;
+        } else if (ch.nodeType === 1 && !ed.dom.isBlock(ch)) {
+          node = ch;
+          off = ch.childNodes.length;
+        } else {
+          return null;
+        }
+        continue;
+      }
+      if (node === ed.getBody() || ed.dom.isBlock(node)) return null;
+      off = childIndex(node);
+      node = node.parentNode;
+    }
+    return [node, off];
+  }
+
   // Шрифт приветствия (28.12.2026, отзыв пользователя: в письме выбран свой
   // шрифт, а приветствие осталось в «Стиле текста» ящика — письмо в двух
   // шрифтах). Приветствие идёт за шрифтом и размером начала письма. Цвет и
@@ -253,32 +301,56 @@
       send('mention', '');
       changed();
     },
-    // Диктовка (27.12.2026): текст перед курсором в его строке — по нему
-    // приложение решает, нужны ли пробел и заглавная буква.
-    dictateBefore: function () {
+    // Диктовка (27.12.2026): что вокруг курсора — по этому приложение решает,
+    // нужны ли пробел, заглавная буква и точка в конце, пустое ли ещё письмо и
+    // что уже сказано в приветствии и подписи.
+    dictatePlace: function () {
       try {
         if (!ed) return '';
+        var body = ed.getBody();
         var r = textRng();
-        var n = r.startContainer;
-        var top = ed.dom.getParent(n, function (e) { return e.nodeType === 1 && ed.dom.isBlock(e); }) || ed.getBody();
-        var before = ed.getDoc().createRange();
-        before.selectNodeContents(top);
-        before.setEnd(r.startContainer, r.startOffset);
-        var box = ed.getDoc().createElement('div');
-        box.appendChild(before.cloneContents());
-        var br = box.querySelectorAll('br');
-        for (var i = 0; i < br.length; i++) br[i].parentNode.replaceChild(ed.getDoc().createTextNode('\n'), br[i]);
-        return (box.textContent || '').replace(/[\u00a0\ufeff]/g, ' ').split('\n').pop();
+        var top = ed.dom.getParent(r.startContainer, function (e) { return e.nodeType === 1 && ed.dom.isBlock(e); }) || body;
+        var left = ed.getDoc().createRange();
+        left.selectNodeContents(top);
+        left.setEnd(r.startContainer, r.startOffset);
+        var right = ed.getDoc().createRange();
+        right.selectNodeContents(top);
+        right.setStart(r.endContainer, r.endOffset);
+        var own = body.cloneNode(true);
+        var parts = ['ogn-greeting', 'ogn-signature'].map(function (id) {
+          var e = own.querySelector('#' + id);
+          var t = e ? rangeText(e) : '';
+          if (e) e.parentNode.removeChild(e);
+          return t;
+        });
+        return JSON.stringify({
+          before: rangeText(left.cloneContents()).split('\n').pop(),
+          after: rangeText(right.cloneContents()).split('\n')[0],
+          greeting: parts[0],
+          signature: parts[1],
+          empty: !plain(own.textContent) && !own.querySelector('img,table')
+        });
       } catch (e) { return ''; }
     },
-    // Вставить продиктованное на место курсора; «\n» — новая строка. Без
-    // ed.focus(): фокус открыл бы клавиатуру посреди диктовки.
-    dictate: function (text) {
-      if (!ed || !text) return;
+    // Вставить продиктованное на место курсора; «\n» — новая строка. Перед
+    // курсором сначала убирается [cut] — конец прежнего текста диктовки,
+    // который изменился (знак, запятая, замена слова). Там другое — текст
+    // правили руками: ничего не меняется, ответ false. Без ed.focus(): фокус
+    // открыл бы клавиатуру посреди диктовки.
+    dictate: function (text, cut) {
+      if (!ed || !(text || cut)) return true;
+      var done = true;
       try {
+        var start = null;
+        if (cut) {
+          var at = textRng();
+          start = at.collapsed ? before(at, cut) : null;
+          if (!start) return false;
+        }
         ed.undoManager.transact(function () {
           var doc = ed.getDoc();
           var r = textRng();
+          if (start) r.setStart(start[0], start[1]);
           if (!r.collapsed) r.deleteContents();
           // Не внутрь ссылки или упоминания, а после них.
           var link = ed.dom.getParent(r.startContainer, 'a');
@@ -305,10 +377,11 @@
           if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
           if (ed.hasFocus()) ed.selection.setRng(r.cloneRange());
         });
-      } catch (e) {}
+      } catch (e) { done = false; }
       ed.nodeChanged();
       changed();
       measure();
+      return done;
     },
     focus: function () { if (ed) ed.focus(); },
     // Фокус ушёл в поле приложения (тема, адресаты): убрать курсор и

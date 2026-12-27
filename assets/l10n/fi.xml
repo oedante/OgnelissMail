@@ -4671,7 +4671,7 @@
     <string name="a11yForwarded">Välitetty</string>
     <string name="a11yFromSystem">Käytössä laitteen asetuksissa</string>
     <string name="dictationSpeak">Puhu…</string>
-    <string name="dictationSigns">Sano välimerkit: {words}</string>
+    <string name="dictationSigns">Voit sanoa: {words}</string>
     <string name="dictationLanguage">Sanelukieli</string>
     <string name="dictationCloudTitle">Lähetetäänkö puhe {service}-palveluun?</string>
     <string name="dictationCloudBody">Puhelin ei tunnista tätä kieltä itse. Sanelun aikana ääni lähetetään palvelimille ({service}) ja palaa tekstinä. Ogneliss Mail ei tallenna ääntä. Voit poistaa tämän käytöstä: Asetukset → Posti.</string>
@@ -4692,4 +4692,7 @@
     <string name="dictationBusiness">Virallinen tyyli</string>
     <string name="schedBadge">Ajastettu lähetys</string>
     <string name="schedKeep">Ajasta: {when}</string>
+    <string name="dictationText">Teksti</string>
+    <string name="dictationSayTo">Sano vastaanottajan nimi</string>
+    <string name="dictationSaySubject">Sano viestin aihe</string>
 </resources>

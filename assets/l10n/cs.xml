@@ -4704,7 +4704,7 @@
     <string name="a11yForwarded">Přeposláno</string>
     <string name="a11yFromSystem">Zapnuto v nastavení zařízení</string>
     <string name="dictationSpeak">Mluvte…</string>
-    <string name="dictationSigns">Interpunkci říkejte slovy: {words}</string>
+    <string name="dictationSigns">Můžete říct: {words}</string>
     <string name="dictationLanguage">Jazyk diktování</string>
     <string name="dictationCloudTitle">Odesílat řeč společnosti {service}?</string>
     <string name="dictationCloudBody">Tento telefon jazyk sám nerozpozná. Během diktování jde zvuk na servery {service} a vrací se jako text. Ogneliss Mail zvuk neukládá. Vypnout lze v Nastavení → Pošta.</string>
@@ -4725,4 +4725,7 @@
     <string name="dictationBusiness">Úřední styl</string>
     <string name="schedBadge">Naplánované odeslání</string>
     <string name="schedKeep">Naplánovat: {when}</string>
+    <string name="dictationText">Text</string>
+    <string name="dictationSayTo">Řekněte jméno příjemce</string>
+    <string name="dictationSaySubject">Řekněte předmět zprávy</string>
 </resources>

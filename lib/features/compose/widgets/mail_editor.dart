@@ -48,6 +48,7 @@ import '../../../services/background/work_scheduler.dart';
 import '../../../widgets/common/ui_zoom.dart';
 import '../../../core/theme/ui_font_loader.dart' show OwnFont, UiFontLoader;
 import '../../../services/mail/letter_fonts.dart';
+import '../../../services/speech/dictation_doc.dart' show DictationPlace;
 import '../../../l10n/app_localizations.dart';
 
 /// Где редактор работает. Остальные платформы — простое текстовое поле.
@@ -179,19 +180,36 @@ class MailEditorController {
   /// Вставить в позицию курсора.
   Future<void> insertHtml(String html) => _run('OgnEditor.insert(${_js(html)})');
 
-  /// Диктовка (27.12.2026): текст перед курсором в его строке.
-  Future<String> dictateBefore() async {
-    if (!_ready || _web == null) return '';
+  /// Диктовка (27.12.2026): что вокруг курсора.
+  Future<DictationPlace> dictatePlace() async {
+    if (!_ready || _web == null) return const DictationPlace();
     try {
-      return '${await _web!.evaluateJavascript(source: 'OgnEditor.dictateBefore()') ?? ''}';
+      final raw = await _web!.evaluateJavascript(source: 'OgnEditor.dictatePlace()');
+      final j = jsonDecode('$raw') as Map;
+      return DictationPlace(
+        before: '${j['before'] ?? ''}',
+        after: '${j['after'] ?? ''}',
+        greeting: '${j['greeting'] ?? ''}',
+        signature: '${j['signature'] ?? ''}',
+        empty: j['empty'] == true,
+      );
     } catch (_) {
-      return '';
+      return const DictationPlace();
     }
   }
 
   /// Вставить продиктованный текст на место курсора, не открывая клавиатуру;
-  /// `\n` — новая строка.
-  Future<void> dictate(String text) => _run('OgnEditor.dictate(${_js(text)})');
+  /// `\n` — новая строка. [cut] — что убрать перед курсором; false — там уже
+  /// другой текст, ничего не изменено.
+  Future<bool> dictate(String text, String cut) async {
+    if (!_ready || _web == null) {
+      await _run('OgnEditor.dictate(${_js(text)}, "")');
+      return true;
+    }
+    final r = await _web!
+        .evaluateJavascript(source: 'OgnEditor.dictate(${_js(text)}, ${_js(cut)}) === false ? "no" : "ok"');
+    return '$r' != 'no';
+  }
 
   /// @-упоминание вместо «@запроса» перед курсором (2.7.5).
   Future<void> insertMention(String name, String email) =>

@@ -30,14 +30,15 @@ class DistributionGroup {
       );
 }
 
-const _kGroupsKey = 'distribution_groups_v1';
+const kDistributionGroupsKey = 'distribution_groups_v1';
 
 class DistributionGroupsNotifier extends StateNotifier<List<DistributionGroup>> {
   final SharedPreferences _p;
   DistributionGroupsNotifier(this._p) : super(_load(_p));
 
-  static List<DistributionGroup> _load(SharedPreferences p) {
-    final raw = p.getString(_kGroupsKey);
+  static List<DistributionGroup> _load(SharedPreferences p) => decode(p.getString(kDistributionGroupsKey));
+
+  static List<DistributionGroup> decode(String? raw) {
     if (raw == null || raw.isEmpty) return const [];
     try {
       final list = jsonDecode(raw) as List;
@@ -48,7 +49,7 @@ class DistributionGroupsNotifier extends StateNotifier<List<DistributionGroup>> 
   }
 
   Future<void> _persist() async {
-    await _p.setString(_kGroupsKey, jsonEncode(state.map((g) => g.toJson()).toList()));
+    await _p.setString(kDistributionGroupsKey, jsonEncode(state.map((g) => g.toJson()).toList()));
   }
 
   /// Создать или заменить группу с данным именем.

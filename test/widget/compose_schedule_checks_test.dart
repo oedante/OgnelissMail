@@ -177,6 +177,8 @@ void main() {
     expect(field.controller!.text, 'Добрый день! Отчёт готов.\n\nСпасибо');
     await t.tap(find.text(_ru.tr('done')));
     await _settle(t);
+    // Закончили — последнее предложение закрыто точкой, тема — из текста.
+    expect(field.controller!.text, 'Добрый день! Отчёт готов.\n\nСпасибо.');
     expect(find.byKey(const ValueKey('dictation_strip')), findsNothing);
     await done(t);
   });

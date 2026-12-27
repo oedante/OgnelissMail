@@ -55,6 +55,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'core/theme/app_theme.dart';
 import 'core/theme/appearance.dart' show AccentFit, Appearance, PresetSpec;
@@ -674,9 +675,10 @@ Future<void> _runComposeWindow(ComposeWindowArgs args,
     if (startError != null) throw StateError('окно не получило адрес письма: $startError');
     final init = await ComposeWindow.init();
     // Настройки — копией: запись двумя окнами в один файл настроек затирала
-    // бы изменения друг друга.
+    // бы изменения друг друга. Выбор человека в письме — и главному окну.
     // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues(init.prefs);
+    SharedPreferencesStorePlatform.instance = WindowPrefsStore(init.prefs);
     final prefs = await SharedPreferences.getInstance();
     AppLogger.loadSettings(prefs.getInt(AppLogger.detailedPrefsKey));
     // User-Agent устройства и режим совместимости со шлюзом (общий и по

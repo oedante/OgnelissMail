@@ -522,8 +522,6 @@
     <string name="templateClarify">请说明以下几点：</string>
     <string name="templateInProgress">已收到并开始处理，有结果后会告知您。</string>
     <string name="templateMeetingOk">我会参加，谢谢！</string>
-    <string name="templateThankYou">感谢您提供的信息。</string>
-    <string name="templateWillDo">我会处理。</string>
     <string name="templates">模板</string>
     <string name="textColor">文字颜色</string>
     <string name="threading">邮件分组</string>
@@ -904,14 +902,14 @@
     <string name="signature">签名</string>
     <string name="appendSignature">在新邮件中添加签名</string>
     <string name="phoneForField">电话（用于 {phone}）</string>
-    <string name="signatureFieldsHelp">在回复模板中，插入模板时会自动填入 {name}、{email}、{phone}、{date} 和 {time}。电话号码取自上方的字段。</string>
+    <string name="signatureFieldsHelp">{…} 字段会在插入模板时自动填入：收件人、日期和时间、您的信息。无需添加问候语和签名，邮件中已经有了。电话号码取自上方的字段。</string>
     <string name="sampleFullName">张伟</string>
     <string name="replyTemplates">回复模板</string>
     <string name="noTemplatesYet">暂无模板。</string>
     <string name="newTemplate">新建模板</string>
     <string name="editTemplate">编辑模板</string>
     <string name="titleField">标题</string>
-    <string name="templateBodyHint">正文（可使用 {name} 等字段）</string>
+    <string name="templateBodyHint">正文</string>
     <string name="sortByPriority">按优先级</string>
     <string name="sortByDue">按截止日期</string>
     <string name="sortByCreated">按创建时间</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">无签名</string>
     <string name="signatureForNew">新邮件的签名</string>
     <string name="signatureForReplies">回复和转发的签名</string>
-    <string name="quickPhrases">快捷短语</string>
     <string name="andNMore">以及另外 {n} 项</string>
     <string name="moreN">另有 {n} 项</string>
     <string name="toYou">您</string>
@@ -2087,10 +2084,6 @@
     <string name="quickReplies">快捷回复</string>
     <string name="quickRepliesHint">文本会填入回复中 — 检查后发送即可。长按可全部回复</string>
     <string name="quickRepliesManage">我的回复模板</string>
-    <string name="quickReply1">谢谢，已收到。</string>
-    <string name="quickReply2">我正在处理，有结果会告诉你。</string>
-    <string name="quickReply3">已同意。</string>
-    <string name="quickReply4">我看一下，今天回复你。</string>
     <string name="quickReply5">请给我回电话。</string>
     <string name="moveFolder">移动文件夹</string>
     <string name="newSubfolder">新建子文件夹</string>
@@ -3604,7 +3597,6 @@
     <string name="tmplApproveB">请审阅并批准。如有意见，请告诉我。</string>
     <string name="tmplReviewT">请反馈意见</string>
     <string name="tmplReviewB">请查看并在本周末前反馈意见。</string>
-    <string name="tmplReceivedT">已收到，稍后回复</string>
     <string name="tmplReceivedB">已收到你的邮件，稍后回复。</string>
     <string name="exchangeHiddenTitle">已隐藏的 Exchange 邮箱：{n}</string>
     <string name="exchangeHiddenDesc">此版本不支持 Exchange。这些邮箱及其数据仍保留在此设备上，将在支持 Exchange 的版本中恢复。你可以改用 IMAP 添加该邮箱。</string>

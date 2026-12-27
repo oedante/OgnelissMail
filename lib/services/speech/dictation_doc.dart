@@ -129,15 +129,21 @@ class DictationDoc {
   }
 
   void _take(SpokenPart p, List<DictationCommand> out) {
-    final t = p.text.replaceAll(RegExp(r'^[\s,;:—-]+|[\s,;:—-]+$'), '');
+    var t = p.text.replaceAll(RegExp(r'^[\s,;:—-]+|[\s,;:—-]+$'), '');
     if (t.isEmpty) {
       // Один знак: в шагах письма он ни к чему.
       if (step == DictationStep.text) _parts.add(p);
       return;
     }
     if (_command(t, p, out)) return;
-    final words = t.split(' ').length;
     final hello = lang == 'ru' && RussianText.hello(t);
+    if (letter && step != DictationStep.text) {
+      // «To Anna White», «Betreff Lieferung»: слово — о шаге, не о человеке.
+      final (who, about) = (_leadTo[lang], _leadSubject[lang]);
+      if (about != null && about.hasMatch(t)) return _subject(t.replaceFirst(about, ''), out);
+      if (who != null && step == DictationStep.to) t = t.replaceFirst(who, '');
+    }
+    final words = t.split(' ').length;
     switch (step) {
       case DictationStep.to
           when letter && !hello && (SpokenPeople.looksLike(t) || words <= 4 && !(lang == 'ru' && RussianText.predicate(t))):
@@ -205,6 +211,20 @@ class DictationDoc {
   static final _instead = _r(r'^вместо (.+?) (?:напиши|поставь|запиши)(?:те)? (.+)$');
 
   /// Английский — самое нужное.
+  static Map<String, RegExp> _lead(Map<String, String> words) =>
+      {for (final e in words.entries) e.key: _r('^(?:${e.value})[ ,:-]+(?=\\S)')};
+
+  /// «Кому» и «тема» перед именем и темой на других языках: в шагах письма.
+  static final _leadTo = _lead(const {
+    'en': '(?:send )?to|recipients?', 'de': 'an|empfänger', 'fr': 'à|destinataire', 'es': 'para|destinatario', //
+    'it': 'a|destinatario', 'pt': 'para|destinatário', 'nl': 'aan', 'pl': 'do', 'cs': 'komu', 'sk': 'komu', //
+    'da': 'til', 'nb': 'til', 'sv': 'till', 'ro': 'către',
+  });
+  static final _leadSubject = _lead(const {
+    'en': 'subject(?: line)?', 'de': 'betreff', 'fr': 'objet', 'es': 'asunto', 'it': 'oggetto', 'pt': 'assunto', //
+    'nl': 'onderwerp', 'pl': 'temat', 'cs': 'předmět', 'sk': 'predmet', 'da': 'emne', 'nb': 'emne', 'sv': 'ämne', //
+    'ro': 'subiect',
+  });
   static final _enSubject = _r(r'^subject(?: line)?[ ,:-]+(.+)$');
   static final _enTranslate = _r(r'^translate(?: (?:it|this|the letter|the email|everything))? (?:to|into) (\p{L}+)$');
 

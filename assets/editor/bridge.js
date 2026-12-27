@@ -108,6 +108,44 @@
     return r;
   }
 
+  // Место для шаблона (28.12.2026, замечание владельца: в нетронутом письме
+  // курсор стоит в начале, и шаблон вставал перед приветствием). Курсор в
+  // приветствии или подписи — на строку под приветствием, а если текст уже
+  // есть — на новую строку после него.
+  function ownRng() {
+    var body = ed.getBody();
+    var r = textRng();
+    var g = body.querySelector('#ogn-greeting');
+    var s = body.querySelector('#ogn-signature');
+    function at(node, off, after, before) {
+      if (after && (after.contains(node) || (node === body && after.parentNode === body && off <= childIndex(after)))) return true;
+      return !!(before && (before.contains(node) || (node === body && before.parentNode === body && off > childIndex(before))));
+    }
+    if (!at(r.startContainer, r.startOffset, g, s)) {
+      // Выделено вместе с подписью — она остаётся.
+      if (!r.collapsed && at(r.endContainer, r.endOffset, g, s)) r.collapse(true);
+      return r;
+    }
+    var last = s ? s.previousElementSibling : body.lastElementChild;
+    // Цитата, перенесённая в редактор («Изменить цитату»), — не свой текст.
+    var quote = body.querySelector('#divRplyFwdMsg');
+    while (quote && quote.parentNode !== body) quote = quote.parentNode;
+    if (quote && !(s && childIndex(s) < childIndex(quote))) last = quote.previousElementSibling;
+    while (last && last !== g && !plain(last.textContent)) last = last.previousElementSibling;
+    lastRng = null;
+    if (last && last !== g) {
+      var div = ed.getDoc().createElement('div');
+      div.appendChild(ed.getDoc().createElement('br'));
+      last.parentNode.insertBefore(div, last.nextSibling);
+      lastRng = ed.getDoc().createRange();
+      lastRng.setStart(div, 0);
+      lastRng.collapse(true);
+    }
+    r = textRng();
+    if (ed.hasFocus()) ed.selection.setRng(r.cloneRange());
+    return r;
+  }
+
   // Текст куска письма: перенос строки — «\n», неразрывный пробел — пробел.
   function rangeText(part) {
     var box = ed.getDoc().createElement('div');
@@ -303,12 +341,13 @@
     },
     // Диктовка (27.12.2026): что вокруг курсора — по этому приложение решает,
     // нужны ли пробел, заглавная буква и точка в конце, пустое ли ещё письмо и
-    // что уже сказано в приветствии и подписи.
-    dictatePlace: function () {
+    // что уже сказано в приветствии и подписи. [own] — для шаблона: курсор
+    // сначала уходит из приветствия и подписи в свой текст.
+    dictatePlace: function (own_) {
       try {
         if (!ed) return '';
         var body = ed.getBody();
-        var r = textRng();
+        var r = own_ ? ownRng() : textRng();
         var top = ed.dom.getParent(r.startContainer, function (e) { return e.nodeType === 1 && ed.dom.isBlock(e); }) || body;
         var left = ed.getDoc().createRange();
         left.selectNodeContents(top);

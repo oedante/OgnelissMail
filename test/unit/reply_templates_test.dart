@@ -25,4 +25,31 @@ void main() {
     final again = TemplatesNotifier(p);
     expect(again.state.length, builtInTemplateIds.length - 1);
   });
+
+  test('ответы добавляются к прежнему списку; удалённый раньше не возвращается', () async {
+    SharedPreferences.setMockInitialValues({
+      'reply_templates_builtin_v1': true,
+      'reply_templates_v1': '[{"title":"Своё","body":"Текст"},{"builtIn":"tmplFyi"}]',
+    });
+    final p = await SharedPreferences.getInstance();
+    final n = TemplatesNotifier(p);
+    expect([for (final t in n.state) t.builtIn], [
+      null, 'tmplFyi', //
+      for (final id in replyTemplateIds)
+        if (id != 'tmplReceived') id,
+    ]);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await n.removeAt(2);
+    expect(TemplatesNotifier(p).state.length, n.state.length);
+  });
+
+  test('«Письмо получено» из прежнего списка — не дважды', () async {
+    SharedPreferences.setMockInitialValues({
+      'reply_templates_builtin_v1': true,
+      'reply_templates_v1': '[{"builtIn":"tmplReceived"}]',
+    });
+    final n = TemplatesNotifier(await SharedPreferences.getInstance());
+    expect(n.state.where((t) => t.builtIn == 'tmplReceived').length, 1);
+    expect(n.state.length, replyTemplateIds.length);
+  });
 }

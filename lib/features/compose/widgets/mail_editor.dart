@@ -180,11 +180,12 @@ class MailEditorController {
   /// Вставить в позицию курсора.
   Future<void> insertHtml(String html) => _run('OgnEditor.insert(${_js(html)})');
 
-  /// Диктовка (27.12.2026): что вокруг курсора.
-  Future<DictationPlace> dictatePlace() async {
+  /// Диктовка (27.12.2026): что вокруг курсора. [own] — шаблон: курсор из
+  /// приветствия и подписи сначала переходит в свой текст.
+  Future<DictationPlace> dictatePlace({bool own = false}) async {
     if (!_ready || _web == null) return const DictationPlace();
     try {
-      final raw = await _web!.evaluateJavascript(source: 'OgnEditor.dictatePlace()');
+      final raw = await _web!.evaluateJavascript(source: 'OgnEditor.dictatePlace($own)');
       final j = jsonDecode('$raw') as Map;
       return DictationPlace(
         before: '${j['before'] ?? ''}',

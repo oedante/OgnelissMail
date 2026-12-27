@@ -211,6 +211,21 @@ void main() {
       }
     });
 
+    test('другие языки: слова «кому» и «тема» — не часть имени и темы', () {
+      for (final (lang, to, subject) in [
+        ('en', 'to Anna White', 'subject pump delivery'),
+        ('de', 'an Anna White', 'Betreff pump delivery'),
+        ('fr', 'à Anna White', 'objet pump delivery'),
+      ]) {
+        final d = DictationDoc(lang: lang, business: true, letter: true, subjectOpen: true, step: DictationStep.to);
+        expect((d.add(to).single as SaidPeople).names, 'Anna White', reason: lang);
+        expect((d.add(subject).single as SaidSubject).text, 'Pump delivery', reason: lang);
+        expect(d.step, DictationStep.text);
+        d.add(to);
+        expect(d.finished, startsWith(to[0].toUpperCase()), reason: 'в тексте письма слово остаётся');
+      }
+    });
+
     test('английский: тема и перевод', () {
       final d = doc(lang: 'en');
       expect(d.add('subject monthly report').single, isA<SaidSubject>().having((c) => c.text, 'text', 'Monthly report'));

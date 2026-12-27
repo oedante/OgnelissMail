@@ -522,8 +522,6 @@
     <string name="templateClarify">Ti chiedo di chiarire i seguenti punti:</string>
     <string name="templateInProgress">Preso in carico. Ti aggiornerò sui risultati.</string>
     <string name="templateMeetingOk">Ci sarò, grazie!</string>
-    <string name="templateThankYou">Grazie per l\'informazione.</string>
-    <string name="templateWillDo">Sarà fatto.</string>
     <string name="templates">Modelli</string>
     <string name="textColor">Colore del testo</string>
     <string name="threading">Visualizzazione conversazioni</string>
@@ -904,14 +902,14 @@
     <string name="signature">Firma</string>
     <string name="appendSignature">Aggiungi la firma ai nuovi messaggi</string>
     <string name="phoneForField">Telefono (per {phone})</string>
-    <string name="signatureFieldsHelp">Nei modelli di risposta, {name}, {email}, {phone}, {date} e {time} vengono compilati quando inserisci il modello. Il telefono è preso dal campo qui sopra.</string>
+    <string name="signatureFieldsHelp">I campi {…} vengono compilati quando inserisci il modello: destinatario, data e ora, i tuoi dati. Non serve aggiungere saluto e firma: sono già nel messaggio. Il telefono è preso dal campo qui sopra.</string>
     <string name="sampleFullName">Mario Rossi</string>
     <string name="replyTemplates">Modelli di risposta</string>
     <string name="noTemplatesYet">Ancora nessun modello.</string>
     <string name="newTemplate">Nuovo modello</string>
     <string name="editTemplate">Modifica modello</string>
     <string name="titleField">Titolo</string>
-    <string name="templateBodyHint">Testo (puoi usare campi come {name})</string>
+    <string name="templateBodyHint">Testo</string>
     <string name="sortByPriority">Per priorità</string>
     <string name="sortByDue">Per scadenza</string>
     <string name="sortByCreated">Per data di creazione</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Nessuna firma</string>
     <string name="signatureForNew">Firma per i nuovi messaggi</string>
     <string name="signatureForReplies">Firma per risposte e inoltri</string>
-    <string name="quickPhrases">Frasi rapide</string>
     <string name="andNMore">e altri {n}</string>
     <string name="moreN">altri {n}</string>
     <string name="toYou">te</string>
@@ -2101,10 +2098,6 @@
     <string name="quickReplies">Risposta rapida</string>
     <string name="quickRepliesHint">Il testo viene inserito nella risposta: controllalo e invia. Tieni premuto per rispondere a tutti</string>
     <string name="quickRepliesManage">I miei modelli di risposta</string>
-    <string name="quickReply1">Grazie, preso nota.</string>
-    <string name="quickReply2">Me ne occupo e ti faccio sapere l\'esito.</string>
-    <string name="quickReply3">Approvato.</string>
-    <string name="quickReply4">Do un\'occhiata e rispondo oggi.</string>
     <string name="quickReply5">Per favore, richiamami.</string>
     <string name="moveFolder">Sposta cartella</string>
     <string name="newSubfolder">Nuova sottocartella</string>
@@ -3629,7 +3622,6 @@
     <string name="tmplApproveB">Per favore, esamina e approva. Se hai osservazioni, fammelo sapere.</string>
     <string name="tmplReviewT">Per favore, condividi il tuo parere</string>
     <string name="tmplReviewB">Per favore, dai un\'occhiata e condividi il tuo parere entro la fine della settimana.</string>
-    <string name="tmplReceivedT">Ricevuto, risponderò più tardi</string>
     <string name="tmplReceivedB">Ho ricevuto il tuo messaggio e risponderò più tardi.</string>
     <string name="exchangeHiddenTitle">Cassette postali Exchange nascoste: {n}</string>
     <string name="exchangeHiddenDesc">Exchange non è supportato in questa versione. Le cassette postali e i loro dati restano su questo dispositivo e torneranno in una versione con Exchange. Puoi aggiungere la posta tramite IMAP.</string>

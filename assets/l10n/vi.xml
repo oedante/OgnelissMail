@@ -522,8 +522,6 @@
     <string name="templateClarify">Vui lòng làm rõ các điểm sau:</string>
     <string name="templateInProgress">Đã tiếp nhận. Tôi sẽ báo kết quả.</string>
     <string name="templateMeetingOk">Tôi sẽ tham dự, cảm ơn!</string>
-    <string name="templateThankYou">Cảm ơn bạn đã cung cấp thông tin.</string>
-    <string name="templateWillDo">Sẽ được thực hiện.</string>
     <string name="templates">Mẫu</string>
     <string name="textColor">Màu chữ</string>
     <string name="threading">Nhóm thư</string>
@@ -904,14 +902,14 @@
     <string name="signature">Chữ ký</string>
     <string name="appendSignature">Thêm chữ ký vào thư mới</string>
     <string name="phoneForField">Điện thoại (cho {phone})</string>
-    <string name="signatureFieldsHelp">Trong mẫu trả lời, {name}, {email}, {phone}, {date} và {time} được điền khi chèn mẫu. Số điện thoại lấy từ trường phía trên.</string>
+    <string name="signatureFieldsHelp">Các trường {…} được điền khi chèn mẫu: người nhận, ngày giờ, thông tin của bạn. Không cần thêm lời chào và chữ ký vì thư đã có sẵn. Số điện thoại lấy từ trường phía trên.</string>
     <string name="sampleFullName">Nguyễn Văn An</string>
     <string name="replyTemplates">Mẫu trả lời</string>
     <string name="noTemplatesYet">Chưa có mẫu nào.</string>
     <string name="newTemplate">Mẫu mới</string>
     <string name="editTemplate">Sửa mẫu</string>
     <string name="titleField">Tiêu đề</string>
-    <string name="templateBodyHint">Nội dung (có thể dùng trường {name}, v.v.)</string>
+    <string name="templateBodyHint">Nội dung</string>
     <string name="sortByPriority">Theo mức ưu tiên</string>
     <string name="sortByDue">Theo hạn chót</string>
     <string name="sortByCreated">Theo ngày tạo</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Không có chữ ký</string>
     <string name="signatureForNew">Chữ ký cho thư mới</string>
     <string name="signatureForReplies">Chữ ký cho thư trả lời và chuyển tiếp</string>
-    <string name="quickPhrases">Cụm từ nhanh</string>
     <string name="andNMore">và {n} nữa</string>
     <string name="moreN">{n} nữa</string>
     <string name="toYou">bạn</string>
@@ -2087,10 +2084,6 @@
     <string name="quickReplies">Trả lời nhanh</string>
     <string name="quickRepliesHint">Nội dung sẽ được đưa vào thư trả lời — hãy kiểm tra rồi gửi. Nhấn giữ — trả lời tất cả</string>
     <string name="quickRepliesManage">Mẫu trả lời của tôi</string>
-    <string name="quickReply1">Cảm ơn, tôi đã ghi nhận.</string>
-    <string name="quickReply2">Tôi đang xử lý và sẽ báo kết quả cho bạn.</string>
-    <string name="quickReply3">Đã đồng ý.</string>
-    <string name="quickReply4">Tôi sẽ xem xét và trả lời trong hôm nay.</string>
     <string name="quickReply5">Vui lòng gọi lại cho tôi.</string>
     <string name="moveFolder">Di chuyển thư mục</string>
     <string name="newSubfolder">Thư mục con mới</string>
@@ -3604,7 +3597,6 @@
     <string name="tmplApproveB">Vui lòng xem xét và phê duyệt. Nếu có góp ý, hãy cho tôi biết.</string>
     <string name="tmplReviewT">Vui lòng gửi phản hồi</string>
     <string name="tmplReviewB">Vui lòng xem và gửi phản hồi của bạn trước cuối tuần.</string>
-    <string name="tmplReceivedT">Đã nhận, sẽ trả lời sau</string>
     <string name="tmplReceivedB">Tôi đã nhận được thư của bạn và sẽ trả lời sau.</string>
     <string name="exchangeHiddenTitle">Hộp thư Exchange đã bị ẩn: {n}</string>
     <string name="exchangeHiddenDesc">Phiên bản này không hỗ trợ Exchange. Các hộp thư và dữ liệu của chúng vẫn ở trên thiết bị này và sẽ xuất hiện lại trong phiên bản có Exchange. Bạn có thể thêm thư qua IMAP.</string>

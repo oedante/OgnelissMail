@@ -522,8 +522,6 @@
     <string name="templateClarify">אבקש להבהיר את הנקודות הבאות:</string>
     <string name="templateInProgress">התקבל לטיפול. אעדכן בתוצאות.</string>
     <string name="templateMeetingOk">אגיע, תודה!</string>
-    <string name="templateThankYou">תודה על המידע.</string>
-    <string name="templateWillDo">יטופל.</string>
     <string name="templates">תבניות</string>
     <string name="textColor">צבע טקסט</string>
     <string name="threading">קיבוץ הודעות</string>
@@ -904,14 +902,14 @@
     <string name="signature">חתימה</string>
     <string name="appendSignature">הוסף חתימה להודעות חדשות</string>
     <string name="phoneForField">טלפון (עבור {phone})</string>
-    <string name="signatureFieldsHelp">בתבניות תשובה, השדות {name}, {email}, {phone}, {date} ו-{time} ממולאים בעת הוספת התבנית. הטלפון נלקח מהשדה שלמעלה.</string>
+    <string name="signatureFieldsHelp">השדות {…} ממולאים בעת הוספת התבנית: הנמען, התאריך והשעה, הפרטים שלכם. אין צורך להוסיף ברכה וחתימה – הן כבר נמצאות בהודעה. הטלפון נלקח מהשדה שלמעלה.</string>
     <string name="sampleFullName">ישראל ישראלי</string>
     <string name="replyTemplates">תבניות תשובה</string>
     <string name="noTemplatesYet">עדיין אין תבניות.</string>
     <string name="newTemplate">תבנית חדשה</string>
     <string name="editTemplate">עריכת תבנית</string>
     <string name="titleField">כותרת</string>
-    <string name="templateBodyHint">טקסט (אפשר להוסיף שדות כמו {name})</string>
+    <string name="templateBodyHint">טקסט</string>
     <string name="sortByPriority">לפי עדיפות</string>
     <string name="sortByDue">לפי תאריך יעד</string>
     <string name="sortByCreated">לפי תאריך יצירה</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">ללא חתימה</string>
     <string name="signatureForNew">חתימה להודעות חדשות</string>
     <string name="signatureForReplies">חתימה לתשובות ולהעברות</string>
-    <string name="quickPhrases">ביטויים מהירים</string>
     <string name="andNMore">ועוד {n}</string>
     <string name="moreN">עוד {n}</string>
     <string name="toYou">אליך</string>
@@ -2113,10 +2110,6 @@
     <string name="quickReplies">תשובה מהירה</string>
     <string name="quickRepliesHint">הטקסט נכנס לתשובה – בדוק אותו ושלח. לחיצה ארוכה – השב לכולם</string>
     <string name="quickRepliesManage">תבניות התשובה שלי</string>
-    <string name="quickReply1">תודה, התקבל.</string>
-    <string name="quickReply2">אני מטפל בזה ואעדכן בתוצאה.</string>
-    <string name="quickReply3">מאושר.</string>
-    <string name="quickReply4">אבדוק ואענה היום.</string>
     <string name="quickReply5">אשמח שתתקשרו אליי בחזרה.</string>
     <string name="moveFolder">העבר תיקייה</string>
     <string name="newSubfolder">תיקיית משנה חדשה</string>
@@ -3652,7 +3645,6 @@
     <string name="tmplApproveB">אשמח שתעיינו ותאשרו. אם יש הערות, כתבו לי.</string>
     <string name="tmplReviewT">נא לשלוח משוב</string>
     <string name="tmplReviewB">נא לעיין ולשלוח לי משוב עד סוף השבוע.</string>
-    <string name="tmplReceivedT">התקבל, אענה מאוחר יותר</string>
     <string name="tmplReceivedB">ההודעה התקבלה, אענה מאוחר יותר.</string>
     <string name="exchangeHiddenTitle">תיבות דואר של Exchange מוסתרות: {n}</string>
     <string name="exchangeHiddenDesc">Exchange אינו נתמך בגרסה הזאת. תיבות הדואר והנתונים שלהן נשארים במכשיר הזה ויחזרו בגרסה עם Exchange. אפשר להוסיף את הדואר דרך IMAP.</string>

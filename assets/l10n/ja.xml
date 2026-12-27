@@ -522,8 +522,6 @@
     <string name="templateClarify">以下の点についてご確認をお願いします。</string>
     <string name="templateInProgress">対応を開始しました。結果は改めてご連絡します。</string>
     <string name="templateMeetingOk">出席します。よろしくお願いします。</string>
-    <string name="templateThankYou">ご連絡ありがとうございます。</string>
-    <string name="templateWillDo">対応いたします。</string>
     <string name="templates">テンプレート</string>
     <string name="textColor">文字の色</string>
     <string name="threading">会話表示</string>
@@ -904,14 +902,14 @@
     <string name="signature">署名</string>
     <string name="appendSignature">新規メールに署名を追加</string>
     <string name="phoneForField">電話（{phone} 用）</string>
-    <string name="signatureFieldsHelp">返信テンプレートでは、テンプレートを挿入するときに {name}、{email}、{phone}、{date}、{time} が自動で入力されます。電話番号は上の欄から取得されます。</string>
+    <string name="signatureFieldsHelp">{…} のフィールドは、テンプレートを挿入するときに入力されます（宛先、日時、あなたの情報）。あいさつと署名はメールに含まれているため、追加する必要はありません。電話番号は上の欄から取得されます。</string>
     <string name="sampleFullName">山田 太郎</string>
     <string name="replyTemplates">返信テンプレート</string>
     <string name="noTemplatesYet">テンプレートはまだありません。</string>
     <string name="newTemplate">新しいテンプレート</string>
     <string name="editTemplate">テンプレートを編集</string>
     <string name="titleField">タイトル</string>
-    <string name="templateBodyHint">本文（{name} などのフィールドを使えます）</string>
+    <string name="templateBodyHint">本文</string>
     <string name="sortByPriority">優先度順</string>
     <string name="sortByDue">期限順</string>
     <string name="sortByCreated">作成日順</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">署名なし</string>
     <string name="signatureForNew">新規メールの署名</string>
     <string name="signatureForReplies">返信と転送の署名</string>
-    <string name="quickPhrases">定型文</string>
     <string name="andNMore">ほか{n}件</string>
     <string name="moreN">ほか{n}件</string>
     <string name="toYou">あなた</string>
@@ -2087,10 +2084,6 @@
     <string name="quickReplies">クイック返信</string>
     <string name="quickRepliesHint">テキストが返信に入ります。内容を確認して送信してください。長押しで全員に返信</string>
     <string name="quickRepliesManage">返信テンプレート</string>
-    <string name="quickReply1">ありがとうございます。承知しました。</string>
-    <string name="quickReply2">対応しますので、結果をお知らせします。</string>
-    <string name="quickReply3">承認しました。</string>
-    <string name="quickReply4">確認して、本日中に返信します。</string>
     <string name="quickReply5">折り返しお電話をお願いします。</string>
     <string name="moveFolder">フォルダーを移動</string>
     <string name="newSubfolder">新しいサブフォルダー</string>
@@ -3604,7 +3597,6 @@
     <string name="tmplApproveB">ご確認のうえ、ご承認をお願いします。ご意見があればお知らせください。</string>
     <string name="tmplReviewT">フィードバックをお願いします</string>
     <string name="tmplReviewB">ご確認のうえ、今週末までにフィードバックをお願いします。</string>
-    <string name="tmplReceivedT">受領しました。後ほど返信します</string>
     <string name="tmplReceivedB">メールを受け取りました。後ほど返信します。</string>
     <string name="exchangeHiddenTitle">非表示の Exchange メールボックス：{n} 件</string>
     <string name="exchangeHiddenDesc">このバージョンでは Exchange に対応していません。メールボックスとそのデータはこのデバイスに残り、Exchange に対応するバージョンで戻ります。IMAP でメールを追加することもできます。</string>

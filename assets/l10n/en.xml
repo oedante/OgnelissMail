@@ -522,8 +522,6 @@
     <string name="templateClarify">Please clarify the following:</string>
     <string name="templateInProgress">Accepted. Will update on results.</string>
     <string name="templateMeetingOk">Will attend, thanks!</string>
-    <string name="templateThankYou">Thank you for the information.</string>
-    <string name="templateWillDo">Will be done.</string>
     <string name="templates">Templates</string>
     <string name="textColor">Text color</string>
     <string name="threading">Threading</string>
@@ -904,14 +902,14 @@
     <string name="signature">Signature</string>
     <string name="appendSignature">Append signature to new mail</string>
     <string name="phoneForField">Phone (for {phone})</string>
-    <string name="signatureFieldsHelp">In reply templates, {name}, {email}, {phone}, {date} and {time} are filled in when the template is inserted. The phone comes from the field above.</string>
+    <string name="signatureFieldsHelp">{…} fields are filled in when you insert a template: the recipient, date and time, your details. No need to add a greeting or signature — the message already has them. The phone comes from the field above.</string>
     <string name="sampleFullName">John Doe</string>
     <string name="replyTemplates">Reply templates</string>
     <string name="noTemplatesYet">No templates yet.</string>
     <string name="newTemplate">New template</string>
     <string name="editTemplate">Edit template</string>
     <string name="titleField">Title</string>
-    <string name="templateBodyHint">Body (fields {name} etc.)</string>
+    <string name="templateBodyHint">Body</string>
     <string name="sortByPriority">By priority</string>
     <string name="sortByDue">By due date</string>
     <string name="sortByCreated">By created</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">No signature</string>
     <string name="signatureForNew">Signature for new messages</string>
     <string name="signatureForReplies">Signature for replies and forwards</string>
-    <string name="quickPhrases">Quick phrases</string>
     <string name="andNMore">and {n} more</string>
     <string name="moreN">{n} more</string>
     <string name="toYou">you</string>
@@ -2101,10 +2098,6 @@
     <string name="quickReplies">Quick reply</string>
     <string name="quickRepliesHint">The text goes into the reply — check it and send. Long press — reply all</string>
     <string name="quickRepliesManage">My reply templates</string>
-    <string name="quickReply1">Thank you, noted.</string>
-    <string name="quickReply2">I’m on it and will let you know the result.</string>
-    <string name="quickReply3">Approved.</string>
-    <string name="quickReply4">I will look into it and reply today.</string>
     <string name="quickReply5">Please call me back.</string>
     <string name="moveFolder">Move folder</string>
     <string name="newSubfolder">New subfolder</string>
@@ -3629,7 +3622,6 @@
     <string name="tmplApproveB">Please review and approve. If you have any comments, let me know.</string>
     <string name="tmplReviewT">Please share your feedback</string>
     <string name="tmplReviewB">Please take a look and share your feedback by the end of the week.</string>
-    <string name="tmplReceivedT">Received, will reply later</string>
     <string name="tmplReceivedB">I\'ve received your message and will reply later.</string>
     <string name="exchangeHiddenTitle">Exchange mailboxes hidden: {n}</string>
     <string name="exchangeHiddenDesc">Exchange isn\'t supported in this version. The mailboxes and their data stay on this device and will return in a version with Exchange. You can add the mail via IMAP.</string>

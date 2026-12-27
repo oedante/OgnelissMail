@@ -522,8 +522,6 @@
     <string name="templateClarify">Kérem, tisztázza a következőket:</string>
     <string name="templateInProgress">Munkába vettem. Az eredményről értesítem.</string>
     <string name="templateMeetingOk">Részt veszek, köszönöm!</string>
-    <string name="templateThankYou">Köszönöm az információt.</string>
-    <string name="templateWillDo">Elintézem.</string>
     <string name="templates">Sablonok</string>
     <string name="textColor">Szövegszín</string>
     <string name="threading">Üzenetek csoportosítása</string>
@@ -904,14 +902,14 @@
     <string name="signature">Aláírás</string>
     <string name="appendSignature">Aláírás hozzáadása az új üzenetekhez</string>
     <string name="phoneForField">Telefon (ehhez: {phone})</string>
-    <string name="signatureFieldsHelp">A válaszsablonokban a {name}, {email}, {phone}, {date} és {time} a sablon beszúrásakor kitöltődik. A telefonszám a fenti mezőből származik.</string>
+    <string name="signatureFieldsHelp">A {…} mezők a sablon beszúrásakor töltődnek ki: címzett, dátum és idő, az Ön adatai. Megszólítást és aláírást nem kell hozzáadni – ezek már benne vannak a levélben. A telefonszám a fenti mezőből származik.</string>
     <string name="sampleFullName">Kovács János</string>
     <string name="replyTemplates">Válaszsablonok</string>
     <string name="noTemplatesYet">Még nincsenek sablonok.</string>
     <string name="newTemplate">Új sablon</string>
     <string name="editTemplate">Sablon szerkesztése</string>
     <string name="titleField">Cím</string>
-    <string name="templateBodyHint">Szöveg (használhat mezőket, pl. {name})</string>
+    <string name="templateBodyHint">Szöveg</string>
     <string name="sortByPriority">Fontosság szerint</string>
     <string name="sortByDue">Határidő szerint</string>
     <string name="sortByCreated">Létrehozás szerint</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Nincs aláírás</string>
     <string name="signatureForNew">Aláírás új üzenetekhez</string>
     <string name="signatureForReplies">Aláírás válaszokhoz és továbbításhoz</string>
-    <string name="quickPhrases">Gyorsszövegek</string>
     <string name="andNMore">és még {n}</string>
     <string name="moreN">még {n}</string>
     <string name="toYou">Ön</string>
@@ -2095,10 +2092,6 @@
     <string name="quickReplies">Gyors válasz</string>
     <string name="quickRepliesHint">A szöveg bekerül a válaszba – ellenőrizze, majd küldje el. Hosszú megnyomás – válasz mindenkinek</string>
     <string name="quickRepliesManage">Saját válaszsablonjaim</string>
-    <string name="quickReply1">Köszönöm, tudomásul vettem.</string>
-    <string name="quickReply2">Foglalkozom vele, és értesítem az eredményről.</string>
-    <string name="quickReply3">Jóváhagyva.</string>
-    <string name="quickReply4">Megnézem, és még ma válaszolok.</string>
     <string name="quickReply5">Kérem, hívjon vissza.</string>
     <string name="moveFolder">Mappa áthelyezése</string>
     <string name="newSubfolder">Új almappa</string>
@@ -3623,7 +3616,6 @@
     <string name="tmplApproveB">Kérem, nézze át és hagyja jóvá. Ha észrevétele van, jelezze.</string>
     <string name="tmplReviewT">Kérem, adjon visszajelzést</string>
     <string name="tmplReviewB">Kérem, nézze át, és a hét végéig adjon visszajelzést.</string>
-    <string name="tmplReceivedT">Megkaptam, később válaszolok</string>
     <string name="tmplReceivedB">Megkaptam az üzenetét, később válaszolok.</string>
     <string name="exchangeHiddenTitle">Rejtett Exchange-postafiókok: {n}</string>
     <string name="exchangeHiddenDesc">Az Exchange nem támogatott ebben a verzióban. A postafiókok és adataik ezen az eszközön maradnak, és az Exchange-et támogató verzióban újra megjelennek. A levelezést IMAP-on keresztül hozzáadhatja.</string>

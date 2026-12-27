@@ -45,6 +45,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/image_shrink.dart';
 import '../../../services/mail/own_addresses.dart';
 import '../../../services/mail/quick_reply_service.dart';
+import '../../../services/mail/template_text.dart';
 import '../../../widgets/common/dlp_warning_dialog.dart';
 import '../../../widgets/common/haptic_wrapper.dart';
 import '../../../widgets/ui/action_sheet.dart';
@@ -53,6 +54,7 @@ import '../../compose/providers/templates_provider.dart';
 import '../../compose/widgets/dlp_check.dart';
 import '../../compose/widgets/image_size_sheet.dart';
 import '../../compose/widgets/mail_tips_strip.dart';
+import '../../compose/widgets/template_sheet.dart';
 import '../../settings/providers/feature_flags_provider.dart';
 import '../providers/mail_providers.dart' show accountsProvider;
 import '../../../core/errors/error_text.dart';
@@ -365,32 +367,25 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   /// Шаблон ответа (с подстановкой полей) — в поле, на место курсора.
   Future<void> _template() async {
     final l10n = AppLocalizations.of(context);
-    final templates = [for (final t in ref.read(templatesProvider)) t.resolve(l10n.tr)];
-    if (templates.isEmpty) {
+    final all = ref.read(templatesProvider);
+    if (all.isEmpty) {
       setState(() => _error = l10n.tr('noTemplates'));
       return;
     }
-    final i = await showChoiceSheet<int>(
-      context,
-      title: l10n.tr('insertTemplate'),
-      entries: [
-        for (final (i, t) in templates.indexed)
-          AppMenuEntry(
-            value: i,
-            label: t.title,
-            icon: AppIcons.article,
-            subtitle: t.body.length > 80 ? '${t.body.substring(0, 80).trim()}…' : t.body,
-          ),
-      ],
-    );
-    if (i == null || !mounted) return;
+    final chosen = await showTemplateSheet(context, all, reply: true, manage: true);
+    if (chosen == null || !mounted) return;
     final account = ref.read(accountsProvider).where((a) => a.id == widget.email.accountId).firstOrNull;
-    final text = applyPlaceholders(templates[i].body,
-        name: account?.displayName, email: account?.email, phone: ref.read(signatureProvider).phone);
+    // Приветствие и подпись быстрый ответ добавляет сам (QuickReplyService).
+    final body = account == null
+        ? chosen.body
+        : await replyTemplateText(ref, chosen, account: account, to: widget.email.from, signed: true);
+    if (!mounted) return;
     final v = _text.value;
     final sel = v.selection;
     final start = sel.isValid ? sel.start : v.text.length;
     final end = sel.isValid ? sel.end : v.text.length;
+    final text = TemplateText.beside(body,
+        before: v.text.substring(0, start).split('\n').last, after: v.text.substring(end).split('\n').first);
     _text.value = TextEditingValue(
       text: v.text.replaceRange(start, end, text),
       selection: TextSelection.collapsed(offset: start + text.length),

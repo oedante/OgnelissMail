@@ -62,6 +62,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/greeting_helper.dart';
 import '../../../services/mail/greeting_mode.dart';
 import '../../../services/mail/mail_tags.dart';
+import '../../../services/mail/template_text.dart';
 import '../../../services/mail/greeting_history.dart';
 import '../../../l10n/strings_store.dart' show StringsStore;
 import '../../../core/utils/async_guard.dart';
@@ -86,6 +87,7 @@ import '../../mail/providers/mail_providers.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../providers/attachment_limit_provider.dart';
 import '../providers/templates_provider.dart';
+import '../widgets/template_sheet.dart';
 import 'package:flutter/foundation.dart';
 import '../providers/distribution_groups_provider.dart';
 import '../../../services/mail/signature_service.dart';
@@ -415,6 +417,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   // Тело как обычный текст и как HTML.
   String get _bodyPlain => _useHtmlEditor ? _htmlToPlain(_lastHtml) : _plainController.text.trimRight();
 
+  /// Подпись письма обычным текстом — для простого поля. Запоминается при
+  /// правке: когда экран закрывают, настройки уже не прочитать (28.12.2026:
+  /// закрытие начатого ответа обрывалось ошибкой до записи черновика).
+  String _signText = '';
+
   /// Только то, что человек написал сам: без приветствия и подписи. По нему
   /// работают подсказки Smart Compose и их обучение. Раньше бралось всё тело:
   /// «последней строкой» оказывалась строка подписи («E-mail: …»), обучение
@@ -435,8 +442,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           .trim();
     }
     var text = _plainController.text;
-    final sigPlain = _signatureFor(_fromAccount)?.plain.trim();
-    if (sigPlain != null && sigPlain.isNotEmpty) {
+    final sigPlain = _signText;
+    if (sigPlain.isNotEmpty) {
       final i = text.lastIndexOf(sigPlain);
       if (i >= 0) text = text.substring(0, i);
     }
@@ -561,20 +568,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     _plainController.text = cur.trim().isEmpty ? add : '${cur.trimRight()}\n\n\n$add';
   }
 
-  /// Вставляет [text] в позицию курсора (или заменяет выделение).
-  /// Если курсор не установлен — добавляет в начало тела (перед цитатой/подписью).
-  void _insertBodyPlainAtCursor(String text) {
-    if (_useHtmlEditor) { _editor.insertHtml(_escText(text)); return; }
-    final sel = _plainController.selection;
-    final base = _plainController.text;
-    if (sel.isValid && sel.start >= 0 && sel.end <= base.length) {
-      _plainController.text = base.replaceRange(sel.start, sel.end, text);
-      _plainController.selection = TextSelection.collapsed(offset: sel.start + text.length);
-    } else {
-      _plainController.text = base + text;
-    }
-  }
-
   /// Строки «Копия» и «Скрытая» показываются по кнопке или когда в них есть
   /// адресаты. Скрытая копия нужна редко — по умолчанию свёрнута.
   bool _showCc = false;
@@ -679,6 +672,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
 
   /// Своё приветствие, выбранное кнопкой «Приветствие» (id); null — нет.
   String? _greetPickCustom;
+
+  /// Приветствие из вставленного шаблона («Здравствуйте, {обращение}!»): дальше
+  /// оно меняется вслед за получателями, как и обычное (28.12.2026).
+  String? _greetTemplate;
 
   /// Ответ в переписке, где вы уже писали: приветствие короткое — «Имя
   /// Отчество,» / «Коллеги,» (просьба владельца 25.10.2026).
@@ -1058,6 +1055,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   }
 
   void _markDraftChanged() {
+    if (!_useHtmlEditor) _signText = _signatureFor(_fromAccount)?.plain.trim() ?? '';
     if (_sentOrDiscarded) return;
     // Снимок — когда нужен (таймер, «Сохранить», выход), а не на каждое
     // нажатие клавиши (план 08.11.2026 п. 3).
@@ -1194,7 +1192,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final pid = _parentId;
     final acc = _parentAccountId ?? _fromAccount?.id;
     if (pid == null || acc == null || _isPristine) return;
-    unawaited(_replyDrafts.put(ReplyDraft(
+    final draft = ReplyDraft(
       accountId: acc,
       emailId: pid,
       conversationId: _parentConversationId,
@@ -1202,7 +1200,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       text: ReplyDraft.snippet(_authoredPlain),
       forward: _parentForward,
       at: DateTime.now(),
-    )));
+    );
+    // Не прямо при закрытии экрана: лента под ним в этот миг строится и
+    // новую строку не заметила бы (28.12.2026).
+    unawaited(Future.microtask(() => _replyDrafts.put(draft)));
   }
 
   /// Ответ отправлен или черновик удалён — строка «Черновик: …» не нужна.
@@ -1914,6 +1915,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (_greetPick != null) return null;
     final cg = ref.read(customGreetingsProvider);
     if (_greetPickCustom != null) return cg.byId(_greetPickCustom)?.text;
+    if (_greetTemplate != null) return _greetTemplate;
     if (ref.read(greetingModeProvider.notifier).of(_fromAccount?.id) != GreetingMode.custom) return null;
     return cg.forAccount(_fromAccount?.id)?.text;
   }
@@ -1922,6 +1924,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   String? get _customGreetingIdNow {
     if (_greetPick != null) return null;
     if (_greetPickCustom != null) return _greetPickCustom;
+    if (_greetTemplate != null) return null;
     if (ref.read(greetingModeProvider.notifier).of(_fromAccount?.id) != GreetingMode.custom) return null;
     return ref.read(customGreetingsProvider).forAccount(_fromAccount?.id)?.id;
   }
@@ -1971,6 +1974,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
             // Своё приветствие — id (строка), стандартное — вариант.
             _greetPick = v is GreetingVariant ? v : null;
             _greetPickCustom = v is String ? v : null;
+            _greetTemplate = null;
           });
           _updateGreeting(force: true);
           _markDraftChanged();
@@ -1980,7 +1984,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
             AppMenuEntry<Object>(
               value: v,
               label: v == GreetingVariant.none ? l10n.tr('greetingOff') : text,
-              checked: customId == null && (v == now || (text.isNotEmpty && text == nowText)),
+              checked: customId == null && _greetTemplate == null && (v == now || (text.isNotEmpty && text == nowText)),
             ),
           // Свои приветствия (18.11.2026) — для нынешних адресатов.
           for (final g in ref.read(customGreetingsProvider).items)
@@ -2909,13 +2913,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                   icon: const Icon(AppIcons.article),
                   onPressed: _insertTemplate,
                   tooltip: l10n.tr('templates'),
-                ),
-                // Свой значок (облачко с молнией): рядом с «Шаблонами» два
-                // похожих листка путались.
-                IconButton(
-                  icon: const Icon(AppIcons.quickreply),
-                  onPressed: () => _showTemplates(l10n),
-                  tooltip: l10n.tr('quickPhrases'),
                 ),
                 IconButton(
                   icon: const Icon(AppIcons.draw),
@@ -6124,35 +6121,83 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// (в корзину), если письмо было открыто оттуда.
   Future<void> _deleteDraftCompletely() => _finishDraft(discard: true);
 
-  /// Вставить шаблон ответа (с подстановкой полей) в позицию курсора.
+  /// Шаблон — в текст письма, между приветствием и подписью (28.12.2026): в
+  /// ответе первыми ответы, в новом письме — просьбы. Приветствие и подпись
+  /// шаблона не повторяют те, что уже есть в письме.
   Future<void> _insertTemplate() async {
     final l10n = AppLocalizations.of(context);
-    final templates = [for (final t in ref.read(templatesProvider)) t.resolve(l10n.tr)];
-    if (templates.isEmpty) {
+    final all = ref.read(templatesProvider);
+    if (all.isEmpty) {
       quietNotice(l10n.tr('noTemplates'));
       return;
     }
-    // Карточкой (1.8.8), как меню «⋮».
-    final i = await showChoiceSheet<int>(
-      context,
-      title: l10n.tr('insertTemplate'),
-      entries: [
-        for (final (i, t) in templates.indexed)
-          AppMenuEntry(
-            value: i,
-            label: t.title,
-            icon: AppIcons.article,
-            subtitle: t.body.length > 80 ? '${t.body.substring(0, 80).trim()}…' : t.body,
-          ),
-      ],
+    final chosen = await showTemplateSheet(context, all, reply: _parentId != null && !_parentForward);
+    final account = _fromAccount;
+    if (chosen == null || account == null || !mounted) return;
+    if (!_useHtmlEditor) _plainCursorToText();
+    var place = _useHtmlEditor ? await _editor.dictatePlace(own: true) : await _plainDictation.place();
+    if (!mounted) return;
+    String one(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
+    // В простом поле приветствие и подпись могли стереть.
+    bool here(String s) => s.trim().isNotEmpty && (_useHtmlEditor || _plainController.text.contains(s));
+    final hello = here(place.greeting) ? one(place.greeting) : '';
+    final fit = TemplateText.fit(
+      chosen.body,
+      values: TemplateText.values(
+        account: account,
+        to: [
+          for (final r in _toRecipients)
+            EmailAddress(email: r.email, displayName: _fullNames[r.email.toLowerCase()] ?? r.displayName),
+        ],
+        lang: _greetingSet().lang,
+        card: ref.read(mailEngineServiceProvider).cachedSelfCard(account.id),
+        phone: ref.read(signatureProvider).phone,
+      ),
+      hasGreeting: hello.isNotEmpty,
+      hasSignature: here(place.signature),
     );
-    if (i == null) return;
-    final chosen = templates[i];
-    final text = applyPlaceholders(chosen.body,
-        name: _fromAccount?.displayName,
-        email: _fromAccount?.email,
-        phone: ref.read(signatureProvider).phone);
-    _insertBodyPlainAtCursor(text);
+    // Приветствие письма не правили и не выбирали сами — его заменяет
+    // приветствие шаблона с полями получателя.
+    if (fit.greeting.isNotEmpty && _greetPick == null && _greetPickCustom == null && hello == one(_autoGreeting ?? '')) {
+      _greetTemplate = fit.greeting;
+      final was = _plainController.selection;
+      final length = _plainController.text.length;
+      _updateGreeting(force: true);
+      if (!_useHtmlEditor && was.isValid) {
+        final at = was.end + _plainController.text.length - length;
+        _plainController.selection = TextSelection.collapsed(offset: at.clamp(0, _plainController.text.length));
+        place = await _plainDictation.place();
+        if (!mounted) return;
+      }
+    }
+    final text = TemplateText.beside(fit.body, before: place.before, after: place.after);
+    _useHtmlEditor ? await _editor.dictate(text, '') : await _plainDictation.insert(text, '');
+    if (!mounted) return;
+    unawaited(HapticFeedback.selectionClick());
+    _markDraftChanged();
+  }
+
+  /// Простое поле: курсор — из приветствия и подписи в свой текст.
+  void _plainCursorToText() {
+    final text = _plainController.text;
+    final s = _plainController.selection;
+    final hello = _autoGreeting ?? '';
+    final bye = _signatureFor(_fromAccount)?.plain ?? '';
+    final from = hello.isNotEmpty && text.startsWith(hello) ? hello.length + 1 : 0;
+    final sign = bye.trim().isEmpty ? -1 : text.lastIndexOf(bye);
+    final to = sign < 0 ? text.length : sign - 1;
+    if (from > to || s.isValid && s.start >= from && s.end <= to) return;
+    final own = text.substring(from, to).trimRight();
+    var at = from + own.length;
+    if (own.trim().isEmpty) {
+      at = from + 1 < to ? from + 1 : to;
+    } else if (text.startsWith('\n', at) && at < to) {
+      at++;
+    } else {
+      _plainController.text = text.replaceRange(at, at, '\n');
+      at++;
+    }
+    _plainController.selection = TextSelection.collapsed(offset: at);
   }
 
   Future<void> _pickAttachments() async {
@@ -6236,26 +6281,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
     // Файлы — в черновик (1.7.2+111).
     if (picked.isNotEmpty) _markDraftChanged();
-  }
-
-  void _showTemplates(AppLocalizations l10n) {
-    // Карточкой (1.8.8), как меню «⋮».
-    final texts = [
-      for (final k in const [
-        'templateAccepted', 'templateApproved', 'templateInProgress', 'templateClarify',
-        'templateThankYou', 'templateWillDo', 'templateMeetingOk', 'templateCannotAttend',
-      ])
-        l10n.tr(k),
-    ];
-    unawaited(showChoiceSheet<String>(
-      context,
-      title: l10n.tr('templates'),
-      entries: [for (final t in texts) AppMenuEntry(value: t, label: t, icon: AppIcons.quickreply)],
-    ).then((text) {
-      if (text == null || !mounted) return;
-      _insertBodyPlainAtCursor(text);
-      HapticFeedback.selectionClick();
-    }));
   }
 
 }

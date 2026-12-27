@@ -522,8 +522,6 @@
     <string name="templateClarify">Kan du avklare følgende:</string>
     <string name="templateInProgress">Mottatt. Jeg gir beskjed om resultatet.</string>
     <string name="templateMeetingOk">Jeg deltar, takk!</string>
-    <string name="templateThankYou">Takk for informasjonen.</string>
-    <string name="templateWillDo">Det skal bli gjort.</string>
     <string name="templates">Maler</string>
     <string name="textColor">Tekstfarge</string>
     <string name="threading">Samtalevisning</string>
@@ -904,14 +902,14 @@
     <string name="signature">Signatur</string>
     <string name="appendSignature">Legg til signatur i nye meldinger</string>
     <string name="phoneForField">Telefon (for {phone})</string>
-    <string name="signatureFieldsHelp">I svarmaler fylles {name}, {email}, {phone}, {date} og {time} ut når malen settes inn. Telefonnummeret hentes fra feltet ovenfor.</string>
+    <string name="signatureFieldsHelp">Feltene {…} fylles ut når malen settes inn: mottaker, dato og klokkeslett, dine opplysninger. Du trenger ikke legge til hilsen eller signatur – de står allerede i meldingen. Telefonnummeret hentes fra feltet ovenfor.</string>
     <string name="sampleFullName">Ola Nordmann</string>
     <string name="replyTemplates">Svarmaler</string>
     <string name="noTemplatesYet">Ingen maler ennå.</string>
     <string name="newTemplate">Ny mal</string>
     <string name="editTemplate">Rediger mal</string>
     <string name="titleField">Tittel</string>
-    <string name="templateBodyHint">Tekst (felt som {name} osv.)</string>
+    <string name="templateBodyHint">Tekst</string>
     <string name="sortByPriority">Etter prioritet</string>
     <string name="sortByDue">Etter frist</string>
     <string name="sortByCreated">Etter opprettelse</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Ingen signatur</string>
     <string name="signatureForNew">Signatur for nye meldinger</string>
     <string name="signatureForReplies">Signatur for svar og videresending</string>
-    <string name="quickPhrases">Hurtigfraser</string>
     <string name="andNMore">og {n} til</string>
     <string name="moreN">{n} til</string>
     <string name="toYou">deg</string>
@@ -2101,10 +2098,6 @@
     <string name="quickReplies">Hurtigsvar</string>
     <string name="quickRepliesHint">Teksten settes inn i svaret – sjekk den og send. Trykk og hold – svar til alle</string>
     <string name="quickRepliesManage">Mine svarmaler</string>
-    <string name="quickReply1">Takk, notert.</string>
-    <string name="quickReply2">Jeg tar det videre og gir beskjed om resultatet.</string>
-    <string name="quickReply3">Godkjent.</string>
-    <string name="quickReply4">Jeg ser på det og svarer i dag.</string>
     <string name="quickReply5">Ring meg tilbake.</string>
     <string name="moveFolder">Flytt mappe</string>
     <string name="newSubfolder">Ny undermappe</string>
@@ -3629,7 +3622,6 @@
     <string name="tmplApproveB">Vennligst se gjennom og godkjenn. Gi beskjed hvis du har kommentarer.</string>
     <string name="tmplReviewT">Vennligst gi tilbakemelding</string>
     <string name="tmplReviewB">Vennligst se på dette og gi tilbakemelding innen utgangen av uken.</string>
-    <string name="tmplReceivedT">Mottatt, svarer senere</string>
     <string name="tmplReceivedB">Jeg har mottatt meldingen din og svarer senere.</string>
     <string name="exchangeHiddenTitle">Exchange-postbokser skjult: {n}</string>
     <string name="exchangeHiddenDesc">Exchange støttes ikke i denne versjonen. Postboksene og dataene deres blir på denne enheten og kommer tilbake i en versjon med Exchange. Du kan legge til e-posten via IMAP.</string>

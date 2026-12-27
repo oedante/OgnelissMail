@@ -522,8 +522,6 @@
     <string name="templateClarify">Pyydän tarkentamaan seuraavat asiat:</string>
     <string name="templateInProgress">Otettu työn alle. Ilmoitan tuloksista.</string>
     <string name="templateMeetingOk">Osallistun, kiitos!</string>
-    <string name="templateThankYou">Kiitos tiedosta.</string>
-    <string name="templateWillDo">Asia hoidetaan.</string>
     <string name="templates">Mallipohjat</string>
     <string name="textColor">Tekstin väri</string>
     <string name="threading">Viestien ryhmittely</string>
@@ -904,14 +902,14 @@
     <string name="signature">Allekirjoitus</string>
     <string name="appendSignature">Lisää allekirjoitus uusiin viesteihin</string>
     <string name="phoneForField">Puhelin (kenttään {phone})</string>
-    <string name="signatureFieldsHelp">Vastauspohjissa {name}, {email}, {phone}, {date} ja {time} täytetään, kun pohja lisätään. Puhelinnumero haetaan yllä olevasta kentästä.</string>
+    <string name="signatureFieldsHelp">Kentät {…} täytetään, kun pohja lisätään: vastaanottaja, päivämäärä ja kellonaika, omat tietosi. Tervehdystä ja allekirjoitusta ei tarvitse lisätä – ne ovat jo viestissä. Puhelinnumero haetaan yllä olevasta kentästä.</string>
     <string name="sampleFullName">Matti Meikäläinen</string>
     <string name="replyTemplates">Vastauspohjat</string>
     <string name="noTemplatesYet">Ei vielä pohjia.</string>
     <string name="newTemplate">Uusi pohja</string>
     <string name="editTemplate">Muokkaa pohjaa</string>
     <string name="titleField">Otsikko</string>
-    <string name="templateBodyHint">Teksti (kenttiä, kuten {name}, jne.)</string>
+    <string name="templateBodyHint">Teksti</string>
     <string name="sortByPriority">Tärkeyden mukaan</string>
     <string name="sortByDue">Määräpäivän mukaan</string>
     <string name="sortByCreated">Luontiajan mukaan</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Ei allekirjoitusta</string>
     <string name="signatureForNew">Allekirjoitus uusille viesteille</string>
     <string name="signatureForReplies">Allekirjoitus vastauksille ja välitetyille viesteille</string>
-    <string name="quickPhrases">Pikafraasit</string>
     <string name="andNMore">ja {n} muuta</string>
     <string name="moreN">{n} lisää</string>
     <string name="toYou">sinä</string>
@@ -2101,10 +2098,6 @@
     <string name="quickReplies">Pikavastaus</string>
     <string name="quickRepliesHint">Teksti siirtyy vastaukseen – tarkista ja lähetä. Pitkä painallus – vastaa kaikille</string>
     <string name="quickRepliesManage">Omat vastausmallipohjat</string>
-    <string name="quickReply1">Kiitos, huomioitu.</string>
-    <string name="quickReply2">Hoidan asian ja kerron tuloksesta.</string>
-    <string name="quickReply3">Hyväksytty.</string>
-    <string name="quickReply4">Perehdyn asiaan ja vastaan tänään.</string>
     <string name="quickReply5">Soita minulle takaisin.</string>
     <string name="moveFolder">Siirrä kansio</string>
     <string name="newSubfolder">Uusi alikansio</string>
@@ -3629,7 +3622,6 @@
     <string name="tmplApproveB">Tarkista ja hyväksy. Jos sinulla on huomautuksia, kerro niistä.</string>
     <string name="tmplReviewT">Pyydän palautetta</string>
     <string name="tmplReviewB">Tutustu tähän ja anna palautetta viikon loppuun mennessä.</string>
-    <string name="tmplReceivedT">Vastaanotettu, vastaan myöhemmin</string>
     <string name="tmplReceivedB">Olen saanut viestisi ja vastaan myöhemmin.</string>
     <string name="exchangeHiddenTitle">Exchange-postilaatikoita piilotettu: {n}</string>
     <string name="exchangeHiddenDesc">Exchangea ei tueta tässä versiossa. Postilaatikot ja niiden tiedot pysyvät tällä laitteella ja palaavat Exchange-tuen sisältävässä versiossa. Voit lisätä postin IMAP-yhteydellä.</string>

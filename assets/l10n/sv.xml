@@ -522,8 +522,6 @@
     <string name="templateClarify">Förtydliga gärna följande:</string>
     <string name="templateInProgress">Mottaget. Jag återkommer med resultatet.</string>
     <string name="templateMeetingOk">Jag deltar, tack!</string>
-    <string name="templateThankYou">Tack för informationen.</string>
-    <string name="templateWillDo">Det blir gjort.</string>
     <string name="templates">Mallar</string>
     <string name="textColor">Textfärg</string>
     <string name="threading">Konversationsvy</string>
@@ -904,14 +902,14 @@
     <string name="signature">Signatur</string>
     <string name="appendSignature">Lägg till signatur i nya meddelanden</string>
     <string name="phoneForField">Telefon (för {phone})</string>
-    <string name="signatureFieldsHelp">I svarsmallar fylls {name}, {email}, {phone}, {date} och {time} i när mallen infogas. Telefonnumret hämtas från fältet ovan.</string>
+    <string name="signatureFieldsHelp">Fälten {…} fylls i när mallen infogas: mottagare, datum och tid, dina uppgifter. Hälsning och signatur behöver du inte lägga till – de finns redan i meddelandet. Telefonnumret hämtas från fältet ovan.</string>
     <string name="sampleFullName">Anna Svensson</string>
     <string name="replyTemplates">Svarsmallar</string>
     <string name="noTemplatesYet">Inga mallar än.</string>
     <string name="newTemplate">Ny mall</string>
     <string name="editTemplate">Redigera mall</string>
     <string name="titleField">Titel</string>
-    <string name="templateBodyHint">Text (fält som {name} osv.)</string>
+    <string name="templateBodyHint">Text</string>
     <string name="sortByPriority">Efter prioritet</string>
     <string name="sortByDue">Efter förfallodatum</string>
     <string name="sortByCreated">Efter skapande</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Ingen signatur</string>
     <string name="signatureForNew">Signatur för nya meddelanden</string>
     <string name="signatureForReplies">Signatur för svar och vidarebefordran</string>
-    <string name="quickPhrases">Snabbfraser</string>
     <string name="andNMore">och {n} till</string>
     <string name="moreN">{n} till</string>
     <string name="toYou">dig</string>
@@ -2101,10 +2098,6 @@
     <string name="quickReplies">Snabbsvar</string>
     <string name="quickRepliesHint">Texten läggs in i svaret – kontrollera och skicka. Långtryck – svara alla</string>
     <string name="quickRepliesManage">Mina svarsmallar</string>
-    <string name="quickReply1">Tack, noterat.</string>
-    <string name="quickReply2">Jag tar hand om det och återkommer med resultatet.</string>
-    <string name="quickReply3">Godkänt.</string>
-    <string name="quickReply4">Jag tittar på det och svarar idag.</string>
     <string name="quickReply5">Ring mig gärna tillbaka.</string>
     <string name="moveFolder">Flytta mapp</string>
     <string name="newSubfolder">Ny undermapp</string>
@@ -3629,7 +3622,6 @@
     <string name="tmplApproveB">Granska och godkänn. Hör av dig om du har synpunkter.</string>
     <string name="tmplReviewT">Vänligen ge återkoppling</string>
     <string name="tmplReviewB">Ta en titt på detta och återkom med synpunkter före veckans slut.</string>
-    <string name="tmplReceivedT">Mottaget, svarar senare</string>
     <string name="tmplReceivedB">Jag har tagit emot ditt meddelande och svarar senare.</string>
     <string name="exchangeHiddenTitle">Exchange-postlådor dolda: {n}</string>
     <string name="exchangeHiddenDesc">Exchange stöds inte i den här versionen. Postlådorna och deras data finns kvar på den här enheten och kommer tillbaka i en version med Exchange. Du kan lägga till e-posten via IMAP.</string>

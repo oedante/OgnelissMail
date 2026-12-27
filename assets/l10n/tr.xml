@@ -522,8 +522,6 @@
     <string name="templateClarify">Lütfen aşağıdaki hususları netleştirin:</string>
     <string name="templateInProgress">Alındı. Sonuçlar hakkında bilgi vereceğim.</string>
     <string name="templateMeetingOk">Katılacağım, teşekkürler!</string>
-    <string name="templateThankYou">Bilgi için teşekkürler.</string>
-    <string name="templateWillDo">Yapılacak.</string>
     <string name="templates">Şablonlar</string>
     <string name="textColor">Metin rengi</string>
     <string name="threading">İletileri gruplama</string>
@@ -904,14 +902,14 @@
     <string name="signature">İmza</string>
     <string name="appendSignature">Yeni iletilere imza ekle</string>
     <string name="phoneForField">Telefon ({phone} için)</string>
-    <string name="signatureFieldsHelp">Yanıt şablonlarında {name}, {email}, {phone}, {date} ve {time} alanları şablon eklenirken doldurulur. Telefon, yukarıdaki alandan alınır.</string>
+    <string name="signatureFieldsHelp">{…} alanları şablon eklenirken doldurulur: alıcı, tarih ve saat, bilgileriniz. Selamlama ve imza eklemeniz gerekmez; iletide zaten var. Telefon, yukarıdaki alandan alınır.</string>
     <string name="sampleFullName">Ahmet Yılmaz</string>
     <string name="replyTemplates">Yanıt şablonları</string>
     <string name="noTemplatesYet">Henüz şablon yok.</string>
     <string name="newTemplate">Yeni şablon</string>
     <string name="editTemplate">Şablonu düzenle</string>
     <string name="titleField">Başlık</string>
-    <string name="templateBodyHint">Metin ({name} gibi alanlar kullanılabilir)</string>
+    <string name="templateBodyHint">Metin</string>
     <string name="sortByPriority">Önceliğe göre</string>
     <string name="sortByDue">Son tarihe göre</string>
     <string name="sortByCreated">Oluşturma tarihine göre</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">İmza yok</string>
     <string name="signatureForNew">Yeni iletiler için imza</string>
     <string name="signatureForReplies">Yanıtlar ve iletilen iletiler için imza</string>
-    <string name="quickPhrases">Hızlı ifadeler</string>
     <string name="andNMore">ve {n} tane daha</string>
     <string name="moreN">{n} tane daha</string>
     <string name="toYou">size</string>
@@ -2095,10 +2092,6 @@
     <string name="quickReplies">Hızlı yanıt</string>
     <string name="quickRepliesHint">Metin yanıta eklenir — kontrol edip gönderin. Uzun basma — tümünü yanıtla</string>
     <string name="quickRepliesManage">Yanıt şablonlarım</string>
-    <string name="quickReply1">Teşekkürler, not aldım.</string>
-    <string name="quickReply2">İlgileniyorum, sonucu size bildireceğim.</string>
-    <string name="quickReply3">Onaylandı.</string>
-    <string name="quickReply4">İnceleyip bugün yanıtlayacağım.</string>
     <string name="quickReply5">Lütfen beni geri arayın.</string>
     <string name="moveFolder">Klasörü taşı</string>
     <string name="newSubfolder">Yeni alt klasör</string>
@@ -3623,7 +3616,6 @@
     <string name="tmplApproveB">Lütfen inceleyip onaylayın. Görüşünüz varsa bana bildirin.</string>
     <string name="tmplReviewT">Lütfen geri bildirim verin</string>
     <string name="tmplReviewB">Lütfen göz atın ve geri bildiriminizi hafta sonuna kadar paylaşın.</string>
-    <string name="tmplReceivedT">Alındı, daha sonra yanıtlayacağım</string>
     <string name="tmplReceivedB">İletinizi aldım, daha sonra yanıtlayacağım.</string>
     <string name="exchangeHiddenTitle">Gizlenen Exchange posta kutuları: {n}</string>
     <string name="exchangeHiddenDesc">Exchange bu sürümde desteklenmiyor. Posta kutuları ve verileri bu cihazda kalır ve Exchange destekli bir sürümde geri gelir. Postayı IMAP ile ekleyebilirsiniz.</string>

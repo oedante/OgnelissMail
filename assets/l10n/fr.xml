@@ -520,10 +520,8 @@
     <string name="templateApproved">Approuvé.</string>
     <string name="templateCannotAttend">Malheureusement, je ne pourrai pas être présent.</string>
     <string name="templateClarify">Merci de préciser les points suivants :</string>
-    <string name="templateInProgress">Pris en charge. Je vous tiendrai informé des résultats.</string>
+    <string name="templateInProgress">Pris en charge. Je vous tiendrai au courant des résultats.</string>
     <string name="templateMeetingOk">Je serai là, merci !</string>
-    <string name="templateThankYou">Merci pour l’information.</string>
-    <string name="templateWillDo">Ce sera fait.</string>
     <string name="templates">Modèles</string>
     <string name="textColor">Couleur du texte</string>
     <string name="threading">Regroupement en conversations</string>
@@ -904,14 +902,14 @@
     <string name="signature">Signature</string>
     <string name="appendSignature">Ajouter la signature aux nouveaux messages</string>
     <string name="phoneForField">Téléphone (pour {phone})</string>
-    <string name="signatureFieldsHelp">Dans les modèles de réponse, {name}, {email}, {phone}, {date} et {time} sont remplis à l’insertion. Le téléphone vient du champ ci-dessus.</string>
+    <string name="signatureFieldsHelp">Les champs {…} sont remplis à l’insertion : destinataire, date et heure, vos coordonnées. Inutile d’ajouter une salutation ou une signature : le message les contient déjà. Le téléphone vient du champ ci-dessus.</string>
     <string name="sampleFullName">Jean Dupont</string>
     <string name="replyTemplates">Modèles de réponse</string>
     <string name="noTemplatesYet">Aucun modèle pour l’instant.</string>
     <string name="newTemplate">Nouveau modèle</string>
     <string name="editTemplate">Modifier le modèle</string>
     <string name="titleField">Titre</string>
-    <string name="templateBodyHint">Texte (champs {name}, etc.)</string>
+    <string name="templateBodyHint">Texte</string>
     <string name="sortByPriority">Par priorité</string>
     <string name="sortByDue">Par échéance</string>
     <string name="sortByCreated">Par date de création</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Aucune signature</string>
     <string name="signatureForNew">Signature des nouveaux messages</string>
     <string name="signatureForReplies">Signature des réponses et transferts</string>
-    <string name="quickPhrases">Phrases rapides</string>
     <string name="andNMore">et {n} de plus</string>
     <string name="moreN">{n} de plus</string>
     <string name="toYou">vous</string>
@@ -2107,10 +2104,6 @@
     <string name="quickReplies">Réponse rapide</string>
     <string name="quickRepliesHint">Le texte est inséré dans la réponse — vérifiez et envoyez. Appui long — répondre à tous</string>
     <string name="quickRepliesManage">Mes modèles de réponse</string>
-    <string name="quickReply1">Merci, c’est noté.</string>
-    <string name="quickReply2">Je m’en occupe et vous tiens informé du résultat.</string>
-    <string name="quickReply3">Validé.</string>
-    <string name="quickReply4">Je regarde et vous réponds aujourd’hui.</string>
     <string name="quickReply5">Merci de me rappeler.</string>
     <string name="moveFolder">Déplacer le dossier</string>
     <string name="newSubfolder">Nouveau sous-dossier</string>
@@ -3635,7 +3628,6 @@
     <string name="tmplApproveB">Merci d\'examiner et de valider. Si vous avez des remarques, faites-le-moi savoir.</string>
     <string name="tmplReviewT">Merci de me faire un retour</string>
     <string name="tmplReviewB">Merci d\'y jeter un œil et de me faire un retour d\'ici la fin de la semaine.</string>
-    <string name="tmplReceivedT">Bien reçu, je réponds plus tard</string>
     <string name="tmplReceivedB">J\'ai bien reçu votre message et je vous réponds plus tard.</string>
     <string name="exchangeHiddenTitle">Boîtes Exchange masquées : {n}</string>
     <string name="exchangeHiddenDesc">Exchange n\'est pas pris en charge dans cette version. Les boîtes et leurs données restent sur l\'appareil et reviendront dans une version avec Exchange. Vous pouvez ajouter la messagerie en IMAP.</string>

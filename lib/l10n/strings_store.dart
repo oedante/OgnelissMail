@@ -51,6 +51,9 @@ abstract final class StringsStore {
 
   static bool isLoaded(String code) => _langs.containsKey(code);
 
+  /// Языки, строки которых уже в памяти.
+  static Iterable<String> get loaded => _langs.keys;
+
   /// Загрузить язык из assets/l10n/<код>.xml (повторно — сразу).
   static Future<void> ensure(String code) {
     if (_langs.containsKey(code)) return Future.value();

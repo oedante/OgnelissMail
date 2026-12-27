@@ -522,8 +522,6 @@
     <string name="templateClarify">Kun je het volgende verduidelijken?</string>
     <string name="templateInProgress">Opgepakt. Ik laat je de resultaten weten.</string>
     <string name="templateMeetingOk">Ik ben erbij, bedankt!</string>
-    <string name="templateThankYou">Bedankt voor de informatie.</string>
-    <string name="templateWillDo">Komt voor elkaar.</string>
     <string name="templates">Sjablonen</string>
     <string name="textColor">Tekstkleur</string>
     <string name="threading">Gespreksweergave</string>
@@ -904,14 +902,14 @@
     <string name="signature">Handtekening</string>
     <string name="appendSignature">Handtekening toevoegen aan nieuwe berichten</string>
     <string name="phoneForField">Telefoon (voor {phone})</string>
-    <string name="signatureFieldsHelp">In antwoordsjablonen worden {name}, {email}, {phone}, {date} en {time} ingevuld wanneer je het sjabloon invoegt. Het telefoonnummer komt uit het veld hierboven.</string>
+    <string name="signatureFieldsHelp">De velden {…} worden ingevuld wanneer je het sjabloon invoegt: ontvanger, datum en tijd, jouw gegevens. Een aanhef of handtekening toevoegen hoeft niet: die staan al in het bericht. Het telefoonnummer komt uit het veld hierboven.</string>
     <string name="sampleFullName">Jan Jansen</string>
     <string name="replyTemplates">Antwoordsjablonen</string>
     <string name="noTemplatesYet">Nog geen sjablonen.</string>
     <string name="newTemplate">Nieuw sjabloon</string>
     <string name="editTemplate">Sjabloon bewerken</string>
     <string name="titleField">Titel</string>
-    <string name="templateBodyHint">Tekst (velden zoals {name} zijn mogelijk)</string>
+    <string name="templateBodyHint">Tekst</string>
     <string name="sortByPriority">Op prioriteit</string>
     <string name="sortByDue">Op deadline</string>
     <string name="sortByCreated">Op aanmaakdatum</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Geen handtekening</string>
     <string name="signatureForNew">Handtekening voor nieuwe berichten</string>
     <string name="signatureForReplies">Handtekening voor antwoorden en doorgestuurde berichten</string>
-    <string name="quickPhrases">Snelle zinnen</string>
     <string name="andNMore">en nog {n}</string>
     <string name="moreN">nog {n}</string>
     <string name="toYou">jou</string>
@@ -2101,10 +2098,6 @@
     <string name="quickReplies">Snel antwoord</string>
     <string name="quickRepliesHint">De tekst komt in het antwoord — controleer en verzend. Lang drukken — allen beantwoorden</string>
     <string name="quickRepliesManage">Mijn antwoordsjablonen</string>
-    <string name="quickReply1">Bedankt, genoteerd.</string>
-    <string name="quickReply2">Ik ga ermee aan de slag en laat je het resultaat weten.</string>
-    <string name="quickReply3">Goedgekeurd.</string>
-    <string name="quickReply4">Ik kijk ernaar en antwoord vandaag.</string>
     <string name="quickReply5">Bel me alsjeblieft terug.</string>
     <string name="moveFolder">Map verplaatsen</string>
     <string name="newSubfolder">Nieuwe submap</string>
@@ -3629,7 +3622,6 @@
     <string name="tmplApproveB">Wil je dit bekijken en goedkeuren? Laat het me weten als je opmerkingen hebt.</string>
     <string name="tmplReviewT">Graag je feedback</string>
     <string name="tmplReviewB">Wil je ernaar kijken en je feedback voor het einde van de week delen?</string>
-    <string name="tmplReceivedT">Ontvangen, ik antwoord later</string>
     <string name="tmplReceivedB">Ik heb je bericht ontvangen en antwoord later.</string>
     <string name="exchangeHiddenTitle">Exchange-mailboxen verborgen: {n}</string>
     <string name="exchangeHiddenDesc">Exchange wordt in deze versie niet ondersteund. De mailboxen en hun gegevens blijven op dit apparaat en komen terug in een versie met Exchange. Je kunt de e-mail toevoegen via IMAP.</string>

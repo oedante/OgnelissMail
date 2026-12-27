@@ -8,7 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../services/mail/mail_tags.dart';
 import '../../compose/providers/templates_provider.dart';
+import '../widgets/mail_tag_chips.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
@@ -73,13 +75,16 @@ class _TemplatesSettingsScreenState extends ConsumerState<TemplatesSettingsScree
             for (var i = 0; i < templates.length; i++)
               ListTile(
                 contentPadding: const EdgeInsets.only(left: Space.l, right: Space.xs),
-                title: Text(templates[i].title),
-                subtitle: Text(templates[i].body, maxLines: 2, overflow: TextOverflow.ellipsis),
+                title: Text(templates[i].label, maxLines: 2, overflow: TextOverflow.ellipsis),
+                // Ответы — одной фразой, без названия.
+                subtitle: templates[i].title.trim().isEmpty
+                    ? null
+                    : Text(templates[i].body, maxLines: 2, overflow: TextOverflow.ellipsis),
                 onTap: () => _editTemplate(context, ru, i),
                 trailing: IconButton(
                   tooltip: l10n.tr('delete'),
                   icon: const Icon(AppIcons.delete, size: Sizes.iconRow),
-                  onPressed: () => _deleteTemplate(context, templates[i].title, i),
+                  onPressed: () => _deleteTemplate(context, templates[i].label, i),
                 ),
               ),
             SettingsItem(
@@ -167,6 +172,10 @@ class _TemplatesSettingsScreenState extends ConsumerState<TemplatesSettingsScree
                 ),
               ),
               const SizedBox(height: Space.m),
+              // Получатель, дата, ваши данные — кнопками, как у приветствия
+              // и подписи (28.12.2026).
+              MailTagChips(tags: MailTags.all, onInsert: (t) => insertAtCursor(bodyCtrl, t)),
+              const SizedBox(height: Space.m),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -183,6 +192,8 @@ class _TemplatesSettingsScreenState extends ConsumerState<TemplatesSettingsScree
       ),
     );
     if (saved != true) return;
+    // Ничего не меняли — готовый остаётся готовым (на языке приложения).
+    if (existing != null && titleCtrl.text == existing.title && bodyCtrl.text == existing.body) return;
     final t = ReplyTemplate(title: titleCtrl.text.trim(), body: bodyCtrl.text.trim());
     if (t.title.isEmpty && t.body.isEmpty) return;
     final n = ref.read(templatesProvider.notifier);

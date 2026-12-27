@@ -20,12 +20,11 @@
 
 ## Шаг 1. Сайт и политика
 
-Архив `ogneliss-site-mail-dialer-2026-12-27.zip`: новые страницы Mail и Dialer
-со снимками, страница про Exchange и политика Mail 1.13 с разделом 6.6
-«Диктовка письма» — на четырёх языках. Заодно обновлены «Вопросы и ответы»
-Dialer: до версии 2.12.2 (на сайте были от 2.7.1). Страниц NumTouch, Share и остальных в
-архиве нет, они останутся как есть. Правила Nginx Proxy Manager менять не
-нужно.
+Архив `ogneliss-site-2026-12-27.zip` — весь сайт в одном стиле, на четырёх
+языках: главная, Mail и Dialer со снимками, страница про Exchange, «Серверы и
+данные», все документы, NumTouch и Share. Внутри политика Mail 1.13 с разделом
+6.6 «Диктовка письма». Прежний архив `ogneliss-site-mail-dialer-2026-12-27.zip`
+не нужен.
 
 1. Скопировать архив на сервер в `/root/`.
 2. На сервере найти каталог сайта и сделать копию:
@@ -41,18 +40,51 @@ Dialer: до версии 2.12.2 (на сайте были от 2.7.1). Стра
 3. Распаковать поверх (ничего не удаляется):
 
    ```bash
-   sudo unzip -o /root/ogneliss-site-mail-dialer-2026-12-27.zip -d "$STATIC"
+   sudo unzip -o /root/ogneliss-site-2026-12-27.zip -d "$STATIC"
    ```
 4. Проверить в окне инкогнито (прежние страницы могут держаться в кэше до
    часа):
+   - https://ogneliss.ru/ru/ — главная со снимками Mail и Dialer;
    - https://ogneliss.ru/mail/ru/ — со снимками;
    - https://ogneliss.ru/dialer/ru/ — со снимками;
-   - https://ogneliss.ru/dialer/ru/faq — версия 2.12.2;
+   - https://ogneliss.ru/dialer/ru/faq — версия 2.12.1;
    - https://ogneliss.ru/mail/ru/exchange/ — новая страница;
    - https://ogneliss.ru/mail/ru/privacy — версия 1.13, раздел 6.6.
-5. Для поиска: Яндекс Вебмастер → «Индексирование → Переобход страниц» и
-   Google Search Console → «Проверка URL» — указать эти же адреса и
-   https://ogneliss.ru/mail/exchange/ .
+5. Неизвестные адреса. Сейчас сайт отправляет их на главную; Google и Яндекс
+   просят отвечать «404», иначе старые адреса остаются в поиске. Nginx Proxy
+   Manager → хост `ogneliss.ru` → Edit → Advanced. Скопировать всё поле себе,
+   затем в самом конце вместо
+
+   ```nginx
+   location / {
+       return 302 /;
+   }
+   ```
+
+   вставить
+
+   ```nginx
+   location = /404.html {
+       internal;
+       proxy_pass http://$docs/404.html;
+       proxy_set_header Host $host;
+   }
+   location / {
+       error_page 404 /404.html;
+       return 404;
+   }
+   ```
+
+   Проверить: https://ogneliss.ru/net-takoy — «Страница не найдена», вход в
+   почту в приложении работает. Не сохраняется или что-то не открывается —
+   вернуть скопированное.
+6. Для поиска: Яндекс Вебмастер → «Индексирование → Файлы Sitemap» и Google
+   Search Console → «Файлы Sitemap» — отправить `https://ogneliss.ru/sitemap.xml`
+   ещё раз. Затем «Переобход страниц» (Яндекс) и «Проверка URL» (Google) для
+   адресов из пункта 4.
+
+Когда Dialer 2.12.2 выйдет в магазинах, так же распаковать
+`ogneliss-dialer-faq-2.12.2.zip` — в нём только «Вопросы и ответы» новой версии.
 
 Вернуть как было:
 

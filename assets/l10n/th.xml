@@ -4648,4 +4648,7 @@
     <string name="calls">การโทร</string>
     <string name="uiFontAdd">เพิ่มแบบอักษร</string>
     <string name="authEx403It">เซิร์ฟเวอร์ปฏิเสธการเชื่อมต่อ (403) ติดต่อฝ่ายไอที: อาจมีการบล็อกการเข้าถึงอีเมลจากแอปนี้</string>
+    <string name="a11yReplied">ตอบกลับแล้ว</string>
+    <string name="a11yForwarded">ส่งต่อแล้ว</string>
+    <string name="a11yFromSystem">เปิดอยู่ในการตั้งค่าอุปกรณ์</string>
 </resources>

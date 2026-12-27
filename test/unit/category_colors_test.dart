@@ -4,6 +4,8 @@ import 'package:ogneliss/core/utils/category_colors.dart';
 import 'package:ogneliss/features/settings/providers/categories_provider.dart' show categoryColor;
 import 'package:ogneliss/services/mail/engine/mail_engine_service.dart' show MailEngineService;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ogneliss/core/theme/app_theme.dart';
+import 'package:ogneliss/core/theme/appearance.dart';
 
 void main() {
   setUp(CategoryColors.debugReset);
@@ -151,5 +153,21 @@ void main() {
     // Испорченная настройка — без выбранных цветов.
     SharedPreferences.setMockInitialValues({CategoryColors.chosenKey: 'не json'});
     expect(CategoryColors.chosen(await SharedPreferences.getInstance()), isEmpty);
+  });
+
+  // Проверка доступности 27.12.2026: метка в строке письма — на своей подложке.
+  test('текст метки читается на своей подложке в светлой и тёмной теме', () {
+    for (final theme in [AppTheme.lightTheme(1.0), AppTheme.darkTheme(1.0)]) {
+      final scheme = theme.colorScheme;
+      for (var i = 0; i < 25; i++) {
+        final c = CategoryColors.outlookColor(i)!;
+        final hard = Color.alphaBlend(c.withValues(alpha: 0.18), scheme.secondaryContainer);
+        final ink = AccentFit.textOn(c, hard);
+        for (final row in [scheme.secondaryContainer, scheme.surface]) {
+          final bg = Color.alphaBlend(c.withValues(alpha: 0.18), row);
+          expect(AccentFit.contrast(ink, bg), greaterThanOrEqualTo(4.5), reason: '$i на $row');
+        }
+      }
+    }
   });
 }

@@ -1149,10 +1149,10 @@ class _AccountChips extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: 44,
+          height: Sizes.tapTarget,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.xs),
+            padding: const EdgeInsets.symmetric(horizontal: Space.l),
             children: [
               for (final a in scope)
                 Padding(
@@ -1163,7 +1163,6 @@ class _AccountChips extends ConsumerWidget {
                     onLongPress: () => n.setHidden({for (final o in scope) if (o.id != a.id) o.id}),
                     onSecondaryTapUp: secondaryAsHold(() => n.setHidden({for (final o in scope) if (o.id != a.id) o.id})),
                     child: FilterChip(
-                      visualDensity: VisualDensity.compact,
                       showCheckmark: false,
                       selected: !hidden.contains(a.id),
                       onSelected: (_) => n.toggle(a.id),

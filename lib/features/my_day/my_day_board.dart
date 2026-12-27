@@ -313,7 +313,7 @@ extension _MyDayBoard on _MyDayScreenState {
       (returned ? work : upcoming).add(_BoardCard(
         key: 'l${m.id}',
         sort: at ?? now,
-        icon: AppIcons.watch_later,
+        icon: MailMarks.laterIcon(m.laterState),
         iconColor: AppColors.accentOrangeText(context),
         title: _subjectOf(m, l10n),
         subtitle: returned
@@ -327,16 +327,12 @@ extension _MyDayBoard on _MyDayScreenState {
     for (final m in d.control) {
       final isDone = m.controlState == ControlState.done;
       final overdue = !isDone && m.followUpAt != null && m.followUpAt!.isBefore(now);
-      final label = l10n.tr(isDone
-          ? 'controlDone'
-          : (m.controlState == ControlState.awaitingReply ? 'controlAwaiting' : 'controlMustReply'));
+      final label = l10n.tr(MailMarks.controlLabel(m.controlState));
       (isDone ? done : work).add(_BoardCard(
         key: 'c${m.id}',
         sort: m.followUpAt?.toLocal() ?? m.receivedAt.toLocal(),
-        icon: isDone ? AppIcons.bookmark_added : AppIcons.bookmark,
-        iconColor: isDone
-            ? AppColors.successText(context)
-            : (m.controlState == ControlState.mustReply ? AppColors.accentOrange : scheme.primary),
+        icon: MailMarks.controlIcon(m.controlState),
+        iconColor: MailMarks.controlColor(context, m.controlState),
         title: _subjectOf(m, l10n),
         subtitle: [
           label,

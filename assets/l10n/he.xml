@@ -4700,4 +4700,7 @@
     <string name="calls">שיחות</string>
     <string name="uiFontAdd">הוספת גופן</string>
     <string name="authEx403It">השרת סירב לחיבור (403). פנה למחלקת ה-IT: ייתכן שהגישה לדואר מהאפליקציה הזו חסומה.</string>
+    <string name="a11yReplied">נענה</string>
+    <string name="a11yForwarded">הועבר</string>
+    <string name="a11yFromSystem">מופעל בהגדרות המכשיר</string>
 </resources>

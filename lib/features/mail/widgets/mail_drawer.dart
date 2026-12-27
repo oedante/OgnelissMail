@@ -88,8 +88,10 @@ class MailDrawer extends ConsumerWidget {
 
   const MailDrawer({super.key, this.docked = false, this.width});
 
-  /// Меню на телефоне (дизайн-система, «Меню»): до 360 и не шире 86 % экрана.
-  static double phoneWidth(double screen) => min(360, screen * 0.86);
+  /// Меню на телефоне: до 304 и не шире 86 % экрана — как было до 2.9.0. С 360
+  /// (дизайн-система, «Меню») закрывало три четверти экрана: «широкая боковая
+  /// панель» (владелец 27.12.2026).
+  static double phoneWidth(double screen) => min(304, screen * 0.86);
 
   /// Папкам — не меньше стольких строк, пока умным папкам и «Избранному»
   /// есть куда сжаться (26.12.2026: при нескольких ящиках папок не было
@@ -138,7 +140,6 @@ class MailDrawer extends ConsumerWidget {
       onHide: () => hide(DrawerSection.favorites),
       trailing: IconButton(
         tooltip: l10n.tr('favoritesEdit'),
-        visualDensity: VisualDensity.compact,
         icon: Icon(AppIcons.tune, size: 20, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
         onPressed: () => _showFavoritesEditor(context),
       ),
@@ -153,7 +154,6 @@ class MailDrawer extends ConsumerWidget {
         ? null
         : IconButton(
             tooltip: l10n.tr(docked ? 'drawerUnpin' : 'drawerPin'),
-            visualDensity: VisualDensity.compact,
             icon: Icon(AppIcons.push_pin,
                 size: 20,
                 fill: docked ? 1 : 0,
@@ -206,7 +206,6 @@ class MailDrawer extends ConsumerWidget {
             TransportCapabilities.forAccount(activeAccount).serverFolders &&
             (foldersAsync.value ?? const <FolderModel>[]).isNotEmpty
         ? IconButton(
-            visualDensity: VisualDensity.compact,
             tooltip: l10n.tr('newFolder'),
             icon: Icon(AppIcons.create_new_folder, size: 20, color: theme.colorScheme.primary),
             onPressed: () => _createFolder(context, ref, l10n),
@@ -971,7 +970,6 @@ class MailDrawer extends ConsumerWidget {
         if (vault.isOpen)
           IconButton(
             tooltip: l10n.tr('archiveSearchTitle'),
-            visualDensity: VisualDensity.compact,
             icon: Icon(AppIcons.search, size: 20, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
             onPressed: () {
               _close(context);
@@ -986,7 +984,6 @@ class MailDrawer extends ConsumerWidget {
           ),
         IconButton(
           tooltip: l10n.tr('settings'),
-          visualDensity: VisualDensity.compact,
           icon: Icon(AppIcons.settings, size: 20, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
           onPressed: () {
             _close(context);
@@ -1285,14 +1282,16 @@ class MailDrawer extends ConsumerWidget {
         name,
         if (count > 0) AppLocalizations.of(context).tr('unreadCountA11y').replaceAll('{n}', label),
       ].join(', '),
-      excludeSemantics: true,
-      child: badges.Badge(
+      // Нажатие — у внешнего InkWell; здесь только имя.
+      child: ExcludeSemantics(
+        child: badges.Badge(
         showBadge: count > 0,
         position: badges.BadgePosition.topEnd(top: -6, end: -10),
         badgeContent: Text(label,
             style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
         badgeStyle: const badges.BadgeStyle(badgeColor: AppColors.errorRed, padding: EdgeInsets.all(Space.xs)),
         child: child,
+      ),
       ),
     );
   }
@@ -2010,7 +2009,6 @@ class _FolderTile extends StatelessWidget {
             if (inTree)
               hasChildren
                   ? IconButton(
-                      visualDensity: VisualDensity.compact,
                       tooltip: expanded ? l10n.tr('collapse') : l10n.tr('expand'),
                       icon: Icon(expanded ? AppIcons.expand_less : AppIcons.expand_more, size: 20),
                       onPressed: () {
@@ -2019,7 +2017,7 @@ class _FolderTile extends StatelessWidget {
                       },
                     )
                   // Место стрелки у листьев — чтобы числа стояли в одну колонку.
-                  : const SizedBox(width: 40),
+                  : const SizedBox(width: Sizes.tapTarget),
           ],
         ),
         dense: true,
@@ -2346,17 +2344,21 @@ class _DrawerBand extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final arrow = IconButton(
       tooltip: l10n.tr(collapsed ? 'expand' : 'collapse'),
-      visualDensity: VisualDensity.compact,
       icon: Icon(collapsed ? AppIcons.expand_more : AppIcons.expand_less,
           size: 20, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
       onPressed: toggle,
     );
-    return Semantics(
-      expanded: !collapsed,
-      child: InkWell(
-        onTap: toggle,
-        child: _band(context, Row(mainAxisSize: MainAxisSize.min, children: [?trailing, arrow])),
-      ),
+    return InkWell(
+      onTap: toggle,
+      // Диктору — стрелка с именем и состоянием: вся полоса вторым,
+      // безымянным нажатием только мешала (27.12.2026).
+      excludeFromSemantics: true,
+      child: _band(
+          context,
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            ?trailing,
+            Semantics(expanded: !collapsed, child: arrow),
+          ])),
     );
   }
 

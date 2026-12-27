@@ -4648,4 +4648,7 @@
     <string name="calls">Cuộc gọi</string>
     <string name="uiFontAdd">Thêm phông chữ</string>
     <string name="authEx403It">Máy chủ từ chối kết nối (403). Hãy liên hệ bộ phận CNTT của bạn: quyền truy cập thư từ ứng dụng này có thể đã bị chặn.</string>
+    <string name="a11yReplied">Đã trả lời</string>
+    <string name="a11yForwarded">Đã chuyển tiếp</string>
+    <string name="a11yFromSystem">Đã bật trong cài đặt thiết bị</string>
 </resources>

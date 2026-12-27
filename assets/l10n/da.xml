@@ -4675,4 +4675,7 @@
     <string name="calls">Opkald</string>
     <string name="uiFontAdd">Tilføj skrifttype</string>
     <string name="authEx403It">Serveren afviste forbindelsen (403). Kontakt din it-afdeling: adgang til mail fra denne app kan være blokeret.</string>
+    <string name="a11yReplied">Besvaret</string>
+    <string name="a11yForwarded">Videresendt</string>
+    <string name="a11yFromSystem">Slået til i enhedens indstillinger</string>
 </resources>

@@ -141,6 +141,7 @@ import '../providers/reading_pane.dart';
 import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
 import '../widgets/spam_learn.dart' show junkUndoText;
 import '../widgets/feed_strips.dart';
+import '../../../widgets/common/tap_area.dart';
 
 class MailListScreen extends ConsumerStatefulWidget {
   const MailListScreen({super.key});
@@ -1876,7 +1877,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       // «↑ N новых» (1.6.48, как кнопка новых сообщений в Telegram): ниже
       // плавающей даты, чтобы не закрывать её.
       Positioned(
-        top: Space.xxl + Space.m,
+        // Рисунок — где был: вокруг него ещё по 6 точек для нажатия ([TapArea]).
+        top: Space.xxl + 6,
         left: 0,
         right: 0,
         child: ValueListenableBuilder<int>(
@@ -2097,6 +2099,18 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                 child: Builder(builder: (rowCtx) => EmailListTile(
               email: item,
               timeOnly: underDay,
+              spokenActions: _selectionMode
+                  ? const {}
+                  : {
+                      l10n.delete: () => unawaited(_deleteEmail(item, l10n)),
+                      l10n.tr('archiveLbl'): () => _archiveEmail(item, l10n),
+                      l10n.tr(item.isRead ? 'markUnread' : 'markRead'): () => _toggleRead(item),
+                      l10n.tr(item.isFlagged ? 'flagClear' : 'flag'): () => _toggleFlag(item),
+                      l10n.tr('selectEmails'): () => setState(() {
+                            _selectionMode = true;
+                            _selectedIds.add(item.id);
+                          }),
+                    },
               // В «Позже» вместо даты получения — когда письмо вернётся.
               showLaterTime: ref.read(mailFilterProvider) == MailFilter.later,
               showControlDue: ref.read(mailFilterProvider) == MailFilter.control,
@@ -2672,7 +2686,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       height: Sizes.tapTarget,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.xs),
+        // Без полей сверху и снизу: чип рисуется как был, а нажать можно по всей
+        // высоте полосы (48).
+        padding: const EdgeInsets.symmetric(horizontal: Space.l),
         children: [
           for (final (f, icon, label) in items)
             Padding(
@@ -2682,7 +2698,6 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                 label: Text(label),
                 selected: current == f,
                 showCheckmark: false,
-                visualDensity: VisualDensity.compact,
                 onSelected: (_) => _setSearchField(f),
               ),
             ),
@@ -4319,7 +4334,9 @@ class _QuickFilterBar extends ConsumerWidget {
       height: Sizes.tapTarget,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.xs),
+        // Без полей сверху и снизу: чип рисуется как был, а нажать можно по всей
+        // высоте полосы (48).
+        padding: const EdgeInsets.symmetric(horizontal: Space.l),
         children: [
           for (final (f, icon, label) in items)
             Padding(
@@ -4329,7 +4346,6 @@ class _QuickFilterBar extends ConsumerWidget {
                 label: Text(label),
                 selected: current == f,
                 showCheckmark: false,
-                visualDensity: VisualDensity.compact,
                 onSelected: (_) {
                   HapticFeedback.selectionClick();
                   ref.read(mailFilterProvider.notifier).state = current == f ? MailFilter.none : f;
@@ -4892,7 +4908,8 @@ class _NewAbovePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Semantics(
+    return TapArea(
+      child: Semantics(
       button: true,
       liveRegion: true,
       label: label,
@@ -4918,6 +4935,7 @@ class _NewAbovePill extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

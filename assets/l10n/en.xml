@@ -4675,4 +4675,7 @@
     <string name="calls">Calls</string>
     <string name="uiFontAdd">Add a font</string>
     <string name="authEx403It">The server refused the connection (403). Contact your IT department: mail access from this app may be blocked.</string>
+    <string name="a11yReplied">Replied</string>
+    <string name="a11yForwarded">Forwarded</string>
+    <string name="a11yFromSystem">Turned on in device settings</string>
 </resources>

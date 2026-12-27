@@ -4778,4 +4778,7 @@
     <string name="calls">المكالمات</string>
     <string name="uiFontAdd">إضافة خط</string>
     <string name="authEx403It">رفض الخادم الاتصال (403). تواصل مع قسم تقنية المعلومات لديك: قد يكون الوصول إلى البريد من هذا التطبيق محظورًا.</string>
+    <string name="a11yReplied">تم الرد</string>
+    <string name="a11yForwarded">تمت إعادة التوجيه</string>
+    <string name="a11yFromSystem">مفعّل في إعدادات الجهاز</string>
 </resources>

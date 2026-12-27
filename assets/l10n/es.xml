@@ -4675,4 +4675,7 @@
     <string name="calls">Llamadas</string>
     <string name="uiFontAdd">Añadir fuente</string>
     <string name="authEx403It">El servidor rechazó la conexión (403). Contacta con tu departamento de TI: puede que el acceso al correo desde esta app esté bloqueado.</string>
+    <string name="a11yReplied">Respondido</string>
+    <string name="a11yForwarded">Reenviado</string>
+    <string name="a11yFromSystem">Activado en los ajustes del dispositivo</string>
 </resources>

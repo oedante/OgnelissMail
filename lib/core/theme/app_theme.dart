@@ -379,7 +379,7 @@ class AppTheme {
           : dynamicScheme ?? palette.scheme,
       // Фон чуть темнее (1.6.20): белые карточки отделяются тоном, без рамки.
       scaffoldBackgroundColor: highContrast ? null : palette.scaffold,
-      fontFamily: (dyslexiaFont || fontScale > 1.5) ? 'OpenDyslexic' : fontFamily,
+      fontFamily: dyslexiaFont ? 'OpenDyslexic' : fontFamily,
       // Один вид на всех платформах (1.6.20): плотность, размер областей
       // нажатия и «волна» при касании не зависят от ОС. По умолчанию Flutter
       // на компьютере делает элементы плотнее, а на Android рисует другую
@@ -585,7 +585,7 @@ class AppTheme {
           // Цвета «Классики» (прежние) и других тем — ThemePalette (1.9.x).
           : dynamicScheme ?? palette.scheme,
       scaffoldBackgroundColor: palette.scaffold,
-      fontFamily: (dyslexiaFont || fontScale > 1.5) ? 'OpenDyslexic' : fontFamily,
+      fontFamily: dyslexiaFont ? 'OpenDyslexic' : fontFamily,
       // Один вид на всех платформах (1.6.20): плотность, размер областей
       // нажатия и «волна» при касании не зависят от ОС. По умолчанию Flutter
       // на компьютере делает элементы плотнее, а на Android рисует другую

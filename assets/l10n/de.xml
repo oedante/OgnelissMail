@@ -4675,4 +4675,7 @@
     <string name="calls">Anrufe</string>
     <string name="uiFontAdd">Schriftart hinzufügen</string>
     <string name="authEx403It">Der Server hat die Verbindung abgelehnt (403). Wenden Sie sich an die IT-Abteilung: Der E-Mail-Zugriff aus dieser App ist möglicherweise gesperrt.</string>
+    <string name="a11yReplied">Beantwortet</string>
+    <string name="a11yForwarded">Weitergeleitet</string>
+    <string name="a11yFromSystem">In den Geräteeinstellungen aktiviert</string>
 </resources>

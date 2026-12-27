@@ -49,6 +49,8 @@ import '../../../core/theme/ogneliss_look.dart';
 import '../../../core/theme/appearance.dart';
 import '../../../widgets/common/mail_open_motion.dart' show MailHeroTags, MailSubjectHero;
 import '../../../core/utils/clock_format.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'mail_marks.dart';
 
 class EmailListTile extends ConsumerWidget {
   final EmailModel email;
@@ -99,10 +101,15 @@ class EmailListTile extends ConsumerWidget {
   /// Дата стоит в заголовке дня над письмом — справа только время.
   final bool timeOnly;
 
+  /// Действия для меню экранного диктора и голосового управления («Удалить»,
+  /// «В архив»…): свайпом их с диктором не сделать.
+  final Map<String, VoidCallback> spokenActions;
+
   const EmailListTile({
     this.showLaterTime = false,
     this.showControlDue = false,
     this.timeOnly = false,
+    this.spokenActions = const {},
     this.showFolderBadge = false,
     this.showAccountMark = false,
     this.sharedMailboxEmail,
@@ -166,19 +173,14 @@ class EmailListTile extends ConsumerWidget {
         ),
       );
     }
-    final (icon, color) = switch (state) {
-      3 => (AppIcons.bookmark_added, AppColors.successText(context)),
-      2 => (AppIcons.bookmark, AppColors.accentOrangeText(context)),
-      _ => (AppIcons.bookmark, Theme.of(context).colorScheme.primary),
-    };
-    return Icon(icon, size: 14, fill: 1, color: color);
+    return Icon(MailMarks.controlIcon(state), size: 14, fill: 1, color: MailMarks.controlColor(context, state));
   }
 
   static Widget _laterMark(BuildContext context, int state) => Icon(
-        AppIcons.watch_later,
+        MailMarks.laterIcon(state),
         size: 14,
         fill: 1,
-        color: state == 2 ? AppColors.accentOrangeText(context) : AppColors.laterText(context),
+        color: MailMarks.laterColor(context, state),
       );
 
   /// Цвет и короткое имя ящика для отметки в общей ленте. Имя — то, что
@@ -321,9 +323,11 @@ class EmailListTile extends ConsumerWidget {
                     text: accountMark.label,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: theme.brightness == Brightness.dark
-                          ? Color.lerp(Color(accountMark.color), Colors.white, 0.45)
-                          : Color(accountMark.color),
+                      // Самая трудная подложка — выбранная строка.
+                      color: AccentFit.textOn(
+                          Color(accountMark.color),
+                          Color.alphaBlend(
+                              Color(accountMark.color).withValues(alpha: 0.14), theme.colorScheme.secondaryContainer)),
                     ),
                   ),
                 if (accountMark != null && folderBadge) const TextSpan(text: ' · '),
@@ -333,7 +337,7 @@ class EmailListTile extends ConsumerWidget {
                   TextSpan(text: localizedFolderLabel(email.folderName!, AppLocalizations.of(context))),
               ]),
               style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+                color: AppColors.mutedText(context),
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -353,30 +357,30 @@ class EmailListTile extends ConsumerWidget {
             child: Tooltip(
                 message: AppLocalizations.of(context).tr(tick ? 'noticeDsnRead' : 'noticeDsnDelivered'),
                 child: Icon(tick ? AppIcons.done_all : AppIcons.check, size: 15,
-                    color: tick ? theme.colorScheme.primary : theme.colorScheme.onSurface.withValues(alpha: 0.5)))),
+                    color: tick ? theme.colorScheme.primary : AppColors.mutedText(context)))),
       if (undelivered)
         Padding(padding: const EdgeInsets.only(left: Space.xs),
             child: Tooltip(
                 message: AppLocalizations.of(context).tr('dsnNotifTitle'),
-                child: const Icon(AppIcons.error, size: 15, fill: 1, color: AppColors.errorRed))),
+                child: Icon(AppIcons.error, size: 15, fill: 1, color: AppColors.errorText(context)))),
       if (pinned)
         Padding(padding: const EdgeInsets.only(left: Space.xs),
             child: Icon(AppIcons.push_pin, size: 15, fill: 1, color: theme.colorScheme.primary.withValues(alpha: 0.75))),
       if (muted)
         Padding(padding: const EdgeInsets.only(left: Space.xs),
-            child: Icon(AppIcons.notifications_off, size: 15, color: theme.colorScheme.onSurface.withValues(alpha: 0.4))),
+            child: Icon(AppIcons.notifications_off, size: 15, color: AppColors.mutedText(context))),
       if (email.hasAttachments)
         Padding(padding: const EdgeInsets.only(left: Space.xs),
-            child: Icon(AppIcons.attach_file, size: 15, color: theme.colorScheme.onSurface.withValues(alpha: 0.4))),
+            child: Icon(AppIcons.attach_file, size: 15, color: AppColors.mutedText(context))),
       if (email.isFlagged)
-        const Padding(padding: EdgeInsets.only(left: Space.xs),
-            child: Icon(AppIcons.flag, size: 15, fill: 1, color: AppColors.errorRed)),
+        Padding(padding: const EdgeInsets.only(left: Space.xs),
+            child: Icon(AppIcons.flag, size: 15, fill: 1, color: AppColors.errorText(context))),
       if (email.isReplied)
         Padding(padding: const EdgeInsets.only(left: Space.xs),
-            child: Icon(AppIcons.reply, size: 15, color: theme.colorScheme.onSurface.withValues(alpha: 0.4))),
+            child: Icon(AppIcons.reply, size: 15, color: AppColors.mutedText(context))),
       if (email.isForwarded)
         Padding(padding: const EdgeInsets.only(left: Space.xs),
-            child: Icon(AppIcons.forward, size: 15, color: theme.colorScheme.onSurface.withValues(alpha: 0.4))),
+            child: Icon(AppIcons.forward, size: 15, color: AppColors.mutedText(context))),
     ];
     // Без «RE:», «FW:» — префикс виден в самом письме (21.11.2026).
     final subject = email.subject.isEmpty ? AppLocalizations.of(context).tr('noSubject') : SubjectPrefix.display(email.subject);
@@ -387,6 +391,36 @@ class EmailListTile extends ConsumerWidget {
       color: AppColors.mutedText(context),
       fontWeight: FontWeight.w400,
     );
+
+    final l10n = AppLocalizations.of(context);
+    // «Позже» — когда вернётся (сегодня — часы,
+    // иначе день и часы: одно «09:00» читалось как
+    // «сегодня» и для письма через неделю);
+    // «На контроле» — срок, просроченный красным
+    // (обзор 12.11.2026).
+    final later = showLaterTime && email.remindAt != null && email.laterState == 1;
+    final due = showControlDue && email.followUpAt != null &&
+        ControlState.isActive(email.controlState);
+    // Флажок со сроком (2.7.2, как в Outlook):
+    // «до сегодня», просроченный — со следующего
+    // дня, красным.
+    final flagDue = !due && showControlDue && email.isFlagged &&
+        email.followUpAt != null && email.controlState == ControlState.none;
+    final overdue = (due && email.followUpAt!.isBefore(DateTime.now())) ||
+        (flagDue && FlagDues.overdue(email.followUpAt!));
+    final timeText = later
+        ? laterTimeLabel(email.remindAt!.toLocal(), l10n)
+        : flagDue
+            ? flagUntilLabel(email.followUpAt!, l10n)
+            : due
+                ? l10n.tr('controlUntil').replaceAll(
+                    '{when}', controlDeadlineLabel(email.followUpAt!.toLocal(), l10n))
+                : _formatTime(context, email.receivedAt);
+    // Непрочитанное (14.11.2026, замечание владельца:
+    // «новые письма почти незаметны»; дизайн-система,
+    // «Строка списка»): время — цветом акцента, точка —
+    // на портрете (имя не сдвигает).
+    final fresh = isUnread && !later && !due && !flagDue;
 
     // Фон строки: лента — цвета поверхности (белая в светлой теме), выбранное
     // письмо — заливкой secondaryContainer, правило «подсветить» и
@@ -401,11 +435,52 @@ class EmailListTile extends ConsumerWidget {
                 ? Color.alphaBlend(theme.colorScheme.primary.withValues(alpha: 0.07), listBg)
                 : listBg);
 
+    // Экранному диктору — вся строка одной фразой: сначала то, что глазами
+    // видно по точке и жирному (новое письмо), потом от кого, тема, начало
+    // текста, время и значки (проверка доступности 27.12.2026: про новые
+    // письма, флажок и вложения диктор молчал).
+    final spoken = [
+      if (isInSelectionMode) null else if (isUnread && !email.isDraft) l10n.tr('peekUnread'),
+      if (email.isDraft) l10n.tr('draft'),
+      if (isOwnSent || (email.isDraft && email.to.isNotEmpty))
+        '${l10n.tr('toLbl')}: ${email.to.map((a) => a.label).join(', ')}'
+      else if (!email.isDraft)
+        email.from.label,
+      subject,
+      email.preview,
+      timeText,
+      if (overdue) l10n.tr('overdue'),
+      if (email.isHighPriority) l10n.tr('highImportanceLabel'),
+      if (email.isFlagged) l10n.tr('flagged'),
+      if (email.hasAttachments) l10n.tr('ruleHasAttachment'),
+      if (email.mentionsMe) l10n.tr('mentionedYou'),
+      if (tick != null) l10n.tr(tick ? 'noticeDsnRead' : 'noticeDsnDelivered'),
+      if (undelivered) l10n.tr('dsnNotifTitle'),
+      if (email.isReplied) l10n.tr('a11yReplied'),
+      if (email.isForwarded) l10n.tr('a11yForwarded'),
+      if (showReplyDraft) l10n.tr('draftPrefix').replaceAll(':', ''),
+      if (pinned) l10n.tr('pinnedBand'),
+      if (muted) l10n.tr('convMute'),
+      if (controlState != 0 && showControl) l10n.tr(MailMarks.controlLabel(controlState)),
+      if (email.laterState != 0) l10n.tr('triageSumLater'),
+      ...mailCategoriesOf(email).take(3),
+      if (accountMark != null) accountMark.label,
+      if (folderBadge) localizedFolderLabel(email.folderName!, l10n),
+      if (sharedMailboxEmail != null) sharedMailboxEmail,
+    ].whereType<String>().map((t) => t.trim()).where((t) => t.isNotEmpty).join('. ');
+
     return Semantics(
-      // Для озвучивания «Кому:» у своих писем остаётся.
-      label: '${isOwnSent ? '${AppLocalizations.of(context).tr('toLbl')}: ${email.to.map((a) => a.label).join(', ')}' : email.from.label}. '
-          '${email.subject}. ${email.preview}',
+      label: spoken,
       button: true,
+      selected: isSelected,
+      checked: isInSelectionMode ? isChecked : null,
+      excludeSemantics: true,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      // Меню действий диктора и голосовое управление — вместо свайпов.
+      customSemanticsActions: {
+        for (final a in spokenActions.entries) CustomSemanticsAction(label: a.key): a.value,
+      },
       // Строка непрозрачная, цвета ленты (1.6.25): под ней панель свайпа, и
       // прозрачная строка пропускала её цвет. Между строками — тонкая линия
       // от начала текста, как в настройках (лента без линий сливалась).
@@ -479,9 +554,9 @@ class EmailListTile extends ConsumerWidget {
                     ),
                     ),
                     // Отметки в поле слева от портрета: вверху — «На контроле»
-                    // (закладка: синяя — жду ответа, оранжевая — должен ответить,
-                    // зелёная с галочкой — исполнено), внизу — «Позже» (часы;
-                    // оранжевые — письмо вернулось).
+                    // (песочные часы — жду ответа, закладка — должен ответить,
+                    // закладка с галочкой — исполнено), внизу — «Позже» (часы;
+                    // колокольчик — письмо вернулось): MailMarks.
                     if (!isInSelectionMode && controlState != 0 && showControl)
                       Positioned(
                           left: 1,
@@ -571,49 +646,18 @@ class EmailListTile extends ConsumerWidget {
                                           ),
                               ),
                               const SizedBox(width: Space.s),
-                              Builder(builder: (context) {
-                                // «Позже» — когда вернётся (сегодня — часы,
-                                // иначе день и часы: одно «09:00» читалось как
-                                // «сегодня» и для письма через неделю);
-                                // «На контроле» — срок, просроченный красным
-                                // (обзор 12.11.2026).
-                                final later = showLaterTime && email.remindAt != null && email.laterState == 1;
-                                final due = showControlDue && email.followUpAt != null &&
-                                    ControlState.isActive(email.controlState);
-                                // Флажок со сроком (2.7.2, как в Outlook):
-                                // «до сегодня», просроченный — со следующего
-                                // дня, красным.
-                                final flagDue = !due && showControlDue && email.isFlagged &&
-                                    email.followUpAt != null && email.controlState == ControlState.none;
-                                final overdue = (due && email.followUpAt!.isBefore(DateTime.now())) ||
-                                    (flagDue && FlagDues.overdue(email.followUpAt!));
-                                final l10n = AppLocalizations.of(context);
-                                final text = later
-                                    ? laterTimeLabel(email.remindAt!.toLocal(), l10n)
-                                    : flagDue
-                                        ? flagUntilLabel(email.followUpAt!, l10n)
-                                        : due
-                                            ? l10n.tr('controlUntil').replaceAll(
-                                                '{when}', controlDeadlineLabel(email.followUpAt!.toLocal(), l10n))
-                                            : _formatTime(context, email.receivedAt);
-                                // Непрочитанное (14.11.2026, замечание владельца:
-                                // «новые письма почти незаметны»; дизайн-система,
-                                // «Строка списка»): время — цветом акцента, точка —
-                                // на портрете (имя не сдвигает).
-                                final fresh = isUnread && !later && !due && !flagDue;
-                                return Text(
-                                  text,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: overdue
-                                        ? AppColors.errorText(context)
-                                        : fresh
-                                            ? theme.colorScheme.primary
-                                            : AppColors.mutedText(context),
-                                    fontWeight: overdue ? FontWeight.w600 : (fresh ? FontWeight.w700 : null),
-                                    fontSize: 12,
-                                  ),
-                                );
-                              }),
+                              Text(
+                                timeText,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: overdue
+                                      ? AppColors.errorText(context)
+                                      : fresh
+                                          ? theme.colorScheme.primary
+                                          : AppColors.mutedText(context),
+                                  fontWeight: overdue ? FontWeight.w600 : (fresh ? FontWeight.w700 : null),
+                                  fontSize: 12,
+                                ),
+                              ),
                             ],
                           ),
                           SizedBox(height: dens.lineGap),
@@ -624,9 +668,9 @@ class EmailListTile extends ConsumerWidget {
                           Row(
                             children: [
                               if (email.isHighPriority)
-                                const Padding(
-                                  padding: EdgeInsets.only(right: Space.xs),
-                                  child: Icon(AppIcons.priority_high, size: 16, color: AppColors.errorRed),
+                                Padding(
+                                  padding: const EdgeInsets.only(right: Space.xs),
+                                  child: Icon(AppIcons.priority_high, size: 16, color: AppColors.errorText(context)),
                                 ),
                               Expanded(
                                 child: merged
@@ -746,7 +790,8 @@ class EmailListTile extends ConsumerWidget {
                             Builder(builder: (_) {
                               final cats = mailCategoriesOf(email);
                               return SizedBox(
-                                height: 20,
+                                // Крупный шрифт — метка выше.
+                                height: Space.xs + MediaQuery.textScalerOf(context).scale(16),
                                 child: ListView.separated(
                                   scrollDirection: Axis.horizontal,
                                   itemCount: cats.length.clamp(0, 3),

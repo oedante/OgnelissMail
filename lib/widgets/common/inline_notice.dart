@@ -28,6 +28,7 @@ import '../../core/logging/app_logger.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import 'undo_strip.dart' show UndoNoticeHost;
+import '../../core/utils/action_time.dart';
 
 /// Вид строки: ошибка или сведения.
 enum AppNoticeKind { error, info }
@@ -101,7 +102,7 @@ void showInlineNotice(String text, {String? actionLabel, VoidCallback? onAction,
   _show(
     AppNotice(_clip(t), ++_seq,
         kind: AppNoticeKind.info, actionLabel: hasAction ? actionLabel : null, onAction: hasAction ? onAction : null),
-    duration ?? Duration(seconds: hasAction ? 8 : 5),
+    hasAction ? ActionTime.of(duration ?? const Duration(seconds: 8)) : duration ?? const Duration(seconds: 5),
   );
 }
 

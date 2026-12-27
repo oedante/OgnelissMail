@@ -4669,4 +4669,7 @@
     <string name="calls">Hívások</string>
     <string name="uiFontAdd">Betűtípus hozzáadása</string>
     <string name="authEx403It">A kiszolgáló elutasította a kapcsolatot (403). Forduljon az IT-osztályhoz: a levelezés elérése ebből az alkalmazásból le lehet tiltva.</string>
+    <string name="a11yReplied">Megválaszolva</string>
+    <string name="a11yForwarded">Továbbítva</string>
+    <string name="a11yFromSystem">Bekapcsolva az eszköz beállításaiban</string>
 </resources>

@@ -55,7 +55,8 @@ class AppearanceScreen extends ConsumerWidget {
     final android = !kIsWeb && Platform.isAndroid;
     // Цветовая тема и акцент не применяются при высоком контрасте и в
     // «Чтении» (свои палитры); цвета обоев их заменяют.
-    final locked = settings.highContrast || settings.reading;
+    final highContrast = settings.highContrast || MediaQuery.highContrastOf(context);
+    final locked = highContrast || settings.reading;
     final wallpaper = android && settings.dynamicColor && !locked;
     final hint = theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context));
 
@@ -116,7 +117,7 @@ class AppearanceScreen extends ConsumerWidget {
                   icon: AppIcons.palette,
                   title: l10n.tr('dynamicColor'),
                   subtitle: l10n.tr(
-                    settings.highContrast
+                    highContrast
                         ? 'dynamicColorHc'
                         : (settings.reading ? 'dynamicColorReading' : 'apDynamicDesc'),
                   ),
@@ -129,7 +130,7 @@ class AppearanceScreen extends ConsumerWidget {
                 onPick: pickPreset,
               ),
               if (locked)
-                note(l10n.tr(settings.highContrast ? 'apColorsHc' : 'apColorsReading'))
+                note(l10n.tr(highContrast ? 'apColorsHc' : 'apColorsReading'))
               else if (wallpaper)
                 note(l10n.tr('apDynamicOverrides')),
             ],

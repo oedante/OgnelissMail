@@ -34,6 +34,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/peek_card.dart' show AppMenuEntry, peekAnchorOf, showAnchoredMenu;
 import '../../../widgets/common/scroll_edge_fade.dart';
+import '../../../widgets/common/tap_area.dart';
 
 /// Тон чипа: обычный; сведения (предложение перевода — цвет акцента);
 /// предупреждение («Не доставлено», подпись не сходится — цвет ошибки).
@@ -224,8 +225,10 @@ class _MailNoticeBarState extends State<MailNoticeBar> with SingleTickerProvider
     final theme = Theme.of(context);
     final shown = _byId(_shown);
     final note = widget.note;
+    // Поле над плашками — часть области нажатия ([TapArea]): рисунок на месте.
     return Padding(
-      padding: const EdgeInsets.only(top: Space.s),
+      padding: EdgeInsets.only(
+          top: (Space.s - math.max(0, Sizes.tapTarget - _NoticeChip.heightOf(context)) / 2).clamp(0.0, Space.s)),
       child: LayoutBuilder(builder: (context, c) {
         // Длинная надпись (тег, имя рассылки) — с многоточием, а не шире строки.
         final maxChip = math.max(96.0, c.maxWidth - 2 * Space.l);
@@ -235,11 +238,13 @@ class _MailNoticeBarState extends State<MailNoticeBar> with SingleTickerProvider
               key: ValueKey('notice-${n.id}'),
               constraints: BoxConstraints(maxWidth: maxChip),
               child: Builder(
-                builder: (chipContext) => _NoticeChip(
-                  notice: n,
-                  open: _open == n.id,
-                  onTap: () => _tap(n),
-                  onMenu: n.hasMenu ? () => _menu(chipContext, n) : null,
+                builder: (chipContext) => TapArea(
+                  child: _NoticeChip(
+                    notice: n,
+                    open: _open == n.id,
+                    onTap: () => _tap(n),
+                    onMenu: n.hasMenu ? () => _menu(chipContext, n) : null,
+                  ),
                 ),
               ),
             ),
@@ -247,7 +252,7 @@ class _MailNoticeBarState extends State<MailNoticeBar> with SingleTickerProvider
         final row = widget.wrap
             ? Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.l),
-                child: Wrap(spacing: Space.s, runSpacing: Space.s, children: chips),
+                child: Wrap(spacing: Space.s, children: chips),
               )
             : ScrollEdgeFade(
                 axis: Axis.horizontal,
@@ -305,6 +310,10 @@ class _NoticeChip extends StatelessWidget {
 
   const _NoticeChip({required this.notice, required this.open, required this.onTap, required this.onMenu});
 
+  /// Высота — по шрифту: при крупном тексте чип растёт, а не обрезает надпись.
+  static double heightOf(BuildContext context) =>
+      math.max(32.0, MediaQuery.textScalerOf(context).scale(20) + Space.s);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -328,8 +337,7 @@ class _NoticeChip extends StatelessWidget {
           scheme.onSurfaceVariant,
         ),
     };
-    // Высота — по шрифту: при крупном тексте чип растёт, а не обрезает надпись.
-    final height = math.max(32.0, MediaQuery.textScalerOf(context).scale(20) + Space.s);
+    final height = heightOf(context);
     final full = n.detail ?? n.label;
     // Значок растёт с крупным шрифтом (не больше 24), иначе рядом с текстом
     // ×1,6 он теряется.
@@ -401,7 +409,7 @@ class _NoticeChip extends StatelessWidget {
               child: InkWell(
                 onTap: menu,
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: height, minWidth: 28),
+                  constraints: BoxConstraints(minHeight: height, minWidth: 40),
                   child: Icon(AppIcons.arrow_drop_down, size: 20, color: fg),
                 ),
               ),

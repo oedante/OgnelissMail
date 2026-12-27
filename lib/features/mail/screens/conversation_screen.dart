@@ -80,6 +80,7 @@ import '../../../core/theme/appearance.dart' show AppearanceLook, ListDensity;
 import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
 import '../widgets/spam_learn.dart' show junkUndoText;
 import '../../../widgets/ui/empty_state.dart';
+import '../widgets/mail_marks.dart';
 
 /// Письма беседы и другие копии каждого из них (письмо самому себе лежит и в
 /// «Отправленных», и во «Входящих»: одна карточка с обеими метками папок;
@@ -1314,14 +1315,11 @@ class _MessageCard extends StatelessWidget {
                             key: const ValueKey('conv_control_mark'),
                             padding: const EdgeInsets.only(left: Space.xs),
                             child: Icon(
-                              control == 3 ? AppIcons.bookmark_added : AppIcons.bookmark,
+                              MailMarks.controlIcon(control),
                               size: Sizes.iconInline,
                               fill: 1,
-                              color: switch (control) {
-                                3 => AppColors.successText(context),
-                                2 => AppColors.accentOrange,
-                                _ => scheme.primary,
-                              },
+                              color: MailMarks.controlColor(context, control),
+                              semanticLabel: AppLocalizations.of(context).tr(MailMarks.controlLabel(control)),
                             ),
                           ),
                         const SizedBox(width: Space.s),

@@ -158,6 +158,7 @@ class WeatherChip extends ConsumerWidget {
       button: true,
       label: label,
       excludeSemantics: true,
+      onTap: () => showWeatherSheet(context, placeKey: place.key),
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: RadialGradient(

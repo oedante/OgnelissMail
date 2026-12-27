@@ -4675,4 +4675,7 @@
     <string name="calls">Chiamate</string>
     <string name="uiFontAdd">Aggiungi carattere</string>
     <string name="authEx403It">Il server ha rifiutato la connessione (403). Contatta il reparto IT: l\'accesso alla posta da questa app potrebbe essere bloccato.</string>
+    <string name="a11yReplied">Con risposta</string>
+    <string name="a11yForwarded">Inoltrato</string>
+    <string name="a11yFromSystem">Attivo nelle impostazioni del dispositivo</string>
 </resources>

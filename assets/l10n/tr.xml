@@ -4669,4 +4669,7 @@
     <string name="calls">Aramalar</string>
     <string name="uiFontAdd">Yazı tipi ekle</string>
     <string name="authEx403It">Sunucu bağlantıyı reddetti (403). BT departmanınıza başvurun: bu uygulamadan posta erişimi engellenmiş olabilir.</string>
+    <string name="a11yReplied">Yanıtlandı</string>
+    <string name="a11yForwarded">İletildi</string>
+    <string name="a11yFromSystem">Cihaz ayarlarında açık</string>
 </resources>

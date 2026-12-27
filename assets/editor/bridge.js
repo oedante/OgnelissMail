@@ -254,6 +254,16 @@
       // кнопок пряталась в «…» по размеру, измеренному скрытой).
       if (show) window.dispatchEvent(new Event('resize'));
     },
+    // Свой шрифт пользователя (27.12.2026): файл — в стили текста и панели
+    // (название в списке шрифтов — его же начертанием). В письмо не попадает.
+    addFont: function (name, uri) {
+      if (!ed || !/^data:font\/ttf;base64,[A-Za-z0-9+\/=]+$/.test(uri)) return;
+      var css = '@font-face{font-family:"' + String(name).replace(/["\\<>]/g, '') + '";src:url(' + uri + ');}';
+      try { ed.dom.addStyle(css); } catch (e) {}
+      var st = document.createElement('style');
+      st.textContent = css;
+      document.head.appendChild(st);
+    },
     // Стиль текста аккаунта (шрифт, размер) — при смене ящика «От».
     setBodyStyle: function (css) {
       if (!ed) return;
@@ -284,8 +294,8 @@
   var dark = !!cfg.dark;
   var plugins = 'lists advlist link autolink table charmap searchreplace';
   // Самое нужное — первым: остальное уходит в «…» (sliding).
-  var toolbar = 'bold italic underline forecolor | bullist numlist | link ognimage | ' +
-    'removeformat undo redo | backcolor fontsize blocks | alignleft aligncenter alignright | ' +
+  var toolbar = 'bold italic underline forecolor | fontfamily | fontsize | bullist numlist | link ognimage | ' +
+    'removeformat undo redo | backcolor blocks | alignleft aligncenter alignright | ' +
     'outdent indent table | charmap searchreplace';
 
   try {
@@ -330,6 +340,7 @@
       // Строки — блоками div, как в Gmail и Outlook: у получателя нет лишних
       // отступов абзацев, и письмо выглядит так же, как при наборе.
       forced_root_block: 'div',
+      font_family_formats: cfg.fonts || undefined,
       font_size_formats: '8pt 9pt 10pt 11pt 12pt 14pt 16pt 18pt 24pt 36pt',
       setup: function (editor) {
         ed = editor;

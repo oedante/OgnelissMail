@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">전체 답장</string>
     <string name="forwardTitle">전달</string>
     <string name="composeStyle">텍스트 스타일</string>
-    <string name="composeStyleHint">이 사서함에서 보내는 메일의 글꼴과 크기예요. 서식 막대는 ‘Aa’ 버튼으로 열 수 있어요.</string>
+    <string name="composeStyleHint">이 사서함에서 보내는 메일의 글꼴과 크기예요. 메일을 쓸 때는 ‘Aa’ 버튼으로 바꿀 수 있어요. 내 글꼴은 받는 사람의 기기에도 있어야 보이고, 없으면 비슷한 기본 글꼴로 보여요.</string>
     <string name="composeStyleSample">안녕하세요, 여러분.\n메일 본문은 이렇게 표시돼요.</string>
     <string name="font">글꼴</string>
     <string name="formatting">서식</string>
@@ -3645,7 +3645,6 @@
     <string name="uiFontRobotoHint">기존과 같이</string>
     <string name="uiFontSystem">시스템</string>
     <string name="uiFontSystemHint">기기 글꼴(다른 앱과 같음)</string>
-    <string name="uiFontCustom">내 글꼴</string>
     <string name="uiFontCustomHint">TTF 또는 OTF 파일</string>
     <string name="uiFontFileBad">글꼴 파일이 아닙니다. TTF 또는 OTF 파일을 선택하세요</string>
     <string name="uiFontDyslexiaNote">난독증용 글꼴이 켜져 있습니다(접근성). 이 선택보다 우선합니다.</string>
@@ -4639,4 +4638,13 @@
     <string name="gmailStep2">앱 비밀번호를 만드세요. 이름은 자유예요(예: Ogneliss).</string>
     <string name="gmailStep3">16자리 비밀번호를 복사해 아래 칸에 붙여 넣으세요.</string>
     <string name="smartFoldersManageHint">직접 만들기, 조건 변경, 삭제</string>
+    <string name="callVia">전화할 앱</string>
+    <string name="callViaPhone">전화</string>
+    <string name="callViaAlways">항상 이 방법으로 전화</string>
+    <string name="callViaSetting">전화 방법</string>
+    <string name="callViaAsk">물어보기</string>
+    <string name="callViaHint">WhatsApp, Telegram, Viber, Signal로 전화할 수 있는 번호일 때</string>
+    <string name="phoneOpenChat">채팅 열기</string>
+    <string name="calls">통화</string>
+    <string name="uiFontAdd">글꼴 추가</string>
 </resources>

@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Răspunde tuturor</string>
     <string name="forwardTitle">Redirecționare</string>
     <string name="composeStyle">Stilul textului</string>
-    <string name="composeStyleHint">Font și dimensiune pentru mesajele din această cutie poștală. Bara de formatare se deschide cu butonul „Aa”.</string>
+    <string name="composeStyleHint">Font și dimensiune pentru mesajele din această cutie poștală. În mesaj se schimbă cu butonul „Aa”. Destinatarul vede fontul propriu doar dacă îl are și pe dispozitivul său, altfel unul standard asemănător.</string>
     <string name="composeStyleSample">Bună ziua tuturor,\nașa va arăta textul mesajului tău.</string>
     <string name="font">Font</string>
     <string name="formatting">Formatare</string>
@@ -3695,7 +3695,6 @@
     <string name="uiFontRobotoHint">Ca până acum</string>
     <string name="uiFontSystem">Sistem</string>
     <string name="uiFontSystemHint">Fontul dispozitivului, ca în alte aplicații</string>
-    <string name="uiFontCustom">Font propriu</string>
     <string name="uiFontCustomHint">Fișier TTF sau OTF</string>
     <string name="uiFontFileBad">Fișierul nu este un font: alegeți TTF sau OTF</string>
     <string name="uiFontDyslexiaNote">Fontul pentru dislexie este activat (Accesibilitate) și are prioritate față de această alegere.</string>
@@ -4693,4 +4692,13 @@
     <string name="gmailStep2">Creează o parolă pentru aplicație. Numele poate fi oricare, de exemplu Ogneliss.</string>
     <string name="gmailStep3">Copiază parola de 16 litere și lipește-o în câmpul de mai jos.</string>
     <string name="smartFoldersManageHint">Creați unul propriu, modificați condițiile, ștergeți</string>
+    <string name="callVia">Apelează cu</string>
+    <string name="callViaPhone">Telefon</string>
+    <string name="callViaAlways">Apelează mereu așa</string>
+    <string name="callViaSetting">Apelează cu</string>
+    <string name="callViaAsk">Întreabă</string>
+    <string name="callViaHint">Dacă numărul poate fi apelat prin WhatsApp, Telegram, Viber sau Signal</string>
+    <string name="phoneOpenChat">Deschide chatul</string>
+    <string name="calls">Apeluri</string>
+    <string name="uiFontAdd">Adaugă font</string>
 </resources>

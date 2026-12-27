@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Trả lời tất cả</string>
     <string name="forwardTitle">Chuyển tiếp</string>
     <string name="composeStyle">Kiểu văn bản</string>
-    <string name="composeStyleHint">Phông chữ và cỡ chữ cho thư từ hộp thư này. Thanh định dạng mở bằng nút “Aa”.</string>
+    <string name="composeStyleHint">Phông chữ và cỡ chữ cho thư từ hộp thư này. Trong thư, đổi bằng nút “Aa”. Người nhận chỉ thấy phông chữ riêng của bạn nếu thiết bị của họ cũng có, nếu không sẽ thấy phông chữ chuẩn tương tự.</string>
     <string name="composeStyleSample">Chào mọi người,\nvăn bản thư của bạn sẽ hiển thị như thế này.</string>
     <string name="font">Phông chữ</string>
     <string name="formatting">Định dạng</string>
@@ -3645,7 +3645,6 @@
     <string name="uiFontRobotoHint">Như trước</string>
     <string name="uiFontSystem">Hệ thống</string>
     <string name="uiFontSystemHint">Phông chữ của thiết bị, như trong các ứng dụng khác</string>
-    <string name="uiFontCustom">Phông chữ riêng</string>
     <string name="uiFontCustomHint">Tệp TTF hoặc OTF</string>
     <string name="uiFontFileBad">Tệp này không phải phông chữ: hãy chọn TTF hoặc OTF</string>
     <string name="uiFontDyslexiaNote">Phông chữ cho người khó đọc đang bật (Trợ năng) — phông này được ưu tiên hơn lựa chọn này.</string>
@@ -4639,4 +4638,13 @@
     <string name="gmailStep2">Tạo mật khẩu ứng dụng. Đặt tên tùy ý, ví dụ Ogneliss.</string>
     <string name="gmailStep3">Sao chép mật khẩu 16 chữ cái rồi dán vào ô bên dưới.</string>
     <string name="smartFoldersManageHint">Tạo thư mục riêng, đổi điều kiện, xóa</string>
+    <string name="callVia">Gọi bằng</string>
+    <string name="callViaPhone">Điện thoại</string>
+    <string name="callViaAlways">Luôn gọi bằng cách này</string>
+    <string name="callViaSetting">Gọi bằng</string>
+    <string name="callViaAsk">Hỏi</string>
+    <string name="callViaHint">Nếu có thể gọi số này qua WhatsApp, Telegram, Viber hoặc Signal</string>
+    <string name="phoneOpenChat">Mở cuộc trò chuyện</string>
+    <string name="calls">Cuộc gọi</string>
+    <string name="uiFontAdd">Thêm phông chữ</string>
 </resources>

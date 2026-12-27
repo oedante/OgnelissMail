@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Odpowiedz wszystkim</string>
     <string name="forwardTitle">Przekazywanie</string>
     <string name="composeStyle">Styl tekstu</string>
-    <string name="composeStyleHint">Czcionka i rozmiar wiadomości z tej skrzynki. Pasek formatowania otwiera przycisk „Aa”.</string>
+    <string name="composeStyleHint">Czcionka i rozmiar wiadomości z tej skrzynki. W samej wiadomości zmienia je przycisk „Aa”. Odbiorca zobaczy własną czcionkę tylko wtedy, gdy ma ją też na swoim urządzeniu, w przeciwnym razie podobną standardową.</string>
     <string name="composeStyleSample">Dzień dobry wszystkim,\ntak będzie wyglądać tekst Twojej wiadomości.</string>
     <string name="font">Czcionka</string>
     <string name="formatting">Formatowanie</string>
@@ -3720,7 +3720,6 @@
     <string name="uiFontRobotoHint">Jak dotychczas</string>
     <string name="uiFontSystem">Systemowa</string>
     <string name="uiFontSystemHint">Czcionka urządzenia, jak w innych aplikacjach</string>
-    <string name="uiFontCustom">Własna czcionka</string>
     <string name="uiFontCustomHint">Plik TTF lub OTF</string>
     <string name="uiFontFileBad">Ten plik nie jest czcionką: wybierz plik TTF lub OTF</string>
     <string name="uiFontDyslexiaNote">Włączona jest czcionka dla dyslektyków (Ułatwienia dostępu) — ma pierwszeństwo przed tym wyborem.</string>
@@ -4720,4 +4719,13 @@
     <string name="gmailStep2">Utwórz hasło do aplikacji. Nazwa dowolna, na przykład Ogneliss.</string>
     <string name="gmailStep3">Skopiuj 16-literowe hasło i wklej je w polu poniżej.</string>
     <string name="smartFoldersManageHint">Utwórz własny, zmień warunki, usuń</string>
+    <string name="callVia">Zadzwoń przez</string>
+    <string name="callViaPhone">Telefon</string>
+    <string name="callViaAlways">Zawsze dzwoń w ten sposób</string>
+    <string name="callViaSetting">Czym dzwonić</string>
+    <string name="callViaAsk">Pytaj</string>
+    <string name="callViaHint">Jeśli na numer można zadzwonić przez WhatsApp, Telegram, Viber lub Signal</string>
+    <string name="phoneOpenChat">Otwórz czat</string>
+    <string name="calls">Połączenia</string>
+    <string name="uiFontAdd">Dodaj czcionkę</string>
 </resources>

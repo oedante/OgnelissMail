@@ -17,6 +17,7 @@ import '../../data/providers/database_provider.dart';
 import '../../l10n/app_language.dart';
 import '../../l10n/strings_store.dart';
 import 'mail_tags.dart';
+import 'letter_fonts.dart';
 
 /// Провайдер сервиса подписей
 final signatureServiceProvider = Provider<SignatureService>((ref) {
@@ -287,7 +288,7 @@ class SignatureService {
   /// Размер, выбранный в редакторе подписи, сохраняется (08.12.2026,
   /// замечание пользователя: поставил подписи 10, а в письмо она
   /// вставлялась размером текста письма, 11). Редактор пишет размер
-  /// отдельным `font-size: 10pt` — без шрифта и без `mso-…` рядом; такой
+  /// отдельным `font-size: 10pt` — без чужого шрифта и без `mso-…` рядом; такой
   /// размер остаётся. Размер в чужом оформлении (рядом шрифт или `mso-…`,
   /// пиксели Gmail, `<font size>`) по-прежнему убирается.
   static String normalizeFont(String html) {
@@ -304,14 +305,17 @@ class SignatureService {
         final i = d.indexOf(':');
         return i < 0 ? '' : d.substring(i + 1).trim().toLowerCase();
       }
+      // Шрифт, выбранный в редакторе подписи (27.12.2026), — не чужой.
+      bool chosen(String d) => prop(d) == 'font-family' && LetterFonts.isChosen(value(d));
       final foreign = decls.any((d) {
         final p = prop(d);
-        return p == 'font-family' || p == 'font' || p.startsWith('mso-');
+        return (p == 'font-family' && !chosen(d)) || p == 'font' || p.startsWith('mso-');
       });
       final kept = decls.where((d) {
         final p = prop(d);
         if (p == 'font-size') return !foreign && _editorSize.hasMatch(value(d));
         if (p == 'color') return !foreign && !_neutralColor(value(d));
+        if (p == 'font-family') return !foreign;
         return !const {'font-family', 'line-height', 'font'}.contains(p) && !p.startsWith('mso-');
       }).join(';');
       return kept.isEmpty ? '' : 'style="$kept"';

@@ -77,6 +77,9 @@ import '../../../widgets/ui/empty_state.dart';
 import '../../mail/widgets/auto_reply_strip.dart' show activeAutoReplies;
 import 'package:intl/intl.dart' show DateFormat;
 import '../../../core/theme/app_theme.dart' show AppColors;
+import '../../../services/mail/letter_fonts.dart';
+import '../../../core/theme/ui_font_loader.dart' show UiFontLoader;
+import '../widgets/own_font_pick.dart';
 
 /// Пересинхронизация запущена — строка у пункта вместо всплывающего
 /// уведомления (всплывающих сообщений в приложении нет).
@@ -1489,19 +1492,23 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Карточка-группа строк (принципы Dialer: группы в карточках, радиус 16).
-
-
-
 /// Стиль текста писем аккаунта: шрифт и размер, с образцом.
 void _pickComposeStyle(BuildContext context, WidgetRef ref, String accountId) {
   final l10n = AppLocalizations.of(context);
+  final prefs = ref.read(sharedPrefsProvider);
   var style = ComposeStylesNotifier.styleFor(ref.read(composeStylesProvider), accountId);
+  var bad = false;
+  // Свои шрифты — их же начертанием (27.12.2026).
+  unawaited(UiFontLoader.loadOwn());
   showAppSheet(
     context: context,
     isScrollControlled: true,
-    builder: (ctx) => StatefulBuilder(builder: (ctx, setLocal) {
+    builder: (ctx) => StatefulBuilder(builder: (ctx, setLocal) => ValueListenableBuilder<int>(
+      valueListenable: UiFontLoader.revision,
+      builder: (ctx, _, _) {
       final theme = Theme.of(ctx);
+      final own = LetterFonts.own;
+      final ownFamily = {for (final f in UiFontLoader.own.reversed) if (f.isLoaded) f.css: f.family};
       void pick(ComposeStyle s) {
         setLocal(() => style = s);
         ref.read(composeStylesProvider.notifier).set(accountId, s);
@@ -1522,14 +1529,36 @@ void _pickComposeStyle(BuildContext context, WidgetRef ref, String accountId) {
                 spacing: Space.s,
                 runSpacing: Space.xs,
                 children: [
-                  for (final f in ComposeStyle.fonts.keys)
+                  for (final f in {
+                    for (final f in own) f.css,
+                    ...ComposeStyle.fonts.keys,
+                    // Свой шрифт с другого устройства: файла здесь нет.
+                    style.font,
+                  })
                     ChoiceChip(
-                      label: Text(f),
+                      label: Text(f, style: TextStyle(fontFamily: ownFamily[f])),
                       selected: style.font == f,
                       onSelected: (_) => pick(ComposeStyle(font: f, sizePt: style.sizePt)),
                     ),
+                  ActionChip(
+                    key: const ValueKey('letter_font_add'),
+                    avatar: const Icon(AppIcons.add, size: Sizes.iconRow),
+                    label: Text(l10n.tr('uiFontAdd')),
+                    onPressed: () async {
+                      final r = await pickOwnFont(prefs);
+                      if (!ctx.mounted) return;
+                      setLocal(() => bad = r.bad);
+                      if (r.font != null) pick(ComposeStyle(font: r.font!.css, sizePt: style.sizePt));
+                    },
+                  ),
                 ],
               ),
+              if (bad)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.xs),
+                  child: Text(l10n.tr('uiFontFileBad'),
+                      style: theme.textTheme.bodySmall?.copyWith(color: AppColors.errorText(ctx))),
+                ),
               const SizedBox(height: Space.m),
               Text(l10n.tr('fontSize'), style: theme.textTheme.labelLarge),
               const SizedBox(height: Space.xs),
@@ -1556,7 +1585,7 @@ void _pickComposeStyle(BuildContext context, WidgetRef ref, String accountId) {
                 child: Text(
                   l10n.tr('composeStyleSample'),
                   style: TextStyle(
-                    fontFamily: style.font,
+                    fontFamily: LetterFonts.viewFamily(style.font, theme.platform) ?? style.font,
                     fontFamilyFallback: const ['Carlito', 'Arial', 'Roboto'],
                     fontSize: style.sizePt * 4 / 3,
                     height: 1.3,
@@ -1575,6 +1604,6 @@ void _pickComposeStyle(BuildContext context, WidgetRef ref, String accountId) {
           ),
         ),
       );
-    }),
+    })),
   );
 }

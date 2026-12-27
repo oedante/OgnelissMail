@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Svar til alle</string>
     <string name="forwardTitle">Videresend</string>
     <string name="composeStyle">Tekststil</string>
-    <string name="composeStyleHint">Skrifttype og størrelse for mails fra denne postkasse. Formateringslinjen åbnes med knappen »Aa«.</string>
+    <string name="composeStyleHint">Skrifttype og størrelse for mails fra denne postkasse. I selve mailen ændres de med knappen »Aa«. Modtageren ser kun din egen skrifttype, hvis den også findes på modtagerens enhed – ellers en lignende standardskrift.</string>
     <string name="composeStyleSample">Hej alle sammen,\nsådan kommer teksten i din mail til at se ud.</string>
     <string name="font">Skrifttype</string>
     <string name="formatting">Formatering</string>
@@ -3670,7 +3670,6 @@
     <string name="uiFontRobotoHint">Som hidtil</string>
     <string name="uiFontSystem">System</string>
     <string name="uiFontSystemHint">Enhedens skrifttype, som i andre apps</string>
-    <string name="uiFontCustom">Egen skrifttype</string>
     <string name="uiFontCustomHint">TTF- eller OTF-fil</string>
     <string name="uiFontFileBad">Filen er ikke en skrifttype: vælg TTF eller OTF</string>
     <string name="uiFontDyslexiaNote">Skrifttypen til ordblinde er slået til (Tilgængelighed) og har forrang for dette valg.</string>
@@ -4666,4 +4665,13 @@
     <string name="gmailStep2">Opret en app-adgangskode. Navnet er valgfrit, for eksempel Ogneliss.</string>
     <string name="gmailStep3">Kopiér adgangskoden på 16 bogstaver, og indsæt den i feltet nedenfor.</string>
     <string name="smartFoldersManageHint">Opret din egen, ret betingelser, slet</string>
+    <string name="callVia">Ring med</string>
+    <string name="callViaPhone">Telefon</string>
+    <string name="callViaAlways">Ring altid sådan</string>
+    <string name="callViaSetting">Ring med</string>
+    <string name="callViaAsk">Spørg</string>
+    <string name="callViaHint">Hvis nummeret kan ringes op i WhatsApp, Telegram, Viber eller Signal</string>
+    <string name="phoneOpenChat">Åbn chat</string>
+    <string name="calls">Opkald</string>
+    <string name="uiFontAdd">Tilføj skrifttype</string>
 </resources>

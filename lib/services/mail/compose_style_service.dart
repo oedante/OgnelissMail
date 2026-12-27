@@ -9,10 +9,11 @@ import 'dart:convert';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/theme/ui_font_loader.dart' show OwnFont;
 import '../../data/providers/shared_prefs_provider.dart';
 
 class ComposeStyle {
-  /// Ключ шрифта из [fonts].
+  /// Ключ шрифта из [fonts] или свой шрифт ([OwnFont.css]).
   final String font;
 
   /// Размер в пунктах (как в Outlook).
@@ -24,32 +25,45 @@ class ComposeStyle {
   static const fallback = ComposeStyle();
 
   /// Шрифты: ключ → CSS-семейство с запасными вариантами (у получателя
-  /// может не оказаться выбранного шрифта).
+  /// может не оказаться выбранного шрифта). По точному набору приложение
+  /// узнаёт свой выбор (LetterFonts.nameOf) — отсюда Roboto и Noto Serif:
+  /// «Arial, Helvetica, sans-serif» пишут и другие программы.
   static const fonts = <String, String>{
     'Calibri': 'Calibri, Carlito, Arial, sans-serif',
-    'Arial': 'Arial, Helvetica, sans-serif',
+    'Arial': 'Arial, Helvetica, Roboto, sans-serif',
     'Segoe UI': '"Segoe UI", Roboto, Arial, sans-serif',
-    'Verdana': 'Verdana, Geneva, sans-serif',
-    'Tahoma': 'Tahoma, Verdana, sans-serif',
-    'Times New Roman': '"Times New Roman", Times, serif',
-    'Georgia': 'Georgia, serif',
+    'Verdana': 'Verdana, Geneva, Roboto, sans-serif',
+    'Tahoma': 'Tahoma, Verdana, Roboto, sans-serif',
+    'Trebuchet MS': '"Trebuchet MS", Tahoma, Roboto, sans-serif',
+    'Times New Roman': '"Times New Roman", Times, "Noto Serif", serif',
+    'Georgia': 'Georgia, "Noto Serif", serif',
+    'Courier New': '"Courier New", Courier, "Droid Sans Mono", monospace',
+    'Comic Sans MS': '"Comic Sans MS", casual, cursive',
   };
+
+  /// Свой шрифт (файл пользователя, 27.12.2026): у получателя без этого
+  /// шрифта — Arial. [name] — [OwnFont.css].
+  static String ownFamily(String name) => '"$name", Arial, sans-serif';
 
   static const sizes = [10, 11, 12, 14];
 
-  String get family => fonts[font] ?? fonts['Calibri']!;
+  String get family => fonts[font] ?? ownFamily(font);
 
   /// CSS для тела письма.
   String get css => 'font-family:$family;font-size:${sizePt}pt';
+
+  /// Текст письма в этом стиле — так он уходит получателю.
+  String wrap(String html) => '<div style="${css.replaceAll('"', "'")}">$html</div>';
 
   String get label => '$font, $sizePt';
 
   Map<String, Object> toJson() => {'font': font, 'size': sizePt};
 
-  factory ComposeStyle.fromJson(Map<String, dynamic> m) => ComposeStyle(
-        font: fonts.containsKey(m['font']) ? m['font'] as String : 'Calibri',
-        sizePt: (m['size'] as num?)?.toInt() ?? 11,
-      );
+  factory ComposeStyle.fromJson(Map<String, dynamic> m) {
+    // Не из списка — свой шрифт; имя попадает в стиль письма.
+    final font = OwnFont.cssOf('${m['font'] ?? ''}');
+    return ComposeStyle(font: font.isEmpty ? 'Calibri' : font, sizePt: (m['size'] as num?)?.toInt() ?? 11);
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -84,6 +98,13 @@ class ComposeStylesNotifier extends StateNotifier<Map<String, ComposeStyle>> {
 
   static ComposeStyle styleFor(Map<String, ComposeStyle> all, String? accountId) =>
       (accountId == null ? null : all[accountId]) ?? ComposeStyle.fallback;
+
+  /// Свой шрифт [css] удалён: ящики с ним — снова шрифт по умолчанию.
+  Future<void> forgetFont(String css) async {
+    for (final e in Map.of(state).entries) {
+      if (e.value.font == css) await set(e.key, ComposeStyle(sizePt: e.value.sizePt));
+    }
+  }
 
   /// [style] null — вернуть стиль по умолчанию.
   Future<void> set(String accountId, ComposeStyle? style) async {

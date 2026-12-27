@@ -88,6 +88,10 @@
 		<string>mailto</string>
 		<string>tel</string>
 		<string>sms</string>
+		<string>whatsapp</string>
+		<string>tg</string>
+		<string>viber</string>
+		<string>sgnl</string>
 	</array>
 
 	<!-- Разрешения. Тексты на 4 языках — в */InfoPlist.strings. -->

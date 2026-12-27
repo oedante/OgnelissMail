@@ -56,6 +56,11 @@ import '../../compose/widgets/mail_tips_strip.dart';
 import '../../settings/providers/feature_flags_provider.dart';
 import '../providers/mail_providers.dart' show accountsProvider;
 import '../../../core/errors/error_text.dart';
+import '../../../core/theme/ui_font_loader.dart' show uiFontRevisionProvider;
+import '../../../core/theme/ui_fonts.dart' show UiFonts;
+import '../../../services/mail/compose_style_service.dart';
+import '../../../services/mail/letter_fonts.dart';
+import '../../settings/providers/settings_provider.dart' show settingsProvider;
 
 /// Связь строки быстрого ответа с кнопками под письмом (1.7.3): кнопки
 /// «Ответить» и «Ответить всем» узнают, набран ли текст, и отправляют его.
@@ -407,6 +412,15 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     }).toString()));
   }
 
+  /// Шрифт писем ящика (27.12.2026): ответ набирается тем же, чем уйдёт.
+  String? _letterFont(BuildContext context) {
+    ref.watch(uiFontRevisionProvider);
+    final platform = Theme.of(context).platform;
+    final own = ref.watch(settingsProvider.select((s) => !s.dyslexiaFont && s.uiFont == UiFonts.customId));
+    final style = ComposeStylesNotifier.styleFor(ref.watch(composeStylesProvider), widget.email.accountId);
+    return LetterFonts.fieldFamily(style.font, platform, ownUi: own);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -490,6 +504,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
               child: TextField(
                 controller: _text,
                 focusNode: _focus,
+                style: TextStyle(fontFamily: _letterFont(context)),
                 minLines: 1,
                 maxLines: 5,
                 textCapitalization: TextCapitalization.sentences,

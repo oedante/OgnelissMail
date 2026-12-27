@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Allen antworten</string>
     <string name="forwardTitle">Weiterleiten</string>
     <string name="composeStyle">Textstil</string>
-    <string name="composeStyleHint">Schriftart und -größe für Nachrichten dieses Postfachs. Die Formatierungsleiste öffnet sich mit „Aa“.</string>
+    <string name="composeStyleHint">Schriftart und -größe für Nachrichten dieses Postfachs. In der Nachricht ändern Sie sie mit „Aa“. Ihre eigene Schriftart sehen Empfänger nur, wenn sie auch auf ihrem Gerät vorhanden ist, sonst eine ähnliche Standardschrift.</string>
     <string name="composeStyleSample">Hallo zusammen,\nso sieht der Text Ihrer Nachricht aus.</string>
     <string name="font">Schriftart</string>
     <string name="formatting">Formatierung</string>
@@ -3670,7 +3670,6 @@
     <string name="uiFontRobotoHint">Wie bisher</string>
     <string name="uiFontSystem">System</string>
     <string name="uiFontSystemHint">Schrift des Geräts, wie in anderen Apps</string>
-    <string name="uiFontCustom">Eigene Schriftart</string>
     <string name="uiFontCustomHint">TTF- oder OTF-Datei</string>
     <string name="uiFontFileBad">Die Datei ist keine Schriftart: TTF oder OTF wählen</string>
     <string name="uiFontDyslexiaNote">Die Legasthenie-Schrift ist aktiv (Bedienungshilfen) — sie hat Vorrang vor dieser Auswahl.</string>
@@ -4666,4 +4665,13 @@
     <string name="gmailStep2">Erstellen Sie ein App-Passwort. Der Name ist beliebig, zum Beispiel Ogneliss.</string>
     <string name="gmailStep3">Kopieren Sie das Passwort aus 16 Buchstaben und fügen Sie es unten ein.</string>
     <string name="smartFoldersManageHint">Eigene erstellen, Bedingungen ändern, löschen</string>
+    <string name="callVia">Anrufen mit</string>
+    <string name="callViaPhone">Telefon</string>
+    <string name="callViaAlways">Immer so anrufen</string>
+    <string name="callViaSetting">Anrufen mit</string>
+    <string name="callViaAsk">Nachfragen</string>
+    <string name="callViaHint">Wenn die Nummer über WhatsApp, Telegram, Viber oder Signal erreichbar ist</string>
+    <string name="phoneOpenChat">Chat öffnen</string>
+    <string name="calls">Anrufe</string>
+    <string name="uiFontAdd">Schriftart hinzufügen</string>
 </resources>

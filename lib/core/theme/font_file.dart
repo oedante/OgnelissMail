@@ -10,7 +10,11 @@ import 'dart:typed_data';
 class FontFile {
   /// Название из файла («PT Sans Caption»); null — не записано.
   final String? name;
-  const FontFile._(this.name);
+
+  /// Семейство («PT Sans») — под этим именем шрифт знают письма, Outlook и
+  /// браузеры; null — не записано.
+  final String? family;
+  const FontFile._(this.name, this.family);
 
   static const _required = {'cmap', 'head', 'hhea', 'hmtx', 'maxp'};
 
@@ -32,15 +36,16 @@ class FontFile {
       if (!_required.every(tables.containsKey)) return null;
       if (!const ['glyf', 'CFF ', 'CFF2'].any(tables.containsKey)) return null;
       final n = tables['name'];
-      return FontFile._(n == null ? null : _name(bytes, d, n.$1));
+      final names = n == null ? const <int, String>{} : _names(bytes, d, n.$1);
+      return FontFile._(names[4] ?? names[1], names[1] ?? names[4]);
     } catch (_) {
       return null;
     }
   }
 
-  /// Полное название (4), иначе семейство (1): Windows — UTF-16, старые
-  /// шрифты Mac — однобайтное.
-  static String? _name(Uint8List bytes, ByteData d, int at) {
+  /// Полное название (4) и семейство (1): Windows — UTF-16, старые шрифты
+  /// Mac — однобайтное.
+  static Map<int, String> _names(Uint8List bytes, ByteData d, int at) {
     try {
       final count = d.getUint16(at + 2);
       final strings = at + d.getUint16(at + 4);
@@ -60,10 +65,12 @@ class FontFile {
           found.putIfAbsent(id, () => text);
         }
       }
-      final name = (found[4] ?? found[1])?.trim();
-      return name == null || name.isEmpty ? null : name;
+      return {
+        for (final e in found.entries)
+          if (e.value.trim().isNotEmpty) e.key: e.value.trim(),
+      };
     } catch (_) {
-      return null;
+      return const {};
     }
   }
 }

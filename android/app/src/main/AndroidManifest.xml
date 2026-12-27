@@ -428,6 +428,12 @@
         <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="tel"/></intent>
         <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="smsto"/></intent>
         <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="sms"/></intent>
+        <!-- «Открыть чат» по номеру телефона (27.12.2026): установлен ли
+             мессенджер. -->
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="whatsapp"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="tg"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="viber"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="sgnl"/></intent>
         <!-- Открытие вложений во внешних приложениях (Android 11+: без этого
              open_filex не видит ни одного приложения и молча ничего не делает). -->
         <intent><action android:name="android.intent.action.VIEW"/><data android:mimeType="*/*"/></intent>

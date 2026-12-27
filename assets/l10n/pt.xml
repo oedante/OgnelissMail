@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Responder a todos</string>
     <string name="forwardTitle">Encaminhar</string>
     <string name="composeStyle">Estilo do texto</string>
-    <string name="composeStyleHint">Fonte e tamanho das mensagens desta caixa de correio. A barra de formatação abre com o botão “Aa”.</string>
+    <string name="composeStyleHint">Fonte e tamanho das mensagens desta caixa de correio. Na mensagem, altere-os com o botão “Aa”. O destinatário só vê a sua fonte própria se ela também estiver no dispositivo dele; caso contrário, uma padrão parecida.</string>
     <string name="composeStyleSample">Olá a todos,\neste é o aspecto do texto da sua mensagem.</string>
     <string name="font">Fonte</string>
     <string name="formatting">Formatação</string>
@@ -3670,7 +3670,6 @@
     <string name="uiFontRobotoHint">Como antes</string>
     <string name="uiFontSystem">Do sistema</string>
     <string name="uiFontSystemHint">Fonte do dispositivo, como nos outros apps</string>
-    <string name="uiFontCustom">Fonte própria</string>
     <string name="uiFontCustomHint">Arquivo TTF ou OTF</string>
     <string name="uiFontFileBad">O arquivo não é uma fonte: escolha TTF ou OTF</string>
     <string name="uiFontDyslexiaNote">A fonte para dislexia está ativada (Acessibilidade) e tem prioridade sobre esta escolha.</string>
@@ -4666,4 +4665,13 @@
     <string name="gmailStep2">Crie uma senha de app. O nome pode ser qualquer um, por exemplo Ogneliss.</string>
     <string name="gmailStep3">Copie a senha de 16 letras e cole no campo abaixo.</string>
     <string name="smartFoldersManageHint">Criar a sua, alterar condições, excluir</string>
+    <string name="callVia">Ligar com</string>
+    <string name="callViaPhone">Telefone</string>
+    <string name="callViaAlways">Ligar sempre assim</string>
+    <string name="callViaSetting">Ligar com</string>
+    <string name="callViaAsk">Perguntar</string>
+    <string name="callViaHint">Se for possível ligar para o número pelo WhatsApp, Telegram, Viber ou Signal</string>
+    <string name="phoneOpenChat">Abrir conversa</string>
+    <string name="calls">Chamadas</string>
+    <string name="uiFontAdd">Adicionar fonte</string>
 </resources>

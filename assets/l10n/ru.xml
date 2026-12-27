@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Ответ всем</string>
     <string name="forwardTitle">Пересылка</string>
     <string name="composeStyle">Стиль текста</string>
-    <string name="composeStyleHint">Шрифт и размер писем этого ящика. Панель форматирования в письме открывается кнопкой «Aa».</string>
+    <string name="composeStyleHint">Шрифт и размер писем этого ящика. В самом письме их меняет кнопка «Aa». Свой шрифт получатель увидит, если он есть и на его устройстве, иначе — похожий стандартный.</string>
     <string name="composeStyleSample">Добрый день, коллеги,\nтак будет выглядеть текст письма.</string>
     <string name="font">Шрифт</string>
     <string name="formatting">Форматирование</string>
@@ -3720,7 +3720,6 @@
     <string name="uiFontRobotoHint">Как раньше</string>
     <string name="uiFontSystem">Системный</string>
     <string name="uiFontSystemHint">Шрифт устройства, как в других приложениях</string>
-    <string name="uiFontCustom">Свой шрифт</string>
     <string name="uiFontCustomHint">Файл TTF или OTF</string>
     <string name="uiFontFileBad">Это не шрифт: нужен файл TTF или OTF</string>
     <string name="uiFontDyslexiaNote">Сейчас включён шрифт для дислексии (Специальные возможности) — он важнее этого выбора.</string>
@@ -4720,4 +4719,13 @@
     <string name="gmailStep2">Создайте пароль приложения. Название — любое, например Ogneliss.</string>
     <string name="gmailStep3">Скопируйте пароль из 16 букв и вставьте его в поле ниже.</string>
     <string name="smartFoldersManageHint">Создать свою, изменить условия, удалить</string>
+    <string name="callVia">Чем позвонить</string>
+    <string name="callViaPhone">Телефон</string>
+    <string name="callViaAlways">Всегда звонить так</string>
+    <string name="callViaSetting">Чем звонить</string>
+    <string name="callViaAsk">Спрашивать</string>
+    <string name="callViaHint">Если у номера есть звонки в WhatsApp, Telegram, Viber или Signal</string>
+    <string name="phoneOpenChat">Открыть чат</string>
+    <string name="calls">Звонки</string>
+    <string name="uiFontAdd">Добавить шрифт</string>
 </resources>

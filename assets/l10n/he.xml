@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">השב לכולם</string>
     <string name="forwardTitle">העברה</string>
     <string name="composeStyle">סגנון טקסט</string>
-    <string name="composeStyleHint">גופן וגודל להודעות מתיבת דואר זו. סרגל העיצוב נפתח בלחצן “Aa”.</string>
+    <string name="composeStyleHint">גופן וגודל להודעות מתיבת דואר זו. בתוך ההודעה משנים אותם בלחצן “Aa”. הנמען יראה גופן משלך רק אם הוא קיים גם במכשיר שלו, אחרת – גופן רגיל דומה.</string>
     <string name="composeStyleSample">שלום לכולם,\nכך ייראה הטקסט של ההודעה שלך.</string>
     <string name="font">גופן</string>
     <string name="formatting">עיצוב</string>
@@ -3693,7 +3693,6 @@
     <string name="uiFontRobotoHint">כמו קודם</string>
     <string name="uiFontSystem">מערכת</string>
     <string name="uiFontSystemHint">הגופן של המכשיר, כמו ביישומים אחרים</string>
-    <string name="uiFontCustom">גופן משלך</string>
     <string name="uiFontCustomHint">קובץ TTF או OTF</string>
     <string name="uiFontFileBad">הקובץ אינו גופן: יש לבחור קובץ TTF או OTF</string>
     <string name="uiFontDyslexiaNote">גופן לדיסלקציה מופעל (נגישות) — הוא קודם לבחירה הזו.</string>
@@ -4691,4 +4690,13 @@
     <string name="gmailStep2">צור סיסמת אפליקציה. השם יכול להיות כל שם, למשל Ogneliss.</string>
     <string name="gmailStep3">העתק את הסיסמה בת 16 האותיות והדבק אותה בשדה למטה.</string>
     <string name="smartFoldersManageHint">יצירת תיקייה משלכם, שינוי תנאים, מחיקה</string>
+    <string name="callVia">התקשרות באמצעות</string>
+    <string name="callViaPhone">טלפון</string>
+    <string name="callViaAlways">להתקשר תמיד כך</string>
+    <string name="callViaSetting">התקשרות באמצעות</string>
+    <string name="callViaAsk">לשאול</string>
+    <string name="callViaHint">אם אפשר להתקשר למספר ב-WhatsApp, Telegram, Viber או Signal</string>
+    <string name="phoneOpenChat">פתיחת צ׳אט</string>
+    <string name="calls">שיחות</string>
+    <string name="uiFontAdd">הוספת גופן</string>
 </resources>

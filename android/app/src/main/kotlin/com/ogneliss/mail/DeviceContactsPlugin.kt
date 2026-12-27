@@ -22,6 +22,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.ContactsContract
+import android.telecom.TelecomManager
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.util.concurrent.Executors
@@ -97,9 +98,42 @@ object DeviceContactsPlugin {
                         result.success(ok)
                     }
                 }
+                // «Чем позвонить» → «Телефон»: приложение, выбранное на телефоне
+                // для звонков, — сразу, без окна «Открыть с помощью» (там ещё
+                // и мессенджеры, которые открывают tel:).
+                "dial" -> {
+                    val uri = call.argument<String>("uri") ?: ""
+                    val pkg = dialer(app)
+                    val ok = pkg != null && uri.startsWith("tel:") && try {
+                        app.startActivity(
+                            Intent(Intent.ACTION_DIAL, Uri.parse(uri)).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                        true
+                    } catch (e: Exception) {
+                        false
+                    }
+                    result.success(ok)
+                }
+                "dialerName" -> {
+                    val name = try {
+                        dialer(app)?.let {
+                            app.packageManager.getApplicationLabel(app.packageManager.getApplicationInfo(it, 0)).toString()
+                        }
+                    } catch (e: Exception) {
+                        null
+                    }
+                    result.success(name)
+                }
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /// Приложение «Телефон» по умолчанию; null — нет (планшет без звонков).
+    private fun dialer(context: Context): String? = try {
+        context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
+    } catch (e: Exception) {
+        null
     }
 
     /// Строки приложений-мессенджеров у контактов телефона с этим номером:
@@ -135,7 +169,8 @@ object DeviceContactsPlugin {
             null,
             null,
         )?.use { c ->
-            while (c.moveToNext() && out.size < 8) {
+            // У одного мессенджера — до трёх строк (сообщение, звонок, видео).
+            while (c.moveToNext() && out.size < 24) {
                 val id = c.getLong(0)
                 val mime = c.getString(1) ?: continue
                 val action = (c.getString(3) ?: c.getString(2) ?: "").trim()

@@ -1252,7 +1252,7 @@
     <string name="replyAllTitle">Balas semua</string>
     <string name="forwardTitle">Teruskan</string>
     <string name="composeStyle">Gaya teks</string>
-    <string name="composeStyleHint">Font dan ukuran untuk email dari kotak surat ini. Bilah pemformatan dibuka dengan tombol “Aa”.</string>
+    <string name="composeStyleHint">Font dan ukuran untuk email dari kotak surat ini. Di dalam email, ubah dengan tombol “Aa”. Penerima melihat font Anda sendiri hanya jika font itu juga ada di perangkatnya; jika tidak, font standar yang mirip.</string>
     <string name="composeStyleSample">Halo semuanya,\nseperti inilah tampilan teks email Anda.</string>
     <string name="font">Font</string>
     <string name="formatting">Pemformatan</string>
@@ -3645,7 +3645,6 @@
     <string name="uiFontRobotoHint">Seperti sebelumnya</string>
     <string name="uiFontSystem">Sistem</string>
     <string name="uiFontSystemHint">Font perangkat, seperti di aplikasi lain</string>
-    <string name="uiFontCustom">Font sendiri</string>
     <string name="uiFontCustomHint">File TTF atau OTF</string>
     <string name="uiFontFileBad">File ini bukan font: pilih file TTF atau OTF</string>
     <string name="uiFontDyslexiaNote">Font disleksia aktif (Aksesibilitas) — font itu didahulukan dari pilihan ini.</string>
@@ -4639,4 +4638,13 @@
     <string name="gmailStep2">Buat sandi aplikasi. Namanya bebas, misalnya Ogneliss.</string>
     <string name="gmailStep3">Salin sandi 16 huruf itu dan tempel di kolom di bawah.</string>
     <string name="smartFoldersManageHint">Buat sendiri, ubah syarat, hapus</string>
+    <string name="callVia">Telepon dengan</string>
+    <string name="callViaPhone">Telepon</string>
+    <string name="callViaAlways">Selalu telepon seperti ini</string>
+    <string name="callViaSetting">Telepon dengan</string>
+    <string name="callViaAsk">Tanyakan</string>
+    <string name="callViaHint">Jika nomor bisa dihubungi lewat WhatsApp, Telegram, Viber, atau Signal</string>
+    <string name="phoneOpenChat">Buka chat</string>
+    <string name="calls">Panggilan</string>
+    <string name="uiFontAdd">Tambahkan font</string>
 </resources>

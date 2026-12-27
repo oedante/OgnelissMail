@@ -108,6 +108,7 @@ import '../mail/transport/mail_transport.dart';
 import '../home_widget_service.dart';
 import '../../features/mail/providers/folder_names.dart' show localizedFolderName;
 import 'new_folders.dart';
+import '../../core/utils/clock_format.dart';
 import '../../features/mail/providers/mail_providers.dart'
     show emailModelFromRow, accountsProvider, activeAccountProvider, folderFromRow, controlRevisionProvider;
 
@@ -478,7 +479,9 @@ class SyncService {
       final until = engine.serverBusyUntil(a.id);
       if (until == null) continue;
       final t = until.toLocal();
-      busy.add('${a.email} — ${_l10n().tr('syncBusyUntil').replaceAll('{time}', '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}')}');
+      final l10n = _l10n();
+      busy.add('${a.email} — '
+          '${l10n.tr('syncBusyUntil').replaceAll('{time}', ClockFormat.time(l10n.localeCode).format(t))}');
     }
     // Сводка режима фокуса — и при частичных ошибках ящиков.
     unawaited(_releaseFocusDigest());

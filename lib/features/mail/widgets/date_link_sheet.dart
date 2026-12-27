@@ -23,19 +23,20 @@ import '../../../widgets/ui/action_sheet.dart';
 import '../../calendar/screens/create_event_screen.dart' show defaultMeetingLength;
 import '../../tasks/task_quick_parser.dart' show ParsedTask;
 import '../../tasks/widgets/task_editor_sheet.dart' show showTaskEditor;
+import '../../../core/utils/clock_format.dart';
 
 /// «пт, 6 нояб. · 15:00–16:00» — день и время даты из письма.
 String dateLinkLabel(BuildContext context, DateLinkTarget t) {
   final loc = Localizations.localeOf(context).toLanguageTag();
   final day = DateFormat.yMMMEd(loc).format(t.from);
   if (t.allDay) return day;
-  final hm = DateFormat.Hm(loc);
+  final hm = ClockFormat.time(loc);
   final to = t.to;
   if (to == null) return '$day · ${hm.format(t.from)}';
   final same = to.year == t.from.year && to.month == t.from.month && to.day == t.from.day;
   return same
       ? '$day · ${hm.format(t.from)}–${hm.format(to)}'
-      : '$day · ${hm.format(t.from)} – ${DateFormat.MMMEd(loc).add_Hm().format(to)}';
+      : '$day · ${hm.format(t.from)} – ${DateFormat.MMMEd(loc).format(to)} ${hm.format(to)}';
 }
 
 /// Тема письма без «Re:», «Fwd:».

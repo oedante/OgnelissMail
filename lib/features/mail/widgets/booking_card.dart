@@ -22,6 +22,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/booking_parser.dart';
 import '../../../services/mail/unsubscribe_service.dart' show senderAuthenticated;
 import '../../../services/security/sender_safety_service.dart';
+import '../../../core/utils/clock_format.dart';
 
 class BookingCards extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -89,7 +90,7 @@ class _BookingCardsState extends ConsumerState<BookingCards> {
     final s = b.start;
     if (s == null) return '';
     final day = DateFormat('EEE, d MMM', loc);
-    final t = DateFormat.Hm(loc);
+    final t = ClockFormat.time(loc);
     final e = b.end;
     if (e == null) return '${day.format(s)}, ${t.format(s)}';
     final sameDay = s.year == e.year && s.month == e.month && s.day == e.day;

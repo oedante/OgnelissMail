@@ -37,6 +37,7 @@ import '../background/work_scheduler.dart';
 import '../notifications/reminder_scheduler_service.dart' show reminderSchedulerProvider;
 import 'assignment_codec.dart';
 import 'assignment_store.dart';
+import '../../core/utils/clock_format.dart';
 
 export 'assignment_codec.dart' show AssignmentStatus, AssignmentAct, AssignmentCodec;
 export 'assignment_store.dart' show AssignmentView, dueHasTime;
@@ -85,9 +86,13 @@ class AssignmentService {
   }
 
   // Срок со временем — с часами и минутами (13.11.2026).
-  String _dueShort(DateTime d) => DateFormat(dueHasTime(d) ? 'dd.MM HH:mm' : 'dd.MM').format(d);
-  String _dueLong(DateTime d, AppLocalizations l10n) =>
-      DateFormat(dueHasTime(d) ? 'EEEE, d MMMM, HH:mm' : 'EEEE, d MMMM', l10n.localeCode).format(d);
+  String _dueShort(DateTime d, AppLocalizations l10n) => dueHasTime(d)
+      ? ClockFormat.at('dd.MM', l10n.localeCode, separator: ' ').format(d)
+      : DateFormat('dd.MM').format(d);
+  String _dueLong(DateTime d, AppLocalizations l10n) => (dueHasTime(d)
+          ? ClockFormat.at('EEEE, d MMMM', l10n.localeCode)
+          : DateFormat('EEEE, d MMMM', l10n.localeCode))
+      .format(d);
 
   /// Приветствие письма поручения — то же, что в редакторе письма
   /// (GreetingHelper, 14.11.2026, замечание владельца: было «Семенов,
@@ -172,7 +177,7 @@ class AssignmentService {
       final subject = AssignmentCodec.subject(
           prefix: l10n.tr(important ? 'assignSubjectImportant' : 'assignSubject'),
           title: title,
-          due: due == null ? null : l10n.tr('assignDueShort').replaceAll('{due}', _dueShort(due)));
+          due: due == null ? null : l10n.tr('assignDueShort').replaceAll('{due}', _dueShort(due, l10n)));
       await AssignmentStore.insert(_db,
           subject: subject,
           id: id,
@@ -258,7 +263,7 @@ class AssignmentService {
         'Re: ${AssignmentCodec.subject(
           prefix: l10n.tr(v.important ? 'assignSubjectImportant' : 'assignSubject'),
           title: v.row.title,
-          due: v.due == null ? null : l10n.tr('assignDueShort').replaceAll('{due}', _dueShort(v.due!)),
+          due: v.due == null ? null : l10n.tr('assignDueShort').replaceAll('{due}', _dueShort(v.due!, l10n)),
         )}';
   }
 
@@ -634,7 +639,7 @@ class AssignmentService {
 
   String _dates(DateTime? start, DateTime? due, AppLocalizations l10n) {
     final f = DateFormat('d MMM', l10n.localeCode);
-    String end(DateTime d) => dueHasTime(d) ? DateFormat('d MMM, HH:mm', l10n.localeCode).format(d) : f.format(d);
+    String end(DateTime d) => dueHasTime(d) ? ClockFormat.at('d MMM', l10n.localeCode).format(d) : f.format(d);
     if (start != null && due != null) return '${f.format(start)} — ${end(due)}';
     if (due != null) return l10n.tr('assignDueShort').replaceAll('{due}', end(due));
     if (start != null) return f.format(start);
@@ -678,7 +683,7 @@ class AssignmentService {
     final projectSubject = AssignmentCodec.subject(
         prefix: l10n.tr('assignProjectSubject'),
         title: d.title,
-        due: projectDue == null ? null : l10n.tr('assignDueShort').replaceAll('{due}', _dueShort(projectDue)));
+        due: projectDue == null ? null : l10n.tr('assignDueShort').replaceAll('{due}', _dueShort(projectDue, l10n)));
     await AssignmentStore.insert(_db,
         subject: projectSubject,
         id: pid,
@@ -1504,7 +1509,7 @@ class AssignmentService {
       'Re: ${AssignmentCodec.subject(
         prefix: l10n.tr('assignProjectSubject'),
         title: p.row.title,
-        due: p.due == null ? null : l10n.tr('assignDueShort').replaceAll('{due}', _dueShort(p.due!)),
+        due: p.due == null ? null : l10n.tr('assignDueShort').replaceAll('{due}', _dueShort(p.due!, l10n)),
       )}';
 
   /// Письмо проекта всем участникам: что изменилось ([changes]) или ход
@@ -2142,7 +2147,8 @@ class AssignmentService {
 
 /// Срок поручения «до {дата}» для экранов.
 String assignmentDueText(DateTime due, AppLocalizations l10n) =>
-    DateFormat(dueHasTime(due) ? 'EEE, d MMM, HH:mm' : 'EEE, d MMM', l10n.localeCode).format(due);
+    (dueHasTime(due) ? ClockFormat.at('EEE, d MMM', l10n.localeCode) : DateFormat('EEE, d MMM', l10n.localeCode))
+        .format(due);
 
 /// Срок [day] (дата) с временем прежнего срока [keep] — перенос «на завтра»
 /// не теряет назначенный час.

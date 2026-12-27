@@ -994,7 +994,7 @@
     <string name="checkAvailability">Müsaitliği kontrol et</string>
     <string name="attendeeAvailability">Katılımcıların müsaitliği</string>
     <string name="noAvailabilityData">Müsaitlik verisi yok</string>
-    <string name="everyoneFree">Seçilen günde herkes müsait (8:00–20:00)</string>
+    <string name="everyoneFree">Seçilen günde herkes müsait ({window})</string>
     <string name="busyIntervals">Meşgul aralıklar:</string>
     <string name="freeStatus">müsait</string>
     <string name="busyStatus">meşgul</string>
@@ -4347,7 +4347,7 @@
     <string name="faq_settings_4_a">Ayarlardaki bir öğeye basılı tutun (bilgisayarda sağ tıklayın): neyi etkilediğine dair bir açıklama ve «Sorular ve yanıtlar» bölümünden onunla ilgili yanıtlar açılır. Adın yanındaki «?» simgesi de aynısını açar.</string>
     <string name="notifyPeopleConversations">Kişilerden gelen e-postalar için sohbetler</string>
     <string name="notifyPeopleConversationsDesc">İş arkadaşlarından, kişilerden, yazıştığınız kişilerden ve kişisel kutulardan (Gmail, Outlook…) gelen, alıcılar arasında olduğunuz (en fazla 50) postalarda üzerinde uygulama simgesiyle gönderenin portresi; bültenler basit bildirim olarak</string>
-    <string name="offlineErrGateway">Kuruluşunuzun ağ geçidi bu ağdan gelen iletiyi engelledi (örneğin VPN) — ağ değiştiğinde otomatik olarak gönderilecek</string>
+    <string name="offlineErrGateway">Kuruluşunuzun ağ geçidi iletiyi reddetti (403) — uygulama otomatik olarak yeniden deneyecek. VPN kullanıyorsanız onsuz deneyin</string>
     <string name="tagsInsert">Alan ekle:</string>
     <string name="tagGroupRecipient">Alıcı</string>
     <string name="tagGroupTime">Zaman</string>

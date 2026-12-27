@@ -56,6 +56,7 @@ import '../../../data/models/calendar_event_model.dart' show EventFile;
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/wheel_pickers.dart';
 import '../../../widgets/ui/empty_state.dart';
+import '../../../core/utils/clock_format.dart';
 
 /// Событие по (id, аккаунт) — поток: правка или синхронизация обновляют экран.
 final eventByIdProvider =
@@ -274,9 +275,9 @@ class _EventDetails extends ConsumerWidget {
                       ? '${l10n.tr('allDay')} · ${l10n.tr('untilDate').replaceAll('{date}', DateFormat('d MMMM', locale).format(en.subtract(const Duration(days: 1))))}'
                       : l10n.tr('allDay'))
                   : (CalendarViewUtils.sameDay(s, en)
-                      ? '${DateFormat('HH:mm').format(s)} – ${DateFormat('HH:mm').format(en)} '
+                      ? '${ClockFormat.time(locale).format(s)} – ${ClockFormat.time(locale).format(en)} '
                           '(${CalendarViewUtils.durationLabel(en.difference(s), l10n)})'
-                      : '${DateFormat('HH:mm').format(s)} – ${DateFormat('d MMM, HH:mm', locale).format(en)}'),
+                      : '${ClockFormat.time(locale).format(s)} – ${ClockFormat.at('d MMM', locale).format(en)}'),
               trailing: _whenBadge(theme, l10n, s, en, now),
             ),
             if (recurring)
@@ -577,8 +578,8 @@ class _RepliesSection extends StatelessWidget {
       final s = a.toLocal(), e = b.toLocal();
       final same = s.year == e.year && s.month == e.month && s.day == e.day;
       return same
-          ? '${DateFormat('EEE, d MMM', loc).format(s)}, ${DateFormat.Hm(loc).format(s)}–${DateFormat.Hm(loc).format(e)}'
-          : '${DateFormat('d MMM, HH:mm', loc).format(s)} – ${DateFormat('d MMM, HH:mm', loc).format(e)}';
+          ? '${DateFormat('EEE, d MMM', loc).format(s)}, ${ClockFormat.time(loc).format(s)}–${ClockFormat.time(loc).format(e)}'
+          : '${ClockFormat.at('d MMM', loc).format(s)} – ${ClockFormat.at('d MMM', loc).format(e)}';
     }
 
     Widget chip(IconData icon, Color c, String label, int n) => Container(
@@ -619,7 +620,7 @@ class _RepliesSection extends StatelessWidget {
                   ),
                   const SizedBox(width: Space.s),
                   Expanded(child: Text(nameOf(r), style: theme.textTheme.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                  Text(DateFormat('d MMM, HH:mm', loc).format(r.at.toLocal()),
+                  Text(ClockFormat.at('d MMM', loc).format(r.at.toLocal()),
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor)),
                 ]),
                 if (r.comment.isNotEmpty)
@@ -1064,7 +1065,7 @@ class _MyResponseState extends ConsumerState<_MyResponse> {
         if (c == null || !mounted) return;
         final loc = l10n.localeCode;
         final when = '${DateFormat.yMMMMEEEEd(loc).format(t.start)}, '
-            '${DateFormat.Hm(loc).format(t.start)}–${DateFormat.Hm(loc).format(t.end)}';
+            '${ClockFormat.time(loc).format(t.start)}–${ClockFormat.time(loc).format(t.end)}';
         final line = l10n.tr('meetingProposedText').replaceAll('{t}', when);
         await _respond(response,
             comment: c.trim().isEmpty ? line : '${c.trim()}\n\n$line', proposedStart: t.start, proposedEnd: t.end);

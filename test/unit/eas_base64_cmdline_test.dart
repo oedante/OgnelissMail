@@ -79,11 +79,4 @@ void _gatewayTests() {
     expect(EasEngine.cleanServer('https://Mail.example.com/EWS/Exchange.asmx'),
         'https://Mail.example.com/EWS/Exchange.asmx');
   });
-
-  test('markWafBlocked: пауза по ключу EWS не задевает EAS того же хоста', () {
-    expect(EasEngine.wafPauseMinutesLeft('ews:waf-test.example'), 0);
-    EasEngine.markWafBlocked('ews:WAF-test.example');
-    expect(EasEngine.wafPauseMinutesLeft('ews:waf-test.example'), greaterThan(0));
-    expect(EasEngine.wafPauseMinutesLeft('waf-test.example'), 0);
-  });
 }

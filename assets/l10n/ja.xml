@@ -994,7 +994,7 @@
     <string name="checkAvailability">空き状況を確認</string>
     <string name="attendeeAvailability">出席者の空き状況</string>
     <string name="noAvailabilityData">空き状況のデータがありません</string>
-    <string name="everyoneFree">選択した日は全員が空いています（8:00–20:00）</string>
+    <string name="everyoneFree">選択した日は全員が空いています（{window}）</string>
     <string name="busyIntervals">予定のある時間帯：</string>
     <string name="freeStatus">空き</string>
     <string name="busyStatus">予定あり</string>
@@ -4326,7 +4326,7 @@
     <string name="faq_settings_4_a">設定の項目を長押しします（パソコンでは右クリック）。その項目が何に影響するかの説明と、「質問と回答」の関連する回答が開きます。名前の横の「?」アイコンでも同じものが開きます。</string>
     <string name="notifyPeopleConversations">人からのメールを会話に</string>
     <string name="notifyPeopleConversationsDesc">同僚、連絡先、やり取りした相手、個人のメールボックス（Gmail、Outlook など）から届き、あなたが宛先に含まれる（50 人まで）メールは、アプリアイコン付きの送信者の写真で表示。ニュースレターは通常の通知</string>
-    <string name="offlineErrGateway">組織のゲートウェイがこのネットワーク（VPN など）からのメッセージをブロックしました。ネットワークが切り替わると自動的に送信されます</string>
+    <string name="offlineErrGateway">組織のゲートウェイがメッセージを拒否しました（403）。アプリが自動的に再試行します。VPN を使用している場合は、オフにしてお試しください</string>
     <string name="tagsInsert">フィールドを挿入：</string>
     <string name="tagGroupRecipient">宛先</string>
     <string name="tagGroupTime">日時</string>

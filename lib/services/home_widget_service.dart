@@ -48,6 +48,7 @@ import 'calendar/meeting_link_service.dart';
 import 'calendar/pending_invites.dart' show loadPendingInvites;
 import 'sync/mail_freshness.dart';
 import 'sync/sync_schedule.dart';
+import '../core/utils/clock_format.dart';
 
 class HomeWidgetService {
   HomeWidgetService._();
@@ -275,7 +276,7 @@ class HomeWidgetService {
     } catch (_) {
       date = '${now.day}.${now.month.toString().padLeft(2, '0')}';
     }
-    final hm = DateFormat('HH:mm');
+    final hm = ClockFormat.time(l10n.localeCode);
     final start = DateTime(now.year, now.month, now.day);
     final end = start.add(const Duration(days: 1));
     final items = <Map<String, Object?>>[];
@@ -540,7 +541,7 @@ class HomeWidgetService {
         perAccount[m.accountId] = (perAccount[m.accountId] ?? 0) + 1;
       }
       final top = picked.take(10).toList();
-      _addMailRows(rows, top, ids, now, private, labels, colors, await _previews(db, top, private));
+      _addMailRows(rows, top, ids, l10n.localeCode, now, private, labels, colors, await _previews(db, top, private));
     }
     if (ids.isNotEmpty && kind == 'all') {
       final inboxes = await (db.select(db.folders)
@@ -569,7 +570,7 @@ class HomeWidgetService {
             .emailsLight((e) => e.accountId.isIn(ids) & e.folderId.isIn(inboxIds) & e.isRead.equals(false),
                 orderBy: (e) => [OrderingTerm(expression: e.receivedAt, mode: OrderingMode.desc)], limit: 10)
             .get();
-        _addMailRows(rows, latest, ids, now, private, labels, colors, await _previews(db, latest, private));
+        _addMailRows(rows, latest, ids, l10n.localeCode, now, private, labels, colors, await _previews(db, latest, private));
       }
     }
     // Когда почта обновлялась (1.6.48): по самому давнему ящику с
@@ -654,8 +655,8 @@ class HomeWidgetService {
     return out;
   }
 
-  static void _addMailRows(List<Map<String, Object?>> rows, Iterable<Email> mails, List<String> ids, DateTime now,
-      bool private, Map<String, String> labels, Map<String, int> colors,
+  static void _addMailRows(List<Map<String, Object?>> rows, Iterable<Email> mails, List<String> ids, String locale,
+      DateTime now, bool private, Map<String, String> labels, Map<String, int> colors,
       [Map<String, String> previews = const {}]) {
 final today = DateTime(now.year, now.month, now.day);
 for (final m in mails) {
@@ -664,7 +665,7 @@ for (final m in mails) {
       rows.add({
         'f': private ? (labels[m.accountId] ?? '') : name,
         's': private ? '' : (m.subject.trim().isEmpty ? '—' : m.subject.trim()),
-        't': at.isBefore(today) ? DateFormat('dd.MM').format(at) : DateFormat('HH:mm').format(at),
+        't': at.isBefore(today) ? DateFormat('dd.MM').format(at) : ClockFormat.time(locale).format(at),
         // Цвет ящика — метка слева от письма (несколько ящиков).
         if (ids.length > 1 && colors[m.accountId] != null) 'c': colors[m.accountId],
         'open': Uri(path: 'email', queryParameters: {'id': m.id, 'acc': m.accountId}).toString(),
@@ -857,7 +858,7 @@ for (final m in mails) {
       DateTime now, bool private, Map<String, int> colors,
       [Map<String, String> labels = const {}, List<String> allIds = const [], String? activeAccountId,
       bool weekNums = false]) async {
-    final hm = DateFormat('HH:mm');
+    final hm = ClockFormat.time(l10n.localeCode);
     final today = DateTime(now.year, now.month, now.day);
     final until = today.add(const Duration(days: 14));
     final items = <Map<String, Object?>>[];
@@ -1065,7 +1066,7 @@ for (final m in mails) {
       final day = DateTime(d.year, d.month, d.day);
       final diff = day.difference(today).inDays;
       final hasTime = d.hour != 0 || d.minute != 0;
-      final time = hasTime ? ' ${DateFormat('HH:mm').format(d)}' : '';
+      final time = hasTime ? ' ${ClockFormat.time(l10n.localeCode).format(d)}' : '';
       if (diff < 0) return l10n.tr('overdue');
       if (diff == 0) return '${l10n.tr('today')}$time';
       if (diff == 1) return '${l10n.tr('tomorrow')}$time';

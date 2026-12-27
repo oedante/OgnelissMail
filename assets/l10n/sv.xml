@@ -994,7 +994,7 @@
     <string name="checkAvailability">Kontrollera tillgänglighet</string>
     <string name="attendeeAvailability">Deltagarnas tillgänglighet</string>
     <string name="noAvailabilityData">Inga tillgänglighetsdata</string>
-    <string name="everyoneFree">Alla är lediga den valda dagen (8:00–20:00)</string>
+    <string name="everyoneFree">Alla är lediga den valda dagen ({window})</string>
     <string name="busyIntervals">Upptagna tider:</string>
     <string name="freeStatus">ledig</string>
     <string name="busyStatus">upptagen</string>
@@ -4353,7 +4353,7 @@
     <string name="faq_settings_4_a">Håll fingret på en punkt i inställningarna (på en dator: högerklicka på den): en förklaring av vad den påverkar öppnas, tillsammans med svar om den från ”Frågor och svar”. Ikonen ”?” bredvid namnet öppnar samma sak.</string>
     <string name="notifyPeopleConversations">Konversationer för mejl från personer</string>
     <string name="notifyPeopleConversationsDesc">Avsändarens porträtt med appikonen på mejl från kollegor, kontakter, personer du har skrivit med och privata brevlådor (Gmail, Outlook…) där du är bland mottagarna (upp till 50); nyhetsbrev som vanlig avisering</string>
-    <string name="offlineErrGateway">Organisationens gateway blockerade meddelandet från det här nätverket (till exempel ett VPN) — det skickas automatiskt när nätverket byts</string>
+    <string name="offlineErrGateway">Organisationens gateway avvisade meddelandet (403) — appen försöker igen automatiskt. Om du använder VPN, prova utan</string>
     <string name="tagsInsert">Infoga fält:</string>
     <string name="tagGroupRecipient">Mottagare</string>
     <string name="tagGroupTime">Tid</string>

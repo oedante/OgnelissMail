@@ -33,6 +33,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'avatar_colors.dart';
 import 'person_name.dart';
 import 'text_safe.dart' show initialOf;
+import 'clock_format.dart';
 
 
 /// Человек из строки шапки: адрес может отсутствовать (внутренний Exchange).
@@ -55,7 +56,11 @@ class QuoteHeaderText {
 
   /// from, sent, to, cc, subject → подпись с двоеточием («От:», «De :»).
   final Map<String, String> labels;
-  const QuoteHeaderText(this.locale, this.labels);
+
+  /// Формат времени телефона (ClockFormat.phone): в рабочем изоляте он не
+  /// известен. null — как принято в языке.
+  final bool? clock24;
+  const QuoteHeaderText(this.locale, this.labels, {this.clock24});
 }
 
 class QuotePeople {
@@ -442,7 +447,7 @@ class QuotePeople {
     final raw = [for (var k = 0; k < texts.length; k++) k == 0 ? texts[k].data.substring(skip) : texts[k].data].join();
     final parsed = parseHeaderDate(raw);
     if (parsed == null) return false;
-    final text = formatHeaderDate(parsed, local.locale);
+    final text = formatHeaderDate(parsed, local.locale, clock24: local.clock24);
     if (text == null) return false;
     final lead = RegExp(r'^\s*').firstMatch(raw)!.group(0)!;
     texts.first.data = '${texts.first.data.substring(0, skip)}${lead.isEmpty && skip > 0 ? ' ' : lead}$text';
@@ -501,7 +506,8 @@ class QuotePeople {
 
   /// Дата шапки на языке [locale]: «четверг, 22 октября 2026 г. 14:48».
   /// Язык без данных intl — null (остаётся как в письме).
-  static String? formatHeaderDate(({DateTime at, bool weekday, bool time, String rest}) d, String locale) {
+  static String? formatHeaderDate(({DateTime at, bool weekday, bool time, String rest}) d, String locale,
+      {bool? clock24}) {
     // Данные языков intl — свои у каждого изолята; разбор идёт в рабочем.
     if (!_intlReady) {
       initializeDateFormatting();
@@ -511,7 +517,7 @@ class QuotePeople {
     if (!DateFormat.localeExists(loc)) return null;
     try {
       final date = (d.weekday ? DateFormat.yMMMMEEEEd(loc) : DateFormat.yMMMMd(loc)).format(d.at);
-      final time = d.time ? ' ${DateFormat.jm(loc).format(d.at)}' : '';
+      final time = d.time ? ' ${DateFormat(ClockFormat.pattern(loc, clock24: clock24), loc).format(d.at)}' : '';
       return '$date$time${d.rest.isEmpty ? '' : ' ${d.rest}'}';
     } catch (_) {
       return null;

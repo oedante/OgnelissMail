@@ -43,7 +43,8 @@ GitHub Actions сверх бесплатных): заметный расход �
 
 - шторка — `showAppSheet`; меню — `AppMenuButton`, `showAnchoredMenu`; выбор
   из списка — `showChoiceSheet`; действия — `showActionSheet`;
-- дата и время — `showWheel…Picker`; пустой экран — `EmptyState`;
+- дата и время — `showWheel…Picker`; время в тексте — `AppDateFormat.time`,
+  `ClockFormat` (24 или 12 часов, как в телефоне); пустой экран — `EmptyState`;
 - настройки — `SettingsGroup`, `SettingsItem`, `SettingsSwitchItem`;
 - удаление с вопросом — `confirmDestructive`; редактор — `UnsavedGuard`;
 - вид полей ввода — из темы; одно действие — один значок и одно слово везде.

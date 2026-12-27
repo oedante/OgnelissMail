@@ -994,7 +994,7 @@
     <string name="checkAvailability">Vérifier la disponibilité</string>
     <string name="attendeeAvailability">Disponibilité des participants</string>
     <string name="noAvailabilityData">Aucune donnée de disponibilité</string>
-    <string name="everyoneFree">Tout le monde est libre le jour choisi (8:00–20:00)</string>
+    <string name="everyoneFree">Tout le monde est libre le jour choisi ({window})</string>
     <string name="busyIntervals">Plages occupées :</string>
     <string name="freeStatus">libre</string>
     <string name="busyStatus">occupé</string>
@@ -4359,7 +4359,7 @@
     <string name="faq_settings_4_a">Appuyez longuement sur un élément des réglages (sur ordinateur, faites un clic droit) : une explication de ce qu’il change s’ouvre, avec les réponses le concernant dans « Questions et réponses ». L’icône « ? » à côté du nom ouvre la même chose.</string>
     <string name="notifyPeopleConversations">Conversations pour les messages de personnes</string>
     <string name="notifyPeopleConversationsDesc">Portrait de l\'expéditeur avec l\'icône de l\'app pour les e-mails de collègues, de contacts, de personnes avec qui vous avez échangé et de boîtes personnelles (Gmail, Orange…) qui vous comptent parmi les destinataires (jusqu\'à 50) ; newsletters en notification simple</string>
-    <string name="offlineErrGateway">La passerelle de votre organisation a bloqué le message depuis ce réseau (par exemple un VPN) — il sera envoyé automatiquement après un changement de réseau</string>
+    <string name="offlineErrGateway">La passerelle de votre organisation a refusé le message (403) — l\'application réessaiera automatiquement. Si vous utilisez un VPN, essayez sans</string>
     <string name="tagsInsert">Insérer un champ :</string>
     <string name="tagGroupRecipient">Destinataire</string>
     <string name="tagGroupTime">Heure</string>

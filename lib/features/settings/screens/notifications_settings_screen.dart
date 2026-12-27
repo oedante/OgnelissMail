@@ -18,6 +18,7 @@ import '../../../widgets/ui/settings_group.dart';
 import '../../../services/notifications/notification_service.dart' show notificationServiceProvider;
 import '../../../services/notifications/notification_text.dart' show NotificationLines;
 import '../../../data/providers/shared_prefs_provider.dart';
+import '../../../core/utils/clock_format.dart';
 
 /// Отступ вложенных строк — по тексту строк группы.
 const _indent = Space.l + Sizes.icon + Space.l;
@@ -238,7 +239,7 @@ class NotificationsSettingsScreen extends ConsumerWidget {
             ListTile(
               contentPadding: const EdgeInsets.only(left: _indent, right: Space.l),
               title: Text(l10n.tr('deliveryTimes')),
-              subtitle: Text(focus.deliveryTimes.join(', ')),
+              subtitle: Text(focus.deliveryTimes.map((t) => ClockFormat.stored(t, l10n.localeCode)).join(', ')),
               trailing: const Icon(AppIcons.edit),
               onTap: () => _editDeliveryTimes(context, ref, focus.deliveryTimes),
             ),
@@ -273,7 +274,7 @@ Future<void> _editDeliveryTimes(BuildContext context, WidgetRef ref, List<String
           children: [
             for (final t in times)
               InputChip(
-                label: Text(t),
+                label: Text(ClockFormat.stored(t, l10n.localeCode)),
                 onDeleted: times.length > 1 ? () => setLocal(() => times.remove(t)) : null,
               ),
             ActionChip(

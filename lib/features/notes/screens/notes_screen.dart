@@ -12,7 +12,6 @@ import 'package:flutter/services.dart';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
@@ -31,6 +30,7 @@ import '../../../core/theme/ogneliss_look.dart';
 import '../../../core/platform/app_share.dart';
 import '../../../widgets/common/undo_strip.dart' show showUndoNotice;
 import '../../../core/errors/error_text.dart';
+import '../../../core/utils/clock_format.dart';
 
 class NotesScreen extends ConsumerStatefulWidget {
   const NotesScreen({super.key});
@@ -196,7 +196,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     final fill = tint != null
         ? Color.alphaBlend(tint.withValues(alpha: theme.brightness == Brightness.dark ? 0.28 : 0.18), scheme.surface)
         : scheme.surfaceContainerLow;
-    final modified = DateFormat('d MMM, HH:mm', l10n.localeCode).format(note.modifiedAt.toLocal());
+    final modified = ClockFormat.at('d MMM', l10n.localeCode).format(note.modifiedAt.toLocal());
     final title = titleText.isNotEmpty ? titleText : (body.isEmpty ? l10n.tr('untitled') : '');
     return Builder(builder: (tileCtx) => QuickLongPress(
       onLongPress: () => _peek(tileCtx, note, title.isNotEmpty ? title : body.split('\n').first, l10n),
@@ -296,7 +296,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     // Настройка «Предпросмотр текста» (раньше ни на что не влияла).
     final showPreview = ref.watch(moduleSettingsProvider).notesPreviewLines;
     final preview = showPreview ? note.body.replaceAll('\n', ' ').trim() : '';
-    final modified = DateFormat('d MMM, HH:mm', l10n.localeCode)
+    final modified = ClockFormat.at('d MMM', l10n.localeCode)
         .format(note.modifiedAt.toLocal());
 
     // Удержание — карточка заметки с кнопками (1.7.0, как у писем, встреч и
@@ -417,7 +417,7 @@ class _NotePeekCard extends StatelessWidget {
           Text(body, maxLines: 8, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium),
         ],
         const SizedBox(height: Space.s),
-        Text(DateFormat('d MMM yyyy, HH:mm', locale).format(note.modifiedAt.toLocal()),
+        Text(ClockFormat.at('d MMM yyyy', locale).format(note.modifiedAt.toLocal()),
             style: theme.textTheme.bodySmall?.copyWith(color: muted)),
       ]),
     );

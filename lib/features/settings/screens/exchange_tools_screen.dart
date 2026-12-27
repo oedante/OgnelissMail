@@ -19,7 +19,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
@@ -39,6 +38,7 @@ import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart' show accountsProvider, activeAccountProvider, emailsProvider;
 import '../../../core/errors/error_text.dart';
+import '../../../core/utils/clock_format.dart';
 
 /// Ящики, где есть EWS (основной транспорт или «спутник» ActiveSync).
 List<AccountModel> ewsAccounts(WidgetRef ref) =>
@@ -605,7 +605,7 @@ class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
                               maxLines: 1, overflow: TextOverflow.ellipsis),
                           subtitle: Text(
                             [
-                              if (i.received != null) DateFormat('d MMM yyyy, HH:mm', l10n.localeCode).format(i.received!),
+                              if (i.received != null) ClockFormat.at('d MMM yyyy', l10n.localeCode).format(i.received!),
                               if (i.from.isNotEmpty) i.from,
                               if (!i.isMail) l10n.tr('srvNotMail'),
                             ].join(' · '),

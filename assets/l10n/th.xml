@@ -994,7 +994,7 @@
     <string name="checkAvailability">ตรวจสอบความว่าง</string>
     <string name="attendeeAvailability">ความว่างของผู้เข้าร่วม</string>
     <string name="noAvailabilityData">ไม่มีข้อมูลความว่าง</string>
-    <string name="everyoneFree">ทุกคนว่างในวันที่เลือก (8:00–20:00)</string>
+    <string name="everyoneFree">ทุกคนว่างในวันที่เลือก ({window})</string>
     <string name="busyIntervals">ช่วงเวลาที่ไม่ว่าง:</string>
     <string name="freeStatus">ว่าง</string>
     <string name="busyStatus">ไม่ว่าง</string>
@@ -4326,7 +4326,7 @@
     <string name="faq_settings_4_a">กดค้างที่รายการในการตั้งค่า (บนคอมพิวเตอร์ให้คลิกขวา) จะเปิดคำอธิบายว่ารายการนั้นมีผลต่ออะไร พร้อมคำตอบที่เกี่ยวข้องจาก «คำถามและคำตอบ» ไอคอน «?» ข้างชื่อก็เปิดสิ่งเดียวกัน</string>
     <string name="notifyPeopleConversations">การสนทนาสำหรับอีเมลจากบุคคล</string>
     <string name="notifyPeopleConversationsDesc">รูปผู้ส่งพร้อมไอคอนแอปบนรูป สำหรับอีเมลจากเพื่อนร่วมงาน รายชื่อติดต่อ คนที่คุณเคยติดต่อ และกล่องจดหมายส่วนตัว (Gmail, Outlook…) ที่มีคุณอยู่ในผู้รับ (ไม่เกิน 50) จดหมายข่าวแสดงเป็นการแจ้งเตือนธรรมดา</string>
-    <string name="offlineErrGateway">เกตเวย์ขององค์กรบล็อกข้อความจากเครือข่ายนี้ (เช่น VPN) — ข้อความจะถูกส่งโดยอัตโนมัติเมื่อเครือข่ายเปลี่ยน</string>
+    <string name="offlineErrGateway">เกตเวย์ขององค์กรปฏิเสธข้อความ (403) — แอปจะลองใหม่โดยอัตโนมัติ หากใช้ VPN ให้ลองโดยไม่ใช้</string>
     <string name="tagsInsert">แทรกช่อง:</string>
     <string name="tagGroupRecipient">ผู้รับ</string>
     <string name="tagGroupTime">เวลา</string>

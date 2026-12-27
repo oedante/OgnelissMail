@@ -994,7 +994,7 @@
     <string name="checkAvailability">Comprobar disponibilidad</string>
     <string name="attendeeAvailability">Disponibilidad de los asistentes</string>
     <string name="noAvailabilityData">Sin datos de disponibilidad</string>
-    <string name="everyoneFree">Todos están libres el día seleccionado (8:00–20:00)</string>
+    <string name="everyoneFree">Todos están libres el día seleccionado ({window})</string>
     <string name="busyIntervals">Intervalos ocupados:</string>
     <string name="freeStatus">libre</string>
     <string name="busyStatus">ocupado</string>
@@ -4353,7 +4353,7 @@
     <string name="faq_settings_4_a">Mantén pulsado un elemento de los ajustes (en el ordenador, haz clic derecho): se abre una explicación de lo que afecta y las respuestas sobre él de «Preguntas y respuestas». El icono «?» junto al nombre abre lo mismo.</string>
     <string name="notifyPeopleConversations">Conversaciones para el correo de personas</string>
     <string name="notifyPeopleConversationsDesc">Retrato del remitente con el icono de la app para correos de compañeros, contactos, personas con las que se ha escrito y buzones personales (Gmail, Outlook…) en los que usted figura entre los destinatarios (hasta 50); boletines como notificación simple</string>
-    <string name="offlineErrGateway">La puerta de enlace de su organización bloqueó el mensaje desde esta red (por ejemplo, una VPN): se enviará automáticamente cuando cambie la red</string>
+    <string name="offlineErrGateway">La puerta de enlace de su organización rechazó el mensaje (403): la aplicación lo reintentará automáticamente. Si usa una VPN, pruebe sin ella</string>
     <string name="tagsInsert">Insertar campo:</string>
     <string name="tagGroupRecipient">Destinatario</string>
     <string name="tagGroupTime">Hora</string>

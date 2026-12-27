@@ -994,7 +994,7 @@
     <string name="checkAvailability">Zkontrolovat dostupnost</string>
     <string name="attendeeAvailability">Dostupnost účastníků</string>
     <string name="noAvailabilityData">Žádná data o dostupnosti</string>
-    <string name="everyoneFree">Všichni jsou ve vybraný den volní (8:00–20:00)</string>
+    <string name="everyoneFree">Všichni jsou ve vybraný den volní ({window})</string>
     <string name="busyIntervals">Obsazené intervaly:</string>
     <string name="freeStatus">volno</string>
     <string name="busyStatus">obsazeno</string>
@@ -4386,7 +4386,7 @@
     <string name="faq_settings_4_a">Podržte položku nastavení (na počítači na ni klikněte pravým tlačítkem myši): otevře se vysvětlení, co ovlivňuje, a odpovědi k ní z „Otázek a odpovědí“. Totéž otevře ikona „?“ vedle názvu.</string>
     <string name="notifyPeopleConversations">Konverzace pro poštu od lidí</string>
     <string name="notifyPeopleConversationsDesc">Portrét odesílatele s ikonou aplikace u pošty od kolegů, kontaktů, lidí, se kterými jste si psali, a z osobních schránek (Gmail, Outlook…), kde jste mezi adresáty (do 50); zpravodaje jako obyčejné oznámení</string>
-    <string name="offlineErrGateway">Brána vaší organizace zablokovala zprávu z této sítě (například přes VPN) — odešle se automaticky po změně sítě</string>
+    <string name="offlineErrGateway">Brána vaší organizace odmítla zprávu (403) — aplikace to zkusí znovu automaticky. Pokud používáte VPN, zkuste to bez ní</string>
     <string name="tagsInsert">Vložit pole:</string>
     <string name="tagGroupRecipient">Adresát</string>
     <string name="tagGroupTime">Čas</string>

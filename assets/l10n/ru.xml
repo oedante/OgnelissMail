@@ -994,7 +994,7 @@
     <string name="checkAvailability">Проверить занятость</string>
     <string name="attendeeAvailability">Занятость участников</string>
     <string name="noAvailabilityData">Нет данных о занятости</string>
-    <string name="everyoneFree">Все свободны в выбранный день (8:00–20:00)</string>
+    <string name="everyoneFree">Все свободны в выбранный день ({window})</string>
     <string name="busyIntervals">Занятые интервалы:</string>
     <string name="freeStatus">свободно</string>
     <string name="busyStatus">занято</string>
@@ -4407,7 +4407,7 @@
     <string name="faq_settings_4_a">Удержите пункт настроек (на компьютере — нажмите на него правой кнопкой мыши): откроется пояснение, на что он влияет, и ответы про него из «Вопросов и ответов». То же открывает значок «?» рядом с названием.</string>
     <string name="notifyPeopleConversations">Беседы для писем от людей</string>
     <string name="notifyPeopleConversationsDesc">Портрет отправителя со значком приложения на нём — у писем коллег, контактов, тех, с кем вы переписывались, и с личных ящиков (Gmail, Яндекс…), где вы среди адресатов (до 50); рассылки — простым уведомлением</string>
-    <string name="offlineErrGateway">Шлюз организации не пропустил письмо из этой сети (например, через VPN) — оно уйдёт само после смены сети</string>
+    <string name="offlineErrGateway">Шлюз организации отклонил письмо (403) — приложение повторит отправку само. Если включён VPN, попробуйте без него</string>
     <string name="tagsInsert">Вставить поле:</string>
     <string name="tagGroupRecipient">Адресат</string>
     <string name="tagGroupTime">Время</string>

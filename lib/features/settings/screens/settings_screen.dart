@@ -30,6 +30,7 @@ import '../settings_search.dart';
 import '../../../core/theme/tokens.dart';
 import '../widgets/managed_policy_section.dart';
 import '../../../services/security/managed_config.dart';
+import '../../../core/utils/clock_format.dart';
 
 
 /// Телефон или планшет (Android, iPhone, iPad): у компьютера нет поворота
@@ -163,7 +164,7 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: !settings.notificationsEnabled
                   ? l10n.tr('disabled')
                   : focusState.isEnabled
-                      ? '${l10n.tr('focusMode')}: ${focusState.deliveryTimes.join(', ')}'
+                      ? '${l10n.tr('focusMode')}: ${focusState.deliveryTimes.map((t) => ClockFormat.stored(t, l10n.localeCode)).join(', ')}'
                       : l10n.tr('notificationsDescShort'),
               selected: sel('/settings/notifications'),
               onTap: () => open('/settings/notifications'),

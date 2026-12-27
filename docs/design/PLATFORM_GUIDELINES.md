@@ -111,6 +111,7 @@ Interface Guidelines (HIG). Ссылки — в конце.
 | Меню у кнопки, у ссылки | `AppMenuButton`, `showAnchoredMenu` | `PopupMenuButton`, `showMenu` |
 | Выбор из списка | `showChoiceSheet`, `AppSelectField` | `DropdownButton` |
 | Дата, время, срок | `showWheelDatePicker` и другие `showWheel…` | `showDatePicker`, `showTimePicker` |
+| Время в тексте | `AppDateFormat.time`, `ClockFormat` — как в телефоне, 24 или 12 часов | `DateFormat('HH:mm')`, `DateFormat.Hm` |
 | Поле ввода | `InputDecoration` без `border` | своя рамка |
 | Главная кнопка | `FilledButton` | `ElevatedButton` |
 | Пустой экран | `EmptyState` | текст по центру |

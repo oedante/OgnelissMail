@@ -56,7 +56,7 @@ extension _MyDayTimeline on _MyDayScreenState {
   Widget _timelineBody(BuildContext context, _MyDayData d, DateTime now, AppLocalizations l10n) {
     final scheme = Theme.of(context).colorScheme;
     final muted = AppColors.mutedText(context);
-    final hm = DateFormat('HH:mm');
+    final hm = ClockFormat.time(l10n.localeCode);
     final today = DateTime(now.year, now.month, now.day);
     final blocks = ref.watch(taskBlocksProvider);
     double hourOf(DateTime t) => DayTimeline.hourOf(t, today);
@@ -392,7 +392,7 @@ extension _MyDayTimeline on _MyDayScreenState {
     final theme = Theme.of(context);
     final muted = AppColors.mutedText(context);
     final nowColor = AppColors.errorText(context);
-    final hm = DateFormat('HH:mm');
+    final hm = ClockFormat.time(l10n.localeCode);
     double y(double h) => (h - fromH) * _tlHourH;
     final nowH = DayTimeline.hourOf(now, today);
     final height = y(toH) + Space.xl;
@@ -455,7 +455,7 @@ extension _MyDayTimeline on _MyDayScreenState {
                   left: 0,
                   width: _tlGutter - 8,
                   top: y(h.toDouble()) - 8,
-                  child: Text(hm.format(today.add(Duration(hours: h))),
+                  child: Text(ClockFormat.hour(h, l10n.localeCode),
                       textAlign: TextAlign.right, style: theme.textTheme.labelSmall?.copyWith(color: muted)),
                 ),
                 Positioned(
@@ -531,9 +531,13 @@ extension _MyDayTimeline on _MyDayScreenState {
                   top: y(nowH) - 9,
                   child: Container(
                     color: theme.scaffoldBackgroundColor,
-                    child: Text(hm.format(now),
-                        textAlign: TextAlign.right,
-                        style: theme.textTheme.labelSmall?.copyWith(color: nowColor, fontWeight: FontWeight.w700)),
+                    // «10:24 AM» шире «10:24» — ужимается, а не переносится.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(hm.format(now),
+                          style: theme.textTheme.labelSmall?.copyWith(color: nowColor, fontWeight: FontWeight.w700)),
+                    ),
                   ),
                 ),
               ],

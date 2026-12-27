@@ -994,7 +994,7 @@
     <string name="checkAvailability">Beschikbaarheid controleren</string>
     <string name="attendeeAvailability">Beschikbaarheid van deelnemers</string>
     <string name="noAvailabilityData">Geen beschikbaarheidsgegevens</string>
-    <string name="everyoneFree">Iedereen is vrij op de gekozen dag (8:00–20:00)</string>
+    <string name="everyoneFree">Iedereen is vrij op de gekozen dag ({window})</string>
     <string name="busyIntervals">Bezette tijden:</string>
     <string name="freeStatus">vrij</string>
     <string name="busyStatus">bezet</string>
@@ -4353,7 +4353,7 @@
     <string name="faq_settings_4_a">Houd een onderdeel van de instellingen ingedrukt (op een computer: klik er met de rechtermuisknop op): er opent een uitleg over waar het invloed op heeft, met de antwoorden erover uit „Vragen en antwoorden”. Het pictogram „?” naast de naam opent hetzelfde.</string>
     <string name="notifyPeopleConversations">Gesprekken voor e-mail van personen</string>
     <string name="notifyPeopleConversationsDesc">Portret van de afzender met het app-pictogram erop bij mail van collega\'s, contacten, mensen met wie u heeft gemaild en persoonlijke mailboxen (Gmail, Outlook…) waarin u bij de ontvangers staat (tot 50); nieuwsbrieven als gewone melding</string>
-    <string name="offlineErrGateway">De gateway van uw organisatie heeft het bericht vanaf dit netwerk geblokkeerd (bijvoorbeeld via VPN) — het wordt automatisch verzonden zodra het netwerk wijzigt</string>
+    <string name="offlineErrGateway">De gateway van uw organisatie heeft het bericht geweigerd (403) — de app probeert het automatisch opnieuw. Gebruikt u een VPN, probeer het dan zonder</string>
     <string name="tagsInsert">Veld invoegen:</string>
     <string name="tagGroupRecipient">Ontvanger</string>
     <string name="tagGroupTime">Tijd</string>

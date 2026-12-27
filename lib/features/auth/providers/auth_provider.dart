@@ -1,6 +1,6 @@
 // lib/features/auth/providers/auth_provider.dart
 // Провайдер аутентификации:
-// - Rate limiting (5 попыток → 15 мин блокировка)
+// - Без своей блокировки входа: о ней решает сервер
 // - Аудит всех действий
 // - Таймаут подключения
 // - Поддержка Exchange, OAuth2, IMAP, биометрия
@@ -39,6 +39,7 @@ import '../../../services/mail/signature_import_service.dart';
 import '../../../services/mail/signature_service.dart';
 import 'dart:async';
 import '../../../services/sync/sync_service.dart' show syncServiceProvider;
+import '../../../widgets/common/eas_compat_switch.dart' show EasCompatSwitch;
 
 /// Состояние авторизации
 enum AuthStatus { idle, connecting, success, error }
@@ -218,10 +219,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
         // он шёл через сетевой стек Dart, а такие запросы шлюз ServicePipe
         // считает ботом — лишние отказы с того же адреса и устройства.
         final variants = <bool?>[null];
-        variantLoop:
         for (final compat in variants) {
         if (compat != null) {
-          if (wafError != null) break;
           await DeviceUserAgent.setCompatFor(accountId, compat);
           AppLogger.info('Проверка доступа: вариант «${compat ? 'как Почта iPhone' : 'Ogneliss (без совместимости)'}»');
         }
@@ -239,28 +238,20 @@ class AuthNotifier extends StateNotifier<AuthState> {
             await _finishExchangeLogin(acc, password, email, 'движок:${probe.transport}@$h');
             return true;
           }
-          if ((probe.error ?? '').contains('EAS 403')) {
-            wafError = probe.error;
-            break variantLoop; // шлюз блокирует — другие хосты и варианты только продлят блокировку
-          }
+          // 403 — отказ этого узла этому запросу, а не блокировка: остальные
+          // узлы и EWS (NTLM) пробуем как обычно (27.12.2026).
+          final at403 = (probe.error ?? '').indexOf('EAS 403');
+          if (at403 >= 0) wafError ??= probe.error!.substring(at403);
         }
         }
-        if (variants.length > 1 && wafError == null) {
+        if (variants.length > 1) {
           // Ни один вариант не подошёл — возвращаем режим по умолчанию.
           await DeviceUserAgent.setCompatFor(accountId, !variants.last!);
         }
-        if (wafError == null) {
-          AppLogger.info('Exchange: движок не подключился ни на одном хосте — пробуем legacy EWS/EAS');
-        }
+        AppLogger.info('Exchange: движок не подключился ни на одном хосте — пробуем legacy EWS/EAS');
       } catch (e) {
         AppLogger.info('Exchange: движок недоступен ($e) — пробуем legacy EWS/EAS');
       }
-      if (wafError != null) {
-        final i = wafError.indexOf('EAS 403');
-        state = state.copyWith(status: AuthStatus.error, errorMessage: wafError.substring(i));
-        return false;
-      }
-
       // Пробник движка проверяет EWS только Basic-авторизацией. Сервер, где
       // EWS принимает лишь NTLM (частый вариант on-premise), а ActiveSync
       // выключен, пробник отвергал, хотя рабочий EWS-стек приложения (NTLM)
@@ -325,7 +316,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
         await _audit('login_failed', details: '$email: untrusted certificate ${rejected.host}');
         return false;
       }
-      final engineErr = _ref.read(mailEngineServiceProvider).lastConnectError(accountId);
+      final engineErr = wafError ?? _ref.read(mailEngineServiceProvider).lastConnectError(accountId);
       AppLogger.warning('Exchange: подключение не удалось ($triedHosts): ${engineErr ?? '—'}');
       state = state.copyWith(
         status: AuthStatus.error,
@@ -374,7 +365,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       return msg('authExCert');
     }
     if (e.contains('403')) {
-      return l10n.tr('authEx403').replaceAll('{setting}', l10n.tr('easCompatUa')) + tech;
+      return l10n.tr('authEx403').replaceAll('{setting}', l10n.tr(EasCompatSwitch.keys.$1)) + tech;
     }
     return msg('authExGeneric');
   }

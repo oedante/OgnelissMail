@@ -20,6 +20,7 @@ import '../../../services/mail/marks/mark_sync_service.dart' show MarkSyncServic
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
+import '../../../core/utils/clock_format.dart';
 
 class ProfileSettingsScreen extends ConsumerWidget {
   const ProfileSettingsScreen({super.key});
@@ -107,7 +108,7 @@ class ProfileSettingsScreen extends ConsumerWidget {
               SettingsItem(
                 icon: AppIcons.schedule,
                 title: l10n.tr('digestTime'),
-                subtitle: _hhmm(st.morningDigestMinutes),
+                subtitle: ClockFormat.minutes(st.morningDigestMinutes, l10n.localeCode),
                 onTap: () async {
                   final t = await showWheelTimePicker(context,
                       initial: TimeOfDay(hour: st.morningDigestMinutes ~/ 60, minute: st.morningDigestMinutes % 60));
@@ -154,7 +155,4 @@ class ProfileSettingsScreen extends ConsumerWidget {
       ),
     );
   }
-
-  static String _hhmm(int minutes) =>
-      '${(minutes ~/ 60).toString().padLeft(2, '0')}:${(minutes % 60).toString().padLeft(2, '0')}';
 }

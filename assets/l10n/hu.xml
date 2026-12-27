@@ -994,7 +994,7 @@
     <string name="checkAvailability">Foglaltság ellenőrzése</string>
     <string name="attendeeAvailability">A résztvevők foglaltsága</string>
     <string name="noAvailabilityData">Nincs foglaltsági adat</string>
-    <string name="everyoneFree">Mindenki szabad a kiválasztott napon (8:00–20:00)</string>
+    <string name="everyoneFree">Mindenki szabad a kiválasztott napon ({window})</string>
     <string name="busyIntervals">Foglalt időszakok:</string>
     <string name="freeStatus">szabad</string>
     <string name="busyStatus">foglalt</string>
@@ -4347,7 +4347,7 @@
     <string name="faq_settings_4_a">Tartsa lenyomva a beállítás elemét (számítógépen kattintson rá a jobb egérgombbal): megnyílik a magyarázat, hogy mire van hatással, és a róla szóló válaszok a „Kérdések és válaszok” részből. A név melletti „?” ikon ugyanezt nyitja meg.</string>
     <string name="notifyPeopleConversations">Beszélgetések az emberektől érkező levelekhez</string>
     <string name="notifyPeopleConversationsDesc">A feladó portréja az alkalmazás ikonjával a kollégáktól, névjegyektől, levelezőpartnerektől és személyes postafiókokból (Gmail, Outlook…) érkező leveleknél, amelyek címzettjei között ön is szerepel (legfeljebb 50); hírlevelek egyszerű értesítésként</string>
-    <string name="offlineErrGateway">A szervezet átjárója letiltotta az üzenetet erről a hálózatról (például VPN-ről) — a hálózat váltása után automatikusan elküldjük</string>
+    <string name="offlineErrGateway">A szervezet átjárója elutasította az üzenetet (403) — az alkalmazás automatikusan újrapróbálja. Ha VPN-t használ, próbálja meg nélküle</string>
     <string name="tagsInsert">Mező beszúrása:</string>
     <string name="tagGroupRecipient">Címzett</string>
     <string name="tagGroupTime">Idő</string>

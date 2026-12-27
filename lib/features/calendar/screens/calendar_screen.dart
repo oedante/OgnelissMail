@@ -69,6 +69,7 @@ import '../../../widgets/common/section_search_button.dart';
 import '../../../widgets/common/quick_long_press.dart' show secondaryAsHold;
 import '../../tasks/task_undo.dart';
 import '../../../widgets/ui/empty_state.dart';
+import '../../../core/utils/clock_format.dart';
 
 export '../calendar_data.dart' show calendarEventsProvider, calendarLayersProvider, CalendarLayers;
 
@@ -1109,7 +1110,7 @@ class _EventSearchDelegate extends SearchDelegate<CalendarEvent?> {
             final e = all[i];
             final dateStr = e.isAllDay
                 ? DateFormat('d MMM yyyy', locale).format(e.startTime.toLocal())
-                : DateFormat('d MMM yyyy, HH:mm', locale).format(e.startTime.toLocal());
+                : ClockFormat.at('d MMM yyyy', locale).format(e.startTime.toLocal());
             return ListTile(
               leading: Icon(e.endTime.isAfter(now) ? AppIcons.event : AppIcons.event_available,
                   color: e.endTime.isAfter(now) ? null : Theme.of(ctx).hintColor),
@@ -1213,7 +1214,7 @@ class _PendingInvitesBar extends ConsumerWidget {
     final day = DateFormat(s.year == now.year ? 'EEE, d MMM' : 'EEE, d MMM yyyy', locale).format(s);
     if (meet!.allDay) return '$day · ${l10n.tr('allDay')}';
     final e = meet.end;
-    final t = DateFormat.Hm(locale);
+    final t = ClockFormat.time(locale);
     return e == null ? '$day, ${t.format(s)}' : '$day, ${t.format(s)}–${t.format(e)}';
   }
 

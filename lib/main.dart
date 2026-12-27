@@ -10,6 +10,7 @@ import 'core/platform/native_drag_drop.dart';
 import 'core/platform/portable_mode.dart';
 import 'core/platform/graphics_mode.dart' show GraphicsMode;
 import 'core/platform/device_time_zone.dart';
+import 'core/utils/clock_format.dart';
 import 'widgets/common/scroll_edge_fade.dart';
 import 'services/mail/dav/dav_discovery.dart';
 import 'services/widget_mail_actions.dart' show widgetMailActionsProvider;
@@ -103,6 +104,7 @@ import 'widgets/common/text_scale_cap.dart';
 import 'widgets/common/quick_long_press.dart' show HoldTiming;
 import 'widgets/common/ui_zoom.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'widgets/common/clock_format_watch.dart';
 
 /// Глобальный контейнер Riverpod для фоновых сервисов
 late ProviderContainer globalContainer;
@@ -126,6 +128,7 @@ Future<void> main() async {
     // письма, без базы и служб приложения (message_window.dart).
     final windowMail = await MessageWindow.payloadOfThisEngine();
     if (windowMail != null) {
+      ClockFormat.phone = windowMail.clock24;
       runApp(MessageWindowApp(payload: windowMail));
       return;
     }
@@ -281,6 +284,9 @@ Future<void> main() async {
     SyncSchedule.load(sharedPrefs);
     // Имя пояса устройства — для приглашений Exchange (1.6.2).
     unawaited(DeviceTimeZone.load(sharedPrefs));
+    // Формат времени телефона (24 часа или 12) — до первого кадра.
+    ClockFormat.restore(sharedPrefs);
+    await ClockFormat.refresh();
     // Удержание до карточки письма — 250 мс или системная задержка, если
     // она длиннее (спец. возможности Android, 1.6.46).
     unawaited(HoldTiming.init());
@@ -681,6 +687,8 @@ Future<void> _runComposeWindow(ComposeWindowArgs args,
     MailHtmlView.fitWide = prefs.getBool(MailHtmlView.fitWideKey) ?? false;
     DocPreviewSettings.load(prefs);
     unawaited(DeviceTimeZone.load(prefs));
+    ClockFormat.restore(prefs);
+    await ClockFormat.refresh();
     final pinning = CertificatePinningService(prefs);
     CertificatePinningBridge.instance = pinning;
     HttpOverrides.global = AppHttpOverrides();
@@ -858,6 +866,9 @@ class MailApp extends ConsumerWidget {
                   : AppLockGate(child: InlineNoticeLayer(child: child ?? const SizedBox.shrink()))),
         );
         result = UiZoomBox(zoom: zoom, child: result);
+        // Формат времени в телефоне сменили — экраны, виджеты и напоминания
+        // показывают время по-новому (окну письма — только экран).
+        result = ClockFormatWatch(onChanged: window ? null : _clockChanged, child: result);
         // Коррекция цвета для дальтонизма (дальтонизация): различия, которые
         // человек с протанопией/дейтеранопией/тританопией не видит, переносятся
         // в различимые оттенки. Раньше настройка сохранялась, но ни на что не
@@ -905,6 +916,15 @@ class MailApp extends ConsumerWidget {
     return window ? app : TrayWindowListener(child: app);
     });
   }
+}
+
+/// Формат времени телефона сменился: тексты, готовые заранее, — заново.
+void _clockChanged() {
+  unawaited(HomeWidgetService.updateFromContainer(globalContainer, force: true));
+  unawaited(globalContainer
+      .read(reminderSchedulerProvider)
+      .rescheduleAll(force: true)
+      .catchError((Object e) => AppLogger.debug('Напоминания: $e')));
 }
 
 /// Из чего собираются темы приложения ([_AppThemes]).

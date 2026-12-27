@@ -23,6 +23,7 @@ import '../../calendar/calendar_data.dart' show capitalize;
 import '../../../services/tasks/task_actions_service.dart';
 import '../../../widgets/common/peek_card.dart';
 import '../../../widgets/ui/wheel_pickers.dart';
+import '../../../core/utils/clock_format.dart';
 
 /// Показать карточку задачи [t]. [onToggleDone] и [onDelete] — экран сам
 /// показывает «Отменить» и прячет строку; перенос срока — здесь.
@@ -127,7 +128,7 @@ class TaskPeekCard extends StatelessWidget {
     final fmt = DateFormat('EEE, d MMM', l10n.localeCode);
     String when(DateTime d) {
       final l = d.toLocal();
-      final time = (l.hour != 0 || l.minute != 0) ? ', ${DateFormat('HH:mm').format(l)}' : '';
+      final time = (l.hour != 0 || l.minute != 0) ? ', ${ClockFormat.time(l10n.localeCode).format(l)}' : '';
       return '${capitalize(fmt.format(l))}$time';
     }
 

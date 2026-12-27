@@ -71,6 +71,7 @@ import 'weather_view.dart';
 import '../../services/weather/weather_service.dart' show weatherProvider, weatherSettingsProvider;
 import '../../core/theme/ogneliss_look.dart';
 import '../tasks/task_undo.dart';
+import '../../core/utils/clock_format.dart';
 
 part 'my_day_board.dart';
 part 'my_day_timeline.dart';
@@ -375,7 +376,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
 
   Widget _nowCard(BuildContext context, _MyDayData d, List<_Slot> timed, DateTime now, AppLocalizations l10n) {
     final theme = Theme.of(context);
-    final t = DateFormat('HH:mm');
+    final t = ClockFormat.time(l10n.localeCode);
     final live = timed.where((s) => s.live).toList();
     final next = timed.where((s) => s.at!.isAfter(now)).firstOrNull;
     final inWork = d.control.where((m) => m.controlState != ControlState.done).length + d.later.length;
@@ -521,7 +522,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
         until: e.isAllDay ? null : en,
         title: e.title.trim().isEmpty ? l10n.tr('noSubject') : e.title,
         subtitle: [
-          if (!e.isAllDay) '${DateFormat('HH:mm').format(s)}–${DateFormat('HH:mm').format(en)}',
+          if (!e.isAllDay) '${ClockFormat.time(l10n.localeCode).format(s)}–${ClockFormat.time(l10n.localeCode).format(en)}',
           if ((e.location ?? '').trim().isNotEmpty) e.location!.trim(),
         ].join(' · '),
         icon: (e.onlineMeetingUrl ?? '').isNotEmpty ? AppIcons.videocam : AppIcons.event,
@@ -576,7 +577,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(at.year, at.month, at.day);
     final hasTime = at.hour != 0 || at.minute != 0;
-    final time = hasTime ? DateFormat('HH:mm').format(at) : '';
+    final time = hasTime ? ClockFormat.time(l10n.localeCode).format(at) : '';
     if (day == today) return '${l10n.tr('today')}${time.isEmpty ? '' : ', $time'}';
     return '${DateFormat('d MMM', l10n.localeCode).format(at)}${time.isEmpty ? '' : ', $time'}';
   }

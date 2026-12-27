@@ -50,7 +50,6 @@ import '../../../core/theme/legacy_material_scope.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../services/export/email_pdf_service.dart';
@@ -161,6 +160,7 @@ import '../../../widgets/common/pane_navigator.dart';
 import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
 import '../widgets/spam_learn.dart' show junkUndoText;
 import '../../../core/errors/error_text.dart';
+import '../../../core/utils/clock_format.dart';
 
 class MailDetailScreen extends ConsumerStatefulWidget {
   final String emailId;
@@ -1359,7 +1359,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       'to': l10n.tr('quoteTo'),
       'cc': l10n.tr('quoteCc'),
       'subject': l10n.tr('quoteSubject'),
-    });
+    }, clock24: ClockFormat.phone);
     final sw = Stopwatch()..start();
     try {
       final out = await MailBodyProcessor.heavy(html, _quoteHeaders(mode, local, _quoteNameIndex()));
@@ -4510,6 +4510,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         ],
         dark: Theme.of(context).brightness == Brightness.dark,
         locale: Localizations.localeOf(context).languageCode,
+        clock24: ClockFormat.phone,
       ));
     } catch (e) {
       AppLogger.warning('Окно письма не открылось: $e');
@@ -4702,7 +4703,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           : email.from.email),
       if (email.to.isNotEmpty) (l10n.tr('to'), list(email.to)),
       if (email.cc.isNotEmpty) (l10n.tr('cc'), list(email.cc)),
-      (l10n.tr('date'), DateFormat('d MMMM yyyy, HH:mm:ss', l10n.localeCode)
+      (l10n.tr('date'), ClockFormat.at('d MMMM yyyy', l10n.localeCode, seconds: true)
           .format(email.receivedAt.toLocal())),
       if ((email.size ?? 0) > 0) (l10n.tr('size'), '${((email.size ?? 0) / 1024).toStringAsFixed(1)} KB'),
       if ((email.internetMessageId ?? '').isNotEmpty) ('Message-ID', email.internetMessageId!),

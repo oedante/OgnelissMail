@@ -31,6 +31,7 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../widgets/ui/app_menu_button.dart';
+import '../../../core/utils/app_date_format.dart';
 
 class LogViewerScreen extends ConsumerStatefulWidget {
   const LogViewerScreen({super.key});
@@ -235,9 +236,7 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
                   subtitle: Text(AppLogger.detailed
                       ? l10n.tr('logDetailedOn').replaceAll(
                           '{until}',
-                          MaterialLocalizations.of(context).formatTimeOfDay(
-                              TimeOfDay.fromDateTime(AppLogger.detailedUntil!),
-                              alwaysUse24HourFormat: true))
+                          AppDateFormat.time(context, AppLogger.detailedUntil!))
                       : l10n.tr('logDetailedHint')),
                 ),
                 const Divider(height: 1),

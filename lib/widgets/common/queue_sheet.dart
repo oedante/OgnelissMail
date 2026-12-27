@@ -31,6 +31,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/mail/offline_send_service.dart';
 import '../../services/sync/sync_service.dart';
 import '../../widgets/ui/empty_state.dart';
+import '../../core/utils/clock_format.dart';
 
 const _sendTypes = outboxSendTypes;
 
@@ -106,6 +107,8 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
   Future<void> _sendNow(SyncQueueData op) => _run(() async {
         final db = ref.read(databaseProvider);
         final p = _payload(op)..remove('scheduledAt');
+        // Окно повторов — заново, с этого нажатия.
+        p['retryFrom'] = DateTime.now().toIso8601String();
         await (db.update(db.syncQueue)..where((q) => q.id.equals(op.id))).write(SyncQueueCompanion(
           operationType: const Value('send_email'),
           retryCount: const Value(0),
@@ -113,7 +116,6 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
           errorMessage: const Value(null),
           payloadJson: Value(jsonEncode(p)),
         ));
-        ref.read(offlineSendProvider).releaseGatewayHold(op.id);
         await ref.read(offlineSendProvider).processQueue(op.accountId);
       });
 
@@ -176,7 +178,7 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final accounts = {for (final a in ref.watch(accountsProvider)) a.id: a.email};
-    final fmt = DateFormat('d MMM, HH:mm', l10n.localeCode);
+    final fmt = ClockFormat.at('d MMM', l10n.localeCode);
 
     return DraggableScrollableSheet(
       expand: false,

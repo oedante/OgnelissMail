@@ -23,6 +23,7 @@ import '../../../widgets/ui/app_radio_tile.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart' show accountsProvider;
 import '../providers/settings_provider.dart';
+import '../../../core/utils/clock_format.dart';
 
 const _dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
@@ -74,7 +75,7 @@ class _DeliveryScheduleScreenState extends ConsumerState<DeliveryScheduleScreen>
     await (start ? _save(start: v) : _save(end: v));
   }
 
-  String _hm(int m) => TimeOfDay(hour: m ~/ 60, minute: m % 60).format(context);
+  String _hm(int m) => ClockFormat.minutes(m, AppLocalizations.of(context).localeCode);
 
   @override
   Widget build(BuildContext context) {

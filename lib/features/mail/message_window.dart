@@ -32,6 +32,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import 'widgets/desktop_mail_body.dart';
+import '../../core/utils/app_date_format.dart';
 
 typedef MessageWindowPerson = ({String name, String email});
 
@@ -55,6 +56,9 @@ class MessageWindowPayload {
   final bool dark;
   final String locale;
 
+  /// Формат времени (ClockFormat.phone): у окна свой движок, без настроек.
+  final bool? clock24;
+
   const MessageWindowPayload({
     required this.accountId,
     required this.emailId,
@@ -69,6 +73,7 @@ class MessageWindowPayload {
     this.attachments = const [],
     this.dark = false,
     this.locale = 'ru',
+    this.clock24,
   });
 
   static Map<String, String> _p(MessageWindowPerson p) => {'name': p.name, 'email': p.email};
@@ -94,6 +99,7 @@ class MessageWindowPayload {
         ],
         'dark': dark,
         'locale': locale,
+        if (clock24 != null) 'clock24': clock24,
       };
 
   /// null — это не письмо для окна (другие аргументы, повреждённая строка).
@@ -117,6 +123,7 @@ class MessageWindowPayload {
         ],
         dark: json['dark'] == true,
         locale: '${json['locale'] ?? 'ru'}',
+        clock24: json['clock24'] as bool?,
       );
     } catch (_) {
       return null;
@@ -249,7 +256,7 @@ class MessageWindowScreen extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final loc = MaterialLocalizations.of(context);
     final d = payload.date?.toLocal();
-    final when = d == null ? '' : '${loc.formatMediumDate(d)}, ${loc.formatTimeOfDay(TimeOfDay.fromDateTime(d))}';
+    final when = d == null ? '' : '${loc.formatMediumDate(d)}, ${AppDateFormat.time(context, d)}';
     Widget action(IconData icon, String tip, String method) =>
         IconButton(tooltip: tip, icon: Icon(icon), onPressed: () => unawaited(ask(method, _ids)));
     return Scaffold(

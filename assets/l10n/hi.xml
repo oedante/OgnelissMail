@@ -994,7 +994,7 @@
     <string name="checkAvailability">उपलब्धता जांचें</string>
     <string name="attendeeAvailability">प्रतिभागियों की उपलब्धता</string>
     <string name="noAvailabilityData">उपलब्धता का डेटा नहीं है</string>
-    <string name="everyoneFree">चुने हुए दिन सभी उपलब्ध हैं (8:00–20:00)</string>
+    <string name="everyoneFree">चुने हुए दिन सभी उपलब्ध हैं ({window})</string>
     <string name="busyIntervals">व्यस्त अवधि:</string>
     <string name="freeStatus">उपलब्ध</string>
     <string name="busyStatus">व्यस्त</string>
@@ -4352,7 +4352,7 @@
     <string name="faq_settings_4_a">सेटिंग्स के किसी आइटम को दबाकर रखें (कंप्यूटर पर उस पर राइट-क्लिक करें): वह किस पर असर डालता है, इसकी व्याख्या और «सवाल और जवाब» से उसके बारे में जवाब खुल जाएँगे। नाम के पास «?» आइकन भी यही खोलता है।</string>
     <string name="notifyPeopleConversations">लोगों के मेल के लिए बातचीत</string>
     <string name="notifyPeopleConversationsDesc">सहकर्मियों, संपर्कों, जिनसे आपने पत्राचार किया है उनकी और निजी मेलबॉक्स (Gmail, Outlook…) की मेल पर, जिसमें आप प्राप्तकर्ताओं में हैं (50 तक), प्रेषक का चित्र उस पर ऐप आइकन के साथ; न्यूज़लेटर सामान्य सूचना के रूप में</string>
-    <string name="offlineErrGateway">आपके संगठन के गेटवे ने इस नेटवर्क (जैसे VPN) से संदेश रोक दिया — नेटवर्क बदलने पर यह अपने आप भेजा जाएगा</string>
+    <string name="offlineErrGateway">आपके संगठन के गेटवे ने संदेश अस्वीकार कर दिया (403) — ऐप अपने आप फिर कोशिश करेगा। अगर VPN चालू है, तो उसके बिना आज़माएँ</string>
     <string name="tagsInsert">फ़ील्ड डालें:</string>
     <string name="tagGroupRecipient">प्राप्तकर्ता</string>
     <string name="tagGroupTime">समय</string>

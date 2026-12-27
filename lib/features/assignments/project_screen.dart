@@ -33,6 +33,7 @@ import 'gantt_chart.dart';
 import 'project_editor.dart';
 import '../../widgets/ui/confirm_dialog.dart';
 import '../../widgets/ui/app_menu_button.dart';
+import '../../core/utils/clock_format.dart';
 
 /// С этой ширины — две панели (этапы и план рядом).
 const projectTwoPaneMin = 1000.0;
@@ -552,7 +553,7 @@ class _History extends ConsumerWidget {
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(
               width: 96,
-              child: Text(DateFormat('d MMM, HH:mm', l10n.localeCode).format(e.createdAt.toLocal()),
+              child: Text(ClockFormat.at('d MMM', l10n.localeCode).format(e.createdAt.toLocal()),
                   style: theme.textTheme.bodySmall?.copyWith(color: muted)),
             ),
             Expanded(

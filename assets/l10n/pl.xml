@@ -994,7 +994,7 @@
     <string name="checkAvailability">Sprawdź dostępność</string>
     <string name="attendeeAvailability">Dostępność uczestników</string>
     <string name="noAvailabilityData">Brak danych o dostępności</string>
-    <string name="everyoneFree">Wszyscy są wolni w wybranym dniu (8:00–20:00)</string>
+    <string name="everyoneFree">Wszyscy są wolni w wybranym dniu ({window})</string>
     <string name="busyIntervals">Zajęte przedziały:</string>
     <string name="freeStatus">wolny</string>
     <string name="busyStatus">zajęty</string>
@@ -4407,7 +4407,7 @@
     <string name="faq_settings_4_a">Przytrzymaj pozycję ustawień (na komputerze kliknij ją prawym przyciskiem myszy): otworzy się wyjaśnienie, na co wpływa, oraz odpowiedzi na jej temat z „Pytań i odpowiedzi”. Ikona „?” obok nazwy otwiera to samo.</string>
     <string name="notifyPeopleConversations">Rozmowy dla poczty od ludzi</string>
     <string name="notifyPeopleConversationsDesc">Portret nadawcy z ikoną aplikacji przy poczcie od współpracowników, kontaktów, osób, z którymi korespondowałeś, i ze skrzynek prywatnych (Gmail, Outlook…), gdzie jesteś wśród adresatów (do 50); newslettery jako zwykłe powiadomienie</string>
-    <string name="offlineErrGateway">Brama organizacji zablokowała wiadomość z tej sieci (np. przez VPN) — zostanie wysłana automatycznie po zmianie sieci</string>
+    <string name="offlineErrGateway">Brama organizacji odrzuciła wiadomość (403) — aplikacja ponowi próbę automatycznie. Jeśli używasz VPN, spróbuj bez niego</string>
     <string name="tagsInsert">Wstaw pole:</string>
     <string name="tagGroupRecipient">Adresat</string>
     <string name="tagGroupTime">Czas</string>

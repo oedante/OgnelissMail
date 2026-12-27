@@ -219,6 +219,8 @@ internal object WidgetUi {
             v.setContentDescription(R.id.ev_allday, allDay)
         } else {
             v.setTextViewText(R.id.ev_time, time)
+            // «10:30 AM» шире «10:30»: в колонку 52dp входит только помельче.
+            if (time.length > 6) v.setTextViewTextSize(R.id.ev_time, android.util.TypedValue.COMPLEX_UNIT_DIP, 11f)
         }
         text(v, R.id.ev_end, end)
         v.setTextViewText(R.id.ev_title, title)

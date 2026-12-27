@@ -24,6 +24,8 @@ import '../../../data/database/app_database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../calendar_data.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
+import '../../../core/utils/clock_format.dart';
+import '../../../core/utils/app_date_format.dart';
 
 class TimeGridView extends StatefulWidget {
   /// Первый день.
@@ -343,7 +345,7 @@ class _TimeGridViewState extends State<TimeGridView> {
               top: scale.top[h] - 7,
               right: 8,
               child: Text(
-                '${h.toString().padLeft(2, '0')}:00',
+                ClockFormat.hour(h, AppDateFormat.localeOf(context)),
                 style: theme.textTheme.labelSmall?.copyWith(color: theme.hintColor, fontSize: 10.5),
               ),
             ),
@@ -410,7 +412,7 @@ class _TimeGridViewState extends State<TimeGridView> {
         : (past ? Color.alphaBlend(theme.colorScheme.surface.withValues(alpha: 0.45), c) : c);
     final fg = outlined ? theme.colorScheme.onSurface : onColor(bg);
     final tentative = e.showAs == 1;
-    final time = DateFormat('HH:mm').format(e.startTime.toLocal());
+    final time = ClockFormat.time(AppDateFormat.localeOf(context)).format(e.startTime.toLocal());
     final icon = isTaskItem(e)
         ? AppIcons.task_alt
         : isMailItem(e)

@@ -8,7 +8,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:url_launcher/url_launcher.dart';
@@ -25,6 +24,7 @@ import '../settings/providers/settings_provider.dart';
 import 'flip_clock.dart';
 import 'weather_scene.dart' show nowCardPlaceProvider, nowCardSwipeProvider;
 import '../../widgets/ui/app_menu_button.dart';
+import '../../core/utils/clock_format.dart';
 
 IconData weatherIcon(WeatherKind? k, {bool night = false}) => switch (k) {
       WeatherKind.clear => night ? AppIcons.clear_night : AppIcons.clear_day,
@@ -71,7 +71,7 @@ bool weatherAllowed(WidgetRef ref) =>
 String _when(DateTime at, AppLocalizations l10n) {
   final now = DateTime.now();
   final today = at.year == now.year && at.month == now.month && at.day == now.day;
-  return today ? DateFormat('HH:mm').format(at) : DateFormat('d MMM, HH:mm', l10n.localeCode).format(at);
+  return today ? ClockFormat.time(l10n.localeCode).format(at) : ClockFormat.at('d MMM', l10n.localeCode).format(at);
 }
 
 /// Подпись источника со ссылкой на условия (CC BY 4.0 — «provide a link to
@@ -273,7 +273,10 @@ class _CityClocksState extends ConsumerState<CityClocks> {
     final theme = Theme.of(context);
     final muted = AppColors.mutedText(context);
     final pages = <Widget>[
-      Row(crossAxisAlignment: CrossAxisAlignment.center, children: [clock, const Spacer(), const WeatherChip()]),
+      Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        clock,
+        const Expanded(child: Align(alignment: Alignment.centerRight, child: WeatherChip())),
+      ]),
       for (final p in s.places.skip(1))
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           Expanded(
@@ -418,10 +421,10 @@ class _WeatherSheetState extends ConsumerState<_WeatherSheet> {
                 itemBuilder: (_, i) {
                   final h = f.hours[i];
                   return Semantics(
-                    label: '${DateFormat('HH:mm').format(h.at)}, ${temperatureText(h.temp)}, ${weatherLabel(h.kind, l10n)}',
+                    label: '${ClockFormat.time(l10n.localeCode).format(h.at)}, ${temperatureText(h.temp)}, ${weatherLabel(h.kind, l10n)}',
                     excludeSemantics: true,
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text(DateFormat('HH:mm').format(h.at), style: theme.textTheme.labelMedium?.copyWith(color: muted)),
+                      Text(ClockFormat.time(l10n.localeCode).format(h.at), style: theme.textTheme.labelMedium?.copyWith(color: muted)),
                       const SizedBox(height: Space.xs),
                       Icon(weatherIcon(h.kind, night: h.night), size: 24, color: theme.colorScheme.primary),
                       const SizedBox(height: Space.xs),
@@ -515,7 +518,7 @@ class _Cities extends ConsumerWidget {
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium),
                   Text(
                     [
-                      if (i > 0 && time != null) DateFormat('HH:mm').format(time),
+                      if (i > 0 && time != null) ClockFormat.time(l10n.localeCode).format(time),
                       if (f != null) ...[
                         weatherLabel(f.now.kind, l10n),
                         l10n

@@ -16,7 +16,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
@@ -27,6 +26,7 @@ import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../services/mail/auto_responder_service.dart';
 import '../providers/mail_providers.dart' show accountsProvider;
 import 'feed_strips.dart';
+import '../../../core/utils/clock_format.dart';
 
 /// Ящики, у которых автоответ работает сейчас: Exchange — по состоянию с
 /// сервера, остальные — автоответчик телефона (одна строка на все ящики без
@@ -162,7 +162,7 @@ class _AutoReplyStripState extends ConsumerState<AutoReplyStrip> {
     ];
     if (rows.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    final fmt = DateFormat('d MMM, HH:mm', l10n.localeCode);
+    final fmt = ClockFormat.at('d MMM', l10n.localeCode);
     final many = accounts.length > 1;
     return Column(children: [
       for (final (a, s) in rows)

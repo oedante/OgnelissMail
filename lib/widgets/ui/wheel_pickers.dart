@@ -29,6 +29,7 @@ import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/app_sheet.dart';
 import 'section_band.dart';
+import '../../core/utils/clock_format.dart';
 
 enum WheelMode { date, time, dateTime }
 
@@ -408,14 +409,14 @@ class _WheelSheetState extends State<_WheelSheet> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final loc = l10n.localeCode;
-    final use24 = MediaQuery.of(context).alwaysUse24HourFormat || loc != 'en';
+    final use24 = ClockFormat.use24(loc);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final gridMode = _grid && widget.mode != WheelMode.time;
 
     // Выбранное — словами, с днём недели.
     final dateText = _cap(DateFormat('EEEE, d MMMM${_value.year != now.year ? ' y' : ''}', loc).format(_value));
-    final timeText = use24 ? DateFormat('HH:mm').format(_value) : DateFormat('h:mm a', loc).format(_value);
+    final timeText = ClockFormat.time(loc).format(_value);
     final summary = switch (widget.mode) {
       WheelMode.date => dateText,
       WheelMode.time => timeText,
@@ -470,7 +471,7 @@ class _WheelSheetState extends State<_WheelSheet> {
         count: 24,
         selected: _value.hour,
         looping: true,
-        label: (h) => use24 ? two.format(h) : '${h % 12 == 0 ? 12 : h % 12}${h < 12 ? ' AM' : ' PM'}',
+        label: (h) => use24 ? two.format(h) : ClockFormat.hour(h, loc),
         onChanged: (h) => _set(DateTime(_value.year, _value.month, _value.day, h, _value.minute)),
       ));
       columns.add(Padding(

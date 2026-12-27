@@ -20,6 +20,7 @@ import '../../../services/mail/control_service.dart';
 import '../../../services/mail/flag_due.dart';
 import '../../../widgets/ui/action_sheet.dart';
 import '../providers/mail_providers.dart';
+import '../../../core/utils/clock_format.dart';
 
 /// Выбор в меню: поставить (со сроком [deadline] или без) или снять.
 class ControlChoice {
@@ -51,7 +52,7 @@ String controlDeadlineLabel(DateTime d, AppLocalizations l10n) {
 /// Срок флажка: «срок завтра», со своим временем — «срок завтра, 15:30».
 String flagUntilLabel(DateTime due, AppLocalizations l10n) {
   final at = due.toLocal();
-  final time = FlagDues.hasTime(due) ? ', ${DateFormat.Hm(l10n.localeCode).format(at)}' : '';
+  final time = FlagDues.hasTime(due) ? ', ${ClockFormat.time(l10n.localeCode).format(at)}' : '';
   return l10n.tr('controlUntil').replaceAll('{when}', controlDeadlineLabel(at, l10n) + time);
 }
 

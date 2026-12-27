@@ -4,12 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
 import '../../../widgets/common/quick_long_press.dart' show secondaryAsHold;
+import '../../../core/utils/clock_format.dart';
 
 class EmailHeaderExpanded extends StatelessWidget {
   final EmailModel email;
@@ -85,7 +85,7 @@ class EmailHeaderExpanded extends StatelessWidget {
 
   /// Полная дата на языке интерфейса: «7 октября 2026, 14:30» / «7 October 2026, 14:30».
   String _formatFull(DateTime date) =>
-      DateFormat('d MMMM y, HH:mm', l10n.localeCode).format(date.toLocal());
+      ClockFormat.at('d MMMM y', l10n.localeCode).format(date.toLocal());
 
   String _formatSize(int bytes) {
     if (bytes < 1024) return '$bytes ${l10n.tr('unitB')}';

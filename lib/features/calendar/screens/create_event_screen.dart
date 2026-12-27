@@ -58,6 +58,7 @@ import '../../../widgets/ui/help_hint.dart' show TitleWithHelp;
 import '../widgets/reminder_list_editor.dart';
 import '../../../widgets/common/account_avatar.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../core/utils/clock_format.dart';
 
 class CreateEventScreen extends ConsumerStatefulWidget {
   /// Письмо-источник (если создаём из письма)
@@ -666,7 +667,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
               subtitle: Text(
                 _isAllDay
                     ? DateFormat('EEEE, d MMMM yyyy', l10n.localeCode).format(_startDate)
-                    : DateFormat('EEEE, d MMMM yyyy, HH:mm', l10n.localeCode).format(_startDate),
+                    : ClockFormat.at('EEEE, d MMMM yyyy', l10n.localeCode).format(_startDate),
               ),
               onTap: () => _pickDateTime(true),
             ),
@@ -680,7 +681,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                   subtitle: Text(
                     (_isAllDay
                             ? DateFormat('EEEE, d MMMM yyyy', l10n.localeCode).format(_endDate)
-                            : '${DateFormat('EEEE, d MMMM yyyy, HH:mm', l10n.localeCode).format(_endDate)}'
+                            : '${ClockFormat.at('EEEE, d MMMM yyyy', l10n.localeCode).format(_endDate)}'
                                 '${_durationText(l10n)}') +
                         (_endBeforeStart ? '\n${l10n.tr('endBeforeStart')}' : ''),
                     style: _endBeforeStart ? TextStyle(color: theme.colorScheme.error) : null,
@@ -1117,7 +1118,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
   void _showFreeSlots(bool noData, List<DateTime> slots, Duration length) {
     final l10n = AppLocalizations.of(context);
     final dayFmt = DateFormat('EEE, d MMMM', l10n.localeCode);
-    final t = DateFormat.Hm();
+    final t = ClockFormat.time(l10n.localeCode);
     if (noData || slots.isEmpty) {
       showInlineNotice(l10n.tr(noData ? 'noAvailabilityData' : 'noFreeSlots'));
       return;
@@ -1149,7 +1150,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
   void _showAvailabilitySheet(FreeBusyView view, bool ru) {
     final l10n = AppLocalizations.of(context);
     final windows = view.busyWindows();
-    final df = DateFormat.Hm();
+    final df = ClockFormat.time(l10n.localeCode);
     showAppSheet(
       context: context,
       builder: (ctx) => SafeArea(
@@ -1169,7 +1170,8 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
               if (view.isEmpty)
                 Text(l10n.tr('noAvailabilityData'))
               else if (windows.isEmpty)
-                Text(l10n.tr('everyoneFree'))
+                Text(l10n.tr('everyoneFree').replaceAll('{window}',
+                    '${ClockFormat.hour(8, l10n.localeCode)}–${ClockFormat.hour(20, l10n.localeCode)}'))
               else ...[
                 Text(l10n.tr('busyIntervals'),
                     style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -1193,7 +1195,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
   /// Цветная полоса занятости на весь запрошенный день + метки времени и легенда.
   Widget _availabilityStrip(FreeBusyView view, bool ru) {
     final l10n = AppLocalizations.of(context);
-    final df = DateFormat.Hm();
+    final df = ClockFormat.time(l10n.localeCode);
     final endTime = view.startLocal.add(Duration(minutes: view.statuses.length * view.intervalMinutes));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

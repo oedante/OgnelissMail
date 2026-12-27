@@ -193,6 +193,7 @@ void main() {
       attachments: [(id: 'att1', name: 'smeta.xlsx', size: 1200)],
       dark: true,
       locale: 'ru',
+      clock24: false,
     );
 
     test('данные окна — туда и обратно', () {
@@ -203,6 +204,7 @@ void main() {
       expect(back.images['logo'], startsWith('data:image/png'));
       expect(back.attachments.single.name, 'smeta.xlsx');
       expect(back.dark, isTrue);
+      expect(back.clock24, isFalse, reason: 'формат времени — как в главном окне');
       // Чужие аргументы окна — не письмо.
       expect(MessageWindowPayload.fromJson({'kind': 'other'}), isNull);
       expect(MessageWindowPayload.fromJson('x'), isNull);

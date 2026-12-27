@@ -63,7 +63,7 @@ class SyncSettingsScreen extends ConsumerWidget {
               SettingsItem(
                 icon: AppIcons.schedule,
                 title: l10n.tr('scheduleTitle'),
-                subtitle: '${SyncSchedule.windowLabel()} · ${scheduleDaysLabel(SyncSchedule.days, l10n)} · '
+                subtitle: '${SyncSchedule.windowLabel(l10n.localeCode)} · ${scheduleDaysLabel(SyncSchedule.days, l10n)} · '
                     '${l10n.tr('scheduleOffShort').replaceAll('{n}', '${SyncSchedule.offMinutes}')}',
                 onTap: () => context.push('/settings/delivery-schedule'),
               ),

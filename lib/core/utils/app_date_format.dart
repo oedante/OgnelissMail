@@ -1,9 +1,9 @@
 // lib/core/utils/app_date_format.dart
 // Локале-зависимое форматирование дат, времени и чисел для ИНТЕРФЕЙСА.
 //
-// Зачем: шаблоны вроде DateFormat('dd.MM.yyyy') и DateFormat('HH:mm') — это
-// РУССКИЙ формат, зашитый в код. Для en дата должна быть 7/17/2026, а время —
-// 12-часовым (2:30 PM). Здесь всё это выводится из локали приложения.
+// Зачем: шаблоны вроде DateFormat('dd.MM.yyyy') — это РУССКИЙ формат,
+// зашитый в код. Для en дата должна быть 7/17/2026. Здесь это выводится из
+// локали приложения, а время — из настроек телефона (clock_format.dart).
 //
 // ВАЖНО: для документов на экспорт (отчёты, .eml) локаль интерфейса не нужна —
 // там формат определяется языком документа. Эта утилита только для UI.
@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'clock_format.dart';
 
 class AppDateFormat {
   AppDateFormat._();
@@ -55,11 +56,8 @@ class AppDateFormat {
 
   // ─────────────────────────── Время ──────────────────────────
 
-  /// Время в формате локали: «14:30» (ru) / «2:30 PM» (en).
-  static String time(BuildContext c, DateTime d) {
-    final l = localeOf(c);
-    return _fmt('jm', l, () => DateFormat.jm(l)).format(d.toLocal());
-  }
+  /// Время в формате телефона: «14:30» или «2:30 PM» (ClockFormat).
+  static String time(BuildContext c, DateTime d) => ClockFormat.time(localeOf(c)).format(d.toLocal());
 
   /// Дата и время: «17.07.2026, 14:30» / «7/17/2026, 2:30 PM».
   static String dateTime(BuildContext c, DateTime d) =>

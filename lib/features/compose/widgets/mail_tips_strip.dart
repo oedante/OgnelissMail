@@ -23,6 +23,7 @@ import '../../../data/models/account_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../../services/mail/ews/ews_mail_tips.dart';
+import '../../../core/utils/clock_format.dart';
 
 class MailTipsStrip extends ConsumerStatefulWidget {
   final AccountModel? account;
@@ -56,10 +57,10 @@ class MailTipsStrip extends ConsumerStatefulWidget {
     final n = now ?? DateTime.now();
     final midnight = t.hour == 0 && t.minute == 0;
     final today = t.year == n.year && t.month == n.month && t.day == n.day;
-    if (today && !midnight) return DateFormat('HH:mm', locale).format(t);
+    if (today && !midnight) return ClockFormat.time(locale).format(t);
     final year = t.year != n.year;
     final day = year ? 'd MMM y' : 'd MMM';
-    return DateFormat(midnight ? day : '$day, HH:mm', locale).format(t);
+    return (midnight ? DateFormat(day, locale) : ClockFormat.at(day, locale)).format(t);
   }
 
   /// Строки полосы: значок, текст, предупреждение (красным).

@@ -994,7 +994,7 @@
     <string name="checkAvailability">查看忙闲状态</string>
     <string name="attendeeAvailability">参与者的忙闲状态</string>
     <string name="noAvailabilityData">没有忙闲状态数据</string>
-    <string name="everyoneFree">所选日期所有人都有空（8:00–20:00）</string>
+    <string name="everyoneFree">所选日期所有人都有空（{window}）</string>
     <string name="busyIntervals">忙碌时段：</string>
     <string name="freeStatus">空闲</string>
     <string name="busyStatus">忙碌</string>
@@ -4326,7 +4326,7 @@
     <string name="faq_settings_4_a">长按设置中的某一项（在电脑上点击鼠标右键）：会打开它影响什么的说明，以及「问题与解答」中与它相关的回答。名称旁的「?」图标也会打开同样的内容。</string>
     <string name="notifyPeopleConversations">来自个人的邮件显示为对话</string>
     <string name="notifyPeopleConversationsDesc">来自同事、联系人、通信过的人及个人邮箱（Gmail、Outlook…）且收件人中有您（不超过 50 人）的邮件显示发件人头像并带应用图标；新闻邮件以普通通知显示</string>
-    <string name="offlineErrGateway">您所在组织的网关阻止了来自此网络（例如 VPN）的邮件——网络切换后将自动发送</string>
+    <string name="offlineErrGateway">您所在组织的网关拒绝了该邮件（403）——应用会自动重试。如果正在使用 VPN，请尝试关闭</string>
     <string name="tagsInsert">插入字段：</string>
     <string name="tagGroupRecipient">收件人</string>
     <string name="tagGroupTime">时间</string>

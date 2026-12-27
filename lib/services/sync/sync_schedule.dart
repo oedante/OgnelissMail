@@ -18,6 +18,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/models/account_model.dart';
+import '../../core/utils/clock_format.dart';
 
 class SyncSchedule {
   SyncSchedule._();
@@ -97,8 +98,7 @@ class SyncSchedule {
   static bool needsService(AccountModel a) =>
       a.syncInterval == SyncInterval.push || a.syncInterval == SyncInterval.scheduled;
 
-  /// «7:00–19:00» для подписей.
-  static String windowLabel() => '${_hm(startMinutes)}–${_hm(endMinutes)}';
-
-  static String _hm(int m) => '${m ~/ 60}:${(m % 60).toString().padLeft(2, '0')}';
+  /// «07:00–19:00» для подписей.
+  static String windowLabel(String locale) =>
+      '${ClockFormat.minutes(startMinutes, locale)}–${ClockFormat.minutes(endMinutes, locale)}';
 }

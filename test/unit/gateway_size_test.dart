@@ -81,7 +81,6 @@ void main() {
     expect(error, isA<GatewaySizeRejected>());
     expect((error as GatewaySizeRejected).bytes, greaterThan(400 * 1024), reason: 'размер письма (MIME, base64)');
     expect(sendBody, greaterThanOrEqualTo(EasEngine.bigBodyBytes));
-    expect(EasEngine.wafPauseMinutesLeft(_server), 0, reason: 'отказ по размеру — не блокировка адреса');
   });
 
   // 2.7.12: встреча из письма с файлами (ActiveSync 16) — тот же шлюз
@@ -115,25 +114,28 @@ void main() {
     expect((error as GatewaySizeRejected).event, isTrue);
     expect(error.bytes, 400 * 1024);
     expect(error.toString(), contains('встречу с файлами'));
-    expect(EasEngine.wafPauseMinutesLeft(_server), 0);
   });
 
   // Журнал 18.11.2026 (vivo, 2.5.3): после смены сети (VPN) шлюз отвечал
-  // 403 на всё, письмо 1 КБ не ушло пять раз; после следующей смены сети
-  // ушло. Небольшой SendMail + 403 от шлюза — GatewayBlocked (дело в сети, не
-  // в письме), пауза на хост; смена сети паузу снимает.
-  test('письмо без вложений, 403 от шлюза — GatewayBlocked, пауза; смена сети её снимает', () async {
+  // 403 на всё, письмо 1 КБ не ушло пять раз. Небольшой SendMail + 403 от
+  // шлюза — GatewayBlocked: письмо остаётся в очереди и повторяется.
+  // Просьба владельца 27.12.2026: пауза «15 минут после 403» убрана — отказ
+  // одному запросу приложение принимало за блокировку всего ящика.
+  test('403 от шлюза — отказ одному запросу: следующие команды уходят сразу', () async {
+    var refuse = true;
+    var posts = 0;
     final eng = EasEngine(httpClient: MockClient((req) async {
-      if (req.url.toString().contains('SendMail')) {
+      if (req.method == 'POST') posts++;
+      if (refuse && req.url.toString().contains('SendMail')) {
         return http.Response(_gatewayPage, 403, headers: {'content-type': 'text/html'});
       }
       return http.Response('', 200);
     }));
     expect((await eng.connect(_cfg())).success, isTrue);
+    const msg = OutgoingMessage(to: [MailAddress('colleague@example.com')], subject: 'Test2', bodyHtml: '<p>Тест</p>');
     Object? error;
     try {
-      await eng.send(const OutgoingMessage(
-          to: [MailAddress('colleague@example.com')], subject: 'Test2', bodyHtml: '<p>Тест</p>'));
+      await eng.send(msg);
     } catch (e) {
       error = e;
     }
@@ -141,40 +143,43 @@ void main() {
     expect((error as GatewayBlocked).host, _server);
     expect(error.toString(), contains('шлюз организации'));
     expect(OfflineSendService.tooLargeOf(error), isNull, reason: 'не отказ по размеру');
-    expect(EasEngine.wafPauseMinutesLeft(_server), greaterThan(0));
-    EasEngine.clearWafPauses();
-    expect(EasEngine.wafPauseMinutesLeft(_server), 0);
-    final ru = AppLocalizations(const Locale('ru'));
-    expect(ru.tr('offlineErrGateway'), contains('смены сети'));
+    // Другая команда того же движка — запрос уходит.
+    final before = posts;
+    await eng.searchGal('Ив');
+    expect(posts, greaterThan(before));
+    // И новый движок подключается, не дожидаясь никакой паузы.
+    refuse = false;
+    final fresh = EasEngine(httpClient: MockClient((req) async => http.Response('', 200)));
+    expect((await fresh.connect(_cfg())).success, isTrue);
+    await eng.send(msg);
+    expect(AppLocalizations(const Locale('ru')).tr('offlineErrGateway'), contains('повторит отправку само'));
   });
 
-  // Журнал окна письма 14.12.2026 (2.7.20): после 403 шлюза «пауза 15 мин»
-  // соблюдалась только при подключении — уже подключённый движок слал
-  // поиск адресов и проверку получателей каждые 1–3 с прямо в паузу.
-  test('пауза шлюза: подключённый движок больше не шлёт команды до её конца', () async {
+  test('страница 403 самого Exchange (IIS) — не шлюз', () async {
+    expect(EasEngine.isExchangeAnswer({'server': 'Microsoft-IIS/10.0'}), isTrue);
+    expect(EasEngine.isExchangeAnswer({'server': 'nginx', 'x-feserver': 'MBX01'}), isTrue);
+    expect(EasEngine.isExchangeAnswer({'server': 'nginx'}), isFalse);
+    expect(EasEngine.isExchangeAnswer(const {}), isFalse);
+  });
+
+  // Вход: команду отклонили — причина сразу, без «повторите через 15 минут»;
+  // вторая попытка тем же адресом снова идёт к серверу.
+  test('вход: Provision отклонён шлюзом — ошибка 403, повтор не ждёт', () async {
+    EasEngine.loadSession = (_) => null;
     var posts = 0;
-    final eng = EasEngine(httpClient: MockClient((req) async {
-      if (req.method == 'POST') posts++;
-      if (req.url.toString().contains('SendMail')) {
-        return http.Response(_gatewayPage, 403, headers: {'content-type': 'text/html'});
-      }
-      return http.Response('', 200);
-    }));
-    addTearDown(EasEngine.clearWafPauses);
-    expect((await eng.connect(_cfg())).success, isTrue);
-    const msg = OutgoingMessage(to: [MailAddress('colleague@example.com')], subject: 'Test3', bodyHtml: '<p>Тест</p>');
-    await expectLater(eng.send(msg), throwsA(isA<GatewayBlocked>()));
-    final after403 = posts;
-    expect(EasEngine.wafPauseMinutesLeft(_server), greaterThan(0));
-    // Повтор отправки в паузу — тот же ответ (очередь с паузой), без запроса.
-    await expectLater(eng.send(msg), throwsA(isA<GatewayBlocked>()));
-    // Поиск в адресной книге в паузу — пусто, без запроса.
-    expect(await eng.searchGal('Ив'), isEmpty);
-    expect(posts, after403, reason: 'в паузу шлюза запросы не уходят');
-    // Пауза снята (смена сети) — команды снова уходят.
-    EasEngine.clearWafPauses();
-    await expectLater(eng.send(msg), throwsA(isA<GatewayBlocked>()));
-    expect(posts, greaterThan(after403));
+    http.Client gateway() => MockClient((req) async {
+          if (req.method == 'OPTIONS') {
+            return http.Response('', 200, headers: {'ms-asprotocolversions': '14.1,16.1'});
+          }
+          posts++;
+          return http.Response(_gatewayPage, 403, headers: {'content-type': 'text/html'});
+        });
+    for (var i = 1; i <= 2; i++) {
+      final r = await EasEngine(httpClient: gateway()).connect(_cfg());
+      expect(r.success, isFalse);
+      expect(r.error, 'EAS 403: шлюз организации отклонил команду ActiveSync');
+      expect(posts, i, reason: 'каждая попытка — настоящий запрос');
+    }
   });
 
   test('ошибки размера: шлюз, лимит сервера, прочее', () {

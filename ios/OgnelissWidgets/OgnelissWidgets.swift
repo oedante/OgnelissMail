@@ -212,7 +212,8 @@ private struct Metrics {
   var more: CGFloat { level == 0 ? 18 : (level == 1 ? 20 : 26) }
   var bar: CGFloat { level == 0 ? 16 : (level == 1 ? 18 : 30) }
   var title: CGFloat { level == 0 ? 13 : 14 }
-  var timeWidth: CGFloat { level == 0 ? 42 : 48 }
+  // «10:30 AM» шире «10:30».
+  var timeWidth: CGFloat { (level == 0 ? 42 : 48) + (phoneClock24 ? 0 : 12) }
 }
 
 private let headerH: CGFloat = 34
@@ -535,13 +536,14 @@ private func fmt(_ lang: String, _ template: String) -> DateFormatter {
   return f
 }
 
-private func timeFmt(_ lang: String) -> DateFormatter {
-  let f = DateFormatter()
-  if !lang.isEmpty { f.locale = Locale(identifier: lang) }
-  f.dateStyle = .none
-  f.timeStyle = .short
-  return f
-}
+/// 24 часа или 12 — выбор в настройках iPhone. Язык виджета — язык
+/// приложения, и по нему формат не узнать: у «en» всегда было «2:30 PM», даже
+/// если в телефоне включён 24-часовой формат (27.12.2026). Как в приложении —
+/// lib/core/utils/clock_format.dart.
+private let phoneClock24: Bool =
+  !(DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? "").contains("a")
+
+private func timeFmt(_ lang: String) -> DateFormatter { fmt(lang, phoneClock24 ? "Hmm" : "hmma") }
 
 private func capFirst(_ s: String, _ lang: String) -> String {
   guard let first = s.first else { return s }

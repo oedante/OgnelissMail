@@ -10,7 +10,6 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'package:crypto/crypto.dart' hide Digest;
 import 'package:pointycastle/export.dart';
-import 'package:mail_engine/mail_engine.dart' show EasEngine;
 
 import '../../../core/logging/app_logger.dart';
 
@@ -159,26 +158,7 @@ class NtlmClient {
 
   /// Пройти аутентификацию на соединении клиента [c] и выполнить запрос.
   /// Возвращает ответ на запрос С ТЕЛОМ (тело ещё не прочитано).
-  /// Пауза после отказа анти-бот шлюза (1.6.17), общая с движком почты:
-  /// ключ «ews:<хост>». Пока она идёт, запрос не отправляется — повторы через
-  /// сетевой стек Dart шлюз ServicePipe засчитывает как бота и держит
-  /// блокировку. Отказ шлюза — 403 со страницей HTML вместо ответа Exchange.
   Future<HttpClientResponse> _authenticated(HttpClient c, Uri uri,
-      Map<String, String> headers, List<int> body, Duration timeout) async {
-    final key = 'ews:${uri.host}';
-    final left = EasEngine.wafPauseMinutesLeft(key);
-    if (left > 0) {
-      throw HttpException('EWS ${uri.host}: шлюз недавно отклонил запросы — пауза ещё $left мин', uri: uri);
-    }
-    final r = await _authenticatedAny(c, uri, headers, body, timeout);
-    if (r.statusCode == 403 && (r.headers.contentType?.mimeType ?? '') == 'text/html') {
-      EasEngine.markWafBlocked(key);
-      AppLogger.warning('EWS ${uri.host}: 403 от шлюза перед Exchange — запросы приостановлены на 15 мин');
-    }
-    return r;
-  }
-
-  Future<HttpClientResponse> _authenticatedAny(HttpClient c, Uri uri,
       Map<String, String> headers, List<int> body, Duration timeout) async {
     if (_bearerSource != null) return _withBearer(c, uri, headers, body, timeout);
     final r = await _authenticatedOnce(c, uri, headers, body, timeout, cbt: _useCbt);

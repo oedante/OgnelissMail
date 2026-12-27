@@ -91,6 +91,8 @@ class BackupService {
     // Незаконченные письма, отправка и регистрация push этого телефона.
     // Отметка «PIN задан» без самого PIN — тоже.
     'app_pin_',
+    // Формат времени в настройках этого телефона (ClockFormat).
+    'device_clock24',
     'draft_editing', 'draft_replaces', 'send_inflight', 'push_wake_token', 'push_wake_sent', 'last_db_maintenance',
   ];
 

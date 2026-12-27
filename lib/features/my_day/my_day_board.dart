@@ -219,7 +219,7 @@ extension _MyDayBoard on _MyDayScreenState {
     final scheme = Theme.of(context).colorScheme;
     final muted = AppColors.mutedText(context);
     final err = AppColors.errorText(context);
-    final hm = DateFormat('HH:mm');
+    final hm = ClockFormat.time(l10n.localeCode);
     final today = DateTime(now.year, now.month, now.day);
     final overdueCol = <_BoardCard>[];
     final upcoming = <_BoardCard>[];
@@ -360,7 +360,7 @@ extension _MyDayBoard on _MyDayScreenState {
         title: _subjectOf(m, l10n),
         subtitle: [
           l10n.tr('myDayInvite'),
-          if (start != null) DateFormat('EEE, d MMM, HH:mm', l10n.localeCode).format(start.toLocal()),
+          if (start != null) ClockFormat.at('EEE, d MMM', l10n.localeCode).format(start.toLocal()),
         ].join(' · '),
         onTap: () => context.push(mailOpenPath(context, m.id, accountId: m.accountId)),
       ));

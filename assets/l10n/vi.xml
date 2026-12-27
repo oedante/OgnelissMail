@@ -994,7 +994,7 @@
     <string name="checkAvailability">Kiểm tra lịch rảnh/bận</string>
     <string name="attendeeAvailability">Lịch rảnh/bận của người tham dự</string>
     <string name="noAvailabilityData">Không có dữ liệu rảnh/bận</string>
-    <string name="everyoneFree">Mọi người đều rảnh vào ngày đã chọn (8:00–20:00)</string>
+    <string name="everyoneFree">Mọi người đều rảnh vào ngày đã chọn ({window})</string>
     <string name="busyIntervals">Khoảng thời gian bận:</string>
     <string name="freeStatus">rảnh</string>
     <string name="busyStatus">bận</string>
@@ -4326,7 +4326,7 @@
     <string name="faq_settings_4_a">Nhấn giữ một mục cài đặt (trên máy tính, nhấp chuột phải vào mục đó): phần giải thích mục đó ảnh hưởng đến gì sẽ mở ra, kèm các câu trả lời về nó trong «Câu hỏi và trả lời». Biểu tượng «?» cạnh tên cũng mở nội dung này.</string>
     <string name="notifyPeopleConversations">Hội thoại cho thư từ người</string>
     <string name="notifyPeopleConversationsDesc">Ảnh người gửi kèm biểu tượng ứng dụng cho thư từ đồng nghiệp, danh bạ, người bạn từng trao đổi thư và hộp thư cá nhân (Gmail, Outlook…) có bạn trong danh sách người nhận (tối đa 50); bản tin hiện dưới dạng thông báo thường</string>
-    <string name="offlineErrGateway">Cổng của tổ chức đã chặn thư từ mạng này (ví dụ VPN) — thư sẽ tự động được gửi khi mạng thay đổi</string>
+    <string name="offlineErrGateway">Cổng của tổ chức đã từ chối thư (403) — ứng dụng sẽ tự động thử lại. Nếu đang dùng VPN, hãy thử tắt đi</string>
     <string name="tagsInsert">Chèn trường:</string>
     <string name="tagGroupRecipient">Người nhận</string>
     <string name="tagGroupTime">Thời gian</string>

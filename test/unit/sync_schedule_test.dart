@@ -28,6 +28,7 @@ void main() {
   });
 
   test('подпись окна', () {
-    expect(SyncSchedule.windowLabel(), '7:00–19:00');
+    expect(SyncSchedule.windowLabel('ru'), '07:00–19:00');
+    expect(SyncSchedule.windowLabel('en'), '7:00\u202fAM–7:00\u202fPM');
   });
 }

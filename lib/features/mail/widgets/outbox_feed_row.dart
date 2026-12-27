@@ -16,7 +16,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
@@ -24,6 +23,7 @@ import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../screens/outbox_screen.dart' show OutboxItem, outboxItemsProvider;
 import 'pending_send_strip.dart' show sendingInText;
+import '../../../core/utils/clock_format.dart';
 
 /// Письмо — строка «Исходящих» в ленте: отсчёт перед отправкой (Undo Send).
 bool isOutboxFeedEmail(EmailModel e) => e.folderId == 'outbox' && e.id.startsWith('undosend_');
@@ -137,7 +137,7 @@ class _OutboxFeedRowState extends ConsumerState<OutboxFeedRow> with SingleTicker
           : l10n.tr('queueWaiting')),
       OutboxRowState.scheduled => _capital(l10n
           .tr('queueScheduledAt')
-          .replaceAll('{time}', DateFormat('d MMM, HH:mm', l10n.localeCode).format(at!))),
+          .replaceAll('{time}', ClockFormat.at('d MMM', l10n.localeCode).format(at!))),
       OutboxRowState.waiting => sendingInText(l10n, (left / 1000).ceil()),
     };
     final color = state == OutboxRowState.failed ? scheme.error : scheme.primary;

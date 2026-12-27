@@ -36,7 +36,7 @@ import 'engine/mail_engine_service.dart' show MailEngineService, mailEngineServi
 import 'draft_autosave_service.dart' show DraftData, draftAutosaveProvider;
 import 'draft_sync_service.dart' show draftSyncServiceProvider;
 import 'email_actions_service.dart' show emailActionsProvider;
-import 'package:mail_engine/mail_engine.dart' as me show EasEngine, GatewayBlocked, GatewaySizeRejected, SmtpNotSentException;
+import 'package:mail_engine/mail_engine.dart' as me show GatewayBlocked, GatewaySizeRejected, SmtpNotSentException;
 import 'package:uuid/uuid.dart';
 
 /// Письмо не ушло из-за размера: сервер назвал лимит или шлюз перед
@@ -322,16 +322,15 @@ class OfflineSendService {
           return false;
         }
         AppLogger.error('Send failed, queuing: $e');
-        // Шлюз не пропустил запрос из этой сети (18.11.2026): в очередь с
-        // понятной причиной; уйдёт после смены сети или паузы шлюза.
+        // Шлюз отклонил запрос (18.11.2026): в очередь с понятной причиной,
+        // повтор — как у других сбоев, после смены сети — сразу.
         if (e is me.GatewayBlocked) {
           final id = await _enqueue(accountId, to, cc, bcc, subject, bodyHtml, inReplyTo,
               attachments: attachments, importance: importance, sensitivity: sensitivity,
               remoteAttachments: remoteAttachments, from: from, dsn: requestDeliveryReport, mdn: requestReadReceipt,
               clientId: clientId, errorMessage: _l10n().tr('offlineErrGateway'));
-          _gatewayHeld[id] = e.host;
-          final left = me.EasEngine.wafPauseMinutesLeft(e.host);
-          _wakeAt(accountId, DateTime.now().add(Duration(minutes: left > 0 ? left : 15)));
+          _gatewayRefused.add(id);
+          _wakeAt(accountId, DateTime.now().add(const Duration(seconds: 30)));
           return false;
         }
         // Таймаут ожидания ответа: сервер мог письмо уже принять. Повторная
@@ -479,26 +478,25 @@ class OfflineSendService {
     return n > 0;
   }
 
-  // ─────────────────────── Блокировка шлюзом организации ───────────────────────
-  /// Письма очереди, которые шлюз перед Exchange не пропустил из текущей
-  /// сети: id строки очереди → узел шлюза (18.11.2026).
-  final Map<int, String> _gatewayHeld = {};
+  // ─────────────────────── Отказ шлюза организации ───────────────────────
+  /// Письма очереди, которые шлюз перед Exchange не пропустил (id строк).
+  final Set<int> _gatewayRefused = {};
 
-  /// Попыток отправки, которые шлюз не пропустил, до «не отправлено».
-  static const gatewayMaxRetries = 8;
+  /// Из них — повторить без ожидания: сеть сменилась.
+  final Set<int> _gatewayRetryNow = {};
 
-  /// «Отправить снова» в списке очереди: не ждать смены сети.
-  void releaseGatewayHold(int queueId) => _gatewayHeld.remove(queueId);
+  /// Сколько повторять письмо, которое шлюз не пропускает, до «не отправлено».
+  static const gatewayRetryWindow = Duration(hours: 2);
 
-  /// Сеть сменилась (Wi-Fi ↔ мобильная, VPN): блокировка шлюза была по
-  /// прежнему адресу — паузы снимаются, задержанные письма уходят сразу.
+  /// Сеть сменилась (Wi-Fi ↔ мобильная, VPN): шлюз мог отказывать прежнему
+  /// адресу — письма, которые он не пропустил, повторяются сразу.
   void onNetworkChanged() {
-    me.EasEngine.clearWafPauses();
-    if (_gatewayHeld.isEmpty) return;
-    AppLogger.info('Сеть сменилась — повторяем письма, которые не пропустил шлюз (${_gatewayHeld.length})');
+    if (_gatewayRefused.isEmpty) return;
+    AppLogger.info('Сеть сменилась — повторяем письма, которые не пропустил шлюз (${_gatewayRefused.length})');
+    _gatewayRetryNow.addAll(_gatewayRefused);
     unawaited(() async {
       final db = _ref.read(databaseProvider);
-      final rows = await (db.select(db.syncQueue)..where((q) => q.id.isIn(_gatewayHeld.keys.toList()))).get();
+      final rows = await (db.select(db.syncQueue)..where((q) => q.id.isIn(_gatewayRefused.toList()))).get();
       for (final accountId in {for (final r in rows) r.accountId}) {
         _wakeAt(accountId, DateTime.now());
       }
@@ -914,27 +912,17 @@ class OfflineSendService {
       // не давал и прежде захват записи ниже.
       if (!_preparing.add(op.id)) continue;
       try {
-        // Шлюз организации не пропускал запросы из этой сети (18.11.2026):
-        // ждём смены сети или конца паузы шлюза — повторы в паузе анти-бот
-        // считает атакой. «Отправить снова» снимает ожидание
-        // ([releaseGatewayHold]).
-        final held = _gatewayHeld[op.id];
-        if (held != null) {
-          final left = me.EasEngine.wafPauseMinutesLeft(held);
-          if (left > 0) {
-            wakeNoLaterThan(now.add(Duration(minutes: left)));
-            continue;
-          }
-          _gatewayHeld.remove(op.id);
-        }
         // Пауза между попытками растёт: 30 с, 1, 2, 4, 8 мин, дальше — 10 мин.
-        if (op.lastAttemptAt != null && op.retryCount > 0) {
+        // Письмо, которое не пропускал шлюз, после смены сети не ждёт.
+        final networkChanged = _gatewayRetryNow.remove(op.id);
+        if (!networkChanged && op.lastAttemptAt != null && op.retryCount > 0) {
           final nextAllowed = op.lastAttemptAt!.add(retryDelay(op.retryCount));
           if (now.isBefore(nextAllowed)) {
             wakeNoLaterThan(nextAllowed);
             continue; // ещё рано повторять — пропускаем до следующего прохода
           }
         }
+        _gatewayRefused.remove(op.id);
 
         final payload = jsonDecode(op.payloadJson) as Map<String, dynamic>;
 
@@ -1081,31 +1069,30 @@ class OfflineSendService {
           await _notifyNotSent(op.accountId, op.targetId, _subjectOf(op.payloadJson), queueId: op.id);
           continue;
         }
-        // Шлюз не пропустил запрос из этой сети (VPN, чужой адрес): дело не
-        // в письме — оно остаётся в очереди и уйдёт после смены сети или
-        // паузы шлюза, без «Отправить снова» (18.11.2026: пять нажатий).
+        // Шлюз отклонил запрос (VPN, чужой адрес): дело не в письме — оно
+        // остаётся в очереди и повторяется само, без «Отправить снова»
+        // (18.11.2026: пять нажатий).
         if (e is me.GatewayBlocked) {
-          AppLogger.warning('Отправка из очереди: шлюз организации не пропустил запрос из этой сети — '
-              'повтор после смены сети или паузы шлюза (queueId=${op.id})');
-          _gatewayHeld[op.id] = e.host;
+          AppLogger.warning('Отправка из очереди: шлюз организации не пропустил запрос — '
+              'повтор позже (queueId=${op.id})');
+          _gatewayRefused.add(op.id);
           await (db.update(db.syncQueue)..where((q) => q.id.equals(op.id))).write(SyncQueueCompanion(
             operationType: const Value('send_email'),
             retryCount: Value(op.retryCount + 1),
             lastAttemptAt: Value(DateTime.now()),
             errorMessage: Value(_l10n().tr('offlineErrGateway')),
           ));
-          // Около двух часов в той же сети (8 попыток раз в паузу шлюза) —
-          // «не отправлено» с уведомлением, как после других сбоев.
-          if (op.retryCount + 1 >= gatewayMaxRetries) {
-            _gatewayHeld.remove(op.id);
+          // Два часа отказов — «не отправлено» с уведомлением, как после
+          // других сбоев.
+          if (DateTime.now().difference(retryWindowStart(op)) >= gatewayRetryWindow) {
+            _gatewayRefused.remove(op.id);
             await (db.update(db.syncQueue)..where((q) => q.id.equals(op.id)))
                 .write(const SyncQueueCompanion(operationType: Value('send_failed')));
             AppLogger.warning('Письмо помечено как НЕ доставленное: шлюз не пропускал ${op.retryCount + 1} попыток');
             await _notifyNotSent(op.accountId, op.targetId, _subjectOf(op.payloadJson), queueId: op.id);
             continue;
           }
-          final left = me.EasEngine.wafPauseMinutesLeft(e.host);
-          wakeNoLaterThan(DateTime.now().add(Duration(minutes: left > 0 ? left : 15)));
+          wakeNoLaterThan(DateTime.now().add(retryDelay(op.retryCount + 1)));
           continue;
         }
         final isTransient = _isTransientError('$e');

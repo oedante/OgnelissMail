@@ -24,7 +24,6 @@
 // список ленивый). Линия времени — без IntrinsicHeight.
 
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
@@ -32,6 +31,7 @@ import '../../../core/utils/text_safe.dart';
 import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/hero_email_transition.dart';
+import '../../../core/utils/clock_format.dart';
 
 class ConversationThreadView extends StatefulWidget {
   final List<EmailModel> emails;
@@ -223,7 +223,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                     ),
                   const SizedBox(width: Space.xs),
                   Text(
-                    DateFormat('d MMM, HH:mm', l10n.localeCode).format(email.receivedAt.toLocal()),
+                    ClockFormat.at('d MMM', l10n.localeCode).format(email.receivedAt.toLocal()),
                     style: theme.textTheme.bodySmall,
                   ),
                   // Больше текста превью — без открытия письма.

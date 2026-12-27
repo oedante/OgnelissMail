@@ -204,7 +204,7 @@ class ComposeActivity : FlutterFragmentActivity() {
         runCatching { DeviceContactsPlugin.register(messenger, this) }
         runCatching { FileOpenBridge.register(messenger, this) }
         runCatching { PdfRendererPlugin.register(messenger) }
-        runCatching { TimeZoneBridge.register(messenger) }
+        runCatching { TimeZoneBridge.register(this, messenger) }
         runCatching { PhoneFontPlugin.register(messenger, this) }
         runCatching { TranslationBridge.register(messenger) }
         // Запрет снимков экрана и миниатюры в «Недавних» — для этого окна:

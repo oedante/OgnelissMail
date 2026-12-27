@@ -994,7 +994,7 @@
     <string name="checkAvailability">التحقق من التوفر</string>
     <string name="attendeeAvailability">توفر الحضور</string>
     <string name="noAvailabilityData">لا توجد بيانات عن التوفر</string>
-    <string name="everyoneFree">الجميع متاحون في اليوم المحدد (8:00–20:00)</string>
+    <string name="everyoneFree">الجميع متاحون في اليوم المحدد ({window})</string>
     <string name="busyIntervals">الفترات المشغولة:</string>
     <string name="freeStatus">متاح</string>
     <string name="busyStatus">مشغول</string>
@@ -4456,7 +4456,7 @@
     <string name="faq_settings_4_a">اضغط مطولًا على عنصر في الإعدادات (على الكمبيوتر انقر عليه بزر الفأرة الأيمن): يُفتح شرح لما يؤثر فيه، مع الإجابات عنه من «الأسئلة والأجوبة». وأيقونة «؟» بجانب الاسم تفتح الشيء نفسه.</string>
     <string name="notifyPeopleConversations">محادثات لرسائل الأشخاص</string>
     <string name="notifyPeopleConversationsDesc">صورة المرسل وعليها أيقونة التطبيق في رسائل الزملاء وجهات الاتصال ومن راسلتهم والصناديق الشخصية (Gmail وOutlook…) التي تكون فيها بين المستلمين (حتى 50)؛ والنشرات البريدية كإشعار عادي</string>
-    <string name="offlineErrGateway">حظرت بوابة مؤسستك الرسالة من هذه الشبكة (مثل VPN) — سيتم إرسالها تلقائيًا عند تغيّر الشبكة</string>
+    <string name="offlineErrGateway">رفضت بوابة مؤسستك الرسالة (403) — سيعيد التطبيق المحاولة تلقائيًا. إذا كنت تستخدم VPN فجرّب من دونه</string>
     <string name="tagsInsert">إدراج حقل:</string>
     <string name="tagGroupRecipient">المستلم</string>
     <string name="tagGroupTime">الوقت</string>

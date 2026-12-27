@@ -59,8 +59,8 @@ class GatewaySizeRejected implements Exception {
 /// страница блокировки, а не ответ Exchange. Журнал 18.11.2026 (vivo, 2.5.3):
 /// после смены сети (включили VPN) все команды с нового адреса — 403 от
 /// шлюза, «Test2» 1 КБ не ушло пять раз подряд; после следующей смены сети
-/// то же письмо ушло. Дело в адресе сети, а не в письме: повторять стоит
-/// после смены сети или паузы шлюза ([EasEngine.wafPauseMinutesLeft]).
+/// то же письмо ушло. Письмо остаётся в очереди и повторяется, после смены
+/// сети — сразу.
 class GatewayBlocked implements Exception {
   /// Узел, к которому шлюз не пропустил запрос.
   final String host;
@@ -273,7 +273,6 @@ class EasEngine implements MailEngine {
       final key = m['key'] as String?;
       if (url == null || key == null || key.isEmpty) return false;
       final host = Uri.parse(url).host;
-      if (wafPauseMinutesLeft(host) > 0) return false;
       _easUrl = url;
       _resolvedHost = (m['host'] as String?) ?? host;
       _protocolVersion = (m['proto'] as String?) ?? _protocolVersion;
@@ -341,16 +340,6 @@ class EasEngine implements MailEngine {
     for (var ui = 0; ui < urls.length; ui++) {
       final u = urls[ui];
       final url = Uri.parse(u);
-      final pause = wafPauseMinutesLeft(url.host);
-      if (pause > 0) {
-        log.warn(_t, '${url.host}: шлюз недавно заблокировал запросы — пауза ещё $pause мин.');
-        return ConnectResult(
-          success: false,
-          error: 'EAS 403: шлюз организации заблокировал запросы к ${url.host}. '
-              'Повтор не раньше чем через $pause мин (частые попытки продлевают блокировку).',
-          log: [log.dump()],
-        );
-      }
       log.info(_t, 'OPTIONS пробник → ${url.host}');
       try {
         final sw = Stopwatch()..start();
@@ -422,18 +411,15 @@ class EasEngine implements MailEngine {
           // (plain-query ↔ Base64) убрана — в 1.6.14 доказано, что шлюз режет
           // обе формы одинаково, а лишний POST только продлевал блокировку
           // адреса. Форму можно задать явно (cfg.easBase64Override, консоль).
-          if (!provOk && _lastWasWaf) {
-            // OPTIONS прошёл, а POST-команды режет шлюз перед Exchange
-            // (ServicePipe/WAF): Sync и SendMail будут получать тот же 403.
+          if (!provOk && _lastStatus == 403) {
+            // OPTIONS прошёл, а команду отклонил шлюз перед Exchange или сам
+            // Exchange: Sync и SendMail, скорее всего, получат тот же 403.
             // Раньше ящик всё равно добавлялся и висел пустым («Нет писем»).
-            log.error(_t, 'Provision отклонён шлюзом (HTTP 403) — команды EAS не проходят. '
-                'Повтор не раньше чем через 15 мин; с этой сети/адреса шлюз, вероятно, '
-                'блокирует клиента целиком (проверьте мобильную сеть или VPN).');
+            final who = _lastWasWaf ? 'шлюз организации' : 'сервер Exchange';
+            log.error(_t, 'Provision отклонён (HTTP 403, ответил $who) — команды EAS не проходят.');
             return ConnectResult(
               success: false,
-              error: 'EAS 403: шлюз организации (анти-бот) отклоняет команды ActiveSync с этого '
-                  'адреса. Попробуйте через 15 минут из другой сети (мобильный интернет, VPN) '
-                  'или попросите ИТ добавить адрес/клиента в исключения шлюза.',
+              error: 'EAS 403: $who отклонил команду ActiveSync',
               log: [log.dump()],
             );
           }
@@ -738,12 +724,20 @@ class EasEngine implements MailEngine {
 
   int _lastStatus = 0;
 
-  /// Последний ответ — страница блокировки шлюза (403 + HTML), а не Exchange.
+  /// Последний ответ — страница шлюза (403 + HTML), а не Exchange. Это отказ
+  /// одному запросу, а не блокировка: следующие команды уходят как обычно.
   bool _lastWasWaf = false;
 
+  /// 403 прислал сам Exchange (IIS), а не шлюз перед ним: страница «403 -
+  /// Forbidden» IIS — тоже HTML, и раньше она считалась блокировкой шлюза.
+  /// Заголовки Exchange шлюз пропускает, на своей странице их не ставит.
+  static bool isExchangeAnswer(Map<String, String> headers) =>
+      (headers['server'] ?? '').toLowerCase().contains('microsoft-iis') ||
+      const ['x-feserver', 'x-beserver', 'x-calculatedbetarget', 'x-diaginfo', 'ms-server-activesync']
+          .any(headers.containsKey);
+
   /// Та же страница блокировки, но в ответ на большой запрос (тело от
-  /// [bigBodyBytes]): похоже на ограничение размера у шлюза, а не на
-  /// блокировку адреса — паузу на хост не ставим (1.7.2+114).
+  /// [bigBodyBytes]): похоже на ограничение размера у шлюза (1.7.2+114).
   bool _lastWasWafBig = false;
 
   /// С какого размера тела запроса 403 от шлюза считаем отказом по размеру.
@@ -754,39 +748,12 @@ class EasEngine implements MailEngine {
       ? '${(n / 1048576).toStringAsFixed(1)} МБ'
       : '${(n / 1024).toStringAsFixed(0)} КБ';
 
-  /// Хосты, где шлюз уже заблокировал команды: пауза для ВСЕХ экземпляров
-  /// движка. Повторные попытки в эти минуты анти-бот засчитывает как атаку и
-  /// продлевает блокировку адреса — по журналам так и было: июньский
-  /// проверочный движок проходил, а после десятков повторов 403 стал
-  /// получать даже EWS, который раньше доходил до IIS (401).
-  static final Map<String, DateTime> _wafPauseUntil = {};
-  static const _wafPause = Duration(minutes: 15);
-
   /// Адрес отправителя по данным сервера, если адрес ящика в настройках —
   /// не его (18.11.2026: ящик «…@northlnd.example» вместо «…@northlng.example», вход
   /// по логину домена работал, а все 19 писем — SendMail Status 120: Exchange
   /// не отправляет письмо от адреса, которого у ящика нет). Ключ — адрес из
   /// настроек; живёт до перезапуска приложения.
   static final Map<String, MailAddress> _ownerFrom = {};
-
-  /// Минут до конца паузы после блокировки шлюзом (0 — паузы нет).
-  static int wafPauseMinutesLeft(String host) {
-    final until = _wafPauseUntil[host.toLowerCase()];
-    if (until == null) return 0;
-    final left = until.difference(DateTime.now());
-    return left.isNegative ? 0 : left.inMinutes + 1;
-  }
-
-  /// Отметить блокировку шлюзом для произвольного ключа (1.6.16): EWS ведёт
-  /// свою паузу по ключу «ews:<хост>». Раньше EWS паузу не соблюдал: в журнале
-  /// iPhone 17.10.2026 — 71 POST к EWS за полчаса, местами раз в секунду, все
-  /// 403. Для анти-бота это атака, адрес оставался в блокировке.
-  static void markWafBlocked(String key) =>
-      _wafPauseUntil[key.toLowerCase()] = DateTime.now().add(_wafPause);
-
-  /// Сеть сменилась (18.11.2026): адрес устройства теперь другой, блокировка
-  /// шлюза была по прежнему адресу — паузы снимаются, очередь можно повторить.
-  static void clearWafPauses() => _wafPauseUntil.clear();
 
   /// Адрес сервера из поля ввода (1.6.16): без пробелов внутри и по краям
   /// (автозамена на iPhone вставляла «cloud mail.…» — запросы уходили на
@@ -955,19 +922,9 @@ class EasEngine implements MailEngine {
       log.warn(_t, '$cmd пропущен: сервер просил подождать до ${busy.toIso8601String()}');
       return null;
     }
-    // Пауза после блокировки шлюзом — для каждой команды, а не только при
-    // подключении (2.7.21). Окно письма уже подключённым движком слало
-    // поиск адресов и проверку получателей каждые 1–3 с прямо в паузу, а
-    // анти-бот засчитывает повторы как атаку и продлевает блокировку.
-    // Ответ — как на сам 403 шлюза: отправка уходит в очередь с паузой.
-    final host = _commandUri(cfg, cmd, preferredVer, preferredB64).host;
-    final wafLeft = wafPauseMinutesLeft(host);
-    if (wafLeft > 0) {
-      _lastStatus = 403;
-      _lastWasWaf = true;
-      log.warn(_t, '$cmd пропущен: шлюз недавно заблокировал запросы к $host — пауза ещё $wafLeft мин.');
-      return null;
-    }
+    // Паузы «15 минут после 403 шлюза» (1.6.16–2.10.0) больше нет: отказ
+    // одному запросу она принимала за блокировку и останавливала весь ящик
+    // (просьба владельца 27.12.2026). Осталось только снижение темпа — _pace.
     var redirected = false;
     var bearerRetried = false;
     for (var i = 0; i < attempts.length; i++) {
@@ -1067,9 +1024,10 @@ class EasEngine implements MailEngine {
           log.info(_t, '$cmd → 200 с пустым телом');
           return null; // пустой 200 (например, успешный SendMail)
         }
-        if (resp.statusCode == 403 && looksHtml && bytes.length >= bigBodyBytes) {
+        final gatewayPage = resp.statusCode == 403 && looksHtml && !isExchangeAnswer(resp.headers);
+        if (gatewayPage && bytes.length >= bigBodyBytes) {
           // Большой запрос (письмо с вложениями): мелкие команды в это же
-          // время проходят — это не блокировка адреса, паузу не ставим.
+          // время проходят — дело в размере.
           _lastWasWaf = true;
           _lastWasWafBig = true;
           final text = utf8.decode(body, allowMalformed: true)
@@ -1082,9 +1040,10 @@ class EasEngine implements MailEngine {
           _protocolVersion = preferredVer; _useBase64 = preferredB64;
           return null;
         }
-        if (resp.statusCode == 403 && looksHtml) {
+        if (gatewayPage) {
           _lastWasWaf = true;
-          _wafPauseUntil[url.host.toLowerCase()] = DateTime.now().add(_wafPause);
+          // Команды идут дальше, но минуту — не чаще раза в 1,5 с.
+          _slowUntil = DateTime.now().add(const Duration(seconds: 60));
           // Текст страницы блокировки целиком: в ней дата, адрес и номер
           // запроса — по ним ИТ найдёт причину в журнале шлюза.
           final text = utf8.decode(body, allowMalformed: true)
@@ -1094,8 +1053,6 @@ class EasEngine implements MailEngine {
               .trim();
           log.error(_t, '$cmd → 403 от шлюза перед Exchange (ответ не от Exchange). '
               'UA «${cfg.userAgent}». Страница шлюза: ${text.length > 600 ? text.substring(0, 600) : text}');
-          log.warn(_t, 'Запросы к ${url.host} приостановлены на ${_wafPause.inMinutes} мин, '
-              'чтобы не продлевать блокировку повторами.');
           _protocolVersion = preferredVer; _useBase64 = preferredB64;
           return null; // без отката на 14.1: шлюз ответит так же
         } else if (resp.statusCode == 403) {
@@ -3267,8 +3224,7 @@ class EasEngine implements MailEngine {
       throw GatewaySizeRejected(mimeBytes.length);
     }
     if (_lastWasWaf && _lastStatus == 403) {
-      log.error(_t, 'SendMail: шлюз не пропустил запрос из этой сети — НЕ отправлено. Повтор — после '
-          'смены сети или паузы шлюза.');
+      log.error(_t, 'SendMail: шлюз не пропустил запрос — НЕ отправлено.');
       throw GatewayBlocked((Uri.tryParse(_easUrl ?? '')?.host ?? _resolvedHost ?? '').toLowerCase());
     }
     if (_lastStatus != 200) {

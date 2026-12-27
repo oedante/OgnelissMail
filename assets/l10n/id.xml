@@ -4665,4 +4665,8 @@
     <string name="ios_siriDictate">Dikte email</string>
     <string name="ios_siriText">Teks email</string>
     <string name="ios_siriTextAsk">Apa isi emailnya?</string>
+    <string name="actionTimeTitle">Waktu untuk membatalkan tindakan</string>
+    <string name="actionTimeUsual">Biasa</string>
+    <string name="imageAlt">Gambar</string>
+    <string name="dictationBusiness">Gaya formal</string>
 </resources>

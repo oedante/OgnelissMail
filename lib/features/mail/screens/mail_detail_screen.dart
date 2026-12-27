@@ -1588,7 +1588,6 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           alignment: Alignment.centerRight,
           child: TextButton.icon(
             onPressed: () => unawaited(_openInBrowser(email)),
-            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
             icon: const Icon(AppIcons.open_in_new, size: 18),
             label: Text(l10n.tr('mailOpenInBrowser')),
           ),

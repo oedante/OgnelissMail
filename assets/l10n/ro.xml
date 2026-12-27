@@ -4719,4 +4719,8 @@
     <string name="ios_siriDictate">Dictați un e-mail</string>
     <string name="ios_siriText">Textul mesajului</string>
     <string name="ios_siriTextAsk">Ce să scriu în mesaj?</string>
+    <string name="actionTimeTitle">Timp pentru anularea unei acțiuni</string>
+    <string name="actionTimeUsual">Obișnuit</string>
+    <string name="imageAlt">Imagine</string>
+    <string name="dictationBusiness">Stil oficial</string>
 </resources>

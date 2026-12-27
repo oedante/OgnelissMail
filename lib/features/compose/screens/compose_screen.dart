@@ -2735,7 +2735,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                         _plainController.text = _htmlToPlain(_lastHtml);
                         setState(() => _editorFailed = true);
                       },
-                      onPickImage: pickInlineImageDataUri,
+                      onPickImage: pickInlineImage,
                       onFocus: _onEditorFocus,
                       onMention: _onMention,
                       onKey: (k) {
@@ -3075,7 +3075,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       ),
                       IconButton(
                         tooltip: l10n.tr('delete'),
-                        visualDensity: VisualDensity.compact,
                         iconSize: 16,
                         icon: const Icon(AppIcons.close),
                         onPressed: () {
@@ -3143,7 +3142,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                 ),
                 IconButton(
                   tooltip: l10n.tr('delete'),
-                  visualDensity: VisualDensity.compact,
                   iconSize: 16,
                   icon: const Icon(AppIcons.close),
                   onPressed: busy

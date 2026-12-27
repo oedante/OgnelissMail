@@ -4691,4 +4691,8 @@
     <string name="ios_siriDictate">ईमेल बोलकर लिखें</string>
     <string name="ios_siriText">ईमेल का टेक्स्ट</string>
     <string name="ios_siriTextAsk">ईमेल में क्या लिखना है?</string>
+    <string name="actionTimeTitle">कार्रवाई पूर्ववत करने का समय</string>
+    <string name="actionTimeUsual">सामान्य</string>
+    <string name="imageAlt">चित्र</string>
+    <string name="dictationBusiness">औपचारिक शैली</string>
 </resources>

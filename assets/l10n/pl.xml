@@ -4746,4 +4746,8 @@
     <string name="ios_siriDictate">Podyktuj wiadomość</string>
     <string name="ios_siriText">Treść wiadomości</string>
     <string name="ios_siriTextAsk">Co napisać?</string>
+    <string name="actionTimeTitle">Czas na cofnięcie działania</string>
+    <string name="actionTimeUsual">Zwykły</string>
+    <string name="imageAlt">Obraz</string>
+    <string name="dictationBusiness">Styl oficjalny</string>
 </resources>

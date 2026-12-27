@@ -4746,4 +4746,8 @@
     <string name="ios_siriDictate">Продиктовать письмо</string>
     <string name="ios_siriText">Текст письма</string>
     <string name="ios_siriTextAsk">Что написать?</string>
+    <string name="actionTimeTitle">Время на отмену действия</string>
+    <string name="actionTimeUsual">Обычное</string>
+    <string name="imageAlt">Изображение</string>
+    <string name="dictationBusiness">Деловой стиль</string>
 </resources>

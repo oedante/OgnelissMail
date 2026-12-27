@@ -17,6 +17,9 @@
     <color name="widget_card">#F5F7FA</color>
     <color name="widget_text">#1F2329</color>
     <color name="widget_sub">#5B6470</color>
+    <!-- Солнце и осадки в значках погоды (27.12.2026). -->
+    <color name="widget_sun">#B26A00</color>
+    <color name="widget_rain">#2F6FB5</color>
     <color name="widget_accent">#2A63A6</color>
     <color name="widget_join_text">#FFFFFF</color>
     <!-- Сетка виджетов (10.10.2026): разделители, выбранная вкладка, «сегодня». -->

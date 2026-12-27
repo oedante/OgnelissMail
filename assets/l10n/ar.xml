@@ -4795,4 +4795,8 @@
     <string name="ios_siriDictate">إملاء رسالة</string>
     <string name="ios_siriText">نص الرسالة</string>
     <string name="ios_siriTextAsk">ماذا تريد أن تكتب في الرسالة؟</string>
+    <string name="actionTimeTitle">وقت التراجع عن إجراء</string>
+    <string name="actionTimeUsual">عادي</string>
+    <string name="imageAlt">صورة</string>
+    <string name="dictationBusiness">أسلوب رسمي</string>
 </resources>

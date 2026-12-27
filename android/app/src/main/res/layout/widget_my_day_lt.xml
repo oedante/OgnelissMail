@@ -38,10 +38,36 @@
                     android:textStyle="bold"
                     android:visibility="gone" />
             </LinearLayout>
-            <TextView
-                android:id="@+id/wd_sub"
-                style="@style/WidgetSubtitleLt"
-                android:visibility="gone" />
+            <!-- Дата и погода, до двух городов. Значки — свои: у эмодзи «туман»
+                 непрозрачный белый фон (27.12.2026). -->
+            <LinearLayout
+                android:id="@+id/wx_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+                <TextView
+                    android:id="@+id/wd_sub"
+                    style="@style/WidgetSubtitlePartLt"
+                    android:visibility="gone" />
+                <ImageView
+                    android:id="@+id/wx_icon1"
+                    style="@style/WidgetWeatherIconLt"
+                    android:visibility="gone" />
+                <TextView
+                    android:id="@+id/wx_text1"
+                    style="@style/WidgetSubtitlePartLt"
+                    android:visibility="gone" />
+                <ImageView
+                    android:id="@+id/wx_icon2"
+                    style="@style/WidgetWeatherIconLt"
+                    android:visibility="gone" />
+                <TextView
+                    android:id="@+id/wx_text2"
+                    style="@style/WidgetSubtitlePartLt"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
         <ImageView
             android:id="@+id/wd_action"

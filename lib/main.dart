@@ -57,7 +57,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalization
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/theme/app_theme.dart';
-import 'core/theme/appearance.dart' show Appearance, PresetSpec;
+import 'core/theme/appearance.dart' show AccentFit, Appearance, PresetSpec;
 import 'core/constants/app_constants.dart';
 import 'core/logging/app_logger.dart';
 import 'core/network/connectivity_service.dart';
@@ -106,6 +106,8 @@ import 'widgets/common/ui_zoom.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'widgets/common/clock_format_watch.dart';
 import 'core/utils/action_time.dart';
+import 'core/theme/color_blind.dart';
+import 'core/platform/reduce_transparency.dart';
 
 /// Глобальный контейнер Riverpod для фоновых сервисов
 late ProviderContainer globalContainer;
@@ -291,7 +293,9 @@ Future<void> main() async {
     // Удержание до карточки письма — 250 мс или системная задержка, если
     // она длиннее (спец. возможности Android, 1.6.46).
     unawaited(HoldTiming.init());
+    ActionTime.restore(sharedPrefs);
     unawaited(ActionTime.init());
+    unawaited(ReduceTransparency.init());
 
     // Хранилище паролей после обновления пакета до 11 (20.12.2026) — до
     // первого чтения из него (сертификаты клиента, ключ базы).
@@ -880,7 +884,7 @@ class MailApp extends ConsumerWidget {
         // человек с протанопией/дейтеранопией/тританопией не видит, переносятся
         // в различимые оттенки. Раньше настройка сохранялась, но ни на что не
         // влияла.
-        final cb = _colorBlindMatrix(settings.colorBlindMode);
+        final cb = colorBlindMatrix(settings.colorBlindMode);
         if (cb != null) {
           result = ColorFiltered(colorFilter: ColorFilter.matrix(cb), child: result);
         }
@@ -964,9 +968,17 @@ class _AppThemes {
   static _AppThemes of(_ThemeKey k) {
     final cached = _last;
     if (cached != null && _key == k) return cached;
-    final lightScheme = k.lightSeed == null ? null : ColorScheme.fromSeed(seedColor: k.lightSeed!);
-    final darkScheme =
-        k.darkSeed == null ? null : ColorScheme.fromSeed(seedColor: k.darkSeed!, brightness: Brightness.dark);
+    // Акцент обоев — тоже читаемый в режиме для дальтоников.
+    ColorScheme? fit(ColorScheme? s, {required bool dark}) => s == null || k.appearance.colorBlind == 0
+        ? s
+        : s.copyWith(
+            primary: (dark ? AccentFit.dark : AccentFit.light)(s.primary, s.surfaceContainerHighest,
+                colorBlind: k.appearance.colorBlind));
+    final lightScheme =
+        fit(k.lightSeed == null ? null : ColorScheme.fromSeed(seedColor: k.lightSeed!), dark: false);
+    final darkScheme = fit(
+        k.darkSeed == null ? null : ColorScheme.fromSeed(seedColor: k.darkSeed!, brightness: Brightness.dark),
+        dark: true);
     final a = k.appearance;
     // Цвета обоев, пока обои их дают, заменяют цветовую тему и акцент — и
     // чёрный тёмный вариант «Полночи» тоже.
@@ -986,36 +998,6 @@ class _AppThemes {
         k.animated);
     _key = k;
     return _last = _AppThemes._(light, dark);
-  }
-}
-
-/// Матрица дальтонизации (Fidaner и др.: исходный цвет + сдвиг ошибки
-/// восприятия) для режима: 1 — протанопия, 2 — дейтеранопия, 3 — тританопия.
-List<double>? _colorBlindMatrix(int mode) {
-  switch (mode) {
-    case 1:
-      return const [
-        1, 0, 0, 0, 0,
-        -0.2549, 1.2549, 0, 0, 0,
-        0.3031, -0.5451, 1.242, 0, 0,
-        0, 0, 0, 1, 0,
-      ];
-    case 2:
-      return const [
-        1, 0, 0, 0, 0,
-        -0.4375, 1.4375, 0, 0, 0,
-        0.2625, -0.5625, 1.3, 0, 0,
-        0, 0, 0, 1, 0,
-      ];
-    case 3:
-      return const [
-        1.05, -0.3825, 0.3325, 0, 0,
-        0, 1.2345, -0.2345, 0, 0,
-        0, 0, 1, 0, 0,
-        0, 0, 0, 1, 0,
-      ];
-    default:
-      return null;
   }
 }
 

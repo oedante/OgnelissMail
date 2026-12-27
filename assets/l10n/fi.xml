@@ -4692,4 +4692,8 @@
     <string name="ios_siriDictate">Sanele viesti</string>
     <string name="ios_siriText">Viestin teksti</string>
     <string name="ios_siriTextAsk">Mitä viestissä lukee?</string>
+    <string name="actionTimeTitle">Aika toiminnon kumoamiseen</string>
+    <string name="actionTimeUsual">Tavallinen</string>
+    <string name="imageAlt">Kuva</string>
+    <string name="dictationBusiness">Virallinen tyyli</string>
 </resources>

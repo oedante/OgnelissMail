@@ -50,6 +50,7 @@ import '../../core/theme/tokens.dart';
 import '../../features/mail/providers/account_look.dart' show BarLook;
 import '../common/adaptive_layout.dart' show Breakpoints;
 import '../common/text_scale_cap.dart';
+import '../../core/platform/reduce_transparency.dart';
 
 /// Центральное действие панели.
 class PanelAction {
@@ -278,10 +279,15 @@ class BarIsland extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: ReduceTransparency.on,
+        builder: (context, solid, _) => _build(context, solid: solid),
+      );
+
+  Widget _build(BuildContext context, {required bool solid}) {
     final bg = color ?? background(context);
     final radius = BorderRadius.circular(Radii.of(Radii.panel));
-    final glass = !OgnelissLook.of(context).outlined;
+    final glass = !solid && !OgnelissLook.of(context).outlined;
     Widget body = Material(
       color: glass
           ? bg.withValues(alpha: bg.a * (overWeb ? AppBottomBar.glassAlphaOverWeb : AppBottomBar.glassAlpha))

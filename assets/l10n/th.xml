@@ -4665,4 +4665,8 @@
     <string name="ios_siriDictate">พูดเพื่อเขียนอีเมล</string>
     <string name="ios_siriText">ข้อความอีเมล</string>
     <string name="ios_siriTextAsk">จะให้เขียนว่าอะไร</string>
+    <string name="actionTimeTitle">เวลาในการเลิกทำ</string>
+    <string name="actionTimeUsual">ปกติ</string>
+    <string name="imageAlt">รูปภาพ</string>
+    <string name="dictationBusiness">ภาษาทางการ</string>
 </resources>

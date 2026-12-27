@@ -97,6 +97,7 @@ const _entries = <_Entry>[
   _Entry('colorBlind', 'accessibility', AppIcons.palette, '/settings/accessibility'),
   _Entry('dyslexiaFont', 'accessibility', AppIcons.font_download, '/settings/accessibility'),
   _Entry('reduceMotion', 'accessibility', AppIcons.animation, '/settings/accessibility'),
+  _Entry('actionTimeTitle', 'accessibility', AppIcons.undo, '/settings/accessibility'),
   // ── Список писем ──
   _Entry('mailListSettings', 'sectionMail', AppIcons.view_agenda, '/settings/mail'),
   _Entry('startScreen', 'mailListSettings', AppIcons.home, '/settings/mail'),

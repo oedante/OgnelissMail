@@ -3,17 +3,18 @@
 //
 // Без нейросети, только правила: знаки препинания и абзацы словами («точка»,
 // «новый абзац»), заглавная в начале предложения, «э-э», «ну» и повторы слов —
-// вон. Смысл и слова не меняются: переписать в деловом стиле телефон сам
-// по-русски пока не умеет (docs/HANDOFF.md, 4.74).
+// вон; «Деловой стиль» — business_tone.dart. Смысл не меняется.
 //
 // Правила осторожные: лучше оставить лишнее слово, чем убрать нужное.
 // «Точка зрения», «это значит», «сделайте короче», «20 мм» остаются как есть.
+
+import 'business_tone.dart';
 
 abstract final class DictationText {
   /// [phrase] — что распознано, [before] — текст перед курсором в том же
   /// абзаце ('' — начало абзаца). Возвращает, что вставить: с пробелом
   /// впереди, если он нужен; `\n` — новая строка.
-  static String format(String phrase, {required String lang, String before = ''}) {
+  static String format(String phrase, {required String lang, String before = '', bool business = false}) {
     final r = _rules[lang] ?? _common;
     var s = ' ${phrase.replaceAll(RegExp(r'\s+'), ' ').trim()} '.replaceAll('...', '…');
     if (s.trim().isEmpty) return '';
@@ -34,6 +35,7 @@ abstract final class DictationText {
     if (r.twice.isNotEmpty) {
       s = s.replaceAllMapped(_repeat, (m) => r.twice.contains(m.group(1)!.toLowerCase()) ? m.group(0)! : m.group(1)!);
     }
+    if (business) s = BusinessTone.apply(s, lang, before: before);
     s = _spacing(s);
 
     final prev = before.trimRight();

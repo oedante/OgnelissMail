@@ -122,7 +122,20 @@ class ThemePalette {
   static ThemePalette _build(Appearance a, Brightness b) {
     final dark = b == Brightness.dark;
     final classic = dark ? _classicDarkMemo : _classicLightMemo;
-    if (a.classicColors) return classic;
+    if (a.classicColors) {
+      final p = AccentFit.keep(classic.scheme.primary, classic.scheme.surfaceContainerHighest,
+          dark: dark, colorBlind: a.colorBlind);
+      if (p == classic.scheme.primary) return classic;
+      return ThemePalette(
+        scheme: classic.scheme.copyWith(primary: p),
+        scaffold: classic.scaffold,
+        card: classic.card,
+        inputFill: classic.inputFill,
+        divider: classic.divider,
+        navBar: classic.navBar,
+        tab: dark ? null : p,
+      );
+    }
     final spec = PresetSpec.of(a.preset);
     // Серые поверхности — к тону темы (у «Классики» со своим акцентом —
     // прежние сине-серые).
@@ -143,7 +156,9 @@ class ThemePalette {
     // самой светлой (в тёмной) поверхности, где бывает текст.
     final base = a.accent != null ? Color(a.accent!) : spec.accent;
     final fitOn = n(s.surfaceContainerHighest);
-    final p = dark ? AccentFit.dark(base, fitOn) : AccentFit.light(base, fitOn);
+    final p = dark
+        ? AccentFit.dark(base, fitOn, colorBlind: a.colorBlind)
+        : AccentFit.light(base, fitOn, colorBlind: a.colorBlind);
     final hp = HSLColor.fromColor(base);
     final hue = hp.hue;
     double sat(double max) => hp.saturation < max ? hp.saturation : max;
@@ -155,7 +170,7 @@ class ThemePalette {
     final backs = [n(s.surfaceContainerHighest), n(s.surfaceContainerLow), n(classic.scaffold)];
     Color text(Color c) {
       var h = HSLColor.fromColor(c);
-      while (backs.any((bg) => AccentFit.contrast(h.toColor(), bg) < AccentFit.target) &&
+      while (backs.any((bg) => AccentFit.seen(h.toColor(), bg, a.colorBlind) < AccentFit.target) &&
           h.lightness > 0.02 &&
           h.lightness < 0.98) {
         h = h.withLightness(h.lightness + (dark ? 0.01 : -0.01));

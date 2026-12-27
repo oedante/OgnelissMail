@@ -25,6 +25,7 @@ import 'flip_clock.dart';
 import 'weather_scene.dart' show nowCardPlaceProvider, nowCardSwipeProvider;
 import '../../widgets/ui/app_menu_button.dart';
 import '../../core/utils/clock_format.dart';
+import '../../core/utils/motion.dart';
 
 IconData weatherIcon(WeatherKind? k, {bool night = false}) => switch (k) {
       WeatherKind.clear => night ? AppIcons.clear_night : AppIcons.clear_day,
@@ -268,7 +269,7 @@ class _CityClocksState extends ConsumerState<CityClocks> {
       if (sw.dir == 0 || !_pages.hasClients) return;
       final target = (_page + sw.dir).clamp(0, s.places.length - 1);
       if (target != _page) {
-        unawaited(_pages.animateToPage(target, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic));
+        Motion.toPage(context, _pages, target);
       }
     });
     final theme = Theme.of(context);

@@ -4692,4 +4692,8 @@
     <string name="ios_siriDictate">E-Mail diktieren</string>
     <string name="ios_siriText">Nachrichtentext</string>
     <string name="ios_siriTextAsk">Was soll in der Nachricht stehen?</string>
+    <string name="actionTimeTitle">Zeit zum Rückgängigmachen</string>
+    <string name="actionTimeUsual">Standard</string>
+    <string name="imageAlt">Bild</string>
+    <string name="dictationBusiness">Geschäftsstil</string>
 </resources>

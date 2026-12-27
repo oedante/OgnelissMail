@@ -762,7 +762,6 @@ class _TaskTile extends StatelessWidget {
                   ),
                 IconButton(
                   tooltip: l10n.tr('important'),
-                  visualDensity: VisualDensity.compact,
                   icon: Icon(AppIcons.star, fill: t.isFlagged ? 1 : 0,
                       color: t.isFlagged ? AppColors.brandAmber : theme.hintColor),
                   onPressed: () {

@@ -13,6 +13,120 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/cal_root"
     style="@style/WidgetRoot">
+    <!-- Города с погодой (27.12.2026, просьба владельца): название, время
+         города, градусы, фоном — погода. Мало высоты — погода строкой под
+         периодом (wx_row). -->
+    <LinearLayout
+        android:id="@+id/cal_wx"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_marginBottom="8dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <FrameLayout
+            android:id="@+id/wx_card1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/widget_card_bg"
+            android:visibility="gone">
+            <ImageView
+                android:id="@+id/wx_sky1"
+                android:layout_width="128dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="end"
+                android:alpha="0.6"
+                android:scaleType="fitCenter" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp">
+                <TextView
+                    android:id="@+id/wx_city1"
+                    style="@style/WidgetSubtitle" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="true"
+                    android:orientation="horizontal">
+                    <TextClock
+                        android:id="@+id/wx_clock1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:format12Hour="h:mm a"
+                        android:format24Hour="HH:mm"
+                        android:singleLine="true"
+                        android:textColor="@color/widget_text"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/wx_temp1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:textColor="@color/widget_text"
+                        android:textSize="15sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+        <FrameLayout
+            android:id="@+id/wx_card2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/widget_card_bg"
+            android:visibility="gone">
+            <ImageView
+                android:id="@+id/wx_sky2"
+                android:layout_width="128dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="end"
+                android:alpha="0.6"
+                android:scaleType="fitCenter" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp">
+                <TextView
+                    android:id="@+id/wx_city2"
+                    style="@style/WidgetSubtitle" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="true"
+                    android:orientation="horizontal">
+                    <TextClock
+                        android:id="@+id/wx_clock2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:format12Hour="h:mm a"
+                        android:format24Hour="HH:mm"
+                        android:singleLine="true"
+                        android:textColor="@color/widget_text"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/wx_temp2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:textColor="@color/widget_text"
+                        android:textSize="15sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
     <LinearLayout style="@style/WidgetHeader">
         <LinearLayout
             android:id="@+id/cal_head"
@@ -45,10 +159,36 @@
                     android:textStyle="bold"
                     android:visibility="gone" />
             </LinearLayout>
-            <TextView
-                android:id="@+id/cal_sub"
-                style="@style/WidgetSubtitle"
-                android:visibility="gone" />
+            <!-- Дата и погода, до двух городов. Значки — свои: у эмодзи «туман»
+                 непрозрачный белый фон (27.12.2026). -->
+            <LinearLayout
+                android:id="@+id/wx_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+                <TextView
+                    android:id="@+id/cal_sub"
+                    style="@style/WidgetSubtitlePart"
+                    android:visibility="gone" />
+                <ImageView
+                    android:id="@+id/wx_icon1"
+                    style="@style/WidgetWeatherIcon"
+                    android:visibility="gone" />
+                <TextView
+                    android:id="@+id/wx_text1"
+                    style="@style/WidgetSubtitlePart"
+                    android:visibility="gone" />
+                <ImageView
+                    android:id="@+id/wx_icon2"
+                    style="@style/WidgetWeatherIcon"
+                    android:visibility="gone" />
+                <TextView
+                    android:id="@+id/wx_text2"
+                    style="@style/WidgetSubtitlePart"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
         <!-- «Сегодня» рядом со стрелками (21.12.2026): показан не сегодняшний
              день, неделя или месяц. Узкий виджет — значком (cal_today_icon). -->

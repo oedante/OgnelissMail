@@ -4692,4 +4692,8 @@
     <string name="ios_siriDictate">Dikter e-post</string>
     <string name="ios_siriText">Meldingstekst</string>
     <string name="ios_siriTextAsk">Hva skal det stå i meldingen?</string>
+    <string name="actionTimeTitle">Tid til å angre en handling</string>
+    <string name="actionTimeUsual">Vanlig</string>
+    <string name="imageAlt">Bilde</string>
+    <string name="dictationBusiness">Forretningsstil</string>
 </resources>

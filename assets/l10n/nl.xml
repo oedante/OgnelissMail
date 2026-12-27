@@ -4692,4 +4692,8 @@
     <string name="ios_siriDictate">E-mail dicteren</string>
     <string name="ios_siriText">Berichttekst</string>
     <string name="ios_siriTextAsk">Wat moet er in het bericht staan?</string>
+    <string name="actionTimeTitle">Tijd om een actie ongedaan te maken</string>
+    <string name="actionTimeUsual">Standaard</string>
+    <string name="imageAlt">Afbeelding</string>
+    <string name="dictationBusiness">Zakelijke stijl</string>
 </resources>

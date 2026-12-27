@@ -61,6 +61,7 @@ import '../../../core/utils/mail_domains.dart' show sameOrgDomain, mailDomainOf,
 import '../../../core/platform/app_share.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../core/utils/motion.dart';
 
 class ContactsScreen extends ConsumerStatefulWidget {
   const ContactsScreen({super.key});
@@ -249,11 +250,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     }
     if (!_listController.hasClients) return;
     final max = _listController.position.maxScrollExtent;
-    _listController.animateTo(
-      offset.clamp(0.0, max),
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOut,
-    );
+    Motion.scrollTo(context, _listController, offset.clamp(0.0, max), milliseconds: 250, curve: Curves.easeOut);
   }
 
   @override
@@ -828,7 +825,6 @@ class _GalTile extends ConsumerWidget {
     Widget btn(IconData icon, String tip, VoidCallback onTap) => SizedBox(
           width: 40,
           child: IconButton(
-            visualDensity: VisualDensity.compact,
             icon: Icon(icon, size: 20),
             color: theme.colorScheme.onSurfaceVariant,
             tooltip: tip,
@@ -1159,7 +1155,6 @@ class _ContactTile extends ConsumerWidget {
     return SizedBox(
       width: 40,
       child: IconButton(
-        visualDensity: VisualDensity.compact,
         icon: Icon(icon, size: 20),
         color: Theme.of(context).colorScheme.onSurfaceVariant,
         tooltip: tooltip,
@@ -1456,7 +1451,6 @@ class _VipStar extends ConsumerWidget {
     return SizedBox(
       width: 40,
       child: IconButton(
-        visualDensity: VisualDensity.compact,
         isSelected: vip,
         tooltip: l10n.tr(vip ? 'vipRemove' : 'vipAdd'),
         icon: Icon(AppIcons.star, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -1587,14 +1581,12 @@ class _ContactCard extends ConsumerWidget {
                   IconButton(
                     key: ValueKey('contact_sms_$value'),
                     tooltip: l10n.tr('phoneSms'),
-                    visualDensity: VisualDensity.compact,
                     icon: Icon(AppIcons.chat_bubble, size: 20, color: theme.colorScheme.primary),
                     onPressed: () => unawaited(PhoneActions.sms(value, l10n)),
                   ),
                 trailing ??
                     IconButton(
                       tooltip: l10n.tr('copy'),
-                      visualDensity: VisualDensity.compact,
                       icon: Icon(AppIcons.content_copy, size: 20, color: muted),
                       onPressed: () => copy(value),
                     ),
@@ -1621,7 +1613,6 @@ class _ContactCard extends ConsumerWidget {
           l10n.tr('birthday'),
           trailing: IconButton(
             tooltip: l10n.tr('toCalendar'),
-            visualDensity: VisualDensity.compact,
             icon: Icon(AppIcons.event_available, size: 20, color: theme.colorScheme.primary),
             onPressed: () => afterClose((ctx) => unawaited(tile._addBirthdayToCalendar(ctx, container))),
           ),

@@ -462,7 +462,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                             if (editorFocused) htmlTouched.value = true;
                           },
                           onFocus: () => editorFocused = true,
-                          onPickImage: pickInlineImageDataUri,
+                          onPickImage: pickInlineImage,
                           onFailed: () => setLocal(() => editorFailed = true),
                         ),
                 )

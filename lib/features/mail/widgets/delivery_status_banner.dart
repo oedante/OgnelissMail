@@ -120,12 +120,10 @@ class DeliveryStatusBanner extends ConsumerWidget {
               spacing: Space.xs,
               children: [
                 TextButton(
-                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
                   onPressed: () => _compose(context, failed),
                   child: Text(l10n.tr('dsnResend')),
                 ),
                 TextButton(
-                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
                   onPressed: () => _changeAddress(context, l10n, failed),
                   child: Text(l10n.tr('dsnChangeAddress')),
                 ),
@@ -229,8 +227,6 @@ class _ReportChip extends ConsumerWidget {
           avatar: const Icon(AppIcons.report, size: 16),
           label: Text(l10n.tr('dsnReportChip')),
           tooltip: original.subject,
-          visualDensity: VisualDensity.compact,
-          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           onPressed: () => context.push(messagePath(original.id, accountId: original.accountId)),
         ),
       ),

@@ -4692,4 +4692,8 @@
     <string name="ios_siriDictate">Dictar un correo</string>
     <string name="ios_siriText">Texto del mensaje</string>
     <string name="ios_siriTextAsk">¿Qué debe decir el mensaje?</string>
+    <string name="actionTimeTitle">Tiempo para deshacer una acción</string>
+    <string name="actionTimeUsual">Normal</string>
+    <string name="imageAlt">Imagen</string>
+    <string name="dictationBusiness">Estilo formal</string>
 </resources>

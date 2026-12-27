@@ -176,7 +176,6 @@ class _OutboxFeedRowState extends ConsumerState<OutboxFeedRow> with SingleTicker
         if (state != OutboxRowState.sending)
           TextButton.icon(
             key: ValueKey('outbox_row_cancel_${e.id}'),
-            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
             onPressed: _busy ? null : _cancel,
             icon: const Icon(AppIcons.undo, size: 18),
             label: Text(l10n.tr('undo')),

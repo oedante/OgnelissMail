@@ -300,6 +300,9 @@ import workmanager_apple
           AppDelegate.endBackground(UIBackgroundTaskIdentifier(rawValue: raw))
         }
         result(nil)
+      case "reduceTransparency":
+        // «Понижение прозрачности» — острова без стекла (27.12.2026).
+        result(UIAccessibility.isReduceTransparencyEnabled)
       case "copyImage":
         // Картинка из письма — в буфер обмена (1.8.12).
         guard let data = (call.arguments as? FlutterStandardTypedData)?.data,

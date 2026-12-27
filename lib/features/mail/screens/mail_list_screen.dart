@@ -142,6 +142,7 @@ import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
 import '../widgets/spam_learn.dart' show junkUndoText;
 import '../widgets/feed_strips.dart';
 import '../../../widgets/common/tap_area.dart';
+import '../../../core/utils/motion.dart';
 
 class MailListScreen extends ConsumerStatefulWidget {
   const MailListScreen({super.key});
@@ -556,7 +557,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     final off = _scrollController.offset;
     // Далеко внизу — сразу почти к началу, затем короткая анимация.
     if (off > 4000) _scrollController.jumpTo(600);
-    _scrollController.animateTo(0, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+    Motion.scrollTo(context, _scrollController, 0);
   }
 
   @override

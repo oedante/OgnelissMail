@@ -4725,4 +4725,8 @@
     <string name="ios_siriDictate">Nadiktovať e-mail</string>
     <string name="ios_siriText">Text správy</string>
     <string name="ios_siriTextAsk">Čo má byť v správe?</string>
+    <string name="actionTimeTitle">Čas na vrátenie akcie</string>
+    <string name="actionTimeUsual">Zvyčajný</string>
+    <string name="imageAlt">Obrázok</string>
+    <string name="dictationBusiness">Úradný štýl</string>
 </resources>

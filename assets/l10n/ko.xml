@@ -4665,4 +4665,8 @@
     <string name="ios_siriDictate">메일 받아쓰기</string>
     <string name="ios_siriText">메일 본문</string>
     <string name="ios_siriTextAsk">무엇이라고 쓸까요?</string>
+    <string name="actionTimeTitle">작업 실행 취소 시간</string>
+    <string name="actionTimeUsual">보통</string>
+    <string name="imageAlt">이미지</string>
+    <string name="dictationBusiness">비즈니스 문체</string>
 </resources>

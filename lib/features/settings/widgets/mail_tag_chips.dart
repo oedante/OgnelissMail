@@ -45,7 +45,6 @@ class MailTagChips extends StatelessWidget {
             ActionChip(
               avatar: const Icon(AppIcons.keyboard_return, size: 16),
               label: Text(l10n.tr('tagNewLine')),
-              visualDensity: VisualDensity.compact,
               onPressed: () => onInsert('\n'),
             ),
         ]),
@@ -65,7 +64,6 @@ class MailTagChips extends StatelessWidget {
                     label: Text(t.key == 'part_of_day'
                         ? MailTags.partOfDayAll(l10n.localeCode, sep: ' / ')
                         : l10n.tr(t.label)),
-                    visualDensity: VisualDensity.compact,
                     onPressed: () => onInsert(t.insertText(l10n.localeCode)),
                   ),
                 ),

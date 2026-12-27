@@ -4686,4 +4686,8 @@
     <string name="ios_siriDictate">Levél diktálása</string>
     <string name="ios_siriText">A levél szövege</string>
     <string name="ios_siriTextAsk">Mi legyen a levélben?</string>
+    <string name="actionTimeTitle">Idő a művelet visszavonására</string>
+    <string name="actionTimeUsual">Szokásos</string>
+    <string name="imageAlt">Kép</string>
+    <string name="dictationBusiness">Hivatalos stílus</string>
 </resources>

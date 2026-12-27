@@ -164,6 +164,100 @@ internal object WidgetUi {
         }
     }
 
+    /**
+     * Дата и погода строкой под названием. [weather] — «🌫 −16° Город  ·
+     * 🌤 6° Город» (HomeWidgetService.weatherLine): вместо эмодзи — свой
+     * значок (27.12.2026: «туман» на Android — картинка с белым фоном).
+     */
+    fun weather(context: Context, v: RemoteViews, sub: Int, date: String, weather: String) {
+        text(v, sub, date)
+        val parts = weather.split("  ·  ").map { it.trim() }.filter { it.isNotEmpty() }
+        val slots = listOf(R.id.wx_icon1 to R.id.wx_text1, R.id.wx_icon2 to R.id.wx_text2)
+        slots.forEachIndexed { i, (icon, label) ->
+            val part = parts.getOrNull(i).orEmpty()
+            val sign = part.substringBefore(' ')
+            val res = weatherIcons[sign]
+            text(v, label, if (res == null) part else part.substringAfter(' '))
+            if (res == null) {
+                v.setViewVisibility(icon, View.GONE)
+            } else {
+                v.setImageViewResource(icon, drawable(context, res))
+                // TalkBack читает название эмодзи: «туман».
+                v.setContentDescription(icon, sign)
+                v.setViewVisibility(icon, View.VISIBLE)
+            }
+        }
+        v.setViewVisibility(R.id.wx_row, if (date.isEmpty() && parts.isEmpty()) View.GONE else View.VISIBLE)
+    }
+
+    /** Карточки городов над календарём: 64 dp и отступ. */
+    const val WEATHER = 72
+
+    /**
+     * Города с погодой ([cards] — «wx» из HomeWidgetService.weatherCards): время
+     * города идёт само (TextClock с его поясом); пояс неизвестен — без времени.
+     */
+    fun weatherCards(context: Context, v: RemoteViews, id: Int, cards: JSONArray?) {
+        v.setViewVisibility(R.id.cal_wx, if (cards == null) View.GONE else View.VISIBLE)
+        if (cards == null) return
+        val card = intArrayOf(R.id.wx_card1, R.id.wx_card2)
+        val sky = intArrayOf(R.id.wx_sky1, R.id.wx_sky2)
+        val city = intArrayOf(R.id.wx_city1, R.id.wx_city2)
+        val clock = intArrayOf(R.id.wx_clock1, R.id.wx_clock2)
+        val temp = intArrayOf(R.id.wx_temp1, R.id.wx_temp2)
+        for (i in card.indices) {
+            val c = cards.optJSONObject(i)
+            v.setViewVisibility(card[i], if (c == null) View.GONE else View.VISIBLE)
+            if (c == null) continue
+            text(v, city[i], c.optString("n"))
+            v.setTextViewText(temp[i], c.optString("t"))
+            val zone = c.optString("z")
+            v.setViewVisibility(clock[i], if (zone.isEmpty()) View.GONE else View.VISIBLE)
+            if (zone.isNotEmpty()) v.setString(clock[i], "setTimeZone", zone)
+            val res = skies[c.optString("sky")]
+            if (res != null) v.setImageViewResource(sky[i], res)
+            v.setViewVisibility(sky[i], if (res == null) View.INVISIBLE else View.VISIBLE)
+            // TalkBack читает название эмодзи: «туман».
+            v.setContentDescription(sky[i], c.optString("e"))
+            v.setOnClickPendingIntent(card[i], WidgetBridge.open(context, "myday", req(id, 30, i)))
+        }
+    }
+
+    private val skies = mapOf(
+        "clear" to R.drawable.widget_sky_clear,
+        "clear_cold" to R.drawable.widget_sky_clear_cold,
+        "clear_night" to R.drawable.widget_sky_clear_night,
+        "cloudy" to R.drawable.widget_sky_cloudy,
+        "cloudy_night" to R.drawable.widget_sky_cloudy_night,
+        "drizzle" to R.drawable.widget_sky_drizzle,
+        "fair" to R.drawable.widget_sky_fair,
+        "fair_cold" to R.drawable.widget_sky_fair_cold,
+        "fair_night" to R.drawable.widget_sky_fair_night,
+        "fog" to R.drawable.widget_sky_fog,
+        "heavy_rain" to R.drawable.widget_sky_heavy_rain,
+        "partly" to R.drawable.widget_sky_partly,
+        "partly_cold" to R.drawable.widget_sky_partly_cold,
+        "partly_night" to R.drawable.widget_sky_partly_night,
+        "rain" to R.drawable.widget_sky_rain,
+        "sleet" to R.drawable.widget_sky_sleet,
+        "snow" to R.drawable.widget_sky_snow,
+        "thunder" to R.drawable.widget_sky_thunder,
+    )
+
+    private val weatherIcons = mapOf(
+        "☀" to R.drawable.widget_wx_sun,
+        "🌙" to R.drawable.widget_wx_moon,
+        "🌤" to R.drawable.widget_wx_partly,
+        "⛅" to R.drawable.widget_wx_partly,
+        "☁" to R.drawable.widget_wx_cloud,
+        "🌫" to R.drawable.widget_wx_fog,
+        "🌦" to R.drawable.widget_wx_shower,
+        "🌧" to R.drawable.widget_wx_rain,
+        "🌨" to R.drawable.widget_wx_sleet,
+        "❄" to R.drawable.widget_wx_snow,
+        "⛈" to R.drawable.widget_wx_thunder,
+    )
+
     /** Цвет текста из ресурса: на Android 12+ цвет берётся при показе (тема меняется — меняется и он). */
     fun textColor(context: Context, v: RemoteViews, id: Int, res0: Int) {
         val res = color(context, res0)
@@ -497,7 +591,7 @@ class MyDayWidget : OgnelissWidget() {
         // Дата и погода (21.11.2026) — «Суббота, 21 ноября · ☁ −9°».
         val date = WidgetUi.cap(SimpleDateFormat("EEEE, d MMMM", locale).format(Date()), locale)
         val weather = json?.optString("weather").orEmpty()
-        WidgetUi.text(v, R.id.wd_sub, if (weather.isEmpty()) date else "$date  ·  $weather")
+        WidgetUi.weather(context, v, R.id.wd_sub, date, weather)
         val footer = listOf(json?.optString("unread").orEmpty(), json?.optString("work").orEmpty())
             .filter { it.isNotEmpty() }.joinToString("  ·  ")
         WidgetUi.text(v, R.id.wd_footer, footer)
@@ -1029,7 +1123,6 @@ class CalendarWidget : OgnelissWidget() {
         // день»: непрочитанные и «в работе» — строкой под переключателем вида
         // (просьба пользователей 23.11.2026: место под погоду было занято).
         val weather = myDay?.optString("weather").orEmpty()
-        WidgetUi.text(v, R.id.cal_sub, weather)
         val myDayLine = if (mode == 3) {
             listOf(myDay?.optString("unread").orEmpty(), myDay?.optString("work").orEmpty())
                 .filter { it.isNotEmpty() }.joinToString("  ·  ")
@@ -1045,6 +1138,20 @@ class CalendarWidget : OgnelissWidget() {
         // альбоме было видно две встречи и «ещё 20», а половина ширины пустовала).
         val width = WidgetUi.widthDp(manager, id, 300, land)
         val wide = width >= WIDE_MIN_DP && width * 2 >= height * 3
+
+        // Города с погодой — карточками над календарём, если под ними остаётся
+        // место для содержимого (у месяца — сетка и встречи дня); иначе — строкой
+        // под периодом, как раньше (27.12.2026, просьба владельца).
+        val need = if (mode == 2 && !wide) {
+            10 + 18 + monthRows(anchor) * 40 + WidgetUi.GAP + WidgetUi.CARD_PAD + 26 + 45 + ADD_BAR
+        } else {
+            220
+        }
+        val cards = myDay?.optJSONArray("wx")
+        val cardsShown = cards != null && cards.length() > 0 && avail - WidgetUi.WEATHER >= need
+        WidgetUi.weatherCards(context, v, id, if (cardsShown) cards else null)
+        WidgetUi.weather(context, v, R.id.cal_sub, "", if (cardsShown) "" else weather)
+        if (cardsShown) avail -= WidgetUi.WEATHER
 
         // «+ Встреча» и «+ Задача» внизу (2.7.7, просьба владельца 29.11.2026:
         // «кнопку добавить перенесём вниз или сделаем кнопки для задачи и

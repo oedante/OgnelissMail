@@ -29,6 +29,7 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import 'undo_strip.dart' show UndoNoticeHost;
 import '../../core/utils/action_time.dart';
+import '../../core/utils/motion.dart';
 
 /// Вид строки: ошибка или сведения.
 enum AppNoticeKind { error, info }
@@ -135,8 +136,8 @@ class InlineNoticeLayer extends StatelessWidget {
           child: ValueListenableBuilder<AppNotice?>(
             valueListenable: appNotice,
             builder: (context, notice, _) => AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              reverseDuration: const Duration(milliseconds: 160),
+              duration: Motion.ms(context, 200),
+              reverseDuration: Motion.ms(context, 160),
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
               transitionBuilder: (w, a) => FadeTransition(
@@ -215,7 +216,6 @@ class _NoticeCard extends StatelessWidget {
                           child: Text(notice.actionLabel!),
                         ),
                       IconButton(
-                        visualDensity: VisualDensity.compact,
                         // Плашка — над навигатором, слоя для подсказки там нет:
                         // название кнопки — только для экранного чтения.
                         icon: Icon(AppIcons.close,

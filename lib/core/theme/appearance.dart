@@ -21,6 +21,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'color_blind.dart';
 
 /// Цветовые темы. Порядок — порядок плиток на экране; в настройках
 /// хранится имя ([name]), а не номер.
@@ -99,6 +100,10 @@ class Appearance {
   /// системного «Убрать анимацию».
   final bool openAnimation;
 
+  /// Режим для дальтоников (0 — нет): акцент и вторичный текст — такой
+  /// яркости, чтобы читаться и после коррекции цвета (color_blind.dart).
+  final int colorBlind;
+
   const Appearance({
     this.preset = ThemePreset.classic,
     this.accent,
@@ -106,6 +111,7 @@ class Appearance {
     this.corners = CornerSize.medium,
     this.density = ListDensity.normal,
     this.openAnimation = false,
+    this.colorBlind = 0,
   });
 
   /// Прежний вид приложения.
@@ -129,6 +135,7 @@ class Appearance {
     CornerSize? corners,
     ListDensity? density,
     bool? openAnimation,
+    int? colorBlind,
   }) => Appearance(
     preset: preset ?? this.preset,
     accent: clearAccent ? null : (accent ?? this.accent),
@@ -136,6 +143,7 @@ class Appearance {
     corners: corners ?? this.corners,
     density: density ?? this.density,
     openAnimation: openAnimation ?? this.openAnimation,
+    colorBlind: colorBlind ?? this.colorBlind,
   );
 
   @override
@@ -146,10 +154,11 @@ class Appearance {
       other.tint == tint &&
       other.corners == corners &&
       other.density == density &&
-      other.openAnimation == openAnimation;
+      other.openAnimation == openAnimation &&
+      other.colorBlind == colorBlind;
 
   @override
-  int get hashCode => Object.hash(preset, accent, tint, corners, density, openAnimation);
+  int get hashCode => Object.hash(preset, accent, tint, corners, density, openAnimation, colorBlind);
 }
 
 /// Размеры строки письма по плотности (лента, беседа, архив).
@@ -264,6 +273,12 @@ abstract final class AccentFit {
     return (hi + 0.05) / (lo + 0.05);
   }
 
+  /// Контраст с учётом режима для дальтоников: худший из двух — до
+  /// коррекции цвета и после неё.
+  static double seen(Color a, Color b, int colorBlind) => colorBlind == 0
+      ? contrast(a, b)
+      : math.min(contrast(a, b), contrast(colorBlindSeen(a, colorBlind), colorBlindSeen(b, colorBlind)));
+
   /// Запас над нормой AA (4,5:1): расчёт яркости округляет.
   static const target = 4.6;
 
@@ -282,13 +297,23 @@ abstract final class AccentFit {
     return darker ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
   }
 
+  /// Готовый акцент темы [base] в режиме для дальтоников: тот же, если
+  /// читается и после коррекции цвета, иначе — темнее (в тёмной — светлее).
+  static Color keep(Color base, Color on, {required bool dark, required int colorBlind}) {
+    if (colorBlind == 0) return base;
+    final ok = seen(base, on, colorBlind) >= target && (dark || seen(Colors.white, base, colorBlind) >= target);
+    if (ok) return base;
+    return dark ? AccentFit.dark(base, on, colorBlind: colorBlind) : light(base, on, colorBlind: colorBlind);
+  }
+
   /// Акцент для светлой темы: тон и насыщенность [base], яркость — не выше
   /// 45 % и такая, чтобы и белый текст на акценте, и акцент как текст на
   /// фоне [on] проходили AA.
-  static Color light(Color base, Color on) {
+  static Color light(Color base, Color on, {int colorBlind = 0}) {
     var h = HSLColor.fromColor(base);
     if (h.lightness > 0.45) h = h.withLightness(0.45);
-    while (h.lightness > 0.06 && (contrast(h.toColor(), on) < target || contrast(Colors.white, h.toColor()) < target)) {
+    while (h.lightness > 0.06 &&
+        (seen(h.toColor(), on, colorBlind) < target || seen(Colors.white, h.toColor(), colorBlind) < target)) {
       h = h.withLightness(h.lightness - 0.01);
     }
     return h.toColor();
@@ -297,10 +322,10 @@ abstract final class AccentFit {
   /// Акцент для тёмной темы: светлый тон [base] (насыщенность — не выше
   /// 75 %, яркость — от 70 %), светлее, пока акцент как текст на самой
   /// светлой тёмной поверхности [on] не пройдёт AA.
-  static Color dark(Color base, Color on) {
+  static Color dark(Color base, Color on, {int colorBlind = 0}) {
     var h = HSLColor.fromColor(base);
     h = h.withSaturation(math.min(h.saturation, 0.75)).withLightness(math.max(h.lightness, 0.70));
-    while (h.lightness < 0.95 && contrast(h.toColor(), on) < target) {
+    while (h.lightness < 0.95 && seen(h.toColor(), on, colorBlind) < target) {
       h = h.withLightness(h.lightness + 0.01);
     }
     return h.toColor();

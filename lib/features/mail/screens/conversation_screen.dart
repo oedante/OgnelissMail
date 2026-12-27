@@ -81,6 +81,7 @@ import '../../../services/rules/spam_guard.dart' show spamGuardProvider;
 import '../widgets/spam_learn.dart' show junkUndoText;
 import '../../../widgets/ui/empty_state.dart';
 import '../widgets/mail_marks.dart';
+import '../../../core/utils/motion.dart';
 
 /// Письма беседы и другие копии каждого из них (письмо самому себе лежит и в
 /// «Отправленных», и во «Входящих»: одна карточка с обеими метками папок;
@@ -296,7 +297,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     // Издалека — прыжком почти до конца и короткой прокруткой (не листать
     // сотни писем).
     if (far) _scroll.jumpTo(800);
-    unawaited(_scroll.animateTo(0, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic));
+    Motion.scrollTo(context, _scroll, 0);
   }
 
   @override
@@ -331,7 +332,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   void _revealCard(String id, int index, int count, [int tries = 0]) {
     final ctx = _cardKeys[id]?.currentContext;
     if (ctx != null) {
-      unawaited(Scrollable.ensureVisible(ctx, alignment: 0.15, duration: const Duration(milliseconds: 250)));
+      unawaited(Scrollable.ensureVisible(ctx, alignment: 0.15, duration: Motion.ms(context, 250)));
       return;
     }
     if (tries > 3 || !_scroll.hasClients) return;
@@ -1477,8 +1478,8 @@ class _ConversationPagerScreenState extends ConsumerState<ConversationPagerScree
   }
 
   void _go(int page) {
-    _controller?.animateToPage(page,
-        duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic);
+    final c = _controller;
+    if (c != null) Motion.toPage(context, c, page, milliseconds: 220);
   }
 
   @override

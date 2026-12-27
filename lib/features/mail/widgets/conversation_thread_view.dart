@@ -229,9 +229,8 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                   // Больше текста превью — без открытия письма.
                   if (!isCurrent && preview.isNotEmpty)
                     IconButton(
-                      visualDensity: VisualDensity.compact,
                       padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                      constraints: const BoxConstraints.tightFor(width: 40, height: 40),
                       tooltip: l10n.tr(isExpanded ? 'collapse' : 'expand'),
                       icon: Icon(isExpanded ? AppIcons.expand_less : AppIcons.expand_more,
                           size: 20, color: scheme.onSurface.withValues(alpha: 0.5)),

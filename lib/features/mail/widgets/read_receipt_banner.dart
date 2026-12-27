@@ -36,12 +36,10 @@ class ReadReceiptBanner extends StatelessWidget {
     final buttons = [
       TextButton(
         onPressed: onDismiss,
-        style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
         child: Text(l10n.no),
       ),
       TextButton(
         onPressed: onSend,
-        style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
         child: Text(l10n.send),
       ),
     ];

@@ -134,6 +134,19 @@ void main() {
     expect(strip, findsNothing);
   });
 
+  testWidgets('«Деловой стиль» включён; выключили посреди записи — дальше как сказано', (t) async {
+    await pump(t);
+    await mic(t);
+    await native(t, 'phrase', {'text': 'ты отправил договор вопросительный знак'});
+    expect(text(t), 'Вы отправили договор?');
+    await t.tap(find.byKey(const ValueKey('dictation_business')));
+    await t.pumpAndSettle();
+    expect(strip, findsOneWidget, reason: 'запись не прерывается');
+    await native(t, 'phrase', {'text': 'ты молодец'});
+    expect(text(t), 'Вы отправили договор? Ты молодец');
+    expect(prefs.getBool('dictation_business'), isFalse);
+  });
+
   testWidgets('Телефон сам не умеет — сначала согласие, и только один раз', (t) async {
     support = {'available': true, 'onDevice': false, 'downloadable': false};
     await pump(t);

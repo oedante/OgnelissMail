@@ -11,6 +11,7 @@
 // движение вниз крутит барабан.
 
 import 'package:material_ui/material_ui.dart';
+import '../../core/utils/motion.dart';
 
 Future<T?> showAppSheet<T>({
   required BuildContext context,
@@ -28,6 +29,7 @@ Future<T?> showAppSheet<T>({
     backgroundColor: backgroundColor,
     showDragHandle: showDragHandle,
     constraints: constraints,
+    sheetAnimationStyle: Motion.off(context) ? AnimationStyle.noAnimation : null,
     useSafeArea: true,
     // Над всем приложением: в навигаторе вкладки шторку перекрывали
     // плавающая кнопка и нижняя панель (календарь, 07.10.2026).

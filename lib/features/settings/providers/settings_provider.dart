@@ -325,6 +325,7 @@ class AppSettings {
         tint: listTint,
         corners: corners,
         density: listDensity,
+        colorBlind: colorBlindMode,
       );
 
   /// Текущий выбор темы из themeMode + amoled.

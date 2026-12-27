@@ -4692,4 +4692,8 @@
     <string name="ios_siriDictate">Dictate email</string>
     <string name="ios_siriText">Message text</string>
     <string name="ios_siriTextAsk">What should the message say?</string>
+    <string name="actionTimeTitle">Time to undo an action</string>
+    <string name="actionTimeUsual">Standard</string>
+    <string name="imageAlt">Image</string>
+    <string name="dictationBusiness">Business style</string>
 </resources>

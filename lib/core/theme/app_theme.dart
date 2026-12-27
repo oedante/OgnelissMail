@@ -772,12 +772,14 @@ class AppTheme {
   /// Цветовая тема и акцент к «Чтению» не применяются (у него своя
   /// палитра); скругление, плотность и анимация из [appearance] — да.
   static ThemeData readingTheme(double fontScale, {bool dyslexiaFont = false, Appearance appearance = Appearance.classic}) =>
-      _withAppearance(_readingBase(fontScale, dyslexiaFont: dyslexiaFont), appearance);
+      _withAppearance(
+          _readingBase(fontScale, dyslexiaFont: dyslexiaFont, colorBlind: appearance.colorBlind), appearance);
 
-  static ThemeData _readingBase(double fontScale, {bool dyslexiaFont = false}) {
+  static ThemeData _readingBase(double fontScale, {bool dyslexiaFont = false, int colorBlind = 0}) {
+    final accent = AccentFit.keep(const Color(0xFF3F5D84), const Color(0xFFE1D9CB), dark: false, colorBlind: colorBlind);
     final light = _lightBase(fontScale, dyslexiaFont: dyslexiaFont, palette: ThemePalette.light(Appearance.classic));
     final scheme = light.colorScheme.copyWith(
-      primary: const Color(0xFF3F5D84),
+      primary: accent,
       onPrimary: Colors.white,
       primaryContainer: const Color(0xFFE2E1D8),
       onPrimaryContainer: const Color(0xFF1E2C40),
@@ -813,7 +815,7 @@ class AppTheme {
       dividerTheme: light.dividerTheme.copyWith(color: const Color(0xFFEAE2D5)),
       navigationBarTheme: light.navigationBarTheme.copyWith(backgroundColor: const Color(0xFFE8E0D2)),
       tabBarTheme: light.tabBarTheme.copyWith(
-          labelColor: const Color(0xFF3F5D84), indicatorColor: const Color(0xFF3F5D84)),
+          labelColor: accent, indicatorColor: accent),
       bottomSheetTheme: const BottomSheetThemeData(backgroundColor: Color(0xFFF7F3EC)),
       dialogTheme: const DialogThemeData(backgroundColor: Color(0xFFF7F3EC)),
       drawerTheme: const DrawerThemeData(backgroundColor: Color(0xFFF7F3EC)),

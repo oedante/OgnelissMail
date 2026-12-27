@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/utils/motion.dart';
 
 /// Провайдер текущей ошибки
 final errorBannerProvider = StateProvider<ErrorBannerData?>((ref) => null);
@@ -77,8 +78,8 @@ class ErrorBanner extends ConsumerWidget {
 
     // Выезжает сверху и уходит так же, ничего не сдвигая.
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 200),
-      reverseDuration: const Duration(milliseconds: 160),
+      duration: Motion.ms(context, 200),
+      reverseDuration: Motion.ms(context, 160),
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       transitionBuilder: (w, a) => FadeTransition(

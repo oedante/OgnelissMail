@@ -4717,4 +4717,8 @@
     <string name="ios_siriDictate">הכתבת הודעה</string>
     <string name="ios_siriText">טקסט ההודעה</string>
     <string name="ios_siriTextAsk">מה לכתוב בהודעה?</string>
+    <string name="actionTimeTitle">זמן לביטול פעולה</string>
+    <string name="actionTimeUsual">רגיל</string>
+    <string name="imageAlt">תמונה</string>
+    <string name="dictationBusiness">סגנון עסקי</string>
 </resources>

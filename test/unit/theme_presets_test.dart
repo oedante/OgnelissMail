@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
 import 'package:ogneliss/core/theme/appearance.dart';
 import 'package:ogneliss/core/theme/theme_palette.dart';
+import 'package:ogneliss/core/theme/color_blind.dart';
 
 const _aa = 4.5;
 
@@ -55,9 +56,9 @@ Map<String, (Color, Color)> _pairs(ThemeData t) {
   };
 }
 
-void _expectAA(String what, ThemeData t) {
+void _expectAA(String what, ThemeData t, {int colorBlind = 0}) {
   for (final e in _pairs(t).entries) {
-    final c = AccentFit.contrast(e.value.$1, e.value.$2);
+    final c = AccentFit.seen(e.value.$1, e.value.$2, colorBlind);
     expect(c, greaterThanOrEqualTo(_aa), reason: '$what: ${e.key} = ${c.toStringAsFixed(2)}');
   }
 }
@@ -87,6 +88,29 @@ void main() {
       });
     }
   }
+
+  // 27.12.2026: коррекция цвета осветляла синие и зелёные акценты — надписи на
+  // кнопках бирюзовой темы опускались до 3,2 : 1.
+  test('режимы для дальтоников: темы и готовые акценты — AA и после коррекции цвета', () {
+    for (var mode = 1; mode <= 3; mode++) {
+      for (final p in ThemePreset.values) {
+        for (final accent in [null, for (final c in accentSwatches) c.toARGB32()]) {
+          for (final (name, t) in _themes(Appearance(preset: p, accent: accent, colorBlind: mode))) {
+            _expectAA('режим $mode ${p.name}/$name/${accent?.toRadixString(16)}', t, colorBlind: mode);
+          }
+        }
+      }
+    }
+  });
+
+  test('коррекция цвета не трогает серые', () {
+    for (var mode = 1; mode <= 3; mode++) {
+      final c = colorBlindSeen(const Color(0xFF808080), mode);
+      expect(c.r, closeTo(0x80 / 255, 0.002));
+      expect(c.g, closeTo(0x80 / 255, 0.002));
+      expect(c.b, closeTo(0x80 / 255, 0.002));
+    }
+  });
 
   test('готовые акценты в каждой теме — AA', () {
     for (final p in ThemePreset.values) {

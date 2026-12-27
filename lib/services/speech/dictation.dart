@@ -246,6 +246,22 @@ class DictationCloudNotifier extends Notifier<bool> {
 
 final dictationCloudProvider = NotifierProvider<DictationCloudNotifier, bool>(DictationCloudNotifier.new);
 
+/// «Деловой стиль» (business_tone.dart): включён, пока не выключили в полоске
+/// записи.
+class DictationBusinessNotifier extends Notifier<bool> {
+  static const _k = 'dictation_business';
+
+  @override
+  bool build() => ref.read(sharedPrefsProvider).getBool(_k) ?? true;
+
+  Future<void> set(bool on) async {
+    state = on;
+    await ref.read(sharedPrefsProvider).setBool(_k, on);
+  }
+}
+
+final dictationBusinessProvider = NotifierProvider<DictationBusinessNotifier, bool>(DictationBusinessNotifier.new);
+
 /// Языки диктовки: язык приложения, языки телефона, английский.
 abstract final class DictationLangs {
   static const _regions = {

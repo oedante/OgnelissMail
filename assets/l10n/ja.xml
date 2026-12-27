@@ -4665,4 +4665,8 @@
     <string name="ios_siriDictate">メールを音声入力</string>
     <string name="ios_siriText">メールの本文</string>
     <string name="ios_siriTextAsk">何と書きますか？</string>
+    <string name="actionTimeTitle">操作を取り消せる時間</string>
+    <string name="actionTimeUsual">標準</string>
+    <string name="imageAlt">画像</string>
+    <string name="dictationBusiness">ビジネス文体</string>
 </resources>

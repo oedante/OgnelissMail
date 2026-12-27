@@ -19,6 +19,7 @@ import '../../services/speech/dictation.dart';
 import '../../services/speech/dictation_text.dart';
 import '../ui/action_sheet.dart';
 import 'inline_notice.dart';
+import '../../services/speech/business_tone.dart';
 
 /// Чей сервис распознаёт речь, когда телефон сам не умеет.
 String get speechService => Platform.isIOS ? 'Apple' : 'Google';
@@ -60,7 +61,11 @@ class DictationField {
   }
 
   /// Остановить сразу; что вставить в конец строки [line].
-  String cut(String line) => DictationText.format(dictation.cut(), lang: DictationLangs.codeOf(_tag), before: line);
+  String cut(String line) =>
+      DictationText.format(dictation.cut(), lang: DictationLangs.codeOf(_tag), before: line, business: business);
+
+  /// «Деловой стиль»: переключают и посреди записи — со следующей фразы.
+  bool business = true;
 
   String _tag = 'ru-RU';
   String get tag => _tag;
@@ -101,14 +106,15 @@ class DictationField {
       return;
     }
     if (!context.mounted) return;
+    business = ref.read(dictationBusinessProvider);
     await prepare?.call();
     unawaited(HapticFeedback.mediumImpact());
     await dictation.start(
       locale: _tag,
       onDevice: s.onDevice,
       onPhrase: (phrase) async {
-        final text =
-            DictationText.format(phrase, lang: DictationLangs.codeOf(_tag), before: await before());
+        final text = DictationText.format(phrase,
+            lang: DictationLangs.codeOf(_tag), before: await before(), business: business);
         if (text.isNotEmpty) await insert(text);
       },
       onFailed: (reason) => showInlineError(l10n.tr(switch (reason) {
@@ -215,7 +221,8 @@ class DictationStrip extends ConsumerWidget {
       builder: (context, _) {
         final d = field.dictation;
         if (!d.listening) return const SizedBox.shrink();
-        final signs = DictationText.examples(DictationLangs.codeOf(field.tag));
+        final lang = DictationLangs.codeOf(field.tag);
+        final signs = DictationText.examples(lang);
         final hint = [
           l10n.tr('dictationSpeak'),
           if (signs.isNotEmpty) l10n.tr('dictationSigns').replaceAll('{words}', [for (final s in signs) '«$s»'].join(', ')),
@@ -225,31 +232,53 @@ class DictationStrip extends ConsumerWidget {
           color: scheme.surfaceContainer,
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(Space.l, Space.xs, Space.s, Space.xs),
-            child: Row(children: [
-              Icon(AppIcons.mic, size: Sizes.iconRow, fill: 1, color: scheme.primary),
-              const SizedBox(width: Space.m),
-              Expanded(
-                // Диктор молчит: вслух прочитанная фраза попала бы обратно в
-                // микрофон.
-                child: ExcludeSemantics(
-                  child: Text(
-                    d.partial.isEmpty ? hint : _tail(d.partial),
-                    maxLines: d.partial.isEmpty ? 3 : 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: d.partial.isEmpty
-                        ? theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)
-                        : theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurface),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(AppIcons.mic, size: Sizes.iconRow, fill: 1, color: scheme.primary),
+                const SizedBox(width: Space.m),
+                Expanded(
+                  // Диктор молчит: вслух прочитанная фраза попала бы обратно в
+                  // микрофон.
+                  child: ExcludeSemantics(
+                    child: Text(
+                      d.partial.isEmpty ? hint : _tail(d.partial),
+                      maxLines: d.partial.isEmpty ? 3 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: d.partial.isEmpty
+                          ? theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)
+                          : theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurface),
+                    ),
                   ),
                 ),
-              ),
-              Tooltip(
-                message: l10n.tr('dictationLanguage'),
-                child: TextButton(
-                  onPressed: () => unawaited(field.pickLanguage(context, ref)),
-                  child: Text(DictationLangs.codeOf(field.tag).toUpperCase()),
+              ]),
+              Row(children: [
+                if (!BusinessTone.supports(lang))
+                  const Spacer()
+                else
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FilterChip(
+                        key: const ValueKey('dictation_business'),
+                        label: Text(l10n.tr('dictationBusiness')),
+                        selected: ref.watch(dictationBusinessProvider),
+                        onSelected: (on) {
+                          field.business = on;
+                          unawaited(ref.read(dictationBusinessProvider.notifier).set(on));
+                        },
+                      ),
+                    ),
+                  ),
+                Tooltip(
+                  message: l10n.tr('dictationLanguage'),
+                  child: TextButton(
+                    onPressed: () => unawaited(field.pickLanguage(context, ref)),
+                    child: Text(lang.toUpperCase()),
+                  ),
                 ),
-              ),
-              FilledButton.tonal(onPressed: () => unawaited(d.stop()), child: Text(l10n.tr('done'))),
+                const SizedBox(width: Space.xs),
+                FilledButton.tonal(onPressed: () => unawaited(d.stop()), child: Text(l10n.tr('done'))),
+              ]),
             ]),
           ),
         );

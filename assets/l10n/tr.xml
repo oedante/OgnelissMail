@@ -4686,4 +4686,8 @@
     <string name="ios_siriDictate">E-posta dikte et</string>
     <string name="ios_siriText">İleti metni</string>
     <string name="ios_siriTextAsk">İletide ne yazsın?</string>
+    <string name="actionTimeTitle">İşlemi geri alma süresi</string>
+    <string name="actionTimeUsual">Normal</string>
+    <string name="imageAlt">Resim</string>
+    <string name="dictationBusiness">Resmî üslup</string>
 </resources>

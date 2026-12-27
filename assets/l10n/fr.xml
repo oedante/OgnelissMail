@@ -4698,4 +4698,8 @@
     <string name="ios_siriDictate">Dicter un e-mail</string>
     <string name="ios_siriText">Texte du message</string>
     <string name="ios_siriTextAsk">Que doit dire le message ?</string>
+    <string name="actionTimeTitle">Temps pour annuler une action</string>
+    <string name="actionTimeUsual">Standard</string>
+    <string name="imageAlt">Image</string>
+    <string name="dictationBusiness">Style professionnel</string>
 </resources>

@@ -42,9 +42,9 @@ void main() {
       // Остальные действия — все, по группам: без подписи, «Отметки»,
       // «Переместить».
       expect(more, [
-        'reply', 'replyFiles', 'createEvent', 'createTask', //
+        'reply', 'replyFiles', 'createEvent', 'createTask', 'select', //
         'flag', 'later', 'categories', 'pin', 'mute',
-        'select', 'move', 'archive', 'ognaArchive', 'junk', 'block', 'sweep', 'delete',
+        'move', 'archive', 'ognaArchive', 'junk', 'block', 'sweep', 'delete',
       ]);
       expect([for (final g in l.more) g.title], [null, _l10n.tr('peekGroupMark'), _l10n.tr('peekGroupMove')]);
     });

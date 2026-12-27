@@ -8,6 +8,7 @@ import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -157,6 +158,27 @@ void main() {
     await t.tap(find.byKey(const ValueKey('peek_customize')));
     await _settle(t, rounds: 6);
     expect(find.text('настройка кнопок'), findsOneWidget);
+    await _close(t, db);
+  });
+
+  // Владелец 27.12.2026: «в Ещё кнопки разные по уровню из-за подписи».
+  testWidgets('кружки ряда — на одной высоте, подписи — с одной строки', (t) async {
+    final db = await _openCard(t, 'm2');
+    double iconTop(MailCardAction a) => t.getCenter(find.byIcon(mailCardIcon(a))).dy;
+    double baseline(String key) {
+      final box = t.renderObject<RenderParagraph>(
+          find.descendant(of: find.text(_ru.tr(key)), matching: find.byType(RichText)).first);
+      return box.localToGlobal(Offset(0, box.getDryBaseline(box.constraints, TextBaseline.alphabetic)!)).dy;
+    }
+
+    // «Ответить всем» и «На контроль» — в две строки, «Переслать» — в одну.
+    for (final a in [MailCardAction.forward, MailCardAction.control]) {
+      expect(iconTop(a), moreOrLessEquals(iconTop(MailCardAction.replyAll)), reason: a.name);
+    }
+    expect(baseline('forward'), moreOrLessEquals(baseline('replyAll'), epsilon: 0.5));
+    // «Ещё»: «Переместить» и «Заблокировать отправителя» — в одном ряду.
+    expect(iconTop(MailCardAction.move), moreOrLessEquals(iconTop(MailCardAction.archive)));
+    expect(baseline('moveTo'), moreOrLessEquals(baseline('archiveLbl'), epsilon: 0.5));
     await _close(t, db);
   });
 

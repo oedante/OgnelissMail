@@ -333,8 +333,14 @@ class _PeekMoreListState extends State<_PeekMoreList> {
         child: LayoutBuilder(builder: (context, c) {
           // Пять кнопок в ряду и на узком телефоне (12.12.2026: было четыре —
           // «Ещё» письма занимало семь рядов и уводило карточку за экран).
-          final cols = (c.maxWidth / 64).floor().clamp(5, 6);
+          // Шесть — только если от этого меньше рядов: в пять подписи шире, и
+          // длинные слова не приходится уменьшать (владелец 27.12.2026).
+          int rows(int cols) => shown.fold(0, (n, g) => n + (g.items.length / cols).ceil());
+          final most = (c.maxWidth / 64).floor().clamp(5, 6);
+          final cols = rows(5) == rows(most) ? 5 : most;
           final cell = c.maxWidth / cols;
+          final fit = PeekLabel.fitOf(context, [for (final g in shown) ...g.items.map((a) => a.label)],
+              width: cell - _PeekGridButton.sidePadding * 2, style: theme.textTheme.labelSmall);
           return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final (gi, g) in shown.indexed) ...[
               if (gi > 0) const Divider(height: Space.s, indent: Space.m, endIndent: Space.m),
@@ -345,7 +351,7 @@ class _PeekMoreListState extends State<_PeekMoreList> {
                       style: theme.textTheme.labelSmall?.copyWith(color: muted, letterSpacing: 0.6)),
                 ),
               Wrap(children: [
-                for (final a in g.items) SizedBox(width: cell, child: _PeekGridButton(action: a)),
+                for (final a in g.items) SizedBox(width: cell, child: _PeekGridButton(action: a, labelFit: fit)),
               ]),
             ],
             if (fold) ...[
@@ -388,7 +394,10 @@ class _PeekMoreListState extends State<_PeekMoreList> {
 /// Круглая кнопка развёрнутого «Ещё» — как в ряду под карточкой.
 class _PeekGridButton extends StatelessWidget {
   final PeekAction action;
-  const _PeekGridButton({required this.action});
+  final double labelFit;
+  const _PeekGridButton({required this.action, required this.labelFit});
+
+  static const sidePadding = 2.0;
 
   @override
   Widget build(BuildContext context) {
@@ -405,7 +414,7 @@ class _PeekGridButton extends StatelessWidget {
           a.onTap();
         },
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: Space.xs, horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: Space.xs, horizontal: sidePadding),
           child: ExcludeSemantics(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Container(
@@ -418,7 +427,7 @@ class _PeekGridButton extends StatelessWidget {
                 child: Icon(a.icon, size: 20, fill: a.filled ? 1 : 0, color: a.color ?? scheme.onSecondaryContainer),
               ),
               const SizedBox(height: Space.xs),
-              PeekLabel(a.label, style: theme.textTheme.labelSmall?.copyWith(color: a.color)),
+              PeekLabel(a.label, style: theme.textTheme.labelSmall?.copyWith(color: a.color), rowFit: labelFit),
             ]),
           ),
         ),
@@ -539,9 +548,16 @@ class _PeekActionsRowState extends State<PeekActionsRow> implements HoldTarget {
       _keys.add(GlobalKey());
     }
     final reduce = MediaQuery.of(context).disableAnimations;
+    const labelPadding = 2.0;
     final row = Padding(
         padding: const EdgeInsets.symmetric(vertical: Space.s, horizontal: Space.xs),
-        child: Row(
+        child: LayoutBuilder(builder: (context, c) {
+          final fit = PeekLabel.fitOf(context, actions.map((a) => a.label),
+              width: c.maxWidth / math.max(1, actions.length) - labelPadding * 2, style: theme.textTheme.labelSmall);
+          return Row(
+          // Кружки — на одной высоте, даже если у соседней кнопки подпись в две
+          // строки (владелец 27.12.2026) — как в панели под письмом.
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final (i, a) in actions.indexed)
               Expanded(
@@ -580,8 +596,8 @@ class _PeekActionsRowState extends State<PeekActionsRow> implements HoldTarget {
                           // Поля по бокам (12.12.2026): подписи соседних
                           // кнопок слипались — «ОтветитьПереслатьПрочитано».
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: PeekLabel(a.label, style: theme.textTheme.labelSmall),
+                            padding: const EdgeInsets.symmetric(horizontal: labelPadding),
+                            child: PeekLabel(a.label, style: theme.textTheme.labelSmall, rowFit: fit),
                           ),
                         ]),
                       ),
@@ -590,7 +606,8 @@ class _PeekActionsRowState extends State<PeekActionsRow> implements HoldTarget {
                 ),
               ),
           ],
-        ),
+        );
+        }),
       );
     if (widget.island) return BarIsland(child: row);
     return Material(
@@ -1040,50 +1057,77 @@ class _AnchoredMenuList<T> extends StatelessWidget {
   }
 }
 
-/// Подпись под круглой кнопкой: до двух строк. Одно слово, которое не
-/// помещается в ширину кнопки, — мельче, а не с переносом посреди слова
-/// («Переместит / ь», снимок 05.12.2026).
+/// Подпись под круглой кнопкой: до двух строк. Слово, которое не помещается в
+/// ширину кнопки, — мельче, а не с переносом посреди слова («Переместит / ь»,
+/// снимок 05.12.2026; «Заблокироват / ь отправителя», 12.12.2026).
+///
+/// Первая строка — на одной линии у всех подписей ряда, мелкая она или
+/// обычная (замечание владельца 27.12.2026: кнопки «разные по уровню из-за
+/// подписи»): высоту строки держит [StrutStyle] обычного размера.
 class PeekLabel extends StatelessWidget {
-  const PeekLabel(this.text, {super.key, this.style});
+  const PeekLabel(this.text, {super.key, this.style, this.rowFit = 1});
 
   final String text;
   final TextStyle? style;
 
+  /// Общий размер подписей ряда — из [fitOf].
+  final double rowFit;
+
+  /// Мельче этого ряд не делаем: такое слово уменьшается само, а соседние
+  /// подписи остаются читаемыми.
+  static const _minRowFit = 0.9;
+
+  /// Разрядка мелкого текста здесь отнимает место: «Переместить» без неё
+  /// входит целиком.
+  static TextStyle _base(BuildContext context, TextStyle? style) =>
+      DefaultTextStyle.of(context).style.merge(style).copyWith(letterSpacing: 0);
+
+  /// Один размер для подписей ряда: по самой длинной из тех, что почти
+  /// помещаются. [width] — место подписи.
+  static double fitOf(BuildContext context, Iterable<String> labels, {required double width, TextStyle? style}) {
+    var fit = 1.0;
+    for (final label in labels) {
+      final f = _fit(context, label, style, width);
+      if (f >= _minRowFit) fit = math.min(fit, f);
+    }
+    return fit;
+  }
+
+  /// Во сколько раз уменьшить [text], чтобы вошло его самое длинное слово.
+  static double _fit(BuildContext context, String text, TextStyle? style, double width) {
+    if (!width.isFinite || width <= 0) return 1;
+    final base = _base(context, style);
+    var widest = 0.0;
+    for (final w in text.trim().split(RegExp(r'\s+'))) {
+      final tp = TextPainter(
+          text: TextSpan(text: w, style: base),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1)
+        ..layout();
+      widest = math.max(widest, tp.width);
+      tp.dispose();
+    }
+    // Запас 2 %: округление ширины букв иначе переносит последнюю букву.
+    return widest > width ? width / widest * 0.98 : 1;
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (text.trim().contains(RegExp(r'\s'))) {
-      // Два слова и больше — в две строки; самое длинное слово не влезает в
-      // ширину — вся подпись мельче (12.12.2026: «Заблокироват / ь
-      // отправителя» в пять кнопок ряда).
-      return LayoutBuilder(builder: (context, c) {
-        var scaler = MediaQuery.textScalerOf(context);
-        final base = DefaultTextStyle.of(context).style.merge(style);
-        if (c.hasBoundedWidth) {
-          var widest = 0.0;
-          for (final w in text.trim().split(RegExp(r'\s+'))) {
-            final tp = TextPainter(
-                text: TextSpan(text: w, style: base),
-                textDirection: Directionality.of(context),
-                textScaler: scaler,
-                maxLines: 1)
-              ..layout();
-            widest = math.max(widest, tp.width);
-            tp.dispose();
-          }
-          if (widest > c.maxWidth && widest > 0) {
-            // С запасом в 4 %: округление ширины букв иначе снова переносит
-            // последнюю букву («Заблокироват / ь»).
-            final size = base.fontSize ?? 14;
-            scaler = TextScaler.linear(scaler.scale(size) / size * (c.maxWidth / widest) * 0.96);
-          }
-        }
-        return Text(text,
-            maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: style, textScaler: scaler);
-      });
-    }
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(text, maxLines: 1, softWrap: false, textAlign: TextAlign.center, style: style),
-    );
+    final oneWord = !text.trim().contains(RegExp(r'\s'));
+    return LayoutBuilder(builder: (context, c) {
+      final base = _base(context, style);
+      final size = base.fontSize ?? 14;
+      final fit = math.min(rowFit, _fit(context, text, style, c.maxWidth));
+      return Text(
+        text,
+        maxLines: oneWord ? 1 : 2,
+        softWrap: !oneWord,
+        overflow: oneWord ? TextOverflow.visible : TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
+        style: base.copyWith(fontSize: size * fit),
+        strutStyle: StrutStyle.fromTextStyle(base, fontSize: size, forceStrutHeight: true),
+      );
+    });
   }
 }

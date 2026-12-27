@@ -42,8 +42,9 @@ void main() {
     expect(tapped, 'allMail');
   });
 
-  // 27.12.2026: дыр в сетке нет, одинокой плитки в конце — тоже.
-  testWidgets('широкие занимают ряд до края; последняя не остаётся одна', (tester) async {
+  // 27.12.2026 (владелец: «панели разные по длине»): широкие — одной длины при
+  // любой ширине панели, свободную клетку занимает маленькая.
+  testWidgets('широкие плитки одной длины, колонок — чётное число', (tester) async {
     TileItem tile(String id, {bool small = false}) => TileItem(id: id, icon: Icons.inbox, label: id, iconOnly: small);
     Future<void> grid(List<TileItem> items, double width) => tester.pumpWidget(MaterialApp(
           home: Align(
@@ -52,22 +53,27 @@ void main() {
         ));
     Rect at(String id) => tester.getRect(find.byKey(ValueKey('tile_$id')));
 
-    // Четыре колонки: рядом с широкой и маленькой вторая широкая не
-    // помещается — первая занимает ряд до края.
-    await grid([tile('a'), tile('s', small: true), tile('b'), tile('c')], 280);
-    expect(at('s').right, moreOrLessEquals(280));
-    expect(at('b').top, greaterThan(at('a').top));
-    expect(at('c').right, moreOrLessEquals(280));
-    // Последний ряд — как закончился.
-    await grid([tile('a'), tile('b'), tile('c')], 280);
-    expect(at('c').width, moreOrLessEquals(at('a').width));
+    for (final width in [216.0, 280.0, 312.0, 336.0, 396.0]) {
+      await grid([tile('a'), tile('b'), tile('c'), tile('s', small: true), tile('t', small: true), tile('d')], width);
+      final wide = at('a').width;
+      for (final id in ['b', 'c', 'd']) {
+        expect(at(id).width, moreOrLessEquals(wide), reason: '$id при $width');
+      }
+      expect(at('t').width, moreOrLessEquals(at('s').width));
+      expect(wide, moreOrLessEquals(at('s').width * 2 + 6));
+    }
 
-    // Пять колонок: пять клеток в ряду и одна плитка в следующем — вместо
-    // этого четыре и две.
-    await grid([tile('a'), for (var i = 0; i < 4; i++) tile('s$i', small: true)], 320);
-    expect(at('s2').top, at('s3').top);
-    expect(at('s2').top, greaterThan(at('a').top));
-    expect(at('s1').right, moreOrLessEquals(320));
+    // Узкая панель: ряды — две широкие; широкая и две маленькие.
+    await grid([tile('a'), tile('b'), tile('c'), tile('s', small: true), tile('t', small: true)], 312);
+    expect(at('b').right, moreOrLessEquals(312));
+    expect(at('t').right, moreOrLessEquals(312));
+    expect(at('s').top, at('c').top);
+
+    // Широкая, маленькая, широкая: в свободную клетку — следующая маленькая.
+    await grid([tile('a'), tile('s', small: true), tile('b'), tile('t', small: true)], 280);
+    expect(at('t').top, at('a').top);
+    expect(at('t').right, moreOrLessEquals(280));
+    expect(at('b').top, greaterThan(at('a').top));
     expect(tester.takeException(), isNull);
   });
 

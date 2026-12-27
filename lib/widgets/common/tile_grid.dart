@@ -5,9 +5,10 @@
 // четырёх колонок (на широком экране — больше); плитка «только значок»
 // занимает одну клетку, «значок с подписью» — две. Плоские, со скруглением
 // 8 dp, без теней: спокойный деловой вид. Выбранная — цветом выбора темы.
-// Число (непрочитанные) — в правом верхнем углу. Следующая плитка не
-// поместилась — широкие плитки ряда занимают его до края, дыр в сетке нет;
-// последний ряд заканчивается, где закончился (27.12.2026).
+// Число (непрочитанные) — в правом верхнем углу. Колонок — чётное число, все
+// широкие плитки одной длины (владелец 27.12.2026: «панели разные по длине»;
+// в пять колонок две широкие не вставали, и ряды растягивались по-разному).
+// Одна клетка в конце ряда свободна — её занимает следующая маленькая плитка.
 
 import 'package:material_ui/material_ui.dart';
 
@@ -72,17 +73,8 @@ class TileGrid extends StatelessWidget {
       child: LayoutBuilder(builder: (context, c) {
         final w = c.maxWidth;
         var cols = ((w + gap) / (minCell + gap)).floor();
-        if (cols < 4) cols = 4;
-        var rows = _rows(items, cols);
-        // Одинокая плитка в последнем ряду — на колонку меньше, если рядов от
-        // этого не прибавится.
-        if (cols > 4 && rows.length > 1 && rows.last.length == 1) {
-          final fewer = _rows(items, cols - 1);
-          if (fewer.length == rows.length && fewer.last.length > 1) {
-            rows = fewer;
-            cols--;
-          }
-        }
+        cols = cols < 4 ? 4 : cols - cols % 2;
+        final rows = _rows(items, cols);
         final cell = (w - gap * (cols - 1)) / cols;
         // Крупный шрифт — плитка выше: подпись с числом обрезалась снизу.
         // Высота одна на всю сетку, чтобы ряды не рвались.
@@ -93,21 +85,18 @@ class TileGrid extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: gap,
           children: [
-            for (final (i, row) in rows.indexed)
+            for (final row in rows)
               Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: gap,
                 children: [
-                  for (final wide in [
-                    cell * 2 + gap + (i < rows.length - 1 || i == 0 ? _spare(row, cols) * (cell + gap) : 0),
-                  ])
-                    for (final t in row)
-                      SizedBox(
-                        key: ValueKey('tile_${t.id}'),
-                        width: t.iconOnly ? cell : wide,
-                        height: h,
-                        child: _Tile(item: t),
-                      ),
+                  for (final t in row)
+                    SizedBox(
+                      key: ValueKey('tile_${t.id}'),
+                      width: t.iconOnly ? cell : cell * 2 + gap,
+                      height: h,
+                      child: _Tile(item: t),
+                    ),
                 ],
               ),
           ],
@@ -118,25 +107,28 @@ class TileGrid extends StatelessWidget {
 
   static int _span(TileItem t) => t.iconOnly ? 1 : 2;
 
-  /// Плитки по рядам, в своём порядке.
+  /// Плитки по рядам, в своём порядке; в свободную клетку ряда — ближайшая
+  /// следующая маленькая.
   static List<List<TileItem>> _rows(List<TileItem> items, int cols) {
     final rows = <List<TileItem>>[];
     var used = cols;
-    for (final t in items) {
-      if (used + _span(t) > cols) {
-        rows.add([]);
-        used = 0;
+    final left = [...items];
+    while (left.isNotEmpty) {
+      var at = 0;
+      if (used + _span(left.first) > cols) {
+        final small = used < cols ? left.indexWhere((t) => t.iconOnly) : -1;
+        if (small >= 0) {
+          at = small;
+        } else {
+          rows.add([]);
+          used = 0;
+        }
       }
+      final t = left.removeAt(at);
       rows.last.add(t);
       used += _span(t);
     }
     return rows;
-  }
-
-  /// Сколько свободных клеток ряда приходится на каждую его широкую плитку.
-  static double _spare(List<TileItem> row, int cols) {
-    final wide = row.where((t) => !t.iconOnly).length;
-    return wide == 0 ? 0 : (cols - row.fold(0, (n, t) => n + _span(t))) / wide;
   }
 }
 

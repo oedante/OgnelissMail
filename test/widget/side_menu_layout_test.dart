@@ -33,7 +33,11 @@ void main() {
       final prefs = await prefsOf();
       final db = (await t.runAsync(() => seed(accounts: accounts, favorites: desktop)))!;
       await pumpShell(t, db: db, prefs: prefs, size: size, desktop: desktop, textScale: scale);
-      if (!desktop) await openMenu(t);
+      if (!desktop) {
+        await openMenu(t);
+        // Рядом с меню видна почта (владелец 27.12.2026: «широкая панель»).
+        expect(t.getSize(find.byType(MailDrawer)).width, lessThanOrEqualTo(304));
+      }
       expect(fullFolderRows(t), greaterThanOrEqualTo(4));
       expect(errors, isEmpty);
       // Почта, умные папки и разделы — одной сеткой (27.12.2026); разделы —

@@ -62,6 +62,8 @@ const mailCardGroups = <(String?, List<MailCardAction>)>[
     MailCardAction.sender,
     MailCardAction.createEvent,
     MailCardAction.createTask,
+    // «Выбрать» — не перемещение (стояло в «Переместить» до 27.12.2026).
+    MailCardAction.select,
   ]),
   ('peekGroupMark', [
     MailCardAction.read,
@@ -73,7 +75,6 @@ const mailCardGroups = <(String?, List<MailCardAction>)>[
     MailCardAction.mute,
   ]),
   ('peekGroupMove', [
-    MailCardAction.select,
     MailCardAction.move,
     MailCardAction.archive,
     MailCardAction.ognaArchive,

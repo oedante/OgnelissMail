@@ -1008,9 +1008,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                     label: l10n.tr('readingPane'),
                     subtitle: readingPaneLabel(l10n, ref.read(readingPaneProvider)).label,
                   ),
-                // Тема — здесь на планшете и компьютере (с панели папок убрана,
-                // 12.11.2026); на телефоне — в выдвижном меню, как раньше.
-                if (!phone) AppMenuEntry(value: 'theme', icon: AppIcons.dark_mode, label: l10n.tr('theme')),
+                // Тема — здесь на всех устройствах (с панели папок убрана
+                // 12.11.2026, из меню телефона — 27.12.2026).
+                AppMenuEntry(value: 'theme', icon: AppIcons.dark_mode, label: l10n.tr('theme')),
                 // Умная папка (29.11.2026): открыта — изменить; иначе —
                 // сохранить текущий отбор (фильтр, категорию, поиск) папкой.
                 AppMenuEntry(
@@ -3917,14 +3917,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         unawaited(pickReadingPane(context, ref));
         break;
       case 'theme':
-        unawaited(showDialog<void>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(l10n.tr('theme')),
-            content: const SizedBox(width: 360, child: ThemeQuickSwitch()),
-            actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.tr('close')))],
-          ),
-        ));
+        unawaited(showThemeQuickSheet(context));
         break;
     }
   }

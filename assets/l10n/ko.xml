@@ -109,7 +109,6 @@
     <string name="archive">보관함</string>
     <string name="assignments">업무 지시</string>
     <string name="attachFile">파일 첨부</string>
-    <string name="attachmentHub">파일 허브</string>
     <string name="attachments">첨부파일</string>
     <string name="autoClean">자동 정리</string>
     <string name="autoCleanDesc">오래된 알림, 가입 확인 메일, 뉴스레터를 자동으로 삭제</string>
@@ -196,7 +195,6 @@
     <string name="from">보낸 사람</string>
     <string name="fullScreen">전체 화면</string>
     <string name="general">일반</string>
-    <string name="getStarted">시작하기</string>
     <string name="gptSettings">AI 어시스턴트</string>
     <string name="gptWorksOnDevice">기기에서 작동, 인터넷 불필요</string>
     <string name="highContrast">고대비</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">중요한 사람의 메일에 대한 강조 알림</string>
     <string name="numberedList">번호 목록</string>
     <string name="offline">오프라인</string>
-    <string name="onboardingDesc1">Exchange(ActiveSync 및 EWS), Gmail, Yandex, Mail.ru, Outlook 및 모든 IMAP.\n\n캘린더, 연락처, 작업, 메모가 메일 바로 옆에 있어요.</string>
-    <string name="onboardingDesc2">내 하루, 추적 중, 나중에로 답장을 기다리는 메일과 다시 확인할 메일을 놓치지 마세요.\n\nVIP, 규칙, 자동 회신을 몇 번의 탭으로 설정하세요.</string>
-    <string name="onboardingDesc3">PIN과 지문, 피싱 경고, 메일 내 추적기 차단, Exchange 정책.\n\n메일은 서버에서 기기로 바로 전달돼요.</string>
-    <string name="onboardingTitle1">모든 메일을\n한곳에</string>
-    <string name="onboardingTitle2">놓치는 일 없이</string>
-    <string name="onboardingTitle3">보안</string>
     <string name="outbox">보낼 편지함</string>
     <string name="overdue">기한 초과</string>
     <string name="participants">참석자</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">이 형식은 미리보기를 지원하지 않습니다</string>
     <string name="openExternallyApp">다른 앱으로 열기</string>
     <string name="fileAlreadyDownloaded">파일을 이미 다운로드했습니다</string>
-    <string name="fileHub">파일 허브</string>
+    <string name="fileHub">메일 파일</string>
     <string name="docsCategory">문서</string>
     <string name="sheetsCategory">스프레드시트</string>
     <string name="imagesCategory">이미지</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">전체</string>
     <string name="mailReminders">메일</string>
     <string name="thisWeek">이번 주</string>
-    <string name="later">나중에</string>
+    <string name="later">미루기</string>
     <string name="withDate">날짜 있음</string>
     <string name="myDayEmpty">오늘 할 일이 없습니다. 아래에 작업을 추가하세요(예: “오후 3시에 John에게 전화”)</string>
     <string name="plannedEmpty">날짜나 미리 알림이 있는 작업이 없습니다</string>
@@ -2187,7 +2179,7 @@
     <string name="myDayTasks">작업</string>
     <string name="myDayReminders">답장 대기 중</string>
     <string name="myDayNow">진행 중</string>
-    <string name="myDaySettingDesc">한 화면에서 보는 포켓 비서(더보기 메뉴):\n• 지금 — 진행 중인 회의와 다음 회의, 관련 메일이 있는 “회의 준비”\n• 하루 한눈에 보기 — 회의와 시간, 가장 가까운 빈 시간, 작업 “N/M”, 오늘의 메일\n• 오전, 오후, 저녁별 일정, 겹치는 회의, 기한이 지난 작업\n• 처리 중인 메일 — 추적 중, 나중에, 초대, 예약 전송 메일, VIP가 보낸 메일\n• 저녁 — 내일이 어떻게 시작되는지\n\n모든 것이 이 기기에서 계산되며 서버 요청은 없어요. 보드 보기와 홈 화면 위젯도 있어요.</string>
+    <string name="myDaySettingDesc">한 화면에서 보는 포켓 비서(더보기 메뉴):\n• 지금 — 진행 중인 회의와 다음 회의, 관련 메일이 있는 “회의 준비”\n• 하루 한눈에 보기 — 회의와 시간, 가장 가까운 빈 시간, 작업 “N/M”, 오늘의 메일\n• 오전, 오후, 저녁별 일정, 겹치는 회의, 기한이 지난 작업\n• 처리 중인 메일 — 추적 중, 미룬 메일, 초대, 예약 전송 메일, VIP가 보낸 메일\n• 저녁 — 내일이 어떻게 시작되는지\n\n모든 것이 이 기기에서 계산되며 서버 요청은 없어요. 보드 보기와 홈 화면 위젯도 있어요.</string>
     <string name="myDayInvites">답하지 않은 초대</string>
     <string name="myDayOverdue">완료하지 못함</string>
     <string name="myDayAllDay">종일</string>
@@ -2198,7 +2190,7 @@
     <string name="ntfChQuiet">메일(무음)</string>
     <string name="ruleAllAccounts">모든 계정</string>
     <string name="vipRulesTitle">VIP 및 규칙</string>
-    <string name="vipRulesDesc">VIP 보낸 사람, 제목 키워드, 규칙: 무음, 폴더로 이동, 나중에, 추적하기</string>
+    <string name="vipRulesDesc">VIP 보낸 사람, 제목 키워드, 규칙: 무음, 폴더로 이동, 미루기, 추적하기</string>
     <string name="rulesSection">기기의 규칙</string>
     <string name="rulesHint">이 기기가 받은 편지함의 새 메일을 받을 때, 알림 전에 실행돼요.</string>
     <string name="noDeviceRules">아직 규칙이 없어요</string>
@@ -2234,7 +2226,6 @@
     <string name="ruleControl">추적하기 — “내가 답장해야 함”</string>
     <string name="ruleControlDesc">메일이 “추적 중”과 “내 하루”에 표시돼요</string>
     <string name="ruleControlShort">추적</string>
-    <string name="ruleLater">미루기(나중에)</string>
     <string name="ruleLaterNone">미루지 않음</string>
     <string name="ruleLaterEvening">오늘 저녁까지(18:00)</string>
     <string name="ruleLaterTomorrow">내일까지(9:00)</string>
@@ -2367,9 +2358,9 @@
     <string name="laterNextWeek">다음 주</string>
     <string name="laterNoDate">날짜 없음</string>
     <string name="laterPick">날짜 및 시간 선택</string>
-    <string name="laterClear">\'나중에\'에서 제거</string>
+    <string name="laterClear">“미룬 메일”에서 제거</string>
     <string name="laterReturned">다시 돌아옴</string>
-    <string name="laterFilter">나중에</string>
+    <string name="laterFilter">미룬 메일</string>
     <string name="laterAll">미룬 메일 전체({n})</string>
     <string name="laterNotifTitle">지금 확인: {from}</string>
     <plurals name="digestLaterN">
@@ -2500,7 +2491,7 @@
     <string name="expSectionMail">메일 작업</string>
     <string name="expSectionDay">하루와 캘린더</string>
     <string name="expRulesTitle">기기의 규칙</string>
-    <string name="expRulesDesc">무음, 폴더로 이동, 나중에, 추적, 행 색상</string>
+    <string name="expRulesDesc">무음, 폴더로 이동, 미루기, 추적, 행 색상</string>
     <string name="expRulesHint">규칙은 기기가 받은 편지함의 새 메일을 받을 때, 알림 전에 실행돼요. “VIP 및 규칙”에서 설정하세요. 이 스위치는 모든 규칙을 한 번에 중지해요. 규칙 자체는 그대로 유지돼요.</string>
     <string name="expBoardTitle">“내 하루”의 보드</string>
     <string name="expBoardDesc">예정 · 진행 중 · 완료</string>
@@ -2542,7 +2533,7 @@
     <string name="meetingPrepHelp">최근 30일 동안 회의 주제와 관련해 참석자와 주고받은 메일(참석자가 보냈거나 내가 참석자에게 보낸 것)과 첨부된 파일이에요. 회의 제목의 단어와 참석자 주소로 고르며, 이 메일함에서만, 이 기기에서 서버 요청 없이 처리해요.\n\n대화 하나는 한 줄(가장 최근 메시지)로 표시해요. 휴지통, 스팸, 초대는 제외돼요.</string>
     <string name="expMeetingPrepDesc">회의 카드에 참석자와의 주제별 메일과 파일 표시</string>
     <string name="continueTitle">이어서 하기</string>
-    <string name="continueHelp">최근 이틀 동안 끝내지 못한 임시 보관 메일과, 어제나 오늘 열었지만 답장하거나 정리하지 않은 메시지예요. “추적 중”이나 “나중에”에 있는 메시지는 여기에 반복되지 않고 위쪽에 있어요.\n\n어떤 메시지를 열었는지는 기기만 기억해요. 메시지 참조와 시간만 3일 동안 저장하며 내용은 포함하지 않아요.</string>
+    <string name="continueHelp">최근 이틀 동안 끝내지 못한 임시 보관 메일과, 어제나 오늘 열었지만 답장하거나 정리하지 않은 메시지예요. “추적 중”이나 “미룬 메일”에 있는 메시지는 여기에 반복되지 않고 위쪽에 있어요.\n\n어떤 메시지를 열었는지는 기기만 기억해요. 메시지 참조와 시간만 3일 동안 저장하며 내용은 포함하지 않아요.</string>
     <string name="continueDraft">임시 보관</string>
     <string name="continueOpenedAt">{when}에 열람</string>
     <string name="dayStatMeetings">회의</string>
@@ -2594,14 +2585,14 @@
     <string name="triageSkip">건너뛰기</string>
     <string name="triageSumArchive">보관함으로 이동됨</string>
     <string name="triageSumDelete">삭제됨</string>
-    <string name="triageSumLater">나중에</string>
+    <string name="triageSumLater">미룸</string>
     <string name="triageSumControl">추적 중</string>
     <string name="triageSumRead">읽음</string>
     <string name="triageSumSkip">건너뜀</string>
     <string name="triageNothing">읽지 않은 메일이 없습니다</string>
     <string name="triageDone">읽지 않은 메일을 모두 정리했습니다</string>
     <string name="myDayDeferred">미룬 항목</string>
-    <string name="myDayDeferredHelp">나중에: 설정한 시간에 메시지가 받은 편지함으로 돌아와요. 예약 전송: 메시지가 저절로 전송돼요. X를 누르면 전송이 취소돼요. 가장 가까운 5개를 표시해요.</string>
+    <string name="myDayDeferredHelp">미룬 메일: 설정한 시간에 메시지가 받은 편지함으로 돌아와요. 예약 전송: 메시지가 저절로 전송돼요. X를 누르면 전송이 취소돼요. 가장 가까운 5개를 표시해요.</string>
     <string name="myDayDeferredReturns">{when}에 돌아와요</string>
     <string name="myDayDeferredSends">{when}에 전송</string>
     <string name="myDayDeferredCancel">전송 취소</string>
@@ -2905,7 +2896,6 @@
     <string name="meetingDeclinedSent">회의를 거절했습니다. 주최자에게 알림이 전송됩니다</string>
     <string name="meetingDeclinedLocal">회의를 거절하고 캘린더에서 삭제했습니다</string>
     <string name="barMenu">메뉴</string>
-    <string name="drawerThemeSwitch">테마 전환</string>
     <string name="drawerPin">패널 고정</string>
     <string name="drawerUnpin">패널 고정 해제</string>
     <string name="menuSideTitle">메일함 및 폴더 메뉴</string>
@@ -3624,8 +3614,6 @@
     <string name="tmplReviewB">검토하신 후 이번 주말까지 의견을 주시기 바랍니다.</string>
     <string name="tmplReceivedT">받았습니다. 나중에 답장드리겠습니다</string>
     <string name="tmplReceivedB">메일을 받았습니다. 나중에 답장드리겠습니다.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook 및 모든 IMAP.\n\n캘린더, 연락처, 작업, 메모가 메일 바로 옆에 있습니다.</string>
-    <string name="onboardingDesc3NoEx">PIN과 지문, 피싱 경고, 메일 속 추적기 차단.\n\n메일은 서버에서 기기로 바로 전달됩니다.</string>
     <string name="exchangeHiddenTitle">숨겨진 Exchange 메일 계정: {n}개</string>
     <string name="exchangeHiddenDesc">이 버전에서는 Exchange를 지원하지 않습니다. 메일 계정과 해당 데이터는 이 기기에 남아 있으며 Exchange를 지원하는 버전에서 다시 나타납니다. IMAP으로 메일을 추가할 수 있습니다.</string>
     <string name="policyHiddenTitle">조직에서 숨김: {n}</string>
@@ -3891,7 +3879,7 @@
     <string name="noticeSafetyCaution">주의</string>
     <string name="noticeSafetyExternal">외부 발신자</string>
     <string name="noticeReadReceipt">읽음 확인</string>
-    <string name="noticeLaterUntil">나중에: {when}</string>
+    <string name="noticeLaterUntil">미룸: {when}</string>
     <string name="noticeDsnFailed">전달 안 됨</string>
     <string name="noticeDsnDelayed">지연됨</string>
     <string name="noticeDsnDelivered">전달됨</string>
@@ -4279,7 +4267,6 @@
     <string name="composeWindowFailed">메일 창이 시작되지 않았습니다</string>
     <string name="oauthGoogleUserCap">현재 Google이 새 사용자를 받지 않습니다. 앱이 Google 검토를 통과할 때까지 Google로 로그인할 수 있는 사람은 최대 100명입니다. Gmail은 앱 비밀번호로 연결할 수 있습니다.</string>
     <string name="oauthGoogleUserCapAction">앱 비밀번호 사용</string>
-    <string name="gmailAppPwNote">Google 앱 비밀번호가 필요합니다. Google 계정에서 2단계 인증을 켜고 ‘앱 비밀번호’ 페이지에서 비밀번호를 만드세요. 이 방법으로는 메일만 연결되며, Google 캘린더와 주소록은 Google 로그인이 필요합니다.</string>
     <string name="assignReminded">{time}에 알림 보냄</string>
     <string name="loginPersonalMail">개인 이메일</string>
     <string name="loginWorkMail">업무용 이메일</string>
@@ -4369,7 +4356,6 @@
     <string name="faq_drafts_11_q">나만의 인사말은 어떻게 만드나요?</string>
     <string name="faq_drafts_11_a">설정 → 메일함 → 보내기 → 서명 → «인사말 추가». 텍스트를 입력하고 버튼으로 필드를 삽입하세요: {to_address} — 기본 인사말과 같은 호칭, {to_first_name}과 {to_last_name}, {part_of_day} — 보내는 시각에 따라 «좋은 아침입니다», «안녕하세요» 또는 «좋은 저녁입니다», 그리고 내 이름·직함·전화번호. 값이 없는 필드는 남는 쉼표와 함께 사라집니다. 새 인사말은 바로 메일함의 인사말이 되며, 메일에서는 본문 위 «인사말» 버튼에 모든 인사말이 있습니다. 같은 필드를 서명 편집기에서도 쓸 수 있습니다.</string>
     <string name="gmailAppPwTitle">Gmail — 앱 비밀번호</string>
-    <string name="gmailAppPwHint">Gmail은 앱 비밀번호로 연결됩니다. 메일 앱 전용 별도 비밀번호로, 언제든지 취소할 수 있으며 기본 Google 비밀번호는 입력하지 않습니다. Google 계정에서 2단계 인증을 켜고 \'앱 비밀번호\' 페이지에서 비밀번호를 만든 다음(이름 예: Ogneliss) 여기에 입력하세요.</string>
     <string name="gmailConnectGoogleServices">Google 캘린더 및 연락처</string>
     <string name="gmailConnectGoogleServicesHint">Google 페이지가 열립니다. 같은 계정으로 로그인하고 캘린더와 연락처 접근을 허용하세요. 메일은 이것 없이도 작동합니다.</string>
     <string name="googleServicesConnected">Google 캘린더 및 연락처 연결됨</string>
@@ -4442,7 +4428,7 @@
     <string name="threadUnderStandaloneDesc">검색, 링크, 위젯에서도 — 대화 화면에서 열지 않은 경우</string>
     <string name="threadUnderNever">표시 안 함</string>
     <string name="feedFolderNames">목록의 폴더 이름</string>
-    <string name="feedFolderNamesShow">표시</string>
+    <string name="feedFolderNamesShow">“받은 편지함” 외에는 표시</string>
     <string name="feedFolderNamesHide">숨기기</string>
     <string name="showAllN">모두 보기 ({n})</string>
     <string name="boardNextAt">다음 일정 {time}</string>
@@ -4646,4 +4632,11 @@
     <string name="authWrongPassword">사용자 이름 또는 비밀번호가 잘못되었습니다</string>
     <string name="pinFingerprintBad">SHA-256 지문이 아닌 것 같습니다</string>
     <string name="domainInvalid">도메인을 입력하세요(예: example.com)</string>
+    <string name="fileHubShort">파일</string>
+    <string name="welcomeOneLine">모든 메일을 한곳에서 — 캘린더, 연락처, 작업과 함께.</string>
+    <string name="gmailAppPwIntro">Google은 메일 앱에 별도의 비밀번호를 요구해요. 기본 비밀번호는 입력하지 않아도 돼요. 5분 정도 걸려요.</string>
+    <string name="gmailStep1">Google 계정에서 2단계 인증이 꺼져 있으면 켜세요.</string>
+    <string name="gmailStep1Open">Google 설정 열기</string>
+    <string name="gmailStep2">앱 비밀번호를 만드세요. 이름은 자유예요(예: Ogneliss).</string>
+    <string name="gmailStep3">16자리 비밀번호를 복사해 아래 칸에 붙여 넣으세요.</string>
 </resources>

@@ -109,7 +109,6 @@
     <string name="archive">Arşiv</string>
     <string name="assignments">Görevlendirmeler</string>
     <string name="attachFile">Dosya ekle</string>
-    <string name="attachmentHub">Dosya merkezi</string>
     <string name="attachments">Ekler</string>
     <string name="autoClean">Otomatik temizlik</string>
     <string name="autoCleanDesc">Eski bildirimleri, kayıt e-postalarını ve bültenleri otomatik sil</string>
@@ -196,7 +195,6 @@
     <string name="from">Kimden</string>
     <string name="fullScreen">Tam ekran</string>
     <string name="general">Genel</string>
-    <string name="getStarted">Başlayın</string>
     <string name="gptSettings">Yapay zekâ asistanı</string>
     <string name="gptWorksOnDevice">Cihazda çalışır, internet gerekmez</string>
     <string name="highContrast">Yüksek kontrast</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Önemli kişilerden güçlendirilmiş uyarılar</string>
     <string name="numberedList">Numaralı liste</string>
     <string name="offline">Çevrimdışı</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync ve EWS), Gmail, Yandex, Mail.ru, Outlook ve her türlü IMAP.\n\nTakvim, kişiler, görevler ve notlar e-postanızın hemen yanında.</string>
-    <string name="onboardingDesc2">Günüm, Takipte ve Daha sonra: yanıt bekleyenler ve sonra dönülecekler.\n\nVIP\'ler, kurallar ve otomatik yanıt birkaç dokunuşla.</string>
-    <string name="onboardingDesc3">PIN ve parmak izi, kimlik avı uyarıları, e-postalarda izleyici engelleme, Exchange ilkeleri.\n\nPosta, sunucunuzdan doğrudan cihazınıza gelir.</string>
-    <string name="onboardingTitle1">Tüm postanız\ntek yerde</string>
-    <string name="onboardingTitle2">Hiçbir şey gözden kaçmaz</string>
-    <string name="onboardingTitle3">Güvenlik</string>
     <string name="outbox">Giden kutusu</string>
     <string name="overdue">Gecikenler</string>
     <string name="participants">Katılımcılar</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Bu biçim için önizleme desteklenmiyor</string>
     <string name="openExternallyApp">Başka bir uygulamada aç</string>
     <string name="fileAlreadyDownloaded">Dosya zaten indirildi</string>
-    <string name="fileHub">Dosya merkezi</string>
+    <string name="fileHub">E-posta dosyaları</string>
     <string name="docsCategory">Belgeler</string>
     <string name="sheetsCategory">Tablolar</string>
     <string name="imagesCategory">Görseller</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Tümü</string>
     <string name="mailReminders">E-postalar</string>
     <string name="thisWeek">Bu hafta</string>
-    <string name="later">Daha sonra</string>
+    <string name="later">Ertele</string>
     <string name="withDate">Tarihli</string>
     <string name="myDayEmpty">Bugün için her şey yolunda. Aşağıdan bir görev ekleyin, örneğin “Ahmet\'i 15:00\'te ara”</string>
     <string name="plannedEmpty">Tarihi veya hatırlatıcısı olan görev yok</string>
@@ -2195,7 +2187,7 @@
     <string name="myDayTasks">Görevler</string>
     <string name="myDayReminders">Yanıt yok</string>
     <string name="myDayNow">şimdi</string>
-    <string name="myDaySettingDesc">Tek ekranda cep asistanı (Diğer menüsü):\n• şimdi — mevcut ve sonraki toplantı, ilgili postalarla birlikte «Toplantı için»;\n• günün özeti — toplantılar ve saatleri, sonraki boş zaman aralığı, «N/M» görevler, bugünün postaları;\n• sabah, öğleden sonra ve akşam programı, çakışan toplantılar, gecikmiş görevler;\n• üzerinde çalışılan postalar — Takipte, Daha sonra, davetler, zamanlanmış gönderimler; VIP postaları;\n• akşam — yarının nasıl başladığı.\n\nHer şey bu cihazda hesaplanır, sunucuya istek gönderilmez. Pano görünümü ve ana ekran widget\'ı da var.</string>
+    <string name="myDaySettingDesc">Tek ekranda cep asistanı (Diğer menüsü):\n• şimdi — mevcut ve sonraki toplantı, ilgili postalarla birlikte «Toplantı için»;\n• günün özeti — toplantılar ve saatleri, sonraki boş zaman aralığı, «N/M» görevler, bugünün postaları;\n• sabah, öğleden sonra ve akşam programı, çakışan toplantılar, gecikmiş görevler;\n• üzerinde çalışılan postalar — Takipte, Ertelenenler, davetler, zamanlanmış gönderimler; VIP postaları;\n• akşam — yarının nasıl başladığı.\n\nHer şey bu cihazda hesaplanır, sunucuya istek gönderilmez. Pano görünümü ve ana ekran widget\'ı da var.</string>
     <string name="myDayInvites">Yanıt bekleyen davetler</string>
     <string name="myDayOverdue">Tamamlanmadı</string>
     <string name="myDayAllDay">Tüm gün</string>
@@ -2206,7 +2198,7 @@
     <string name="ntfChQuiet">E-posta (sessiz)</string>
     <string name="ruleAllAccounts">Tüm hesaplar</string>
     <string name="vipRulesTitle">VIP\'ler ve kurallar</string>
-    <string name="vipRulesDesc">VIP göndericiler, konudaki sözcükler ve kurallar: sessiz, bir klasöre, Daha sonra, takibe al</string>
+    <string name="vipRulesDesc">VIP göndericiler, konudaki sözcükler ve kurallar: sessiz, bir klasöre, ertele, takibe al</string>
     <string name="rulesSection">Cihazdaki kurallar</string>
     <string name="rulesHint">Bu cihaz yeni Gelen kutusu postasını aldığında, bildirimden önce çalışır.</string>
     <string name="noDeviceRules">Henüz kural yok</string>
@@ -2242,7 +2234,6 @@
     <string name="ruleControl">Takibe al — «yanıtlamalıyım»</string>
     <string name="ruleControlDesc">İleti Takipte ve Günüm içinde görünür</string>
     <string name="ruleControlShort">takibe al</string>
-    <string name="ruleLater">Ertele (Daha sonra)</string>
     <string name="ruleLaterNone">Erteleme</string>
     <string name="ruleLaterEvening">Akşama kadar (18:00)</string>
     <string name="ruleLaterTomorrow">Yarına kadar (09:00)</string>
@@ -2378,9 +2369,9 @@
     <string name="laterNextWeek">Gelecek hafta</string>
     <string name="laterNoDate">Tarih yok</string>
     <string name="laterPick">Tarih ve saat seç</string>
-    <string name="laterClear">“Daha sonra”dan kaldır</string>
+    <string name="laterClear">“Ertelenenler”den kaldır</string>
     <string name="laterReturned">Geri döndü</string>
-    <string name="laterFilter">Daha sonra</string>
+    <string name="laterFilter">Ertelenenler</string>
     <string name="laterAll">Tüm ertelenenler ({n})</string>
     <string name="laterNotifTitle">Şimdi bakın: {from}</string>
     <plurals name="digestLaterN">
@@ -2512,7 +2503,7 @@
     <string name="expSectionMail">E-posta ile çalışma</string>
     <string name="expSectionDay">Gün ve takvim</string>
     <string name="expRulesTitle">Cihazdaki kurallar</string>
-    <string name="expRulesDesc">Sessiz, klasöre, Daha sonra, takip, satır rengi</string>
+    <string name="expRulesDesc">Sessiz, klasöre, ertele, takip, satır rengi</string>
     <string name="expRulesHint">Kurallar, cihaz Gelen kutusunda yeni bir ileti aldığında, bildirimden önce çalışır. Bunları VIP ve kurallar bölümünde ayarlayın. Bu anahtar tüm kuralları aynı anda durdurur; kuralların kendisi korunur.</string>
     <string name="expBoardTitle">Günüm\'de pano</string>
     <string name="expBoardDesc">Yaklaşanlar · Devam edenler · Tamamlandı</string>
@@ -2554,7 +2545,7 @@
     <string name="meetingPrepHelp">Son 30 gündeki, toplantı konusuyla ilgili katılımcılarla yazışmalar — onlardan gelen veya sizin onlara gönderdiğiniz — ve ekli dosyalar. Toplantı başlığındaki sözcüklere ve katılımcı adreslerine göre seçilir, yalnızca bu posta kutusundan ve bu cihazda, sunucuya istek gönderilmeden.\n\nBir konuşma tek satırdır (son iletisi). Çöp kutusu, spam ve davetler atlanır.</string>
     <string name="expMeetingPrepDesc">Toplantı kartında katılımcılarla konu yazışmaları ve dosyalar</string>
     <string name="continueTitle">Kaldığınız yerden devam edin</string>
-    <string name="continueHelp">Son iki günün tamamlanmamış taslakları ile dün veya bugün açıp yanıtlamadığınız ya da arşivlemediğiniz iletiler. Takipte veya Daha sonra\'daki iletiler burada tekrarlanmaz — yukarıdadır.\n\nHangi iletileri açtığınızı yalnızca cihaz hatırlar: iletinin başvurusu ve saati, metin olmadan, 3 gün boyunca.</string>
+    <string name="continueHelp">Son iki günün tamamlanmamış taslakları ile dün veya bugün açıp yanıtlamadığınız ya da arşivlemediğiniz iletiler. Takipte veya Ertelenenler\'deki iletiler burada tekrarlanmaz — yukarıdadır.\n\nHangi iletileri açtığınızı yalnızca cihaz hatırlar: iletinin başvurusu ve saati, metin olmadan, 3 gün boyunca.</string>
     <string name="continueDraft">Taslak</string>
     <string name="continueOpenedAt">açıldı: {when}</string>
     <string name="dayStatMeetings">Toplantılar</string>
@@ -2606,14 +2597,14 @@
     <string name="triageSkip">Atla</string>
     <string name="triageSumArchive">Arşivlendi</string>
     <string name="triageSumDelete">Silindi</string>
-    <string name="triageSumLater">Daha sonra</string>
+    <string name="triageSumLater">Ertelendi</string>
     <string name="triageSumControl">Takipte</string>
     <string name="triageSumRead">Okundu</string>
     <string name="triageSumSkip">Atlandı</string>
     <string name="triageNothing">Okunmamış e-posta yok</string>
     <string name="triageDone">Okunmamış e-postalar ayıklandı</string>
     <string name="myDayDeferred">Ertelenenler</string>
-    <string name="myDayDeferredHelp">Daha sonra: iletiler belirlenen saatte Gelen kutusuna döner. Zamanlanmış gönderim: ileti kendiliğinden gönderilir; çarpı gönderimi iptal eder. En yakın beş tanesi gösterilir.</string>
+    <string name="myDayDeferredHelp">Ertelenenler: iletiler belirlenen saatte Gelen kutusuna döner. Zamanlanmış gönderim: ileti kendiliğinden gönderilir; çarpı gönderimi iptal eder. En yakın beş tanesi gösterilir.</string>
     <string name="myDayDeferredReturns">geri gelir: {when}</string>
     <string name="myDayDeferredSends">{when} gönderilecek</string>
     <string name="myDayDeferredCancel">Gönderimi iptal et</string>
@@ -2917,7 +2908,6 @@
     <string name="meetingDeclinedSent">Toplantı reddedildi, organizatöre bildirilecek</string>
     <string name="meetingDeclinedLocal">Toplantı reddedildi ve takvimden kaldırıldı</string>
     <string name="barMenu">Menü</string>
-    <string name="drawerThemeSwitch">Tema değiştirici</string>
     <string name="drawerPin">Paneli sabitle</string>
     <string name="drawerUnpin">Panelin sabitlemesini kaldır</string>
     <string name="menuSideTitle">Posta kutuları ve klasörler menüsü</string>
@@ -3643,8 +3633,6 @@
     <string name="tmplReviewB">Lütfen göz atın ve geri bildiriminizi hafta sonuna kadar paylaşın.</string>
     <string name="tmplReceivedT">Alındı, daha sonra yanıtlayacağım</string>
     <string name="tmplReceivedB">İletinizi aldım, daha sonra yanıtlayacağım.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook ve her türlü IMAP.\n\nTakvim, kişiler, görevler ve notlar postanızın hemen yanında.</string>
-    <string name="onboardingDesc3NoEx">PIN ve parmak izi, kimlik avı uyarıları, e-postalarda izleyici engelleme.\n\nPosta, sunucunuzdan doğrudan cihazınıza gelir.</string>
     <string name="exchangeHiddenTitle">Gizlenen Exchange posta kutuları: {n}</string>
     <string name="exchangeHiddenDesc">Exchange bu sürümde desteklenmiyor. Posta kutuları ve verileri bu cihazda kalır ve Exchange destekli bir sürümde geri gelir. Postayı IMAP ile ekleyebilirsiniz.</string>
     <string name="policyHiddenTitle">Kuruluşunuz tarafından gizlendi: {n}</string>
@@ -3912,7 +3900,7 @@
     <string name="noticeSafetyCaution">Dikkat</string>
     <string name="noticeSafetyExternal">Harici gönderen</string>
     <string name="noticeReadReceipt">Okundu bilgisi</string>
-    <string name="noticeLaterUntil">Sonra: {when}</string>
+    <string name="noticeLaterUntil">Ertelendi: {when}</string>
     <string name="noticeDsnFailed">Teslim edilemedi</string>
     <string name="noticeDsnDelayed">Gecikti</string>
     <string name="noticeDsnDelivered">Teslim edildi</string>
@@ -4300,7 +4288,6 @@
     <string name="composeWindowFailed">E-posta penceresi başlatılamadı</string>
     <string name="oauthGoogleUserCap">Google şu anda yeni kullanıcı kabul etmiyor: uygulama Google doğrulamasını geçene kadar en fazla 100 kişi Google ile oturum açabilir. Gmail\'i uygulama şifresiyle bağlayabilirsiniz.</string>
     <string name="oauthGoogleUserCapAction">Uygulama şifresi kullan</string>
-    <string name="gmailAppPwNote">Google uygulama şifresi gerekir: Google Hesabınızda 2 Adımlı Doğrulama\'yı açın ve “Uygulama şifreleri” sayfasında bir şifre oluşturun. Bu şekilde yalnızca e-posta bağlanır; Google Takvim ve Kişiler için Google ile oturum açmak gerekir.</string>
     <string name="assignReminded">{time} itibarıyla hatırlatıldı</string>
     <string name="loginPersonalMail">Kişisel e-posta</string>
     <string name="loginWorkMail">İş e-postası</string>
@@ -4390,7 +4377,6 @@
     <string name="faq_drafts_11_q">Kendi selamlamamı nasıl oluştururum?</string>
     <string name="faq_drafts_11_a">Ayarlar → posta kutusu → Gönderme → İmzalar → “Özel selamlama ekle”. Metni yazın ve düğmelerle alan ekleyin: {to_address} — standart selamlamadaki gibi ad; {to_first_name} ve {to_last_name}; {part_of_day} — gönderim saatine göre “Günaydın”, “İyi günler” veya “İyi akşamlar”; adınız, unvanınız ve telefonunuz. Değeri olmayan alan, fazla virgülle birlikte kaybolur. Yeni selamlama hemen posta kutusunun selamlaması olur; iletide tüm selamlamalarınız metnin üstündeki “Selamlama” düğmesindedir. Aynı alanlar imza düzenleyicide de vardır.</string>
     <string name="gmailAppPwTitle">Gmail — uygulama şifresi</string>
-    <string name="gmailAppPwHint">Gmail bir uygulama şifresiyle bağlanır: e-posta uygulamaları için istediğiniz zaman iptal edebileceğiniz ayrı bir şifre; ana Google şifrenizi girmezsiniz. Google Hesabınızda 2 Adımlı Doğrulama\'yı açın, \"Uygulama şifreleri\" sayfasında bir şifre oluşturun (örneğin Ogneliss adıyla) ve buraya girin.</string>
     <string name="gmailConnectGoogleServices">Google Takvim ve Kişiler</string>
     <string name="gmailConnectGoogleServicesHint">Bir Google sayfası açılır: aynı hesapla oturum açın ve takvim ile kişilere erişime izin verin. E-posta bu olmadan da çalışır.</string>
     <string name="googleServicesConnected">Google Takvim ve Kişiler bağlandı</string>
@@ -4463,7 +4449,7 @@
     <string name="threadUnderStandaloneDesc">Aramadan, bağlantıdan veya widget\'tan da — e-posta konuşma ekranından açılmadığında</string>
     <string name="threadUnderNever">Hiçbir zaman</string>
     <string name="feedFolderNames">Listede klasör adları</string>
-    <string name="feedFolderNamesShow">Göster</string>
+    <string name="feedFolderNamesShow">Göster (“Gelen kutusu” hariç)</string>
     <string name="feedFolderNamesHide">Gizle</string>
     <string name="showAllN">Tümünü göster ({n})</string>
     <string name="boardNextAt">Sıradaki {time}</string>
@@ -4667,4 +4653,11 @@
     <string name="authWrongPassword">Kullanıcı adı veya parola yanlış</string>
     <string name="pinFingerprintBad">Bu bir SHA-256 parmak izine benzemiyor</string>
     <string name="domainInvalid">Bir alan adı girin, örn. example.com</string>
+    <string name="fileHubShort">Dosyalar</string>
+    <string name="welcomeOneLine">Tüm postanız tek yerde — takvim, kişiler ve görevlerle birlikte.</string>
+    <string name="gmailAppPwIntro">Google, e-posta uygulamalarına ayrı bir parolayla izin verir; ana parolanızı girmeniz gerekmez. Yaklaşık 5 dakika sürer.</string>
+    <string name="gmailStep1">Henüz açık değilse Google hesabınızda 2 Adımlı Doğrulama’yı açın.</string>
+    <string name="gmailStep1Open">Google ayarlarını aç</string>
+    <string name="gmailStep2">Bir uygulama şifresi oluşturun. Ad fark etmez, örneğin Ogneliss.</string>
+    <string name="gmailStep3">16 harfli şifreyi kopyalayıp aşağıdaki alana yapıştırın.</string>
 </resources>

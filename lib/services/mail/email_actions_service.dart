@@ -340,12 +340,13 @@ class EmailActionsService {
     return f.isEmpty ? folderId : f.first.displayName;
   }
 
-  /// Удалённое непрочитанное письмо ложится в «Корзину» прочитанным
-  /// (26.12.2026, просьба на форуме): иначе «Корзина» копит счётчик
-  /// непрочитанных. Не отмечаем: письмо уже в «Корзине»; отправитель просил
+  /// Непрочитанное письмо ложится в «Корзину» и «Спам» прочитанным
+  /// (26.12.2026, просьба на форуме; «Спам» — 27.12.2026): иначе эти папки
+  /// копят счётчик непрочитанных. Не отмечаем: письмо уже в «Корзине»;
+  /// отправитель просил
   /// уведомление о прочтении — сервер сообщил бы ему, что письмо прочитано;
   /// письмо из серверного поиска (у него нет папки).
-  Future<bool> _readBeforeTrash(String accountId, String emailId, String folderId) async {
+  Future<bool> _readBeforeBin(String accountId, String emailId, String folderId) async {
     if (folderId == 'search' || _deviceOnly(emailId)) return false;
     try {
       final row = await _db.emailsLight((e) => _mine(e, accountId, emailId), limit: 1).getSingleOrNull();
@@ -356,17 +357,20 @@ class EmailActionsService {
     }
   }
 
-  Future<bool> _isTrash(String accountId, String folderId) async {
+  Future<int?> _folderType(String accountId, String folderId) async {
     final f = await (_db.select(_db.folders)
           ..where((x) => x.accountId.equals(accountId) & x.id.equals(folderId))
           ..limit(1))
         .getSingleOrNull();
-    return f?.type == FolderType.trash.index;
+    return f?.type;
   }
+
+  Future<bool> _isTrash(String accountId, String folderId) async =>
+      await _folderType(accountId, folderId) == FolderType.trash.index;
 
   /// Отметить прочитанным на сервере до удаления; true — осталось сделать
   /// (нет связи): отметка уйдёт вместе с удалением из очереди.
-  Future<bool> _sendReadBeforeTrash(AccountModel account, String emailId, String folderId) async {
+  Future<bool> _sendReadBeforeBin(AccountModel account, String emailId, String folderId) async {
     try {
       await _transport(account).setRead(account, emailId: emailId, folderId: folderId, isRead: true);
       return false;
@@ -376,10 +380,16 @@ class EmailActionsService {
     }
   }
 
-  Future<void> moveTo(AccountModel account, String emailId, String fromFolderId, String targetFolderId) async {
-    final toTrash = await _isTrash(account.id, targetFolderId);
+  /// [keepUnread] — письмо убирает не человек, а отметка спама сервера: она
+  /// ошибается, и счётчик «Спама» должен об этом письме напомнить.
+  Future<void> moveTo(AccountModel account, String emailId, String fromFolderId, String targetFolderId,
+      {bool keepUnread = false}) async {
+    final to = await _folderType(account.id, targetFolderId);
+    final toTrash = to == FolderType.trash.index;
     if (toTrash) unawaited(_cancelReminders(account.id, emailId));
-    var markRead = toTrash && await _readBeforeTrash(account.id, emailId, fromFolderId);
+    var markRead = !keepUnread &&
+        (toTrash || to == FolderType.junk.index) &&
+        await _readBeforeBin(account.id, emailId, fromFolderId);
     await (_db.update(_db.emails)..where((e) => _mine(e, account.id, emailId)))
         .write(EmailsCompanion(
           folderId: Value(targetFolderId),
@@ -397,7 +407,7 @@ class EmailActionsService {
       AppLogger.info('moveTo: транспорт без серверного перемещения — применено локально');
       return;
     }
-    if (markRead) markRead = await _sendReadBeforeTrash(account, emailId, fromFolderId);
+    if (markRead) markRead = await _sendReadBeforeBin(account, emailId, fromFolderId);
     try {
       final newId = await _transport(account)
           .move(account, emailId: emailId, fromFolderId: fromFolderId, toFolderId: targetFolderId);
@@ -427,7 +437,7 @@ class EmailActionsService {
   }
 
   Future<void> delete(AccountModel account, String emailId, String folderId, {bool hard = false}) async {
-    var markRead = !hard && await _readBeforeTrash(account.id, emailId, folderId);
+    var markRead = !hard && await _readBeforeBin(account.id, emailId, folderId);
     await (_db.delete(_db.emails)..where((e) => _mine(e, account.id, emailId))).go();
     // Удалённое письмо не оставляет на телефоне файлов и картинок.
     unawaited(_ref.read(attachmentCacheProvider).removeForEmail(account.id, emailId).catchError((Object _) => 0));
@@ -437,7 +447,7 @@ class EmailActionsService {
     // Черновик приложения есть только на устройстве — на сервер не ходим
     // (иначе неудачное удаление вставало в очередь и повторялось).
     if (_deviceOnly(emailId)) return;
-    if (markRead) markRead = await _sendReadBeforeTrash(account, emailId, folderId);
+    if (markRead) markRead = await _sendReadBeforeBin(account, emailId, folderId);
     try {
       await _transport(account).delete(account, emailId: emailId, folderId: folderId, hard: hard);
     } catch (e) {

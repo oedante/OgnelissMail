@@ -291,7 +291,7 @@ class _DeviceRuleScreenState extends ConsumerState<DeviceRuleScreen> {
             ),
             ListTile(
               leading: const Icon(AppIcons.watch_later),
-              title: Text(l10n.tr('ruleLater')),
+              title: Text(l10n.tr('later')),
               subtitle: Text(_laterLabel(_r.later, l10n)),
               trailing: AppMenuButton<RuleLater>(
                 icon: const Icon(AppIcons.arrow_drop_down),

@@ -109,7 +109,6 @@
     <string name="archive">Arhivă</string>
     <string name="assignments">Sarcini</string>
     <string name="attachFile">Atașează un fișier</string>
-    <string name="attachmentHub">Centrul de fișiere</string>
     <string name="attachments">Atașamente</string>
     <string name="autoClean">Curățare automată</string>
     <string name="autoCleanDesc">Șterge automat notificările, înregistrările și buletinele informative vechi</string>
@@ -196,7 +195,6 @@
     <string name="from">De la</string>
     <string name="fullScreen">Ecran complet</string>
     <string name="general">General</string>
-    <string name="getStarted">Începe</string>
     <string name="gptSettings">Asistent AI</string>
     <string name="gptWorksOnDevice">Funcționează pe dispozitiv, fără internet</string>
     <string name="highContrast">Contrast ridicat</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Alerte sporite de la persoane importante</string>
     <string name="numberedList">Listă numerotată</string>
     <string name="offline">Offline</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync și EWS), Gmail, Yandex, Mail.ru, Outlook și orice cont IMAP.\n\nCalendar, contacte, activități și note chiar lângă e-mail.</string>
-    <string name="onboardingDesc2">Ziua mea, Urmărite și Mai târziu – ce așteaptă un răspuns și la ce să revii.\n\nVIP, reguli și răspuns automat în câteva atingeri.</string>
-    <string name="onboardingDesc3">PIN și amprentă, avertizări despre phishing, blocarea elementelor de urmărire din e-mailuri, politicile Exchange.\n\nMesajele ajung de pe serverul tău direct pe dispozitiv.</string>
-    <string name="onboardingTitle1">Tot e-mailul tău\nîntr-un singur loc</string>
-    <string name="onboardingTitle2">Nimic nu se pierde</string>
-    <string name="onboardingTitle3">Securitate</string>
     <string name="outbox">Mesaje de expediat</string>
     <string name="overdue">Întârziate</string>
     <string name="participants">Participanți</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Previzualizarea nu este acceptată pentru acest format</string>
     <string name="openExternallyApp">Deschide într-o altă aplicație</string>
     <string name="fileAlreadyDownloaded">Fișierul este deja descărcat</string>
-    <string name="fileHub">Centrul de fișiere</string>
+    <string name="fileHub">Fișiere din mesaje</string>
     <string name="docsCategory">Documente</string>
     <string name="sheetsCategory">Foi de calcul</string>
     <string name="imagesCategory">Imagini</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Toate</string>
     <string name="mailReminders">Mesaje</string>
     <string name="thisWeek">Săptămâna aceasta</string>
-    <string name="later">Mai târziu</string>
+    <string name="later">Amână</string>
     <string name="withDate">Cu dată</string>
     <string name="myDayEmpty">Totul e gata pentru azi. Adaugă mai jos o activitate — de exemplu „Sună-l pe Ion la 15:00”</string>
     <string name="plannedEmpty">Nicio activitate cu dată sau memento</string>
@@ -2215,7 +2207,7 @@
     <string name="myDayTasks">Activități</string>
     <string name="myDayReminders">Fără răspuns</string>
     <string name="myDayNow">în desfășurare</string>
-    <string name="myDaySettingDesc">Un asistent de buzunar pe un singur ecran (meniul Mai multe):\n• acum — întâlnirea curentă și următoarea, „Pentru întâlnire” cu e-mailurile asociate;\n• ziua dintr-o privire — întâlnirile și ora lor, următorul interval liber, activitățile „N din M”, e-mailurile de azi;\n• programul pe dimineață, după-amiază și seară, întâlniri care se suprapun, activități restante;\n• e-mailuri în lucru — Urmărite, Mai târziu, invitații, trimiteri programate; e-mailuri de la VIP;\n• seara — cum începe ziua de mâine.\n\nTotul se calculează pe acest dispozitiv, fără solicitări către server. Sunt disponibile și vizualizarea Tablă și widgetul pentru ecranul de pornire.</string>
+    <string name="myDaySettingDesc">Un asistent de buzunar pe un singur ecran (meniul Mai multe):\n• acum — întâlnirea curentă și următoarea, „Pentru întâlnire” cu e-mailurile asociate;\n• ziua dintr-o privire — întâlnirile și ora lor, următorul interval liber, activitățile „N din M”, e-mailurile de azi;\n• programul pe dimineață, după-amiază și seară, întâlniri care se suprapun, activități restante;\n• e-mailuri în lucru — Urmărite, Amânate, invitații, trimiteri programate; e-mailuri de la VIP;\n• seara — cum începe ziua de mâine.\n\nTotul se calculează pe acest dispozitiv, fără solicitări către server. Sunt disponibile și vizualizarea Tablă și widgetul pentru ecranul de pornire.</string>
     <string name="myDayInvites">Invitații fără răspuns</string>
     <string name="myDayOverdue">Neefectuate</string>
     <string name="myDayAllDay">Toată ziua</string>
@@ -2226,7 +2218,7 @@
     <string name="ntfChQuiet">E-mail (fără sunet)</string>
     <string name="ruleAllAccounts">Toate conturile</string>
     <string name="vipRulesTitle">VIP și reguli</string>
-    <string name="vipRulesDesc">Expeditori VIP, cuvinte din subiect și reguli: silențios, într-un dosar, Mai târziu, urmărește</string>
+    <string name="vipRulesDesc">Expeditori VIP, cuvinte din subiect și reguli: silențios, într-un dosar, amână, urmărește</string>
     <string name="rulesSection">Reguli pe dispozitiv</string>
     <string name="rulesHint">Se aplică mesajelor noi din Primite când dispozitivul le primește, înainte de notificare.</string>
     <string name="noDeviceRules">Încă nu există reguli</string>
@@ -2262,7 +2254,6 @@
     <string name="ruleControl">Urmărește — „trebuie să răspund”</string>
     <string name="ruleControlDesc">Mesajul va apărea în Urmărite și în Ziua mea</string>
     <string name="ruleControlShort">urmărește</string>
-    <string name="ruleLater">Amână (Mai târziu)</string>
     <string name="ruleLaterNone">Nu amâna</string>
     <string name="ruleLaterEvening">Până diseară (18:00)</string>
     <string name="ruleLaterTomorrow">Până mâine (9:00)</string>
@@ -2401,9 +2392,9 @@
     <string name="laterNextWeek">Săptămâna viitoare</string>
     <string name="laterNoDate">Fără dată</string>
     <string name="laterPick">Alege data și ora</string>
-    <string name="laterClear">Elimină din „Mai târziu”</string>
+    <string name="laterClear">Elimină din „Amânate”</string>
     <string name="laterReturned">Revenite</string>
-    <string name="laterFilter">Mai târziu</string>
+    <string name="laterFilter">Amânate</string>
     <string name="laterAll">Toate cele amânate ({n})</string>
     <string name="laterNotifTitle">Uită-te acum: {from}</string>
     <plurals name="digestLaterN">
@@ -2536,7 +2527,7 @@
     <string name="expSectionMail">Lucrul cu e-mailul</string>
     <string name="expSectionDay">Ziua și calendarul</string>
     <string name="expRulesTitle">Reguli pe dispozitiv</string>
-    <string name="expRulesDesc">Fără sunet, într-un dosar, Mai târziu, urmărire, culoarea rândului</string>
+    <string name="expRulesDesc">Fără sunet, într-un dosar, amână, urmărire, culoarea rândului</string>
     <string name="expRulesHint">Regulile se aplică atunci când dispozitivul primește un mesaj nou în Primite — înainte de notificare. Configurează-le în VIP și reguli. Acest comutator oprește toate regulile deodată; regulile în sine se păstrează.</string>
     <string name="expBoardTitle">Tablă în Ziua mea</string>
     <string name="expBoardDesc">De urmat · În lucru · Finalizat</string>
@@ -2578,7 +2569,7 @@
     <string name="meetingPrepHelp">Mesajele din ultimele 30 de zile pe tema întâlnirii, cu participanții ei — de la ei sau de la tine către ei — și fișierele atașate. Sunt alese după cuvintele din titlul întâlnirii și adresele participanților, doar din această cutie poștală și pe acest dispozitiv, fără solicitări către server.\n\nO conversație este un singur rând (ultimul ei mesaj). Coșul de gunoi, spamul și invitațiile sunt omise.</string>
     <string name="expMeetingPrepDesc">În cardul întâlnirii — e-mailuri pe temă cu participanții și atașamente</string>
     <string name="continueTitle">Continuă de unde ai rămas</string>
-    <string name="continueHelp">Ciorne nefinalizate din ultimele două zile și mesaje deschise ieri sau azi la care nu ai răspuns și pe care nu le-ai arhivat. Mesajele din Urmărite sau Mai târziu nu se repetă aici — sunt mai sus.\n\nDoar dispozitivul ține minte ce mesaje ai deschis: referința mesajului și ora, fără text, timp de 3 zile.</string>
+    <string name="continueHelp">Ciorne nefinalizate din ultimele două zile și mesaje deschise ieri sau azi la care nu ai răspuns și pe care nu le-ai arhivat. Mesajele din Urmărite sau Amânate nu se repetă aici — sunt mai sus.\n\nDoar dispozitivul ține minte ce mesaje ai deschis: referința mesajului și ora, fără text, timp de 3 zile.</string>
     <string name="continueDraft">Ciornă</string>
     <string name="continueOpenedAt">deschis {when}</string>
     <string name="dayStatMeetings">Întâlniri</string>
@@ -2630,14 +2621,14 @@
     <string name="triageSkip">Omite</string>
     <string name="triageSumArchive">Arhivate</string>
     <string name="triageSumDelete">Șterse</string>
-    <string name="triageSumLater">Mai târziu</string>
+    <string name="triageSumLater">Amânat</string>
     <string name="triageSumControl">Urmărite</string>
     <string name="triageSumRead">Citite</string>
     <string name="triageSumSkip">Omise</string>
     <string name="triageNothing">Niciun mesaj necitit</string>
     <string name="triageDone">Mesajele necitite au fost sortate</string>
     <string name="myDayDeferred">Amânate</string>
-    <string name="myDayDeferredHelp">Mai târziu: mesajele revin în Primite la ora stabilită. Trimitere programată: mesajul pleacă singur; cruciulița anulează trimiterea. Sunt afișate cele mai apropiate cinci.</string>
+    <string name="myDayDeferredHelp">Amânate: mesajele revin în Primite la ora stabilită. Trimitere programată: mesajul pleacă singur; cruciulița anulează trimiterea. Sunt afișate cele mai apropiate cinci.</string>
     <string name="myDayDeferredReturns">revine {when}</string>
     <string name="myDayDeferredSends">se trimite {when}</string>
     <string name="myDayDeferredCancel">Anulează trimiterea</string>
@@ -2941,7 +2932,6 @@
     <string name="meetingDeclinedSent">Întâlnire refuzată, organizatorul va fi notificat</string>
     <string name="meetingDeclinedLocal">Întâlnire refuzată și eliminată din calendar</string>
     <string name="barMenu">Meniu</string>
-    <string name="drawerThemeSwitch">Comutare temă</string>
     <string name="drawerPin">Fixează panoul</string>
     <string name="drawerUnpin">Anulează fixarea panoului</string>
     <string name="menuSideTitle">Meniul cutiilor poștale și al dosarelor</string>
@@ -3674,8 +3664,6 @@
     <string name="tmplReviewB">Vă rog să aruncați o privire și să-mi transmiteți feedback până la sfârșitul săptămânii.</string>
     <string name="tmplReceivedT">Primit, voi răspunde mai târziu</string>
     <string name="tmplReceivedB">Mesajul a fost primit, voi răspunde mai târziu.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook și orice IMAP.\n\nCalendar, contacte, activități și note chiar lângă e-mailuri.</string>
-    <string name="onboardingDesc3NoEx">PIN și amprentă, avertismente de phishing, blocarea trackerelor din e-mailuri.\n\nE-mailurile ajung de pe serverul tău direct pe dispozitiv.</string>
     <string name="exchangeHiddenTitle">Cutii poștale Exchange ascunse: {n}</string>
     <string name="exchangeHiddenDesc">Exchange nu este acceptat în această versiune. Cutiile poștale și datele lor rămân pe acest dispozitiv și vor reveni într-o versiune cu Exchange. Poți adăuga e-mailul prin IMAP.</string>
     <string name="policyHiddenTitle">Ascunse de organizația ta: {n}</string>
@@ -3945,7 +3933,7 @@
     <string name="noticeSafetyCaution">Atenție</string>
     <string name="noticeSafetyExternal">Expeditor extern</string>
     <string name="noticeReadReceipt">Confirmare de citire</string>
-    <string name="noticeLaterUntil">Mai târziu: {when}</string>
+    <string name="noticeLaterUntil">Amânat: {when}</string>
     <string name="noticeDsnFailed">Nelivrat</string>
     <string name="noticeDsnDelayed">Întârziat</string>
     <string name="noticeDsnDelivered">Livrat</string>
@@ -4333,7 +4321,6 @@
     <string name="composeWindowFailed">Fereastra e-mailului nu a pornit</string>
     <string name="oauthGoogleUserCap">Google nu acceptă acum utilizatori noi: până când aplicația trece de verificarea Google, se pot conecta cu Google cel mult 100 de persoane. Puteți conecta Gmail cu o parolă pentru aplicații.</string>
     <string name="oauthGoogleUserCapAction">Folosiți o parolă pentru aplicații</string>
-    <string name="gmailAppPwNote">Aveți nevoie de o parolă pentru aplicații Google: activați verificarea în doi pași în contul Google și creați o parolă pe pagina „Parole pentru aplicații”. Așa se conectează doar e-mailul; Google Calendar și Persoane de contact necesită conectarea cu Google.</string>
     <string name="assignReminded">Reamintit la {time}</string>
     <string name="loginPersonalMail">E-mail personal</string>
     <string name="loginWorkMail">E-mail de serviciu</string>
@@ -4423,7 +4410,6 @@
     <string name="faq_drafts_11_q">Cum îmi creez propriul salut?</string>
     <string name="faq_drafts_11_a">Setări → căsuță → Trimitere → Semnături → „Adaugă salut personalizat”. Scrieți textul și inserați câmpuri cu butoanele: {to_address} — numele ca în salutul standard; {to_first_name} și {to_last_name}; {part_of_day} — „Bună dimineața”, „Bună ziua” sau „Bună seara” după ora trimiterii; numele, funcția și telefonul dvs. Un câmp fără valoare dispare împreună cu virgula în plus. Un salut nou devine imediat salutul căsuței, iar în mesaj toate saluturile dvs. sunt în butonul „Salut” de deasupra textului. Aceleași câmpuri sunt în editorul de semnătură.</string>
     <string name="gmailAppPwTitle">Gmail — parolă pentru aplicație</string>
-    <string name="gmailAppPwHint">Gmail se conectează cu o parolă pentru aplicație — o parolă separată pentru aplicațiile de e-mail, pe care o puteți revoca oricând; nu introduceți parola Google. Activați verificarea în doi pași în Contul Google, creați o parolă pe pagina „Parole pentru aplicații” (de exemplu cu numele Ogneliss) și introduceți-o aici.</string>
     <string name="gmailConnectGoogleServices">Calendar și Agendă Google</string>
     <string name="gmailConnectGoogleServicesHint">Se va deschide o pagină Google: conectați-vă cu același cont și permiteți accesul la calendar și agendă. E-mailul funcționează și fără.</string>
     <string name="googleServicesConnected">Calendar și Agendă Google conectate</string>
@@ -4496,7 +4482,7 @@
     <string name="threadUnderStandaloneDesc">Și din căutare, link sau widget — când mesajul nu e deschis din conversație</string>
     <string name="threadUnderNever">Niciodată</string>
     <string name="feedFolderNames">Numele dosarelor în listă</string>
-    <string name="feedFolderNamesShow">Afișează</string>
+    <string name="feedFolderNamesShow">Afișează, cu excepția „Primite”</string>
     <string name="feedFolderNamesHide">Ascunde</string>
     <string name="showAllN">Arată toți ({n})</string>
     <string name="boardNextAt">Următorul la {time}</string>
@@ -4700,4 +4686,11 @@
     <string name="authWrongPassword">Nume de utilizator sau parolă greșite</string>
     <string name="pinFingerprintBad">Nu pare o amprentă SHA-256</string>
     <string name="domainInvalid">Introduceți un domeniu, de ex. example.com</string>
+    <string name="fileHubShort">Fișiere</string>
+    <string name="welcomeOneLine">Tot e-mailul tău într-un singur loc — cu calendar, contacte și sarcini.</string>
+    <string name="gmailAppPwIntro">Google permite aplicațiilor de e-mail accesul cu o parolă separată; pe cea principală nu o introduci. Durează circa 5 minute.</string>
+    <string name="gmailStep1">Activează verificarea în doi pași în contul Google, dacă nu e deja activă.</string>
+    <string name="gmailStep1Open">Deschide setările Google</string>
+    <string name="gmailStep2">Creează o parolă pentru aplicație. Numele poate fi oricare, de exemplu Ogneliss.</string>
+    <string name="gmailStep3">Copiază parola de 16 litere și lipește-o în câmpul de mai jos.</string>
 </resources>

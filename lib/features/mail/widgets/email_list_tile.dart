@@ -202,6 +202,13 @@ class EmailListTile extends ConsumerWidget {
     return (color: a.colorValue, label: label);
   }
 
+  /// «Входящие» в ленте не подписываются (27.12.2026): по типу папки, а
+  /// пока список папок не прочитан — по названию.
+  bool _isInbox(WidgetRef ref, AppLocalizations l10n) =>
+      ref.watch(inboxFolderKeysProvider
+          .select((v) => v.value?.contains(inboxFolderKey(email.accountId, email.folderId)) ?? false)) ||
+      localizedFolderLabel(email.folderName!, l10n) == l10n.inbox;
+
   Widget _buildTile(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     // Свёрнутая беседа: непрочитанная, если внутри есть непрочитанные письма
@@ -292,7 +299,8 @@ class EmailListTile extends ConsumerWidget {
     // владельца: «показывать названия папок / не показывать»).
     final folderBadge = showFolderBadge &&
         (email.folderName?.isNotEmpty ?? false) &&
-        ref.watch(folderBadgeModeProvider) == FolderBadgeMode.show;
+        ref.watch(folderBadgeModeProvider) == FolderBadgeMode.show &&
+        !_isInbox(ref, AppLocalizations.of(context));
     final Widget? badge = (accountMark == null && !folderBadge)
         ? null
         : Container(

@@ -109,7 +109,6 @@
     <string name="archive">Archív</string>
     <string name="assignments">Úlohy</string>
     <string name="attachFile">Priložiť súbor</string>
-    <string name="attachmentHub">Centrum súborov</string>
     <string name="attachments">Prílohy</string>
     <string name="autoClean">Automatické čistenie</string>
     <string name="autoCleanDesc">Automatické odstraňovanie starých oznámení, registrácií a newsletterov</string>
@@ -196,7 +195,6 @@
     <string name="from">Od</string>
     <string name="fullScreen">Celá obrazovka</string>
     <string name="general">Všeobecné</string>
-    <string name="getStarted">Začať</string>
     <string name="gptSettings">AI asistent</string>
     <string name="gptWorksOnDevice">Funguje v zariadení, bez internetu</string>
     <string name="highContrast">Vysoký kontrast</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Posilnené upozornenia od dôležitých ľudí</string>
     <string name="numberedList">Číslovanie</string>
     <string name="offline">Offline</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync a EWS), Gmail, Yandex, Mail.ru, Outlook a ľubovoľný účet IMAP.\n\nKalendár, kontakty, úlohy a poznámky hneď vedľa pošty.</string>
-    <string name="onboardingDesc2">Môj deň, Sledované a Neskôr – čo čaká na odpoveď a k čomu sa vrátiť.\n\nVIP, pravidlá a automatická odpoveď na pár klepnutí.</string>
-    <string name="onboardingDesc3">PIN a odtlačok prsta, upozornenia na phishing, blokovanie sledovačov v správach, zásady Exchange.\n\nPošta ide z vášho servera priamo do zariadenia.</string>
-    <string name="onboardingTitle1">Všetka pošta\nna jednom mieste</string>
-    <string name="onboardingTitle2">Nič vám neujde</string>
-    <string name="onboardingTitle3">Zabezpečenie</string>
     <string name="outbox">Na odoslanie</string>
     <string name="overdue">Po termíne</string>
     <string name="participants">Účastníci</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Ukážka tohto formátu nie je podporovaná</string>
     <string name="openExternallyApp">Otvoriť v inej aplikácii</string>
     <string name="fileAlreadyDownloaded">Súbor je už stiahnutý</string>
-    <string name="fileHub">Centrum súborov</string>
+    <string name="fileHub">Súbory zo správ</string>
     <string name="docsCategory">Dokumenty</string>
     <string name="sheetsCategory">Tabuľky</string>
     <string name="imagesCategory">Obrázky</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Všetky</string>
     <string name="mailReminders">Správy</string>
     <string name="thisWeek">Tento týždeň</string>
-    <string name="later">Neskôr</string>
+    <string name="later">Odložiť</string>
     <string name="withDate">S termínom</string>
     <string name="myDayEmpty">Na dnes je všetko hotové. Nižšie pridajte úlohu – napríklad „Zavolať Jánovi o 15:00“</string>
     <string name="plannedEmpty">Žiadne úlohy s termínom alebo pripomienkou</string>
@@ -2221,7 +2213,7 @@
     <string name="myDayTasks">Úlohy</string>
     <string name="myDayReminders">Bez odpovede</string>
     <string name="myDayNow">práve prebieha</string>
-    <string name="myDaySettingDesc">Vrecková asistentka na jednej obrazovke (ponuka Viac):\n• teraz — aktuálne a ďalšie stretnutie, „K stretnutiu“ so súvisiacou poštou;\n• deň na prvý pohľad — stretnutia a ich čas, najbližšie voľné okno, úlohy „N z M“, dnešná pošta;\n• plán na ráno, popoludnie a večer, prekrývajúce sa stretnutia, nesplnené úlohy;\n• pošta v riešení — Sledované, Neskôr, pozvánky, naplánované odoslania; pošta od VIP;\n• večer — ako začína zajtrajšok.\n\nVšetko sa počíta na tomto zariadení, bez požiadaviek na server. K dispozícii je aj zobrazenie Tabuľa a miniaplikácia na ploche.</string>
+    <string name="myDaySettingDesc">Vrecková asistentka na jednej obrazovke (ponuka Viac):\n• teraz — aktuálne a ďalšie stretnutie, „K stretnutiu“ so súvisiacou poštou;\n• deň na prvý pohľad — stretnutia a ich čas, najbližšie voľné okno, úlohy „N z M“, dnešná pošta;\n• plán na ráno, popoludnie a večer, prekrývajúce sa stretnutia, nesplnené úlohy;\n• pošta v riešení — Sledované, Odložené, pozvánky, naplánované odoslania; pošta od VIP;\n• večer — ako začína zajtrajšok.\n\nVšetko sa počíta na tomto zariadení, bez požiadaviek na server. K dispozícii je aj zobrazenie Tabuľa a miniaplikácia na ploche.</string>
     <string name="myDayInvites">Pozvánky bez odpovede</string>
     <string name="myDayOverdue">Nesplnené</string>
     <string name="myDayAllDay">Celý deň</string>
@@ -2232,7 +2224,7 @@
     <string name="ntfChQuiet">Pošta (bez zvuku)</string>
     <string name="ruleAllAccounts">Všetky účty</string>
     <string name="vipRulesTitle">VIP a pravidlá</string>
-    <string name="vipRulesDesc">VIP odosielatelia, slová v predmete a pravidlá: potichu, do priečinka, Neskôr, sledovať</string>
+    <string name="vipRulesDesc">VIP odosielatelia, slová v predmete a pravidlá: potichu, do priečinka, odložiť, sledovať</string>
     <string name="rulesSection">Pravidlá v zariadení</string>
     <string name="rulesHint">Spustia sa na novej pošte v priečinku Doručená pošta, keď ju zariadenie prijme, pred upozornením.</string>
     <string name="noDeviceRules">Zatiaľ žiadne pravidlá</string>
@@ -2268,7 +2260,6 @@
     <string name="ruleControl">Sledovať — „musím odpovedať“</string>
     <string name="ruleControlDesc">Správa sa zobrazí v časti Sledované a v časti Môj deň</string>
     <string name="ruleControlShort">sledovať</string>
-    <string name="ruleLater">Odložiť (Neskôr)</string>
     <string name="ruleLaterNone">Neodkladať</string>
     <string name="ruleLaterEvening">Do večera (18:00)</string>
     <string name="ruleLaterTomorrow">Do zajtra (9:00)</string>
@@ -2407,9 +2398,9 @@
     <string name="laterNextWeek">Budúci týždeň</string>
     <string name="laterNoDate">Bez dátumu</string>
     <string name="laterPick">Vybrať dátum a čas</string>
-    <string name="laterClear">Odstrániť z „Neskôr“</string>
+    <string name="laterClear">Odstrániť z odložených</string>
     <string name="laterReturned">Vrátené</string>
-    <string name="laterFilter">Neskôr</string>
+    <string name="laterFilter">Odložené</string>
     <string name="laterAll">Všetky odložené ({n})</string>
     <string name="laterNotifTitle">Pozrite sa teraz: {from}</string>
     <plurals name="digestLaterN">
@@ -2542,7 +2533,7 @@
     <string name="expSectionMail">Práca s poštou</string>
     <string name="expSectionDay">Deň a kalendár</string>
     <string name="expRulesTitle">Pravidlá v zariadení</string>
-    <string name="expRulesDesc">Bez zvuku, do priečinka, Neskôr, sledovanie, farba riadka</string>
+    <string name="expRulesDesc">Bez zvuku, do priečinka, odložiť, sledovanie, farba riadka</string>
     <string name="expRulesHint">Pravidlá sa spustia, keď zariadenie prijme novú správu do priečinka Doručená pošta — pred upozornením. Nastavte ich v časti VIP a pravidlá. Tento prepínač zastaví všetky pravidlá naraz; samotné pravidlá zostanú zachované.</string>
     <string name="expBoardTitle">Tabuľa v časti Môj deň</string>
     <string name="expBoardDesc">Nadchádzajúce · Rozpracované · Hotovo</string>
@@ -2584,7 +2575,7 @@
     <string name="meetingPrepHelp">Správy z posledných 30 dní k téme stretnutia s jeho účastníkmi — od nich alebo od vás im — a súbory v prílohách. Vyberajú sa podľa slov z názvu stretnutia a adries účastníkov, iba z tejto schránky a v tomto zariadení, bez požiadaviek na server.\n\nJedno vlákno je jeden riadok (jeho posledná správa). Kôš, spam a pozvánky sa vynechávajú.</string>
     <string name="expMeetingPrepDesc">V karte stretnutia — pošta k téme s účastníkmi a prílohy</string>
     <string name="continueTitle">Pokračovať tam, kde ste skončili</string>
-    <string name="continueHelp">Nedokončené koncepty z posledných dvoch dní a správy, ktoré ste včera alebo dnes otvorili, ale neodpovedali ste na ne ani ich nepresunuli. Správy v časti Sledované alebo Neskôr sa tu neopakujú — sú vyššie.\n\nIba zariadenie si pamätá, ktoré správy ste otvorili: odkaz na správu a čas, bez textu, 3 dni.</string>
+    <string name="continueHelp">Nedokončené koncepty z posledných dvoch dní a správy, ktoré ste včera alebo dnes otvorili, ale neodpovedali ste na ne ani ich nepresunuli. Správy v časti Sledované alebo Odložené sa tu neopakujú — sú vyššie.\n\nIba zariadenie si pamätá, ktoré správy ste otvorili: odkaz na správu a čas, bez textu, 3 dni.</string>
     <string name="continueDraft">Koncept</string>
     <string name="continueOpenedAt">otvorené {when}</string>
     <string name="dayStatMeetings">Stretnutia</string>
@@ -2636,14 +2627,14 @@
     <string name="triageSkip">Preskočiť</string>
     <string name="triageSumArchive">Archivované</string>
     <string name="triageSumDelete">Odstránené</string>
-    <string name="triageSumLater">Neskôr</string>
+    <string name="triageSumLater">Odložené</string>
     <string name="triageSumControl">Sledované</string>
     <string name="triageSumRead">Prečítané</string>
     <string name="triageSumSkip">Preskočené</string>
     <string name="triageNothing">Žiadne neprečítané správy</string>
     <string name="triageDone">Neprečítané správy sú roztriedené</string>
     <string name="myDayDeferred">Odložené</string>
-    <string name="myDayDeferredHelp">Neskôr: správy sa vrátia do priečinka Doručená pošta v stanovenom čase. Naplánované odoslanie: správa odíde sama; krížik zruší odoslanie. Zobrazuje sa päť najbližších.</string>
+    <string name="myDayDeferredHelp">Odložené: správy sa vrátia do priečinka Doručená pošta v stanovenom čase. Naplánované odoslanie: správa odíde sama; krížik zruší odoslanie. Zobrazuje sa päť najbližších.</string>
     <string name="myDayDeferredReturns">vráti sa {when}</string>
     <string name="myDayDeferredSends">odošle sa {when}</string>
     <string name="myDayDeferredCancel">Zrušiť odoslanie</string>
@@ -2947,7 +2938,6 @@
     <string name="meetingDeclinedSent">Stretnutie bolo odmietnuté, organizátor dostane upozornenie</string>
     <string name="meetingDeclinedLocal">Stretnutie bolo odmietnuté a odstránené z kalendára</string>
     <string name="barMenu">Ponuka</string>
-    <string name="drawerThemeSwitch">Prepnutie motívu</string>
     <string name="drawerPin">Pripnúť panel</string>
     <string name="drawerUnpin">Odpnúť panel</string>
     <string name="menuSideTitle">Ponuka schránok a priečinkov</string>
@@ -3680,8 +3670,6 @@
     <string name="tmplReviewB">Prosím, pozrite si to a dajte mi spätnú väzbu do konca týždňa.</string>
     <string name="tmplReceivedT">Doručené, odpoviem neskôr</string>
     <string name="tmplReceivedB">Správa je doručená, odpoviem neskôr.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook a ľubovoľný IMAP.\n\nKalendár, kontakty, úlohy a poznámky hneď vedľa pošty.</string>
-    <string name="onboardingDesc3NoEx">PIN a odtlačok prsta, upozornenia na phishing, blokovanie sledovacích prvkov v e-mailoch.\n\nPošta ide z vášho servera priamo do zariadenia.</string>
     <string name="exchangeHiddenTitle">Skryté schránky Exchange: {n}</string>
     <string name="exchangeHiddenDesc">Exchange sa v tejto verzii nepodporuje. Schránky a ich dáta zostávajú v tomto zariadení a vrátia sa vo verzii s podporou Exchange. Poštu môžete pridať cez IMAP.</string>
     <string name="policyHiddenTitle">Skryté vašou organizáciou: {n}</string>
@@ -3951,7 +3939,7 @@
     <string name="noticeSafetyCaution">Pozor</string>
     <string name="noticeSafetyExternal">Externý odosielateľ</string>
     <string name="noticeReadReceipt">Potvrdenie o prečítaní</string>
-    <string name="noticeLaterUntil">Neskôr: {when}</string>
+    <string name="noticeLaterUntil">Odložené: {when}</string>
     <string name="noticeDsnFailed">Nedoručené</string>
     <string name="noticeDsnDelayed">Oneskorené</string>
     <string name="noticeDsnDelivered">Doručené</string>
@@ -4339,7 +4327,6 @@
     <string name="composeWindowFailed">Okno e-mailu sa nespustilo</string>
     <string name="oauthGoogleUserCap">Google teraz neprijíma nových používateľov: kým aplikácia neprejde overením Googlu, môže sa cez Google prihlásiť najviac 100 ľudí. Gmail môžete pripojiť heslom aplikácie.</string>
     <string name="oauthGoogleUserCapAction">Použiť heslo aplikácie</string>
-    <string name="gmailAppPwNote">Potrebujete heslo aplikácie Google: zapnite v účte Google dvojstupňové overenie a vytvorte heslo na stránke „Heslá aplikácií“. Takto sa pripojí len pošta; Kalendár a Kontakty Google vyžadujú prihlásenie cez Google.</string>
     <string name="assignReminded">Pripomenuté o {time}</string>
     <string name="loginPersonalMail">Osobný e-mail</string>
     <string name="loginWorkMail">Pracovný e-mail</string>
@@ -4429,7 +4416,6 @@
     <string name="faq_drafts_11_q">Ako vytvoriť vlastný pozdrav?</string>
     <string name="faq_drafts_11_a">Nastavenia → schránka → Odosielanie → Podpisy → „Pridať vlastný pozdrav“. Napíšte text a tlačidlami vložte polia: {to_address} — meno ako v štandardnom pozdrave; {to_first_name} a {to_last_name}; {part_of_day} — „Dobré ráno“, „Dobrý deň“ alebo „Dobrý večer“ podľa času odoslania; vaše meno, pozícia a telefón. Pole bez hodnoty zmizne aj s nadbytočnou čiarkou. Nový pozdrav sa hneď stane pozdravom schránky a v e-maile nájdete všetky svoje pozdravy pod tlačidlom „Pozdrav“ nad textom. Rovnaké polia sú v editore podpisu.</string>
     <string name="gmailAppPwTitle">Gmail — heslo aplikácie</string>
-    <string name="gmailAppPwHint">Gmail sa pripája pomocou hesla aplikácie — samostatného hesla pre poštové programy, ktoré môžete kedykoľvek zrušiť; hlavné heslo Google nezadávate. Zapnite v účte Google dvojstupňové overenie, na stránke „Heslá aplikácií“ vytvorte heslo (napr. s názvom Ogneliss) a zadajte ho sem.</string>
     <string name="gmailConnectGoogleServices">Kalendár a kontakty Google</string>
     <string name="gmailConnectGoogleServicesHint">Otvorí sa stránka Google: prihláste sa rovnakým účtom a povoľte prístup ku kalendáru a kontaktom. Pošta funguje aj bez toho.</string>
     <string name="googleServicesConnected">Kalendár a kontakty Google pripojené</string>
@@ -4502,7 +4488,7 @@
     <string name="threadUnderStandaloneDesc">Aj z hľadania, odkazu či widgetu – keď správa nie je otvorená z obrazovky konverzácie</string>
     <string name="threadUnderNever">Nikdy</string>
     <string name="feedFolderNames">Názvy priečinkov v zozname</string>
-    <string name="feedFolderNamesShow">Zobrazovať</string>
+    <string name="feedFolderNamesShow">Zobrazovať okrem „Doručená pošta“</string>
     <string name="feedFolderNamesHide">Nezobrazovať</string>
     <string name="showAllN">Zobraziť všetkých ({n})</string>
     <string name="boardNextAt">Najbližšie o {time}</string>
@@ -4706,4 +4692,11 @@
     <string name="authWrongPassword">Nesprávne meno alebo heslo</string>
     <string name="pinFingerprintBad">Toto nevyzerá ako odtlačok SHA-256</string>
     <string name="domainInvalid">Zadajte doménu, napr. example.com</string>
+    <string name="fileHubShort">Súbory</string>
+    <string name="welcomeOneLine">Všetka pošta na jednom mieste — s kalendárom, kontaktmi a úlohami.</string>
+    <string name="gmailAppPwIntro">Google púšťa poštové aplikácie na samostatné heslo, hlavné zadávať netreba. Zaberie to asi 5 minút.</string>
+    <string name="gmailStep1">Zapnite v účte Google dvojstupňové overenie, ak ešte nie je zapnuté.</string>
+    <string name="gmailStep1Open">Otvoriť nastavenia Google</string>
+    <string name="gmailStep2">Vytvorte heslo aplikácie. Názov môže byť ľubovoľný, napríklad Ogneliss.</string>
+    <string name="gmailStep3">Skopírujte heslo zo 16 písmen a vložte ho do poľa nižšie.</string>
 </resources>

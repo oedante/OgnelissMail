@@ -60,6 +60,7 @@ import '../../../core/security/secure_storage_service.dart' show secureStoragePr
 import '../widgets/certificate_trust_dialog.dart';
 import '../../settings/widgets/account_label_dialog.dart';
 import '../../../services/security/managed_config.dart';
+import '../../../widgets/ui/numbered_steps.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   final bool isAddMode;
@@ -191,6 +192,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   static String _appPwUrlFor(String provider) => provider == 'yandex'
       ? 'https://id.yandex.ru/security/app-passwords'
       : 'https://myaccount.google.com/apppasswords';
+
+  /// «Безопасность» аккаунта Google — там включают двухэтапную проверку.
+  static const _googleSecurityUrl = 'https://myaccount.google.com/security';
 
   /// Серверы Яндекс Почты для входа паролем приложения.
   static const _yandexImap = ImapPreset(
@@ -1311,16 +1315,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           Text(l10n.tr(gmail ? 'gmailAppPwTitle' : kind == MailKind.mailru ? 'mailruAppPwTitle' : 'icloudAppPwTitle'),
               style: theme.textTheme.titleSmall),
           const SizedBox(height: Space.xs),
-          Text(l10n.tr(gmail ? 'gmailAppPwHint' : kind == MailKind.mailru ? 'mailruAppPwHint' : 'icloudAppPwHint'),
+          Text(l10n.tr(gmail ? 'gmailAppPwIntro' : kind == MailKind.mailru ? 'mailruAppPwHint' : 'icloudAppPwHint'),
               style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              icon: const Icon(AppIcons.open_in_new, size: 18),
-              label: Text(l10n.tr(kind == MailKind.mailru && !gmail ? 'mailruAppPwCreate' : 'icloudAppPwCreate')),
-              onPressed: () => _open(appPwUrl!),
+          // Gmail (27.12.2026, решение владельца): три шага вместо абзаца —
+          // это самое трудное место входа.
+          if (gmail) ...[
+            const SizedBox(height: Space.s),
+            NumberedSteps(steps: [
+              NumberedStep(l10n.tr('gmailStep1'),
+                  actionLabel: l10n.tr('gmailStep1Open'), onAction: () => _open(_googleSecurityUrl)),
+              NumberedStep(l10n.tr('gmailStep2'),
+                  actionLabel: l10n.tr('icloudAppPwCreate'), onAction: () => _open(appPwUrl!)),
+              NumberedStep(l10n.tr('gmailStep3')),
+            ]),
+            const SizedBox(height: Space.s),
+          ] else
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                icon: const Icon(AppIcons.open_in_new, size: 18),
+                label: Text(l10n.tr(kind == MailKind.mailru ? 'mailruAppPwCreate' : 'icloudAppPwCreate')),
+                onPressed: () => _open(appPwUrl!),
+              ),
             ),
-          ),
           // Gmail: календарь и контакты Google — сразу (вход Google после
           // почты) или позже в настройках ящика.
           if (gmail && !reauth && _googleOAuthAvailable)
@@ -1433,7 +1450,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         // Служба пускает почтовые программы только по паролю приложения.
         if (appPwHint) ...[
           const SizedBox(height: Space.s),
-          _buildNote(theme, l10n.tr(_appPwFor == 'google' ? 'gmailAppPwNote' : 'loginAppPasswordNote')),
+          _buildNote(theme, l10n.tr('loginAppPasswordNote')),
           if (appPwUrl != null)
             Align(
               alignment: AlignmentDirectional.centerStart,

@@ -109,7 +109,6 @@
     <string name="archive">Archief</string>
     <string name="assignments">Opdrachten</string>
     <string name="attachFile">Bestand bijvoegen</string>
-    <string name="attachmentHub">Bestandenhub</string>
     <string name="attachments">Bijlagen</string>
     <string name="autoClean">Automatisch opruimen</string>
     <string name="autoCleanDesc">Oude meldingen, registraties en nieuwsbrieven automatisch verwijderen</string>
@@ -196,7 +195,6 @@
     <string name="from">Van</string>
     <string name="fullScreen">Volledig scherm</string>
     <string name="general">Algemeen</string>
-    <string name="getStarted">Aan de slag</string>
     <string name="gptSettings">AI-assistent</string>
     <string name="gptWorksOnDevice">Werkt op het apparaat, zonder internet</string>
     <string name="highContrast">Hoog contrast</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Verhoogde meldingen van belangrijke mensen</string>
     <string name="numberedList">Genummerde lijst</string>
     <string name="offline">Offline</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync en EWS), Gmail, Yandex, Mail.ru, Outlook en elke IMAP-mailbox.\n\nAgenda, contacten, taken en notities direct naast je e-mail.</string>
-    <string name="onboardingDesc2">Mijn dag, In de gaten en Later: wat op antwoord wacht en waar je op terugkomt.\n\nVIP’s, regels en automatisch antwoord met een paar tikken.</string>
-    <string name="onboardingDesc3">PIN en vingerafdruk, phishingwaarschuwingen, blokkering van trackers in e-mails, Exchange-beleid.\n\nPost gaat rechtstreeks van je server naar je apparaat.</string>
-    <string name="onboardingTitle1">Al je e-mail\nop één plek</string>
-    <string name="onboardingTitle2">Niets glipt erdoorheen</string>
-    <string name="onboardingTitle3">Beveiliging</string>
     <string name="outbox">Postvak UIT</string>
     <string name="overdue">Verlopen</string>
     <string name="participants">Deelnemers</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Voorbeeld wordt niet ondersteund voor deze indeling</string>
     <string name="openExternallyApp">Openen in een andere app</string>
     <string name="fileAlreadyDownloaded">Het bestand is al gedownload</string>
-    <string name="fileHub">Bestandenhub</string>
+    <string name="fileHub">Bestanden uit berichten</string>
     <string name="docsCategory">Documenten</string>
     <string name="sheetsCategory">Spreadsheets</string>
     <string name="imagesCategory">Afbeeldingen</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Alles</string>
     <string name="mailReminders">E-mails</string>
     <string name="thisWeek">Deze week</string>
-    <string name="later">Later</string>
+    <string name="later">Uitstellen</string>
     <string name="withDate">Met datum</string>
     <string name="myDayEmpty">Alles klaar voor vandaag. Voeg hieronder een taak toe — bijvoorbeeld “John bellen om 15:00”</string>
     <string name="plannedEmpty">Geen taken met een datum of herinnering</string>
@@ -2201,7 +2193,7 @@
     <string name="myDayTasks">Taken</string>
     <string name="myDayReminders">Nog geen antwoord</string>
     <string name="myDayNow">nu</string>
-    <string name="myDaySettingDesc">Een zakassistent op één scherm (menu Meer):\n• nu — de huidige en de volgende vergadering, “Voor de vergadering” met bijbehorende e-mail;\n• de dag in één oogopslag — vergaderingen en hun tijd, het eerstvolgende vrije moment, taken “N van M”, e-mail van vandaag;\n• schema per ochtend, middag en avond, overlappende vergaderingen, verlopen taken;\n• e-mail in behandeling — In de gaten, Later, uitnodigingen, geplande verzendingen; e-mail van VIP’s;\n• ’s avonds — hoe morgen begint.\n\nAlles wordt op dit apparaat berekend, zonder serververzoeken. Er zijn ook een bordweergave en een widget voor het beginscherm.</string>
+    <string name="myDaySettingDesc">Een zakassistent op één scherm (menu Meer):\n• nu — de huidige en de volgende vergadering, “Voor de vergadering” met bijbehorende e-mail;\n• de dag in één oogopslag — vergaderingen en hun tijd, het eerstvolgende vrije moment, taken “N van M”, e-mail van vandaag;\n• schema per ochtend, middag en avond, overlappende vergaderingen, verlopen taken;\n• e-mail in behandeling — In de gaten, Uitgesteld, uitnodigingen, geplande verzendingen; e-mail van VIP’s;\n• ’s avonds — hoe morgen begint.\n\nAlles wordt op dit apparaat berekend, zonder serververzoeken. Er zijn ook een bordweergave en een widget voor het beginscherm.</string>
     <string name="myDayInvites">Uitnodigingen zonder antwoord</string>
     <string name="myDayOverdue">Niet afgerond</string>
     <string name="myDayAllDay">Hele dag</string>
@@ -2212,7 +2204,7 @@
     <string name="ntfChQuiet">E-mail (stil)</string>
     <string name="ruleAllAccounts">Alle accounts</string>
     <string name="vipRulesTitle">VIP’s en regels</string>
-    <string name="vipRulesDesc">VIP-afzenders, onderwerpwoorden en regels: stil, naar een map, Later, in de gaten houden</string>
+    <string name="vipRulesDesc">VIP-afzenders, onderwerpwoorden en regels: stil, naar een map, uitstellen, in de gaten houden</string>
     <string name="rulesSection">Regels op dit apparaat</string>
     <string name="rulesHint">Worden uitgevoerd op nieuwe e-mail in Postvak IN zodra dit apparaat die ontvangt, vóór de melding.</string>
     <string name="noDeviceRules">Nog geen regels</string>
@@ -2248,7 +2240,6 @@
     <string name="ruleControl">In de gaten houden — “ik moet antwoorden”</string>
     <string name="ruleControlDesc">De e-mail verschijnt in In de gaten en in Mijn dag</string>
     <string name="ruleControlShort">in de gaten houden</string>
-    <string name="ruleLater">Uitstellen (Later)</string>
     <string name="ruleLaterNone">Niet uitstellen</string>
     <string name="ruleLaterEvening">Tot vanavond (18:00)</string>
     <string name="ruleLaterTomorrow">Tot morgen (9:00)</string>
@@ -2384,9 +2375,9 @@
     <string name="laterNextWeek">Volgende week</string>
     <string name="laterNoDate">Geen datum</string>
     <string name="laterPick">Datum en tijd kiezen</string>
-    <string name="laterClear">Verwijderen uit Later</string>
+    <string name="laterClear">Verwijderen uit Uitgesteld</string>
     <string name="laterReturned">Weer terug</string>
-    <string name="laterFilter">Later</string>
+    <string name="laterFilter">Uitgesteld</string>
     <string name="laterAll">Alle uitgestelde ({n})</string>
     <string name="laterNotifTitle">Kijk nu: {from}</string>
     <plurals name="digestLaterN">
@@ -2518,7 +2509,7 @@
     <string name="expSectionMail">Werken met e-mail</string>
     <string name="expSectionDay">Dag en agenda</string>
     <string name="expRulesTitle">Regels op dit apparaat</string>
-    <string name="expRulesDesc">Stil, naar een map, Later, in de gaten houden, rijkleur</string>
+    <string name="expRulesDesc">Stil, naar een map, uitstellen, in de gaten houden, rijkleur</string>
     <string name="expRulesHint">Regels worden uitgevoerd wanneer het apparaat een nieuw bericht in Postvak IN ontvangt — vóór de melding. Stel ze in bij VIP’s en regels. Deze schakelaar zet alle regels tegelijk stil; de regels zelf blijven bewaard.</string>
     <string name="expBoardTitle">Bord in Mijn dag</string>
     <string name="expBoardDesc">Gepland · In behandeling · Klaar</string>
@@ -2560,7 +2551,7 @@
     <string name="meetingPrepHelp">Berichten van de laatste 30 dagen over het onderwerp van de vergadering met de deelnemers — van hen of van jou aan hen — en de bijbehorende bijlagen. Geselecteerd op woorden uit de vergadertitel en de adressen van de deelnemers, alleen uit deze mailbox en op dit apparaat, zonder serververzoeken.\n\nEén gesprek is één regel (het laatste bericht). Prullenbak, spam en uitnodigingen worden overgeslagen.</string>
     <string name="expMeetingPrepDesc">In de vergaderkaart: e-mail over het onderwerp met deelnemers en bijlagen</string>
     <string name="continueTitle">Ga verder waar je gebleven was</string>
-    <string name="continueHelp">Onafgemaakte concepten van de afgelopen twee dagen en berichten die je gisteren of vandaag hebt geopend maar niet hebt beantwoord of gearchiveerd. Berichten bij In de gaten of Later komen hier niet terug — die staan hierboven.\n\nAlleen het apparaat onthoudt welke berichten je hebt geopend: de verwijzing naar het bericht en de tijd, zonder tekst, gedurende 3 dagen.</string>
+    <string name="continueHelp">Onafgemaakte concepten van de afgelopen twee dagen en berichten die je gisteren of vandaag hebt geopend maar niet hebt beantwoord of gearchiveerd. Berichten bij In de gaten of Uitgesteld komen hier niet terug — die staan hierboven.\n\nAlleen het apparaat onthoudt welke berichten je hebt geopend: de verwijzing naar het bericht en de tijd, zonder tekst, gedurende 3 dagen.</string>
     <string name="continueDraft">Concept</string>
     <string name="continueOpenedAt">geopend {when}</string>
     <string name="dayStatMeetings">Vergaderingen</string>
@@ -2612,14 +2603,14 @@
     <string name="triageSkip">Overslaan</string>
     <string name="triageSumArchive">Gearchiveerd</string>
     <string name="triageSumDelete">Verwijderd</string>
-    <string name="triageSumLater">Later</string>
+    <string name="triageSumLater">Uitgesteld</string>
     <string name="triageSumControl">In de gaten</string>
     <string name="triageSumRead">Gelezen</string>
     <string name="triageSumSkip">Overgeslagen</string>
     <string name="triageNothing">Geen ongelezen e-mail</string>
     <string name="triageDone">Ongelezen e-mail gesorteerd</string>
     <string name="myDayDeferred">Uitgesteld</string>
-    <string name="myDayDeferredHelp">Later: berichten komen op de ingestelde tijd terug in Postvak IN. Verzenden plannen: het bericht wordt vanzelf verzonden; met het kruisje annuleer je het verzenden. De vijf eerstvolgende worden getoond.</string>
+    <string name="myDayDeferredHelp">Uitgesteld: berichten komen op de ingestelde tijd terug in Postvak IN. Verzenden plannen: het bericht wordt vanzelf verzonden; met het kruisje annuleer je het verzenden. De vijf eerstvolgende worden getoond.</string>
     <string name="myDayDeferredReturns">komt terug {when}</string>
     <string name="myDayDeferredSends">wordt verzonden {when}</string>
     <string name="myDayDeferredCancel">Verzenden annuleren</string>
@@ -2923,7 +2914,6 @@
     <string name="meetingDeclinedSent">Vergadering afgewezen, de organisator krijgt bericht</string>
     <string name="meetingDeclinedLocal">Vergadering afgewezen en uit de agenda verwijderd</string>
     <string name="barMenu">Menu</string>
-    <string name="drawerThemeSwitch">Thema wisselen</string>
     <string name="drawerPin">Paneel vastzetten</string>
     <string name="drawerUnpin">Paneel losmaken</string>
     <string name="menuSideTitle">Menu met mailboxen en mappen</string>
@@ -3649,8 +3639,6 @@
     <string name="tmplReviewB">Wil je ernaar kijken en je feedback voor het einde van de week delen?</string>
     <string name="tmplReceivedT">Ontvangen, ik antwoord later</string>
     <string name="tmplReceivedB">Ik heb je bericht ontvangen en antwoord later.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook en elke IMAP.\n\nAgenda, contacten, taken en notities naast je e-mail.</string>
-    <string name="onboardingDesc3NoEx">PIN en vingerafdruk, phishingwaarschuwingen, blokkering van trackers in e-mails.\n\nE-mail gaat rechtstreeks van je server naar je apparaat.</string>
     <string name="exchangeHiddenTitle">Exchange-mailboxen verborgen: {n}</string>
     <string name="exchangeHiddenDesc">Exchange wordt in deze versie niet ondersteund. De mailboxen en hun gegevens blijven op dit apparaat en komen terug in een versie met Exchange. Je kunt de e-mail toevoegen via IMAP.</string>
     <string name="policyHiddenTitle">Verborgen door je organisatie: {n}</string>
@@ -3918,7 +3906,7 @@
     <string name="noticeSafetyCaution">Let op</string>
     <string name="noticeSafetyExternal">Externe afzender</string>
     <string name="noticeReadReceipt">Leesbevestiging</string>
-    <string name="noticeLaterUntil">Later: {when}</string>
+    <string name="noticeLaterUntil">Uitgesteld: {when}</string>
     <string name="noticeDsnFailed">Niet afgeleverd</string>
     <string name="noticeDsnDelayed">Vertraagd</string>
     <string name="noticeDsnDelivered">Afgeleverd</string>
@@ -4306,7 +4294,6 @@
     <string name="composeWindowFailed">Het e-mailvenster is niet gestart</string>
     <string name="oauthGoogleUserCap">Google laat op dit moment geen nieuwe gebruikers toe: tot de app door Googles controle is, kunnen maximaal 100 mensen inloggen met Google. Je kunt Gmail koppelen met een app-wachtwoord.</string>
     <string name="oauthGoogleUserCapAction">App-wachtwoord gebruiken</string>
-    <string name="gmailAppPwNote">Je hebt een Google-app-wachtwoord nodig: zet verificatie in twee stappen aan in je Google-account en maak een wachtwoord aan op de pagina ‘App-wachtwoorden’. Zo wordt alleen de mail gekoppeld; Google Agenda en Contacten vereisen inloggen met Google.</string>
     <string name="assignReminded">Herinnerd om {time}</string>
     <string name="loginPersonalMail">Persoonlijke e-mail</string>
     <string name="loginWorkMail">Zakelijke e-mail</string>
@@ -4396,7 +4383,6 @@
     <string name="faq_drafts_11_q">Hoe maak ik een eigen begroeting?</string>
     <string name="faq_drafts_11_a">Instellingen → postvak → Verzenden → Handtekeningen → ‘Eigen begroeting toevoegen’. Typ de tekst en voeg velden in met de knoppen: {to_address} — de naam zoals in de standaardbegroeting; {to_first_name} en {to_last_name}; {part_of_day} — ‘Goedemorgen’, ‘Goedemiddag’ of ‘Goedenavond’ naar het tijdstip van verzenden; uw naam, functie en telefoon. Een veld zonder waarde verdwijnt samen met de overbodige komma. Een nieuwe begroeting wordt meteen die van het postvak; in een bericht staan al uw begroetingen onder de knop ‘Begroeting’ boven de tekst. Dezelfde velden staan in de handtekeningeditor.</string>
     <string name="gmailAppPwTitle">Gmail — app-wachtwoord</string>
-    <string name="gmailAppPwHint">Gmail wordt verbonden met een app-wachtwoord: een apart wachtwoord voor mail-apps dat je altijd kunt intrekken; je voert je Google-wachtwoord niet in. Zet verificatie in twee stappen aan in je Google-account, maak een wachtwoord op de pagina \'App-wachtwoorden\' (bijvoorbeeld met de naam Ogneliss) en vul het hier in.</string>
     <string name="gmailConnectGoogleServices">Google Agenda en Contacten</string>
     <string name="gmailConnectGoogleServicesHint">Er opent een Google-pagina: log in met hetzelfde account en geef toegang tot agenda en contacten. Mail werkt ook zonder.</string>
     <string name="googleServicesConnected">Google Agenda en Contacten gekoppeld</string>
@@ -4469,7 +4455,7 @@
     <string name="threadUnderStandaloneDesc">Ook vanuit zoeken, links en widgets – als de e-mail niet vanuit het gesprek wordt geopend</string>
     <string name="threadUnderNever">Nooit</string>
     <string name="feedFolderNames">Mapnamen in de lijst</string>
-    <string name="feedFolderNamesShow">Tonen</string>
+    <string name="feedFolderNamesShow">Tonen, behalve Postvak IN</string>
     <string name="feedFolderNamesHide">Verbergen</string>
     <string name="showAllN">Alles tonen ({n})</string>
     <string name="boardNextAt">Volgende om {time}</string>
@@ -4673,4 +4659,11 @@
     <string name="authWrongPassword">Onjuiste gebruikersnaam of wachtwoord</string>
     <string name="pinFingerprintBad">Dit lijkt geen SHA-256-vingerafdruk</string>
     <string name="domainInvalid">Voer een domein in, bijvoorbeeld example.com</string>
+    <string name="fileHubShort">Bestanden</string>
+    <string name="welcomeOneLine">Al je e-mail op één plek — met je agenda, contacten en taken.</string>
+    <string name="gmailAppPwIntro">Google laat mail-apps toe met een apart wachtwoord; je hoofdwachtwoord voer je niet in. Dit duurt ongeveer 5 minuten.</string>
+    <string name="gmailStep1">Zet verificatie in 2 stappen aan in je Google-account, als dat nog niet zo is.</string>
+    <string name="gmailStep1Open">Google-instellingen openen</string>
+    <string name="gmailStep2">Maak een app-wachtwoord. De naam mag je zelf kiezen, bijvoorbeeld Ogneliss.</string>
+    <string name="gmailStep3">Kopieer het wachtwoord van 16 letters en plak het in het veld hieronder.</string>
 </resources>

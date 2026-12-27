@@ -109,7 +109,6 @@
     <string name="archive">Lưu trữ</string>
     <string name="assignments">Việc giao</string>
     <string name="attachFile">Đính kèm tệp</string>
-    <string name="attachmentHub">Trung tâm tệp</string>
     <string name="attachments">Tệp đính kèm</string>
     <string name="autoClean">Dọn dẹp tự động</string>
     <string name="autoCleanDesc">Tự động xóa thông báo, thư đăng ký và bản tin cũ</string>
@@ -196,7 +195,6 @@
     <string name="from">Từ</string>
     <string name="fullScreen">Toàn màn hình</string>
     <string name="general">Chung</string>
-    <string name="getStarted">Bắt đầu</string>
     <string name="gptSettings">Trợ lý AI</string>
     <string name="gptWorksOnDevice">Chạy trên thiết bị, không cần internet</string>
     <string name="highContrast">Độ tương phản cao</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Cảnh báo nổi bật từ những người quan trọng</string>
     <string name="numberedList">Danh sách đánh số</string>
     <string name="offline">Không có mạng</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync và EWS), Gmail, Yandex, Mail.ru, Outlook và mọi IMAP.\n\nLịch, danh bạ, tác vụ và ghi chú ngay cạnh thư của bạn.</string>
-    <string name="onboardingDesc2">Ngày của tôi, Đang theo dõi và Để sau — việc đang chờ phản hồi và việc cần quay lại.\n\nVIP, quy tắc và tự động trả lời chỉ với vài lần chạm.</string>
-    <string name="onboardingDesc3">PIN và vân tay, cảnh báo lừa đảo, chặn trình theo dõi trong email, chính sách Exchange.\n\nThư đi thẳng từ máy chủ của bạn đến thiết bị của bạn.</string>
-    <string name="onboardingTitle1">Toàn bộ thư\ntại một nơi</string>
-    <string name="onboardingTitle2">Không bỏ sót gì</string>
-    <string name="onboardingTitle3">Bảo mật</string>
     <string name="outbox">Hộp thư đi</string>
     <string name="overdue">Quá hạn</string>
     <string name="participants">Người tham dự</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Không hỗ trợ xem trước định dạng này</string>
     <string name="openExternallyApp">Mở bằng ứng dụng khác</string>
     <string name="fileAlreadyDownloaded">Tệp đã được tải xuống thiết bị</string>
-    <string name="fileHub">Trung tâm tệp</string>
+    <string name="fileHub">Tệp từ thư</string>
     <string name="docsCategory">Tài liệu</string>
     <string name="sheetsCategory">Bảng tính</string>
     <string name="imagesCategory">Hình ảnh</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Tất cả</string>
     <string name="mailReminders">Thư</string>
     <string name="thisWeek">Tuần này</string>
-    <string name="later">Để sau</string>
+    <string name="later">Hoãn lại</string>
     <string name="withDate">Có ngày</string>
     <string name="myDayEmpty">Hôm nay không còn việc gì. Thêm nhiệm vụ bên dưới — ví dụ: “Gọi cho John lúc 3 giờ chiều”</string>
     <string name="plannedEmpty">Không có nhiệm vụ nào có ngày hoặc lời nhắc</string>
@@ -2187,7 +2179,7 @@
     <string name="myDayTasks">Tác vụ</string>
     <string name="myDayReminders">Chưa có phản hồi</string>
     <string name="myDayNow">đang diễn ra</string>
-    <string name="myDaySettingDesc">Trợ lý bỏ túi trên một màn hình (menu Thêm):\n• hiện tại — cuộc họp đang diễn ra và sắp tới, “Cho cuộc họp” kèm các thư liên quan;\n• cả ngày trong tầm mắt — cuộc họp và giờ họp, khoảng trống gần nhất, tác vụ “N trên M”, thư hôm nay;\n• lịch theo buổi sáng, chiều và tối, các cuộc họp trùng giờ, tác vụ quá hạn;\n• thư đang xử lý — Đang theo dõi, Để sau, lời mời, thư lên lịch gửi; thư từ VIP;\n• buổi tối — ngày mai bắt đầu thế nào.\n\nMọi thứ được tính ngay trên thiết bị này, không cần gửi yêu cầu đến máy chủ. Chế độ bảng và tiện ích trên màn hình chính cũng có sẵn.</string>
+    <string name="myDaySettingDesc">Trợ lý bỏ túi trên một màn hình (menu Thêm):\n• hiện tại — cuộc họp đang diễn ra và sắp tới, “Cho cuộc họp” kèm các thư liên quan;\n• cả ngày trong tầm mắt — cuộc họp và giờ họp, khoảng trống gần nhất, tác vụ “N trên M”, thư hôm nay;\n• lịch theo buổi sáng, chiều và tối, các cuộc họp trùng giờ, tác vụ quá hạn;\n• thư đang xử lý — Đang theo dõi, Đã hoãn, lời mời, thư lên lịch gửi; thư từ VIP;\n• buổi tối — ngày mai bắt đầu thế nào.\n\nMọi thứ được tính ngay trên thiết bị này, không cần gửi yêu cầu đến máy chủ. Chế độ bảng và tiện ích trên màn hình chính cũng có sẵn.</string>
     <string name="myDayInvites">Lời mời chưa trả lời</string>
     <string name="myDayOverdue">Chưa hoàn thành</string>
     <string name="myDayAllDay">Cả ngày</string>
@@ -2198,7 +2190,7 @@
     <string name="ntfChQuiet">Thư (im lặng)</string>
     <string name="ruleAllAccounts">Tất cả tài khoản</string>
     <string name="vipRulesTitle">VIP và quy tắc</string>
-    <string name="vipRulesDesc">Người gửi VIP, từ trong chủ đề và quy tắc: im lặng, vào thư mục, Để sau, theo dõi</string>
+    <string name="vipRulesDesc">Người gửi VIP, từ trong chủ đề và quy tắc: im lặng, vào thư mục, hoãn lại, theo dõi</string>
     <string name="rulesSection">Quy tắc trên thiết bị</string>
     <string name="rulesHint">Chạy với thư mới trong Hộp thư đến khi thiết bị nhận được, trước khi hiện thông báo.</string>
     <string name="noDeviceRules">Chưa có quy tắc nào</string>
@@ -2234,7 +2226,6 @@
     <string name="ruleControl">Theo dõi — “tôi cần trả lời”</string>
     <string name="ruleControlDesc">Thư sẽ xuất hiện trong Đang theo dõi và Ngày của tôi</string>
     <string name="ruleControlShort">theo dõi</string>
-    <string name="ruleLater">Hoãn lại (Để sau)</string>
     <string name="ruleLaterNone">Không hoãn</string>
     <string name="ruleLaterEvening">Đến tối nay (18:00)</string>
     <string name="ruleLaterTomorrow">Đến ngày mai (9:00)</string>
@@ -2367,9 +2358,9 @@
     <string name="laterNextWeek">Tuần sau</string>
     <string name="laterNoDate">Không có ngày</string>
     <string name="laterPick">Chọn ngày và giờ</string>
-    <string name="laterClear">Xóa khỏi “Để sau”</string>
+    <string name="laterClear">Xóa khỏi “Đã hoãn”</string>
     <string name="laterReturned">Đã quay lại</string>
-    <string name="laterFilter">Để sau</string>
+    <string name="laterFilter">Đã hoãn</string>
     <string name="laterAll">Tất cả thư đã hoãn ({n})</string>
     <string name="laterNotifTitle">Xem ngay: {from}</string>
     <plurals name="digestLaterN">
@@ -2500,7 +2491,7 @@
     <string name="expSectionMail">Làm việc với thư</string>
     <string name="expSectionDay">Ngày và lịch</string>
     <string name="expRulesTitle">Quy tắc trên thiết bị</string>
-    <string name="expRulesDesc">Im lặng, vào thư mục, Để sau, theo dõi, màu dòng</string>
+    <string name="expRulesDesc">Im lặng, vào thư mục, hoãn lại, theo dõi, màu dòng</string>
     <string name="expRulesHint">Quy tắc chạy khi thiết bị nhận thư mới trong Hộp thư đến — trước khi hiện thông báo. Hãy thiết lập trong VIP và quy tắc. Công tắc này dừng tất cả quy tắc cùng lúc; bản thân các quy tắc vẫn được giữ lại.</string>
     <string name="expBoardTitle">Bảng trong Ngày của tôi</string>
     <string name="expBoardDesc">Sắp tới · Đang xử lý · Xong</string>
@@ -2542,7 +2533,7 @@
     <string name="meetingPrepHelp">Thư trong 30 ngày qua về chủ đề của cuộc họp với những người tham dự — từ họ hoặc của bạn gửi cho họ — và các tệp đính kèm trong đó. Được chọn theo các từ trong tiêu đề cuộc họp và địa chỉ người tham dự, chỉ trong hộp thư này và trên thiết bị này, không gửi yêu cầu đến máy chủ.\n\nMột chuỗi thư là một dòng (thư mới nhất). Thùng rác, thư rác và lời mời sẽ bị bỏ qua.</string>
     <string name="expMeetingPrepDesc">Thư theo chủ đề với người tham dự và tệp trong thẻ cuộc họp</string>
     <string name="continueTitle">Tiếp tục từ chỗ đã dừng</string>
-    <string name="continueHelp">Thư nháp chưa hoàn thành trong hai ngày qua và những thư bạn đã mở hôm qua hoặc hôm nay nhưng chưa trả lời hay chưa sắp xếp. Thư trong Đang theo dõi hoặc Để sau không lặp lại ở đây — chúng nằm ở phía trên.\n\nChỉ thiết bị ghi nhớ những thư bạn đã mở: liên kết đến thư và thời gian, không có nội dung, trong 3 ngày.</string>
+    <string name="continueHelp">Thư nháp chưa hoàn thành trong hai ngày qua và những thư bạn đã mở hôm qua hoặc hôm nay nhưng chưa trả lời hay chưa sắp xếp. Thư trong Đang theo dõi hoặc Đã hoãn không lặp lại ở đây — chúng nằm ở phía trên.\n\nChỉ thiết bị ghi nhớ những thư bạn đã mở: liên kết đến thư và thời gian, không có nội dung, trong 3 ngày.</string>
     <string name="continueDraft">Thư nháp</string>
     <string name="continueOpenedAt">đã mở {when}</string>
     <string name="dayStatMeetings">Cuộc họp</string>
@@ -2594,14 +2585,14 @@
     <string name="triageSkip">Bỏ qua</string>
     <string name="triageSumArchive">Đã lưu trữ</string>
     <string name="triageSumDelete">Đã xóa</string>
-    <string name="triageSumLater">Để sau</string>
+    <string name="triageSumLater">Đã hoãn</string>
     <string name="triageSumControl">Đang theo dõi</string>
     <string name="triageSumRead">Đã đọc</string>
     <string name="triageSumSkip">Đã bỏ qua</string>
     <string name="triageNothing">Không có thư chưa đọc</string>
     <string name="triageDone">Đã phân loại xong thư chưa đọc</string>
     <string name="myDayDeferred">Đã hoãn</string>
-    <string name="myDayDeferredHelp">Để sau: thư quay lại Hộp thư đến vào giờ đã đặt. Lên lịch gửi: thư tự gửi đi; dấu chéo sẽ hủy việc gửi. Hiển thị năm mục gần nhất.</string>
+    <string name="myDayDeferredHelp">Đã hoãn: thư quay lại Hộp thư đến vào giờ đã đặt. Lên lịch gửi: thư tự gửi đi; dấu chéo sẽ hủy việc gửi. Hiển thị năm mục gần nhất.</string>
     <string name="myDayDeferredReturns">quay lại {when}</string>
     <string name="myDayDeferredSends">gửi {when}</string>
     <string name="myDayDeferredCancel">Hủy gửi</string>
@@ -2905,7 +2896,6 @@
     <string name="meetingDeclinedSent">Đã từ chối cuộc họp, người tổ chức sẽ được thông báo</string>
     <string name="meetingDeclinedLocal">Đã từ chối cuộc họp và xóa khỏi lịch</string>
     <string name="barMenu">Menu</string>
-    <string name="drawerThemeSwitch">Chọn giao diện</string>
     <string name="drawerPin">Ghim bảng điều khiển</string>
     <string name="drawerUnpin">Bỏ ghim bảng điều khiển</string>
     <string name="menuSideTitle">Menu hộp thư và thư mục</string>
@@ -3624,8 +3614,6 @@
     <string name="tmplReviewB">Vui lòng xem và gửi phản hồi của bạn trước cuối tuần.</string>
     <string name="tmplReceivedT">Đã nhận, sẽ trả lời sau</string>
     <string name="tmplReceivedB">Tôi đã nhận được thư của bạn và sẽ trả lời sau.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook và mọi tài khoản IMAP.\n\nLịch, danh bạ, tác vụ và ghi chú ngay cạnh thư của bạn.</string>
-    <string name="onboardingDesc3NoEx">PIN và vân tay, cảnh báo lừa đảo, chặn trình theo dõi trong email.\n\nThư đi từ máy chủ của bạn thẳng đến thiết bị của bạn.</string>
     <string name="exchangeHiddenTitle">Hộp thư Exchange đã bị ẩn: {n}</string>
     <string name="exchangeHiddenDesc">Phiên bản này không hỗ trợ Exchange. Các hộp thư và dữ liệu của chúng vẫn ở trên thiết bị này và sẽ xuất hiện lại trong phiên bản có Exchange. Bạn có thể thêm thư qua IMAP.</string>
     <string name="policyHiddenTitle">Bị tổ chức của bạn ẩn: {n}</string>
@@ -3891,7 +3879,7 @@
     <string name="noticeSafetyCaution">Hãy cẩn thận</string>
     <string name="noticeSafetyExternal">Người gửi bên ngoài</string>
     <string name="noticeReadReceipt">Xác nhận đã đọc</string>
-    <string name="noticeLaterUntil">Để sau: {when}</string>
+    <string name="noticeLaterUntil">Đã hoãn: {when}</string>
     <string name="noticeDsnFailed">Chưa gửi được</string>
     <string name="noticeDsnDelayed">Bị chậm</string>
     <string name="noticeDsnDelivered">Đã gửi đến</string>
@@ -4279,7 +4267,6 @@
     <string name="composeWindowFailed">Cửa sổ email không khởi động</string>
     <string name="oauthGoogleUserCap">Hiện Google không nhận người dùng mới: cho đến khi ứng dụng vượt qua kiểm duyệt của Google, tối đa 100 người có thể đăng nhập bằng Google. Bạn có thể kết nối Gmail bằng mật khẩu ứng dụng.</string>
     <string name="oauthGoogleUserCapAction">Dùng mật khẩu ứng dụng</string>
-    <string name="gmailAppPwNote">Bạn cần mật khẩu ứng dụng của Google: bật Xác minh 2 bước trong Tài khoản Google và tạo mật khẩu ở trang “Mật khẩu ứng dụng”. Cách này chỉ kết nối thư; Lịch và Danh bạ Google cần đăng nhập bằng Google.</string>
     <string name="assignReminded">Đã nhắc lúc {time}</string>
     <string name="loginPersonalMail">Email cá nhân</string>
     <string name="loginWorkMail">Email công việc</string>
@@ -4369,7 +4356,6 @@
     <string name="faq_drafts_11_q">Làm sao tạo lời chào riêng?</string>
     <string name="faq_drafts_11_a">Cài đặt → hộp thư → Gửi thư → Chữ ký → «Thêm lời chào riêng». Nhập văn bản và chèn trường bằng các nút: {to_address} — tên như trong lời chào chuẩn; {to_first_name} và {to_last_name}; {part_of_day} — «Chào buổi sáng», «Chào buổi chiều» hoặc «Chào buổi tối» theo giờ gửi; tên, chức danh và điện thoại của bạn. Trường không có giá trị sẽ biến mất cùng dấu phẩy thừa. Lời chào mới lập tức trở thành lời chào của hộp thư, và trong thư mọi lời chào của bạn nằm ở nút «Lời chào» phía trên văn bản. Các trường này cũng có trong trình chỉnh sửa chữ ký.</string>
     <string name="gmailAppPwTitle">Gmail — mật khẩu ứng dụng</string>
-    <string name="gmailAppPwHint">Gmail kết nối bằng mật khẩu ứng dụng — mật khẩu riêng cho các ứng dụng thư mà bạn có thể thu hồi bất cứ lúc nào; bạn không nhập mật khẩu Google chính. Bật Xác minh 2 bước trong Tài khoản Google, tạo mật khẩu trên trang \"Mật khẩu ứng dụng\" (đặt tên, ví dụ Ogneliss) rồi nhập vào đây.</string>
     <string name="gmailConnectGoogleServices">Lịch và Danh bạ Google</string>
     <string name="gmailConnectGoogleServicesHint">Trang Google sẽ mở: đăng nhập bằng cùng tài khoản và cho phép truy cập lịch và danh bạ. Thư vẫn hoạt động khi không có bước này.</string>
     <string name="googleServicesConnected">Đã kết nối Lịch và Danh bạ Google</string>
@@ -4442,7 +4428,7 @@
     <string name="threadUnderStandaloneDesc">Cả từ tìm kiếm, liên kết, tiện ích — khi thư không được mở từ màn hình hội thoại</string>
     <string name="threadUnderNever">Không bao giờ</string>
     <string name="feedFolderNames">Tên thư mục trong danh sách</string>
-    <string name="feedFolderNamesShow">Hiện</string>
+    <string name="feedFolderNamesShow">Hiện, trừ “Hộp thư đến”</string>
     <string name="feedFolderNamesHide">Ẩn</string>
     <string name="showAllN">Hiện tất cả ({n})</string>
     <string name="boardNextAt">Tiếp theo lúc {time}</string>
@@ -4646,4 +4632,11 @@
     <string name="authWrongPassword">Sai tên đăng nhập hoặc mật khẩu</string>
     <string name="pinFingerprintBad">Không giống dấu vân tay SHA-256</string>
     <string name="domainInvalid">Nhập tên miền, ví dụ example.com</string>
+    <string name="fileHubShort">Tệp</string>
+    <string name="welcomeOneLine">Toàn bộ thư tại một nơi — cùng lịch, danh bạ và công việc.</string>
+    <string name="gmailAppPwIntro">Google cho ứng dụng thư đăng nhập bằng một mật khẩu riêng, không cần nhập mật khẩu chính. Mất khoảng 5 phút.</string>
+    <string name="gmailStep1">Bật Xác minh 2 bước trong tài khoản Google nếu chưa bật.</string>
+    <string name="gmailStep1Open">Mở cài đặt Google</string>
+    <string name="gmailStep2">Tạo mật khẩu ứng dụng. Đặt tên tùy ý, ví dụ Ogneliss.</string>
+    <string name="gmailStep3">Sao chép mật khẩu 16 chữ cái rồi dán vào ô bên dưới.</string>
 </resources>

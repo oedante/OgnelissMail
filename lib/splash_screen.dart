@@ -94,8 +94,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       final hasAccounts = accountRows.any((r) => !exchangeHidden(AccountType.values[r.type]));
       if (!mounted) return;
 
-      // Если есть подключённые аккаунты — сразу на почту (онбординг/логин
-      // не показываем, даже если флаг isFirstLaunch ещё не успел прогрузиться).
+      // Если есть подключённые аккаунты — сразу на почту.
       if (hasAccounts) {
         final pinState = ref.read(pinLockProvider);
         if (pinState.isPinSet) {
@@ -106,8 +105,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       } else if (!settings.licenseAccepted) {
         // Перед первой авторизацией — ознакомление с лицензионным соглашением.
         context.go('/license');
-      } else if (settings.isFirstLaunch) {
-        context.go('/onboarding');
       } else {
         context.go('/login');
       }

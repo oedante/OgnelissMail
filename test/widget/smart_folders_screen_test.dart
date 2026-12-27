@@ -17,6 +17,7 @@ import 'package:ogneliss/features/mail/screens/smart_folders_screen.dart';
 import 'package:ogneliss/features/mail/widgets/mail_drawer.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ogneliss/services/assignments/assignment_store.dart';
 
 void main() {
   late AppDatabase db;
@@ -219,6 +220,56 @@ void main() {
     await container.read(hiddenQuickItemsProvider.notifier).setVisible(DrawerQuickItem.settings, false);
     await settle(tester);
     expect(find.byKey(settingsRow), findsOneWidget);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('«Поручения»: у нового пользователя скрыты до первого поручения', (tester) async {
+    final icon = find.byIcon(AppIcons.assignment_ind);
+    await setUpApp(tester, const Scaffold(body: Row(children: [SizedBox(width: 360, child: MailDrawer(docked: true))])),
+        animated: true,
+        seed: (db) => db.into(db.accounts).insert(AccountsCompanion.insert(
+            id: 'a1', type: 7, email: 'me@corp.example', displayName: 'a1', username: 'a1', createdAt: DateTime(2026))));
+
+    // Кто пользовался приложением раньше — как было.
+    expect(icon, findsOneWidget);
+
+    // Первый запуск.
+    final items = container.read(hiddenQuickItemsProvider.notifier);
+    await items.startAsNewUser();
+    await settle(tester);
+    expect(icon, findsNothing);
+
+    // Пришло первое поручение — раздел появился; поручение удалили — остался.
+    await tester.runAsync(() => AssignmentStore.insert(db,
+        id: 'ABCDEFGHJKMN',
+        accountId: 'a1',
+        title: 'Собрать даты',
+        ownerEmail: 'boss@example.com',
+        at: DateTime(2026, 12, 27),
+        outgoing: false));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await settle(tester);
+    expect(icon, findsOneWidget);
+    await tester.runAsync(() async {
+      await db.delete(db.assignmentEvents).go();
+      await db.delete(db.assignmentParticipants).go();
+      await db.delete(db.assignments).go();
+    });
+    await settle(tester);
+    expect(icon, findsOneWidget);
+
+    // Убрал сам — новое поручение раздел не возвращает.
+    await items.setVisible(DrawerQuickItem.assignments, false);
+    await tester.runAsync(() => AssignmentStore.insert(db,
+        id: 'KMNPQRSTVWXY',
+        accountId: 'a1',
+        title: 'График отпусков',
+        ownerEmail: 'boss@example.com',
+        at: DateTime(2026, 12, 27),
+        outgoing: false));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await settle(tester);
+    expect(icon, findsNothing);
     await tearDownApp(tester);
   });
 

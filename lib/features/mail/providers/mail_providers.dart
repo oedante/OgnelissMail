@@ -1163,10 +1163,10 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
           // Первую порцию показываем сразу, последующие — не чаще раза в
           // 250 мс (последняя побеждает): без этого список дёргался.
           // Сразу — и выборку, которую ждут письма после выполненного
-          // действия (unhideLocally): она уже без них.
-          if (_firstEmit || _releasing.isNotEmpty) {
+          // действия (unhideLocally): она уже без них. Выборка, сделанная
+          // до действия, их ещё содержит — ждём следующую.
+          if (_releaseWaiting(rows) || _firstEmit) {
             _firstEmit = false;
-            _releaseWaiting();
             _emitTimer?.cancel();
             _emitTimer = null;
             _pendingRows = null;
@@ -1215,7 +1215,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
 
   void hideLocally(EmailModel e) {
     final key = '${e.accountId}|${e.id}';
-    _releasing.remove(key)?.cancel();
+    _releasing.remove(key)?.timer.cancel();
     _hidden.add(key);
     if (mounted) {
       state = state.copyWith(
@@ -1232,11 +1232,13 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   /// отзыв: «после второго свайпа список передёргивается и появляется значок
   /// непрочитанного» — второе удаление выполняет первое сразу, а у быстрого
   /// сервера перенос завершается раньше, чем лента получит свежую выборку).
-  /// Тогда письмо скрыто до следующей выборки из базы или, если действие
-  /// базу не изменило (сбой), — 2 секунды.
+  /// Тогда письмо скрыто до выборки, где его на прежнем месте уже нет, или,
+  /// если действие базу не изменило (сбой), — 2 секунды. Просто следующей
+  /// выборки мало (27.12.2026): при двух удалениях подряд первой приходит
+  /// сделанная до второго.
   void unhideLocally(EmailModel e, {bool now = false}) {
     final key = '${e.accountId}|${e.id}';
-    _releasing.remove(key)?.cancel();
+    _releasing.remove(key)?.timer.cancel();
     if (!_hidden.contains(key)) return;
     // В режиме поиска (_sub == null) список строится не из потока — только
     // снимаем отметку.
@@ -1263,22 +1265,33 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
       _hidden.remove(key);
       return;
     }
-    _releasing[key] = Timer(const Duration(seconds: 2), () {
-      _releasing.remove(key);
-      if (_hidden.remove(key) && mounted && _sub != null) _emit(_lastRows);
-    });
+    _releasing[key] = (
+      folderId: e.folderId,
+      timer: Timer(const Duration(seconds: 2), () {
+        _releasing.remove(key);
+        if (_hidden.remove(key) && mounted && _sub != null) _emit(_lastRows);
+      }),
+    );
   }
 
   /// Письма после выполненного действия, которые ждут свежей выборки из
-  /// базы ([unhideLocally]); значение — запасной таймер.
-  final Map<String, Timer> _releasing = {};
+  /// базы ([unhideLocally]): папка до действия и запасной таймер.
+  final Map<String, ({String folderId, Timer timer})> _releasing = {};
 
-  void _releaseWaiting() {
-    for (final w in _releasing.entries) {
-      w.value.cancel();
-      _hidden.remove(w.key);
+  /// Снять скрытие с писем, которых в выборке [rows] на прежнем месте уже
+  /// нет. true — такие нашлись: выборку пора показать.
+  bool _releaseWaiting(List<Email> rows) {
+    if (_releasing.isEmpty) return false;
+    final stale = {
+      for (final r in rows)
+        if (_releasing[_rowKey(r)]?.folderId == r.folderId) _rowKey(r),
+    };
+    final done = [for (final k in _releasing.keys) if (!stale.contains(k)) k];
+    for (final k in done) {
+      _releasing.remove(k)?.timer.cancel();
+      _hidden.remove(k);
     }
-    _releasing.clear();
+    return done.isNotEmpty;
   }
 
   bool _groupLogged = false;
@@ -1613,8 +1626,8 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     _emitTimer?.cancel();
     _tailRefresh?.cancel();
     _searchNext?.cancel();
-    for (final t in _releasing.values) {
-      t.cancel();
+    for (final w in _releasing.values) {
+      w.timer.cancel();
     }
     super.dispose();
   }

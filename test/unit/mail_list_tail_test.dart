@@ -145,13 +145,21 @@ void main() {
     final far = st().emails.firstWhere((e) => e.id == 'm2500');
     final edge = st().emails.firstWhere((e) => e.id == 'm1900'); // и в окне, и в «хвосте»
 
-    // Удаление с «Отменить»: скрыто, перенесено, снято со скрытия.
+    // Удаление с «Отменить»: скрыто, перенесено, снято со скрытия. Ни на
+    // мгновение письмо не возвращается: выборка, сделанная до второго
+    // удаления, приходит уже после него (27.12.2026).
+    final gone = <String>{}, back = <String>{};
+    final watch = c.listen(provider, (_, s) => back.addAll([for (final e in s.emails) if (gone.contains(e.id)) e.id]));
+    addTearDown(watch.close);
     for (final e in [far, edge]) {
       n.hideLocally(e);
+      gone.add(e.id);
       await (db.update(db.emails)..where((x) => x.id.equals(e.id))).write(const EmailsCompanion(folderId: Value('bin')));
       n.unhideLocally(e);
+      await wait(0);
     }
     await wait(400);
+    expect(back, isEmpty, reason: 'удалённое письмо мелькнуло в ленте');
     expect(ids(), isNot(contains('m2500')));
     expect(ids(), isNot(contains('m1900')));
     expect(st().emails, hasLength(2598));

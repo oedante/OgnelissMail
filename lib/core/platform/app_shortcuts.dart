@@ -94,7 +94,7 @@ class AppShortcuts {
   /// (15.11.2026: «Поделиться» в закрытое приложение — редактор через пару
   /// секунд сменялся лентой, «Назад» закрывало приложение).
   static Future<void> waitForMainScreen(GoRouter router) async {
-    const gate = {'/splash', '/onboarding', '/license', '/login', '/lock'};
+    const gate = {'/splash', '/license', '/login', '/lock'};
     for (var i = 0; i < 60; i++) {
       final path = router.routerDelegate.currentConfiguration.uri.path;
       if (path.isNotEmpty && !gate.contains(path)) return;

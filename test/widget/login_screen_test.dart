@@ -144,8 +144,14 @@ void main() {
     expect(find.text('Войти через Google'), findsNothing);
     expect(find.text('Gmail — пароль приложения'), findsOneWidget);
     expect(find.text('Пароль приложения'), findsOneWidget);
+    // Три шага вместо абзаца (27.12.2026): у первых двух — своя кнопка.
+    for (final n in const ['1.', '2.', '3.']) {
+      expect(find.text(n), findsOneWidget);
+    }
     expect(find.textContaining('двухэтапную проверку'), findsOneWidget);
+    expect(find.text('Открыть настройки Google'), findsOneWidget);
     expect(find.text('Создать пароль приложения'), findsOneWidget);
+    expect(find.textContaining('16 букв'), findsOneWidget);
     // Календарь и контакты — вход Google сразу после почты (по умолчанию да).
     expect(find.text('Календарь и контакты Google'), findsOneWidget);
   });

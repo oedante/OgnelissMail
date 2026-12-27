@@ -109,7 +109,6 @@
     <string name="archive">संग्रह</string>
     <string name="assignments">सौंपे गए कार्य</string>
     <string name="attachFile">फ़ाइल अटैच करें</string>
-    <string name="attachmentHub">फ़ाइल हब</string>
     <string name="attachments">अटैचमेंट</string>
     <string name="autoClean">ऑटो-क्लीन</string>
     <string name="autoCleanDesc">पुरानी सूचनाओं, रजिस्ट्रेशन और न्यूज़लेटर को अपने आप मिटाएं</string>
@@ -196,7 +195,6 @@
     <string name="from">प्रेषक</string>
     <string name="fullScreen">पूरी स्क्रीन</string>
     <string name="general">सामान्य</string>
-    <string name="getStarted">शुरू करें</string>
     <string name="gptSettings">AI असिस्टेंट</string>
     <string name="gptWorksOnDevice">डिवाइस पर चलता है, इंटरनेट के बिना</string>
     <string name="highContrast">हाई कंट्रास्ट</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">ज़रूरी लोगों की ओर से बढ़े हुए अलर्ट</string>
     <string name="numberedList">क्रमांकित सूची</string>
     <string name="offline">नेटवर्क नहीं है</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync और EWS), Gmail, Yandex, Mail.ru, Outlook और कोई भी IMAP।\n\nकैलेंडर, संपर्क, कार्य और नोट आपके मेल के ठीक पास।</string>
-    <string name="onboardingDesc2">मेरा दिन, निगरानी में और बाद में — क्या जवाब का इंतज़ार कर रहा है और किस पर लौटना है।\n\nVIP, नियम और स्वचालित जवाब बस कुछ टैप में।</string>
-    <string name="onboardingDesc3">PIN और फ़िंगरप्रिंट, फ़िशिंग की चेतावनियां, ईमेल में ट्रैकर ब्लॉक करना, Exchange नीतियां।\n\nमेल आपके सर्वर से सीधे आपके डिवाइस पर आता है।</string>
-    <string name="onboardingTitle1">आपका सारा मेल\nएक ही जगह</string>
-    <string name="onboardingTitle2">कुछ भी छूटता नहीं</string>
-    <string name="onboardingTitle3">सुरक्षा</string>
     <string name="outbox">आउटबॉक्स</string>
     <string name="overdue">अतिदेय</string>
     <string name="participants">प्रतिभागी</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">इस फ़ॉर्मैट के लिए प्रीव्यू उपलब्ध नहीं है</string>
     <string name="openExternallyApp">दूसरे ऐप में खोलें</string>
     <string name="fileAlreadyDownloaded">फ़ाइल पहले ही डिवाइस पर डाउनलोड हो चुकी है</string>
-    <string name="fileHub">फ़ाइल हब</string>
+    <string name="fileHub">ईमेल की फ़ाइलें</string>
     <string name="docsCategory">दस्तावेज़</string>
     <string name="sheetsCategory">स्प्रेडशीट</string>
     <string name="imagesCategory">चित्र</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">सभी</string>
     <string name="mailReminders">ईमेल</string>
     <string name="thisWeek">इस सप्ताह</string>
-    <string name="later">बाद में</string>
+    <string name="later">टालें</string>
     <string name="withDate">तारीख़ के साथ</string>
     <string name="myDayEmpty">आज के लिए सब कुछ साफ़ है। नीचे कोई कार्य जोड़ें — जैसे “दोपहर 3 बजे John को कॉल करें”</string>
     <string name="plannedEmpty">तारीख़ या रिमाइंडर वाला कोई कार्य नहीं</string>
@@ -2200,7 +2192,7 @@
     <string name="myDayTasks">कार्य</string>
     <string name="myDayReminders">जवाब नहीं आया</string>
     <string name="myDayNow">अभी चल रही है</string>
-    <string name="myDaySettingDesc">एक स्क्रीन पर पॉकेट असिस्टेंट (और मेनू में):\n• अभी — मौजूदा और अगली मीटिंग, संबंधित ईमेल के साथ “मीटिंग के लिए”;\n• पूरा दिन एक नज़र में — मीटिंग और उनका समय, अगला खाली समय, कार्य “N में से M”, आज के ईमेल;\n• सुबह, दोपहर और शाम के हिसाब से शेड्यूल, आपस में टकराती मीटिंग, बकाया कार्य;\n• काम में चल रहे ईमेल — निगरानी में, बाद में, आमंत्रण, शेड्यूल किए गए ईमेल; VIP के ईमेल;\n• शाम को — कल की शुरुआत कैसी होगी।\n\nसब कुछ इसी डिवाइस पर गिना जाता है, सर्वर को अनुरोध भेजे बिना। बोर्ड व्यू और होम स्क्रीन विजेट भी उपलब्ध हैं।</string>
+    <string name="myDaySettingDesc">एक स्क्रीन पर पॉकेट असिस्टेंट (और मेनू में):\n• अभी — मौजूदा और अगली मीटिंग, संबंधित ईमेल के साथ “मीटिंग के लिए”;\n• पूरा दिन एक नज़र में — मीटिंग और उनका समय, अगला खाली समय, कार्य “N में से M”, आज के ईमेल;\n• सुबह, दोपहर और शाम के हिसाब से शेड्यूल, आपस में टकराती मीटिंग, बकाया कार्य;\n• काम में चल रहे ईमेल — निगरानी में, टाले गए, आमंत्रण, शेड्यूल किए गए ईमेल; VIP के ईमेल;\n• शाम को — कल की शुरुआत कैसी होगी।\n\nसब कुछ इसी डिवाइस पर गिना जाता है, सर्वर को अनुरोध भेजे बिना। बोर्ड व्यू और होम स्क्रीन विजेट भी उपलब्ध हैं।</string>
     <string name="myDayInvites">बिना जवाब वाले आमंत्रण</string>
     <string name="myDayOverdue">पूरे नहीं हुए</string>
     <string name="myDayAllDay">पूरे दिन</string>
@@ -2211,7 +2203,7 @@
     <string name="ntfChQuiet">मेल (बिना आवाज़)</string>
     <string name="ruleAllAccounts">सभी खाते</string>
     <string name="vipRulesTitle">VIP और नियम</string>
-    <string name="vipRulesDesc">VIP प्रेषक, विषय के शब्द और नियम: साइलेंट, फ़ोल्डर में, बाद में, निगरानी रखें</string>
+    <string name="vipRulesDesc">VIP प्रेषक, विषय के शब्द और नियम: साइलेंट, फ़ोल्डर में, टालें, निगरानी रखें</string>
     <string name="rulesSection">डिवाइस पर नियम</string>
     <string name="rulesHint">डिवाइस को इनबॉक्स में नया ईमेल मिलते ही, सूचना से पहले लागू होते हैं।</string>
     <string name="noDeviceRules">अभी कोई नियम नहीं है</string>
@@ -2247,7 +2239,6 @@
     <string name="ruleControl">निगरानी में रखें — “मुझे जवाब देना है”</string>
     <string name="ruleControlDesc">ईमेल “निगरानी में” और “मेरा दिन” में दिखेगा</string>
     <string name="ruleControlShort">निगरानी में</string>
-    <string name="ruleLater">टालें (बाद में)</string>
     <string name="ruleLaterNone">न टालें</string>
     <string name="ruleLaterEvening">आज शाम तक (18:00)</string>
     <string name="ruleLaterTomorrow">कल तक (9:00)</string>
@@ -2383,9 +2374,9 @@
     <string name="laterNextWeek">अगले हफ़्ते</string>
     <string name="laterNoDate">तारीख नहीं</string>
     <string name="laterPick">तारीख और समय चुनें</string>
-    <string name="laterClear">“बाद में” से हटाएं</string>
+    <string name="laterClear">“टाले गए” से हटाएं</string>
     <string name="laterReturned">अब वापस आया</string>
-    <string name="laterFilter">बाद में</string>
+    <string name="laterFilter">टाले गए</string>
     <string name="laterAll">सभी टाले गए ({n})</string>
     <string name="laterNotifTitle">अभी देखें: {from}</string>
     <plurals name="digestLaterN">
@@ -2517,7 +2508,7 @@
     <string name="expSectionMail">मेल के साथ काम</string>
     <string name="expSectionDay">दिन और कैलेंडर</string>
     <string name="expRulesTitle">डिवाइस पर नियम</string>
-    <string name="expRulesDesc">बिना आवाज़, फ़ोल्डर में, बाद में, निगरानी, पंक्ति का रंग</string>
+    <string name="expRulesDesc">बिना आवाज़, फ़ोल्डर में, टालें, निगरानी, पंक्ति का रंग</string>
     <string name="expRulesHint">नियम तब चलते हैं जब डिवाइस को इनबॉक्स में नया ईमेल मिलता है — सूचना से पहले। इन्हें “VIP और नियम” में सेट करें। यह स्विच सभी नियम एक साथ रोक देता है; नियम खुद सुरक्षित रहते हैं।</string>
     <string name="expBoardTitle">“मेरा दिन” में बोर्ड</string>
     <string name="expBoardDesc">आगामी · जारी है · पूरा हुआ</string>
@@ -2559,7 +2550,7 @@
     <string name="meetingPrepHelp">पिछले 30 दिनों के वे ईमेल जो मीटिंग के विषय पर उसके प्रतिभागियों के साथ हैं — उनसे या आपकी ओर से उन्हें — और उनसे जुड़ी फ़ाइलें। मीटिंग के शीर्षक के शब्दों और प्रतिभागियों के पतों से चुने जाते हैं, केवल इसी मेलबॉक्स से और इसी डिवाइस पर, सर्वर को अनुरोध भेजे बिना।\n\nएक बातचीत एक पंक्ति होती है (उसका सबसे नया ईमेल)। ट्रैश, स्पैम और आमंत्रण छोड़ दिए जाते हैं।</string>
     <string name="expMeetingPrepDesc">मीटिंग कार्ड में — प्रतिभागियों के साथ विषय के ईमेल और अटैचमेंट</string>
     <string name="continueTitle">जहां छोड़ा था, वहीं से जारी रखें</string>
-    <string name="continueHelp">पिछले दो दिनों के अधूरे ड्राफ़्ट और वे ईमेल जो आपने कल या आज खोले लेकिन जिनका जवाब नहीं दिया या जिन्हें संग्रह में नहीं रखा। “निगरानी में” या “बाद में” वाले ईमेल यहां दोहराए नहीं जाते — वे ऊपर हैं।\n\nकौन से ईमेल आपने खोले, यह केवल डिवाइस याद रखता है: ईमेल का संदर्भ और समय, बिना टेक्स्ट के, 3 दिन तक।</string>
+    <string name="continueHelp">पिछले दो दिनों के अधूरे ड्राफ़्ट और वे ईमेल जो आपने कल या आज खोले लेकिन जिनका जवाब नहीं दिया या जिन्हें संग्रह में नहीं रखा। “निगरानी में” या “टाले गए” वाले ईमेल यहां दोहराए नहीं जाते — वे ऊपर हैं।\n\nकौन से ईमेल आपने खोले, यह केवल डिवाइस याद रखता है: ईमेल का संदर्भ और समय, बिना टेक्स्ट के, 3 दिन तक।</string>
     <string name="continueDraft">ड्राफ़्ट</string>
     <string name="continueOpenedAt">खोला गया {when}</string>
     <string name="dayStatMeetings">मीटिंग</string>
@@ -2611,14 +2602,14 @@
     <string name="triageSkip">छोड़ें</string>
     <string name="triageSumArchive">संग्रह में</string>
     <string name="triageSumDelete">मिटाए गए</string>
-    <string name="triageSumLater">बाद में</string>
+    <string name="triageSumLater">टाला गया</string>
     <string name="triageSumControl">निगरानी में</string>
     <string name="triageSumRead">पढ़े गए</string>
     <string name="triageSumSkip">छोड़े गए</string>
     <string name="triageNothing">कोई अपठित ईमेल नहीं</string>
     <string name="triageDone">अपठित ईमेल छांट लिए गए</string>
     <string name="myDayDeferred">टाले गए</string>
-    <string name="myDayDeferredHelp">बाद में: ईमेल तय समय पर इनबॉक्स में लौट आते हैं। शेड्यूल किया गया भेजना: ईमेल अपने आप चला जाता है; क्रॉस भेजना रद्द करता है। सबसे नज़दीकी पांच दिखाए जाते हैं।</string>
+    <string name="myDayDeferredHelp">टाले गए: ईमेल तय समय पर इनबॉक्स में लौट आते हैं। शेड्यूल किया गया भेजना: ईमेल अपने आप चला जाता है; क्रॉस भेजना रद्द करता है। सबसे नज़दीकी पांच दिखाए जाते हैं।</string>
     <string name="myDayDeferredReturns">{when} लौटेगा</string>
     <string name="myDayDeferredSends">{when} भेजा जाएगा</string>
     <string name="myDayDeferredCancel">भेजना रद्द करें</string>
@@ -2922,7 +2913,6 @@
     <string name="meetingDeclinedSent">मीटिंग अस्वीकार की गई, आयोजक को सूचना मिलेगी</string>
     <string name="meetingDeclinedLocal">मीटिंग अस्वीकार की गई और कैलेंडर से हटा दी गई</string>
     <string name="barMenu">मेनू</string>
-    <string name="drawerThemeSwitch">थीम बदलें</string>
     <string name="drawerPin">पैनल पिन करें</string>
     <string name="drawerUnpin">पैनल अनपिन करें</string>
     <string name="menuSideTitle">मेलबॉक्स और फ़ोल्डर का मेनू</string>
@@ -3648,8 +3638,6 @@
     <string name="tmplReviewB">कृपया देखें और सप्ताह के अंत तक अपनी राय दें।</string>
     <string name="tmplReceivedT">मिल गया, बाद में जवाब दूंगा</string>
     <string name="tmplReceivedB">आपका ईमेल मिल गया है, बाद में जवाब दूंगा।</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook और कोई भी IMAP.\n\nकैलेंडर, संपर्क, कार्य और नोट आपके मेल के ठीक बगल में.</string>
-    <string name="onboardingDesc3NoEx">PIN और फ़िंगरप्रिंट, फ़िशिंग की चेतावनियां, ईमेल में ट्रैकर ब्लॉक करना.\n\nमेल आपके सर्वर से सीधे आपके डिवाइस पर आता है.</string>
     <string name="exchangeHiddenTitle">Exchange मेलबॉक्स छिपे हैं: {n}</string>
     <string name="exchangeHiddenDesc">इस वर्शन में Exchange सपोर्ट नहीं है. मेलबॉक्स और उनका डेटा इस डिवाइस पर रहेंगे और Exchange वाले वर्शन में वापस आ जाएंगे. आप IMAP के ज़रिए मेल जोड़ सकते हैं.</string>
     <string name="policyHiddenTitle">आपके संगठन द्वारा छिपाए गए: {n}</string>
@@ -3917,7 +3905,7 @@
     <string name="noticeSafetyCaution">सावधान</string>
     <string name="noticeSafetyExternal">बाहरी प्रेषक</string>
     <string name="noticeReadReceipt">पठन रसीद</string>
-    <string name="noticeLaterUntil">बाद में: {when}</string>
+    <string name="noticeLaterUntil">टाला गया: {when}</string>
     <string name="noticeDsnFailed">डिलीवर नहीं हुआ</string>
     <string name="noticeDsnDelayed">विलंबित</string>
     <string name="noticeDsnDelivered">डिलीवर हुआ</string>
@@ -4305,7 +4293,6 @@
     <string name="composeWindowFailed">ईमेल विंडो शुरू नहीं हुई</string>
     <string name="oauthGoogleUserCap">Google अभी नए उपयोगकर्ताओं को अनुमति नहीं दे रहा है: जब तक ऐप Google की जाँच पूरी नहीं कर लेता, Google से अधिकतम 100 लोग साइन इन कर सकते हैं। आप ऐप पासवर्ड से Gmail जोड़ सकते हैं।</string>
     <string name="oauthGoogleUserCapAction">ऐप पासवर्ड इस्तेमाल करें</string>
-    <string name="gmailAppPwNote">Google ऐप पासवर्ड चाहिए: अपने Google खाते में 2-चरणीय सत्यापन चालू करें और “ऐप पासवर्ड” पेज पर पासवर्ड बनाएँ। इस तरह सिर्फ़ मेल जुड़ता है; Google कैलेंडर और संपर्कों के लिए Google से साइन इन ज़रूरी है।</string>
     <string name="assignReminded">{time} बजे याद दिलाया</string>
     <string name="loginPersonalMail">निजी ईमेल</string>
     <string name="loginWorkMail">कार्यालय ईमेल</string>
@@ -4395,7 +4382,6 @@
     <string name="faq_drafts_11_q">अपना अभिवादन कैसे बनाएँ?</string>
     <string name="faq_drafts_11_a">सेटिंग्स → मेलबॉक्स → भेजना → हस्ताक्षर → «अपना अभिवादन जोड़ें»। टेक्स्ट लिखें और बटनों से फ़ील्ड डालें: {to_address} — मानक अभिवादन जैसा नाम; {to_first_name} और {to_last_name}; {part_of_day} — भेजने के समय के अनुसार «सुप्रभात», «नमस्ते» या «शुभ संध्या»; आपका नाम, पद और फ़ोन। बिना मान वाला फ़ील्ड अतिरिक्त अल्पविराम के साथ हट जाता है। नया अभिवादन तुरंत मेलबॉक्स का अभिवादन बन जाता है, और संदेश में आपके सभी अभिवादन टेक्स्ट के ऊपर «अभिवादन» बटन में हैं। वही फ़ील्ड हस्ताक्षर संपादक में भी हैं।</string>
     <string name="gmailAppPwTitle">Gmail — ऐप पासवर्ड</string>
-    <string name="gmailAppPwHint">Gmail ऐप पासवर्ड से जुड़ता है — मेल ऐप्स के लिए एक अलग पासवर्ड, जिसे आप कभी भी रद्द कर सकते हैं; अपना मुख्य Google पासवर्ड डालने की ज़रूरत नहीं। अपने Google खाते में 2-चरणीय सत्यापन चालू करें, \"ऐप पासवर्ड\" पेज पर पासवर्ड बनाएँ (नाम, उदाहरण के लिए, Ogneliss) और उसे यहाँ डालें।</string>
     <string name="gmailConnectGoogleServices">Google कैलेंडर और संपर्क</string>
     <string name="gmailConnectGoogleServicesHint">Google का पेज खुलेगा: उसी खाते से साइन इन करें और कैलेंडर व संपर्कों तक पहुँच दें। मेल इसके बिना भी काम करता है।</string>
     <string name="googleServicesConnected">Google कैलेंडर और संपर्क जुड़ गए</string>
@@ -4468,7 +4454,7 @@
     <string name="threadUnderStandaloneDesc">खोज, लिंक या विजेट से भी — जब ईमेल बातचीत स्क्रीन से न खोला जाए</string>
     <string name="threadUnderNever">कभी नहीं</string>
     <string name="feedFolderNames">सूची में फ़ोल्डर के नाम</string>
-    <string name="feedFolderNamesShow">दिखाएँ</string>
+    <string name="feedFolderNamesShow">दिखाएँ, “इनबॉक्स” को छोड़कर</string>
     <string name="feedFolderNamesHide">छिपाएँ</string>
     <string name="showAllN">सभी दिखाएँ ({n})</string>
     <string name="boardNextAt">अगला {time} पर</string>
@@ -4672,4 +4658,11 @@
     <string name="authWrongPassword">गलत उपयोगकर्ता नाम या पासवर्ड</string>
     <string name="pinFingerprintBad">यह SHA-256 फ़िंगरप्रिंट नहीं लगता</string>
     <string name="domainInvalid">डोमेन लिखें, जैसे example.com</string>
+    <string name="fileHubShort">फ़ाइलें</string>
+    <string name="welcomeOneLine">आपका सारा मेल एक ही जगह — कैलेंडर, संपर्कों और कार्यों के साथ।</string>
+    <string name="gmailAppPwIntro">Google मेल ऐप को एक अलग पासवर्ड से प्रवेश देता है, मुख्य पासवर्ड डालने की ज़रूरत नहीं। इसमें लगभग 5 मिनट लगेंगे।</string>
+    <string name="gmailStep1">अगर चालू नहीं है, तो Google खाते में दो चरणों में पुष्टि चालू करें।</string>
+    <string name="gmailStep1Open">Google सेटिंग खोलें</string>
+    <string name="gmailStep2">ऐप पासवर्ड बनाएं। नाम कुछ भी रखें, जैसे Ogneliss।</string>
+    <string name="gmailStep3">16 अक्षरों का पासवर्ड कॉपी करके नीचे वाले फ़ील्ड में चिपकाएं।</string>
 </resources>

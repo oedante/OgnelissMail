@@ -109,7 +109,6 @@
     <string name="archive">アーカイブ</string>
     <string name="assignments">依頼</string>
     <string name="attachFile">ファイルを添付</string>
-    <string name="attachmentHub">ファイルハブ</string>
     <string name="attachments">添付ファイル</string>
     <string name="autoClean">自動クリーンアップ</string>
     <string name="autoCleanDesc">古い通知、登録メール、ニュースレターを自動的に削除します</string>
@@ -196,7 +195,6 @@
     <string name="from">差出人</string>
     <string name="fullScreen">全画面</string>
     <string name="general">全般</string>
-    <string name="getStarted">始める</string>
     <string name="gptSettings">AI アシスタント</string>
     <string name="gptWorksOnDevice">デバイス上で動作、インターネット不要</string>
     <string name="highContrast">ハイコントラスト</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">重要な相手からの強調された通知</string>
     <string name="numberedList">番号付きリスト</string>
     <string name="offline">オフライン</string>
-    <string name="onboardingDesc1">Exchange（ActiveSyncとEWS）、Gmail、Yandex、Mail.ru、Outlook、あらゆるIMAPに対応。\n\nカレンダー、連絡先、タスク、メモもメールのすぐそばに。</string>
-    <string name="onboardingDesc2">「今日の予定」「追跡中」「後で」で、返信待ちのメールや後で戻るメールがひと目でわかります。\n\nVIP、ルール、自動応答も数タップで設定できます。</string>
-    <string name="onboardingDesc3">PINと指紋認証、フィッシング警告、メール内のトラッカーブロック、Exchangeポリシー。\n\nメールはサーバーからデバイスに直接届きます。</string>
-    <string name="onboardingTitle1">すべてのメールを\n一か所に</string>
-    <string name="onboardingTitle2">見逃しません</string>
-    <string name="onboardingTitle3">セキュリティ</string>
     <string name="outbox">送信トレイ</string>
     <string name="overdue">期限切れ</string>
     <string name="participants">出席者</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">この形式はプレビューに対応していません</string>
     <string name="openExternallyApp">外部アプリで開く</string>
     <string name="fileAlreadyDownloaded">ファイルはすでにダウンロードされています</string>
-    <string name="fileHub">ファイルハブ</string>
+    <string name="fileHub">メールのファイル</string>
     <string name="docsCategory">ドキュメント</string>
     <string name="sheetsCategory">スプレッドシート</string>
     <string name="imagesCategory">画像</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">すべて</string>
     <string name="mailReminders">メール</string>
     <string name="thisWeek">今週</string>
-    <string name="later">後で</string>
+    <string name="later">保留する</string>
     <string name="withDate">日付あり</string>
     <string name="myDayEmpty">今日の予定はありません。下にタスクを追加してください（例：「午後3時にJohnに電話」）</string>
     <string name="plannedEmpty">日付またはリマインダーのあるタスクはありません</string>
@@ -2187,7 +2179,7 @@
     <string name="myDayTasks">タスク</string>
     <string name="myDayReminders">返信待ち</string>
     <string name="myDayNow">進行中</string>
-    <string name="myDaySettingDesc">1つの画面で使えるポケットアシスタント（「その他」メニュー）:\n• 現在 — 進行中と次の会議、関連メール付きの「会議の準備」\n• 1日の概要 — 会議とその時間、次の空き時間、タスク「N/M」、今日のメール\n• 午前・午後・夕方ごとのスケジュール、重複する会議、期限切れのタスク\n• 対応中のメール — 追跡中、後で、招待状、送信予定のメール、VIPからのメール\n• 夕方 — 明日の始まり方\n\nすべてこのデバイス上で計算され、サーバーへのリクエストは発生しません。ボード表示とホーム画面のウィジェットも使えます。</string>
+    <string name="myDaySettingDesc">1つの画面で使えるポケットアシスタント（「その他」メニュー）:\n• 現在 — 進行中と次の会議、関連メール付きの「会議の準備」\n• 1日の概要 — 会議とその時間、次の空き時間、タスク「N/M」、今日のメール\n• 午前・午後・夕方ごとのスケジュール、重複する会議、期限切れのタスク\n• 対応中のメール — 追跡中、保留中、招待状、送信予定のメール、VIPからのメール\n• 夕方 — 明日の始まり方\n\nすべてこのデバイス上で計算され、サーバーへのリクエストは発生しません。ボード表示とホーム画面のウィジェットも使えます。</string>
     <string name="myDayInvites">未回答の招待状</string>
     <string name="myDayOverdue">未完了</string>
     <string name="myDayAllDay">終日</string>
@@ -2198,7 +2190,7 @@
     <string name="ntfChQuiet">メール（サイレント）</string>
     <string name="ruleAllAccounts">すべてのアカウント</string>
     <string name="vipRulesTitle">VIPとルール</string>
-    <string name="vipRulesDesc">VIPの差出人、件名のキーワード、ルール：サイレント、フォルダーへ移動、後で、追跡する</string>
+    <string name="vipRulesDesc">VIPの差出人、件名のキーワード、ルール：サイレント、フォルダーへ移動、保留する、追跡する</string>
     <string name="rulesSection">デバイスのルール</string>
     <string name="rulesHint">このデバイスが受信トレイで新着メールを受け取ったときに、通知の前に実行されます。</string>
     <string name="noDeviceRules">ルールはまだありません</string>
@@ -2234,7 +2226,6 @@
     <string name="ruleControl">追跡する —「自分が返信する」</string>
     <string name="ruleControlDesc">メールが「追跡中」と「今日の予定」に表示されます</string>
     <string name="ruleControlShort">追跡</string>
-    <string name="ruleLater">保留する（後で）</string>
     <string name="ruleLaterNone">保留しない</string>
     <string name="ruleLaterEvening">今夕まで（18:00）</string>
     <string name="ruleLaterTomorrow">明日まで（9:00）</string>
@@ -2367,9 +2358,9 @@
     <string name="laterNextWeek">来週</string>
     <string name="laterNoDate">日付なし</string>
     <string name="laterPick">日時を選択</string>
-    <string name="laterClear">「後で」から削除</string>
+    <string name="laterClear">「保留中」から削除</string>
     <string name="laterReturned">戻りました</string>
-    <string name="laterFilter">後で</string>
+    <string name="laterFilter">保留中</string>
     <string name="laterAll">保留中のすべて（{n}）</string>
     <string name="laterNotifTitle">今すぐ確認: {from}</string>
     <plurals name="digestLaterN">
@@ -2500,7 +2491,7 @@
     <string name="expSectionMail">メールの操作</string>
     <string name="expSectionDay">1日とカレンダー</string>
     <string name="expRulesTitle">デバイスのルール</string>
-    <string name="expRulesDesc">サイレント、フォルダーへ移動、後で、追跡、行の色</string>
+    <string name="expRulesDesc">サイレント、フォルダーへ移動、保留する、追跡、行の色</string>
     <string name="expRulesHint">ルールは、デバイスが受信トレイで新着メールを受け取ったときに、通知の前に実行されます。「VIPとルール」で設定します。このスイッチはすべてのルールを一度に停止します。ルール自体は保持されます。</string>
     <string name="expBoardTitle">「今日の予定」のボード</string>
     <string name="expBoardDesc">予定 · 対応中 · 完了</string>
@@ -2542,7 +2533,7 @@
     <string name="meetingPrepHelp">過去30日間の、会議のトピックに関する出席者とのメール（出席者からのもの、またはあなたから出席者宛てのもの）と、それに添付されたファイル。会議のタイトルの単語と出席者のアドレスで抽出します。このメールボックスのみが対象で、このデバイス上で処理され、サーバーへのリクエストは発生しません。\n\n1つの会話は1行（最新のメール）で表示されます。ゴミ箱、迷惑メール、招待状は除外されます。</string>
     <string name="expMeetingPrepDesc">会議カードに、出席者とのトピック別メールとファイルを表示</string>
     <string name="continueTitle">続きから再開</string>
-    <string name="continueHelp">過去2日間の未完成の下書きと、昨日または今日に開いたものの返信も整理もしていないメッセージ。「追跡中」または「後で」のメッセージはここには重複して表示されません — 上に表示されます。\n\nどのメッセージを開いたかを記憶するのはデバイスのみです。メッセージへの参照と時刻だけで、本文は含まれず、3日間保持されます。</string>
+    <string name="continueHelp">過去2日間の未完成の下書きと、昨日または今日に開いたものの返信も整理もしていないメッセージ。「追跡中」または「保留中」のメッセージはここには重複して表示されません — 上に表示されます。\n\nどのメッセージを開いたかを記憶するのはデバイスのみです。メッセージへの参照と時刻だけで、本文は含まれず、3日間保持されます。</string>
     <string name="continueDraft">下書き</string>
     <string name="continueOpenedAt">{when}に開いた</string>
     <string name="dayStatMeetings">会議</string>
@@ -2594,14 +2585,14 @@
     <string name="triageSkip">スキップ</string>
     <string name="triageSumArchive">アーカイブ済み</string>
     <string name="triageSumDelete">削除済み</string>
-    <string name="triageSumLater">後で</string>
+    <string name="triageSumLater">保留中</string>
     <string name="triageSumControl">追跡中</string>
     <string name="triageSumRead">既読</string>
     <string name="triageSumSkip">スキップ済み</string>
     <string name="triageNothing">未読メールはありません</string>
     <string name="triageDone">未読メールを整理しました</string>
     <string name="myDayDeferred">保留中</string>
-    <string name="myDayDeferredHelp">後で: 設定した時刻にメッセージが受信トレイに戻ります。送信予定: メッセージは自動的に送信されます。×で送信を取り消せます。直近の5件を表示します。</string>
+    <string name="myDayDeferredHelp">保留中: 設定した時刻にメッセージが受信トレイに戻ります。送信予定: メッセージは自動的に送信されます。×で送信を取り消せます。直近の5件を表示します。</string>
     <string name="myDayDeferredReturns">{when}に戻ります</string>
     <string name="myDayDeferredSends">{when}に送信</string>
     <string name="myDayDeferredCancel">送信を取り消す</string>
@@ -2905,7 +2896,6 @@
     <string name="meetingDeclinedSent">会議を辞退しました。主催者に通知されます</string>
     <string name="meetingDeclinedLocal">会議を辞退し、カレンダーから削除しました</string>
     <string name="barMenu">メニュー</string>
-    <string name="drawerThemeSwitch">テーマの切り替え</string>
     <string name="drawerPin">パネルを固定</string>
     <string name="drawerUnpin">パネルの固定を解除</string>
     <string name="menuSideTitle">メールボックスとフォルダーのメニュー</string>
@@ -3624,8 +3614,6 @@
     <string name="tmplReviewB">ご確認のうえ、今週末までにフィードバックをお願いします。</string>
     <string name="tmplReceivedT">受領しました。後ほど返信します</string>
     <string name="tmplReceivedB">メールを受け取りました。後ほど返信します。</string>
-    <string name="onboardingDesc1NoEx">Gmail、Yandex、Mail.ru、Outlook など、あらゆる IMAP に対応。\n\nカレンダー、連絡先、タスク、メモがメールのすぐそばに。</string>
-    <string name="onboardingDesc3NoEx">PIN と指紋認証、フィッシング警告、メール内のトラッカーのブロック。\n\nメールはサーバーからデバイスに直接届きます。</string>
     <string name="exchangeHiddenTitle">非表示の Exchange メールボックス：{n} 件</string>
     <string name="exchangeHiddenDesc">このバージョンでは Exchange に対応していません。メールボックスとそのデータはこのデバイスに残り、Exchange に対応するバージョンで戻ります。IMAP でメールを追加することもできます。</string>
     <string name="policyHiddenTitle">組織により非表示: {n}</string>
@@ -3891,7 +3879,7 @@
     <string name="noticeSafetyCaution">注意</string>
     <string name="noticeSafetyExternal">外部の送信者</string>
     <string name="noticeReadReceipt">開封確認</string>
-    <string name="noticeLaterUntil">後で: {when}</string>
+    <string name="noticeLaterUntil">保留中: {when}</string>
     <string name="noticeDsnFailed">未配信</string>
     <string name="noticeDsnDelayed">遅延中</string>
     <string name="noticeDsnDelivered">配信済み</string>
@@ -4279,7 +4267,6 @@
     <string name="composeWindowFailed">メールウィンドウを開始できませんでした</string>
     <string name="oauthGoogleUserCap">現在、Google は新しいユーザーを受け付けていません。アプリが Google の審査を通過するまで、Google でログインできるのは最大 100 人です。Gmail はアプリ パスワードで接続できます。</string>
     <string name="oauthGoogleUserCapAction">アプリ パスワードを使う</string>
-    <string name="gmailAppPwNote">Google のアプリ パスワードが必要です。Google アカウントで 2 段階認証プロセスを有効にし、「アプリ パスワード」ページでパスワードを作成してください。この方法で接続されるのはメールのみです。Google カレンダーと連絡先には Google でのログインが必要です。</string>
     <string name="assignReminded">{time} に催促済み</string>
     <string name="loginPersonalMail">個人のメール</string>
     <string name="loginWorkMail">仕事のメール</string>
@@ -4369,7 +4356,6 @@
     <string name="faq_drafts_11_q">自分の挨拶を作るには？</string>
     <string name="faq_drafts_11_a">設定 → メールボックス → 送信 → 署名 →「挨拶を追加」。文面を入力し、ボタンでフィールドを挿入します：{to_address} — 通常の挨拶と同じ宛名、{to_first_name} と {to_last_name}、{part_of_day} — 送信時刻に応じて「おはようございます」「こんにちは」「こんばんは」、そしてあなたの名前・役職・電話番号。値のないフィールドは余分な読点とともに消えます。新しい挨拶はすぐにそのメールボックスの挨拶になり、メールでは本文上の「挨拶」ボタンにすべての挨拶が表示されます。同じフィールドは署名エディタでも使えます。</string>
     <string name="gmailAppPwTitle">Gmail — アプリ パスワード</string>
-    <string name="gmailAppPwHint">Gmail はアプリ パスワードで接続します。メールアプリ専用の別のパスワードで、いつでも取り消せます。Google のメインのパスワードは入力しません。Google アカウントで 2 段階認証プロセスを有効にし、「アプリ パスワード」ページでパスワードを作成して（名前は例えば Ogneliss）、ここに入力してください。</string>
     <string name="gmailConnectGoogleServices">Google カレンダーと連絡先</string>
     <string name="gmailConnectGoogleServicesHint">Google のページが開きます。同じアカウントでログインし、カレンダーと連絡先へのアクセスを許可してください。メールはこれがなくても使えます。</string>
     <string name="googleServicesConnected">Google カレンダーと連絡先を接続しました</string>
@@ -4442,7 +4428,7 @@
     <string name="threadUnderStandaloneDesc">検索・リンク・ウィジェットからも。会話画面から開いた場合を除く</string>
     <string name="threadUnderNever">表示しない</string>
     <string name="feedFolderNames">リストのフォルダー名</string>
-    <string name="feedFolderNamesShow">表示する</string>
+    <string name="feedFolderNamesShow">「受信トレイ」以外を表示する</string>
     <string name="feedFolderNamesHide">表示しない</string>
     <string name="showAllN">すべて表示（{n}）</string>
     <string name="boardNextAt">次は {time}</string>
@@ -4646,4 +4632,11 @@
     <string name="authWrongPassword">ユーザー名またはパスワードが正しくありません</string>
     <string name="pinFingerprintBad">SHA-256 フィンガープリントではないようです</string>
     <string name="domainInvalid">ドメインを入力してください（例: example.com）</string>
+    <string name="fileHubShort">ファイル</string>
+    <string name="welcomeOneLine">すべてのメールを一か所に。カレンダー、連絡先、タスクも一緒に。</string>
+    <string name="gmailAppPwIntro">Google では、メールアプリは専用のパスワードでログインします。メインのパスワードは入力不要です。所要時間は約5分です。</string>
+    <string name="gmailStep1">Google アカウントで2段階認証プロセスをオンにします（まだの場合）。</string>
+    <string name="gmailStep1Open">Google の設定を開く</string>
+    <string name="gmailStep2">アプリ パスワードを作成します。名前は何でもかまいません（例：Ogneliss）。</string>
+    <string name="gmailStep3">16文字のパスワードをコピーし、下の欄に貼り付けます。</string>
 </resources>

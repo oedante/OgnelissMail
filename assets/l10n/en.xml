@@ -109,7 +109,6 @@
     <string name="archive">Archive</string>
     <string name="assignments">Assignments</string>
     <string name="attachFile">Attach File</string>
-    <string name="attachmentHub">File Hub</string>
     <string name="attachments">Attachments</string>
     <string name="autoClean">Auto-Clean</string>
     <string name="autoCleanDesc">Auto-delete old notifications, registrations and newsletters</string>
@@ -196,7 +195,6 @@
     <string name="from">From</string>
     <string name="fullScreen">Full Screen</string>
     <string name="general">General</string>
-    <string name="getStarted">Get Started</string>
     <string name="gptSettings">AI Assistant</string>
     <string name="gptWorksOnDevice">Works on device, no internet</string>
     <string name="highContrast">High Contrast</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Heightened alerts from important people</string>
     <string name="numberedList">Numbered list</string>
     <string name="offline">Offline</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync and EWS), Gmail, Yandex, Mail.ru, Outlook and any IMAP.\n\nCalendar, contacts, tasks and notes right next to your mail.</string>
-    <string name="onboardingDesc2">My day, Tracked and Later — what awaits a reply and what to come back to.\n\nVIPs, rules and auto-reply in a couple of taps.</string>
-    <string name="onboardingDesc3">PIN and fingerprint, phishing warnings, tracker blocking in emails, Exchange policies.\n\nMail goes from your server straight to your device.</string>
-    <string name="onboardingTitle1">All your mail\nin one place</string>
-    <string name="onboardingTitle2">Nothing slips through</string>
-    <string name="onboardingTitle3">Security</string>
     <string name="outbox">Outbox</string>
     <string name="overdue">Overdue</string>
     <string name="participants">Participants</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Preview is not supported for this format</string>
     <string name="openExternallyApp">Open externally</string>
     <string name="fileAlreadyDownloaded">The file is already downloaded</string>
-    <string name="fileHub">File Hub</string>
+    <string name="fileHub">Files from mail</string>
     <string name="docsCategory">Docs</string>
     <string name="sheetsCategory">Sheets</string>
     <string name="imagesCategory">Images</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">All</string>
     <string name="mailReminders">Emails</string>
     <string name="thisWeek">This week</string>
-    <string name="later">Later</string>
+    <string name="later">Snooze</string>
     <string name="withDate">With a date</string>
     <string name="myDayEmpty">All clear for today. Add a task below — e.g. “Call John at 3pm”</string>
     <string name="plannedEmpty">No tasks with a date or reminder</string>
@@ -2201,7 +2193,7 @@
     <string name="myDayTasks">Tasks</string>
     <string name="myDayReminders">No reply yet</string>
     <string name="myDayNow">now</string>
-    <string name="myDaySettingDesc">A pocket assistant on one screen (More menu):\n• now — the current and next meeting, “For the meeting” with related mail;\n• the day at a glance — meetings and their time, the next free slot, tasks “N of M”, today’s mail;\n• schedule by morning, afternoon and evening, overlapping meetings, overdue tasks;\n• mail in progress — Follow-up, Later, invitations, scheduled sends; mail from VIPs;\n• in the evening — how tomorrow starts.\n\nEverything is calculated on this device, without server requests. Board view and home-screen widget are there too.</string>
+    <string name="myDaySettingDesc">A pocket assistant on one screen (More menu):\n• now — the current and next meeting, “For the meeting” with related mail;\n• the day at a glance — meetings and their time, the next free slot, tasks “N of M”, today’s mail;\n• schedule by morning, afternoon and evening, overlapping meetings, overdue tasks;\n• mail in progress — Follow-up, Snoozed, invitations, scheduled sends; mail from VIPs;\n• in the evening — how tomorrow starts.\n\nEverything is calculated on this device, without server requests. Board view and home-screen widget are there too.</string>
     <string name="myDayInvites">Invitations to answer</string>
     <string name="myDayOverdue">Not done</string>
     <string name="myDayAllDay">All day</string>
@@ -2212,7 +2204,7 @@
     <string name="ntfChQuiet">Mail (silent)</string>
     <string name="ruleAllAccounts">All accounts</string>
     <string name="vipRulesTitle">VIPs and rules</string>
-    <string name="vipRulesDesc">VIP senders, subject words and rules: silent, to a folder, Later, track</string>
+    <string name="vipRulesDesc">VIP senders, subject words and rules: silent, to a folder, snooze, track</string>
     <string name="rulesSection">Rules on this device</string>
     <string name="rulesHint">Run on new Inbox mail when this device receives it, before the notification.</string>
     <string name="noDeviceRules">No rules yet</string>
@@ -2248,7 +2240,6 @@
     <string name="ruleControl">Track — “I must reply”</string>
     <string name="ruleControlDesc">The email appears in Tracked and My day</string>
     <string name="ruleControlShort">track</string>
-    <string name="ruleLater">Snooze (Later)</string>
     <string name="ruleLaterNone">Don’t snooze</string>
     <string name="ruleLaterEvening">Until this evening (6 pm)</string>
     <string name="ruleLaterTomorrow">Until tomorrow (9 am)</string>
@@ -2384,9 +2375,9 @@
     <string name="laterNextWeek">Next week</string>
     <string name="laterNoDate">No date</string>
     <string name="laterPick">Pick date and time</string>
-    <string name="laterClear">Remove from Later</string>
+    <string name="laterClear">Remove from Snoozed</string>
     <string name="laterReturned">Back now</string>
-    <string name="laterFilter">Later</string>
+    <string name="laterFilter">Snoozed</string>
     <string name="laterAll">All snoozed ({n})</string>
     <string name="laterNotifTitle">Look now: {from}</string>
     <plurals name="digestLaterN">
@@ -2518,7 +2509,7 @@
     <string name="expSectionMail">Working with mail</string>
     <string name="expSectionDay">Day and calendar</string>
     <string name="expRulesTitle">Rules on this device</string>
-    <string name="expRulesDesc">Silent, to a folder, Later, follow-up, row color</string>
+    <string name="expRulesDesc">Silent, to a folder, snooze, follow-up, row color</string>
     <string name="expRulesHint">Rules run when the device receives a new message in the Inbox — before the notification. Set them up in VIPs and rules. This switch stops all rules at once; the rules themselves are kept.</string>
     <string name="expBoardTitle">Board in My Day</string>
     <string name="expBoardDesc">Upcoming · In progress · Done</string>
@@ -2560,7 +2551,7 @@
     <string name="meetingPrepHelp">Messages from the last 30 days on the meeting\'s topic with its attendees — from them or yours to them — and the files attached to them. Picked by words from the meeting title and attendee addresses, from this mailbox only and on this device, without server requests.\n\nOne thread is one line (its latest message). Trash, spam and invitations are skipped.</string>
     <string name="expMeetingPrepDesc">Topic mail with attendees and files in the meeting card</string>
     <string name="continueTitle">Pick up where you left off</string>
-    <string name="continueHelp">Unfinished drafts from the last two days and messages you opened yesterday or today but did not answer or file away. Messages on Follow-up or Later are not repeated here — they are above.\n\nOnly the device remembers which messages you opened: the message reference and time, no text, for 3 days.</string>
+    <string name="continueHelp">Unfinished drafts from the last two days and messages you opened yesterday or today but did not answer or file away. Messages on Follow-up or Snoozed are not repeated here — they are above.\n\nOnly the device remembers which messages you opened: the message reference and time, no text, for 3 days.</string>
     <string name="continueDraft">Draft</string>
     <string name="continueOpenedAt">opened {when}</string>
     <string name="dayStatMeetings">Meetings</string>
@@ -2612,14 +2603,14 @@
     <string name="triageSkip">Skip</string>
     <string name="triageSumArchive">Archived</string>
     <string name="triageSumDelete">Deleted</string>
-    <string name="triageSumLater">Later</string>
+    <string name="triageSumLater">Snoozed</string>
     <string name="triageSumControl">Following up</string>
     <string name="triageSumRead">Read</string>
     <string name="triageSumSkip">Skipped</string>
     <string name="triageNothing">No unread mail</string>
     <string name="triageDone">Unread mail sorted</string>
     <string name="myDayDeferred">Deferred</string>
-    <string name="myDayDeferredHelp">Later: messages return to the Inbox at the set time. Scheduled send: the message goes out by itself; the cross cancels sending. The five nearest are shown.</string>
+    <string name="myDayDeferredHelp">Snoozed: messages return to the Inbox at the set time. Scheduled send: the message goes out by itself; the cross cancels sending. The five nearest are shown.</string>
     <string name="myDayDeferredReturns">returns {when}</string>
     <string name="myDayDeferredSends">sends {when}</string>
     <string name="myDayDeferredCancel">Cancel sending</string>
@@ -2923,7 +2914,6 @@
     <string name="meetingDeclinedSent">Meeting declined, the organizer will be notified</string>
     <string name="meetingDeclinedLocal">Meeting declined and removed from the calendar</string>
     <string name="barMenu">Menu</string>
-    <string name="drawerThemeSwitch">Theme switch</string>
     <string name="drawerPin">Pin panel</string>
     <string name="drawerUnpin">Unpin panel</string>
     <string name="menuSideTitle">Mailboxes and folders menu</string>
@@ -3649,8 +3639,6 @@
     <string name="tmplReviewB">Please take a look and share your feedback by the end of the week.</string>
     <string name="tmplReceivedT">Received, will reply later</string>
     <string name="tmplReceivedB">I\'ve received your message and will reply later.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook and any IMAP.\n\nCalendar, contacts, tasks and notes right next to your mail.</string>
-    <string name="onboardingDesc3NoEx">PIN and fingerprint, phishing warnings, tracker blocking in emails.\n\nMail goes from your server straight to your device.</string>
     <string name="exchangeHiddenTitle">Exchange mailboxes hidden: {n}</string>
     <string name="exchangeHiddenDesc">Exchange isn\'t supported in this version. The mailboxes and their data stay on this device and will return in a version with Exchange. You can add the mail via IMAP.</string>
     <string name="policyHiddenTitle">Hidden by your organization: {n}</string>
@@ -3918,7 +3906,7 @@
     <string name="noticeSafetyCaution">Be careful</string>
     <string name="noticeSafetyExternal">External sender</string>
     <string name="noticeReadReceipt">Read receipt</string>
-    <string name="noticeLaterUntil">Later: {when}</string>
+    <string name="noticeLaterUntil">Snoozed: {when}</string>
     <string name="noticeDsnFailed">Not delivered</string>
     <string name="noticeDsnDelayed">Delayed</string>
     <string name="noticeDsnDelivered">Delivered</string>
@@ -4306,7 +4294,6 @@
     <string name="composeWindowFailed">The email window did not start</string>
     <string name="oauthGoogleUserCap">Google isn\'t accepting new users right now: until the app passes Google\'s review, no more than 100 people can sign in with Google. You can connect Gmail with an app password.</string>
     <string name="oauthGoogleUserCapAction">Use an app password</string>
-    <string name="gmailAppPwNote">You need a Google app password: turn on 2-Step Verification in your Google Account and create a password on the “App passwords” page. This connects mail only; Google Calendar and Contacts need sign-in with Google.</string>
     <string name="assignReminded">Reminded at {time}</string>
     <string name="loginPersonalMail">Personal email</string>
     <string name="loginWorkMail">Work email</string>
@@ -4396,7 +4383,6 @@
     <string name="faq_drafts_11_q">How do I make my own greeting?</string>
     <string name="faq_drafts_11_a">Settings → mailbox → Sending → Signatures → “Add custom greeting”. Type the text and insert fields with the buttons: {to_address} — the name as in the standard greeting; {to_first_name} and {to_last_name}; {part_of_day} — “Good morning”, “Good afternoon” or “Good evening” by the time of sending; your name, job title and phone. A field without a value disappears together with the extra comma. A new greeting becomes the mailbox greeting right away, and in a message all your greetings are in the “Greeting” button above the text. The same fields are available in the signature editor.</string>
     <string name="gmailAppPwTitle">Gmail — app password</string>
-    <string name="gmailAppPwHint">Gmail connects with an app password — a separate password for mail apps that you can revoke at any time; you don\'t enter your main Google password. Turn on 2-Step Verification in your Google Account, create a password on the “App passwords” page (name it, for example, Ogneliss) and enter it here.</string>
     <string name="gmailConnectGoogleServices">Google Calendar and Contacts</string>
     <string name="gmailConnectGoogleServicesHint">A Google page will open: sign in with the same account and allow access to your calendar and contacts. Mail works without this too.</string>
     <string name="googleServicesConnected">Google Calendar and Contacts connected</string>
@@ -4469,7 +4455,7 @@
     <string name="threadUnderStandaloneDesc">Also from search, links and widgets — whenever the email isn\'t opened from the conversation screen</string>
     <string name="threadUnderNever">Never</string>
     <string name="feedFolderNames">Folder names in the list</string>
-    <string name="feedFolderNamesShow">Show</string>
+    <string name="feedFolderNamesShow">Show, except Inbox</string>
     <string name="feedFolderNamesHide">Hide</string>
     <string name="showAllN">Show all ({n})</string>
     <string name="boardNextAt">Next at {time}</string>
@@ -4673,4 +4659,11 @@
     <string name="authWrongPassword">Wrong username or password</string>
     <string name="pinFingerprintBad">This doesn’t look like a SHA-256 fingerprint</string>
     <string name="domainInvalid">Enter a domain, for example example.com</string>
+    <string name="fileHubShort">Files</string>
+    <string name="welcomeOneLine">All your mail in one place — with your calendar, contacts and tasks.</string>
+    <string name="gmailAppPwIntro">Google lets mail apps in with a separate password — you never enter your main one. It takes about 5 minutes.</string>
+    <string name="gmailStep1">Turn on 2-Step Verification in your Google account if it is not on yet.</string>
+    <string name="gmailStep1Open">Open Google settings</string>
+    <string name="gmailStep2">Create an app password. Any name will do, for example Ogneliss.</string>
+    <string name="gmailStep3">Copy the 16-letter password and paste it into the field below.</string>
 </resources>

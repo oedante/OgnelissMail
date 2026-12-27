@@ -109,7 +109,6 @@
     <string name="archive">Archiwum</string>
     <string name="assignments">Zlecenia</string>
     <string name="attachFile">Dołącz plik</string>
-    <string name="attachmentHub">Centrum plików</string>
     <string name="attachments">Załączniki</string>
     <string name="autoClean">Automatyczne czyszczenie</string>
     <string name="autoCleanDesc">Automatyczne usuwanie starych powiadomień, rejestracji i newsletterów</string>
@@ -196,7 +195,6 @@
     <string name="from">Od</string>
     <string name="fullScreen">Pełny ekran</string>
     <string name="general">Ogólne</string>
-    <string name="getStarted">Rozpocznij</string>
     <string name="gptSettings">Asystent AI</string>
     <string name="gptWorksOnDevice">Działa na urządzeniu, bez internetu</string>
     <string name="highContrast">Wysoki kontrast</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Wzmocnione powiadomienia od ważnych osób</string>
     <string name="numberedList">Lista numerowana</string>
     <string name="offline">Offline</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync i EWS), Gmail, Yandex, Mail.ru, Outlook i dowolny IMAP.\n\nKalendarz, kontakty, zadania i notatki tuż obok poczty.</string>
-    <string name="onboardingDesc2">Mój dzień, Śledzone i Później: co czeka na odpowiedź i do czego wrócić.\n\nVIP-y, reguły i automatyczna odpowiedź w kilku dotknięciach.</string>
-    <string name="onboardingDesc3">PIN i odcisk palca, ostrzeżenia przed phishingiem, blokowanie trackerów w wiadomościach, zasady Exchange.\n\nPoczta trafia z Twojego serwera prosto na urządzenie.</string>
-    <string name="onboardingTitle1">Cała poczta\nw jednym miejscu</string>
-    <string name="onboardingTitle2">Nic nie umknie</string>
-    <string name="onboardingTitle3">Bezpieczeństwo</string>
     <string name="outbox">Skrzynka nadawcza</string>
     <string name="overdue">Zaległe</string>
     <string name="participants">Uczestnicy</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Podgląd nie jest obsługiwany dla tego formatu</string>
     <string name="openExternallyApp">Otwórz w innej aplikacji</string>
     <string name="fileAlreadyDownloaded">Plik został już pobrany</string>
-    <string name="fileHub">Centrum plików</string>
+    <string name="fileHub">Pliki z wiadomości</string>
     <string name="docsCategory">Dokumenty</string>
     <string name="sheetsCategory">Arkusze</string>
     <string name="imagesCategory">Obrazy</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Wszystkie</string>
     <string name="mailReminders">E-maile</string>
     <string name="thisWeek">W tym tygodniu</string>
-    <string name="later">Później</string>
+    <string name="later">Odłóż</string>
     <string name="withDate">Z terminem</string>
     <string name="myDayEmpty">Na dziś wszystko załatwione. Dodaj zadanie poniżej, np. „Zadzwonić do Jana o 15:00”</string>
     <string name="plannedEmpty">Brak zadań z datą lub przypomnieniem</string>
@@ -2229,7 +2221,7 @@
     <string name="myDayTasks">Zadania</string>
     <string name="myDayReminders">Brak odpowiedzi</string>
     <string name="myDayNow">teraz</string>
-    <string name="myDaySettingDesc">Kieszonkowy asystent na jednym ekranie (menu Więcej):\n• teraz — bieżące i następne spotkanie, „Na spotkanie” z powiązaną pocztą;\n• dzień w skrócie — spotkania i ich godziny, najbliższe wolne okno, zadania „N z M”, dzisiejsza poczta;\n• plan na rano, popołudnie i wieczór, nakładające się spotkania, zaległe zadania;\n• poczta w toku — Śledzone, Później, zaproszenia, zaplanowane wysyłki; poczta od VIP-ów;\n• wieczorem — jak zaczyna się jutro.\n\nWszystko jest obliczane na tym urządzeniu, bez zapytań do serwera. Dostępny jest też widok tablicy i widżet ekranu głównego.</string>
+    <string name="myDaySettingDesc">Kieszonkowy asystent na jednym ekranie (menu Więcej):\n• teraz — bieżące i następne spotkanie, „Na spotkanie” z powiązaną pocztą;\n• dzień w skrócie — spotkania i ich godziny, najbliższe wolne okno, zadania „N z M”, dzisiejsza poczta;\n• plan na rano, popołudnie i wieczór, nakładające się spotkania, zaległe zadania;\n• poczta w toku — Śledzone, Odłożone, zaproszenia, zaplanowane wysyłki; poczta od VIP-ów;\n• wieczorem — jak zaczyna się jutro.\n\nWszystko jest obliczane na tym urządzeniu, bez zapytań do serwera. Dostępny jest też widok tablicy i widżet ekranu głównego.</string>
     <string name="myDayInvites">Zaproszenia bez odpowiedzi</string>
     <string name="myDayOverdue">Niewykonane</string>
     <string name="myDayAllDay">Cały dzień</string>
@@ -2240,7 +2232,7 @@
     <string name="ntfChQuiet">Poczta (bez dźwięku)</string>
     <string name="ruleAllAccounts">Wszystkie konta</string>
     <string name="vipRulesTitle">VIP-y i reguły</string>
-    <string name="vipRulesDesc">Nadawcy VIP, słowa w temacie i reguły: po cichu, do folderu, Później, śledź</string>
+    <string name="vipRulesDesc">Nadawcy VIP, słowa w temacie i reguły: po cichu, do folderu, odłóż, śledź</string>
     <string name="rulesSection">Reguły na urządzeniu</string>
     <string name="rulesHint">Działają na nową pocztę w Odebranych, gdy to urządzenie ją odbierze, przed powiadomieniem.</string>
     <string name="noDeviceRules">Na razie brak reguł</string>
@@ -2276,7 +2268,6 @@
     <string name="ruleControl">Śledź — „muszę odpowiedzieć”</string>
     <string name="ruleControlDesc">Wiadomość pojawi się w Śledzonych i w Moim dniu</string>
     <string name="ruleControlShort">śledź</string>
-    <string name="ruleLater">Odłóż (Później)</string>
     <string name="ruleLaterNone">Nie odkładaj</string>
     <string name="ruleLaterEvening">Do wieczora (18:00)</string>
     <string name="ruleLaterTomorrow">Do jutra (9:00)</string>
@@ -2418,9 +2409,9 @@
     <string name="laterNextWeek">W przyszłym tygodniu</string>
     <string name="laterNoDate">Bez daty</string>
     <string name="laterPick">Wybierz datę i godzinę</string>
-    <string name="laterClear">Usuń z „Później”</string>
+    <string name="laterClear">Usuń z odłożonych</string>
     <string name="laterReturned">Już wróciły</string>
-    <string name="laterFilter">Później</string>
+    <string name="laterFilter">Odłożone</string>
     <string name="laterAll">Wszystkie odłożone ({n})</string>
     <string name="laterNotifTitle">Zajrzyj teraz: {from}</string>
     <plurals name="digestLaterN">
@@ -2554,7 +2545,7 @@
     <string name="expSectionMail">Praca z pocztą</string>
     <string name="expSectionDay">Dzień i kalendarz</string>
     <string name="expRulesTitle">Reguły na urządzeniu</string>
-    <string name="expRulesDesc">Bez dźwięku, do folderu, Później, śledzenie, kolor wiersza</string>
+    <string name="expRulesDesc">Bez dźwięku, do folderu, odłóż, śledzenie, kolor wiersza</string>
     <string name="expRulesHint">Reguły działają, gdy urządzenie odbierze nową wiadomość w Odebranych — przed powiadomieniem. Skonfiguruj je w VIP-ach i regułach. Ten przełącznik zatrzymuje wszystkie reguły naraz; same reguły zostają zachowane.</string>
     <string name="expBoardTitle">Tablica w Moim dniu</string>
     <string name="expBoardDesc">Nadchodzące · W toku · Gotowe</string>
@@ -2596,7 +2587,7 @@
     <string name="meetingPrepHelp">Wiadomości z ostatnich 30 dni na temat spotkania z jego uczestnikami — od nich lub Twoje do nich — oraz dołączone do nich pliki. Wybierane według słów z tytułu spotkania i adresów uczestników, tylko z tej skrzynki i na tym urządzeniu, bez zapytań do serwera.\n\nJedna konwersacja to jeden wiersz (jej ostatnia wiadomość). Kosz, spam i zaproszenia są pomijane.</string>
     <string name="expMeetingPrepDesc">W karcie spotkania — poczta na ten temat z uczestnikami i pliki</string>
     <string name="continueTitle">Kontynuuj od miejsca, w którym skończyłeś</string>
-    <string name="continueHelp">Niedokończone wersje robocze z ostatnich dwóch dni oraz wiadomości, które otworzyłeś wczoraj lub dziś, ale nie odpowiedziałeś ani nie zarchiwizowałeś. Wiadomości ze Śledzonych lub Później nie powtarzają się tutaj — są wyżej.\n\nTylko urządzenie pamięta, które wiadomości otworzyłeś: odnośnik do wiadomości i godzinę, bez treści, przez 3 dni.</string>
+    <string name="continueHelp">Niedokończone wersje robocze z ostatnich dwóch dni oraz wiadomości, które otworzyłeś wczoraj lub dziś, ale nie odpowiedziałeś ani nie zarchiwizowałeś. Wiadomości ze Śledzonych lub Odłożonych nie powtarzają się tutaj — są wyżej.\n\nTylko urządzenie pamięta, które wiadomości otworzyłeś: odnośnik do wiadomości i godzinę, bez treści, przez 3 dni.</string>
     <string name="continueDraft">Wersja robocza</string>
     <string name="continueOpenedAt">otwarto {when}</string>
     <string name="dayStatMeetings">Spotkania</string>
@@ -2648,14 +2639,14 @@
     <string name="triageSkip">Pomiń</string>
     <string name="triageSumArchive">Zarchiwizowane</string>
     <string name="triageSumDelete">Usunięte</string>
-    <string name="triageSumLater">Później</string>
+    <string name="triageSumLater">Odłożono</string>
     <string name="triageSumControl">Śledzone</string>
     <string name="triageSumRead">Przeczytane</string>
     <string name="triageSumSkip">Pominięte</string>
     <string name="triageNothing">Brak nieprzeczytanych wiadomości</string>
     <string name="triageDone">Nieprzeczytane wiadomości posortowane</string>
     <string name="myDayDeferred">Odłożone</string>
-    <string name="myDayDeferredHelp">Później: wiadomości wracają do Odebranych o ustawionej godzinie. Zaplanowane wysyłanie: wiadomość wychodzi sama; krzyżyk anuluje wysyłanie. Pokazano pięć najbliższych.</string>
+    <string name="myDayDeferredHelp">Odłożone: wiadomości wracają do Odebranych o ustawionej godzinie. Zaplanowane wysyłanie: wiadomość wychodzi sama; krzyżyk anuluje wysyłanie. Pokazano pięć najbliższych.</string>
     <string name="myDayDeferredReturns">wróci {when}</string>
     <string name="myDayDeferredSends">wysyłka {when}</string>
     <string name="myDayDeferredCancel">Anuluj wysyłanie</string>
@@ -2959,7 +2950,6 @@
     <string name="meetingDeclinedSent">Spotkanie odrzucone, organizator otrzyma powiadomienie</string>
     <string name="meetingDeclinedLocal">Spotkanie odrzucone i usunięte z kalendarza</string>
     <string name="barMenu">Menu</string>
-    <string name="drawerThemeSwitch">Przełącznik motywu</string>
     <string name="drawerPin">Przypnij panel</string>
     <string name="drawerUnpin">Odepnij panel</string>
     <string name="menuSideTitle">Menu skrzynek i folderów</string>
@@ -3699,8 +3689,6 @@
     <string name="tmplReviewB">Proszę o przejrzenie i przekazanie opinii do końca tygodnia.</string>
     <string name="tmplReceivedT">Otrzymałem, odpowiem później</string>
     <string name="tmplReceivedB">Otrzymałem Twoją wiadomość i odpowiem później.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook i dowolny IMAP.\n\nKalendarz, kontakty, zadania i notatki tuż obok poczty.</string>
-    <string name="onboardingDesc3NoEx">PIN i odcisk palca, ostrzeżenia przed phishingiem, blokowanie trackerów w wiadomościach.\n\nPoczta trafia z Twojego serwera prosto na urządzenie.</string>
     <string name="exchangeHiddenTitle">Ukryte skrzynki Exchange: {n}</string>
     <string name="exchangeHiddenDesc">Exchange nie jest obsługiwany w tej wersji. Skrzynki i ich dane zostają na tym urządzeniu i wrócą w wersji z obsługą Exchange. Możesz dodać pocztę przez IMAP.</string>
     <string name="policyHiddenTitle">Ukryte przez organizację: {n}</string>
@@ -3972,7 +3960,7 @@
     <string name="noticeSafetyCaution">Uwaga</string>
     <string name="noticeSafetyExternal">Nadawca zewnętrzny</string>
     <string name="noticeReadReceipt">Potwierdzenie odczytu</string>
-    <string name="noticeLaterUntil">Później: {when}</string>
+    <string name="noticeLaterUntil">Odłożono: {when}</string>
     <string name="noticeDsnFailed">Nie doręczono</string>
     <string name="noticeDsnDelayed">Opóźnione</string>
     <string name="noticeDsnDelivered">Doręczono</string>
@@ -4360,7 +4348,6 @@
     <string name="composeWindowFailed">Okno wiadomości nie uruchomiło się</string>
     <string name="oauthGoogleUserCap">Google nie przyjmuje teraz nowych użytkowników: dopóki aplikacja nie przejdzie weryfikacji Google, przez Google może zalogować się najwyżej 100 osób. Gmail możesz podłączyć hasłem do aplikacji.</string>
     <string name="oauthGoogleUserCapAction">Użyj hasła do aplikacji</string>
-    <string name="gmailAppPwNote">Potrzebne jest hasło do aplikacji Google: włącz weryfikację dwuetapową na koncie Google i utwórz hasło na stronie „Hasła do aplikacji”. W ten sposób łączy się tylko poczta; Kalendarz i Kontakty Google wymagają logowania przez Google.</string>
     <string name="assignReminded">Przypomniano o {time}</string>
     <string name="loginPersonalMail">Poczta prywatna</string>
     <string name="loginWorkMail">Poczta służbowa</string>
@@ -4450,7 +4437,6 @@
     <string name="faq_drafts_11_q">Jak utworzyć własne powitanie?</string>
     <string name="faq_drafts_11_a">Ustawienia → skrzynka → Wysyłanie → Podpisy → „Dodaj własne powitanie”. Wpisz tekst i wstaw pola przyciskami: {to_address} — imię jak w standardowym powitaniu; {to_first_name} i {to_last_name}; {part_of_day} — „Dzień dobry” lub „Dobry wieczór” zależnie od godziny wysłania; Twoje imię, stanowisko i telefon. Pole bez wartości znika razem z nadmiarowym przecinkiem. Nowe powitanie od razu staje się powitaniem skrzynki, a w wiadomości wszystkie Twoje powitania są w przycisku „Powitanie” nad tekstem. Te same pola są w edytorze podpisu.</string>
     <string name="gmailAppPwTitle">Gmail — hasło do aplikacji</string>
-    <string name="gmailAppPwHint">Gmail łączy się za pomocą hasła do aplikacji — osobnego hasła dla programów pocztowych, które można w każdej chwili unieważnić; nie wpisujesz hasła Google. Włącz weryfikację dwuetapową na koncie Google, utwórz hasło na stronie „Hasła do aplikacji” (np. o nazwie Ogneliss) i wpisz je tutaj.</string>
     <string name="gmailConnectGoogleServices">Kalendarz i Kontakty Google</string>
     <string name="gmailConnectGoogleServicesHint">Otworzy się strona Google: zaloguj się tym samym kontem i zezwól na dostęp do kalendarza i kontaktów. Poczta działa także bez tego.</string>
     <string name="googleServicesConnected">Kalendarz i Kontakty Google połączone</string>
@@ -4523,7 +4509,7 @@
     <string name="threadUnderStandaloneDesc">Także z wyszukiwania, linku lub widżetu — gdy wiadomość nie jest otwarta z ekranu rozmowy</string>
     <string name="threadUnderNever">Nigdy</string>
     <string name="feedFolderNames">Nazwy folderów na liście</string>
-    <string name="feedFolderNamesShow">Pokazuj</string>
+    <string name="feedFolderNamesShow">Pokazuj oprócz „Odebrane”</string>
     <string name="feedFolderNamesHide">Nie pokazuj</string>
     <string name="showAllN">Pokaż wszystkich ({n})</string>
     <string name="boardNextAt">Najbliższe o {time}</string>
@@ -4727,4 +4713,11 @@
     <string name="authWrongPassword">Nieprawidłowy login lub hasło</string>
     <string name="pinFingerprintBad">To nie wygląda na odcisk SHA-256</string>
     <string name="domainInvalid">Wpisz domenę, np. example.com</string>
+    <string name="fileHubShort">Pliki</string>
+    <string name="welcomeOneLine">Cała poczta w jednym miejscu — z kalendarzem, kontaktami i zadaniami.</string>
+    <string name="gmailAppPwIntro">Google wpuszcza aplikacje pocztowe na osobne hasło, głównego nie trzeba podawać. Zajmie to około 5 minut.</string>
+    <string name="gmailStep1">Włącz weryfikację dwuetapową na koncie Google, jeśli nie jest jeszcze włączona.</string>
+    <string name="gmailStep1Open">Otwórz ustawienia Google</string>
+    <string name="gmailStep2">Utwórz hasło do aplikacji. Nazwa dowolna, na przykład Ogneliss.</string>
+    <string name="gmailStep3">Skopiuj 16-literowe hasło i wklej je w polu poniżej.</string>
 </resources>

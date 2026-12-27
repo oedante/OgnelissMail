@@ -109,7 +109,6 @@
     <string name="archive">الأرشيف</string>
     <string name="assignments">التكليفات</string>
     <string name="attachFile">إرفاق ملف</string>
-    <string name="attachmentHub">مركز الملفات</string>
     <string name="attachments">المرفقات</string>
     <string name="autoClean">التنظيف التلقائي</string>
     <string name="autoCleanDesc">حذف الإشعارات وطلبات التسجيل والنشرات القديمة تلقائيًا</string>
@@ -196,7 +195,6 @@
     <string name="from">من</string>
     <string name="fullScreen">ملء الشاشة</string>
     <string name="general">عام</string>
-    <string name="getStarted">ابدأ</string>
     <string name="gptSettings">مساعد الذكاء الاصطناعي</string>
     <string name="gptWorksOnDevice">يعمل على الجهاز، بدون إنترنت</string>
     <string name="highContrast">تباين عالٍ</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">تنبيهات معزَّزة من الأشخاص المهمين</string>
     <string name="numberedList">قائمة مرقّمة</string>
     <string name="offline">لا يوجد اتصال</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync وEWS) وGmail وYandex وMail.ru وOutlook وأي IMAP.\n\nالتقويم وجهات الاتصال والمهام والملاحظات بجوار بريدك مباشرة.</string>
-    <string name="onboardingDesc2">«يومي» و«قيد المتابعة» و«لاحقًا» — ما ينتظر الرد وما ستعود إليه.\n\nرسائل VIP والقواعد والرد التلقائي بنقرتين.</string>
-    <string name="onboardingDesc3">رمز PIN وبصمة الإصبع وتحذيرات التصيّد الاحتيالي وحظر أدوات التتبع في الرسائل وسياسات Exchange.\n\nيصل البريد من خادمك مباشرةً إلى جهازك.</string>
-    <string name="onboardingTitle1">كل بريدك\nفي مكان واحد</string>
-    <string name="onboardingTitle2">لا شيء يفوتك</string>
-    <string name="onboardingTitle3">الأمان</string>
     <string name="outbox">صندوق الصادر</string>
     <string name="overdue">متأخرة</string>
     <string name="participants">الحضور</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">المعاينة غير مدعومة لهذه الصيغة</string>
     <string name="openExternallyApp">فتح في تطبيق آخر</string>
     <string name="fileAlreadyDownloaded">الملف منزَّل على الجهاز بالفعل</string>
-    <string name="fileHub">مركز الملفات</string>
+    <string name="fileHub">ملفات الرسائل</string>
     <string name="docsCategory">المستندات</string>
     <string name="sheetsCategory">جداول البيانات</string>
     <string name="imagesCategory">الصور</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">الكل</string>
     <string name="mailReminders">الرسائل</string>
     <string name="thisWeek">هذا الأسبوع</string>
-    <string name="later">لاحقًا</string>
+    <string name="later">تأجيل</string>
     <string name="withDate">بتاريخ</string>
     <string name="myDayEmpty">لا شيء مخطط لهذا اليوم. أضف مهمة أدناه — مثل «اتصل بـ John الساعة 3 مساءً»</string>
     <string name="plannedEmpty">لا توجد مهام بتاريخ أو تذكير</string>
@@ -2252,7 +2244,7 @@
     <string name="myDayTasks">المهام</string>
     <string name="myDayReminders">بلا رد</string>
     <string name="myDayNow">جارٍ الآن</string>
-    <string name="myDaySettingDesc">مساعد جيبي في شاشة واحدة (قائمة المزيد):\n• الآن — الاجتماع الحالي والتالي، و«للاجتماع» مع البريد المرتبط به؛\n• اليوم في لمحة — الاجتماعات وأوقاتها، أقرب فترة فارغة، المهام «N من M»، بريد اليوم؛\n• جدول الصباح والظهيرة والمساء، والاجتماعات المتداخلة، والمهام المتأخرة؛\n• البريد قيد العمل — قيد المتابعة، لاحقًا، الدعوات، الإرسال المجدول؛ بريد VIP؛\n• في المساء — كيف يبدأ الغد.\n\nيُحسب كل شيء على هذا الجهاز دون طلبات إلى الخادم. وتتوفر أيضًا طريقة عرض اللوحة وأداة الشاشة الرئيسية.</string>
+    <string name="myDaySettingDesc">مساعد جيبي في شاشة واحدة (قائمة المزيد):\n• الآن — الاجتماع الحالي والتالي، و«للاجتماع» مع البريد المرتبط به؛\n• اليوم في لمحة — الاجتماعات وأوقاتها، أقرب فترة فارغة، المهام «N من M»، بريد اليوم؛\n• جدول الصباح والظهيرة والمساء، والاجتماعات المتداخلة، والمهام المتأخرة؛\n• البريد قيد العمل — قيد المتابعة، المؤجلة، الدعوات، الإرسال المجدول؛ بريد VIP؛\n• في المساء — كيف يبدأ الغد.\n\nيُحسب كل شيء على هذا الجهاز دون طلبات إلى الخادم. وتتوفر أيضًا طريقة عرض اللوحة وأداة الشاشة الرئيسية.</string>
     <string name="myDayInvites">دعوات بلا رد</string>
     <string name="myDayOverdue">غير منجزة</string>
     <string name="myDayAllDay">طوال اليوم</string>
@@ -2263,7 +2255,7 @@
     <string name="ntfChQuiet">البريد (بلا صوت)</string>
     <string name="ruleAllAccounts">كل الحسابات</string>
     <string name="vipRulesTitle">VIP والقواعد</string>
-    <string name="vipRulesDesc">مرسلو VIP وكلمات الموضوع والقواعد: صامتة، إلى مجلد، لاحقًا، قيد المتابعة</string>
+    <string name="vipRulesDesc">مرسلو VIP وكلمات الموضوع والقواعد: صامتة، إلى مجلد، تأجيل، قيد المتابعة</string>
     <string name="rulesSection">القواعد على الجهاز</string>
     <string name="rulesHint">تُطبَّق على الرسائل الجديدة في البريد الوارد عندما يستلمها هذا الجهاز، قبل الإشعار.</string>
     <string name="noDeviceRules">لا توجد قواعد بعد</string>
@@ -2299,7 +2291,6 @@
     <string name="ruleControl">قيد المتابعة — «عليّ الرد»</string>
     <string name="ruleControlDesc">ستظهر الرسالة في «قيد المتابعة» وفي «يومي»</string>
     <string name="ruleControlShort">قيد المتابعة</string>
-    <string name="ruleLater">تأجيل (لاحقًا)</string>
     <string name="ruleLaterNone">عدم التأجيل</string>
     <string name="ruleLaterEvening">حتى المساء (18:00)</string>
     <string name="ruleLaterTomorrow">حتى الغد (9:00)</string>
@@ -2447,9 +2438,9 @@
     <string name="laterNextWeek">الأسبوع القادم</string>
     <string name="laterNoDate">بدون تاريخ</string>
     <string name="laterPick">اختيار التاريخ والوقت</string>
-    <string name="laterClear">إزالة من “لاحقًا”</string>
+    <string name="laterClear">إزالة من “المؤجلة”</string>
     <string name="laterReturned">عادت الآن</string>
-    <string name="laterFilter">لاحقًا</string>
+    <string name="laterFilter">المؤجلة</string>
     <string name="laterAll">كل المؤجلة ({n})</string>
     <string name="laterNotifTitle">اطّلع الآن: {from}</string>
     <plurals name="digestLaterN">
@@ -2585,7 +2576,7 @@
     <string name="expSectionMail">العمل مع البريد</string>
     <string name="expSectionDay">اليوم والتقويم</string>
     <string name="expRulesTitle">القواعد على الجهاز</string>
-    <string name="expRulesDesc">بلا صوت، إلى مجلد، لاحقًا، قيد المتابعة، لون السطر</string>
+    <string name="expRulesDesc">بلا صوت، إلى مجلد، تأجيل، قيد المتابعة، لون السطر</string>
     <string name="expRulesHint">تعمل القواعد عندما يستلم الجهاز رسالة جديدة في البريد الوارد — قبل الإشعار. اضبطها في VIP والقواعد. يوقف هذا المفتاح كل القواعد دفعة واحدة؛ وتبقى القواعد نفسها محفوظة.</string>
     <string name="expBoardTitle">اللوحة في «يومي»</string>
     <string name="expBoardDesc">القادمة · قيد التنفيذ · تم</string>
@@ -2627,7 +2618,7 @@
     <string name="meetingPrepHelp">رسائل آخر 30 يومًا حول موضوع الاجتماع مع حضوره — منهم أو منك إليهم — والملفات المرفقة بها. تُختار بحسب كلمات من عنوان الاجتماع وعناوين الحضور، من صندوق البريد هذا فقط وعلى هذا الجهاز، دون طلبات إلى الخادم.\n\nالمحادثة الواحدة سطر واحد (آخر رسالة فيها). تُتجاهل سلة المهملات والبريد العشوائي والدعوات.</string>
     <string name="expMeetingPrepDesc">في بطاقة الاجتماع — بريد الموضوع مع الحضور والمرفقات</string>
     <string name="continueTitle">أكمل من حيث توقفت</string>
-    <string name="continueHelp">المسودات غير المكتملة من آخر يومين والرسائل التي فتحتها أمس أو اليوم ولم ترد عليها ولم تنقلها إلى الأرشيف. لا تتكرر هنا الرسائل في «قيد المتابعة» أو «لاحقًا» — فهي أعلاه.\n\nيتذكر الجهاز وحده الرسائل التي فتحتها: مرجع الرسالة ووقتها دون نصها، لمدة 3 أيام.</string>
+    <string name="continueHelp">المسودات غير المكتملة من آخر يومين والرسائل التي فتحتها أمس أو اليوم ولم ترد عليها ولم تنقلها إلى الأرشيف. لا تتكرر هنا الرسائل في «قيد المتابعة» أو «المؤجلة» — فهي أعلاه.\n\nيتذكر الجهاز وحده الرسائل التي فتحتها: مرجع الرسالة ووقتها دون نصها، لمدة 3 أيام.</string>
     <string name="continueDraft">مسودة</string>
     <string name="continueOpenedAt">فُتحت {when}</string>
     <string name="dayStatMeetings">الاجتماعات</string>
@@ -2679,14 +2670,14 @@
     <string name="triageSkip">تخطّي</string>
     <string name="triageSumArchive">في الأرشيف</string>
     <string name="triageSumDelete">محذوفة</string>
-    <string name="triageSumLater">لاحقًا</string>
+    <string name="triageSumLater">مؤجلة</string>
     <string name="triageSumControl">قيد المتابعة</string>
     <string name="triageSumRead">مقروءة</string>
     <string name="triageSumSkip">تم تخطيها</string>
     <string name="triageNothing">لا توجد رسائل غير مقروءة</string>
     <string name="triageDone">تم فرز الرسائل غير المقروءة</string>
     <string name="myDayDeferred">المؤجلة</string>
-    <string name="myDayDeferredHelp">لاحقًا: تعود الرسائل إلى البريد الوارد في الوقت المحدد. الإرسال المجدول: تُرسل الرسالة تلقائيًا؛ وتلغي علامة × الإرسال. تُعرض أقرب خمس.</string>
+    <string name="myDayDeferredHelp">المؤجلة: تعود الرسائل إلى البريد الوارد في الوقت المحدد. الإرسال المجدول: تُرسل الرسالة تلقائيًا؛ وتلغي علامة × الإرسال. تُعرض أقرب خمس.</string>
     <string name="myDayDeferredReturns">تعود {when}</string>
     <string name="myDayDeferredSends">سيُرسل {when}</string>
     <string name="myDayDeferredCancel">إلغاء الإرسال</string>
@@ -2990,7 +2981,6 @@
     <string name="meetingDeclinedSent">تم رفض الاجتماع، وسيتلقى المنظّم إشعارًا</string>
     <string name="meetingDeclinedLocal">تم رفض الاجتماع وإزالته من التقويم</string>
     <string name="barMenu">القائمة</string>
-    <string name="drawerThemeSwitch">تبديل المظهر</string>
     <string name="drawerPin">تثبيت اللوحة</string>
     <string name="drawerUnpin">إلغاء تثبيت اللوحة</string>
     <string name="menuSideTitle">قائمة صناديق البريد والمجلدات</string>
@@ -3744,8 +3734,6 @@
     <string name="tmplReviewB">أرجو الاطلاع وإرسال ملاحظاتك قبل نهاية الأسبوع.</string>
     <string name="tmplReceivedT">تم الاستلام، سأرد لاحقًا</string>
     <string name="tmplReceivedB">تم استلام رسالتك وسأرد لاحقًا.</string>
-    <string name="onboardingDesc1NoEx">Gmail وYandex وMail.ru وOutlook وأي خادم IMAP.\n\nالتقويم وجهات الاتصال والمهام والملاحظات بجوار بريدك مباشرة.</string>
-    <string name="onboardingDesc3NoEx">PIN وبصمة الإصبع وتحذيرات من التصيّد الاحتيالي وحظر أدوات التتبع في الرسائل.\n\nيصل البريد من خادمك مباشرة إلى جهازك.</string>
     <string name="exchangeHiddenTitle">صناديق بريد Exchange المخفية: {n}</string>
     <string name="exchangeHiddenDesc">Exchange غير مدعوم في هذا الإصدار. تبقى صناديق البريد وبياناتها على هذا الجهاز وستعود في إصدار يدعم Exchange. يمكنك إضافة البريد عبر IMAP.</string>
     <string name="policyHiddenTitle">أخفتها مؤسستك: {n}</string>
@@ -4021,7 +4009,7 @@
     <string name="noticeSafetyCaution">انتبه</string>
     <string name="noticeSafetyExternal">مرسل خارجي</string>
     <string name="noticeReadReceipt">إشعار القراءة</string>
-    <string name="noticeLaterUntil">لاحقًا: {when}</string>
+    <string name="noticeLaterUntil">مؤجلة: {when}</string>
     <string name="noticeDsnFailed">لم يتم التسليم</string>
     <string name="noticeDsnDelayed">متأخر</string>
     <string name="noticeDsnDelivered">تم التسليم</string>
@@ -4409,7 +4397,6 @@
     <string name="composeWindowFailed">لم تبدأ نافذة الرسالة</string>
     <string name="oauthGoogleUserCap">لا يقبل Google مستخدمين جددًا حاليًا: إلى أن يجتاز التطبيق مراجعة Google، يمكن لـ 100 شخص على الأكثر تسجيل الدخول عبر Google. يمكنك ربط Gmail بكلمة مرور التطبيق.</string>
     <string name="oauthGoogleUserCapAction">استخدام كلمة مرور التطبيق</string>
-    <string name="gmailAppPwNote">تحتاج إلى كلمة مرور تطبيق من Google: فعّل التحقق بخطوتين في حساب Google وأنشئ كلمة مرور في صفحة «كلمات مرور التطبيقات». بهذه الطريقة يُربط البريد فقط؛ أما تقويم Google وجهات الاتصال فيتطلبان تسجيل الدخول عبر Google.</string>
     <string name="assignReminded">تم التذكير في {time}</string>
     <string name="loginPersonalMail">البريد الشخصي</string>
     <string name="loginWorkMail">بريد العمل</string>
@@ -4499,7 +4486,6 @@
     <string name="faq_drafts_11_q">كيف أنشئ تحية خاصة بي؟</string>
     <string name="faq_drafts_11_a">الإعدادات ← صندوق البريد ← الإرسال ← التوقيعات ← «إضافة تحية مخصصة». اكتب النص وأدرج الحقول بالأزرار: {to_address} — الاسم كما في التحية القياسية؛ {to_first_name} و{to_last_name}؛ {part_of_day} — «صباح الخير» أو «مساء الخير» حسب وقت الإرسال؛ واسمك ومسماك الوظيفي وهاتفك. يختفي الحقل الذي لا قيمة له مع الفاصلة الزائدة. تصبح التحية الجديدة فورًا تحية صندوق البريد، وفي الرسالة تجد كل تحياتك في زر «التحية» فوق النص. الحقول نفسها متاحة في محرر التوقيع.</string>
     <string name="gmailAppPwTitle">Gmail — كلمة مرور التطبيق</string>
-    <string name="gmailAppPwHint">يتصل Gmail بكلمة مرور التطبيق، وهي كلمة مرور منفصلة لتطبيقات البريد يمكنك إلغاؤها في أي وقت؛ ولا تحتاج إلى إدخال كلمة مرور Google الأساسية. فعّل التحقق بخطوتين في حساب Google، وأنشئ كلمة مرور في صفحة «كلمات مرور التطبيقات» (باسم Ogneliss مثلًا) وأدخلها هنا.</string>
     <string name="gmailConnectGoogleServices">تقويم Google وجهات الاتصال</string>
     <string name="gmailConnectGoogleServicesHint">ستُفتح صفحة Google: سجّل الدخول بالحساب نفسه واسمح بالوصول إلى التقويم وجهات الاتصال. يعمل البريد بدون ذلك أيضًا.</string>
     <string name="googleServicesConnected">تم ربط تقويم Google وجهات الاتصال</string>
@@ -4572,7 +4558,7 @@
     <string name="threadUnderStandaloneDesc">وأيضًا من البحث أو رابط أو أداة — عندما لا تُفتح الرسالة من شاشة المحادثة</string>
     <string name="threadUnderNever">أبدًا</string>
     <string name="feedFolderNames">أسماء المجلدات في القائمة</string>
-    <string name="feedFolderNamesShow">إظهار</string>
+    <string name="feedFolderNamesShow">إظهار، ما عدا “البريد الوارد”</string>
     <string name="feedFolderNamesHide">إخفاء</string>
     <string name="showAllN">عرض الكل ({n})</string>
     <string name="boardNextAt">التالي في {time}</string>
@@ -4776,4 +4762,11 @@
     <string name="authWrongPassword">اسم المستخدم أو كلمة المرور غير صحيحة</string>
     <string name="pinFingerprintBad">لا تبدو هذه بصمة SHA-256</string>
     <string name="domainInvalid">أدخل نطاقًا، مثل example.com</string>
+    <string name="fileHubShort">الملفات</string>
+    <string name="welcomeOneLine">كل بريدك في مكان واحد — مع التقويم وجهات الاتصال والمهام.</string>
+    <string name="gmailAppPwIntro">تسمح Google لتطبيقات البريد بالدخول بكلمة مرور منفصلة، ولا حاجة إلى إدخال كلمة المرور الأساسية. يستغرق ذلك نحو 5 دقائق.</string>
+    <string name="gmailStep1">فعّل التحقق بخطوتين في حساب Google إذا لم يكن مفعّلًا بعد.</string>
+    <string name="gmailStep1Open">فتح إعدادات Google</string>
+    <string name="gmailStep2">أنشئ كلمة مرور للتطبيق. الاسم اختياري، مثل Ogneliss.</string>
+    <string name="gmailStep3">انسخ كلمة المرور المكوّنة من 16 حرفًا والصقها في الحقل أدناه.</string>
 </resources>

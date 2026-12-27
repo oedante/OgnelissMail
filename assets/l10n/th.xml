@@ -109,7 +109,6 @@
     <string name="archive">เก็บถาวร</string>
     <string name="assignments">งานมอบหมาย</string>
     <string name="attachFile">แนบไฟล์</string>
-    <string name="attachmentHub">ศูนย์รวมไฟล์</string>
     <string name="attachments">ไฟล์แนบ</string>
     <string name="autoClean">ล้างอัตโนมัติ</string>
     <string name="autoCleanDesc">ลบการแจ้งเตือน อีเมลลงทะเบียน และจดหมายข่าวเก่าโดยอัตโนมัติ</string>
@@ -196,7 +195,6 @@
     <string name="from">จาก</string>
     <string name="fullScreen">เต็มหน้าจอ</string>
     <string name="general">ทั่วไป</string>
-    <string name="getStarted">เริ่มต้นใช้งาน</string>
     <string name="gptSettings">ผู้ช่วย AI</string>
     <string name="gptWorksOnDevice">ทำงานบนอุปกรณ์ ไม่ต้องใช้อินเทอร์เน็ต</string>
     <string name="highContrast">ความเปรียบต่างสูง</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">การแจ้งเตือนที่เด่นขึ้นจากบุคคลสำคัญ</string>
     <string name="numberedList">รายการแบบมีหมายเลข</string>
     <string name="offline">ออฟไลน์</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync และ EWS), Gmail, Yandex, Mail.ru, Outlook และ IMAP ทุกแบบ\n\nปฏิทิน ผู้ติดต่อ งาน และโน้ต อยู่ใกล้ๆ กับอีเมลของคุณ</string>
-    <string name="onboardingDesc2">วันของฉัน กำลังติดตาม และภายหลัง: อีเมลที่รอคำตอบและอีเมลที่ต้องกลับมาดู\n\nVIP กฎ และการตอบกลับอัตโนมัติ ตั้งค่าได้ในไม่กี่แตะ</string>
-    <string name="onboardingDesc3">PIN และลายนิ้วมือ คำเตือนฟิชชิง การบล็อกตัวติดตามในอีเมล นโยบาย Exchange\n\nอีเมลส่งตรงจากเซิร์ฟเวอร์ของคุณมายังอุปกรณ์ของคุณ</string>
-    <string name="onboardingTitle1">อีเมลทั้งหมด\nในที่เดียว</string>
-    <string name="onboardingTitle2">ไม่พลาดทุกเรื่อง</string>
-    <string name="onboardingTitle3">ความปลอดภัย</string>
     <string name="outbox">กล่องขาออก</string>
     <string name="overdue">เกินกำหนด</string>
     <string name="participants">ผู้เข้าร่วม</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">ไม่รองรับการแสดงตัวอย่างไฟล์รูปแบบนี้</string>
     <string name="openExternallyApp">เปิดด้วยแอปอื่น</string>
     <string name="fileAlreadyDownloaded">ดาวน์โหลดไฟล์แล้ว</string>
-    <string name="fileHub">ศูนย์รวมไฟล์</string>
+    <string name="fileHub">ไฟล์จากอีเมล</string>
     <string name="docsCategory">เอกสาร</string>
     <string name="sheetsCategory">สเปรดชีต</string>
     <string name="imagesCategory">รูปภาพ</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">ทั้งหมด</string>
     <string name="mailReminders">อีเมล</string>
     <string name="thisWeek">สัปดาห์นี้</string>
-    <string name="later">ภายหลัง</string>
+    <string name="later">เลื่อนไว้</string>
     <string name="withDate">มีวันที่</string>
     <string name="myDayEmpty">วันนี้ไม่มีอะไรค้าง เพิ่มงานด้านล่างได้เลย เช่น “โทรหา John เวลา 15:00 น.”</string>
     <string name="plannedEmpty">ไม่มีงานที่มีวันที่หรือการเตือน</string>
@@ -2187,7 +2179,7 @@
     <string name="myDayTasks">งาน</string>
     <string name="myDayReminders">ยังไม่มีการตอบกลับ</string>
     <string name="myDayNow">กำลังดำเนินอยู่</string>
-    <string name="myDaySettingDesc">ผู้ช่วยพกพาในหน้าจอเดียว (เมนูเพิ่มเติม):\n• ตอนนี้ — การประชุมปัจจุบันและครั้งถัดไป “สำหรับการประชุม” พร้อมอีเมลที่เกี่ยวข้อง\n• ภาพรวมของวัน — การประชุมและเวลา ช่วงว่างถัดไป งาน “N จาก M” อีเมลวันนี้\n• ตารางเวลาแบ่งเป็นเช้า บ่าย และเย็น การประชุมที่ทับซ้อนกัน งานที่เลยกำหนด\n• อีเมลที่กำลังดำเนินการ — กำลังติดตาม ภายหลัง คำเชิญ อีเมลที่ตั้งเวลาส่ง อีเมลจาก VIP\n• ตอนเย็น — พรุ่งนี้เริ่มต้นอย่างไร\n\nทุกอย่างคำนวณบนอุปกรณ์เครื่องนี้ โดยไม่ต้องส่งคำขอไปยังเซิร์ฟเวอร์ และยังมีมุมมองบอร์ดและวิดเจ็ตบนหน้าจอหลักด้วย</string>
+    <string name="myDaySettingDesc">ผู้ช่วยพกพาในหน้าจอเดียว (เมนูเพิ่มเติม):\n• ตอนนี้ — การประชุมปัจจุบันและครั้งถัดไป “สำหรับการประชุม” พร้อมอีเมลที่เกี่ยวข้อง\n• ภาพรวมของวัน — การประชุมและเวลา ช่วงว่างถัดไป งาน “N จาก M” อีเมลวันนี้\n• ตารางเวลาแบ่งเป็นเช้า บ่าย และเย็น การประชุมที่ทับซ้อนกัน งานที่เลยกำหนด\n• อีเมลที่กำลังดำเนินการ — กำลังติดตาม ที่เลื่อนไว้ คำเชิญ อีเมลที่ตั้งเวลาส่ง อีเมลจาก VIP\n• ตอนเย็น — พรุ่งนี้เริ่มต้นอย่างไร\n\nทุกอย่างคำนวณบนอุปกรณ์เครื่องนี้ โดยไม่ต้องส่งคำขอไปยังเซิร์ฟเวอร์ และยังมีมุมมองบอร์ดและวิดเจ็ตบนหน้าจอหลักด้วย</string>
     <string name="myDayInvites">คำเชิญที่ยังไม่ได้ตอบ</string>
     <string name="myDayOverdue">ยังไม่เสร็จ</string>
     <string name="myDayAllDay">ทั้งวัน</string>
@@ -2198,7 +2190,7 @@
     <string name="ntfChQuiet">อีเมล (ไม่มีเสียง)</string>
     <string name="ruleAllAccounts">ทุกบัญชี</string>
     <string name="vipRulesTitle">VIP และกฎ</string>
-    <string name="vipRulesDesc">ผู้ส่ง VIP, คำในหัวเรื่อง และกฎ: ไม่มีเสียง, ย้ายไปโฟลเดอร์, ไว้ทีหลัง, ติดตาม</string>
+    <string name="vipRulesDesc">ผู้ส่ง VIP, คำในหัวเรื่อง และกฎ: ไม่มีเสียง, ย้ายไปโฟลเดอร์, เลื่อนไว้, ติดตาม</string>
     <string name="rulesSection">กฎบนอุปกรณ์</string>
     <string name="rulesHint">ทำงานกับอีเมลใหม่ในกล่องขาเข้าเมื่ออุปกรณ์ได้รับ ก่อนการแจ้งเตือน</string>
     <string name="noDeviceRules">ยังไม่มีกฎ</string>
@@ -2234,7 +2226,6 @@
     <string name="ruleControl">ติดตาม — “ฉันต้องตอบ”</string>
     <string name="ruleControlDesc">อีเมลจะปรากฏใน กำลังติดตาม และ วันของฉัน</string>
     <string name="ruleControlShort">ติดตาม</string>
-    <string name="ruleLater">เลื่อนไว้ (ภายหลัง)</string>
     <string name="ruleLaterNone">ไม่ต้องเลื่อน</string>
     <string name="ruleLaterEvening">จนถึงเย็นนี้ (18:00)</string>
     <string name="ruleLaterTomorrow">จนถึงพรุ่งนี้ (9:00)</string>
@@ -2367,9 +2358,9 @@
     <string name="laterNextWeek">สัปดาห์หน้า</string>
     <string name="laterNoDate">ไม่มีวันที่</string>
     <string name="laterPick">เลือกวันที่และเวลา</string>
-    <string name="laterClear">นำออกจาก “ภายหลัง”</string>
+    <string name="laterClear">นำออกจาก “ที่เลื่อนไว้”</string>
     <string name="laterReturned">กลับมาแล้ว</string>
-    <string name="laterFilter">ภายหลัง</string>
+    <string name="laterFilter">ที่เลื่อนไว้</string>
     <string name="laterAll">ที่เลื่อนไว้ทั้งหมด ({n})</string>
     <string name="laterNotifTitle">ดูตอนนี้: {from}</string>
     <plurals name="digestLaterN">
@@ -2500,7 +2491,7 @@
     <string name="expSectionMail">การทำงานกับอีเมล</string>
     <string name="expSectionDay">วันและปฏิทิน</string>
     <string name="expRulesTitle">กฎบนอุปกรณ์</string>
-    <string name="expRulesDesc">ไม่มีเสียง ย้ายไปโฟลเดอร์ ภายหลัง ติดตาม สีของแถว</string>
+    <string name="expRulesDesc">ไม่มีเสียง ย้ายไปโฟลเดอร์ เลื่อนไว้ ติดตาม สีของแถว</string>
     <string name="expRulesHint">กฎจะทำงานเมื่ออุปกรณ์ได้รับอีเมลใหม่ในกล่องขาเข้า — ก่อนการแจ้งเตือน ตั้งค่าได้ใน VIP และกฎ สวิตช์นี้จะหยุดกฎทั้งหมดพร้อมกัน ส่วนตัวกฎเองจะยังคงอยู่</string>
     <string name="expBoardTitle">บอร์ดใน วันของฉัน</string>
     <string name="expBoardDesc">กำลังจะมาถึง · กำลังดำเนินการ · เสร็จแล้ว</string>
@@ -2542,7 +2533,7 @@
     <string name="meetingPrepHelp">อีเมลใน 30 วันที่ผ่านมาในหัวข้อของการประชุมกับผู้เข้าร่วม — จากพวกเขาหรือจากคุณถึงพวกเขา — และไฟล์ที่แนบมา คัดเลือกจากคำในชื่อการประชุมและที่อยู่อีเมลของผู้เข้าร่วม เฉพาะจากกล่องอีเมลนี้และบนอุปกรณ์เครื่องนี้ โดยไม่ต้องส่งคำขอไปยังเซิร์ฟเวอร์\n\nหนึ่งการสนทนาแสดงเป็นหนึ่งบรรทัด (อีเมลล่าสุดของการสนทนานั้น) ถังขยะ สแปม และคำเชิญจะถูกข้าม</string>
     <string name="expMeetingPrepDesc">อีเมลตามหัวข้อกับผู้เข้าร่วมและไฟล์ในการ์ดการประชุม</string>
     <string name="continueTitle">ทำต่อจากที่ค้างไว้</string>
-    <string name="continueHelp">ฉบับร่างที่ยังไม่เสร็จในสองวันที่ผ่านมา และอีเมลที่คุณเปิดเมื่อวานหรือวันนี้แต่ยังไม่ได้ตอบหรือจัดเก็บ อีเมลใน กำลังติดตาม หรือ ภายหลัง จะไม่ซ้ำที่นี่ — อยู่ด้านบนแล้ว\n\nมีเพียงอุปกรณ์เท่านั้นที่จำว่าคุณเปิดอีเมลฉบับใด: จำเฉพาะการอ้างอิงถึงอีเมลและเวลา ไม่มีเนื้อหา เป็นเวลา 3 วัน</string>
+    <string name="continueHelp">ฉบับร่างที่ยังไม่เสร็จในสองวันที่ผ่านมา และอีเมลที่คุณเปิดเมื่อวานหรือวันนี้แต่ยังไม่ได้ตอบหรือจัดเก็บ อีเมลใน กำลังติดตาม หรือ ที่เลื่อนไว้ จะไม่ซ้ำที่นี่ — อยู่ด้านบนแล้ว\n\nมีเพียงอุปกรณ์เท่านั้นที่จำว่าคุณเปิดอีเมลฉบับใด: จำเฉพาะการอ้างอิงถึงอีเมลและเวลา ไม่มีเนื้อหา เป็นเวลา 3 วัน</string>
     <string name="continueDraft">ฉบับร่าง</string>
     <string name="continueOpenedAt">เปิดเมื่อ {when}</string>
     <string name="dayStatMeetings">การประชุม</string>
@@ -2594,14 +2585,14 @@
     <string name="triageSkip">ข้าม</string>
     <string name="triageSumArchive">เก็บถาวรแล้ว</string>
     <string name="triageSumDelete">ลบแล้ว</string>
-    <string name="triageSumLater">ภายหลัง</string>
+    <string name="triageSumLater">เลื่อนไว้</string>
     <string name="triageSumControl">กำลังติดตาม</string>
     <string name="triageSumRead">อ่านแล้ว</string>
     <string name="triageSumSkip">ข้ามแล้ว</string>
     <string name="triageNothing">ไม่มีอีเมลที่ยังไม่ได้อ่าน</string>
     <string name="triageDone">จัดการอีเมลที่ยังไม่ได้อ่านเรียบร้อยแล้ว</string>
     <string name="myDayDeferred">ที่เลื่อนไว้</string>
-    <string name="myDayDeferredHelp">ภายหลัง: อีเมลจะกลับมาที่กล่องขาเข้าตามเวลาที่ตั้งไว้ ตั้งเวลาส่ง: อีเมลจะถูกส่งเอง กากบาทใช้ยกเลิกการส่ง แสดงห้ารายการที่ใกล้ที่สุด</string>
+    <string name="myDayDeferredHelp">ที่เลื่อนไว้: อีเมลจะกลับมาที่กล่องขาเข้าตามเวลาที่ตั้งไว้ ตั้งเวลาส่ง: อีเมลจะถูกส่งเอง กากบาทใช้ยกเลิกการส่ง แสดงห้ารายการที่ใกล้ที่สุด</string>
     <string name="myDayDeferredReturns">จะกลับมา {when}</string>
     <string name="myDayDeferredSends">จะส่ง {when}</string>
     <string name="myDayDeferredCancel">ยกเลิกการส่ง</string>
@@ -2905,7 +2896,6 @@
     <string name="meetingDeclinedSent">ปฏิเสธการประชุมแล้ว ผู้จัดจะได้รับแจ้ง</string>
     <string name="meetingDeclinedLocal">ปฏิเสธการประชุมและลบออกจากปฏิทินแล้ว</string>
     <string name="barMenu">เมนู</string>
-    <string name="drawerThemeSwitch">สลับธีม</string>
     <string name="drawerPin">ปักหมุดแผง</string>
     <string name="drawerUnpin">เลิกปักหมุดแผง</string>
     <string name="menuSideTitle">เมนูกล่องจดหมายและโฟลเดอร์</string>
@@ -3624,8 +3614,6 @@
     <string name="tmplReviewB">กรุณาตรวจสอบและส่งความคิดเห็นภายในสิ้นสัปดาห์นี้</string>
     <string name="tmplReceivedT">ได้รับแล้ว จะตอบกลับภายหลัง</string>
     <string name="tmplReceivedB">ได้รับอีเมลของคุณแล้ว จะตอบกลับภายหลัง</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook และ IMAP ทุกประเภท\n\nปฏิทิน ผู้ติดต่อ งาน และโน้ต อยู่ข้างอีเมลของคุณ</string>
-    <string name="onboardingDesc3NoEx">PIN และลายนิ้วมือ คำเตือนฟิชชิง การบล็อกตัวติดตามในอีเมล\n\nอีเมลมาจากเซิร์ฟเวอร์ของคุณถึงอุปกรณ์ของคุณโดยตรง</string>
     <string name="exchangeHiddenTitle">ซ่อนกล่องจดหมาย Exchange ไว้: {n}</string>
     <string name="exchangeHiddenDesc">เวอร์ชันนี้ไม่รองรับ Exchange กล่องจดหมายและข้อมูลของกล่องจดหมายเหล่านี้ยังอยู่บนอุปกรณ์นี้ และจะกลับมาในเวอร์ชันที่รองรับ Exchange คุณเพิ่มอีเมลผ่าน IMAP ได้</string>
     <string name="policyHiddenTitle">ถูกซ่อนโดยองค์กรของคุณ: {n}</string>
@@ -3891,7 +3879,7 @@
     <string name="noticeSafetyCaution">ระวัง</string>
     <string name="noticeSafetyExternal">ผู้ส่งภายนอก</string>
     <string name="noticeReadReceipt">การยืนยันการอ่าน</string>
-    <string name="noticeLaterUntil">ภายหลัง: {when}</string>
+    <string name="noticeLaterUntil">เลื่อนไว้: {when}</string>
     <string name="noticeDsnFailed">ส่งไม่สำเร็จ</string>
     <string name="noticeDsnDelayed">ล่าช้า</string>
     <string name="noticeDsnDelivered">ส่งถึงแล้ว</string>
@@ -4279,7 +4267,6 @@
     <string name="composeWindowFailed">หน้าต่างอีเมลไม่เริ่มทำงาน</string>
     <string name="oauthGoogleUserCap">ขณะนี้ Google ไม่รับผู้ใช้ใหม่ จนกว่าแอปจะผ่านการตรวจสอบของ Google จะลงชื่อเข้าใช้ด้วย Google ได้ไม่เกิน 100 คน คุณเชื่อมต่อ Gmail ด้วยรหัสผ่านสำหรับแอปได้</string>
     <string name="oauthGoogleUserCapAction">ใช้รหัสผ่านสำหรับแอป</string>
-    <string name="gmailAppPwNote">ต้องใช้รหัสผ่านสำหรับแอปของ Google: เปิดการยืนยันแบบ 2 ขั้นตอนในบัญชี Google แล้วสร้างรหัสผ่านในหน้า “รหัสผ่านสำหรับแอป” วิธีนี้เชื่อมต่อได้เฉพาะอีเมล ส่วน Google ปฏิทินและรายชื่อติดต่อต้องลงชื่อเข้าใช้ด้วย Google</string>
     <string name="assignReminded">เตือนแล้วเมื่อ {time}</string>
     <string name="loginPersonalMail">อีเมลส่วนตัว</string>
     <string name="loginWorkMail">อีเมลที่ทำงาน</string>
@@ -4369,7 +4356,6 @@
     <string name="faq_drafts_11_q">จะสร้างคำทักทายของตัวเองได้อย่างไร</string>
     <string name="faq_drafts_11_a">การตั้งค่า → กล่องจดหมาย → การส่ง → ลายเซ็น → «เพิ่มคำทักทาย» พิมพ์ข้อความและแทรกช่องด้วยปุ่ม: {to_address} — ชื่อแบบเดียวกับคำทักทายมาตรฐาน; {to_first_name} และ {to_last_name}; {part_of_day} — «สวัสดีตอนเช้า» «สวัสดีตอนบ่าย» หรือ «สวัสดีตอนเย็น» ตามเวลาที่ส่ง; ชื่อ ตำแหน่ง และโทรศัพท์ของคุณ ช่องที่ไม่มีค่าจะหายไปพร้อมจุลภาคที่เกิน คำทักทายใหม่จะเป็นคำทักทายของกล่องจดหมายทันที และในอีเมลคำทักทายทั้งหมดของคุณอยู่ในปุ่ม «คำทักทาย» เหนือข้อความ ช่องเดียวกันมีในตัวแก้ไขลายเซ็นด้วย</string>
     <string name="gmailAppPwTitle">Gmail — รหัสผ่านสำหรับแอป</string>
-    <string name="gmailAppPwHint">Gmail เชื่อมต่อด้วยรหัสผ่านสำหรับแอป ซึ่งเป็นรหัสผ่านแยกสำหรับแอปอีเมลที่เพิกถอนได้ทุกเมื่อ โดยไม่ต้องป้อนรหัสผ่านหลักของ Google เปิดการยืนยันแบบ 2 ขั้นตอนในบัญชี Google สร้างรหัสผ่านในหน้า \"รหัสผ่านสำหรับแอป\" (ตั้งชื่อ เช่น Ogneliss) แล้วป้อนที่นี่</string>
     <string name="gmailConnectGoogleServices">ปฏิทินและรายชื่อติดต่อ Google</string>
     <string name="gmailConnectGoogleServicesHint">หน้า Google จะเปิดขึ้น: ลงชื่อเข้าใช้ด้วยบัญชีเดียวกันและอนุญาตให้เข้าถึงปฏิทินและรายชื่อติดต่อ อีเมลใช้งานได้แม้ไม่ทำขั้นตอนนี้</string>
     <string name="googleServicesConnected">เชื่อมต่อปฏิทินและรายชื่อติดต่อ Google แล้ว</string>
@@ -4442,7 +4428,7 @@
     <string name="threadUnderStandaloneDesc">รวมถึงจากการค้นหา ลิงก์ หรือวิดเจ็ต — เมื่อไม่ได้เปิดอีเมลจากหน้าบทสนทนา</string>
     <string name="threadUnderNever">ไม่แสดง</string>
     <string name="feedFolderNames">ชื่อโฟลเดอร์ในรายการ</string>
-    <string name="feedFolderNamesShow">แสดง</string>
+    <string name="feedFolderNamesShow">แสดง ยกเว้น “กล่องขาเข้า”</string>
     <string name="feedFolderNamesHide">ซ่อน</string>
     <string name="showAllN">แสดงทั้งหมด ({n})</string>
     <string name="boardNextAt">ถัดไป {time}</string>
@@ -4646,4 +4632,11 @@
     <string name="authWrongPassword">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</string>
     <string name="pinFingerprintBad">ดูไม่เหมือนลายนิ้วมือ SHA-256</string>
     <string name="domainInvalid">ป้อนโดเมน เช่น example.com</string>
+    <string name="fileHubShort">ไฟล์</string>
+    <string name="welcomeOneLine">อีเมลทั้งหมดในที่เดียว — พร้อมปฏิทิน รายชื่อติดต่อ และงาน</string>
+    <string name="gmailAppPwIntro">Google ให้แอปอีเมลเข้าใช้ด้วยรหัสผ่านแยกต่างหาก ไม่ต้องใส่รหัสผ่านหลัก ใช้เวลาประมาณ 5 นาที</string>
+    <string name="gmailStep1">เปิดการยืนยันแบบ 2 ขั้นตอนในบัญชี Google หากยังไม่ได้เปิด</string>
+    <string name="gmailStep1Open">เปิดการตั้งค่า Google</string>
+    <string name="gmailStep2">สร้างรหัสผ่านสำหรับแอป ตั้งชื่ออะไรก็ได้ เช่น Ogneliss</string>
+    <string name="gmailStep3">คัดลอกรหัสผ่าน 16 ตัวอักษรแล้ววางในช่องด้านล่าง</string>
 </resources>

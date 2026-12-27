@@ -26,7 +26,8 @@ class _Actions extends EmailActionsService {
   _Actions(super.ref);
   final moved = <String>[];
   @override
-  Future<void> moveTo(AccountModel account, String emailId, String fromFolderId, String targetFolderId) async =>
+  Future<void> moveTo(AccountModel account, String emailId, String fromFolderId, String targetFolderId,
+          {bool keepUnread = false}) async =>
       moved.add('$emailId→$targetFolderId');
 }
 

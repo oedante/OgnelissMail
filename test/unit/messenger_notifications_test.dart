@@ -309,7 +309,7 @@ void main() {
       await p.setBool(MessengerNotify.prefVipConversations, false);
       expect(MessengerNotify.styleOn(p), isFalse);
       expect(MessengerNotify.vipConversationsOn(p), isFalse);
-      const s = AppSettings(isFirstLaunch: false);
+      const s = AppSettings();
       expect(s.notificationMessengerStyle, isTrue);
       expect(s.notificationVipConversations, isTrue);
       // Беседы для всех писем — по умолчанию выключены: рассылки — простым

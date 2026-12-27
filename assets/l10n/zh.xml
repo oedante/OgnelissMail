@@ -109,7 +109,6 @@
     <string name="archive">归档</string>
     <string name="assignments">任务分派</string>
     <string name="attachFile">添加附件</string>
-    <string name="attachmentHub">文件中心</string>
     <string name="attachments">附件</string>
     <string name="autoClean">自动清理</string>
     <string name="autoCleanDesc">自动删除旧的通知、注册邮件和订阅邮件</string>
@@ -196,7 +195,6 @@
     <string name="from">发件人</string>
     <string name="fullScreen">全屏</string>
     <string name="general">常规</string>
-    <string name="getStarted">开始使用</string>
     <string name="gptSettings">AI 助手</string>
     <string name="gptWorksOnDevice">在设备上运行，无需联网</string>
     <string name="highContrast">高对比度</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">来自重要人物的加强提醒</string>
     <string name="numberedList">编号列表</string>
     <string name="offline">离线</string>
-    <string name="onboardingDesc1">支持 Exchange（ActiveSync 和 EWS）、Gmail、Yandex、Mail.ru、Outlook 以及任意 IMAP 邮箱。\n\n日历、联系人、任务和笔记与邮件触手可及。</string>
-    <string name="onboardingDesc2">“我的一天”、“跟进中”和“稍后”：待回复的邮件和需要稍后处理的邮件一目了然。\n\nVIP、规则和自动回复，轻点几下即可设置。</string>
-    <string name="onboardingDesc3">PIN 码和指纹、网络钓鱼警告、拦截邮件中的跟踪器、Exchange 策略。\n\n邮件从您的服务器直接发送到您的设备。</string>
-    <string name="onboardingTitle1">所有邮件\n集中一处</string>
-    <string name="onboardingTitle2">不错过任何事</string>
-    <string name="onboardingTitle3">安全</string>
     <string name="outbox">发件箱</string>
     <string name="overdue">已逾期</string>
     <string name="participants">参与者</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">不支持预览此格式</string>
     <string name="openExternallyApp">用其他应用打开</string>
     <string name="fileAlreadyDownloaded">文件已下载</string>
-    <string name="fileHub">文件中心</string>
+    <string name="fileHub">邮件中的文件</string>
     <string name="docsCategory">文档</string>
     <string name="sheetsCategory">表格</string>
     <string name="imagesCategory">图片</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">全部</string>
     <string name="mailReminders">邮件</string>
     <string name="thisWeek">本周</string>
-    <string name="later">稍后</string>
+    <string name="later">推迟</string>
     <string name="withDate">有日期</string>
     <string name="myDayEmpty">今天没有待办事项。在下方添加任务，例如“下午 3 点给 John 打电话”</string>
     <string name="plannedEmpty">没有设置日期或提醒的任务</string>
@@ -2187,7 +2179,7 @@
     <string name="myDayTasks">任务</string>
     <string name="myDayReminders">尚未回复</string>
     <string name="myDayNow">进行中</string>
-    <string name="myDaySettingDesc">一个屏幕上的口袋助手（“更多”菜单中）：\n• 现在——当前和下一场会议，“会议准备”及相关邮件；\n• 一天概览——会议及时间、最近的空闲时段、任务“N/M”、今天的邮件；\n• 按上午、下午和晚上安排的日程、冲突的会议、逾期的任务；\n• 处理中的邮件——跟进中、稍后、邀请、定时发送的邮件；来自 VIP 的邮件；\n• 晚上——明天如何开始。\n\n所有内容均在此设备上计算，无需向服务器发送请求。同时提供看板视图和主屏幕小组件。</string>
+    <string name="myDaySettingDesc">一个屏幕上的口袋助手（“更多”菜单中）：\n• 现在——当前和下一场会议，“会议准备”及相关邮件；\n• 一天概览——会议及时间、最近的空闲时段、任务“N/M”、今天的邮件；\n• 按上午、下午和晚上安排的日程、冲突的会议、逾期的任务；\n• 处理中的邮件——跟进中、已推迟、邀请、定时发送的邮件；来自 VIP 的邮件；\n• 晚上——明天如何开始。\n\n所有内容均在此设备上计算，无需向服务器发送请求。同时提供看板视图和主屏幕小组件。</string>
     <string name="myDayInvites">待答复的邀请</string>
     <string name="myDayOverdue">未完成</string>
     <string name="myDayAllDay">全天</string>
@@ -2198,7 +2190,7 @@
     <string name="ntfChQuiet">邮件（静音）</string>
     <string name="ruleAllAccounts">所有账户</string>
     <string name="vipRulesTitle">VIP 和规则</string>
-    <string name="vipRulesDesc">VIP 发件人、主题关键词和规则：静音、移至文件夹、稍后、跟进</string>
+    <string name="vipRulesDesc">VIP 发件人、主题关键词和规则：静音、移至文件夹、推迟、跟进</string>
     <string name="rulesSection">设备上的规则</string>
     <string name="rulesHint">此设备收到收件箱新邮件时运行，早于通知。</string>
     <string name="noDeviceRules">暂无规则</string>
@@ -2234,7 +2226,6 @@
     <string name="ruleControl">跟进——“需要我回复”</string>
     <string name="ruleControlDesc">邮件会出现在“跟进中”和“我的一天”中</string>
     <string name="ruleControlShort">跟进</string>
-    <string name="ruleLater">推迟（稍后）</string>
     <string name="ruleLaterNone">不推迟</string>
     <string name="ruleLaterEvening">推迟到今晚（18:00）</string>
     <string name="ruleLaterTomorrow">推迟到明天（9:00）</string>
@@ -2367,9 +2358,9 @@
     <string name="laterNextWeek">下周</string>
     <string name="laterNoDate">无日期</string>
     <string name="laterPick">选择日期和时间</string>
-    <string name="laterClear">从“稍后”中移除</string>
+    <string name="laterClear">从“已推迟”中移除</string>
     <string name="laterReturned">已回到收件箱</string>
-    <string name="laterFilter">稍后</string>
+    <string name="laterFilter">已推迟</string>
     <string name="laterAll">全部已推迟（{n}）</string>
     <string name="laterNotifTitle">现在查看：{from}</string>
     <plurals name="digestLaterN">
@@ -2500,7 +2491,7 @@
     <string name="expSectionMail">邮件处理</string>
     <string name="expSectionDay">日程和日历</string>
     <string name="expRulesTitle">设备上的规则</string>
-    <string name="expRulesDesc">静音、移到文件夹、稍后、跟进、行颜色</string>
+    <string name="expRulesDesc">静音、移到文件夹、推迟、跟进、行颜色</string>
     <string name="expRulesHint">设备收到收件箱中的新邮件时运行规则——早于通知。请在 VIP 和规则中设置。此开关会一次性停用所有规则；规则本身会保留。</string>
     <string name="expBoardTitle">“我的一天”中的看板</string>
     <string name="expBoardDesc">即将开始 · 处理中 · 已完成</string>
@@ -2542,7 +2533,7 @@
     <string name="meetingPrepHelp">最近 30 天内与会议参与者相关、与会议主题相符的邮件——他们发来的或您发给他们的——以及这些邮件的附件。根据会议标题中的词语和参与者地址挑选，仅限此邮箱且仅在此设备上进行，无需向服务器发送请求。\n\n一个会话显示为一行（其最新的一封邮件）。已删除邮件、垃圾邮件和邀请会被跳过。</string>
     <string name="expMeetingPrepDesc">会议卡片中显示与参与者相关的主题邮件和文件</string>
     <string name="continueTitle">继续上次的工作</string>
-    <string name="continueHelp">最近两天未完成的草稿，以及您昨天或今天打开过但未回复或未归档的邮件。“跟进中”或“稍后”里的邮件不会在这里重复——它们在上方。\n\n只有设备会记住您打开过哪些邮件：邮件引用和时间，不含正文，保留 3 天。</string>
+    <string name="continueHelp">最近两天未完成的草稿，以及您昨天或今天打开过但未回复或未归档的邮件。“跟进中”或“已推迟”里的邮件不会在这里重复——它们在上方。\n\n只有设备会记住您打开过哪些邮件：邮件引用和时间，不含正文，保留 3 天。</string>
     <string name="continueDraft">草稿</string>
     <string name="continueOpenedAt">{when}打开</string>
     <string name="dayStatMeetings">会议</string>
@@ -2594,14 +2585,14 @@
     <string name="triageSkip">跳过</string>
     <string name="triageSumArchive">已归档</string>
     <string name="triageSumDelete">已删除</string>
-    <string name="triageSumLater">稍后</string>
+    <string name="triageSumLater">已推迟</string>
     <string name="triageSumControl">跟进中</string>
     <string name="triageSumRead">已读</string>
     <string name="triageSumSkip">已跳过</string>
     <string name="triageNothing">没有未读邮件</string>
     <string name="triageDone">未读邮件已整理完毕</string>
     <string name="myDayDeferred">已推迟</string>
-    <string name="myDayDeferredHelp">稍后：邮件会在设定的时间返回收件箱。定时发送：邮件会自动发出；点叉号可取消发送。显示最近的五项。</string>
+    <string name="myDayDeferredHelp">已推迟：邮件会在设定的时间返回收件箱。定时发送：邮件会自动发出；点叉号可取消发送。显示最近的五项。</string>
     <string name="myDayDeferredReturns">{when}返回</string>
     <string name="myDayDeferredSends">将于 {when} 发送</string>
     <string name="myDayDeferredCancel">取消发送</string>
@@ -2905,7 +2896,6 @@
     <string name="meetingDeclinedSent">已拒绝会议，组织者将收到通知</string>
     <string name="meetingDeclinedLocal">已拒绝会议并从日历中移除</string>
     <string name="barMenu">菜单</string>
-    <string name="drawerThemeSwitch">切换主题</string>
     <string name="drawerPin">固定面板</string>
     <string name="drawerUnpin">取消固定面板</string>
     <string name="menuSideTitle">邮箱和文件夹菜单</string>
@@ -3624,8 +3614,6 @@
     <string name="tmplReviewB">请查看并在本周末前反馈意见。</string>
     <string name="tmplReceivedT">已收到，稍后回复</string>
     <string name="tmplReceivedB">已收到你的邮件，稍后回复。</string>
-    <string name="onboardingDesc1NoEx">Gmail、Yandex、Mail.ru、Outlook 以及任何 IMAP 邮箱。\n\n日历、联系人、任务和笔记，就在邮件旁边。</string>
-    <string name="onboardingDesc3NoEx">PIN 和指纹、网络钓鱼警告、拦截邮件中的追踪器。\n\n邮件从你的服务器直接送到你的设备。</string>
     <string name="exchangeHiddenTitle">已隐藏的 Exchange 邮箱：{n}</string>
     <string name="exchangeHiddenDesc">此版本不支持 Exchange。这些邮箱及其数据仍保留在此设备上，将在支持 Exchange 的版本中恢复。你可以改用 IMAP 添加该邮箱。</string>
     <string name="policyHiddenTitle">已被你的组织隐藏：{n}</string>
@@ -3891,7 +3879,7 @@
     <string name="noticeSafetyCaution">请注意</string>
     <string name="noticeSafetyExternal">外部发件人</string>
     <string name="noticeReadReceipt">已读回执</string>
-    <string name="noticeLaterUntil">稍后：{when}</string>
+    <string name="noticeLaterUntil">已推迟：{when}</string>
     <string name="noticeDsnFailed">未送达</string>
     <string name="noticeDsnDelayed">已延迟</string>
     <string name="noticeDsnDelivered">已送达</string>
@@ -4279,7 +4267,6 @@
     <string name="composeWindowFailed">邮件窗口未能启动</string>
     <string name="oauthGoogleUserCap">Google 目前不接受新用户：在应用通过 Google 审核之前，最多只有 100 人可以使用 Google 登录。你可以用应用专用密码连接 Gmail。</string>
     <string name="oauthGoogleUserCapAction">使用应用专用密码</string>
-    <string name="gmailAppPwNote">需要 Google 应用专用密码：请在 Google 账号中开启两步验证，并在“应用专用密码”页面创建密码。这种方式只连接邮件；Google 日历和通讯录需要使用 Google 登录。</string>
     <string name="assignReminded">已于 {time} 提醒</string>
     <string name="loginPersonalMail">个人邮箱</string>
     <string name="loginWorkMail">工作邮箱</string>
@@ -4369,7 +4356,6 @@
     <string name="faq_drafts_11_q">如何创建自己的问候语？</string>
     <string name="faq_drafts_11_a">设置 → 邮箱 → 发送 → 签名 → “添加问候语”。输入文本，并用按钮插入字段：{to_address} — 与标准问候语相同的称呼；{to_first_name} 和 {to_last_name}；{part_of_day} — 按发送时间显示“早上好”“下午好”或“晚上好”；以及您的姓名、职位和电话。没有值的字段会连同多余的逗号一起消失。新的问候语会立即成为该邮箱的问候语；在邮件中，所有问候语都在正文上方的“问候语”按钮里。签名编辑器中也有相同的字段。</string>
     <string name="gmailAppPwTitle">Gmail — 应用专用密码</string>
-    <string name="gmailAppPwHint">Gmail 通过应用专用密码连接：这是供邮件应用使用的独立密码，可随时撤销，无需输入 Google 主密码。请在 Google 账号中开启两步验证，在“应用专用密码”页面创建密码（名称例如 Ogneliss），然后在此输入。</string>
     <string name="gmailConnectGoogleServices">Google 日历和通讯录</string>
     <string name="gmailConnectGoogleServicesHint">将打开 Google 页面：请使用同一账号登录，并允许访问日历和通讯录。不连接也可以正常收发邮件。</string>
     <string name="googleServicesConnected">已连接 Google 日历和通讯录</string>
@@ -4442,7 +4428,7 @@
     <string name="threadUnderStandaloneDesc">从搜索、链接、小组件打开时也显示——只要不是从会话页面打开</string>
     <string name="threadUnderNever">从不</string>
     <string name="feedFolderNames">列表中的文件夹名称</string>
-    <string name="feedFolderNamesShow">显示</string>
+    <string name="feedFolderNamesShow">显示（“收件箱”除外）</string>
     <string name="feedFolderNamesHide">不显示</string>
     <string name="showAllN">显示全部（{n}）</string>
     <string name="boardNextAt">下一个 {time}</string>
@@ -4646,4 +4632,11 @@
     <string name="authWrongPassword">用户名或密码错误</string>
     <string name="pinFingerprintBad">这不像是 SHA-256 指纹</string>
     <string name="domainInvalid">请输入域名，例如 example.com</string>
+    <string name="fileHubShort">文件</string>
+    <string name="welcomeOneLine">所有邮件集中一处——还有日历、联系人和任务。</string>
+    <string name="gmailAppPwIntro">Google 要求邮件应用使用单独的密码登录，无需输入主密码。大约需要 5 分钟。</string>
+    <string name="gmailStep1">在 Google 账号中开启两步验证（如果尚未开启）。</string>
+    <string name="gmailStep1Open">打开 Google 设置</string>
+    <string name="gmailStep2">创建应用专用密码。名称随意，例如 Ogneliss。</string>
+    <string name="gmailStep3">复制 16 位字母密码并粘贴到下面的输入框。</string>
 </resources>

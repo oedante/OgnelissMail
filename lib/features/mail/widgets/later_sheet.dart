@@ -93,7 +93,7 @@ class _LaterSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.s),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(l10n.tr('laterTitle'), style: theme.textTheme.titleMedium),
+                Text(l10n.tr('later'), style: theme.textTheme.titleMedium),
                 if (waiting)
                   Text(
                     current!.remindAt == null

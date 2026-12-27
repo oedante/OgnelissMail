@@ -109,7 +109,6 @@
     <string name="archive">ארכיון</string>
     <string name="assignments">משימות</string>
     <string name="attachFile">צרף קובץ</string>
-    <string name="attachmentHub">מרכז הקבצים</string>
     <string name="attachments">קבצים מצורפים</string>
     <string name="autoClean">ניקוי אוטומטי</string>
     <string name="autoCleanDesc">מחיקה אוטומטית של התראות, הרשמות וניוזלטרים ישנים</string>
@@ -196,7 +195,6 @@
     <string name="from">מאת</string>
     <string name="fullScreen">מסך מלא</string>
     <string name="general">כללי</string>
-    <string name="getStarted">התחל</string>
     <string name="gptSettings">עוזר AI</string>
     <string name="gptWorksOnDevice">פועל במכשיר, ללא אינטרנט</string>
     <string name="highContrast">ניגודיות גבוהה</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">התראות מוגברות מאנשים חשובים</string>
     <string name="numberedList">רשימה ממוספרת</string>
     <string name="offline">לא מקוון</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync ו-EWS), Gmail, Yandex, Mail.ru, Outlook וכל חשבון IMAP.\n\nלוח שנה, אנשי קשר, משימות והערות ממש לצד הדואר.</string>
-    <string name="onboardingDesc2">היום שלי, במעקב ומאוחר יותר – מה ממתין לתשובה ולמה כדאי לחזור.\n\nVIP, כללים ותשובה אוטומטית בכמה הקשות.</string>
-    <string name="onboardingDesc3">PIN וטביעת אצבע, אזהרות דיוג, חסימת עוקבים באימיילים, מדיניות Exchange.\n\nהדואר מגיע מהשרת שלך ישירות אל המכשיר שלך.</string>
-    <string name="onboardingTitle1">כל הדואר שלך\nבמקום אחד</string>
-    <string name="onboardingTitle2">שום דבר לא נופל בין הכיסאות</string>
-    <string name="onboardingTitle3">אבטחה</string>
     <string name="outbox">דואר יוצא</string>
     <string name="overdue">באיחור</string>
     <string name="participants">משתתפים</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">תצוגה מקדימה אינה נתמכת בפורמט זה</string>
     <string name="openExternallyApp">פתח באפליקציה חיצונית</string>
     <string name="fileAlreadyDownloaded">הקובץ כבר הורד</string>
-    <string name="fileHub">מרכז הקבצים</string>
+    <string name="fileHub">קבצים מהודעות</string>
     <string name="docsCategory">מסמכים</string>
     <string name="sheetsCategory">גיליונות</string>
     <string name="imagesCategory">תמונות</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">הכול</string>
     <string name="mailReminders">הודעות</string>
     <string name="thisWeek">השבוע</string>
-    <string name="later">מאוחר יותר</string>
+    <string name="later">דחה</string>
     <string name="withDate">עם תאריך</string>
     <string name="myDayEmpty">הכול מסודר להיום. הוסף משימה למטה – למשל “התקשר ליוסי ב-15:00”</string>
     <string name="plannedEmpty">אין משימות עם תאריך או תזכורת</string>
@@ -2213,7 +2205,7 @@
     <string name="myDayTasks">משימות</string>
     <string name="myDayReminders">ללא תשובה</string>
     <string name="myDayNow">מתקיימת עכשיו</string>
-    <string name="myDaySettingDesc">עוזר כיס במסך אחד (בתפריט עוד):\n• עכשיו — הפגישה הנוכחית והפגישה הבאה, “לקראת הפגישה” עם הדואר הקשור;\n• היום במבט אחד — פגישות ושעותיהן, החלון הפנוי הקרוב, משימות “N מתוך M”, דואר של היום;\n• לוח זמנים לפי בוקר, צהריים וערב, פגישות חופפות, משימות באיחור;\n• דואר בטיפול — במעקב, מאוחר יותר, הזמנות, שליחות מתוזמנות; דואר מ-VIP;\n• בערב — איך מתחיל המחר.\n\nהכול מחושב במכשיר הזה, בלי בקשות לשרת. תצוגת לוח וווידג׳ט למסך הבית זמינים גם הם.</string>
+    <string name="myDaySettingDesc">עוזר כיס במסך אחד (בתפריט עוד):\n• עכשיו — הפגישה הנוכחית והפגישה הבאה, “לקראת הפגישה” עם הדואר הקשור;\n• היום במבט אחד — פגישות ושעותיהן, החלון הפנוי הקרוב, משימות “N מתוך M”, דואר של היום;\n• לוח זמנים לפי בוקר, צהריים וערב, פגישות חופפות, משימות באיחור;\n• דואר בטיפול — במעקב, נדחו, הזמנות, שליחות מתוזמנות; דואר מ-VIP;\n• בערב — איך מתחיל המחר.\n\nהכול מחושב במכשיר הזה, בלי בקשות לשרת. תצוגת לוח וווידג׳ט למסך הבית זמינים גם הם.</string>
     <string name="myDayInvites">הזמנות ללא תשובה</string>
     <string name="myDayOverdue">לא בוצעו</string>
     <string name="myDayAllDay">כל היום</string>
@@ -2224,7 +2216,7 @@
     <string name="ntfChQuiet">דואר (בלי צליל)</string>
     <string name="ruleAllAccounts">כל החשבונות</string>
     <string name="vipRulesTitle">VIP וכללים</string>
-    <string name="vipRulesDesc">שולחי VIP, מילים בנושא וכללים: שקט, לתיקייה, מאוחר יותר, מעקב</string>
+    <string name="vipRulesDesc">שולחי VIP, מילים בנושא וכללים: שקט, לתיקייה, דחה, מעקב</string>
     <string name="rulesSection">כללים במכשיר</string>
     <string name="rulesHint">פועלים על דואר חדש בדואר נכנס כשהמכשיר מקבל אותו, לפני ההתראה.</string>
     <string name="noDeviceRules">עדיין אין כללים</string>
@@ -2260,7 +2252,6 @@
     <string name="ruleControl">הוסף למעקב — “אני צריך להשיב”</string>
     <string name="ruleControlDesc">ההודעה תופיע ב״במעקב״ וב״היום שלי״</string>
     <string name="ruleControlShort">מעקב</string>
-    <string name="ruleLater">דחה (מאוחר יותר)</string>
     <string name="ruleLaterNone">אל תדחה</string>
     <string name="ruleLaterEvening">עד הערב (18:00)</string>
     <string name="ruleLaterTomorrow">עד מחר (9:00)</string>
@@ -2399,9 +2390,9 @@
     <string name="laterNextWeek">בשבוע הבא</string>
     <string name="laterNoDate">ללא תאריך</string>
     <string name="laterPick">בחר תאריך ושעה</string>
-    <string name="laterClear">הסר מ“מאוחר יותר”</string>
+    <string name="laterClear">הסר מ“נדחו”</string>
     <string name="laterReturned">חזרו</string>
-    <string name="laterFilter">מאוחר יותר</string>
+    <string name="laterFilter">נדחו</string>
     <string name="laterAll">כל ההודעות שנדחו ({n})</string>
     <string name="laterNotifTitle">הגיע הזמן לעיין: {from}</string>
     <plurals name="digestLaterN">
@@ -2534,7 +2525,7 @@
     <string name="expSectionMail">עבודה עם דואר</string>
     <string name="expSectionDay">יום ולוח שנה</string>
     <string name="expRulesTitle">כללים במכשיר</string>
-    <string name="expRulesDesc">בלי צליל, לתיקייה, מאוחר יותר, מעקב, צבע שורה</string>
+    <string name="expRulesDesc">בלי צליל, לתיקייה, דחה, מעקב, צבע שורה</string>
     <string name="expRulesHint">הכללים פועלים כשהמכשיר מקבל הודעה חדשה בדואר נכנס — לפני ההתראה. מגדירים אותם ב״VIP וכללים״. המתג הזה עוצר את כל הכללים בבת אחת; הכללים עצמם נשמרים.</string>
     <string name="expBoardTitle">לוח ב״היום שלי״</string>
     <string name="expBoardDesc">בקרוב · בטיפול · הושלם</string>
@@ -2576,7 +2567,7 @@
     <string name="meetingPrepHelp">הודעות מ-30 הימים האחרונים בנושא הפגישה עם משתתפיה — מהם או שלך אליהם — והקבצים המצורפים אליהן. נבחרות לפי מילים מכותרת הפגישה וכתובות המשתתפים, מתיבת הדואר הזו בלבד ובמכשיר הזה, בלי בקשות לשרת.\n\nשרשור אחד הוא שורה אחת (ההודעה האחרונה בו). אשפה, ספאם והזמנות מדולגים.</string>
     <string name="expMeetingPrepDesc">בכרטיס הפגישה — דואר בנושא עם המשתתפים וקבצים מצורפים</string>
     <string name="continueTitle">המשך מהמקום שבו עצרת</string>
-    <string name="continueHelp">טיוטות שלא הסתיימו מהיומיים האחרונים והודעות שפתחת אתמול או היום ולא השבת להן ולא העברת לארכיון. הודעות ב״במעקב״ או ב״מאוחר יותר״ לא חוזרות כאן — הן למעלה.\n\nרק המכשיר זוכר אילו הודעות פתחת: הפנייה להודעה והשעה, בלי טקסט, למשך 3 ימים.</string>
+    <string name="continueHelp">טיוטות שלא הסתיימו מהיומיים האחרונים והודעות שפתחת אתמול או היום ולא השבת להן ולא העברת לארכיון. הודעות ב״במעקב״ או ב״נדחו״ לא חוזרות כאן — הן למעלה.\n\nרק המכשיר זוכר אילו הודעות פתחת: הפנייה להודעה והשעה, בלי טקסט, למשך 3 ימים.</string>
     <string name="continueDraft">טיוטה</string>
     <string name="continueOpenedAt">נפתח {when}</string>
     <string name="dayStatMeetings">פגישות</string>
@@ -2628,14 +2619,14 @@
     <string name="triageSkip">דלג</string>
     <string name="triageSumArchive">הועברו לארכיון</string>
     <string name="triageSumDelete">נמחקו</string>
-    <string name="triageSumLater">מאוחר יותר</string>
+    <string name="triageSumLater">נדחה</string>
     <string name="triageSumControl">במעקב</string>
     <string name="triageSumRead">נקראו</string>
     <string name="triageSumSkip">דולגו</string>
     <string name="triageNothing">אין הודעות שלא נקראו</string>
     <string name="triageDone">ההודעות שלא נקראו מוינו</string>
     <string name="myDayDeferred">נדחו</string>
-    <string name="myDayDeferredHelp">מאוחר יותר: הודעות חוזרות לדואר נכנס בשעה שנקבעה. שליחה מתוזמנת: ההודעה יוצאת מעצמה; ה-X מבטל את השליחה. מוצגים חמשת הקרובים.</string>
+    <string name="myDayDeferredHelp">נדחו: הודעות חוזרות לדואר נכנס בשעה שנקבעה. שליחה מתוזמנת: ההודעה יוצאת מעצמה; ה-X מבטל את השליחה. מוצגים חמשת הקרובים.</string>
     <string name="myDayDeferredReturns">יחזור {when}</string>
     <string name="myDayDeferredSends">יישלח {when}</string>
     <string name="myDayDeferredCancel">בטל שליחה</string>
@@ -2939,7 +2930,6 @@
     <string name="meetingDeclinedSent">הפגישה נדחתה, המארגן יקבל הודעה</string>
     <string name="meetingDeclinedLocal">הפגישה נדחתה והוסרה מלוח השנה</string>
     <string name="barMenu">תפריט</string>
-    <string name="drawerThemeSwitch">החלפת ערכת נושא</string>
     <string name="drawerPin">הצמד את החלונית</string>
     <string name="drawerUnpin">בטל הצמדת חלונית</string>
     <string name="menuSideTitle">תפריט תיבות הדואר והתיקיות</string>
@@ -3672,8 +3662,6 @@
     <string name="tmplReviewB">נא לעיין ולשלוח לי משוב עד סוף השבוע.</string>
     <string name="tmplReceivedT">התקבל, אענה מאוחר יותר</string>
     <string name="tmplReceivedB">ההודעה התקבלה, אענה מאוחר יותר.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook וכל שירות IMAP.\n\nלוח שנה, אנשי קשר, משימות והערות ממש לצד הדואר שלך.</string>
-    <string name="onboardingDesc3NoEx">PIN וטביעת אצבע, התראות על פישינג, חסימת רכיבי מעקב באימיילים.\n\nהדואר עובר מהשרת שלך ישירות למכשיר.</string>
     <string name="exchangeHiddenTitle">תיבות דואר של Exchange מוסתרות: {n}</string>
     <string name="exchangeHiddenDesc">Exchange אינו נתמך בגרסה הזאת. תיבות הדואר והנתונים שלהן נשארים במכשיר הזה ויחזרו בגרסה עם Exchange. אפשר להוסיף את הדואר דרך IMAP.</string>
     <string name="policyHiddenTitle">הוסתרו על ידי הארגון שלך: {n}</string>
@@ -3943,7 +3931,7 @@
     <string name="noticeSafetyCaution">זהירות</string>
     <string name="noticeSafetyExternal">שולח חיצוני</string>
     <string name="noticeReadReceipt">אישור קריאה</string>
-    <string name="noticeLaterUntil">מאוחר יותר: {when}</string>
+    <string name="noticeLaterUntil">נדחה: {when}</string>
     <string name="noticeDsnFailed">לא נמסר</string>
     <string name="noticeDsnDelayed">מתעכב</string>
     <string name="noticeDsnDelivered">נמסר</string>
@@ -4331,7 +4319,6 @@
     <string name="composeWindowFailed">חלון ההודעה לא נפתח</string>
     <string name="oauthGoogleUserCap">Google לא מקבלת כרגע משתמשים חדשים: עד שהאפליקציה תעבור את הבדיקה של Google, רק עד 100 אנשים יכולים להתחבר באמצעות Google. אפשר לחבר את Gmail עם סיסמה לאפליקציה.</string>
     <string name="oauthGoogleUserCapAction">שימוש בסיסמה לאפליקציה</string>
-    <string name="gmailAppPwNote">נדרשת סיסמה לאפליקציה של Google: הפעילו אימות דו-שלבי בחשבון Google וצרו סיסמה בדף ״סיסמאות לאפליקציות״. כך מתחבר רק הדואר; יומן Google ואנשי הקשר דורשים התחברות באמצעות Google.</string>
     <string name="assignReminded">נשלחה תזכורת ב-{time}</string>
     <string name="loginPersonalMail">דואר אישי</string>
     <string name="loginWorkMail">דואר עבודה</string>
@@ -4421,7 +4408,6 @@
     <string name="faq_drafts_11_q">איך יוצרים ברכה משלי?</string>
     <string name="faq_drafts_11_a">הגדרות ← תיבת דואר ← שליחה ← חתימות ← „הוספת ברכה”. כתבו את הטקסט והוסיפו שדות בעזרת הכפתורים: {to_address} — השם כמו בברכה הרגילה; {to_first_name} ו-{to_last_name}; {part_of_day} — „בוקר טוב”, „צהריים טובים” או „ערב טוב” לפי שעת השליחה; השם, התפקיד והטלפון שלכם. שדה בלי ערך נעלם יחד עם הפסיק המיותר. ברכה חדשה הופכת מיד לברכת התיבה, ובהודעה כל הברכות שלכם נמצאות בכפתור „ברכה” מעל הטקסט. אותם שדות זמינים בעורך החתימה.</string>
     <string name="gmailAppPwTitle">Gmail — סיסמת אפליקציה</string>
-    <string name="gmailAppPwHint">Gmail מתחבר באמצעות סיסמת אפליקציה — סיסמה נפרדת לתוכנות דואר שאפשר לבטל בכל עת; את סיסמת Google הראשית לא מזינים. הפעילו אימות דו-שלבי בחשבון Google, צרו סיסמה בדף \"סיסמאות לאפליקציות\" (למשל בשם Ogneliss) והזינו אותה כאן.</string>
     <string name="gmailConnectGoogleServices">יומן ואנשי קשר של Google</string>
     <string name="gmailConnectGoogleServicesHint">ייפתח דף של Google: היכנסו עם אותו חשבון ואשרו גישה ליומן ולאנשי הקשר. הדואר עובד גם בלי זה.</string>
     <string name="googleServicesConnected">יומן ואנשי קשר של Google מחוברים</string>
@@ -4494,7 +4480,7 @@
     <string name="threadUnderStandaloneDesc">גם מחיפוש, קישור או וידג׳ט — כשההודעה לא נפתחת ממסך השיחה</string>
     <string name="threadUnderNever">אף פעם</string>
     <string name="feedFolderNames">שמות תיקיות ברשימה</string>
-    <string name="feedFolderNamesShow">הצג</string>
+    <string name="feedFolderNamesShow">הצג, חוץ מ“דואר נכנס”</string>
     <string name="feedFolderNamesHide">הסתר</string>
     <string name="showAllN">הצג הכול ({n})</string>
     <string name="boardNextAt">הבא ב-{time}</string>
@@ -4698,4 +4684,11 @@
     <string name="authWrongPassword">שם המשתמש או הסיסמה שגויים</string>
     <string name="pinFingerprintBad">זו לא נראית כטביעת אצבע SHA-256</string>
     <string name="domainInvalid">הזן דומיין, למשל example.com</string>
+    <string name="fileHubShort">קבצים</string>
+    <string name="welcomeOneLine">כל הדואר שלך במקום אחד — יחד עם היומן, אנשי הקשר והמשימות.</string>
+    <string name="gmailAppPwIntro">Google מאפשרת לאפליקציות דואר להיכנס עם סיסמה נפרדת, ואין צורך להזין את הסיסמה הראשית. זה לוקח כ־5 דקות.</string>
+    <string name="gmailStep1">הפעל אימות דו־שלבי בחשבון Google, אם הוא עדיין לא פעיל.</string>
+    <string name="gmailStep1Open">פתח את הגדרות Google</string>
+    <string name="gmailStep2">צור סיסמת אפליקציה. השם יכול להיות כל שם, למשל Ogneliss.</string>
+    <string name="gmailStep3">העתק את הסיסמה בת 16 האותיות והדבק אותה בשדה למטה.</string>
 </resources>

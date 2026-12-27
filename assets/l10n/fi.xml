@@ -109,7 +109,6 @@
     <string name="archive">Arkisto</string>
     <string name="assignments">Toimeksiannot</string>
     <string name="attachFile">Liitä tiedosto</string>
-    <string name="attachmentHub">Tiedostokeskus</string>
     <string name="attachments">Liitteet</string>
     <string name="autoClean">Automaattinen siivous</string>
     <string name="autoCleanDesc">Poista vanhat ilmoitukset, rekisteröitymisviestit ja uutiskirjeet automaattisesti</string>
@@ -196,7 +195,6 @@
     <string name="from">Lähettäjä</string>
     <string name="fullScreen">Koko näyttö</string>
     <string name="general">Yleiset</string>
-    <string name="getStarted">Aloita</string>
     <string name="gptSettings">Tekoälyavustaja</string>
     <string name="gptWorksOnDevice">Toimii laitteella, ei vaadi internetyhteyttä</string>
     <string name="highContrast">Suuri kontrasti</string>
@@ -439,12 +437,6 @@
     <string name="vipManageDesc">Tehostetut ilmoitukset tärkeiltä henkilöiltä</string>
     <string name="numberedList">Numeroitu luettelo</string>
     <string name="offline">Offline-tila</string>
-    <string name="onboardingDesc1">Exchange (ActiveSync ja EWS), Gmail, Yandex, Mail.ru, Outlook ja mikä tahansa IMAP-tili.\n\nKalenteri, yhteystiedot, tehtävät ja muistiinpanot sähköpostisi vieressä.</string>
-    <string name="onboardingDesc2">Oma päivä, Seurannassa ja Myöhemmin – mikä odottaa vastausta ja mihin palataan.\n\nVIP-lähettäjät, säännöt ja automaattinen vastaus parilla napautuksella.</string>
-    <string name="onboardingDesc3">PIN-koodi ja sormenjälki, tietojenkalastelun varoitukset, seurantapikselien esto sähköpostissa, Exchange-käytännöt.\n\nSähköposti kulkee palvelimeltasi suoraan laitteellesi.</string>
-    <string name="onboardingTitle1">Kaikki viestisi\nyhdessä paikassa</string>
-    <string name="onboardingTitle2">Mikään ei huku</string>
-    <string name="onboardingTitle3">Tietoturva</string>
     <string name="outbox">Lähtevät</string>
     <string name="overdue">Myöhässä</string>
     <string name="participants">Osallistujat</string>
@@ -950,7 +942,7 @@
     <string name="previewUnsupported">Esikatselua ei tueta tälle tiedostomuodolle</string>
     <string name="openExternallyApp">Avaa ulkoisessa sovelluksessa</string>
     <string name="fileAlreadyDownloaded">Tiedosto on jo ladattu</string>
-    <string name="fileHub">Tiedostokeskus</string>
+    <string name="fileHub">Viestien tiedostot</string>
     <string name="docsCategory">Asiakirjat</string>
     <string name="sheetsCategory">Taulukot</string>
     <string name="imagesCategory">Kuvat</string>
@@ -1822,7 +1814,7 @@
     <string name="allTasks">Kaikki</string>
     <string name="mailReminders">Sähköpostit</string>
     <string name="thisWeek">Tällä viikolla</string>
-    <string name="later">Myöhemmin</string>
+    <string name="later">Lykkää</string>
     <string name="withDate">Päivämäärällä</string>
     <string name="myDayEmpty">Tämän päivän asiat on hoidettu. Lisää tehtävä alla – esimerkiksi ”Soita Johnille klo 15”</string>
     <string name="plannedEmpty">Ei tehtäviä, joilla on päivämäärä tai muistutus</string>
@@ -2201,7 +2193,7 @@
     <string name="myDayTasks">Tehtävät</string>
     <string name="myDayReminders">Ei vastausta vielä</string>
     <string name="myDayNow">nyt</string>
-    <string name="myDaySettingDesc">Taskuassistentti yhdellä näytöllä (Lisää-valikko):\n• nyt — meneillään oleva ja seuraava kokous, ”Kokoukseen” liittyvät viestit;\n• päivä yhdellä silmäyksellä — kokoukset ja niiden ajat, seuraava vapaa aika, tehtävät ”N / M”, päivän viestit;\n• aikataulu aamuun, iltapäivään ja iltaan jaettuna, päällekkäiset kokoukset, myöhästyneet tehtävät;\n• työn alla olevat viestit — Seurannassa, Myöhemmin, kutsut, ajoitetut lähetykset; VIP-lähettäjien viestit;\n• illalla — miten huominen alkaa.\n\nKaikki lasketaan tällä laitteella ilman palvelinpyyntöjä. Myös taulunäkymä ja aloitusnäytön widget ovat mukana.</string>
+    <string name="myDaySettingDesc">Taskuassistentti yhdellä näytöllä (Lisää-valikko):\n• nyt — meneillään oleva ja seuraava kokous, ”Kokoukseen” liittyvät viestit;\n• päivä yhdellä silmäyksellä — kokoukset ja niiden ajat, seuraava vapaa aika, tehtävät ”N / M”, päivän viestit;\n• aikataulu aamuun, iltapäivään ja iltaan jaettuna, päällekkäiset kokoukset, myöhästyneet tehtävät;\n• työn alla olevat viestit — Seurannassa, Lykätyt, kutsut, ajoitetut lähetykset; VIP-lähettäjien viestit;\n• illalla — miten huominen alkaa.\n\nKaikki lasketaan tällä laitteella ilman palvelinpyyntöjä. Myös taulunäkymä ja aloitusnäytön widget ovat mukana.</string>
     <string name="myDayInvites">Vastaamattomat kutsut</string>
     <string name="myDayOverdue">Tekemättä</string>
     <string name="myDayAllDay">Koko päivä</string>
@@ -2212,7 +2204,7 @@
     <string name="ntfChQuiet">Sähköposti (äänetön)</string>
     <string name="ruleAllAccounts">Kaikki tilit</string>
     <string name="vipRulesTitle">VIP-lähettäjät ja säännöt</string>
-    <string name="vipRulesDesc">VIP-lähettäjät, aiheen sanat ja säännöt: hiljainen, kansioon, Myöhemmin, seuranta</string>
+    <string name="vipRulesDesc">VIP-lähettäjät, aiheen sanat ja säännöt: hiljainen, kansioon, lykkää, seuranta</string>
     <string name="rulesSection">Laitteen säännöt</string>
     <string name="rulesHint">Suoritetaan uusille Saapuneet-viesteille, kun tämä laite vastaanottaa ne, ennen ilmoitusta.</string>
     <string name="noDeviceRules">Ei sääntöjä vielä</string>
@@ -2248,7 +2240,6 @@
     <string name="ruleControl">Ota seurantaan — ”minun pitää vastata”</string>
     <string name="ruleControlDesc">Viesti näkyy kohdissa Seurannassa ja Oma päivä</string>
     <string name="ruleControlShort">seurantaan</string>
-    <string name="ruleLater">Lykkää (Myöhemmin)</string>
     <string name="ruleLaterNone">Älä lykkää</string>
     <string name="ruleLaterEvening">Iltaan asti (klo 18)</string>
     <string name="ruleLaterTomorrow">Huomiseen asti (klo 9)</string>
@@ -2384,9 +2375,9 @@
     <string name="laterNextWeek">Ensi viikolla</string>
     <string name="laterNoDate">Ei päivämäärää</string>
     <string name="laterPick">Valitse päivämäärä ja kellonaika</string>
-    <string name="laterClear">Poista kohteesta Myöhemmin</string>
+    <string name="laterClear">Poista lykätyistä</string>
     <string name="laterReturned">Palanneet</string>
-    <string name="laterFilter">Myöhemmin</string>
+    <string name="laterFilter">Lykätyt</string>
     <string name="laterAll">Kaikki lykätyt ({n})</string>
     <string name="laterNotifTitle">Katso nyt: {from}</string>
     <plurals name="digestLaterN">
@@ -2518,7 +2509,7 @@
     <string name="expSectionMail">Sähköpostin käsittely</string>
     <string name="expSectionDay">Päivä ja kalenteri</string>
     <string name="expRulesTitle">Laitteen säännöt</string>
-    <string name="expRulesDesc">Äänetön, kansioon, Myöhemmin, seuranta, rivin väri</string>
+    <string name="expRulesDesc">Äänetön, kansioon, lykkää, seuranta, rivin väri</string>
     <string name="expRulesHint">Säännöt suoritetaan, kun laite vastaanottaa uuden viestin Saapuneet-kansioon — ennen ilmoitusta. Määritä ne kohdassa VIP-lähettäjät ja säännöt. Tämä kytkin pysäyttää kaikki säännöt kerralla; itse säännöt säilyvät.</string>
     <string name="expBoardTitle">Taulu Omassa päivässä</string>
     <string name="expBoardDesc">Tulossa · Työn alla · Valmis</string>
@@ -2560,7 +2551,7 @@
     <string name="meetingPrepHelp">Viimeisen 30 päivän viestit kokouksen aiheesta osallistujien kanssa — heiltä tai sinulta heille — ja niiden liitetiedostot. Valitaan kokouksen otsikon sanojen ja osallistujien osoitteiden perusteella, vain tästä postilaatikosta ja tällä laitteella, ilman palvelinpyyntöjä.\n\nYksi keskusteluketju on yksi rivi (sen viimeisin viesti). Roskakori, roskaposti ja kutsut ohitetaan.</string>
     <string name="expMeetingPrepDesc">Kokouskortissa — aiheeseen liittyvät viestit osallistujien kanssa ja tiedostot</string>
     <string name="continueTitle">Jatka siitä, mihin jäit</string>
-    <string name="continueHelp">Keskeneräiset luonnokset kahdelta viimeiseltä päivältä ja viestit, jotka avasit eilen tai tänään mutta joihin et vastannut tai joita et arkistoinut. Viestejä, jotka ovat kohdassa Seurannassa tai Myöhemmin, ei toisteta tässä — ne ovat yllä.\n\nVain laite muistaa, mitkä viestit olet avannut: viittauksen viestiin ja ajan, ei tekstiä, 3 päivän ajan.</string>
+    <string name="continueHelp">Keskeneräiset luonnokset kahdelta viimeiseltä päivältä ja viestit, jotka avasit eilen tai tänään mutta joihin et vastannut tai joita et arkistoinut. Viestejä, jotka ovat kohdassa Seurannassa tai Lykätyissä, ei toisteta tässä — ne ovat yllä.\n\nVain laite muistaa, mitkä viestit olet avannut: viittauksen viestiin ja ajan, ei tekstiä, 3 päivän ajan.</string>
     <string name="continueDraft">Luonnos</string>
     <string name="continueOpenedAt">avattu {when}</string>
     <string name="dayStatMeetings">Kokoukset</string>
@@ -2612,14 +2603,14 @@
     <string name="triageSkip">Ohita</string>
     <string name="triageSumArchive">Arkistoitu</string>
     <string name="triageSumDelete">Poistettu</string>
-    <string name="triageSumLater">Myöhemmin</string>
+    <string name="triageSumLater">Lykätty</string>
     <string name="triageSumControl">Seurannassa</string>
     <string name="triageSumRead">Luettu</string>
     <string name="triageSumSkip">Ohitettu</string>
     <string name="triageNothing">Ei lukemattomia viestejä</string>
     <string name="triageDone">Lukemattomat viestit käyty läpi</string>
     <string name="myDayDeferred">Lykätyt</string>
-    <string name="myDayDeferredHelp">Myöhemmin: viestit palaavat Saapuneet-kansioon asetettuna aikana. Ajoitettu lähetys: viesti lähtee itsestään; rasti peruu lähetyksen. Näytetään viisi lähintä.</string>
+    <string name="myDayDeferredHelp">Lykätyt: viestit palaavat Saapuneet-kansioon asetettuna aikana. Ajoitettu lähetys: viesti lähtee itsestään; rasti peruu lähetyksen. Näytetään viisi lähintä.</string>
     <string name="myDayDeferredReturns">palaa {when}</string>
     <string name="myDayDeferredSends">lähtee {when}</string>
     <string name="myDayDeferredCancel">Peruuta lähetys</string>
@@ -2923,7 +2914,6 @@
     <string name="meetingDeclinedSent">Kokous hylätty, järjestäjälle ilmoitetaan</string>
     <string name="meetingDeclinedLocal">Kokous hylätty ja poistettu kalenterista</string>
     <string name="barMenu">Valikko</string>
-    <string name="drawerThemeSwitch">Vaihda teemaa</string>
     <string name="drawerPin">Kiinnitä paneeli</string>
     <string name="drawerUnpin">Irrota paneeli</string>
     <string name="menuSideTitle">Postilaatikoiden ja kansioiden valikko</string>
@@ -3649,8 +3639,6 @@
     <string name="tmplReviewB">Tutustu tähän ja anna palautetta viikon loppuun mennessä.</string>
     <string name="tmplReceivedT">Vastaanotettu, vastaan myöhemmin</string>
     <string name="tmplReceivedB">Olen saanut viestisi ja vastaan myöhemmin.</string>
-    <string name="onboardingDesc1NoEx">Gmail, Yandex, Mail.ru, Outlook ja mikä tahansa IMAP-tili.\n\nKalenteri, yhteystiedot, tehtävät ja muistiinpanot postin vieressä.</string>
-    <string name="onboardingDesc3NoEx">PIN-koodi ja sormenjälki, tietojenkalasteluvaroitukset, seurannan esto sähköposteissa.\n\nPosti kulkee palvelimeltasi suoraan laitteellesi.</string>
     <string name="exchangeHiddenTitle">Exchange-postilaatikoita piilotettu: {n}</string>
     <string name="exchangeHiddenDesc">Exchangea ei tueta tässä versiossa. Postilaatikot ja niiden tiedot pysyvät tällä laitteella ja palaavat Exchange-tuen sisältävässä versiossa. Voit lisätä postin IMAP-yhteydellä.</string>
     <string name="policyHiddenTitle">Organisaatiosi piilottama: {n}</string>
@@ -3918,7 +3906,7 @@
     <string name="noticeSafetyCaution">Ole varovainen</string>
     <string name="noticeSafetyExternal">Ulkoinen lähettäjä</string>
     <string name="noticeReadReceipt">Lukukuittaus</string>
-    <string name="noticeLaterUntil">Myöhemmin: {when}</string>
+    <string name="noticeLaterUntil">Lykätty: {when}</string>
     <string name="noticeDsnFailed">Ei toimitettu</string>
     <string name="noticeDsnDelayed">Viivästynyt</string>
     <string name="noticeDsnDelivered">Toimitettu</string>
@@ -4306,7 +4294,6 @@
     <string name="composeWindowFailed">Viesti-ikkuna ei käynnistynyt</string>
     <string name="oauthGoogleUserCap">Google ei nyt ota uusia käyttäjiä: kunnes sovellus on läpäissyt Googlen tarkistuksen, Googlella voi kirjautua enintään 100 henkilöä. Voit yhdistää Gmailin sovellussalasanalla.</string>
     <string name="oauthGoogleUserCapAction">Käytä sovellussalasanaa</string>
-    <string name="gmailAppPwNote">Tarvitset Googlen sovellussalasanan: ota kaksivaiheinen vahvistus käyttöön Google-tililläsi ja luo salasana Sovellussalasanat-sivulla. Näin yhdistetään vain posti; Google Kalenteri ja Yhteystiedot vaativat Google-kirjautumisen.</string>
     <string name="assignReminded">Muistutettu klo {time}</string>
     <string name="loginPersonalMail">Henkilökohtainen sähköposti</string>
     <string name="loginWorkMail">Työsähköposti</string>
@@ -4396,7 +4383,6 @@
     <string name="faq_drafts_11_q">Miten teen oman tervehdyksen?</string>
     <string name="faq_drafts_11_a">Asetukset → postilaatikko → Lähetys → Allekirjoitukset → ”Lisää oma tervehdys”. Kirjoita teksti ja lisää kenttiä painikkeilla: {to_address} — nimi kuten vakiotervehdyksessä; {to_first_name} ja {to_last_name}; {part_of_day} — ”Hyvää huomenta”, ”Hyvää päivää” tai ”Hyvää iltaa” lähetysajan mukaan; oma nimesi, tehtävänimikkeesi ja puhelinnumerosi. Kenttä ilman arvoa poistuu ylimääräisen pilkun kanssa. Uusi tervehdys tulee heti postilaatikon tervehdykseksi, ja viestissä kaikki omat tervehdyksesi ovat tekstin yläpuolella olevassa ”Tervehdys”-painikkeessa. Samat kentät ovat allekirjoituseditorissa.</string>
     <string name="gmailAppPwTitle">Gmail – sovellussalasana</string>
-    <string name="gmailAppPwHint">Gmail yhdistetään sovellussalasanalla – erillisellä salasanalla sähköpostisovelluksille, jonka voit perua milloin tahansa; Google-salasanaasi ei syötetä. Ota kaksivaiheinen vahvistus käyttöön Google-tililläsi, luo salasana Sovellussalasanat-sivulla (esimerkiksi nimellä Ogneliss) ja syötä se tähän.</string>
     <string name="gmailConnectGoogleServices">Google-kalenteri ja -yhteystiedot</string>
     <string name="gmailConnectGoogleServicesHint">Google-sivu avautuu: kirjaudu samalla tilillä ja salli pääsy kalenteriin ja yhteystietoihin. Sähköposti toimii ilmankin.</string>
     <string name="googleServicesConnected">Google-kalenteri ja -yhteystiedot yhdistetty</string>
@@ -4469,7 +4455,7 @@
     <string name="threadUnderStandaloneDesc">Myös hausta, linkistä tai pienoissovelluksesta – kun viestiä ei avata keskustelunäkymästä</string>
     <string name="threadUnderNever">Ei koskaan</string>
     <string name="feedFolderNames">Kansioiden nimet listassa</string>
-    <string name="feedFolderNamesShow">Näytä</string>
+    <string name="feedFolderNamesShow">Näytä, paitsi Saapuneet</string>
     <string name="feedFolderNamesHide">Piilota</string>
     <string name="showAllN">Näytä kaikki ({n})</string>
     <string name="boardNextAt">Seuraava klo {time}</string>
@@ -4673,4 +4659,11 @@
     <string name="authWrongPassword">Väärä käyttäjätunnus tai salasana</string>
     <string name="pinFingerprintBad">Tämä ei näytä SHA-256-sormenjäljeltä</string>
     <string name="domainInvalid">Anna verkkotunnus, esim. example.com</string>
+    <string name="fileHubShort">Tiedostot</string>
+    <string name="welcomeOneLine">Kaikki viestisi yhdessä paikassa — kalenterin, yhteystietojen ja tehtävien kanssa.</string>
+    <string name="gmailAppPwIntro">Google päästää sähköpostisovellukset sisään erillisellä salasanalla, pääsalasanaa ei tarvita. Tähän menee noin 5 minuuttia.</string>
+    <string name="gmailStep1">Ota kaksivaiheinen vahvistus käyttöön Google-tilillä, jos se ei ole vielä käytössä.</string>
+    <string name="gmailStep1Open">Avaa Google-asetukset</string>
+    <string name="gmailStep2">Luo sovellussalasana. Nimi voi olla mikä tahansa, esimerkiksi Ogneliss.</string>
+    <string name="gmailStep3">Kopioi 16-kirjaiminen salasana ja liitä se alla olevaan kenttään.</string>
 </resources>

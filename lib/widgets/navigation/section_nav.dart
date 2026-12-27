@@ -22,6 +22,7 @@ import '../../features/settings/providers/feature_flags_provider.dart';
 import '../../features/settings/providers/settings_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/calendar_day_icon.dart';
+import '../../features/mail/providers/drawer_prefs.dart' show assignmentsHiddenForNewUserProvider;
 
 class SectionNav extends ConsumerWidget {
   /// Под разделами — «Мой день», «Поручения», «Файлы», «Настройки» списком:
@@ -172,8 +173,9 @@ class SectionNav extends ConsumerWidget {
               if (ref.watch(settingsProvider.select((s) => s.myDay)))
                 extra('myday', AppIcons.myDay, l10n.tr('myDay'), () => go('/my-day'), selected: at('/my-day')),
               extra('board', AppIcons.dashboard, l10n.tr('boardTitle'), () => go('/accounts'), selected: at('/accounts')),
-              extra('assignments', AppIcons.assignment_ind, l10n.tr('assignments'), () => go('/assignments'),
-                  selected: at('/assignments')),
+              if (!ref.watch(assignmentsHiddenForNewUserProvider))
+                extra('assignments', AppIcons.assignment_ind, l10n.tr('assignments'), () => go('/assignments'),
+                    selected: at('/assignments')),
               if (flags.showNotes)
                 extra('notes', AppIcons.sticky_note_2, l10n.tr('notes'), () => go('/notes'), selected: at('/notes')),
               if (flags.showFileHub)

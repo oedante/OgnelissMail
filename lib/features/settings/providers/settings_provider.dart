@@ -97,7 +97,6 @@ class AppSettings {
   /// убран — прежний выбор становится Roboto). Шрифт для дислексии и очень
   /// крупный текст важнее.
   final String uiFont;
-  final bool isFirstLaunch;
   final bool licenseAccepted;
 
   // ── Оформление (1.9.x, просьба владельца 31.10.2026) ──
@@ -262,7 +261,6 @@ class AppSettings {
     this.fontScale = 1.0,
     this.uiScale = 0,
     this.uiFont = 'roboto',
-    this.isFirstLaunch = true,
     this.licenseAccepted = false,
     this.themePreset = ThemePreset.classic,
     this.accentColor,
@@ -358,7 +356,6 @@ class AppSettings {
     double? fontScale,
     double? uiScale,
     String? uiFont,
-    bool? isFirstLaunch,
     bool? licenseAccepted,
     ThemePreset? themePreset,
     int? accentColor,
@@ -424,7 +421,6 @@ class AppSettings {
       fontScale: fontScale ?? this.fontScale,
       uiScale: uiScale ?? this.uiScale,
       uiFont: uiFont ?? this.uiFont,
-      isFirstLaunch: isFirstLaunch ?? this.isFirstLaunch,
       licenseAccepted: licenseAccepted ?? this.licenseAccepted,
       themePreset: themePreset ?? this.themePreset,
       accentColor: clearAccentColor ? null : (accentColor ?? this.accentColor),
@@ -497,7 +493,6 @@ class _K {
   static const fontScale = 's_font_scale';
   static const uiScale = 's_ui_scale';
   static const uiFont = 's_ui_font';
-  static const isFirstLaunch = 's_first_launch';
   static const licenseAccepted = 's_license_accepted';
   // «Оформление» (1.9.x): тема — по имени, остальное — номером варианта.
   static const themePreset = 's_theme_preset';
@@ -605,7 +600,6 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       fontScale: _p.getDouble(_K.fontScale) ?? 1.0,
       uiScale: _p.getDouble(_K.uiScale) ?? 0,
       uiFont: UiFonts.ids.contains(_p.getString(_K.uiFont)) ? _p.getString(_K.uiFont)! : 'roboto',
-      isFirstLaunch: _p.getBool(_K.isFirstLaunch) ?? true,
       licenseAccepted: _p.getBool(_K.licenseAccepted) ?? false,
       themePreset: ThemePreset.values.asNameMap()[_p.getString(_K.themePreset)] ?? ThemePreset.classic,
       accentColor: _p.getInt(_K.accentColor),
@@ -818,11 +812,6 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     state = state.copyWith(listDensity: v);
     if (v == ListDensity.compact && state.previewLines != 1) await setPreviewLines(1);
     if (v == ListDensity.comfortable && state.previewLines < 2) await setPreviewLines(2);
-  }
-
-  Future<void> markFirstLaunchDone() async {
-    await _p.setBool(_K.isFirstLaunch, false);
-    state = state.copyWith(isFirstLaunch: false);
   }
 
   Future<void> acceptLicense() async {
@@ -1089,6 +1078,6 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       await _p.remove(key);
     }
     DocPreviewSettings.reset();
-    state = const AppSettings(isFirstLaunch: false);
+    state = const AppSettings();
   }
 }

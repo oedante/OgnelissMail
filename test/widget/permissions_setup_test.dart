@@ -48,7 +48,8 @@ class _FakeOs {
   }
 }
 
-Future<(GoRouter, AppDatabase)> _pump(WidgetTester t, {required bool again}) async {
+/// [open] false — остаёмся в ленте: экран разрешений должен открыться сам.
+Future<(GoRouter, AppDatabase)> _pump(WidgetTester t, {required bool again, bool open = true}) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
   final db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -57,6 +58,10 @@ Future<(GoRouter, AppDatabase)> _pump(WidgetTester t, {required bool again}) asy
     GoRoute(
       path: '/perm',
       builder: (_, _) => PermissionsSettingsScreen(setup: true, again: again),
+    ),
+    GoRoute(
+      path: '/settings/permissions',
+      builder: (_, s) => PermissionsSettingsScreen(setup: s.uri.queryParameters['setup'] == '1'),
     ),
     GoRoute(path: '/setup/mailbox', builder: (_, _) => const Scaffold(body: Text('ШАГ ЯЩИКА'))),
   ]);
@@ -75,7 +80,7 @@ Future<(GoRouter, AppDatabase)> _pump(WidgetTester t, {required bool again}) asy
     ),
   ));
   await t.pump();
-  unawaited(router.push('/perm'));
+  if (open) unawaited(router.push('/perm'));
   return (router, db);
 }
 
@@ -117,6 +122,22 @@ void main() {
     await t.tap(find.byKey(const ValueKey('perm_setup_next')));
     await _settle(t);
     expect(find.text('ШАГ ЯЩИКА'), findsOneWidget);
+    await _done(t, db);
+  });
+
+  testWidgets('после входа в первый ящик экран разрешений открывается сам, один раз', (t) async {
+    final (router, db) = await _pump(t, again: false, open: false);
+    await _settle(t);
+    // Не ждём: ответ придёт, только когда экран закроют.
+    unawaited(AppPermissions.maybeShowSetup(t.element(find.text('ЛЕНТА'))));
+    await _settle(t);
+    expect(find.byType(PermissionsSettingsScreen), findsOneWidget);
+    expect(os.requested, contains(Permission.notification.value));
+    router.go('/mail');
+    await _settle(t);
+    unawaited(AppPermissions.maybeShowSetup(t.element(find.text('ЛЕНТА'))));
+    await _settle(t);
+    expect(find.byType(PermissionsSettingsScreen), findsNothing);
     await _done(t, db);
   });
 

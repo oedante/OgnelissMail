@@ -476,7 +476,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         final nextStart = weekEnd.isAfter(dayAfter) ? weekEnd : dayAfter;
         final nextWeekEnd = weekEnd.add(const Duration(days: 7));
         sections.add((l10n.tr('flagNextWeek'), rest.where((t) => inDay(t, nextStart, nextWeekEnd)).toList(), null));
-        sections.add((l10n.tr('later'), rest.where((t) => !when(t)!.isBefore(nextWeekEnd)).toList(), null));
+        sections.add((l10n.tr('deadline_later'), rest.where((t) => !when(t)!.isBefore(nextWeekEnd)).toList(), null));
         break;
       case TaskList.important:
         sections.add(('', active.where((t) => t.isFlagged).toList(), null));

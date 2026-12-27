@@ -159,5 +159,50 @@ void mailEditorTests() {
         );
       }, skip: !onAndroid);
     }
+
+    // Отзыв пользователя 28.12.2026: шрифт выбран в панели, а приветствие
+    // оставалось в «Стиле текста» ящика.
+    testWidgets('приветствие — шрифтом, выбранным в начале письма', (tester) async {
+      final controller = MailEditorController();
+      final ready = Completer<void>();
+      final failed = Completer<void>();
+      await tester.pumpWidget(
+        testApp(
+          home: _composeScreen(
+            controller,
+            onReady: () {
+              if (!ready.isCompleted) ready.complete();
+            },
+            onFailed: () {
+              if (!failed.isCompleted) failed.complete();
+            },
+          ),
+        ),
+      );
+      await waitFor(
+        tester,
+        Future.any([ready.future, failed.future]),
+        what: 'редактор загрузился (onReady)',
+        timeout: const Duration(seconds: 40),
+      );
+      expect(failed.isCompleted, isFalse, reason: 'редактор сообщил об ошибке загрузки (onFailed)');
+      final c = controller.debugWebView!;
+      // Курсор — в строку [line], шрифт [font] — командой панели; ответ —
+      // шрифт приветствия.
+      Future<String> pick(String font, int line) => _js(c, '''
+        var ed = hugerte.activeEditor;
+        ed.focus();
+        ed.selection.setCursorLocation(ed.getBody().children[$line], 0);
+        ed.execCommand('FontName', false, '$font');
+        return ed.getBody().querySelector('#ogn-greeting').style.fontFamily;''');
+      await controller.setHtml(
+        '<div id="ogn-greeting">Добрый день!</div><div><br></div><div><br></div>'
+        '<div>Текст письма</div><div><br></div><div id="ogn-signature">Подпись</div>',
+      );
+      expect(await pick('Georgia, serif', 2), contains('Georgia'));
+      expect(await pick('Verdana, sans-serif', 4), contains('Georgia'), reason: 'дальше по письму — без приветствия');
+      expect(await pick('Verdana, sans-serif', 5), contains('Georgia'), reason: 'подпись — отдельно');
+      expect(await pick('Verdana, sans-serif', 0), contains('Verdana'), reason: 'курсор в приветствии');
+    }, skip: !onAndroid);
   });
 }

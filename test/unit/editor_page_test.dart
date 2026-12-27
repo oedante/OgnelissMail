@@ -41,4 +41,11 @@ void main() {
     expect(bridge, contains('font_family_formats: cfg.fonts'));
     expect(bridge, contains('| fontfamily | fontsize |'));
   });
+
+  test('шрифт из панели — и приветствию в начале письма (28.12.2026)', () {
+    // Само поведение — integration_test/mail_editor_test.dart (эмулятор).
+    final bridge = File('assets/editor/bridge.js').readAsStringSync();
+    expect(bridge, contains("editor.on('ExecCommand', fontPicked)"));
+    expect(bridge, contains("fontname: 'font-family', fontsize: 'font-size'"));
+  });
 }

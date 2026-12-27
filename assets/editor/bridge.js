@@ -108,6 +108,66 @@
     return r;
   }
 
+  // Шрифт приветствия (28.12.2026, отзыв пользователя: в письме выбран свой
+  // шрифт, а приветствие осталось в «Стиле текста» ящика — письмо в двух
+  // шрифтах). Приветствие идёт за шрифтом и размером начала письма. Цвет и
+  // начертание — только там, где выбраны.
+  var greetProps = { fontname: 'font-family', fontsize: 'font-size' };
+  function plain(s) { return String(s || '').replace(/[\s\u00a0\ufeff\u200b]/g, ''); }
+  // Текст от начала [a] до начала [b]; [a], [b] — [узел, место].
+  function between(a, b) {
+    var r = ed.getDoc().createRange();
+    r.setStart(a[0], a[1]);
+    r.setEnd(b[0], b[1]);
+    return plain(r.toString());
+  }
+  function childIndex(n) { return Array.prototype.indexOf.call(n.parentNode.childNodes, n); }
+  // Шрифт выбран для приветствия целиком: курсор в нём или выделено всё; для
+  // начала письма: до курсора своего текста нет или выделен весь свой текст.
+  // Слово посреди письма на приветствие не влияет.
+  function greetingFollows(g) {
+    var body = ed.getBody();
+    var rng = ed.selection.getRng();
+    var from = [rng.startContainer, rng.startOffset];
+    var to = [rng.endContainer, rng.endOffset];
+    if (g.contains(rng.startContainer)) {
+      if (rng.collapsed) return true;
+      if (between([g, 0], from)) return false;
+      return !g.contains(rng.endContainer) || !between(to, [g, g.childNodes.length]);
+    }
+    var sig = body.querySelector('#ogn-signature');
+    if (sig && sig.contains(rng.startContainer)) return false;
+    var start = [body, childIndex(g) + 1];
+    var end = sig && sig.parentNode === body ? [body, childIndex(sig)] : [body, body.childNodes.length];
+    if (between(start, from)) return false;
+    return rng.collapsed || !between(to, end);
+  }
+  function fontPicked(e) {
+    try {
+      var prop = greetProps[String(e.command || '').toLowerCase()];
+      var g = prop && e.value && ed.getBody().querySelector('#ogn-greeting');
+      if (g && g.parentNode === ed.getBody() && greetingFollows(g)) ed.dom.setStyle(g, prop, e.value);
+    } catch (err) {}
+  }
+  // Приветствие добавили в уже начатое письмо — шрифтом его первой строки.
+  function startFont(g) {
+    try {
+      var w = ed.getDoc().createTreeWalker(ed.getBody(), 4);
+      var n;
+      while ((n = w.nextNode())) {
+        if (g.contains(n) || !plain(n.data)) continue;
+        if (ed.dom.getParent(n, '#ogn-signature')) return;
+        for (var k in greetProps) {
+          for (var p = n.parentNode; p && p !== ed.getBody(); p = p.parentNode) {
+            var v = ed.dom.getStyle(p, greetProps[k]);
+            if (v) { ed.dom.setStyle(g, greetProps[k], v); break; }
+          }
+        }
+        return;
+      }
+    } catch (e) {}
+  }
+
   var hTimer = null;
   var lastH = 0;
   function measure() {
@@ -311,6 +371,7 @@
         body.insertAdjacentHTML('afterbegin', '<div id="ogn-greeting"></div>');
         el = body.querySelector('#ogn-greeting');
         if (!el) return;
+        startFont(el);
       }
       // Переносы строк приветствия — <br> (замечание владельца 21.11.2026:
       // «Доброе утро» и дата сливались в одну строку).
@@ -453,6 +514,7 @@
           try { editor.getBody().addEventListener('load', measure, true); } catch (e) {}
           try { editor.getWin().addEventListener('resize', measure); } catch (e) {}
         });
+        editor.on('ExecCommand', fontPicked);
         editor.on('input change undo redo keyup paste ExecCommand SetContent', changed);
         editor.on('input change undo redo keyup paste ExecCommand SetContent NodeChange', measure);
         // Курсор ушёл в текст письма — приложение завершает ввод в шапке

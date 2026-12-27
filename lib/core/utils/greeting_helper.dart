@@ -215,6 +215,19 @@ class GreetingHelper {
     return _case(given);
   }
 
+  /// Блок приветствия в редакторе письма. Открывающий тег — со стилем, если
+  /// шрифт письма выбран в панели (assets/editor/bridge.js, fontPicked).
+  static final htmlBlock = RegExp(r'(<div id="ogn-greeting"[^>]*>)[\s\S]*?</div>');
+
+  /// Письмо [html] с приветствием [greeting] (HTML) в первой строке; '' — без
+  /// него. Выбранный шрифт приветствия остаётся.
+  static String replaceHtml(String html, String greeting) {
+    final old = htmlBlock.firstMatch(html);
+    final div = '${old?.group(1) ?? '<div id="ogn-greeting">'}$greeting</div>';
+    if (old != null) return html.replaceRange(old.start, old.end, greeting.isEmpty ? '' : div);
+    return greeting.isEmpty ? html : '$div$html';
+  }
+
   /// «ДМИТРИЙ» (имя заглавными в адресной книге) → «Дмитрий».
   static String _case(String s) => s.split(' ').map((w) {
         if (w.length < 2 || w != w.toUpperCase() || w == w.toLowerCase()) return w;

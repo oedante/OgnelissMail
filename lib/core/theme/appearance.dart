@@ -217,13 +217,21 @@ class DensitySpec {
 class AppearanceLook extends ThemeExtension<AppearanceLook> {
   final ListDensity density;
 
-  /// Фон ленты и беседы: null — цвет поверхности темы (без оттенка).
+  /// Фон ленты: null — цвет поверхности темы (без оттенка).
   final Color? listFill;
+
+  /// Фон беседы — под карточками писем ([ThreadColors]): null — фон экрана.
+  final Color? threadFill;
 
   /// Анимация открытия письма (общие портрет и тема, закрытие свайпом вниз).
   final bool openAnimation;
 
-  const AppearanceLook({this.density = ListDensity.normal, this.listFill, this.openAnimation = false});
+  const AppearanceLook({
+    this.density = ListDensity.normal,
+    this.listFill,
+    this.threadFill,
+    this.openAnimation = false,
+  });
 
   static const plain = AppearanceLook();
 
@@ -232,9 +240,10 @@ class AppearanceLook extends ThemeExtension<AppearanceLook> {
   DensitySpec get spec => DensitySpec.of(density);
 
   @override
-  AppearanceLook copyWith({ListDensity? density, Color? listFill, bool? openAnimation}) => AppearanceLook(
+  AppearanceLook copyWith({ListDensity? density, Color? listFill, Color? threadFill, bool? openAnimation}) => AppearanceLook(
     density: density ?? this.density,
     listFill: listFill ?? this.listFill,
+    threadFill: threadFill ?? this.threadFill,
     openAnimation: openAnimation ?? this.openAnimation,
   );
 
@@ -247,18 +256,24 @@ class AppearanceLook extends ThemeExtension<AppearanceLook> {
       other is AppearanceLook &&
       other.density == density &&
       other.listFill == listFill &&
+      other.threadFill == threadFill &&
       other.openAnimation == openAnimation;
 
   @override
-  int get hashCode => Object.hash(density, listFill, openAnimation);
+  int get hashCode => Object.hash(density, listFill, threadFill, openAnimation);
 
   @override
   AppearanceLook lerp(covariant AppearanceLook? other, double t) {
     if (other == null) return this;
     // Цвет фона — плавно вместе с темой, остальное — переключением.
-    final fill = (listFill == null && other.listFill == null) ? null : Color.lerp(listFill, other.listFill, t);
+    Color? mix(Color? a, Color? b) => (a == null && b == null) ? null : Color.lerp(a, b, t);
     final near = t < 0.5 ? this : other;
-    return AppearanceLook(density: near.density, listFill: fill, openAnimation: near.openAnimation);
+    return AppearanceLook(
+      density: near.density,
+      listFill: mix(listFill, other.listFill),
+      threadFill: mix(threadFill, other.threadFill),
+      openAnimation: near.openAnimation,
+    );
   }
 }
 

@@ -2604,9 +2604,6 @@
     <string name="myDayDeferred">Elhalasztott</string>
     <string name="myDayDeferredHelp">Elhalasztott: az üzenetek a megadott időpontban visszakerülnek a Beérkezett üzenetek közé. Ütemezett küldés: az üzenet magától elmegy; a kereszt megszakítja a küldést. A legközelebbi öt jelenik meg.</string>
     <string name="myDayDeferredReturns">visszatér: {when}</string>
-    <string name="myDayDeferredSends">küldés: {when}</string>
-    <string name="myDayDeferredCancel">Küldés megszakítása</string>
-    <string name="myDayDeferredCancelQ">Megszakítja az ütemezett küldést?</string>
     <string name="srvRulesTitle">Szerverszabályok</string>
     <string name="srvRulesSection">Exchange-szabályok</string>
     <string name="srvRulesIntro">A szabályokat a kiszolgáló hajtja végre, kikapcsolt eszköznél is</string>
@@ -2987,9 +2984,6 @@
     <string name="schedMonday">Hétfőn {time}</string>
     <string name="schedPick">Dátum és időpont kiválasztása…</string>
     <string name="schedStrip">Ütemezve: {n} · következő: {when}</string>
-    <string name="schedTitle">Ütemezett üzenetek</string>
-    <string name="schedEmpty">Nincs ütemezett üzenet</string>
-    <string name="schedSendNow">Küldés most</string>
     <string name="schedChange">Időpont módosítása</string>
     <string name="schedGone">Az üzenet küldése már folyamatban van, vagy már elküldték</string>
     <string name="pickerMonth">Hónapnézet</string>
@@ -4690,4 +4684,6 @@
     <string name="actionTimeUsual">Szokásos</string>
     <string name="imageAlt">Kép</string>
     <string name="dictationBusiness">Hivatalos stílus</string>
+    <string name="schedBadge">Ütemezett küldés</string>
+    <string name="schedKeep">Ütemezés: {when}</string>
 </resources>

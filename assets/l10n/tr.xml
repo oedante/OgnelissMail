@@ -2604,9 +2604,6 @@
     <string name="myDayDeferred">Ertelenenler</string>
     <string name="myDayDeferredHelp">Ertelenenler: iletiler belirlenen saatte Gelen kutusuna döner. Zamanlanmış gönderim: ileti kendiliğinden gönderilir; çarpı gönderimi iptal eder. En yakın beş tanesi gösterilir.</string>
     <string name="myDayDeferredReturns">geri gelir: {when}</string>
-    <string name="myDayDeferredSends">{when} gönderilecek</string>
-    <string name="myDayDeferredCancel">Gönderimi iptal et</string>
-    <string name="myDayDeferredCancelQ">Zamanlanmış gönderim iptal edilsin mi?</string>
     <string name="srvRulesTitle">Sunucu kuralları</string>
     <string name="srvRulesSection">Exchange kuralları</string>
     <string name="srvRulesIntro">Kuralları sunucu uygular, cihaz kapalıyken bile</string>
@@ -2987,9 +2984,6 @@
     <string name="schedMonday">Pazartesi {time}</string>
     <string name="schedPick">Tarih ve saat seçin…</string>
     <string name="schedStrip">Zamanlanan: {n} · sıradaki {when}</string>
-    <string name="schedTitle">Zamanlanmış e-postalar</string>
-    <string name="schedEmpty">Zamanlanmış e-posta yok</string>
-    <string name="schedSendNow">Şimdi gönder</string>
     <string name="schedChange">Saati değiştir</string>
     <string name="schedGone">E-posta zaten gönderiliyor veya gönderildi</string>
     <string name="pickerMonth">Ay görünümü</string>
@@ -4690,4 +4684,6 @@
     <string name="actionTimeUsual">Normal</string>
     <string name="imageAlt">Resim</string>
     <string name="dictationBusiness">Resmî üslup</string>
+    <string name="schedBadge">Zamanlanmış gönderim</string>
+    <string name="schedKeep">Zamanla: {when}</string>
 </resources>

@@ -82,6 +82,7 @@ import '../widgets/spam_learn.dart' show junkUndoText;
 import '../../../widgets/ui/empty_state.dart';
 import '../widgets/mail_marks.dart';
 import '../../../core/utils/motion.dart';
+import '../../../widgets/common/bottom_notices.dart';
 
 /// Письма беседы и другие копии каждого из них (письмо самому себе лежит и в
 /// «Отправленных», и во «Входящих»: одна карточка с обеими метками папок;
@@ -917,18 +918,15 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           padding: const EdgeInsets.fromLTRB(Space.xs, 0, Space.xs, Space.s),
           child: Text(
             l10n.tr('convCount').replaceAll('{n}', '${shown?.length ?? 0}'),
-            style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.labelMedium?.copyWith(color: AppColors.threadMuted(theme)),
           ),
         );
 
         return Scaffold(
           // Свёрнутые письма (2.7.18) — «Вернуться к письму».
           floatingActionButton: const MinimizedComposeButton(),
-          // Светлая тема — белый фон, карточки писем на нём различимы (1.6.25).
-          // Тёмная — фон экрана или оттенок из «Оформления» (1.9.x).
-          backgroundColor: theme.brightness == Brightness.dark
-              ? AppearanceLook.of(context).listFill
-              : AppColors.listFill(context),
+          // Карточки писем отличимы от фона при любом оттенке «Оформления».
+          backgroundColor: AppColors.threadFill(theme),
           appBar: TextScaleCapBar(child: AppBar(
             title: Text(
               subject.isEmpty ? l10n.tr('noSubject') : subject,
@@ -1022,7 +1020,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       ),
                     ),
             // «Письмо удалено · Вернуть» — как в ленте, поверх списка внизу.
-            const Positioned(left: 0, right: 0, bottom: Space.s, child: UndoStrip()),
+            const Positioned(left: 0, right: 0, bottom: Space.s, child: BottomObstacle(child: UndoStrip())),
             // «↓ N новых»: к последнему письму (2.2.0).
             if (!_atLatest && shown != null && shown.isNotEmpty)
               Positioned(
@@ -1046,7 +1044,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           // поднимается над клавиатурой.
           bottomNavigationBar: (target == null || !quickReply)
               ? null
-              : Padding(
+              : BottomObstacle(child: Padding(
                   padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
                   child: Material(
                     color: theme.colorScheme.surface,
@@ -1060,7 +1058,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                       ]),
                     ),
                   ),
-                ),
+                )),
         );
       },
       ),
@@ -1124,10 +1122,10 @@ class _DayChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.xs),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest,
+            color: AppColors.threadChip(theme),
             borderRadius: Radii.chipAll,
           ),
-          child: Text(label, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          child: Text(label, style: theme.textTheme.labelMedium?.copyWith(color: AppColors.threadMuted(theme))),
         ),
       ),
     );
@@ -1227,16 +1225,11 @@ class _MessageCard extends StatelessWidget {
         hero: false,
       ),
     );
-    // Карточки — на белом фоне беседы (1.6.25): прежде фон экрана совпадал
-    // с цветом чужого письма, и письма сливались. Своё письмо — с голубым
-    // оттенком, непрочитанное — на ступень темнее.
-    final dark = theme.brightness == Brightness.dark;
-    final base = unread
-        ? scheme.surfaceContainerHigh
-        : (dark ? scheme.surfaceContainer : scheme.surfaceContainerLow);
+    // Чужое письмо светлее фона, своё — с цветом акцента; непрочитанное
+    // видно по точке и жирному имени.
     return Material(
-      color: mine ? Color.alphaBlend(scheme.primary.withValues(alpha: dark ? 0.08 : 0.07), base) : base,
-      borderRadius: Radii.cardAll,
+      color: AppColors.threadCard(theme, mine: mine),
+      shape: RoundedRectangleBorder(borderRadius: Radii.cardAll, side: AppColors.cardSide(context)),
       clipBehavior: Clip.antiAlias,
       // Удержание — 250 мс (1.6.46), палец можно довести до кнопки карточки.
       child: QuickLongPress(
@@ -1302,7 +1295,7 @@ class _MessageCard extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(left: Space.xs),
                             child: Icon(AppIcons.attach_file, size: Sizes.iconInline,
-                                color: scheme.onSurfaceVariant),
+                                color: AppColors.threadMuted(theme)),
                           ),
                         if (email.isFlagged)
                           Padding(
@@ -1331,13 +1324,13 @@ class _MessageCard extends StatelessWidget {
                               message: AppLocalizations.of(context).tr(tick! ? 'noticeDsnRead' : 'noticeDsnDelivered'),
                               child: Icon(tick! ? AppIcons.done_all : AppIcons.check,
                                   size: Sizes.iconInline,
-                                  color: tick! ? scheme.primary : scheme.onSurfaceVariant),
+                                  color: tick! ? scheme.primary : AppColors.threadMuted(theme)),
                             ),
                           ),
                         Text(
                           AppDateFormat.listStamp(context, email.receivedAt),
                           style: theme.textTheme.labelSmall
-                              ?.copyWith(color: scheme.onSurfaceVariant),
+                              ?.copyWith(color: AppColors.threadMuted(theme)),
                         ),
                       ],
                     ),
@@ -1352,7 +1345,7 @@ class _MessageCard extends StatelessWidget {
                         },
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyMedium
-                            ?.copyWith(color: scheme.onSurfaceVariant),
+                            ?.copyWith(color: AppColors.threadMuted(theme)),
                       ),
                     ],
                     if (folders.isNotEmpty) ...[
@@ -1362,7 +1355,8 @@ class _MessageCard extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: 2),
                             decoration: BoxDecoration(
-                              color: scheme.secondaryContainer,
+                              // На своём письме — белая: оттенок плашки почти как у карточки.
+                              color: mine ? scheme.surfaceContainerLowest : scheme.secondaryContainer,
                               borderRadius: Radii.chipAll,
                             ),
                             child: Text(

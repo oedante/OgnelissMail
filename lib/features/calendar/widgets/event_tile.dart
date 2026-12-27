@@ -167,11 +167,13 @@ class EventTile extends StatelessWidget {
                         const SizedBox(height: 3),
                         Row(
                           children: [
-                            Text(
-                              _timeLabel(l10n),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: ongoing ? ink : null,
+                            Flexible(
+                              child: Text(
+                                _timeLabel(l10n),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: ongoing ? ink : null,
+                                ),
                               ),
                             ),
                             if (ongoing) ...[

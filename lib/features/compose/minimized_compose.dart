@@ -51,6 +51,14 @@ class MinimizedLetter {
   final String? importance;
   final String? fromAlias;
 
+  /// Запрос отчёта о доставке и уведомления о прочтении.
+  final bool deliveryReport;
+  final bool readReceipt;
+
+  /// Письмо было запланировано на это время (27.12.2026): правка его не
+  /// отменяет — «Отправить» снова ставит письмо на то же время.
+  final DateTime? sendAt;
+
   const MinimizedLetter({
     required this.draftId,
     required this.accountId,
@@ -61,6 +69,9 @@ class MinimizedLetter {
     this.quoteLength,
     this.importance,
     this.fromAlias,
+    this.deliveryReport = false,
+    this.readReceipt = false,
+    this.sendAt,
   });
 
   Map<String, Object?> toJson() => {
@@ -73,6 +84,9 @@ class MinimizedLetter {
         if (quoteLength != null) 'quote': quoteLength,
         if (importance != null) 'imp': importance,
         if (fromAlias != null) 'alias': fromAlias,
+        if (deliveryReport) 'dsn': true,
+        if (readReceipt) 'mdn': true,
+        if (sendAt != null) 'send': sendAt!.millisecondsSinceEpoch,
       };
 
   static MinimizedLetter? fromJson(Object? v) {
@@ -89,6 +103,9 @@ class MinimizedLetter {
       quoteLength: v['quote'] is int ? v['quote'] as int : null,
       importance: v['imp'] is String ? v['imp'] as String : null,
       fromAlias: v['alias'] is String ? v['alias'] as String : null,
+      deliveryReport: v['dsn'] == true,
+      readReceipt: v['mdn'] == true,
+      sendAt: v['send'] is int ? DateTime.fromMillisecondsSinceEpoch(v['send'] as int) : null,
     );
   }
 

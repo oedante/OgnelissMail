@@ -2646,9 +2646,6 @@
     <string name="myDayDeferred">Odłożone</string>
     <string name="myDayDeferredHelp">Odłożone: wiadomości wracają do Odebranych o ustawionej godzinie. Zaplanowane wysyłanie: wiadomość wychodzi sama; krzyżyk anuluje wysyłanie. Pokazano pięć najbliższych.</string>
     <string name="myDayDeferredReturns">wróci {when}</string>
-    <string name="myDayDeferredSends">wysyłka {when}</string>
-    <string name="myDayDeferredCancel">Anuluj wysyłanie</string>
-    <string name="myDayDeferredCancelQ">Anulować zaplanowane wysyłanie?</string>
     <string name="srvRulesTitle">Reguły serwerowe</string>
     <string name="srvRulesSection">Reguły Exchange</string>
     <string name="srvRulesIntro">Reguły wykonuje serwer, nawet gdy urządzenie jest wyłączone</string>
@@ -3031,9 +3028,6 @@
     <string name="schedMonday">W poniedziałek o {time}</string>
     <string name="schedPick">Wybierz datę i godzinę…</string>
     <string name="schedStrip">Zaplanowane: {n} · najbliższa {when}</string>
-    <string name="schedTitle">Zaplanowane wiadomości</string>
-    <string name="schedEmpty">Brak zaplanowanych wiadomości</string>
-    <string name="schedSendNow">Wyślij teraz</string>
     <string name="schedChange">Zmień godzinę</string>
     <string name="schedGone">Wiadomość jest już wysyłana lub została wysłana</string>
     <string name="pickerMonth">Widok miesiąca</string>
@@ -4750,4 +4744,6 @@
     <string name="actionTimeUsual">Zwykły</string>
     <string name="imageAlt">Obraz</string>
     <string name="dictationBusiness">Styl oficjalny</string>
+    <string name="schedBadge">Zaplanowana wysyłka</string>
+    <string name="schedKeep">Zaplanuj: {when}</string>
 </resources>

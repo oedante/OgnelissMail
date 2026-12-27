@@ -2616,9 +2616,6 @@
     <string name="myDayDeferred">Différés</string>
     <string name="myDayDeferredHelp">Reportés : les messages reviennent dans la boîte de réception à l’heure choisie. Envoi programmé : le message part tout seul ; la croix annule l’envoi. Les cinq plus proches sont affichés.</string>
     <string name="myDayDeferredReturns">revient {when}</string>
-    <string name="myDayDeferredSends">part {when}</string>
-    <string name="myDayDeferredCancel">Annuler l’envoi</string>
-    <string name="myDayDeferredCancelQ">Annuler l’envoi programmé ?</string>
     <string name="srvRulesTitle">Règles du serveur</string>
     <string name="srvRulesSection">Règles Exchange</string>
     <string name="srvRulesIntro">Le serveur exécute ces règles, même appareil éteint</string>
@@ -2999,9 +2996,6 @@
     <string name="schedMonday">Lundi à {time}</string>
     <string name="schedPick">Choisir la date et l\'heure…</string>
     <string name="schedStrip">Programmés : {n} · prochain {when}</string>
-    <string name="schedTitle">E-mails programmés</string>
-    <string name="schedEmpty">Aucun e-mail programmé</string>
-    <string name="schedSendNow">Envoyer maintenant</string>
     <string name="schedChange">Changer l\'heure</string>
     <string name="schedGone">L\'e-mail est déjà en cours d\'envoi ou envoyé</string>
     <string name="pickerMonth">Vue du mois</string>
@@ -4702,4 +4696,6 @@
     <string name="actionTimeUsual">Standard</string>
     <string name="imageAlt">Image</string>
     <string name="dictationBusiness">Style professionnel</string>
+    <string name="schedBadge">Envoi programmé</string>
+    <string name="schedKeep">Programmer : {when}</string>
 </resources>

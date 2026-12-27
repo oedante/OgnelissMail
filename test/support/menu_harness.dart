@@ -21,6 +21,7 @@ import 'package:ogneliss/features/mail/screens/mail_list_screen.dart';
 import 'package:ogneliss/features/mail/widgets/mail_drawer.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/background/work_scheduler.dart';
+import 'package:ogneliss/widgets/common/text_scale_cap.dart';
 import 'package:ogneliss/widgets/common/ui_zoom.dart';
 import 'package:ogneliss/widgets/navigation/app_bottom_bar.dart';
 import 'package:ogneliss/widgets/navigation/main_shell.dart';
@@ -155,13 +156,13 @@ Future<void> pumpShell(WidgetTester tester, {
       // Как main.dart: масштаб, предел шрифта, системные отступы.
       builder: (context, child) {
         final mq = MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale));
-        final eff = textScale.clamp(0.8, 1.6).toDouble();
+        final eff = textScale.clamp(0.8, TextScaleLimits.app).toDouble();
         final zoom = UiZoom.auto(mq.size, eff);
         UiZoom.current = zoom;
         final z = UiZoom.scaleData(mq, zoom);
         Widget app = MediaQuery(
           data: z.removePadding(removeLeft: true, removeRight: true, removeBottom: true)
-              .copyWith(textScaler: TextScaler.linear(textScale).clamp(maxScaleFactor: 1.6)),
+              .copyWith(textScaler: TextScaler.linear(textScale).clamp(maxScaleFactor: TextScaleLimits.app)),
           child: child!,
         );
         app = UiZoomBox(zoom: zoom, child: app);

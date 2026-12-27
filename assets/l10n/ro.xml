@@ -2628,9 +2628,6 @@
     <string name="myDayDeferred">Amânate</string>
     <string name="myDayDeferredHelp">Amânate: mesajele revin în Primite la ora stabilită. Trimitere programată: mesajul pleacă singur; cruciulița anulează trimiterea. Sunt afișate cele mai apropiate cinci.</string>
     <string name="myDayDeferredReturns">revine {when}</string>
-    <string name="myDayDeferredSends">se trimite {when}</string>
-    <string name="myDayDeferredCancel">Anulează trimiterea</string>
-    <string name="myDayDeferredCancelQ">Anulezi trimiterea programată?</string>
     <string name="srvRulesTitle">Reguli de server</string>
     <string name="srvRulesSection">Reguli Exchange</string>
     <string name="srvRulesIntro">Serverul execută regulile chiar și când dispozitivul este oprit</string>
@@ -3012,9 +3009,6 @@
     <string name="schedMonday">Luni la {time}</string>
     <string name="schedPick">Alege data și ora…</string>
     <string name="schedStrip">Programate: {n} · următorul {when}</string>
-    <string name="schedTitle">E-mailuri programate</string>
-    <string name="schedEmpty">Niciun e-mail programat</string>
-    <string name="schedSendNow">Trimite acum</string>
     <string name="schedChange">Schimbă ora</string>
     <string name="schedGone">E-mailul se trimite deja sau a fost trimis</string>
     <string name="pickerMonth">Vizualizare lunară</string>
@@ -4723,4 +4717,6 @@
     <string name="actionTimeUsual">Obișnuit</string>
     <string name="imageAlt">Imagine</string>
     <string name="dictationBusiness">Stil oficial</string>
+    <string name="schedBadge">Trimitere programată</string>
+    <string name="schedKeep">Programează: {when}</string>
 </resources>

@@ -552,7 +552,7 @@ extension _MyDayBoard on _MyDayScreenState {
             if (t != null) await _moveTask(t, _Col.upcoming);
           }
         },
-        child: Text(l10n.tr('boardAllToday')),
+        child: TextScaleCap.compact(child: Text(l10n.tr('boardAllToday'))),
       );
 
   /// Карточка задачи по удержанию (общая с «Задачами»).
@@ -664,7 +664,7 @@ extension _MyDayBoard on _MyDayScreenState {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(c.title,
-                      maxLines: dense ? 1 : 2,
+                      maxLines: context.textLines(dense ? 1 : 2),
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: c.faded ? muted : null,

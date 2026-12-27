@@ -2592,9 +2592,6 @@
     <string name="myDayDeferred">保留中</string>
     <string name="myDayDeferredHelp">保留中: 設定した時刻にメッセージが受信トレイに戻ります。送信予定: メッセージは自動的に送信されます。×で送信を取り消せます。直近の5件を表示します。</string>
     <string name="myDayDeferredReturns">{when}に戻ります</string>
-    <string name="myDayDeferredSends">{when}に送信</string>
-    <string name="myDayDeferredCancel">送信を取り消す</string>
-    <string name="myDayDeferredCancelQ">予約送信を取り消しますか？</string>
     <string name="srvRulesTitle">サーバールール</string>
     <string name="srvRulesSection">Exchangeのルール</string>
     <string name="srvRulesIntro">デバイスの電源が切れていても、サーバーがルールを実行します</string>
@@ -2974,9 +2971,6 @@
     <string name="schedMonday">月曜日 {time}</string>
     <string name="schedPick">日時を選択…</string>
     <string name="schedStrip">送信予約：{n}件 · 次は{when}</string>
-    <string name="schedTitle">送信予約したメール</string>
-    <string name="schedEmpty">送信予約したメールはありません</string>
-    <string name="schedSendNow">今すぐ送信</string>
     <string name="schedChange">時間を変更</string>
     <string name="schedGone">このメールはすでに送信中、または送信済みです</string>
     <string name="pickerMonth">月表示</string>
@@ -4669,4 +4663,6 @@
     <string name="actionTimeUsual">標準</string>
     <string name="imageAlt">画像</string>
     <string name="dictationBusiness">ビジネス文体</string>
+    <string name="schedBadge">予約送信</string>
+    <string name="schedKeep">送信予約: {when}</string>
 </resources>

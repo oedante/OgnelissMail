@@ -2610,9 +2610,6 @@
     <string name="myDayDeferred">Uitgesteld</string>
     <string name="myDayDeferredHelp">Uitgesteld: berichten komen op de ingestelde tijd terug in Postvak IN. Verzenden plannen: het bericht wordt vanzelf verzonden; met het kruisje annuleer je het verzenden. De vijf eerstvolgende worden getoond.</string>
     <string name="myDayDeferredReturns">komt terug {when}</string>
-    <string name="myDayDeferredSends">wordt verzonden {when}</string>
-    <string name="myDayDeferredCancel">Verzenden annuleren</string>
-    <string name="myDayDeferredCancelQ">Geplande verzending annuleren?</string>
     <string name="srvRulesTitle">Serverregels</string>
     <string name="srvRulesSection">Exchange-regels</string>
     <string name="srvRulesIntro">De server voert deze regels uit, ook als het apparaat uit staat</string>
@@ -2993,9 +2990,6 @@
     <string name="schedMonday">Maandag om {time}</string>
     <string name="schedPick">Datum en tijd kiezen…</string>
     <string name="schedStrip">Gepland: {n} · volgende {when}</string>
-    <string name="schedTitle">Geplande e-mails</string>
-    <string name="schedEmpty">Geen geplande e-mails</string>
-    <string name="schedSendNow">Nu verzenden</string>
     <string name="schedChange">Tijd wijzigen</string>
     <string name="schedGone">De e-mail wordt al verzonden of is al verzonden</string>
     <string name="pickerMonth">Maandweergave</string>
@@ -4696,4 +4690,6 @@
     <string name="actionTimeUsual">Standaard</string>
     <string name="imageAlt">Afbeelding</string>
     <string name="dictationBusiness">Zakelijke stijl</string>
+    <string name="schedBadge">Gepland verzenden</string>
+    <string name="schedKeep">Plannen: {when}</string>
 </resources>

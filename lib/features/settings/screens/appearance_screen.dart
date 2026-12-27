@@ -224,8 +224,6 @@ class AppearancePreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final dark = theme.brightness == Brightness.dark;
     final now = DateTime.now();
     // Адреса без «@»: пример не просит фото у адресной книги организации.
     EmailModel row(
@@ -261,21 +259,14 @@ class AppearancePreview extends StatelessWidget {
         minutes: 95,
       ),
     ];
-    // Фон беседы — как на экране беседы: светлая тема — фон ленты, тёмная —
-    // фон экрана или оттенок ленты.
-    final convFill = dark
-        ? (AppearanceLook.of(context).listFill ?? theme.scaffoldBackgroundColor)
-        : AppColors.listFill(context);
-    final base = dark ? scheme.surfaceContainer : scheme.surfaceContainerLow;
-    final mine = Color.alphaBlend(scheme.primary.withValues(alpha: dark ? 0.08 : 0.07), base);
 
     Widget bubble(String text, {String? name, required bool own}) => Align(
       alignment: own ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
       child: Padding(
         padding: EdgeInsetsDirectional.only(start: own ? Space.xxl : 0, end: own ? 0 : Space.xxl),
         child: Material(
-          color: own ? mine : base,
-          borderRadius: Radii.cardAll,
+          color: AppColors.threadCard(theme, mine: own),
+          shape: RoundedRectangleBorder(borderRadius: Radii.cardAll, side: AppColors.cardSide(context)),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.s + Space.xxs),
             child: Column(
@@ -283,7 +274,7 @@ class AppearancePreview extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (name != null) Text(name, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.threadMuted(theme))),
               ],
             ),
           ),
@@ -307,7 +298,7 @@ class AppearancePreview extends StatelessWidget {
                 ),
               ),
               ColoredBox(
-                color: convFill,
+                color: AppColors.threadFill(theme),
                 child: Padding(
                   padding: const EdgeInsets.all(Space.m),
                   child: Column(

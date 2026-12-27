@@ -2592,9 +2592,6 @@
     <string name="myDayDeferred">已推迟</string>
     <string name="myDayDeferredHelp">已推迟：邮件会在设定的时间返回收件箱。定时发送：邮件会自动发出；点叉号可取消发送。显示最近的五项。</string>
     <string name="myDayDeferredReturns">{when}返回</string>
-    <string name="myDayDeferredSends">将于 {when} 发送</string>
-    <string name="myDayDeferredCancel">取消发送</string>
-    <string name="myDayDeferredCancelQ">取消定时发送？</string>
     <string name="srvRulesTitle">服务器规则</string>
     <string name="srvRulesSection">Exchange 规则</string>
     <string name="srvRulesIntro">即使设备关机，服务器也会执行这些规则</string>
@@ -2974,9 +2971,6 @@
     <string name="schedMonday">周一 {time}</string>
     <string name="schedPick">选择日期和时间…</string>
     <string name="schedStrip">已定时 {n} 封 · 下一封 {when}</string>
-    <string name="schedTitle">定时发送的邮件</string>
-    <string name="schedEmpty">没有定时发送的邮件</string>
-    <string name="schedSendNow">立即发送</string>
     <string name="schedChange">更改时间</string>
     <string name="schedGone">该邮件正在发送或已发送</string>
     <string name="pickerMonth">月视图</string>
@@ -4669,4 +4663,6 @@
     <string name="actionTimeUsual">标准</string>
     <string name="imageAlt">图片</string>
     <string name="dictationBusiness">商务风格</string>
+    <string name="schedBadge">定时发送</string>
+    <string name="schedKeep">定时：{when}</string>
 </resources>

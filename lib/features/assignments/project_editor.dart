@@ -37,6 +37,7 @@ import 'assignment_widgets.dart' show AssignmentAccountField, assignmentColumnWi
 import '../../widgets/ui/unsaved_guard.dart';
 import '../../widgets/ui/confirm_dialog.dart';
 import '../../core/utils/clock_format.dart';
+import '../../widgets/common/bottom_notices.dart';
 
 /// «Изменить проект» (13.11.2026): название, описание, начало, видимость
 /// плана, участники, файлы, этапы — добавить, изменить, удалить. true —
@@ -364,7 +365,7 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
+      bottomNavigationBar: BottomObstacle(child: SafeArea(
         child: ReadableWidth(
           maxWidth: assignmentColumnWidth,
           heightFactor: 1,
@@ -380,7 +381,7 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
             ),
           ),
         ),
-      ),
+      )),
       body: ReadableWidth(
           maxWidth: assignmentColumnWidth,
           fill: true,

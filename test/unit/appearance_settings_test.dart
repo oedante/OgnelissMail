@@ -17,10 +17,11 @@ void main() {
     final s = (await _notifier()).state;
     expect(s.themePreset, ThemePreset.classic);
     expect(s.accentColor, isNull);
-    expect(s.listTint, ListTint.none);
+    // Лёгкий оттенок — по умолчанию (владелец 27.12.2026).
+    expect(s.listTint, ListTint.subtle);
     expect(s.corners, CornerSize.medium);
     expect(s.listDensity, ListDensity.normal);
-    expect(s.appearance(), Appearance.classic);
+    expect(s.appearance(), const Appearance(tint: ListTint.subtle));
     expect(s.appearance().classicColors, isTrue);
   });
 
@@ -74,7 +75,7 @@ void main() {
     });
     await n.resetAll();
     final again = SettingsNotifier(await SharedPreferences.getInstance()).state;
-    expect(again.appearance(), Appearance.classic);
+    expect(again.appearance(), const Appearance(tint: ListTint.subtle));
   });
 
   test('плотность: строки превью', () {

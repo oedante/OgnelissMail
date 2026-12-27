@@ -2609,9 +2609,6 @@
     <string name="myDayDeferred">टाले गए</string>
     <string name="myDayDeferredHelp">टाले गए: ईमेल तय समय पर इनबॉक्स में लौट आते हैं। शेड्यूल किया गया भेजना: ईमेल अपने आप चला जाता है; क्रॉस भेजना रद्द करता है। सबसे नज़दीकी पांच दिखाए जाते हैं।</string>
     <string name="myDayDeferredReturns">{when} लौटेगा</string>
-    <string name="myDayDeferredSends">{when} भेजा जाएगा</string>
-    <string name="myDayDeferredCancel">भेजना रद्द करें</string>
-    <string name="myDayDeferredCancelQ">शेड्यूल किया गया भेजना रद्द करें?</string>
     <string name="srvRulesTitle">सर्वर नियम</string>
     <string name="srvRulesSection">Exchange नियम</string>
     <string name="srvRulesIntro">डिवाइस बंद होने पर भी सर्वर ये नियम लागू करता है</string>
@@ -2992,9 +2989,6 @@
     <string name="schedMonday">सोमवार {time} बजे</string>
     <string name="schedPick">तारीख और समय चुनें…</string>
     <string name="schedStrip">शेड्यूल किए गए: {n} · अगला {when}</string>
-    <string name="schedTitle">शेड्यूल किए गए ईमेल</string>
-    <string name="schedEmpty">कोई शेड्यूल किया गया ईमेल नहीं</string>
-    <string name="schedSendNow">अभी भेजें</string>
     <string name="schedChange">समय बदलें</string>
     <string name="schedGone">ईमेल भेजा जा रहा है या भेजा जा चुका है</string>
     <string name="pickerMonth">महीने का दृश्य</string>
@@ -4695,4 +4689,6 @@
     <string name="actionTimeUsual">सामान्य</string>
     <string name="imageAlt">चित्र</string>
     <string name="dictationBusiness">औपचारिक शैली</string>
+    <string name="schedBadge">निर्धारित भेजना</string>
+    <string name="schedKeep">शेड्यूल करें: {when}</string>
 </resources>

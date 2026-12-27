@@ -2610,9 +2610,6 @@
     <string name="myDayDeferred">Utsatt</string>
     <string name="myDayDeferredHelp">Utsatt: meldinger kommer tilbake til innboksen til angitt tid. Planlagt sending: meldingen sendes av seg selv; krysset avbryter sendingen. De fem nærmeste vises.</string>
     <string name="myDayDeferredReturns">kommer tilbake {when}</string>
-    <string name="myDayDeferredSends">sendes {when}</string>
-    <string name="myDayDeferredCancel">Avbryt sending</string>
-    <string name="myDayDeferredCancelQ">Avbryte den planlagte sendingen?</string>
     <string name="srvRulesTitle">Serverregler</string>
     <string name="srvRulesSection">Exchange-regler</string>
     <string name="srvRulesIntro">Serveren utfører reglene, også når enheten er av</string>
@@ -2993,9 +2990,6 @@
     <string name="schedMonday">Mandag kl. {time}</string>
     <string name="schedPick">Velg dato og klokkeslett…</string>
     <string name="schedStrip">Planlagt: {n} · neste {when}</string>
-    <string name="schedTitle">Planlagte meldinger</string>
-    <string name="schedEmpty">Ingen planlagte meldinger</string>
-    <string name="schedSendNow">Send nå</string>
     <string name="schedChange">Endre tidspunkt</string>
     <string name="schedGone">Meldingen sendes allerede eller er sendt</string>
     <string name="pickerMonth">Månedsvisning</string>
@@ -4696,4 +4690,6 @@
     <string name="actionTimeUsual">Vanlig</string>
     <string name="imageAlt">Bilde</string>
     <string name="dictationBusiness">Forretningsstil</string>
+    <string name="schedBadge">Planlagt sending</string>
+    <string name="schedKeep">Planlegg: {when}</string>
 </resources>

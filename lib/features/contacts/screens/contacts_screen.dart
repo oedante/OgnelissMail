@@ -849,7 +849,7 @@ class _GalTile extends ConsumerWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text(name,
-                  maxLines: 1,
+                  maxLines: context.textLines(1),
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500)),
               if (sub.isNotEmpty)
@@ -981,7 +981,7 @@ class _ContactTile extends ConsumerWidget {
                   Row(children: [
                     Flexible(
                       child: Text(name,
-                          maxLines: 1,
+                          maxLines: context.textLines(1),
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500)),
                     ),

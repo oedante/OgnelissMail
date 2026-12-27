@@ -39,6 +39,7 @@ import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart' show accountsProvider, activeAccountProvider, emailsProvider;
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/common/bottom_notices.dart';
 
 /// Ящики, где есть EWS (основной транспорт или «спутник» ActiveSync).
 List<AccountModel> ewsAccounts(WidgetRef ref) =>
@@ -548,7 +549,7 @@ class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
       )),
       bottomNavigationBar: _picked.isEmpty
           ? null
-          : SafeArea(
+          : BottomObstacle(child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(Space.m),
                 child: FilledButton.icon(
@@ -559,7 +560,7 @@ class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
                   onPressed: _restoring ? null : _restore,
                 ),
               ),
-            ),
+            )),
       body: acc == null
           ? EmptyState(icon: AppIcons.restore, title: l10n.tr('srvNoEws'), message: l10n.tr('srvNoEwsHint'))
           : RefreshIndicator(

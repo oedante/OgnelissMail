@@ -832,8 +832,8 @@ class AccountsStrip extends ConsumerWidget {
     return Material(
       key: const ValueKey('accounts_strip'),
       color: theme.colorScheme.surfaceContainerLow,
-      child: SafeArea(top: false, child: SizedBox(
-        height: 76,
+      child: SafeArea(top: false, child: TextScaleCap.compact(child: SizedBox(
+        height: context.textExtent(17, fixed: 59, max: TextScaleLimits.compact),
         child: ListView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: Space.xs),
@@ -853,7 +853,7 @@ class AccountsStrip extends ConsumerWidget {
             for (final a in accounts) _AccountStripItem(key: ValueKey('strip_${a.id}'), account: a),
           ],
         ),
-      )),
+      ))),
     );
   }
 }

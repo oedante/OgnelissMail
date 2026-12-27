@@ -2634,9 +2634,6 @@
     <string name="myDayDeferred">Odložené</string>
     <string name="myDayDeferredHelp">Odložené: zprávy se vrátí do Doručené pošty v nastavený čas. Naplánované odeslání: zpráva se odešle sama; křížek odeslání zruší. Zobrazuje se pět nejbližších.</string>
     <string name="myDayDeferredReturns">vrátí se {when}</string>
-    <string name="myDayDeferredSends">odešle se {when}</string>
-    <string name="myDayDeferredCancel">Zrušit odeslání</string>
-    <string name="myDayDeferredCancelQ">Zrušit naplánované odeslání?</string>
     <string name="srvRulesTitle">Pravidla na serveru</string>
     <string name="srvRulesSection">Pravidla Exchange</string>
     <string name="srvRulesIntro">Pravidla provádí server, i když je zařízení vypnuté</string>
@@ -3018,9 +3015,6 @@
     <string name="schedMonday">V pondělí v {time}</string>
     <string name="schedPick">Vybrat datum a čas…</string>
     <string name="schedStrip">Naplánováno: {n} · další {when}</string>
-    <string name="schedTitle">Naplánované e-maily</string>
-    <string name="schedEmpty">Žádné naplánované e-maily</string>
-    <string name="schedSendNow">Odeslat hned</string>
     <string name="schedChange">Změnit čas</string>
     <string name="schedGone">E-mail se již odesílá nebo byl odeslán</string>
     <string name="pickerMonth">Zobrazení měsíce</string>
@@ -4729,4 +4723,6 @@
     <string name="actionTimeUsual">Obvyklý</string>
     <string name="imageAlt">Obrázek</string>
     <string name="dictationBusiness">Úřední styl</string>
+    <string name="schedBadge">Naplánované odeslání</string>
+    <string name="schedKeep">Naplánovat: {when}</string>
 </resources>

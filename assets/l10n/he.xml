@@ -2626,9 +2626,6 @@
     <string name="myDayDeferred">נדחו</string>
     <string name="myDayDeferredHelp">נדחו: הודעות חוזרות לדואר נכנס בשעה שנקבעה. שליחה מתוזמנת: ההודעה יוצאת מעצמה; ה-X מבטל את השליחה. מוצגים חמשת הקרובים.</string>
     <string name="myDayDeferredReturns">יחזור {when}</string>
-    <string name="myDayDeferredSends">יישלח {when}</string>
-    <string name="myDayDeferredCancel">בטל שליחה</string>
-    <string name="myDayDeferredCancelQ">לבטל את השליחה המתוזמנת?</string>
     <string name="srvRulesTitle">כללי שרת</string>
     <string name="srvRulesSection">כללי Exchange</string>
     <string name="srvRulesIntro">השרת מפעיל את הכללים גם כשהמכשיר כבוי</string>
@@ -3010,9 +3007,6 @@
     <string name="schedMonday">ביום שני ב-{time}</string>
     <string name="schedPick">בחר תאריך ושעה…</string>
     <string name="schedStrip">מתוזמנים: {n} · הבא: {when}</string>
-    <string name="schedTitle">אימיילים מתוזמנים</string>
-    <string name="schedEmpty">אין אימיילים מתוזמנים</string>
-    <string name="schedSendNow">שלח עכשיו</string>
     <string name="schedChange">שנה שעה</string>
     <string name="schedGone">האימייל כבר נשלח או נמצא בתהליך שליחה</string>
     <string name="pickerMonth">תצוגת חודש</string>
@@ -4721,4 +4715,6 @@
     <string name="actionTimeUsual">רגיל</string>
     <string name="imageAlt">תמונה</string>
     <string name="dictationBusiness">סגנון עסקי</string>
+    <string name="schedBadge">שליחה מתוזמנת</string>
+    <string name="schedKeep">תזמון: {when}</string>
 </resources>

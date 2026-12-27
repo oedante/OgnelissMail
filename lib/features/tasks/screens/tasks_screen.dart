@@ -55,6 +55,7 @@ import '../../../core/errors/error_text.dart';
 import '../task_undo.dart';
 import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/common/bottom_notices.dart';
 
 /// Умные списки.
 enum TaskList { myDay, planned, important, all, mail, completed }
@@ -338,11 +339,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           ),
         ]);
       }),
-      bottomNavigationBar: _QuickAddBar(
+      bottomNavigationBar: BottomObstacle(child: _QuickAddBar(
         list: _list,
         onOpenEditor: (draft) => _openEditor(draft: draft, accountId: _defaultAccount()),
         onAdd: _quickAdd,
-      ),
+      )),
     );
   }
 

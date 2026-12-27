@@ -846,7 +846,7 @@ class MailApp extends ConsumerWidget {
         final systemScale = mq.textScaler.scale(14) / 14;
         // Масштаб интерфейса (1.6.12): на узких экранах и с крупным шрифтом
         // всё приложение рисуется чуть мельче, чтобы элементы помещались
-        // (UiZoom). Шрифт для расчёта — итоговый, с пределом ×1,6.
+        // (UiZoom). Шрифт для расчёта — итоговый, с пределом TextScaleLimits.app.
         final effectiveText = (systemScale * settings.fontScale).clamp(0.8, TextScaleLimits.app);
         final zoom = UiZoom.resolve(settings.uiScale, mq.size, effectiveText);
         UiZoom.current = zoom;
@@ -858,8 +858,6 @@ class MailApp extends ConsumerWidget {
         // высоту системной панели ещё раз: под ними оставалась пустая полоса.
         Widget result = MediaQuery(
           data: zmq.removePadding(removeLeft: true, removeRight: true, removeBottom: true).copyWith(
-            // Общий предел ×1,6: при системном ×2 (Android 14) вёрстка
-            // большинства экранов разваливалась — жалобы тестировщиков.
             textScaler: (settings.fontScale == 1.0
                     ? mq.textScaler
                     : TextScaler.linear((systemScale * settings.fontScale).clamp(0.8, 3.0)))

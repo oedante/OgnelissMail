@@ -26,6 +26,7 @@ import 'weather_scene.dart' show nowCardPlaceProvider, nowCardSwipeProvider;
 import '../../widgets/ui/app_menu_button.dart';
 import '../../core/utils/clock_format.dart';
 import '../../core/utils/motion.dart';
+import '../../widgets/common/text_scale_cap.dart';
 
 IconData weatherIcon(WeatherKind? k, {bool night = false}) => switch (k) {
       WeatherKind.clear => night ? AppIcons.clear_night : AppIcons.clear_day,
@@ -301,7 +302,7 @@ class _CityClocksState extends ConsumerState<CityClocks> {
     ];
     return Column(mainAxisSize: MainAxisSize.min, children: [
       SizedBox(
-        height: 64,
+        height: context.textExtent(24, fixed: 40),
         child: PageView(
           key: const ValueKey('city_pages'),
           controller: _pages,
@@ -415,7 +416,7 @@ class _WeatherSheetState extends ConsumerState<_WeatherSheet> {
           if (f.hours.isNotEmpty) ...[
             const SizedBox(height: Space.m),
             SizedBox(
-              height: 84,
+              height: context.textExtent(44, fixed: 40),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: f.hours.length,

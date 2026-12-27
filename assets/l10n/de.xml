@@ -2610,9 +2610,6 @@
     <string name="myDayDeferred">Zurückgestellt</string>
     <string name="myDayDeferredHelp">Zurückgestellt: Nachrichten kehren zur eingestellten Zeit in den Posteingang zurück. Geplantes Senden: Die Nachricht geht selbst hinaus; das Kreuz bricht ab. Die fünf nächsten werden gezeigt.</string>
     <string name="myDayDeferredReturns">kommt zurück {when}</string>
-    <string name="myDayDeferredSends">wird gesendet {when}</string>
-    <string name="myDayDeferredCancel">Senden abbrechen</string>
-    <string name="myDayDeferredCancelQ">Geplantes Senden abbrechen?</string>
     <string name="srvRulesTitle">Serverregeln</string>
     <string name="srvRulesSection">Exchange-Regeln</string>
     <string name="srvRulesIntro">Der Server führt die Regeln aus, auch wenn das Gerät aus ist</string>
@@ -2993,9 +2990,6 @@
     <string name="schedMonday">Montag um {time}</string>
     <string name="schedPick">Datum und Uhrzeit wählen…</string>
     <string name="schedStrip">Geplant: {n} · nächste {when}</string>
-    <string name="schedTitle">Geplante E-Mails</string>
-    <string name="schedEmpty">Keine geplanten E-Mails</string>
-    <string name="schedSendNow">Jetzt senden</string>
     <string name="schedChange">Andere Zeit</string>
     <string name="schedGone">Die E-Mail wird bereits gesendet oder wurde gesendet</string>
     <string name="pickerMonth">Monatsansicht</string>
@@ -4696,4 +4690,6 @@
     <string name="actionTimeUsual">Standard</string>
     <string name="imageAlt">Bild</string>
     <string name="dictationBusiness">Geschäftsstil</string>
+    <string name="schedBadge">Geplantes Senden</string>
+    <string name="schedKeep">Planen: {when}</string>
 </resources>

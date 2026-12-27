@@ -39,6 +39,7 @@ import 'project_editor.dart' show pickAssignmentFiles;
 import 'project_screen.dart';
 import 'assignment_widgets.dart';
 import '../../core/utils/clock_format.dart';
+import '../../widgets/common/bottom_notices.dart';
 
 class AssignmentScreen extends ConsumerWidget {
   final String id;
@@ -238,7 +239,7 @@ class AssignmentScreen extends ConsumerWidget {
       ),
       bottomNavigationBar: buttons.isEmpty
           ? null
-          : SafeArea(
+          : BottomObstacle(child: SafeArea(
               child: ReadableWidth(
                 maxWidth: assignmentColumnWidth,
                 heightFactor: 1,
@@ -247,7 +248,7 @@ class AssignmentScreen extends ConsumerWidget {
                   child: Row(children: buttons),
                 ),
               ),
-            ),
+            )),
       // Планшет и компьютер: колонка читаемой ширины, а не во весь экран.
       body: ReadableWidth(
           maxWidth: assignmentColumnWidth,

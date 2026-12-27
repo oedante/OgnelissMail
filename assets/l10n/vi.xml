@@ -2592,9 +2592,6 @@
     <string name="myDayDeferred">Đã hoãn</string>
     <string name="myDayDeferredHelp">Đã hoãn: thư quay lại Hộp thư đến vào giờ đã đặt. Lên lịch gửi: thư tự gửi đi; dấu chéo sẽ hủy việc gửi. Hiển thị năm mục gần nhất.</string>
     <string name="myDayDeferredReturns">quay lại {when}</string>
-    <string name="myDayDeferredSends">gửi {when}</string>
-    <string name="myDayDeferredCancel">Hủy gửi</string>
-    <string name="myDayDeferredCancelQ">Hủy việc gửi đã lên lịch?</string>
     <string name="srvRulesTitle">Quy tắc máy chủ</string>
     <string name="srvRulesSection">Quy tắc Exchange</string>
     <string name="srvRulesIntro">Máy chủ thực hiện các quy tắc ngay cả khi thiết bị tắt</string>
@@ -2974,9 +2971,6 @@
     <string name="schedMonday">Thứ Hai lúc {time}</string>
     <string name="schedPick">Chọn ngày và giờ…</string>
     <string name="schedStrip">Đã lên lịch: {n} · tiếp theo {when}</string>
-    <string name="schedTitle">Thư đã lên lịch</string>
-    <string name="schedEmpty">Không có thư nào được lên lịch</string>
-    <string name="schedSendNow">Gửi ngay</string>
     <string name="schedChange">Đổi thời gian</string>
     <string name="schedGone">Thư đang được gửi hoặc đã được gửi</string>
     <string name="pickerMonth">Dạng lịch tháng</string>
@@ -4669,4 +4663,6 @@
     <string name="actionTimeUsual">Thông thường</string>
     <string name="imageAlt">Hình ảnh</string>
     <string name="dictationBusiness">Văn phong trang trọng</string>
+    <string name="schedBadge">Gửi theo lịch</string>
+    <string name="schedKeep">Lên lịch: {when}</string>
 </resources>

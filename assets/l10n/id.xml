@@ -2592,9 +2592,6 @@
     <string name="myDayDeferred">Ditunda</string>
     <string name="myDayDeferredHelp">Ditunda: email kembali ke Kotak masuk pada waktu yang ditentukan. Pengiriman terjadwal: email terkirim sendiri; tanda silang membatalkan pengiriman. Lima yang terdekat ditampilkan.</string>
     <string name="myDayDeferredReturns">kembali {when}</string>
-    <string name="myDayDeferredSends">terkirim {when}</string>
-    <string name="myDayDeferredCancel">Batalkan pengiriman</string>
-    <string name="myDayDeferredCancelQ">Batalkan pengiriman terjadwal?</string>
     <string name="srvRulesTitle">Aturan server</string>
     <string name="srvRulesSection">Aturan Exchange</string>
     <string name="srvRulesIntro">Server menjalankan aturan ini, bahkan saat perangkat mati</string>
@@ -2974,9 +2971,6 @@
     <string name="schedMonday">Senin pukul {time}</string>
     <string name="schedPick">Pilih tanggal dan waktu…</string>
     <string name="schedStrip">Terjadwal: {n} · berikutnya {when}</string>
-    <string name="schedTitle">Email terjadwal</string>
-    <string name="schedEmpty">Tidak ada email terjadwal</string>
-    <string name="schedSendNow">Kirim sekarang</string>
     <string name="schedChange">Ubah waktu</string>
     <string name="schedGone">Email sedang atau sudah dikirim</string>
     <string name="pickerMonth">Tampilan bulan</string>
@@ -4669,4 +4663,6 @@
     <string name="actionTimeUsual">Biasa</string>
     <string name="imageAlt">Gambar</string>
     <string name="dictationBusiness">Gaya formal</string>
+    <string name="schedBadge">Pengiriman terjadwal</string>
+    <string name="schedKeep">Jadwalkan: {when}</string>
 </resources>

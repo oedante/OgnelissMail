@@ -2646,9 +2646,6 @@
     <string name="myDayDeferred">Отложенные</string>
     <string name="myDayDeferredHelp">Отложенные письма вернутся во «Входящие» в указанное время. Отложенная отправка — письмо уйдёт само; крестик отменяет отправку. Показаны пять ближайших.</string>
     <string name="myDayDeferredReturns">вернётся {when}</string>
-    <string name="myDayDeferredSends">уйдёт {when}</string>
-    <string name="myDayDeferredCancel">Отменить отправку</string>
-    <string name="myDayDeferredCancelQ">Отменить отложенную отправку?</string>
     <string name="srvRulesTitle">Правила на сервере</string>
     <string name="srvRulesSection">Правила Exchange</string>
     <string name="srvRulesIntro">Правила выполняет сервер, даже когда устройство выключено</string>
@@ -3031,9 +3028,6 @@
     <string name="schedMonday">В понедельник в {time}</string>
     <string name="schedPick">Выбрать дату и время…</string>
     <string name="schedStrip">Запланировано писем: {n} · ближайшее {when}</string>
-    <string name="schedTitle">Запланированные письма</string>
-    <string name="schedEmpty">Запланированных писем нет</string>
-    <string name="schedSendNow">Отправить сейчас</string>
     <string name="schedChange">Другое время</string>
     <string name="schedGone">Письмо уже отправляется или отправлено</string>
     <string name="pickerMonth">Дата месяцем</string>
@@ -4750,4 +4744,6 @@
     <string name="actionTimeUsual">Обычное</string>
     <string name="imageAlt">Изображение</string>
     <string name="dictationBusiness">Деловой стиль</string>
+    <string name="schedBadge">Запланированная отправка</string>
+    <string name="schedKeep">Запланировать: {when}</string>
 </resources>

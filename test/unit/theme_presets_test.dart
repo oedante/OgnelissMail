@@ -2,10 +2,13 @@
 // 31.10.2026): текст во всех темах — светлых, тёмных и AMOLED, со своим
 // акцентом и с оттенком ленты — не ниже нормы WCAG AA (4,5:1).
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
 import 'package:ogneliss/core/theme/appearance.dart';
+import 'package:ogneliss/core/theme/ogneliss_look.dart';
 import 'package:ogneliss/core/theme/theme_palette.dart';
 import 'package:ogneliss/core/theme/color_blind.dart';
 
@@ -53,6 +56,16 @@ Map<String, (Color, Color)> _pairs(ThemeData t) {
       ('input', t.inputDecorationTheme.fillColor ?? s.surface),
     ])
       'muted/$n': (Color.alphaBlend(AppColors.mutedOn(t), bg), bg),
+    // Беседа: фон, дата, чужое и своё письмо (27.12.2026).
+    for (final (n, bg) in [
+      ('thread', AppColors.threadFill(t)),
+      ('threadChip', AppColors.threadChip(t)),
+      ('threadOther', AppColors.threadCard(t)),
+      ('threadMine', AppColors.threadCard(t, mine: true)),
+    ]) ...{
+      'onSurface/$n': (s.onSurface, bg),
+      'muted/$n': (Color.alphaBlend(AppColors.threadMuted(t), bg), bg),
+    },
   };
 }
 
@@ -88,6 +101,32 @@ void main() {
       });
     }
   }
+
+  // 27.12.2026, замечание владельца: «в беседе фон ленты сливается с
+  // сообщениями» — с оттенком «Оформления» разница была меньше 1 %.
+  test('беседа: письма отличимы от фона и друг от друга в любой теме', () {
+    double light(Color c) {
+      final y = c.computeLuminance();
+      return y > 0.008856 ? 116 * math.pow(y, 1 / 3) - 16 : 903.3 * y;
+    }
+
+    for (final p in ThemePreset.values) {
+      for (final tint in ListTint.values) {
+        for (final (name, t) in _themes(Appearance(preset: p, tint: tint))) {
+          final bg = light(AppColors.threadFill(t));
+          final other = light(AppColors.threadCard(t));
+          final mine = light(AppColors.threadCard(t, mine: true));
+          final what = '${p.name}/$name/${tint.name}: фон ${bg.toStringAsFixed(1)}, '
+              'чужое ${other.toStringAsFixed(1)}, своё ${mine.toStringAsFixed(1)}';
+          // «Чтение» и AMOLED — ещё и с рамкой карточки.
+          final min = t.extension<OgnelissLook>()?.cardBorder ?? false ? 2.0 : 3.5;
+          expect((bg - other).abs(), greaterThan(min), reason: what);
+          expect((bg - mine).abs(), greaterThan(3.5), reason: what);
+          expect((other - mine).abs(), greaterThan(3.5), reason: what);
+        }
+      }
+    }
+  });
 
   // 27.12.2026: коррекция цвета осветляла синие и зелёные акценты — надписи на
   // кнопках бирюзовой темы опускались до 3,2 : 1.

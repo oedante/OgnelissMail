@@ -13,6 +13,7 @@ import 'package:ogneliss/data/models/email_model.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/features/mail/screens/outbox_screen.dart';
 import 'package:ogneliss/services/mail/offline_send_service.dart';
+import 'package:ogneliss/features/compose/minimized_compose.dart' show MinimizedLetter;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -115,5 +116,63 @@ void main() {
     // Отправилось — строка очереди удалена, в списке пусто.
     await (db.delete(db.syncQueue)..where((q) => q.id.equals(id))).go();
     expect(await items((l) => l.isEmpty), isEmpty);
+  });
+
+  // Отзыв пользователя 27.12.2026: отложил письмо, вернулся добавить файл — и
+  // не смог.
+  group('запланированное письмо', () {
+    Future<OutboxItem> plan() async {
+      await container.read(offlineSendProvider).scheduleSend(
+            accountId: 'a1',
+            to: const [EmailAddress(email: 'boss@example.com', displayName: 'Начальник')],
+            subject: 'Смета',
+            bodyHtml: '<p>Смета</p>',
+            inReplyTo: '<one@example.com> <two@example.com>',
+            importance: 'High',
+            requestReadReceipt: true,
+            scheduledAt: DateTime.now().add(const Duration(days: 1)),
+          );
+      return (await items((l) => l.isNotEmpty)).single;
+    }
+
+    Future<SyncQueueData> row(OutboxItem i) =>
+        (db.select(db.syncQueue)..where((q) => q.id.equals(i.queueId))).getSingle();
+
+    test('в «Исходящих» отмечено; правка сохраняет переписку, важность и время', () async {
+      final item = await plan();
+      expect(item.planned(DateTime.now()), isTrue);
+      final op = await row(item);
+      final id = await container.read(offlineSendProvider).cancelToDraft(op);
+      final draft = await (db.select(db.emails)..where((e) => e.id.equals(id!))).getSingle();
+      expect(draft.referencesStr, '<one@example.com> <two@example.com>');
+      final r = MinimizedLetter.fromJson(
+          jsonDecode(jsonEncode(resumeOf(op, draftId: id!, sendAt: item.scheduledAt).toJson())))!;
+      expect(r.draftId, id);
+      expect(r.importance, 'High');
+      expect(r.readReceipt, isTrue);
+      expect(r.sendAt!.difference(item.scheduledAt!).inSeconds, 0);
+    });
+
+    test('другое время — видно в списке, даже если длина записи та же', () async {
+      final item = await plan();
+      final at = item.scheduledAt!.add(const Duration(days: 1));
+      expect(await container.read(offlineSendProvider).rescheduleQueued(item.queueId, at), isTrue);
+      final moved = (await items((l) => l.isNotEmpty && l.single.scheduledAt != item.scheduledAt)).single;
+      expect(moved.scheduledAt, at);
+    });
+
+    test('«Удалить» — ни в очереди, ни в «Черновиках»; уходящее не удаляется', () async {
+      final service = container.read(offlineSendProvider);
+      final item = await plan();
+      final op = await row(item);
+      await (db.update(db.syncQueue)..where((q) => q.id.equals(op.id)))
+          .write(SyncQueueCompanion(operationType: const Value('send_inflight'), lastAttemptAt: Value(DateTime.now())));
+      expect(await service.deleteQueued(op), isFalse);
+      await (db.update(db.syncQueue)..where((q) => q.id.equals(op.id)))
+          .write(const SyncQueueCompanion(operationType: Value('send_email'), lastAttemptAt: Value(null)));
+      expect(await service.deleteQueued(op), isTrue);
+      expect(await db.select(db.syncQueue).get(), isEmpty);
+      expect(await db.select(db.emails).get(), isEmpty);
+    });
   });
 }

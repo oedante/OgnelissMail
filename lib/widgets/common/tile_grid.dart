@@ -79,7 +79,7 @@ class TileGrid extends StatelessWidget {
         // Крупный шрифт — плитка выше: подпись с числом обрезалась снизу.
         // Высота одна на всю сетку, чтобы ряды не рвались.
         final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
-        final h = height + (scale > 1 ? 14 * (scale - 1) : 0);
+        final h = height + (scale > 1 ? 18 * (scale - 1) : 0);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,

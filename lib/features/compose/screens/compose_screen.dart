@@ -119,6 +119,9 @@ import '../../mail/screens/attachment_hub_screen.dart' show PickedHubFile;
 import '../minimized_compose.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../widgets/common/dictation_strip.dart';
+import '../../../widgets/common/bottom_notices.dart';
+import '../../mail/widgets/scheduled_sends.dart' show pickSendTime, plannedLabel;
+import '../../mail/widgets/later_sheet.dart' show laterWhenLabel;
 
 
 class ComposeScreen extends ConsumerStatefulWidget {
@@ -180,6 +183,10 @@ class ComposeScreen extends ConsumerStatefulWidget {
   /// Предзаполненная тема (например, «Журнал → Отправить в поддержку»).
   final String? sharedSubject;
 
+  /// Письмо из «Исходящих» открыто для правки: важность, адрес «От» и время
+  /// отправки — черновик их не хранит.
+  final MinimizedLetter? resume;
+
   /// Редактор по параметрам адреса /compose — в главном окне и в окне
   /// редактора на компьютере (2.5.4, compose_window.dart).
   factory ComposeScreen.fromQuery(Map<String, String> q, {Key? key}) => ComposeScreen(
@@ -198,7 +205,17 @@ class ComposeScreen extends ConsumerStatefulWidget {
         replyWithAttachments: q['withAttachments'] == 'true',
         quoteFragment: q['fragment'],
         quickText: q['quick'],
+        resume: _resumeOf(q['resume']),
       );
+
+  static MinimizedLetter? _resumeOf(String? json) {
+    if (json == null) return null;
+    try {
+      return MinimizedLetter.fromJson(jsonDecode(json));
+    } catch (_) {
+      return null;
+    }
+  }
 
   const ComposeScreen({
     super.key,
@@ -216,6 +233,7 @@ class ComposeScreen extends ConsumerStatefulWidget {
     this.bcc,
     this.sharedAttachments = const [],
     this.sharedSubject,
+    this.resume,
   });
 
   @override
@@ -844,7 +862,20 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     _resumed = r;
     if (r.importance != null) _importance = r.importance!;
     if (r.fromAlias != null) _fromAlias = r.fromAlias;
+    if (r.deliveryReport) _deliveryReport = true;
+    if (r.readReceipt) _readReceipt = true;
+    _plannedAt = r.sendAt;
   }
+
+  /// Правят запланированное письмо (27.12.2026): время, на которое оно стояло.
+  /// «Отправить» снова ставит его на это время; закрыли без правок — тоже.
+  DateTime? _plannedAt;
+
+  /// То же, если время ещё не прошло.
+  DateTime? get _planned => (_plannedAt?.isAfter(DateTime.now()) ?? false) ? _plannedAt : null;
+
+  /// Черновик ещё читается из базы.
+  bool _draftLoading = false;
 
   @override
   void initState() {
@@ -859,7 +890,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // Возврат к свёрнутому письму или его черновик открыли из «Черновиков» —
     // оно снова открыто, из списка свёрнутых убирается.
     if (widget.draftId != null) {
-      final r = _minimized.take(widget.draftId!);
+      final r = _minimized.take(widget.draftId!) ?? widget.resume;
       if (r != null) _applyResumed(r);
       // Отдельное окно на Android: в этом окне — копия настроек; из
       // свёрнутых главного окна письмо убирает оно само.
@@ -1673,7 +1704,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   void _initContent() {
     // Открыт сохранённый черновик — продолжаем его, без приветствия и подписи.
     if (widget.draftId != null) {
-      unawaited(_initFromDraft(widget.draftId!));
+      _draftLoading = true;
+      unawaited(_initFromDraft(widget.draftId!).whenComplete(() => _draftLoading = false));
       return;
     }
     // «Ответить» на письмо, у которого уже начат ответ («Черновик: …» в
@@ -2247,7 +2279,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // ответа — исходное письмо находится по последнему Message-ID цепочки,
     // а отправленный ответ встаёт в ту же переписку, даже если исходного
     // письма на этом устройстве нет.
-    if (_parentId == null && row.folderId != 'drafts') {
+    if (_parentId == null) {
       final chain = row.referencesStr?.trim() ?? '';
       final ids = RegExp(r'<[^<>\s]+>').allMatches(chain).map((m) => m.group(0)!).toList();
       if (ids.isNotEmpty) {
@@ -2410,7 +2442,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // Esc — закрыть (с вопросом о черновике). В тексте письма — через
     // редактор (MailEditor.onKey).
     void send() {
-      if (!_isSending) unawaited(_onSend(l10n, settings));
+      if (!_isSending) unawaited(_sendOrPlan(l10n, settings));
     }
     void save() {
       if (!_isSending) unawaited(_saveDraftNow(l10n));
@@ -2432,7 +2464,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (_canMinimize) {
-          _minimize();
+          if (!_leavePlanned(l10n)) _minimize();
         } else {
           _onDiscard(l10n);
         }
@@ -2470,7 +2502,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
               key: const ValueKey('compose_minimize'),
               tooltip: l10n.tr('composeMinimize'),
               icon: const Icon(AppIcons.expand_more),
-              onPressed: _isSending ? null : _minimize,
+              onPressed: _isSending
+                  ? null
+                  : () {
+                      if (!_leavePlanned(l10n)) _minimize();
+                    },
             ),
           // «Сохранить черновик» — на виду (1.7.0): сохраняет на телефоне
           // сразу; в серверные «Черновики» письмо уходит при закрытии окна.
@@ -2697,6 +2733,21 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                   // «Приветствие ▾» — варианты приветствия первой строки.
                   if (_greetingPlaced) _greetingChip(theme, l10n),
 
+                  // Правят запланированное письмо: когда уйдёт. Нажатие —
+                  // другое время, крестик — отправить без ожидания.
+                  if (_planned case final at?)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: InputChip(
+                        key: const ValueKey('compose_planned'),
+                        avatar: const Icon(AppIcons.schedule_send, size: Sizes.iconInline),
+                        label: Text(plannedLabel(at, l10n), overflow: TextOverflow.ellipsis),
+                        onPressed: _isSending ? null : () => unawaited(_changePlanned(l10n)),
+                        deleteButtonTooltipMessage: l10n.tr('clear'),
+                        onDeleted: _isSending ? null : () => setState(() => _plannedAt = null),
+                      ),
+                    ),
+
                   // Редактор тела: HugeRTE (таблицы, списки, вставка с
                   // оформлением); простое поле — на Linux и при сбое загрузки.
                   if (_useHtmlEditor)
@@ -2740,7 +2791,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       onMention: _onMention,
                       onKey: (k) {
                         if (_isSending) return;
-                        if (k == 'send') unawaited(_onSend(l10n, settings));
+                        if (k == 'send') unawaited(_sendOrPlan(l10n, settings));
                         if (k == 'save') unawaited(_saveDraftNow(l10n));
                       },
                     )
@@ -2828,7 +2879,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           DictationStrip(field: _dictation),
 
           // Нижняя панель: островом или во всю ширину (2.7.22).
-          _bottomPanel(
+          BottomObstacle(child: _bottomPanel(
             context,
             Row(
               children: [
@@ -2888,7 +2939,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                 _sendButton(l10n, settings),
               ],
             ),
-          ),
+          )),
         ],
       ),
     ))));
@@ -2937,8 +2988,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
             // Кнопка в это время серая: белый круг на ней не был виден.
             child: CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).colorScheme.onSurfaceVariant),
           )
-        : const Icon(AppIcons.send);
-    void send() => _onSend(l10n, settings);
+        : Icon(_planned == null ? AppIcons.send : AppIcons.schedule_send);
+    void send() => _sendOrPlan(l10n, settings);
+    final label = l10n.tr(_planned == null ? 'send' : 'scheduleSend');
     final wide = MediaQuery.sizeOf(context).width >= 400;
     // Без всплывающей подсказки: она тоже открывается долгим нажатием и
     // перехватывала бы меню.
@@ -2957,11 +3009,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
               ? FilledButton.icon(
                   onPressed: busy ? null : send,
                   icon: icon,
-                  label: Text(l10n.tr('send')),
+                  label: Text(label),
                 )
               : IconButton.filled(
                   onPressed: busy ? null : send,
-                  icon: Semantics(label: l10n.tr('send'), child: icon),
+                  icon: Semantics(label: label, child: icon),
                 ),
         ),
       ),
@@ -2975,6 +3027,12 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final anchor = peekAnchorOf(button);
     final presets = SendLaterPresets.of(DateTime.now());
     final items = <PeekAction>[
+      if (_planned != null)
+        PeekAction(
+          icon: AppIcons.send,
+          label: l10n.tr('queueSendNow'),
+          onTap: () => unawaited(_onSend(l10n, settings)),
+        ),
       for (final p in presets)
         PeekAction(
           icon: p.key == 'inHour' ? AppIcons.schedule : AppIcons.schedule_send,
@@ -5131,6 +5189,45 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   }
 
 
+  /// «Отправить»: запланированное письмо после правки — на прежнее время.
+  Future<void> _sendOrPlan(AppLocalizations l10n, AppSettings settings) {
+    final at = _planned;
+    return at == null ? _onSend(l10n, settings) : _onScheduleSend(l10n, settings, at: at);
+  }
+
+  /// Другое время у запланированного письма — в плашке под полями.
+  Future<void> _changePlanned(AppLocalizations l10n) async {
+    await _hideKeyboard();
+    if (!mounted) return;
+    final at = await pickSendTime(context, current: _plannedAt, title: l10n.tr('schedChange'));
+    if (at != null && mounted) setState(() => _plannedAt = at);
+  }
+
+  /// Уходят из запланированного письма. Ничего не меняли — оно снова ждёт
+  /// своего времени; меняли — вопрос, что с ним делать: иначе письмо осталось
+  /// бы черновиком и в назначенное время не ушло. true — обработано здесь.
+  bool _leavePlanned(AppLocalizations l10n) {
+    final at = _planned;
+    if (_sentOrDiscarded || at == null) return false;
+    if (_draftLoading) return true;
+    if (_openedDraft && _isPristine) {
+      unawaited(_keepPlanned(l10n, at));
+    } else {
+      unawaited(_askClose(l10n));
+    }
+    return true;
+  }
+
+  Future<void> _keepPlanned(AppLocalizations l10n, DateTime at) async {
+    if (_sendInFlight) return;
+    _sendInFlight = true;
+    try {
+      await _schedule(l10n, at);
+    } finally {
+      _sendInFlight = false;
+    }
+  }
+
   /// Отложенная отправка. [at] — время из быстрого варианта (меню по
   /// удержанию «Отправить», 1.6.49); без него — шторка выбора времени.
   Future<void> _onScheduleSend(AppLocalizations l10n, AppSettings settings, {DateTime? at}) async {
@@ -5194,7 +5291,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       scheduledAt = again;
     }
     if (!await _chooseImageSize() || !mounted) return;
+    await _schedule(l10n, scheduledAt);
+  }
 
+  /// Поставить письмо в «Исходящие» на время [scheduledAt] и закрыть окно.
+  Future<void> _schedule(AppLocalizations l10n, DateTime scheduledAt) async {
     setState(() => _isSending = true);
     try {
       final account = _fromAccount!;
@@ -5795,6 +5896,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// называлось «Отменить» и спрашивало «Удалить черновик?» с тремя
   /// одинаковыми на вид кнопками.
   void _onDiscard(AppLocalizations l10n) {
+    if (_leavePlanned(l10n)) return;
     if (_sentOrDiscarded || _snapshot().isEmpty || (_openedDraft && _isPristine)) {
       Navigator.of(context).pop();
       return;
@@ -5827,6 +5929,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       quoteLength: _useHtmlEditor ? _quoteHtml?.length : null,
       importance: _importance == 'Normal' ? null : _importance,
       fromAlias: _fromAlias,
+      deliveryReport: _requestDeliveryReport,
+      readReceipt: _readReceipt,
+      sendAt: _planned,
     );
   }
 
@@ -5880,9 +5985,14 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         canSave: canSave,
         canMinimize: canSave && _canMinimize,
         openedDraft: widget.draftId != null || _openedDraft,
+        planned: _planned,
       ),
     );
     if (!mounted || choice == null || choice == _CloseChoice.keepWriting) return;
+    if (choice == _CloseChoice.schedule) {
+      await _sendOrPlan(l10n, ref.read(settingsProvider));
+      return;
+    }
     if (choice == _CloseChoice.minimize) {
       _minimize();
       return;
@@ -6139,7 +6249,7 @@ class _RecipientPill extends StatelessWidget {
 const double recipientAvatarRadius = 16;
 
 /// Вложение пересылаемого письма, ещё не скачанное на телефон (1.6.18).
-enum _CloseChoice { save, minimize, delete, keepWriting }
+enum _CloseChoice { schedule, save, minimize, delete, keepWriting }
 
 /// Шторка при закрытии несохранённого письма (1.7.0, как в почте iPhone):
 /// сохранить черновик, удалить или вернуться к письму.
@@ -6147,7 +6257,10 @@ class _CloseDraftSheet extends StatelessWidget {
   final bool canSave;
   final bool canMinimize;
   final bool openedDraft;
-  const _CloseDraftSheet({required this.canSave, required this.openedDraft, this.canMinimize = false});
+
+  /// Письмо было запланировано: первым — оставить его на то же время.
+  final DateTime? planned;
+  const _CloseDraftSheet({required this.canSave, required this.openedDraft, this.canMinimize = false, this.planned});
 
   @override
   Widget build(BuildContext context) {
@@ -6164,7 +6277,22 @@ class _CloseDraftSheet extends StatelessWidget {
           const SizedBox(height: Space.s),
           if (canSave) Text(l10n.tr('draftCloseHint'), style: muted),
           const SizedBox(height: Space.l),
-          if (canSave) ...[
+          if (canSave && planned != null) ...[
+            FilledButton.icon(
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+              onPressed: () => Navigator.of(context).pop(_CloseChoice.schedule),
+              icon: const Icon(AppIcons.schedule_send),
+              label: Text(l10n.tr('schedKeep').replaceAll('{when}', laterWhenLabel(planned!, l10n))),
+            ),
+            const SizedBox(height: Space.s),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+              onPressed: () => Navigator.of(context).pop(_CloseChoice.save),
+              icon: const Icon(AppIcons.save),
+              label: Text(l10n.tr('saveDraft')),
+            ),
+            const SizedBox(height: Space.s),
+          ] else if (canSave) ...[
             FilledButton.icon(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
               onPressed: () => Navigator.of(context).pop(_CloseChoice.save),

@@ -73,6 +73,7 @@ import '../../core/theme/ogneliss_look.dart';
 import '../tasks/task_undo.dart';
 import '../../core/utils/clock_format.dart';
 import '../mail/widgets/mail_marks.dart';
+import '../../widgets/common/bottom_notices.dart';
 
 part 'my_day_board.dart';
 part 'my_day_timeline.dart';
@@ -329,7 +330,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
     final title = DateFormat('EEEE, d MMMM', l10n.localeCode).format(now);
     return Scaffold(
       // Ящики кружками у нижней панели (2.7.4): новые письма — числом.
-      bottomNavigationBar: const AccountsStrip(),
+      bottomNavigationBar: const BottomObstacle(child: AccountsStrip()),
       appBar: TextScaleCapBar(child: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -479,21 +480,26 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
   // ── Итог дня: встречи, свободное окно, задачи, почта ──
 
 
-  Widget _nowLine(BuildContext context, IconData icon, Color color, String text, String? tail) => Padding(
-        padding: const EdgeInsets.only(top: Space.xs),
-        child: Row(children: [
-          Icon(icon, size: Sizes.iconInline, color: color),
-          const SizedBox(width: Space.s),
-          Expanded(
-            child: Text(text,
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall),
-          ),
-          if (tail != null) ...[
-            const SizedBox(width: Space.s),
-            Text(tail, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color)),
-          ],
-        ]),
-      );
+  Widget _nowLine(BuildContext context, IconData icon, Color color, String text, String? tail) {
+    final texts = Theme.of(context).textTheme;
+    final title = Text(text, maxLines: context.textLines(1), overflow: TextOverflow.ellipsis, style: texts.titleSmall);
+    final note = tail == null ? null : Text(tail, style: texts.labelMedium?.copyWith(color: color));
+    // Крупный шрифт — примечание под строкой: рядом им тесно.
+    final below = context.textLines(1) > 1;
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.xs),
+      child: Row(children: [
+        Icon(icon, size: Sizes.iconInline, color: color),
+        const SizedBox(width: Space.s),
+        Expanded(
+          child: below && note != null
+              ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, note])
+              : title,
+        ),
+        if (!below && note != null) ...[const SizedBox(width: Space.s), note],
+      ]),
+    );
+  }
 
   static String _left(Duration d, AppLocalizations l10n) {
     final m = d.inMinutes.clamp(0, 24 * 60);

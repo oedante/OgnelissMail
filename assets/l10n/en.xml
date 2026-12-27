@@ -2610,9 +2610,6 @@
     <string name="myDayDeferred">Deferred</string>
     <string name="myDayDeferredHelp">Snoozed: messages return to the Inbox at the set time. Scheduled send: the message goes out by itself; the cross cancels sending. The five nearest are shown.</string>
     <string name="myDayDeferredReturns">returns {when}</string>
-    <string name="myDayDeferredSends">sends {when}</string>
-    <string name="myDayDeferredCancel">Cancel sending</string>
-    <string name="myDayDeferredCancelQ">Cancel the scheduled send?</string>
     <string name="srvRulesTitle">Server rules</string>
     <string name="srvRulesSection">Exchange rules</string>
     <string name="srvRulesIntro">The server runs these rules, even when the device is off</string>
@@ -2993,9 +2990,6 @@
     <string name="schedMonday">Monday at {time}</string>
     <string name="schedPick">Pick date and time…</string>
     <string name="schedStrip">Scheduled: {n} · next {when}</string>
-    <string name="schedTitle">Scheduled emails</string>
-    <string name="schedEmpty">No scheduled emails</string>
-    <string name="schedSendNow">Send now</string>
     <string name="schedChange">Change time</string>
     <string name="schedGone">The email is already being sent or has been sent</string>
     <string name="pickerMonth">Month view</string>
@@ -4696,4 +4690,6 @@
     <string name="actionTimeUsual">Standard</string>
     <string name="imageAlt">Image</string>
     <string name="dictationBusiness">Business style</string>
+    <string name="schedBadge">Scheduled send</string>
+    <string name="schedKeep">Schedule: {when}</string>
 </resources>

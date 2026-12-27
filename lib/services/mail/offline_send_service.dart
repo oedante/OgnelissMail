@@ -453,6 +453,7 @@ class OfflineSendService {
     final now = DateTime.now();
     final when = at.isAfter(now) ? at : now;
     payload['scheduledAt'] = when.toIso8601String();
+    rescheduled.add(queueId);
     await (db.update(db.syncQueue)..where((q) => q.id.equals(queueId)))
         .write(SyncQueueCompanion(payloadJson: Value(jsonEncode(payload))));
     AppLogger.info(at.isAfter(now) ? 'Отложенное письмо перенесено на $when' : 'Отложенное письмо — отправить сейчас');
@@ -467,15 +468,26 @@ class OfflineSendService {
     return true;
   }
 
-  /// Отменить отложенное письмо: строка очереди удаляется (письмо не уйдёт).
-  /// false — письмо уже отправляется (или ушло).
-  Future<bool> cancelQueued(int queueId) async {
+  /// Письма очереди, у которых сменилось время: длина содержимого та же
+  /// (12:00 → 13:00), и список «Исходящих» перечитывает их по этой отметке.
+  static final Set<int> rescheduled = {};
+
+  /// «Удалить» в «Исходящих» (27.12.2026): письмо не уйдёт и в «Черновики» не
+  /// вернётся. false — оно уже отправляется или ушло.
+  Future<bool> deleteQueued(SyncQueueData op) async {
     final db = _ref.read(databaseProvider);
     final n = await (db.delete(db.syncQueue)
-          ..where((q) => q.id.equals(queueId) & q.operationType.equals('send_email')))
+          ..where((q) => q.id.equals(op.id) & takable(q, const ['send_email', 'send_pending', 'send_failed'])))
         .go();
-    if (n > 0) AppLogger.info('Отложенная отправка отменена');
-    return n > 0;
+    if (n == 0) return false;
+    _undoTimers.remove(op.targetId)?.cancel();
+    await (db.delete(db.emails)..where((e) => e.id.equals(op.targetId))).go();
+    // Серверный черновик, из которого письмо брало файлы, — тоже не нужен.
+    try {
+      await _dropSentDraft((jsonDecode(op.payloadJson) as Map)['dropDraft']);
+    } catch (_) {}
+    AppLogger.info('Исходящие: письмо удалено');
+    return true;
   }
 
   // ─────────────────────── Отказ шлюза организации ───────────────────────
@@ -1570,6 +1582,21 @@ class OfflineSendService {
         files: _draftFilesOf(op.payloadJson),
       );
       if (!await _ref.read(draftAutosaveProvider).saveStandalone(draft)) return null;
+      final db = _ref.read(databaseProvider);
+      // Файлы не записались (нет места) — письмо остаётся в «Исходящих», а не
+      // возвращается без вложений.
+      if (draft.files.isNotEmpty) {
+        final row = await (db.select(db.emails)..where((e) => e.id.equals(id))).getSingleOrNull();
+        if ((row?.attachmentsJson ?? '').isEmpty) {
+          await (db.delete(db.emails)..where((e) => e.id.equals(id))).go();
+          return null;
+        }
+      }
+      // Ответ остаётся в своей переписке: цепочка — в черновик.
+      final chain = p['inReplyTo'];
+      if (chain is String && chain.isNotEmpty) {
+        await (db.update(db.emails)..where((e) => e.id.equals(id))).write(EmailsCompanion(referencesStr: Value(chain)));
+      }
       await _replaceHeldDraft(id, op);
       return id;
     } catch (e) {

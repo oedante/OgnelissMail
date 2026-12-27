@@ -188,7 +188,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
     final card = Material(
       color: isCurrent
           ? scheme.primaryContainer.withValues(alpha: 0.1)
-          : scheme.surfaceContainerHighest.withValues(alpha: 0.3),
+          : scheme.surfaceContainerHighest.withValues(alpha: 0.7),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: isCurrent ? BorderSide(color: scheme.primary.withValues(alpha: 0.2)) : BorderSide.none,

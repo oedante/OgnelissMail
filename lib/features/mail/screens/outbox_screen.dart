@@ -8,7 +8,13 @@
 // - отправленное пропадает отсюда сразу (список — живой, из очереди
 //   отправки);
 // - не отправленное остаётся с причиной: «Отправить снова», «Изменить»,
-//   «Отменить».
+//   «Отменить»;
+// - запланированное («Отправить позже») — с плашкой «Запланированная отправка
+//   · завтра, 09:00» (27.12.2026, просьба пользователя и владельца: к письму
+//   надо вернуться и добавить файл). Нажатие или «Изменить» открывает его в
+//   редакторе с тем же временем; в «⋮» — «Другое время» и «Удалить». Раньше
+//   для них была ещё и отдельная шторка, где изменить письмо было нельзя, а
+//   «Отменить» удаляло его совсем.
 //
 // Источник — очередь отправки (sync_queue): поток следит за лёгкими
 // столбцами, а содержимое письма (в нём и вложения base64) читается один
@@ -39,8 +45,22 @@ import '../../../widgets/ui/empty_state.dart';
 import '../../../data/models/folder_model.dart';
 import '../widgets/pending_send_strip.dart' show sendingInText;
 import '../providers/mail_providers.dart'
-    show accountsProvider, emailsProvider, foldersProvider, selectedFolderIdProvider;
+    show
+        MailFilter,
+        accountsProvider,
+        allAccountsModeProvider,
+        emailsProvider,
+        foldersProvider,
+        mailFilterProvider,
+        selectedFolderIdProvider,
+        unifiedModeProvider;
+import '../widgets/scheduled_sends.dart' show PlannedBadge, pickSendTime;
+import '../../compose/minimized_compose.dart' show MinimizedLetter;
+import '../../../widgets/common/inline_notice.dart' show quietError;
+import '../../../widgets/ui/app_menu_button.dart';
+import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../settings/providers/account_groups_provider.dart' show activeGroupIdProvider;
 
 /// Виды строк очереди, которые — письма к отправке.
 const outboxSendTypes = {'send_email', 'send_pending', 'send_inflight', 'send_failed'};
@@ -91,6 +111,9 @@ class OutboxItem {
   bool get cancellable => !sending;
 
   bool waiting(DateTime now) => scheduledAt != null && scheduledAt!.isAfter(now);
+
+  /// «Отправить позже», время ещё не пришло (не отсчёт после «Отправить»).
+  bool planned(DateTime now) => targetId.startsWith('scheduled_') && !failed && !sending && waiting(now);
 
   @override
   bool operator ==(Object other) =>
@@ -159,7 +182,7 @@ final outboxItemsProvider = StreamProvider<List<OutboxItem>>((ref) {
           final len = r.read<int>('len');
           seen.add(id);
           final hit = cache[id];
-          if (hit == null || hit.$1 != len) {
+          if (OfflineSendService.rescheduled.remove(id) || hit == null || hit.$1 != len) {
             final p = await db
                 .customSelect('SELECT payload_json FROM sync_queue WHERE id = ?', variables: [Variable.withInt(id)])
                 .getSingleOrNull();
@@ -194,6 +217,22 @@ final outboxCountProvider = Provider<int>((ref) => ref.watch(outboxItemsProvider
 /// «не отдельным экраном, а папкой, как Входящие, Черновики») — id
 /// выбранной папки ленты; письма в ней — из очереди отправки всех ящиков.
 const kOutboxFolderId = '__outbox__';
+
+/// Запланированные письма («Отправить позже»), ближайшее первым.
+final plannedSendsProvider = Provider<List<OutboxItem>>((ref) {
+  final now = DateTime.now();
+  return [for (final i in ref.watch(outboxItemsProvider).value ?? const <OutboxItem>[]) if (i.planned(now)) i]
+    ..sort((a, b) => a.scheduledAt!.compareTo(b.scheduledAt!));
+});
+
+/// Открыть «Исходящие» в ленте.
+void openOutboxFolder(WidgetRef ref) {
+  ref.read(activeGroupIdProvider.notifier).state = null;
+  ref.read(allAccountsModeProvider.notifier).state = false;
+  ref.read(unifiedModeProvider.notifier).state = false;
+  ref.read(selectedFolderIdProvider.notifier).state = kOutboxFolderId;
+  ref.read(mailFilterProvider.notifier).state = MailFilter.none;
+}
 
 /// «Исходящие» отдельной страницей — из уведомления «Не отправлено».
 class OutboxScreen extends StatelessWidget {
@@ -276,20 +315,56 @@ class _OutboxListState extends ConsumerState<OutboxList> {
     return true;
   }
 
-  /// «Изменить»: отменить и открыть письмо в редакторе.
+  /// «Изменить»: открыть письмо в редакторе. На время правки оно — черновик;
+  /// у запланированного редактор помнит время ([MinimizedLetter.sendAt]).
   Future<void> _edit(OutboxItem item) async {
     final router = GoRouter.of(context);
+    final planned = item.planned(DateTime.now()) ? item.scheduledAt : null;
+    MinimizedLetter? resume;
     final id = await _guard(item, () async {
       final op = await _row(item);
       if (op == null) return null;
-      return ref.read(offlineSendProvider).cancelToDraft(op);
+      final id = await ref.read(offlineSendProvider).cancelToDraft(op);
+      if (id != null) resume = resumeOf(op, draftId: id, sendAt: planned);
+      return id;
     });
     if (id == null || !mounted) return;
     unawaited(ref.read(emailsProvider.notifier).refresh());
     unawaited(router.push(Uri(path: '/compose', queryParameters: {
       'draftId': id,
       'accountId': item.accountId,
+      if (resume != null) 'resume': jsonEncode(resume!.toJson()),
     }).toString()));
+  }
+
+  /// «Другое время» запланированного письма.
+  Future<void> _reschedule(OutboxItem item) async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await pickSendTime(context, current: item.scheduledAt, title: l10n.tr('schedChange'));
+    if (picked == null || !mounted) return;
+    final ok = await _guard(item, () => ref.read(offlineSendProvider).rescheduleQueued(item.queueId, picked));
+    if (ok != true) quietError(l10n.tr('schedGone'));
+  }
+
+  /// «Удалить»: письмо не уйдёт и в «Черновики» не вернётся — с вопросом.
+  Future<void> _delete(OutboxItem item) async {
+    final l10n = AppLocalizations.of(context);
+    if (!await confirmDestructive(context,
+        title: l10n.tr('deleteForeverTitle'),
+        message: item.subject.isEmpty ? l10n.tr('noSubject') : item.subject,
+        action: l10n.tr('delete'))) {
+      return;
+    }
+    if (!mounted) return;
+    final ok = await _guard(item, () async {
+      final op = await _row(item);
+      return op == null ? null : ref.read(offlineSendProvider).deleteQueued(op);
+    });
+    if (ok != true) {
+      quietError(l10n.tr('schedGone'));
+      return;
+    }
+    unawaited(ref.read(emailsProvider.notifier).refresh());
   }
 
   /// «Отправить сейчас» / «Отправить снова».
@@ -402,6 +477,7 @@ class _OutboxListState extends ConsumerState<OutboxList> {
       status = l10n.tr('queueWaiting');
     }
     final statusColor = item.failed ? theme.colorScheme.error : theme.colorScheme.primary;
+    final planned = item.planned(now);
     final multiAccount = accounts.length > 1;
 
     final body = Padding(
@@ -418,6 +494,30 @@ class _OutboxListState extends ConsumerState<OutboxList> {
             child: Text(item.subject.isEmpty ? l10n.tr('noSubject') : item.subject,
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
           ),
+          if (item.cancellable)
+            AppMenuButton<VoidCallback>(
+              key: ValueKey('outbox_more_${item.queueId}'),
+              tooltip: l10n.tr('more'),
+              enabled: !busy,
+              onSelected: (act) => act(),
+              itemBuilder: (_) => [
+                if (planned) ...[
+                  AppMenuEntry(
+                      value: () => unawaited(_sendNow(item)),
+                      icon: AppIcons.send,
+                      label: l10n.tr('queueSendNow')),
+                  AppMenuEntry(
+                      value: () => unawaited(_reschedule(item)),
+                      icon: AppIcons.schedule,
+                      label: l10n.tr('schedChange')),
+                ],
+                AppMenuEntry(
+                    value: () => unawaited(_delete(item)),
+                    icon: AppIcons.delete,
+                    label: l10n.tr('delete'),
+                    destructive: true),
+              ],
+            ),
         ]),
         if (item.to.isNotEmpty)
           Padding(
@@ -432,10 +532,18 @@ class _OutboxListState extends ConsumerState<OutboxList> {
                 maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
           ),
         const SizedBox(height: Space.xs),
-        Text(
-          [status, if (multiAccount) accounts[item.accountId] ?? ''].where((s) => s.isNotEmpty).join(' · '),
-          style: theme.textTheme.labelMedium?.copyWith(color: statusColor),
-        ),
+        if (planned) ...[
+          PlannedBadge(at: item.scheduledAt!),
+          if (multiAccount && accounts[item.accountId] != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.xxs),
+              child: Text(accounts[item.accountId]!, style: theme.textTheme.labelMedium?.copyWith(color: muted)),
+            ),
+        ] else
+          Text(
+            [status, if (multiAccount) accounts[item.accountId] ?? ''].where((s) => s.isNotEmpty).join(' · '),
+            style: theme.textTheme.labelMedium?.copyWith(color: statusColor),
+          ),
         if ((item.error ?? '').isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: Space.xxs),
@@ -460,16 +568,23 @@ class _OutboxListState extends ConsumerState<OutboxList> {
               onPressed: busy ? null : () => _edit(item),
               child: Text(l10n.tr('edit')),
             ),
-            FilledButton.tonal(
-              onPressed: busy ? null : () => _sendNow(item),
-              child: Text(l10n.tr(item.failed ? 'queueSendAgain' : 'queueSendNow')),
-            ),
+            // У запланированного «Отправить сейчас» — в «⋮».
+            if (!planned)
+              FilledButton.tonal(
+                onPressed: busy ? null : () => _sendNow(item),
+                child: Text(l10n.tr(item.failed ? 'queueSendAgain' : 'queueSendNow')),
+              ),
           ]),
           ),
       ]),
     );
 
-    final card = Card(margin: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 0), child: body);
+    final card = Card(
+      margin: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, 0),
+      clipBehavior: Clip.antiAlias,
+      // Нажатие на запланированное письмо открывает его, как черновик.
+      child: planned && !busy ? InkWell(onTap: () => _edit(item), child: body) : body,
+    );
     if (!item.cancellable) return card;
     // Один свайп влево — «Отменить» (полный свайп сразу отменяет).
     final tone = SwipeTone.of(context, AppColors.errorRed);
@@ -495,4 +610,30 @@ class _OutboxListState extends ConsumerState<OutboxList> {
       child: card,
     );
   }
+}
+
+/// То, чего черновик не хранит, из записи очереди: важность, адрес «От»,
+/// запросы отчётов и время отправки.
+MinimizedLetter resumeOf(SyncQueueData op, {required String draftId, DateTime? sendAt}) {
+  Map<String, dynamic> p;
+  try {
+    p = jsonDecode(op.payloadJson) as Map<String, dynamic>;
+  } catch (_) {
+    p = const {};
+  }
+  final from = p['from'];
+  final importance = p['importance'];
+  return MinimizedLetter(
+    draftId: draftId,
+    accountId: op.accountId,
+    subject: p['subject'] as String? ?? '',
+    to: '',
+    kind: 'new',
+    at: DateTime.now(),
+    importance: importance is String && importance != 'Normal' ? importance : null,
+    fromAlias: from is Map ? from['email'] as String? : null,
+    deliveryReport: p['dsn'] == true,
+    readReceipt: p['mdn'] == true,
+    sendAt: sendAt,
+  );
 }

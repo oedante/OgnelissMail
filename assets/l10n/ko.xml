@@ -2592,9 +2592,6 @@
     <string name="myDayDeferred">미룬 항목</string>
     <string name="myDayDeferredHelp">미룬 메일: 설정한 시간에 메시지가 받은 편지함으로 돌아와요. 예약 전송: 메시지가 저절로 전송돼요. X를 누르면 전송이 취소돼요. 가장 가까운 5개를 표시해요.</string>
     <string name="myDayDeferredReturns">{when}에 돌아와요</string>
-    <string name="myDayDeferredSends">{when}에 전송</string>
-    <string name="myDayDeferredCancel">전송 취소</string>
-    <string name="myDayDeferredCancelQ">예약 전송을 취소할까요?</string>
     <string name="srvRulesTitle">서버 규칙</string>
     <string name="srvRulesSection">Exchange 규칙</string>
     <string name="srvRulesIntro">기기가 꺼져 있어도 서버가 규칙을 실행합니다</string>
@@ -2974,9 +2971,6 @@
     <string name="schedMonday">월요일 {time}</string>
     <string name="schedPick">날짜 및 시간 선택…</string>
     <string name="schedStrip">예약됨: {n} · 다음 {when}</string>
-    <string name="schedTitle">예약된 메일</string>
-    <string name="schedEmpty">예약된 메일이 없어요</string>
-    <string name="schedSendNow">지금 보내기</string>
     <string name="schedChange">시간 변경</string>
     <string name="schedGone">메일을 이미 보내는 중이거나 보냈어요</string>
     <string name="pickerMonth">월 보기</string>
@@ -4669,4 +4663,6 @@
     <string name="actionTimeUsual">보통</string>
     <string name="imageAlt">이미지</string>
     <string name="dictationBusiness">비즈니스 문체</string>
+    <string name="schedBadge">예약 전송</string>
+    <string name="schedKeep">예약: {when}</string>
 </resources>

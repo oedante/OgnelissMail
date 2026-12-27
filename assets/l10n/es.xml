@@ -2610,9 +2610,6 @@
     <string name="myDayDeferred">Pospuestos</string>
     <string name="myDayDeferredHelp">Pospuestos: los mensajes vuelven a la Bandeja de entrada a la hora fijada. Envío programado: el mensaje se envía solo; la cruz cancela el envío. Se muestran los cinco más próximos.</string>
     <string name="myDayDeferredReturns">vuelve {when}</string>
-    <string name="myDayDeferredSends">se envía {when}</string>
-    <string name="myDayDeferredCancel">Cancelar envío</string>
-    <string name="myDayDeferredCancelQ">¿Cancelar el envío programado?</string>
     <string name="srvRulesTitle">Reglas del servidor</string>
     <string name="srvRulesSection">Reglas de Exchange</string>
     <string name="srvRulesIntro">El servidor aplica estas reglas incluso con el dispositivo apagado</string>
@@ -2993,9 +2990,6 @@
     <string name="schedMonday">El lunes a las {time}</string>
     <string name="schedPick">Elegir fecha y hora…</string>
     <string name="schedStrip">Programados: {n} · próximo {when}</string>
-    <string name="schedTitle">Mensajes programados</string>
-    <string name="schedEmpty">No hay mensajes programados</string>
-    <string name="schedSendNow">Enviar ahora</string>
     <string name="schedChange">Cambiar hora</string>
     <string name="schedGone">El mensaje ya se está enviando o se ha enviado</string>
     <string name="pickerMonth">Vista de mes</string>
@@ -4696,4 +4690,6 @@
     <string name="actionTimeUsual">Normal</string>
     <string name="imageAlt">Imagen</string>
     <string name="dictationBusiness">Estilo formal</string>
+    <string name="schedBadge">Envío programado</string>
+    <string name="schedKeep">Programar: {when}</string>
 </resources>

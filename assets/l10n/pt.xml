@@ -2610,9 +2610,6 @@
     <string name="myDayDeferred">Adiados</string>
     <string name="myDayDeferredHelp">Adiados: as mensagens voltam para a Caixa de entrada na hora definida. Envio programado: a mensagem é enviada sozinha; o X cancela o envio. Os cinco mais próximos são exibidos.</string>
     <string name="myDayDeferredReturns">volta {when}</string>
-    <string name="myDayDeferredSends">envio {when}</string>
-    <string name="myDayDeferredCancel">Cancelar envio</string>
-    <string name="myDayDeferredCancelQ">Cancelar o envio agendado?</string>
     <string name="srvRulesTitle">Regras do servidor</string>
     <string name="srvRulesSection">Regras do Exchange</string>
     <string name="srvRulesIntro">O servidor aplica as regras mesmo com o dispositivo desligado</string>
@@ -2993,9 +2990,6 @@
     <string name="schedMonday">Segunda-feira às {time}</string>
     <string name="schedPick">Escolher data e hora…</string>
     <string name="schedStrip">Programados: {n} · próximo {when}</string>
-    <string name="schedTitle">E-mails programados</string>
-    <string name="schedEmpty">Nenhum e-mail programado</string>
-    <string name="schedSendNow">Enviar agora</string>
     <string name="schedChange">Alterar horário</string>
     <string name="schedGone">O e-mail já está sendo enviado ou foi enviado</string>
     <string name="pickerMonth">Exibição de mês</string>
@@ -4696,4 +4690,6 @@
     <string name="actionTimeUsual">Padrão</string>
     <string name="imageAlt">Imagem</string>
     <string name="dictationBusiness">Estilo formal</string>
+    <string name="schedBadge">Envio agendado</string>
+    <string name="schedKeep">Agendar: {when}</string>
 </resources>

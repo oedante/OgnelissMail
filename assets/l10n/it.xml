@@ -2610,9 +2610,6 @@
     <string name="myDayDeferred">Posticipati</string>
     <string name="myDayDeferredHelp">Posticipati: i messaggi tornano in Posta in arrivo all’ora impostata. Invio pianificato: il messaggio parte da solo; la croce annulla l’invio. Vengono mostrati i cinque più vicini.</string>
     <string name="myDayDeferredReturns">torna {when}</string>
-    <string name="myDayDeferredSends">invio {when}</string>
-    <string name="myDayDeferredCancel">Annulla invio</string>
-    <string name="myDayDeferredCancelQ">Annullare l\'invio pianificato?</string>
     <string name="srvRulesTitle">Regole del server</string>
     <string name="srvRulesSection">Regole di Exchange</string>
     <string name="srvRulesIntro">Il server esegue le regole anche a dispositivo spento</string>
@@ -2993,9 +2990,6 @@
     <string name="schedMonday">Lunedì alle {time}</string>
     <string name="schedPick">Scegli data e ora…</string>
     <string name="schedStrip">Pianificati: {n} · prossimo {when}</string>
-    <string name="schedTitle">Email pianificate</string>
-    <string name="schedEmpty">Nessuna email pianificata</string>
-    <string name="schedSendNow">Invia ora</string>
     <string name="schedChange">Cambia orario</string>
     <string name="schedGone">L\'email è già in invio o è stata inviata</string>
     <string name="pickerMonth">Vista mensile</string>
@@ -4696,4 +4690,6 @@
     <string name="actionTimeUsual">Normale</string>
     <string name="imageAlt">Immagine</string>
     <string name="dictationBusiness">Stile formale</string>
+    <string name="schedBadge">Invio programmato</string>
+    <string name="schedKeep">Programma: {when}</string>
 </resources>

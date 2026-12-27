@@ -4665,7 +4665,7 @@
     <string name="a11yForwarded">İletildi</string>
     <string name="a11yFromSystem">Cihaz ayarlarında açık</string>
     <string name="dictationSpeak">Konuşun…</string>
-    <string name="dictationSigns">Noktalamayı söyleyin: {words}</string>
+    <string name="dictationSigns">Şunları söyleyebilirsiniz: {words}</string>
     <string name="dictationLanguage">Dikte dili</string>
     <string name="dictationCloudTitle">Konuşmanız {service} hizmetine gönderilsin mi?</string>
     <string name="dictationCloudBody">Telefon bu dili kendisi tanımıyor. Siz dikte ederken ses {service} sunucularına gider ve metin olarak döner. Ogneliss Mail sesi saklamaz. Ayarlar → E-posta bölümünden kapatabilirsiniz.</string>
@@ -4686,4 +4686,7 @@
     <string name="dictationBusiness">Resmî üslup</string>
     <string name="schedBadge">Zamanlanmış gönderim</string>
     <string name="schedKeep">Zamanla: {when}</string>
+    <string name="dictationText">Metin</string>
+    <string name="dictationSayTo">Alıcının adını söyleyin</string>
+    <string name="dictationSaySubject">Konuyu söyleyin</string>
 </resources>

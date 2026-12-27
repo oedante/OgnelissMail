@@ -4670,7 +4670,7 @@
     <string name="a11yForwarded">अग्रेषित किया गया</string>
     <string name="a11yFromSystem">डिवाइस की सेटिंग में चालू है</string>
     <string name="dictationSpeak">बोलिए…</string>
-    <string name="dictationSigns">विराम चिह्न बोलें: {words}</string>
+    <string name="dictationSigns">आप कह सकते हैं: {words}</string>
     <string name="dictationLanguage">श्रुतलेख की भाषा</string>
     <string name="dictationCloudTitle">अपनी आवाज़ {service} को भेजें?</string>
     <string name="dictationCloudBody">यह फ़ोन इस भाषा को खुद नहीं पहचानता। बोलते समय आवाज़ {service} के सर्वर पर जाती है और टेक्स्ट बनकर लौटती है। Ogneliss Mail इसे सहेजता नहीं। इसे सेटिंग → मेल में बंद कर सकते हैं।</string>
@@ -4691,4 +4691,7 @@
     <string name="dictationBusiness">औपचारिक शैली</string>
     <string name="schedBadge">निर्धारित भेजना</string>
     <string name="schedKeep">शेड्यूल करें: {when}</string>
+    <string name="dictationText">पाठ</string>
+    <string name="dictationSayTo">प्राप्तकर्ता का नाम बोलें</string>
+    <string name="dictationSaySubject">विषय बोलें</string>
 </resources>

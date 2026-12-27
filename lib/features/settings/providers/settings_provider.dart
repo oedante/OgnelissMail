@@ -475,6 +475,9 @@ class AppSettings {
   }
 }
 
+/// «Языки перевода — только по Wi-Fi»: меняется и в окне письма.
+const kTranslateWifiOnlyKey = 's_translate_wifi';
+
 /// Ключи SharedPreferences
 class _K {
   static const themeMode = 's_theme';
@@ -555,7 +558,7 @@ class _K {
   static const translateOffer = 's_translate_offer';
   static const translatePhoneLangs = 's_translate_phone_langs';
   static const translateAlways = 's_translate_always';
-  static const translateWifiOnly = 's_translate_wifi';
+  static const translateWifiOnly = kTranslateWifiOnlyKey;
   static const translateNever = 's_translate_never';
 }
 

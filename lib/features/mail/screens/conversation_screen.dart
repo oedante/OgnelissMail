@@ -1012,7 +1012,10 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         // Шире: меньше полей по краям (замечание 07.10.2026).
                         padding: const EdgeInsets.fromLTRB(Space.s, Space.s, Space.s, Space.xl),
                         itemCount: shown.length + 1,
-                        separatorBuilder: (_, _) => const SizedBox(height: Space.xs),
+                        // Письма не слипаются (замечание владельца
+                        // 28.12.2026): было 4 точки.
+                        separatorBuilder: (_, _) => SizedBox(
+                            height: AppearanceLook.of(context).density == ListDensity.compact ? Space.s : Space.m),
                         itemBuilder: (context, i) {
                           // Счётчик писем — вверху экрана в обоих порядках.
                           if (chat) return i == shown.length ? header : messageAt(i);
@@ -1118,7 +1121,8 @@ class _DayChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: Space.s, bottom: Space.s),
+      // Сверху — ещё и расстояние между письмами: дата ближе к своим письмам.
+      padding: const EdgeInsets.only(top: Space.xs, bottom: Space.m),
       child: Center(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.xs),

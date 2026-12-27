@@ -204,5 +204,44 @@ void mailEditorTests() {
       expect(await pick('Verdana, sans-serif', 5), contains('Georgia'), reason: 'подпись — отдельно');
       expect(await pick('Verdana, sans-serif', 0), contains('Verdana'), reason: 'курсор в приветствии');
     }, skip: !onAndroid);
+
+    // Диктовка (28.12.2026): текст собирается заново, в письме меняется только
+    // его конец; поправленное руками не трогается.
+    testWidgets('диктовка — конец текста заменяется, чужой текст остаётся', (tester) async {
+      final controller = MailEditorController();
+      final ready = Completer<void>();
+      final failed = Completer<void>();
+      await tester.pumpWidget(
+        testApp(
+          home: _composeScreen(
+            controller,
+            onReady: () {
+              if (!ready.isCompleted) ready.complete();
+            },
+            onFailed: () {
+              if (!failed.isCompleted) failed.complete();
+            },
+          ),
+        ),
+      );
+      await waitFor(
+        tester,
+        Future.any([ready.future, failed.future]),
+        what: 'редактор загрузился (onReady)',
+        timeout: const Duration(seconds: 40),
+      );
+      expect(failed.isCompleted, isFalse, reason: 'редактор сообщил об ошибке загрузки (onFailed)');
+      await controller.setHtml('<div id="ogn-greeting">Добрый день!</div><div><br></div><div><br></div>'
+          '<div id="ogn-signature">С уважением,<br>Иван</div>');
+      var place = await controller.dictatePlace();
+      expect((place.greeting, place.signature, place.empty), ('Добрый день!', 'С уважением,\nИван', true));
+      expect(await controller.dictate('Смета готова', ''), isTrue);
+      expect(await controller.dictate(', замечаний нет.\n\nСпасибо', ''), isTrue);
+      expect(await controller.dictate('.', '.\n\nСпасибо'), isTrue);
+      place = await controller.dictatePlace();
+      expect((place.before, place.empty), ('Смета готова, замечаний нет.', false));
+      expect(await controller.dictate('x', 'другой текст'), isFalse);
+      expect((await controller.dictatePlace()).before, 'Смета готова, замечаний нет.');
+    }, skip: !onAndroid);
   });
 }

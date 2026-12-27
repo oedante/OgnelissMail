@@ -124,17 +124,17 @@ void main() {
     expect(text(t), isEmpty);
     await native(t, 'phrase', {'text': 'смету посмотрел точка'});
     await native(t, 'phrase', {'text': 'Замечаний нет'});
-    expect(text(t), 'Смету посмотрел. Замечаний нет');
+    expect(text(t), 'Смету посмотрел. Замечаний нет', reason: 'предложение ещё не закончено');
 
     await native(t, 'partial', {'text': 'запятая можно отправлять'});
     await t.tap(find.text(_ru.tr('done')));
     await t.pumpAndSettle();
-    expect(text(t), 'Смету посмотрел. Замечаний нет, можно отправлять');
+    expect(text(t), 'Смету посмотрел. Замечаний нет, можно отправлять.', reason: 'закончили — точка сама');
     expect(calls.last.method, 'stop');
     expect(strip, findsNothing);
   });
 
-  testWidgets('«Деловой стиль» включён; выключили посреди записи — дальше как сказано', (t) async {
+  testWidgets('«Деловой стиль» включён; выключили посреди записи — всё как сказано', (t) async {
     await pump(t);
     await mic(t);
     await native(t, 'phrase', {'text': 'ты отправил договор вопросительный знак'});
@@ -143,8 +143,27 @@ void main() {
     await t.pumpAndSettle();
     expect(strip, findsOneWidget, reason: 'запись не прерывается');
     await native(t, 'phrase', {'text': 'ты молодец'});
-    expect(text(t), 'Вы отправили договор? Ты молодец');
+    expect(text(t), 'Ты отправил договор? Ты молодец');
     expect(prefs.getBool('dictation_business'), isFalse);
+  });
+
+  testWidgets('В быстром ответе шагов письма нет', (t) async {
+    await pump(t);
+    await mic(t);
+    expect(find.byKey(const ValueKey('dictation_step_to')), findsNothing);
+    expect(find.byKey(const ValueKey('dictation_translate')), findsNothing);
+  });
+
+  testWidgets('«Скачать язык» — один раз: дальше в вопросе его нет', (t) async {
+    support = {'available': true, 'onDevice': false, 'downloadable': true};
+    await pump(t);
+    await mic(t);
+    await t.tap(find.text(_ru.tr('dictationDownload')));
+    await t.pumpAndSettle();
+    expect(calls.any((c) => c.method == 'download'), isTrue);
+    await mic(t);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text(_ru.tr('dictationDownload')), findsNothing);
   });
 
   testWidgets('Телефон сам не умеет — сначала согласие, и только один раз', (t) async {
@@ -174,7 +193,7 @@ void main() {
     await mic(t);
     await native(t, 'partial', {'text': 'добрый день'});
     await native(t, 'failed', {'reason': 'network', 'code': 2});
-    expect(text(t), 'Добрый день');
+    expect(text(t), 'Добрый день!');
     expect(strip, findsNothing);
     expect(appNotice.value?.text, _ru.tr('dictationStopped'));
     hideInlineError();
@@ -194,7 +213,7 @@ void main() {
     await mic(t);
     await native(t, 'phrase', {'text': 'добрый день точка'});
     await native(t, 'partial', {'text': 'отчёт готов'});
-    expect(reply.take(), 'Добрый день. Отчёт готов');
+    expect(reply.take(), 'Добрый день.\n\nОтчёт готов.');
     await t.pumpAndSettle();
     expect(text(t), isEmpty);
     expect(calls.last.method, 'stop');

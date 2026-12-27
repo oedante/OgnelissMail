@@ -4665,7 +4665,7 @@
     <string name="a11yForwarded">Továbbítva</string>
     <string name="a11yFromSystem">Bekapcsolva az eszköz beállításaiban</string>
     <string name="dictationSpeak">Beszéljen…</string>
-    <string name="dictationSigns">Mondja ki az írásjeleket: {words}</string>
+    <string name="dictationSigns">Mondhatja: {words}</string>
     <string name="dictationLanguage">Diktálás nyelve</string>
     <string name="dictationCloudTitle">Elküldi a beszédet a {service} részére?</string>
     <string name="dictationCloudBody">A telefon ezt a nyelvet magától nem ismeri fel. Diktálás közben a hang a {service} szervereire kerül, és szövegként tér vissza. Az Ogneliss Mail nem tárolja. Kikapcsolás: Beállítások → Levelek.</string>
@@ -4686,4 +4686,7 @@
     <string name="dictationBusiness">Hivatalos stílus</string>
     <string name="schedBadge">Ütemezett küldés</string>
     <string name="schedKeep">Ütemezés: {when}</string>
+    <string name="dictationText">Szöveg</string>
+    <string name="dictationSayTo">Mondja ki a címzett nevét</string>
+    <string name="dictationSaySubject">Mondja ki a tárgyat</string>
 </resources>

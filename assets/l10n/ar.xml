@@ -4774,7 +4774,7 @@
     <string name="a11yForwarded">تمت إعادة التوجيه</string>
     <string name="a11yFromSystem">مفعّل في إعدادات الجهاز</string>
     <string name="dictationSpeak">تحدّث…</string>
-    <string name="dictationSigns">انطق علامات الترقيم: {words}</string>
+    <string name="dictationSigns">يمكنك قول: {words}</string>
     <string name="dictationLanguage">لغة الإملاء</string>
     <string name="dictationCloudTitle">هل تريد إرسال صوتك إلى {service}؟</string>
     <string name="dictationCloudBody">لا يستطيع هذا الهاتف التعرّف على هذه اللغة بنفسه. أثناء الإملاء يُرسل الصوت إلى خوادم {service} ويعود نصًا. لا يحتفظ Ogneliss Mail بالصوت. يمكن إيقاف ذلك من الإعدادات ← البريد.</string>
@@ -4795,4 +4795,7 @@
     <string name="dictationBusiness">أسلوب رسمي</string>
     <string name="schedBadge">إرسال مجدول</string>
     <string name="schedKeep">جدولة: {when}</string>
+    <string name="dictationText">النص</string>
+    <string name="dictationSayTo">اذكر اسم المستلم</string>
+    <string name="dictationSaySubject">اذكر موضوع الرسالة</string>
 </resources>

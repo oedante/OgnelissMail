@@ -289,7 +289,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
           ),
         ),
         Padding(
-          padding: const EdgeInsetsDirectional.only(start: _rail, bottom: Space.s, end: Space.l),
+          padding: const EdgeInsetsDirectional.only(start: _rail, bottom: Space.m, end: Space.l),
           child: card,
         ),
       ],

@@ -4725,7 +4725,7 @@
     <string name="a11yForwarded">Przekazano</string>
     <string name="a11yFromSystem">Włączone w ustawieniach urządzenia</string>
     <string name="dictationSpeak">Mów…</string>
-    <string name="dictationSigns">Znaki mów słowami: {words}</string>
+    <string name="dictationSigns">Można powiedzieć: {words}</string>
     <string name="dictationLanguage">Język dyktowania</string>
     <string name="dictationCloudTitle">Wysyłać mowę do {service}?</string>
     <string name="dictationCloudBody">Telefon sam nie rozpoznaje tego języka. Podczas dyktowania dźwięk trafia na serwery {service} i wraca jako tekst. Ogneliss Mail go nie zapisuje. Można to wyłączyć: Ustawienia → Poczta.</string>
@@ -4746,4 +4746,7 @@
     <string name="dictationBusiness">Styl oficjalny</string>
     <string name="schedBadge">Zaplanowana wysyłka</string>
     <string name="schedKeep">Zaplanuj: {when}</string>
+    <string name="dictationText">Treść</string>
+    <string name="dictationSayTo">Podaj nazwisko odbiorcy</string>
+    <string name="dictationSaySubject">Podaj temat wiadomości</string>
 </resources>

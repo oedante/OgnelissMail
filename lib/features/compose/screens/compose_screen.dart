@@ -118,6 +118,7 @@ import '../../../widgets/common/account_avatar.dart';
 import '../../mail/screens/attachment_hub_screen.dart' show PickedHubFile;
 import '../minimized_compose.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../services/speech/spoken_people.dart';
 import '../../../widgets/common/dictation_strip.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../mail/widgets/scheduled_sends.dart' show pickSendTime, plannedLabel;
@@ -267,14 +268,27 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       final gap = text.indexOf('\n\n');
       return gap < 0 ? text.length : gap + 1;
     },
+    greeting: () => _autoGreeting ?? '',
+    signature: () => _signatureFor(_fromAccount)?.plain ?? '',
   );
   late final DictationField _dictation = DictationField(
-    before: () => _useHtmlEditor ? _editor.dictateBefore() : _plainDictation.before(),
-    insert: (text) => _useHtmlEditor ? _editor.dictate(text) : _plainDictation.insert(text),
+    place: () => _useHtmlEditor ? _editor.dictatePlace() : _plainDictation.place(),
+    insert: (text, cut) => _useHtmlEditor ? _editor.dictate(text, cut) : _plainDictation.insert(text, cut),
     prepare: () async {
       FocusManager.instance.primaryFocus?.unfocus();
       if (_useHtmlEditor) await _editor.hideKeyboard();
     },
+    // Получатели, тема и перевод голосом (28.12.2026).
+    letter: DictationLetter(
+      hasPeople: () => _toRecipients.isNotEmpty,
+      hasSubject: () => _subjectController.text.trim().isNotEmpty,
+      people: _dictatePeople,
+      subject: (text, {required auto}) {
+        if (!mounted || auto && _subjectController.text.trim().isNotEmpty) return;
+        _subjectController.text = text;
+      },
+      translate: translationPlatformSupported ? _translateOwn : null,
+    ),
   );
   String _lastHtml = '';
   /// Редактор не загрузился — работаем в простом текстовом поле.
@@ -4110,9 +4124,12 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// «Перевести» (1.9.x, просьба владельца 31.10.2026): свой текст и подпись
   /// (с 01.12.2026), цитата не переводится; «Вернуть» или «Отменить»
   /// редактора — прежний текст (compose_translate.dart).
-  Future<void> _translateOwn() => translateComposeBody(
+  /// [to], [both] — сказано голосом: язык и «оставь оба» не спрашиваются.
+  Future<void> _translateOwn({String? to, bool both = false}) => translateComposeBody(
         context,
         ref,
+        to: to,
+        both: both,
         html: _useHtmlEditor,
         readBody: () async {
           if (!_useHtmlEditor) return _plainController.text;
@@ -4286,6 +4303,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   // ════════════════════════ АВТОДОПОЛНЕНИЕ ════════════════════════
 
   void _onRecipientSearch(String query, TextEditingController field, List<EmailAddress> target) {
+    _spoken = null;
     _suggestFor = field;
     _suggestTarget = target;
     debounce(const Duration(milliseconds: AppConstants.searchDebounceMs), () {
@@ -4332,6 +4350,64 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// Поиск по [_lastQuery] завершён (локальный и адресная книга).
   bool _searchDone = false;
 
+  /// Свои люди: контакты всех ящиков и те, с кем шла переписка. [wide] —
+  /// для сказанного имени: «е» и «ё» не различаются, строк больше.
+  Future<List<ContactModel>> _localPeople(String query, {bool wide = false}) async {
+    final out = <ContactModel>[];
+    try {
+      final db = ref.read(databaseProvider);
+      // SQLite lower() и LIKE без учёта регистра работают только для
+      // латиницы: «ив» не находил «Иванов». Ищем по трём написаниям запроса
+      // (как набрано, строчными, с заглавной), а адрес — строчными.
+      final q = wide ? query.trim().replaceAll(RegExp('[её]'), '_') : query.trim();
+      final lower = q.toLowerCase();
+      final cap = lower.isEmpty ? lower : lower[0].toUpperCase() + lower.substring(1);
+      final variants = {q, lower, cap, q.toUpperCase()}.toList();
+      final nameCond = List.filled(variants.length, 'display_name LIKE ?').join(' OR ');
+      final prefixCond = List.filled(variants.length, 'display_name LIKE ? OR display_name LIKE ?').join(' OR ');
+      final contacts = await db.customSelect(
+        'SELECT id, email, display_name, job_title, department, company, avatar_url FROM contacts '
+        'WHERE lower(email) LIKE ? OR $nameCond '
+        // Сначала — совпадение с началом адреса, имени или фамилии.
+        'ORDER BY (lower(email) LIKE ? OR $prefixCond) DESC, '
+        'is_favorite DESC, interaction_count DESC, last_interaction DESC, display_name LIMIT ${wide ? 60 : 12}',
+        variables: [
+          Variable.withString('%$lower%'),
+          for (final v in variants) Variable.withString('%$v%'),
+          Variable.withString('$lower%'),
+          for (final v in variants) ...[Variable.withString('$v%'), Variable.withString('% $v%')],
+        ],
+      ).get();
+      out.addAll(contacts.map((r) => ContactModel(
+            id: r.data['id'] as String,
+            email: r.data['email'] as String,
+            displayName: (r.data['display_name'] as String?) ?? '',
+            jobTitle: r.data['job_title'] as String?,
+            department: r.data['department'] as String?,
+            company: r.data['company'] as String?,
+            avatarUrl: r.data['avatar_url'] as String?,
+          )));
+      final senderNameCond = List.filled(variants.length, 'from_name LIKE ?').join(' OR ');
+      final senders = await db.customSelect(
+        'SELECT lower(from_email) AS e, MAX(from_name) AS n, COUNT(*) AS c FROM emails '
+        'WHERE lower(from_email) LIKE ? OR $senderNameCond '
+        'GROUP BY lower(from_email) ORDER BY c DESC LIMIT ${wide ? 30 : 6}',
+        variables: [Variable.withString('%$lower%'), for (final v in variants) Variable.withString('%$v%')],
+      ).get();
+      out.addAll(senders.map((r) {
+        // Текст вместо имени (спам с подделанным отправителем) — без имени.
+        final n = (r.data['n'] as String?) ?? '';
+        return ContactModel(
+          id: 'sender:${r.data['e']}',
+          email: r.data['e'] as String,
+          displayName: PersonNames.plausible(n) ? n : '',
+          source: ContactSource.device,
+        );
+      }));
+    } catch (_) {}
+    return out;
+  }
+
   Future<void> _searchContacts(String query) async {
     final seq = ++_searchSeq;
     _lastQuery = query;
@@ -4357,57 +4433,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       }
     }
 
-    try {
-      final db = ref.read(databaseProvider);
-      // SQLite lower() и LIKE без учёта регистра работают только для
-      // латиницы: «ив» не находил «Иванов». Ищем по трём написаниям запроса
-      // (как набрано, строчными, с заглавной), а адрес — строчными.
-      final q = query.trim();
-      final lower = q.toLowerCase();
-      final cap = lower.isEmpty ? lower : lower[0].toUpperCase() + lower.substring(1);
-      final variants = {q, lower, cap, q.toUpperCase()}.toList();
-      final nameCond = List.filled(variants.length, 'display_name LIKE ?').join(' OR ');
-      final prefixCond = List.filled(variants.length, 'display_name LIKE ? OR display_name LIKE ?').join(' OR ');
-      final contacts = await db.customSelect(
-        'SELECT id, email, display_name, job_title, department, company, avatar_url FROM contacts '
-        'WHERE lower(email) LIKE ? OR $nameCond '
-        // Сначала — совпадение с началом адреса, имени или фамилии.
-        'ORDER BY (lower(email) LIKE ? OR $prefixCond) DESC, '
-        'is_favorite DESC, interaction_count DESC, last_interaction DESC, display_name LIMIT 12',
-        variables: [
-          Variable.withString('%$lower%'),
-          for (final v in variants) Variable.withString('%$v%'),
-          Variable.withString('$lower%'),
-          for (final v in variants) ...[Variable.withString('$v%'), Variable.withString('% $v%')],
-        ],
-      ).get();
-      addAll(contacts.map((r) => ContactModel(
-            id: r.data['id'] as String,
-            email: r.data['email'] as String,
-            displayName: (r.data['display_name'] as String?) ?? '',
-            jobTitle: r.data['job_title'] as String?,
-            department: r.data['department'] as String?,
-            company: r.data['company'] as String?,
-            avatarUrl: r.data['avatar_url'] as String?,
-          )));
-      final senderNameCond = List.filled(variants.length, 'from_name LIKE ?').join(' OR ');
-      final senders = await db.customSelect(
-        'SELECT lower(from_email) AS e, MAX(from_name) AS n, COUNT(*) AS c FROM emails '
-        'WHERE lower(from_email) LIKE ? OR $senderNameCond '
-        'GROUP BY lower(from_email) ORDER BY c DESC LIMIT 6',
-        variables: [Variable.withString('%$lower%'), for (final v in variants) Variable.withString('%$v%')],
-      ).get();
-      addAll(senders.map((r) {
-        // Текст вместо имени (спам с подделанным отправителем) — без имени.
-        final n = (r.data['n'] as String?) ?? '';
-        return ContactModel(
-          id: 'sender:${r.data['e']}',
-          email: r.data['e'] as String,
-          displayName: PersonNames.plausible(n) ? n : '',
-          source: ContactSource.device,
-        );
-      }));
-    } catch (_) {}
+    addAll(await _localPeople(query));
     if (!mounted || seq != _searchSeq) return;
     final acc = _fromAccount;
     final withGal = acc != null && acc.isMsExchange;
@@ -4726,6 +4752,93 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         );
       }),
     );
+  }
+
+  // ─── Получатели голосом (28.12.2026) ───
+
+  /// Названные, но ещё не добавленные: ждут, пока человек выберет одного из
+  /// похожих.
+  ({List<List<String>> rest, bool copy})? _spoken;
+
+  Future<bool> _dictatePeople(String names, {required bool copy}) {
+    if (SpokenPeople.address(names) case final a?) {
+      _addSpoken(ContactModel(id: 'spoken:$a', email: a, displayName: ''), copy: copy);
+      return Future.value(true);
+    }
+    final q = names.trim().toLowerCase();
+    final group = _matchGroups(names).where((g) => g.name.trim().toLowerCase() == q).firstOrNull;
+    if (group != null) {
+      _suggestFor = copy ? _ccController : _toController;
+      _suggestTarget = copy ? _ccRecipients : _toRecipients;
+      _addLocalGroup(group);
+      return Future.value(true);
+    }
+    return _addSpokenPeople(SpokenPeople.split(names), copy: copy);
+  }
+
+  void _addSpoken(ContactModel c, {required bool copy}) {
+    _spoken = null;
+    _suggestFor = copy ? _ccController : _toController;
+    _suggestTarget = copy ? _ccRecipients : _toRecipients;
+    _addRecipient(c);
+    _markDraftChanged();
+  }
+
+  /// Подошёл один — добавить. Похожих несколько — список под полем, как при
+  /// наборе; никого — имя остаётся в поле, его поправят. false — выбор за
+  /// человеком.
+  Future<bool> _addSpokenPeople(List<List<String>> people, {required bool copy}) async {
+    final field = copy ? _ccController : _toController;
+    for (final (i, person) in people.indexed) {
+      final found = await _spokenMatches(person);
+      if (!mounted) return false;
+      if (found.length == 1) {
+        _addSpoken(found.single, copy: copy);
+        continue;
+      }
+      setState(() {
+        if (copy) _showCc = true;
+        _editingField = field;
+        _suggestFor = field;
+        _suggestTarget = copy ? _ccRecipients : _toRecipients;
+        _searchSeq++;
+        field.text = person.join(' ');
+        _lastQuery = _shownQuery = field.text;
+        _groupSuggestions = const [];
+        _contactSuggestions = found;
+        _searchDone = true;
+        _spoken = (rest: people.sublist(i + 1), copy: copy);
+      });
+      return false;
+    }
+    return true;
+  }
+
+  Future<List<ContactModel>> _spokenMatches(List<String> person) async {
+    final queries = SpokenPeople.queries(person);
+    final byEmail = <String, ContactModel>{};
+    void addAll(Iterable<ContactModel> list) {
+      for (final c in list) {
+        if (c.email.trim().isNotEmpty && SpokenPeople.fits(c.displayName, person)) {
+          byEmail.putIfAbsent(c.email.trim().toLowerCase(), () => c);
+        }
+      }
+    }
+
+    for (final q in queries) {
+      addAll(await _localPeople(q, wide: true));
+    }
+    if (!mounted) return const [];
+    final acc = _fromAccount;
+    // Имя и фамилия нашлись у одного из своих — адресная книга не нужна.
+    if (acc != null && acc.isMsExchange && !(byEmail.length == 1 && person.length > 1)) {
+      final engine = ref.read(mailEngineServiceProvider);
+      final found = await Future.wait([
+        for (final q in queries) safeAsync(() => engine.resolveNames(acc, q).timeout(const Duration(seconds: 6))),
+      ]);
+      found.whereType<List<ContactModel>>().forEach(addAll);
+    }
+    return byEmail.values.toList();
   }
 
   /// Своя группа из подсказок — все участники в поле, где набирали.
@@ -5096,6 +5209,15 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     });
     _updateGreeting();
     HapticFeedback.selectionClick();
+    // Выбран один из похожих на сказанное имя — остальные названные.
+    final spoken = _spoken;
+    _spoken = null;
+    if (spoken != null) {
+      setState(() => _editingField = null);
+      unawaited(_addSpokenPeople(spoken.rest, copy: spoken.copy).then((done) {
+        if (done && !spoken.copy) _dictation.peopleReady();
+      }));
+    }
   }
 
   /// Приветствие следует за адресатами «Кому» («Добрый день, Максим

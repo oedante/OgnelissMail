@@ -4725,7 +4725,7 @@
     <string name="a11yForwarded">Переслано</string>
     <string name="a11yFromSystem">Включено в настройках устройства</string>
     <string name="dictationSpeak">Говорите…</string>
-    <string name="dictationSigns">Знаки — словами: {words}</string>
+    <string name="dictationSigns">Можно сказать: {words}</string>
     <string name="dictationLanguage">Язык диктовки</string>
     <string name="dictationCloudTitle">Отправлять речь в {service}?</string>
     <string name="dictationCloudBody">Этот язык телефон сам не распознаёт. Пока вы диктуете, звук уходит на серверы {service} и возвращается текстом. Ogneliss Mail звук не сохраняет. Выключить можно в «Настройки → Почта».</string>
@@ -4746,4 +4746,7 @@
     <string name="dictationBusiness">Деловой стиль</string>
     <string name="schedBadge">Запланированная отправка</string>
     <string name="schedKeep">Запланировать: {when}</string>
+    <string name="dictationText">Текст</string>
+    <string name="dictationSayTo">Назовите получателя: фамилию и имя</string>
+    <string name="dictationSaySubject">Назовите тему письма</string>
 </resources>

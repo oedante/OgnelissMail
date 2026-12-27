@@ -118,7 +118,9 @@ object SpeechInput {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale)
         putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, app.packageName)
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-        putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        // Больше одного ответа: вариант со знаками и вариант без них служба
+        // отдаёт вместе (EXTRA_ENABLE_FORMATTING).
+        putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
         if (Build.VERSION.SDK_INT >= 33) {
             // Знаки препинания — от самой службы, где она умеет.
             putExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING, RecognizerIntent.FORMATTING_OPTIMIZE_QUALITY)
@@ -175,8 +177,18 @@ object SpeechInput {
             if (active) channel.invokeMethod(method, mapOf("id" to id, *extra))
         }
 
-        private fun text(b: Bundle?): String =
-            b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty().trim()
+        /**
+         * Лучший ответ; тот же текст, но со знаками препинания, — вместо него
+         * (28.12.2026). Другие слова из запасных ответов не берутся.
+         */
+        private fun text(b: Bundle?): String {
+            val all = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
+            val best = all.firstOrNull().orEmpty()
+            val words = plain(best)
+            return all.filter { plain(it) == words }.maxByOrNull { t -> t.count { it in ".,!?;:" } }.orEmpty().trim()
+        }
+
+        private fun plain(s: String) = s.filter { it.isLetterOrDigit() }.lowercase()
 
         private fun phrase(text: String) {
             last = ""

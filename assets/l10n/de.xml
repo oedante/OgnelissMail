@@ -4671,7 +4671,7 @@
     <string name="a11yForwarded">Weitergeleitet</string>
     <string name="a11yFromSystem">In den Geräteeinstellungen aktiviert</string>
     <string name="dictationSpeak">Sprechen Sie…</string>
-    <string name="dictationSigns">Satzzeichen sagen: {words}</string>
+    <string name="dictationSigns">Möglich ist: {words}</string>
     <string name="dictationLanguage">Diktiersprache</string>
     <string name="dictationCloudTitle">Sprache an {service} senden?</string>
     <string name="dictationCloudBody">Dieses Telefon erkennt die Sprache nicht selbst. Während Sie diktieren, geht der Ton an die Server von {service} und kommt als Text zurück. Ogneliss Mail speichert ihn nicht. Ausschalten: Einstellungen → E-Mail.</string>
@@ -4692,4 +4692,7 @@
     <string name="dictationBusiness">Geschäftsstil</string>
     <string name="schedBadge">Geplantes Senden</string>
     <string name="schedKeep">Planen: {when}</string>
+    <string name="dictationText">Text</string>
+    <string name="dictationSayTo">Nennen Sie den Empfänger</string>
+    <string name="dictationSaySubject">Nennen Sie den Betreff</string>
 </resources>

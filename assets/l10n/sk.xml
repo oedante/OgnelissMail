@@ -4704,7 +4704,7 @@
     <string name="a11yForwarded">Preposlané</string>
     <string name="a11yFromSystem">Zapnuté v nastaveniach zariadenia</string>
     <string name="dictationSpeak">Hovorte…</string>
-    <string name="dictationSigns">Interpunkciu hovorte slovami: {words}</string>
+    <string name="dictationSigns">Môžete povedať: {words}</string>
     <string name="dictationLanguage">Jazyk diktovania</string>
     <string name="dictationCloudTitle">Odosielať reč spoločnosti {service}?</string>
     <string name="dictationCloudBody">Telefón tento jazyk sám nerozpozná. Počas diktovania ide zvuk na servery {service} a vracia sa ako text. Ogneliss Mail ho neukladá. Vypnúť sa dá v Nastavenia → Pošta.</string>
@@ -4725,4 +4725,7 @@
     <string name="dictationBusiness">Úradný štýl</string>
     <string name="schedBadge">Naplánované odoslanie</string>
     <string name="schedKeep">Naplánovať: {when}</string>
+    <string name="dictationText">Text</string>
+    <string name="dictationSayTo">Povedzte meno príjemcu</string>
+    <string name="dictationSaySubject">Povedzte predmet správy</string>
 </resources>

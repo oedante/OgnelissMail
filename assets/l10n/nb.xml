@@ -4671,7 +4671,7 @@
     <string name="a11yForwarded">Videresendt</string>
     <string name="a11yFromSystem">Slått på i enhetsinnstillingene</string>
     <string name="dictationSpeak">Snakk…</string>
-    <string name="dictationSigns">Si tegnene: {words}</string>
+    <string name="dictationSigns">Du kan si: {words}</string>
     <string name="dictationLanguage">Dikteringsspråk</string>
     <string name="dictationCloudTitle">Sende talen din til {service}?</string>
     <string name="dictationCloudBody">Telefonen gjenkjenner ikke språket selv. Mens du dikterer, går lyden til serverne til {service} og kommer tilbake som tekst. Ogneliss Mail lagrer den ikke. Slå av i Innstillinger → E-post.</string>
@@ -4692,4 +4692,7 @@
     <string name="dictationBusiness">Forretningsstil</string>
     <string name="schedBadge">Planlagt sending</string>
     <string name="schedKeep">Planlegg: {when}</string>
+    <string name="dictationText">Tekst</string>
+    <string name="dictationSayTo">Si navnet på mottakeren</string>
+    <string name="dictationSaySubject">Si emnet</string>
 </resources>

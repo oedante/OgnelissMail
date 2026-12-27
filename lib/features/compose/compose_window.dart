@@ -12,7 +12,11 @@
 //  · окно открывает ту же базу — файл и ключ даёт главное окно (просьба
 //    composeInit) — и показывает тот же редактор (ComposeScreen) со всеми
 //    его возможностями. Настройки — копией в памяти: два окна, пишущие в
-//    один файл настроек, затирали бы изменения друг друга;
+//    один файл настроек, затирали бы изменения друг друга. То, что человек
+//    меняет в самом письме (согласие и язык диктовки, язык перевода, новая
+//    группа рассылки), окно передаёт главному ([WindowPrefsStore],
+//    composePref) — раньше это терялось вместе с окном, и вопрос «Отправлять
+//    речь в Google?» задавался в каждом письме (28.12.2026);
 //  · отправляет главное окно ([WindowSendService] → composeSend /
 //    composeSendUndo): очередь «Исходящих», «Отправка через N с · Отменить»,
 //    повторы без связи — там же, где у писем из главного окна;
@@ -43,6 +47,7 @@ import 'package:drift/drift.dart' show TableUpdate, TableUpdateQuery;
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import '../../core/logging/app_logger.dart';
 import '../../data/database/app_database.dart';
@@ -54,9 +59,13 @@ import '../../services/mail/draft_sync_service.dart';
 import '../../services/mail/email_actions_service.dart';
 import '../../services/mail/offline_send_service.dart';
 import '../../services/security/pin_lock_service.dart';
+import '../../services/speech/dictation.dart';
+import '../../services/translation/translation_prefs.dart';
 import '../mail/message_window.dart';
 import '../mail/providers/mail_providers.dart' show accountsProvider;
+import '../settings/providers/settings_provider.dart';
 import 'minimized_compose.dart';
+import 'providers/distribution_groups_provider.dart';
 
 /// Что открыть в окне редактора: параметры адреса /compose.
 class ComposeWindowArgs {
@@ -392,6 +401,28 @@ abstract final class ComposeWindow {
   }
 }
 
+/// Настройки окна письма: копия в памяти, а выбор человека ([forwarded]) —
+/// ещё и главному окну, которое его сохранит.
+class WindowPrefsStore extends InMemorySharedPreferencesStore {
+  WindowPrefsStore(Map<String, Object> prefs)
+      : super.withData({for (final e in prefs.entries) '$_prefix${e.key}': e.value});
+
+  static const _prefix = 'flutter.';
+
+  static const forwarded = {
+    DictationLangNotifier.key, DictationCloudNotifier.key, DictationBusinessNotifier.key, kDictationDownloadAsked, //
+    TranslationMemory.recentKey, TranslationMemory.modeKey, kTranslateWifiOnlyKey, kDistributionGroupsKey,
+  };
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async {
+    final ok = await super.setValue(valueType, key, value);
+    final name = key.startsWith(_prefix) ? key.substring(_prefix.length) : key;
+    if (forwarded.contains(name)) await MessageWindow.ask('composePref', {'key': name, 'value': value});
+    return ok;
+  }
+}
+
 /// Главное окно: просьбы окон редактора (через канал окон писем,
 /// message_window_host.dart).
 abstract final class ComposeWindowHost {
@@ -399,6 +430,33 @@ abstract final class ComposeWindowHost {
 
   /// Android: окно → черновик, которое оно положило в свёрнутые.
   static final windowLetters = <String, String>{};
+
+  /// Выбор, сделанный в окне письма: сохранить и показать здесь.
+  static Future<bool> pref(ProviderContainer c, String key, Object? value) async {
+    switch ((key, value)) {
+      case (DictationLangNotifier.key, final String v):
+        await c.read(dictationLangProvider.notifier).set(v);
+      case (DictationCloudNotifier.key, final bool v):
+        await c.read(dictationCloudProvider.notifier).set(v);
+      case (DictationBusinessNotifier.key, final bool v):
+        await c.read(dictationBusinessProvider.notifier).set(v);
+      case (kDictationDownloadAsked || TranslationMemory.modeKey, final String v):
+        await c.read(sharedPrefsProvider).setString(key, v);
+      case (TranslationMemory.recentKey, final List v):
+        await c.read(sharedPrefsProvider).setStringList(key, [for (final x in v) '$x']);
+      case (kTranslateWifiOnlyKey, final bool v):
+        await c.read(settingsProvider.notifier).setTranslateWifiOnly(v);
+      case (kDistributionGroupsKey, final String v):
+        // По одной: группы, заведённые здесь, пока окно было открыто, остаются.
+        final groups = c.read(distributionGroupsProvider.notifier);
+        for (final g in DistributionGroupsNotifier.decode(v)) {
+          await groups.saveGroup(g.name, g.members);
+        }
+      default:
+        return false;
+    }
+    return true;
+  }
 
   static Future<Object?> handle(ProviderContainer c, String method, Map<String, Object?> a) async {
     switch (method) {
@@ -411,6 +469,8 @@ abstract final class ComposeWindowHost {
           'dbPath': path,
           'dbKey': AppDatabase.openedKey,
         };
+      case 'composePref':
+        return pref(c, '${a['key'] ?? ''}', a['value']);
       case 'composeReady':
         ComposeWindow.ready('${a['windowId'] ?? ''}');
         if (a['error'] != null) AppLogger.warning('Окно письма не запустилось: ${a['error']}');

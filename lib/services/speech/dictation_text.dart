@@ -1,5 +1,7 @@
 // lib/services/speech/dictation_text.dart
 // Продиктованная фраза → текст письма (27.12.2026, просьба владельца).
+// Русский с 28.12.2026 собирает dictation_doc.dart — весь текст сразу, со
+// знаками препинания; здесь — слова-знаки, лишние слова и остальные языки.
 //
 // Без нейросети, только правила: знаки препинания и абзацы словами («точка»,
 // «новый абзац»), заглавная в начале предложения, «э-э», «ну» и повторы слов —
@@ -9,12 +11,33 @@
 // «Точка зрения», «это значит», «сделайте короче», «20 мм» остаются как есть.
 
 import 'business_tone.dart';
+import 'dictation_doc.dart';
 
 abstract final class DictationText {
   /// [phrase] — что распознано, [before] — текст перед курсором в том же
   /// абзаце ('' — начало абзаца). Возвращает, что вставить: с пробелом
   /// впереди, если он нужен; `\n` — новая строка.
   static String format(String phrase, {required String lang, String before = '', bool business = false}) {
+    if (lang == 'ru') return (DictationDoc(lang: lang, before: before, business: business)..add(phrase)).text;
+    var s = clean(phrase, lang);
+    if (business) s = spacing(BusinessTone.apply(s, lang, before: before));
+
+    final prev = before.trimRight();
+    if (prev.isEmpty) s = s.replaceFirst(RegExp(r'^[ .,;:!?…]+'), '');
+    // Знак уже поставил распознаватель, а человек сказал его ещё раз.
+    if (prev.isNotEmpty && '.!?…'.contains(prev[prev.length - 1])) s = s.replaceFirst(RegExp(r'^[.,;:]+ ?'), '');
+    if (s.isEmpty) return '';
+
+    final small = (_rules[lang] ?? _common).small;
+    s = _capitals(s, start: prev.isEmpty || '.!?…'.contains(prev[prev.length - 1]), small: small);
+    final glued = before.isEmpty ||
+        RegExp(r'[\s(«“„]$').hasMatch(before) ||
+        RegExp(r'^[.,;:!?…)»\n]').hasMatch(s);
+    return glued ? s : ' $s';
+  }
+
+  /// Слова-знаки — знаками, без «э-э», «ну» и повторов.
+  static String clean(String phrase, String lang) {
     final r = _rules[lang] ?? _common;
     var s = ' ${phrase.replaceAll(RegExp(r'\s+'), ' ').trim()} '.replaceAll('...', '…');
     if (s.trim().isEmpty) return '';
@@ -35,32 +58,26 @@ abstract final class DictationText {
     if (r.twice.isNotEmpty) {
       s = s.replaceAllMapped(_repeat, (m) => r.twice.contains(m.group(1)!.toLowerCase()) ? m.group(0)! : m.group(1)!);
     }
-    if (business) s = BusinessTone.apply(s, lang, before: before);
-    s = _spacing(s);
-
-    final prev = before.trimRight();
-    if (prev.isEmpty) s = s.replaceFirst(RegExp(r'^[ .,;:!?…]+'), '');
-    // Знак уже поставил распознаватель, а человек сказал его ещё раз.
-    if (prev.isNotEmpty && '.!?…'.contains(prev[prev.length - 1])) s = s.replaceFirst(RegExp(r'^[.,;:]+ ?'), '');
-    if (s.isEmpty) return '';
-
-    s = _capitals(s, start: prev.isEmpty || '.!?…'.contains(prev[prev.length - 1]), small: r.small);
-    final glued = before.isEmpty ||
-        RegExp(r'[\s(«“„]$').hasMatch(before) ||
-        RegExp(r'^[.,;:!?…)»\n]').hasMatch(s);
-    return glued ? s : ' $s';
+    return spacing(s);
   }
+
+  /// Фраза продолжает набранное предложение: служебное слово — со строчной.
+  static String continued(String s, String lang) => _capitals(s, start: false, small: (_rules[lang] ?? _common).small);
 
   /// Слова-знаки для подсказки в полоске записи; пусто — для этого языка
   /// правил нет, знаки ставит сам распознаватель.
-  static List<String> examples(String lang) => switch (lang) {
-        'ru' => const ['точка', 'запятая', 'новый абзац'],
+  /// [letter] — новое письмо: есть тема и перевод.
+  static List<String> examples(String lang, {bool letter = false}) => switch (lang) {
+        'ru' => [
+            'точка', 'новый абзац', 'удали последнее предложение', //
+            if (letter) 'переведи на английский',
+          ],
         'en' => const ['full stop', 'comma', 'new paragraph'],
         'de' => const ['Punkt', 'Komma', 'neuer Absatz'],
         _ => const [],
       };
 
-  static String _spacing(String s) => s
+  static String spacing(String s) => s
       .replaceAll(RegExp(r'[ \t]+'), ' ')
       .replaceAllMapped(RegExp(r' +([.,;:!?…)»])'), (m) => m.group(1)!)
       .replaceAllMapped(RegExp(r'([(«„]) +'), (m) => m.group(1)!)

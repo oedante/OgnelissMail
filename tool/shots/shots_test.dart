@@ -778,8 +778,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         Future<void> say(String method, String text) => messenger.handlePlatformMessage(channel.name,
             channel.codec.encodeMethodCall(MethodCall(method, {'id': id, 'text': text})), (_) {});
-        await say('phrase', 'смету посмотрел точка замечаний нет точка');
-        if (t == 'dark') await say('partial', 'можно отправлять клиенту');
+        // Тёмная тема — шаг «Кому», светлая — текст.
+        if (t == 'dark') return say('partial', 'Беловой Вере');
+        await tester.tap(find.byKey(const ValueKey('dictation_step_text')));
+        await say('phrase', 'Смету посмотрел замечаний нет');
+        await say('phrase', 'Когда можно отправлять клиенту');
+        await tester.pump(const Duration(milliseconds: 300));
       });
       Dictation.debugSupported = null;
       messenger.setMockMethodCallHandler(channel, null);

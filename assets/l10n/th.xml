@@ -4644,7 +4644,7 @@
     <string name="a11yForwarded">ส่งต่อแล้ว</string>
     <string name="a11yFromSystem">เปิดอยู่ในการตั้งค่าอุปกรณ์</string>
     <string name="dictationSpeak">พูดได้เลย…</string>
-    <string name="dictationSigns">พูดเครื่องหมาย: {words}</string>
+    <string name="dictationSigns">พูดได้ว่า: {words}</string>
     <string name="dictationLanguage">ภาษาสำหรับป้อนตามคำบอก</string>
     <string name="dictationCloudTitle">ส่งเสียงพูดของคุณไปยัง {service} ไหม</string>
     <string name="dictationCloudBody">โทรศัพท์นี้จดจำภาษานี้เองไม่ได้ ขณะที่คุณพูด เสียงจะถูกส่งไปยังเซิร์ฟเวอร์ของ {service} และกลับมาเป็นข้อความ Ogneliss Mail ไม่เก็บเสียงไว้ ปิดได้ที่ การตั้งค่า → อีเมล</string>
@@ -4665,4 +4665,7 @@
     <string name="dictationBusiness">ภาษาทางการ</string>
     <string name="schedBadge">การส่งตามกำหนดเวลา</string>
     <string name="schedKeep">กำหนดเวลา: {when}</string>
+    <string name="dictationText">ข้อความ</string>
+    <string name="dictationSayTo">พูดชื่อผู้รับ</string>
+    <string name="dictationSaySubject">พูดหัวเรื่อง</string>
 </resources>

@@ -4644,7 +4644,7 @@
     <string name="a11yForwarded">已转发</string>
     <string name="a11yFromSystem">已在设备设置中开启</string>
     <string name="dictationSpeak">请讲话…</string>
-    <string name="dictationSigns">说出标点：{words}</string>
+    <string name="dictationSigns">可以说：{words}</string>
     <string name="dictationLanguage">听写语言</string>
     <string name="dictationCloudTitle">将语音发送给 {service}？</string>
     <string name="dictationCloudBody">此手机无法自行识别该语言。听写时，声音会发送到 {service} 的服务器并以文字返回。Ogneliss Mail 不保存声音。可在“设置 → 邮件”中关闭。</string>
@@ -4665,4 +4665,7 @@
     <string name="dictationBusiness">商务风格</string>
     <string name="schedBadge">定时发送</string>
     <string name="schedKeep">定时：{when}</string>
+    <string name="dictationText">正文</string>
+    <string name="dictationSayTo">请说出收件人姓名</string>
+    <string name="dictationSaySubject">请说出邮件主题</string>
 </resources>

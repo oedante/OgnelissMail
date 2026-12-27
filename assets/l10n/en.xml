@@ -4671,7 +4671,7 @@
     <string name="a11yForwarded">Forwarded</string>
     <string name="a11yFromSystem">Turned on in device settings</string>
     <string name="dictationSpeak">Speak…</string>
-    <string name="dictationSigns">Say punctuation: {words}</string>
+    <string name="dictationSigns">You can say: {words}</string>
     <string name="dictationLanguage">Dictation language</string>
     <string name="dictationCloudTitle">Send your speech to {service}?</string>
     <string name="dictationCloudBody">This phone cannot recognize this language by itself. While you dictate, the sound goes to {service} servers and comes back as text. Ogneliss Mail does not store it. You can turn this off in Settings → Mail.</string>
@@ -4692,4 +4692,7 @@
     <string name="dictationBusiness">Business style</string>
     <string name="schedBadge">Scheduled send</string>
     <string name="schedKeep">Schedule: {when}</string>
+    <string name="dictationText">Text</string>
+    <string name="dictationSayTo">Say the recipient’s name</string>
+    <string name="dictationSaySubject">Say the subject</string>
 </resources>

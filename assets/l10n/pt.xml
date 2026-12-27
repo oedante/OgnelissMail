@@ -4671,7 +4671,7 @@
     <string name="a11yForwarded">Encaminhado</string>
     <string name="a11yFromSystem">Ativado nas definições do dispositivo</string>
     <string name="dictationSpeak">Fale…</string>
-    <string name="dictationSigns">Diga a pontuação: {words}</string>
+    <string name="dictationSigns">Pode dizer: {words}</string>
     <string name="dictationLanguage">Idioma do ditado</string>
     <string name="dictationCloudTitle">Enviar sua voz ao {service}?</string>
     <string name="dictationCloudBody">Este telefone não reconhece o idioma sozinho. Enquanto você dita, o som vai para os servidores do {service} e volta como texto. O Ogneliss Mail não o guarda. Desative em Configurações → E-mail.</string>
@@ -4692,4 +4692,7 @@
     <string name="dictationBusiness">Estilo formal</string>
     <string name="schedBadge">Envio agendado</string>
     <string name="schedKeep">Agendar: {when}</string>
+    <string name="dictationText">Texto</string>
+    <string name="dictationSayTo">Diga o nome do destinatário</string>
+    <string name="dictationSaySubject">Diga o assunto</string>
 </resources>

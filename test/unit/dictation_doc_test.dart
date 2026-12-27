@@ -1,0 +1,275 @@
+// Диктовка целиком (28.12.2026, замечания владельца): знаки препинания без
+// слов «точка» и «запятая», деловой вид письма, тема, получатели, перевод и
+// правка голосом. Фразы вымышленные.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ogneliss/services/speech/dictation_doc.dart';
+
+DictationDoc doc({
+  bool business = true,
+  bool letter = true,
+  bool open = true,
+  String before = '',
+  String greeting = '',
+  String signature = '',
+  String lang = 'ru',
+  DictationStep step = DictationStep.text,
+}) =>
+    DictationDoc(
+        lang: lang, business: business, letter: letter, subjectOpen: open, before: before, greeting: greeting, //
+        signature: signature, step: step);
+
+/// Готовый текст письма из фраз.
+String said(List<String> phrases, {bool business = true, String greeting = '', String signature = '', String before = ''}) {
+  final d = doc(business: business, greeting: greeting, signature: signature, before: before);
+  for (final p in phrases) {
+    expect(d.add(p), isEmpty, reason: '«$p» — текст, а не команда');
+  }
+  return d.finished;
+}
+
+void main() {
+  group('знаки препинания сами', () {
+    test('заглавная посреди фразы — новое предложение', () {
+      expect(said(['Сергей Иванович прислал документы Мы их проверили Они в порядке'], business: false),
+          'Сергей Иванович прислал документы. Мы их проверили. Они в порядке.');
+      expect(said(['Прошу Вас направить акт Вам нужно подписать его до пятницы Ваш ответ очень важен'], business: false),
+          'Прошу Вас направить акт. Вам нужно подписать его до пятницы. Ваш ответ очень важен.');
+    });
+
+    test('пауза — новое предложение или продолжение', () {
+      expect(said(['я отправил договор', 'и жду ответа', 'в Казань поедем завтра']),
+          'Я отправил договор и жду ответа. В Казань поедем завтра.');
+      expect(said(['Прошу направить', 'акт сверки до пятницы']), 'Прошу направить акт сверки до пятницы.');
+      expect(said(['встреча завтра', 'в Москве', 'в офисе на Тверской', 'начало в 10:00']),
+          'Встреча завтра в Москве в офисе на Тверской. Начало в 10:00.');
+      expect(said(['Отдел продаж подготовил отчёт', 'Отчёт во вложении']),
+          'Отдел продаж подготовил отчёт. Отчёт во вложении.');
+      expect(said(['предлагаю обсудить это в среду', 'если вам удобно']), 'Предлагаю обсудить это в среду, если вам удобно.');
+      expect(said(['просил перезвонить сегодня до пяти', 'его номер 100-10-01']),
+          'Просил перезвонить сегодня до пяти. Его номер 100-10-01.');
+    });
+
+    test('запятые', () {
+      expect(said(['прошу сообщить когда будет готов акт который мы обсуждали вчера']),
+          'Прошу сообщить, когда будет готов акт, который мы обсуждали вчера.');
+      expect(said(['К сожалению мы не успеваем', 'Наверное перенесём на неделю']),
+          'К сожалению, мы не успеваем. Наверное, перенесём на неделю.');
+      expect(said(['Нам нужны документы чтобы закрыть месяц но бухгалтерия их не получила']),
+          'Нам нужны документы, чтобы закрыть месяц, но бухгалтерия их не получила.');
+      expect(said(['Если есть вопросы пишите мне']), 'Если есть вопросы, пишите мне.');
+    });
+
+    test('вопросы', () {
+      expect(said(['Договор подписан', 'Когда вы оплатите счёт']), 'Договор подписан. Когда вы оплатите счёт?');
+      expect(said(['где лежат документы', 'сколько стоит доставка в Тверь', 'будет ли скидка']),
+          'Где лежат документы? Сколько стоит доставка в Тверь? Будет ли скидка?');
+      expect(said(['не могли бы вы прислать прайс']), 'Не могли бы вы прислать прайс?');
+      // Вопрос без вопросительного слова по тексту не узнать — его говорят.
+      expect(said(['вы получили отчёт']), 'Вы получили отчёт.');
+      expect(said(['вы получили отчёт вопросительный знак']), 'Вы получили отчёт?');
+    });
+
+    test('последнее предложение открыто, пока идёт запись', () {
+      final d = doc()..add('смету посмотрел');
+      expect(d.text, 'Смету посмотрел');
+      d.add('замечаний нет точка');
+      expect(d.text, 'Смету посмотрел. Замечаний нет.');
+      expect(d.finished, d.text);
+    });
+  });
+
+  group('деловой стиль', () {
+    test('приветствие, абзацы и прощание — отдельными строками', () {
+      expect(
+          said(['Здравствуйте Антон', 'смету посмотрел замечаний нет', 'Прошу направить акт', 'Заранее спасибо', 'С уважением Иван']),
+          'Здравствуйте, Антон!\n\nСмету посмотрел, замечаний нет. Прошу направить акт.\n\nЗаранее спасибо.\n\nС уважением,\nИван');
+      expect(said(['Коллеги добрый день завтра в 10.30 состоится совещание']),
+          'Коллеги, добрый день!\n\nЗавтра в 10.30 состоится совещание.');
+      expect(said(['во-первых нужно согласовать бюджет', 'во-вторых назначить ответственных']),
+          'Во-первых, нужно согласовать бюджет.\n\nВо-вторых, назначить ответственных.');
+    });
+
+    test('приветствие и подпись уже в письме — вторых не будет', () {
+      const hello = 'Добрый вечер, Антон Петрович,';
+      const bye = 'С уважением,\nИванов Иван';
+      expect(said(['Здравствуйте Антон Отчёт готов', 'С уважением Иван'], greeting: hello, signature: bye), 'Отчёт готов.');
+      // Обращение к другому человеку остаётся.
+      expect(said(['Здравствуйте Мария Отчёт готов'], greeting: hello), 'Здравствуйте, Мария!\n\nОтчёт готов.');
+    });
+
+    test('грубое — нейтральным, в том числе закрытое звёздочками', () {
+      expect(said(['Какого х** никто не ответил Мы сколько раз напоминали об этом']),
+          'Почему никто не ответил? Мы неоднократно напоминали об этом.');
+      expect(said(['Подрядчик ни хрена не привёз']), 'Подрядчик ничего не привёз.');
+      expect(said(['это полная хрень', 'переделайте к утру']), 'Это полная ерунда. Переделайте к утру.');
+    });
+
+    test('выключили — как сказано, включили — снова деловой', () {
+      final d = doc()..add('привет Саша скинь договор');
+      expect(d.finished, 'Здравствуйте, Саша!\n\nНаправьте договор.');
+      d.business = false;
+      expect(d.finished, 'Привет, Саша! Скинь договор.');
+      d.business = true;
+      expect(d.finished, 'Здравствуйте, Саша!\n\nНаправьте договор.');
+    });
+  });
+
+  group('тема, получатели, перевод', () {
+    test('по шагам: кому, тема, текст', () {
+      final d = doc(step: DictationStep.to);
+      expect(d.add('Ветрову Антону').single, isA<SaidPeople>().having((c) => c.names, 'names', 'Ветрову Антону'));
+      d.step = DictationStep.subject; // получатель нашёлся
+      expect(d.add('договор поставки').single, isA<SaidSubject>().having((c) => c.text, 'text', 'Договор поставки'));
+      expect(d.step, DictationStep.text);
+      expect(d.add('высылаю договор'), isEmpty);
+      expect(d.finished, 'Высылаю договор.');
+    });
+
+    test('сразу начали письмо — это текст, а не получатель и не тема', () {
+      for (final step in [DictationStep.to, DictationStep.subject]) {
+        final d = doc(step: step);
+        expect(d.add('Здравствуйте прошу прислать счёт'), isEmpty);
+        expect(d.step, DictationStep.text);
+        expect(d.finished, 'Здравствуйте!\n\nПрошу прислать счёт.');
+      }
+    });
+
+    test('«смету посмотрел» получателем не станет', () {
+      final d = doc(step: DictationStep.to);
+      expect(d.add('смету посмотрел'), isEmpty);
+      expect(d.finished, 'Смету посмотрел.');
+    });
+
+    test('адрес, сказанный словами', () {
+      final d = doc(step: DictationStep.to);
+      expect(d.add('ivan точка petrov собака corp точка example').single,
+          isA<SaidPeople>().having((c) => c.names, 'names', 'ivan.petrov@corp.example'));
+    });
+
+    test('названия шагов и «дальше»', () {
+      final d = doc(step: DictationStep.to);
+      expect(d.add('дальше'), isEmpty);
+      expect(d.step, DictationStep.subject);
+      expect(d.add('кому'), isEmpty);
+      expect(d.step, DictationStep.to);
+      expect(d.add('текст'), isEmpty);
+      expect(d.step, DictationStep.text);
+      expect(d.isEmpty, isTrue);
+    });
+
+    test('«тема …» посреди речи', () {
+      String? subject(String phrase, {bool open = true}) =>
+          doc(open: open).add(phrase).whereType<SaidSubject>().firstOrNull?.text;
+      expect(subject('тема отчёт за декабрь'), 'Отчёт за декабрь');
+      expect(subject('тема письма отчёт за декабрь', open: false), 'Отчёт за декабрь');
+      expect(subject('Здравствуйте это пробное письмо тема проверка связи'), 'Проверка связи');
+      // Тема уже есть или это рассказ о теме.
+      expect(subject('тема отчёт за декабрь', open: false), isNull);
+      expect(subject('тема закрыта'), isNull);
+      expect(subject('тема совещания бюджет на год'), isNull);
+    });
+
+    test('всё одной фразой', () {
+      final d = doc(step: DictationStep.to);
+      final said = d.add('Кому Беловой Вере тема поставка насосов текст насосы придут в пятницу');
+      expect((said[0] as SaidPeople).names, 'Беловой Вере');
+      expect((said[1] as SaidSubject).text, 'Поставка насосов');
+      expect(d.step, DictationStep.text);
+      expect(d.finished, 'Насосы придут в пятницу.');
+      expect(doc().add('напиши письмо Беловой Вере').single, isA<SaidPeople>());
+      expect(doc().add('напиши письмо о поставке'), isEmpty);
+      expect(doc().add('обсуждали договор тема закрыта'), isEmpty);
+    });
+
+    test('копия и перевод', () {
+      final d = doc();
+      expect(d.add('копия Петровой Анне').single, isA<SaidPeople>().having((c) => c.copy, 'copy', isTrue));
+      expect(d.add('переведи на английский').single,
+          isA<SaidTranslate>().having((c) => (c.lang, c.both), 'язык', ('en', false)));
+      expect(d.add('переведи письмо на немецкий и оставь оба текста').single,
+          isA<SaidTranslate>().having((c) => (c.lang, c.both), 'язык', ('de', true)));
+      expect(d.add('закончи диктовку').single, isA<SaidStop>());
+      expect(d.isEmpty, isTrue);
+    });
+
+    test('в быстром ответе темы и получателей нет — всё это текст', () {
+      final d = doc(letter: false);
+      expect(d.add('тема новая смета'), isEmpty);
+      expect(d.add('переведи на английский'), isEmpty);
+      expect(d.finished, contains('Тема новая смета'));
+    });
+
+    test('похожее на команду, но текст', () {
+      for (final p in const [
+        'переведи деньги на счёт организации', 'удали старые файлы из папки', 'замени батарейку на новую', //
+        'копия договора у меня', 'кому отправить счёт', 'дальше мы обсудим бюджет', 'стоп кран сломан', //
+        'кому нужны документы напишите мне', 'получатель груза не найден',
+      ]) {
+        final d = doc();
+        expect(d.add(p), isEmpty, reason: p);
+        expect(d.isEmpty, isFalse, reason: p);
+      }
+    });
+
+    test('английский: тема и перевод', () {
+      final d = doc(lang: 'en');
+      expect(d.add('subject monthly report').single, isA<SaidSubject>().having((c) => c.text, 'text', 'Monthly report'));
+      expect(d.add('translate to German').single, isA<SaidTranslate>().having((c) => c.lang, 'lang', 'de'));
+    });
+  });
+
+  group('правка голосом', () {
+    test('удалить слово, предложение, фразу, всё', () {
+      final d = doc()
+        ..add('смета готова')
+        ..add('Договор подписан')
+        ..add('удали последнее предложение');
+      expect(d.finished, 'Смета готова.');
+      d.add('удали последнее слово');
+      expect(d.text, 'Смета');
+      d
+        ..add('согласована')
+        ..add('отмени');
+      expect(d.text, 'Смета');
+      d.add('удали всё');
+      expect(d.text, '');
+    });
+
+    test('замена слова — и в уже сказанном', () {
+      final d = doc()
+        ..add('Смета готова')
+        ..add('замени смета на калькуляция');
+      expect(d.finished, 'Калькуляция готова.');
+      d.add('вместо готова напиши согласована');
+      expect(d.finished, 'Калькуляция согласована.');
+    });
+  });
+
+  group('посреди письма', () {
+    test('перед курсором начато предложение', () {
+      final d = doc(before: 'Договор мы')..add('отправили вчера');
+      expect(d.text, ' отправили вчера');
+      expect((doc(before: 'Готово.')..add('можно подписывать')).text, ' Можно подписывать');
+    });
+
+    test('приветствие не с начала строки не выделяется', () {
+      expect((doc(before: 'Передайте ему')..add('привет')).text, ' привет');
+    });
+  });
+
+  test('тема из текста: первое содержательное предложение', () {
+    String auto(List<String> phrases, {String lang = 'ru'}) {
+      final d = doc(lang: lang);
+      phrases.forEach(d.add);
+      return d.subjectFromText();
+    }
+
+    expect(auto(['Здравствуйте Антон Как у вас дела', 'Отчёт за декабрь готов']), 'Отчёт за декабрь готов');
+    expect(auto(['пожалуйста направьте акт сверки']), 'Направьте акт сверки');
+    expect(auto(['получили ли вы мой отчёт']), 'Получили ли вы мой отчёт?');
+    expect(auto(['Прошу сообщить когда будет готов акт который мы обсуждали вчера на совещании']),
+        'Прошу сообщить, когда будет готов акт');
+    expect(auto(['Привет']), '');
+    expect(auto(['Hello Ann. The report is ready.'], lang: 'en'), 'The report is ready');
+  });
+}

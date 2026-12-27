@@ -28,7 +28,8 @@ import '../../../widgets/common/inline_notice.dart';
 import '../../translation/translation_ui.dart';
 
 /// Перевести своё письмо. [readBody] — текущее тело (HTML редактора или
-/// текст простого поля, [html]), [apply] — записать новое тело.
+/// текст простого поля, [html]), [apply] — записать новое тело. [to] — язык
+/// уже назван (диктовка: «переведи на английский»), [both] — «оставь оба».
 Future<void> translateComposeBody(
   BuildContext context,
   WidgetRef ref, {
@@ -37,6 +38,8 @@ Future<void> translateComposeBody(
   required void Function(String body) apply,
   String? signaturePlain,
   String? quoteHtml,
+  String? to,
+  bool both = false,
 }) async {
   final t = ref.read(translatorProvider);
   final l10n = AppLocalizations.of(context);
@@ -59,9 +62,15 @@ Future<void> translateComposeBody(
   if (quote.length >= 20) quoteLang = await t.detectLanguage(quote);
   final suggested = suggestRecipientLanguage(quoteLang: quoteLang, ownLang: source);
   if (!context.mounted) return;
-  final target = await pickTranslationTarget(context, ref, source: source, suggested: suggested);
-  if (target == null || !context.mounted) return;
-  final mode = await pickComposeTranslateMode(context, ref);
+  final said = to != null && (await t.supportedLanguages()).contains(to) ? to : null;
+  if (!context.mounted) return;
+  final target = said ?? await pickTranslationTarget(context, ref, source: source, suggested: suggested);
+  if (target == null || target == source || !context.mounted) return;
+  final mode = said == null
+      ? await pickComposeTranslateMode(context, ref)
+      : both
+          ? ComposeTranslateMode.originalFirst
+          : ComposeTranslateMode.replace;
   if (mode == null || !context.mounted) return;
   if (!await ensureTranslationModels(context, ref, from: source, to: target)) return;
   quietNotice(l10n.tr('translateWorking'));

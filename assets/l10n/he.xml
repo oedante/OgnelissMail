@@ -4696,7 +4696,7 @@
     <string name="a11yForwarded">הועבר</string>
     <string name="a11yFromSystem">מופעל בהגדרות המכשיר</string>
     <string name="dictationSpeak">דברו…</string>
-    <string name="dictationSigns">אמרו את סימני הפיסוק: {words}</string>
+    <string name="dictationSigns">אפשר לומר: {words}</string>
     <string name="dictationLanguage">שפת ההכתבה</string>
     <string name="dictationCloudTitle">לשלוח את הדיבור אל {service}?</string>
     <string name="dictationCloudBody">הטלפון אינו מזהה את השפה בעצמו. בזמן ההכתבה הקול נשלח לשרתי {service} וחוזר כטקסט. Ogneliss Mail אינו שומר אותו. אפשר לכבות בהגדרות ← דואר.</string>
@@ -4717,4 +4717,7 @@
     <string name="dictationBusiness">סגנון עסקי</string>
     <string name="schedBadge">שליחה מתוזמנת</string>
     <string name="schedKeep">תזמון: {when}</string>
+    <string name="dictationText">טקסט</string>
+    <string name="dictationSayTo">אמרו את שם הנמען</string>
+    <string name="dictationSaySubject">אמרו את נושא ההודעה</string>
 </resources>

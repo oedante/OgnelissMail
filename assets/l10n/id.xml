@@ -4644,7 +4644,7 @@
     <string name="a11yForwarded">Sudah diteruskan</string>
     <string name="a11yFromSystem">Diaktifkan di pengaturan perangkat</string>
     <string name="dictationSpeak">Bicaralah…</string>
-    <string name="dictationSigns">Ucapkan tanda baca: {words}</string>
+    <string name="dictationSigns">Anda bisa mengucapkan: {words}</string>
     <string name="dictationLanguage">Bahasa dikte</string>
     <string name="dictationCloudTitle">Kirim suara Anda ke {service}?</string>
     <string name="dictationCloudBody">Ponsel ini tidak mengenali bahasa ini sendiri. Saat Anda mendikte, suara dikirim ke server {service} dan kembali sebagai teks. Ogneliss Mail tidak menyimpannya. Matikan di Setelan → Email.</string>
@@ -4665,4 +4665,7 @@
     <string name="dictationBusiness">Gaya formal</string>
     <string name="schedBadge">Pengiriman terjadwal</string>
     <string name="schedKeep">Jadwalkan: {when}</string>
+    <string name="dictationText">Teks</string>
+    <string name="dictationSayTo">Sebutkan nama penerima</string>
+    <string name="dictationSaySubject">Sebutkan subjek pesan</string>
 </resources>

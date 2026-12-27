@@ -4671,7 +4671,7 @@
     <string name="a11yForwarded">Doorgestuurd</string>
     <string name="a11yFromSystem">Ingeschakeld in de apparaatinstellingen</string>
     <string name="dictationSpeak">Spreek…</string>
-    <string name="dictationSigns">Spreek leestekens uit: {words}</string>
+    <string name="dictationSigns">U kunt zeggen: {words}</string>
     <string name="dictationLanguage">Dicteertaal</string>
     <string name="dictationCloudTitle">Spraak naar {service} sturen?</string>
     <string name="dictationCloudBody">Deze telefoon herkent de taal niet zelf. Tijdens het dicteren gaat het geluid naar de servers van {service} en komt het terug als tekst. Ogneliss Mail bewaart het niet. Uitschakelen kan via Instellingen → E-mail.</string>
@@ -4692,4 +4692,7 @@
     <string name="dictationBusiness">Zakelijke stijl</string>
     <string name="schedBadge">Gepland verzenden</string>
     <string name="schedKeep">Plannen: {when}</string>
+    <string name="dictationText">Tekst</string>
+    <string name="dictationSayTo">Noem de ontvanger</string>
+    <string name="dictationSaySubject">Noem het onderwerp</string>
 </resources>

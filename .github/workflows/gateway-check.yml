@@ -1,0 +1,39 @@
+# Проверка инструмента для шлюза Exchange (packages/mail_engine/bin,
+# scripts/check_gateway.ps1) на настоящей Windows: WinHTTP, curl со Schannel и
+# Windows PowerShell 5.1 есть только там. Запросы — к поддельному шлюзу внутри
+# самой проверки. Пара минут; запускается, только когда менялся инструмент.
+name: Gateway check
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'packages/mail_engine/bin/**'
+      - 'packages/mail_engine/tool/**'
+      - 'scripts/check_gateway.ps1'
+      - '.github/workflows/gateway-check.yml'
+
+concurrency:
+  group: gateway-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+      - name: Self-check
+        shell: pwsh
+        working-directory: packages/mail_engine
+        run: |
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          dart pub get
+          dart run tool/gateway_selfcheck.dart

@@ -19,15 +19,19 @@
 //                            EWS — Mail на Mac;
 //                 ogneliss — без совместимости (честный User-Agent приложения).
 //   --ua        свой User-Agent вместо профильного; --ua none — без User-Agent
-//   --via       dart | dart-case | curl — чем соединяться (по умолчанию dart, как приложение):
+//   --via       чем соединяться (по умолчанию dart, как приложение):
+//                 winhttp — сетевая библиотека самой Windows (только в Windows);
+//                 winhttp-h2 — она же, предлагает серверу и HTTP/2;
+//                 winhttp-tls12 — она же, только TLS 1.2 (как в Windows 10);
 //                 dart-case — TLS Dart, но имена заголовков как у почтовых
 //                 программ («User-Agent», а не «user-agent»);
 //                 curl — тот же движок и те же запросы, но соединение и TLS —
-//                 системного curl: в Windows 10/11 это Schannel, как у Почты
-//                 Windows и Outlook. ЦС организации curl берёт из хранилища
-//                 Windows (--ca ему не нужен), прокси — из HTTPS_PROXY.
+//                 системного curl: в Windows 10/11 это Schannel, но
+//                 приветствие TLS своё, не как у WinHTTP. ЦС организации curl
+//                 и WinHTTP берут из хранилища Windows (--ca им не нужен);
+//                 прокси curl — из HTTPS_PROXY, WinHTTP — из настроек Windows.
 //   --curl      путь к curl (по умолчанию curl.exe в Windows, curl в остальных)
-//   --compare   три подключения подряд — curl, dart, dart-case — и вывод, в чём причина 403
+//   --compare   все способы --via подряд и вывод, в чём причина 403
 //   --winbuild  сборка Windows для профиля windows (по умолчанию — этого компьютера
 //               или 19045)
 //   --macos     версия и сборка macOS для профиля mac (по умолчанию «15.1 24B83»)
@@ -54,7 +58,7 @@
 // отпечатку TLS, может ответить 403 «If you are not a bot» даже профилю
 // iphone — это не значит, что iPhone не войдёт. Настоящий сетевой стек iOS —
 // в симуляторе iPhone на Mac (docs/guides/IOS_XCODE_SETUP.md, «Проверка в
-// симуляторе»). На Windows сетевой стек системы проверяется --via curl
+// симуляторе»). На Windows сетевой стек системы проверяется --via winhttp
 // (12.12.2026: на Windows и Mac режим совместимости получал 403 от шлюза):
 //
 //   dart run bin/connect_test.dart --email ivanov@corp.ru --server mail.corp.ru --as windows --compare
@@ -68,7 +72,9 @@ import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:mail_engine/mail_engine.dart';
 
+import 'src/body_decoder.dart';
 import 'src/curl_client.dart';
+import 'src/winhttp_client.dart';
 
 Future<void> main(List<String> argv) async {
   final (a, cas, stray) = _args(argv);
@@ -139,8 +145,12 @@ Future<void> main(List<String> argv) async {
     ewsUa = null;
   }
   final via = a.containsKey('compare') ? 'compare' : (a['via'] ?? 'dart').toLowerCase();
-  if (!const ['dart', 'dart-case', 'curl', 'compare'].contains(via)) {
-    stderr.writeln('--via: dart, dart-case или curl');
+  if (via != 'compare' && !_ways.containsKey(via)) {
+    stderr.writeln('--via: ${_ways.keys.join(', ')}');
+    exit(2);
+  }
+  if (via.startsWith('winhttp') && !Platform.isWindows) {
+    stderr.writeln('--via $via работает только в Windows.');
     exit(2);
   }
   final curlExe = (a['curl'] ?? '').isNotEmpty ? a['curl']! : (Platform.isWindows ? 'curl.exe' : 'curl');
@@ -204,12 +214,8 @@ Future<void> main(List<String> argv) async {
 
   stdout.writeln('== Профиль: $profile');
   stdout.writeln('   User-Agent: ${ua.isEmpty ? '(нет)' : ua}${ewsUa == null ? '' : '; EWS: $ewsUa'}');
-  stdout.writeln('   Соединение: ${switch (via) {
-    'curl' => 'curl — $curlVersion',
-    'compare' => 'curl, dart, затем dart-case — $curlVersion',
-    'dart-case' => 'Dart, имена заголовков как у почтовых программ',
-    _ => 'Dart (TLS Dart, как у приложения на компьютере)',
-  }}');
+  stdout.writeln('   Соединение: ${via == 'compare' ? 'все способы по очереди' : _ways[via]}'
+      '${curlVersion == null ? '' : ' — $curlVersion'}');
   stdout.writeln('   Командная строка EAS: '
       '${base64Override == null ? "авто (plain-query${profile == 'iphone' ? ', порядок Почты iPhone' : ''})" : base64Override ? "Base64" : "plain-query"}');
   stdout.writeln('   DeviceType: $deviceType, Model: $devModel, OS: $devOs, DeviceId: $deviceId');
@@ -264,45 +270,63 @@ Future<void> main(List<String> argv) async {
 
   final quiet = a.containsKey('quiet');
   final wantMail = a.containsKey('mail');
-  if (via == 'compare') {
-    stdout.writeln();
-    // Первым — системный curl: до него шлюз ещё не получал отказов, и итог
-    // самой важной попытки ничем не испорчен.
-    stdout.writeln('== 1/3: соединение curl ($curlVersion)');
-    final curl = await _attempt(cfg, CurlClient(curlExe, insecure: a.containsKey('insecure')), quiet: quiet, mail: wantMail);
-    stdout.writeln();
-    stdout.writeln('== 2/3: соединение Dart (как приложение)');
-    final dart = await _attempt(cfg, IOClient(newHc()), quiet: quiet, mail: false);
-    stdout.writeln();
-    stdout.writeln('== 3/3: соединение Dart, имена заголовков как у почтовых программ');
-    final dartCase = await _attempt(cfg, PreserveCaseClient(newHc()), quiet: quiet, mail: false);
-    stdout.writeln();
-    stdout.writeln('== Итог (профиль $profile)');
-    stdout.writeln('   curl:      ${curl.ok ? 'подключилось' : 'нет — ${curl.error}'}');
-    stdout.writeln('   Dart:      ${dart.ok ? 'подключилось' : 'нет — ${dart.error}'}');
-    stdout.writeln('   Dart-case: ${dartCase.ok ? 'подключилось' : 'нет — ${dartCase.error}'}');
-    if (!dart.ok && dartCase.ok) {
-      stdout.writeln('   → Шлюзу важен регистр имён заголовков: исправляется в самом приложении, '
-          'без смены сетевого стека.');
-    } else if (!dart.ok && curl.ok) {
-      stdout.writeln('   → Шлюз пропускает системный TLS и не пропускает TLS Dart с теми же заголовками: '
-          'причина — отпечаток TLS. Приложению на этом компьютере нужен сетевой стек системы.');
-    } else if (!dart.ok && !curl.ok && dart.forbidden && curl.forbidden) {
-      stdout.writeln('   → 403 и через системный TLS: шлюз смотрит не только на TLS. Попробуйте другие '
-          'профили (--as iphone, --as android) и --ua none, а также другой компьютер или сеть.');
-    } else if (dart.ok && curl.ok) {
-      stdout.writeln('   → Оба подключились: с этим профилем шлюз пропускает и Dart.');
-    }
-    exit(dart.ok || dartCase.ok || curl.ok ? 0 : 1);
+  http.Client clientFor(String way) => switch (way) {
+        'winhttp' => WinHttpClient(insecure: a.containsKey('insecure')),
+        'winhttp-h2' => WinHttpClient(mode: WinHttpMode.http2, insecure: a.containsKey('insecure')),
+        'winhttp-tls12' => WinHttpClient(mode: WinHttpMode.tls12, insecure: a.containsKey('insecure')),
+        'curl' => CurlClient(curlExe, insecure: a.containsKey('insecure')),
+        'dart-case' => PreserveCaseClient(newHc()),
+        _ => IOClient(newHc()),
+      };
+  if (via != 'compare') {
+    final r = await _attempt(cfg, clientFor(via), quiet: quiet, mail: wantMail);
+    exit(r.ok ? 0 : 1);
   }
-  final http.Client client = switch (via) {
-    'curl' => CurlClient(curlExe, insecure: a.containsKey('insecure')),
-    'dart-case' => PreserveCaseClient(newHc()),
-    _ => IOClient(newHc()),
-  };
-  final r = await _attempt(cfg, client, quiet: quiet, mail: wantMail);
-  exit(r.ok ? 0 : 1);
+  // Способы системы — первыми: до них шлюз ещё не получал отказов от
+  // соединения Dart, и итог самых важных попыток ничем не испорчен.
+  final results = <String, ({bool ok, bool forbidden, String? error})>{};
+  for (final way in _ways.keys) {
+    if (way.startsWith('winhttp') && !Platform.isWindows) continue;
+    stdout.writeln();
+    stdout.writeln('== Соединение: ${_ways[way]}');
+    results[way] = await _attempt(cfg, clientFor(way), quiet: quiet, mail: wantMail && results.isEmpty);
+  }
+  stdout.writeln();
+  stdout.writeln('== Итог (профиль $profile)');
+  for (final MapEntry(key: way, value: r) in results.entries) {
+    stdout.writeln('   ${way.padRight(14)} ${r.ok ? 'подключилось' : 'нет — ${r.error}'}');
+  }
+  bool ok(String way) => results[way]?.ok ?? false;
+  final winHttp = results.keys.where((w) => w.startsWith('winhttp') && ok(w)).toList();
+  final String verdict;
+  if (ok('dart')) {
+    verdict = 'С этим профилем шлюз пропускает и соединение приложения.';
+  } else if (winHttp.isNotEmpty) {
+    verdict = 'Шлюз пропускает сеть Windows (${winHttp.join(', ')}) и не пропускает TLS Dart с теми же '
+        'заголовками: приложению на Windows нужен WinHTTP.';
+  } else if (ok('dart-case')) {
+    verdict = 'Шлюзу важен регистр имён заголовков: исправляется в самом приложении, без смены сетевого стека.';
+  } else if (ok('curl')) {
+    verdict = 'Проходит только curl: шлюзу важно приветствие TLS, и у curl оно подходящее.';
+  } else if (results.values.every((r) => r.forbidden)) {
+    verdict = '403 при любом соединении: шлюз смотрит не только на TLS. Попробуйте другие профили '
+        '(--as iphone, --as android), другой компьютер или сеть.';
+  } else {
+    verdict = 'Ни один способ не подключился; причины — выше.';
+  }
+  stdout.writeln('   → $verdict');
+  exit(results.values.any((r) => r.ok) ? 0 : 1);
 }
+
+/// Способы соединения (--via) в порядке --compare.
+const _ways = {
+  'winhttp': 'WinHTTP — сеть Windows',
+  'winhttp-h2': 'WinHTTP, предлагает HTTP/2',
+  'winhttp-tls12': 'WinHTTP, только TLS 1.2',
+  'curl': 'curl',
+  'dart-case': 'Dart, имена заголовков как у почтовых программ',
+  'dart': 'Dart (TLS Dart, как у приложения на компьютере)',
+};
 
 /// Одно подключение: EngineFactory → папки (и письма при [mail]).
 Future<({bool ok, bool forbidden, String? error})> _attempt(AccountConfig cfg, http.Client inner,
@@ -321,6 +345,8 @@ Future<({bool ok, bool forbidden, String? error})> _attempt(AccountConfig cfg, h
     if (forbidden) {
       stdout.writeln('  403: шлюз или политика Exchange. «If you are not a bot» или чужой Server — шлюз; '
           'ответ Exchange (Server: Microsoft-IIS) — правило доступа устройств Exchange.');
+    } else if (client.lastFailure?.contains(certificateRefused) ?? false) {
+      stdout.writeln('  $certificateRefused: Windows не знает, кто его выдал. Для проверки добавьте --insecure.');
     } else if (e.contains('ни один URL') && !e.contains('insecure')) {
       stdout.writeln('  Сервер не ответил: если выше «Сертификат … не подтверждён» — нужен --ca или --insecure.');
     } else if (e.contains('401')) {
@@ -370,7 +396,8 @@ Future<({bool ok, bool forbidden, String? error})> _attempt(AccountConfig cfg, h
 
 const _usage = '''
 dart run bin/connect_test.dart --email <адрес> [--server <хост>] [--domain <ДОМЕН>]
-    [--as iphone|android|windows|mac|ogneliss] [--ua <строка>|none] [--via dart|dart-case|curl] [--compare]
+    [--as iphone|android|windows|mac|ogneliss] [--ua <строка>|none] [--compare]
+    [--via dart|dart-case|curl|winhttp|winhttp-h2|winhttp-tls12]
     [--model iPhone15,2] [--ios "18.1 22B83"] [--winbuild 19045] [--macos "15.1 24B83"] [--curl <путь>]
     [--transport eas|ews|auto] [--base64|--no-base64] [--ca <файл ЦС>] [--insecure] [--quiet] [--mail]
 Пароль: переменная OGN_PASSWORD или скрытый ввод. Подробно — в начале файла.''';

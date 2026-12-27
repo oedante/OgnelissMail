@@ -3,7 +3,8 @@
 //
 // Зачем: анти-бот шлюз перед Exchange различает клиентов по отпечатку TLS.
 // В Windows 10 и 11 встроенный curl.exe работает через Schannel — тот же
-// TLS, что у Почты Windows и Outlook (WinHTTP). Шлюз пропускает curl и не
+// TLS, что у Почты Windows и Outlook, но с другим приветствием (ALPN), чем у
+// WinHTTP — её проверяет winhttp_client.dart. Шлюз пропускает curl и не
 // пропускает Dart с теми же заголовками — значит, дело в сетевом стеке, а не
 // в том, кем приложение представляется.
 //
@@ -14,6 +15,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+
+import 'body_decoder.dart';
 
 class CurlClient extends http.BaseClient {
   CurlClient(this.exe, {this.insecure = false});
@@ -70,28 +73,25 @@ class CurlClient extends http.BaseClient {
         args.addAll(['--data-binary', '@${bodyIn.path}']);
       }
       args.add(request.url.toString());
-      final r = await Process.run(exe, args, stdoutEncoding: utf8, stderrEncoding: utf8);
+      final r = await Process.run(exe, args, stdoutEncoding: null, stderrEncoding: null);
       if (r.exitCode != 0) {
-        final err = '${r.stderr}'.trim();
+        final err = printable(decodeConsole(r.stderr as List<int>)).trim();
+        // 60 — сертификат; Schannel на неизвестный ЦС отвечает и кодом 35.
+        if (r.exitCode == 60 || RegExp(r'SEC_E_(UNTRUSTED_ROOT|CERT_|WRONG_PRINCIPAL)|CERT_TRUST|0x800B01').hasMatch(err)) {
+          throw http.ClientException('$certificateRefused (curl ${r.exitCode}: $err)', request.url);
+        }
         throw http.ClientException('curl ($exe), код ${r.exitCode}: ${err.isEmpty ? 'без текста' : err}', request.url);
       }
       // В файле заголовков может быть несколько ответов (100 Continue,
       // CONNECT прокси) — берём последний.
-      final raw = hdrOut.existsSync() ? await hdrOut.readAsString() : '';
+      final raw = hdrOut.existsSync() ? latin1.decode(await hdrOut.readAsBytes()) : '';
       final blocks = raw.split(RegExp(r'\r?\n\r?\n')).where((b) => b.trimLeft().startsWith('HTTP/')).toList();
       if (blocks.isEmpty) throw http.ClientException('curl: нет ответа сервера', request.url);
       final head = blocks.last.trim().split(RegExp(r'\r?\n'));
       final status = RegExp(r'^HTTP/\S+\s+(\d{3})\s*(.*)$').firstMatch(head.first);
       if (status == null) throw http.ClientException('curl: непонятный ответ «${head.first}»', request.url);
-      final headers = <String, String>{};
-      for (final l in head.skip(1)) {
-        final i = l.indexOf(':');
-        if (i <= 0) continue;
-        final k = l.substring(0, i).trim().toLowerCase();
-        final v = l.substring(i + 1).trim();
-        headers[k] = headers.containsKey(k) ? '${headers[k]}, $v' : v;
-      }
-      final bytes = out.existsSync() ? await out.readAsBytes() : <int>[];
+      final headers = parseHeaderLines(head.skip(1));
+      final bytes = decodeBody(headers, out.existsSync() ? await out.readAsBytes() : <int>[]);
       return http.StreamedResponse(
         Stream.value(bytes),
         int.parse(status.group(1)!),
@@ -117,15 +117,23 @@ class RecordingClient extends http.BaseClient {
   final http.Client inner;
   String? lastRefusal;
 
+  /// Последняя ошибка соединения (сертификат, нет сети).
+  String? lastFailure;
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final ua = request.headers.entries.where((e) => e.key.toLowerCase() == 'user-agent').toList();
     if (ua.isNotEmpty && ua.first.value.isEmpty && inner is! CurlClient) request.headers.remove(ua.first.key);
-    final resp = await inner.send(request);
+    final http.StreamedResponse resp;
+    try {
+      resp = await inner.send(request);
+    } catch (e) {
+      lastFailure = '$e';
+      rethrow;
+    }
     if (resp.statusCode < 400) return resp;
     final bytes = await resp.stream.toBytes();
-    final text = utf8
-        .decode(bytes.take(4000).toList(), allowMalformed: true)
+    final text = printable(utf8.decode(bytes.take(4000).toList(), allowMalformed: true))
         .replaceAll(RegExp(r'<[^>]*>'), ' ')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();

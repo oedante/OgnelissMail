@@ -3808,7 +3808,7 @@
     <string name="notifyLinesHint">Số dòng của thư hiển thị trong thông báo mở rộng. 8 và 12 dòng cần có nội dung thư trên máy; nếu không sẽ hiện phần đầu.</string>
     <string name="tileIconOnly">Chỉ biểu tượng</string>
     <string name="tileIconText">Biểu tượng và nhãn</string>
-    <string name="favoritesTilesHint">Mục yêu thích hiển thị dạng ô. Nút trước công tắc chọn ô rộng (biểu tượng và nhãn) hoặc ô nhỏ (chỉ biểu tượng). Các mục của ứng dụng luôn là biểu tượng, xếp thành hàng dưới các ô.</string>
+    <string name="favoritesTilesHint">Mục yêu thích hiển thị dạng ô. Nút trước công tắc chọn ô rộng (biểu tượng và nhãn) hoặc ô nhỏ (chỉ biểu tượng).</string>
     <string name="experimentalTitle">Tính năng thử nghiệm</string>
     <string name="experimentalDesc">Tính năng đang thử, mặc định tắt</string>
     <string name="experimentalIntro">Các tính năng mới đang thử. Mặc định tắt; có thể thay đổi, chuyển sang cài đặt chính hoặc bị gỡ bỏ.</string>
@@ -4441,7 +4441,7 @@
     <string name="categoriesOgneliss">Danh mục Ogneliss</string>
     <string name="smartFoldersManage">Quản lý thư mục thông minh</string>
     <string name="smartFoldersHint">Thư mục thông minh là bộ lọc email. Nó chỉ được lưu trên thiết bị này và không gửi lên máy chủ; email vẫn ở thư mục của chúng, không bị sao chép và không tạo thêm thông báo. Thư mục bị tắt sẽ biến khỏi menu.</string>
-    <string name="smartTilesHint">Ô trong menu: kéo để đổi thứ tự; nút cạnh công tắc đổi kích thước.</string>
+    <string name="smartTilesHint">Thư mục đang bật là một ô trong “Yêu thích” ở menu bên. Kích thước và thứ tự các ô được đổi tại đó, trong “Tùy chỉnh mục yêu thích”.</string>
     <string name="smartFolderCreate">Tạo thư mục thông minh</string>
     <string name="smartFolderNew">Thư mục thông minh mới</string>
     <string name="smartFolderEdit">Sửa thư mục thông minh</string>
@@ -4479,7 +4479,6 @@
     <string name="smartPresetMentions">Lượt nhắc đến</string>
     <string name="favoritesGroupMail">Thư</string>
     <string name="favoritesGroupApps">Mục</string>
-    <string name="favoritesSmartHint">Chưa đọc, đã gắn cờ, theo dõi, để sau, VIP và có tệp đính kèm giờ là thư mục thông minh: hãy bật những mục bạn cần</string>
     <string name="smartScopeView">Hộp thư đang mở</string>
     <string name="smartScopeHint">Hộp thư đang mở là hộp được chọn trong menu (trong “Tất cả hộp thư” hoặc nhóm là tất cả hộp thư của chúng). Thư mục có hộp thư được chọn chỉ hiện trong menu khi một trong các hộp đó đang mở: hộp thư công việc và cá nhân có thư mục thông minh riêng.</string>
     <string name="tasksShow">Hiển thị tác vụ</string>
@@ -4639,4 +4638,5 @@
     <string name="gmailStep1Open">Mở cài đặt Google</string>
     <string name="gmailStep2">Tạo mật khẩu ứng dụng. Đặt tên tùy ý, ví dụ Ogneliss.</string>
     <string name="gmailStep3">Sao chép mật khẩu 16 chữ cái rồi dán vào ô bên dưới.</string>
+    <string name="smartFoldersManageHint">Tạo thư mục riêng, đổi điều kiện, xóa</string>
 </resources>

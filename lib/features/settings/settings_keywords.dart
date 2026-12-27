@@ -30,7 +30,7 @@ const kSettingsKeywords = <String, String>{
   'uiScaleTitle': 'крупнее, мельче, увеличить, размер кнопок, zoom, zoom, bigger, smaller, display size',
   'allowRotation': 'поворот, альбомная, горизонтально, автоповорот, landscape, rotate, orientation',
   'menuSideTitle': 'боковое меню, слева, справа, левша, side menu, left, right, drawer',
-  'drawerSectionsTitle': 'боковое меню, папки, избранное, умные папки, скрыть, drawer, folders, favorites, smart folders, hide',
+  'drawerSectionsTitle': 'боковое меню, папки, избранное, скрыть, drawer, folders, favorites, hide',
   'barIsland': 'нижняя панель, нижнее меню, остров, bottom bar, navigation bar, floating',
   'notifications': 'оповещения, пуш, push, сигнал, не приходят, alerts, push, not working, значок, badge',
   'notifyNewMail': 'оповещения, пуш, push, новые письма, отключить, alerts, push, new mail, turn off',

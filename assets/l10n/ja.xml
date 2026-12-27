@@ -3808,7 +3808,7 @@
     <string name="notifyLinesHint">展開した通知に表示するメール本文の行数。8 行と 12 行は本文が端末にある場合のみ。ない場合は冒頭を表示します。</string>
     <string name="tileIconOnly">アイコンのみ</string>
     <string name="tileIconText">アイコンと名前</string>
-    <string name="favoritesTilesHint">お気に入りはタイルで表示されます。スイッチの前のボタンで、幅広（アイコンと名前）か小（アイコンのみ）を選びます。アプリの各セクションは常にアイコンで、タイルの下に並びます。</string>
+    <string name="favoritesTilesHint">お気に入りはタイルで表示されます。スイッチの前のボタンで、幅広（アイコンと名前）か小（アイコンのみ）を選びます。</string>
     <string name="experimentalTitle">試験的な機能</string>
     <string name="experimentalDesc">お試し中の機能（初期設定はオフ）</string>
     <string name="experimentalIntro">試験中の新機能です。初期設定はオフで、変更されたり、通常の設定に移ったり、削除されたりすることがあります。</string>
@@ -4441,7 +4441,7 @@
     <string name="categoriesOgneliss">Ogneliss の分類</string>
     <string name="smartFoldersManage">スマートフォルダを管理</string>
     <string name="smartFoldersHint">スマートフォルダはメールの絞り込みです。この端末にのみ保存され、サーバーには送信されません。メールは元のフォルダのままで、コピーされず、通知も増えません。オフにしたフォルダはメニューから消えます。</string>
-    <string name="smartTilesHint">メニューのタイル：ドラッグで並べ替え、スイッチの横のボタンでサイズを変更します。</string>
+    <string name="smartTilesHint">オンにしたフォルダは、サイドメニューの「お気に入り」にタイルとして表示されます。タイルのサイズと順序は「お気に入りをカスタマイズ」で変更できます。</string>
     <string name="smartFolderCreate">スマートフォルダを作成</string>
     <string name="smartFolderNew">新しいスマートフォルダ</string>
     <string name="smartFolderEdit">スマートフォルダを編集</string>
@@ -4479,7 +4479,6 @@
     <string name="smartPresetMentions">メンション</string>
     <string name="favoritesGroupMail">メール</string>
     <string name="favoritesGroupApps">セクション</string>
-    <string name="favoritesSmartHint">未読・フラグ付き・フォローアップ・後で・VIP・添付ありはスマートフォルダになりました。必要なものをオンにしてください</string>
     <string name="smartScopeView">開いているメールボックス</string>
     <string name="smartScopeHint">開いているメールボックスはメニューで選んだもの（「すべてのメールボックス」やグループではそのすべて）。特定のメールボックス用フォルダは、そのいずれかを開いているときだけメニューに表示されます。仕事用と個人用で別々のスマートフォルダを使えます。</string>
     <string name="tasksShow">タスクを表示</string>
@@ -4639,4 +4638,5 @@
     <string name="gmailStep1Open">Google の設定を開く</string>
     <string name="gmailStep2">アプリ パスワードを作成します。名前は何でもかまいません（例：Ogneliss）。</string>
     <string name="gmailStep3">16文字のパスワードをコピーし、下の欄に貼り付けます。</string>
+    <string name="smartFoldersManageHint">新規作成、条件の変更、削除</string>
 </resources>

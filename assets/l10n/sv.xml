@@ -3835,7 +3835,7 @@
     <string name="notifyLinesHint">Hur många rader av meddelandet en expanderad avisering visar. 8 och 12 rader kräver texten på enheten; annars visas början.</string>
     <string name="tileIconOnly">Endast ikon</string>
     <string name="tileIconText">Ikon och text</string>
-    <string name="favoritesTilesHint">Favoriter visas som paneler. Knappen före reglaget gör en panel bred (ikon och text) eller liten (endast ikon). Appens avsnitt är alltid ikoner i en rad under panelerna.</string>
+    <string name="favoritesTilesHint">Favoriter visas som paneler. Knappen före reglaget gör en panel bred (ikon och text) eller liten (endast ikon).</string>
     <string name="experimentalTitle">Experimentella funktioner</string>
     <string name="experimentalDesc">Funktioner på prov, avstängda som standard</string>
     <string name="experimentalIntro">Nya funktioner som vi provar. De är avstängda som standard och kan ändras, flyttas till de vanliga inställningarna eller tas bort.</string>
@@ -4468,7 +4468,7 @@
     <string name="categoriesOgneliss">Ogneliss-kategorier</string>
     <string name="smartFoldersManage">Hantera smarta mappar</string>
     <string name="smartFoldersHint">En smart mapp är ett filter för dina mejl. Den sparas bara på den här enheten och skickas inte till servern; mejlen ligger kvar i sina mappar, kopieras inte och ger inga extra aviseringar. En avstängd mapp försvinner från menyn.</string>
-    <string name="smartTilesHint">Rutor i menyn: dra för att ändra ordningen; knappen bredvid reglaget ändrar storleken.</string>
+    <string name="smartTilesHint">En aktiverad mapp är en panel i ”Favoriter” i sidomenyn. Panelernas storlek och ordning ändras där, i ”Anpassa favoriter”.</string>
     <string name="smartFolderCreate">Skapa smart mapp</string>
     <string name="smartFolderNew">Ny smart mapp</string>
     <string name="smartFolderEdit">Redigera smart mapp</string>
@@ -4506,7 +4506,6 @@
     <string name="smartPresetMentions">Omnämnanden</string>
     <string name="favoritesGroupMail">E-post</string>
     <string name="favoritesGroupApps">Avsnitt</string>
-    <string name="favoritesSmartHint">Olästa, flaggade, uppföljning, senare, VIP och med bilagor är nu smarta mappar: slå på dem du behöver</string>
     <string name="smartScopeView">Öppen brevlåda</string>
     <string name="smartScopeHint">Öppen brevlåda är den som valts i menyn (i ”Alla brevlådor” eller en grupp – alla deras brevlådor). En mapp med valda brevlådor syns i menyn bara när någon av dem är öppen: jobb- och privatbrevlådan får egna smarta mappar.</string>
     <string name="tasksShow">Visa uppgifter</string>
@@ -4666,4 +4665,5 @@
     <string name="gmailStep1Open">Öppna Google-inställningar</string>
     <string name="gmailStep2">Skapa ett applösenord. Namnet är valfritt, till exempel Ogneliss.</string>
     <string name="gmailStep3">Kopiera lösenordet på 16 bokstäver och klistra in det i fältet nedan.</string>
+    <string name="smartFoldersManageHint">Skapa en egen, ändra villkor, ta bort</string>
 </resources>

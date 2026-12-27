@@ -26,6 +26,7 @@ import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../services/mail/focus_mode_service.dart' show focusModeProvider;
 import '../../settings/providers/account_groups_provider.dart' show activeGroupAccountIdsProvider, activeGroupIdProvider;
 import 'drawer_prefs.dart' show DrawerQuickItem, hiddenQuickItemsProvider;
+import 'favorites_merge.dart';
 import 'mail_providers.dart';
 
 class SmartFolder {
@@ -85,8 +86,8 @@ class SmartFolder {
   });
 
   /// Предустановленные папки (29.11.2026, просьба владельца): как «папки
-  /// поиска» Outlook. Первые три включены, остальные — в «Умных папках»
-  /// выключены, их можно включить.
+  /// поиска» Outlook. Первые три включены, остальные — выключены, их можно
+  /// включить в «Настроить избранное» и в «Умных папках».
   static const presets = <SmartFolder>[
     SmartFolder(id: 'preset_unread', name: '', preset: 'smartPresetUnread', flags: {MailFilter.unread}, followView: true),
     SmartFolder(id: 'preset_flagged', name: '', preset: 'smartPresetFlagged', flags: {MailFilter.flagged}, followView: true),
@@ -296,6 +297,7 @@ class SmartFoldersNotifier extends Notifier<List<SmartFolder>> {
   @override
   List<SmartFolder> build() {
     final prefs = ref.read(sharedPrefsProvider);
+    mergeSmartIntoFavorites(prefs);
     var list = <SmartFolder>[];
     try {
       final raw = prefs.getString(prefsKey);
@@ -355,18 +357,14 @@ class SmartFoldersNotifier extends Notifier<List<SmartFolder>> {
     await _persist();
   }
 
-  /// Включить или выключить (выключенная пропадает из меню).
+  /// Включить или выключить: выключенная пропадает из меню (открытая —
+  /// закрывается), но остаётся кнопкой на карточке ящика в «Моих аккаунтах»,
+  /// если её туда вынесли.
   Future<void> setEnabled(String id, bool on) async {
     state = [for (final f in state) f.id == id ? f.copyWith(enabled: on) : f];
-    await _persist();
-  }
-
-  /// Новый порядок (перетаскивание в «Умных папках»).
-  Future<void> reorder(int from, int to) async {
-    final list = [...state];
-    final f = list.removeAt(from);
-    list.insert(to > from ? to - 1 : to, f);
-    state = list;
+    if (!on && ref.read(smartFolderSelectionProvider)?.id == id) {
+      ref.read(smartFolderSelectionProvider.notifier).close();
+    }
     await _persist();
   }
 
@@ -435,11 +433,11 @@ final smartFolderSelectionProvider =
     NotifierProvider<SmartFolderSelection, ({String id, String view})?>(SmartFolderSelection.new);
 
 /// Открытая умная папка (id); null — обычная лента. Вид ленты сменился,
-/// папку выключили или удалили — null сразу, без ожидания.
+/// папку удалили — null сразу, без ожидания.
 final selectedSmartFolderProvider = Provider<String?>((ref) {
   final sel = ref.watch(smartFolderSelectionProvider);
   if (sel == null || smartViewKey(ref.watch) != sel.view) return null;
-  return ref.watch(smartFoldersProvider).any((f) => f.id == sel.id && f.enabled) ? sel.id : null;
+  return ref.watch(smartFoldersProvider).any((f) => f.id == sel.id) ? sel.id : null;
 });
 
 /// Открытая умная папка; null — обычная лента.
@@ -567,11 +565,10 @@ IconData smartFolderAutoIcon(SmartFolder f) {
 }
 
 /// Свёрнутые разделы бокового меню (29.11.2026, просьба владельца: «Папки»
-/// свернуть и пользоваться только умными папками): «folders», «smart».
+/// свернуть и пользоваться только умными папками): «folders».
 class DrawerSectionsNotifier extends Notifier<Set<String>> {
   static const prefsKey = 'drawer_collapsed_sections_v1';
   static const folders = 'folders';
-  static const smart = 'smart';
 
   @override
   Set<String> build() => {...?ref.read(sharedPrefsProvider).getStringList(prefsKey)};

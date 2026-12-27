@@ -3868,7 +3868,7 @@
     <string name="notifyLinesHint">Kolik řádků zprávy ukázat v rozbaleném oznámení. Pro 8 a 12 řádků musí být text v zařízení; jinak se zobrazí začátek.</string>
     <string name="tileIconOnly">Jen ikona</string>
     <string name="tileIconText">Ikona a popisek</string>
-    <string name="favoritesTilesHint">Oblíbené jsou dlaždice. Tlačítko před přepínačem udělá dlaždici širokou (ikona a popisek) nebo malou (jen ikona). Oddíly aplikace jsou vždy ikony v řadě pod dlaždicemi.</string>
+    <string name="favoritesTilesHint">Oblíbené jsou dlaždice. Tlačítko před přepínačem udělá dlaždici širokou (ikona a popisek) nebo malou (jen ikona).</string>
     <string name="experimentalTitle">Experimentální funkce</string>
     <string name="experimentalDesc">Funkce na zkoušku, ve výchozím stavu vypnuté</string>
     <string name="experimentalIntro">Nové funkce, které zkoušíme. Ve výchozím stavu jsou vypnuté; mohou se změnit, přejít do hlavního nastavení nebo zmizet.</string>
@@ -4501,7 +4501,7 @@
     <string name="categoriesOgneliss">Kategorie Ogneliss</string>
     <string name="smartFoldersManage">Spravovat chytré složky</string>
     <string name="smartFoldersHint">Chytrá složka je filtr vašich e-mailů. Ukládá se jen v tomto zařízení a na server se neodesílá; e-maily zůstávají ve svých složkách, nekopírují se a nevyvolávají další oznámení. Vypnutá složka z nabídky zmizí.</string>
-    <string name="smartTilesHint">Dlaždice v nabídce: pořadí změníte přetažením, velikost tlačítkem vedle přepínače.</string>
+    <string name="smartTilesHint">Zapnutá složka je dlaždice v části „Oblíbené“ v postranní nabídce. Velikost a pořadí dlaždic změníte tamtéž, v „Upravit oblíbené“.</string>
     <string name="smartFolderCreate">Vytvořit chytrou složku</string>
     <string name="smartFolderNew">Nová chytrá složka</string>
     <string name="smartFolderEdit">Upravit chytrou složku</string>
@@ -4539,7 +4539,6 @@
     <string name="smartPresetMentions">Zmínky</string>
     <string name="favoritesGroupMail">Pošta</string>
     <string name="favoritesGroupApps">Sekce</string>
-    <string name="favoritesSmartHint">Nepřečtené, s příznakem, ke sledování, později, VIP a s přílohami jsou teď chytré složky: zapněte ty, které potřebujete</string>
     <string name="smartScopeView">Otevřená schránka</string>
     <string name="smartScopeHint">Otevřená schránka je ta vybraná v nabídce (v zobrazení „Všechny schránky“ nebo ve skupině všechny jejich schránky). Složka s vybranými schránkami je v nabídce vidět, jen když je jedna z nich otevřená: pracovní a osobní schránka mají vlastní chytré složky.</string>
     <string name="tasksShow">Zobrazovat úkoly</string>
@@ -4699,4 +4698,5 @@
     <string name="gmailStep1Open">Otevřít nastavení Google</string>
     <string name="gmailStep2">Vytvořte heslo aplikace. Název může být libovolný, například Ogneliss.</string>
     <string name="gmailStep3">Zkopírujte heslo ze 16 písmen a vložte ho do pole níže.</string>
+    <string name="smartFoldersManageHint">Vytvořit vlastní, změnit podmínky, odstranit</string>
 </resources>

@@ -1,5 +1,5 @@
 // Боковое меню в настоящей оболочке (26.12.2026, обзор интерфейса): папкам —
-// не меньше четырёх строк, разделы — рядом значков, группа не мешает
+// не меньше четырёх строк, разделы — плитками «Избранного», группа не мешает
 // открыть папку, «Назад» закрывает меню, мышь тащит письмо на папку, а не
 // удаляет его свайпом.
 import 'dart:convert';
@@ -12,7 +12,7 @@ import 'package:ogneliss/features/mail/providers/mail_providers.dart';
 import 'package:ogneliss/features/mail/widgets/mail_drag.dart';
 import 'package:ogneliss/features/mail/widgets/mail_drawer.dart';
 import 'package:ogneliss/features/settings/providers/account_groups_provider.dart';
-import 'package:ogneliss/widgets/common/icon_row.dart';
+import 'package:ogneliss/widgets/common/tile_grid.dart';
 
 import '../support/menu_harness.dart';
 
@@ -36,11 +36,15 @@ void main() {
       if (!desktop) await openMenu(t);
       expect(fullFolderRows(t), greaterThanOrEqualTo(4));
       expect(errors, isEmpty);
-      // Разделы — значками в одном ряду, с названием для экранного чтения.
-      final icons = _inMenu(find.byType(IconRow));
-      expect(icons, findsOneWidget);
-      expect(t.getSize(icons).height, lessThanOrEqualTo(104));
-      expect(find.descendant(of: icons, matching: find.byTooltip('Поручения')), findsOneWidget);
+      // Почта, умные папки и разделы — одной сеткой (27.12.2026); разделы —
+      // маленькими плитками с названием в подсказке и для экранного чтения.
+      final grid = _inMenu(find.byType(TileGrid));
+      expect(grid, findsOneWidget);
+      expect(_inMenu(find.text('Умные папки')), findsNothing);
+      for (final id in ['allMail', 'smart:preset_unread', 'assignments']) {
+        expect(find.descendant(of: grid, matching: find.byKey(ValueKey('tile_$id'))), findsOneWidget, reason: id);
+      }
+      expect(find.descendant(of: grid, matching: find.byTooltip('Поручения')), findsOneWidget);
       await done(t, db);
     });
   }
@@ -100,7 +104,7 @@ void main() {
 
   testWidgets('мышь тащит письмо на папку, а не свайпает его в корзину', (t) async {
     catchOverflow('мышь');
-    final prefs = await prefsOf({'drawer_sections_hidden': ['smart']});
+    final prefs = await prefsOf();
     final db = (await t.runAsync(() => seed()))!;
     await pumpShell(t, db: db, prefs: prefs, size: const Size(1440, 900), desktop: true);
     final from = t.getCenter(find.textContaining('Смета по ремонту № 2').first);

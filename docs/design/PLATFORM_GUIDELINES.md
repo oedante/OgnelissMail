@@ -116,6 +116,7 @@ Interface Guidelines (HIG). Ссылки — в конце.
 | Пустой экран | `EmptyState` | текст по центру |
 | Действия по порядку | `NumberedSteps` | длинный абзац |
 | Выбор темы | `showThemeQuickSheet` | своё окно |
+| Плитки в боковом меню | `TileGrid`: размер, порядок и показ — в «Настроить избранное» | отдельный раздел или ряд значков |
 | Сообщение | `showInlineError`, `showInlineNotice`, `quietNotice` | `SnackBar` |
 
 Одно действие — один значок: «В спам» — `report`, «Создать задачу» —

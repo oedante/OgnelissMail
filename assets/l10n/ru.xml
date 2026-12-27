@@ -3889,7 +3889,7 @@
     <string name="notifyLinesHint">Сколько строк начала письма показать в раскрытом уведомлении. Для 8 и 12 строк нужен загруженный текст письма — иначе покажется начало.</string>
     <string name="tileIconOnly">Только значок</string>
     <string name="tileIconText">Значок и подпись</string>
-    <string name="favoritesTilesHint">Избранное — плитками. Кнопка перед переключателем: широкая плитка со значком и подписью или маленькая, только значок. Разделы приложения — всегда значками, рядом под плитками.</string>
+    <string name="favoritesTilesHint">Избранное — плитками. Кнопка перед переключателем: широкая плитка со значком и подписью или маленькая, только значок.</string>
     <string name="experimentalTitle">Экспериментальный функционал</string>
     <string name="experimentalDesc">Функции на пробе, по умолчанию выключены</string>
     <string name="experimentalIntro">Здесь — новые функции, которые мы пробуем. По умолчанию они выключены; могут измениться, перейти в основные настройки или уйти.</string>
@@ -4522,7 +4522,7 @@
     <string name="categoriesOgneliss">Категории Ogneliss</string>
     <string name="smartFoldersManage">Настроить умные папки</string>
     <string name="smartFoldersHint">Умная папка — это отбор писем по условиям. Она хранится только на этом устройстве и на сервер не уходит; письма остаются в своих папках, не копируются и не дают лишних уведомлений. Выключенная папка пропадает из меню.</string>
-    <string name="smartTilesHint">Плитки в меню: порядок — перетаскиванием, размер — кнопкой рядом с выключателем.</string>
+    <string name="smartTilesHint">Включённая папка — плитка в «Избранное» бокового меню. Размер и порядок плиток — там же, в «Настроить избранное».</string>
     <string name="smartFolderCreate">Создать умную папку</string>
     <string name="smartFolderNew">Новая умная папка</string>
     <string name="smartFolderEdit">Изменить умную папку</string>
@@ -4560,7 +4560,6 @@
     <string name="smartPresetMentions">Упоминания</string>
     <string name="favoritesGroupMail">Почта</string>
     <string name="favoritesGroupApps">Разделы</string>
-    <string name="favoritesSmartHint">Непрочитанные, с флажком, на контроле, позже, VIP и с вложениями — теперь умные папки: включите нужные</string>
     <string name="smartScopeView">Открытый ящик</string>
     <string name="smartScopeHint">Открытый ящик — тот, что выбран в меню (во «Всех ящиках» и группе — все их ящики). Папка с выбранными ящиками видна в меню, только когда открыт один из них: у рабочего и личного ящика — свои умные папки.</string>
     <string name="tasksShow">Показывать задачи</string>
@@ -4720,4 +4719,5 @@
     <string name="gmailStep1Open">Открыть настройки Google</string>
     <string name="gmailStep2">Создайте пароль приложения. Название — любое, например Ogneliss.</string>
     <string name="gmailStep3">Скопируйте пароль из 16 букв и вставьте его в поле ниже.</string>
+    <string name="smartFoldersManageHint">Создать свою, изменить условия, удалить</string>
 </resources>

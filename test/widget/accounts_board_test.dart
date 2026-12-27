@@ -21,7 +21,7 @@ import 'package:ogneliss/data/models/folder_model.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart';
-import 'package:ogneliss/features/mail/providers/smart_folders.dart' show selectedSmartFolderProvider;
+import 'package:ogneliss/features/mail/providers/smart_folders.dart' show smartFoldersProvider, selectedSmartFolderProvider;
 import 'package:ogneliss/features/mail/providers/start_screen.dart';
 import 'package:ogneliss/features/mail/screens/accounts_board_screen.dart';
 import 'package:ogneliss/features/settings/providers/settings_provider.dart';
@@ -190,6 +190,17 @@ void main() {
     await settle(find.text('ЛЕНТА'));
     await tester.pump();
     expect(container.read(activeAccountProvider)?.id, 'a1');
+    expect(container.read(selectedSmartFolderProvider), 'preset_unread');
+
+    // Скрыли её в меню — лента закрылась, а кнопка на карточке работает.
+    await container.read(smartFoldersProvider.notifier).setEnabled('preset_unread', false);
+    await tester.pump();
+    expect(container.read(selectedSmartFolderProvider), isNull);
+    router.go('/accounts');
+    await settle(smartChip);
+    await tester.tap(smartChip);
+    await settle(find.text('ЛЕНТА'));
+    await tester.pump();
     expect(container.read(selectedSmartFolderProvider), 'preset_unread');
 
     // Долгое нажатие — «Папки на карточке»: «Входящие» тоже на выбор, первыми

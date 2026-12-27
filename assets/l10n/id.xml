@@ -3808,7 +3808,7 @@
     <string name="notifyLinesHint">Berapa baris pesan yang ditampilkan di notifikasi yang dibuka. 8 dan 12 baris butuh teks pesan di perangkat; jika tidak, hanya awalnya yang tampil.</string>
     <string name="tileIconOnly">Hanya ikon</string>
     <string name="tileIconText">Ikon dan label</string>
-    <string name="favoritesTilesHint">Favorit tampil sebagai ubin. Tombol sebelum sakelar membuat ubin lebar (ikon dan label) atau kecil (hanya ikon). Bagian aplikasi selalu berupa ikon, dalam satu baris di bawah ubin.</string>
+    <string name="favoritesTilesHint">Favorit tampil sebagai ubin. Tombol sebelum sakelar membuat ubin lebar (ikon dan label) atau kecil (hanya ikon).</string>
     <string name="experimentalTitle">Fitur eksperimental</string>
     <string name="experimentalDesc">Fitur uji coba, nonaktif secara bawaan</string>
     <string name="experimentalIntro">Fitur baru yang sedang kami coba. Nonaktif secara bawaan; bisa berubah, pindah ke pengaturan utama, atau dihapus.</string>
@@ -4441,7 +4441,7 @@
     <string name="categoriesOgneliss">Kategori Ogneliss</string>
     <string name="smartFoldersManage">Kelola folder pintar</string>
     <string name="smartFoldersHint">Folder pintar adalah filter untuk email Anda. Disimpan hanya di perangkat ini dan tidak dikirim ke server; email tetap di foldernya, tidak disalin, dan tidak menimbulkan notifikasi tambahan. Folder yang dimatikan hilang dari menu.</string>
-    <string name="smartTilesHint">Ubin di menu: seret untuk mengubah urutan; tombol di samping sakelar mengubah ukuran.</string>
+    <string name="smartTilesHint">Folder yang aktif tampil sebagai ubin di “Favorit” pada menu samping. Ukuran dan urutan ubin diubah di sana, di “Sesuaikan favorit”.</string>
     <string name="smartFolderCreate">Buat folder pintar</string>
     <string name="smartFolderNew">Folder pintar baru</string>
     <string name="smartFolderEdit">Ubah folder pintar</string>
@@ -4479,7 +4479,6 @@
     <string name="smartPresetMentions">Sebutan</string>
     <string name="favoritesGroupMail">Email</string>
     <string name="favoritesGroupApps">Bagian</string>
-    <string name="favoritesSmartHint">Belum dibaca, ditandai, dipantau, nanti, VIP, dan dengan lampiran kini menjadi folder pintar: aktifkan yang Anda perlukan</string>
     <string name="smartScopeView">Kotak surat yang dibuka</string>
     <string name="smartScopeHint">Kotak surat yang dibuka adalah yang dipilih di menu (di “Semua kotak surat” atau grup — semua kotak suratnya). Folder dengan kotak surat terpilih hanya muncul di menu saat salah satunya dibuka: kotak surat kerja dan pribadi punya folder pintar masing-masing.</string>
     <string name="tasksShow">Tampilkan tugas</string>
@@ -4639,4 +4638,5 @@
     <string name="gmailStep1Open">Buka setelan Google</string>
     <string name="gmailStep2">Buat sandi aplikasi. Namanya bebas, misalnya Ogneliss.</string>
     <string name="gmailStep3">Salin sandi 16 huruf itu dan tempel di kolom di bawah.</string>
+    <string name="smartFoldersManageHint">Buat sendiri, ubah syarat, hapus</string>
 </resources>

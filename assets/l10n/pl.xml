@@ -3889,7 +3889,7 @@
     <string name="notifyLinesHint">Ile wierszy wiadomości pokazać w rozwiniętym powiadomieniu. Dla 8 i 12 wierszy tekst musi być na urządzeniu; inaczej widać początek.</string>
     <string name="tileIconOnly">Tylko ikona</string>
     <string name="tileIconText">Ikona i podpis</string>
-    <string name="favoritesTilesHint">Ulubione są kafelkami. Przycisk przed przełącznikiem robi kafelek szeroki (ikona i podpis) lub mały (tylko ikona). Sekcje aplikacji to zawsze ikony w rzędzie pod kafelkami.</string>
+    <string name="favoritesTilesHint">Ulubione są kafelkami. Przycisk przed przełącznikiem robi kafelek szeroki (ikona i podpis) lub mały (tylko ikona).</string>
     <string name="experimentalTitle">Funkcje eksperymentalne</string>
     <string name="experimentalDesc">Funkcje testowe, domyślnie wyłączone</string>
     <string name="experimentalIntro">Nowe funkcje, które testujemy. Domyślnie wyłączone; mogą się zmienić, trafić do głównych ustawień lub zniknąć.</string>
@@ -4522,7 +4522,7 @@
     <string name="categoriesOgneliss">Kategorie Ogneliss</string>
     <string name="smartFoldersManage">Zarządzaj inteligentnymi folderami</string>
     <string name="smartFoldersHint">Inteligentny folder to filtr wiadomości. Jest zapisany tylko na tym urządzeniu i nie trafia na serwer; wiadomości zostają w swoich folderach, nie są kopiowane i nie dają dodatkowych powiadomień. Wyłączony folder znika z menu.</string>
-    <string name="smartTilesHint">Kafelki w menu: przeciągnij, aby zmienić kolejność; przycisk obok przełącznika zmienia rozmiar.</string>
+    <string name="smartTilesHint">Włączony folder to kafelek w sekcji „Ulubione” w menu bocznym. Rozmiar i kolejność kafelków zmienisz tam, w „Dostosuj ulubione”.</string>
     <string name="smartFolderCreate">Utwórz inteligentny folder</string>
     <string name="smartFolderNew">Nowy inteligentny folder</string>
     <string name="smartFolderEdit">Edytuj inteligentny folder</string>
@@ -4560,7 +4560,6 @@
     <string name="smartPresetMentions">Wzmianki</string>
     <string name="favoritesGroupMail">Poczta</string>
     <string name="favoritesGroupApps">Sekcje</string>
-    <string name="favoritesSmartHint">Nieprzeczytane, oflagowane, do kontroli, później, VIP i z załącznikami to teraz inteligentne foldery: włącz potrzebne</string>
     <string name="smartScopeView">Otwarta skrzynka</string>
     <string name="smartScopeHint">Otwarta skrzynka to ta wybrana w menu (w widoku „Wszystkie skrzynki” lub grupie — wszystkie ich skrzynki). Folder z wybranymi skrzynkami widać w menu tylko, gdy jedna z nich jest otwarta: skrzynka służbowa i prywatna mają własne inteligentne foldery.</string>
     <string name="tasksShow">Pokazuj zadania</string>
@@ -4720,4 +4719,5 @@
     <string name="gmailStep1Open">Otwórz ustawienia Google</string>
     <string name="gmailStep2">Utwórz hasło do aplikacji. Nazwa dowolna, na przykład Ogneliss.</string>
     <string name="gmailStep3">Skopiuj 16-literowe hasło i wklej je w polu poniżej.</string>
+    <string name="smartFoldersManageHint">Utwórz własny, zmień warunki, usuń</string>
 </resources>

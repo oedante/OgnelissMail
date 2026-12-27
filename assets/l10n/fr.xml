@@ -3841,7 +3841,7 @@
     <string name="notifyLinesHint">Nombre de lignes du message dans une notification développée. 8 et 12 lignes demandent le texte du message sur l’appareil ; sinon, le début s’affiche.</string>
     <string name="tileIconOnly">Icône seule</string>
     <string name="tileIconText">Icône et libellé</string>
-    <string name="favoritesTilesHint">Les favoris s’affichent en vignettes. Le bouton avant l’interrupteur rend une vignette large (icône et libellé) ou petite (icône seule). Les sections de l’application sont toujours des icônes, en ligne sous les vignettes.</string>
+    <string name="favoritesTilesHint">Les favoris s’affichent en vignettes. Le bouton avant l’interrupteur rend une vignette large (icône et libellé) ou petite (icône seule).</string>
     <string name="experimentalTitle">Fonctions expérimentales</string>
     <string name="experimentalDesc">Fonctions à l’essai, désactivées par défaut</string>
     <string name="experimentalIntro">Nouvelles fonctions à l’essai. Désactivées par défaut, elles peuvent changer, passer dans les réglages principaux ou disparaître.</string>
@@ -4474,7 +4474,7 @@
     <string name="categoriesOgneliss">Catégories Ogneliss</string>
     <string name="smartFoldersManage">Gérer les dossiers intelligents</string>
     <string name="smartFoldersHint">Un dossier intelligent est un filtre de vos e-mails. Il est enregistré uniquement sur cet appareil et n’est pas envoyé au serveur ; les e-mails restent dans leurs dossiers, ne sont pas copiés et ne génèrent pas de notifications en plus. Un dossier désactivé disparaît du menu.</string>
-    <string name="smartTilesHint">Tuiles du menu : faites glisser pour changer l’ordre ; le bouton à côté de l’interrupteur change la taille.</string>
+    <string name="smartTilesHint">Un dossier activé est une vignette dans « Favoris » du menu latéral. La taille et l’ordre des vignettes se règlent au même endroit, dans « Personnaliser les favoris ».</string>
     <string name="smartFolderCreate">Créer un dossier intelligent</string>
     <string name="smartFolderNew">Nouveau dossier intelligent</string>
     <string name="smartFolderEdit">Modifier le dossier intelligent</string>
@@ -4512,7 +4512,6 @@
     <string name="smartPresetMentions">Mentions</string>
     <string name="favoritesGroupMail">Courrier</string>
     <string name="favoritesGroupApps">Rubriques</string>
-    <string name="favoritesSmartHint">Non lus, avec indicateur, en suivi, plus tard, VIP et avec pièces jointes sont désormais des dossiers intelligents : activez ceux qu’il vous faut</string>
     <string name="smartScopeView">Boîte ouverte</string>
     <string name="smartScopeHint">La boîte ouverte est celle choisie dans le menu (dans « Toutes les boîtes » ou un groupe : toutes leurs boîtes). Un dossier avec des boîtes choisies n’apparaît dans le menu que si l’une d’elles est ouverte : boîtes pro et perso ont leurs propres dossiers intelligents.</string>
     <string name="tasksShow">Afficher les tâches</string>
@@ -4672,4 +4671,5 @@
     <string name="gmailStep1Open">Ouvrir les réglages Google</string>
     <string name="gmailStep2">Créez un mot de passe d’application. Le nom est libre, par exemple Ogneliss.</string>
     <string name="gmailStep3">Copiez le mot de passe de 16 lettres et collez-le dans le champ ci-dessous.</string>
+    <string name="smartFoldersManageHint">Créer le vôtre, modifier les conditions, supprimer</string>
 </resources>

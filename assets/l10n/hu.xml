@@ -3829,7 +3829,7 @@
     <string name="notifyLinesHint">Hány sort mutasson az üzenetből a kinyitott értesítés. 8 és 12 sorhoz a szövegnek a készüléken kell lennie, különben az eleje látszik.</string>
     <string name="tileIconOnly">Csak ikon</string>
     <string name="tileIconText">Ikon és felirat</string>
-    <string name="favoritesTilesHint">A kedvencek csempékként jelennek meg. A kapcsoló előtti gomb széles (ikon és felirat) vagy kicsi (csak ikon) csempét választ. Az alkalmazás részei mindig ikonok, egy sorban a csempék alatt.</string>
+    <string name="favoritesTilesHint">A kedvencek csempékként jelennek meg. A kapcsoló előtti gomb széles (ikon és felirat) vagy kicsi (csak ikon) csempét választ.</string>
     <string name="experimentalTitle">Kísérleti funkciók</string>
     <string name="experimentalDesc">Kipróbálható funkciók, alapból kikapcsolva</string>
     <string name="experimentalIntro">Új funkciók, amelyeket kipróbálunk. Alapból ki vannak kapcsolva; változhatnak, átkerülhetnek a fő beállításokba vagy megszűnhetnek.</string>
@@ -4462,7 +4462,7 @@
     <string name="categoriesOgneliss">Ogneliss-kategóriák</string>
     <string name="smartFoldersManage">Intelligens mappák kezelése</string>
     <string name="smartFoldersHint">Az intelligens mappa a levelek szűrője. Csak ezen az eszközön tárolódik, a szerverre nem kerül; a levelek a mappáikban maradnak, nem másolódnak, és nem adnak plusz értesítést. A kikapcsolt mappa eltűnik a menüből.</string>
-    <string name="smartTilesHint">Csempék a menüben: a sorrendet húzással, a méretet a kapcsoló melletti gombbal módosíthatja.</string>
+    <string name="smartTilesHint">A bekapcsolt mappa csempeként jelenik meg az oldalmenü „Kedvencek” részében. A csempék mérete és sorrendje ugyanott módosítható: „Kedvencek testreszabása”.</string>
     <string name="smartFolderCreate">Intelligens mappa létrehozása</string>
     <string name="smartFolderNew">Új intelligens mappa</string>
     <string name="smartFolderEdit">Intelligens mappa szerkesztése</string>
@@ -4500,7 +4500,6 @@
     <string name="smartPresetMentions">Említések</string>
     <string name="favoritesGroupMail">Levelezés</string>
     <string name="favoritesGroupApps">Részek</string>
-    <string name="favoritesSmartHint">Az olvasatlan, megjelölt, követendő, később, VIP és mellékletes levelek most intelligens mappák: kapcsolja be, amelyekre szüksége van</string>
     <string name="smartScopeView">Megnyitott postafiók</string>
     <string name="smartScopeHint">A megnyitott postafiók a menüben kiválasztott (a „Minden postafiók” nézetben vagy csoportban mindegyik postafiókjuk). A kiválasztott postafiókokhoz tartozó mappa csak akkor látszik a menüben, ha valamelyikük meg van nyitva: a munkahelyi és a személyes postafióknak saját intelligens mappái vannak.</string>
     <string name="tasksShow">Feladatok megjelenítése</string>
@@ -4660,4 +4659,5 @@
     <string name="gmailStep1Open">Google-beállítások megnyitása</string>
     <string name="gmailStep2">Hozzon létre alkalmazásjelszót. A neve bármi lehet, például Ogneliss.</string>
     <string name="gmailStep3">Másolja ki a 16 betűs jelszót, és illessze be az alábbi mezőbe.</string>
+    <string name="smartFoldersManageHint">Saját létrehozása, feltételek módosítása, törlés</string>
 </resources>

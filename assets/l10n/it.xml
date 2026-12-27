@@ -3835,7 +3835,7 @@
     <string name="notifyLinesHint">Quante righe del messaggio mostrare nella notifica espansa. Per 8 e 12 righe serve il testo sul dispositivo; altrimenti si vede l’inizio.</string>
     <string name="tileIconOnly">Solo icona</string>
     <string name="tileIconText">Icona ed etichetta</string>
-    <string name="favoritesTilesHint">I preferiti sono riquadri. Il pulsante prima dell’interruttore rende il riquadro largo (icona ed etichetta) o piccolo (solo icona). Le sezioni dell’app sono sempre icone, in fila sotto i riquadri.</string>
+    <string name="favoritesTilesHint">I preferiti sono riquadri. Il pulsante prima dell’interruttore rende il riquadro largo (icona ed etichetta) o piccolo (solo icona).</string>
     <string name="experimentalTitle">Funzioni sperimentali</string>
     <string name="experimentalDesc">Funzioni in prova, disattivate per impostazione predefinita</string>
     <string name="experimentalIntro">Nuove funzioni in prova. Sono disattivate per impostazione predefinita e possono cambiare, passare nelle impostazioni principali o sparire.</string>
@@ -4468,7 +4468,7 @@
     <string name="categoriesOgneliss">Categorie Ogneliss</string>
     <string name="smartFoldersManage">Gestisci cartelle smart</string>
     <string name="smartFoldersHint">Una cartella smart è un filtro delle tue email. Viene salvata solo su questo dispositivo e non inviata al server; le email restano nelle loro cartelle, non vengono copiate e non generano notifiche aggiuntive. Una cartella disattivata scompare dal menu.</string>
-    <string name="smartTilesHint">Riquadri nel menu: trascina per cambiare l’ordine; il pulsante accanto all’interruttore cambia la dimensione.</string>
+    <string name="smartTilesHint">Una cartella attiva è un riquadro in “Preferiti” nel menu laterale. Dimensione e ordine dei riquadri si cambiano lì, in “Personalizza preferiti”.</string>
     <string name="smartFolderCreate">Crea cartella smart</string>
     <string name="smartFolderNew">Nuova cartella smart</string>
     <string name="smartFolderEdit">Modifica cartella smart</string>
@@ -4506,7 +4506,6 @@
     <string name="smartPresetMentions">Menzioni</string>
     <string name="favoritesGroupMail">Posta</string>
     <string name="favoritesGroupApps">Sezioni</string>
-    <string name="favoritesSmartHint">Non letti, contrassegnati, da seguire, più tardi, VIP e con allegati ora sono cartelle smart: attiva quelle che ti servono</string>
     <string name="smartScopeView">Casella aperta</string>
     <string name="smartScopeHint">La casella aperta è quella scelta nel menu (in “Tutte le caselle” o in un gruppo, tutte le loro caselle). Una cartella con caselle scelte compare nel menu solo quando una di esse è aperta: casella di lavoro e personale hanno cartelle smart proprie.</string>
     <string name="tasksShow">Mostra attività</string>
@@ -4666,4 +4665,5 @@
     <string name="gmailStep1Open">Apri le impostazioni Google</string>
     <string name="gmailStep2">Crea una password per l’app. Il nome può essere qualsiasi, per esempio Ogneliss.</string>
     <string name="gmailStep3">Copia la password di 16 lettere e incollala nel campo qui sotto.</string>
+    <string name="smartFoldersManageHint">Creane una, cambia le condizioni, elimina</string>
 </resources>

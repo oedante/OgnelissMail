@@ -114,7 +114,7 @@ void main() {
 
     // «Новый телефон»: пустая база и настройки.
     final db2 = AppDatabase.forTesting(NativeDatabase(File('${dir.path}/b.db')));
-    SharedPreferences.setMockInitialValues({'drawer_quick_new_user': true});
+    SharedPreferences.setMockInitialValues({'drawer_quick_new_user': true, 'drawer_favorites_merged_v1': true});
     prefs = await SharedPreferences.getInstance();
     final report = await BackupService.restore(
       payload: payload,
@@ -144,6 +144,8 @@ void main() {
     expect(prefs.containsKey('app_pin_set'), isFalse, reason: 'сам PIN-код в копию не входит');
 
     expect(prefs.containsKey('drawer_quick_new_user'), isFalse, reason: 'восстановил копию — не новичок');
+    expect(prefs.containsKey('drawer_favorites_merged_v1'), isFalse,
+        reason: 'в копии меню прежнего вида — перенести ещё раз');
 
     // Повторное восстановление: ящик уже есть — не дублируется.
     final again = await BackupService.restore(

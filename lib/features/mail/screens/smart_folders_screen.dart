@@ -1,7 +1,8 @@
 // lib/features/mail/screens/smart_folders_screen.dart
 // «Умные папки» (29.11.2026, просьба владельца): список с выключателями
 // (выключенная пропадает из меню, как папка в «Синхронизации папок»),
-// порядок перетаскиванием, создание; окно папки — название и условия.
+// создание; окно папки — название и условия. Размер и порядок плиток — в
+// «Настроить избранное» бокового меню, вместе с остальными (27.12.2026).
 // Папки хранятся только на этом устройстве, на сервер не уходят.
 
 import 'dart:async';
@@ -21,7 +22,6 @@ import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../services/accounts/account_labels.dart' show accountLabelsProvider;
 import '../../settings/providers/categories_provider.dart';
 import '../../settings/providers/settings_provider.dart';
-import '../providers/drawer_prefs.dart' show FavoriteIconOnlyNotifier, favoriteIconOnlyProvider;
 import '../providers/mail_providers.dart';
 import '../providers/smart_folders.dart';
 
@@ -95,10 +95,6 @@ class SmartFoldersScreen extends ConsumerWidget {
     final accounts = ref.watch(accountsProvider);
     final notifier = ref.read(smartFoldersProvider.notifier);
     final missingPresets = SmartFolder.presets.any((p) => !folders.any((f) => f.id == p.id));
-    // Размер плитки в меню (30.11.2026, просьба владельца: умные папки —
-    // плитками, как «Избранное», с размером и порядком): значок с подписью
-    // или только значок; порядок — перетаскиванием строк.
-    final iconOnly = ref.watch(favoriteIconOnlyProvider);
     return Scaffold(
       appBar: TextScaleCapBar(
         child: AppBar(
@@ -114,17 +110,14 @@ class SmartFoldersScreen extends ConsumerWidget {
           ],
         ),
       ),
-      body: ReorderableListView(
+      body: ListView(
         padding: const EdgeInsets.only(bottom: 88),
-        header: Padding(
-          padding: const EdgeInsets.all(Space.l),
-          child: Text('${l10n.tr('smartFoldersHint')}\n\n${l10n.tr('smartTilesHint')}',
-              style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
-        ),
-        // onReorder, а не onReorderItem: см. reorder_index.dart (Аврора).
-        // ignore: deprecated_member_use
-        onReorder: (a, b) => unawaited(notifier.reorder(a, b)),
         children: [
+          Padding(
+            padding: const EdgeInsets.all(Space.l),
+            child: Text('${l10n.tr('smartFoldersHint')}\n\n${l10n.tr('smartTilesHint')}',
+                style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
+          ),
           for (final f in folders)
             ListTile(
               key: ValueKey('smart_row_${f.id}'),
@@ -132,24 +125,11 @@ class SmartFoldersScreen extends ConsumerWidget {
               title: Text(f.title(l10n.tr)),
               subtitle: Text(smartFolderSummary(f, l10n, accounts, labels: ref.watch(accountLabelsProvider)),
                   maxLines: 2, overflow: TextOverflow.ellipsis),
-              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                for (final key in [FavoriteIconOnlyNotifier.smartKey(f.id)])
-                  IconButton(
-                    key: ValueKey('smart_size_${f.id}'),
-                    tooltip: l10n.tr(iconOnly.contains(key) ? 'tileIconOnly' : 'tileIconText'),
-                    isSelected: iconOnly.contains(key),
-                    icon: Icon(iconOnly.contains(key) ? AppIcons.tile_small : AppIcons.tile_wide),
-                    // У выключенной папки плитки нет — и размера тоже.
-                    onPressed: f.enabled
-                        ? () => unawaited(ref.read(favoriteIconOnlyProvider.notifier).set(key, !iconOnly.contains(key)))
-                        : null,
-                  ),
-                Switch(
-                  key: ValueKey('smart_switch_${f.id}'),
-                  value: f.enabled,
-                  onChanged: (v) => unawaited(notifier.setEnabled(f.id, v)),
-                ),
-              ]),
+              trailing: Switch(
+                key: ValueKey('smart_switch_${f.id}'),
+                value: f.enabled,
+                onChanged: (v) => unawaited(notifier.setEnabled(f.id, v)),
+              ),
               onTap: () => unawaited(openSmartFolderEditor(Navigator.of(context), initial: f, isNew: false)),
             ),
         ],

@@ -3862,7 +3862,7 @@
     <string name="notifyLinesHint">Câte rânduri din mesaj să arate notificarea extinsă. Pentru 8 și 12 rânduri textul trebuie să fie pe dispozitiv; altfel apare începutul.</string>
     <string name="tileIconOnly">Doar pictogramă</string>
     <string name="tileIconText">Pictogramă și etichetă</string>
-    <string name="favoritesTilesHint">Favoritele apar ca plăci. Butonul dinaintea comutatorului face placa lată (pictogramă și etichetă) sau mică (doar pictogramă). Secțiunile aplicației sunt mereu pictograme, pe un rând sub plăci.</string>
+    <string name="favoritesTilesHint">Favoritele apar ca plăci. Butonul dinaintea comutatorului face placa lată (pictogramă și etichetă) sau mică (doar pictogramă).</string>
     <string name="experimentalTitle">Funcții experimentale</string>
     <string name="experimentalDesc">Funcții de probă, dezactivate implicit</string>
     <string name="experimentalIntro">Funcții noi pe care le încercăm. Sunt dezactivate implicit și se pot schimba, pot trece în setările principale sau pot dispărea.</string>
@@ -4495,7 +4495,7 @@
     <string name="categoriesOgneliss">Categorii Ogneliss</string>
     <string name="smartFoldersManage">Gestionează dosarele inteligente</string>
     <string name="smartFoldersHint">Un dosar inteligent este un filtru pentru e-mailuri. Este salvat doar pe acest dispozitiv și nu este trimis la server; e-mailurile rămân în dosarele lor, nu sunt copiate și nu dau notificări în plus. Un dosar dezactivat dispare din meniu.</string>
-    <string name="smartTilesHint">Plăcile din meniu: trageți pentru a schimba ordinea; butonul de lângă comutator schimbă dimensiunea.</string>
+    <string name="smartTilesHint">Un dosar activat este o placă în „Favorite” din meniul lateral. Dimensiunea și ordinea plăcilor se schimbă tot acolo, în „Personalizează favoritele”.</string>
     <string name="smartFolderCreate">Creează dosar inteligent</string>
     <string name="smartFolderNew">Dosar inteligent nou</string>
     <string name="smartFolderEdit">Editează dosarul inteligent</string>
@@ -4533,7 +4533,6 @@
     <string name="smartPresetMentions">Mențiuni</string>
     <string name="favoritesGroupMail">E-mail</string>
     <string name="favoritesGroupApps">Secțiuni</string>
-    <string name="favoritesSmartHint">Necitite, marcate, de urmărit, mai târziu, VIP și cu atașamente sunt acum dosare inteligente: activați-le pe cele necesare</string>
     <string name="smartScopeView">Căsuța deschisă</string>
     <string name="smartScopeHint">Căsuța deschisă este cea aleasă în meniu (în „Toate căsuțele” sau într-un grup — toate căsuțele lor). Un dosar cu căsuțe alese apare în meniu doar când una dintre ele este deschisă: căsuța de serviciu și cea personală au propriile dosare inteligente.</string>
     <string name="tasksShow">Afișează activitățile</string>
@@ -4693,4 +4692,5 @@
     <string name="gmailStep1Open">Deschide setările Google</string>
     <string name="gmailStep2">Creează o parolă pentru aplicație. Numele poate fi oricare, de exemplu Ogneliss.</string>
     <string name="gmailStep3">Copiază parola de 16 litere și lipește-o în câmpul de mai jos.</string>
+    <string name="smartFoldersManageHint">Creați unul propriu, modificați condițiile, ștergeți</string>
 </resources>

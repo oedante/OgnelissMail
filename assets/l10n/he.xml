@@ -3860,7 +3860,7 @@
     <string name="notifyLinesHint">כמה שורות מההודעה להציג בהתראה מורחבת. 8 ו-12 שורות דורשות את טקסט ההודעה במכשיר; אחרת תוצג ההתחלה.</string>
     <string name="tileIconOnly">סמל בלבד</string>
     <string name="tileIconText">סמל ותווית</string>
-    <string name="favoritesTilesHint">המועדפים מוצגים כאריחים. הכפתור לפני המתג הופך אריח לרחב (סמל ותווית) או לקטן (סמל בלבד). מדורי היישום הם תמיד סמלים, בשורה מתחת לאריחים.</string>
+    <string name="favoritesTilesHint">המועדפים מוצגים כאריחים. הכפתור לפני המתג הופך אריח לרחב (סמל ותווית) או לקטן (סמל בלבד).</string>
     <string name="experimentalTitle">תכונות ניסיוניות</string>
     <string name="experimentalDesc">תכונות בניסיון, כבויות כברירת מחדל</string>
     <string name="experimentalIntro">תכונות חדשות שאנחנו מנסים. הן כבויות כברירת מחדל ועשויות להשתנות, לעבור להגדרות הראשיות או להיעלם.</string>
@@ -4493,7 +4493,7 @@
     <string name="categoriesOgneliss">קטגוריות Ogneliss</string>
     <string name="smartFoldersManage">ניהול תיקיות חכמות</string>
     <string name="smartFoldersHint">תיקייה חכמה היא סינון של ההודעות שלך. היא נשמרת רק במכשיר הזה ואינה נשלחת לשרת; ההודעות נשארות בתיקיות שלהן, אינן מועתקות ואינן גורמות להתראות נוספות. תיקייה מכובה נעלמת מהתפריט.</string>
-    <string name="smartTilesHint">אריחים בתפריט: גררו כדי לשנות סדר; הכפתור ליד המתג משנה את הגודל.</string>
+    <string name="smartTilesHint">תיקייה פעילה היא אריח תחת „מועדפים” בתפריט הצד. את גודל האריחים ואת סדרם משנים שם, תחת „התאמה אישית של המועדפים”.</string>
     <string name="smartFolderCreate">צור תיקייה חכמה</string>
     <string name="smartFolderNew">תיקייה חכמה חדשה</string>
     <string name="smartFolderEdit">עריכת תיקייה חכמה</string>
@@ -4531,7 +4531,6 @@
     <string name="smartPresetMentions">אזכורים</string>
     <string name="favoritesGroupMail">דואר</string>
     <string name="favoritesGroupApps">מדורים</string>
-    <string name="favoritesSmartHint">לא נקראו, מסומנים בדגל, במעקב, מאוחר יותר, VIP ועם קבצים מצורפים — עכשיו תיקיות חכמות: הפעל את מה שצריך</string>
     <string name="smartScopeView">התיבה הפתוחה</string>
     <string name="smartScopeHint">התיבה הפתוחה היא זו שנבחרה בתפריט (ב״כל התיבות״ או בקבוצה — כל התיבות שלהם). תיקייה עם תיבות שנבחרו מופיעה בתפריט רק כשאחת מהן פתוחה: לתיבת העבודה ולתיבה האישית יש תיקיות חכמות משלהן.</string>
     <string name="tasksShow">הצגת משימות</string>
@@ -4691,4 +4690,5 @@
     <string name="gmailStep1Open">פתח את הגדרות Google</string>
     <string name="gmailStep2">צור סיסמת אפליקציה. השם יכול להיות כל שם, למשל Ogneliss.</string>
     <string name="gmailStep3">העתק את הסיסמה בת 16 האותיות והדבק אותה בשדה למטה.</string>
+    <string name="smartFoldersManageHint">יצירת תיקייה משלכם, שינוי תנאים, מחיקה</string>
 </resources>

@@ -3938,7 +3938,7 @@
     <string name="notifyLinesHint">عدد أسطر الرسالة في الإشعار الموسّع. يتطلب 8 و12 سطرًا وجود نص الرسالة على الجهاز، وإلا تظهر بدايتها.</string>
     <string name="tileIconOnly">الأيقونة فقط</string>
     <string name="tileIconText">الأيقونة والتسمية</string>
-    <string name="favoritesTilesHint">تظهر المفضلة كمربعات. الزر قبل المفتاح يجعل المربع عريضًا (أيقونة وتسمية) أو صغيرًا (أيقونة فقط). أقسام التطبيق أيقونات دائمًا، في صف أسفل المربعات.</string>
+    <string name="favoritesTilesHint">تظهر المفضلة كمربعات. الزر قبل المفتاح يجعل المربع عريضًا (أيقونة وتسمية) أو صغيرًا (أيقونة فقط).</string>
     <string name="experimentalTitle">ميزات تجريبية</string>
     <string name="experimentalDesc">ميزات قيد التجربة، معطّلة افتراضيًا</string>
     <string name="experimentalIntro">ميزات جديدة قيد التجربة. معطّلة افتراضيًا وقد تتغير أو تنتقل إلى الإعدادات الرئيسية أو تُزال.</string>
@@ -4571,7 +4571,7 @@
     <string name="categoriesOgneliss">فئات Ogneliss</string>
     <string name="smartFoldersManage">إدارة المجلدات الذكية</string>
     <string name="smartFoldersHint">المجلد الذكي هو تصفية لرسائلك. يُحفظ على هذا الجهاز فقط ولا يُرسل إلى الخادم؛ تبقى الرسائل في مجلداتها ولا تُنسخ ولا تسبب إشعارات إضافية. المجلد المعطّل يختفي من القائمة.</string>
-    <string name="smartTilesHint">البلاطات في القائمة: اسحب لتغيير الترتيب، والزر بجانب المفتاح يغيّر الحجم.</string>
+    <string name="smartTilesHint">المجلد المفعّل مربع في «المفضلة» في القائمة الجانبية. يمكن تغيير حجم المربعات وترتيبها هناك، في «تخصيص المفضلة».</string>
     <string name="smartFolderCreate">إنشاء مجلد ذكي</string>
     <string name="smartFolderNew">مجلد ذكي جديد</string>
     <string name="smartFolderEdit">تعديل المجلد الذكي</string>
@@ -4609,7 +4609,6 @@
     <string name="smartPresetMentions">الإشارات</string>
     <string name="favoritesGroupMail">البريد</string>
     <string name="favoritesGroupApps">الأقسام</string>
-    <string name="favoritesSmartHint">غير المقروءة والموسومة والمتابعة ولاحقًا وVIP وذات المرفقات أصبحت مجلدات ذكية: فعّل ما تحتاجه</string>
     <string name="smartScopeView">الصندوق المفتوح</string>
     <string name="smartScopeHint">الصندوق المفتوح هو المحدد في القائمة (في «كل الصناديق» أو المجموعة: كل صناديقها). المجلد ذو الصناديق المحددة يظهر في القائمة فقط عند فتح أحدها: لصندوق العمل والصندوق الشخصي مجلدات ذكية خاصة.</string>
     <string name="tasksShow">إظهار المهام</string>
@@ -4769,4 +4768,5 @@
     <string name="gmailStep1Open">فتح إعدادات Google</string>
     <string name="gmailStep2">أنشئ كلمة مرور للتطبيق. الاسم اختياري، مثل Ogneliss.</string>
     <string name="gmailStep3">انسخ كلمة المرور المكوّنة من 16 حرفًا والصقها في الحقل أدناه.</string>
+    <string name="smartFoldersManageHint">إنشاء مجلد خاص بك أو تغيير الشروط أو الحذف</string>
 </resources>

@@ -42,6 +42,35 @@ void main() {
     expect(tapped, 'allMail');
   });
 
+  // 27.12.2026: дыр в сетке нет, одинокой плитки в конце — тоже.
+  testWidgets('широкие занимают ряд до края; последняя не остаётся одна', (tester) async {
+    TileItem tile(String id, {bool small = false}) => TileItem(id: id, icon: Icons.inbox, label: id, iconOnly: small);
+    Future<void> grid(List<TileItem> items, double width) => tester.pumpWidget(MaterialApp(
+          home: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(width: width, child: TileGrid(padding: EdgeInsets.zero, items: items))),
+        ));
+    Rect at(String id) => tester.getRect(find.byKey(ValueKey('tile_$id')));
+
+    // Четыре колонки: рядом с широкой и маленькой вторая широкая не
+    // помещается — первая занимает ряд до края.
+    await grid([tile('a'), tile('s', small: true), tile('b'), tile('c')], 280);
+    expect(at('s').right, moreOrLessEquals(280));
+    expect(at('b').top, greaterThan(at('a').top));
+    expect(at('c').right, moreOrLessEquals(280));
+    // Последний ряд — как закончился.
+    await grid([tile('a'), tile('b'), tile('c')], 280);
+    expect(at('c').width, moreOrLessEquals(at('a').width));
+
+    // Пять колонок: пять клеток в ряду и одна плитка в следующем — вместо
+    // этого четыре и две.
+    await grid([tile('a'), for (var i = 0; i < 4; i++) tile('s$i', small: true)], 320);
+    expect(at('s2').top, at('s3').top);
+    expect(at('s2').top, greaterThan(at('a').top));
+    expect(at('s1').right, moreOrLessEquals(320));
+    expect(tester.takeException(), isNull);
+  });
+
   test('выбор «только значок» сохраняется', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -51,20 +80,29 @@ void main() {
     await c.read(favoriteIconOnlyProvider.notifier).set(key, true);
     await c.read(favoriteIconOnlyProvider.notifier).set('flagged', true);
     await c.read(favoriteIconOnlyProvider.notifier).set('flagged', false);
-    expect(c.read(favoriteIconOnlyProvider), {key});
+    // Разделы приложения — маленькими, пока их не сделают широкими.
+    expect(c.read(favoriteIconOnlyProvider), {...favoriteSections, key});
+    await c.read(favoriteIconOnlyProvider.notifier).set('contacts', false);
     final again = ProviderContainer(overrides: [sharedPrefsProvider.overrideWithValue(prefs)]);
     addTearDown(again.dispose);
-    expect(again.read(favoriteIconOnlyProvider), {key});
+    expect(again.read(favoriteIconOnlyProvider), {...favoriteSections, key}..remove('contacts'));
   });
 
   // 1.10.5 (просьба владельца 03.11.2026): порядок плиток — свой.
-  test('порядок плиток: сохранённый, новые — следом в прежнем порядке', () async {
+  test('порядок плиток: сохранённый, новые — рядом с обычной соседкой', () async {
     const items = ['allMail', 'unread', 'flagged', 'folder:a/INBOX', 'settings'];
     expect(orderFavorites(items, (s) => s, const []), items);
     expect(orderFavorites(items, (s) => s, const ['settings', 'folder:a/INBOX', 'allMail']),
         ['settings', 'folder:a/INBOX', 'allMail', 'unread', 'flagged']);
     // Ключи плиток, которых больше нет, не мешают.
-    expect(orderFavorites(items, (s) => s, const ['gone', 'flagged']), ['flagged', 'allMail', 'unread', 'folder:a/INBOX', 'settings']);
+    expect(orderFavorites(items, (s) => s, const ['gone', 'settings', 'folder:a/INBOX']),
+        ['allMail', 'unread', 'flagged', 'settings', 'folder:a/INBOX']);
+    // Обычный порядок: почта, умные папки, избранные папки, разделы.
+    expect(orderFavorites(['notes', 'folder:a/x', 'contacts', 'smart:s1', 'allMail', 'group:g', 'allAccounts'], (s) => s, const []),
+        ['group:g', 'allAccounts', 'allMail', 'smart:s1', 'folder:a/x', 'contacts', 'notes']);
+    // Порядок сохранён до объединения: умные папки — рядом с почтой.
+    expect(orderFavorites(['allMail', 'smart:s1', 'smart:s2', 'contacts', 'notes'], (s) => s, const ['notes', 'allMail', 'contacts']),
+        ['notes', 'allMail', 'smart:s1', 'smart:s2', 'contacts']);
 
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -74,6 +112,11 @@ void main() {
     final again = ProviderContainer(overrides: [sharedPrefsProvider.overrideWithValue(prefs)]);
     addTearDown(again.dispose);
     expect(again.read(favoriteOrderProvider), ['settings', 'allMail']);
+    // Перетащили в другом ящике: его плитки — по-новому, папка первого ящика
+    // остаётся на своём месте.
+    await again.read(favoriteOrderProvider.notifier).set(['allMail', 'folder:a/x', 'settings']);
+    await again.read(favoriteOrderProvider.notifier).set(['settings', 'folder:b/y', 'allMail']);
+    expect(again.read(favoriteOrderProvider), ['settings', 'folder:a/x', 'folder:b/y', 'allMail']);
     await again.read(favoriteOrderProvider.notifier).reset();
     expect(again.read(favoriteOrderProvider), isEmpty);
   });

@@ -265,7 +265,6 @@ class PhoneLayoutSections extends ConsumerWidget {
       SettingsGroup(children: [
         for (final (section, icon, title) in [
           (DrawerSection.folders, AppIcons.folder, l10n.tr('folders')),
-          (DrawerSection.smart, AppIcons.manage_search, l10n.tr('smartFolders')),
           (DrawerSection.favorites, AppIcons.star, l10n.tr('favorites')),
         ])
           SettingsSwitchItem(

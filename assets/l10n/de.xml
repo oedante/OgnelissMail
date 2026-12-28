@@ -522,8 +522,6 @@
     <string name="templateClarify">Bitte klären Sie folgende Punkte:</string>
     <string name="templateInProgress">In Bearbeitung. Ich melde mich mit dem Ergebnis.</string>
     <string name="templateMeetingOk">Ich komme, danke!</string>
-    <string name="templateThankYou">Danke für die Information.</string>
-    <string name="templateWillDo">Wird erledigt.</string>
     <string name="templates">Vorlagen</string>
     <string name="textColor">Textfarbe</string>
     <string name="threading">Unterhaltungen</string>
@@ -904,14 +902,14 @@
     <string name="signature">Signatur</string>
     <string name="appendSignature">Signatur an neue E-Mails anfügen</string>
     <string name="phoneForField">Telefon (für {phone})</string>
-    <string name="signatureFieldsHelp">In Antwortvorlagen werden {name}, {email}, {phone}, {date} und {time} beim Einfügen ausgefüllt. Die Telefonnummer stammt aus dem Feld oben.</string>
+    <string name="signatureFieldsHelp">{…}-Felder werden beim Einfügen ausgefüllt: Empfänger, Datum und Uhrzeit, Ihre Daten. Anrede und Signatur sind nicht nötig – sie stehen schon in der Nachricht. Die Telefonnummer stammt aus dem Feld oben.</string>
     <string name="sampleFullName">Max Mustermann</string>
     <string name="replyTemplates">Antwortvorlagen</string>
     <string name="noTemplatesYet">Noch keine Vorlagen.</string>
     <string name="newTemplate">Neue Vorlage</string>
     <string name="editTemplate">Vorlage bearbeiten</string>
     <string name="titleField">Titel</string>
-    <string name="templateBodyHint">Text (Felder wie {name} usw. möglich)</string>
+    <string name="templateBodyHint">Text</string>
     <string name="sortByPriority">Nach Priorität</string>
     <string name="sortByDue">Nach Fälligkeit</string>
     <string name="sortByCreated">Nach Erstellungsdatum</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Keine Signatur</string>
     <string name="signatureForNew">Signatur für neue Nachrichten</string>
     <string name="signatureForReplies">Signatur für Antworten und Weiterleitungen</string>
-    <string name="quickPhrases">Schnellphrasen</string>
     <string name="andNMore">und {n} weitere</string>
     <string name="moreN">{n} weitere</string>
     <string name="toYou">Ihnen</string>
@@ -2101,10 +2098,6 @@
     <string name="quickReplies">Schnellantwort</string>
     <string name="quickRepliesHint">Der Text wird in die Antwort eingefügt – prüfen und senden. Lange drücken – allen antworten</string>
     <string name="quickRepliesManage">Meine Antwortvorlagen</string>
-    <string name="quickReply1">Danke, zur Kenntnis genommen.</string>
-    <string name="quickReply2">Ich kümmere mich darum und melde mich mit dem Ergebnis.</string>
-    <string name="quickReply3">Einverstanden.</string>
-    <string name="quickReply4">Ich sehe es mir an und antworte heute.</string>
     <string name="quickReply5">Bitte rufen Sie mich zurück.</string>
     <string name="moveFolder">Ordner verschieben</string>
     <string name="newSubfolder">Neuer Unterordner</string>
@@ -3629,7 +3622,6 @@
     <string name="tmplApproveB">Bitte prüfen und freigeben. Falls Sie Anmerkungen haben, geben Sie mir Bescheid.</string>
     <string name="tmplReviewT">Bitte um Rückmeldung</string>
     <string name="tmplReviewB">Bitte sehen Sie es sich an und geben Sie mir bis Ende der Woche Rückmeldung.</string>
-    <string name="tmplReceivedT">Erhalten, antworte später</string>
     <string name="tmplReceivedB">Ihre Nachricht ist angekommen, ich antworte später.</string>
     <string name="exchangeHiddenTitle">Exchange-Postfächer ausgeblendet: {n}</string>
     <string name="exchangeHiddenDesc">Exchange wird in dieser Version nicht unterstützt. Die Postfächer und ihre Daten bleiben auf dem Gerät und kehren in einer Version mit Exchange zurück. Sie können die E-Mail per IMAP hinzufügen.</string>

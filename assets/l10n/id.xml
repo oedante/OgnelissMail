@@ -522,8 +522,6 @@
     <string name="templateClarify">Mohon klarifikasi hal-hal berikut:</string>
     <string name="templateInProgress">Diterima dan sedang dikerjakan. Hasilnya akan saya kabarkan.</string>
     <string name="templateMeetingOk">Saya hadir, terima kasih!</string>
-    <string name="templateThankYou">Terima kasih atas informasinya.</string>
-    <string name="templateWillDo">Akan dikerjakan.</string>
     <string name="templates">Template</string>
     <string name="textColor">Warna teks</string>
     <string name="threading">Pengelompokan email</string>
@@ -904,14 +902,14 @@
     <string name="signature">Tanda tangan</string>
     <string name="appendSignature">Tambahkan tanda tangan ke email baru</string>
     <string name="phoneForField">Telepon (untuk {phone})</string>
-    <string name="signatureFieldsHelp">Dalam template balasan, {name}, {email}, {phone}, {date}, dan {time} diisi saat template disisipkan. Nomor telepon diambil dari kolom di atas.</string>
+    <string name="signatureFieldsHelp">Kolom {…} diisi saat template disisipkan: penerima, tanggal dan waktu, data Anda. Salam dan tanda tangan tidak perlu ditambahkan karena sudah ada di email. Nomor telepon diambil dari kolom di atas.</string>
     <string name="sampleFullName">Budi Santoso</string>
     <string name="replyTemplates">Template balasan</string>
     <string name="noTemplatesYet">Belum ada template.</string>
     <string name="newTemplate">Template baru</string>
     <string name="editTemplate">Edit template</string>
     <string name="titleField">Judul</string>
-    <string name="templateBodyHint">Isi (bisa memakai kolom seperti {name})</string>
+    <string name="templateBodyHint">Isi</string>
     <string name="sortByPriority">Menurut prioritas</string>
     <string name="sortByDue">Menurut tenggat</string>
     <string name="sortByCreated">Menurut tanggal dibuat</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Tanpa tanda tangan</string>
     <string name="signatureForNew">Tanda tangan untuk email baru</string>
     <string name="signatureForReplies">Tanda tangan untuk balasan dan teruskan</string>
-    <string name="quickPhrases">Frasa cepat</string>
     <string name="andNMore">dan {n} lainnya</string>
     <string name="moreN">{n} lainnya</string>
     <string name="toYou">Anda</string>
@@ -2087,10 +2084,6 @@
     <string name="quickReplies">Balasan cepat</string>
     <string name="quickRepliesHint">Teks akan masuk ke balasan — periksa lalu kirim. Tekan lama — balas semua</string>
     <string name="quickRepliesManage">Template balasan saya</string>
-    <string name="quickReply1">Terima kasih, sudah diterima.</string>
-    <string name="quickReply2">Saya tangani dan akan kabari hasilnya.</string>
-    <string name="quickReply3">Disetujui.</string>
-    <string name="quickReply4">Saya periksa dulu dan membalas hari ini.</string>
     <string name="quickReply5">Mohon hubungi saya kembali.</string>
     <string name="moveFolder">Pindahkan folder</string>
     <string name="newSubfolder">Subfolder baru</string>
@@ -3604,7 +3597,6 @@
     <string name="tmplApproveB">Mohon ditinjau dan disetujui. Jika ada komentar, beri tahu saya.</string>
     <string name="tmplReviewT">Mohon berikan masukan</string>
     <string name="tmplReviewB">Mohon ditinjau dan berikan masukan Anda sebelum akhir minggu.</string>
-    <string name="tmplReceivedT">Diterima, saya balas nanti</string>
     <string name="tmplReceivedB">Email Anda sudah saya terima dan akan saya balas nanti.</string>
     <string name="exchangeHiddenTitle">Kotak surat Exchange disembunyikan: {n}</string>
     <string name="exchangeHiddenDesc">Exchange tidak didukung di versi ini. Kotak surat dan datanya tetap berada di perangkat ini dan akan kembali di versi yang mendukung Exchange. Email dapat ditambahkan lewat IMAP.</string>

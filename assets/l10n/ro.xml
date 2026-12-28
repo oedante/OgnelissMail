@@ -522,8 +522,6 @@
     <string name="templateClarify">Vă rog să clarificați următoarele aspecte:</string>
     <string name="templateInProgress">Preluat. Vă voi informa despre rezultate.</string>
     <string name="templateMeetingOk">Voi participa, mulțumesc!</string>
-    <string name="templateThankYou">Vă mulțumesc pentru informații.</string>
-    <string name="templateWillDo">Se va face.</string>
     <string name="templates">Șabloane</string>
     <string name="textColor">Culoarea textului</string>
     <string name="threading">Vizualizare conversații</string>
@@ -904,14 +902,14 @@
     <string name="signature">Semnătură</string>
     <string name="appendSignature">Adaugă semnătura la mesajele noi</string>
     <string name="phoneForField">Telefon (pentru {phone})</string>
-    <string name="signatureFieldsHelp">În șabloanele de răspuns, câmpurile {name}, {email}, {phone}, {date} și {time} se completează la inserarea șablonului. Telefonul provine din câmpul de mai sus.</string>
+    <string name="signatureFieldsHelp">Câmpurile {…} se completează la inserarea șablonului: destinatarul, data și ora, datele dvs. Nu este nevoie să adăugați salutul și semnătura – mesajul le conține deja. Telefonul provine din câmpul de mai sus.</string>
     <string name="sampleFullName">Ion Popescu</string>
     <string name="replyTemplates">Șabloane de răspuns</string>
     <string name="noTemplatesYet">Încă nu există șabloane.</string>
     <string name="newTemplate">Șablon nou</string>
     <string name="editTemplate">Editează șablonul</string>
     <string name="titleField">Titlu</string>
-    <string name="templateBodyHint">Text (poți folosi câmpuri precum {name})</string>
+    <string name="templateBodyHint">Text</string>
     <string name="sortByPriority">După prioritate</string>
     <string name="sortByDue">După termen</string>
     <string name="sortByCreated">După data creării</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Fără semnătură</string>
     <string name="signatureForNew">Semnătură pentru mesaje noi</string>
     <string name="signatureForReplies">Semnătură pentru răspunsuri și redirecționări</string>
-    <string name="quickPhrases">Fraze rapide</string>
     <string name="andNMore">și încă {n}</string>
     <string name="moreN">încă {n}</string>
     <string name="toYou">ție</string>
@@ -2115,10 +2112,6 @@
     <string name="quickReplies">Răspuns rapid</string>
     <string name="quickRepliesHint">Textul ajunge în răspuns – verifică-l și trimite. Apăsare lungă – răspunde tuturor</string>
     <string name="quickRepliesManage">Șabloanele mele de răspuns</string>
-    <string name="quickReply1">Mulțumesc, am luat act.</string>
-    <string name="quickReply2">Mă ocup și vă anunț rezultatul.</string>
-    <string name="quickReply3">Aprobat.</string>
-    <string name="quickReply4">Mă uit și răspund azi.</string>
     <string name="quickReply5">Vă rog să mă sunați.</string>
     <string name="moveFolder">Mută dosarul</string>
     <string name="newSubfolder">Subdosar nou</string>
@@ -3654,7 +3647,6 @@
     <string name="tmplApproveB">Vă rog să analizați și să aprobați. Dacă aveți observații, scrieți-mi.</string>
     <string name="tmplReviewT">Vă rog să transmiteți feedback</string>
     <string name="tmplReviewB">Vă rog să aruncați o privire și să-mi transmiteți feedback până la sfârșitul săptămânii.</string>
-    <string name="tmplReceivedT">Primit, voi răspunde mai târziu</string>
     <string name="tmplReceivedB">Mesajul a fost primit, voi răspunde mai târziu.</string>
     <string name="exchangeHiddenTitle">Cutii poștale Exchange ascunse: {n}</string>
     <string name="exchangeHiddenDesc">Exchange nu este acceptat în această versiune. Cutiile poștale și datele lor rămân pe acest dispozitiv și vor reveni într-o versiune cu Exchange. Poți adăuga e-mailul prin IMAP.</string>

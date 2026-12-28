@@ -118,10 +118,13 @@ abstract final class MailTags {
 
   /// Подставить поля в [text]. [html] — значения экранируются. Неизвестные
   /// и пустые поля пропадают; [cleanup] — убрать оставшиеся от них
-  /// запятые и пробелы (приветствие — одна строка).
-  static String apply(String text, MailTagValues values, {bool html = false, bool cleanup = false}) {
+  /// запятые и пробелы (приветствие — одна строка). [keepUnknown] — чужое в
+  /// скобках не трогать: в шаблоне письма «{сумма}» — место для своего текста.
+  static String apply(String text, MailTagValues values,
+      {bool html = false, bool cleanup = false, bool keepUnknown = false}) {
     var out = text.replaceAllMapped(_tagRe, (m) {
       final key = _canon[m.group(1)!.toLowerCase()];
+      if (key == null && keepUnknown) return m.group(0)!;
       final v = key == null ? '' : (values[key] ?? '');
       return html ? _esc(v) : v;
     });
@@ -138,6 +141,14 @@ abstract final class MailTags {
 
   /// Есть ли в тексте поля.
   static bool hasTags(String text) => _tagRe.hasMatch(text);
+
+  /// Есть ли поля получателя.
+  static bool hasRecipient(String text) => _tagRe
+      .allMatches(text)
+      .any((m) => (_canon[m.group(1)!.toLowerCase()] ?? '').startsWith('to_'));
+
+  /// Это поле «Доброе утро / Добрый день / Добрый вечер».
+  static bool isPartOfDay(String tag) => _canon[_tagRe.firstMatch(tag)?.group(1)?.toLowerCase()] == 'part_of_day';
 
   /// Строка после подстановки без лишних пробелов и запятых:
   /// «Здравствуйте, !» → «Здравствуйте!», «, коллеги» → «коллеги».

@@ -1,7 +1,6 @@
 // lib/features/compose/providers/templates_provider.dart
-// Подпись с динамическими полями и шаблоны ответов. Хранятся в SharedPreferences
-// (без миграции БД). Подстановка полей: {имя}/{name}, {email}, {телефон}/{phone},
-// {дата}/{date}, {время}/{time}, {фамилия-имя}/{fullname}.
+// Телефон для поля {телефон} и шаблоны писем. Хранятся в SharedPreferences
+// (без миграции БД). Поля подставляет services/mail/template_text.dart.
 
 import 'dart:async';
 import 'dart:convert';
@@ -11,27 +10,6 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../data/providers/shared_prefs_provider.dart';
-
-/// Подставить динамические поля в текст подписи/шаблона.
-String applyPlaceholders(String text, {String? name, String? email, String? phone}) {
-  final now = DateTime.now();
-  String two(int n) => n.toString().padLeft(2, '0');
-  final date = '${two(now.day)}.${two(now.month)}.${now.year}';
-  final time = '${two(now.hour)}:${two(now.minute)}';
-  final map = <String, String>{
-    'имя': name ?? '', 'name': name ?? '',
-    'email': email ?? '', 'почта': email ?? '',
-    'телефон': phone ?? '', 'phone': phone ?? '',
-    'дата': date, 'date': date,
-    'время': time, 'time': time,
-    'fullname': name ?? '', 'фио': name ?? '',
-  };
-  var out = text;
-  map.forEach((k, v) {
-    out = out.replaceAll('{$k}', v);
-  });
-  return out;
-}
 
 // ───────────────────────── Подпись ─────────────────────────
 
@@ -72,12 +50,6 @@ class SignatureNotifier extends StateNotifier<SignatureSettings> {
     state = state.copyWith(enabled: v);
     await _p.setBool('sig_enabled', v);
   }
-
-  /// Готовый текст подписи с подставленными полями (или пусто).
-  String render({String? name, String? email}) {
-    if (!state.enabled || state.template.trim().isEmpty) return '';
-    return applyPlaceholders(state.template, name: name, email: email, phone: state.phone);
-  }
 }
 
 final signatureProvider = StateNotifierProvider<SignatureNotifier, SignatureSettings>((ref) {
@@ -87,11 +59,20 @@ final signatureProvider = StateNotifierProvider<SignatureNotifier, SignatureSett
 // ───────────────────────── Шаблоны ответов ─────────────────────────
 
 /// Готовые шаблоны (1.8.0+118, просьба владельца 27.10.2026): тексты — в
-/// `assets/l10n` (`<id>T` — название, `<id>B` — текст), на языке приложения.
-/// Добавляются один раз; их можно изменить (становятся своими) и удалить.
-const builtInTemplateIds = [
-  'tmplFyi', 'tmplTakeOn', 'tmplMeeting', 'tmplNote', 'tmplApprove', 'tmplReview', 'tmplReceived',
+/// `assets/l10n`, на языке приложения. Добавляются один раз; их можно изменить
+/// (становятся своими) и удалить.
+///
+/// Просьбы — для нового письма и пересылки: `<id>T` — название, `<id>B` — текст.
+const requestTemplateIds = ['tmplFyi', 'tmplNote', 'tmplTakeOn', 'tmplApprove', 'tmplReview', 'tmplMeeting'];
+
+/// Ответы — одной фразой, без названия (28.12.2026, замечание владельца:
+/// «шаблоны дублируют друг друга»). Раньше такие фразы жили ещё в двух
+/// списках: «Быстрые фразы» нового письма и «Быстрый ответ» под письмом.
+const replyTemplateIds = [
+  'templateAccepted', 'templateInProgress', 'templateApproved', 'tmplReceived', 'templateClarify', //
+  'quickReply5', 'templateMeetingOk', 'templateCannotAttend',
 ];
+const builtInTemplateIds = [...requestTemplateIds, ...replyTemplateIds];
 
 @immutable
 class ReplyTemplate {
@@ -103,8 +84,21 @@ class ReplyTemplate {
   const ReplyTemplate({required this.title, required this.body, this.builtIn});
 
   /// Название и текст на языке приложения ([tr] — `l10n.tr`).
-  ReplyTemplate resolve(String Function(String key) tr) =>
-      builtIn == null ? this : ReplyTemplate(title: tr('${builtIn}T'), body: tr('${builtIn}B'), builtIn: builtIn);
+  ReplyTemplate resolve(String Function(String key) tr) {
+    final id = builtIn;
+    if (id == null) return this;
+    return ReplyTemplate(
+      title: isReply ? '' : tr('${id}T'),
+      body: tr(id.startsWith('tmpl') ? '${id}B' : id),
+      builtIn: id,
+    );
+  }
+
+  /// Готовый ответ: в новом письме он ни к чему.
+  bool get isReply => replyTemplateIds.contains(builtIn);
+
+  /// Чем подписан в списке: ответ и свой шаблон без названия — самим текстом.
+  String get label => title.trim().isEmpty ? body : title;
 
   Map<String, dynamic> toJson() => builtIn != null ? {'builtIn': builtIn} : {'title': title, 'body': body};
   factory ReplyTemplate.fromJson(Map<String, dynamic> j) {
@@ -118,17 +112,30 @@ class TemplatesNotifier extends StateNotifier<List<ReplyTemplate>> {
   final SharedPreferences _p;
   static const _key = 'reply_templates_v1';
   static const _seededKey = 'reply_templates_builtin_v1';
+
+  /// Ответы добавлены позже (28.12.2026) — своя отметка.
+  static const _repliesKey = 'reply_templates_builtin_v2';
   TemplatesNotifier(this._p) : super(_load(_p)) {
     // Готовые шаблоны — один раз, после своих: удалённые не возвращаются.
-    if (_p.getBool(_seededKey) != true) {
-      final have = {for (final t in state) t.builtIn};
-      state = [
-        ...state,
-        for (final id in builtInTemplateIds)
-          if (!have.contains(id)) ReplyTemplate(title: '', body: '', builtIn: id),
-      ];
-      unawaited(_persist().then((_) => _p.setBool(_seededKey, true)));
-    }
+    final requests = _p.getBool(_seededKey) != true;
+    final replies = _p.getBool(_repliesKey) != true;
+    if (!requests && !replies) return;
+    final have = {for (final t in state) t.builtIn};
+    state = [
+      ...state,
+      for (final id in [
+        if (requests) ...requestTemplateIds,
+        if (replies)
+          // «Получил, отвечу позже» был и в первом списке: удалили — не вернётся.
+          for (final id in replyTemplateIds)
+            if (requests || id != 'tmplReceived') id,
+      ])
+        if (!have.contains(id)) ReplyTemplate(title: '', body: '', builtIn: id),
+    ];
+    unawaited(_persist().then((_) async {
+      await _p.setBool(_seededKey, true);
+      await _p.setBool(_repliesKey, true);
+    }));
   }
 
   static List<ReplyTemplate> _load(SharedPreferences p) {
@@ -165,6 +172,24 @@ class TemplatesNotifier extends StateNotifier<List<ReplyTemplate>> {
     await _persist();
   }
 }
+
+/// Шаблоны для письма, группами: свои, затем для ответа — ответы и просьбы,
+/// для нового письма и пересылки — только просьбы. Одинаковый текст — один раз.
+List<List<ReplyTemplate>> templateGroups(List<ReplyTemplate> all, String Function(String key) tr, {required bool reply}) {
+  final seen = <String>{};
+  final fresh = [
+    // Свои — первыми: из одинаковых остаётся свой, с его названием.
+    for (final t in [...all.where((t) => t.builtIn == null), ...all.where((t) => t.builtIn != null)])
+      if (t.resolve(tr) case final r when r.body.trim().isNotEmpty && seen.add(_same(r.body))) r,
+  ];
+  return [
+    [for (final t in fresh) if (t.builtIn == null) t],
+    if (reply) [for (final t in fresh) if (t.isReply) t],
+    [for (final t in fresh) if (t.builtIn != null && !t.isReply) t],
+  ].where((g) => g.isNotEmpty).toList();
+}
+
+String _same(String s) => s.toLowerCase().replaceAll(RegExp(r'[\s.,!?;:]+'), ' ').trim();
 
 final templatesProvider =
     StateNotifierProvider<TemplatesNotifier, List<ReplyTemplate>>((ref) {

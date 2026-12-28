@@ -760,6 +760,18 @@ void main() {
       await _shot(tester, 'compose_$t', const ComposeScreen(accountId: 'a1'), theme: _themes[t]!(), db: db, prefs: prefs);
       await tester.runAsync(db.close);
     });
+    testWidgets('шаблоны — $t', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(_db))!;
+      await tester.runAsync(() => _letter(db));
+      // Светлая тема — новое письмо, тёмная — ответ.
+      await _shot(tester, 'templates_list_$t', ComposeScreen(accountId: 'a1', replyToId: t == 'dark' ? 'e1' : null),
+          theme: _themes[t]!(), db: db, prefs: prefs, before: (tester) async {
+        await tester.tap(find.byTooltip('Шаблоны'));
+      });
+      await tester.runAsync(db.close);
+    });
     testWidgets('диктовка — $t', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();

@@ -522,8 +522,6 @@
     <string name="templateClarify">Prosím o upřesnění následujících bodů:</string>
     <string name="templateInProgress">Přijato k vyřízení. O výsledcích vás budu informovat.</string>
     <string name="templateMeetingOk">Zúčastním se, děkuji!</string>
-    <string name="templateThankYou">Děkuji za informace.</string>
-    <string name="templateWillDo">Bude provedeno.</string>
     <string name="templates">Šablony</string>
     <string name="textColor">Barva textu</string>
     <string name="threading">Seskupení zpráv</string>
@@ -904,14 +902,14 @@
     <string name="signature">Podpis</string>
     <string name="appendSignature">Přidávat podpis do nových zpráv</string>
     <string name="phoneForField">Telefon (pro {phone})</string>
-    <string name="signatureFieldsHelp">V šablonách odpovědí se {name}, {email}, {phone}, {date} a {time} doplní při vložení šablony. Telefon se bere z pole výše.</string>
+    <string name="signatureFieldsHelp">Pole {…} se doplní při vložení šablony: příjemce, datum a čas, vaše údaje. Oslovení ani podpis přidávat nemusíte – ve zprávě už jsou. Telefon se bere z pole výše.</string>
     <string name="sampleFullName">Jan Novák</string>
     <string name="replyTemplates">Šablony odpovědí</string>
     <string name="noTemplatesYet">Zatím žádné šablony.</string>
     <string name="newTemplate">Nová šablona</string>
     <string name="editTemplate">Upravit šablonu</string>
     <string name="titleField">Název</string>
-    <string name="templateBodyHint">Text (lze použít pole jako {name} apod.)</string>
+    <string name="templateBodyHint">Text</string>
     <string name="sortByPriority">Podle priority</string>
     <string name="sortByDue">Podle termínu</string>
     <string name="sortByCreated">Podle vytvoření</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Bez podpisu</string>
     <string name="signatureForNew">Podpis pro nové zprávy</string>
     <string name="signatureForReplies">Podpis pro odpovědi a přeposlání</string>
-    <string name="quickPhrases">Rychlé fráze</string>
     <string name="andNMore">a dalších {n}</string>
     <string name="moreN">ještě {n}</string>
     <string name="toYou">vám</string>
@@ -2121,10 +2118,6 @@
     <string name="quickReplies">Rychlá odpověď</string>
     <string name="quickRepliesHint">Text se vloží do odpovědi – zkontrolujte ho a odešlete. Dlouhé stisknutí – odpovědět všem</string>
     <string name="quickRepliesManage">Moje šablony odpovědí</string>
-    <string name="quickReply1">Děkuji, beru na vědomí.</string>
-    <string name="quickReply2">Ujímám se toho a dám vědět o výsledku.</string>
-    <string name="quickReply3">Schváleno.</string>
-    <string name="quickReply4">Podívám se na to a odpovím dnes.</string>
     <string name="quickReply5">Prosím, zavolejte mi zpět.</string>
     <string name="moveFolder">Přesunout složku</string>
     <string name="newSubfolder">Nová podsložka</string>
@@ -3660,8 +3653,7 @@
     <string name="tmplApproveB">Prosím, projděte to a schvalte. Pokud máte připomínky, dejte mi vědět.</string>
     <string name="tmplReviewT">Prosím o zpětnou vazbu</string>
     <string name="tmplReviewB">Prosím, podívejte se na to a pošlete zpětnou vazbu do konce týdne.</string>
-    <string name="tmplReceivedT">Obdrženo, odpovím později</string>
-    <string name="tmplReceivedB">Vaši zprávu jsem obdržel(a), odpovím později.</string>
+    <string name="tmplReceivedB">Vaše zpráva dorazila, odpovím později.</string>
     <string name="exchangeHiddenTitle">Skryté schránky Exchange: {n}</string>
     <string name="exchangeHiddenDesc">Exchange není v této verzi podporován. Schránky a jejich data zůstanou na tomto zařízení a vrátí se ve verzi s Exchange. Poštu můžete přidat přes IMAP.</string>
     <string name="policyHiddenTitle">Skryto vaší organizací: {n}</string>

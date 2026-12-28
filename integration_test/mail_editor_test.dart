@@ -242,6 +242,15 @@ void mailEditorTests() {
       expect((place.before, place.empty), ('Смета готова, замечаний нет.', false));
       expect(await controller.dictate('x', 'другой текст'), isFalse);
       expect((await controller.dictatePlace()).before, 'Смета готова, замечаний нет.');
+      // Шаблон (28.12.2026): письмо не тронуто, курсор в начале — текст всё
+      // равно под приветствием и над подписью.
+      await controller.setHtml('<div id="ogn-greeting">Добрый день!</div><div><br></div><div><br></div>'
+          '<div id="ogn-signature">С уважением,<br>Иван</div>');
+      await controller.dictatePlace(own: true);
+      expect(await controller.dictate('Прошу учесть.', ''), isTrue);
+      final html = await controller.getHtml() ?? '';
+      expect(html.indexOf('Добрый день!'), lessThan(html.indexOf('Прошу учесть.')));
+      expect(html.indexOf('Прошу учесть.'), lessThan(html.indexOf('С уважением')));
     }, skip: !onAndroid);
   });
 }

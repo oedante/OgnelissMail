@@ -522,8 +522,6 @@
     <string name="templateClarify">Por favor, aclara los siguientes puntos:</string>
     <string name="templateInProgress">Recibido. Te informaré de los resultados.</string>
     <string name="templateMeetingOk">Asistiré, ¡gracias!</string>
-    <string name="templateThankYou">Gracias por la información.</string>
-    <string name="templateWillDo">Se hará.</string>
     <string name="templates">Plantillas</string>
     <string name="textColor">Color del texto</string>
     <string name="threading">Vista de conversación</string>
@@ -904,14 +902,14 @@
     <string name="signature">Firma</string>
     <string name="appendSignature">Añadir la firma a los mensajes nuevos</string>
     <string name="phoneForField">Teléfono (para {phone})</string>
-    <string name="signatureFieldsHelp">En las plantillas de respuesta, {name}, {email}, {phone}, {date} y {time} se rellenan al insertar la plantilla. El teléfono se toma del campo de arriba.</string>
+    <string name="signatureFieldsHelp">Los campos {…} se rellenan al insertar la plantilla: destinatario, fecha y hora, tus datos. No hace falta añadir saludo ni firma: el mensaje ya los tiene. El teléfono se toma del campo de arriba.</string>
     <string name="sampleFullName">Juan Pérez</string>
     <string name="replyTemplates">Plantillas de respuesta</string>
     <string name="noTemplatesYet">Aún no hay plantillas.</string>
     <string name="newTemplate">Plantilla nueva</string>
     <string name="editTemplate">Editar plantilla</string>
     <string name="titleField">Título</string>
-    <string name="templateBodyHint">Texto (puedes usar campos como {name})</string>
+    <string name="templateBodyHint">Texto</string>
     <string name="sortByPriority">Por prioridad</string>
     <string name="sortByDue">Por vencimiento</string>
     <string name="sortByCreated">Por fecha de creación</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Sin firma</string>
     <string name="signatureForNew">Firma para mensajes nuevos</string>
     <string name="signatureForReplies">Firma para respuestas y reenvíos</string>
-    <string name="quickPhrases">Frases rápidas</string>
     <string name="andNMore">y {n} más</string>
     <string name="moreN">{n} más</string>
     <string name="toYou">ti</string>
@@ -2101,10 +2098,6 @@
     <string name="quickReplies">Respuesta rápida</string>
     <string name="quickRepliesHint">El texto pasa a la respuesta: revísalo y envíalo. Pulsación larga: responder a todos</string>
     <string name="quickRepliesManage">Mis plantillas de respuesta</string>
-    <string name="quickReply1">Gracias, recibido.</string>
-    <string name="quickReply2">Me pongo con ello y te aviso del resultado.</string>
-    <string name="quickReply3">Aprobado.</string>
-    <string name="quickReply4">Lo revisaré y responderé hoy.</string>
     <string name="quickReply5">Por favor, llámame.</string>
     <string name="moveFolder">Mover carpeta</string>
     <string name="newSubfolder">Nueva subcarpeta</string>
@@ -3629,7 +3622,6 @@
     <string name="tmplApproveB">Por favor, revisa y aprueba. Si tienes algún comentario, házmelo saber.</string>
     <string name="tmplReviewT">Por favor, comparte tus comentarios</string>
     <string name="tmplReviewB">Por favor, échale un vistazo y comparte tus comentarios antes de que termine la semana.</string>
-    <string name="tmplReceivedT">Recibido, responderé más tarde</string>
     <string name="tmplReceivedB">He recibido tu mensaje y responderé más tarde.</string>
     <string name="exchangeHiddenTitle">Buzones de Exchange ocultos: {n}</string>
     <string name="exchangeHiddenDesc">Exchange no es compatible con esta versión. Los buzones y sus datos permanecen en este dispositivo y volverán en una versión con Exchange. Puedes añadir el correo mediante IMAP.</string>

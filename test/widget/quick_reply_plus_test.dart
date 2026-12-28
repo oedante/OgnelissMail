@@ -44,6 +44,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       // Только свой шаблон: готовые уже «добавлены».
       'reply_templates_builtin_v1': true,
+      'reply_templates_builtin_v2': true,
       'reply_templates_v1': '[{"title":"Принято","body":"Принято, {имя}."}]',
     });
     prefs = await SharedPreferences.getInstance();

@@ -522,8 +522,6 @@
     <string name="templateClarify">Прошу уточнить следующие моменты:</string>
     <string name="templateInProgress">Принято в работу. О результатах сообщу.</string>
     <string name="templateMeetingOk">Буду, спасибо!</string>
-    <string name="templateThankYou">Спасибо за информацию.</string>
-    <string name="templateWillDo">Будет сделано.</string>
     <string name="templates">Шаблоны</string>
     <string name="textColor">Цвет текста</string>
     <string name="threading">Группировка писем</string>
@@ -904,14 +902,14 @@
     <string name="signature">Подпись</string>
     <string name="appendSignature">Добавлять подпись к новым письмам</string>
     <string name="phoneForField">Телефон (для {телефон})</string>
-    <string name="signatureFieldsHelp">В шаблонах ответов поля {имя}, {email}, {телефон}, {дата}, {время} заполняются при вставке шаблона. Телефон — из поля выше.</string>
+    <string name="signatureFieldsHelp">Поля {…} заполняются при вставке: получатель, дата и время, ваши данные. Приветствие и подпись добавлять не нужно — они уже есть в письме. Телефон — из поля выше.</string>
     <string name="sampleFullName">Иван Иванов</string>
     <string name="replyTemplates">Шаблоны ответов</string>
     <string name="noTemplatesYet">Пока нет шаблонов.</string>
     <string name="newTemplate">Новый шаблон</string>
     <string name="editTemplate">Изменить шаблон</string>
     <string name="titleField">Название</string>
-    <string name="templateBodyHint">Текст (можно поля {имя} и т.д.)</string>
+    <string name="templateBodyHint">Текст</string>
     <string name="sortByPriority">По приоритету</string>
     <string name="sortByDue">По сроку</string>
     <string name="sortByCreated">По дате создания</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Без подписи</string>
     <string name="signatureForNew">Подпись для новых писем</string>
     <string name="signatureForReplies">Подпись для ответов и пересылки</string>
-    <string name="quickPhrases">Быстрые фразы</string>
     <string name="andNMore">и ещё {n}</string>
     <string name="moreN">ещё {n}</string>
     <string name="toYou">вам</string>
@@ -2129,10 +2126,6 @@
     <string name="quickReplies">Быстрый ответ</string>
     <string name="quickRepliesHint">Текст встанет в ответ — проверьте и отправьте. Долгое нажатие — ответить всем</string>
     <string name="quickRepliesManage">Мои шаблоны ответов</string>
-    <string name="quickReply1">Спасибо, принято.</string>
-    <string name="quickReply2">Принято в работу, сообщу о результате.</string>
-    <string name="quickReply3">Согласовано.</string>
-    <string name="quickReply4">Посмотрю и отвечу сегодня.</string>
     <string name="quickReply5">Прошу перезвонить мне.</string>
     <string name="moveFolder">Переместить папку</string>
     <string name="newSubfolder">Новая подпапка</string>
@@ -3679,8 +3672,7 @@
     <string name="tmplApproveB">Прошу рассмотреть и согласовать. Если есть замечания, напишите, пожалуйста.</string>
     <string name="tmplReviewT">Прошу дать обратную связь</string>
     <string name="tmplReviewB">Прошу посмотреть и дать обратную связь до конца недели.</string>
-    <string name="tmplReceivedT">Получил, отвечу позже</string>
-    <string name="tmplReceivedB">Письмо получил, отвечу позже.</string>
+    <string name="tmplReceivedB">Письмо получено, отвечу позже.</string>
     <string name="exchangeHiddenTitle">Ящики Exchange скрыты: {n}</string>
     <string name="exchangeHiddenDesc">В этой версии Exchange не поддерживается. Ящики и их данные остались на устройстве и вернутся в версии с Exchange. Почту можно подключить по IMAP.</string>
     <string name="policyHiddenTitle">Скрыто правилами организации: {n}</string>

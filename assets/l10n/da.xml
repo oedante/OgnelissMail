@@ -522,8 +522,6 @@
     <string name="templateClarify">Vil du venligst afklare følgende:</string>
     <string name="templateInProgress">Modtaget. Jeg vender tilbage med resultatet.</string>
     <string name="templateMeetingOk">Jeg deltager, tak!</string>
-    <string name="templateThankYou">Tak for informationen.</string>
-    <string name="templateWillDo">Det bliver gjort.</string>
     <string name="templates">Skabeloner</string>
     <string name="textColor">Tekstfarve</string>
     <string name="threading">Samtalevisning</string>
@@ -904,14 +902,14 @@
     <string name="signature">Signatur</string>
     <string name="appendSignature">Tilføj signatur til nye mails</string>
     <string name="phoneForField">Telefon (til {phone})</string>
-    <string name="signatureFieldsHelp">I svarskabeloner udfyldes {name}, {email}, {phone}, {date} og {time}, når skabelonen indsættes. Telefonnummeret kommer fra feltet ovenfor.</string>
+    <string name="signatureFieldsHelp">Felterne {…} udfyldes, når skabelonen indsættes: modtager, dato og tid, dine oplysninger. Hilsen og signatur behøver du ikke tilføje – de står allerede i mailen. Telefonnummeret kommer fra feltet ovenfor.</string>
     <string name="sampleFullName">Jens Jensen</string>
     <string name="replyTemplates">Svarskabeloner</string>
     <string name="noTemplatesYet">Ingen skabeloner endnu.</string>
     <string name="newTemplate">Ny skabelon</string>
     <string name="editTemplate">Rediger skabelon</string>
     <string name="titleField">Titel</string>
-    <string name="templateBodyHint">Tekst (felter som {name} osv.)</string>
+    <string name="templateBodyHint">Tekst</string>
     <string name="sortByPriority">Efter prioritet</string>
     <string name="sortByDue">Efter forfaldsdato</string>
     <string name="sortByCreated">Efter oprettelse</string>
@@ -1224,7 +1222,6 @@
     <string name="noSignature">Ingen signatur</string>
     <string name="signatureForNew">Signatur til nye mails</string>
     <string name="signatureForReplies">Signatur til svar og videresendelser</string>
-    <string name="quickPhrases">Hurtige sætninger</string>
     <string name="andNMore">og {n} flere</string>
     <string name="moreN">{n} flere</string>
     <string name="toYou">dig</string>
@@ -2101,10 +2098,6 @@
     <string name="quickReplies">Hurtigt svar</string>
     <string name="quickRepliesHint">Teksten indsættes i svaret – tjek den, og send. Tryk længe – svar til alle</string>
     <string name="quickRepliesManage">Mine svarskabeloner</string>
-    <string name="quickReply1">Tak, noteret.</string>
-    <string name="quickReply2">Jeg tager mig af det og vender tilbage med resultatet.</string>
-    <string name="quickReply3">Godkendt.</string>
-    <string name="quickReply4">Jeg kigger på det og svarer i dag.</string>
     <string name="quickReply5">Ring venligst tilbage.</string>
     <string name="moveFolder">Flyt mappe</string>
     <string name="newSubfolder">Ny undermappe</string>
@@ -3629,7 +3622,6 @@
     <string name="tmplApproveB">Se venligst på det og godkend. Hvis du har kommentarer, så sig til.</string>
     <string name="tmplReviewT">Giv venligst feedback</string>
     <string name="tmplReviewB">Se venligst på det, og giv din feedback inden udgangen af ugen.</string>
-    <string name="tmplReceivedT">Modtaget, svarer senere</string>
     <string name="tmplReceivedB">Jeg har modtaget din mail og svarer senere.</string>
     <string name="exchangeHiddenTitle">Exchange-postkasser skjult: {n}</string>
     <string name="exchangeHiddenDesc">Exchange understøttes ikke i denne version. Postkasserne og deres data bliver på denne enhed og vender tilbage i en version med Exchange. Du kan tilføje mailen via IMAP.</string>

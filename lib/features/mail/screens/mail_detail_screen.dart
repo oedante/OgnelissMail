@@ -144,6 +144,7 @@ import '../../../services/mail/attachment_cache_service.dart';
 import '../../../services/mail/tnef/tnef_decoder.dart';
 import '../../../widgets/common/app_sheet.dart';
 import '../../compose/providers/templates_provider.dart' show templatesProvider;
+import '../../compose/widgets/template_sheet.dart';
 import '../../compose/screens/compose_screen.dart' show ComposeScreen;
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
@@ -3398,13 +3399,13 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   /// UI») — карточкой, как остальные выборы; «ответить всем» — переключатель
   /// в шапке карточки (было скрытое долгое нажатие на строку).
   Future<void> _showQuickReplies(EmailModel email, AppLocalizations l10n) async {
-    final templates = [for (final t in ref.read(templatesProvider)) t.resolve(l10n.tr)];
-    const builtIn = ['quickReply1', 'quickReply2', 'quickReply3', 'quickReply4', 'quickReply5'];
-    final texts = [for (final k in builtIn) l10n.tr(k), for (final t in templates) t.body];
-    const manage = -1;
+    // Список — общий с письмом и строкой «Ответить…» (28.12.2026).
     final all = ValueNotifier<bool>(false);
-    final picked = await showChoiceSheet<int>(
+    final picked = await showTemplateSheet(
       context,
+      ref.read(templatesProvider),
+      reply: true,
+      manage: true,
       title: l10n.tr('quickReplies'),
       subtitle: l10n.tr('quickRepliesCardHint'),
       headerTrailing: ValueListenableBuilder<bool>(
@@ -3417,31 +3418,19 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           onPressed: () => all.value = !on,
         ),
       ),
-      entries: [
-        for (var i = 0; i < builtIn.length; i++)
-          AppMenuEntry(value: i, icon: AppIcons.quickreply, label: texts[i]),
-        for (var j = 0; j < templates.length; j++)
-          AppMenuEntry(
-            value: builtIn.length + j,
-            icon: AppIcons.description,
-            label: templates[j].title.isEmpty ? templates[j].body : templates[j].title,
-            subtitle: templates[j].title.isEmpty ? null : templates[j].body,
-          ),
-        AppMenuEntry(value: manage, icon: AppIcons.edit_note, label: l10n.tr('quickRepliesManage')),
-      ],
     );
     final toAll = all.value;
     all.dispose();
     if (picked == null || !mounted) return;
-    if (picked == manage) {
-      unawaited(context.push('/settings/templates'));
-      return;
-    }
+    final account = ref.read(accountsProvider).where((a) => a.id == email.accountId).firstOrNull;
+    // Приветствие и подпись ответа добавит редактор.
+    final text = account == null ? picked.body : await replyTemplateText(ref, picked, account: account, to: email.from);
+    if (!mounted) return;
     unawaited(context.push(Uri(path: '/compose', queryParameters: {
       'replyToId': email.id,
       'accountId': email.accountId,
       if (toAll) 'replyAll': 'true',
-      'quick': texts[picked],
+      'quick': text,
     }).toString()));
   }
 

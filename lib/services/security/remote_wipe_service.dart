@@ -297,22 +297,27 @@ class RemoteWipeService {
     // Ярлыки бесед Android — имена и портреты отправителей.
     if (!kIsWeb && Platform.isAndroid) await MessengerNotify.removeShortcuts();
     final notifier = _ref.read(accountsProvider.notifier);
+    // Новая синхронизация не начнётся (ящик ждёт стирания), а начатая раньше
+    // могла дописать контакты или заметки уже после удаления: дождаться её
+    // конца и стереть ещё раз. Шла ли она, узнаём до удаления: закончиться
+    // она может и между последней проверкой и ожиданием.
+    final syncing = await _syncing(accountId);
     var ok = await notifier.eraseByCommand(accountId);
     await _deleteOpenedCopies();
-    // Синхронизация ящика, начатая раньше, могла дописать контакты или
-    // заметки уже после удаления: дождаться её конца и стереть ещё раз.
-    if (await _syncEnds(accountId)) ok = await notifier.eraseByCommand(accountId);
+    if (await _syncEnds(accountId) || syncing) ok = await notifier.eraseByCommand(accountId);
     return ok;
+  }
+
+  Future<bool> _syncing(String accountId) async {
+    final lease = await _ref.read(databaseProvider).syncLeaseInfo(accountId);
+    return lease != null && lease.expiresAt.isAfter(DateTime.now()) && lease.owner.startsWith('p$pid:');
   }
 
   /// Ящик синхронизируется в этом процессе — дождаться (до 30 с). true —
   /// ждали: синхронизация шла.
   Future<bool> _syncEnds(String accountId) async {
-    final db = _ref.read(databaseProvider);
     for (var i = 0;; i++) {
-      final lease = await db.syncLeaseInfo(accountId);
-      final live = lease != null && lease.expiresAt.isAfter(DateTime.now()) && lease.owner.startsWith('p$pid:');
-      if (!live) return i > 0;
+      if (!await _syncing(accountId)) return i > 0;
       if (i >= 30) return true;
       await Future<void>.delayed(const Duration(seconds: 1));
     }

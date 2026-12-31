@@ -96,7 +96,7 @@ class ImageShrink {
     try {
       out = await _withFlutter(name, bytes, scale);
     } catch (e) {
-      AppLogger.warning('Фото «$name»: декодер Flutter не справился ($e) — уменьшает пакет image');
+      AppLogger.warning('Фото (${AppLogger.file(name)}): декодер Flutter не справился ($e) — уменьшает пакет image');
     }
     // Запасной путь: JPEG и PNG — пакетом image в изоляте. HEIC он не читает —
     // тогда уходит оригинал.
@@ -104,7 +104,7 @@ class ImageShrink {
       try {
         out = await compute(_shrinkWithDart, (png: _ext(name) == 'png', scale: scale, bytes: bytes));
       } catch (e) {
-        AppLogger.warning('Фото «$name» не уменьшено: $e');
+        AppLogger.warning('Фото (${AppLogger.file(name)}) не уменьшено: $e');
       }
     }
     if (out == null || out.isEmpty || out.length >= bytes.length) return original;

@@ -1627,7 +1627,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       }
       return true;
     } catch (e) {
-      AppLogger.warning('Пересылка: вложение «${p.name}» не скачано: $e');
+      AppLogger.warning('Пересылка: вложение (${AppLogger.file(p.name)}) не скачано: $e');
       if (mounted) {
         setState(() {
           p.loading = false;
@@ -3347,8 +3347,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         PreviewItem(filePath: path, fileName: f.name, sizeBytes: f.size, mimeType: _mimeForName(f.name)),
       );
     } catch (e) {
-      AppLogger.warning('Вложение «${f.name}» не открылось: $e');
-      showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name));
+      AppLogger.warning('Вложение (${AppLogger.file(f.name)}) не открылось: $e');
+      showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name), log: 'нет файла (${AppLogger.file(f.name)})');
     }
   }
 
@@ -3393,7 +3393,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     try {
       bytes = await f.readBytes();
     } catch (_) {
-      showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name));
+      showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name), log: 'нет файла (${AppLogger.file(f.name)})');
       return;
     }
     if (!mounted) return;
@@ -4890,7 +4890,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       await ref2.read(distributionGroupsProvider.notifier).saveGroup(name, members);
       if (ctx.mounted) {
         Navigator.pop(ctx);
-        showInlineNotice(l10n.tr('groupSaved').replaceAll('{name}', name));
+        showInlineNotice(l10n.tr('groupSaved').replaceAll('{name}', name), log: 'группа сохранена');
       }
     }
   }
@@ -5722,7 +5722,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           data = await f.readBytes();
         } catch (_) {}
         if (data == null) {
-          showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name));
+          showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name), log: 'нет файла (${AppLogger.file(f.name)})');
           throw _MissingFile(f.name);
         }
         var name = f.name;
@@ -6479,7 +6479,7 @@ class _MissingFile implements Exception {
   const _MissingFile(this.name);
 
   @override
-  String toString() => 'нет файла «$name»';
+  String toString() => 'нет файла';
 }
 
 class _PendingFile {

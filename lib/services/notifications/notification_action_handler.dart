@@ -420,7 +420,7 @@ class NotificationActionHandler {
         linkedEmailId: Value(emailId),
         linkedEmailSubject: Value(subject),
       ));
-      AppLogger.info('Задача создана из уведомления: $subject');
+      AppLogger.info('Задача создана из уведомления (${AppLogger.chars(subject)})');
     } catch (e) {
       AppLogger.error('Ошибка создания задачи из уведомления', e);
     }

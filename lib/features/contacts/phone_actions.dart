@@ -425,9 +425,9 @@ abstract final class PhoneActions {
     try {
       final ok = debugLaunch?.call(uri) ?? await launchUrl(uri, mode: LaunchMode.externalApplication);
       // Нечем открыть — нужно действие человека (поставить приложение).
-      if (!ok) showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', phone));
+      if (!ok) showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', phone), log: 'нечем открыть (${uri.scheme})');
     } catch (_) {
-      showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', phone));
+      showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', phone), log: 'нечем открыть (${uri.scheme})');
     }
   }
 

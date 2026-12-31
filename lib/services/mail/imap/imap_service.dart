@@ -1600,7 +1600,7 @@ class ImapService {
           part.setHeader('Content-Type', '$ct; name="${a.name}"');
         }
       } catch (e) {
-        AppLogger.debug('Параметры вложения ${a.name} не заданы: $e');
+        AppLogger.debug('Параметры вложения (${AppLogger.file(a.name)}) не заданы: $e');
       }
     }
   }
@@ -2948,7 +2948,7 @@ class ImapService {
           try { await plain.quit(); } catch (_) {}
         }
       }
-      AppLogger.info('SMTP sent: $subject');
+      AppLogger.info('SMTP sent (${AppLogger.chars(subject)})');
     } catch (e) {
       AppLogger.error('SMTP send error', e);
       rethrow;

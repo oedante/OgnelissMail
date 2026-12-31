@@ -347,7 +347,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
       try {
         file = await chosen.keepable();
       } catch (e) {
-        AppLogger.warning('Быстрый ответ: файл «${chosen.name}» не прочитан — $e');
+        AppLogger.warning('Быстрый ответ: файл (${AppLogger.file(chosen.name)}) не прочитан — $e');
         continue;
       }
       total += file.size;

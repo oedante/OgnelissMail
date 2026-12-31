@@ -180,7 +180,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
         } catch (_) {}
         return bytes;
       } catch (e) {
-        AppLogger.warning('Встреча из письма: вложение «${a.name}» не получено: $e');
+        AppLogger.warning('Встреча из письма: вложение (${AppLogger.file(a.name)}) не получено: $e');
         _fileTasks.remove(a.id)?.ignore(); // при сохранении — ещё одна попытка
         return null;
       }
@@ -206,7 +206,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
         continue;
       }
       if (total + bytes.length > 25 * 1024 * 1024) {
-        AppLogger.warning('Встреча из письма: «${a.name}» не приложен — вместе больше 25 МБ');
+        AppLogger.warning('Встреча из письма: файл (${AppLogger.file(a.name)}) не приложен — вместе больше 25 МБ');
         continue;
       }
       total += bytes.length;

@@ -1156,7 +1156,7 @@ class AccountScreen extends ConsumerWidget {
       if (f == null) return; // выбор отменён
       bytes = await f.readBytes();
       name = f.name;
-      AppLogger.info('Фото аккаунта: выбран файл ${f.name}, ${bytes.length} байт');
+      AppLogger.info('Фото аккаунта: выбран файл (${AppLogger.file(f.name)}), ${bytes.length} байт');
     } catch (e) {
       AppLogger.warning('Фото аккаунта: выбор не удался — $e');
     }

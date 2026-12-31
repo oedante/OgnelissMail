@@ -166,7 +166,18 @@ class AppLogger {
       .replaceAllMapped(_emailRe, (m) => '${m[1]}***@${m[2]}')
       .replaceAllMapped(_secretRe, (m) => '${m[1] ?? m[2] ?? m[3]}***')
       .replaceAllMapped(_idRe, (m) => '${m[1]}***')
-      .replaceAllMapped(_loginRe, (m) => '${m[1]}${m[2] ?? ''}${m[3]}***');
+      .replaceAllMapped(_loginRe, (m) => '${m[1]}${m[2] ?? ''}${m[3]}***')
+      .replaceAllMapped(_sqlRe, (m) => '${m[1]}***')
+      .replaceAllMapped(_pathRe, (m) => '${m[1]}***${m[2] ?? ''}');
+
+  /// Ошибка базы перечисляет все значения запроса — тему, текст и адреса
+  /// письма целиком: остаётся сам запрос. Значения бывают многострочными,
+  /// поэтому убирается всё до конца записи.
+  static final _sqlRe = RegExp(r'(Causing statement[\s\S]*?, parameters: )[\s\S]*');
+
+  /// Имя файла в тексте ошибки диска («…, path = '/…/Приказ.pdf'»): папка и
+  /// расширение остаются, имя вложения — нет.
+  static final _pathRe = RegExp(r"(path = '(?:[^'\n]*[/\\])?)[^'/\\\n]*?(\.[A-Za-z0-9]{1,5})?(?=')");
 
   /// Логин и идентификатор устройства в адресе запроса (15.11.2026, аудит
   /// безопасности: текст ошибки сети содержал адрес ActiveSync целиком —
@@ -174,6 +185,18 @@ class AppLogger {
   /// строке подключения: домен оставлен, имя — первая буква.
   static final _idRe = RegExp(r'([?&](?:User|DeviceId|login|username|email)=)[^&\s",)]+', caseSensitive: false);
   static final _loginRe = RegExp(r'(логин: )((?:[^\\\s)]+\\)?)([^\\\s)])[^\s)]*');
+
+  /// Длина строки вместо самой строки: тема, название, текст, запрос. В
+  /// журнале видно, было ли что-то и сколько, но не что именно.
+  static String chars(String? s) => '${s?.length ?? 0} зн.';
+
+  /// Файл вместо имени: расширение и длина имени. Имя вложения — тоже
+  /// содержимое письма («Приказ об увольнении Иванова.pdf»).
+  static String file(String? name) {
+    final base = (name ?? '').split(RegExp(r'[/\\]')).last;
+    final ext = RegExp(r'\.([A-Za-z0-9]{1,5})$').firstMatch(base)?[1]?.toLowerCase();
+    return '${ext == null ? 'без типа' : '.$ext'}, имя ${chars(base)}';
+  }
 
   static void _log(String level, String message) {
     final timestamp = DateFormat('HH:mm:ss.SSS').format(DateTime.now());

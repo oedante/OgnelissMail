@@ -295,7 +295,7 @@ class OfflineSendService {
           sendingNow.value = [for (final x in sendingNow.value) if (x.id != clientId) x];
         }
 
-        AppLogger.info('Email sent: $subject');
+        AppLogger.info('Email sent (${AppLogger.chars(subject)})');
         if (showInConversation) {
           unawaited(_showSentInConversation(account,
               to: to, cc: cc, subject: subject, html: bodyHtml, inReplyTo: inReplyTo, hasAttachments: all.isNotEmpty));
@@ -361,7 +361,7 @@ class OfflineSendService {
       // Офлайн — в очередь
       await _enqueue(accountId, to, cc, bcc, subject, bodyHtml, inReplyTo, attachments: attachments, importance: importance, sensitivity: sensitivity,
           remoteAttachments: remoteAttachments, from: from, dsn: requestDeliveryReport, mdn: requestReadReceipt);
-      AppLogger.info('Email queued (offline): $subject');
+      AppLogger.info('Email queued (offline, ${AppLogger.chars(subject)})');
       return false;
     }
   }
@@ -431,7 +431,7 @@ class OfflineSendService {
           priority: const Value(10),
           createdAt: DateTime.now(),
         ));
-    AppLogger.info('Email scheduled for $scheduledAt: $subject');
+    AppLogger.info('Email scheduled for $scheduledAt (${AppLogger.chars(subject)})');
     // Пока приложение живо — отправляем точно в срок, а не при ближайшей
     // синхронизации после него.
     _wakeAt(accountId, scheduledAt);
@@ -834,7 +834,7 @@ class OfflineSendService {
     final engine = _ref.read(mailEngineServiceProvider);
     for (final r in refs) {
       final account = _ref.read(accountsProvider).where((a) => a.id == r.accountId).firstOrNull;
-      if (account == null) throw StateError('ящик письма с вложением «${r.name}» удалён');
+      if (account == null) throw StateError('ящик письма с вложением удалён');
       final key = MailEngineService.attachmentCacheKey(r.accountId, r.emailId, r.attachmentId);
       Uint8List? bytes;
       try {
@@ -843,7 +843,7 @@ class OfflineSendService {
       } catch (_) {}
       if (bytes == null || bytes.isEmpty) {
         bytes = await engine.getAttachmentBytes(account, r.attachmentId, emailId: r.emailId);
-        if (bytes.isEmpty) throw StateError('сервер вернул пустое вложение «${r.name}»');
+        if (bytes.isEmpty) throw StateError('сервер вернул пустое вложение');
         try {
           await cache.put(key, r.name, bytes);
         } catch (_) {}
@@ -1018,7 +1018,7 @@ class OfflineSendService {
         // между изолятами.
         if (!await _claim(db, op.id)) continue; // уже отправляет другой участник (или отменено)
 
-        AppLogger.info('Отправка из очереди: начало (queueId=${op.id}, $subject)');
+        AppLogger.info('Отправка из очереди: начало (queueId=${op.id})');
         // Пока письмо уходит — отметка «жив» раз в [inflightBeat]: по ней
         // другие участники отличают идущую отправку от прерванной падением
         // ([_resolveStaleInflight]).
@@ -1043,7 +1043,7 @@ class OfflineSendService {
         // отправки (для обычных outbox_/scheduled_ id совпадения нет — no-op).
         await (db.delete(db.emails)..where((e) => e.id.equals(op.targetId))).go();
         sent++;
-        AppLogger.info('Письмо из очереди отправлено: $subject');
+        AppLogger.info('Письмо из очереди отправлено (queueId=${op.id})');
         await _dropSentDraft(payload['dropDraft']);
         unawaited(_showSentInConversation(account,
             to: to, cc: cc, subject: subject, html: bodyHtml, inReplyTo: inReplyTo, hasAttachments: attachments.isNotEmpty));
@@ -1186,7 +1186,7 @@ class OfflineSendService {
   }) async {
     if (!await _claim(db, op.id)) return _ServerOutcome.skipped;
     AppLogger.info('Отправка из очереди: начало, ${server.reply ? 'ответ' : 'пересылка'} силами сервера '
-        '(queueId=${op.id}, $subject)');
+        '(queueId=${op.id})');
     final engine = _ref.read(mailEngineServiceProvider);
     _sendingHere.add(op.id);
     final beat = Timer.periodic(inflightBeat, (_) => _touchInflight(db, op.id));
@@ -1238,8 +1238,8 @@ class OfflineSendService {
     await (db.delete(db.syncQueue)..where((q) => q.id.equals(op.id))).go();
     await (db.delete(db.emails)..where((e) => e.id.equals(op.targetId))).go();
     AppLogger.info(server.reply
-        ? 'Ответ собран сервером: исходное письмо не скачивалось ($subject)'
-        : 'Пересылка выполнена сервером: вложения не скачивались ($subject)');
+        ? 'Ответ собран сервером: исходное письмо не скачивалось (queueId=${op.id})'
+        : 'Пересылка выполнена сервером: вложения не скачивались (queueId=${op.id})');
     await _dropSentDraft(payload['dropDraft']);
     unawaited(_showSentInConversation(account,
         to: to,

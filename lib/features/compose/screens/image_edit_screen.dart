@@ -96,7 +96,7 @@ class _ImageEditScreenState extends State<ImageEditScreen> {
         if (widget.circle) _crop = _centerSquare();
       });
     } catch (e) {
-      AppLogger.warning('Правка фото: «${widget.name}» не открылось — $e');
+      AppLogger.warning('Правка фото: (${AppLogger.file(widget.name)}) не открылось — $e');
       if (mounted) setState(() => _failed = true);
     }
   }

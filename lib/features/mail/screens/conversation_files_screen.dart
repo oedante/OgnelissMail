@@ -127,7 +127,7 @@ class _ConversationFilesScreenState extends ConsumerState<ConversationFilesScree
         path = await cache.put(cacheKey, att.name, bytes);
       } catch (err) {
         // Не скачалось — значок у файла; нажатие повторит.
-        AppLogger.warning('Файлы беседы: «${att.name}» не скачано — $err');
+        AppLogger.warning('Файлы беседы: (${AppLogger.file(att.name)}) не скачано — $err');
         if (mounted) setState(() => _failed.add(key));
         return;
       } finally {

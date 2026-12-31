@@ -60,7 +60,7 @@ class DownloadSaver {
         });
         if (r == 'unsupported') return await _pickAndSave(path, safe);
         if (r == null) {
-          AppLogger.warning('Загрузки: не удалось сохранить «$safe»');
+          AppLogger.warning('Загрузки: не удалось сохранить (${AppLogger.file(safe)})');
           return null;
         }
         AppLogger.info('Загрузки: сохранён файл (${await File(path).length()} байт)');
@@ -106,6 +106,7 @@ class DownloadSaver {
     // Куда сохранилось — строкой вверху с кнопкой «Открыть» (1.8.0).
     showInlineNotice(
       failed == 0 ? text : '$text · ${l10n.tr('saveToDownloadsFailed')}: $failed',
+      log: 'сохранено файлов: ${saved.length}, сбоев: $failed',
       actionLabel: one == null ? null : l10n.tr('snackOpen'),
       onAction: one == null
           ? null

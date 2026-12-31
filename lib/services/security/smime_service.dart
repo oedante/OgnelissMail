@@ -63,7 +63,7 @@ class SmimeService {
     await _storage.write(_pfxKey(accountId), base64.encode(pfx));
     await _storage.write(_passKey(accountId), password);
     _identities[accountId] = id;
-    AppLogger.info('S/MIME: сертификат ящика — ${id.certificate.commonName}, '
+    AppLogger.info('S/MIME: сертификат ящика загружен, действует '
         'до ${id.certificate.notAfter?.toIso8601String().substring(0, 10)}');
     return id.certificate;
   }

@@ -2423,7 +2423,7 @@ class MailEngineService {
                 (norm(c.office).startsWith(norm(wider)) || norm(c.department).startsWith(norm(wider))))
             .toList();
       } catch (e) {
-        AppLogger.warning('Моё подразделение: поиск «$wider» — $e');
+        AppLogger.warning('Моё подразделение: поиск шире (${AppLogger.chars(wider)}) — $e');
       }
     }
     final near = {for (final c in exact) c.email.toLowerCase()};
@@ -2438,8 +2438,8 @@ class MailEngineService {
         final o = norm(a.office).compareTo(norm(b.office));
         return o != 0 ? o : a.displayName.compareTo(b.displayName);
       });
-    AppLogger.info('Моё подразделение: «$unit» — ${exact.length}'
-        '${wider.isEmpty ? '' : ', «$wider» — ${broad.length}'}');
+    AppLogger.info('Моё подразделение: совпало ${exact.length}'
+        '${wider.isEmpty ? '' : ', шире — ${broad.length}'}');
     return (unit: unit, wider: wider, near: near, people: people);
   }
 
@@ -3586,7 +3586,7 @@ class MailEngineService {
     final match = await _findSearchHit(account, eas, emailId,
         subject: subject, fromEmail: fromEmail, receivedAt: receivedAt);
     if (match == null) {
-      AppLogger.info('Поиск: письмо «$subject» не найдено командой Find — изменение только на телефоне');
+      AppLogger.info('Поиск: письмо не найдено командой Find — изменение только на телефоне');
       return false;
     }
     final hit = match;
@@ -3603,10 +3603,10 @@ class MailEngineService {
           flagged: flagged,
           strict: true,
         );
-        AppLogger.info('Поиск: изменение письма «$subject» отправлено на сервер');
+        AppLogger.info('Поиск: изменение письма отправлено на сервер');
         return true;
       } catch (e) {
-        AppLogger.warning('Поиск: сервер не принял изменение письма «$subject»: $e');
+        AppLogger.warning('Поиск: сервер не принял изменение письма: $e');
         return false;
       } finally {
         await _persistKey(account, eas, hit.collectionId);

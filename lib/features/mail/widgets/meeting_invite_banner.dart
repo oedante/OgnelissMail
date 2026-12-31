@@ -215,10 +215,10 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
                   try {
                     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
                     if (!ok) {
-                      showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', link.url));
+                      showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', link.url), log: 'ссылка встречи не открылась (${uri.host})');
                     }
                   } catch (_) {
-                    showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', link.url));
+                    showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', link.url), log: 'ссылка встречи не открылась (${uri.host})');
                   }
                 },
               ),

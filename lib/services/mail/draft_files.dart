@@ -207,7 +207,7 @@ class DraftFiles {
         if (root == null) continue;
         final file = File('${root.path}/$rel');
         if (!await file.exists()) {
-          AppLogger.warning('Черновик: файла «$name» нет на телефоне — пропущен');
+          AppLogger.warning('Черновик: файла (${AppLogger.file(name)}) нет на телефоне — пропущен');
           continue;
         }
         out.add(DraftFile.local(name: name, size: await file.length(), mimeType: mime, path: file.path));

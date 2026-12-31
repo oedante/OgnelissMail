@@ -80,6 +80,7 @@ class SecureStorageService {
   Future<void> deleteAccountTokens(String accountId) async {
     await delete('pwd_$accountId');
     await delete('davpw_$accountId'); // пароль приложения для календаря
+    await delete('davpw_contacts_$accountId'); // и для контактов
     await delete('at_$accountId');
     await delete('rt_$accountId');
     await delete('exp_$accountId');

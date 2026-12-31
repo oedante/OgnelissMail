@@ -890,6 +890,46 @@ class NotificationService {
     await refreshMailGroup(accountId: accountId, tidyOnly: true);
   }
 
+  /// Ящик удалён — снять всё, что о нём показано и запланировано: письма,
+  /// сводное, «Войдите снова», «Посмотреть позже». Раньше тема и отправитель
+  /// оставались в шторке, а отложенное напоминание приходило и потом.
+  Future<void> cancelAccount(String accountId) async {
+    if (_skipOnThisPlatform()) return;
+    try {
+      if (!_initialized) await initialize();
+      final group = mailGroupKey(accountId);
+      final shown = await _plugin.getActiveNotifications();
+      await _cancelShownMail([
+        for (final n in shown)
+          if (n.id case final id?
+              when n.groupKey == group ||
+                  (n.groupKey ?? '').startsWith('email_vip_${accountId}_') ||
+                  id == notificationIdForSummary(accountId) ||
+                  payloadOfAccount(n.payload, accountId))
+            (id: id, tag: n.tag),
+      ]);
+      for (final p in await _plugin.pendingNotificationRequests()) {
+        if (payloadOfAccount(p.payload, accountId)) await _plugin.cancel(id: p.id);
+      }
+      await _plugin.cancel(id: 'auth_$accountId'.hashCode & 0x7FFFFFFF);
+    } catch (e) {
+      AppLogger.warning('cancelAccount failed: $e');
+    }
+  }
+
+  /// Данные уведомления [payload] — о ящике [accountId]?
+  @visibleForTesting
+  static bool payloadOfAccount(String? payload, String accountId) {
+    if (payload == null || payload.isEmpty) return false;
+    if (payload == 'account:$accountId' || payload.startsWith('outbox:$accountId:')) return true;
+    try {
+      final m = jsonDecode(payload);
+      return m is Map && m['accountId'] == accountId;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Снять показанные уведомления о письмах одним вызовом (2.7.23). Плагин на
   /// каждое снятие ещё и читает и переписывает весь список запланированных
   /// напоминаний — на главном потоке, — а уведомлений о письмах в нём нет:

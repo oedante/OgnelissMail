@@ -9,6 +9,7 @@ import 'package:ogneliss/features/mail/widgets/email_list_tile.dart';
 import 'package:ogneliss/features/mail/widgets/mail_drawer.dart';
 
 import '../support/menu_harness.dart';
+import '../support/tap_targets.dart';
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -60,6 +61,23 @@ void main() {
     handle.dispose();
     await done(t, db);
   });
+
+  // Узкий экран и крупный шрифт уменьшают весь интерфейс (UiZoom) — кнопки под
+  // пальцем от этого меньше не становятся.
+  for (final (width, scale) in const [(411.0, 1.0), (393.0, 1.0), (360.0, 1.0), (360.0, 2.0)]) {
+    testWidgets('кнопки на экране не меньше 48 точек: ширина $width, шрифт $scale', (t) async {
+      final handle = t.ensureSemantics();
+      catchOverflow('кнопки $width $scale');
+      final prefs = await prefsOf();
+      final db = (await t.runAsync(() => seed(accounts: 3)))!;
+      await pumpShell(t, db: db, prefs: prefs, size: Size(width, 820), textScale: scale);
+      expect(smallTapTargets(t), isEmpty, reason: 'почта');
+      await openMenu(t);
+      expect(smallTapTargets(t), isEmpty, reason: 'боковое меню');
+      handle.dispose();
+      await done(t, db);
+    });
+  }
 
   testWidgets('время на «Вернуть»: дольше с диктором и по настройке Android', (t) async {
     const base = Duration(seconds: 7);

@@ -21,6 +21,7 @@ import '../../../core/theme/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/common/account_avatar.dart' show distinctAccountInitials;
 import '../../../widgets/common/hero_email_transition.dart';
 import 'package:flutter/services.dart';
@@ -97,7 +98,7 @@ class MailDrawer extends ConsumerWidget {
   /// есть куда сжаться (26.12.2026: при нескольких ящиках папок не было
   /// видно совсем).
   static const _minFolderRows = 4;
-  static const _folderRow = 48.0;
+  static double _folderRow(BuildContext context) => UiZoom.tap(context);
 
   /// Закрыть выдвижное меню после выбора (у постоянной панели — ничего).
   void _close(BuildContext context) {
@@ -249,11 +250,11 @@ class MailDrawer extends ConsumerWidget {
             else
               Expanded(child: LayoutBuilder(builder: (context, mid) {
                 final m = middle(context, ref);
-                if (mid.maxHeight < m.needed) return ListView(padding: EdgeInsets.zero, children: m.flat());
+                if (mid.maxHeight < m.needed(context)) return ListView(padding: EdgeInsets.zero, children: m.flat());
                 Widget list(List<Widget> items, {bool shrink = true}) =>
                     ListView(shrinkWrap: shrink, padding: EdgeInsets.zero, children: items);
                 return CustomMultiChildLayout(
-                  delegate: _MiddleLayout(),
+                  delegate: _MiddleLayout(MailDrawer._folderRow(context)),
                   children: [
                     if (m.folders != null)
                       LayoutId(id: _Mid.folders, child: list(m.folders!, shrink: false)),
@@ -380,8 +381,8 @@ class MailDrawer extends ConsumerWidget {
                             name: ref.watch(accountLabelsProvider)[account.id] ?? account.email,
                             selected: isActive,
                             Container(
-                              // Клетка 48: удобно пальцу (было 44).
-                              margin: const EdgeInsets.all(2),
+                              // Клетка 48 точек экрана: удобно пальцу (было 44).
+                              margin: EdgeInsets.all(2 + (UiZoom.tap(context) - 48) / 2),
                               padding: const EdgeInsets.all(1),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
@@ -1862,8 +1863,8 @@ class _DrawerMiddle {
 
   /// Меньше этой высоты части друг над другом не помещаются: четыре строки
   /// папок, полоса «Избранного» и ряд плиток.
-  double get needed =>
-      (folders == null ? 0.0 : MailDrawer._minFolderRows * MailDrawer._folderRow) +
+  double needed(BuildContext context) =>
+      (folders == null ? 0.0 : MailDrawer._minFolderRows * MailDrawer._folderRow(context)) +
       (favoritesBand == null ? 0.0 : 52.0) +
       (favorites.isEmpty ? 0.0 : 72.0);
 }
@@ -1874,6 +1875,9 @@ enum _Mid { folders, favBand, fav }
 /// высота, но не больше 60 % места, пока рядом папки; папки занимают всё
 /// остальное. «Избранное» прижато к низу.
 class _MiddleLayout extends MultiChildLayoutDelegate {
+  final double folderRow;
+  _MiddleLayout(this.folderRow);
+
   @override
   void performLayout(Size size) {
     double lay(_Mid id, double maxHeight, {bool fill = false}) {
@@ -1888,7 +1892,7 @@ class _MiddleLayout extends MultiChildLayoutDelegate {
     final fav = lay(
         _Mid.fav,
         hasChild(_Mid.folders)
-            ? min(size.height * 0.6, free - MailDrawer._minFolderRows * MailDrawer._folderRow)
+            ? min(size.height * 0.6, free - MailDrawer._minFolderRows * folderRow)
             : free);
     lay(_Mid.folders, free - fav, fill: true);
 
@@ -1902,7 +1906,7 @@ class _MiddleLayout extends MultiChildLayoutDelegate {
   }
 
   @override
-  bool shouldRelayout(_MiddleLayout old) => false;
+  bool shouldRelayout(_MiddleLayout old) => old.folderRow != folderRow;
 }
 
 /// Тайл папки (и пункта избранного). У папки с подпапками — стрелка
@@ -2013,10 +2017,11 @@ class _FolderTile extends StatelessWidget {
                       },
                     )
                   // Место стрелки у листьев — чтобы числа стояли в одну колонку.
-                  : const SizedBox(width: Sizes.tapTarget),
+                  : SizedBox(width: UiZoom.tap(context)),
           ],
         ),
         dense: true,
+        minTileHeight: UiZoom.tap(context),
         onTap: () {
           // Двойной щелчок по папке с подпапками — свернуть или развернуть,
           // как в Outlook (компьютер, 14.11.2026); первый щелчок открыл папку.
@@ -2093,6 +2098,7 @@ class _FavoritesEditor extends ConsumerWidget {
     Widget row(String key, IconData icon, String label, {required bool on, required void Function(bool on) set}) =>
         ListTile(
           dense: true,
+          minTileHeight: UiZoom.tap(context),
           leading: Icon(icon),
           title: Text(label),
           onTap: () => set(!on),
@@ -2133,6 +2139,7 @@ class _FavoritesEditor extends ConsumerWidget {
     Iterable<Widget> folderRows(FolderModel f, int depth) sync* {
       yield ListTile(
         dense: true,
+        minTileHeight: UiZoom.tap(context),
         contentPadding: EdgeInsetsDirectional.only(start: Space.l + depth.clamp(0, 5) * 18.0, end: Space.s),
         leading: Icon(folderIconOf(f), size: 22),
         title: Text(MailDrawer._localizedFolderName(f, l10n), maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -2183,6 +2190,7 @@ class _FavoritesEditor extends ConsumerWidget {
               ListTile(
                 key: const ValueKey('favSmartFolders'),
                 dense: true,
+                minTileHeight: UiZoom.tap(context),
                 leading: const Icon(AppIcons.tune),
                 title: Text(l10n.tr('smartFoldersManage')),
                 subtitle: Text(l10n.tr('smartFoldersManageHint')),
@@ -2241,6 +2249,7 @@ class _FavoritesEditor extends ConsumerWidget {
                 return ListTile(
                   key: ValueKey('favOrder_${e.key}'),
                   dense: true,
+                  minTileHeight: UiZoom.tap(context),
                   leading: Icon(e.icon),
                   title: Text(e.label, maxLines: 1, overflow: TextOverflow.ellipsis),
                   trailing: ReorderableDragStartListener(

@@ -68,6 +68,7 @@ import '../../../widgets/common/undo_strip.dart';
 import 'mail_list_pager.dart' show MailPagerArgs;
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/ui/empty_state.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection, RenderMetaData;
 import '../../../widgets/common/chrome_visibility.dart';
@@ -882,7 +883,11 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                   key: const ValueKey('mail_title_button'),
                   borderRadius: BorderRadius.circular(8),
                   onTap: () => docked ? showMailCheckSheet(context) : _toggleMenu(open: true),
+                  child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
                   child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(mainAxisSize: MainAxisSize.min, children: [
@@ -936,7 +941,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                         ),
                       ),
                   ],
-                ),
+                )),
                 ),
           actions: [
             // Компактная пиктограмма офлайна/очереди: скрыта, когда сеть есть и
@@ -2685,7 +2690,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       (MailSearchField.to, AppIcons.call_made, l10n.tr('searchInTo')),
     ];
     return SizedBox(
-      height: Sizes.tapTarget,
+      height: UiZoom.tap(context),
       child: ListView(
         scrollDirection: Axis.horizontal,
         // Без полей сверху и снизу: чип рисуется как был, а нажать можно по всей
@@ -4333,7 +4338,7 @@ class _QuickFilterBar extends ConsumerWidget {
       (MailFilter.later, AppIcons.watch_later, l10n.tr('laterFilter')),
     ];
     return SizedBox(
-      height: Sizes.tapTarget,
+      height: UiZoom.tap(context),
       child: ListView(
         scrollDirection: Axis.horizontal,
         // Без полей сверху и снизу: чип рисуется как был, а нажать можно по всей

@@ -280,11 +280,10 @@ void main() {
     expect(bad, isEmpty);
   });
 
-  test('200 % в системе — почти 200 % на экране, кнопка 48 — не меньше 41', () {
+  test('200 % в системе — почти 200 % на экране', () {
     for (final s in const [Size(360, 780), Size(393, 852), Size(412, 915)]) {
       final z = UiZoom.auto(s, 2);
       expect(2 * z, greaterThan(1.7), reason: '$s');
-      expect(48 * z, greaterThan(41), reason: '$s');
     }
     expect(UiZoom.auto(const Size(393, 852), 2), 0.95);
     // Не скачет на границе 130 %.

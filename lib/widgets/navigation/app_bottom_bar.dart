@@ -46,6 +46,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/ogneliss_look.dart';
 import '../../core/theme/tokens.dart';
+import '../common/ui_zoom.dart';
 import '../../features/mail/providers/account_look.dart' show BarLook;
 import '../common/adaptive_layout.dart' show Breakpoints;
 import '../common/glass_surface.dart';
@@ -284,15 +285,13 @@ class _Center extends StatelessWidget {
   final bool glass;
   const _Center({required this.action, required this.glass});
 
-  static final _radius = BorderRadius.circular(Sizes.tapTarget / 2);
-
   Widget _surface(BuildContext context, {required Widget child}) {
     final scheme = Theme.of(context).colorScheme;
     if (glass) {
       return GlassSurface(
         color: scheme.primaryContainer,
         foreground: scheme.onPrimaryContainer,
-        radius: _radius,
+        radius: BorderRadius.circular(UiZoom.tap(context) / 2),
         onGlass: true,
         child: child,
       );
@@ -342,8 +341,8 @@ class _Center extends StatelessWidget {
                 action.onPressed();
               },
               child: SizedBox(
-                width: Sizes.composeButton,
-                height: Sizes.tapTarget,
+                width: UiZoom.tap(context, Sizes.composeButton),
+                height: UiZoom.tap(context),
                 // Свёрнутые письма (2.7.18) — число у значка.
                 child: Center(
                   child: Badge(
@@ -424,7 +423,10 @@ class _Item extends StatelessWidget {
         onLongPress: onLongPress,
         // Правая кнопка мыши — то же, что удержание (14.11.2026).
         onSecondaryTapUp: secondaryAsHold(onLongPress),
-        child: Column(
+        child: ConstrainedBox(
+          // Подпись мельче — вкладка всё равно не ниже кнопки.
+          constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Прозрачный цвет — тот же оттенок с нулевой прозрачностью:
@@ -467,7 +469,7 @@ class _Item extends StatelessWidget {
               ),
             ),
           ],
-        ),
+        )),
       ),
     );
   }

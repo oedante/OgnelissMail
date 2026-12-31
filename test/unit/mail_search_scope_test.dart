@@ -141,5 +141,75 @@ void main() {
     test('«Кому» — только письма ему', () async {
       expect(await ids('to:ivanov'), ['m3']);
     });
+
+    // Ревью 2.11.1, п. 10: «_» и «%» убирались из образца LIKE, и письма от
+    // ivan_petrov@… не находились. Отбор в базе берёт всё, что примет точная
+    // проверка (fromMatches, toMatches), и лента поиска, и searchEmailsScoped.
+    group('знаки LIKE и регистр', () {
+      Future<void> mail(String id, String fromEmail, String? fromName, {List<(String, String?)> to = const [], List<(String, String?)> cc = const []}) {
+        String json(List<(String, String?)> l) => jsonEncode([for (final (e, n) in l) {'email': e, 'displayName': n}]);
+        return db.into(db.emails).insert(EmailsCompanion.insert(
+            id: id, accountId: 'a1', folderId: 'INBOX', fromEmail: fromEmail, fromName: Value(fromName),
+            toRecipients: json(to), ccJson: Value(cc.isEmpty ? null : json(cc)),
+            subject: 'Тема', receivedAt: DateTime(2026, 11, int.parse(id.substring(1)))));
+      }
+
+      Future<void> expectFound(String q, MailSearchField f, List<String> want) async {
+        expect(await ids(q, f), want, reason: 'searchEmailsScoped: $q');
+        final p = await db.searchPage(
+            accountId: 'a1', query: q, scoped: MailSearchQuery.parse(q, field: f), limit: 50);
+        expect([for (final r in p.rows) r.id], want, reason: 'searchPage: $q');
+      }
+
+      test('отправитель с «_» и «%»; «_» — не «любой знак»', () async {
+        await mail('n1', 'ivan_petrov@example.org', null);
+        await mail('n2', 'ivanxpetrov@example.org', null);
+        await mail('n3', 'a_b__c%d@example.org', 'Скидка 50%');
+        await expectFound('ivan_petrov@example.org', MailSearchField.from, ['n1']);
+        await expectFound('IVAN_PETROV', MailSearchField.from, ['n1']);
+        await expectFound('ivanpetrov', MailSearchField.from, []);
+        await expectFound('a_b__c%d', MailSearchField.from, ['n3']);
+        await expectFound('СКИДКА 50%', MailSearchField.from, ['n3']);
+        // Сам отбор в базе — без лишнего: «_» совпадает только с «_».
+        final p = await db.searchPage(
+            accountId: 'a1', query: '', scoped: MailSearchQuery.parse('from:n_p'), limit: 50);
+        expect(p.scanned, 1);
+      });
+
+      test('получатели с «_» — в «Кому» и в «Копии»', () async {
+        await mail('n4', 'x@example.org', null, to: [('Anna_Maria_K@example.org', null)]);
+        await mail('n3', 'x@example.org', null, to: [('y@example.org', null)], cc: [('anna_maria_k@example.org', null)]);
+        await mail('n2', 'x@example.org', null, to: [('annamariak@example.org', null)]);
+        await expectFound('anna_maria_k@', MailSearchField.to, ['n4', 'n3']);
+      });
+
+      test('кириллица и турецкая İ в любом регистре, как в точной проверке', () async {
+        await mail('n1', 'x@example.org', 'ООО «СтройИнвест» Иванов Иван');
+        await mail('n2', 'y@example.org', 'ALİ YILMAZ');
+        await mail('n3', 'z@example.org', null, to: [('q@example.org', 'иВАНОВ Пётр')]);
+        await expectFound('стройинвест', MailSearchField.from, ['n1']);
+        await expectFound('ИВАНОВ иван', MailSearchField.from, ['m1', 'n1']);
+        await expectFound('ali', MailSearchField.from, ['n2']);
+        await expectFound('Иванов пётр', MailSearchField.to, ['n3']);
+      });
+
+      test('имя получателя с кавычками, косой чертой и знаками образца', () async {
+        await mail('n1', 'x@example.org', null, to: [('q@example.org', r'Иван "Ваня" [отдел*] A\B')]);
+        for (final q in ['"Ваня"', r'a\b', '[отдел*]', r'[ОТДЕЛ*] a\B']) {
+          await expectFound(q, MailSearchField.to, ['n1']);
+        }
+        await expectFound('[отдел?]', MailSearchField.to, []);
+      });
+
+      test('запасной поиск по тексту: «_» и «%» — обычные знаки', () async {
+        await mail('n1', 'ivan_petrov@example.org', 'Скидка 50%');
+        await mail('n2', 'ivanxpetrov@example.org', 'Скидка 50 руб');
+        Future<List<String>> like(String q) async =>
+            [for (final e in await db.searchEmails(accountId: 'a1', query: q)) e.id];
+        expect(await like('ivan_petrov'), ['n1']);
+        expect(await like('скидка 50%'), ['n1']);
+        expect(await like('СКИДКА 50'), ['n2', 'n1']);
+      });
+    });
   });
 }

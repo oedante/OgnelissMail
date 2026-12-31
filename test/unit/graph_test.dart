@@ -47,6 +47,18 @@ class _FakeProxy extends OAuthProxyClient {
   }
 }
 
+/// Движок Graph без сети и ожиданий.
+class _EngineTokens implements GraphTokens {
+  final me.GraphEngine graph;
+  _EngineTokens(this.graph);
+
+  @override
+  me.GraphEngine? engine(AccountModel a) => graph;
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -150,6 +162,25 @@ void main() {
       expect(r.priority, 4);
       expect(r.readOnly, isTrue);
       expect(r.actions, ['move']);
+    });
+
+    test('новое правило: сервер ответил 504, но правило создал — без ошибки и без дубля', () async {
+      final posted = <Object?>[];
+      final tools = GraphServerTools(_EngineTokens(me.GraphEngine(
+        tokenSource: ({bool force = false}) async => 't',
+        sleep: (_) async {},
+        httpClient: MockClient((req) async {
+          if (req.method == 'POST') {
+            posted.add({'id': 'r${posted.length}', ...jsonDecode(req.body) as Map});
+            return http.Response('', 504);
+          }
+          return http.Response.bytes(utf8.encode(jsonEncode({'value': posted})), 200);
+        }),
+      )));
+      const rule = SieveRule(
+          name: 'Счета', field: SieveField.subject, value: 'счёт', action: SieveAction.move, arg: 'F1', stop: true);
+      expect(await tools.createRule(_exo(), rule, priority: 1), isNull);
+      expect((await tools.getRules(_exo())).rules.length, 1);
     });
   });
 

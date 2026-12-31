@@ -4745,4 +4745,8 @@
     <string name="dictationCloudAccount">Dotyczy tylko wiadomości ze skrzynki {email}.</string>
     <string name="authImapEnableHintYandex">Upewnij się, że aplikacje pocztowe są dozwolone w Yandex Mail w przeglądarce. Włącz: „All settings” → „Email clients” → „From the imap.yandex.com server via IMAP” i „App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Nie pokazuj więcej</string>
+    <string name="smimePeerNew">Nadawca podpisał tę wiadomość nowym kluczem. Aplikacja zacznie nim szyfrować, gdy zaakceptujesz certyfikat.</string>
+    <string name="smimePeerNewTitle">Nowy certyfikat nadawcy</string>
+    <string name="smimePeerNewBody">{email} podpisuje teraz wiadomości innym kluczem. Tak bywa po wymianie certyfikatu, ale wiadomość mogła też wysłać inna osoba. Porównaj odcisk z nadawcą, na przykład telefonicznie.</string>
+    <string name="smimePeerNewShow">Certyfikat</string>
 </resources>

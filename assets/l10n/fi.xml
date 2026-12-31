@@ -4691,4 +4691,8 @@
     <string name="dictationCloudAccount">Koskee vain viestejä tililtä {email}.</string>
     <string name="authImapEnableHintYandex">Varmista, että sähköpostisovellukset on sallittu Yandex Mailin verkkoversiossa. Ota käyttöön: ”All settings” → ”Email clients” → ”From the imap.yandex.com server via IMAP” ja ”App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Älä näytä uudelleen</string>
+    <string name="smimePeerNew">Lähettäjä allekirjoitti viestin uudella avaimella. Sovellus salaa sillä vasta, kun hyväksyt varmenteen.</string>
+    <string name="smimePeerNewTitle">Lähettäjän uusi varmenne</string>
+    <string name="smimePeerNewBody">{email} allekirjoittaa nyt eri avaimella. Näin käy varmenteen vaihtuessa, mutta viesti voi olla myös joltakulta muulta. Tarkista sormenjälki lähettäjältä esimerkiksi puhelimitse.</string>
+    <string name="smimePeerNewShow">Varmenne</string>
 </resources>

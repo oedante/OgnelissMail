@@ -4691,4 +4691,8 @@
     <string name="dictationCloudAccount">Solo se aplica a los correos enviados desde {email}.</string>
     <string name="authImapEnableHintYandex">Comprueba que las aplicaciones de correo estén permitidas en Yandex Mail en la web. Activa: «All settings» → «Email clients» → «From the imap.yandex.com server via IMAP» y «App passwords and OAuth tokens».</string>
     <string name="bgHintNever">No volver a mostrar</string>
+    <string name="smimePeerNew">El remitente firmó este mensaje con una clave nueva. La aplicación la usará para cifrar cuando acepte el certificado.</string>
+    <string name="smimePeerNewTitle">Nuevo certificado del remitente</string>
+    <string name="smimePeerNewBody">{email} firma ahora con otra clave. Ocurre al sustituir un certificado, pero el mensaje también puede ser de otra persona. Compruebe la huella con el remitente, por ejemplo por teléfono.</string>
+    <string name="smimePeerNewShow">Certificado</string>
 </resources>

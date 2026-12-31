@@ -240,7 +240,8 @@ void main() {
     setUp(() async {
       await key();
       await smime.setEncryptByDefault('a1', true);
-      await smime.rememberPeer((await smime.certificate('a1'))!);
+      final own = (await smime.certificate('a1'))!;
+      await smime.rememberPeer('a1', own, from: own.email!);
     });
 
     test('сертификаты получателей известны — письмо зашифровано', () async {

@@ -4716,4 +4716,8 @@
     <string name="dictationCloudAccount">ההרשאה חלה רק על הודעות מהתיבה {email}.</string>
     <string name="authImapEnableHintYandex">ודא שאפליקציות דואר מורשות ב-Yandex Mail באינטרנט. הפעל: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” וגם “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">אל תציג שוב</string>
+    <string name="smimePeerNew">השולח חתם על ההודעה במפתח חדש. האפליקציה תצפין בו לאחר שתקבלו את האישור.</string>
+    <string name="smimePeerNewTitle">אישור חדש של השולח</string>
+    <string name="smimePeerNewBody">{email} חותם כעת במפתח אחר. זה קורה לאחר החלפת אישור, אך ייתכן שההודעה הגיעה ממישהו אחר. אמתו את טביעת האצבע עם השולח, למשל בטלפון.</string>
+    <string name="smimePeerNewShow">אישור</string>
 </resources>

@@ -4691,4 +4691,8 @@
     <string name="dictationCloudAccount">Das gilt nur für E-Mails von {email}.</string>
     <string name="authImapEnableHintYandex">Prüfen Sie, ob in Yandex Mail im Browser E-Mail-Programme erlaubt sind. Aktivieren Sie: „All settings“ → „Email clients“ → „From the imap.yandex.com server via IMAP“ und „App passwords and OAuth tokens“.</string>
     <string name="bgHintNever">Nicht mehr anzeigen</string>
+    <string name="smimePeerNew">Der Absender hat diese E-Mail mit einem neuen Schlüssel signiert. Die App verschlüsselt damit erst, wenn Sie das Zertifikat annehmen.</string>
+    <string name="smimePeerNewTitle">Neues Absenderzertifikat</string>
+    <string name="smimePeerNewBody">{email} signiert jetzt mit einem anderen Schlüssel. Das kommt nach einem Zertifikatswechsel vor, die E-Mail kann aber auch von jemand anderem stammen. Vergleichen Sie den Fingerabdruck mit dem Absender, zum Beispiel am Telefon.</string>
+    <string name="smimePeerNewShow">Zertifikat</string>
 </resources>

@@ -4664,4 +4664,8 @@
     <string name="dictationCloudAccount">{email} 계정에서 보내는 메일에만 적용됩니다.</string>
     <string name="authImapEnableHintYandex">웹의 Yandex 메일에서 메일 앱이 허용되어 있는지 확인하세요. 다음을 켜세요: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP”, “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">다시 표시하지 않기</string>
+    <string name="smimePeerNew">보낸 사람이 새 키로 이 메일에 서명했습니다. 인증서를 수락하면 이 키로 암호화합니다.</string>
+    <string name="smimePeerNewTitle">보낸 사람의 새 인증서</string>
+    <string name="smimePeerNewBody">{email}이(가) 이제 다른 키로 서명합니다. 인증서를 교체하면 생기는 일이지만 다른 사람이 보낸 메일일 수도 있습니다. 전화 등으로 보낸 사람과 지문을 대조하세요.</string>
+    <string name="smimePeerNewShow">인증서</string>
 </resources>

@@ -4691,4 +4691,8 @@
     <string name="dictationCloudAccount">Gjelder bare e-post fra {email}.</string>
     <string name="authImapEnableHintYandex">Sjekk at e-postapper er tillatt i Yandex Mail på nettet. Slå på: «All settings» → «Email clients» → «From the imap.yandex.com server via IMAP» og «App passwords and OAuth tokens».</string>
     <string name="bgHintNever">Ikke vis igjen</string>
+    <string name="smimePeerNew">Avsenderen har signert meldingen med en ny nøkkel. Appen krypterer først med den når du godtar sertifikatet.</string>
+    <string name="smimePeerNewTitle">Nytt avsendersertifikat</string>
+    <string name="smimePeerNewBody">{email} signerer nå med en annen nøkkel. Det skjer når et sertifikat byttes ut, men meldingen kan også komme fra noen andre. Kontroller fingeravtrykket med avsenderen, for eksempel på telefon.</string>
+    <string name="smimePeerNewShow">Sertifikat</string>
 </resources>

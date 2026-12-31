@@ -9,3 +9,10 @@
 - `legacy.p12` — PBE-SHA1-3DES (как старые экспорты Windows);
 - `signed.eml` — multipart/signed, SHA-256;
 - `encrypted*.eml` — enveloped-data: AES-256, 3DES, AES-128 с RSA-OAEP.
+
+Сертификаты собеседника «peer@corp.test» для `test/unit/smime_trust_test.dart`
+(самоподписанные, без закрытых ключей):
+
+- `peer.der` — первый; `peer_renewed.der` — тот же ключ, срок позже;
+- `peer_new_key.der` — другой ключ, выпущен позже;
+- `peer_older_key.der` — другой ключ, выпущен раньше.

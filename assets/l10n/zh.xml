@@ -4664,4 +4664,8 @@
     <string name="dictationCloudAccount">此权限仅适用于从 {email} 发送的邮件。</string>
     <string name="authImapEnableHintYandex">请确认已在网页版 Yandex 邮箱中允许邮件应用。请开启：“All settings” → “Email clients” → “From the imap.yandex.com server via IMAP”和“App passwords and OAuth tokens”。</string>
     <string name="bgHintNever">不再显示</string>
+    <string name="smimePeerNew">发件人使用新密钥签署了此邮件。接受证书后，应用才会用它加密。</string>
+    <string name="smimePeerNewTitle">发件人的新证书</string>
+    <string name="smimePeerNewBody">{email} 现在使用另一个密钥签名。更换证书后会出现这种情况，但邮件也可能来自他人。请通过电话等方式与发件人核对指纹。</string>
+    <string name="smimePeerNewShow">证书</string>
 </resources>

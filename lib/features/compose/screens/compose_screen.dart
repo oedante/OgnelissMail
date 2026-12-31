@@ -4233,8 +4233,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// запоминается из подписанного письма адресата): спросить, отправлять ли
   /// без шифрования — подпись остаётся.
   List<String> _smimeMissingPeers() {
-    if (!_smimeAvailable || !_smimeEncrypt) return const [];
-    final missing = ref.read(smimeServiceProvider).missingPeers([
+    final acc = _fromAccount;
+    if (acc == null || !_smimeAvailable || !_smimeEncrypt) return const [];
+    final missing = ref.read(smimeServiceProvider).missingPeers(acc.id, [
       for (final r in [..._toRecipients, ..._ccRecipients, ..._bccRecipients]) r.email,
     ]);
     if (missing.isEmpty || _smimeTouched) return missing;

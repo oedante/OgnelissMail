@@ -4664,4 +4664,8 @@
     <string name="dictationCloudAccount">Chỉ áp dụng cho thư gửi từ {email}.</string>
     <string name="authImapEnableHintYandex">Hãy đảm bảo ứng dụng thư được cho phép trong Yandex Mail trên web. Bật: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” và “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Không hiển thị lại</string>
+    <string name="smimePeerNew">Người gửi đã ký thư này bằng khóa mới. Ứng dụng sẽ dùng khóa đó để mã hóa sau khi bạn chấp nhận chứng chỉ.</string>
+    <string name="smimePeerNewTitle">Chứng chỉ mới của người gửi</string>
+    <string name="smimePeerNewBody">{email} hiện ký bằng một khóa khác. Điều này xảy ra khi thay chứng chỉ, nhưng thư cũng có thể đến từ người khác. Hãy đối chiếu dấu vân tay với người gửi, chẳng hạn qua điện thoại.</string>
+    <string name="smimePeerNewShow">Chứng chỉ</string>
 </resources>

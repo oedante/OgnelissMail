@@ -4664,4 +4664,8 @@
     <string name="dictationCloudAccount">ใช้กับอีเมลที่ส่งจาก {email} เท่านั้น</string>
     <string name="authImapEnableHintYandex">ตรวจสอบว่าอนุญาตแอปอีเมลใน Yandex Mail บนเว็บแล้ว เปิดใช้: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” และ “App passwords and OAuth tokens”</string>
     <string name="bgHintNever">ไม่ต้องแสดงอีก</string>
+    <string name="smimePeerNew">ผู้ส่งลงนามข้อความนี้ด้วยคีย์ใหม่ แอปจะใช้คีย์นี้เข้ารหัสเมื่อคุณยอมรับใบรับรอง</string>
+    <string name="smimePeerNewTitle">ใบรับรองใหม่ของผู้ส่ง</string>
+    <string name="smimePeerNewBody">{email} ลงนามด้วยคีย์อื่นแล้ว กรณีนี้เกิดขึ้นเมื่อเปลี่ยนใบรับรอง แต่ข้อความอาจมาจากคนอื่นได้เช่นกัน โปรดตรวจสอบลายนิ้วมือกับผู้ส่ง เช่น ทางโทรศัพท์</string>
+    <string name="smimePeerNewShow">ใบรับรอง</string>
 </resources>

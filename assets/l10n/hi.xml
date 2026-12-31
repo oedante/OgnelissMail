@@ -4690,4 +4690,8 @@
     <string name="dictationCloudAccount">यह अनुमति केवल {email} से भेजे जाने वाले मेल के लिए है।</string>
     <string name="authImapEnableHintYandex">जांच लें कि वेब पर Yandex Mail में मेल ऐप्स की अनुमति है। ये चालू करें: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” और “App passwords and OAuth tokens”।</string>
     <string name="bgHintNever">दोबारा न दिखाएं</string>
+    <string name="smimePeerNew">प्रेषक ने इस संदेश पर नई कुंजी से हस्ताक्षर किए हैं। प्रमाणपत्र स्वीकार करने पर ऐप इसी से एन्क्रिप्ट करेगा।</string>
+    <string name="smimePeerNewTitle">प्रेषक का नया प्रमाणपत्र</string>
+    <string name="smimePeerNewBody">{email} अब दूसरी कुंजी से हस्ताक्षर करता है। प्रमाणपत्र बदलने पर ऐसा होता है, लेकिन संदेश किसी और का भी हो सकता है। फ़िंगरप्रिंट का मिलान प्रेषक से करें, जैसे फ़ोन पर।</string>
+    <string name="smimePeerNewShow">प्रमाणपत्र</string>
 </resources>

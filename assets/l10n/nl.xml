@@ -4691,4 +4691,8 @@
     <string name="dictationCloudAccount">Dit geldt alleen voor mail vanaf {email}.</string>
     <string name="authImapEnableHintYandex">Controleer of e-mailapps zijn toegestaan in Yandex Mail op het web. Schakel in: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” en “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Niet meer weergeven</string>
+    <string name="smimePeerNew">De afzender heeft dit bericht met een nieuwe sleutel ondertekend. De app versleutelt er pas mee als u het certificaat accepteert.</string>
+    <string name="smimePeerNewTitle">Nieuw certificaat van afzender</string>
+    <string name="smimePeerNewBody">{email} ondertekent nu met een andere sleutel. Dat gebeurt na vervanging van een certificaat, maar het bericht kan ook van iemand anders komen. Controleer de vingerafdruk bij de afzender, bijvoorbeeld telefonisch.</string>
+    <string name="smimePeerNewShow">Certificaat</string>
 </resources>

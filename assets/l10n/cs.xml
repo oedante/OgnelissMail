@@ -4724,4 +4724,8 @@
     <string name="dictationCloudAccount">Platí jen pro zprávy ze schránky {email}.</string>
     <string name="authImapEnableHintYandex">Zkontrolujte, zda jsou ve webovém Yandex Mailu povoleny poštovní aplikace. Zapněte: „All settings“ → „Email clients“ → „From the imap.yandex.com server via IMAP“ a „App passwords and OAuth tokens“.</string>
     <string name="bgHintNever">Už nezobrazovat</string>
+    <string name="smimePeerNew">Odesílatel podepsal zprávu novým klíčem. Aplikace jím začne šifrovat, až certifikát přijmete.</string>
+    <string name="smimePeerNewTitle">Nový certifikát odesílatele</string>
+    <string name="smimePeerNewBody">{email} nyní podepisuje jiným klíčem. Stává se to po výměně certifikátu, zprávu ale mohl poslat i někdo jiný. Ověřte otisk u odesílatele, například telefonicky.</string>
+    <string name="smimePeerNewShow">Certifikát</string>
 </resources>

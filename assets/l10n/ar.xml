@@ -4794,4 +4794,8 @@
     <string name="dictationCloudAccount">ينطبق هذا الإذن على الرسائل المرسلة من {email} فقط.</string>
     <string name="authImapEnableHintYandex">تأكد من السماح لتطبيقات البريد في Yandex Mail على الويب. فعّل: «All settings» → «Email clients» → «From the imap.yandex.com server via IMAP» و«App passwords and OAuth tokens».</string>
     <string name="bgHintNever">عدم الإظهار مرة أخرى</string>
+    <string name="smimePeerNew">وقّع المرسل هذه الرسالة بمفتاح جديد. سيستخدمه التطبيق للتشفير بعد أن تقبل الشهادة.</string>
+    <string name="smimePeerNewTitle">شهادة جديدة للمرسل</string>
+    <string name="smimePeerNewBody">يوقّع {email} الآن بمفتاح مختلف. يحدث ذلك عند استبدال الشهادة، لكن قد تكون الرسالة من شخص آخر. تحقّق من البصمة مع المرسل، عبر الهاتف مثلًا.</string>
+    <string name="smimePeerNewShow">الشهادة</string>
 </resources>

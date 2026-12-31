@@ -4664,4 +4664,8 @@
     <string name="dictationCloudAccount">この許可は {email} から送るメールにのみ適用されます。</string>
     <string name="authImapEnableHintYandex">ウェブ版のYandexメールでメールアプリが許可されていることを確認してください。次をオンにします：「All settings」 → 「Email clients」 → 「From the imap.yandex.com server via IMAP」、「App passwords and OAuth tokens」。</string>
     <string name="bgHintNever">今後表示しない</string>
+    <string name="smimePeerNew">差出人は新しい鍵でこのメールに署名しました。証明書を承認すると、この鍵で暗号化します。</string>
+    <string name="smimePeerNewTitle">差出人の新しい証明書</string>
+    <string name="smimePeerNewBody">{email} は別の鍵で署名しています。証明書の更新時に起こりますが、別の人が送った可能性もあります。電話などで差出人とフィンガープリントを照合してください。</string>
+    <string name="smimePeerNewShow">証明書</string>
 </resources>

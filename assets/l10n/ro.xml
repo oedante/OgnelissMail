@@ -4718,4 +4718,8 @@
     <string name="dictationCloudAccount">Se aplică doar mesajelor trimise de pe {email}.</string>
     <string name="authImapEnableHintYandex">Asigură-te că aplicațiile de e-mail sunt permise în Yandex Mail pe web. Activează: „All settings” → „Email clients” → „From the imap.yandex.com server via IMAP” și „App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Nu mai afișa</string>
+    <string name="smimePeerNew">Expeditorul a semnat mesajul cu o cheie nouă. Aplicația o va folosi la criptare după ce acceptați certificatul.</string>
+    <string name="smimePeerNewTitle">Certificat nou al expeditorului</string>
+    <string name="smimePeerNewBody">{email} semnează acum cu altă cheie. Se întâmplă după înlocuirea certificatului, dar mesajul poate veni și de la altcineva. Verificați amprenta cu expeditorul, de exemplu prin telefon.</string>
+    <string name="smimePeerNewShow">Certificat</string>
 </resources>

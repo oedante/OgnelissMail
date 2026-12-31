@@ -132,34 +132,78 @@ class SmimeService {
   Future<String> sensitivityFor(String accountId, Iterable<String> recipients) async {
     if (!signByDefault(accountId) && !encryptByDefault(accountId)) return const MailLabel().encode();
     final d = await defaults(accountId);
-    return const MailLabel().withSmime(sign: d.sign, encrypt: d.encrypt && missingPeers(recipients).isEmpty).encode();
+    return const MailLabel().withSmime(sign: d.sign, encrypt: d.encrypt && missingPeers(accountId, recipients).isEmpty).encode();
   }
 
   // ─────────────────────────── сертификаты собеседников ───────────────────────────
 
-  static String _peerKey(String email) => 'smime_peer_${email.trim().toLowerCase()}';
+  // Доверие — как в SSH: удостоверяющий центр не проверяется, поэтому первый
+  // сертификат запоминается, а замену ключа подтверждает человек. Записи —
+  // свои у каждого ящика (сертификат из личной почты не шифрует рабочую) и
+  // удаляются с ним вместе с остальными его настройками.
 
-  /// Запомнить сертификат собеседника (из проверенной подписи).
-  Future<void> rememberPeer(SmimeCert cert) async {
-    for (final e in cert.emails) {
-      await _prefs.setString(_peerKey(e), base64.encode(cert.der));
-    }
-  }
+  static String _peerKey(String accountId, String email) => 'smime_peer_$accountId|${email.trim().toLowerCase()}';
 
-  SmimeCert? peer(String email) {
-    final b64 = _prefs.getString(_peerKey(email));
+  /// Новый ключ собеседника, который человек ещё не принял.
+  static String _nextKey(String accountId, String email) => 'smime_next_$accountId|${email.trim().toLowerCase()}';
+
+  /// Раньше запись была общей для всех ящиков. Читается, пока у ящика нет
+  /// своей: иначе письма перестали бы шифроваться молча.
+  static String _sharedKey(String email) => 'smime_peer_${email.trim().toLowerCase()}';
+
+  SmimeCert? _read(String key) {
+    final b64 = _prefs.getString(key);
     if (b64 == null) return null;
     try {
-      final c = SmimeCert.parse(base64.decode(b64));
-      return c.isValidAt(DateTime.now()) ? c : null;
+      return SmimeCert.parse(base64.decode(b64));
     } catch (_) {
       return null;
     }
   }
 
+  SmimeCert? _known(String accountId, String email) => _read(_peerKey(accountId, email)) ?? _read(_sharedKey(email));
+
+  /// Запомнить сертификат отправителя [from] из проверенной подписи его
+  /// письма. Чужой адрес в сертификате ничего не меняет, а новый ключ вместо
+  /// известного ждёт согласия ([changedPeer], [acceptPeer]).
+  Future<void> rememberPeer(String accountId, SmimeCert cert, {required String from}) async {
+    if (!cert.hasEmail(from) || !cert.isValidAt(DateTime.now())) return;
+    final known = _known(accountId, from);
+    final value = base64.encode(cert.der);
+    if (known == null || known.sameKey(cert)) {
+      // Старое письмо с прежним сроком не заменяет продлённый сертификат.
+      final until = known?.notAfter, next = cert.notAfter;
+      if (until != null && next != null && next.isBefore(until)) return;
+      await _prefs.setString(_peerKey(accountId, from), value);
+      return;
+    }
+    // Прежний ключ собеседника из старого письма — не новость.
+    final a = known.notBefore, b = cert.notBefore;
+    if (known.isValidAt(DateTime.now()) && a != null && b != null && b.isBefore(a)) return;
+    AppLogger.info('S/MIME: у собеседника другой ключ — ждём согласия, шифруем прежним');
+    await _prefs.setString(_nextKey(accountId, from), value);
+  }
+
+  /// Новый сертификат [email], отличный от принятого; null — менять нечего.
+  SmimeCert? changedPeer(String accountId, String email) {
+    final next = _read(_nextKey(accountId, email));
+    return next != null && next.isValidAt(DateTime.now()) ? next : null;
+  }
+
+  /// Человек принял новый сертификат [cert] собеседника.
+  Future<void> acceptPeer(String accountId, String email, SmimeCert cert) async {
+    await _prefs.setString(_peerKey(accountId, email), base64.encode(cert.der));
+    await _prefs.remove(_nextKey(accountId, email));
+  }
+
+  SmimeCert? peer(String accountId, String email) {
+    final c = _known(accountId, email);
+    return c != null && c.isValidAt(DateTime.now()) ? c : null;
+  }
+
   /// Адреса, для которых нет сертификата (зашифровать им нельзя).
-  List<String> missingPeers(Iterable<String> emails) =>
-      [for (final e in emails) if (peer(e) == null) e];
+  List<String> missingPeers(String accountId, Iterable<String> emails) =>
+      [for (final e in emails) if (peer(accountId, e) == null) e];
 
   // ─────────────────────────── письма ───────────────────────────
 
@@ -181,7 +225,7 @@ class SmimeService {
     if (encrypt) {
       final missing = <String>[];
       for (final r in recipients) {
-        final c = peer(r);
+        final c = peer(accountId, r);
         if (c == null) {
           missing.add(r);
         } else {
@@ -211,14 +255,15 @@ class SmimeService {
   }
 
   /// Открыть S/MIME-письмо или smime.p7m: расшифровать своим ключом,
-  /// проверить подпись; сертификат подписавшего запоминается.
-  Future<SmimeOpenResult> open(String accountId, Uint8List data, {bool p7m = false}) async {
+  /// проверить подпись; сертификат подписавшего запоминается, если письмо —
+  /// от него ([from] — адрес отправителя).
+  Future<SmimeOpenResult> open(String accountId, Uint8List data, {bool p7m = false, String? from}) async {
     final id = await identity(accountId);
     final r = await _heavy(() => p7m ? SmimeMime.openCms(data, identity: id) : SmimeMime.open(data, identity: id));
     final s = r.signature;
-    if (s != null && s.valid && s.signer != null) {
+    if (s != null && s.valid && s.signer != null && from != null) {
       try {
-        await rememberPeer(s.signer!);
+        await rememberPeer(accountId, s.signer!, from: from);
       } catch (_) {}
     }
     return r;

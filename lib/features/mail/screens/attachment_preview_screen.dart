@@ -51,6 +51,7 @@ import '../../../services/mail/dav/vcard_parser.dart' show VCardData, VCardParse
 import '../../../services/translation/translator.dart' show translationPlatformSupported;
 import '../widgets/desktop_mail_body.dart';
 import '../widgets/pdf_view.dart';
+import '../widgets/peer_certificate_dialog.dart';
 import '../widgets/zip_view.dart';
 import '../widgets/doc_sheet_view.dart';
 import '../widgets/doc_slides_view.dart';
@@ -108,6 +109,7 @@ Future<void> openAttachment(
   String? emailSubject,
   String? accountId,
   String? emailFrom,
+  String? emailFromAddress,
   DateTime? emailDate,
 }) async {
   if (await AttachmentPreviewScreen.opensInApp(item)) {
@@ -117,6 +119,7 @@ Future<void> openAttachment(
       emailSubject: emailSubject,
       accountId: accountId,
       emailFrom: emailFrom,
+      emailFromAddress: emailFromAddress,
       emailDate: emailDate,
     );
     // Письмо в панели рядом с лентой (1.12.x, просьба владельца 04.11.2026,
@@ -235,6 +238,9 @@ class AttachmentPreviewScreen extends StatefulWidget {
   /// Отправитель и дата письма — для шапки расшифрованного письма (Outlook
   /// шифрует только тело: тема и адреса остаются снаружи).
   final String? emailFrom;
+
+  /// Адрес отправителя: сертификат подписи запоминается только для него.
+  final String? emailFromAddress;
   final DateTime? emailDate;
 
   const AttachmentPreviewScreen({
@@ -245,6 +251,7 @@ class AttachmentPreviewScreen extends StatefulWidget {
     this.emailHtml,
     this.accountId,
     this.emailFrom,
+    this.emailFromAddress,
     this.emailDate,
   });
 
@@ -510,7 +517,10 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
       final svc = ProviderScope.containerOf(context, listen: false).read(smimeServiceProvider);
-      final r = await svc.open(widget.accountId ?? '', bytes, p7m: isP7m);
+      final r = await svc.open(widget.accountId ?? '', bytes,
+          // Вложенное письмо (.eml) прислал другой человек — чужих
+          // сертификатов из него не запоминаем.
+          p7m: isP7m, from: isP7m ? widget.emailFromAddress : null);
       if (r.error == 'needKey' || r.error == 'notForMe' || (r.error != null && !r.decrypted && r.signature == null)) {
         _errors[i] = switch (r.error) {
           'needKey' => l10n.tr('smimeNeedKey'),
@@ -1086,6 +1096,12 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
         lines.add(bad ? l10n.tr('smimeSigBad') : l10n.tr('smimeSigUnknown').replaceAll('{reason}', s.error ?? '?'));
       }
     }
+    // Зашифрованное письмо подписано новым ключом отправителя.
+    final account = widget.accountId ?? '', sender = widget.emailFromAddress ?? '';
+    final next = s != null && s.valid && !bad && sender.isNotEmpty
+        ? ProviderScope.containerOf(context, listen: false).read(smimeServiceProvider).changedPeer(account, sender)
+        : null;
+    final newKey = next != null && s?.signer != null && next.sameKey(s!.signer!);
     final c = bad ? theme.colorScheme.error : theme.colorScheme.primary;
     return Container(
       margin: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.m),
@@ -1098,7 +1114,21 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(bad ? AppIcons.gpp_bad : AppIcons.verified_user, size: Sizes.iconRow, color: c),
         const SizedBox(width: Space.s),
-        Expanded(child: Text(lines.join('\n'), style: theme.textTheme.bodySmall)),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(lines.join('\n'), style: theme.textTheme.bodySmall),
+            if (newKey) ...[
+              const SizedBox(height: Space.xs),
+              Text(l10n.tr('smimePeerNew'), style: theme.textTheme.bodySmall),
+              TextButton(
+                onPressed: () async {
+                  if (await confirmPeerCertificate(context, account, sender) && mounted) setState(() {});
+                },
+                child: Text(l10n.tr('smimePeerNewShow')),
+              ),
+            ],
+          ]),
+        ),
       ]),
     );
   }

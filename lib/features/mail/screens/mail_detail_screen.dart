@@ -87,6 +87,7 @@ import '../../../services/mail/own_addresses.dart';
 import '../../../services/mail/mail_search_query.dart' show MailSearchField, searchContact, searchContactQuery;
 import '../../../widgets/navigation/panel_requests.dart' show mailSearchQueryProvider;
 import '../../../services/security/mail_classification.dart';
+import '../widgets/peer_certificate_dialog.dart';
 import '../../../services/security/smime_service.dart' show smimeServiceProvider, CmsSignature;
 import '../../settings/providers/categories_provider.dart';
 import '../widgets/flag_due_sheet.dart';
@@ -4253,6 +4254,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           emailSubject: _email?.subject,
           accountId: widget.accountId,
           emailFrom: _email?.from.label,
+          emailFromAddress: _email?.from.email,
           emailDate: _email?.receivedAt);
       return;
     }
@@ -4263,6 +4265,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       emailSubject: _email?.subject,
       accountId: widget.accountId,
       emailFrom: _email?.from.label,
+      emailFromAddress: _email?.from.email,
       emailDate: _email?.receivedAt,
     );
   }
@@ -4558,7 +4561,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           .read(mailEngineServiceProvider)
           .fetchRawMime(account, folderId: email.folderId, emailId: email.id);
       if (raw == null) throw StateError('no MIME');
-      final r = await ref.read(smimeServiceProvider).open(widget.accountId, raw);
+      final r = await ref.read(smimeServiceProvider).open(widget.accountId, raw, from: email.from.email);
       if (!mounted || _sigFor != email.id) return;
       safeSetState(() {
         _sig = r.signature;
@@ -4591,9 +4594,9 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     final s = _sig;
     final ok = s != null && s.valid;
     final IconData icon;
-    final Color color;
+    Color color;
     final String title;
-    final String sub;
+    String sub;
     var chip = l10n.tr('noticeSigOk');
     var tone = MailNoticeTone.neutral;
     var busy = false;
@@ -4623,12 +4626,28 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           : notSelf
               ? l10n.tr('smimeSigNotSelf').replaceAll('{email}', signerMail.join(', '))
               : l10n.tr('smimeSigOk');
+      final newKey = ok && !notSelf && _peerKeyChanged(email);
+      if (newKey) {
+        sub = l10n.tr('smimePeerNew');
+        color = AppColors.warningText(context);
+      }
       // Подпись не сходится — цветом ошибки; подписал другой адрес — с
       // предупреждающим значком.
-      chip = l10n.tr(!ok ? 'noticeSigBad' : (notSelf ? 'noticeSigOther' : 'noticeSigOk'));
+      chip = l10n.tr(!ok
+          ? 'noticeSigBad'
+          : notSelf
+              ? 'noticeSigOther'
+              : (newKey ? 'smimePeerNewTitle' : 'noticeSigOk'));
       if (!ok) tone = MailNoticeTone.warning;
     }
     return (icon: icon, color: color, title: title, sub: sub, chip: chip, tone: tone, busy: busy);
+  }
+
+  /// Письмо подписано новым ключом отправителя, который ещё не принят.
+  bool _peerKeyChanged(EmailModel email) {
+    final next = ref.read(smimeServiceProvider).changedPeer(widget.accountId, email.from.email);
+    final signer = _sig?.signer;
+    return next != null && signer != null && next.sameKey(signer);
   }
 
   Widget _smimeSignatureBanner(EmailModel email, ThemeData theme, AppLocalizations l10n) {
@@ -4657,7 +4676,14 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             child: SizedBox.square(dimension: Sizes.iconInline, child: CircularProgressIndicator(strokeWidth: 2)),
           )
         else if (retry)
-          TextButton(onPressed: () => unawaited(_verifySignature(email)), child: Text(l10n.tr('smimeVerify'))),
+          TextButton(onPressed: () => unawaited(_verifySignature(email)), child: Text(l10n.tr('smimeVerify')))
+        else if ((_sig?.valid ?? false) && _peerKeyChanged(email))
+          TextButton(
+            onPressed: () async {
+              if (await confirmPeerCertificate(context, widget.accountId, email.from.email)) safeSetState(() {});
+            },
+            child: Text(l10n.tr('smimePeerNewShow')),
+          ),
       ]),
     );
   }

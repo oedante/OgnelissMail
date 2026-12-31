@@ -198,6 +198,14 @@ class SmimeCert {
   bool isValidAt(DateTime t) =>
       (notBefore == null || !t.isBefore(notBefore!)) && (notAfter == null || !t.isAfter(notAfter!));
 
+  /// Отпечаток SHA-256: «AB:CD:…».
+  String get fingerprintHex => [
+        for (final b in digestOf('sha256', der)) b.toRadixString(16).padLeft(2, '0').toUpperCase(),
+      ].join(':');
+
+  /// Тот же открытый ключ (продлённый или перевыпущенный сертификат).
+  bool sameKey(SmimeCert o) => rsa != null && o.rsa != null && rsa!.n == o.rsa!.n && rsa!.e == o.rsa!.e;
+
   bool hasEmail(String address) => emails.any((e) => e.toLowerCase() == address.trim().toLowerCase());
 
   /// Отпечаток SHA-1 (как показывает Windows).

@@ -142,6 +142,7 @@ class _ConversationFilesScreenState extends ConsumerState<ConversationFilesScree
       emailSubject: e.subject,
       accountId: e.accountId,
       emailFrom: e.from.label,
+      emailFromAddress: e.from.email,
       emailDate: e.receivedAt,
     );
   }

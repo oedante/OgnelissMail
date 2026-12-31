@@ -4685,4 +4685,8 @@
     <string name="dictationCloudAccount">Yalnızca {email} hesabından gönderilen postalar için geçerlidir.</string>
     <string name="authImapEnableHintYandex">Web üzerindeki Yandex Mail’de posta uygulamalarına izin verildiğinden emin olun. Şunları açın: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” ve “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Bir daha gösterme</string>
+    <string name="smimePeerNew">Gönderen bu iletiyi yeni bir anahtarla imzaladı. Sertifikayı kabul ettiğinizde uygulama şifreleme için bunu kullanır.</string>
+    <string name="smimePeerNewTitle">Gönderenin yeni sertifikası</string>
+    <string name="smimePeerNewBody">{email} artık farklı bir anahtarla imzalıyor. Sertifika yenilendiğinde bu olur, ancak ileti başka birinden de gelmiş olabilir. Parmak izini gönderenle, örneğin telefonla doğrulayın.</string>
+    <string name="smimePeerNewShow">Sertifika</string>
 </resources>

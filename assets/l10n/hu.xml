@@ -4685,4 +4685,8 @@
     <string name="dictationCloudAccount">Csak a(z) {email} fiókból küldött levelekre vonatkozik.</string>
     <string name="authImapEnableHintYandex">Ellenőrizze, hogy a Yandex Mail webes felületén engedélyezve vannak-e a levelezőalkalmazások. Kapcsolja be: „All settings” → „Email clients” → „From the imap.yandex.com server via IMAP” és „App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Ne jelenjen meg többet</string>
+    <string name="smimePeerNew">A feladó új kulccsal írta alá az üzenetet. Az alkalmazás akkor titkosít vele, ha elfogadja a tanúsítványt.</string>
+    <string name="smimePeerNewTitle">A feladó új tanúsítványa</string>
+    <string name="smimePeerNewBody">{email} mostantól másik kulccsal ír alá. Ez tanúsítványcsere után előfordul, de az üzenetet más is küldhette. Egyeztesse az ujjlenyomatot a feladóval, például telefonon.</string>
+    <string name="smimePeerNewShow">Tanúsítvány</string>
 </resources>

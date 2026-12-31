@@ -4691,4 +4691,8 @@
     <string name="dictationCloudAccount">Vale apenas para e-mails enviados de {email}.</string>
     <string name="authImapEnableHintYandex">Verifique se os apps de e-mail estão permitidos no Yandex Mail na web. Ative: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” e “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Não mostrar novamente</string>
+    <string name="smimePeerNew">O remetente assinou esta mensagem com uma nova chave. A aplicação passará a usá-la para encriptar quando aceitar o certificado.</string>
+    <string name="smimePeerNewTitle">Novo certificado do remetente</string>
+    <string name="smimePeerNewBody">{email} assina agora com outra chave. Isto acontece quando um certificado é substituído, mas a mensagem também pode ser de outra pessoa. Confirme a impressão digital com o remetente, por exemplo por telefone.</string>
+    <string name="smimePeerNewShow">Certificado</string>
 </resources>

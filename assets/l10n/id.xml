@@ -4664,4 +4664,8 @@
     <string name="dictationCloudAccount">Izin ini hanya berlaku untuk email dari {email}.</string>
     <string name="authImapEnableHintYandex">Pastikan aplikasi email diizinkan di Yandex Mail versi web. Aktifkan: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” dan “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Jangan tampilkan lagi</string>
+    <string name="smimePeerNew">Pengirim menandatangani pesan ini dengan kunci baru. Aplikasi akan memakainya untuk enkripsi setelah Anda menerima sertifikatnya.</string>
+    <string name="smimePeerNewTitle">Sertifikat baru pengirim</string>
+    <string name="smimePeerNewBody">{email} kini menandatangani dengan kunci lain. Ini terjadi saat sertifikat diganti, tetapi pesan bisa juga dari orang lain. Cocokkan sidik jari dengan pengirim, misalnya lewat telepon.</string>
+    <string name="smimePeerNewShow">Sertifikat</string>
 </resources>

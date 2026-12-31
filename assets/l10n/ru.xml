@@ -4745,4 +4745,8 @@
     <string name="dictationCloudAccount">Разрешение — только для писем из ящика {email}.</string>
     <string name="authImapEnableHintYandex">Проверьте, что в веб-почте Яндекса разрешён доступ почтовым программам: «Все настройки» → «Почтовые программы» → включите «С сервера imap.yandex.ru по протоколу IMAP» и «Пароли приложений и OAuth-токены».</string>
     <string name="bgHintNever">Больше не показывать</string>
+    <string name="smimePeerNew">Отправитель подписал письмо новым ключом. Шифровать письма ему этим ключом приложение начнёт, когда вы примете сертификат.</string>
+    <string name="smimePeerNewTitle">Новый сертификат отправителя</string>
+    <string name="smimePeerNewBody">{email} подписывает письма другим ключом. Так бывает после замены сертификата, но письмо мог прислать и кто-то другой. Сверьте отпечаток с отправителем, например по телефону.</string>
+    <string name="smimePeerNewShow">Сертификат</string>
 </resources>

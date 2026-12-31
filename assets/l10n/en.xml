@@ -4691,4 +4691,8 @@
     <string name="dictationCloudAccount">This applies only to mail from {email}.</string>
     <string name="authImapEnableHintYandex">Make sure mail apps are allowed in Yandex Mail on the web: “All settings” → “Email clients” → turn on “From the imap.yandex.com server via IMAP” and “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Don’t show again</string>
+    <string name="smimePeerNew">The sender signed this message with a new key. The app will use it to encrypt mail to them once you accept the certificate.</string>
+    <string name="smimePeerNewTitle">New sender certificate</string>
+    <string name="smimePeerNewBody">{email} now signs messages with a different key. This happens when a certificate is replaced, but the message may also come from someone else. Check the fingerprint with the sender, for example by phone.</string>
+    <string name="smimePeerNewShow">Certificate</string>
 </resources>

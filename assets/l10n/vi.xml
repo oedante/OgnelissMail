@@ -4660,4 +4660,6 @@
     <string name="dictationText">Nội dung</string>
     <string name="dictationSayTo">Hãy nói tên người nhận</string>
     <string name="dictationSaySubject">Hãy nói chủ đề thư</string>
+    <string name="dictationDeviceOnly">Tổ chức của bạn chỉ cho phép nhận dạng giọng nói ngay trên điện thoại. Hãy tải ngôn ngữ này xuống hoặc nhập văn bản.</string>
+    <string name="dictationCloudAccount">Chỉ áp dụng cho thư gửi từ {email}.</string>
 </resources>

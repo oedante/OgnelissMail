@@ -4687,4 +4687,6 @@
     <string name="dictationText">Texto</string>
     <string name="dictationSayTo">Diga o nome do destinatário</string>
     <string name="dictationSaySubject">Diga o assunto</string>
+    <string name="dictationDeviceOnly">Sua organização permite o reconhecimento de fala apenas no próprio telefone. Baixe este idioma ou digite o texto.</string>
+    <string name="dictationCloudAccount">Vale apenas para e-mails enviados de {email}.</string>
 </resources>

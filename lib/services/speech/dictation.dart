@@ -30,7 +30,11 @@ class SpeechSupport {
   /// Язык для распознавания без сети можно скачать (Android 13+).
   final bool downloadable;
 
-  const SpeechSupport({this.available = false, this.onDevice = false, this.downloadable = false});
+  /// Чья служба получает звук, когда телефон сам не умеет: «Google», «Apple»
+  /// или название другой службы, выбранной в телефоне. null — не узнали.
+  final String? service;
+
+  const SpeechSupport({this.available = false, this.onDevice = false, this.downloadable = false, this.service});
 }
 
 /// Почему диктовка остановилась: `permission`, `network`, `language`, `audio`,
@@ -74,6 +78,11 @@ class Dictation extends ChangeNotifier {
         available: m?['available'] == true,
         onDevice: m?['onDevice'] == true,
         downloadable: m?['downloadable'] == true,
+        // «|» — разделитель в согласии ([DictationCloudNotifier]).
+        service: switch (m?['service']) {
+          final String s when s.trim().isNotEmpty => s.replaceAll('|', ' ').trim(),
+          _ => null,
+        },
       );
     } catch (e) {
       AppLogger.warning('Диктовка: возможности телефона не узнаны — $e');
@@ -243,18 +252,42 @@ class DictationLangNotifier extends Notifier<String?> {
 
 final dictationLangProvider = NotifierProvider<DictationLangNotifier, String?>(DictationLangNotifier.new);
 
-/// Можно отправлять звук в Google (Android) или Apple (iPhone), когда сам
-/// телефон язык не распознаёт. Спрашивается один раз, отменяется в «Настройки →
-/// Почта».
-class DictationCloudNotifier extends Notifier<bool> {
-  static const key = 'dictation_cloud_ok';
+/// Кому и из каких ящиков можно отправлять звук, когда сам телефон язык не
+/// распознаёт: «ящик|служба» (31.12.2026). Согласие для личного ящика — не для
+/// рабочего, и новая служба распознавания спросит заново. Спрашивается один
+/// раз, отменяется в «Настройки → Почта».
+class DictationCloudNotifier extends Notifier<Set<String>> {
+  static const key = 'dictation_cloud_accounts';
+
+  /// Прежнее согласие (27.12.2026) — одно на все ящики, для Google и Apple.
+  static const oldKey = 'dictation_cloud_ok';
+  static const _any = '*';
 
   @override
-  bool build() => ref.read(sharedPrefsProvider).getBool(key) ?? false;
+  Set<String> build() {
+    final prefs = ref.read(sharedPrefsProvider);
+    final list = prefs.getStringList(key);
+    if (list != null) return list.toSet();
+    return prefs.getBool(oldKey) ?? false ? const {'$_any|Google', '$_any|Apple'} : const {};
+  }
 
-  Future<void> set(bool ok) async {
-    state = ok;
-    await ref.read(sharedPrefsProvider).setBool(key, ok);
+  /// [service] — [SpeechSupport.service]; неизвестная — отдельное согласие.
+  bool allowed(String accountId, String? service) => state.any((e) {
+        final at = e.lastIndexOf('|');
+        if (at < 0) return false;
+        final (who, whom) = (e.substring(0, at), e.substring(at + 1));
+        return (who == _any || who == accountId) && (whom == _any || whom == (service ?? ''));
+      });
+
+  Future<void> allow(String accountId, String? service) =>
+      save({...state, '$accountId|${service ?? ''}'});
+
+  /// Переключатель в настройках: для ящиков, которые есть сейчас.
+  Future<void> allowAll(Iterable<String> accountIds) => save({for (final id in accountIds) '$id|$_any'});
+
+  Future<void> save(Iterable<String> entries) async {
+    state = entries.toSet();
+    await ref.read(sharedPrefsProvider).setStringList(key, state.toList());
   }
 }
 
@@ -262,7 +295,11 @@ class DictationCloudNotifier extends Notifier<bool> {
 /// или телефону не удалось.
 const kDictationDownloadAsked = 'dictation_download_asked';
 
-final dictationCloudProvider = NotifierProvider<DictationCloudNotifier, bool>(DictationCloudNotifier.new);
+final dictationCloudProvider = NotifierProvider<DictationCloudNotifier, Set<String>>(DictationCloudNotifier.new);
+
+/// Чья служба распознаёт речь через интернет — для строки в настройках.
+final speechServiceProvider =
+    FutureProvider.autoDispose<String?>((ref) async => (await Dictation.support('en-US')).service);
 
 /// «Деловой стиль» (business_tone.dart): включён, пока не выключили в полоске
 /// записи.

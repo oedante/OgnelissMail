@@ -436,8 +436,8 @@ abstract final class ComposeWindowHost {
     switch ((key, value)) {
       case (DictationLangNotifier.key, final String v):
         await c.read(dictationLangProvider.notifier).set(v);
-      case (DictationCloudNotifier.key, final bool v):
-        await c.read(dictationCloudProvider.notifier).set(v);
+      case (DictationCloudNotifier.key, final List v):
+        await c.read(dictationCloudProvider.notifier).save([for (final x in v) '$x']);
       case (DictationBusinessNotifier.key, final bool v):
         await c.read(dictationBusinessProvider.notifier).set(v);
       case (kDictationDownloadAsked || TranslationMemory.modeKey, final String v):

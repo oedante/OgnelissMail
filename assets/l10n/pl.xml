@@ -4741,4 +4741,6 @@
     <string name="dictationText">Treść</string>
     <string name="dictationSayTo">Podaj nazwisko odbiorcy</string>
     <string name="dictationSaySubject">Podaj temat wiadomości</string>
+    <string name="dictationDeviceOnly">Twoja organizacja zezwala na rozpoznawanie mowy tylko w samym telefonie. Pobierz ten język lub wpisz tekst.</string>
+    <string name="dictationCloudAccount">Dotyczy tylko wiadomości ze skrzynki {email}.</string>
 </resources>

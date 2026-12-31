@@ -4741,4 +4741,6 @@
     <string name="dictationText">Текст</string>
     <string name="dictationSayTo">Назовите получателя: фамилию и имя</string>
     <string name="dictationSaySubject">Назовите тему письма</string>
+    <string name="dictationDeviceOnly">Организация разрешает распознавать речь только на самом телефоне. Скачайте этот язык или введите текст с клавиатуры.</string>
+    <string name="dictationCloudAccount">Разрешение — только для писем из ящика {email}.</string>
 </resources>

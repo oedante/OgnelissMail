@@ -4681,4 +4681,6 @@
     <string name="dictationText">Szöveg</string>
     <string name="dictationSayTo">Mondja ki a címzett nevét</string>
     <string name="dictationSaySubject">Mondja ki a tárgyat</string>
+    <string name="dictationDeviceOnly">A szervezete csak magán a telefonon engedélyezi a beszédfelismerést. Töltse le ezt a nyelvet, vagy gépelje be a szöveget.</string>
+    <string name="dictationCloudAccount">Csak a(z) {email} fiókból küldött levelekre vonatkozik.</string>
 </resources>

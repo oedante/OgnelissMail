@@ -17,6 +17,7 @@ import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/mail/widgets/quick_reply_bar.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
+import 'package:ogneliss/services/security/managed_config.dart';
 import 'package:ogneliss/services/speech/dictation.dart';
 import 'package:ogneliss/widgets/common/inline_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,7 +39,7 @@ void main() {
   late AppDatabase db;
   late SharedPreferences prefs;
   final calls = <MethodCall>[];
-  var support = <String, bool>{};
+  var support = <String, Object>{};
   final reply = QuickReplyController();
 
   setUp(() async {
@@ -179,12 +180,58 @@ void main() {
     await t.tap(find.text(_ru.tr('permAllow')));
     await t.pumpAndSettle();
     expect((calls.last.arguments as Map)['onDevice'], isFalse);
-    expect(prefs.getBool('dictation_cloud_ok'), isTrue);
+    expect(prefs.getStringList('dictation_cloud_accounts'), ['a1|']);
 
     await mic(t); // выключить
     await mic(t); // снова включить
     expect(find.byType(AlertDialog), findsNothing);
     expect(strip, findsOneWidget);
+    await mic(t);
+  });
+
+  testWidgets('Согласие — для ящика и службы; прежнее, общее, действует для Google', (t) async {
+    support = {'available': true, 'onDevice': false, 'downloadable': false, 'service': 'Google'};
+    await prefs.setBool('dictation_cloud_ok', true);
+    await pump(t);
+    await mic(t);
+    expect(strip, findsOneWidget, reason: 'раньше уже разрешили');
+    await mic(t);
+
+    // В телефоне выбрали другую службу — ей ещё не разрешали.
+    support = {...support, 'service': 'Другая служба'};
+    await mic(t);
+    expect(find.textContaining('Другая служба'), findsWidgets);
+    await t.tap(find.text(_ru.cancel));
+    await t.pumpAndSettle();
+
+    // Согласие другого ящика — не для этого.
+    final c = ProviderScope.containerOf(t.element(find.byType(QuickReplyBar)));
+    await c.read(dictationCloudProvider.notifier).save(['a2|Google']);
+    support = {...support, 'service': 'Google'};
+    await mic(t);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await t.tap(find.text(_ru.tr('permAllow')));
+    await t.pumpAndSettle();
+    expect(prefs.getStringList('dictation_cloud_accounts'), ['a2|Google', 'a1|Google']);
+    await mic(t);
+  });
+
+  testWidgets('Организация: только на телефоне — звук не уходит, язык можно скачать; выключено — не начинается', (t) async {
+    support = {'available': true, 'onDevice': false, 'downloadable': true, 'service': 'Google'};
+    await prefs.setStringList('dictation_cloud_accounts', ['a1|Google']);
+    await prefs.setString(ManagedPolicy.prefKey, '{"block_external_services":true}');
+    addTearDown(() => ManagedPolicy.current = ManagedPolicy.none);
+    await pump(t);
+    await mic(t);
+    expect(find.text(_ru.tr('dictationDeviceOnly')), findsOneWidget);
+    expect(find.text(_ru.tr('permAllow')), findsNothing);
+    await t.tap(find.text(_ru.tr('dictationDownload')));
+    await t.pumpAndSettle();
+    expect(calls.any((c) => c.method == 'start'), isFalse);
+
+    support = {...support, 'onDevice': true};
+    await mic(t);
+    expect((calls.last.arguments as Map)['onDevice'], isTrue);
     await mic(t);
   });
 

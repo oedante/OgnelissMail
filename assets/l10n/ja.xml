@@ -4660,4 +4660,6 @@
     <string name="dictationText">本文</string>
     <string name="dictationSayTo">宛先の名前を話してください</string>
     <string name="dictationSaySubject">件名を話してください</string>
+    <string name="dictationDeviceOnly">組織のポリシーにより、音声認識は端末上でのみ利用できます。この言語をダウンロードするか、テキストを入力してください。</string>
+    <string name="dictationCloudAccount">この許可は {email} から送るメールにのみ適用されます。</string>
 </resources>

@@ -4681,4 +4681,6 @@
     <string name="dictationText">Metin</string>
     <string name="dictationSayTo">Alıcının adını söyleyin</string>
     <string name="dictationSaySubject">Konuyu söyleyin</string>
+    <string name="dictationDeviceOnly">Kuruluşunuz konuşma tanımaya yalnızca telefonun kendisinde izin veriyor. Bu dili indirin veya metni yazın.</string>
+    <string name="dictationCloudAccount">Yalnızca {email} hesabından gönderilen postalar için geçerlidir.</string>
 </resources>

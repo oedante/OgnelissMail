@@ -60,6 +60,13 @@
     <string name="mdm_account_locked_desc">Ящик из этих настроек нельзя удалить, нельзя изменить его сервер и вход.</string>
     <string name="mdm_account_transport_title">Протокол подключения к Exchange</string>
     <string name="mdm_account_transport_desc">ActiveSync или EWS для своего сервера Exchange; «Автоматически» — выбирает приложение. Exchange Online со входом Microsoft не затрагивается.</string>
+    <string name="mdm_dictation_mode_title">Диктовка</string>
+    <string name="mdm_dictation_mode_desc">По выбору пользователя: с его согласия речь может уходить службе распознавания телефона (обычно Google). Только на устройстве: речь не покидает телефон, недостающий язык можно скачать. Выключена: диктовки нет. Когда внешние службы запрещены, разрешено не больше, чем на устройстве.</string>
+    <string-array name="mdm_dictation_entries">
+        <item>По выбору пользователя</item>
+        <item>Только на устройстве</item>
+        <item>Выключена</item>
+    </string-array>
     <string-array name="mdm_transport_entries">
         <item>Автоматически</item>
         <item>ActiveSync</item>

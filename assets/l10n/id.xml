@@ -4660,4 +4660,6 @@
     <string name="dictationText">Teks</string>
     <string name="dictationSayTo">Sebutkan nama penerima</string>
     <string name="dictationSaySubject">Sebutkan subjek pesan</string>
+    <string name="dictationDeviceOnly">Organisasi Anda hanya mengizinkan pengenalan suara di ponsel itu sendiri. Unduh bahasa ini atau ketik teksnya.</string>
+    <string name="dictationCloudAccount">Izin ini hanya berlaku untuk email dari {email}.</string>
 </resources>

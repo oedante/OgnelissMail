@@ -280,6 +280,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       FocusManager.instance.primaryFocus?.unfocus();
       if (_useHtmlEditor) await _editor.hideKeyboard();
     },
+    account: () => _fromAccount?.id,
     // Получатели, тема и перевод голосом (28.12.2026).
     letter: DictationLetter(
       hasPeople: () => _toRecipients.isNotEmpty,
@@ -2101,6 +2102,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       if (changed) _fromAlias = null;
     });
     if (changed) {
+      _dictation.accountChanged(ref);
       _smimeAvailable = false;
       unawaited(_loadSmime());
     }

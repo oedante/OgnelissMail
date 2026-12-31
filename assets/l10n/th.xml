@@ -4660,4 +4660,6 @@
     <string name="dictationText">ข้อความ</string>
     <string name="dictationSayTo">พูดชื่อผู้รับ</string>
     <string name="dictationSaySubject">พูดหัวเรื่อง</string>
+    <string name="dictationDeviceOnly">องค์กรของคุณอนุญาตให้รู้จำเสียงพูดบนโทรศัพท์เท่านั้น ดาวน์โหลดภาษานี้หรือพิมพ์ข้อความ</string>
+    <string name="dictationCloudAccount">ใช้กับอีเมลที่ส่งจาก {email} เท่านั้น</string>
 </resources>

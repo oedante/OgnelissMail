@@ -4687,4 +4687,6 @@
     <string name="dictationText">Teksti</string>
     <string name="dictationSayTo">Sano vastaanottajan nimi</string>
     <string name="dictationSaySubject">Sano viestin aihe</string>
+    <string name="dictationDeviceOnly">Organisaatiosi sallii puheentunnistuksen vain puhelimessa itsessään. Lataa tämä kieli tai kirjoita teksti.</string>
+    <string name="dictationCloudAccount">Koskee vain viestejä tililtä {email}.</string>
 </resources>

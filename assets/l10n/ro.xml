@@ -4714,4 +4714,6 @@
     <string name="dictationText">Text</string>
     <string name="dictationSayTo">Spuneți numele destinatarului</string>
     <string name="dictationSaySubject">Spuneți subiectul mesajului</string>
+    <string name="dictationDeviceOnly">Organizația dvs. permite recunoașterea vorbirii doar pe telefon. Descărcați această limbă sau scrieți textul.</string>
+    <string name="dictationCloudAccount">Se aplică doar mesajelor trimise de pe {email}.</string>
 </resources>

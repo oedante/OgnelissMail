@@ -4686,4 +4686,6 @@
     <string name="dictationText">पाठ</string>
     <string name="dictationSayTo">प्राप्तकर्ता का नाम बोलें</string>
     <string name="dictationSaySubject">विषय बोलें</string>
+    <string name="dictationDeviceOnly">आपका संगठन केवल फ़ोन पर ही बोली पहचानने की अनुमति देता है। यह भाषा डाउनलोड करें या टेक्स्ट टाइप करें।</string>
+    <string name="dictationCloudAccount">यह अनुमति केवल {email} से भेजे जाने वाले मेल के लिए है।</string>
 </resources>

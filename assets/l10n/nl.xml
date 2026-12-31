@@ -4687,4 +4687,6 @@
     <string name="dictationText">Tekst</string>
     <string name="dictationSayTo">Noem de ontvanger</string>
     <string name="dictationSaySubject">Noem het onderwerp</string>
+    <string name="dictationDeviceOnly">Je organisatie staat spraakherkenning alleen op de telefoon zelf toe. Download deze taal of typ de tekst.</string>
+    <string name="dictationCloudAccount">Dit geldt alleen voor mail vanaf {email}.</string>
 </resources>

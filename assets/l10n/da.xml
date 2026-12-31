@@ -4687,4 +4687,6 @@
     <string name="dictationText">Tekst</string>
     <string name="dictationSayTo">Sig modtagerens navn</string>
     <string name="dictationSaySubject">Sig emnet</string>
+    <string name="dictationDeviceOnly">Din organisation tillader kun talegenkendelse på selve telefonen. Download dette sprog, eller skriv teksten.</string>
+    <string name="dictationCloudAccount">Gælder kun for mails fra {email}.</string>
 </resources>

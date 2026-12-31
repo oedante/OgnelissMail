@@ -65,6 +65,18 @@
     <string name="mdm_account_locked_desc">The mailbox from these settings cannot be removed, and its server and sign-in cannot be changed.</string>
     <string name="mdm_account_transport_title">Exchange connection protocol</string>
     <string name="mdm_account_transport_desc">ActiveSync or EWS for on-premises Exchange; automatic — the app chooses. Exchange Online with Microsoft sign-in is not affected.</string>
+    <string name="mdm_dictation_mode_title">Dictation</string>
+    <string name="mdm_dictation_mode_desc">User decides: speech may go to the phone’s recognition service (usually Google) after the user agrees. On device only: speech never leaves the phone; a language that is not installed can be downloaded. Off: no dictation. With external services blocked, the most that is allowed is on device.</string>
+    <string-array name="mdm_dictation_entries">
+        <item>User decides</item>
+        <item>On device only</item>
+        <item>Off</item>
+    </string-array>
+    <string-array name="mdm_dictation_values" translatable="false">
+        <item>user</item>
+        <item>device</item>
+        <item>off</item>
+    </string-array>
     <string-array name="mdm_transport_entries">
         <item>Automatic</item>
         <item>ActiveSync</item>

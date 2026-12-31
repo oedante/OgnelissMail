@@ -4712,4 +4712,6 @@
     <string name="dictationText">טקסט</string>
     <string name="dictationSayTo">אמרו את שם הנמען</string>
     <string name="dictationSaySubject">אמרו את נושא ההודעה</string>
+    <string name="dictationDeviceOnly">הארגון שלך מאפשר זיהוי דיבור רק בטלפון עצמו. אפשר להוריד את השפה הזו או להקליד את הטקסט.</string>
+    <string name="dictationCloudAccount">ההרשאה חלה רק על הודעות מהתיבה {email}.</string>
 </resources>

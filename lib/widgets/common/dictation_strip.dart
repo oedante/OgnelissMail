@@ -18,6 +18,8 @@ import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/languages.g.dart';
 import '../../data/providers/shared_prefs_provider.dart';
+import '../../features/mail/providers/mail_providers.dart' show accountsProvider;
+import '../../services/security/managed_config.dart';
 import '../../services/speech/business_tone.dart';
 import '../../services/speech/dictation.dart';
 import '../../services/speech/dictation_doc.dart';
@@ -25,8 +27,9 @@ import '../../services/speech/dictation_text.dart';
 import '../ui/action_sheet.dart';
 import 'inline_notice.dart';
 
-/// Чей сервис распознаёт речь, когда телефон сам не умеет.
-String get speechService => Platform.isIOS ? 'Apple' : 'Google';
+/// Чей сервис распознаёт речь, когда телефон сам не умеет: [found] — что
+/// ответил телефон ([SpeechSupport.service]).
+String speechService(String? found) => found ?? (Platform.isIOS ? 'Apple' : 'Android');
 
 /// Новое письмо: получатели, тема и перевод голосом (28.12.2026, просьба
 /// владельца: «нельзя задать получателей, тему и перевод… можно сделать в
@@ -62,13 +65,19 @@ class DictationField {
   final Future<void> Function()? prepare;
   final DictationLetter? letter;
 
-  DictationField({required this.place, required this.insert, this.prepare, this.letter});
+  /// Ящик, из которого пишут: согласие на облачную речь — у каждого своё.
+  final String? Function()? account;
+
+  DictationField({required this.place, required this.insert, this.prepare, this.letter, this.account});
 
   /// Обычное поле ввода: текст встаёт на место курсора или вместо
   /// выделенного. [untouched] — куда, если поля ещё не касались (по
   /// умолчанию — в конец).
   factory DictationField.text(TextEditingController c,
-      {int Function(String text)? untouched, String Function()? greeting, String Function()? signature}) {
+      {int Function(String text)? untouched,
+      String Function()? greeting,
+      String Function()? signature,
+      String? Function()? account}) {
     TextSelection at() {
       final s = c.selection;
       return s.isValid && s.end <= c.text.length
@@ -77,6 +86,7 @@ class DictationField {
     }
 
     return DictationField(
+      account: account,
       place: () async {
         final hello = greeting?.call() ?? '';
         final bye = signature?.call() ?? '';
@@ -218,6 +228,17 @@ class DictationField {
     }));
   }
 
+  /// Звук сейчас уходит этой службе; [_viaCloud] false — распознаёт телефон.
+  String? _service;
+  bool _viaCloud = false;
+
+  /// Письмо теперь из другого ящика: согласия для него нет — запись
+  /// закончена, следующее нажатие на микрофон спросит.
+  void accountChanged(WidgetRef ref) {
+    if (!dictation.listening || !_viaCloud) return;
+    if (!ref.read(dictationCloudProvider.notifier).allowed(account?.call() ?? '', _service)) unawaited(dictation.stop());
+  }
+
   /// Перевод меняет весь текст — сначала закончить запись.
   Future<void> translate({String? to, bool both = false}) async {
     await dictation.stop();
@@ -254,20 +275,35 @@ class DictationField {
 
   Future<void> _start(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
+    final mode = ref.read(managedPolicyProvider).dictation;
+    if (mode == ManagedDictation.off) {
+      showInlineError(l10n.tr('mdmBlocked'));
+      return;
+    }
     final s = await Dictation.support(_tag);
     if (!context.mounted) return;
     if (!s.available) {
       showInlineError(l10n.tr('dictationNone').replaceAll('{lang}', _langName(_tag)));
       return;
     }
-    if (!s.onDevice && !ref.read(dictationCloudProvider)) {
+    final who = account?.call() ?? '';
+    final cloud = ref.read(dictationCloudProvider.notifier);
+    final deviceOnly = mode == ManagedDictation.device;
+    if (!s.onDevice && (deviceOnly || !cloud.allowed(who, s.service))) {
       final prefs = ref.read(sharedPrefsProvider);
+      final accounts = ref.read(accountsProvider);
       final ok = await _askCloud(context, l10n,
-          prefs: prefs, downloadable: s.downloadable && prefs.getString(kDictationDownloadAsked) != _tag);
-      if (ok != true) return;
-      await ref.read(dictationCloudProvider.notifier).set(true);
+          prefs: prefs,
+          downloadable: s.downloadable && (deviceOnly || prefs.getString(kDictationDownloadAsked) != _tag),
+          service: speechService(s.service),
+          deviceOnly: deviceOnly,
+          email: accounts.length > 1 ? accounts.where((a) => a.id == who).firstOrNull?.email : null);
+      if (ok != true || deviceOnly) return;
+      await cloud.allow(who, s.service);
       if (!context.mounted) return;
     }
+    _viaCloud = !s.onDevice;
+    _service = s.service;
     // Без пояснения перед вопросом системы: человек сам нажал на микрофон.
     if (!await AppPermissions.ensure(context, AppPermission.microphone, explain: false)) return;
     if (!await Dictation.permit()) {
@@ -303,13 +339,25 @@ class DictationField {
   }
 
   /// Согласие отправлять звук; «Скачать язык» — распознавать на телефоне.
+  /// [deviceOnly] — организация отправлять не разрешает: только скачать.
   Future<bool?> _askCloud(BuildContext context, AppLocalizations l10n,
-          {required SharedPreferences prefs, required bool downloadable}) =>
+          {required SharedPreferences prefs,
+          required bool downloadable,
+          required String service,
+          required bool deviceOnly,
+          String? email}) =>
       showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(l10n.tr('dictationCloudTitle').replaceAll('{service}', speechService)),
-          content: Text(l10n.tr('dictationCloudBody').replaceAll('{service}', speechService)),
+          title: Text(deviceOnly ? l10n.tr('mdmBlocked') : l10n.tr('dictationCloudTitle').replaceAll('{service}', service)),
+          content: SingleChildScrollView(
+            child: Text(deviceOnly
+                ? l10n.tr('dictationDeviceOnly')
+                : [
+                    l10n.tr('dictationCloudBody').replaceAll('{service}', service),
+                    if (email != null) l10n.tr('dictationCloudAccount').replaceAll('{email}', email),
+                  ].join('\n\n')),
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
             if (downloadable)
@@ -321,7 +369,7 @@ class DictationField {
                 },
                 child: Text(l10n.tr('dictationDownload')),
               ),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('permAllow'))),
+            if (!deviceOnly) FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('permAllow'))),
           ],
         ),
       );

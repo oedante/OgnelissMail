@@ -4660,4 +4660,6 @@
     <string name="dictationText">正文</string>
     <string name="dictationSayTo">请说出收件人姓名</string>
     <string name="dictationSaySubject">请说出邮件主题</string>
+    <string name="dictationDeviceOnly">您的组织仅允许在手机本机上识别语音。请下载此语言或手动输入文字。</string>
+    <string name="dictationCloudAccount">此权限仅适用于从 {email} 发送的邮件。</string>
 </resources>

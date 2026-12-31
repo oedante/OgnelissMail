@@ -4790,4 +4790,6 @@
     <string name="dictationText">النص</string>
     <string name="dictationSayTo">اذكر اسم المستلم</string>
     <string name="dictationSaySubject">اذكر موضوع الرسالة</string>
+    <string name="dictationDeviceOnly">تسمح مؤسستك بالتعرّف على الكلام على الهاتف نفسه فقط. نزّل هذه اللغة أو اكتب النص.</string>
+    <string name="dictationCloudAccount">ينطبق هذا الإذن على الرسائل المرسلة من {email} فقط.</string>
 </resources>

@@ -198,7 +198,7 @@ void main() {
     final main = await SharedPreferences.getInstance();
     final c = ProviderContainer(overrides: [sharedPrefsProvider.overrideWithValue(main)]);
     addTearDown(c.dispose);
-    expect(c.read(dictationCloudProvider), isFalse);
+    expect(c.read(dictationCloudProvider), isEmpty);
 
     // Окно: запись в своей копии уходит просьбой главному.
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -214,7 +214,7 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(MessageWindow.androidChannel, null));
     final window = WindowPrefsStore({'dictation_lang': 'ru-RU'});
     expect(await window.getAll(), {'flutter.dictation_lang': 'ru-RU'});
-    await window.setValue('Bool', 'flutter.dictation_cloud_ok', true);
+    await window.setValue('StringList', 'flutter.dictation_cloud_accounts', ['a1|Google']);
     await window.setValue('Bool', 'flutter.dictation_business', false);
     await window.setValue('String', 'flutter.dictation_lang', 'en-US');
     await window.setValue('String', 'flutter.dictation_download_asked', 'ru-RU');
@@ -226,8 +226,8 @@ void main() {
     // Остальное остаётся в окне.
     await window.setValue('String', 'flutter.s_active_account', 'a2');
 
-    expect(main.getBool('dictation_cloud_ok'), isTrue);
-    expect(c.read(dictationCloudProvider), isTrue);
+    expect(main.getStringList('dictation_cloud_accounts'), ['a1|Google']);
+    expect(c.read(dictationCloudProvider), {'a1|Google'});
     expect(c.read(dictationBusinessProvider), isFalse);
     expect(c.read(dictationLangProvider), 'en-US');
     expect(main.getString('dictation_download_asked'), 'ru-RU');
@@ -240,7 +240,7 @@ void main() {
     expect(main.getString('s_active_account'), isNull);
     // Чужой ключ или не тот тип — не записывается.
     expect(await ComposeWindowHost.pref(c, 's_active_account', 'a2'), isFalse);
-    expect(await ComposeWindowHost.pref(c, 'dictation_cloud_ok', 'да'), isFalse);
+    expect(await ComposeWindowHost.pref(c, 'dictation_cloud_accounts', 'да'), isFalse);
   });
 
   test('главное окно помнит, какой черновик в каком окне: второе окно не открывается', () async {

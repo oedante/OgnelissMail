@@ -4693,4 +4693,6 @@
     <string name="dictationText">Texte</string>
     <string name="dictationSayTo">Dites le nom du destinataire</string>
     <string name="dictationSaySubject">Dites l’objet du message</string>
+    <string name="dictationDeviceOnly">Votre organisation autorise la reconnaissance vocale uniquement sur le téléphone. Téléchargez cette langue ou saisissez le texte.</string>
+    <string name="dictationCloudAccount">Cette autorisation ne concerne que les messages envoyés depuis {email}.</string>
 </resources>

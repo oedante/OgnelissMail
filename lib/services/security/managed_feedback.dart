@@ -135,6 +135,11 @@ List<FeedbackState> managedFeedback(
     bad(ManagedKeys.accountTransport, 'Unknown value "$transport" (auto, eas, ews) — ignored');
   }
 
+  final dictation = str(ManagedKeys.dictationMode)?.toLowerCase();
+  if (dictation != null && !const {'user', 'device', 'off'}.contains(dictation)) {
+    bad(ManagedKeys.dictationMode, 'Unknown value "$dictation" (user, device, off) — using device');
+  }
+
   final email = str(ManagedKeys.accountEmail);
   // Подстановка консоли не раскрылась ($EMAIL$, {{mail}}) — адрес без «@».
   if (email != null && !policy.hasAccount) {

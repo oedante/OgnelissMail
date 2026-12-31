@@ -107,7 +107,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   final _text = TextEditingController();
 
   /// Диктовка ответа (27.12.2026).
-  late final DictationField _dictation = DictationField.text(_text);
+  late final DictationField _dictation = DictationField.text(_text, account: () => widget.email.accountId);
 
   /// Поле в фокусе — человек начал отвечать: показать подсказки Exchange.
   final _focus = FocusNode();

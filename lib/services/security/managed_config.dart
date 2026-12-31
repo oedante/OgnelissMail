@@ -87,6 +87,10 @@ class ManagedKeys {
   /// (Windows) с сайта Ogneliss.
   static const blockExternalServices = 'block_external_services';
 
+  /// Диктовка письма (31.12.2026): user — решает пользователь, device — только
+  /// распознавание на самом телефоне (звук никуда не уходит), off — нет.
+  static const dictationMode = 'dictation_mode';
+
   /// Ящик организации ([accountEmail]) нельзя удалить и нельзя менять его
   /// сервер и имя для входа.
   static const accountLocked = 'account_locked';
@@ -157,9 +161,12 @@ class ManagedKeys {
     maxSyncDays, blockAttachmentDownload, pinTimeoutMinutes, allowBiometrics, blockExternalServices,
     accountLocked, accountTransport, requireTls, trustedCaPem, allowUserCertTrust, blockDeviceContacts,
     blockDeviceCalendar, httpProxy, proxyBypass, pacUrl, clientCertPkcs12, clientCertPassword,
-    clientCertDomains, clientCertAlias,
+    clientCertDomains, clientCertAlias, dictationMode,
   ];
 }
+
+/// Что организация разрешает диктовке ([ManagedKeys.dictationMode]).
+enum ManagedDictation { user, device, off }
 
 /// Что запрещает политика — для проверки в местах действий.
 enum ManagedRule { share, openIn, copy, attachments, certTrust, deviceContacts, deviceCalendar }
@@ -207,6 +214,7 @@ class ManagedPolicy {
     this.clientCertDomains,
     this.clientCertSha256,
     this.clientCertAlias,
+    this.dictation = ManagedDictation.user,
   });
 
   static const none = ManagedPolicy();
@@ -307,6 +315,9 @@ class ManagedPolicy {
 
   /// Псевдоним сертификата устройства (Android KeyChain, [ManagedKeys.clientCertAlias]).
   final String? clientCertAlias;
+
+  /// Диктовка; при [blockExternalServices] — не больше, чем на телефоне.
+  final ManagedDictation dictation;
 
   /// Организация задала сертификат клиента (файлом или на устройстве).
   bool get hasClientCert => clientCertSha256 != null || clientCertAlias != null;
@@ -461,6 +472,13 @@ class ManagedPolicy {
       clientCertDomains: _str(v(ManagedKeys.clientCertDomains)),
       clientCertSha256: p12 != null ? _sha256B64(p12) : _str(v(ManagedKeys.clientCertSha256)),
       clientCertAlias: _str(v(ManagedKeys.clientCertAlias)),
+      dictation: switch (_str(v(ManagedKeys.dictationMode))?.toLowerCase()) {
+        'off' => ManagedDictation.off,
+        'device' => ManagedDictation.device,
+        // Непонятное значение — строже, а не свободнее.
+        final m? when m != 'user' => ManagedDictation.device,
+        _ => _bool(v(ManagedKeys.blockExternalServices)) ? ManagedDictation.device : ManagedDictation.user,
+      },
     );
   }
 
@@ -503,6 +521,7 @@ class ManagedPolicy {
         if (clientCertDomains != null) ManagedKeys.clientCertDomains: clientCertDomains,
         if (clientCertSha256 != null) ManagedKeys.clientCertSha256: clientCertSha256,
         if (clientCertAlias != null) ManagedKeys.clientCertAlias: clientCertAlias,
+        if (dictation != ManagedDictation.user) ManagedKeys.dictationMode: dictation.name,
       };
 
   @override

@@ -4687,4 +4687,6 @@
     <string name="dictationText">Text</string>
     <string name="dictationSayTo">Say the recipient’s name</string>
     <string name="dictationSaySubject">Say the subject</string>
+    <string name="dictationDeviceOnly">Your organization allows speech recognition only on the phone itself. Download this language or type the text.</string>
+    <string name="dictationCloudAccount">This applies only to mail from {email}.</string>
 </resources>

@@ -4720,4 +4720,6 @@
     <string name="dictationText">Text</string>
     <string name="dictationSayTo">Řekněte jméno příjemce</string>
     <string name="dictationSaySubject">Řekněte předmět zprávy</string>
+    <string name="dictationDeviceOnly">Vaše organizace povoluje rozpoznávání řeči jen přímo v telefonu. Stáhněte si tento jazyk, nebo text napište.</string>
+    <string name="dictationCloudAccount">Platí jen pro zprávy ze schránky {email}.</string>
 </resources>

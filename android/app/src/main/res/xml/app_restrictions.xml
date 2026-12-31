@@ -145,6 +145,14 @@
         android:description="@string/mdm_block_external_services_desc"
         android:defaultValue="false" />
     <restriction
+        android:key="dictation_mode"
+        android:restrictionType="choice"
+        android:title="@string/mdm_dictation_mode_title"
+        android:description="@string/mdm_dictation_mode_desc"
+        android:entries="@array/mdm_dictation_entries"
+        android:entryValues="@array/mdm_dictation_values"
+        android:defaultValue="user" />
+    <restriction
         android:key="account_locked"
         android:restrictionType="bool"
         android:title="@string/mdm_account_locked_title"

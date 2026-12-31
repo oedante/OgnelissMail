@@ -3,7 +3,8 @@
 // владельца: описание собрания «только текстом без HTML компонентов или
 // упрощённых (ссылки, цвета, картинки и прочее)»).
 //
-// Что показывается: абзацы и переносы строк, ссылки (нажимаются), жирный,
+// Что показывается: абзацы и переносы строк, ссылки (нажимаются; адреса
+// сайтов, почты и телефоны без разметки — тоже, Linkify), жирный,
 // курсив, подчёркнутый, зачёркнутый, цвет текста, заголовки, списки (•),
 // строки таблиц, картинки из интернета — только если [loadImages]
 // (настройка «Картинки в письмах»), иначе их нет. Стили, скрипты, формы и
@@ -15,6 +16,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 
+import '../../core/utils/linkify.dart';
+
 class SimpleHtmlText extends StatefulWidget {
   final String html;
   final TextStyle? style;
@@ -22,8 +25,9 @@ class SimpleHtmlText extends StatefulWidget {
   /// Картинки из интернета (http/https).
   final bool loadImages;
 
-  /// Нажатие на ссылку: адрес как есть (http, https, mailto, tel).
-  final void Function(String url) onLink;
+  /// Нажатие на ссылку: адрес как есть (http, https, mailto, tel) и её
+  /// видимый текст.
+  final void Function(String url, String text) onLink;
 
   const SimpleHtmlText({
     super.key,
@@ -64,8 +68,8 @@ class _SimpleHtmlTextState extends State<SimpleHtmlText> {
       background: theme.colorScheme.surface,
       linkColor: theme.colorScheme.primary,
       loadImages: widget.loadImages,
-      onLink: (url) {
-        final r = TapGestureRecognizer()..onTap = () => widget.onLink(url);
+      onLink: (url, text) {
+        final r = TapGestureRecognizer()..onTap = () => widget.onLink(url, text);
         _recognizers.add(r);
         return r;
       },
@@ -88,7 +92,7 @@ class SimpleHtml {
     required TextStyle base,
     required Color background,
     required Color linkColor,
-    required GestureRecognizer Function(String url) onLink,
+    required GestureRecognizer Function(String url, String text) onLink,
     bool loadImages = false,
   }) {
     final out = <InlineSpan>[];
@@ -96,6 +100,9 @@ class SimpleHtml {
     // подряд — не больше одной.
     var last = '\n';
     var newlines = 2;
+
+    TextStyle linkStyle(TextStyle s) =>
+        s.copyWith(color: linkColor, decoration: TextDecoration.underline, decorationColor: linkColor);
 
     void text(String s, TextStyle style, GestureRecognizer? link) {
       final buf = StringBuffer();
@@ -111,7 +118,17 @@ class SimpleHtml {
           newlines = 0;
         }
       }
-      if (buf.isNotEmpty) out.add(TextSpan(text: buf.toString(), style: style, recognizer: link));
+      if (buf.isEmpty) return;
+      final t = buf.toString();
+      var at = 0;
+      // Адреса без разметки — ссылками; внутри готовой ссылки не ищутся.
+      for (final m in link == null ? Linkify.findWithPhones(t) : const <LinkMatch>[]) {
+        if (m.start > at) out.add(TextSpan(text: t.substring(at, m.start), style: style));
+        final shown = t.substring(m.start, m.end);
+        out.add(TextSpan(text: shown, style: linkStyle(style), recognizer: onLink(m.href, shown)));
+        at = m.end;
+      }
+      if (at < t.length) out.add(TextSpan(text: t.substring(at), style: style, recognizer: link));
     }
 
     void breakLine({bool paragraph = false}) {
@@ -181,8 +198,8 @@ class SimpleHtml {
         final href = (node.attributes['href'] ?? '').trim();
         final scheme = Uri.tryParse(href)?.scheme.toLowerCase() ?? '';
         if (const {'http', 'https', 'mailto', 'tel'}.contains(scheme)) {
-          l = onLink(href);
-          s = s.copyWith(color: linkColor, decoration: TextDecoration.underline, decorationColor: linkColor);
+          l = onLink(href, node.text);
+          s = linkStyle(s);
         }
       }
 

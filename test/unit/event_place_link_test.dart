@@ -1,5 +1,6 @@
 // Встреча: «Место» со ссылкой (отзыв на форуме: нажатие всегда открывало
 // карты). Ссылка открывается тем же окном, что ссылки писем, адрес — в картах.
+// И ссылка в описании простым текстом.
 
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
@@ -34,7 +35,7 @@ void main() {
   setUp(launched.clear);
 
   Future<void> onEvent(WidgetTester t,
-      {String? location, Widget? home, required Future<void> Function() body}) async {
+      {String? location, String? description, Widget? home, required Future<void> Function() body}) async {
     t.view.physicalSize = const Size(1080, 4000);
     t.view.devicePixelRatio = 2.5;
     addTearDown(t.view.reset);
@@ -63,6 +64,7 @@ void main() {
           startTime: start,
           endTime: start.add(const Duration(hours: 1)),
           location: Value(location),
+          description: Value(description),
           createdAt: DateTime(2026)));
       return db;
     }))!;
@@ -129,6 +131,19 @@ void main() {
   testWidgets('обычный адрес — как раньше, в картах', (t) async {
     await onEvent(t, location: 'Ленина 5', body: () => t.tap(find.text('Ленина 5')));
     expect(launched, ['geo:0,0?q=${Uri.encodeComponent('Ленина 5')}']);
+  });
+
+  testWidgets('описание простым текстом (EWS, CalDAV): ссылка нажимается', (t) async {
+    await onEvent(t, description: 'Вход: https://meet.example.org/room.', body: () async {
+      // Текст выделяется (поле только для чтения) — место знака у него.
+      final field = t.state<EditableTextState>(find.byType(EditableText).last).renderEditable;
+      final at = field.getLocalRectForCaret(const TextPosition(offset: 12)).center;
+      await t.tapAt(field.localToGlobal(at));
+      await t.pumpAndSettle();
+      await t.tap(find.text(l10n.tr('openLink')));
+      await t.pumpAndSettle();
+    });
+    expect(launched, ['https://meet.example.org/room']);
   });
 
   testWidgets('карточка приглашения в письме: ссылка в месте нажимается', (t) async {

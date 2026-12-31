@@ -35,6 +35,7 @@ import '../../features/mail/widgets/mail_html_view.dart' show mailDesktopWebView
 import '../../data/providers/shared_prefs_provider.dart' show sharedPrefsProvider;
 import '../../services/security/device_security_service.dart';
 import '../../services/security/eas_policy_store.dart';
+import '../../services/security/policy_compliance.dart' show policyDemands;
 import '../constants/app_constants.dart';
 import '../security/certificate_pinning_service.dart';
 import '../network/system_proxy.dart';
@@ -228,6 +229,10 @@ class DiagnosticsReport {
       line('Устройство и политика: блокировка=${d.complexity.name}, защищено=${yes(d.deviceSecure)}, '
           'шифрование=${d.encryption.name}, администратор=${yes(d.adminActive)}, '
           'тайм-аут экрана=${d.maxTimeToLockMs ~/ 1000} с, SDK ${d.sdk}');
+    }
+    final demands = policyDemands(p, d);
+    if (demands.isNotEmpty) {
+      line('Требования Exchange: ${demands.entries.map((e) => '${e.key}=${e.value.name}').join(', ')}');
     }
 
     try {

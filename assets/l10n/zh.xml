@@ -4668,4 +4668,5 @@
     <string name="smimePeerNewTitle">发件人的新证书</string>
     <string name="smimePeerNewBody">{email} 现在使用另一个密钥签名。更换证书后会出现这种情况，但邮件也可能来自他人。请通过电话等方式与发件人核对指纹。</string>
     <string name="smimePeerNewShow">证书</string>
+    <string name="orgPolicyUnverified">部分要求应用无法检查，由组织的设备管理系统执行。</string>
 </resources>

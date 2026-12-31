@@ -51,7 +51,9 @@ import '../../../services/mail/compose_style_service.dart';
 import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/common/account_avatar.dart' show AccountAvatar;
 import '../../../services/security/eas_policy_store.dart';
+import '../../../services/security/device_security_service.dart';
 import '../../../services/security/managed_config.dart' show ManagedPolicy;
+import '../../../services/security/policy_compliance.dart' show DemandState, policyDemands;
 import '../../../services/sync/imap_push_service.dart';
 import '../../../data/models/account_model.dart';
 import '../../../l10n/app_localizations.dart';
@@ -606,7 +608,7 @@ class AccountScreen extends ConsumerWidget {
               SettingsItem(
                 icon: AppIcons.policy,
                 title: l10n.tr('orgPolicy'),
-                subtitle: _policyText(policy, l10n),
+                subtitle: _policyText(policy, l10n, ref.watch(deviceSecurityStatusProvider).value),
                 onTap: null,
               ),
             _ServerCertItem(account: account),
@@ -1214,7 +1216,7 @@ class AccountScreen extends ConsumerWidget {
   static String _lastSync(BuildContext context, DateTime? at, AppLocalizations l10n) =>
       at == null ? l10n.tr('lastSyncNever') : AppDateFormat.dayMonthTime(context, at);
 
-  static String _policyText(StoredEasPolicy p, AppLocalizations l10n) {
+  static String _policyText(StoredEasPolicy p, AppLocalizations l10n, DeviceSecurityStatus? device) {
     final parts = <String>[
       if (p.pinRequired)
         l10n.tr('orgPolicyLock').replaceAll('{n}', '${p.minPasswordLength > 0 ? p.minPasswordLength : p.minPinLength}'),
@@ -1224,7 +1226,9 @@ class AccountScreen extends ConsumerWidget {
     ];
     if (parts.isEmpty) return l10n.tr('orgPolicyNone');
     final t = parts.join(', ');
-    return t[0].toUpperCase() + t.substring(1);
+    final text = t[0].toUpperCase() + t.substring(1);
+    final partly = device != null && policyDemands(p, device).values.contains(DemandState.unverifiable);
+    return partly ? '$text.\n${l10n.tr('orgPolicyUnverified')}' : text;
   }
 
   Future<void> _editSenderName(BuildContext context, WidgetRef ref, AccountModel account) async {

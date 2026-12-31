@@ -4695,4 +4695,5 @@
     <string name="smimePeerNewTitle">Nyt afsendercertifikat</string>
     <string name="smimePeerNewBody">{email} signerer nu med en anden nøgle. Det sker, når et certifikat udskiftes, men meddelelsen kan også komme fra en anden. Kontrollér fingeraftrykket med afsenderen, f.eks. telefonisk.</string>
     <string name="smimePeerNewShow">Certifikat</string>
+    <string name="orgPolicyUnverified">Appen kan ikke kontrollere nogle af kravene; det gør organisationens enhedsadministration.</string>
 </resources>

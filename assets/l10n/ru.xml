@@ -4749,4 +4749,5 @@
     <string name="smimePeerNewTitle">Новый сертификат отправителя</string>
     <string name="smimePeerNewBody">{email} подписывает письма другим ключом. Так бывает после замены сертификата, но письмо мог прислать и кто-то другой. Сверьте отпечаток с отправителем, например по телефону.</string>
     <string name="smimePeerNewShow">Сертификат</string>
+    <string name="orgPolicyUnverified">Часть требований приложение проверить не может — их задаёт система управления устройствами организации.</string>
 </resources>

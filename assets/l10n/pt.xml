@@ -4695,4 +4695,5 @@
     <string name="smimePeerNewTitle">Novo certificado do remetente</string>
     <string name="smimePeerNewBody">{email} assina agora com outra chave. Isto acontece quando um certificado é substituído, mas a mensagem também pode ser de outra pessoa. Confirme a impressão digital com o remetente, por exemplo por telefone.</string>
     <string name="smimePeerNewShow">Certificado</string>
+    <string name="orgPolicyUnverified">A aplicação não consegue verificar alguns requisitos; a gestão de dispositivos da organização trata deles.</string>
 </resources>

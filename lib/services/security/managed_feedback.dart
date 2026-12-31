@@ -23,8 +23,11 @@ import '../../core/network/system_proxy.dart' show SystemProxy;
 import '../../core/security/client_cert_store.dart' show ClientCertStore, ClientCertException;
 import '../../core/security/trusted_ca_store.dart';
 import '../../features/mail/providers/mail_providers.dart' show accountsProvider;
+import 'device_security_service.dart' show deviceSecurityServiceProvider;
+import 'eas_policy_store.dart' show easPolicyProvider;
 import 'managed_config.dart';
 import 'pin_lock_service.dart' show pinLockProvider;
+import 'policy_compliance.dart' show DemandState, policyDemands;
 
 /// Важность записи (KeyedAppState.SEVERITY_INFO / SEVERITY_ERROR).
 enum FeedbackSeverity { info, error }
@@ -83,6 +86,7 @@ List<FeedbackState> managedFeedback(
   ManagedPolicy policy, {
   required bool pinSet,
   required bool accountAdded,
+  Map<String, DemandState> exchangePolicy = const {},
 }) {
   final out = <FeedbackState>[];
   String? str(String k) {
@@ -219,6 +223,24 @@ List<FeedbackState> managedFeedback(
         pinSet ? 'App PIN is set' : 'App PIN is not set yet — required when the app is opened',
         pinSet ? 'set' : 'missing'));
   }
+  // Политика Exchange: что выполнено, что нет и чего приложение не может ни
+  // установить, ни проверить (решает MDM).
+  if (exchangePolicy.isNotEmpty) {
+    String names(DemandState s) => [
+          for (final e in exchangePolicy.entries)
+            if (e.value == s) e.key,
+        ].join(', ');
+    final met = names(DemandState.met), not = names(DemandState.notMet), unknown = names(DemandState.unverifiable);
+    out.add(FeedbackState(
+        'exchange_policy',
+        not.isEmpty ? FeedbackSeverity.info : FeedbackSeverity.error,
+        [
+          if (met.isNotEmpty) 'met: $met',
+          if (not.isNotEmpty) 'NOT met: $not',
+          if (unknown.isNotEmpty) 'the app cannot verify (enforce with MDM): $unknown',
+        ].join('; '),
+        not.isNotEmpty ? 'not_met' : (unknown.isNotEmpty ? 'partly_verified' : 'met')));
+  }
   return out;
 }
 
@@ -241,6 +263,7 @@ class ManagedFeedbackReporter {
     if (!_supported) return;
     _ref.listen(managedPolicyProvider, (_, _) => _schedule(), fireImmediately: true);
     _ref.listen(accountsProvider, (_, _) => _schedule());
+    _ref.listen(easPolicyProvider, (_, _) => _schedule());
     _ref.listen(pinLockProvider.select((s) => s.isPinSet), (_, _) => _schedule());
   }
 
@@ -255,11 +278,13 @@ class ManagedFeedbackReporter {
     // Не управляется — отчитываться некому.
     if (raw.isEmpty || !policy.isManaged) return;
     final email = policy.accountEmail;
+    final device = await _ref.read(deviceSecurityServiceProvider).status();
     final states = managedFeedback(
       raw,
       policy,
       pinSet: _ref.read(pinLockProvider).isPinSet,
       accountAdded: email != null && _ref.read(accountsProvider).any((a) => a.email.trim().toLowerCase() == email),
+      exchangePolicy: policyDemands(_ref.read(easPolicyProvider), device),
     );
     final payload = [for (final s in states) s.toMap()];
     final json = jsonEncode(payload);

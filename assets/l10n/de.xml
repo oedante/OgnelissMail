@@ -4695,4 +4695,5 @@
     <string name="smimePeerNewTitle">Neues Absenderzertifikat</string>
     <string name="smimePeerNewBody">{email} signiert jetzt mit einem anderen Schlüssel. Das kommt nach einem Zertifikatswechsel vor, die E-Mail kann aber auch von jemand anderem stammen. Vergleichen Sie den Fingerabdruck mit dem Absender, zum Beispiel am Telefon.</string>
     <string name="smimePeerNewShow">Zertifikat</string>
+    <string name="orgPolicyUnverified">Einige Anforderungen kann die App nicht prüfen – das übernimmt die Geräteverwaltung der Organisation.</string>
 </resources>

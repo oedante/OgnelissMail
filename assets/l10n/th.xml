@@ -4668,4 +4668,5 @@
     <string name="smimePeerNewTitle">ใบรับรองใหม่ของผู้ส่ง</string>
     <string name="smimePeerNewBody">{email} ลงนามด้วยคีย์อื่นแล้ว กรณีนี้เกิดขึ้นเมื่อเปลี่ยนใบรับรอง แต่ข้อความอาจมาจากคนอื่นได้เช่นกัน โปรดตรวจสอบลายนิ้วมือกับผู้ส่ง เช่น ทางโทรศัพท์</string>
     <string name="smimePeerNewShow">ใบรับรอง</string>
+    <string name="orgPolicyUnverified">แอปตรวจสอบข้อกำหนดบางข้อไม่ได้ ระบบจัดการอุปกรณ์ขององค์กรเป็นผู้ดูแล</string>
 </resources>

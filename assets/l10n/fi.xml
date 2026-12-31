@@ -4695,4 +4695,5 @@
     <string name="smimePeerNewTitle">Lähettäjän uusi varmenne</string>
     <string name="smimePeerNewBody">{email} allekirjoittaa nyt eri avaimella. Näin käy varmenteen vaihtuessa, mutta viesti voi olla myös joltakulta muulta. Tarkista sormenjälki lähettäjältä esimerkiksi puhelimitse.</string>
     <string name="smimePeerNewShow">Varmenne</string>
+    <string name="orgPolicyUnverified">Sovellus ei voi tarkistaa osaa vaatimuksista; niistä vastaa organisaation laitehallinta.</string>
 </resources>

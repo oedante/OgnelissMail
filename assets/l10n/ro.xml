@@ -4722,4 +4722,5 @@
     <string name="smimePeerNewTitle">Certificat nou al expeditorului</string>
     <string name="smimePeerNewBody">{email} semnează acum cu altă cheie. Se întâmplă după înlocuirea certificatului, dar mesajul poate veni și de la altcineva. Verificați amprenta cu expeditorul, de exemplu prin telefon.</string>
     <string name="smimePeerNewShow">Certificat</string>
+    <string name="orgPolicyUnverified">Aplicația nu poate verifica unele cerințe; de ele se ocupă administrarea dispozitivelor organizației.</string>
 </resources>

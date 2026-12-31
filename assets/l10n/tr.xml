@@ -4689,4 +4689,5 @@
     <string name="smimePeerNewTitle">Gönderenin yeni sertifikası</string>
     <string name="smimePeerNewBody">{email} artık farklı bir anahtarla imzalıyor. Sertifika yenilendiğinde bu olur, ancak ileti başka birinden de gelmiş olabilir. Parmak izini gönderenle, örneğin telefonla doğrulayın.</string>
     <string name="smimePeerNewShow">Sertifika</string>
+    <string name="orgPolicyUnverified">Uygulama bazı gereksinimleri denetleyemez; bunları kuruluşun cihaz yönetimi sağlar.</string>
 </resources>

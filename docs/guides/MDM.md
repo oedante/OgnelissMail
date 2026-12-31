@@ -104,6 +104,7 @@ Enterprise (KeyedAppStates; в консолях — App feedback / App states).
 | имя ключа (`min_pin_length`, `account_transport`, `trusted_ca_pem`…) | error | Значение не распознано или вне допустимого — что приложение сделало вместо него. Для `trusted_ca_pem` без ошибок — info с числом принятых сертификатов, для `http_proxy` — info с адресом прокси (без данных входа), для `client_cert_pkcs12` — info с владельцем сертификата или error «неверный пароль» / «не PKCS#12». `pac_url` на Android — error: PAC там задаёт политика устройства. |
 | `account` | info | Ящик из `account_email` добавлен (`added`) или ещё нет (`missing`). |
 | `app_lock` | info | PIN приложения задан (`set`) или ещё нет (`missing`) — при `require_app_lock`. |
+| `exchange_policy` | info / error | Политика Exchange (EAS Provision) по пунктам: `met` — выполнено, `NOT met` — нет (error), `cannot verify` — приложение не может ни установить, ни проверить: точную длину и буквы в пароле, стирание после неудачных попыток, а без администратора устройства — и тайм-аут экрана. Эти требования задавайте в MDM. |
 
 Отчёт уходит при запуске и при изменении настроек, ящиков и PIN (не чаще
 раза в 5 секунд, только изменившийся). На iPhone и iPad такого канала у

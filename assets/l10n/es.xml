@@ -4695,4 +4695,5 @@
     <string name="smimePeerNewTitle">Nuevo certificado del remitente</string>
     <string name="smimePeerNewBody">{email} firma ahora con otra clave. Ocurre al sustituir un certificado, pero el mensaje también puede ser de otra persona. Compruebe la huella con el remitente, por ejemplo por teléfono.</string>
     <string name="smimePeerNewShow">Certificado</string>
+    <string name="orgPolicyUnverified">La aplicación no puede comprobar algunos requisitos; de ellos se encarga la gestión de dispositivos de la organización.</string>
 </resources>

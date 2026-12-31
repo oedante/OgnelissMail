@@ -4728,4 +4728,5 @@
     <string name="smimePeerNewTitle">Nový certifikát odesílatele</string>
     <string name="smimePeerNewBody">{email} nyní podepisuje jiným klíčem. Stává se to po výměně certifikátu, zprávu ale mohl poslat i někdo jiný. Ověřte otisk u odesílatele, například telefonicky.</string>
     <string name="smimePeerNewShow">Certifikát</string>
+    <string name="orgPolicyUnverified">Některé požadavky aplikace ověřit nemůže – zajišťuje je správa zařízení organizace.</string>
 </resources>

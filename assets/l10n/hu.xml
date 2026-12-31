@@ -4689,4 +4689,5 @@
     <string name="smimePeerNewTitle">A feladó új tanúsítványa</string>
     <string name="smimePeerNewBody">{email} mostantól másik kulccsal ír alá. Ez tanúsítványcsere után előfordul, de az üzenetet más is küldhette. Egyeztesse az ujjlenyomatot a feladóval, például telefonon.</string>
     <string name="smimePeerNewShow">Tanúsítvány</string>
+    <string name="orgPolicyUnverified">Egyes követelményeket az alkalmazás nem tud ellenőrizni; ezeket a szervezet eszközkezelése biztosítja.</string>
 </resources>

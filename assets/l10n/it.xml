@@ -4695,4 +4695,5 @@
     <string name="smimePeerNewTitle">Nuovo certificato del mittente</string>
     <string name="smimePeerNewBody">{email} ora firma con una chiave diversa. Succede dopo la sostituzione del certificato, ma il messaggio potrebbe provenire da qualcun altro. Verifica l’impronta con il mittente, ad esempio per telefono.</string>
     <string name="smimePeerNewShow">Certificato</string>
+    <string name="orgPolicyUnverified">L’app non può verificare alcuni requisiti: se ne occupa la gestione dei dispositivi dell’organizzazione.</string>
 </resources>

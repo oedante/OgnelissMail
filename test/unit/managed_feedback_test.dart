@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/services/security/managed_config.dart';
 import 'package:ogneliss/services/security/managed_feedback.dart';
+import 'package:ogneliss/services/security/policy_compliance.dart' show DemandState;
 
 List<FeedbackState> _report(Map<Object?, Object?> raw, {bool pinSet = false, bool accountAdded = false}) =>
     managedFeedback(raw, ManagedPolicy.fromMap(raw), pinSet: pinSet, accountAdded: accountAdded);
@@ -78,6 +79,24 @@ void main() {
     expect(ca.message, contains('1'));
     expect(_of(r, 'account')!.data, 'missing');
     expect(_of(r, 'app_lock'), isNull, reason: 'PIN не требуется');
+  });
+
+  test('политика Exchange: невыполненное — ошибка, непроверяемое названо', () {
+    FeedbackState? of(Map<String, DemandState> demands) {
+      const raw = {'org_name': 'Ромашка'};
+      return _of(
+          managedFeedback(raw, ManagedPolicy.fromMap(raw), pinSet: true, accountAdded: true, exchangePolicy: demands),
+          'exchange_policy');
+    }
+
+    expect(of(const {}), isNull);
+    final partly = of(const {'screen_lock': DemandState.met, 'letters': DemandState.unverifiable})!;
+    expect(partly.severity, FeedbackSeverity.info);
+    expect(partly.data, 'partly_verified');
+    expect(partly.message, 'met: screen_lock; the app cannot verify (enforce with MDM): letters');
+    final bad = of(const {'screen_lock': DemandState.notMet})!;
+    expect(bad.severity, FeedbackSeverity.error);
+    expect(bad.data, 'not_met');
   });
 
   test('пределы KeyedAppState: ключ 100, текст и данные 1000 символов', () {

@@ -21,6 +21,51 @@ DeviceSecurityStatus _dev({
     );
 
 void main() {
+  group('Требования по отдельности', () {
+    const p = StoredEasPolicy(
+        pinRequired: true, minPasswordLength: 6, allowSimplePassword: false, alphanumericRequired: true,
+        maxInactivitySeconds: 300, requireEncryption: true, maxFailedAttempts: 8);
+
+    test('высокий уровень: шесть символов есть, буквы и стирание не проверить', () {
+      expect(policyDemands(p, _dev(complexity: LockComplexity.high, secure: true, admin: true)), {
+        'screen_lock': DemandState.met,
+        'password_length': DemandState.met,
+        'no_simple_pin': DemandState.met,
+        'letters': DemandState.unverifiable,
+        'max_failed_attempts': DemandState.unverifiable,
+        'idle_lock': DemandState.met,
+        'encryption': DemandState.met,
+      });
+    });
+    test('12 символов высокий уровень не доказывает', () {
+      const long = StoredEasPolicy(pinRequired: true, minPasswordLength: 12);
+      final d = policyDemands(long, _dev(complexity: LockComplexity.high, secure: true));
+      expect(d['password_length'], DemandState.unverifiable);
+    });
+    test('блокировки нет — требования к ней не выполнены', () {
+      final d = policyDemands(p, _dev(enc: StorageEncryption.defaultKey));
+      for (final k in ['screen_lock', 'password_length', 'no_simple_pin', 'letters', 'encryption']) {
+        expect(d[k], DemandState.notMet, reason: k);
+      }
+      expect(d['idle_lock'], DemandState.unverifiable);
+    });
+    test('Android 9 и неизвестное шифрование — нельзя проверить, а не «выполнено»', () {
+      final d = policyDemands(
+          p, _dev(complexity: LockComplexity.unknown, secure: true, enc: StorageEncryption.unknown));
+      expect(d['screen_lock'], DemandState.met);
+      expect(d['password_length'], DemandState.unverifiable);
+      expect(d['no_simple_pin'], DemandState.unverifiable);
+      expect(d['encryption'], DemandState.unverifiable);
+    });
+    test('iPhone: блокировку устройства не узнать', () {
+      final d = policyDemands(p, DeviceSecurityStatus.unsupported);
+      expect(d.values.toSet(), {DemandState.unverifiable});
+    });
+    test('политики нет — и требований нет', () {
+      expect(policyDemands(const StoredEasPolicy(), _dev()), isEmpty);
+    });
+  });
+
   group('Требуемая сложность блокировки', () {
     test('без требования пароля — none', () {
       expect(requiredLockComplexity(const StoredEasPolicy()), LockComplexity.none);

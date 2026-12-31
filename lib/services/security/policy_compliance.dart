@@ -90,3 +90,54 @@ PolicyCompliance evaluatePolicy(StoredEasPolicy p, DeviceSecurityStatus s) {
     adminWanted: applies && p.maxInactivitySeconds > 0 && !s.adminActive,
   );
 }
+
+/// Выполнено ли отдельное требование. [unverifiable] — приложение не может ни
+/// установить это, ни проверить: решает администратор или MDM.
+enum DemandState { met, notMet, unverifiable }
+
+/// Каждое требование политики по отдельности — для экрана ящика, отчёта в
+/// консоль MDM и журнала поддержки. Почту закрывает [evaluatePolicy]; здесь —
+/// честный ответ, что именно известно. Имена — ключи отчёта, по-английски.
+Map<String, DemandState> policyDemands(StoredEasPolicy p, DeviceSecurityStatus s) {
+  final none = s.supported && (!s.deviceSecure || s.complexity == LockComplexity.none);
+  // Символов в блокировке — не меньше (0 — неизвестно): «высокий» уровень
+  // допускает пароль из шести, «средний» — из четырёх.
+  final chars = !s.supported
+      ? 0
+      : switch (s.complexity) {
+          LockComplexity.high => 6,
+          LockComplexity.medium => 4,
+          _ => 0,
+        };
+  DemandState lock(DemandState whenSet) => none ? DemandState.notMet : whenSet;
+  return {
+    if (p.pinRequired) ...{
+      // Не Android: блокировку устройства не узнать, почту закрывает PIN
+      // приложения.
+      'screen_lock': lock(s.supported ? DemandState.met : DemandState.unverifiable),
+      if (p.minPasswordLength > 0)
+        'password_length': lock(p.minPasswordLength <= chars
+            ? DemandState.met
+            : p.minPasswordLength > 4 && s.complexity == LockComplexity.medium
+                ? DemandState.notMet
+                : DemandState.unverifiable),
+      if (!p.allowSimplePassword)
+        'no_simple_pin': lock(chars > 0
+            ? DemandState.met
+            : s.complexity == LockComplexity.low
+                ? DemandState.notMet
+                : DemandState.unverifiable),
+      if (p.alphanumericRequired) 'letters': lock(DemandState.unverifiable),
+      // Стирание после неудачных попыток задаёт только владелец устройства.
+      if (p.maxFailedAttempts > 0) 'max_failed_attempts': DemandState.unverifiable,
+    },
+    if (p.maxInactivitySeconds > 0) 'idle_lock': s.adminActive ? DemandState.met : DemandState.unverifiable,
+    if (p.requireEncryption)
+      'encryption': switch (s.encryption) {
+        StorageEncryption.active || StorageEncryption.activating => DemandState.met,
+        StorageEncryption.defaultKey => s.deviceSecure ? DemandState.met : DemandState.notMet,
+        StorageEncryption.inactive => DemandState.notMet,
+        StorageEncryption.unsupported || StorageEncryption.unknown => DemandState.unverifiable,
+      },
+  };
+}

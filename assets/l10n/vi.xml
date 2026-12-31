@@ -4668,4 +4668,5 @@
     <string name="smimePeerNewTitle">Chứng chỉ mới của người gửi</string>
     <string name="smimePeerNewBody">{email} hiện ký bằng một khóa khác. Điều này xảy ra khi thay chứng chỉ, nhưng thư cũng có thể đến từ người khác. Hãy đối chiếu dấu vân tay với người gửi, chẳng hạn qua điện thoại.</string>
     <string name="smimePeerNewShow">Chứng chỉ</string>
+    <string name="orgPolicyUnverified">Ứng dụng không thể kiểm tra một số yêu cầu; hệ thống quản lý thiết bị của tổ chức đảm nhiệm việc này.</string>
 </resources>

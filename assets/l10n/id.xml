@@ -4668,4 +4668,5 @@
     <string name="smimePeerNewTitle">Sertifikat baru pengirim</string>
     <string name="smimePeerNewBody">{email} kini menandatangani dengan kunci lain. Ini terjadi saat sertifikat diganti, tetapi pesan bisa juga dari orang lain. Cocokkan sidik jari dengan pengirim, misalnya lewat telepon.</string>
     <string name="smimePeerNewShow">Sertifikat</string>
+    <string name="orgPolicyUnverified">Aplikasi tidak dapat memeriksa sebagian persyaratan; pengelolaan perangkat organisasi yang menerapkannya.</string>
 </resources>

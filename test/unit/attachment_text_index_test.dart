@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/database/app_database.dart';
@@ -215,6 +216,84 @@ void main() {
       // «договор» есть в теме m4 — строка результата как обычно.
       final both = await db.ftsAttachmentHits(accountId: 'a1', query: 'договор', ids: ['m4', 'm5']);
       expect(both.keys, ['m5']);
+    });
+  });
+
+  // Ревью 2.11.1, п. 11: слово запроса уходило в индекс без кавычек, «AB-123»
+  // было ошибкой разбора, и поиск молча шёл мимо вложений и полного текста.
+  group('номера и коды', () {
+    const inFile = 'Счёт AB-123 от 12.05, накладная № 12/24, поставщик ИП-42, '
+        'пишите ivan_petrov@example.org, ООО "Ромашка"';
+
+    setUp(() async {
+      for (final id in ['m1', 'm2', 'm3']) {
+        await _mail(db, id, subject: 'Документы');
+      }
+      await db.indexEmailFts(emailId: 'm1', accountId: 'a1', subject: 'Документы', fromText: '', body: 'привет');
+      await db.setFtsAttachmentsText('a1', 'm1', AttachmentTextIndex.merge('', 'a', inFile));
+      // То же — в полном тексте письма.
+      await db.indexEmailFts(emailId: 'm2', accountId: 'a1', subject: 'Документы', fromText: '', body: inFile);
+      // Похожее, но другое: части номеров порознь.
+      await db.indexEmailFts(
+        emailId: 'm3',
+        accountId: 'a1',
+        subject: 'Документы',
+        fromText: '',
+        body: '05.12, 123 AB, 24 и 12, 42 ИП, petrov ivan',
+      );
+    });
+
+    Future<Set<String>> page(String q) async => {
+      for (final r in (await db.searchPage(accountId: 'a1', query: q, offset: 0, limit: 50)).rows) r.id,
+    };
+
+    for (final q in [
+      'AB-123', 'ab-12', '№ 12/24', '12/24', 'ИП-42', 'ип-4', '12.05', 'ivan_petrov@example.org', //
+      'ivan_petrov@', '"Ромашка"', 'ООО"Ромашка"', '"AB-123', 'счёт AB-123', '(ИП-42)', 'AB-123, 12.05', 'AB-123*',
+    ]) {
+      test('$q — в тексте вложения и письма, с фрагментом', () async {
+        expect(await page(q), {'m1', 'm2'});
+        expect((await _find(db, q)).toSet(), {'m1', 'm2'});
+        final hits = await db.ftsAttachmentHits(accountId: 'a1', query: q, ids: ['m1', 'm2', 'm3']);
+        expect(hits.keys, ['m1'], reason: 'в m2 — в самом письме');
+      });
+    }
+
+    test('обычные слова — началами и все сразу, служебные слова — просто слова', () async {
+      expect(await page('ромаш'), {'m1', 'm2'});
+      expect(await page('документы накладн'), {'m1', 'm2'});
+      expect(await page('накладная ромашек'), isEmpty);
+      await db.indexEmailFts(emailId: 'm3', accountId: 'a1', subject: 'Документы', fromText: '', body: 'near or not and');
+      for (final q in ['or not', 'NOT', 'near and']) {
+        expect(await page(q), {'m3'}, reason: q);
+      }
+    });
+
+    test('поле индекса перед словом, как и раньше, — только в этом поле', () async {
+      expect(await page('subject:докум'), {'m1', 'm2', 'm3'});
+      expect(await page('subject:ромашка'), isEmpty);
+      expect(await page('Body:AB-123'), {'m2'});
+    });
+
+    test('в запросе только знаки — запасной поиск, а не пустота', () async {
+      await _mail(db, 'm4', subject: 'Скидка 50 %');
+      expect(await page('%'), {'m4'});
+      expect(await page('№'), isEmpty);
+    });
+
+    test('индекс не ответил — запасной поиск и запись в журнал без текста запроса', () async {
+      await db.customStatement('DROP TABLE emails_fts');
+      final log = <String>[];
+      final was = debugPrint;
+      debugPrint = (m, {wrapWidth}) => log.add(m ?? '');
+      try {
+        expect(await page('докум'), {'m1', 'm2', 'm3'});
+        expect(await _find(db, 'докум'), hasLength(3));
+      } finally {
+        debugPrint = was;
+      }
+      expect(log.where((l) => l.contains('индекс')), hasLength(2));
+      expect(log.join().toLowerCase(), isNot(contains('докум')));
     });
   });
 

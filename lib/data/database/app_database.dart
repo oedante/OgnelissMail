@@ -16,6 +16,7 @@ import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart' as s3;
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
+import '../../core/logging/app_logger.dart';
 import '../../core/security/secure_storage_service.dart';
 import '../../services/mail/mail_search_query.dart';
 
@@ -1400,6 +1401,35 @@ class AppDatabase extends _$AppDatabase {
       _containsFold(e.fromEmail, text) |
       _containsFold(e.bodyPreview, text);
 
+  static final _ftsField = RegExp(r'^(subject|from_text|body|attachments_text):(.+)$', caseSensitive: false);
+
+  /// Знаки, из которых unicode61 составляет слова; остальное — разделители.
+  static final _ftsWordChar = RegExp(r'[\p{L}\p{N}\p{Co}]', unicode: true);
+
+  /// Запрос пользователя → выражение FTS5: все слова, каждое — началом. Одно
+  /// для поиска и для фрагментов ([ftsAttachmentHits]). Слово — в кавычках:
+  /// «AB-123», «12/24», адрес почты разбираются так же, как при индексации
+  /// (части подряд); без кавычек это ошибка разбора. Поле индекса перед
+  /// словом («subject:отчёт») — отбор по полю. null — искать в индексе
+  /// нечего (одни знаки).
+  static String? _ftsQuery(String text) {
+    String term(String w) => '"${w.replaceAll('"', '""')}"*';
+    final terms = [
+      for (final w in text.trim().split(RegExp(r'\s+')))
+        if (_ftsWordChar.hasMatch(w))
+          switch (_ftsField.firstMatch(w)) {
+            final m? when _ftsWordChar.hasMatch(m[2]!) => '${m[1]} : ${term(m[2]!)}',
+            _ => term(w),
+          },
+    ];
+    return terms.isEmpty ? null : terms.join(' ');
+  }
+
+  /// Поиск ушёл мимо индекса (полный текст и вложения не просмотрены). Текст
+  /// ошибки SQLite не пишется: в нём запрос пользователя.
+  static void _logFtsFallback(Object error) => AppLogger.warning('Поиск: индекс не ответил '
+      '(${error is s3.SqliteException ? 'SQLite ${error.extendedResultCode}' : error.runtimeType}), запасной поиск');
+
   /// Полнотекстовый поиск через FTS5. При ошибке FTS откатывается на
   /// LIKE-поиск. [oldestFirst] null — по релевантности; иначе — по дате
   /// (14.11.2026, замечание владельца: результаты поиска шли вперемешку по
@@ -1413,13 +1443,11 @@ class AppDatabase extends _$AppDatabase {
   }) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return [];
+    final ftsQuery = _ftsQuery(trimmed);
+    if (ftsQuery == null) {
+      return searchEmails(accountId: accountId, query: query, limit: limit, oldestFirst: oldestFirst ?? false);
+    }
     try {
-      // Префиксный матч: каждое слово + '*'
-      final ftsQuery = trimmed
-          .split(RegExp(r'\s+'))
-          .where((w) => w.isNotEmpty)
-          .map((w) => '${w.replaceAll('"', '')}*')
-          .join(' ');
       // Шаг 1: id найденных писем — по дате или по релевантности.
       final order = oldestFirst == null ? 'rank' : 'e.received_at ${oldestFirst ? 'ASC' : 'DESC'}';
       final idRows = await customSelect(
@@ -1442,7 +1470,7 @@ class AppDatabase extends _$AppDatabase {
         return [for (final id in ids) if (byId[id] != null) byId[id]!];
       }
     } catch (e) {
-      // FTS недоступен/ошибка синтаксиса — откат на LIKE ниже
+      _logFtsFallback(e); // LIKE ниже
     }
     return searchEmails(accountId: accountId, query: query, limit: limit, oldestFirst: oldestFirst ?? false);
   }
@@ -1469,29 +1497,27 @@ class AppDatabase extends _$AppDatabase {
     var scanned = 0;
     if (text.isNotEmpty) {
       List<String>? ids;
-      try {
-        final ftsQuery = text
-            .split(RegExp(r'\s+'))
-            .where((w) => w.isNotEmpty)
-            .map((w) => '${w.replaceAll('"', '')}*')
-            .join(' ');
-        final idRows = await customSelect(
-          '''SELECT f.email_id AS eid FROM emails_fts f
-             JOIN emails e ON e.id = f.email_id AND e.account_id = f.account_id
-             WHERE f.emails_fts MATCH ? AND f.account_id = ?
-             ORDER BY e.received_at ${oldestFirst ? 'ASC' : 'DESC'}, e.id ${oldestFirst ? 'ASC' : 'DESC'}
-             LIMIT ? OFFSET ?''',
-          variables: [
-            Variable.withString(ftsQuery),
-            Variable.withString(accountId),
-            Variable.withInt(limit),
-            Variable.withInt(offset),
-          ],
-          readsFrom: {emails},
-        ).get();
-        ids = [for (final r in idRows) r.data['eid'] as String];
-      } catch (_) {
-        ids = null; // FTS недоступен или запрос не разобран — LIKE ниже
+      final ftsQuery = _ftsQuery(text);
+      if (ftsQuery != null) {
+        try {
+          final idRows = await customSelect(
+            '''SELECT f.email_id AS eid FROM emails_fts f
+               JOIN emails e ON e.id = f.email_id AND e.account_id = f.account_id
+               WHERE f.emails_fts MATCH ? AND f.account_id = ?
+               ORDER BY e.received_at ${oldestFirst ? 'ASC' : 'DESC'}, e.id ${oldestFirst ? 'ASC' : 'DESC'}
+               LIMIT ? OFFSET ?''',
+            variables: [
+              Variable.withString(ftsQuery),
+              Variable.withString(accountId),
+              Variable.withInt(limit),
+              Variable.withInt(offset),
+            ],
+            readsFrom: {emails},
+          ).get();
+          ids = [for (final r in idRows) r.data['eid'] as String];
+        } catch (e) {
+          _logFtsFallback(e); // LIKE ниже
+        }
       }
       if (ids != null) {
         scanned = ids.length;
@@ -1542,14 +1568,8 @@ class AppDatabase extends _$AppDatabase {
     required String query,
     required List<String> ids,
   }) async {
-    final words = query
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty)
-        .map((w) => '"${w.replaceAll('"', '')}"*')
-        .toList();
-    if (words.isEmpty || ids.isEmpty) return const {};
-    final all = words.join(' ');
+    final all = _ftsQuery(query);
+    if (all == null || ids.isEmpty) return const {};
     final out = <String, String>{};
     try {
       for (var i = 0; i < ids.length; i += 200) {

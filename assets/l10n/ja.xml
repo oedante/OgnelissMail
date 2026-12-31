@@ -4661,4 +4661,5 @@
     <string name="dictationSayTo">宛先の名前を話してください</string>
     <string name="dictationSaySubject">件名を話してください</string>
     <string name="authImapEnableHintYandex">ウェブ版のYandexメールでメールアプリが許可されていることを確認してください。次をオンにします：「All settings」 → 「Email clients」 → 「From the imap.yandex.com server via IMAP」、「App passwords and OAuth tokens」。</string>
+    <string name="bgHintNever">今後表示しない</string>
 </resources>

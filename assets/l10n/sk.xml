@@ -4721,4 +4721,5 @@
     <string name="dictationSayTo">Povedzte meno príjemcu</string>
     <string name="dictationSaySubject">Povedzte predmet správy</string>
     <string name="authImapEnableHintYandex">Skontrolujte, či sú vo webovom Yandex Maile povolené poštové aplikácie. Zapnite: „All settings“ → „Email clients“ → „From the imap.yandex.com server via IMAP“ a „App passwords and OAuth tokens“.</string>
+    <string name="bgHintNever">Už nezobrazovať</string>
 </resources>

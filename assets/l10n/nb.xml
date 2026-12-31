@@ -4688,4 +4688,5 @@
     <string name="dictationSayTo">Si navnet på mottakeren</string>
     <string name="dictationSaySubject">Si emnet</string>
     <string name="authImapEnableHintYandex">Sjekk at e-postapper er tillatt i Yandex Mail på nettet. Slå på: «All settings» → «Email clients» → «From the imap.yandex.com server via IMAP» og «App passwords and OAuth tokens».</string>
+    <string name="bgHintNever">Ikke vis igjen</string>
 </resources>

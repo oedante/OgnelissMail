@@ -4661,4 +4661,5 @@
     <string name="dictationSayTo">Hãy nói tên người nhận</string>
     <string name="dictationSaySubject">Hãy nói chủ đề thư</string>
     <string name="authImapEnableHintYandex">Hãy đảm bảo ứng dụng thư được cho phép trong Yandex Mail trên web. Bật: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” và “App passwords and OAuth tokens”.</string>
+    <string name="bgHintNever">Không hiển thị lại</string>
 </resources>

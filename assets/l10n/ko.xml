@@ -4662,4 +4662,6 @@
     <string name="dictationSaySubject">제목을 말씀하세요</string>
     <string name="dictationDeviceOnly">조직에서 휴대전화 자체의 음성 인식만 허용합니다. 이 언어를 다운로드하거나 텍스트를 입력하세요.</string>
     <string name="dictationCloudAccount">{email} 계정에서 보내는 메일에만 적용됩니다.</string>
+    <string name="authImapEnableHintYandex">웹의 Yandex 메일에서 메일 앱이 허용되어 있는지 확인하세요. 다음을 켜세요: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP”, “App passwords and OAuth tokens”.</string>
+    <string name="bgHintNever">다시 표시하지 않기</string>
 </resources>

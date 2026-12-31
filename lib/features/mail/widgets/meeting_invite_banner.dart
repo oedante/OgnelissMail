@@ -9,6 +9,7 @@
 // отправлять ответ», а для «Под вопросом» и «Отклонить» — «Предложить новое
 // время». Раньше ответ уходил сразу и всегда, без текста и без вариантов.
 
+import 'dart:async' show unawaited;
 import 'dart:convert' show HtmlEscape;
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../core/theme/app_icons.dart';
@@ -41,6 +42,9 @@ import '../../../widgets/common/inline_notice.dart' show showInlineError;
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/wheel_pickers.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../core/utils/linkify.dart';
+import '../../../core/security/link_opener.dart' show LinkOpener;
+import 'linkified_text.dart';
 
 class MeetingInviteBanner extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -314,12 +318,12 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
     }
 
     final style = Theme.of(context).textTheme.bodyMedium;
-    Widget line(IconData icon, String text) => Padding(
+    Widget line(IconData icon, String text, {Widget? child}) => Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(icon, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(width: Space.s),
-            Expanded(child: Text(text, style: style)),
+            Expanded(child: child ?? Text(text, style: style)),
           ]),
         );
     final repeat = inviteRecurrenceText(invite?.event.rrule, l10n, loc) ??
@@ -335,7 +339,15 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
       if (m.isCanceled) line(AppIcons.event_busy, l10n.tr('meetingCanceled')),
       if (m.start != null) line(AppIcons.schedule, when()),
       if (repeat != null) line(AppIcons.repeat, repeat),
-      if (m.location != null) line(AppIcons.place, m.location!),
+      // Ссылка в месте встречи нажимается, как в тексте письма.
+      if (m.location != null)
+        line(AppIcons.place, m.location!,
+            child: LinkifiedText(m.location!,
+                style: style,
+                links: Linkify.findWeb,
+                selectable: false,
+                onLink: (url, text) =>
+                    unawaited(LinkOpener.open(context, url, linkText: text, accountId: widget.account.id)))),
       if (m.organizer != null) line(AppIcons.person, m.organizer!),
       if (peopleText != null) line(AppIcons.groups, peopleText),
       // Пересечение с моим календарём — как в Outlook «Пересекается с …».

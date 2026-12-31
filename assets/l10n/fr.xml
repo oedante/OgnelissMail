@@ -4695,4 +4695,6 @@
     <string name="dictationSaySubject">Dites l’objet du message</string>
     <string name="dictationDeviceOnly">Votre organisation autorise la reconnaissance vocale uniquement sur le téléphone. Téléchargez cette langue ou saisissez le texte.</string>
     <string name="dictationCloudAccount">Cette autorisation ne concerne que les messages envoyés depuis {email}.</string>
+    <string name="authImapEnableHintYandex">Vérifiez que les logiciels de messagerie sont autorisés dans Yandex Mail sur le Web. Activez : « All settings » → « Email clients » → « From the imap.yandex.com server via IMAP » et « App passwords and OAuth tokens ».</string>
+    <string name="bgHintNever">Ne plus afficher</string>
 </resources>

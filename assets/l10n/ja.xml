@@ -4662,4 +4662,6 @@
     <string name="dictationSaySubject">件名を話してください</string>
     <string name="dictationDeviceOnly">組織のポリシーにより、音声認識は端末上でのみ利用できます。この言語をダウンロードするか、テキストを入力してください。</string>
     <string name="dictationCloudAccount">この許可は {email} から送るメールにのみ適用されます。</string>
+    <string name="authImapEnableHintYandex">ウェブ版のYandexメールでメールアプリが許可されていることを確認してください。次をオンにします：「All settings」 → 「Email clients」 → 「From the imap.yandex.com server via IMAP」、「App passwords and OAuth tokens」。</string>
+    <string name="bgHintNever">今後表示しない</string>
 </resources>

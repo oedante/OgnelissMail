@@ -6,7 +6,10 @@
 // пользователь не знал, что нужно разрешение в настройках телефона.
 //
 // Показывается один раз, пока не нажато «Настроить» или «✕»; снова — если
-// приложение заметило заморозку (ForegroundSyncController.frozenRecently).
+// приложение заметило заморозку (ForegroundSyncController.frozenRecently),
+// но не чаще раза в 7 дней (отзыв на форуме: все разрешения выданы, а строка
+// возвращалась после каждой заморозки). «✕» предлагает и «Больше не
+// показывать».
 // Состояние телефона читается после первого кадра, а решение «показывать»
 // запоминается: на следующих запусках строка есть сразу, без появления
 // «из ниоткуда».
@@ -19,7 +22,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -34,6 +37,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/background/foreground_sync_controller.dart';
+import '../../../widgets/ui/action_sheet.dart';
 import 'feed_strips.dart';
 
 class BackgroundHintStrip extends ConsumerStatefulWidget {
@@ -48,6 +52,25 @@ class BackgroundHintStrip extends ConsumerStatefulWidget {
   static const _notifOffKey = 'notif_hint_off';
   static const _notifDismissedAtKey = 'notif_hint_dismissed_at';
 
+  /// Строка о фоне: когда закрыта и скрыта ли насовсем.
+  static const _dismissedAtKey = 'bg_hint_dismissed_at';
+  static const _neverKey = 'bg_hint_never';
+
+  /// Для тестов: строка Android на компьютере.
+  @visibleForTesting
+  static bool? debugAndroid;
+
+  /// Показать строку из-за замеченной заморозки. Выданные разрешения её не
+  /// исключают (телефон всё равно останавливает приложение), и исправить это
+  /// человеку часто нечем — поэтому напоминание редкое.
+  static bool _frozenWanted(SharedPreferences p) {
+    if (p.getBool(_neverKey) ?? false) return false;
+    if (!ForegroundSyncController.frozenRecently(p)) return false;
+    final at = p.getInt(_dismissedAtKey);
+    return at == null ||
+        DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(at)) >= const Duration(days: 7);
+  }
+
   @override
   ConsumerState<BackgroundHintStrip> createState() => _BackgroundHintStripState();
 }
@@ -59,7 +82,7 @@ class _BackgroundHintStripState extends ConsumerState<BackgroundHintStrip> with 
   /// notificationsOff или mailChannelOff.
   BgIssue? _notif;
 
-  bool get _android => !kIsWeb && Platform.isAndroid;
+  bool get _android => BackgroundHintStrip.debugAndroid ?? (!kIsWeb && Platform.isAndroid);
   bool get _ios => !kIsWeb && Platform.isIOS;
 
   bool _notifDismissedRecently(SharedPreferences p) {
@@ -88,7 +111,7 @@ class _BackgroundHintStripState extends ConsumerState<BackgroundHintStrip> with 
       WidgetsBinding.instance.addPostFrameCallback((_) => _check());
       return;
     }
-    final frozen = ForegroundSyncController.frozenRecently(p);
+    final frozen = BackgroundHintStrip._frozenWanted(p);
     _show = _android && (frozen || (!dismissed && (p.getBool(BackgroundHintStrip._wantedKey) ?? false)));
     if (_android && !dismissed) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _check());
@@ -168,10 +191,26 @@ class _BackgroundHintStripState extends ConsumerState<BackgroundHintStrip> with 
     if (wanted && !_show && !dismissed) setState(() => _show = true);
   }
 
+  /// «✕» на Android: заморозка вернёт строку, поэтому — выбор, скрыть её
+  /// сейчас или насовсем. На iPhone закрытая строка не возвращается и так.
+  Future<void> _close() async {
+    if (!_android) return _dismiss();
+    final l10n = AppLocalizations.of(context);
+    final never = await showActionSheet<bool>(context, title: l10n.tr('bgHintStrip'), items: [
+      ActionSheetItem(icon: AppIcons.close, label: l10n.tr('trayHide'), value: false),
+      ActionSheetItem(icon: AppIcons.notifications_off, label: l10n.tr('bgHintNever'), value: true),
+    ]);
+    if (never == null || !mounted) return;
+    if (never) await ref.read(sharedPrefsProvider).setBool(BackgroundHintStrip._neverKey, true);
+    await _dismiss();
+  }
+
   Future<void> _dismiss({bool open = false}) async {
     final p = ref.read(sharedPrefsProvider);
     await p.setBool(BackgroundHintStrip._dismissedKey, true);
-    // Заморозку тоже считаем увиденной — строка вернётся при новой.
+    await p.setInt(BackgroundHintStrip._dismissedAtKey, DateTime.now().millisecondsSinceEpoch);
+    // Заморозку тоже считаем увиденной — строка вернётся при новой, но не
+    // раньше чем через неделю.
     await ForegroundSyncController.clearFrozen(p);
     if (!mounted) return;
     setState(() => _show = false);
@@ -199,7 +238,7 @@ class _BackgroundHintStripState extends ConsumerState<BackgroundHintStrip> with 
       text: l10n.tr(_ios ? 'bgHintStripIos' : 'bgHintStrip'),
       action: l10n.tr('bgHintSetup'),
       onAction: () => _dismiss(open: true),
-      onClose: () => _dismiss(),
+      onClose: _close,
     );
   }
 

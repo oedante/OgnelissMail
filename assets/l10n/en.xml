@@ -4689,4 +4689,6 @@
     <string name="dictationSaySubject">Say the subject</string>
     <string name="dictationDeviceOnly">Your organization allows speech recognition only on the phone itself. Download this language or type the text.</string>
     <string name="dictationCloudAccount">This applies only to mail from {email}.</string>
+    <string name="authImapEnableHintYandex">Make sure mail apps are allowed in Yandex Mail on the web: “All settings” → “Email clients” → turn on “From the imap.yandex.com server via IMAP” and “App passwords and OAuth tokens”.</string>
+    <string name="bgHintNever">Don’t show again</string>
 </resources>

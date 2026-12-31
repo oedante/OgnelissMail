@@ -4743,4 +4743,6 @@
     <string name="dictationSaySubject">Назовите тему письма</string>
     <string name="dictationDeviceOnly">Организация разрешает распознавать речь только на самом телефоне. Скачайте этот язык или введите текст с клавиатуры.</string>
     <string name="dictationCloudAccount">Разрешение — только для писем из ящика {email}.</string>
+    <string name="authImapEnableHintYandex">Проверьте, что в веб-почте Яндекса разрешён доступ почтовым программам: «Все настройки» → «Почтовые программы» → включите «С сервера imap.yandex.ru по протоколу IMAP» и «Пароли приложений и OAuth-токены».</string>
+    <string name="bgHintNever">Больше не показывать</string>
 </resources>

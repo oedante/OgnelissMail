@@ -4714,4 +4714,6 @@
     <string name="dictationSaySubject">אמרו את נושא ההודעה</string>
     <string name="dictationDeviceOnly">הארגון שלך מאפשר זיהוי דיבור רק בטלפון עצמו. אפשר להוריד את השפה הזו או להקליד את הטקסט.</string>
     <string name="dictationCloudAccount">ההרשאה חלה רק על הודעות מהתיבה {email}.</string>
+    <string name="authImapEnableHintYandex">ודא שאפליקציות דואר מורשות ב-Yandex Mail באינטרנט. הפעל: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” וגם “App passwords and OAuth tokens”.</string>
+    <string name="bgHintNever">אל תציג שוב</string>
 </resources>

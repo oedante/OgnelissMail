@@ -4722,4 +4722,6 @@
     <string name="dictationSaySubject">Řekněte předmět zprávy</string>
     <string name="dictationDeviceOnly">Vaše organizace povoluje rozpoznávání řeči jen přímo v telefonu. Stáhněte si tento jazyk, nebo text napište.</string>
     <string name="dictationCloudAccount">Platí jen pro zprávy ze schránky {email}.</string>
+    <string name="authImapEnableHintYandex">Zkontrolujte, zda jsou ve webovém Yandex Mailu povoleny poštovní aplikace. Zapněte: „All settings“ → „Email clients“ → „From the imap.yandex.com server via IMAP“ a „App passwords and OAuth tokens“.</string>
+    <string name="bgHintNever">Už nezobrazovat</string>
 </resources>

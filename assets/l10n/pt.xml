@@ -4689,4 +4689,6 @@
     <string name="dictationSaySubject">Diga o assunto</string>
     <string name="dictationDeviceOnly">Sua organização permite o reconhecimento de fala apenas no próprio telefone. Baixe este idioma ou digite o texto.</string>
     <string name="dictationCloudAccount">Vale apenas para e-mails enviados de {email}.</string>
+    <string name="authImapEnableHintYandex">Verifique se os apps de e-mail estão permitidos no Yandex Mail na web. Ative: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” e “App passwords and OAuth tokens”.</string>
+    <string name="bgHintNever">Não mostrar novamente</string>
 </resources>

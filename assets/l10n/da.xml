@@ -4689,4 +4689,6 @@
     <string name="dictationSaySubject">Sig emnet</string>
     <string name="dictationDeviceOnly">Din organisation tillader kun talegenkendelse på selve telefonen. Download dette sprog, eller skriv teksten.</string>
     <string name="dictationCloudAccount">Gælder kun for mails fra {email}.</string>
+    <string name="authImapEnableHintYandex">Kontroller, at mailapps er tilladt i Yandex Mail på nettet. Slå til: »All settings« → »Email clients« → »From the imap.yandex.com server via IMAP« og »App passwords and OAuth tokens«.</string>
+    <string name="bgHintNever">Vis ikke igen</string>
 </resources>

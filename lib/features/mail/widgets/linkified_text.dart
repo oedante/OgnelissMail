@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/date_links.dart';
+import '../../../core/utils/linkify.dart';
 import 'mail_find.dart';
 
 class LinkifiedText extends StatefulWidget {
@@ -26,8 +27,22 @@ class LinkifiedText extends StatefulWidget {
   /// Поиск в письме (2.2.0): совпадения — фоном, текущее — ярче.
   final MailFindController? find;
 
+  /// Что считать ссылкой; null — ссылки, адреса почты и [dates].
+  final List<LinkMatch> Function(String text)? links;
+
+  /// Текст выделяется. false — нажатие мимо ссылки достаётся строке, в
+  /// которой он стоит (место встречи → карты).
+  final bool selectable;
+
   const LinkifiedText(this.text,
-      {super.key, this.style, required this.onLink, this.textScaler, this.dates, this.find});
+      {super.key,
+      this.style,
+      required this.onLink,
+      this.textScaler,
+      this.dates,
+      this.find,
+      this.links,
+      this.selectable = true});
 
   @override
   State<LinkifiedText> createState() => _LinkifiedTextState();
@@ -83,7 +98,8 @@ class _LinkifiedTextState extends State<LinkifiedText> {
   /// Куски текста: обычный текст, ссылки и даты (с нажатием и видом).
   List<_Run> _build(String text, Color link) {
     _dropTaps();
-    final found = DateLinks.find(text, text.length <= _datesMaxChars ? widget.dates : null);
+    final found = widget.links?.call(text) ??
+        DateLinks.find(text, text.length <= _datesMaxChars ? widget.dates : null);
     if (found.isEmpty) return [(text: text, tap: null, style: null)];
     final out = <_Run>[];
     var at = 0;
@@ -154,8 +170,10 @@ class _LinkifiedTextState extends State<LinkifiedText> {
       _link = link;
       _datesFor = datesKey;
     }
-    return SelectableText.rich(TextSpan(style: widget.style, children: _spansWithFind(_spans!)),
-        key: _key, textScaler: widget.textScaler);
+    final span = TextSpan(style: widget.style, children: _spansWithFind(_spans!));
+    return widget.selectable
+        ? SelectableText.rich(span, key: _key, textScaler: widget.textScaler)
+        : Text.rich(span, key: _key, textScaler: widget.textScaler);
   }
 }
 

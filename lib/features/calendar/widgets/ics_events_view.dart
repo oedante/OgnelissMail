@@ -6,17 +6,22 @@
 // описание и «В календарь» (встреча откроется заполненной, сохраняет
 // пользователь). Тот же вид — у файла, присланного через «Поделиться».
 
+import 'dart:async' show unawaited;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/security/link_opener.dart' show LinkOpener;
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/dav/ical_parser.dart';
 import '../../mail/widgets/meeting_invite_banner.dart' show inviteRecurrenceText;
+import '../../mail/widgets/linkified_text.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../core/utils/linkify.dart';
 
 /// «четверг, 17 декабря 2026, 16:00–18:00»; событие на несколько дней —
 /// «17 дек., 16:00 – 18 дек., 08:30» (раньше конец показывался одним
@@ -107,14 +112,18 @@ class _EventCard extends StatelessWidget {
     final title = (e.summary ?? '').trim().isNotEmpty ? e.summary!.trim() : (fallbackTitle ?? '');
     final repeat = inviteRecurrenceText(e.rrule, l10n, loc);
     final description = (e.description ?? '').trim();
-    Widget line(IconData icon, String text, {bool selectable = false}) => Padding(
+    // [links] — место и описание: выделяются, ссылки в них нажимаются.
+    Widget line(IconData icon, String text, {List<LinkMatch> Function(String)? links}) => Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
             const SizedBox(width: Space.s),
             Expanded(
-              child: selectable
-                  ? SelectableText(text, style: theme.textTheme.bodyMedium)
+              child: links != null
+                  ? LinkifiedText(text,
+                      style: theme.textTheme.bodyMedium,
+                      links: links,
+                      onLink: (url, shown) => unawaited(LinkOpener.open(context, url, linkText: shown)))
                   : Text(text, style: theme.textTheme.bodyMedium),
             ),
           ]),
@@ -147,9 +156,9 @@ class _EventCard extends StatelessWidget {
           if (e.cancelled) line(AppIcons.event_busy, l10n.tr('meetingCanceled')),
           line(AppIcons.schedule, eventRangeText(e.start!, e.end, allDay: e.isAllDay, l10n: l10n, locale: loc)),
           if (repeat != null) line(AppIcons.repeat, repeat),
-          if ((e.location ?? '').trim().isNotEmpty) line(AppIcons.place, e.location!.trim(), selectable: true),
+          if ((e.location ?? '').trim().isNotEmpty) line(AppIcons.place, e.location!.trim(), links: Linkify.findWeb),
           if ((e.organizerEmail ?? '').isNotEmpty) line(AppIcons.person, e.organizerEmail!),
-          if (description.isNotEmpty) line(AppIcons.notes, description, selectable: true),
+          if (description.isNotEmpty) line(AppIcons.notes, description, links: Linkify.findWithPhones),
           if (!e.cancelled)
             Padding(
               padding: const EdgeInsets.only(top: Space.xs),

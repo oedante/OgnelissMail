@@ -1340,6 +1340,66 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  /// Заглавные буквы, которых нет среди [String.toUpperCase] их же строчной:
+  /// турецкая «İ» в Dart становится «i», а «i» — «I».
+  static const _oddCapitals = {
+    'i': 'İ', 'k': '\u212A', 'å': '\u212B', 'ω': '\u2126', 'θ': '\u03F4', 'ß': 'ẞ',
+    'ǆ': 'ǅ', 'ǉ': 'ǈ', 'ǌ': 'ǋ', 'ǳ': 'ǲ', //
+  };
+
+  /// Для такого слова регистра LIKE мало: он различает его у всего, кроме
+  /// латиницы.
+  static final _beyondLike = RegExp(r'[^\x00-\x7F]|[ik]', caseSensitive: false);
+
+  /// Столбец [c] содержит [word] без учёта регистра — всё, что примет
+  /// `contains` строчных строк в Dart ([MailSearchQuery.fromMatches]).
+  /// Служебные знаки образца в слове — обычные знаки («ivan_petrov»: раньше
+  /// «_» и «%» убирались, и адрес не находился). [json] — столбец со
+  /// списком получателей: кавычки и косая черта в нём экранированы.
+  static Expression<bool> _containsFold(Expression<String> c, String word, {bool json = false}) {
+    var w = word;
+    if (json) {
+      final quoted = jsonEncode(w);
+      w = quoted.substring(1, quoted.length - 1);
+    }
+    if (!_beyondLike.hasMatch(w)) {
+      final literal = w.replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}');
+      return c.like('%$literal%', escapeChar: r'\');
+    }
+    // GLOB различает регистр, зато в нём можно перечислить написания буквы:
+    // «Иван» → [иИ][вВ][аА][нН].
+    final glob = StringBuffer('*');
+    for (final rune in w.toLowerCase().runes) {
+      final ch = String.fromCharCode(rune);
+      final up = ch.toUpperCase();
+      final same = {ch, if (up.runes.length == 1) up, ?_oddCapitals[ch]};
+      glob.write(same.length > 1 || '*?['.contains(ch) ? '[${same.join()}]' : ch);
+    }
+    glob.write('*');
+    return FunctionCallExpression<bool>('glob', [Variable.withString(glob.toString()), c]);
+  }
+
+  /// Отбор в базе по отправителю и получателям; строки потом проверяются
+  /// точно (в JSON получателей слово может найтись не в адресе и не в имени).
+  static Expression<bool> _scopedWhere($EmailsTable e, MailSearchQuery query) {
+    Expression<bool> cond = const Constant(true);
+    for (final w in query.from) {
+      cond = cond & (_containsFold(e.fromEmail, w) | _containsFold(e.fromName, w));
+    }
+    for (final w in query.to) {
+      cond = cond & (_containsFold(e.toRecipients, w, json: true) | _containsFold(e.ccJson, w, json: true));
+    }
+    return cond;
+  }
+
+  /// Запасной поиск без индекса: запрос целиком — в теме, отправителе или
+  /// начале письма.
+  static Expression<bool> _textWhere($EmailsTable e, String text) =>
+      _containsFold(e.subject, text) |
+      _containsFold(e.fromName, text) |
+      _containsFold(e.fromEmail, text) |
+      _containsFold(e.bodyPreview, text);
+
   /// Полнотекстовый поиск через FTS5. При ошибке FTS откатывается на
   /// LIKE-поиск. [oldestFirst] null — по релевантности; иначе — по дате
   /// (14.11.2026, замечание владельца: результаты поиска шли вперемешку по
@@ -1442,20 +1502,8 @@ class AppDatabase extends _$AppDatabase {
               };
         raw = [for (final id in ids) ?byId[id]];
       } else {
-        final q = text;
-        final variants = <String>{
-          q,
-          q.toLowerCase(),
-          q.toUpperCase(),
-          q[0].toUpperCase() + q.substring(1).toLowerCase(),
-        }.map((v) => '%$v%').toList();
         raw = await emailsLight(
-          (e) {
-            Expression<bool> any(GeneratedColumn<String> c) =>
-                variants.map((p) => c.like(p)).reduce((a, b) => a | b);
-            return e.accountId.equals(accountId) &
-                (any(e.subject) | any(e.fromName) | any(e.fromEmail) | any(e.bodyPreview));
-          },
+          (e) => e.accountId.equals(accountId) & _textWhere(e, text),
           orderBy: (e) => [OrderingTerm(expression: e.receivedAt, mode: dir), OrderingTerm(expression: e.id, mode: dir)],
           limit: limit,
           offset: offset,
@@ -1463,23 +1511,8 @@ class AppDatabase extends _$AppDatabase {
         scanned = raw.length;
       }
     } else if (scoped != null && scoped.scoped) {
-      Expression<bool> any(GeneratedColumn<String> c, String w) => {
-            w,
-            w.toLowerCase(),
-            w.toUpperCase(),
-            w[0].toUpperCase() + w.substring(1).toLowerCase(),
-          }.map((v) => c.like('%${v.replaceAll('%', '').replaceAll('_', '')}%')).reduce((a, b) => a | b);
       raw = await emailsLight(
-        (e) {
-          Expression<bool> cond = e.accountId.equals(accountId);
-          for (final w in scoped.from) {
-            cond = cond & (any(e.fromEmail, w) | any(e.fromName, w));
-          }
-          for (final w in scoped.to) {
-            cond = cond & (any(e.toRecipients, w) | any(e.ccJson, w));
-          }
-          return cond;
-        },
+        (e) => e.accountId.equals(accountId) & _scopedWhere(e, scoped),
         orderBy: (e) => [OrderingTerm(expression: e.receivedAt, mode: dir), OrderingTerm(expression: e.id, mode: dir)],
         limit: limit,
         offset: offset,
@@ -3092,23 +3125,9 @@ class AppDatabase extends _$AppDatabase {
     int limit = 50,
     bool oldestFirst = false,
   }) async {
-    // SQLite LIKE и lower() не различают регистр только у латиницы:
-    // «отчёт» не находил «Отчёт». Ищем варианты написания запроса: как
-    // введён, строчными, с заглавной и прописными.
     final q = query.trim();
-    final variants = <String>{
-      q,
-      q.toLowerCase(),
-      q.toUpperCase(),
-      if (q.isNotEmpty) q[0].toUpperCase() + q.substring(1).toLowerCase(),
-    }.map((v) => '%$v%').toList();
     return (select(emails)
-          ..where((e) => e.accountId.equals(accountId))
-          ..where((e) {
-            Expression<bool> any(GeneratedColumn<String> c) =>
-                variants.map((p) => c.like(p)).reduce((a, b) => a | b);
-            return any(e.subject) | any(e.fromName) | any(e.fromEmail) | any(e.bodyPreview);
-          })
+          ..where((e) => e.accountId.equals(accountId) & _textWhere(e, q))
           ..orderBy([
             (e) => OrderingTerm(expression: e.receivedAt, mode: oldestFirst ? OrderingMode.asc : OrderingMode.desc),
           ])
@@ -3130,25 +3149,8 @@ class AppDatabase extends _$AppDatabase {
     if (query.text.isNotEmpty) {
       rows = await searchEmailsFts(accountId: accountId, query: query.text, limit: 400, oldestFirst: oldestFirst);
     } else {
-      // LIKE и lower() SQLite не различают регистр только у латиницы —
-      // варианты написания, как в [searchEmails]; точный отбор — ниже.
-      Expression<bool> any(GeneratedColumn<String> c, String w) => {
-            w,
-            w.toLowerCase(),
-            w.toUpperCase(),
-            w[0].toUpperCase() + w.substring(1).toLowerCase(),
-          }.map((v) => c.like('%${v.replaceAll('%', '').replaceAll('_', '')}%')).reduce((a, b) => a | b);
       rows = await emailsLight(
-        (e) {
-          Expression<bool> cond = e.accountId.equals(accountId);
-          for (final w in query.from) {
-            cond = cond & (any(e.fromEmail, w) | any(e.fromName, w));
-          }
-          for (final w in query.to) {
-            cond = cond & (any(e.toRecipients, w) | any(e.ccJson, w));
-          }
-          return cond;
-        },
+        (e) => e.accountId.equals(accountId) & _scopedWhere(e, query),
         orderBy: (e) => [OrderingTerm(expression: e.receivedAt, mode: oldestFirst ? OrderingMode.asc : OrderingMode.desc)],
         limit: 400,
       ).get();

@@ -142,7 +142,7 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
               padding: EdgeInsets.all(Space.l),
               child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))),
             )
-          else if (c == null)
+          else if (c == null) ...[
             SettingsItem(
               icon: AppIcons.workspace_premium,
               title: l10n.tr('smimeImport'),
@@ -151,8 +151,21 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                   : null,
               onTap: _busy ? null : _import,
-            )
-          else ...[
+            ),
+            // Подпись включена, а сертификата нет (перенос на другое
+            // устройство): письма ждут его — подпись можно выключить.
+            if (svc.signByDefault(widget.account.id))
+              SettingsSwitchItem(
+                icon: AppIcons.verified_user,
+                title: l10n.tr('smimeSignDefault'),
+                subtitle: l10n.tr('smimeNeedCert'),
+                value: true,
+                onChanged: (v) async {
+                  await svc.setSignByDefault(widget.account.id, v);
+                  if (mounted) setState(() {});
+                },
+              ),
+          ] else ...[
             SettingsItem(
               icon: AppIcons.workspace_premium,
               color: expired ? Theme.of(context).colorScheme.error : null,
@@ -179,7 +192,9 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
               title: l10n.tr('smimeSignDefault'),
               subtitle: l10n.tr('smimeSignDefaultHint'),
               value: svc.signByDefault(widget.account.id),
-              onChanged: expired
+              // Срок истёк — включить нельзя, но выключить можно: иначе
+              // письма ящика ждали бы нового сертификата.
+              onChanged: expired && !svc.signByDefault(widget.account.id)
                   ? null
                   : (v) async {
                       await svc.setSignByDefault(widget.account.id, v);
@@ -191,7 +206,7 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
               title: l10n.tr('smimeEncryptDefault'),
               subtitle: l10n.tr('smimeEncryptDefaultHint'),
               value: svc.encryptByDefault(widget.account.id),
-              onChanged: expired
+              onChanged: expired && !svc.encryptByDefault(widget.account.id)
                   ? null
                   : (v) async {
                       await svc.setEncryptByDefault(widget.account.id, v);

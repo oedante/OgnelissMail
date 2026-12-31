@@ -2863,6 +2863,8 @@ class MailEngineService {
           bodyPlain: (comment ?? '').trim().isNotEmpty ? comment!.trim() : (mailBody ?? ''),
           calendar: ics,
           calendarMethod: counter ? 'COUNTER' : 'REPLY',
+          // Подпись — как у остальных писем ящика (RFC 6047 её допускает).
+          mimeTransform: await _protection(account, [organizer]),
         ));
         AppLogger.info('Ответ на приглашение отправлен письмом (ActiveSync < 16)');
         return (ok: true, sent: true, proposed: counter);
@@ -2970,12 +2972,24 @@ class MailEngineService {
           subject: 'Прочитано: $subject',
           bodyPlain: 'Ваше сообщение «$subject» прочитано ${account.email} '
               '${DateTime.now().toLocal().toString().substring(0, 16)}.',
-          inReplyTo: originalMessageId);
+          inReplyTo: originalMessageId,
+          sensitivity: await _ref?.read(smimeServiceProvider).sensitivityFor(account.id, [toEmail]) ?? 'Normal');
       return;
     }
     if (!_isEws(account)) return;
     await _ews.sendReadReceipt(account,
-        originalMessageId: originalMessageId, toEmail: toEmail, subject: subject);
+        originalMessageId: originalMessageId,
+        toEmail: toEmail,
+        subject: subject,
+        mimeTransform: await _protection(account, [toEmail]));
+  }
+
+  /// Подпись и шифрование служебного письма (ответ организатору, отметка о
+  /// прочтении) по настройкам ящика; null — не заданы.
+  Future<Future<Uint8List> Function(Uint8List mime)?> _protection(AccountModel account, List<String> recipients) async {
+    final smime = _ref?.read(smimeServiceProvider);
+    if (smime == null) return null;
+    return smime.senderFor(account.id, await smime.sensitivityFor(account.id, recipients), recipients);
   }
 
   /// Создать событие календаря. Возвращает id для локальной базы — в том

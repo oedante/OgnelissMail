@@ -1239,6 +1239,7 @@ class EwsService {
     required String originalMessageId,
     required String toEmail,
     required String subject,
+    Future<Uint8List> Function(Uint8List mime)? mimeTransform,
   }) async {
     final receiptSubject = 'Прочитано: $subject';
     final receiptBody = '<p>Ваше сообщение было прочитано получателем '
@@ -1252,6 +1253,7 @@ class EwsService {
       isHtml: true,
       inReplyTo: originalMessageId,
       saveSentCopy: false,
+      mimeTransform: mimeTransform,
     );
   }
 

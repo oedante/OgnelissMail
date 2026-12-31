@@ -26,7 +26,7 @@ import 'cms/pkcs12.dart';
 import 'cms/x509.dart';
 import 'smime_mime.dart';
 
-export 'cms/cms.dart' show CmsSignature;
+export 'cms/cms.dart' show CmsException, CmsSignature;
 export 'cms/pkcs12.dart' show SmimeIdentity, Pkcs12Exception;
 export 'cms/x509.dart' show SmimeCert;
 export 'smime_mime.dart' show SmimeOpenResult;
@@ -92,6 +92,10 @@ class SmimeService {
     await _storage.delete(_pfxKey(accountId));
     await _storage.delete(_passKey(accountId));
     _identities.remove(accountId);
+    // Настройки уходят вместе с сертификатом: переключателей без него не
+    // видно, а требование подписи останавливало бы каждое письмо ящика.
+    await _prefs.remove('smime_sign_$accountId');
+    await _prefs.remove('smime_encrypt_$accountId');
   }
 
   // ─────────────────────────── настройки ящика ───────────────────────────
@@ -100,6 +104,36 @@ class SmimeService {
   bool encryptByDefault(String accountId) => _prefs.getBool('smime_encrypt_$accountId') ?? false;
   Future<void> setSignByDefault(String accountId, bool v) => _prefs.setBool('smime_sign_$accountId', v);
   Future<void> setEncryptByDefault(String accountId, bool v) => _prefs.setBool('smime_encrypt_$accountId', v);
+
+  /// Защита писем ящика по его настройкам — одна для редактора и всех
+  /// остальных отправок ([sensitivityFor]).
+  ///
+  /// [ready] — свой сертификат есть и действует. Подпись остаётся
+  /// требованием и без него: письмо тогда не уходит молча без подписи, а
+  /// останавливается с понятной причиной ([protect]). Шифрование — «если
+  /// возможно»: без действующего сертификата выключается.
+  Future<({bool ready, bool sign, bool encrypt})> defaults(String accountId) async {
+    final sign = signByDefault(accountId), encrypt = encryptByDefault(accountId);
+    bool ready;
+    try {
+      ready = (await certificate(accountId))?.isValidAt(DateTime.now()) ?? false;
+    } catch (e) {
+      // Хранилище сейчас не читается (экран заблокирован): защита не
+      // снимается, отправка попробует ещё раз из очереди.
+      AppLogger.warning('S/MIME: сертификат сейчас не прочитан — $e');
+      ready = true;
+    }
+    return (ready: ready, sign: sign, encrypt: encrypt && ready);
+  }
+
+  /// Метка письма («sensitivity») по настройкам ящика — для писем, у которых
+  /// нет выбора человека: быстрый ответ, автоответ, поручение, ответ на
+  /// приглашение. Шифруется, когда известны сертификаты всех получателей.
+  Future<String> sensitivityFor(String accountId, Iterable<String> recipients) async {
+    if (!signByDefault(accountId) && !encryptByDefault(accountId)) return const MailLabel().encode();
+    final d = await defaults(accountId);
+    return const MailLabel().withSmime(sign: d.sign, encrypt: d.encrypt && missingPeers(recipients).isEmpty).encode();
+  }
 
   // ─────────────────────────── сертификаты собеседников ───────────────────────────
 
@@ -140,6 +174,9 @@ class SmimeService {
   }) async {
     final id = await identity(accountId);
     if (id == null) throw const CmsException('needKey', 'no certificate for this mailbox');
+    if (!id.certificate.isValidAt(DateTime.now())) {
+      throw const CmsException('needKey', 'certificate for this mailbox has expired');
+    }
     final peers = <SmimeCert>[];
     if (encrypt) {
       final missing = <String>[];

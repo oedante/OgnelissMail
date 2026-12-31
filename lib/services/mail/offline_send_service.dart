@@ -17,6 +17,7 @@ import '../../core/errors/error_text.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/platform/finish_in_background.dart';
 import '../notifications/notification_service.dart';
+import '../security/smime_service.dart' show CmsException, smimeServiceProvider;
 import '../../core/network/connectivity_service.dart';
 import '../../data/database/app_database.dart';
 import '../../data/models/account_model.dart';
@@ -183,7 +184,9 @@ class OfflineSendService {
     String? inReplyTo,
     List<({String name, String? contentType, Uint8List bytes})> attachments = const [],
     String importance = 'Normal',
-    String sensitivity = 'Normal',
+    /// Метка письма с отметками S/MIME ([MailLabel]) — выбор человека в
+    /// редакторе; null — по настройкам ящика ([_labelFor]).
+    String? sensitivity,
     List<RemoteAttachment> remoteAttachments = const [],
     /// Адрес отправки «от имени» (1.6.27); null — адрес ящика.
     EmailAddress? from,
@@ -201,7 +204,7 @@ class OfflineSendService {
     /// текстом) — передаёт false.
     bool showInConversation = true,
   }) =>
-      FinishInBackground.guard(() => _sendOrQueue(
+      FinishInBackground.guard(() async => _sendOrQueue(
             accountId: accountId,
             to: to,
             cc: cc,
@@ -211,7 +214,7 @@ class OfflineSendService {
             inReplyTo: inReplyTo,
             attachments: attachments,
             importance: importance,
-            sensitivity: sensitivity,
+            sensitivity: sensitivity ?? await _labelFor(accountId, [...to, ...cc, ...bcc]),
             remoteAttachments: remoteAttachments,
             from: from,
             keepTooLarge: keepTooLarge,
@@ -219,6 +222,12 @@ class OfflineSendService {
             requestReadReceipt: requestReadReceipt,
             showInConversation: showInConversation,
           ));
+
+  /// Подпись и шифрование письма без выбора человека — по настройкам ящика,
+  /// тем же расчётом, что в редакторе. Решается до записи в очередь: письмо
+  /// уйдёт таким, каким его отправили, даже если настройки потом поменяли.
+  Future<String> _labelFor(String accountId, List<EmailAddress> recipients) =>
+      _ref.read(smimeServiceProvider).sensitivityFor(accountId, [for (final r in recipients) r.email]);
 
   Future<bool> _sendOrQueue({
     required String accountId,
@@ -379,7 +388,7 @@ class OfflineSendService {
     String? inReplyTo,
     List<({String name, String? contentType, Uint8List bytes})> attachments = const [],
     String importance = 'Normal',
-    String sensitivity = 'Normal',
+    String? sensitivity,
     required DateTime scheduledAt,
     List<RemoteAttachment> remoteAttachments = const [],
     EmailAddress? from,
@@ -388,6 +397,7 @@ class OfflineSendService {
     ({String accountId, String emailId})? quoteImages,
     ({String accountId, String id, String folderId})? dropDraft,
   }) async {
+    final label = sensitivity ?? await _labelFor(accountId, [...to, ...cc, ...bcc]);
     final db = _ref.read(databaseProvider);
     // Защита от разрастания БД при длительной работе без связи: вложения
     // лежат в очереди как base64. Без проверки несколько писем по 25 МБ
@@ -414,7 +424,7 @@ class OfflineSendService {
             'inReplyTo': inReplyTo,
             'attachments': [for (final a in attachments) {'name': a.name, 'contentType': a.contentType, 'base64': base64Encode(a.bytes)}],
             'importance': importance,
-            'sensitivity': sensitivity,
+            'sensitivity': label,
             if (from != null) 'from': {'email': from.email, 'displayName': from.displayName},
             if (remoteAttachments.isNotEmpty) 'remoteAttachments': _remoteToJson(remoteAttachments),
             // Картинки цитаты, которых не было на телефоне (25.11.2026):
@@ -602,7 +612,7 @@ class OfflineSendService {
     String? inReplyTo,
     List<({String name, String? contentType, Uint8List bytes})> attachments = const [],
     String importance = 'Normal',
-    String sensitivity = 'Normal',
+    String? sensitivity,
     required Duration window,
     List<RemoteAttachment> remoteAttachments = const [],
     EmailAddress? from,
@@ -612,6 +622,7 @@ class OfflineSendService {
     ({String accountId, String id, String folderId})? dropDraft,
     ServerSend? server,
   }) async {
+    final label = sensitivity ?? await _labelFor(accountId, [...to, ...cc, ...bcc]);
     final db = _ref.read(databaseProvider);
     final outboxId = 'undosend_${DateTime.now().millisecondsSinceEpoch}';
     final scheduledAt = DateTime.now().add(window);
@@ -655,7 +666,7 @@ class OfflineSendService {
             'inReplyTo': inReplyTo,
             'attachments': [for (final a in attachments) {'name': a.name, 'contentType': a.contentType, 'base64': base64Encode(a.bytes)}],
             'importance': importance,
-            'sensitivity': sensitivity,
+            'sensitivity': label,
             if (from != null) 'from': {'email': from.email, 'displayName': from.displayName},
             if (remoteAttachments.isNotEmpty) 'remoteAttachments': _remoteToJson(remoteAttachments),
             // Картинки цитаты, которых не было на телефоне (25.11.2026):
@@ -1297,7 +1308,12 @@ class OfflineSendService {
   /// что письмо уйдёт само.
   @visibleForTesting
   static String queueErrorText(Object e, AppLocalizations l10n, {required bool transient}) {
-    final reason = shortErrorText(e, l10n);
+    // Подпись или шифрование: что нужно сделать, а не «no certificate».
+    final reason = switch (e) {
+      CmsException(code: 'needKey') => l10n.tr('smimeNeedCert'),
+      CmsException(code: 'noPeer', :final message) => l10n.tr('smimeNoPeer').replaceAll('{list}', message),
+      _ => shortErrorText(e, l10n),
+    };
     if (!transient || reason.isEmpty) return reason;
     final cap = reason[0].toUpperCase() + reason.substring(1);
     return '$cap — ${l10n.tr('offlineWillRetry')}';

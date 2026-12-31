@@ -26,6 +26,7 @@ import '../mail/dav/ical_parser.dart';
 import '../mail/engine/mail_engine_service.dart';
 import '../mail/oauth/oauth_proxy_client.dart';
 import '../mail/transport/mail_transport.dart';
+import '../security/smime_service.dart' show smimeServiceProvider;
 
 final imipServiceProvider = Provider<ImipService>((ref) => ImipService(ref));
 
@@ -133,6 +134,8 @@ class ImipService {
       attachments: [
         (name: 'invite.ics', contentType: 'text/calendar; method=REPLY; charset=UTF-8', bytes: Uint8List.fromList(utf8.encode(reply))),
       ],
+      // Подпись — как у остальных писем ящика (RFC 6047 её допускает).
+      sensitivity: await _ref.read(smimeServiceProvider).sensitivityFor(account.id, [organizer]),
     );
     AppLogger.info('Приглашение: ответ ($partstat) отправлен организатору');
   }

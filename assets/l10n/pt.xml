@@ -4687,4 +4687,5 @@
     <string name="dictationText">Texto</string>
     <string name="dictationSayTo">Diga o nome do destinatário</string>
     <string name="dictationSaySubject">Diga o assunto</string>
+    <string name="authImapEnableHintYandex">Verifique se os apps de e-mail estão permitidos no Yandex Mail na web. Ative: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” e “App passwords and OAuth tokens”.</string>
 </resources>

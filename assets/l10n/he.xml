@@ -4712,4 +4712,5 @@
     <string name="dictationText">טקסט</string>
     <string name="dictationSayTo">אמרו את שם הנמען</string>
     <string name="dictationSaySubject">אמרו את נושא ההודעה</string>
+    <string name="authImapEnableHintYandex">ודא שאפליקציות דואר מורשות ב-Yandex Mail באינטרנט. הפעל: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” וגם “App passwords and OAuth tokens”.</string>
 </resources>

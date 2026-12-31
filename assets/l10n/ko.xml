@@ -4660,4 +4660,5 @@
     <string name="dictationText">본문</string>
     <string name="dictationSayTo">받는 사람 이름을 말씀하세요</string>
     <string name="dictationSaySubject">제목을 말씀하세요</string>
+    <string name="authImapEnableHintYandex">웹의 Yandex 메일에서 메일 앱이 허용되어 있는지 확인하세요. 다음을 켜세요: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP”, “App passwords and OAuth tokens”.</string>
 </resources>

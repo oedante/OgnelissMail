@@ -4714,4 +4714,5 @@
     <string name="dictationText">Text</string>
     <string name="dictationSayTo">Spuneți numele destinatarului</string>
     <string name="dictationSaySubject">Spuneți subiectul mesajului</string>
+    <string name="authImapEnableHintYandex">Asigură-te că aplicațiile de e-mail sunt permise în Yandex Mail pe web. Activează: „All settings” → „Email clients” → „From the imap.yandex.com server via IMAP” și „App passwords and OAuth tokens”.</string>
 </resources>

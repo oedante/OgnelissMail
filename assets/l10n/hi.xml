@@ -4686,4 +4686,5 @@
     <string name="dictationText">पाठ</string>
     <string name="dictationSayTo">प्राप्तकर्ता का नाम बोलें</string>
     <string name="dictationSaySubject">विषय बोलें</string>
+    <string name="authImapEnableHintYandex">जांच लें कि वेब पर Yandex Mail में मेल ऐप्स की अनुमति है। ये चालू करें: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” और “App passwords and OAuth tokens”।</string>
 </resources>

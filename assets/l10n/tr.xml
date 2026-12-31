@@ -4681,4 +4681,5 @@
     <string name="dictationText">Metin</string>
     <string name="dictationSayTo">Alıcının adını söyleyin</string>
     <string name="dictationSaySubject">Konuyu söyleyin</string>
+    <string name="authImapEnableHintYandex">Web üzerindeki Yandex Mail’de posta uygulamalarına izin verildiğinden emin olun. Şunları açın: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” ve “App passwords and OAuth tokens”.</string>
 </resources>

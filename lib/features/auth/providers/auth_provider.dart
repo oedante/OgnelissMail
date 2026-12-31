@@ -29,6 +29,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../data/database/app_database.dart';
 import '../../../data/providers/database_provider.dart';
 import '../../../services/mail/imap/imap_service.dart';
+import '../../../services/mail/server_filters.dart' show ServerFilters;
 import '../../../services/mail/server_probe.dart';
 import '../../../services/mail/oauth/oauth_service.dart';
 import '../../../services/mail/oauth/cross_platform_oauth.dart';
@@ -586,7 +587,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
             ? l10n.tr('authOAuthImapRejectedWhy').replaceAll('{why}', why)
             : l10n.tr('authOAuthImapRejected');
         final imapSwitch = type == AccountType.mailru || type == AccountType.yandex;
-        final hint = imapSwitch ? ' ${l10n.tr('authImapEnableHint')}' : '';
+        final hint = imapSwitch
+            ? ' ${l10n.tr(type == AccountType.yandex ? 'authImapEnableHintYandex' : 'authImapEnableHint')}'
+            : '';
         state = state.copyWith(
             status: AuthStatus.error,
             errorMessage: '$base$hint',
@@ -811,17 +814,22 @@ class AuthNotifier extends StateNotifier<AuthState> {
       if (!connected) {
         await secureStorage.deleteAccountPassword(accountId);
         final why = imap.lastConnectError ?? '';
-        state = state.copyWith(
-            status: AuthStatus.error,
-            errorMessage: serverWantsAppPassword(why)
-                ? _l10n().tr('authAppPasswordRequired')
-                // Ответ сервера («[AUTHENTICATIONFAILED] Invalid credentials»)
-                // — в журнале, человеку — обычными словами.
-                : authErrorKindOf(why) == AuthErrorKind.password
-                    ? _l10n().tr('authWrongPassword')
+        final text = serverWantsAppPassword(why)
+            ? _l10n().tr('authAppPasswordRequired')
+            // Ответ сервера («[AUTHENTICATIONFAILED] Invalid credentials»)
+            // — в журнале, человеку — обычными словами.
+            : authErrorKindOf(why) == AuthErrorKind.password
+                ? _l10n().tr('authWrongPassword')
                 : why.isNotEmpty
                     ? _l10n().tr('authImapFailedWhy').replaceAll('{why}', why)
-                    : _l10n().tr('authImapFailed'),
+                    : _l10n().tr('authImapFailed');
+        // Яндекс отвечает отказом входа и на верный пароль приложения, пока
+        // в веб-почте не разрешены почтовые программы, — где это включить.
+        final yandex = authErrorKindOf(why) == AuthErrorKind.password &&
+            ServerFilters.knownWebOnly(email, account.imapServer) == 'yandex';
+        state = state.copyWith(
+            status: AuthStatus.error,
+            errorMessage: yandex ? '$text\n\n${_l10n().tr('authImapEnableHintYandex')}' : text,
             errorKind: authErrorKindOf(why, appPassword: appPassword));
         return false;
       }

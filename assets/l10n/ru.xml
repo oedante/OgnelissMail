@@ -4741,4 +4741,5 @@
     <string name="dictationText">Текст</string>
     <string name="dictationSayTo">Назовите получателя: фамилию и имя</string>
     <string name="dictationSaySubject">Назовите тему письма</string>
+    <string name="authImapEnableHintYandex">Проверьте, что в веб-почте Яндекса разрешён доступ почтовым программам: «Все настройки» → «Почтовые программы» → включите «С сервера imap.yandex.ru по протоколу IMAP» и «Пароли приложений и OAuth-токены».</string>
 </resources>

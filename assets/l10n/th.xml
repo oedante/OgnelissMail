@@ -4660,4 +4660,5 @@
     <string name="dictationText">ข้อความ</string>
     <string name="dictationSayTo">พูดชื่อผู้รับ</string>
     <string name="dictationSaySubject">พูดหัวเรื่อง</string>
+    <string name="authImapEnableHintYandex">ตรวจสอบว่าอนุญาตแอปอีเมลใน Yandex Mail บนเว็บแล้ว เปิดใช้: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” และ “App passwords and OAuth tokens”</string>
 </resources>

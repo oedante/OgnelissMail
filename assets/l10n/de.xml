@@ -4687,4 +4687,5 @@
     <string name="dictationText">Text</string>
     <string name="dictationSayTo">Nennen Sie den Empfänger</string>
     <string name="dictationSaySubject">Nennen Sie den Betreff</string>
+    <string name="authImapEnableHintYandex">Prüfen Sie, ob in Yandex Mail im Browser E-Mail-Programme erlaubt sind. Aktivieren Sie: „All settings“ → „Email clients“ → „From the imap.yandex.com server via IMAP“ und „App passwords and OAuth tokens“.</string>
 </resources>

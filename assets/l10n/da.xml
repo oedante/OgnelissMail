@@ -4687,4 +4687,5 @@
     <string name="dictationText">Tekst</string>
     <string name="dictationSayTo">Sig modtagerens navn</string>
     <string name="dictationSaySubject">Sig emnet</string>
+    <string name="authImapEnableHintYandex">Kontroller, at mailapps er tilladt i Yandex Mail på nettet. Slå til: »All settings« → »Email clients« → »From the imap.yandex.com server via IMAP« og »App passwords and OAuth tokens«.</string>
 </resources>

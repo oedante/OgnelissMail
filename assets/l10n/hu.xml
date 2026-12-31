@@ -4681,4 +4681,5 @@
     <string name="dictationText">Szöveg</string>
     <string name="dictationSayTo">Mondja ki a címzett nevét</string>
     <string name="dictationSaySubject">Mondja ki a tárgyat</string>
+    <string name="authImapEnableHintYandex">Ellenőrizze, hogy a Yandex Mail webes felületén engedélyezve vannak-e a levelezőalkalmazások. Kapcsolja be: „All settings” → „Email clients” → „From the imap.yandex.com server via IMAP” és „App passwords and OAuth tokens”.</string>
 </resources>

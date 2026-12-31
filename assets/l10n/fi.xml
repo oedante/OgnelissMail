@@ -4687,4 +4687,5 @@
     <string name="dictationText">Teksti</string>
     <string name="dictationSayTo">Sano vastaanottajan nimi</string>
     <string name="dictationSaySubject">Sano viestin aihe</string>
+    <string name="authImapEnableHintYandex">Varmista, että sähköpostisovellukset on sallittu Yandex Mailin verkkoversiossa. Ota käyttöön: ”All settings” → ”Email clients” → ”From the imap.yandex.com server via IMAP” ja ”App passwords and OAuth tokens”.</string>
 </resources>

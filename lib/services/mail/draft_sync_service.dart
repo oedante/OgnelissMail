@@ -532,11 +532,11 @@ class DraftSyncService {
       final Uint8List bytes;
       if (f.isRemote) {
         final acc = _ref.read(accountsProvider).where((a) => a.id == f.remoteAccountId).firstOrNull;
-        if (acc == null) throw StateError('нет ящика вложения «${f.name}»');
+        if (acc == null) throw StateError('нет ящика вложения');
         bytes = await _ref
             .read(mailEngineServiceProvider)
             .getAttachmentBytes(acc, f.remoteId!, emailId: f.remoteEmailId);
-        if (bytes.isEmpty) throw StateError('сервер вернул пустое вложение «${f.name}»');
+        if (bytes.isEmpty) throw StateError('сервер вернул пустое вложение');
       } else if (f.path != null) {
         bytes = await File(f.path!).readAsBytes();
       } else if (f.bytes != null) {

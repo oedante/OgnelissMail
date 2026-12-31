@@ -48,7 +48,7 @@ class ChosenFile {
     if (pth != null) return File(pth).readAsBytes();
     final s = _source;
     if (s != null) return s.readAsBytes();
-    throw StateError('нет данных файла «$name»');
+    throw StateError('нет данных файла');
   }
 
   /// Для списка вложений: файл без пути — сразу в память (выбор системы

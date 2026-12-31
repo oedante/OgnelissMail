@@ -1431,7 +1431,7 @@ class EasEngine implements MailEngine {
         if (email.isNotEmpty) out.add((displayName: name, email: email));
       }
     }
-    log.info(_t, 'ResolveRecipients: "$query" → ${out.length}');
+    log.info(_t, 'ResolveRecipients: запрос ${query.length} зн. → ${out.length}');
     return out;
   }
 
@@ -1573,7 +1573,7 @@ class EasEngine implements MailEngine {
         picture: _galPicture(p.findChild('Picture')),
       ));
     }
-    log.info(_t, 'GAL: "$query" → ${out.length}');
+    log.info(_t, 'GAL: запрос ${query.length} зн. → ${out.length}');
     return out;
   }
 
@@ -1820,7 +1820,7 @@ class EasEngine implements MailEngine {
         ));
       }
     }
-    log.info(_t, 'Search: "$query" → ${out.length}');
+    log.info(_t, 'Search: запрос ${query.length} зн. → ${out.length}');
     return out;
   }
 

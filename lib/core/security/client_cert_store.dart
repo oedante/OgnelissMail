@@ -107,8 +107,9 @@ class ClientCertInfo {
         alias: j['alias'] as String?,
       );
 
+  /// Для журнала: без имени владельца — журнал уходит в поддержку.
   @override
-  String toString() => '$name (${domains.join(', ')})';
+  String toString() => '${id.length > 8 ? id.substring(0, 8) : id} (${domains.join(', ')})';
 }
 
 class _Entry {

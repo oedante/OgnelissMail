@@ -602,24 +602,26 @@ class NotificationService {
     );
   }
 
-  /// Быстрый ответ из шторки остановила «Защита данных» (26.12.2026): письмо
-  /// не ушло. Причина и набранный текст — здесь же, чтобы он не пропал;
+  /// Ответ из шторки не ушёл — «Защита данных» ([blocked]) или решать нужно
+  /// человеку. Набранное — в «Черновиках» ([saved]), а не здесь: уведомление
+  /// видно на заблокированном экране. Причину скажет редактор при отправке;
   /// нажатие открывает письмо.
-  Future<void> showReplyBlockedNotification({
+  Future<void> showReplyDraftNotification({
     required String accountId,
     required String emailId,
     required String folderId,
-    required String reason,
-    required String text,
+    required bool blocked,
+    required bool saved,
   }) async {
     if (_skipOnThisPlatform()) return;
     if (!_initialized) await initialize();
-    final title = _t('dlpSendBlocked');
+    final title = _t(blocked ? 'dlpSendBlocked' : 'offlineNotSentTitle');
+    final body = saved ? _t('queueToDraftsDone') : null;
     const darwin = DarwinNotificationDetails(presentAlert: true, presentSound: false);
     await _plugin.show(
       id: notificationIdForEmail(accountId, emailId),
       title: title,
-      body: '$reason\n$text',
+      body: body,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'email_default_${_soundOn ? 's' : 'n'}${_vibrationOn ? 'v' : 'n'}',
@@ -630,7 +632,7 @@ class NotificationService {
           groupKey: 'email_$accountId',
           playSound: false,
           enableVibration: false,
-          styleInformation: BigTextStyleInformation('$reason\n$text', contentTitle: title),
+          styleInformation: BigTextStyleInformation(body ?? '', contentTitle: title),
         ),
         iOS: darwin,
         macOS: darwin,

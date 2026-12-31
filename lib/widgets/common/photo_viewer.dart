@@ -112,7 +112,7 @@ class _PhotoViewState extends State<_PhotoView> {
         }
       case 'save':
         final r = await ImageActions.save(b, name: name);
-        if (r != null) showInlineNotice(l10n.tr('savedToDownloads').replaceAll('{name}', r.name));
+        if (r != null) showInlineNotice(l10n.tr('savedToDownloads').replaceAll('{name}', r.name), log: 'фото сохранено');
       case 'share':
         await ImageActions.share(b, name: name);
     }

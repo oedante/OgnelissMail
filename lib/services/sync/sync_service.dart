@@ -4650,7 +4650,7 @@ class SyncService {
           await cache.put(key, att.name, bytes);
           done++;
         } catch (e) {
-          AppLogger.debug('Предзагрузка ${att.name}: $e');
+          AppLogger.debug('Предзагрузка (${AppLogger.file(att.name)}): $e');
         }
       }
     }

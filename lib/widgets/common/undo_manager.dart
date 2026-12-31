@@ -63,9 +63,9 @@ class EmailUndoManager {
   static Future<void> _run(UndoableAction action) async {
     try {
       await action.execute();
-      AppLogger.info('Executed: ${action.description}');
+      AppLogger.info('Отложенное действие выполнено');
     } catch (e) {
-      AppLogger.error('Execute failed: ${action.description}', e);
+      AppLogger.error('Отложенное действие не выполнено', e);
     } finally {
       action.onSettled?.call();
     }
@@ -98,7 +98,7 @@ class EmailUndoManager {
     _clearPending(action);
     action.onUndo?.call();
     action.onSettled?.call();
-    AppLogger.info('Undo: ${action.description}');
+    AppLogger.info('Отложенное действие отменено');
     return true;
   }
 

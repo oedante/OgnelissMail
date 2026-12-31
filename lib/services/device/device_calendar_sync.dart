@@ -86,7 +86,7 @@ class DeviceCalendarSync {
         'reminderMinutes': reminderMinutes,
       });
 
-      AppLogger.info('DeviceCalendar: event exported: $title');
+      AppLogger.info('DeviceCalendar: event exported (${AppLogger.chars(title)})');
       return result ?? false;
     } on MissingPluginException {
       AppLogger.warning('DeviceCalendar: platform channel not available');

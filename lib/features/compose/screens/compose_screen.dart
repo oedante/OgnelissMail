@@ -774,8 +774,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// пользователям он мешал; пометка Outlook — обычная.
   String get _sensitivity => MailLabel(
         // S/MIME едет той же строкой, что раньше гриф.
-        smimeSign: _smimeAvailable && _smimeSign,
-        smimeEncrypt: _smimeAvailable && _smimeEncrypt,
+        smimeSign: _smimeSign,
+        smimeEncrypt: _smimeEncrypt,
       ).encode();
 
   /// S/MIME: у ящика «От» загружен сертификат — можно подписать и
@@ -786,7 +786,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// Отметки S/MIME выбраны в этом письме (черновик, переключатели) — при
   /// смене ящика не сбрасываются на значения по умолчанию.
   bool _smimeTouched = false;
-  bool get _smimeActive => _smimeAvailable && (_smimeSign || _smimeEncrypt);
+  bool get _smimeActive => _smimeSign || _smimeEncrypt;
 
   /// Есть ли сертификат у ящика «От»; значения по умолчанию — из настроек
   /// ящика.
@@ -794,13 +794,14 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final acc = _fromAccount;
     if (acc == null) return;
     final svc = ref.read(smimeServiceProvider);
-    final cert = await svc.certificate(acc.id);
+    // Тот же расчёт, что у писем без редактора (SmimeService.sensitivityFor).
+    final d = await svc.defaults(acc.id);
     if (!mounted || _fromAccount?.id != acc.id) return;
     setState(() {
-      _smimeAvailable = cert != null && cert.isValidAt(DateTime.now());
+      _smimeAvailable = d.ready;
       if (!_smimeTouched) {
-        _smimeSign = svc.signByDefault(acc.id);
-        _smimeEncrypt = svc.encryptByDefault(acc.id);
+        _smimeSign = d.sign;
+        _smimeEncrypt = d.encrypt;
       }
     });
   }
@@ -1628,7 +1629,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       }
       return true;
     } catch (e) {
-      AppLogger.warning('Пересылка: вложение «${p.name}» не скачано: $e');
+      AppLogger.warning('Пересылка: вложение (${AppLogger.file(p.name)}) не скачано: $e');
       if (mounted) {
         setState(() {
           p.loading = false;
@@ -2597,7 +2598,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
               // Перевод своего текста на устройстве (1.9.x).
               if (translationPlatformSupported) _menuItem('translate', AppIcons.translate, l10n.tr('translate')),
               // S/MIME — раньше в шторке грифа (гриф убран в 1.5.9).
-              if (_smimeAvailable) _menuItem('smime', AppIcons.verified_user, l10n.tr('smimeSection')),
+              if (_smimeAvailable || _smimeActive) _menuItem('smime', AppIcons.verified_user, l10n.tr('smimeSection')),
               if (!_showBcc && _bccRecipients.isEmpty)
                 _menuItem('bcc', AppIcons.visibility_off, l10n.tr('bcc')),
               if (ref.read(settingsProvider).mailControl)
@@ -3349,8 +3350,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         PreviewItem(filePath: path, fileName: f.name, sizeBytes: f.size, mimeType: _mimeForName(f.name)),
       );
     } catch (e) {
-      AppLogger.warning('Вложение «${f.name}» не открылось: $e');
-      showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name));
+      AppLogger.warning('Вложение (${AppLogger.file(f.name)}) не открылось: $e');
+      showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name), log: 'нет файла (${AppLogger.file(f.name)})');
     }
   }
 
@@ -3395,7 +3396,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     try {
       bytes = await f.readBytes();
     } catch (_) {
-      showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name));
+      showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name), log: 'нет файла (${AppLogger.file(f.name)})');
       return;
     }
     if (!mounted) return;
@@ -4246,7 +4247,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
 
   /// Подпись и шифрование S/MIME этого письма (у ящика есть сертификат).
   Future<void> _pickSmime(AppLocalizations l10n) async {
-    if (!_smimeAvailable) return;
+    if (!_smimeAvailable && !_smimeActive) return;
     await showAppSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(
@@ -4892,7 +4893,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       await ref2.read(distributionGroupsProvider.notifier).saveGroup(name, members);
       if (ctx.mounted) {
         Navigator.pop(ctx);
-        showInlineNotice(l10n.tr('groupSaved').replaceAll('{name}', name));
+        showInlineNotice(l10n.tr('groupSaved').replaceAll('{name}', name), log: 'группа сохранена');
       }
     }
   }
@@ -5478,6 +5479,17 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// группе рассылки, внешних получателях и забытом вложении и мимо «Защиты
   /// данных», даже когда она запрещает отправку. false — не отправлять.
   Future<bool> _checksBeforeSend(AppLocalizations l10n) async {
+    // Настройки подписи читаются в фоне: нажали «Отправить» раньше — письмо
+    // ушло бы без них.
+    await _loadSmime();
+    if (!mounted) return false;
+    // Подпись или шифрование нужны, а сертификата нет или его срок истёк:
+    // подсказка и переключатели, которыми их можно снять с этого письма.
+    if (_smimeActive && !_smimeAvailable) {
+      showInlineError(l10n.tr('smimeNeedCert'));
+      await _pickSmime(l10n);
+      return false;
+    }
     // «Защита данных» — политика организации, для рабочих ящиков. Запрещает
     // отправку — остальные вопросы не нужны.
     final dlp = checkDlp(
@@ -5724,7 +5736,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           data = await f.readBytes();
         } catch (_) {}
         if (data == null) {
-          showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name));
+          showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name), log: 'нет файла (${AppLogger.file(f.name)})');
           throw _MissingFile(f.name);
         }
         var name = f.name;
@@ -6481,7 +6493,7 @@ class _MissingFile implements Exception {
   const _MissingFile(this.name);
 
   @override
-  String toString() => 'нет файла «$name»';
+  String toString() => 'нет файла';
 }
 
 class _PendingFile {

@@ -55,7 +55,7 @@ class _Outbox extends OfflineSendService {
     String? inReplyTo,
     List<({String name, String? contentType, Uint8List bytes})> attachments = const [],
     String importance = 'Normal',
-    String sensitivity = 'Normal',
+    String? sensitivity,
     List<RemoteAttachment> remoteAttachments = const [],
     EmailAddress? from,
     bool keepTooLarge = false,

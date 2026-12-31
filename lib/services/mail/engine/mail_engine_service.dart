@@ -2431,7 +2431,7 @@ class MailEngineService {
                 (norm(c.office).startsWith(norm(wider)) || norm(c.department).startsWith(norm(wider))))
             .toList();
       } catch (e) {
-        AppLogger.warning('Моё подразделение: поиск «$wider» — $e');
+        AppLogger.warning('Моё подразделение: поиск шире (${AppLogger.chars(wider)}) — $e');
       }
     }
     final near = {for (final c in exact) c.email.toLowerCase()};
@@ -2446,8 +2446,8 @@ class MailEngineService {
         final o = norm(a.office).compareTo(norm(b.office));
         return o != 0 ? o : a.displayName.compareTo(b.displayName);
       });
-    AppLogger.info('Моё подразделение: «$unit» — ${exact.length}'
-        '${wider.isEmpty ? '' : ', «$wider» — ${broad.length}'}');
+    AppLogger.info('Моё подразделение: совпало ${exact.length}'
+        '${wider.isEmpty ? '' : ', шире — ${broad.length}'}');
     return (unit: unit, wider: wider, near: near, people: people);
   }
 
@@ -2871,6 +2871,8 @@ class MailEngineService {
           bodyPlain: (comment ?? '').trim().isNotEmpty ? comment!.trim() : (mailBody ?? ''),
           calendar: ics,
           calendarMethod: counter ? 'COUNTER' : 'REPLY',
+          // Подпись — как у остальных писем ящика (RFC 6047 её допускает).
+          mimeTransform: await _protection(account, [organizer]),
         ));
         AppLogger.info('Ответ на приглашение отправлен письмом (ActiveSync < 16)');
         return (ok: true, sent: true, proposed: counter);
@@ -2978,12 +2980,24 @@ class MailEngineService {
           subject: 'Прочитано: $subject',
           bodyPlain: 'Ваше сообщение «$subject» прочитано ${account.email} '
               '${DateTime.now().toLocal().toString().substring(0, 16)}.',
-          inReplyTo: originalMessageId);
+          inReplyTo: originalMessageId,
+          sensitivity: await _ref?.read(smimeServiceProvider).sensitivityFor(account.id, [toEmail]) ?? 'Normal');
       return;
     }
     if (!_isEws(account)) return;
     await _ews.sendReadReceipt(account,
-        originalMessageId: originalMessageId, toEmail: toEmail, subject: subject);
+        originalMessageId: originalMessageId,
+        toEmail: toEmail,
+        subject: subject,
+        mimeTransform: await _protection(account, [toEmail]));
+  }
+
+  /// Подпись и шифрование служебного письма (ответ организатору, отметка о
+  /// прочтении) по настройкам ящика; null — не заданы.
+  Future<Future<Uint8List> Function(Uint8List mime)?> _protection(AccountModel account, List<String> recipients) async {
+    final smime = _ref?.read(smimeServiceProvider);
+    if (smime == null) return null;
+    return smime.senderFor(account.id, await smime.sensitivityFor(account.id, recipients), recipients);
   }
 
   /// Создать событие календаря. Возвращает id для локальной базы — в том
@@ -3594,7 +3608,7 @@ class MailEngineService {
     final match = await _findSearchHit(account, eas, emailId,
         subject: subject, fromEmail: fromEmail, receivedAt: receivedAt);
     if (match == null) {
-      AppLogger.info('Поиск: письмо «$subject» не найдено командой Find — изменение только на телефоне');
+      AppLogger.info('Поиск: письмо не найдено командой Find — изменение только на телефоне');
       return false;
     }
     final hit = match;
@@ -3611,10 +3625,10 @@ class MailEngineService {
           flagged: flagged,
           strict: true,
         );
-        AppLogger.info('Поиск: изменение письма «$subject» отправлено на сервер');
+        AppLogger.info('Поиск: изменение письма отправлено на сервер');
         return true;
       } catch (e) {
-        AppLogger.warning('Поиск: сервер не принял изменение письма «$subject»: $e');
+        AppLogger.warning('Поиск: сервер не принял изменение письма: $e');
         return false;
       } finally {
         await _persistKey(account, eas, hit.collectionId);

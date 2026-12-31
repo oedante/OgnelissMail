@@ -107,6 +107,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
   /// Порты или шифрование IMAP/SMTP изменены вручную — их не подбираем.
   bool _portsEdited = false;
+
+  /// Вход с шифрованием не удался, и дело не в пароле ([_encryptionEntries]).
+  bool _encryptedFailed = false;
   EncryptionType _imapEncryption = EncryptionType.ssl;
   EncryptionType _smtpEncryption = EncryptionType.starttls;
 
@@ -123,6 +126,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     EncryptionType.starttls: 587,
     EncryptionType.none: 25,
   };
+
+  /// «Без шифрования» предлагается, только когда вход с шифрованием уже не
+  /// удался (старый сервер внутренней сети), и никогда — если его запретила
+  /// организация.
+  List<AppMenuEntry<EncryptionType>> _encryptionEntries(AppLocalizations l10n, EncryptionType current) => [
+        const AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
+        const AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
+        if (current == EncryptionType.none || (_encryptedFailed && !ManagedPolicy.current.requireTls))
+          AppMenuEntry(value: EncryptionType.none, label: l10n.tr('encryptionNone')),
+      ];
+
+  void _noteEncryptedFailed(AuthErrorKind? kind) {
+    if (_encryptedFailed || kind == AuthErrorKind.password || kind == AuthErrorKind.appPassword) return;
+    if (mounted) setState(() => _encryptedFailed = true);
+  }
 
   /// Подключение без шифрования: пароль и письма — открытым текстом.
   Future<bool> _confirmPlaintext() {
@@ -739,6 +757,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           }
         });
       }
+      if (next.status == AuthStatus.error) _noteEncryptedFailed(next.errorKind);
       if (next.status == AuthStatus.success && !_successHandled) {
         _successHandled = true;
         HapticFeedback.mediumImpact();
@@ -1558,11 +1577,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             Expanded(flex: 3, child: AppSelectField<EncryptionType>(
               value: _imapEncryption,
               decoration: InputDecoration(labelText: l10n.tr('encryption')),
-              entries: [
-                const AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
-                const AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
-                AppMenuEntry(value: EncryptionType.none, label: l10n.tr('encryptionNone')),
-              ],
+              entries: _encryptionEntries(l10n, _imapEncryption),
               onChanged: (v) async {
                 // Без шифрования пароль уходит открытым текстом (08.11.2026,
                 // аудит безопасности) — только после явного согласия.
@@ -1587,11 +1602,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             Expanded(flex: 3, child: AppSelectField<EncryptionType>(
               value: _smtpEncryption,
               decoration: InputDecoration(labelText: l10n.tr('encryption')),
-              entries: [
-                const AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
-                const AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
-                AppMenuEntry(value: EncryptionType.none, label: l10n.tr('encryptionNone')),
-              ],
+              entries: _encryptionEntries(l10n, _smtpEncryption),
               onChanged: (v) async {
                 // Без шифрования пароль уходит открытым текстом (08.11.2026,
                 // аудит безопасности) — только после явного согласия.
@@ -1907,6 +1918,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             ? AuthErrorKind.password
             : authErrorKindOf(err, appPassword: MailProviderDetect.byDomain(a.email)?.appPassword ?? false);
       });
+      _noteEncryptedFailed(_reauthErrorKind);
       return;
     }
     unawaited(HapticFeedback.mediumImpact());

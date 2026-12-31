@@ -50,6 +50,17 @@ void main() {
     });
   });
 
+  test('файл настроек домена не отключает шифрование: «plain» и порт 25 — STARTTLS', () {
+    final p = MailProviderDetect.parseAutoconfig('''
+<clientConfig><emailProvider id="corp.example">
+<incomingServer type="imap"><hostname>mx.corp.example</hostname><port>143</port><socketType>plain</socketType></incomingServer>
+<outgoingServer type="smtp"><hostname>mx.corp.example</hostname><port>25</port><socketType>plain</socketType></outgoingServer>
+</emailProvider></clientConfig>''', 'corp.example')!;
+    expect(p.imapEncryption, EncryptionType.starttls);
+    expect(p.smtpEncryption, EncryptionType.starttls);
+    expect(ImapPreset.smtpEncryptionFor(25), EncryptionType.starttls);
+  });
+
   group('decide — по результатам проверки', () {
     test('Microsoft 365 важнее всего', () {
       final g = MailProviderDetect.decide(domain: 'corp.example', microsoft365: true, autodiscover: true);

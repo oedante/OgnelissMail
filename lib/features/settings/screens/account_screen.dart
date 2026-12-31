@@ -824,11 +824,17 @@ class AccountScreen extends ConsumerWidget {
       final n = int.tryParse(c.text.trim());
       return n != null && n > 0 && n < 65536;
     }
-    final encEntries = [
-      const AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
-      const AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
-      AppMenuEntry(value: EncryptionType.none, label: l10n.tr('encryptionNone')),
+    const encEntries = [
+      AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
+      AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
     ];
+    // Организация запретила — не предлагаем; уже выбранное видно, чтобы его
+    // можно было поменять.
+    List<AppMenuEntry<EncryptionType>> entriesFor(EncryptionType current) => [
+          ...encEntries,
+          if (current == EncryptionType.none || !ManagedPolicy.current.requireTls)
+            AppMenuEntry(value: EncryptionType.none, label: l10n.tr('encryptionNone')),
+        ];
     Future<bool> plaintextOk(BuildContext ctx) => confirmDestructive(ctx,
         title: l10n.tr('plaintextTitle'), message: l10n.tr('plaintextBody'), action: l10n.tr('plaintextAction'));
     final ok = await showDialog<bool>(
@@ -857,7 +863,7 @@ class AccountScreen extends ConsumerWidget {
                   child: AppSelectField<EncryptionType>(
                     value: enc,
                     decoration: InputDecoration(labelText: l10n.tr('encryption')),
-                    entries: encEntries,
+                    entries: entriesFor(enc),
                     onChanged: (v) async {
                       // Без шифрования пароль уходит открытым текстом — только
                       // после явного согласия (как на экране входа).

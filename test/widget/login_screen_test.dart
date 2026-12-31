@@ -15,6 +15,7 @@ import 'package:ogneliss/core/theme/app_theme.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
+import 'package:ogneliss/features/auth/providers/auth_provider.dart';
 import 'package:ogneliss/features/auth/screens/login_screen.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart' show accountsProvider;
 import 'package:ogneliss/l10n/app_localizations.dart';
@@ -22,6 +23,7 @@ import 'package:ogneliss/services/mail/mail_provider_detect.dart' show MailKind;
 import 'package:ogneliss/services/mail/oauth/cross_platform_oauth.dart';
 import 'package:ogneliss/services/mail/oauth/oauth_service.dart';
 import 'package:ogneliss/services/mail/oauth/proxy_pkce.dart';
+import 'package:ogneliss/services/security/managed_config.dart' show ManagedPolicy;
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _settle(WidgetTester tester) async {
@@ -384,6 +386,35 @@ void main() {
     expect(find.text('IMAP организации'), findsWidgets);
     expect(find.textContaining('спросите у администратора'), findsOneWidget);
     expect(find.byKey(const ValueKey('imap_login')), findsOneWidget);
+
+    // «Без шифрования» — только когда вход с шифрованием не удался и не
+    // запрещён организацией.
+    Future<bool> plainOffered() async {
+      await tester.ensureVisible(find.text('SSL/TLS').first);
+      await tester.tap(find.text('SSL/TLS').first);
+      await _settle(tester);
+      expect(find.text('STARTTLS'), findsWidgets);
+      final shown = find.text('Без шифрования').evaluate().isNotEmpty;
+      await tester.tapAt(const Offset(5, 5));
+      await _settle(tester);
+      return shown;
+    }
+
+    expect(await plainOffered(), isFalse);
+    final auth = ProviderScope.containerOf(tester.element(find.byType(LoginScreen))).read(authProvider.notifier);
+    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+    void failed(AuthErrorKind kind) => auth.state = AuthState(status: AuthStatus.error, errorMessage: 'x', errorKind: kind);
+    failed(AuthErrorKind.password);
+    await _settle(tester);
+    expect(await plainOffered(), isFalse);
+    failed(AuthErrorKind.network);
+    await _settle(tester);
+    expect(await plainOffered(), isTrue);
+    ManagedPolicy.current = ManagedPolicy.fromMap(const {'require_tls': true});
+    addTearDown(() => ManagedPolicy.current = ManagedPolicy.none);
+    failed(AuthErrorKind.generic);
+    await _settle(tester);
+    expect(await plainOffered(), isFalse);
   });
 
   testWidgets('«Войти снова»: сохранённый пароль в поле, показать его нельзя, новый — можно (18.11.2026)', (tester) async {

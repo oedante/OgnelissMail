@@ -72,11 +72,12 @@ class ImapPreset {
     required this.smtpEncryption,
   });
 
-  /// Шифрование по стандартному порту.
+  /// Шифрование по стандартному порту. Без шифрования не бывает никогда: так
+  /// подключаться решает только человек и только вручную.
   static EncryptionType imapEncryptionFor(int port) =>
       port == 143 ? EncryptionType.starttls : EncryptionType.ssl;
   static EncryptionType smtpEncryptionFor(int port) =>
-      port == 465 ? EncryptionType.ssl : (port == 25 ? EncryptionType.none : EncryptionType.starttls);
+      port == 465 ? EncryptionType.ssl : EncryptionType.starttls;
 
   /// Из таблицы известных служб ([AppConstants.imapServers]).
   static ImapPreset? fromTable(Map<String, dynamic>? cfg) {
@@ -478,7 +479,9 @@ class MailProviderDetect {
     EncryptionType enc(String? socket, EncryptionType fallback) => switch ((socket ?? '').toUpperCase()) {
           'SSL' => EncryptionType.ssl,
           'STARTTLS' => EncryptionType.starttls,
-          'PLAIN' => EncryptionType.none,
+          // «PLAIN» из файла настроек домена — не повод отправить пароль
+          // открытым текстом: пробуем STARTTLS.
+          'PLAIN' => EncryptionType.starttls,
           _ => fallback,
         };
 

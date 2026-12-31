@@ -74,6 +74,31 @@ class Linkify {
     return out;
   }
 
+  /// Только ссылки на сайты (http, https, www.) — без адресов почты.
+  static List<LinkMatch> findWeb(String text) =>
+      [for (final m in find(text)) if (!m.href.startsWith('mailto:')) m];
+
+  /// Текст без ссылок на сайты и скобок вокруг них — адрес места встречи для
+  /// карт; null — кроме ссылок ничего нет.
+  static String? withoutWeb(String text) {
+    final links = findWeb(text);
+    if (links.isEmpty) return text.trim().isEmpty ? null : text;
+    final b = StringBuffer();
+    var at = 0;
+    for (final m in links) {
+      b.write('${text.substring(at, m.start)} ');
+      at = m.end;
+    }
+    b.write(text.substring(at));
+    final rest = b
+        .toString()
+        .replaceAll(RegExp(r'\(\s*\)|<\s*>|\[\s*\]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceAll(' ,', ',')
+        .replaceAll(RegExp(r'^[\s.,;:|/–—-]+|[\s.,;:|/–—-]+$'), '');
+    return rest.isEmpty ? null : rest;
+  }
+
   static String _trimTail(String url) {
     var s = url;
     while (s.isNotEmpty) {

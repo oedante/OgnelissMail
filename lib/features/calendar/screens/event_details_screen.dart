@@ -7,6 +7,9 @@
 import '../../contacts/person_names.dart' show personNamesProvider, fullPersonNameProvider, bestPersonName;
 import '../../../widgets/ui/settings_group.dart';
 import '../../../core/utils/text_safe.dart';
+import '../../../core/utils/linkify.dart';
+import '../../../core/security/link_opener.dart' show LinkOpener;
+import '../../mail/widgets/linkified_text.dart';
 import 'dart:convert';
 import '../../../core/theme/app_icons.dart';
 
@@ -302,12 +305,7 @@ class _EventDetails extends ConsumerWidget {
               ),
             // Где
             if ((e.location ?? '').isNotEmpty)
-              _Row(
-                icon: AppIcons.place,
-                title: e.location!,
-                onTap: () => _openMap(e.location!),
-                onLongPress: () => _copy(context, l10n, e.location!),
-              ),
+              _placeRow(context, l10n, e.location!, account),
             // Напоминание
             _ReminderRow(event: e),
           ]),
@@ -541,6 +539,32 @@ class _EventDetails extends ConsumerWidget {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
+  /// Место: ссылка открывается ссылкой — тем же окном, что у ссылок писем;
+  /// адрес — в картах (отзыв на форуме: раньше в карты уходила и ссылка).
+  static Widget _placeRow(BuildContext context, AppLocalizations l10n, String place, AccountModel? account) {
+    final links = Linkify.findWeb(place);
+    final query = Linkify.withoutWeb(place);
+    void open(String url, String text) =>
+        unawaited(LinkOpener.open(context, url, linkText: text, accountId: account?.id));
+    return _Row(
+      icon: AppIcons.place,
+      title: place,
+      titleWidget: links.isEmpty
+          ? null
+          : LinkifiedText(place,
+              style: Theme.of(context).textTheme.bodyLarge,
+              links: Linkify.findWeb,
+              selectable: false,
+              onLink: open),
+      onTap: query != null
+          ? () => _openMap(query)
+          : links.isEmpty
+              ? null
+              : () => open(links.first.href, place.substring(links.first.start, links.first.end)),
+      onLongPress: () => _copy(context, l10n, place),
+    );
+  }
+
   static Future<void> _openMap(String place) async {
     // geo: открывает любое приложение карт; нет такого — Яндекс Карты в браузере.
     final geo = Uri.parse('geo:0,0?q=${Uri.encodeComponent(place)}');
@@ -732,6 +756,9 @@ class _PrepSection extends ConsumerWidget {
 class _Row extends StatelessWidget {
   final IconData icon;
   final String title;
+
+  /// Вместо [title] — свой текст (место со ссылкой).
+  final Widget? titleWidget;
   final String? subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -740,6 +767,7 @@ class _Row extends StatelessWidget {
   const _Row({
     required this.icon,
     required this.title,
+    this.titleWidget,
     this.subtitle,
     this.trailing,
     this.onTap,
@@ -769,7 +797,7 @@ class _Row extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: theme.textTheme.bodyLarge),
+                  titleWidget ?? Text(title, style: theme.textTheme.bodyLarge),
                   if (subtitle != null && subtitle!.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),

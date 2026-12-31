@@ -43,7 +43,7 @@ import '../../../data/models/account_model.dart';
 import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/image_shrink.dart';
-import '../../../services/mail/own_addresses.dart';
+import '../../../services/mail/reply_builder.dart';
 import '../../../services/mail/quick_reply_service.dart';
 import '../../../services/mail/template_text.dart';
 import '../../../widgets/common/dlp_warning_dialog.dart';
@@ -175,17 +175,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   ({List<EmailAddress> to, List<EmailAddress> cc}) _recipients(bool all) {
     final e = widget.email;
     final account = ref.read(accountsProvider).where((a) => a.id == e.accountId).firstOrNull;
-    bool mine(String email) => account != null && OwnAddresses.isMine(account, email);
-    final fromMine = mine(e.from.email);
-    final base = fromMine ? e.to : (e.replyTo.isNotEmpty ? e.replyTo : [e.from]);
-    if (!all) return (to: base, cc: const <EmailAddress>[]);
-    final seen = <String>{};
-    List<EmailAddress> uniq(Iterable<EmailAddress> list) => [
-          for (final a in list)
-            if (a.email.trim().isNotEmpty && !mine(a.email) && seen.add(a.email.trim().toLowerCase())) a,
-        ];
-    final to = uniq([...base, ...e.to]);
-    return (to: to, cc: uniq(e.cc));
+    return ReplyBuilder.forEmail(e, account, all: all);
   }
 
   /// Ящик письма, если он Exchange (подсказки MailTips); иначе null.

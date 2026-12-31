@@ -2242,6 +2242,9 @@ EmailModel emailModelFromRow(Email row) {
     to: parseAddresses(row.toRecipients),
     cc: parseAddresses(row.ccJson),
     bcc: parseAddresses(row.bccJson),
+    // «Ответить на»: без него ответ на письмо из базы уходил отправителю, а
+    // предупреждение о чужом адресе ответа не появлялось.
+    replyTo: parseAddresses(row.replyToEmail),
     // Половинки эмодзи без пары (обрезанные сервером или старой версией)
     // роняли отрисовку строки — заменяются на «�».
     subject: fixUtf16(row.subject),

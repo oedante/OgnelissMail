@@ -8,6 +8,8 @@
 // - Обработка очереди офлайн-операций
 // - fetchMode support
 
+import '../security/remote_wipe_service.dart' show remoteWipeProvider;
+import '../security/remote_wipe_tasks.dart';
 import '../calendar/event_reminders.dart';
 import '../accounts/account_labels.dart';
 import '../../features/settings/providers/quiet_hours_provider.dart' show QuietHours;
@@ -249,6 +251,8 @@ class SyncService {
     }
 
     try {
+      // Незавершённое удалённое стирание — раньше почты; сеть не нужна.
+      if (RemoteWipeTasks.hasPending) await _ref.read(remoteWipeProvider).resume();
       final connectivity = _ref.read(connectivityServiceProvider);
       if (!connectivity.isConnected) {
         _ref.read(syncStatusProvider.notifier).state = SyncStatus.idle;

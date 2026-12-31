@@ -35,6 +35,11 @@ class Capabilities {
 /// [account] — только данные этого ящика (AccountOnlyRemoteWipe, EAS 16.1).
 enum RemoteWipeKind { device, account }
 
+/// Команда удалённого стирания: что стирать, адрес подключения и ключ ящика
+/// у приложения ([AccountConfig.accountKey]; адрес не однозначен — тот же
+/// адрес может быть у ящика IMAP).
+typedef RemoteWipeCommand = ({RemoteWipeKind kind, String email, String? accountKey});
+
 /// Нормализованная политика безопасности (из EAS Provision; иначе null).
 class SecurityPolicy {
   final bool devicePasswordEnabled;
@@ -84,6 +89,9 @@ class SecurityPolicy {
 /// Конфигурация аккаунта на входе в движок.
 class AccountConfig {
   final String email;
+
+  /// Ключ ящика у приложения (id): возвращается в [RemoteWipeCommand].
+  final String? accountKey;
   final String? password; // для basic/appPassword
   final String? oauthAccessToken; // для oauth2
   final String? oauthRefreshToken;
@@ -122,6 +130,7 @@ class AccountConfig {
 
   const AccountConfig({
     required this.email,
+    this.accountKey,
     this.password,
     this.oauthAccessToken,
     this.oauthRefreshToken,
@@ -223,7 +232,7 @@ extension AccountConfigCopy on AccountConfig {
   }
 
   AccountConfig withUserAgent(String ua) => AccountConfig(
-        email: email, password: password, oauthAccessToken: oauthAccessToken,
+        email: email, accountKey: accountKey, password: password, oauthAccessToken: oauthAccessToken,
         oauthRefreshToken: oauthRefreshToken, oauthTokenSource: oauthTokenSource,
         authKind: authKind, domain: domain, username: username,
         exchangeServer: exchangeServer, imapHost: imapHost, imapPort: imapPort,

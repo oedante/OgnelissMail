@@ -213,6 +213,12 @@ class FocusDigest {
     await p.setStringList(_kLines, [...lines.reversed, ...cur].take(6).toList());
   }
 
+  /// Выбросить накопленное: строки не помнят ящика, а данные стираются.
+  static Future<void> drop(SharedPreferences p) async {
+    await p.remove(_kCount);
+    await p.remove(_kLines);
+  }
+
   /// Забрать накопленное (и очистить). null — нечего показывать.
   static Future<({int count, List<String> lines})?> take(SharedPreferences p) async {
     final n = p.getInt(_kCount) ?? 0;

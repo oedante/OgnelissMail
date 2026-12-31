@@ -953,6 +953,21 @@ class AppDatabase extends _$AppDatabase {
       'UPDATE sync_lease SET stage = ?, stage_at = ? WHERE account_id = ? AND owner = ?',
       [stage, DateTime.now().millisecondsSinceEpoch, accountId, owner]);
 
+  /// Остались ли в базе данные ящика — во всех таблицах со столбцом
+  /// account_id, строке ящика и поисковом индексе. Удалённое стирание
+  /// считается выполненным только при false: идущая синхронизация могла
+  /// записать контакты или заметки уже после удаления.
+  Future<bool> hasAccountData(String accountId) async {
+    Future<bool> any(String sql) async =>
+        (await customSelect('$sql LIMIT 1', variables: [Variable.withString(accountId)]).get()).isNotEmpty;
+    if (await any('SELECT 1 FROM accounts WHERE id = ?')) return true;
+    for (final t in allTables) {
+      if (!t.columnsByName.containsKey('account_id')) continue;
+      if (await any('SELECT 1 FROM "${t.actualTableName}" WHERE account_id = ?')) return true;
+    }
+    return any('SELECT 1 FROM emails_fts WHERE account_id = ?');
+  }
+
   /// Кто держит аренду ящика и на каком этапе (для журнала при пропуске).
   Future<({String owner, String? stage, DateTime? stageAt, DateTime expiresAt})?> syncLeaseInfo(
       String accountId) async {

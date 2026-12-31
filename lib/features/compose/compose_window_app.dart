@@ -109,6 +109,8 @@ abstract final class ComposeWindowFrame {
       final me = await WindowController.fromCurrentEngine();
       await me.setWindowMethodHandler((call) async {
         if (call.method == ComposeWindow.focusMethod) await focus();
+        // Ответить раньше, чем окно закроется.
+        if (call.method == ComposeWindow.closeMethod) unawaited(Future<void>.delayed(Duration.zero, close));
         return null;
       });
     } catch (e) {

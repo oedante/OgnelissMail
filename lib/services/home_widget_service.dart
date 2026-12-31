@@ -98,6 +98,22 @@ class HomeWidgetService {
     }
   }
 
+  /// Ящик удалён: виджеты — без него сейчас, а не после следующей
+  /// синхронизации, и его собственный вариант «Почты» — пустой.
+  static Future<void> forgetAccount(Ref ref, String accountId) async {
+    if (!_supported) return;
+    final key = mailKeyFor('acc:$accountId');
+    try {
+      await (await SharedPreferences.getInstance()).remove(key);
+      if (_ios) await _channel.invokeMethod<void>('save', {'key': key, 'json': ''});
+      await _updateFromState(ref.read(settingsProvider), ref.read(databaseProvider), ref.read(accountsProvider),
+          hideTitles(pinSet: ref.read(pinLockProvider).isPinSet, showWithPin: ref.read(widgetTitlesWithPinProvider)),
+          true);
+    } catch (e) {
+      AppLogger.debug('Виджет: $e');
+    }
+  }
+
   static Future<void>? _weatherRun;
 
   /// Прогноз для виджетов старше часа — обновить перед сборкой (не дольше

@@ -55,6 +55,7 @@ import '../../calendar/itip_reply.dart';
 import '../attachment_cache_service.dart' show attachmentCacheProvider;
 import '../../../data/providers/database_provider.dart';
 import '../../security/remote_wipe_service.dart';
+import '../../security/remote_wipe_tasks.dart';
 import '../../security/eas_policy_store.dart';
 import '../../security/mail_classification.dart' show MailLabel;
 import '../../../features/settings/providers/settings_provider.dart' show settingsProvider, EmailFetchMode;
@@ -214,6 +215,12 @@ class MailEngineService {
   final Map<String, Future<me.MailEngine?>> _connecting = {};
 
   Future<me.MailEngine?> _engineFor(AccountModel account) {
+    // Сервер велел стереть ящик — к нему больше не подключаемся, даже если
+    // очистка ещё не закончена.
+    if (RemoteWipeTasks.blocks(account.id, parentId: account.parentAccountId)) {
+      _lastConnectError[account.id] = me.EasEngine.wipeRequestedError;
+      return Future.value();
+    }
     final existing = _engines[account.id];
     if (existing != null) return Future.value(existing);
     final pending = _connecting[account.id];
@@ -476,6 +483,7 @@ class MailEngineService {
 
     return me.AccountConfig(
       email: account.email,
+      accountKey: account.id,
       password: password,
       oauthAccessToken: accessToken,
       oauthTokenSource: account.isExchangeOnlineOAuth ? tokenSource : null,
@@ -4935,10 +4943,10 @@ final mailEngineServiceProvider = Provider<MailEngineService>((ref) {
   DeviceTimeZone.restore(prefs);
   CategoryColors.load(prefs);
   ref.onDispose(service.disconnectAll);
-  // Команда удалённого стирания от Exchange (движок уже подтвердил её серверу).
-  me.EasEngine.remoteWipeHandler = (email, kind) {
-    unawaited(ref.read(remoteWipeProvider).handleRemoteWipe(email: email, kind: kind));
-  };
+  // Команда удалённого стирания от Exchange: сначала задание на диск, потом
+  // движок подтверждает её серверу и зовёт выполнить.
+  me.EasEngine.acceptRemoteWipe = (command) => ref.read(remoteWipeProvider).accept(command);
+  me.EasEngine.remoteWipeHandler = (_) => unawaited(ref.read(remoteWipeProvider).execute());
   // Сеанс ActiveSync между запусками: фоновая проверка не повторяет OPTIONS и
   // Provision каждые 15 минут (экономия батареи и трафика, 10.10.2026).
   // Выключатель — «Настройки → Почта → Открытие писем → Быстрое подключение Exchange».

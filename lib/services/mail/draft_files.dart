@@ -238,33 +238,39 @@ class DraftFiles {
   }
 
   /// Удалить файлы черновика (отправлен, удалён, выгружен на сервер).
-  static Future<void> remove(String draftId) async {
+  /// false — удалить не удалось.
+  static Future<bool> remove(String draftId) async {
     _copied.remove(draftId);
     try {
       final dir = Directory('${(await _rootDir()).path}/${_dirName(draftId)}');
       if (await dir.exists()) await dir.delete(recursive: true);
+      return true;
     } catch (e) {
       AppLogger.debug('Черновик: файлы не удалены — $e');
+      return false;
     }
   }
 
   /// Убрать папки черновиков, которых больше нет (удалён ящик, сбой при
   /// удалении), — старше суток: свежая папка может принадлежать письму,
-  /// которое пишется прямо сейчас.
-  static Future<void> sweep(Set<String> liveDraftIds) async {
+  /// которое пишется прямо сейчас. [minAge] — другой возраст (удалённое
+  /// стирание не ждёт суток). false — часть папок не удалена.
+  static Future<bool> sweep(Set<String> liveDraftIds, {Duration minAge = const Duration(days: 1)}) async {
     try {
       final root = await _rootDir();
-      if (!await root.exists()) return;
+      if (!await root.exists()) return true;
       final live = {for (final id in liveDraftIds) _dirName(id)};
-      final old = DateTime.now().subtract(const Duration(days: 1));
+      final old = DateTime.now().subtract(minAge);
       for (final e in await root.list().toList()) {
         if (e is! Directory || live.contains(_lastSegment(e.path))) continue;
         if ((await e.stat()).modified.isAfter(old)) continue;
         await e.delete(recursive: true);
         AppLogger.info('Черновик: удалены файлы черновика, которого больше нет');
       }
+      return true;
     } catch (e) {
       AppLogger.debug('Черновик: уборка файлов — $e');
+      return false;
     }
   }
 }

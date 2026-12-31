@@ -12,6 +12,8 @@ import 'core/platform/graphics_mode.dart' show GraphicsMode;
 import 'core/platform/device_time_zone.dart';
 import 'core/utils/clock_format.dart';
 import 'widgets/common/scroll_edge_fade.dart';
+import 'services/security/remote_wipe_service.dart' show remoteWipeProvider;
+import 'services/security/remote_wipe_tasks.dart';
 import 'services/mail/dav/dav_discovery.dart';
 import 'services/widget_mail_actions.dart' show widgetMailActionsProvider;
 import 'services/weather/weather_service.dart' show WeatherApi;
@@ -353,6 +355,8 @@ Future<void> main() async {
         throw DbKeyUnavailableException(e);
       }
     }
+    // Незавершённое удалённое стирание: узнать до списка ящиков.
+    await RemoteWipeTasks.init();
     final database = AppDatabase();
 
     // Глобальный контейнер
@@ -363,6 +367,14 @@ Future<void> main() async {
         certPinningProvider.overrideWithValue(pinningService),
       ],
     );
+    // Стирание, которое прервал выход из приложения, — до push, уведомлений и
+    // первой синхронизации. Дольше 20 с запуск не держит: ящик скрыт и так.
+    if (RemoteWipeTasks.hasPending) {
+      await globalContainer
+          .read(remoteWipeProvider)
+          .resume()
+          .timeout(const Duration(seconds: 20), onTimeout: () => false);
+    }
     // ЦС Минцифры, включённый для отдельных ящиков, — по адресам их серверов.
     globalContainer.listen(accountsProvider, (_, next) => syncCaAccounts(next),
         fireImmediately: true);
@@ -704,6 +716,7 @@ Future<void> _runComposeWindow(ComposeWindowArgs args,
     SystemProxy.install();
     await TrustedCaStore.init(prefs);
     await ClientCertStore.init(SecureStorageService(), policy: ManagedPolicy.fromPrefs(prefs));
+    await RemoteWipeTasks.init();
     final database = AppDatabase.secondary(path: init.dbPath, key: init.dbKey);
     // Проверка соединения до первого кадра: не тот ключ — понятная ошибка.
     await database.customSelect('SELECT 1').get();

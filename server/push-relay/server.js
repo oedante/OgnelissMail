@@ -142,16 +142,53 @@ function log(msg) {
 // Окружение fcm — токен Android, production / sandbox — токен iPhone.
 let tokens = new Map();
 
-function load() {
+// Предыдущая исправная копия: из неё — если основной файл не читается.
+const BACKUP_FILE = `${DATA_FILE}.bak`;
+
+// Токены из файла; null — файла нет. Не читается или не тот вид — ошибка.
+function readTokens(file) {
+  let text;
   try {
-    const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-    const t = raw && raw.tokens ? raw.tokens : {};
-    tokens = new Map(Object.entries(t));
-    log(`загружено токенов: ${tokens.size}`);
+    text = fs.readFileSync(file, 'utf8');
   } catch (e) {
-    if (e.code !== 'ENOENT') log(`не удалось прочитать ${DATA_FILE}: ${e.message}`);
-    tokens = new Map();
+    if (e.code === 'ENOENT') return null;
+    throw e;
   }
+  const isMap = (x) => Boolean(x) && typeof x === 'object' && !Array.isArray(x);
+  let raw;
+  // Без текста ошибки JSON: в нём бывает кусок файла, то есть токен.
+  try { raw = JSON.parse(text); } catch (_) { throw new Error('не JSON'); }
+  if (!isMap(raw) || !isMap(raw.tokens) || !Object.values(raw.tokens).every(isMap)) throw new Error('нет списка токенов');
+  return new Map(Object.entries(raw.tokens));
+}
+
+// Нечитаемый файл — в сторону, с меткой времени: следующее сохранение не
+// должно затереть единственную копию. Не вышло — служба не запускается.
+function setAside(file) {
+  const aside = `${file}.bad-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+  try {
+    fs.renameSync(file, aside);
+    log(`нечитаемый файл сохранён: ${aside}`);
+  } catch (e) {
+    log(`${file} не читается, и отложить его не удалось (${e.code || e.message}) — запуск остановлен, чтобы не потерять токены`);
+    process.exit(1);
+  }
+}
+
+function load() {
+  for (const file of [DATA_FILE, BACKUP_FILE]) {
+    try {
+      const got = readTokens(file);
+      if (!got) continue; // нет файла: первый запуск — норма
+      tokens = got;
+      log(`загружено токенов: ${tokens.size}${file === BACKUP_FILE ? ' — из предыдущей копии' : ''}`);
+      return;
+    } catch (e) {
+      log(`не удалось прочитать ${file}: ${e.code || e.message}`);
+      setAside(file);
+    }
+  }
+  tokens = new Map();
 }
 
 let saveTimer = null;
@@ -167,7 +204,10 @@ function saveNow() {
   try {
     fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
     const tmp = `${DATA_FILE}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify({ v: 1, tokens: Object.fromEntries(tokens) }), { mode: 0o600 });
+    fs.writeFileSync(tmp, JSON.stringify({ v: 1, tokens: Object.fromEntries(tokens) }), { mode: 0o600, flush: true });
+    // Прежний файл — предыдущей копией. Его написала или прочитала при
+    // запуске эта же служба, значит он исправен.
+    if (fs.existsSync(DATA_FILE)) fs.renameSync(DATA_FILE, BACKUP_FILE);
     fs.renameSync(tmp, DATA_FILE);
   } catch (e) {
     log(`не удалось сохранить токены: ${e.message}`);

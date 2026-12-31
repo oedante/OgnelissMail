@@ -11,6 +11,8 @@
 #    зависимостей (tool/dev/license_check.py, правило владельца из CLAUDE.md)
 #    и уязвимости (OSV-Scanner по pubspec.lock и package-lock.json серверов);
 #    таблицы — в сводке сборки.
+#  · Серверы Node (тогда же, отдельно от приложения, ~1 минута): тесты
+#    server/oauth-proxy, push-relay и weather-proxy — без сети и ключей.
 #  · Сборка Android (по кнопке «Run workflow» и по метке v*): APK по
 #    архитектурам и App Bundle — в «Artifacts» сборки (14 дней).
 #    Секреты — Settings → Secrets and variables → Actions (все по желанию):
@@ -165,6 +167,34 @@ jobs:
       - name: Vulnerabilities report
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: python3 tool/dev/osv_report.py osv-results.json --summary "$GITHUB_STEP_SUMMARY"
+
+  # Тесты серверов Node: Flutter им не нужен, поэтому отдельной короткой
+  # задачей. Версия Node — как в server/*/Dockerfile.
+  servers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      # Зависимости (express) — только у oauth-proxy, у остальных их нет.
+      - name: Test oauth-proxy
+        working-directory: server/oauth-proxy
+        run: npm ci --no-audit --no-fund && node --test
+
+      # Сбой одной службы не прячет результат других.
+      - name: Test push-relay
+        if: ${{ !cancelled() }}
+        working-directory: server/push-relay
+        run: node --test
+
+      - name: Test weather-proxy
+        if: ${{ !cancelled() }}
+        working-directory: server/weather-proxy
+        run: node --test
 
   build-android:
     needs: analyze-and-test

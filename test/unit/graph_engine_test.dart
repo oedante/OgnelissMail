@@ -1,12 +1,68 @@
 // Microsoft Graph в движке (packages/mail_engine, GraphEngine, 1.8.11):
 // разбор ответов, тело нового правила и запросы (сеть подменена).
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mail_engine/mail_engine.dart';
+
+/// Движок с подменёнными часами: ожидания не настоящие, но [now] двигают.
+class _Fake {
+  DateTime now = DateTime.utc(2026, 12, 29, 10);
+  final waits = <Duration>[];
+  final calls = <String>[];
+  late final GraphEngine graph;
+
+  _Fake(FutureOr<http.Response> Function(http.Request req, int n) answer) {
+    graph = GraphEngine(
+      tokenSource: ({bool force = false}) async => 't',
+      httpClient: MockClient((req) async {
+        calls.add(req.method);
+        return answer(req, calls.length);
+      }),
+      now: () => now,
+      sleep: (d) async {
+        waits.add(d);
+        now = now.add(d);
+      },
+    );
+  }
+
+  int count(String method) => calls.where((m) => m == method).length;
+}
+
+http.Response _json(Object body, [int status = 200]) => http.Response.bytes(utf8.encode(jsonEncode(body)), status);
+
+const _spec = GraphRuleSpec(
+    name: 'Начальник',
+    field: GraphRuleField.from,
+    exact: true,
+    value: 'boss@example.org',
+    action: GraphRuleAction.move,
+    arg: 'F1',
+    sequence: 3);
+
+/// Правило [_spec], каким его возвращает сервер: свой номер, имя у адреса,
+/// выключенные поля.
+Map<String, Object?> _created({String folder = 'F1'}) => {
+      'id': 'r9',
+      'displayName': 'Начальник',
+      'sequence': 4,
+      'isEnabled': true,
+      'conditions': {
+        'fromAddresses': [
+          {
+            'emailAddress': {'name': 'Начальник', 'address': 'Boss@example.org'}
+          }
+        ],
+        'hasAttachments': false,
+        'subjectContains': <String>[],
+      },
+      'actions': {'stopProcessingRules': false, 'moveToFolder': folder},
+    };
 
 void main() {
   group('разбор ответов', () {
@@ -363,9 +419,6 @@ void main() {
       );
       expect((await g.me())!.email, 'me@contoso.example');
       expect(calls, 2);
-      expect(GraphEngine.retryDelay(429, '120'), const Duration(seconds: 30));
-      expect(GraphEngine.retryDelay(503, null), const Duration(seconds: 2));
-      expect(GraphEngine.retryDelay(404, '5'), isNull);
     });
 
     test('нет токена — запрос не уходит', () async {
@@ -396,6 +449,223 @@ void main() {
       sent.clear();
       expect(await g.restoreToInbox(['m1', 'm2']), 1);
       expect(sent.first, 'POST /v1.0/me/messages/m1/move {"destinationId":"inbox"}');
+    });
+  });
+
+  group('повторы', () {
+    final throttled = isA<GraphException>().having((e) => e.status, 'status', 429);
+
+    test('чтение после 503 и 504 — одна повторная попытка через 2 с', () async {
+      for (final status in [503, 504]) {
+        final f = _Fake((req, n) => n == 1 ? http.Response('', status) : _json({'mail': 'me@example.org'}));
+        expect((await f.graph.me())!.email, 'me@example.org');
+        expect(f.waits, [const Duration(seconds: 2)]);
+      }
+      // Подсказки MailTips — POST, но ничего не меняют.
+      final tips = _Fake((req, n) => n == 1 ? http.Response('', 503) : _json({'value': <Object>[]}));
+      expect(await tips.graph.mailTips(['a@example.org']), isEmpty);
+      expect(tips.calls, ['POST', 'POST']);
+    });
+
+    test('запись после 429 — повтор по истечении Retry-After: запрос не выполнялся', () async {
+      final f = _Fake((req, n) => n == 1 ? http.Response('', 429, headers: {'retry-after': '7'}) : _json({}, 201));
+      await f.graph.createRule(_spec);
+      expect(f.calls, ['POST', 'POST']);
+      expect(f.waits, [const Duration(seconds: 7)]);
+    });
+
+    test('создание правила, 504: правило уже на сервере — создано, второго POST нет', () async {
+      final f = _Fake((req, n) => req.method == 'POST' ? http.Response('', 504) : _json({'value': [_created()]}));
+      await f.graph.createRule(_spec);
+      expect(f.calls, ['POST', 'GET']);
+    });
+
+    test('создание правила, 504: появилось не сразу — вторая сверка', () async {
+      final f = _Fake((req, n) => req.method == 'POST'
+          ? http.Response('', 504)
+          : _json({
+              'value': [if (n > 2) _created()]
+            }));
+      await f.graph.createRule(_spec);
+      expect(f.calls, ['POST', 'GET', 'GET']);
+    });
+
+    test('создание правила, 504: на сервере только похожее — ошибка, второго POST нет', () async {
+      final f =
+          _Fake((req, n) => req.method == 'POST' ? http.Response('', 504) : _json({'value': [_created(folder: 'F2')]}));
+      await expectLater(
+          f.graph.createRule(_spec), throwsA(isA<GraphException>().having((e) => e.status, 'status', 504)));
+      expect(f.count('POST'), 1);
+    });
+
+    test('создание правила: обрыв связи — та же сверка; сверить не удалось — исходная ошибка', () async {
+      final ok = _Fake((req, n) =>
+          req.method == 'POST' ? throw http.ClientException('обрыв') : _json({'value': [_created()]}));
+      await ok.graph.createRule(_spec);
+      expect(ok.calls, ['POST', 'GET']);
+
+      final off = _Fake((req, n) => throw http.ClientException(req.method));
+      await expectLater(off.graph.createRule(_spec),
+          throwsA(isA<http.ClientException>().having((e) => e.message, 'message', 'POST')));
+      expect(off.calls, ['POST', 'GET']);
+    });
+
+    test('отказ сервера (400) — сразу ошибка, без сверки', () async {
+      final f = _Fake((req, n) => http.Response('', 400));
+      await expectLater(f.graph.createRule(_spec), throwsA(isA<GraphException>()));
+      expect(f.calls, ['POST']);
+      expect(f.waits, isEmpty);
+    });
+
+    test('включить и удалить правило, 504: сверка вместо повтора', () async {
+      Map<String, Object> rule({required bool on}) => {'id': 'r1', 'isEnabled': on};
+      final on = _Fake((req, n) => req.method == 'PATCH' ? http.Response('', 504) : _json({'value': [rule(on: true)]}));
+      await on.graph.setRuleEnabled('r1', true);
+      expect(on.count('PATCH'), 1);
+      await expectLater(on.graph.setRuleEnabled('r1', false), throwsA(isA<GraphException>()));
+      expect(on.count('PATCH'), 2);
+
+      final gone = _Fake((req, n) => req.method == 'DELETE' ? http.Response('', 504) : _json({'value': <Object>[]}));
+      await gone.graph.deleteRule('r1');
+      expect(gone.count('DELETE'), 1);
+      final left = _Fake((req, n) => req.method == 'DELETE' ? http.Response('', 504) : _json({'value': [rule(on: true)]}));
+      await expectLater(left.graph.deleteRule('r1'), throwsA(isA<GraphException>()));
+      expect(left.count('DELETE'), 1);
+    });
+
+    test('новая категория, 504: уже в списке — готово, второго POST нет', () async {
+      final f = _Fake((req, n) => req.method == 'POST'
+          ? http.Response('', 504)
+          : _json({
+              'value': [
+                if (n > 1) {'id': 'c1', 'displayName': 'Отпуск', 'color': 'preset3'}
+              ]
+            }));
+      await f.graph.setMasterCategoryColor('Отпуск', 3);
+      expect(f.calls, ['GET', 'POST', 'GET']);
+    });
+
+    test('Retry-After больше предела: не ждать и не повторять, срок — в ошибке', () async {
+      final f = _Fake(
+          (req, n) => n == 1 ? http.Response('', 429, headers: {'retry-after': '120'}) : _json({'mail': 'me@example.org'}));
+      final at = f.now.add(const Duration(seconds: 120));
+      await expectLater(f.graph.me(), throwsA(throttled.having((e) => e.retryAt, 'retryAt', at)));
+      expect(f.waits, isEmpty);
+      // До срока новые запросы не уходят.
+      f.now = f.now.add(const Duration(seconds: 60));
+      await expectLater(f.graph.createRule(_spec), throwsA(throttled.having((e) => e.retryAt, 'retryAt', at)));
+      expect(f.calls.length, 1);
+      // Осталось немного — запрос дожидается срока.
+      f.now = f.now.add(const Duration(seconds: 50));
+      expect((await f.graph.me())!.email, 'me@example.org');
+      expect(f.waits, [const Duration(seconds: 10)]);
+      expect(f.now, at);
+    });
+
+    test('снова 429 после повтора — ошибка с новым сроком', () async {
+      final f = _Fake((req, n) => http.Response('', 429, headers: {'retry-after': '20'}));
+      final start = f.now;
+      await expectLater(f.graph.me(),
+          throwsA(throttled.having((e) => e.retryAt, 'retryAt', start.add(const Duration(seconds: 40)))));
+      expect(f.calls.length, 2);
+    });
+
+    test('Retry-After: секунды, дата HTTP, прошедшая дата, непонятное', () async {
+      final now = DateTime.utc(2026, 12, 29, 10);
+      expect(GraphEngine.retryAfter('120', now: now), const Duration(seconds: 120));
+      expect(GraphEngine.retryAfter('Tue, 29 Dec 2026 10:01:30 GMT', now: now), const Duration(seconds: 90));
+      expect(GraphEngine.retryAfter('Tue, 29 Dec 2026 09:00:00 GMT', now: now), Duration.zero);
+      expect(GraphEngine.retryAfter('скоро', now: now), isNull);
+      expect(GraphEngine.retryAfter(null, now: now), isNull);
+
+      // Дата отсчитывается от часов сервера: часы телефона отстают на час.
+      final f = _Fake((req, n) => n == 1
+          ? http.Response('', 503, headers: {
+              'date': 'Tue, 29 Dec 2026 11:00:00 GMT',
+              'retry-after': 'Tue, 29 Dec 2026 11:00:15 GMT',
+            })
+          : _json({'mail': 'me@example.org'}));
+      await f.graph.me();
+      expect(f.waits, [const Duration(seconds: 15)]);
+    });
+
+    testWidgets('тело ответа остановилось — тайм-аут, а не вечное ожидание', (tester) async {
+      final body = StreamController<List<int>>();
+      addTearDown(body.close);
+      final g = GraphEngine(
+        tokenSource: ({bool force = false}) async => 't',
+        httpClient: MockClient.streaming((req, _) async => http.StreamedResponse(body.stream, 200)),
+      );
+      Object? err;
+      unawaited(g.me().then<void>((_) {}, onError: (Object e) => err = e));
+      await tester.pump(GraphEngine.bodyTimeout + const Duration(seconds: 1));
+      expect(err, isA<TimeoutException>());
+    });
+  });
+
+  group('страницы списка', () {
+    http.Response page(http.Request req, int last) {
+      final n = int.parse(req.url.queryParameters['p'] ?? '1');
+      return _json({
+        'value': [
+          {'id': 'r$n', 'sequence': n}
+        ],
+        if (n < last) '@odata.nextLink': '${GraphEngine.base}${req.url.path.substring('/v1.0'.length)}?p=${n + 1}',
+      });
+    }
+
+    test('правила читаются до конца; бесконечный список — ошибка, а не часть', () async {
+      final f = _Fake((req, n) => page(req, 8));
+      expect((await f.graph.rules()).length, 8);
+      final endless = _Fake((req, n) => page(req, 1 << 30));
+      await expectLater(
+          endless.graph.rules(), throwsA(isA<GraphException>().having((e) => e.code, 'code', 'incompleteList')));
+      expect(endless.calls.length, GraphEngine.allPages);
+    });
+
+    test('страниц больше предела — признак в результате и журнал', () async {
+      final log = DebugLog(echo: false);
+      final g = GraphEngine(
+        tokenSource: ({bool force = false}) async => 't',
+        httpClient: MockClient((req) async => page(req, 8)),
+        logger: log,
+      );
+      final part = await g.list_('/places');
+      expect(part.items.length, 5);
+      expect(part.complete, isFalse);
+      expect(log.entries.where((e) => e.message.contains('неполный')).length, 1);
+      expect((await g.list_('/places', maxPages: 8)).complete, isTrue);
+    });
+
+    test('nextLink — только на тот же сервер и путь', () {
+      const ok = 'https://graph.microsoft.com/v1.0/me/messages?p=2';
+      expect(GraphEngine.nextPage(ok).toString(), ok);
+      expect(GraphEngine.nextPage('https://GRAPH.microsoft.com:443/v1.0/me?p=2'), isNotNull);
+      for (final bad in [
+        'http://graph.microsoft.com/v1.0/me',
+        'https://graph.microsoft.com:8443/v1.0/me',
+        'https://graph.microsoft.com.example.org/v1.0/me',
+        'https://graph.microsoft.com@example.org/v1.0/me',
+        'https://user@graph.microsoft.com/v1.0/me',
+        'https://graph.microsoft.com/v1.0x/me',
+        'https://graph.microsoft.com/v1.0/../beta/me',
+        '/v1.0/me',
+        '',
+        5,
+      ]) {
+        expect(GraphEngine.nextPage(bad), isNull, reason: '$bad');
+      }
+    });
+
+    test('nextLink на чужой адрес — запрос не уходит, правила — ошибка', () async {
+      final f = _Fake((req, n) => _json({
+            'value': [
+              {'id': 'r1'}
+            ],
+            '@odata.nextLink': 'https://example.org/v1.0/me',
+          }));
+      await expectLater(f.graph.rules(), throwsA(isA<GraphException>()));
+      expect(f.calls.length, 1);
     });
   });
 }

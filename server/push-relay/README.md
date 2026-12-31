@@ -157,6 +157,8 @@ Android — ключ сервисного аккаунта Firebase, JSON
   keys/AuthKey_<KEYID>.p8  ключ APNs (640, читает только служба)
   keys/fcm-service-account.json  ключ Firebase для Android (640)
   data/tokens.json         токены установок
+  data/tokens.json.bak     предыдущая копия: из неё — если основной файл испорчен
+  data/tokens.json.bad-*   нечитаемый файл, отложенный при запуске (разобрались — удалить)
   docker-compose.push.yml  создаёт установщик
   server.js, Dockerfile, package.json
 ```

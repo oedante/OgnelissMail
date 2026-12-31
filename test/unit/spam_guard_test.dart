@@ -103,7 +103,7 @@ void main() {
             accountId: 'a',
             folderId: 'Sent',
             fromEmail: 'me@corp.example',
-            toRecipients: '[{"email":"partner@firm.example"}]',
+            toRecipients: '[{"email":"Partner@firm.example"},{"email":"ivan-petrov@firm.example"}]',
             subject: 'Договор',
             receivedAt: DateTime(2026, 11, 30),
           ));
@@ -146,6 +146,10 @@ void main() {
       expect(await guard.learnSpam(acc, _mail('2', 'boss@corp.example')), isFalse, reason: 'коллега по домену');
       expect(await guard.learnSpam(acc, _mail('3', 'me@corp.example')), isFalse, reason: 'свой адрес');
       expect(await guard.learnSpam(acc, _mail('4', 'partner@firm.example')), isFalse, reason: 'вы ему писали');
+      // Похожие адреса — чужие: «_» — не «любой знак», часть адреса — не адрес.
+      expect(await guard.isProtected(acc, 'ivan_petrov@firm.example'), isFalse);
+      expect(await guard.isProtected(acc, 'petrov@firm.example'), isFalse);
+      expect(await guard.isProtected(acc, 'ivan-petrov@firm.example'), isTrue);
       await guard.setLearn(false);
       expect(await guard.learnSpam(acc, _mail('5', 'promo@shop.example')), isFalse, reason: 'выключено');
       expect(c.read(senderRulesProvider), isEmpty);

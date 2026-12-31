@@ -15,6 +15,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' show Random;
 
+import 'package:mail_engine/mail_engine.dart' show AuthOrigins;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../data/models/account_model.dart';
@@ -78,6 +79,23 @@ class DavPimService {
       // mail.ru: CardDAV нет.
     }
     return null;
+  }
+
+  /// Клиент DAV ящика. Пароль или токен уходит только узлам его службы:
+  /// известной — откуда начинаем (у iCloud — и узлам разделов), рабочей
+  /// почты — домену организации и серверу IMAP ящика. Проверяется и адрес,
+  /// сохранённый на устройстве раньше.
+  static DavClient _client(AccountModel account, String authorization, {bool contacts = false}) {
+    final provider = providerOf(account);
+    final ep = provider == null
+        ? null
+        : contacts
+            ? _contactsEndpoints(provider, account.email)
+            : _calendarEndpoints(provider, account.email);
+    return DavClient(authorization,
+        origins: provider == 'custom'
+            ? DavDiscovery.originsFor(account, ep?.start ?? '')
+            : AuthOrigins.of(ep?.start ?? ''));
   }
 
   static const _yandexDomains = {
@@ -438,7 +456,7 @@ class DavPimService {
       AppLogger.debug('CalDAV $provider: пауза после отказа в доступе');
       return (events: const <CalendarEventModel>[], ok: false, from: w.from, to: w.to);
     }
-    final client = DavClient(authorization);
+    final client = _client(account, authorization);
     try {
       final cals = (await _calendarsOf(account, client,
               fresh: _calendars[account.id]?.isEmpty != false || _discoveryStale('${account.id}:cal')))
@@ -540,7 +558,7 @@ class DavPimService {
   Future<String?> createEvent(AccountModel account, String authorization, CalendarEventModel e) async {
     final provider = providerOf(account);
     if (provider == null) return null;
-    final client = DavClient(authorization);
+    final client = _client(account, authorization);
     try {
       final target = _targetCalendar(provider, account.email, await _calendarsOf(account, client));
       if (target == null) {
@@ -612,7 +630,7 @@ class DavPimService {
       String Function(String ics) change) async {
     final href = await _hrefOf(account, authorization, uid);
     if (href == null) throw Exception('Событие на сервере не найдено');
-    final client = DavClient(authorization);
+    final client = _client(account, authorization);
     try {
       for (var attempt = 0; attempt < 2; attempt++) {
         final cur = await client.getResource(href);
@@ -704,7 +722,7 @@ class DavPimService {
       return true;
     }
     if (partstat == 'DECLINED') return false;
-    final client = DavClient(authorization);
+    final client = _client(account, authorization);
     try {
       final target = _targetCalendar(provider, account.email, await _calendarsOf(account, client));
       if (target == null) return false;
@@ -722,6 +740,36 @@ class DavPimService {
     } finally {
       client.dispose();
     }
+  }
+
+  /// Удалить ресурс той версии ([seen] — ETag последней выгрузки), которую
+  /// видел человек: чужая правка, сделанная после неё, не пропадёт — тогда
+  /// [DavChanged], и следующая синхронизация покажет новую версию.
+  /// Возвращает код ответа HTTP (404 — уже удалён).
+  static Future<int> _deleteSeen(
+      DavClient client, String accountId, String href, String? seen, String changed) async {
+    final tag = seen?.trim() ?? '';
+    // Сервер метку не дал — сравнивать не с чем, удаляем как есть.
+    if (tag.isEmpty) return client.deleteResource(href);
+    String bare(String? t) => (t ?? '').trim().replaceFirst(RegExp('^W/'), '').replaceAll('"', '');
+    // «Слабая» метка (W/…) в If-Match не годится (RFC 9110, 13.1.1): версию
+    // сверяем чтением.
+    if (!tag.startsWith('W/')) {
+      final st = await client.deleteResource(href, ifMatch: tag.startsWith('"') ? tag : '"$tag"');
+      if (st != 412) return st;
+    }
+    final cur = await client.getResource(href);
+    if (cur == null) {
+      if (client.gone) return 404;
+      return client.lastStatus;
+    }
+    if (bare(cur.etag).isNotEmpty && bare(cur.etag) != bare(tag)) {
+      AppLogger.info('DAV: запись на сервере изменилась после выгрузки — не удалена');
+      await invalidateTags(accountId);
+      throw DavChanged(changed);
+    }
+    // Версия та же, но сервер записал метку иначе, чем в списке.
+    return client.deleteResource(href, ifMatch: (cur.etag ?? '').startsWith('W/') ? null : cur.etag);
   }
 
   /// Удалить событие; вхождение серии — только его (EXDATE), не всю серию.
@@ -779,9 +827,10 @@ class DavPimService {
     }
     final href = await _hrefOf(account, authorization, id.uid);
     if (href == null) return; // на сервере уже нет
-    final client = DavClient(authorization);
+    final seen = (await _loadRes(account.id))[id.uid]?['e'] as String?;
+    final client = _client(account, authorization);
     try {
-      final st = await client.deleteResource(href);
+      final st = await _deleteSeen(client, account.id, href, seen, 'Событие изменено на сервере, повторите');
       if (readOnly && (st == 401 || st == 403)) return await hideReadOnly();
       if (st != 404 && (st < 200 || st >= 300)) {
         throw Exception(client.denied
@@ -850,7 +899,7 @@ class DavPimService {
     if (ep == null) return none;
     final key = '${account.id}:card';
     if (_paused(key)) return none;
-    final client = DavClient(authorization);
+    final client = _client(account, authorization, contacts: true);
     try {
       final cached = _books[account.id];
       final books = cached != null && cached.isNotEmpty && !_discoveryStale('${account.id}:card')
@@ -1032,12 +1081,19 @@ class DavPimService {
     final href = oldKey == null ? null : res[oldKey]?['h'] as String?;
     final newKey = contactKey(c);
     if (newKey.isEmpty) return null;
-    final client = DavClient(authorization);
+    final client = _client(account, authorization, contacts: true);
     try {
       if (href != null) {
         for (var attempt = 0; attempt < 2; attempt++) {
           final cur = await client.getResource(href);
-          if (cur == null) break; // удалён на сервере — создадим заново
+          if (cur == null) {
+            if (client.gone) break; // удалён на сервере — создадим заново
+            // Не прочитался (сеть, посторонний узел) — это не «удалён»:
+            // новая карточка стала бы второй.
+            throw Exception(client.denied
+                ? 'Нет прав на изменение контактов'
+                : 'Сервер не отдал контакт (HTTP ${client.lastStatus})');
+          }
           final body = VCardWriter.patch(cur.body,
               displayName: c.displayName,
               firstName: c.firstName,
@@ -1118,9 +1174,10 @@ class DavPimService {
     }
     final href = res[key]?['h'] as String?;
     if (href == null) return;
-    final client = DavClient(authorization);
+    final client = _client(account, authorization, contacts: true);
     try {
-      final st = await client.deleteResource(href);
+      final st = await _deleteSeen(
+          client, account.id, href, res[key]?['e'] as String?, 'Контакт изменён на сервере, повторите');
       if (st != 404 && (st < 200 || st >= 300)) {
         throw Exception(client.denied
             ? 'Нет прав на изменение контактов'
@@ -1197,7 +1254,7 @@ class DavPimService {
     if (provider == null || provider == 'google' || _paused('${account.id}:cal')) {
       return (tasks: const <TaskModel>[], ok: false);
     }
-    final client = DavClient(authorization);
+    final client = _client(account, authorization);
     try {
       final lists = (await _calendarsOf(account, client)).where((c) => c.todos).toList();
       if (lists.isEmpty) return (tasks: const <TaskModel>[], ok: false);
@@ -1257,7 +1314,7 @@ class DavPimService {
       }
       return _saveExistingTask(account, authorization, t, uid0, res[uid0]?['h'] as String?);
     }
-    final client = DavClient(authorization);
+    final client = _client(account, authorization);
     try {
       final lists = (await _calendarsOf(account, client)).where((c) => c.todos).toList();
       final target = lists.where((c) => c.writable).firstOrNull ?? lists.firstOrNull;
@@ -1292,7 +1349,7 @@ class DavPimService {
   Future<String?> _saveExistingTask(AccountModel account, String authorization, TaskModel t, String uid,
       String? href) async {
     if (href == null) return null; // на сервере задачи уже нет
-    final client = DavClient(authorization);
+    final client = _client(account, authorization);
     try {
       for (var attempt = 0; attempt < 2; attempt++) {
         final cur = await client.getResource(href);
@@ -1331,9 +1388,10 @@ class DavPimService {
     final res = await _loadTodoRes(account.id);
     final href = res[uid]?['h'] as String?;
     if (href == null) return;
-    final client = DavClient(authorization);
+    final client = _client(account, authorization);
     try {
-      final st = await client.deleteResource(href);
+      final st = await _deleteSeen(
+          client, account.id, href, res[uid]?['e'] as String?, 'Задача изменена на сервере, повторите');
       if (st != 404 && (st < 200 || st >= 300)) {
         throw Exception('Сервер не удалил задачу (HTTP $st)');
       }
@@ -1350,6 +1408,15 @@ class DavRefused implements Exception {
   final int status;
   final String message;
   const DavRefused(this.status, this.message);
+
+  @override
+  String toString() => 'Exception: $message';
+}
+
+/// Запись на сервере изменилась после того, как её видел человек.
+class DavChanged implements Exception {
+  final String message;
+  const DavChanged(this.message);
 
   @override
   String toString() => 'Exception: $message';

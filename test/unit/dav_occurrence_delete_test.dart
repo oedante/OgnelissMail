@@ -27,7 +27,7 @@ const _birthday = 'BEGIN:VCALENDAR\r\n'
     'END:VEVENT\r\n'
     'END:VCALENDAR\r\n';
 
-const _href = 'https://dav.example/cal/bday0001.ics';
+const _href = 'https://apidata.googleusercontent.com/caldav/v2/me@gmail.example/events/bday0001.ics';
 
 final _account = AccountModel(
   id: 'acc1',

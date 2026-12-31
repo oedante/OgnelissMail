@@ -10,6 +10,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:mail_engine/mail_engine.dart' show AuthOrigins;
 import 'package:ogneliss/services/contacts/google_people_photos.dart';
 import 'package:ogneliss/services/mail/dav/dav_client.dart';
 import 'package:ogneliss/services/mail/engine/mail_engine_service.dart';
@@ -149,7 +150,7 @@ void main() {
         calls++;
         throw TimeoutException('slow');
       });
-      final dav = DavClient('Bearer x', httpClient: c);
+      final dav = DavClient('Bearer x', origins: AuthOrigins.of('https://dav.example/'), httpClient: c);
       final items = await dav.reportCalendarItems('https://dav.example/cal/',
           from: DateTime(2026, 1, 1), to: DateTime(2026, 12, 31));
       expect(items, isNull);
@@ -168,7 +169,7 @@ void main() {
             '</d:prop></d:propstat></d:response></d:multistatus>',
             207);
       });
-      final dav = DavClient('Bearer x', httpClient: c);
+      final dav = DavClient('Bearer x', origins: AuthOrigins.of('https://dav.example/'), httpClient: c);
       final items = await dav.reportCalendarItems('https://dav.example/cal/',
           from: DateTime(2026, 1, 1), to: DateTime(2026, 12, 31));
       expect(bodies.length, 2);

@@ -26,10 +26,11 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
+import 'package:mail_engine/mail_engine.dart' show AuthOrigins;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/logging/app_logger.dart';
-import '../../../core/utils/mail_domains.dart' show mailDomainOf, sameOrgDomain;
+import '../../../core/utils/mail_domains.dart' show isPublicMailDomain, mailDomainOf, sameOrgDomain;
 import '../../../data/models/account_model.dart';
 import '../../net/system_dns.dart';
 import 'dav_client.dart';
@@ -128,6 +129,15 @@ class DavDiscovery {
     }
   }
 
+  /// Узлы рабочей почты, которым можно отдать пароль ящика: найденный адрес
+  /// [start], домен организации и сервер IMAP. Общедоступная почта (домен
+  /// rambler.ru и подобные) — не организация: поддомены не в счёт.
+  static AuthOrigins originsFor(AccountModel account, String start) {
+    final domain = mailDomainOf(account.email);
+    return AuthOrigins.of(start,
+        orgDomain: isPublicMailDomain(domain) ? null : domain, hosts: [?account.imapServer]);
+  }
+
   /// Поиск по RFC 6764 (см. описание файла).
   static Future<DavFound> discover(AccountModel account, String authorization,
       {DnsLookup? dns, http.Client? client}) async {
@@ -158,7 +168,8 @@ class DavDiscovery {
         for (final cand in candidates) {
           final start = await davStart(c, cand.url, domain: domain, trusted: cand.trusted);
           if (start == null) continue;
-          final principal = await DavClient(authorization, httpClient: c).principalOf(start);
+          final principal =
+              await DavClient(authorization, origins: originsFor(account, start), httpClient: c).principalOf(start);
           if (principal != null) return start;
         }
         return null;
@@ -197,7 +208,7 @@ class DavDiscovery {
   static Future<String?> davStart(http.Client c, String url,
       {required String domain, required bool trusted}) async {
     var u = Uri.tryParse(url);
-    if (u == null || u.scheme != 'https') return null;
+    if (u == null || !AuthOrigins.isSafe(u)) return null;
     final firstHost = u.host;
     var redirected = false;
     for (var hop = 0; hop < 4; hop++) {
@@ -219,7 +230,7 @@ class DavDiscovery {
         if (loc == null) return null;
         final next = u.resolve(loc);
         final sameOrg = next.host == firstHost || sameOrgDomain(next.host, domain);
-        if (next.scheme != 'https' || !sameOrg) return null;
+        if (!AuthOrigins.isSafe(next) || !sameOrg) return null;
         u = next;
         redirected = true;
         continue;

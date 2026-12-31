@@ -22,3 +22,4 @@ export 'src/transport/dav_client.dart';
 export 'src/transport/wbxml_codec.dart';
 export 'src/debug_log.dart';
 export 'src/auth/oauth_helper.dart';
+export 'src/net/auth_origins.dart';

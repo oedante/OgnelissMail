@@ -10,6 +10,7 @@ import 'dart:convert' show utf8;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
+import 'package:mail_engine/mail_engine.dart' show AuthOrigins;
 import 'package:xml/xml.dart';
 
 import '../../../core/logging/app_logger.dart';
@@ -17,8 +18,12 @@ import '../../../core/logging/app_logger.dart';
 class DavClient {
   /// Полное значение заголовка Authorization.
   final String authorization;
+
+  /// Кому её можно отдать: проверяется перед каждым запросом.
+  final AuthOrigins origins;
   final http.Client _http;
-  DavClient(this.authorization, {http.Client? httpClient}) : _http = httpClient ?? http.Client();
+  DavClient(this.authorization, {required this.origins, http.Client? httpClient})
+      : _http = httpClient ?? http.Client();
 
   /// Сервер отказал в доступе (401/403) хотя бы на одном запросе — обычно у
   /// токена нет scope календаря/контактов или API не включён в консоли.
@@ -29,6 +34,12 @@ class DavClient {
   /// Почему не удался последний запрос (null — удался).
   DavFailure? lastFailure;
 
+  /// Код ответа последнего чтения или записи ресурса (0 — ответа нет).
+  int lastStatus = 0;
+
+  /// Ресурса на сервере точно нет — в отличие от «не удалось прочитать».
+  bool get gone => lastStatus == 404 || lastStatus == 410;
+
   /// Последний запрос остался без ответа: истекло время или оборвалась связь.
   bool get unreachable => lastFailure == DavFailure.timeout || lastFailure == DavFailure.network;
 
@@ -38,17 +49,23 @@ class DavClient {
         if (depth != null) 'Depth': '$depth',
       };
 
-  /// Только HTTPS (1.8.13): адреса коллекций приходят от сервера, и адрес
-  /// «http://…» в ответе увёл бы пароль или токен открытым текстом.
-  static bool _secure(String url) => Uri.tryParse(url)?.scheme.toLowerCase() == 'https';
+  /// Можно ли идти по адресу с авторизацией. Адреса коллекций приходят от
+  /// сервера и хранятся на устройстве: только HTTPS (1.8.13) и только узлы
+  /// этой службы ([origins], ТЗ A1).
+  bool _allowed(String method, String url) {
+    if (origins.allowsUrl(url)) return true;
+    lastFailure = DavFailure.blocked;
+    AppLogger.warning('DAV $method: узел не относится к службе — запрос не отправлен '
+        '(${Uri.tryParse(url)?.host ?? ''})');
+    return false;
+  }
 
   Future<String?> _dav(String method, String url, {String? body, int? depth}) async {
-    if (!_secure(url)) {
-      AppLogger.warning('DAV $method: адрес без HTTPS пропущен (${Uri.tryParse(url)?.host ?? ''})');
-      return null;
-    }
+    if (!_allowed(method, url)) return null;
     try {
-      final req = http.Request(method, Uri.parse(url));
+      // Перенаправления сетевой слой сам не выполняет: новый адрес тоже
+      // нужно проверить.
+      final req = http.Request(method, Uri.parse(url))..followRedirects = false;
       req.headers.addAll(_headers(depth: depth));
       if (body != null) req.body = body;
       final streamed = await _http.send(req).timeout(const Duration(seconds: 25));
@@ -105,7 +122,10 @@ class DavClient {
     final xml = await _dav('PROPFIND', url, depth: 0, body:
         '<d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>');
     final href = _href(xml, 'current-user-principal');
-    return href == null ? null : _abs(Uri.parse(url), href);
+    if (href == null) return null;
+    final principal = _abs(Uri.parse(url), href);
+    // Сервер отправляет на посторонний узел — эта служба не подходит.
+    return origins.allowsUrl(principal) ? principal : null;
   }
 
   /// Найти URL коллекций (календарей/адресных книг) от базового адреса.
@@ -149,7 +169,10 @@ class DavClient {
       if (href != null) result.add(_abs(listBase, href));
     }
     if (result.isEmpty) return fallback.isNotEmpty ? fallback : [homeUrl];
-    return result;
+    // Книга на постороннем узле остаётся в списке (без неё её контакты
+    // пропали бы из телефона как удалённые), но последней: новые карточки —
+    // в первую.
+    return [...result.where(origins.allowsUrl), ...result.whereNot(origins.allowsUrl)];
   }
 
   /// Календари пользователя со свойствами: какие компоненты принимает
@@ -188,18 +211,22 @@ class DavClient {
         final privNames = privs == null
             ? const <String>{}
             : {for (final p in privs.descendants.whereType<XmlElement>()) p.name.local};
+        final url = _abs(listBase, href);
         out.add(DavCalendar(
-          url: _abs(listBase, href),
+          url: url,
           name: els.where((e) => e.name.local == 'displayname').firstOrNull?.innerText.trim(),
           events: comps.isEmpty || comps.contains('VEVENT'),
           todos: comps.contains('VTODO'),
           // Сервер не сообщил права — считаем, что писать можно.
-          writable: privs == null ||
-              privNames.length <= 1 || // пустой набор (свойство не найдено) — права неизвестны
-              privNames.contains('write') ||
-              privNames.contains('write-content') ||
-              privNames.contains('all') ||
-              privNames.contains('bind'),
+          // Календарь на постороннем узле: не читаем и не пишем, но из списка
+          // не убираем — иначе его события удалились бы как пропавшие.
+          writable: origins.allowsUrl(url) &&
+              (privs == null ||
+                  privNames.length <= 1 || // пустой набор (свойство не найдено) — права неизвестны
+                  privNames.contains('write') ||
+                  privNames.contains('write-content') ||
+                  privNames.contains('all') ||
+                  privNames.contains('bind')),
         ));
       }
     } catch (_) {}
@@ -281,25 +308,39 @@ class DavClient {
 
   // ── Запись: GET / PUT / DELETE ресурса ──
 
+  static const _moved = {301, 302, 303, 307, 308};
+  static const _maxHops = 4;
+
   Future<http.Response?> _raw(String method, String url,
       {String? body, Map<String, String> headers = const {}}) async {
-    if (!_secure(url)) {
-      AppLogger.warning('DAV $method: адрес без HTTPS пропущен (${Uri.tryParse(url)?.host ?? ''})');
-      return null;
-    }
+    lastStatus = 0;
+    var at = url;
     try {
-      final req = http.Request(method, Uri.parse(url));
-      req.headers['Authorization'] = authorization;
-      req.headers.addAll(headers);
-      if (body != null) req.body = body;
-      final streamed = await _http.send(req).timeout(const Duration(seconds: 25));
-      final resp = await http.Response.fromStream(streamed);
-      if (resp.statusCode == 401 || resp.statusCode == 403) denied = true;
-      if (resp.statusCode >= 400) {
-        AppLogger.warning('DAV $method ${Uri.parse(url).host} → HTTP ${resp.statusCode}');
+      for (var hop = 0;; hop++) {
+        if (!_allowed(method, at)) return null;
+        final req = http.Request(method, Uri.parse(at))..followRedirects = false;
+        req.headers['Authorization'] = authorization;
+        req.headers.addAll(headers);
+        if (body != null) req.body = body;
+        final streamed = await _http.send(req).timeout(const Duration(seconds: 25));
+        final resp = await http.Response.fromStream(streamed).timeout(const Duration(seconds: 60));
+        // Чтение переехавшего ресурса — по перенаправлению; каждый новый
+        // адрес проверяется так же. Запись по перенаправлению не идёт.
+        final loc = resp.headers['location'];
+        if (method == 'GET' && _moved.contains(resp.statusCode) && loc != null && hop < _maxHops) {
+          at = Uri.parse(at).resolve(loc).toString();
+          continue;
+        }
+        lastFailure = resp.statusCode >= 300 ? DavFailure.http : null;
+        lastStatus = resp.statusCode;
+        if (resp.statusCode == 401 || resp.statusCode == 403) denied = true;
+        if (resp.statusCode >= 400) {
+          AppLogger.warning('DAV $method ${Uri.parse(at).host} → HTTP ${resp.statusCode}');
+        }
+        return resp;
       }
-      return resp;
     } catch (e) {
+      lastFailure = e is TimeoutException ? DavFailure.timeout : DavFailure.network;
       AppLogger.warning('DAV $method ${Uri.tryParse(url)?.host ?? ''} ошибка: $e');
       return null;
     }
@@ -495,7 +536,7 @@ class DavClient {
   }
 
   static String _abs(Uri base, String href) {
-    if (href.startsWith('http')) return href;
+    if (href.startsWith('https://') || href.startsWith('http://')) return href;
     return base.resolve(href).toString();
   }
 
@@ -504,7 +545,7 @@ class DavClient {
 
 /// Календарь (коллекция CalDAV).
 /// Почему не удался запрос DAV.
-enum DavFailure { http, timeout, network }
+enum DavFailure { http, timeout, network, blocked }
 
 class DavCalendar {
   final String url;
@@ -524,6 +565,8 @@ class DavItem {
 }
 
 extension _FirstOrNull<E> on Iterable<E> {
+  Iterable<E> whereNot(bool Function(E) test) => where((e) => !test(e));
+
   E? get firstOrNull {
     final it = iterator;
     return it.moveNext() ? it.current : null;

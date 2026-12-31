@@ -5427,7 +5427,12 @@ class SyncService {
         // сервере (или другим клиентом). Повторять бессмысленно — убираем
         // операцию сразу, следующая синхронизация вернёт серверное состояние.
         // Раньше она пять раз повторялась и висела в очереди.
-        if (RegExp(r'Status=8\b').hasMatch('$e') ||
+        //
+        // Задача изменена на сервере после удаления здесь (DavChanged): тоже
+        // убираем — повтор после выгрузки удалил бы версию, которую никто не
+        // видел.
+        if (e is DavChanged ||
+            RegExp(r'Status=8\b').hasMatch('$e') ||
             '$e'.contains('ErrorItemNotFound')) {
           AppLogger.info('Операция ${op.operationType} для ${op.targetId}: на сервере не найдено — убрана');
           await _clearLocalMark(db, account.id, op.targetId);

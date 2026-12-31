@@ -28,6 +28,7 @@ import '../../data/models/contact_model.dart' show ContactModel;
 import '../../widgets/common/message_sheet.dart';
 import '../../data/providers/database_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/mail/dav/dav_pim_service.dart' show DavChanged;
 import '../../services/mail/engine/mail_engine_service.dart';
 import '../../services/mail/own_addresses.dart';
 import '../../services/notifications/reminder_scheduler_service.dart';
@@ -159,6 +160,8 @@ class CalendarEventActions {
       return true;
     } catch (e) {
       AppLogger.warning('Удаление события ${event.id}: $e');
+      // Событие успели изменить на сервере — сразу показать новую версию.
+      if (e is DavChanged) unawaited(ref.read(syncServiceProvider).syncAll());
       if (context.mounted) showInlineError('${l10n.error}: ${shownErrorText(e, l10n)}');
       return false;
     }

@@ -1819,15 +1819,15 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
           accountId: s.accountId,
           query: _searchQ,
           scoped: _searchScoped,
-          offset: s.offset,
+          after: s.after,
           limit: _searchLocalPage,
           oldestFirst: _oldestFirst);
       if (seq != _searchSeq || !mounted) return;
       s
-        ..offset += p.scanned
+        ..after = p.last ?? s.after
         ..done = p.scanned < _searchLocalPage
         ..started = true
-        ..edge = p.lastAt ?? s.edge;
+        ..edge = p.last?.at ?? s.edge;
       // Копии одного письма (ярлыки Gmail) — одной строкой и между порциями.
       final rows = [
         for (final r in _dedupByMessageId(p.rows))
@@ -2318,8 +2318,11 @@ class _SearchSource {
   final AccountModel? account;
   bool get server => account != null;
 
-  /// Сколько уже просмотрено (следующая порция — отсюда).
+  /// Сервер: сколько уже просмотрено (следующая порция — отсюда).
   int offset = 0;
+
+  /// Телефон: последнее просмотренное письмо (следующая порция — за ним).
+  ({DateTime at, String id})? after;
   bool done = false;
   bool loading = false;
 

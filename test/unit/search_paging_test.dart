@@ -378,31 +378,113 @@ void main() {
     expect(engine.asked.length, lessThan(8), reason: 'без бесконечных запросов');
   });
 
-  test('порции поиска в базе: смещение, граница, конец', () async {
+  test('порции поиска в базе: граница, конец', () async {
     await open(['a'], [
       for (var i = 0; i < 450; i++) email('a', 'r$i', i),
       for (var i = 0; i < 50; i++) email('a', 'o$i', i, subject: 'Счёт', from: 'other@example.com'),
     ]);
     final got = <String>[];
-    var offset = 0;
+    ({DateTime at, String id})? last;
     final pages = <int>[];
     while (true) {
-      final p = await db.searchPage(accountId: 'a', query: 'отчёт', offset: offset, limit: 200);
+      final p = await db.searchPage(accountId: 'a', query: 'отчёт', after: last, limit: 200);
       got.addAll([for (final r in p.rows) r.id]);
       pages.add(p.scanned);
-      if (p.rows.isNotEmpty) expect(p.lastAt, p.rows.last.receivedAt);
-      offset += p.scanned;
+      if (p.rows.isNotEmpty) expect(p.last, (at: p.rows.last.receivedAt, id: p.rows.last.id));
+      last = p.last;
       if (p.scanned < 200) break;
     }
     expect(pages, [200, 200, 50]);
     expect(got, [for (var i = 0; i < 450; i++) 'r$i']);
     // Строки ленты — без текстов писем.
-    final p = await db.searchPage(accountId: 'a', query: 'отчёт', offset: 0, limit: 1);
+    final p = await db.searchPage(accountId: 'a', query: 'отчёт', limit: 1);
     expect(p.rows.single.bodyHtml, isNull);
     // С отправителем: в порции только его письма, просмотрено — сколько строк.
-    final s = await db.searchPage(
-        accountId: 'a', query: '', scoped: MailSearchQuery.parse('from:other'), offset: 0, limit: 200);
+    final s = await db.searchPage(accountId: 'a', query: '', scoped: MailSearchQuery.parse('from:other'), limit: 200);
     expect(s.rows, hasLength(50));
     expect(s.scanned, 50);
+  });
+
+  // Ревью 2.11.1, п. 12: порция начиналась с «пропустить N строк», и письмо,
+  // удалённое или пришедшее между порциями (синхронизация идёт и во время
+  // поиска), сдвигало следующую — письма терялись. Порция продолжается после
+  // последнего просмотренного письма (дата и номер).
+  group('письма меняются между порциями', () {
+    // По 20 писем с одной датой: порция кончается посреди одинаковых дат.
+    List<EmailsCompanion> rows({String Function(int i)? from}) => [
+          for (var i = 0; i < 150; i++)
+            email('a', 'r${'$i'.padLeft(3, '0')}', 10 + i ~/ 20, from: from?.call(i) ?? 'boss@example.com'),
+        ];
+
+    Future<void> remove(Iterable<String> gone, {bool index = true}) async {
+      for (final id in gone) {
+        await (db.delete(db.emails)..where((e) => e.id.equals(id))).go();
+        if (index) await db.removeEmailFts(id, accountId: 'a');
+      }
+    }
+
+    Future<void> add(String id, int minutesAgo, {bool index = true}) async {
+      await db.into(db.emails).insert(email('a', id, minutesAgo));
+      if (index) {
+        await db.indexEmailFts(emailId: id, accountId: 'a', subject: 'Отчёт $id', fromText: 'boss@example.com', body: '');
+      }
+    }
+
+    for (final oldest in [false, true]) {
+      for (final (name, query, scoped) in [
+        ('по индексу', 'отчёт', null),
+        ('по индексу с отправителем', '', MailSearchQuery.parse('from:boss отчёт')),
+        ('по отправителю', '', MailSearchQuery.parse('from:boss')),
+        ('запасной', 'отчёт', null),
+      ]) {
+        test('${oldest ? 'сначала старые' : 'сначала новые'}, $name', () async {
+          // Первые 45 писем порядка — от другого: порции, пустые после
+          // точного отбора, всё равно двигают поиск дальше.
+          bool other(int i) => scoped != null && (oldest ? i >= 105 : i < 45);
+          await open(['a'], rows(from: (i) => other(i) ? 'other@example.com' : 'boss@example.com'));
+          final index = name != 'запасной';
+          if (!index) await db.customStatement('DROP TABLE emails_fts');
+          final all = await db.select(db.emails).get()
+            ..sort((x, y) {
+              final c = x.receivedAt.compareTo(y.receivedAt);
+              final n = c != 0 ? c : x.id.compareTo(y.id);
+              return oldest ? n : -n;
+            });
+          final expected = [
+            for (final e in all)
+              if (scoped == null || e.fromEmail.startsWith('boss')) e.id,
+          ];
+          final got = <String>[];
+          ({DateTime at, String id})? last;
+          for (var page = 0; page < 60; page++) {
+            final p = await db.searchPage(
+                accountId: 'a', query: query, scoped: scoped, after: last, limit: 7, oldestFirst: oldest);
+            got.addAll([for (final r in p.rows) r.id]);
+            if (p.scanned < 7) break;
+            last = p.last;
+            // Просмотренное (и само последнее письмо порции) удалено, а
+            // раньше просмотренного места появилось новое.
+            if (page.isEven) {
+              await remove([last!.id, if (got.length > 3) got[got.length - 3]], index: index);
+            } else {
+              await add('new$page', oldest ? 1000 + page : page % 9, index: index);
+            }
+          }
+          expect(got, expected);
+        });
+      }
+    }
+
+    test('лента: удалили показанное и пришло новое — ничего не потеряно', () async {
+      await open(['a'], [for (var i = 0; i < 450; i++) email('a', 'r${'$i'.padLeft(3, '0')}', 10 + i ~/ 30)]);
+      await search('отчёт');
+      expect(st().hasMore, isTrue);
+      final before = [for (var i = 0; i < 450; i++) 'r${'$i'.padLeft(3, '0')}'];
+      await remove(ids().take(40).toList());
+      await add('new', 0);
+      await scrollAll();
+      expect(ids().toSet().containsAll(before), isTrue);
+      expect(ids(), hasLength(450));
+    });
   });
 }

@@ -1478,84 +1478,99 @@ class AppDatabase extends _$AppDatabase {
   /// Порция поиска на устройстве (22.12.2026, просьба владельца: «снять
   /// ограничения и догружать при прокрутке» — раньше 100 самых новых
   /// совпадений, а по частому отправителю письма старше года не показывались
-  /// никогда). Строки — без текстов писем, по дате. [offset] — сколько строк
-  /// уже просмотрено ([scanned] прошлых порций); [scanned] меньше [limit] —
-  /// дальше ничего. С отправителем или получателями ([scoped]) строки ещё
-  /// проверяются точно — в порции может быть меньше [scanned]. [lastAt] —
-  /// дата последней просмотренной строки (граница порции).
-  Future<({List<Email> rows, int scanned, DateTime? lastAt})> searchPage({
+  /// никогда). Строки — без текстов писем, по дате. [scanned] — сколько строк
+  /// просмотрено; меньше [limit] — дальше ничего. С отправителем или
+  /// получателями ([scoped]) строки ещё проверяются точно — в порции может
+  /// быть меньше [scanned]. [last] — последняя просмотренная строка (граница
+  /// порции), даже если проверку не прошла ни одна.
+  ///
+  /// [after] — [last] прошлой порции: дальше неё в порядке выдачи. Не «сколько
+  /// пропустить»: удалённое или пришедшее между порциями письмо сдвигало
+  /// следующую, и письма терялись.
+  Future<({List<Email> rows, int scanned, ({DateTime at, String id})? last})> searchPage({
     required String accountId,
     required String query,
     MailSearchQuery? scoped,
-    required int offset,
+    ({DateTime at, String id})? after,
     required int limit,
     bool oldestFirst = false,
   }) async {
     final dir = oldestFirst ? OrderingMode.asc : OrderingMode.desc;
+    Expression<bool> rest($EmailsTable e) {
+      if (after == null) return const Constant(true);
+      final (:at, :id) = after;
+      return oldestFirst
+          ? e.receivedAt.isBiggerOrEqualValue(at) & (e.receivedAt.isBiggerThanValue(at) | e.id.isBiggerThanValue(id))
+          : e.receivedAt.isSmallerOrEqualValue(at) & (e.receivedAt.isSmallerThanValue(at) | e.id.isSmallerThanValue(id));
+    }
+
     final text = scoped != null ? scoped.text : query.trim();
     List<Email> raw;
-    var scanned = 0;
+    int scanned;
+    ({DateTime at, String id})? last;
     if (text.isNotEmpty) {
-      List<String>? ids;
+      List<({DateTime at, String id})>? found;
       final ftsQuery = _ftsQuery(text);
       if (ftsQuery != null) {
         try {
           final idRows = await customSelect(
-            '''SELECT f.email_id AS eid FROM emails_fts f
+            '''SELECT f.email_id AS eid, e.received_at AS at FROM emails_fts f
                JOIN emails e ON e.id = f.email_id AND e.account_id = f.account_id
                WHERE f.emails_fts MATCH ? AND f.account_id = ?
+               ${after == null ? '' : 'AND (e.received_at, e.id) ${oldestFirst ? '>' : '<'} (?, ?)'}
                ORDER BY e.received_at ${oldestFirst ? 'ASC' : 'DESC'}, e.id ${oldestFirst ? 'ASC' : 'DESC'}
-               LIMIT ? OFFSET ?''',
+               LIMIT ?''',
             variables: [
               Variable.withString(ftsQuery),
               Variable.withString(accountId),
+              if (after != null) ...[Variable.withDateTime(after.at), Variable.withString(after.id)],
               Variable.withInt(limit),
-              Variable.withInt(offset),
             ],
             readsFrom: {emails},
           ).get();
-          ids = [for (final r in idRows) r.data['eid'] as String];
+          found = [for (final r in idRows) (at: r.read<DateTime>('at'), id: r.read<String>('eid'))];
         } catch (e) {
           _logFtsFallback(e); // LIKE ниже
         }
       }
-      if (ids != null) {
+      if (found != null) {
+        final ids = [for (final f in found) f.id];
         scanned = ids.length;
+        last = found.lastOrNull;
         final byId = ids.isEmpty
             ? const <String, Email>{}
             : {
-                for (final e in await emailsLight((e) => e.id.isIn(ids!) & e.accountId.equals(accountId)).get()) e.id: e,
+                for (final e in await emailsLight((e) => e.id.isIn(ids) & e.accountId.equals(accountId)).get()) e.id: e,
               };
         raw = [for (final id in ids) ?byId[id]];
       } else {
         raw = await emailsLight(
-          (e) => e.accountId.equals(accountId) & _textWhere(e, text),
+          (e) => e.accountId.equals(accountId) & rest(e) & _textWhere(e, text),
           orderBy: (e) => [OrderingTerm(expression: e.receivedAt, mode: dir), OrderingTerm(expression: e.id, mode: dir)],
           limit: limit,
-          offset: offset,
         ).get();
         scanned = raw.length;
+        if (raw.isNotEmpty) last = (at: raw.last.receivedAt, id: raw.last.id);
       }
     } else if (scoped != null && scoped.scoped) {
       raw = await emailsLight(
-        (e) => e.accountId.equals(accountId) & _scopedWhere(e, scoped),
+        (e) => e.accountId.equals(accountId) & rest(e) & _scopedWhere(e, scoped),
         orderBy: (e) => [OrderingTerm(expression: e.receivedAt, mode: dir), OrderingTerm(expression: e.id, mode: dir)],
         limit: limit,
-        offset: offset,
       ).get();
       scanned = raw.length;
+      if (raw.isNotEmpty) last = (at: raw.last.receivedAt, id: raw.last.id);
     } else {
-      return (rows: const <Email>[], scanned: 0, lastAt: null);
+      return (rows: const <Email>[], scanned: 0, last: null);
     }
-    final lastAt = raw.isEmpty ? null : raw.last.receivedAt;
-    if (scoped == null || !scoped.scoped) return (rows: raw, scanned: scanned, lastAt: lastAt);
+    if (scoped == null || !scoped.scoped) return (rows: raw, scanned: scanned, last: last);
     final out = [
       for (final r in raw)
         if (scoped.fromMatches(r.fromEmail, r.fromName) &&
             (scoped.to.isEmpty || scoped.toMatches(MailSearchQuery.recipientsFromJson([r.toRecipients, r.ccJson]))))
           r,
     ];
-    return (rows: out, scanned: scanned, lastAt: lastAt);
+    return (rows: out, scanned: scanned, last: last);
   }
 
   /// Найденные письма [ids], у которых совпадение — только в тексте вложений

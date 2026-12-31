@@ -244,7 +244,7 @@ void main() {
     });
 
     Future<Set<String>> page(String q) async => {
-      for (final r in (await db.searchPage(accountId: 'a1', query: q, offset: 0, limit: 50)).rows) r.id,
+      for (final r in (await db.searchPage(accountId: 'a1', query: q, limit: 50)).rows) r.id,
     };
 
     for (final q in [

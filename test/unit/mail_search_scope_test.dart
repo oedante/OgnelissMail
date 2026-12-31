@@ -157,7 +157,7 @@ void main() {
       Future<void> expectFound(String q, MailSearchField f, List<String> want) async {
         expect(await ids(q, f), want, reason: 'searchEmailsScoped: $q');
         final p = await db.searchPage(
-            accountId: 'a1', query: q, scoped: MailSearchQuery.parse(q, field: f), offset: 0, limit: 50);
+            accountId: 'a1', query: q, scoped: MailSearchQuery.parse(q, field: f), limit: 50);
         expect([for (final r in p.rows) r.id], want, reason: 'searchPage: $q');
       }
 
@@ -172,7 +172,7 @@ void main() {
         await expectFound('СКИДКА 50%', MailSearchField.from, ['n3']);
         // Сам отбор в базе — без лишнего: «_» совпадает только с «_».
         final p = await db.searchPage(
-            accountId: 'a1', query: '', scoped: MailSearchQuery.parse('from:n_p'), offset: 0, limit: 50);
+            accountId: 'a1', query: '', scoped: MailSearchQuery.parse('from:n_p'), limit: 50);
         expect(p.scanned, 1);
       });
 

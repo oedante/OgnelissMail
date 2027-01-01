@@ -1,3 +1,5 @@
+// ignore_for_file: invalid_use_of_visible_for_testing_member
+
 // Снимки голосового ввода в задачах (01.01.2027). Запуск:
 //   flutter test --no-pub tool/shots/task_dictation_shots_test.dart --update-goldens
 

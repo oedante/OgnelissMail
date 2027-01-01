@@ -18,6 +18,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/logging/app_logger.dart';
+import 'dictation_doc.dart' show Heard;
 import '../../data/providers/shared_prefs_provider.dart';
 
 /// Что умеет телефон для языка.
@@ -57,7 +58,7 @@ class Dictation extends ChangeNotifier {
   int _id = 0;
   bool _listening = false;
   String _partial = '';
-  Future<void> Function(String phrase)? _onPhrase;
+  Future<void> Function(String phrase, Heard heard)? _onPhrase;
   Future<void> Function()? _onDone;
   DictationFailed? _onFailed;
   Future<void> _tail = Future.value();
@@ -116,7 +117,7 @@ class Dictation extends ChangeNotifier {
   Future<void> start({
     required String locale,
     required bool onDevice,
-    required Future<void> Function(String phrase) onPhrase,
+    required Future<void> Function(String phrase, Heard heard) onPhrase,
     Future<void> Function()? onDone,
     required DictationFailed onFailed,
   }) async {
@@ -149,7 +150,7 @@ class Dictation extends ChangeNotifier {
       _listening = false;
       final last = _partial;
       _partial = '';
-      if (last.trim().isNotEmpty) _phrase(last);
+      if (last.trim().isNotEmpty) _phrase(last, Heard.partial);
       _done();
       try {
         await _channel.invokeMethod('stop', {'id': _id});
@@ -197,7 +198,7 @@ class Dictation extends ChangeNotifier {
         d.notifyListeners();
       case 'phrase':
         d._partial = '';
-        if (text.trim().isNotEmpty) d._phrase(text);
+        if (text.trim().isNotEmpty) d._phrase(text, Heard.sure);
         d.notifyListeners();
       case 'end':
         // Долгая тишина, звонок, другое приложение заняло микрофон.
@@ -209,9 +210,9 @@ class Dictation extends ChangeNotifier {
     return null;
   }
 
-  void _phrase(String text) {
+  void _phrase(String text, Heard heard) {
     final f = _onPhrase;
-    if (f != null) unawaited(enqueue(() => f(text)));
+    if (f != null) unawaited(enqueue(() => f(text, heard)));
   }
 
   void _done() {
@@ -228,7 +229,7 @@ class Dictation extends ChangeNotifier {
     _listening = false;
     final last = _partial;
     _partial = '';
-    if (last.trim().isNotEmpty) _phrase(last);
+    if (last.trim().isNotEmpty) _phrase(last, reason == null ? Heard.partial : Heard.broken);
     _done();
     if (!_gone) notifyListeners();
     if (reason != null) _onFailed?.call(reason);

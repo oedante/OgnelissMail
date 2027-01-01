@@ -21,9 +21,10 @@ void main() {
           Iterable<String> cc = const [],
           Iterable<String> bcc = const [],
           Set<String> groups = const {},
+          Iterable<String> spoken = const [],
           bool confirm = true}) =>
       recipientChecks(l10n,
-          account: work, to: addrs(to), cc: addrs(cc), bcc: addrs(bcc), groups: groups, confirm: confirm);
+          account: work, to: addrs(to), cc: addrs(cc), bcc: addrs(bcc), groups: groups, confirm: confirm, spoken: spoken);
 
   test('свои адресаты — вопросов нет', () {
     expect(people(to: ['a@corp.ru'], cc: ['b@msk.corp.ru']), isEmpty);
@@ -33,6 +34,12 @@ void main() {
     final q = people(to: ['a@corp.ru'], bcc: ['x@other.ru']);
     expect(q.single.lines.single, contains('other.ru'));
     expect(people(to: ['a@corp.ru'], bcc: ['x@other.ru'], confirm: false), isEmpty);
+  });
+
+  test('адрес продиктован и не найден в контактах — виден до отправки', () {
+    final q = people(to: ['a@corp.ru'], spoken: ['a@corp.ru']);
+    expect(q.single.lines.single, allOf(contains('продиктован'), contains('a@corp.ru')));
+    expect(people(to: ['a@corp.ru'], spoken: ['a@corp.ru'], confirm: false), isEmpty);
   });
 
   test('большой список — по всем полям вместе', () {

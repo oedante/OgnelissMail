@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/logging/app_logger.dart';
 import '../../core/permissions/app_permissions.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
@@ -116,6 +117,25 @@ class DictationField {
   /// Что сейчас диктуют: получатели → тема → текст.
   final ValueNotifier<DictationStep> step = ValueNotifier(DictationStep.text);
 
+  /// Что «Деловой стиль» поменял в словах с начала записи.
+  final ValueNotifier<List<({String said, String now})>> edits = ValueNotifier(const []);
+
+  AppLocalizations? _l10n;
+  bool _gone = false;
+
+  /// Строка внизу экрана о последней записи: экран закрыли — и ей не место.
+  AppNotice? _notice;
+
+  /// Запись прервалась: об этом важнее, чем о правках стиля.
+  bool _broke = false;
+
+  void _say(String text, {required String log, String? action, VoidCallback? onAction}) {
+    if (_gone) return;
+    showInlineNotice(text,
+        log: log, actionLabel: action, onAction: onAction, duration: const Duration(seconds: 12));
+    _notice = appNotice.value;
+  }
+
   DictationDoc? _doc;
 
   /// Что из [_doc] уже стоит в поле.
@@ -146,7 +166,44 @@ class DictationField {
   bool _same(DictationPlace p) =>
       _doc != null && (_shown.isEmpty ? _line(p.before) == _line(_doc!.before) : _line(p.before).endsWith(_line(_shown)));
 
-  Future<void> _phrase(String phrase) async {
+  Future<void> _phrase(String phrase, [Heard heard = Heard.sure]) async {
+    var taken = false;
+    try {
+      await _take(phrase, heard, () => taken = true);
+    } catch (e) {
+      AppLogger.warning('Диктовка: фраза не вставлена — $e');
+      _notInserted(() => taken ? _again() : _phrase(phrase, heard));
+      return;
+    }
+    if (heard != Heard.broken) return;
+    _broke = true;
+    _say(_l10n?.tr('dictationUnsure').replaceAll('{text}', _tail(phrase.trim())) ?? '',
+        log: 'Диктовка прервалась на последней фразе');
+  }
+
+  void _notInserted(Future<void> Function() again) => _say(_l10n?.tr('dictationNotInserted') ?? '',
+      log: 'Сказанное не попало в письмо',
+      action: _l10n?.tr('dictationInsertAgain'),
+      onAction: () => unawaited(dictation.enqueue(() async {
+            if (!_gone) await again();
+          })));
+
+  /// Ещё раз вставить то, что уже собрано.
+  Future<void> _again() async {
+    final doc = _doc;
+    if (doc == null) return;
+    try {
+      if (await _show(dictation.listening ? doc.text : doc.finished)) return;
+      // Пока ждали, письмо поправили руками — всё сказанное после курсора.
+      _shown = '';
+      await _show(dictation.listening ? doc.text : doc.finished);
+    } catch (e) {
+      AppLogger.warning('Диктовка: снова не вставлено — $e');
+      _notInserted(_again);
+    }
+  }
+
+  Future<void> _take(String phrase, Heard heard, void Function() taken) async {
     final p = await place();
     if (!_same(p)) {
       _doc = _newDoc(p);
@@ -158,11 +215,12 @@ class DictationField {
       // Приветствие меняется вслед за получателями.
       ..greeting = p.greeting
       ..signature = p.signature;
-    final commands = doc.add(phrase);
+    final commands = doc.add(phrase, heard: heard);
+    taken();
     step.value = doc.step;
     if (!await _show(doc.text)) {
       // Поправили в тот же миг — прежнее не трогаем, фраза — после курсора.
-      _doc = _newDoc(await place())..add(phrase);
+      _doc = _newDoc(await place())..add(phrase, heard: heard);
       _shown = '';
       await _show(_doc!.text);
     }
@@ -183,6 +241,7 @@ class DictationField {
 
   /// Заменить в поле только то, что изменилось.
   Future<bool> _show(String now) async {
+    edits.value = business ? _doc?.edits ?? const [] : const [];
     if (now == _shown) return true;
     var same = 0;
     while (same < now.length && same < _shown.length && now[same] == _shown[same]) {
@@ -198,13 +257,66 @@ class DictationField {
     final doc = _doc;
     if (doc == null) return;
     final p = await place();
-    if (_same(p) && p.after.trim().isEmpty) await _show(doc.finished);
+    if (_same(p) && p.after.trim().isEmpty) {
+      try {
+        await _show(doc.finished);
+      } catch (e) {
+        AppLogger.warning('Диктовка: конец не вставлен — $e');
+        _notInserted(_again);
+        return;
+      }
+      if (doc.business && doc.edits.isNotEmpty && !_broke) _offerSaid(doc);
+    }
     if (letter != null && !letter!.hasSubject()) {
       final s = doc.subjectFromText();
       if (s.isNotEmpty) letter!.subject(s, auto: true);
     }
     _doc = null;
     _shown = '';
+  }
+
+  /// Запись закончена, а слова изменены: вернуть сказанные одним нажатием.
+  void _offerSaid(DictationDoc doc) {
+    final shown = _shown;
+    _say(_l10n?.tr('dictationEdited').replaceAll('{style}', _l10n!.tr('dictationBusiness')) ?? '',
+        log: 'Деловой стиль изменил слова',
+        action: _l10n?.tr('dictationAsSaid'),
+        onAction: () => unawaited(dictation.enqueue(() async {
+              // Уже диктуют снова или письмо закрыто.
+              if (_doc != null || _gone) return;
+              _doc = doc;
+              _shown = shown;
+              if (_same(await place())) {
+                doc.business = false;
+                await _show(doc.finished);
+              }
+              _doc = null;
+              _shown = '';
+            })));
+  }
+
+  /// Правки «Делового стиля»: что стоит в письме и как сказано; нажатие
+  /// возвращает сказанное.
+  Future<void> showEdits(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final list = edits.value;
+    final i = await showActionSheet<int>(
+      context,
+      title: l10n.tr('dictationBusiness'),
+      subtitle: l10n.tr('dictationEditsHint'),
+      items: [
+        for (final (i, e) in list.indexed) 
+          ActionSheetItem(
+              value: i, label: e.now, subtitle: '${l10n.tr('dictationAsSaid')}: ${e.said}', icon: AppIcons.undo),
+      ],
+    );
+    if (i == null) return;
+    await dictation.enqueue(() async {
+      final doc = _doc;
+      if (doc == null || !_same(await place())) return;
+      doc.keepSaid(list[i].said);
+      await _show(doc.text);
+    });
   }
 
   /// Получатель добавлен (найден или выбран из подсказок) — дальше тема.
@@ -251,7 +363,7 @@ class DictationField {
     final last = dictation.cut();
     final doc = _doc ?? (last.trim().isEmpty ? null : _newDoc(DictationPlace(before: all.split('\n').last)));
     if (doc == null) return all;
-    if (last.trim().isNotEmpty) doc.add(last);
+    if (last.trim().isNotEmpty) doc.add(last, heard: Heard.partial);
     final was = _shown;
     _doc = null;
     _shown = '';
@@ -313,8 +425,11 @@ class DictationField {
     if (!context.mounted) return;
     business = ref.read(dictationBusinessProvider);
     await prepare?.call();
+    _l10n = l10n;
+    _broke = false;
     _doc = null;
     _shown = '';
+    edits.value = const [];
     // Пустое новое письмо — по шагам; текст уже начат — сразу текст.
     final l = letter;
     step.value = l == null || !(await place()).empty
@@ -393,7 +508,15 @@ class DictationField {
   }
 
   void dispose() {
+    _gone = true;
+    // После разборки экрана: строка внизу перерисовывается сама.
+    if (_notice case final n?) {
+      scheduleMicrotask(() {
+        if (identical(appNotice.value, n)) hideInlineError();
+      });
+    }
     dictation.dispose();
+    edits.dispose();
     step.dispose();
   }
 }
@@ -448,7 +571,7 @@ class DictationStrip extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final letter = field.letter;
     return ListenableBuilder(
-      listenable: Listenable.merge([field.dictation, field.step]),
+      listenable: Listenable.merge([field.dictation, field.step, field.edits]),
       builder: (context, _) {
         final d = field.dictation;
         if (!d.listening) return const SizedBox.shrink();
@@ -526,15 +649,23 @@ class DictationStrip extends ConsumerWidget {
                   Expanded(
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: FilterChip(
-                        key: const ValueKey('dictation_business'),
-                        label: Text(l10n.tr('dictationBusiness')),
-                        selected: ref.watch(dictationBusinessProvider),
-                        onSelected: (on) {
-                          field.setBusiness(on);
-                          unawaited(ref.read(dictationBusinessProvider.notifier).set(on));
-                        },
-                      ),
+                      child: Wrap(spacing: Space.s, children: [
+                        FilterChip(
+                          key: const ValueKey('dictation_business'),
+                          label: Text(l10n.tr('dictationBusiness')),
+                          selected: ref.watch(dictationBusinessProvider),
+                          onSelected: (on) {
+                            field.setBusiness(on);
+                            unawaited(ref.read(dictationBusinessProvider.notifier).set(on));
+                          },
+                        ),
+                        if (field.edits.value.isNotEmpty)
+                          ActionChip(
+                            key: const ValueKey('dictation_edits'),
+                            label: Text(l10n.tr('dictationEdits').replaceAll('{n}', '${field.edits.value.length}')),
+                            onPressed: () => unawaited(field.showEdits(context)),
+                          ),
+                      ]),
                     ),
                   ),
                 Tooltip(

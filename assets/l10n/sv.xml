@@ -4747,4 +4747,12 @@
     <string name="reportContents">Rapportens innehåll</string>
     <string name="reportContentsHint">Inga lösenord, adresserna är dolda. Om du har slagit på detaljerad logg kan den innehålla utdrag ur meddelanden.</string>
     <string name="reportSummary">Uppgifter om appen och enheten</string>
+    <string name="dictationUnsure">Dikteringen avbröts. Kontrollera den sista frasen: ”{text}”</string>
+    <string name="dictationNotInserted">Det du sa lades inte till i meddelandet</string>
+    <string name="dictationInsertAgain">Infoga igen</string>
+    <string name="dictationEdits">Ändringar: {n}</string>
+    <string name="dictationEditsHint">Tryck på en rad för att återställa dina ord</string>
+    <string name="dictationAsSaid">Som det sades</string>
+    <string name="dictationEdited">”{style}” ändrade ord</string>
+    <string name="spokenAddressCheck">Adressen dikterades och finns inte bland dina kontakter: {emails}</string>
 </resources>

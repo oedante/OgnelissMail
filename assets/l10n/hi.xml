@@ -4746,4 +4746,12 @@
     <string name="reportContents">रिपोर्ट में क्या है</string>
     <string name="reportContentsHint">पासवर्ड नहीं हैं, पते छिपे हैं। यदि आपने विस्तृत लॉग चालू किया था, तो उसमें संदेशों के अंश हो सकते हैं।</string>
     <string name="reportSummary">ऐप और डिवाइस की जानकारी</string>
+    <string name="dictationUnsure">डिक्टेशन रुक गया। अंतिम वाक्य जाँचें: “{text}”</string>
+    <string name="dictationNotInserted">आपका बोला हुआ संदेश में नहीं जुड़ा</string>
+    <string name="dictationInsertAgain">फिर से डालें</string>
+    <string name="dictationEdits">बदलाव: {n}</string>
+    <string name="dictationEditsHint">अपने शब्द वापस लाने के लिए पंक्ति पर टैप करें</string>
+    <string name="dictationAsSaid">जैसा बोला गया</string>
+    <string name="dictationEdited">“{style}” ने शब्द बदले</string>
+    <string name="spokenAddressCheck">यह पता बोलकर लिखा गया है और संपर्कों में नहीं है: {emails}</string>
 </resources>

@@ -17,7 +17,8 @@ const manyRecipientsThreshold = 8;
 
 /// Что проверить в получателях: группы рассылки, большой список, адреса вне
 /// организации. [groups] — адреса групп (в нижнем регистре); [confirm] —
-/// настройка «Проверять получателей».
+/// настройка «Проверять получателей»; [spoken] — адреса, продиктованные по
+/// буквам и не найденные в контактах: распознаватель мог ослышаться.
 List<SendCheckItem> recipientChecks(
   AppLocalizations l10n, {
   required AccountModel? account,
@@ -26,6 +27,7 @@ List<SendCheckItem> recipientChecks(
   required List<EmailAddress> bcc,
   required Set<String> groups,
   required bool confirm,
+  Iterable<String> spoken = const [],
 }) {
   // Группы рассылки: письмо уйдёт всем их участникам — одна строка в «Кому»
   // может означать сотни человек (раскрыть группу можно нажатием).
@@ -39,6 +41,7 @@ List<SendCheckItem> recipientChecks(
     if (confirm && all.length >= manyRecipientsThreshold)
       l10n.tr('goesToNRecipients').replaceAll('{n}', '${all.length}'),
     if (external.isNotEmpty) externalRecipientsLine(external, l10n),
+    if (confirm && spoken.isNotEmpty) l10n.tr('spokenAddressCheck').replaceAll('{emails}', spoken.join(', ')),
   ];
   return [
     if (lists.isNotEmpty)

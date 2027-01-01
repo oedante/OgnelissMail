@@ -4801,4 +4801,12 @@
     <string name="reportContents">Что в отчёте</string>
     <string name="reportContentsHint">Паролей нет, адреса скрыты. Если вы включали подробный журнал, в нём могут быть фрагменты писем.</string>
     <string name="reportSummary">Сведения о приложении и устройстве</string>
+    <string name="dictationUnsure">Диктовка прервалась. Проверьте последнюю фразу: «{text}»</string>
+    <string name="dictationNotInserted">Сказанное не попало в письмо</string>
+    <string name="dictationInsertAgain">Вставить снова</string>
+    <string name="dictationEdits">Правки: {n}</string>
+    <string name="dictationEditsHint">Нажмите на строку, чтобы вернуть сказанные слова</string>
+    <string name="dictationAsSaid">Как сказано</string>
+    <string name="dictationEdited">«{style}» — слова изменены</string>
+    <string name="spokenAddressCheck">Адрес продиктован голосом, в контактах его нет: {emails}</string>
 </resources>

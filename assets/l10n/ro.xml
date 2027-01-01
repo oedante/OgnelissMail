@@ -4774,4 +4774,12 @@
     <string name="reportContents">Conținutul raportului</string>
     <string name="reportContentsHint">Fără parole, adresele sunt ascunse. Dacă ați activat jurnalul detaliat, acesta poate conține fragmente de mesaje.</string>
     <string name="reportSummary">Date despre aplicație și dispozitiv</string>
+    <string name="dictationUnsure">Dictarea s-a întrerupt. Verificați ultima frază: „{text}”</string>
+    <string name="dictationNotInserted">Textul dictat nu a fost inserat în mesaj</string>
+    <string name="dictationInsertAgain">Inserați din nou</string>
+    <string name="dictationEdits">Modificări: {n}</string>
+    <string name="dictationEditsHint">Atingeți un rând pentru a reveni la cuvintele dvs.</string>
+    <string name="dictationAsSaid">Așa cum am spus</string>
+    <string name="dictationEdited">„{style}” a schimbat cuvinte</string>
+    <string name="spokenAddressCheck">Această adresă a fost dictată și nu este în contacte: {emails}</string>
 </resources>

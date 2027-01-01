@@ -4753,4 +4753,12 @@
     <string name="reportContents">Contenu du rapport</string>
     <string name="reportContentsHint">Aucun mot de passe, les adresses sont masquées. Si vous avez activé le journal détaillé, il peut contenir des extraits de messages.</string>
     <string name="reportSummary">Informations sur l’application et l’appareil</string>
+    <string name="dictationUnsure">La dictée a été interrompue. Vérifiez la dernière phrase : « {text} »</string>
+    <string name="dictationNotInserted">Vos paroles n’ont pas été insérées dans le message</string>
+    <string name="dictationInsertAgain">Réinsérer</string>
+    <string name="dictationEdits">Modifications : {n}</string>
+    <string name="dictationEditsHint">Touchez une ligne pour rétablir vos mots</string>
+    <string name="dictationAsSaid">Comme dicté</string>
+    <string name="dictationEdited">« {style} » a modifié des mots</string>
+    <string name="spokenAddressCheck">Cette adresse a été dictée et n’est pas dans vos contacts : {emails}</string>
 </resources>

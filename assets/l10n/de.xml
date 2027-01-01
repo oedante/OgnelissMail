@@ -4747,4 +4747,12 @@
     <string name="reportContents">Inhalt des Berichts</string>
     <string name="reportContentsHint">Keine Passwörter, Adressen sind verdeckt. War das ausführliche Protokoll eingeschaltet, kann es Ausschnitte aus Nachrichten enthalten.</string>
     <string name="reportSummary">Angaben zu App und Gerät</string>
+    <string name="dictationUnsure">Das Diktat wurde unterbrochen. Prüfen Sie den letzten Satz: „{text}“</string>
+    <string name="dictationNotInserted">Das Gesagte wurde nicht in die Nachricht eingefügt</string>
+    <string name="dictationInsertAgain">Erneut einfügen</string>
+    <string name="dictationEdits">Änderungen: {n}</string>
+    <string name="dictationEditsHint">Tippen Sie auf eine Zeile, um Ihre Worte wiederherzustellen</string>
+    <string name="dictationAsSaid">Wie gesagt</string>
+    <string name="dictationEdited">„{style}“ hat Wörter geändert</string>
+    <string name="spokenAddressCheck">Diese Adresse wurde diktiert und steht nicht in den Kontakten: {emails}</string>
 </resources>

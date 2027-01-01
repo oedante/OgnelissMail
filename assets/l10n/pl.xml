@@ -4801,4 +4801,12 @@
     <string name="reportContents">Zawartość raportu</string>
     <string name="reportContentsHint">Bez haseł, adresy są ukryte. Jeśli włączono szczegółowy dziennik, może zawierać fragmenty wiadomości.</string>
     <string name="reportSummary">Informacje o aplikacji i urządzeniu</string>
+    <string name="dictationUnsure">Dyktowanie zostało przerwane. Sprawdź ostatnie zdanie: „{text}”</string>
+    <string name="dictationNotInserted">Podyktowany tekst nie trafił do wiadomości</string>
+    <string name="dictationInsertAgain">Wstaw ponownie</string>
+    <string name="dictationEdits">Zmiany: {n}</string>
+    <string name="dictationEditsHint">Dotknij wiersza, aby przywrócić swoje słowa</string>
+    <string name="dictationAsSaid">Jak powiedziano</string>
+    <string name="dictationEdited">„{style}” – słowa zmienione</string>
+    <string name="spokenAddressCheck">Ten adres podyktowano, nie ma go w kontaktach: {emails}</string>
 </resources>

@@ -287,4 +287,99 @@ void main() {
     expect(auto(['Привет']), '');
     expect(auto(['Hello Ann. The report is ready.'], lang: 'en'), 'The report is ready');
   });
+
+  group('отмена, «дословно» и недослушанное (01.01.2027)', () {
+    DictationDoc after(List<String> phrases, {bool business = false, bool letter = true}) {
+      final d = doc(business: business, letter: letter);
+      phrases.forEach(d.add);
+      return d;
+    }
+
+    test('«верни как было» — после каждого удаления и замены', () {
+      for (final cut in ['удали последнее предложение', 'удали последнюю фразу', 'удали последнее слово', 'удали всё']) {
+        final d = after(['акт готов', 'Счёт отправили вчера', cut]);
+        expect(d.finished, isNot('Акт готов. Счёт отправили вчера.'), reason: cut);
+        expect(d.add('верни как было'), isEmpty);
+        expect(d.finished, 'Акт готов. Счёт отправили вчера.', reason: cut);
+      }
+      final d = after(['счёт отправили вчера', 'замени вчера на сегодня']);
+      expect(d.finished, 'Счёт отправили сегодня.');
+      d.add('верни удалённое');
+      expect(d.finished, 'Счёт отправили вчера.');
+    });
+
+    test('по шагам назад; сказанное после удаления остаётся', () {
+      final d = after(['акт готов', 'Счёт отправили вчера', 'удали последнее предложение', 'Договор подписан', 'удали всё', 'Ждём ответа']);
+      expect(d.finished, 'Ждём ответа.');
+      d.add('верни как было');
+      expect(d.finished, 'Акт готов. Договор подписан. Ждём ответа.');
+      d.add('верни как было');
+      expect(d.finished, 'Акт готов. Счёт отправили вчера. Договор подписан. Ждём ответа.');
+      d.add('удали последнюю фразу');
+      expect(d.finished, 'Акт готов. Счёт отправили вчера. Договор подписан.');
+    });
+
+    test('отменять нечего — это слова письма', () {
+      expect(after(['верните обратно']).finished, contains('ерните обратно'));
+    });
+
+    test('«удали последнюю фразу» после команды убирает сказанное, а не команду', () {
+      final d = after(['акт готов', 'Счёт отправили вчера', 'замени вчера на сегодня', 'удали последнюю фразу']);
+      expect(d.finished, 'Акт готов.');
+    });
+
+    test('«дословно» — текст, а не команда, и слова не меняются', () {
+      expect(after(['акт готов', 'дословно удали последнее предложение']).finished, contains('дали последнее предложение'));
+      expect(after(['акт готов', 'дословно', 'удали всё']).finished, contains('дали всё'));
+      expect(after(['дословно', 'акт готов', 'удали последнюю фразу']).finished, isEmpty, reason: 'только одна фраза');
+      final d = after(['дословно привет ребята косяк наш'], business: true);
+      expect(d.finished.toLowerCase(), contains('косяк'));
+      expect(d.edits, isEmpty);
+      final s = doc(step: DictationStep.subject);
+      expect((s.add('дословно Тема закрыта').single as SaidSubject).text, 'Тема закрыта');
+    });
+
+    test('недослушанная фраза ничего не удаляет и не заменяет', () {
+      for (final heard in [Heard.partial, Heard.broken]) {
+        final d = after(['акт готов', 'Счёт отправили вчера']);
+        for (final cut in ['удали всё', 'удали последнее предложение', 'замени вчера на сегодня']) {
+          expect(d.add(cut, heard: heard), isEmpty);
+          expect(d.finished, 'Акт готов. Счёт отправили вчера.', reason: '$cut, $heard');
+        }
+      }
+    });
+
+    test('связь оборвалась — получатели не добавляются; «Готово» — добавляются', () {
+      expect(doc(step: DictationStep.to).add('Ветров Антон', heard: Heard.broken), isEmpty);
+      expect(doc(step: DictationStep.to).add('ivan собака mail точка ru', heard: Heard.broken), isEmpty);
+      expect(doc(step: DictationStep.to).add('Ветров Антон', heard: Heard.partial).single, isA<SaidPeople>());
+    });
+
+    test('правки «Делового стиля» видны, и сказанное возвращается', () {
+      final d = after(['это наш косяк', 'Акт готов'], business: true);
+      d.text;
+      expect(d.edits, hasLength(1));
+      expect(d.edits.single.said.toLowerCase(), contains('косяк'));
+      expect(d.edits.single.now.toLowerCase(), isNot(contains('косяк')));
+      d.keepSaid(d.edits.single.said);
+      expect(d.finished.toLowerCase(), contains('косяк'));
+      expect(d.edits, isEmpty);
+    });
+
+    test('длинная диктовка: собранное по фразам — то же, что с чистого листа', () {
+      const base = ['мы отправили документы', 'Прошу сообщить когда будет готов акт', 'наверное перенесём встречу', 'если есть вопросы пишите мне'];
+      for (final business in [false, true]) {
+        final step = doc(business: business);
+        for (var i = 0; i < 40; i++) {
+          step.add(base[i % 4]);
+          step.text;
+        }
+        final once = doc(business: business);
+        for (var i = 0; i < 40; i++) {
+          once.add(base[i % 4]);
+        }
+        expect(step.finished, once.finished);
+      }
+    });
+  });
 }

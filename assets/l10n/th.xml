@@ -4720,4 +4720,12 @@
     <string name="reportContents">เนื้อหาในรายงาน</string>
     <string name="reportContentsHint">ไม่มีรหัสผ่านและที่อยู่ถูกซ่อนไว้ หากคุณเปิดบันทึกแบบละเอียด อาจมีบางส่วนของข้อความอยู่ในนั้น</string>
     <string name="reportSummary">ข้อมูลแอปและอุปกรณ์</string>
+    <string name="dictationUnsure">การป้อนตามคำบอกหยุดชะงัก โปรดตรวจสอบประโยคสุดท้าย: “{text}”</string>
+    <string name="dictationNotInserted">สิ่งที่คุณพูดไม่ได้ถูกใส่ลงในข้อความ</string>
+    <string name="dictationInsertAgain">แทรกอีกครั้ง</string>
+    <string name="dictationEdits">การแก้ไข: {n}</string>
+    <string name="dictationEditsHint">แตะบรรทัดเพื่อคืนคำพูดเดิมของคุณ</string>
+    <string name="dictationAsSaid">ตามที่พูด</string>
+    <string name="dictationEdited">“{style}” เปลี่ยนคำบางคำ</string>
+    <string name="spokenAddressCheck">ที่อยู่นี้มาจากการบอกและไม่มีในรายชื่อติดต่อ: {emails}</string>
 </resources>

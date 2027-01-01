@@ -4720,4 +4720,12 @@
     <string name="reportContents">报告内容</string>
     <string name="reportContentsHint">不含密码，地址已隐藏。如果您开启过详细日志，其中可能包含邮件片段。</string>
     <string name="reportSummary">应用和设备信息</string>
+    <string name="dictationUnsure">听写已中断。请检查最后一句：“{text}”</string>
+    <string name="dictationNotInserted">您说的内容未插入邮件</string>
+    <string name="dictationInsertAgain">重新插入</string>
+    <string name="dictationEdits">修改：{n}</string>
+    <string name="dictationEditsHint">点按一行可恢复您的原话</string>
+    <string name="dictationAsSaid">按原话</string>
+    <string name="dictationEdited">“{style}”修改了部分用词</string>
+    <string name="spokenAddressCheck">此地址为语音输入，不在通讯录中：{emails}</string>
 </resources>

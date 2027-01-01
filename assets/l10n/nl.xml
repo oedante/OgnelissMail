@@ -4747,4 +4747,12 @@
     <string name="reportContents">Inhoud van het rapport</string>
     <string name="reportContentsHint">Geen wachtwoorden, adressen zijn verborgen. Als u het uitgebreide logboek had ingeschakeld, kan het fragmenten van berichten bevatten.</string>
     <string name="reportSummary">Gegevens over app en apparaat</string>
+    <string name="dictationUnsure">Het dicteren is onderbroken. Controleer de laatste zin: “{text}”</string>
+    <string name="dictationNotInserted">Wat u zei, is niet in het bericht ingevoegd</string>
+    <string name="dictationInsertAgain">Opnieuw invoegen</string>
+    <string name="dictationEdits">Wijzigingen: {n}</string>
+    <string name="dictationEditsHint">Tik op een regel om uw eigen woorden terug te zetten</string>
+    <string name="dictationAsSaid">Zoals gezegd</string>
+    <string name="dictationEdited">“{style}” heeft woorden gewijzigd</string>
+    <string name="spokenAddressCheck">Dit adres is gedicteerd en staat niet in uw contacten: {emails}</string>
 </resources>

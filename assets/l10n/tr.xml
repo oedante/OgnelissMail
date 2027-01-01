@@ -4741,4 +4741,12 @@
     <string name="reportContents">Raporun içeriği</string>
     <string name="reportContentsHint">Parola yok, adresler gizli. Ayrıntılı günlüğü açtıysanız içinde ileti parçaları bulunabilir.</string>
     <string name="reportSummary">Uygulama ve cihaz bilgileri</string>
+    <string name="dictationUnsure">Dikte kesildi. Son cümleyi kontrol edin: “{text}”</string>
+    <string name="dictationNotInserted">Söyledikleriniz iletiye eklenmedi</string>
+    <string name="dictationInsertAgain">Yeniden ekle</string>
+    <string name="dictationEdits">Değişiklikler: {n}</string>
+    <string name="dictationEditsHint">Kendi sözlerinizi geri almak için satıra dokunun</string>
+    <string name="dictationAsSaid">Söylendiği gibi</string>
+    <string name="dictationEdited">“{style}” bazı sözcükleri değiştirdi</string>
+    <string name="spokenAddressCheck">Bu adres dikte edildi ve kişilerinizde yok: {emails}</string>
 </resources>

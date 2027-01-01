@@ -4747,4 +4747,12 @@
     <string name="reportContents">What the report contains</string>
     <string name="reportContentsHint">No passwords; addresses are masked. If you turned on detailed logging, the log may contain fragments of messages.</string>
     <string name="reportSummary">App and device details</string>
+    <string name="dictationUnsure">Dictation was interrupted. Check the last phrase: “{text}”</string>
+    <string name="dictationNotInserted">What you said was not added to the message</string>
+    <string name="dictationInsertAgain">Insert again</string>
+    <string name="dictationEdits">Changes: {n}</string>
+    <string name="dictationEditsHint">Tap a line to restore your own words</string>
+    <string name="dictationAsSaid">As spoken</string>
+    <string name="dictationEdited">“{style}” changed some words</string>
+    <string name="spokenAddressCheck">This address was dictated and is not in your contacts: {emails}</string>
 </resources>

@@ -4850,4 +4850,12 @@
     <string name="reportContents">محتوى التقرير</string>
     <string name="reportContentsHint">لا توجد كلمات مرور، والعناوين مخفية. إذا فعّلت السجل المفصّل فقد يحتوي على مقتطفات من الرسائل.</string>
     <string name="reportSummary">معلومات التطبيق والجهاز</string>
+    <string name="dictationUnsure">انقطع الإملاء. تحقق من آخر عبارة: «{text}»</string>
+    <string name="dictationNotInserted">لم تتم إضافة ما قلته إلى الرسالة</string>
+    <string name="dictationInsertAgain">إدراج مرة أخرى</string>
+    <string name="dictationEdits">التعديلات: {n}</string>
+    <string name="dictationEditsHint">اضغط على سطر لاستعادة كلماتك</string>
+    <string name="dictationAsSaid">كما قيل</string>
+    <string name="dictationEdited">غيّر «{style}» بعض الكلمات</string>
+    <string name="spokenAddressCheck">تم إملاء هذا العنوان وهو غير موجود في جهات الاتصال: {emails}</string>
 </resources>

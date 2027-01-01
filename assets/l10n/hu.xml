@@ -4741,4 +4741,12 @@
     <string name="reportContents">A jelentés tartalma</string>
     <string name="reportContentsHint">Jelszavak nincsenek benne, a címek el vannak rejtve. Ha bekapcsolta a részletes naplót, levélrészletek lehetnek benne.</string>
     <string name="reportSummary">Az alkalmazás és az eszköz adatai</string>
+    <string name="dictationUnsure">A diktálás megszakadt. Ellenőrizze az utolsó mondatot: „{text}”</string>
+    <string name="dictationNotInserted">A diktált szöveg nem került be a levélbe</string>
+    <string name="dictationInsertAgain">Beszúrás újra</string>
+    <string name="dictationEdits">Módosítások: {n}</string>
+    <string name="dictationEditsHint">Koppintson egy sorra a saját szavai visszaállításához</string>
+    <string name="dictationAsSaid">Ahogy elhangzott</string>
+    <string name="dictationEdited">„{style}” – szavak módosítva</string>
+    <string name="spokenAddressCheck">Ezt a címet lediktálták, és nincs a névjegyek között: {emails}</string>
 </resources>

@@ -4747,4 +4747,12 @@
     <string name="reportContents">Contenuto del rapporto</string>
     <string name="reportContentsHint">Nessuna password, gli indirizzi sono nascosti. Se avete attivato il registro dettagliato, può contenere frammenti di messaggi.</string>
     <string name="reportSummary">Dati sull’app e sul dispositivo</string>
+    <string name="dictationUnsure">La dettatura si è interrotta. Controllate l’ultima frase: «{text}»</string>
+    <string name="dictationNotInserted">Il testo dettato non è stato inserito nel messaggio</string>
+    <string name="dictationInsertAgain">Inserisci di nuovo</string>
+    <string name="dictationEdits">Modifiche: {n}</string>
+    <string name="dictationEditsHint">Toccate una riga per ripristinare le vostre parole</string>
+    <string name="dictationAsSaid">Come dettato</string>
+    <string name="dictationEdited">«{style}» ha cambiato alcune parole</string>
+    <string name="spokenAddressCheck">Questo indirizzo è stato dettato e non è nei contatti: {emails}</string>
 </resources>

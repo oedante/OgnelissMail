@@ -19,6 +19,8 @@ import 'package:ogneliss/features/mail/widgets/quick_reply_bar.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/security/managed_config.dart';
 import 'package:ogneliss/services/speech/dictation.dart';
+import 'package:ogneliss/services/speech/dictation_doc.dart';
+import 'package:ogneliss/widgets/common/dictation_strip.dart';
 import 'package:ogneliss/widgets/common/inline_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -135,6 +137,97 @@ void main() {
     expect(strip, findsNothing);
   });
 
+  testWidgets('Связь оборвалась посреди фразы: текст остаётся, человека просят проверить', (t) async {
+    await pump(t);
+    await mic(t);
+    await native(t, 'phrase', {'text': 'Акт готов'});
+    await native(t, 'partial', {'text': 'Счёт отправили вчера'});
+    await native(t, 'failed', {'reason': 'network'});
+    expect(text(t), 'Акт готов. Счёт отправили вчера.');
+    expect(appNotice.value!.text, _ru.tr('dictationUnsure').replaceAll('{text}', 'Счёт отправили вчера'));
+    hideInlineError();
+  });
+
+  testWidgets('«Деловой стиль»: правки видны и возвращаются — во время записи и после', (t) async {
+    await prefs.setBool('dictation_business', true);
+    await pump(t);
+    await mic(t);
+    await native(t, 'phrase', {'text': 'Это наш косяк'});
+    expect(text(t).toLowerCase(), isNot(contains('косяк')));
+    final chip = find.byKey(const ValueKey('dictation_edits'));
+    await t.tap(chip);
+    await t.pumpAndSettle();
+    await t.tap(find.textContaining('косяк'));
+    await t.pumpAndSettle();
+    expect(text(t), contains('косяк'));
+    expect(chip, findsNothing);
+
+    await native(t, 'phrase', {'text': 'Там тоже наш косяк'});
+    await t.tap(find.text(_ru.tr('done')));
+    await t.pumpAndSettle();
+    expect('косяк'.allMatches(text(t)), hasLength(1));
+    expect(appNotice.value!.actionLabel, _ru.tr('dictationAsSaid'));
+    appNotice.value!.onAction!();
+    await t.pumpAndSettle();
+    expect('косяк'.allMatches(text(t)), hasLength(2));
+    hideInlineError();
+  });
+
+  testWidgets('Письмо закрыли — строки о правках больше нет', (t) async {
+    await prefs.setBool('dictation_business', true);
+    await pump(t);
+    await mic(t);
+    await native(t, 'phrase', {'text': 'Это наш косяк'});
+    await t.tap(find.text(_ru.tr('done')));
+    await t.pumpAndSettle();
+    expect(appNotice.value, isNotNull);
+    await t.pumpWidget(const SizedBox());
+    await t.pumpAndSettle();
+    expect(appNotice.value, isNull);
+  });
+
+  testWidgets('Поле не приняло текст — «Вставить снова»', (t) async {
+    var broken = true;
+    var got = '';
+    final field = DictationField(
+      place: () async => DictationPlace(before: got),
+      insert: (text, cut) async {
+        if (broken) throw StateError('редактор не отвечает');
+        got = got.substring(0, got.length - cut.length) + text;
+        return true;
+      },
+    );
+    await t.pumpWidget(ProviderScope(
+      overrides: [databaseProvider.overrideWithValue(db), sharedPrefsProvider.overrideWithValue(prefs)],
+      child: MaterialApp(
+        locale: const Locale('ru'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: Scaffold(body: DictationButton(field: field)),
+      ),
+    ));
+    await t.pumpAndSettle();
+    await mic(t);
+    await native(t, 'phrase', {'text': 'Акт готов'});
+    expect(got, isEmpty);
+    expect(appNotice.value!.text, _ru.tr('dictationNotInserted'));
+    final again = appNotice.value!.onAction!;
+    broken = false;
+    again();
+    await t.pumpAndSettle();
+    expect(got, 'Акт готов');
+    await native(t, 'phrase', {'text': 'Счёт отправили'});
+    expect(got, 'Акт готов. Счёт отправили', reason: 'без повторов');
+    await t.pumpWidget(const SizedBox());
+    field.dispose();
+    hideInlineError();
+  });
+
   testWidgets('«Деловой стиль» выключен, пока не включили; посреди записи — туда и обратно', (t) async {
     await pump(t);
     await mic(t);
@@ -247,7 +340,7 @@ void main() {
     await native(t, 'failed', {'reason': 'network', 'code': 2});
     expect(text(t), 'Добрый день!');
     expect(strip, findsNothing);
-    expect(appNotice.value?.text, _ru.tr('dictationStopped'));
+    expect(appNotice.value?.text, _ru.tr('dictationUnsure').replaceAll('{text}', 'добрый день'));
     hideInlineError();
   });
 

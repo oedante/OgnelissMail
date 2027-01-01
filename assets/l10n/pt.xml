@@ -4747,4 +4747,12 @@
     <string name="reportContents">Conteúdo do relatório</string>
     <string name="reportContentsHint">Sem senhas; os endereços estão ocultos. Se você ativou o registro detalhado, ele pode conter trechos de mensagens.</string>
     <string name="reportSummary">Dados do aplicativo e do dispositivo</string>
+    <string name="dictationUnsure">O ditado foi interrompido. Verifique a última frase: “{text}”</string>
+    <string name="dictationNotInserted">O que você disse não foi inserido na mensagem</string>
+    <string name="dictationInsertAgain">Inserir novamente</string>
+    <string name="dictationEdits">Alterações: {n}</string>
+    <string name="dictationEditsHint">Toque em uma linha para restaurar suas palavras</string>
+    <string name="dictationAsSaid">Como foi dito</string>
+    <string name="dictationEdited">“{style}” alterou palavras</string>
+    <string name="spokenAddressCheck">Este endereço foi ditado e não está nos contatos: {emails}</string>
 </resources>

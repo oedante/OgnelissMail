@@ -4772,4 +4772,12 @@
     <string name="reportContents">תוכן הדוח</string>
     <string name="reportContentsHint">אין סיסמאות, והכתובות מוסתרות. אם הפעלת יומן מפורט, ייתכן שיש בו קטעים מהודעות.</string>
     <string name="reportSummary">פרטי האפליקציה והמכשיר</string>
+    <string name="dictationUnsure">ההכתבה נקטעה. בדקו את המשפט האחרון: „{text}”</string>
+    <string name="dictationNotInserted">הטקסט שהוכתב לא נוסף להודעה</string>
+    <string name="dictationInsertAgain">הוספה שוב</string>
+    <string name="dictationEdits">שינויים: {n}</string>
+    <string name="dictationEditsHint">הקישו על שורה כדי לשחזר את מילותיכם</string>
+    <string name="dictationAsSaid">כפי שנאמר</string>
+    <string name="dictationEdited">„{style}” שינה מילים</string>
+    <string name="spokenAddressCheck">הכתובת הוכתבה ואינה באנשי הקשר: {emails}</string>
 </resources>

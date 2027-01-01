@@ -4720,4 +4720,12 @@
     <string name="reportContents">Nội dung báo cáo</string>
     <string name="reportContentsHint">Không có mật khẩu, địa chỉ đã được che. Nếu bạn đã bật nhật ký chi tiết, trong đó có thể có các đoạn thư.</string>
     <string name="reportSummary">Thông tin ứng dụng và thiết bị</string>
+    <string name="dictationUnsure">Đọc chính tả bị gián đoạn. Hãy kiểm tra câu cuối: “{text}”</string>
+    <string name="dictationNotInserted">Nội dung bạn nói chưa được chèn vào thư</string>
+    <string name="dictationInsertAgain">Chèn lại</string>
+    <string name="dictationEdits">Thay đổi: {n}</string>
+    <string name="dictationEditsHint">Chạm vào một dòng để khôi phục lời bạn nói</string>
+    <string name="dictationAsSaid">Như đã nói</string>
+    <string name="dictationEdited">“{style}” đã thay đổi một số từ</string>
+    <string name="spokenAddressCheck">Địa chỉ này được đọc chính tả và không có trong danh bạ: {emails}</string>
 </resources>

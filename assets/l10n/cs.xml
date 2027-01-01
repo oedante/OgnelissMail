@@ -4780,4 +4780,12 @@
     <string name="reportContents">Obsah zprávy pro podporu</string>
     <string name="reportContentsHint">Bez hesel, adresy jsou skryté. Pokud jste zapnuli podrobný protokol, může obsahovat úryvky zpráv.</string>
     <string name="reportSummary">Údaje o aplikaci a zařízení</string>
+    <string name="dictationUnsure">Diktování bylo přerušeno. Zkontrolujte poslední větu: „{text}“</string>
+    <string name="dictationNotInserted">Nadiktovaný text se do zprávy nevložil</string>
+    <string name="dictationInsertAgain">Vložit znovu</string>
+    <string name="dictationEdits">Úpravy: {n}</string>
+    <string name="dictationEditsHint">Klepnutím na řádek vrátíte svá slova</string>
+    <string name="dictationAsSaid">Jak bylo řečeno</string>
+    <string name="dictationEdited">„{style}“ – slova změněna</string>
+    <string name="spokenAddressCheck">Tato adresa byla nadiktována a není v kontaktech: {emails}</string>
 </resources>

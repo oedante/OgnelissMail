@@ -4720,4 +4720,12 @@
     <string name="reportContents">レポートの内容</string>
     <string name="reportContentsHint">パスワードは含まれず、アドレスは伏せられています。詳細ログを有効にした場合は、メッセージの一部が含まれることがあります。</string>
     <string name="reportSummary">アプリとデバイスの情報</string>
+    <string name="dictationUnsure">音声入力が中断されました。最後の文を確認してください:「{text}」</string>
+    <string name="dictationNotInserted">話した内容はメッセージに入力されませんでした</string>
+    <string name="dictationInsertAgain">もう一度挿入</string>
+    <string name="dictationEdits">変更: {n}</string>
+    <string name="dictationEditsHint">行をタップすると元の言葉に戻ります</string>
+    <string name="dictationAsSaid">話したとおり</string>
+    <string name="dictationEdited">「{style}」で言葉が変更されました</string>
+    <string name="spokenAddressCheck">このアドレスは音声入力されたもので、連絡先にありません: {emails}</string>
 </resources>

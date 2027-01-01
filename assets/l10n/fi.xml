@@ -4747,4 +4747,12 @@
     <string name="reportContents">Raportin sisältö</string>
     <string name="reportContentsHint">Ei salasanoja, osoitteet on piilotettu. Jos otit yksityiskohtaisen lokin käyttöön, siinä voi olla katkelmia viesteistä.</string>
     <string name="reportSummary">Sovelluksen ja laitteen tiedot</string>
+    <string name="dictationUnsure">Sanelu keskeytyi. Tarkista viimeinen lause: ”{text}”</string>
+    <string name="dictationNotInserted">Sanottu teksti ei siirtynyt viestiin</string>
+    <string name="dictationInsertAgain">Lisää uudelleen</string>
+    <string name="dictationEdits">Muutokset: {n}</string>
+    <string name="dictationEditsHint">Palauta omat sanasi napauttamalla riviä</string>
+    <string name="dictationAsSaid">Kuten sanottiin</string>
+    <string name="dictationEdited">”{style}” muutti sanoja</string>
+    <string name="spokenAddressCheck">Osoite saneltiin, eikä sitä ole yhteystiedoissa: {emails}</string>
 </resources>

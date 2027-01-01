@@ -4720,4 +4720,12 @@
     <string name="reportContents">Isi laporan</string>
     <string name="reportContentsHint">Tanpa kata sandi, alamat disamarkan. Jika Anda mengaktifkan log terperinci, isinya mungkin memuat potongan pesan.</string>
     <string name="reportSummary">Detail aplikasi dan perangkat</string>
+    <string name="dictationUnsure">Dikte terputus. Periksa kalimat terakhir: “{text}”</string>
+    <string name="dictationNotInserted">Ucapan Anda tidak masuk ke pesan</string>
+    <string name="dictationInsertAgain">Sisipkan lagi</string>
+    <string name="dictationEdits">Perubahan: {n}</string>
+    <string name="dictationEditsHint">Ketuk baris untuk mengembalikan kata-kata Anda</string>
+    <string name="dictationAsSaid">Seperti diucapkan</string>
+    <string name="dictationEdited">“{style}” mengubah beberapa kata</string>
+    <string name="spokenAddressCheck">Alamat ini didiktekan dan tidak ada di kontak: {emails}</string>
 </resources>

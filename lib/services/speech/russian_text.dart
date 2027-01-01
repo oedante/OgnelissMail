@@ -16,7 +16,7 @@ import 'business_tone.dart';
 
 /// Кусок фразы: слова и знак после них.
 class SpokenPart {
-  SpokenPart(this.text, {this.end = '', this.brk = '', this.pause = false});
+  SpokenPart(this.text, {this.end = '', this.brk = '', this.pause = false, this.literal = false});
 
   String text;
 
@@ -29,6 +29,11 @@ class SpokenPart {
   /// С этого куска начинается фраза распознавателя (перед ним — пауза);
   /// иначе перед ним — заглавная буква посреди фразы или знак.
   final bool pause;
+
+  /// Сказано «дословно …»: не команда, и «деловой стиль» слов не меняет.
+  bool literal;
+
+  SpokenPart copy() => SpokenPart(text, end: end, brk: brk, pause: pause, literal: literal);
 }
 
 abstract final class RussianText {

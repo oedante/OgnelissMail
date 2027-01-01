@@ -4747,4 +4747,12 @@
     <string name="reportContents">Contenido del informe</string>
     <string name="reportContentsHint">Sin contraseñas; las direcciones están ocultas. Si activó el registro detallado, puede contener fragmentos de mensajes.</string>
     <string name="reportSummary">Datos de la aplicación y del dispositivo</string>
+    <string name="dictationUnsure">El dictado se interrumpió. Compruebe la última frase: «{text}»</string>
+    <string name="dictationNotInserted">Lo dicho no se añadió al mensaje</string>
+    <string name="dictationInsertAgain">Insertar de nuevo</string>
+    <string name="dictationEdits">Cambios: {n}</string>
+    <string name="dictationEditsHint">Toque una línea para recuperar sus palabras</string>
+    <string name="dictationAsSaid">Como lo dije</string>
+    <string name="dictationEdited">«{style}» cambió palabras</string>
+    <string name="spokenAddressCheck">Esta dirección se dictó y no está en sus contactos: {emails}</string>
 </resources>

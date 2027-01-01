@@ -4773,8 +4773,24 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// похожих.
   ({List<List<String>> rest, bool copy})? _spoken;
 
+  /// Адреса, продиктованные по буквам.
+  final Set<String> _spokenAddresses = {};
+
+  /// Из них — те, что в письме и которых нет в контактах.
+  Future<List<String>> _unknownSpoken() async {
+    final out = <String>[];
+    for (final r in [..._toRecipients, ..._ccRecipients, ..._bccRecipients]) {
+      final a = r.email.trim().toLowerCase();
+      if (!_spokenAddresses.contains(a)) continue;
+      final known = await safeAsync(() => _localPeople(a)) ?? const <ContactModel>[];
+      if (!known.any((c) => c.email.trim().toLowerCase() == a)) out.add(a);
+    }
+    return out;
+  }
+
   Future<bool> _dictatePeople(String names, {required bool copy}) {
     if (SpokenPeople.address(names) case final a?) {
+      _spokenAddresses.add(a.toLowerCase());
       _addSpoken(ContactModel(id: 'spoken:$a', email: a, displayName: ''), copy: copy);
       return Future.value(true);
     }
@@ -5537,6 +5553,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final body = await _getBodyHtmlAsync();
     if (!mounted) return false;
 
+    final spoken = await _unknownSpoken();
+    if (!mounted) return false;
     final unencrypted = _smimeMissingPeers();
     final items = [
       if (unencrypted.isNotEmpty)
@@ -5565,6 +5583,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         bcc: _bccRecipients,
         groups: _groupEmails,
         confirm: ref.read(featureFlagsProvider).confirmRecipients,
+        spoken: spoken,
       ),
       ...contentChecks(l10n, bodyHtml: body, bodyText: _bodyPlain, hasAttachments: _attachments.isNotEmpty),
     ];

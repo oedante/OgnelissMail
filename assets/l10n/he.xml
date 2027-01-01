@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">עדיין אין כינויים</string>
     <string name="newAliasEmail">כינוי חדש (אימייל)</string>
     <string name="trustedSelfSignedHosts">מארחים מהימנים עם תעודה בחתימה עצמית</string>
-    <string name="trustedHostsDesc">עבור מארחים אלה מתקבלות תעודות בחתימה עצמית (לדוגמה, שרת proxy ארגוני של OAuth). שאר המארחים נבדקים בקפדנות.</string>
+    <string name="trustedHostsDesc">הטלפון אינו מזהה את האישורים של שרתים אלה. האפליקציה זוכרת את האישור הראשון ומקבלת רק אותו; אם הוא משתנה, היא שואלת. שאר השרתים נבדקים בקפדנות.</string>
     <string name="listEmpty">הרשימה ריקה</string>
     <string name="addHost">הוסף מארח</string>
     <string name="trustedHost">מארח מהימן</string>

@@ -12,6 +12,7 @@
 // домен и отпечатки задаются администратором/пользователем, не зашиты в код.
 
 import '../../services/security/managed_config.dart' show ManagedPolicy, ManagedRule;
+import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
@@ -113,12 +114,15 @@ class CertificatePinningService {
   static const _kMode = 'cert_pinning_mode';
   static const _kRules = 'cert_pinning_rules';
   static const _kTrustedCaDomains = 'cert_trusted_ca_domains';
+  static const _kDomainPins = 'cert_trusted_domain_pins';
 
   final SharedPreferences _prefs;
   PinningMode _mode = PinningMode.trustStore;
   List<PinRule> _rules = [];
   // Домены, где принимаем пользовательские/самоподписанные CA (корп. сети)
   List<String> _trustedCaDomains = [];
+  // Первый сертификат каждого сервера доверенного домена: сервер → отпечаток.
+  Map<String, String> _domainPins = {};
 
   CertificatePinningService(this._prefs) {
     _load();
@@ -146,6 +150,12 @@ class CertificatePinningService {
     }
     final ca = _prefs.getStringList(_kTrustedCaDomains);
     if (ca != null) _trustedCaDomains = ca;
+    final pins = _prefs.getString(_kDomainPins);
+    if (pins != null) {
+      try {
+        _domainPins = Map<String, String>.from(jsonDecode(pins) as Map);
+      } catch (_) {}
+    }
   }
 
   Future<void> setMode(PinningMode mode) async {
@@ -172,6 +182,36 @@ class CertificatePinningService {
   Future<void> setTrustedCaDomains(List<String> domains) async {
     _trustedCaDomains = domains;
     await _prefs.setStringList(_kTrustedCaDomains, domains);
+    await _dropStalePins();
+  }
+
+  /// Домен убрали — его серверы забываются: добавленный снова начинает с
+  /// чистого листа.
+  Future<void> _dropStalePins() async {
+    final before = _domainPins.length;
+    _domainPins.removeWhere((h, _) => !_trustedCaDomains.any((d) => _domainMatches(h, d, true)));
+    if (_domainPins.length != before) await _prefs.setString(_kDomainPins, jsonEncode(_domainPins));
+  }
+
+  /// Сервер доверенного домена (ревизия 02.01.2027). Система его сертификат
+  /// не знает, поэтому запоминается первый, а дальше принимается только он.
+  /// Раньше подходил любой. Сертификат сменился — отказ без пометки
+  /// «несовпадение»: приложение спросит, доверять ли новому
+  /// ([trustCertificate]).
+  bool _domainTrusts(String rawHost, String Function() fingerprint) {
+    final host = rawHost.toLowerCase();
+    if (!_activeCaDomains.any((d) => _domainMatches(host, d, true))) return false;
+    final fp = fingerprint();
+    final known = _domainPins[host];
+    if (known == null) {
+      _domainPins[host] = fp;
+      unawaited(_prefs.setString(_kDomainPins, jsonEncode(_domainPins)));
+      AppLogger.info('Сертификат $host запомнен: домен в списке доверенных');
+      return true;
+    }
+    if (known == fp) return true;
+    AppLogger.warning('Сертификат $host сменился: в доверенном домене запомнен другой');
+    return false;
   }
 
   /// Добавить хост/домен в доверенные self-signed CA, если его ещё нет.
@@ -189,6 +229,7 @@ class CertificatePinningService {
     if (!_trustedCaDomains.contains(d)) return;
     _trustedCaDomains = _trustedCaDomains.where((e) => e != d).toList();
     await _prefs.setStringList(_kTrustedCaDomains, _trustedCaDomains);
+    await _dropStalePins();
   }
 
   bool _domainMatches(String host, String domain, bool includeSub) {
@@ -254,8 +295,8 @@ class CertificatePinningService {
   }
 
   /// Доверять ИМЕННО этому сертификату на ИМЕННО этом хосте (без поддоменов).
-  /// В отличие от «доверенного домена» (принимает любой сертификат) подмена
-  /// сертификата при перехвате трафика сюда не пройдёт: отпечаток не совпадёт.
+  /// Подмена сертификата при перехвате трафика сюда не пройдёт: отпечаток не
+  /// совпадёт.
   /// Сервер сменит сертификат — пользователь увидит тот же диалог снова.
   Future<void> trustCertificate(RejectedCertificate c) async {
     // Организация запретила доверять сертификатам самому (MDM
@@ -308,9 +349,11 @@ class CertificatePinningService {
       _evaluateInfo(_CertInfo(der, subject, issuer, validFrom, validTo), host, port);
 
   /// Что сетевой стек Android может принять сверх системной проверки для
-  /// [host]: отпечатки (base64 SHA-256) из правил хоста и признак «любой
-  /// сертификат» (доверенный корпоративный домен; режим «принимать все» в
-  /// отладочной сборке). Логика та же, что в [evaluate].
+  /// [host]: отпечатки (base64 SHA-256) из правил хоста или запомненный
+  /// сертификат доверенного домена; признак «любой сертификат» — только
+  /// режим «принимать все» отладочной сборки. Логика та же, что в
+  /// [evaluate]. Сервер доверенного домена, которого ещё не видели, сетевой
+  /// стек отклоняет, [evaluateDer] запоминает — и запрос повторяется.
   ///
   /// [strict] — отпечатки закрепления администратора (см. [strictPinsFor]):
   /// сетевой стек проверяет их и после успешной системной проверки; null —
@@ -329,8 +372,8 @@ class CertificatePinningService {
     }
     final strict = strictPinsFor(host)?.toList();
     if (anyRule) return (fingerprints: fps.toList(), acceptAny: false, strict: strict);
-    final trustedDomain = _activeCaDomains.any((d) => _domainMatches(host, d, true));
-    return (fingerprints: const <String>[], acceptAny: trustedDomain, strict: strict);
+    final pin = _activeCaDomains.any((d) => _domainMatches(host, d, true)) ? _domainPins[host] : null;
+    return (fingerprints: [?pin], acceptAny: false, strict: strict);
   }
 
   /// Отпечатки, допустимые для [rawHost] по строгим правилам (закрепление
@@ -370,7 +413,7 @@ class CertificatePinningService {
 
   bool _evaluateInfo(_CertInfo cert, String host, int port) {
     final byRule = _mode == PinningMode.off ? null : _matchRule(cert, host);
-    final ok = _evaluate(host, byRule);
+    final ok = _evaluate(host, byRule, () => cert.fingerprint);
     if (!ok) _remember(cert, host, port, pinMismatch: byRule == false);
     return ok;
   }
@@ -395,7 +438,7 @@ class CertificatePinningService {
     return result;
   }
 
-  bool _evaluate(String host, bool? byRule) {
+  bool _evaluate(String host, bool? byRule, String Function() fingerprint) {
     switch (_mode) {
       case PinningMode.off:
         if (kReleaseMode) return false; // в выпускаемой сборке не бывает
@@ -403,21 +446,15 @@ class CertificatePinningService {
       case PinningMode.trustStore:
         // Сертификат, принятый пользователем по отпечатку для этого хоста.
         if (byRule != null) return byRule;
-        // Для доверенных корп. доменов — принимаем (user CA уже в системе),
-        // для остальных badCertificateCallback вызывается только при ошибке
-        // проверки, поэтому здесь — отказ (стандартная строгая проверка).
-        for (final d in _activeCaDomains) {
-          if (_domainMatches(host, d, true)) return true;
-        }
-        return false;
+        // Доверенный домен — по запомненному сертификату; для остальных
+        // badCertificateCallback вызывается только при ошибке проверки,
+        // поэтому здесь — отказ (стандартная строгая проверка).
+        return _domainTrusts(host, fingerprint);
       case PinningMode.pinned:
         // Правило для хоста
         if (byRule != null) return byRule;
         // Нет правила для хоста — доверяем системному стору / trustedCa
-        for (final d in _activeCaDomains) {
-          if (_domainMatches(host, d, true)) return true;
-        }
-        return false;
+        return _domainTrusts(host, fingerprint);
     }
   }
 }

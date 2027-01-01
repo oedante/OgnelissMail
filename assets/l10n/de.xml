@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Noch keine Aliasse</string>
     <string name="newAliasEmail">Neuer Alias (E-Mail)</string>
     <string name="trustedSelfSignedHosts">Vertrauenswürdige selbstsignierte Hosts</string>
-    <string name="trustedHostsDesc">Für diese Hosts werden selbstsignierte Zertifikate akzeptiert (z. B. ein Unternehmens-OAuth-Proxy). Alle anderen werden streng geprüft.</string>
+    <string name="trustedHostsDesc">Das Gerät kennt die Zertifikate dieser Server nicht. Die App merkt sich das erste und akzeptiert nur dieses; ändert es sich, fragt sie nach. Alle anderen Server werden streng geprüft.</string>
     <string name="listEmpty">Liste ist leer</string>
     <string name="addHost">Host hinzufügen</string>
     <string name="trustedHost">Vertrauenswürdiger Host</string>

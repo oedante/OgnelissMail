@@ -7,7 +7,11 @@
 
 import '../../../core/constants/exchange_feature.dart';
 import '../../../services/notifications/account_notify_mode.dart' show ConversationNotify, FolderNotify;
+import '../folder_order.dart' show folderOrderProvider;
+import '../../../services/mail/alias_service.dart' show aliasServiceProvider;
+import '../../../services/mail/auto_reply_status.dart' show autoReplyStatusProvider;
 import '../../../services/mail/auto_responder_service.dart';
+import '../../../services/mail/signature_service.dart' show signatureChoicesProvider;
 import '../../../services/mail/special_folders.dart';
 import '../../../services/mail/own_addresses.dart';
 import '../../../services/device/phone_mirror_service.dart' show phoneMirrorProvider;
@@ -736,6 +740,13 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
         await SpecialFolders.forgetAccount(p, accountId);
         await _forgetPrefs(p, accountId);
         _ref?.invalidate(autoResponderProvider);
+        // Эти таблицы держатся и в памяти: следующая запись вернула бы
+        // удалённое.
+        _ref?.invalidate(aliasServiceProvider);
+        _ref?.invalidate(autoReplyStatusProvider);
+        _ref?.invalidate(signatureChoicesProvider);
+        _ref?.invalidate(folderOrderProvider);
+        OwnAddresses.refreshAliases();
       });
       await step('кэш вложений', () async {
         final cache = _ref?.read(attachmentCacheProvider);
@@ -805,10 +816,35 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
           final left = [for (final x in all) if (!mention.hasMatch(jsonEncode(x))) x];
           if (left.length != all.length) await p.setString(k, jsonEncode(left));
         } catch (_) {}
+      } else if (v is String && v.startsWith('{') && mention.hasMatch(v)) {
+        // Таблицы «ящик — значение» (ревизия 02.01.2027): адреса «от имени»,
+        // состояние автоответа, выбор подписей, порядок папок.
+        try {
+          final next = jsonEncode(_without(jsonDecode(v) as Map, mention));
+          if (next == '{}') {
+            await p.remove(k);
+          } else if (next != v) {
+            await p.setString(k, next);
+          }
+        } catch (_) {}
       }
     }
     await AutoResponderNotifier.forgetAccount(p, accountId);
   }
+
+  /// [m] без записей ящика: его id — в ключе, в строке списка или внутри
+  /// записи. Простые значения самой таблицы остаются: это настройки
+  /// приложения, а не данные ящика.
+  static Map<String, Object?> _without(Map m, RegExp mention) => {
+        for (final e in m.entries)
+          if (!mention.hasMatch('${e.key}') &&
+              !(e.value is Map && (e.value as Map).values.any((x) => x is String && mention.hasMatch(x))))
+            '${e.key}': switch (e.value) {
+              final Map v => _without(v, mention),
+              final List v => [for (final x in v) if (!mention.hasMatch(jsonEncode(x))) x],
+              final v => v,
+            },
+      };
 
   /// Копии данных ящика вне приложения: напоминания о встречах и задачах,
   /// виджеты, настройки расширения уведомлений iPhone. Раньше они жили до

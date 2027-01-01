@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Nog geen aliassen</string>
     <string name="newAliasEmail">Nieuwe alias (e-mail)</string>
     <string name="trustedSelfSignedHosts">Vertrouwde hosts met zelfondertekend certificaat</string>
-    <string name="trustedHostsDesc">Voor deze hosts worden zelfondertekende certificaten geaccepteerd (bijvoorbeeld een OAuth-proxy van het bedrijf). Andere worden streng gevalideerd.</string>
+    <string name="trustedHostsDesc">De telefoon kent de certificaten van deze servers niet. De app onthoudt het eerste en accepteert alleen dat; verandert het, dan vraagt de app het. Andere servers worden streng gecontroleerd.</string>
     <string name="listEmpty">Lijst is leeg</string>
     <string name="addHost">Host toevoegen</string>
     <string name="trustedHost">Vertrouwde host</string>

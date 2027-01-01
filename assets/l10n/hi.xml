@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">अभी कोई उपनाम नहीं</string>
     <string name="newAliasEmail">नया उपनाम (ईमेल)</string>
     <string name="trustedSelfSignedHosts">स्व-हस्ताक्षरित प्रमाणपत्र वाले भरोसेमंद होस्ट</string>
-    <string name="trustedHostsDesc">इन होस्ट के लिए स्व-हस्ताक्षरित प्रमाणपत्र स्वीकार किए जाते हैं (जैसे कंपनी का OAuth प्रॉक्सी)। बाकी की सख्ती से जांच होती है।</string>
+    <string name="trustedHostsDesc">फ़ोन इन सर्वरों के प्रमाणपत्र नहीं पहचानता। ऐप पहला प्रमाणपत्र याद रखता है और केवल उसी को स्वीकार करता है; बदलने पर पूछता है। बाकी सर्वरों की कड़ी जाँच होती है।</string>
     <string name="listEmpty">सूची खाली है</string>
     <string name="addHost">होस्ट जोड़ें</string>
     <string name="trustedHost">भरोसेमंद होस्ट</string>

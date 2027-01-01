@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Brak aliasów</string>
     <string name="newAliasEmail">Nowy alias (e-mail)</string>
     <string name="trustedSelfSignedHosts">Zaufane hosty z certyfikatem własnym</string>
-    <string name="trustedHostsDesc">Dla tych hostów akceptowane są certyfikaty z podpisem własnym (np. firmowy serwer proxy OAuth). Pozostałe są weryfikowane rygorystycznie.</string>
+    <string name="trustedHostsDesc">Telefon nie zna certyfikatów tych serwerów. Aplikacja zapamięta pierwszy i będzie akceptować tylko jego, a gdy się zmieni — zapyta. Pozostałe serwery są sprawdzane ściśle.</string>
     <string name="listEmpty">Lista jest pusta</string>
     <string name="addHost">Dodaj host</string>
     <string name="trustedHost">Zaufany host</string>

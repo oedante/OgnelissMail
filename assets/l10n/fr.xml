@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Aucun alias pour l’instant</string>
     <string name="newAliasEmail">Nouvel alias (e-mail)</string>
     <string name="trustedSelfSignedHosts">Hôtes auto-signés approuvés</string>
-    <string name="trustedHostsDesc">Les certificats auto-signés sont acceptés pour ces hôtes (p. ex. un proxy OAuth d’entreprise). Les autres sont vérifiés strictement.</string>
+    <string name="trustedHostsDesc">Le téléphone ne reconnaît pas les certificats de ces serveurs. L’app retient le premier et n’accepte que lui ; s’il change, elle demande. Les autres serveurs sont vérifiés strictement.</string>
     <string name="listEmpty">Liste vide</string>
     <string name="addHost">Ajouter un hôte</string>
     <string name="trustedHost">Hôte approuvé</string>

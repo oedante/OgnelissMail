@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Încă nu există alias-uri</string>
     <string name="newAliasEmail">Alias nou (e-mail)</string>
     <string name="trustedSelfSignedHosts">Gazde de încredere cu certificat autosemnat</string>
-    <string name="trustedHostsDesc">Pentru aceste gazde se acceptă certificate autosemnate (de exemplu, un proxy OAuth corporativ). Celelalte sunt validate strict.</string>
+    <string name="trustedHostsDesc">Telefonul nu recunoaște certificatele acestor servere. Aplicația îl reține pe primul și îl acceptă doar pe acela; dacă se schimbă, întreabă. Celelalte servere sunt verificate strict.</string>
     <string name="listEmpty">Lista este goală</string>
     <string name="addHost">Adaugă gazdă</string>
     <string name="trustedHost">Gazdă de încredere</string>

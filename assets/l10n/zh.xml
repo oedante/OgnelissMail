@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">暂无别名</string>
     <string name="newAliasEmail">新别名（电子邮件）</string>
     <string name="trustedSelfSignedHosts">受信任的自签名主机</string>
-    <string name="trustedHostsDesc">这些主机接受自签名证书（例如企业 OAuth 代理）。其他主机将进行严格验证。</string>
+    <string name="trustedHostsDesc">手机无法识别这些服务器的证书。应用会记住第一个证书，并且只接受它；如果证书更换，应用会询问。其他服务器会严格检查。</string>
     <string name="listEmpty">空</string>
     <string name="addHost">添加主机</string>
     <string name="trustedHost">受信任的主机</string>

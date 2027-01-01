@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">لا توجد أسماء مستعارة بعد</string>
     <string name="newAliasEmail">اسم مستعار جديد (بريد إلكتروني)</string>
     <string name="trustedSelfSignedHosts">مضيفون موثوقون بشهادات موقَّعة ذاتيًا</string>
-    <string name="trustedHostsDesc">تُقبل الشهادات الموقَّعة ذاتيًا لهؤلاء المضيفين (مثل وكيل OAuth في الشركة). يتم التحقق من الباقي بصرامة.</string>
+    <string name="trustedHostsDesc">لا يتعرّف الهاتف على شهادات هذه الخوادم. يتذكّر التطبيق الشهادة الأولى ولا يقبل سواها، وإذا تغيّرت يسألك. تُفحص بقية الخوادم بصرامة.</string>
     <string name="listEmpty">القائمة فارغة</string>
     <string name="addHost">إضافة مضيف</string>
     <string name="trustedHost">مضيف موثوق</string>

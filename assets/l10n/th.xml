@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">ยังไม่มีอีเมลนามแฝง</string>
     <string name="newAliasEmail">นามแฝงใหม่ (อีเมล)</string>
     <string name="trustedSelfSignedHosts">โฮสต์ที่เชื่อถือได้ซึ่งใช้ใบรับรองที่ลงนามเอง</string>
-    <string name="trustedHostsDesc">ระบบยอมรับใบรับรองที่ลงนามเองสำหรับโฮสต์เหล่านี้ (เช่น พร็อกซี OAuth ขององค์กร) โฮสต์อื่นจะถูกตรวจสอบอย่างเข้มงวด</string>
+    <string name="trustedHostsDesc">โทรศัพท์ไม่รู้จักใบรับรองของเซิร์ฟเวอร์เหล่านี้ แอปจะจำใบแรกและยอมรับเฉพาะใบนั้น หากเปลี่ยนไป แอปจะถาม เซิร์ฟเวอร์อื่นจะตรวจสอบอย่างเข้มงวด</string>
     <string name="listEmpty">ว่างเปล่า</string>
     <string name="addHost">เพิ่มโฮสต์</string>
     <string name="trustedHost">โฮสต์ที่เชื่อถือได้</string>

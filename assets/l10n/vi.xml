@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Chưa có bí danh</string>
     <string name="newAliasEmail">Bí danh mới (email)</string>
     <string name="trustedSelfSignedHosts">Máy chủ tự ký đáng tin cậy</string>
-    <string name="trustedHostsDesc">Chứng chỉ tự ký được chấp nhận cho các máy chủ này (ví dụ: proxy OAuth của công ty). Các máy chủ khác được kiểm tra nghiêm ngặt.</string>
+    <string name="trustedHostsDesc">Điện thoại không nhận ra chứng chỉ của các máy chủ này. Ứng dụng ghi nhớ chứng chỉ đầu tiên và chỉ chấp nhận chứng chỉ đó; nếu thay đổi, ứng dụng sẽ hỏi. Các máy chủ khác được kiểm tra nghiêm ngặt.</string>
     <string name="listEmpty">Trống</string>
     <string name="addHost">Thêm máy chủ</string>
     <string name="trustedHost">Máy chủ đáng tin cậy</string>

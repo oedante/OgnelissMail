@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Inga alias än</string>
     <string name="newAliasEmail">Nytt alias (e-post)</string>
     <string name="trustedSelfSignedHosts">Betrodda värdar med självsignerade certifikat</string>
-    <string name="trustedHostsDesc">Självsignerade certifikat godtas för de här värdarna (t.ex. en OAuth-proxy i företaget). Andra valideras strikt.</string>
+    <string name="trustedHostsDesc">Telefonen känner inte igen de här servrarnas certifikat. Appen kommer ihåg det första och godtar bara det; om det ändras frågar den. Alla andra servrar kontrolleras strikt.</string>
     <string name="listEmpty">Tom</string>
     <string name="addHost">Lägg till värd</string>
     <string name="trustedHost">Betrodd värd</string>

@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">エイリアスはまだありません</string>
     <string name="newAliasEmail">新しいエイリアス（メールアドレス）</string>
     <string name="trustedSelfSignedHosts">信頼する自己署名のホスト</string>
-    <string name="trustedHostsDesc">これらのホストでは自己署名証明書を受け入れます（例：社内の OAuth プロキシ）。それ以外は厳密に検証されます。</string>
+    <string name="trustedHostsDesc">これらのサーバーの証明書は端末が認識していません。アプリは最初の証明書を記憶し、それだけを受け入れます。変わったときは確認します。ほかのサーバーは厳密に検証します。</string>
     <string name="listEmpty">空です</string>
     <string name="addHost">ホストを追加</string>
     <string name="trustedHost">信頼するホスト</string>

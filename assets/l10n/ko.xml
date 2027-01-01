@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">아직 별칭이 없습니다</string>
     <string name="newAliasEmail">새 별칭(이메일)</string>
     <string name="trustedSelfSignedHosts">신뢰하는 자체 서명 호스트</string>
-    <string name="trustedHostsDesc">이 호스트에서는 자체 서명 인증서를 허용합니다(예: 회사 OAuth 프록시). 그 외에는 엄격하게 검증합니다.</string>
+    <string name="trustedHostsDesc">휴대전화가 이 서버들의 인증서를 알지 못합니다. 앱은 첫 인증서를 기억하고 그것만 허용하며, 바뀌면 물어봅니다. 다른 서버는 엄격하게 확인합니다.</string>
     <string name="listEmpty">비어 있음</string>
     <string name="addHost">호스트 추가</string>
     <string name="trustedHost">신뢰하는 호스트</string>

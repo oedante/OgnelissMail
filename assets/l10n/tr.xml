@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Henüz takma ad yok</string>
     <string name="newAliasEmail">Yeni takma ad (e-posta)</string>
     <string name="trustedSelfSignedHosts">Güvenilen kendinden imzalı ana makineler</string>
-    <string name="trustedHostsDesc">Bu ana makineler için kendinden imzalı sertifikalar kabul edilir (örneğin kurumsal bir OAuth proxy\'si). Diğerleri sıkı biçimde doğrulanır.</string>
+    <string name="trustedHostsDesc">Telefon bu sunucuların sertifikalarını tanımıyor. Uygulama ilkini hatırlar ve yalnızca onu kabul eder; değişirse sorar. Diğer sunucular sıkı biçimde denetlenir.</string>
     <string name="listEmpty">Liste boş</string>
     <string name="addHost">Ana makine ekle</string>
     <string name="trustedHost">Güvenilen ana makine</string>

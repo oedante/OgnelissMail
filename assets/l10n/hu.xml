@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Még nincsenek aliasok</string>
     <string name="newAliasEmail">Új alias (e-mail)</string>
     <string name="trustedSelfSignedHosts">Megbízható, önaláírt tanúsítványú gazdagépek</string>
-    <string name="trustedHostsDesc">Az önaláírt tanúsítványokat ezeknél a gazdagépeknél elfogadja (pl. egy vállalati OAuth-proxy). A többit szigorúan ellenőrzi.</string>
+    <string name="trustedHostsDesc">A telefon nem ismeri ezeknek a kiszolgálóknak a tanúsítványát. Az alkalmazás megjegyzi az elsőt, és csak azt fogadja el; ha megváltozik, rákérdez. A többi kiszolgálót szigorúan ellenőrzi.</string>
     <string name="listEmpty">Üres</string>
     <string name="addHost">Gazdagép hozzáadása</string>
     <string name="trustedHost">Megbízható gazdagép</string>

@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Ei vielä aliaksia</string>
     <string name="newAliasEmail">Uusi alias (sähköposti)</string>
     <string name="trustedSelfSignedHosts">Luotetut isännät, joilla on itse allekirjoitetut varmenteet</string>
-    <string name="trustedHostsDesc">Itse allekirjoitetut varmenteet hyväksytään näille isännille (esim. yrityksen OAuth-välityspalvelin). Muut tarkistetaan tiukasti.</string>
+    <string name="trustedHostsDesc">Puhelin ei tunne näiden palvelinten varmenteita. Sovellus muistaa ensimmäisen ja hyväksyy vain sen; jos se vaihtuu, sovellus kysyy. Muut palvelimet tarkistetaan tiukasti.</string>
     <string name="listEmpty">Tyhjä</string>
     <string name="addHost">Lisää isäntä</string>
     <string name="trustedHost">Luotettu isäntä</string>

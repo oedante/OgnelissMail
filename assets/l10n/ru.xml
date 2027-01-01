@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Адресов пока нет</string>
     <string name="newAliasEmail">Новый адрес</string>
     <string name="trustedSelfSignedHosts">Доверенные самоподписанные хосты</string>
-    <string name="trustedHostsDesc">Для этих хостов принимается самоподписанный сертификат (например, корпоративный OAuth-прокси). Остальные проверяются строго.</string>
+    <string name="trustedHostsDesc">Телефон не знает сертификатов этих серверов. Приложение запомнит первый и дальше будет принимать только его, а если он сменится — спросит. Остальные серверы проверяются строго.</string>
     <string name="listEmpty">Список пуст</string>
     <string name="addHost">Добавить хост</string>
     <string name="trustedHost">Доверенный хост</string>

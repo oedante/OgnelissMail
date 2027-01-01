@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Ingen aliaser ennå</string>
     <string name="newAliasEmail">Nytt alias (e-post)</string>
     <string name="trustedSelfSignedHosts">Klarerte verter med selvsignerte sertifikater</string>
-    <string name="trustedHostsDesc">Selvsignerte sertifikater godtas for disse vertene (f.eks. en OAuth-proxy i bedriften). Andre valideres strengt.</string>
+    <string name="trustedHostsDesc">Telefonen kjenner ikke sertifikatene til disse serverne. Appen husker det første og godtar bare det; hvis det endres, spør den. Alle andre servere kontrolleres strengt.</string>
     <string name="listEmpty">Tom</string>
     <string name="addHost">Legg til vert</string>
     <string name="trustedHost">Klarert vert</string>

@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Zatiaľ žiadne aliasy</string>
     <string name="newAliasEmail">Nový alias (e-mail)</string>
     <string name="trustedSelfSignedHosts">Dôveryhodné hostiteľské servery s vlastnoručne podpísaným certifikátom</string>
-    <string name="trustedHostsDesc">Pre týchto hostiteľov sa akceptujú vlastnoručne podpísané certifikáty (napr. firemný proxy server OAuth). Ostatné sa overujú prísne.</string>
+    <string name="trustedHostsDesc">Telefón certifikáty týchto serverov nepozná. Aplikácia si zapamätá prvý a prijíma iba ten; keď sa zmení, opýta sa. Ostatné servery sa kontrolujú prísne.</string>
     <string name="listEmpty">Zoznam je prázdny</string>
     <string name="addHost">Pridať hostiteľa</string>
     <string name="trustedHost">Dôveryhodný hostiteľ</string>

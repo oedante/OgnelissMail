@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Belum ada alias</string>
     <string name="newAliasEmail">Alias baru (email)</string>
     <string name="trustedSelfSignedHosts">Host tepercaya dengan sertifikat tanda tangan sendiri</string>
-    <string name="trustedHostsDesc">Sertifikat tanda tangan sendiri diterima untuk host ini (mis. proksi OAuth perusahaan). Host lain divalidasi secara ketat.</string>
+    <string name="trustedHostsDesc">Ponsel tidak mengenali sertifikat server ini. Aplikasi mengingat yang pertama dan hanya menerima itu; jika berubah, aplikasi akan bertanya. Server lain diperiksa dengan ketat.</string>
     <string name="listEmpty">Daftar kosong</string>
     <string name="addHost">Tambah host</string>
     <string name="trustedHost">Host tepercaya</string>

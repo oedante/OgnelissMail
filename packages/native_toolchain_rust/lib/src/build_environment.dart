@@ -98,6 +98,10 @@ interface class AndroidBuildEnvironmentFactory {
       'CXX_$targetTripleEnvVar': clangPpPath,
       'RANLIB_$targetTripleEnvVar': ranlibPath,
       'CARGO_TARGET_${targetTripleEnvVar.toUpperCase()}_LINKER': clangPath,
+      // Ogneliss: pages of 16 KB (Google Play refuses a release without
+      // them). NDK 28 aligns by itself, NDK 27 only when told to.
+      'CARGO_TARGET_${targetTripleEnvVar.toUpperCase()}_RUSTFLAGS':
+          '-C link-arg=-Wl,-z,max-page-size=16384',
       'BINDGEN_EXTRA_CLANG_ARGS_$targetTripleEnvVar': bindgenClangArgs,
     };
   }

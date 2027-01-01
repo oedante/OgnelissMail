@@ -98,34 +98,39 @@ object SpeechInput {
         if (pkg.startsWith("com.google.")) "Google" else "${pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0))}"
     }.getOrNull()
 
-    private fun answer(available: Boolean, onDevice: Boolean = false, downloadable: Boolean = false) =
-        mapOf("available" to available, "onDevice" to onDevice, "downloadable" to downloadable)
+    /** [why] — для журнала: что ответил телефон. */
+    private fun answer(available: Boolean, onDevice: Boolean = false, downloadable: Boolean = false, why: String = "") =
+        mapOf("available" to available, "onDevice" to onDevice, "downloadable" to downloadable, "why" to why)
 
-    private fun support(app: Context, locale: String, done: (Map<String, Boolean>) -> Unit) {
+    private fun support(app: Context, locale: String, done: (Map<String, Any>) -> Unit) {
         val online = SpeechRecognizer.isRecognitionAvailable(app)
         if (Build.VERSION.SDK_INT < 33 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(app)) {
-            done(answer(online))
+            done(answer(online, why = if (online) "без распознавания на телефоне" else "службы распознавания нет"))
             return
         }
         checkOnDevice(app, locale, online, done)
     }
 
     @RequiresApi(33)
-    private fun checkOnDevice(app: Context, locale: String, online: Boolean, done: (Map<String, Boolean>) -> Unit) {
+    private fun checkOnDevice(app: Context, locale: String, online: Boolean, done: (Map<String, Any>) -> Unit) {
         if (locale in installed) {
             done(answer(available = true, onDevice = true))
             return
         }
         var answered = false
         var recognizer: SpeechRecognizer? = null
-        fun finish(m: Map<String, Boolean>) {
+        fun finish(m: Map<String, Any>) {
             if (answered) return
             answered = true
             runCatching { recognizer?.destroy() }
             done(m)
         }
+        // На телефоне служба есть, а о языке не сказала (диагностика
+        // владельца 28.12.2026: «не распознаёт речь на этом языке» — ещё до
+        // записи). Другой службы нет — пробуем: не сможет, ответит сама.
+        fun unknown(why: String) = finish(answer(available = true, onDevice = !online, why = why))
         // Служба может промолчать — ждать ответа бесконечно нельзя.
-        main.postDelayed({ finish(answer(online)) }, 2000)
+        main.postDelayed({ unknown("о языке не ответил") }, 2000)
         runCatching {
             recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(app)
             recognizer?.checkRecognitionSupport(
@@ -137,13 +142,19 @@ object SpeechInput {
                         val more = s.supportedOnDeviceLanguages.any { same(it, locale) } ||
                             s.pendingOnDeviceLanguages.any { same(it, locale) }
                         if (ready) installed.add(locale)
-                        finish(answer(online || ready || more, ready, more && !ready))
+                        finish(
+                            answer(
+                                online || ready || more, ready, more && !ready,
+                                why = "языков на телефоне ${s.installedOnDeviceLanguages.size}, " +
+                                    "можно скачать ${s.supportedOnDeviceLanguages.size}",
+                            ),
+                        )
                     }
 
-                    override fun onError(error: Int) = finish(answer(online))
+                    override fun onError(error: Int) = unknown("о языке не сказал: $error")
                 },
             )
-        }.onFailure { finish(answer(online)) }
+        }.onFailure { unknown("о языке не спросить: ${it.javaClass.simpleName}") }
     }
 
     private fun same(a: String, b: String) = a.replace('_', '-').equals(b, ignoreCase = true)

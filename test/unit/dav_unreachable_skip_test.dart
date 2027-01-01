@@ -6,9 +6,11 @@
 // Данные вымышленные.
 import 'dart:async';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/services/mail/dav/dav_pim_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,22 +38,29 @@ Future<(T, List<String>)> _silent<T>(Future<T> Function() run) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    AppDatabase.current = AppDatabase.forTesting(NativeDatabase.memory());
+  });
+  tearDown(() async {
+    await AppDatabase.current?.close();
+    AppDatabase.current = null;
+  });
 
   test('контакты в телефоне есть — после молчания на метку списка карточек не ждём', () async {
     final (r, seen) = await _silent(
         () => DavPimService().fetchContactsResult(_account('a1'), 'Bearer x', allowSkip: true));
     expect(r.unchanged, isTrue, reason: 'локальные контакты остаются');
     expect(r.ok, isFalse);
-    // Обнаружение (3 запроса) и метка книги — без списка карточек.
-    expect(seen, hasLength(4));
+    // Один вопрос без ответа, а не четыре подряд по 25 с (журнал 01.01.2027).
+    expect(seen, hasLength(1));
   });
 
   test('контактов в телефоне нет — пробуем выгрузить, как раньше', () async {
     final (r, seen) = await _silent(
         () => DavPimService().fetchContactsResult(_account('a2'), 'Bearer x'));
     expect(r.unchanged, isFalse);
-    expect(seen, hasLength(5), reason: 'и список карточек');
+    expect(seen, hasLength(3), reason: 'адрес книги известен заранее: метка и список карточек');
   });
 
   test('календарь: события в телефоне есть — выгрузка отложена', () async {
@@ -59,6 +68,49 @@ void main() {
         () => DavPimService().fetchEventsResult(_account('a3'), 'Bearer x', allowSkip: true));
     expect(r.events, isEmpty);
     expect(r.ok, isFalse);
-    expect(seen.where((s) => s.startsWith('REPORT')), isEmpty, reason: 'событий не запрашивали');
+    expect(seen, hasLength(1));
   });
+
+  // Запасной список — один основной календарь. Раньше он запоминался вместо
+  // настоящего, и события остальных календарей пропадали с телефона.
+  for (final (name, status) in [('не ответил', 0), ('занят', 503)]) {
+    test('сервер $name на вопрос о календарях: остальные не теряются', () async {
+      final account = _account('b$status');
+      var silent = true;
+      final read = <String>[];
+      final client = MockClient((r) async {
+        final path = Uri.decodeFull(r.url.path);
+        if (r.method == 'REPORT') {
+          read.add(path);
+          return http.Response('<d:multistatus xmlns:d="DAV:"/>', 207);
+        }
+        if (r.headers['Depth'] == '1') {
+          if (silent && status == 0) throw TimeoutException('нет ответа');
+          if (silent) return http.Response('', status);
+          String one(String p) => '<d:response><d:href>$p</d:href><d:propstat><d:prop><d:resourcetype><d:collection/>'
+              '<c:calendar/></d:resourcetype></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>';
+          return http.Response(
+              '<d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">'
+              '${one('/caldav/v2/me@gmail.example/events/')}${one('/caldav/v2/work@gmail.example/events/')}</d:multistatus>',
+              207);
+        }
+        return http.Response('<d:multistatus xmlns:d="DAV:"/>', 207);
+      });
+      await http.runWithClient(() async {
+        final first = await DavPimService().fetchEventsResult(account, 'Bearer x');
+        expect(first.ok, isFalse, reason: 'прочитан не весь список — удалять по нему нельзя');
+        read.clear();
+        silent = false;
+        final next = await DavPimService().fetchEventsResult(account, 'Bearer x');
+        expect(next.ok, isTrue);
+        expect(read, hasLength(2), reason: 'список спрошен заново, а не через 6 часов');
+        // Список известен, и сервер снова молчит — работает прежний.
+        silent = true;
+        await DavPimService.invalidateTags(account.id);
+        read.clear();
+        await DavPimService().fetchEventsResult(account, 'Bearer x');
+        expect(read, hasLength(2));
+      }, () => client);
+    });
+  }
 }

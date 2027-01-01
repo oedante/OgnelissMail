@@ -81,6 +81,9 @@ class Dictation extends ChangeNotifier {
     if (!supported) return const SpeechSupport();
     try {
       final m = await _channel.invokeMapMethod<String, Object?>('support', {'locale': locale});
+      if (m?['available'] != true) {
+        AppLogger.warning('Диктовка: $locale недоступен — ${m?['why'] ?? 'телефон не объяснил'}');
+      }
       return SpeechSupport(
         available: m?['available'] == true,
         onDevice: m?['onDevice'] == true,

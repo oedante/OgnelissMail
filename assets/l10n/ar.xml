@@ -4859,4 +4859,5 @@
     <string name="dictationEdited">غيّر «{style}» بعض الكلمات</string>
     <string name="spokenAddressCheck">تم إملاء هذا العنوان وهو غير موجود في جهات الاتصال: {emails}</string>
     <string name="searchLimited">البحث محدود: المواضيع والمرسلون وبداية الرسائل فقط، دون المرفقات</string>
+    <string name="errAddressUtf8">لا يستطيع خادم البريد الإرسال إلى عناوين تحتوي على أحرف غير لاتينية قبل \"@\": {email}</string>
 </resources>

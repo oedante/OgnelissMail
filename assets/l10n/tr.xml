@@ -4750,4 +4750,5 @@
     <string name="dictationEdited">“{style}” bazı sözcükleri değiştirdi</string>
     <string name="spokenAddressCheck">Bu adres dikte edildi ve kişilerinizde yok: {emails}</string>
     <string name="searchLimited">Arama sınırlı: yalnızca konular, gönderenler ve iletilerin başı; ekler aranmıyor</string>
+    <string name="errAddressUtf8">Posta sunucusu, \"@\" öncesinde Latin dışı harf içeren adreslere gönderemiyor: {email}</string>
 </resources>

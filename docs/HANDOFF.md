@@ -4170,6 +4170,10 @@ Microsoft отключает EWS в облаке 01.04.2027, а общие ящ�
 собирает `DiagnosticsReport.build`, отправить его мимо `showReportPreview`
 нельзя.
 
+**SMTPUTF8 (01.01.2027).** Перед каждой отправкой —
+`TolerantSmtpClient.prepareAddresses`: имя не латиницей без поддержки сервера —
+`AddressNeedsUtf8` до MAIL FROM.
+
 **Панель редактора (01.01.2027).** Стили — в `buildMailEditorPage`, поведение —
 `bridge.js`. Правка любого из них проверяется в браузере: `flutter test --no-pub
 tool/editor/page_test.dart`, затем `node tool/editor/check.js`. `OgnEditor.blur`

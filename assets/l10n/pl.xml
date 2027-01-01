@@ -4810,4 +4810,5 @@
     <string name="dictationEdited">„{style}” – słowa zmienione</string>
     <string name="spokenAddressCheck">Ten adres podyktowano, nie ma go w kontaktach: {emails}</string>
     <string name="searchLimited">Wyszukiwanie ograniczone do tematów, nadawców i początku wiadomości, bez załączników</string>
+    <string name="errAddressUtf8">Serwer poczty nie może wysyłać na adresy z literami niełacińskimi przed „@”: {email}</string>
 </resources>

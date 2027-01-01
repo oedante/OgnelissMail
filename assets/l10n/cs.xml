@@ -4789,4 +4789,5 @@
     <string name="dictationEdited">„{style}“ – slova změněna</string>
     <string name="spokenAddressCheck">Tato adresa byla nadiktována a není v kontaktech: {emails}</string>
     <string name="searchLimited">Hledání je omezené na předměty, odesílatele a začátky zpráv, bez příloh</string>
+    <string name="errAddressUtf8">Poštovní server neumí odesílat na adresy s jinými než latinskými písmeny před „@“: {email}</string>
 </resources>

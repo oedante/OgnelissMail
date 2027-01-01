@@ -4729,4 +4729,5 @@
     <string name="dictationEdited">“{style}” เปลี่ยนคำบางคำ</string>
     <string name="spokenAddressCheck">ที่อยู่นี้มาจากการบอกและไม่มีในรายชื่อติดต่อ: {emails}</string>
     <string name="searchLimited">การค้นหาจำกัดเฉพาะหัวเรื่อง ผู้ส่ง และช่วงต้นของข้อความ ไม่รวมไฟล์แนบ</string>
+    <string name="errAddressUtf8">เซิร์ฟเวอร์อีเมลส่งไปยังที่อยู่ที่มีตัวอักษรที่ไม่ใช่ละตินก่อน \"@\" ไม่ได้: {email}</string>
 </resources>

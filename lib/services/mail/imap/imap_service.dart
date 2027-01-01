@@ -2932,6 +2932,11 @@ class ImapService {
       throw SmtpNotSentException(e);
     }
     Future<void> deliver(SmtpClient c) async {
+      if (c is TolerantSmtpClient) {
+        c.prepareAddresses([
+          for (final e in [from?.email ?? account.email, for (final a in [...to, ...cc, ...bcc]) a.email]) asciiDomainOf(e),
+        ]);
+      }
       if (protectedText != null) {
         await c.sendMessageText(
           protectedText,

@@ -261,8 +261,23 @@ class TolerantSmtpClient extends em.SmtpClient {
   /// Сервер объявил DSN (RFC 3461) в ответе на EHLO.
   bool get supportsDsn => serverInfo.capabilities.any((c) => c.trim().toUpperCase() == 'DSN');
 
+  /// Сервер принимает адреса не латиницей до «@» (SMTPUTF8, RFC 6531).
+  bool get supportsUtf8 => serverInfo.capabilities.any((c) => c.trim().toUpperCase().split(' ').first == 'SMTPUTF8');
+
+  bool _utf8 = false;
+
+  /// Адреса письма перед отправкой: есть имя не латиницей — письмо уходит с
+  /// SMTPUTF8, а сервер без него получает не искажённый адрес, а ничего
+  /// ([AddressNeedsUtf8]).
+  void prepareAddresses(Iterable<String> emails) {
+    final odd = emails.where((e) => e.codeUnits.any((c) => c > 127)).firstOrNull;
+    if (odd != null && !supportsUtf8) throw AddressNeedsUtf8(odd);
+    _utf8 = odd != null;
+  }
+
   @override
   Future writeText(String text, [dynamic logObject, Duration? timeout]) {
+    if (_utf8 && _mailFrom.hasMatch(text)) text = '$text SMTPUTF8';
     if (_abandoned) return Future<void>.error(StateError('SMTP: соединение брошено'));
     _activity = DateTime.now();
     // После DATA и ответа 354 идёт само письмо; RSET — отказ от него.
@@ -293,7 +308,7 @@ class TolerantSmtpClient extends em.SmtpClient {
     return super.writeText(text, logObject, timeout);
   }
 
-  static final _mailFrom = RegExp(r'^MAIL FROM:<[^<>\r\n]*>( BODY=8BITMIME)?$');
+  static final _mailFrom = RegExp(r'^MAIL FROM:<[^<>\r\n]*>( BODY=8BITMIME)?( SMTPUTF8)?$');
   static final _rcptTo = RegExp(r'^RCPT TO:<[^<>\r\n]*>$');
 
   /// Строка команды с параметрами DSN; другая строка (текст письма, прочие
@@ -386,6 +401,16 @@ class SendOutcomeUnknown implements Exception {
 
   @override
   String toString() => 'Отправка: сервер не подтвердил приём письма ($cause)';
+}
+
+/// Сервер не поддерживает SMTPUTF8, а в адресе [email] до «@» — не латиница.
+/// Письмо не уходило никому. Адреса в тексте ошибки нет: он попал бы в журнал.
+class AddressNeedsUtf8 implements Exception {
+  final String email;
+  const AddressNeedsUtf8(this.email);
+
+  @override
+  String toString() => 'SMTP: сервер без SMTPUTF8, имя в адресе не латиницей';
 }
 
 /// SMTP: письмо не отправлено — сбой до передачи письма (подключение или

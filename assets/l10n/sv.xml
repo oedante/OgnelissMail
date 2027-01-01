@@ -4756,4 +4756,5 @@
     <string name="dictationEdited">”{style}” ändrade ord</string>
     <string name="spokenAddressCheck">Adressen dikterades och finns inte bland dina kontakter: {emails}</string>
     <string name="searchLimited">Sökningen är begränsad till ämnen, avsändare och början av meddelanden, utan bilagor</string>
+    <string name="errAddressUtf8">E-postservern kan inte skicka till adresser med icke-latinska bokstäver före ”@”: {email}</string>
 </resources>

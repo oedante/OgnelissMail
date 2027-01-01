@@ -15,8 +15,11 @@ enum _At { ok, badRecipient, dropAtMail, silentAtMail, lateAtMail, dropInBody, d
 
 /// Сервер SMTP, который ломается в нужном месте.
 class _Server {
-  _Server(this.at);
+  _Server(this.at, {this.utf8Names = false});
   final _At at;
+  final bool utf8Names;
+  final lines = <String>[];
+  String body = '';
   late ServerSocket _s;
   int get port => _s.port;
 
@@ -38,6 +41,7 @@ class _Server {
             if (at == _At.dropInBody) return c.destroy();
             final end = buf.indexOf('\r\n.\r\n');
             if (end < 0) return;
+            body = buf.substring(0, end);
             buf = buf.substring(end + 5);
             inBody = false;
             bodies++;
@@ -55,10 +59,12 @@ class _Server {
           }
           final i = buf.indexOf('\r\n');
           if (i < 0) return;
+          lines.add(buf.substring(0, i));
           final l = buf.substring(0, i).toUpperCase();
           buf = buf.substring(i + 2);
           if (l.startsWith('EHLO')) {
             say('250-test');
+            if (utf8Names) say('250-SMTPUTF8');
             say('250 8BITMIME');
           } else if (l.startsWith('MAIL') && at == _At.dropAtMail) {
             return c.destroy();
@@ -168,6 +174,41 @@ void main() {
     unawaited(c.disconnect());
     await srv.close();
   });
+
+  // U09: имя до «@» не латиницей — как есть и только серверу с SMTPUTF8.
+  for (final knows in [true, false]) {
+    test('имя не латиницей, сервер ${knows ? 'умеет' : 'не умеет'}', () async {
+      final srv = _Server(_At.ok, utf8Names: knows);
+      await srv.start();
+      final c = TolerantSmtpClient('example.com');
+      await c.connectToServer('127.0.0.1', srv.port, isSecure: false);
+      await c.ehlo();
+      c.dsn = const DsnRequest(envelopeId: 'x');
+      Future<void> send(List<String> to) => c.knowingOutcome(() async {
+            c.prepareAddresses([for (final e in to) asciiDomainOf(e)]);
+            final m = ImapService.buildOutgoingMessage(
+                fromName: '', fromEmail: 'me@example.com', to: [for (final e in to) EmailAddress(email: e)],
+                subject: 'Test', bodyHtml: '<p>x</p>');
+            return c.sendMessage(m, use8BitEncoding: true);
+          });
+      if (knows) {
+        await send(['иван@почта.рф', 'a@example.com']);
+        expect(srv.lines, contains('MAIL FROM:<me@example.com> BODY=8BITMIME SMTPUTF8'));
+        expect(srv.lines, contains('RCPT TO:<иван@xn--80a1acny.xn--p1ai>'));
+        expect(srv.body, contains('иван@xn--80a1acny.xn--p1ai'));
+        expect(srv.bodies, 1);
+      } else {
+        await expectLater(send(['a@example.com', 'иван@почта.рф']), throwsA(isA<AddressNeedsUtf8>()));
+        expect(srv.lines.where((l) => l.startsWith('MAIL')), isEmpty, reason: 'не ушло никому');
+      }
+      // Следующее письмо — на обычный адрес: без SMTPUTF8.
+      srv.lines.clear();
+      await send(['ivan@почта.рф']);
+      expect(srv.lines.first, 'MAIL FROM:<me@example.com> BODY=8BITMIME');
+      unawaited(c.disconnect());
+      await srv.close();
+    });
+  }
 
   test('домен адреса — в Punycode', () {
     expect(asciiDomainOf('a@example.com'), 'a@example.com');

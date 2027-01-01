@@ -4729,4 +4729,5 @@
     <string name="dictationEdited">“{style}” mengubah beberapa kata</string>
     <string name="spokenAddressCheck">Alamat ini didiktekan dan tidak ada di kontak: {emails}</string>
     <string name="searchLimited">Pencarian terbatas pada subjek, pengirim, dan awal pesan, tanpa lampiran</string>
+    <string name="errAddressUtf8">Server email tidak dapat mengirim ke alamat dengan huruf non-Latin sebelum \"@\": {email}</string>
 </resources>

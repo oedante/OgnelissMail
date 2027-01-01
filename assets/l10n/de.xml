@@ -4756,4 +4756,5 @@
     <string name="dictationEdited">„{style}“ hat Wörter geändert</string>
     <string name="spokenAddressCheck">Diese Adresse wurde diktiert und steht nicht in den Kontakten: {emails}</string>
     <string name="searchLimited">Suche eingeschränkt: nur Betreff, Absender und Anfang der Nachrichten, ohne Anhänge</string>
+    <string name="errAddressUtf8">Der Mailserver kann nicht an Adressen mit nicht lateinischen Buchstaben vor „@“ senden: {email}</string>
 </resources>

@@ -4729,4 +4729,5 @@
     <string name="dictationEdited">「{style}」で言葉が変更されました</string>
     <string name="spokenAddressCheck">このアドレスは音声入力されたもので、連絡先にありません: {emails}</string>
     <string name="searchLimited">検索は件名、差出人、本文の冒頭に限られ、添付ファイルは対象外です</string>
+    <string name="errAddressUtf8">「@」の前にラテン文字以外を含むアドレスには、メールサーバーから送信できません: {email}</string>
 </resources>

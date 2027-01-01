@@ -4756,4 +4756,5 @@
     <string name="dictationEdited">”{style}” muutti sanoja</string>
     <string name="spokenAddressCheck">Osoite saneltiin, eikä sitä ole yhteystiedoissa: {emails}</string>
     <string name="searchLimited">Haku on rajattu aiheisiin, lähettäjiin ja viestien alkuun, ilman liitteitä</string>
+    <string name="errAddressUtf8">Sähköpostipalvelin ei voi lähettää osoitteisiin, joissa on muita kuin latinalaisia kirjaimia ennen @-merkkiä: {email}</string>
 </resources>

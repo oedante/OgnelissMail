@@ -4755,4 +4755,5 @@
     <string name="dictationEdited">“{style}” ने शब्द बदले</string>
     <string name="spokenAddressCheck">यह पता बोलकर लिखा गया है और संपर्कों में नहीं है: {emails}</string>
     <string name="searchLimited">खोज सीमित है: केवल विषय, प्रेषक और संदेशों की शुरुआत, अटैचमेंट नहीं</string>
+    <string name="errAddressUtf8">मेल सर्वर ऐसे पतों पर नहीं भेज सकता जिनमें \"@\" से पहले गैर-लैटिन अक्षर हों: {email}</string>
 </resources>

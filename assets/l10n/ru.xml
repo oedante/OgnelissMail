@@ -4810,4 +4810,5 @@
     <string name="dictationEdited">«{style}» — слова изменены</string>
     <string name="spokenAddressCheck">Адрес продиктован голосом, в контактах его нет: {emails}</string>
     <string name="searchLimited">Поиск ограничен: просматриваются темы, отправители и начало писем, без вложений</string>
+    <string name="errAddressUtf8">Почтовый сервер не отправляет письма на адреса с буквами не из латиницы до «@»: {email}</string>
 </resources>

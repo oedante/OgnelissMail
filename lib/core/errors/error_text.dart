@@ -4,6 +4,7 @@
 // строка статуса) и «Ожидают отправки» (04.12.2026: в карточке письма было
 // «Exception: EAS SendMail: HTTP 0 (письмо не отправлено)»).
 
+import 'package:mail_engine/mail_engine.dart' show AddressNeedsUtf8, readableAddress;
 import '../../l10n/app_localizations.dart';
 import '../../services/security/cms/cms.dart' show CmsException;
 import '../logging/app_logger.dart';
@@ -39,6 +40,7 @@ String shortErrorText(Object e, AppLocalizations l10n) {
         return l10n.tr('smimeNoPeerRequired').replaceAll('{list}', e.message);
     }
   }
+  if (e is AddressNeedsUtf8) return l10n.tr('errAddressUtf8').replaceAll('{email}', readableAddress(e.email));
   var t = '$e'.replaceFirst(RegExp(r'^(Exception|Bad state|[A-Za-z]+Exception|[A-Za-z]+Error):\s*'), '');
   final l = t.toLowerCase();
   if (l.contains('failed host lookup') ||

@@ -3859,7 +3859,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   String _nameOf(EmailAddress r, Map<String, String> names) {
     final given = (r.displayName ?? '').trim();
     final norm = given.isEmpty ? null : normalizePersonName(given);
-    return bestPersonName(norm, [names[r.email.toLowerCase()]]) ?? r.email;
+    return bestPersonName(norm, [names[r.email.toLowerCase()]]) ?? r.shown;
   }
 
   /// Перенести адресата в другую строку (перетаскиванием или из шторки).
@@ -3893,7 +3893,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final v = await showActionSheet<String>(
       context,
       title: name,
-      subtitle: name == r.email ? null : r.email,
+      subtitle: name == r.shown ? null : r.shown,
       leading: HeroEmailAvatar(
         emailId: 'act/${r.email}',
         initial: initialOf(name),

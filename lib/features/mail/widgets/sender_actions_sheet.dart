@@ -4,6 +4,7 @@
 // 01.11.2026) — шторки из меню письма. Правила — sender_rules_service.dart;
 // правило на сервере при блокировке — sender_block_server.dart.
 
+import 'package:mail_engine/mail_engine.dart' show readableAddress;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -93,7 +94,7 @@ class _BlockSheetState extends State<_BlockSheet> {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context));
     final domain = _domainOf(widget.email);
-    final who = (widget.name ?? '').trim().isNotEmpty ? '${widget.name!.trim()} · ${widget.email}' : widget.email;
+    final who = (widget.name ?? '').trim().isNotEmpty ? '${widget.name!.trim()} · ${readableAddress(widget.email)}' : readableAddress(widget.email);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.l),
       child: Column(
@@ -118,7 +119,7 @@ class _BlockSheetState extends State<_BlockSheet> {
                 RadioListTile<bool>(
                   value: false,
                   contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.tr('blockOnlyAddress').replaceAll('{email}', widget.email)),
+                  title: Text(l10n.tr('blockOnlyAddress').replaceAll('{email}', readableAddress(widget.email))),
                 ),
                 RadioListTile<bool>(
                   value: true,

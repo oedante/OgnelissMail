@@ -16,6 +16,7 @@
 // из FlutterEngineGroup, та же строка письма) и шаги в Xcode —
 // docs/guides/IPAD_WINDOWS.md; переход на сцены UIScene (шаг 0) уже сделан.
 
+import 'package:mail_engine/mail_engine.dart' show readableAddress;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
@@ -285,7 +286,7 @@ class MessageWindowScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.xl),
           children: [
             Text(_who(payload.from), style: theme.textTheme.titleMedium),
-            if (payload.from.name.trim().isNotEmpty) Text(payload.from.email, style: muted),
+            if (payload.from.name.trim().isNotEmpty) Text(readableAddress(payload.from.email), style: muted),
             const SizedBox(height: Space.xs),
             if (payload.to.isNotEmpty)
               Text('${l10n.tr('to')}: ${payload.to.map(_who).join(', ')}', style: muted),

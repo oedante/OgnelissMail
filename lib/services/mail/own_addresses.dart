@@ -22,6 +22,7 @@
 // важны; Яндекс — @yandex.ru, @ya.ru и другие домены Яндекса, «-» и «.» в
 // имени равны.
 
+import 'package:mail_engine/mail_engine.dart' show asciiDomainOf, readableAddress;
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -98,7 +99,9 @@ class OwnAddresses {
     }..removeWhere((e) => !e.contains('@'));
     // Общий ящик — чужой адрес: его варианты не добавляются.
     final login = a.email.trim().toLowerCase();
-    return {...out, ...sameMailbox(login)};
+    final all = {...out, ...sameMailbox(login)};
+    // Домен не латиницей — в обоих видах: в письмах он «xn--…».
+    return {...all, for (final e in all) ...[asciiDomainOf(e), readableAddress(e)]};
   }
 
   static const _apple = ['icloud.com', 'me.com', 'mac.com'];

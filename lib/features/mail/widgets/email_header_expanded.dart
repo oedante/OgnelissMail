@@ -27,13 +27,13 @@ class EmailHeaderExpanded extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _row(l10n.tr('from'), '${email.from.displayName ?? ""} <${email.from.email}>', context),
+            _row(l10n.tr('from'), '${email.from.displayName ?? ""} <${email.from.shown}>', context),
             if (email.to.isNotEmpty)
-              _row(l10n.tr('to'), email.to.map((r) => '${r.displayName ?? ""} <${r.email}>').join(', '), context),
+              _row(l10n.tr('to'), email.to.map((r) => '${r.displayName ?? ""} <${r.shown}>').join(', '), context),
             if (email.cc.isNotEmpty)
-              _row(l10n.tr('cc'), email.cc.map((r) => '${r.displayName ?? ""} <${r.email}>').join(', '), context),
+              _row(l10n.tr('cc'), email.cc.map((r) => '${r.displayName ?? ""} <${r.shown}>').join(', '), context),
             if (email.bcc.isNotEmpty)
-              _row(l10n.tr('bcc'), email.bcc.map((r) => '${r.displayName ?? ""} <${r.email}>').join(', '), context),
+              _row(l10n.tr('bcc'), email.bcc.map((r) => '${r.displayName ?? ""} <${r.shown}>').join(', '), context),
             _row(l10n.tr('date'), _formatFull(email.receivedAt), context),
             if (email.internetMessageId != null)
               _row('Message-ID', email.internetMessageId!, context, copyable: true),

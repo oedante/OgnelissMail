@@ -4726,12 +4726,12 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   /// Свойства письма: адреса, дата, размер, идентификатор, проверка подлинности.
   void _showMessageDetails(EmailModel email, AppLocalizations l10n) {
     String list(List<EmailAddress> a) => a.map((x) => x.displayName != null && x.displayName!.isNotEmpty
-        ? '${x.displayName} <${x.email}>'
-        : x.email).join(', ');
+        ? '${x.displayName} <${x.shown}>'
+        : x.shown).join(', ');
     final rows = <(String, String)>[
       (l10n.tr('from'), email.from.displayName != null && email.from.displayName!.isNotEmpty
-          ? '${email.from.displayName} <${email.from.email}>'
-          : email.from.email),
+          ? '${email.from.displayName} <${email.from.shown}>'
+          : email.from.shown),
       if (email.to.isNotEmpty) (l10n.tr('to'), list(email.to)),
       if (email.cc.isNotEmpty) (l10n.tr('cc'), list(email.cc)),
       (l10n.tr('date'), ClockFormat.at('d MMMM yyyy', l10n.localeCode, seconds: true)
@@ -4774,7 +4774,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             color: HeroEmailAvatar.colorForEmail(r.email),
           ),
           title: Text(r.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: r.label == r.email ? null : Text(r.email, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: r.label == r.shown ? null : Text(r.shown, maxLines: 1, overflow: TextOverflow.ellipsis),
           dense: true,
           trailing: const Icon(AppIcons.chevron_right),
           onTap: () => showPersonCard(context, email: r.email, name: r.displayName, accountId: email.accountId),

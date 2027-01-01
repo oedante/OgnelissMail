@@ -8,6 +8,7 @@
 // домене, близость к домену организации), опасные вложения, несовпадение
 // видимого текста ссылки и её реального адреса, «первый контакт».
 
+import 'package:mail_engine/mail_engine.dart' show isCyrillicDomain, readableAddress, readableDomain;
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -139,7 +140,7 @@ class SenderSafetyService {
     // и только рядом с доменом организации.
     String? like;
     if (lookalike == null && fromDomain.isNotEmpty && !ours(fromDomain)) {
-      if (fromDomain.contains('xn--') || _hasCyrillic(fromDomain)) {
+      if (foreignLetters(fromDomain)) {
         lookalike = fromDomain;
       } else {
         like = lookalikeOf(fromDomain, {...knownBrandDomains, ...await _contactDomains(account.id)});
@@ -242,16 +243,24 @@ class SenderSafetyService {
   /// «sberbank-online.ru»). Разные зоны одного имени (yandex.ru и
   /// yandex.by) — не подделка: так устроены честные службы.
   static String? lookalikeOf(String domain, Set<String> legit) {
-    final d = domain.toLowerCase().trim().replaceAll(RegExp(r'\.$'), '');
-    if (d.isEmpty || legit.contains(d)) return null;
-    final dl = _label(d);
+    final d = readableDomain(domain.toLowerCase().trim().replaceAll(RegExp(r'\.$'), ''));
+    if (d.isEmpty || legit.any((l) => readableDomain(l) == d)) return null;
+    final own = _label(d);
+    // «сбербанк-вход.рф» похож и на sberbank.ru.
+    if (_cyrillic.hasMatch(own)) {
+      final latin = _latin(own);
+      final zone = d.substring(d.lastIndexOf('.'));
+      final hit = lookalikeOf('$latin$zone', legit);
+      if (hit != null) return hit;
+    }
+    final dl = own;
     if (dl.length < 4) return null;
     final dSkel = _skeleton(dl);
     for (final l in legit) {
-      if (_sameOrg(d, l)) return null; // поддомен самой службы
+      if (_sameOrg(d, readableDomain(l))) return null; // поддомен самой службы
     }
     for (final l in legit) {
-      final ll = _label(l);
+      final ll = _label(readableDomain(l));
       if (ll.length < 4 || ll == dl) continue;
       final lSkel = _skeleton(ll);
       if (dSkel == lSkel) return l; // paypa1 → paypal, rnail → mail
@@ -430,15 +439,13 @@ class SenderSafetyService {
     return _dangerousExt.contains(last) && docLike.contains(prev);
   }
 
-  /// Причина «похожего домена» или null. Ловит: punycode (xn--), наличие
-  /// кириллицы в домене (гомоглиф-атака — легитимные домены на проводе в
-  /// ASCII/punycode), и близость к домену организации (Левенштейн ≤2, но ≠).
+  /// Причина «похожего домена» или null. Ловит: буквы, которые
+  /// могут изображать латиницу ([foreignLetters]), и близость к домену организации (Левенштейн ≤2, но ≠).
   String? _lookalikeReason(String fromDomain, String orgDomain) {
     if (fromDomain.isEmpty) return null;
-    if (fromDomain.contains('xn--')) return fromDomain;
-    if (_hasCyrillic(fromDomain)) return fromDomain;
+    if (foreignLetters(fromDomain)) return fromDomain;
     if (orgDomain.isNotEmpty && fromDomain != orgDomain) {
-      final d = _levenshtein(fromDomain, orgDomain);
+      final d = _levenshtein(readableDomain(fromDomain), readableDomain(orgDomain));
       if (d > 0 && d <= 2) return fromDomain; // почти как у организации
     }
     // Смешение кириллицы и латиницы в адресной книге не проверяем здесь —
@@ -446,7 +453,23 @@ class SenderSafetyService {
     return null;
   }
 
-  bool _hasCyrillic(String s) => RegExp(r'[а-яё]', caseSensitive: false).hasMatch(s);
+  /// Буквы домена могут изображать латиницу: «xn--…» или кириллица. Домен в
+  /// кириллической зоне («почта.рф») — обычный адрес, а не подделка.
+  static bool foreignLetters(String domain) =>
+      (domain.contains('xn--') || _cyrillic.hasMatch(domain)) && !isCyrillicDomain(domain);
+
+  static final _cyrillic = RegExp(r'[а-яё]', caseSensitive: false);
+
+  /// Русское имя домена латиницей, как пишут бренды: «сбербанк» → «sberbank».
+  static String _latin(String s) {
+    const map = {
+      'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'e', 'ж': 'zh', 'з': 'z', 'и': 'i', //
+      'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't',
+      'у': 'u', 'ф': 'f', 'х': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sch', 'ъ': '', 'ы': 'y', 'ь': '',
+      'э': 'e', 'ю': 'yu', 'я': 'ya',
+    };
+    return [for (final c in s.split('')) map[c] ?? c].join();
+  }
 
   /// В отображаемом имени «спрятан» адрес или домен другой организации:
   /// «support@bank.ru <x@evil.com>», «bank.ru <x@evil.com>». Возвращает
@@ -462,27 +485,28 @@ class SenderSafetyService {
   static ({String found, bool address})? displayNameSpoof(String? displayName, String realEmail) {
     if (displayName == null || displayName.trim().isEmpty) return null;
     final dn = displayName.toLowerCase().trim();
-    final real = realEmail.toLowerCase().trim();
+    final wire = realEmail.toLowerCase().trim();
+    final real = readableAddress(wire);
     final at = real.lastIndexOf('@');
     final realLocal = at > 0 ? real.substring(0, at) : real;
     final realDomain = at > 0 ? real.substring(at + 1) : '';
-    if (dn == real || dn == realLocal) return null;
+    if (dn == real || dn == realLocal || dn == wire) return null;
 
     // Адрес в имени — другого домена.
-    final emailInName = RegExp(r'[\w.+-]+@[\w.-]+\.[a-zа-яё]{2,}').firstMatch(dn)?.group(0);
+    final emailInName = RegExp(r'[\wа-яё.+-]+@[\wа-яё.-]+\.(?:xn--[a-z0-9-]+|[a-zа-яё]{2,})').firstMatch(dn)?.group(0);
     if (emailInName != null) {
-      if (emailInName == real) return null;
+      if (emailInName == real || emailInName == wire) return null;
       final d = emailInName.substring(emailInName.lastIndexOf('@') + 1);
-      if (realDomain.isNotEmpty && _sameOrg(d, realDomain)) return null;
+      if (realDomain.isNotEmpty && _sameOrg(readableDomain(d), realDomain)) return null;
       return (found: emailInName, address: true);
     }
     // Имя похоже на домен (сайт) другой организации.
-    for (final m in RegExp(r'(?<![\w@.-])(?:[\wа-яё-]+\.)+([a-zа-яё]{2,})(?![\w.-])').allMatches(dn)) {
+    for (final m in RegExp(r'(?<![\wа-яё@.-])(?:[\wа-яё-]+\.)+([a-zа-яё]{2,})(?![\wа-яё.-])').allMatches(dn)) {
       final host = m.group(0)!;
       if (!_realTld(m.group(1)!)) continue;
       // Часть адреса отправителя («ivanov.petr» у ivanov.petr@…) — не домен.
       if (realLocal.contains(host)) continue;
-      if (realDomain.isNotEmpty && _sameOrg(host, realDomain)) continue;
+      if (realDomain.isNotEmpty && _sameOrg(readableDomain(host), realDomain)) continue;
       return (found: host, address: false);
     }
     return null;

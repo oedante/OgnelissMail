@@ -5,6 +5,7 @@
 // кабинет, руководитель, фото. Нужна, чтобы понять, кто написал, не уходя
 // из письма.
 
+import 'package:mail_engine/mail_engine.dart' show readableAddress;
 import '../phone_actions.dart';
 import '../../../widgets/ui/section_band.dart';
 import '../../../widgets/ui/settings_group.dart' show SettingsGroup, SettingsSectionTitle;
@@ -157,7 +158,7 @@ class _PersonCardState extends ConsumerState<_PersonCard> {
   }
 
   String _fullName(ContactModel? p) {
-    final fallback = (widget.name ?? '').trim().isNotEmpty ? widget.name!.trim() : widget.email;
+    final fallback = (widget.name ?? '').trim().isNotEmpty ? widget.name!.trim() : readableAddress(widget.email);
     if (p == null) return fallback;
     final composed = p.fullName;
     int words(String v) => v.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
@@ -340,7 +341,7 @@ class _PersonCardState extends ConsumerState<_PersonCard> {
                 children: [
                   SettingsSectionTitle(l10n.tr('peekGroupContact')),
                   SettingsGroup(children: [
-                    row(AppIcons.mail, widget.email, 'E-mail',
+                    row(AppIcons.mail, readableAddress(widget.email), 'E-mail',
                         trailing: IconButton(
                           tooltip: l10n.tr('copy'),
                           icon: const Icon(AppIcons.content_copy),

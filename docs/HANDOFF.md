@@ -4170,6 +4170,11 @@ Microsoft отключает EWS в облаке 01.04.2027, а общие ящ�
 собирает `DiagnosticsReport.build`, отправить его мимо `showReportPreview`
 нельзя.
 
+**Домен не латиницей (01.01.2027).** Человеку — `EmailAddress.shown` /
+`readableAddress` (mail_engine), в базе, при отправке, сравнении и копировании —
+исходный адрес. Буквами — только домены кириллических зон без смешения
+алфавитов; то же правило в `SenderSafetyService.foreignLetters`.
+
 **Поиск без индекса (01.01.2027).** `searchPage` возвращает `limited`, если
 ответил не FTS5, а запасной поиск; над лентой — строка `searchLimited`.
 `EmailsNotifier._repairSearch` раз за запуск проверяет индекс (`ftsBroken`) и

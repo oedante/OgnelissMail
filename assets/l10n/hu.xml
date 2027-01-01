@@ -34,7 +34,7 @@
     <string name="permNotifications">Értesítések</string>
     <string name="permNotificationsWhy">Értesítés új levelekről, emlékeztetés az értekezletekre és a határidőkre.</string>
     <string name="permMicrophone">Mikrofon</string>
-    <string name="permMicrophoneWhy">Levelek diktálásához</string>
+    <string name="permMicrophoneWhy">Levelek és feladatok diktálásához</string>
     <string name="permCamera">Kamera</string>
     <string name="permCameraWhy">Dokumentum lefényképezése csatoláshoz.</string>
     <string name="permContacts">Az eszköz névjegyei</string>
@@ -4667,8 +4667,8 @@
     <string name="dictationStopped">A diktálás leállt. Koppintson újra a mikrofonra</string>
     <string name="dictationCloudSetting">Diktálás interneten át</string>
     <string name="dictationCloudSettingDesc">A telefon által fel nem ismert nyelvekhez: a hang a {service} szervereire kerül</string>
-    <string name="ios_NSMicrophoneUsageDescription">A mikrofont az alkalmazás csak levél diktálása közben használja.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">A beszédből levélszöveg lesz. Ha az iPhone nem ismeri fel a nyelvet, az Apple szerverei végzik el. Az alkalmazás nem tárolja a hangot.</string>
+    <string name="ios_NSMicrophoneUsageDescription">A mikrofont az alkalmazás csak levél vagy feladat diktálása közben használja.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">A beszédből szöveg lesz. Ha az iPhone nem ismeri fel a nyelvet, az Apple szerverei végzik el. Az alkalmazás nem tárolja a hangot.</string>
     <string name="ios_siriDictate">Levél diktálása</string>
     <string name="ios_siriText">A levél szövege</string>
     <string name="ios_siriTextAsk">Mi legyen a levélben?</string>
@@ -4682,7 +4682,7 @@
     <string name="dictationSayTo">Mondja ki a címzett nevét</string>
     <string name="dictationSaySubject">Mondja ki a tárgyat</string>
     <string name="dictationDeviceOnly">A szervezete csak magán a telefonon engedélyezi a beszédfelismerést. Töltse le ezt a nyelvet, vagy gépelje be a szöveget.</string>
-    <string name="dictationCloudAccount">Csak a(z) {email} fiókból küldött levelekre vonatkozik.</string>
+    <string name="dictationCloudAccount">Csak a(z) {email} fiók leveleire és feladataira vonatkozik.</string>
     <string name="authImapEnableHintYandex">Ellenőrizze, hogy a Yandex Mail webes felületén engedélyezve vannak-e a levelezőalkalmazások. Kapcsolja be: „All settings” → „Email clients” → „From the imap.yandex.com server via IMAP” és „App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Ne jelenjen meg többet</string>
     <string name="smimePeerNew">A feladó új kulccsal írta alá az üzenetet. Az alkalmazás akkor titkosít vele, ha elfogadja a tanúsítványt.</string>
@@ -4742,7 +4742,7 @@
     <string name="reportContentsHint">Jelszavak nincsenek benne, a címek el vannak rejtve. Ha bekapcsolta a részletes naplót, levélrészletek lehetnek benne.</string>
     <string name="reportSummary">Az alkalmazás és az eszköz adatai</string>
     <string name="dictationUnsure">A diktálás megszakadt. Ellenőrizze az utolsó mondatot: „{text}”</string>
-    <string name="dictationNotInserted">A diktált szöveg nem került be a levélbe</string>
+    <string name="dictationNotInserted">A diktált szöveg nem került be</string>
     <string name="dictationInsertAgain">Beszúrás újra</string>
     <string name="dictationEdits">Módosítások: {n}</string>
     <string name="dictationEditsHint">Koppintson egy sorra a saját szavai visszaállításához</string>

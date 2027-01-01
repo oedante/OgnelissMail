@@ -34,7 +34,7 @@
     <string name="permNotifications">Thông báo</string>
     <string name="permNotificationsWhy">Báo thư mới, nhắc về cuộc họp và thời hạn.</string>
     <string name="permMicrophone">Micrô</string>
-    <string name="permMicrophoneWhy">Để đọc thư bằng giọng nói</string>
+    <string name="permMicrophoneWhy">Để đọc thư và công việc bằng giọng nói</string>
     <string name="permCamera">Máy ảnh</string>
     <string name="permCameraWhy">Chụp ảnh tài liệu để đính kèm.</string>
     <string name="permContacts">Danh bạ thiết bị</string>
@@ -4646,8 +4646,8 @@
     <string name="dictationStopped">Đã dừng đọc chính tả. Chạm lại vào micrô</string>
     <string name="dictationCloudSetting">Đọc chính tả trực tuyến</string>
     <string name="dictationCloudSettingDesc">Cho ngôn ngữ điện thoại không tự nhận dạng: âm thanh được gửi đến máy chủ của {service}</string>
-    <string name="ios_NSMicrophoneUsageDescription">Micrô chỉ được dùng khi bạn đọc nội dung thư.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">Giọng nói được chuyển thành nội dung thư. Nếu iPhone không tự nhận dạng được ngôn ngữ, máy chủ Apple sẽ làm việc này. Ứng dụng không lưu âm thanh.</string>
+    <string name="ios_NSMicrophoneUsageDescription">Micrô chỉ được dùng khi bạn đọc nội dung thư hoặc công việc.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Giọng nói được chuyển thành văn bản. Nếu iPhone không tự nhận dạng được ngôn ngữ, máy chủ Apple sẽ làm việc này. Ứng dụng không lưu âm thanh.</string>
     <string name="ios_siriDictate">Đọc nội dung thư</string>
     <string name="ios_siriText">Nội dung thư</string>
     <string name="ios_siriTextAsk">Bạn muốn viết gì?</string>
@@ -4661,7 +4661,7 @@
     <string name="dictationSayTo">Hãy nói tên người nhận</string>
     <string name="dictationSaySubject">Hãy nói chủ đề thư</string>
     <string name="dictationDeviceOnly">Tổ chức của bạn chỉ cho phép nhận dạng giọng nói ngay trên điện thoại. Hãy tải ngôn ngữ này xuống hoặc nhập văn bản.</string>
-    <string name="dictationCloudAccount">Chỉ áp dụng cho thư gửi từ {email}.</string>
+    <string name="dictationCloudAccount">Chỉ áp dụng cho thư và công việc của {email}.</string>
     <string name="authImapEnableHintYandex">Hãy đảm bảo ứng dụng thư được cho phép trong Yandex Mail trên web. Bật: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” và “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Không hiển thị lại</string>
     <string name="smimePeerNew">Người gửi đã ký thư này bằng khóa mới. Ứng dụng sẽ dùng khóa đó để mã hóa sau khi bạn chấp nhận chứng chỉ.</string>
@@ -4721,7 +4721,7 @@
     <string name="reportContentsHint">Không có mật khẩu, địa chỉ đã được che. Nếu bạn đã bật nhật ký chi tiết, trong đó có thể có các đoạn thư.</string>
     <string name="reportSummary">Thông tin ứng dụng và thiết bị</string>
     <string name="dictationUnsure">Đọc chính tả bị gián đoạn. Hãy kiểm tra câu cuối: “{text}”</string>
-    <string name="dictationNotInserted">Nội dung bạn nói chưa được chèn vào thư</string>
+    <string name="dictationNotInserted">Nội dung bạn nói chưa được chèn vào văn bản</string>
     <string name="dictationInsertAgain">Chèn lại</string>
     <string name="dictationEdits">Thay đổi: {n}</string>
     <string name="dictationEditsHint">Chạm vào một dòng để khôi phục lời bạn nói</string>

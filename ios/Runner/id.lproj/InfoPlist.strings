@@ -22,8 +22,8 @@
 "siriEventAsk" = "Rapat apa dan kapan?";
 "siriReminderAsk" = "Ingatkan tentang apa dan kapan?";
 "siriSearchAsk" = "Apa yang ingin dicari?";
-"NSMicrophoneUsageDescription" = "Mikrofon hanya digunakan saat Anda mendikte email.";
-"NSSpeechRecognitionUsageDescription" = "Ucapan Anda diubah menjadi teks email. Jika iPhone tidak mengenali bahasanya sendiri, server Apple yang melakukannya. App tidak menyimpan suara.";
+"NSMicrophoneUsageDescription" = "Mikrofon hanya digunakan saat Anda mendikte email atau tugas.";
+"NSSpeechRecognitionUsageDescription" = "Ucapan Anda diubah menjadi teks. Jika iPhone tidak mengenali bahasanya sendiri, server Apple yang melakukannya. App tidak menyimpan suara.";
 "siriDictate" = "Dikte email";
 "siriText" = "Teks email";
 "siriTextAsk" = "Apa isi emailnya?";

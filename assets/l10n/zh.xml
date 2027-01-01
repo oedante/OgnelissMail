@@ -34,7 +34,7 @@
     <string name="permNotifications">通知</string>
     <string name="permNotificationsWhy">提醒新邮件，提醒会议和截止时间。</string>
     <string name="permMicrophone">麦克风</string>
-    <string name="permMicrophoneWhy">用于语音听写邮件</string>
+    <string name="permMicrophoneWhy">用于语音听写邮件和任务</string>
     <string name="permCamera">相机</string>
     <string name="permCameraWhy">拍摄文档照片作为附件。</string>
     <string name="permContacts">设备联系人</string>
@@ -4646,8 +4646,8 @@
     <string name="dictationStopped">听写已停止。请再次点按麦克风</string>
     <string name="dictationCloudSetting">在线听写</string>
     <string name="dictationCloudSettingDesc">用于手机无法自行识别的语言：声音会发送到 {service} 的服务器</string>
-    <string name="ios_NSMicrophoneUsageDescription">麦克风仅在你听写邮件时使用。</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">你的语音会变成邮件文字。如果 iPhone 无法自行识别该语言，则由 Apple 服务器识别。App 不保存声音。</string>
+    <string name="ios_NSMicrophoneUsageDescription">麦克风仅在你听写邮件或任务时使用。</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">你的语音会变成文字。如果 iPhone 无法自行识别该语言，则由 Apple 服务器识别。App 不保存声音。</string>
     <string name="ios_siriDictate">听写邮件</string>
     <string name="ios_siriText">邮件正文</string>
     <string name="ios_siriTextAsk">邮件要写什么？</string>
@@ -4661,7 +4661,7 @@
     <string name="dictationSayTo">请说出收件人姓名</string>
     <string name="dictationSaySubject">请说出邮件主题</string>
     <string name="dictationDeviceOnly">您的组织仅允许在手机本机上识别语音。请下载此语言或手动输入文字。</string>
-    <string name="dictationCloudAccount">此权限仅适用于从 {email} 发送的邮件。</string>
+    <string name="dictationCloudAccount">此权限仅适用于 {email} 的邮件和任务。</string>
     <string name="authImapEnableHintYandex">请确认已在网页版 Yandex 邮箱中允许邮件应用。请开启：“All settings” → “Email clients” → “From the imap.yandex.com server via IMAP”和“App passwords and OAuth tokens”。</string>
     <string name="bgHintNever">不再显示</string>
     <string name="smimePeerNew">发件人使用新密钥签署了此邮件。接受证书后，应用才会用它加密。</string>
@@ -4721,7 +4721,7 @@
     <string name="reportContentsHint">不含密码，地址已隐藏。如果您开启过详细日志，其中可能包含邮件片段。</string>
     <string name="reportSummary">应用和设备信息</string>
     <string name="dictationUnsure">听写已中断。请检查最后一句：“{text}”</string>
-    <string name="dictationNotInserted">您说的内容未插入邮件</string>
+    <string name="dictationNotInserted">您说的内容未插入文本</string>
     <string name="dictationInsertAgain">重新插入</string>
     <string name="dictationEdits">修改：{n}</string>
     <string name="dictationEditsHint">点按一行可恢复您的原话</string>

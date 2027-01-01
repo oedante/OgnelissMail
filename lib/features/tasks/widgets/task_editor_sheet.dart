@@ -38,6 +38,8 @@ import '../../../data/models/email_model.dart';
 import '../../../data/providers/database_provider.dart';
 import '../task_undo.dart';
 import '../../../widgets/common/account_avatar.dart';
+import '../../../widgets/common/dictation_strip.dart';
+import '../../../services/speech/dictation.dart' show Dictation;
 import '../../../core/utils/reorder_index.dart';
 import '../../contacts/phone_actions.dart';
 import '../../../core/utils/clock_format.dart';
@@ -144,6 +146,29 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
   ContactModel? _mention;
   Timer? _mentionTimer;
 
+  /// Голосом (01.01.2027, просьба владельца): название — строкой со сроком,
+  /// заметки — обычным текстом.
+  late final DictationField _sayTitle =
+      DictationField.text(_title, task: true, account: _dictationAccount, onDone: _titleSaid);
+  late final DictationField _sayNotes = DictationField.text(_notes, account: _dictationAccount);
+
+  String? _dictationAccount() => _accountId ?? ref.read(calendarScopeProvider).firstOrNull?.id;
+
+  /// Новая задача: «позвонить Анне завтра в 15» — срок и напоминание в свои
+  /// поля. Уже выбранное человеком не меняется.
+  void _titleSaid() {
+    if (!mounted || !_isNew || _title.text.trim().isEmpty) return;
+    final p = TaskQuickParser.parse(_title.text);
+    if (!p.hasExtras || _due != null || _reminder != null) return;
+    setState(() {
+      _due = p.due;
+      _reminder = p.reminder;
+      if (p.repeat != TaskRepeat.none) _repeat = p.repeat;
+      if (p.important) _important = true;
+      _title.text = p.title;
+    });
+  }
+
   bool get _isNew => widget.task == null;
 
   void _close() {
@@ -217,6 +242,8 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
     // Новая карточка создаётся раньше, чем убирается прежняя.
     if (widget.dirty?._probe == _isDirty) widget.dirty?._probe = null;
     _mentionTimer?.cancel();
+    _sayTitle.dispose();
+    _sayNotes.dispose();
     _title.dispose();
     _notes.dispose();
     _subCtrl.dispose();
@@ -226,6 +253,10 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
 
   // ── Сохранение ──
   Future<void> _save() async {
+    for (final f in [_sayTitle, _sayNotes]) {
+      if (f.dictation.listening) await f.dictation.stop();
+    }
+    if (!mounted) return;
     final title = _title.text.trim();
     if (title.isEmpty || _saving) return;
     setState(() => _saving = true);
@@ -351,6 +382,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
       children: [
         // Название + выполнено + важная
         SettingsGroup(dividerIndent: Space.l, children: [
+          Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.l, Space.xs, Space.xs, Space.xs),
             child: Row(
@@ -385,6 +417,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
                     onSubmitted: (_) => _save(),
                   ),
                 ),
+                DictationButton(field: _sayTitle),
                 IconButton(
                   tooltip: l10n.tr('important'),
                   icon: Icon(AppIcons.star, fill: _important ? 1 : 0,
@@ -394,6 +427,8 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
               ],
             ),
           ),
+          DictationStrip(field: _sayTitle),
+          ]),
           if (_mention != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.xs, 0),
@@ -523,7 +558,12 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
             _AccountPicker(
               accounts: scope,
               selected: _accountId ?? scope.first.id,
-              onChanged: (id) => setState(() => _accountId = id),
+              onChanged: (id) {
+                setState(() => _accountId = id);
+                // Согласие на облачную диктовку — у каждого ящика своё.
+                _sayTitle.accountChanged(ref);
+                _sayNotes.accountChanged(ref);
+              },
             ),
           ]),
         ],
@@ -603,6 +643,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
         SettingsSectionTitle(l10n.tr('eventMore')),
         SettingsGroup(children: [
           // Заметки
+          Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.xs),
             child: TextField(
@@ -612,6 +653,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 prefixIcon: const Icon(AppIcons.notes),
+                suffixIcon: Dictation.supported ? DictationButton(field: _sayNotes) : null,
                 hintText: l10n.tr('taskNotesHint'),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -620,6 +662,9 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
               ),
             ),
           ),
+
+          DictationStrip(field: _sayNotes),
+          ]),
 
           // Теги
           Padding(

@@ -34,7 +34,7 @@
     <string name="permNotifications">Notificări</string>
     <string name="permNotificationsWhy">Te anunță despre mesaje noi și îți amintește de întâlniri și termene limită.</string>
     <string name="permMicrophone">Microfon</string>
-    <string name="permMicrophoneWhy">Pentru a dicta mesaje prin voce</string>
+    <string name="permMicrophoneWhy">Pentru a dicta mesaje și sarcini prin voce</string>
     <string name="permCamera">Cameră</string>
     <string name="permCameraWhy">Fotografiază un document pentru a-l atașa.</string>
     <string name="permContacts">Contactele dispozitivului</string>
@@ -4700,8 +4700,8 @@
     <string name="dictationStopped">Dictarea s-a oprit. Atingeți din nou microfonul</string>
     <string name="dictationCloudSetting">Dictare online</string>
     <string name="dictationCloudSettingDesc">Pentru limbile pe care telefonul nu le recunoaște: sunetul ajunge pe serverele {service}</string>
-    <string name="ios_NSMicrophoneUsageDescription">Microfonul este folosit doar cât timp dictați un mesaj.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">Vocea devine textul mesajului. Dacă iPhone nu recunoaște singur limba, o fac serverele Apple. Aplicația nu păstrează sunetul.</string>
+    <string name="ios_NSMicrophoneUsageDescription">Microfonul este folosit doar cât timp dictați un mesaj sau o sarcină.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Vocea devine text. Dacă iPhone nu recunoaște singur limba, o fac serverele Apple. Aplicația nu păstrează sunetul.</string>
     <string name="ios_siriDictate">Dictați un e-mail</string>
     <string name="ios_siriText">Textul mesajului</string>
     <string name="ios_siriTextAsk">Ce să scriu în mesaj?</string>
@@ -4715,7 +4715,7 @@
     <string name="dictationSayTo">Spuneți numele destinatarului</string>
     <string name="dictationSaySubject">Spuneți subiectul mesajului</string>
     <string name="dictationDeviceOnly">Organizația dvs. permite recunoașterea vorbirii doar pe telefon. Descărcați această limbă sau scrieți textul.</string>
-    <string name="dictationCloudAccount">Se aplică doar mesajelor trimise de pe {email}.</string>
+    <string name="dictationCloudAccount">Se aplică doar mesajelor și sarcinilor din {email}.</string>
     <string name="authImapEnableHintYandex">Asigură-te că aplicațiile de e-mail sunt permise în Yandex Mail pe web. Activează: „All settings” → „Email clients” → „From the imap.yandex.com server via IMAP” și „App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Nu mai afișa</string>
     <string name="smimePeerNew">Expeditorul a semnat mesajul cu o cheie nouă. Aplicația o va folosi la criptare după ce acceptați certificatul.</string>
@@ -4775,7 +4775,7 @@
     <string name="reportContentsHint">Fără parole, adresele sunt ascunse. Dacă ați activat jurnalul detaliat, acesta poate conține fragmente de mesaje.</string>
     <string name="reportSummary">Date despre aplicație și dispozitiv</string>
     <string name="dictationUnsure">Dictarea s-a întrerupt. Verificați ultima frază: „{text}”</string>
-    <string name="dictationNotInserted">Textul dictat nu a fost inserat în mesaj</string>
+    <string name="dictationNotInserted">Ce ați dictat nu a fost inserat în text</string>
     <string name="dictationInsertAgain">Inserați din nou</string>
     <string name="dictationEdits">Modificări: {n}</string>
     <string name="dictationEditsHint">Atingeți un rând pentru a reveni la cuvintele dvs.</string>

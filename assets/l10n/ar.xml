@@ -34,7 +34,7 @@
     <string name="permNotifications">الإشعارات</string>
     <string name="permNotificationsWhy">التنبيه بالرسائل الجديدة والتذكير بالاجتماعات والمواعيد النهائية.</string>
     <string name="permMicrophone">الميكروفون</string>
-    <string name="permMicrophoneWhy">لإملاء الرسائل بالصوت</string>
+    <string name="permMicrophoneWhy">لإملاء الرسائل والمهام بالصوت</string>
     <string name="permCamera">الكاميرا</string>
     <string name="permCameraWhy">تصوير مستند لإرفاقه.</string>
     <string name="permContacts">جهات اتصال الجهاز</string>
@@ -4776,8 +4776,8 @@
     <string name="dictationStopped">توقّف الإملاء. اضغط على الميكروفون مرة أخرى</string>
     <string name="dictationCloudSetting">الإملاء عبر الإنترنت</string>
     <string name="dictationCloudSettingDesc">للغات التي لا يتعرّف عليها الهاتف: يُرسل الصوت إلى خوادم {service}</string>
-    <string name="ios_NSMicrophoneUsageDescription">يُستخدم الميكروفون فقط أثناء إملاء رسالة.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">يتحوّل كلامك إلى نص الرسالة. إذا لم يتعرّف iPhone على اللغة بنفسه، تتولى خوادم Apple ذلك. لا يحتفظ التطبيق بالصوت.</string>
+    <string name="ios_NSMicrophoneUsageDescription">يُستخدم الميكروفون فقط أثناء إملاء رسالة أو مهمة.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">يتحوّل كلامك إلى نص. إذا لم يتعرّف iPhone على اللغة بنفسه، تتولى خوادم Apple ذلك. لا يحتفظ التطبيق بالصوت.</string>
     <string name="ios_siriDictate">إملاء رسالة</string>
     <string name="ios_siriText">نص الرسالة</string>
     <string name="ios_siriTextAsk">ماذا تريد أن تكتب في الرسالة؟</string>
@@ -4791,7 +4791,7 @@
     <string name="dictationSayTo">اذكر اسم المستلم</string>
     <string name="dictationSaySubject">اذكر موضوع الرسالة</string>
     <string name="dictationDeviceOnly">تسمح مؤسستك بالتعرّف على الكلام على الهاتف نفسه فقط. نزّل هذه اللغة أو اكتب النص.</string>
-    <string name="dictationCloudAccount">ينطبق هذا الإذن على الرسائل المرسلة من {email} فقط.</string>
+    <string name="dictationCloudAccount">ينطبق هذا الإذن على رسائل ومهام {email} فقط.</string>
     <string name="authImapEnableHintYandex">تأكد من السماح لتطبيقات البريد في Yandex Mail على الويب. فعّل: «All settings» → «Email clients» → «From the imap.yandex.com server via IMAP» و«App passwords and OAuth tokens».</string>
     <string name="bgHintNever">عدم الإظهار مرة أخرى</string>
     <string name="smimePeerNew">وقّع المرسل هذه الرسالة بمفتاح جديد. سيستخدمه التطبيق للتشفير بعد أن تقبل الشهادة.</string>
@@ -4851,7 +4851,7 @@
     <string name="reportContentsHint">لا توجد كلمات مرور، والعناوين مخفية. إذا فعّلت السجل المفصّل فقد يحتوي على مقتطفات من الرسائل.</string>
     <string name="reportSummary">معلومات التطبيق والجهاز</string>
     <string name="dictationUnsure">انقطع الإملاء. تحقق من آخر عبارة: «{text}»</string>
-    <string name="dictationNotInserted">لم تتم إضافة ما قلته إلى الرسالة</string>
+    <string name="dictationNotInserted">لم تتم إضافة ما قلته إلى النص</string>
     <string name="dictationInsertAgain">إدراج مرة أخرى</string>
     <string name="dictationEdits">التعديلات: {n}</string>
     <string name="dictationEditsHint">اضغط على سطر لاستعادة كلماتك</string>

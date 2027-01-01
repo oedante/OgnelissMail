@@ -2,17 +2,18 @@
 // заполненными полями (встреча одной фразой убрана по просьбе владельца).
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/features/tasks/task_quick_parser.dart';
 import 'package:ogneliss/features/tasks/widgets/quick_task_sheet.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child) => ProviderScope(child: MaterialApp(
       locale: const Locale('ru'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Scaffold(body: child),
-    );
+    ));
 
 void main() {
   testWidgets('фраза → предпросмотр → «Далее» отдаёт заполненную задачу', (tester) async {

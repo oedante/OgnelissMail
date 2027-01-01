@@ -42,6 +42,7 @@ import '../../../services/mail/email_actions_service.dart' show emailActionsProv
 import '../../../services/tasks/task_actions_service.dart';
 import '../../../widgets/common/shared_mailbox_badge.dart';
 import '../../../widgets/common/peek_card.dart';
+import '../../../widgets/common/dictation_strip.dart';
 import '../widgets/task_peek.dart';
 import '../../../widgets/common/quick_long_press.dart';
 import '../../calendar/calendar_data.dart' show calendarScopeProvider, capitalize;
@@ -348,6 +349,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         list: _list,
         onOpenEditor: (draft) => _openEditor(draft: draft, accountId: _defaultAccount()),
         onAdd: _quickAdd,
+        account: _defaultAccount,
       )),
     );
   }
@@ -875,7 +877,10 @@ class _QuickAddBar extends StatefulWidget {
   final TaskList list;
   final Future<void> Function(String text) onAdd;
   final void Function(ParsedTask draft) onOpenEditor;
-  const _QuickAddBar({required this.list, required this.onAdd, required this.onOpenEditor});
+
+  /// Ящик новой задачи — для согласия на облачную диктовку.
+  final String? Function() account;
+  const _QuickAddBar({required this.list, required this.onAdd, required this.onOpenEditor, required this.account});
 
   @override
   State<_QuickAddBar> createState() => _QuickAddBarState();
@@ -885,21 +890,49 @@ class _QuickAddBarState extends State<_QuickAddBar> {
   final _ctrl = TextEditingController();
   final _focus = FocusNode();
   ParsedTask? _parsed;
+  late final DictationField _dictation = DictationField.text(_ctrl, task: true, account: () => widget.account());
+
+  @override
+  void initState() {
+    super.initState();
+    // И набранное, и продиктованное.
+    _ctrl.addListener(() {
+      final v = _ctrl.text;
+      setState(() => _parsed = v.trim().isEmpty ? null : TaskQuickParser.parse(v));
+    });
+  }
 
   @override
   void dispose() {
+    _dictation.dispose();
     _ctrl.dispose();
     _focus.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
+    final typing = _focus.hasFocus;
+    await _stopDictation();
+    if (!mounted) return;
     final v = _ctrl.text.trim();
     if (v.isEmpty) return;
     _ctrl.clear();
-    setState(() => _parsed = null);
     await widget.onAdd(v);
-    _focus.requestFocus();
+    // Продиктовали — клавиатура ни к чему.
+    if (mounted && typing) _focus.requestFocus();
+  }
+
+  Future<void> _openEditor() async {
+    await _stopDictation();
+    if (!mounted) return;
+    final v = _ctrl.text.trim();
+    _ctrl.clear();
+    widget.onOpenEditor(v.isEmpty ? const ParsedTask(title: '') : TaskQuickParser.parse(v));
+  }
+
+  /// Недоговорённое тоже попадает в строку.
+  Future<void> _stopDictation() async {
+    if (_dictation.dictation.listening) await _dictation.dictation.stop();
   }
 
   @override
@@ -928,6 +961,7 @@ class _QuickAddBarState extends State<_QuickAddBar> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              DictationStrip(field: _dictation),
               if (p != null && p.hasExtras)
                 Padding(
                   padding: const EdgeInsets.only(left: 44, bottom: Space.xs),
@@ -965,14 +999,7 @@ class _QuickAddBarState extends State<_QuickAddBar> {
                   IconButton(
                     tooltip: l10n.tr('taskDetails'),
                     icon: const Icon(AppIcons.add_task),
-                    onPressed: () {
-                      final draft = _ctrl.text.trim().isEmpty
-                          ? const ParsedTask(title: '')
-                          : TaskQuickParser.parse(_ctrl.text);
-                      _ctrl.clear();
-                      setState(() => _parsed = null);
-                      widget.onOpenEditor(draft);
-                    },
+                    onPressed: _openEditor,
                   ),
                   Expanded(
                     child: TextField(
@@ -986,10 +1013,10 @@ class _QuickAddBarState extends State<_QuickAddBar> {
                         filled: false,
                         isDense: true,
                       ),
-                      onChanged: (v) => setState(() => _parsed = v.trim().isEmpty ? null : TaskQuickParser.parse(v)),
                       onSubmitted: (_) => _submit(),
                     ),
                   ),
+                  DictationButton(field: _dictation),
                   IconButton.filled(
                     tooltip: l10n.tr('add'),
                     onPressed: _submit,

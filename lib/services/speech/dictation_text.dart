@@ -66,8 +66,11 @@ abstract final class DictationText {
 
   /// Слова-знаки для подсказки в полоске записи; пусто — для этого языка
   /// правил нет, знаки ставит сам распознаватель.
-  /// [letter] — новое письмо: есть тема и перевод.
-  static List<String> examples(String lang, {bool letter = false}) => switch (lang) {
+  /// [letter] — новое письмо: есть тема и перевод; [task] — задача со сроком.
+  static List<String> examples(String lang, {bool letter = false, bool task = false}) => switch (lang) {
+        'ru' when task => const ['позвонить Анне завтра в 15:00', 'каждый понедельник', 'важная задача'],
+        'en' when task => const ['call Anna tomorrow at 3 pm', 'every Monday'],
+        _ when task => const [],
         'ru' => [
             'новый абзац', 'удали последнее предложение', 'верни как было', //
             if (letter) 'переведи на английский',

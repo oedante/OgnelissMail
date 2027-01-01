@@ -34,7 +34,7 @@
     <string name="permNotifications">Notifications</string>
     <string name="permNotificationsWhy">Signaler les nouveaux e-mails, rappeler les réunions et les échéances.</string>
     <string name="permMicrophone">Micro</string>
-    <string name="permMicrophoneWhy">Dicter des messages à la voix</string>
+    <string name="permMicrophoneWhy">Dicter des messages et des tâches à la voix</string>
     <string name="permCamera">Appareil photo</string>
     <string name="permCameraWhy">Photographier un document à joindre.</string>
     <string name="permContacts">Contacts de l’appareil</string>
@@ -4679,8 +4679,8 @@
     <string name="dictationStopped">La dictée s’est arrêtée. Touchez à nouveau le micro</string>
     <string name="dictationCloudSetting">Dictée en ligne</string>
     <string name="dictationCloudSettingDesc">Pour les langues que le téléphone ne reconnaît pas : le son va aux serveurs de {service}</string>
-    <string name="ios_NSMicrophoneUsageDescription">Le micro n’est utilisé que pendant que vous dictez un message.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">Votre voix devient le texte du message. Si l’iPhone ne reconnaît pas la langue lui-même, les serveurs d’Apple s’en chargent. L’app ne conserve pas le son.</string>
+    <string name="ios_NSMicrophoneUsageDescription">Le micro n’est utilisé que pendant que vous dictez un message ou une tâche.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Votre voix devient du texte. Si l’iPhone ne reconnaît pas la langue lui-même, les serveurs d’Apple s’en chargent. L’app ne conserve pas le son.</string>
     <string name="ios_siriDictate">Dicter un e-mail</string>
     <string name="ios_siriText">Texte du message</string>
     <string name="ios_siriTextAsk">Que doit dire le message ?</string>
@@ -4694,7 +4694,7 @@
     <string name="dictationSayTo">Dites le nom du destinataire</string>
     <string name="dictationSaySubject">Dites l’objet du message</string>
     <string name="dictationDeviceOnly">Votre organisation autorise la reconnaissance vocale uniquement sur le téléphone. Téléchargez cette langue ou saisissez le texte.</string>
-    <string name="dictationCloudAccount">Cette autorisation ne concerne que les messages envoyés depuis {email}.</string>
+    <string name="dictationCloudAccount">Cette autorisation ne concerne que les messages et les tâches de {email}.</string>
     <string name="authImapEnableHintYandex">Vérifiez que les logiciels de messagerie sont autorisés dans Yandex Mail sur le Web. Activez : « All settings » → « Email clients » → « From the imap.yandex.com server via IMAP » et « App passwords and OAuth tokens ».</string>
     <string name="bgHintNever">Ne plus afficher</string>
     <string name="smimePeerNew">L’expéditeur a signé ce message avec une nouvelle clé. L’application l’utilisera pour chiffrer vos messages une fois le certificat accepté.</string>
@@ -4754,7 +4754,7 @@
     <string name="reportContentsHint">Aucun mot de passe, les adresses sont masquées. Si vous avez activé le journal détaillé, il peut contenir des extraits de messages.</string>
     <string name="reportSummary">Informations sur l’application et l’appareil</string>
     <string name="dictationUnsure">La dictée a été interrompue. Vérifiez la dernière phrase : « {text} »</string>
-    <string name="dictationNotInserted">Vos paroles n’ont pas été insérées dans le message</string>
+    <string name="dictationNotInserted">Vos paroles n’ont pas été insérées dans le texte</string>
     <string name="dictationInsertAgain">Réinsérer</string>
     <string name="dictationEdits">Modifications : {n}</string>
     <string name="dictationEditsHint">Touchez une ligne pour rétablir vos mots</string>

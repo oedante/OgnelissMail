@@ -34,7 +34,7 @@
     <string name="permNotifications">Oznámení</string>
     <string name="permNotificationsWhy">Upozorňování na novou poštu, připomínání schůzek a termínů.</string>
     <string name="permMicrophone">Mikrofon</string>
-    <string name="permMicrophoneWhy">Diktovat zprávy hlasem</string>
+    <string name="permMicrophoneWhy">Diktovat zprávy a úkoly hlasem</string>
     <string name="permCamera">Fotoaparát</string>
     <string name="permCameraWhy">Vyfotografování dokumentu k připojení.</string>
     <string name="permContacts">Kontakty zařízení</string>
@@ -4706,8 +4706,8 @@
     <string name="dictationStopped">Diktování se zastavilo. Klepněte znovu na mikrofon</string>
     <string name="dictationCloudSetting">Diktování přes internet</string>
     <string name="dictationCloudSettingDesc">Pro jazyky, které telefon sám nerozpozná: zvuk jde na servery {service}</string>
-    <string name="ios_NSMicrophoneUsageDescription">Mikrofon se používá jen během diktování zprávy.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">Řeč se převádí na text zprávy. Pokud iPhone jazyk sám nerozpozná, udělají to servery Apple. Aplikace zvuk neukládá.</string>
+    <string name="ios_NSMicrophoneUsageDescription">Mikrofon se používá jen během diktování zprávy nebo úkolu.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Řeč se převádí na text. Pokud iPhone jazyk sám nerozpozná, udělají to servery Apple. Aplikace zvuk neukládá.</string>
     <string name="ios_siriDictate">Nadiktovat e-mail</string>
     <string name="ios_siriText">Text zprávy</string>
     <string name="ios_siriTextAsk">Co má být ve zprávě?</string>
@@ -4721,7 +4721,7 @@
     <string name="dictationSayTo">Řekněte jméno příjemce</string>
     <string name="dictationSaySubject">Řekněte předmět zprávy</string>
     <string name="dictationDeviceOnly">Vaše organizace povoluje rozpoznávání řeči jen přímo v telefonu. Stáhněte si tento jazyk, nebo text napište.</string>
-    <string name="dictationCloudAccount">Platí jen pro zprávy ze schránky {email}.</string>
+    <string name="dictationCloudAccount">Platí jen pro zprávy a úkoly schránky {email}.</string>
     <string name="authImapEnableHintYandex">Zkontrolujte, zda jsou ve webovém Yandex Mailu povoleny poštovní aplikace. Zapněte: „All settings“ → „Email clients“ → „From the imap.yandex.com server via IMAP“ a „App passwords and OAuth tokens“.</string>
     <string name="bgHintNever">Už nezobrazovat</string>
     <string name="smimePeerNew">Odesílatel podepsal zprávu novým klíčem. Aplikace jím začne šifrovat, až certifikát přijmete.</string>
@@ -4781,7 +4781,7 @@
     <string name="reportContentsHint">Bez hesel, adresy jsou skryté. Pokud jste zapnuli podrobný protokol, může obsahovat úryvky zpráv.</string>
     <string name="reportSummary">Údaje o aplikaci a zařízení</string>
     <string name="dictationUnsure">Diktování bylo přerušeno. Zkontrolujte poslední větu: „{text}“</string>
-    <string name="dictationNotInserted">Nadiktovaný text se do zprávy nevložil</string>
+    <string name="dictationNotInserted">Nadiktovaný text se nevložil</string>
     <string name="dictationInsertAgain">Vložit znovu</string>
     <string name="dictationEdits">Úpravy: {n}</string>
     <string name="dictationEditsHint">Klepnutím na řádek vrátíte svá slova</string>

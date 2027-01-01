@@ -34,7 +34,7 @@
     <string name="permNotifications">알림</string>
     <string name="permNotificationsWhy">새 메일을 알리고 회의와 마감일을 미리 알려 줍니다.</string>
     <string name="permMicrophone">마이크</string>
-    <string name="permMicrophoneWhy">음성으로 메일을 받아쓰기 위해</string>
+    <string name="permMicrophoneWhy">음성으로 메일과 할 일을 받아쓰기 위해</string>
     <string name="permCamera">카메라</string>
     <string name="permCameraWhy">문서를 촬영해 첨부합니다.</string>
     <string name="permContacts">기기 연락처</string>
@@ -4646,8 +4646,8 @@
     <string name="dictationStopped">받아쓰기가 중지되었습니다. 마이크를 다시 누르세요</string>
     <string name="dictationCloudSetting">온라인 받아쓰기</string>
     <string name="dictationCloudSettingDesc">휴대전화가 인식하지 못하는 언어용: 소리가 {service} 서버로 전송됩니다</string>
-    <string name="ios_NSMicrophoneUsageDescription">마이크는 메일을 받아쓰는 동안에만 사용됩니다.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">말한 내용이 메일 본문이 됩니다. iPhone이 언어를 자체적으로 인식하지 못하면 Apple 서버가 처리합니다. 앱은 소리를 저장하지 않습니다.</string>
+    <string name="ios_NSMicrophoneUsageDescription">마이크는 메일이나 할 일을 받아쓰는 동안에만 사용됩니다.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">말한 내용이 텍스트가 됩니다. iPhone이 언어를 자체적으로 인식하지 못하면 Apple 서버가 처리합니다. 앱은 소리를 저장하지 않습니다.</string>
     <string name="ios_siriDictate">메일 받아쓰기</string>
     <string name="ios_siriText">메일 본문</string>
     <string name="ios_siriTextAsk">무엇이라고 쓸까요?</string>
@@ -4661,7 +4661,7 @@
     <string name="dictationSayTo">받는 사람 이름을 말씀하세요</string>
     <string name="dictationSaySubject">제목을 말씀하세요</string>
     <string name="dictationDeviceOnly">조직에서 휴대전화 자체의 음성 인식만 허용합니다. 이 언어를 다운로드하거나 텍스트를 입력하세요.</string>
-    <string name="dictationCloudAccount">{email} 계정에서 보내는 메일에만 적용됩니다.</string>
+    <string name="dictationCloudAccount">{email} 계정의 메일과 할 일에만 적용됩니다.</string>
     <string name="authImapEnableHintYandex">웹의 Yandex 메일에서 메일 앱이 허용되어 있는지 확인하세요. 다음을 켜세요: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP”, “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">다시 표시하지 않기</string>
     <string name="smimePeerNew">보낸 사람이 새 키로 이 메일에 서명했습니다. 인증서를 수락하면 이 키로 암호화합니다.</string>
@@ -4721,7 +4721,7 @@
     <string name="reportContentsHint">비밀번호는 없으며 주소는 가려져 있습니다. 상세 로그를 켰다면 메시지 일부가 포함될 수 있습니다.</string>
     <string name="reportSummary">앱 및 기기 정보</string>
     <string name="dictationUnsure">받아쓰기가 중단되었습니다. 마지막 문장을 확인하세요: “{text}”</string>
-    <string name="dictationNotInserted">말한 내용이 메시지에 들어가지 않았습니다</string>
+    <string name="dictationNotInserted">말한 내용이 입력되지 않았습니다</string>
     <string name="dictationInsertAgain">다시 삽입</string>
     <string name="dictationEdits">변경: {n}</string>
     <string name="dictationEditsHint">줄을 누르면 원래 말한 내용으로 되돌립니다</string>

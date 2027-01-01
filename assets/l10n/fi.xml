@@ -34,7 +34,7 @@
     <string name="permNotifications">Ilmoitukset</string>
     <string name="permNotificationsWhy">Ilmoita uusista viesteistä sekä muistuta kokouksista ja määräajoista.</string>
     <string name="permMicrophone">Mikrofoni</string>
-    <string name="permMicrophoneWhy">Viestien saneluun äänellä</string>
+    <string name="permMicrophoneWhy">Viestien ja tehtävien saneluun äänellä</string>
     <string name="permCamera">Kamera</string>
     <string name="permCameraWhy">Ota valokuva asiakirjasta liitettäväksi.</string>
     <string name="permContacts">Laitteen yhteystiedot</string>
@@ -4673,8 +4673,8 @@
     <string name="dictationStopped">Sanelu pysähtyi. Napauta mikrofonia uudelleen</string>
     <string name="dictationCloudSetting">Sanelu verkon kautta</string>
     <string name="dictationCloudSettingDesc">Kielille, joita puhelin ei tunnista: ääni lähetetään palvelimille ({service})</string>
-    <string name="ios_NSMicrophoneUsageDescription">Mikrofonia käytetään vain, kun sanelet viestiä.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">Puhe muutetaan viestin tekstiksi. Jos iPhone ei tunnista kieltä itse, sen tekevät Applen palvelimet. Appi ei tallenna ääntä.</string>
+    <string name="ios_NSMicrophoneUsageDescription">Mikrofonia käytetään vain, kun sanelet viestiä tai tehtävää.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Puhe muutetaan tekstiksi. Jos iPhone ei tunnista kieltä itse, sen tekevät Applen palvelimet. Appi ei tallenna ääntä.</string>
     <string name="ios_siriDictate">Sanele viesti</string>
     <string name="ios_siriText">Viestin teksti</string>
     <string name="ios_siriTextAsk">Mitä viestissä lukee?</string>
@@ -4688,7 +4688,7 @@
     <string name="dictationSayTo">Sano vastaanottajan nimi</string>
     <string name="dictationSaySubject">Sano viestin aihe</string>
     <string name="dictationDeviceOnly">Organisaatiosi sallii puheentunnistuksen vain puhelimessa itsessään. Lataa tämä kieli tai kirjoita teksti.</string>
-    <string name="dictationCloudAccount">Koskee vain viestejä tililtä {email}.</string>
+    <string name="dictationCloudAccount">Koskee vain tilin {email} viestejä ja tehtäviä.</string>
     <string name="authImapEnableHintYandex">Varmista, että sähköpostisovellukset on sallittu Yandex Mailin verkkoversiossa. Ota käyttöön: ”All settings” → ”Email clients” → ”From the imap.yandex.com server via IMAP” ja ”App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Älä näytä uudelleen</string>
     <string name="smimePeerNew">Lähettäjä allekirjoitti viestin uudella avaimella. Sovellus salaa sillä vasta, kun hyväksyt varmenteen.</string>
@@ -4748,7 +4748,7 @@
     <string name="reportContentsHint">Ei salasanoja, osoitteet on piilotettu. Jos otit yksityiskohtaisen lokin käyttöön, siinä voi olla katkelmia viesteistä.</string>
     <string name="reportSummary">Sovelluksen ja laitteen tiedot</string>
     <string name="dictationUnsure">Sanelu keskeytyi. Tarkista viimeinen lause: ”{text}”</string>
-    <string name="dictationNotInserted">Sanottu teksti ei siirtynyt viestiin</string>
+    <string name="dictationNotInserted">Sanottu ei siirtynyt tekstiin</string>
     <string name="dictationInsertAgain">Lisää uudelleen</string>
     <string name="dictationEdits">Muutokset: {n}</string>
     <string name="dictationEditsHint">Palauta omat sanasi napauttamalla riviä</string>

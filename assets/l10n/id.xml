@@ -34,7 +34,7 @@
     <string name="permNotifications">Notifikasi</string>
     <string name="permNotificationsWhy">Memberi tahu tentang email baru, mengingatkan rapat dan tenggat.</string>
     <string name="permMicrophone">Mikrofon</string>
-    <string name="permMicrophoneWhy">Untuk mendikte email dengan suara</string>
+    <string name="permMicrophoneWhy">Untuk mendikte email dan tugas dengan suara</string>
     <string name="permCamera">Kamera</string>
     <string name="permCameraWhy">Memotret dokumen untuk dilampirkan.</string>
     <string name="permContacts">Kontak perangkat</string>
@@ -4646,8 +4646,8 @@
     <string name="dictationStopped">Dikte berhenti. Ketuk mikrofon lagi</string>
     <string name="dictationCloudSetting">Dikte daring</string>
     <string name="dictationCloudSettingDesc">Untuk bahasa yang tidak dikenali ponsel: suara dikirim ke server {service}</string>
-    <string name="ios_NSMicrophoneUsageDescription">Mikrofon hanya digunakan saat Anda mendikte email.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">Ucapan Anda diubah menjadi teks email. Jika iPhone tidak mengenali bahasanya sendiri, server Apple yang melakukannya. App tidak menyimpan suara.</string>
+    <string name="ios_NSMicrophoneUsageDescription">Mikrofon hanya digunakan saat Anda mendikte email atau tugas.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Ucapan Anda diubah menjadi teks. Jika iPhone tidak mengenali bahasanya sendiri, server Apple yang melakukannya. App tidak menyimpan suara.</string>
     <string name="ios_siriDictate">Dikte email</string>
     <string name="ios_siriText">Teks email</string>
     <string name="ios_siriTextAsk">Apa isi emailnya?</string>
@@ -4661,7 +4661,7 @@
     <string name="dictationSayTo">Sebutkan nama penerima</string>
     <string name="dictationSaySubject">Sebutkan subjek pesan</string>
     <string name="dictationDeviceOnly">Organisasi Anda hanya mengizinkan pengenalan suara di ponsel itu sendiri. Unduh bahasa ini atau ketik teksnya.</string>
-    <string name="dictationCloudAccount">Izin ini hanya berlaku untuk email dari {email}.</string>
+    <string name="dictationCloudAccount">Izin ini hanya berlaku untuk email dan tugas di {email}.</string>
     <string name="authImapEnableHintYandex">Pastikan aplikasi email diizinkan di Yandex Mail versi web. Aktifkan: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” dan “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Jangan tampilkan lagi</string>
     <string name="smimePeerNew">Pengirim menandatangani pesan ini dengan kunci baru. Aplikasi akan memakainya untuk enkripsi setelah Anda menerima sertifikatnya.</string>
@@ -4721,7 +4721,7 @@
     <string name="reportContentsHint">Tanpa kata sandi, alamat disamarkan. Jika Anda mengaktifkan log terperinci, isinya mungkin memuat potongan pesan.</string>
     <string name="reportSummary">Detail aplikasi dan perangkat</string>
     <string name="dictationUnsure">Dikte terputus. Periksa kalimat terakhir: “{text}”</string>
-    <string name="dictationNotInserted">Ucapan Anda tidak masuk ke pesan</string>
+    <string name="dictationNotInserted">Ucapan Anda tidak masuk ke teks</string>
     <string name="dictationInsertAgain">Sisipkan lagi</string>
     <string name="dictationEdits">Perubahan: {n}</string>
     <string name="dictationEditsHint">Ketuk baris untuk mengembalikan kata-kata Anda</string>

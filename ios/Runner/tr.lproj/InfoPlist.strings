@@ -22,8 +22,8 @@
 "siriEventAsk" = "Hangi toplantı, ne zaman?";
 "siriReminderAsk" = "Neyi ne zaman hatırlatayım?";
 "siriSearchAsk" = "Ne arayayım?";
-"NSMicrophoneUsageDescription" = "Mikrofon yalnızca bir iletiyi dikte ederken kullanılır.";
-"NSSpeechRecognitionUsageDescription" = "Konuşmanız ileti metnine dönüşür. iPhone dili kendisi tanıyamazsa bunu Apple sunucuları yapar. Uygulama sesi saklamaz.";
+"NSMicrophoneUsageDescription" = "Mikrofon yalnızca bir iletiyi veya görevi dikte ederken kullanılır.";
+"NSSpeechRecognitionUsageDescription" = "Konuşmanız metne dönüşür. iPhone dili kendisi tanıyamazsa bunu Apple sunucuları yapar. Uygulama sesi saklamaz.";
 "siriDictate" = "E-posta dikte et";
 "siriText" = "İleti metni";
 "siriTextAsk" = "İletide ne yazsın?";

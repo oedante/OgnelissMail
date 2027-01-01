@@ -34,7 +34,7 @@
     <string name="permNotifications">सूचनाएं</string>
     <string name="permNotificationsWhy">नए मेल की सूचना देना, मीटिंग और समय-सीमाओं की याद दिलाना।</string>
     <string name="permMicrophone">माइक्रोफ़ोन</string>
-    <string name="permMicrophoneWhy">आवाज़ से ईमेल लिखवाने के लिए</string>
+    <string name="permMicrophoneWhy">आवाज़ से ईमेल और कार्य लिखवाने के लिए</string>
     <string name="permCamera">कैमरा</string>
     <string name="permCameraWhy">अटैच करने के लिए दस्तावेज़ की फ़ोटो लेना।</string>
     <string name="permContacts">डिवाइस के संपर्क</string>
@@ -4672,8 +4672,8 @@
     <string name="dictationStopped">श्रुतलेख रुक गया। माइक्रोफ़ोन पर फिर से टैप करें</string>
     <string name="dictationCloudSetting">ऑनलाइन श्रुतलेख</string>
     <string name="dictationCloudSettingDesc">जिन भाषाओं को फ़ोन नहीं पहचानता: आवाज़ {service} के सर्वर पर जाती है</string>
-    <string name="ios_NSMicrophoneUsageDescription">माइक्रोफ़ोन का उपयोग केवल ईमेल बोलकर लिखवाते समय होता है।</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">आपकी आवाज़ ईमेल के टेक्स्ट में बदलती है। अगर iPhone भाषा को खुद नहीं पहचानता, तो Apple के सर्वर पहचानते हैं। ऐप आवाज़ सहेजता नहीं।</string>
+    <string name="ios_NSMicrophoneUsageDescription">माइक्रोफ़ोन का उपयोग केवल ईमेल या कार्य बोलकर लिखवाते समय होता है।</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">आपकी आवाज़ टेक्स्ट में बदलती है। अगर iPhone भाषा को खुद नहीं पहचानता, तो Apple के सर्वर पहचानते हैं। ऐप आवाज़ सहेजता नहीं।</string>
     <string name="ios_siriDictate">ईमेल बोलकर लिखें</string>
     <string name="ios_siriText">ईमेल का टेक्स्ट</string>
     <string name="ios_siriTextAsk">ईमेल में क्या लिखना है?</string>
@@ -4687,7 +4687,7 @@
     <string name="dictationSayTo">प्राप्तकर्ता का नाम बोलें</string>
     <string name="dictationSaySubject">विषय बोलें</string>
     <string name="dictationDeviceOnly">आपका संगठन केवल फ़ोन पर ही बोली पहचानने की अनुमति देता है। यह भाषा डाउनलोड करें या टेक्स्ट टाइप करें।</string>
-    <string name="dictationCloudAccount">यह अनुमति केवल {email} से भेजे जाने वाले मेल के लिए है।</string>
+    <string name="dictationCloudAccount">यह अनुमति केवल {email} के ईमेल और कार्यों के लिए है।</string>
     <string name="authImapEnableHintYandex">जांच लें कि वेब पर Yandex Mail में मेल ऐप्स की अनुमति है। ये चालू करें: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” और “App passwords and OAuth tokens”।</string>
     <string name="bgHintNever">दोबारा न दिखाएं</string>
     <string name="smimePeerNew">प्रेषक ने इस संदेश पर नई कुंजी से हस्ताक्षर किए हैं। प्रमाणपत्र स्वीकार करने पर ऐप इसी से एन्क्रिप्ट करेगा।</string>
@@ -4747,7 +4747,7 @@
     <string name="reportContentsHint">पासवर्ड नहीं हैं, पते छिपे हैं। यदि आपने विस्तृत लॉग चालू किया था, तो उसमें संदेशों के अंश हो सकते हैं।</string>
     <string name="reportSummary">ऐप और डिवाइस की जानकारी</string>
     <string name="dictationUnsure">डिक्टेशन रुक गया। अंतिम वाक्य जाँचें: “{text}”</string>
-    <string name="dictationNotInserted">आपका बोला हुआ संदेश में नहीं जुड़ा</string>
+    <string name="dictationNotInserted">आपका बोला हुआ टेक्स्ट में नहीं जुड़ा</string>
     <string name="dictationInsertAgain">फिर से डालें</string>
     <string name="dictationEdits">बदलाव: {n}</string>
     <string name="dictationEditsHint">अपने शब्द वापस लाने के लिए पंक्ति पर टैप करें</string>

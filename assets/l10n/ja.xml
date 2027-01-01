@@ -34,7 +34,7 @@
     <string name="permNotifications">通知</string>
     <string name="permNotificationsWhy">新着メールをお知らせし、会議や期限をリマインドします。</string>
     <string name="permMicrophone">マイク</string>
-    <string name="permMicrophoneWhy">メールを音声で入力するため</string>
+    <string name="permMicrophoneWhy">メールとタスクを音声で入力するため</string>
     <string name="permCamera">カメラ</string>
     <string name="permCameraWhy">書類を撮影して添付します。</string>
     <string name="permContacts">デバイスの連絡先</string>
@@ -4646,8 +4646,8 @@
     <string name="dictationStopped">音声入力が停止しました。もう一度マイクをタップしてください</string>
     <string name="dictationCloudSetting">オンライン音声入力</string>
     <string name="dictationCloudSettingDesc">端末だけで認識できない言語用: 音声は{service}のサーバーに送られます</string>
-    <string name="ios_NSMicrophoneUsageDescription">マイクは、メールを音声入力している間だけ使用されます。</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">話した内容がメールの本文になります。iPhoneだけで認識できない言語は、Appleのサーバーが認識します。音声は保存されません。</string>
+    <string name="ios_NSMicrophoneUsageDescription">マイクは、メールやタスクを音声入力している間だけ使用されます。</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">話した内容がテキストになります。iPhoneだけで認識できない言語は、Appleのサーバーが認識します。音声は保存されません。</string>
     <string name="ios_siriDictate">メールを音声入力</string>
     <string name="ios_siriText">メールの本文</string>
     <string name="ios_siriTextAsk">何と書きますか？</string>
@@ -4661,7 +4661,7 @@
     <string name="dictationSayTo">宛先の名前を話してください</string>
     <string name="dictationSaySubject">件名を話してください</string>
     <string name="dictationDeviceOnly">組織のポリシーにより、音声認識は端末上でのみ利用できます。この言語をダウンロードするか、テキストを入力してください。</string>
-    <string name="dictationCloudAccount">この許可は {email} から送るメールにのみ適用されます。</string>
+    <string name="dictationCloudAccount">この許可は {email} のメールとタスクにのみ適用されます。</string>
     <string name="authImapEnableHintYandex">ウェブ版のYandexメールでメールアプリが許可されていることを確認してください。次をオンにします：「All settings」 → 「Email clients」 → 「From the imap.yandex.com server via IMAP」、「App passwords and OAuth tokens」。</string>
     <string name="bgHintNever">今後表示しない</string>
     <string name="smimePeerNew">差出人は新しい鍵でこのメールに署名しました。証明書を承認すると、この鍵で暗号化します。</string>
@@ -4721,7 +4721,7 @@
     <string name="reportContentsHint">パスワードは含まれず、アドレスは伏せられています。詳細ログを有効にした場合は、メッセージの一部が含まれることがあります。</string>
     <string name="reportSummary">アプリとデバイスの情報</string>
     <string name="dictationUnsure">音声入力が中断されました。最後の文を確認してください:「{text}」</string>
-    <string name="dictationNotInserted">話した内容はメッセージに入力されませんでした</string>
+    <string name="dictationNotInserted">話した内容は入力されませんでした</string>
     <string name="dictationInsertAgain">もう一度挿入</string>
     <string name="dictationEdits">変更: {n}</string>
     <string name="dictationEditsHint">行をタップすると元の言葉に戻ります</string>

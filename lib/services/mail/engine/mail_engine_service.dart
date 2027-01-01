@@ -375,6 +375,8 @@ class MailEngineService {
               alphanumericRequired: pol.alphanumericRequired,
               requireEncryption: pol.requireDeviceEncryption,
               maxFailedAttempts: pol.maxFailedAttempts ?? 0,
+              signMail: pol.requireSignedMail,
+              encryptMail: pol.requireEncryptedMail,
             ));
         _ref?.invalidate(easPolicyProvider);
       } catch (e) {
@@ -2996,12 +2998,16 @@ class MailEngineService {
         mimeTransform: await _protection(account, [toEmail]));
   }
 
+  /// Метка письма с обязательными подписью и шифрованием организации.
+  String _enforced(AccountModel account, String sensitivity) =>
+      _ref?.read(smimeServiceProvider).enforce(account, sensitivity) ?? sensitivity;
+
   /// Подпись и шифрование служебного письма (ответ организатору, отметка о
   /// прочтении) по настройкам ящика; null — не заданы.
   Future<Future<Uint8List> Function(Uint8List mime)?> _protection(AccountModel account, List<String> recipients) async {
     final smime = _ref?.read(smimeServiceProvider);
     if (smime == null) return null;
-    return smime.senderFor(account.id, await smime.sensitivityFor(account.id, recipients), recipients);
+    return smime.senderFor(account, await smime.sensitivityFor(account.id, recipients), recipients);
   }
 
   /// Создать событие календаря. Возвращает id для локальной базы — в том
@@ -3714,6 +3720,7 @@ class MailEngineService {
     String? easQuoteHeader,
     bool rethrowErrors = false,
   }) async {
+    sensitivity = _enforced(account, sensitivity);
     if (_ewsPrimary(account)) {
       // ForwardItem EWS не принимает своих заголовков письма: с грифом в
       // MIME пересылаем обычной отправкой (CreateItem с заголовками).
@@ -3822,7 +3829,7 @@ class MailEngineService {
     /// Как у [forwardOnServer]: сбой — исключением.
     bool rethrowErrors = false,
   }) async {
-    if (MailLabel.decode(sensitivity).smime) return false;
+    if (MailLabel.decode(_enforced(account, sensitivity)).smime) return false;
     if (_ewsPrimary(account)) {
       // Как и ForwardItem: своих заголовков письма (гриф в MIME) EWS здесь
       // не принимает — такое письмо уходит обычной отправкой.
@@ -4543,7 +4550,8 @@ class MailEngineService {
     // отдаёт готовый MIME на обработку перед SendMail.
     final ref = _ref;
     final smime = ref?.read(smimeServiceProvider).senderFor(
-        account.id, sensitivity, [for (final a in [...to, ...cc, ...bcc]) a.email]);
+        account, sensitivity, [for (final a in [...to, ...cc, ...bcc]) a.email]);
+    sensitivity = _enforced(account, sensitivity);
     if (smime == null && MailLabel.decode(sensitivity).smime) {
       throw StateError('S/MIME: сервис недоступен');
     }

@@ -2765,7 +2765,7 @@
     <string name="mailboxTextStored">{n} ileti · bu cihazdaki metin: {m}</string>
     <string name="firstLoadStrip">Postalar bu cihaza indiriliyor: {n} kaldı. Bu ilk indirme sırasında veri ve pil kullanımı normalden yüksektir; sonrasında azalacaktır.</string>
     <string name="mailOpeningSection">İletileri açma</string>
-    <string name="dlpScopeHint">Exchange iş posta kutularından gönderilmeden önce denetlenir. Bulgular bir iletişim kutusunda gösterilir: uyarıdan sonra ileti yine de gönderilebilir, engellemeden sonra gönderilemez. Posta kutunuzun alan adındaki ve aşağıdaki alan adlarındaki adresler dahili sayılır. .exe, .bat ve .cmd ekleri her zaman engellenir.</string>
+    <string name="dlpScopeHint">İş posta kutularından gönderilmeden önce denetlenir. Bulgular bir iletişim kutusunda gösterilir: uyarıdan sonra ileti yine de gönderilebilir, engellemeden sonra gönderilemez. Posta kutunuzun alan adındaki ve aşağıdaki alan adlarındaki adresler dahili sayılır. .exe, .bat ve .cmd ekleri her zaman engellenir.</string>
     <string name="conflictIntro">Bu cihazda yapılıp henüz sunucuya ulaşmamış eylemler her zaman korunur. Bunun dışında okundu işaretleri ve bayraklar sunucudan gelir, etiketler ise birleştirilir — çünkü yalnızca bu cihazda bulunurlar. Aşağıda: ileti iki yerde de taşındıysa hangi klasörün geçerli olacağı.</string>
     <string name="loginExchangeOnline">Microsoft 365 ile oturum aç</string>
     <string name="loginExchangeOnlineHint">İş veya okul Exchange Online postası için (Microsoft 365, Office 365): Microsoft\'un sayfasında oturum açın; uygulama şifrenizi hiçbir zaman görmez. Kişisel bir Outlook.com veya Hotmail posta kutusu için Outlook\'u seçin. Kendi Exchange sunucunuz için aşağıdaki formu kullanın.</string>
@@ -4714,4 +4714,9 @@
     <string name="ownDavPartly">Kaydedildi. Bu sunucuda bulunamadı: {what}</string>
     <string name="contactChangedTitle">Kişi sunucuda değiştirildi</string>
     <string name="contactReadOnly">Bu adres defteri salt okunur, değişiklikler kaydedilmedi</string>
+    <string name="smimeNoPeerRequired">Kuruluşunuz yalnızca şifreli iletilere izin veriyor ve şu kişiler için sertifika yok: {list}. Onlardan size imzalı bir ileti göndermelerini isteyin.</string>
+    <string name="mdmRuleSmimeSign">İş e-postaları yalnızca S/MIME imzasıyla gönderilir</string>
+    <string name="mdmRuleSmimeEncrypt">İş e-postaları yalnızca şifreli gönderilir (S/MIME)</string>
+    <string name="mdmRuleDlp">Veri sızıntısı koruması her zaman açık</string>
+    <string name="wipeScopeHint">Exchange yöneticisi bu posta kutusunu uygulamadan uzaktan silebilir; eski sunucular uygulamadaki tüm posta kutularını siler. Cihazın kendisi sıfırlanmaz.</string>
 </resources>

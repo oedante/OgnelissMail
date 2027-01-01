@@ -29,7 +29,9 @@ import 'package:ogneliss/services/mail/imap/imap_service.dart';
 import 'package:ogneliss/services/mail/offline_send_service.dart';
 import 'package:ogneliss/services/mail/quick_reply_service.dart';
 import 'package:ogneliss/services/mail/transport/mail_transport.dart';
+import 'package:ogneliss/services/security/eas_policy_store.dart';
 import 'package:ogneliss/services/security/mail_classification.dart';
+import 'package:ogneliss/services/security/managed_config.dart';
 import 'package:ogneliss/services/security/smime_mime.dart';
 import 'package:ogneliss/services/security/smime_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -263,6 +265,125 @@ void main() {
       await key('expired');
       expect(await send(to: known), isTrue);
       expect(utf8.decode(smtp.sent.single), isNot(contains('pkcs7')));
+    });
+  });
+
+  // U14 (A6): организация разрешает только зашифрованные письма — открытым
+  // не уходит ни одно, каким бы путём его ни отправили.
+  group('организация требует шифровать', () {
+    Future<void> demand([Map<String, Object?> extra = const {'require_smime_encrypt': true}]) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(ManagedPolicy.prefKey, jsonEncode({'account_email': me, ...extra}));
+    }
+
+    Future<void> knowMe() async {
+      final own = (await smime.certificate('a1'))!;
+      await smime.rememberPeer('a1', own, from: own.email!);
+    }
+
+    bool closed(Uint8List raw) => utf8.decode(raw).contains('enveloped-data');
+
+    /// Все повторы очереди; письмо должно остаться «не отправлено».
+    Future<String?> exhaust() async {
+      final s = c.read(offlineSendProvider);
+      for (var i = 0; i < 3; i++) {
+        await db.customStatement('UPDATE sync_queue SET last_attempt_at = NULL');
+        await s.processQueue('a1');
+      }
+      final op = await db.select(db.syncQueue).getSingle();
+      expect(op.operationType, 'send_failed');
+      return op.errorMessage;
+    }
+
+    test('сертификаты есть — зашифровано, хотя ящик и письмо этого не просили', () async {
+      await key();
+      await knowMe();
+      await demand();
+      expect(await send(to: known, sensitivity: 'Normal'), isTrue);
+      expect(closed(smtp.sent.single), isTrue);
+    });
+
+    for (final (name, go) in <(String, Future<Object?> Function())>[
+      ('обычная отправка', () => send(sensitivity: 'Normal')),
+      ('быстрый ответ', reply),
+      (
+        'скрытая копия без сертификата',
+        () => c.read(offlineSendProvider).sendOrQueue(
+            accountId: 'a1', to: known, bcc: stranger, subject: 'a', bodyHtml: 'b', sensitivity: 'Normal')
+      ),
+      (
+        'окно отмены',
+        () => c.read(offlineSendProvider).scheduleUndoSend(
+            accountId: 'a1',
+            fromEmail: me,
+            to: stranger,
+            subject: 'a',
+            bodyHtml: 'b',
+            sensitivity: 'Normal',
+            window: Duration.zero)
+      ),
+    ]) {
+      test('$name: получатель без сертификата — письмо не уходит, причина названа', () async {
+        await key();
+        await knowMe();
+        await demand();
+        await go();
+        final why = await exhaust();
+        expect(smtp.sent, isEmpty);
+        final text = AppLocalizations(c.read(settingsProvider).locale).tr('smimeNoPeerRequired');
+        expect(why, text.replaceAll('{list}', 'boss@example.org'));
+      });
+    }
+
+    test('письмо ждало в очереди до появления требования — открытым тоже не уходит', () async {
+      await key();
+      offline = true;
+      await send(sensitivity: 'Normal');
+      expect((await queued()).smime, isFalse);
+      await demand();
+      await exhaust();
+      expect(smtp.sent, isEmpty);
+    });
+
+    test('сертификата ящика нет — не уходит ничего', () async {
+      await demand();
+      expect(await send(to: known), isFalse);
+      await exhaust();
+      expect(smtp.sent, isEmpty);
+      expect((await smime.unmet(account, [me]))?.code, 'needKey');
+    });
+
+    test('ответ на приглашение не уходит открытым', () async {
+      await key();
+      await demand();
+      await expectLater(
+          c.read(mailTransportFactoryProvider).forAccount(account).send(account, to: stranger, subject: 'x', bodyHtml: 'x'),
+          throwsA(isA<CmsException>().having((e) => e.code, 'code', 'peerRequired')));
+      expect(smtp.sent, isEmpty);
+    });
+
+    test('обязательная подпись: снятая в письме подпись ставится', () async {
+      await key();
+      await demand({'require_smime_sign': true});
+      expect(await send(sensitivity: 'Normal'), isTrue);
+      expect(signed(smtp.sent.single), isTrue);
+    });
+
+    test('политика сервера Exchange — для его ящика и его общих', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await EasPolicyStore(prefs).save('a1', const StoredEasPolicy(signMail: true));
+      expect(smime.demandOf(account), (sign: true, encrypt: false));
+      expect(smime.demandOf(account.copyWith(id: 'x')), (sign: false, encrypt: false));
+      await EasPolicyStore(prefs).save('a1', const StoredEasPolicy(encryptMail: true));
+      expect(smime.demandOf(account), (sign: false, encrypt: true));
+    });
+
+    test('личный ящик рядом требования не касаются', () async {
+      await demand();
+      final mine = account.copyWith(id: 'p', email: 'me@example.com');
+      expect(smime.demandOf(mine), (sign: false, encrypt: false));
+      expect(smime.enforce(mine, 'Normal'), 'Normal');
+      expect(await smime.unmet(mine, ['boss@example.org']), isNull);
     });
   });
 }

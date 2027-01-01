@@ -139,5 +139,8 @@ Map<String, DemandState> policyDemands(StoredEasPolicy p, DeviceSecurityStatus s
         StorageEncryption.inactive => DemandState.notMet,
         StorageEncryption.unsupported || StorageEncryption.unknown => DemandState.unverifiable,
       },
+    // Выполняет само приложение: другим письмо из ящика не уйдёт.
+    if (p.signMail) 'signed_mail': DemandState.met,
+    if (p.encryptMail) 'encrypted_mail': DemandState.met,
   };
 }

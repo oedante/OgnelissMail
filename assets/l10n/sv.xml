@@ -2771,7 +2771,7 @@
     <string name="mailboxTextStored">{n} meddelanden · text på den här enheten: {m}</string>
     <string name="firstLoadStrip">Hämtar e-post till den här enheten: {n} kvar. Under den här första hämtningen är data- och batteriförbrukningen högre än vanligt – den sjunker efteråt.</string>
     <string name="mailOpeningSection">Öppna meddelanden</string>
-    <string name="dlpScopeHint">Kontrolleras före sändning från Exchange-arbetspostlådor. Träffar visas i en dialogruta: efter en varning kan meddelandet fortfarande skickas, efter en blockering kan det inte det. Adresser i postlådans domän och i domänerna nedan räknas som interna. Bilagor av typen .exe, .bat och .cmd blockeras alltid.</string>
+    <string name="dlpScopeHint">Kontrolleras före sändning från arbetspostlådor. Träffar visas i en dialogruta: efter en varning kan meddelandet fortfarande skickas, efter en blockering kan det inte det. Adresser i postlådans domän och i domänerna nedan räknas som interna. Bilagor av typen .exe, .bat och .cmd blockeras alltid.</string>
     <string name="conflictIntro">Åtgärder på den här enheten som ännu inte nått servern behålls alltid. I övrigt kommer läsmarkeringar och flaggor från servern, och taggar slås ihop – de finns bara på den här enheten. Nedan: vilken mapp som vinner om meddelandet flyttats på båda ställena.</string>
     <string name="loginExchangeOnline">Logga in med Microsoft 365</string>
     <string name="loginExchangeOnlineHint">För Exchange Online-e-post för arbete eller skola (Microsoft 365, Office 365): logga in på Microsofts sida; appen ser aldrig ditt lösenord. För en personlig Outlook.com- eller Hotmail-postlåda väljer du Outlook. För din egen Exchange-server använder du formuläret nedan.</string>
@@ -4720,4 +4720,9 @@
     <string name="ownDavPartly">Sparat. Hittades inte på den här servern: {what}</string>
     <string name="contactChangedTitle">Kontakten har ändrats på servern</string>
     <string name="contactReadOnly">Den här adressboken är skrivskyddad, så ändringarna sparades inte</string>
+    <string name="smimeNoPeerRequired">Din organisation tillåter bara krypterade meddelanden, och det finns inget certifikat för: {list}. Be dem skicka ett signerat meddelande till dig.</string>
+    <string name="mdmRuleSmimeSign">Jobbmejl skickas bara med S/MIME-signatur</string>
+    <string name="mdmRuleSmimeEncrypt">Jobbmejl skickas bara krypterade (S/MIME)</string>
+    <string name="mdmRuleDlp">Skydd mot dataläckage är alltid på</string>
+    <string name="wipeScopeHint">En Exchange-administratör kan fjärradera den här brevlådan från appen; äldre servrar raderar alla brevlådor i appen. Själva enheten återställs inte.</string>
 </resources>

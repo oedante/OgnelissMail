@@ -5,6 +5,7 @@
 // «Exception: EAS SendMail: HTTP 0 (письмо не отправлено)»).
 
 import '../../l10n/app_localizations.dart';
+import '../../services/security/cms/cms.dart' show CmsException;
 import '../logging/app_logger.dart';
 import '../utils/text_safe.dart';
 import 'app_exceptions.dart';
@@ -26,6 +27,18 @@ String? _lastShown;
 String shortErrorText(Object e, AppLocalizations l10n) {
   // У своих ошибок текст уже человеческий и переведён.
   if (e is AppException) return e.localizedMessage(l10n);
+  // Подпись или шифрование письма: что нужно сделать, а не «ошибка
+  // сертификата сервера» (в тексте этих ошибок есть «certificate»).
+  if (e is CmsException) {
+    switch (e.code) {
+      case 'needKey':
+        return l10n.tr('smimeNeedCert');
+      case 'noPeer':
+        return l10n.tr('smimeNoPeer').replaceAll('{list}', e.message);
+      case 'peerRequired':
+        return l10n.tr('smimeNoPeerRequired').replaceAll('{list}', e.message);
+    }
+  }
   var t = '$e'.replaceFirst(RegExp(r'^(Exception|Bad state|[A-Za-z]+Exception|[A-Za-z]+Error):\s*'), '');
   final l = t.toLowerCase();
   if (l.contains('failed host lookup') ||

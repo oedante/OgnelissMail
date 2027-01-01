@@ -2787,7 +2787,7 @@
     <string name="mailboxTextStored">{n} הודעות · טקסט במכשיר: {m}</string>
     <string name="firstLoadStrip">הדואר יורד למכשיר הזה: נותרו {n}. בזמן ההורדה הראשונה צריכת הנתונים והסוללה גבוהה מהרגיל — לאחר מכן היא תרד.</string>
     <string name="mailOpeningSection">פתיחת הודעות</string>
-    <string name="dlpScopeHint">נבדק לפני שליחה מתיבות דואר עבודה של Exchange. הממצאים מוצגים בחלון: לאחר אזהרה עדיין אפשר לשלוח את ההודעה, לאחר חסימה אי אפשר. כתובות בדומיין של תיבת הדואר שלך ובדומיינים שלהלן נחשבות פנימיות. קבצים מצורפים מסוג .exe, .bat ו-.cmd חסומים תמיד.</string>
+    <string name="dlpScopeHint">נבדק לפני שליחה מתיבות דואר עבודה. הממצאים מוצגים בחלון: לאחר אזהרה עדיין אפשר לשלוח את ההודעה, לאחר חסימה אי אפשר. כתובות בדומיין של תיבת הדואר שלך ובדומיינים שלהלן נחשבות פנימיות. קבצים מצורפים מסוג .exe, .bat ו-.cmd חסומים תמיד.</string>
     <string name="conflictIntro">פעולות במכשיר הזה שעדיין לא הגיעו לשרת נשמרות תמיד. מלבד זאת, סימוני קריאה ודגלים מגיעים מהשרת, ותגים ממוזגים — הם קיימים רק במכשיר הזה. להלן: איזו תיקייה מנצחת אם ההודעה הועברה בשני המקומות.</string>
     <string name="loginExchangeOnline">כניסה עם Microsoft 365</string>
     <string name="loginExchangeOnlineHint">עבור דואר Exchange Online בעבודה או בבית ספר (Microsoft 365, Office 365): היכנס בדף של Microsoft; האפליקציה לעולם לא רואה את הסיסמה שלך. עבור תיבת דואר אישית ב-Outlook.com או ב-Hotmail, בחר Outlook. עבור שרת Exchange משלך, השתמש בטופס שלמטה.</string>
@@ -4745,4 +4745,9 @@
     <string name="ownDavPartly">נשמר. לא נמצא בשרת הזה: {what}</string>
     <string name="contactChangedTitle">איש הקשר השתנה בשרת</string>
     <string name="contactReadOnly">פנקס הכתובות הזה לקריאה בלבד, והשינויים לא נשמרו</string>
+    <string name="smimeNoPeerRequired">הארגון שלך מאפשר לשלוח רק הודעות מוצפנות, ואין אישור עבור: {list}. בקש מהם לשלוח לך הודעה חתומה.</string>
+    <string name="mdmRuleSmimeSign">דואר עבודה נשלח רק עם חתימת S/MIME</string>
+    <string name="mdmRuleSmimeEncrypt">דואר עבודה נשלח רק מוצפן (S/MIME)</string>
+    <string name="mdmRuleDlp">ההגנה מפני דליפת נתונים פעילה תמיד</string>
+    <string name="wipeScopeHint">מנהל Exchange יכול למחוק מרחוק את תיבת הדואר הזו מהאפליקציה; שרתים ישנים מוחקים את כל התיבות באפליקציה. המכשיר עצמו אינו מאופס.</string>
 </resources>

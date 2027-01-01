@@ -8,8 +8,10 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../../../data/models/account_model.dart';
 import '../../../data/models/email_model.dart';
+import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/security/dlp_service.dart';
+import '../../../services/security/managed_config.dart' show ManagedPolicy;
 import '../../settings/providers/settings_provider.dart';
 import '../../settings/screens/dlp_settings_screen.dart' show dlpSettingsProvider;
 
@@ -22,9 +24,21 @@ String dlpViolationText(DlpViolation v, AppLocalizations l10n) {
   return v.arg == null ? text : text.replaceAll('{n}', v.arg!).replaceAll('{name}', v.arg!);
 }
 
+/// Организация требует проверять письма ящика [account] (MDM `require_dlp`):
+/// выключить проверку или убрать часть правил нельзя.
+bool dlpRequired(ProviderRead read, AccountModel account) => _required(_policy(read), account);
+
+// Из настроек, а не ManagedPolicy.current: ответ из уведомления проверяется
+// и в фоновом изоляте, где политику с устройства ещё не читали.
+ManagedPolicy _policy(ProviderRead read) => ManagedPolicy.fromPrefs(read(sharedPrefsProvider));
+
+bool _required(ManagedPolicy p, AccountModel account) =>
+    p.requireDlp && p.governs(account.email, work: account.isMsExchange || account.isWork);
+
 /// Проверить письмо по политике. null — спрашивать не о чем: защита
-/// выключена, ящик не рабочий (политика организации — только для Exchange)
-/// или нарушений нет. Найденное записывается в журнал экрана «Защита данных».
+/// выключена, ящик не рабочий (Exchange или отмечен рабочим, A6: раньше —
+/// только Exchange) или нарушений нет. Найденное записывается в журнал экрана
+/// «Защита данных».
 DlpCheckResult? checkDlp(
   ProviderRead read, {
   required AppLocalizations l10n,
@@ -34,8 +48,17 @@ DlpCheckResult? checkDlp(
   required String body,
   List<String> attachmentNames = const [],
 }) {
-  if (account == null || !account.isMsExchange || !read(settingsProvider).dlpEnabled) return null;
-  final policy = read(dlpSettingsProvider);
+  if (account == null) return null;
+  final org = _policy(read);
+  final required = _required(org, account);
+  if (!required) {
+    if (!(account.isMsExchange || account.isWork)) return null;
+    if (!org.requireDlp && !read(settingsProvider).dlpEnabled) return null;
+  }
+  final own = read(dlpSettingsProvider);
+  // Обязательная — со всеми проверками; свои домены задаёт организация:
+  // добавленный пользователем домен снял бы запрет.
+  final policy = org.requireDlp ? own.strict(org.internalDomains) : own;
   final result = read(dlpServiceProvider).checkOutgoingEmail(
     senderEmail: account.email,
     recipients: recipients,

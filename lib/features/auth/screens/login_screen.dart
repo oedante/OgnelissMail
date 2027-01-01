@@ -285,7 +285,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       // остаётся пароль; ещё не добавлен — иначе пустой вход.
       final m = ref.read(managedPolicyProvider);
       final email = m.accountEmail;
-      if (m.hasAccount && !ref.read(accountsProvider).any((a) => a.email.toLowerCase() == email)) {
+      if (m.hasAccount && !m.wipeAccount && !ref.read(accountsProvider).any((a) => a.email.toLowerCase() == email)) {
         _emailController.text = email!;
       }
     }
@@ -583,6 +583,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     }
     // Политика организации (MDM, 1.10.5): только разрешённые домены.
     final mdm = ref.read(managedPolicyProvider);
+    if (mdm.revoked(_email)) {
+      setState(() => _addressError = l10n.tr('mdmBlocked'));
+      return;
+    }
     if (!mdm.allowsAccount(_email)) {
       setState(() => _addressError =
           l10n.tr('mdmDomainNotAllowed').replaceAll('{domains}', mdm.allowedDomains.join(', ')));
@@ -1536,6 +1540,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 onPressed: () => _open(appPwUrl),
               ),
             ),
+        ],
+
+        // Что сможет администратор сервера (ревью 1) — до подключения ящика.
+        if (kind == MailKind.exchange && !reauth) ...[
+          const SizedBox(height: Space.s),
+          _buildNote(theme, l10n.tr('wipeScopeHint')),
         ],
 
         // Расширенные настройки — у Exchange и IMAP.

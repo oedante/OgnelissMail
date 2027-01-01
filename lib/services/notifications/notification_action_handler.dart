@@ -18,6 +18,7 @@ import '../../core/logging/app_logger.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/models/email_model.dart';
 import '../../features/compose/widgets/dlp_check.dart';
+import '../security/smime_service.dart' show smimeServiceProvider;
 import '../../features/mail/providers/mail_providers.dart';
 import '../../data/providers/database_provider.dart';
 import '../../data/database/app_database.dart';
@@ -280,8 +281,16 @@ class NotificationActionHandler {
         subject: subject,
         body: replyText,
       );
-      if (dlp != null && dlp.hasBlockingViolations) {
+      // Проверка обязательна для организации — предупреждение тоже показывает
+      // приложение, а не решает шторка.
+      if (dlp != null && (dlp.hasBlockingViolations || dlpRequired(_ref.read, account))) {
         AppLogger.warning('Быстрый ответ из уведомления остановлен «Защитой данных»');
+        return await keep(blocked: true);
+      }
+
+      // Без обязательной подписи или шифрования не уйдёт — черновиком сразу.
+      if (await _ref.read(smimeServiceProvider).unmet(account, [for (final a in to) a.email]) != null) {
+        AppLogger.info('Быстрый ответ из уведомления: организация требует подписи или шифрования');
         return await keep(blocked: true);
       }
 

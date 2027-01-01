@@ -17,7 +17,7 @@ import '../../core/errors/error_text.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/platform/finish_in_background.dart';
 import '../notifications/notification_service.dart';
-import '../security/smime_service.dart' show CmsException, smimeServiceProvider;
+import '../security/smime_service.dart' show smimeServiceProvider;
 import '../../core/network/connectivity_service.dart';
 import '../../data/database/app_database.dart';
 import '../../data/models/account_model.dart';
@@ -271,6 +271,8 @@ class OfflineSendService {
           AppLogger.warning('Аккаунт $accountId не найден — операция пропущена');
           return false;
         }
+        // Обязательные подпись и шифрование организации.
+        sensitivity = _ref.read(smimeServiceProvider).enforce(account, sensitivity);
 
         // Файлы пересылаемого письма, которых нет на телефоне: качаем сейчас.
         // Не вышло (нет связи с сервером) — письмо ждёт в очереди и уйдёт
@@ -1185,7 +1187,9 @@ class OfflineSendService {
             EmailAddress(email: m['email'] as String, displayName: m['displayName'] as String?)).toList() ?? [];
         final subject = payload['subject'] as String;
         final importance = payload['importance'] as String? ?? 'Normal';
-        final sensitivity = payload['sensitivity'] as String? ?? 'Normal';
+        // Требование организации могло появиться, пока письмо ждало.
+        final sensitivity =
+            _ref.read(smimeServiceProvider).enforce(account, payload['sensitivity'] as String? ?? 'Normal');
 
         // Ответ или пересылка силами сервера (Exchange: SmartReply /
         // SmartForward, ReplyToItem / ForwardItem): исходное письмо с
@@ -1522,12 +1526,7 @@ class OfflineSendService {
   /// что письмо уйдёт само.
   @visibleForTesting
   static String queueErrorText(Object e, AppLocalizations l10n, {required bool transient}) {
-    // Подпись или шифрование: что нужно сделать, а не «no certificate».
-    final reason = switch (e) {
-      CmsException(code: 'needKey') => l10n.tr('smimeNeedCert'),
-      CmsException(code: 'noPeer', :final message) => l10n.tr('smimeNoPeer').replaceAll('{list}', message),
-      _ => shortErrorText(e, l10n),
-    };
+    final reason = shortErrorText(e, l10n);
     if (!transient || reason.isEmpty) return reason;
     final cap = reason[0].toUpperCase() + reason.substring(1);
     return '$cap — ${l10n.tr('offlineWillRetry')}';

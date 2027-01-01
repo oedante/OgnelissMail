@@ -2771,7 +2771,7 @@
     <string name="mailboxTextStored">{n} meldinger · tekst på denne enheten: {m}</string>
     <string name="firstLoadStrip">Laster ned e-post til denne enheten: {n} igjen. Under denne første nedlastingen er data- og batteribruken høyere enn vanlig – den går ned etterpå.</string>
     <string name="mailOpeningSection">Åpning av meldinger</string>
-    <string name="dlpScopeHint">Sjekkes før sending fra Exchange-arbeidspostbokser. Funn vises i en dialog: etter en advarsel kan meldingen fortsatt sendes, etter en blokkering kan den ikke det. Adresser i postboksens domene og i domenene nedenfor regnes som interne. Vedlegg av typen .exe, .bat og .cmd blokkeres alltid.</string>
+    <string name="dlpScopeHint">Sjekkes før sending fra arbeidspostbokser. Funn vises i en dialog: etter en advarsel kan meldingen fortsatt sendes, etter en blokkering kan den ikke det. Adresser i postboksens domene og i domenene nedenfor regnes som interne. Vedlegg av typen .exe, .bat og .cmd blokkeres alltid.</string>
     <string name="conflictIntro">Handlinger på denne enheten som ennå ikke har nådd serveren, beholdes alltid. Ellers kommer lest-merker og flagg fra serveren, og tagger flettes – de finnes bare på denne enheten. Nedenfor: hvilken mappe som vinner hvis meldingen er flyttet begge steder.</string>
     <string name="loginExchangeOnline">Logg på med Microsoft 365</string>
     <string name="loginExchangeOnlineHint">For Exchange Online-e-post for jobb eller skole (Microsoft 365, Office 365): logg på via Microsofts side; appen ser aldri passordet ditt. For en personlig Outlook.com- eller Hotmail-postboks velger du Outlook. For din egen Exchange-server bruker du skjemaet nedenfor.</string>
@@ -4720,4 +4720,9 @@
     <string name="ownDavPartly">Lagret. Ikke funnet på denne serveren: {what}</string>
     <string name="contactChangedTitle">Kontakten er endret på serveren</string>
     <string name="contactReadOnly">Denne adresseboken er skrivebeskyttet, så endringene ble ikke lagret</string>
+    <string name="smimeNoPeerRequired">Organisasjonen din tillater bare krypterte meldinger, og det finnes ikke noe sertifikat for: {list}. Be dem sende deg en signert melding.</string>
+    <string name="mdmRuleSmimeSign">Jobb-e-post sendes bare med S/MIME-signatur</string>
+    <string name="mdmRuleSmimeEncrypt">Jobb-e-post sendes bare kryptert (S/MIME)</string>
+    <string name="mdmRuleDlp">Beskyttelse mot datalekkasje er alltid på</string>
+    <string name="wipeScopeHint">En Exchange-administrator kan fjernslette denne postboksen fra appen; eldre servere sletter alle postbokser i appen. Selve enheten tilbakestilles ikke.</string>
 </resources>

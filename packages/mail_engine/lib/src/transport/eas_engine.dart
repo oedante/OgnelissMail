@@ -607,6 +607,8 @@ class EasEngine implements MailEngine {
           maxFailedAttempts: int.tryParse(doc.childText('MaxDevicePasswordFailedAttempts') ?? ''),
           passwordExpirationDays: int.tryParse(doc.childText('DevicePasswordExpiration') ?? ''),
           allowCamera: doc.childText('AllowCamera') != '0',
+          requireSignedMail: doc.childText('RequireSignedSMIMEMessages') == '1',
+          requireEncryptedMail: doc.childText('RequireEncryptedSMIMEMessages') == '1',
         );
         log.info(_t, 'Политики: пароль=${_policy!.devicePasswordEnabled}, '
             'минДлина=${_policy!.minPasswordLength}, шифрование=${_policy!.requireDeviceEncryption}, '
@@ -614,7 +616,8 @@ class EasEngine implements MailEngine {
             'максВложение=${_policy!.maxAttachmentSize ?? "не задан"}, '
             'простойPIN=${_policy!.allowSimplePassword}, буквы=${_policy!.alphanumericRequired}, '
             'попыток=${_policy!.maxFailedAttempts ?? "-"}, срокПароля=${_policy!.passwordExpirationDays ?? "-"}, '
-            'камера=${_policy!.allowCamera}');
+            'камера=${_policy!.allowCamera}, '
+            'подписьПисем=${_policy!.requireSignedMail}, шифрованиеПисем=${_policy!.requireEncryptedMail}');
       } else {
         log.debug(_t, 'EASProvisionDoc отсутствует в ответе (политики не заданы)');
       }

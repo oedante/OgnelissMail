@@ -2771,7 +2771,7 @@
     <string name="mailboxTextStored">{n} berichten · tekst op dit apparaat: {m}</string>
     <string name="firstLoadStrip">E-mail wordt op dit apparaat gedownload: nog {n}. Tijdens deze eerste download is het data- en batterijgebruik hoger dan normaal; daarna daalt het.</string>
     <string name="mailOpeningSection">Berichten openen</string>
-    <string name="dlpScopeHint">Wordt gecontroleerd vóór het verzenden vanuit zakelijke Exchange-mailboxen. Bevindingen worden in een dialoogvenster getoond: na een waarschuwing kan het bericht nog worden verzonden, na een blokkade niet. Adressen in het domein van je mailbox en in de onderstaande domeinen gelden als intern. Bijlagen van het type .exe, .bat en .cmd worden altijd geblokkeerd.</string>
+    <string name="dlpScopeHint">Wordt gecontroleerd vóór het verzenden vanuit zakelijke mailboxen. Bevindingen worden in een dialoogvenster getoond: na een waarschuwing kan het bericht nog worden verzonden, na een blokkade niet. Adressen in het domein van je mailbox en in de onderstaande domeinen gelden als intern. Bijlagen van het type .exe, .bat en .cmd worden altijd geblokkeerd.</string>
     <string name="conflictIntro">Acties op dit apparaat die de server nog niet hebben bereikt, blijven altijd behouden. Verder komen leesstatus en markeringen van de server en worden tags samengevoegd — ze bestaan alleen op dit apparaat. Hieronder: welke map wint als het bericht op beide plekken is verplaatst.</string>
     <string name="loginExchangeOnline">Inloggen met Microsoft 365</string>
     <string name="loginExchangeOnlineHint">Voor zakelijke of schoolse Exchange Online-e-mail (Microsoft 365, Office 365): log in op de pagina van Microsoft; de app ziet je wachtwoord nooit. Kies voor een persoonlijke Outlook.com- of Hotmail-mailbox Outlook. Gebruik voor je eigen Exchange-server het formulier hieronder.</string>
@@ -4720,4 +4720,9 @@
     <string name="ownDavPartly">Opgeslagen. Niet gevonden op deze server: {what}</string>
     <string name="contactChangedTitle">Het contact is gewijzigd op de server</string>
     <string name="contactReadOnly">Dit adresboek is alleen-lezen, de wijzigingen zijn niet opgeslagen</string>
+    <string name="smimeNoPeerRequired">Je organisatie staat alleen versleutelde berichten toe en er is geen certificaat voor: {list}. Vraag hun je een ondertekend bericht te sturen.</string>
+    <string name="mdmRuleSmimeSign">Zakelijke e-mail wordt alleen met S/MIME-handtekening verzonden</string>
+    <string name="mdmRuleSmimeEncrypt">Zakelijke e-mail wordt alleen versleuteld verzonden (S/MIME)</string>
+    <string name="mdmRuleDlp">Bescherming tegen datalekken staat altijd aan</string>
+    <string name="wipeScopeHint">Een Exchange-beheerder kan deze mailbox op afstand uit de app wissen; oudere servers wissen alle mailboxen in de app. Het apparaat zelf wordt niet gereset.</string>
 </resources>

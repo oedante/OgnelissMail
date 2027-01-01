@@ -2795,7 +2795,7 @@
     <string name="mailboxTextStored">{n} zpráv · text v zařízení: {m}</string>
     <string name="firstLoadStrip">Stahování pošty do tohoto zařízení: zbývá {n}. Při tomto prvním stahování je spotřeba dat a baterie vyšší než obvykle – později klesne.</string>
     <string name="mailOpeningSection">Otevírání zpráv</string>
-    <string name="dlpScopeHint">Kontroluje se před odesláním z pracovních schránek Exchange. Nálezy se zobrazí v dialogu: po upozornění lze zprávu stále odeslat, po zablokování ne. Adresy v doméně schránky a v níže uvedených doménách se považují za interní. Přílohy .exe, .bat a .cmd se blokují vždy.</string>
+    <string name="dlpScopeHint">Kontroluje se před odesláním z pracovních schránek. Nálezy se zobrazí v dialogu: po upozornění lze zprávu stále odeslat, po zablokování ne. Adresy v doméně schránky a v níže uvedených doménách se považují za interní. Přílohy .exe, .bat a .cmd se blokují vždy.</string>
     <string name="conflictIntro">Akce v tomto zařízení, které ještě nedorazily na server, se vždy zachovají. Jinak označení přečtení a příznaky pocházejí ze serveru a štítky se slučují – existují jen v tomto zařízení. Níže: která složka vyhraje, pokud byla zpráva přesunuta na obou místech.</string>
     <string name="loginExchangeOnline">Přihlásit se přes Microsoft 365</string>
     <string name="loginExchangeOnlineHint">Pro firemní nebo školní poštu Exchange Online (Microsoft 365, Office 365): přihlaste se na stránce Microsoftu; aplikace vaše heslo nikdy neuvidí. Pro osobní schránku Outlook.com nebo Hotmail zvolte Outlook. Pro vlastní server Exchange použijte formulář níže.</string>
@@ -4753,4 +4753,9 @@
     <string name="ownDavPartly">Uloženo. Na tomto serveru nenalezeno: {what}</string>
     <string name="contactChangedTitle">Kontakt byl na serveru změněn</string>
     <string name="contactReadOnly">Tento adresář je jen pro čtení, změny se neuložily</string>
+    <string name="smimeNoPeerRequired">Organizace povoluje odesílat jen šifrované zprávy a chybí certifikát pro: {list}. Požádejte je o zaslání podepsané zprávy.</string>
+    <string name="mdmRuleSmimeSign">Pracovní pošta se odesílá jen s podpisem S/MIME</string>
+    <string name="mdmRuleSmimeEncrypt">Pracovní pošta se odesílá jen šifrovaně (S/MIME)</string>
+    <string name="mdmRuleDlp">Ochrana před únikem dat je vždy zapnutá</string>
+    <string name="wipeScopeHint">Správce Exchange může tuto schránku z aplikace vzdáleně vymazat; starší servery vymažou všechny schránky v aplikaci. Samotné zařízení se neresetuje.</string>
 </resources>

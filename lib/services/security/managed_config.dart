@@ -28,6 +28,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/logging/app_logger.dart';
+import '../../core/utils/mail_domains.dart' show kPublicMailDomains;
 import '../../data/providers/shared_prefs_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/common/inline_notice.dart';
@@ -154,6 +155,25 @@ class ManagedKeys {
   /// пишутся, их копия — в защищённом хранилище (ClientCertStore).
   static const clientCertSha256 = 'client_cert_sha256';
 
+  // A6 (01.01.2027): письма рабочих ящиков ([ManagedPolicy.governs]).
+  /// Каждое письмо рабочего ящика — с подписью S/MIME; без сертификата
+  /// письмо не уходит.
+  static const requireSmimeSign = 'require_smime_sign';
+
+  /// Каждое письмо рабочего ящика — зашифровано S/MIME; нет сертификата хотя
+  /// бы одного адресата — письмо не уходит.
+  static const requireSmimeEncrypt = 'require_smime_encrypt';
+
+  /// «Защита данных» для рабочих ящиков включена всегда, со всеми проверками.
+  static const requireDlp = 'require_dlp';
+
+  /// Домены организации для «Защиты данных»: свои, не внешние. При
+  /// [requireDlp] список пользователя не действует.
+  static const internalDomains = 'internal_domains';
+
+  /// Стереть ящик организации ([accountEmail]) с устройства.
+  static const wipeAccount = 'wipe_account';
+
   static const all = [
     orgName, supportContact, accountEmail, accountProtocol, accountServer, accountUsername, accountDomain,
     imapServer, imapPort, smtpServer, smtpPort, allowedDomains, requireAppLock, minPinLength,
@@ -162,6 +182,7 @@ class ManagedKeys {
     accountLocked, accountTransport, requireTls, trustedCaPem, allowUserCertTrust, blockDeviceContacts,
     blockDeviceCalendar, httpProxy, proxyBypass, pacUrl, clientCertPkcs12, clientCertPassword,
     clientCertDomains, clientCertAlias, dictationMode,
+    requireSmimeSign, requireSmimeEncrypt, requireDlp, internalDomains, wipeAccount,
   ];
 }
 
@@ -215,6 +236,11 @@ class ManagedPolicy {
     this.clientCertSha256,
     this.clientCertAlias,
     this.dictation = ManagedDictation.user,
+    this.requireSmimeSign = false,
+    this.requireSmimeEncrypt = false,
+    this.requireDlp = false,
+    this.internalDomains = const [],
+    this.wipeAccount = false,
   });
 
   static const none = ManagedPolicy();
@@ -319,6 +345,48 @@ class ManagedPolicy {
   /// Диктовка; при [blockExternalServices] — не больше, чем на телефоне.
   final ManagedDictation dictation;
 
+  /// Письма рабочих ящиков — только с подписью ([ManagedKeys.requireSmimeSign]).
+  final bool requireSmimeSign;
+
+  /// … и только зашифрованными ([ManagedKeys.requireSmimeEncrypt]).
+  final bool requireSmimeEncrypt;
+
+  /// «Защита данных» рабочих ящиков обязательна ([ManagedKeys.requireDlp]).
+  final bool requireDlp;
+
+  /// Домены организации ([ManagedKeys.internalDomains]).
+  final List<String> internalDomains;
+
+  /// Ящик организации отозван ([ManagedKeys.wipeAccount]).
+  final bool wipeAccount;
+
+  /// Требования к письмам относятся к ящику [email]: его адрес — на домене
+  /// организации (из `account_email` и `allowed_domains`). Ничего из этого не
+  /// задано — к рабочим ящикам ([work]).
+  bool governs(String email, {required bool work}) {
+    final e = email.trim().toLowerCase();
+    if (hasAccount && e == accountEmail) return true;
+    final own = hasAccount ? accountEmail!.split('@').last : null;
+    final domains = [
+      ...allowedDomains,
+      // Ящик организации на общей почте (gmail.com) не делает рабочими
+      // личные ящики того же сервиса.
+      if (own != null && !kPublicMailDomains.contains(own)) own,
+    ];
+    if (domains.isEmpty) return !hasAccount && work;
+    return _onDomain(e, domains);
+  }
+
+  /// Ящик [email] отозван организацией: стереть и не добавлять снова.
+  bool revoked(String email) => wipeAccount && hasAccount && email.trim().toLowerCase() == accountEmail;
+
+  static bool _onDomain(String email, List<String> domains) {
+    final at = email.lastIndexOf('@');
+    if (at < 0) return false;
+    final d = email.substring(at + 1).trim().toLowerCase();
+    return domains.any((a) => d == a || d.endsWith('.$a'));
+  }
+
   /// Организация задала сертификат клиента (файлом или на устройстве).
   bool get hasClientCert => clientCertSha256 != null || clientCertAlias != null;
 
@@ -362,10 +430,7 @@ class ManagedPolicy {
   /// Можно ли добавить ящик [email].
   bool allowsAccount(String email) {
     if (allowedDomains.isEmpty) return true;
-    final at = email.lastIndexOf('@');
-    if (at < 0) return false;
-    final d = email.substring(at + 1).trim().toLowerCase();
-    return allowedDomains.any((a) => d == a || d.endsWith('.$a'));
+    return _onDomain(email, allowedDomains);
   }
 
   // ── Разбор: значения из Bundle (Android) и plist (iOS) ──
@@ -479,6 +544,11 @@ class ManagedPolicy {
         final m? when m != 'user' => ManagedDictation.device,
         _ => _bool(v(ManagedKeys.blockExternalServices)) ? ManagedDictation.device : ManagedDictation.user,
       },
+      requireSmimeSign: _bool(v(ManagedKeys.requireSmimeSign)),
+      requireSmimeEncrypt: _bool(v(ManagedKeys.requireSmimeEncrypt)),
+      requireDlp: _bool(v(ManagedKeys.requireDlp)),
+      internalDomains: _domains(v(ManagedKeys.internalDomains)),
+      wipeAccount: _bool(v(ManagedKeys.wipeAccount)),
     );
   }
 
@@ -522,6 +592,11 @@ class ManagedPolicy {
         if (clientCertSha256 != null) ManagedKeys.clientCertSha256: clientCertSha256,
         if (clientCertAlias != null) ManagedKeys.clientCertAlias: clientCertAlias,
         if (dictation != ManagedDictation.user) ManagedKeys.dictationMode: dictation.name,
+        if (requireSmimeSign) ManagedKeys.requireSmimeSign: true,
+        if (requireSmimeEncrypt) ManagedKeys.requireSmimeEncrypt: true,
+        if (requireDlp) ManagedKeys.requireDlp: true,
+        if (internalDomains.isNotEmpty) ManagedKeys.internalDomains: internalDomains.join(','),
+        if (wipeAccount) ManagedKeys.wipeAccount: true,
       };
 
   @override

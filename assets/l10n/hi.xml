@@ -2770,7 +2770,7 @@
     <string name="mailboxTextStored">{n} ईमेल · डिवाइस पर टेक्स्ट: {m}</string>
     <string name="firstLoadStrip">इस डिवाइस पर मेल डाउनलोड हो रहा है: {n} बाकी हैं। इस पहले डाउनलोड के दौरान डेटा और बैटरी का उपयोग सामान्य से ज़्यादा होता है — बाद में यह कम हो जाएगा।</string>
     <string name="mailOpeningSection">ईमेल खोलना</string>
-    <string name="dlpScopeHint">Exchange के कार्य मेलबॉक्स से भेजने से पहले जांचा जाता है। नतीजे एक डायलॉग में दिखते हैं: चेतावनी के बाद ईमेल फिर भी भेजा जा सकता है, ब्लॉक के बाद नहीं। आपके मेलबॉक्स डोमेन और नीचे दिए डोमेन के पते आंतरिक माने जाते हैं। .exe, .bat और .cmd अटैचमेंट हमेशा ब्लॉक होते हैं।</string>
+    <string name="dlpScopeHint">कार्य मेलबॉक्स से भेजने से पहले जांचा जाता है। नतीजे एक डायलॉग में दिखते हैं: चेतावनी के बाद ईमेल फिर भी भेजा जा सकता है, ब्लॉक के बाद नहीं। आपके मेलबॉक्स डोमेन और नीचे दिए डोमेन के पते आंतरिक माने जाते हैं। .exe, .bat और .cmd अटैचमेंट हमेशा ब्लॉक होते हैं।</string>
     <string name="conflictIntro">इस डिवाइस पर की गई जो क्रियाएं अभी सर्वर तक नहीं पहुंची हैं, वे हमेशा रखी जाती हैं। इसके अलावा पढ़ने के निशान और फ़्लैग सर्वर से आते हैं, और टैग मिला दिए जाते हैं — वे केवल इस डिवाइस पर होते हैं। नीचे: अगर ईमेल दोनों जगह ले जाया गया हो तो कौन सा फ़ोल्डर चुना जाए।</string>
     <string name="loginExchangeOnline">Microsoft 365 से साइन इन करें</string>
     <string name="loginExchangeOnlineHint">कार्यालय या स्कूल के Exchange Online मेल (Microsoft 365, Office 365) के लिए: Microsoft के पेज पर साइन इन करें; ऐप आपका पासवर्ड कभी नहीं देखता। निजी Outlook.com या Hotmail मेलबॉक्स के लिए Outlook चुनें। अपने Exchange सर्वर के लिए नीचे दिया फ़ॉर्म इस्तेमाल करें।</string>
@@ -4719,4 +4719,9 @@
     <string name="ownDavPartly">सहेजा गया। इस सर्वर पर नहीं मिला: {what}</string>
     <string name="contactChangedTitle">संपर्क सर्वर पर बदल गया है</string>
     <string name="contactReadOnly">यह पता पुस्तिका केवल पढ़ने के लिए है, बदलाव सहेजे नहीं गए</string>
+    <string name="smimeNoPeerRequired">आपका संगठन केवल एन्क्रिप्टेड ईमेल भेजने देता है, और इनका सर्टिफ़िकेट नहीं है: {list}। उनसे हस्ताक्षरित ईमेल भेजने को कहें।</string>
+    <string name="mdmRuleSmimeSign">कार्य ईमेल केवल S/MIME हस्ताक्षर के साथ भेजे जाते हैं</string>
+    <string name="mdmRuleSmimeEncrypt">कार्य ईमेल केवल एन्क्रिप्टेड भेजे जाते हैं (S/MIME)</string>
+    <string name="mdmRuleDlp">डेटा लीक से सुरक्षा हमेशा चालू रहती है</string>
+    <string name="wipeScopeHint">Exchange व्यवस्थापक इस मेलबॉक्स को ऐप से दूर से मिटा सकता है; पुराने सर्वर ऐप के सभी मेलबॉक्स मिटा देते हैं। डिवाइस रीसेट नहीं होता।</string>
 </resources>

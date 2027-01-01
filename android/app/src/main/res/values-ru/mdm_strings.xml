@@ -58,6 +58,16 @@
     <string name="mdm_block_external_services_desc">Без погоды, логотипов отправителей (BIMI), сигналов о новой почте и входа через сервер Ogneliss: почта приходит по соединению с сервером почты и плановым проверкам; ящики со входом через сервер Ogneliss добавляются паролем приложения.</string>
     <string name="mdm_account_locked_title">Закрепить ящик организации</string>
     <string name="mdm_account_locked_desc">Ящик из этих настроек нельзя удалить, нельзя изменить его сервер и вход.</string>
+    <string name="mdm_wipe_account_title">Стереть ящик организации</string>
+    <string name="mdm_wipe_account_desc">Стирает с устройства ящик из этих настроек с письмами, файлами, контактами и календарём и не даёт добавить его снова. Остальные ящики остаются. Выполняется при следующем запуске приложения, а если оно открыто — сразу.</string>
+    <string name="mdm_require_smime_sign_title">Обязательная подпись S/MIME</string>
+    <string name="mdm_require_smime_sign_desc">Каждое письмо из рабочего ящика — с подписью. Без сертификата письмо не уходит.</string>
+    <string name="mdm_require_smime_encrypt_title">Обязательное шифрование S/MIME</string>
+    <string name="mdm_require_smime_encrypt_desc">Каждое письмо из рабочего ящика зашифровано. Нет сертификата хотя бы одного получателя — письмо не уходит.</string>
+    <string name="mdm_require_dlp_title">Обязательная проверка на утечку данных</string>
+    <string name="mdm_require_dlp_desc">Письма из рабочих ящиков всегда проверяются перед отправкой по всем правилам; выключить проверку пользователь не может.</string>
+    <string name="mdm_internal_domains_title">Домены организации</string>
+    <string name="mdm_internal_domains_desc">Домены через запятую, которые проверка на утечку считает своими; домен ящика свой всегда.</string>
     <string name="mdm_account_transport_title">Протокол подключения к Exchange</string>
     <string name="mdm_account_transport_desc">ActiveSync или EWS для своего сервера Exchange; «Автоматически» — выбирает приложение. Exchange Online со входом Microsoft не затрагивается.</string>
     <string name="mdm_dictation_mode_title">Диктовка</string>

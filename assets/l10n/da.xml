@@ -2771,7 +2771,7 @@
     <string name="mailboxTextStored">{n} mails · tekst på denne enhed: {m}</string>
     <string name="firstLoadStrip">Henter mails til denne enhed: {n} tilbage. Under den første hentning er data- og batteriforbruget højere end normalt – det falder bagefter.</string>
     <string name="mailOpeningSection">Åbning af mails</string>
-    <string name="dlpScopeHint">Kontrolleres før afsendelse fra Exchange-arbejdspostkasser. Fund vises i en dialog: efter en advarsel kan mailen stadig sendes, efter en blokering kan den ikke. Adresser i dit postkassedomæne og i domænerne nedenfor regnes som interne. Vedhæftede .exe-, .bat- og .cmd-filer blokeres altid.</string>
+    <string name="dlpScopeHint">Kontrolleres før afsendelse fra arbejdspostkasser. Fund vises i en dialog: efter en advarsel kan mailen stadig sendes, efter en blokering kan den ikke. Adresser i dit postkassedomæne og i domænerne nedenfor regnes som interne. Vedhæftede .exe-, .bat- og .cmd-filer blokeres altid.</string>
     <string name="conflictIntro">Handlinger på denne enhed, som endnu ikke er nået til serveren, bevares altid. Ellers kommer læst-markeringer og flag fra serveren, og tags flettes – de findes kun på denne enhed. Nedenfor: hvilken mappe der vinder, hvis mailen er flyttet begge steder.</string>
     <string name="loginExchangeOnline">Log ind med Microsoft 365</string>
     <string name="loginExchangeOnlineHint">Til Exchange Online-mail på arbejde eller i skole (Microsoft 365, Office 365): log ind på Microsofts side; appen ser aldrig din adgangskode. Til en personlig Outlook.com- eller Hotmail-postkasse skal du vælge Outlook. Til din egen Exchange-server skal du bruge formularen nedenfor.</string>
@@ -4720,4 +4720,9 @@
     <string name="ownDavPartly">Gemt. Ikke fundet på denne server: {what}</string>
     <string name="contactChangedTitle">Kontakten er ændret på serveren</string>
     <string name="contactReadOnly">Denne adressebog er skrivebeskyttet, så ændringerne blev ikke gemt</string>
+    <string name="smimeNoPeerRequired">Din organisation tillader kun krypterede mails, og der er intet certifikat til: {list}. Bed dem sende dig en signeret mail.</string>
+    <string name="mdmRuleSmimeSign">Arbejdsmails sendes kun med S/MIME-signatur</string>
+    <string name="mdmRuleSmimeEncrypt">Arbejdsmails sendes kun krypteret (S/MIME)</string>
+    <string name="mdmRuleDlp">Beskyttelse mod datalæk er altid slået til</string>
+    <string name="wipeScopeHint">En Exchange-administrator kan fjernslette denne postkasse fra appen; ældre servere sletter alle postkasser i appen. Selve enheden nulstilles ikke.</string>
 </resources>

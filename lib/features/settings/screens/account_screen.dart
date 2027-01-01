@@ -1232,11 +1232,17 @@ class AccountScreen extends ConsumerWidget {
         l10n.tr('orgPolicyIdle').replaceAll('{n}', '${(p.maxInactivitySeconds / 60).ceil()}'),
       if (p.requireEncryption) l10n.tr('orgPolicyEncrypt'),
     ];
-    if (parts.isEmpty) return l10n.tr('orgPolicyNone');
     final t = parts.join(', ');
-    final text = t[0].toUpperCase() + t.substring(1);
     final partly = device != null && policyDemands(p, device).values.contains(DemandState.unverifiable);
-    return partly ? '$text.\n${l10n.tr('orgPolicyUnverified')}' : text;
+    return [
+      if (parts.isNotEmpty) '${t[0].toUpperCase()}${t.substring(1)}.',
+      if (p.signMail) '${l10n.tr('mdmRuleSmimeSign')}.',
+      if (p.encryptMail) '${l10n.tr('mdmRuleSmimeEncrypt')}.',
+      if (parts.isEmpty && !p.signMail && !p.encryptMail) l10n.tr('orgPolicyNone'),
+      if (partly) l10n.tr('orgPolicyUnverified'),
+      // Ревью 1: чем «стереть ящик» отличается от «стереть всё».
+      l10n.tr('wipeScopeHint'),
+    ].join('\n');
   }
 
   Future<void> _editSenderName(BuildContext context, WidgetRef ref, AccountModel account) async {

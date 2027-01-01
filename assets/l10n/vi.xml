@@ -2753,7 +2753,7 @@
     <string name="mailboxTextStored">{n} thư · nội dung trên thiết bị này: {m}</string>
     <string name="firstLoadStrip">Đang tải thư về thiết bị này: còn {n}. Trong lần tải đầu tiên, mức dùng dữ liệu và pin cao hơn bình thường — sau đó sẽ giảm.</string>
     <string name="mailOpeningSection">Mở thư</string>
-    <string name="dlpScopeHint">Được kiểm tra trước khi gửi từ hộp thư công việc Exchange. Kết quả hiển thị trong hộp thoại: sau cảnh báo vẫn có thể gửi thư, sau khi bị chặn thì không. Các địa chỉ trong miền hộp thư của bạn và trong các miền bên dưới được coi là nội bộ. Tệp đính kèm .exe, .bat và .cmd luôn bị chặn.</string>
+    <string name="dlpScopeHint">Được kiểm tra trước khi gửi từ hộp thư công việc. Kết quả hiển thị trong hộp thoại: sau cảnh báo vẫn có thể gửi thư, sau khi bị chặn thì không. Các địa chỉ trong miền hộp thư của bạn và trong các miền bên dưới được coi là nội bộ. Tệp đính kèm .exe, .bat và .cmd luôn bị chặn.</string>
     <string name="conflictIntro">Các thao tác trên thiết bị này chưa đến máy chủ luôn được giữ lại. Ngoài ra, dấu đã đọc và cờ lấy từ máy chủ, còn thẻ được gộp — chúng chỉ tồn tại trên thiết bị này. Bên dưới: thư mục nào được ưu tiên nếu thư được di chuyển ở cả hai nơi.</string>
     <string name="loginExchangeOnline">Đăng nhập bằng Microsoft 365</string>
     <string name="loginExchangeOnlineHint">Dành cho thư Exchange Online của cơ quan hoặc trường học (Microsoft 365, Office 365): đăng nhập trên trang của Microsoft; ứng dụng không bao giờ nhìn thấy mật khẩu của bạn. Với hộp thư cá nhân Outlook.com hoặc Hotmail, hãy chọn Outlook. Với máy chủ Exchange riêng của bạn, hãy dùng biểu mẫu bên dưới.</string>
@@ -4693,4 +4693,9 @@
     <string name="ownDavPartly">Đã lưu. Không tìm thấy trên máy chủ này: {what}</string>
     <string name="contactChangedTitle">Liên hệ đã được thay đổi trên máy chủ</string>
     <string name="contactReadOnly">Sổ địa chỉ này chỉ cho phép đọc nên các thay đổi chưa được lưu</string>
+    <string name="smimeNoPeerRequired">Tổ chức của bạn chỉ cho phép gửi thư đã mã hóa, và không có chứng chỉ của: {list}. Hãy nhờ họ gửi cho bạn một thư đã ký.</string>
+    <string name="mdmRuleSmimeSign">Thư công việc chỉ được gửi kèm chữ ký S/MIME</string>
+    <string name="mdmRuleSmimeEncrypt">Thư công việc chỉ được gửi khi đã mã hóa (S/MIME)</string>
+    <string name="mdmRuleDlp">Chống rò rỉ dữ liệu luôn bật</string>
+    <string name="wipeScopeHint">Quản trị viên Exchange có thể xóa từ xa hộp thư này khỏi ứng dụng; các máy chủ cũ sẽ xóa mọi hộp thư trong ứng dụng. Bản thân thiết bị không bị đặt lại.</string>
 </resources>

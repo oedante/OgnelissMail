@@ -2771,7 +2771,7 @@
     <string name="mailboxTextStored">{n} E-Mails · Text auf dem Gerät: {m}</string>
     <string name="firstLoadStrip">E-Mails werden aufs Gerät geladen: noch {n}. Während des ersten Ladens sind Daten- und Akkuverbrauch höher als üblich – danach sinken sie.</string>
     <string name="mailOpeningSection">Öffnen von Nachrichten</string>
-    <string name="dlpScopeHint">Prüfung vor dem Senden aus Exchange-Arbeitspostfächern. Funde erscheinen in einem Dialog: Nach einer Warnung kann die Nachricht gesendet werden, nach einer Sperre nicht. Adressen der Domain Ihres Postfachs und der Domains unten gelten als intern. Anhänge .exe, .bat und .cmd werden immer gesperrt.</string>
+    <string name="dlpScopeHint">Prüfung vor dem Senden aus Arbeitspostfächern. Funde erscheinen in einem Dialog: Nach einer Warnung kann die Nachricht gesendet werden, nach einer Sperre nicht. Adressen der Domain Ihres Postfachs und der Domains unten gelten als intern. Anhänge .exe, .bat und .cmd werden immer gesperrt.</string>
     <string name="conflictIntro">Aktionen auf dem Gerät, die den Server noch nicht erreicht haben, bleiben immer erhalten. Sonst kommen Gelesen-Status und Markierung vom Server, Tags werden zusammengeführt — sie gibt es nur auf dem Gerät. Unten: welcher Ordner gilt, wenn die Nachricht an beiden Stellen verschoben wurde.</string>
     <string name="loginExchangeOnline">Mit Microsoft 365 anmelden</string>
     <string name="loginExchangeOnlineHint">Für Exchange Online im Beruf oder Studium (Microsoft 365, Office 365): Anmeldung auf der Microsoft-Seite, die App sieht Ihr Passwort nicht. Ein privates Outlook.com- oder Hotmail-Postfach: Typ „Outlook“. Für einen eigenen Exchange-Server das Formular unten verwenden.</string>
@@ -4720,4 +4720,9 @@
     <string name="ownDavPartly">Gespeichert. Auf diesem Server nicht gefunden: {what}</string>
     <string name="contactChangedTitle">Der Kontakt wurde auf dem Server geändert</string>
     <string name="contactReadOnly">Dieses Adressbuch ist schreibgeschützt, die Änderungen wurden nicht gespeichert</string>
+    <string name="smimeNoPeerRequired">Ihre Organisation erlaubt nur verschlüsselte Nachrichten, aber es fehlt ein Zertifikat für: {list}. Bitten Sie um eine signierte Nachricht.</string>
+    <string name="mdmRuleSmimeSign">Arbeits-E-Mails werden nur mit S/MIME-Signatur gesendet</string>
+    <string name="mdmRuleSmimeEncrypt">Arbeits-E-Mails werden nur verschlüsselt gesendet (S/MIME)</string>
+    <string name="mdmRuleDlp">Schutz vor Datenabfluss ist immer aktiv</string>
+    <string name="wipeScopeHint">Ein Exchange-Administrator kann dieses Postfach aus der Ferne aus der App löschen; ältere Server löschen alle Postfächer der App. Das Gerät selbst wird nicht zurückgesetzt.</string>
 </resources>

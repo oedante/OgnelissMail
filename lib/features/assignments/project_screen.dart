@@ -409,7 +409,7 @@ class ProjectScreen extends ConsumerWidget {
     final afterId = st.after == null || st.after! >= stages.length ? null : stages[st.after!].id;
     if (!context.mounted) return;
     assignmentGuarded(context, project, () => ref.read(assignmentServiceProvider).addStage(project, st, afterId: afterId),
-        extra: stageEmails(st));
+        extra: stageEmails(st), text: stageText(st), files: stageFiles(st));
   }
 
   Future<void> _saveTemplate(BuildContext context, WidgetRef ref) async {

@@ -73,10 +73,9 @@ import '../../../services/mail/sent_categories.dart';
 import '../../../data/models/contact_model.dart';
 import '../../../services/mail/offline_send_service.dart';
 import '../../settings/providers/feature_flags_provider.dart';
-import '../widgets/recipients_check.dart';
+import '../send_checks.dart';
 import '../widgets/dlp_check.dart';
 import '../widgets/send_check.dart';
-import '../../../services/mail/attachment_hint_service.dart';
 import '../../../services/mail/paste_cleaner.dart';
 import '../../../widgets/common/shared_mailbox_badge.dart';
 import '../../../widgets/common/dlp_warning_dialog.dart';
@@ -789,6 +788,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   bool _smimeTouched = false;
   bool get _smimeActive => _smimeSign || _smimeEncrypt;
 
+  /// Чего требует организация от писем ящика «От»: снять нельзя.
+  ({bool sign, bool encrypt}) _smimeDemand = (sign: false, encrypt: false);
+
   /// Есть ли сертификат у ящика «От»; значения по умолчанию — из настроек
   /// ящика.
   Future<void> _loadSmime() async {
@@ -798,12 +800,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // Тот же расчёт, что у писем без редактора (SmimeService.sensitivityFor).
     final d = await svc.defaults(acc.id);
     if (!mounted || _fromAccount?.id != acc.id) return;
+    final demand = svc.demandOf(acc);
     setState(() {
       _smimeAvailable = d.ready;
+      _smimeDemand = demand;
       if (!_smimeTouched) {
         _smimeSign = d.sign;
         _smimeEncrypt = d.encrypt;
       }
+      if (demand.sign) _smimeSign = true;
+      if (demand.encrypt) _smimeEncrypt = true;
     });
   }
 
@@ -4266,21 +4272,25 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                 SettingsSectionTitle(l10n.tr('smimeSection')),
                 SwitchListTile(
                   value: _smimeSign,
-                  onChanged: (v) => toggle(() {
-                    _smimeTouched = true;
-                    _smimeSign = v;
-                  }),
+                  onChanged: _smimeDemand.sign
+                      ? null
+                      : (v) => toggle(() {
+                            _smimeTouched = true;
+                            _smimeSign = v;
+                          }),
                   title: Text(l10n.tr('smimeSign')),
-                  subtitle: Text(l10n.tr('smimeSignHint')),
+                  subtitle: Text(l10n.tr(_smimeDemand.sign ? 'mdmPinRequired' : 'smimeSignHint')),
                 ),
                 SwitchListTile(
                   value: _smimeEncrypt,
-                  onChanged: (v) => toggle(() {
-                    _smimeTouched = true;
-                    _smimeEncrypt = v;
-                  }),
+                  onChanged: _smimeDemand.encrypt
+                      ? null
+                      : (v) => toggle(() {
+                            _smimeTouched = true;
+                            _smimeEncrypt = v;
+                          }),
                   title: Text(l10n.tr('smimeEncrypt')),
-                  subtitle: Text(l10n.tr('smimeEncryptHint')),
+                  subtitle: Text(l10n.tr(_smimeDemand.encrypt ? 'mdmPinRequired' : 'smimeEncryptHint')),
                 ),
               ]);
             },
@@ -5493,6 +5503,17 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       await _pickSmime(l10n);
       return false;
     }
+    // Организация разрешает только зашифрованные письма, а сертификатов
+    // адресатов нет: «Отправить без шифрования» здесь не предлагается.
+    if (_smimeDemand.encrypt) {
+      final missing = ref.read(smimeServiceProvider).missingPeers(_fromAccount!.id, [
+        for (final r in [..._toRecipients, ..._ccRecipients, ..._bccRecipients]) r.email,
+      ]);
+      if (missing.isNotEmpty) {
+        showInlineError(l10n.tr('smimeNoPeerRequired').replaceAll('{list}', missing.join(', ')));
+        return false;
+      }
+    }
     // «Защита данных» — политика организации, для рабочих ящиков. Запрещает
     // отправку — остальные вопросы не нужны.
     final dlp = checkDlp(
@@ -5536,8 +5557,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
               ].join('\n'),
           ],
         ),
-      ..._recipientChecks(l10n),
-      ..._contentChecks(body, l10n),
+      ...recipientChecks(
+        l10n,
+        account: _fromAccount,
+        to: _toRecipients,
+        cc: _ccRecipients,
+        bcc: _bccRecipients,
+        groups: _groupEmails,
+        confirm: ref.read(featureFlagsProvider).confirmRecipients,
+      ),
+      ...contentChecks(l10n, bodyHtml: body, bodyText: _bodyPlain, hasAttachments: _attachments.isNotEmpty),
     ];
     final answer = await showSendCheck(
       context,
@@ -5556,68 +5585,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       });
     }
     return true;
-  }
-
-  /// Что проверить в получателях: группы рассылки, большой список, адреса
-  /// вне организации.
-  List<SendCheckItem> _recipientChecks(AppLocalizations l10n) {
-    // Группы рассылки: письмо уйдёт всем их участникам — одна строка в
-    // «Кому» может означать сотни человек (раскрыть группу можно нажатием).
-    final groups = [..._toRecipients, ..._ccRecipients]
-        .where((r) => _groupEmails.contains(r.email.toLowerCase()))
-        .toList();
-    // Внешние адресаты — только у рабочего ящика (recipients_check.dart: та
-    // же проверка у поручений). Защита от случайной отправки за пределы
-    // организации и от «ответить всем» на сотню адресов.
-    final all = [..._toRecipients, ..._ccRecipients, ..._bccRecipients];
-    final confirm = ref.read(featureFlagsProvider).confirmRecipients;
-    final external = confirm ? externalDomainsOf(_fromAccount, [for (final r in all) r.email]) : const <String>{};
-    final lines = [
-      if (confirm && all.length >= _manyRecipientsThreshold)
-        l10n.tr('goesToNRecipients').replaceAll('{n}', '${all.length}'),
-      if (external.isNotEmpty) externalRecipientsLine(external, l10n),
-    ];
-    return [
-      if (groups.isNotEmpty)
-        SendCheckItem(
-          icon: AppIcons.groups,
-          title: l10n.tr('groupSendTitle'),
-          lines: [l10n.tr('groupSendBody').replaceAll('{groups}', groups.map((g) => g.label).join(', '))],
-        ),
-      if (lines.isNotEmpty)
-        SendCheckItem(icon: AppIcons.group, title: l10n.tr('checkRecipients'), lines: lines),
-    ];
-  }
-
-  /// Что проверить в самом письме: размер и забытое вложение.
-  List<SendCheckItem> _contentChecks(String bodyHtml, AppLocalizations l10n) {
-    // Встроенные картинки (скриншот вставили прямо в письмо) раздувают тело:
-    // base64 длиннее оригинала на треть, а серверы режут письма по общему
-    // размеру. Решение оставляем за человеком.
-    final bytes = PasteCleaner.bodyBytes(bodyHtml);
-    return [
-      if (bytes > PasteCleaner.warnBodyBytes)
-        SendCheckItem(
-          icon: AppIcons.photo_size_select_large,
-          title: l10n.tr('largeBodyTitle'),
-          lines: [
-            l10n
-                .tr('largeBodyBody')
-                .replaceAll('{mb}', (bytes / 1048576).toStringAsFixed(1))
-                .replaceAll('{n}', '${PasteCleaner.inlineImages(bodyHtml).count}'),
-          ],
-        ),
-      // «Вы упомянули вложение, но не прикрепили файл» — типовая ошибка
-      // деловой переписки. Цитируемая часть исключается, иначе предупреждение
-      // срабатывало бы почти на каждый ответ.
-      if (AttachmentHintService.shouldWarn(bodyText: _bodyPlain, hasAttachments: _attachments.isNotEmpty))
-        SendCheckItem(
-          icon: AppIcons.attach_file,
-          title: l10n.tr('attachmentMissingTitle'),
-          lines: [l10n.tr('attachmentMissingBody')],
-          offersAttach: true,
-        ),
-    ];
   }
 
   Future<void> _onSendGuarded(AppLocalizations l10n, AppSettings settings) async {
@@ -5916,8 +5883,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
   }
 
-  /// Порог «большого списка» для предупреждения о reply-all.
-  static const int _manyRecipientsThreshold = 8;
 
   /// Настоящая отправка: sendOrQueue → уведомление → закрыть экран.
   /// Письмо ушло (отправлено/запланировано/переслано сервером) — черновик

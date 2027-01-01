@@ -2777,7 +2777,7 @@
     <string name="mailboxTextStored">{n} messages · texte sur l’appareil : {m}</string>
     <string name="firstLoadStrip">Téléchargement des messages sur l’appareil : {n} restants. Pendant ce premier téléchargement, la consommation de données et de batterie est plus élevée — elle baissera ensuite.</string>
     <string name="mailOpeningSection">Ouverture des messages</string>
-    <string name="dlpScopeHint">Vérification avant l’envoi depuis les boîtes Exchange professionnelles. Les résultats s’affichent dans une fenêtre : après un avertissement, le message peut être envoyé ; après un blocage, non. Les adresses du domaine de votre boîte et des domaines ci-dessous sont internes. Les pièces jointes .exe, .bat et .cmd sont toujours bloquées.</string>
+    <string name="dlpScopeHint">Vérification avant l’envoi depuis les boîtes professionnelles. Les résultats s’affichent dans une fenêtre : après un avertissement, le message peut être envoyé ; après un blocage, non. Les adresses du domaine de votre boîte et des domaines ci-dessous sont internes. Les pièces jointes .exe, .bat et .cmd sont toujours bloquées.</string>
     <string name="conflictIntro">Les actions faites sur l’appareil et pas encore transmises au serveur sont toujours conservées. Sinon, lu et indicateur viennent du serveur, et les étiquettes sont fusionnées — elles n’existent que sur l’appareil. Ci-dessous : quel dossier l’emporte si le message a été déplacé des deux côtés.</string>
     <string name="loginExchangeOnline">Se connecter avec Microsoft 365</string>
     <string name="loginExchangeOnlineHint">Pour Exchange Online professionnel ou scolaire (Microsoft 365, Office 365) : connexion sur la page Microsoft, l’application ne voit pas votre mot de passe. Pour une boîte personnelle Outlook.com ou Hotmail, choisissez Outlook. Pour votre propre serveur Exchange, utilisez le formulaire ci-dessous.</string>
@@ -4726,4 +4726,9 @@
     <string name="ownDavPartly">Enregistré. Introuvable sur ce serveur : {what}</string>
     <string name="contactChangedTitle">Le contact a été modifié sur le serveur</string>
     <string name="contactReadOnly">Ce carnet d’adresses est en lecture seule, les modifications n’ont pas été enregistrées</string>
+    <string name="smimeNoPeerRequired">Votre organisation n’autorise que les messages chiffrés, et il manque un certificat pour : {list}. Demandez-leur de vous envoyer un message signé.</string>
+    <string name="mdmRuleSmimeSign">Les messages professionnels partent uniquement avec une signature S/MIME</string>
+    <string name="mdmRuleSmimeEncrypt">Les messages professionnels partent uniquement chiffrés (S/MIME)</string>
+    <string name="mdmRuleDlp">La protection contre les fuites de données est toujours activée</string>
+    <string name="wipeScopeHint">Un administrateur Exchange peut effacer à distance cette boîte de l’application ; les anciens serveurs effacent toutes les boîtes de l’application. L’appareil lui-même n’est pas réinitialisé.</string>
 </resources>

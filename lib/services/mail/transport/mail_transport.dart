@@ -108,10 +108,11 @@ class EwsTransport implements MailTransport {
 
   @override
   Future<bool> send(AccountModel account, {required List<EmailAddress> to, List<EmailAddress> cc = const [], List<EmailAddress> bcc = const [], required String subject, required String bodyHtml, String? inReplyTo, bool saveSentCopy = true, List<({String name, String? contentType, Uint8List bytes})> attachments = const [], String importance = 'Normal', String sensitivity = 'Normal', String? clientId, EmailAddress? from, bool requestDeliveryReport = false, bool requestReadReceipt = false}) async {
+    sensitivity = _smime.enforce(account, sensitivity);
     await _ews.sendEmail(account, to: to, cc: cc, bcc: bcc, subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo, saveSentCopy: saveSentCopy, attachments: attachments, importance: importance, sensitivity: sensitivity,
         from: from,
         requestReadReceipt: requestReadReceipt,
-        mimeTransform: _smime.senderFor(account.id, sensitivity, [for (final a in [...to, ...cc, ...bcc]) a.email]));
+        mimeTransform: _smime.senderFor(account, sensitivity, [for (final a in [...to, ...cc, ...bcc]) a.email]));
     return true;
   }
 
@@ -138,17 +139,18 @@ class ImapTransport implements MailTransport, StagedTransport {
 
   @override
   Future<bool> send(AccountModel account, {required List<EmailAddress> to, List<EmailAddress> cc = const [], List<EmailAddress> bcc = const [], required String subject, required String bodyHtml, String? inReplyTo, bool saveSentCopy = true, List<({String name, String? contentType, Uint8List bytes})> attachments = const [], String importance = 'Normal', String sensitivity = 'Normal', String? clientId, EmailAddress? from, bool requestDeliveryReport = false, bool requestReadReceipt = false}) async {
+    sensitivity = _smime.enforce(account, sensitivity);
     await _imap.sendEmail(account, to: to, cc: cc, bcc: bcc, subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo, attachments: attachments, importance: importance, sensitivity: sensitivity,
         from: from,
         requestDeliveryReport: requestDeliveryReport,
         requestReadReceipt: requestReadReceipt,
         clientId: clientId,
-        mimeTransform: _smime.senderFor(account.id, sensitivity, [for (final a in [...to, ...cc, ...bcc]) a.email]));
+        mimeTransform: _smime.senderFor(account, sensitivity, [for (final a in [...to, ...cc, ...bcc]) a.email]));
     return true;
   }
 
   Future<Uint8List> Function(Uint8List mime)? _protector(AccountModel account, Letter l) =>
-      _smime.senderFor(account.id, l.sensitivity, [for (final a in [...l.to, ...l.cc, ...l.bcc]) a.email]);
+      _smime.senderFor(account, l.sensitivity, [for (final a in [...l.to, ...l.cc, ...l.bcc]) a.email]);
 
   @override
   Future<bool> sendStaged(AccountModel account, Letter letter,

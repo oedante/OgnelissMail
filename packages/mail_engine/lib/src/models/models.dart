@@ -70,6 +70,11 @@ class SecurityPolicy {
   /// AllowCamera: камера разрешена.
   final bool allowCamera;
 
+  /// RequireSignedSMIMEMessages / RequireEncryptedSMIMEMessages: письма этого
+  /// ящика — только с подписью / только зашифрованными (S/MIME).
+  final bool requireSignedMail;
+  final bool requireEncryptedMail;
+
   const SecurityPolicy({
     this.devicePasswordEnabled = false,
     this.minPasswordLength,
@@ -83,6 +88,8 @@ class SecurityPolicy {
     this.maxFailedAttempts,
     this.passwordExpirationDays,
     this.allowCamera = true,
+    this.requireSignedMail = false,
+    this.requireEncryptedMail = false,
   });
 }
 

@@ -22,11 +22,15 @@ import '../../core/logging/app_logger.dart';
 import '../../core/network/system_proxy.dart' show SystemProxy;
 import '../../core/security/client_cert_store.dart' show ClientCertStore, ClientCertException;
 import '../../core/security/trusted_ca_store.dart';
+import '../../data/providers/database_provider.dart';
 import '../../features/mail/providers/mail_providers.dart' show accountsProvider;
 import 'device_security_service.dart' show deviceSecurityServiceProvider;
 import 'eas_policy_store.dart' show easPolicyProvider;
 import 'managed_config.dart';
 import 'pin_lock_service.dart' show pinLockProvider;
+import 'remote_wipe_service.dart' show RemoteWipeService;
+import 'remote_wipe_tasks.dart';
+import 'smime_service.dart' show smimeServiceProvider;
 import 'policy_compliance.dart' show DemandState, policyDemands;
 
 /// Важность записи (KeyedAppState.SEVERITY_INFO / SEVERITY_ERROR).
@@ -71,6 +75,7 @@ const _boolKeys = {
   ManagedKeys.blockAttachmentDownload, ManagedKeys.allowBiometrics, ManagedKeys.blockExternalServices,
   ManagedKeys.accountLocked, ManagedKeys.requireTls, ManagedKeys.allowUserCertTrust,
   ManagedKeys.blockDeviceContacts, ManagedKeys.blockDeviceCalendar,
+  ManagedKeys.requireSmimeSign, ManagedKeys.requireSmimeEncrypt, ManagedKeys.requireDlp, ManagedKeys.wipeAccount,
 };
 
 const _boolWords = {'true', 'false', '1', '0', 'yes', 'no', 'да', 'нет', 'on', 'off'};
@@ -87,6 +92,8 @@ List<FeedbackState> managedFeedback(
   required bool pinSet,
   required bool accountAdded,
   Map<String, DemandState> exchangePolicy = const {},
+  bool accountErased = false,
+  bool? signingReady,
 }) {
   final out = <FeedbackState>[];
   String? str(String k) {
@@ -159,6 +166,13 @@ List<FeedbackState> managedFeedback(
     bad(ManagedKeys.accountLocked, 'Needs account_email — nothing locked');
   }
 
+  if (policy.wipeAccount && !policy.hasAccount) {
+    bad(ManagedKeys.wipeAccount, 'Needs account_email — nothing erased');
+  }
+  if (str(ManagedKeys.internalDomains) != null && policy.internalDomains.isEmpty) {
+    bad(ManagedKeys.internalDomains, 'No valid domains — only the mailbox domain is internal');
+  }
+
   final pem = str(ManagedKeys.trustedCaPem);
   if (pem != null) {
     final blocks = RegExp('-----BEGIN CERTIFICATE-----').allMatches(pem).length;
@@ -213,7 +227,24 @@ List<FeedbackState> managedFeedback(
         'client_cert_password / client_cert_domains need client_cert_pkcs12 or client_cert_alias — ignored');
   }
 
-  if (policy.hasAccount) {
+  if (policy.wipeAccount && policy.hasAccount) {
+    // «Стёрт» — только когда данных ящика на устройстве не осталось.
+    out.add(FeedbackState('account_wipe', FeedbackSeverity.info,
+        accountErased ? 'Organization mailbox erased from the device' : 'Erasing the organization mailbox — not finished',
+        accountErased ? 'done' : 'pending'));
+  }
+  // Подпись и шифрование обязательны, а сертификата у ящика нет — письма из
+  // него не уходят.
+  if (signingReady != null) {
+    out.add(FeedbackState(
+        'smime_certificate',
+        signingReady ? FeedbackSeverity.info : FeedbackSeverity.error,
+        signingReady
+            ? 'S/MIME certificate is set up'
+            : 'No valid S/MIME certificate — mail cannot be sent from the organization mailbox',
+        signingReady ? 'set' : 'missing'));
+  }
+  if (policy.hasAccount && !policy.wipeAccount) {
     out.add(FeedbackState('account', FeedbackSeverity.info,
         accountAdded ? 'Organization mailbox is set up' : 'Organization mailbox is not set up yet',
         accountAdded ? 'added' : 'missing'));
@@ -267,9 +298,9 @@ class ManagedFeedbackReporter {
     _ref.listen(pinLockProvider.select((s) => s.isPinSet), (_, _) => _schedule());
   }
 
-  void _schedule() {
+  void _schedule([Duration after = const Duration(seconds: 5)]) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(seconds: 5), () => unawaited(_send()));
+    _debounce = Timer(after, () => unawaited(_send()));
   }
 
   Future<void> _send() async {
@@ -279,14 +310,27 @@ class ManagedFeedbackReporter {
     if (raw.isEmpty || !policy.isManaged) return;
     final email = policy.accountEmail;
     final device = await _ref.read(deviceSecurityServiceProvider).status();
+    final own = _ref.read(accountsProvider).where((a) => a.email.trim().toLowerCase() == email).firstOrNull;
+    final smime = _ref.read(smimeServiceProvider);
+    final demand = own == null ? null : smime.demandOf(own);
+    var erased = false;
+    if (policy.wipeAccount && !RemoteWipeTasks.hasPending) {
+      try {
+        erased = (await RemoteWipeService.revokedAccounts(_ref.read(databaseProvider), policy)).isEmpty;
+      } catch (_) {}
+    }
     final states = managedFeedback(
       raw,
       policy,
       pinSet: _ref.read(pinLockProvider).isPinSet,
       accountAdded: email != null && _ref.read(accountsProvider).any((a) => a.email.trim().toLowerCase() == email),
+      accountErased: erased,
+      signingReady: own == null || !(demand!.sign || demand.encrypt) ? null : (await smime.defaults(own.id)).ready,
       exchangePolicy: policyDemands(_ref.read(easPolicyProvider), device),
     );
     final payload = [for (final s in states) s.toMap()];
+    // Очистка ещё идёт — сообщить, когда закончится.
+    if (policy.wipeAccount && policy.hasAccount && !erased) _schedule(const Duration(seconds: 30));
     final json = jsonEncode(payload);
     if (json == _lastSent) return;
     try {

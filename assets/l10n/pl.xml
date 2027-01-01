@@ -2807,7 +2807,7 @@
     <string name="mailboxTextStored">Wiadomości: {n} · tekst na tym urządzeniu: {m}</string>
     <string name="firstLoadStrip">Pobieranie poczty na to urządzenie, pozostało: {n}. Podczas tego pierwszego pobierania zużycie danych i baterii jest większe niż zwykle — potem spadnie.</string>
     <string name="mailOpeningSection">Otwieranie wiadomości</string>
-    <string name="dlpScopeHint">Sprawdzane przed wysłaniem ze służbowych skrzynek Exchange. Wyniki są pokazywane w oknie dialogowym: po ostrzeżeniu wiadomość nadal można wysłać, po zablokowaniu — nie. Adresy w domenie Twojej skrzynki i w domenach poniżej są traktowane jako wewnętrzne. Załączniki .exe, .bat i .cmd są zawsze blokowane.</string>
+    <string name="dlpScopeHint">Sprawdzane przed wysłaniem ze służbowych skrzynek. Wyniki są pokazywane w oknie dialogowym: po ostrzeżeniu wiadomość nadal można wysłać, po zablokowaniu — nie. Adresy w domenie Twojej skrzynki i w domenach poniżej są traktowane jako wewnętrzne. Załączniki .exe, .bat i .cmd są zawsze blokowane.</string>
     <string name="conflictIntro">Działania wykonane na tym urządzeniu, które nie dotarły jeszcze do serwera, są zawsze zachowywane. Poza tym oznaczenia przeczytania i flagi pochodzą z serwera, a tagi są scalane — istnieją tylko na tym urządzeniu. Poniżej: który folder wygrywa, jeśli wiadomość przeniesiono w obu miejscach.</string>
     <string name="loginExchangeOnline">Zaloguj się przez Microsoft 365</string>
     <string name="loginExchangeOnlineHint">Dla poczty Exchange Online w pracy lub szkole (Microsoft 365, Office 365): zaloguj się na stronie Microsoft; aplikacja nigdy nie widzi hasła. Dla osobistej skrzynki Outlook.com lub Hotmail wybierz Outlook. Dla własnego serwera Exchange użyj formularza poniżej.</string>
@@ -4774,4 +4774,9 @@
     <string name="ownDavPartly">Zapisano. Na tym serwerze nie znaleziono: {what}</string>
     <string name="contactChangedTitle">Kontakt został zmieniony na serwerze</string>
     <string name="contactReadOnly">Ta książka adresowa jest tylko do odczytu, zmian nie zapisano</string>
+    <string name="smimeNoPeerRequired">Organizacja pozwala wysyłać tylko zaszyfrowane wiadomości, a brakuje certyfikatu dla: {list}. Poproś o przysłanie Ci podpisanej wiadomości.</string>
+    <string name="mdmRuleSmimeSign">Poczta służbowa jest wysyłana tylko z podpisem S/MIME</string>
+    <string name="mdmRuleSmimeEncrypt">Poczta służbowa jest wysyłana tylko zaszyfrowana (S/MIME)</string>
+    <string name="mdmRuleDlp">Ochrona przed wyciekiem danych jest zawsze włączona</string>
+    <string name="wipeScopeHint">Administrator Exchange może zdalnie usunąć tę skrzynkę z aplikacji; starsze serwery usuwają wszystkie skrzynki w aplikacji. Samo urządzenie nie jest resetowane.</string>
 </resources>

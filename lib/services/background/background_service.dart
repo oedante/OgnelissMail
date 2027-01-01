@@ -587,6 +587,7 @@ Future<void> runInBackgroundContainer(
     await container.read(accountsProvider.notifier).reload();
     // Стирание, начатое раньше и прерванное, — до любой проверки почты.
     if (RemoteWipeTasks.hasPending) await container.read(remoteWipeProvider).resume();
+    await container.read(remoteWipeProvider).obeyPolicy();
     // ЦС Минцифры, включённый для отдельных ящиков, — по адресам их серверов.
     syncCaAccounts(container.read(accountsProvider));
     await container.read(connectivityServiceProvider.notifier).refresh();

@@ -107,4 +107,21 @@ void main() {
     expect(m['severity'], 2);
     expect(const FeedbackState('a', FeedbackSeverity.info, 'b').toMap(), {'key': 'a', 'severity': 1, 'message': 'b'});
   });
+
+  test('отзыв ящика: «done» — только когда он стёрт', () {
+    const raw = {'account_email': 'ivanov@romashka.ru', 'wipe_account': true};
+    FeedbackState? of(bool erased) => _of(
+        managedFeedback(raw, ManagedPolicy.fromMap(raw), pinSet: true, accountAdded: !erased, accountErased: erased),
+        'account_wipe');
+    expect(of(false)!.data, 'pending');
+    expect(of(true)!.data, 'done');
+    expect(_of(_report(const {'wipe_account': true}), 'wipe_account')!.severity, FeedbackSeverity.error);
+  });
+
+  test('обязательная подпись без сертификата — ошибка в консоли', () {
+    const raw = {'account_email': 'ivanov@romashka.ru', 'require_smime_sign': true};
+    final l = managedFeedback(raw, ManagedPolicy.fromMap(raw), pinSet: true, accountAdded: true, signingReady: false);
+    expect(_of(l, 'smime_certificate')!.severity, FeedbackSeverity.error);
+    expect(_of(_report(raw), 'smime_certificate'), isNull);
+  });
 }

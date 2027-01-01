@@ -26,7 +26,7 @@ import '../../widgets/common/hero_email_transition.dart';
 import '../../widgets/ui/confirm_dialog.dart' show confirmDestructive;
 import '../compose/widgets/people_picker_sheet.dart' show showPeoplePicker;
 import '../mail/providers/mail_providers.dart' show accountsProvider;
-import 'assignment_widgets.dart' show assignmentGuarded, stageEmails;
+import 'assignment_widgets.dart' show assignmentGuarded, stageEmails, stageFiles, stageText;
 import 'project_editor.dart' show showStageEditor;
 
 /// «Изменить» поручение или этап [v] (постановщик или заместитель).
@@ -61,7 +61,7 @@ Future<void> editAssignment(BuildContext context, WidgetRef ref, AssignmentView 
   final afterId = !stage ? v.row.afterId : (a == null || a < 0 || a >= list.length ? null : list[a].id);
   if (!context.mounted) return;
   assignmentGuarded(context, v, () => ref.read(assignmentServiceProvider).editTask(v, res, afterId: afterId),
-      extra: stageEmails(res));
+      extra: stageEmails(res), text: stageText(res), files: stageFiles(res));
 }
 
 /// «Права постановщика»: заместители, назначить заместителя, передать

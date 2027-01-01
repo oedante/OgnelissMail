@@ -2753,7 +2753,7 @@
     <string name="mailboxTextStored">{n} 封邮件 · 此设备上的正文：{m}</string>
     <string name="firstLoadStrip">正在将邮件下载到此设备：还剩 {n} 封。首次下载期间的流量和耗电量高于平时，之后会降低。</string>
     <string name="mailOpeningSection">打开邮件</string>
-    <string name="dlpScopeHint">从 Exchange 工作邮箱发送前会进行检查。检查结果在对话框中显示：出现警告后仍可发送邮件，被拦截后则无法发送。你的邮箱域名及下列域名中的地址视为内部地址。.exe、.bat 和 .cmd 附件始终会被拦截。</string>
+    <string name="dlpScopeHint">从工作邮箱发送前会进行检查。检查结果在对话框中显示：出现警告后仍可发送邮件，被拦截后则无法发送。你的邮箱域名及下列域名中的地址视为内部地址。.exe、.bat 和 .cmd 附件始终会被拦截。</string>
     <string name="conflictIntro">此设备上尚未到达服务器的操作始终会保留。除此之外，已读标记和标记来自服务器，标签则会合并——标签只存在于此设备上。下方：如果邮件在两处都被移动，以哪个文件夹为准。</string>
     <string name="loginExchangeOnline">使用 Microsoft 365 登录</string>
     <string name="loginExchangeOnlineHint">适用于工作或学校的 Exchange Online 邮箱（Microsoft 365、Office 365）：在 Microsoft 页面上登录，应用不会获取您的密码。个人 Outlook.com 或 Hotmail 邮箱请选择 Outlook。自建 Exchange 服务器请使用下方表单。</string>
@@ -4693,4 +4693,9 @@
     <string name="ownDavPartly">已保存。在此服务器上未找到：{what}</string>
     <string name="contactChangedTitle">联系人已在服务器上更改</string>
     <string name="contactReadOnly">此通讯录为只读，更改未保存</string>
+    <string name="smimeNoPeerRequired">你的组织只允许发送加密邮件，而以下对象没有证书：{list}。请让对方给你发送一封已签名的邮件。</string>
+    <string name="mdmRuleSmimeSign">工作邮件仅在带有 S/MIME 签名时发送</string>
+    <string name="mdmRuleSmimeEncrypt">工作邮件仅以加密方式发送 (S/MIME)</string>
+    <string name="mdmRuleDlp">数据防泄漏始终开启</string>
+    <string name="wipeScopeHint">Exchange 管理员可以远程从应用中清除此邮箱；较旧的服务器会清除应用中的所有邮箱。设备本身不会被重置。</string>
 </resources>

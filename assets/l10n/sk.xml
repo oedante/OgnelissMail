@@ -2795,7 +2795,7 @@
     <string name="mailboxTextStored">{n} správ · text v zariadení: {m}</string>
     <string name="firstLoadStrip">Sťahuje sa pošta do tohto zariadenia: zostáva {n}. Počas prvého sťahovania je spotreba dát a batérie vyššia než zvyčajne — potom klesne.</string>
     <string name="mailOpeningSection">Otváranie správ</string>
-    <string name="dlpScopeHint">Kontroluje sa pred odoslaním z pracovných schránok Exchange. Zistenia sa zobrazia v dialógu: po upozornení možno správu stále odoslať, po zablokovaní nie. Adresy vo vašej doméne schránky a v doménach nižšie sa považujú za interné. Prílohy .exe, .bat a .cmd sú vždy zablokované.</string>
+    <string name="dlpScopeHint">Kontroluje sa pred odoslaním z pracovných schránok. Zistenia sa zobrazia v dialógu: po upozornení možno správu stále odoslať, po zablokovaní nie. Adresy vo vašej doméne schránky a v doménach nižšie sa považujú za interné. Prílohy .exe, .bat a .cmd sú vždy zablokované.</string>
     <string name="conflictIntro">Akcie v tomto zariadení, ktoré ešte nedorazili na server, sa vždy zachovajú. Inak sa označenia prečítania a príznaky preberajú zo servera a štítky sa zlúčia — existujú iba v tomto zariadení. Nižšie: ktorý priečinok vyhrá, ak bola správa presunutá na oboch miestach.</string>
     <string name="loginExchangeOnline">Prihlásiť sa cez Microsoft 365</string>
     <string name="loginExchangeOnlineHint">Pre firemnú alebo školskú poštu Exchange Online (Microsoft 365, Office 365): prihláste sa na stránke Microsoftu; aplikácia vaše heslo nikdy neuvidí. Pre osobnú schránku Outlook.com alebo Hotmail zvoľte Outlook. Pre vlastný server Exchange použite formulár nižšie.</string>
@@ -4753,4 +4753,9 @@
     <string name="ownDavPartly">Uložené. Na tomto serveri sa nenašlo: {what}</string>
     <string name="contactChangedTitle">Kontakt bol na serveri zmenený</string>
     <string name="contactReadOnly">Tento adresár je iba na čítanie, zmeny sa neuložili</string>
+    <string name="smimeNoPeerRequired">Organizácia povoľuje odosielať iba šifrované správy a chýba certifikát pre: {list}. Požiadajte ich o zaslanie podpísanej správy.</string>
+    <string name="mdmRuleSmimeSign">Pracovná pošta sa odosiela iba s podpisom S/MIME</string>
+    <string name="mdmRuleSmimeEncrypt">Pracovná pošta sa odosiela iba šifrovane (S/MIME)</string>
+    <string name="mdmRuleDlp">Ochrana pred únikom údajov je vždy zapnutá</string>
+    <string name="wipeScopeHint">Správca Exchange môže túto schránku z aplikácie vzdialene vymazať; staršie servery vymažú všetky schránky v aplikácii. Samotné zariadenie sa neresetuje.</string>
 </resources>

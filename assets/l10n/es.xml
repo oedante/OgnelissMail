@@ -2771,7 +2771,7 @@
     <string name="mailboxTextStored">{n} mensajes · texto en este dispositivo: {m}</string>
     <string name="firstLoadStrip">Descargando el correo en este dispositivo: faltan {n}. Durante esta primera descarga el consumo de datos y de batería es mayor de lo normal; después disminuirá.</string>
     <string name="mailOpeningSection">Apertura de mensajes</string>
-    <string name="dlpScopeHint">Se comprueba antes de enviar desde buzones de trabajo de Exchange. Los resultados se muestran en un cuadro de diálogo: tras una advertencia el mensaje aún se puede enviar; tras un bloqueo, no. Las direcciones del dominio de tu buzón y de los dominios de abajo se consideran internas. Los adjuntos .exe, .bat y .cmd se bloquean siempre.</string>
+    <string name="dlpScopeHint">Se comprueba antes de enviar desde buzones de trabajo. Los resultados se muestran en un cuadro de diálogo: tras una advertencia el mensaje aún se puede enviar; tras un bloqueo, no. Las direcciones del dominio de tu buzón y de los dominios de abajo se consideran internas. Los adjuntos .exe, .bat y .cmd se bloquean siempre.</string>
     <string name="conflictIntro">Las acciones de este dispositivo que aún no han llegado al servidor siempre se conservan. Por lo demás, el estado de lectura y las marcas proceden del servidor, y las etiquetas se combinan, porque solo existen en este dispositivo. Abajo: qué carpeta prevalece si el mensaje se movió en ambos sitios.</string>
     <string name="loginExchangeOnline">Iniciar sesión con Microsoft 365</string>
     <string name="loginExchangeOnlineHint">Para el correo de Exchange Online del trabajo o del centro educativo (Microsoft 365, Office 365): inicia sesión en la página de Microsoft; la aplicación nunca ve tu contraseña. Para un buzón personal de Outlook.com o Hotmail, elige Outlook. Para tu propio servidor Exchange, usa el formulario de abajo.</string>
@@ -4720,4 +4720,9 @@
     <string name="ownDavPartly">Guardado. No se ha encontrado en este servidor: {what}</string>
     <string name="contactChangedTitle">El contacto ha cambiado en el servidor</string>
     <string name="contactReadOnly">Esta libreta de direcciones es de solo lectura; los cambios no se han guardado</string>
+    <string name="smimeNoPeerRequired">Tu organización solo permite enviar mensajes cifrados y no hay certificado de: {list}. Pídeles que te envíen un mensaje firmado.</string>
+    <string name="mdmRuleSmimeSign">El correo de trabajo se envía solo con firma S/MIME</string>
+    <string name="mdmRuleSmimeEncrypt">El correo de trabajo se envía solo cifrado (S/MIME)</string>
+    <string name="mdmRuleDlp">La protección contra fugas de datos está siempre activada</string>
+    <string name="wipeScopeHint">Un administrador de Exchange puede borrar a distancia este buzón de la aplicación; los servidores antiguos borran todos los buzones de la aplicación. El dispositivo no se restablece.</string>
 </resources>

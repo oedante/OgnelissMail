@@ -2753,7 +2753,7 @@
     <string name="mailboxTextStored">{n} 通 · このデバイス上の本文: {m}</string>
     <string name="firstLoadStrip">このデバイスにメールをダウンロード中です（残り{n}件）。初回のダウンロード中はデータ通信量とバッテリー消費がいつもより多くなりますが、その後は減ります。</string>
     <string name="mailOpeningSection">メールを開く</string>
-    <string name="dlpScopeHint">Exchange の仕事用メールボックスから送信する前に確認します。検出された内容はダイアログに表示されます。警告の場合はそのまま送信できますが、ブロックの場合は送信できません。メールボックスのドメインと下記のドメインのアドレスは社内として扱われます。.exe、.bat、.cmd の添付ファイルは常にブロックされます。</string>
+    <string name="dlpScopeHint">仕事用メールボックスから送信する前に確認します。検出された内容はダイアログに表示されます。警告の場合はそのまま送信できますが、ブロックの場合は送信できません。メールボックスのドメインと下記のドメインのアドレスは社内として扱われます。.exe、.bat、.cmd の添付ファイルは常にブロックされます。</string>
     <string name="conflictIntro">このデバイスで行った操作のうち、まだサーバーに届いていないものは常に保持されます。それ以外は、既読とフラグはサーバーの状態になり、タグは統合されます(タグはこのデバイスにしかありません)。下記: メールが両方で移動された場合に優先されるフォルダー。</string>
     <string name="loginExchangeOnline">Microsoft 365でサインイン</string>
     <string name="loginExchangeOnlineHint">仕事または学校のExchange Onlineメール（Microsoft 365、Office 365）用です。Microsoftのページでサインインするため、アプリがパスワードを知ることはありません。個人のOutlook.comまたはHotmailのメールボックスの場合はOutlookを選択してください。自社のExchangeサーバーの場合は、下のフォームを使用してください。</string>
@@ -4693,4 +4693,9 @@
     <string name="ownDavPartly">保存しました。このサーバーでは見つかりません: {what}</string>
     <string name="contactChangedTitle">連絡先がサーバー上で変更されました</string>
     <string name="contactReadOnly">このアドレス帳は読み取り専用のため、変更は保存されませんでした</string>
+    <string name="smimeNoPeerRequired">組織は暗号化されたメールの送信のみを許可していますが、次の相手の証明書がありません：{list}。署名付きメールを送ってもらってください。</string>
+    <string name="mdmRuleSmimeSign">仕事用メールは S/MIME 署名付きでのみ送信</string>
+    <string name="mdmRuleSmimeEncrypt">仕事用メールは暗号化してのみ送信（S/MIME）</string>
+    <string name="mdmRuleDlp">情報漏えい防止は常にオン</string>
+    <string name="wipeScopeHint">Exchange 管理者は、このメールボックスをアプリからリモートで消去できます。古いサーバーではアプリ内のすべてのメールボックスが消去されます。デバイス自体は初期化されません。</string>
 </resources>

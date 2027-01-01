@@ -2771,7 +2771,7 @@
     <string name="mailboxTextStored">{n} mensagens · texto neste dispositivo: {m}</string>
     <string name="firstLoadStrip">Baixando e-mails para este dispositivo: faltam {n}. Durante este primeiro download, o uso de dados e de bateria é maior que o normal; depois ele diminuirá.</string>
     <string name="mailOpeningSection">Abertura de mensagens</string>
-    <string name="dlpScopeHint">Verificado antes do envio a partir de caixas de correio de trabalho do Exchange. Os resultados aparecem em uma caixa de diálogo: após um aviso, a mensagem ainda pode ser enviada; após um bloqueio, não. Os endereços do domínio da sua caixa de correio e dos domínios abaixo são considerados internos. Anexos .exe, .bat e .cmd são sempre bloqueados.</string>
+    <string name="dlpScopeHint">Verificado antes do envio a partir de caixas de correio de trabalho. Os resultados aparecem em uma caixa de diálogo: após um aviso, a mensagem ainda pode ser enviada; após um bloqueio, não. Os endereços do domínio da sua caixa de correio e dos domínios abaixo são considerados internos. Anexos .exe, .bat e .cmd são sempre bloqueados.</string>
     <string name="conflictIntro">As ações feitas neste dispositivo que ainda não chegaram ao servidor são sempre mantidas. No restante, as marcas de leitura e os sinalizadores vêm do servidor, e as tags são mescladas — elas existem apenas neste dispositivo. Abaixo: qual pasta prevalece se a mensagem foi movida nos dois lugares.</string>
     <string name="loginExchangeOnline">Fazer login com o Microsoft 365</string>
     <string name="loginExchangeOnlineHint">Para e-mail do Exchange Online de trabalho ou escola (Microsoft 365, Office 365): faça login na página da Microsoft; o app nunca vê sua senha. Para uma caixa de correio pessoal do Outlook.com ou Hotmail, escolha Outlook. Para o seu próprio servidor Exchange, use o formulário abaixo.</string>
@@ -4720,4 +4720,9 @@
     <string name="ownDavPartly">Salvo. Não encontrado neste servidor: {what}</string>
     <string name="contactChangedTitle">O contato foi alterado no servidor</string>
     <string name="contactReadOnly">Este catálogo de endereços é somente leitura; as alterações não foram salvas</string>
+    <string name="smimeNoPeerRequired">Sua organização só permite enviar mensagens criptografadas, e não há certificado de: {list}. Peça que enviem uma mensagem assinada para você.</string>
+    <string name="mdmRuleSmimeSign">E-mails de trabalho são enviados somente com assinatura S/MIME</string>
+    <string name="mdmRuleSmimeEncrypt">E-mails de trabalho são enviados somente criptografados (S/MIME)</string>
+    <string name="mdmRuleDlp">A proteção contra vazamento de dados fica sempre ativada</string>
+    <string name="wipeScopeHint">Um administrador do Exchange pode apagar remotamente esta caixa de correio do app; servidores mais antigos apagam todas as caixas do app. O dispositivo em si não é redefinido.</string>
 </resources>

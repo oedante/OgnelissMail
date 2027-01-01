@@ -86,6 +86,7 @@ import '../mail/delivery/delivery_report_service.dart';
 import '../mail/thread_linker.dart';
 import '../mail/special_folders.dart';
 import '../security/mail_classification.dart' show MailLabel;
+import '../security/smime_service.dart' show smimeServiceProvider;
 import '../rules/device_rules_service.dart' show deviceRulesProvider, DeviceRule, RuleNotify, RuleOutcome;
 import '../rules/sender_rules_service.dart' show senderRulesProvider;
 import '../rules/spam_guard.dart' show spamGuardProvider;
@@ -3092,6 +3093,14 @@ class SyncService {
       final isInternal = myDomains.any((d) => sender.toLowerCase().endsWith('@$d'));
       final reply = responder.getAutoReplyFor(sender, isInternal: isInternal);
       if (reply == null || reply.trim().isEmpty) continue;
+
+      // Организация разрешает только подписанные или зашифрованные письма, а
+      // так ответить этому отправителю нельзя: автоответ не нужен, а «не
+      // отправлено» приходило бы на каждое письмо.
+      if (await _ref.read(smimeServiceProvider).unmet(account, [sender]) != null) {
+        AppLogger.info('Автоответ пропущен: организация требует подписи или шифрования');
+        continue;
+      }
 
       // Дедуп ставим ДО отправки: при сбое лучше не отправить, чем зациклить.
       await responder.recordReplied(sender);

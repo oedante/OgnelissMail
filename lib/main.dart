@@ -98,7 +98,7 @@ import 'core/security/trusted_ca_store.dart';
 import 'core/security/client_cert_store.dart';
 import 'core/security/secure_storage_service.dart' show SecureStorageService, secureStorageProvider;
 import 'services/security/pin_lock_service.dart' show PinLockNotifier, pinLockProvider;
-import 'services/security/managed_config.dart' show ManagedPolicy;
+import 'services/security/managed_config.dart' show ManagedPolicy, managedPolicyProvider;
 import 'core/security/account_ca_sync.dart';
 import 'features/mail/providers/mail_providers.dart' show accountsProvider;
 import 'features/compose/widgets/mail_editor.dart' show registerMailEditorLicense;
@@ -376,6 +376,11 @@ Future<void> main() async {
           .resume()
           .timeout(const Duration(seconds: 20), onTimeout: () => false);
     }
+    // Организация отозвала свой ящик (MDM wipe_account) — сразу, при запуске и
+    // когда приложение открыто.
+    globalContainer.listen(managedPolicyProvider, (_, p) {
+      if (p.wipeAccount) unawaited(globalContainer.read(remoteWipeProvider).obeyPolicy());
+    }, fireImmediately: true);
     // ЦС Минцифры, включённый для отдельных ящиков, — по адресам их серверов.
     globalContainer.listen(accountsProvider, (_, next) => syncCaAccounts(next),
         fireImmediately: true);

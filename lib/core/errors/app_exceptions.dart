@@ -116,6 +116,16 @@ class AccountNotAllowedException extends AuthException {
         );
 }
 
+/// Ящик, который организация отозвала с устройства (MDM wipe_account, A6).
+class AccountRevokedException extends AuthException {
+  const AccountRevokedException()
+      : super(
+          userMessage: 'Запрещено политикой вашей организации',
+          messageKey: 'mdmBlocked',
+          code: 'ACCOUNT_REVOKED',
+        );
+}
+
 /// Сервер почты без шифрования, а организация требует TLS (MDM
 /// require_tls, 2.2.0).
 class TlsRequiredException extends AppException {

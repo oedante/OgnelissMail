@@ -7,12 +7,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/errors/error_text.dart' show shortErrorText;
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/mail_domains.dart' show mailDomainOf, sameOrgDomain;
 import '../../../data/models/account_model.dart';
+import '../../../data/models/email_model.dart' show EmailAddress;
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/own_addresses.dart';
+import '../../../services/security/smime_service.dart' show smimeServiceProvider;
+import '../../../widgets/common/dlp_warning_dialog.dart';
+import '../../../widgets/common/inline_notice.dart' show showInlineError;
+import 'dlp_check.dart';
 import '../../settings/providers/feature_flags_provider.dart';
 
 /// Домены адресатов вне организации ящика [account].
@@ -61,6 +67,43 @@ Future<bool> showRecipientsWarning(BuildContext context, List<String> lines, {St
     ),
   );
   return ok == true;
+}
+
+/// Письмо уйдёт не из редактора (поручение, проект): те же вопросы, что и у
+/// обычного письма, — требования организации к шифрованию, «Защита данных»,
+/// внешние адресаты. [text] и [files] — то, что написал и приложил человек.
+/// true — отправлять.
+Future<bool> confirmOutgoing(
+  BuildContext context,
+  AccountModel? account,
+  Iterable<String> emails, {
+  String text = '',
+  List<String> files = const [],
+  bool external = true,
+}) async {
+  if (account == null) return true;
+  final c = ProviderScope.containerOf(context, listen: false);
+  final l10n = AppLocalizations.of(context);
+  final others = [for (final e in emails) if (!OwnAddresses.isMine(account, e)) e];
+  final unmet = await c.read(smimeServiceProvider).unmet(account, others);
+  if (unmet != null) {
+    showInlineError(shortErrorText(unmet, l10n));
+    return false;
+  }
+  if (text.trim().isNotEmpty || files.isNotEmpty) {
+    final dlp = checkDlp(c.read,
+        l10n: l10n,
+        account: account,
+        recipients: [for (final e in others) EmailAddress(email: e)],
+        subject: '',
+        body: text,
+        attachmentNames: files);
+    if (!context.mounted) return false;
+    if (dlp != null && !await showDlpWarningDialog(context, dlp)) return false;
+  }
+  if (!external) return true;
+  if (!context.mounted) return false;
+  return confirmExternalRecipients(context, account, emails);
 }
 
 /// Письмо уйдёт внешним адресатам — спросить (если предупреждение включено

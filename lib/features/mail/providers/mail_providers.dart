@@ -7,6 +7,7 @@
 
 import '../../../core/constants/exchange_feature.dart';
 import '../../../services/notifications/account_notify_mode.dart' show ConversationNotify, FolderNotify;
+import '../../../services/mail/auto_responder_service.dart';
 import '../../../services/mail/special_folders.dart';
 import '../../../services/mail/own_addresses.dart';
 import '../../../services/device/phone_mirror_service.dart' show phoneMirrorProvider;
@@ -274,6 +275,8 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
           .where((r) =>
               !exchangeHidden(AccountType.values[r.type]) &&
               policy.allowsAccount(r.email) &&
+              // Отозван организацией: стирается (RemoteWipeService.obeyPolicy).
+              !policy.revoked(r.email) &&
               !RemoteWipeTasks.blocks(r.id, parentId: r.parentAccountId, tasks: wiping))
           .map(_modelOf)
           .toList();
@@ -437,6 +440,7 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
     if (!account.isOnlineArchive && !mdm.allowsAccount(account.email)) {
       throw AccountNotAllowedException(domains: mdm.allowedDomains.join(', '));
     }
+    if (mdm.revoked(account.email)) throw const AccountRevokedException();
     // Ждёт полная очистка: новый ящик стёрла бы и она — сначала закончить.
     if (RemoteWipeTasks.devicePending &&
         !await (_ref?.read(remoteWipeProvider).resume() ?? Future.value(false))) {
@@ -690,6 +694,7 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
         // Выбранные вручную папки «Архив» и «Спам» (1.7.2+106).
         await SpecialFolders.forgetAccount(p, accountId);
         await _forgetPrefs(p, accountId);
+        _ref?.invalidate(autoResponderProvider);
       });
       await step('кэш вложений', () async {
         final cache = _ref?.read(attachmentCacheProvider);
@@ -743,6 +748,25 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
     for (final k in p.getKeys().toList()) {
       if (own.hasMatch(k)) await p.remove(k);
     }
+    // Общие списки, где у записи есть id ящика: отложенные действия и ответы
+    // из уведомлений (с текстом), нажатия в виджетах, спорные правки,
+    // поручения «на контроль», порядок ящиков. Записи остальных ящиков целы.
+    final mention = RegExp('(^|[^A-Za-z0-9])${RegExp.escape(accountId)}(\$|[^A-Za-z0-9])');
+    for (final k in p.getKeys().toList()) {
+      final v = p.get(k);
+      if (v is List) {
+        final all = v.whereType<String>().toList();
+        final left = [for (final x in all) if (!mention.hasMatch(x)) x];
+        if (left.length != all.length) await p.setStringList(k, left);
+      } else if (v is String && v.startsWith('[') && mention.hasMatch(v)) {
+        try {
+          final all = jsonDecode(v) as List;
+          final left = [for (final x in all) if (!mention.hasMatch(jsonEncode(x))) x];
+          if (left.length != all.length) await p.setString(k, jsonEncode(left));
+        } catch (_) {}
+      }
+    }
+    await AutoResponderNotifier.forgetAccount(p, accountId);
   }
 
   /// Копии данных ящика вне приложения: напоминания о встречах и задачах,

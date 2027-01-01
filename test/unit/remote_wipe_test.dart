@@ -3,6 +3,7 @@
 // команду и не задевает чужие ящики. База — в памяти, файлы — во временной
 // папке.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -12,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mail_engine/mail_engine.dart' show EasEngine, RemoteWipeKind;
+import 'package:ogneliss/core/errors/app_exceptions.dart' show AccountRevokedException;
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
@@ -270,6 +272,24 @@ void main() {
     expect(Directory('${dir.path}/assignment_files/new').existsSync(), isTrue);
   });
 
+  test('общие списки настроек: записи ящика убраны, чужие целы', () async {
+    await _account('acc-1', _work);
+    await _account('acc-10', 'b@example.org');
+    final prefs = await SharedPreferences.getInstance();
+    String entry(String id) => jsonEncode({'a': 'quick_reply', 'p': '$id|m1', 'i': 'Текст ответа'});
+    await prefs.setStringList('pending_notification_actions', [entry('acc-1'), entry('acc-10')]);
+    await prefs.setString('control_pending_v1', jsonEncode([{'a': 'acc-1', 's': 'Тема'}, {'a': 'acc-10', 's': 'Другая'}]));
+    await prefs.setString('auto_responder', jsonEncode({'isEnabled': true, 'internalMessage': 'В отпуске', 'accountId': 'acc-1'}));
+    await prefs.setStringList('auto_responder_replied', ['boss@example.org']);
+    final c = await _start();
+    await c.read(remoteWipeProvider).handleRemoteWipe(accountId: 'acc-1', kind: RemoteWipeKind.account);
+
+    expect(prefs.getStringList('pending_notification_actions'), [entry('acc-10')]);
+    expect(jsonDecode(prefs.getString('control_pending_v1')!), [{'a': 'acc-10', 's': 'Другая'}]);
+    expect(prefs.containsKey('auto_responder'), isFalse);
+    expect(prefs.containsKey('auto_responder_replied'), isFalse);
+  });
+
   test('полная очистка прервана — продолжается после перезапуска, закрепление не мешает', () async {
     await _account('w', _work);
     await _account('p', 'me@example.com', type: AccountType.imap);
@@ -313,5 +333,59 @@ void main() {
     ]) {
       expect(NotificationService.payloadOfAccount(payload, 'w'), mine, reason: '$payload');
     }
+  });
+
+  group('отзыв ящика организацией (MDM wipe_account)', () {
+    Future<void> policy(Map<String, Object?> m) async {
+      await (await SharedPreferences.getInstance()).setString(ManagedPolicy.prefKey, jsonEncode(m));
+      ManagedPolicy.current = ManagedPolicy.fromMap(m);
+    }
+
+    const order = {'account_email': _work, 'account_locked': true, 'wipe_account': true};
+
+    test('стирается и ящик IMAP, и закреплённый, с общими; личный цел; снова не добавить', () async {
+      await _account('w', _work, type: AccountType.imap);
+      await _account('s', 'shared@example.org', parent: 'w');
+      await _account('p', 'me@example.com', type: AccountType.imap);
+      await policy(order);
+      final c = await _start();
+      expect(_shown(c), isNot(contains('w')));
+
+      expect(await c.read(remoteWipeProvider).obeyPolicy(), isTrue);
+
+      expect(await _rows(), {'p'});
+      expect(RemoteWipeTasks.hasPending, isFalse);
+      // Повтор при каждом запуске безвреден.
+      expect(await c.read(remoteWipeProvider).obeyPolicy(), isTrue);
+      final again = AccountModel(
+          id: 'n', type: AccountType.imap, email: _work, displayName: '', username: _work, createdAt: DateTime(2027));
+      await expectLater(c.read(accountsProvider.notifier).addAccount(again), throwsA(isA<AccountRevokedException>()));
+      expect(await _rows(), {'p'});
+    });
+
+    test('база не отдаёт строку — не завершён, повтор доводит до конца', () async {
+      await _account('w', _work);
+      await _failDelete('w');
+      await policy(order);
+      final c = await _start();
+      expect(await c.read(remoteWipeProvider).obeyPolicy(), isFalse);
+      expect(RemoteWipeTasks.hasPending, isTrue);
+      expect(await RemoteWipeService.revokedAccounts(db, ManagedPolicy.current), ['w']);
+      await db.customStatement('DROP TRIGGER no_del');
+      expect(await c.read(remoteWipeProvider).obeyPolicy(), isTrue);
+      expect(await _rows(), isEmpty);
+    });
+
+    test('без адреса или без команды — ничего', () async {
+      await _account('w', _work);
+      for (final m in const [
+        {'wipe_account': true},
+        {'account_email': _work},
+      ]) {
+        await policy(m);
+        expect(await (await _start()).read(remoteWipeProvider).obeyPolicy(), isTrue);
+        expect(await _rows(), {'w'});
+      }
+    });
   });
 }

@@ -2771,7 +2771,7 @@
     <string name="mailboxTextStored">{n} viestiä · teksti tällä laitteella: {m}</string>
     <string name="firstLoadStrip">Ladataan sähköpostia tälle laitteelle: {n} jäljellä. Ensimmäisen latauksen aikana data- ja akunkulutus on tavallista suurempaa – se laskee myöhemmin.</string>
     <string name="mailOpeningSection">Viestien avaaminen</string>
-    <string name="dlpScopeHint">Tarkistetaan ennen lähettämistä Exchangen työpostilaatikoista. Havainnot näytetään valintaikkunassa: varoituksen jälkeen viestin voi silti lähettää, eston jälkeen ei. Postilaatikon verkkotunnuksen ja alla olevien verkkotunnusten osoitteet katsotaan sisäisiksi. Liitteet .exe, .bat ja .cmd estetään aina.</string>
+    <string name="dlpScopeHint">Tarkistetaan ennen lähettämistä työpostilaatikoista. Havainnot näytetään valintaikkunassa: varoituksen jälkeen viestin voi silti lähettää, eston jälkeen ei. Postilaatikon verkkotunnuksen ja alla olevien verkkotunnusten osoitteet katsotaan sisäisiksi. Liitteet .exe, .bat ja .cmd estetään aina.</string>
     <string name="conflictIntro">Tämän laitteen toiminnot, jotka eivät ole vielä päätyneet palvelimelle, säilytetään aina. Muuten lukumerkinnät ja liput tulevat palvelimelta, ja tunnisteet yhdistetään – ne ovat vain tällä laitteella. Alla: kumpi kansio voittaa, jos viesti on siirretty molemmissa paikoissa.</string>
     <string name="loginExchangeOnline">Kirjaudu Microsoft 365 -tilillä</string>
     <string name="loginExchangeOnlineHint">Työ- tai koulukäytön Exchange Online -sähköpostille (Microsoft 365, Office 365): kirjaudu Microsoftin sivulla; sovellus ei koskaan näe salasanaasi. Henkilökohtaiselle Outlook.com- tai Hotmail-postilaatikolle valitse Outlook. Omalle Exchange-palvelimelle käytä alla olevaa lomaketta.</string>
@@ -4720,4 +4720,9 @@
     <string name="ownDavPartly">Tallennettu. Tältä palvelimelta ei löytynyt: {what}</string>
     <string name="contactChangedTitle">Yhteystietoa on muutettu palvelimella</string>
     <string name="contactReadOnly">Tämä osoitekirja on vain luku -tilassa, joten muutoksia ei tallennettu</string>
+    <string name="smimeNoPeerRequired">Organisaatiosi sallii vain salattujen viestien lähettämisen, mutta varmenne puuttuu: {list}. Pyydä heitä lähettämään sinulle allekirjoitettu viesti.</string>
+    <string name="mdmRuleSmimeSign">Työviestit lähetetään vain S/MIME-allekirjoituksella</string>
+    <string name="mdmRuleSmimeEncrypt">Työviestit lähetetään vain salattuina (S/MIME)</string>
+    <string name="mdmRuleDlp">Tietovuotojen esto on aina käytössä</string>
+    <string name="wipeScopeHint">Exchange-järjestelmänvalvoja voi poistaa tämän postilaatikon sovelluksesta etänä; vanhemmat palvelimet poistavat kaikki sovelluksen postilaatikot. Itse laitetta ei nollata.</string>
 </resources>

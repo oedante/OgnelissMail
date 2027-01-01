@@ -2771,7 +2771,7 @@
     <string name="mailboxTextStored">{n} messaggi · testo su questo dispositivo: {m}</string>
     <string name="firstLoadStrip">Download della posta su questo dispositivo: ne mancano {n}. Durante questo primo download il consumo di dati e di batteria è più alto del solito, poi diminuirà.</string>
     <string name="mailOpeningSection">Apertura dei messaggi</string>
-    <string name="dlpScopeHint">Controllato prima dell\'invio dalle cassette postali di lavoro Exchange. I risultati vengono mostrati in una finestra di dialogo: dopo un avviso il messaggio può comunque essere inviato, dopo un blocco no. Gli indirizzi del dominio della tua cassetta postale e dei domini qui sotto sono considerati interni. Gli allegati .exe, .bat e .cmd sono sempre bloccati.</string>
+    <string name="dlpScopeHint">Controllato prima dell\'invio dalle cassette postali di lavoro. I risultati vengono mostrati in una finestra di dialogo: dopo un avviso il messaggio può comunque essere inviato, dopo un blocco no. Gli indirizzi del dominio della tua cassetta postale e dei domini qui sotto sono considerati interni. Gli allegati .exe, .bat e .cmd sono sempre bloccati.</string>
     <string name="conflictIntro">Le azioni eseguite su questo dispositivo che non sono ancora arrivate al server vengono sempre mantenute. Per il resto, lo stato di lettura e i contrassegni provengono dal server, mentre i tag vengono uniti, perché esistono solo su questo dispositivo. Qui sotto: quale cartella prevale se il messaggio è stato spostato in entrambi i posti.</string>
     <string name="loginExchangeOnline">Accedi con Microsoft 365</string>
     <string name="loginExchangeOnlineHint">Per la posta di Exchange Online di lavoro o scuola (Microsoft 365, Office 365): accedi dalla pagina di Microsoft; l\'app non vede mai la tua password. Per una cassetta postale personale di Outlook.com o Hotmail, scegli Outlook. Per il tuo server Exchange, usa il modulo qui sotto.</string>
@@ -4720,4 +4720,9 @@
     <string name="ownDavPartly">Salvato. Non trovato su questo server: {what}</string>
     <string name="contactChangedTitle">Il contatto è stato modificato sul server</string>
     <string name="contactReadOnly">Questa rubrica è di sola lettura, le modifiche non sono state salvate</string>
+    <string name="smimeNoPeerRequired">La tua organizzazione consente solo messaggi cifrati e manca il certificato per: {list}. Chiedi di inviarti un messaggio firmato.</string>
+    <string name="mdmRuleSmimeSign">La posta di lavoro viene inviata solo con firma S/MIME</string>
+    <string name="mdmRuleSmimeEncrypt">La posta di lavoro viene inviata solo cifrata (S/MIME)</string>
+    <string name="mdmRuleDlp">La protezione dalla fuga di dati è sempre attiva</string>
+    <string name="wipeScopeHint">Un amministratore Exchange può cancellare da remoto questa casella dall\'app; i server meno recenti cancellano tutte le caselle dell\'app. Il dispositivo non viene ripristinato.</string>
 </resources>

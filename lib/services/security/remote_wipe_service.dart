@@ -4,6 +4,8 @@
 // RemoteWipe — администратор стирает устройство: удаляются ВСЕ данные
 // приложения (все ящики, кэш вложений, настройки, токены, журнал).
 // AccountOnlyRemoteWipe (EAS 16.1) — стирается только этот ящик.
+// MDM `wipe_account` — ящик организации (account_email), любого вида: у IMAP
+// своей команды стирания нет ([obeyPolicy]).
 //
 // Раньше команда в рабочем движке только записывалась в журнал, а в старом
 // модуле стирался один ящик и не полностью (оставались поисковый индекс,
@@ -30,7 +32,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/navigation/app_router.dart' show appRouterProvider;
 import '../../core/security/secure_storage_service.dart';
-import '../../data/database/app_database.dart' show Account;
+import '../../data/database/app_database.dart' show Account, AppDatabase;
 import '../../data/models/account_model.dart' show AccountType;
 import '../../data/providers/database_provider.dart';
 import '../../features/compose/compose_window.dart' show ComposeWindow;
@@ -43,6 +45,7 @@ import '../mail/draft_files.dart' show DraftFiles;
 import '../mail/focus_mode_service.dart' show FocusDigest;
 import '../notifications/messenger_notifications.dart' show MessengerNotify;
 import 'device_security_service.dart';
+import 'managed_config.dart' show ManagedPolicy;
 import 'pin_lock_service.dart';
 import 'remote_wipe_tasks.dart';
 
@@ -136,6 +139,34 @@ class RemoteWipeService {
       for (final r in rows)
         if (ids.contains(r.id) || ids.contains(r.parentAccountId)) RemoteWipeTask.account(r.id),
     ];
+  }
+
+  /// Организация отозвала свой ящик (MDM `wipe_account`): записать задания и
+  /// стереть. true — ящика на устройстве нет или отзыва не было. Повтор
+  /// безвреден: ящика уже нет — делать нечего.
+  Future<bool> obeyPolicy() async {
+    final policy = ManagedPolicy.fromPrefs(await SharedPreferences.getInstance());
+    if (!policy.wipeAccount || !policy.hasAccount) return true;
+    try {
+      final ids = await revokedAccounts(_ref.read(databaseProvider), policy);
+      if (ids.isEmpty) return true;
+      AppLogger.warning('MDM: организация отозвала свой ящик — стираем');
+      for (final id in ids) {
+        if (!await RemoteWipeTasks.add(RemoteWipeTask.account(id))) return false;
+      }
+    } catch (e, st) {
+      AppLogger.error('MDM: отзыв ящика — список не прочитан', e, st);
+      return false;
+    }
+    return resume();
+  }
+
+  /// Ящики в базе, которые отозвала организация, с их общими ящиками и
+  /// архивом.
+  static Future<List<String>> revokedAccounts(AppDatabase db, ManagedPolicy policy) async {
+    final rows = await db.select(db.accounts).get();
+    final own = {for (final r in rows) if (policy.revoked(r.email)) r.id};
+    return [for (final r in rows) if (own.contains(r.id) || own.contains(r.parentAccountId)) r.id];
   }
 
   static const _exchange = {AccountType.exchange, AccountType.activesync, AccountType.corporate};

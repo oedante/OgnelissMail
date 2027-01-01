@@ -2789,7 +2789,7 @@
     <string name="mailboxTextStored">{n} mesaje · text pe acest dispozitiv: {m}</string>
     <string name="firstLoadStrip">Se descarcă mesajele pe acest dispozitiv: au mai rămas {n}. În timpul primei descărcări, consumul de date și de baterie este mai mare decât de obicei — apoi va scădea.</string>
     <string name="mailOpeningSection">Deschiderea mesajelor</string>
-    <string name="dlpScopeHint">Se verifică înainte de trimiterea din cutiile poștale de serviciu Exchange. Rezultatele sunt afișate într-o fereastră: după un avertisment mesajul poate fi trimis în continuare, după o blocare nu. Adresele din domeniul cutiei tale poștale și din domeniile de mai jos sunt considerate interne. Atașamentele .exe, .bat și .cmd sunt întotdeauna blocate.</string>
+    <string name="dlpScopeHint">Se verifică înainte de trimiterea din cutiile poștale de serviciu. Rezultatele sunt afișate într-o fereastră: după un avertisment mesajul poate fi trimis în continuare, după o blocare nu. Adresele din domeniul cutiei tale poștale și din domeniile de mai jos sunt considerate interne. Atașamentele .exe, .bat și .cmd sunt întotdeauna blocate.</string>
     <string name="conflictIntro">Acțiunile de pe acest dispozitiv care nu au ajuns încă pe server sunt întotdeauna păstrate. În rest, marcajele de citire și semnalizările vin de pe server, iar etichetele sunt îmbinate — ele există doar pe acest dispozitiv. Mai jos: ce dosar câștigă dacă mesajul a fost mutat în ambele locuri.</string>
     <string name="loginExchangeOnline">Conectează-te cu Microsoft 365</string>
     <string name="loginExchangeOnlineHint">Pentru e-mailul Exchange Online de serviciu sau de școală (Microsoft 365, Office 365): conectează-te pe pagina Microsoft; aplicația nu îți vede niciodată parola. Pentru o cutie poștală personală Outlook.com sau Hotmail, alege Outlook. Pentru propriul server Exchange, folosește formularul de mai jos.</string>
@@ -4747,4 +4747,9 @@
     <string name="ownDavPartly">Salvat. Nu s-a găsit pe acest server: {what}</string>
     <string name="contactChangedTitle">Contactul a fost modificat pe server</string>
     <string name="contactReadOnly">Această agendă este doar pentru citire, modificările nu au fost salvate</string>
+    <string name="smimeNoPeerRequired">Organizația permite doar trimiterea de mesaje criptate, iar certificatul lipsește pentru: {list}. Roagă-i să îți trimită un mesaj semnat.</string>
+    <string name="mdmRuleSmimeSign">E-mailurile de serviciu se trimit doar cu semnătură S/MIME</string>
+    <string name="mdmRuleSmimeEncrypt">E-mailurile de serviciu se trimit doar criptate (S/MIME)</string>
+    <string name="mdmRuleDlp">Protecția împotriva scurgerilor de date este mereu activă</string>
+    <string name="wipeScopeHint">Un administrator Exchange poate șterge de la distanță această căsuță din aplicație; serverele mai vechi șterg toate căsuțele din aplicație. Dispozitivul în sine nu este resetat.</string>
 </resources>

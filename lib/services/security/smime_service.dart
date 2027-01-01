@@ -19,10 +19,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/logging/app_logger.dart';
 import '../../core/security/secure_storage_service.dart';
+import '../../data/models/account_model.dart' show AccountModel;
 import '../../data/providers/shared_prefs_provider.dart';
 import 'cms/cms.dart';
 import 'mail_classification.dart' show MailLabel;
 import 'cms/pkcs12.dart';
+import 'eas_policy_store.dart' show EasPolicyStore;
+import 'managed_config.dart' show ManagedPolicy;
 import 'cms/x509.dart';
 import 'smime_mime.dart';
 
@@ -96,6 +99,43 @@ class SmimeService {
     // видно, а требование подписи останавливало бы каждое письмо ящика.
     await _prefs.remove('smime_sign_$accountId');
     await _prefs.remove('smime_encrypt_$accountId');
+  }
+
+  // ─────────────────────────── требования организации ───────────────────────────
+
+  /// Чего организация требует от писем ящика: ключи MDM `require_smime_*`
+  /// и политика его сервера Exchange. Читается из настроек, а не из
+  /// провайдеров: одинаково в приложении, фоне и окне письма.
+  ({bool sign, bool encrypt}) demandOf(AccountModel a) {
+    final p = ManagedPolicy.fromPrefs(_prefs);
+    final mdm = (p.requireSmimeSign || p.requireSmimeEncrypt) && p.governs(a.email, work: a.isMsExchange || a.isWork);
+    // Общий ящик и архив ходят на сервер основным — политика у него.
+    final eas = EasPolicyStore(_prefs).of(a.parentAccountId ?? a.id);
+    return (
+      sign: (mdm && p.requireSmimeSign) || (eas?.signMail ?? false),
+      encrypt: (mdm && p.requireSmimeEncrypt) || (eas?.encryptMail ?? false),
+    );
+  }
+
+  /// Метка письма с учётом требований организации: что выбрал человек или
+  /// настройки — плюс обязательное. Последняя проверка перед отправкой: письмо,
+  /// поставленное в очередь до появления требования, тоже не уйдёт открытым.
+  String enforce(AccountModel a, String sensitivity) {
+    final d = demandOf(a);
+    if (!d.sign && !d.encrypt) return sensitivity;
+    final l = MailLabel.decode(sensitivity);
+    return l.withSmime(sign: l.smimeSign || d.sign, encrypt: l.smimeEncrypt || d.encrypt).encode();
+  }
+
+  /// Почему письмо [recipients] сейчас нельзя отправить так, как требует
+  /// организация (needKey — нет действующего сертификата ящика,
+  /// peerRequired — сертификатов адресатов); null — можно или не требует.
+  Future<CmsException?> unmet(AccountModel a, Iterable<String> recipients) async {
+    final d = demandOf(a);
+    if (!d.sign && !d.encrypt) return null;
+    if (!(await defaults(a.id)).ready) return const CmsException('needKey', 'certificate required by policy');
+    final missing = d.encrypt ? missingPeers(a.id, recipients) : const <String>[];
+    return missing.isEmpty ? null : CmsException('peerRequired', missing.join(', '));
   }
 
   // ─────────────────────────── настройки ящика ───────────────────────────
@@ -215,6 +255,7 @@ class SmimeService {
     required bool sign,
     required bool encrypt,
     List<String> recipients = const [],
+    bool encryptRequired = false,
   }) async {
     final id = await identity(accountId);
     if (id == null) throw const CmsException('needKey', 'no certificate for this mailbox');
@@ -232,7 +273,7 @@ class SmimeService {
           peers.add(c);
         }
       }
-      if (missing.isNotEmpty) throw CmsException('noPeer', missing.join(', '));
+      if (missing.isNotEmpty) throw CmsException(encryptRequired ? 'peerRequired' : 'noPeer', missing.join(', '));
       peers.add(id.certificate);
     }
     return _heavy(() => SmimeMime.transformMessage(mime, (entity) {
@@ -245,13 +286,15 @@ class SmimeService {
 
   /// Обработчик MIME для отправки по метке письма ([sensitivity], см.
   /// MailLabel): подписать и (или) зашифровать для [recipients]. null —
-  /// S/MIME для письма не выбран.
+  /// S/MIME для письма не выбран и организация его не требует.
   Future<Uint8List> Function(Uint8List mime)? senderFor(
-      String accountId, String sensitivity, Iterable<String> recipients) {
-    final l = MailLabel.decode(sensitivity);
+      AccountModel account, String sensitivity, Iterable<String> recipients) {
+    final l = MailLabel.decode(enforce(account, sensitivity));
     if (!l.smime) return null;
     final list = [for (final r in recipients) if (r.trim().isNotEmpty) r.trim()];
-    return (mime) => protect(accountId, mime, sign: l.smimeSign, encrypt: l.smimeEncrypt, recipients: list);
+    final must = demandOf(account).encrypt;
+    return (mime) => protect(account.id, mime,
+        sign: l.smimeSign, encrypt: l.smimeEncrypt, recipients: list, encryptRequired: must);
   }
 
   /// Открыть S/MIME-письмо или smime.p7m: расшифровать своим ключом,

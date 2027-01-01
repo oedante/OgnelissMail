@@ -20,7 +20,9 @@ import 'package:ogneliss/features/compose/screens/compose_screen.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/background/work_scheduler.dart';
 import 'package:ogneliss/services/security/mail_classification.dart';
+import 'package:ogneliss/services/security/managed_config.dart';
 import 'package:ogneliss/widgets/common/inline_notice.dart' show appNotice;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/menu_harness.dart' show prefsOf, seed, settle;
 
@@ -29,7 +31,8 @@ final _ru = AppLocalizations(const Locale('ru'));
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  testWidgets('нет сертификата — подсказка и переключатель, письмо не ушло', (t) async {
+  /// Ответ на письмо e0-0 (от чужого адреса) в редакторе; [before] — настройки.
+  Future<AppDatabase> open(WidgetTester t, Future<void> Function(SharedPreferences p) before) async {
     FlutterSecureStorage.setMockInitialValues({});
     final db = await seed(accounts: 1);
     await db.update(db.accounts).write(const AccountsCompanion(type: Value(7)));
@@ -37,7 +40,7 @@ void main() {
     t.view.devicePixelRatio = 2;
     addTearDown(t.view.reset);
     final prefs = await prefsOf({'s_locale': 'ru'});
-    await prefs.setBool('smime_sign_a1', true);
+    await before(prefs);
     await t.pumpWidget(ProviderScope(
       overrides: [
         sharedPrefsProvider.overrideWithValue(prefs),
@@ -62,7 +65,19 @@ void main() {
     unawaited(Navigator.of(t.element(find.text('лента'))).push(MaterialPageRoute<void>(
         builder: (_) => const ComposeScreen(accountId: 'a1', replyToId: 'e0-0'))));
     await settle(t, 10);
+    return db;
+  }
 
+  Future<void> close(WidgetTester t, AppDatabase db) async {
+    debugDisableShadows = true;
+    await t.pumpWidget(const SizedBox());
+    WorkScheduler.instance.releaseHold();
+    await t.pump(const Duration(minutes: 2));
+    await t.runAsync(db.close);
+  }
+
+  testWidgets('нет сертификата — подсказка и переключатель, письмо не ушло', (t) async {
+    final db = await open(t, (p) => p.setBool('smime_sign_a1', true));
     Future<List<SyncQueueData>> queue() async => (await t.runAsync(() => db.select(db.syncQueue).get()))!;
 
     appNotice.value = null;
@@ -84,10 +99,25 @@ void main() {
     }
     expect(await queue(), isNotEmpty);
 
-    debugDisableShadows = true;
-    await t.pumpWidget(const SizedBox());
-    WorkScheduler.instance.releaseHold();
-    await t.pump(const Duration(minutes: 2));
-    await t.runAsync(db.close);
+    await close(t, db);
+  });
+
+  // A6: организация разрешает только зашифрованные письма.
+  testWidgets('обязательное шифрование: снять нельзя, открытым письмо не уходит', (t) async {
+    final db = await open(t, (p) async {
+      await p.setString(ManagedPolicy.prefKey, '{"allowed_domains":"corp.example","require_smime_encrypt":true}');
+    });
+    Future<List<SyncQueueData>> queue() async => (await t.runAsync(() => db.select(db.syncQueue).get()))!;
+    appNotice.value = null;
+    await t.tap(find.byIcon(AppIcons.send).first);
+    await settle(t, 10);
+    expect(appNotice.value?.text, _ru.tr('smimeNeedCert'));
+    final tile = t.widget<SwitchListTile>(
+        find.ancestor(of: find.text(_ru.tr('smimeEncrypt')), matching: find.byType(SwitchListTile)));
+    expect(tile.value, isTrue);
+    expect(tile.onChanged, isNull);
+    expect(find.text(_ru.tr('mdmPinRequired')), findsOneWidget);
+    expect(await queue(), isEmpty);
+    await close(t, db);
   });
 }

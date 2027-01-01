@@ -2753,7 +2753,7 @@
     <string name="mailboxTextStored">{n} email · teks di perangkat ini: {m}</string>
     <string name="firstLoadStrip">Mengunduh email ke perangkat ini: {n} lagi. Selama unduhan pertama ini, penggunaan data dan baterai lebih tinggi dari biasanya — setelahnya akan turun.</string>
     <string name="mailOpeningSection">Membuka email</string>
-    <string name="dlpScopeHint">Diperiksa sebelum mengirim dari kotak surat kerja Exchange. Temuan ditampilkan dalam dialog: setelah peringatan, email masih dapat dikirim; setelah pemblokiran, tidak. Alamat di domain kotak surat Anda dan di domain di bawah dianggap internal. Lampiran .exe, .bat, dan .cmd selalu diblokir.</string>
+    <string name="dlpScopeHint">Diperiksa sebelum mengirim dari kotak surat kerja. Temuan ditampilkan dalam dialog: setelah peringatan, email masih dapat dikirim; setelah pemblokiran, tidak. Alamat di domain kotak surat Anda dan di domain di bawah dianggap internal. Lampiran .exe, .bat, dan .cmd selalu diblokir.</string>
     <string name="conflictIntro">Tindakan di perangkat ini yang belum sampai ke server selalu dipertahankan. Selain itu, tanda sudah dibaca dan bendera berasal dari server, dan tag digabungkan — tag hanya ada di perangkat ini. Di bawah: folder mana yang menang jika email dipindahkan di kedua tempat.</string>
     <string name="loginExchangeOnline">Masuk dengan Microsoft 365</string>
     <string name="loginExchangeOnlineHint">Untuk email Exchange Online kantor atau sekolah (Microsoft 365, Office 365): masuk di halaman Microsoft; aplikasi tidak pernah melihat kata sandi Anda. Untuk kotak surat pribadi Outlook.com atau Hotmail, pilih Outlook. Untuk server Exchange Anda sendiri, gunakan formulir di bawah.</string>
@@ -4693,4 +4693,9 @@
     <string name="ownDavPartly">Disimpan. Tidak ditemukan di server ini: {what}</string>
     <string name="contactChangedTitle">Kontak telah diubah di server</string>
     <string name="contactReadOnly">Buku alamat ini hanya bisa dibaca, perubahan tidak disimpan</string>
+    <string name="smimeNoPeerRequired">Organisasi Anda hanya mengizinkan email terenkripsi, dan tidak ada sertifikat untuk: {list}. Minta mereka mengirimi Anda email bertanda tangan.</string>
+    <string name="mdmRuleSmimeSign">Email kerja hanya dikirim dengan tanda tangan S/MIME</string>
+    <string name="mdmRuleSmimeEncrypt">Email kerja hanya dikirim terenkripsi (S/MIME)</string>
+    <string name="mdmRuleDlp">Perlindungan kebocoran data selalu aktif</string>
+    <string name="wipeScopeHint">Administrator Exchange dapat menghapus kotak surat ini dari aplikasi dari jarak jauh; server lama menghapus semua kotak surat di aplikasi. Perangkat itu sendiri tidak direset.</string>
 </resources>

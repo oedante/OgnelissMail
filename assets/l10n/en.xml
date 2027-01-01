@@ -2771,7 +2771,7 @@
     <string name="mailboxTextStored">{n} messages · text on this device: {m}</string>
     <string name="firstLoadStrip">Downloading mail to this device: {n} left. During this first download data and battery use are higher than usual — it will drop afterwards.</string>
     <string name="mailOpeningSection">Opening messages</string>
-    <string name="dlpScopeHint">Checked before sending from Exchange work mailboxes. Findings are shown in a dialog: after a warning the message can still be sent, after a block it cannot. Addresses in your mailbox domain and in the domains below count as internal. .exe, .bat and .cmd attachments are always blocked.</string>
+    <string name="dlpScopeHint">Checked before sending from work mailboxes. Findings are shown in a dialog: after a warning the message can still be sent, after a block it cannot. Addresses in your mailbox domain and in the domains below count as internal. .exe, .bat and .cmd attachments are always blocked.</string>
     <string name="conflictIntro">Actions on this device that have not reached the server yet are always kept. Otherwise read marks and flags come from the server, and tags are merged — they exist only on this device. Below: which folder wins if the message was moved in both places.</string>
     <string name="loginExchangeOnline">Sign in with Microsoft 365</string>
     <string name="loginExchangeOnlineHint">For work or school Exchange Online mail (Microsoft 365, Office 365): sign in on Microsoft’s page; the app never sees your password. For a personal Outlook.com or Hotmail mailbox, choose Outlook. For your own Exchange server, use the form below.</string>
@@ -4720,4 +4720,9 @@
     <string name="ownDavPartly">Saved. Not found on this server: {what}</string>
     <string name="contactChangedTitle">The contact was changed on the server</string>
     <string name="contactReadOnly">This address book is read-only, so your changes weren’t saved</string>
+    <string name="smimeNoPeerRequired">Your organization only allows encrypted messages, and there is no certificate for: {list}. Ask them to send you a signed message.</string>
+    <string name="mdmRuleSmimeSign">Work mail is sent only with an S/MIME signature</string>
+    <string name="mdmRuleSmimeEncrypt">Work mail is sent only encrypted (S/MIME)</string>
+    <string name="mdmRuleDlp">Data leak protection is always on</string>
+    <string name="wipeScopeHint">An Exchange administrator can remotely erase this mailbox from the app; older servers erase every mailbox in the app. The device itself is not reset.</string>
 </resources>

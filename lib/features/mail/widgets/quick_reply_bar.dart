@@ -52,6 +52,7 @@ import '../../../widgets/ui/action_sheet.dart';
 import '../../compose/providers/attachment_limit_provider.dart';
 import '../../compose/providers/templates_provider.dart';
 import '../../compose/widgets/dlp_check.dart';
+import '../../../services/security/smime_service.dart' show smimeServiceProvider;
 import '../../compose/widgets/image_size_sheet.dart';
 import '../../compose/widgets/mail_tips_strip.dart';
 import '../../compose/widgets/template_sheet.dart';
@@ -204,6 +205,14 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     final r = _recipients((all ?? _all) && _canAll());
     final to = r.to;
     if (account == null || to.isEmpty) return;
+    // Организация разрешает только подписанные или зашифрованные письма, а
+    // этим адресатам так не отправить: текст остаётся в строке.
+    final unmet = await ref.read(smimeServiceProvider).unmet(account, [for (final a in [...to, ...r.cc]) a.email]);
+    if (!mounted) return;
+    if (unmet != null) {
+      setState(() => _error = shownErrorText(unmet, l10n));
+      return;
+    }
     // «Защита данных» — как в новом письме (26.12.2026).
     final dlp = checkDlp(
       ref.read,

@@ -159,6 +159,35 @@
         android:description="@string/mdm_account_locked_desc"
         android:defaultValue="false" />
     <restriction
+        android:key="wipe_account"
+        android:restrictionType="bool"
+        android:title="@string/mdm_wipe_account_title"
+        android:description="@string/mdm_wipe_account_desc"
+        android:defaultValue="false" />
+    <restriction
+        android:key="require_smime_sign"
+        android:restrictionType="bool"
+        android:title="@string/mdm_require_smime_sign_title"
+        android:description="@string/mdm_require_smime_sign_desc"
+        android:defaultValue="false" />
+    <restriction
+        android:key="require_smime_encrypt"
+        android:restrictionType="bool"
+        android:title="@string/mdm_require_smime_encrypt_title"
+        android:description="@string/mdm_require_smime_encrypt_desc"
+        android:defaultValue="false" />
+    <restriction
+        android:key="require_dlp"
+        android:restrictionType="bool"
+        android:title="@string/mdm_require_dlp_title"
+        android:description="@string/mdm_require_dlp_desc"
+        android:defaultValue="false" />
+    <restriction
+        android:key="internal_domains"
+        android:restrictionType="string"
+        android:title="@string/mdm_internal_domains_title"
+        android:description="@string/mdm_internal_domains_desc" />
+    <restriction
         android:key="account_transport"
         android:restrictionType="choice"
         android:title="@string/mdm_account_transport_title"

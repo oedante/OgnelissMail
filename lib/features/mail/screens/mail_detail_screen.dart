@@ -165,6 +165,10 @@ import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/motion_widgets.dart';
+import '../../../core/utils/motion.dart';
+import '../widgets/pending_send_strip.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class MailDetailScreen extends ConsumerStatefulWidget {
   final String emailId;
@@ -211,7 +215,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   /// Верхняя и нижняя панели на низком экране (телефон в альбомной
   /// ориентации, 05.12.2026): 1 — видны, 0 — спрятаны прокруткой вниз.
   late final AnimationController _bars =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 180), value: 1);
+      AnimationController(vsync: this, duration: Motion.time(Motion.expand), value: 1);
 
   /// Прокрутка письма прячет или возвращает панели — только на низком
   /// экране, не при поиске в письме и не пока набирают ответ.
@@ -1837,7 +1841,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     if (_isLoading) {
       return Scaffold(
         appBar: TextScaleCapBar(child: AppBar()),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const LoadingCenter(),
       );
     }
 
@@ -1970,6 +1974,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           // Удержание — срок флажка (2.7.2, как в Outlook): сегодня,
           // завтра, на этой неделе, на следующей, без даты.
           if (!wide) GestureDetector(
+            excludeFromSemantics: true,
             onLongPress: () => unawaited(_pickFlagDue(email, l10n)),
             child: IconButton(
               tooltip: l10n.tr('flag'),
@@ -2229,9 +2234,11 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       // Scaffold сама не поднимается.
       bottomNavigationBar: BottomObstacle(child: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: _hideableBottom(
-          low,
-          wide ? _wideReplyBar(theme, email) : _buildBottomBar(context, theme, l10n, email, settings),
+        child: WithPendingSends(
+          child: _hideableBottom(
+            low,
+            wide ? _wideReplyBar(theme, email) : _buildBottomBar(context, theme, l10n, email, settings),
+          ),
         ),
       )),
     ),
@@ -3078,25 +3085,22 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       padding: EdgeInsets.symmetric(horizontal: Space.xs, vertical: _denseBar ? 0 : Space.xs),
       child: SafeArea(
         top: false,
-        // Кнопки «Ответить» меняются, когда в быстром ответе появился текст.
         // Широкое окно (планшет, компьютер, 1.8.13): кнопки — по центру
         // колонкой шириной с телефон, а не через весь экран, где до «Ответить»
         // от «Удалить» было полметра.
-        child: ListenableBuilder(
-          listenable: _quickReply,
           // heightFactor: 1 — панель высотой по кнопкам. Без неё Align
           // ReadableWidth занимал всю высоту, которую Scaffold даёт
           // bottomNavigationBar (весь экран), когда строки «Ответить…» нет
           // (с ней панель — в Column, где высота не ограничена).
-          builder: (context, _) => ReadableWidth(
-            maxWidth: 600,
-            fill: true,
-            heightFactor: 1,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              crossAxisAlignment: _barAlign,
-              children: _barButtons(email, settings, l10n, order: order, draft: draft),
-            ),
+        child: ReadableWidth(
+          maxWidth: 600,
+          fill: true,
+          heightFactor: 1,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            // Значки — на одной высоте, даже если подпись в две строки.
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: _barButtons(email, settings, l10n, order: order, draft: draft),
           ),
         ),
       ),
@@ -3112,14 +3116,10 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           child: ReadableWidth(
             maxWidth: ReadableWidth.mailWidth(),
             fill: true,
-            child: QuickReplyBar(
-              key: ValueKey('qr_${email.accountId}_${email.id}'),
-              email: email,
-              controller: _quickReply,
-            ),
+            child: _quickReplyBar(email, settings, l10n),
           ),
         ),
-        bar,
+        _barUnlessReplying(() => bar, fill: mailPageColor(theme)),
       ],
     );
   }
@@ -3136,24 +3136,21 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   }) {
     final bar = SafeArea(
       top: false,
-      child: ListenableBuilder(
-        listenable: _quickReply,
-        // Широкий телефон: остров шириной с телефон, по центру.
-        builder: (context, _) => ReadableWidth(
-          maxWidth: 600,
-          fill: true,
-          heightFactor: 1,
-          // Над письмом (WebView) — почти плотный: размыть письмо нельзя,
-          // подписи кнопок терялись на картинках (владелец 16.12.2026).
-          child: BarIsland(
-            overWeb: true,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.s),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                crossAxisAlignment: _barAlign,
-                children: _barButtons(email, settings, l10n, order: order, draft: draft),
-              ),
+      // Широкий телефон: остров шириной с телефон, по центру.
+      child: ReadableWidth(
+        maxWidth: 600,
+        fill: true,
+        heightFactor: 1,
+        // Над письмом (WebView) — почти плотный: размыть письмо нельзя,
+        // подписи кнопок терялись на картинках (владелец 16.12.2026).
+        child: BarIsland(
+          overWeb: true,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.s),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: _barButtons(email, settings, l10n, order: order, draft: draft),
             ),
           ),
         ),
@@ -3170,29 +3167,40 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
                 ReadableWidth(
                   maxWidth: ReadableWidth.mailWidth(),
                   fill: true,
-                  child: QuickReplyBar(
-                    key: ValueKey('qr_${email.accountId}_${email.id}'),
-                    email: email,
-                    controller: _quickReply,
-                  ),
+                  child: _quickReplyBar(email, settings, l10n),
                 ),
-                bar,
+                _barUnlessReplying(() => bar),
               ],
             ),
     );
   }
 
-  /// Значки ряда — на одной высоте, даже если у соседней кнопки подпись в две
-  /// строки; кнопки отправки быстрого ответа (без подписей) — по середине.
-  CrossAxisAlignment get _barAlign => _quickReply.hasText ? CrossAxisAlignment.center : CrossAxisAlignment.start;
+  /// Строка «Ответить…» под письмом и «Ещё» на время набора.
+  Widget _quickReplyBar(EmailModel email, AppSettings settings, AppLocalizations l10n) => QuickReplyBar(
+        key: ValueKey('qr_${email.accountId}_${email.id}'),
+        email: email,
+        controller: _quickReply,
+        onMore: () => _showFullActionsSheet(context, l10n, email, settings),
+      );
+
+  /// Пока отвечают, кнопок письма нет: «Удалить» и «Переслать» рядом с
+  /// «Отправить» мешали (ревью 01.01.2027, UI-03). Остаётся полоса снизу —
+  /// высотой с системную.
+  Widget _barUnlessReplying(Widget Function() bar, {Color? fill}) => ListenableBuilder(
+        listenable: _quickReply,
+        builder: (context, _) => _quickReply.active
+            ? ColoredBox(
+                color: fill ?? Colors.transparent,
+                child: const SafeArea(top: false, child: SizedBox(width: double.infinity)),
+              )
+            : bar(),
+      );
 
   /// Кнопки под письмом в порядке из настройки (1.7.3; по умолчанию с 2.6.9 —
   /// стандартно: «Ответить» слева). Черновику — «Изменить» рядом с
   /// «Ответить», со стороны края.
   List<Widget> _barButtons(EmailModel email, AppSettings settings, AppLocalizations l10n,
       {required List<MailMoreAction> order, required bool draft}) {
-    final quick = _quickReply.hasText;
-    final sending = _quickReply.sending;
     final replyAt = order.indexOf(MailMoreAction.reply);
     final editAfter = replyAt >= order.length / 2;
     Widget edit() => _bottomAction(AppIcons.edit, l10n.tr('edit'), () {
@@ -3209,8 +3217,8 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     for (final a in order) {
       if (draft && a == MailMoreAction.reply && !editAfter) out.add(edit());
       final Widget? button = switch (a) {
-        MailMoreAction.reply => _replyButton(email, l10n, all: false, quick: quick, sending: sending),
-        MailMoreAction.replyAll => _replyButton(email, l10n, all: true, quick: quick, sending: sending),
+        MailMoreAction.reply => _replyButton(email, l10n, all: false),
+        MailMoreAction.replyAll => _replyButton(email, l10n, all: true),
         // Подпись — для TalkBack и VoiceOver (раньше пустая: «кнопка» без имени).
         MailMoreAction.more => _bottomAction(AppIcons.more_horiz, l10n.tr('more'), () {
             _showFullActionsSheet(context, l10n, email, settings, onBar: order.toSet());
@@ -3226,30 +3234,11 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     return out;
   }
 
-  /// «Ответить» / «Ответить всем» (1.7.3): в быстром ответе набран текст —
-  /// кнопка залита цветом и отправляет его (быстрым ответом: приветствие,
-  /// текст, подпись); поле пусто — полный редактор. Долгое нажатие на
-  /// «Ответить» — готовые формулировки и шаблоны.
-  Widget _replyButton(EmailModel email, AppLocalizations l10n,
-      {required bool all, required bool quick, required bool sending}) {
+  /// «Ответить» / «Ответить всем» — полный редактор; короткий ответ
+  /// отправляет только «Отправить» в строке над панелью (01.01.2027). Долгое
+  /// нажатие на «Ответить» — готовые формулировки и шаблоны.
+  Widget _replyButton(EmailModel email, AppLocalizations l10n, {required bool all}) {
     final icon = all ? AppIcons.reply_all : AppIcons.reply;
-    if (quick) {
-      final tip = l10n.tr(all ? 'quickReplySendAll' : 'quickReplySend');
-      final VoidCallback? onTap = sending
-          ? null
-          : () {
-              HapticFeedback.selectionClick();
-              unawaited(_quickReply.send(all: all));
-            };
-      const box = BoxConstraints(minWidth: 48, minHeight: 48);
-      return Semantics(
-        label: tip,
-        button: true,
-        child: all
-            ? IconButton.filledTonal(tooltip: tip, onPressed: onTap, icon: Icon(icon), constraints: box)
-            : IconButton.filled(tooltip: tip, onPressed: onTap, icon: Icon(icon), constraints: box),
-      );
-    }
     return _bottomAction(icon, l10n.tr(all ? 'replyAll' : 'reply'), () {
       context.push('/compose?replyToId=${Uri.encodeQueryComponent(email.id)}'
           '&accountId=${Uri.encodeQueryComponent(email.accountId)}${all ? '&replyAll=true' : ''}');
@@ -3803,7 +3792,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   Future<void> _confirmRecall(BuildContext context, WidgetRef ref, EmailModel email, AppLocalizations l10n) async {
     final acc = ref.read(accountsProvider).where((a) => a.id == email.accountId).firstOrNull;
     if (acc == null) return;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('recallMessageQ')),
@@ -3988,7 +3977,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       try {
         final thread = await ref.read(conversationProvider((conversationId: convId, accountId: email.accountId)).future);
         if (thread.length > 1 && mounted) {
-          final choice = await showDialog<String>(
+          final choice = await showAppDialog<String>(
             context: context,
             builder: (ctx) => AlertDialog(
               icon: const Icon(AppIcons.picture_as_pdf),
@@ -4773,7 +4762,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       if ((email.internetMessageId ?? '').isNotEmpty) ('Message-ID', email.internetMessageId!),
       if ((email.authResults ?? '').isNotEmpty) ('Authentication-Results', email.authResults!),
     ];
-    showDialog<void>(
+    showAppDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('messageDetails')),

@@ -61,6 +61,9 @@ import '../widgets/certificate_trust_dialog.dart';
 import '../../settings/widgets/account_label_dialog.dart';
 import '../../../services/security/managed_config.dart';
 import '../../../widgets/ui/numbered_steps.dart';
+import '../../../core/utils/motion.dart';
+import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   final bool isAddMode;
@@ -270,8 +273,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   void initState() {
     super.initState();
     _idsBefore = {for (final a in ref.read(accountsProvider)) a.id};
-    _animController = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
-    _fadeAnim = CurvedAnimation(parent: _animController, curve: Curves.easeInOut);
+    _animController = AnimationController(vsync: this, duration: Motion.time(Motion.screen));
+    _fadeAnim = CurvedAnimation(parent: _animController, curve: Motion.enter);
     _animController.forward();
     final rid = widget.reauthAccountId;
     if (rid != null) {
@@ -1069,7 +1072,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   /// консультацию.
   Future<void> _showOrgSso() async {
     final l10n = AppLocalizations.of(context);
-    final go = await showDialog<String>(
+    final go = await showAppDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         icon: const Icon(AppIcons.verified_user),
@@ -1359,9 +1362,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           height: 52,
           child: FilledButton.icon(
             onPressed: busy ? null : _onOAuth,
-            icon: busy
-                ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: theme.colorScheme.onSurfaceVariant))
-                : Icon(_providerIcon(_selectedType)),
+            icon: BusyIcon(busy: busy, color: theme.colorScheme.onSurfaceVariant, icon: Icon(_providerIcon(_selectedType))),
             label: Text(busy ? l10n.tr('connecting') : l10n.tr('loginWithProvider').replaceAll('{provider}', name)),
             style: FilledButton.styleFrom(backgroundColor: _providerColor(_selectedType), foregroundColor: Colors.white),
           ),
@@ -1586,13 +1587,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           height: 52,
           child: FilledButton(
             onPressed: busy ? null : _onLogin,
-            child: busy
-                ? SizedBox(width: Space.xl, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: scheme.onSurfaceVariant))
-                : Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(AppIcons.login),
-                    const SizedBox(width: Space.s),
-                    Text(l10n.tr(reauth ? 'signInAgain' : 'login')),
-                  ]),
+            child: BusyLabel(
+              busy: busy,
+              color: scheme.onSurfaceVariant,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(AppIcons.login),
+                const SizedBox(width: Space.s),
+                Flexible(child: Text(l10n.tr(reauth ? 'signInAgain' : 'login'), overflow: TextOverflow.ellipsis)),
+              ]),
+            ),
           ),
         ),
       ],

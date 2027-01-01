@@ -29,6 +29,7 @@ import '../mail/providers/mail_providers.dart' show accountsProvider;
 import '../../widgets/common/readable_width.dart';
 import 'assignment_widgets.dart';
 import 'gantt_chart.dart';
+import '../../widgets/common/text_scale_cap.dart';
 
 
 /// Открыть «Сводку».
@@ -221,7 +222,7 @@ class _AssignmentsSummaryScreenState extends ConsumerState<AssignmentsSummaryScr
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.tr('assignSummary')),
+        title: BarTitle(l10n.tr('assignSummary')),
         actions: [
           IconButton(
             key: const ValueKey('assign_send_report'),

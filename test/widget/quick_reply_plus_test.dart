@@ -2,8 +2,6 @@
 // фото, файл или шаблон. Шаблон — в поле, на место курсора; выбор файлов —
 // системный, здесь не проверяется.
 
-import 'dart:async' show unawaited;
-
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,11 +57,12 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<void> pump(WidgetTester t, {EmailModel? email, QuickReplyController? controller}) async {
+  Future<void> pump(WidgetTester t, {EmailModel? email, QuickReplyController? controller, OfflineSendService? sent}) async {
     await t.pumpWidget(ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
         sharedPrefsProvider.overrideWithValue(prefs),
+        if (sent != null) offlineSendProvider.overrideWithValue(sent),
       ],
       child: MaterialApp(
         theme: AppTheme.lightTheme(1.0),
@@ -75,7 +74,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: Scaffold(body: Align(alignment: Alignment.bottomCenter, child: QuickReplyBar(email: email ?? _email, controller: controller))),
+        home: Scaffold(body: Align(alignment: Alignment.bottomCenter, child: ValueListenableBuilder(valueListenable: shown, builder: (_, on, _) => on ? QuickReplyBar(email: email ?? _email, controller: controller) : const SizedBox()))),
       ),
     ));
     await t.pumpAndSettle();
@@ -153,8 +152,7 @@ void main() {
     await t.pumpAndSettle();
     final field = t.widget<TextField>(find.byType(TextField));
     expect(field.controller!.text, 'Принято, Иван.');
-    // Есть текст — круглая кнопка отправляет, а не открывает редактор.
-    expect(find.byIcon(AppIcons.send), findsOneWidget);
+    expect(t.widget<FilledButton>(find.byKey(const ValueKey('quick_reply_send'))).onPressed, isNotNull);
   });
 
   // 26.12.2026: письмо с номером карты уходило через «Ответить…» без вопроса,
@@ -239,32 +237,118 @@ void main() {
       expect(find.textContaining('от имени общего ящика sklad@corp.example'), findsOneWidget);
     });
 
-    testWidgets('«Ответить всем» под письмом: внешний адрес, которого не было в строке, — вопрос', (t) async {
+    testWidgets('«Всем» с внешним адресом — виден до отправки', (t) async {
       await exchange();
-      final c = QuickReplyController();
-      addTearDown(c.dispose);
-      await pump(t, controller: c, email: letter('anna@corp.example', to: ['me@corp.example', 'x@other.example']));
+      await pump(t, email: letter('anna@corp.example', to: ['me@corp.example', 'x@other.example']));
       await t.enterText(find.byType(TextField), 'Да');
       await t.pumpAndSettle();
       expect(find.textContaining('за пределы организации'), findsNothing);
-      unawaited(c.send(all: true));
-      await t.pumpAndSettle();
-      expect(find.text('Проверьте получателей'), findsOneWidget);
-      expect(find.textContaining('other.example'), findsWidgets);
-      await t.tap(find.text('Отмена'));
-      await t.pumpAndSettle();
-      expect(find.text('Да'), findsOneWidget);
+      await who(t, 'Всем · 2');
+      expect(find.text('Ответ уйдёт за пределы организации: x@other.example'), findsOneWidget);
       expect(await db.select(db.syncQueue).get(), isEmpty);
+    });
+  });
+
+  // 01.01.2027 (ревью, UI-03): выбор адресатов отдельно от отправки.
+  group('кому и «Отправить»', () {
+    final letter = _email.copyWith(
+      to: const [EmailAddress(email: 'me@corp.example'), EmailAddress(email: 'boris@corp.example', displayName: 'Борис')],
+      cc: const [EmailAddress(email: 'vera@corp.example', displayName: 'Вера')],
+      replyTo: const [EmailAddress(email: 'desk@corp.example', displayName: 'Приёмная')],
+    );
+
+    Future<void> send(WidgetTester t) async {
+      await t.tap(find.byKey(const ValueKey('quick_reply_send')));
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await t.pump(const Duration(milliseconds: 300));
+    }
+
+    testWidgets('выбор меняет только адресатов; отправка — одна, выбранным', (t) async {
+      final c = QuickReplyController();
+      addTearDown(c.dispose);
+      final sent = _Sent();
+      await pump(t, controller: c, email: letter, sent: sent);
+      expect(find.byKey(const ValueKey('quick_reply_send')), findsNothing, reason: 'письмо только читают');
+      expect(c.active, isFalse);
+      await t.enterText(find.byType(TextField), 'Согласовано. Спасибо!');
+      await t.pumpAndSettle();
+      expect(c.active, isTrue);
+      expect(find.text('desk@corp.example'), findsOneWidget, reason: 'настоящий адрес ответа');
+      await t.tap(find.byKey(const ValueKey('quick_reply_who')));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Борис · boris@corp.example'), findsOneWidget);
+      expect(find.textContaining('Вера · vera@corp.example'), findsOneWidget);
+      await t.tap(find.text('Всем · 3'));
+      await t.pumpAndSettle();
+      await who(t, 'Приёмная');
+      await who(t, 'Всем · 3');
+      expect(sent.calls, isEmpty);
+      expect(t.widget<TextField>(find.byType(TextField)).controller!.text, 'Согласовано. Спасибо!');
+      await send(t);
+      expect(sent.calls, hasLength(1));
+      expect([for (final a in sent.calls.single[#to] as List<EmailAddress>) a.email], ['desk@corp.example', 'boris@corp.example']);
+      expect([for (final a in sent.calls.single[#cc] as List<EmailAddress>) a.email], ['vera@corp.example']);
+      expect(sent.calls.single[#window], const Duration(seconds: 5), reason: 'есть «Отменить отправку»');
+      expect(t.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+      expect(c.active, isFalse);
+    });
+
+    testWidgets('отвечать больше некому — второго варианта нет', (t) async {
+      await pump(t);
+      await t.enterText(find.byType(TextField), 'Да');
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('quick_reply_who')));
+      await t.pumpAndSettle();
+      expect(find.text('Кому ответить'), findsOneWidget);
+      expect(find.textContaining('Всем'), findsNothing);
+    });
+
+    testWidgets('письмо закрыли и открыли — текст и «Всем» на месте', (t) async {
+      await pump(t, email: letter);
+      await t.enterText(find.byType(TextField), 'Недописанный');
+      await t.pumpAndSettle();
+      await who(t, 'Всем · 3');
+      shown.value = false;
+      await t.pumpAndSettle();
+      expect(find.byType(QuickReplyBar), findsNothing);
+      shown.value = true;
+      await t.pumpAndSettle();
+      expect(find.text('Недописанный'), findsOneWidget);
+      expect(find.text('Всем · 3'), findsOneWidget);
+    });
+
+    testWidgets('поле опустело и фокус ушёл — обычный вид, ничего не отправлено', (t) async {
+      final sent = _Sent();
+      await pump(t, email: letter, sent: sent);
+      await t.enterText(find.byType(TextField), 'Да');
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('Очистить'));
+      FocusManager.instance.primaryFocus?.unfocus();
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('quick_reply_who')), findsNothing);
+      expect(sent.calls, isEmpty);
     });
   });
 }
 
+/// Сменить адресатов выбором над полем.
+Future<void> who(WidgetTester t, String label) async {
+  await t.tap(find.byKey(const ValueKey('quick_reply_who')));
+  await t.pumpAndSettle();
+  await t.tap(find.text(label).last);
+  await t.pumpAndSettle();
+}
+
+final shown = ValueNotifier(true);
+
 class _Sent implements OfflineSendService {
   String html = '';
+  final calls = <Map<Symbol, dynamic>>[];
 
   @override
   dynamic noSuchMethod(Invocation i) {
     html = i.namedArguments[#bodyHtml] as String;
-    return Future<bool>.value(false);
+    calls.add(i.namedArguments);
+    return i.memberName == #scheduleUndoSend ? Future<String>.value('undosend_1') : Future<bool>.value(false);
   }
 }

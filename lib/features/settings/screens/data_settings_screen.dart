@@ -21,7 +21,7 @@ class DataSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('sectionStorageData')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('sectionStorageData')))),
       body: ReadableWidth(
         maxWidth: 720,
         child: ListView(

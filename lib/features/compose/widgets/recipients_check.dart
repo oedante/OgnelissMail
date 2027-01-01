@@ -21,6 +21,7 @@ import '../../../widgets/common/dlp_warning_dialog.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError;
 import 'dlp_check.dart';
 import '../../settings/providers/feature_flags_provider.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Домены адресатов вне организации ящика [account].
 ///
@@ -49,7 +50,7 @@ String externalRecipientsLine(Set<String> domains, AppLocalizations l10n) => l10
 /// Окно «Проверьте получателей» со строками [lines]. true — отправлять.
 Future<bool> showRecipientsWarning(BuildContext context, List<String> lines, {String? sendLabel}) async {
   final l10n = AppLocalizations.of(context);
-  final ok = await showDialog<bool>(
+  final ok = await showAppDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       icon: Icon(AppIcons.warning, color: AppColors.accentOrangeText(ctx)),

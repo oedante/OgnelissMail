@@ -17,6 +17,7 @@ import '../providers/notes_provider.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError;
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class NoteEditScreen extends ConsumerStatefulWidget {
   /// id существующей заметки (null — создание новой).
@@ -154,20 +155,16 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
                 onPressed: _close,
               )
             : const BackButton(),
-        title: Text(widget.noteId == null ? l10n.tr('createNote') : l10n.tr('editNote')),
+        title: BarTitle(widget.noteId == null ? l10n.tr('createNote') : l10n.tr('editNote')),
         actions: [
           TextButton(
             onPressed: canSave ? _save : null,
-            child: Text(l10n.save,
-                style: TextStyle(
-                  color: canSave ? AppColors.accent(context) : Theme.of(context).disabledColor,
-                  fontWeight: FontWeight.w600,
-                )),
+            child: Text(l10n.save),
           ),
         ],
       )),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingCenter()
           : Column(
               children: [
                 Padding(
@@ -178,6 +175,8 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
                     decoration: InputDecoration(
                       hintText: l10n.tr('enterTitle'),
                       border: InputBorder.none,
+                      filled: false,
+                      contentPadding: EdgeInsets.zero,
                     ),
                     textInputAction: TextInputAction.next,
                     onChanged: (_) => setState(() {}),
@@ -204,6 +203,8 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
                       decoration: InputDecoration(
                         hintText: l10n.tr('noteHint'),
                         border: InputBorder.none,
+                        filled: false,
+                        contentPadding: EdgeInsets.zero,
                       ),
                       onChanged: (_) => setState(() {}),
                     ),

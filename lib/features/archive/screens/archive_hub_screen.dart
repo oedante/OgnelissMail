@@ -24,6 +24,7 @@ import '../../../widgets/ui/help_hint.dart';
 import '../../../widgets/ui/section_band.dart';
 import '../archive_providers.dart';
 import '../archive_sheets.dart';
+import '../../../widgets/ui/empty_state.dart';
 
 class ArchiveHubScreen extends ConsumerStatefulWidget {
   const ArchiveHubScreen({super.key});
@@ -57,7 +58,7 @@ class _ArchiveHubScreenState extends ConsumerState<ArchiveHubScreen> {
     return Scaffold(
       appBar: TextScaleCapBar(
         child: AppBar(
-          title: Text(l10n.tr('ognaArchive')),
+          title: BarTitle(l10n.tr('ognaArchive')),
           actions: [
             HelpButton(title: l10n.tr('archiveAll'), text: l10n.tr('archiveHubHelp')),
             IconButton(
@@ -69,7 +70,16 @@ class _ArchiveHubScreenState extends ConsumerState<ArchiveHubScreen> {
         ),
       ),
       body: vault == null || !vault.exists
-          ? _Note(icon: AppIcons.inventory_2, text: l10n.tr('archiveEmpty'))
+          // Архива ещё нет: что это и кнопка «Создать архив». Раньше — «нажмите
+          // «Архивировать сейчас»», а такой кнопки здесь не было (01.01.2027).
+          ? EmptyState(
+              icon: AppIcons.inventory_2,
+              title: l10n.tr('ognaArchive'),
+              message: l10n.tr('archiveIntro'),
+              actionLabel: l10n.tr('archiveCreate'),
+              onAction: () => showArchiveCreateSheet(context),
+              scrollable: true,
+            )
           : !vault.isOpen
               ? _Note(
                   icon: AppIcons.lock,
@@ -165,7 +175,7 @@ class _ArchiveHubScreenState extends ConsumerState<ArchiveHubScreen> {
       }
     }
     if (children.length <= 2 && (stats?.messages ?? 0) == 0) {
-      children.add(_Note(icon: AppIcons.inventory_2, text: l10n.tr('archiveEmpty')));
+      children.add(EmptyState(icon: AppIcons.inventory_2, title: l10n.tr('archiveEmpty')));
     }
     children.add(const SizedBox(height: Space.xl));
     return ListView(children: children);

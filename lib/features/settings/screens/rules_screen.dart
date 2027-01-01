@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../widgets/common/wide_frame.dart';
 import '../../../widgets/ui/empty_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +24,8 @@ import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../services/rules/starter_set.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class RulesScreen extends ConsumerWidget {
   const RulesScreen({super.key, this.embedded = false, this.accountId});
@@ -87,7 +90,7 @@ class RulesScreen extends ConsumerWidget {
       appBar: embedded
           ? null
           : AppBar(
-              title: Text(l10n.tr('moduleRules')),
+              title: BarTitle(l10n.tr('moduleRules')),
               actions: [
                 IconButton(
                   tooltip: l10n.tr('rulesHelpTitle'),
@@ -128,13 +131,13 @@ class RulesScreen extends ConsumerWidget {
   void _createRule(BuildContext context, WidgetRef ref) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => _RuleEditorScreen(
+        builder: (_) => WideFrame.wide(child: _RuleEditorScreen(
           serverRulesAvailable: _serverRulesAvailable(ref),
           onSave: (rule) async {
             final synced = await _syncServerRule(ref, rule);
             ref.read(autoRulesProvider.notifier).addRule(synced);
           },
-        ),
+        )),
       ),
     );
   }
@@ -186,14 +189,14 @@ class RulesScreen extends ConsumerWidget {
   void _editRule(BuildContext context, WidgetRef ref, AutoRule rule) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => _RuleEditorScreen(
+        builder: (_) => WideFrame.wide(child: _RuleEditorScreen(
           existingRule: rule,
           serverRulesAvailable: _serverRulesAvailable(ref),
           onSave: (updated) async {
             final synced = await _syncServerRule(ref, updated);
             ref.read(autoRulesProvider.notifier).updateRule(synced);
           },
-        ),
+        )),
       ),
     );
   }
@@ -217,7 +220,7 @@ class RulesScreen extends ConsumerWidget {
 
   void _showHelp(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('rulesHelpTitle')),
@@ -239,7 +242,7 @@ class RulesScreen extends ConsumerWidget {
   void _exportRules(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final json = ref.read(autoRulesProvider.notifier).exportJson();
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('exportRules')),
@@ -266,7 +269,7 @@ class RulesScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final controller = TextEditingController();
     final error = ValueNotifier<String?>(null);
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('importRules')),
@@ -308,7 +311,7 @@ class RulesScreen extends ConsumerWidget {
     final rules = ref.read(autoRulesProvider.notifier);
     if (await confirmDestructive(context,
         title: l10n.tr('resetRulesQ'), message: l10n.tr('resetRulesConfirm'), action: l10n.tr('reset'))) {
-      await rules.resetToDefaults();
+      await rules.resetToDefaults(StarterSet.rules(l10n));
     }
   }
 }
@@ -336,9 +339,12 @@ class _RuleTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.xs),
       child: ListTile(
-        leading: Switch(
-          value: rule.isEnabled,
-          onChanged: (_) => onToggle(),
+        leading: Semantics(
+          label: rule.name,
+          child: Switch(
+            value: rule.isEnabled,
+            onChanged: (_) => onToggle(),
+          ),
         ),
         title: Row(
           children: [
@@ -363,7 +369,7 @@ class _RuleTile extends StatelessWidget {
         subtitle: Text(
           _buildDescription(l10n),
           style: theme.textTheme.bodySmall,
-          maxLines: 2,
+          maxLines: 3,
           overflow: TextOverflow.ellipsis,
         ),
         trailing: AppMenuButton<String>(
@@ -481,7 +487,7 @@ class _RuleEditorScreenState extends State<_RuleEditorScreen> {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(isEdit ? l10n.tr('editRule') : l10n.tr('newRule')),
+        title: BarTitle(isEdit ? l10n.tr('editRule') : l10n.tr('newRule')),
         actions: [
           TextButton(
             onPressed: _save,

@@ -9,6 +9,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
+import 'package:ogneliss/core/utils/motion.dart';
 import 'package:ogneliss/core/theme/appearance.dart';
 import 'package:ogneliss/core/theme/ogneliss_look.dart';
 
@@ -33,8 +34,8 @@ void main() {
 
   for (final v in variants.entries) {
     test('${v.key}: собранная дважды — равна', () {
-      final a = AppTheme.withTransitions(v.value(), true);
-      final b = AppTheme.withTransitions(v.value(), true);
+      final a = AppTheme.withMotion(v.value(), MotionSpeed.standard);
+      final b = AppTheme.withMotion(v.value(), MotionSpeed.standard);
       expect(a == b, isTrue);
       expect(a.hashCode, b.hashCode);
     });
@@ -62,13 +63,13 @@ void main() {
             return const SizedBox();
           }),
         );
-    await tester.pumpWidget(app(AppTheme.withTransitions(AppTheme.lightTheme(1.0, appearance: fancy), true)));
+    await tester.pumpWidget(app(AppTheme.withMotion(AppTheme.lightTheme(1.0, appearance: fancy), MotionSpeed.standard)));
     builds = 0;
-    await tester.pumpWidget(app(AppTheme.withTransitions(AppTheme.lightTheme(1.0, appearance: fancy), true)));
+    await tester.pumpWidget(app(AppTheme.withMotion(AppTheme.lightTheme(1.0, appearance: fancy), MotionSpeed.standard)));
     expect(tester.binding.hasScheduledFrame, isFalse, reason: 'анимация смены темы не запускается');
     expect(builds, lessThanOrEqualTo(1));
     // Настоящая смена темы — по-прежнему плавная.
-    await tester.pumpWidget(app(AppTheme.withTransitions(AppTheme.darkTheme(1.0), true)));
+    await tester.pumpWidget(app(AppTheme.withMotion(AppTheme.darkTheme(1.0), MotionSpeed.standard)));
     expect(tester.binding.hasScheduledFrame, isTrue);
     await tester.pumpAndSettle();
   });

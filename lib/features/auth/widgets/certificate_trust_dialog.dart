@@ -16,6 +16,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/security/certificate_pinning_service.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// true — пользователь решил доверять сертификату.
 Future<bool> showCertificateTrustDialog(BuildContext context, RejectedCertificate c) async {
@@ -36,7 +37,7 @@ Future<bool> showCertificateTrustDialog(BuildContext context, RejectedCertificat
         ),
       );
 
-  final ok = await showDialog<bool>(
+  final ok = await showAppDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       icon: Icon(AppIcons.gpp_maybe, color: theme.colorScheme.error),

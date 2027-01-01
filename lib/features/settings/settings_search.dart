@@ -96,7 +96,6 @@ const _entries = <_Entry>[
   _Entry('gestureNav', 'accessibility', AppIcons.gesture, '/settings/accessibility'),
   _Entry('colorBlind', 'accessibility', AppIcons.palette, '/settings/accessibility'),
   _Entry('dyslexiaFont', 'accessibility', AppIcons.font_download, '/settings/accessibility'),
-  _Entry('reduceMotion', 'accessibility', AppIcons.animation, '/settings/accessibility'),
   _Entry('actionTimeTitle', 'accessibility', AppIcons.undo, '/settings/accessibility'),
   // ── Список писем ──
   _Entry('mailListSettings', 'sectionMail', AppIcons.view_agenda, '/settings/mail'),
@@ -241,7 +240,7 @@ const _entries = <_Entry>[
   _Entry('resetApp', 'forExperts', AppIcons.delete_forever, '/settings/advanced'),
   // На пробе в «Экспериментальном» с 05.12.2026; с 06.12.2026 включены по
   // умолчанию и стоят в «Специальных возможностях → Движение».
-  _Entry('uiAnimations', 'accessibility', AppIcons.auto_awesome, '/settings/accessibility'),
+  _Entry('motionSpeed', 'accessibility', AppIcons.animation, '/settings/accessibility'),
 ];
 
 class SettingsSearchDelegate extends SearchDelegate<void> {

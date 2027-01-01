@@ -160,7 +160,9 @@ class _QuickTaskPanelState extends ConsumerState<QuickTaskPanel> {
             const SizedBox(height: Space.m),
             // Предпросмотр: что будет в карточке задачи.
             AnimatedSize(
-              duration: Motion.ms(context, 150),
+              duration: Motion.ms(context, Motion.expand),
+              curve: Motion.move,
+              alignment: Alignment.topCenter,
               child: p == null
                   ? const SizedBox(width: double.infinity)
                   : Card(

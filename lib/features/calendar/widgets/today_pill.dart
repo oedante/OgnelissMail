@@ -13,6 +13,7 @@ import '../../../core/theme/tokens.dart';
 import '../../settings/providers/module_settings_provider.dart' show CalendarDefaultView;
 import '../../../widgets/common/glass_surface.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../core/utils/motion.dart';
 
 /// Где сегодняшний день относительно показанного: 0 — на экране, -1 —
 /// раньше (листать назад, в «Расписании» — вверх), 1 — позже.
@@ -71,7 +72,7 @@ class CalendarTodayPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final shown = direction != 0;
-    final duration = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200);
+    final duration = Motion.ms(context, Motion.expand);
     final IconData icon = vertical
         ? (direction < 0 ? AppIcons.keyboard_arrow_up : AppIcons.keyboard_arrow_down)
         : (direction < 0 ? AppIcons.chevron_left : AppIcons.chevron_right);
@@ -83,7 +84,7 @@ class CalendarTodayPill extends StatelessWidget {
       child: AnimatedSlide(
         offset: shown ? Offset.zero : const Offset(0, 0.6),
         duration: duration,
-        curve: Curves.easeOutCubic,
+        curve: Motion.enter,
         child: AnimatedOpacity(
           opacity: shown ? 1 : 0,
           duration: duration,

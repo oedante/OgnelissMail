@@ -93,6 +93,12 @@ free OSV database (osv.dev) for dependency vulnerabilities, and
 android-emulator-runner (ReactiveCircus, Apache-2.0) for the Android
 emulator tests.
 
+Google Play Developer API (checked 01.01.2027) — uploads test builds to the
+internal testing track (`tool/dev/play_internal.py`, started by hand): a
+Google service for developers, Google APIs Terms of Service; limited by a
+quota (200,000 requests a day; one upload takes about ten), no paid plan. The
+script uses only the Python standard library and openssl.
+
 ## 3. Microsoft Exchange protocols
 
 Exchange support is an independent implementation written from the

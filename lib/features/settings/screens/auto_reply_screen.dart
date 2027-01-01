@@ -36,6 +36,7 @@ import '../../../core/utils/mail_domains.dart' show isPublicMailDomain;
 import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/ui/confirm_dialog.dart' show confirmDestructive;
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 enum _Reason { vacation, offline, sick, custom }
 
@@ -362,10 +363,10 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
       listenable: Listenable.merge([_internal, _external]),
       child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('autoReplies')),
+        title: BarTitle(l10n.tr('autoReplies')),
       )),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingCenter()
           : account == null
               ? EmptyState(icon: AppIcons.beach_access, title: l10n.tr('noActiveAccount'))
               // Не прочитано — формы нет: в ней был бы «выключен», и
@@ -538,9 +539,7 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
                       padding: const EdgeInsets.all(Space.l),
                       child: FilledButton.icon(
                         onPressed: _saving ? null : _save,
-                        icon: _saving
-                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(AppIcons.check),
+                        icon: BusyIcon(busy: _saving, icon: const Icon(AppIcons.check)),
                         label: Text(l10n.tr('save')),
                       ),
                     ),

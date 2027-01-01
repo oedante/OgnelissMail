@@ -20,7 +20,10 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/empty_state.dart';
+import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../services/rules/starter_set.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class CategorySettingsScreen extends ConsumerStatefulWidget {
   const CategorySettingsScreen({super.key});
@@ -53,7 +56,7 @@ class _CategorySettingsScreenState extends ConsumerState<CategorySettingsScreen>
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('categories')),
+        title: BarTitle(l10n.tr('categories')),
         actions: [
           AppMenuButton<String>(
             onSelected: (v) async {
@@ -63,7 +66,7 @@ class _CategorySettingsScreenState extends ConsumerState<CategorySettingsScreen>
               } else if (v == 'import') {
                 await _importDialog(context, ref, ru);
               } else if (v == 'reset') {
-                await notifier.resetToDefault();
+                await notifier.resetToDefault(StarterSet.categories(l10n));
                 showInlineNotice(l10n.tr('defaultCategoriesRestored'));
               }
             },
@@ -89,8 +92,9 @@ class _CategorySettingsScreenState extends ConsumerState<CategorySettingsScreen>
             child: categories.isEmpty && server.isEmpty
                 ? EmptyState(icon: AppIcons.label, title: l10n.tr('noCategories'))
                 : ListView(
-                    padding: const EdgeInsets.only(bottom: 88),
+                    padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, 88),
                     children: [
+                      if (categories.isNotEmpty) SettingsGroup(children: [
                       for (final c in categories)
                         ListTile(
                           key: ValueKey('category_row_$c'),
@@ -102,6 +106,7 @@ class _CategorySettingsScreenState extends ConsumerState<CategorySettingsScreen>
                             onPressed: () => notifier.remove(c),
                           ),
                         ),
+                      ]),
                       // Категории Outlook ящика Exchange (главный список, с
                       // цветами Outlook) — те, которых нет среди своих.
                       if (server.isNotEmpty) ...[
@@ -114,12 +119,14 @@ class _CategorySettingsScreenState extends ConsumerState<CategorySettingsScreen>
                           child: Text(l10n.tr('outlookCategoriesHint'),
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
                         ),
+                        SettingsGroup(children: [
                         for (final c in server)
                           ListTile(
                             key: ValueKey('category_row_$c'),
                             leading: _ColorButton(name: c, color: categoryColor(c, colors)),
                             title: Text(c),
                           ),
+                        ]),
                       ],
                     ],
                   ),
@@ -137,7 +144,7 @@ class _CategorySettingsScreenState extends ConsumerState<CategorySettingsScreen>
   Future<void> _addDialog(BuildContext context, WidgetRef ref, bool ru) async {
     final l10n = AppLocalizations.of(context);
     final controller = TextEditingController();
-    final name = await showDialog<String>(
+    final name = await showAppDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('newCategory')),
@@ -165,7 +172,7 @@ class _CategorySettingsScreenState extends ConsumerState<CategorySettingsScreen>
     final clip = await Clipboard.getData(Clipboard.kTextPlain);
     if (clip?.text != null) controller.text = clip!.text!;
     if (!context.mounted) return;
-    final raw = await showDialog<String>(
+    final raw = await showAppDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('importCategories')),

@@ -8,7 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/sync/conflict_resolver.dart';
 import '../../../widgets/common/text_scale_cap.dart';
-import '../../../widgets/ui/settings_group.dart' show SettingsSectionTitle, SettingsIntro;
+import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart' show accountFoldersProvider;
 
 /// Настройка разрешения конфликтов синхронизации (правка одного письма на
@@ -66,24 +66,27 @@ class _ConflictSettingsScreenState extends ConsumerState<ConflictSettingsScreen>
     final unresolved = _resolver.getUnresolvedConflicts();
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('syncConflicts')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('syncConflicts')))),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
           SettingsIntro(l10n.tr('conflictIntro')),
           SettingsSectionTitle(l10n.tr('resolutionStrategy')),
+          SettingsGroup(children: [
           ...ConflictStrategy.values
               .where((s) => s != ConflictStrategy.clientWins)
               .map((s) => AppRadioTile<ConflictStrategy>(
                 value: s,
                 groupValue: current,
                 title: Text(_strategyTitle(s, ru)),
-                subtitle: Text(_strategyDesc(s, ru), style: Theme.of(context).textTheme.bodySmall),
+                subtitle: Text(_strategyDesc(s, ru)),
                 onChanged: (v) async {
                   if (v == null) return;
                   await _resolver.setStrategy(v);
                   if (mounted) setState(() {});
                 },
               )),
+          ]),
           if (current == ConflictStrategy.askUser) ...[
             SettingsSectionTitle(l10n.tr('unresolvedConflictsN').replaceAll('{n}', '${unresolved.length}')),
             if (unresolved.isEmpty)

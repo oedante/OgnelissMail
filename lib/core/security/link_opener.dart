@@ -22,6 +22,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../features/contacts/phone_actions.dart' show PhoneActions;
 import '../../l10n/app_localizations.dart';
 import '../../services/integration/mailto_service.dart' show MailtoRequest;
+import '../../widgets/ui/app_dialog.dart';
 
 class LinkCheck {
   final Uri uri;
@@ -199,7 +200,7 @@ class LinkOpener {
     final c = check(raw, linkText: linkText);
     if (c == null) return; // javascript:, file:, data:, cid: — не открываем
     if (!context.mounted) return;
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => _LinkDialog(check: c),
     );

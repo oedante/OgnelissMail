@@ -34,6 +34,7 @@ import '../mail/providers/mail_providers.dart';
 import '../../core/platform/app_share.dart';
 import '../../widgets/ui/unsaved_guard.dart';
 import '../../widgets/ui/empty_state.dart';
+import '../../widgets/ui/motion_widgets.dart';
 
 /// Карточка vCard 3.0 для QR и файла: только то, что нужно для звонка и
 /// письма, — короткая карточка даёт крупные, легко читаемые точки QR.
@@ -297,7 +298,7 @@ class _MyContactScreenState extends ConsumerState<MyContactScreen> {
     final l10n = AppLocalizations.of(context);
     final me = _me;
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('myContact')), actions: [
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('myContact')), actions: [
         IconButton(
           tooltip: l10n.tr('myContactDetect'),
           icon: const Icon(AppIcons.sync),
@@ -305,18 +306,18 @@ class _MyContactScreenState extends ConsumerState<MyContactScreen> {
         ),
       ])),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingCenter()
           : me == null
               ? EmptyState(icon: AppIcons.mail, title: l10n.tr('noAccountsAdded'))
               : SingleChildScrollView(
                   padding: const EdgeInsets.all(Space.xl),
-                  child: _QrCard(contact: me, extraActions: [
+                  child: Center(child: _QrCard(contact: me, extraActions: [
                     OutlinedButton.icon(
                       icon: const Icon(AppIcons.edit),
                       label: Text(l10n.tr('edit')),
                       onPressed: _edit,
                     ),
-                  ]),
+                  ])),
                 ),
     );
   }

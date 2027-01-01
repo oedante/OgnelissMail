@@ -32,6 +32,7 @@ import 'project_editor.dart' show showProjectEditor;
 import '../../widgets/common/quick_long_press.dart' show secondaryAsHold;
 import '../../widgets/common/glass_surface.dart';
 import '../../widgets/common/ui_zoom.dart';
+import '../../widgets/common/text_scale_cap.dart';
 
 enum _Filter { all, overdue, review, control, help, observe }
 
@@ -107,7 +108,7 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
           ]),
         );
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.tr('assignments')), actions: [_summary(l10n), _newProject(l10n)]),
+      appBar: AppBar(title: BarTitle(l10n.tr('assignments')), actions: [_summary(l10n), _newProject(l10n)]),
       floatingActionButton: fab,
       body: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         column(l10n.tr('assignTabMine'), nMine, mine),
@@ -123,7 +124,7 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.tr('assignments')),
+          title: BarTitle(l10n.tr('assignments')),
           actions: [_summary(l10n), _newProject(l10n)],
           bottom: TabBar(tabs: [
             Tab(height: UiZoom.tap(context), text: '${l10n.tr('assignTabMine')} · $nMine'),

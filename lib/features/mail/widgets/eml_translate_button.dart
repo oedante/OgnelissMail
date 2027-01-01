@@ -13,6 +13,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import 'mail_translation.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class EmlTranslateButton extends ConsumerStatefulWidget {
   const EmlTranslateButton({
@@ -89,9 +90,7 @@ class _EmlTranslateButtonState extends ConsumerState<EmlTranslateButton> {
         onPressed: busy
             ? null
             : () => _c.showing ? _c.showOriginal() : unawaited(_c.translate(context, _email)),
-        icon: busy
-            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(AppIcons.translate, size: 18),
+        icon: BusyIcon(busy: busy, icon: const Icon(AppIcons.translate, size: 18)),
         label: Text(l10n.tr(_c.showing ? 'translateShowOriginal' : 'translate')),
       ),
     );

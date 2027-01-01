@@ -42,6 +42,7 @@ import '../archive_providers.dart';
 import '../archive_sheets.dart';
 import '../../../core/platform/app_share.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class ArchiveScreen extends ConsumerStatefulWidget {
   const ArchiveScreen({super.key});
@@ -201,7 +202,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
                   .tr('archiveAppLast')
                   .replaceAll('{date}', AppDateFormat.dateTime(context, last.created))
                   .replaceAll('{n}', '${last.accounts}'),
-          trailing: _appBusy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+          trailing: _appBusy ? const BusyDot() : null,
           onTap: _appBusy || running ? null : () => _saveAppSettings(l10n),
         ),
         if (last != null)
@@ -262,10 +263,10 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
     final vault = ref.watch(archiveVaultProvider);
     return Scaffold(
       appBar: TextScaleCapBar(
-        child: AppBar(title: Text(l10n.tr('ognaArchive')), actions: const [FaqButton(section: 'archive')]),
+        child: AppBar(title: BarTitle(l10n.tr('ognaArchive')), actions: const [FaqButton(section: 'archive')]),
       ),
       body: vault.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LoadingCenter(),
         error: (e, _) => Center(child: Text(archiveErrorText(l10n, e))),
         data: (s) => ListView(
           padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
@@ -539,7 +540,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
           subtitle: s.lastCopy == null
               ? l10n.tr('archiveCopyNever')
               : l10n.tr('archiveCopyLast').replaceAll('{date}', AppDateFormat.date(context, s.lastCopy!)),
-          trailing: _copyBusy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+          trailing: _copyBusy ? const BusyDot() : null,
           onTap: _copyBusy || run.running ? null : () => _saveCopy(l10n),
         ),
         if (_copyNote != null)

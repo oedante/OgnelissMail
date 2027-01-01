@@ -32,6 +32,7 @@ import '../../../widgets/common/undo_strip.dart' show showUndoNotice;
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class NotesScreen extends ConsumerStatefulWidget {
   const NotesScreen({super.key});
@@ -109,7 +110,8 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         final list = _listBody(notesAsync, theme, l10n, grid: wide);
         if (!wide) return list;
         final pane = _pane;
-        return Row(children: [
+        // stretch: сетка заметок ниже экрана вставала по центру высоты.
+        return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: list),
           VerticalDivider(width: 1, thickness: 1, color: theme.dividerColor),
           SizedBox(
@@ -236,7 +238,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
 
   Widget _listBody(AsyncValue<List<Note>> notesAsync, ThemeData theme, AppLocalizations l10n, {bool grid = false}) {
     return notesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LoadingCenter(),
         error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
         data: (notes) {
           final filtered = _search.isEmpty

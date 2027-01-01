@@ -50,6 +50,7 @@ import '../../../widgets/common/quick_long_press.dart' show SecondaryTap, second
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Модель вложения в хабе
 class AttachmentHubItem {
@@ -597,7 +598,7 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(widget.pick
+        title: BarTitle(widget.pick
             ? (_picked.isEmpty ? l10n.tr('attachFromMailTitle') : l10n.tr('selectedFilesN').replaceAll('{n}', '${_picked.length}'))
             : l10n.tr('fileHub')),
         actions: [
@@ -686,7 +687,7 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
                   }).toList(),
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const LoadingCenter(),
               error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
             ),
           ),
@@ -819,7 +820,7 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
       // нажатие отмечает файл (флажок справа).
       selected: widget.pick && _picked.containsKey(item.key),
       trailing: _busy.contains(item.key)
-          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          ? const BusyDot()
           : widget.pick
               ? Checkbox(value: _picked.containsKey(item.key), onChanged: (_) => _togglePick(item))
               : IconButton(

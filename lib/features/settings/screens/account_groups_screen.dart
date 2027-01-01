@@ -65,7 +65,7 @@ class AccountGroupsScreen extends ConsumerWidget {
     final activeId = ref.watch(activeGroupIdProvider);
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('accountGroups')), actions: [
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('accountGroups')), actions: [
         HelpButton(text: l10n.tr('accountGroupsHint'), title: l10n.tr('accountGroups')),
       ])),
       floatingActionButton: accounts.length < 2
@@ -229,7 +229,7 @@ class _AccountGroupEditorState extends ConsumerState<AccountGroupEditor> {
     final nameError = _tried && _name.text.trim().isEmpty ? l10n.tr('groupNeedName') : null;
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(ex == null ? l10n.tr('createGroup') : l10n.tr('groupEditTitle')),
+        title: BarTitle(ex == null ? l10n.tr('createGroup') : l10n.tr('groupEditTitle')),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: Space.s),

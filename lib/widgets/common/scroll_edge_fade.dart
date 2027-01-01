@@ -16,6 +16,7 @@
 // оборачивает сам — общее правило ScrollBehavior только для вертикальных.
 
 import 'package:material_ui/material_ui.dart';
+import '../../core/utils/motion.dart';
 
 class ScrollEdgeFade extends StatefulWidget {
   final Widget child;
@@ -64,10 +65,14 @@ class _ScrollEdgeFadeState extends State<ScrollEdgeFade> {
     final dark = theme.brightness == Brightness.dark;
     final shade = theme.colorScheme.shadow.withValues(alpha: dark ? 0.32 : 0.10);
     final vertical = widget.axis == Axis.vertical;
+    // Список уходит под нижнюю панель-остров: тень у самого низа экрана
+    // оказывалась под панелью отдельной серой полоской (снимок владельца
+    // 01.01.2027). Что список продолжается, видно и за панелью.
+    final underBar = vertical && MediaQuery.paddingOf(context).bottom > 56;
     Widget edge(bool visible, Alignment from) => IgnorePointer(
           child: AnimatedOpacity(
             opacity: visible ? 1 : 0,
-            duration: const Duration(milliseconds: 150),
+            duration: Motion.ms(context, Motion.swap),
             child: Container(
               height: vertical ? widget.size : null,
               width: vertical ? null : widget.size,
@@ -92,7 +97,7 @@ class _ScrollEdgeFadeState extends State<ScrollEdgeFade> {
             widget.child,
             if (vertical) ...[
               Positioned(top: 0, left: 0, right: 0, child: edge(_top, Alignment.topCenter)),
-              Positioned(bottom: 0, left: 0, right: 0, child: edge(_bottom, Alignment.bottomCenter)),
+              Positioned(bottom: 0, left: 0, right: 0, child: edge(_bottom && !underBar, Alignment.bottomCenter)),
             ] else ...[
               // Слева направо: «до» — у левого края, «после» — у правого.
               Positioned(top: 0, bottom: 0, left: 0, child: edge(_top, Alignment.centerLeft)),

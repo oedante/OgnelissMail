@@ -41,6 +41,7 @@ import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Ящики, где есть EWS (основной транспорт или «спутник» ActiveSync).
 List<AccountModel> ewsAccounts(WidgetRef ref) =>
@@ -329,7 +330,7 @@ class _ServerRulesScreenState extends ConsumerState<ServerRulesScreen> {
     final rules = _result?.rules ?? const <ServerRule>[];
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('srvRulesTitle')),
+        title: BarTitle(l10n.tr('srvRulesTitle')),
         actions: [
           IconButton(tooltip: l10n.tr('sync'), icon: const Icon(AppIcons.refresh), onPressed: _loading ? null : _load),
         ],
@@ -338,9 +339,7 @@ class _ServerRulesScreenState extends ConsumerState<ServerRulesScreen> {
           ? null
           : AppFab.extended(
               onPressed: _busy ? null : _create,
-              icon: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(AppIcons.add),
+              icon: BusyIcon(busy: _busy, icon: const Icon(AppIcons.add)),
               label: l10n.tr('sieveRuleNew'),
             ),
       body: acc == null
@@ -387,7 +386,7 @@ class _ServerRulesScreenState extends ConsumerState<ServerRulesScreen> {
                   if (_result?.error != null) _notice(context, '${l10n.tr('srvLoadFailed')}: ${shownErrorText(_result!.error!, l10n)}'),
                   if (_result?.outlookBlob == true) _notice(context, l10n.tr('srvRulesBlobHint'), warn: false),
                   if (_loading && _result == null)
-                    const Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: CircularProgressIndicator()))
+                    const Padding(padding: EdgeInsets.all(Space.xl), child: LoadingCenter())
                   else if (_noEws)
                     const SizedBox.shrink()
                   else if (rules.isEmpty && _result?.error == null)
@@ -406,7 +405,7 @@ class _ServerRulesScreenState extends ConsumerState<ServerRulesScreen> {
                             if (r.inError) l10n.tr('srvRuleInError'),
                           ].where((s) => s.isNotEmpty).join(' · '),
                           trailing: _saving.contains(r.id)
-                              ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
+                              ? const BusyDot(size: 24)
                               : Switch(
                                   value: r.enabled,
                                   onChanged: r.readOnly ? null : (v) => _toggle(r, v),
@@ -543,7 +542,7 @@ class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
     final items = _items ?? const <RecoverableItem>[];
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('srvRecoverTitle')),
+        title: BarTitle(l10n.tr('srvRecoverTitle')),
         actions: [
           IconButton(tooltip: l10n.tr('sync'), icon: const Icon(AppIcons.refresh), onPressed: _loading ? null : _load),
         ],
@@ -554,9 +553,7 @@ class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(Space.m),
                 child: FilledButton.icon(
-                  icon: _restoring
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(AppIcons.restore),
+                  icon: BusyIcon(busy: _restoring, icon: const Icon(AppIcons.restore)),
                   label: Text(l10n.tr('srvRestoreN').replaceAll('{n}', '${_picked.length}')),
                   onPressed: _restoring ? null : _restore,
                 ),
@@ -590,7 +587,7 @@ class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
                   if (_error != null) _notice(context, _error!),
                   if (_done != null) _notice(context, _done!, warn: false),
                   if (_loading && _items == null)
-                    const Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: CircularProgressIndicator()))
+                    const Padding(padding: EdgeInsets.all(Space.xl), child: LoadingCenter())
                   else if (_noEws)
                     const SizedBox.shrink()
                   else if (items.isEmpty && _error == null)

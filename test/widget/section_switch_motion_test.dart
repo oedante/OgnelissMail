@@ -13,11 +13,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
+import 'package:ogneliss/core/utils/motion.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
-import 'package:ogneliss/widgets/common/animated_appearance.dart';
 import 'package:ogneliss/widgets/navigation/app_bottom_bar.dart';
 import 'package:ogneliss/widgets/navigation/main_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,13 +26,10 @@ const _sections = ['/mail', '/calendar', '/contacts', '/tasks', '/notes', '/my-d
 
 void main() {
   tearDown(() {
-    uiAnimations = false;
     AppBottomBar.debugIgnoreDesktopPlatform = false;
   });
 
   testWidgets('телефон: раздел въезжает только вбок, как письмо, без сдвига снизу', (tester) async {
-    // Самый «подвижный» случай: «Анимации интерфейса» на пробе включены.
-    uiAnimations = true;
     // Тест идёт на Linux — вид телефона по ширине окна, с нижней панелью.
     AppBottomBar.debugIgnoreDesktopPlatform = true;
     tester.view.physicalSize = const Size(400, 800);
@@ -59,8 +56,8 @@ void main() {
         sharedPrefsProvider.overrideWithValue(prefs),
       ],
       child: MaterialApp.router(
-        // Переходы — как в приложении без «Уменьшить движение».
-        theme: AppTheme.withTransitions(AppTheme.lightTheme(1.0), true),
+        // Переходы — как в приложении при обычной скорости.
+        theme: AppTheme.withMotion(AppTheme.lightTheme(1.0), MotionSpeed.standard),
         locale: const Locale('ru'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [

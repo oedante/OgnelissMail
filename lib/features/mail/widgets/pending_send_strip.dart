@@ -28,6 +28,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/offline_send_service.dart';
 import '../../../widgets/common/undo_strip.dart';
 import '../providers/mail_providers.dart';
+import '../../../widgets/common/pane_navigator.dart';
 
 /// Письма в Исходящих с окном отмены (id «undosend_…»); срок — в sentAt.
 final pendingSendsProvider = StreamProvider.autoDispose<List<Email>>((ref) {
@@ -136,4 +137,24 @@ class _PendingSendStripState extends ConsumerState<PendingSendStrip> {
         ),
     ]));
   }
+}
+
+/// Низ открытого письма и беседы: «Отменить отправку» — над строкой ответа.
+/// Ответ с задержкой отправляют отсюда, а отменить его раньше можно было
+/// только в ленте (ревью 01.01.2027, UI-03). В области чтения полосу
+/// показывает лента рядом.
+class WithPendingSends extends StatelessWidget {
+  final Widget? child;
+  const WithPendingSends({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!PaneNavigator.isInside(context))
+            child == null ? const SafeArea(top: false, child: PendingSendStrip()) : const PendingSendStrip(),
+          ?child,
+        ],
+      );
 }

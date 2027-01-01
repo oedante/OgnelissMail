@@ -40,6 +40,9 @@ import 'project_screen.dart';
 import 'assignment_widgets.dart';
 import '../../core/utils/clock_format.dart';
 import '../../widgets/common/bottom_notices.dart';
+import '../../widgets/common/text_scale_cap.dart';
+import '../../widgets/ui/motion_widgets.dart';
+import '../../widgets/ui/app_dialog.dart';
 
 class AssignmentScreen extends ConsumerWidget {
   final String id;
@@ -54,8 +57,8 @@ class AssignmentScreen extends ConsumerWidget {
     final v = list?.where((x) => x.id == id).firstOrNull;
     if (v == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.tr('assignTitle'))),
-        body: list == null ? const Center(child: CircularProgressIndicator()) : const SizedBox.shrink(),
+        appBar: AppBar(title: BarTitle(l10n.tr('assignTitle'))),
+        body: list == null ? const LoadingCenter() : const SizedBox.shrink(),
       );
     }
     // Проект с этапами — свой экран (этапы, план, файлы, история).
@@ -226,7 +229,7 @@ class AssignmentScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.tr('assignTitle')),
+        title: BarTitle(l10n.tr('assignTitle')),
         actions: [
           Builder(
             builder: (bctx) => IconButton(
@@ -848,7 +851,7 @@ class AssignmentResult extends StatelessWidget {
 Future<String?> _askNote(BuildContext context, String title, String hint, {String? ok}) async {
   final l10n = AppLocalizations.of(context);
   final ctrl = TextEditingController();
-  final res = await showDialog<String>(
+  final res = await showAppDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),

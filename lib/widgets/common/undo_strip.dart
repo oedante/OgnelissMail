@@ -18,6 +18,7 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import 'undo_manager.dart';
+import '../../core/utils/motion.dart';
 
 /// Подложка строки поверх ленты: непрозрачная (письма под ней не
 /// просвечивают), спокойного оттенка акцента, с лёгкой тенью.
@@ -53,11 +54,10 @@ class FloatingStripSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reduce = MediaQuery.of(context).disableAnimations;
     return AnimatedSwitcher(
-      duration: reduce ? Duration.zero : const Duration(milliseconds: 200),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
+      duration: Motion.ms(context, Motion.expand),
+      switchInCurve: Motion.enter,
+      switchOutCurve: Motion.exit,
       transitionBuilder: (child, anim) => FadeTransition(
         opacity: anim,
         child: SlideTransition(

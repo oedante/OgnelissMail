@@ -28,17 +28,17 @@ const List<String> defaultCategories = [
 
 class CategoriesNotifier extends StateNotifier<List<String>> {
   final SharedPreferences _p;
-  static const _key = 'user_categories_v1';
+  static const key = 'user_categories_v1';
 
   CategoriesNotifier(this._p) : super(_load(_p));
 
   static List<String> _load(SharedPreferences p) {
-    final stored = p.getStringList(_key);
+    final stored = p.getStringList(key);
     if (stored == null || stored.isEmpty) return List.of(defaultCategories);
     return stored;
   }
 
-  Future<void> _persist() async => _p.setStringList(_key, state);
+  Future<void> _persist() async => _p.setStringList(key, state);
 
   Future<void> add(String name) async {
     final n = name.trim();
@@ -58,8 +58,9 @@ class CategoriesNotifier extends StateNotifier<List<String>> {
     await _persist();
   }
 
-  Future<void> resetToDefault() async {
-    state = List.of(defaultCategories);
+  /// Вернуть набор «из коробки» (StarterSet.categories — на языке приложения).
+  Future<void> resetToDefault(List<String> starter) async {
+    state = List.of(starter);
     await _persist();
   }
 

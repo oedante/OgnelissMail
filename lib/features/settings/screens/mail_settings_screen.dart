@@ -231,7 +231,7 @@ class MailSettingsScreen extends ConsumerWidget {
         );
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr(titleKey(part))), actions: const [FaqButton(section: 'mail')])),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr(titleKey(part))), actions: const [FaqButton(section: 'mail')])),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [

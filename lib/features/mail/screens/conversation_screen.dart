@@ -67,6 +67,7 @@ import '../../../widgets/common/peek_card.dart' show peekAnchorOf;
 import '../widgets/peek_helpers.dart';
 import '../providers/delivery_status_provider.dart' show deliveryTicksProvider, deliveryTickOf;
 import '../widgets/mail_find.dart';
+import '../widgets/pending_send_strip.dart';
 import '../widgets/quick_reply_bar.dart';
 import '../providers/drawer_prefs.dart' show convChatOrderProvider, quickReplyBarProvider;
 import '../providers/peek_buttons.dart';
@@ -84,6 +85,7 @@ import '../widgets/mail_marks.dart';
 import '../../../core/utils/motion.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Письма беседы и другие копии каждого из них (письмо самому себе лежит и в
 /// «Отправленных», и во «Входящих»: одна карточка с обеими метками папок;
@@ -334,7 +336,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   void _revealCard(String id, int index, int count, [int tries = 0]) {
     final ctx = _cardKeys[id]?.currentContext;
     if (ctx != null) {
-      unawaited(Scrollable.ensureVisible(ctx, alignment: 0.15, duration: Motion.ms(context, 250)));
+      unawaited(Scrollable.ensureVisible(ctx, alignment: 0.15, duration: Motion.ms(context, Motion.scroll)));
       return;
     }
     if (tries > 3 || !_scroll.hasClients) return;
@@ -507,7 +509,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                 extentRatio: 0.28,
                 armAt: 0.4,
                 background: tone.$1,
-                animated: settings.swipeAnimated && !settings.reduceMotion,
+                animated: settings.swipeAnimated && !Motion.off(context),
               ),
             ),
           ),
@@ -888,7 +890,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               key: _cardKeys.putIfAbsent(e.id, GlobalKey.new),
               child: AnimatedOpacity(
                 opacity: hit ? 1 : 0.4,
-                duration: const Duration(milliseconds: 150),
+                duration: Motion.ms(context, Motion.swap),
                 child: !hit
                     ? card
                     : DecoratedBox(
@@ -999,7 +1001,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           )),
           body: Stack(fit: StackFit.expand, children: [
             shown == null
-              ? const Center(child: CircularProgressIndicator())
+              ? const LoadingCenter()
               : shown.isEmpty
                   ? EmptyState(icon: AppIcons.forum, title: l10n.tr('convEmpty'))
                   : ReadableWidth(
@@ -1050,7 +1052,8 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               ? null
               : BottomObstacle(child: Padding(
                   padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-                  child: Material(
+                  child: WithPendingSends(
+                      child: Material(
                     color: theme.colorScheme.surface,
                     // Плавающая карточка (1.7.3) — отступы у неё свои.
                     child: SafeArea(
@@ -1061,7 +1064,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                         QuickReplyBar(key: ValueKey('qr_conv_${target.accountId}_${target.id}'), email: target),
                       ]),
                     ),
-                  ),
+                  )),
                 )),
         );
       },
@@ -1478,7 +1481,7 @@ class _ConversationPagerScreenState extends ConsumerState<ConversationPagerScree
 
   void _go(int page) {
     final c = _controller;
-    if (c != null) Motion.toPage(context, c, page, milliseconds: 220);
+    if (c != null) Motion.toPage(context, c, page);
   }
 
   @override
@@ -1489,7 +1492,7 @@ class _ConversationPagerScreenState extends ConsumerState<ConversationPagerScree
       builder: (context, snap) {
         final fresh = snap.data;
         if (fresh == null) {
-          return Scaffold(appBar: TextScaleCapBar(child: AppBar()), body: const Center(child: CircularProgressIndicator()));
+          return Scaffold(appBar: TextScaleCapBar(child: AppBar()), body: const LoadingCenter());
         }
         // Удалённые из беседы письма убираем, новые добавляем в конец —
         // так текущая страница остаётся на месте.

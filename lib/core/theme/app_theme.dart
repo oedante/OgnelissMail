@@ -11,6 +11,7 @@ import 'theme_palette.dart';
 import 'tokens.dart';
 import 'ui_fonts.dart';
 import 'field_border.dart';
+import '../utils/motion.dart';
 
 class AppColors {
   AppColors._();
@@ -103,6 +104,11 @@ class AppColors {
   /// theme_presets_test.dart, пары «muted/…».
   static Color mutedOn(ThemeData t) =>
       t.colorScheme.onSurface.withValues(alpha: t.brightness == Brightness.dark ? 0.65 : 0.70);
+
+  /// Мелкая (11) подпись в шапке ленты: шапка темнее экрана, с [mutedOn] на
+  /// ней было 4,34:1 (ревью 01.01.2027, UI-05).
+  static Color mutedOnBar(ThemeData t) =>
+      t.colorScheme.onSurface.withValues(alpha: t.brightness == Brightness.dark ? 0.72 : 0.80);
 
   // ─────────── Границы и подложки (аудит цветов 10.10.2026) ───────────
   // Замеры: подложка групп настроек (surfaceContainerLow) на светлой теме
@@ -285,9 +291,25 @@ class AppTheme {
       ? t
       : t.copyWith(appBarTheme: t.appBarTheme.copyWith(backgroundColor: t.colorScheme.surface));
 
-  /// Тема с переходами между экранами или без них.
-  static ThemeData withTransitions(ThemeData t, bool animated) =>
-      t.copyWith(pageTransitionsTheme: animated ? _animatedTransitions : _pageTransitions);
+  /// Тема с движением скорости [speed]: переходы между экранами и отклик
+  /// кнопок (01.01.2027).
+  static ThemeData withMotion(ThemeData t, MotionSpeed speed) => t.copyWith(
+        pageTransitionsTheme: speed == MotionSpeed.off ? _pageTransitions : _animatedTransitions,
+        filledButtonTheme: FilledButtonThemeData(style: _pressable(t.filledButtonTheme.style, speed)),
+        outlinedButtonTheme: OutlinedButtonThemeData(style: _pressable(t.outlinedButtonTheme.style, speed)),
+        textButtonTheme: TextButtonThemeData(style: _pressable(t.textButtonTheme.style, speed)),
+      );
+
+  /// Нажатая кнопка чуть «поджимает» углы и темнеет (Material 3: форма
+  /// отвечает на нажатие). Размер и место не меняются — соседние не прыгают.
+  static ButtonStyle? _pressable(ButtonStyle? style, MotionSpeed speed) {
+    final shape = style?.shape?.resolve(const <WidgetState>{});
+    if (style == null || shape is! RoundedRectangleBorder) return style;
+    return style.copyWith(
+      shape: _PressShape(shape),
+      animationDuration: Duration(milliseconds: (Motion.press * speed.factor).round()),
+    );
+  }
 
   /// «Оформление» поверх собранной темы (1.9.x, просьба владельца
   /// 31.10.2026): плотность, оттенок ленты и анимация — расширением темы
@@ -873,6 +895,25 @@ class AppTheme {
   }
 }
 
+/// Форма кнопки: нажатая — с углами поменьше. Сравнивается по значению:
+/// иначе собранная заново та же тема считалась бы другой и проигрывала
+/// смену темы (test/unit/theme_equality_test.dart).
+@immutable
+class _PressShape implements WidgetStateProperty<OutlinedBorder?> {
+  final RoundedRectangleBorder calm;
+  const _PressShape(this.calm);
+
+  @override
+  OutlinedBorder resolve(Set<WidgetState> states) =>
+      states.contains(WidgetState.pressed) ? calm.copyWith(borderRadius: calm.borderRadius * 0.55) : calm;
+
+  @override
+  bool operator ==(Object other) => other is _PressShape && other.calm == calm;
+
+  @override
+  int get hashCode => calm.hashCode;
+}
+
 /// Переход между экранами (1.5.6): новый экран выезжает справа на четверть
 /// ширины и проявляется, прежний уходит влево и гаснет — рисунок
 /// «затухания вперёд» Android 14, но 300 мс вместо 450 и с плавным
@@ -885,11 +926,11 @@ class SlideFadePageTransitionsBuilder extends PageTransitionsBuilder {
 
   // Без @override — как у NoPageTransitionsBuilder ниже.
   // ignore: annotate_overrides
-  Duration get transitionDuration => const Duration(milliseconds: 300);
+  Duration get transitionDuration => Motion.time(Motion.screen);
   // ignore: annotate_overrides
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 250);
+  Duration get reverseTransitionDuration => Motion.time(Motion.screenBack);
 
-  static const Curve _curve = Curves.easeOutCubic;
+  static const Curve _curve = Motion.enter;
 
   // Новый экран: справа к месту и обратно.
   static final Animatable<Offset> _inFromRight =
@@ -902,7 +943,7 @@ class SlideFadePageTransitionsBuilder extends PageTransitionsBuilder {
   static final Animatable<Offset> _inFromLeft =
       Tween<Offset>(begin: const Offset(-0.25, 0), end: Offset.zero).chain(CurveTween(curve: _curve));
   // Появляющийся экран проявляется за 70 % перехода, уходящий гаснет за 30 %.
-  static final Animatable<double> _fadeIn = CurveTween(curve: const Interval(0.0, 0.7, curve: Curves.easeOut));
+  static final Animatable<double> _fadeIn = CurveTween(curve: const Interval(0.0, 0.7, curve: Motion.enter));
   static final Animatable<double> _fadeOut =
       Tween<double>(begin: 1.0, end: 0.0).chain(CurveTween(curve: const Interval(0.0, 0.3)));
 

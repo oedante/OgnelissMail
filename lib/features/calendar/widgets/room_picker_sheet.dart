@@ -23,6 +23,7 @@ import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/ui/section_band.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Итог выбора: переговорная или «искать в адресной книге».
 sealed class RoomChoice {
@@ -156,7 +157,7 @@ class _RoomSheetState extends ConsumerState<_RoomSheet> {
             textAlign: TextAlign.center, style: TextStyle(color: AppColors.errorText(context))),
       );
     } else if (lists == null || (lists.isNotEmpty && rooms == null)) {
-      body = const Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: CircularProgressIndicator()));
+      body = const Padding(padding: EdgeInsets.all(Space.xl), child: LoadingCenter());
     } else if (lists.isEmpty || shown.isEmpty) {
       body = Padding(
         padding: const EdgeInsets.all(Space.xl),

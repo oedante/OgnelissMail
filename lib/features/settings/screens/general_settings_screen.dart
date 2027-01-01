@@ -30,7 +30,7 @@ class GeneralSettingsScreen extends ConsumerWidget {
     final notifier = ref.read(settingsProvider.notifier);
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('textScreenTitle')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('textScreenTitle')))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [

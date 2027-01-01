@@ -47,6 +47,7 @@ import '../providers/mail_providers.dart';
 import '../widgets/control_sheet.dart';
 import '../widgets/later_sheet.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 enum _Act { archive, delete, read, later, control, skip, flag }
 
@@ -205,7 +206,7 @@ class _TriageScreenState extends ConsumerState<TriageScreen> {
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(l10n.tr('triageTitle')),
+          BarTitle(l10n.tr('triageTitle')),
           if (!_loading && total > 0)
             Text(
               l10n.tr('triageProgress')
@@ -226,7 +227,7 @@ class _TriageScreenState extends ConsumerState<TriageScreen> {
               ),
       )),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingCenter()
           : current == null
               ? _summary(context, l10n, total)
               : SafeArea(
@@ -425,7 +426,13 @@ class _TriageScreenState extends ConsumerState<TriageScreen> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Icon(icon, size: Sizes.icon),
                 const SizedBox(height: 2),
-                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label,
+                      maxLines: 1,
+                      // Крупный шрифт: подписи шести кнопок — одного размера.
+                      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: TextScaleLimits.chrome)),
+                ),
               ]),
             ),
           ),

@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
+import 'package:ogneliss/features/mail/providers/account_look.dart';
 import 'package:ogneliss/core/theme/appearance.dart';
 import 'package:ogneliss/core/theme/ogneliss_look.dart';
 import 'package:ogneliss/core/theme/theme_palette.dart';
@@ -56,6 +57,15 @@ Map<String, (Color, Color)> _pairs(ThemeData t) {
       ('input', t.inputDecorationTheme.fillColor ?? s.surface),
     ])
       'muted/$n': (Color.alphaBlend(AppColors.mutedOn(t), bg), bg),
+    // Время обновления и ящик — мелко в шапке ленты (ревью 01.01.2027):
+    // шапка темы и шапка цвета ящика.
+    for (final (n, bg) in [
+      ('bar', t.appBarTheme.backgroundColor ?? s.surface),
+      ('navBar', t.navigationBarTheme.backgroundColor ?? s.surface),
+      for (final c in const [0xFF1565C0, 0xFF2E7D32, 0xFFC62828, 0xFF6A1B9A, 0xFFEF6C00, 0xFF00838F])
+        ('box${c.toRadixString(16)}', headerLook(AccountHeaderStyle.tint, Color(c), t).background!),
+    ])
+      'mutedBar/$n': (Color.alphaBlend(AppColors.mutedOnBar(t), bg), bg),
     // Беседа: фон, дата, чужое и своё письмо (27.12.2026).
     for (final (n, bg) in [
       ('thread', AppColors.threadFill(t)),

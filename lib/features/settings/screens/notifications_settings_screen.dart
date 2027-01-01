@@ -19,6 +19,8 @@ import '../../../services/notifications/notification_service.dart' show notifica
 import '../../../services/notifications/notification_text.dart' show NotificationLines;
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/ui/fit_label.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Отступ вложенных строк — по тексту строк группы.
 const _indent = Space.l + Sizes.icon + Space.l;
@@ -44,7 +46,7 @@ class NotificationsSettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('notifications')), actions: const [FaqButton(section: 'notify')])),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('notifications')), actions: const [FaqButton(section: 'notify')])),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
@@ -262,7 +264,7 @@ class NotificationsSettingsScreen extends ConsumerWidget {
 /// Время доставки в режиме фокуса: список, добавить, удалить.
 Future<void> _editDeliveryTimes(BuildContext context, WidgetRef ref, List<String> current) async {
   final times = [...current]..sort();
-  await showDialog<void>(
+  await showAppDialog<void>(
     context: context,
     builder: (ctx) => StatefulBuilder(builder: (ctx, setLocal) {
       final l10n = AppLocalizations.of(ctx);
@@ -332,7 +334,8 @@ class _NotificationLinesTileState extends ConsumerState<_NotificationLinesTile> 
       return Padding(
         padding: const EdgeInsets.only(top: Space.s),
         child: Row(children: [
-          Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+          Expanded(child: FitLabel(label, maxLines: 1, style: theme.textTheme.bodyMedium)),
+          const SizedBox(width: Space.s),
           SegmentedButton<int>(
             key: ValueKey('notifLines_${work ? 'work' : 'personal'}'),
             showSelectedIcon: false,

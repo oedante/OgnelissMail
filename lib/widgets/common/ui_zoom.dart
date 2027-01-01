@@ -69,6 +69,10 @@ abstract final class UiZoom {
     return zoom < 1 && !isIdentity(zoom) ? dp / zoom : dp;
   }
 
+  /// Высота строки-поля: Android просит 48, iPhone и компьютер — 44 (ревью
+  /// 01.01.2027, UI-05).
+  static double row(BuildContext context) => tap(context, Theme.of(context).platform == TargetPlatform.android ? 48 : 44);
+
   static (ThemeData, double, ThemeData)? _themed;
 
   /// Тема под масштаб: у кнопок область нажатия на экране — те же 48 точек

@@ -87,6 +87,7 @@ import '../../../services/mail/letter_fonts.dart';
 import '../../../core/theme/ui_font_loader.dart' show UiFontLoader;
 import '../widgets/own_font_pick.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Пересинхронизация запущена — строка у пункта вместо всплывающего
 /// уведомления (всплывающих сообщений в приложении нет).
@@ -157,7 +158,7 @@ class AccountScreen extends ConsumerWidget {
         SignatureChoicesNotifier.resolve(all, ref.watch(signatureChoicesProvider), account.id, reply: false)?.name;
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(account.displayName.isNotEmpty ? account.displayName : account.email))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(account.displayName.isNotEmpty ? account.displayName : account.email))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
@@ -294,7 +295,7 @@ class AccountScreen extends ConsumerWidget {
   static PreferredSizeWidget _subBar(AccountModel account, String title, ThemeData theme) => TextScaleCapBar(
           child: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(title),
+          BarTitle(title),
           Text(account.email,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -860,7 +861,7 @@ class AccountScreen extends ConsumerWidget {
         ];
     Future<bool> plaintextOk(BuildContext ctx) => confirmDestructive(ctx,
         title: l10n.tr('plaintextTitle'), message: l10n.tr('plaintextBody'), action: l10n.tr('plaintextAction'));
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(builder: (ctx, setLocal) {
         final head = Theme.of(ctx).textTheme.titleSmall;
@@ -993,7 +994,7 @@ class AccountScreen extends ConsumerWidget {
 
   static Future<void> _showPins(BuildContext context, WidgetRef ref, List<PinRule> pins) async {
     final l10n = AppLocalizations.of(context);
-    final revoke = await showDialog<bool>(
+    final revoke = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
@@ -1060,14 +1061,14 @@ class AccountScreen extends ConsumerWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
-                      height: 56,
+                      constraints: const BoxConstraints(minHeight: 56),
                       decoration: ShapeDecoration(
                         // Цвет и градиент вместе ShapeDecoration не принимает.
                         color: look.gradient == null ? (look.background ?? theme.colorScheme.surface) : null,
                         gradient: look.gradient,
                         shape: look.shape ?? const Border(),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                      padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.xs),
                       child: Row(children: [
                         CircleAvatar(radius: 16, backgroundColor: c,
                             child: Text(initialOf(account.displayName.isNotEmpty ? account.displayName : account.email),
@@ -1095,8 +1096,12 @@ class AccountScreen extends ConsumerWidget {
                     spacing: Space.m,
                     runSpacing: Space.m,
                     children: [
-                      for (final p in AccountsNotifier.accountPalette)
-                        InkResponse(
+                      for (final (i, p) in AccountsNotifier.accountPalette.indexed)
+                        Semantics(
+                          label: '${l10n.tr('accountColor')} ${i + 1}',
+                          button: true,
+                          selected: p == color,
+                          child: InkResponse(
                           onTap: () async {
                             setLocal(() => color = p);
                             await ref.read(accountsProvider.notifier).setAccountColor(account.id, p);
@@ -1114,7 +1119,7 @@ class AccountScreen extends ConsumerWidget {
                             ),
                             child: p == color ? Icon(AppIcons.check, color: onAccountColor(Color(p))) : null,
                           ),
-                        ),
+                        )),
                     ],
                   ),
                   const SizedBox(height: Space.l),
@@ -1262,7 +1267,7 @@ class AccountScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final ctl = TextEditingController(
         text: account.displayName.toLowerCase() == account.email.toLowerCase() ? '' : account.displayName);
-    final name = await showDialog<String>(
+    final name = await showAppDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,

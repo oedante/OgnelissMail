@@ -7,6 +7,7 @@
 // сначала закрывает то, что открыто в панели.
 
 import 'package:material_ui/material_ui.dart';
+import '../../core/utils/motion.dart';
 
 class PaneNavigator extends StatefulWidget {
   final Widget child;
@@ -18,9 +19,9 @@ class PaneNavigator extends StatefulWidget {
   /// Открыть страницу в панели: мягкое появление, как смена письма.
   static Future<T?> push<T>(BuildContext context, Widget page) => Navigator.of(context).push<T>(PageRouteBuilder<T>(
         pageBuilder: (_, _, _) => page,
-        transitionDuration: const Duration(milliseconds: 150),
-        reverseTransitionDuration: const Duration(milliseconds: 120),
-        transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
+        transitionDuration: Motion.ms(context, Motion.swap),
+        reverseTransitionDuration: Motion.ms(context, Motion.press),
+        transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a.drive(CurveTween(curve: Motion.enter)), child: child),
       ));
 
   @override

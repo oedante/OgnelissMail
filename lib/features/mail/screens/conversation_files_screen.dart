@@ -35,6 +35,8 @@ import '../../../widgets/ui/file_type_icon.dart';
 import '../providers/mail_providers.dart';
 import 'attachment_preview_screen.dart';
 import '../../../widgets/common/quick_long_press.dart' show SecondaryTap;
+import '../../../widgets/common/text_scale_cap.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Вложение беседы и его письмо.
 typedef ConversationFile = ({EmailAttachment file, EmailModel email});
@@ -156,7 +158,7 @@ class _ConversationFilesScreenState extends ConsumerState<ConversationFilesScree
 
   Widget _filesTab(AppLocalizations l10n, ThemeData theme) {
     final files = _files;
-    if (files == null) return const Center(child: CircularProgressIndicator());
+    if (files == null) return const LoadingCenter();
     if (files.isEmpty) return _empty(l10n.tr('convFilesNone'));
     return ListView.builder(
       itemCount: files.length,
@@ -173,7 +175,7 @@ class _ConversationFilesScreenState extends ConsumerState<ConversationFilesScree
           title: Text(f.file.name, maxLines: 2, overflow: TextOverflow.ellipsis),
           subtitle: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: _loading.contains(key)
-              ? const SizedBox.square(dimension: Sizes.iconRow, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const BusyDot(size: Sizes.iconRow)
               : _failed.contains(key)
                   ? Tooltip(
                       message: l10n.tr('convFileRetry'),
@@ -188,7 +190,7 @@ class _ConversationFilesScreenState extends ConsumerState<ConversationFilesScree
 
   Widget _linksTab(AppLocalizations l10n, ThemeData theme) {
     final links = _linkList;
-    if (links == null) return const Center(child: CircularProgressIndicator());
+    if (links == null) return const LoadingCenter();
     if (links.isEmpty) return _empty(l10n.tr('convLinksNone'));
     return ListView.builder(
       itemCount: links.length,
@@ -227,7 +229,7 @@ class _ConversationFilesScreenState extends ConsumerState<ConversationFilesScree
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.tr('convFilesTitle')),
+          title: BarTitle(l10n.tr('convFilesTitle')),
           bottom: TabBar(tabs: [
             Tab(text: count('convFilesTab', _files)),
             Tab(text: count('convLinksTab', _linkList)),

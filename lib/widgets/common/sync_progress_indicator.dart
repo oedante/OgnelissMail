@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import '../../core/theme/app_theme.dart';
 import 'inline_notice.dart' show showInlineError;
 import '../../l10n/app_localizations.dart';
+import '../../core/utils/motion.dart';
 
 enum SyncStatus { idle, syncing, success, error }
 
@@ -35,7 +36,7 @@ class SyncProgressIndicator extends ConsumerWidget {
         if (status == SyncStatus.syncing)
           TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: progress),
-            duration: const Duration(milliseconds: 300),
+            duration: Motion.ms(context, Motion.screen),
             builder: (_, value, _) => LinearProgressIndicator(
               value: value > 0 ? value : null,
               minHeight: 2,

@@ -87,7 +87,7 @@ class _DeliveryScheduleScreenState extends ConsumerState<DeliveryScheduleScreen>
         .toList();
     final now = SyncSchedule.inWindow();
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('scheduleTitle')), actions: [
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('scheduleTitle')), actions: [
         HelpButton(text: l10n.tr('scheduleHelp'), title: l10n.tr('scheduleTitle')),
       ])),
       body: ListView(

@@ -11,12 +11,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/models/account_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/accounts/account_labels.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Спросить название ящика [account] и сохранить. [ask] — предложение после
 /// добавления ящика: заголовок-вопрос, пояснение и «Пропустить».
 Future<void> showAccountLabelDialog(BuildContext context, WidgetRef ref, AccountModel account,
     {bool ask = false}) async {
-  final value = await showDialog<String>(
+  final value = await showAppDialog<String>(
     context: context,
     builder: (ctx) => _AccountLabelDialog(
       account: account,

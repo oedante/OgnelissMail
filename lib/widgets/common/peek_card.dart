@@ -33,7 +33,9 @@ import '../../core/theme/tokens.dart';
 import '../navigation/app_bottom_bar.dart' show BarIsland;
 import 'quick_long_press.dart';
 import '../../l10n/app_localizations.dart';
+import 'text_scale_cap.dart';
 import 'ui_zoom.dart';
+import '../../core/utils/motion.dart';
 
 /// Кнопка под карточкой (или пункт меню).
 class PeekAction {
@@ -97,13 +99,12 @@ Future<void> showPeekCard(
   VoidCallback? onCustomize,
   String? customizeLabel,
 }) {
-  final reduce = MediaQuery.of(context).disableAnimations;
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
-    transitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 220),
+    transitionDuration: Motion.ms(context, Motion.menu),
     pageBuilder: (ctx, _, _) => _PeekOverlay(
         anchor: anchor,
         card: card,
@@ -115,7 +116,7 @@ Future<void> showPeekCard(
         onCustomize: onCustomize,
         customizeLabel: customizeLabel),
     transitionBuilder: (ctx, anim, _, child) => FadeTransition(
-      opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+      opacity: CurvedAnimation(parent: anim, curve: Motion.enter),
       child: child,
     ),
   );
@@ -213,12 +214,11 @@ class _PeekOverlayState extends State<_PeekOverlay> {
     if (!_expanded) return;
     // Список — целиком на экране: карточка поднимается сама (место по
     // высоте), а если всё не помещается — прокрутка к списку.
-    final reduce = MediaQuery.of(context).disableAnimations;
-    unawaited(Future<void>.delayed(reduce ? Duration.zero : const Duration(milliseconds: 220), () {
+    unawaited(Future<void>.delayed(Motion.ms(context, Motion.expand + 20), () {
       final ctx = _listKey.currentContext;
       if (!mounted || ctx == null || !ctx.mounted) return;
       unawaited(Scrollable.ensureVisible(ctx,
-          alignment: 1.0, duration: reduce ? Duration.zero : const Duration(milliseconds: 180)));
+          alignment: 1.0, duration: Motion.ms(ctx, Motion.scroll)));
     }));
   }
 
@@ -226,7 +226,6 @@ class _PeekOverlayState extends State<_PeekOverlay> {
   Widget build(BuildContext context) {
     final insets = _safe(MediaQuery.of(context));
     final open = widget.onOpen;
-    final reduce = MediaQuery.of(context).disableAnimations;
     final actions = [
       ...widget.actions,
       if (widget.more.isNotEmpty && !widget.moreOpen)
@@ -277,8 +276,8 @@ class _PeekOverlayState extends State<_PeekOverlay> {
                       ],
                       // «Ещё» — все действия по группам, здесь же.
                       AnimatedSize(
-                        duration: reduce ? Duration.zero : const Duration(milliseconds: 200),
-                        curve: Curves.easeOutCubic,
+                        duration: Motion.ms(context, Motion.expand),
+                        curve: Motion.move,
                         alignment: Alignment.topCenter,
                         child: _expanded
                             ? Padding(
@@ -456,7 +455,9 @@ class _PeekLayout extends SingleChildLayoutDelegate {
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    final want = (anchor?.width ?? constraints.maxWidth + 2 * Space.m).clamp(280.0, 560.0).toDouble() - 2 * Space.m;
+    // Не уже 360: у узкого списка на планшете подписи шести кнопок
+    // становились нечитаемо мелкими (01.01.2027).
+    final want = (anchor?.width ?? constraints.maxWidth + 2 * Space.m).clamp(360.0, 560.0).toDouble() - 2 * Space.m;
     final w = math.min(want, constraints.maxWidth);
     return BoxConstraints(minWidth: w, maxWidth: w, maxHeight: constraints.maxHeight);
   }
@@ -485,9 +486,9 @@ class _Lift extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final anim = ModalRoute.of(context)?.animation;
-    if (anim == null || MediaQuery.of(context).disableAnimations) return child;
+    if (anim == null || Motion.off(context)) return child;
     return ScaleTransition(
-      scale: Tween(begin: 0.96, end: 1.0).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutBack)),
+      scale: Tween(begin: 0.96, end: 1.0).animate(CurvedAnimation(parent: anim, curve: Motion.enter)),
       child: child,
     );
   }
@@ -558,7 +559,6 @@ class _PeekActionsRowState extends State<PeekActionsRow> implements HoldTarget {
     while (_keys.length < actions.length) {
       _keys.add(GlobalKey());
     }
-    final reduce = MediaQuery.of(context).disableAnimations;
     const labelPadding = 2.0;
     final row = Padding(
         padding: const EdgeInsets.symmetric(vertical: Space.s, horizontal: Space.xs),
@@ -586,7 +586,7 @@ class _PeekActionsRowState extends State<PeekActionsRow> implements HoldTarget {
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
                           AnimatedScale(
                             scale: _hi == i ? 1.15 : 1.0,
-                            duration: reduce ? Duration.zero : const Duration(milliseconds: 120),
+                            duration: Motion.ms(context, Motion.press),
                             child: Container(
                               width: 44,
                               height: 44,
@@ -649,16 +649,15 @@ int? _hitIndex(List<GlobalKey> keys, Offset global) {
 /// столбик пунктов над кнопкой [anchor], фон размыт. Провести палец на пункт
 /// и отпустить — пункт выполнен; или отпустить и коснуться.
 Future<void> showHoldMenu(BuildContext context, {required Rect anchor, required List<PeekAction> items}) {
-  final reduce = MediaQuery.of(context).disableAnimations;
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
-    transitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 180),
+    transitionDuration: Motion.ms(context, Motion.menu),
     pageBuilder: (ctx, _, _) => _HoldMenuOverlay(anchor: anchor, items: items),
     transitionBuilder: (ctx, anim, _, child) => FadeTransition(
-      opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+      opacity: CurvedAnimation(parent: anim, curve: Motion.enter),
       child: child,
     ),
   );
@@ -878,17 +877,16 @@ Future<T?> showAnchoredMenu<T>(
   Widget? header,
   Widget? footer,
 }) {
-  final reduce = MediaQuery.of(context).disableAnimations;
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
-    transitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 160),
+    transitionDuration: Motion.ms(context, Motion.menu),
     pageBuilder: (ctx, _, _) => _AnchoredMenuOverlay<T>(
         anchor: anchor, entries: entries, selected: selected, header: header, footer: footer),
     transitionBuilder: (ctx, anim, _, child) => FadeTransition(
-      opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+      opacity: CurvedAnimation(parent: anim, curve: Motion.enter),
       child: child,
     ),
   );
@@ -1097,10 +1095,13 @@ class PeekLabel extends StatelessWidget {
   /// Один размер для подписей ряда: по самой длинной из тех, что почти
   /// помещаются. [width] — место подписи.
   static double fitOf(BuildContext context, Iterable<String> labels, {required double width, TextStyle? style}) {
+    // Крупный шрифт телефона: «В архив» вдвое крупнее соседнего
+    // «Переместить» — ряд уменьшается сильнее, но остаётся крупнее обычного.
+    final large = context.isLargeText;
     var fit = 1.0;
     for (final label in labels) {
       final f = _fit(context, label, style, width);
-      if (f >= _minRowFit) fit = math.min(fit, f);
+      if (f >= _minRowFit || large) fit = math.min(fit, large ? math.max(f, 0.6) : f);
     }
     return fit;
   }

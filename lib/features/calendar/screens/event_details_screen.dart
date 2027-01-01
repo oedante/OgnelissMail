@@ -6,6 +6,7 @@
 
 import '../../contacts/person_names.dart' show personNamesProvider, fullPersonNameProvider, bestPersonName;
 import '../../../widgets/ui/settings_group.dart';
+import '../../../core/utils/category_colors.dart';
 import '../../../core/utils/text_safe.dart';
 import '../../../core/utils/linkify.dart';
 import '../../../core/security/link_opener.dart' show LinkOpener;
@@ -60,6 +61,7 @@ import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/wheel_pickers.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Событие по (id, аккаунт) — поток: правка или синхронизация обновляют экран.
 final eventByIdProvider =
@@ -83,7 +85,7 @@ class EventDetailsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final async = ref.watch(eventByIdProvider((eventId, accountId)));
     return async.when(
-      loading: () => Scaffold(appBar: TextScaleCapBar(child: _bar(context)), body: const Center(child: CircularProgressIndicator())),
+      loading: () => Scaffold(appBar: TextScaleCapBar(child: _bar(context)), body: const LoadingCenter()),
       error: (e, _) => Scaffold(appBar: TextScaleCapBar(child: _bar(context)), body: Center(child: Text('${l10n.error}: ${shownErrorText(e, l10n)}'))),
       data: (event) {
         if (event == null) {
@@ -338,7 +340,10 @@ class _EventDetails extends ConsumerWidget {
                 _showAsLabel(e.showAs, l10n),
                 if (e.isPrivate) l10n.tr('privateEvent'),
               ].join(' · '),
-              leadingColor: account != null ? Color(account.colorValue) : null,
+              // На тёмной теме цвет ящика светлее: тёмно-синий значок терялся.
+              leadingColor: account != null
+                  ? CategoryColors.ink(Color(account.colorValue), dark: Theme.of(context).brightness == Brightness.dark)
+                  : null,
             ),
             // Мой ответ на чужую встречу (1.6.34): принять, под вопросом,
             // отклонить, предложить новое время — прямо из календаря.
@@ -1292,7 +1297,7 @@ class _EventFilesSectionState extends ConsumerState<_EventFilesSection> {
                 ? Text(l10n.tr('error'), style: TextStyle(color: theme.colorScheme.error))
                 : (f.size > 0 ? Text(size(f.size)) : null),
             trailing: _busy.contains(f.id)
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const BusyDot()
                 : const Icon(AppIcons.download),
             onTap: () => unawaited(_open(f)),
           ),

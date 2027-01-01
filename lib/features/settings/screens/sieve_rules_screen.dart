@@ -37,6 +37,8 @@ import '../../mail/providers/mail_providers.dart' show accountsProvider, activeA
 import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Папки ящика для «Переложить в папку»: (путь для Sieve, подпись).
 Future<List<FilterFolder>> _sieveFolders(AppDatabase db, String accountId) async {
@@ -217,7 +219,7 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
         port.text = '${found.port}';
       }));
     }
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('sieveServer')),
@@ -297,7 +299,7 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
     final accounts = _accounts;
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('sieveTitle')),
+        title: BarTitle(l10n.tr('sieveTitle')),
         actions: [
           if (acc != null)
             IconButton(tooltip: l10n.tr('sieveServer'), icon: const Icon(AppIcons.dns), onPressed: _serverDialog),
@@ -371,12 +373,12 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
                       ]),
                     ),
                   if (_loading && st == null)
-                    const Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: CircularProgressIndicator()))
+                    const Padding(padding: EdgeInsets.all(Space.xl), child: LoadingCenter())
                   else if (st != null) ...[
                     SettingsSectionTitle(
                       l10n.tr('sieveRulesSection'),
                       trailing: _saving
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const BusyDot(size: 18)
                           : null,
                     ),
                     if (_rules.isEmpty)
@@ -534,7 +536,7 @@ class _ScriptEditorState extends ConsumerState<_ScriptEditor> {
       listenable: _c,
       child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(_base.scriptName),
+        title: BarTitle(_base.scriptName),
         actions: [
           _saving
               ? const Padding(

@@ -121,11 +121,15 @@ import '../../mail/screens/attachment_hub_screen.dart' show PickedHubFile;
 import '../minimized_compose.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../services/speech/spoken_people.dart';
+import '../../../services/speech/dictation.dart' show Dictation;
 import '../../../widgets/common/dictation_strip.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../mail/widgets/scheduled_sends.dart' show pickSendTime, plannedLabel;
 import '../../mail/widgets/later_sheet.dart' show laterWhenLabel;
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/motion_widgets.dart';
+import '../../../core/utils/motion.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 
 class ComposeScreen extends ConsumerStatefulWidget {
@@ -2005,7 +2009,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         ],
         child: ConstrainedBox(
           // Палец попадает и в узкую строку.
-          constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
+          constraints: BoxConstraints(minHeight: UiZoom.row(context)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(AppIcons.waving_hand, size: 16, color: scheme.primary),
             const SizedBox(width: Space.xs),
@@ -2732,7 +2736,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       border: InputBorder.none,
                       filled: false,
                       contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                      constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
+                      constraints: BoxConstraints(minHeight: UiZoom.row(context)),
                     ),
                     style: theme.textTheme.titleMedium,
                     textCapitalization: TextCapitalization.sentences,
@@ -2913,51 +2917,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
             context,
             Row(
               children: [
-                // Инструменты прокручиваются, если не помещаются (узкий
-                // экран, крупный шрифт), — «Отправить» всегда на месте справа.
-                Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(children: [
-                IconButton(icon: const Icon(AppIcons.attach_file), onPressed: _pickAttachments, tooltip: l10n.tr('attachFile')),
-                DictationButton(field: _dictation, enabled: !_isSending),
-                IconButton(
-                  icon: const Icon(AppIcons.article),
-                  onPressed: _insertTemplate,
-                  tooltip: l10n.tr('templates'),
-                ),
-                IconButton(
-                  icon: const Icon(AppIcons.draw),
-                  onPressed: () => _showSignaturePicker(l10n),
-                  tooltip: l10n.tr('insertSignature'),
-                ),
-                // «Отправить позже» — под рукой внизу (Ф5, docs/plan/UI_REDESIGN.md);
-                // раньше только в меню «⋮» вверху.
-                // 1.6.49: те же быстрые варианты, что и по удержанию
-                // «Отправить» (через час, завтра в 9…), и «Выбрать время».
-                Builder(
-                  builder: (button) => IconButton(
-                    icon: const Icon(AppIcons.schedule_send),
-                    onPressed: _isSending ? null : () => _sendLaterMenu(button, l10n, settings),
-                    tooltip: l10n.tr('scheduleSend'),
-                  ),
-                ),
-                // «Aa» — панель форматирования (жирный, списки, цвет…).
-                if (_useHtmlEditor)
-                  IconButton(
-                    tooltip: l10n.tr('formatting'),
-                    isSelected: _showFormatting ?? false,
-                    icon: const Icon(AppIcons.text_format),
-                    selectedIcon: Icon(AppIcons.text_format, color: theme.colorScheme.primary),
-                    onPressed: () {
-                      final v = !(_showFormatting ?? false);
-                      setState(() => _showFormatting = v);
-                      _editor.showToolbar(v);
-                    },
-                  ),
-                    ]),
-                  ),
-                ),
+                // Инструменты, которым не хватило места (узкий экран,
+                // крупный шрифт), — в «Ещё» с подписями; раньше ряд
+                // прокручивался, и о них не знали (ревью 01.01.2027).
+                Expanded(child: _tools(l10n, settings, theme)),
                 const SizedBox(width: Space.s),
                 _sendButton(l10n, settings),
               ],
@@ -2966,6 +2929,72 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         ],
       ),
     ))));
+  }
+
+  /// Инструменты нижней панели: вложение и микрофон — всегда на виду.
+  Widget _tools(AppLocalizations l10n, AppSettings settings, ThemeData theme) {
+    void later(BuildContext button) => _sendLaterMenu(button, l10n, settings);
+    void formatting() {
+      final v = !(_showFormatting ?? false);
+      setState(() => _showFormatting = v);
+      _editor.showToolbar(v);
+    }
+
+    final tools = <({IconData icon, String label, void Function(BuildContext)? run, bool? on})>[
+      (icon: AppIcons.article, label: l10n.tr('templates'), run: (_) => _insertTemplate(), on: null),
+      (icon: AppIcons.draw, label: l10n.tr('insertSignature'), run: (_) => _showSignaturePicker(l10n), on: null),
+      // «Отправить позже» — под рукой внизу (Ф5, docs/plan/UI_REDESIGN.md);
+      // раньше только в меню «⋮» вверху.
+      // 1.6.49: те же быстрые варианты, что и по удержанию
+      // «Отправить» (через час, завтра в 9…), и «Выбрать время».
+      (icon: AppIcons.schedule_send, label: l10n.tr('scheduleSend'), run: _isSending ? null : later, on: null),
+      // «Aa» — панель форматирования (жирный, списки, цвет…).
+      if (_useHtmlEditor)
+        (icon: AppIcons.text_format, label: l10n.tr('formatting'), run: (_) => formatting(), on: _showFormatting ?? false),
+    ];
+    return LayoutBuilder(builder: (context, box) {
+      final rest = [...tools];
+      final all = (box.maxWidth / UiZoom.tap(context)).floor();
+      // Совсем узко (крупный шрифт на маленьком телефоне) — и микрофон в «Ещё».
+      final mic = Dictation.supported && all >= 3;
+      if (Dictation.supported && !mic) {
+        rest.insert(0, (
+          icon: AppIcons.mic,
+          label: l10n.tr('dictate'),
+          run: _isSending ? null : (_) => unawaited(_dictation.toggle(context, ref)),
+          on: null,
+        ));
+      }
+      final places = all - (mic ? 2 : 1);
+      final shown = places >= rest.length ? rest.length : (places - 1).clamp(0, rest.length);
+      return Row(children: [
+        IconButton(icon: const Icon(AppIcons.attach_file), onPressed: _pickAttachments, tooltip: l10n.tr('attachFile')),
+        if (mic) DictationButton(field: _dictation, enabled: !_isSending),
+        for (final t in rest.take(shown))
+          Builder(
+            builder: (button) => IconButton(
+              tooltip: t.label,
+              isSelected: t.on,
+              icon: Icon(t.icon),
+              selectedIcon: Icon(t.icon, color: theme.colorScheme.primary),
+              onPressed: t.run == null ? null : () => t.run!(button),
+            ),
+          ),
+        if (shown < rest.length)
+          Builder(
+            builder: (button) => AppMenuButton<int>(
+              key: const ValueKey('compose_more_tools'),
+              tooltip: l10n.tr('more'),
+              itemBuilder: (_) => [
+                for (final (i, t) in rest.indexed.skip(shown))
+                  AppMenuEntry(value: i, label: t.label, icon: t.icon, enabled: t.run != null),
+              ],
+              onSelected: (i) => rest[i].run?.call(button),
+              icon: const Icon(AppIcons.more_horiz),
+            ),
+          ),
+      ]);
+    });
   }
 
   /// Нижняя панель письма. На телефоне по выключателю «Панель островом» —
@@ -3004,20 +3033,22 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// открывало барабаны.
   Widget _sendButton(AppLocalizations l10n, AppSettings settings) {
     final busy = _isSending || _shrinking;
-    final icon = busy
-        ? SizedBox(
-            width: Sizes.iconRow,
-            height: Sizes.iconRow,
-            // Кнопка в это время серая: белый круг на ней не был виден.
-            child: CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).colorScheme.onSurfaceVariant),
-          )
-        : Icon(_planned == null ? AppIcons.send : AppIcons.schedule_send);
+    final icon = BusyIcon(
+      busy: busy,
+      // Кнопка в это время серая: белый круг на ней не был виден.
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      icon: Icon(_planned == null ? AppIcons.send : AppIcons.schedule_send),
+    );
     void send() => _sendOrPlan(l10n, settings);
     final label = l10n.tr(_planned == null ? 'send' : 'scheduleSend');
-    final wide = MediaQuery.sizeOf(context).width >= 400;
+    // Подпись — если кроме неё помещаются и инструменты: с крупным шрифтом
+    // «Отправить» занимало почти всю панель.
+    final wide = MediaQuery.sizeOf(context).width >= 400 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0);
     // Без всплывающей подсказки: она тоже открывается долгим нажатием и
     // перехватывала бы меню.
-    return Semantics(
+    // MergeSemantics: удержание — действие самой кнопки; отдельно оно
+    // прилипало ко всему экрану без названия (01.01.2027).
+    return MergeSemantics(child: Semantics(
       onLongPressHint: l10n.tr('scheduleSend'),
       child: Builder(
         builder: (button) => QuickLongPress(
@@ -3040,7 +3071,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                 ),
         ),
       ),
-    );
+    ));
   }
 
   /// Меню «Отправить позже» над кнопкой [button].
@@ -3543,7 +3574,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           child: InkResponse(
             onTap: onTap,
             radius: 20,
-            child: SizedBox(width: UiZoom.tap(context, 44), height: UiZoom.tap(context, 44), child: Center(child: child)),
+            child: SizedBox(width: UiZoom.row(context), height: UiZoom.row(context), child: Center(child: child)),
           ),
         ),
       );
@@ -3612,7 +3643,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                 final e = entries.where((x) => x.key == sel?.value).firstOrNull;
                 if (e == null) return const SizedBox.shrink();
                 final marked = e.account.isSharedMailbox || e.alias != null;
-                return Text(
+                final name = Text(
                   e.alias ?? _accountName(e.account),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -3620,6 +3651,26 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     color: marked ? kSharedMailboxColor : null,
                     fontWeight: marked ? FontWeight.w600 : null,
                   ),
+                );
+                // Адресов отправки несколько — адрес под именем: два ящика с
+                // одним именем по портрету не отличить (ревью 01.01.2027,
+                // UI-02). Длинный — второй строкой: домен виден всегда.
+                final address = e.alias != null
+                    ? l10n.tr('fromOnBehalfVia').replaceAll('{account}', e.account.email)
+                    : e.account.email;
+                if (entries.length < 2 || address == (e.alias ?? _accountName(e.account))) return name;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    name,
+                    Text(
+                      address,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context)),
+                    ),
+                  ],
                 );
               },
               onChanged: (key) {
@@ -3747,7 +3798,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       filled: false,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: Space.s),
-                      constraints: recipients.isEmpty ? BoxConstraints(minHeight: UiZoom.tap(context, 44)) : null,
+                      constraints: recipients.isEmpty ? BoxConstraints(minHeight: UiZoom.row(context)) : null,
                     ),
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
@@ -3819,13 +3870,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           // Нажатие в любом месте строки — к вводу адреса: раньше ввод
           // открывался только по узкому полю справа от плашек (11.10.2026).
           Expanded(
-            child: GestureDetector(
+            child: Semantics(
+              label: label,
+              child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: editing ? () => focusNode.requestFocus() : () => _openField(controller),
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
+                constraints: BoxConstraints(minHeight: UiZoom.row(context)),
                 child: Align(alignment: Alignment.centerLeft, child: content),
               ),
+            ),
             ),
           ),
           ?trailing,
@@ -3839,7 +3893,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         final over = candidates.isNotEmpty;
         final target = _dragFrom != null && !identical(_dragFrom, recipients) && !over;
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+          duration: Motion.ms(context, Motion.press),
+          curve: Motion.enter,
           decoration: BoxDecoration(
             color: over
                 ? scheme.primaryContainer.withValues(alpha: 0.55)
@@ -3967,7 +4022,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         onPressed: onTap,
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: Space.s),
-          minimumSize: Size(48, UiZoom.tap(context, 44)),
+          minimumSize: Size(48, UiZoom.row(context)),
           visualDensity: VisualDensity.standard,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
@@ -4929,7 +4984,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
 
   Future<void> _saveCurrentAsGroup(BuildContext ctx, WidgetRef ref2, AppLocalizations l10n) async {
     final ctrl = TextEditingController();
-    final name = await showDialog<String>(
+    final name = await showAppDialog<String>(
       context: ctx,
       builder: (dctx) => AlertDialog(
         title: Text(l10n.tr('groupName')),
@@ -5027,7 +5082,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           if (!snap.hasData) {
             return snap.hasError
                 ? Padding(padding: const EdgeInsets.all(Space.xl), child: Text('${l10n.error}: ${snap.error}'))
-                : const Padding(padding: EdgeInsets.all(Space.xxl), child: Center(child: CircularProgressIndicator()));
+                : const Padding(padding: EdgeInsets.all(Space.xxl), child: LoadingCenter());
           }
           final r = snap.data!;
           if (r.people.isEmpty) {

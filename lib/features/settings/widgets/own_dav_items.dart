@@ -27,6 +27,7 @@ import '../../../services/security/managed_config.dart' show ManagedPolicy;
 import '../../../services/sync/sync_service.dart';
 import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/ui/settings_group.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class OwnDavItems extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -293,9 +294,7 @@ class _OwnDavFormState extends ConsumerState<OwnDavForm> {
                   ),
                   FilledButton(
                     onPressed: _busy ? null : _save,
-                    child: _busy
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : Text(l10n.tr('save')),
+                    child: BusyLabel(busy: _busy, child: Text(l10n.tr('save'))),
                   ),
                 ]),
               ],

@@ -60,7 +60,7 @@ class SwipeSettingsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('swipeSettings')), actions: [
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('swipeSettings')), actions: [
         HelpButton(
             text: l10n.tr(settings.swipeTwoStep ? 'swipeTwoStepHint' : 'swipeSingleHint'),
             title: l10n.tr('swipeSettings')),
@@ -121,6 +121,7 @@ class SwipeSettingsScreen extends ConsumerWidget {
               only: conversationSwipeActions,
             ),
           ]),
+          const SizedBox(height: Space.m),
           // Живой свайп (1.6.21): значок виден сразу, у порога — отклик.
           // Короткий и длинный свайп (2.2.0, решение владельца 10.11.2026) —
           // по желанию; по умолчанию два действия — кнопки на выбор.

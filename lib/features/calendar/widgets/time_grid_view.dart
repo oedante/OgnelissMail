@@ -12,6 +12,8 @@
 // прокрутки (не меньше 32 точек — иначе прокрутка, как раньше). Длинная
 // встреча через ночь (больше 4 часов) ночь не разворачивает.
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import '../../../widgets/common/quick_long_press.dart';
 import '../../../core/theme/app_icons.dart';
@@ -26,6 +28,7 @@ import '../calendar_data.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../../../core/utils/clock_format.dart';
 import '../../../core/utils/app_date_format.dart';
+import '../../../widgets/ui/fit_label.dart';
 
 class TimeGridView extends StatefulWidget {
   /// Первый день.
@@ -366,7 +369,9 @@ class _TimeGridViewState extends State<TimeGridView> {
           children: [
             // Пустое место: нажатие — новая встреча на это время (по 30 мин).
             Positioned.fill(
-              child: GestureDetector(
+              child: Semantics(
+                label: '${AppDateFormat.weekday(context, day)}, ${AppDateFormat.dayMonth(context, day)}',
+                child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTapUp: (d) {
                   final minutes = scale.minutesAt(d.localPosition.dy).floor();
@@ -385,6 +390,7 @@ class _TimeGridViewState extends State<TimeGridView> {
                         : null,
                   ),
                 ),
+              ),
               ),
             ),
             for (final it in layout) _eventBlock(theme, it, w, scale),
@@ -448,7 +454,11 @@ class _TimeGridViewState extends State<TimeGridView> {
                 : null,
             padding: const EdgeInsets.fromLTRB(5, 2, Space.xs, 2),
             child: LayoutBuilder(builder: (context, b) {
-              final roomy = b.maxHeight >= 34;
+              // Со шрифтом телефона: при крупном две строки не влезали.
+              final k = MediaQuery.textScalerOf(context).scale(10) / 10;
+              final roomy = b.maxHeight >= 27 * k;
+              final small = math.min(11.5, b.maxHeight / (1.2 * k));
+              final timeStyle = TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 10.5, height: 1.2);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -461,11 +471,11 @@ class _TimeGridViewState extends State<TimeGridView> {
                       Expanded(
                         child: Text(
                           roomy ? e.title : '$time ${e.title}',
-                          maxLines: roomy && b.maxHeight > 50 ? 2 : 1,
+                          maxLines: roomy && b.maxHeight > 42 * k ? 2 : 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: fg,
-                            fontSize: 11.5,
+                            fontSize: roomy ? 11.5 : small,
                             fontWeight: FontWeight.w600,
                             height: 1.15,
                             decoration: e.isCancelled ? TextDecoration.lineThrough : null,
@@ -475,14 +485,10 @@ class _TimeGridViewState extends State<TimeGridView> {
                     ],
                   ),
                   if (roomy)
-                    Text(
-                      (e.location ?? '').isNotEmpty && b.maxHeight > 50
-                          ? '$time · ${e.location}'
-                          : time,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 10.5, height: 1.2),
-                    ),
+                    // «10:00 AM» в столбце недели не помещалось.
+                    (e.location ?? '').isNotEmpty && b.maxHeight > 50 && b.maxWidth > 90 * k
+                        ? Text('$time · ${e.location}', maxLines: 1, overflow: TextOverflow.ellipsis, style: timeStyle)
+                        : FitLabel(time, maxLines: 1, style: timeStyle),
                 ],
               );
             }),

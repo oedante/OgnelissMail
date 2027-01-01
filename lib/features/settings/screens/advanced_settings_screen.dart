@@ -33,7 +33,7 @@ class AdvancedSettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('forExperts')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('forExperts')))),
       body: ReadableWidth(
         maxWidth: 720,
         child: ListView(

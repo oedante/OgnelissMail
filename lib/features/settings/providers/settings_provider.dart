@@ -22,6 +22,7 @@ import '../../../services/notifications/messenger_notifications.dart' show Messe
 import '../../../core/theme/ui_font_loader.dart';
 import '../../../core/theme/ui_fonts.dart';
 import '../../../services/notifications/notification_text.dart' show NotificationLines;
+import '../../../core/utils/motion.dart';
 
 /// Режим загрузки писем
 enum EmailFetchMode {
@@ -114,16 +115,9 @@ class AppSettings {
   // ── Доступность ──
   final bool highContrast;
   final bool dyslexiaFont;
-  final bool reduceMotion;
-  /// Анимации интерфейса — появление новых писем в ленте, плавная смена
-  /// вкладок и списков. 07.10.2026 выглядели рваными и были выключены;
-  /// с 05.12.2026 — выключатель в «Экспериментальном» (решение владельца:
-  /// «может уже лучше стало, но без перелетающего аватара»); с 06.12.2026
-  /// включено по умолчанию, выключатель — в «Специальных возможностях»
-  /// (владелец: «Давай включим анимацию по-умолчанию»).
-  /// «Уменьшить движение» и системное «Убрать анимацию» важнее. Переходы
-  /// между экранами от неё не зависят — они есть всегда.
-  final bool uiAnimations;
+  /// «Скорость анимаций» (01.01.2027) — вместо выключателей «Анимации
+  /// интерфейса» и «Уменьшить движение».
+  final MotionSpeed motionSpeed;
   final int colorBlindMode;
   /// Логотипы отправителей BIMI вместо буквы (1.9.x, просьба владельца
   /// 31.10.2026). Работает, только если сборка знает сервер Ogneliss
@@ -269,8 +263,7 @@ class AppSettings {
     this.listDensity = ListDensity.normal,
     this.highContrast = false,
     this.dyslexiaFont = false,
-    this.reduceMotion = false,
-    this.uiAnimations = true,
+    this.motionSpeed = MotionSpeed.standard,
     this.colorBlindMode = 0,
     this.orgIcons = true,
     this.notificationsEnabled = true,
@@ -366,8 +359,7 @@ class AppSettings {
     ListDensity? listDensity,
     bool? highContrast,
     bool? dyslexiaFont,
-    bool? reduceMotion,
-    bool? uiAnimations,
+    MotionSpeed? motionSpeed,
     int? colorBlindMode,
     bool? orgIcons,
     bool? notificationsEnabled,
@@ -430,8 +422,7 @@ class AppSettings {
       listDensity: listDensity ?? this.listDensity,
       highContrast: highContrast ?? this.highContrast,
       dyslexiaFont: dyslexiaFont ?? this.dyslexiaFont,
-      reduceMotion: reduceMotion ?? this.reduceMotion,
-      uiAnimations: uiAnimations ?? this.uiAnimations,
+      motionSpeed: motionSpeed ?? this.motionSpeed,
       colorBlindMode: colorBlindMode ?? this.colorBlindMode,
       orgIcons: orgIcons ?? this.orgIcons,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
@@ -509,10 +500,10 @@ class _K {
   static const openAnimation = 's_open_anim';
   static const highContrast = 's_high_contrast';
   static const dyslexiaFont = 's_dyslexia';
+  static const motionSpeed = 's_motion_speed';
+  /// Прежние выключатели «Уменьшить движение» и «Анимации интерфейса»: кто
+  /// выбрал меньше движения, остаётся «Без анимаций».
   static const reduceMotion = 's_reduce_motion';
-  /// Новый ключ (05.12.2026): прежний 's_ui_animations' (настройка убрана
-  /// 10.10.2026) у кого-то мог остаться включённым. С 06.12.2026 по
-  /// умолчанию включено; кто выключил на пробе — остаётся выключенным.
   static const uiAnimations = 's_ui_animations_exp';
   static const colorBlindMode = 's_color_blind';
   static const orgIcons = 's_org_icons';
@@ -613,8 +604,10 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
           ListDensity.values[(_p.getInt(_K.listDensity) ?? ListDensity.normal.index).clamp(0, ListDensity.values.length - 1)],
       highContrast: _p.getBool(_K.highContrast) ?? false,
       dyslexiaFont: _p.getBool(_K.dyslexiaFont) ?? false,
-      reduceMotion: _p.getBool(_K.reduceMotion) ?? false,
-      uiAnimations: _p.getBool(_K.uiAnimations) ?? true,
+      motionSpeed: MotionSpeed.values.asNameMap()[_p.getString(_K.motionSpeed)] ??
+          ((_p.getBool(_K.reduceMotion) ?? false) || !(_p.getBool(_K.uiAnimations) ?? true)
+              ? MotionSpeed.off
+              : MotionSpeed.standard),
       colorBlindMode: _p.getInt(_K.colorBlindMode) ?? 0,
       orgIcons: _p.getBool(_K.orgIcons) ?? true,
       notificationsEnabled: _p.getBool(_K.notificationsEnabled) ?? true,
@@ -833,14 +826,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     state = state.copyWith(dyslexiaFont: v);
   }
 
-  Future<void> setReduceMotion(bool v) async {
-    await _p.setBool(_K.reduceMotion, v);
-    state = state.copyWith(reduceMotion: v);
-  }
-
-  Future<void> setUiAnimations(bool v) async {
-    await _p.setBool(_K.uiAnimations, v);
-    state = state.copyWith(uiAnimations: v);
+  Future<void> setMotionSpeed(MotionSpeed v) async {
+    await _p.setString(_K.motionSpeed, v.name);
+    state = state.copyWith(motionSpeed: v);
   }
 
   Future<void> setOrgIcons(bool v) async {
@@ -1065,7 +1053,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       _K.amoled, _K.reading, _K.dynamicColor, _K.allowRotation, _K.warmPage, _K.mailControl, _K.mailDates, _K.myDay, _K.morningDigest, _K.morningDigestMinutes, _K.backgroundKeepAlive, _K.attachmentsWifiOnly,
       _K.themeMode, _K.locale, _K.fontScale, _K.uiScale, _K.uiFont, _K.highContrast,
       _K.themePreset, _K.accentColor, _K.listTint, _K.corners, _K.listDensity, _K.openAnimation,
-      _K.dyslexiaFont, _K.reduceMotion, _K.uiAnimations, _K.colorBlindMode, _K.orgIcons,
+      _K.dyslexiaFont, _K.motionSpeed, _K.reduceMotion, _K.uiAnimations, _K.colorBlindMode, _K.orgIcons,
       _K.notificationsEnabled, _K.notificationSound, _K.notificationVibration,
       _K.notificationMessengerStyle, _K.notificationVipConversations, _K.notificationAllConversations,
       _K.notificationPeopleConversations,

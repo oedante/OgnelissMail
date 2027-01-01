@@ -99,7 +99,7 @@ class SmartFoldersScreen extends ConsumerWidget {
     return Scaffold(
       appBar: TextScaleCapBar(
         child: AppBar(
-          title: Text(l10n.tr('smartFolders')),
+          title: BarTitle(l10n.tr('smartFolders')),
           actions: [
             if (missingPresets)
               AppMenuButton<String>(
@@ -253,7 +253,7 @@ class _SmartFolderEditScreenState extends ConsumerState<SmartFolderEditScreen> {
     return Scaffold(
       appBar: TextScaleCapBar(
         child: AppBar(
-          title: Text(l10n.tr(widget.isNew ? 'smartFolderNew' : 'smartFolderEdit')),
+          title: BarTitle(l10n.tr(widget.isNew ? 'smartFolderNew' : 'smartFolderEdit')),
           actions: [
             if (!widget.isNew)
               IconButton(

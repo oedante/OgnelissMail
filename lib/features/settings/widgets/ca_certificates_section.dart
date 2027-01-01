@@ -20,6 +20,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/common/quick_long_press.dart' show SecondaryTap;
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class CaCertificatesSection extends StatefulWidget {
   const CaCertificatesSection({super.key});
@@ -91,7 +92,7 @@ class _CaCertificatesSectionState extends State<CaCertificatesSection>
     );
     if (saved == null || !mounted) return;
     if (!_android) return;
-    final go = await showDialog<bool>(
+    final go = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         icon: const Icon(AppIcons.verified_user),
@@ -205,7 +206,8 @@ class _CaCertificatesSectionState extends State<CaCertificatesSection>
 
         // Установленные на устройство (на Android их могут быть сотни —
         // список свёрнут, раскрывается по нажатию).
-        if (_android)
+        if (_android) ...[
+          const SizedBox(height: Space.m),
           SettingsGroup(children: [
             SwitchListTile(
               secondary: const Icon(AppIcons.phone_android),
@@ -231,6 +233,8 @@ class _CaCertificatesSectionState extends State<CaCertificatesSection>
                 children: [for (final c in store.device) _cert(c, install: false)],
               ),
           ]),
+        ],
+        const SizedBox(height: Space.m),
 
         // Импортированные в приложение
         SettingsGroup(children: [

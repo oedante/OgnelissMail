@@ -42,12 +42,17 @@ GitHub Actions сверх бесплатных): заметный расход �
 Экран собирается из общих элементов, своих не заводить:
 
 - шторка — `showAppSheet`; меню — `AppMenuButton`, `showAnchoredMenu`; выбор
-  из списка — `showChoiceSheet`; действия — `showActionSheet`;
+  из списка — `showChoiceSheet`; действия — `showActionSheet`; окно с
+  вопросом — `showAppDialog`;
+- название экрана в шапке — `BarTitle` (уменьшается, а не обрезается);
 - дата и время — `showWheel…Picker`; время в тексте — `AppDateFormat.time`,
   `ClockFormat` (24 или 12 часов, как в телефоне); пустой экран — `EmptyState`;
 - настройки — `SettingsGroup`, `SettingsItem`, `SettingsSwitchItem`;
 - удаление с вопросом — `confirmDestructive`; редактор — `UnsavedGuard`;
-- вид полей ввода — из темы; одно действие — один значок и одно слово везде.
+- вид полей ввода — из темы; одно действие — один значок и одно слово везде;
+- анимации — длительности и кривые из `Motion`, занятая кнопка — `BusyIcon` и
+  `BusyLabel`, загрузка — `LoadingCenter`, подсветка изменённого — `ChangeGlow`
+  (docs/design/MOTION.md).
 
 Следит `test/unit/ui_consistency_test.dart`: нарушение останавливает проверки.
 Нужного элемента нет — сделать общий, а не для одного экрана. Подробно —

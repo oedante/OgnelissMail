@@ -24,6 +24,7 @@ import '../../../widgets/common/account_avatar.dart';
 import '../../../services/accounts/account_labels.dart' show accountLabelsProvider;
 import 'dart:async';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class AccountsSettingsScreen extends ConsumerWidget {
   const AccountsSettingsScreen({super.key});
@@ -35,7 +36,7 @@ class AccountsSettingsScreen extends ConsumerWidget {
     final labels = ref.watch(accountLabelsProvider);
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('manageMailboxes')), actions: const [FaqButton(section: 'exchange')])),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('manageMailboxes')), actions: const [FaqButton(section: 'exchange')])),
       floatingActionButton: AppFab.extended(
         onPressed: () => context.push('/login?mode=add'),
         icon: const Icon(AppIcons.add),
@@ -131,6 +132,7 @@ class AccountsSettingsScreen extends ConsumerWidget {
                         ].join('\n'),
                       ),
                       isThreeLine: title != a.email,
+                      titleAlignment: ListTileTitleAlignment.center,
                       // Все настройки ящика — на его экране (тип, подпись,
                       // адреса, синхронизация, календарь, автоответ, правила,
                       // удаление).
@@ -225,7 +227,7 @@ Future<void> manageAliases(BuildContext context, WidgetRef ref, AccountModel a) 
 
   bool validEmail(String s) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s.trim());
 
-  await showDialog<void>(
+  await showAppDialog<void>(
     context: context,
     builder: (ctx) => Consumer(
       builder: (ctx, dref, _) {

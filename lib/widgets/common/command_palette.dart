@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_constants.dart' show kRulesAndCategoriesEnabled;
 import '../../l10n/app_localizations.dart';
 import 'keyboard_shortcuts.dart' show showKeyboardHelp;
+import '../ui/app_dialog.dart';
 
 class PaletteCommand {
   final String title;
@@ -24,7 +25,7 @@ class CommandPalette {
   /// Открыть палитру команд.
   static Future<void> show(BuildContext context) async {
     final commands = _defaultCommands(context);
-    await showDialog<void>(
+    await showAppDialog<void>(
       context: context,
       barrierColor: Colors.black54,
       builder: (ctx) => _CommandPaletteDialog(commands: commands),

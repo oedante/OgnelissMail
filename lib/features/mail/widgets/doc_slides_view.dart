@@ -37,6 +37,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/documents/doc_slides.dart';
 import '../../../widgets/ui/empty_state.dart';
+import '../../../core/utils/motion.dart';
 
 /// Шрифт приложения (pubspec.yaml) — если шрифта презентации нет.
 const _appFont = 'AppRoboto';
@@ -66,14 +67,13 @@ class _DocSlidesViewState extends State<DocSlidesView> {
   }
 
   void _open(int index) {
-    final reduce = MediaQuery.of(context).disableAnimations;
     Navigator.of(context).push(
       PageRouteBuilder<void>(
-        transitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 200),
-        reverseTransitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 150),
+        transitionDuration: Motion.ms(context, Motion.sheet),
+        reverseTransitionDuration: Motion.ms(context, Motion.sheetBack),
         pageBuilder: (_, _, _) => DocSlidesFullScreen(doc: widget.doc, initialIndex: index),
         transitionsBuilder: (_, anim, _, child) => FadeTransition(
-          opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+          opacity: CurvedAnimation(parent: anim, curve: Motion.enter),
           child: child,
         ),
       ),
@@ -213,11 +213,7 @@ class _DocSlidesFullScreenState extends State<DocSlidesFullScreen> {
   void _go(int delta) {
     final next = (_index + delta).clamp(0, widget.doc.slides.length - 1);
     if (next == _index || !_pages.hasClients) return;
-    if (MediaQuery.of(context).disableAnimations) {
-      _pages.jumpToPage(next);
-    } else {
-      _pages.animateToPage(next, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
-    }
+    Motion.toPage(context, _pages, next);
   }
 
   @override

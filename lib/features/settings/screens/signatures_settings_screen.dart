@@ -65,7 +65,7 @@ class SignaturesSettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(l10n.tr('signatures')),
+          BarTitle(l10n.tr('signatures')),
           if (account != null)
             Text(account.email,
                 maxLines: 1,

@@ -27,6 +27,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../core/theme/app_icons.dart';
+import '../../core/utils/motion.dart';
 
 class PinchZoom extends StatefulWidget {
   const PinchZoom({
@@ -64,7 +65,7 @@ class _PinchZoomState extends State<PinchZoom> with SingleTickerProviderStateMix
   double _startScale = 1;
 
   // Анимация «Обычный размер».
-  late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 220))
+  late final AnimationController _anim = AnimationController(vsync: this, duration: Motion.time(Motion.expand))
     ..addListener(_onAnim);
   double _animFrom = 1;
 
@@ -109,7 +110,7 @@ class _PinchZoomState extends State<PinchZoom> with SingleTickerProviderStateMix
   }
 
   void _onAnim() {
-    final t = Curves.easeOut.transform(_anim.value);
+    final t = Motion.enter.transform(_anim.value);
     _setScale(_animFrom + (1 - _animFrom) * t, null);
   }
 

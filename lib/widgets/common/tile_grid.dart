@@ -14,8 +14,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/tokens.dart';
 import 'quick_long_press.dart' show secondaryAsHold;
+import 'ui_zoom.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/ogneliss_look.dart';
+import '../ui/fit_label.dart';
 
 class TileItem {
   /// Ключ (для настроек и тестов).
@@ -74,8 +76,11 @@ class TileGrid extends StatelessWidget {
         final w = c.maxWidth;
         var cols = ((w + gap) / (minCell + gap)).floor();
         cols = cols < 4 ? 4 : cols - cols % 2;
-        final rows = _rows(items, cols);
         final cell = (w - gap * (cols - 1)) / cols;
+        // Крупный шрифт, и подпись в плитку не помещается («Непрочи…») —
+        // плитки с подписью во всю ширину, списком (ревью 01.01.2027, UI-05).
+        final list = _needsList(context, cell * 2 + gap);
+        final rows = _rows(items, cols, list: list);
         // Крупный шрифт — плитка выше: подпись с числом обрезалась снизу.
         // Высота одна на всю сетку, чтобы ряды не рвались.
         final scale = MediaQuery.textScalerOf(context).scale(12) / 12;
@@ -93,9 +98,9 @@ class TileGrid extends StatelessWidget {
                   for (final t in row)
                     SizedBox(
                       key: ValueKey('tile_${t.id}'),
-                      width: t.iconOnly ? cell : cell * 2 + gap,
-                      height: h,
-                      child: _Tile(item: t),
+                      width: t.iconOnly ? cell : list ? w : cell * 2 + gap,
+                      height: list && !t.iconOnly ? null : h,
+                      child: _Tile(item: t, line: list),
                     ),
                 ],
               ),
@@ -105,17 +110,36 @@ class TileGrid extends StatelessWidget {
     );
   }
 
-  static int _span(TileItem t) => t.iconOnly ? 1 : 2;
+  bool _needsList(BuildContext context, double width) {
+    final scaler = MediaQuery.textScalerOf(context);
+    if (scaler.scale(12) <= 12 * 1.3) return false;
+    final style = Theme.of(context).textTheme.labelMedium;
+    for (final t in items) {
+      if (t.iconOnly) continue;
+      final p = TextPainter(
+          text: TextSpan(text: t.label, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+          maxLines: 1)
+        ..layout();
+      final wide = p.width > width - Space.s * 2 - 2;
+      p.dispose();
+      if (wide) return true;
+    }
+    return false;
+  }
+
+  static int _span(TileItem t, int cols, bool list) => t.iconOnly ? 1 : list ? cols : 2;
 
   /// Плитки по рядам, в своём порядке; в свободную клетку ряда — ближайшая
   /// следующая маленькая.
-  static List<List<TileItem>> _rows(List<TileItem> items, int cols) {
+  static List<List<TileItem>> _rows(List<TileItem> items, int cols, {bool list = false}) {
     final rows = <List<TileItem>>[];
     var used = cols;
     final left = [...items];
     while (left.isNotEmpty) {
       var at = 0;
-      if (used + _span(left.first) > cols) {
+      if (used + _span(left.first, cols, list) > cols) {
         final small = used < cols ? left.indexWhere((t) => t.iconOnly) : -1;
         if (small >= 0) {
           at = small;
@@ -126,7 +150,7 @@ class TileGrid extends StatelessWidget {
       }
       final t = left.removeAt(at);
       rows.last.add(t);
-      used += _span(t);
+      used += _span(t, cols, list);
     }
     return rows;
   }
@@ -134,7 +158,10 @@ class TileGrid extends StatelessWidget {
 
 class _Tile extends StatelessWidget {
   final TileItem item;
-  const _Tile({required this.item});
+
+  /// Строкой списка: значок, подпись до двух строк, число.
+  final bool line;
+  const _Tile({required this.item, this.line = false});
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +197,26 @@ class _Tile extends StatelessWidget {
     // слова на узкой плитке («Проект-ы»).
     final content = t.iconOnly
         ? Center(child: Icon(t.icon, size: 24, color: fg, fill: t.selected ? 1 : 0))
-        : Padding(
+        : line
+            ? ConstrainedBox(
+                constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.s),
+                  child: Row(children: [
+                    Icon(t.icon, size: 20, color: fg, fill: t.selected ? 1 : 0),
+                    const SizedBox(width: Space.m),
+                    Expanded(
+                      child: Text(t.label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium
+                              ?.copyWith(color: fg, fontWeight: t.selected ? FontWeight.w600 : FontWeight.w500)),
+                    ),
+                    if (badge != null) ...[const SizedBox(width: Space.s), badge],
+                  ]),
+                ),
+              )
+            : Padding(
             padding: const EdgeInsets.fromLTRB(Space.s + 2, Space.s - 2, Space.s, Space.s - 2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -181,10 +227,9 @@ class _Tile extends StatelessWidget {
                   const Spacer(),
                   ?badge,
                 ]),
-                Text(
+                FitLabel(
                   t.label,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: fg,
                     height: 1.1,
@@ -214,12 +259,14 @@ class _Tile extends StatelessWidget {
         onLongPress: hold,
         // Правая кнопка мыши — то же меню, что удержание (14.11.2026).
         onSecondaryTapUp: secondaryAsHold(hold),
-        child: Stack(
-          children: [
-            Positioned.fill(child: content),
-            if (badge != null && t.iconOnly) Positioned(top: 3, right: 3, child: badge),
-          ],
-        ),
+        child: line && !t.iconOnly
+            ? content
+            : Stack(
+                children: [
+                  Positioned.fill(child: content),
+                  if (badge != null && t.iconOnly) Positioned(top: 3, right: 3, child: badge),
+                ],
+              ),
       ),
     );
     // Только значок — подпись в подсказке и для TalkBack/VoiceOver.

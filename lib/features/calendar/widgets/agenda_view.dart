@@ -15,6 +15,8 @@ import '../calendar_data.dart';
 import 'event_tile.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../../../widgets/common/text_scale_cap.dart';
+import '../../../widgets/common/ui_zoom.dart';
+import '../../../core/theme/app_theme.dart';
 
 class AgendaView extends StatelessWidget {
   final DateTime from;
@@ -147,13 +149,28 @@ class AgendaView extends StatelessWidget {
         final label = same
             ? DateFormat('EEE, d MMM', locale).format(it.date)
             : '${DateFormat('d MMM', locale).format(it.date)} – ${DateFormat('d MMM', locale).format(it.until!)}';
-        return InkWell(
-          onTap: onEmptyDayTap == null ? null : () => onEmptyDayTap!(it.date),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(72, 6, Space.l, 6),
-            child: Text(
-              '$label · ${l10n.tr('freeStatus')}',
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+        final add = onEmptyDayTap;
+        final text = Text(
+          '$label · ${l10n.tr('freeStatus')}',
+          style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context)),
+        );
+        if (add == null) return Padding(padding: const EdgeInsets.fromLTRB(72, 6, Space.l, 6), child: text);
+        // Нажатие создаёт встречу в первый из этих дней: строка высотой в
+        // палец, «+» — чтобы это было видно (ревью 01.01.2027, UI-05).
+        return Semantics(
+          button: true,
+          onTapHint: l10n.tr('createEvent'),
+          child: InkWell(
+            onTap: () => add(it.date),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: UiZoom.row(context)),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 72, end: Space.l),
+                child: Row(children: [
+                  Expanded(child: text),
+                  Icon(AppIcons.add, size: Sizes.iconInline, color: AppColors.mutedText(context)),
+                ]),
+              ),
             ),
           ),
         );

@@ -19,6 +19,7 @@ import '../../core/theme/app_theme.dart';
 import '../../features/help/settings_help.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/app_sheet.dart';
+import '../common/text_scale_cap.dart';
 import '../common/ui_zoom.dart';
 
 /// Открыть пояснение в нижней шторке. [text] — пояснение (может быть
@@ -122,11 +123,12 @@ class TitleWithHelp extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Text(title, style: style);
     if (hint == null || hint!.isEmpty) return t;
-    return Row(
-      children: [
-        Flexible(child: t),
-        HelpButton(text: hint!, title: title, compact: true),
-      ],
-    );
+    final help = HelpButton(text: hint!, title: title, compact: true);
+    // Крупный шрифт: «?» рядом отнимал у названия место, и слова рвались
+    // посередине («открыти|е») — значок уходит на свою строку (01.01.2027).
+    if (context.isLargeText) {
+      return Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [t, help]);
+    }
+    return Row(children: [Flexible(child: t), help]);
   }
 }

@@ -43,7 +43,7 @@ class ContactGroupsScreen extends ConsumerWidget {
     final groups = ref.watch(distributionGroupsProvider);
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('contactGroups')),
+        title: BarTitle(l10n.tr('contactGroups')),
         actions: [
           IconButton(
             tooltip: l10n.tr('groupImport'),
@@ -307,7 +307,7 @@ class _GroupEditorState extends ConsumerState<_GroupEditor> {
       listenable: _name,
       child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr(widget.group == null ? 'groupNew' : 'contactGroup')),
+        title: BarTitle(l10n.tr(widget.group == null ? 'groupNew' : 'contactGroup')),
         actions: [
           if (widget.group != null) ...[
             IconButton(

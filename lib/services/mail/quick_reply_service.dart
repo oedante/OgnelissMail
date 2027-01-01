@@ -52,6 +52,9 @@ class QuickReplyService {
     String? originalEmailId,
     /// Фото и файлы («+» в строке ответа, 2.2.0); текст тогда может быть пуст.
     List<({String name, String? contentType, Uint8List bytes})> attachments = const [],
+    /// «Отменить отправку» (ревью 01.01.2027): столько письмо ждёт в
+    /// «Исходящих», как из редактора. Ноль — сразу (уведомление).
+    Duration undo = Duration.zero,
   }) async {
     final prefs = await SharedPreferences.getInstance();
     final db = _ref.read(databaseProvider);
@@ -71,6 +74,24 @@ class QuickReplyService {
       final refs = parent?.referencesStr?.trim() ?? '';
       messageId = refs.isEmpty ? mid : '$refs $mid';
     }
+    final receipt = prefs.getBool(FeatureFlags.readReceiptsKey) ?? false;
+    if (undo > Duration.zero) {
+      await _ref.read(offlineSendProvider).scheduleUndoSend(
+            accountId: account.id,
+            fromEmail: account.email,
+            to: to,
+            cc: cc,
+            subject: SubjectPrefix.reply(subject),
+            bodyHtml: html,
+            inReplyTo: messageId,
+            attachments: attachments,
+            requestReadReceipt: receipt,
+            window: undo,
+          );
+      await _markReplied(account, parent?.id);
+      AppLogger.info('Быстрый ответ — в «Исходящих», отправка через ${undo.inSeconds} с');
+      return false;
+    }
     final sent = await _ref.read(offlineSendProvider).sendOrQueue(
           accountId: account.id,
           to: to,
@@ -80,7 +101,7 @@ class QuickReplyService {
           inReplyTo: messageId,
           attachments: attachments,
           // Уведомление о прочтении — как задано для всех писем (2.2.0).
-          requestReadReceipt: prefs.getBool(FeatureFlags.readReceiptsKey) ?? false,
+          requestReadReceipt: receipt,
           // Свою временную строку в беседе ставит сам — с набранным текстом.
           showInConversation: false,
         );
@@ -198,11 +219,7 @@ class QuickReplyService {
     try {
       final db = _ref.read(databaseProvider);
       final orig = originalEmailId == null ? null : await db.getEmailById(originalEmailId, accountId: account.id);
-      if (orig != null) {
-        await (db.update(db.emails)
-              ..where((e) => e.id.equals(orig.id) & e.accountId.equals(account.id)))
-            .write(const EmailsCompanion(isReplied: Value(true)));
-      }
+      await _markReplied(account, orig?.id);
       await SentPlaceholder.insert(db, account,
           conversationId: orig?.conversationId,
           to: to,
@@ -214,6 +231,14 @@ class QuickReplyService {
     } catch (e) {
       AppLogger.debug('Быстрый ответ в беседе: $e');
     }
+  }
+
+  /// Исходное письмо — «Отвечено» (значок в списке).
+  Future<void> _markReplied(AccountModel account, String? emailId) async {
+    if (emailId == null) return;
+    final db = _ref.read(databaseProvider);
+    await (db.update(db.emails)..where((e) => e.id.equals(emailId) & e.accountId.equals(account.id)))
+        .write(const EmailsCompanion(isReplied: Value(true)));
   }
 
   /// Приветствие быстрого ответа — как в редакторе письма (1.7.3): по

@@ -4,13 +4,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../ui/app_dialog.dart';
 
 /// true — моя правка, false — как на сервере, null — вернуться к правке.
 /// [rows] — поле и что в нём на сервере.
 Future<bool?> askChangedOnServer(BuildContext context,
     {required String title, required List<(String, String)> rows}) {
   final l10n = AppLocalizations.of(context);
-  return showDialog<bool>(
+  return showAppDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),

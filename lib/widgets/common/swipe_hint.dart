@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/utils/motion.dart';
 
 class SwipeHint extends StatefulWidget {
   static const prefKey = 'swipe_hint_v1';
@@ -59,15 +60,15 @@ class _SwipeHintState extends State<SwipeHint> with SingleTickerProviderStateMix
     if (!mounted) return;
     final c = Slidable.of(context);
     if (c == null) return;
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    if (Motion.off(context)) return;
     await widget.prefs.setBool(SwipeHint.prefKey, true);
     final a = _a = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 450),
-      reverseDuration: const Duration(milliseconds: 350),
+      duration: Motion.time(450),
+      reverseDuration: Motion.time(350),
     );
     var sign = 1.0;
-    void move() => c.ratio = sign * 0.34 * Curves.easeOutCubic.transform(a.value);
+    void move() => c.ratio = sign * 0.34 * Motion.enter.transform(a.value);
     a.addListener(move);
     Future<void> side(double s) async {
       sign = s;

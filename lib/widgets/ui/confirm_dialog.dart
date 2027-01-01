@@ -7,6 +7,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import 'app_dialog.dart';
 
 /// true — пользователь подтвердил. [action] — подпись кнопки (по умолчанию
 /// «Удалить»).
@@ -17,7 +18,7 @@ Future<bool> confirmDestructive(
   String? action,
 }) async {
   final l10n = AppLocalizations.of(context);
-  final ok = await showDialog<bool>(
+  final ok = await showAppDialog<bool>(
     context: context,
     builder: (ctx) {
       final scheme = Theme.of(ctx).colorScheme;

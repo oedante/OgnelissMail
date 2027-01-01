@@ -18,6 +18,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../../core/utils/clock_format.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/utils/motion.dart';
 
 class FlipClock extends StatefulWidget {
   /// Высота цифры (карточки).
@@ -139,7 +140,7 @@ class _FlipDigit extends StatefulWidget {
 
 class _FlipDigitState extends State<_FlipDigit> with SingleTickerProviderStateMixin {
   late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 560));
+      AnimationController(vsync: this, duration: Motion.time(560));
   late String _prev = widget.value;
 
   @override

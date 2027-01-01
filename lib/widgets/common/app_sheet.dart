@@ -29,7 +29,9 @@ Future<T?> showAppSheet<T>({
     backgroundColor: backgroundColor,
     showDragHandle: showDragHandle,
     constraints: constraints,
-    sheetAnimationStyle: Motion.off(context) ? AnimationStyle.noAnimation : null,
+    sheetAnimationStyle: Motion.off(context)
+        ? AnimationStyle.noAnimation
+        : AnimationStyle(duration: Motion.time(Motion.sheet), reverseDuration: Motion.time(Motion.sheetBack)),
     useSafeArea: true,
     // Над всем приложением: в навигаторе вкладки шторку перекрывали
     // плавающая кнопка и нижняя панель (календарь, 07.10.2026).

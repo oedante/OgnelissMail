@@ -27,6 +27,7 @@ import '../../services/archive/archive_vault.dart';
 import '../../widgets/common/app_sheet.dart';
 import '../../widgets/ui/app_radio_tile.dart';
 import '../../core/platform/app_share.dart';
+import '../../widgets/ui/motion_widgets.dart';
 
 /// Архив открыт; закрыт — спросить пароль. false — архива нет или не открыли.
 Future<bool> ensureArchiveOpen(BuildContext context, WidgetRef ref) async {
@@ -198,9 +199,7 @@ class _PasswordFieldState extends State<_PasswordField> {
   }
 }
 
-Widget _busyIcon(bool busy, IconData icon) => busy
-    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-    : Icon(icon);
+Widget _busyIcon(bool busy, IconData icon) => BusyIcon(busy: busy, icon: Icon(icon));
 
 /// Код восстановления: крупно, «Копировать», «Сохранить» и отметка «Код
 /// записан» — без неё «Готово» не нажать.

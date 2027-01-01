@@ -19,6 +19,7 @@ import '../archive_providers.dart' show archiveRevisionProvider;
 import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Что показывать: events, tasks, contacts; ящики — через запятую, пусто —
 /// все (1.8.14).
@@ -158,14 +159,14 @@ class _ArchiveItemsScreenState extends ConsumerState<ArchiveItemsScreen> {
       appBar: TextScaleCapBar(
         child: AppBar(
           title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_title(l10n)),
+            BarTitle(_title(l10n)),
             Text(l10n.tr('ognaArchive'),
                 style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
           ]),
         ),
       ),
       body: items.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LoadingCenter(),
         error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
         data: (all) {
           final list = q.isEmpty

@@ -15,6 +15,7 @@ import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'text_scale_cap.dart';
 import '../../core/platform/app_share.dart';
+import '../ui/motion_widgets.dart';
 
 /// Экран просмотра PDF
 /// Использует нативный рендеринг: на Android через PdfRenderer,
@@ -102,7 +103,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
         ],
       )),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingCenter()
           : _error != null
               ? Center(
                   child: Column(

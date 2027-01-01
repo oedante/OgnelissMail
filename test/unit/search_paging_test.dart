@@ -105,7 +105,7 @@ void main() {
   }
 
   Future<void> open(List<String> accounts, List<EmailsCompanion> rows,
-      {MailSort sort = MailSort.dateNewest, AccountType type = AccountType.imap}) async {
+      {MailSort sort = MailSort.dateNewest, AccountType type = AccountType.imap, List<String> group = const [], String? one}) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     engine = _Engine(prefs);
@@ -122,11 +122,12 @@ void main() {
     provider = StateNotifierProvider<EmailsNotifier, EmailListState>((ref) => EmailsNotifier(
           ref: ref,
           db: db,
-          account: all.length == 1 ? all.first : null,
+          account: one != null ? acc(one, type) : all.length == 1 ? all.first : null,
           accounts: all,
           folderId: all.length == 1 ? 'in-${all.first.id}' : null,
           isUnified: false,
-          allAccountsMode: all.length > 1,
+          allAccountsMode: one == null && group.isEmpty && all.length > 1,
+          groupAccountIds: group,
           groupByConversation: false,
           sortBy: sort,
         ));
@@ -177,6 +178,30 @@ void main() {
         subject: 'Отчёт $id',
         receivedAt: base.subtract(Duration(minutes: minutesAgo)),
       );
+
+  // Ревью 01.01.2027 (UI-04): где искать — видно и выбирается. В группе искался
+  // только последний открытый ящик.
+  group('место поиска', () {
+    final rows = [email('a', 'a1', 1), email('b', 'b1', 2), email('c', 'c1', 3)];
+
+    test('открыта группа — все её ящики и только они', () async {
+      await open(['a', 'b', 'c'], rows, one: 'a', group: ['a', 'b']);
+      await search('отчёт');
+      expect(ids(), ['a1', 'b1']);
+    });
+
+    test('открыт один ящик — другие только по выбору; запрос тот же', () async {
+      await open(['a', 'b', 'c'], rows, one: 'a');
+      await search('отчёт');
+      expect(ids(), ['a1']);
+      c.read(mailSearchScopeProvider.notifier).state = (accountId: 'c', groupId: null);
+      await search('отчёт');
+      expect(ids(), ['c1']);
+      c.read(mailSearchScopeProvider.notifier).state = (accountId: null, groupId: null);
+      await search('отчёт');
+      expect(ids(), ['a1', 'b1', 'c1']);
+    });
+  });
 
   test('больше 100 совпадений — догружаются при прокрутке, по порядку', () async {
     await open(['a'], [

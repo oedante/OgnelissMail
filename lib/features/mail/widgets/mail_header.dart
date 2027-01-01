@@ -256,8 +256,8 @@ class _MailRecipientsPanelState extends State<MailRecipientsPanel> {
         collapsed,
         // Плавное раскрытие полного списка.
         AnimatedSize(
-          duration: Motion.ms(context, 220),
-          curve: Curves.easeOutCubic,
+          duration: Motion.ms(context, Motion.expand),
+          curve: Motion.move,
           alignment: Alignment.topCenter,
           child: _open ? _full(context) : const SizedBox(width: double.infinity),
         ),

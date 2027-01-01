@@ -24,7 +24,7 @@ class AliasesSettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('sendingAddresses')), actions: [
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('sendingAddresses')), actions: [
         HelpButton(text: l10n.tr('aliasHint'), title: l10n.tr('sendingAddresses')),
       ])),
       body: accounts.isEmpty

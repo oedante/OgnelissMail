@@ -211,7 +211,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
 
       // «Разобрать входящие» — непрочитанные по одному (поверх ленты).
-      GoRoute(path: '/triage', name: 'triage', builder: (_, _) => const TriageScreen()),
+      GoRoute(path: '/triage', name: 'triage', builder: (_, _) => const WideFrame.wide(child: TriageScreen())),
 
       // «Исходящие» (21.11.2026): письма к отправке, как в Outlook.
       GoRoute(path: '/outbox', name: 'outbox', builder: (_, _) => const WideFrame.wide(child: OutboxScreen())),
@@ -501,7 +501,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     errorBuilder: (context, state) {
       final l10n = AppLocalizations.of(context);
       return Scaffold(
-        appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('errorLbl')))),
+        appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('errorLbl')))),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,

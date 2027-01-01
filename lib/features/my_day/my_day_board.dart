@@ -90,6 +90,10 @@ extension _MyDayBoard on _MyDayScreenState {
         // встречи — узкой колонкой слева, доска — справа.
         final shown = [for (final col in _Col.values) if (col != _Col.overdue || cols[col]!.isNotEmpty) col];
         final boardWidth = c.maxWidth - _sideWidth - Space.s;
+        // Планшет с боковым меню: на четыре колонки оставалось по 150 dp, и
+        // от названия дела была видна одна буква (обзор 01.01.2027) — доска
+        // панелями друг под другом, как на телефоне.
+        final columns = boardWidth / shown.length >= _minColumn;
         return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SizedBox(
             width: _sideWidth,
@@ -98,7 +102,11 @@ extension _MyDayBoard on _MyDayScreenState {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(right: Space.s),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              child: !columns
+                  ? ListView(padding: const EdgeInsets.only(bottom: Space.l), children: [
+                      for (final col in shown) _boardPanel(context, col, titles[col]!, cols[col]!, l10n),
+                    ])
+                  : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 for (final col in shown)
                   Expanded(
                       child: _boardColumn(
@@ -138,6 +146,9 @@ extension _MyDayBoard on _MyDayScreenState {
 
   /// Ширина левой колонки (часы и встречи) на широком экране.
   static const _sideWidth = 340.0;
+
+  /// Уже — в колонке не читается название дела.
+  static const _minColumn = 210.0;
 
   /// Подсказка с настоящими значками вместо символов «⋮⋮» и «⋮» (12.11.2026:
   /// символы шрифта на части телефонов — квадратики). Перевод тот же: символы
@@ -653,7 +664,7 @@ extension _MyDayBoard on _MyDayScreenState {
     final l10n = AppLocalizations.of(context);
     return AnimatedOpacity(
       opacity: _boardDragging == c.key ? 0.35 : 1,
-      duration: const Duration(milliseconds: 120),
+      duration: Motion.ms(context, Motion.press),
       child: Padding(
       padding: const EdgeInsets.only(bottom: Space.xs),
       child: Material(

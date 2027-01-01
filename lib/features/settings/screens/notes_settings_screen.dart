@@ -24,7 +24,7 @@ class NotesSettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('notes')),
+        title: BarTitle(l10n.tr('notes')),
         actions: const [FaqButton(section: 'tasks')],
       )),
       body: ListView(

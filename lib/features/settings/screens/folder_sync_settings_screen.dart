@@ -42,6 +42,8 @@ import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/empty_state.dart';
+import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Выключенные уведомления папок («ящик|папка»).
 final folderNotifyOffProvider = NotifierProvider<FolderNotifyOffNotifier, Set<String>>(FolderNotifyOffNotifier.new);
@@ -69,7 +71,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
     // активный ящик) — у любого аккаунта показывались папки Exchange.
     final account = ref.watch(accountOrActiveProvider(accountId));
     if (account == null) {
-      return Scaffold(appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('folderSync')))));
+      return Scaffold(appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('folderSync')))));
     }
     final foldersAsync = ref.watch(accountFoldersProvider(account.id));
 
@@ -78,7 +80,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.tr('folderSync')),
+            BarTitle(l10n.tr('folderSync')),
             Text(account.email, style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
@@ -100,7 +102,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
         ],
       )),
       body: foldersAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LoadingCenter(),
         error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
         data: (folders) {
           if (folders.isEmpty) {
@@ -209,7 +211,10 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
           )
         else
           const SizedBox(width: 48),
-        Switch(value: f.isSynced, onChanged: (v) => _set(context, ref, f, v, all)),
+        Semantics(
+          label: l10n.tr('folderSync'),
+          child: Switch(value: f.isSynced, onChanged: (v) => _set(context, ref, f, v, all)),
+        ),
       ]),
     );
 
@@ -298,7 +303,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final n = await ref.read(databaseProvider).countLocalFolderEmails(account.id, ids);
     if (n == 0 || !context.mounted) return;
-    final drop = await showDialog<bool>(
+    final drop = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('folderDropTitle')),

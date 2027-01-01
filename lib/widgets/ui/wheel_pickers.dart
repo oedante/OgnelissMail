@@ -31,6 +31,7 @@ import '../common/app_sheet.dart';
 import 'section_band.dart';
 import '../../core/utils/clock_format.dart';
 import '../common/ui_zoom.dart';
+import '../../core/utils/motion.dart';
 
 enum WheelMode { date, time, dateTime }
 
@@ -353,7 +354,9 @@ class _WheelSheetState extends State<_WheelSheet> {
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         // Нажатие на строку — выбрать её (не только прокрутка).
-        onTap: () => ctl.animateToItem(i, duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic),
+        onTap: () => Motion.off(context)
+            ? ctl.jumpToItem(i)
+            : ctl.animateToItem(i, duration: Motion.time(Motion.scroll), curve: Motion.enter),
         child: Container(
           alignment: align == TextAlign.center
               ? Alignment.center

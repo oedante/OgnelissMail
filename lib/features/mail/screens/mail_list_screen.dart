@@ -87,6 +87,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/models/email_model.dart';
 import '../../../data/models/account_model.dart';
+import '../../../widgets/common/account_avatar.dart';
 import '../../../widgets/common/adaptive_layout.dart';
 import '../widgets/mail_drag.dart';
 import '../../../widgets/common/hero_email_transition.dart';
@@ -147,6 +148,8 @@ import '../../../widgets/common/tap_area.dart';
 import '../../../core/utils/motion.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class MailListScreen extends ConsumerStatefulWidget {
   const MailListScreen({super.key});
@@ -155,7 +158,8 @@ class MailListScreen extends ConsumerStatefulWidget {
   ConsumerState<MailListScreen> createState() => _MailListScreenState();
 }
 
-class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBindingObserver {
+class _MailListScreenState extends ConsumerState<MailListScreen>
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   /// Полоса края экрана, от которой свайп открывает меню (2.2.0).
   static const double _menuEdge = 10;
 
@@ -572,6 +576,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
 
   @override
   void dispose() {
+    _feedFade.dispose();
     _dragSelect.stop();
     WidgetsBinding.instance.removeObserver(this);
     _warmTimer?.cancel();
@@ -675,6 +680,10 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         setState(() { _selectedEmailId = null; _selectedAccountId = null; });
       }
       if (prev != null && next != null && prev.id != next.id) unawaited(_followFolder(prev.id, next.id));
+    });
+    // Открыли другой ящик, группу или «Все» — и поиск там же.
+    ref.listen(mailViewScopeProvider, (prev, next) {
+      if (prev != next) ref.read(mailSearchScopeProvider.notifier).state = null;
     });
 
     // Заголовок. Выбрана группа ящиков — её имя (1.6.27: раньше «Вся почта»,
@@ -825,7 +834,20 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         // Выбрано несколько писем, лента и панель рядом — справа сводка с
         // действиями вместо письма (оценка интерфейса 12.11.2026, как в
         // Outlook и Apple Mail); нижняя панель выбора тогда не нужна.
-        final panePos = phone ? PanePosition.right : ref.watch(readingPaneProvider);
+        // Телефон боком, письмо не выбрано — лента во всю ширину: справа было
+        // пусто (ревью 01.01.2027, UI-07). Область чтения выбрали сами —
+        // как выбрали.
+        final wholeList = !phone &&
+            Breakpoints.low(context) &&
+            !AppBottomBar.desktopPlatform &&
+            _selectedEmailId == null &&
+            _selectedIds.length < 2 &&
+            !ref.read(readingPaneProvider.notifier).chosen;
+        final panePos = phone
+            ? PanePosition.right
+            : wholeList
+                ? PanePosition.hidden
+                : ref.watch(readingPaneProvider);
         final summary = !phone &&
             _selectedIds.length >= 2 &&
             panePos != PanePosition.hidden &&
@@ -914,7 +936,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                           accounts: shown,
                           warnColor: fg ?? AppColors.warningText(context),
                           style: barTheme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.mutedOn(barTheme),
+                            color: AppColors.mutedOnBar(barTheme),
                             fontSize: 11,
                           ),
                           tail: [
@@ -940,7 +962,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                           loading: loading,
                           warnColor: fg ?? AppColors.warningText(context),
                           style: barTheme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.mutedOn(barTheme),
+                            color: AppColors.mutedOnBar(barTheme),
                             fontSize: 11,
                           ),
                           // Название ящика (2.6.1) — вместо адреса.
@@ -962,14 +984,17 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             if (!phone && !low && !_isSearching && box.maxWidth >= Breakpoints.phone)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-                child: Material(
-                  color: barTheme.colorScheme.onSurface.withValues(alpha: 0.06),
-                  shape: const StadiumBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    key: const ValueKey('mail_search_pill'),
-                    onTap: () => setState(() => _isSearching = true),
-                    child: SizedBox(
+                // Нажать можно по высоте 48, хотя нарисовано 36 (UI-05).
+                child: InkWell(
+                  key: const ValueKey('mail_search_pill'),
+                  customBorder: const StadiumBorder(),
+                  onTap: () => setState(() => _isSearching = true),
+                  child: Container(
+                    height: AppBottomBar.desktopPlatform ? 36 : UiZoom.tap(context),
+                    alignment: Alignment.center,
+                    child: Ink(
+                      decoration: ShapeDecoration(
+                          color: barTheme.colorScheme.onSurface.withValues(alpha: 0.06), shape: const StadiumBorder()),
                       width: box.maxWidth >= 1200 ? 240 : 160,
                       height: 36,
                       child: Row(children: [
@@ -1133,7 +1158,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             : null,
         // Широкое окно: панель письма на месте и до выбора (1.6.28) —
         // лента не меняет ширину при первом нажатии.
-        placeholder: _DetailPlaceholder(text: l10n.selectEmailPrompt),
+        placeholder: _DetailPlaceholder(text: l10n.selectEmailPrompt, searching: _isSearching),
         // «Область чтения» (1.12.x, как в Outlook): справа, снизу или
         // скрыта. Телефон — как раньше.
         position: panePos,
@@ -1624,9 +1649,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   Widget _buildSearchHistory(ThemeData theme, AppLocalizations l10n) {
     final history = ref.read(searchHistoryProvider).items;
     if (history.isEmpty) {
-      return Center(
-        child: Text(l10n.tr('search'), style: theme.textTheme.bodyMedium),
-      );
+      return EmptyState(icon: AppIcons.search, title: l10n.tr('searchLetters'), message: l10n.tr('searchHintWhat'));
     }
     return ListView(
       children: [
@@ -1676,6 +1699,12 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   /// по нему не проходят), заготовки — только если загрузка дольше.
   static const _keepPreviousFor = Duration(milliseconds: 350);
   EmailListState? _lastLoaded;
+
+  /// Лента другого ящика или папки проявляется на месте прежней: видно, что
+  /// содержимое сменилось (docs/design/MOTION.md).
+  late final AnimationController _feedFade = AnimationController(vsync: this, value: 1);
+  late final Animation<double> _feedOpacity =
+      _feedFade.drive(Tween(begin: 0.35, end: 1.0).chain(CurveTween(curve: Motion.enter)));
   DateTime? _loadingSince;
   Timer? _skeletonTimer;
   bool _showedPrevious = false;
@@ -1694,12 +1723,17 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         // Новый список — с начала, как раньше после заготовок (список
         // прежнего ящика мог быть прокручен).
         _showedPrevious = false;
+        if (!Motion.off(context)) {
+          _feedFade
+            ..duration = Motion.time(Motion.swap)
+            ..forward(from: 0).ignore();
+        }
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _scrollController.hasClients && _scrollController.offset > 0) _scrollController.jumpTo(0);
         });
       }
       if (!_isSearching) _lastLoaded = emailState;
-      return _buildBody(emailState, theme, l10n, settings);
+      return FadeTransition(opacity: _feedOpacity, child: _buildBody(emailState, theme, l10n, settings));
     }
     final prev = _lastLoaded;
     final since = _loadingSince ??= DateTime.now();
@@ -1712,7 +1746,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       _showedPrevious = true;
       return IgnorePointer(child: _buildBody(prev, theme, l10n, settings));
     }
-    return _buildBody(emailState, theme, l10n, settings);
+    return FadeTransition(opacity: _feedOpacity, child: _buildBody(emailState, theme, l10n, settings));
   }
 
   Widget _buildBody(
@@ -1978,7 +2012,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         child: ValueListenableBuilder<int>(
           valueListenable: _newAbove,
           builder: (context, n, _) => AnimatedSwitcher(
-            duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 200),
+            duration: Motion.ms(context, Motion.expand),
             child: n <= 0
                 ? const SizedBox.shrink()
                 : Center(
@@ -1998,7 +2032,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             valueListenable: _floatVisible,
             builder: (context, visible, _) => AnimatedOpacity(
               opacity: visible ? 1 : 0,
-              duration: const Duration(milliseconds: 180),
+              duration: Motion.ms(context, Motion.swap),
               child: ValueListenableBuilder<String?>(
                 valueListenable: _floatLabel,
                 builder: (context, label, _) =>
@@ -2420,8 +2454,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         // Отпустили дальше 40 % — строка сама доезжает до конца и действие
         // срабатывает (по умолчанию было 75 %).
         dismissThreshold: _swipeArmAt,
-        dismissalDuration: const Duration(milliseconds: 220),
-        resizeDuration: const Duration(milliseconds: 220),
+        dismissalDuration: Motion.time(Motion.expand),
+        resizeDuration: Motion.time(Motion.expand),
         closeOnCancel: true,
         // Строка уходит из ленты, только когда всё решено (07.11.2026):
         // «Удалить навсегда?», нет папки «Архив» — вопрос до ухода строки.
@@ -2469,8 +2503,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       extentRatio: 0.5,
       dismissible: SafeDismissiblePane(
         dismissThreshold: _swipeArmAtPair,
-        dismissalDuration: const Duration(milliseconds: 220),
-        resizeDuration: const Duration(milliseconds: 220),
+        dismissalDuration: Motion.time(Motion.expand),
+        resizeDuration: Motion.time(Motion.expand),
         closeOnCancel: true,
         confirmDismiss: removes
             ? () => _confirmSwipeRemoval(primary, email, l10n)
@@ -2743,8 +2777,11 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     unawaited(ref.read(emailsProvider.notifier).search(q));
   }
 
-  /// Поиск закрыт — снова «Везде».
-  void _resetSearchField() => ref.read(mailSearchFieldProvider.notifier).state = MailSearchField.any;
+  /// Поиск закрыт — снова «Все поля» и то, что открыто в ленте.
+  void _resetSearchField() {
+    ref.read(mailSearchFieldProvider.notifier).state = MailSearchField.any;
+    ref.read(mailSearchScopeProvider.notifier).state = null;
+  }
 
   /// Письма отправителя (свайп «Найти по отправителю», карточка письма):
   /// только те, где он — отправитель, а не все, где встречается адрес
@@ -2759,7 +2796,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
 
   Set<String> _ownAddresses() => {for (final a in ref.read(accountsProvider)) ...OwnAddresses.of(a)};
 
-  /// Кнопка «Везде / От кого / Кому»: запрос — заново.
+  /// Кнопка «Все поля / От кого / Кому»: запрос — заново.
   void _setSearchField(MailSearchField f) {
     if (ref.read(mailSearchFieldProvider) == f) return;
     HapticFeedback.selectionClick();
@@ -2776,7 +2813,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       (MailSearchField.from, AppIcons.person_search, l10n.tr('searchInFrom')),
       (MailSearchField.to, AppIcons.call_made, l10n.tr('searchInTo')),
     ];
-    return SizedBox(
+    final fields = SizedBox(
       height: UiZoom.tap(context),
       child: ListView(
         scrollDirection: Axis.horizontal,
@@ -2798,6 +2835,73 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         ],
       ),
     );
+    if (ref.watch(accountsProvider.select((l) => l.length)) < 2) return fields;
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _searchScopeButton(l10n),
+      fields,
+    ]);
+  }
+
+  /// «В ящике Работа ▾»: где искать — видно до запроса и меняется без него.
+  Widget _searchScopeButton(AppLocalizations l10n) {
+    final MailScope scope = ref.watch(mailSearchScopeProvider) ?? ref.watch(mailViewScopeProvider);
+    final label = mailScopeLabel(ref, l10n, scope);
+    final scheme = Theme.of(context).colorScheme;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.s),
+        // Сменили место — диктор называет новое.
+        child: Semantics(
+          liveRegion: true,
+          child: ChangeGlow(
+            value: scope,
+            borderRadius: Radii.chipAll,
+            child: TextButton(
+            key: const ValueKey('search_scope'),
+            style: TextButton.styleFrom(
+                minimumSize: Size(0, UiZoom.tap(context)), padding: const EdgeInsets.symmetric(horizontal: Space.s)),
+            onPressed: () => unawaited(_pickSearchScope(l10n, scope)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(scope.accountId == null ? AppIcons.all_inbox : AppIcons.mail, size: Sizes.iconInline),
+              const SizedBox(width: Space.s),
+              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+              Icon(AppIcons.arrow_drop_down, color: scheme.onSurfaceVariant),
+            ]),
+          )),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickSearchScope(AppLocalizations l10n, MailScope now) async {
+    final accounts = ref.read(accountsProvider);
+    final labels = ref.read(accountLabelsProvider);
+    final picked = await showChoiceSheet<MailScope>(
+      context,
+      title: l10n.tr('searchScopeTitle'),
+      selected: now,
+      entries: [
+        for (final a in accounts)
+          AppMenuEntry(
+            value: (accountId: a.id, groupId: null),
+            label: labels[a.id] ?? a.displayName,
+            subtitle: a.email,
+            leading: AccountAvatar(account: a),
+          ),
+        for (final g in ref.read(accountGroupsProvider))
+          AppMenuEntry(value: (accountId: null, groupId: g.id), label: g.name, icon: AppIcons.group),
+        AppMenuEntry(
+            value: (accountId: null, groupId: null),
+            label: l10n.tr('searchScopeAll').replaceAll('{n}', '${accounts.length}'),
+            icon: AppIcons.all_inbox),
+      ],
+    );
+    if (picked == null || !mounted || picked == now) return;
+    ref.read(mailSearchScopeProvider.notifier).state = picked;
+    _searchDebounce?.cancel();
+    final q = _searchController.text.trim();
+    if (q.isNotEmpty) unawaited(ref.read(emailsProvider.notifier).search(q));
   }
 
   CustomSlidableAction _buildSwipeAction(
@@ -2956,7 +3060,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             atEdge: pane.atEdge,
             extentRatio: pane.extentRatio,
             armAt: pane.armAt,
-            animated: settings.swipeAnimated && !settings.reduceMotion,
+            animated: settings.swipeAnimated && !Motion.off(context),
             second: _secondStep,
             background: bg,
           ),
@@ -3207,7 +3311,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   PreferredSizeWidget _buildSelectionAppBar(AppLocalizations l10n, ThemeData theme) {
     return AppBar(
       leading: IconButton(tooltip: l10n.tr('deselectAll'), icon: const Icon(AppIcons.close), onPressed: _exitSelection),
-      title: Text('${_selectedIds.length}'),
+      title: BarTitle('${_selectedIds.length}'),
       actions: [
         // Действия перенесены ВНИЗ экрана (см. _selectionBottomBar): на
         // современных телефонах до верхней панели не дотянуться одной рукой,
@@ -3824,7 +3928,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   /// Выбор при удалении беседы: true — всю, false — только письмо(а),
   /// null — отмена.
   Future<bool?> _askDeleteScope(AppLocalizations l10n, int n, {bool bulk = false}) {
-    return showDialog<bool>(
+    return showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('convDeleteAskTitle')),
@@ -4109,7 +4213,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     }
 
     // Подтверждение с числом писем: пользователь видит масштаб до применения.
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('markReadWhereCc')),
@@ -4379,7 +4483,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       controller: _searchController,
       autofocus: true,
       decoration: InputDecoration(
-        hintText: '${l10n.search}...',
+        hintText: l10n.tr('searchLetters'),
         border: InputBorder.none,
         filled: false,
       ),
@@ -4561,16 +4665,48 @@ class _DragChip extends StatelessWidget {
   }
 }
 
+/// «В ящике Работа», «В группе Продажи», «Во всех ящиках (7)». Названия
+/// ящиков совпали — вместо названия адрес.
+String mailScopeLabel(WidgetRef ref, AppLocalizations l10n, MailScope scope) {
+  final accounts = ref.watch(accountsProvider);
+  if (scope.groupId != null) {
+    final name = ref.watch(accountGroupsProvider).where((g) => g.id == scope.groupId).firstOrNull?.name ?? '';
+    return l10n.tr('searchScopeGroup').replaceAll('{name}', name);
+  }
+  final a = accounts.where((a) => a.id == scope.accountId).firstOrNull;
+  if (a == null) return l10n.tr('searchScopeAll').replaceAll('{n}', '${accounts.length}');
+  final labels = ref.watch(accountLabelsProvider);
+  String nameOf(AccountModel x) => (labels[x.id] ?? x.displayName).trim();
+  final name = nameOf(a);
+  final same = name.isEmpty || accounts.where((x) => nameOf(x).toLowerCase() == name.toLowerCase()).length > 1;
+  return l10n.tr('searchScopeBox').replaceAll('{name}', same ? a.email : name);
+}
+
 class _DetailPlaceholder extends ConsumerWidget {
   final String text;
-  const _DetailPlaceholder({required this.text});
+
+  /// Идёт поиск: число непрочитанных к найденному не относится.
+  final bool searching;
+  const _DetailPlaceholder({required this.text, this.searching = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final l10n = AppLocalizations.of(context);
-    final unread = ref.watch(totalUnreadCountProvider);
+    // Сколько непрочитанных — в том, что открыто в ленте, и с подписью где:
+    // раньше у одного ящика стояло число по всем (ревью 01.01.2027, UI-04).
+    final accounts = ref.watch(accountsProvider);
+    final scope = ref.watch(mailViewScopeProvider);
+    final unread = searching
+        ? 0
+        : ref
+                .watch(unifiedUnreadByKeyProvider([
+                  for (final a in accountsOfScope(scope, accounts, ref.watch(accountGroupsProvider)))
+                    if (a.isActive || scope.accountId != null) a.id,
+                ].join(',')))
+                .value ??
+            0;
     // Пустая область чтения (оценка интерфейса 12.11.2026: на компьютере —
     // ⅔ экрана): число непрочитанных и клавиши — как в Outlook и Spark.
     final platform = Theme.of(context).platform;
@@ -4593,8 +4729,19 @@ class _DetailPlaceholder extends ConsumerWidget {
             const SizedBox(height: Space.xs),
             Text(l10n.tr('unreadCountA11y').replaceAll('{n}', '$unread'),
                 style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
+            if (accounts.length > 1)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.l),
+                child: Text(mailScopeLabel(ref, l10n, scope),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+              ),
           ],
-          if (!AppBottomBar.inUse(context)) ...[
+          // Клавиши — на компьютере: на телефоне боком и планшете без
+          // клавиатуры они только мешали (UI-07).
+          if (AppBottomBar.desktopPlatform) ...[
             const SizedBox(height: Space.xl),
             // Узкая область чтения (складной экран, окно в треть экрана):
             // подписи клавиш сужаются, а не вылезают за край (2.5.4 — было

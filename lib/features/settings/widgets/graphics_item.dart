@@ -24,6 +24,7 @@ import '../../../core/utils/app_date_format.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/ui/app_radio_tile.dart';
 import '../../../widgets/ui/settings_group.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class GraphicsItem extends StatefulWidget {
   /// Для тестов — вместо канала платформы.
@@ -97,7 +98,7 @@ class _GraphicsItemState extends State<GraphicsItem> {
       title: l10n.tr('graphicsTitle'),
       subtitle: subtitle(context, s),
       onTap: () async {
-        await showDialog<void>(context: context, builder: (_) => GraphicsDialog(initial: s));
+        await showAppDialog<void>(context: context, builder: (_) => GraphicsDialog(initial: s));
         await _reload();
       },
     );

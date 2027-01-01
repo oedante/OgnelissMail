@@ -20,6 +20,7 @@ import '../../../widgets/ui/settings_group.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/utils/action_time.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
+import '../../../core/utils/motion.dart';
 
 
 /// Windows, Mac, Linux: клавиатура вместо жестов.
@@ -54,7 +55,7 @@ class AccessibilityScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('accessibility')),
+        title: BarTitle(l10n.tr('accessibility')),
       )),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
@@ -95,25 +96,16 @@ class AccessibilityScreen extends ConsumerWidget {
           // ── ДВИЖЕНИЕ ──
           SettingsSectionTitle(l10n.tr('a11yMotion')),
           SettingsGroup(children: [
-            // «Анимации интерфейса» — появление новых писем в ленте. Убраны
-            // 09.10.2026 (дёргались на тестовых телефонах), с 05.12.2026 — на
-            // пробе в «Экспериментальном», с 06.12.2026 включены по умолчанию
-            // и стоят здесь (владелец: «Давай включим анимацию по-умолчанию»).
-            // «Уменьшить движение» важнее — тогда выключатель неактивен.
-            SettingsSwitchItem(
-              icon: AppIcons.auto_awesome,
-              title: l10n.tr('uiAnimations'),
-              subtitle: l10n.tr(settings.reduceMotion ? 'uiAnimationsReduced' : 'uiAnimationsExpDesc'),
-              hint: l10n.tr('uiAnimationsHint'),
-              value: settings.uiAnimations && !settings.reduceMotion,
-              onChanged: settings.reduceMotion ? null : notifier.setUiAnimations,
-            ),
-            SettingsSwitchItem(
+            // Один выбор (01.01.2027, просьба владельца) вместо двух
+            // выключателей: скорость всех движений или «Без анимаций».
+            // Системное «Убрать анимацию» важнее — тогда это и написано.
+            SettingsItem(
+              key: const ValueKey('motionSpeed'),
               icon: AppIcons.animation,
-              title: l10n.tr('reduceMotion'),
-              subtitle: l10n.tr('reduceMotionDesc'),
-              value: settings.reduceMotion,
-              onChanged: (v) => notifier.setReduceMotion(v),
+              title: l10n.tr('motionSpeed'),
+              subtitle: l10n.tr(_systemStill(context) ? 'motionSystemOff' : _motionLabel(settings.motionSpeed)),
+              hint: l10n.tr('motionHint'),
+              onTap: () => _showMotionPicker(context, ref, l10n, settings),
             ),
           ]),
 
@@ -163,6 +155,29 @@ class AccessibilityScreen extends ConsumerWidget {
       entries: [for (final s in ActionTime.choices) AppMenuEntry(value: s, label: _actionTime(s, l10n))],
     ).then((v) {
       if (v != null) ref.read(actionTimeProvider.notifier).set(v);
+    }));
+  }
+
+  static bool _systemStill(BuildContext context) {
+    final f = View.of(context).platformDispatcher.accessibilityFeatures;
+    return f.disableAnimations || f.reduceMotion;
+  }
+
+  static String _motionLabel(MotionSpeed v) => switch (v) {
+        MotionSpeed.off => 'motionOff',
+        MotionSpeed.fast => 'motionFast',
+        MotionSpeed.standard => 'motionStandard',
+        MotionSpeed.slow => 'motionSlow',
+      };
+
+  void _showMotionPicker(BuildContext context, WidgetRef ref, AppLocalizations l10n, AppSettings settings) {
+    unawaited(showChoiceSheet<MotionSpeed>(
+      context,
+      title: l10n.tr('motionSpeed'),
+      selected: settings.motionSpeed,
+      entries: [for (final v in MotionSpeed.values) AppMenuEntry(value: v, label: l10n.tr(_motionLabel(v)))],
+    ).then((v) {
+      if (v != null) ref.read(settingsProvider.notifier).setMotionSpeed(v);
     }));
   }
 

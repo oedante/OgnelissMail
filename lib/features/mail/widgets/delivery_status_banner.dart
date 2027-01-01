@@ -25,6 +25,7 @@ import '../../../services/mail/delivery/delivery_report.dart';
 import '../../../services/mail/delivery/delivery_report_service.dart';
 import '../providers/delivery_status_provider.dart';
 import 'mail_notice_bar.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class DeliveryStatusBanner extends ConsumerWidget {
   final EmailModel email;
@@ -181,7 +182,7 @@ class DeliveryStatusBanner extends ConsumerWidget {
 
   Future<void> _changeAddress(BuildContext context, AppLocalizations l10n, List<String> failed) async {
     final controller = TextEditingController(text: failed.join(', '));
-    final value = await showDialog<String>(
+    final value = await showAppDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('dsnChangeAddress')),

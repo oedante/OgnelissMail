@@ -35,6 +35,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/peek_card.dart' show AppMenuEntry, peekAnchorOf, showAnchoredMenu;
 import '../../../widgets/common/scroll_edge_fade.dart';
 import '../../../widgets/common/tap_area.dart';
+import '../../../core/utils/motion.dart';
 
 /// Тон чипа: обычный; сведения (предложение перевода — цвет акцента);
 /// предупреждение («Не доставлено», подпись не сходится — цвет ошибки).
@@ -147,10 +148,8 @@ class _MailNoticeBarState extends State<MailNoticeBar> with SingleTickerProvider
   /// Чья плашка видна: при сворачивании — до конца анимации.
   String? _shown;
 
-  late final AnimationController _anim = AnimationController(vsync: this, duration: _duration);
-  late final Animation<double> _curve = CurvedAnimation(parent: _anim, curve: Curves.easeOutCubic);
-
-  static const _duration = Duration(milliseconds: 200);
+  late final AnimationController _anim = AnimationController(vsync: this, duration: Motion.time(Motion.expand));
+  late final Animation<double> _curve = CurvedAnimation(parent: _anim, curve: Motion.enter);
 
   MailNotice? _byId(String? id) =>
       id == null ? null : widget.notices.where((n) => n.id == id && n.expandable).firstOrNull;
@@ -159,7 +158,7 @@ class _MailNoticeBarState extends State<MailNoticeBar> with SingleTickerProvider
   void didChangeDependencies() {
     super.didChangeDependencies();
     // «Уменьшить движение» (настройка и системная) — раскрытие без анимации.
-    _anim.duration = (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ? Duration.zero : _duration;
+    _anim.duration = Motion.ms(context, Motion.expand);
   }
 
   @override
@@ -289,8 +288,8 @@ class _MailNoticeBarState extends State<MailNoticeBar> with SingleTickerProvider
               child: _anim.duration == Duration.zero
                   ? panel
                   : AnimatedSize(
-                      duration: _duration,
-                      curve: Curves.easeOutCubic,
+                      duration: _anim.duration!,
+                      curve: Motion.move,
                       alignment: Alignment.topCenter,
                       child: panel,
                     ),

@@ -35,6 +35,7 @@ import '../../services/assignments/assignment_store.dart' show AssignmentFile;
 import '../compose/widgets/recipients_check.dart' show confirmOutgoing;
 import 'assignment_widgets.dart' show AssignmentAccountField;
 import '../../core/utils/clock_format.dart';
+import '../../widgets/ui/motion_widgets.dart';
 
 /// Срок подзадачи по умолчанию — срок родительского поручения, если он не
 /// прошёл.
@@ -467,9 +468,7 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
             const SizedBox(height: Space.s),
             FilledButton.icon(
               onPressed: _to.isEmpty || _title.text.trim().isEmpty || _sending ? null : () => unawaited(_submit()),
-              icon: _sending
-                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(AppIcons.send, size: 18),
+              icon: BusyIcon(busy: _sending, icon: const Icon(AppIcons.send, size: 18)),
               label: Text(l10n.tr('assignSend')),
             ),
           ]),

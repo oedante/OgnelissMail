@@ -19,6 +19,7 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../widgets/domain_dialog.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class SecuritySettingsScreen extends ConsumerStatefulWidget {
   const SecuritySettingsScreen({super.key});
@@ -57,7 +58,7 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('connectionSecurity')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('connectionSecurity')))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xxl),
         children: [
@@ -185,7 +186,7 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
   }
 
   Future<void> _addPinRule() async {
-    final rule = await showDialog<PinRule>(context: context, builder: (_) => const _PinRuleDialog());
+    final rule = await showAppDialog<PinRule>(context: context, builder: (_) => const _PinRuleDialog());
     if (rule == null) return;
     await _svc.addRule(rule);
     if (mounted) setState(() {});

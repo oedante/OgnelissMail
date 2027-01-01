@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../widgets/common/readable_width.dart';
+import '../../../widgets/common/text_scale_cap.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../../../widgets/common/app_logo.dart';
@@ -46,6 +47,20 @@ class _LicenseAgreementScreenState extends ConsumerState<LicenseAgreementScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final consent = CheckboxListTile(
+      value: _agreed,
+      onChanged: (v) => setState(() => _agreed = v ?? false),
+      controlAffinity: ListTileControlAffinity.leading,
+      contentPadding: EdgeInsets.zero,
+      title: Text(
+        l10n.tr('licenseAcceptCheckbox'),
+        style: theme.textTheme.bodyMedium,
+      ),
+    );
+    // Крупный шрифт на маленьком экране: флажок и кнопка занимали половину
+    // высоты, условия читались в окошке на одну строку — флажок едет вместе с
+    // текстом (01.01.2027).
+    final scrollConsent = context.isLargeText;
 
     return Scaffold(
       body: SafeArea(
@@ -64,7 +79,7 @@ class _LicenseAgreementScreenState extends ConsumerState<LicenseAgreementScreen>
                   child: SingleChildScrollView(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       const SizedBox(height: Space.m),
-                      const AppLogo(size: 64),
+                      const Center(child: AppLogo(size: 64)),
                       const SizedBox(height: Space.l),
                       Text(
                         l10n.tr('welcomeTo').replaceAll('{app}', AppConstants.appName),
@@ -120,20 +135,12 @@ class _LicenseAgreementScreenState extends ConsumerState<LicenseAgreementScreen>
                           ],
                         ),
                       ),
+                      if (scrollConsent) ...[const SizedBox(height: Space.s), consent],
                     ]),
                   ),
                 ),
                 const SizedBox(height: Space.s),
-                CheckboxListTile(
-                  value: _agreed,
-                  onChanged: (v) => setState(() => _agreed = v ?? false),
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    l10n.tr('licenseAcceptCheckbox'),
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                ),
+                if (!scrollConsent) consent,
                 const SizedBox(height: Space.s),
                 FilledButton(
                   onPressed: _agreed ? _accept : null,

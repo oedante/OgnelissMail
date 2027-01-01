@@ -35,6 +35,7 @@ import '../mail/providers/mail_providers.dart' show accountsProvider;
 import '../../l10n/app_localizations.dart';
 import '../../widgets/ui/action_sheet.dart';
 import '../../widgets/common/inline_notice.dart' show showInlineError;
+import '../../widgets/ui/app_dialog.dart';
 
 /// Мессенджер, связанный с номером в контактах телефона.
 class PhoneApp {
@@ -398,7 +399,7 @@ abstract final class PhoneActions {
     final domain = _domainOf(email);
     final current = await mainNumberFor(email);
     if (!context.mounted) return null;
-    final result = await showDialog<String>(
+    final result = await showAppDialog<String>(
       context: context,
       builder: (ctx) => _MainNumberDialog(
         body: l10n

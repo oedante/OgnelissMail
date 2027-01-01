@@ -33,6 +33,7 @@ import '../../../widgets/ui/confirm_dialog.dart';
 import '../widgets/report_preview.dart';
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../core/utils/app_date_format.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class LogViewerScreen extends ConsumerStatefulWidget {
   const LogViewerScreen({super.key});
@@ -192,7 +193,7 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('logsTitle')),
+        title: BarTitle(l10n.tr('logsTitle')),
         actions: [
           HelpButton(text: l10n.tr('logsHelp'), title: l10n.tr('logsTitle')),
           IconButton(
@@ -234,7 +235,7 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
         ],
       )),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingCenter()
           : Column(
               children: [
                 SizedBox(height: Space.xs, child: _busy ? const LinearProgressIndicator() : null),

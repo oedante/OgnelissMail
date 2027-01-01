@@ -64,6 +64,9 @@ import '../../../core/errors/error_text.dart';
 import '../../../core/utils/motion.dart';
 import '../../../widgets/common/glass_surface.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/letter_index.dart';
+import '../../../widgets/ui/vip_badge.dart';
 
 class ContactsScreen extends ConsumerStatefulWidget {
   const ContactsScreen({super.key});
@@ -238,7 +241,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
   /// переменной высотой не даёт точного offset, но оценка попадает в нужную
   /// область, а дальше пользователь видит заголовок буквы.
   void _jumpToLetter(List<String> keys, Map<String, List<dynamic>> grouped, String letter,
-      {int pinned = 0, int topBands = 1}) {
+      {int pinned = 0, int topBands = 1, bool now = false}) {
     // Плашка буквы (SectionBand.light: 28 + отступы 12 и 4) и строка
     // контакта (портрет 44 + отступы 8 + линия 1), 1.6.40.
     const headerHeight = 44.0;
@@ -252,7 +255,9 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     }
     if (!_listController.hasClients) return;
     final max = _listController.position.maxScrollExtent;
-    Motion.scrollTo(context, _listController, offset.clamp(0.0, max), milliseconds: 250, curve: Curves.easeOut);
+    final to = offset.clamp(0.0, max);
+    if (now) return _listController.jumpTo(to);
+    Motion.scrollTo(context, _listController, to);
   }
 
   @override
@@ -273,13 +278,14 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     final hasDirectory = _directoryAccounts().isNotEmpty;
 
     final phone = AppBottomBar.inUse(context);
+    final tight = phone && context.isLargeText;
     final selected = _selectedNow();
     return Scaffold(
       // Список — на белом, как лента писем (1.6.40, замечание 19.10.2026:
       // «контакты и поле поиска не соответствуют остальному интерфейсу»).
       backgroundColor: AppColors.listFill(context),
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.contactsLabel),
+        title: BarTitle(l10n.contactsLabel),
         actions: [
           if (phone)
             IconButton(
@@ -293,6 +299,9 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                 }
               }),
             ),
+          // Крупный шрифт на телефоне: от названия экрана оставалось «Ко…» —
+          // «Мой контакт» и «Дубли» уходят в меню (01.01.2027).
+          if (!tight) ...[
           // «Мой контакт» — QR своей карточки, как в Ogneliss Dialer.
           IconButton(
             icon: const Icon(AppIcons.qr_code_2),
@@ -304,10 +313,13 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
             tooltip: l10n.tr('findDuplicates'),
             onPressed: () => context.push('/contacts/duplicates'),
           ),
+          ],
           AppMenuButton<String>(
             onSelected: (v) {
               if (v == 'export_vcf' || v == 'export_csv') {
                 _exportContacts(db, v == 'export_vcf' ? 'vcf' : 'csv');
+              } else if (v == 'me' || v == 'duplicates') {
+                context.push('/contacts/$v');
               } else if (v == 'groups') {
                 Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ContactGroupsScreen()));
               } else if (v == 'resync') {
@@ -323,6 +335,10 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
               AppMenuEntry(
                   value: 'fromMail', icon: AppIcons.alternate_email, label: l10n.tr('contactsFromMail'), checked: _filter == 'fromMail'),
               const AppMenuEntry.divider(),
+              if (tight) ...[
+                AppMenuEntry(value: 'me', icon: AppIcons.qr_code_2, label: l10n.tr('myContact')),
+                AppMenuEntry(value: 'duplicates', icon: AppIcons.merge_type, label: l10n.tr('findDuplicates')),
+              ],
               AppMenuEntry(value: 'groups', icon: AppIcons.groups, label: l10n.tr('contactGroups')),
               // Полное обновление (1.8.0): контакты всех ящиков заново с
               // сервера — изменения, сделанные в Outlook или на сайте почты.
@@ -384,7 +400,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     }()),
               builder: (context, snap) {
                 if (snap.connectionState == ConnectionState.waiting && !snap.hasData) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const LoadingCenter();
                 }
                 final contacts = snap.data ?? [];
                 final q = _norm(_search.trim());
@@ -489,28 +505,10 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                         },
                       ),
                     ),
-                    // Алфавитный указатель. Ширина 28 + вертикальные отступы:
-                    // компромисс между площадью касания и местом для списка.
-                    SizedBox(
-                      width: UiZoom.tap(context, 28),
-                      child: ListView(
-                        children: keys
-                            .map((k) => GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () => _jumpToLetter(keys, grouped, k,
-                                      pinned: pinned.length, topBands: topGroups.length),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 3),
-                                    child: Text(k,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            color: Theme.of(context).colorScheme.primary)),
-                                  ),
-                                ))
-                            .toList(),
-                      ),
+                    LetterIndex(
+                      letters: keys,
+                      onPick: (k, {required dragging}) => _jumpToLetter(keys, grouped, k,
+                          pinned: pinned.length, topBands: topGroups.length, now: dragging),
                     ),
                   ],
                 );
@@ -942,6 +940,8 @@ class _ContactTile extends ConsumerWidget {
     // адрес). Компания у сотрудников своей организации одна и та же и
     // повторялась в каждой строке — теперь видна в карточке контакта.
     // Кнопки — меньше и на постоянных местах.
+    final vip = contact.email.contains('@') &&
+        ref.watch(focusModeProvider.select((s) => isVipEmail(s, contact.email)));
     final pinnedHere = ref.watch(pinnedContactsProvider.select((l) => l.contains(contactPinKey(contact))));
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -964,15 +964,18 @@ class _ContactTile extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.xs, Space.s),
           child: Row(children: [
-            HeroEmailAvatar(
-              emailId: 'contact_${contact.id}',
-              hero: false,
-              radius: 22,
-              initial: initials.isNotEmpty ? initials : '?',
-              color: HeroEmailAvatar.colorForEmail(contact.email.isNotEmpty ? contact.email : name),
-              photo: photo,
-              // Фото выключены в настройках — только монограмма.
-              email: photosOn ? contact.email : null,
+            VipBadge(
+              vip: vip,
+              child: HeroEmailAvatar(
+                emailId: 'contact_${contact.id}',
+                hero: false,
+                radius: 22,
+                initial: initials.isNotEmpty ? initials : '?',
+                color: HeroEmailAvatar.colorForEmail(contact.email.isNotEmpty ? contact.email : name),
+                photo: photo,
+                // Фото выключены в настройках — только монограмма.
+                email: photosOn ? contact.email : null,
+              ),
             ),
             const SizedBox(width: Space.m),
             Expanded(
@@ -1004,12 +1007,6 @@ class _ContactTile extends ConsumerWidget {
                 ],
               ),
             ),
-            // Звёздочка — VIP одним нажатием (1.6.49+95). Крупный шрифт на
-            // телефоне — без неё (имя рвалось посреди слова): VIP — в меню по
-            // удержанию и в карточке.
-            if (contact.email.contains('@') &&
-                (context.textScale < 1.5 || MediaQuery.sizeOf(context).width >= Breakpoints.tablet))
-              _VipStar(email: contact.email, l10n: l10n),
             if (phone?.isNotEmpty == true)
               // Удержание кнопки — SMS и мессенджеры номера.
               GestureDetector(
@@ -1442,28 +1439,6 @@ class _ContactSheetState extends ConsumerState<_ContactSheet> {
     // быть уже недействителен — журнал 20.10.2026, «Using ref when a widget
     // is about to or has been unmounted».
     return _ContactCard(tile: tile, closeSheet: widget.close);
-  }
-}
-
-/// Звёздочка VIP (1.6.49+95): нажатие — адрес в VIP или из VIP.
-class _VipStar extends ConsumerWidget {
-  final String email;
-  final AppLocalizations l10n;
-  const _VipStar({required this.email, required this.l10n});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final vip = ref.watch(focusModeProvider.select((s) => isVipEmail(s, email)));
-    return SizedBox(
-      width: UiZoom.tap(context, 44),
-      child: IconButton(
-        isSelected: vip,
-        tooltip: l10n.tr(vip ? 'vipRemove' : 'vipAdd'),
-        icon: Icon(AppIcons.star, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
-        selectedIcon: const Icon(AppIcons.star, size: 20, fill: 1, color: AppColors.brandAmber),
-        onPressed: () => toggleVipEmail(ref, email),
-      ),
-    );
   }
 }
 

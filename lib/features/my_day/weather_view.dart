@@ -20,13 +20,13 @@ import '../../l10n/app_localizations.dart';
 import '../../services/security/managed_config.dart';
 import '../../services/weather/weather_service.dart';
 import '../../widgets/common/app_sheet.dart';
-import '../settings/providers/settings_provider.dart';
 import 'flip_clock.dart';
 import 'weather_scene.dart' show nowCardPlaceProvider, nowCardSwipeProvider;
 import '../../widgets/ui/app_menu_button.dart';
 import '../../core/utils/clock_format.dart';
 import '../../core/utils/motion.dart';
 import '../../widgets/common/text_scale_cap.dart';
+import '../../widgets/ui/motion_widgets.dart';
 
 IconData weatherIcon(WeatherKind? k, {bool night = false}) => switch (k) {
       WeatherKind.clear => night ? AppIcons.clear_night : AppIcons.clear_day,
@@ -337,7 +337,7 @@ class MyDayCityClocks extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
-      CityClocks(reduceMotion: ref.watch(settingsProvider.select((s) => s.reduceMotion)));
+      const CityClocks();
 }
 
 /// Окно погоды: сейчас, сегодня, по часам, источник; сменить город,
@@ -390,7 +390,7 @@ class _WeatherSheetState extends ConsumerState<_WeatherSheet> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: Space.l),
             child: async.isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const LoadingCenter()
                 : Text(l10n.tr('weatherUnavailable'), style: TextStyle(color: muted)),
           )
         else ...[
@@ -690,9 +690,7 @@ class _PlacePickerState extends ConsumerState<_PlacePicker> {
           const SizedBox(width: Space.s),
           FilledButton(
             onPressed: _busy ? null : () => unawaited(_search()),
-            child: _busy
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(l10n.tr('weatherSearch')),
+            child: BusyLabel(busy: _busy, child: Text(l10n.tr('weatherSearch'))),
           ),
         ]),
         if (_off)

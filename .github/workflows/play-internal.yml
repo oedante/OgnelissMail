@@ -1,0 +1,134 @@
+# .github/workflows/play-internal.yml
+# Сборка во «Внутреннее тестирование» Google Play (01.01.2027, просьба
+# владельца) — только по кнопке: Actions → «Google Play: внутреннее
+# тестирование» → Run workflow. Сборку видят только люди из списка
+# тестировщиков в Play Console; публичных выпусков задание не касается.
+#
+# Номер сборки — следующий свободный в Google Play (203, 204…), pubspec.yaml
+# не меняется. Поэтому у следующего публичного выпуска номер в pubspec.yaml
+# должен быть больше последнего проверочного — он в сводке запуска.
+#
+# Секреты: PLAY_SERVICE_ACCOUNT_JSON (docs/release/OWNER_STEPS_PLAY_INTERNAL.md)
+# и те же, что у сборки Android в ci.yml, — здесь они обязательны. Файл .aab
+# в Artifacts не кладётся: репозиторий открытый, их скачает любой.
+
+name: 'Google Play: внутреннее тестирование'
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: 'Что проверить (увидят тестировщики; можно не заполнять)'
+        type: string
+        default: ''
+
+# Две отправки сразу взяли бы один номер.
+concurrency:
+  group: play-internal
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  checks: read
+
+jobs:
+  internal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      # Упавшие проверки этого же коммита — не отправляем; ещё идут —
+      # предупреждение: сборка для своих.
+      - name: Checks of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=analyze-and-test&filter=latest" \
+            --jq '[.check_runs[] | .conclusion // .status] | join(" ")')
+          echo "analyze-and-test: ${state:-нет}"
+          case " $state " in
+            *" success "*) ;;
+            *" failure "*) echo "::error title=Проверки::У этого коммита тесты не прошли — в Google Play не отправляем"; exit 1 ;;
+            *) echo "::warning title=Проверки::Тесты этого коммита ещё не закончились или не запускались" ;;
+          esac
+
+      # Сначала номер: нет доступа к Google Play — узнаём сразу, а не после
+      # двадцати минут сборки.
+      - name: Next build number
+        id: code
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          code=$(python3 tool/dev/play_internal.py next-code)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Номер сборки: $code"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Translation engine (Bergamot, npm, sha256)
+        run: bash tool/bergamot/fetch_engine.sh
+
+      - name: Build secrets
+        env:
+          DART_DEFINES_JSON: ${{ secrets.DART_DEFINES_JSON }}
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$DART_DEFINES_JSON" ]; then
+            echo "::error title=Секреты сборки::Нужны ключ загрузки ANDROID_KEYSTORE_* и DART_DEFINES_JSON"; exit 1
+          fi
+          printf '%s' "$DART_DEFINES_JSON" > config/dart_defines.json
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/upload-keystore.jks"
+            echo "storePassword=$KS_PASS"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASS"
+          } > android/key.properties
+
+      - name: Build App Bundle
+        env:
+          CODE: ${{ steps.code.outputs.code }}
+        run: |
+          flutter build appbundle --release --build-number "$CODE" --dart-define-from-file=config/dart_defines.json
+          f=build/app/outputs/bundle/release/app-release.aab
+          unzip -l "$f" | grep -q 'assets/bergamot/worker/bergamot-translator-worker.wasm' \
+            || { echo "::error::Bergamot: нет assets/bergamot в $f"; exit 1; }
+
+      - name: Remove secrets
+        if: always()
+        run: rm -f config/dart_defines.json android/key.properties "$RUNNER_TEMP/upload-keystore.jks"
+
+      # Текст — через переменную, не подстановкой в команду.
+      - name: Upload to internal testing
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          CODE: ${{ steps.code.outputs.code }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          python3 tool/dev/play_internal.py upload build/app/outputs/bundle/release/app-release.aab \
+            --code "$CODE" --notes "${NOTES:-Проверочная сборка $CODE (${GITHUB_SHA:0:8}).}"
+          {
+            echo "### Сборка $CODE — во внутреннем тестировании Google Play"
+            echo
+            echo "Номер следующего публичного выпуска в pubspec.yaml должен быть больше $CODE."
+          } >> "$GITHUB_STEP_SUMMARY"

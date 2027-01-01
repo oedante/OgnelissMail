@@ -20,6 +20,8 @@ import '../../../services/security/smime_service.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError;
 import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../widgets/ui/app_dialog.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class SmimeSection extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -84,7 +86,7 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
   Future<String?> _askPassword(AppLocalizations l10n) async {
     final c = TextEditingController();
     var hidden = true;
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, set) => AlertDialog(
@@ -150,7 +152,7 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
               title: l10n.tr('smimeImport'),
               subtitle: l10n.tr('smimeNoCert'),
               trailing: _busy
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const BusyDot()
                   : null,
               onTap: _busy ? null : _import,
             ),
@@ -196,7 +198,7 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
                 if (otherEmail) l10n.tr('smimeCertOtherEmail').replaceAll('{email}', c.emails.join(', ')),
               ].join('\n'),
               trailing: _busy
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const BusyDot()
                   : null,
               onTap: null,
             ),

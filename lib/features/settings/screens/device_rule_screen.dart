@@ -157,7 +157,7 @@ class _DeviceRuleScreenState extends ConsumerState<DeviceRuleScreen> {
       listenable: Listenable.merge([_name, _subject, _tag, _sender]),
       child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr(widget.isNew ? 'ruleNew' : 'ruleEdit')),
+        title: BarTitle(l10n.tr(widget.isNew ? 'ruleNew' : 'ruleEdit')),
         actions: [
           HelpButton(text: l10n.tr('ruleHowItWorks'), title: l10n.tr('rulesSection')),
           if (!widget.isNew)

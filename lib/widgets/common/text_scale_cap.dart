@@ -8,6 +8,8 @@
 // растёт не больше заданного предела. Так делают системные приложения
 // Android: подписи панели навигации там тоже не растут бесконечно.
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 /// Пределы масштаба для разных зон интерфейса.
@@ -57,6 +59,37 @@ class TextScaleCapBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) =>
       MediaQuery.withClampedTextScaling(maxScaleFactor: max, child: child);
+}
+
+/// Название экрана в AppBar: не помещается — сначала уменьшается (до
+/// [minSize]), и только потом обрезается многоточием. «Резервная копия и
+/// пере…», «Экспериментальный функци…» (обзор интерфейса 01.01.2027).
+class BarTitle extends StatelessWidget {
+  final String text;
+  const BarTitle(this.text, {super.key});
+
+  /// Мельче название экрана не бывает (на экране, с учётом шрифта телефона).
+  static const double minSize = 16;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        final style = DefaultTextStyle.of(context).style;
+        final scaler = MediaQuery.textScalerOf(context);
+        final p = TextPainter(
+          text: TextSpan(text: text, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        final fit = !c.hasBoundedWidth || p.width <= c.maxWidth ? 1.0 : (c.maxWidth / p.width) * 0.99;
+        p.dispose();
+        return Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: fit >= 1 ? null : TextStyle(fontSize: math.max(minSize / scaler.scale(1), (style.fontSize ?? 22) * fit)),
+        );
+      });
 }
 
 extension TextScaleContext on BuildContext {

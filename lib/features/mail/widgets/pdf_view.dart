@@ -26,6 +26,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import '../../../widgets/ui/motion_widgets.dart';
+import '../../../core/utils/motion.dart';
 
 /// Документ, открытый системным PdfRenderer.
 class NativePdfDocument {
@@ -355,7 +357,7 @@ class _PdfViewState extends State<PdfView> {
   @override
   Widget build(BuildContext context) {
     final d = _doc;
-    if (d == null) return const Center(child: CircularProgressIndicator());
+    if (d == null) return const LoadingCenter();
     final theme = Theme.of(context);
     return LayoutBuilder(builder: (context, box) {
       _lastBoxWidth = box.maxWidth;
@@ -428,7 +430,7 @@ class _PdfViewState extends State<PdfView> {
           child: IgnorePointer(
             child: AnimatedOpacity(
               opacity: _showPage ? 1 : 0,
-              duration: const Duration(milliseconds: 200),
+              duration: Motion.ms(context, Motion.swap),
               child: Center(
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

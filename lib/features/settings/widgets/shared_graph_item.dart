@@ -20,6 +20,7 @@ import '../../../widgets/ui/settings_group.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../auth/screens/shared_mailbox_screen.dart' show sharedConsentText;
 import '../../mail/providers/mail_providers.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class SharedGraphItem extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -65,7 +66,7 @@ class _SharedGraphItemState extends ConsumerState<SharedGraphItem> {
       title: 'Microsoft Graph',
       subtitle: _error ?? l10n.tr(on ? 'sharedGraphOn' : 'sharedGraphMove'),
       trailing: _busy
-          ? const SizedBox.square(dimension: Sizes.iconRow, child: CircularProgressIndicator(strokeWidth: 2))
+          ? const BusyDot(size: Sizes.iconRow)
           : null,
       onTap: _busy || !can ? null : () => unawaited(_move(parent)),
     );

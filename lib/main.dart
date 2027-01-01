@@ -34,7 +34,6 @@ import 'services/calendar/quick_create_service.dart';
 import 'widgets/common/quiet_scaffold_messenger.dart';
 import 'widgets/common/inline_notice.dart' show InlineNoticeLayer, showInlineError;
 import 'widgets/navigation/system_strip.dart' show SystemStrip;
-import 'widgets/common/animated_appearance.dart' show uiAnimations;
 import 'services/mail/own_addresses.dart';
 import 'features/mail/screens/attachment_preview_screen.dart' show AttachmentPreviewScreen;
 import 'features/mail/message_window.dart';
@@ -112,6 +111,8 @@ import 'widgets/common/clock_format_watch.dart';
 import 'core/utils/action_time.dart';
 import 'core/theme/color_blind.dart';
 import 'core/platform/reduce_transparency.dart';
+import 'core/utils/motion.dart';
+import 'services/rules/starter_set.dart';
 
 /// Глобальный контейнер Riverpod для фоновых сервисов
 late ProviderContainer globalContainer;
@@ -304,6 +305,9 @@ Future<void> main() async {
     // Хранилище паролей после обновления пакета до 11 (20.12.2026) — до
     // первого чтения из него (сертификаты клиента, ключ базы).
     await SecureStorageService.checkUpgrade(sharedPrefs);
+
+    // Новая установка: категории и правила — на языке приложения.
+    await StarterSet.seed(sharedPrefs, await AppLocalizations.load(_startLanguage(sharedPrefs)));
 
     // Certificate pinning (гибкие правила) + глобальный HttpOverrides
     final pinningService = CertificatePinningService(sharedPrefs);
@@ -807,7 +811,8 @@ class MailApp extends ConsumerWidget {
         (MediaQuery.maybeReduceMotionOf(context) ?? false);
     // «Увеличение контрастности» системы — как свой «Высокий контраст».
     final highContrast = settings.highContrast || (MediaQuery.maybeHighContrastOf(context) ?? false);
-    uiAnimations = settings.uiAnimations && !settings.reduceMotion && !systemNoAnimations;
+    // «Скорость анимаций» (01.01.2027) — на все движения сразу.
+    Motion.speed = systemNoAnimations ? MotionSpeed.off : settings.motionSpeed;
     mailPageWarm = settings.warmPage || settings.reading;
     // Шрифт интерфейса (1.8.8): его читают все темы ниже.
     ref.watch(uiFontRevisionProvider);
@@ -818,10 +823,6 @@ class MailApp extends ConsumerWidget {
     // подписки на весь MediaQuery: клавиатура перестраивала бы приложение).
     final appearance = settings.appearance(systemNoAnimations: systemNoAnimations);
     Radii.scale = appearance.radiusScale;
-    // Переходы между экранами — обычные (сдвиг, предиктивный «назад»);
-    // «Уменьшить движение» выключает и их. Переменная пропала при удалении
-    // настройки «Анимации интерфейса» — сборка 1.5.1 падала (10.10.2026).
-    final animated = !settings.reduceMotion;
     // Темы — из кэша, пока не поменялось то, из чего они собираются
     // (2.7.2, микрофризы 24.11.2026): корень перестраивается при любой
     // настройке, в том числе при смене ящика, а сборка двух тем (с цветами
@@ -836,7 +837,7 @@ class MailApp extends ConsumerWidget {
       fontScale: settings.fontScale,
       fontFamily: AppTheme.fontFamily,
       appearance: appearance,
-      animated: animated,
+      motion: Motion.speed,
     ));
     final app = MaterialApp.router(
       routerConfig: router,
@@ -853,8 +854,8 @@ class MailApp extends ConsumerWidget {
       darkTheme: themes.dark,
       themeMode: settings.themeMode,
       // Плавная смена темы (светлая↔тёмная) вместо резкого переключения.
-      themeAnimationDuration: const Duration(milliseconds: 350),
-      themeAnimationCurve: Curves.easeInOut,
+      themeAnimationDuration: Motion.time(Motion.screen),
+      themeAnimationCurve: Motion.move,
 
       // Локализация
       locale: settings.locale,
@@ -891,7 +892,7 @@ class MailApp extends ConsumerWidget {
                     ? mq.textScaler
                     : TextScaler.linear((systemScale * settings.fontScale).clamp(0.8, 3.0)))
                 .clamp(maxScaleFactor: TextScaleLimits.app),
-            disableAnimations: settings.reduceMotion || mq.disableAnimations || mq.reduceMotion,
+            disableAnimations: settings.motionSpeed == MotionSpeed.off || mq.disableAnimations || mq.reduceMotion,
           ),
           // Экран PIN — над навигатором, закрывает любое открытое окно.
           // Свой ScaffoldMessenger: чёрные плашки выключены во всём приложении.
@@ -979,7 +980,7 @@ typedef _ThemeKey = ({
   double fontScale,
   String? fontFamily,
   Appearance appearance,
-  bool animated,
+  MotionSpeed motion,
 });
 
 /// Светлая и тёмная темы приложения: собираются заново, только когда
@@ -1013,19 +1014,19 @@ class _AppThemes {
     // Цвета обоев, пока обои их дают, заменяют цветовую тему и акцент — и
     // чёрный тёмный вариант «Полночи» тоже.
     final blackDark = lightScheme == null && darkScheme == null && PresetSpec.of(a.preset).blackDark && !k.highContrast;
-    final light = AppTheme.withTransitions(
+    final light = AppTheme.withMotion(
         k.reading && !k.highContrast
             ? AppTheme.readingTheme(k.fontScale, dyslexiaFont: k.dyslexiaFont, appearance: a)
             : AppTheme.lightTheme(k.fontScale,
                 highContrast: k.highContrast, dyslexiaFont: k.dyslexiaFont, dynamicScheme: lightScheme, appearance: a),
-        k.animated);
-    final dark = AppTheme.withTransitions(
+        k.motion);
+    final dark = AppTheme.withMotion(
         k.amoled || blackDark
             ? AppTheme.amoledTheme(k.fontScale,
                 highContrast: k.highContrast, dyslexiaFont: k.dyslexiaFont, dynamicScheme: darkScheme, appearance: a)
             : AppTheme.darkTheme(k.fontScale,
                 highContrast: k.highContrast, dyslexiaFont: k.dyslexiaFont, dynamicScheme: darkScheme, appearance: a),
-        k.animated);
+        k.motion);
     _key = k;
     return _last = _AppThemes._(light, dark);
   }

@@ -21,11 +21,20 @@
 // быть и без текста. Размер фото — как в редакторе письма: настройка
 // «Размер фото при отправке» или шторка «Как есть / 75% / 50% / 25%».
 //
+// 01.01.2027 (ревью интерфейса, UI-03): «Ответить» и «Ответить всем» под
+// письмом при наборе превращались в две похожие круглые кнопки отправки —
+// «Всем» можно было нажать, желая только сменить адресатов. Теперь выбор
+// «кому» — отдельной строкой над полем (нажатие ничего не отправляет), а
+// кнопка «Отправить» одна, с подписью; ряд кнопок письма на время набора
+// убран (остаётся «Ещё»). Недописанный ответ не теряется, если письмо
+// закрыли или повернули экран ([quickReplyDraftsProvider]).
+//
 // 2.7.19: начали отвечать (поле в фокусе или набран текст) — над строкой
 // подсказки Exchange об адресатах ответа: автоответ («в отпуске до …»),
 // «нет на месте» по календарю, переполненный ящик — как в редакторе письма.
 
 import 'dart:async';
+import 'dart:math' show max;
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -48,6 +57,7 @@ import '../../../services/mail/quick_reply_service.dart';
 import '../../../services/mail/template_text.dart';
 import '../../../widgets/common/dlp_warning_dialog.dart';
 import '../../../widgets/common/haptic_wrapper.dart';
+import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/ui/action_sheet.dart';
 import '../../compose/providers/attachment_limit_provider.dart';
 import '../../compose/providers/templates_provider.dart';
@@ -67,24 +77,25 @@ import '../../../services/mail/letter_fonts.dart';
 import '../../settings/providers/settings_provider.dart' show settingsProvider;
 import '../../../widgets/common/dictation_strip.dart';
 import '../../../services/speech/dictation.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
-/// Связь строки быстрого ответа с кнопками под письмом (1.7.3): кнопки
-/// «Ответить» и «Ответить всем» узнают, набран ли текст, и отправляют его.
+/// Недописанный быстрый ответ: текст, «всем» и файлы.
+typedef QuickReplyDraft = ({String text, bool all, List<ChosenFile> files});
+
+/// Недописанные ответы по письмам («ящик|письмо») — пока приложение открыто.
+/// Только в памяти: текст писем в настройках не хранится.
+final quickReplyDraftsProvider = Provider<Map<String, QuickReplyDraft>>((ref) => {});
+
+/// Связь строки быстрого ответа с кнопками под письмом (1.7.3): пока человек
+/// отвечает, панель письма убирается.
 class QuickReplyController extends ChangeNotifier {
   _QuickReplyBarState? _bar;
 
-  /// В поле есть текст или вложения («+», 2.2.0) — «Ответить» отправит их,
-  /// а не откроет редактор.
+  /// В поле есть текст или вложения («+», 2.2.0).
   bool get hasText => _bar?._hasContent ?? false;
 
-  /// Идёт отправка.
-  bool get sending => _bar?._sending ?? false;
-
-  /// Отправить набранный текст отправителю ([all] — и остальным участникам).
-  Future<void> send({bool all = false}) async {
-    final bar = _bar;
-    if (bar != null) await bar._send(all: all);
-  }
+  /// Человек отвечает: поле в фокусе, идёт диктовка или есть что отправить.
+  bool get active => _bar?._active ?? false;
 
   /// Забрать набранный текст (для полного редактора) — поле очищается.
   String take() => _bar?._take() ?? '';
@@ -95,11 +106,14 @@ class QuickReplyController extends ChangeNotifier {
 class QuickReplyBar extends ConsumerStatefulWidget {
   final EmailModel email;
 
-  /// Кнопки отправки — снаружи, под письмом: в карточке только поле и
-  /// «Очистить». null — карточка со своей кнопкой (беседа).
+  /// Под строкой — панель письма. null — беседа: панели нет, у пустого поля
+  /// кнопка «Открыть в редакторе».
   final QuickReplyController? controller;
 
-  const QuickReplyBar({super.key, required this.email, this.controller});
+  /// «Ещё»: действия с письмом, пока его панель убрана.
+  final VoidCallback? onMore;
+
+  const QuickReplyBar({super.key, required this.email, this.controller, this.onMore});
 
   @override
   ConsumerState<QuickReplyBar> createState() => _QuickReplyBarState();
@@ -116,8 +130,18 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   bool _sending = false;
   String? _error;
 
-  /// «Ответить всем» (1.6.49) — переключатель в беседе.
+  /// «Ответить всем» (1.6.49).
   bool _all = false;
+
+  /// Как было при прошлой перерисовке — панели письма сообщается только смена.
+  bool _wasActive = false;
+
+  /// Отвечают: видны адресаты и «Отправить».
+  bool get _active => _focus.hasFocus || _hasContent || _sending || _dictation.dictation.listening;
+
+  /// Недописанный ответ — чтобы сохранить и после закрытия экрана.
+  late final Map<String, QuickReplyDraft> _drafts = ref.read(quickReplyDraftsProvider);
+  String get _draftKey => '${widget.email.accountId}|${widget.email.id}';
 
   /// Фото и файлы ответа («+», 2.2.0).
   final List<ChosenFile> _files = [];
@@ -135,13 +159,32 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   void initState() {
     super.initState();
     widget.controller?._bar = this;
+    if (_drafts.remove(_draftKey) case final d?) {
+      _text.text = d.text;
+      _all = d.all;
+      _files.addAll(d.files);
+      _hadText = _wasActive = _hasContent;
+      if (_wasActive) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) widget.controller?._changed();
+        });
+      }
+    }
     _text.addListener(_onText);
     _focus.addListener(_onFocus);
     _dictation.dictation.addListener(_onFocus);
   }
 
   void _onFocus() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    _tellActive();
+  }
+
+  void _tellActive() {
+    if (_wasActive == _active) return;
+    _wasActive = _active;
+    widget.controller?._changed();
   }
 
   @override
@@ -156,6 +199,13 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   @override
   void dispose() {
     if (widget.controller?._bar == this) widget.controller?._bar = null;
+    // Сначала отписаться: cut() сообщает об остановке записи, а перерисовать
+    // закрытую строку уже нельзя (закрыли письмо посреди диктовки).
+    _dictation.dictation.removeListener(_onFocus);
+    // Отправка уже идёт — ответ уходит, восстанавливать нечего.
+    if (_hasContent && !_sending) {
+      _drafts[_draftKey] = (text: _dictation.cut(_text.text), all: _all, files: List.of(_files));
+    }
     _dictation.dispose();
     _text.removeListener(_onText);
     _text.dispose();
@@ -169,6 +219,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     if (has == _hadText) return;
     _hadText = has;
     if (mounted) setState(() {});
+    _wasActive = _active;
     widget.controller?._changed();
   }
 
@@ -216,8 +267,8 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     return all.to.length + all.cc.length > one.to.length;
   }
 
-  /// [all] — от кнопки «Ответить всем» под письмом; null — по переключателю.
-  Future<void> _send({bool? all}) async {
+  /// Отправить тем, кто показан над полем.
+  Future<void> _send() async {
     final l10n = AppLocalizations.of(context);
     // Последняя фраза — тоже в ответ, микрофон выключить.
     await _dictation.dictation.stop();
@@ -226,7 +277,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     if ((text.isEmpty && _files.isEmpty) || _sending) return;
     final e = widget.email;
     final account = ref.read(accountsProvider).where((a) => a.id == e.accountId).firstOrNull;
-    final r = _recipients((all ?? _all) && _canAll());
+    final r = _recipients(_all && _canAll());
     final to = r.to;
     if (account == null || to.isEmpty) return;
     // Организация разрешает только подписанные или зашифрованные письма, а
@@ -249,13 +300,6 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     );
     if (dlp != null && !await showDlpWarningDialog(context, dlp)) return;
     if (!mounted) return;
-    // «Ответить всем» под письмом: адреса вне организации, которых в строке
-    // над полем не было, — спросить, как в редакторе.
-    final shown = _recipients(_all && _canAll());
-    final seen = {for (final a in [...shown.to, ...shown.cc]) a.email};
-    final hidden = [for (final a in _outside(account, [...to, ...r.cc])) if (!seen.contains(a)) a];
-    if (hidden.isNotEmpty && !await confirmExternalRecipients(context, account, hidden)) return;
-    if (!mounted) return;
     final scale = await _photoScale();
     if (scale == null || !mounted) return;
     setState(() {
@@ -274,10 +318,14 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
             text: text,
             originalEmailId: e.id,
             attachments: files,
+            undo: Duration(seconds: max(0, ref.read(featureFlagsProvider).undoSendSeconds)),
           );
       if (!mounted) return;
       _text.clear();
-      setState(_files.clear);
+      setState(() {
+        _files.clear();
+        _all = false;
+      });
       _onText();
       FocusScope.of(context).unfocus();
       unawaited(HapticHelper.success());
@@ -439,18 +487,118 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     _onText();
   }
 
-  /// Полный редактор ответа (с набранным текстом, если он есть).
+  /// Полный редактор ответа — с набранным текстом, файлами и адресатами.
   void _expand() {
     final e = widget.email;
     final all = _all && _canAll();
     final text = _take();
+    // Файл без пути (выбран из облака) редактору не передать — остаётся здесь.
+    final paths = [for (final f in _files) ?f.path];
+    setState(() => _files.removeWhere((f) => f.path != null));
+    _onText();
     unawaited(context.push(Uri(path: '/compose', queryParameters: {
       'replyToId': e.id,
       'accountId': e.accountId,
       if (all) 'replyAll': 'true',
       if (text.isNotEmpty) 'quick': text,
+      if (paths.isNotEmpty) 'attachments': paths.join('|'),
     }).toString()));
   }
+
+  /// Кому ответить: выбор только меняет адресатов, письмо не уходит.
+  Future<void> _pickWho() async {
+    final l10n = AppLocalizations.of(context);
+    final one = _recipients(false);
+    final everyone = _recipients(true);
+    String list(({List<EmailAddress> to, List<EmailAddress> cc}) r) =>
+        [for (final a in [...r.to, ...r.cc]) _full(a)].join('\n');
+    final picked = await showChoiceSheet<bool>(
+      context,
+      title: l10n.tr('quickReplyWho'),
+      selected: _all && _canAll(),
+      entries: [
+        AppMenuEntry(value: false, label: _whoLabel(one, all: false, l10n), subtitle: list(one), icon: AppIcons.reply),
+        if (_canAll())
+          AppMenuEntry(
+              value: true, label: _whoLabel(everyone, all: true, l10n), subtitle: list(everyone), icon: AppIcons.reply_all),
+      ],
+    );
+    if (picked != null && mounted) setState(() => _all = picked);
+  }
+
+  /// Имя и адрес: фактический Reply-To видно по адресу.
+  static String _full(EmailAddress a) {
+    final name = (a.displayName ?? '').trim();
+    return name.isEmpty || name.toLowerCase() == a.email.toLowerCase() ? a.email : '$name · ${a.email}';
+  }
+
+  static String _whoLabel(({List<EmailAddress> to, List<EmailAddress> cc}) r, AppLocalizations l10n, {required bool all}) {
+    final n = r.to.length + r.cc.length;
+    if (all) return l10n.tr('quickReplyAllN').replaceAll('{n}', '$n');
+    if (n == 0) return '';
+    return n == 1 ? r.to.first.label : '${r.to.first.label} +${n - 1}';
+  }
+
+  /// Строка «кому» над полем, «Открыть в редакторе» и «Ещё».
+  Widget _whoRow(ThemeData theme, AppLocalizations l10n, {required bool all, required bool canAll}) {
+    final r = _recipients(all);
+    final one = !all && r.to.length == 1 ? r.to.first : null;
+    final address = one != null && _full(one) != one.label ? one.email : null;
+    return Row(children: [
+      Expanded(
+        child: Semantics(
+          button: true,
+          // Сменили адресатов — диктор называет новых.
+          liveRegion: true,
+          label: '${l10n.tr('to')}: ${_whoLabel(r, l10n, all: all)}${address == null ? '' : ', $address'}',
+          excludeSemantics: true,
+          onTap: _sending ? null : () => unawaited(_pickWho()),
+          child: ChangeGlow(value: all, child: InkWell(
+            key: const ValueKey('quick_reply_who'),
+            onTap: _sending ? null : () => unawaited(_pickWho()),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: Space.m, top: Space.xs),
+                child: Row(children: [
+                  Icon(all ? AppIcons.reply_all : AppIcons.reply,
+                      size: Sizes.iconRow, color: theme.colorScheme.onSurfaceVariant),
+                  const SizedBox(width: Space.s),
+                  Flexible(
+                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(_whoLabel(r, l10n, all: all),
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
+                      if (address != null)
+                        Text(address,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
+                    ]),
+                  ),
+                  if (canAll || r.to.length + r.cc.length > 1)
+                    Icon(AppIcons.arrow_drop_down, color: theme.colorScheme.onSurfaceVariant),
+                ]),
+              ),
+            ),
+          )),
+        ),
+      ),
+      IconButton(
+        tooltip: l10n.tr('quickReplyExpand'),
+        icon: const Icon(AppIcons.open_in_full),
+        onPressed: _sending ? null : _expand,
+      ),
+      if (widget.onMore case final more?)
+        IconButton(tooltip: l10n.tr('more'), icon: const Icon(AppIcons.more_horiz), onPressed: _sending ? null : more),
+    ]);
+  }
+
+  Widget _sendButton(AppLocalizations l10n) => FilledButton.icon(
+        key: const ValueKey('quick_reply_send'),
+        onPressed: _sending || !_hasContent ? null : () => unawaited(_send()),
+        icon: BusyIcon(busy: _sending, icon: const Icon(AppIcons.send, size: Sizes.iconInline)),
+        label: Text(l10n.tr('send')),
+      );
 
   /// Шрифт писем ящика (27.12.2026): ответ набирается тем же, чем уйдёт.
   String? _letterFont(BuildContext context) {
@@ -465,11 +613,10 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final external = widget.controller != null;
-    // В письме «всем» — отдельная кнопка под письмом, переключатель не нужен.
-    final canAll = !external && _canAll();
+    final canAll = _canAll();
     final all = _all && canAll;
+    final active = _active;
     final r = _recipients(all);
     final who = r.to.isEmpty ? '' : r.to.first.label;
     final hasText = _hasContent;
@@ -479,17 +626,13 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
         : who.isEmpty
             ? l10n.tr('quickReplyHintNoName')
             : l10n.tr('quickReplyHint').replaceAll('{name}', who);
-    const spinner = SizedBox.square(
-      dimension: Sizes.iconRow,
-      child: CircularProgressIndicator(strokeWidth: 2),
-    );
     return Padding(
       // Плавающая карточка: отступ от краёв и от кнопок под письмом.
       padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.s),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // Подсказки Exchange об адресатах ответа (2.7.19) — когда начали
         // отвечать, а не при каждом открытии письма.
-        if ((_focus.hasFocus || hasText) && _tipsAccount() != null)
+        if (active && _tipsAccount() != null)
           MailTipsStrip(
             account: _tipsAccount(),
             emails: [for (final a in [...r.to, ...r.cc]) a.email],
@@ -505,7 +648,8 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
           clipBehavior: Clip.antiAlias,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           DictationStrip(field: _dictation),
-          if (_focus.hasFocus || hasText)
+          if (active) _whoRow(theme, l10n, all: all, canAll: canAll),
+          if (active)
             for (final line in _whoLines(l10n, account, [...r.to, ...r.cc]))
               Padding(
                 padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 0),
@@ -526,7 +670,8 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
                   ),
               ]),
             ),
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          // Ключ: строка «кому» появляется над полем, а поле остаётся собой.
+          Row(key: const ValueKey('quick_reply_field'), crossAxisAlignment: CrossAxisAlignment.end, children: [
             // «+»: фото, файл, шаблон (2.2.0).
             Padding(
               padding: const EdgeInsets.only(left: Space.xs, bottom: Space.xs),
@@ -536,18 +681,6 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
                 onPressed: _sending ? null : () => unawaited(_plus()),
               ),
             ),
-            // Ответить всем / только отправителю (беседа).
-            if (canAll)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Space.xs),
-                child: IconButton(
-                  tooltip: l10n.tr(all ? 'quickReplyToSender' : 'replyAll'),
-                  isSelected: all,
-                  icon: const Icon(AppIcons.reply),
-                  selectedIcon: Icon(AppIcons.reply_all, color: scheme.primary),
-                  onPressed: () => setState(() => _all = !all),
-                ),
-              ),
             Expanded(
               child: TextField(
                 controller: _text,
@@ -579,9 +712,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
                 padding: const EdgeInsets.only(bottom: Space.xs),
                 child: DictationButton(field: _dictation, enabled: !_sending),
               ),
-            if (external && _sending)
-              const Padding(padding: EdgeInsets.all(Space.m), child: spinner)
-            else if (hasText)
+            if (hasText)
               Padding(
                 padding: const EdgeInsets.only(bottom: Space.xs),
                 child: IconButton(
@@ -590,17 +721,20 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
                   onPressed: _sending ? null : _clear,
                 ),
               ),
-            // Беседа: поле пусто — полный редактор, текст набран — отправить.
-            if (!external)
+            // Беседа, не отвечают: полный редактор одним касанием (панели с
+            // «Ответить» под ней нет).
+            if (!external && !active)
               Padding(
-                padding: const EdgeInsets.fromLTRB(0, Space.xs, Space.xs, Space.xs),
-                child: IconButton.filled(
-                  tooltip: l10n.tr(hasText ? 'send' : 'quickReplyExpand'),
-                  onPressed: _sending ? null : (hasText ? () => unawaited(_send()) : _expand),
-                  icon: _sending ? spinner : Icon(hasText ? AppIcons.send : AppIcons.open_in_full),
-                ),
+                padding: const EdgeInsets.only(bottom: Space.xs),
+                child: IconButton(
+                    tooltip: l10n.tr('quickReplyExpand'), onPressed: _expand, icon: const Icon(AppIcons.open_in_full)),
               ),
           ]),
+          if (active)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.s),
+              child: Align(alignment: AlignmentDirectional.centerEnd, child: _sendButton(l10n)),
+            ),
           ]),
         ),
         if (_error != null)

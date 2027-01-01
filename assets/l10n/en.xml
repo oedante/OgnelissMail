@@ -4735,4 +4735,12 @@
     <string name="svcNone">Not found on the server</string>
     <string name="svcMailPim">Mail, calendar and contacts</string>
     <string name="svcCheckAll">Check all</string>
+    <string name="sharedGraphConsent">Microsoft didn’t grant permission for shared mail. Try again and confirm access. If Microsoft asks for admin approval, contact your organization’s administrator.</string>
+    <string name="sharedGraphForbidden">The server didn’t allow this action in the shared mailbox.</string>
+    <string name="sharedSendDenied">You don’t have permission to send from this mailbox. The message wasn’t sent. An Exchange administrator can grant this right.</string>
+    <string name="sharedGraphUnsupported">Not available for a shared mailbox</string>
+    <string name="sharedGraphAsk">A Microsoft page will open: confirm access to shared mail. Your main mailbox keeps working even if you decline.</string>
+    <string name="sharedGraphOn">The mailbox works through Microsoft Graph. New mail is checked every few minutes.</string>
+    <string name="sharedGraphMove">On April 1, 2027, Microsoft will turn off this mailbox’s current connection. Tap to confirm access with Microsoft and switch to the new one. Your mail in the app stays.</string>
+    <string name="archiveCloudUntil">Old mail from the server archive. Microsoft will close this access method on April 1, 2027.</string>
 </resources>

@@ -4735,4 +4735,12 @@
     <string name="svcNone">Auf dem Server nicht gefunden</string>
     <string name="svcMailPim">E-Mail, Kalender und Kontakte</string>
     <string name="svcCheckAll">Alles prüfen</string>
+    <string name="sharedGraphConsent">Microsoft hat die Berechtigung für freigegebene E-Mails nicht erteilt. Versuchen Sie es erneut und bestätigen Sie den Zugriff. Wenn Microsoft eine Administratorgenehmigung verlangt, wenden Sie sich an den Administrator Ihrer Organisation.</string>
+    <string name="sharedGraphForbidden">Der Server hat diese Aktion im freigegebenen Postfach nicht erlaubt.</string>
+    <string name="sharedSendDenied">Sie dürfen nicht im Namen dieses Postfachs senden. Die Nachricht wurde nicht gesendet. Das Recht erteilt der Exchange-Administrator.</string>
+    <string name="sharedGraphUnsupported">Für freigegebene Postfächer nicht verfügbar</string>
+    <string name="sharedGraphAsk">Es öffnet sich eine Microsoft-Seite: Bestätigen Sie den Zugriff auf freigegebene E-Mails. Ihr Hauptpostfach funktioniert weiter, auch wenn Sie ablehnen.</string>
+    <string name="sharedGraphOn">Das Postfach läuft über Microsoft Graph. Neue E-Mails werden alle paar Minuten abgerufen.</string>
+    <string name="sharedGraphMove">Am 1. April 2027 schaltet Microsoft die bisherige Verbindung dieses Postfachs ab. Tippen Sie, um den Zugriff bei Microsoft zu bestätigen und zu wechseln. Die E-Mails in der App bleiben erhalten.</string>
+    <string name="archiveCloudUntil">Alte E-Mails aus dem Serverarchiv. Microsoft schließt diesen Zugang am 1. April 2027.</string>
 </resources>

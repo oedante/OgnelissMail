@@ -4708,4 +4708,12 @@
     <string name="svcNone">ไม่พบบนเซิร์ฟเวอร์</string>
     <string name="svcMailPim">อีเมล ปฏิทิน และผู้ติดต่อ</string>
     <string name="svcCheckAll">ตรวจสอบทั้งหมด</string>
+    <string name="sharedGraphConsent">Microsoft ไม่ได้ให้สิทธิ์เข้าถึงอีเมลที่ใช้ร่วมกัน ลองอีกครั้งและยืนยันการเข้าถึง หาก Microsoft ขอการอนุมัติจากผู้ดูแลระบบ โปรดติดต่อผู้ดูแลระบบขององค์กร</string>
+    <string name="sharedGraphForbidden">เซิร์ฟเวอร์ไม่อนุญาตการดำเนินการนี้ในกล่องจดหมายที่ใช้ร่วมกัน</string>
+    <string name="sharedSendDenied">คุณไม่มีสิทธิ์ส่งจากกล่องจดหมายนี้ ข้อความไม่ได้ถูกส่ง ผู้ดูแลระบบ Exchange เป็นผู้ให้สิทธิ์</string>
+    <string name="sharedGraphUnsupported">ใช้กับกล่องจดหมายที่ใช้ร่วมกันไม่ได้</string>
+    <string name="sharedGraphAsk">หน้าของ Microsoft จะเปิดขึ้น: ยืนยันการเข้าถึงอีเมลที่ใช้ร่วมกัน กล่องจดหมายหลักของคุณยังทำงานต่อได้แม้จะปฏิเสธ</string>
+    <string name="sharedGraphOn">กล่องจดหมายทำงานผ่าน Microsoft Graph ตรวจสอบอีเมลใหม่ทุกไม่กี่นาที</string>
+    <string name="sharedGraphMove">วันที่ 1 เมษายน 2027 Microsoft จะปิดการเชื่อมต่อปัจจุบันของกล่องจดหมายนี้ แตะเพื่อยืนยันการเข้าถึงกับ Microsoft และเปลี่ยนไปใช้การเชื่อมต่อใหม่ อีเมลในแอปจะยังอยู่</string>
+    <string name="archiveCloudUntil">อีเมลเก่าจากที่เก็บถาวรบนเซิร์ฟเวอร์ Microsoft จะปิดวิธีเข้าถึงนี้ในวันที่ 1 เมษายน 2027</string>
 </resources>

@@ -4729,4 +4729,12 @@
     <string name="svcNone">Nem található a kiszolgálón</string>
     <string name="svcMailPim">Levelezés, naptár és névjegyek</string>
     <string name="svcCheckAll">Összes ellenőrzése</string>
+    <string name="sharedGraphConsent">A Microsoft nem adott engedélyt a megosztott levelekhez. Próbálja újra, és hagyja jóvá a hozzáférést. Ha a Microsoft rendszergazdai jóváhagyást kér, forduljon szervezete rendszergazdájához.</string>
+    <string name="sharedGraphForbidden">A kiszolgáló nem engedélyezte ezt a műveletet a megosztott postafiókban.</string>
+    <string name="sharedSendDenied">Nincs jogosultsága küldeni ebből a postafiókból. Az üzenet nem lett elküldve. A jogot az Exchange rendszergazdája adja meg.</string>
+    <string name="sharedGraphUnsupported">Megosztott postafiókhoz nem érhető el</string>
+    <string name="sharedGraphAsk">Megnyílik egy Microsoft-oldal: hagyja jóvá a megosztott levelek elérését. Saját postafiókja akkor is működik tovább, ha elutasítja.</string>
+    <string name="sharedGraphOn">A postafiók a Microsoft Graphon keresztül működik. Az új leveleket néhány percenként ellenőrzi.</string>
+    <string name="sharedGraphMove">2027. április 1-jén a Microsoft kikapcsolja a postafiók jelenlegi kapcsolatát. Koppintson a hozzáférés jóváhagyásához a Microsoftnál és az átálláshoz. Az alkalmazásban lévő levelek megmaradnak.</string>
+    <string name="archiveCloudUntil">Régi levelek a kiszolgáló archívumából. A Microsoft 2027. április 1-jén megszünteti ezt a hozzáférést.</string>
 </resources>

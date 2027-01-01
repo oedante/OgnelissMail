@@ -1516,7 +1516,10 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
       }
       final now = {for (final a in _attendees) a.email.trim().toLowerCase()};
       final changed = now.length != _originalAttendees.length || !now.containsAll(_originalAttendees);
-      if (changed && _originalAttendees.isNotEmpty && now.isNotEmpty) {
+      if (changed &&
+          _originalAttendees.isNotEmpty &&
+          now.isNotEmpty &&
+          engine.choosesUpdateRecipients(account)) {
         if (!mounted) return;
         final c = await CalendarEventActions.askUpdateRecipients(context);
         if (c == null) return;

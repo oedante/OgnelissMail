@@ -4708,4 +4708,12 @@
     <string name="svcNone">服务器上未找到</string>
     <string name="svcMailPim">邮件、日历和联系人</string>
     <string name="svcCheckAll">全部检查</string>
+    <string name="sharedGraphConsent">Microsoft 未授予共享邮件权限。请重试并确认访问。如果 Microsoft 要求管理员批准，请联系您组织的管理员。</string>
+    <string name="sharedGraphForbidden">服务器不允许在共享邮箱中执行此操作。</string>
+    <string name="sharedSendDenied">您无权从此邮箱发送邮件。邮件未发送。该权限由 Exchange 管理员授予。</string>
+    <string name="sharedGraphUnsupported">不适用于共享邮箱</string>
+    <string name="sharedGraphAsk">将打开 Microsoft 页面：请确认访问共享邮件。即使拒绝，您的主邮箱仍可正常使用。</string>
+    <string name="sharedGraphOn">邮箱通过 Microsoft Graph 工作，每隔几分钟检查一次新邮件。</string>
+    <string name="sharedGraphMove">2027 年 4 月 1 日 Microsoft 将关闭此邮箱的现有连接。点按以在 Microsoft 确认访问并切换到新连接。应用中的邮件会保留。</string>
+    <string name="archiveCloudUntil">服务器存档中的旧邮件。Microsoft 将于 2027 年 4 月 1 日关闭此访问方式。</string>
 </resources>

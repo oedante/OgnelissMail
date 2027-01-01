@@ -14,7 +14,7 @@ import 'dart:io' show SocketException;
 import 'dart:math' show Random;
 import 'dart:typed_data';
 import 'package:mail_engine/mail_engine.dart' show decodeBase64Off;
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show protected, visibleForTesting;
 import 'package:xml/xml.dart';
 
 import 'ews_directory_extras.dart';
@@ -47,13 +47,18 @@ import '../../security/mail_classification.dart' show MailLabel;
 import '../../security/smime_mime.dart' show SmimeMime;
 import 'ntlm_client.dart';
 import '../oauth/oauth_service.dart' show OAuthService;
+import '../oauth/graph_tokens.dart' show graphTokensProvider;
+import '../graph/cloud_ews_service.dart' show CloudEwsService;
+import '../../../data/providers/shared_prefs_provider.dart' show sharedPrefsProvider;
+import 'ews_delta_sync.dart' show EwsDeltaSyncResult;
 import 'dart:convert';
 import 'package:collection/collection.dart';
 
 /// Провайдер EWS-сервиса
 final ewsServiceProvider = Provider<EwsService>((ref) {
   final secureStorage = ref.watch(secureStorageProvider);
-  return EwsService(secureStorage: secureStorage);
+  return CloudEwsService(
+      secureStorage: secureStorage, tokens: ref.watch(graphTokensProvider), prefs: ref.watch(sharedPrefsProvider));
 });
 
 class EwsService {
@@ -70,6 +75,17 @@ class EwsService {
   final Set<String> _changeKeyRequired = {};
 
   EwsService({required this.secureStorage});
+
+  /// Можно ли этому ящику обращаться к EWS; нельзя — исключение. Ящики,
+  /// переведённые на Microsoft Graph, — в CloudEwsService.
+  @protected
+  void guard(AccountModel account) {}
+
+  /// Изменения папки другим путём, чем SyncFolderItems (CloudEwsService —
+  /// Graph); null — обычным.
+  Future<EwsDeltaSyncResult?> folderChanges(AccountModel account,
+          {required String folderId, String? syncState, int maxChanges = 100, bool idOnly = false}) async =>
+      null;
 
   // ════════════════════════ SOAP REQUEST ════════════════════════
 
@@ -95,6 +111,7 @@ class EwsService {
     bool idempotent = true,
     bool sending = false,
   }) async {
+    guard(account);
     // Rate limit
     if (!SecurityUtils.isAuthAllowed(account.email)) {
       final remaining = SecurityUtils.getLockoutRemainingSeconds(account.email);
@@ -693,6 +710,7 @@ class EwsService {
     String subscriptionId, {
     int connectionTimeoutMinutes = 30,
   }) async* {
+    guard(account);
     final client = await _getClient(account);
     final url = await _getEwsUrl(account);
     final envelope = EwsXmlBuilder.wrapInEnvelope(
@@ -1028,10 +1046,7 @@ class EwsService {
     bool requestReadReceipt = false,
   }) async {
     final fromAddr = from?.email;
-    // Скрытые отметки поручений — остаются (06.12.2026): без них поручение
-    // уходило без чек-листа, пояснения и срока, а статус — без отметки.
-    final sanitizedBody =
-        isHtml ? await MailBodyProcessor.heavy(bodyHtml, SecurityUtils.sanitizeHtmlKeepingMarkers) : bodyHtml;
+    final sanitizedBody = await cleanBody(bodyHtml, isHtml: isHtml);
     final withBytes = attachments.where((a) => a.bytes.isNotEmpty).toList();
 
     if (mimeTransform != null) {
@@ -1136,6 +1151,12 @@ class EwsService {
         'send');
     return itemId;
   }
+
+  /// Текст письма перед отправкой. Скрытые отметки поручений — остаются
+  /// (06.12.2026): без них поручение уходило без чек-листа, пояснения и
+  /// срока, а статус — без отметки.
+  static Future<String> cleanBody(String html, {bool isHtml = true}) async =>
+      isHtml ? await MailBodyProcessor.heavy(html, SecurityUtils.sanitizeHtmlKeepingMarkers) : html;
 
   /// Исходный MIME письма (GetItem IncludeMimeContent) — для проверки
   /// подписи S/MIME. null — сервер не отдал.
@@ -1842,7 +1863,8 @@ class EwsService {
   // ════════════════════════ ВЛОЖЕНИЯ ════════════════════════
 
   /// Скачать вложение (байты)
-  Future<Uint8List> getAttachment(AccountModel account, {required String attachmentId}) async {
+  /// [emailId] — письмо вложения: EWS оно не нужно, Graph без него не отдаёт.
+  Future<Uint8List> getAttachment(AccountModel account, {required String attachmentId, String? emailId}) async {
     final body = EwsXmlBuilder.buildGetAttachment(attachmentId);
     // Большие вложения по мобильной сети — не меньше 5 минут.
     final xmlDoc = await _soapRequest(account, body,

@@ -4735,4 +4735,12 @@
     <string name="svcNone">Non trovato sul server</string>
     <string name="svcMailPim">Posta, calendario e contatti</string>
     <string name="svcCheckAll">Verifica tutto</string>
+    <string name="sharedGraphConsent">Microsoft non ha concesso l’autorizzazione per la posta condivisa. Riprova e conferma l’accesso. Se Microsoft richiede l’approvazione dell’amministratore, contatta l’amministratore dell’organizzazione.</string>
+    <string name="sharedGraphForbidden">Il server non ha consentito questa azione nella casella condivisa.</string>
+    <string name="sharedSendDenied">Non hai il permesso di inviare da questa casella. Il messaggio non è stato inviato. Il permesso è concesso dall’amministratore di Exchange.</string>
+    <string name="sharedGraphUnsupported">Non disponibile per una casella condivisa</string>
+    <string name="sharedGraphAsk">Si aprirà una pagina Microsoft: conferma l’accesso alla posta condivisa. La casella principale continuerà a funzionare anche se rifiuti.</string>
+    <string name="sharedGraphOn">La casella funziona tramite Microsoft Graph. I nuovi messaggi vengono controllati ogni pochi minuti.</string>
+    <string name="sharedGraphMove">Il 1° aprile 2027 Microsoft disattiverà la connessione attuale di questa casella. Tocca per confermare l’accesso presso Microsoft e passare a quella nuova. I messaggi nell’app restano.</string>
+    <string name="archiveCloudUntil">Vecchia posta dall’archivio sul server. Microsoft chiuderà questo accesso il 1° aprile 2027.</string>
 </resources>

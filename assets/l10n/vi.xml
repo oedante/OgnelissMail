@@ -4708,4 +4708,12 @@
     <string name="svcNone">Không tìm thấy trên máy chủ</string>
     <string name="svcMailPim">Thư, lịch và danh bạ</string>
     <string name="svcCheckAll">Kiểm tra tất cả</string>
+    <string name="sharedGraphConsent">Microsoft chưa cấp quyền cho thư dùng chung. Hãy thử lại và xác nhận quyền truy cập. Nếu Microsoft yêu cầu quản trị viên phê duyệt, hãy liên hệ quản trị viên của tổ chức.</string>
+    <string name="sharedGraphForbidden">Máy chủ không cho phép thao tác này trong hộp thư dùng chung.</string>
+    <string name="sharedSendDenied">Bạn không có quyền gửi từ hộp thư này. Thư chưa được gửi. Quản trị viên Exchange cấp quyền này.</string>
+    <string name="sharedGraphUnsupported">Không dùng được cho hộp thư dùng chung</string>
+    <string name="sharedGraphAsk">Một trang của Microsoft sẽ mở ra: hãy xác nhận quyền truy cập thư dùng chung. Hộp thư chính của bạn vẫn hoạt động ngay cả khi bạn từ chối.</string>
+    <string name="sharedGraphOn">Hộp thư hoạt động qua Microsoft Graph. Thư mới được kiểm tra vài phút một lần.</string>
+    <string name="sharedGraphMove">Ngày 1/4/2027 Microsoft sẽ tắt kết nối hiện tại của hộp thư này. Nhấn để xác nhận quyền truy cập với Microsoft và chuyển sang kết nối mới. Thư trong ứng dụng vẫn được giữ.</string>
+    <string name="archiveCloudUntil">Thư cũ từ kho lưu trữ trên máy chủ. Microsoft sẽ đóng cách truy cập này vào ngày 1/4/2027.</string>
 </resources>

@@ -18,6 +18,7 @@ import '../../../core/security/certificate_pinning_service.dart';
 import '../../../services/sync/sync_service.dart';
 import '../../auth/widgets/certificate_trust_dialog.dart';
 import '../../../services/mail/engine/mail_engine_service.dart';
+import '../../../services/mail/ews/ews_service.dart' show ewsServiceProvider;
 import '../../../data/models/account_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/providers/auth_provider.dart';
@@ -62,6 +63,10 @@ class AccountAuthBanner extends ConsumerWidget {
 /// собственным сертификатом просто не удавалось.
 Future<void> reauthenticateFlow(BuildContext context, WidgetRef ref, AccountModel a) async {
   final l10n = AppLocalizations.of(context);
+  // Общий ящик и архив входят учётными данными основного ящика: своих у них
+  // нет, и вход «в них» ничего не менял (01.01.2027).
+  final box = a;
+  a = ref.read(accountsProvider).where((x) => x.id == a.parentAccountId).firstOrNull ?? a;
   final started = DateTime.now();
   // После входа баннер «не удаётся войти» исчезает вместе со своим ref —
   // дальше провайдеры читаются из контейнера (журнал 17.11.2026: «Using ref
@@ -94,6 +99,12 @@ Future<void> reauthenticateFlow(BuildContext context, WidgetRef ref, AccountMode
   // Ждём первую синхронизацию с новыми данными и проверяем сертификат.
   final fresh = container.read(accountsProvider).where((x) => x.id == a.id).firstOrNull ?? account;
   await container.read(syncServiceProvider).syncAccount(fresh);
+  if (box.id != a.id) {
+    container.read(mailEngineServiceProvider).disconnect(box.id);
+    container.read(ewsServiceProvider).clearClientCache(box.id);
+    await container.read(accountsProvider.notifier).clearAuthFailure(box.id);
+    unawaited(container.read(syncServiceProvider).syncAccount(box));
+  }
   final pins = container.read(certPinningProvider);
   final rejected = pins.lastRejected(since: started, hosts: _hostsOf(fresh));
   if (rejected == null || !context.mounted) return;

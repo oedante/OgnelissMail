@@ -4735,4 +4735,12 @@
     <string name="svcNone">Não encontrado no servidor</string>
     <string name="svcMailPim">E-mail, calendário e contatos</string>
     <string name="svcCheckAll">Verificar tudo</string>
+    <string name="sharedGraphConsent">A Microsoft não concedeu permissão para o e-mail compartilhado. Tente novamente e confirme o acesso. Se a Microsoft pedir aprovação do administrador, fale com o administrador da organização.</string>
+    <string name="sharedGraphForbidden">O servidor não permitiu esta ação na caixa compartilhada.</string>
+    <string name="sharedSendDenied">Você não tem permissão para enviar desta caixa. A mensagem não foi enviada. A permissão é dada pelo administrador do Exchange.</string>
+    <string name="sharedGraphUnsupported">Não disponível para caixa compartilhada</string>
+    <string name="sharedGraphAsk">Uma página da Microsoft será aberta: confirme o acesso ao e-mail compartilhado. Sua caixa principal continuará funcionando mesmo se você recusar.</string>
+    <string name="sharedGraphOn">A caixa funciona pelo Microsoft Graph. Novos e-mails são verificados a cada poucos minutos.</string>
+    <string name="sharedGraphMove">Em 1º de abril de 2027 a Microsoft desativará a conexão atual desta caixa. Toque para confirmar o acesso na Microsoft e mudar para a nova. Seus e-mails no aplicativo permanecem.</string>
+    <string name="archiveCloudUntil">E-mails antigos do arquivo no servidor. A Microsoft encerrará esta forma de acesso em 1º de abril de 2027.</string>
 </resources>

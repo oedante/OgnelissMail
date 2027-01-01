@@ -4735,4 +4735,12 @@
     <string name="svcNone">Ikke funnet på serveren</string>
     <string name="svcMailPim">E-post, kalender og kontakter</string>
     <string name="svcCheckAll">Kontroller alt</string>
+    <string name="sharedGraphConsent">Microsoft ga ikke tillatelse til delt e-post. Prøv igjen og bekreft tilgangen. Hvis Microsoft ber om administratorgodkjenning, kontakter du administratoren i organisasjonen.</string>
+    <string name="sharedGraphForbidden">Serveren tillot ikke denne handlingen i den delte postboksen.</string>
+    <string name="sharedSendDenied">Du har ikke tillatelse til å sende fra denne postboksen. Meldingen ble ikke sendt. Tillatelsen gis av Exchange-administratoren.</string>
+    <string name="sharedGraphUnsupported">Ikke tilgjengelig for en delt postboks</string>
+    <string name="sharedGraphAsk">En Microsoft-side åpnes: bekreft tilgangen til delt e-post. Hovedpostboksen din fungerer fortsatt, også om du avslår.</string>
+    <string name="sharedGraphOn">Postboksen fungerer via Microsoft Graph. Ny e-post sjekkes med noen minutters mellomrom.</string>
+    <string name="sharedGraphMove">1. april 2027 slår Microsoft av postboksens nåværende tilkobling. Trykk for å bekrefte tilgangen hos Microsoft og bytte til den nye. E-posten i appen blir værende.</string>
+    <string name="archiveCloudUntil">Gammel e-post fra serverarkivet. Microsoft stenger denne tilgangen 1. april 2027.</string>
 </resources>

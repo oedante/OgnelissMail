@@ -105,6 +105,8 @@ import '../mail/sent_placeholder.dart';
 import '../../data/providers/shared_prefs_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../mail/shared_access.dart';
+import '../mail/graph/graph_boxes.dart';
+import '../mail/oauth/graph_tokens.dart' show graphTokensProvider;
 import 'conflict_resolver.dart';
 import '../mail/auto_responder_service.dart';
 import '../mail/transport/mail_transport.dart';
@@ -2214,6 +2216,7 @@ class SyncService {
   Future<void> _syncExchange(AccountModel account, AppSettings settings) async {
     final ews = _ref.read(ewsServiceProvider);
     final db = _ref.read(databaseProvider);
+    await GraphBoxes.adopt(_prefs, () => _ref.read(graphTokensProvider), account);
     // Архив Exchange (1.6.49) — только почта: ни календаря, ни карточки.
     final archive = account.isOnlineArchive;
 
@@ -2297,9 +2300,12 @@ class SyncService {
       // 6. Контакты
       await _syncContacts(account, ews, db);
 
-      // 7. Заметки
-      await _syncNotes(account, ews, db);
-      await _syncEwsTasks(account, ews, db);
+      // 7. Заметки и задачи. Через Graph их у общего ящика нет: пустой ответ
+      // не значит, что их удалили.
+      if (!GraphBoxes.isOn(_prefs, account)) {
+        await _syncNotes(account, ews, db);
+        await _syncEwsTasks(account, ews, db);
+      }
     }
 
     AppLogger.info('Sync done: ${account.email} ($totalNew new${calendarOnly ? ', только календарь' : ''})');

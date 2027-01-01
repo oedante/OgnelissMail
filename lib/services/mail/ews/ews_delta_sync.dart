@@ -28,6 +28,9 @@ class EwsDeltaSync {
     int maxChanges = 100,
     bool idOnly = false,
   }) async {
+    final other = await _ews.folderChanges(account,
+        folderId: folderId, syncState: syncState, maxChanges: maxChanges, idOnly: idOnly);
+    if (other != null) return other;
     try {
       AppLogger.info('EWS DeltaSync: folder=$folderId, hasState=${syncState != null}');
 

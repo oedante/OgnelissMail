@@ -41,6 +41,8 @@ import '../../../data/providers/shared_prefs_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../services/mail/shared_access.dart';
 import '../widgets/graph_status_item.dart';
+import '../widgets/shared_graph_item.dart';
+import '../../../services/mail/graph/graph_boxes.dart';
 import '../widgets/online_archive_item.dart';
 import '../widgets/special_folder_item.dart';
 import '../widgets/server_filters_item.dart' show serverFilterItems;
@@ -521,7 +523,11 @@ class AccountScreen extends ConsumerWidget {
               ),
             // Exchange Online: дала ли организация согласие на Microsoft Graph
             // (1.8.10, вместо EWS, который Microsoft отключает).
-            if (account.isExchangeOnlineOAuth) GraphStatusItem(account: account),
+            // У общего ящика — свой: разрешение даётся основному ящику (B5).
+            if (GraphBoxes.eligible(account))
+              SharedGraphItem(account: account)
+            else if (account.isExchangeOnlineOAuth && !account.isOnlineArchive)
+              GraphStatusItem(account: account),
             // Совместимость со шлюзом — рядом с остальными данными подключения
             // (раньше только в списке ящиков и на экране входа).
             if (account.isMsExchange || account.usesEas || account.usesEws)

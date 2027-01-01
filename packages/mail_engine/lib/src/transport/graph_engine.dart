@@ -107,6 +107,30 @@ class GraphEngine {
     'https://graph.microsoft.com/MailboxSettings.ReadWrite',
   ];
 
+  /// Общие ящики и чужие календари: эти права просятся только тогда, когда
+  /// человек подключает общий ящик (решение владельца 01.01.2027), — по
+  /// умолчанию согласия администратора они не требуют.
+  static const sharedScopes = [
+    'https://graph.microsoft.com/Mail.ReadWrite.Shared',
+    'https://graph.microsoft.com/Mail.Send.Shared',
+    'https://graph.microsoft.com/Calendars.ReadWrite.Shared',
+    'https://graph.microsoft.com/Contacts.ReadWrite.Shared',
+  ];
+
+  /// Все ли права [sharedScopes] есть среди выданных (поле scope ответа с
+  /// токеном: через пробел, с адресом ресурса или без него).
+  static bool hasSharedScopes(String? granted) {
+    final got = {
+      for (final s in (granted ?? '').toLowerCase().split(RegExp(r'\s+'))) s.split('/').last,
+    };
+    return sharedScopes.every((s) => got.contains(s.split('/').last.toLowerCase()));
+  }
+
+  /// id письма не меняется при переносе в другую папку: черновик после
+  /// отправки находится в «Отправленных» по тому же id. Такие id годятся
+  /// только для запросов с этим же заголовком.
+  static const immutableIds = {'Prefer': 'IdType="ImmutableId"'};
+
   /// Токен Graph — со всеми правами, на которые есть согласие (свои при входе
   /// и выданные администратором организации).
   static const tokenScopes = ['https://graph.microsoft.com/.default', 'offline_access'];
@@ -337,13 +361,21 @@ class GraphEngine {
 
   // ════════════════════════ Запросы ════════════════════════
 
-  Future<Object?> get(String path, {Map<String, String>? query}) async =>
-      _json(await _send('GET', path, query: query));
+  Future<Object?> get(String path, {Map<String, String>? query, Map<String, String>? headers}) async =>
+      _json(await _send('GET', path, query: query, headers: headers));
+
+  /// Запрос по ссылке из ответа (@odata.nextLink, @odata.deltaLink). Ссылка
+  /// ведёт не на [base] — ошибка: туда ушёл бы токен.
+  Future<Object?> follow(String link, {Map<String, String>? headers}) async {
+    final uri = nextPage(link);
+    if (uri == null) throw const GraphException(400, 'badLink');
+    return _json(await _sendTo('GET', uri, headers: headers));
+  }
 
   /// Двоичный ответ (фото). null — нет (404).
-  Future<Uint8List?> getBytes(String path) async {
+  Future<Uint8List?> getBytes(String path, {Duration? bodyLimit}) async {
     try {
-      final r = await _send('GET', path);
+      final r = await _send('GET', path, bodyLimit: bodyLimit);
       return r.bodyBytes.isEmpty ? null : r.bodyBytes;
     } on GraphException catch (e) {
       if (e.notFound) return null;
@@ -351,9 +383,43 @@ class GraphEngine {
     }
   }
 
-  Future<Object?> post(String path, Object body) async => _json(await _send('POST', path, body: body));
+  Future<Object?> post(String path, Object? body, {Map<String, String>? headers}) async =>
+      _json(await _send('POST', path, body: body, headers: headers));
 
-  Future<Object?> patch(String path, Object body) async => _json(await _send('PATCH', path, body: body));
+  /// Готовое письмо (MIME) — телом запроса в base64.
+  Future<Object?> postMime(String path, Uint8List mime, {Map<String, String>? headers}) async =>
+      _json(await _send('POST', path, body: _Mime(base64Encode(mime)), headers: headers));
+
+  /// Размер одной части файла в [upload] (кратен 320 КБ, не больше 4 МБ).
+  static const uploadChunk = 320 * 1024 * 10;
+
+  /// Файл частями по адресу сессии загрузки. Адрес уже содержит своё право
+  /// доступа: токен туда не отправляется.
+  Future<void> upload(String url, Uint8List bytes) async {
+    final uri = Uri.parse(url);
+    if (uri.scheme != 'https') throw const GraphException(400, 'badLink');
+    final client = _httpOverride ?? http.Client();
+    try {
+      for (var at = 0; at < bytes.length; at += uploadChunk) {
+        final end = at + uploadChunk > bytes.length ? bytes.length : at + uploadChunk;
+        final r = await client.put(uri,
+            headers: {
+              'Content-Type': 'application/octet-stream',
+              'Content-Range': 'bytes $at-${end - 1}/${bytes.length}',
+            },
+            body: Uint8List.sublistView(bytes, at, end)).timeout(const Duration(minutes: 3));
+        if (r.statusCode < 200 || r.statusCode >= 300) {
+          final err = parseError(r.body);
+          throw GraphException(r.statusCode, err.code, err.message);
+        }
+      }
+    } finally {
+      if (_httpOverride == null) client.close();
+    }
+  }
+
+  Future<Object?> patch(String path, Object body, {Map<String, String>? headers}) async =>
+      _json(await _send('PATCH', path, body: body, headers: headers));
 
   Future<void> delete(String path) async {
     await _send('DELETE', path);
@@ -430,14 +496,15 @@ class GraphEngine {
   }
 
   Future<http.Response> _send(String method, String path,
-      {Map<String, String>? query, Object? body, bool? safe}) {
+      {Map<String, String>? query, Object? body, bool? safe, Map<String, String>? headers, Duration? bodyLimit}) {
     final uri = Uri.parse('$base$path');
     return _sendTo(method, query == null || query.isEmpty ? uri : uri.replace(queryParameters: query),
-        body: body, safe: safe);
+        body: body, safe: safe, headers: headers, bodyLimit: bodyLimit);
   }
 
   /// [safe] — запрос ничего не меняет (по умолчанию — только GET).
-  Future<http.Response> _sendTo(String method, Uri uri, {Object? body, bool? safe}) async {
+  Future<http.Response> _sendTo(String method, Uri uri,
+      {Object? body, bool? safe, Map<String, String>? headers, Duration? bodyLimit}) async {
     // Сколько этот запрос ещё может ждать.
     var left = maxWait;
     Future<void> holdOff() async {
@@ -461,15 +528,21 @@ class GraphEngine {
       final req = http.Request(method, uri)
         ..headers['Authorization'] = 'Bearer $t'
         ..headers['Accept'] = 'application/json';
-      if (body != null) {
+      if (headers != null) req.headers.addAll(headers);
+      if (body is _Mime) {
+        req.headers['Content-Type'] = 'text/plain';
+        req.body = body.base64;
+      } else if (body != null) {
         req.headers['Content-Type'] = 'application/json';
         req.body = jsonEncode(body);
       }
       final client = _httpOverride ?? http.Client();
       try {
-        final s = await client.send(req).timeout(headersTimeout);
+        // Письмо с файлами по мобильной сети уходит дольше обычного запроса.
+        final wait = headersTimeout + Duration(seconds: req.bodyBytes.length ~/ 30000);
+        final s = await client.send(req).timeout(wait);
         // Предел и на тело: заголовки могли прийти, а данные — остановиться.
-        return await http.Response.fromStream(s).timeout(bodyTimeout);
+        return await http.Response.fromStream(s).timeout(bodyLimit ?? bodyTimeout);
       } finally {
         if (_httpOverride == null) client.close();
       }
@@ -501,7 +574,7 @@ class GraphEngine {
     if (r.statusCode == 429 || (_busy(r.statusCode) && (safe ?? method == 'GET'))) {
       final wait = retryAt?.difference(_now()) ?? defaultRetryDelay;
       if (wait <= left) {
-        _log?.info('GRAPH', '$method ${uri.path} → ${r.statusCode}, повтор через ${wait.inSeconds} с');
+        _log?.info('GRAPH', '$method ${_where(uri)} → ${r.statusCode}, повтор через ${wait.inSeconds} с');
         if (retryAt == null) {
           left -= wait;
           await _sleep(wait);
@@ -513,15 +586,20 @@ class GraphEngine {
     }
     final ms = DateTime.now().difference(t0).inMilliseconds;
     if (r.statusCode >= 200 && r.statusCode < 300) {
-      _log?.debug('GRAPH', '$method ${uri.path} → ${r.statusCode} (${ms}ms)');
+      _log?.debug('GRAPH', '$method ${_where(uri)} → ${r.statusCode} (${ms}ms)');
       return r;
     }
     final err = parseError(r.body);
     final e = GraphException(r.statusCode, err.code, err.message, retryAt);
     final pause = retryAt == null ? '' : ', не раньше чем через ${retryAt.difference(_now()).inSeconds} с';
-    _log?.info('GRAPH', '$method ${uri.path} → $e$pause (${ms}ms)');
+    _log?.info('GRAPH', '$method ${_where(uri)} → $e$pause (${ms}ms)');
     throw e;
   }
+
+  /// Путь запроса для журнала: без адреса ящика, длинные id — началом.
+  static String _where(Uri uri) => uri.path
+      .replaceFirst(RegExp(r'/users/[^/]+'), '/users/…')
+      .replaceAllMapped(RegExp(r'/([^/]{24})[^/]+'), (m) => '/${m[1]}…');
 
   static bool _busy(int status) => status == 429 || status == 503 || status == 504;
 
@@ -772,4 +850,10 @@ class GraphEngine {
               received: DateTime.tryParse('${m['receivedDateTime'] ?? ''}')?.toLocal(),
             ),
       ];
+}
+
+/// Тело запроса — письмо в base64, а не JSON.
+class _Mime {
+  final String base64;
+  const _Mime(this.base64);
 }

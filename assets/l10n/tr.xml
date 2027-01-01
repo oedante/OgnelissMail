@@ -4729,4 +4729,12 @@
     <string name="svcNone">Sunucuda bulunamadı</string>
     <string name="svcMailPim">Posta, takvim ve kişiler</string>
     <string name="svcCheckAll">Tümünü denetle</string>
+    <string name="sharedGraphConsent">Microsoft paylaşılan posta için izin vermedi. Yeniden deneyin ve erişimi onaylayın. Microsoft yönetici onayı isterse kuruluşunuzun yöneticisine başvurun.</string>
+    <string name="sharedGraphForbidden">Sunucu, paylaşılan posta kutusunda bu işleme izin vermedi.</string>
+    <string name="sharedSendDenied">Bu posta kutusundan gönderme izniniz yok. İleti gönderilmedi. İzni Exchange yöneticisi verir.</string>
+    <string name="sharedGraphUnsupported">Paylaşılan posta kutusu için kullanılamaz</string>
+    <string name="sharedGraphAsk">Bir Microsoft sayfası açılacak: paylaşılan postaya erişimi onaylayın. Reddetseniz bile ana posta kutunuz çalışmaya devam eder.</string>
+    <string name="sharedGraphOn">Posta kutusu Microsoft Graph üzerinden çalışıyor. Yeni postalar birkaç dakikada bir denetlenir.</string>
+    <string name="sharedGraphMove">1 Nisan 2027’de Microsoft bu posta kutusunun mevcut bağlantısını kapatacak. Microsoft’ta erişimi onaylayıp yenisine geçmek için dokunun. Uygulamadaki postalarınız kalır.</string>
+    <string name="archiveCloudUntil">Sunucu arşivindeki eski postalar. Microsoft bu erişim yolunu 1 Nisan 2027’de kapatacak.</string>
 </resources>

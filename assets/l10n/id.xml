@@ -4708,4 +4708,12 @@
     <string name="svcNone">Tidak ditemukan di server</string>
     <string name="svcMailPim">Email, kalender, dan kontak</string>
     <string name="svcCheckAll">Periksa semua</string>
+    <string name="sharedGraphConsent">Microsoft tidak memberikan izin untuk email bersama. Coba lagi dan konfirmasi akses. Jika Microsoft meminta persetujuan admin, hubungi administrator organisasi Anda.</string>
+    <string name="sharedGraphForbidden">Server tidak mengizinkan tindakan ini di kotak surat bersama.</string>
+    <string name="sharedSendDenied">Anda tidak punya izin mengirim dari kotak surat ini. Pesan tidak terkirim. Izin diberikan oleh administrator Exchange.</string>
+    <string name="sharedGraphUnsupported">Tidak tersedia untuk kotak surat bersama</string>
+    <string name="sharedGraphAsk">Halaman Microsoft akan terbuka: konfirmasi akses ke email bersama. Kotak surat utama Anda tetap berfungsi meski Anda menolak.</string>
+    <string name="sharedGraphOn">Kotak surat bekerja melalui Microsoft Graph. Email baru diperiksa setiap beberapa menit.</string>
+    <string name="sharedGraphMove">Pada 1 April 2027 Microsoft akan mematikan koneksi kotak surat ini. Ketuk untuk mengonfirmasi akses di Microsoft dan beralih ke koneksi baru. Email di aplikasi tetap ada.</string>
+    <string name="archiveCloudUntil">Email lama dari arsip server. Microsoft akan menutup cara akses ini pada 1 April 2027.</string>
 </resources>

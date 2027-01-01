@@ -4735,4 +4735,12 @@
     <string name="svcNone">Hittades inte på servern</string>
     <string name="svcMailPim">E-post, kalender och kontakter</string>
     <string name="svcCheckAll">Kontrollera allt</string>
+    <string name="sharedGraphConsent">Microsoft gav inte behörighet till delad e-post. Försök igen och bekräfta åtkomsten. Om Microsoft begär administratörsgodkännande kontaktar du organisationens administratör.</string>
+    <string name="sharedGraphForbidden">Servern tillät inte den här åtgärden i den delade postlådan.</string>
+    <string name="sharedSendDenied">Du har inte behörighet att skicka från den här postlådan. Meddelandet skickades inte. Behörigheten ges av Exchange-administratören.</string>
+    <string name="sharedGraphUnsupported">Inte tillgängligt för en delad postlåda</string>
+    <string name="sharedGraphAsk">En Microsoft-sida öppnas: bekräfta åtkomst till delad e-post. Din egen postlåda fungerar även om du nekar.</string>
+    <string name="sharedGraphOn">Postlådan fungerar via Microsoft Graph. Ny e-post kontrolleras med några minuters mellanrum.</string>
+    <string name="sharedGraphMove">Den 1 april 2027 stänger Microsoft av postlådans nuvarande anslutning. Tryck för att bekräfta åtkomst hos Microsoft och byta till den nya. E-posten i appen finns kvar.</string>
+    <string name="archiveCloudUntil">Gammal e-post från serverarkivet. Microsoft stänger den här åtkomsten den 1 april 2027.</string>
 </resources>

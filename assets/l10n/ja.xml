@@ -4708,4 +4708,12 @@
     <string name="svcNone">サーバーで見つかりません</string>
     <string name="svcMailPim">メール、カレンダー、連絡先</string>
     <string name="svcCheckAll">すべて確認</string>
+    <string name="sharedGraphConsent">Microsoft から共有メールの許可が得られませんでした。もう一度試してアクセスを承認してください。管理者の承認を求められた場合は、組織の管理者にお問い合わせください。</string>
+    <string name="sharedGraphForbidden">共有メールボックスでのこの操作はサーバーで許可されませんでした。</string>
+    <string name="sharedSendDenied">このメールボックスから送信する権限がありません。メールは送信されていません。権限は Exchange 管理者が付与します。</string>
+    <string name="sharedGraphUnsupported">共有メールボックスでは利用できません</string>
+    <string name="sharedGraphAsk">Microsoft のページが開きます。共有メールへのアクセスを承認してください。拒否してもメインのメールボックスは引き続き使えます。</string>
+    <string name="sharedGraphOn">メールボックスは Microsoft Graph で動作しています。新着メールは数分ごとに確認されます。</string>
+    <string name="sharedGraphMove">2027年4月1日に Microsoft はこのメールボックスの現在の接続を停止します。タップして Microsoft でアクセスを承認し、新しい接続に切り替えてください。アプリ内のメールは残ります。</string>
+    <string name="archiveCloudUntil">サーバーのアーカイブにある古いメール。Microsoft はこのアクセス方法を2027年4月1日に終了します。</string>
 </resources>

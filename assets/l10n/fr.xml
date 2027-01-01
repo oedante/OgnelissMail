@@ -4741,4 +4741,12 @@
     <string name="svcNone">Introuvable sur le serveur</string>
     <string name="svcMailPim">Messagerie, calendrier et contacts</string>
     <string name="svcCheckAll">Tout vérifier</string>
+    <string name="sharedGraphConsent">Microsoft n’a pas accordé l’accès au courrier partagé. Réessayez et confirmez l’accès. Si Microsoft demande l’approbation d’un administrateur, contactez l’administrateur de votre organisation.</string>
+    <string name="sharedGraphForbidden">Le serveur n’a pas autorisé cette action dans la boîte partagée.</string>
+    <string name="sharedSendDenied">Vous n’avez pas le droit d’envoyer depuis cette boîte. Le message n’a pas été envoyé. Ce droit est accordé par l’administrateur Exchange.</string>
+    <string name="sharedGraphUnsupported">Indisponible pour une boîte partagée</string>
+    <string name="sharedGraphAsk">Une page Microsoft va s’ouvrir : confirmez l’accès au courrier partagé. Votre boîte principale continuera de fonctionner même si vous refusez.</string>
+    <string name="sharedGraphOn">La boîte fonctionne via Microsoft Graph. Les nouveaux messages sont vérifiés toutes les quelques minutes.</string>
+    <string name="sharedGraphMove">Le 1er avril 2027, Microsoft désactivera la connexion actuelle de cette boîte. Touchez pour confirmer l’accès auprès de Microsoft et passer à la nouvelle. Vos messages dans l’application sont conservés.</string>
+    <string name="archiveCloudUntil">Anciens messages de l’archive du serveur. Microsoft fermera ce mode d’accès le 1er avril 2027.</string>
 </resources>

@@ -4735,4 +4735,12 @@
     <string name="svcNone">Niet gevonden op de server</string>
     <string name="svcMailPim">E-mail, agenda en contacten</string>
     <string name="svcCheckAll">Alles controleren</string>
+    <string name="sharedGraphConsent">Microsoft heeft geen toestemming gegeven voor gedeelde e-mail. Probeer het opnieuw en bevestig de toegang. Vraagt Microsoft om goedkeuring van een beheerder, neem dan contact op met de beheerder van je organisatie.</string>
+    <string name="sharedGraphForbidden">De server heeft deze actie in het gedeelde postvak niet toegestaan.</string>
+    <string name="sharedSendDenied">Je hebt geen recht om vanuit dit postvak te verzenden. Het bericht is niet verzonden. De Exchange-beheerder verleent dit recht.</string>
+    <string name="sharedGraphUnsupported">Niet beschikbaar voor een gedeeld postvak</string>
+    <string name="sharedGraphAsk">Er wordt een Microsoft-pagina geopend: bevestig de toegang tot gedeelde e-mail. Je hoofdpostvak blijft werken, ook als je weigert.</string>
+    <string name="sharedGraphOn">Het postvak werkt via Microsoft Graph. Nieuwe e-mail wordt om de paar minuten gecontroleerd.</string>
+    <string name="sharedGraphMove">Op 1 april 2027 schakelt Microsoft de huidige verbinding van dit postvak uit. Tik om de toegang bij Microsoft te bevestigen en over te stappen. Je e-mail in de app blijft staan.</string>
+    <string name="archiveCloudUntil">Oude e-mail uit het serverarchief. Microsoft sluit deze toegang op 1 april 2027.</string>
 </resources>

@@ -4762,4 +4762,12 @@
     <string name="svcNone">Nu a fost găsit pe server</string>
     <string name="svcMailPim">E-mail, calendar și contacte</string>
     <string name="svcCheckAll">Verifică tot</string>
+    <string name="sharedGraphConsent">Microsoft nu a acordat permisiunea pentru e-mailul partajat. Încercați din nou și confirmați accesul. Dacă Microsoft cere aprobarea administratorului, contactați administratorul organizației.</string>
+    <string name="sharedGraphForbidden">Serverul nu a permis această acțiune în cutia poștală partajată.</string>
+    <string name="sharedSendDenied">Nu aveți dreptul să trimiteți din această cutie poștală. Mesajul nu a fost trimis. Dreptul este acordat de administratorul Exchange.</string>
+    <string name="sharedGraphUnsupported">Indisponibil pentru o cutie poștală partajată</string>
+    <string name="sharedGraphAsk">Se va deschide o pagină Microsoft: confirmați accesul la e-mailul partajat. Cutia principală va funcționa în continuare chiar dacă refuzați.</string>
+    <string name="sharedGraphOn">Cutia poștală funcționează prin Microsoft Graph. E-mailurile noi sunt verificate la fiecare câteva minute.</string>
+    <string name="sharedGraphMove">La 1 aprilie 2027 Microsoft va dezactiva conexiunea actuală a acestei cutii poștale. Atingeți pentru a confirma accesul la Microsoft și a trece la cea nouă. Mesajele din aplicație rămân.</string>
+    <string name="archiveCloudUntil">E-mailuri vechi din arhiva de pe server. Microsoft va închide acest mod de acces la 1 aprilie 2027.</string>
 </resources>

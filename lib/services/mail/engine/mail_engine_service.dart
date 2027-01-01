@@ -47,6 +47,9 @@ import '../ews/ews_service.dart';
 import '../ews/ews_directory_extras.dart';
 import '../ews/ews_mail_tips.dart';
 import '../oauth/graph_tokens.dart';
+import '../graph/graph_boxes.dart';
+import '../graph/graph_mailbox.dart' show GraphMailbox;
+import '../../../features/mail/providers/mail_providers.dart' show accountsProvider;
 import 'engine_log.dart';
 import '../oauth/oauth_proxy_client.dart';
 import '../oauth/oauth_service.dart' show OAuthService;
@@ -1770,6 +1773,14 @@ class MailEngineService {
     }
   }
 
+  /// Ящик для справок о людях (адресная книга, занятость, фото, подсказки,
+  /// переговорные). У общего ящика в Graph своих справок нет — спрашивает
+  /// основной ящик человека.
+  AccountModel _people(AccountModel a) {
+    if (!GraphBoxes.isOn(_prefs, a)) return a;
+    return _ref?.read(accountsProvider).where((p) => p.id == a.parentAccountId).firstOrNull ?? a;
+  }
+
   /// Доступны ли EWS-операции. Учитывает гибридный режим: аккаунт может
   /// работать по EAS (Direct Push), но иметь адрес EWS для функций, которых
   /// в ActiveSync нет — автоответы, занятость коллег, категории Outlook,
@@ -1934,6 +1945,7 @@ class MailEngineService {
   /// другой раз). Через EWS (там есть отдел и руководитель), без EWS — поиск
   /// ActiveSync по адресной книге.
   Future<ContactModel?> directoryEntry(AccountModel account, String email) async {
+    account = _people(account);
     final e = email.trim().toLowerCase();
     if (e.isEmpty || !e.contains('@')) return null;
     // Exchange Online — адресная книга Graph (1.8.10). Нашёлся с должностью
@@ -2074,6 +2086,7 @@ class MailEngineService {
   }
 
   Future<List<MailTip>> mailTips(AccountModel account, List<String> emails) async {
+    account = _people(account);
     final wanted = {for (final e in emails) e.trim().toLowerCase()}..removeWhere((e) => !e.contains('@'));
     if (wanted.isEmpty) return const [];
     final now = DateTime.now();
@@ -2117,6 +2130,7 @@ class MailEngineService {
   /// GetUserPhoto (Exchange 2010) — пауза на неделю. Сбой связи — исключение
   /// (очередь фото повторит позже).
   Future<String?> lookupHiResPhoto(AccountModel account, String email) async {
+    account = _people(account);
     final e = email.trim().toLowerCase();
     if (!e.contains('@')) return null;
     // Exchange Online — фото через Graph (1.8.10): нет фото — null, без EWS.
@@ -2172,6 +2186,7 @@ class MailEngineService {
   Future<List<DirectoryRoom>> _rooms(AccountModel account, String what,
       Future<List<DirectoryRoom>> Function(AccountModel dir) load,
       Future<List<DirectoryRoom>> Function(me.GraphEngine graph) graph) async {
+    account = _people(account);
     final key = '${account.id}|$what';
     final hit = _roomsCache[key];
     if (hit != null && DateTime.now().difference(hit.at) < const Duration(minutes: 30)) return hit.items;
@@ -2192,6 +2207,7 @@ class MailEngineService {
   /// создании собрания): адрес (нижний регистр) → 0 свободен, 1 под
   /// вопросом, 2 занят, 3 нет на месте. Нет в ответе — данных нет.
   Future<Map<String, int>> busyStatus(AccountModel account, List<String> emails, DateTime from, DateTime to) async {
+    account = _people(account);
     if (emails.isEmpty || !to.isAfter(from)) return const {};
     // Окно — с начала получаса: шаг занятости 30 минут.
     final start = DateTime(from.year, from.month, from.day, from.hour, from.minute < 30 ? 0 : 30);
@@ -2230,7 +2246,16 @@ class MailEngineService {
   /// Доступ к общему ящику [email] под учётной записью [parent] (1.6.49):
   /// почта (корень папок ящика) и календарь. null — EWS нет (у ящика
   /// ActiveSync — и EWS того же сервера). Сбой связи — исключение.
-  Future<({bool mail, bool calendar, String ewsUrl})?> checkSharedAccess(AccountModel parent, String email) async {
+  ///
+  /// [graph] — у облачного Exchange: через Microsoft Graph, без EWS.
+  Future<({bool mail, bool calendar, String? ewsUrl})?> checkSharedAccess(AccountModel parent, String email,
+      {bool graph = false}) async {
+    if (graph) {
+      final engine = _graphTokens.engine(parent);
+      if (engine == null) return null;
+      final box = GraphMailbox(parent.copyWith(sharedMailboxEmail: email, parentAccountId: parent.id), engine);
+      return (mail: await box.canOpen(mail: true), calendar: await box.canOpen(mail: false), ewsUrl: null);
+    }
     final url = await directoryEwsUrl(parent);
     if (url == null) return null;
     final probe = parent.copyWith(ewsUrl: url);
@@ -2338,6 +2363,7 @@ class MailEngineService {
   /// Разрешение имён (GAL) — только EWS; иначе пустой список.
   Future<List<ContactModel>> resolveNames(AccountModel account, String query,
       {int maxResults = 20}) async {
+    account = _people(account);
     if (account.isExchange || account.usesEws) {
       return _ews.resolveNames(account, query: query, maxResults: maxResults);
     }
@@ -2392,6 +2418,7 @@ class MailEngineService {
   /// команды нет, поэтому для EAS-ящика нужен адрес EWS (гибридный режим,
   /// Autodiscover). null — раскрыть нельзя (нет EWS или не Exchange).
   Future<List<ContactModel>?> expandGroup(AccountModel account, String email) async {
+    account = _people(account);
     // Exchange Online — через Graph (1.8.10, право GroupMember.Read.All
     // выдаёт администратор); нет права — EWS.
     final g = await _viaGraph(account, 'рассылка', (graph) async {
@@ -2500,7 +2527,7 @@ class MailEngineService {
     // Ящик только по EWS: карточка из ResolveNames (раньше её не было —
     // подпись, имя ящика и «Моё подразделение» оставались без данных).
     if (ewsOnly) {
-      final list = await _ews.resolveNames(account, query: account.email, maxResults: 5);
+      final list = await resolveNames(account, account.email, maxResults: 5);
       final mine = list.where((c) => c.email.toLowerCase() == account.email.toLowerCase()).firstOrNull;
       if (mine == null) return null;
       final unit = (mine.department ?? '').isNotEmpty ? mine.department! : (mine.office ?? '');
@@ -2604,6 +2631,7 @@ class MailEngineService {
   Future<FreeBusyView> getFreeBusy(AccountModel account,
       {required List<String> emails, required DateTime startLocal, required DateTime endLocal,
       int intervalMinutes = 30}) async {
+    account = _people(account);
     if (account.usesEas) {
       // ActiveSync: занятость по каждому сотруднику, интервал всегда 30 мин.
       // Объединяем: в каждом интервале — самый «занятый» статус.
@@ -3251,6 +3279,11 @@ class MailEngineService {
   /// делает EWS (у ящиков ActiveSync — дополнительный адрес EWS).
   bool canManageMeetings(AccountModel account) =>
       account.usesEas ? account.hasEwsExtras : _ewsPrimary(account);
+
+  /// Спрашивать ли, кому отправить обновление встречи: Graph решает это сам
+  /// (изменили только участников — сообщает только им).
+  bool choosesUpdateRecipients(AccountModel account) =>
+      canManageMeetings(account) && !GraphBoxes.isOn(_prefs, account);
 
   /// Входит ли событие в повторяющуюся серию. ActiveSync — по id вхождения
   /// («…#день»); EWS разворачивает серии сам, у вхождения нет правила —
@@ -4197,7 +4230,7 @@ class MailEngineService {
       return eas.fetchAttachment(attachmentId);
     }
     if (_ewsPrimary(account)) {
-      return _ews.getAttachment(account, attachmentId: attachmentId);
+      return _ews.getAttachment(account, attachmentId: attachmentId, emailId: emailId);
     }
     final ref = _ref;
     if (ref == null || emailId == null) {

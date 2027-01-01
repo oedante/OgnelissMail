@@ -4734,4 +4734,12 @@
     <string name="svcNone">सर्वर पर नहीं मिली</string>
     <string name="svcMailPim">मेल, कैलेंडर और संपर्क</string>
     <string name="svcCheckAll">सब जाँचें</string>
+    <string name="sharedGraphConsent">Microsoft ने साझा मेल की अनुमति नहीं दी। फिर से कोशिश करें और पहुँच की पुष्टि करें। अगर Microsoft व्यवस्थापक की मंज़ूरी माँगता है, तो अपने संगठन के व्यवस्थापक से संपर्क करें।</string>
+    <string name="sharedGraphForbidden">सर्वर ने साझा मेलबॉक्स में इस कार्रवाई की अनुमति नहीं दी।</string>
+    <string name="sharedSendDenied">आपको इस मेलबॉक्स से भेजने की अनुमति नहीं है। संदेश नहीं भेजा गया। यह अनुमति Exchange व्यवस्थापक देता है।</string>
+    <string name="sharedGraphUnsupported">साझा मेलबॉक्स के लिए उपलब्ध नहीं</string>
+    <string name="sharedGraphAsk">Microsoft का पेज खुलेगा: साझा मेल तक पहुँच की पुष्टि करें। मना करने पर भी आपका मुख्य मेलबॉक्स काम करता रहेगा।</string>
+    <string name="sharedGraphOn">मेलबॉक्स Microsoft Graph के ज़रिए काम करता है। नए मेल की जाँच हर कुछ मिनट में होती है।</string>
+    <string name="sharedGraphMove">1 अप्रैल 2027 को Microsoft इस मेलबॉक्स का मौजूदा कनेक्शन बंद कर देगा। Microsoft पर पहुँच की पुष्टि करने और नए कनेक्शन पर जाने के लिए टैप करें। ऐप में आपके मेल बने रहेंगे।</string>
+    <string name="archiveCloudUntil">सर्वर आर्काइव का पुराना मेल। Microsoft 1 अप्रैल 2027 को पहुँच का यह तरीका बंद कर देगा।</string>
 </resources>

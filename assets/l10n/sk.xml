@@ -4768,4 +4768,12 @@
     <string name="svcNone">Na serveri sa nenašlo</string>
     <string name="svcMailPim">Pošta, kalendár a kontakty</string>
     <string name="svcCheckAll">Skontrolovať všetko</string>
+    <string name="sharedGraphConsent">Microsoft neudelil povolenie na zdieľanú poštu. Skúste to znova a potvrďte prístup. Ak Microsoft žiada schválenie správcom, obráťte sa na správcu organizácie.</string>
+    <string name="sharedGraphForbidden">Server túto akciu v zdieľanej schránke nepovolil.</string>
+    <string name="sharedSendDenied">Nemáte oprávnenie odosielať z tejto schránky. Správa nebola odoslaná. Oprávnenie udeľuje správca Exchange.</string>
+    <string name="sharedGraphUnsupported">Pre zdieľanú schránku nedostupné</string>
+    <string name="sharedGraphAsk">Otvorí sa stránka Microsoftu: potvrďte prístup k zdieľanej pošte. Vaša hlavná schránka bude fungovať, aj keď odmietnete.</string>
+    <string name="sharedGraphOn">Schránka funguje cez Microsoft Graph. Nové správy sa kontrolujú každých pár minút.</string>
+    <string name="sharedGraphMove">1. apríla 2027 Microsoft vypne doterajšie pripojenie tejto schránky. Ťuknutím potvrďte prístup u Microsoftu a prejdite na nové. Správy v aplikácii zostanú.</string>
+    <string name="archiveCloudUntil">Stará pošta z archívu na serveri. Microsoft tento spôsob prístupu ukončí 1. apríla 2027.</string>
 </resources>

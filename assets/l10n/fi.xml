@@ -4735,4 +4735,12 @@
     <string name="svcNone">Ei löytynyt palvelimelta</string>
     <string name="svcMailPim">Sähköposti, kalenteri ja yhteystiedot</string>
     <string name="svcCheckAll">Tarkista kaikki</string>
+    <string name="sharedGraphConsent">Microsoft ei antanut lupaa jaettuun sähköpostiin. Yritä uudelleen ja vahvista käyttöoikeus. Jos Microsoft pyytää järjestelmänvalvojan hyväksyntää, ota yhteyttä organisaatiosi järjestelmänvalvojaan.</string>
+    <string name="sharedGraphForbidden">Palvelin ei sallinut tätä toimintoa jaetussa postilaatikossa.</string>
+    <string name="sharedSendDenied">Sinulla ei ole oikeutta lähettää tästä postilaatikosta. Viestiä ei lähetetty. Oikeuden myöntää Exchange-järjestelmänvalvoja.</string>
+    <string name="sharedGraphUnsupported">Ei käytettävissä jaetulle postilaatikolle</string>
+    <string name="sharedGraphAsk">Microsoftin sivu avautuu: vahvista pääsy jaettuun sähköpostiin. Oma postilaatikkosi toimii edelleen, vaikka kieltäytyisit.</string>
+    <string name="sharedGraphOn">Postilaatikko toimii Microsoft Graphin kautta. Uudet viestit tarkistetaan muutaman minuutin välein.</string>
+    <string name="sharedGraphMove">1. huhtikuuta 2027 Microsoft poistaa käytöstä tämän postilaatikon nykyisen yhteyden. Napauta vahvistaaksesi pääsyn Microsoftilla ja siirtyäksesi uuteen. Sovelluksen viestit säilyvät.</string>
+    <string name="archiveCloudUntil">Vanhat viestit palvelimen arkistosta. Microsoft sulkee tämän käyttötavan 1. huhtikuuta 2027.</string>
 </resources>

@@ -4735,4 +4735,12 @@
     <string name="svcNone">Ikke fundet på serveren</string>
     <string name="svcMailPim">Mail, kalender og kontakter</string>
     <string name="svcCheckAll">Kontrollér alt</string>
+    <string name="sharedGraphConsent">Microsoft gav ikke tilladelse til delt mail. Prøv igen, og bekræft adgangen. Hvis Microsoft kræver administratorgodkendelse, skal du kontakte organisationens administrator.</string>
+    <string name="sharedGraphForbidden">Serveren tillod ikke denne handling i den delte postkasse.</string>
+    <string name="sharedSendDenied">Du har ikke tilladelse til at sende fra denne postkasse. Mailen blev ikke sendt. Tilladelsen gives af Exchange-administratoren.</string>
+    <string name="sharedGraphUnsupported">Ikke tilgængeligt for en delt postkasse</string>
+    <string name="sharedGraphAsk">Der åbnes en Microsoft-side: bekræft adgangen til delt mail. Din egen postkasse virker fortsat, også hvis du afviser.</string>
+    <string name="sharedGraphOn">Postkassen kører via Microsoft Graph. Der tjekkes for ny mail med få minutters mellemrum.</string>
+    <string name="sharedGraphMove">Den 1. april 2027 slår Microsoft postkassens nuværende forbindelse fra. Tryk for at bekræfte adgangen hos Microsoft og skifte til den nye. Dine mails i appen bliver.</string>
+    <string name="archiveCloudUntil">Gammel mail fra serverarkivet. Microsoft lukker denne adgang den 1. april 2027.</string>
 </resources>

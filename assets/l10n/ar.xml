@@ -4838,4 +4838,12 @@
     <string name="svcNone">غير موجودة على الخادم</string>
     <string name="svcMailPim">البريد والتقويم وجهات الاتصال</string>
     <string name="svcCheckAll">فحص الكل</string>
+    <string name="sharedGraphConsent">لم يمنح Microsoft إذن الوصول إلى البريد المشترك. أعد المحاولة وأكّد الوصول. إذا طلب Microsoft موافقة المسؤول، فتواصل مع مسؤول مؤسستك.</string>
+    <string name="sharedGraphForbidden">لم يسمح الخادم بهذا الإجراء في صندوق البريد المشترك.</string>
+    <string name="sharedSendDenied">ليس لديك إذن بالإرسال من صندوق البريد هذا. لم تُرسل الرسالة. يمنح مسؤول Exchange هذا الإذن.</string>
+    <string name="sharedGraphUnsupported">غير متاح لصندوق البريد المشترك</string>
+    <string name="sharedGraphAsk">ستُفتح صفحة Microsoft: أكّد الوصول إلى البريد المشترك. سيستمر صندوق بريدك الأساسي في العمل حتى إذا رفضت.</string>
+    <string name="sharedGraphOn">يعمل صندوق البريد عبر Microsoft Graph. يُفحص البريد الجديد كل بضع دقائق.</string>
+    <string name="sharedGraphMove">في 1 أبريل 2027 سيوقف Microsoft الاتصال الحالي لصندوق البريد هذا. اضغط لتأكيد الوصول لدى Microsoft والانتقال إلى الاتصال الجديد. ستبقى رسائلك في التطبيق.</string>
+    <string name="archiveCloudUntil">البريد القديم من أرشيف الخادم. سيغلق Microsoft طريقة الوصول هذه في 1 أبريل 2027.</string>
 </resources>

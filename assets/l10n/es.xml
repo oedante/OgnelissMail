@@ -4735,4 +4735,12 @@
     <string name="svcNone">No se encontró en el servidor</string>
     <string name="svcMailPim">Correo, calendario y contactos</string>
     <string name="svcCheckAll">Comprobar todo</string>
+    <string name="sharedGraphConsent">Microsoft no concedió permiso para el correo compartido. Inténtelo de nuevo y confirme el acceso. Si Microsoft pide la aprobación del administrador, contacte con el administrador de su organización.</string>
+    <string name="sharedGraphForbidden">El servidor no permitió esta acción en el buzón compartido.</string>
+    <string name="sharedSendDenied">No tiene permiso para enviar desde este buzón. El mensaje no se envió. El permiso lo concede el administrador de Exchange.</string>
+    <string name="sharedGraphUnsupported">No disponible para un buzón compartido</string>
+    <string name="sharedGraphAsk">Se abrirá una página de Microsoft: confirme el acceso al correo compartido. Su buzón principal seguirá funcionando aunque lo rechace.</string>
+    <string name="sharedGraphOn">El buzón funciona mediante Microsoft Graph. El correo nuevo se comprueba cada pocos minutos.</string>
+    <string name="sharedGraphMove">El 1 de abril de 2027 Microsoft desactivará la conexión actual de este buzón. Toque para confirmar el acceso en Microsoft y pasar a la nueva. Sus mensajes en la aplicación se conservan.</string>
+    <string name="archiveCloudUntil">Correo antiguo del archivo del servidor. Microsoft cerrará esta vía de acceso el 1 de abril de 2027.</string>
 </resources>

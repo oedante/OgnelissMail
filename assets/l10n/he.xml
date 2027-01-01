@@ -4760,4 +4760,12 @@
     <string name="svcNone">לא נמצא בשרת</string>
     <string name="svcMailPim">דואר, יומן ואנשי קשר</string>
     <string name="svcCheckAll">בדיקת הכול</string>
+    <string name="sharedGraphConsent">‏Microsoft לא העניקה הרשאה לדואר משותף. נסו שוב ואשרו את הגישה. אם Microsoft מבקשת אישור מנהל, פנו למנהל המערכת של הארגון.</string>
+    <string name="sharedGraphForbidden">השרת לא אישר את הפעולה הזו בתיבה המשותפת.</string>
+    <string name="sharedSendDenied">אין לך הרשאה לשלוח מהתיבה הזו. ההודעה לא נשלחה. את ההרשאה מעניק מנהל Exchange.</string>
+    <string name="sharedGraphUnsupported">לא זמין לתיבה משותפת</string>
+    <string name="sharedGraphAsk">ייפתח דף של Microsoft: אשרו גישה לדואר משותף. התיבה הראשית תמשיך לעבוד גם אם תסרבו.</string>
+    <string name="sharedGraphOn">התיבה עובדת דרך Microsoft Graph. דואר חדש נבדק כל כמה דקות.</string>
+    <string name="sharedGraphMove">ב‑1 באפריל 2027 Microsoft תכבה את החיבור הנוכחי של התיבה. הקישו כדי לאשר גישה אצל Microsoft ולעבור לחיבור החדש. ההודעות באפליקציה יישארו.</string>
+    <string name="archiveCloudUntil">דואר ישן מהארכיון בשרת. Microsoft תסגור את דרך הגישה הזו ב‑1 באפריל 2027.</string>
 </resources>

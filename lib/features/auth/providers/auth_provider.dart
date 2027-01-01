@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../../services/mail/oauth/graph_tokens.dart' show graphTokensProvider;
+import '../../../services/mail/oauth/direct_oauth.dart' show DirectOAuth;
 import 'package:local_auth/local_auth.dart';
 import 'package:uuid/uuid.dart';
 import 'package:drift/drift.dart';
@@ -663,7 +664,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// срок токена истёк). Раньше единственным способом было удалить аккаунт
   /// и добавить заново — со всей локальной почтой, черновиками и настройками.
   /// Возвращает текст ошибки или null при успехе.
-  Future<String?> reauthenticate(AccountModel account, {String? password}) async {
+  ///
+  /// [sharedMailboxes] — Exchange Online: вместе со входом согласие на общую
+  /// почту (просится только при добавлении общего ящика).
+  Future<String?> reauthenticate(AccountModel account, {String? password, bool sharedMailboxes = false}) async {
     try {
       final storage = _ref.read(secureStorageProvider);
       // Ящик Google (2.6.7): почта — по паролю приложения; токен Google
@@ -680,7 +684,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
                 _ => null,
               };
         if (name == null) return 'OAuth';
-        final result = await _ref.read(crossPlatformOAuthProvider).authenticate(name, loginHint: account.email);
+        final result = await _ref.read(crossPlatformOAuthProvider).authenticate(name,
+            loginHint: account.email, sharedMailboxes: sharedMailboxes);
         // Вошли под другим адресом — не подменяем чужой ящик.
         var email = result.email;
         if (email == null || email.isEmpty) {
@@ -709,7 +714,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
           // Согласие на Graph могло появиться — проверить заново (1.8.10).
           final graph = _ref.read(graphTokensProvider);
           await graph.reset(account.id);
-          unawaited(graph.token(account));
+          final token = graph.token(account);
+          sharedMailboxes ? await token : unawaited(token);
         }
       } else {
         if (password == null || password.isEmpty) return 'password';
@@ -725,11 +731,37 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } on AppException catch (e) {
       return e.localizedMessage(_l10n());
     } on OAuthProviderError catch (e) {
+      if (sharedMailboxes && DirectOAuth.isConsentError(e.code, e.detail)) return sharedConsentDenied;
       // Отменил сам — ящик как был, сообщать нечего.
       return e.cancelled ? reauthCancelled : e.localizedMessage(_l10n());
     } catch (e) {
       return '$e';
     }
+  }
+
+  /// Ответ [allowSharedMailboxes]: Microsoft не дал разрешение на общую почту
+  /// (отказ человека или запрет организации).
+  static const sharedConsentDenied = 'shared_consent';
+
+  /// Может ли эта сборка попросить у Microsoft разрешение на общую почту.
+  bool canAskSharedMailboxes(AccountModel parent) =>
+      parent.isExchangeOnlineOAuth && _ref.read(crossPlatformOAuthProvider).available('exchange');
+
+  /// Разрешение Microsoft на общую почту для ящика [parent] (B5): просится
+  /// только здесь — при добавлении общего ящика. null — есть; иначе
+  /// [sharedConsentDenied], [reauthCancelled] (окно закрыто: так заканчивается
+  /// и страница «нужно одобрение администратора»), «mismatch:<адрес>» или
+  /// текст ошибки. Отказ ничего не меняет в самом ящике [parent].
+  Future<String?> allowSharedMailboxes(AccountModel parent) async {
+    final graph = _ref.read(graphTokensProvider);
+    if (graph.sharedAllowed(parent.id)) return null;
+    // Могло появиться и без нас: разрешил администратор, вход на другом
+    // устройстве, старый токен без списка прав.
+    await graph.token(parent, force: true);
+    if (graph.sharedAllowed(parent.id)) return null;
+    final err = await reauthenticate(parent, sharedMailboxes: true);
+    if (err != null) return err;
+    return graph.sharedAllowed(parent.id) ? null : sharedConsentDenied;
   }
 
   /// Ответ [reauthenticate]: человек закрыл окно входа — не ошибка.

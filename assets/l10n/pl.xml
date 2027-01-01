@@ -4789,4 +4789,12 @@
     <string name="svcNone">Nie znaleziono na serwerze</string>
     <string name="svcMailPim">Poczta, kalendarz i kontakty</string>
     <string name="svcCheckAll">Sprawdź wszystko</string>
+    <string name="sharedGraphConsent">Microsoft nie udzielił uprawnienia do poczty udostępnionej. Spróbuj ponownie i potwierdź dostęp. Jeśli Microsoft prosi o zgodę administratora, skontaktuj się z administratorem organizacji.</string>
+    <string name="sharedGraphForbidden">Serwer nie zezwolił na tę czynność w skrzynce udostępnionej.</string>
+    <string name="sharedSendDenied">Nie masz uprawnienia do wysyłania z tej skrzynki. Wiadomość nie została wysłana. Uprawnienie nadaje administrator Exchange.</string>
+    <string name="sharedGraphUnsupported">Niedostępne dla skrzynki udostępnionej</string>
+    <string name="sharedGraphAsk">Otworzy się strona Microsoft: potwierdź dostęp do poczty udostępnionej. Twoja główna skrzynka będzie działać nawet w razie odmowy.</string>
+    <string name="sharedGraphOn">Skrzynka działa przez Microsoft Graph. Nowe wiadomości są sprawdzane co kilka minut.</string>
+    <string name="sharedGraphMove">1 kwietnia 2027 r. Microsoft wyłączy obecne połączenie tej skrzynki. Dotknij, aby potwierdzić dostęp w Microsoft i przejść na nowe. Wiadomości w aplikacji pozostaną.</string>
+    <string name="archiveCloudUntil">Stara poczta z archiwum na serwerze. Microsoft zamknie ten sposób dostępu 1 kwietnia 2027 r.</string>
 </resources>

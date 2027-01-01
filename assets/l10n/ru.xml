@@ -4789,4 +4789,12 @@
     <string name="svcNone">На сервере не найдено</string>
     <string name="svcMailPim">Почта, календарь и контакты</string>
     <string name="svcCheckAll">Проверить всё</string>
+    <string name="sharedGraphConsent">Microsoft не дал разрешение на общую почту. Повторите и подтвердите доступ. Если Microsoft просит одобрение администратора, обратитесь к администратору организации.</string>
+    <string name="sharedGraphForbidden">Сервер не разрешил это действие в общем ящике.</string>
+    <string name="sharedSendDenied">Нет права отправлять письма от имени этого ящика. Письмо не отправлено. Право выдаёт администратор Exchange.</string>
+    <string name="sharedGraphUnsupported">Недоступно для общего ящика</string>
+    <string name="sharedGraphAsk">Откроется страница Microsoft: подтвердите доступ к общей почте. Ваш основной ящик продолжит работать, даже если отказаться.</string>
+    <string name="sharedGraphOn">Ящик работает через Microsoft Graph. Новые письма проверяются раз в несколько минут.</string>
+    <string name="sharedGraphMove">1 апреля 2027 года Microsoft отключит прежнее подключение этого ящика. Нажмите, чтобы подтвердить доступ у Microsoft и перейти на новое. Письма в приложении останутся.</string>
+    <string name="archiveCloudUntil">Старая почта из архива на сервере. Microsoft закроет этот способ доступа 1 апреля 2027 года.</string>
 </resources>

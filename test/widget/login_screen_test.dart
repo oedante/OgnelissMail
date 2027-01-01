@@ -56,7 +56,7 @@ class _CapOAuth extends _Direct {
   const _CapOAuth();
 
   @override
-  Future<OAuthResult> authenticate(String providerName, {String? loginHint}) async =>
+  Future<OAuthResult> authenticate(String providerName, {String? loginHint, bool sharedMailboxes = false}) async =>
       throw const OAuthProviderError(OAuthProviderError.userCap);
 }
 

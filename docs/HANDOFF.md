@@ -4170,6 +4170,11 @@ Microsoft отключает EWS в облаке 01.04.2027, а общие ящ�
 собирает `DiagnosticsReport.build`, отправить его мимо `showReportPreview`
 нельзя.
 
+**Панель редактора (01.01.2027).** Стили — в `buildMailEditorPage`, поведение —
+`bridge.js`. Правка любого из них проверяется в браузере: `flutter test --no-pub
+tool/editor/page_test.dart`, затем `node tool/editor/check.js`. `OgnEditor.blur`
+запоминает выделение, кнопка панели возвращает его (`restoreKept`).
+
 **Домен не латиницей (01.01.2027).** Человеку — `EmailAddress.shown` /
 `readableAddress` (mail_engine), в базе, при отправке, сравнении и копировании —
 исходный адрес. Буквами — только домены кириллических зон без смешения

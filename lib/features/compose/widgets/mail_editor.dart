@@ -403,8 +403,17 @@ String buildMailEditorPage({
       // Шрифт — в первой строке панели и на узком телефоне (27.12.2026).
       '.tox [data-mce-name="fontfamily"] .tox-tbtn__select-label{width:4.6em!important;}'
       '.tox [data-mce-name="fontsize"] .tox-tbtn__select-label{width:2.4em!important;}'
-      '.tox .tox-split-button{height:32px!important;margin:1px 0!important;}'
-      '.tox .tox-split-button .tox-tbtn{width:28px!important;}'
+      // Кнопка со стрелкой (цвет, списки): отступ — только у неё самой.
+      // Отступ был и у вложенных кнопок, и они стояли ниже соседних
+      // (01.01.2027, проверка в браузере).
+      '.tox .tox-split-button{height:32px!important;margin:1px 0!important;align-items:center;}'
+      '.tox .tox-split-button .tox-tbtn{width:28px!important;margin:0!important;}'
+      // Пальцем (01.01.2027): кнопки выше и шире, строка — та же.
+      '@media (pointer:coarse){'
+      '.tox .tox-tbtn,.tox .tox-split-button{height:40px!important;}'
+      '.tox .tox-tbtn{width:36px!important;}'
+      '.tox .tox-tbtn--select,.tox .tox-tbtn--bespoke,.tox .tox-split-button{width:auto!important;}'
+      '.tox .tox-split-button .tox-tbtn{width:32px!important;}}'
       '.tox .tox-tbtn svg{transform:scale(.85);}'
       '.tox .tox-toolbar__group{padding:0 2px!important;}'
       '.ogn-notoolbar .tox .tox-editor-header{display:none!important;}'

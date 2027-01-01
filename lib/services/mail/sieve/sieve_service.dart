@@ -137,7 +137,7 @@ class SieveService {
         if (merged == null) throw const SieveException('script changed on server', code: changed);
         final text = SieveRules.build(merged, parts.foreign, c.extensions);
         await _write(a, c, now.name, before: now.text, text: text, activate: !now.active);
-        AppLogger.info('Sieve ${a.email}: записано правил ${merged.length} в «${now.name}»');
+        AppLogger.info('Sieve ${a.email}: записано правил ${merged.length}');
         return text;
       });
 

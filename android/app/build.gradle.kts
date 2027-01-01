@@ -80,6 +80,48 @@ kotlin {
     }
 }
 
+// Перевод писем без Google (01.01.2027): движок Bergamot (Mozilla, MPL-2.0) —
+// в файлах приложения (assets/bergamot), ~1,9 МБ к загрузке. Скачивает его в
+// build/bergamot tool/bergamot/fetch_engine.sh или .ps1 (scripts/build_android,
+// ci.yml) со сверкой sha256. Нет файлов — сборка без него: перевод — только
+// Google ML Kit.
+abstract class BergamotAssets : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val engine: ConfigurableFileCollection
+
+    @get:Internal
+    abstract val engineDir: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val out = output.get().asFile
+        out.deleteRecursively()
+        out.mkdirs()
+        val src = engineDir.get().asFile
+        if (File(src, "translator.js").isFile) {
+            src.copyRecursively(File(out, "bergamot"))
+        } else {
+            logger.warn("Bergamot: нет $src — сборка без перевода без Google (tool/bergamot/fetch_engine)")
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val name = variant.name.replaceFirstChar { it.uppercase() }
+        val task = tasks.register<BergamotAssets>("bergamotAssets$name") {
+            val dir = rootProject.layout.projectDirectory.dir("../build/bergamot")
+            engineDir.set(dir)
+            engine.from(dir)
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(task, BergamotAssets::output)
+    }
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // Устанавливает базовый профиль (src/main/baseline-prof.txt и снятый на

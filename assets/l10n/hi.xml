@@ -4770,4 +4770,8 @@
     <string name="mdmRuleSmimeCa">S/MIME प्रमाणपत्र केवल संगठन के प्राधिकरणों से</string>
     <string name="eventRejectedReason">सर्वर ने मीटिंग अस्वीकार की: {reason}</string>
     <string name="allMailOfBox">मेलबॉक्स की सभी मेल</string>
+    <string name="translateEngineSetting">अनुवाद इंजन</string>
+    <string name="translateEngineGoogleDesc">लगभग 60 भाषाएँ</string>
+    <string name="translateEngineBergamotDesc">Google के बिना, 16 भाषाएँ</string>
+    <string name="translateEngineBergamotPhone">डिवाइस पर अनुवाद — Bergamot (Mozilla), Google के बिना। ईमेल का टेक्स्ट डिवाइस से बाहर नहीं जाता; भाषाएँ Ogneliss सर्वर से डाउनलोड होती हैं।</string>
 </resources>

@@ -20,6 +20,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../services/translation/android_translator.dart';
 import '../../../services/translation/translation_languages.dart';
 import '../../../services/translation/translation_prefs.dart';
 import '../../../services/translation/translation_text.dart' show ComposeTranslateMode;
@@ -44,6 +45,9 @@ class _TranslationSettingsSectionState extends ConsumerState<TranslationSettings
   Map<String, String> _names = const {};
   Set<String>? _downloaded;
 
+  /// Android: чем переводить и есть ли выбор (01.01.2027).
+  TranslateEngine? _engine;
+
   @override
   void initState() {
     super.initState();
@@ -62,9 +66,11 @@ class _TranslationSettingsSectionState extends ConsumerState<TranslationSettings
       final display = ref.read(settingsProvider).locale.languageCode;
       final names = await TranslationNames.load(t, langs, display);
       final downloaded = t.canManageModels ? await t.downloadedModels() : null;
+      final engine = t is AndroidTranslator && await t.canChooseEngine() ? await t.engine() : null;
       if (!mounted) return;
       setState(() {
         _available = true;
+        _engine = engine;
         _languages = [...langs]..sort((a, b) => (names[a] ?? a).compareTo(names[b] ?? b));
         _names = names;
         _downloaded = downloaded;
@@ -197,6 +203,29 @@ class _TranslationSettingsSectionState extends ConsumerState<TranslationSettings
         ComposeTranslateMode.translationFirst => 'translateModeTransFirst',
       };
 
+  // Названия движков не переводятся.
+  static String _engineName(TranslateEngine e) =>
+      e == TranslateEngine.google ? 'Google Translate (ML Kit)' : 'Bergamot (Mozilla)';
+
+  Future<void> _pickEngine(AppLocalizations l10n) async {
+    final picked = await showActionSheet<TranslateEngine>(
+      context,
+      title: l10n.tr('translateEngineSetting'),
+      items: [
+        for (final e in TranslateEngine.values)
+          ActionSheetItem(
+            icon: e == _engine ? AppIcons.radio_button_checked : AppIcons.radio_button_unchecked,
+            label: _engineName(e),
+            subtitle: l10n.tr(e == TranslateEngine.google ? 'translateEngineGoogleDesc' : 'translateEngineBergamotDesc'),
+            value: e,
+          ),
+      ],
+    );
+    if (picked == null || picked == _engine || !mounted) return;
+    await TranslationMemory.setEngine(ref.read(sharedPrefsProvider), picked);
+    if (mounted) await _load();
+  }
+
   Future<void> _pickReadMode(AppLocalizations l10n) async {
     final prefs = ref.read(sharedPrefsProvider);
     final cur = TranslationMemory.readMode(prefs);
@@ -240,8 +269,18 @@ class _TranslationSettingsSectionState extends ConsumerState<TranslationSettings
           ? 'translateEngineGoogle'
           : !kIsWeb && Platform.isWindows
               ? 'translateEngineBergamot'
-              : 'translateEngineApple')),
+              : t is AndroidTranslator
+                  ? 'translateEngineBergamotPhone'
+                  : 'translateEngineApple')),
       SettingsGroup(children: [
+        if (_engine case final e?)
+          SettingsItem(
+            key: const ValueKey('translate_engine'),
+            icon: AppIcons.language,
+            title: l10n.tr('translateEngineSetting'),
+            subtitle: _engineName(e),
+            onTap: () => unawaited(_pickEngine(l10n)),
+          ),
         SettingsSwitchItem(
           icon: AppIcons.translate,
           title: l10n.tr('translateOfferSetting'),

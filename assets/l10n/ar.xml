@@ -4874,4 +4874,8 @@
     <string name="mdmRuleSmimeCa">شهادات S/MIME من جهات إصدار المؤسسة فقط</string>
     <string name="eventRejectedReason">رفض الخادم الاجتماع: {reason}</string>
     <string name="allMailOfBox">كل بريد الصندوق</string>
+    <string name="translateEngineSetting">محرك الترجمة</string>
+    <string name="translateEngineGoogleDesc">حوالي 60 لغة</string>
+    <string name="translateEngineBergamotDesc">بدون Google، 16 لغة</string>
+    <string name="translateEngineBergamotPhone">الترجمة على الجهاز بواسطة Bergamot (Mozilla) بدون Google. لا يغادر نص الرسائل الجهاز، وتُنزَّل اللغات من خادم Ogneliss.</string>
 </resources>

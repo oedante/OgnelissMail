@@ -4796,4 +4796,8 @@
     <string name="mdmRuleSmimeCa">אישורי S/MIME רק מרשויות האישורים של הארגון</string>
     <string name="eventRejectedReason">השרת דחה את הפגישה: {reason}</string>
     <string name="allMailOfBox">כל הדואר בתיבה</string>
+    <string name="translateEngineSetting">מנוע התרגום</string>
+    <string name="translateEngineGoogleDesc">כ-60 שפות</string>
+    <string name="translateEngineBergamotDesc">ללא Google, ‏16 שפות</string>
+    <string name="translateEngineBergamotPhone">תרגום במכשיר באמצעות Bergamot (Mozilla), ללא Google. תוכן ההודעות אינו יוצא מהמכשיר; השפות יורדות משרת Ogneliss.</string>
 </resources>

@@ -4744,4 +4744,8 @@
     <string name="mdmRuleSmimeCa">S/MIME 인증서는 조직의 인증 기관에서 발급한 것만</string>
     <string name="eventRejectedReason">서버에서 회의를 거부했습니다: {reason}</string>
     <string name="allMailOfBox">이 메일함의 모든 메일</string>
+    <string name="translateEngineSetting">번역 엔진</string>
+    <string name="translateEngineGoogleDesc">약 60개 언어</string>
+    <string name="translateEngineBergamotDesc">Google 없이, 16개 언어</string>
+    <string name="translateEngineBergamotPhone">기기에서 Bergamot (Mozilla)로 번역하며 Google을 사용하지 않습니다. 메일 내용은 기기를 벗어나지 않으며 언어는 Ogneliss 서버에서 다운로드됩니다.</string>
 </resources>

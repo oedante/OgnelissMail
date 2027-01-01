@@ -1,14 +1,17 @@
 // lib/services/translation/bergamot/bergamot_translator.dart
 //
 // Перевод писем на Windows (2.2.0, план 08.11.2026; решение владельца
-// 09.11.2026 — модели с ogneliss.ru). Движок — Bergamot (Mozilla и
+// 09.11.2026 — модели с ogneliss.ru) и на Android без Google (01.01.2027,
+// просьба владельца; выбор движка — ../android_translator.dart). Движок — Bergamot (Mozilla и
 // университеты проекта Bergamot, MPL-2.0): тот же, что в переводе Firefox.
 // Текст писем переводится на компьютере, в интернет уходят только запросы
 // моделей к серверу Ogneliss (при скачивании языка).
 //
 //  · движок — data\bergamot рядом с exe (сборка Windows кладёт его туда:
 //    tool/bergamot/fetch_engine.dart, ci.yml и scripts/build_windows.ps1);
-//    нет папки — перевода на этом компьютере нет, как раньше;
+//    нет папки — перевода на этом компьютере нет, как раньше. В Android —
+//    в файлах приложения (assets/bergamot), перед запуском
+//    распаковывается в папку кода (TranslationBridge.kt);
 //  · модели — BergamotStore (bergamot_models.dart);
 //  · работает в скрытом WebView2 (flutter_inappwebview) со страницей
 //    локального сервера (bergamot_server.dart);
@@ -20,6 +23,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -47,12 +51,37 @@ abstract class BergamotEngine {
 
   /// Языки скачали или удалили — движок перечитает registry.json.
   Future<void> reset();
+
+  /// Выгрузить модели из памяти (перешли на другой движок).
+  Future<void> release();
 }
 
 /// Движок в скрытом WebView2.
 class WebViewBergamotEngine implements BergamotEngine {
   final BergamotServer server;
-  WebViewBergamotEngine(this.server);
+
+  /// Телефон: памяти мало. В движке — модели одного направления (каждая
+  /// пара — ещё ~130 МБ), без переводов и в фоне он выгружается быстрее.
+  final bool phone;
+
+  /// Перед запуском: файлы движка на месте (Android распаковывает их).
+  final Future<void> Function()? prepare;
+  WebViewBergamotEngine(this.server, {this.phone = false, this.prepare}) {
+    if (phone) _life = AppLifecycleListener(onHide: _onHide);
+  }
+
+  AppLifecycleListener? _life;
+  int _busy = 0;
+  bool _hidden = false;
+  String? _route;
+
+  /// Процесс WebView завершила система (мало памяти) — ответа не будет.
+  Completer<Never>? _gone;
+
+  void _onHide() {
+    _hidden = true;
+    if (_busy == 0) unawaited(_dispose());
+  }
 
   HeadlessInAppWebView? _view;
   InAppWebViewController? _controller;
@@ -61,8 +90,10 @@ class WebViewBergamotEngine implements BergamotEngine {
 
   /// Без переводов 5 минут — WebView и модели выгружаются (сотни МБ памяти).
   static const idleTimeout = Duration(minutes: 5);
+  static const phoneIdleTimeout = Duration(minutes: 1);
 
   Future<InAppWebViewController> _start() => _starting ??= () async {
+        await prepare?.call();
         final url = await server.start();
         final loaded = Completer<void>();
         // Windows: папка данных WebView2 — в данных приложения (рядом с exe
@@ -78,6 +109,9 @@ class WebViewBergamotEngine implements BergamotEngine {
             cacheEnabled: false,
             useShouldOverrideUrlLoading: true,
             isInspectable: false,
+            // Страница — своя, с этого же устройства: проверять адрес у
+            // Google незачем.
+            safeBrowsingEnabled: false,
           ),
           shouldOverrideUrlLoading: (c, action) async {
             final u = action.request.url;
@@ -94,11 +128,15 @@ class WebViewBergamotEngine implements BergamotEngine {
               loaded.completeError(StateError('страница движка: ${err.description}'));
             }
           },
+          // Без обработчика Android закрыл бы всё приложение.
+          onRenderProcessGone: (c, d) async => _onGone(),
           onConsoleMessage: (c, m) => AppLogger.debug('Bergamot: ${m.message}'),
         );
         _view = view;
+        final gone = _gone = Completer<Never>();
+        unawaited(gone.future.then<void>((_) {}, onError: (_) {}));
         await view.run();
-        await loaded.future.timeout(const Duration(seconds: 20));
+        await Future.any([loaded.future, gone.future]).timeout(const Duration(seconds: 20));
         final c = view.webViewController;
         if (c == null) throw StateError('WebView2 не запустился');
         // Модуль-мост загружается после onLoadStop не всегда сразу.
@@ -118,19 +156,56 @@ class WebViewBergamotEngine implements BergamotEngine {
   @override
   Future<List<String>> translate(String from, String to, List<String> texts) async {
     _idle?.cancel();
+    _busy++;
+    _hidden = false;
     try {
       final c = await _start();
-      final r = await c.callAsyncJavaScript(
-        functionBody: 'return await window.ognTranslate(from, to, texts);',
-        arguments: {'from': from, 'to': to, 'texts': texts},
-      );
+      final route = '$from$to';
+      if (phone && _route != null && _route != route) {
+        await c.evaluateJavascript(source: 'window.ognReset()');
+      }
+      _route = route;
+      final r = await Future.any([
+        c.callAsyncJavaScript(
+          functionBody: 'return await window.ognTranslate(from, to, texts);',
+          arguments: {'from': from, 'to': to, 'texts': texts},
+        ),
+        _gone!.future,
+      ]);
       if (r == null || r.error != null) throw StateError('Bergamot: ${r?.error ?? 'нет ответа'}');
       final v = r.value;
       if (v is! List || v.length != texts.length) throw StateError('Bergamot: ответ не тот');
       return [for (final s in v) s is String ? s : '$s'];
     } finally {
-      _idle = Timer(idleTimeout, () => unawaited(_dispose()));
+      _busy--;
+      if (phone && _hidden && _busy == 0) {
+        unawaited(_dispose());
+      } else {
+        _idle?.cancel();
+        _idle = Timer(phone ? phoneIdleTimeout : idleTimeout, () => unawaited(_dispose()));
+      }
     }
+  }
+
+  /// Процесс WebView завершился: ждущий перевод падает, а не висит;
+  /// следующий запустит движок заново.
+  Future<void> _onGone() async {
+    AppLogger.warning('Bergamot: процесс WebView завершила система');
+    final g = _gone;
+    await _dispose();
+    if (g != null && !g.isCompleted) g.completeError(StateError('Bergamot: процесс WebView завершён'));
+  }
+
+  @override
+  Future<void> release() async {
+    if (_busy == 0) await _dispose();
+  }
+
+  /// Движок больше не нужен (закрыто окно приложения).
+  Future<void> close() async {
+    _life?.dispose();
+    _life = null;
+    await _dispose();
   }
 
   @override
@@ -150,6 +225,7 @@ class WebViewBergamotEngine implements BergamotEngine {
     _view = null;
     _controller = null;
     _starting = null;
+    _route = null;
     try {
       await v?.dispose();
     } catch (_) {}
@@ -183,6 +259,15 @@ class BergamotTranslator implements Translator {
 
   BergamotEngine? _engine;
   Future<BergamotEngine> get _eng async => _engine ??= _engineFactory(await store);
+
+  /// Выгрузить движок из памяти; следующий перевод запустит его снова.
+  Future<void> release() async => _engine?.release();
+
+  /// Закрыть совсем (вместе с окном приложения).
+  Future<void> close() async {
+    final e = _engine;
+    if (e is WebViewBergamotEngine) await e.close();
+  }
 
   /// Вызовы движка и скачивания — по одному.
   Future<void> _tail = Future.value();
@@ -305,17 +390,19 @@ Map<String, String> bergamotLanguageNames(List<String> codes, String display) {
   return out;
 }
 
-/// «Тексты лицензий» на Windows: движок Bergamot (MPL-2.0, исходный код —
+/// «Тексты лицензий» на Windows и Android: движок Bergamot (MPL-2.0, исходный код —
 /// по ссылке, как требует MPL), библиотеки внутри его WebAssembly, модели
 /// Firefox Translations (MPL-2.0) и названия языков CLDR (Unicode License
 /// v3). Тексты лицензий движка лежат рядом с ним (data\bergamot, их кладёт
-/// tool/bergamot/fetch_engine.dart).
-void registerBergamotLicenses() {
+/// tool/bergamot/fetch_engine.dart); в Android — в файлах приложения.
+/// [dir] — папка движка; null — его в этой сборке нет.
+void registerBergamotLicenses({Future<Directory?> Function()? dir}) {
   LicenseRegistry.addLicense(() async* {
-    final dir = bergamotEngineDir().path;
+    final d = dir == null ? bergamotEngineDir() : await dir();
+    if (d == null) return;
     String read(String name) {
       try {
-        return File('$dir${Platform.pathSeparator}$name').readAsStringSync();
+        return File('${d.path}${Platform.pathSeparator}$name').readAsStringSync();
       } catch (_) {
         return '';
       }
@@ -324,7 +411,7 @@ void registerBergamotLicenses() {
     final mpl = read('LICENSE-MPL-2.0.txt');
     yield LicenseEntryWithLineBreaks(const ['Bergamot Translator'],
         'Bergamot Translator $kBergamotEngineVersion (npm @browsermt/bergamot-translator), '
-        'used for on-device translation on Windows.\n'
+        'used for on-device translation on Windows and Android.\n'
         'Developed by the Bergamot Project (University of Edinburgh, Charles University, '
         'University of Sheffield, University of Tartu, Mozilla) and contributors.\n'
         'Licensed under the Mozilla Public License 2.0. The files are distributed unmodified; '

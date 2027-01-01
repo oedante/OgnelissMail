@@ -1,7 +1,11 @@
 package com.ogneliss.mail
 
+import android.app.ActivityManager
+import android.content.Context
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.webkit.WebView
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
@@ -15,6 +19,7 @@ import com.google.mlkit.nl.translate.Translator
 import com.google.mlkit.nl.translate.TranslatorOptions
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -26,12 +31,19 @@ import java.util.concurrent.TimeUnit
  * модели языков (~30 МБ) скачиваются один раз. Канал 'ogneliss/translate',
  * Dart — lib/services/translation/translator.dart.
  *
+ * Без Google (01.01.2027, просьба владельца) переводит Bergamot (Mozilla,
+ * MPL-2.0) в скрытом WebView — Dart, lib/services/translation/bergamot; здесь
+ * только проверка телефона (engineInfo) и файлы движка (engineDir).
+ *
  * Задачи ML Kit ждём в своём потоке (Tasks.await нельзя в главном): письмо
  * из сотен кусков переводится, а интерфейс не замирает.
  */
 object TranslationBridge {
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
+
+    @Volatile
+    private var app: Context? = null
     private var identifier: LanguageIdentifier? = null
 
     /// Второй проход (1.10.5): порог уверенности ниже — для смешанного текста
@@ -44,7 +56,8 @@ object TranslationBridge {
     /** ML Kit работает на этом телефоне (проверка — один раз за запуск). */
     private var works: Boolean? = null
 
-    fun register(messenger: BinaryMessenger) {
+    fun register(messenger: BinaryMessenger, context: Context) {
+        app = context.applicationContext
         MethodChannel(messenger, "ogneliss/translate").setMethodCallHandler { call, result ->
             worker.execute {
                 try {
@@ -62,6 +75,8 @@ object TranslationBridge {
     private object NotImplemented
 
     private fun handle(method: String, a: Map<*, *>): Any? = when (method) {
+        "engineInfo" -> engineInfo()
+        "engineDir" -> engineDir()?.path
         "available" -> available()
         "languages" -> TranslateLanguage.getAllLanguages()
         "detect" -> detect(a["text"] as? String ?: "")
@@ -100,6 +115,53 @@ object TranslationBridge {
             }
         }
         else -> NotImplemented
+    }
+
+    /** Файлы движка Bergamot в сборке: assets/bergamot (app/build.gradle.kts). */
+    private const val ENGINE = "bergamot"
+
+    private fun assetFiles(c: Context, dir: String): List<String> =
+        c.assets.list(dir).orEmpty().flatMap { name ->
+            val path = "$dir/$name"
+            if (c.assets.list(path).isNullOrEmpty()) listOf(path) else assetFiles(c, path)
+        }
+
+    /** Есть ли движок в сборке и годится ли телефон; решает Dart. */
+    private fun engineInfo(): Map<String, Any> {
+        val c = app ?: return emptyMap()
+        val am = c.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        // Версия WebView («131.0.6778.135» → 131) — с Android 8.
+        val webView = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) 0 else runCatching {
+            WebView.getCurrentWebViewPackage()?.versionName?.substringBefore('.')?.toInt()
+        }.getOrNull() ?: 0
+        return mapOf(
+            "present" to c.assets.list(ENGINE).orEmpty().contains("translator.js"),
+            "webView" to webView,
+            "lowRam" to am.isLowRamDevice,
+            "googleServices" to (PushWakeFcm.googleServices(c) == "ok"),
+        )
+    }
+
+    /**
+     * Папка с файлами движка — в папке кода: при обновлении приложения
+     * Android очищает её сам, и движок распакуется новый. Отметка .ready —
+     * последней: прерванная распаковка начнётся заново.
+     */
+    private fun engineDir(): File? {
+        val c = app ?: return null
+        val files = assetFiles(c, ENGINE)
+        if (files.isEmpty()) return null
+        val dir = File(c.codeCacheDir, ENGINE)
+        val ready = File(dir, ".ready")
+        if (ready.exists() && files.all { File(c.codeCacheDir, it).exists() }) return dir
+        dir.deleteRecursively()
+        for (f in files) {
+            val out = File(c.codeCacheDir, f)
+            out.parentFile?.mkdirs()
+            c.assets.open(f).use { i -> out.outputStream().use { o -> i.copyTo(o) } }
+        }
+        ready.createNewFile()
+        return dir
     }
 
     /** Код языка ML Kit; незнакомый — ошибка (Dart покажет «Не удалось перевести»). */

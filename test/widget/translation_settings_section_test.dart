@@ -1,7 +1,7 @@
 // «Настройки → Перевод» (1.12.x, просьба владельца 04.11.2026): «Языки
 // телефона — не предлагать перевод» (по умолчанию включено) и «Всегда
 // переводить с языков»; движка нет — только пояснение. Движок — подделка.
-import 'dart:io' show Platform;
+import 'dart:io' show FileSystemException, Platform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
@@ -11,6 +11,9 @@ import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/settings/providers/settings_provider.dart';
 import 'package:ogneliss/features/settings/widgets/translation_settings_section.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
+import 'package:ogneliss/services/translation/android_translator.dart';
+import 'package:ogneliss/services/translation/bergamot/bergamot_translator.dart';
+import 'package:ogneliss/services/translation/translation_prefs.dart';
 import 'package:ogneliss/services/translation/translator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -48,7 +51,8 @@ class _Fake implements Translator {
   bool get canManageModels => false;
 }
 
-Future<ProviderContainer> _pump(WidgetTester t, {bool available = true, Map<String, Object> prefs = const {}}) async {
+Future<ProviderContainer> _pump(WidgetTester t,
+    {bool available = true, Map<String, Object> prefs = const {}, Translator Function(SharedPreferences)? translator}) async {
   debugTranslationPlatformOverride = true;
   addTearDown(() => debugTranslationPlatformOverride = null);
   t.platformDispatcher.localesTestValue = const [Locale('ru'), Locale('en', 'US')];
@@ -58,7 +62,7 @@ Future<ProviderContainer> _pump(WidgetTester t, {bool available = true, Map<Stri
   final container = ProviderContainer(
     overrides: [
       sharedPrefsProvider.overrideWithValue(sp),
-      translatorProvider.overrideWithValue(_Fake(available: available)),
+      translatorProvider.overrideWithValue(translator?.call(sp) ?? _Fake(available: available)),
     ],
   );
   addTearDown(container.dispose);
@@ -152,5 +156,29 @@ void main() {
     await _pump(t);
     expect(t.takeException(), isNull);
     expect(find.text(_phoneLangsTitle), findsOneWidget);
+  });
+
+  testWidgets('Android: «Чем переводить» — Google или Bergamot; выбор запоминается', (t) async {
+    final c = await _pump(t,
+        translator: (sp) => AndroidTranslator(
+              choice: () => TranslationMemory.engine(sp),
+              google: _Fake(),
+              probe: () async => (bergamot: true, googleServices: true),
+              bergamot: () async => BergamotTranslator(
+                  store: () async => throw const FileSystemException('нет'), enginePresent: () => false),
+            ));
+    final item = find.byKey(const ValueKey('translate_engine'));
+    expect(find.descendant(of: item, matching: find.text('Google Translate (ML Kit)')), findsOneWidget);
+    await t.tap(item);
+    await t.pumpAndSettle();
+    expect(find.text('Без Google, 16 языков'), findsOneWidget);
+    await t.tap(find.text('Bergamot (Mozilla)'));
+    await t.pumpAndSettle();
+    expect(TranslationMemory.engine(c.read(sharedPrefsProvider)), TranslateEngine.bergamot);
+  });
+
+  testWidgets('Выбора движка нет — пункта нет', (t) async {
+    await _pump(t);
+    expect(find.byKey(const ValueKey('translate_engine')), findsNothing);
   });
 }

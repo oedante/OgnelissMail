@@ -4744,4 +4744,8 @@
     <string name="mdmRuleSmimeCa">Chứng chỉ S/MIME chỉ từ tổ chức chứng thực của đơn vị</string>
     <string name="eventRejectedReason">Máy chủ đã từ chối cuộc họp: {reason}</string>
     <string name="allMailOfBox">Mọi thư trong hộp thư</string>
+    <string name="translateEngineSetting">Công cụ dịch</string>
+    <string name="translateEngineGoogleDesc">Khoảng 60 ngôn ngữ</string>
+    <string name="translateEngineBergamotDesc">Không dùng Google, 16 ngôn ngữ</string>
+    <string name="translateEngineBergamotPhone">Dịch trên thiết bị bằng Bergamot (Mozilla), không dùng Google. Nội dung thư không rời khỏi thiết bị; ngôn ngữ được tải từ máy chủ Ogneliss.</string>
 </resources>

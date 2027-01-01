@@ -250,12 +250,20 @@ jobs:
             echo "::warning title=Без ключа подписи::Сборка подписана отладочным ключом — для проверки на телефоне, не для Google Play"
           fi
 
+      # Перевод писем без Google (01.01.2027): движок — в файлах приложения.
+      - name: Translation engine (Bergamot, npm, sha256)
+        run: bash tool/bergamot/fetch_engine.sh
+
       - name: Build APK and App Bundle
         run: |
           DEFINES=""
           if [ -f config/dart_defines.json ]; then DEFINES="--dart-define-from-file=config/dart_defines.json"; fi
           flutter build apk --release --split-per-abi $DEFINES
           flutter build appbundle --release $DEFINES
+          for f in build/app/outputs/flutter-apk/app-*-release.apk build/app/outputs/bundle/release/app-release.aab; do
+            unzip -l "$f" | grep -q 'assets/bergamot/worker/bergamot-translator-worker.wasm' \
+              || { echo "::error::Bergamot: нет assets/bergamot в $f"; exit 1; }
+          done
 
       - name: Remove secrets
         if: always()
@@ -628,6 +636,9 @@ jobs:
       # Сборка — до запуска эмулятора: Gradle (до 8 ГБ, android/gradle.properties)
       # и эмулятор не делят память и процессоры раннера, а flutter test потом
       # только дособирает свою часть (плагины, SQLite и Kotlin уже собраны).
+      - name: Translation engine (Bergamot, npm, sha256)
+        run: bash tool/bergamot/fetch_engine.sh
+
       - name: Build debug APK
         run: flutter build apk --debug --target-platform android-x64 -t integration_test/emulator_test.dart
 

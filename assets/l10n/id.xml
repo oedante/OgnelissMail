@@ -4744,4 +4744,8 @@
     <string name="mdmRuleSmimeCa">Sertifikat S/MIME hanya dari otoritas organisasi</string>
     <string name="eventRejectedReason">Server menolak rapat: {reason}</string>
     <string name="allMailOfBox">Semua email di kotak surat</string>
+    <string name="translateEngineSetting">Mesin terjemahan</string>
+    <string name="translateEngineGoogleDesc">Sekitar 60 bahasa</string>
+    <string name="translateEngineBergamotDesc">Tanpa Google, 16 bahasa</string>
+    <string name="translateEngineBergamotPhone">Terjemahan di perangkat oleh Bergamot (Mozilla), tanpa Google. Teks email tidak meninggalkan perangkat; bahasa diunduh dari server Ogneliss.</string>
 </resources>

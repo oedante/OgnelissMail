@@ -5,6 +5,9 @@
   незашифрованный порт без STARTTLS отклоняется в приложении.)
   Пользовательские сертификаты оставлены сознательно: корпоративный CA
   организации ставится через MDM или вручную.
+
+  127.0.0.1 — сам телефон, в сеть не уходит: оттуда скрытый WebView берёт
+  файлы движка перевода (lib/services/translation/bergamot/bergamot_server.dart).
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
@@ -13,6 +16,9 @@
             <certificates src="user"/>
         </trust-anchors>
     </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
     <debug-overrides>
         <trust-anchors>
             <certificates src="user"/>

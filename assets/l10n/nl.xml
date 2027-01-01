@@ -4771,4 +4771,8 @@
     <string name="mdmRuleSmimeCa">S/MIME-certificaten alleen van autoriteiten van de organisatie</string>
     <string name="eventRejectedReason">De server heeft de vergadering geweigerd: {reason}</string>
     <string name="allMailOfBox">Alle e-mail in postvak</string>
+    <string name="translateEngineSetting">Vertaalprogramma</string>
+    <string name="translateEngineGoogleDesc">Ongeveer 60 talen</string>
+    <string name="translateEngineBergamotDesc">Zonder Google, 16 talen</string>
+    <string name="translateEngineBergamotPhone">Vertaling op het apparaat met Bergamot (Mozilla), zonder Google. De berichttekst verlaat het apparaat niet; talen worden gedownload van de Ogneliss-server.</string>
 </resources>

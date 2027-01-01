@@ -7,6 +7,8 @@
 //    (~30 МБ каждая) скачиваются при первом переводе;
 //    android/app/src/main/kotlin/com/ogneliss/mail/TranslationBridge.kt.
 //    Условия ML Kit требуют подписи «Google» у перевода (attribution).
+//    Без Google (01.01.2027) — Bergamot, как на Windows:
+//    android_translator.dart.
 //  · iPhone и iPad — Apple Translation (iOS 18+), языки скачивает система;
 //    ios/Runner/AppDelegate.swift (TranslationBridge).
 //  · Mac — Apple Translation (macOS 15+), как iPhone.
@@ -24,8 +26,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/logging/app_logger.dart';
+import '../../data/providers/shared_prefs_provider.dart';
+import 'android_translator.dart';
 import 'bergamot/bergamot_translator.dart';
 import 'translation_languages.dart';
+import 'translation_prefs.dart';
 import 'translation_text.dart';
 
 /// Движок перевода.
@@ -87,8 +92,16 @@ bool get translationPlatformSupported =>
 @visibleForTesting
 bool? debugTranslationPlatformOverride;
 
-final translatorProvider =
-    Provider<Translator>((ref) => !kIsWeb && Platform.isWindows ? BergamotTranslator() : PlatformTranslator());
+final translatorProvider = Provider<Translator>((ref) {
+  if (!kIsWeb && Platform.isWindows) return BergamotTranslator();
+  if (!kIsWeb && Platform.isAndroid) {
+    final prefs = ref.watch(sharedPrefsProvider);
+    final t = AndroidTranslator(choice: () => TranslationMemory.engine(prefs));
+    ref.onDispose(() => unawaited(t.close()));
+    return t;
+  }
+  return PlatformTranslator();
+});
 
 /// Язык текста по определителю: [confident] — уверен (ML Kit — язык выше
 /// порога 0,5; Apple — гипотеза от 0,5), иначе это лучшая догадка.
@@ -267,6 +280,13 @@ void registerTranslationLicense() {
     return;
   }
   if (kIsWeb || !Platform.isAndroid) return;
+  registerBergamotLicenses(dir: () async {
+    try {
+      return await bergamotAndroidEngineDir();
+    } catch (_) {
+      return null;
+    }
+  });
   LicenseRegistry.addLicense(() async* {
     yield const LicenseEntryWithLineBreaks(['Google ML Kit (Translation, Language Identification)'],
         'On-device translation and language identification in Ogneliss Mail use Google ML Kit '

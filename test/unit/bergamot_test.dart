@@ -248,9 +248,12 @@ void main() {
 
 class _FakeEngine implements BergamotEngine {
   int resets = 0;
+  int releases = 0;
   @override
   Future<List<String>> translate(String from, String to, List<String> texts) async =>
       [for (final s in texts) '$from>$to:$s'];
   @override
   Future<void> reset() async => resets++;
+  @override
+  Future<void> release() async => releases++;
 }

@@ -4744,4 +4744,8 @@
     <string name="mdmRuleSmimeCa">ใบรับรอง S/MIME จากผู้ออกขององค์กรเท่านั้น</string>
     <string name="eventRejectedReason">เซิร์ฟเวอร์ปฏิเสธการประชุม: {reason}</string>
     <string name="allMailOfBox">อีเมลทั้งหมดในกล่องนี้</string>
+    <string name="translateEngineSetting">เครื่องมือแปล</string>
+    <string name="translateEngineGoogleDesc">ประมาณ 60 ภาษา</string>
+    <string name="translateEngineBergamotDesc">ไม่ใช้ Google, 16 ภาษา</string>
+    <string name="translateEngineBergamotPhone">แปลบนอุปกรณ์ด้วย Bergamot (Mozilla) โดยไม่ใช้ Google ข้อความอีเมลไม่ออกจากอุปกรณ์ และภาษาจะดาวน์โหลดจากเซิร์ฟเวอร์ Ogneliss</string>
 </resources>

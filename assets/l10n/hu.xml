@@ -4765,4 +4765,8 @@
     <string name="mdmRuleSmimeCa">S/MIME-tanúsítvány csak a szervezet kiadóitól</string>
     <string name="eventRejectedReason">A kiszolgáló elutasította az értekezletet: {reason}</string>
     <string name="allMailOfBox">A postafiók összes levele</string>
+    <string name="translateEngineSetting">Fordítómotor</string>
+    <string name="translateEngineGoogleDesc">Körülbelül 60 nyelv</string>
+    <string name="translateEngineBergamotDesc">Google nélkül, 16 nyelv</string>
+    <string name="translateEngineBergamotPhone">Fordítás az eszközön: Bergamot (Mozilla), Google nélkül. A levelek szövege nem hagyja el az eszközt; a nyelvek az Ogneliss szerveréről töltődnek le.</string>
 </resources>

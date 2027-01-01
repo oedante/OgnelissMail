@@ -131,6 +131,11 @@ if [[ "$TEST" == 1 ]]; then
   flutter test
 fi
 
+say "Движок перевода Bergamot (build/bergamot)"
+# Перевод писем без Google (01.01.2027): npm, проверка sha256. Не скачался —
+# сборка продолжается: перевод — только Google ML Kit.
+bash tool/bergamot/fetch_engine.sh || warn "Движок перевода не скачан — сборка без перевода без Google"
+
 DEFINES=()
 if [[ -f config/dart_defines.json ]]; then
   DEFINES+=(--dart-define-from-file=config/dart_defines.json)

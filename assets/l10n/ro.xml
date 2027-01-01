@@ -4798,4 +4798,8 @@
     <string name="mdmRuleSmimeCa">Certificate S/MIME doar de la autoritățile organizației</string>
     <string name="eventRejectedReason">Serverul a respins întâlnirea: {reason}</string>
     <string name="allMailOfBox">Toată corespondența căsuței</string>
+    <string name="translateEngineSetting">Motor de traducere</string>
+    <string name="translateEngineGoogleDesc">Aproximativ 60 de limbi</string>
+    <string name="translateEngineBergamotDesc">Fără Google, 16 limbi</string>
+    <string name="translateEngineBergamotPhone">Traducere pe dispozitiv cu Bergamot (Mozilla), fără Google. Textul mesajelor nu părăsește dispozitivul; limbile se descarcă de pe serverul Ogneliss.</string>
 </resources>

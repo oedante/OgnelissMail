@@ -110,7 +110,7 @@ class SieveService {
         final exists = scripts.any((s) => s.name == name);
         final text = exists ? await c.getScript(name) : '';
         final parts = SieveRules.parse(text);
-        AppLogger.info('Sieve ${a.email}: скриптов ${scripts.length}, активный «${active?.name ?? '—'}», '
+        AppLogger.info('Sieve ${a.email}: скриптов ${scripts.length}, активный ${active == null ? 'нет' : 'есть'}, '
             'наших правил ${parts.rules.length}');
         return SieveState(
           scriptName: name,

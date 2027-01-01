@@ -1597,7 +1597,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
         Navigator.of(context).pop();
       }
     } catch (e) {
-      if (mounted) showInlineError(e is UnsupportedError ? '${e.message}' : _saveErrorText(e, l10n));
+      if (mounted) showInlineError(_saveErrorText(e, l10n), log: '$e');
     }
   }
 

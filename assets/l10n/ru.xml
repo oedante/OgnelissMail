@@ -4853,4 +4853,8 @@
     <string name="ruleWordMeeting">встреча</string>
     <string name="ruleWordInvitation">приглашение</string>
     <string name="ruleWordUnsubscribe">отписаться</string>
+    <string name="actionFailed">Не получилось: {reason}</string>
+    <string name="actionFailedRetry">Не получилось. Попробуйте ещё раз</string>
+    <string name="googleServicesOff">Календарь и контакты Google не подключены. Подключить можно в настройках ящика</string>
+    <string name="folderNotEmptied">Остались в папке: {n}. Попробуйте очистить её ещё раз</string>
 </resources>

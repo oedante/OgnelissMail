@@ -706,9 +706,10 @@ class SyncService {
     } catch (e) {
       // Фоновая проверка закончилась, пока шла сверка: службы приложения
       // уже закрыты (журнал владельца 08.11.2026: 13 раз «Cannot use the
-      // Ref … after it has been disposed»). Не ошибка — продолжит следующая
-      // проверка, без часовой паузы.
-      if ('$e'.contains('after it has been disposed')) {
+      // Ref … after it has been disposed»; 31.12.2026 — база: «Tried to send
+      // Request … but the connection was closed»). Не ошибка — продолжит
+      // следующая проверка, без часовой паузы.
+      if ('$e'.contains('after it has been disposed') || '$e'.contains('connection was closed')) {
         AppLogger.info('Коллеги из адресной книги: проверка закончилась раньше сверки — продолжим в следующий раз');
         return;
       }

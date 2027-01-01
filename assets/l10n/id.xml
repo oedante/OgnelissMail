@@ -4772,4 +4772,8 @@
     <string name="ruleWordMeeting">rapat</string>
     <string name="ruleWordInvitation">undangan</string>
     <string name="ruleWordUnsubscribe">berhenti berlangganan</string>
+    <string name="actionFailed">Gagal: {reason}</string>
+    <string name="actionFailedRetry">Gagal. Coba lagi</string>
+    <string name="googleServicesOff">Kalender dan kontak Google belum terhubung. Hubungkan di setelan akun</string>
+    <string name="folderNotEmptied">Tersisa di folder: {n}. Coba kosongkan lagi</string>
 </resources>

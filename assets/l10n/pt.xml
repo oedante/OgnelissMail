@@ -4799,4 +4799,8 @@
     <string name="ruleWordMeeting">reunião</string>
     <string name="ruleWordInvitation">convite</string>
     <string name="ruleWordUnsubscribe">cancelar inscrição</string>
+    <string name="actionFailed">Não foi possível: {reason}</string>
+    <string name="actionFailedRetry">Não foi possível. Tente novamente</string>
+    <string name="googleServicesOff">A agenda e os contatos do Google não foram conectados. Conecte-os nas configurações da conta</string>
+    <string name="folderNotEmptied">Restantes na pasta: {n}. Tente esvaziá-la novamente</string>
 </resources>

@@ -18,7 +18,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../data/models/account_model.dart';
 import '../../../features/mail/providers/mail_providers.dart' show accountsProvider;
 import '../../../l10n/app_localizations.dart';
-import '../../../widgets/common/inline_notice.dart' show quietError;
+import '../../../widgets/common/inline_notice.dart' show showActionError;
 import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../widgets/ui/app_dialog.dart';
@@ -89,7 +89,7 @@ class _ClientCertificatesSectionState extends ConsumerState<ClientCertificatesSe
         'port': 443,
       });
     } catch (e) {
-      quietError('Сертификат устройства: окно выбора не открылось (${e.runtimeType})');
+      if (mounted) showActionError(e, l10n);
     }
     if (alias == null || !mounted) return;
     Map<String, dynamic>? info;

@@ -71,6 +71,13 @@ void main() {
     expect(seen, hasLength(1));
   });
 
+  test('адрес книги неизвестен, а сервер молчит — в корень сайта не ходим', () async {
+    final account = _account('a4').copyWith(type: AccountType.imap, email: 'me@icloud.com', username: 'me@icloud.com');
+    final (r, seen) = await _silent(() => DavPimService().fetchContactsResult(account, 'Basic x'));
+    expect((r.ok, r.unchanged), (false, false));
+    expect(seen, hasLength(1));
+  });
+
   // Запасной список — один основной календарь. Раньше он запоминался вместо
   // настоящего, и события остальных календарей пропадали с телефона.
   for (final (name, status) in [('не ответил', 0), ('занят', 503)]) {

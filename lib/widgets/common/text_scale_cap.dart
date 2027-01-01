@@ -20,8 +20,14 @@ abstract final class TextScaleLimits {
   /// large_font_test.dart.
   static const double app = 2.0;
 
-  /// Панели вкладок и действий, заголовки AppBar.
+  /// Нижняя панель вкладок и действий: ширина у каждой кнопки своя, и
+  /// подпись крупнее в неё не входит.
   static const double chrome = 1.25;
+
+  /// Верхняя панель: название экрана и кнопки словом (решение владельца
+  /// 01.01.2027: растут больше 125 %, где помещаются). Название, которому
+  /// тесно, уменьшает [BarTitle].
+  static const double bar = 1.6;
 
   /// Ячейки с фиксированным размером: сетка календаря, плитки событий.
   static const double grid = 1.15;
@@ -51,7 +57,7 @@ class TextScaleCapBar extends StatelessWidget implements PreferredSizeWidget {
   final PreferredSizeWidget child;
   final double max;
 
-  const TextScaleCapBar({super.key, required this.child, this.max = TextScaleLimits.chrome});
+  const TextScaleCapBar({super.key, required this.child, this.max = TextScaleLimits.bar});
 
   @override
   Size get preferredSize => child.preferredSize;

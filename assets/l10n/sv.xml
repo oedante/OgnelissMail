@@ -4799,4 +4799,8 @@
     <string name="ruleWordMeeting">möte</string>
     <string name="ruleWordInvitation">inbjudan</string>
     <string name="ruleWordUnsubscribe">avsluta prenumeration</string>
+    <string name="actionFailed">Det gick inte: {reason}</string>
+    <string name="actionFailedRetry">Det gick inte. Försök igen</string>
+    <string name="googleServicesOff">Google Kalender och kontakter är inte anslutna. Anslut dem i kontoinställningarna</string>
+    <string name="folderNotEmptied">Kvar i mappen: {n}. Försök tömma den igen</string>
 </resources>

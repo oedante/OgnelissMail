@@ -44,14 +44,14 @@ Future<void> translateComposeBody(
   final t = ref.read(translatorProvider);
   final l10n = AppLocalizations.of(context);
   if (!await t.isAvailable()) {
-    quietError(l10n.tr(translateUnavailableKey()));
+    showInlineError(l10n.tr(translateUnavailableKey()));
     return;
   }
   final before = await readBody();
   final split = html ? ComposeTranslation.splitOwn(before) : ComposeTranslation.splitOwnPlain(before, signaturePlain);
   final ownText = html ? visibleTextSample(split.own) : split.own.trim();
   if (!worthTranslating(ownText)) {
-    quietError(l10n.tr('nothingToTranslate'));
+    showInlineNotice(l10n.tr('nothingToTranslate'));
     return;
   }
   final appLang = normalizeLang(l10n.locale.languageCode) ?? 'en';
@@ -73,7 +73,7 @@ Future<void> translateComposeBody(
           : ComposeTranslateMode.replace;
   if (mode == null || !context.mounted) return;
   if (!await ensureTranslationModels(context, ref, from: source, to: target)) return;
-  quietNotice(l10n.tr('translateWorking'));
+  showInlineNotice(l10n.tr('translateWorking'));
   try {
     final translated = html
         ? await translateHtml(t, split.own, from: source, to: target)
@@ -98,7 +98,7 @@ Future<void> translateComposeBody(
     );
   } catch (e) {
     AppLogger.warning('Перевод своего письма $source → $target: $e');
-    quietError(l10n.tr('translateFailed'));
+    showInlineError(l10n.tr('translateFailed'));
   }
 }
 

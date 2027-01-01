@@ -4772,4 +4772,8 @@
     <string name="ruleWordMeeting">ประชุม</string>
     <string name="ruleWordInvitation">คำเชิญ</string>
     <string name="ruleWordUnsubscribe">ยกเลิกการรับข่าวสาร</string>
+    <string name="actionFailed">ไม่สำเร็จ: {reason}</string>
+    <string name="actionFailedRetry">ไม่สำเร็จ ลองอีกครั้ง</string>
+    <string name="googleServicesOff">ยังไม่ได้เชื่อมต่อปฏิทินและรายชื่อติดต่อ Google เชื่อมต่อได้ในการตั้งค่าบัญชี</string>
+    <string name="folderNotEmptied">เหลือในโฟลเดอร์: {n} ลองล้างอีกครั้ง</string>
 </resources>

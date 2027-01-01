@@ -4799,4 +4799,8 @@
     <string name="ruleWordMeeting">riunione</string>
     <string name="ruleWordInvitation">invito</string>
     <string name="ruleWordUnsubscribe">annulla iscrizione</string>
+    <string name="actionFailed">Operazione non riuscita: {reason}</string>
+    <string name="actionFailedRetry">Operazione non riuscita. Riprovi</string>
+    <string name="googleServicesOff">Calendario e contatti Google non collegati. Può collegarli nelle impostazioni dell’account</string>
+    <string name="folderNotEmptied">Rimasti nella cartella: {n}. Provi a svuotarla di nuovo</string>
 </resources>

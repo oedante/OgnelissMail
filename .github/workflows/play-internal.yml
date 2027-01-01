@@ -4,8 +4,8 @@
 # тестирование» → Run workflow. Сборку видят только люди из списка
 # тестировщиков в Play Console; публичных выпусков задание не касается.
 #
-# Номер сборки — следующий свободный в Google Play (203, 204…), pubspec.yaml
-# не меняется. Поэтому у следующего публичного выпуска номер в pubspec.yaml
+# Номер сборки — из pubspec.yaml, а если Google Play его уже принимал —
+# следующий свободный; сам pubspec.yaml задание не меняет. Поэтому у следующего публичного выпуска номер в pubspec.yaml
 # должен быть больше последнего проверочного — он в сводке запуска.
 #
 # Секреты: PLAY_SERVICE_ACCOUNT_JSON (docs/release/OWNER_STEPS_PLAY_INTERNAL.md)
@@ -16,11 +16,6 @@ name: 'Google Play: внутреннее тестирование'
 
 on:
   workflow_dispatch:
-    inputs:
-      notes:
-        description: 'Что проверить (увидят тестировщики; можно не заполнять)'
-        type: string
-        default: ''
 
 # Две отправки сразу взяли бы один номер.
 concurrency:
@@ -54,6 +49,11 @@ jobs:
             *" failure "*) echo "::error title=Проверки::У этого коммита тесты не прошли — в Google Play не отправляем"; exit 1 ;;
             *) echo "::warning title=Проверки::Тесты этого коммита ещё не закончились или не запускались" ;;
           esac
+
+      # «Что нового» — на всех 27 языках (просьба владельца 01.01.2027), из
+      # docs/release/STORE_NOTES_TEST.md.
+      - name: Release notes
+        run: python3 tool/dev/play_internal.py check-notes
 
       # Сначала номер: нет доступа к Google Play — узнаём сразу, а не после
       # двадцати минут сборки.
@@ -118,15 +118,13 @@ jobs:
         if: always()
         run: rm -f config/dart_defines.json android/key.properties "$RUNNER_TEMP/upload-keystore.jks"
 
-      # Текст — через переменную, не подстановкой в команду.
       - name: Upload to internal testing
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           CODE: ${{ steps.code.outputs.code }}
-          NOTES: ${{ inputs.notes }}
         run: |
           python3 tool/dev/play_internal.py upload build/app/outputs/bundle/release/app-release.aab \
-            --code "$CODE" --notes "${NOTES:-Проверочная сборка $CODE (${GITHUB_SHA:0:8}).}"
+            --code "$CODE"
           {
             echo "### Сборка $CODE — во внутреннем тестировании Google Play"
             echo

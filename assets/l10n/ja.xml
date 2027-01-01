@@ -4772,4 +4772,8 @@
     <string name="ruleWordMeeting">会議</string>
     <string name="ruleWordInvitation">招待</string>
     <string name="ruleWordUnsubscribe">配信停止</string>
+    <string name="actionFailed">できませんでした: {reason}</string>
+    <string name="actionFailedRetry">できませんでした。もう一度お試しください</string>
+    <string name="googleServicesOff">Google カレンダーと連絡先は接続されていません。アカウントの設定で接続できます</string>
+    <string name="folderNotEmptied">フォルダに残っています: {n}。もう一度空にしてください</string>
 </resources>

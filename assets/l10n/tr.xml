@@ -4793,4 +4793,8 @@
     <string name="ruleWordMeeting">toplantı</string>
     <string name="ruleWordInvitation">davet</string>
     <string name="ruleWordUnsubscribe">abonelikten çık</string>
+    <string name="actionFailed">Olmadı: {reason}</string>
+    <string name="actionFailedRetry">Olmadı. Tekrar deneyin</string>
+    <string name="googleServicesOff">Google Takvim ve kişiler bağlanmadı. Hesap ayarlarından bağlayabilirsiniz</string>
+    <string name="folderNotEmptied">Klasörde kalan: {n}. Yeniden boşaltmayı deneyin</string>
 </resources>

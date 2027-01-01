@@ -26,8 +26,19 @@ String shownErrorText(Object e, AppLocalizations l10n) {
 String? _lastShown;
 
 String shortErrorText(Object e, AppLocalizations l10n) {
+  final known = knownErrorText(e, l10n);
+  if (known != null) return known;
+  final t = _bare(e).split('\n').first;
+  return t.length > 140 ? '${cutSafe(t, 140)}…' : t;
+}
+
+String _bare(Object e) => '$e'.replaceFirst(RegExp(r'^(Exception|Bad state|Unsupported operation|[A-Za-z]+Exception|[A-Za-z]+Error):\s*'), '');
+
+/// Причина словами; null — понятных слов для неё нет.
+String? knownErrorText(Object e, AppLocalizations l10n) {
   // У своих ошибок текст уже человеческий и переведён.
   if (e is AppException) return e.localizedMessage(l10n);
+  if ('$e'.contains('offline_queue_full')) return l10n.tr('offlineQueueFull');
   // Подпись или шифрование письма: что нужно сделать, а не «ошибка
   // сертификата сервера» (в тексте этих ошибок есть «certificate»).
   if (e is CmsException) {
@@ -41,8 +52,8 @@ String shortErrorText(Object e, AppLocalizations l10n) {
     }
   }
   if (e is AddressNeedsUtf8) return l10n.tr('errAddressUtf8').replaceAll('{email}', readableAddress(e.email));
-  var t = '$e'.replaceFirst(RegExp(r'^(Exception|Bad state|[A-Za-z]+Exception|[A-Za-z]+Error):\s*'), '');
-  final l = t.toLowerCase();
+  // Тип исключения тоже говорит о причине: «TimeoutException after …».
+  final l = '$e'.toLowerCase();
   if (l.contains('failed host lookup') ||
       l.contains('no address associated') ||
       l.contains('unable to resolve host') ||
@@ -63,6 +74,5 @@ String shortErrorText(Object e, AppLocalizations l10n) {
       l.contains('нет ответа')) {
     return l10n.tr('syncErrNoLink');
   }
-  t = t.split('\n').first;
-  return t.length > 140 ? '${cutSafe(t, 140)}…' : t;
+  return null;
 }

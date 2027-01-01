@@ -4824,4 +4824,8 @@
     <string name="ruleWordMeeting">פגישה</string>
     <string name="ruleWordInvitation">הזמנה</string>
     <string name="ruleWordUnsubscribe">הסרה מרשימת התפוצה</string>
+    <string name="actionFailed">הפעולה נכשלה: {reason}</string>
+    <string name="actionFailedRetry">הפעולה נכשלה. נסו שוב</string>
+    <string name="googleServicesOff">יומן Google ואנשי הקשר לא חוברו. אפשר לחבר אותם בהגדרות החשבון</string>
+    <string name="folderNotEmptied">נותרו בתיקייה: {n}. נסו לרוקן אותה שוב</string>
 </resources>

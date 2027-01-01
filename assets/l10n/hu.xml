@@ -4793,4 +4793,8 @@
     <string name="ruleWordMeeting">megbeszélés</string>
     <string name="ruleWordInvitation">meghívó</string>
     <string name="ruleWordUnsubscribe">leiratkozás</string>
+    <string name="actionFailed">Nem sikerült: {reason}</string>
+    <string name="actionFailedRetry">Nem sikerült. Próbálja újra</string>
+    <string name="googleServicesOff">A Google Naptár és a névjegyek nincsenek csatlakoztatva. A fiók beállításaiban csatlakoztathatja őket</string>
+    <string name="folderNotEmptied">A mappában maradt: {n}. Próbálja újra kiüríteni</string>
 </resources>

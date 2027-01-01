@@ -4799,4 +4799,8 @@
     <string name="ruleWordMeeting">møte</string>
     <string name="ruleWordInvitation">invitasjon</string>
     <string name="ruleWordUnsubscribe">meld deg av</string>
+    <string name="actionFailed">Det gikk ikke: {reason}</string>
+    <string name="actionFailedRetry">Det gikk ikke. Prøv igjen</string>
+    <string name="googleServicesOff">Google Kalender og kontakter er ikke koblet til. Koble dem til i kontoinnstillingene</string>
+    <string name="folderNotEmptied">Igjen i mappen: {n}. Prøv å tømme den på nytt</string>
 </resources>

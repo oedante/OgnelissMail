@@ -105,7 +105,7 @@ import 'smart_folders_screen.dart' show openSmartFolderEditor, smartFlagLabel;
 import '../../../core/utils/folder_icons.dart';
 import '../../../services/mail/folder_actions_service.dart';
 import '../../../features/settings/providers/settings_provider.dart';
-import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice, quietError, quietNotice;
+import '../../../widgets/common/inline_notice.dart' show showActionError, showInlineError, showInlineNotice;
 import '../widgets/account_auth_banner.dart';
 import '../widgets/auto_reply_strip.dart';
 import '../../../services/mail/own_addresses.dart';
@@ -1434,7 +1434,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
       if (noFolder) {
         showInlineError(l10n.tr('archiveFolderNotFound'));
       } else if (skipped > 0) {
-        quietError(l10n.tr('bulkMoveSkipped').replaceAll('{n}', '$skipped'));
+        showInlineNotice(l10n.tr('bulkMoveSkipped').replaceAll('{n}', '$skipped'));
       }
     });
   }
@@ -1460,7 +1460,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
       final r = await runner.archiveEmails(a, [row]);
       failed += r.failed;
     }, emails: emails, done: () {
-      if (failed > 0) quietError(l10n.tr('archiveSomeFailed').replaceAll('{n}', '$failed'));
+      if (failed > 0) showInlineError(l10n.tr('archiveSomeFailed').replaceAll('{n}', '$failed'));
     });
   }
 
@@ -1861,7 +1861,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
     HapticFeedback.lightImpact();
     ref.read(mailFilterProvider.notifier).state = MailFilter.none;
     ref.read(tagFilterProvider.notifier).state = null;
-    quietNotice(AppLocalizations.of(context).tr('pinchFilterOff'));
+    showInlineNotice(AppLocalizations.of(context).tr('pinchFilterOff'));
   }
 
   /// Подписи включённых фильтров: «Непрочитанные», «#Проект».
@@ -2108,7 +2108,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
             Future<void> cancel() async {
               final ok = await ref.read(offlineSendProvider).cancelOutboxEmail(item.id) != null;
               await ref.read(emailsProvider.notifier).refresh();
-              quietNotice(ok ? l10n.tr('cancelledToDrafts') : l10n.tr('alreadySent'));
+              showInlineNotice(ok ? l10n.tr('cancelledToDrafts') : l10n.tr('alreadySent'));
             }
 
             return Slidable(
@@ -2663,6 +2663,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
       }
     } catch (e) {
       AppLogger.warning('Свайп: отмена ${action.name}: $e');
+      if (mounted) showActionError(e, AppLocalizations.of(context));
     }
   }
 
@@ -3143,7 +3144,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
       }
     }
     _exitSelection();
+    final l10n = AppLocalizations.of(context);
     unawaited(() async {
+      Object? failed;
       for (final e in list) {
         final a = accounts[e.accountId];
         if (a == null) continue;
@@ -3151,8 +3154,11 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
           await op(a, e);
         } catch (err) {
           AppLogger.warning('Массовое действие: $err');
+          failed = err;
         }
       }
+      // Одной строкой, а не по разу на письмо.
+      if (failed != null) showActionError(failed, l10n);
       if (hide) {
         for (final e in list) {
           notifier.unhideLocally(e);
@@ -3171,7 +3177,9 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
     }
     _exitSelection();
     final accounts = {for (final a in ref.read(accountsProvider)) a.id: a};
+    final l10n = AppLocalizations.of(context);
     unawaited(() async {
+      Object? failed;
       for (final e in list) {
         final a = accounts[e.accountId];
         if (a == null) continue;
@@ -3179,8 +3187,10 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
           await actions.setRead(a, e.id, e.folderId, read);
         } catch (err) {
           AppLogger.warning('Массовое «прочитано»: $err');
+          failed = err;
         }
       }
+      if (failed != null) showActionError(failed, l10n);
     }());
   }
 
@@ -3267,7 +3277,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
       }
       await actions.moveTo(a, e.id, e.folderId, to);
     }, done: () {
-      if (skipped > 0) quietError(l10n.tr('bulkMoveSkipped').replaceAll('{n}', '$skipped'));
+      if (skipped > 0) showInlineNotice(l10n.tr('bulkMoveSkipped').replaceAll('{n}', '$skipped'));
     });
   }
 
@@ -4174,6 +4184,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
     for (final e in emails) {
       notifier.applyLocalFlags(e.id, isRead: true);
     }
+    Object? failed;
     for (final e in emails) {
       final a = accounts[e.accountId];
       if (a == null) continue;
@@ -4181,8 +4192,10 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
         await actions.setRead(a, e.id, e.folderId, true);
       } catch (err) {
         AppLogger.warning('Прочитано: $err');
+        failed = err;
       }
     }
+    if (failed != null && mounted) showActionError(failed, AppLocalizations.of(context));
     await notifier.refresh();
   }
 
@@ -4208,7 +4221,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
     final list = state.emails.where(inCcOnly).toList();
     final ids = [for (final e in list) e.id];
     if (ids.isEmpty) {
-      quietNotice(l10n.tr('nothingToMark'));
+      showInlineNotice(l10n.tr('nothingToMark'));
       return;
     }
 
@@ -4256,10 +4269,11 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
     try {
       final (done, total) = await ref.read(folderActionsProvider).emptyFolder(account, folder);
       if (mounted && done < total) {
-        quietError('${l10n.error}: ${total - done}');
+        showInlineError(l10n.tr('folderNotEmptied').replaceAll('{n}', '${total - done}'));
       }
     } catch (e) {
       AppLogger.warning('Очистка папки: $e');
+      showActionError(e, l10n);
     }
     await ref.read(emailsProvider.notifier).refresh();
   }

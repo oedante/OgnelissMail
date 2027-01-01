@@ -4799,4 +4799,8 @@
     <string name="ruleWordMeeting">meeting</string>
     <string name="ruleWordInvitation">invitation</string>
     <string name="ruleWordUnsubscribe">unsubscribe</string>
+    <string name="actionFailed">That didn’t work: {reason}</string>
+    <string name="actionFailedRetry">That didn’t work. Try again</string>
+    <string name="googleServicesOff">Google Calendar and contacts aren’t connected. Connect them in the account settings</string>
+    <string name="folderNotEmptied">Left in the folder: {n}. Try emptying it again</string>
 </resources>

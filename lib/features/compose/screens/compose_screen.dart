@@ -6,7 +6,8 @@ import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/send_later_presets.dart';
 import '../../../widgets/common/adaptive_layout.dart' show Breakpoints;
 import '../../../widgets/common/file_drop_zone.dart';
-import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice, quietError, quietNotice;
+import '../../../core/errors/error_text.dart' show knownErrorText;
+import '../../../widgets/common/inline_notice.dart' show showActionError, showInlineError, showInlineNotice;
 import '../../../widgets/common/peek_card.dart' show PeekAction, peekAnchorOf, showHoldMenu, showPeekCard;
 import '../../../widgets/common/quick_long_press.dart' show HoldPointer, QuickLongPress;
 import '../../contacts/person_names.dart' show personNamesProvider, normalizePersonName, bestPersonName;
@@ -1464,6 +1465,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           await _attachOriginal(row);
         } catch (e) {
           AppLogger.warning('Пересылка: вложения оригинала не приложены: $e');
+          if (mounted) showActionError(e, l10n);
         }
       }
 
@@ -1516,6 +1518,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       if (mounted) setState(() {});
     } catch (e) {
       AppLogger.error('Compose: не удалось загрузить исходное письмо', e);
+      if (mounted) showActionError(e, AppLocalizations.of(context));
     }
   }
 
@@ -2163,6 +2166,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       await _restoreParent(row);
     } catch (e) {
       AppLogger.warning('Черновик не открылся: $e');
+      if (mounted) showActionError(e, AppLocalizations.of(context));
     }
   }
 
@@ -2588,7 +2592,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                   unawaited(_translateOwn());
                 case 'dsn':
                   setState(() => _deliveryReport = !_deliveryReport);
-                  if (_deliveryReport) quietNotice(l10n.tr('dsnRequestHint'));
+                  if (_deliveryReport) showInlineNotice(l10n.tr('dsnRequestHint'));
                 case 'mdn':
                   setState(() => _readReceipt = !_readReceipt);
                 case 'categories':
@@ -2726,7 +2730,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                   // Subject
                   Semantics(
                     label: l10n.tr('subject'),
-                    child: TextField(
+                    child: _rowHeight(_subjectFocus, TextField(
                     controller: _subjectController,
                     focusNode: _subjectFocus,
                     showCursor: !_caretInBody,
@@ -2736,11 +2740,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       border: InputBorder.none,
                       filled: false,
                       contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                      constraints: BoxConstraints(minHeight: UiZoom.row(context)),
                     ),
                     style: theme.textTheme.titleMedium,
                     textCapitalization: TextCapitalization.sentences,
-                    ),
+                    )),
                   ),
                   // Выбранные категории — метками под темой; касание — выбор.
                   if (_categories.isNotEmpty)
@@ -3413,7 +3416,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           '${(bytes.length / 1048576).toStringAsFixed(1)} МБ');
       final r = await ImageShrink.shrink(f.name, bytes, scale);
       if (identical(r.bytes, bytes)) {
-        quietError(l10n.tr('imageCompressNoGain'));
+        showInlineNotice(l10n.tr('imageCompressNoGain'));
         return;
       }
       final path = await _writeTemp(r.name, r.bytes);
@@ -3422,7 +3425,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           '${(bytes.length / 1048576).toStringAsFixed(1)} → ${(r.bytes.length / 1048576).toStringAsFixed(1)} МБ');
     } catch (e) {
       AppLogger.warning('Фото не уменьшено: $e');
-      quietError(l10n.tr('imageEditFailed'));
+      showInlineError(l10n.tr('imageEditFailed'));
     } finally {
       if (mounted) setState(() => _editingFiles.remove(f));
     }
@@ -3448,7 +3451,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       _replaceFile(f, ChosenFile(name: r.name, size: r.bytes.length, path: path));
     } catch (e) {
       AppLogger.warning('Правка фото не сохранена: $e');
-      quietError(l10n.tr('imageEditFailed'));
+      showInlineError(l10n.tr('imageEditFailed'));
     } finally {
       if (mounted) setState(() => _editingFiles.remove(f));
     }
@@ -3561,6 +3564,18 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         ? a.email
         : n;
   }
+
+  /// Поле во всю высоту строки, текст — посередине: у `InputDecoration`
+  /// с `constraints` текст оставался вверху. Касание мимо поля — в него же.
+  Widget _rowHeight(FocusNode focus, Widget field) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: focus.requestFocus,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: UiZoom.row(context)),
+          child: Align(alignment: AlignmentDirectional.centerStart, heightFactor: 1, child: field),
+        ),
+      );
 
   /// Значок слева от строки («От» — фото ящика, «Кому», «Копия», «Скрытая» —
   /// пиктограммы). Раньше слева стояли подписи разной ширины, и адреса в
@@ -3757,7 +3772,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // Правка — плашки и поле ввода; иначе одна строка с именами.
     final editing = _editingField == controller || recipients.isEmpty;
     final Widget content = editing
-        ? Wrap(
+        ? Padding(
+            // Отступ — только вокруг плашек: пустая строка той же высоты, что
+            // «От» и «Тема» (замечание владельца 01.01.2027).
+            padding: EdgeInsets.symmetric(vertical: recipients.isEmpty ? 0 : Space.xs),
+            child: Wrap(
             spacing: Space.xs,
             runSpacing: Space.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -3796,9 +3815,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       hintText: recipients.isEmpty ? label : null,
                       border: InputBorder.none,
                       filled: false,
-                      isDense: true,
+                      // Без адресатов поле — во всю строку, подпись по центру.
+                      isDense: recipients.isNotEmpty,
                       contentPadding: const EdgeInsets.symmetric(vertical: Space.s),
-                      constraints: recipients.isEmpty ? BoxConstraints(minHeight: UiZoom.row(context)) : null,
                     ),
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
@@ -3817,7 +3836,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                 ),
               ),
             ],
-          )
+          ))
         : InkWell(
             onTap: () => _openField(controller),
             child: Padding(
@@ -3854,9 +3873,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
             ),
           );
 
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: Space.xs),
-      child: Row(
+    final row = Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Значок строки — окно подбора адресатов: выбранные (убрать),
@@ -3877,14 +3894,13 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
               onTap: editing ? () => focusNode.requestFocus() : () => _openField(controller),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: UiZoom.row(context)),
-                child: Align(alignment: Alignment.centerLeft, child: content),
+                child: Align(alignment: AlignmentDirectional.centerStart, heightFactor: 1, child: content),
               ),
             ),
             ),
           ),
           ?trailing,
         ],
-      ),
     );
     return DragTarget<_DragRecipient>(
       onWillAcceptWithDetails: (d) => !identical(d.data.from, recipients),
@@ -4251,7 +4267,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     _markDraftChanged();
     final snap = _snapshot();
     if (snap.isEmpty) {
-      quietError(l10n.tr('draftNothingToSave'));
+      showInlineNotice(l10n.tr('draftNothingToSave'));
       return;
     }
     final ok = await (_autosave?.forceSave() ?? Future.value(false));
@@ -4709,7 +4725,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         .where((s) => acc == null || s.accountId == null || s.accountId == acc.id)
         .toList();
     if (sigs.isEmpty) {
-      quietNotice(l10n.tr('noSignaturesCompose'));
+      showInlineNotice(l10n.tr('noSignaturesCompose'));
       return;
     }
     // Карточкой (1.8.8), как меню «⋮».
@@ -5034,11 +5050,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       final members = await ref.read(mailEngineServiceProvider).expandGroup(acc, group.email);
       if (!mounted) return;
       if (members == null) {
-        quietError(l10n.tr('groupExpandUnavailable'));
+        showInlineNotice(l10n.tr('groupExpandUnavailable'));
         return;
       }
       if (members.isEmpty) {
-        quietNotice(l10n.tr('groupExpandEmpty'));
+        showInlineNotice(l10n.tr('groupExpandEmpty'));
         return;
       }
       var added = 0;
@@ -5062,7 +5078,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       if (recipients == _toRecipients) _updateGreeting();
       showInlineNotice(l10n.tr('groupExpanded').replaceAll('{n}', '$added'));
     } catch (e) {
-      if (mounted) quietError('${l10n.error}: $e');
+      if (mounted) showActionError(e, l10n);
     }
   }
 
@@ -5526,9 +5542,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       // Плашки скрыты (решение владельца 19.10): ошибка — строкой на экране
       // (о пропавшем файле строка уже есть).
       if (e is! MissingFile) {
-        showInlineError(e.toString().contains('offline_queue_full')
-            ? l10n.tr('offlineQueueFull')
-            : '${l10n.tr('error')}: $e');
+        showActionError(e, l10n);
       }
     } finally {
       if (mounted) setState(() => _isSending = false);
@@ -5711,9 +5725,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       // Строка о файле уже вверху экрана, письмо не ушло.
     } catch (e) {
       if (mounted) {
-        showInlineError(e.toString().contains('offline_queue_full')
-            ? l10n.tr('offlineQueueFull')
-            : '${l10n.tr('sendError')}: $e');
+        final why = knownErrorText(e, l10n);
+        why == null ? showActionError(e, l10n) : showInlineError('${l10n.tr('sendError')}: $why', log: '$e');
       }
     } finally {
       if (mounted) setState(() => _isSending = false);
@@ -6104,7 +6117,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final l10n = AppLocalizations.of(context);
     final all = ref.read(templatesProvider);
     if (all.isEmpty) {
-      quietNotice(l10n.tr('noTemplates'));
+      showInlineNotice(l10n.tr('noTemplates'));
       return;
     }
     final chosen = await showTemplateSheet(context, all, reply: _parentId != null && !_parentForward);
@@ -6196,8 +6209,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     try {
       await _addChosenFiles(await FilePick.files(type: from == 'gallery' ? FileType.media : FileType.any));
     } catch (e) {
-      AppLogger.warning('Вложения: выбор файлов не удался — $e');
-      quietError('${l10n.tr('error')}: $e');
+      showActionError(e, l10n);
     }
   }
 
@@ -6211,6 +6223,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       await _addChosenFiles([for (final f in picked) ChosenFile(name: f.name, size: f.size, path: f.path)]);
     } catch (e) {
       AppLogger.warning('Вложения из почты не добавлены — $e');
+      if (mounted) showActionError(e, AppLocalizations.of(context));
     }
   }
 
@@ -6229,6 +6242,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       await _addChosenFiles(files);
     } catch (e) {
       AppLogger.warning('Вложения: перетащенные файлы не добавлены — $e');
+      if (mounted) showActionError(e, AppLocalizations.of(context));
     }
   }
 

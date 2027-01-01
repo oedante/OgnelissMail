@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Сборка во «Внутреннее тестирование» Google Play (01.01.2027, просьба владельца).
 
-Запускает .github/workflows/play-internal.yml, по кнопке. Два действия:
+Запускает .github/workflows/play-internal.yml, по кнопке. Действия:
 
+    python3 tool/dev/play_internal.py check-notes
+        «Что нового» для теста (docs/release/STORE_NOTES_TEST.md): все 27
+        языков, не длиннее 500 знаков;
     python3 tool/dev/play_internal.py next-code
-        следующий свободный номер сборки: больше всех, что Google Play уже
-        принимал, и больше номера из pubspec.yaml;
-    python3 tool/dev/play_internal.py upload app-release.aab --notes "…"
-        загрузить и раздать списку внутреннего тестирования.
+        номер сборки: из pubspec.yaml, если он больше всех, что Google Play
+        уже принимал; занят — следующий свободный;
+    python3 tool/dev/play_internal.py upload app-release.aab --code 204
+        загрузить с этими текстами и раздать списку внутреннего тестирования.
 
 Ключ сервисного аккаунта — в переменной PLAY_SERVICE_ACCOUNT_JSON (секрет
 GitHub); в журнал он не выводится. Журнал открытого репозитория видят все,
@@ -35,6 +38,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from release_body import blocks  # noqa: E402 — тот же разбор, что у страницы выпуска
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PACKAGE = 'com.ogneliss.mail'
 TRACK = 'internal'
@@ -44,6 +50,10 @@ SCOPE = 'https://www.googleapis.com/auth/androidpublisher'
 # Больше Google Play не принимает (versionCode).
 MAX_CODE = 2100000000
 MAX_NOTES = 500
+NOTES = os.path.join('docs', 'release', 'STORE_NOTES_TEST.md')
+# Языки страницы приложения в Google Play — те же, что у приложения.
+LANGUAGES = ('ru-RU en-US de-DE fr-FR ar hu-HU vi da-DK iw-IL id es-ES it-IT zh-CN ko-KR nl-NL no-NO pl-PL pt-BR '
+             'ro sk th tr-TR fi-FI hi-IN cs-CZ sv-SE ja-JP').split()
 
 
 class PlayError(Exception):
@@ -114,6 +124,25 @@ def pubspec_code(root: str = ROOT) -> int:
     if not m:
         raise PlayError('В pubspec.yaml нет номера сборки (version: 1.2.3+45).')
     return int(m.group(1))
+
+
+def notes(root: str = ROOT) -> dict[str, str]:
+    """Тексты «Что нового» по языкам — все или ни одного."""
+    try:
+        with open(os.path.join(root, NOTES), encoding='utf-8') as f:
+            got = blocks(f.read())
+    except OSError:
+        raise PlayError(f'Нет файла {NOTES} с текстами «Что нового».') from None
+    missing = [x for x in LANGUAGES if not got.get(x, '').strip()]
+    if missing:
+        raise PlayError(f'{NOTES}: нет текста на языках {", ".join(missing)}.')
+    extra = [x for x in got if x not in LANGUAGES]
+    if extra:
+        raise PlayError(f'{NOTES}: таких языков в Google Play у приложения нет — {", ".join(extra)}.')
+    long = [f'{x} ({len(t)})' for x, t in got.items() if len(t) > MAX_NOTES]
+    if long:
+        raise PlayError(f'{NOTES}: длиннее {MAX_NOTES} знаков — {", ".join(long)}.')
+    return got
 
 
 class Play:
@@ -201,7 +230,7 @@ def next_code(play: Play, root: str = ROOT) -> int:
     play.login()
     edit = play.edit()
     try:
-        code = max(play.used(edit), pubspec_code(root)) + 1
+        code = max(play.used(edit) + 1, pubspec_code(root))
     finally:
         play.drop(edit)
     if code > MAX_CODE:
@@ -209,7 +238,7 @@ def next_code(play: Play, root: str = ROOT) -> int:
     return code
 
 
-def upload(play: Play, path: str, expect: int, notes: str) -> int:
+def upload(play: Play, path: str, expect: int, texts: dict[str, str]) -> int:
     play.login()
     edit = play.edit()
     try:
@@ -218,7 +247,7 @@ def upload(play: Play, path: str, expect: int, notes: str) -> int:
             raise PlayError(f'В файле сборка {code}, а ожидалась {expect}: отправка остановлена.')
         play.call('PUT', f'edits/{edit}/tracks/{TRACK}', {'track': TRACK, 'releases': [{
             'versionCodes': [str(code)], 'status': 'completed',
-            'releaseNotes': [{'language': 'ru-RU', 'text': notes.strip()[:MAX_NOTES]}]}]})
+            'releaseNotes': [{'language': x, 'text': t} for x, t in texts.items()]}]})
         play.call('POST', f'edits/{edit}:commit', query='?changesInReviewBehavior=ERROR_IF_IN_REVIEW')
     except BaseException:
         play.drop(edit)
@@ -230,18 +259,23 @@ def main() -> int:
     p = argparse.ArgumentParser(description='Внутреннее тестирование Google Play')
     sub = p.add_subparsers(dest='cmd', required=True)
     sub.add_parser('next-code')
+    sub.add_parser('check-notes')
     u = sub.add_parser('upload')
     u.add_argument('bundle')
     u.add_argument('--code', type=int, required=True)
-    u.add_argument('--notes', default='')
     a = p.parse_args()
     try:
+        if a.cmd == 'check-notes':
+            got = notes()
+            print(f'«Что нового»: языков {len(got)}, самый длинный текст — {max(map(len, got.values()))} из {MAX_NOTES}.')
+            return 0
         play = Play(account(os.environ.get('PLAY_SERVICE_ACCOUNT_JSON', '')))
         if a.cmd == 'next-code':
             print(next_code(play))
         else:
-            code = upload(play, a.bundle, a.code, a.notes or f'Проверочная сборка {a.code}.')
-            print(f'Сборка {code} — во внутреннем тестировании.')
+            texts = notes()
+            code = upload(play, a.bundle, a.code, texts)
+            print(f'Сборка {code} — во внутреннем тестировании, «Что нового» — на {len(texts)} языках.')
     except PlayError as e:
         text = str(e).replace('%', '%25').replace('\r', ' ').replace('\n', ' ')
         print(f'::error title=Google Play::{text}', file=sys.stderr)

@@ -4805,4 +4805,8 @@
     <string name="ruleWordMeeting">réunion</string>
     <string name="ruleWordInvitation">invitation</string>
     <string name="ruleWordUnsubscribe">se désabonner</string>
+    <string name="actionFailed">Échec : {reason}</string>
+    <string name="actionFailedRetry">Échec. Réessayez</string>
+    <string name="googleServicesOff">L’agenda et les contacts Google ne sont pas connectés. Connectez-les dans les réglages du compte</string>
+    <string name="folderNotEmptied">Restants dans le dossier : {n}. Essayez de le vider à nouveau</string>
 </resources>

@@ -4826,4 +4826,8 @@
     <string name="ruleWordMeeting">întâlnire</string>
     <string name="ruleWordInvitation">invitație</string>
     <string name="ruleWordUnsubscribe">dezabonare</string>
+    <string name="actionFailed">Nu a reușit: {reason}</string>
+    <string name="actionFailedRetry">Nu a reușit. Încercați din nou</string>
+    <string name="googleServicesOff">Calendarul și contactele Google nu sunt conectate. Conectați-le în setările contului</string>
+    <string name="folderNotEmptied">Rămase în dosar: {n}. Încercați să îl goliți din nou</string>
 </resources>

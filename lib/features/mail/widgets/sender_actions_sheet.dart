@@ -20,7 +20,7 @@ import '../../../services/mail/server_filters.dart';
 import '../../../services/rules/sender_rules_service.dart';
 import '../../../widgets/common/app_sheet.dart';
 import 'sender_block_server.dart';
-import '../../../widgets/common/inline_notice.dart' show quietNotice;
+import '../../../widgets/common/inline_notice.dart' show showActionError, showInlineNotice;
 import '../../../widgets/common/ui_zoom.dart';
 
 String _domainOf(String email) {
@@ -252,7 +252,8 @@ class _SweepSheet extends StatelessWidget {
 /// Показать итог действия строкой внизу экрана.
 void showSenderActionResult(BuildContext context, String? message) {
   if (message == null || !context.mounted) return;
-  quietNotice(message);
+  // В тексте бывает адрес — в журнал он не пишется.
+  showInlineNotice(message, log: 'итог действия с отправителем');
 }
 
 /// Для меню письма: заблокирован ли отправитель (подпись пункта).
@@ -261,7 +262,8 @@ bool isSenderBlocked(WidgetRef ref, String fromEmail, String accountId) =>
 
 /// Запустить без ожидания (меню закрывается сразу).
 void runSenderAction(BuildContext context, Future<String?> Function() action) {
+  final l10n = AppLocalizations.of(context);
   unawaited(action().then((m) {
     if (context.mounted) showSenderActionResult(context, m);
-  }));
+  }).catchError((Object e) => showActionError(e, l10n)));
 }

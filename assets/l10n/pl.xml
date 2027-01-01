@@ -4853,4 +4853,8 @@
     <string name="ruleWordMeeting">spotkanie</string>
     <string name="ruleWordInvitation">zaproszenie</string>
     <string name="ruleWordUnsubscribe">wypisz się</string>
+    <string name="actionFailed">Nie udało się: {reason}</string>
+    <string name="actionFailedRetry">Nie udało się. Spróbuj ponownie</string>
+    <string name="googleServicesOff">Kalendarz i kontakty Google nie są połączone. Połącz je w ustawieniach konta</string>
+    <string name="folderNotEmptied">Pozostało w folderze: {n}. Spróbuj opróżnić go ponownie</string>
 </resources>

@@ -56,7 +56,7 @@ import '../providers/mail_providers.dart'
         unifiedModeProvider;
 import '../widgets/scheduled_sends.dart' show PlannedBadge, pickSendTime;
 import '../../compose/minimized_compose.dart' show MinimizedLetter;
-import '../../../widgets/common/inline_notice.dart' show quietError;
+import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/utils/clock_format.dart';
@@ -343,7 +343,7 @@ class _OutboxListState extends ConsumerState<OutboxList> {
     final picked = await pickSendTime(context, current: item.scheduledAt, title: l10n.tr('schedChange'));
     if (picked == null || !mounted) return;
     final ok = await _guard(item, () => ref.read(offlineSendProvider).rescheduleQueued(item.queueId, picked));
-    if (ok != true) quietError(l10n.tr('schedGone'));
+    if (ok != true) showInlineNotice(l10n.tr('schedGone'));
   }
 
   /// «Удалить»: письмо не уйдёт и в «Черновики» не вернётся — с вопросом.
@@ -361,7 +361,7 @@ class _OutboxListState extends ConsumerState<OutboxList> {
       return op == null ? null : ref.read(offlineSendProvider).deleteQueued(op);
     });
     if (ok != true) {
-      quietError(l10n.tr('schedGone'));
+      showInlineNotice(l10n.tr('schedGone'));
       return;
     }
     unawaited(ref.read(emailsProvider.notifier).refresh());

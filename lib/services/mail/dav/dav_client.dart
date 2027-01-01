@@ -198,7 +198,10 @@ class DavClient {
     // Сервер промолчал — следующий вопрос ждал бы ещё 25 с (журнал владельца
     // 01.01.2027: четыре подряд, 100 с, и так каждый час).
     final homeUrl = unreachable ? principalUrl : await _homeOf(principalUrl, contacts: true) ?? principalUrl;
-    List<DavBook> known() => [for (final u in fallback.isNotEmpty ? fallback : [homeUrl]) DavBook(u)];
+    // Сервер молчит, а известного адреса нет — спрашивать корень сайта незачем
+    // (iCloud на это отвечал «invalid collection ID»).
+    List<DavBook> known() =>
+        [for (final u in fallback.isNotEmpty || unreachable ? fallback : [homeUrl]) DavBook(u)];
     if (unreachable) {
       undiscovered = true;
       return known();
@@ -305,7 +308,7 @@ class DavClient {
     final principalUrl = await principalOr(baseUrl);
     final homeUrl = unreachable ? principalUrl : await _homeOf(principalUrl, contacts: false) ?? principalUrl;
     List<DavCalendar> fb() =>
-        fallback.isNotEmpty ? [for (final f in fallback) DavCalendar(url: f)] : [DavCalendar(url: homeUrl)];
+        [for (final u in fallback.isNotEmpty || unreachable ? fallback : [homeUrl]) DavCalendar(url: u)];
     if (unreachable) {
       undiscovered = true;
       return fb();

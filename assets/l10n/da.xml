@@ -34,7 +34,7 @@
     <string name="permNotifications">Notifikationer</string>
     <string name="permNotificationsWhy">Giv besked om nye mails, og mind om møder og frister.</string>
     <string name="permMicrophone">Mikrofon</string>
-    <string name="permMicrophoneWhy">Til at diktere mails med stemmen</string>
+    <string name="permMicrophoneWhy">Til at diktere mails og opgaver med stemmen</string>
     <string name="permCamera">Kamera</string>
     <string name="permCameraWhy">Tag et billede af et dokument, så du kan vedhæfte det.</string>
     <string name="permContacts">Enhedens kontakter</string>
@@ -4673,8 +4673,8 @@
     <string name="dictationStopped">Dikteringen stoppede. Tryk på mikrofonen igen</string>
     <string name="dictationCloudSetting">Diktering via internettet</string>
     <string name="dictationCloudSettingDesc">Til sprog, telefonen ikke selv genkender: lyden går til {service}s servere</string>
-    <string name="ios_NSMicrophoneUsageDescription">Mikrofonen bruges kun, mens du dikterer en mail.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">Din tale bliver til mailtekst. Hvis iPhone ikke selv genkender sproget, gør Apples servere det. Appen gemmer ikke lyden.</string>
+    <string name="ios_NSMicrophoneUsageDescription">Mikrofonen bruges kun, mens du dikterer en mail eller en opgave.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Din tale bliver til tekst. Hvis iPhone ikke selv genkender sproget, gør Apples servere det. Appen gemmer ikke lyden.</string>
     <string name="ios_siriDictate">Diktér mail</string>
     <string name="ios_siriText">Mailtekst</string>
     <string name="ios_siriTextAsk">Hvad skal der stå i mailen?</string>
@@ -4688,7 +4688,7 @@
     <string name="dictationSayTo">Sig modtagerens navn</string>
     <string name="dictationSaySubject">Sig emnet</string>
     <string name="dictationDeviceOnly">Din organisation tillader kun talegenkendelse på selve telefonen. Download dette sprog, eller skriv teksten.</string>
-    <string name="dictationCloudAccount">Gælder kun for mails fra {email}.</string>
+    <string name="dictationCloudAccount">Gælder kun for mails og opgaver i {email}.</string>
     <string name="authImapEnableHintYandex">Kontroller, at mailapps er tilladt i Yandex Mail på nettet. Slå til: »All settings« → »Email clients« → »From the imap.yandex.com server via IMAP« og »App passwords and OAuth tokens«.</string>
     <string name="bgHintNever">Vis ikke igen</string>
     <string name="smimePeerNew">Afsenderen har signeret meddelelsen med en ny nøgle. Appen krypterer først med den, når du accepterer certifikatet.</string>
@@ -4748,7 +4748,7 @@
     <string name="reportContentsHint">Ingen adgangskoder, adresserne er skjult. Hvis du har slået detaljeret log til, kan den indeholde uddrag af mails.</string>
     <string name="reportSummary">Oplysninger om app og enhed</string>
     <string name="dictationUnsure">Dikteringen blev afbrudt. Kontrollér den sidste sætning: “{text}”</string>
-    <string name="dictationNotInserted">Det, du sagde, blev ikke indsat i mailen</string>
+    <string name="dictationNotInserted">Det, du sagde, blev ikke indsat i teksten</string>
     <string name="dictationInsertAgain">Indsæt igen</string>
     <string name="dictationEdits">Ændringer: {n}</string>
     <string name="dictationEditsHint">Tryk på en linje for at gendanne dine ord</string>

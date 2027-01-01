@@ -22,8 +22,8 @@
 "siriEventAsk" = "What is the meeting, and when?";
 "siriReminderAsk" = "What should I remind you of, and when?";
 "siriSearchAsk" = "What should I search for?";
-"NSMicrophoneUsageDescription" = "The microphone is used only while you dictate a message.";
-"NSSpeechRecognitionUsageDescription" = "Your speech is turned into message text. If iPhone cannot recognize your language by itself, Apple servers do it. The app does not store the sound.";
+"NSMicrophoneUsageDescription" = "The microphone is used only while you dictate a message or a task.";
+"NSSpeechRecognitionUsageDescription" = "Your speech is turned into text. If iPhone cannot recognize your language by itself, Apple servers do it. The app does not store the sound.";
 "siriDictate" = "Dictate email";
 "siriText" = "Message text";
 "siriTextAsk" = "What should the message say?";

@@ -34,7 +34,7 @@
     <string name="permNotifications">התראות</string>
     <string name="permNotificationsWhy">הודעה על דואר חדש ותזכורות לפגישות ולמועדים.</string>
     <string name="permMicrophone">מיקרופון</string>
-    <string name="permMicrophoneWhy">להכתבת הודעות בקול</string>
+    <string name="permMicrophoneWhy">להכתבת הודעות ומשימות בקול</string>
     <string name="permCamera">מצלמה</string>
     <string name="permCameraWhy">צילום מסמך לצירוף.</string>
     <string name="permContacts">אנשי קשר במכשיר</string>
@@ -4698,8 +4698,8 @@
     <string name="dictationStopped">ההכתבה נעצרה. הקישו שוב על המיקרופון</string>
     <string name="dictationCloudSetting">הכתבה דרך האינטרנט</string>
     <string name="dictationCloudSettingDesc">לשפות שהטלפון אינו מזהה: הקול נשלח לשרתי {service}</string>
-    <string name="ios_NSMicrophoneUsageDescription">המיקרופון משמש רק בזמן הכתבת הודעה.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">הדיבור הופך לטקסט ההודעה. אם ה-iPhone אינו מזהה את השפה בעצמו, שרתי Apple עושים זאת. היישום אינו שומר את הקול.</string>
+    <string name="ios_NSMicrophoneUsageDescription">המיקרופון משמש רק בזמן הכתבת הודעה או משימה.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">הדיבור הופך לטקסט. אם ה-iPhone אינו מזהה את השפה בעצמו, שרתי Apple עושים זאת. היישום אינו שומר את הקול.</string>
     <string name="ios_siriDictate">הכתבת הודעה</string>
     <string name="ios_siriText">טקסט ההודעה</string>
     <string name="ios_siriTextAsk">מה לכתוב בהודעה?</string>
@@ -4713,7 +4713,7 @@
     <string name="dictationSayTo">אמרו את שם הנמען</string>
     <string name="dictationSaySubject">אמרו את נושא ההודעה</string>
     <string name="dictationDeviceOnly">הארגון שלך מאפשר זיהוי דיבור רק בטלפון עצמו. אפשר להוריד את השפה הזו או להקליד את הטקסט.</string>
-    <string name="dictationCloudAccount">ההרשאה חלה רק על הודעות מהתיבה {email}.</string>
+    <string name="dictationCloudAccount">ההרשאה חלה רק על ההודעות והמשימות של {email}.</string>
     <string name="authImapEnableHintYandex">ודא שאפליקציות דואר מורשות ב-Yandex Mail באינטרנט. הפעל: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” וגם “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">אל תציג שוב</string>
     <string name="smimePeerNew">השולח חתם על ההודעה במפתח חדש. האפליקציה תצפין בו לאחר שתקבלו את האישור.</string>
@@ -4773,7 +4773,7 @@
     <string name="reportContentsHint">אין סיסמאות, והכתובות מוסתרות. אם הפעלת יומן מפורט, ייתכן שיש בו קטעים מהודעות.</string>
     <string name="reportSummary">פרטי האפליקציה והמכשיר</string>
     <string name="dictationUnsure">ההכתבה נקטעה. בדקו את המשפט האחרון: „{text}”</string>
-    <string name="dictationNotInserted">הטקסט שהוכתב לא נוסף להודעה</string>
+    <string name="dictationNotInserted">מה שנאמר לא נוסף לטקסט</string>
     <string name="dictationInsertAgain">הוספה שוב</string>
     <string name="dictationEdits">שינויים: {n}</string>
     <string name="dictationEditsHint">הקישו על שורה כדי לשחזר את מילותיכם</string>

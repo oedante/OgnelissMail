@@ -22,8 +22,8 @@
 "siriEventAsk" = "什么会议，什么时候？";
 "siriReminderAsk" = "提醒什么，什么时候？";
 "siriSearchAsk" = "要搜索什么？";
-"NSMicrophoneUsageDescription" = "麦克风仅在你听写邮件时使用。";
-"NSSpeechRecognitionUsageDescription" = "你的语音会变成邮件文字。如果 iPhone 无法自行识别该语言，则由 Apple 服务器识别。App 不保存声音。";
+"NSMicrophoneUsageDescription" = "麦克风仅在你听写邮件或任务时使用。";
+"NSSpeechRecognitionUsageDescription" = "你的语音会变成文字。如果 iPhone 无法自行识别该语言，则由 Apple 服务器识别。App 不保存声音。";
 "siriDictate" = "听写邮件";
 "siriText" = "邮件正文";
 "siriTextAsk" = "邮件要写什么？";

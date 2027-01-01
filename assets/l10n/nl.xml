@@ -34,7 +34,7 @@
     <string name="permNotifications">Meldingen</string>
     <string name="permNotificationsWhy">Melden over nieuwe e-mail en herinneren aan vergaderingen en deadlines.</string>
     <string name="permMicrophone">Microfoon</string>
-    <string name="permMicrophoneWhy">Om berichten in te spreken</string>
+    <string name="permMicrophoneWhy">Om berichten en taken in te spreken</string>
     <string name="permCamera">Camera</string>
     <string name="permCameraWhy">Een foto van een document maken om bij te voegen.</string>
     <string name="permContacts">Contacten van apparaat</string>
@@ -4673,8 +4673,8 @@
     <string name="dictationStopped">Dicteren is gestopt. Tik opnieuw op de microfoon</string>
     <string name="dictationCloudSetting">Online dicteren</string>
     <string name="dictationCloudSettingDesc">Voor talen die de telefoon niet zelf herkent: het geluid gaat naar servers van {service}</string>
-    <string name="ios_NSMicrophoneUsageDescription">De microfoon wordt alleen gebruikt terwijl je een bericht dicteert.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">Je spraak wordt berichttekst. Als de iPhone de taal niet zelf herkent, doen de servers van Apple dat. De app bewaart het geluid niet.</string>
+    <string name="ios_NSMicrophoneUsageDescription">De microfoon wordt alleen gebruikt terwijl je een bericht of taak dicteert.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Je spraak wordt tekst. Als de iPhone de taal niet zelf herkent, doen de servers van Apple dat. De app bewaart het geluid niet.</string>
     <string name="ios_siriDictate">E-mail dicteren</string>
     <string name="ios_siriText">Berichttekst</string>
     <string name="ios_siriTextAsk">Wat moet er in het bericht staan?</string>
@@ -4688,7 +4688,7 @@
     <string name="dictationSayTo">Noem de ontvanger</string>
     <string name="dictationSaySubject">Noem het onderwerp</string>
     <string name="dictationDeviceOnly">Je organisatie staat spraakherkenning alleen op de telefoon zelf toe. Download deze taal of typ de tekst.</string>
-    <string name="dictationCloudAccount">Dit geldt alleen voor mail vanaf {email}.</string>
+    <string name="dictationCloudAccount">Dit geldt alleen voor mail en taken van {email}.</string>
     <string name="authImapEnableHintYandex">Controleer of e-mailapps zijn toegestaan in Yandex Mail op het web. Schakel in: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” en “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Niet meer weergeven</string>
     <string name="smimePeerNew">De afzender heeft dit bericht met een nieuwe sleutel ondertekend. De app versleutelt er pas mee als u het certificaat accepteert.</string>
@@ -4748,7 +4748,7 @@
     <string name="reportContentsHint">Geen wachtwoorden, adressen zijn verborgen. Als u het uitgebreide logboek had ingeschakeld, kan het fragmenten van berichten bevatten.</string>
     <string name="reportSummary">Gegevens over app en apparaat</string>
     <string name="dictationUnsure">Het dicteren is onderbroken. Controleer de laatste zin: “{text}”</string>
-    <string name="dictationNotInserted">Wat u zei, is niet in het bericht ingevoegd</string>
+    <string name="dictationNotInserted">Wat u zei, is niet in de tekst ingevoegd</string>
     <string name="dictationInsertAgain">Opnieuw invoegen</string>
     <string name="dictationEdits">Wijzigingen: {n}</string>
     <string name="dictationEditsHint">Tik op een regel om uw eigen woorden terug te zetten</string>

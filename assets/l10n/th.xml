@@ -34,7 +34,7 @@
     <string name="permNotifications">การแจ้งเตือน</string>
     <string name="permNotificationsWhy">แจ้งเตือนอีเมลใหม่ เตือนเรื่องการประชุมและกำหนดส่ง</string>
     <string name="permMicrophone">ไมโครโฟน</string>
-    <string name="permMicrophoneWhy">เพื่อพูดแทนการพิมพ์อีเมล</string>
+    <string name="permMicrophoneWhy">เพื่อพูดแทนการพิมพ์อีเมลและงาน</string>
     <string name="permCamera">กล้อง</string>
     <string name="permCameraWhy">ถ่ายภาพเอกสารเพื่อแนบ</string>
     <string name="permContacts">ผู้ติดต่อในอุปกรณ์</string>
@@ -4646,8 +4646,8 @@
     <string name="dictationStopped">การป้อนตามคำบอกหยุดแล้ว แตะไมโครโฟนอีกครั้ง</string>
     <string name="dictationCloudSetting">ป้อนตามคำบอกออนไลน์</string>
     <string name="dictationCloudSettingDesc">สำหรับภาษาที่โทรศัพท์จดจำเองไม่ได้: เสียงจะถูกส่งไปยังเซิร์ฟเวอร์ของ {service}</string>
-    <string name="ios_NSMicrophoneUsageDescription">ไมโครโฟนจะถูกใช้เฉพาะขณะที่คุณพูดเพื่อเขียนอีเมลเท่านั้น</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">เสียงพูดของคุณจะกลายเป็นข้อความอีเมล หาก iPhone จดจำภาษาเองไม่ได้ เซิร์ฟเวอร์ของ Apple จะทำแทน แอปไม่เก็บเสียงไว้</string>
+    <string name="ios_NSMicrophoneUsageDescription">ไมโครโฟนจะถูกใช้เฉพาะขณะที่คุณพูดเพื่อเขียนอีเมลหรืองานเท่านั้น</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">เสียงพูดของคุณจะกลายเป็นข้อความ หาก iPhone จดจำภาษาเองไม่ได้ เซิร์ฟเวอร์ของ Apple จะทำแทน แอปไม่เก็บเสียงไว้</string>
     <string name="ios_siriDictate">พูดเพื่อเขียนอีเมล</string>
     <string name="ios_siriText">ข้อความอีเมล</string>
     <string name="ios_siriTextAsk">จะให้เขียนว่าอะไร</string>
@@ -4661,7 +4661,7 @@
     <string name="dictationSayTo">พูดชื่อผู้รับ</string>
     <string name="dictationSaySubject">พูดหัวเรื่อง</string>
     <string name="dictationDeviceOnly">องค์กรของคุณอนุญาตให้รู้จำเสียงพูดบนโทรศัพท์เท่านั้น ดาวน์โหลดภาษานี้หรือพิมพ์ข้อความ</string>
-    <string name="dictationCloudAccount">ใช้กับอีเมลที่ส่งจาก {email} เท่านั้น</string>
+    <string name="dictationCloudAccount">ใช้กับอีเมลและงานของ {email} เท่านั้น</string>
     <string name="authImapEnableHintYandex">ตรวจสอบว่าอนุญาตแอปอีเมลใน Yandex Mail บนเว็บแล้ว เปิดใช้: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” และ “App passwords and OAuth tokens”</string>
     <string name="bgHintNever">ไม่ต้องแสดงอีก</string>
     <string name="smimePeerNew">ผู้ส่งลงนามข้อความนี้ด้วยคีย์ใหม่ แอปจะใช้คีย์นี้เข้ารหัสเมื่อคุณยอมรับใบรับรอง</string>

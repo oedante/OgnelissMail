@@ -22,8 +22,8 @@
 "siriEventAsk" = "어떤 회의를 언제 할까요?";
 "siriReminderAsk" = "무엇을 언제 알려 드릴까요?";
 "siriSearchAsk" = "무엇을 검색할까요?";
-"NSMicrophoneUsageDescription" = "마이크는 메일을 받아쓰는 동안에만 사용됩니다.";
-"NSSpeechRecognitionUsageDescription" = "말한 내용이 메일 본문이 됩니다. iPhone이 언어를 자체적으로 인식하지 못하면 Apple 서버가 처리합니다. 앱은 소리를 저장하지 않습니다.";
+"NSMicrophoneUsageDescription" = "마이크는 메일이나 할 일을 받아쓰는 동안에만 사용됩니다.";
+"NSSpeechRecognitionUsageDescription" = "말한 내용이 텍스트가 됩니다. iPhone이 언어를 자체적으로 인식하지 못하면 Apple 서버가 처리합니다. 앱은 소리를 저장하지 않습니다.";
 "siriDictate" = "메일 받아쓰기";
 "siriText" = "메일 본문";
 "siriTextAsk" = "무엇이라고 쓸까요?";

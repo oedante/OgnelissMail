@@ -2,7 +2,7 @@
 // Диктовка в поле письма: кнопка с микрофоном и полоска записи над панелью —
 // что телефон слышит сейчас, язык и «Готово» (27.12.2026). Одна для нового
 // письма и быстрого ответа. В новом письме — шагами: получатели, тема, текст,
-// перевод (28.12.2026).
+// перевод (28.12.2026). В задаче — одной строкой со сроком (01.01.2027).
 
 import 'dart:async';
 import 'dart:io' show Platform;
@@ -69,7 +69,14 @@ class DictationField {
   /// Ящик, из которого пишут: согласие на облачную речь — у каждого своё.
   final String? Function()? account;
 
-  DictationField({required this.place, required this.insert, this.prepare, this.letter, this.account});
+  /// Название задачи: одна строка, дата и время цифрами, без «Делового стиля».
+  final bool task;
+
+  /// Запись закончена, всё сказанное — в поле.
+  final VoidCallback? onDone;
+
+  DictationField(
+      {required this.place, required this.insert, this.prepare, this.letter, this.account, this.task = false, this.onDone});
 
   /// Обычное поле ввода: текст встаёт на место курсора или вместо
   /// выделенного. [untouched] — куда, если поля ещё не касались (по
@@ -78,7 +85,9 @@ class DictationField {
       {int Function(String text)? untouched,
       String Function()? greeting,
       String Function()? signature,
-      String? Function()? account}) {
+      String? Function()? account,
+      bool task = false,
+      VoidCallback? onDone}) {
     TextSelection at() {
       final s = c.selection;
       return s.isValid && s.end <= c.text.length
@@ -88,6 +97,8 @@ class DictationField {
 
     return DictationField(
       account: account,
+      task: task,
+      onDone: onDone,
       place: () async {
         final hello = greeting?.call() ?? '';
         final bye = signature?.call() ?? '';
@@ -154,6 +165,7 @@ class DictationField {
         before: p.before,
         business: business,
         letter: letter != null,
+        task: task,
         subjectOpen: letter != null && !letter!.hasSubject(),
         step: step.value,
         greeting: p.greeting,
@@ -254,6 +266,11 @@ class DictationField {
 
   /// Запись закончена: закрыть предложение; темы нет — из текста.
   Future<void> _finish() async {
+    await _close();
+    if (!_gone) onDone?.call();
+  }
+
+  Future<void> _close() async {
     final doc = _doc;
     if (doc == null) return;
     final p = await place();
@@ -423,7 +440,7 @@ class DictationField {
       return;
     }
     if (!context.mounted) return;
-    business = ref.read(dictationBusinessProvider);
+    business = !task && ref.read(dictationBusinessProvider);
     await prepare?.call();
     _l10n = l10n;
     _broke = false;
@@ -577,7 +594,7 @@ class DictationStrip extends ConsumerWidget {
         if (!d.listening) return const SizedBox.shrink();
         final lang = DictationLangs.codeOf(field.tag);
         final step = field.step.value;
-        final examples = DictationText.examples(lang, letter: letter?.translate != null);
+        final examples = DictationText.examples(lang, letter: letter?.translate != null, task: field.task);
         final hint = switch (step) {
           DictationStep.to => l10n.tr('dictationSayTo'),
           DictationStep.subject => l10n.tr('dictationSaySubject'),
@@ -643,7 +660,7 @@ class DictationStrip extends ConsumerWidget {
                   ),
                 ),
               Row(children: [
-                if (!BusinessTone.supports(lang) || step != DictationStep.text)
+                if (field.task || !BusinessTone.supports(lang) || step != DictationStep.text)
                   const Spacer()
                 else
                   Expanded(

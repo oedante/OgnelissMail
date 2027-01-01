@@ -43,7 +43,7 @@ void main() {
 
   test('дата числом и «напомни мне»', () {
     final p = TaskQuickParser.parse('Напомни мне оплатить счёт 12.10', now: now);
-    expect(p.title, 'оплатить счёт');
+    expect(p.title, 'Оплатить счёт');
     expect(p.due, DateTime(2026, 10, 12));
   });
 

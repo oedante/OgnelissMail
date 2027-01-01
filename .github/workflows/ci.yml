@@ -111,8 +111,10 @@ jobs:
 
       # flutter test собирает и нативные части пакетов (build hooks): ядро
       # перетаскивания super_native_extensions (Rust, 1.15.0) для Linux
-      # ищет GTK — без libgtk-3-dev сборка ядра и тесты падали.
+      # ищет GTK — без libgtk-3-dev сборка ядра и тесты падали. Условие — как
+      # у тестов: после предупреждений анализатора они тоже идут (01.01.2027).
       - name: Linux libraries for native test builds
+        if: ${{ !cancelled() && steps.gen.outcome == 'success' }}
         run: sudo apt-get update -q && sudo apt-get install -y -q libgtk-3-dev pkg-config
 
       # Тесты — и когда анализатор нашёл предупреждения: их результат нужен

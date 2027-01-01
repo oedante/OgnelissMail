@@ -34,7 +34,7 @@
     <string name="permNotifications">Уведомления</string>
     <string name="permNotificationsWhy">Сообщать о новых письмах, напоминать о встречах и сроках.</string>
     <string name="permMicrophone">Микрофон</string>
-    <string name="permMicrophoneWhy">Диктовать письма голосом</string>
+    <string name="permMicrophoneWhy">Диктовать письма и задачи</string>
     <string name="permCamera">Камера</string>
     <string name="permCameraWhy">Сфотографировать документ для вложения.</string>
     <string name="permContacts">Контакты устройства</string>
@@ -4727,8 +4727,8 @@
     <string name="dictationStopped">Диктовка остановилась. Нажмите на микрофон ещё раз</string>
     <string name="dictationCloudSetting">Диктовка через интернет</string>
     <string name="dictationCloudSettingDesc">Для языков, которые телефон не распознаёт сам: звук уходит на серверы {service}</string>
-    <string name="ios_NSMicrophoneUsageDescription">Микрофон нужен, только пока вы диктуете письмо.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">Речь превращается в текст письма. Если iPhone не умеет распознавать язык сам, это делают серверы Apple. Приложение звук не сохраняет.</string>
+    <string name="ios_NSMicrophoneUsageDescription">Микрофон нужен, только пока вы диктуете письмо или задачу.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Речь превращается в текст. Если iPhone не умеет распознавать язык сам, это делают серверы Apple. Приложение звук не сохраняет.</string>
     <string name="ios_siriDictate">Продиктовать письмо</string>
     <string name="ios_siriText">Текст письма</string>
     <string name="ios_siriTextAsk">Что написать?</string>
@@ -4742,7 +4742,7 @@
     <string name="dictationSayTo">Назовите получателя: фамилию и имя</string>
     <string name="dictationSaySubject">Назовите тему письма</string>
     <string name="dictationDeviceOnly">Организация разрешает распознавать речь только на самом телефоне. Скачайте этот язык или введите текст с клавиатуры.</string>
-    <string name="dictationCloudAccount">Разрешение — только для писем из ящика {email}.</string>
+    <string name="dictationCloudAccount">Разрешение — только для писем и задач ящика {email}.</string>
     <string name="authImapEnableHintYandex">Проверьте, что в веб-почте Яндекса разрешён доступ почтовым программам: «Все настройки» → «Почтовые программы» → включите «С сервера imap.yandex.ru по протоколу IMAP» и «Пароли приложений и OAuth-токены».</string>
     <string name="bgHintNever">Больше не показывать</string>
     <string name="smimePeerNew">Отправитель подписал письмо новым ключом. Шифровать письма ему этим ключом приложение начнёт, когда вы примете сертификат.</string>
@@ -4802,7 +4802,7 @@
     <string name="reportContentsHint">Паролей нет, адреса скрыты. Если вы включали подробный журнал, в нём могут быть фрагменты писем.</string>
     <string name="reportSummary">Сведения о приложении и устройстве</string>
     <string name="dictationUnsure">Диктовка прервалась. Проверьте последнюю фразу: «{text}»</string>
-    <string name="dictationNotInserted">Сказанное не попало в письмо</string>
+    <string name="dictationNotInserted">Сказанное не попало в текст</string>
     <string name="dictationInsertAgain">Вставить снова</string>
     <string name="dictationEdits">Правки: {n}</string>
     <string name="dictationEditsHint">Нажмите на строку, чтобы вернуть сказанные слова</string>

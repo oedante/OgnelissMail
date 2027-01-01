@@ -22,8 +22,8 @@
 "siriEventAsk" = "¿Qué reunión y cuándo?";
 "siriReminderAsk" = "¿Qué te recuerdo y cuándo?";
 "siriSearchAsk" = "¿Qué quieres buscar?";
-"NSMicrophoneUsageDescription" = "El micrófono se usa solo mientras dicta un mensaje.";
-"NSSpeechRecognitionUsageDescription" = "Su voz se convierte en el texto del mensaje. Si el iPhone no reconoce el idioma por sí mismo, lo hacen los servidores de Apple. La app no guarda el sonido.";
+"NSMicrophoneUsageDescription" = "El micrófono se usa solo mientras dicta un mensaje o una tarea.";
+"NSSpeechRecognitionUsageDescription" = "Su voz se convierte en texto. Si el iPhone no reconoce el idioma por sí mismo, lo hacen los servidores de Apple. La app no guarda el sonido.";
 "siriDictate" = "Dictar un correo";
 "siriText" = "Texto del mensaje";
 "siriTextAsk" = "¿Qué debe decir el mensaje?";

@@ -22,8 +22,8 @@
 "siriEventAsk" = "Aká schôdzka a kedy?";
 "siriReminderAsk" = "Čo a kedy vám mám pripomenúť?";
 "siriSearchAsk" = "Čo mám hľadať?";
-"NSMicrophoneUsageDescription" = "Mikrofón sa používa iba počas diktovania správy.";
-"NSSpeechRecognitionUsageDescription" = "Reč sa mení na text správy. Ak iPhone jazyk sám nerozpozná, urobia to servery Apple. Aplikácia zvuk neukladá.";
+"NSMicrophoneUsageDescription" = "Mikrofón sa používa iba počas diktovania správy alebo úlohy.";
+"NSSpeechRecognitionUsageDescription" = "Reč sa mení na text. Ak iPhone jazyk sám nerozpozná, urobia to servery Apple. Aplikácia zvuk neukladá.";
 "siriDictate" = "Nadiktovať e-mail";
 "siriText" = "Text správy";
 "siriTextAsk" = "Čo má byť v správe?";

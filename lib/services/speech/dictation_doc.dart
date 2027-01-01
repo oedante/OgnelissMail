@@ -22,6 +22,7 @@ import 'business_tone.dart';
 import 'dictation_text.dart';
 import 'russian_text.dart';
 import 'spoken_people.dart';
+import 'spoken_task.dart';
 
 /// Что вокруг курсора в письме.
 class DictationPlace {
@@ -89,6 +90,7 @@ class DictationDoc {
     this.before = '',
     this.business = false,
     this.letter = false,
+    this.task = false,
     this.subjectOpen = false,
     this.step = DictationStep.text,
     this.greeting = '',
@@ -104,6 +106,9 @@ class DictationDoc {
 
   /// Есть кому и тема (новое письмо); в быстром ответе — только текст.
   final bool letter;
+
+  /// Задача одной строкой: срок и время цифрами, без точек ([SpokenTask]).
+  final bool task;
 
   /// Темы ещё нет: «тема …» посреди речи — это тема, а не текст.
   bool subjectOpen;
@@ -478,7 +483,21 @@ class DictationDoc {
   /// То же, когда запись закончена: последнее предложение закрыто знаком.
   String get finished => _render(closed: true);
 
+  /// Задача: все фразы подряд, правки («замени … на …») — те же.
+  String _taskLine() {
+    var said = [
+      for (final p in _parts) '${lang == 'ru' ? p.text : DictationText.clean(p.text, lang)}${p.end == '!' ? ' !' : ''}',
+    ].join(' ');
+    for (final (from, to) in _fixes) {
+      said = said.replaceAllMapped(_whole(from), (m) => _sameCase(m.group(0)!, to));
+    }
+    final had = before.trim().isNotEmpty;
+    final s = SpokenTask.line(said, lang: lang, after: had);
+    return s.isEmpty || !had || before.endsWith(' ') ? s : ' $s';
+  }
+
   String _render({required bool closed}) {
+    if (task) return _taskLine();
     if (lang != 'ru') {
       final b = StringBuffer();
       for (final p in _parts) {

@@ -5,7 +5,8 @@
 //
 // Понимает (ru/en): сегодня/завтра/послезавтра, дни недели («в пятницу»),
 // время («в 15:00», «в 9», «15:30»), «через N минут/часов/дней», «!» —
-// важная, «каждый день/неделю/месяц» — повтор. Распознанные слова из
+// важная, «каждый день/неделю/месяц», «каждый понедельник» — повтор, «до
+// пятницы» — срок. Распознанные слова из
 // названия убираются. Ничего не распознано — строка целиком в название.
 // Даты и время с 1.9.x разбирает общий DatePhrase (им же пользуются
 // календарь и даты в тексте письма).
@@ -33,6 +34,22 @@ class ParsedTask {
 
 class TaskQuickParser {
   TaskQuickParser._();
+
+  static final _upper = RegExp(r'^\p{Lu}', unicode: true);
+  static const _wd = ['понедельник', 'вторник', 'сред', 'четверг', 'пятниц', 'суббот', 'воскресень'];
+  static const _wdName = ['в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу', 'в субботу', 'в воскресенье'];
+  static String _weekdayOf(String word) => _wdName[_wd.indexWhere(word.toLowerCase().startsWith)];
+  static final _everyWeekday = RegExp(
+      r'\s(?:(?:кажд(?:ый|ую|ое)|every)\s+((?:понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)'
+      r'|по\s+(понедельникам|вторникам|средам|четвергам|пятницам|субботам|воскресеньям))(?=[\s,.])',
+      caseSensitive: false);
+  static final _untilWeekday = RegExp(
+      r'\s(?:до\s+(?=понедельника|вторника|среды|четверга|пятницы|субботы|воскресенья)'
+      r'|ко?\s+(?=понедельнику|вторнику|среде|четвергу|пятнице|субботе|воскресенью))([а-яё]+)(?=[\s,.])',
+      caseSensitive: false);
+  static final _untilDay = RegExp(
+      r'\s(?:до|к)(?=\s+(?:завтра|послезавтра|\d{1,2}\s+(?:янв|фев|мар|апр|ма[йя]|июн|июл|авг|сен|окт|ноя|дек)))',
+      caseSensitive: false);
 
   static ParsedTask parse(String input, {DateTime? now}) {
     final n = now ?? DateTime.now();
@@ -63,6 +80,15 @@ class TaskQuickParser {
     text = cut(RegExp(r'\s(каждый год|ежегодно|every year|yearly)(?=\s)', caseSensitive: false),
         (_) => repeat = TaskRepeat.yearly);
 
+    // «Каждый понедельник», «по пятницам» — раз в неделю, срок — ближайший.
+    text = text.replaceFirstMapped(_everyWeekday, (m) {
+      repeat = TaskRepeat.weekly;
+      return ' ${m.group(1) ?? _weekdayOf(m.group(2)!)}';
+    });
+    // «До пятницы», «к среде», «до завтра», «до 15 января» — срок.
+    text = text.replaceFirstMapped(_untilWeekday, (m) => ' ${_weekdayOf(m.group(1)!)}');
+    text = text.replaceFirst(_untilDay, ' ');
+
     // Дата и время — общий разбор фраз (core/utils/date_phrase.dart, 1.9.x):
     // тот же, что у встречи одной фразой и дат в тексте письма.
     final p = DatePhrase.parse(text, now: n);
@@ -74,7 +100,8 @@ class TaskQuickParser {
 
     DateTime? due;
     final date = p.day;
-    final hour = p.hour;
+    // «В 3» без «дня» и минут — днём, как в календаре.
+    final hour = p.hour != null && p.loneHour && p.hour! >= 1 && p.hour! <= 6 ? p.hour! + 12 : p.hour;
     if (date != null || hour != null) {
       final base = date ?? DateTime(n.year, n.month, n.day);
       if (hour != null) {
@@ -89,9 +116,15 @@ class TaskQuickParser {
     }
 
     var title = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    // Запятые и точки вокруг вырезанного: «Позвонить Анне, завтра, в 15:00».
+    title = title.replaceAll(RegExp(r'\s*,(\s*,)+'), ',').replaceAll(RegExp(r'^[\s,.;:]+|\s+[,.;:]+$|,$'), '').trim();
     // Хвостовые предлоги после вырезания («позвонить в» → «позвонить»).
     title = title.replaceFirst(RegExp(r'\s+(в|во|на|к|до|at|on|by)$', caseSensitive: false), '');
     if (title.isEmpty) title = input.trim();
+    // «Завтра в 10 позвонить Анне» → «Позвонить Анне»: фраза начиналась с
+    // заглавной — и название тоже.
+    final first = input.trimLeft();
+    if (first.isNotEmpty && _upper.hasMatch(first)) title = title[0].toUpperCase() + title.substring(1);
     return ParsedTask(title: title, due: due, reminder: reminder, important: important, repeat: repeat);
   }
 }

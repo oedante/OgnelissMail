@@ -22,8 +22,8 @@
 "siriEventAsk" = "Ce întâlnire și când?";
 "siriReminderAsk" = "Ce să îți amintesc și când?";
 "siriSearchAsk" = "Ce să caut?";
-"NSMicrophoneUsageDescription" = "Microfonul este folosit doar cât timp dictați un mesaj.";
-"NSSpeechRecognitionUsageDescription" = "Vocea devine textul mesajului. Dacă iPhone nu recunoaște singur limba, o fac serverele Apple. Aplicația nu păstrează sunetul.";
+"NSMicrophoneUsageDescription" = "Microfonul este folosit doar cât timp dictați un mesaj sau o sarcină.";
+"NSSpeechRecognitionUsageDescription" = "Vocea devine text. Dacă iPhone nu recunoaște singur limba, o fac serverele Apple. Aplicația nu păstrează sunetul.";
 "siriDictate" = "Dictați un e-mail";
 "siriText" = "Textul mesajului";
 "siriTextAsk" = "Ce să scriu în mesaj?";

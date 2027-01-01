@@ -7,7 +7,9 @@
 // (TaskQuickParser — тот же разбор, что у строки «Добавить» в задачах).
 // «Далее» или Enter — карточка задачи (showTaskEditor) с заполненными
 // полями: там можно поправить и сохранить. Сразу ничего не создаётся.
+// Фразу можно продиктовать (01.01.2027, просьба владельца).
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
@@ -17,6 +19,9 @@ import '../../../core/theme/tokens.dart';
 import '../../../data/models/task_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/app_sheet.dart';
+import '../../../widgets/common/dictation_strip.dart';
+import '../../../services/speech/dictation.dart' show Dictation;
+import '../../calendar/calendar_data.dart' show calendarScopeProvider;
 import '../task_quick_parser.dart';
 import 'task_editor_sheet.dart';
 import '../../../core/utils/clock_format.dart';
@@ -45,7 +50,7 @@ Future<void> showQuickTaskSheet(BuildContext context, {DateTime? day, DateTime? 
   );
 }
 
-class QuickTaskPanel extends StatefulWidget {
+class QuickTaskPanel extends ConsumerStatefulWidget {
   final DateTime? day;
 
   /// Срок, если во фразе его нет (null — [day] или сегодня).
@@ -57,15 +62,30 @@ class QuickTaskPanel extends StatefulWidget {
   const QuickTaskPanel({super.key, this.day, this.due, required this.onNext});
 
   @override
-  State<QuickTaskPanel> createState() => _QuickTaskPanelState();
+  ConsumerState<QuickTaskPanel> createState() => _QuickTaskPanelState();
 }
 
-class _QuickTaskPanelState extends State<QuickTaskPanel> {
+class _QuickTaskPanelState extends ConsumerState<QuickTaskPanel> {
   final _ctrl = TextEditingController();
   ParsedTask? _parsed;
+  late final DictationField _dictation = DictationField.text(_ctrl,
+      task: true, account: () => ref.read(calendarScopeProvider).firstOrNull?.id);
+
+  @override
+  void initState() {
+    super.initState();
+    // И набранное, и продиктованное.
+    _ctrl.addListener(_parse);
+  }
+
+  void _parse() {
+    final v = _ctrl.text;
+    setState(() => _parsed = v.trim().isEmpty ? null : TaskQuickParser.parse(v, now: _now));
+  }
 
   @override
   void dispose() {
+    _dictation.dispose();
     _ctrl.dispose();
     super.dispose();
   }
@@ -99,7 +119,10 @@ class _QuickTaskPanelState extends State<QuickTaskPanel> {
           );
   }
 
-  void _next() => widget.onNext(_draft());
+  Future<void> _next() async {
+    if (_dictation.dictation.listening) await _dictation.dictation.stop();
+    if (mounted) widget.onNext(_draft());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -127,10 +150,13 @@ class _QuickTaskPanelState extends State<QuickTaskPanel> {
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(hintText: l10n.tr('quickTaskHint')),
-              onChanged: (v) => setState(() => _parsed = v.trim().isEmpty ? null : TaskQuickParser.parse(v, now: _now)),
+              decoration: InputDecoration(
+                hintText: l10n.tr('quickTaskHint'),
+                suffixIcon: Dictation.supported ? DictationButton(field: _dictation) : null,
+              ),
               onSubmitted: (_) => _next(),
             ),
+            DictationStrip(field: _dictation),
             const SizedBox(height: Space.m),
             // Предпросмотр: что будет в карточке задачи.
             AnimatedSize(
@@ -187,7 +213,8 @@ class _Fact extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: AppColors.mutedText(context)),
           const SizedBox(width: Space.xs),
-          Text(text),
+          // Крупный шрифт: длинная дата не вылезает за карточку.
+          Flexible(child: Text(text)),
         ],
       );
 }

@@ -34,7 +34,7 @@
     <string name="permNotifications">Bildirimler</string>
     <string name="permNotificationsWhy">Yeni e-postaları bildirmek, toplantıları ve son tarihleri hatırlatmak için.</string>
     <string name="permMicrophone">Mikrofon</string>
-    <string name="permMicrophoneWhy">İletileri sesle dikte etmek için</string>
+    <string name="permMicrophoneWhy">İletileri ve görevleri sesle dikte etmek için</string>
     <string name="permCamera">Kamera</string>
     <string name="permCameraWhy">Eklemek üzere bir belgenin fotoğrafını çekmek için.</string>
     <string name="permContacts">Cihaz kişileri</string>
@@ -4667,8 +4667,8 @@
     <string name="dictationStopped">Dikte durdu. Mikrofona yeniden dokunun</string>
     <string name="dictationCloudSetting">Çevrimiçi dikte</string>
     <string name="dictationCloudSettingDesc">Telefonun tanımadığı diller için: ses {service} sunucularına gider</string>
-    <string name="ios_NSMicrophoneUsageDescription">Mikrofon yalnızca bir iletiyi dikte ederken kullanılır.</string>
-    <string name="ios_NSSpeechRecognitionUsageDescription">Konuşmanız ileti metnine dönüşür. iPhone dili kendisi tanıyamazsa bunu Apple sunucuları yapar. Uygulama sesi saklamaz.</string>
+    <string name="ios_NSMicrophoneUsageDescription">Mikrofon yalnızca bir iletiyi veya görevi dikte ederken kullanılır.</string>
+    <string name="ios_NSSpeechRecognitionUsageDescription">Konuşmanız metne dönüşür. iPhone dili kendisi tanıyamazsa bunu Apple sunucuları yapar. Uygulama sesi saklamaz.</string>
     <string name="ios_siriDictate">E-posta dikte et</string>
     <string name="ios_siriText">İleti metni</string>
     <string name="ios_siriTextAsk">İletide ne yazsın?</string>
@@ -4682,7 +4682,7 @@
     <string name="dictationSayTo">Alıcının adını söyleyin</string>
     <string name="dictationSaySubject">Konuyu söyleyin</string>
     <string name="dictationDeviceOnly">Kuruluşunuz konuşma tanımaya yalnızca telefonun kendisinde izin veriyor. Bu dili indirin veya metni yazın.</string>
-    <string name="dictationCloudAccount">Yalnızca {email} hesabından gönderilen postalar için geçerlidir.</string>
+    <string name="dictationCloudAccount">Yalnızca {email} hesabının postaları ve görevleri için geçerlidir.</string>
     <string name="authImapEnableHintYandex">Web üzerindeki Yandex Mail’de posta uygulamalarına izin verildiğinden emin olun. Şunları açın: “All settings” → “Email clients” → “From the imap.yandex.com server via IMAP” ve “App passwords and OAuth tokens”.</string>
     <string name="bgHintNever">Bir daha gösterme</string>
     <string name="smimePeerNew">Gönderen bu iletiyi yeni bir anahtarla imzaladı. Sertifikayı kabul ettiğinizde uygulama şifreleme için bunu kullanır.</string>
@@ -4742,7 +4742,7 @@
     <string name="reportContentsHint">Parola yok, adresler gizli. Ayrıntılı günlüğü açtıysanız içinde ileti parçaları bulunabilir.</string>
     <string name="reportSummary">Uygulama ve cihaz bilgileri</string>
     <string name="dictationUnsure">Dikte kesildi. Son cümleyi kontrol edin: “{text}”</string>
-    <string name="dictationNotInserted">Söyledikleriniz iletiye eklenmedi</string>
+    <string name="dictationNotInserted">Söyledikleriniz metne eklenmedi</string>
     <string name="dictationInsertAgain">Yeniden ekle</string>
     <string name="dictationEdits">Değişiklikler: {n}</string>
     <string name="dictationEditsHint">Kendi sözlerinizi geri almak için satıra dokunun</string>

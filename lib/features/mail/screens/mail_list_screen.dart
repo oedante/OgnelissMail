@@ -43,6 +43,7 @@ import '../../../services/mail/conversation_counter.dart';
 import '../../../widgets/ui/theme_quick_switch.dart';
 import '../../../services/mail/imap/imap_service.dart' show ImapFolderState;
 import 'dart:async';
+import 'dart:math' show max, min;
 import '../../../services/mail/offline_send_service.dart';
 // Список писем с:
 // - Пагинацией (infinite scroll из SQLite по 30 штук)
@@ -168,6 +169,12 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   double? _foldersWidth;
   static const _foldersWidthKey = 'pane_folders_width';
   static const foldersDefaultWidth = 240.0;
+
+  /// Планшет: строки под палец, и меню не уже телефонного (отзыв с форума
+  /// 28.12.2026: «выдвижное меню для планшета слишком маленькое»).
+  static const foldersTabletWidth = 320.0;
+  double get _foldersDefault =>
+      !AppBottomBar.desktopPlatform && AdaptiveLayout.isTablet(context) ? foldersTabletWidth : foldersDefaultWidth;
   static const foldersMinWidth = 200.0;
   static const foldersMaxWidth = 420.0;
 
@@ -1071,7 +1078,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                   if (w != null) unawaited(ref.read(sharedPrefsProvider).setDouble(_foldersWidthKey, w));
                 },
                 onReset: () {
-                  setState(() => _foldersWidth = foldersDefaultWidth);
+                  setState(() => _foldersWidth = null);
                   unawaited(ref.read(sharedPrefsProvider).remove(_foldersWidthKey));
                 },
               ),
@@ -1088,7 +1095,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       // закреплённая панель (значок закрепления не прыгает, 2.5.4).
       drawer: docked || _menuAtEnd
           ? null
-          : MailDrawer(width: phone ? MailDrawer.phoneWidth(box.maxWidth) : _dockedWidth(box.maxWidth)),
+          : MailDrawer(width: phone ? MailDrawer.phoneWidth(box.maxWidth) : _slideWidth(box.maxWidth)),
       endDrawer: _menuAtEnd ? MailDrawer(width: MailDrawer.phoneWidth(box.maxWidth)) : null,
       // Полоса края для меню — 10 точек вместо 20 (2.2.0, план 08.11.2026
       // п. 7): свайп строки, начатый у края, открывал меню вместо действия
@@ -1365,12 +1372,22 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     return true;
   }
 
-  /// Ширина панели папок: выбранная (из настроек), не больше трети окна.
+  /// Ширина, которую человек выбрал разделителем (null — не выбирал).
+  double? get _chosenFoldersWidth => _foldersWidth ??= ref.read(sharedPrefsProvider).getDouble(_foldersWidthKey);
+
+  /// Ширина панели папок: выбранная (из настроек), не больше трети окна. Своя
+  /// ширина планшета не отнимает у ленты место для письма рядом.
   double _dockedWidth(double total) {
-    final w = _foldersWidth ??= ref.read(sharedPrefsProvider).getDouble(_foldersWidthKey) ?? foldersDefaultWidth;
-    final max = (total / 3).clamp(foldersMinWidth, foldersMaxWidth).toDouble();
-    return w.clamp(foldersMinWidth, max).toDouble();
+    final w = _chosenFoldersWidth ?? min(_foldersDefault, max(foldersDefaultWidth, total - Breakpoints.split));
+    final most = (total / 3).clamp(foldersMinWidth, foldersMaxWidth).toDouble();
+    return w.clamp(foldersMinWidth, most).toDouble();
   }
+
+  /// Выдвижное меню планшета и компьютера: как закреплённая панель, а на
+  /// планшете без выбранной ширины — шире: лента под ним не теснится.
+  double _slideWidth(double total) => _chosenFoldersWidth != null
+      ? _dockedWidth(total)
+      : max(_dockedWidth(total), min(_foldersDefault, total * 0.86));
 
   /// Архивировать выбранные письма (папка «Архив» своего аккаунта у каждого).
   Future<void> _bulkArchive() async {

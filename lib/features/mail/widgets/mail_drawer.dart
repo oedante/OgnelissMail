@@ -70,6 +70,7 @@ import '../../../services/notifications/account_notify_mode.dart' show FolderNot
 import '../../../widgets/common/peek_card.dart';
 import '../../../widgets/ui/action_sheet.dart' show showChoiceSheet;
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice, quietError, quietNotice;
+import '../../../widgets/common/adaptive_layout.dart' show AdaptiveLayout;
 import '../../../widgets/common/tile_grid.dart';
 import '../../../widgets/navigation/section_nav.dart';
 import '../../../core/utils/reorder_index.dart';
@@ -215,76 +216,17 @@ class MailDrawer extends ConsumerWidget {
       // другом — всё одной прокруткой, иначе папок не видно, а ряд ящиков
       // уходил за край.
       final low = box.maxHeight < 560;
-      final parts = <Widget>[
-            if (wide) low ? SectionNav(onNavigate: docked ? null : () => Navigator.of(context).pop()) : top(box.maxHeight * 0.55),
-            // Папки — сверху и прокручиваются; «Избранное» — внизу, над
-            // ящиками, под большим пальцем: частые разделы не нужно искать
-            // вверху экрана (09.10.2026).
-            // Разделы меню — «Папки», «Избранное», «Аккаунты» — с полосой-
-            // заголовком на более тёмной подложке: раньше всё сливалось в
-            // один список (замечание 09.10.2026).
-            // «Избранное» — внизу и на планшете с компьютером (2.6.4).
-            if (foldersShown)
-              _DrawerBand(
-                title: l10n.tr('folders'),
-                // Раздел сворачивается (29.11.2026, просьба владельца: свернуть
-                // папки и пользоваться только умными папками).
-                collapsed: foldersCollapsed,
-                onToggle: () => unawaited(ref.read(drawerCollapsedSectionsProvider.notifier).toggle(DrawerSectionsNotifier.folders)),
-                onHide: () => hide(DrawerSection.folders),
-                trailing: newFolder == null
-                    ? pin
-                    : Row(mainAxisSize: MainAxisSize.min, children: [newFolder, ?pin]),
-              )
-            // «Папки» убраны — значок закрепления остаётся на своём месте.
-            else if (pin != null)
-              Align(alignment: AlignmentDirectional.centerEnd, child: pin),
-            // Папки и «Избранное» делят место до ряда ящиков: папкам — не
-            // меньше четырёх строк, «Избранному» — своей высоты, дальше
-            // прокрутка ([_MiddleLayout]). Папки свёрнуты — «Избранному» всё
-            // место. Места совсем мало — всё в одной прокрутке.
-            if (low)
-              ...middle(context, ref).flat()
-            else
-              Expanded(child: LayoutBuilder(builder: (context, mid) {
-                final m = middle(context, ref);
-                if (mid.maxHeight < m.needed(context)) return ListView(padding: EdgeInsets.zero, children: m.flat());
-                Widget list(List<Widget> items, {bool shrink = true}) =>
-                    ListView(shrinkWrap: shrink, padding: EdgeInsets.zero, children: items);
-                return CustomMultiChildLayout(
-                  delegate: _MiddleLayout(MailDrawer._folderRow(context)),
-                  children: [
-                    if (m.folders != null)
-                      LayoutId(id: _Mid.folders, child: list(m.folders!, shrink: false)),
-                    if (favoritesShown) LayoutId(id: _Mid.favBand, child: favoritesBand),
-                    if (favoriteTiles.isNotEmpty) LayoutId(id: _Mid.fav, child: list(favoriteTiles)),
-                  ],
-                );
-              })),
-            if (!settingsElsewhere) ...[
-              Divider(height: 1, thickness: 1, color: theme.colorScheme.outlineVariant),
-              ListTile(
-                key: const ValueKey('drawer_settings_row'),
-                leading: const Icon(AppIcons.settings),
-                title: Text(l10n.tr('settings')),
-                onTap: () {
-                  _close(context);
-                  context.push('/settings');
-                },
-              ),
-            ],
-            // Тема на закреплённой панели (планшет, компьютер) — в меню «⋮»
-            // ленты: нужна редко, а место у панели — папкам (оценка
-            // интерфейса 12.11.2026).
-            // «Добавить аккаунт» убран из меню: он есть в настройках
-            // («Аккаунты»), а здесь занимал строку внизу (замечание 06.10.2026).
-            // Ящики — ВНИЗУ, под большим пальцем (как частые кнопки в Ogneliss
-            // Dialer): раньше ряд аватарок был в самом верху меню, и до него
-            // приходилось тянуться через весь экран (09.10.2026).
-            // Один ящик — панель ящиков не нужна (10.10.2026): выбирать не из
-            // чего, а настройки доступны через «Ещё».
+      // Ящики — ВНИЗУ, под большим пальцем (как частые кнопки в Ogneliss
+      // Dialer): раньше ряд аватарок был в самом верху меню, и до него
+      // приходилось тянуться через весь экран (09.10.2026).
+      // Один ящик — панель ящиков не нужна (10.10.2026): выбирать не из
+      // чего, а настройки доступны через «Ещё».
+      // Планшет — наоборот, сверху (отзыв с форума 28.12.2026: «переключаться
+      // внизу на планшете очень неудобно»): его держат двумя руками за края.
+      final boxesOnTop = wide && !AppBottomBar.desktopPlatform && AdaptiveLayout.isTablet(context);
+      final mailboxes = <Widget>[
             if (accounts.length > 1) ...[
-              _DrawerBand(shadowUp: true, title: l10n.tr('accounts')),
+              _DrawerBand(shadowUp: !boxesOnTop, title: l10n.tr('accounts')),
               // ── Имя + email ──
               if (activeAccount != null && !isAllAccounts)
                 Padding(
@@ -415,6 +357,72 @@ class MailDrawer extends ConsumerWidget {
                 ),
               ),
             ],
+      ];
+      final parts = <Widget>[
+            if (boxesOnTop) ...mailboxes,
+            if (wide) low ? SectionNav(onNavigate: docked ? null : () => Navigator.of(context).pop()) : top(box.maxHeight * 0.55),
+            // Папки — сверху и прокручиваются; «Избранное» — внизу, над
+            // ящиками, под большим пальцем: частые разделы не нужно искать
+            // вверху экрана (09.10.2026).
+            // Разделы меню — «Папки», «Избранное», «Аккаунты» — с полосой-
+            // заголовком на более тёмной подложке: раньше всё сливалось в
+            // один список (замечание 09.10.2026).
+            // «Избранное» — внизу и на планшете с компьютером (2.6.4).
+            if (foldersShown)
+              _DrawerBand(
+                title: l10n.tr('folders'),
+                // Раздел сворачивается (29.11.2026, просьба владельца: свернуть
+                // папки и пользоваться только умными папками).
+                collapsed: foldersCollapsed,
+                onToggle: () => unawaited(ref.read(drawerCollapsedSectionsProvider.notifier).toggle(DrawerSectionsNotifier.folders)),
+                onHide: () => hide(DrawerSection.folders),
+                trailing: newFolder == null
+                    ? pin
+                    : Row(mainAxisSize: MainAxisSize.min, children: [newFolder, ?pin]),
+              )
+            // «Папки» убраны — значок закрепления остаётся на своём месте.
+            else if (pin != null)
+              Align(alignment: AlignmentDirectional.centerEnd, child: pin),
+            // Папки и «Избранное» делят место до ряда ящиков: папкам — не
+            // меньше четырёх строк, «Избранному» — своей высоты, дальше
+            // прокрутка ([_MiddleLayout]). Папки свёрнуты — «Избранному» всё
+            // место. Места совсем мало — всё в одной прокрутке.
+            if (low)
+              ...middle(context, ref).flat()
+            else
+              Expanded(child: LayoutBuilder(builder: (context, mid) {
+                final m = middle(context, ref);
+                if (mid.maxHeight < m.needed(context)) return ListView(padding: EdgeInsets.zero, children: m.flat());
+                Widget list(List<Widget> items, {bool shrink = true}) =>
+                    ListView(shrinkWrap: shrink, padding: EdgeInsets.zero, children: items);
+                return CustomMultiChildLayout(
+                  delegate: _MiddleLayout(MailDrawer._folderRow(context)),
+                  children: [
+                    if (m.folders != null)
+                      LayoutId(id: _Mid.folders, child: list(m.folders!, shrink: false)),
+                    if (favoritesShown) LayoutId(id: _Mid.favBand, child: favoritesBand),
+                    if (favoriteTiles.isNotEmpty) LayoutId(id: _Mid.fav, child: list(favoriteTiles)),
+                  ],
+                );
+              })),
+            if (!settingsElsewhere) ...[
+              Divider(height: 1, thickness: 1, color: theme.colorScheme.outlineVariant),
+              ListTile(
+                key: const ValueKey('drawer_settings_row'),
+                leading: const Icon(AppIcons.settings),
+                title: Text(l10n.tr('settings')),
+                onTap: () {
+                  _close(context);
+                  context.push('/settings');
+                },
+              ),
+            ],
+            // Тема на закреплённой панели (планшет, компьютер) — в меню «⋮»
+            // ленты: нужна редко, а место у панели — папкам (оценка
+            // интерфейса 12.11.2026).
+            // «Добавить аккаунт» убран из меню: он есть в настройках
+            // («Аккаунты»), а здесь занимал строку внизу (замечание 06.10.2026).
+            if (!boxesOnTop) ...mailboxes,
           ];
       return SafeArea(
         child: low

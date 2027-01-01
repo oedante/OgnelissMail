@@ -53,6 +53,29 @@ void main() {
     });
   }
 
+  for (final (name, size, desktop, docked, width, onTop) in const [
+    ('планшет лёжа', Size(1280, 800), false, true, 320.0, true),
+    ('планшет 1024 лёжа, закреплено', Size(1024, 768), false, true, 304.0, true),
+    ('планшет стоя', Size(800, 1280), false, false, 320.0, true),
+    ('компьютер', Size(1280, 800), true, true, 240.0, false),
+  ]) {
+    testWidgets('$name: ящики и ширина меню', (t) async {
+      catchOverflow(name);
+      final prefs = await prefsOf();
+      await prefs.setBool('drawer_pinned', docked);
+      final db = (await t.runAsync(() => seed(accounts: 7)))!;
+      await pumpShell(t, db: db, prefs: prefs, size: size, desktop: desktop);
+      if (!docked) await openMenu(t);
+      expect(errors, isEmpty);
+      expect(t.getSize(find.byType(MailDrawer)).width, width);
+      final boxes = t.getTopLeft(_inMenu(find.text('Ящики'))).dy;
+      final folders = t.getTopLeft(_inMenu(find.text('Папки'))).dy;
+      expect(boxes < folders, onTop, reason: 'ящики $boxes, папки $folders');
+      expect(fullFolderRows(t), greaterThanOrEqualTo(4));
+      await done(t, db);
+    });
+  }
+
   testWidgets('телефон боком: папки и ряд ящиков достижимы прокруткой', (t) async {
     catchOverflow('боком');
     final prefs = await prefsOf();

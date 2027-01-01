@@ -301,13 +301,13 @@ final dictationCloudProvider = NotifierProvider<DictationCloudNotifier, Set<Stri
 final speechServiceProvider =
     FutureProvider.autoDispose<String?>((ref) async => (await Dictation.support('en-US')).service);
 
-/// «Деловой стиль» (business_tone.dart): включён, пока не выключили в полоске
-/// записи.
+/// «Деловой стиль» (business_tone.dart): выключен, пока не включили в полоске
+/// записи (решение владельца 01.01.2027: сказанное само не меняется).
 class DictationBusinessNotifier extends Notifier<bool> {
   static const key = 'dictation_business';
 
   @override
-  bool build() => ref.read(sharedPrefsProvider).getBool(key) ?? true;
+  bool build() => ref.read(sharedPrefsProvider).getBool(key) ?? false;
 
   Future<void> set(bool on) async {
     state = on;

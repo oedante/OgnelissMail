@@ -215,7 +215,7 @@ void main() {
     final window = WindowPrefsStore({'dictation_lang': 'ru-RU'});
     expect(await window.getAll(), {'flutter.dictation_lang': 'ru-RU'});
     await window.setValue('StringList', 'flutter.dictation_cloud_accounts', ['a1|Google']);
-    await window.setValue('Bool', 'flutter.dictation_business', false);
+    await window.setValue('Bool', 'flutter.dictation_business', true);
     await window.setValue('String', 'flutter.dictation_lang', 'en-US');
     await window.setValue('String', 'flutter.dictation_download_asked', 'ru-RU');
     await window.setValue('StringList', 'flutter.tr_recent_targets', ['en', 'de']);
@@ -228,7 +228,7 @@ void main() {
 
     expect(main.getStringList('dictation_cloud_accounts'), ['a1|Google']);
     expect(c.read(dictationCloudProvider), {'a1|Google'});
-    expect(c.read(dictationBusinessProvider), isFalse);
+    expect(c.read(dictationBusinessProvider), isTrue, reason: 'по умолчанию выключен');
     expect(c.read(dictationLangProvider), 'en-US');
     expect(main.getString('dictation_download_asked'), 'ru-RU');
     expect(main.getStringList('tr_recent_targets'), ['en', 'de']);

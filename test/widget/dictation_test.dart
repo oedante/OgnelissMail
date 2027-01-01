@@ -135,14 +135,19 @@ void main() {
     expect(strip, findsNothing);
   });
 
-  testWidgets('«Деловой стиль» включён; выключили посреди записи — всё как сказано', (t) async {
+  testWidgets('«Деловой стиль» выключен, пока не включили; посреди записи — туда и обратно', (t) async {
     await pump(t);
     await mic(t);
     await native(t, 'phrase', {'text': 'ты отправил договор вопросительный знак'});
-    expect(text(t), 'Вы отправили договор?');
-    await t.tap(find.byKey(const ValueKey('dictation_business')));
+    expect(text(t), 'Ты отправил договор?', reason: 'сказанное само не меняется');
+    final chip = find.byKey(const ValueKey('dictation_business'));
+    await t.tap(chip);
     await t.pumpAndSettle();
     expect(strip, findsOneWidget, reason: 'запись не прерывается');
+    expect(text(t), 'Вы отправили договор?');
+    expect(prefs.getBool('dictation_business'), isTrue);
+    await t.tap(chip);
+    await t.pumpAndSettle();
     await native(t, 'phrase', {'text': 'ты молодец'});
     expect(text(t), 'Ты отправил договор? Ты молодец');
     expect(prefs.getBool('dictation_business'), isFalse);
@@ -260,7 +265,7 @@ void main() {
     await mic(t);
     await native(t, 'phrase', {'text': 'добрый день точка'});
     await native(t, 'partial', {'text': 'отчёт готов'});
-    expect(reply.take(), 'Добрый день.\n\nОтчёт готов.');
+    expect(reply.take(), 'Добрый день. Отчёт готов.');
     await t.pumpAndSettle();
     expect(text(t), isEmpty);
     expect(calls.last.method, 'stop');

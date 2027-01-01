@@ -205,15 +205,15 @@ void main() {
     testWidgets('«Деловой стиль» меняет уже сказанное — туда и обратно', (t) async {
       final prefs = await open(t);
       await phrase(t, 'ты отправил договор');
-      expect(c.text, 'Вы отправили договор');
+      expect(c.text, 'Ты отправил договор');
       final chip = find.byKey(const ValueKey('dictation_business'));
       await t.tap(chip);
       await t.pumpAndSettle();
-      expect(c.text, 'Ты отправил договор');
-      expect(prefs.getBool('dictation_business'), isFalse);
+      expect(c.text, 'Вы отправили договор');
+      expect(prefs.getBool('dictation_business'), isTrue);
       await t.tap(chip);
       await t.pumpAndSettle();
-      expect(c.text, 'Вы отправили договор');
+      expect(c.text, 'Ты отправил договор');
     });
 
     testWidgets('поправили руками — прежнее не трогается', (t) async {

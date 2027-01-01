@@ -24,6 +24,7 @@ import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../services/rules/starter_set.dart';
 
 class RulesScreen extends ConsumerWidget {
   const RulesScreen({super.key, this.embedded = false, this.accountId});
@@ -309,7 +310,7 @@ class RulesScreen extends ConsumerWidget {
     final rules = ref.read(autoRulesProvider.notifier);
     if (await confirmDestructive(context,
         title: l10n.tr('resetRulesQ'), message: l10n.tr('resetRulesConfirm'), action: l10n.tr('reset'))) {
-      await rules.resetToDefaults();
+      await rules.resetToDefaults(StarterSet.rules(l10n));
     }
   }
 }
@@ -367,7 +368,7 @@ class _RuleTile extends StatelessWidget {
         subtitle: Text(
           _buildDescription(l10n),
           style: theme.textTheme.bodySmall,
-          maxLines: 2,
+          maxLines: 3,
           overflow: TextOverflow.ellipsis,
         ),
         trailing: AppMenuButton<String>(

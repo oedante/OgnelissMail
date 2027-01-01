@@ -319,7 +319,6 @@
     <string name="highContrastDesc">Øker kontrasten i grensesnittelementene</string>
     <string name="currentScale">Gjeldende skala</string>
     <string name="dyslexiaFontDesc">OpenDyslexic-skrift for bedre lesbarhet</string>
-    <string name="reduceMotionDesc">Reduser animasjoner og overganger</string>
     <string name="voiceControlDesc">Styr appen med stemmen</string>
     <string name="gestureNav">Bevegelser</string>
     <string name="gestureNavDesc">Hvilke bevegelser appen støtter</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">Kunne ikke tilbakekalle</string>
     <string name="recallSuccess">E-post tilbakekalt</string>
     <string name="redownload">Last ned på nytt</string>
-    <string name="reduceMotion">Reduser bevegelse</string>
     <string name="reminder">Påminnelse</string>
     <string name="meetingTitle">Møtetittel</string>
     <string name="meetingTitleHint">Møte om...</string>
@@ -2336,9 +2334,6 @@
     <string name="myDayInWorkCount">{n} under arbeid</string>
     <string name="myDayUnreadCount">{n} uleste</string>
     <string name="myDayInvite">Invitasjon</string>
-    <string name="uiAnimations">Animasjoner i grensesnittet</string>
-    <string name="uiAnimationsDesc">Myke skjermoverganger, rader tones inn, profilbildet flyttes fra listen inn i meldingen</string>
-    <string name="uiAnimationsOffByMotion">Av: Reduser bevegelse er på</string>
     <string name="digestSetting">Morgenoppsummering</string>
     <string name="digestSettingDesc">Ett stille varsel: dagens møter, oppgaver og overvåkede e-poster. Trykk åpner Min dag</string>
     <string name="digestTime">Tidspunkt for oppsummering</string>
@@ -4510,9 +4505,6 @@
     <string name="searchContactFrom">E-post fra avsender</string>
     <string name="searchContactTo">E-post til mottaker</string>
     <string name="startupFailed">Appen kunne ikke starte</string>
-    <string name="uiAnimationsExpDesc">Nye e-poster tones inn, knapper reagerer og ikoner skifter</string>
-    <string name="uiAnimationsExpHint">Testfunksjon: På noen telefoner kan animasjoner hakke — slå den av da. Avsenderens bilde flyr ikke inn i den åpnede e-posten. Også uten denne bryteren bytter skjermer og seksjoner på samme måte — de glir inn fra siden, som en e-post. «Reduser bevegelse» og systeminnstillingen «Fjern animasjoner» slår også av disse animasjonene.</string>
-    <string name="uiAnimationsReduced">Av: «Reduser bevegelse» er på</string>
     <string name="settingsSearchField">Søk: skrift, signatur, lyd…</string>
     <string name="mailboxesTitle">Postkasser</string>
     <string name="manageMailboxes">Administrer postkasser</string>
@@ -4546,7 +4538,6 @@
     <string name="mailListFeedSection">Listevisning</string>
     <string name="certsDataSection">Sertifikater og databeskyttelse</string>
     <string name="logResetSection">Logg og tilbakestilling</string>
-    <string name="uiAnimationsHint">På noen telefoner kan animasjoner hakke — slå dem av da. Avsenderens bilde flyr ikke inn i den åpnede e-posten. Også uten denne bryteren bytter skjermer og seksjoner på samme måte — de glir inn fra siden, som en e-post. «Reduser bevegelse» og systeminnstillingen «Fjern animasjoner» slår også av disse animasjonene.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Ser etter ny e-post</string>
     <string name="drawerSectionsTitle">Deler av sidemenyen</string>
@@ -4785,4 +4776,27 @@
     <string name="searchScopeTitle">Hvor skal det søkes</string>
     <string name="boxesOnTop">Postkasser øverst</string>
     <string name="boxesOnTopHint">Raden med postkasser er over mappene, ikke under</string>
+    <string name="motionSpeed">Animasjonshastighet</string>
+    <string name="motionOff">Ingen animasjoner</string>
+    <string name="motionFast">Rask</string>
+    <string name="motionStandard">Standard</string>
+    <string name="motionSlow">Langsom</string>
+    <string name="motionSystemOff">Animasjoner er slått av i telefonens innstillinger</string>
+    <string name="motionHint">Gjelder skjermbytter, menyer, knapper og meldingslisten. «Ingen animasjoner» viser alt med en gang. Er animasjoner slått av på telefonen, er de også av her.</string>
+    <string name="catWork">Arbeid</string>
+    <string name="catFinance">Økonomi</string>
+    <string name="catProjects">Prosjekter</string>
+    <string name="catTasks">Oppgaver</string>
+    <string name="catTravel">Reiser</string>
+    <string name="catShopping">Innkjøp</string>
+    <string name="catPersonal">Privat</string>
+    <string name="catNewsletters">Nyhetsbrev</string>
+    <string name="catImportant">Viktig</string>
+    <string name="catMeetings">Møter</string>
+    <string name="ruleNameFlagHigh">Høy prioritet → flagg</string>
+    <string name="ruleWordInvoice">faktura</string>
+    <string name="ruleWordContract">kontrakt</string>
+    <string name="ruleWordMeeting">møte</string>
+    <string name="ruleWordInvitation">invitasjon</string>
+    <string name="ruleWordUnsubscribe">meld deg av</string>
 </resources>

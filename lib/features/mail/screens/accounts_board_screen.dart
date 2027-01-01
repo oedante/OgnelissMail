@@ -51,6 +51,7 @@ import '../providers/smart_folders.dart';
 import '../widgets/mail_freshness_line.dart';
 import 'outbox_screen.dart' show OutboxItem, outboxItemsProvider, kOutboxFolderId;
 import '../../../widgets/ui/empty_state.dart';
+import '../../../widgets/ui/fit_label.dart';
 
 /// Папки ящиков на карточке (кроме «Входящих» — они всегда): ящик → папки.
 /// Умные папки — «smart:<id>» (30.11.2026).
@@ -685,7 +686,7 @@ class _Tile extends StatelessWidget {
               Icon(icon, size: 18, color: scheme.primary),
               const SizedBox(width: Space.xs),
               Expanded(
-                child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelMedium),
+                child: FitLabel(title, style: theme.textTheme.labelMedium),
               ),
             ]),
             const SizedBox(height: Space.s),

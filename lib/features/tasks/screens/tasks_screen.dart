@@ -62,6 +62,7 @@ import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Умные списки.
 enum TaskList { myDay, planned, important, all, mail, completed }
@@ -361,7 +362,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           _listChips(l10n, counts),
           Expanded(
             child: async.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const LoadingCenter(),
               error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
               data: (_) => RefreshIndicator(
                 onRefresh: () async {

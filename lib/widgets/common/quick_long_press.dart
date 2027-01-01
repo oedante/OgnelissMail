@@ -23,6 +23,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import '../../core/utils/motion.dart';
 
 abstract final class HoldTiming {
   /// Удержание до карточки.
@@ -182,7 +183,7 @@ class _QuickLongPressState extends State<QuickLongPress> with SingleTickerProvid
   }
 
   void _down() {
-    if (!widget.pressEffect || MediaQuery.maybeDisableAnimationsOf(context) == true) return;
+    if (!widget.pressEffect || Motion.off(context)) return;
     _pressTimer?.cancel();
     _pressTimer = Timer(_pressDelay, () {
       if (mounted) unawaited(_controller().forward(from: 0).orCancel.catchError((Object _) {}));
@@ -202,7 +203,7 @@ class _QuickLongPressState extends State<QuickLongPress> with SingleTickerProvid
     if (!mounted) return;
     final c = _press;
     if (c == null || (c.value == 0 && !c.isAnimating)) return;
-    unawaited(c.animateBack(0, duration: const Duration(milliseconds: 140), curve: Curves.easeOut)
+    unawaited(c.animateBack(0, duration: Motion.time(Motion.press), curve: Motion.enter)
         .orCancel
         .catchError((Object _) {}));
   }
@@ -219,7 +220,7 @@ class _QuickLongPressState extends State<QuickLongPress> with SingleTickerProvid
         animation: c,
         child: child,
         builder: (_, ch) => Transform.scale(
-          scale: 1 - (1 - _pressScale) * Curves.easeOut.transform(c.value),
+          scale: 1 - (1 - _pressScale) * Motion.enter.transform(c.value),
           child: ch,
         ),
       );

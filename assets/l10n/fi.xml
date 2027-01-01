@@ -319,7 +319,6 @@
     <string name="highContrastDesc">Lisää käyttöliittymän elementtien kontrastia</string>
     <string name="currentScale">Nykyinen skaalaus</string>
     <string name="dyslexiaFontDesc">OpenDyslexic-fontti parempaa luettavuutta varten</string>
-    <string name="reduceMotionDesc">Vähennä animaatioita ja siirtymiä</string>
     <string name="voiceControlDesc">Ohjaa sovellusta äänellä</string>
     <string name="gestureNav">Eleet</string>
     <string name="gestureNavDesc">Mitä eleitä sovellus tukee</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">Peruutus epäonnistui</string>
     <string name="recallSuccess">Viestin lähetys peruutettu</string>
     <string name="redownload">Lataa uudelleen</string>
-    <string name="reduceMotion">Vähennä liikettä</string>
     <string name="reminder">Muistutus</string>
     <string name="meetingTitle">Kokouksen otsikko</string>
     <string name="meetingTitleHint">Kokous aiheesta...</string>
@@ -2336,9 +2334,6 @@
     <string name="myDayInWorkCount">{n} työn alla</string>
     <string name="myDayUnreadCount">{n} lukematonta</string>
     <string name="myDayInvite">Kutsu</string>
-    <string name="uiAnimations">Käyttöliittymän animaatiot</string>
-    <string name="uiAnimationsDesc">Pehmeät näyttösiirtymät, rivit häivytetään näkyviin, profiilikuva siirtyy luettelosta viestiin</string>
-    <string name="uiAnimationsOffByMotion">Pois käytöstä: Vähennä liikettä on käytössä</string>
     <string name="digestSetting">Aamuyhteenveto</string>
     <string name="digestSettingDesc">Yksi hiljainen ilmoitus: päivän kokoukset, tehtävät ja seurannassa olevat viestit. Napautus avaa Oman päivän</string>
     <string name="digestTime">Yhteenvedon aika</string>
@@ -4510,9 +4505,6 @@
     <string name="searchContactFrom">Lähettäjän viestit</string>
     <string name="searchContactTo">Viestit vastaanottajalle</string>
     <string name="startupFailed">Sovellusta ei voitu käynnistää</string>
-    <string name="uiAnimationsExpDesc">Uusien viestien ilmestyminen, painikkeiden vaste ja kuvakkeiden vaihtuminen</string>
-    <string name="uiAnimationsExpHint">Kokeiluominaisuus: joissakin puhelimissa animaatiot voivat nykiä — poista se silloin käytöstä. Lähettäjän kuva ei lennä avattuun viestiin. Myös ilman tätä kytkintä näkymät ja osiot vaihtuvat samalla tavalla — liukuen sivulta, kuten viesti. ”Vähennä liikettä” ja järjestelmän ”Poista animaatiot” poistavat myös nämä animaatiot.</string>
-    <string name="uiAnimationsReduced">Pois: ”Vähennä liikettä” on käytössä</string>
     <string name="settingsSearchField">Hae: fontti, allekirjoitus, ääni…</string>
     <string name="mailboxesTitle">Postilaatikot</string>
     <string name="manageMailboxes">Postilaatikoiden hallinta</string>
@@ -4546,7 +4538,6 @@
     <string name="mailListFeedSection">Luettelonäkymä</string>
     <string name="certsDataSection">Varmenteet ja tietosuoja</string>
     <string name="logResetSection">Loki ja nollaus</string>
-    <string name="uiAnimationsHint">Joissakin puhelimissa animaatiot voivat nykiä — poista ne silloin käytöstä. Lähettäjän kuva ei lennä avattuun viestiin. Myös ilman tätä kytkintä näkymät ja osiot vaihtuvat samalla tavalla — liukuen sivulta, kuten viesti. ”Vähennä liikettä” ja järjestelmän ”Poista animaatiot” poistavat myös nämä animaatiot.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Tarkistetaan uutta postia</string>
     <string name="drawerSectionsTitle">Sivuvalikon osiot</string>
@@ -4785,4 +4776,27 @@
     <string name="searchScopeTitle">Mistä etsitään</string>
     <string name="boxesOnTop">Postilaatikot ylhäällä</string>
     <string name="boxesOnTopHint">Postilaatikkorivi on kansioiden yläpuolella eikä alapuolella</string>
+    <string name="motionSpeed">Animaatioiden nopeus</string>
+    <string name="motionOff">Ei animaatioita</string>
+    <string name="motionFast">Nopea</string>
+    <string name="motionStandard">Normaali</string>
+    <string name="motionSlow">Hidas</string>
+    <string name="motionSystemOff">Animaatiot on poistettu käytöstä puhelimen asetuksissa</string>
+    <string name="motionHint">Koskee näytönvaihtoja, valikoita, painikkeita ja viestiluetteloa. ”Ei animaatioita” näyttää kaiken heti. Jos animaatiot on poistettu käytöstä puhelimessa, ne eivät näy täälläkään.</string>
+    <string name="catWork">Työ</string>
+    <string name="catFinance">Talous</string>
+    <string name="catProjects">Projektit</string>
+    <string name="catTasks">Tehtävät</string>
+    <string name="catTravel">Matkat</string>
+    <string name="catShopping">Ostokset</string>
+    <string name="catPersonal">Omat</string>
+    <string name="catNewsletters">Uutiskirjeet</string>
+    <string name="catImportant">Tärkeät</string>
+    <string name="catMeetings">Kokoukset</string>
+    <string name="ruleNameFlagHigh">Tärkeä → merkintä</string>
+    <string name="ruleWordInvoice">lasku</string>
+    <string name="ruleWordContract">sopimus</string>
+    <string name="ruleWordMeeting">kokous</string>
+    <string name="ruleWordInvitation">kutsu</string>
+    <string name="ruleWordUnsubscribe">peruuta tilaus</string>
 </resources>

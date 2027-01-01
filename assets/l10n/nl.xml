@@ -319,7 +319,6 @@
     <string name="highContrastDesc">Verhoogt het contrast van interface-elementen</string>
     <string name="currentScale">Huidige schaal</string>
     <string name="dyslexiaFontDesc">OpenDyslexic-lettertype voor betere leesbaarheid</string>
-    <string name="reduceMotionDesc">Minder animaties en overgangen</string>
     <string name="voiceControlDesc">De app met je stem bedienen</string>
     <string name="gestureNav">Gebaren</string>
     <string name="gestureNavDesc">Welke gebaren de app ondersteunt</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">Terughalen mislukt</string>
     <string name="recallSuccess">E-mail teruggehaald</string>
     <string name="redownload">Opnieuw downloaden</string>
-    <string name="reduceMotion">Beweging verminderen</string>
     <string name="reminder">Herinnering</string>
     <string name="meetingTitle">Titel van de vergadering</string>
     <string name="meetingTitleHint">Vergadering over...</string>
@@ -1822,7 +1820,7 @@
     <string name="taskNextOccurrence">Klaar — de volgende is gepland</string>
     <string name="taskDeleted">Taak verwijderd</string>
     <string name="taskDetails">Details</string>
-    <string name="quickAddHint">Toevoegen: “Rapport morgen om 10 uur !”</string>
+    <string name="quickAddHint">Nieuw: “Rapport morgen om 10 uur !”</string>
     <string name="taskTitleHint">Wat moet er gebeuren?</string>
     <string name="taskNotesHint">Notities</string>
     <string name="addDueDate">Vervaldatum toevoegen</string>
@@ -2336,9 +2334,6 @@
     <string name="myDayInWorkCount">{n} in behandeling</string>
     <string name="myDayUnreadCount">{n} ongelezen</string>
     <string name="myDayInvite">Uitnodiging</string>
-    <string name="uiAnimations">Interface-animaties</string>
-    <string name="uiAnimationsDesc">Vloeiende overgangen tussen schermen, rijen faden in, de avatar beweegt van de lijst naar het bericht</string>
-    <string name="uiAnimationsOffByMotion">Uit: Beweging verminderen staat aan</string>
     <string name="digestSetting">Ochtendoverzicht</string>
     <string name="digestSettingDesc">Eén rustige melding: de vergaderingen, taken en gevolgde e-mails van vandaag. Tikken opent Mijn dag</string>
     <string name="digestTime">Tijd van het overzicht</string>
@@ -4510,9 +4505,6 @@
     <string name="searchContactFrom">E-mails van afzender</string>
     <string name="searchContactTo">E-mails aan ontvanger</string>
     <string name="startupFailed">De app kon niet worden gestart</string>
-    <string name="uiAnimationsExpDesc">Verschijnen van nieuwe e-mails, reactie van knoppen en wisselen van pictogrammen</string>
-    <string name="uiAnimationsExpHint">Testfunctie: op sommige telefoons kunnen animaties haperen — zet dit dan uit. De foto van de afzender vliegt niet mee naar de geopende e-mail. Ook zonder deze schakelaar wisselen schermen en onderdelen op dezelfde manier — zijwaarts inschuivend, zoals een e-mail. ‘Beweging verminderen’ en de systeeminstelling ‘Animaties verwijderen’ zetten ook deze animaties uit.</string>
-    <string name="uiAnimationsReduced">Uit: ‘Beweging verminderen’ staat aan</string>
     <string name="settingsSearchField">Zoeken: lettertype, handtekening, geluid…</string>
     <string name="mailboxesTitle">Mailboxen</string>
     <string name="manageMailboxes">Mailboxen beheren</string>
@@ -4546,7 +4538,6 @@
     <string name="mailListFeedSection">Lijstweergave</string>
     <string name="certsDataSection">Certificaten en gegevensbescherming</string>
     <string name="logResetSection">Logboek en herstellen</string>
-    <string name="uiAnimationsHint">Op sommige telefoons kunnen animaties haperen — zet dit dan uit. De foto van de afzender vliegt niet mee naar de geopende e-mail. Ook zonder deze schakelaar wisselen schermen en onderdelen op dezelfde manier — zijwaarts inschuivend, zoals een e-mail. ‘Beweging verminderen’ en de systeeminstelling ‘Animaties verwijderen’ zetten ook deze animaties uit.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Controleren op nieuwe e-mail</string>
     <string name="drawerSectionsTitle">Onderdelen van het zijmenu</string>
@@ -4785,4 +4776,27 @@
     <string name="searchScopeTitle">Waar zoeken</string>
     <string name="boxesOnTop">Postvakken bovenaan</string>
     <string name="boxesOnTopHint">De rij postvakken staat boven de mappen in plaats van eronder</string>
+    <string name="motionSpeed">Animatiesnelheid</string>
+    <string name="motionOff">Geen animaties</string>
+    <string name="motionFast">Snel</string>
+    <string name="motionStandard">Standaard</string>
+    <string name="motionSlow">Langzaam</string>
+    <string name="motionSystemOff">Animaties staan uit in de telefooninstellingen</string>
+    <string name="motionHint">Geldt voor schermwisselingen, menu\'s, knoppen en de berichtenlijst. ‘Geen animaties’ toont alles meteen. Staan animaties uit op de telefoon, dan staan ze hier ook uit.</string>
+    <string name="catWork">Werk</string>
+    <string name="catFinance">Financiën</string>
+    <string name="catProjects">Projecten</string>
+    <string name="catTasks">Taken</string>
+    <string name="catTravel">Reizen</string>
+    <string name="catShopping">Aankopen</string>
+    <string name="catPersonal">Persoonlijk</string>
+    <string name="catNewsletters">Nieuwsbrieven</string>
+    <string name="catImportant">Belangrijk</string>
+    <string name="catMeetings">Vergaderingen</string>
+    <string name="ruleNameFlagHigh">Hoge urgentie → vlag</string>
+    <string name="ruleWordInvoice">factuur</string>
+    <string name="ruleWordContract">contract</string>
+    <string name="ruleWordMeeting">vergadering</string>
+    <string name="ruleWordInvitation">uitnodiging</string>
+    <string name="ruleWordUnsubscribe">afmelden</string>
 </resources>

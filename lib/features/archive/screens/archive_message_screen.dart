@@ -36,6 +36,7 @@ import '../../mail/widgets/desktop_mail_body.dart';
 import '../../mail/widgets/mail_clipped_bar.dart';
 import '../../mail/widgets/mail_html_view.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class ArchiveMessageScreen extends ConsumerStatefulWidget {
   final int id;
@@ -307,7 +308,7 @@ class _ArchiveMessageScreenState extends ConsumerState<ArchiveMessageScreen> {
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingCenter()
           : _m == null
               ? Center(child: Text(l10n.tr(_missing ? 'archiveMsgMissing' : 'archiveLockedIntro'), textAlign: TextAlign.center))
               : _view(l10n, _m!),

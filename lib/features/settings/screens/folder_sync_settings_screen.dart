@@ -42,6 +42,7 @@ import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/empty_state.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Выключенные уведомления папок («ящик|папка»).
 final folderNotifyOffProvider = NotifierProvider<FolderNotifyOffNotifier, Set<String>>(FolderNotifyOffNotifier.new);
@@ -100,7 +101,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
         ],
       )),
       body: foldersAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LoadingCenter(),
         error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
         data: (folders) {
           if (folders.isEmpty) {

@@ -319,7 +319,6 @@
     <string name="highContrastDesc">Ökar kontrasten i gränssnittselementen</string>
     <string name="currentScale">Aktuell skala</string>
     <string name="dyslexiaFontDesc">Typsnittet OpenDyslexic för bättre läsbarhet</string>
-    <string name="reduceMotionDesc">Minska animationer och övergångar</string>
     <string name="voiceControlDesc">Styr appen med rösten</string>
     <string name="gestureNav">Gester</string>
     <string name="gestureNavDesc">Vilka gester appen stöder</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">Det gick inte att återkalla</string>
     <string name="recallSuccess">E-post återkallad</string>
     <string name="redownload">Ladda ned igen</string>
-    <string name="reduceMotion">Minska rörelse</string>
     <string name="reminder">Påminnelse</string>
     <string name="meetingTitle">Mötestitel</string>
     <string name="meetingTitleHint">Möte om...</string>
@@ -2336,9 +2334,6 @@
     <string name="myDayInWorkCount">{n} pågår</string>
     <string name="myDayUnreadCount">{n} olästa</string>
     <string name="myDayInvite">Inbjudan</string>
-    <string name="uiAnimations">Animationer i gränssnittet</string>
-    <string name="uiAnimationsDesc">Mjuka skärmövergångar, rader tonas in, profilbilden flyttas från listan in i meddelandet</string>
-    <string name="uiAnimationsOffByMotion">Av: Minska rörelser är på</string>
     <string name="digestSetting">Morgonsammanfattning</string>
     <string name="digestSettingDesc">En tyst avisering: dagens möten, uppgifter och bevakade meddelanden. Tryck öppnar Min dag</string>
     <string name="digestTime">Tid för sammanfattning</string>
@@ -4510,9 +4505,6 @@
     <string name="searchContactFrom">Mejl från avsändaren</string>
     <string name="searchContactTo">Mejl till mottagaren</string>
     <string name="startupFailed">Appen kunde inte starta</string>
-    <string name="uiAnimationsExpDesc">Nya mejl tonas in, knappar svarar och ikoner växlar</string>
-    <string name="uiAnimationsExpHint">Testfunktion: på vissa telefoner kan animationer hacka — stäng i så fall av den. Avsändarens bild flyger inte in i det öppnade mejlet. Även utan detta reglage byts skärmar och avsnitt på samma sätt — de glider in från sidan, som ett mejl. ”Minska rörelse” och systeminställningen ”Ta bort animationer” stänger också av dessa animationer.</string>
-    <string name="uiAnimationsReduced">Av: ”Minska rörelse” är på</string>
     <string name="settingsSearchField">Sök: typsnitt, signatur, ljud…</string>
     <string name="mailboxesTitle">Brevlådor</string>
     <string name="manageMailboxes">Hantera brevlådor</string>
@@ -4546,7 +4538,6 @@
     <string name="mailListFeedSection">Listvy</string>
     <string name="certsDataSection">Certifikat och dataskydd</string>
     <string name="logResetSection">Logg och återställning</string>
-    <string name="uiAnimationsHint">På vissa telefoner kan animationer hacka — stäng i så fall av dem. Avsändarens bild flyger inte in i det öppnade mejlet. Även utan detta reglage byts skärmar och avsnitt på samma sätt — de glider in från sidan, som ett mejl. ”Minska rörelse” och systeminställningen ”Ta bort animationer” stänger också av dessa animationer.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Söker efter ny e-post</string>
     <string name="drawerSectionsTitle">Delar av sidomenyn</string>
@@ -4785,4 +4776,27 @@
     <string name="searchScopeTitle">Var du vill söka</string>
     <string name="boxesOnTop">Postlådor överst</string>
     <string name="boxesOnTopHint">Raden med postlådor ligger ovanför mapparna, inte under</string>
+    <string name="motionSpeed">Animationshastighet</string>
+    <string name="motionOff">Inga animationer</string>
+    <string name="motionFast">Snabb</string>
+    <string name="motionStandard">Standard</string>
+    <string name="motionSlow">Långsam</string>
+    <string name="motionSystemOff">Animationer är avstängda i telefonens inställningar</string>
+    <string name="motionHint">Gäller skärmbyten, menyer, knappar och meddelandelistan. ”Inga animationer” visar allt direkt. Är animationer avstängda i telefonen är de avstängda även här.</string>
+    <string name="catWork">Arbete</string>
+    <string name="catFinance">Ekonomi</string>
+    <string name="catProjects">Projekt</string>
+    <string name="catTasks">Uppgifter</string>
+    <string name="catTravel">Resor</string>
+    <string name="catShopping">Inköp</string>
+    <string name="catPersonal">Privat</string>
+    <string name="catNewsletters">Nyhetsbrev</string>
+    <string name="catImportant">Viktigt</string>
+    <string name="catMeetings">Möten</string>
+    <string name="ruleNameFlagHigh">Hög prioritet → flagga</string>
+    <string name="ruleWordInvoice">faktura</string>
+    <string name="ruleWordContract">avtal</string>
+    <string name="ruleWordMeeting">möte</string>
+    <string name="ruleWordInvitation">inbjudan</string>
+    <string name="ruleWordUnsubscribe">avsluta prenumeration</string>
 </resources>

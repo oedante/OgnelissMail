@@ -44,6 +44,7 @@ import '../../../widgets/common/account_avatar.dart';
 import '../../../widgets/common/changed_on_server.dart';
 import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Открыть форму. [existing] — правка, иначе — новый контакт ([email] и
 /// [name] — подстановка, например из карточки человека).
@@ -431,9 +432,7 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
             padding: const EdgeInsets.only(right: Space.s),
             child: FilledButton(
               onPressed: _saving ? null : _save,
-              child: _saving
-                  ? const SizedBox(width: Sizes.iconRow, height: Sizes.iconRow, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(l10n.save),
+              child: BusyLabel(busy: _saving, child: Text(l10n.save)),
             ),
           ),
         ],

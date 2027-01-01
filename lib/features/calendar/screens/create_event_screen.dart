@@ -60,6 +60,7 @@ import '../widgets/reminder_list_editor.dart';
 import '../../../widgets/common/account_avatar.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class CreateEventScreen extends ConsumerStatefulWidget {
   /// Письмо-источник (если создаём из письма)
@@ -1068,7 +1069,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     final day = DateTime(_startDate.year, _startDate.month, _startDate.day);
     final start = day.add(const Duration(hours: 8));
     final end = day.add(const Duration(hours: 20));
-    unawaited(showDialog(context: context, barrierDismissible: false, builder: (_) => const Center(child: CircularProgressIndicator())));
+    unawaited(showDialog(context: context, barrierDismissible: false, builder: (_) => const LoadingCenter()));
     try {
       final view = await ref.read(mailEngineServiceProvider).getFreeBusy(
             account, emails: emails, startLocal: start, endLocal: end, intervalMinutes: 30);
@@ -1103,7 +1104,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     }
     final start = day.add(const Duration(hours: 8));
     final end = DateTime(last.year, last.month, last.day, 18);
-    unawaited(showDialog(context: context, barrierDismissible: false, builder: (_) => const Center(child: CircularProgressIndicator())));
+    unawaited(showDialog(context: context, barrierDismissible: false, builder: (_) => const LoadingCenter()));
     try {
       final view = await ref.read(mailEngineServiceProvider).getFreeBusy(
             account, emails: emails, startLocal: start, endLocal: end, intervalMinutes: 30);

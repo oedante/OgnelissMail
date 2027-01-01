@@ -43,6 +43,7 @@ import '../providers/auth_provider.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/account_avatar.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Ответ [AuthNotifier.allowSharedMailboxes] — словами.
 String sharedConsentText(String err, AppLocalizations l10n) => switch (err) {
@@ -266,11 +267,7 @@ class _SharedMailboxScreenState extends ConsumerState<SharedMailboxScreen> {
               onPressed: _busy ? null : () => _add(l10n),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: Space.m),
-                child: _busy
-                    ? const SizedBox(
-                        height: 20, width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(l10n.tr('sharedCheckAndAdd')),
+                child: BusyLabel(busy: _busy, child: Text(l10n.tr('sharedCheckAndAdd'))),
               ),
             ),
 

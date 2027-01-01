@@ -17,6 +17,7 @@ import 'quick_long_press.dart' show secondaryAsHold;
 import 'ui_zoom.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/ogneliss_look.dart';
+import '../ui/fit_label.dart';
 
 class TileItem {
   /// Ключ (для настроек и тестов).
@@ -226,10 +227,9 @@ class _Tile extends StatelessWidget {
                   const Spacer(),
                   ?badge,
                 ]),
-                Text(
+                FitLabel(
                   t.label,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: fg,
                     height: 1.1,

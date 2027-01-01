@@ -107,6 +107,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ogneliss/features/auth/screens/license_agreement_screen.dart';
 import 'package:ogneliss/widgets/ui/theme_quick_switch.dart';
 import 'package:ogneliss/features/contacts/phone_actions.dart';
+import 'package:ogneliss/services/rules/starter_set.dart';
 import 'package:ogneliss/services/speech/dictation.dart';
 import 'package:ogneliss/widgets/common/text_scale_cap.dart';
 
@@ -2213,6 +2214,8 @@ void main() {
         tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
             const MethodChannel('plugins.flutter.io/path_provider'), (_) async => dir.path);
         final prefs = await SharedPreferences.getInstance();
+        // Как у новой установки на этом языке.
+        await tester.runAsync(() async => StarterSet.write(prefs, await AppLocalizations.load(lang)));
         final db = (await tester.runAsync(() async {
           final db = await _db();
           await _letter(db);

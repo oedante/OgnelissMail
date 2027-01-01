@@ -319,7 +319,6 @@
     <string name="highContrastDesc">Meningkatkan kontras elemen antarmuka</string>
     <string name="currentScale">Skala saat ini</string>
     <string name="dyslexiaFontDesc">Font OpenDyslexic agar lebih mudah dibaca</string>
-    <string name="reduceMotionDesc">Kurangi animasi dan transisi</string>
     <string name="voiceControlDesc">Kendalikan aplikasi dengan suara</string>
     <string name="gestureNav">Gestur</string>
     <string name="gestureNavDesc">Gestur yang didukung aplikasi</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">Gagal menarik kembali</string>
     <string name="recallSuccess">Email ditarik kembali</string>
     <string name="redownload">Unduh ulang</string>
-    <string name="reduceMotion">Kurangi gerakan</string>
     <string name="reminder">Pengingat</string>
     <string name="meetingTitle">Judul rapat</string>
     <string name="meetingTitleHint">Rapat tentang...</string>
@@ -1822,7 +1820,7 @@
     <string name="taskNextOccurrence">Selesai — berikutnya sudah dijadwalkan</string>
     <string name="taskDeleted">Tugas dihapus</string>
     <string name="taskDetails">Detail</string>
-    <string name="quickAddHint">Tambahkan: “Laporan besok pukul 10 !”</string>
+    <string name="quickAddHint">Mis.: “Laporan besok pukul 10 !”</string>
     <string name="taskTitleHint">Apa yang perlu dilakukan?</string>
     <string name="taskNotesHint">Catatan</string>
     <string name="addDueDate">Tambahkan tenggat</string>
@@ -2322,9 +2320,6 @@
     <string name="myDayInWorkCount">{n} diproses</string>
     <string name="myDayUnreadCount">{n} belum dibaca</string>
     <string name="myDayInvite">Undangan</string>
-    <string name="uiAnimations">Animasi antarmuka</string>
-    <string name="uiAnimationsDesc">Transisi layar yang halus, baris muncul perlahan, potret berpindah dari daftar ke email</string>
-    <string name="uiAnimationsOffByMotion">Nonaktif: Kurangi gerakan sedang aktif</string>
     <string name="digestSetting">Ringkasan pagi</string>
     <string name="digestSettingDesc">Satu notifikasi senyap: rapat, tugas, dan email yang dipantau hari ini. Ketuk untuk membuka Hari saya</string>
     <string name="digestTime">Waktu ringkasan</string>
@@ -4483,9 +4478,6 @@
     <string name="searchContactFrom">Email dari pengirim</string>
     <string name="searchContactTo">Email ke penerima</string>
     <string name="startupFailed">Aplikasi tidak dapat dimulai</string>
-    <string name="uiAnimationsExpDesc">Email baru muncul perlahan, respons tombol, dan pergantian ikon</string>
-    <string name="uiAnimationsExpHint">Fitur uji coba: di sebagian ponsel animasi bisa tersendat — jika begitu, matikan. Foto pengirim tidak terbang ke email yang dibuka. Tanpa sakelar ini pun layar dan bagian berganti dengan cara yang sama — bergeser dari samping, seperti email. «Kurangi gerakan» dan setelan sistem «Hapus animasi» juga mematikan animasi ini.</string>
-    <string name="uiAnimationsReduced">Mati: «Kurangi gerakan» aktif</string>
     <string name="settingsSearchField">Cari: font, tanda tangan, suara…</string>
     <string name="mailboxesTitle">Kotak surat</string>
     <string name="manageMailboxes">Kelola kotak surat</string>
@@ -4519,7 +4511,6 @@
     <string name="mailListFeedSection">Tampilan daftar</string>
     <string name="certsDataSection">Sertifikat dan perlindungan data</string>
     <string name="logResetSection">Log dan setel ulang</string>
-    <string name="uiAnimationsHint">Di sebagian ponsel animasi bisa tersendat — jika begitu, matikan. Foto pengirim tidak terbang ke email yang dibuka. Tanpa sakelar ini pun layar dan bagian berganti dengan cara yang sama — bergeser dari samping, seperti email. «Kurangi gerakan» dan setelan sistem «Hapus animasi» juga mematikan animasi ini.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Memeriksa email baru</string>
     <string name="drawerSectionsTitle">Bagian menu samping</string>
@@ -4758,4 +4749,27 @@
     <string name="searchScopeTitle">Cari di mana</string>
     <string name="boxesOnTop">Kotak surat di atas</string>
     <string name="boxesOnTopHint">Baris kotak surat berada di atas folder, bukan di bawahnya</string>
+    <string name="motionSpeed">Kecepatan animasi</string>
+    <string name="motionOff">Tanpa animasi</string>
+    <string name="motionFast">Cepat</string>
+    <string name="motionStandard">Standar</string>
+    <string name="motionSlow">Lambat</string>
+    <string name="motionSystemOff">Animasi dinonaktifkan di setelan ponsel</string>
+    <string name="motionHint">Berlaku untuk perpindahan layar, menu, tombol, dan daftar pesan. “Tanpa animasi” menampilkan semuanya seketika. Jika animasi dimatikan di ponsel, di sini pun mati.</string>
+    <string name="catWork">Kerja</string>
+    <string name="catFinance">Keuangan</string>
+    <string name="catProjects">Proyek</string>
+    <string name="catTasks">Tugas</string>
+    <string name="catTravel">Perjalanan</string>
+    <string name="catShopping">Belanja</string>
+    <string name="catPersonal">Pribadi</string>
+    <string name="catNewsletters">Buletin</string>
+    <string name="catImportant">Penting</string>
+    <string name="catMeetings">Rapat</string>
+    <string name="ruleNameFlagHigh">Prioritas tinggi → bendera</string>
+    <string name="ruleWordInvoice">faktur</string>
+    <string name="ruleWordContract">kontrak</string>
+    <string name="ruleWordMeeting">rapat</string>
+    <string name="ruleWordInvitation">undangan</string>
+    <string name="ruleWordUnsubscribe">berhenti berlangganan</string>
 </resources>

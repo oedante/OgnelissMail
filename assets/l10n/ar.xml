@@ -319,7 +319,6 @@
     <string name="highContrastDesc">يزيد تباين عناصر الواجهة</string>
     <string name="currentScale">المقياس الحالي</string>
     <string name="dyslexiaFontDesc">خط OpenDyslexic لقراءة أفضل</string>
-    <string name="reduceMotionDesc">تقليل الرسوم المتحركة والانتقالات</string>
     <string name="voiceControlDesc">التحكم في التطبيق بالصوت</string>
     <string name="gestureNav">الإيماءات</string>
     <string name="gestureNavDesc">الإيماءات التي يدعمها التطبيق</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">تعذّر الاستدعاء</string>
     <string name="recallSuccess">تم استدعاء الرسالة</string>
     <string name="redownload">إعادة التنزيل</string>
-    <string name="reduceMotion">تقليل الحركة</string>
     <string name="reminder">تذكير</string>
     <string name="meetingTitle">عنوان الاجتماع</string>
     <string name="meetingTitleHint">اجتماع حول...</string>
@@ -2387,9 +2385,6 @@
     <string name="myDayInWorkCount">{n} قيد العمل</string>
     <string name="myDayUnreadCount">{n} غير مقروءة</string>
     <string name="myDayInvite">دعوة</string>
-    <string name="uiAnimations">حركات الواجهة</string>
-    <string name="uiAnimationsDesc">انتقالات سلسة بين الشاشات، وظهور تدريجي للأسطر، وانتقال الصورة الرمزية من القائمة إلى الرسالة</string>
-    <string name="uiAnimationsOffByMotion">متوقفة: خيار «تقليل الحركة» مفعّل</string>
     <string name="digestSetting">ملخص الصباح</string>
     <string name="digestSettingDesc">إشعار هادئ واحد: اجتماعات اليوم ومهامه والرسائل قيد المتابعة. يفتح النقر «يومي»</string>
     <string name="digestTime">وقت الملخص</string>
@@ -4613,9 +4608,6 @@
     <string name="searchContactFrom">رسائل المرسل</string>
     <string name="searchContactTo">رسائل إلى المستلم</string>
     <string name="startupFailed">تعذّر تشغيل التطبيق</string>
-    <string name="uiAnimationsExpDesc">ظهور الرسائل الجديدة واستجابة الأزرار وتبدّل الأيقونات</string>
-    <string name="uiAnimationsExpHint">ميزة تجريبية: قد تتقطّع الحركات على بعض الهواتف — عندها أوقفها. لا تطير صورة المرسل إلى الرسالة المفتوحة. حتى دون هذا المفتاح تتبدّل الشاشات والأقسام بالطريقة نفسها — انزلاقًا من الجانب، مثل الرسالة. «تقليل الحركة» وإعداد النظام «إزالة الحركات» يوقفان هذه الحركات أيضًا.</string>
-    <string name="uiAnimationsReduced">متوقف: «تقليل الحركة» مفعّل</string>
     <string name="settingsSearchField">ابحث: الخط، التوقيع، الصوت…</string>
     <string name="mailboxesTitle">صناديق البريد</string>
     <string name="manageMailboxes">إدارة صناديق البريد</string>
@@ -4649,7 +4641,6 @@
     <string name="mailListFeedSection">عرض القائمة</string>
     <string name="certsDataSection">الشهادات وحماية البيانات</string>
     <string name="logResetSection">السجل وإعادة الضبط</string>
-    <string name="uiAnimationsHint">قد تتقطّع الحركات على بعض الهواتف — عندها أوقفها. لا تطير صورة المرسل إلى الرسالة المفتوحة. حتى دون هذا المفتاح تتبدّل الشاشات والأقسام بالطريقة نفسها — انزلاقًا من الجانب، مثل الرسالة. «تقليل الحركة» وإعداد النظام «إزالة الحركات» يوقفان هذه الحركات أيضًا.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">جارٍ التحقق من البريد الجديد</string>
     <string name="drawerSectionsTitle">أقسام القائمة الجانبية</string>
@@ -4888,4 +4879,27 @@
     <string name="searchScopeTitle">مكان البحث</string>
     <string name="boxesOnTop">صناديق البريد في الأعلى</string>
     <string name="boxesOnTopHint">صف صناديق البريد فوق المجلدات وليس أسفلها</string>
+    <string name="motionSpeed">سرعة الحركات</string>
+    <string name="motionOff">بلا حركات</string>
+    <string name="motionFast">سريعة</string>
+    <string name="motionStandard">عادية</string>
+    <string name="motionSlow">بطيئة</string>
+    <string name="motionSystemOff">الحركات متوقفة في إعدادات الهاتف</string>
+    <string name="motionHint">تنطبق على الانتقال بين الشاشات والقوائم والأزرار وشريط الرسائل. «بلا حركات» تُظهر كل شيء فورًا. إذا كانت الحركات متوقفة في الهاتف، فهي متوقفة هنا أيضًا.</string>
+    <string name="catWork">العمل</string>
+    <string name="catFinance">المالية</string>
+    <string name="catProjects">المشاريع</string>
+    <string name="catTasks">المهام</string>
+    <string name="catTravel">السفر</string>
+    <string name="catShopping">المشتريات</string>
+    <string name="catPersonal">شخصي</string>
+    <string name="catNewsletters">النشرات البريدية</string>
+    <string name="catImportant">مهم</string>
+    <string name="catMeetings">الاجتماعات</string>
+    <string name="ruleNameFlagHigh">أهمية عالية ← علامة</string>
+    <string name="ruleWordInvoice">فاتورة</string>
+    <string name="ruleWordContract">عقد</string>
+    <string name="ruleWordMeeting">اجتماع</string>
+    <string name="ruleWordInvitation">دعوة</string>
+    <string name="ruleWordUnsubscribe">إلغاء الاشتراك</string>
 </resources>

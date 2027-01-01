@@ -16,6 +16,7 @@ import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import 'image_actions.dart';
 import 'inline_notice.dart' show showInlineError, showInlineNotice;
+import '../../core/utils/motion.dart';
 
 /// Картинка без уменьшения: data URI или https-ссылка.
 ImageProvider? fullPhotoImage(String? photo) {
@@ -56,18 +57,17 @@ Future<void> showPhotoViewer(BuildContext context, {required String photo, Strin
 /// (кнопки — только когда задано); [name] — имя файла, если известно.
 Future<void> showImageViewer(BuildContext context, ImageProvider image,
     {String? title, Future<Uint8List?> Function()? bytes, String? name}) {
-  final reduce = MediaQuery.of(context).disableAnimations;
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).closeButtonLabel,
     barrierColor: Colors.black.withValues(alpha: 0.92),
-    transitionDuration: reduce ? Duration.zero : const Duration(milliseconds: 200),
+    transitionDuration: Motion.ms(context, Motion.sheet),
     pageBuilder: (ctx, _, _) => _PhotoView(image: image, title: title, bytes: bytes, name: name),
     transitionBuilder: (ctx, anim, _, child) => FadeTransition(
-      opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+      opacity: CurvedAnimation(parent: anim, curve: Motion.enter),
       child: ScaleTransition(
-        scale: Tween(begin: 0.92, end: 1.0).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+        scale: Tween(begin: 0.92, end: 1.0).animate(CurvedAnimation(parent: anim, curve: Motion.enter)),
         child: child,
       ),
     ),

@@ -44,6 +44,8 @@ import '../../../core/utils/reorder_index.dart';
 import '../../contacts/phone_actions.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../core/utils/motion.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Задача из письма: карточка задачи с названием из темы (без «Re:»,
 /// «Fwd:»), сроком из темы («обновить до 17:00 10.10.2026» → 10.10, 17:00)
@@ -364,9 +366,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
         const Spacer(),
         FilledButton(
           onPressed: _saving ? null : _save,
-          child: _saving
-              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(_isNew ? l10n.tr('add') : l10n.tr('save')),
+          child: BusyLabel(busy: _saving, child: Text(_isNew ? l10n.tr('add') : l10n.tr('save'))),
         ),
       ],
     );
@@ -904,7 +904,8 @@ class _RoundCheck extends StatelessWidget {
       },
       radius: size,
       child: SizedBox.fromSize(size: area, child: Center(widthFactor: 1, heightFactor: 1, child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
+        duration: Motion.ms(context, Motion.press),
+        curve: Motion.enter,
         width: size,
         height: size,
         decoration: BoxDecoration(

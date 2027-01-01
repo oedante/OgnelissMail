@@ -30,6 +30,7 @@ import '../../../core/utils/app_date_format.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/zip_names.dart';
 import '../../../widgets/ui/file_type_icon.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 enum PackedKind { zip, tar, tgz, tbz, txz, gz, bz2, xz }
 
@@ -473,7 +474,7 @@ class _ZipViewState extends State<ZipView> {
     final theme = Theme.of(context);
     final muted = AppColors.mutedText(context);
     final entries = _entries;
-    if (entries == null) return const Center(child: CircularProgressIndicator());
+    if (entries == null) return const LoadingCenter();
     final here = _here();
     final files = entries.where((e) => !e.isDir).toList();
     final total = files.fold<int>(0, (s, e) => s + (e.size > 0 ? e.size : 0));
@@ -511,9 +512,7 @@ class _ZipViewState extends State<ZipView> {
                 alignment: Alignment.centerRight,
                 child: FilledButton(
                   onPressed: _checking ? null : _submitPassword,
-                  child: _checking
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(l10n.tr('zipOpen')),
+                  child: BusyLabel(busy: _checking, child: Text(l10n.tr('zipOpen'))),
                 ),
               ),
             ]),

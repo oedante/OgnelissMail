@@ -664,7 +664,7 @@ extension _MyDayBoard on _MyDayScreenState {
     final l10n = AppLocalizations.of(context);
     return AnimatedOpacity(
       opacity: _boardDragging == c.key ? 0.35 : 1,
-      duration: const Duration(milliseconds: 120),
+      duration: Motion.ms(context, Motion.press),
       child: Padding(
       padding: const EdgeInsets.only(bottom: Space.xs),
       child: Material(

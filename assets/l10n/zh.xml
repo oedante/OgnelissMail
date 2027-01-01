@@ -319,7 +319,6 @@
     <string name="highContrastDesc">提高界面元素的对比度</string>
     <string name="currentScale">当前缩放比例</string>
     <string name="dyslexiaFontDesc">使用 OpenDyslexic 字体，提升可读性</string>
-    <string name="reduceMotionDesc">减少动画和过渡效果</string>
     <string name="voiceControlDesc">用语音控制应用</string>
     <string name="gestureNav">手势</string>
     <string name="gestureNavDesc">应用支持哪些手势</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">撤回失败</string>
     <string name="recallSuccess">邮件已撤回</string>
     <string name="redownload">重新下载</string>
-    <string name="reduceMotion">减少动态效果</string>
     <string name="reminder">提醒</string>
     <string name="meetingTitle">会议标题</string>
     <string name="meetingTitleHint">关于...的会议</string>
@@ -2322,9 +2320,6 @@
     <string name="myDayInWorkCount">{n} 封处理中</string>
     <string name="myDayUnreadCount">{n} 封未读</string>
     <string name="myDayInvite">邀请</string>
-    <string name="uiAnimations">界面动画</string>
-    <string name="uiAnimationsDesc">平滑的界面切换、列表行渐显、头像从列表移动到邮件中</string>
-    <string name="uiAnimationsOffByMotion">已关闭：已开启“减少动态效果”</string>
     <string name="digestSetting">早间摘要</string>
     <string name="digestSettingDesc">一条安静的通知：今天的会议、任务和跟进中的邮件。点按打开“我的一天”</string>
     <string name="digestTime">摘要时间</string>
@@ -4483,9 +4478,6 @@
     <string name="searchContactFrom">发件人的邮件</string>
     <string name="searchContactTo">发给收件人的邮件</string>
     <string name="startupFailed">无法启动应用</string>
-    <string name="uiAnimationsExpDesc">新邮件渐显、按钮反馈和图标切换</string>
-    <string name="uiAnimationsExpHint">试用功能：部分手机上动画可能卡顿，此时请关闭。打开邮件时发件人头像不会飞入。即使不开此开关，屏幕和各分区也以同样方式切换——像邮件一样从侧面滑入。「减少动态效果」和系统的「移除动画」也会关闭这些动画。</string>
-    <string name="uiAnimationsReduced">已关闭：「减少动态效果」已开启</string>
     <string name="settingsSearchField">搜索：字体、签名、声音…</string>
     <string name="mailboxesTitle">邮箱</string>
     <string name="manageMailboxes">管理邮箱</string>
@@ -4519,7 +4511,6 @@
     <string name="mailListFeedSection">列表视图</string>
     <string name="certsDataSection">证书和数据保护</string>
     <string name="logResetSection">日志和重置</string>
-    <string name="uiAnimationsHint">部分手机上动画可能卡顿，此时请关闭。打开邮件时发件人头像不会飞入。即使不开此开关，屏幕和各分区也以同样方式切换——像邮件一样从侧面滑入。「减少动态效果」和系统的「移除动画」也会关闭这些动画。</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">正在检查新邮件</string>
     <string name="drawerSectionsTitle">侧边菜单的分区</string>
@@ -4758,4 +4749,27 @@
     <string name="searchScopeTitle">搜索位置</string>
     <string name="boxesOnTop">邮箱置顶</string>
     <string name="boxesOnTopHint">邮箱行显示在文件夹上方，而不是下方</string>
+    <string name="motionSpeed">动画速度</string>
+    <string name="motionOff">无动画</string>
+    <string name="motionFast">快</string>
+    <string name="motionStandard">标准</string>
+    <string name="motionSlow">慢</string>
+    <string name="motionSystemOff">手机设置中已关闭动画</string>
+    <string name="motionHint">适用于界面切换、菜单、按钮和邮件列表。“无动画”会立即显示所有内容。如果手机中已关闭动画，此处也会关闭。</string>
+    <string name="catWork">工作</string>
+    <string name="catFinance">财务</string>
+    <string name="catProjects">项目</string>
+    <string name="catTasks">任务</string>
+    <string name="catTravel">旅行</string>
+    <string name="catShopping">购物</string>
+    <string name="catPersonal">个人</string>
+    <string name="catNewsletters">订阅邮件</string>
+    <string name="catImportant">重要</string>
+    <string name="catMeetings">会议</string>
+    <string name="ruleNameFlagHigh">高重要性 → 标记</string>
+    <string name="ruleWordInvoice">发票</string>
+    <string name="ruleWordContract">合同</string>
+    <string name="ruleWordMeeting">会议</string>
+    <string name="ruleWordInvitation">邀请</string>
+    <string name="ruleWordUnsubscribe">退订</string>
 </resources>

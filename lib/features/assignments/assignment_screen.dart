@@ -41,6 +41,7 @@ import 'assignment_widgets.dart';
 import '../../core/utils/clock_format.dart';
 import '../../widgets/common/bottom_notices.dart';
 import '../../widgets/common/text_scale_cap.dart';
+import '../../widgets/ui/motion_widgets.dart';
 
 class AssignmentScreen extends ConsumerWidget {
   final String id;
@@ -56,7 +57,7 @@ class AssignmentScreen extends ConsumerWidget {
     if (v == null) {
       return Scaffold(
         appBar: AppBar(title: BarTitle(l10n.tr('assignTitle'))),
-        body: list == null ? const Center(child: CircularProgressIndicator()) : const SizedBox.shrink(),
+        body: list == null ? const LoadingCenter() : const SizedBox.shrink(),
       );
     }
     // Проект с этапами — свой экран (этапы, план, файлы, история).

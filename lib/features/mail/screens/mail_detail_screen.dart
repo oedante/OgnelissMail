@@ -165,6 +165,9 @@ import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/motion_widgets.dart';
+import '../../../core/utils/motion.dart';
+import '../widgets/pending_send_strip.dart';
 
 class MailDetailScreen extends ConsumerStatefulWidget {
   final String emailId;
@@ -211,7 +214,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   /// Верхняя и нижняя панели на низком экране (телефон в альбомной
   /// ориентации, 05.12.2026): 1 — видны, 0 — спрятаны прокруткой вниз.
   late final AnimationController _bars =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 180), value: 1);
+      AnimationController(vsync: this, duration: Motion.time(Motion.expand), value: 1);
 
   /// Прокрутка письма прячет или возвращает панели — только на низком
   /// экране, не при поиске в письме и не пока набирают ответ.
@@ -1837,7 +1840,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     if (_isLoading) {
       return Scaffold(
         appBar: TextScaleCapBar(child: AppBar()),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const LoadingCenter(),
       );
     }
 
@@ -2230,9 +2233,11 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       // Scaffold сама не поднимается.
       bottomNavigationBar: BottomObstacle(child: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: _hideableBottom(
-          low,
-          wide ? _wideReplyBar(theme, email) : _buildBottomBar(context, theme, l10n, email, settings),
+        child: WithPendingSends(
+          child: _hideableBottom(
+            low,
+            wide ? _wideReplyBar(theme, email) : _buildBottomBar(context, theme, l10n, email, settings),
+          ),
         ),
       )),
     ),

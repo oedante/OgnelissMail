@@ -148,6 +148,7 @@ import '../../../widgets/common/tap_area.dart';
 import '../../../core/utils/motion.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class MailListScreen extends ConsumerStatefulWidget {
   const MailListScreen({super.key});
@@ -156,7 +157,8 @@ class MailListScreen extends ConsumerStatefulWidget {
   ConsumerState<MailListScreen> createState() => _MailListScreenState();
 }
 
-class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBindingObserver {
+class _MailListScreenState extends ConsumerState<MailListScreen>
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   /// Полоса края экрана, от которой свайп открывает меню (2.2.0).
   static const double _menuEdge = 10;
 
@@ -573,6 +575,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
 
   @override
   void dispose() {
+    _feedFade.dispose();
     _dragSelect.stop();
     WidgetsBinding.instance.removeObserver(this);
     _warmTimer?.cancel();
@@ -1695,6 +1698,12 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   /// по нему не проходят), заготовки — только если загрузка дольше.
   static const _keepPreviousFor = Duration(milliseconds: 350);
   EmailListState? _lastLoaded;
+
+  /// Лента другого ящика или папки проявляется на месте прежней: видно, что
+  /// содержимое сменилось (docs/design/MOTION.md).
+  late final AnimationController _feedFade = AnimationController(vsync: this, value: 1);
+  late final Animation<double> _feedOpacity =
+      _feedFade.drive(Tween(begin: 0.35, end: 1.0).chain(CurveTween(curve: Motion.enter)));
   DateTime? _loadingSince;
   Timer? _skeletonTimer;
   bool _showedPrevious = false;
@@ -1713,12 +1722,17 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         // Новый список — с начала, как раньше после заготовок (список
         // прежнего ящика мог быть прокручен).
         _showedPrevious = false;
+        if (!Motion.off(context)) {
+          _feedFade
+            ..duration = Motion.time(Motion.swap)
+            ..forward(from: 0).ignore();
+        }
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _scrollController.hasClients && _scrollController.offset > 0) _scrollController.jumpTo(0);
         });
       }
       if (!_isSearching) _lastLoaded = emailState;
-      return _buildBody(emailState, theme, l10n, settings);
+      return FadeTransition(opacity: _feedOpacity, child: _buildBody(emailState, theme, l10n, settings));
     }
     final prev = _lastLoaded;
     final since = _loadingSince ??= DateTime.now();
@@ -1731,7 +1745,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       _showedPrevious = true;
       return IgnorePointer(child: _buildBody(prev, theme, l10n, settings));
     }
-    return _buildBody(emailState, theme, l10n, settings);
+    return FadeTransition(opacity: _feedOpacity, child: _buildBody(emailState, theme, l10n, settings));
   }
 
   Widget _buildBody(
@@ -1997,7 +2011,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         child: ValueListenableBuilder<int>(
           valueListenable: _newAbove,
           builder: (context, n, _) => AnimatedSwitcher(
-            duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 200),
+            duration: Motion.ms(context, Motion.expand),
             child: n <= 0
                 ? const SizedBox.shrink()
                 : Center(
@@ -2017,7 +2031,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             valueListenable: _floatVisible,
             builder: (context, visible, _) => AnimatedOpacity(
               opacity: visible ? 1 : 0,
-              duration: const Duration(milliseconds: 180),
+              duration: Motion.ms(context, Motion.swap),
               child: ValueListenableBuilder<String?>(
                 valueListenable: _floatLabel,
                 builder: (context, label, _) =>
@@ -2439,8 +2453,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         // Отпустили дальше 40 % — строка сама доезжает до конца и действие
         // срабатывает (по умолчанию было 75 %).
         dismissThreshold: _swipeArmAt,
-        dismissalDuration: const Duration(milliseconds: 220),
-        resizeDuration: const Duration(milliseconds: 220),
+        dismissalDuration: Motion.time(Motion.expand),
+        resizeDuration: Motion.time(Motion.expand),
         closeOnCancel: true,
         // Строка уходит из ленты, только когда всё решено (07.11.2026):
         // «Удалить навсегда?», нет папки «Архив» — вопрос до ухода строки.
@@ -2488,8 +2502,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       extentRatio: 0.5,
       dismissible: SafeDismissiblePane(
         dismissThreshold: _swipeArmAtPair,
-        dismissalDuration: const Duration(milliseconds: 220),
-        resizeDuration: const Duration(milliseconds: 220),
+        dismissalDuration: Motion.time(Motion.expand),
+        resizeDuration: Motion.time(Motion.expand),
         closeOnCancel: true,
         confirmDismiss: removes
             ? () => _confirmSwipeRemoval(primary, email, l10n)
@@ -2839,7 +2853,10 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         // Сменили место — диктор называет новое.
         child: Semantics(
           liveRegion: true,
-          child: TextButton(
+          child: ChangeGlow(
+            value: scope,
+            borderRadius: Radii.chipAll,
+            child: TextButton(
             key: const ValueKey('search_scope'),
             style: TextButton.styleFrom(
                 minimumSize: Size(0, UiZoom.tap(context)), padding: const EdgeInsets.symmetric(horizontal: Space.s)),
@@ -2850,7 +2867,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
               Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
               Icon(AppIcons.arrow_drop_down, color: scheme.onSurfaceVariant),
             ]),
-          ),
+          )),
         ),
       ),
     );
@@ -3042,7 +3059,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
             atEdge: pane.atEdge,
             extentRatio: pane.extentRatio,
             armAt: pane.armAt,
-            animated: settings.swipeAnimated && !settings.reduceMotion,
+            animated: settings.swipeAnimated && !Motion.off(context),
             second: _secondStep,
             background: bg,
           ),

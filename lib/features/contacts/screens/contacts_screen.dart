@@ -64,6 +64,7 @@ import '../../../core/errors/error_text.dart';
 import '../../../core/utils/motion.dart';
 import '../../../widgets/common/glass_surface.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class ContactsScreen extends ConsumerStatefulWidget {
   const ContactsScreen({super.key});
@@ -252,7 +253,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     }
     if (!_listController.hasClients) return;
     final max = _listController.position.maxScrollExtent;
-    Motion.scrollTo(context, _listController, offset.clamp(0.0, max), milliseconds: 250, curve: Curves.easeOut);
+    Motion.scrollTo(context, _listController, offset.clamp(0.0, max));
   }
 
   @override
@@ -395,7 +396,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     }()),
               builder: (context, snap) {
                 if (snap.connectionState == ConnectionState.waiting && !snap.hasData) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const LoadingCenter();
                 }
                 final contacts = snap.data ?? [];
                 final q = _norm(_search.trim());

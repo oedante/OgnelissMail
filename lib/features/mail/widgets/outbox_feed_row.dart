@@ -24,6 +24,7 @@ import '../../../l10n/app_localizations.dart';
 import '../screens/outbox_screen.dart' show OutboxItem, outboxItemsProvider;
 import 'pending_send_strip.dart' show sendingInText;
 import '../../../core/utils/clock_format.dart';
+import '../../../core/utils/motion.dart';
 
 /// Письмо — строка «Исходящих» в ленте: отсчёт перед отправкой (Undo Send).
 bool isOutboxFeedEmail(EmailModel e) => e.folderId == 'outbox' && e.id.startsWith('undosend_');
@@ -69,7 +70,7 @@ class OutboxFeedRow extends ConsumerStatefulWidget {
 
 class _OutboxFeedRowState extends ConsumerState<OutboxFeedRow> with SingleTickerProviderStateMixin {
   late final AnimationController _wave =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+      AnimationController(vsync: this, duration: Motion.time(1600));
   Timer? _tick;
   bool _busy = false;
 

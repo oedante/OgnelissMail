@@ -38,6 +38,7 @@ import '../../../widgets/common/sync_progress_indicator.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../providers/mail_providers.dart';
 import '../../../widgets/common/account_avatar.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 Future<void> showMailCheckSheet(BuildContext context) => showAppSheet<void>(
       context: context,
@@ -228,9 +229,7 @@ class _MailCheckSheetState extends ConsumerState<_MailCheckSheet> {
           const SizedBox(height: Space.l),
           FilledButton.icon(
             onPressed: _checking ? null : _checkNow,
-            icon: _checking
-                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(AppIcons.sync),
+            icon: BusyIcon(busy: _checking, icon: const Icon(AppIcons.sync)),
             label: Text(l10n.tr(_checking ? 'mailCheckRunning' : 'mailCheckNow')),
           ),
         ],

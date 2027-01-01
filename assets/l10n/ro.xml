@@ -319,7 +319,6 @@
     <string name="highContrastDesc">Mărește contrastul elementelor interfeței</string>
     <string name="currentScale">Scara curentă</string>
     <string name="dyslexiaFontDesc">Fontul OpenDyslexic pentru o lizibilitate mai bună</string>
-    <string name="reduceMotionDesc">Reduce animațiile și tranzițiile</string>
     <string name="voiceControlDesc">Controlează aplicația cu vocea</string>
     <string name="gestureNav">Gesturi</string>
     <string name="gestureNavDesc">Ce gesturi acceptă aplicația</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">Retragerea a eșuat</string>
     <string name="recallSuccess">Mesaj retras</string>
     <string name="redownload">Descarcă din nou</string>
-    <string name="reduceMotion">Redu mișcarea</string>
     <string name="reminder">Memento</string>
     <string name="meetingTitle">Titlul întâlnirii</string>
     <string name="meetingTitleHint">Întâlnire despre...</string>
@@ -2350,9 +2348,6 @@
     <string name="myDayInWorkCount">{n} în lucru</string>
     <string name="myDayUnreadCount">{n} necitite</string>
     <string name="myDayInvite">Invitație</string>
-    <string name="uiAnimations">Animații în interfață</string>
-    <string name="uiAnimationsDesc">Tranziții fluide între ecrane, rândurile apar treptat, portretul se mută din listă în mesaj</string>
-    <string name="uiAnimationsOffByMotion">Dezactivat: este activată opțiunea Redu mișcarea</string>
     <string name="digestSetting">Rezumat de dimineață</string>
     <string name="digestSettingDesc">O singură notificare discretă: întâlnirile, activitățile și mesajele urmărite de azi. Atingerea deschide Ziua mea</string>
     <string name="digestTime">Ora rezumatului</string>
@@ -4537,9 +4532,6 @@
     <string name="searchContactFrom">E-mailuri de la expeditor</string>
     <string name="searchContactTo">E-mailuri către destinatar</string>
     <string name="startupFailed">Aplicația nu a putut porni</string>
-    <string name="uiAnimationsExpDesc">Apariția e-mailurilor noi, răspunsul butoanelor și schimbarea pictogramelor</string>
-    <string name="uiAnimationsExpHint">Funcție în probă: pe unele telefoane animațiile pot sacada — atunci dezactivați-o. Fotografia expeditorului nu zboară în e-mailul deschis. Și fără acest comutator, ecranele și secțiunile se schimbă la fel — glisând din lateral, ca un e-mail. „Redu mișcarea” și setarea de sistem „Elimină animațiile” dezactivează și aceste animații.</string>
-    <string name="uiAnimationsReduced">Dezactivat: „Redu mișcarea” este activat</string>
     <string name="settingsSearchField">Caută: font, semnătură, sunet…</string>
     <string name="mailboxesTitle">Căsuțe de e-mail</string>
     <string name="manageMailboxes">Gestionează căsuțele</string>
@@ -4573,7 +4565,6 @@
     <string name="mailListFeedSection">Vizualizare listă</string>
     <string name="certsDataSection">Certificate și protecția datelor</string>
     <string name="logResetSection">Jurnal și resetare</string>
-    <string name="uiAnimationsHint">Pe unele telefoane animațiile pot sacada — atunci dezactivați-le. Fotografia expeditorului nu zboară în e-mailul deschis. Și fără acest comutator, ecranele și secțiunile se schimbă la fel — glisând din lateral, ca un e-mail. „Redu mișcarea” și setarea de sistem „Elimină animațiile” dezactivează și aceste animații.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Se caută e-mailuri noi</string>
     <string name="drawerSectionsTitle">Secțiunile meniului lateral</string>
@@ -4812,4 +4803,27 @@
     <string name="searchScopeTitle">Unde căutați</string>
     <string name="boxesOnTop">Căsuțe sus</string>
     <string name="boxesOnTopHint">Rândul de căsuțe este deasupra dosarelor, nu dedesubt</string>
+    <string name="motionSpeed">Viteza animațiilor</string>
+    <string name="motionOff">Fără animații</string>
+    <string name="motionFast">Rapidă</string>
+    <string name="motionStandard">Standard</string>
+    <string name="motionSlow">Lentă</string>
+    <string name="motionSystemOff">Animațiile sunt dezactivate în setările telefonului</string>
+    <string name="motionHint">Se aplică la schimbarea ecranelor, meniuri, butoane și lista de mesaje. „Fără animații” arată totul imediat. Dacă animațiile sunt dezactivate în telefon, sunt dezactivate și aici.</string>
+    <string name="catWork">Serviciu</string>
+    <string name="catFinance">Finanțe</string>
+    <string name="catProjects">Proiecte</string>
+    <string name="catTasks">Sarcini</string>
+    <string name="catTravel">Călătorii</string>
+    <string name="catShopping">Cumpărături</string>
+    <string name="catPersonal">Personal</string>
+    <string name="catNewsletters">Buletine</string>
+    <string name="catImportant">Important</string>
+    <string name="catMeetings">Întâlniri</string>
+    <string name="ruleNameFlagHigh">Importanță ridicată → steag</string>
+    <string name="ruleWordInvoice">factură</string>
+    <string name="ruleWordContract">contract</string>
+    <string name="ruleWordMeeting">întâlnire</string>
+    <string name="ruleWordInvitation">invitație</string>
+    <string name="ruleWordUnsubscribe">dezabonare</string>
 </resources>

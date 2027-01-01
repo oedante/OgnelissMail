@@ -319,7 +319,6 @@
     <string name="highContrastDesc">Zvyšuje kontrast prvkov rozhrania</string>
     <string name="currentScale">Aktuálna mierka</string>
     <string name="dyslexiaFontDesc">Písmo OpenDyslexic pre lepšiu čitateľnosť</string>
-    <string name="reduceMotionDesc">Obmedzí animácie a prechody</string>
     <string name="voiceControlDesc">Ovládanie aplikácie hlasom</string>
     <string name="gestureNav">Gestá</string>
     <string name="gestureNavDesc">Aké gestá aplikácia podporuje</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">Odvolanie zlyhalo</string>
     <string name="recallSuccess">Správa bola odvolaná</string>
     <string name="redownload">Stiahnuť znova</string>
-    <string name="reduceMotion">Obmedziť pohyb</string>
     <string name="reminder">Pripomienka</string>
     <string name="meetingTitle">Názov stretnutia</string>
     <string name="meetingTitleHint">Stretnutie na tému...</string>
@@ -2356,9 +2354,6 @@
     <string name="myDayInWorkCount">{n} rozpracovaných</string>
     <string name="myDayUnreadCount">{n} neprečít.</string>
     <string name="myDayInvite">Pozvánka</string>
-    <string name="uiAnimations">Animácie rozhrania</string>
-    <string name="uiAnimationsDesc">Plynulé prechody obrazoviek, riadky sa postupne zobrazujú, portrét sa presúva zo zoznamu do správy</string>
-    <string name="uiAnimationsOffByMotion">Vypnuté: je zapnuté Obmedziť pohyb</string>
     <string name="digestSetting">Ranný súhrn</string>
     <string name="digestSettingDesc">Jedno tiché upozornenie: dnešné stretnutia, úlohy a sledované správy. Klepnutím sa otvorí Môj deň</string>
     <string name="digestTime">Čas súhrnu</string>
@@ -4543,9 +4538,6 @@
     <string name="searchContactFrom">E-maily od odosielateľa</string>
     <string name="searchContactTo">E-maily príjemcovi</string>
     <string name="startupFailed">Aplikáciu sa nepodarilo spustiť</string>
-    <string name="uiAnimationsExpDesc">Zobrazovanie nových e-mailov, odozva tlačidiel a zmena ikon</string>
-    <string name="uiAnimationsExpHint">Skúšobná funkcia: na niektorých telefónoch sa animácie môžu trhať — vtedy ju vypnite. Fotka odosielateľa do otvoreného e-mailu nepreletí. Aj bez tohto prepínača sa obrazovky a sekcie menia rovnako — zasunutím zboku, ako e-mail. „Obmedziť pohyb“ a systémové „Odstrániť animácie“ vypínajú aj tieto animácie.</string>
-    <string name="uiAnimationsReduced">Vypnuté: je zapnuté „Obmedziť pohyb“</string>
     <string name="settingsSearchField">Hľadať: písmo, podpis, zvuk…</string>
     <string name="mailboxesTitle">Poštové schránky</string>
     <string name="manageMailboxes">Správa schránok</string>
@@ -4579,7 +4571,6 @@
     <string name="mailListFeedSection">Zobrazenie zoznamu</string>
     <string name="certsDataSection">Certifikáty a ochrana údajov</string>
     <string name="logResetSection">Denník a obnovenie</string>
-    <string name="uiAnimationsHint">Na niektorých telefónoch sa animácie môžu trhať — vtedy ich vypnite. Fotka odosielateľa do otvoreného e-mailu nepreletí. Aj bez tohto prepínača sa obrazovky a sekcie menia rovnako — zasunutím zboku, ako e-mail. „Obmedziť pohyb“ a systémové „Odstrániť animácie“ vypínajú aj tieto animácie.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Kontrola novej pošty</string>
     <string name="drawerSectionsTitle">Časti bočného menu</string>
@@ -4818,4 +4809,27 @@
     <string name="searchScopeTitle">Kde hľadať</string>
     <string name="boxesOnTop">Schránky hore</string>
     <string name="boxesOnTopHint">Rad schránok je nad priečinkami, nie pod nimi</string>
+    <string name="motionSpeed">Rýchlosť animácií</string>
+    <string name="motionOff">Bez animácií</string>
+    <string name="motionFast">Rýchla</string>
+    <string name="motionStandard">Štandardná</string>
+    <string name="motionSlow">Pomalá</string>
+    <string name="motionSystemOff">Animácie sú vypnuté v nastaveniach telefónu</string>
+    <string name="motionHint">Platí pre prechody medzi obrazovkami, ponuky, tlačidlá a zoznam správ. „Bez animácií“ zobrazí všetko okamžite. Ak sú animácie vypnuté v telefóne, sú vypnuté aj tu.</string>
+    <string name="catWork">Práca</string>
+    <string name="catFinance">Financie</string>
+    <string name="catProjects">Projekty</string>
+    <string name="catTasks">Úlohy</string>
+    <string name="catTravel">Cestovanie</string>
+    <string name="catShopping">Nákupy</string>
+    <string name="catPersonal">Osobné</string>
+    <string name="catNewsletters">Newslettery</string>
+    <string name="catImportant">Dôležité</string>
+    <string name="catMeetings">Stretnutia</string>
+    <string name="ruleNameFlagHigh">Vysoká dôležitosť → vlajka</string>
+    <string name="ruleWordInvoice">faktúra</string>
+    <string name="ruleWordContract">zmluva</string>
+    <string name="ruleWordMeeting">stretnutie</string>
+    <string name="ruleWordInvitation">pozvánka</string>
+    <string name="ruleWordUnsubscribe">odhlásiť odber</string>
 </resources>

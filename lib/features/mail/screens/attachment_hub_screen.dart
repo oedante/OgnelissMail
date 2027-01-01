@@ -50,6 +50,7 @@ import '../../../widgets/common/quick_long_press.dart' show SecondaryTap, second
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Модель вложения в хабе
 class AttachmentHubItem {
@@ -686,7 +687,7 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
                   }).toList(),
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const LoadingCenter(),
               error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
             ),
           ),

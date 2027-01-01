@@ -319,7 +319,6 @@
     <string name="highContrastDesc">इंटरफ़ेस तत्वों का कंट्रास्ट बढ़ाता है</string>
     <string name="currentScale">मौजूदा स्केल</string>
     <string name="dyslexiaFontDesc">बेहतर पठनीयता के लिए OpenDyslexic फ़ॉन्ट</string>
-    <string name="reduceMotionDesc">एनिमेशन और ट्रांज़िशन कम करें</string>
     <string name="voiceControlDesc">आवाज़ से ऐप चलाएं</string>
     <string name="gestureNav">जेस्चर</string>
     <string name="gestureNavDesc">ऐप में कौन-से जेस्चर काम करते हैं</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">वापस नहीं लिया जा सका</string>
     <string name="recallSuccess">ईमेल वापस ले लिया गया</string>
     <string name="redownload">फिर से डाउनलोड करें</string>
-    <string name="reduceMotion">गति कम करें</string>
     <string name="reminder">रिमाइंडर</string>
     <string name="meetingTitle">मीटिंग का शीर्षक</string>
     <string name="meetingTitleHint">मीटिंग का विषय...</string>
@@ -2335,9 +2333,6 @@
     <string name="myDayInWorkCount">{n} जारी हैं</string>
     <string name="myDayUnreadCount">{n} अपठित</string>
     <string name="myDayInvite">आमंत्रण</string>
-    <string name="uiAnimations">इंटरफ़ेस एनिमेशन</string>
-    <string name="uiAnimationsDesc">स्क्रीन के बीच सहज ट्रांज़िशन, पंक्तियां धीरे-धीरे उभरती हैं, पोर्ट्रेट सूची से ईमेल में जाता है</string>
-    <string name="uiAnimationsOffByMotion">बंद है: “गति कम करें” चालू है</string>
     <string name="digestSetting">सुबह का सारांश</string>
     <string name="digestSettingDesc">एक शांत सूचना: आज की मीटिंग, कार्य और निगरानी में रखे ईमेल। टैप करने पर “मेरा दिन” खुलता है</string>
     <string name="digestTime">सारांश का समय</string>
@@ -4509,9 +4504,6 @@
     <string name="searchContactFrom">प्रेषक के ईमेल</string>
     <string name="searchContactTo">प्राप्तकर्ता को ईमेल</string>
     <string name="startupFailed">ऐप शुरू नहीं हो सका</string>
-    <string name="uiAnimationsExpDesc">नए ईमेल का धीरे से दिखना, बटनों की प्रतिक्रिया और आइकन बदलना</string>
-    <string name="uiAnimationsExpHint">परीक्षण सुविधा: कुछ फ़ोन पर एनिमेशन अटक सकते हैं — तब इसे बंद करें। ईमेल खोलने पर भेजने वाले की फ़ोटो उड़कर नहीं जाती। इस स्विच के बिना भी स्क्रीन और अनुभाग एक ही तरह बदलते हैं — ईमेल की तरह किनारे से खिसककर। «गति कम करें» और सिस्टम की «एनिमेशन हटाएँ» सेटिंग इन एनिमेशन को भी बंद कर देती हैं।</string>
-    <string name="uiAnimationsReduced">बंद: «गति कम करें» चालू है</string>
     <string name="settingsSearchField">खोजें: फ़ॉन्ट, हस्ताक्षर, ध्वनि…</string>
     <string name="mailboxesTitle">मेलबॉक्स</string>
     <string name="manageMailboxes">मेलबॉक्स प्रबंधित करें</string>
@@ -4545,7 +4537,6 @@
     <string name="mailListFeedSection">सूची दृश्य</string>
     <string name="certsDataSection">प्रमाणपत्र और डेटा सुरक्षा</string>
     <string name="logResetSection">लॉग और रीसेट</string>
-    <string name="uiAnimationsHint">कुछ फ़ोन पर एनिमेशन अटक सकते हैं — तब इसे बंद करें। ईमेल खोलने पर भेजने वाले की फ़ोटो उड़कर नहीं जाती। इस स्विच के बिना भी स्क्रीन और अनुभाग एक ही तरह बदलते हैं — ईमेल की तरह किनारे से खिसककर। «गति कम करें» और सिस्टम की «एनिमेशन हटाएँ» सेटिंग इन एनिमेशन को भी बंद कर देती हैं।</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">नई मेल की जाँच हो रही है</string>
     <string name="drawerSectionsTitle">साइड मेनू के अनुभाग</string>
@@ -4784,4 +4775,27 @@
     <string name="searchScopeTitle">कहाँ खोजें</string>
     <string name="boxesOnTop">मेलबॉक्स ऊपर</string>
     <string name="boxesOnTopHint">मेलबॉक्स की पंक्ति फ़ोल्डरों के नीचे नहीं, ऊपर रहती है</string>
+    <string name="motionSpeed">ऐनिमेशन की गति</string>
+    <string name="motionOff">कोई ऐनिमेशन नहीं</string>
+    <string name="motionFast">तेज़</string>
+    <string name="motionStandard">सामान्य</string>
+    <string name="motionSlow">धीमी</string>
+    <string name="motionSystemOff">फ़ोन की सेटिंग में ऐनिमेशन बंद हैं</string>
+    <string name="motionHint">स्क्रीन बदलने, मेनू, बटन और संदेश सूची पर लागू होती है। “कोई ऐनिमेशन नहीं” सब कुछ तुरंत दिखाता है। फ़ोन में ऐनिमेशन बंद हों, तो यहाँ भी बंद रहते हैं।</string>
+    <string name="catWork">काम</string>
+    <string name="catFinance">वित्त</string>
+    <string name="catProjects">प्रोजेक्ट</string>
+    <string name="catTasks">कार्य</string>
+    <string name="catTravel">यात्रा</string>
+    <string name="catShopping">खरीदारी</string>
+    <string name="catPersonal">निजी</string>
+    <string name="catNewsletters">न्यूज़लेटर</string>
+    <string name="catImportant">महत्वपूर्ण</string>
+    <string name="catMeetings">बैठकें</string>
+    <string name="ruleNameFlagHigh">उच्च महत्व → फ़्लैग</string>
+    <string name="ruleWordInvoice">चालान</string>
+    <string name="ruleWordContract">अनुबंध</string>
+    <string name="ruleWordMeeting">बैठक</string>
+    <string name="ruleWordInvitation">निमंत्रण</string>
+    <string name="ruleWordUnsubscribe">सदस्यता समाप्त</string>
 </resources>

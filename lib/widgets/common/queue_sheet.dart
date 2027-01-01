@@ -32,6 +32,7 @@ import '../../services/mail/offline_send_service.dart';
 import '../../services/sync/sync_service.dart';
 import '../../widgets/ui/empty_state.dart';
 import '../../core/utils/clock_format.dart';
+import '../ui/motion_widgets.dart';
 
 const _sendTypes = outboxSendTypes;
 
@@ -213,7 +214,7 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
                   child: Text(_note!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
                 ),
               if (snap.connectionState != ConnectionState.done && ops.isEmpty)
-                const Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: CircularProgressIndicator())),
+                const Padding(padding: EdgeInsets.all(Space.xl), child: LoadingCenter()),
               if (snap.connectionState == ConnectionState.done && ops.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(Space.xl),

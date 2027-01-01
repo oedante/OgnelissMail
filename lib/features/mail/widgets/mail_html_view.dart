@@ -68,6 +68,7 @@ import '../../../widgets/common/photo_viewer.dart' show showImageViewer;
 import '../../../widgets/common/ui_zoom.dart';
 import '../../../services/security/managed_config.dart';
 import 'mail_find.dart';
+import '../../../core/utils/motion.dart';
 
 /// Где показ письма в WebView поддерживается. Остальные платформы (Linux,
 /// Windows без проверенного WebView2) — прежний рендер flutter_html.
@@ -1805,7 +1806,7 @@ class _MailHtmlViewState extends State<MailHtmlView> {
     final at = ranges[index.clamp(0, ranges.length - 1)].$1 / _findText.length;
     final h = box.size.height;
     final y = (at * h - 80).clamp(0.0, h);
-    box.showOnScreen(rect: Rect.fromLTWH(0, y, box.size.width, 200), duration: const Duration(milliseconds: 200));
+    box.showOnScreen(rect: Rect.fromLTWH(0, y, box.size.width, 200), duration: Motion.ms(context, Motion.scroll));
   }
 
   @override

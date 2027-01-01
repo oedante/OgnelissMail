@@ -28,6 +28,7 @@ import '../calendar_data.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../../../core/utils/clock_format.dart';
 import '../../../core/utils/app_date_format.dart';
+import '../../../widgets/ui/fit_label.dart';
 
 class TimeGridView extends StatefulWidget {
   /// Первый день.
@@ -457,6 +458,7 @@ class _TimeGridViewState extends State<TimeGridView> {
               final k = MediaQuery.textScalerOf(context).scale(10) / 10;
               final roomy = b.maxHeight >= 27 * k;
               final small = math.min(11.5, b.maxHeight / (1.2 * k));
+              final timeStyle = TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 10.5, height: 1.2);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -483,14 +485,10 @@ class _TimeGridViewState extends State<TimeGridView> {
                     ],
                   ),
                   if (roomy)
-                    Text(
-                      (e.location ?? '').isNotEmpty && b.maxHeight > 50
-                          ? '$time · ${e.location}'
-                          : time,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: fg.withValues(alpha: 0.85), fontSize: 10.5, height: 1.2),
-                    ),
+                    // «10:00 AM» в столбце недели не помещалось.
+                    (e.location ?? '').isNotEmpty && b.maxHeight > 50 && b.maxWidth > 90 * k
+                        ? Text('$time · ${e.location}', maxLines: 1, overflow: TextOverflow.ellipsis, style: timeStyle)
+                        : FitLabel(time, maxLines: 1, style: timeStyle),
                 ],
               );
             }),

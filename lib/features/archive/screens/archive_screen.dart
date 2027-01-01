@@ -42,6 +42,7 @@ import '../archive_providers.dart';
 import '../archive_sheets.dart';
 import '../../../core/platform/app_share.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class ArchiveScreen extends ConsumerStatefulWidget {
   const ArchiveScreen({super.key});
@@ -265,7 +266,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
         child: AppBar(title: BarTitle(l10n.tr('ognaArchive')), actions: const [FaqButton(section: 'archive')]),
       ),
       body: vault.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LoadingCenter(),
         error: (e, _) => Center(child: Text(archiveErrorText(l10n, e))),
         data: (s) => ListView(
           padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),

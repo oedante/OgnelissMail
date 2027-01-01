@@ -17,6 +17,7 @@ import 'package:flutter/rendering.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/utils/motion.dart';
 
 /// Состояние поиска в письме: что ищем, сколько нашлось и какое текущее.
 class MailFindController extends ChangeNotifier {
@@ -156,7 +157,7 @@ void revealMatch(GlobalKey key, int start, int end) {
       target = e;
     }
   }
-  const duration = Duration(milliseconds: 200);
+  final duration = Motion.time(Motion.scroll);
   if (boxes.isEmpty) {
     ro.showOnScreen(duration: duration);
     return;

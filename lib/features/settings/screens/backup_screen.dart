@@ -29,6 +29,7 @@ import '../../../core/platform/app_share.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/errors/error_text.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import '../../../widgets/ui/motion_widgets.dart';
 
 class BackupScreen extends ConsumerStatefulWidget {
   const BackupScreen({super.key});
@@ -232,9 +233,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               padding: const EdgeInsets.all(Space.l),
               child: FilledButton.icon(
                 onPressed: _busyCreate ? null : () => _create(l10n),
-                icon: _busyCreate
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(AppIcons.share),
+                icon: BusyIcon(busy: _busyCreate, icon: const Icon(AppIcons.share)),
                 label: Text(l10n.tr('backupCreate')),
               ),
             ),
@@ -263,9 +262,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 padding: const EdgeInsets.all(Space.l),
                 child: FilledButton.icon(
                   onPressed: _busyRestore ? null : () => _restore(l10n),
-                  icon: _busyRestore
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(AppIcons.restore),
+                  icon: BusyIcon(busy: _busyRestore, icon: const Icon(AppIcons.restore)),
                   label: Text(l10n.tr('backupRestore')),
                 ),
               ),

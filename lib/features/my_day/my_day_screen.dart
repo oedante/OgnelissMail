@@ -75,6 +75,8 @@ import '../../core/utils/clock_format.dart';
 import '../mail/widgets/mail_marks.dart';
 import '../../widgets/common/bottom_notices.dart';
 import '../../widgets/common/ui_zoom.dart';
+import '../../widgets/ui/motion_widgets.dart';
+import '../../core/utils/motion.dart';
 
 part 'my_day_board.dart';
 part 'my_day_timeline.dart';
@@ -366,7 +368,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
         child: data.when(
           skipLoadingOnReload: true,
           skipLoadingOnRefresh: true,
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const LoadingCenter(),
           // Ошибка чтения базы — без всплывающих окон, просто пустой экран.
           error: (e, _) => ListView(children: const [SizedBox(height: Space.xxl)]),
           data: (d) => _timeline ? _timelineBody(context, d, now, l10n) : _boardBody(context, d, now, l10n),

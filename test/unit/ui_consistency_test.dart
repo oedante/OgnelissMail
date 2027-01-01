@@ -78,6 +78,30 @@ void main() {
         'lib/core/logging/app_logger.dart',
       });
 
+  // Единый стиль анимаций (владелец 01.01.2027): длительность умножается на
+  // «Скорость анимаций», поэтому число в анимации — только через Motion.
+  only(
+      'анимации — длительность из Motion',
+      RegExp(r'(?:AnimationController|Animated\w+|TweenAnimationBuilder(?:<[^>]*>)?|animateTo\w*|ensureVisible|showOnScreen)'
+          r'\((?:(?!\n\n)[\s\S]){0,400}?\b(?:reverseD|d)uration: *(?:const )?Duration\('
+          r'|\b(?:transition|reverseTransition|themeAnimation|dismissal|resize)Duration(?: =>|:) *(?:const )?Duration\('),
+      'Motion.ms(context, Motion.…) или Motion.time(Motion.…) — docs/design/MOTION.md',
+      except: {
+        // Отметка «готово» гаснет две секунды — это время показа.
+        'lib/widgets/common/sync_progress_indicator.dart',
+        // Отсрочка круга ожидания.
+        'lib/widgets/ui/motion_widgets.dart',
+      });
+
+  only('анимации — кривые из Motion', RegExp(r'\b(?:switchInCurve|switchOutCurve|curve|reverseCurve): *Curves\.\w+'),
+      'Motion.enter, Motion.exit, Motion.move', except: {
+    'lib/core/utils/motion.dart',
+    // Выключенный перелёт портрета: части одного движения.
+    'lib/widgets/common/mail_open_motion.dart',
+  });
+
+  only('загрузка экрана — общая', RegExp(r'Center\(child: CircularProgressIndicator\(\)\)'), 'LoadingCenter');
+
   test('одно действие — один значок', () {
     const icons = {
       'moveToJunk': {'report'},

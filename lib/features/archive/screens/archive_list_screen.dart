@@ -24,6 +24,7 @@ import '../archive_sheets.dart';
 import '../../../core/theme/ogneliss_look.dart';
 import '../../../core/theme/appearance.dart' show AppearanceLook, ListDensity;
 import '../../../core/utils/text_safe.dart' show initialOf;
+import '../../../widgets/ui/motion_widgets.dart';
 
 class ArchiveListScreen extends ConsumerStatefulWidget {
   /// Папка архива; null — поиск по архиву.
@@ -181,7 +182,7 @@ class _ArchiveListScreenState extends ConsumerState<ArchiveListScreen> {
   }
 
   Widget _body(AppLocalizations l10n, ThemeData theme) {
-    if (_loading && _items.isEmpty) return const Center(child: CircularProgressIndicator());
+    if (_loading && _items.isEmpty) return const LoadingCenter();
     if (_items.isEmpty) {
       final text = _searching
           ? (_q.isEmpty ? l10n.tr('archiveSearchHint') : l10n.tr('archiveSearchNothing'))

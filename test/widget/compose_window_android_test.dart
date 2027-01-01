@@ -184,6 +184,28 @@ void main() {
 
   List<String> methods() => [for (final c in calls) c.method];
 
+  // Ревью 01.01.2027, UI-02.
+  for (final two in [false, true]) {
+    testWidgets(two ? 'два ящика с одним именем: адрес отправки виден сразу' : 'один ящик: «От» — только имя', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(() async {
+        final db = await _db();
+        if (two) {
+          await db.into(db.accounts).insert(AccountsCompanion.insert(
+              id: 'a2', type: 7, email: 'me@home.example', displayName: 'Я', username: 'me2', createdAt: DateTime(2026)));
+        }
+        return db;
+      }))!;
+      await _pump(tester, db, prefs);
+      await tester.tap(find.text('НАПИСАТЬ'));
+      await _settle(tester);
+      expect(find.text('Я'), findsWidgets);
+      expect(find.text('me@corp.example'), two ? findsOneWidget : findsNothing);
+      await _done(tester, db);
+    });
+  }
+
   testWidgets('«Назад» прячет окно за список; ушло с экрана — черновик и свёрнутые; вернулось — из них',
       (tester) async {
     final db = await tester.runAsync(_db);

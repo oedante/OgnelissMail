@@ -18,6 +18,7 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/common/text_scale_cap.dart';
 import '../../widgets/ui/settings_group.dart';
 import 'faq_content.dart';
+import '../../core/utils/motion.dart';
 
 class FaqScreen extends StatefulWidget {
   /// Раздел, который открыть сразу (id из [faqSections]).
@@ -161,7 +162,8 @@ class _FaqTile extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(item.q(l10n), style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
               AnimatedSize(
-                duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 160),
+                duration: Motion.ms(context, Motion.expand),
+                curve: Motion.move,
                 alignment: Alignment.topCenter,
                 child: !open
                     ? const SizedBox(width: double.infinity)

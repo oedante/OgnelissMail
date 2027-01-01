@@ -26,6 +26,7 @@ import '../providers/mail_providers.dart';
 import '../widgets/unsubscribe_banner.dart' show runUnsubscribe, isUnsubscribed;
 import '../../../core/theme/ogneliss_look.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class _Sub {
   final String accountId;
@@ -127,7 +128,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
         ),
       ),
       body: data.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LoadingCenter(),
         error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
         data: (list) {
           if (list.isEmpty) {

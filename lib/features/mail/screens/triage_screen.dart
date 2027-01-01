@@ -47,6 +47,7 @@ import '../providers/mail_providers.dart';
 import '../widgets/control_sheet.dart';
 import '../widgets/later_sheet.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 enum _Act { archive, delete, read, later, control, skip, flag }
 
@@ -226,7 +227,7 @@ class _TriageScreenState extends ConsumerState<TriageScreen> {
               ),
       )),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingCenter()
           : current == null
               ? _summary(context, l10n, total)
               : SafeArea(

@@ -79,6 +79,7 @@ import '../../../widgets/common/quick_long_press.dart' show DoubleClick, Seconda
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/common/account_avatar.dart' show AccountAvatar;
 import '../../../widgets/ui/app_menu_button.dart' show AppMenuButton;
+import '../../../widgets/ui/motion_widgets.dart';
 
 class MailDrawer extends ConsumerWidget {
   /// Панель на широком окне (1.6.28): стоит слева от ленты постоянно, а не
@@ -914,7 +915,7 @@ class MailDrawer extends ConsumerWidget {
       AsyncValue<List<FolderModel>> foldersAsync, AccountModel? account, {int depth = 0}) {
     final grouped = depth > 0;
     return foldersAsync.when(
-      loading: () => const [Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: CircularProgressIndicator()))],
+      loading: () => const [Padding(padding: EdgeInsets.all(Space.xl), child: LoadingCenter())],
       error: (_, _) => [Padding(padding: const EdgeInsets.all(Space.xl), child: Center(child: Text(l10n.tr('errorLoading'))))],
       data: (folders) {
         // Ящик только подключён — список папок ещё загружается (он первый

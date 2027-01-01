@@ -39,6 +39,7 @@ import '../../widgets/ui/confirm_dialog.dart';
 import '../../core/utils/clock_format.dart';
 import '../../widgets/common/bottom_notices.dart';
 import '../../widgets/common/text_scale_cap.dart';
+import '../../widgets/ui/motion_widgets.dart';
 
 /// «Изменить проект» (13.11.2026): название, описание, начало, видимость
 /// плана, участники, файлы, этапы — добавить, изменить, удалить. true —
@@ -379,9 +380,7 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
             child: FilledButton.icon(
               key: const ValueKey('proj_send'),
               onPressed: _ready && !_sending ? () => unawaited(_send()) : null,
-              icon: _sending
-                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(AppIcons.send, size: 18),
+              icon: BusyIcon(busy: _sending, icon: const Icon(AppIcons.send, size: 18)),
               label: Text(l10n.tr(_editing ? 'projSaveChanges' : 'projSend')),
             ),
           ),

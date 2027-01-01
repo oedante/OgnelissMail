@@ -37,6 +37,7 @@ import '../../mail/providers/mail_providers.dart' show accountsProvider, activeA
 import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Папки ящика для «Переложить в папку»: (путь для Sieve, подпись).
 Future<List<FilterFolder>> _sieveFolders(AppDatabase db, String accountId) async {
@@ -371,7 +372,7 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
                       ]),
                     ),
                   if (_loading && st == null)
-                    const Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: CircularProgressIndicator()))
+                    const Padding(padding: EdgeInsets.all(Space.xl), child: LoadingCenter())
                   else if (st != null) ...[
                     SettingsSectionTitle(
                       l10n.tr('sieveRulesSection'),

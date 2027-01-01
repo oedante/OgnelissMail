@@ -18,6 +18,7 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../widgets/ui/empty_state.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class DuplicateContactsScreen extends ConsumerStatefulWidget {
   const DuplicateContactsScreen({super.key});
@@ -165,7 +166,7 @@ class _DuplicateContactsScreenState extends ConsumerState<DuplicateContactsScree
         ],
       )),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingCenter()
           : _groups.isEmpty
               ? EmptyState(icon: AppIcons.done_all, title: l10n.tr('noDuplicatesFound'))
               : Stack(

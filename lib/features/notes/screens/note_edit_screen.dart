@@ -17,6 +17,7 @@ import '../providers/notes_provider.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError;
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class NoteEditScreen extends ConsumerStatefulWidget {
   /// id существующей заметки (null — создание новой).
@@ -163,7 +164,7 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
         ],
       )),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingCenter()
           : Column(
               children: [
                 Padding(

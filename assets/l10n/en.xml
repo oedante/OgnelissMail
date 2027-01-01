@@ -319,7 +319,6 @@
     <string name="highContrastDesc">Increases UI element contrast</string>
     <string name="currentScale">Current scale</string>
     <string name="dyslexiaFontDesc">OpenDyslexic font for better readability</string>
-    <string name="reduceMotionDesc">Reduce animations and transitions</string>
     <string name="voiceControlDesc">Control the app by voice</string>
     <string name="gestureNav">Gestures</string>
     <string name="gestureNavDesc">Which gestures the app supports</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">Recall Failed</string>
     <string name="recallSuccess">Email Recalled</string>
     <string name="redownload">Redownload</string>
-    <string name="reduceMotion">Reduce Motion</string>
     <string name="reminder">Reminder</string>
     <string name="meetingTitle">Meeting title</string>
     <string name="meetingTitleHint">Meeting about...</string>
@@ -2336,9 +2334,6 @@
     <string name="myDayInWorkCount">{n} in progress</string>
     <string name="myDayUnreadCount">{n} unread</string>
     <string name="myDayInvite">Invitation</string>
-    <string name="uiAnimations">Interface animations</string>
-    <string name="uiAnimationsDesc">Smooth screen transitions, rows fade in, the avatar moves from the list into the message</string>
-    <string name="uiAnimationsOffByMotion">Off: Reduce motion is on</string>
     <string name="digestSetting">Morning summary</string>
     <string name="digestSettingDesc">One quiet notification: today’s meetings, tasks and tracked emails. Tap opens My day</string>
     <string name="digestTime">Summary time</string>
@@ -4510,9 +4505,6 @@
     <string name="searchContactFrom">Sender\'s emails</string>
     <string name="searchContactTo">Emails to recipient</string>
     <string name="startupFailed">The app couldn\'t start</string>
-    <string name="uiAnimationsExpDesc">New emails fading in, button response and icon changes</string>
-    <string name="uiAnimationsExpHint">Trial feature: on some phones animations may stutter — if so, turn this off. The sender\'s photo doesn\'t fly into an opened email. Even without this switch, screens and sections change the same way — sliding in from the side, like an email. Reduce Motion and the system\'s Remove animations setting turn these animations off too.</string>
-    <string name="uiAnimationsReduced">Off: Reduce Motion is on</string>
     <string name="settingsSearchField">Search: font, signature, sound…</string>
     <string name="mailboxesTitle">Mailboxes</string>
     <string name="manageMailboxes">Manage mailboxes</string>
@@ -4546,7 +4538,6 @@
     <string name="mailListFeedSection">List view</string>
     <string name="certsDataSection">Certificates and data protection</string>
     <string name="logResetSection">Log and reset</string>
-    <string name="uiAnimationsHint">On some phones animations may stutter — if so, turn this off. The sender\'s photo doesn\'t fly into an opened email. Even without this switch, screens and sections change the same way — sliding in from the side, like an email. Reduce Motion and the system\'s Remove animations setting turn these animations off too.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Checking for new mail</string>
     <string name="drawerSectionsTitle">Side menu sections</string>
@@ -4785,4 +4776,27 @@
     <string name="searchScopeTitle">Where to search</string>
     <string name="boxesOnTop">Mailboxes on top</string>
     <string name="boxesOnTopHint">The row of mailboxes is above the folders, not below them</string>
+    <string name="motionSpeed">Animation speed</string>
+    <string name="motionOff">No animations</string>
+    <string name="motionFast">Fast</string>
+    <string name="motionStandard">Standard</string>
+    <string name="motionSlow">Slow</string>
+    <string name="motionSystemOff">Animations are off in the phone settings</string>
+    <string name="motionHint">Applies to screen changes, menus, buttons and the message list. “No animations” shows everything at once. If animations are off on the phone, they are off here too.</string>
+    <string name="catWork">Work</string>
+    <string name="catFinance">Finance</string>
+    <string name="catProjects">Projects</string>
+    <string name="catTasks">Tasks</string>
+    <string name="catTravel">Travel</string>
+    <string name="catShopping">Shopping</string>
+    <string name="catPersonal">Personal</string>
+    <string name="catNewsletters">Newsletters</string>
+    <string name="catImportant">Important</string>
+    <string name="catMeetings">Meetings</string>
+    <string name="ruleNameFlagHigh">High importance → flag</string>
+    <string name="ruleWordInvoice">invoice</string>
+    <string name="ruleWordContract">contract</string>
+    <string name="ruleWordMeeting">meeting</string>
+    <string name="ruleWordInvitation">invitation</string>
+    <string name="ruleWordUnsubscribe">unsubscribe</string>
 </resources>

@@ -51,6 +51,7 @@ import '../../features/mail/providers/account_look.dart' show BarLook;
 import '../common/adaptive_layout.dart' show Breakpoints;
 import '../common/glass_surface.dart';
 import '../common/text_scale_cap.dart';
+import '../../core/utils/motion.dart';
 
 /// Центральное действие панели.
 class PanelAction {
@@ -435,8 +436,8 @@ class _Item extends StatelessWidget {
               tween: ColorTween(
                 end: selected ? scheme.secondaryContainer : scheme.secondaryContainer.withValues(alpha: 0),
               ),
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
+              duration: Motion.ms(context, Motion.swap),
+              curve: Motion.enter,
               builder: (context, color, child) => Ink(
                 width: Sizes.panelPillWidth,
                 height: Sizes.panelPillHeight,

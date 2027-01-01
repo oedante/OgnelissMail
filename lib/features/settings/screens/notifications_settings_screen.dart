@@ -19,6 +19,7 @@ import '../../../services/notifications/notification_service.dart' show notifica
 import '../../../services/notifications/notification_text.dart' show NotificationLines;
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/ui/fit_label.dart';
 
 /// Отступ вложенных строк — по тексту строк группы.
 const _indent = Space.l + Sizes.icon + Space.l;
@@ -332,7 +333,8 @@ class _NotificationLinesTileState extends ConsumerState<_NotificationLinesTile> 
       return Padding(
         padding: const EdgeInsets.only(top: Space.s),
         child: Row(children: [
-          Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+          Expanded(child: FitLabel(label, maxLines: 1, style: theme.textTheme.bodyMedium)),
+          const SizedBox(width: Space.s),
           SegmentedButton<int>(
             key: ValueKey('notifLines_${work ? 'work' : 'personal'}'),
             showSelectedIcon: false,

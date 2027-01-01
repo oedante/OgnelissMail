@@ -73,6 +73,8 @@ import '../../../widgets/ui/empty_state.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/glass_surface.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/motion_widgets.dart';
+import '../../../core/utils/motion.dart';
 
 export '../calendar_data.dart' show calendarEventsProvider, calendarLayersProvider, CalendarLayers;
 
@@ -492,7 +494,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final range = (from: _agendaFrom, to: _agendaTo);
     final async = ref.watch(calendarEventsProvider(range));
     final events = async.value;
-    if (events == null) return const Center(child: CircularProgressIndicator());
+    if (events == null) return const LoadingCenter();
     // Пусто — одна строка и кнопка (просьба владельца 12.11.2026: ряд
     // «свободно» на два месяца выглядел как сбой).
     if (events.isEmpty) {
@@ -605,12 +607,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     if (shift != 0) {
                       _pendingMonthDay = d;
                       setState(() => _selectedDay = d);
-                      if (MediaQuery.disableAnimationsOf(context)) {
-                        _pager.jumpToPage(page + shift);
-                      } else {
-                        unawaited(_pager.animateToPage(page + shift,
-                            duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic));
-                      }
+                      Motion.toPage(context, _pager, page + shift);
                       return;
                     }
                     if (_selectedDay != null && CalendarViewUtils.sameDay(d, _selectedDay!)) {
@@ -1110,7 +1107,7 @@ class _EventSearchDelegate extends SearchDelegate<CalendarEvent?> {
     return FutureBuilder<List<CalendarEvent>>(
       future: _search(q),
       builder: (context, snap) {
-        if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+        if (!snap.hasData) return const LoadingCenter();
         final results = snap.data!;
         if (results.isEmpty) return EmptyState(icon: AppIcons.search, title: l10n.tr('recipientSearchNone'));
         // Сначала будущие (ближайшие сверху), затем прошедшие.

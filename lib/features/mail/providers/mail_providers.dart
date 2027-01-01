@@ -80,6 +80,21 @@ final mailSearchRequestProvider = StateProvider<int>((ref) => 0);
 /// Закрыли поиск — снова «Везде».
 final mailSearchFieldProvider = StateProvider<MailSearchField>((ref) => MailSearchField.any);
 
+/// Письма, которые только что вернули («Вернуть»): лента один раз
+/// подсвечивает их строки, чтобы возврат было видно (docs/design/MOTION.md).
+abstract final class RestoredMails {
+  static final _at = <String, DateTime>{};
+
+  static void mark(String key) => _at[key] = DateTime.now();
+
+  /// Строка показывается впервые после возврата (прокрутили к ней позже —
+  /// уже не подсвечивать).
+  static bool take(String key) {
+    final t = _at.remove(key);
+    return t != null && DateTime.now().difference(t) < const Duration(seconds: 2);
+  }
+}
+
 /// Где искать (ревью 01.01.2027, UI-04): один ящик, группа или все ящики
 /// (оба поля пусты).
 typedef MailScope = ({String? accountId, String? groupId});
@@ -1498,6 +1513,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     // снимаем отметку.
     if (now || !mounted || _sub == null) {
       _hidden.remove(key);
+      if (now) RestoredMails.mark(key);
       // Поиск: действие выполнено — письма нет и среди найденного.
       if (_sub == null && _sources.isNotEmpty) {
         if (!now) _found.remove(key);

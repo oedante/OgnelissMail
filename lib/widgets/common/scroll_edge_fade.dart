@@ -16,6 +16,7 @@
 // оборачивает сам — общее правило ScrollBehavior только для вертикальных.
 
 import 'package:material_ui/material_ui.dart';
+import '../../core/utils/motion.dart';
 
 class ScrollEdgeFade extends StatefulWidget {
   final Widget child;
@@ -67,7 +68,7 @@ class _ScrollEdgeFadeState extends State<ScrollEdgeFade> {
     Widget edge(bool visible, Alignment from) => IgnorePointer(
           child: AnimatedOpacity(
             opacity: visible ? 1 : 0,
-            duration: const Duration(milliseconds: 150),
+            duration: Motion.ms(context, Motion.swap),
             child: Container(
               height: vertical ? widget.size : null,
               width: vertical ? null : widget.size,

@@ -208,7 +208,7 @@ class AutoRule {
 
 class AutoRulesNotifier extends StateNotifier<List<AutoRule>> {
   final SharedPreferences _prefs;
-  static const _key = 'auto_rules';
+  static const key = 'auto_rules';
 
   AutoRulesNotifier(this._prefs) : super([]) {
     _load();
@@ -216,10 +216,10 @@ class AutoRulesNotifier extends StateNotifier<List<AutoRule>> {
 
   void _load() {
     try {
-      final raw = _prefs.getString(_key);
+      final raw = _prefs.getString(key);
       if (raw == null) {
         // Первый запуск — заселяем набор правил по умолчанию.
-        state = _defaultRules();
+        state = defaultRules;
         _save();
         return;
       }
@@ -232,7 +232,7 @@ class AutoRulesNotifier extends StateNotifier<List<AutoRule>> {
 
   /// Набор правил по умолчанию (безопасные: только теги/категории/флаг — без
   /// удаления и перемещения, чтобы не удивлять пользователя).
-  static List<AutoRule> _defaultRules() => const [
+  static const List<AutoRule> defaultRules = [
     AutoRule(
       id: 'default_1c', name: 'Заявки 1С', priority: 0, matchAll: false,
       conditions: [
@@ -276,7 +276,7 @@ class AutoRulesNotifier extends StateNotifier<List<AutoRule>> {
   ];
 
   Future<void> _save() async {
-    await _prefs.setString(_key, jsonEncode(state.map((r) => r.toMap()).toList()));
+    await _prefs.setString(key, jsonEncode(state.map((r) => r.toMap()).toList()));
   }
 
   void addRule(AutoRule rule) {
@@ -335,8 +335,8 @@ class AutoRulesNotifier extends StateNotifier<List<AutoRule>> {
   }
 
   /// Сбросить правила к набору по умолчанию.
-  Future<void> resetToDefaults() async {
-    state = _defaultRules();
+  Future<void> resetToDefaults(List<AutoRule> starter) async {
+    state = starter;
     await _save();
   }
 

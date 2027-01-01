@@ -22,6 +22,7 @@ import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../services/rules/starter_set.dart';
 
 class CategorySettingsScreen extends ConsumerStatefulWidget {
   const CategorySettingsScreen({super.key});
@@ -64,7 +65,7 @@ class _CategorySettingsScreenState extends ConsumerState<CategorySettingsScreen>
               } else if (v == 'import') {
                 await _importDialog(context, ref, ru);
               } else if (v == 'reset') {
-                await notifier.resetToDefault();
+                await notifier.resetToDefault(StarterSet.categories(l10n));
                 showInlineNotice(l10n.tr('defaultCategoriesRestored'));
               }
             },

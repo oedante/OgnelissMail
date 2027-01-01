@@ -36,6 +36,7 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart' show SettingsSectionTitle;
 import '../../../core/utils/format_bytes.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Ящик Google: его 15 ГБ — общие с Google Диском и Фото.
 @visibleForTesting
@@ -331,7 +332,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('storage')))),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingCenter()
           : ListView(
               padding: const EdgeInsets.all(Space.l),
               children: [

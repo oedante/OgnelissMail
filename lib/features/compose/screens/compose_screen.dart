@@ -127,6 +127,8 @@ import '../../../widgets/common/bottom_notices.dart';
 import '../../mail/widgets/scheduled_sends.dart' show pickSendTime, plannedLabel;
 import '../../mail/widgets/later_sheet.dart' show laterWhenLabel;
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/motion_widgets.dart';
+import '../../../core/utils/motion.dart';
 
 
 class ComposeScreen extends ConsumerStatefulWidget {
@@ -3030,14 +3032,12 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// открывало барабаны.
   Widget _sendButton(AppLocalizations l10n, AppSettings settings) {
     final busy = _isSending || _shrinking;
-    final icon = busy
-        ? SizedBox(
-            width: Sizes.iconRow,
-            height: Sizes.iconRow,
-            // Кнопка в это время серая: белый круг на ней не был виден.
-            child: CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).colorScheme.onSurfaceVariant),
-          )
-        : Icon(_planned == null ? AppIcons.send : AppIcons.schedule_send);
+    final icon = BusyIcon(
+      busy: busy,
+      // Кнопка в это время серая: белый круг на ней не был виден.
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      icon: Icon(_planned == null ? AppIcons.send : AppIcons.schedule_send),
+    );
     void send() => _sendOrPlan(l10n, settings);
     final label = l10n.tr(_planned == null ? 'send' : 'scheduleSend');
     // Подпись — если кроме неё помещаются и инструменты: с крупным шрифтом
@@ -3892,7 +3892,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         final over = candidates.isNotEmpty;
         final target = _dragFrom != null && !identical(_dragFrom, recipients) && !over;
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+          duration: Motion.ms(context, Motion.press),
+          curve: Motion.enter,
           decoration: BoxDecoration(
             color: over
                 ? scheme.primaryContainer.withValues(alpha: 0.55)
@@ -5080,7 +5081,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           if (!snap.hasData) {
             return snap.hasError
                 ? Padding(padding: const EdgeInsets.all(Space.xl), child: Text('${l10n.error}: ${snap.error}'))
-                : const Padding(padding: EdgeInsets.all(Space.xxl), child: Center(child: CircularProgressIndicator()));
+                : const Padding(padding: EdgeInsets.all(Space.xxl), child: LoadingCenter());
           }
           final r = snap.data!;
           if (r.people.isEmpty) {

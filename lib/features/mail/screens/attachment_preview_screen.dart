@@ -83,6 +83,7 @@ import '../../../services/security/smime_mime.dart';
 import '../../../core/platform/app_share.dart';
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../core/utils/motion.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 enum _Kind { image, pdf, text, pass, mail, zip, document, contact, calendar, other }
 
@@ -339,7 +340,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
     _tabs.addListener(() {
       if (_tabs.indexIsChanging) return;
       if (_pages.hasClients && _pages.page?.round() != _tabs.index) {
-        Motion.toPage(context, _pages, _tabs.index, milliseconds: 200, curve: Curves.easeOut);
+        Motion.toPage(context, _pages, _tabs.index);
       }
       final i = _attIndex(_tabs.index);
       if (i != null) _ensureLoaded(i);
@@ -853,7 +854,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
 
       case _Kind.text:
         final t = _texts[i];
-        if (t == null) return const Center(child: CircularProgressIndicator());
+        if (t == null) return const LoadingCenter();
         return SingleChildScrollView(
           padding: const EdgeInsets.all(Space.l),
           child: SelectableText(t,
@@ -862,17 +863,17 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
 
       case _Kind.pass:
         final pass = _passes[i];
-        if (pass == null) return const Center(child: CircularProgressIndicator());
+        if (pass == null) return const LoadingCenter();
         return _passView(pass, l10n);
 
       case _Kind.mail:
         final m = _mails[i];
-        if (m == null) return const Center(child: CircularProgressIndicator());
+        if (m == null) return const LoadingCenter();
         return _mailView(i, m, l10n);
 
       case _Kind.contact:
         final v = _vcards[i];
-        if (v == null) return const Center(child: CircularProgressIndicator());
+        if (v == null) return const LoadingCenter();
         if (v.groups.isEmpty && v.contacts.isEmpty) return _fallback(i, ru, l10n.tr('fileDamaged'));
         return ListView(padding: const EdgeInsets.all(Space.l), children: [
           ForwardedContactsCard(groups: v.groups, contacts: v.contacts),
@@ -880,7 +881,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
 
       case _Kind.calendar:
         final ics = _ics[i];
-        if (ics == null) return const Center(child: CircularProgressIndicator());
+        if (ics == null) return const LoadingCenter();
         return IcsEventsView(
           ics: ics,
           fallbackTitle: widget.emailSubject ??
@@ -889,13 +890,13 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
 
       case _Kind.document:
         final doc = _docs[i];
-        if (doc == null) return const Center(child: CircularProgressIndicator());
+        if (doc == null) return const LoadingCenter();
         return _documentView(i, doc, l10n);
 
       case _Kind.other:
         // Пока проверяем, не письмо ли это, — индикатор, а не «не умею».
         if (!_loaded.contains(i) || _pending.contains(i)) {
-          return const Center(child: CircularProgressIndicator());
+          return const LoadingCenter();
         }
         return _fallback(
             i,

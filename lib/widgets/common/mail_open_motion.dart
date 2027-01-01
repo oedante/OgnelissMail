@@ -30,6 +30,7 @@ import 'package:flutter/physics.dart';
 import '../../core/theme/appearance.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/models/email_model.dart';
+import '../../core/utils/motion.dart';
 
 /// Ярлыки Hero письма: одинаковые у строки ленты и шапки письма. id письма
 /// уникален только внутри ящика — поэтому с ящиком.
@@ -93,10 +94,10 @@ class MailOpenRoute<T> extends PageRoute<T> with MaterialRouteTransitionMixin<T>
   bool get _own => motion && navigator != null && !_cupertino(navigator!.context);
 
   @override
-  Duration get transitionDuration => _own ? const Duration(milliseconds: 260) : super.transitionDuration;
+  Duration get transitionDuration => _own ? Motion.time(Motion.mail) : super.transitionDuration;
 
   @override
-  Duration get reverseTransitionDuration => _own ? const Duration(milliseconds: 220) : super.reverseTransitionDuration;
+  Duration get reverseTransitionDuration => _own ? Motion.time(Motion.mailBack) : super.reverseTransitionDuration;
 
   // Лента под письмом стоит на месте (не уезжает влево): портрет и тема
   // летят из своих мест, а при свайпе вниз лента видна такой, как была.
@@ -162,11 +163,11 @@ class _MailOpenTransitionState extends State<_MailOpenTransition> {
   }
 
   void _bind() {
-    _curve = CurvedAnimation(parent: widget.animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    _curve = CurvedAnimation(parent: widget.animation, curve: Motion.enter, reverseCurve: Motion.exit);
     // Непрозрачно уже к 60 % пути — портрет и тема долетают на готовую шапку.
     _fade = CurvedAnimation(
       parent: widget.animation,
-      curve: const Interval(0, 0.6, curve: Curves.easeOut),
+      curve: const Interval(0, 0.6, curve: Motion.enter),
     );
     _slide = Tween<Offset>(begin: const Offset(0, 0.035), end: Offset.zero).animate(_curve);
   }

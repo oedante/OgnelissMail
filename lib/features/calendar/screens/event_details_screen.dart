@@ -61,6 +61,7 @@ import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/wheel_pickers.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Событие по (id, аккаунт) — поток: правка или синхронизация обновляют экран.
 final eventByIdProvider =
@@ -84,7 +85,7 @@ class EventDetailsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final async = ref.watch(eventByIdProvider((eventId, accountId)));
     return async.when(
-      loading: () => Scaffold(appBar: TextScaleCapBar(child: _bar(context)), body: const Center(child: CircularProgressIndicator())),
+      loading: () => Scaffold(appBar: TextScaleCapBar(child: _bar(context)), body: const LoadingCenter()),
       error: (e, _) => Scaffold(appBar: TextScaleCapBar(child: _bar(context)), body: Center(child: Text('${l10n.error}: ${shownErrorText(e, l10n)}'))),
       data: (event) {
         if (event == null) {

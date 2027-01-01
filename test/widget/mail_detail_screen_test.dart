@@ -21,10 +21,12 @@ import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/mail/screens/mail_detail_screen.dart';
 import 'package:ogneliss/features/mail/widgets/conversation_thread_view.dart';
+import 'package:ogneliss/features/mail/widgets/quick_reply_bar.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/background/work_scheduler.dart';
 import 'package:ogneliss/services/notifications/code_clipboard.dart';
 import 'package:ogneliss/widgets/common/hide_on_scroll.dart';
+import 'package:ogneliss/widgets/common/undo_strip.dart';
 import 'package:ogneliss/widgets/navigation/app_bottom_bar.dart';
 import 'package:ogneliss/widgets/navigation/system_strip.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -143,6 +145,32 @@ void main() {
 
   setUpAll(() async {
     await initializeDateFormatting('ru');
+  });
+
+  // Ревью 01.01.2027, UI-03.
+  testWidgets('ответ ждёт отправки — «Отменить» и в открытом письме', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final db = (await tester.runAsync(() async {
+      final db = await _db();
+      await db.into(db.emails).insert(EmailsCompanion.insert(
+            id: 'undosend_1', accountId: 'a1', folderId: 'outbox', fromEmail: 'me@corp.example',
+            toRecipients: '[]', subject: 'Re: Смета', receivedAt: DateTime.now(),
+            sentAt: Value(DateTime.now().add(const Duration(minutes: 5))),
+          ));
+      return db;
+    }))!;
+    await tester.pumpWidget(_app(db, prefs, const MailDetailScreen(emailId: 'INBOX:42', accountId: 'a1')));
+    await _settle(tester);
+    final strip = find.byType(FloatingStripSurface);
+    expect(strip, findsOneWidget);
+    expect(find.descendant(of: strip, matching: find.text('Отменить')), findsOneWidget);
+    expect(tester.getBottomLeft(strip).dy, lessThanOrEqualTo(tester.getTopLeft(find.byType(QuickReplyBar)).dy + 1),
+        reason: 'над строкой ответа, а не поверх неё');
+    await _done(tester, db);
   });
 
   // Проверка экранов 26.12.2026: на узком экране с крупным системным шрифтом

@@ -77,6 +77,7 @@ import '../../../services/mail/letter_fonts.dart';
 import '../../settings/providers/settings_provider.dart' show settingsProvider;
 import '../../../widgets/common/dictation_strip.dart';
 import '../../../services/speech/dictation.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 /// Недописанный быстрый ответ: текст, «всем» и файлы.
 typedef QuickReplyDraft = ({String text, bool all, List<ChosenFile> files});
@@ -552,7 +553,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
           label: '${l10n.tr('to')}: ${_whoLabel(r, l10n, all: all)}${address == null ? '' : ', $address'}',
           excludeSemantics: true,
           onTap: _sending ? null : () => unawaited(_pickWho()),
-          child: InkWell(
+          child: ChangeGlow(value: all, child: InkWell(
             key: const ValueKey('quick_reply_who'),
             onTap: _sending ? null : () => unawaited(_pickWho()),
             child: ConstrainedBox(
@@ -579,7 +580,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
                 ]),
               ),
             ),
-          ),
+          )),
         ),
       ),
       IconButton(
@@ -595,9 +596,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   Widget _sendButton(AppLocalizations l10n) => FilledButton.icon(
         key: const ValueKey('quick_reply_send'),
         onPressed: _sending || !_hasContent ? null : () => unawaited(_send()),
-        icon: _sending
-            ? const SizedBox.square(dimension: Sizes.iconInline, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(AppIcons.send, size: Sizes.iconInline),
+        icon: BusyIcon(busy: _sending, icon: const Icon(AppIcons.send, size: Sizes.iconInline)),
         label: Text(l10n.tr('send')),
       );
 

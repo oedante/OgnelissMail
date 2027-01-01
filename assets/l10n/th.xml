@@ -319,7 +319,6 @@
     <string name="highContrastDesc">เพิ่มความคมชัดขององค์ประกอบอินเทอร์เฟซ</string>
     <string name="currentScale">ขนาดปัจจุบัน</string>
     <string name="dyslexiaFontDesc">ฟอนต์ OpenDyslexic เพื่อการอ่านที่ง่ายขึ้น</string>
-    <string name="reduceMotionDesc">ลดแอนิเมชันและการเปลี่ยนภาพ</string>
     <string name="voiceControlDesc">ควบคุมแอปด้วยเสียง</string>
     <string name="gestureNav">ท่าทางสัมผัส</string>
     <string name="gestureNavDesc">ท่าทางสัมผัสที่แอปรองรับ</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">เรียกคืนไม่สำเร็จ</string>
     <string name="recallSuccess">เรียกคืนอีเมลแล้ว</string>
     <string name="redownload">ดาวน์โหลดอีกครั้ง</string>
-    <string name="reduceMotion">ลดการเคลื่อนไหว</string>
     <string name="reminder">เตือนความจำ</string>
     <string name="meetingTitle">ชื่อการประชุม</string>
     <string name="meetingTitleHint">ประชุมเรื่อง...</string>
@@ -2322,9 +2320,6 @@
     <string name="myDayInWorkCount">{n} กำลังดำเนินการ</string>
     <string name="myDayUnreadCount">{n} ยังไม่ได้อ่าน</string>
     <string name="myDayInvite">คำเชิญ</string>
-    <string name="uiAnimations">แอนิเมชันของอินเทอร์เฟซ</string>
-    <string name="uiAnimationsDesc">การเปลี่ยนหน้าจออย่างนุ่มนวล แถวค่อย ๆ ปรากฏ และรูปโปรไฟล์เคลื่อนจากรายการเข้าไปในอีเมล</string>
-    <string name="uiAnimationsOffByMotion">ปิดอยู่: เปิด ลดการเคลื่อนไหว ไว้</string>
     <string name="digestSetting">สรุปตอนเช้า</string>
     <string name="digestSettingDesc">การแจ้งเตือนแบบเงียบหนึ่งครั้ง: การประชุม งาน และอีเมลที่ติดตามของวันนี้ แตะเพื่อเปิด วันของฉัน</string>
     <string name="digestTime">เวลาสรุป</string>
@@ -4483,9 +4478,6 @@
     <string name="searchContactFrom">อีเมลจากผู้ส่ง</string>
     <string name="searchContactTo">อีเมลถึงผู้รับ</string>
     <string name="startupFailed">ไม่สามารถเริ่มแอปได้</string>
-    <string name="uiAnimationsExpDesc">อีเมลใหม่ค่อย ๆ ปรากฏ การตอบสนองของปุ่ม และการเปลี่ยนไอคอน</string>
-    <string name="uiAnimationsExpHint">ฟีเจอร์ทดลอง: ในโทรศัพท์บางรุ่นแอนิเมชันอาจกระตุก — หากเป็นเช่นนั้นให้ปิด รูปผู้ส่งจะไม่ลอยไปยังอีเมลที่เปิด แม้ไม่เปิดสวิตช์นี้ หน้าจอและส่วนต่างๆ ก็เปลี่ยนแบบเดียวกัน คือเลื่อนเข้ามาจากด้านข้างเหมือนอีเมล «ลดการเคลื่อนไหว» และการตั้งค่าระบบ «นำแอนิเมชันออก» จะปิดแอนิเมชันเหล่านี้ด้วย</string>
-    <string name="uiAnimationsReduced">ปิดอยู่: เปิด «ลดการเคลื่อนไหว» ไว้</string>
     <string name="settingsSearchField">ค้นหา: แบบอักษร ลายเซ็น เสียง…</string>
     <string name="mailboxesTitle">กล่องจดหมาย</string>
     <string name="manageMailboxes">จัดการกล่องจดหมาย</string>
@@ -4519,7 +4511,6 @@
     <string name="mailListFeedSection">มุมมองรายการ</string>
     <string name="certsDataSection">ใบรับรองและการปกป้องข้อมูล</string>
     <string name="logResetSection">บันทึกและการรีเซ็ต</string>
-    <string name="uiAnimationsHint">ในโทรศัพท์บางรุ่นแอนิเมชันอาจกระตุก — หากเป็นเช่นนั้นให้ปิด รูปผู้ส่งจะไม่ลอยไปยังอีเมลที่เปิด แม้ไม่เปิดสวิตช์นี้ หน้าจอและส่วนต่างๆ ก็เปลี่ยนแบบเดียวกัน คือเลื่อนเข้ามาจากด้านข้างเหมือนอีเมล «ลดการเคลื่อนไหว» และการตั้งค่าระบบ «นำแอนิเมชันออก» จะปิดแอนิเมชันเหล่านี้ด้วย</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">กำลังตรวจหาอีเมลใหม่</string>
     <string name="drawerSectionsTitle">ส่วนของเมนูด้านข้าง</string>
@@ -4758,4 +4749,27 @@
     <string name="searchScopeTitle">ค้นหาที่ไหน</string>
     <string name="boxesOnTop">กล่องจดหมายอยู่ด้านบน</string>
     <string name="boxesOnTopHint">แถวกล่องจดหมายอยู่เหนือโฟลเดอร์ ไม่ใช่ด้านล่าง</string>
+    <string name="motionSpeed">ความเร็วภาพเคลื่อนไหว</string>
+    <string name="motionOff">ไม่มีภาพเคลื่อนไหว</string>
+    <string name="motionFast">เร็ว</string>
+    <string name="motionStandard">มาตรฐาน</string>
+    <string name="motionSlow">ช้า</string>
+    <string name="motionSystemOff">ภาพเคลื่อนไหวถูกปิดในการตั้งค่าโทรศัพท์</string>
+    <string name="motionHint">มีผลกับการเปลี่ยนหน้าจอ เมนู ปุ่ม และรายการข้อความ “ไม่มีภาพเคลื่อนไหว” จะแสดงทุกอย่างทันที หากปิดภาพเคลื่อนไหวในโทรศัพท์ ที่นี่ก็จะปิดด้วย</string>
+    <string name="catWork">งาน</string>
+    <string name="catFinance">การเงิน</string>
+    <string name="catProjects">โครงการ</string>
+    <string name="catTasks">งานที่ต้องทำ</string>
+    <string name="catTravel">การเดินทาง</string>
+    <string name="catShopping">การซื้อของ</string>
+    <string name="catPersonal">ส่วนตัว</string>
+    <string name="catNewsletters">จดหมายข่าว</string>
+    <string name="catImportant">สำคัญ</string>
+    <string name="catMeetings">การประชุม</string>
+    <string name="ruleNameFlagHigh">ความสำคัญสูง → ธง</string>
+    <string name="ruleWordInvoice">ใบแจ้งหนี้</string>
+    <string name="ruleWordContract">สัญญา</string>
+    <string name="ruleWordMeeting">ประชุม</string>
+    <string name="ruleWordInvitation">คำเชิญ</string>
+    <string name="ruleWordUnsubscribe">ยกเลิกการรับข่าวสาร</string>
 </resources>

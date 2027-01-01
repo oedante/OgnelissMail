@@ -319,7 +319,6 @@
     <string name="highContrastDesc">Zvyšuje kontrast prvků rozhraní</string>
     <string name="currentScale">Aktuální měřítko</string>
     <string name="dyslexiaFontDesc">Písmo OpenDyslexic pro lepší čitelnost</string>
-    <string name="reduceMotionDesc">Omezí animace a přechody</string>
     <string name="voiceControlDesc">Ovládání aplikace hlasem</string>
     <string name="gestureNav">Gesta</string>
     <string name="gestureNavDesc">Která gesta aplikace podporuje</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">Odvolání se nezdařilo</string>
     <string name="recallSuccess">E-mail odvolán</string>
     <string name="redownload">Stáhnout znovu</string>
-    <string name="reduceMotion">Omezit pohyb</string>
     <string name="reminder">Připomenutí</string>
     <string name="meetingTitle">Název schůzky</string>
     <string name="meetingTitleHint">Schůzka na téma...</string>
@@ -2356,9 +2354,6 @@
     <string name="myDayInWorkCount">{n} v řešení</string>
     <string name="myDayUnreadCount">{n} nepřečtených</string>
     <string name="myDayInvite">Pozvánka</string>
-    <string name="uiAnimations">Animace rozhraní</string>
-    <string name="uiAnimationsDesc">Plynulé přechody mezi obrazovkami, řádky se objevují prolnutím, portrét se přesune ze seznamu do zprávy</string>
-    <string name="uiAnimationsOffByMotion">Vypnuto: je zapnuto Omezit pohyb</string>
     <string name="digestSetting">Ranní přehled</string>
     <string name="digestSettingDesc">Jedno tiché oznámení: dnešní schůzky, úkoly a sledované zprávy. Klepnutím se otevře Můj den</string>
     <string name="digestTime">Čas přehledu</string>
@@ -4543,9 +4538,6 @@
     <string name="searchContactFrom">E-maily od odesílatele</string>
     <string name="searchContactTo">E-maily příjemci</string>
     <string name="startupFailed">Aplikaci se nepodařilo spustit</string>
-    <string name="uiAnimationsExpDesc">Zobrazování nových e-mailů, odezva tlačítek a změna ikon</string>
-    <string name="uiAnimationsExpHint">Zkušební funkce: na některých telefonech se animace mohou trhat — pak ji vypněte. Fotka odesílatele do otevřeného e-mailu nepřelétá. I bez tohoto přepínače se obrazovky a sekce mění stejně — zasunutím z boku, jako e-mail. „Omezit pohyb“ a systémové „Odstranit animace“ vypínají i tyto animace.</string>
-    <string name="uiAnimationsReduced">Vypnuto: je zapnuto „Omezit pohyb“</string>
     <string name="settingsSearchField">Hledat: písmo, podpis, zvuk…</string>
     <string name="mailboxesTitle">Poštovní schránky</string>
     <string name="manageMailboxes">Správa schránek</string>
@@ -4579,7 +4571,6 @@
     <string name="mailListFeedSection">Zobrazení seznamu</string>
     <string name="certsDataSection">Certifikáty a ochrana dat</string>
     <string name="logResetSection">Protokol a obnovení</string>
-    <string name="uiAnimationsHint">Na některých telefonech se animace mohou trhat — pak je vypněte. Fotka odesílatele do otevřeného e-mailu nepřelétá. I bez tohoto přepínače se obrazovky a sekce mění stejně — zasunutím z boku, jako e-mail. „Omezit pohyb“ a systémové „Odstranit animace“ vypínají i tyto animace.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Kontrola nové pošty</string>
     <string name="drawerSectionsTitle">Části bočního menu</string>
@@ -4818,4 +4809,27 @@
     <string name="searchScopeTitle">Kde hledat</string>
     <string name="boxesOnTop">Schránky nahoře</string>
     <string name="boxesOnTopHint">Řada schránek je nad složkami, ne pod nimi</string>
+    <string name="motionSpeed">Rychlost animací</string>
+    <string name="motionOff">Bez animací</string>
+    <string name="motionFast">Rychlá</string>
+    <string name="motionStandard">Standardní</string>
+    <string name="motionSlow">Pomalá</string>
+    <string name="motionSystemOff">Animace jsou vypnuté v nastavení telefonu</string>
+    <string name="motionHint">Platí pro přechody mezi obrazovkami, nabídky, tlačítka a seznam zpráv. „Bez animací“ zobrazí vše okamžitě. Jsou-li animace vypnuté v telefonu, jsou vypnuté i zde.</string>
+    <string name="catWork">Práce</string>
+    <string name="catFinance">Finance</string>
+    <string name="catProjects">Projekty</string>
+    <string name="catTasks">Úkoly</string>
+    <string name="catTravel">Cestování</string>
+    <string name="catShopping">Nákupy</string>
+    <string name="catPersonal">Osobní</string>
+    <string name="catNewsletters">Newslettery</string>
+    <string name="catImportant">Důležité</string>
+    <string name="catMeetings">Schůzky</string>
+    <string name="ruleNameFlagHigh">Vysoká důležitost → vlajka</string>
+    <string name="ruleWordInvoice">faktura</string>
+    <string name="ruleWordContract">smlouva</string>
+    <string name="ruleWordMeeting">schůzka</string>
+    <string name="ruleWordInvitation">pozvánka</string>
+    <string name="ruleWordUnsubscribe">odhlásit odběr</string>
 </resources>

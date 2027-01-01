@@ -39,7 +39,7 @@ import '../../../widgets/common/hero_email_transition.dart';
 import '../../../widgets/common/animated_appearance.dart';
 import '../../../widgets/common/quick_long_press.dart';
 import '../../../core/utils/app_date_format.dart';
-import '../providers/mail_providers.dart' show accountsProvider;
+import '../providers/mail_providers.dart' show RestoredMails, accountsProvider;
 import '../../../data/models/account_model.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../providers/feed_folder_badge.dart';
@@ -51,6 +51,7 @@ import '../../../widgets/common/mail_open_motion.dart' show MailHeroTags, MailSu
 import '../../../core/utils/clock_format.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'mail_marks.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class EmailListTile extends ConsumerWidget {
   final EmailModel email;
@@ -141,8 +142,11 @@ class EmailListTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final fresh = uiAnimations && email.receivedAt.isAfter(_sessionStart) && _appeared.add(email.id);
-    final tile = AnimatedAppearance(play: fresh, child: _buildTile(context, ref));
+    final fresh = email.receivedAt.isAfter(_sessionStart) && _appeared.add(email.id);
+    final tile = ChangeGlow(
+      play: RestoredMails.take('${email.accountId}|${email.id}'),
+      child: AnimatedAppearance(play: fresh, child: _buildTile(context, ref)),
+    );
     if (!showAccountMark) return tile;
     final mark = ref.watch(accountsProvider.select((l) => accountMarkOf(l, email.accountId, labels: ref.watch(accountLabelsProvider))));
     if (mark == null) return tile;

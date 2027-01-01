@@ -78,7 +78,7 @@
     <string name="accounts">Comptes</string>
     <string name="addAccount">Ajouter un compte</string>
     <string name="addContact">Ajouter un contact</string>
-    <string name="addTag">Ajouter une étiquette</string>
+    <string name="addTag">Étiquette</string>
     <string name="addTask">Ajouter une tâche</string>
     <string name="advancedSettings">Paramètres avancés</string>
     <string name="aiActions">Assistant IA</string>
@@ -218,7 +218,7 @@
     <string name="messageDetails">Détails du message</string>
     <string name="modules">Modules</string>
     <string name="moveTo">Déplacer vers</string>
-    <string name="moveToJunk">Déplacer vers Courrier indésirable</string>
+    <string name="moveToJunk">En courrier indésirable</string>
     <string name="newEmails">Nouveaux e-mails</string>
     <string name="newMessage">Nouveau message</string>
     <string name="next">Suivant</string>
@@ -319,7 +319,6 @@
     <string name="highContrastDesc">Augmente le contraste des éléments de l’interface</string>
     <string name="currentScale">Échelle actuelle</string>
     <string name="dyslexiaFontDesc">Police OpenDyslexic pour une meilleure lisibilité</string>
-    <string name="reduceMotionDesc">Réduire les animations et transitions</string>
     <string name="voiceControlDesc">Contrôler l’application à la voix</string>
     <string name="gestureNav">Gestes</string>
     <string name="gestureNavDesc">Les gestes de l’application</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">Échec du rappel</string>
     <string name="recallSuccess">Message rappelé</string>
     <string name="redownload">Retélécharger</string>
-    <string name="reduceMotion">Réduire les animations</string>
     <string name="reminder">Rappel</string>
     <string name="meetingTitle">Titre de la réunion</string>
     <string name="meetingTitleHint">Réunion sur...</string>
@@ -1822,7 +1820,7 @@
     <string name="taskNextOccurrence">Terminé — la prochaine est planifiée</string>
     <string name="taskDeleted">Tâche supprimée</string>
     <string name="taskDetails">Détails</string>
-    <string name="quickAddHint">Ajouter : « Rapport demain à 10 ! »</string>
+    <string name="quickAddHint">Ex. : « Rapport demain à 10 ! »</string>
     <string name="taskTitleHint">Que faut-il faire ?</string>
     <string name="taskNotesHint">Notes</string>
     <string name="addDueDate">Ajouter une échéance</string>
@@ -2342,9 +2340,6 @@
     <string name="myDayInWorkCount">{n} en cours</string>
     <string name="myDayUnreadCount">{n} non lus</string>
     <string name="myDayInvite">Invitation</string>
-    <string name="uiAnimations">Animations de l’interface</string>
-    <string name="uiAnimationsDesc">Transitions fluides, lignes en fondu, l’avatar passe de la liste au message</string>
-    <string name="uiAnimationsOffByMotion">Désactivé : « Réduire les animations » est activé</string>
     <string name="digestSetting">Résumé du matin</string>
     <string name="digestSettingDesc">Une notification discrète : réunions, tâches et e-mails suivis du jour. Toucher ouvre « Ma journée »</string>
     <string name="digestTime">Heure du résumé</string>
@@ -3938,7 +3933,7 @@
     <string name="convFilesNone">Aucun fichier dans cette conversation</string>
     <string name="convLinksNone">Aucun lien dans cette conversation</string>
     <string name="convFileRetry">Échec du téléchargement — touchez pour réessayer</string>
-    <string name="findInMail">Rechercher dans le message</string>
+    <string name="findInMail">Chercher dans le message</string>
     <string name="findInMailHint">Texte du message</string>
     <string name="findNone">Introuvable</string>
     <string name="findCount">{n} sur {m}</string>
@@ -4516,9 +4511,6 @@
     <string name="searchContactFrom">E-mails de l\'expéditeur</string>
     <string name="searchContactTo">E-mails au destinataire</string>
     <string name="startupFailed">Impossible de démarrer l\'application</string>
-    <string name="uiAnimationsExpDesc">Apparition des nouveaux e-mails, réaction des boutons et changement d’icônes</string>
-    <string name="uiAnimationsExpHint">Fonction à l’essai : sur certains téléphones, les animations peuvent saccader — désactivez-la alors. La photo de l’expéditeur ne s’envole pas vers l’e-mail ouvert. Même sans cet interrupteur, écrans et sections changent de la même façon — en glissant de côté, comme un e-mail. « Réduire les animations » et le réglage système « Supprimer les animations » désactivent aussi ces animations.</string>
-    <string name="uiAnimationsReduced">Désactivé : « Réduire les animations » est activé</string>
     <string name="settingsSearchField">Rechercher : police, signature, son…</string>
     <string name="mailboxesTitle">Boîtes mail</string>
     <string name="manageMailboxes">Gérer les boîtes mail</string>
@@ -4552,7 +4544,6 @@
     <string name="mailListFeedSection">Affichage de la liste</string>
     <string name="certsDataSection">Certificats et protection des données</string>
     <string name="logResetSection">Journal et réinitialisation</string>
-    <string name="uiAnimationsHint">Sur certains téléphones, les animations peuvent saccader — désactivez-les alors. La photo de l’expéditeur ne s’envole pas vers l’e-mail ouvert. Même sans cet interrupteur, écrans et sections changent de la même façon — en glissant de côté, comme un e-mail. « Réduire les animations » et le réglage système « Supprimer les animations » désactivent aussi ces animations.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Recherche de nouveaux e-mails</string>
     <string name="drawerSectionsTitle">Sections du menu latéral</string>
@@ -4791,4 +4782,27 @@
     <string name="searchScopeTitle">Où rechercher</string>
     <string name="boxesOnTop">Boîtes en haut</string>
     <string name="boxesOnTopHint">La rangée des boîtes est au-dessus des dossiers, et non en dessous</string>
+    <string name="motionSpeed">Vitesse des animations</string>
+    <string name="motionOff">Sans animations</string>
+    <string name="motionFast">Rapide</string>
+    <string name="motionStandard">Standard</string>
+    <string name="motionSlow">Lente</string>
+    <string name="motionSystemOff">Les animations sont désactivées dans les réglages du téléphone</string>
+    <string name="motionHint">S\'applique aux changements d\'écran, aux menus, aux boutons et à la liste des messages. « Sans animations » affiche tout immédiatement. Si elles sont désactivées sur le téléphone, elles le sont aussi ici.</string>
+    <string name="catWork">Travail</string>
+    <string name="catFinance">Finances</string>
+    <string name="catProjects">Projets</string>
+    <string name="catTasks">Tâches</string>
+    <string name="catTravel">Voyages</string>
+    <string name="catShopping">Achats</string>
+    <string name="catPersonal">Personnel</string>
+    <string name="catNewsletters">Newsletters</string>
+    <string name="catImportant">Important</string>
+    <string name="catMeetings">Réunions</string>
+    <string name="ruleNameFlagHigh">Importance haute → indicateur</string>
+    <string name="ruleWordInvoice">facture</string>
+    <string name="ruleWordContract">contrat</string>
+    <string name="ruleWordMeeting">réunion</string>
+    <string name="ruleWordInvitation">invitation</string>
+    <string name="ruleWordUnsubscribe">se désabonner</string>
 </resources>

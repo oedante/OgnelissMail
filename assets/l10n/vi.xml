@@ -319,7 +319,6 @@
     <string name="highContrastDesc">Tăng độ tương phản của các thành phần giao diện</string>
     <string name="currentScale">Tỷ lệ hiện tại</string>
     <string name="dyslexiaFontDesc">Phông chữ OpenDyslexic giúp đọc dễ hơn</string>
-    <string name="reduceMotionDesc">Giảm hiệu ứng động và chuyển cảnh</string>
     <string name="voiceControlDesc">Điều khiển ứng dụng bằng giọng nói</string>
     <string name="gestureNav">Cử chỉ</string>
     <string name="gestureNavDesc">Những cử chỉ mà ứng dụng hỗ trợ</string>
@@ -451,7 +450,6 @@
     <string name="recallFailed">Thu hồi không thành công</string>
     <string name="recallSuccess">Đã thu hồi thư</string>
     <string name="redownload">Tải lại</string>
-    <string name="reduceMotion">Giảm chuyển động</string>
     <string name="reminder">Lời nhắc</string>
     <string name="meetingTitle">Tiêu đề cuộc họp</string>
     <string name="meetingTitleHint">Cuộc họp về...</string>
@@ -2322,9 +2320,6 @@
     <string name="myDayInWorkCount">{n} đang xử lý</string>
     <string name="myDayUnreadCount">{n} chưa đọc</string>
     <string name="myDayInvite">Lời mời</string>
-    <string name="uiAnimations">Hiệu ứng giao diện</string>
-    <string name="uiAnimationsDesc">Chuyển màn hình mượt mà, các dòng hiện dần, ảnh đại diện di chuyển từ danh sách vào thư</string>
-    <string name="uiAnimationsOffByMotion">Đã tắt: đang bật Giảm chuyển động</string>
     <string name="digestSetting">Tóm tắt buổi sáng</string>
     <string name="digestSettingDesc">Một thông báo yên tĩnh: cuộc họp, tác vụ và thư đang theo dõi hôm nay. Nhấn để mở Ngày của tôi</string>
     <string name="digestTime">Giờ tóm tắt</string>
@@ -4483,9 +4478,6 @@
     <string name="searchContactFrom">Email của người gửi</string>
     <string name="searchContactTo">Email gửi người nhận</string>
     <string name="startupFailed">Không thể khởi động ứng dụng</string>
-    <string name="uiAnimationsExpDesc">Thư mới hiện dần, phản hồi của nút và đổi biểu tượng</string>
-    <string name="uiAnimationsExpHint">Tính năng thử nghiệm: trên một số điện thoại hiệu ứng có thể bị giật — khi đó hãy tắt. Ảnh người gửi không bay vào thư đang mở. Ngay cả khi không bật công tắc này, màn hình và các mục vẫn chuyển giống nhau — trượt vào từ bên cạnh, như thư. «Giảm chuyển động» và cài đặt hệ thống «Xóa hiệu ứng động» cũng tắt các hiệu ứng này.</string>
-    <string name="uiAnimationsReduced">Tắt: «Giảm chuyển động» đang bật</string>
     <string name="settingsSearchField">Tìm: phông chữ, chữ ký, âm thanh…</string>
     <string name="mailboxesTitle">Hộp thư</string>
     <string name="manageMailboxes">Quản lý hộp thư</string>
@@ -4519,7 +4511,6 @@
     <string name="mailListFeedSection">Dạng danh sách</string>
     <string name="certsDataSection">Chứng chỉ và bảo vệ dữ liệu</string>
     <string name="logResetSection">Nhật ký và đặt lại</string>
-    <string name="uiAnimationsHint">Trên một số điện thoại hiệu ứng có thể bị giật — khi đó hãy tắt. Ảnh người gửi không bay vào thư đang mở. Ngay cả khi không bật công tắc này, màn hình và các mục vẫn chuyển giống nhau — trượt vào từ bên cạnh, như thư. «Giảm chuyển động» và cài đặt hệ thống «Xóa hiệu ứng động» cũng tắt các hiệu ứng này.</string>
     <string name="iospush_PUSH_WAKE_TITLE">Ogneliss Mail</string>
     <string name="iospush_PUSH_WAKE_BODY">Đang kiểm tra thư mới</string>
     <string name="drawerSectionsTitle">Các mục của menu bên</string>
@@ -4758,4 +4749,27 @@
     <string name="searchScopeTitle">Tìm ở đâu</string>
     <string name="boxesOnTop">Hộp thư ở trên cùng</string>
     <string name="boxesOnTopHint">Hàng hộp thư nằm phía trên các thư mục, không phải phía dưới</string>
+    <string name="motionSpeed">Tốc độ hiệu ứng động</string>
+    <string name="motionOff">Không có hiệu ứng</string>
+    <string name="motionFast">Nhanh</string>
+    <string name="motionStandard">Tiêu chuẩn</string>
+    <string name="motionSlow">Chậm</string>
+    <string name="motionSystemOff">Hiệu ứng động đang tắt trong cài đặt điện thoại</string>
+    <string name="motionHint">Áp dụng cho chuyển màn hình, trình đơn, nút và danh sách thư. “Không có hiệu ứng” hiển thị mọi thứ ngay lập tức. Nếu hiệu ứng tắt trên điện thoại thì ở đây cũng tắt.</string>
+    <string name="catWork">Công việc</string>
+    <string name="catFinance">Tài chính</string>
+    <string name="catProjects">Dự án</string>
+    <string name="catTasks">Việc cần làm</string>
+    <string name="catTravel">Du lịch</string>
+    <string name="catShopping">Mua sắm</string>
+    <string name="catPersonal">Cá nhân</string>
+    <string name="catNewsletters">Bản tin</string>
+    <string name="catImportant">Quan trọng</string>
+    <string name="catMeetings">Cuộc họp</string>
+    <string name="ruleNameFlagHigh">Quan trọng cao → cờ</string>
+    <string name="ruleWordInvoice">hóa đơn</string>
+    <string name="ruleWordContract">hợp đồng</string>
+    <string name="ruleWordMeeting">cuộc họp</string>
+    <string name="ruleWordInvitation">lời mời</string>
+    <string name="ruleWordUnsubscribe">hủy đăng ký</string>
 </resources>

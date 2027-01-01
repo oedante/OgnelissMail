@@ -2050,6 +2050,9 @@ class ImapService {
 
       final to = (envelope.to ?? []).map((a) => EmailAddress(email: a.email, displayName: _cleanName(a.personalName))).toList();
       final cc = (envelope.cc ?? []).map((a) => EmailAddress(email: a.email, displayName: _cleanName(a.personalName))).toList();
+      // Скрытые получатели есть только в своих черновиках и «Отправленных»:
+      // без них черновик, открытый с сервера, терял часть адресатов.
+      final bcc = (envelope.bcc ?? []).map((a) => EmailAddress(email: a.email, displayName: _cleanName(a.personalName))).toList();
       final replyTo =
           (envelope.replyTo ?? []).map((a) => EmailAddress(email: a.email, displayName: _cleanName(a.personalName))).toList();
 
@@ -2137,6 +2140,7 @@ class ImapService {
         from: from,
         to: to,
         cc: cc,
+        bcc: bcc,
         replyTo: replyTo,
         subject: subject,
         bodyPreview: preview,

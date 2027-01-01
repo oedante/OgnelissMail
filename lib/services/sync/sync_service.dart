@@ -4940,6 +4940,7 @@ class SyncService {
               fromName: Value(email.from.displayName),
               toRecipients: jsonEncode(email.to.map((a) => a.toMap()).toList()),
               ccJson: Value(email.cc.isNotEmpty ? jsonEncode(email.cc.map((a) => a.toMap()).toList()) : null),
+              bccJson: Value(email.bcc.isNotEmpty ? jsonEncode(email.bcc.map((a) => a.toMap()).toList()) : null),
               replyToEmail: Value(
                   email.replyTo.isNotEmpty ? jsonEncode(email.replyTo.map((a) => a.toMap()).toList()) : null),
               subject: email.subject,
@@ -5046,6 +5047,9 @@ class SyncService {
             ccJson: email.cc.isEmpty
                 ? const Value.absent()
                 : Value(jsonEncode(email.cc.map((a) => a.toMap()).toList())),
+            bccJson: email.bcc.isEmpty
+                ? const Value.absent()
+                : Value(jsonEncode(email.bcc.map((a) => a.toMap()).toList())),
             replyToEmail: email.replyTo.isEmpty
                 ? const Value.absent()
                 : Value(jsonEncode(email.replyTo.map((a) => a.toMap()).toList())),

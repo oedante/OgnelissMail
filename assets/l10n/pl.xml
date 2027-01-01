@@ -4823,4 +4823,5 @@
     <string name="noticeSigRevoked">Certyfikat unieważniony</string>
     <string name="noticeSigUntrusted">Nieznany urząd certyfikacji</string>
     <string name="mdmRuleSmimeCa">Certyfikaty S/MIME tylko od urzędów organizacji</string>
+    <string name="eventRejectedReason">Serwer odrzucił spotkanie: {reason}</string>
 </resources>

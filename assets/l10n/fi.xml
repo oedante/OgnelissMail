@@ -4769,4 +4769,5 @@
     <string name="noticeSigRevoked">Varmenne peruutettu</string>
     <string name="noticeSigUntrusted">Tuntematon varmentaja</string>
     <string name="mdmRuleSmimeCa">S/MIME-varmenteet vain organisaation varmentajilta</string>
+    <string name="eventRejectedReason">Palvelin hylkäsi kokouksen: {reason}</string>
 </resources>

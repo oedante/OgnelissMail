@@ -29,6 +29,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/models/calendar_event_model.dart';
 import '../../../data/models/email_model.dart';
+import '../../../services/mail/dav/dav_pim_service.dart' show DavRefused;
 import '../../../services/mail/dav/dav_merge.dart' show DavEventConflict;
 import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../../services/mail/attachment_cache_service.dart' show attachmentCacheProvider;
@@ -1639,6 +1640,13 @@ String eventSaveErrorText(Object e, AppLocalizations l10n) {
   if (code != null) {
     AppLogger.warning('Встреча: сервер отверг, Status=$code ($e)');
     return l10n.tr('eventRejectedByServer').replaceAll('{code}', code);
+  }
+  // CalDAV: занятая переговорная и другие отказы — словами сервера.
+  if (e is DavRefused && e.status != 403) {
+    final why = e.reason;
+    return why != null
+        ? l10n.tr('eventRejectedReason').replaceAll('{reason}', why)
+        : l10n.tr('eventRejectedByServer').replaceAll('{code}', '${e.status}');
   }
   // Сервер или шлюз не ответил (2.7.12: было «Ошибка: Bad state: EAS
   // Sync/Add (Calendar): нет ответа (HTTP 403)»). Подробности — в журнал.

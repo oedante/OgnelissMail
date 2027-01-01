@@ -4763,4 +4763,5 @@
     <string name="noticeSigRevoked">Visszavont tanúsítvány</string>
     <string name="noticeSigUntrusted">Ismeretlen kiadó</string>
     <string name="mdmRuleSmimeCa">S/MIME-tanúsítvány csak a szervezet kiadóitól</string>
+    <string name="eventRejectedReason">A kiszolgáló elutasította az értekezletet: {reason}</string>
 </resources>

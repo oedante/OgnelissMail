@@ -66,6 +66,27 @@ void main() {
     });
   });
 
+  test('пароль не подошёл — один запрос, а не несколько попыток; отказ в одном разделе остальным не мешает', () async {
+    var n = 0;
+    final c = _client('', status: 401, onRequest: (_) => n++);
+    await c.discoverCalendars('https://dav.example/');
+    await c.getResource('https://dav.example/1.ics');
+    expect(n, 1);
+    expect((c.denied, c.lastFailure), (true, DavFailure.http));
+
+    final asked = <String>[];
+    final d = DavClient('Basic x',
+        origins: AuthOrigins.of('https://dav.example/'),
+        httpClient: MockClient((r) async {
+          asked.add(r.url.path);
+          return http.Response(r.url.path == '/b/' ? '' : '<x/>', r.url.path == '/b/' ? 401 : 207);
+        }));
+    for (final p in ['a', 'b', 'c']) {
+      await d.reportAddressItems('https://dav.example/$p/');
+    }
+    expect(asked, containsAllInOrder(['/a/', '/b/', '/c/']));
+  });
+
   test('iCloud: календари на другом узле — адреса от узла, который ответил (1.8.13)', () async {
     final asked = <String>[];
     final c = DavClient('Basic x', origins: AuthOrigins.of('https://caldav.icloud.com/'), httpClient: MockClient((req) async {

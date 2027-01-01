@@ -4769,4 +4769,5 @@
     <string name="noticeSigRevoked">Sertifikat tilbakekalt</string>
     <string name="noticeSigUntrusted">Ukjent utsteder</string>
     <string name="mdmRuleSmimeCa">S/MIME-sertifikater bare fra organisasjonens utstedere</string>
+    <string name="eventRejectedReason">Serveren avviste møtet: {reason}</string>
 </resources>

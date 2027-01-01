@@ -147,7 +147,9 @@ class VCardParser {
   }
 
   static List<String> _unfold(String text) {
-    final raw = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
+    // SOGo ставит перед каждой записью знак BOM (стенд, 01.01.2027): первая
+    // строка «BEGIN:…» не узнавалась, и все контакты пропадали.
+    final raw = text.replaceAll('\uFEFF', '').replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
     final out = <String>[];
     for (final l in raw) {
       if (l.isEmpty) continue;

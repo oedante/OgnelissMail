@@ -26,6 +26,9 @@ class FakeMessage {
 
   /// Message-ID письма (у добавленных APPEND — из заголовка).
   final String messageId;
+
+  /// Имя до «@» в скрытой копии (example.com).
+  String? bcc;
   Set<String> flags;
   int modSeq;
 
@@ -493,7 +496,7 @@ class _Conn {
         if (items.contains('ENVELOPE'))
           'ENVELOPE ("Mon, 26 Oct 2026 10:00:00 +0000" "${m.subject}" (("Anna" NIL "anna" "example.com")) '
               '(("Anna" NIL "anna" "example.com")) (("Anna" NIL "anna" "example.com")) '
-              '(("Me" NIL "me" "example.com")) NIL NIL NIL "${m.messageId}")',
+              '(("Me" NIL "me" "example.com")) NIL ${m.bcc == null ? 'NIL' : '((NIL NIL "${m.bcc}" "example.com"))'} NIL "${m.messageId}")',
       ];
       final raw = m.raw;
       if (raw != null && (items.contains('BODY.PEEK[]') || items.contains('BODY[]'))) {

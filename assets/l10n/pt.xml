@@ -4769,4 +4769,5 @@
     <string name="noticeSigRevoked">Certificado revogado</string>
     <string name="noticeSigUntrusted">Autoridade desconhecida</string>
     <string name="mdmRuleSmimeCa">Certificados S/MIME só das autoridades da organização</string>
+    <string name="eventRejectedReason">O servidor rejeitou a reunião: {reason}</string>
 </resources>

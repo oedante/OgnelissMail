@@ -4742,4 +4742,5 @@
     <string name="noticeSigRevoked">Chứng chỉ bị thu hồi</string>
     <string name="noticeSigUntrusted">Tổ chức chứng thực lạ</string>
     <string name="mdmRuleSmimeCa">Chứng chỉ S/MIME chỉ từ tổ chức chứng thực của đơn vị</string>
+    <string name="eventRejectedReason">Máy chủ đã từ chối cuộc họp: {reason}</string>
 </resources>

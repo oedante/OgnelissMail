@@ -4769,4 +4769,5 @@
     <string name="noticeSigRevoked">Zertifikat gesperrt</string>
     <string name="noticeSigUntrusted">Fremde Zertifizierungsstelle</string>
     <string name="mdmRuleSmimeCa">S/MIME-Zertifikate nur von Zertifizierungsstellen der Organisation</string>
+    <string name="eventRejectedReason">Der Server hat den Termin abgelehnt: {reason}</string>
 </resources>

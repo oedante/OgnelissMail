@@ -629,6 +629,9 @@ class DraftSyncService {
           attachmentsJson: full.attachments.isEmpty
               ? const Value.absent()
               : Value(jsonEncode([for (final a in full.attachments) a.toMap()])),
+          bccJson: full.bcc.isEmpty
+              ? const Value.absent()
+              : Value(jsonEncode([for (final a in full.bcc) a.toMap()])),
         );
       }
       await (db.update(db.emails)..where((e) => e.id.equals(row.id) & e.accountId.equals(row.accountId))).write(c);

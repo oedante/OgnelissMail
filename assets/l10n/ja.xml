@@ -4742,4 +4742,5 @@
     <string name="noticeSigRevoked">証明書は失効済み</string>
     <string name="noticeSigUntrusted">不明な認証局</string>
     <string name="mdmRuleSmimeCa">S/MIME 証明書は組織の認証局が発行したもののみ</string>
+    <string name="eventRejectedReason">サーバーが会議を拒否しました: {reason}</string>
 </resources>

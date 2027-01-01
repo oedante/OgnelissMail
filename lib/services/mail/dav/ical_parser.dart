@@ -245,7 +245,7 @@ class ICalParser {
 
   // ── Развёртка строк: продолжения начинаются с пробела/таба ──
   static List<String> _unfold(String text) {
-    final raw = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
+    final raw = text.replaceAll('\uFEFF', '').replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
     final out = <String>[];
     for (final l in raw) {
       if (l.isEmpty) continue;
@@ -1074,6 +1074,17 @@ class ICalITip {
   static bool organizerTold(String ics) => ICalParser._unfold(ics).any((x) =>
       ICalPatch._name(x) == 'ORGANIZER' &&
       RegExp(r';SCHEDULE-STATUS="?[12]\.', caseSensitive: false).hasMatch(x));
+
+  /// Адрес организатора (строчными), если сервер не отметил, ушёл ли ему
+  /// ответ. null — отметка есть (в т. ч. отказ) или адреса нет.
+  static String? unmarkedOrganizer(String ics) {
+    for (final x in ICalParser._unfold(ics)) {
+      if (ICalPatch._name(x) != 'ORGANIZER') continue;
+      if (x.toUpperCase().contains(';SCHEDULE-STATUS=')) return null;
+      return RegExp(r':mailto:([^\s;]+@[^\s;]+)$', caseSensitive: false).firstMatch(x.trim())?[1]?.toLowerCase();
+    }
+    return null;
+  }
 
   /// Отметка прошлой отправки: новую ставит сервер.
   static String _withoutStatus(String line) =>

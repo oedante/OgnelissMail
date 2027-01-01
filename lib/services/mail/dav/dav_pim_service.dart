@@ -627,6 +627,13 @@ class DavPimService {
       final r = await client.putResource(url, ics, create: true);
       if (r.status < 200 || r.status >= 300) {
         AppLogger.warning('CalDAV $provider: событие не создано (HTTP ${r.status})');
+        // Встреча с людьми, оставшаяся только на телефоне, никого не
+        // пригласит: об отказе человек должен узнать сразу.
+        if (e.attendees.isNotEmpty) {
+          throw r.status == 0
+              ? Exception('CalDAV: нет ответа (HTTP 0)')
+              : DavRefused(r.status, 'Сервер не принял встречу (HTTP ${r.status})', reason: r.reason);
+        }
         return null;
       }
       await DavStore.put(account.id, DavKind.event, uid, (href: url, etag: r.etag, writable: true, print: null));
@@ -689,7 +696,8 @@ class DavPimService {
               r.status,
               client.denied
                   ? 'Нет прав на изменение этого календаря'
-                  : 'Сервер не принял изменение (HTTP ${r.status})');
+                  : 'Сервер не принял изменение (HTTP ${r.status})',
+              reason: r.reason);
         }
       }
       throw Exception('Событие изменено на сервере, повторите');
@@ -834,7 +842,18 @@ class DavPimService {
     final client = _client(account, authorization);
     try {
       final cur = await client.getResource(res.href);
-      return cur != null && ICalITip.organizerTold(cur.body);
+      if (cur == null) return false;
+      if (ICalITip.organizerTold(cur.body)) return true;
+      // SOGo отвечает организатору сам, но отметки не ставит — второе письмо
+      // пришло бы следом. Верим серверу, только если организатор — его же
+      // пользователь: на чужие адреса рассылка на сервере может быть выключена.
+      final organizer = ICalITip.unmarkedOrganizer(cur.body);
+      if (organizer == null || !mayFreeBusy(account) || !await client.autoSchedules(Uri.parse(res.href).resolve('.').toString())) {
+        return false;
+      }
+      final now = DateTime.now().toUtc();
+      final known = await freeBusy(account, authorization, [organizer], now, now.add(const Duration(hours: 1)));
+      return known.containsKey(organizer);
     } finally {
       client.dispose();
     }
@@ -1007,12 +1026,15 @@ class DavPimService {
     final client = _client(account, authorization, contacts: true);
     try {
       final cached = _books[account.id];
-      final books = cached != null && cached.isNotEmpty && !_discoveryStale('${account.id}:card')
+      final all = cached != null && cached.isNotEmpty && !_discoveryStale('${account.id}:card')
           ? cached
           : await client.discoverBooks(ep.start, fallback: ep.fallback);
-      if (!identical(books, cached) && books.isNotEmpty && !client.denied) {
+      if (!identical(all, cached) && all.isNotEmpty && !client.denied) {
         _discoveredAt['${account.id}:card'] = DateTime.now();
       }
+      // Справочник организации на телефон не выгружается: по нему ищет сервер
+      // ([searchDirectory]).
+      final books = all.where((b) => !b.directory).toList();
       // Метки изменений книг. Полная выгрузка всё равно раз в 12 часов —
       // на случай сервера, который метку не обновляет.
       final tags = <String>[];
@@ -1605,7 +1627,10 @@ class DavPimService {
 class DavRefused implements Exception {
   final int status;
   final String message;
-  const DavRefused(this.status, this.message);
+
+  /// Причина словами сервера, если он её написал.
+  final String? reason;
+  const DavRefused(this.status, this.message, {this.reason});
 
   @override
   String toString() => 'Exception: $message';

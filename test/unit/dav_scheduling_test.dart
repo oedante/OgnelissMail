@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/account_model.dart';
+import 'package:ogneliss/data/models/calendar_event_model.dart';
 import 'package:ogneliss/data/models/free_busy_view.dart';
 import 'package:ogneliss/services/mail/dav/dav_discovery.dart';
 import 'package:ogneliss/services/mail/dav/dav_pim_service.dart';
@@ -137,13 +138,34 @@ void main() {
     });
     tearDown(() => AppDatabase.current?.close());
 
-    Future<({bool saved, bool told})> answer(String mark) async {
+    const ns = 'xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"';
+    Future<({bool saved, bool told})> answer(String mark, {bool auto = false, bool known = false}) async {
       var body = _cal(_ev());
       await DavStore.put('w1', DavKind.event, 'u1',
           (href: 'https://dav.corp.example/cal/1.ics', etag: '"1"', writable: true, print: null));
       return http.runWithClient(
           () => dav.applyInvite(_me, 'Basic x', _cal(_ev(), method: 'REQUEST'), 'ACCEPTED'),
           () => MockClient((r) async {
+                if (r.method == 'OPTIONS') {
+                  expect(r.url.toString(), 'https://dav.corp.example/cal/');
+                  return http.Response('', 200, headers: {'dav': '1, 2${auto ? ', calendar-auto-schedule' : ''}'});
+                }
+                if (r.method == 'PROPFIND') {
+                  return http.Response.bytes(
+                      utf8.encode('<d:multistatus $ns><d:response><d:href>/</d:href><d:propstat><d:prop>'
+                          '<c:schedule-outbox-URL><d:href>/outbox/</d:href></c:schedule-outbox-URL>'
+                          '</d:prop></d:propstat></d:response></d:multistatus>'),
+                      207);
+                }
+                if (r.method == 'POST') {
+                  final who = RegExp('ATTENDEE:mailto:(.*)').firstMatch(r.body)![1]!.trim();
+                  return http.Response.bytes(
+                      utf8.encode('<c:schedule-response $ns><c:response><c:recipient>mailto:$who</c:recipient>'
+                          '<c:request-status>${known ? '2.0;Success' : '3.7;Invalid'}</c:request-status>'
+                          '<c:calendar-data>${_cal('BEGIN:VFREEBUSY\r\nEND:VFREEBUSY\r\n')}</c:calendar-data>'
+                          '</c:response></c:schedule-response>'),
+                      200);
+                }
                 if (r.method == 'PUT') {
                   body = utf8.decode(r.bodyBytes).replaceFirst('ORGANIZER', 'ORGANIZER$mark');
                   return http.Response('', 204, headers: {'etag': '"2"'});
@@ -158,7 +180,34 @@ void main() {
       expect(await answer(';SCHEDULE-STATUS=5.3'), (saved: true, told: false));
     });
 
-    const ns = 'xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"';
+    test('SOGo: отметки нет, но сервер рассылает сам и знает организатора — письмо было бы вторым', () async {
+      expect((await answer('', auto: true, known: true)).told, isTrue);
+      expect((await answer('', auto: true)).told, isFalse, reason: 'чужой организатор — письмо нужно');
+      expect((await answer(';SCHEDULE-STATUS=5.3', auto: true, known: true)).told, isFalse);
+    });
+
+    test('отказ на встречу с людьми виден сразу, без людей — остаётся на телефоне, как раньше', () async {
+      Future<String?> create(int code, {bool people = true}) => http.runWithClient(
+          () => dav.createEvent(
+              _me,
+              'Basic x',
+              CalendarEventModel(
+                  id: 'n',
+                  accountId: 'w1',
+                  title: 'x',
+                  startTime: DateTime.utc(2027, 1, 12, 8),
+                  endTime: DateTime.utc(2027, 1, 12, 9),
+                  attendees: [if (people) const EventAttendee(email: 'room@corp.example')],
+                  createdAt: DateTime.utc(2027))),
+          () => MockClient((r) async => r.method == 'PUT'
+              ? http.Response.bytes(utf8.encode('<e>{"reject":"Комната занята"}</e>'), code)
+              : http.Response('', 404)));
+      await expectLater(create(409),
+          throwsA(isA<DavRefused>().having((e) => e.reason, 'причина', 'Комната занята')));
+      expect(await create(409, people: false), isNull);
+      expect(await create(201), isNotNull);
+    });
+
     Future<(Map<String, String>, List<http.Request>)> busy({bool outbox = true}) async {
       final asked = <http.Request>[];
       http.Response x(String s, [int code = 207]) => http.Response.bytes(utf8.encode(s), code);

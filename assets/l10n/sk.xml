@@ -4802,4 +4802,5 @@
     <string name="noticeSigRevoked">Certifikát zrušený</string>
     <string name="noticeSigUntrusted">Neznáma autorita</string>
     <string name="mdmRuleSmimeCa">Certifikáty S/MIME len od autorít organizácie</string>
+    <string name="eventRejectedReason">Server schôdzku odmietol: {reason}</string>
 </resources>

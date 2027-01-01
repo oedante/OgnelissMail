@@ -3,9 +3,11 @@
 
 import 'dart:convert';
 
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/services/mail/dav/dav_discovery.dart';
 import 'package:ogneliss/services/mail/dav/dav_pim_service.dart';
@@ -28,7 +30,10 @@ String _card(String name, String email, {String extra = ''}) =>
 /// Сервер организации: личная книга, справочник только для чтения и, если
 /// задано, directory-gateway.
 class _Server {
-  _Server({this.cards = const [], this.gateway, this.readOnly = true, this.down = false});
+  _Server({this.cards = const [], this.gateway, this.readOnly = true, this.down = false, this.sogo = false});
+
+  /// SOGo: справочник — с правом «всё», поиск — без имён и со знаком BOM.
+  final bool sogo;
   final List<String> cards;
   final String? gateway;
   final bool readOnly;
@@ -49,9 +54,12 @@ class _Server {
             final b = r.body;
             if (r.method == 'REPORT') {
               bodies.add(b);
+              String text(String c) =>
+                  sogo ? '\uFEFF${b.contains('addressbook-query') ? c.replaceFirst(RegExp('FN:.*\r\n'), '') : c}' : c;
               return _multi([
                 for (final (i, c) in cards.indexed)
-                  _ok('<d:getetag>"$i"</d:getetag><c:address-data>${const HtmlEscape().convert(c)}</c:address-data>', '/gal/$i.vcf'),
+                  _ok('<d:getetag>"$i"</d:getetag><c:address-data>${const HtmlEscape().convert(text(c))}</c:address-data>',
+                      '/gal/$i.vcf'),
                 // Сервер оборвал список на пределе (RFC 6352, 8.6.2).
                 '<d:response><d:href>/gal/</d:href><d:status>HTTP/1.1 507 Insufficient Storage</d:status></d:response>',
               ].join());
@@ -66,8 +74,9 @@ class _Server {
               return _multi(_ok('<c:addressbook-home-set><d:href>/home/</d:href></c:addressbook-home-set>', '/p/me/'));
             }
             String book(String href, bool write) => _ok(
-                '<d:resourcetype><d:collection/><c:addressbook/></d:resourcetype><d:current-user-privilege-set>'
-                '<d:privilege><d:read/></d:privilege>${write ? '<d:privilege><d:write/></d:privilege>' : ''}'
+                '<d:resourcetype><d:collection/><c:addressbook/>${sogo && !write ? '<c:directory/>' : ''}</d:resourcetype>'
+                '<d:current-user-privilege-set>'
+                '<d:privilege><d:read/></d:privilege>${write ? '<d:privilege><d:write/></d:privilege>' : sogo ? '<d:privilege><d:all/></d:privilege>' : ''}'
                 '</d:current-user-privilege-set>',
                 href);
             return _multi('${book('/home/personal/', true)}${readOnly ? book('/home/staff/', false) : ''}');
@@ -100,6 +109,24 @@ void main() {
     expect(q.descendants.whereType<XmlElement>().firstWhere((e) => e.name.local == 'nresults').innerText, '20');
     expect({for (final e in q.descendants.whereType<XmlElement>()) if (e.name.local == 'text-match') e.innerText}, {'corp'});
     expect(s.bodies.single, isNot(contains('PHOTO')));
+  });
+
+  test('SOGo: имён в ответе поиска нет — дочитываются; справочник на телефон не выгружается', () async {
+    final s = _Server(sogo: true, cards: [_card('Петров Иван', 'petrov@corp.example')]);
+    final found = await s.run(() => dav.searchDirectory(acc, 'Basic x', 'петров'));
+    expect([for (final c in found) (c.email, c.displayName)], [('petrov@corp.example', 'Петров Иван')]);
+    expect(s.bodies, [contains('addressbook-query'), allOf(contains('addressbook-multiget'), contains('/gal/0.vcf'))]);
+
+    s.asked.clear();
+    AppDatabase.current = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(() async {
+      await AppDatabase.current?.close();
+      AppDatabase.current = null;
+    });
+    final all = await s.run(() => dav.fetchContacts(acc, 'Basic x'));
+    expect(s.asked.where((a) => a.contains('/home/staff/')), isEmpty);
+    expect(s.asked, contains('REPORT https://dav.corp.example/home/personal/'));
+    expect(all.single.email, 'petrov@corp.example', reason: 'BOM перед BEGIN:VCARD не мешает');
   });
 
   test('второй запрос — без обнаружения; слова — в любом порядке', () async {

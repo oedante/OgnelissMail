@@ -48,6 +48,7 @@ import '../../../services/background/work_scheduler.dart';
 import '../../../widgets/common/ui_zoom.dart';
 import '../../../core/theme/ui_font_loader.dart' show OwnFont, UiFontLoader;
 import '../../../services/mail/letter_fonts.dart';
+import '../../../services/security/managed_config.dart' show ManagedPolicy, ManagedRule;
 import '../../../services/speech/dictation_doc.dart' show DictationPlace;
 import '../../../l10n/app_localizations.dart';
 
@@ -308,6 +309,11 @@ class MailEditorController {
     for (final js in queued) {
       try {
         await c.evaluateJavascript(source: js);
+      } catch (_) {}
+    }
+    if (ManagedPolicy.current.blockCopy) {
+      try {
+        await c.evaluateJavascript(source: 'OgnEditor.guardQuote()');
       } catch (_) {}
     }
     unawaited(_addFonts(UiFontLoader.own.where((f) => toolbar || css.contains(f.css) || queued.any((js) => js.contains(f.css)))));
@@ -831,6 +837,13 @@ class _MailEditorState extends State<MailEditor> {
           callback: (args) {
             final v = args.isNotEmpty && args.first is String ? args.first as String : '';
             widget.onMention?.call(v.startsWith('@') ? v.substring(1) : null);
+            return null;
+          },
+        );
+        c.addJavaScriptHandler(
+          handlerName: 'copyDenied',
+          callback: (_) {
+            ManagedPolicy.deny(ManagedRule.copy);
             return null;
           },
         );

@@ -85,6 +85,7 @@ import '../../../core/platform/app_share.dart';
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../core/utils/motion.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/common/org_selection.dart';
 
 enum _Kind { image, pdf, text, pass, mail, zip, document, contact, calendar, other }
 
@@ -858,7 +859,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
         if (t == null) return const LoadingCenter();
         return SingleChildScrollView(
           padding: const EdgeInsets.all(Space.l),
-          child: SelectableText(t,
+          child: LetterText(t,
               style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
         );
 
@@ -1034,7 +1035,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
                 padding: const EdgeInsets.all(Space.m),
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Space.s)),
                 child: Column(children: [
-                  SelectableText(p.barcodeAltText?.isNotEmpty == true ? p.barcodeAltText! : p.barcodeMessage!,
+                  LetterText(p.barcodeAltText?.isNotEmpty == true ? p.barcodeAltText! : p.barcodeMessage!,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium?.copyWith(color: Colors.black, fontFamily: 'monospace')),
                   if ((p.barcodeFormat ?? '').isNotEmpty)
@@ -1057,7 +1058,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
         for (final f in p.back) ...[
           const SizedBox(height: Space.m),
           if (f.label.isNotEmpty) Text(f.label, style: theme.textTheme.labelLarge),
-          SelectableText(f.value, style: theme.textTheme.bodyMedium),
+          LetterText(f.value, style: theme.textTheme.bodyMedium),
         ],
         const SizedBox(height: Space.l),
         Text(l10n.tr('passNote'), style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
@@ -1174,7 +1175,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
                   child: Icon(icon, size: 18, color: muted, semanticLabel: label),
                 ),
               ),
-              Expanded(child: SelectableText(value, style: theme.textTheme.bodyMedium)),
+              Expanded(child: LetterText(value, style: theme.textTheme.bodyMedium)),
             ],
           ),
         );

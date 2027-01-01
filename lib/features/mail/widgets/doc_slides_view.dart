@@ -38,6 +38,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/documents/doc_slides.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../core/utils/motion.dart';
+import '../../../widgets/common/org_selection.dart';
 
 /// Шрифт приложения (pubspec.yaml) — если шрифта презентации нет.
 const _appFont = 'AppRoboto';
@@ -958,7 +959,7 @@ class _NotesCard extends StatelessWidget {
             style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: Space.xs),
-          SelectableText(notes, style: theme.textTheme.bodyMedium),
+          LetterText(notes, style: theme.textTheme.bodyMedium),
         ],
       ),
     );

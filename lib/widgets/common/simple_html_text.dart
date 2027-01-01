@@ -17,6 +17,7 @@ import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 
 import '../../core/utils/linkify.dart';
+import 'org_selection.dart';
 
 class SimpleHtmlText extends StatefulWidget {
   final String html;
@@ -74,7 +75,7 @@ class _SimpleHtmlTextState extends State<SimpleHtmlText> {
         return r;
       },
     );
-    return SelectionArea(child: Text.rich(TextSpan(style: base, children: spans)));
+    return LetterSelectionArea(child: Text.rich(TextSpan(style: base, children: spans)));
   }
 }
 

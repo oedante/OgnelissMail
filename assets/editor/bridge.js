@@ -462,6 +462,21 @@
         });
       } catch (e) { return ''; }
     },
+    // Организация запретила копировать письма (block_copy), а цитату перенесли
+    // в редактор («Изменить цитату»): выделение, задевшее её, не копируется и
+    // не перетаскивается. Своё копируется как обычно.
+    guardQuote: function () {
+      if (!ed || ed.ognGuard) return;
+      ed.ognGuard = true;
+      ed.on('copy cut dragstart', function (e) {
+        var quote = ed.getBody().querySelector('#divRplyFwdMsg');
+        var r = ed.selection.getRng();
+        if (!quote || r.collapsed || r.comparePoint(quote, 0) > 0) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        send('copyDenied');
+      }, true);
+    },
     // Вставить продиктованное на место курсора; «\n» — новая строка. Перед
     // курсором сначала убирается [cut] — конец прежнего текста диктовки,
     // который изменился (знак, запятая, замена слова). Там другое — текст

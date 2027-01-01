@@ -20,6 +20,7 @@ import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/common/org_selection.dart';
 
 /// Что показывать: events, tasks, contacts; ящики — через запятую, пусто —
 /// все (1.8.14).
@@ -128,7 +129,7 @@ class _ArchiveItemsScreenState extends ConsumerState<ArchiveItemsScreen> {
                   padding: const EdgeInsets.only(top: Space.s),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(k, style: theme.textTheme.labelMedium?.copyWith(color: AppColors.mutedText(ctx))),
-                    SelectableText(v, style: theme.textTheme.bodyMedium),
+                    LetterText(v, style: theme.textTheme.bodyMedium),
                   ]),
                 ),
               const SizedBox(height: Space.m),

@@ -417,7 +417,7 @@ class _MailRecipientsPanelState extends State<MailRecipientsPanel> {
             padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: 4),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: Radii.smallAll,
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (chipText.isNotEmpty)

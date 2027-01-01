@@ -134,7 +134,7 @@ class AgendaView extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: Radii.chipAll,
           ),
           child: Text(
             capitalize(DateFormat('LLLL yyyy', locale).format(it.date)),

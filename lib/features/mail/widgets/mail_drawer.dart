@@ -1806,7 +1806,7 @@ class _FolderDropTarget extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: scheme.primary.withValues(alpha: 0.12),
                 border: Border.all(color: scheme.primary, width: 1.5),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: Radii.chipAll,
               ),
               child: child,
             )
@@ -1873,7 +1873,7 @@ class _OgnaDropTarget extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: scheme.primary.withValues(alpha: 0.12),
                 border: Border.all(color: scheme.primary, width: 1.5),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: Radii.chipAll,
               ),
               child: child,
             ),

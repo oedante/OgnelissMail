@@ -83,12 +83,12 @@ class _FileDropZoneState extends State<FileDropZone> {
                 decoration: BoxDecoration(
                   color: scheme.primary.withValues(alpha: 0.08),
                   border: Border.all(color: scheme.primary, width: 2),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: Radii.fieldAll,
                 ),
                 alignment: Alignment.center,
                 child: Material(
                   color: scheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: Radii.chipAll,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.m),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [

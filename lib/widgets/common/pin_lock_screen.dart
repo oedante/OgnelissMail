@@ -151,7 +151,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
             padding: const EdgeInsets.symmetric(horizontal: Space.m),
             child: InkWell(
               onTap: () => _onKeyTap(key),
-              borderRadius: BorderRadius.circular(40),
+              customBorder: const CircleBorder(),
               child: Container(
                 width: 72, height: 72,
                 alignment: Alignment.center,

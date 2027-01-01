@@ -120,7 +120,7 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
     return Dialog(
       alignment: Alignment.topCenter,
       insetPadding: const EdgeInsets.only(top: 80, left: Space.xl, right: Space.xl),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: Radii.chipAll),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 440),
         child: KeyboardListener(

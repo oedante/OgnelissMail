@@ -758,7 +758,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
       return SingleChildScrollView(
         padding: const EdgeInsets.all(Space.l),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: Radii.smallAll,
           child: MailHtmlView(
             key: ValueKey('mail_${Theme.of(context).brightness.name}'),
             document: _emailDoc ??= MailHtmlDocument.build(html, allowRemoteImages: false),
@@ -931,7 +931,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
         if (note != null) Padding(padding: const EdgeInsets.only(bottom: Space.m), child: note),
         if (mailDoc != null)
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: Radii.smallAll,
             child: MailHtmlView(
               key: ValueKey('doc_${i}_${theme.brightness.name}'),
               document: mailDoc,
@@ -959,7 +959,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
     final muted = theme.colorScheme.onSurfaceVariant;
     return Container(
       padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.xs, Space.xs),
-      decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHigh, borderRadius: Radii.smallAll),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(AppIcons.article, size: 18, color: muted),
@@ -1014,7 +1014,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
             Row(children: [
               if (p.logo != null) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(Space.xs),
+                  borderRadius: Radii.tinyAll,
                   child: Image.memory(p.logo!, height: 32, errorBuilder: (_, _, _) => const SizedBox.shrink()),
                 ),
                 const SizedBox(width: Space.m),
@@ -1033,7 +1033,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(Space.m),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Space.s)),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: Radii.smallAll),
                 child: Column(children: [
                   LetterText(p.barcodeAltText?.isNotEmpty == true ? p.barcodeAltText! : p.barcodeMessage!,
                       textAlign: TextAlign.center,
@@ -1252,7 +1252,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.l),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: Radii.smallAll,
               child: MailHtmlView(
                 key: ValueKey('eml_${i}_${theme.brightness.name}_${identityHashCode(doc)}'),
                 document: doc,

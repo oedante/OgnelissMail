@@ -112,7 +112,7 @@ class EventTile extends StatelessWidget {
                 ? 0.05
                 : (theme.brightness == Brightness.dark ? 0.22 : 0.12)),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: Radii.chipAll,
           side: ongoing
               ? BorderSide(color: color, width: 1.5)
               : (pseudo ? BorderSide(color: color.withValues(alpha: 0.5)) : BorderSide.none),

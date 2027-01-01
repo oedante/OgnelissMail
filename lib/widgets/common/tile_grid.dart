@@ -182,7 +182,7 @@ class _Tile extends StatelessWidget {
             constraints: const BoxConstraints(minWidth: 18),
             decoration: BoxDecoration(
               color: t.countColor ?? scheme.primary,
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: Radii.capsuleAll(18),
             ),
             child: Text(
               n > 999 ? '999+' : '$n',
@@ -250,7 +250,7 @@ class _Tile extends StatelessWidget {
       color: bg,
       // Высокий контраст: фон плитки не виден — рамка.
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: Radii.smallAll,
         side: OgnelissLook.of(context).outlined ? BorderSide(color: scheme.outline) : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,

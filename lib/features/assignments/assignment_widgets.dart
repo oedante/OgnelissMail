@@ -104,7 +104,7 @@ class AssignmentStatusPill extends StatelessWidget {
     final c = assignmentStatusColor(status, context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(color: c.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: c.withValues(alpha: 0.13), borderRadius: Radii.capsuleAll(40)),
       child: Text(assignmentStatusLabel(status, AppLocalizations.of(context)),
           style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c, fontWeight: FontWeight.w600)),
     );

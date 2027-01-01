@@ -365,7 +365,7 @@ class _ToolButton extends StatelessWidget {
       enabled: on,
       label: label,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: Radii.fieldAll,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.xs),

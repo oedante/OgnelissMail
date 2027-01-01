@@ -424,7 +424,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                         ),
                         const SizedBox(height: Space.s),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: Radii.tinyAll,
                           child: LinearProgressIndicator(
                             value: _cacheMax > 0
                                 ? (_cacheBytes / _cacheMax).clamp(0.0, 1.0)
@@ -531,7 +531,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
                             if (_quota!.usedFraction != null) ...[
                               const SizedBox(height: Space.s),
                               ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: Radii.tinyAll,
                                 child: LinearProgressIndicator(
                                   value: _quota!.usedFraction,
                                   minHeight: 8,
@@ -685,7 +685,7 @@ class _Panel extends StatelessWidget {
         width: double.infinity,
         decoration: BoxDecoration(
           color: AppColors.cardFill(context),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: Radii.fieldAll,
           border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.6)),
         ),
         child: child,
@@ -701,7 +701,7 @@ class _SplitBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = parts.fold<int>(0, (s, p) => s + p.$2);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: Radii.tinyAll,
       child: SizedBox(
         height: 8,
         child: total <= 0

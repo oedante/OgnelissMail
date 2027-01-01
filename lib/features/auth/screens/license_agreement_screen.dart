@@ -97,7 +97,7 @@ class _LicenseAgreementScreenState extends ConsumerState<LicenseAgreementScreen>
                         padding: const EdgeInsets.all(Space.l),
                         decoration: BoxDecoration(
                           color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: Radii.chipAll,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

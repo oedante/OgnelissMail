@@ -91,7 +91,7 @@ class _OfflineIndicatorState extends ConsumerState<OfflineIndicator> {
     return Tooltip(
       message: l10n.tr('pendingInQueue'),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: Radii.capsuleAll(40),
         // Список с действиями: отправить, удалить, отменить изменения.
         onTap: () => showQueueSheet(context),
         child: Padding(

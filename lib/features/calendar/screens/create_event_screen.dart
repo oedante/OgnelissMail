@@ -1213,7 +1213,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: Radii.tinyAll,
           child: SizedBox(
             height: 20,
             child: Row(

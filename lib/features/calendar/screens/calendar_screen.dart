@@ -318,7 +318,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         // «Расписание ▾» читался как название раздела).
         // Нажимается и название: сам период — строка в 18 точек.
         title: InkWell(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: Radii.tinyAll,
           onTap: () => _pickDate(l10n),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
@@ -1265,9 +1265,9 @@ class _PendingInvitesBar extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(Space.l, Space.xs, Space.l, Space.xs),
       child: Material(
         color: scheme.primaryContainer.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: Radii.fieldAll,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: Radii.fieldAll,
           onTap: () => list.length == 1 ? _openMail(context, first) : _showAll(context, list),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.s),

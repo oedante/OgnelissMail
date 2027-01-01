@@ -482,7 +482,7 @@ class CategoryTile extends StatelessWidget {
           false => Colors.transparent,
         },
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.chip),
+          borderRadius: Radii.chipAll,
           side: v == true
               ? BorderSide(color: color, width: 1.5)
               : BorderSide(color: scheme.outlineVariant),
@@ -536,7 +536,7 @@ class CategoryChip extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: 2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: Radii.tinyAll,
         border: Border.all(color: color.withValues(alpha: 0.6), width: 0.5),
       ),
       // Светлые цвета Outlook (жёлтый, светло-серый) — текст темнее.

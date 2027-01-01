@@ -73,7 +73,7 @@ class SectionNav extends ConsumerWidget {
           onTap: () => go(route),
           child: InkWell(
             key: ValueKey('section_$key'),
-            borderRadius: BorderRadius.circular(Radii.chip),
+            borderRadius: Radii.chipAll,
             onTap: () => go(route),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: Space.xs),
@@ -83,7 +83,7 @@ class SectionNav extends ConsumerWidget {
                   height: 30,
                   decoration: BoxDecoration(
                     color: selected ? scheme.secondaryContainer : null,
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: Radii.capsuleAll(30),
                   ),
                   alignment: Alignment.center,
                   child: IconTheme.merge(
@@ -128,7 +128,7 @@ class SectionNav extends ConsumerWidget {
           selected: selected,
           leading: Icon(icon, size: 22),
           title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.chip)),
+          shape: RoundedRectangleBorder(borderRadius: Radii.chipAll),
           onTap: onTap,
         );
 

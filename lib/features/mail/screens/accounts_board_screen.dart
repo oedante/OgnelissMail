@@ -808,7 +808,7 @@ class _Count extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: Space.xxs),
-      decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(Radii.chip)),
+      decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: Radii.chipAll),
       child: Text(n > 999 ? '999+' : '$n',
           style: TextStyle(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w600)),
     );
@@ -897,7 +897,7 @@ class _StripItem extends StatelessWidget {
       onTap: onTap,
       onLongPress: () => context.go('/accounts'),
       child: InkWell(
-        borderRadius: BorderRadius.circular(Radii.chip),
+        borderRadius: Radii.chipAll,
         onTap: onTap,
         onLongPress: () => context.go('/accounts'),
         child: SizedBox(
@@ -914,7 +914,7 @@ class _StripItem extends StatelessWidget {
                     constraints: const BoxConstraints(minWidth: 18),
                     decoration: BoxDecoration(
                       color: scheme.error,
-                      borderRadius: BorderRadius.circular(9),
+                      borderRadius: Radii.capsuleAll(18),
                       border: Border.all(color: scheme.surfaceContainerLow, width: 1.5),
                     ),
                     child: Text(unread > 99 ? '99+' : '$unread',

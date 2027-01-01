@@ -43,7 +43,7 @@ class PhoneBarSection extends ConsumerWidget {
           onTap: () => _pick(context, ref, i),
           child: InkWell(
             key: ValueKey('bar_slot_$i'),
-            borderRadius: BorderRadius.circular(Radii.chip),
+            borderRadius: Radii.chipAll,
             onTap: () => _pick(context, ref, i),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: Space.s),
@@ -53,7 +53,7 @@ class PhoneBarSection extends ConsumerWidget {
                   height: 32,
                   decoration: BoxDecoration(
                     color: scheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: Radii.fieldAll,
                   ),
                   child: Icon(barIcon(item), size: Sizes.iconInline + 4, color: scheme.onSecondaryContainer),
                 ),
@@ -77,7 +77,7 @@ class PhoneBarSection extends ConsumerWidget {
         child: Container(
           width: 48,
           height: 48,
-          decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: Radii.fieldAll),
           child: Icon(AppIcons.add, color: scheme.onPrimaryContainer),
         ),
       ),

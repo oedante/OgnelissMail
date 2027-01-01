@@ -3174,12 +3174,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// его не размыть. Иначе (выключатель, планшет, компьютер, низкий экран) —
   /// во всю ширину, как раньше.
   Widget _bottomPanel(BuildContext context, Widget row) {
-    const pad = EdgeInsets.fromLTRB(Space.xs, Space.xs, Space.s, Space.xs);
-    if (ref.watch(barIslandProvider) &&
-        MediaQuery.sizeOf(context).shortestSide < 600 &&
-        !Breakpoints.low(context)) {
-      return BarIsland(overWeb: true, child: Padding(padding: pad, child: row));
+    // У острова поля кнопки равные со всех сторон ([_islandGap]).
+    if (_onIsland(context)) {
+      return BarIsland(overWeb: true, child: Padding(padding: const EdgeInsets.all(_islandGap), child: row));
     }
+    const pad = EdgeInsets.fromLTRB(Space.xs, Space.xs, Space.s, Space.xs);
     final theme = Theme.of(context);
     final outlined = OgnelissLook.of(context).outlined;
     return Container(
@@ -3196,6 +3195,13 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       child: row,
     );
   }
+
+  /// Нижняя панель — островом: телефон, не альбомный.
+  bool _onIsland(BuildContext context) =>
+      ref.watch(barIslandProvider) && MediaQuery.sizeOf(context).shortestSide < 600 && !Breakpoints.low(context);
+
+  /// От кнопки «Отправить» до края острова.
+  static const _islandGap = Space.xs;
 
   /// «Отправить»: на широком экране — с подписью, на узком — значок.
   /// Удержание (1.6.49, как в Telegram) — меню над кнопкой: через час,
@@ -3215,6 +3221,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // Подпись — если кроме неё помещаются и инструменты: с крупным шрифтом
     // «Отправить» занимало почти всю панель.
     final wide = MediaQuery.sizeOf(context).width >= 400 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0);
+    // На острове — углы с общим центром с углами острова и вся высота строки:
+    // зазор одинаковый сверху, справа и снизу.
+    final corners = _onIsland(context)
+        ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(BarIsland.innerRadius(_islandGap)))
+        : null;
     // Без всплывающей подсказки: она тоже открывается долгим нажатием и
     // перехватывала бы меню.
     // MergeSemantics: удержание — действие самой кнопки; отдельно оно
@@ -3232,11 +3243,17 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           tracker: HoldPointer.instance,
           child: wide
               ? FilledButton.icon(
+                  style: corners == null
+                      ? null
+                      : FilledButton.styleFrom(shape: corners, minimumSize: const Size(64, Sizes.tapTarget)),
                   onPressed: busy ? null : send,
                   icon: icon,
                   label: Text(label),
                 )
               : IconButton.filled(
+                  style: corners == null
+                      ? null
+                      : IconButton.styleFrom(shape: corners, minimumSize: const Size.square(Sizes.tapTarget)),
                   onPressed: busy ? null : send,
                   icon: Semantics(label: label, child: icon),
                 ),
@@ -3456,7 +3473,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final provider = _imageOf(f);
     if (provider == null) return fallback;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: Radii.tinyAll,
       child: Image(
         image: ResizeImage(provider, width: 72),
         width: 24,

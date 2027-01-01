@@ -541,6 +541,7 @@ class _Cities extends ConsumerWidget {
               // (2.7.5: в монохромной теме цвет значка почти не отличался).
               if (inWidgets)
                 IconButton.filledTonal(
+                  style: IconButton.styleFrom(shape: Radii.buttonShape),
                   key: ValueKey('weather_widget_${p.key}'),
                   tooltip: l10n.tr('weatherInWidgets'),
                   isSelected: true,

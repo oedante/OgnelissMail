@@ -1804,14 +1804,14 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   Widget _quoteToggle(ThemeData theme, AppLocalizations l10n, {bool tailOnly = false}) => Align(
         alignment: Alignment.centerLeft,
         child: InkWell(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: Radii.tinyAll,
           onTap: () => safeSetState(() => _showQuote = !_showQuote),
           child: Container(
             margin: const EdgeInsets.symmetric(vertical: 6),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: Radii.tinyAll,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -2634,6 +2634,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     final many = list.length > 1;
     return allLocal
         ? IconButton.filledTonal(
+            style: IconButton.styleFrom(shape: Radii.buttonShape),
             tooltip: l10n.tr(DownloadSaver.supported
                 ? (many ? 'saveAllToDownloads' : 'saveToDownloads')
                 : (many ? 'saveAll' : 'attachShareSave')),
@@ -2641,6 +2642,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             onPressed: () => _saveAll(email),
           )
         : IconButton.filledTonal(
+            style: IconButton.styleFrom(shape: Radii.buttonShape),
             tooltip: l10n.tr(many ? 'downloadAll' : 'downloadAttachment'),
             icon: const Icon(AppIcons.download),
             onPressed: () => _downloadAll(email),

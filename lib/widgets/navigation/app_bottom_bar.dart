@@ -259,6 +259,12 @@ class BarIsland extends StatelessWidget {
 
   const BarIsland({super.key, required this.child, this.color, this.overWeb = false});
 
+  /// Скругление кнопки внутри острова в [gap] точках от его края: дуги
+  /// кнопки и острова — с общим центром, зазор вдоль угла одинаковый.
+  /// Раньше у «Отправить» был свой радиус, вдвое меньше, и углы не совпадали
+  /// (замечание владельца 02.01.2027).
+  static double innerRadius(double gap) => Radii.inside(Radii.panel, gap);
+
   /// Цвет нижней панели темы — подложка острова по умолчанию.
   static Color background(BuildContext context) {
     final theme = Theme.of(context);
@@ -292,14 +298,14 @@ class _Center extends StatelessWidget {
       return GlassSurface(
         color: scheme.primaryContainer,
         foreground: scheme.onPrimaryContainer,
-        radius: BorderRadius.circular(UiZoom.tap(context) / 2),
+        radius: Radii.capsuleAll(UiZoom.tap(context)),
         onGlass: true,
         child: child,
       );
     }
     return Material(
       color: scheme.primaryContainer,
-      shape: const StadiumBorder(),
+      shape: Radii.capsuleShape,
       // Без тени (1.8.0, «воздушный» вид), тень — в высоком контрасте.
       elevation: OgnelissLook.of(context).outlined ? 1 : 0,
       child: child,
@@ -336,7 +342,7 @@ class _Center extends StatelessWidget {
           child: _surface(
             context,
             child: InkWell(
-              customBorder: const StadiumBorder(),
+              customBorder: Radii.capsuleShape,
               onTap: () {
                 HapticFeedback.lightImpact();
                 action.onPressed();
@@ -372,11 +378,12 @@ class _PillInkResponse extends InkResponse {
     super.onTap,
     super.onLongPress,
     super.onSecondaryTapUp,
+    required ShapeBorder shape,
   }) : super(
           containedInkWell: true,
           // Прямоугольник пилюли, обрезанный по её форме, — ровно пилюля.
           highlightShape: BoxShape.rectangle,
-          customBorder: const StadiumBorder(),
+          customBorder: shape,
         );
 
   @override
@@ -420,6 +427,7 @@ class _Item extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       child: _PillInkResponse(
+        shape: Radii.capsuleShape,
         onTap: onTap,
         onLongPress: onLongPress,
         // Правая кнопка мыши — то же, что удержание (14.11.2026).
@@ -441,7 +449,7 @@ class _Item extends StatelessWidget {
               builder: (context, color, child) => Ink(
                 width: Sizes.panelPillWidth,
                 height: Sizes.panelPillHeight,
-                decoration: ShapeDecoration(color: color, shape: const StadiumBorder()),
+                decoration: ShapeDecoration(color: color, shape: Radii.capsuleShape),
                 child: child,
               ),
               child: Center(

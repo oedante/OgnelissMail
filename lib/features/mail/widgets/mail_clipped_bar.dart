@@ -30,7 +30,7 @@ class MailClippedBar extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(top: Space.s),
       padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.xs, Space.xs),
-      decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHigh, borderRadius: Radii.smallAll),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

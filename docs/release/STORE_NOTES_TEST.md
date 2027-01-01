@@ -21,7 +21,7 @@
 • Приложение отвечает на каждое нажатие: что получилось, а что нет
 • Голосовой ввод в задачах
 • Плавные переходы, их скорость — в настройках
-• Контакты: отметка VIP на портрете, алфавит во всю высоту
+• Беседа: «Ответить» и «Ответить всем» вверху — на последнее письмо
 • Календари Google остаются на месте, даже если сервер не ответил
 </ru-RU>
 <en-US>
@@ -31,7 +31,7 @@
 • The app responds to every tap: what worked and what didn’t
 • Voice input in tasks
 • Smooth transitions, with their speed in settings
-• Contacts: VIP mark on the photo, full-height alphabet index
+• Conversations: Reply and Reply All on top, for the latest message
 • Google calendars stay in place even if the server doesn’t respond
 </en-US>
 <de-DE>
@@ -41,7 +41,7 @@
 • Die App reagiert auf jedes Tippen: was geklappt hat und was nicht
 • Spracheingabe in Aufgaben
 • Sanfte Übergänge, Tempo in den Einstellungen
-• Kontakte: VIP-Zeichen am Foto, Alphabet über die ganze Höhe
+• Unterhaltung: oben „Antworten“ und „Allen antworten“
 • Google-Kalender bleiben erhalten, auch wenn der Server nicht antwortet
 </de-DE>
 <fr-FR>
@@ -51,7 +51,7 @@
 • L’app répond à chaque geste : ce qui a réussi ou non
 • Saisie vocale dans les tâches
 • Transitions fluides, vitesse dans les réglages
-• Contacts : repère VIP sur la photo, alphabet sur toute la hauteur
+• Conversation : Répondre et Répondre à tous en haut
 • Les agendas Google restent en place même si le serveur ne répond pas
 </fr-FR>
 <ar>
@@ -61,7 +61,7 @@
 • يستجيب التطبيق لكل لمسة: ما نجح وما لم ينجح
 • الإدخال الصوتي في المهام
 • انتقالات سلسة، وسرعتها في الإعدادات
-• جهات الاتصال: علامة VIP على الصورة وفهرس أبجدي بكامل الارتفاع
+• المحادثة: «رد» و«رد على الكل» في الأعلى لآخر رسالة
 • تبقى تقاويم Google في مكانها حتى إن لم يستجب الخادم
 </ar>
 <hu-HU>
@@ -71,7 +71,7 @@
 • Az alkalmazás minden koppintásra válaszol: mi sikerült és mi nem
 • Hangbevitel a feladatokban
 • Sima átmenetek, sebességük a beállításokban
-• Névjegyek: VIP-jel a fotón, teljes magasságú betűsor
+• Beszélgetés: fent Válasz és Válasz mindenkinek
 • A Google Naptárak akkor is megmaradnak, ha a kiszolgáló nem válaszol
 </hu-HU>
 <vi>
@@ -81,7 +81,7 @@
 • Ứng dụng phản hồi mỗi lần chạm: việc gì được, việc gì không
 • Nhập bằng giọng nói trong tác vụ
 • Chuyển cảnh mượt, chỉnh tốc độ trong cài đặt
-• Danh bạ: dấu VIP trên ảnh, bảng chữ cái cao hết màn hình
+• Cuộc trò chuyện: Trả lời và Trả lời tất cả ở trên cùng
 • Lịch Google vẫn còn nguyên khi máy chủ không trả lời
 </vi>
 <da-DK>
@@ -91,7 +91,7 @@
 • Appen svarer på hvert tryk: hvad der lykkedes, og hvad der ikke gjorde
 • Stemmeindtastning i opgaver
 • Glidende overgange, hastighed i indstillingerne
-• Kontakter: VIP-mærke på billedet, alfabet i fuld højde
+• Samtale: Svar og Svar til alle øverst
 • Google-kalendere bliver på plads, selv om serveren ikke svarer
 </da-DK>
 <iw-IL>
@@ -101,7 +101,7 @@
 • האפליקציה מגיבה לכל הקשה: מה הצליח ומה לא
 • קלט קולי במשימות
 • מעברים חלקים, והמהירות שלהם בהגדרות
-• אנשי קשר: סימן VIP על התמונה ואלפבית לכל הגובה
+• שיחה: ״השב״ ו״השב לכולם״ למעלה, להודעה האחרונה
 • יומני Google נשארים במקומם גם אם השרת לא עונה
 </iw-IL>
 <id>
@@ -111,7 +111,7 @@
 • Aplikasi merespons setiap ketukan: mana yang berhasil dan mana yang tidak
 • Input suara di tugas
 • Transisi halus, kecepatannya di setelan
-• Kontak: tanda VIP di foto, indeks abjad setinggi layar
+• Percakapan: Balas dan Balas semua di bagian atas
 • Kalender Google tetap ada meski server tidak merespons
 </id>
 <es-ES>
@@ -121,7 +121,7 @@
 • La app responde a cada toque: qué salió bien y qué no
 • Entrada por voz en las tareas
 • Transiciones suaves, con velocidad ajustable
-• Contactos: marca VIP en la foto, alfabeto a toda la altura
+• Conversación: Responder y Responder a todos arriba
 • Los calendarios de Google se conservan aunque el servidor no responda
 </es-ES>
 <it-IT>
@@ -131,7 +131,7 @@
 • L’app risponde a ogni tocco: cosa è riuscito e cosa no
 • Inserimento vocale nelle attività
 • Transizioni fluide, velocità nelle impostazioni
-• Contatti: segno VIP sulla foto, alfabeto a tutta altezza
+• Conversazione: Rispondi e Rispondi a tutti in alto
 • I calendari Google restano al loro posto anche se il server non risponde
 </it-IT>
 <zh-CN>
@@ -141,7 +141,7 @@
 • 每次点击都有回应：成功与否一目了然
 • 任务支持语音输入
 • 过渡更流畅，速度可在设置中调整
-• 联系人：头像上显示 VIP 标记，字母索引占满高度
+• 会话：顶部新增“回复”和“全部回复”，回复最新邮件
 • 服务器无响应时，Google 日历也不会消失
 </zh-CN>
 <ko-KR>
@@ -151,7 +151,7 @@
 • 누를 때마다 결과를 알려 줍니다: 된 것과 안 된 것
 • 작업에서 음성 입력
 • 부드러운 전환, 속도는 설정에서 조절
-• 연락처: 사진에 VIP 표시, 전체 높이 자모 색인
+• 대화: 맨 위에 최신 메일용 답장·전체 답장 버튼
 • 서버가 응답하지 않아도 Google 캘린더가 유지됩니다
 </ko-KR>
 <nl-NL>
@@ -161,7 +161,7 @@
 • De app reageert op elke tik: wat is gelukt en wat niet
 • Spraakinvoer in taken
 • Vloeiende overgangen, snelheid in de instellingen
-• Contacten: VIP-teken op de foto, alfabet over de volle hoogte
+• Gesprek: Beantwoorden en Allen beantwoorden bovenaan
 • Google-agenda’s blijven staan, ook als de server niet antwoordt
 </nl-NL>
 <no-NO>
@@ -171,7 +171,7 @@
 • Appen svarer på hvert trykk: hva som gikk, og hva som ikke gikk
 • Taleinntasting i oppgaver
 • Myke overganger, hastighet i innstillingene
-• Kontakter: VIP-merke på bildet, alfabet i full høyde
+• Samtale: Svar og Svar til alle øverst
 • Google-kalendere blir på plass selv om serveren ikke svarer
 </no-NO>
 <pl-PL>
@@ -181,7 +181,7 @@
 • Aplikacja odpowiada na każde dotknięcie: co się udało, a co nie
 • Wprowadzanie głosowe w zadaniach
 • Płynne przejścia, ich szybkość w ustawieniach
-• Kontakty: znak VIP na zdjęciu, alfabet na całą wysokość
+• Rozmowa: Odpowiedz i Odpowiedz wszystkim u góry
 • Kalendarze Google pozostają, nawet gdy serwer nie odpowiada
 </pl-PL>
 <pt-BR>
@@ -191,7 +191,7 @@
 • O app responde a cada toque: o que deu certo e o que não deu
 • Entrada por voz nas tarefas
 • Transições suaves, com velocidade nas configurações
-• Contatos: marca VIP na foto, alfabeto em toda a altura
+• Conversa: Responder e Responder a todos no topo
 • As agendas do Google permanecem mesmo se o servidor não responder
 </pt-BR>
 <ro>
@@ -201,7 +201,7 @@
 • Aplicația răspunde la fiecare atingere: ce a reușit și ce nu
 • Introducere vocală în activități
 • Tranziții line, cu viteza în setări
-• Contacte: semn VIP pe fotografie, alfabet pe toată înălțimea
+• Conversație: Răspunde și Răspunde tuturor sus
 • Calendarele Google rămân la locul lor chiar dacă serverul nu răspunde
 </ro>
 <sk>
@@ -211,7 +211,7 @@
 • Aplikácia odpovie na každé ťuknutie: čo sa podarilo a čo nie
 • Hlasové zadávanie v úlohách
 • Plynulé prechody, ich rýchlosť v nastaveniach
-• Kontakty: značka VIP na fotke, abeceda na celú výšku
+• Konverzácia: Odpovedať a Odpovedať všetkým hore
 • Kalendáre Google zostávajú, aj keď server neodpovedá
 </sk>
 <th>
@@ -221,7 +221,7 @@
 • แอปตอบสนองทุกการแตะ: อะไรสำเร็จ อะไรไม่สำเร็จ
 • ป้อนข้อมูลด้วยเสียงในงาน
 • การเปลี่ยนหน้าลื่นไหล ปรับความเร็วได้ในการตั้งค่า
-• ผู้ติดต่อ: เครื่องหมาย VIP บนรูป ดัชนีตัวอักษรเต็มความสูง
+• การสนทนา: ปุ่มตอบกลับและตอบกลับทั้งหมดด้านบน
 • ปฏิทิน Google ยังอยู่ครบ แม้เซิร์ฟเวอร์ไม่ตอบ
 </th>
 <tr-TR>
@@ -231,7 +231,7 @@
 • Uygulama her dokunuşa yanıt verir: ne oldu, ne olmadı
 • Görevlerde sesle giriş
 • Akıcı geçişler, hızı ayarlarda
-• Kişiler: fotoğrafta VIP işareti, tam yükseklikte alfabe
+• Görüşme: üstte Yanıtla ve Tümünü yanıtla
 • Sunucu yanıt vermese de Google takvimleri yerinde kalır
 </tr-TR>
 <fi-FI>
@@ -241,7 +241,7 @@
 • Sovellus vastaa jokaiseen napautukseen: mikä onnistui, mikä ei
 • Puhesyöttö tehtävissä
 • Sulavat siirtymät, nopeus asetuksissa
-• Yhteystiedot: VIP-merkki kuvassa, aakkoset koko korkeudelta
+• Keskustelu: Vastaa ja Vastaa kaikille ylhäällä
 • Google-kalenterit pysyvät paikallaan, vaikka palvelin ei vastaa
 </fi-FI>
 <hi-IN>
@@ -251,7 +251,7 @@
 • ऐप हर टैप का जवाब देता है: क्या हुआ और क्या नहीं
 • कार्यों में वॉइस इनपुट
 • सहज ट्रांज़िशन, गति सेटिंग में
-• संपर्क: फ़ोटो पर VIP चिह्न, पूरी ऊँचाई की वर्णमाला
+• बातचीत: ऊपर जवाब दें और सभी को जवाब दें
 • सर्वर जवाब न दे, तब भी Google कैलेंडर बने रहते हैं
 </hi-IN>
 <cs-CZ>
@@ -261,7 +261,7 @@
 • Aplikace odpoví na každé klepnutí: co se povedlo a co ne
 • Hlasové zadávání v úkolech
 • Plynulé přechody, jejich rychlost v nastavení
-• Kontakty: značka VIP na fotce, abeceda na celou výšku
+• Konverzace: Odpovědět a Odpovědět všem nahoře
 • Kalendáře Google zůstávají, i když server neodpovídá
 </cs-CZ>
 <sv-SE>
@@ -271,7 +271,7 @@
 • Appen svarar på varje tryck: vad som gick och vad som inte gick
 • Röstinmatning i uppgifter
 • Mjuka övergångar, hastighet i inställningarna
-• Kontakter: VIP-märke på bilden, alfabet i full höjd
+• Konversation: Svara och Svara alla högst upp
 • Google-kalendrar finns kvar även om servern inte svarar
 </sv-SE>
 <ja-JP>
@@ -281,7 +281,7 @@
 • タップのたびに結果をお知らせ：できたこと、できなかったこと
 • タスクでも音声入力
 • なめらかな画面切り替え、速さは設定で
-• 連絡先：写真に VIP マーク、画面の高さいっぱいの索引
+• スレッド：上部に「返信」「全員に返信」、最新メール宛て
 • サーバーが応答しなくても Google カレンダーは消えません
 </ja-JP>
 ```

@@ -94,7 +94,7 @@ class SettingsSectionTitle extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(Space.l, 0, help == null && trailing == null ? Space.l : Space.xs, 0),
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: Radii.chipAll,
           border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
         ),
         alignment: Alignment.centerLeft,

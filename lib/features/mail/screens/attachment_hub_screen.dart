@@ -655,7 +655,7 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
                           setState(() => _searchQuery = '');
                         })
                     : null,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(Space.m)),
+                border: OutlineInputBorder(borderRadius: Radii.chipAll),
                 isDense: true,
               ),
               onChanged: (v) => setState(() => _searchQuery = v.trim().toLowerCase()),

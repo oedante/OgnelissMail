@@ -135,7 +135,7 @@ class _ChoiceCard extends StatelessWidget {
       child: Material(
         color: selected ? scheme.secondaryContainer : scheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: Radii.chipAll,
           side: BorderSide(color: selected ? scheme.primary : scheme.outlineVariant, width: selected ? 2 : 1),
         ),
         clipBehavior: Clip.antiAlias,

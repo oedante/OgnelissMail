@@ -910,7 +910,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
               // (1.6.45), как прежде; она же — по точке состояния и в ⋮.
               : InkWell(
                   key: const ValueKey('mail_title_button'),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: Radii.smallAll,
                   onTap: () => docked ? showMailCheckSheet(context) : _toggleMenu(open: true),
                   child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
@@ -987,14 +987,14 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                 // Нажать можно по высоте 48, хотя нарисовано 36 (UI-05).
                 child: InkWell(
                   key: const ValueKey('mail_search_pill'),
-                  customBorder: const StadiumBorder(),
+                  customBorder: Radii.capsuleShape,
                   onTap: () => setState(() => _isSearching = true),
                   child: Container(
                     height: AppBottomBar.desktopPlatform ? 36 : UiZoom.tap(context),
                     alignment: Alignment.center,
                     child: Ink(
                       decoration: ShapeDecoration(
-                          color: barTheme.colorScheme.onSurface.withValues(alpha: 0.06), shape: const StadiumBorder()),
+                          color: barTheme.colorScheme.onSurface.withValues(alpha: 0.06), shape: Radii.capsuleShape),
                       width: box.maxWidth >= 1200 ? 240 : 160,
                       height: 36,
                       child: Row(children: [
@@ -4364,11 +4364,11 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(height: 14, width: 160, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4))),
+                    Container(height: 14, width: 160, decoration: BoxDecoration(color: Colors.white, borderRadius: Radii.tinyAll)),
                     const SizedBox(height: Space.s),
-                    Container(height: 12, width: double.infinity, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4))),
+                    Container(height: 12, width: double.infinity, decoration: BoxDecoration(color: Colors.white, borderRadius: Radii.tinyAll)),
                     const SizedBox(height: 6),
-                    Container(height: 12, width: 200, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4))),
+                    Container(height: 12, width: 200, decoration: BoxDecoration(color: Colors.white, borderRadius: Radii.tinyAll)),
                   ],
                 ),
               ),
@@ -4657,7 +4657,7 @@ class _DragChip extends StatelessWidget {
     final theme = Theme.of(context);
     return Material(
       elevation: 6,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: Radii.chipAll,
       color: theme.colorScheme.secondaryContainer,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 280),
@@ -4913,7 +4913,7 @@ class _FloatingDateChip extends StatelessWidget {
       color: theme.colorScheme.surfaceContainerHigh,
       elevation: 2,
       shadowColor: Colors.black.withValues(alpha: 0.25),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: Radii.chipAll,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 6),
         // Как подписи дат в ленте: с 1.8.0 («воздушный» вид) — обычным
@@ -5171,9 +5171,9 @@ class _NewAbovePill extends StatelessWidget {
       child: GlassSurface(
         color: scheme.primary,
         foreground: scheme.onPrimary,
-        radius: BorderRadius.circular(Space.xl),
+        radius: Radii.capsuleAll(Space.xl * 2),
         child: InkWell(
-          customBorder: const StadiumBorder(),
+          customBorder: Radii.capsuleShape,
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 36),

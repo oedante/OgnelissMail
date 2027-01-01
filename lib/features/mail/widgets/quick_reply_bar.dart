@@ -734,7 +734,8 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
           ]),
           if (active)
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.s),
+              // Справа и снизу поровну: кнопка стоит в углу карточки ровно.
+              padding: const EdgeInsets.fromLTRB(Space.s, 0, Space.s, Space.s),
               child: Align(alignment: AlignmentDirectional.centerEnd, child: _sendButton(l10n)),
             ),
           ]),

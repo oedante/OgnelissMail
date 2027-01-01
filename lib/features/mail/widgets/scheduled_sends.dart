@@ -54,7 +54,7 @@ class PlannedBadge extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: Space.xs),
-      decoration: BoxDecoration(color: scheme.secondaryContainer, borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: scheme.secondaryContainer, borderRadius: Radii.smallAll),
       child: Text(
         plannedLabel(at, AppLocalizations.of(context)),
         style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSecondaryContainer),

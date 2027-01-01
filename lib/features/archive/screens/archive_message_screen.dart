@@ -373,7 +373,7 @@ class _ArchiveMessageScreenState extends ConsumerState<ArchiveMessageScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: Radii.smallAll,
                   child: MailHtmlView(
                     key: ValueKey('ogna_${widget.id}_${original ? 'original' : theme.brightness.name}'),
                     document: doc,

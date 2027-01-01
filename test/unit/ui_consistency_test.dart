@@ -106,6 +106,15 @@ void main() {
   only('окно с вопросом — showAppDialog', RegExp(r'(?<![\w.])showDialog(?:<[^()]*>)?\('),
       'showAppDialog (lib/widgets/ui/app_dialog.dart)', except: {'lib/widgets/ui/app_dialog.dart'});
 
+  // «Скругление» из «Оформления» меняет только то, что взято из Radii
+  // (владелец 02.01.2027: «про радиусы — это ко всему приложению»). Полоски и
+  // точки тоньше 4 — не в счёт.
+  only('скругления — из Radii', RegExp(r'Radius\.circular\(\s*(?:[4-9]|\d{2,})(?:\.\d+)?\s*\)|\bStadiumBorder\('),
+      'Radii.tinyAll / smallAll / chipAll / fieldAll / cardAll, Radii.capsuleShape', except: {
+    'lib/core/theme/app_theme.dart',
+    'lib/core/theme/tokens.dart',
+  });
+
   only('загрузка экрана — общая', RegExp(r'Center\(child: CircularProgressIndicator\(\)\)'), 'LoadingCenter');
 
   test('одно действие — один значок', () {

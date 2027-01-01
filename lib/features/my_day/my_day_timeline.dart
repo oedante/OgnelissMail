@@ -325,12 +325,12 @@ extension _MyDayTimeline on _MyDayScreenState {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: Radii.chipAll,
       ),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: Radii.chipAll,
           onTap: () => showTaskEditor(context, task: taskFromRow(t), accountId: t.accountId),
           onLongPress: () => _taskPeek(context, t),
           onSecondaryTapUp: secondaryAsHold(() => _taskPeek(context, t)),
@@ -506,7 +506,7 @@ extension _MyDayTimeline on _MyDayScreenState {
                   top: y(hover) + 4,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(color: theme.colorScheme.primary, borderRadius: BorderRadius.circular(8)),
+                    decoration: BoxDecoration(color: theme.colorScheme.primary, borderRadius: Radii.smallAll),
                     child: Text(hm.format(DayTimeline.snap(today, hover)),
                         style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onPrimary)),
                   ),
@@ -570,7 +570,7 @@ extension _MyDayTimeline on _MyDayScreenState {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: Radii.chipAll,
       ),
       child: minutes < 25
           ? null
@@ -591,7 +591,7 @@ extension _MyDayTimeline on _MyDayScreenState {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border.all(color: c),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: Radii.capsuleAll(40),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(AppIcons.bookmark, size: 13, color: c),
@@ -631,7 +631,7 @@ extension _MyDayTimeline on _MyDayScreenState {
         child: Material(
           color: p.withValues(alpha: 0.05),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: Radii.chipAll,
             side: BorderSide(color: p.withValues(alpha: 0.55), width: 1.2),
           ),
           clipBehavior: Clip.antiAlias,
@@ -665,7 +665,7 @@ extension _MyDayTimeline on _MyDayScreenState {
       opacity: past ? 0.55 : 1,
       child: Material(
         color: it.color.withValues(alpha: dark ? 0.30 : 0.15),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: Radii.chipAll,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: it.onTap,

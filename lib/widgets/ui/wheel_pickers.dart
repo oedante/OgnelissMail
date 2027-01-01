@@ -590,7 +590,7 @@ class _WheelSheetState extends State<_WheelSheet> {
                   margin: const EdgeInsets.symmetric(horizontal: Space.l),
                   decoration: BoxDecoration(
                     color: scheme.primary.withValues(alpha: theme.brightness == Brightness.dark ? 0.16 : 0.08),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: Radii.chipAll,
                   ),
                 ),
               ),

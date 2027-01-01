@@ -77,6 +77,7 @@ void main() {
         ),
       ),
     ));
+    await tester.pumpAndSettle(); // строки языка загружаются отдельно
     await tester.tap(find.text('открыть'));
     await tester.pumpAndSettle();
     expect(find.text('Тема'), findsOneWidget);

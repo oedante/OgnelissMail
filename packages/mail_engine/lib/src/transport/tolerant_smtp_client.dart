@@ -33,6 +33,7 @@
 // Mercury отвечал «554 Invalid HELO format». Адрес IP — в квадратных
 // скобках: «EHLO [192.168.1.67]» (heloName).
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -182,13 +183,74 @@ class TolerantSmtpClient extends em.SmtpClient {
       ];
 
   @override
-  void onServerResponse(List<String> responseTexts) => super.onServerResponse(normalize(responseTexts));
+  void onServerResponse(List<String> responseTexts) {
+    _activity = DateTime.now();
+    if (_bodyStarted) _bodyReplied = true;
+    super.onServerResponse(normalize(responseTexts));
+  }
 
   /// Запрос DSN для следующей отправки; null — без DSN.
   DsnRequest? dsn;
 
   bool _dsnUsed = false;
   bool _dataStarted = false;
+
+  // ── Исход отправки (A4, 01.01.2027) ──
+
+  /// Текст письма начал уходить, ушёл целиком, на него пришёл ответ.
+  bool _bodyStarted = false;
+  bool _bodySent = false;
+  bool _bodyReplied = false;
+
+  /// Исход уже объявлен — в это соединение больше ничего не пишем.
+  bool _abandoned = false;
+  DateTime _activity = DateTime.now();
+
+  /// Сколько ждать сервер: ответ на команду, передача письма, ответ на письмо.
+  /// Раньше предела не было, и при пропавшей связи письмо висело
+  /// «отправляется» бесконечно.
+  static Duration commandLimit = const Duration(minutes: 2);
+  static Duration bodyLimit = const Duration(minutes: 15);
+  static Duration replyLimit = const Duration(minutes: 5);
+
+  Duration get _limit => !_bodyStarted ? commandLimit : (_bodySent ? replyLimit : bodyLimit);
+
+  /// Выполнить отправку [deliver] и отличить «письмо точно не ушло» от
+  /// «неизвестно». Письмо передано целиком, а ответа нет — сервер мог его
+  /// принять: [SendOutcomeUnknown], повторять самим нельзя. Связь пропала
+  /// раньше конца письма — [SmtpNotSentException], повтор безопасен. Отказ
+  /// сервера — как есть.
+  Future<void> knowingOutcome(Future<Object?> Function() deliver) async {
+    _bodyStarted = _bodySent = _bodyReplied = false;
+    _activity = DateTime.now();
+    final late = Completer<Object?>();
+    final watch = Timer.periodic(_tick, (_) {
+      if (!late.isCompleted && DateTime.now().difference(_activity) > _limit) {
+        late.completeError(TimeoutException('SMTP: сервер не отвечает', _limit));
+      }
+    });
+    final work = deliver();
+    try {
+      await Future.any([work, late.future]);
+    } catch (e) {
+      work.ignore();
+      if (_bodyReplied) rethrow;
+      final lost = !isConnected;
+      final unknown = _bodySent || (_bodyStarted && !lost);
+      if (!unknown && !lost && e is! TimeoutException) rethrow;
+      // Ответ, пришедший позже, продолжил бы отправку сам — и письмо ушло бы
+      // вместе с повтором из очереди.
+      _abandoned = true;
+      unawaited(disconnect());
+      throw unknown ? SendOutcomeUnknown(e) : SmtpNotSentException(e);
+    } finally {
+      watch.cancel();
+    }
+  }
+
+  static Duration get _tick => commandLimit < const Duration(seconds: 10)
+      ? const Duration(milliseconds: 50)
+      : const Duration(seconds: 5);
 
   /// В последней отправке параметры DSN ушли серверу.
   bool get dsnUsed => _dsnUsed;
@@ -201,6 +263,17 @@ class TolerantSmtpClient extends em.SmtpClient {
 
   @override
   Future writeText(String text, [dynamic logObject, Duration? timeout]) {
+    if (_abandoned) return Future<void>.error(StateError('SMTP: соединение брошено'));
+    _activity = DateTime.now();
+    // После DATA и ответа 354 идёт само письмо; RSET — отказ от него.
+    if (_dataStarted && !_bodyStarted && text != 'RSET') {
+      _bodyStarted = true;
+      return super.writeText(text, logObject, timeout).then((v) {
+        _bodySent = true;
+        _activity = DateTime.now();
+        return v;
+      });
+    }
     if (text == 'DATA') _dataStarted = true;
     final req = dsn;
     if (req != null && supportsDsn) {
@@ -304,6 +377,17 @@ class DsnRequest {
   String get notify => notifySuccess ? 'SUCCESS,FAILURE,DELAY' : 'FAILURE,DELAY';
 }
 
+/// Письмо передано серверу, а ответ не пришёл: принято оно или нет —
+/// неизвестно. Повторять отправку без человека нельзя — получатель мог бы
+/// получить письмо дважды.
+class SendOutcomeUnknown implements Exception {
+  final Object cause;
+  const SendOutcomeUnknown(this.cause);
+
+  @override
+  String toString() => 'Отправка: сервер не подтвердил приём письма ($cause)';
+}
+
 /// SMTP: письмо не отправлено — сбой до передачи письма (подключение или
 /// вход). Повтор безопасен: сервер письма не получал. Тайм-аут здесь — не
 /// «сервер мог принять письмо» (1.8.12: такое письмо сразу падало в «не
@@ -313,5 +397,5 @@ class SmtpNotSentException implements Exception {
   const SmtpNotSentException(this.cause);
 
   @override
-  String toString() => 'SMTP: вход не выполнен, письмо не отправлено ($cause)';
+  String toString() => 'SMTP: письмо не отправлено ($cause)';
 }

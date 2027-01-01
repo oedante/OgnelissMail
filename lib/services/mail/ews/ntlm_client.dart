@@ -3,6 +3,7 @@
 // 3-step handshake: Negotiate → Challenge → Authenticate
 // Поддержка: NTLMv2, Unicode, target info, timestamp, client challenge.
 
+import 'package:mail_engine/mail_engine.dart' as me show SendOutcomeUnknown;
 import '../../../core/network/certificate_pinning_bridge.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -145,6 +146,9 @@ class NtlmClient {
     return null;
   }
 
+  /// Тела запросов, которые ушли серверу и остались без ответа.
+  static final _handed = Expando<bool>();
+
   Future<HttpClientResponse> _send(HttpClient c, Uri uri, Map<String, String> headers,
       List<int> body, String? auth, Duration timeout) async {
     final request = await c.openUrl('POST', uri).timeout(timeout);
@@ -152,8 +156,13 @@ class NtlmClient {
     headers.forEach((k, v) => request.headers.set(k, v));
     if (auth != null) request.headers.set('Authorization', auth);
     request.contentLength = body.length;
-    if (body.isNotEmpty) request.add(body);
-    return request.close().timeout(timeout);
+    if (body.isEmpty) return request.close().timeout(timeout);
+    request.add(body);
+    _handed[body] = true;
+    final response = await request.close().timeout(timeout);
+    // 401 — запрос не выполнен, его повторят уже со входом.
+    if (response.statusCode == 401) _handed[body] = null;
+    return response;
   }
 
   /// Пройти аутентификацию на соединении клиента [c] и выполнить запрос.
@@ -237,11 +246,14 @@ class NtlmClient {
   }
 
   /// HTTP POST с NTLM-аутентификацией (с откатом на Negotiate/Basic).
+  /// [sending] — запрос отправляет письмо: он ушёл, а ответа нет —
+  /// SendOutcomeUnknown, а не обычный сбой сети.
   Future<NtlmResponse> post(
     Uri uri, {
     required Map<String, String> headers,
     required String body,
     int timeoutSeconds = 30,
+    bool sending = false,
   }) async {
     final bodyBytes = utf8.encode(body);
     final c = _borrow();
@@ -257,6 +269,7 @@ class NtlmClient {
     } catch (e, stack) {
       broken = true;
       AppLogger.error('NTLM request failed', e, stack);
+      if (sending && _handed[bodyBytes] == true) throw me.SendOutcomeUnknown(e);
       rethrow;
     } finally {
       _release(c, broken: broken);

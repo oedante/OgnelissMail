@@ -22,6 +22,7 @@ import 'ews_mail_tips.dart';
 import 'ews_meeting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mail_engine/mail_engine.dart' as me show SendOutcomeUnknown;
 import '../../../core/constants/app_constants.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/logging/app_logger.dart';
@@ -84,11 +85,15 @@ class EwsService {
   /// повтор дал бы получателю дубль письма. Ошибку отдаём наверх, очередь
   /// отправки переводит письмо в «не отправлено». Перегрузка сервера
   /// (ErrorServerBusy, 503) — запрос не выполнен, повтор безопасен и для них.
+  /// [sending] — этот запрос отправляет письмо: нет ответа после того, как он
+  /// ушёл, — SendOutcomeUnknown. Раньше такой сбой был обычной ошибкой сети, и
+  /// очередь отправляла письмо ещё раз (01.01.2027).
   Future<XmlDocument> _soapRequest(
     AccountModel account,
     String soapBody, {
     int timeoutSeconds = 30,
     bool idempotent = true,
+    bool sending = false,
   }) async {
     // Rate limit
     if (!SecurityUtils.isAuthAllowed(account.email)) {
@@ -117,6 +122,7 @@ class EwsService {
           headers: {'Content-Type': 'text/xml; charset=utf-8', 'Accept': 'text/xml'},
           body: envelope,
           timeoutSeconds: timeoutSeconds,
+          sending: sending,
         ).timeout(Duration(seconds: timeoutSeconds + 5));
 
         if (response.statusCode == 401) {
@@ -164,6 +170,10 @@ class EwsService {
           continue;
         }
 
+        if (sending && (response.statusCode == 502 || response.statusCode == 504)) {
+          throw me.SendOutcomeUnknown('HTTP ${response.statusCode}');
+        }
+
         if (response.statusCode != 200) {
           throw ExchangeException(userMessage: 'Ошибка Exchange (${response.statusCode})');
         }
@@ -189,6 +199,7 @@ class EwsService {
         if (attempt == _maxRetries || !idempotent) throw NoConnectionException(technicalMessage: '$e');
         lastError = e;
       } on TimeoutException catch (e) {
+        if (sending) throw me.SendOutcomeUnknown(e);
         if (attempt == _maxRetries || !idempotent) throw ConnectionTimeoutException(technicalMessage: '$e');
         lastError = e;
       } catch (e) {
@@ -1051,7 +1062,8 @@ class EwsService {
             sharedMailbox: shared,
           ),
           timeoutSeconds: withBytes.isEmpty ? 30 : 300,
-          idempotent: false);
+          idempotent: false,
+          sending: true);
       _ensureSuccess(xmlDoc, 'send');
       return EwsXmlParser.parseCreateItemResponse(xmlDoc) ?? '';
     }
@@ -1073,7 +1085,7 @@ class EwsService {
         sensitivity: sensitivity,
         readReceipt: requestReadReceipt,
       );
-      final xmlDoc = await _soapRequest(account, body, idempotent: false);
+      final xmlDoc = await _soapRequest(account, body, idempotent: false, sending: true);
       // Отказ сервера (получатель не найден, превышен размер, нет прав на
       // отправку от имени) приходит HTTP 200 с ResponseClass="Error". Раньше
       // это считалось успехом, и неотправленное письмо пропадало из очереди.
@@ -1119,7 +1131,8 @@ class EwsService {
             account,
             EwsXmlBuilder.buildSendItem(itemId, changeKey,
                 saveSentCopy: saveSentCopy, sharedMailbox: account.sharedMailboxEmail),
-            idempotent: false),
+            idempotent: false,
+            sending: true),
         'send');
     return itemId;
   }
@@ -1941,7 +1954,7 @@ class EwsService {
         newSubject: newSubject,
       );
       final doc = await _soapRequest(account, body,
-          timeoutSeconds: AppConstants.ewsTimeoutSeconds, idempotent: false);
+          timeoutSeconds: AppConstants.ewsTimeoutSeconds, idempotent: false, sending: true);
 
       // Успех — ResponseClass="Success" у CreateItemResponseMessage.
       final ok = doc

@@ -185,6 +185,7 @@ void main() {
       final l = AppLogger.mask(r'[EAS] Подключение (логин: msk\o.ryabinin)');
       expect(l, contains(r'логин: msk\o***)'));
       expect(AppLogger.mask('(логин: ivanov)'), '(логин: i***)');
+      expect(AppLogger.mask('кому ivanov@почта.рф'), 'кому i***@почта.рф');
     });
 
     test('адреса и токены маскируются', () {

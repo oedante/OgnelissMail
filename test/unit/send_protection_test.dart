@@ -45,7 +45,7 @@ class _Smtp implements ImapService {
   final sent = <Uint8List>[];
 
   @override
-  Future<void> sendEmail(
+  Future<bool> sendEmail(
     AccountModel account, {
     required List<EmailAddress> to,
     List<EmailAddress> cc = const [],
@@ -60,12 +60,16 @@ class _Smtp implements ImapService {
     bool requestDeliveryReport = false,
     bool requestReadReceipt = false,
     Future<Uint8List> Function(Uint8List mime)? mimeTransform,
+    String? clientId,
+    Future<void> Function()? onAccepted,
   }) async {
     final m = ImapService.buildOutgoingMessage(
         fromName: '', fromEmail: account.email, to: to, cc: cc, subject: subject, bodyHtml: bodyHtml, attachments: attachments);
     var raw = Uint8List.fromList(utf8.encode(m.renderMessage()));
     if (mimeTransform != null) raw = await mimeTransform(raw);
     sent.add(raw);
+    await onAccepted?.call();
+    return true;
   }
 
   @override

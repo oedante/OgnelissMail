@@ -49,6 +49,7 @@ void main() {
       expect(MailProviderDetect.byDomain('a@b'), isNull);
       expect(MailProviderDetect.byDomain('a@-x..ru'), isNull);
       expect(MailProviderDetect.domainOf(' A@Corp.Example '), 'corp.example');
+      expect(MailProviderDetect.domainOf('a@Почта.рф'), 'xn--80a1acny.xn--p1ai', reason: 'DNS — только латиницей');
     });
   });
 

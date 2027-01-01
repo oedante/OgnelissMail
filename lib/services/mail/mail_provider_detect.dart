@@ -28,6 +28,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:http/http.dart' as http;
+import 'package:mail_engine/mail_engine.dart' show asciiDomainOf;
 import 'package:xml/xml.dart';
 
 import '../../core/constants/app_constants.dart';
@@ -204,9 +205,9 @@ class MailProviderDetect {
     'gmx.com', 'web.de',
   };
 
-  /// Домен адреса (строчными) или null.
+  /// Домен адреса (строчными, не латиница — как «xn--…» для DNS) или null.
   static String? domainOf(String email) {
-    final e = email.trim().toLowerCase();
+    final e = asciiDomainOf(email.trim().toLowerCase());
     final at = e.lastIndexOf('@');
     if (at <= 0 || at == e.length - 1) return null;
     final d = e.substring(at + 1);

@@ -3,7 +3,9 @@
 // 1,8 с при каждом запуске. Теперь — белый экран со знаком, переход сразу,
 // как всё готово; ошибка — текст и «Повторить».
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'dart:async';
+
+import 'package:drift/drift.dart' show LazyDatabase, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
@@ -107,12 +109,18 @@ void main() {
   testWidgets('подготовка дольше секунды — под знаком индикатор', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    // База открывается, только когда разрешим: на занятой машине запрос
+    // успевал выполниться, и индикатора уже не было.
+    final open = Completer<void>();
+    final db = AppDatabase.forTesting(LazyDatabase(() async {
+      await open.future;
+      return NativeDatabase.memory();
+    }));
 
     await tester.pumpWidget(_app([databaseProvider.overrideWithValue(db), sharedPrefsProvider.overrideWithValue(prefs)]));
-    // Тестовое время идёт, а запрос к базе (настоящее время) — ещё нет.
     await tester.pump(const Duration(milliseconds: 1100));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    open.complete();
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));

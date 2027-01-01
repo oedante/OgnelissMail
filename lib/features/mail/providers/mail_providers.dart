@@ -917,7 +917,7 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
       await (_db.delete(_db.syncQueue)
             ..where((q) =>
                 q.accountId.equals(accountId) &
-                q.operationType.isNotIn(const ['send_email', 'send_pending', 'send_inflight', 'send_failed'])))
+                q.operationType.isNotIn(const ['send_email', 'send_pending', 'send_inflight', 'send_failed', 'sent_copy'])))
           .go();
       // Токены синхронизации лежат НЕ в папках, а в SharedPreferences (и в
       // памяти движка) — раньше они оставались, и «полная» пересинхронизация

@@ -4743,4 +4743,8 @@
     <string name="sharedGraphOn">La casella funziona tramite Microsoft Graph. I nuovi messaggi vengono controllati ogni pochi minuti.</string>
     <string name="sharedGraphMove">Il 1° aprile 2027 Microsoft disattiverà la connessione attuale di questa casella. Tocca per confermare l’accesso presso Microsoft e passare a quella nuova. I messaggi nell’app restano.</string>
     <string name="archiveCloudUntil">Vecchia posta dall’archivio sul server. Microsoft chiuderà questo accesso il 1° aprile 2027.</string>
+    <string name="quickReplyOutside">La risposta uscirà dall’organizzazione: {emails}</string>
+    <string name="reportContents">Contenuto del rapporto</string>
+    <string name="reportContentsHint">Nessuna password, gli indirizzi sono nascosti. Se avete attivato il registro dettagliato, può contenere frammenti di messaggi.</string>
+    <string name="reportSummary">Dati sull’app e sul dispositivo</string>
 </resources>

@@ -4743,4 +4743,8 @@
     <string name="sharedGraphOn">Het postvak werkt via Microsoft Graph. Nieuwe e-mail wordt om de paar minuten gecontroleerd.</string>
     <string name="sharedGraphMove">Op 1 april 2027 schakelt Microsoft de huidige verbinding van dit postvak uit. Tik om de toegang bij Microsoft te bevestigen en over te stappen. Je e-mail in de app blijft staan.</string>
     <string name="archiveCloudUntil">Oude e-mail uit het serverarchief. Microsoft sluit deze toegang op 1 april 2027.</string>
+    <string name="quickReplyOutside">Uw antwoord gaat buiten de organisatie: {emails}</string>
+    <string name="reportContents">Inhoud van het rapport</string>
+    <string name="reportContentsHint">Geen wachtwoorden, adressen zijn verborgen. Als u het uitgebreide logboek had ingeschakeld, kan het fragmenten van berichten bevatten.</string>
+    <string name="reportSummary">Gegevens over app en apparaat</string>
 </resources>

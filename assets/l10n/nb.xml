@@ -4743,4 +4743,8 @@
     <string name="sharedGraphOn">Postboksen fungerer via Microsoft Graph. Ny e-post sjekkes med noen minutters mellomrom.</string>
     <string name="sharedGraphMove">1. april 2027 slår Microsoft av postboksens nåværende tilkobling. Trykk for å bekrefte tilgangen hos Microsoft og bytte til den nye. E-posten i appen blir værende.</string>
     <string name="archiveCloudUntil">Gammel e-post fra serverarkivet. Microsoft stenger denne tilgangen 1. april 2027.</string>
+    <string name="quickReplyOutside">Svaret sendes utenfor organisasjonen: {emails}</string>
+    <string name="reportContents">Innholdet i rapporten</string>
+    <string name="reportContentsHint">Ingen passord, adressene er skjult. Hvis du har slått på detaljert logg, kan den inneholde utdrag fra meldinger.</string>
+    <string name="reportSummary">Opplysninger om app og enhet</string>
 </resources>

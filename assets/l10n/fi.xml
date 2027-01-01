@@ -4743,4 +4743,8 @@
     <string name="sharedGraphOn">Postilaatikko toimii Microsoft Graphin kautta. Uudet viestit tarkistetaan muutaman minuutin välein.</string>
     <string name="sharedGraphMove">1. huhtikuuta 2027 Microsoft poistaa käytöstä tämän postilaatikon nykyisen yhteyden. Napauta vahvistaaksesi pääsyn Microsoftilla ja siirtyäksesi uuteen. Sovelluksen viestit säilyvät.</string>
     <string name="archiveCloudUntil">Vanhat viestit palvelimen arkistosta. Microsoft sulkee tämän käyttötavan 1. huhtikuuta 2027.</string>
+    <string name="quickReplyOutside">Vastaus lähtee organisaation ulkopuolelle: {emails}</string>
+    <string name="reportContents">Raportin sisältö</string>
+    <string name="reportContentsHint">Ei salasanoja, osoitteet on piilotettu. Jos otit yksityiskohtaisen lokin käyttöön, siinä voi olla katkelmia viesteistä.</string>
+    <string name="reportSummary">Sovelluksen ja laitteen tiedot</string>
 </resources>

@@ -4716,4 +4716,8 @@
     <string name="sharedGraphOn">กล่องจดหมายทำงานผ่าน Microsoft Graph ตรวจสอบอีเมลใหม่ทุกไม่กี่นาที</string>
     <string name="sharedGraphMove">วันที่ 1 เมษายน 2027 Microsoft จะปิดการเชื่อมต่อปัจจุบันของกล่องจดหมายนี้ แตะเพื่อยืนยันการเข้าถึงกับ Microsoft และเปลี่ยนไปใช้การเชื่อมต่อใหม่ อีเมลในแอปจะยังอยู่</string>
     <string name="archiveCloudUntil">อีเมลเก่าจากที่เก็บถาวรบนเซิร์ฟเวอร์ Microsoft จะปิดวิธีเข้าถึงนี้ในวันที่ 1 เมษายน 2027</string>
+    <string name="quickReplyOutside">คำตอบจะถูกส่งออกนอกองค์กร: {emails}</string>
+    <string name="reportContents">เนื้อหาในรายงาน</string>
+    <string name="reportContentsHint">ไม่มีรหัสผ่านและที่อยู่ถูกซ่อนไว้ หากคุณเปิดบันทึกแบบละเอียด อาจมีบางส่วนของข้อความอยู่ในนั้น</string>
+    <string name="reportSummary">ข้อมูลแอปและอุปกรณ์</string>
 </resources>

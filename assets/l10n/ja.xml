@@ -4716,4 +4716,8 @@
     <string name="sharedGraphOn">メールボックスは Microsoft Graph で動作しています。新着メールは数分ごとに確認されます。</string>
     <string name="sharedGraphMove">2027年4月1日に Microsoft はこのメールボックスの現在の接続を停止します。タップして Microsoft でアクセスを承認し、新しい接続に切り替えてください。アプリ内のメールは残ります。</string>
     <string name="archiveCloudUntil">サーバーのアーカイブにある古いメール。Microsoft はこのアクセス方法を2027年4月1日に終了します。</string>
+    <string name="quickReplyOutside">返信は組織外に送信されます: {emails}</string>
+    <string name="reportContents">レポートの内容</string>
+    <string name="reportContentsHint">パスワードは含まれず、アドレスは伏せられています。詳細ログを有効にした場合は、メッセージの一部が含まれることがあります。</string>
+    <string name="reportSummary">アプリとデバイスの情報</string>
 </resources>

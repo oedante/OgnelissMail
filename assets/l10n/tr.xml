@@ -4737,4 +4737,8 @@
     <string name="sharedGraphOn">Posta kutusu Microsoft Graph üzerinden çalışıyor. Yeni postalar birkaç dakikada bir denetlenir.</string>
     <string name="sharedGraphMove">1 Nisan 2027’de Microsoft bu posta kutusunun mevcut bağlantısını kapatacak. Microsoft’ta erişimi onaylayıp yenisine geçmek için dokunun. Uygulamadaki postalarınız kalır.</string>
     <string name="archiveCloudUntil">Sunucu arşivindeki eski postalar. Microsoft bu erişim yolunu 1 Nisan 2027’de kapatacak.</string>
+    <string name="quickReplyOutside">Yanıt kuruluş dışına gidecek: {emails}</string>
+    <string name="reportContents">Raporun içeriği</string>
+    <string name="reportContentsHint">Parola yok, adresler gizli. Ayrıntılı günlüğü açtıysanız içinde ileti parçaları bulunabilir.</string>
+    <string name="reportSummary">Uygulama ve cihaz bilgileri</string>
 </resources>

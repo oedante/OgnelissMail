@@ -1881,6 +1881,7 @@ class MailEngineService {
   /// Exchange. ActiveSync даёт фото, должность и телефоны; отдел и
   /// руководителя — EWS (у EAS-ящика — если известен адрес EWS).
   Future<ContactModel?> lookupPerson(AccountModel account, String email) async {
+    account = _people(account);
     final e = email.trim().toLowerCase();
     if (e.isEmpty || !e.contains('@')) return null;
     ContactModel? out;

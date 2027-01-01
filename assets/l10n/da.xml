@@ -4743,4 +4743,8 @@
     <string name="sharedGraphOn">Postkassen kører via Microsoft Graph. Der tjekkes for ny mail med få minutters mellemrum.</string>
     <string name="sharedGraphMove">Den 1. april 2027 slår Microsoft postkassens nuværende forbindelse fra. Tryk for at bekræfte adgangen hos Microsoft og skifte til den nye. Dine mails i appen bliver.</string>
     <string name="archiveCloudUntil">Gammel mail fra serverarkivet. Microsoft lukker denne adgang den 1. april 2027.</string>
+    <string name="quickReplyOutside">Svaret sendes uden for organisationen: {emails}</string>
+    <string name="reportContents">Rapportens indhold</string>
+    <string name="reportContentsHint">Ingen adgangskoder, adresserne er skjult. Hvis du har slået detaljeret log til, kan den indeholde uddrag af mails.</string>
+    <string name="reportSummary">Oplysninger om app og enhed</string>
 </resources>

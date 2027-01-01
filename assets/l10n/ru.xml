@@ -4797,4 +4797,8 @@
     <string name="sharedGraphOn">Ящик работает через Microsoft Graph. Новые письма проверяются раз в несколько минут.</string>
     <string name="sharedGraphMove">1 апреля 2027 года Microsoft отключит прежнее подключение этого ящика. Нажмите, чтобы подтвердить доступ у Microsoft и перейти на новое. Письма в приложении останутся.</string>
     <string name="archiveCloudUntil">Старая почта из архива на сервере. Microsoft закроет этот способ доступа 1 апреля 2027 года.</string>
+    <string name="quickReplyOutside">Ответ уйдёт за пределы организации: {emails}</string>
+    <string name="reportContents">Что в отчёте</string>
+    <string name="reportContentsHint">Паролей нет, адреса скрыты. Если вы включали подробный журнал, в нём могут быть фрагменты писем.</string>
+    <string name="reportSummary">Сведения о приложении и устройстве</string>
 </resources>

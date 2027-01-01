@@ -4737,4 +4737,8 @@
     <string name="sharedGraphOn">A postafiók a Microsoft Graphon keresztül működik. Az új leveleket néhány percenként ellenőrzi.</string>
     <string name="sharedGraphMove">2027. április 1-jén a Microsoft kikapcsolja a postafiók jelenlegi kapcsolatát. Koppintson a hozzáférés jóváhagyásához a Microsoftnál és az átálláshoz. Az alkalmazásban lévő levelek megmaradnak.</string>
     <string name="archiveCloudUntil">Régi levelek a kiszolgáló archívumából. A Microsoft 2027. április 1-jén megszünteti ezt a hozzáférést.</string>
+    <string name="quickReplyOutside">A válasz a szervezeten kívülre megy: {emails}</string>
+    <string name="reportContents">A jelentés tartalma</string>
+    <string name="reportContentsHint">Jelszavak nincsenek benne, a címek el vannak rejtve. Ha bekapcsolta a részletes naplót, levélrészletek lehetnek benne.</string>
+    <string name="reportSummary">Az alkalmazás és az eszköz adatai</string>
 </resources>

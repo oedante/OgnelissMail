@@ -4749,4 +4749,8 @@
     <string name="sharedGraphOn">La boîte fonctionne via Microsoft Graph. Les nouveaux messages sont vérifiés toutes les quelques minutes.</string>
     <string name="sharedGraphMove">Le 1er avril 2027, Microsoft désactivera la connexion actuelle de cette boîte. Touchez pour confirmer l’accès auprès de Microsoft et passer à la nouvelle. Vos messages dans l’application sont conservés.</string>
     <string name="archiveCloudUntil">Anciens messages de l’archive du serveur. Microsoft fermera ce mode d’accès le 1er avril 2027.</string>
+    <string name="quickReplyOutside">La réponse sortira de l’organisation : {emails}</string>
+    <string name="reportContents">Contenu du rapport</string>
+    <string name="reportContentsHint">Aucun mot de passe, les adresses sont masquées. Si vous avez activé le journal détaillé, il peut contenir des extraits de messages.</string>
+    <string name="reportSummary">Informations sur l’application et l’appareil</string>
 </resources>

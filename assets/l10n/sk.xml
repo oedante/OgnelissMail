@@ -4776,4 +4776,8 @@
     <string name="sharedGraphOn">Schránka funguje cez Microsoft Graph. Nové správy sa kontrolujú každých pár minút.</string>
     <string name="sharedGraphMove">1. apríla 2027 Microsoft vypne doterajšie pripojenie tejto schránky. Ťuknutím potvrďte prístup u Microsoftu a prejdite na nové. Správy v aplikácii zostanú.</string>
     <string name="archiveCloudUntil">Stará pošta z archívu na serveri. Microsoft tento spôsob prístupu ukončí 1. apríla 2027.</string>
+    <string name="quickReplyOutside">Odpoveď odíde mimo organizácie: {emails}</string>
+    <string name="reportContents">Obsah správy pre podporu</string>
+    <string name="reportContentsHint">Bez hesiel, adresy sú skryté. Ak ste zapli podrobný denník, môže obsahovať úryvky správ.</string>
+    <string name="reportSummary">Údaje o aplikácii a zariadení</string>
 </resources>

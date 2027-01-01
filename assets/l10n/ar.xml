@@ -4846,4 +4846,8 @@
     <string name="sharedGraphOn">يعمل صندوق البريد عبر Microsoft Graph. يُفحص البريد الجديد كل بضع دقائق.</string>
     <string name="sharedGraphMove">في 1 أبريل 2027 سيوقف Microsoft الاتصال الحالي لصندوق البريد هذا. اضغط لتأكيد الوصول لدى Microsoft والانتقال إلى الاتصال الجديد. ستبقى رسائلك في التطبيق.</string>
     <string name="archiveCloudUntil">البريد القديم من أرشيف الخادم. سيغلق Microsoft طريقة الوصول هذه في 1 أبريل 2027.</string>
+    <string name="quickReplyOutside">سيُرسل الرد إلى خارج المؤسسة: {emails}</string>
+    <string name="reportContents">محتوى التقرير</string>
+    <string name="reportContentsHint">لا توجد كلمات مرور، والعناوين مخفية. إذا فعّلت السجل المفصّل فقد يحتوي على مقتطفات من الرسائل.</string>
+    <string name="reportSummary">معلومات التطبيق والجهاز</string>
 </resources>

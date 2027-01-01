@@ -4716,4 +4716,8 @@
     <string name="sharedGraphOn">Kotak surat bekerja melalui Microsoft Graph. Email baru diperiksa setiap beberapa menit.</string>
     <string name="sharedGraphMove">Pada 1 April 2027 Microsoft akan mematikan koneksi kotak surat ini. Ketuk untuk mengonfirmasi akses di Microsoft dan beralih ke koneksi baru. Email di aplikasi tetap ada.</string>
     <string name="archiveCloudUntil">Email lama dari arsip server. Microsoft akan menutup cara akses ini pada 1 April 2027.</string>
+    <string name="quickReplyOutside">Balasan akan dikirim ke luar organisasi: {emails}</string>
+    <string name="reportContents">Isi laporan</string>
+    <string name="reportContentsHint">Tanpa kata sandi, alamat disamarkan. Jika Anda mengaktifkan log terperinci, isinya mungkin memuat potongan pesan.</string>
+    <string name="reportSummary">Detail aplikasi dan perangkat</string>
 </resources>

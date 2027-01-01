@@ -55,6 +55,7 @@ import '../../compose/widgets/dlp_check.dart';
 import '../../../services/security/smime_service.dart' show smimeServiceProvider;
 import '../../compose/widgets/image_size_sheet.dart';
 import '../../compose/widgets/mail_tips_strip.dart';
+import '../../compose/widgets/recipients_check.dart';
 import '../../compose/widgets/template_sheet.dart';
 import '../../settings/providers/feature_flags_provider.dart';
 import '../providers/mail_providers.dart' show accountsProvider;
@@ -179,6 +180,29 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     return ReplyBuilder.forEmail(e, account, all: all);
   }
 
+  /// Что человек должен видеть, пока отвечает (01.01.2027): письмо уйдёт от
+  /// имени общего ящика; адрес — не из организации. В редакторе об этом
+  /// говорят строка «От» и проверка получателей, а здесь видно только имя.
+  List<String> _whoLines(AppLocalizations l10n, AccountModel? account, Iterable<EmailAddress> to) {
+    if (account == null) return const [];
+    final outside = _outside(account, to);
+    return [
+      if (account.isSharedMailbox) l10n.tr('sendingFromShared').replaceAll('{mailbox}', account.email),
+      if (outside.isNotEmpty)
+        l10n.tr('quickReplyOutside').replaceAll(
+            '{emails}', '${outside.take(3).join(', ')}${outside.length > 3 ? ' +${outside.length - 3}' : ''}'),
+    ];
+  }
+
+  /// Адреса вне организации — если проверка получателей не выключена.
+  List<String> _outside(AccountModel account, Iterable<EmailAddress> to) =>
+      ref.read(featureFlagsProvider).confirmRecipients
+          ? [
+              for (final a in to)
+                if (externalDomainsOf(account, [a.email]).isNotEmpty) a.email,
+            ]
+          : const [];
+
   /// Ящик письма, если он Exchange (подсказки MailTips); иначе null.
   AccountModel? _tipsAccount() {
     final a = ref.read(accountsProvider).where((a) => a.id == widget.email.accountId).firstOrNull;
@@ -224,6 +248,13 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
       attachmentNames: [for (final f in _files) f.name],
     );
     if (dlp != null && !await showDlpWarningDialog(context, dlp)) return;
+    if (!mounted) return;
+    // «Ответить всем» под письмом: адреса вне организации, которых в строке
+    // над полем не было, — спросить, как в редакторе.
+    final shown = _recipients(_all && _canAll());
+    final seen = {for (final a in [...shown.to, ...shown.cc]) a.email};
+    final hidden = [for (final a in _outside(account, [...to, ...r.cc])) if (!seen.contains(a)) a];
+    if (hidden.isNotEmpty && !await confirmExternalRecipients(context, account, hidden)) return;
     if (!mounted) return;
     final scale = await _photoScale();
     if (scale == null || !mounted) return;
@@ -442,6 +473,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     final r = _recipients(all);
     final who = r.to.isEmpty ? '' : r.to.first.label;
     final hasText = _hasContent;
+    final account = ref.watch(accountsProvider).where((a) => a.id == widget.email.accountId).firstOrNull;
     final hint = all
         ? l10n.tr('quickReplyHintAll').replaceAll('{n}', '${r.to.length + r.cc.length}')
         : who.isEmpty
@@ -473,6 +505,12 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
           clipBehavior: Clip.antiAlias,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           DictationStrip(field: _dictation),
+          if (_focus.hasFocus || hasText)
+            for (final line in _whoLines(l10n, account, [...r.to, ...r.cc]))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 0),
+                child: Text(line, style: theme.textTheme.bodySmall),
+              ),
           // Фото и файлы ответа — плашками над полем.
           if (_files.isNotEmpty)
             Padding(

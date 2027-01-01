@@ -4743,4 +4743,8 @@
     <string name="sharedGraphOn">A caixa funciona pelo Microsoft Graph. Novos e-mails são verificados a cada poucos minutos.</string>
     <string name="sharedGraphMove">Em 1º de abril de 2027 a Microsoft desativará a conexão atual desta caixa. Toque para confirmar o acesso na Microsoft e mudar para a nova. Seus e-mails no aplicativo permanecem.</string>
     <string name="archiveCloudUntil">E-mails antigos do arquivo no servidor. A Microsoft encerrará esta forma de acesso em 1º de abril de 2027.</string>
+    <string name="quickReplyOutside">A resposta sairá da organização: {emails}</string>
+    <string name="reportContents">Conteúdo do relatório</string>
+    <string name="reportContentsHint">Sem senhas; os endereços estão ocultos. Se você ativou o registro detalhado, ele pode conter trechos de mensagens.</string>
+    <string name="reportSummary">Dados do aplicativo e do dispositivo</string>
 </resources>

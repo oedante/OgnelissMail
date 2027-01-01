@@ -4743,4 +4743,8 @@
     <string name="sharedGraphOn">The mailbox works through Microsoft Graph. New mail is checked every few minutes.</string>
     <string name="sharedGraphMove">On April 1, 2027, Microsoft will turn off this mailbox’s current connection. Tap to confirm access with Microsoft and switch to the new one. Your mail in the app stays.</string>
     <string name="archiveCloudUntil">Old mail from the server archive. Microsoft will close this access method on April 1, 2027.</string>
+    <string name="quickReplyOutside">Your reply will leave the organization: {emails}</string>
+    <string name="reportContents">What the report contains</string>
+    <string name="reportContentsHint">No passwords; addresses are masked. If you turned on detailed logging, the log may contain fragments of messages.</string>
+    <string name="reportSummary">App and device details</string>
 </resources>

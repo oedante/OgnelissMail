@@ -4743,4 +4743,8 @@
     <string name="sharedGraphOn">Postlådan fungerar via Microsoft Graph. Ny e-post kontrolleras med några minuters mellanrum.</string>
     <string name="sharedGraphMove">Den 1 april 2027 stänger Microsoft av postlådans nuvarande anslutning. Tryck för att bekräfta åtkomst hos Microsoft och byta till den nya. E-posten i appen finns kvar.</string>
     <string name="archiveCloudUntil">Gammal e-post från serverarkivet. Microsoft stänger den här åtkomsten den 1 april 2027.</string>
+    <string name="quickReplyOutside">Svaret skickas utanför organisationen: {emails}</string>
+    <string name="reportContents">Rapportens innehåll</string>
+    <string name="reportContentsHint">Inga lösenord, adresserna är dolda. Om du har slagit på detaljerad logg kan den innehålla utdrag ur meddelanden.</string>
+    <string name="reportSummary">Uppgifter om appen och enheten</string>
 </resources>

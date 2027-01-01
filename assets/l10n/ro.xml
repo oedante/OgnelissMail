@@ -4770,4 +4770,8 @@
     <string name="sharedGraphOn">Cutia poștală funcționează prin Microsoft Graph. E-mailurile noi sunt verificate la fiecare câteva minute.</string>
     <string name="sharedGraphMove">La 1 aprilie 2027 Microsoft va dezactiva conexiunea actuală a acestei cutii poștale. Atingeți pentru a confirma accesul la Microsoft și a trece la cea nouă. Mesajele din aplicație rămân.</string>
     <string name="archiveCloudUntil">E-mailuri vechi din arhiva de pe server. Microsoft va închide acest mod de acces la 1 aprilie 2027.</string>
+    <string name="quickReplyOutside">Răspunsul va părăsi organizația: {emails}</string>
+    <string name="reportContents">Conținutul raportului</string>
+    <string name="reportContentsHint">Fără parole, adresele sunt ascunse. Dacă ați activat jurnalul detaliat, acesta poate conține fragmente de mesaje.</string>
+    <string name="reportSummary">Date despre aplicație și dispozitiv</string>
 </resources>

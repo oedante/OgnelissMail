@@ -4742,4 +4742,8 @@
     <string name="sharedGraphOn">मेलबॉक्स Microsoft Graph के ज़रिए काम करता है। नए मेल की जाँच हर कुछ मिनट में होती है।</string>
     <string name="sharedGraphMove">1 अप्रैल 2027 को Microsoft इस मेलबॉक्स का मौजूदा कनेक्शन बंद कर देगा। Microsoft पर पहुँच की पुष्टि करने और नए कनेक्शन पर जाने के लिए टैप करें। ऐप में आपके मेल बने रहेंगे।</string>
     <string name="archiveCloudUntil">सर्वर आर्काइव का पुराना मेल। Microsoft 1 अप्रैल 2027 को पहुँच का यह तरीका बंद कर देगा।</string>
+    <string name="quickReplyOutside">जवाब संगठन के बाहर जाएगा: {emails}</string>
+    <string name="reportContents">रिपोर्ट में क्या है</string>
+    <string name="reportContentsHint">पासवर्ड नहीं हैं, पते छिपे हैं। यदि आपने विस्तृत लॉग चालू किया था, तो उसमें संदेशों के अंश हो सकते हैं।</string>
+    <string name="reportSummary">ऐप और डिवाइस की जानकारी</string>
 </resources>

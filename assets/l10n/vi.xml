@@ -4716,4 +4716,8 @@
     <string name="sharedGraphOn">Hộp thư hoạt động qua Microsoft Graph. Thư mới được kiểm tra vài phút một lần.</string>
     <string name="sharedGraphMove">Ngày 1/4/2027 Microsoft sẽ tắt kết nối hiện tại của hộp thư này. Nhấn để xác nhận quyền truy cập với Microsoft và chuyển sang kết nối mới. Thư trong ứng dụng vẫn được giữ.</string>
     <string name="archiveCloudUntil">Thư cũ từ kho lưu trữ trên máy chủ. Microsoft sẽ đóng cách truy cập này vào ngày 1/4/2027.</string>
+    <string name="quickReplyOutside">Thư trả lời sẽ gửi ra ngoài tổ chức: {emails}</string>
+    <string name="reportContents">Nội dung báo cáo</string>
+    <string name="reportContentsHint">Không có mật khẩu, địa chỉ đã được che. Nếu bạn đã bật nhật ký chi tiết, trong đó có thể có các đoạn thư.</string>
+    <string name="reportSummary">Thông tin ứng dụng và thiết bị</string>
 </resources>

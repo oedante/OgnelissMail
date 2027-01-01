@@ -4716,4 +4716,8 @@
     <string name="sharedGraphOn">邮箱通过 Microsoft Graph 工作，每隔几分钟检查一次新邮件。</string>
     <string name="sharedGraphMove">2027 年 4 月 1 日 Microsoft 将关闭此邮箱的现有连接。点按以在 Microsoft 确认访问并切换到新连接。应用中的邮件会保留。</string>
     <string name="archiveCloudUntil">服务器存档中的旧邮件。Microsoft 将于 2027 年 4 月 1 日关闭此访问方式。</string>
+    <string name="quickReplyOutside">回复将发送到组织外部：{emails}</string>
+    <string name="reportContents">报告内容</string>
+    <string name="reportContentsHint">不含密码，地址已隐藏。如果您开启过详细日志，其中可能包含邮件片段。</string>
+    <string name="reportSummary">应用和设备信息</string>
 </resources>

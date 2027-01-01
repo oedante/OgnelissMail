@@ -4797,4 +4797,8 @@
     <string name="sharedGraphOn">Skrzynka działa przez Microsoft Graph. Nowe wiadomości są sprawdzane co kilka minut.</string>
     <string name="sharedGraphMove">1 kwietnia 2027 r. Microsoft wyłączy obecne połączenie tej skrzynki. Dotknij, aby potwierdzić dostęp w Microsoft i przejść na nowe. Wiadomości w aplikacji pozostaną.</string>
     <string name="archiveCloudUntil">Stara poczta z archiwum na serwerze. Microsoft zamknie ten sposób dostępu 1 kwietnia 2027 r.</string>
+    <string name="quickReplyOutside">Odpowiedź trafi poza organizację: {emails}</string>
+    <string name="reportContents">Zawartość raportu</string>
+    <string name="reportContentsHint">Bez haseł, adresy są ukryte. Jeśli włączono szczegółowy dziennik, może zawierać fragmenty wiadomości.</string>
+    <string name="reportSummary">Informacje o aplikacji i urządzeniu</string>
 </resources>

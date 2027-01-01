@@ -4716,4 +4716,8 @@
     <string name="sharedGraphOn">사서함이 Microsoft Graph를 통해 작동합니다. 새 메일은 몇 분마다 확인합니다.</string>
     <string name="sharedGraphMove">2027년 4월 1일에 Microsoft가 이 사서함의 현재 연결을 종료합니다. 탭하여 Microsoft에서 액세스를 승인하고 새 연결로 전환하세요. 앱의 메일은 유지됩니다.</string>
     <string name="archiveCloudUntil">서버 보관함의 오래된 메일입니다. Microsoft는 2027년 4월 1일에 이 액세스 방법을 종료합니다.</string>
+    <string name="quickReplyOutside">답장이 조직 외부로 전송됩니다: {emails}</string>
+    <string name="reportContents">보고서 내용</string>
+    <string name="reportContentsHint">비밀번호는 없으며 주소는 가려져 있습니다. 상세 로그를 켰다면 메시지 일부가 포함될 수 있습니다.</string>
+    <string name="reportSummary">앱 및 기기 정보</string>
 </resources>

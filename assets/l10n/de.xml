@@ -4743,4 +4743,8 @@
     <string name="sharedGraphOn">Das Postfach läuft über Microsoft Graph. Neue E-Mails werden alle paar Minuten abgerufen.</string>
     <string name="sharedGraphMove">Am 1. April 2027 schaltet Microsoft die bisherige Verbindung dieses Postfachs ab. Tippen Sie, um den Zugriff bei Microsoft zu bestätigen und zu wechseln. Die E-Mails in der App bleiben erhalten.</string>
     <string name="archiveCloudUntil">Alte E-Mails aus dem Serverarchiv. Microsoft schließt diesen Zugang am 1. April 2027.</string>
+    <string name="quickReplyOutside">Die Antwort verlässt die Organisation: {emails}</string>
+    <string name="reportContents">Inhalt des Berichts</string>
+    <string name="reportContentsHint">Keine Passwörter, Adressen sind verdeckt. War das ausführliche Protokoll eingeschaltet, kann es Ausschnitte aus Nachrichten enthalten.</string>
+    <string name="reportSummary">Angaben zu App und Gerät</string>
 </resources>

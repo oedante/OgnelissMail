@@ -105,6 +105,7 @@ import 'features/compose/widgets/mail_editor.dart' show registerMailEditorLicens
 import 'services/translation/translator.dart' show registerTranslationLicense;
 import 'widgets/common/text_scale_cap.dart';
 import 'widgets/common/quick_long_press.dart' show HoldTiming;
+import 'widgets/common/screen_corners.dart';
 import 'widgets/common/ui_zoom.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'widgets/common/clock_format_watch.dart';
@@ -931,7 +932,10 @@ class MailApp extends ConsumerWidget {
                   Theme.of(context).scaffoldBackgroundColor,
               child: safe,
             ),
-            child: SafeArea(top: false, child: result),
+            // Скрытая полоса жестов отступа не даёт — тогда его задаёт
+            // скругление экрана (ScreenCorners).
+            child: SafeArea(
+                top: false, minimum: EdgeInsets.only(bottom: ScreenCorners.bottom(mq, zoom)), child: result),
           ),
         );
       },
@@ -1083,6 +1087,7 @@ void _logInsetsOnce(BuildContext context, double zoom) {
   AppLogger.info('Экран: ${mq.size.width.toStringAsFixed(0)}×${mq.size.height.toStringAsFixed(0)} dp, '
       'dpr ${mq.devicePixelRatio.toStringAsFixed(2)}, шрифт ×${mq.textScaler.scale(1).toStringAsFixed(2)}, '
       'отступы ${f(mq.viewPadding)}, жесты ${f(mq.systemGestureInsets)}, '
+      'углы ${mq.displayCornerRadii?.bottomLeft.x.toStringAsFixed(0) ?? 'неизвестны'}, '
       'масштаб интерфейса ${(zoom * 100).round()}%');
 }
 

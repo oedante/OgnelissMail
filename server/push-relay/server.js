@@ -96,7 +96,13 @@ const MIN_SILENT_MINUTES = Math.max(20, parseInt(process.env.MIN_SILENT_MINUTES 
 const EXPIRE_DAYS = Math.max(7, parseInt(process.env.EXPIRE_DAYS || '30', 10));
 const MAX_TOKENS = Math.max(100, parseInt(process.env.MAX_TOKENS || '200000', 10));
 const TICK_MS = Math.max(1000, parseInt(process.env.TICK_MS || '30000', 10));
-const PARALLEL = 20;
+// Одновременных отправок — у каждой службы сигналов свои: молчащие адреса
+// UnifiedPush не задерживают Android и iPhone (замер 01.01.2027: 200 таких
+// адресов впереди списка — за 50 секунд ни одного сигнала остальным). 50 — чтобы 200 тысяч телефонов успевали за 15 минут.
+const PARALLEL = { fcm: 50, apns: 50, up: 20 };
+// Узел UnifiedPush не ответил столько раз подряд — до следующего шага его
+// остальные адреса не трогаем.
+const UP_HOST_FAILS = 5;
 const INTERVALS = [15, 30, 60];
 
 // FCM (Android, 1.9.x): ключ сервисного аккаунта Firebase (JSON из консоли
@@ -159,7 +165,9 @@ function readTokens(file) {
   // Без текста ошибки JSON: в нём бывает кусок файла, то есть токен.
   try { raw = JSON.parse(text); } catch (_) { throw new Error('не JSON'); }
   if (!isMap(raw) || !isMap(raw.tokens) || !Object.values(raw.tokens).every(isMap)) throw new Error('нет списка токенов');
-  return new Map(Object.entries(raw.tokens));
+  const map = new Map();
+  for (const t of Object.keys(raw.tokens)) map.set(t, raw.tokens[t]);
+  return map;
 }
 
 // Нечитаемый файл — в сторону, с меткой времени: следующее сохранение не
@@ -191,26 +199,96 @@ function load() {
   tokens = new Map();
 }
 
+// Запись на диск. Новый телефон, другой выбор, удаление — через несколько
+// секунд; время последнего сигнала и отметка «приложение живо» — через десять
+// минут: потеряются при сбое — телефон получит лишний сигнал, и только. Раньше
+// файл целиком (20 МБ на 100 тысяч телефонов) писался после каждого шага.
+const SAVE_LAZY_MS = 10 * 60 * 1000;
+// Служба останавливается: новых отправок и фоновых записей нет.
+let stopping = false;
 let saveTimer = null;
-function saveSoon() {
-  if (saveTimer) return;
+let saveAt = 0;
+let saving = null;
+
+function saveIn(ms) {
+  const at = Date.now() + ms;
+  if (saveTimer && saveAt <= at) return;
+  if (saveTimer) clearTimeout(saveTimer);
+  saveAt = at;
   saveTimer = setTimeout(() => {
     saveTimer = null;
-    saveNow();
-  }, 5000);
+    save();
+  }, ms);
 }
 
+// Чем больше файл, тем реже: 5 секунд до 10 тысяч телефонов, 50 — на 100 тысячах.
+function saveSoon() { saveIn(Math.max(5000, tokens.size / 2)); }
+function saveLater() { saveIn(SAVE_LAZY_MS); }
+
+// Файл кусками по тысяче телефонов: целиком в памяти он занимал бы сотни
+// мегабайт, а запись останавливала бы службу.
+function* fileChunks() {
+  let part = '{"v":1,"tokens":{';
+  let n = 0;
+  for (const [t, rec] of tokens) {
+    part += `${n ? ',' : ''}${JSON.stringify(t)}:${JSON.stringify(rec)}`;
+    if (++n % 1000 === 0) {
+      yield part;
+      part = '';
+    }
+  }
+  yield `${part}}}`;
+}
+
+// Готовый временный файл — на место основного. Прежний — предыдущей копией:
+// его написала или прочитала при запуске эта же служба, значит он исправен.
+function swapIn(tmp) {
+  if (fs.existsSync(DATA_FILE)) fs.renameSync(DATA_FILE, BACKUP_FILE);
+  fs.renameSync(tmp, DATA_FILE);
+}
+
+function save() {
+  if (saving) {
+    saving.then(() => saveSoon());
+    return;
+  }
+  saving = (async () => {
+    const tmp = `${DATA_FILE}.tmp`;
+    let f = null;
+    try {
+      fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+      f = await fs.promises.open(tmp, 'w', 0o600);
+      for (const part of fileChunks()) await f.writeFile(part);
+      await f.sync();
+      await f.close();
+      f = null;
+      if (!stopping) swapIn(tmp);
+    } catch (e) {
+      log(`не удалось сохранить токены: ${e.code || e.message}`);
+      if (f) await f.close().catch(() => {});
+      // Диск освободится — данные ещё в памяти.
+      if (!stopping) saveLater();
+    } finally {
+      saving = null;
+    }
+  })();
+}
+
+// При остановке — сразу и до конца.
 function saveNow() {
+  const tmp = `${DATA_FILE}.stop.tmp`;
+  let fd = null;
   try {
     fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
-    const tmp = `${DATA_FILE}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify({ v: 1, tokens: Object.fromEntries(tokens) }), { mode: 0o600, flush: true });
-    // Прежний файл — предыдущей копией. Его написала или прочитала при
-    // запуске эта же служба, значит он исправен.
-    if (fs.existsSync(DATA_FILE)) fs.renameSync(DATA_FILE, BACKUP_FILE);
-    fs.renameSync(tmp, DATA_FILE);
+    fd = fs.openSync(tmp, 'w', 0o600);
+    for (const part of fileChunks()) fs.writeFileSync(fd, part);
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = null;
+    swapIn(tmp);
   } catch (e) {
-    log(`не удалось сохранить токены: ${e.message}`);
+    log(`не удалось сохранить токены: ${e.code || e.message}`);
+    if (fd !== null) try { fs.closeSync(fd); } catch (_) { /* уже закрыт */ }
   }
 }
 
@@ -482,60 +560,105 @@ function goneAny(rec, r) {
 
 // ── Плановая отправка ──
 const stats = { sent: 0, failed: 0, removed: 0, lastTick: null, lastError: null };
-let ticking = false;
+const kindOf = (env) => (env === 'fcm' || env === 'up' ? env : 'apns');
+// Какие службы сигналов ещё отправляют прошлый шаг.
+const busy = new Set();
+// Неудачи подряд у адреса UnifiedPush (только в памяти).
+const upFails = new Map();
 
-async function tick() {
-  if (ticking) return;
-  ticking = true;
-  try {
-    const now = Date.now();
-    stats.lastTick = new Date(now).toISOString();
-    // Не обновлялись EXPIRE_DAYS дней — приложение удалено или функция
-    // выключена без связи с сервером.
-    const expireBefore = now - EXPIRE_DAYS * 24 * 3600 * 1000;
-    let expired = 0;
-    for (const [t, rec] of tokens) {
-      if ((rec.r || 0) < expireBefore) {
+function tick() {
+  const now = Date.now();
+  stats.lastTick = new Date(now).toISOString();
+  // Не обновлялись EXPIRE_DAYS дней — приложение удалено или функция
+  // выключена без связи с сервером.
+  const expireBefore = now - EXPIRE_DAYS * 24 * 3600 * 1000;
+  // Готовы ли ключи — один раз на шаг: проверка читает файл.
+  const can = { fcm: ready('fcm'), up: ready('up'), production: ready('production'), sandbox: ready('sandbox') };
+  const due = { fcm: [], apns: [], up: [] };
+  let expired = 0;
+  for (const [t, rec] of tokens) {
+    if ((rec.r || 0) < expireBefore) {
+      tokens.delete(t);
+      upFails.delete(t);
+      expired++;
+      continue;
+    }
+    const kind = kindOf(rec.e);
+    if (busy.has(kind) || !can[rec.e]) continue;
+    if (now - (rec.l || 0) >= effectiveMinutes(rec) * 60 * 1000) due[kind].push(t);
+  }
+  if (expired) {
+    stats.removed += expired;
+    saveSoon();
+  }
+  for (const kind of Object.keys(due)) if (due[kind].length) sendDue(kind, due[kind]);
+}
+
+// Очередь одной службы сигналов: освободился один — берёт следующий, не
+// дожидаясь самого медленного.
+async function sendDue(kind, due) {
+  busy.add(kind);
+  const silentHosts = new Map();
+  let next = 0;
+  let removed = 0;
+  const worker = async () => {
+    while (next < due.length && !stopping) {
+      const t = due[next++];
+      const rec = tokens.get(t);
+      if (!rec) continue; // отписались, пока ждали очереди
+      const host = kind === 'up' ? hostOf(t) : '';
+      if (host && (silentHosts.get(host) || 0) >= UP_HOST_FAILS) {
+        retryIn(rec, 60 * 1000);
+        continue;
+      }
+      const r = await sendAny(t, rec);
+      if (host) silentHosts.set(host, r.status === 0 ? (silentHosts.get(host) || 0) + 1 : 0);
+      if (r.status === 200) {
+        rec.l = Date.now();
+        upFails.delete(t);
+        stats.sent++;
+      } else if (goneAny(rec, r)) {
         tokens.delete(t);
-        expired++;
+        upFails.delete(t);
+        stats.removed++;
+        removed++;
+      } else {
+        stats.failed++;
+        stats.lastError = `${kind === 'fcm' ? 'FCM ' : kind === 'up' ? 'UnifiedPush ' : ''}${r.status} ${r.reason}`.trim();
+        if (kind === 'apns' && ['ExpiredProviderToken', 'InvalidProviderToken'].includes(r.reason)) delete jwtCache[rec.e];
+        // Повтор — через минуту, а не на каждом шаге (TooManyRequests,
+        // QUOTA_EXCEEDED, сбой сети, ошибки Apple и Google). Свой сервер
+        // UnifiedPush молчит — каждый раз вдвое реже, но не реже раза в час.
+        let wait = 60 * 1000;
+        if (kind === 'up') {
+          const n = (upFails.get(t) || 0) + 1;
+          upFails.set(t, n);
+          wait = Math.min(60, 2 ** Math.min(n - 1, 6)) * 60 * 1000;
+        }
+        retryIn(rec, wait);
       }
     }
-    if (expired) {
-      stats.removed += expired;
-      saveSoon();
-    }
-    const due = [];
-    for (const [t, rec] of tokens) {
-      if (!ready(rec.e)) continue;
-      if (now - (rec.l || 0) >= effectiveMinutes(rec) * 60 * 1000) due.push([t, rec]);
-    }
-    for (let i = 0; i < due.length; i += PARALLEL) {
-      await Promise.all(due.slice(i, i + PARALLEL).map(async ([t, rec]) => {
-        const fcm = rec.e === 'fcm';
-        const r = await sendAny(t, rec);
-        if (r.status === 200) {
-          rec.l = Date.now();
-          stats.sent++;
-        } else if (goneAny(rec, r)) {
-          tokens.delete(t);
-          stats.removed++;
-        } else {
-          stats.failed++;
-          stats.lastError = `${fcm ? 'FCM ' : rec.e === 'up' ? 'UnifiedPush ' : ''}${r.status} ${r.reason}`.trim();
-          if (!fcm && ['ExpiredProviderToken', 'InvalidProviderToken'].includes(r.reason)) delete jwtCache[rec.e];
-          // Повтор — через минуту, а не на каждом шаге (TooManyRequests,
-          // QUOTA_EXCEEDED, сбой сети, ошибки Apple и Google).
-          rec.l = Date.now() - effectiveMinutes(rec) * 60 * 1000 + 60 * 1000;
-        }
-      }));
-    }
-    if (due.length) saveSoon();
+  };
+  try {
+    await Promise.all(Array.from({ length: Math.min(PARALLEL[kind], due.length) }, worker));
   } catch (e) {
     stats.lastError = e.message;
     log(`ошибка шага: ${e.message}`);
   } finally {
-    ticking = false;
+    busy.delete(kind);
+    if (removed) saveSoon();
+    else saveLater();
   }
+}
+
+function hostOf(url) {
+  try { return new URL(url).host; } catch (_) { return ''; }
+}
+
+// Следующая попытка — через ms: время «последнего сигнала» сдвигается так,
+// чтобы срок наступил тогда.
+function retryIn(rec, ms) {
+  rec.l = Date.now() - effectiveMinutes(rec) * 60 * 1000 + ms;
 }
 
 // ── HTTP API ──
@@ -656,6 +779,14 @@ async function probe() {
   return out;
 }
 
+// Приложение при каждом запуске повторяет ту же регистрацию — с записью можно
+// не спешить.
+function saveRegistration(old, now) {
+  const same = old && ['e', 'i', 'm', 'k', 'a'].every((f) => old[f] === now[f]);
+  if (same) saveLater();
+  else saveSoon();
+}
+
 const server = http.createServer(async (req, res) => {
   let p = (req.url || '/').split('?')[0];
   if (BASE_PATH && (p === BASE_PATH || p.startsWith(`${BASE_PATH}/`))) p = p.slice(BASE_PATH.length) || '/';
@@ -697,10 +828,11 @@ const server = http.createServer(async (req, res) => {
       m: body.mode === 'high' ? 'high' : 'normal',
       k,
       a,
-      l: old ? old.l : now - Math.floor(Math.random() * 60 * 1000),
+      l: old && !upFails.has(url) ? old.l : now - Math.floor(Math.random() * 60 * 1000),
       r: now,
     });
-    saveSoon();
+    upFails.delete(url);
+    saveRegistration(old, tokens.get(url));
     return reply(res, 204);
   }
   // Android (1.9.x): токен FCM — с сохранением регистра букв.
@@ -729,11 +861,13 @@ const server = http.createServer(async (req, res) => {
     l: old ? old.l : now - Math.floor(Math.random() * 60 * 1000),
     r: now,
   });
-  saveSoon();
+  saveRegistration(old, tokens.get(token));
   return reply(res, 204);
 });
 
 function shutdown() {
+  if (stopping) return;
+  stopping = true;
   if (saveTimer) clearTimeout(saveTimer);
   saveNow();
   for (const s of Object.values(sessions)) {

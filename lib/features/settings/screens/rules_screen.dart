@@ -25,6 +25,7 @@ import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../widgets/common/glass_surface.dart';
 import '../../../services/rules/starter_set.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class RulesScreen extends ConsumerWidget {
   const RulesScreen({super.key, this.embedded = false, this.accountId});
@@ -219,7 +220,7 @@ class RulesScreen extends ConsumerWidget {
 
   void _showHelp(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('rulesHelpTitle')),
@@ -241,7 +242,7 @@ class RulesScreen extends ConsumerWidget {
   void _exportRules(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final json = ref.read(autoRulesProvider.notifier).exportJson();
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('exportRules')),
@@ -268,7 +269,7 @@ class RulesScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final controller = TextEditingController();
     final error = ValueNotifier<String?>(null);
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('importRules')),

@@ -43,6 +43,7 @@ import '../../widgets/common/inline_notice.dart' show showInlineError, showInlin
 import '../../core/platform/app_share.dart';
 import '../../core/errors/error_text.dart';
 import '../../core/utils/clock_format.dart';
+import '../../widgets/ui/app_dialog.dart';
 
 class CalendarEventActions {
   /// Удалить событие на сервере и локально.
@@ -114,7 +115,7 @@ class CalendarEventActions {
     var decline = false;
     if (invited) {
       if (!context.mounted) return false;
-      final choice = await showDialog<String>(
+      final choice = await showAppDialog<String>(
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text(l10n.tr('meetingDeleteInvitedTitle')),
@@ -249,7 +250,7 @@ class CalendarEventActions {
     }
     if (!context.mounted) return;
     // Сервер не переслал — предложить переслать письмо-приглашение.
-    await showDialog<void>(
+    await showAppDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('forwardInvite')),
@@ -282,7 +283,7 @@ class CalendarEventActions {
   /// (1.6.7, как в Outlook при открытии и удалении вхождения серии).
   static Future<bool?> askSeriesScope(BuildContext context, {required bool delete}) {
     final l10n = AppLocalizations.of(context);
-    return showDialog<bool>(
+    return showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr(delete ? 'seriesDeleteTitle' : 'seriesEditTitle')),
@@ -329,7 +330,7 @@ class CalendarEventActions {
   static Future<bool?> askUpdateRecipients(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     var onlyChanged = true;
-    return showDialog<bool>(
+    return showAppDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
@@ -371,7 +372,7 @@ class CalendarEventActions {
         }
       }
     } catch (_) {}
-    return showDialog<void>(
+    return showAppDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('participants')),

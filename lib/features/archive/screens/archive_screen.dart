@@ -202,7 +202,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
                   .tr('archiveAppLast')
                   .replaceAll('{date}', AppDateFormat.dateTime(context, last.created))
                   .replaceAll('{n}', '${last.accounts}'),
-          trailing: _appBusy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+          trailing: _appBusy ? const BusyDot() : null,
           onTap: _appBusy || running ? null : () => _saveAppSettings(l10n),
         ),
         if (last != null)
@@ -540,7 +540,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
           subtitle: s.lastCopy == null
               ? l10n.tr('archiveCopyNever')
               : l10n.tr('archiveCopyLast').replaceAll('{date}', AppDateFormat.date(context, s.lastCopy!)),
-          trailing: _copyBusy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+          trailing: _copyBusy ? const BusyDot() : null,
           onTap: _copyBusy || run.running ? null : () => _saveCopy(l10n),
         ),
         if (_copyNote != null)

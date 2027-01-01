@@ -205,7 +205,7 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
                 title: Text(l10n.tr('pendingInQueue'), style: theme.textTheme.titleLarge),
                 subtitle: Text(l10n.tr('queueExplain')),
                 trailing: _busy
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const BusyDot()
                     : null,
               ),
               if (_note != null)

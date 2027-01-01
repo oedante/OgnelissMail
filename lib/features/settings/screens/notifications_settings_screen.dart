@@ -20,6 +20,7 @@ import '../../../services/notifications/notification_text.dart' show Notificatio
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/ui/fit_label.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Отступ вложенных строк — по тексту строк группы.
 const _indent = Space.l + Sizes.icon + Space.l;
@@ -263,7 +264,7 @@ class NotificationsSettingsScreen extends ConsumerWidget {
 /// Время доставки в режиме фокуса: список, добавить, удалить.
 Future<void> _editDeliveryTimes(BuildContext context, WidgetRef ref, List<String> current) async {
   final times = [...current]..sort();
-  await showDialog<void>(
+  await showAppDialog<void>(
     context: context,
     builder: (ctx) => StatefulBuilder(builder: (ctx, setLocal) {
       final l10n = AppLocalizations.of(ctx);

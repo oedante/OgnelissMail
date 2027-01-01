@@ -87,6 +87,7 @@ import '../../../services/mail/letter_fonts.dart';
 import '../../../core/theme/ui_font_loader.dart' show UiFontLoader;
 import '../widgets/own_font_pick.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Пересинхронизация запущена — строка у пункта вместо всплывающего
 /// уведомления (всплывающих сообщений в приложении нет).
@@ -860,7 +861,7 @@ class AccountScreen extends ConsumerWidget {
         ];
     Future<bool> plaintextOk(BuildContext ctx) => confirmDestructive(ctx,
         title: l10n.tr('plaintextTitle'), message: l10n.tr('plaintextBody'), action: l10n.tr('plaintextAction'));
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(builder: (ctx, setLocal) {
         final head = Theme.of(ctx).textTheme.titleSmall;
@@ -993,7 +994,7 @@ class AccountScreen extends ConsumerWidget {
 
   static Future<void> _showPins(BuildContext context, WidgetRef ref, List<PinRule> pins) async {
     final l10n = AppLocalizations.of(context);
-    final revoke = await showDialog<bool>(
+    final revoke = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,
@@ -1266,7 +1267,7 @@ class AccountScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final ctl = TextEditingController(
         text: account.displayName.toLowerCase() == account.email.toLowerCase() ? '' : account.displayName);
-    final name = await showDialog<String>(
+    final name = await showAppDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         scrollable: true,

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ogneliss/core/theme/app_icons.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
 import 'package:ogneliss/core/utils/motion.dart';
+import 'package:ogneliss/widgets/ui/app_dialog.dart';
 import 'package:ogneliss/widgets/ui/motion_widgets.dart';
 
 Widget _app(Widget child, {MotionSpeed speed = MotionSpeed.standard}) => MaterialApp(
@@ -61,6 +62,31 @@ void main() {
     await g.up();
     await t.pumpAndSettle();
     expect(material().shape, calm);
+  });
+
+  testWidgets('окно с вопросом идёт со скоростью анимаций', (t) async {
+    late BuildContext context;
+    await t.pumpWidget(_app(Builder(builder: (c) {
+      context = c;
+      return const SizedBox();
+    })));
+    Future<double> opacityAfterFrame() async {
+      showAppDialog<void>(context: context, builder: (_) => const AlertDialog(title: Text('Удалить?'))).ignore();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 1));
+      final v = t
+          .widget<FadeTransition>(find.ancestor(of: find.byType(AlertDialog), matching: find.byType(FadeTransition)).first)
+          .opacity
+          .value;
+      await t.pumpAndSettle();
+      Navigator.of(context).pop();
+      await t.pumpAndSettle();
+      return v;
+    }
+
+    expect(await opacityAfterFrame(), lessThan(0.5));
+    Motion.speed = MotionSpeed.off;
+    expect(await opacityAfterFrame(), 1, reason: 'без анимаций — сразу');
   });
 
   testWidgets('подсветка: только при смене значения и гаснет сама', (t) async {

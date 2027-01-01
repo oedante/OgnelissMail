@@ -80,6 +80,7 @@ import '../../../core/errors/error_text.dart';
 import '../../../widgets/common/account_avatar.dart' show AccountAvatar;
 import '../../../widgets/ui/app_menu_button.dart' show AppMenuButton;
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class MailDrawer extends ConsumerWidget {
   /// Панель на широком окне (1.6.28): стоит слева от ленты постоянно, а не
@@ -1423,7 +1424,7 @@ class MailDrawer extends ConsumerWidget {
     if (account == null) return;
     if (!await ensureArchiveReady(context, ref) || !context.mounted) return;
     final deletes = ref.read(archiveSettingsProvider).deleteFromServer;
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('folderToOgna')),
@@ -1657,7 +1658,7 @@ class MailDrawer extends ConsumerWidget {
   /// Переименовать папку: диалог → сервер (если поддерживается) → локальная БД.
   Future<void> _renameFolder(BuildContext context, WidgetRef ref, FolderModel folder, AppLocalizations l10n) async {
     final controller = TextEditingController(text: folder.displayName);
-    final newName = await showDialog<String>(
+    final newName = await showAppDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('renameFolder')),

@@ -42,6 +42,7 @@ import '../../core/utils/clock_format.dart';
 import '../../widgets/common/bottom_notices.dart';
 import '../../widgets/common/text_scale_cap.dart';
 import '../../widgets/ui/motion_widgets.dart';
+import '../../widgets/ui/app_dialog.dart';
 
 class AssignmentScreen extends ConsumerWidget {
   final String id;
@@ -850,7 +851,7 @@ class AssignmentResult extends StatelessWidget {
 Future<String?> _askNote(BuildContext context, String title, String hint, {String? ok}) async {
   final l10n = AppLocalizations.of(context);
   final ctrl = TextEditingController();
-  final res = await showDialog<String>(
+  final res = await showAppDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),

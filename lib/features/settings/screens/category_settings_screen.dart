@@ -23,6 +23,7 @@ import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/common/glass_surface.dart';
 import '../../../services/rules/starter_set.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class CategorySettingsScreen extends ConsumerStatefulWidget {
   const CategorySettingsScreen({super.key});
@@ -143,7 +144,7 @@ class _CategorySettingsScreenState extends ConsumerState<CategorySettingsScreen>
   Future<void> _addDialog(BuildContext context, WidgetRef ref, bool ru) async {
     final l10n = AppLocalizations.of(context);
     final controller = TextEditingController();
-    final name = await showDialog<String>(
+    final name = await showAppDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('newCategory')),
@@ -171,7 +172,7 @@ class _CategorySettingsScreenState extends ConsumerState<CategorySettingsScreen>
     final clip = await Clipboard.getData(Clipboard.kTextPlain);
     if (clip?.text != null) controller.text = clip!.text!;
     if (!context.mounted) return;
-    final raw = await showDialog<String>(
+    final raw = await showAppDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('importCategories')),

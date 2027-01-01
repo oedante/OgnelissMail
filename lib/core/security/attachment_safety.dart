@@ -28,6 +28,7 @@ import '../../l10n/app_localizations.dart';
 import '../../widgets/common/inline_notice.dart' show quietNotice;
 import '../platform/app_share.dart';
 import '../../services/security/managed_config.dart';
+import '../../widgets/ui/app_dialog.dart';
 
 enum AttachmentRisk { safe, warn, blocked }
 
@@ -96,7 +97,7 @@ class AttachmentSafety {
     final l10n = AppLocalizations.of(context);
     switch (riskOf(fileName)) {
       case AttachmentRisk.blocked:
-        await showDialog<void>(
+        await showAppDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
             icon: const Icon(AppIcons.gpp_bad),
@@ -109,7 +110,7 @@ class AttachmentSafety {
         );
         return;
       case AttachmentRisk.warn:
-        final ok = await showDialog<bool>(
+        final ok = await showAppDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
             icon: const Icon(AppIcons.warning),
@@ -144,7 +145,7 @@ class AttachmentSafety {
     // Приложения для формата нет или система отказала — предлагаем
     // «Поделиться»: так файл можно отправить в любое приложение (Документы,
     // Диск, мессенджер). Раньше кнопка молча ничего не делала.
-    final share = await showDialog<bool>(
+    final share = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('noAppToOpenTitle')),

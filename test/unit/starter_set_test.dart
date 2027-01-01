@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogneliss/core/utils/category_colors.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/settings/providers/categories_provider.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
@@ -28,6 +29,7 @@ void main() {
       final cats = c.read(categoriesProvider);
       expect(cats, hasLength(10), reason: lang);
       expect(cats.join(), isNot(matches(russian)), reason: lang);
+      expect({for (final n in cats) CategoryColors.nameColor(n)}, hasLength(10), reason: '$lang: цвета разные');
       final rules = c.read(autoRulesProvider);
       expect(rules, hasLength(4), reason: lang);
       expect([for (final r in rules) r.toMap()].toString(), isNot(matches(russian)), reason: lang);
@@ -37,6 +39,8 @@ void main() {
   test('по-русски — прежний набор', () async {
     final c = await start({}, 'ru');
     expect(c.read(categoriesProvider), defaultCategories);
+    expect([for (final n in defaultCategories) CategoryColors.nameColor(n)],
+        [for (final i in CategoryColors.starterIndices) CategoryColors.outlookColor(i)]);
     expect(c.read(autoRulesProvider).map((r) => r.id), contains('default_1c'));
   });
 

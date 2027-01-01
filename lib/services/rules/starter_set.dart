@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/utils/category_colors.dart';
 import '../../features/settings/providers/categories_provider.dart';
 import '../../l10n/app_localizations.dart';
 import 'auto_rules_service.dart';
@@ -67,7 +68,9 @@ abstract final class StarterSet {
   }
 
   static Future<void> write(SharedPreferences prefs, AppLocalizations l10n) async {
-    await prefs.setStringList(CategoriesNotifier.key, categories(l10n));
+    final names = categories(l10n);
+    await prefs.setStringList(CategoriesNotifier.key, names);
+    await CategoryColors.saveStarter(prefs, names);
     await prefs.setString(AutoRulesNotifier.key, jsonEncode([for (final r in rules(l10n)) r.toMap()]));
   }
 }

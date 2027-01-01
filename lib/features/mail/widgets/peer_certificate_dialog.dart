@@ -14,6 +14,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../data/models/account_model.dart' show AccountModel;
 import '../../../l10n/app_localizations.dart';
 import '../../../services/security/smime_service.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Что удостоверяющие центры организации говорят о сертификате [signer].
 String smimeTrustText(SmimeTrust trust, SmimeCert signer, AppLocalizations l10n) => l10n
@@ -43,7 +44,7 @@ Future<bool> confirmPeerCertificate(BuildContext context, AccountModel account, 
               style: mono ? const TextStyle(fontFamily: 'monospace', fontSize: 12) : theme.textTheme.bodyMedium),
         ]),
       );
-  final ok = await showDialog<bool>(
+  final ok = await showAppDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       icon: Icon(AppIcons.gpp_maybe, color: theme.colorScheme.error),

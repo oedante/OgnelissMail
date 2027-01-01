@@ -25,6 +25,7 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice, quietNotice;
 import '../../../widgets/ui/app_menu_button.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class VipSettingsScreen extends ConsumerWidget {
   const VipSettingsScreen({super.key});
@@ -200,7 +201,7 @@ class VipSettingsScreen extends ConsumerWidget {
       required void Function(String) onAdd}) {
     final l10n = AppLocalizations.of(context);
     final controller = TextEditingController();
-    showDialog(
+    showAppDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(title),

@@ -22,6 +22,7 @@ import '../../../services/mail/service_check.dart';
 import '../../../services/sync/sync_service.dart';
 import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/ui/settings_group.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 Future<void> showBoxServices(BuildContext context, AccountModel account) => showAppSheet<void>(
       context: context,
@@ -126,7 +127,7 @@ class _BoxServicesSheetState extends ConsumerState<BoxServicesSheet> {
       title: _title(s, l10n),
       subtitle: [if (host.isNotEmpty) host, state].join('\n'),
       trailing: busy
-          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          ? const BusyDot()
           : switch (r.state) {
               ServiceState.available => const Icon(AppIcons.check_circle),
               ServiceState.unknown when r.at == null => const Icon(AppIcons.refresh),

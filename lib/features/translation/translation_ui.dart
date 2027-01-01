@@ -22,6 +22,7 @@ import '../../services/translation/translator.dart';
 import '../../widgets/common/inline_notice.dart';
 import '../../widgets/ui/action_sheet.dart';
 import '../settings/providers/settings_provider.dart';
+import '../../widgets/ui/app_dialog.dart';
 
 /// Названия языков на языке приложения — от системы (Android, iOS), один
 /// раз за запуск. Нет названия — код.
@@ -73,7 +74,7 @@ Future<bool> ensureTranslationModels(BuildContext context, WidgetRef ref,
   if (!context.mounted) return false;
   final names = await TranslationNames.load(t, missing, l10n.locale.languageCode);
   if (!context.mounted) return false;
-  final ok = await showDialog<bool>(
+  final ok = await showAppDialog<bool>(
     context: context,
     builder: (_) => _ModelDownloadDialog(from: from, to: to, names: names.values.toList()),
   );

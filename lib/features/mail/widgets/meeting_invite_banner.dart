@@ -46,6 +46,7 @@ import '../../../core/utils/clock_format.dart';
 import '../../../core/utils/linkify.dart';
 import '../../../core/security/link_opener.dart' show LinkOpener;
 import 'linkified_text.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class MeetingInviteBanner extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -653,7 +654,7 @@ class _ReplyCard extends ConsumerWidget {
                   final ev = await _findEvent(ref);
                   if (!context.mounted) return;
                   if (ev == null) {
-                    await showDialog<void>(
+                    await showAppDialog<void>(
                       context: context,
                       builder: (ctx) => AlertDialog(
                         content: Text(l10n.tr('meetingNotInCalendar')),

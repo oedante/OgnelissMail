@@ -555,7 +555,7 @@ class _ZipViewState extends State<ZipView> {
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
             trailing: _busy.contains(f.path)
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const BusyDot()
                 : (f.encrypted && _password == null ? Icon(AppIcons.lock, size: 18, color: muted) : null),
             onTap: () => _open(f),
           ),

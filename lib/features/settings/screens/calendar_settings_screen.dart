@@ -26,6 +26,7 @@ import '../../../services/notifications/reminder_scheduler_service.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../widgets/phone_mirror_switch.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
+import '../../../widgets/ui/motion_widgets.dart';
 
 class CalendarSettingsScreen extends ConsumerWidget {
   const CalendarSettingsScreen({super.key});
@@ -221,7 +222,7 @@ class _DeviceCalendarExportSectionState extends ConsumerState<_DeviceCalendarExp
                 title: l10n.tr('exportEventsToDevice'),
                 subtitle: l10n.tr('exportEventsToDeviceDesc'),
                 trailing: _busy
-                    ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const BusyDot(size: 22)
                     : null,
                 onTap: _busy ? null : _export,
               ),

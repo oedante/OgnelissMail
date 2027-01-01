@@ -175,7 +175,7 @@ class _ConversationFilesScreenState extends ConsumerState<ConversationFilesScree
           title: Text(f.file.name, maxLines: 2, overflow: TextOverflow.ellipsis),
           subtitle: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: _loading.contains(key)
-              ? const SizedBox.square(dimension: Sizes.iconRow, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const BusyDot(size: Sizes.iconRow)
               : _failed.contains(key)
                   ? Tooltip(
                       message: l10n.tr('convFileRetry'),

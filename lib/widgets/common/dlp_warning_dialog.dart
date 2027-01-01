@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import '../../features/compose/widgets/dlp_check.dart' show dlpViolationText;
 import '../../l10n/app_localizations.dart';
 import '../../services/security/dlp_service.dart';
+import '../ui/app_dialog.dart';
 
 /// Показать диалог DLP перед отправкой
 /// Возвращает true если пользователь подтвердил отправку
@@ -19,7 +20,7 @@ Future<bool> showDlpWarningDialog(
 ) async {
   final hasBlocking = result.hasBlockingViolations;
 
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showAppDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (ctx) {

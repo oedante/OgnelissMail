@@ -44,6 +44,7 @@ import '../platform/platform_diagnostics.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/push/push_wake_service.dart' show PushWakeService, pushWakeServiceProvider;
 import '../../services/device/phone_mirror_service.dart' show PhoneMirrorService, phoneMirrorProvider;
+import '../../widgets/ui/app_dialog.dart';
 
 enum AppPermission {
   notifications,
@@ -407,7 +408,7 @@ class AppPermissions {
       required String body,
       required String ok,
       required String cancel}) async {
-    final r = await showDialog<bool>(
+    final r = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         icon: Icon(icon),

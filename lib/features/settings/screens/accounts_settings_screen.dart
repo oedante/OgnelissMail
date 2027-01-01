@@ -24,6 +24,7 @@ import '../../../widgets/common/account_avatar.dart';
 import '../../../services/accounts/account_labels.dart' show accountLabelsProvider;
 import 'dart:async';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class AccountsSettingsScreen extends ConsumerWidget {
   const AccountsSettingsScreen({super.key});
@@ -226,7 +227,7 @@ Future<void> manageAliases(BuildContext context, WidgetRef ref, AccountModel a) 
 
   bool validEmail(String s) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s.trim());
 
-  await showDialog<void>(
+  await showAppDialog<void>(
     context: context,
     builder: (ctx) => Consumer(
       builder: (ctx, dref, _) {

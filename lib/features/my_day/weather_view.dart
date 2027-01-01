@@ -690,9 +690,7 @@ class _PlacePickerState extends ConsumerState<_PlacePicker> {
           const SizedBox(width: Space.s),
           FilledButton(
             onPressed: _busy ? null : () => unawaited(_search()),
-            child: _busy
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : Text(l10n.tr('weatherSearch')),
+            child: BusyLabel(busy: _busy, child: Text(l10n.tr('weatherSearch'))),
           ),
         ]),
         if (_off)

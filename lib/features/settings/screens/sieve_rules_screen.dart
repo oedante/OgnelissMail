@@ -38,6 +38,7 @@ import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/common/glass_surface.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Папки ящика для «Переложить в папку»: (путь для Sieve, подпись).
 Future<List<FilterFolder>> _sieveFolders(AppDatabase db, String accountId) async {
@@ -218,7 +219,7 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
         port.text = '${found.port}';
       }));
     }
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('sieveServer')),
@@ -377,7 +378,7 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
                     SettingsSectionTitle(
                       l10n.tr('sieveRulesSection'),
                       trailing: _saving
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const BusyDot(size: 18)
                           : null,
                     ),
                     if (_rules.isEmpty)

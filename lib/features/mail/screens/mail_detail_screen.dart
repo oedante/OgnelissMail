@@ -168,6 +168,7 @@ import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/ui/motion_widgets.dart';
 import '../../../core/utils/motion.dart';
 import '../widgets/pending_send_strip.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class MailDetailScreen extends ConsumerStatefulWidget {
   final String emailId;
@@ -3791,7 +3792,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   Future<void> _confirmRecall(BuildContext context, WidgetRef ref, EmailModel email, AppLocalizations l10n) async {
     final acc = ref.read(accountsProvider).where((a) => a.id == email.accountId).firstOrNull;
     if (acc == null) return;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('recallMessageQ')),
@@ -3976,7 +3977,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       try {
         final thread = await ref.read(conversationProvider((conversationId: convId, accountId: email.accountId)).future);
         if (thread.length > 1 && mounted) {
-          final choice = await showDialog<String>(
+          final choice = await showAppDialog<String>(
             context: context,
             builder: (ctx) => AlertDialog(
               icon: const Icon(AppIcons.picture_as_pdf),
@@ -4761,7 +4762,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       if ((email.internetMessageId ?? '').isNotEmpty) ('Message-ID', email.internetMessageId!),
       if ((email.authResults ?? '').isNotEmpty) ('Authentication-Results', email.authResults!),
     ];
-    showDialog<void>(
+    showAppDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('messageDetails')),

@@ -20,6 +20,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/common/quick_long_press.dart' show SecondaryTap;
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class CaCertificatesSection extends StatefulWidget {
   const CaCertificatesSection({super.key});
@@ -91,7 +92,7 @@ class _CaCertificatesSectionState extends State<CaCertificatesSection>
     );
     if (saved == null || !mounted) return;
     if (!_android) return;
-    final go = await showDialog<bool>(
+    final go = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         icon: const Icon(AppIcons.verified_user),

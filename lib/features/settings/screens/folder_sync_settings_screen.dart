@@ -43,6 +43,7 @@ import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Выключенные уведомления папок («ящик|папка»).
 final folderNotifyOffProvider = NotifierProvider<FolderNotifyOffNotifier, Set<String>>(FolderNotifyOffNotifier.new);
@@ -302,7 +303,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final n = await ref.read(databaseProvider).countLocalFolderEmails(account.id, ids);
     if (n == 0 || !context.mounted) return;
-    final drop = await showDialog<bool>(
+    final drop = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('folderDropTitle')),

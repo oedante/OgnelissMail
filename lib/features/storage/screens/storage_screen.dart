@@ -37,6 +37,7 @@ import '../../../widgets/ui/settings_group.dart' show SettingsSectionTitle;
 import '../../../core/utils/format_bytes.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Ящик Google: его 15 ГБ — общие с Google Диском и Фото.
 @visibleForTesting
@@ -167,7 +168,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
   /// файлы лежат на сервере и скачаются снова при открытии.
   Future<void> _clearCache() async {
     final l10n = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('clearCacheQ')),
@@ -283,7 +284,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
 
   Future<void> _customDays(AppLocalizations l10n) async {
     final ctrl = TextEditingController(text: '90');
-    final days = await showDialog<int>(
+    final days = await showAppDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('olderThanDaysField')),
@@ -303,7 +304,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
 
   Future<void> _customSize(AppLocalizations l10n) async {
     final ctrl = TextEditingController(text: '1');
-    final mb = await showDialog<double>(
+    final mb = await showAppDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('largerThanMbField')),

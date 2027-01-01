@@ -165,3 +165,19 @@ class _ChangeGlowState extends State<ChangeGlow> with SingleTickerProviderStateM
     );
   }
 }
+
+/// Круг ожидания в строке (справа, на месте значка или переключателя):
+/// проявляется, а не выскакивает.
+class BusyDot extends StatelessWidget {
+  final double size;
+  const BusyDot({super.key, this.size = 20});
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: Motion.ms(context, Motion.swap),
+        curve: Motion.enter,
+        builder: (_, v, child) => Opacity(opacity: v, child: child),
+        child: SizedBox.square(dimension: size, child: const CircularProgressIndicator(strokeWidth: 2)),
+      );
+}

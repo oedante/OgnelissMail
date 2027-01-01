@@ -6,6 +6,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Домен из введённого: без «@», «https://», пути и точки в конце; null —
 /// на домен не похоже.
@@ -23,7 +24,7 @@ String? cleanDomain(String raw) {
 
 /// Спросить домен. Неверный — подсказка под полем, окно остаётся.
 Future<String?> askDomain(BuildContext context, {required String title, String hint = 'example.com'}) =>
-    showDialog<String>(context: context, builder: (_) => _DomainDialog(title: title, hint: hint));
+    showAppDialog<String>(context: context, builder: (_) => _DomainDialog(title: title, hint: hint));
 
 class _DomainDialog extends StatefulWidget {
   final String title;

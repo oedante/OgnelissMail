@@ -100,6 +100,9 @@ void main() {
     'lib/widgets/common/mail_open_motion.dart',
   });
 
+  only('окно с вопросом — showAppDialog', RegExp(r'(?<![\w.])showDialog(?:<[^()]*>)?\('),
+      'showAppDialog (lib/widgets/ui/app_dialog.dart)', except: {'lib/widgets/ui/app_dialog.dart'});
+
   only('загрузка экрана — общая', RegExp(r'Center\(child: CircularProgressIndicator\(\)\)'), 'LoadingCenter');
 
   test('одно действие — один значок', () {

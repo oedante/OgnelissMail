@@ -820,7 +820,7 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
       // нажатие отмечает файл (флажок справа).
       selected: widget.pick && _picked.containsKey(item.key),
       trailing: _busy.contains(item.key)
-          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          ? const BusyDot()
           : widget.pick
               ? Checkbox(value: _picked.containsKey(item.key), onChanged: (_) => _togglePick(item))
               : IconButton(

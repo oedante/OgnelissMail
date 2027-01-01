@@ -42,7 +42,8 @@ GitHub Actions сверх бесплатных): заметный расход �
 Экран собирается из общих элементов, своих не заводить:
 
 - шторка — `showAppSheet`; меню — `AppMenuButton`, `showAnchoredMenu`; выбор
-  из списка — `showChoiceSheet`; действия — `showActionSheet`;
+  из списка — `showChoiceSheet`; действия — `showActionSheet`; окно с
+  вопросом — `showAppDialog`;
 - название экрана в шапке — `BarTitle` (уменьшается, а не обрезается);
 - дата и время — `showWheel…Picker`; время в тексте — `AppDateFormat.time`,
   `ClockFormat` (24 или 12 часов, как в телефоне); пустой экран — `EmptyState`;

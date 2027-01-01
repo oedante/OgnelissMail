@@ -52,6 +52,8 @@ class CategoryColors {
     final key = name.trim().toLowerCase();
     final server = _server[key];
     if (server != null) return server;
+    final starter = _starter[key];
+    if (starter != null) return _outlook[starter];
     for (final (re, i) in _byWord) {
       if (re.hasMatch(key)) return _outlook[i];
     }
@@ -60,6 +62,29 @@ class CategoryColors {
       h = (h * 31 + u) & 0x7fffffff;
     }
     return _outlook[paletteIndices[h % paletteIndices.length]];
+  }
+
+  /// Цвета набора «из коробки», по порядку `defaultCategories`: у всех
+  /// десяти разные. По хешу «Работа» и «Проекты» обе выходили жёлтыми
+  /// (владелец 01.01.2027: «категории можно развести»).
+  static const starterIndices = <int>[3, 4, 7, 2, 8, 1, 10, 6, 12, 0];
+
+  /// Набор на другом языке — из настроек (StarterSet).
+  static const _starterKey = 'cat_starter_v1';
+  static Map<String, int> _starter = const {'проекты': 7};
+
+  static Future<void> saveStarter(SharedPreferences prefs, List<String> names) async {
+    await prefs.setStringList(_starterKey, names);
+    _loadStarter(prefs);
+  }
+
+  static void _loadStarter(SharedPreferences prefs) {
+    final names = prefs.getStringList(_starterKey) ?? const [];
+    _starter = {
+      'проекты': 7,
+      for (final (i, n) in names.indexed)
+        if (i < starterIndices.length) n.trim().toLowerCase(): starterIndices[i],
+    };
   }
 
   // ── Главный список категорий ящика (1.6.5) ──
@@ -138,6 +163,7 @@ class CategoryColors {
 
   /// Прочитать сохранённый список (при запуске, в каждом изоляте).
   static void load(SharedPreferences prefs) {
+    _loadStarter(prefs);
     try {
       final raw = prefs.getString(_prefKey);
       if (raw == null) return;

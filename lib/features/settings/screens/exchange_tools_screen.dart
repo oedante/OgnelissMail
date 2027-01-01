@@ -405,7 +405,7 @@ class _ServerRulesScreenState extends ConsumerState<ServerRulesScreen> {
                             if (r.inError) l10n.tr('srvRuleInError'),
                           ].where((s) => s.isNotEmpty).join(' · '),
                           trailing: _saving.contains(r.id)
-                              ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))
+                              ? const BusyDot(size: 24)
                               : Switch(
                                   value: r.enabled,
                                   onChanged: r.readOnly ? null : (v) => _toggle(r, v),

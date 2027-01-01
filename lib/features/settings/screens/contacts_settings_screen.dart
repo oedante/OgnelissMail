@@ -20,6 +20,7 @@ import '../../../core/permissions/app_permissions.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../widgets/phone_mirror_switch.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
+import '../../../widgets/ui/motion_widgets.dart';
 
 class ContactsSettingsScreen extends ConsumerWidget {
   const ContactsSettingsScreen({super.key});
@@ -178,7 +179,7 @@ class _DeviceContactsSyncSectionState extends ConsumerState<_DeviceContactsSyncS
         // (не вводим пользователя в заблуждение недоступной кнопкой).
         if (snap.data != true) return const SizedBox.shrink();
         final busy = _busy
-            ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+            ? const BusyDot(size: 22)
             : null;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -149,6 +149,7 @@ import '../../../core/utils/motion.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../../widgets/common/glass_surface.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class MailListScreen extends ConsumerStatefulWidget {
   const MailListScreen({super.key});
@@ -3927,7 +3928,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
   /// Выбор при удалении беседы: true — всю, false — только письмо(а),
   /// null — отмена.
   Future<bool?> _askDeleteScope(AppLocalizations l10n, int n, {bool bulk = false}) {
-    return showDialog<bool>(
+    return showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('convDeleteAskTitle')),
@@ -4212,7 +4213,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
     }
 
     // Подтверждение с числом писем: пользователь видит масштаб до применения.
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.tr('markReadWhereCc')),

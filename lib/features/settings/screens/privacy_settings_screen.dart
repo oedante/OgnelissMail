@@ -23,6 +23,7 @@ import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../providers/widget_prefs.dart' show widgetTitlesWithPinProvider;
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class PrivacySettingsScreen extends ConsumerWidget {
   const PrivacySettingsScreen({super.key});
@@ -97,7 +98,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
   }
 
   void _showSetPinDialog(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
-    unawaited(showDialog<void>(context: context, builder: (_) => const SetPinDialog()));
+    unawaited(showAppDialog<void>(context: context, builder: (_) => const SetPinDialog()));
   }
 }
 

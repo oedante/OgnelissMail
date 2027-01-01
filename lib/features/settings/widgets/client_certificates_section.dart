@@ -21,6 +21,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/inline_notice.dart' show quietError;
 import '../../../widgets/ui/settings_group.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class ClientCertificatesSection extends ConsumerStatefulWidget {
   const ClientCertificatesSection({super.key});
@@ -52,7 +53,7 @@ class _ClientCertificatesSectionState extends ConsumerState<ClientCertificatesSe
     if (file == null || _store == null || !mounted) return;
     final bytes = await file.readBytes();
     if (!mounted) return;
-    await showDialog<void>(
+    await showAppDialog<void>(
       context: context,
       builder: (_) => _ImportDialog(
         fileName: file.name,
@@ -116,7 +117,7 @@ class _ClientCertificatesSectionState extends ConsumerState<ClientCertificatesSe
   Future<List<String>?> _askDomains(String title, String initial) async {
     final l10n = AppLocalizations.of(context);
     final ctrl = TextEditingController(text: initial);
-    final ok = await showDialog<bool>(
+    final ok = await showAppDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(title),

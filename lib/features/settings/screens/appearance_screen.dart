@@ -32,6 +32,7 @@ import '../../../widgets/ui/settings_group.dart';
 import '../../mail/widgets/email_list_tile.dart';
 import '../providers/settings_provider.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Подписи цветовых тем.
 String presetLabel(AppLocalizations l10n, ThemePreset p) => l10n.tr(switch (p) {
@@ -558,7 +559,7 @@ class _AccentPalette extends StatelessWidget {
                 onTap: enabled
                     ? () async {
                         final start = custom ? Color(accent!) : PresetSpec.of(preset).accent;
-                        final picked = await showDialog<Color>(
+                        final picked = await showAppDialog<Color>(
                           context: context,
                           builder: (_) => _CustomColorDialog(initial: start),
                         );

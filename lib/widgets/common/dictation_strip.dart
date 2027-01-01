@@ -27,6 +27,7 @@ import '../../services/speech/dictation_doc.dart';
 import '../../services/speech/dictation_text.dart';
 import '../ui/action_sheet.dart';
 import 'inline_notice.dart';
+import '../ui/app_dialog.dart';
 
 /// Чей сервис распознаёт речь, когда телефон сам не умеет: [found] — что
 /// ответил телефон ([SpeechSupport.service]).
@@ -478,7 +479,7 @@ class DictationField {
           required String service,
           required bool deviceOnly,
           String? email}) =>
-      showDialog<bool>(
+      showAppDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text(deviceOnly ? l10n.tr('mdmBlocked') : l10n.tr('dictationCloudTitle').replaceAll('{service}', service)),

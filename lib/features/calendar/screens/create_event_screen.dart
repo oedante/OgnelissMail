@@ -61,6 +61,7 @@ import '../../../widgets/common/account_avatar.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class CreateEventScreen extends ConsumerStatefulWidget {
   /// Письмо-источник (если создаём из письма)
@@ -1069,7 +1070,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     final day = DateTime(_startDate.year, _startDate.month, _startDate.day);
     final start = day.add(const Duration(hours: 8));
     final end = day.add(const Duration(hours: 20));
-    unawaited(showDialog(context: context, barrierDismissible: false, builder: (_) => const LoadingCenter()));
+    unawaited(showAppDialog(context: context, barrierDismissible: false, builder: (_) => const LoadingCenter()));
     try {
       final view = await ref.read(mailEngineServiceProvider).getFreeBusy(
             account, emails: emails, startLocal: start, endLocal: end, intervalMinutes: 30);
@@ -1104,7 +1105,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     }
     final start = day.add(const Duration(hours: 8));
     final end = DateTime(last.year, last.month, last.day, 18);
-    unawaited(showDialog(context: context, barrierDismissible: false, builder: (_) => const LoadingCenter()));
+    unawaited(showAppDialog(context: context, barrierDismissible: false, builder: (_) => const LoadingCenter()));
     try {
       final view = await ref.read(mailEngineServiceProvider).getFreeBusy(
             account, emails: emails, startLocal: start, endLocal: end, intervalMinutes: 30);
@@ -1360,7 +1361,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
           // Часть файлов письма не скачалась (нет связи с сервером):
           // спрашиваем, а не создаём встречу молча без них.
           if (!mounted) return;
-          final go = await showDialog<bool>(
+          final go = await showAppDialog<bool>(
             context: context,
             builder: (ctx) => AlertDialog(
               icon: const Icon(AppIcons.warning),
@@ -1385,7 +1386,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
           // Повтор с ними не поможет — спрашиваем, создать ли без файлов.
           AppLogger.warning('createEvent: $e');
           if (!mounted) return;
-          final go = await showDialog<bool>(
+          final go = await showAppDialog<bool>(
             context: context,
             builder: (ctx) => AlertDialog(
               icon: const Icon(AppIcons.warning),

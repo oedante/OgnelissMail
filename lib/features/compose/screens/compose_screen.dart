@@ -129,6 +129,7 @@ import '../../mail/widgets/later_sheet.dart' show laterWhenLabel;
 import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/ui/motion_widgets.dart';
 import '../../../core/utils/motion.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 
 class ComposeScreen extends ConsumerStatefulWidget {
@@ -4983,7 +4984,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
 
   Future<void> _saveCurrentAsGroup(BuildContext ctx, WidgetRef ref2, AppLocalizations l10n) async {
     final ctrl = TextEditingController();
-    final name = await showDialog<String>(
+    final name = await showAppDialog<String>(
       context: ctx,
       builder: (dctx) => AlertDialog(
         title: Text(l10n.tr('groupName')),

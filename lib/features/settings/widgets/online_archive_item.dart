@@ -26,6 +26,7 @@ import '../../../services/sync/sync_service.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/ui/motion_widgets.dart';
 
 class OnlineArchiveItem extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -115,7 +116,7 @@ class _OnlineArchiveItemState extends ConsumerState<OnlineArchiveItem> {
       subtitle: subtitle,
       hint: l10n.tr('archiveHelp'),
       trailing: _busy
-          ? const SizedBox.square(dimension: Sizes.iconRow, child: CircularProgressIndicator(strokeWidth: 2))
+          ? const BusyDot(size: Sizes.iconRow)
           : null,
       onTap: _busy
           ? null

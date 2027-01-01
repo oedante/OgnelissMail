@@ -171,7 +171,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                   style: _failed.contains(key) ? TextStyle(color: AppColors.errorText(context)) : null,
                 ),
                 trailing: _busy.contains(key)
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const BusyDot()
                     : done
                         ? Text(l10n.tr('unsubscribed'), style: theme.textTheme.labelLarge?.copyWith(color: muted))
                         : TextButton(onPressed: () => _unsubscribe(s), child: Text(l10n.tr('unsubscribe'))),

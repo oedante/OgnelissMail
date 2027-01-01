@@ -1297,7 +1297,7 @@ class _EventFilesSectionState extends ConsumerState<_EventFilesSection> {
                 ? Text(l10n.tr('error'), style: TextStyle(color: theme.colorScheme.error))
                 : (f.size > 0 ? Text(size(f.size)) : null),
             trailing: _busy.contains(f.id)
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const BusyDot()
                 : const Icon(AppIcons.download),
             onTap: () => unawaited(_open(f)),
           ),

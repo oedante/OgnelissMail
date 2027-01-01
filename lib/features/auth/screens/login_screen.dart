@@ -63,6 +63,7 @@ import '../../../services/security/managed_config.dart';
 import '../../../widgets/ui/numbered_steps.dart';
 import '../../../core/utils/motion.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   final bool isAddMode;
@@ -1071,7 +1072,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   /// консультацию.
   Future<void> _showOrgSso() async {
     final l10n = AppLocalizations.of(context);
-    final go = await showDialog<String>(
+    final go = await showAppDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         icon: const Icon(AppIcons.verified_user),

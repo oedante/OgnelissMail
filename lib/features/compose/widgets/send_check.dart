@@ -10,6 +10,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../widgets/ui/app_dialog.dart';
 
 /// Одно замечание к письму.
 class SendCheckItem {
@@ -43,7 +44,7 @@ Future<SendCheckAnswer> showSendCheck(
   if (items.isEmpty) return SendCheckAnswer.send;
   final l10n = AppLocalizations.of(context);
   final single = items.length == 1 ? items.first : null;
-  final answer = await showDialog<SendCheckAnswer>(
+  final answer = await showAppDialog<SendCheckAnswer>(
     context: context,
     builder: (ctx) {
       final theme = Theme.of(ctx);

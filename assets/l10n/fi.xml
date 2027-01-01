@@ -4803,4 +4803,14 @@
     <string name="actionFailedRetry">Ei onnistunut. Yritä uudelleen</string>
     <string name="googleServicesOff">Google-kalenteria ja yhteystietoja ei yhdistetty. Yhdistä ne tilin asetuksissa</string>
     <string name="folderNotEmptied">Kansioon jäi: {n}. Yritä tyhjentää se uudelleen</string>
+    <string name="planTitle">Tehtävä tai kokous</string>
+    <string name="planAdd">Lisää viestiin</string>
+    <string name="planAfterSend">Luodaan, kun viesti on lähetetty</string>
+    <string name="planInvite">Kutsu vastaanottajat</string>
+    <string name="planInviteDesc">Kaikki Vastaanottaja-kentässä saavat kokouskutsun</string>
+    <string name="planAssign">Anna vastaanottajille</string>
+    <string name="planAssignDesc">Viestiin tulee rivi, jossa on tehtävä ja määräaika; vastaukset kootaan kohtaan ”{section}”</string>
+    <string name="planForAll">vastaanottajien kanssa</string>
+    <string name="planOffersSetting">Ehdota tehtävää tai kokousta</string>
+    <string name="planOffersSettingDesc">Kun kirjoitat viestiin päivämäärän, esimerkiksi 12.03. klo 15:00</string>
 </resources>

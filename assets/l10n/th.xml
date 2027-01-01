@@ -4776,4 +4776,14 @@
     <string name="actionFailedRetry">ไม่สำเร็จ ลองอีกครั้ง</string>
     <string name="googleServicesOff">ยังไม่ได้เชื่อมต่อปฏิทินและรายชื่อติดต่อ Google เชื่อมต่อได้ในการตั้งค่าบัญชี</string>
     <string name="folderNotEmptied">เหลือในโฟลเดอร์: {n} ลองล้างอีกครั้ง</string>
+    <string name="planTitle">งานหรือการประชุม</string>
+    <string name="planAdd">เพิ่มลงในอีเมล</string>
+    <string name="planAfterSend">จะสร้างเมื่อส่งอีเมลแล้ว</string>
+    <string name="planInvite">เชิญผู้รับ</string>
+    <string name="planInviteDesc">ทุกคนในช่อง “ถึง” จะได้รับคำเชิญประชุม</string>
+    <string name="planAssign">มอบหมายให้ผู้รับ</string>
+    <string name="planAssignDesc">อีเมลจะมีบรรทัดงานและกำหนดส่ง คำตอบจะรวมอยู่ใน “{section}”</string>
+    <string name="planForAll">พร้อมผู้รับ</string>
+    <string name="planOffersSetting">แนะนำงานหรือการประชุม</string>
+    <string name="planOffersSettingDesc">เมื่อคุณเขียนวันที่ในอีเมล เช่น 12.03 15:00</string>
 </resources>

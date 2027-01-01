@@ -38,6 +38,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../data/database/app_database.dart';
 import '../../../data/providers/database_provider.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../services/mail/letter_plan.dart';
 import '../../../services/mail/offline_send_service.dart';
 import '../../../widgets/common/slidable_spring_back.dart';
 import '../../../widgets/common/text_scale_cap.dart';
@@ -635,5 +636,6 @@ MinimizedLetter resumeOf(SyncQueueData op, {required String draftId, DateTime? s
     deliveryReport: p['dsn'] == true,
     readReceipt: p['mdn'] == true,
     sendAt: sendAt,
+    plan: LetterPlan.fromJson(p['plan']),
   );
 }

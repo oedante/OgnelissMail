@@ -4836,4 +4836,14 @@
     <string name="actionFailedRetry">Nepodarilo sa. Skúste to znova</string>
     <string name="googleServicesOff">Kalendár a kontakty Google nie sú pripojené. Pripojíte ich v nastaveniach účtu</string>
     <string name="folderNotEmptied">V priečinku zostalo: {n}. Skúste ho vyprázdniť znova</string>
+    <string name="planTitle">Úloha alebo schôdzka</string>
+    <string name="planAdd">Pridať k správe</string>
+    <string name="planAfterSend">Vytvorí sa po odoslaní správy</string>
+    <string name="planInvite">Pozvať príjemcov</string>
+    <string name="planInviteDesc">Všetci v poli „Komu“ dostanú pozvánku</string>
+    <string name="planAssign">Prideliť príjemcom</string>
+    <string name="planAssignDesc">Správa bude mať riadok s úlohou a termínom; odpovede sa zhromaždia v „{section}“</string>
+    <string name="planForAll">s príjemcami</string>
+    <string name="planOffersSetting">Navrhovať úlohu alebo schôdzku</string>
+    <string name="planOffersSettingDesc">Keď v správe napíšete dátum, napríklad 12.03. 15:00</string>
 </resources>

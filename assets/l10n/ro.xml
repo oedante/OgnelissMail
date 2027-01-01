@@ -4830,4 +4830,14 @@
     <string name="actionFailedRetry">Nu a reușit. Încercați din nou</string>
     <string name="googleServicesOff">Calendarul și contactele Google nu sunt conectate. Conectați-le în setările contului</string>
     <string name="folderNotEmptied">Rămase în dosar: {n}. Încercați să îl goliți din nou</string>
+    <string name="planTitle">Sarcină sau întâlnire</string>
+    <string name="planAdd">Adaugă la mesaj</string>
+    <string name="planAfterSend">Se creează după trimiterea mesajului</string>
+    <string name="planInvite">Invită destinatarii</string>
+    <string name="planInviteDesc">Toți cei din „Către” primesc o invitație</string>
+    <string name="planAssign">Atribuie destinatarilor</string>
+    <string name="planAssignDesc">Mesajul va avea un rând cu sarcina și termenul; răspunsurile se adună în „{section}”</string>
+    <string name="planForAll">cu destinatarii</string>
+    <string name="planOffersSetting">Sugerează o sarcină sau o întâlnire</string>
+    <string name="planOffersSettingDesc">Când scrieți o dată în mesaj, de exemplu 12.03, 15:00</string>
 </resources>

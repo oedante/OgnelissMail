@@ -4776,4 +4776,14 @@
     <string name="actionFailedRetry">Không thực hiện được. Hãy thử lại</string>
     <string name="googleServicesOff">Chưa kết nối Lịch và danh bạ Google. Hãy kết nối trong cài đặt tài khoản</string>
     <string name="folderNotEmptied">Còn lại trong thư mục: {n}. Hãy thử làm trống lại</string>
+    <string name="planTitle">Việc cần làm hoặc cuộc họp</string>
+    <string name="planAdd">Thêm vào thư</string>
+    <string name="planAfterSend">Sẽ được tạo sau khi gửi thư</string>
+    <string name="planInvite">Mời người nhận</string>
+    <string name="planInviteDesc">Mọi người trong mục “Đến” sẽ nhận được lời mời họp</string>
+    <string name="planAssign">Giao cho người nhận</string>
+    <string name="planAssignDesc">Thư sẽ có dòng ghi việc và hạn; các trả lời được gom trong “{section}”</string>
+    <string name="planForAll">cùng người nhận</string>
+    <string name="planOffersSetting">Gợi ý việc cần làm hoặc cuộc họp</string>
+    <string name="planOffersSettingDesc">Khi bạn viết ngày trong thư, ví dụ 12.03 15:00</string>
 </resources>

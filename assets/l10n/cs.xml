@@ -4836,4 +4836,14 @@
     <string name="actionFailedRetry">Nepodařilo se. Zkuste to znovu</string>
     <string name="googleServicesOff">Kalendář a kontakty Google nejsou připojeny. Připojíte je v nastavení účtu</string>
     <string name="folderNotEmptied">Ve složce zůstalo: {n}. Zkuste ji vyprázdnit znovu</string>
+    <string name="planTitle">Úkol nebo schůzka</string>
+    <string name="planAdd">Přidat ke zprávě</string>
+    <string name="planAfterSend">Vytvoří se po odeslání zprávy</string>
+    <string name="planInvite">Pozvat příjemce</string>
+    <string name="planInviteDesc">Všichni v poli „Komu“ dostanou pozvánku</string>
+    <string name="planAssign">Přidělit příjemcům</string>
+    <string name="planAssignDesc">Zpráva bude mít řádek s úkolem a termínem; odpovědi se shromáždí v „{section}“</string>
+    <string name="planForAll">s příjemci</string>
+    <string name="planOffersSetting">Navrhovat úkol nebo schůzku</string>
+    <string name="planOffersSettingDesc">Když ve zprávě napíšete datum, například 12.03. 15:00</string>
 </resources>

@@ -76,6 +76,7 @@ const kSettingsKeywords = <String, String>{
   'undoSendWindow': 'отмена отправки, отменить, отозвать, вернуть письмо, задержка, undo send, cancel, recall, delay',
   'confirmRecipients': 'внешние адреса, не тому, проверка адреса, external, wrong recipient, check',
   'readReceiptAll': 'прочитано, отчёт о прочтении, уведомление о прочтении, доставлено, read receipt, read confirmation, opened',
+  'planOffersSetting': 'напоминание, завтра, дата в письме, поручить, пригласить, reminder, tomorrow, date in message, assign, invite',
   'expRecipTitle': 'кому, копия, адресаты, имена, to, cc, addressees',
   'quotePeopleTitle': 'цитата, имена, фамилия, шапка ответа, quote, names, reply header',
   'expRulesTitle': 'правило, фильтр, автоматически, в папку, rule, filter, automatic, move',

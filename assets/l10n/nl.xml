@@ -4803,4 +4803,14 @@
     <string name="actionFailedRetry">Niet gelukt. Probeer het opnieuw</string>
     <string name="googleServicesOff">Google Agenda en contacten zijn niet gekoppeld. Koppel ze in de accountinstellingen</string>
     <string name="folderNotEmptied">Nog in de map: {n}. Probeer de map opnieuw te legen</string>
+    <string name="planTitle">Taak of vergadering</string>
+    <string name="planAdd">Toevoegen aan bericht</string>
+    <string name="planAfterSend">Wordt gemaakt zodra het bericht is verzonden</string>
+    <string name="planInvite">Ontvangers uitnodigen</string>
+    <string name="planInviteDesc">Iedereen bij ‘Aan’ krijgt een uitnodiging</string>
+    <string name="planAssign">Toewijzen aan ontvangers</string>
+    <string name="planAssignDesc">Het bericht krijgt een regel met de taak en deadline; antwoorden komen samen in ‘{section}’</string>
+    <string name="planForAll">met ontvangers</string>
+    <string name="planOffersSetting">Taak of vergadering voorstellen</string>
+    <string name="planOffersSettingDesc">Als u een datum in een bericht schrijft: ‘12 maart’, ‘vrijdag om 15:00’</string>
 </resources>

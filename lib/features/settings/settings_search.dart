@@ -132,6 +132,7 @@ const _entries = <_Entry>[
   _Entry('undoSendWindow', 'composeSignatures', AppIcons.undo, '/settings/mail/compose'),
   _Entry('confirmRecipients', 'composeSignatures', AppIcons.groups, '/settings/mail/compose'),
   _Entry('readReceiptAll', 'composeSignatures', AppIcons.done_all, '/settings/mail/compose'),
+  _Entry('planOffersSetting', 'composeSignatures', AppIcons.event, '/settings/mail/compose'),
   _Entry('dictationCloudSetting', 'composeSignatures', AppIcons.mic, '/settings/mail/compose', mobileOnly: true),
   // Бывшие «Возможности» (1.6.1 — в «Почте» и «Календаре»).
   _Entry('expRecipTitle', 'composeSignatures', AppIcons.group, '/settings/mail/compose'),

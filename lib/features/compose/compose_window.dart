@@ -58,6 +58,7 @@ import '../../data/providers/shared_prefs_provider.dart';
 import '../../services/security/remote_wipe_service.dart' show remoteWipeProvider;
 import '../../services/mail/draft_sync_service.dart';
 import '../../services/mail/email_actions_service.dart';
+import '../../services/mail/letter_plan.dart';
 import '../../services/mail/offline_send_service.dart';
 import '../../services/security/pin_lock_service.dart';
 import '../../services/speech/dictation.dart';
@@ -587,6 +588,7 @@ abstract final class ComposeWindowHost {
               // Ответ или пересылка силами сервера: решение окна, отправка —
               // «Исходящими» главного окна (без скачивания вложений).
               server: ServerSend.fromJson(a['server']),
+              plan: LetterPlan.fromJson(a['plan']),
             );
         return {'outboxId': id};
     }
@@ -816,6 +818,7 @@ class WindowSendService extends OfflineSendService {
     ({String accountId, String emailId})? quoteImages,
     ({String accountId, String id, String folderId})? dropDraft,
     ServerSend? server,
+    LetterPlan? plan,
   }) async {
     final r = await MessageWindow.request('composeSendUndo', {
       'accountId': accountId,
@@ -838,6 +841,7 @@ class WindowSendService extends OfflineSendService {
       if (quoteImages != null) 'quoteImages': {'accountId': quoteImages.accountId, 'emailId': quoteImages.emailId},
       if (dropDraft != null) 'dropDraft': {'accountId': dropDraft.accountId, 'id': dropDraft.id, 'folderId': dropDraft.folderId},
       if (server != null) 'server': server.toJson(),
+      if (plan != null) 'plan': plan.toJson(),
     });
     if (r is! Map || r['outboxId'] is! String) throw StateError('главное окно не поставило письмо в очередь');
     return r['outboxId'] as String;

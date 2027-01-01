@@ -4802,4 +4802,14 @@
     <string name="actionFailedRetry">नहीं हो सका। फिर से कोशिश करें</string>
     <string name="googleServicesOff">Google कैलेंडर और संपर्क कनेक्ट नहीं हुए। उन्हें खाते की सेटिंग में कनेक्ट करें</string>
     <string name="folderNotEmptied">फ़ोल्डर में बचे: {n}. इसे फिर से खाली करें</string>
+    <string name="planTitle">कार्य या मीटिंग</string>
+    <string name="planAdd">संदेश में जोड़ें</string>
+    <string name="planAfterSend">संदेश भेजे जाने के बाद बनेगा</string>
+    <string name="planInvite">प्राप्तकर्ताओं को आमंत्रित करें</string>
+    <string name="planInviteDesc">“प्रति” में मौजूद सभी को मीटिंग का आमंत्रण मिलेगा</string>
+    <string name="planAssign">प्राप्तकर्ताओं को सौंपें</string>
+    <string name="planAssignDesc">संदेश में कार्य और नियत तिथि की पंक्ति होगी; उत्तर “{section}” में इकट्ठे होंगे</string>
+    <string name="planForAll">प्राप्तकर्ताओं के साथ</string>
+    <string name="planOffersSetting">कार्य या मीटिंग सुझाएँ</string>
+    <string name="planOffersSettingDesc">जब आप संदेश में तारीख लिखते हैं, जैसे 12.03 15:00</string>
 </resources>

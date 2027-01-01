@@ -15,6 +15,7 @@
 
 ```
 <ru-RU>
+• Напишите в письме «завтра» — появится предложение создать задачу или встречу для вас и получателей
 • Диктовка: слова появляются в письме сразу, пока вы говорите
 • Исправлено падение после закрытия окна письма
 • Приложение отвечает на каждое нажатие: что получилось, а что нет
@@ -24,6 +25,7 @@
 • Календари Google остаются на месте, даже если сервер не ответил
 </ru-RU>
 <en-US>
+• Write “tomorrow” in a message to add a task or meeting for you and the recipients
 • Dictation: words appear in the message as you speak
 • Fixed a crash after closing the message window
 • The app responds to every tap: what worked and what didn’t
@@ -33,6 +35,7 @@
 • Google calendars stay in place even if the server doesn’t respond
 </en-US>
 <de-DE>
+• „Morgen“ in der E-Mail: Aufgabe oder Termin für Sie und die Empfänger anlegen
 • Diktieren: Wörter erscheinen schon beim Sprechen in der Nachricht
 • Absturz nach dem Schließen des Nachrichtenfensters behoben
 • Die App reagiert auf jedes Tippen: was geklappt hat und was nicht
@@ -42,6 +45,7 @@
 • Google-Kalender bleiben erhalten, auch wenn der Server nicht antwortet
 </de-DE>
 <fr-FR>
+• Une date dans le message : créez une tâche ou une réunion avec les destinataires
 • Dictée : les mots apparaissent dans le message pendant que vous parlez
 • Plantage après la fermeture de la fenêtre du message corrigé
 • L’app répond à chaque geste : ce qui a réussi ou non
@@ -51,6 +55,7 @@
 • Les agendas Google restent en place même si le serveur ne répond pas
 </fr-FR>
 <ar>
+• اكتب موعدًا في الرسالة لإضافة مهمة أو اجتماع لك وللمستلمين
 • الإملاء: تظهر الكلمات في الرسالة أثناء حديثك
 • إصلاح توقف التطبيق بعد إغلاق نافذة الرسالة
 • يستجيب التطبيق لكل لمسة: ما نجح وما لم ينجح
@@ -60,6 +65,7 @@
 • تبقى تقاويم Google في مكانها حتى إن لم يستجب الخادم
 </ar>
 <hu-HU>
+• Dátum a levélben: feladat vagy értekezlet Önnek és a címzetteknek
 • Diktálás: a szavak már beszéd közben megjelennek az üzenetben
 • Javítva: összeomlás az üzenetablak bezárása után
 • Az alkalmazás minden koppintásra válaszol: mi sikerült és mi nem
@@ -69,6 +75,7 @@
 • A Google Naptárak akkor is megmaradnak, ha a kiszolgáló nem válaszol
 </hu-HU>
 <vi>
+• Viết ngày trong thư để thêm việc hoặc cuộc họp cho bạn và người nhận
 • Đọc để nhập: chữ hiện trong thư ngay khi bạn nói
 • Sửa lỗi ứng dụng bị đóng sau khi đóng cửa sổ thư
 • Ứng dụng phản hồi mỗi lần chạm: việc gì được, việc gì không
@@ -78,6 +85,7 @@
 • Lịch Google vẫn còn nguyên khi máy chủ không trả lời
 </vi>
 <da-DK>
+• En dato i meddelelsen: opret en opgave eller et møde med modtagerne
 • Diktering: ordene vises i mailen, mens du taler
 • Rettet: nedbrud efter lukning af mailvinduet
 • Appen svarer på hvert tryk: hvad der lykkedes, og hvad der ikke gjorde
@@ -87,6 +95,7 @@
 • Google-kalendere bliver på plads, selv om serveren ikke svarer
 </da-DK>
 <iw-IL>
+• כתבו תאריך בהודעה כדי להוסיף משימה או פגישה לכם ולנמענים
 • הכתבה: המילים מופיעות בהודעה תוך כדי דיבור
 • תוקנה קריסה אחרי סגירת חלון ההודעה
 • האפליקציה מגיבה לכל הקשה: מה הצליח ומה לא
@@ -96,6 +105,7 @@
 • יומני Google נשארים במקומם גם אם השרת לא עונה
 </iw-IL>
 <id>
+• Tulis tanggal di pesan untuk menambah tugas atau rapat dengan penerima
 • Dikte: kata muncul di pesan saat Anda berbicara
 • Perbaikan: aplikasi berhenti setelah jendela pesan ditutup
 • Aplikasi merespons setiap ketukan: mana yang berhasil dan mana yang tidak
@@ -105,6 +115,7 @@
 • Kalender Google tetap ada meski server tidak merespons
 </id>
 <es-ES>
+• Una fecha en el mensaje: cree una tarea o reunión con los destinatarios
 • Dictado: las palabras aparecen en el mensaje mientras habla
 • Corregido un cierre inesperado al cerrar la ventana del mensaje
 • La app responde a cada toque: qué salió bien y qué no
@@ -114,6 +125,7 @@
 • Los calendarios de Google se conservan aunque el servidor no responda
 </es-ES>
 <it-IT>
+• Una data nel messaggio: crea un’attività o una riunione con i destinatari
 • Dettatura: le parole compaiono nel messaggio mentre parla
 • Corretto un arresto dopo la chiusura della finestra del messaggio
 • L’app risponde a ogni tocco: cosa è riuscito e cosa no
@@ -123,6 +135,7 @@
 • I calendari Google restano al loro posto anche se il server non risponde
 </it-IT>
 <zh-CN>
+• 在邮件中写日期，即可为您和收件人创建任务或会议
 • 语音输入：边说边在邮件中显示文字
 • 修复关闭邮件窗口后应用崩溃的问题
 • 每次点击都有回应：成功与否一目了然
@@ -132,6 +145,7 @@
 • 服务器无响应时，Google 日历也不会消失
 </zh-CN>
 <ko-KR>
+• 메일에 날짜를 쓰면 받는 사람과 함께할 작업이나 회의를 추가할 수 있습니다
 • 음성 입력: 말하는 동안 메일에 바로 글자가 나타납니다
 • 메일 창을 닫은 뒤 앱이 종료되던 문제 수정
 • 누를 때마다 결과를 알려 줍니다: 된 것과 안 된 것
@@ -141,6 +155,7 @@
 • 서버가 응답하지 않아도 Google 캘린더가 유지됩니다
 </ko-KR>
 <nl-NL>
+• Een datum in het bericht: maak een taak of vergadering met de ontvangers
 • Dicteren: woorden verschijnen in het bericht terwijl u spreekt
 • Crash na het sluiten van het berichtvenster verholpen
 • De app reageert op elke tik: wat is gelukt en wat niet
@@ -150,6 +165,7 @@
 • Google-agenda’s blijven staan, ook als de server niet antwoordt
 </nl-NL>
 <no-NO>
+• En dato i meldingen: opprett en oppgave eller et møte med mottakerne
 • Diktering: ordene vises i e-posten mens du snakker
 • Rettet: krasj etter at meldingsvinduet ble lukket
 • Appen svarer på hvert trykk: hva som gikk, og hva som ikke gikk
@@ -159,6 +175,7 @@
 • Google-kalendere blir på plass selv om serveren ikke svarer
 </no-NO>
 <pl-PL>
+• Data w wiadomości: utwórz zadanie lub spotkanie z odbiorcami
 • Dyktowanie: słowa pojawiają się w wiadomości, gdy Państwo mówią
 • Naprawiono awarię po zamknięciu okna wiadomości
 • Aplikacja odpowiada na każde dotknięcie: co się udało, a co nie
@@ -168,6 +185,7 @@
 • Kalendarze Google pozostają, nawet gdy serwer nie odpowiada
 </pl-PL>
 <pt-BR>
+• Uma data na mensagem: crie uma tarefa ou reunião com os destinatários
 • Ditado: as palavras aparecem na mensagem enquanto você fala
 • Corrigida uma falha ao fechar a janela da mensagem
 • O app responde a cada toque: o que deu certo e o que não deu
@@ -177,6 +195,7 @@
 • As agendas do Google permanecem mesmo se o servidor não responder
 </pt-BR>
 <ro>
+• O dată în mesaj: creați o sarcină sau o întâlnire cu destinatarii
 • Dictare: cuvintele apar în mesaj în timp ce vorbiți
 • Remediată o blocare după închiderea ferestrei mesajului
 • Aplicația răspunde la fiecare atingere: ce a reușit și ce nu
@@ -186,6 +205,7 @@
 • Calendarele Google rămân la locul lor chiar dacă serverul nu răspunde
 </ro>
 <sk>
+• Dátum v správe: vytvorte úlohu alebo schôdzku s príjemcami
 • Diktovanie: slová sa v správe objavujú už počas reči
 • Opravený pád po zatvorení okna správy
 • Aplikácia odpovie na každé ťuknutie: čo sa podarilo a čo nie
@@ -195,6 +215,7 @@
 • Kalendáre Google zostávajú, aj keď server neodpovedá
 </sk>
 <th>
+• เขียนวันที่ในอีเมลเพื่อเพิ่มงานหรือการประชุมกับผู้รับ
 • พูดเพื่อพิมพ์: คำปรากฏในอีเมลทันทีขณะที่คุณพูด
 • แก้ไขแอปหยุดทำงานหลังปิดหน้าต่างอีเมล
 • แอปตอบสนองทุกการแตะ: อะไรสำเร็จ อะไรไม่สำเร็จ
@@ -204,6 +225,7 @@
 • ปฏิทิน Google ยังอยู่ครบ แม้เซิร์ฟเวอร์ไม่ตอบ
 </th>
 <tr-TR>
+• İletiye tarih yazın: alıcılarla görev veya toplantı oluşturun
 • Dikte: siz konuşurken sözcükler iletide belirir
 • İleti penceresi kapatıldıktan sonraki çökme düzeltildi
 • Uygulama her dokunuşa yanıt verir: ne oldu, ne olmadı
@@ -213,6 +235,7 @@
 • Sunucu yanıt vermese de Google takvimleri yerinde kalır
 </tr-TR>
 <fi-FI>
+• Päivämäärä viestissä: luo tehtävä tai kokous vastaanottajien kanssa
 • Sanelu: sanat ilmestyvät viestiin puhuessasi
 • Korjattu kaatuminen viesti-ikkunan sulkemisen jälkeen
 • Sovellus vastaa jokaiseen napautukseen: mikä onnistui, mikä ei
@@ -222,6 +245,7 @@
 • Google-kalenterit pysyvät paikallaan, vaikka palvelin ei vastaa
 </fi-FI>
 <hi-IN>
+• संदेश में तारीख लिखें और प्राप्तकर्ताओं के साथ कार्य या मीटिंग जोड़ें
 • बोलकर लिखें: बोलते समय ही शब्द मेल में दिखते हैं
 • मेल विंडो बंद करने के बाद ऐप बंद होने की समस्या ठीक की गई
 • ऐप हर टैप का जवाब देता है: क्या हुआ और क्या नहीं
@@ -231,6 +255,7 @@
 • सर्वर जवाब न दे, तब भी Google कैलेंडर बने रहते हैं
 </hi-IN>
 <cs-CZ>
+• Datum ve zprávě: vytvořte úkol nebo schůzku s příjemci
 • Diktování: slova se ve zprávě objevují už během řeči
 • Opraven pád po zavření okna zprávy
 • Aplikace odpoví na každé klepnutí: co se povedlo a co ne
@@ -240,6 +265,7 @@
 • Kalendáře Google zůstávají, i když server neodpovídá
 </cs-CZ>
 <sv-SE>
+• Ett datum i meddelandet: skapa en uppgift eller ett möte med mottagarna
 • Diktering: orden visas i mejlet medan du talar
 • Åtgärdat: krasch efter att mejlfönstret stängts
 • Appen svarar på varje tryck: vad som gick och vad som inte gick
@@ -249,6 +275,7 @@
 • Google-kalendrar finns kvar även om servern inte svarar
 </sv-SE>
 <ja-JP>
+• メールに日付を書くと、宛先の人とのタスクや会議を追加できます
 • 音声入力：話している間に、言葉がメールに表示されます
 • メールのウィンドウを閉じた後に落ちる問題を修正
 • タップのたびに結果をお知らせ：できたこと、できなかったこと

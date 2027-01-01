@@ -4803,4 +4803,14 @@
     <string name="actionFailedRetry">Det lykkedes ikke. Prøv igen</string>
     <string name="googleServicesOff">Google Kalender og kontakter er ikke tilsluttet. Tilslut dem i kontoens indstillinger</string>
     <string name="folderNotEmptied">Tilbage i mappen: {n}. Prøv at tømme den igen</string>
+    <string name="planTitle">Opgave eller møde</string>
+    <string name="planAdd">Føj til meddelelsen</string>
+    <string name="planAfterSend">Oprettes, når meddelelsen er sendt</string>
+    <string name="planInvite">Inviter modtagerne</string>
+    <string name="planInviteDesc">Alle i »Til« får en mødeinvitation</string>
+    <string name="planAssign">Tildel modtagerne</string>
+    <string name="planAssignDesc">Meddelelsen får en linje med opgave og frist; svarene samles i »{section}«</string>
+    <string name="planForAll">med modtagerne</string>
+    <string name="planOffersSetting">Foreslå opgave eller møde</string>
+    <string name="planOffersSettingDesc">Når du skriver en dato i meddelelsen, for eksempel 12.03 15:00</string>
 </resources>

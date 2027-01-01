@@ -4776,4 +4776,14 @@
     <string name="actionFailedRetry">できませんでした。もう一度お試しください</string>
     <string name="googleServicesOff">Google カレンダーと連絡先は接続されていません。アカウントの設定で接続できます</string>
     <string name="folderNotEmptied">フォルダに残っています: {n}。もう一度空にしてください</string>
+    <string name="planTitle">タスクまたは会議</string>
+    <string name="planAdd">メールに追加</string>
+    <string name="planAfterSend">メール送信後に作成されます</string>
+    <string name="planInvite">宛先の人を招待</string>
+    <string name="planInviteDesc">「宛先」の全員に会議の招待が届きます</string>
+    <string name="planAssign">宛先の人に依頼</string>
+    <string name="planAssignDesc">メールにタスクと期限の行が入り、返信は「{section}」に集まります</string>
+    <string name="planForAll">宛先の人と一緒に</string>
+    <string name="planOffersSetting">タスクや会議を提案</string>
+    <string name="planOffersSettingDesc">メールに日付を書いたとき（例：12.03 15:00）</string>
 </resources>

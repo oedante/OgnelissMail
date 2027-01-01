@@ -51,6 +51,12 @@ class TaskQuickParser {
       r'\s(?:до|к)(?=\s+(?:завтра|послезавтра|\d{1,2}\s+(?:янв|фев|мар|апр|ма[йя]|июн|июл|авг|сен|окт|ноя|дек)))',
       caseSensitive: false);
 
+  /// «До пятницы», «к среде», «до завтра» в [text] → «в пятницу», «в среду»,
+  /// «завтра» — так срок понимает общий разбор дат.
+  static String plainDeadline(String text) => text
+      .replaceFirstMapped(_untilWeekday, (m) => ' ${_weekdayOf(m.group(1)!)}')
+      .replaceFirst(_untilDay, ' ');
+
   static ParsedTask parse(String input, {DateTime? now}) {
     final n = now ?? DateTime.now();
     var text = ' ${input.trim()} ';
@@ -86,8 +92,7 @@ class TaskQuickParser {
       return ' ${m.group(1) ?? _weekdayOf(m.group(2)!)}';
     });
     // «До пятницы», «к среде», «до завтра», «до 15 января» — срок.
-    text = text.replaceFirstMapped(_untilWeekday, (m) => ' ${_weekdayOf(m.group(1)!)}');
-    text = text.replaceFirst(_untilDay, ' ');
+    text = plainDeadline(text);
 
     // Дата и время — общий разбор фраз (core/utils/date_phrase.dart, 1.9.x):
     // тот же, что у встречи одной фразой и дат в тексте письма.

@@ -4857,4 +4857,14 @@
     <string name="actionFailedRetry">Nie udało się. Spróbuj ponownie</string>
     <string name="googleServicesOff">Kalendarz i kontakty Google nie są połączone. Połącz je w ustawieniach konta</string>
     <string name="folderNotEmptied">Pozostało w folderze: {n}. Spróbuj opróżnić go ponownie</string>
+    <string name="planTitle">Zadanie lub spotkanie</string>
+    <string name="planAdd">Dodaj do wiadomości</string>
+    <string name="planAfterSend">Zostanie utworzone po wysłaniu wiadomości</string>
+    <string name="planInvite">Zaproś odbiorców</string>
+    <string name="planInviteDesc">Wszyscy z pola „Do” otrzymają zaproszenie</string>
+    <string name="planAssign">Przydziel odbiorcom</string>
+    <string name="planAssignDesc">W wiadomości będzie wiersz z zadaniem i terminem; odpowiedzi zbiorą się w „{section}”</string>
+    <string name="planForAll">z odbiorcami</string>
+    <string name="planOffersSetting">Proponuj zadanie lub spotkanie</string>
+    <string name="planOffersSettingDesc">Gdy w wiadomości wpiszesz datę, na przykład 12.03, 15:00</string>
 </resources>

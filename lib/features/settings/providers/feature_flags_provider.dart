@@ -37,6 +37,10 @@ class FeatureFlags {
   /// меню редактора). По отчётам — ✓✓ у своих писем.
   final bool readReceipts;
 
+  /// Предлагать задачу или встречу, когда в письме написана дата
+  /// (01.01.2027, letter_plan.dart).
+  final bool planOffers;
+
   /// Ключ [readReceipts] — его читает и быстрый ответ (QuickReplyService,
   /// в том числе из уведомления в фоне).
   static const readReceiptsKey = 'ff_read_receipts';
@@ -50,6 +54,7 @@ class FeatureFlags {
     this.confirmRecipients = true,
     this.photoSize = 0,
     this.readReceipts = false,
+    this.planOffers = true,
   });
 
   /// Допустимые значения [photoSize].
@@ -77,6 +82,7 @@ class _FK {
   static const undoSend = 'ff_undo_send';
   static const confirmRcpt = 'ff_confirm_rcpt';
   static const photoSize = 'ff_photo_size';
+  static const planOffers = 'ff_plan_offers';
 }
 
 class FeatureFlagsNotifier extends StateNotifier<FeatureFlags> {
@@ -95,6 +101,7 @@ class FeatureFlagsNotifier extends StateNotifier<FeatureFlags> {
       confirmRecipients: p.getBool(_FK.confirmRcpt) ?? d.confirmRecipients,
       photoSize: FeatureFlags.photoSizes.contains(p.getInt(_FK.photoSize)) ? p.getInt(_FK.photoSize)! : d.photoSize,
       readReceipts: p.getBool(FeatureFlags.readReceiptsKey) ?? d.readReceipts,
+      planOffers: p.getBool(_FK.planOffers) ?? d.planOffers,
     );
   }
 
@@ -130,6 +137,11 @@ class FeatureFlagsNotifier extends StateNotifier<FeatureFlags> {
 
   Future<void> setReadReceipts(bool v) async {
     await _p.setBool(FeatureFlags.readReceiptsKey, v);
+    state = _load(_p);
+  }
+
+  Future<void> setPlanOffers(bool v) async {
+    await _p.setBool(_FK.planOffers, v);
     state = _load(_p);
   }
 

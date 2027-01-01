@@ -4797,4 +4797,14 @@
     <string name="actionFailedRetry">Nem sikerült. Próbálja újra</string>
     <string name="googleServicesOff">A Google Naptár és a névjegyek nincsenek csatlakoztatva. A fiók beállításaiban csatlakoztathatja őket</string>
     <string name="folderNotEmptied">A mappában maradt: {n}. Próbálja újra kiüríteni</string>
+    <string name="planTitle">Feladat vagy értekezlet</string>
+    <string name="planAdd">Hozzáadás a levélhez</string>
+    <string name="planAfterSend">A levél elküldése után jön létre</string>
+    <string name="planInvite">Címzettek meghívása</string>
+    <string name="planInviteDesc">A „Címzett” mezőben szereplők meghívót kapnak</string>
+    <string name="planAssign">Kiosztás a címzetteknek</string>
+    <string name="planAssignDesc">A levélbe bekerül a feladat és a határidő; a válaszok itt gyűlnek össze: „{section}”</string>
+    <string name="planForAll">a címzettekkel</string>
+    <string name="planOffersSetting">Feladat vagy értekezlet javaslása</string>
+    <string name="planOffersSettingDesc">Ha dátumot ír a levélbe, például 03.12. 15:00</string>
 </resources>

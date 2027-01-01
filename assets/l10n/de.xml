@@ -4803,4 +4803,14 @@
     <string name="actionFailedRetry">Hat nicht geklappt. Versuchen Sie es erneut</string>
     <string name="googleServicesOff">Google Kalender und Kontakte sind nicht verbunden. Verbinden Sie sie in den Kontoeinstellungen</string>
     <string name="folderNotEmptied">Im Ordner verblieben: {n}. Versuchen Sie erneut, ihn zu leeren</string>
+    <string name="planTitle">Aufgabe oder Termin</string>
+    <string name="planAdd">Zur E-Mail hinzufügen</string>
+    <string name="planAfterSend">Wird erstellt, sobald die E-Mail gesendet ist</string>
+    <string name="planInvite">Empfänger einladen</string>
+    <string name="planInviteDesc">Alle unter „An“ erhalten eine Termineinladung</string>
+    <string name="planAssign">An Empfänger vergeben</string>
+    <string name="planAssignDesc">Die E-Mail erhält eine Zeile mit Aufgabe und Frist; Antworten sammeln sich unter „{section}“</string>
+    <string name="planForAll">mit Empfängern</string>
+    <string name="planOffersSetting">Aufgabe oder Termin vorschlagen</string>
+    <string name="planOffersSettingDesc">Wenn in der E-Mail ein Datum steht: „morgen“, „Freitag um 15:00“</string>
 </resources>

@@ -83,8 +83,9 @@ you to take our word for it: every claim can be checked in this repository.
   server; it never passes through Ogneliss servers.
 - **Local-first.** Mail is stored on the device in an encrypted database.
 - **No ads, no analytics.** No advertising or tracking SDKs and no crash
-  reporters. One thing to know: on Android, translation uses Google ML Kit,
-  which sends Google its own usage metrics, but not your text.
+  reporters. One thing to know: on Android, translation uses Google ML Kit
+  by default, which sends Google its own usage metrics, but not your text;
+  Settings → Mail → Translation has an engine without Google (Bergamot by Mozilla).
 - **Free.** No subscriptions, no premium tier, no paid features.
 
 | Claim | Where to look |

@@ -109,8 +109,7 @@ void main() {
   testWidgets('подготовка дольше секунды — под знаком индикатор', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    // База открывается, только когда разрешим: на занятой машине запрос
-    // успевал выполниться, и индикатора уже не было.
+    // База открывается, только когда разрешим.
     final open = Completer<void>();
     final db = AppDatabase.forTesting(LazyDatabase(() async {
       await open.future;
@@ -118,6 +117,11 @@ void main() {
     }));
 
     await tester.pumpWidget(_app([databaseProvider.overrideWithValue(db), sharedPrefsProvider.overrideWithValue(prefs)]));
+    // Заставка появляется после загрузки строк языка — это отдельный кадр.
+    // Без него тест проходил, только если в файле шёл не первым (в прогоне по
+    // частям — первый).
+    await tester.pump();
+    expect(find.byType(SplashScreen), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1100));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     open.complete();

@@ -35,7 +35,6 @@ import '../../../services/mail/attachment_cache_service.dart' show attachmentCac
 import '../../mail/providers/mail_providers.dart';
 import '../../../data/providers/database_provider.dart';
 import 'calendar_screen.dart';
-import '../../../services/mail/transport_capabilities.dart';
 import '../../../data/models/free_busy_view.dart';
 import 'dart:convert';
 import '../../../services/notifications/reminder_scheduler_service.dart';
@@ -780,7 +779,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                       child: Text(l10n.tr(_isMeeting ? 'eventKindMeetingHint' : 'eventInviteHint'),
                           style: theme.textTheme.bodySmall?.copyWith(color: muted)),
                     ),
-                    if (_attendees.isNotEmpty && _account != null && TransportCapabilities.forAccount(_account!).freeBusy)
+                    if (_attendees.isNotEmpty && _account != null && MailEngineService.hasFreeBusy(_account!))
                       Padding(
                         padding: const EdgeInsets.only(top: Space.s),
                         child: Wrap(
@@ -1189,6 +1188,12 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                       ]),
                     )),
               ],
+              if (!view.isEmpty && view.unknown.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.s),
+                  child: Text(l10n.tr('availabilityUnknown').replaceAll('{emails}', view.unknown.join(', ')),
+                      style: Theme.of(ctx).textTheme.bodySmall?.copyWith(color: AppColors.mutedText(ctx))),
+                ),
             ],
           ),
         ),

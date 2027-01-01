@@ -816,12 +816,7 @@ class EwsService {
         emails: emails, startLocal: startLocal, endLocal: endLocal, intervalMinutes: intervalMinutes);
     // Объединённый вид по всем участникам. Сервер отдаёт <MergedFreeBusy> на
     // КАЖДОГО участника; раньше бралась строка только первого (1.6.49).
-    final merged = FreeBusyView.mergeStrings(strings.values);
-    return FreeBusyView(
-      startLocal: startLocal,
-      intervalMinutes: intervalMinutes,
-      statuses: merged.isEmpty ? const [] : FreeBusyView.parseMerged(merged),
-    );
+    return FreeBusyView.of(strings, emails, startLocal: startLocal, intervalMinutes: intervalMinutes);
   }
 
   /// Занятость каждого участника отдельно: адрес (нижний регистр) → строка

@@ -420,6 +420,49 @@ class DavClient {
     }
   }
 
+  /// Куда отправлять вопрос о занятости (RFC 6638) и адрес человека в
+  /// календаре. '' — сервер этого не умеет; null — не ответил.
+  Future<({String outbox, String? me})?> scheduling(String baseUrl) async {
+    final principalUrl = await principalOr(baseUrl);
+    final xml = await _dav('PROPFIND', principalUrl, depth: 0, body:
+        '<d:propfind xmlns:d="DAV:" xmlns:x="urn:ietf:params:xml:ns:caldav">'
+        '<d:prop><x:schedule-outbox-URL/><x:calendar-user-address-set/></d:prop></d:propfind>');
+    if (xml == null) return null;
+    final box = _href(xml, 'schedule-outbox-URL');
+    String? me;
+    try {
+      me = XmlDocument.parse(xml).descendants.whereType<XmlElement>()
+          .where((e) => e.name.local == 'calendar-user-address-set')
+          .expand((e) => e.descendants.whereType<XmlElement>())
+          .where((e) => e.name.local == 'href')
+          .map((e) => e.innerText.trim())
+          .where((h) => h.toLowerCase().startsWith('mailto:'))
+          .firstOrNull;
+    } catch (_) {}
+    return (outbox: box == null ? '' : _abs(Uri.parse(principalUrl), box), me: me);
+  }
+
+  /// Вопрос о занятости (POST в schedule-outbox): адрес строчными →
+  /// VFREEBUSY. Кого сервер не знает, в ответе нет. null — не ответил.
+  Future<Map<String, String>?> askFreeBusy(String outboxUrl, String ics) async {
+    final r = await _raw('POST', outboxUrl, body: ics, headers: {'Content-Type': 'text/calendar; charset=utf-8'});
+    if (r == null || r.statusCode != 200) return null;
+    final out = <String, String>{};
+    try {
+      for (final e in XmlDocument.parse(utf8Body(r)).descendants.whereType<XmlElement>()) {
+        if (e.name.local != 'response') continue;
+        String? pick(String local) =>
+            e.descendants.whereType<XmlElement>().where((x) => x.name.local == local).firstOrNull?.innerText.trim();
+        final who = (pick('recipient') ?? '').toLowerCase().replaceFirst('mailto:', '');
+        final data = pick('calendar-data') ?? '';
+        if (who.isNotEmpty && data.isNotEmpty && (pick('request-status') ?? '').startsWith('2')) out[who] = data;
+      }
+    } catch (_) {
+      return null;
+    }
+    return out;
+  }
+
   /// Прочитать ресурс: текст и ETag. null — нет ресурса или ошибка.
   Future<({String body, String? etag})?> getResource(String url) async {
     final r = await _raw('GET', url);

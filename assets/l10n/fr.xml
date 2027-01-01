@@ -4766,4 +4766,5 @@
     <string name="sieveRuleChanged">Cette règle a été modifiée ailleurs entre-temps. Elle est affichée telle qu’elle est sur le serveur ; refaites votre modification si elle est encore utile.</string>
     <string name="sieveChangedTitle">Le script a été modifié sur le serveur</string>
     <string name="sievePrevious">Versions précédentes</string>
+    <string name="availabilityUnknown">Aucune donnée : {emails}</string>
 </resources>

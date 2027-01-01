@@ -4760,4 +4760,5 @@
     <string name="sieveRuleChanged">Regeln har under tiden ändrats på annat håll. Den visas som den nu är på servern. Gör om ändringen om den fortfarande behövs.</string>
     <string name="sieveChangedTitle">Skriptet har ändrats på servern</string>
     <string name="sievePrevious">Tidigare versioner</string>
+    <string name="availabilityUnknown">Inga uppgifter: {emails}</string>
 </resources>

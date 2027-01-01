@@ -64,6 +64,7 @@ import '../../security/eas_policy_store.dart';
 import '../../security/mail_classification.dart' show MailLabel;
 import '../../../features/settings/providers/settings_provider.dart' show settingsProvider, EmailFetchMode;
 import '../../security/smime_service.dart' show smimeServiceProvider;
+import '../transport_capabilities.dart';
 
 /// Результат синхронизации папки для слоя приложения.
 class EngineFolderSync {
@@ -2413,6 +2414,10 @@ class MailEngineService {
     return const [];
   }
 
+  /// Можно ли спросить занятость участников встречи.
+  static bool hasFreeBusy(AccountModel a) =>
+      TransportCapabilities.forAccount(a).freeBusy || DavPimService.mayFreeBusy(a);
+
   /// Есть ли у ящика адресная книга организации, в которой можно искать.
   static bool hasDirectory(AccountModel a) => a.isMsExchange || DavPimService.hasDirectory(a);
 
@@ -2638,7 +2643,8 @@ class MailEngineService {
   }
 
   /// Управление папками на сервере — EWS (EAS folderCreate/Update/Delete отложены).
-  /// Занятость участников (free/busy) — EWS. Для не-EWS вернёт пустой вид.
+  /// Занятость участников (free/busy): Exchange или сервер календаря
+  /// организации (CalDAV); больше никто её не отдаёт — пустой вид.
   Future<FreeBusyView> getFreeBusy(AccountModel account,
       {required List<String> emails, required DateTime startLocal, required DateTime endLocal,
       int intervalMinutes = 30}) async {
@@ -2650,29 +2656,15 @@ class MailEngineService {
       final map = eas == null
           ? const <String, String>{}
           : await eas.freeBusy(emails, startUtc: startLocal.toUtc(), endUtc: endLocal.toUtc());
-      if (map.isEmpty) {
-        return FreeBusyView(startLocal: startLocal, intervalMinutes: 30, statuses: const []);
-      }
-      const rank = {'0': 0, '4': 0, '1': 1, '2': 2, '3': 3};
-      final len = map.values.map((v) => v.length).reduce((a, b) => a > b ? a : b);
-      final merged = StringBuffer();
-      for (var i = 0; i < len; i++) {
-        var best = '?';
-        var bestRank = -1;
-        for (final v in map.values) {
-          if (i >= v.length) continue;
-          final r = rank[v[i]];
-          if (r != null && r > bestRank) {
-            bestRank = r;
-            best = v[i];
-          }
-        }
-        merged.write(best == '?' ? '4' : best);
-      }
-      return FreeBusyView(
-          startLocal: startLocal,
-          intervalMinutes: 30,
-          statuses: FreeBusyView.parseMerged(merged.toString()));
+      return FreeBusyView.of({for (final e in map.entries) e.key.toLowerCase(): e.value}, emails,
+          startLocal: startLocal);
+    }
+    if (DavPimService.mayFreeBusy(account)) {
+      final auth = await _davAuth(account);
+      final map = auth == null
+          ? const <String, String>{}
+          : await DavPimService().freeBusy(account, auth, emails, startLocal, endLocal, intervalMinutes: intervalMinutes);
+      return FreeBusyView.of(map, emails, startLocal: startLocal, intervalMinutes: intervalMinutes);
     }
     if (!_isEws(account)) return FreeBusyView(startLocal: startLocal, intervalMinutes: intervalMinutes, statuses: const []);
     return _ews.getFreeBusy(account, emails: emails, startLocal: startLocal, endLocal: endLocal, intervalMinutes: intervalMinutes);

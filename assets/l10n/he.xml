@@ -4785,4 +4785,5 @@
     <string name="sieveRuleChanged">הכלל שונה בינתיים במקום אחר. הוא מוצג כפי שהוא כעת בשרת; אם השינוי עדיין נחוץ, יש לבצע אותו שוב.</string>
     <string name="sieveChangedTitle">הסקריפט שונה בשרת</string>
     <string name="sievePrevious">גרסאות קודמות</string>
+    <string name="availabilityUnknown">אין נתונים: {emails}</string>
 </resources>

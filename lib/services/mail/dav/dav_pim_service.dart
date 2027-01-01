@@ -326,6 +326,7 @@ class DavPimService {
   static void _forgetLists(String accountId, Iterable<MailService> services) {
     if (services.contains(MailService.calendar)) {
       _calendars.remove(accountId);
+      _scheduling.remove(accountId);
       _discoveredAt.remove('$accountId:cal');
     }
     if (services.contains(MailService.contacts)) {
@@ -784,34 +785,56 @@ class DavPimService {
 
   /// Ответ на приглашение в своём календаре: событие уже есть (Google сам
   /// кладёт приглашения в календарь) — меняется наш PARTSTAT; нет — при
-  /// «Принять»/«Под вопросом» событие создаётся из приглашения. Возвращает,
-  /// записано ли что-то в календарь. [partstat] — ACCEPTED, TENTATIVE, DECLINED.
-  Future<bool> applyInvite(AccountModel account, String authorization, String inviteIcs, String partstat) async {
+  /// «Принять»/«Под вопросом» событие создаётся из приглашения. Приглашение
+  /// новее события (встречу перенесли) — событие становится как в нём.
+  /// [partstat] — ACCEPTED, TENTATIVE, DECLINED.
+  ///
+  /// saved — что-то записано в календарь; told — сервер календаря сам
+  /// сообщил ответ организатору (SCHEDULE-STATUS, RFC 6638), и письмо с тем
+  /// же ответом было бы вторым.
+  Future<({bool saved, bool told})> applyInvite(AccountModel account, String authorization, String inviteIcs, String partstat) async {
+    const nothing = (saved: false, told: false);
     final provider = providerFor(account, MailService.calendar);
     final ev = ICalITip.parse(inviteIcs)?.event;
     final uid = ev?.uid;
-    if (provider == null || uid == null || uid.isEmpty) return false;
+    if (provider == null || uid == null || uid.isEmpty) return nothing;
     final name = account.displayName.isNotEmpty ? account.displayName : null;
     if (await _resOf(account, authorization, uid) != null) {
       await _modify(account, authorization, uid,
-          (ics, _) => ICalITip.patchPartstat(ics, email: account.email, name: name, partstat: partstat));
-      return true;
+          (ics, _) => ICalITip.merge(ics, inviteIcs, email: account.email, name: name, partstat: partstat));
+      return (saved: true, told: await _told(account, authorization, uid));
     }
-    if (partstat == 'DECLINED') return false;
+    if (partstat == 'DECLINED') return nothing;
     final client = _client(account, authorization);
     try {
       final target = _targetCalendar(provider, account.email, await _calendarsOf(account, client));
-      if (target == null) return false;
+      if (target == null) return nothing;
       final url = '${target.url.endsWith('/') ? target.url : '${target.url}/'}${Uri.encodeComponent(uid)}.ics';
       final r = await client.putResource(
           url, ICalITip.forCalendar(inviteIcs, email: account.email, name: name, partstat: partstat),
           create: true);
       if (r.status < 200 || r.status >= 300) {
         AppLogger.warning('CalDAV $provider: приглашение не добавлено в календарь (HTTP ${r.status})');
-        return false;
+        return nothing;
       }
       await DavStore.put(account.id, DavKind.event, uid, (href: url, etag: r.etag, writable: true, print: null));
-      return true;
+    } finally {
+      client.dispose();
+    }
+    return (saved: true, told: await _told(account, authorization, uid));
+  }
+
+  /// Сервер отметил в событии, что ответ организатору ушёл. Нет отметки или
+  /// не прочиталось — не знаем: ответ уйдёт письмом.
+  Future<bool> _told(AccountModel account, String authorization, String uid) async {
+    // Своя почта Google ответ сообщает сама и отметки не ставит.
+    if (providerFor(account, MailService.calendar) == 'google') return true;
+    final res = await DavStore.get(account.id, DavKind.event, uid);
+    if (res == null) return false;
+    final client = _client(account, authorization);
+    try {
+      final cur = await client.getResource(res.href);
+      return cur != null && ICalITip.organizerTold(cur.body);
     } finally {
       client.dispose();
     }
@@ -1078,6 +1101,47 @@ class DavPimService {
   }
 
   static Future<void> _nothing() async {}
+
+  // ── Занятость (RFC 6638) ──
+
+  static final Map<String, ({String outbox, String? me, DateTime until})> _scheduling = {};
+
+  /// Может ли сервер календаря назвать занятость коллег: только свой сервер
+  /// организации. Уже ответил, что не умеет, — нет.
+  static bool mayFreeBusy(AccountModel a) {
+    if (providerFor(a, MailService.calendar) != 'custom' || AccountServices.paused(a.id, MailService.calendar)) return false;
+    final s = _scheduling[a.id];
+    return s == null || s.outbox.isNotEmpty || DateTime.now().isAfter(s.until);
+  }
+
+  /// Занятость [emails]: адрес строчными → статусы по интервалам, как у
+  /// Exchange (0 — свободен, 1 — под вопросом, 2 — занят, 3 — нет на месте).
+  /// О ком сервер не знает, в ответе нет.
+  Future<Map<String, String>> freeBusy(
+      AccountModel account, String authorization, List<String> emails, DateTime start, DateTime end,
+      {int intervalMinutes = 30}) async {
+    final ep = _calendarEndpoints('custom', account);
+    if (emails.isEmpty || ep == null || !mayFreeBusy(account)) return const {};
+    final client = _client(account, authorization);
+    try {
+      var s = _scheduling[account.id];
+      if (s == null || DateTime.now().isAfter(s.until)) {
+        final found = await client.scheduling(ep.start);
+        if (found == null) return const {};
+        s = (outbox: found.outbox, me: found.me, until: DateTime.now().add(_discoverEvery));
+        _scheduling[account.id] = s;
+      }
+      if (s.outbox.isEmpty) return const {};
+      final answer = await client.askFreeBusy(
+          s.outbox, ICalFreeBusy.request(s.me ?? 'mailto:${account.email}', emails, start, end));
+      return {
+        for (final MapEntry(:key, :value) in (answer ?? const <String, String>{}).entries)
+          key: ICalFreeBusy.statuses(value, start, end, intervalMinutes),
+      };
+    } finally {
+      client.dispose();
+    }
+  }
 
   // ── Справочник организации ──
 

@@ -4814,4 +4814,5 @@
     <string name="sieveRuleChanged">Это правило успели изменить в другом месте — показано, как сейчас на сервере. Если правка ещё нужна, внесите её снова.</string>
     <string name="sieveChangedTitle">Скрипт изменили на сервере</string>
     <string name="sievePrevious">Прежние версии</string>
+    <string name="availabilityUnknown">Нет данных: {emails}</string>
 </resources>

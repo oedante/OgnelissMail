@@ -4814,4 +4814,5 @@
     <string name="sieveRuleChanged">Ta reguła została w międzyczasie zmieniona w innym miejscu. Pokazano jej obecny stan na serwerze; jeśli zmiana jest nadal potrzebna, wprowadź ją ponownie.</string>
     <string name="sieveChangedTitle">Skrypt został zmieniony na serwerze</string>
     <string name="sievePrevious">Poprzednie wersje</string>
+    <string name="availabilityUnknown">Brak danych: {emails}</string>
 </resources>

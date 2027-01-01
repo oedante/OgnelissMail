@@ -4787,4 +4787,5 @@
     <string name="sieveRuleChanged">Această regulă a fost modificată între timp în altă parte. Este afișată așa cum este acum pe server; dacă modificarea mai este necesară, refaceți-o.</string>
     <string name="sieveChangedTitle">Scriptul a fost modificat pe server</string>
     <string name="sievePrevious">Versiuni anterioare</string>
+    <string name="availabilityUnknown">Fără date: {emails}</string>
 </resources>

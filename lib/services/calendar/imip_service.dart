@@ -8,8 +8,9 @@
 //     есть (Google сам добавляет приглашения) — меняется наш ответ, нет —
 //     при «Принять»/«Под вопросом» добавляется из приглашения;
 //  2. письмо организатору с METHOD:REPLY — его почта (Outlook, Google,
-//     Яндекс) отмечает ответ у себя. Google, получивший ответ через свой
-//     календарь, сообщает организатору сам — второе письмо не отправляется.
+//     Яндекс) отмечает ответ у себя. Google и серверы, отметившие в событии,
+//     что ответ ушёл (SCHEDULE-STATUS), сообщают организатору сами — второе
+//     письмо не отправляется.
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -20,7 +21,6 @@ import '../../core/logging/app_logger.dart';
 import '../../core/security/secure_storage_service.dart';
 import '../../data/models/account_model.dart';
 import '../../data/models/email_model.dart';
-import '../mail/account_services.dart' show MailService;
 import '../mail/dav/dav_credentials.dart';
 import '../mail/dav/dav_pim_service.dart';
 import '../mail/dav/ical_parser.dart';
@@ -100,13 +100,13 @@ class ImipService {
       {required String subject, required String bodyHtml, bool send = true}) async {
     final partstat = partstatOf(response);
     final name = account.displayName.isNotEmpty ? account.displayName : null;
-    var calendarDone = false;
+    var done = (saved: false, told: false);
     if (DavPimService.hasCalendar(account)) {
       try {
         final storage = _ref.read(secureStorageProvider);
         final auth = await DavCredentials.authorization(account, storage, proxy: OAuthProxyClient(storage));
         if (auth != null) {
-          calendarDone = await DavPimService().applyInvite(account, auth, invite.ics, partstat);
+          done = await DavPimService().applyInvite(account, auth, invite.ics, partstat);
         }
       } catch (e) {
         AppLogger.warning('Приглашение: календарь не обновлён: $e');
@@ -116,13 +116,13 @@ class ImipService {
       AppLogger.info('Приглашение: ответ ($partstat) без письма организатору');
       return;
     }
-    if (calendarDone && DavPimService.providerFor(account, MailService.calendar) == 'google') {
-      AppLogger.info('Приглашение: ответ записан в календарь Google (организатору сообщит Google)');
+    if (done.told) {
+      AppLogger.info('Приглашение: ответ записан в календарь, организатору сообщает его сервер');
       return;
     }
     final organizer = invite.event.organizerEmail;
     if (organizer == null || organizer.isEmpty) {
-      if (calendarDone) return;
+      if (done.saved) return;
       throw Exception('В приглашении нет адреса организатора');
     }
     final reply = ICalITip.reply(invite.ics, email: account.email, name: name, partstat: partstat);

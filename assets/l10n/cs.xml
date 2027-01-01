@@ -4793,4 +4793,5 @@
     <string name="sieveRuleChanged">Toto pravidlo bylo mezitím změněno jinde. Zobrazuje se aktuální stav ze serveru; pokud úpravu stále potřebujete, proveďte ji znovu.</string>
     <string name="sieveChangedTitle">Skript byl na serveru změněn</string>
     <string name="sievePrevious">Předchozí verze</string>
+    <string name="availabilityUnknown">Žádná data: {emails}</string>
 </resources>

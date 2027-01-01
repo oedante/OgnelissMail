@@ -4733,4 +4733,5 @@
     <string name="sieveRuleChanged">このルールは編集中に別の場所で変更されました。現在サーバーにある内容を表示しています。変更がまだ必要な場合は、もう一度行ってください。</string>
     <string name="sieveChangedTitle">スクリプトがサーバー上で変更されました</string>
     <string name="sievePrevious">以前のバージョン</string>
+    <string name="availabilityUnknown">情報なし: {emails}</string>
 </resources>

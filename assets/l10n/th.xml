@@ -4733,4 +4733,5 @@
     <string name="sieveRuleChanged">กฎนี้ถูกแก้ไขจากที่อื่นในระหว่างนี้ ขณะนี้แสดงตามที่อยู่บนเซิร์ฟเวอร์ หากยังต้องการการแก้ไขของคุณ โปรดทำอีกครั้ง</string>
     <string name="sieveChangedTitle">สคริปต์ถูกแก้ไขบนเซิร์ฟเวอร์</string>
     <string name="sievePrevious">เวอร์ชันก่อนหน้า</string>
+    <string name="availabilityUnknown">ไม่มีข้อมูล: {emails}</string>
 </resources>

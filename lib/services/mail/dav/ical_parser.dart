@@ -1015,9 +1015,187 @@ class ICalITip {
     return '$left;PARTSTAT=$partstat${line.substring(colon)}';
   }
 
-  /// Наш ответ в уже сохранённом событии календаря.
-  static String patchPartstat(String ics, {required String email, String? name, required String partstat}) =>
-      forCalendar(ics, email: email, name: name, partstat: partstat);
+  /// Ответ на приглашение в уже сохранённом событии. Приглашение новее
+  /// (SEQUENCE больше: встречу перенесли или изменили) — содержимое из него,
+  /// свои напоминания остаются. Приглашение на одно вхождение меняет только
+  /// его, остальная серия — как была.
+  static String merge(String stored, String inviteIcs,
+      {required String email, String? name, required String partstat}) {
+    String answered(List<String> event) => forCalendar(ICalPatch._join(['BEGIN:VCALENDAR', ...event, 'END:VCALENDAR']),
+        email: email, name: name, partstat: partstat);
+    List<String> mine(List<String> event) {
+      final l = ICalParser._unfold(answered(event));
+      final (a, b) = ICalPatch._events(l).first;
+      return [for (final x in l.sublist(a, b + 1)) ICalPatch._name(x) == 'ORGANIZER' ? _withoutStatus(x) : x];
+    }
+
+    final l = ICalParser._unfold(stored);
+    final inv = ICalParser._unfold(inviteIcs);
+    String keyOf(List<String> x, (int, int) ev) {
+      final d = ICalPatch._recurrenceId(x, ev);
+      return d == null ? '' : ICalPatch._utc(d);
+    }
+
+    final fresh = {for (final ev in ICalPatch._events(inv)) keyOf(inv, ev): inv.sublist(ev.$1, ev.$2 + 1)};
+    final whole = fresh.containsKey('');
+    final have = ICalPatch._events(l);
+    // Серию перенесли: прежние исключения относились к старым дням.
+    final master = have.where((ev) => keyOf(l, ev).isEmpty).firstOrNull;
+    final moved = whole &&
+        master != null &&
+        _seq(fresh['']!) > _seq(l.sublist(master.$1, master.$2 + 1)) &&
+        _when(fresh['']!) != _when(l.sublist(master.$1, master.$2 + 1));
+    final out = <String>[];
+    var at = 0;
+    for (final ev in have) {
+      out.addAll(l.sublist(at, ev.$1));
+      at = ev.$2 + 1;
+      final key = keyOf(l, ev);
+      final old = l.sublist(ev.$1, ev.$2 + 1);
+      final upd = fresh.remove(key);
+      if (upd == null) {
+        if (key.isNotEmpty && moved) continue;
+        out.addAll(whole ? mine(old) : old);
+      } else {
+        out.addAll(mine(_seq(upd) > _seq(old) ? _withAlarms(upd, old) : old));
+      }
+    }
+    final rest = l.sublist(at);
+    // Вхождение, которого ещё не было отдельно.
+    for (final e in fresh.values) {
+      out.addAll(mine(e));
+    }
+    out.addAll(rest);
+    return ICalPatch._join(_withZones(out, inv));
+  }
+
+  /// Сервер календаря сам передал ответ организатору: 1.x и 2.x — отправлено
+  /// или доставлено (RFC 6638, 3.2.9).
+  static bool organizerTold(String ics) => ICalParser._unfold(ics).any((x) =>
+      ICalPatch._name(x) == 'ORGANIZER' &&
+      RegExp(r';SCHEDULE-STATUS="?[12]\.', caseSensitive: false).hasMatch(x));
+
+  /// Отметка прошлой отправки: новую ставит сервер.
+  static String _withoutStatus(String line) =>
+      line.replaceAll(RegExp(r';SCHEDULE-STATUS=("[^"]*"|[^;:]*)', caseSensitive: false), '');
+
+  static int _seq(List<String> event) {
+    for (final x in _top(event)) {
+      if (ICalPatch._name(x) == 'SEQUENCE') return int.tryParse(x.substring(x.indexOf(':') + 1).trim()) ?? 0;
+    }
+    return 0;
+  }
+
+  static String _when(List<String> event) => [
+        for (final x in _top(event))
+          if (const {'DTSTART', 'RRULE'}.contains(ICalPatch._name(x))) x.toUpperCase(),
+      ].join('\n');
+
+  /// Строки самого события, без вложенных VALARM.
+  static Iterable<String> _top(List<String> event) sync* {
+    var depth = 0;
+    for (final x in event) {
+      final up = x.toUpperCase();
+      if (up.startsWith('BEGIN:')) depth++;
+      if (depth == 1 && !up.startsWith('BEGIN:') && !up.startsWith('END:')) yield x;
+      if (up.startsWith('END:')) depth--;
+    }
+  }
+
+  static List<List<String>> _blocks(List<String> l, String name) {
+    final out = <List<String>>[];
+    List<String>? cur;
+    for (final x in l) {
+      final up = x.toUpperCase();
+      if (up == 'BEGIN:$name') cur = [];
+      cur?.add(x);
+      if (up == 'END:$name' && cur != null) {
+        out.add(cur);
+        cur = null;
+      }
+    }
+    return out;
+  }
+
+  static List<String> _withAlarms(List<String> event, List<String> old) {
+    final body = <String>[];
+    var alarm = false;
+    for (final x in event.take(event.length - 1)) {
+      final up = x.toUpperCase();
+      if (up == 'BEGIN:VALARM') alarm = true;
+      if (!alarm) body.add(x);
+      if (up == 'END:VALARM') alarm = false;
+    }
+    return [...body, for (final a in _blocks(old, 'VALARM')) ...a, event.last];
+  }
+
+  /// Часовые пояса приглашения, которых в событии не было.
+  static List<String> _withZones(List<String> l, List<String> from) {
+    String id(List<String> z) => z.where((x) => ICalPatch._name(x) == 'TZID').firstOrNull ?? '';
+    final have = {for (final z in _blocks(l, 'VTIMEZONE')) id(z)};
+    final add = [for (final z in _blocks(from, 'VTIMEZONE')) if (have.add(id(z))) ...z];
+    final i = l.indexWhere((x) => x.toUpperCase() == 'BEGIN:VEVENT');
+    return add.isEmpty || i < 0 ? l : [...l.sublist(0, i), ...add, ...l.sublist(i)];
+  }
+}
+
+/// Занятость людей (VFREEBUSY): вопрос серверу календаря и разбор ответа.
+class ICalFreeBusy {
+  static String request(String organizer, List<String> emails, DateTime start, DateTime end) => ICalPatch._join([
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Ogneliss//Ogneliss Mail//RU',
+        'METHOD:REQUEST',
+        'BEGIN:VFREEBUSY',
+        'UID:ogneliss-fb-${DateTime.now().microsecondsSinceEpoch}',
+        'DTSTAMP:${ICalPatch._utc(DateTime.now())}',
+        'DTSTART:${ICalPatch._utc(start)}',
+        'DTEND:${ICalPatch._utc(end)}',
+        'ORGANIZER:$organizer',
+        for (final e in emails) 'ATTENDEE:mailto:${e.trim()}',
+        'END:VFREEBUSY',
+        'END:VCALENDAR',
+      ]);
+
+  /// Статус каждого интервала: что сервер не назвал занятым — свободно.
+  static String statuses(String ics, DateTime start, DateTime end, int intervalMinutes) {
+    final n = (end.difference(start).inMinutes / intervalMinutes).ceil();
+    final out = List.filled(n < 0 ? 0 : n, 0);
+    for (final line in ICalParser._unfold(ics)) {
+      if (ICalPatch._name(line) != 'FREEBUSY') continue;
+      final colon = line.indexOf(':');
+      if (colon < 0) continue;
+      final head = line.substring(0, colon).toUpperCase();
+      final st = head.contains('FBTYPE=FREE')
+          ? 0
+          : head.contains('BUSY-TENTATIVE')
+              ? 1
+              : head.contains('BUSY-UNAVAILABLE')
+                  ? 3
+                  : 2;
+      for (final p in line.substring(colon + 1).split(',')) {
+        final (from, to) = _period(p.trim());
+        if (from == null || to == null || !to.isAfter(from)) continue;
+        for (var i = 0; i < out.length; i++) {
+          final a = start.add(Duration(minutes: i * intervalMinutes));
+          final b = a.add(Duration(minutes: intervalMinutes));
+          if (from.isBefore(b) && to.isAfter(a) && st > out[i]) out[i] = st;
+        }
+      }
+    }
+    return out.join();
+  }
+
+  static (DateTime?, DateTime?) _period(String p) {
+    final parts = p.split('/');
+    if (parts.length != 2) return (null, null);
+    final from = DateTime.tryParse(parts[0]);
+    if (from == null) return (null, null);
+    final m = RegExp(r'^\+?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$').firstMatch(parts[1]);
+    if (m == null) return (from, DateTime.tryParse(parts[1]));
+    int g(int i) => int.tryParse(m[i] ?? '') ?? 0;
+    return (from, from.add(Duration(days: g(1) * 7 + g(2), hours: g(3), minutes: g(4), seconds: g(5))));
+  }
 }
 
 /// Задача CalDAV (VTODO): Яндекс, Mail.ru и другие серверы со списками дел.

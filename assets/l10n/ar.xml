@@ -4863,4 +4863,5 @@
     <string name="sieveRuleChanged">عُدّلت هذه القاعدة في مكان آخر في هذه الأثناء. تظهر الآن كما هي على الخادم؛ إذا كنت لا تزال بحاجة إلى تعديلك فأعد إجراءه.</string>
     <string name="sieveChangedTitle">عُدّل البرنامج النصي على الخادم</string>
     <string name="sievePrevious">الإصدارات السابقة</string>
+    <string name="availabilityUnknown">لا توجد بيانات: {emails}</string>
 </resources>

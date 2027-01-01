@@ -8,11 +8,29 @@ class FreeBusyView {
   final int intervalMinutes;
   final List<int> statuses; // по одному на интервал
 
+  /// О ком сервер ничего не сказал: «свободен» — не про них.
+  final List<String> unknown;
+
   const FreeBusyView({
     required this.startLocal,
     required this.intervalMinutes,
     required this.statuses,
+    this.unknown = const [],
   });
+
+  /// Вид по строкам каждого ([strings] — адрес строчными → статусы) для тех,
+  /// о ком спрашивали ([asked]).
+  factory FreeBusyView.of(Map<String, String> strings, Iterable<String> asked,
+      {required DateTime startLocal, int intervalMinutes = 30}) {
+    final merged = mergeStrings(strings.values);
+    bool none(String e) => (strings[e.trim().toLowerCase()] ?? '').replaceAll('4', '').isEmpty;
+    return FreeBusyView(
+      startLocal: startLocal,
+      intervalMinutes: intervalMinutes,
+      statuses: merged.isEmpty ? const [] : parseMerged(merged),
+      unknown: [for (final e in asked) if (none(e)) e],
+    );
+  }
 
   bool get isEmpty => statuses.isEmpty;
 

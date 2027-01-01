@@ -4733,4 +4733,5 @@
     <string name="sieveRuleChanged">그동안 다른 곳에서 이 규칙이 변경되었습니다. 현재 서버에 있는 내용이 표시됩니다. 수정이 여전히 필요하면 다시 입력하세요.</string>
     <string name="sieveChangedTitle">서버에서 스크립트가 변경되었습니다</string>
     <string name="sievePrevious">이전 버전</string>
+    <string name="availabilityUnknown">정보 없음: {emails}</string>
 </resources>

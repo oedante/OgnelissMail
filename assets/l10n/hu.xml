@@ -4754,4 +4754,5 @@
     <string name="sieveRuleChanged">Ezt a szabályt időközben máshol módosították. A kiszolgálón lévő jelenlegi állapot látható; ha még szükséges, végezze el újra a módosítást.</string>
     <string name="sieveChangedTitle">A szkriptet módosították a kiszolgálón</string>
     <string name="sievePrevious">Korábbi verziók</string>
+    <string name="availabilityUnknown">Nincs adat: {emails}</string>
 </resources>

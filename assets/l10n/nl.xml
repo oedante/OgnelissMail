@@ -4760,4 +4760,5 @@
     <string name="sieveRuleChanged">Deze regel is intussen elders gewijzigd. U ziet de versie die nu op de server staat; voer uw wijziging zo nodig opnieuw in.</string>
     <string name="sieveChangedTitle">Het script is op de server gewijzigd</string>
     <string name="sievePrevious">Eerdere versies</string>
+    <string name="availabilityUnknown">Geen gegevens: {emails}</string>
 </resources>

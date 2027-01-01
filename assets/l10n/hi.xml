@@ -4759,4 +4759,5 @@
     <string name="sieveRuleChanged">इस बीच यह नियम कहीं और बदला गया। यह वैसा दिख रहा है जैसा अभी सर्वर पर है; यदि आपका बदलाव अब भी ज़रूरी है, तो उसे फिर से करें।</string>
     <string name="sieveChangedTitle">स्क्रिप्ट सर्वर पर बदली गई</string>
     <string name="sievePrevious">पिछले संस्करण</string>
+    <string name="availabilityUnknown">कोई डेटा नहीं: {emails}</string>
 </resources>

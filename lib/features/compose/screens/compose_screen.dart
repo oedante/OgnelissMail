@@ -70,6 +70,7 @@ import '../../../core/utils/async_guard.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/models/account_model.dart';
 import '../../../data/models/email_model.dart';
+import '../../../services/mail/letter_plan.dart';
 import '../../../services/mail/sent_categories.dart';
 import '../../../data/models/contact_model.dart';
 import '../../../services/mail/offline_send_service.dart';
@@ -124,6 +125,10 @@ import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../services/speech/spoken_people.dart';
 import '../../../services/speech/dictation.dart' show Dictation;
 import '../../../widgets/common/dictation_strip.dart';
+import '../../../core/utils/date_links.dart' show DateContext;
+import '../../../services/assignments/assignment_codec.dart' show AssignmentCodec;
+import '../../../services/assignments/assignment_service.dart' show AssignmentService;
+import '../widgets/letter_plan_sheet.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../mail/widgets/scheduled_sends.dart' show pickSendTime, plannedLabel;
 import '../../mail/widgets/later_sheet.dart' show laterWhenLabel;
@@ -429,20 +434,24 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// закрытие начатого ответа обрывалось ошибкой до записи черновика).
   String _signText = '';
 
+  /// Своё в редакторе с оформлением: без приветствия и подписи.
+  String get _authoredHtml {
+    var html = _lastHtml;
+    final sig = html.indexOf('id="ogn-signature"');
+    if (sig >= 0) {
+      final open = html.lastIndexOf('<div', sig);
+      html = html.substring(0, open >= 0 ? open : sig);
+    }
+    return html.replaceFirst(GreetingHelper.htmlBlock, '');
+  }
+
   /// Только то, что человек написал сам: без приветствия и подписи. По нему
   /// работают подсказки Smart Compose и их обучение. Раньше бралось всё тело:
   /// «последней строкой» оказывалась строка подписи («E-mail: …»), обучение
   /// запоминало подпись, и чип «✦ E-mail: …» висел в каждом новом письме.
   String get _authoredPlain {
     if (_useHtmlEditor) {
-      var html = _lastHtml;
-      final sig = html.indexOf('id="ogn-signature"');
-      if (sig >= 0) {
-        final open = html.lastIndexOf('<div', sig);
-        html = html.substring(0, open >= 0 ? open : sig);
-      }
-      html = html.replaceFirst(GreetingHelper.htmlBlock, '');
-      return html
+      return _authoredHtml
           .replaceAll(RegExp(r'<br\s*/?>|</(div|p)>'), '\n')
           .replaceAll(RegExp(r'<[^>]*>'), '')
           .replaceAll('&nbsp;', ' ')
@@ -890,6 +899,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (r.fromAlias != null) _fromAlias = r.fromAlias;
     if (r.deliveryReport) _deliveryReport = true;
     if (r.readReceipt) _readReceipt = true;
+    _plan = r.plan;
     _plannedAt = r.sendAt;
   }
 
@@ -1075,6 +1085,116 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // Снимок — когда нужен (таймер, «Сохранить», выход), а не на каждое
     // нажатие клавиши (план 08.11.2026 п. 3).
     _autosave?.markChanged(() => _snapshot());
+    _lookForDate();
+  }
+
+  // ─────────────── Задача или встреча при письме (01.01.2027) ───────────────
+
+  /// Создастся, когда письмо уйдёт (letter_plan.dart).
+  LetterPlan? _plan;
+
+  /// Дата в своём тексте — строка «Задача / Встреча» над нижней панелью.
+  LetterHint? _planHint;
+  Timer? _planTimer;
+
+  /// Крестик: в этом письме больше не предлагать.
+  bool _planHidden = false;
+
+  /// Свой текст для поиска даты: пункты списка и строки таблицы — отдельно
+  /// (в [_authoredPlain] они слитно), знаки — вместо сущностей HTML.
+  String get _planText => _useHtmlEditor ? _htmlToPlain(_authoredHtml) : _authoredPlain;
+
+  /// Набор остановился — поискать дату в своём тексте.
+  void _lookForDate() {
+    _planTimer?.cancel();
+    if (_planHidden || _plan != null) return;
+    _planTimer = Timer(const Duration(milliseconds: 700), () {
+      if (!mounted || _sentOrDiscarded) return;
+      // Текст не трогали (черновик открыли, подпись встала сама) — молчим.
+      final found = _isPristine || !ref.read(featureFlagsProvider).planOffers
+          ? null
+          : LetterPlan.hint(_planText, monthFirst: DateContext.deviceMonthFirst);
+      if (found != _planHint) setState(() => _planHint = found);
+    });
+  }
+
+  /// Основа для шторки: дата и слова из письма, без них — завтра и тема.
+  LetterPlan _planDraft(PlanKind kind) {
+    final h = _planHint ??
+        LetterPlan.hint(_planText, monthFirst: DateContext.deviceMonthFirst);
+    final subject = SubjectPrefix.strip(_subjectController.text.trim());
+    final words = h?.title ?? '';
+    final now = DateTime.now();
+    final start = h?.start ?? DateTime(now.year, now.month, now.day + 1);
+    return LetterPlan(
+      kind: kind,
+      // Встречу называют темой письма, задачу — тем, что надо сделать.
+      title: kind == PlanKind.event
+          ? (subject.isNotEmpty ? subject : words)
+          : (words.isNotEmpty ? words : subject),
+      start: start,
+      end: h?.end ?? start,
+      allDay: h?.allDay ?? true,
+      location: h?.location,
+    );
+  }
+
+  /// Шторка «Задача или встреча»: из строки-предложения ([kind]), из меню
+  /// «⋮» и с метки под темой.
+  Future<void> _editPlan([PlanKind? kind]) async {
+    await _hideKeyboard();
+    if (!mounted) return;
+    final current = _plan;
+    final answer = await showLetterPlanSheet(
+      context,
+      initial: current ?? _planDraft(kind ?? PlanKind.task),
+      current: current != null,
+    );
+    if (answer == null || !mounted) return;
+    setState(() {
+      _plan = answer.plan;
+      _planHint = null;
+      if (answer.plan == null) _planHidden = true;
+    });
+  }
+
+  /// Задача или встреча, какой уйдёт с письмом: кому и код поручения.
+  /// Получатель только один и это я — для себя.
+  LetterPlan? _planToSend() {
+    final plan = _plan, acc = _fromAccount;
+    if (plan == null || acc == null) return null;
+    final seen = <String>{};
+    final people = [
+      for (final r in _toRecipients)
+        if (!OwnAddresses.isMine(acc, r.email) && seen.add(r.email.trim().toLowerCase())) r,
+    ];
+    final shared = plan.shared && people.isNotEmpty;
+    return plan.copyWith(
+      shared: shared,
+      people: shared ? people : const [],
+      taskId: shared && !plan.isEvent ? AssignmentCodec.newId() : null,
+    );
+  }
+
+  /// Текст письма со строкой задачи для получателей.
+  String _withPlan(AppLocalizations l10n, String editorHtml, LetterPlan? plan) {
+    final id = plan?.taskId;
+    return LetterPlan.withBlock(
+      editorHtml,
+      plan == null || id == null
+          ? null
+          : AssignmentService.letterBlock(l10n,
+              id: id, title: plan.title, to: plan.people, due: plan.start),
+    );
+  }
+
+  /// Срок или начало уже прошли к отправке [at] — письмо с ними не уходит.
+  bool _planTooLate(AppLocalizations l10n, [DateTime? at]) {
+    final plan = _plan;
+    if (plan == null || !plan.isPast(at ?? DateTime.now())) return false;
+    showInlineError('${l10n.tr(plan.isEvent ? 'qcMeeting' : 'qcTask')}: ${l10n.tr('timeInPast')}');
+    unawaited(_editPlan());
+    return true;
   }
 
   /// Черновик записан (таймер или кнопка «Сохранить»): подпись «Сохранено ·
@@ -2190,7 +2310,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       }
     }
 
-    final body = local ? (row.bodyPlain ?? '') : (row.bodyHtml ?? row.bodyPlain ?? '');
+    // Строка задачи (письмо вернули из «Исходящих») встанет при отправке.
+    final body =
+        LetterPlan.withoutBlock(local ? (row.bodyPlain ?? '') : (row.bodyHtml ?? row.bodyPlain ?? ''));
     final looksHtml = RegExp(r'<[a-zA-Z][^>]*>').hasMatch(body);
     final files = local ? await DraftFiles.load(row.attachmentsJson) : null;
     if (!mounted) return;
@@ -2363,6 +2485,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     _dictation.dispose();
     _plainDictation.dispose();
     _copyTimer?.cancel();
+    _planTimer?.cancel();
     _mentionGalTimer?.cancel();
     // Дослать черновик ДО освобождения контроллеров: снимок уже сделан в
     // _markDraftChanged, forceSave лишь пишет его в БД. Пустой черновик сервис
@@ -2597,10 +2720,19 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                   setState(() => _readReceipt = !_readReceipt);
                 case 'categories':
                   unawaited(_pickCategories());
+                case 'plan':
+                  unawaited(_editPlan());
               }
             },
             itemBuilder: (_) => [
               _menuItem('later', AppIcons.schedule_send, l10n.tr('scheduleSend')),
+              // Задача или встреча при письме (01.01.2027).
+              AppMenuEntry(
+                value: 'plan',
+                icon: AppIcons.event,
+                label: l10n.tr('planTitle'),
+                subtitle: _plan == null ? null : planLabel(l10n, _plan!),
+              ),
               _menuItem('importance', AppIcons.priority_high, l10n.tr('importance')),
               // Категории письма (29.11.2026) — на копию в «Отправленных».
               AppMenuEntry(
@@ -2785,6 +2917,25 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       ),
                     ),
 
+                  // Задача или встреча при письме: нажатие — изменить.
+                  if (_plan case final plan?)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: InputChip(
+                        key: const ValueKey('compose_plan'),
+                        avatar: Icon(plan.isEvent ? AppIcons.event : AppIcons.task_alt, size: Sizes.iconInline),
+                        label: Text(planLabel(l10n, plan), overflow: TextOverflow.ellipsis),
+                        onPressed: _isSending ? null : () => unawaited(_editPlan()),
+                        deleteButtonTooltipMessage: l10n.tr('clear'),
+                        onDeleted: _isSending
+                            ? null
+                            : () => setState(() {
+                                  _plan = null;
+                                  _planHidden = true;
+                                }),
+                      ),
+                    ),
+
                   // Редактор тела: HugeRTE (таблицы, списки, вставка с
                   // оформлением); простое поле — на Linux и при сбое загрузки.
                   if (_useHtmlEditor)
@@ -2911,6 +3062,23 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           // клавиатурой (в нижней панели Scaffold строка пряталась за
           // клавиатурой — её и не было видно, пока набираешь «@…»).
           if (_mentionQuery != null) _mentionStrip(l10n),
+
+          // В тексте есть «завтра», «в пятницу в 15» — задача или встреча
+          // (01.01.2027). Во время диктовки и «@» место занято ими.
+          if (_planHint case final hint? when _plan == null && _mentionQuery == null)
+            ListenableBuilder(
+              listenable: _dictation.dictation,
+              builder: (context, _) => _dictation.dictation.listening
+                  ? const SizedBox.shrink()
+                  : LetterPlanStrip(
+                      hint: hint,
+                      onPick: (k) => unawaited(_editPlan(k)),
+                      onClose: () => setState(() {
+                        _planHint = null;
+                        _planHidden = true;
+                      }),
+                    ),
+            ),
 
           // Диктовка (27.12.2026): что телефон слышит, язык и «Готово».
           DictationStrip(field: _dictation),
@@ -5516,6 +5684,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       if (again == null || !mounted) return;
       scheduledAt = again;
     }
+    if (_planTooLate(l10n, scheduledAt)) return;
     if (!await _chooseImageSize() || !mounted) return;
     await _schedule(l10n, scheduledAt);
   }
@@ -5525,7 +5694,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     setState(() => _isSending = true);
     try {
       // Отложенная отправка уходит обычным путём — с цитатой.
-      final letter = await _outgoing(l10n, await _getBodyHtmlAsync());
+      final plan = _planToSend();
+      final letter = await _outgoing(l10n, _withPlan(l10n, await _getBodyHtmlAsync(), plan), plan: plan);
       await letter.queueAt(ref.read(offlineSendProvider), scheduledAt);
       unawaited(_applyControlOnSend(at: scheduledAt));
       _rememberCategories(at: scheduledAt);
@@ -5626,7 +5796,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       account: _fromAccount,
       recipients: [..._toRecipients, ..._ccRecipients, ..._bccRecipients],
       subject: _subjectController.text.trim(),
-      body: _authoredPlain,
+      // Название задачи или встречи тоже уйдёт получателям.
+      body: [_authoredPlain, if (_planToSend() case final p? when p.shared) p.title].join('\n'),
       attachmentNames: [for (final f in _attachments) f.name],
     );
     if (dlp != null && dlp.hasBlockingViolations) {
@@ -5698,6 +5869,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
 
   Future<void> _onSendGuarded(AppLocalizations l10n, AppSettings settings) async {
     if (!await _readyToSend(l10n) || !mounted) return;
+    if (_planTooLate(l10n)) return;
 
     // Фото во вложениях: как есть или уменьшить (1.7.2+109). Шторку смахнули —
     // письмо не уходит.
@@ -5799,7 +5971,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// Письмо таким, каким уйдёт, — одинаково для «Отправить» и «Отправить
   /// позже». Прежде «с отменой» уходил текст без оформления (`<br>` вместо
   /// HTML редактора): таблицы и списки терялись.
-  Future<OutgoingLetter> _outgoing(AppLocalizations l10n, String editorHtml) async {
+  Future<OutgoingLetter> _outgoing(AppLocalizations l10n, String editorHtml, {LetterPlan? plan}) async {
     final account = _fromAccount!;
     final bodyPlain = _bodyPlain;
     final bodyHtml = await _embedQuoteImages(_withQuote(editorHtml));
@@ -5824,6 +5996,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       requestReadReceipt: _readReceipt,
       quoteImages: await _quoteImagesRef(bodyHtml),
       dropDraft: _draftHeldForFiles(),
+      plan: plan,
     );
   }
 
@@ -5834,8 +6007,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// скачает их перед отправкой (1.6.18; раньше письмо уходило без них).
   Future<void> _sendWithUndo(AppLocalizations l10n, Duration window) async {
     final offlineSend = ref.read(offlineSendProvider);
-    final editorHtml = await _getBodyHtmlAsync();
-    final letter = await _outgoing(l10n, editorHtml);
+    final plan = _planToSend();
+    final editorHtml = _withPlan(l10n, await _getBodyHtmlAsync(), plan);
+    final letter = await _outgoing(l10n, editorHtml, plan: plan);
     // Сбой проверки не мешает отправке: письмо уйдёт обычным путём.
     final server = await _serverSendPlan(_fromAccount!, _styledBody(editorHtml)).catchError((Object e) {
       AppLogger.warning('Ответ или пересылка силами сервера: проверка не удалась — $e');
@@ -5940,6 +6114,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // Отправлено или удалено — из свёрнутых писем тоже.
     unawaited(_minimized.remove([_draftId, ?_serverDraft?.id, ?widget.draftId]));
     _copyTimer?.cancel();
+    _planTimer?.cancel();
     _forgetReplyDraft();
     _autosave?.savedAt.removeListener(_onDraftSaved);
     _autosave?.stopAutosave();
@@ -6031,6 +6206,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       deliveryReport: _requestDeliveryReport,
       readReceipt: _readReceipt,
       sendAt: _planned,
+      plan: _plan,
     );
   }
 

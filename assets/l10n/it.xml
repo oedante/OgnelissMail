@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Ancora nessun alias</string>
     <string name="newAliasEmail">Nuovo alias (email)</string>
     <string name="trustedSelfSignedHosts">Host autofirmati attendibili</string>
-    <string name="trustedHostsDesc">Per questi host sono accettati certificati autofirmati (ad esempio un proxy OAuth aziendale). Gli altri vengono convalidati in modo rigoroso.</string>
+    <string name="trustedHostsDesc">Il telefono non riconosce i certificati di questi server. L’app ricorda il primo e accetta solo quello; se cambia, chiede conferma. Gli altri server sono verificati rigorosamente.</string>
     <string name="listEmpty">Elenco vuoto</string>
     <string name="addHost">Aggiungi host</string>
     <string name="trustedHost">Host attendibile</string>
@@ -4803,4 +4803,14 @@
     <string name="actionFailedRetry">Operazione non riuscita. Riprovi</string>
     <string name="googleServicesOff">Calendario e contatti Google non collegati. Può collegarli nelle impostazioni dell’account</string>
     <string name="folderNotEmptied">Rimasti nella cartella: {n}. Provi a svuotarla di nuovo</string>
+    <string name="planTitle">Attività o riunione</string>
+    <string name="planAdd">Aggiungi al messaggio</string>
+    <string name="planAfterSend">Verrà creata dopo l’invio del messaggio</string>
+    <string name="planInvite">Invita i destinatari</string>
+    <string name="planInviteDesc">Tutti i destinatari in «A» riceveranno un invito</string>
+    <string name="planAssign">Assegna ai destinatari</string>
+    <string name="planAssignDesc">Il messaggio conterrà una riga con attività e scadenza; le risposte si raccolgono in «{section}»</string>
+    <string name="planForAll">con i destinatari</string>
+    <string name="planOffersSetting">Suggerisci attività o riunione</string>
+    <string name="planOffersSettingDesc">Quando scrivi una data nel messaggio: «12 marzo», «venerdì alle 15:00»</string>
 </resources>

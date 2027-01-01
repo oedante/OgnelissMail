@@ -23,6 +23,7 @@ import '../../data/providers/database_provider.dart';
 import '../../data/providers/shared_prefs_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/mail/draft_sync_service.dart';
+import '../../services/mail/letter_plan.dart';
 import '../../core/logging/app_logger.dart';
 import '../../widgets/ui/action_sheet.dart';
 import 'compose_window.dart';
@@ -60,6 +61,9 @@ class MinimizedLetter {
   /// отменяет — «Отправить» снова ставит письмо на то же время.
   final DateTime? sendAt;
 
+  /// Задача или встреча при письме (01.01.2027).
+  final LetterPlan? plan;
+
   const MinimizedLetter({
     required this.draftId,
     required this.accountId,
@@ -73,6 +77,7 @@ class MinimizedLetter {
     this.deliveryReport = false,
     this.readReceipt = false,
     this.sendAt,
+    this.plan,
   });
 
   Map<String, Object?> toJson() => {
@@ -88,6 +93,7 @@ class MinimizedLetter {
         if (deliveryReport) 'dsn': true,
         if (readReceipt) 'mdn': true,
         if (sendAt != null) 'send': sendAt!.millisecondsSinceEpoch,
+        if (plan != null) 'plan': plan!.toJson(),
       };
 
   static MinimizedLetter? fromJson(Object? v) {
@@ -107,6 +113,7 @@ class MinimizedLetter {
       deliveryReport: v['dsn'] == true,
       readReceipt: v['mdn'] == true,
       sendAt: v['send'] is int ? DateTime.fromMillisecondsSinceEpoch(v['send'] as int) : null,
+      plan: LetterPlan.fromJson(v['plan']),
     );
   }
 

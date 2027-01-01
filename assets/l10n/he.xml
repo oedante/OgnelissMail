@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">עדיין אין כינויים</string>
     <string name="newAliasEmail">כינוי חדש (אימייל)</string>
     <string name="trustedSelfSignedHosts">מארחים מהימנים עם תעודה בחתימה עצמית</string>
-    <string name="trustedHostsDesc">עבור מארחים אלה מתקבלות תעודות בחתימה עצמית (לדוגמה, שרת proxy ארגוני של OAuth). שאר המארחים נבדקים בקפדנות.</string>
+    <string name="trustedHostsDesc">הטלפון אינו מזהה את האישורים של שרתים אלה. האפליקציה זוכרת את האישור הראשון ומקבלת רק אותו; אם הוא משתנה, היא שואלת. שאר השרתים נבדקים בקפדנות.</string>
     <string name="listEmpty">הרשימה ריקה</string>
     <string name="addHost">הוסף מארח</string>
     <string name="trustedHost">מארח מהימן</string>
@@ -4828,4 +4828,14 @@
     <string name="actionFailedRetry">הפעולה נכשלה. נסו שוב</string>
     <string name="googleServicesOff">יומן Google ואנשי הקשר לא חוברו. אפשר לחבר אותם בהגדרות החשבון</string>
     <string name="folderNotEmptied">נותרו בתיקייה: {n}. נסו לרוקן אותה שוב</string>
+    <string name="planTitle">משימה או פגישה</string>
+    <string name="planAdd">הוספה להודעה</string>
+    <string name="planAfterSend">ייווצר לאחר שליחת ההודעה</string>
+    <string name="planInvite">הזמנת הנמענים</string>
+    <string name="planInviteDesc">כל מי שבשדה \"אל\" יקבל הזמנה לפגישה</string>
+    <string name="planAssign">הקצאה לנמענים</string>
+    <string name="planAssignDesc">בהודעה תופיע שורה עם המשימה והמועד; התשובות ייאספו ב\"{section}\"</string>
+    <string name="planForAll">עם הנמענים</string>
+    <string name="planOffersSetting">הצעת משימה או פגישה</string>
+    <string name="planOffersSettingDesc">כשכותבים תאריך בהודעה, למשל 12.03 15:00</string>
 </resources>

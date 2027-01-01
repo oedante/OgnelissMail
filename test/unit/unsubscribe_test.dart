@@ -69,19 +69,4 @@ void main() {
       expect(ListUnsubscribe.parse('{broken'), isNull);
     });
   });
-
-  group('senderAuthenticated', () {
-    test('dkim/dmarc pass', () {
-      expect(senderAuthenticated('mx.google.com; dkim=pass header.i=@shop.ru; spf=pass; dmarc=pass'), isTrue);
-      expect(senderAuthenticated('mx; dmarc=pass (p=REJECT)'), isTrue);
-    });
-
-    test('провал или нет данных — нет', () {
-      expect(senderAuthenticated(null), isFalse);
-      expect(senderAuthenticated(''), isFalse);
-      expect(senderAuthenticated('mx; spf=pass'), isFalse);
-      expect(senderAuthenticated('mx; dkim=pass; dmarc=fail'), isFalse);
-      expect(senderAuthenticated('mx; dkim=pass; spf=fail'), isFalse);
-    });
-  });
 }

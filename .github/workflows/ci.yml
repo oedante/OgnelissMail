@@ -28,6 +28,10 @@
 #    каждый push — это ~30 минут Actions): окно письма, редактор и замеры
 #    скорости (integration_test/emulator_test.dart, tool/perf/README.md).
 #
+# Действия GitHub — по точному коммиту, версия рядом комментарием (ревизия
+# 02.01.2027): метку «v2» владелец действия может переставить на другой код, а
+# сборка видит ключ загрузки. Следит test/unit/workflows_test.dart.
+#
 # 23.10.2026 (аудит движка 07.10, п. 5): Flutter — текущий stable (pubspec
 # требует Flutter 3.50+ и Dart 3.14+ с 20.12.2026).
 
@@ -76,14 +80,19 @@ concurrency:
   group: ci-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
+# Заданиям — только чтение; кому нужна запись (выпуск, снимки, профиль),
+# указывает это у себя.
+permissions:
+  contents: read
+
 jobs:
   analyze-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: 'stable'
           cache: true
@@ -157,7 +166,7 @@ jobs:
       - name: Vulnerabilities (OSV-Scanner)
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         continue-on-error: true
-        uses: google/osv-scanner-action/osv-scanner-action@v2.7.0
+        uses: google/osv-scanner-action/osv-scanner-action@b1d267aea5211fa648d9d442fa64b90dbdcbdd36 # v2.7.0
         with:
           scan-args: |-
             --format=json
@@ -176,9 +185,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '24'
 
@@ -205,14 +214,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: 'zulu'
           java-version: '21'
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: 'stable'
           cache: true
@@ -271,7 +280,7 @@ jobs:
         if: always()
         run: rm -f config/dart_defines.json android/key.properties "$RUNNER_TEMP/upload-keystore.jks"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ogneliss-android-${{ github.sha }}
           path: |
@@ -286,8 +295,8 @@ jobs:
     timeout-minutes: 60
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v5
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: 'stable'
           cache: true
@@ -330,7 +339,7 @@ jobs:
         run: |
           mkdir -p out
           cd build/ios/iphoneos && zip -qry ../../../out/ogneliss-ios-unsigned.zip Runner.app
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ogneliss-ios-${{ github.sha }}
           path: out/*
@@ -343,8 +352,8 @@ jobs:
     timeout-minutes: 60
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v5
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: 'stable'
           cache: true
@@ -402,7 +411,7 @@ jobs:
         run: |
           mkdir -p out
           cd build/macos/Build/Products/Release && ditto -c -k --keepParent *.app ../../../../../out/ogneliss-macos.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ogneliss-macos-${{ github.sha }}
           path: out/*
@@ -418,8 +427,8 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v5
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: 'stable'
           cache: true
@@ -478,7 +487,7 @@ jobs:
           # папке UserData рядом с программой (lib/core/platform/portable_mode_io.dart).
           cp tool/windows/portable.txt build/windows/x64/runner/Release/portable.txt
           cd build/windows/x64/runner/Release && 7z a -tzip ../../../../../out/ogneliss-windows-portable.zip . > /dev/null
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ogneliss-windows-${{ github.sha }}
           path: out/*
@@ -491,8 +500,8 @@ jobs:
     timeout-minutes: 60
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v5
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: 'stable'
           cache: true
@@ -528,7 +537,7 @@ jobs:
         run: |
           mkdir -p out
           tar -czf out/ogneliss-linux-x64.tar.gz -C build/linux/x64/release/bundle .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ogneliss-linux-${{ github.sha }}
           path: out/*
@@ -545,9 +554,9 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: 'stable'
           cache: true
@@ -584,7 +593,7 @@ jobs:
           git commit -q -m "shots ${{ github.sha }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" shots
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: screens-${{ github.sha }}
@@ -609,7 +618,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       # Аппаратное ускорение эмулятора (KVM) — как советует
       # android-emulator-runner; без него x86_64 не запускается.
@@ -619,12 +628,12 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: 'zulu'
           java-version: '21'
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: 'stable'
           cache: true
@@ -649,7 +658,7 @@ jobs:
       # загружает систему с нуля — несколько минут. Ключ — версия Android,
       # образ и устройство: поменяли что-то из них — поменять и ключ.
       - name: AVD cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: avd-cache
         with:
           path: |
@@ -659,7 +668,7 @@ jobs:
 
       - name: Create AVD and snapshot
         if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
           target: google_apis
@@ -673,7 +682,7 @@ jobs:
       # Анимации системы не выключаются: переходы экранов — часть того, что
       # меряется, как на телефоне. Ожидания в тестах — по событиям, не паузы.
       - name: Integration tests on the emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
           target: google_apis
@@ -694,7 +703,7 @@ jobs:
           python3 tool/perf/perf_check.py extract emulator-machine.jsonl emulator-logcat.txt -o perf-results.json
           python3 tool/perf/perf_check.py compare perf-results.json --summary "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ !cancelled() }}
         with:
           name: emulator-${{ github.sha }}
@@ -719,7 +728,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Enable KVM
         run: |
@@ -727,12 +736,12 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: 'zulu'
           java-version: '21'
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: 'stable'
           cache: true
@@ -749,7 +758,7 @@ jobs:
         run: flutter build apk --config-only
 
       - name: AVD cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: avd-cache
         with:
           path: |
@@ -759,7 +768,7 @@ jobs:
 
       - name: Create AVD and snapshot
         if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
           target: google_apis
@@ -771,7 +780,7 @@ jobs:
           script: echo "AVD snapshot for the cache"
 
       - name: Generate baseline profile
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
           target: google_apis
@@ -798,7 +807,7 @@ jobs:
           git commit -m "Базовый профиль запуска: снят на эмуляторе в CI (${GITHUB_SHA::7})"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ !cancelled() }}
         with:
           name: baseline-profile-${{ github.sha }}
@@ -824,14 +833,14 @@ jobs:
     steps:
       # Текст страницы выпуска — «Что нового» из docs/release/STORE_NOTES_<версия>.md
       # (1.10.0): раньше там был только список коммитов.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           sparse-checkout: |
             docs/release
             tool/dev
       - name: Release notes
-        run: python3 tool/dev/release_body.py "${{ github.ref_name }}" -o "$RUNNER_TEMP/release_body.md"
-      - uses: actions/download-artifact@v4
+        run: python3 tool/dev/release_body.py "$GITHUB_REF_NAME" -o "$RUNNER_TEMP/release_body.md"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: ogneliss-*-${{ github.sha }}
           path: out
@@ -841,13 +850,13 @@ jobs:
           find . -type f \( -name '*.apk' -o -name '*.zip' -o -name '*.tar.gz' \) -print0 \
             | sort -z | xargs -0 sha256sum | sed 's#  \./.*/#  #' > SHA256SUMS.txt
           cat SHA256SUMS.txt
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-path: |
             out/**/*.apk
             out/**/*.zip
             out/**/*.tar.gz
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           name: Ogneliss Mail ${{ github.ref_name }}
           body_path: ${{ runner.temp }}/release_body.md

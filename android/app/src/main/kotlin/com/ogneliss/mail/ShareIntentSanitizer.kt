@@ -90,6 +90,18 @@ object ShareIntentSanitizer {
         return roots.any { p == it || p.startsWith(it + File.separator) }
     }
 
+    /**
+     * Поставщик файлов — этого приложения. Перед именем в адресе может стоять
+     * номер пользователя («0@имя»): система его отбрасывает, поэтому
+     * сравнивается имя без него, а владельца называет сама система
+     * (ревизия 02.01.2027).
+     */
+    private fun isOwn(ctx: Context, uri: Uri): Boolean {
+        val name = uri.authority?.substringAfterLast('@') ?: return true
+        if (name.startsWith(ctx.packageName, ignoreCase = true)) return true
+        return runCatching { ctx.packageManager.resolveContentProvider(name, 0)?.packageName }.getOrNull() == ctx.packageName
+    }
+
     private fun copySafe(ctx: Context, uri: Uri, root: File): Uri? {
         when (uri.scheme?.lowercase()) {
             "content" -> {
@@ -99,7 +111,7 @@ object ShareIntentSanitizer {
                 // «Поделиться» (вложение → Ogneliss Mail: раньше «ничего не
                 // происходило»): берётся только из каталога share_plus в кэше,
                 // куда плагин «Поделиться» кладёт отдаваемые копии.
-                if (uri.authority?.startsWith(ctx.packageName) == true) {
+                if (isOwn(ctx, uri)) {
                     return ownShared(ctx, uri, root)
                 }
             }

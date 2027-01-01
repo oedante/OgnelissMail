@@ -59,52 +59,58 @@ class NativeAndroidHttpClient extends http.BaseClient {
     // Сертификаты, принятые пользователем по отпечатку для этого хоста, и
     // доверенные домены — проверку сертификата делает Kotlin, синхронно.
     final svc = CertificatePinningBridge.instance;
-    final trust = svc?.nativeTrustFor(request.url.host);
     Map<String, dynamic>? res;
-    try {
-      res = await _ch.invokeMapMethod<String, dynamic>('send', {
-        'method': request.method,
-        'clientAlias': ?alias,
-        'url': request.url.toString(),
-        'headers': Map<String, String>.from(request.headers),
-        'body': body,
-        // Ping держит соединение до ~15 мин; дальше ограничивает вызывающий.
-        'timeoutMs': 20 * 60 * 1000,
-        'trustedSha256': trust?.fingerprints ?? const <String>[],
-        'acceptAny': trust?.acceptAny ?? false,
-        // Закрепление администратора: сверяется и после успешной системной
-        // проверки (решение владельца 08.11.2026). Пусто — правил нет.
-        'strictSha256': trust?.strict ?? const <String>[],
-        'strict': trust?.strict != null,
-        'extraCas': TrustedCaStore.instance?.extraForNativeHost(request.url.host) ?? const <Uint8List>[],
-        // Организация запретила доверять сертификатам самому (MDM): без
-        // установленных на устройство пользователем.
-        'systemOnly': !(TrustedCaStore.instance?.userTrustAllowed ?? true),
-      });
-    } on MissingPluginException {
-      // Канала нет (тесты, старая сборка без плагина). На dart:io НЕ
-      // переключаемся: шлюз ответит 403 и продлит блокировку адреса —
-      // это помешало бы и основному приложению. Запрос не отправляется.
-      _noChannel = true;
-      throw http.ClientException(
-          'Режим совместимости со шлюзом: системный сетевой стек недоступен '
-          '— запрос не отправлен',
-          request.url);
-    } on PlatformException catch (e) {
-      final d = e.details;
-      if (e.code == 'CERT' && d is Map && svc != null) {
-        // Запоминаем отказ — экран входа предложит доверять сертификату.
-        svc.evaluateDer(
-          der: (d['der'] as Uint8List?) ?? Uint8List(0),
-          subject: d['subject'] as String? ?? '',
-          issuer: d['issuer'] as String? ?? '',
-          validFrom: DateTime.fromMillisecondsSinceEpoch((d['notBefore'] as num?)?.toInt() ?? 0),
-          validTo: DateTime.fromMillisecondsSinceEpoch((d['notAfter'] as num?)?.toInt() ?? 0),
-          host: request.url.host,
-          port: request.url.hasPort ? request.url.port : 443,
-        );
+    // Второй проход — только для сервера доверенного домена, которого ещё не
+    // видели: сертификат запомнен, и запрос (он не ушёл) повторяется.
+    for (var again = false; ; again = true) {
+      final trust = svc?.nativeTrustFor(request.url.host);
+      try {
+        res = await _ch.invokeMapMethod<String, dynamic>('send', {
+          'method': request.method,
+          'clientAlias': ?alias,
+          'url': request.url.toString(),
+          'headers': Map<String, String>.from(request.headers),
+          'body': body,
+          // Ping держит соединение до ~15 мин; дальше ограничивает вызывающий.
+          'timeoutMs': 20 * 60 * 1000,
+          'trustedSha256': trust?.fingerprints ?? const <String>[],
+          'acceptAny': trust?.acceptAny ?? false,
+          // Закрепление администратора: сверяется и после успешной системной
+          // проверки (решение владельца 08.11.2026). Пусто — правил нет.
+          'strictSha256': trust?.strict ?? const <String>[],
+          'strict': trust?.strict != null,
+          'extraCas': TrustedCaStore.instance?.extraForNativeHost(request.url.host) ?? const <Uint8List>[],
+          // Организация запретила доверять сертификатам самому (MDM): без
+          // установленных на устройство пользователем.
+          'systemOnly': !(TrustedCaStore.instance?.userTrustAllowed ?? true),
+        });
+      } on MissingPluginException {
+        // Канала нет (тесты, старая сборка без плагина). На dart:io НЕ
+        // переключаемся: шлюз ответит 403 и продлит блокировку адреса —
+        // это помешало бы и основному приложению. Запрос не отправляется.
+        _noChannel = true;
+        throw http.ClientException(
+            'Режим совместимости со шлюзом: системный сетевой стек недоступен '
+            '— запрос не отправлен',
+            request.url);
+      } on PlatformException catch (e) {
+        final d = e.details;
+        if (e.code == 'CERT' && d is Map && svc != null) {
+          // Запоминаем отказ — экран входа предложит доверять сертификату.
+          final now = svc.evaluateDer(
+            der: (d['der'] as Uint8List?) ?? Uint8List(0),
+            subject: d['subject'] as String? ?? '',
+            issuer: d['issuer'] as String? ?? '',
+            validFrom: DateTime.fromMillisecondsSinceEpoch((d['notBefore'] as num?)?.toInt() ?? 0),
+            validTo: DateTime.fromMillisecondsSinceEpoch((d['notAfter'] as num?)?.toInt() ?? 0),
+            host: request.url.host,
+            port: request.url.hasPort ? request.url.port : 443,
+          );
+          if (now && !again) continue;
+        }
+        throw http.ClientException(e.message ?? e.code, request.url);
       }
-      throw http.ClientException(e.message ?? e.code, request.url);
+      break;
     }
     if (res == null) throw http.ClientException('нет ответа', request.url);
     final bytes = res['body'] as Uint8List? ?? Uint8List(0);

@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Zatiaľ žiadne aliasy</string>
     <string name="newAliasEmail">Nový alias (e-mail)</string>
     <string name="trustedSelfSignedHosts">Dôveryhodné hostiteľské servery s vlastnoručne podpísaným certifikátom</string>
-    <string name="trustedHostsDesc">Pre týchto hostiteľov sa akceptujú vlastnoručne podpísané certifikáty (napr. firemný proxy server OAuth). Ostatné sa overujú prísne.</string>
+    <string name="trustedHostsDesc">Telefón certifikáty týchto serverov nepozná. Aplikácia si zapamätá prvý a prijíma iba ten; keď sa zmení, opýta sa. Ostatné servery sa kontrolujú prísne.</string>
     <string name="listEmpty">Zoznam je prázdny</string>
     <string name="addHost">Pridať hostiteľa</string>
     <string name="trustedHost">Dôveryhodný hostiteľ</string>
@@ -4836,4 +4836,14 @@
     <string name="actionFailedRetry">Nepodarilo sa. Skúste to znova</string>
     <string name="googleServicesOff">Kalendár a kontakty Google nie sú pripojené. Pripojíte ich v nastaveniach účtu</string>
     <string name="folderNotEmptied">V priečinku zostalo: {n}. Skúste ho vyprázdniť znova</string>
+    <string name="planTitle">Úloha alebo schôdzka</string>
+    <string name="planAdd">Pridať k správe</string>
+    <string name="planAfterSend">Vytvorí sa po odoslaní správy</string>
+    <string name="planInvite">Pozvať príjemcov</string>
+    <string name="planInviteDesc">Všetci v poli „Komu“ dostanú pozvánku</string>
+    <string name="planAssign">Prideliť príjemcom</string>
+    <string name="planAssignDesc">Správa bude mať riadok s úlohou a termínom; odpovede sa zhromaždia v „{section}“</string>
+    <string name="planForAll">s príjemcami</string>
+    <string name="planOffersSetting">Navrhovať úlohu alebo schôdzku</string>
+    <string name="planOffersSettingDesc">Keď v správe napíšete dátum, napríklad 12.03. 15:00</string>
 </resources>

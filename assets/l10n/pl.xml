@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Brak aliasów</string>
     <string name="newAliasEmail">Nowy alias (e-mail)</string>
     <string name="trustedSelfSignedHosts">Zaufane hosty z certyfikatem własnym</string>
-    <string name="trustedHostsDesc">Dla tych hostów akceptowane są certyfikaty z podpisem własnym (np. firmowy serwer proxy OAuth). Pozostałe są weryfikowane rygorystycznie.</string>
+    <string name="trustedHostsDesc">Telefon nie zna certyfikatów tych serwerów. Aplikacja zapamięta pierwszy i będzie akceptować tylko jego, a gdy się zmieni — zapyta. Pozostałe serwery są sprawdzane ściśle.</string>
     <string name="listEmpty">Lista jest pusta</string>
     <string name="addHost">Dodaj host</string>
     <string name="trustedHost">Zaufany host</string>
@@ -4857,4 +4857,14 @@
     <string name="actionFailedRetry">Nie udało się. Spróbuj ponownie</string>
     <string name="googleServicesOff">Kalendarz i kontakty Google nie są połączone. Połącz je w ustawieniach konta</string>
     <string name="folderNotEmptied">Pozostało w folderze: {n}. Spróbuj opróżnić go ponownie</string>
+    <string name="planTitle">Zadanie lub spotkanie</string>
+    <string name="planAdd">Dodaj do wiadomości</string>
+    <string name="planAfterSend">Zostanie utworzone po wysłaniu wiadomości</string>
+    <string name="planInvite">Zaproś odbiorców</string>
+    <string name="planInviteDesc">Wszyscy z pola „Do” otrzymają zaproszenie</string>
+    <string name="planAssign">Przydziel odbiorcom</string>
+    <string name="planAssignDesc">W wiadomości będzie wiersz z zadaniem i terminem; odpowiedzi zbiorą się w „{section}”</string>
+    <string name="planForAll">z odbiorcami</string>
+    <string name="planOffersSetting">Proponuj zadanie lub spotkanie</string>
+    <string name="planOffersSettingDesc">Gdy w wiadomości wpiszesz datę, na przykład 12.03, 15:00</string>
 </resources>

@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Henüz takma ad yok</string>
     <string name="newAliasEmail">Yeni takma ad (e-posta)</string>
     <string name="trustedSelfSignedHosts">Güvenilen kendinden imzalı ana makineler</string>
-    <string name="trustedHostsDesc">Bu ana makineler için kendinden imzalı sertifikalar kabul edilir (örneğin kurumsal bir OAuth proxy\'si). Diğerleri sıkı biçimde doğrulanır.</string>
+    <string name="trustedHostsDesc">Telefon bu sunucuların sertifikalarını tanımıyor. Uygulama ilkini hatırlar ve yalnızca onu kabul eder; değişirse sorar. Diğer sunucular sıkı biçimde denetlenir.</string>
     <string name="listEmpty">Liste boş</string>
     <string name="addHost">Ana makine ekle</string>
     <string name="trustedHost">Güvenilen ana makine</string>
@@ -4797,4 +4797,14 @@
     <string name="actionFailedRetry">Olmadı. Tekrar deneyin</string>
     <string name="googleServicesOff">Google Takvim ve kişiler bağlanmadı. Hesap ayarlarından bağlayabilirsiniz</string>
     <string name="folderNotEmptied">Klasörde kalan: {n}. Yeniden boşaltmayı deneyin</string>
+    <string name="planTitle">Görev veya toplantı</string>
+    <string name="planAdd">İletiye ekle</string>
+    <string name="planAfterSend">İleti gönderilince oluşturulur</string>
+    <string name="planInvite">Alıcıları davet et</string>
+    <string name="planInviteDesc">“Kime” alanındaki herkese toplantı daveti gider</string>
+    <string name="planAssign">Alıcılara ata</string>
+    <string name="planAssignDesc">İletiye görev ve son tarih satırı eklenir; yanıtlar “{section}” bölümünde toplanır</string>
+    <string name="planForAll">alıcılarla</string>
+    <string name="planOffersSetting">Görev veya toplantı öner</string>
+    <string name="planOffersSettingDesc">İletiye tarih yazdığınızda, örneğin 12.03 15:00</string>
 </resources>

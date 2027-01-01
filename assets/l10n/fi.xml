@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Ei vielä aliaksia</string>
     <string name="newAliasEmail">Uusi alias (sähköposti)</string>
     <string name="trustedSelfSignedHosts">Luotetut isännät, joilla on itse allekirjoitetut varmenteet</string>
-    <string name="trustedHostsDesc">Itse allekirjoitetut varmenteet hyväksytään näille isännille (esim. yrityksen OAuth-välityspalvelin). Muut tarkistetaan tiukasti.</string>
+    <string name="trustedHostsDesc">Puhelin ei tunne näiden palvelinten varmenteita. Sovellus muistaa ensimmäisen ja hyväksyy vain sen; jos se vaihtuu, sovellus kysyy. Muut palvelimet tarkistetaan tiukasti.</string>
     <string name="listEmpty">Tyhjä</string>
     <string name="addHost">Lisää isäntä</string>
     <string name="trustedHost">Luotettu isäntä</string>
@@ -4803,4 +4803,14 @@
     <string name="actionFailedRetry">Ei onnistunut. Yritä uudelleen</string>
     <string name="googleServicesOff">Google-kalenteria ja yhteystietoja ei yhdistetty. Yhdistä ne tilin asetuksissa</string>
     <string name="folderNotEmptied">Kansioon jäi: {n}. Yritä tyhjentää se uudelleen</string>
+    <string name="planTitle">Tehtävä tai kokous</string>
+    <string name="planAdd">Lisää viestiin</string>
+    <string name="planAfterSend">Luodaan, kun viesti on lähetetty</string>
+    <string name="planInvite">Kutsu vastaanottajat</string>
+    <string name="planInviteDesc">Kaikki Vastaanottaja-kentässä saavat kokouskutsun</string>
+    <string name="planAssign">Anna vastaanottajille</string>
+    <string name="planAssignDesc">Viestiin tulee rivi, jossa on tehtävä ja määräaika; vastaukset kootaan kohtaan ”{section}”</string>
+    <string name="planForAll">vastaanottajien kanssa</string>
+    <string name="planOffersSetting">Ehdota tehtävää tai kokousta</string>
+    <string name="planOffersSettingDesc">Kun kirjoitat viestiin päivämäärän, esimerkiksi 12.03. klo 15:00</string>
 </resources>

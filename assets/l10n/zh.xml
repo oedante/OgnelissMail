@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">暂无别名</string>
     <string name="newAliasEmail">新别名（电子邮件）</string>
     <string name="trustedSelfSignedHosts">受信任的自签名主机</string>
-    <string name="trustedHostsDesc">这些主机接受自签名证书（例如企业 OAuth 代理）。其他主机将进行严格验证。</string>
+    <string name="trustedHostsDesc">手机无法识别这些服务器的证书。应用会记住第一个证书，并且只接受它；如果证书更换，应用会询问。其他服务器会严格检查。</string>
     <string name="listEmpty">空</string>
     <string name="addHost">添加主机</string>
     <string name="trustedHost">受信任的主机</string>
@@ -4776,4 +4776,14 @@
     <string name="actionFailedRetry">操作未成功，请重试</string>
     <string name="googleServicesOff">Google 日历和通讯录未连接。可在账户设置中连接</string>
     <string name="folderNotEmptied">文件夹中剩余：{n}。请再次尝试清空</string>
+    <string name="planTitle">任务或会议</string>
+    <string name="planAdd">添加到邮件</string>
+    <string name="planAfterSend">邮件发出后创建</string>
+    <string name="planInvite">邀请收件人</string>
+    <string name="planInviteDesc">“收件人”中的每个人都会收到会议邀请</string>
+    <string name="planAssign">指派给收件人</string>
+    <string name="planAssignDesc">邮件中会加入一行任务和截止日期，回复汇总在“{section}”</string>
+    <string name="planForAll">含收件人</string>
+    <string name="planOffersSetting">建议创建任务或会议</string>
+    <string name="planOffersSettingDesc">当您在邮件中写到日期时，例如 12.03 15:00</string>
 </resources>

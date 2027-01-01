@@ -12,6 +12,7 @@
 // - всё остальное (javascript:, file:, cid: …) не открывается.
 
 import 'dart:async';
+import 'package:mail_engine/mail_engine.dart' show readableDomain;
 import 'package:material_ui/material_ui.dart';
 import '../theme/app_icons.dart';
 import '../theme/tokens.dart';
@@ -46,7 +47,7 @@ class LinkOpener {
   LinkOpener._();
 
   static final _domainInText =
-      RegExp(r'(?:https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?:[/:?#]|$|\s)', caseSensitive: false);
+      RegExp(r'(?:https?://)?((?:[a-z0-9а-яё-]+\.)+(?:xn--[a-z0-9-]+|[a-zа-яё]{2,}))(?:[/:?#]|$|\s)', caseSensitive: false);
   static final _ipHost = RegExp(r'^\d{1,3}(\.\d{1,3}){3}$');
 
   /// Домен, похожий на чужой (план 08.11.2026 п. 2): в одной части адреса
@@ -159,8 +160,10 @@ class LinkOpener {
       final m = _domainInText.firstMatch(text);
       if (m != null) {
         shown = m.group(1)!;
-        final s = shown.startsWith('www.') ? shown.substring(4) : shown;
-        final h = host.startsWith('www.') ? host.substring(4) : host;
+        // «почта.рф» и «xn--…» — одна запись.
+        final w = readableDomain(shown), t = readableDomain(host);
+        final s = w.startsWith('www.') ? w.substring(4) : w;
+        final h = t.startsWith('www.') ? t.substring(4) : t;
         // Совпадение — тот же домен или поддомен в любую сторону.
         mismatch = !(h == s || h.endsWith('.$s') || s.endsWith('.$h'));
       }

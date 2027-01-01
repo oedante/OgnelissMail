@@ -470,6 +470,14 @@ class MailSettingsScreen extends ConsumerWidget {
               value: f.readReceipts,
               onChanged: fn.setReadReceipts,
             ),
+            // Дата в письме — предложить задачу или встречу (01.01.2027).
+            SettingsSwitchItem(
+              icon: AppIcons.event,
+              title: l10n.tr('planOffersSetting'),
+              subtitle: l10n.tr('planOffersSettingDesc'),
+              value: f.planOffers,
+              onChanged: fn.setPlanOffers,
+            ),
             // Согласие отправлять звук диктовки (27.12.2026); сама диктовка —
             // кнопка с микрофоном в письме.
             if (Dictation.supported)

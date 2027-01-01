@@ -11,6 +11,7 @@ import '../../core/logging/app_logger.dart';
 import '../../core/platform/file_pick.dart' show ChosenFile;
 import '../../data/models/email_model.dart';
 import '../../services/mail/image_shrink.dart';
+import '../../services/mail/letter_plan.dart';
 import '../../services/mail/offline_send_service.dart';
 
 /// Вложение письма: имя, тип и содержимое.
@@ -36,6 +37,9 @@ class OutgoingLetter {
   final ({String accountId, String emailId})? quoteImages;
   final ({String accountId, String id, String folderId})? dropDraft;
 
+  /// Задача или встреча, которая создаётся, когда письмо ушло.
+  final LetterPlan? plan;
+
   const OutgoingLetter({
     required this.accountId,
     required this.fromEmail,
@@ -55,6 +59,7 @@ class OutgoingLetter {
     this.requestReadReceipt = false,
     this.quoteImages,
     this.dropDraft,
+    this.plan,
   });
 
   /// В «Исходящие» на время [at].
@@ -75,6 +80,7 @@ class OutgoingLetter {
         requestReadReceipt: requestReadReceipt,
         quoteImages: quoteImages,
         dropDraft: dropDraft,
+        plan: plan,
         scheduledAt: at,
       );
 
@@ -100,6 +106,7 @@ class OutgoingLetter {
         requestReadReceipt: requestReadReceipt,
         quoteImages: quoteImages,
         dropDraft: dropDraft,
+        plan: plan,
         window: window,
         server: server,
       );

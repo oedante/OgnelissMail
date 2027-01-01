@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Aucun alias pour l’instant</string>
     <string name="newAliasEmail">Nouvel alias (e-mail)</string>
     <string name="trustedSelfSignedHosts">Hôtes auto-signés approuvés</string>
-    <string name="trustedHostsDesc">Les certificats auto-signés sont acceptés pour ces hôtes (p. ex. un proxy OAuth d’entreprise). Les autres sont vérifiés strictement.</string>
+    <string name="trustedHostsDesc">Le téléphone ne reconnaît pas les certificats de ces serveurs. L’app retient le premier et n’accepte que lui ; s’il change, elle demande. Les autres serveurs sont vérifiés strictement.</string>
     <string name="listEmpty">Liste vide</string>
     <string name="addHost">Ajouter un hôte</string>
     <string name="trustedHost">Hôte approuvé</string>
@@ -4809,4 +4809,14 @@
     <string name="actionFailedRetry">Échec. Réessayez</string>
     <string name="googleServicesOff">L’agenda et les contacts Google ne sont pas connectés. Connectez-les dans les réglages du compte</string>
     <string name="folderNotEmptied">Restants dans le dossier : {n}. Essayez de le vider à nouveau</string>
+    <string name="planTitle">Tâche ou réunion</string>
+    <string name="planAdd">Ajouter au message</string>
+    <string name="planAfterSend">Créée une fois le message envoyé</string>
+    <string name="planInvite">Inviter les destinataires</string>
+    <string name="planInviteDesc">Chaque destinataire du champ « À » reçoit une invitation</string>
+    <string name="planAssign">Confier aux destinataires</string>
+    <string name="planAssignDesc">Le message contiendra une ligne avec la tâche et l’échéance ; les réponses seront réunies dans « {section} »</string>
+    <string name="planForAll">avec les destinataires</string>
+    <string name="planOffersSetting">Proposer une tâche ou une réunion</string>
+    <string name="planOffersSettingDesc">Quand vous écrivez une date dans un message : « 12 mars », « vendredi à 15:00 »</string>
 </resources>

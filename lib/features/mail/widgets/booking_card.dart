@@ -20,7 +20,6 @@ import '../../../data/models/email_model.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/booking_parser.dart';
-import '../../../services/mail/unsubscribe_service.dart' show senderAuthenticated;
 import '../../../services/security/sender_safety_service.dart';
 import '../../../core/utils/clock_format.dart';
 
@@ -123,7 +122,7 @@ class _BookingCardsState extends ConsumerState<BookingCards> {
 
   @override
   Widget build(BuildContext context) {
-    if (_danger || !senderAuthenticated(widget.email.authResults)) return const SizedBox.shrink();
+    if (_danger || !SenderSafetyService.confirmed(widget.account, widget.email)) return const SizedBox.shrink();
     if (!identical(_parsedFrom, widget.rawHtml)) {
       _parsedFrom = widget.rawHtml;
       _items = BookingParser.parseHtml(widget.rawHtml).where((b) => b.start != null).take(4).toList();

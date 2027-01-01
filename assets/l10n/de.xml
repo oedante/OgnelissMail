@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Noch keine Aliasse</string>
     <string name="newAliasEmail">Neuer Alias (E-Mail)</string>
     <string name="trustedSelfSignedHosts">Vertrauenswürdige selbstsignierte Hosts</string>
-    <string name="trustedHostsDesc">Für diese Hosts werden selbstsignierte Zertifikate akzeptiert (z. B. ein Unternehmens-OAuth-Proxy). Alle anderen werden streng geprüft.</string>
+    <string name="trustedHostsDesc">Das Gerät kennt die Zertifikate dieser Server nicht. Die App merkt sich das erste und akzeptiert nur dieses; ändert es sich, fragt sie nach. Alle anderen Server werden streng geprüft.</string>
     <string name="listEmpty">Liste ist leer</string>
     <string name="addHost">Host hinzufügen</string>
     <string name="trustedHost">Vertrauenswürdiger Host</string>
@@ -4803,4 +4803,14 @@
     <string name="actionFailedRetry">Hat nicht geklappt. Versuchen Sie es erneut</string>
     <string name="googleServicesOff">Google Kalender und Kontakte sind nicht verbunden. Verbinden Sie sie in den Kontoeinstellungen</string>
     <string name="folderNotEmptied">Im Ordner verblieben: {n}. Versuchen Sie erneut, ihn zu leeren</string>
+    <string name="planTitle">Aufgabe oder Termin</string>
+    <string name="planAdd">Zur E-Mail hinzufügen</string>
+    <string name="planAfterSend">Wird erstellt, sobald die E-Mail gesendet ist</string>
+    <string name="planInvite">Empfänger einladen</string>
+    <string name="planInviteDesc">Alle unter „An“ erhalten eine Termineinladung</string>
+    <string name="planAssign">An Empfänger vergeben</string>
+    <string name="planAssignDesc">Die E-Mail erhält eine Zeile mit Aufgabe und Frist; Antworten sammeln sich unter „{section}“</string>
+    <string name="planForAll">mit Empfängern</string>
+    <string name="planOffersSetting">Aufgabe oder Termin vorschlagen</string>
+    <string name="planOffersSettingDesc">Wenn in der E-Mail ein Datum steht: „morgen“, „Freitag um 15:00“</string>
 </resources>

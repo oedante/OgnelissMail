@@ -4628,12 +4628,12 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       color = ok ? AppColors.successText(context) : AppColors.warningText(context);
       title = name.isEmpty ? l10n.tr('smimeSignedMail') : l10n.tr('smimeSignedBy').replaceAll('{name}', name);
       final signerMail = s.signer?.emails ?? const <String>[];
-      final notSelf = ok && signerMail.isNotEmpty &&
-          !signerMail.any((m) => m.toLowerCase() == email.from.email.toLowerCase());
+      // Сертификат без адреса отправителя не подтверждает (02.01.2027).
+      final notSelf = ok && !signerMail.any((m) => m.toLowerCase() == email.from.email.toLowerCase());
       sub = !ok
           ? l10n.tr('smimeSigBad')
           : notSelf
-              ? l10n.tr('smimeSigNotSelf').replaceAll('{email}', signerMail.join(', '))
+              ? l10n.tr('smimeSigNotSelf').replaceAll('{email}', signerMail.isEmpty ? name : signerMail.join(', '))
               : l10n.tr('smimeSigOk');
       // Удостоверяющие центры организации: чужой или отозванный сертификат —
       // такое же предупреждение, как испорченная подпись.

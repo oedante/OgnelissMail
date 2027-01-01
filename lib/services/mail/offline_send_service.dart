@@ -30,9 +30,12 @@ import '../../features/mail/providers/mail_providers.dart';
 import '../../features/compose/providers/attachment_limit_provider.dart';
 import '../../features/settings/providers/settings_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../assignments/assignment_service.dart' show assignmentServiceProvider;
+import '../calendar/quick_create_service.dart' show quickCreateProvider;
 import '../sync/sync_service.dart';
 import 'attachment_cache_service.dart' show attachmentCacheProvider;
 import 'draft_files.dart';
+import 'letter_plan.dart';
 import 'sent_placeholder.dart';
 import 'engine/mail_engine_service.dart' show MailEngineService, mailEngineServiceProvider;
 import 'draft_autosave_service.dart' show DraftData, draftAutosaveProvider;
@@ -445,6 +448,7 @@ class OfflineSendService {
     required bool dsn,
     required bool mdn,
     ServerSend? server,
+    LetterPlan? plan,
   }) =>
       {
         'to': _addrsJson(to),
@@ -474,6 +478,8 @@ class OfflineSendService {
         // Ответ или пересылка силами Exchange ([ServerSend]); остальное
         // письмо — запасной путь, если сервер откажет.
         if (server != null) 'server': server.toJson(),
+        // Задача или встреча при письме: создаётся, когда оно ушло.
+        if (plan != null) 'plan': plan.toJson(),
       };
 
   /// Запланировать отправку письма на заданное время [scheduledAt].
@@ -497,6 +503,7 @@ class OfflineSendService {
     bool requestReadReceipt = false,
     ({String accountId, String emailId})? quoteImages,
     ({String accountId, String id, String folderId})? dropDraft,
+    LetterPlan? plan,
   }) async {
     final label = sensitivity ?? await _labelFor(accountId, [...to, ...cc, ...bcc]);
     final db = _ref.read(databaseProvider);
@@ -511,7 +518,7 @@ class OfflineSendService {
             attachments: attachments, importance: importance, label: label,
             from: from, remoteAttachments: remoteAttachments,
             quoteImages: quoteImages, dropDraft: dropDraft, at: scheduledAt,
-            dsn: requestDeliveryReport, mdn: requestReadReceipt,
+            dsn: requestDeliveryReport, mdn: requestReadReceipt, plan: plan,
           )),
           priority: const Value(10),
           createdAt: DateTime.now(),
@@ -662,6 +669,42 @@ class OfflineSendService {
     }
   }
 
+  /// Приглашение на встречу при письме — файлом, если у ящика нет календаря
+  /// на сервере (приглашения рассылать некому). Номер встречи — по письму:
+  /// повтор отправки и копия в «Отправленных» — о той же встрече.
+  ({String name, String? contentType, Uint8List bytes})? _inviteFile(
+      Map<String, dynamic> payload, AccountModel account) {
+    final plan = LetterPlan.fromJson(payload['plan']);
+    if (plan == null || !plan.isEvent || _ref.read(mailEngineServiceProvider).canWriteCalendar(account)) return null;
+    return plan.invite(organizer: account.email, uid: '${payload['clientId'] ?? plan.start.millisecondsSinceEpoch}@ogneliss');
+  }
+
+  /// Письмо ушло — создать прикреплённую к нему задачу или встречу
+  /// (letter_plan.dart). Сбой письма не касается: встреча ждёт в своей
+  /// очереди, поручение появится из копии в «Отправленных».
+  Future<void> _createPlan(AccountModel account, Map<String, dynamic> payload) async {
+    final plan = LetterPlan.fromJson(payload['plan']);
+    if (plan == null) return;
+    try {
+      final id = plan.taskId;
+      if (!plan.isEvent && plan.shared && id != null && plan.people.isNotEmpty) {
+        await _ref.read(assignmentServiceProvider).recordLetter(
+            account: account,
+            id: id,
+            title: plan.title,
+            to: plan.people,
+            due: plan.start,
+            subject: payload['subject'] as String? ?? '');
+      } else {
+        await _ref.read(quickCreateProvider).add(plan.request(accountId: account.id));
+      }
+      AppLogger.info('При письме создано: ${plan.isEvent ? 'встреча' : 'задача'}'
+          '${plan.shared ? ', участников ${plan.people.length}' : ''}');
+    } catch (e) {
+      AppLogger.warning('Задача или встреча при письме: $e');
+    }
+  }
+
   void _afterSent(AccountModel account) {
     try {
       _ref.read(syncServiceProvider).refreshSentSoon(account);
@@ -696,6 +739,7 @@ class OfflineSendService {
     ({String accountId, String emailId})? quoteImages,
     ({String accountId, String id, String folderId})? dropDraft,
     ServerSend? server,
+    LetterPlan? plan,
   }) async {
     final label = sensitivity ?? await _labelFor(accountId, [...to, ...cc, ...bcc]);
     final db = _ref.read(databaseProvider);
@@ -736,7 +780,7 @@ class OfflineSendService {
             attachments: attachments, importance: importance, label: label,
             from: from, remoteAttachments: remoteAttachments,
             quoteImages: quoteImages, dropDraft: dropDraft, at: scheduledAt,
-            dsn: requestDeliveryReport, mdn: requestReadReceipt, server: server,
+            dsn: requestDeliveryReport, mdn: requestReadReceipt, server: server, plan: plan,
           )),
           priority: const Value(10),
           createdAt: DateTime.now(),
@@ -1085,7 +1129,7 @@ class OfflineSendService {
           await _dropRow(op.id);
           continue;
         }
-        await staged.saveCopy(account, await _letterOf(payload), clientId: clientId, date: date);
+        await staged.saveCopy(account, await _letterOf(payload, account), clientId: clientId, date: date);
         await _dropRow(op.id);
         AppLogger.info('Копия отправленного письма сохранена (queueId=${op.id})');
       } catch (e) {
@@ -1096,7 +1140,7 @@ class OfflineSendService {
   }
 
   /// Письмо из строки очереди — с картинками цитаты и файлами.
-  Future<Letter> _letterOf(Map<String, dynamic> payload) async {
+  Future<Letter> _letterOf(Map<String, dynamic> payload, AccountModel account) async {
     List<EmailAddress> people(Object? v) => [
           for (final m in (v as List?) ?? const [])
             EmailAddress(email: (m as Map)['email'] as String, displayName: m['displayName'] as String?),
@@ -1117,6 +1161,7 @@ class OfflineSendService {
             bytes: base64Decode(a['base64'] as String),
           ),
         ...await fetchRemoteAttachments(_remoteFromPayload(payload['remoteAttachments'])),
+        ?_inviteFile(payload, account),
       ],
       importance: payload['importance'] as String? ?? 'Normal',
       sensitivity: payload['sensitivity'] as String? ?? 'Normal',
@@ -1253,6 +1298,8 @@ class OfflineSendService {
           }
         }
 
+        if (_inviteFile(payload, account) case final invite?) attachments.add(invite);
+
         // Отправка через единый транспорт (EWS/EAS/IMAP)
         // Окно риска: если приложение будет закрыто МЕЖДУ отправкой и
         // удалением записи, письмо уйдёт повторно (получатель увидит дубликат).
@@ -1290,6 +1337,7 @@ class OfflineSendService {
         sent++;
         AppLogger.info('Письмо из очереди отправлено (queueId=${op.id})');
         await _dropSentDraft(payload['dropDraft']);
+        unawaited(_createPlan(account, payload));
         unawaited(_showSentInConversation(account,
             to: to, cc: cc, subject: subject, html: bodyHtml, inReplyTo: inReplyTo, hasAttachments: attachments.isNotEmpty));
         _afterSent(account);
@@ -1487,6 +1535,7 @@ class OfflineSendService {
         ? 'Ответ собран сервером: исходное письмо не скачивалось (queueId=${op.id})'
         : 'Пересылка выполнена сервером: вложения не скачивались (queueId=${op.id})');
     await _dropSentDraft(payload['dropDraft']);
+    unawaited(_createPlan(account, payload));
     unawaited(_showSentInConversation(account,
         to: to,
         cc: cc,

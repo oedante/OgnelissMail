@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Nog geen aliassen</string>
     <string name="newAliasEmail">Nieuwe alias (e-mail)</string>
     <string name="trustedSelfSignedHosts">Vertrouwde hosts met zelfondertekend certificaat</string>
-    <string name="trustedHostsDesc">Voor deze hosts worden zelfondertekende certificaten geaccepteerd (bijvoorbeeld een OAuth-proxy van het bedrijf). Andere worden streng gevalideerd.</string>
+    <string name="trustedHostsDesc">De telefoon kent de certificaten van deze servers niet. De app onthoudt het eerste en accepteert alleen dat; verandert het, dan vraagt de app het. Andere servers worden streng gecontroleerd.</string>
     <string name="listEmpty">Lijst is leeg</string>
     <string name="addHost">Host toevoegen</string>
     <string name="trustedHost">Vertrouwde host</string>
@@ -4803,4 +4803,14 @@
     <string name="actionFailedRetry">Niet gelukt. Probeer het opnieuw</string>
     <string name="googleServicesOff">Google Agenda en contacten zijn niet gekoppeld. Koppel ze in de accountinstellingen</string>
     <string name="folderNotEmptied">Nog in de map: {n}. Probeer de map opnieuw te legen</string>
+    <string name="planTitle">Taak of vergadering</string>
+    <string name="planAdd">Toevoegen aan bericht</string>
+    <string name="planAfterSend">Wordt gemaakt zodra het bericht is verzonden</string>
+    <string name="planInvite">Ontvangers uitnodigen</string>
+    <string name="planInviteDesc">Iedereen bij ‘Aan’ krijgt een uitnodiging</string>
+    <string name="planAssign">Toewijzen aan ontvangers</string>
+    <string name="planAssignDesc">Het bericht krijgt een regel met de taak en deadline; antwoorden komen samen in ‘{section}’</string>
+    <string name="planForAll">met ontvangers</string>
+    <string name="planOffersSetting">Taak of vergadering voorstellen</string>
+    <string name="planOffersSettingDesc">Als u een datum in een bericht schrijft: ‘12 maart’, ‘vrijdag om 15:00’</string>
 </resources>

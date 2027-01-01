@@ -1418,7 +1418,25 @@ class NotificationService {
     }
   }
 
+  /// Кнопки, нажатие которых на Android приходит через окно приложения
+  /// (`showsUserInterface: true`). Остальные выполняет закрытый приёмник
+  /// системы, а окно открыто и другим приложениям: действие с письмом или
+  /// встречей, пришедшее через него, — не от кнопки (ревизия 02.01.2027).
+  @visibleForTesting
+  static const windowActions = {'join'};
+
+  /// Принимать ли действие [actionId], пришедшее через окно.
+  @visibleForTesting
+  static bool fromWindow(String? actionId) =>
+      defaultTargetPlatform != TargetPlatform.android ||
+      (actionId ?? '').isEmpty ||
+      windowActions.contains(actionId);
+
   void _onNotificationResponse(NotificationResponse response) {
+    if (!fromWindow(response.actionId)) {
+      AppLogger.warning('Уведомление: действие не от кнопки — не выполняется');
+      return;
+    }
     // Без темы и адреса из payload (1.8.12): журнал уходит в поддержку.
     AppLogger.info('Notification action: ${response.actionId} / ${payloadSummary(response.payload)}');
     onResponse?.call(response.actionId ?? '', response.payload, response.input);

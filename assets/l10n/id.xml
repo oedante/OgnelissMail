@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Belum ada alias</string>
     <string name="newAliasEmail">Alias baru (email)</string>
     <string name="trustedSelfSignedHosts">Host tepercaya dengan sertifikat tanda tangan sendiri</string>
-    <string name="trustedHostsDesc">Sertifikat tanda tangan sendiri diterima untuk host ini (mis. proksi OAuth perusahaan). Host lain divalidasi secara ketat.</string>
+    <string name="trustedHostsDesc">Ponsel tidak mengenali sertifikat server ini. Aplikasi mengingat yang pertama dan hanya menerima itu; jika berubah, aplikasi akan bertanya. Server lain diperiksa dengan ketat.</string>
     <string name="listEmpty">Daftar kosong</string>
     <string name="addHost">Tambah host</string>
     <string name="trustedHost">Host tepercaya</string>
@@ -4776,4 +4776,14 @@
     <string name="actionFailedRetry">Gagal. Coba lagi</string>
     <string name="googleServicesOff">Kalender dan kontak Google belum terhubung. Hubungkan di setelan akun</string>
     <string name="folderNotEmptied">Tersisa di folder: {n}. Coba kosongkan lagi</string>
+    <string name="planTitle">Tugas atau rapat</string>
+    <string name="planAdd">Tambahkan ke pesan</string>
+    <string name="planAfterSend">Dibuat setelah pesan terkirim</string>
+    <string name="planInvite">Undang penerima</string>
+    <string name="planInviteDesc">Semua di “Kepada” mendapat undangan rapat</string>
+    <string name="planAssign">Tugaskan ke penerima</string>
+    <string name="planAssignDesc">Pesan akan memuat baris tugas dan tenggat; balasan terkumpul di “{section}”</string>
+    <string name="planForAll">dengan penerima</string>
+    <string name="planOffersSetting">Sarankan tugas atau rapat</string>
+    <string name="planOffersSettingDesc">Saat Anda menulis tanggal di pesan, misalnya 12.03 15:00</string>
 </resources>

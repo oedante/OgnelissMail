@@ -10,12 +10,16 @@
 
 import 'package:mail_engine/mail_engine.dart' show isCyrillicDomain, readableAddress, readableDomain;
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/security/html_sanitizer.dart';
+import '../../core/security/link_opener.dart';
 import '../../data/models/account_model.dart';
 import '../../data/models/email_model.dart';
 import '../../data/providers/database_provider.dart';
 import '../mail/own_addresses.dart';
+import 'bimi/bimi_rules.dart';
 
 /// Уровень риска письма (для цвета баннера).
 enum SafetyLevel { none, info, warning, danger }
@@ -61,6 +65,9 @@ class SenderSafetyReport {
 
 final senderSafetyServiceProvider =
     Provider<SenderSafetyService>((ref) => SenderSafetyService(ref));
+
+/// Контакты ящика для сравнения с отправителем.
+typedef _ContactIndex = ({Set<String> domains, Map<String, List<({String name, Set<String> emails})>> names});
 
 class SenderSafetyService {
   final Ref _ref;
@@ -117,7 +124,7 @@ class SenderSafetyService {
     }
 
     // 1b. Аутентификация отправителя из Authentication-Results (SPF/DKIM/DMARC).
-    final authFail = _authFailure(email.authResults);
+    final authFail = authFailure(email.authResults, email.from.email);
     if (authFail != null) {
       signals.add(SafetySignal(SafetyReason.authenticationFail, SafetyLevel.danger, authFail));
     }
@@ -143,7 +150,7 @@ class SenderSafetyService {
       if (foreignLetters(fromDomain)) {
         lookalike = fromDomain;
       } else {
-        like = lookalikeOf(fromDomain, {...knownBrandDomains, ...await _contactDomains(account.id)});
+        like = lookalikeOf(fromDomain, {...knownBrandDomains, ...(await _contactIndex(account.id)).domains});
         if (like != null) lookalike = fromDomain;
       }
     }
@@ -172,7 +179,11 @@ class SenderSafetyService {
     if (!internal) {
       final imp = await _contactWithSameName(account.id, email.from.displayName, email.from.email);
       if (imp != null) {
-        signals.add(SafetySignal(SafetyReason.contactImpersonation, SafetyLevel.danger, imp, email.from.email));
+        // Коллега с чужого адреса — признак фишинга; остальные — «будьте
+        // внимательны»: тёзки и личные адреса знакомых бывают честными.
+        final colleague = account.isWork && imp.domains.any(ours);
+        signals.add(SafetySignal(SafetyReason.contactImpersonation,
+            colleague ? SafetyLevel.danger : SafetyLevel.warning, imp.name, email.from.email));
       }
     }
 
@@ -196,7 +207,7 @@ class SenderSafetyService {
     }
 
     // 5. Несовпадение ссылок (видимый текст vs href) в HTML-теле.
-    final mismatch = _linkMismatch(email.bodyHtml);
+    final mismatch = linkMismatch(email.bodyHtml);
     if (mismatch != null) {
       signals.add(SafetySignal(SafetyReason.linkMismatch, SafetyLevel.warning, mismatch));
     }
@@ -258,6 +269,13 @@ class SenderSafetyService {
     final dSkel = _skeleton(dl);
     for (final l in legit) {
       if (_sameOrg(d, readableDomain(l))) return null; // поддомен самой службы
+    }
+    // Известный домен в начале чужого: «bank.ru.вход.example». Отделение
+    // службы в стране («google.com.ru») — честное.
+    for (final l in legit) {
+      final r = readableDomain(l);
+      final at = '.$d'.indexOf('.$r.');
+      if (at >= 0 && '.$d'.substring(at + r.length + 2).length > 2) return l;
     }
     for (final l in legit) {
       final ll = _label(readableDomain(l));
@@ -327,7 +345,7 @@ class SenderSafetyService {
 
   /// Нормализованное имя для сравнения: без кавычек, регистра и лишних
   /// пробелов, «ё» как «е».
-  static String normalizeName(String? s) => (s ?? '')
+  static String normalizeName(String? s) => visibleText(s ?? '')
       .toLowerCase()
       .replaceAll(RegExp('["\'«»]'), '')
       .replaceAll('ё', 'е')
@@ -339,85 +357,127 @@ class SenderSafetyService {
   static bool comparableName(String n) =>
       !n.contains('@') && (n.contains(' ') ? n.length >= 5 : n.length >= 6);
 
-  /// Домены контактов ящика — для «похожего домена» (кэш на 10 минут).
-  final Map<String, ({DateTime at, Set<String> domains})> _contactDomainsCache = {};
+  /// Текст без невидимых знаков (нулевая ширина, смена направления, мягкий
+  /// перенос): в имени отправителя их нет, а сравнить имя они мешают.
+  /// Полноширинные «＠» и «．» — как обычные.
+  static String visibleText(String s) => s
+      .replaceAll(_invisible, '')
+      .replaceAll(RegExp('[\uFF20\uFE6B]'), '@')
+      .replaceAll(RegExp('[\uFF0E\uFE52\uFF61\u2024]'), '.');
 
-  Future<Set<String>> _contactDomains(String accountId) async {
-    final hit = _contactDomainsCache[accountId];
-    if (hit != null && DateTime.now().difference(hit.at) < const Duration(minutes: 10)) return hit.domains;
-    final out = <String>{};
+  static final _invisible = RegExp(
+      '[\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFE00-\uFE0F\uFEFF]');
+
+  /// Ключ имени для поиска среди контактов: русские буквы, похожие на
+  /// латинские, — латинскими, слова — по алфавиту («Иванов Пётр» и «Пётр
+  /// Иванов» — один человек).
+  @visibleForTesting
+  static String nameKey(String? name) {
+    const same = {
+      'а': 'a', 'в': 'b', 'е': 'e', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't', //
+      'у': 'y', 'х': 'x', 'і': 'i', 'ї': 'i', 'ј': 'j', 'ѕ': 's',
+    };
+    final words = [for (final c in normalizeName(name).split('')) same[c] ?? c].join().split(' ')..sort();
+    return words.join(' ');
+  }
+
+  /// Контакты ящика для сравнения с отправителем: домены адресов и адреса
+  /// по имени ([nameKey]). Собирается раз в 10 минут: в базе имя без учёта
+  /// регистра не найти — её lower() знает только латиницу.
+  final Map<String, ({DateTime at, Future<_ContactIndex> index})> _contactIndexCache = {};
+
+  Future<_ContactIndex> _contactIndex(String accountId) {
+    final hit = _contactIndexCache[accountId];
+    if (hit != null && DateTime.now().difference(hit.at) < const Duration(minutes: 10)) return hit.index;
+    final index = _readContacts(accountId);
+    _contactIndexCache[accountId] = (at: DateTime.now(), index: index);
+    return index;
+  }
+
+  Future<_ContactIndex> _readContacts(String accountId) async {
+    final domains = <String>{};
+    final names = <String, List<({String name, Set<String> emails})>>{};
     try {
       final db = _ref.read(databaseProvider);
-      final q = db.selectOnly(db.contacts, distinct: true)
-        ..addColumns([db.contacts.email])
-        ..where(db.contacts.accountId.equals(accountId) | db.contacts.accountId.isNull())
-        ..limit(5000);
+      final c = db.contacts;
+      final q = db.selectOnly(c)
+        ..addColumns([c.displayName, c.email, c.additionalEmails])
+        ..where(c.accountId.equals(accountId) | c.accountId.isNull())
+        ..limit(20000);
       for (final r in await q.get()) {
-        final e = (r.read(db.contacts.email) ?? '').toLowerCase().trim();
-        final at = e.lastIndexOf('@');
-        if (at > 0 && at < e.length - 1) out.add(e.substring(at + 1));
+        final emails = {
+          (r.read(c.email) ?? '').toLowerCase().trim(),
+          for (final a in (r.read(c.additionalEmails) ?? '').split(RegExp(r'[,;\s]+'))) a.toLowerCase().trim(),
+        }..removeWhere((e) => !e.contains('@') || e.endsWith('@'));
+        if (emails.isEmpty) continue;
+        for (final e in emails) {
+          domains.add(e.substring(e.lastIndexOf('@') + 1));
+        }
+        final name = r.read(c.displayName) ?? '';
+        if (comparableName(normalizeName(name))) (names[nameKey(name)] ??= []).add((name: name, emails: emails));
       }
-    } catch (_) {}
-    // Почтовые службы — не «домены контактов»: у gmail.com тысячи похожих
-    // честных доменов не бывает, но сравнивать письма с ними — дело списка брендов.
-    _contactDomainsCache[accountId] = (at: DateTime.now(), domains: out);
-    return out;
+    } catch (_) {
+      _contactIndexCache.remove(accountId);
+    }
+    return (domains: domains, names: names);
   }
 
   /// Контакт с тем же именем, что у отправителя, но без его адреса и не из
-  /// его организации — имя контакта (как в адресной книге) или null.
-  Future<String?> _contactWithSameName(String accountId, String? displayName, String fromEmail) async {
-    final n = normalizeName(displayName);
-    if (!comparableName(n)) return null;
+  /// его организации: имя (как в адресной книге) и домены его адресов; null —
+  /// такого нет.
+  Future<({String name, Set<String> domains})?> _contactWithSameName(
+      String accountId, String? displayName, String fromEmail) async {
+    if (!comparableName(normalizeName(displayName))) return null;
     final from = fromEmail.toLowerCase().trim();
-    final fromDomain = from.contains('@') ? from.substring(from.lastIndexOf('@') + 1) : '';
-    try {
-      final db = _ref.read(databaseProvider);
-      final rows = await (db.select(db.contacts)
-            ..where((c) =>
-                (c.accountId.equals(accountId) | c.accountId.isNull()) &
-                c.displayName.lower().equals(displayName!.toLowerCase().trim()))
-            ..limit(20))
-          .get();
-      // Сравнение — по нормализованному имени (ё/е, пробелы); запрос выше —
-      // быстрый отбор по точному имени без регистра.
-      final same = [for (final c in rows) if (normalizeName(c.displayName) == n) c];
-      if (same.isEmpty) return null;
-      for (final c in same) {
-        final emails = {
-          c.email.toLowerCase().trim(),
-          for (final a in (c.additionalEmails ?? '').split(RegExp(r'[,;\s]+'))) a.toLowerCase().trim(),
-        }..remove('');
-        if (emails.contains(from)) return null; // это он и есть
-        for (final e in emails) {
-          final d = e.contains('@') ? e.substring(e.lastIndexOf('@') + 1) : '';
-          if (d.isNotEmpty && fromDomain.isNotEmpty && _sameOrg(d, fromDomain)) return null; // новый адрес той же организации
-        }
+    final fromDomain = _domainOf(from);
+    // Банк или служба из списка известных пишет с нескольких своих доменов.
+    if (fromDomain.isEmpty || knownBrandDomains.any((b) => fromDomain == b && !_mailHosts.contains(b))) return null;
+    final same = (await _contactIndex(accountId)).names[nameKey(displayName)];
+    if (same == null) return null;
+    final domains = <String>{};
+    for (final c in same) {
+      if (c.emails.contains(from)) return null; // это он и есть
+      for (final e in c.emails) {
+        final d = _domainOf(e);
+        // Новый адрес той же организации. Общая почтовая служба — не
+        // организация: два ящика gmail.com — два разных человека.
+        if (_sameOrg(d, fromDomain) && !_mailHosts.contains(fromDomain)) return null;
+        domains.add(d);
       }
-      return same.first.displayName;
-    } catch (_) {
-      return null;
     }
+    return (name: same.first.name, domains: domains);
   }
 
-  /// Разбор Authentication-Results: возвращает краткое описание провала
-  /// (напр. "SPF: fail, DMARC: fail") или null, если проверки прошли/нет данных.
-  /// Явный fail/softfail/permerror по SPF или DMARC — сильный сигнал подделки.
-  String? _authFailure(String? authResults) {
-    if (authResults == null || authResults.isEmpty) return null;
-    final a = authResults.toLowerCase();
-    final failed = <String>[];
-    // SPF
-    final spf = RegExp(r'spf\s*=\s*(\w+)').firstMatch(a)?.group(1);
-    if (spf == 'fail' || spf == 'softfail' || spf == 'permerror') failed.add('SPF');
-    // DKIM
-    final dkim = RegExp(r'dkim\s*=\s*(\w+)').firstMatch(a)?.group(1);
-    if (dkim == 'fail' || dkim == 'permerror') failed.add('DKIM');
-    // DMARC — самый весомый
-    final dmarc = RegExp(r'dmarc\s*=\s*(\w+)').firstMatch(a)?.group(1);
-    if (dmarc == 'fail') failed.add('DMARC');
+  /// Почтовые службы для всех желающих: общий домен — не одна организация.
+  static const _mailHosts = {
+    'gmail.com', 'googlemail.com', 'icloud.com', 'me.com', 'mac.com', 'outlook.com', 'live.com', 'hotmail.com',
+    'msn.com', 'yahoo.com', 'ymail.com', 'aol.com', 'mail.com', 'email.com', 'gmx.com', 'gmx.de', 'gmx.net', 'web.de',
+    'mail.ru', 'inbox.ru', 'list.ru', 'bk.ru', 'internet.ru', 'rambler.ru', 'yandex.ru', 'ya.ru', 'yandex.com',
+    'yandex.by', 'yandex.kz', 'yandex.ua', 'proton.me', 'protonmail.com', 'zoho.com', 'qq.com', '163.com', 'naver.com',
+  };
+
+  /// Непройденные проверки отправителя («SPF, DMARC») или null — прошли либо
+  /// сервер их не пишет. Если письмо подтверждено для домена отправителя
+  /// ([senderAligned]), остальное — не признак подделки: пересланное письмо
+  /// не проходит SPF, а вторая подпись DKIM бывает чужой (02.01.2027).
+  @visibleForTesting
+  static String? authFailure(String? authResults, String fromEmail) {
+    if (authResults == null || authResults.trim().isEmpty) return null;
+    final parts = authResultParts(authResults);
+    if (senderAligned(parts, fromEmail)) return null;
+    final failed = failedChecks(parts);
     return failed.isEmpty ? null : failed.join(', ');
   }
+
+  /// Отправитель подтверждён сервером ящика [account] — для отписки в одно
+  /// нажатие и карточек бронирования.
+  static bool confirmed(AccountModel account, EmailModel email) => senderConfirmed(
+        email.authResults,
+        email.from.email,
+        ownServers: ownMailServerDomains([
+          (email: account.email, hosts: [account.imapServer, account.ewsUrl, account.exchangeServer, account.smtpServer]),
+        ]),
+      );
 
   String _domainOf(String email) {
     final at = email.lastIndexOf('@');
@@ -456,7 +516,7 @@ class SenderSafetyService {
   /// Буквы домена могут изображать латиницу: «xn--…» или кириллица. Домен в
   /// кириллической зоне («почта.рф») — обычный адрес, а не подделка.
   static bool foreignLetters(String domain) =>
-      (domain.contains('xn--') || _cyrillic.hasMatch(domain)) && !isCyrillicDomain(domain);
+      (domain.contains('xn--') || RegExp(r'[^\x00-\x7F]').hasMatch(domain)) && !isCyrillicDomain(domain);
 
   static final _cyrillic = RegExp(r'[а-яё]', caseSensitive: false);
 
@@ -484,7 +544,7 @@ class SenderSafetyService {
   ///    из списка общих (com, net, org…) или двухбуквенная страны, или .рф.
   static ({String found, bool address})? displayNameSpoof(String? displayName, String realEmail) {
     if (displayName == null || displayName.trim().isEmpty) return null;
-    final dn = displayName.toLowerCase().trim();
+    final dn = visibleText(displayName).replaceAll(RegExp(r'\s*@\s*'), '@').toLowerCase().trim();
     final wire = realEmail.toLowerCase().trim();
     final real = readableAddress(wire);
     final at = real.lastIndexOf('@');
@@ -532,45 +592,26 @@ class SenderSafetyService {
     return reg(a) == reg(b);
   }
 
-  /// Возвращает пример несовпадающей ссылки: видимый текст — это домен/URL,
-  /// а реальный href ведёт на другой домен.
-  String? _linkMismatch(String? html) {
+  /// Пример несовпадающей ссылки: видимый текст — сайт, а ведёт она на
+  /// другой. Сравнение — то же, что при нажатии на ссылку ([LinkOpener.check]).
+  @visibleForTesting
+  static String? linkMismatch(String? html) {
     if (html == null || html.isEmpty) return null;
     final re = RegExp(
-        "<a\\s[^>]*href\\s*=\\s*[\"']([^\"']+)[\"'][^>]*>(.*?)</a>",
+        r'<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|' r"'([^']*)'" r'|([^\s>]+))[^>]*>(.*?)</a\s*>',
         caseSensitive: false, dotAll: true);
     for (final m in re.allMatches(html)) {
-      final href = m.group(1) ?? '';
-      final text = (m.group(2) ?? '').replaceAll(RegExp(r'<[^>]*>'), '').trim();
-      // Интересуют только случаи, когда видимый текст сам похож на URL/домен.
-      if (!RegExp(r'[\w-]+\.\w{2,}').hasMatch(text)) continue;
-      final hrefHost = _hostOfUrl(href);
-      final textHost = _hostOfUrl(text);
-      if (hrefHost.isEmpty || textHost.isEmpty) continue;
-      if (!_sameRegistrable(hrefHost, textHost)) {
-        return '$textHost → $hrefHost';
-      }
+      final text = visibleText(HtmlSanitizer.decodeEntities((m.group(4) ?? '').replaceAll(RegExp(r'<[^>]*>'), ''))).trim();
+      if (text.isEmpty || text.length > 300) continue;
+      var href = HtmlSanitizer.decodeEntities(m.group(1) ?? m.group(2) ?? m.group(3) ?? '').replaceAll(RegExp(r'[\t\r\n]'), '').trim();
+      if (href.startsWith('//')) href = 'https:$href';
+      final c = LinkOpener.check(href, linkText: text);
+      if (c == null || !c.textMismatch) continue;
+      final shown = readableDomain(c.shownDomain!), host = readableDomain(c.uri.host.toLowerCase());
+      // Тот же сайт под другим именем узла: «www.shop.ru» → «click.shop.ru».
+      if (!_sameOrg(shown, host)) return '$shown → $host';
     }
     return null;
-  }
-
-  String _hostOfUrl(String url) {
-    var u = url.trim().toLowerCase();
-    u = u.replaceFirst(RegExp(r'^[a-z]+://'), '');
-    u = u.split('/').first.split('?').first.split('#').first;
-    // отрезаем возможный user@host и порт
-    if (u.contains('@')) u = u.split('@').last;
-    u = u.split(':').first;
-    return u;
-  }
-
-  bool _sameRegistrable(String a, String b) {
-    if (a == b) return true;
-    List<String> reg(String h) {
-      final p = h.split('.');
-      return p.length <= 2 ? p : p.sublist(p.length - 2);
-    }
-    return reg(a).join('.') == reg(b).join('.');
   }
 
   Future<bool> _isFirstContact(String accountId, EmailModel email) async {

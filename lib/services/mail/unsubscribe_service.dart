@@ -85,14 +85,6 @@ class ListUnsubscribe {
   }
 }
 
-/// Проверка отправителя пройдена: DKIM или DMARC = pass и нет провалов.
-bool senderAuthenticated(String? authResults) {
-  final a = (authResults ?? '').toLowerCase();
-  if (a.isEmpty) return false;
-  if (a.contains('dkim=fail') || a.contains('dmarc=fail') || a.contains('spf=fail')) return false;
-  return a.contains('dkim=pass') || a.contains('dmarc=pass');
-}
-
 class UnsubscribeService {
   /// Отписка «в одно нажатие» (RFC 8058): POST с телом
   /// `List-Unsubscribe=One-Click`. true — сервер рассылки принял (2xx).

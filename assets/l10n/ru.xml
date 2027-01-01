@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Адресов пока нет</string>
     <string name="newAliasEmail">Новый адрес</string>
     <string name="trustedSelfSignedHosts">Доверенные самоподписанные хосты</string>
-    <string name="trustedHostsDesc">Для этих хостов принимается самоподписанный сертификат (например, корпоративный OAuth-прокси). Остальные проверяются строго.</string>
+    <string name="trustedHostsDesc">Телефон не знает сертификатов этих серверов. Приложение запомнит первый и дальше будет принимать только его, а если он сменится — спросит. Остальные серверы проверяются строго.</string>
     <string name="listEmpty">Список пуст</string>
     <string name="addHost">Добавить хост</string>
     <string name="trustedHost">Доверенный хост</string>
@@ -4857,4 +4857,14 @@
     <string name="actionFailedRetry">Не получилось. Попробуйте ещё раз</string>
     <string name="googleServicesOff">Календарь и контакты Google не подключены. Подключить можно в настройках ящика</string>
     <string name="folderNotEmptied">Остались в папке: {n}. Попробуйте очистить её ещё раз</string>
+    <string name="planTitle">Задача или встреча</string>
+    <string name="planAdd">Добавить к письму</string>
+    <string name="planAfterSend">Появится, когда письмо уйдёт</string>
+    <string name="planInvite">Пригласить получателей</string>
+    <string name="planInviteDesc">Всем из «Кому» придёт приглашение на встречу</string>
+    <string name="planAssign">Поручить получателям</string>
+    <string name="planAssignDesc">В письме будет строка с задачей и сроком, ответы соберутся в разделе «{section}»</string>
+    <string name="planForAll">с получателями</string>
+    <string name="planOffersSetting">Предлагать задачу или встречу</string>
+    <string name="planOffersSettingDesc">Когда в письме написана дата: «завтра», «в пятницу в 15:00»</string>
 </resources>

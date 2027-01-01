@@ -272,6 +272,37 @@ void main() {
     expect(Directory('${dir.path}/assignment_files/new').existsSync(), isTrue);
   });
 
+  test('всё, что код пишет в хранилище паролей по ящику, стирается', () async {
+    // Имена ключей — из самого кода: новый ключ без стирания уронит тест.
+    final names = <String>{};
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      if (!f.path.endsWith('.dart')) continue;
+      final text = f.readAsStringSync();
+      if (!text.contains('SecureStorageService')) continue;
+      // У S/MIME имена ключей — в отдельных функциях; у остальных так
+      // называются обычные настройки, их стирает другой шаг.
+      final named = f.path.endsWith('smime_service.dart') ? r'|Key\(String \w+\) =>' : '';
+      for (final m in RegExp('(?:write|read$named)' r"\s*\(?'([a-z_]+_)\$\{?(?:accountId|a\.id|account\.id|id)\}?'")
+          .allMatches(text)) {
+        names.add(m[1]!);
+      }
+    }
+    expect(names, containsAll(['pwd_', 'rt_', 'at_', 'gat_', 'proxy_', 'smime_pfx_', 'smime_pfx_pass_']));
+    // Ключ архива — не ящика: без него сохранённый архив не открыть.
+    names.remove('ogna_key_');
+    await _account('w', _work);
+    const storage = FlutterSecureStorage();
+    for (final n in names) {
+      await storage.write(key: '${n}w', value: '1');
+      await storage.write(key: '${n}w2', value: '1');
+    }
+    final c = await _start();
+    await c.read(remoteWipeProvider).handleRemoteWipe(accountId: 'w', kind: RemoteWipeKind.account);
+    final left = (await storage.readAll()).keys.toSet();
+    expect([for (final n in names) if (left.contains('${n}w')) n], isEmpty);
+    expect([for (final n in names) if (!left.contains('${n}w2')) n], isEmpty, reason: 'чужие целы');
+  });
+
   test('общие списки настроек: записи ящика убраны, чужие целы', () async {
     await _account('acc-1', _work);
     await _account('acc-10', 'b@example.org');
@@ -281,12 +312,29 @@ void main() {
     await prefs.setString('control_pending_v1', jsonEncode([{'a': 'acc-1', 's': 'Тема'}, {'a': 'acc-10', 's': 'Другая'}]));
     await prefs.setString('auto_responder', jsonEncode({'isEnabled': true, 'internalMessage': 'В отпуске', 'accountId': 'acc-1'}));
     await prefs.setStringList('auto_responder_replied', ['boss@example.org']);
+    // Таблицы «ящик — значение».
+    await prefs.setString('email_aliases', jsonEncode({'acc-1': ['office@work.example'], 'acc-10': ['me2@example.org']}));
+    await prefs.setString('signature_choices', jsonEncode({'acc-1|new': 's1'}));
+    await prefs.setString('some_state', jsonEncode({
+      'on': true,
+      'default': 'acc-1',
+      'boxes': ['acc-1', 'acc-10'],
+      'last': {'a': {'accountId': 'acc-1', 'to': 'x@work.example'}, 'b': {'accountId': 'acc-10'}},
+    }));
     final c = await _start();
     await c.read(remoteWipeProvider).handleRemoteWipe(accountId: 'acc-1', kind: RemoteWipeKind.account);
 
     expect(prefs.getStringList('pending_notification_actions'), [entry('acc-10')]);
     expect(jsonDecode(prefs.getString('control_pending_v1')!), [{'a': 'acc-10', 's': 'Другая'}]);
     expect(prefs.containsKey('auto_responder'), isFalse);
+    expect(jsonDecode(prefs.getString('email_aliases')!), {'acc-10': ['me2@example.org']});
+    expect(prefs.containsKey('signature_choices'), isFalse);
+    expect(jsonDecode(prefs.getString('some_state')!), {
+      'on': true,
+      'default': 'acc-1',
+      'boxes': ['acc-10'],
+      'last': {'b': {'accountId': 'acc-10'}},
+    });
     expect(prefs.containsKey('auto_responder_replied'), isFalse);
   });
 

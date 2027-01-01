@@ -89,10 +89,66 @@ class AssignmentService {
   String _dueShort(DateTime d, AppLocalizations l10n) => dueHasTime(d)
       ? ClockFormat.at('dd.MM', l10n.localeCode, separator: ' ').format(d)
       : DateFormat('dd.MM').format(d);
-  String _dueLong(DateTime d, AppLocalizations l10n) => (dueHasTime(d)
+  static String _dueLong(DateTime d, AppLocalizations l10n) => (dueHasTime(d)
           ? ClockFormat.at('EEEE, d MMMM', l10n.localeCode)
           : DateFormat('EEEE, d MMMM', l10n.localeCode))
       .format(d);
+
+  /// Поручение самим письмом (01.01.2027, letter_plan.dart): строка «что и к
+  /// какому сроку» с отметкой в конце текста обычного письма. Первый из
+  /// [to] — исполнитель, остальные — соисполнители.
+  static String letterBlock(AppLocalizations l10n,
+          {required String id, required String title, required List<EmailAddress> to, DateTime? due}) =>
+      AssignmentCodec.body(
+        id: id,
+        greeting: '',
+        whatLabel: l10n.tr('assignWhatLabel'),
+        what: title.trim(),
+        dueLabel: l10n.tr('assignDueLabel'),
+        dueLine: due == null ? null : _dueLong(due, l10n),
+        footer: l10n
+            .tr('assignFooter')
+            .replaceAll('{accepted}', l10n.tr('assignReplyAccepted'))
+            .replaceAll('{done}', l10n.tr('assignReplyDone')),
+        marker: AssignmentCodec.taskMarker(
+          id: id,
+          due: due,
+          to: to.first.email,
+          title: title.trim(),
+          ev: 'created:$id',
+          co: [for (final p in to.skip(1)) p.email],
+        ),
+      );
+
+  /// Письмо с [letterBlock] ушло — поручение у себя. То же событие, что в
+  /// отметке: копия из «Отправленных» его не задвоит.
+  Future<void> recordLetter({
+    required AccountModel account,
+    required String id,
+    required String title,
+    required List<EmailAddress> to,
+    DateTime? due,
+    required String subject,
+  }) async {
+    if (to.isEmpty || await AssignmentStore.byId(_db, id) != null) return;
+    await AssignmentStore.insert(_db,
+        id: id,
+        accountId: account.id,
+        title: title.trim(),
+        ownerEmail: account.email,
+        ownerName: account.displayName,
+        assigneeEmail: to.first.email,
+        assigneeName: to.first.displayName,
+        due: due,
+        at: DateTime.now(),
+        outgoing: true,
+        eventId: 'created:$id',
+        subject: subject,
+        others: {
+          for (final p in to.skip(1)) p.email.trim().toLowerCase(): (role: AssignmentRole.co, name: p.displayName),
+        });
+    _reminders();
+  }
 
   /// Приветствие письма поручения — то же, что в редакторе письма
   /// (GreetingHelper, 14.11.2026, замечание владельца: было «Семенов,

@@ -1069,17 +1069,7 @@ class _EventSearchDelegate extends SearchDelegate<CalendarEvent?> {
   final AppLocalizations l10n;
 
   Future<List<CalendarEvent>> _search(String q) {
-    final like = '%${q.toLowerCase()}%';
-    return (db.select(db.calendarEvents)
-          ..where((e) => e.accountId.isIn(accountIds))
-          ..where((e) =>
-              e.title.lower().like(like) |
-              e.location.lower().like(like) |
-              e.description.lower().like(like) |
-              e.attendeesJson.lower().like(like))
-          ..orderBy([(e) => OrderingTerm(expression: e.startTime, mode: OrderingMode.desc)])
-          ..limit(100))
-        .get();
+    return db.searchEvents(q, accountIds);
   }
 
   @override

@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">Inga alias än</string>
     <string name="newAliasEmail">Nytt alias (e-post)</string>
     <string name="trustedSelfSignedHosts">Betrodda värdar med självsignerade certifikat</string>
-    <string name="trustedHostsDesc">Självsignerade certifikat godtas för de här värdarna (t.ex. en OAuth-proxy i företaget). Andra valideras strikt.</string>
+    <string name="trustedHostsDesc">Telefonen känner inte igen de här servrarnas certifikat. Appen kommer ihåg det första och godtar bara det; om det ändras frågar den. Alla andra servrar kontrolleras strikt.</string>
     <string name="listEmpty">Tom</string>
     <string name="addHost">Lägg till värd</string>
     <string name="trustedHost">Betrodd värd</string>
@@ -4803,4 +4803,14 @@
     <string name="actionFailedRetry">Det gick inte. Försök igen</string>
     <string name="googleServicesOff">Google Kalender och kontakter är inte anslutna. Anslut dem i kontoinställningarna</string>
     <string name="folderNotEmptied">Kvar i mappen: {n}. Försök tömma den igen</string>
+    <string name="planTitle">Uppgift eller möte</string>
+    <string name="planAdd">Lägg till i meddelandet</string>
+    <string name="planAfterSend">Skapas när meddelandet har skickats</string>
+    <string name="planInvite">Bjud in mottagarna</string>
+    <string name="planInviteDesc">Alla i ”Till” får en mötesinbjudan</string>
+    <string name="planAssign">Tilldela mottagarna</string>
+    <string name="planAssignDesc">Meddelandet får en rad med uppgift och förfallodatum; svaren samlas i ”{section}”</string>
+    <string name="planForAll">med mottagarna</string>
+    <string name="planOffersSetting">Föreslå uppgift eller möte</string>
+    <string name="planOffersSettingDesc">När du skriver ett datum i meddelandet, till exempel 12.03 15:00</string>
 </resources>

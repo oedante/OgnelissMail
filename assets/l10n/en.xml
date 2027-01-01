@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">No aliases yet</string>
     <string name="newAliasEmail">New alias (email)</string>
     <string name="trustedSelfSignedHosts">Trusted self-signed hosts</string>
-    <string name="trustedHostsDesc">Self-signed certificates are accepted for these hosts (e.g. a corporate OAuth proxy). Others are validated strictly.</string>
+    <string name="trustedHostsDesc">The phone doesn’t recognize these servers’ certificates. The app remembers the first one and accepts only that one; if it changes, the app asks. All other servers are checked strictly.</string>
     <string name="listEmpty">Empty</string>
     <string name="addHost">Add host</string>
     <string name="trustedHost">Trusted host</string>
@@ -4803,4 +4803,14 @@
     <string name="actionFailedRetry">That didn’t work. Try again</string>
     <string name="googleServicesOff">Google Calendar and contacts aren’t connected. Connect them in the account settings</string>
     <string name="folderNotEmptied">Left in the folder: {n}. Try emptying it again</string>
+    <string name="planTitle">Task or meeting</string>
+    <string name="planAdd">Add to message</string>
+    <string name="planAfterSend">Created once the message is sent</string>
+    <string name="planInvite">Invite recipients</string>
+    <string name="planInviteDesc">Everyone in “To” gets a meeting invitation</string>
+    <string name="planAssign">Assign to recipients</string>
+    <string name="planAssignDesc">The message gets a line with the task and due date; replies are collected in “{section}”</string>
+    <string name="planForAll">with recipients</string>
+    <string name="planOffersSetting">Suggest a task or meeting</string>
+    <string name="planOffersSettingDesc">When you write a date in a message: “tomorrow”, “Friday at 3 pm”</string>
 </resources>

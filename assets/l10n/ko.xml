@@ -1008,7 +1008,7 @@
     <string name="noAliasesYet">아직 별칭이 없습니다</string>
     <string name="newAliasEmail">새 별칭(이메일)</string>
     <string name="trustedSelfSignedHosts">신뢰하는 자체 서명 호스트</string>
-    <string name="trustedHostsDesc">이 호스트에서는 자체 서명 인증서를 허용합니다(예: 회사 OAuth 프록시). 그 외에는 엄격하게 검증합니다.</string>
+    <string name="trustedHostsDesc">휴대전화가 이 서버들의 인증서를 알지 못합니다. 앱은 첫 인증서를 기억하고 그것만 허용하며, 바뀌면 물어봅니다. 다른 서버는 엄격하게 확인합니다.</string>
     <string name="listEmpty">비어 있음</string>
     <string name="addHost">호스트 추가</string>
     <string name="trustedHost">신뢰하는 호스트</string>
@@ -4776,4 +4776,14 @@
     <string name="actionFailedRetry">실패했습니다. 다시 시도하세요</string>
     <string name="googleServicesOff">Google 캘린더와 연락처가 연결되지 않았습니다. 계정 설정에서 연결하세요</string>
     <string name="folderNotEmptied">폴더에 남음: {n}. 다시 비워 보세요</string>
+    <string name="planTitle">작업 또는 회의</string>
+    <string name="planAdd">메일에 추가</string>
+    <string name="planAfterSend">메일을 보낸 뒤 만들어집니다</string>
+    <string name="planInvite">받는 사람 초대</string>
+    <string name="planInviteDesc">“받는 사람” 모두에게 회의 초대가 전송됩니다</string>
+    <string name="planAssign">받는 사람에게 할당</string>
+    <string name="planAssignDesc">메일에 작업과 기한이 한 줄로 들어가고 답장은 “{section}”에 모입니다</string>
+    <string name="planForAll">받는 사람과 함께</string>
+    <string name="planOffersSetting">작업 또는 회의 제안</string>
+    <string name="planOffersSettingDesc">메일에 날짜를 쓰면 제안합니다. 예: 12.03 15:00</string>
 </resources>

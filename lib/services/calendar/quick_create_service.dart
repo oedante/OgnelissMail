@@ -14,6 +14,10 @@
 // запрос не теряется, даже если в момент создания не было сети. Встреча
 // создаётся тем же путём, что в приложении (сервер Exchange/CalDAV, иначе
 // локально), задача — через TaskActionsService.
+//
+// Через ту же очередь создаётся встреча или задача, прикреплённая к письму
+// (01.01.2027, letter_plan.dart): письмо ушло — запрос ложится в очередь
+// ([add]) и не теряется, если связь пропала сразу после отправки.
 
 import 'dart:convert';
 
@@ -41,6 +45,30 @@ class QuickCreateService {
 
   static const queueKey = 'widget_create_queue';
   static bool _busy = false;
+
+  /// Положить [request] в очередь и сразу её разобрать.
+  Future<void> add(Map<String, Object?> request) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload();
+    var items = const <Object?>[];
+    try {
+      items = jsonDecode(prefs.getString(queueKey) ?? '[]') as List<dynamic>;
+    } catch (_) {}
+    await prefs.setString(queueKey, jsonEncode([...items, request]));
+    await drain();
+  }
+
+  /// Участники из запроса: [{'e': адрес, 'n': имя}].
+  static List<EventAttendee> attendeesOf(Object? v) => [
+        if (v is List)
+          for (final a in v)
+            if (a is Map && a['e'] is String) EventAttendee(email: a['e'] as String, displayName: a['n'] as String?),
+      ];
+
+  /// Сколько раз повторить встречу с участниками, которую сервер не принял:
+  /// без сервера приглашения не уйдут. Потом — на телефон, с записью в
+  /// журнале.
+  static const _inviteTries = 5;
 
   /// Разобрать очередь. Неудавшиеся запросы (нет сети и т. п.) остаются в
   /// очереди до следующего раза.
@@ -162,6 +190,8 @@ class QuickCreateService {
       endTime: times.end,
       isAllDay: allDay,
       organizerEmail: account.email,
+      location: (m['loc'] as String? ?? '').trim().isEmpty ? null : (m['loc'] as String).trim(),
+      attendees: attendeesOf(m['att']),
       reminders: const [EventReminder(minutesBefore: 15)],
       createdAt: DateTime.now(),
     );
@@ -172,6 +202,9 @@ class QuickCreateService {
       if (r.created && r.id == null) return true; // придёт синхронизацией
       if (r.id != null) localId = r.id!;
       if (!r.created) {
+        if (event.attendees.isNotEmpty && ((m['tries'] as num?)?.toInt() ?? 0) < _inviteTries) {
+          throw StateError('сервер не принял встречу с участниками');
+        }
         AppLogger.warning('Встреча из виджета: сервер не принял — сохранена на телефоне');
       }
     }
@@ -184,6 +217,7 @@ class QuickCreateService {
             startTime: event.startTime,
             endTime: event.endTime,
             isAllDay: Value(event.isAllDay),
+            location: Value(event.location),
             organizerEmail: Value(event.organizerEmail),
             remindersJson: Value(jsonEncode([
               for (final r in event.reminders) {'minutesBefore': r.minutesBefore}

@@ -434,20 +434,24 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// закрытие начатого ответа обрывалось ошибкой до записи черновика).
   String _signText = '';
 
+  /// Своё в редакторе с оформлением: без приветствия и подписи.
+  String get _authoredHtml {
+    var html = _lastHtml;
+    final sig = html.indexOf('id="ogn-signature"');
+    if (sig >= 0) {
+      final open = html.lastIndexOf('<div', sig);
+      html = html.substring(0, open >= 0 ? open : sig);
+    }
+    return html.replaceFirst(GreetingHelper.htmlBlock, '');
+  }
+
   /// Только то, что человек написал сам: без приветствия и подписи. По нему
   /// работают подсказки Smart Compose и их обучение. Раньше бралось всё тело:
   /// «последней строкой» оказывалась строка подписи («E-mail: …»), обучение
   /// запоминало подпись, и чип «✦ E-mail: …» висел в каждом новом письме.
   String get _authoredPlain {
     if (_useHtmlEditor) {
-      var html = _lastHtml;
-      final sig = html.indexOf('id="ogn-signature"');
-      if (sig >= 0) {
-        final open = html.lastIndexOf('<div', sig);
-        html = html.substring(0, open >= 0 ? open : sig);
-      }
-      html = html.replaceFirst(GreetingHelper.htmlBlock, '');
-      return html
+      return _authoredHtml
           .replaceAll(RegExp(r'<br\s*/?>|</(div|p)>'), '\n')
           .replaceAll(RegExp(r'<[^>]*>'), '')
           .replaceAll('&nbsp;', ' ')
@@ -1096,6 +1100,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// Крестик: в этом письме больше не предлагать.
   bool _planHidden = false;
 
+  /// Свой текст для поиска даты: пункты списка и строки таблицы — отдельно
+  /// (в [_authoredPlain] они слитно), знаки — вместо сущностей HTML.
+  String get _planText => _useHtmlEditor ? _htmlToPlain(_authoredHtml) : _authoredPlain;
+
   /// Набор остановился — поискать дату в своём тексте.
   void _lookForDate() {
     _planTimer?.cancel();
@@ -1105,7 +1113,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       // Текст не трогали (черновик открыли, подпись встала сама) — молчим.
       final found = _isPristine || !ref.read(featureFlagsProvider).planOffers
           ? null
-          : LetterPlan.hint(_authoredPlain, monthFirst: DateContext.deviceMonthFirst);
+          : LetterPlan.hint(_planText, monthFirst: DateContext.deviceMonthFirst);
       if (found != _planHint) setState(() => _planHint = found);
     });
   }
@@ -1113,7 +1121,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// Основа для шторки: дата и слова из письма, без них — завтра и тема.
   LetterPlan _planDraft(PlanKind kind) {
     final h = _planHint ??
-        LetterPlan.hint(_authoredPlain, monthFirst: DateContext.deviceMonthFirst);
+        LetterPlan.hint(_planText, monthFirst: DateContext.deviceMonthFirst);
     final subject = SubjectPrefix.strip(_subjectController.text.trim());
     final words = h?.title ?? '';
     final now = DateTime.now();

@@ -4696,4 +4696,8 @@
     <string name="smimePeerNewBody">{email} ora firma con una chiave diversa. Succede dopo la sostituzione del certificato, ma il messaggio potrebbe provenire da qualcun altro. Verifica l’impronta con il mittente, ad esempio per telefono.</string>
     <string name="smimePeerNewShow">Certificato</string>
     <string name="orgPolicyUnverified">L’app non può verificare alcuni requisiti: se ne occupa la gestione dei dispositivi dell’organizzazione.</string>
+    <string name="eventChangedTitle">Evento modificato sul server</string>
+    <string name="eventChangedBody">Durante la modifica è comparsa lì un’altra versione:</string>
+    <string name="eventChangedTheirs">Versione del server</string>
+    <string name="eventChangedMine">La mia modifica</string>
 </resources>

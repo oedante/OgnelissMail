@@ -4690,4 +4690,8 @@
     <string name="smimePeerNewBody">{email} artık farklı bir anahtarla imzalıyor. Sertifika yenilendiğinde bu olur, ancak ileti başka birinden de gelmiş olabilir. Parmak izini gönderenle, örneğin telefonla doğrulayın.</string>
     <string name="smimePeerNewShow">Sertifika</string>
     <string name="orgPolicyUnverified">Uygulama bazı gereksinimleri denetleyemez; bunları kuruluşun cihaz yönetimi sağlar.</string>
+    <string name="eventChangedTitle">Etkinlik sunucuda değiştirildi</string>
+    <string name="eventChangedBody">Siz düzenlerken orada farklı bir sürüm oluştu:</string>
+    <string name="eventChangedTheirs">Sunucudaki sürüm</string>
+    <string name="eventChangedMine">Benim değişikliğim</string>
 </resources>

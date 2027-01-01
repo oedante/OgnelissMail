@@ -4690,4 +4690,8 @@
     <string name="smimePeerNewBody">{email} mostantól másik kulccsal ír alá. Ez tanúsítványcsere után előfordul, de az üzenetet más is küldhette. Egyeztesse az ujjlenyomatot a feladóval, például telefonon.</string>
     <string name="smimePeerNewShow">Tanúsítvány</string>
     <string name="orgPolicyUnverified">Egyes követelményeket az alkalmazás nem tud ellenőrizni; ezeket a szervezet eszközkezelése biztosítja.</string>
+    <string name="eventChangedTitle">Az eseményt módosították a kiszolgálón</string>
+    <string name="eventChangedBody">Szerkesztés közben ott egy másik változat jelent meg:</string>
+    <string name="eventChangedTheirs">Kiszolgáló változata</string>
+    <string name="eventChangedMine">Az én módosításom</string>
 </resources>

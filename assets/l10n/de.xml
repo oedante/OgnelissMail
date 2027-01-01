@@ -4696,4 +4696,8 @@
     <string name="smimePeerNewBody">{email} signiert jetzt mit einem anderen Schlüssel. Das kommt nach einem Zertifikatswechsel vor, die E-Mail kann aber auch von jemand anderem stammen. Vergleichen Sie den Fingerabdruck mit dem Absender, zum Beispiel am Telefon.</string>
     <string name="smimePeerNewShow">Zertifikat</string>
     <string name="orgPolicyUnverified">Einige Anforderungen kann die App nicht prüfen – das übernimmt die Geräteverwaltung der Organisation.</string>
+    <string name="eventChangedTitle">Termin wurde auf dem Server geändert</string>
+    <string name="eventChangedBody">Während Ihrer Bearbeitung ist dort eine andere Version entstanden:</string>
+    <string name="eventChangedTheirs">Serverversion</string>
+    <string name="eventChangedMine">Meine Änderung</string>
 </resources>

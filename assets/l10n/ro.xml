@@ -4723,4 +4723,8 @@
     <string name="smimePeerNewBody">{email} semnează acum cu altă cheie. Se întâmplă după înlocuirea certificatului, dar mesajul poate veni și de la altcineva. Verificați amprenta cu expeditorul, de exemplu prin telefon.</string>
     <string name="smimePeerNewShow">Certificat</string>
     <string name="orgPolicyUnverified">Aplicația nu poate verifica unele cerințe; de ele se ocupă administrarea dispozitivelor organizației.</string>
+    <string name="eventChangedTitle">Evenimentul a fost modificat pe server</string>
+    <string name="eventChangedBody">În timp ce editați, acolo a apărut altă versiune:</string>
+    <string name="eventChangedTheirs">Versiunea de pe server</string>
+    <string name="eventChangedMine">Modificarea mea</string>
 </resources>

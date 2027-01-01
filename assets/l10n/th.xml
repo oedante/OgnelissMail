@@ -4669,4 +4669,8 @@
     <string name="smimePeerNewBody">{email} ลงนามด้วยคีย์อื่นแล้ว กรณีนี้เกิดขึ้นเมื่อเปลี่ยนใบรับรอง แต่ข้อความอาจมาจากคนอื่นได้เช่นกัน โปรดตรวจสอบลายนิ้วมือกับผู้ส่ง เช่น ทางโทรศัพท์</string>
     <string name="smimePeerNewShow">ใบรับรอง</string>
     <string name="orgPolicyUnverified">แอปตรวจสอบข้อกำหนดบางข้อไม่ได้ ระบบจัดการอุปกรณ์ขององค์กรเป็นผู้ดูแล</string>
+    <string name="eventChangedTitle">กิจกรรมถูกแก้ไขบนเซิร์ฟเวอร์</string>
+    <string name="eventChangedBody">ระหว่างที่คุณแก้ไข มีอีกเวอร์ชันหนึ่งปรากฏที่นั่น:</string>
+    <string name="eventChangedTheirs">ตามเซิร์ฟเวอร์</string>
+    <string name="eventChangedMine">การแก้ไขของฉัน</string>
 </resources>

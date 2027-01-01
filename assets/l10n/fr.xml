@@ -4702,4 +4702,8 @@
     <string name="smimePeerNewBody">{email} signe désormais avec une autre clé. Cela arrive après le remplacement d’un certificat, mais le message peut aussi venir de quelqu’un d’autre. Vérifiez l’empreinte avec l’expéditeur, par exemple par téléphone.</string>
     <string name="smimePeerNewShow">Certificat</string>
     <string name="orgPolicyUnverified">L’application ne peut pas vérifier certaines exigences : la gestion des appareils de l’organisation s’en charge.</string>
+    <string name="eventChangedTitle">Événement modifié sur le serveur</string>
+    <string name="eventChangedBody">Pendant votre modification, une autre version y est apparue :</string>
+    <string name="eventChangedTheirs">Version du serveur</string>
+    <string name="eventChangedMine">Ma modification</string>
 </resources>

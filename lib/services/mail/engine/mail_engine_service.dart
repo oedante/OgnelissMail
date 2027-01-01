@@ -3195,19 +3195,21 @@ class MailEngineService {
   /// него вхождение отдельно не меняется (UnsupportedError с пояснением).
   /// [keepCategories] — цвет встречи не меняли: категории на сервере
   /// остаются как были (см. [saveEvent]).
-  Future<void> updateEvent(AccountModel account, CalendarEventModel e,
+  /// [seen] — событие, каким его видел человек (CalDAV): чужая правка не
+  /// пропадает (см. [DavPimService.updateEvent]). Возвращает записанное.
+  Future<CalendarEventModel> updateEvent(AccountModel account, CalendarEventModel e,
       {bool onlyChanged = false, bool wholeSeries = false, MeetingOriginal? original,
-      bool keepCategories = false}) async {
+      bool keepCategories = false, CalendarEventModel? seen}) async {
     final sendTo = onlyChanged ? 'SendToChangedAndSaveCopy' : 'SendToAllAndSaveCopy';
     if (account.usesEas) {
-      if (!e.id.startsWith('eas_')) return;
+      if (!e.id.startsWith('eas_')) return e;
       final occurrence = isOccurrenceId(e.id);
       if ((occurrence || onlyChanged) && account.hasEwsExtras && original != null) {
         try {
           if (await _updateViaEws(account, e,
               original: original, sendTo: sendTo, wholeSeries: occurrence && wholeSeries, keepCategories: keepCategories)) {
             if (occurrence || e.recurrence != RecurrenceType.none) await requestFullCalendarResync(account);
-            return;
+            return e;
           }
           AppLogger.warning('updateEvent: встреча в EWS не найдена — через ActiveSync');
         } catch (err) {
@@ -3217,20 +3219,20 @@ class MailEngineService {
       final sid = await saveEvent(account, e, keepCategories: keepCategories);
       if (sid == null) throw Exception('Сервер не принял изменение встречи');
       if (e.recurrence != RecurrenceType.none) await requestFullCalendarResync(account);
-      return;
+      return e;
     }
     if (_usesDav(account)) {
-      if (DavPimService.parseId(account.id, e.id) == null) return; // только локальное
+      if (DavPimService.parseId(account.id, e.id) == null) return e; // только локальное
       final auth = await _davAuth(account);
       if (auth == null) throw Exception('Нет доступа к календарю');
-      await DavPimService().updateEvent(account, auth, e);
-      return;
+      return DavPimService().updateEvent(account, auth, e, seen: seen);
     }
     if (_ewsPrimary(account)) {
       final ok = await _updateViaEws(account, e,
           original: original, sendTo: sendTo, wholeSeries: wholeSeries, keepCategories: keepCategories);
       if (!ok) throw Exception('Сервер не принял изменение встречи');
     }
+    return e;
   }
 
   /// Можно ли у встреч выбирать получателей обновления, менять и удалять

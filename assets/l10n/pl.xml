@@ -4750,4 +4750,8 @@
     <string name="smimePeerNewBody">{email} podpisuje teraz wiadomości innym kluczem. Tak bywa po wymianie certyfikatu, ale wiadomość mogła też wysłać inna osoba. Porównaj odcisk z nadawcą, na przykład telefonicznie.</string>
     <string name="smimePeerNewShow">Certyfikat</string>
     <string name="orgPolicyUnverified">Części wymagań aplikacja nie może sprawdzić — odpowiada za nie system zarządzania urządzeniami organizacji.</string>
+    <string name="eventChangedTitle">Wydarzenie zmieniono na serwerze</string>
+    <string name="eventChangedBody">W czasie edycji pojawiła się tam inna wersja:</string>
+    <string name="eventChangedTheirs">Wersja z serwera</string>
+    <string name="eventChangedMine">Moja zmiana</string>
 </resources>

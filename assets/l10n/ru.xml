@@ -4750,4 +4750,8 @@
     <string name="smimePeerNewBody">{email} подписывает письма другим ключом. Так бывает после замены сертификата, но письмо мог прислать и кто-то другой. Сверьте отпечаток с отправителем, например по телефону.</string>
     <string name="smimePeerNewShow">Сертификат</string>
     <string name="orgPolicyUnverified">Часть требований приложение проверить не может — их задаёт система управления устройствами организации.</string>
+    <string name="eventChangedTitle">Событие изменили на сервере</string>
+    <string name="eventChangedBody">Пока вы правили, там появилась другая версия:</string>
+    <string name="eventChangedTheirs">Как на сервере</string>
+    <string name="eventChangedMine">Моя правка</string>
 </resources>

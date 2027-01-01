@@ -4695,4 +4695,8 @@
     <string name="smimePeerNewBody">{email} अब दूसरी कुंजी से हस्ताक्षर करता है। प्रमाणपत्र बदलने पर ऐसा होता है, लेकिन संदेश किसी और का भी हो सकता है। फ़िंगरप्रिंट का मिलान प्रेषक से करें, जैसे फ़ोन पर।</string>
     <string name="smimePeerNewShow">प्रमाणपत्र</string>
     <string name="orgPolicyUnverified">ऐप कुछ आवश्यकताओं की जाँच नहीं कर सकता; उन्हें संगठन का डिवाइस प्रबंधन लागू करता है।</string>
+    <string name="eventChangedTitle">इवेंट सर्वर पर बदला गया है</string>
+    <string name="eventChangedBody">आपके संपादन के दौरान वहाँ दूसरा संस्करण आ गया:</string>
+    <string name="eventChangedTheirs">सर्वर वाला संस्करण</string>
+    <string name="eventChangedMine">मेरा बदलाव</string>
 </resources>

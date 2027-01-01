@@ -4799,4 +4799,8 @@
     <string name="smimePeerNewBody">يوقّع {email} الآن بمفتاح مختلف. يحدث ذلك عند استبدال الشهادة، لكن قد تكون الرسالة من شخص آخر. تحقّق من البصمة مع المرسل، عبر الهاتف مثلًا.</string>
     <string name="smimePeerNewShow">الشهادة</string>
     <string name="orgPolicyUnverified">لا يستطيع التطبيق التحقّق من بعض المتطلبات، وتتولّاها إدارة الأجهزة في المؤسسة.</string>
+    <string name="eventChangedTitle">تم تغيير الحدث على الخادم</string>
+    <string name="eventChangedBody">أثناء التعديل ظهرت هناك نسخة أخرى:</string>
+    <string name="eventChangedTheirs">نسخة الخادم</string>
+    <string name="eventChangedMine">تعديلي</string>
 </resources>

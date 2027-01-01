@@ -4669,4 +4669,8 @@
     <string name="smimePeerNewBody">{email} は別の鍵で署名しています。証明書の更新時に起こりますが、別の人が送った可能性もあります。電話などで差出人とフィンガープリントを照合してください。</string>
     <string name="smimePeerNewShow">証明書</string>
     <string name="orgPolicyUnverified">一部の要件はアプリでは確認できません。組織のデバイス管理が適用します。</string>
+    <string name="eventChangedTitle">予定がサーバーで変更されました</string>
+    <string name="eventChangedBody">編集中に、サーバーに別のバージョンができました：</string>
+    <string name="eventChangedTheirs">サーバーの内容</string>
+    <string name="eventChangedMine">自分の変更</string>
 </resources>

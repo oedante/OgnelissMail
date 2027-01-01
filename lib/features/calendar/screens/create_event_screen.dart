@@ -29,6 +29,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/models/calendar_event_model.dart';
 import '../../../data/models/email_model.dart';
+import '../../../services/mail/dav/dav_merge.dart' show DavEventConflict;
 import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../../services/mail/attachment_cache_service.dart' show attachmentCacheProvider;
 import '../../mail/providers/mail_providers.dart';
@@ -119,6 +120,9 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
   /// Напоминания (минуты до начала, по возрастанию; 1.7.2+110 — несколько,
   /// раньше одно). По умолчанию — из настроек календаря.
   List<int> _reminders = const [15];
+
+  /// Напоминания встречи, какими они открылись на правку.
+  List<int> _seenReminders = const [];
 
   /// Ящик, в календарь которого сохраняется встреча (1.7.2+110): выбранный
   /// в почте или первый с календарём; у правки — ящик самой встречи.
@@ -322,6 +326,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     // остаются из настроек календаря (они и действуют).
     final own = ReminderSchedulerService.remindersOf(e.remindersJson);
     if (own != null) _reminders = EventReminders.normalize(own);
+    _seenReminders = _reminders;
     try {
       for (final a in (jsonDecode(e.attendeesJson ?? '[]') as List).whereType<Map>()) {
         final email = (a['email'] ?? '').toString();
@@ -1472,7 +1477,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     final account = ref.read(accountsProvider).where((a) => a.id == old.accountId).firstOrNull;
     final start = _isAllDay ? DateTime(_startDate.year, _startDate.month, _startDate.day) : _startDate;
     final end = _isAllDay ? DateTime(_endDate.year, _endDate.month, _endDate.day + 1) : _endDate;
-    final event = CalendarEventModel(
+    var event = CalendarEventModel(
       id: old.id,
       accountId: old.accountId,
       title: _titleController.text.trim(),
@@ -1520,14 +1525,41 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     }
     try {
       if (account != null) {
-        await engine.updateEvent(account, event,
-            onlyChanged: onlyChanged,
-            wholeSeries: wholeSeries,
-            original: (start: old.startTime, end: old.endTime, title: old.title),
-            // Цвет не меняли — категории встречи на сервере остаются (своя
-            // категория из Outlook раньше снималась при любом изменении).
-            keepCategories:
-                _selectedColor == (CategoryColors.canonical(old.colorValue) ?? AppColors.primaryBlue.toARGB32()));
+        // Каким событие открыли на правку: чего человек не менял, остаётся
+        // как на сервере.
+        var seen = CalendarEventModel(
+          id: old.id,
+          accountId: old.accountId,
+          title: old.title,
+          description: old.description,
+          location: old.location,
+          onlineMeetingUrl: old.onlineMeetingUrl,
+          startTime: old.startTime,
+          endTime: old.endTime,
+          isAllDay: old.isAllDay,
+          reminders: [for (final m in _seenReminders) EventReminder(minutesBefore: m)],
+          createdAt: old.createdAt,
+        );
+        while (true) {
+          try {
+            event = await engine.updateEvent(account, event,
+                onlyChanged: onlyChanged,
+                wholeSeries: wholeSeries,
+                original: (start: old.startTime, end: old.endTime, title: old.title),
+                // Цвет не меняли — категории встречи на сервере остаются (своя
+                // категория из Outlook раньше снималась при любом изменении).
+                keepCategories:
+                    _selectedColor == (CategoryColors.canonical(old.colorValue) ?? AppColors.primaryBlue.toARGB32()),
+                seen: seen);
+            break;
+          } on DavEventConflict catch (c) {
+            if (!mounted) return;
+            final mine = await CalendarEventActions.askEventConflict(context, c);
+            if (mine == null) return;
+            event = mine ? c.mine : c.theirs;
+            seen = c.server;
+          }
+        }
       }
       if (wholeSeries) unawaited(ref.read(syncServiceProvider).syncAll());
       final db = ref.read(databaseProvider);

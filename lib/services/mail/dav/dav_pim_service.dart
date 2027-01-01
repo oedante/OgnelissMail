@@ -26,6 +26,7 @@ import '../../../core/logging/app_logger.dart';
 import '../../calendar/eas_recurrence.dart';
 import 'dav_client.dart';
 import 'dav_discovery.dart';
+import 'dav_merge.dart';
 import 'ical_parser.dart';
 import 'vcard_parser.dart';
 
@@ -626,16 +627,18 @@ class DavPimService {
 
   /// Прочитать ресурс, применить правку и записать с проверкой версии
   /// (If-Match); ресурс успели изменить — ещё одна попытка с новой версией.
+  /// newer — версия не та, что была при последней выгрузке (или неизвестно).
   Future<void> _modify(AccountModel account, String authorization, String uid,
-      String Function(String ics) change) async {
+      String Function(String ics, bool newer) change) async {
     final href = await _hrefOf(account, authorization, uid);
     if (href == null) throw Exception('Событие на сервере не найдено');
+    final known = _bareTag((await _loadRes(account.id))[uid]?['e'] as String?);
     final client = _client(account, authorization);
     try {
       for (var attempt = 0; attempt < 2; attempt++) {
         final cur = await client.getResource(href);
         if (cur == null) throw Exception('Событие на сервере не найдено');
-        final r = await client.putResource(href, change(cur.body), ifMatch: cur.etag);
+        final r = await client.putResource(href, change(cur.body, known.isEmpty || known != _bareTag(cur.etag)), ifMatch: cur.etag);
         if (r.status >= 200 && r.status < 300) {
           final res = await _loadRes(account.id);
           res[uid] = {...?res[uid], 'h': href, 'e': r.etag};
@@ -658,12 +661,31 @@ class DavPimService {
 
   /// Изменить событие: серию или одиночное событие — целиком, вхождение
   /// серии — отдельным изменённым вхождением.
-  Future<void> updateEvent(AccountModel account, String authorization, CalendarEventModel e) async {
-    final id = parseId(account.id, e.id);
-    if (id == null) return;
-    // Все напоминания (1.7.2+110): CalDAV хранит несколько VALARM.
-    final alarms = [for (final r in e.reminders) r.minutesBefore];
-    await _modify(account, authorization, id.uid, (ics) {
+  ///
+  /// [seen] — событие, каким его видел человек до правки: чего он не менял,
+  /// остаётся как на сервере; одно поле изменили оба — [DavEventConflict], на
+  /// сервер ничего не записано. Возвращает событие, каким оно записано.
+  Future<CalendarEventModel> updateEvent(AccountModel account, String authorization, CalendarEventModel mine,
+      {CalendarEventModel? seen}) async {
+    final id = parseId(account.id, mine.id);
+    if (id == null) return mine;
+    var e = mine;
+    await _modify(account, authorization, id.uid, (ics, newer) {
+      e = mine;
+      final server = seen == null ? null : _current(account, id, mine.id, ics);
+      if (seen != null && server != null) {
+        final m = mergeEvent(seen: seen, mine: mine, server: server);
+        if (newer && m.conflicts.isNotEmpty) {
+          throw DavEventConflict(
+              server: server,
+              mine: m.event,
+              theirs: mergeEvent(seen: seen, mine: mine, server: server, conflictsToServer: true).event,
+              parts: m.conflicts);
+        }
+        e = m.event;
+      }
+      // Все напоминания (1.7.2+110): CalDAV хранит несколько VALARM.
+      final alarms = [for (final r in e.reminders) r.minutesBefore];
       final seriesType = _recType(
           ICalParser.parse(ics).where((x) => x.recurrenceId == null).firstOrNull?.rrule);
       // Вхождение серии правится отдельно; сменили тип повторения — правится
@@ -699,6 +721,27 @@ class DavPimService {
           alarms: alarms,
           rrule: rrule);
     });
+    return e;
+  }
+
+  /// Событие (или вхождение серии), каким его отдаёт сервер сейчас; null — в
+  /// файле его нет.
+  CalendarEventModel? _current(AccountModel account, ({String uid, String? day}) id, String modelId, String ics) {
+    final day = id.day;
+    if (day == null) {
+      final ev = ICalParser.parse(ics).where((e) => e.recurrenceId == null).firstOrNull;
+      if (ev?.start == null || ev?.end == null) return null;
+      return _model(account, modelId, ev!, rec: _recType(ev.rrule));
+    }
+    final d = DateTime(int.parse(day.substring(0, 4)), int.parse(day.substring(4, 6)), int.parse(day.substring(6, 8)));
+    // Перенесённое вхождение ищем и далеко от своего дня.
+    for (final days in const [3, 400]) {
+      final found = _expandResource(account, ics, d.subtract(Duration(days: days)), d.add(Duration(days: days)))
+          .where((e) => e.id == modelId)
+          .firstOrNull;
+      if (found != null) return found;
+    }
+    return null;
   }
 
   /// Ответ на приглашение в своём календаре: событие уже есть (Google сам
@@ -718,7 +761,7 @@ class DavPimService {
     final name = account.displayName.isNotEmpty ? account.displayName : null;
     if (res[uid] != null) {
       await _modify(account, authorization, uid,
-          (ics) => ICalITip.patchPartstat(ics, email: account.email, name: name, partstat: partstat));
+          (ics, _) => ICalITip.patchPartstat(ics, email: account.email, name: name, partstat: partstat));
       return true;
     }
     if (partstat == 'DECLINED') return false;
@@ -742,6 +785,10 @@ class DavPimService {
     }
   }
 
+  /// Метка версии без «слабой» приставки и кавычек — серверы пишут её в списке
+  /// и в заголовке по-разному.
+  static String _bareTag(String? t) => (t ?? '').trim().replaceFirst(RegExp('^W/'), '').replaceAll('"', '');
+
   /// Удалить ресурс той версии ([seen] — ETag последней выгрузки), которую
   /// видел человек: чужая правка, сделанная после неё, не пропадёт — тогда
   /// [DavChanged], и следующая синхронизация покажет новую версию.
@@ -751,7 +798,6 @@ class DavPimService {
     final tag = seen?.trim() ?? '';
     // Сервер метку не дал — сравнивать не с чем, удаляем как есть.
     if (tag.isEmpty) return client.deleteResource(href);
-    String bare(String? t) => (t ?? '').trim().replaceFirst(RegExp('^W/'), '').replaceAll('"', '');
     // «Слабая» метка (W/…) в If-Match не годится (RFC 9110, 13.1.1): версию
     // сверяем чтением.
     if (!tag.startsWith('W/')) {
@@ -763,7 +809,7 @@ class DavPimService {
       if (client.gone) return 404;
       return client.lastStatus;
     }
-    if (bare(cur.etag).isNotEmpty && bare(cur.etag) != bare(tag)) {
+    if (_bareTag(cur.etag).isNotEmpty && _bareTag(cur.etag) != _bareTag(tag)) {
       AppLogger.info('DAV: запись на сервере изменилась после выгрузки — не удалена');
       await invalidateTags(accountId);
       throw DavChanged(changed);
@@ -793,7 +839,7 @@ class DavPimService {
 
     if (id.day != null) {
       try {
-        await _modify(account, authorization, id.uid, (ics) {
+        await _modify(account, authorization, id.uid, (ics, _) {
           final orig = _originalStart(ics, id.day!);
           if (orig == null) return ics;
           final allDay = ICalParser.parse(ics).where((x) => x.recurrenceId == null).firstOrNull?.isAllDay ?? false;
@@ -804,7 +850,7 @@ class DavPimService {
         if (e.status != 400) rethrow;
         AppLogger.info('CalDAV: сервер не принял исключение даты (HTTP 400) — отменённое вхождение');
         try {
-          await _modify(account, authorization, id.uid, (ics) {
+          await _modify(account, authorization, id.uid, (ics, _) {
             final orig = _originalStart(ics, id.day!);
             final master = ICalParser.parse(ics).where((x) => x.recurrenceId == null).firstOrNull;
             if (orig == null || master == null || master.start == null) return ics;
@@ -956,7 +1002,6 @@ class DavPimService {
             final email = vc.email.trim();
             final key = email.isNotEmpty ? email.toLowerCase() : vc.displayName.toLowerCase();
             if (key.isEmpty || !seen.add(key)) continue;
-            if (item.href.isNotEmpty) res[key] = {'h': item.href, 'e': item.etag};
             out.add(ContactModel(
               id: 'dav_${account.id}_$key',
               accountId: account.id,
@@ -973,6 +1018,9 @@ class DavPimService {
               avatarUrl: vc.photo,
               source: ContactSource.personal,
             ));
+            if (item.href.isNotEmpty) {
+              res[key] = {'h': item.href, 'e': item.etag, 'f': fieldPrint(_contactFields(out.last))};
+            }
           }
         }
       }
@@ -1060,6 +1108,13 @@ class DavPimService {
   static String contactKey(ContactModel c) =>
       c.email.trim().isNotEmpty ? c.email.trim().toLowerCase() : c.displayName.toLowerCase();
 
+  /// Поля карточки, которые пишет приложение, — в одном порядке для отпечатка и
+  /// сверки с сервером ([mergeFields]).
+  static List<String?> _contactFields(ContactModel c) => [
+        c.displayName, c.firstName, c.lastName, c.middleName, c.email, //
+        c.phoneWork, c.phoneMobile, c.company, c.jobTitle,
+      ];
+
   /// Можно ли записывать контакты (у Mail.ru CardDAV нет).
   static bool canWriteContacts(AccountModel account) {
     final p = providerOf(account);
@@ -1079,8 +1134,9 @@ class DavPimService {
       res = await _loadCardRes(account.id);
     }
     final href = oldKey == null ? null : res[oldKey]?['h'] as String?;
-    final newKey = contactKey(c);
+    var newKey = contactKey(c);
     if (newKey.isEmpty) return null;
+    final print = fieldPrint(_contactFields(c));
     final client = _client(account, authorization, contacts: true);
     try {
       if (href != null) {
@@ -1094,21 +1150,38 @@ class DavPimService {
                 ? 'Нет прав на изменение контактов'
                 : 'Сервер не отдал контакт (HTTP ${client.lastStatus})');
           }
+          // Чего человек не менял, а на сервере новое, — остаётся с сервера.
+          final vc = VCardParser.parse(cur.body).firstOrNull;
+          final mine = _contactFields(c);
+          final f = vc == null
+              ? mine
+              : mergeFields<String?>(
+                  res[oldKey]?['f'] as String?,
+                  mine,
+                  [
+                    vc.displayName, vc.given, vc.family, vc.middle, vc.email.trim(), //
+                    vc.phoneWork, vc.phoneMobile, vc.org, vc.title,
+                  ],
+                  (v) => v);
+          final name = f[0] ?? '', email = f[4] ?? '';
+          if (name.isNotEmpty || email.isNotEmpty) {
+            newKey = email.trim().isNotEmpty ? email.trim().toLowerCase() : name.toLowerCase();
+          }
           final body = VCardWriter.patch(cur.body,
-              displayName: c.displayName,
-              firstName: c.firstName,
-              lastName: c.lastName,
-              middleName: c.middleName,
-              email: c.email,
-              phoneWork: c.phoneWork,
-              phoneMobile: c.phoneMobile,
-              company: c.company,
-              jobTitle: c.jobTitle);
+              displayName: name,
+              firstName: f[1],
+              lastName: f[2],
+              middleName: f[3],
+              email: email,
+              phoneWork: f[5],
+              phoneMobile: f[6],
+              company: f[7],
+              jobTitle: f[8]);
           final r = await client.putResource(href, body,
               ifMatch: cur.etag, contentType: 'text/vcard; charset=utf-8');
           if (r.status >= 200 && r.status < 300) {
             res.remove(oldKey);
-            res[newKey] = {'h': href, 'e': r.etag};
+            res[newKey] = {'h': href, 'e': r.etag, 'f': print};
             await _saveCardRes(account.id, res);
             return '$prefix$newKey';
           }
@@ -1153,7 +1226,7 @@ class DavPimService {
         return null;
       }
       if (oldKey != null) res.remove(oldKey);
-      res[newKey] = {'h': url, 'e': r.etag};
+      res[newKey] = {'h': url, 'e': r.etag, 'f': print};
       await _saveCardRes(account.id, res);
       AppLogger.info('CardDAV $provider: контакт создан');
       return '$prefix$newKey';
@@ -1242,6 +1315,25 @@ class DavPimService {
           _ => TaskStatus.pending,
         };
 
+  static TaskModel _taskOf(AccountModel account, String uid, VTodo v) => TaskModel(
+        id: '${taskPrefix(account.id)}$uid',
+        accountId: account.id,
+        title: v.summary ?? '(без названия)',
+        description: v.description,
+        status: _taskStatus(v),
+        priority: _taskPriority(v.priority),
+        createdAt: v.created ?? DateTime.now(),
+        dueDate: v.due,
+        completedAt: v.completed,
+        reminderAt: v.reminderAt,
+      );
+
+  /// Поля задачи, которые пишет приложение (см. [_contactFields]).
+  static List<String> _taskFields(TaskModel t) {
+    String at(DateTime? d) => d == null ? '' : '${d.millisecondsSinceEpoch ~/ 60000}';
+    return [t.title, t.description ?? '', at(t.dueDate), _icalStatus(t), '${_icalPriority(t)}', at(t.reminderAt)];
+  }
+
   /// Есть ли у аккаунта списки дел (по последнему обнаружению календарей).
   static bool? hasTodoLists(String accountId) {
     final c = _calendars[accountId];
@@ -1271,19 +1363,11 @@ class DavPimService {
           for (final v in ICalTodoParser.parse(it.data)) {
             final uid = v.uid;
             if (uid == null || uid.isEmpty) continue;
-            if (it.href.isNotEmpty) res[uid] = {'h': it.href, 'e': it.etag};
-            out.add(TaskModel(
-              id: '${taskPrefix(account.id)}$uid',
-              accountId: account.id,
-              title: v.summary ?? '(без названия)',
-              description: v.description,
-              status: _taskStatus(v),
-              priority: _taskPriority(v.priority),
-              createdAt: v.created ?? DateTime.now(),
-              dueDate: v.due,
-              completedAt: v.completed,
-              reminderAt: v.reminderAt,
-            ));
+            final t = _taskOf(account, uid, v);
+            out.add(t);
+            if (it.href.isNotEmpty) {
+              res[uid] = {'h': it.href, 'e': it.etag, 'f': fieldPrint(_taskFields(t))};
+            }
           }
         }
       }
@@ -1338,7 +1422,7 @@ class DavPimService {
         return null;
       }
       final res = await _loadTodoRes(account.id);
-      res[uid] = {'h': url, 'e': r.etag};
+      res[uid] = {'h': url, 'e': r.etag, 'f': fieldPrint(_taskFields(t))};
       await _saveTodoRes(account.id, res);
       return '$prefix$uid';
     } finally {
@@ -1349,22 +1433,29 @@ class DavPimService {
   Future<String?> _saveExistingTask(AccountModel account, String authorization, TaskModel t, String uid,
       String? href) async {
     if (href == null) return null; // на сервере задачи уже нет
+    final seen = (await _loadTodoRes(account.id))[uid]?['f'] as String?;
     final client = _client(account, authorization);
     try {
       for (var attempt = 0; attempt < 2; attempt++) {
         final cur = await client.getResource(href);
         if (cur == null) return null;
+        // Чего человек не менял, а на сервере новое, — остаётся с сервера.
+        final v = ICalTodoParser.parse(cur.body).where((v) => v.uid == uid).firstOrNull;
+        final now = v == null ? t : _taskOf(account, uid, v);
+        final mine = _taskFields(t), theirs = _taskFields(now);
+        final from = mergeFields<(TaskModel, String)>(
+            seen, [for (final f in mine) (t, f)], [for (final f in theirs) (now, f)], (x) => x.$2);
         final body = ICalTodoWriter.patch(cur.body,
-            summary: t.title,
-            description: t.description,
-            due: t.dueDate,
-            status: _icalStatus(t),
-            priority: _icalPriority(t),
-            reminderAt: t.reminderAt);
+            summary: from[0].$1.title,
+            description: from[1].$1.description,
+            due: from[2].$1.dueDate,
+            status: _icalStatus(from[3].$1),
+            priority: _icalPriority(from[4].$1),
+            reminderAt: from[5].$1.reminderAt);
         final r = await client.putResource(href, body, ifMatch: cur.etag);
         if (r.status >= 200 && r.status < 300) {
           final res = await _loadTodoRes(account.id);
-          res[uid] = {'h': href, 'e': r.etag};
+          res[uid] = {'h': href, 'e': r.etag, 'f': fieldPrint(_taskFields(t))};
           await _saveTodoRes(account.id, res);
           return t.id;
         }

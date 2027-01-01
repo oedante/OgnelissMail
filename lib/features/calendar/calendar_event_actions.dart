@@ -28,6 +28,7 @@ import '../../data/models/contact_model.dart' show ContactModel;
 import '../../widgets/common/message_sheet.dart';
 import '../../data/providers/database_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/mail/dav/dav_merge.dart' show DavEventConflict, EventPart;
 import '../../services/mail/dav/dav_pim_service.dart' show DavChanged;
 import '../../services/mail/engine/mail_engine_service.dart';
 import '../../services/mail/own_addresses.dart';
@@ -284,6 +285,53 @@ class CalendarEventActions {
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.tr('cancel'))),
           TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('seriesWhole'))),
           FilledButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tr('seriesThisOccurrence'))),
+        ],
+      ),
+    );
+  }
+
+  /// Одно и то же в событии изменили и здесь, и на сервере: true — моя
+  /// правка, false — как на сервере, null — вернуться к правке.
+  static Future<bool?> askEventConflict(BuildContext context, DavEventConflict c) {
+    final l10n = AppLocalizations.of(context);
+    final loc = l10n.localeCode;
+    final s = c.server;
+    final from = s.startTime.toLocal(), to = s.endTime.toLocal();
+    final last = s.isAllDay ? to.subtract(const Duration(days: 1)) : to;
+    final sameDay = from.year == last.year && from.month == last.month && from.day == last.day;
+    String day(DateTime d) => DateFormat('EEE, d MMM', loc).format(d);
+    final when = s.isAllDay
+        ? '${day(from)}${sameDay ? '' : ' – ${day(last)}'}, ${l10n.tr('allDay').toLowerCase()}'
+        : '${day(from)}, ${ClockFormat.time(loc).format(from)} – ${sameDay ? '' : '${day(last)}, '}'
+            '${ClockFormat.time(loc).format(last)}';
+    final rows = [
+      for (final p in EventPart.values)
+        if (c.parts.contains(p))
+          switch (p) {
+            EventPart.title => (l10n.tr('eventTitle'), s.title),
+            EventPart.time => (l10n.tr('time'), when),
+            EventPart.location => (l10n.tr('location'), s.location ?? '—'),
+            EventPart.description => (l10n.tr('description'), s.description ?? '—'),
+          },
+    ];
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.tr('eventChangedTitle')),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l10n.tr('eventChangedBody')),
+            for (final (name, value) in rows) ...[
+              const SizedBox(height: 12),
+              Text(name, style: Theme.of(ctx).textTheme.labelMedium),
+              Text(value, maxLines: 5, overflow: TextOverflow.ellipsis),
+            ],
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.tr('cancel'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tr('eventChangedTheirs'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('eventChangedMine'))),
         ],
       ),
     );

@@ -4696,4 +4696,8 @@
     <string name="smimePeerNewBody">{email} allekirjoittaa nyt eri avaimella. Näin käy varmenteen vaihtuessa, mutta viesti voi olla myös joltakulta muulta. Tarkista sormenjälki lähettäjältä esimerkiksi puhelimitse.</string>
     <string name="smimePeerNewShow">Varmenne</string>
     <string name="orgPolicyUnverified">Sovellus ei voi tarkistaa osaa vaatimuksista; niistä vastaa organisaation laitehallinta.</string>
+    <string name="eventChangedTitle">Tapahtumaa on muutettu palvelimella</string>
+    <string name="eventChangedBody">Muokkauksen aikana sinne tuli toinen versio:</string>
+    <string name="eventChangedTheirs">Palvelimen versio</string>
+    <string name="eventChangedMine">Oma muutos</string>
 </resources>

@@ -4696,4 +4696,8 @@
     <string name="smimePeerNewBody">{email} now signs messages with a different key. This happens when a certificate is replaced, but the message may also come from someone else. Check the fingerprint with the sender, for example by phone.</string>
     <string name="smimePeerNewShow">Certificate</string>
     <string name="orgPolicyUnverified">The app can\'t check some of these requirements; your organisation\'s device management enforces them.</string>
+    <string name="eventChangedTitle">This event was changed on the server</string>
+    <string name="eventChangedBody">While you were editing, a different version appeared there:</string>
+    <string name="eventChangedTheirs">Keep server version</string>
+    <string name="eventChangedMine">Keep mine</string>
 </resources>

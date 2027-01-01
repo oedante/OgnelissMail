@@ -4721,4 +4721,8 @@
     <string name="smimePeerNewBody">{email} חותם כעת במפתח אחר. זה קורה לאחר החלפת אישור, אך ייתכן שההודעה הגיעה ממישהו אחר. אמתו את טביעת האצבע עם השולח, למשל בטלפון.</string>
     <string name="smimePeerNewShow">אישור</string>
     <string name="orgPolicyUnverified">האפליקציה אינה יכולה לבדוק חלק מהדרישות; ניהול המכשירים של הארגון אחראי להן.</string>
+    <string name="eventChangedTitle">האירוע שונה בשרת</string>
+    <string name="eventChangedBody">בזמן העריכה הופיעה שם גרסה אחרת:</string>
+    <string name="eventChangedTheirs">הגרסה שבשרת</string>
+    <string name="eventChangedMine">השינוי שלי</string>
 </resources>

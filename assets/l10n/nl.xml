@@ -4696,4 +4696,8 @@
     <string name="smimePeerNewBody">{email} ondertekent nu met een andere sleutel. Dat gebeurt na vervanging van een certificaat, maar het bericht kan ook van iemand anders komen. Controleer de vingerafdruk bij de afzender, bijvoorbeeld telefonisch.</string>
     <string name="smimePeerNewShow">Certificaat</string>
     <string name="orgPolicyUnverified">De app kan sommige vereisten niet controleren; dat doet het apparaatbeheer van de organisatie.</string>
+    <string name="eventChangedTitle">Afspraak is op de server gewijzigd</string>
+    <string name="eventChangedBody">Terwijl u bewerkte, verscheen daar een andere versie:</string>
+    <string name="eventChangedTheirs">Serverversie</string>
+    <string name="eventChangedMine">Mijn wijziging</string>
 </resources>

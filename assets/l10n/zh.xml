@@ -4669,4 +4669,8 @@
     <string name="smimePeerNewBody">{email} 现在使用另一个密钥签名。更换证书后会出现这种情况，但邮件也可能来自他人。请通过电话等方式与发件人核对指纹。</string>
     <string name="smimePeerNewShow">证书</string>
     <string name="orgPolicyUnverified">部分要求应用无法检查，由组织的设备管理系统执行。</string>
+    <string name="eventChangedTitle">服务器上的活动已被更改</string>
+    <string name="eventChangedBody">您编辑期间，服务器上出现了另一个版本：</string>
+    <string name="eventChangedTheirs">服务器版本</string>
+    <string name="eventChangedMine">我的更改</string>
 </resources>

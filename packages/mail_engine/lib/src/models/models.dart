@@ -265,8 +265,13 @@ class ConnectResult {
   /// будут недоступны, всё остальное работает как прежде.
   final String? companionEwsUrl;
 
+  /// Сервер есть, но пароль по Basic не принимает: способы входа, которые он
+  /// предложил (NTLM, Negotiate, Bearer). Пароль ему не отправлялся.
+  final List<String> authOffered;
+
   const ConnectResult({
     required this.success,
+    this.authOffered = const [],
     this.transport,
     this.resolvedHost,
     this.capabilities = const Capabilities(),

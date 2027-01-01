@@ -4700,4 +4700,10 @@
     <string name="eventChangedBody">Durante la modifica è comparsa lì un’altra versione:</string>
     <string name="eventChangedTheirs">Versione del server</string>
     <string name="eventChangedMine">La mia modifica</string>
+    <string name="foundServers">Server trovati</string>
+    <string name="foundServerFile">Dalle impostazioni del dominio</string>
+    <string name="foundServerDns">Dai record DNS del dominio</string>
+    <string name="foundServerName">Trovato in base al nome, controllare l’indirizzo</string>
+    <string name="smtpNoAnswer">La casella è stata aggiunta e riceve la posta. Il server di invio {server} non risponde: controllarlo nelle impostazioni della casella, altrimenti i messaggi non partiranno.</string>
+    <string name="authExNoPasswordSignIn">Il server {hosts} non accetta l’accesso con password: richiede la pagina di accesso dell’organizzazione. Chiedere al reparto IT come collegare un’app di posta.</string>
 </resources>

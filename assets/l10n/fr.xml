@@ -4706,4 +4706,10 @@
     <string name="eventChangedBody">Pendant votre modification, une autre version y est apparue :</string>
     <string name="eventChangedTheirs">Version du serveur</string>
     <string name="eventChangedMine">Ma modification</string>
+    <string name="foundServers">Serveurs trouvés</string>
+    <string name="foundServerFile">D’après les réglages du domaine</string>
+    <string name="foundServerDns">D’après les enregistrements DNS du domaine</string>
+    <string name="foundServerName">Trouvé d’après le nom, vérifiez l’adresse</string>
+    <string name="smtpNoAnswer">La boîte est ajoutée et reçoit les messages. Le serveur d’envoi {server} ne répond pas : vérifiez-le dans les réglages de la boîte, sinon les messages ne partiront pas.</string>
+    <string name="authExNoPasswordSignIn">Le serveur {hosts} n’accepte pas la connexion par mot de passe : il exige la page de connexion de l’organisation. Demandez au service informatique comment connecter une application de messagerie.</string>
 </resources>

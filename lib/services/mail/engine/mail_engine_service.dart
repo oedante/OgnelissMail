@@ -186,25 +186,28 @@ class MailEngineService {
   /// Пробное подключение Exchange через движок (OPTIONS → Provision → подбор
   /// версии/UA — как в рабочем connect_test). Возвращает простую запись без
   /// типов движка. Используется при входе для проверки доступности.
-  Future<({bool ok, String? transport, String? host, String? error})> probeConnect(
+  /// [authOffered] — EWS на сервере есть, но пароль по Basic не принимает;
+  /// способы входа, которые предложил сервер. ActiveSync тогда не проверялся.
+  Future<({bool ok, String? transport, String? host, String? error, List<String> authOffered})> probeConnect(
       AccountModel account) async {
     // Проверка входа — всегда по-настоящему: сохранённый сеанс ActiveSync
     // пропустил бы OPTIONS/Provision и «принял» неверный пароль.
     forgetEasSession(account.email);
     final cfg = await _buildConfig(account, probe: true);
-    if (cfg == null) return (ok: false, transport: null, host: null, error: 'нет учётных данных');
+    if (cfg == null) return (ok: false, transport: null, host: null, error: 'нет учётных данных', authOffered: const <String>[]);
     final logger = _newEngineLog();
     final (engine, res) = await me.EngineFactory.connect(
       cfg,
       logger: logger,
       httpClient: createCorporateHttpClient(compat: DeviceUserAgent.compatFor(account.id)),
+      stopOnAuthMethod: true,
     );
     try { await engine?.dispose(); } catch (_) {}
     _dumpEngineLog(account, res, logger);
     final t = res.transport == me.MailTransportKind.eas
         ? 'eas'
         : (res.transport == me.MailTransportKind.ews ? 'ews' : null);
-    return (ok: res.success, transport: t, host: res.resolvedHost, error: res.error);
+    return (ok: res.success, transport: t, host: res.resolvedHost, error: res.error, authOffered: res.authOffered);
   }
 
   /// Подключения, которые идут сейчас: одно на ящик. Раньше при запуске

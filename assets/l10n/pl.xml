@@ -4754,4 +4754,10 @@
     <string name="eventChangedBody">W czasie edycji pojawiła się tam inna wersja:</string>
     <string name="eventChangedTheirs">Wersja z serwera</string>
     <string name="eventChangedMine">Moja zmiana</string>
+    <string name="foundServers">Znalezione serwery</string>
+    <string name="foundServerFile">Z ustawień domeny</string>
+    <string name="foundServerDns">Z rekordów DNS domeny</string>
+    <string name="foundServerName">Znaleziony po nazwie, sprawdź adres</string>
+    <string name="smtpNoAnswer">Skrzynka została dodana i odbiera pocztę. Serwer poczty wychodzącej {server} nie odpowiada: sprawdź go w ustawieniach skrzynki, inaczej wiadomości nie zostaną wysłane.</string>
+    <string name="authExNoPasswordSignIn">Serwer {hosts} nie przyjmuje logowania hasłem: wymagana jest strona logowania organizacji. Zapytaj dział IT, jak podłączyć aplikację pocztową.</string>
 </resources>

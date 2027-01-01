@@ -3,8 +3,9 @@
 // connect() делает SOAP-пробник (GetFolder inbox) по явному серверу или по
 // EWS URL из Autodiscover. Рабочий стек EWS — в приложении
 // (lib/services/mail/ews: NTLMv2 с привязкой к каналу, OAuth, все операции).
-// Аудит 07.10.2026, п. 3.2: пробник входит по Basic; сервер, где EWS
-// принимает только NTLM, а ActiveSync — Basic, подключится по ActiveSync.
+// Пробник входит по Basic, но сначала спрашивает сервер без пароля: Basic не
+// предложен — пароль не отправляется, а в ответе — способы входа сервера
+// (authOffered), и приложение входит по NTLM само (01.01.2027).
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
@@ -78,9 +79,22 @@ class EwsEngine implements MailEngine {
   </soap:Body>
 </soap:Envelope>''';
 
+  /// Серверы, которые уже предложили Basic: второй раз не спрашиваем.
+  static final _basicHosts = <String>{};
+
+  /// Способы входа из WWW-Authenticate (несколько заголовков пакет http
+  /// склеивает через запятую).
+  static List<String> offeredAuth(Map<String, String> headers) => {
+        for (final m in RegExp(r'(?:^|,)\s*(NTLM|Negotiate|Kerberos|Basic|Digest|Bearer)\b', caseSensitive: false)
+            .allMatches(headers['www-authenticate'] ?? ''))
+          m.group(1)!.toLowerCase(),
+      }.toList();
+
   @override
   Future<ConnectResult> connect(AccountConfig cfg) async {
     _cfg = cfg;
+    var refusedHost = '';
+    var refusedAuth = const <String>[];
     if (cfg.authKind == AuthKind.oauth2) await _takeBearer(cfg, force: false);
     final auth = _authHeader(cfg);
 
@@ -114,7 +128,25 @@ class EwsEngine implements MailEngine {
       log.httpRequest(_t, 'POST', url, h, _getFolderInbox.codeUnits);
       try {
         final sw = Stopwatch()..start();
-        final resp = await _http.post(url, headers: h, body: _getFolderInbox).timeout(const Duration(seconds: 20));
+        Future<http.Response> ask(Map<String, String> headers) =>
+            _http.post(url, headers: headers, body: _getFolderInbox).timeout(const Duration(seconds: 20));
+        final http.Response resp;
+        if (cfg.authKind == AuthKind.oauth2 || _basicHosts.contains(url.host)) {
+          resp = await ask(h);
+        } else {
+          // Сначала без пароля. Любой ответ, кроме 401, — окончательный:
+          // повтор с паролем получил бы то же самое (403 шлюза).
+          final bare = await ask({...h}..remove('Authorization'));
+          final offered = bare.statusCode == 401 ? offeredAuth(bare.headers) : const <String>[];
+          if (bare.statusCode == 401 && offered.isNotEmpty && !offered.contains('basic')) {
+            log.httpResponse(_t, bare.statusCode, bare.headers, bare.bodyBytes, sw.elapsed);
+            log.info(_t, 'EWS есть, но вход по Basic не принимает (${offered.join(', ')}) — пароль не отправлен');
+            if (refusedAuth.isEmpty) (refusedHost, refusedAuth) = (url.host, offered);
+            continue;
+          }
+          if (offered.contains('basic')) _basicHosts.add(url.host);
+          resp = bare.statusCode == 401 ? await ask(h) : bare;
+        }
         sw.stop();
         log.httpResponse(_t, resp.statusCode, resp.headers, resp.bodyBytes, sw.elapsed);
         if (resp.statusCode == 200 && resp.body.contains('NoError')) {
@@ -141,6 +173,15 @@ class EwsEngine implements MailEngine {
       } catch (e) {
         log.info(_t, 'EWS $ep → $e');
       }
+    }
+    if (refusedAuth.isNotEmpty) {
+      return ConnectResult(
+        success: false,
+        resolvedHost: refusedHost,
+        authOffered: refusedAuth,
+        error: 'EWS: вход по Basic не поддерживается (${refusedAuth.join(', ')})',
+        log: [log.dump()],
+      );
     }
     return ConnectResult(success: false, error: 'EWS недоступен', log: [log.dump()]);
   }

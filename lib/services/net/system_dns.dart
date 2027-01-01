@@ -132,18 +132,20 @@ class SystemDns {
 
   /// Лучшая запись SRV (RFC 2782): меньший приоритет, при равном — больший
   /// вес. null — записей нет или служба явно не предоставляется («.»).
-  static DnsRecord? bestSrv(List<DnsRecord>? records) {
-    if (records == null) return null;
-    final srv = records.where((r) => r.type == DnsType.srv).toList();
-    if (srv.isEmpty) return null;
-    // Одна запись с целью «.» — служба не предоставляется.
-    if (srv.length == 1 && srv.first.target.isEmpty) return null;
-    final ok = srv.where((r) => r.target.isNotEmpty && r.port > 0).toList()
+  static DnsRecord? bestSrv(List<DnsRecord>? records) => srvInOrder(records).firstOrNull;
+
+  /// Все пригодные записи SRV по порядку: приоритет, затем вес.
+  static List<DnsRecord> srvInOrder(List<DnsRecord>? records) {
+    if (records == null) return const [];
+    // Запись с целью «.» (пустая) — служба не предоставляется.
+    return records
+        .where((r) =>
+            r.type == DnsType.srv && r.target.isNotEmpty && r.port > 0 && r.port < 65536 && _validName(r.target))
+        .toList()
       ..sort((a, b) {
         final p = a.priority.compareTo(b.priority);
         return p != 0 ? p : b.weight.compareTo(a.weight);
       });
-    return ok.firstOrNull;
   }
 
   // ── Разбор ответа DNS (RFC 1035) ──

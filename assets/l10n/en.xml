@@ -4700,4 +4700,10 @@
     <string name="eventChangedBody">While you were editing, a different version appeared there:</string>
     <string name="eventChangedTheirs">Keep server version</string>
     <string name="eventChangedMine">Keep mine</string>
+    <string name="foundServers">Servers found</string>
+    <string name="foundServerFile">From the domain settings</string>
+    <string name="foundServerDns">From the domain’s DNS records</string>
+    <string name="foundServerName">Found by name, check the address</string>
+    <string name="smtpNoAnswer">The mailbox is added and receives mail. The outgoing server {server} is not responding: check it in the mailbox settings, otherwise mail will not be sent.</string>
+    <string name="authExNoPasswordSignIn">The server {hosts} does not accept password sign-in: it requires your organization’s sign-in page. Ask your IT department how to connect a mail app.</string>
 </resources>

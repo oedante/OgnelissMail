@@ -4727,4 +4727,10 @@
     <string name="eventChangedBody">În timp ce editați, acolo a apărut altă versiune:</string>
     <string name="eventChangedTheirs">Versiunea de pe server</string>
     <string name="eventChangedMine">Modificarea mea</string>
+    <string name="foundServers">Servere găsite</string>
+    <string name="foundServerFile">Din setările domeniului</string>
+    <string name="foundServerDns">Din înregistrările DNS ale domeniului</string>
+    <string name="foundServerName">Găsit după nume, verificați adresa</string>
+    <string name="smtpNoAnswer">Căsuța a fost adăugată și primește mesaje. Serverul de trimitere {server} nu răspunde: verificați-l în setările căsuței, altfel mesajele nu vor fi trimise.</string>
+    <string name="authExNoPasswordSignIn">Serverul {hosts} nu acceptă conectarea cu parolă: este necesară pagina de conectare a organizației. Întrebați departamentul IT cum se conectează o aplicație de e-mail.</string>
 </resources>

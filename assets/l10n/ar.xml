@@ -4803,4 +4803,10 @@
     <string name="eventChangedBody">أثناء التعديل ظهرت هناك نسخة أخرى:</string>
     <string name="eventChangedTheirs">نسخة الخادم</string>
     <string name="eventChangedMine">تعديلي</string>
+    <string name="foundServers">الخوادم التي عُثر عليها</string>
+    <string name="foundServerFile">من إعدادات النطاق</string>
+    <string name="foundServerDns">من سجلات DNS للنطاق</string>
+    <string name="foundServerName">عُثر عليه بالاسم، تحقق من العنوان</string>
+    <string name="smtpNoAnswer">أُضيف صندوق البريد وتصل إليه الرسائل. خادم الإرسال {server} لا يستجيب: تحقق منه في إعدادات الصندوق، وإلا فلن تُرسل الرسائل.</string>
+    <string name="authExNoPasswordSignIn">لا يقبل الخادم {hosts} تسجيل الدخول بكلمة المرور: يلزم استخدام صفحة تسجيل الدخول الخاصة بالمؤسسة. اسأل قسم تقنية المعلومات عن كيفية توصيل تطبيق البريد.</string>
 </resources>

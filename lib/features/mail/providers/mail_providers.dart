@@ -830,8 +830,12 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
       ewsUrl: Value(account.ewsUrl),
       imapServer: Value(account.imapServer),
       imapPort: Value(account.imapPort),
+      // Шифрование тоже (01.01.2027): изменённое во «Войти снова» действовало
+      // только до перезапуска.
+      imapEncryption: Value(account.imapEncryption?.index),
       smtpServer: Value(account.smtpServer),
       smtpPort: Value(account.smtpPort),
+      smtpEncryption: Value(account.smtpEncryption?.index),
       syncInterval: Value(account.syncInterval.index),
       syncOnlyWifi: Value(account.syncOnlyWifi),
       syncDays: Value(account.syncDays),
@@ -841,6 +845,20 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
     ));
 
     state = state.map((a) => a.id == account.id ? account : a).toList();
+  }
+
+  /// Сервер отправки, найденный после добавления ящика. Ящик за это время
+  /// удалили или сервер поправили вручную — ничего не меняется.
+  Future<void> setFoundSmtp(AccountModel was, AccountModel found) async {
+    final now = state.where((a) => a.id == was.id).firstOrNull;
+    if (now == null ||
+        now.smtpServer != was.smtpServer ||
+        now.smtpPort != was.smtpPort ||
+        now.smtpEncryption != was.smtpEncryption) {
+      return;
+    }
+    await updateAccount(now.copyWith(
+        smtpServer: found.smtpServer, smtpPort: found.smtpPort, smtpEncryption: found.smtpEncryption));
   }
 
   /// Рабочий / личный ('work' / 'personal'; null — автоматически по типу).

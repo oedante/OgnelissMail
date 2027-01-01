@@ -101,6 +101,33 @@ class ImapPreset {
   String toString() => 'IMAP $imapHost:$imapPort ${imapEncryption.name}, SMTP $smtpHost:$smtpPort ${smtpEncryption.name}';
 }
 
+/// Откуда узнали серверы IMAP и SMTP.
+enum ServerSource {
+  /// Файл настроек на сервере домена (autoconfig).
+  domainFile,
+
+  /// Записи SRV в DNS (RFC 6186).
+  dns,
+
+  /// Имя imap.<домен> нашлось в DNS: никто его не объявлял, это догадка.
+  name,
+}
+
+/// Вариант серверов IMAP и SMTP для адреса. Пароля здесь нет: он уходит только
+/// на сервер, который выбрал человек.
+class ServerOption {
+  final ImapPreset preset;
+  final ServerSource source;
+
+  /// Можно войти, не показывая серверы: их объявил сам домен.
+  final bool sure;
+
+  const ServerOption(this.preset, this.source, {this.sure = true});
+
+  @override
+  String toString() => '$preset (${source.name}${sure ? '' : ', проверить'})';
+}
+
 /// Что узнали по адресу.
 class MailGuess {
   final MailKind kind;
@@ -109,8 +136,15 @@ class MailGuess {
   /// Microsoft 365). Иначе — догадка: экран входа предлагает выбрать тип.
   final bool sure;
 
-  /// Серверы IMAP и SMTP (для [MailKind.imap]).
+  /// Серверы IMAP и SMTP — и когда предлагается другой способ: человек может
+  /// выбрать IMAP сам.
   final ImapPreset? imap;
+
+  /// Все найденные варианты серверов, [imap] — первый из них.
+  final List<ServerOption> servers;
+
+  /// Серверы [imap] объявил сам домен; false — их стоит показать человеку.
+  bool get imapSure => servers.isEmpty ? sure : servers.first.sure;
 
   /// Служба принимает только пароль приложения (Yahoo, AOL, iCloud,
   /// Mail.ru, QQ…) — подсказка у поля пароля.
@@ -123,13 +157,25 @@ class MailGuess {
     this.kind, {
     this.sure = true,
     this.imap,
+    this.servers = const [],
     this.appPassword = false,
     this.microsoft365 = false,
   });
 
+  /// То же решение с вариантами серверов.
+  MailGuess withServers(List<ServerOption> options) => options.isEmpty
+      ? this
+      : MailGuess(kind,
+          sure: sure,
+          imap: options.first.preset,
+          servers: options,
+          appPassword: appPassword,
+          microsoft365: microsoft365);
+
   @override
   String toString() => 'MailGuess(${kind.name}${sure ? '' : ', догадка'}${imap != null ? ', $imap' : ''}'
-      '${appPassword ? ', пароль приложения' : ''}${microsoft365 ? ', Microsoft 365' : ''})';
+      '${appPassword ? ', пароль приложения' : ''}${microsoft365 ? ', Microsoft 365' : ''}'
+      '${servers.length > 1 ? ', вариантов ${servers.length}' : ''})';
 }
 
 typedef HostResolver = Future<bool> Function(String host);
@@ -225,6 +271,9 @@ class MailProviderDetect {
   /// Узнать способ входа по адресу. Известный домен — сразу; иначе —
   /// проверка не дольше [timeout]. Ошибок не бросает: не узнали — Exchange
   /// с `sure: false`. [resolve] и [fetch] — подмена сети в тестах.
+  @visibleForTesting
+  static Future<MailGuess> Function(String email)? debugDetect;
+
   static Future<MailGuess> detect(
     String email, {
     Duration timeout = const Duration(seconds: 5),
@@ -232,6 +281,7 @@ class MailProviderDetect {
     TextFetcher? fetch,
     DnsLookup? dns,
   }) async {
+    if (debugDetect case final f?) return f(email);
     final known = byDomain(email);
     if (known != null) return known;
     final d = domainOf(email);
@@ -302,9 +352,9 @@ class MailProviderDetect {
     final guess = decide(
       domain: d,
       mx: SystemDns.mxHosts(rec[0] ?? const []),
-      srv: presetFromSrv(
-        imaps: SystemDns.bestSrv(rec[1]),
-        imap: SystemDns.bestSrv(rec[2]),
+      srv: presetsFromSrv(
+        imaps: SystemDns.srvInOrder(rec[1]),
+        imap: SystemDns.srvInOrder(rec[2]),
         submissions: SystemDns.bestSrv(rec[3]),
         submission: SystemDns.bestSrv(rec[4]),
         smtpFallback: smtp ? 'smtp.$d' : (mail ? 'mail.$d' : null),
@@ -320,18 +370,82 @@ class MailProviderDetect {
     return guess;
   }
 
-  /// Решение по результатам проверки (отдельно — для тестов).
+  /// Решение по результатам проверки (отдельно — для тестов): способ входа и
+  /// все найденные серверы IMAP. Серверы остаются при любом способе: MX ведёт
+  /// на фильтр спама, autodiscover — на другой продукт, а почта — на своём
+  /// IMAP, и выбрать его человек должен с верными адресами (A3, 01.01.2027).
   @visibleForTesting
   static MailGuess decide({
     required String domain,
     List<String> mx = const [],
-    ImapPreset? srv,
+    List<ImapPreset> srv = const [],
     ImapPreset? autoconfig,
     bool autodiscover = false,
     bool imap = false,
     bool smtp = false,
     bool mail = false,
     bool microsoft365 = false,
+  }) {
+    final smtpName = smtp ? 'smtp.$domain' : (mail ? 'mail.$domain' : null);
+    // В файле настроек есть IMAP, но нет отправки — сервер отправки из SRV
+    // или по имени: человек должен его проверить.
+    var file = autoconfig;
+    final fileFull = file != null && file.smtpHost.isNotEmpty;
+    if (file != null && !fileFull) {
+      final s = srv.firstOrNull;
+      file = ImapPreset(
+        imapHost: file.imapHost,
+        imapPort: file.imapPort,
+        imapEncryption: file.imapEncryption,
+        smtpHost: s?.smtpHost ?? smtpName ?? file.imapHost,
+        smtpPort: s?.smtpPort ?? 587,
+        smtpEncryption: s?.smtpEncryption ?? EncryptionType.starttls,
+      );
+    }
+    final options = <ServerOption>[];
+    void add(ImapPreset p, ServerSource source, {required bool sure}) {
+      if (options.any((o) => o.preset.imapHost == p.imapHost && o.preset.imapPort == p.imapPort)) return;
+      options.add(ServerOption(p, source, sure: sure));
+    }
+
+    if (file != null) add(file, ServerSource.domainFile, sure: fileFull);
+    for (final p in srv) {
+      // Записи SRV не подписаны: в чужой сети их могут подменить и увести
+      // пароль на чужой сервер с настоящим сертификатом (RFC 6186, раздел 6).
+      // Сервер вне домена адреса — не «уверенно»: серверы показаны человеку
+      // в «Расширенных настройках» до входа.
+      add(p, ServerSource.dns, sure: sameOrgDomain(p.imapHost, domain) && sameOrgDomain(p.smtpHost, domain));
+    }
+    if (imap) {
+      add(
+          ImapPreset(
+            imapHost: 'imap.$domain',
+            imapPort: 993,
+            imapEncryption: EncryptionType.ssl,
+            smtpHost: smtpName ?? 'imap.$domain',
+            smtpPort: 587,
+            smtpEncryption: EncryptionType.starttls,
+          ),
+          ServerSource.name,
+          sure: false);
+    }
+    return _method(
+      options: options,
+      mx: mx,
+      autoconfig: file,
+      published: srv.isNotEmpty,
+      autodiscover: autodiscover,
+      microsoft365: microsoft365,
+    ).withServers(options);
+  }
+
+  static MailGuess _method({
+    required List<ServerOption> options,
+    required List<String> mx,
+    required ImapPreset? autoconfig,
+    required bool published,
+    required bool autodiscover,
+    required bool microsoft365,
   }) {
     // Почта домена лежит у известной службы (MX): вход через неё.
     final byMx = kindByMx(mx);
@@ -350,34 +464,20 @@ class MailProviderDetect {
       if (h.endsWith('.office365.com') || h.endsWith('.outlook.com')) {
         return const MailGuess(MailKind.microsoft, microsoft365: true);
       }
-      return MailGuess(MailKind.imap, imap: autoconfig);
+      return MailGuess(MailKind.imap, sure: options.first.sure);
     }
     // Администратор опубликовал серверы IMAP (SRV, RFC 6186). Если есть и
     // autodiscover (Exchange с IMAP) — Exchange, а серверы IMAP — в запасе
     // (сборка без Exchange и переключатель «Exchange | IMAP»).
-    // Записи SRV не подписаны: в чужой сети их могут подменить и увести
-    // пароль на чужой сервер с настоящим сертификатом (RFC 6186, раздел 6).
-    // Сервер вне домена адреса — не «уверенно»: серверы показаны человеку
-    // в «Расширенных настройках» до входа.
-    if (srv != null) {
-      final own = sameOrgDomain(srv.imapHost, domain) && sameOrgDomain(srv.smtpHost, domain);
-      return autodiscover ? MailGuess(MailKind.exchange, imap: srv) : MailGuess(MailKind.imap, imap: srv, sure: own);
+    if (published) {
+      return autodiscover
+          ? const MailGuess(MailKind.exchange)
+          : MailGuess(MailKind.imap, sure: options.first.sure);
     }
     // Есть autodiscover — почти наверняка Exchange.
     if (autodiscover) return const MailGuess(MailKind.exchange);
     // Есть imap.<домен> — IMAP; SMTP — smtp.<домен> или тот же узел.
-    if (imap) {
-      return MailGuess(MailKind.imap,
-          sure: false,
-          imap: ImapPreset(
-            imapHost: 'imap.$domain',
-            imapPort: 993,
-            imapEncryption: EncryptionType.ssl,
-            smtpHost: smtp ? 'smtp.$domain' : (mail ? 'mail.$domain' : 'imap.$domain'),
-            smtpPort: 587,
-            smtpEncryption: EncryptionType.starttls,
-          ));
-    }
+    if (options.isNotEmpty) return const MailGuess(MailKind.imap, sure: false);
     // mail.<домен> есть у Exchange (Outlook в браузере) и у IMAP — не знаем.
     return const MailGuess(MailKind.exchange, sure: false);
   }
@@ -401,32 +501,32 @@ class MailProviderDetect {
     return null;
   }
 
-  /// Серверы из записей SRV (RFC 6186): IMAP — _imaps (SSL), иначе _imap
-  /// (STARTTLS); отправка — _submissions (SSL), иначе _submission
-  /// (STARTTLS), иначе [smtpFallback] или сервер IMAP на 587. null — IMAP
-  /// не опубликован.
+  /// Серверы из записей SRV (RFC 6186), лучшие — первыми: IMAP — _imaps
+  /// (SSL), затем _imap (STARTTLS); отправка — _submissions (SSL), иначе
+  /// _submission (STARTTLS), иначе [smtpFallback] или сервер IMAP на 587.
+  /// Пусто — IMAP не опубликован.
   @visibleForTesting
-  static ImapPreset? presetFromSrv({
-    DnsRecord? imaps,
-    DnsRecord? imap,
+  static List<ImapPreset> presetsFromSrv({
+    List<DnsRecord> imaps = const [],
+    List<DnsRecord> imap = const [],
     DnsRecord? submissions,
     DnsRecord? submission,
     String? smtpFallback,
   }) {
-    final i = imaps ?? imap;
-    if (i == null) return null;
-    final imapHost = i.target.toLowerCase();
     final s = submissions ?? submission;
-    return ImapPreset(
-      imapHost: imapHost,
-      imapPort: i.port,
-      imapEncryption: imaps != null ? EncryptionType.ssl : EncryptionType.starttls,
-      smtpHost: s?.target.toLowerCase() ?? smtpFallback ?? imapHost,
-      smtpPort: s?.port ?? 587,
-      smtpEncryption: submissions != null
-          ? EncryptionType.ssl
-          : (s != null && s.port == 465 ? EncryptionType.ssl : EncryptionType.starttls),
-    );
+    ImapPreset of(DnsRecord i, EncryptionType enc) => ImapPreset(
+          imapHost: i.target.toLowerCase(),
+          imapPort: i.port,
+          imapEncryption: enc,
+          smtpHost: s?.target.toLowerCase() ?? smtpFallback ?? i.target.toLowerCase(),
+          smtpPort: s?.port ?? 587,
+          smtpEncryption:
+              submissions != null || s?.port == 465 ? EncryptionType.ssl : EncryptionType.starttls,
+        );
+    return [
+      for (final r in imaps.take(3)) of(r, EncryptionType.ssl),
+      for (final r in imap.take(3)) of(r, EncryptionType.starttls),
+    ];
   }
 
   /// Настройки IMAP с сервера домена (формат autoconfig Thunderbird).
@@ -436,20 +536,23 @@ class MailProviderDetect {
       Uri.parse('https://autoconfig.$domain/mail/config-v1.1.xml'),
       Uri.parse('https://$domain/.well-known/autoconfig/mail/config-v1.1.xml'),
     ];
-    for (final u in urls) {
+    // Оба адреса сразу: сервер, который молчит, занимал 4 секунды на каждый —
+    // общий срок проверки выходил, и пропадало всё, что уже ответил DNS.
+    Future<ImapPreset?> one(Uri u) async {
       try {
         final body = await get(u).timeout(const Duration(seconds: 4), onTimeout: () => null);
-        if (body == null || body.isEmpty) continue;
-        final p = parseAutoconfig(body, domain);
-        if (p != null) return p;
+        return body == null || body.isEmpty ? null : parseAutoconfig(body, domain);
       } catch (_) {
-        // Нет сервера, нет сертификата, не XML — следующий адрес.
+        return null; // Нет сервера, нет сертификата, не XML.
       }
     }
-    return null;
+
+    final found = await Future.wait(urls.map(one));
+    return found[0] ?? found[1];
   }
 
-  /// Разбор config-v1.1.xml: первый сервер IMAP и первый SMTP.
+  /// Разбор config-v1.1.xml: первый сервер IMAP и первый SMTP. Отправки в
+  /// файле нет или она записана с ошибкой — [ImapPreset.smtpHost] пуст.
   @visibleForTesting
   static ImapPreset? parseAutoconfig(String xml, String domain) {
     final XmlDocument doc;
@@ -487,23 +590,27 @@ class MailProviderDetect {
 
     final inc = server('incomingServer', 'imap');
     final out = server('outgoingServer', 'smtp');
-    if (inc == null || out == null) return null;
+    if (inc == null) return null;
     final ih = text(inc, 'hostname');
-    final oh = text(out, 'hostname');
-    if (ih == null || oh == null) return null;
+    final oh = out == null ? null : text(out, 'hostname');
+    if (ih == null) return null;
     final ip = int.tryParse(text(inc, 'port') ?? '') ?? 993;
-    final op = int.tryParse(text(out, 'port') ?? '') ?? 587;
+    final op = int.tryParse((out == null ? null : text(out, 'port')) ?? '') ?? 587;
     final imapHost = sub(ih);
-    final smtpHost = sub(oh);
+    final smtpHost = oh == null ? '' : sub(oh);
     final hostOk = RegExp(r'^[a-z0-9.\-]+$');
-    if (!hostOk.hasMatch(imapHost) || !hostOk.hasMatch(smtpHost)) return null;
+    bool portOk(int p) => p > 0 && p < 65536;
+    if (!hostOk.hasMatch(imapHost) || !portOk(ip)) return null;
+    final smtpOk = hostOk.hasMatch(smtpHost) && portOk(op);
     return ImapPreset(
       imapHost: imapHost,
       imapPort: ip,
       imapEncryption: enc(text(inc, 'socketType'), ImapPreset.imapEncryptionFor(ip)),
-      smtpHost: smtpHost,
-      smtpPort: op,
-      smtpEncryption: enc(text(out, 'socketType'), ImapPreset.smtpEncryptionFor(op)),
+      smtpHost: smtpOk ? smtpHost : '',
+      smtpPort: smtpOk ? op : 587,
+      smtpEncryption: smtpOk
+          ? enc(text(out!, 'socketType'), ImapPreset.smtpEncryptionFor(op))
+          : EncryptionType.starttls,
     );
   }
 

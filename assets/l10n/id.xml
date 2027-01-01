@@ -4673,4 +4673,10 @@
     <string name="eventChangedBody">Saat Anda mengedit, versi lain muncul di sana:</string>
     <string name="eventChangedTheirs">Versi server</string>
     <string name="eventChangedMine">Perubahan saya</string>
+    <string name="foundServers">Server yang ditemukan</string>
+    <string name="foundServerFile">Dari pengaturan domain</string>
+    <string name="foundServerDns">Dari catatan DNS domain</string>
+    <string name="foundServerName">Ditemukan dari nama, periksa alamatnya</string>
+    <string name="smtpNoAnswer">Kotak surat ditambahkan dan menerima email. Server pengirim {server} tidak merespons: periksa di pengaturan kotak surat, jika tidak email tidak akan terkirim.</string>
+    <string name="authExNoPasswordSignIn">Server {hosts} tidak menerima proses masuk dengan kata sandi: diperlukan halaman masuk organisasi. Tanyakan kepada bagian TI cara menghubungkan aplikasi email.</string>
 </resources>

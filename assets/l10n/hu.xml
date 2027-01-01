@@ -4694,4 +4694,10 @@
     <string name="eventChangedBody">Szerkesztés közben ott egy másik változat jelent meg:</string>
     <string name="eventChangedTheirs">Kiszolgáló változata</string>
     <string name="eventChangedMine">Az én módosításom</string>
+    <string name="foundServers">Talált kiszolgálók</string>
+    <string name="foundServerFile">A tartomány beállításaiból</string>
+    <string name="foundServerDns">A tartomány DNS-rekordjaiból</string>
+    <string name="foundServerName">Név alapján találtuk, ellenőrizze a címet</string>
+    <string name="smtpNoAnswer">A postafiók hozzáadva, a levelek érkeznek. A kimenő kiszolgáló ({server}) nem válaszol: ellenőrizze a postafiók beállításaiban, különben a levelek nem mennek el.</string>
+    <string name="authExNoPasswordSignIn">A(z) {hosts} kiszolgáló nem fogad el jelszavas bejelentkezést: a szervezet bejelentkezési oldala szükséges. Kérdezze meg az IT-osztályt, hogyan csatlakoztatható levelezőprogram.</string>
 </resources>

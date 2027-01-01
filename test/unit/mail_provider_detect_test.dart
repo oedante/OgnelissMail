@@ -1,6 +1,8 @@
 // Вход по адресу (1.8.0, п. 6): способ входа по домену и по настройкам
 // сервера домена.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/data/models/account_model.dart' show EncryptionType;
 import 'package:ogneliss/services/mail/mail_provider_detect.dart';
@@ -215,10 +217,65 @@ void main() {
     });
 
     test('SRV IMAP со STARTTLS и без SRV отправки — отправка на сервер IMAP', () {
-      final p = MailProviderDetect.presetFromSrv(imap: const DnsRecord(DnsType.srv, 'IMAP.corp.example', port: 143))!;
+      final p = MailProviderDetect.presetsFromSrv(imap: const [DnsRecord(DnsType.srv, 'IMAP.corp.example', port: 143)]).single;
       expect((p.imapHost, p.imapPort, p.imapEncryption), ('imap.corp.example', 143, EncryptionType.starttls));
       expect((p.smtpHost, p.smtpPort), ('imap.corp.example', 587));
-      expect(MailProviderDetect.presetFromSrv(), isNull);
+      expect(MailProviderDetect.presetsFromSrv(), isEmpty);
+    });
+
+    test('U01: MX на фильтр спама, SRV на свой IMAP, autodiscover на другой продукт — все серверы остаются', () async {
+      final g = await MailProviderDetect.detect('a@corp.example',
+          resolve: (h) async => h == 'autodiscover.corp.example' || h == 'imap.corp.example',
+          fetch: (_) async => null,
+          dns: dnsOf({
+            'mx corp.example': [const DnsRecord(DnsType.mx, 'gw.protection.outlook.com', priority: 10)],
+            'srv _imaps._tcp.corp.example': [const DnsRecord(DnsType.srv, 'mx1.corp.example', port: 993)],
+            'srv _submissions._tcp.corp.example': [const DnsRecord(DnsType.srv, 'mx1.corp.example', port: 465)],
+          }));
+      expect(g.kind, MailKind.microsoft);
+      expect([for (final o in g.servers) (o.preset.imapHost, o.source, o.sure)], [
+        ('mx1.corp.example', ServerSource.dns, true),
+        ('imap.corp.example', ServerSource.name, false),
+      ]);
+      expect(g.imap!.smtpPort, 465);
+    });
+
+    test('U02: несколько приоритетов SRV, цель «.» и негодный порт', () async {
+      final g = await MailProviderDetect.detect('a@corp.example',
+          resolve: (_) async => false,
+          fetch: (_) async => null,
+          dns: dnsOf({
+            'srv _imaps._tcp.corp.example': [
+              const DnsRecord(DnsType.srv, 'second.corp.example', port: 993, priority: 20),
+              const DnsRecord(DnsType.srv, '', port: 0),
+              const DnsRecord(DnsType.srv, 'bad.corp.example', port: 70000),
+              const DnsRecord(DnsType.srv, 'first.corp.example', port: 993, priority: 10),
+            ],
+            'srv _submissions._tcp.corp.example': [const DnsRecord(DnsType.srv, '', port: 0)],
+          }));
+      expect([for (final o in g.servers) o.preset.imapHost], ['first.corp.example', 'second.corp.example']);
+      expect(g.imap!.smtpHost, 'first.corp.example');
+    });
+
+    test('U02: файл настроек без отправки — IMAP из него, сервер отправки надо проверить', () async {
+      const xml = '<clientConfig><emailProvider id="x"><incomingServer type="imap"><hostname>mx.corp.example</hostname>'
+          '<port>993</port><socketType>SSL</socketType></incomingServer></emailProvider></clientConfig>';
+      final g = await MailProviderDetect.detect('a@corp.example',
+          resolve: (h) async => h == 'smtp.corp.example', fetch: (_) => Future<String?>.value(xml));
+      expect((g.kind, g.sure), (MailKind.imap, false));
+      expect((g.imap!.imapHost, g.imap!.smtpHost), ('mx.corp.example', 'smtp.corp.example'));
+      // Порт не из диапазона и испорченный файл — не подсказка.
+      expect(MailProviderDetect.parseAutoconfig(xml.replaceFirst('993', '99999'), 'corp.example'), isNull);
+      expect(MailProviderDetect.parseAutoconfig(xml.substring(0, 90), 'corp.example'), isNull);
+    });
+
+    test('U02: сервер файла настроек молчит — ответ DNS не теряется', () async {
+      final g = await MailProviderDetect.detect('a@corp.example',
+          timeout: const Duration(milliseconds: 4500),
+          resolve: (_) async => false,
+          fetch: (_) => Completer<String?>().future,
+          dns: dnsOf({'mx corp.example': [const DnsRecord(DnsType.mx, 'mx.yandex.net', priority: 10)]}));
+      expect(g.kind, MailKind.yandex);
     });
 
     test('SRV IMAP и _autodiscover — Exchange, серверы IMAP в запасе', () async {

@@ -4673,4 +4673,10 @@
     <string name="eventChangedBody">Trong lúc bạn chỉnh sửa, ở đó đã có phiên bản khác:</string>
     <string name="eventChangedTheirs">Bản trên máy chủ</string>
     <string name="eventChangedMine">Bản của tôi</string>
+    <string name="foundServers">Máy chủ tìm thấy</string>
+    <string name="foundServerFile">Từ cài đặt của tên miền</string>
+    <string name="foundServerDns">Từ bản ghi DNS của tên miền</string>
+    <string name="foundServerName">Tìm thấy theo tên, hãy kiểm tra địa chỉ</string>
+    <string name="smtpNoAnswer">Hộp thư đã được thêm và nhận được thư. Máy chủ gửi thư {server} không phản hồi: hãy kiểm tra trong cài đặt hộp thư, nếu không thư sẽ không được gửi.</string>
+    <string name="authExNoPasswordSignIn">Máy chủ {hosts} không chấp nhận đăng nhập bằng mật khẩu: cần trang đăng nhập của tổ chức. Hãy hỏi bộ phận CNTT cách kết nối ứng dụng thư.</string>
 </resources>

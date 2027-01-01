@@ -4700,4 +4700,10 @@
     <string name="eventChangedBody">Mientras lo editaba, apareció allí otra versión:</string>
     <string name="eventChangedTheirs">Versión del servidor</string>
     <string name="eventChangedMine">Mi cambio</string>
+    <string name="foundServers">Servidores encontrados</string>
+    <string name="foundServerFile">De la configuración del dominio</string>
+    <string name="foundServerDns">De los registros DNS del dominio</string>
+    <string name="foundServerName">Encontrado por el nombre, compruebe la dirección</string>
+    <string name="smtpNoAnswer">El buzón se ha añadido y recibe correo. El servidor de salida {server} no responde: compruébelo en los ajustes del buzón; si no, los mensajes no se enviarán.</string>
+    <string name="authExNoPasswordSignIn">El servidor {hosts} no acepta el inicio de sesión con contraseña: exige la página de inicio de sesión de la organización. Pregunte al departamento de TI cómo conectar una aplicación de correo.</string>
 </resources>

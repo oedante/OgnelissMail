@@ -4733,4 +4733,10 @@
     <string name="eventChangedBody">Během vašich úprav se tam objevila jiná verze:</string>
     <string name="eventChangedTheirs">Verze ze serveru</string>
     <string name="eventChangedMine">Moje úprava</string>
+    <string name="foundServers">Nalezené servery</string>
+    <string name="foundServerFile">Z nastavení domény</string>
+    <string name="foundServerDns">Z DNS záznamů domény</string>
+    <string name="foundServerName">Nalezen podle názvu, ověřte adresu</string>
+    <string name="smtpNoAnswer">Schránka je přidána a pošta přichází. Server odchozí pošty {server} neodpovídá: zkontrolujte ho v nastavení schránky, jinak se zprávy neodešlou.</string>
+    <string name="authExNoPasswordSignIn">Server {hosts} nepřijímá přihlášení heslem: vyžaduje přihlašovací stránku organizace. Zeptejte se IT oddělení, jak připojit poštovní aplikaci.</string>
 </resources>

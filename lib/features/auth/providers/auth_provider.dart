@@ -6,6 +6,7 @@
 // - Поддержка Exchange, OAuth2, IMAP, биометрия
 // - Сохранение аккаунтов в БД (не требует повторного ввода)
 
+import '../../../widgets/common/inline_notice.dart';
 import '../../../services/security/managed_config.dart' show ManagedPolicy;
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -213,6 +214,34 @@ class AuthNotifier extends StateNotifier<AuthState> {
       // Попытка 0: через движок (OPTIONS → Provision → подбор версии/UA — тот же
       // путь, что в рабочем connect_test, который проходил авторизацию организации).
       String? wafError;
+      String? probeError;
+      const none = (ok: false, transport: null, host: null, error: 'таймаут', authOffered: <String>[]);
+      var offeredAuth = const <String>[];
+      // Вход в EWS по NTLM рабочим стеком приложения; каждый узел — один раз:
+      // лишняя неудачная попытка приближает блокировку учётной записи.
+      final ntlmTried = <String>{};
+      var ntlmRefused = false;
+      Future<bool> viaNtlm(String host) async {
+        if (!ntlmTried.add(host.toLowerCase())) return false;
+        final ews = _ref.read(ewsServiceProvider);
+        final acc = baseAccount.copyWith(exchangeServer: host, ewsUrl: EwsService.ewsUrlFromServer(host));
+        ews.clearClientCache(accountId); // кэш адреса — от прошлого хоста
+        try {
+          if (!await ews.testConnection(acc).timeout(const Duration(seconds: 25), onTimeout: () => false)) {
+            return false;
+          }
+        } on InvalidCredentialsException {
+          ntlmRefused = true;
+          AppLogger.warning('Exchange: EWS (NTLM) — неверные учётные данные');
+          return false;
+        } finally {
+          ews.clearClientCache(accountId);
+        }
+        AppLogger.info('Exchange: EWS (NTLM) ✓ на $host');
+        await _finishExchangeLogin(acc, password, email, 'ews-ntlm@$host');
+        return true;
+      }
+
       try {
         final engineSvc = _ref.read(mailEngineServiceProvider);
         // iPhone: один вариант — выбранный режим (по умолчанию «как Почта
@@ -226,10 +255,20 @@ class AuthNotifier extends StateNotifier<AuthState> {
           AppLogger.info('Проверка доступа: вариант «${compat ? 'как Почта iPhone' : 'Ogneliss (без совместимости)'}»');
         }
         for (final host in engineHosts) {
-          final probe = await engineSvc
+          var probe = await engineSvc
               .probeConnect(baseAccount.copyWith(exchangeServer: host))
               .timeout(const Duration(seconds: 40),
-                  onTimeout: () => (ok: false, transport: null, host: null, error: 'таймаут'));
+                  onTimeout: () => none);
+          // EWS есть, но пароль по Basic не принимает: входим в него по NTLM,
+          // а не уходим на ActiveSync из-за способа входа (01.01.2027).
+          if (!probe.ok && probe.authOffered.isNotEmpty) {
+            offeredAuth = probe.authOffered;
+            final h = (probe.host ?? '').isNotEmpty ? probe.host! : host;
+            if (offeredAuth.any(const {'ntlm', 'negotiate'}.contains) && await viaNtlm(h)) return true;
+            probe = await engineSvc
+                .probeConnect(baseAccount.copyWith(exchangeServer: host, type: AccountType.activesync))
+                .timeout(const Duration(seconds: 40), onTimeout: () => none);
+          }
           if (probe.ok) {
             final h = (probe.host != null && probe.host!.isNotEmpty) ? probe.host! : host;
             AppLogger.info('Exchange: подключение через движок ✓ (${probe.transport}@$h)');
@@ -239,6 +278,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
             await _finishExchangeLogin(acc, password, email, 'движок:${probe.transport}@$h');
             return true;
           }
+          // Причина отказа — для текста на экране: раньше она терялась, и
+          // неверный пароль выглядел как «не удалось подключиться».
+          probeError = probe.error ?? probeError;
           // 403 — отказ этого узла этому запросу, а не блокировка: остальные
           // узлы и EWS (NTLM) пробуем как обычно (27.12.2026).
           final at403 = (probe.error ?? '').indexOf('EAS 403');
@@ -253,10 +295,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
       } catch (e) {
         AppLogger.info('Exchange: движок недоступен ($e) — пробуем legacy EWS/EAS');
       }
-      // Пробник движка проверяет EWS только Basic-авторизацией. Сервер, где
-      // EWS принимает лишь NTLM (частый вариант on-premise), а ActiveSync
-      // выключен, пробник отвергал, хотя рабочий EWS-стек приложения (NTLM)
-      // подключился бы. Последняя попытка — GetFolder через него.
+      // Последняя попытка — GetFolder через рабочий стек EWS (NTLM) на узлах,
+      // где его ещё не пробовали.
       // На iPhone в режиме «как Почта iPhone» (1.6.17) — не делаем: этот стек
       // работает через Dart, а не через сетевой стек iOS.
       final iosCompat = !kIsWeb &&
@@ -265,23 +305,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
       // Организация задала ActiveSync (MDM account_transport) — EWS не пробуем.
       if (!iosCompat && ManagedPolicy.current.accountTransport != 'eas') {
       try {
-        final ews = _ref.read(ewsServiceProvider);
         for (final host in hostsToTry.where((h) => h.trim().isNotEmpty)) {
-          final acc = baseAccount.copyWith(
-              exchangeServer: host, ewsUrl: EwsService.ewsUrlFromServer(host));
-          ews.clearClientCache(accountId); // кэш адреса — от прошлого хоста
-          final ok = await ews
-              .testConnection(acc)
-              .timeout(const Duration(seconds: 25), onTimeout: () => false);
-          ews.clearClientCache(accountId);
-          if (ok) {
-            AppLogger.info('Exchange: EWS (NTLM) ✓ на $host — пробник движка его не видел');
-            await _finishExchangeLogin(acc, password, email, 'ews-ntlm@$host');
-            return true;
-          }
+          if (await viaNtlm(host)) return true;
+          if (ntlmRefused) break;
         }
-      } on InvalidCredentialsException {
-        AppLogger.warning('Exchange: EWS (NTLM) — неверные учётные данные');
       } catch (e) {
         AppLogger.info('Exchange: EWS (NTLM) недоступен: $e');
       }
@@ -317,12 +344,21 @@ class AuthNotifier extends StateNotifier<AuthState> {
         await _audit('login_failed', details: '$email: untrusted certificate ${rejected.host}');
         return false;
       }
-      final engineErr = wafError ?? _ref.read(mailEngineServiceProvider).lastConnectError(accountId);
+      final engineErr = wafError ??
+          (ntlmRefused ? 'EWS 401 (NTLM)' : null) ??
+          probeError ??
+          _ref.read(mailEngineServiceProvider).lastConnectError(accountId);
+      // Сервер пускает только со страницы входа организации (Bearer): дело не
+      // в пароле и не в адресе сервера.
+      final noPassword =
+          offeredAuth.isNotEmpty && !offeredAuth.any(const {'ntlm', 'negotiate', 'basic'}.contains);
       AppLogger.warning('Exchange: подключение не удалось ($triedHosts): ${engineErr ?? '—'}');
       state = state.copyWith(
         status: AuthStatus.error,
-        errorMessage: _explainExchangeError(_l10n(), engineErr, triedHosts),
-        errorKind: authErrorKindOf(engineErr),
+        errorMessage: noPassword
+            ? _l10n().tr('authExNoPasswordSignIn').replaceAll('{hosts}', triedHosts)
+            : _explainExchangeError(_l10n(), engineErr, triedHosts),
+        errorKind: noPassword ? AuthErrorKind.generic : authErrorKindOf(engineErr),
       );
       await _audit('login_failed', details: email);
       return false;
@@ -467,7 +503,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
           .read(mailEngineServiceProvider)
           .probeConnect(account)
           .timeout(const Duration(seconds: 40),
-              onTimeout: () => (ok: false, transport: null, host: null, error: 'таймаут'));
+              onTimeout: () => (ok: false, transport: null, host: null, error: 'таймаут', authOffered: <String>[]));
       if (!probe.ok) {
         await secureStorage.deleteAccountTokens(id);
         AppLogger.warning('Exchange Online: ActiveSync не подключился — ${probe.error}');
@@ -750,6 +786,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   /// [appPassword] — служба пускает только по паролю приложения (Mail.ru,
   /// iCloud, Yahoo…): при отказе экран предложит его создать.
+  /// [probePorts] — порты не указаны человеком: не ответили — подобрать.
+  /// [checkOutgoing] — проверить сервер отправки после добавления ящика;
+  /// [keepSmtpHost] — его адрес ввёл человек: на другой не менять.
   Future<bool> loginImap({
     required String email,
     required String password,
@@ -762,6 +801,8 @@ class AuthNotifier extends StateNotifier<AuthState> {
     bool appPassword = false,
     String? username,
     bool probePorts = false,
+    bool checkOutgoing = false,
+    bool keepSmtpHost = false,
   }) async {
     try {
       state = state.copyWith(status: AuthStatus.connecting, errorMessage: null);
@@ -804,13 +845,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
           connected = await imap.testConnection(account);
         }
       }
-      // Отправка: указанный SMTP не отвечает — подбираем порт (и сервер
-      // IMAP как сервер отправки). Не нашли — оставляем как есть: вход
-      // по IMAP уже удался, а отправку можно поправить в настройках.
-      if (connected && probePorts) {
-        account = await _probeSmtp(account);
-      }
-
       if (!connected) {
         await secureStorage.deleteAccountPassword(accountId);
         final why = imap.lastConnectError ?? '';
@@ -839,6 +873,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await _ref.read(settingsProvider.notifier).setActiveAccountId(accountId);
 
       state = state.copyWith(status: AuthStatus.success);
+      // Сервер отправки проверяется, когда ящик уже добавлен: раньше почта
+      // ждала его до минуты, а ящик, закрытый за это время, пропадал.
+      if (checkOutgoing) unawaited(_checkOutgoing(account, probe: probePorts, keepHost: keepSmtpHost));
       await _audit('login_success', details: '${SecurityUtils.maskEmail(email)} (IMAP)');
       return true;
     } catch (e) {
@@ -847,31 +884,33 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  /// SMTP рабочей почты: указанный порт не отвечает — первый отвечающий
-  /// вариант (465 SSL, 587 и 25 STARTTLS; на сервере SMTP, затем IMAP).
-  Future<AccountModel> _probeSmtp(AccountModel account) async {
+  /// Отправка нового ящика: указанный сервер не отвечает — первый отвечающий
+  /// вариант (465 SSL, 587 и 25 STARTTLS; на сервере SMTP, затем IMAP). Не
+  /// ответил ни один — сказать: почта приходит, но ответить будет нельзя.
+  Future<void> _checkOutgoing(AccountModel account, {required bool probe, required bool keepHost}) async {
     final host = account.smtpServer ?? '';
     final port = account.smtpPort ?? 587;
     final enc = account.smtpEncryption ?? EncryptionType.starttls;
-    if (host.isEmpty) return account;
+    // Без шифрования — осознанный выбор человека: проверять нечем.
+    if (host.isEmpty || enc == EncryptionType.none) return;
     try {
-      if (enc != EncryptionType.none &&
-          await ServerProbe.checkSmtp(host, port, enc).timeout(const Duration(seconds: 12))) {
-        return account;
-      }
+      if (await ServerProbe.checkSmtp(host, port, enc).timeout(const Duration(seconds: 12))) return;
     } catch (_) {}
     try {
-      final alt = await ServerProbe.smtp(host,
-              moreHosts: [if ((account.imapServer ?? '').isNotEmpty) account.imapServer!], tried: (port, enc))
-          .timeout(const Duration(seconds: 40));
-      if (alt == null) {
-        AppLogger.info('Подбор SMTP: не ответил ни один вариант — оставлен прежний');
-        return account;
+      final alt = !probe
+          ? null
+          : await ServerProbe.smtp(host,
+                  moreHosts: [if (!keepHost && (account.imapServer ?? '').isNotEmpty) account.imapServer!],
+                  tried: (port, enc))
+              .timeout(const Duration(seconds: 40));
+      if (alt != null) {
+        await _ref.read(accountsProvider.notifier).setFoundSmtp(account,
+            account.copyWith(smtpServer: alt.host, smtpPort: alt.port, smtpEncryption: alt.encryption));
+        return;
       }
-      return account.copyWith(smtpServer: alt.host, smtpPort: alt.port, smtpEncryption: alt.encryption);
-    } catch (_) {
-      return account;
-    }
+    } catch (_) {}
+    AppLogger.info('Проверка отправки: $host:$port и другие варианты не ответили');
+    showInlineError(_l10n().tr('smtpNoAnswer').replaceAll('{server}', host));
   }
 
   // ════════════════════════ БИОМЕТРИЯ ════════════════════════

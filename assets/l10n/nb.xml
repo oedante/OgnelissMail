@@ -4700,4 +4700,10 @@
     <string name="eventChangedBody">Mens du redigerte, dukket det opp en annen versjon der:</string>
     <string name="eventChangedTheirs">Serverens versjon</string>
     <string name="eventChangedMine">Min endring</string>
+    <string name="foundServers">Servere som ble funnet</string>
+    <string name="foundServerFile">Fra domenets innstillinger</string>
+    <string name="foundServerDns">Fra domenets DNS-oppføringer</string>
+    <string name="foundServerName">Funnet ut fra navnet, sjekk adressen</string>
+    <string name="smtpNoAnswer">Postboksen er lagt til og mottar e-post. Serveren for utgående e-post {server} svarer ikke: sjekk den i innstillingene for postboksen, ellers blir ikke e-post sendt.</string>
+    <string name="authExNoPasswordSignIn">Serveren {hosts} godtar ikke pålogging med passord: den krever organisasjonens påloggingsside. Spør IT-avdelingen hvordan du kobler til en e-postapp.</string>
 </resources>

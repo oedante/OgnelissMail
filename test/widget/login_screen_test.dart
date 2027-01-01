@@ -19,7 +19,8 @@ import 'package:ogneliss/features/auth/providers/auth_provider.dart';
 import 'package:ogneliss/features/auth/screens/login_screen.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart' show accountsProvider;
 import 'package:ogneliss/l10n/app_localizations.dart';
-import 'package:ogneliss/services/mail/mail_provider_detect.dart' show MailKind;
+import 'package:ogneliss/data/models/account_model.dart' show EncryptionType;
+import 'package:ogneliss/services/mail/mail_provider_detect.dart';
 import 'package:ogneliss/services/mail/oauth/cross_platform_oauth.dart';
 import 'package:ogneliss/services/mail/oauth/oauth_service.dart';
 import 'package:ogneliss/services/mail/oauth/proxy_pkce.dart';
@@ -331,6 +332,92 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(SegmentedButton<MailKind>), matching: find.text('Exchange')));
     await _settle(tester);
     expect(find.text('imap.ogneliss.ru'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(db.close);
+  });
+
+  testWidgets('U01: найденные серверы — на выбор, введённый вручную остаётся после «Изменить» и «Далее»', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    tester.view.physicalSize = const Size(400, 1400) * 2;
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    ImapPreset at(String host) => ImapPreset(
+        imapHost: host, imapPort: 993, imapEncryption: EncryptionType.ssl,
+        smtpHost: host, smtpPort: 465, smtpEncryption: EncryptionType.ssl);
+    MailProviderDetect.debugDetect = (_) async => const MailGuess(MailKind.exchange).withServers([
+          ServerOption(at('mx1.corp.example'), ServerSource.domainFile),
+          ServerOption(at('mx2.corp.example'), ServerSource.dns),
+        ]);
+    addTearDown(() => MailProviderDetect.debugDetect = null);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        sharedPrefsProvider.overrideWithValue(prefs),
+        crossPlatformOAuthProvider.overrideWithValue(const _Direct()),
+      ],
+      child: MaterialApp(
+        theme: AppTheme.lightTheme(1.0),
+        locale: const Locale('ru'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: const LoginScreen(),
+      ),
+    ));
+    await _settle(tester);
+    Future<void> next(String email) async {
+      await tester.enterText(find.byType(TextField).first, email);
+      await tester.ensureVisible(find.text('Далее'));
+      await tester.tap(find.text('Далее'));
+      await _settle(tester);
+    }
+
+    Finder field(String label) => find.widgetWithText(TextFormField, label);
+    String text(String label) => tester.widget<TextFormField>(field(label)).controller!.text;
+
+    await next('user@corp.example');
+    final tabs = find.byType(SegmentedButton<MailKind>);
+    expect(tester.widget<SegmentedButton<MailKind>>(tabs).selected, {MailKind.exchange});
+    await tester.tap(find.descendant(of: tabs, matching: find.text('IMAP')));
+    await _settle(tester);
+    if (field('IMAP Сервер').evaluate().isEmpty) {
+      await tester.tap(find.text('Расширенные настройки'));
+      await _settle(tester);
+    }
+    expect(text('IMAP Сервер'), 'mx1.corp.example');
+
+    // Второй найденный сервер.
+    await tester.ensureVisible(find.byKey(const ValueKey('found_servers')));
+    await tester.tap(find.byKey(const ValueKey('found_servers')));
+    await _settle(tester);
+    expect(find.text('Из записей DNS домена'), findsOneWidget);
+    await tester.tap(find.text('mx2.corp.example').last);
+    await _settle(tester);
+    expect(text('IMAP Сервер'), 'mx2.corp.example');
+    expect(text('SMTP Сервер'), 'mx2.corp.example');
+
+    // Свой адрес — и снова «Далее» с тем же ящиком.
+    await tester.enterText(field('IMAP Сервер'), 'own.corp.example');
+    await tester.tap(find.text('Изменить'));
+    await _settle(tester);
+    await next('user@corp.example');
+    expect(tester.widget<SegmentedButton<MailKind>>(tabs).selected, {MailKind.imap});
+    expect(text('IMAP Сервер'), 'own.corp.example');
+
+    // Другой домен — серверы прежнего не остаются.
+    await tester.tap(find.text('Изменить'));
+    await _settle(tester);
+    await next('user@other.example');
+    expect(find.text('own.corp.example'), findsNothing);
+    expect(tester.widget<SegmentedButton<MailKind>>(tabs).selected, {MailKind.exchange});
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

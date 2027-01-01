@@ -4725,4 +4725,10 @@
     <string name="eventChangedBody">בזמן העריכה הופיעה שם גרסה אחרת:</string>
     <string name="eventChangedTheirs">הגרסה שבשרת</string>
     <string name="eventChangedMine">השינוי שלי</string>
+    <string name="foundServers">שרתים שנמצאו</string>
+    <string name="foundServerFile">מהגדרות הדומיין</string>
+    <string name="foundServerDns">מרשומות ה-DNS של הדומיין</string>
+    <string name="foundServerName">נמצא לפי השם, יש לבדוק את הכתובת</string>
+    <string name="smtpNoAnswer">התיבה נוספה והודעות מתקבלות. שרת הדואר היוצא {server} אינו מגיב: יש לבדוק אותו בהגדרות התיבה, אחרת הודעות לא יישלחו.</string>
+    <string name="authExNoPasswordSignIn">השרת {hosts} אינו מקבל כניסה עם סיסמה: נדרש דף הכניסה של הארגון. יש לשאול את מחלקת ה-IT כיצד לחבר אפליקציית דואר.</string>
 </resources>

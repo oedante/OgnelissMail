@@ -4700,4 +4700,10 @@
     <string name="eventChangedBody">Mens du redigerede, kom der en anden version:</string>
     <string name="eventChangedTheirs">Serverens version</string>
     <string name="eventChangedMine">Min ændring</string>
+    <string name="foundServers">Fundne servere</string>
+    <string name="foundServerFile">Fra domænets indstillinger</string>
+    <string name="foundServerDns">Fra domænets DNS-poster</string>
+    <string name="foundServerName">Fundet ud fra navnet, tjek adressen</string>
+    <string name="smtpNoAnswer">Postkassen er tilføjet og modtager mail. Serveren til udgående mail {server} svarer ikke: tjek den i postkassens indstillinger, ellers bliver mails ikke sendt.</string>
+    <string name="authExNoPasswordSignIn">Serveren {hosts} accepterer ikke login med adgangskode: den kræver organisationens loginside. Spørg it-afdelingen, hvordan du tilslutter en mailapp.</string>
 </resources>

@@ -4673,4 +4673,10 @@
     <string name="eventChangedBody">편집하는 동안 서버에 다른 버전이 생겼습니다:</string>
     <string name="eventChangedTheirs">서버 버전</string>
     <string name="eventChangedMine">내 변경 사항</string>
+    <string name="foundServers">찾은 서버</string>
+    <string name="foundServerFile">도메인 설정에서</string>
+    <string name="foundServerDns">도메인의 DNS 레코드에서</string>
+    <string name="foundServerName">이름으로 찾았습니다. 주소를 확인하세요</string>
+    <string name="smtpNoAnswer">메일함이 추가되었고 메일이 수신됩니다. 보내는 메일 서버 {server}이(가) 응답하지 않습니다. 메일함 설정에서 확인하세요. 그러지 않으면 메일이 발송되지 않습니다.</string>
+    <string name="authExNoPasswordSignIn">{hosts} 서버는 비밀번호 로그인을 허용하지 않습니다. 조직의 로그인 페이지가 필요합니다. 메일 앱 연결 방법을 IT 부서에 문의하세요.</string>
 </resources>

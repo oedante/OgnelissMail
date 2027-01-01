@@ -4700,4 +4700,10 @@
     <string name="eventChangedBody">Enquanto editava, apareceu lá outra versão:</string>
     <string name="eventChangedTheirs">Versão do servidor</string>
     <string name="eventChangedMine">A minha alteração</string>
+    <string name="foundServers">Servidores encontrados</string>
+    <string name="foundServerFile">Das configurações do domínio</string>
+    <string name="foundServerDns">Dos registros DNS do domínio</string>
+    <string name="foundServerName">Encontrado pelo nome, verifique o endereço</string>
+    <string name="smtpNoAnswer">A caixa foi adicionada e recebe mensagens. O servidor de saída {server} não responde: verifique-o nas configurações da caixa, senão as mensagens não serão enviadas.</string>
+    <string name="authExNoPasswordSignIn">O servidor {hosts} não aceita login com senha: é necessária a página de login da organização. Pergunte ao departamento de TI como conectar um aplicativo de e-mail.</string>
 </resources>

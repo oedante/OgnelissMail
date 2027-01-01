@@ -4754,4 +4754,10 @@
     <string name="eventChangedBody">Пока вы правили, там появилась другая версия:</string>
     <string name="eventChangedTheirs">Как на сервере</string>
     <string name="eventChangedMine">Моя правка</string>
+    <string name="foundServers">Найденные серверы</string>
+    <string name="foundServerFile">Из настроек домена</string>
+    <string name="foundServerDns">Из записей DNS домена</string>
+    <string name="foundServerName">Найден по имени, проверьте адрес</string>
+    <string name="smtpNoAnswer">Ящик добавлен, письма приходят. Сервер отправки {server} не отвечает: проверьте его в настройках ящика, иначе письма не уйдут.</string>
+    <string name="authExNoPasswordSignIn">Сервер {hosts} не принимает вход по паролю: нужна страница входа организации. Спросите в ИТ-отделе, как подключить почтовую программу.</string>
 </resources>

@@ -4673,4 +4673,10 @@
     <string name="eventChangedBody">您编辑期间，服务器上出现了另一个版本：</string>
     <string name="eventChangedTheirs">服务器版本</string>
     <string name="eventChangedMine">我的更改</string>
+    <string name="foundServers">找到的服务器</string>
+    <string name="foundServerFile">来自域名设置</string>
+    <string name="foundServerDns">来自域名的 DNS 记录</string>
+    <string name="foundServerName">按名称找到，请核对地址</string>
+    <string name="smtpNoAnswer">邮箱已添加，可以收信。发件服务器 {server} 没有响应：请在邮箱设置中检查，否则邮件无法发出。</string>
+    <string name="authExNoPasswordSignIn">服务器 {hosts} 不接受密码登录：需要使用组织的登录页面。请向 IT 部门咨询如何连接邮件应用。</string>
 </resources>

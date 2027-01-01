@@ -4699,4 +4699,10 @@
     <string name="eventChangedBody">आपके संपादन के दौरान वहाँ दूसरा संस्करण आ गया:</string>
     <string name="eventChangedTheirs">सर्वर वाला संस्करण</string>
     <string name="eventChangedMine">मेरा बदलाव</string>
+    <string name="foundServers">मिले हुए सर्वर</string>
+    <string name="foundServerFile">डोमेन की सेटिंग से</string>
+    <string name="foundServerDns">डोमेन के DNS रिकॉर्ड से</string>
+    <string name="foundServerName">नाम से मिला, पता जाँच लें</string>
+    <string name="smtpNoAnswer">मेलबॉक्स जुड़ गया है और मेल आ रही है। भेजने वाला सर्वर {server} जवाब नहीं दे रहा: मेलबॉक्स की सेटिंग में उसे जाँचें, नहीं तो मेल नहीं जाएगी।</string>
+    <string name="authExNoPasswordSignIn">सर्वर {hosts} पासवर्ड से साइन-इन स्वीकार नहीं करता: संगठन का साइन-इन पेज चाहिए। मेल ऐप कैसे जोड़ें, यह आईटी विभाग से पूछें।</string>
 </resources>

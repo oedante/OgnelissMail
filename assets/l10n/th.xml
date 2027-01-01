@@ -4673,4 +4673,10 @@
     <string name="eventChangedBody">ระหว่างที่คุณแก้ไข มีอีกเวอร์ชันหนึ่งปรากฏที่นั่น:</string>
     <string name="eventChangedTheirs">ตามเซิร์ฟเวอร์</string>
     <string name="eventChangedMine">การแก้ไขของฉัน</string>
+    <string name="foundServers">เซิร์ฟเวอร์ที่พบ</string>
+    <string name="foundServerFile">จากการตั้งค่าของโดเมน</string>
+    <string name="foundServerDns">จากระเบียน DNS ของโดเมน</string>
+    <string name="foundServerName">พบจากชื่อ โปรดตรวจสอบที่อยู่</string>
+    <string name="smtpNoAnswer">เพิ่มกล่องจดหมายแล้วและรับอีเมลได้ เซิร์ฟเวอร์ขาออก {server} ไม่ตอบสนอง โปรดตรวจสอบในการตั้งค่ากล่องจดหมาย มิฉะนั้นอีเมลจะส่งไม่ออก</string>
+    <string name="authExNoPasswordSignIn">เซิร์ฟเวอร์ {hosts} ไม่รับการลงชื่อเข้าใช้ด้วยรหัสผ่าน ต้องใช้หน้าลงชื่อเข้าใช้ขององค์กร โปรดสอบถามฝ่ายไอทีถึงวิธีเชื่อมต่อแอปอีเมล</string>
 </resources>

@@ -4673,4 +4673,10 @@
     <string name="eventChangedBody">編集中に、サーバーに別のバージョンができました：</string>
     <string name="eventChangedTheirs">サーバーの内容</string>
     <string name="eventChangedMine">自分の変更</string>
+    <string name="foundServers">見つかったサーバー</string>
+    <string name="foundServerFile">ドメインの設定から</string>
+    <string name="foundServerDns">ドメインの DNS レコードから</string>
+    <string name="foundServerName">名前から見つかりました。アドレスを確認してください</string>
+    <string name="smtpNoAnswer">メールボックスを追加し、受信できています。送信サーバー {server} が応答しません。メールボックスの設定で確認してください。このままではメールを送信できません。</string>
+    <string name="authExNoPasswordSignIn">サーバー {hosts} はパスワードでのサインインを受け付けません。組織のサインインページが必要です。メールアプリの接続方法を IT 部門に確認してください。</string>
 </resources>

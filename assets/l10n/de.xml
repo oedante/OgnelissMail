@@ -4700,4 +4700,10 @@
     <string name="eventChangedBody">Während Ihrer Bearbeitung ist dort eine andere Version entstanden:</string>
     <string name="eventChangedTheirs">Serverversion</string>
     <string name="eventChangedMine">Meine Änderung</string>
+    <string name="foundServers">Gefundene Server</string>
+    <string name="foundServerFile">Aus den Einstellungen der Domain</string>
+    <string name="foundServerDns">Aus den DNS-Einträgen der Domain</string>
+    <string name="foundServerName">Über den Namen gefunden, Adresse prüfen</string>
+    <string name="smtpNoAnswer">Das Postfach ist hinzugefügt und empfängt E-Mails. Der Postausgangsserver {server} antwortet nicht: Prüfen Sie ihn in den Einstellungen des Postfachs, sonst werden keine E-Mails gesendet.</string>
+    <string name="authExNoPasswordSignIn">Der Server {hosts} akzeptiert keine Anmeldung mit Passwort: Die Anmeldeseite der Organisation ist nötig. Fragen Sie die IT-Abteilung, wie Sie eine Mail-App verbinden.</string>
 </resources>

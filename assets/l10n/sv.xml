@@ -4700,4 +4700,10 @@
     <string name="eventChangedBody">Medan du redigerade dök en annan version upp där:</string>
     <string name="eventChangedTheirs">Serverns version</string>
     <string name="eventChangedMine">Min ändring</string>
+    <string name="foundServers">Hittade servrar</string>
+    <string name="foundServerFile">Från domänens inställningar</string>
+    <string name="foundServerDns">Från domänens DNS-poster</string>
+    <string name="foundServerName">Hittad via namnet, kontrollera adressen</string>
+    <string name="smtpNoAnswer">Brevlådan har lagts till och tar emot e-post. Servern för utgående e-post {server} svarar inte: kontrollera den i brevlådans inställningar, annars skickas inga meddelanden.</string>
+    <string name="authExNoPasswordSignIn">Servern {hosts} godtar inte inloggning med lösenord: organisationens inloggningssida krävs. Fråga IT-avdelningen hur du ansluter en e-postapp.</string>
 </resources>

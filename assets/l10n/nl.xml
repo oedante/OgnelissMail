@@ -4700,4 +4700,10 @@
     <string name="eventChangedBody">Terwijl u bewerkte, verscheen daar een andere versie:</string>
     <string name="eventChangedTheirs">Serverversie</string>
     <string name="eventChangedMine">Mijn wijziging</string>
+    <string name="foundServers">Gevonden servers</string>
+    <string name="foundServerFile">Uit de domeininstellingen</string>
+    <string name="foundServerDns">Uit de DNS-records van het domein</string>
+    <string name="foundServerName">Gevonden op naam, controleer het adres</string>
+    <string name="smtpNoAnswer">Het postvak is toegevoegd en ontvangt e-mail. De uitgaande server {server} reageert niet: controleer deze in de instellingen van het postvak, anders worden berichten niet verzonden.</string>
+    <string name="authExNoPasswordSignIn">De server {hosts} accepteert geen aanmelding met een wachtwoord: de aanmeldpagina van de organisatie is nodig. Vraag de IT-afdeling hoe u een mailapp verbindt.</string>
 </resources>

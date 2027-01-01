@@ -4694,4 +4694,10 @@
     <string name="eventChangedBody">Siz düzenlerken orada farklı bir sürüm oluştu:</string>
     <string name="eventChangedTheirs">Sunucudaki sürüm</string>
     <string name="eventChangedMine">Benim değişikliğim</string>
+    <string name="foundServers">Bulunan sunucular</string>
+    <string name="foundServerFile">Alan adının ayarlarından</string>
+    <string name="foundServerDns">Alan adının DNS kayıtlarından</string>
+    <string name="foundServerName">Ada göre bulundu, adresi kontrol edin</string>
+    <string name="smtpNoAnswer">Posta kutusu eklendi ve ileti alıyor. Giden posta sunucusu {server} yanıt vermiyor: posta kutusu ayarlarından kontrol edin, aksi hâlde iletiler gönderilmez.</string>
+    <string name="authExNoPasswordSignIn">{hosts} sunucusu parolayla oturum açmayı kabul etmiyor: kuruluşun oturum açma sayfası gerekiyor. Posta uygulamasının nasıl bağlanacağını BT bölümüne sorun.</string>
 </resources>

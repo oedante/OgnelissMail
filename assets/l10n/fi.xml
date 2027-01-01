@@ -4700,4 +4700,10 @@
     <string name="eventChangedBody">Muokkauksen aikana sinne tuli toinen versio:</string>
     <string name="eventChangedTheirs">Palvelimen versio</string>
     <string name="eventChangedMine">Oma muutos</string>
+    <string name="foundServers">Löydetyt palvelimet</string>
+    <string name="foundServerFile">Verkkotunnuksen asetuksista</string>
+    <string name="foundServerDns">Verkkotunnuksen DNS-tietueista</string>
+    <string name="foundServerName">Löydetty nimen perusteella, tarkista osoite</string>
+    <string name="smtpNoAnswer">Postilaatikko on lisätty ja postia saapuu. Lähtevän postin palvelin {server} ei vastaa: tarkista se postilaatikon asetuksista, muuten viestit eivät lähde.</string>
+    <string name="authExNoPasswordSignIn">Palvelin {hosts} ei hyväksy kirjautumista salasanalla: se vaatii organisaation kirjautumissivun. Kysy IT-osastolta, miten sähköpostisovellus yhdistetään.</string>
 </resources>

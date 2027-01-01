@@ -71,6 +71,7 @@ import '../../tasks/task_undo.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 export '../calendar_data.dart' show calendarEventsProvider, calendarLayersProvider, CalendarLayers;
 
@@ -287,7 +288,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final switcher = SegmentedButton<CalendarDefaultView>(
       key: const ValueKey('calendar_view_switch'),
       showSelectedIcon: false,
-      style: const ButtonStyle(visualDensity: VisualDensity.compact),
+      style: const ButtonStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Space.xs))),
       segments: [
         for (final v in const [
           CalendarDefaultView.agenda,
@@ -312,32 +313,42 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         // «Календарь», под ним — период (нажатие — выбор даты); вид —
         // переключателем под шапкой (просьба владельца 12.11.2026: заголовок
         // «Расписание ▾» читался как название раздела).
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(l10n.tr('calendar')),
-          InkWell(
-            borderRadius: BorderRadius.circular(6),
-            onTap: () => _pickDate(l10n),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Flexible(
-                child: Text(
-                  _period(view, l10n),
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ),
-              Icon(AppIcons.arrow_drop_down, size: 18, color: theme.colorScheme.onSurfaceVariant),
-            ]),
+        // Нажимается и название: сам период — строка в 18 точек.
+        title: InkWell(
+          borderRadius: BorderRadius.circular(6),
+          onTap: () => _pickDate(l10n),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.tr('calendar')),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Flexible(
+                    child: Text(
+                      _period(view, l10n),
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  ),
+                  Icon(AppIcons.arrow_drop_down, size: 18, color: theme.colorScheme.onSurfaceVariant),
+                ]),
+              ],
+            ),
           ),
-        ]),
+        ),
         // Телефон — переключатель под шапкой; компьютер и планшет — в
         // самой шапке: высота шапки та же, что у других разделов (замечание
         // владельца 12.11.2026: шапки «прыгали» при переходе).
         bottom: inlineSwitch
             ? null
             : PreferredSize(
-                preferredSize: const Size.fromHeight(48),
+                // Переключатель — 40, нажимается на все 44.
+                preferredSize: Size.fromHeight(UiZoom.tap(context, 44) + Space.xs),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.s),
+                  padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.xs),
                   child: SizedBox(width: double.infinity, child: switcher),
                 ),
               ),
@@ -1149,7 +1160,7 @@ class _AccountChips extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: Sizes.tapTarget,
+          height: UiZoom.tap(context),
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: Space.l),

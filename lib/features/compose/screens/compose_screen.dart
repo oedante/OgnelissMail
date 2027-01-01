@@ -125,6 +125,7 @@ import '../../../widgets/common/dictation_strip.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../mail/widgets/scheduled_sends.dart' show pickSendTime, plannedLabel;
 import '../../mail/widgets/later_sheet.dart' show laterWhenLabel;
+import '../../../widgets/common/ui_zoom.dart';
 
 
 class ComposeScreen extends ConsumerStatefulWidget {
@@ -1996,8 +1997,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
               AppMenuEntry<Object>(value: g.id, label: text, icon: AppIcons.edit, checked: customId == g.id),
         ],
         child: ConstrainedBox(
-          // Палец попадает и в узкую строку: высота не меньше 40.
-          constraints: const BoxConstraints(minHeight: 40),
+          // Палец попадает и в узкую строку.
+          constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(AppIcons.waving_hand, size: 16, color: scheme.primary),
             const SizedBox(width: Space.xs),
@@ -2724,6 +2725,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       border: InputBorder.none,
                       filled: false,
                       contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
                     ),
                     style: theme.textTheme.titleMedium,
                     textCapitalization: TextCapitalization.sentences,
@@ -3534,7 +3536,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           child: InkResponse(
             onTap: onTap,
             radius: 20,
-            child: SizedBox(width: 36, height: 40, child: Center(child: child)),
+            child: SizedBox(width: UiZoom.tap(context, 44), height: UiZoom.tap(context, 44), child: Center(child: child)),
           ),
         ),
       );
@@ -3572,7 +3574,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           label: l10n.tr('from'),
           child: Icon(AppIcons.outbox, size: 20, color: theme.colorScheme.primary),
         ),
-        const SizedBox(width: Space.s),
         Expanded(
           // Меню-карточка (1.8.8) вместо списка Material. В строке — имя
           // ящика (раньше — адрес); в меню — имя и адрес. Адреса отправки «от
@@ -3739,6 +3740,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       filled: false,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: Space.s),
+                      constraints: recipients.isEmpty ? BoxConstraints(minHeight: UiZoom.tap(context, 44)) : null,
                     ),
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
@@ -3807,7 +3809,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
             onTap: () => _editRecipients(label, recipients),
             child: Icon(icon, size: 20, color: scheme.primary),
           ),
-          const SizedBox(width: Space.s),
           // Нажатие в любом месте строки — к вводу адреса: раньше ввод
           // открывался только по узкому полю справа от плашек (11.10.2026).
           Expanded(
@@ -3815,7 +3816,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
               behavior: HitTestBehavior.opaque,
               onTap: editing ? () => focusNode.requestFocus() : () => _openField(controller),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 40),
+                constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
                 child: Align(alignment: Alignment.centerLeft, child: content),
               ),
             ),
@@ -3959,7 +3960,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         onPressed: onTap,
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: Space.s),
-          minimumSize: const Size(48, 40),
+          minimumSize: Size(48, UiZoom.tap(context, 44)),
+          visualDensity: VisualDensity.standard,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: Text(text, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
@@ -6432,14 +6434,14 @@ class _CloseDraftSheet extends StatelessWidget {
           const SizedBox(height: Space.l),
           if (canSave && planned != null) ...[
             FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+              style: FilledButton.styleFrom(minimumSize: Size.fromHeight(UiZoom.tap(context))),
               onPressed: () => Navigator.of(context).pop(_CloseChoice.schedule),
               icon: const Icon(AppIcons.schedule_send),
               label: Text(l10n.tr('schedKeep').replaceAll('{when}', laterWhenLabel(planned!, l10n))),
             ),
             const SizedBox(height: Space.s),
             OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+              style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(UiZoom.tap(context))),
               onPressed: () => Navigator.of(context).pop(_CloseChoice.save),
               icon: const Icon(AppIcons.save),
               label: Text(l10n.tr('saveDraft')),
@@ -6447,7 +6449,7 @@ class _CloseDraftSheet extends StatelessWidget {
             const SizedBox(height: Space.s),
           ] else if (canSave) ...[
             FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+              style: FilledButton.styleFrom(minimumSize: Size.fromHeight(UiZoom.tap(context))),
               onPressed: () => Navigator.of(context).pop(_CloseChoice.save),
               icon: const Icon(AppIcons.save),
               label: Text(l10n.tr('saveDraft')),
@@ -6458,7 +6460,7 @@ class _CloseDraftSheet extends StatelessWidget {
           // «Создать».
           if (canMinimize) ...[
             OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+              style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(UiZoom.tap(context))),
               onPressed: () => Navigator.of(context).pop(_CloseChoice.minimize),
               icon: const Icon(AppIcons.expand_more),
               label: Text(l10n.tr('composeMinimize')),
@@ -6467,7 +6469,7 @@ class _CloseDraftSheet extends StatelessWidget {
           ],
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(Sizes.tapTarget),
+              minimumSize: Size.fromHeight(UiZoom.tap(context)),
               foregroundColor: AppColors.errorText(context),
             ),
             onPressed: () => Navigator.of(context).pop(_CloseChoice.delete),
@@ -6478,7 +6480,7 @@ class _CloseDraftSheet extends StatelessWidget {
           ),
           const SizedBox(height: Space.xs),
           TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+            style: TextButton.styleFrom(minimumSize: Size.fromHeight(UiZoom.tap(context))),
             onPressed: () => Navigator.of(context).pop(_CloseChoice.keepWriting),
             child: Text(l10n.tr('draftKeepWriting')),
           ),

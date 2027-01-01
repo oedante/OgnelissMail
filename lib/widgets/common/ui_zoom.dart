@@ -81,11 +81,19 @@ abstract final class UiZoom {
     ButtonStyle more(ButtonStyle? s, {double horizontal = 0}) =>
         (s ?? const ButtonStyle()).copyWith(visualDensity: VisualDensity(horizontal: horizontal, vertical: d));
     final out = base.copyWith(
+      // Фишки и флажки; строки списков и поля — прежней высоты.
+      visualDensity: VisualDensity(horizontal: d, vertical: d),
+      listTileTheme:
+          base.listTileTheme.copyWith(visualDensity: base.listTileTheme.visualDensity ?? base.visualDensity),
+      inputDecorationTheme: base.inputDecorationTheme
+          .copyWith(visualDensity: base.inputDecorationTheme.visualDensity ?? base.visualDensity),
+      switchTheme: base.switchTheme.copyWith(padding: EdgeInsets.symmetric(horizontal: 4, vertical: d * 2)),
       iconButtonTheme: IconButtonThemeData(style: more(base.iconButtonTheme.style, horizontal: d)),
       textButtonTheme: TextButtonThemeData(style: more(base.textButtonTheme.style)),
       filledButtonTheme: FilledButtonThemeData(style: more(base.filledButtonTheme.style)),
       outlinedButtonTheme: OutlinedButtonThemeData(style: more(base.outlinedButtonTheme.style)),
       elevatedButtonTheme: ElevatedButtonThemeData(style: more(base.elevatedButtonTheme.style)),
+      segmentedButtonTheme: base.segmentedButtonTheme.copyWith(style: more(base.segmentedButtonTheme.style)),
     );
     _themed = (base, zoom, out);
     return out;

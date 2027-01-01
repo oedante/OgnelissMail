@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../common/peek_card.dart';
+import '../common/ui_zoom.dart';
 
 export '../common/peek_card.dart' show AppMenuEntry, showAnchoredMenu;
 
@@ -126,7 +127,7 @@ class AppSelectField<T> extends StatelessWidget {
     final d = decoration;
     final field = d == null
         ? ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
+            constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
             child: Padding(padding: const EdgeInsets.symmetric(vertical: Space.xs), child: row),
           )
         : InputDecorator(decoration: d.copyWith(enabled: enabled), isEmpty: sel == null, child: row);

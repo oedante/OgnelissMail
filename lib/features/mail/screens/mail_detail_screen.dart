@@ -164,6 +164,7 @@ import '../widgets/spam_learn.dart' show junkUndoText;
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/bottom_notices.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 class MailDetailScreen extends ConsumerStatefulWidget {
   final String emailId;
@@ -2608,10 +2609,10 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   /// Кнопка ленты вложений: «Скачать все» → после скачивания «Сохранить».
   Widget _attachmentsAction(EmailModel email, List<EmailAttachment> list, AppLocalizations l10n) {
     if (_busyAll) {
-      return const SizedBox(
-        width: Sizes.tapTarget,
-        height: Sizes.tapTarget,
-        child: Center(child: SizedBox(width: Sizes.iconRow, height: Sizes.iconRow, child: CircularProgressIndicator(strokeWidth: 2))),
+      return SizedBox(
+        width: UiZoom.tap(context),
+        height: UiZoom.tap(context),
+        child: const Center(child: SizedBox(width: Sizes.iconRow, height: Sizes.iconRow, child: CircularProgressIndicator(strokeWidth: 2))),
       );
     }
     final allLocal = list.isNotEmpty && list.every((a) => _attachmentStates[a.id]?.localPath != null);
@@ -2664,7 +2665,10 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(width: Space.xxl, height: 32, child: FittedBox(child: _attachmentIcon(att))),
+                SizedBox(
+                    width: Space.xxl,
+                    height: UiZoom.tap(context, 44) - 2 * Space.xs,
+                    child: FittedBox(child: _attachmentIcon(att))),
                 const SizedBox(width: Space.s),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 180),
@@ -3333,7 +3337,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           fontSize: 11,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         );
-    var width = 48.0;
+    var width = UiZoom.tap(context);
     var labeled = button as Widget;
     if (!_denseBar) {
       final tp = TextPainter(

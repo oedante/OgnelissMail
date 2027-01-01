@@ -544,7 +544,6 @@ extension _MyDayBoard on _MyDayScreenState {
 
   /// «Всё на сегодня» в заголовке «Просрочено».
   Widget _allTodayButton(List<_BoardCard> cards, AppLocalizations l10n) => TextButton(
-        style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
         onPressed: () async {
           unawaited(HapticFeedback.selectionClick());
           for (final c in cards) {
@@ -604,14 +603,14 @@ extension _MyDayBoard on _MyDayScreenState {
         message: l10n.tr('boardFixed'),
         child: SizedBox(
           width: 36,
-          height: 40,
+          height: UiZoom.tap(context, 44),
           child: Icon(AppIcons.lock, size: 14, color: muted.withValues(alpha: 0.6)),
         ),
       );
     }
     final handle = SizedBox(
       width: 36,
-      height: 40,
+      height: UiZoom.tap(context, 44),
       child: Icon(AppIcons.drag_indicator, size: 20, color: muted),
     );
     // Draggable (не LongPress): тянется сразу и только за ручку — список

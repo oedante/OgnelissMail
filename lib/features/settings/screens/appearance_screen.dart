@@ -31,6 +31,7 @@ import '../../../widgets/ui/app_radio_tile.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../../mail/widgets/email_list_tile.dart';
 import '../providers/settings_provider.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 /// Подписи цветовых тем.
 String presetLabel(AppLocalizations l10n, ThemePreset p) => l10n.tr(switch (p) {
@@ -602,8 +603,8 @@ class _Swatch extends StatelessWidget {
           onTap: onTap,
           radius: 24,
           child: SizedBox(
-            width: Sizes.tapTarget,
-            height: Sizes.tapTarget,
+            width: UiZoom.tap(context),
+            height: UiZoom.tap(context),
             child: Center(
               child: Container(
                 width: 36,
@@ -729,7 +730,7 @@ class _GradientSlider extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return SizedBox(
-      height: Sizes.tapTarget,
+      height: UiZoom.tap(context),
       child: Stack(
         alignment: Alignment.center,
         children: [

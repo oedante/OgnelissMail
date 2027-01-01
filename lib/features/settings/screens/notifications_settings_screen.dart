@@ -336,7 +336,6 @@ class _NotificationLinesTileState extends ConsumerState<_NotificationLinesTile> 
           SegmentedButton<int>(
             key: ValueKey('notifLines_${work ? 'work' : 'personal'}'),
             showSelectedIcon: false,
-            style: const ButtonStyle(visualDensity: VisualDensity.compact),
             segments: [
               for (final n in NotificationLines.options) ButtonSegment<int>(value: n, label: Text('$n')),
             ],

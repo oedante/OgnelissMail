@@ -11,6 +11,8 @@
 //  · список обновляется сам (поток из базы) — синхронизация, кнопка
 //    «Выполнено» в уведомлении и календарь видны сразу.
 
+import 'dart:math' as math;
+
 import '../../../services/mail/flag_due.dart';
 import '../../../widgets/common/section_search_button.dart';
 import '../../../widgets/ui/section_band.dart';
@@ -56,6 +58,7 @@ import '../task_undo.dart';
 import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/bottom_notices.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 /// Умные списки.
 enum TaskList { myDay, planned, important, all, mail, completed }
@@ -405,10 +408,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     // Высота ряда растёт вместе с (ограниченным) шрифтом чипов — иначе
     // при крупном шрифте чипы обрезались снизу.
     return TextScaleCap.compact(child: Builder(builder: (context) => SizedBox(
-      height: 36 + 16 * context.textScale,
+      height: math.max(UiZoom.tap(context) + 2 * Space.xs, 36 + 16 * context.textScale),
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: Space.s),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: Space.xs),
         children: [
           for (final it in items)
             Padding(
@@ -722,16 +725,16 @@ class _TaskTile extends StatelessWidget {
           child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.xs, Space.s),
+            padding: const EdgeInsets.only(right: Space.xs),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2, right: Space.m),
-                  child: TaskRoundCheck(value: t.isDone, onChanged: onToggle, color: scheme.primary),
-                ),
+                // Кружок — 24, нажимается всё поле слева от текста.
+                TaskRoundCheck(value: t.isDone, onChanged: onToggle, color: scheme.primary),
                 Expanded(
-                  child: Column(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Space.s),
+                    child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
@@ -754,14 +757,16 @@ class _TaskTile extends StatelessWidget {
                           ),
                         ),
                     ],
-                  ),
+                  )),
                 ),
                 if (accountColor != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 9, left: 6),
+                    padding: const EdgeInsets.only(top: Space.s + 9, left: 6),
                     child: CircleAvatar(radius: 4, backgroundColor: accountColor),
                   ),
-                IconButton(
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.s),
+                  child: IconButton(
                   tooltip: l10n.tr('important'),
                   icon: Icon(AppIcons.star, fill: t.isFlagged ? 1 : 0,
                       color: t.isFlagged ? AppColors.brandAmber : theme.hintColor),
@@ -769,6 +774,7 @@ class _TaskTile extends StatelessWidget {
                     HapticFeedback.selectionClick();
                     onStar();
                   },
+                ),
                 ),
               ],
             ),

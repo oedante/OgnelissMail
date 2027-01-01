@@ -12,6 +12,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
 import '../../settings/providers/module_settings_provider.dart' show CalendarDefaultView;
 import '../../../widgets/common/glass_surface.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 /// Где сегодняшний день относительно показанного: 0 — на экране, -1 —
 /// раньше (листать назад, в «Расписании» — вверх), 1 — позже.
@@ -100,7 +101,7 @@ class CalendarTodayPill extends StatelessWidget {
                 customBorder: const StadiumBorder(),
                 onTap: shown ? onTap : null,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 40),
+                  constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
                   child: Padding(
                     padding: EdgeInsetsDirectional.only(
                       start: before ? Space.m : Space.l,

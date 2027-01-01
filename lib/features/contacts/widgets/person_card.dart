@@ -37,6 +37,7 @@ import 'contact_editor.dart';
 import '../contact_prefs.dart' show isVipEmail, toggleVipEmail;
 import '../../../services/mail/focus_mode_service.dart' show focusModeProvider;
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 /// Открыть карточку человека. [accountId] — ящик письма: через него
 /// запрашивается адресная книга организации.
@@ -193,7 +194,7 @@ class _PersonCardState extends ConsumerState<_PersonCard> {
                       onPressed: () => unawaited(PhoneActions.sms(value, l10n)),
                     )
                   : null),
-          minTileHeight: Sizes.tapTarget,
+          minTileHeight: UiZoom.tap(context),
           contentPadding: const EdgeInsets.symmetric(horizontal: Space.l),
         );
 

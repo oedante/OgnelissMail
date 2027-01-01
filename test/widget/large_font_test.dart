@@ -2,6 +2,9 @@
 // ничего не вылезает за края. Каждый экран прокручивается до конца — строки
 // ниже первого экрана тоже строятся. Предел — TextScaleLimits.app, масштаб —
 // UiZoom.auto, как в main.dart.
+//
+// Там же (01.01.2027, ревью 2.11.1, пункт 13) — и при обычном шрифте на экране
+// 412: всё, что нажимается, не меньше 44 точек экрана.
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
@@ -70,6 +73,7 @@ import 'package:ogneliss/services/background/work_scheduler.dart';
 import 'package:ogneliss/widgets/common/text_scale_cap.dart';
 import 'package:ogneliss/widgets/common/ui_zoom.dart';
 
+import '../support/tap_targets.dart';
 import '../support/menu_harness.dart' show prefsOf, pumpShell, openMenu, done, seed, settle;
 
 const _size = Size(360, 780);
@@ -105,9 +109,9 @@ Future<AppDatabase> _data() async {
   return db;
 }
 
-Future<void> _pump(WidgetTester t, Widget home, AppDatabase db, {double scale = 2}) async {
+Future<void> _pump(WidgetTester t, Widget home, AppDatabase db, {double scale = 2, Size size = _size}) async {
   FlutterSecureStorage.setMockInitialValues({});
-  t.view.physicalSize = _size * 2;
+  t.view.physicalSize = size * 2;
   t.view.devicePixelRatio = 2;
   addTearDown(t.view.reset);
   final prefs = await prefsOf();
@@ -146,7 +150,8 @@ Future<void> _pump(WidgetTester t, Widget home, AppDatabase db, {double scale = 
 }
 
 /// До конца самого высокого прокручиваемого списка.
-Future<void> _scrollThrough(WidgetTester t) async {
+Future<void> _scrollThrough(WidgetTester t, [void Function()? onStep]) async {
+  onStep?.call();
   final lists = [
     for (final e in find.byType(Scrollable).evaluate())
       if ((e.widget as Scrollable).axisDirection == AxisDirection.down) (e as StatefulElement).state as ScrollableState,
@@ -156,8 +161,16 @@ Future<void> _scrollThrough(WidgetTester t) async {
   for (var i = 0; i < 40 && p.hasContentDimensions && p.pixels < p.maxScrollExtent - 1; i++) {
     p.jumpTo((p.pixels + 450).clamp(0, p.maxScrollExtent));
     await t.pump(const Duration(milliseconds: 50));
+    onStep?.call();
   }
 }
+
+/// Меньше 44 нарочно: рядом есть другой способ или размер задан системой.
+bool _mayBeSmall(String target) =>
+    target.startsWith('[поле]') || // выделяемый текст, поле ввода внутри строки
+    RegExp(r'^[А-ЯЁ#] \d').hasMatch(target) || // буква указателя контактов: есть поиск и прокрутка
+    target.contains('· свободно ') || // свободные дни расписания: встреча — кнопкой «+»
+    target.startsWith('Закрыть 4'); // ручка шторки: закрывается жестом и нажатием мимо
 
 /// Кнопка, открывающая шторку [open].
 class _Host extends StatelessWidget {
@@ -248,22 +261,28 @@ void main() {
     ('шторка задачи', _Host((c) => showTaskEditor(c, accountId: 'a1'))),
     ('шторка «Позже»', _Host((c) => showLaterSheet(c))),
   ]) {
-    testWidgets('200 % — $name', (t) async {
+    for (final (size, scale) in const [(_size, 2.0), (Size(412, 860), 1.0)]) {
+    testWidgets('${(scale * 100).round()} % — $name', (t) async {
+      final handle = t.ensureSemantics();
+      final small = <String>{};
       final db = (await t.runAsync(_data))!;
       final bad = await _overflows(() async {
-        await _pump(t, screen, db);
+        await _pump(t, screen, db, scale: scale, size: size);
         if (screen is _Host) {
           await t.tap(find.text('open'));
           await settle(t, 6);
         }
-        await _scrollThrough(t);
+        await _scrollThrough(t, () => small.addAll(smallTapTargets(t, min: 44)));
+        handle.dispose();
         await t.pumpWidget(const SizedBox());
         WorkScheduler.instance.releaseHold();
         await t.pump(const Duration(minutes: 2));
       });
       await t.runAsync(db.close);
       expect(bad, isEmpty);
+      expect(small.where((x) => !_mayBeSmall(x)), isEmpty, reason: 'кнопки меньше 44 точек');
     });
+    }
   }
 
   testWidgets('200 % — лента, боковое меню, карточка письма', (t) async {

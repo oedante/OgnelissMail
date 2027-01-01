@@ -18,13 +18,17 @@ List<String> smallTapTargets(WidgetTester t, {double min = 48}) {
         !d.flagsCollection.isHidden &&
         (d.hasAction(SemanticsAction.tap) || d.hasAction(SemanticsAction.longPress))) {
       final cut = viewport != null &&
-          (r.top <= viewport.top + 0.5 ||
+          (r.width < 4 || // край горизонтальной ленты
+              r.top <= viewport.top + 0.5 ||
               r.bottom >= viewport.bottom - 0.5 ||
               r.left <= viewport.left - 0.5 ||
               r.right >= viewport.right + 0.5);
-      if (!cut && (r.width < min - 0.1 || r.height < min - 0.1)) {
+      // Часть переключателя (SegmentedButton): рисунок 40, нажимается и поле над и
+      // под ним — диктору оно не сообщается.
+      final low = d.flagsCollection.isInMutuallyExclusiveGroup ? 40.0 : min;
+      if (!cut && (r.width < min - 0.1 || r.height < low - 0.1)) {
         final name = (d.label.isEmpty ? d.tooltip : d.label).split('\n').first;
-        out.add('$name ${r.width.toStringAsFixed(1)}x${r.height.toStringAsFixed(1)}');
+        out.add('${d.flagsCollection.isTextField ? '[поле] ' : ''}$name ${r.width.toStringAsFixed(1)}x${r.height.toStringAsFixed(1)}');
       }
     }
     final scrolls = d.hasAction(SemanticsAction.scrollUp) ||

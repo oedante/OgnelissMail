@@ -31,6 +31,7 @@ import 'assignments_summary_screen.dart' show showAssignmentsSummary;
 import 'project_editor.dart' show showProjectEditor;
 import '../../widgets/common/quick_long_press.dart' show secondaryAsHold;
 import '../../widgets/common/glass_surface.dart';
+import '../../widgets/common/ui_zoom.dart';
 
 enum _Filter { all, overdue, review, control, help, observe }
 
@@ -125,8 +126,8 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
           title: Text(l10n.tr('assignments')),
           actions: [_summary(l10n), _newProject(l10n)],
           bottom: TabBar(tabs: [
-            Tab(text: '${l10n.tr('assignTabMine')} · $nMine'),
-            Tab(text: '${l10n.tr('assignTabToMe')} · $nToMe'),
+            Tab(height: UiZoom.tap(context), text: '${l10n.tr('assignTabMine')} · $nMine'),
+            Tab(height: UiZoom.tap(context), text: '${l10n.tr('assignTabToMe')} · $nToMe'),
           ]),
         ),
         // На телефоне «Поручить» — в центре нижней панели (2.2.0).

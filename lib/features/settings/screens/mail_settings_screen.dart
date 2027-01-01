@@ -703,8 +703,6 @@ class _LinesPicker extends StatelessWidget {
     return SegmentedButton<int>(
       showSelectedIcon: false,
       style: const ButtonStyle(
-        visualDensity: VisualDensity.compact,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)),
       ),
       segments: [for (var i = 1; i <= 4; i++) ButtonSegment(value: i, label: Text('$i'))],

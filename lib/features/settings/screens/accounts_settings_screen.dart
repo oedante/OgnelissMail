@@ -143,7 +143,6 @@ class AccountsSettingsScreen extends ConsumerWidget {
                                 // неудобно перетаскивать (и для TalkBack).
                                 IconButton(
                                   tooltip: l10n.tr('moveUp'),
-                                  visualDensity: VisualDensity.compact,
                                   icon: const Icon(AppIcons.arrow_upward, size: 20),
                                   onPressed: i == 0
                                       ? null

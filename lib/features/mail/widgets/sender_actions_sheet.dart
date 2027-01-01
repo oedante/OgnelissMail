@@ -20,6 +20,7 @@ import '../../../services/rules/sender_rules_service.dart';
 import '../../../widgets/common/app_sheet.dart';
 import 'sender_block_server.dart';
 import '../../../widgets/common/inline_notice.dart' show quietNotice;
+import '../../../widgets/common/ui_zoom.dart';
 
 String _domainOf(String email) {
   final e = email.toLowerCase().trim();
@@ -146,7 +147,7 @@ class _BlockSheetState extends State<_BlockSheet> {
             style: FilledButton.styleFrom(
               backgroundColor: theme.colorScheme.error,
               foregroundColor: theme.colorScheme.onError,
-              minimumSize: const Size.fromHeight(Sizes.tapTarget),
+              minimumSize: Size.fromHeight(UiZoom.tap(context)),
             ),
             icon: const Icon(AppIcons.block),
             label: Text(l10n.tr('blockSenderAction')),
@@ -211,7 +212,7 @@ class _SweepSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context));
     Widget row(IconData icon, String title, String? subtitle, String value, {Color? color}) => ListTile(
-          minTileHeight: Sizes.tapTarget,
+          minTileHeight: UiZoom.tap(context),
           contentPadding: const EdgeInsets.symmetric(horizontal: Space.xl),
           leading: Icon(icon, color: color),
           title: Text(title, style: theme.textTheme.bodyLarge?.copyWith(color: color)),

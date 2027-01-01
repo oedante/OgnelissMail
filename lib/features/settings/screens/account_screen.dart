@@ -82,6 +82,7 @@ import '../../../core/theme/app_theme.dart' show AppColors;
 import '../../../services/mail/letter_fonts.dart';
 import '../../../core/theme/ui_font_loader.dart' show UiFontLoader;
 import '../widgets/own_font_pick.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 /// Пересинхронизация запущена — строка у пункта вместо всплывающего
 /// уведомления (всплывающих сообщений в приложении нет).
@@ -1421,7 +1422,7 @@ class _AccountSwitcher extends ConsumerWidget {
                           // Широкое окно: без лишней стрелки «Назад».
                           extra: GoRouterState.of(context).extra),
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
+                    constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
                     padding: const EdgeInsets.fromLTRB(Space.s, Space.xs, Space.m, Space.xs),
                     decoration: BoxDecoration(
                       color: a.id == current.id ? scheme.secondaryContainer : null,

@@ -114,8 +114,7 @@ void main() {
                 '<a:addressbook-home-set><href>$away</href></a:addressbook-home-set>')))
             : _xml(_ms(_prop('/', '<current-user-principal><href>/me/</href></current-user-principal>')));
         await client(home).discoverCalendars('https://dav.example/');
-        await client(home).discoverCollections('https://dav.example/',
-            homeProp: 'addressbook-home-set', collType: 'addressbook');
+        await client(home).discoverBooks('https://dav.example/');
 
         final direct = client((r) => _xml(_ms('')));
         final url = Uri.parse('https://dav.example/').resolve(away).toString();

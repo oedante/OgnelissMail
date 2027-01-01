@@ -4705,4 +4705,18 @@
     <string name="foundServerName">नाम से मिला, पता जाँच लें</string>
     <string name="smtpNoAnswer">मेलबॉक्स जुड़ गया है और मेल आ रही है। भेजने वाला सर्वर {server} जवाब नहीं दे रहा: मेलबॉक्स की सेटिंग में उसे जाँचें, नहीं तो मेल नहीं जाएगी।</string>
     <string name="authExNoPasswordSignIn">सर्वर {hosts} पासवर्ड से साइन-इन स्वीकार नहीं करता: संगठन का साइन-इन पेज चाहिए। मेल ऐप कैसे जोड़ें, यह आईटी विभाग से पूछें।</string>
+    <string name="ownDavHint">ये आम तौर पर वहीं होते हैं जहाँ आपका मेल है। अगर आपका कैलेंडर या संपर्क किसी दूसरे सर्वर पर हैं, जैसे Nextcloud, तो उसका पता, उपयोगकर्ता नाम और पासवर्ड डालें। अगर वह सर्वर साइन इन करते समय कोड माँगता है, तो वहाँ ऐप पासवर्ड बनाएँ।</string>
+    <string name="ownDavWithMail">आपके मेल के साथ</string>
+    <string name="ownDavNone">नहीं मिला। आप सर्वर डाल सकते हैं</string>
+    <string name="ownDavRefused">सर्वर ने पहुँच नहीं दी। उपयोगकर्ता नाम और पासवर्ड जाँचें</string>
+    <string name="ownDavAlsoContacts">संपर्क भी इसी सर्वर से</string>
+    <string name="ownDavAlsoCalendar">कैलेंडर भी इसी सर्वर से</string>
+    <string name="ownDavReset">“आपके मेल के साथ” पर वापस जाएँ</string>
+    <string name="ownDavBadAddress">पता जाँचें। यह https:// से शुरू होना चाहिए</string>
+    <string name="ownDavBadLogin">उपयोगकर्ता नाम या पासवर्ड सही नहीं है</string>
+    <string name="ownDavSilent">सर्वर ने जवाब नहीं दिया। पता और नेटवर्क जाँचें</string>
+    <string name="ownDavNotHere">इस पते पर नहीं मिला: {what}</string>
+    <string name="ownDavPartly">सहेजा गया। इस सर्वर पर नहीं मिला: {what}</string>
+    <string name="contactChangedTitle">संपर्क सर्वर पर बदल गया है</string>
+    <string name="contactReadOnly">यह पता पुस्तिका केवल पढ़ने के लिए है, बदलाव सहेजे नहीं गए</string>
 </resources>

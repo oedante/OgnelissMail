@@ -4706,4 +4706,18 @@
     <string name="foundServerName">Encontrado pelo nome, verifique o endereço</string>
     <string name="smtpNoAnswer">A caixa foi adicionada e recebe mensagens. O servidor de saída {server} não responde: verifique-o nas configurações da caixa, senão as mensagens não serão enviadas.</string>
     <string name="authExNoPasswordSignIn">O servidor {hosts} não aceita login com senha: é necessária a página de login da organização. Pergunte ao departamento de TI como conectar um aplicativo de e-mail.</string>
+    <string name="ownDavHint">Normalmente, ficam no mesmo lugar que o seu e-mail. Se o calendário ou os contatos estiverem em outro servidor, como o Nextcloud, informe o endereço, o usuário e a senha. Se esse servidor pedir um código ao entrar, crie nele uma senha de app.</string>
+    <string name="ownDavWithMail">Junto com o e-mail</string>
+    <string name="ownDavNone">Não encontrado. Você pode informar um servidor</string>
+    <string name="ownDavRefused">O servidor negou o acesso. Verifique o usuário e a senha</string>
+    <string name="ownDavAlsoContacts">Contatos deste servidor também</string>
+    <string name="ownDavAlsoCalendar">Calendário deste servidor também</string>
+    <string name="ownDavReset">Voltar para “Junto com o e-mail”</string>
+    <string name="ownDavBadAddress">Verifique o endereço. Ele deve começar com https://</string>
+    <string name="ownDavBadLogin">O usuário ou a senha não conferem</string>
+    <string name="ownDavSilent">O servidor não respondeu. Verifique o endereço e a rede</string>
+    <string name="ownDavNotHere">Não encontrado neste endereço: {what}</string>
+    <string name="ownDavPartly">Salvo. Não encontrado neste servidor: {what}</string>
+    <string name="contactChangedTitle">O contato foi alterado no servidor</string>
+    <string name="contactReadOnly">Este catálogo de endereços é somente leitura; as alterações não foram salvas</string>
 </resources>

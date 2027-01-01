@@ -4760,4 +4760,18 @@
     <string name="foundServerName">Znaleziony po nazwie, sprawdź adres</string>
     <string name="smtpNoAnswer">Skrzynka została dodana i odbiera pocztę. Serwer poczty wychodzącej {server} nie odpowiada: sprawdź go w ustawieniach skrzynki, inaczej wiadomości nie zostaną wysłane.</string>
     <string name="authExNoPasswordSignIn">Serwer {hosts} nie przyjmuje logowania hasłem: wymagana jest strona logowania organizacji. Zapytaj dział IT, jak podłączyć aplikację pocztową.</string>
+    <string name="ownDavHint">Zwykle są tam, gdzie poczta. Jeśli kalendarz lub kontakty są na innym serwerze, na przykład w Nextcloud, podaj jego adres, nazwę użytkownika i hasło. Jeśli serwer przy logowaniu prosi o kod, utwórz na nim hasło aplikacji.</string>
+    <string name="ownDavWithMail">Razem z pocztą</string>
+    <string name="ownDavNone">Nie znaleziono. Możesz podać serwer</string>
+    <string name="ownDavRefused">Serwer odmówił dostępu. Sprawdź nazwę użytkownika i hasło</string>
+    <string name="ownDavAlsoContacts">Kontakty też z tego serwera</string>
+    <string name="ownDavAlsoCalendar">Kalendarz też z tego serwera</string>
+    <string name="ownDavReset">Przywróć „Razem z pocztą”</string>
+    <string name="ownDavBadAddress">Sprawdź adres. Musi zaczynać się od https://</string>
+    <string name="ownDavBadLogin">Nazwa użytkownika lub hasło się nie zgadza</string>
+    <string name="ownDavSilent">Serwer nie odpowiedział. Sprawdź adres i sieć</string>
+    <string name="ownDavNotHere">Pod tym adresem nie znaleziono: {what}</string>
+    <string name="ownDavPartly">Zapisano. Na tym serwerze nie znaleziono: {what}</string>
+    <string name="contactChangedTitle">Kontakt został zmieniony na serwerze</string>
+    <string name="contactReadOnly">Ta książka adresowa jest tylko do odczytu, zmian nie zapisano</string>
 </resources>

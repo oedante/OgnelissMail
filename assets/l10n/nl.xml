@@ -4706,4 +4706,18 @@
     <string name="foundServerName">Gevonden op naam, controleer het adres</string>
     <string name="smtpNoAnswer">Het postvak is toegevoegd en ontvangt e-mail. De uitgaande server {server} reageert niet: controleer deze in de instellingen van het postvak, anders worden berichten niet verzonden.</string>
     <string name="authExNoPasswordSignIn">De server {hosts} accepteert geen aanmelding met een wachtwoord: de aanmeldpagina van de organisatie is nodig. Vraag de IT-afdeling hoe u een mailapp verbindt.</string>
+    <string name="ownDavHint">Meestal staan ze op dezelfde plek als je e-mail. Staan je agenda of contacten op een andere server, zoals Nextcloud, vul dan het adres, de gebruikersnaam en het wachtwoord in. Vraagt die server bij het inloggen om een code, maak daar dan een app-wachtwoord aan.</string>
+    <string name="ownDavWithMail">Samen met je e-mail</string>
+    <string name="ownDavNone">Niet gevonden. Je kunt een server opgeven</string>
+    <string name="ownDavRefused">De server weigerde toegang. Controleer gebruikersnaam en wachtwoord</string>
+    <string name="ownDavAlsoContacts">Ook contacten van deze server</string>
+    <string name="ownDavAlsoCalendar">Ook agenda van deze server</string>
+    <string name="ownDavReset">Terug naar ‘Samen met je e-mail’</string>
+    <string name="ownDavBadAddress">Controleer het adres. Het moet beginnen met https://</string>
+    <string name="ownDavBadLogin">De gebruikersnaam of het wachtwoord klopt niet</string>
+    <string name="ownDavSilent">De server reageerde niet. Controleer het adres en het netwerk</string>
+    <string name="ownDavNotHere">Niet gevonden op dit adres: {what}</string>
+    <string name="ownDavPartly">Opgeslagen. Niet gevonden op deze server: {what}</string>
+    <string name="contactChangedTitle">Het contact is gewijzigd op de server</string>
+    <string name="contactReadOnly">Dit adresboek is alleen-lezen, de wijzigingen zijn niet opgeslagen</string>
 </resources>

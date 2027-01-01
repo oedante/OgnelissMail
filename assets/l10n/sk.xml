@@ -4739,4 +4739,18 @@
     <string name="foundServerName">Nájdený podľa názvu, overte adresu</string>
     <string name="smtpNoAnswer">Schránka je pridaná a pošta prichádza. Server odchádzajúcej pošty {server} neodpovedá: skontrolujte ho v nastaveniach schránky, inak sa správy neodošlú.</string>
     <string name="authExNoPasswordSignIn">Server {hosts} neprijíma prihlásenie heslom: vyžaduje prihlasovaciu stránku organizácie. Opýtajte sa IT oddelenia, ako pripojiť poštovú aplikáciu.</string>
+    <string name="ownDavHint">Zvyčajne sú na rovnakom mieste ako pošta. Ak máte kalendár alebo kontakty na inom serveri, napríklad v Nextcloude, zadajte jeho adresu, používateľské meno a heslo. Ak server pri prihlásení žiada kód, vytvorte na ňom heslo aplikácie.</string>
+    <string name="ownDavWithMail">Spolu s poštou</string>
+    <string name="ownDavNone">Nenájdené. Môžete zadať server</string>
+    <string name="ownDavRefused">Server odmietol prístup. Skontrolujte meno a heslo</string>
+    <string name="ownDavAlsoContacts">Z tohto servera aj kontakty</string>
+    <string name="ownDavAlsoCalendar">Z tohto servera aj kalendár</string>
+    <string name="ownDavReset">Vrátiť „Spolu s poštou“</string>
+    <string name="ownDavBadAddress">Skontrolujte adresu. Musí sa začínať https://</string>
+    <string name="ownDavBadLogin">Meno alebo heslo nesúhlasí</string>
+    <string name="ownDavSilent">Server neodpovedal. Skontrolujte adresu a sieť</string>
+    <string name="ownDavNotHere">Na tejto adrese sa nenašlo: {what}</string>
+    <string name="ownDavPartly">Uložené. Na tomto serveri sa nenašlo: {what}</string>
+    <string name="contactChangedTitle">Kontakt bol na serveri zmenený</string>
+    <string name="contactReadOnly">Tento adresár je iba na čítanie, zmeny sa neuložili</string>
 </resources>

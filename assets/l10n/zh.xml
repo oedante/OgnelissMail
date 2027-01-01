@@ -4679,4 +4679,18 @@
     <string name="foundServerName">按名称找到，请核对地址</string>
     <string name="smtpNoAnswer">邮箱已添加，可以收信。发件服务器 {server} 没有响应：请在邮箱设置中检查，否则邮件无法发出。</string>
     <string name="authExNoPasswordSignIn">服务器 {hosts} 不接受密码登录：需要使用组织的登录页面。请向 IT 部门咨询如何连接邮件应用。</string>
+    <string name="ownDavHint">它们通常与邮件在同一处。如果您的日历或联系人在其他服务器上（例如 Nextcloud），请输入该服务器的地址、用户名和密码。如果该服务器登录时需要验证码，请在那里创建应用专用密码。</string>
+    <string name="ownDavWithMail">与邮件在一起</string>
+    <string name="ownDavNone">未找到。您可以指定服务器</string>
+    <string name="ownDavRefused">服务器拒绝访问。请检查用户名和密码</string>
+    <string name="ownDavAlsoContacts">联系人也使用此服务器</string>
+    <string name="ownDavAlsoCalendar">日历也使用此服务器</string>
+    <string name="ownDavReset">恢复为“与邮件在一起”</string>
+    <string name="ownDavBadAddress">请检查地址。地址必须以 https:// 开头</string>
+    <string name="ownDavBadLogin">用户名或密码不正确</string>
+    <string name="ownDavSilent">服务器没有响应。请检查地址和网络</string>
+    <string name="ownDavNotHere">在此地址未找到：{what}</string>
+    <string name="ownDavPartly">已保存。在此服务器上未找到：{what}</string>
+    <string name="contactChangedTitle">联系人已在服务器上更改</string>
+    <string name="contactReadOnly">此通讯录为只读，更改未保存</string>
 </resources>

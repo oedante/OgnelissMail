@@ -19,19 +19,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/logging/app_logger.dart';
 import '../../../data/database/app_database.dart';
+import '../account_services.dart' show MailService;
 
 /// Запись на сервере: адрес, версия, можно ли менять (null — неизвестно) и
 /// отпечаток полей.
 typedef DavRes = ({String href, String? etag, bool? writable, String? print});
 
 enum DavKind {
-  event('dav_res_'),
-  contact('dav_card_'),
-  task('dav_todo_');
+  event('dav_res_', MailService.calendar),
+  contact('dav_card_', MailService.contacts),
+  task('dav_todo_', MailService.calendar);
 
   /// Начало ключа в старых настройках.
   final String oldKey;
-  const DavKind(this.oldKey);
+
+  /// Чья это запись: задачи лежат там же, где календарь.
+  final MailService service;
+  const DavKind(this.oldKey, this.service);
 }
 
 abstract final class DavStore {
@@ -194,33 +198,39 @@ abstract final class DavStore {
     if (db != null) await _setCursor(db, accountId, scope, tag);
   }
 
-  static Future<void> clearCursors(String accountId) async {
+  static String scopeOf(MailService s) => s == MailService.calendar ? calendarScope : contactsScope;
+
+  static Future<void> clearCursors(String accountId, {Iterable<MailService> services = MailService.values}) async {
     try {
       final db = AppDatabase.current;
       if (db == null) return;
       await (db.delete(db.syncCursors)
-            ..where((t) => t.accountId.equals(accountId) & t.scope.isIn(const [calendarScope, contactsScope])))
+            ..where((t) => t.accountId.equals(accountId) & t.scope.isIn([for (final s in services) scopeOf(s)])))
           .go();
     } catch (e) {
       AppLogger.warning('DAV: метки синхронизации не сброшены — $e');
     }
   }
 
-  /// Ящик удалён, пересобирается или переехал на другой сервер.
-  static Future<void> forget(String accountId) async {
+  /// Ящик удалён, пересобирается или его службы ([services]) переехали на
+  /// другой сервер.
+  static Future<void> forget(String accountId, {Iterable<MailService> services = MailService.values}) async {
+    final kinds = [for (final k in DavKind.values) if (services.contains(k.service)) k];
     try {
       final prefs = await SharedPreferences.getInstance();
       for (final k in [
-        for (final kind in DavKind.values) '${kind.oldKey}$accountId',
-        'dav_cardtag_$accountId',
-        'dav_caltag_$accountId',
+        for (final kind in kinds) '${kind.oldKey}$accountId',
+        if (services.contains(MailService.contacts)) 'dav_cardtag_$accountId',
+        if (services.contains(MailService.calendar)) 'dav_caltag_$accountId',
       ]) {
         await prefs.remove(k);
       }
       final db = AppDatabase.current;
       if (db == null) return;
-      await (db.delete(db.davResources)..where((t) => t.accountId.equals(accountId))).go();
-      await clearCursors(accountId);
+      await (db.delete(db.davResources)
+            ..where((t) => t.accountId.equals(accountId) & t.kind.isIn([for (final k in kinds) k.name])))
+          .go();
+      await clearCursors(accountId, services: services);
     } catch (e) {
       AppLogger.warning('DAV: записи ящика не стёрты — $e');
     }

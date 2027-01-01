@@ -224,6 +224,35 @@ void main() {
       expect(vc.title, 'Советник');
     });
 
+    test('контакт из редактора: одно поле изменили оба — вопрос, остальное складывается', () async {
+      await DavStore.put('w1', DavKind.contact, 'petrov@corp.example',
+          (href: 'https://dav.corp.example/card/1.vcf', etag: '"1"', writable: true,
+           print: fieldPrint(DavPimService.contactFields(contact()))));
+      _Server changed() => _Server(card(title: 'Директор', phone: '+7 1'), 2);
+      final mine = contact(title: 'Советник', phone: '+7 2');
+      Future<String?> push(_Server s, OnConflict on) =>
+          s.run(() => dav.saveContact(_acc, 'Basic x', mine, onConflict: on));
+
+      final asked = changed();
+      await expectLater(push(asked, OnConflict.ask),
+          throwsA(isA<DavContactConflict>().having((e) => e.fields, 'поля', {8: 'Директор'})));
+      expect(asked.puts, 0, reason: 'до ответа ничего не записано');
+
+      // «Как на сервере»: должность чужая, мой телефон всё равно уходит.
+      final theirs = changed();
+      await push(theirs, OnConflict.theirs);
+      var vc = VCardParser.parse(theirs.body).single;
+      expect((vc.title, vc.phoneMobile), ('Директор', '+7 2'));
+
+      await DavStore.put('w1', DavKind.contact, 'petrov@corp.example',
+          (href: 'https://dav.corp.example/card/1.vcf', etag: '"1"', writable: true,
+           print: fieldPrint(DavPimService.contactFields(contact()))));
+      final own = changed();
+      await push(own, OnConflict.mine);
+      vc = VCardParser.parse(own.body).single;
+      expect((vc.title, vc.phoneMobile), ('Советник', '+7 2'));
+    });
+
     test('задача', () async {
       String todo({String title = 'Отчёт', String status = 'NEEDS-ACTION'}) =>
           'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:t1\r\nSUMMARY:$title\r\nSTATUS:$status\r\n'

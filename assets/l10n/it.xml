@@ -4706,4 +4706,18 @@
     <string name="foundServerName">Trovato in base al nome, controllare l’indirizzo</string>
     <string name="smtpNoAnswer">La casella è stata aggiunta e riceve la posta. Il server di invio {server} non risponde: controllarlo nelle impostazioni della casella, altrimenti i messaggi non partiranno.</string>
     <string name="authExNoPasswordSignIn">Il server {hosts} non accetta l’accesso con password: richiede la pagina di accesso dell’organizzazione. Chiedere al reparto IT come collegare un’app di posta.</string>
+    <string name="ownDavHint">Di solito si trovano dove hai la posta. Se il calendario o i contatti sono su un altro server, ad esempio Nextcloud, inserisci indirizzo, nome utente e password. Se quel server chiede un codice all’accesso, crea lì una password per l’app.</string>
+    <string name="ownDavWithMail">Insieme alla posta</string>
+    <string name="ownDavNone">Non trovato. Puoi indicare un server</string>
+    <string name="ownDavRefused">Il server ha negato l’accesso. Controlla nome utente e password</string>
+    <string name="ownDavAlsoContacts">Anche i contatti da questo server</string>
+    <string name="ownDavAlsoCalendar">Anche il calendario da questo server</string>
+    <string name="ownDavReset">Torna a “Insieme alla posta”</string>
+    <string name="ownDavBadAddress">Controlla l’indirizzo. Deve iniziare con https://</string>
+    <string name="ownDavBadLogin">Nome utente o password non corretti</string>
+    <string name="ownDavSilent">Il server non ha risposto. Controlla l’indirizzo e la rete</string>
+    <string name="ownDavNotHere">Non trovato a questo indirizzo: {what}</string>
+    <string name="ownDavPartly">Salvato. Non trovato su questo server: {what}</string>
+    <string name="contactChangedTitle">Il contatto è stato modificato sul server</string>
+    <string name="contactReadOnly">Questa rubrica è di sola lettura, le modifiche non sono state salvate</string>
 </resources>

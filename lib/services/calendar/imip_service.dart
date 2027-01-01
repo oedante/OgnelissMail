@@ -20,6 +20,7 @@ import '../../core/logging/app_logger.dart';
 import '../../core/security/secure_storage_service.dart';
 import '../../data/models/account_model.dart';
 import '../../data/models/email_model.dart';
+import '../mail/account_services.dart' show MailService;
 import '../mail/dav/dav_credentials.dart';
 import '../mail/dav/dav_pim_service.dart';
 import '../mail/dav/ical_parser.dart';
@@ -100,7 +101,7 @@ class ImipService {
     final partstat = partstatOf(response);
     final name = account.displayName.isNotEmpty ? account.displayName : null;
     var calendarDone = false;
-    if (DavPimService.isSupported(account)) {
+    if (DavPimService.hasCalendar(account)) {
       try {
         final storage = _ref.read(secureStorageProvider);
         final auth = await DavCredentials.authorization(account, storage, proxy: OAuthProxyClient(storage));
@@ -115,7 +116,7 @@ class ImipService {
       AppLogger.info('Приглашение: ответ ($partstat) без письма организатору');
       return;
     }
-    if (calendarDone && DavPimService.providerOf(account) == 'google') {
+    if (calendarDone && DavPimService.providerFor(account, MailService.calendar) == 'google') {
       AppLogger.info('Приглашение: ответ записан в календарь Google (организатору сообщит Google)');
       return;
     }

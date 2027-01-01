@@ -10,7 +10,7 @@
 
 import 'dart:convert';
 
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:mail_engine/mail_engine.dart' show ServiceState;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -92,7 +92,39 @@ abstract final class AccountServices {
 
   static ServiceBinding? of(AccountModel a, MailService s) {
     final b = _map[(a.id, s)];
-    return b == null || (b.profile.isNotEmpty && b.profile != profileOf(a)) ? null : b;
+    return b == null || (b.profile.isNotEmpty && !_isOwn(b) && b.profile != profileOf(a)) ? null : b;
+  }
+
+  // ── Свой сервер службы (01.01.2027, A5) ──
+  // Календарь или контакты живут не там, где почта (Nextcloud и подобные):
+  // адрес и логин указал человек. От сервера и логина почты они не зависят, и
+  // поиск их не заменяет. Пароль — в защищённом хранилище (DavCredentials).
+
+  static const _ownMark = 'own|';
+  static bool _isOwn(ServiceBinding b) => b.profile.startsWith(_ownMark) && b.endpoint != null;
+
+  static ({String url, String login})? own(String accountId, MailService s) {
+    final b = _map[(accountId, s)];
+    return b == null || !_isOwn(b) ? null : (url: b.endpoint!, login: b.profile.substring(_ownMark.length));
+  }
+
+  static Future<void> setOwn(String accountId, MailService s, {required String url, required String login}) =>
+      _save(ServiceBinding(
+          accountId: accountId,
+          service: s.name,
+          endpoint: url,
+          state: ServiceState.available.name,
+          profile: '$_ownMark$login',
+          checkedAt: DateTime.now(),
+          failures: 0));
+
+  /// Забыть всё о службе: искать заново.
+  static Future<void> clear(String accountId, MailService s) async {
+    _map.remove((accountId, s));
+    final db = AppDatabase.current;
+    if (db != null) {
+      await (db.delete(db.serviceBindings)..where((t) => t.accountId.equals(accountId) & t.service.equals(s.name))).go();
+    }
   }
 
   static String? endpoint(AccountModel a, MailService s) => of(a, s)?.endpoint;
@@ -123,6 +155,8 @@ abstract final class AccountServices {
 
   /// Итог поиска службы.
   static Future<void> found(AccountModel a, MailService s, ServiceState state, {String? endpoint}) async {
+    // Пока искали, человек мог указать свой сервер — он главнее.
+    if (own(a.id, s) != null) return;
     final failures = state == ServiceState.unreachable ? (of(a, s)?.failures ?? 0) + 1 : 0;
     final now = DateTime.now();
     await _save(ServiceBinding(
@@ -194,13 +228,17 @@ abstract final class AccountServices {
     }
   }
 
-  static Future<void> forget(String accountId) async {
-    _map.removeWhere((k, _) => k.$1 == accountId);
+  /// [keepOwn] — пересинхронизация: указанное человеком остаётся.
+  static Future<void> forget(String accountId, {bool keepOwn = false}) async {
+    _map.removeWhere((k, b) => k.$1 == accountId && !(keepOwn && _isOwn(b)));
     try {
       await (await SharedPreferences.getInstance()).remove('$_oldPrefix$accountId');
       final db = AppDatabase.current;
       if (db != null) {
-        await (db.delete(db.serviceBindings)..where((t) => t.accountId.equals(accountId))).go();
+        await (db.delete(db.serviceBindings)
+              ..where((t) =>
+                  t.accountId.equals(accountId) & (keepOwn ? t.profile.like('$_ownMark%').not() : const Constant(true))))
+            .go();
       }
     } catch (e) {
       AppLogger.warning('Службы ящика не стёрты — $e');

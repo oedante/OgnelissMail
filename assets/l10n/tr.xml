@@ -4700,4 +4700,18 @@
     <string name="foundServerName">Ada göre bulundu, adresi kontrol edin</string>
     <string name="smtpNoAnswer">Posta kutusu eklendi ve ileti alıyor. Giden posta sunucusu {server} yanıt vermiyor: posta kutusu ayarlarından kontrol edin, aksi hâlde iletiler gönderilmez.</string>
     <string name="authExNoPasswordSignIn">{hosts} sunucusu parolayla oturum açmayı kabul etmiyor: kuruluşun oturum açma sayfası gerekiyor. Posta uygulamasının nasıl bağlanacağını BT bölümüne sorun.</string>
+    <string name="ownDavHint">Genellikle postanızla aynı yerdedir. Takviminiz veya kişileriniz Nextcloud gibi başka bir sunucudaysa adresini, kullanıcı adını ve parolayı girin. Sunucu oturum açarken kod istiyorsa orada bir uygulama parolası oluşturun.</string>
+    <string name="ownDavWithMail">Postanızla birlikte</string>
+    <string name="ownDavNone">Bulunamadı. Bir sunucu girebilirsiniz</string>
+    <string name="ownDavRefused">Sunucu erişimi reddetti. Kullanıcı adını ve parolayı kontrol edin</string>
+    <string name="ownDavAlsoContacts">Kişiler de bu sunucudan</string>
+    <string name="ownDavAlsoCalendar">Takvim de bu sunucudan</string>
+    <string name="ownDavReset">“Postanızla birlikte” seçeneğine dön</string>
+    <string name="ownDavBadAddress">Adresi kontrol edin. https:// ile başlamalıdır</string>
+    <string name="ownDavBadLogin">Kullanıcı adı veya parola doğru değil</string>
+    <string name="ownDavSilent">Sunucu yanıt vermedi. Adresi ve ağı kontrol edin</string>
+    <string name="ownDavNotHere">Bu adreste bulunamadı: {what}</string>
+    <string name="ownDavPartly">Kaydedildi. Bu sunucuda bulunamadı: {what}</string>
+    <string name="contactChangedTitle">Kişi sunucuda değiştirildi</string>
+    <string name="contactReadOnly">Bu adres defteri salt okunur, değişiklikler kaydedilmedi</string>
 </resources>

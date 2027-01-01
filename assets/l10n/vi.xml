@@ -4679,4 +4679,18 @@
     <string name="foundServerName">Tìm thấy theo tên, hãy kiểm tra địa chỉ</string>
     <string name="smtpNoAnswer">Hộp thư đã được thêm và nhận được thư. Máy chủ gửi thư {server} không phản hồi: hãy kiểm tra trong cài đặt hộp thư, nếu không thư sẽ không được gửi.</string>
     <string name="authExNoPasswordSignIn">Máy chủ {hosts} không chấp nhận đăng nhập bằng mật khẩu: cần trang đăng nhập của tổ chức. Hãy hỏi bộ phận CNTT cách kết nối ứng dụng thư.</string>
+    <string name="ownDavHint">Chúng thường ở cùng nơi với thư của bạn. Nếu lịch hoặc danh bạ nằm trên máy chủ khác, chẳng hạn Nextcloud, hãy nhập địa chỉ, tên người dùng và mật khẩu của máy chủ đó. Nếu máy chủ yêu cầu mã khi đăng nhập, hãy tạo mật khẩu ứng dụng tại đó.</string>
+    <string name="ownDavWithMail">Cùng với thư của bạn</string>
+    <string name="ownDavNone">Không tìm thấy. Bạn có thể nhập máy chủ</string>
+    <string name="ownDavRefused">Máy chủ từ chối truy cập. Hãy kiểm tra tên người dùng và mật khẩu</string>
+    <string name="ownDavAlsoContacts">Lấy cả danh bạ từ máy chủ này</string>
+    <string name="ownDavAlsoCalendar">Lấy cả lịch từ máy chủ này</string>
+    <string name="ownDavReset">Quay lại “Cùng với thư của bạn”</string>
+    <string name="ownDavBadAddress">Hãy kiểm tra địa chỉ. Địa chỉ phải bắt đầu bằng https://</string>
+    <string name="ownDavBadLogin">Tên người dùng hoặc mật khẩu không đúng</string>
+    <string name="ownDavSilent">Máy chủ không phản hồi. Hãy kiểm tra địa chỉ và mạng</string>
+    <string name="ownDavNotHere">Không tìm thấy tại địa chỉ này: {what}</string>
+    <string name="ownDavPartly">Đã lưu. Không tìm thấy trên máy chủ này: {what}</string>
+    <string name="contactChangedTitle">Liên hệ đã được thay đổi trên máy chủ</string>
+    <string name="contactReadOnly">Sổ địa chỉ này chỉ cho phép đọc nên các thay đổi chưa được lưu</string>
 </resources>

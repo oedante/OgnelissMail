@@ -4733,4 +4733,18 @@
     <string name="foundServerName">Găsit după nume, verificați adresa</string>
     <string name="smtpNoAnswer">Căsuța a fost adăugată și primește mesaje. Serverul de trimitere {server} nu răspunde: verificați-l în setările căsuței, altfel mesajele nu vor fi trimise.</string>
     <string name="authExNoPasswordSignIn">Serverul {hosts} nu acceptă conectarea cu parolă: este necesară pagina de conectare a organizației. Întrebați departamentul IT cum se conectează o aplicație de e-mail.</string>
+    <string name="ownDavHint">De obicei se află în același loc cu e-mailul. Dacă aveți calendarul sau contactele pe alt server, de exemplu Nextcloud, introduceți adresa, numele de utilizator și parola. Dacă serverul cere un cod la conectare, creați acolo o parolă de aplicație.</string>
+    <string name="ownDavWithMail">Împreună cu e-mailul</string>
+    <string name="ownDavNone">Nu s-a găsit. Puteți indica un server</string>
+    <string name="ownDavRefused">Serverul a refuzat accesul. Verificați numele de utilizator și parola</string>
+    <string name="ownDavAlsoContacts">Și contactele de pe acest server</string>
+    <string name="ownDavAlsoCalendar">Și calendarul de pe acest server</string>
+    <string name="ownDavReset">Reveniți la „Împreună cu e-mailul”</string>
+    <string name="ownDavBadAddress">Verificați adresa. Trebuie să înceapă cu https://</string>
+    <string name="ownDavBadLogin">Numele de utilizator sau parola nu se potrivește</string>
+    <string name="ownDavSilent">Serverul nu a răspuns. Verificați adresa și rețeaua</string>
+    <string name="ownDavNotHere">Nu s-a găsit la această adresă: {what}</string>
+    <string name="ownDavPartly">Salvat. Nu s-a găsit pe acest server: {what}</string>
+    <string name="contactChangedTitle">Contactul a fost modificat pe server</string>
+    <string name="contactReadOnly">Această agendă este doar pentru citire, modificările nu au fost salvate</string>
 </resources>

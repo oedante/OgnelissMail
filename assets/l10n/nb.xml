@@ -4706,4 +4706,18 @@
     <string name="foundServerName">Funnet ut fra navnet, sjekk adressen</string>
     <string name="smtpNoAnswer">Postboksen er lagt til og mottar e-post. Serveren for utgående e-post {server} svarer ikke: sjekk den i innstillingene for postboksen, ellers blir ikke e-post sendt.</string>
     <string name="authExNoPasswordSignIn">Serveren {hosts} godtar ikke pålogging med passord: den krever organisasjonens påloggingsside. Spør IT-avdelingen hvordan du kobler til en e-postapp.</string>
+    <string name="ownDavHint">De ligger vanligvis samme sted som e-posten. Hvis kalenderen eller kontaktene ligger på en annen server, for eksempel Nextcloud, skriver du inn adressen, brukernavnet og passordet. Hvis serveren ber om en kode ved innlogging, oppretter du et app-passord der.</string>
+    <string name="ownDavWithMail">Sammen med e-posten</string>
+    <string name="ownDavNone">Ikke funnet. Du kan angi en server</string>
+    <string name="ownDavRefused">Serveren nektet tilgang. Kontroller brukernavn og passord</string>
+    <string name="ownDavAlsoContacts">Kontakter fra denne serveren også</string>
+    <string name="ownDavAlsoCalendar">Kalender fra denne serveren også</string>
+    <string name="ownDavReset">Gå tilbake til «Sammen med e-posten»</string>
+    <string name="ownDavBadAddress">Kontroller adressen. Den må begynne med https://</string>
+    <string name="ownDavBadLogin">Brukernavnet eller passordet stemmer ikke</string>
+    <string name="ownDavSilent">Serveren svarte ikke. Kontroller adressen og nettverket</string>
+    <string name="ownDavNotHere">Ikke funnet på denne adressen: {what}</string>
+    <string name="ownDavPartly">Lagret. Ikke funnet på denne serveren: {what}</string>
+    <string name="contactChangedTitle">Kontakten er endret på serveren</string>
+    <string name="contactReadOnly">Denne adresseboken er skrivebeskyttet, så endringene ble ikke lagret</string>
 </resources>

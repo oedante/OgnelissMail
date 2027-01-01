@@ -15,6 +15,7 @@ import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart';
 import 'package:ogneliss/services/device/phone_mirror_service.dart';
+import 'package:ogneliss/services/mail/account_services.dart' show MailService;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Accounts extends AccountsNotifier {
@@ -65,13 +66,13 @@ void main() {
   }
 
   test('кому по умолчанию: не Google, не iCloud на iPhone, не онлайн-архив', () {
-    expect(PhoneMirrorService.eligible(work, ios: false), isTrue);
-    expect(PhoneMirrorService.eligible(yandex, ios: false), isTrue);
-    expect(PhoneMirrorService.eligible(gmail, ios: false), isFalse);
-    expect(PhoneMirrorService.eligible(gmail, ios: true), isFalse);
-    expect(PhoneMirrorService.eligible(icloud, ios: false), isTrue, reason: 'Android iCloud сам не знает');
-    expect(PhoneMirrorService.eligible(icloud, ios: true), isFalse);
-    expect(PhoneMirrorService.eligible(archive, ios: false), isFalse);
+    expect(PhoneMirrorService.eligible(work, MailService.contacts, ios: false), isTrue);
+    expect(PhoneMirrorService.eligible(yandex, MailService.contacts, ios: false), isTrue);
+    expect(PhoneMirrorService.eligible(gmail, MailService.contacts, ios: false), isFalse);
+    expect(PhoneMirrorService.eligible(gmail, MailService.contacts, ios: true), isFalse);
+    expect(PhoneMirrorService.eligible(icloud, MailService.contacts, ios: false), isTrue, reason: 'Android iCloud сам не знает');
+    expect(PhoneMirrorService.eligible(icloud, MailService.contacts, ios: true), isFalse);
+    expect(PhoneMirrorService.eligible(archive, MailService.contacts, ios: false), isFalse);
   });
 
   test('по умолчанию включено для подходящих ящиков', () async {

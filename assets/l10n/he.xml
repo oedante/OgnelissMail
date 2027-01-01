@@ -4731,4 +4731,18 @@
     <string name="foundServerName">נמצא לפי השם, יש לבדוק את הכתובת</string>
     <string name="smtpNoAnswer">התיבה נוספה והודעות מתקבלות. שרת הדואר היוצא {server} אינו מגיב: יש לבדוק אותו בהגדרות התיבה, אחרת הודעות לא יישלחו.</string>
     <string name="authExNoPasswordSignIn">השרת {hosts} אינו מקבל כניסה עם סיסמה: נדרש דף הכניסה של הארגון. יש לשאול את מחלקת ה-IT כיצד לחבר אפליקציית דואר.</string>
+    <string name="ownDavHint">בדרך כלל הם נמצאים באותו מקום שבו נמצא הדואר. אם היומן או אנשי הקשר שלכם נמצאים בשרת אחר, למשל Nextcloud, הזינו את הכתובת שלו, שם המשתמש והסיסמה. אם השרת מבקש קוד בכניסה, צרו בו סיסמת אפליקציה.</string>
+    <string name="ownDavWithMail">יחד עם הדואר</string>
+    <string name="ownDavNone">לא נמצא. אפשר להזין שרת</string>
+    <string name="ownDavRefused">השרת דחה את הגישה. בדקו את שם המשתמש והסיסמה</string>
+    <string name="ownDavAlsoContacts">גם אנשי הקשר מהשרת הזה</string>
+    <string name="ownDavAlsoCalendar">גם היומן מהשרת הזה</string>
+    <string name="ownDavReset">חזרה ל\"יחד עם הדואר\"</string>
+    <string name="ownDavBadAddress">בדקו את הכתובת. היא חייבת להתחיל ב-https://</string>
+    <string name="ownDavBadLogin">שם המשתמש או הסיסמה שגויים</string>
+    <string name="ownDavSilent">השרת לא הגיב. בדקו את הכתובת ואת הרשת</string>
+    <string name="ownDavNotHere">לא נמצא בכתובת הזאת: {what}</string>
+    <string name="ownDavPartly">נשמר. לא נמצא בשרת הזה: {what}</string>
+    <string name="contactChangedTitle">איש הקשר השתנה בשרת</string>
+    <string name="contactReadOnly">פנקס הכתובות הזה לקריאה בלבד, והשינויים לא נשמרו</string>
 </resources>

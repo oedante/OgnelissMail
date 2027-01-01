@@ -13,6 +13,9 @@
 //      раздельные — тогда нужен п. 1.
 // Google — только п. 2: пароли к его календарю и контактам не подходят.
 //
+// Свой сервер службы (01.01.2027, A5): только его логин и пароль. Пароль и
+// токен почты туда не уходят, пароль того сервера — никуда больше.
+//
 // Контакты (CardDAV, 1.7.2+110): у Яндекса пароль приложения «Контакты»
 // отдельный от «Календаря» — для контактов сначала берётся он
 // ([contactsPassword]), иначе — как для календаря.
@@ -21,6 +24,7 @@ import 'dart:convert';
 
 import '../../../core/security/secure_storage_service.dart';
 import '../../../data/models/account_model.dart';
+import '../account_services.dart';
 import '../oauth/oauth_proxy_client.dart';
 import 'dav_pim_service.dart';
 
@@ -57,7 +61,46 @@ class DavCredentials {
     DavPimService.clearPause(accountId);
   }
 
-  static String _basic(String user, String pw) =>
+  // ── Свой сервер календаря или контактов ──
+
+  /// Начала ключей в защищённом хранилище (резервная копия, удаление ящика).
+  static String ownPrefix(MailService s) => 'davpw_own_${s.name}_';
+
+  static Future<({String url, String login, String password})?> ownServer(
+      SecureStorageService storage, String accountId, MailService s) async {
+    final raw = await storage.read('${ownPrefix(s)}$accountId');
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      return (url: m['url'] as String, login: m['login'] as String, password: m['password'] as String);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> saveOwnServer(SecureStorageService storage, String accountId, MailService s,
+      {required String url, required String login, required String password}) async {
+    await storage.write(
+        '${ownPrefix(s)}$accountId', jsonEncode({'url': url, 'login': login, 'password': password}));
+    await AccountServices.setOwn(accountId, s, url: url, login: login);
+  }
+
+  static Future<void> removeOwnServer(SecureStorageService storage, String accountId, MailService s) async {
+    await storage.delete('${ownPrefix(s)}$accountId');
+    await AccountServices.clear(accountId, s);
+  }
+
+  /// Ящик восстановлен из резервной копии: секреты есть, а базы ещё нет.
+  static Future<void> restoreOwnServers(SecureStorageService storage, String accountId) async {
+    await AccountServices.load();
+    for (final s in MailService.values) {
+      if (AccountServices.own(accountId, s) != null) continue;
+      final o = await ownServer(storage, accountId, s);
+      if (o != null) await AccountServices.setOwn(accountId, s, url: o.url, login: o.login);
+    }
+  }
+
+  static String basic(String user, String pw) =>
       'Basic ${base64.encode(utf8.encode('$user:$pw'))}';
 
   /// Basic с логином и паролем ящика IMAP — для поиска календаря и
@@ -65,7 +108,7 @@ class DavCredentials {
   static Future<String?> passwordBasic(AccountModel account, SecureStorageService storage) async {
     final pw = await storage.getAccountPassword(account.id);
     if (pw == null || pw.isEmpty) return null;
-    return _basic(account.username.isNotEmpty ? account.username : account.email, pw);
+    return basic(account.username.isNotEmpty ? account.username : account.email, pw);
   }
 
   /// null — войти нечем (нет токена и пароля). [contacts] — для CardDAV:
@@ -76,7 +119,24 @@ class DavCredentials {
     OAuthProxyClient? proxy,
     bool contacts = false,
   }) async {
-    final provider = DavPimService.providerOf(account);
+    final service = contacts ? MailService.contacts : MailService.calendar;
+    final own = AccountServices.own(account.id, service);
+    if (own != null) {
+      final o = await ownServer(storage, account.id, service);
+      // Пароль — только тому серверу, с которым его вводили.
+      return o == null || o.url != own.url ? null : basic(o.login, o.password);
+    }
+    return ofMailbox(account, storage, proxy: proxy, contacts: contacts);
+  }
+
+  /// Вход почты ящика, даже если календарь у него свой (фото из Google).
+  static Future<String?> ofMailbox(
+    AccountModel account,
+    SecureStorageService storage, {
+    OAuthProxyClient? proxy,
+    bool contacts = false,
+  }) async {
+    final provider = DavPimService.knownProviderOf(account) ?? DavPimService.providerOf(account);
     if (provider == null) return null;
     // Google пускает в календарь и контакты только по входу через Google
     // (OAuth). Пароль — ни ящика, ни приложения — не подходит: Gmail,
@@ -88,11 +148,11 @@ class DavCredentials {
 
     if (contacts) {
       final cpw = await contactsPassword(storage, account.id);
-      if (cpw != null) return _basic(login, cpw);
+      if (cpw != null) return basic(login, cpw);
     }
 
     final appPw = await appPassword(storage, account.id);
-    if (appPw != null) return _basic(login, appPw);
+    if (appPw != null) return basic(login, appPw);
 
     if (account.isOAuth) {
       if (provider != 'google' && provider != 'yandex') return null;
@@ -107,6 +167,6 @@ class DavCredentials {
 
     final pw = await storage.getAccountPassword(account.id);
     if (pw == null || pw.isEmpty) return null;
-    return _basic(account.username.isNotEmpty ? account.username : login, pw);
+    return basic(account.username.isNotEmpty ? account.username : login, pw);
   }
 }

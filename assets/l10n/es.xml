@@ -4706,4 +4706,18 @@
     <string name="foundServerName">Encontrado por el nombre, compruebe la dirección</string>
     <string name="smtpNoAnswer">El buzón se ha añadido y recibe correo. El servidor de salida {server} no responde: compruébelo en los ajustes del buzón; si no, los mensajes no se enviarán.</string>
     <string name="authExNoPasswordSignIn">El servidor {hosts} no acepta el inicio de sesión con contraseña: exige la página de inicio de sesión de la organización. Pregunte al departamento de TI cómo conectar una aplicación de correo.</string>
+    <string name="ownDavHint">Normalmente están en el mismo lugar que el correo. Si tu calendario o tus contactos están en otro servidor, por ejemplo Nextcloud, indica su dirección, usuario y contraseña. Si ese servidor pide un código al iniciar sesión, crea allí una contraseña de aplicación.</string>
+    <string name="ownDavWithMail">Junto con el correo</string>
+    <string name="ownDavNone">No se ha encontrado. Puedes indicar un servidor</string>
+    <string name="ownDavRefused">El servidor ha denegado el acceso. Comprueba el usuario y la contraseña</string>
+    <string name="ownDavAlsoContacts">También los contactos de este servidor</string>
+    <string name="ownDavAlsoCalendar">También el calendario de este servidor</string>
+    <string name="ownDavReset">Volver a «Junto con el correo»</string>
+    <string name="ownDavBadAddress">Comprueba la dirección. Debe empezar por https://</string>
+    <string name="ownDavBadLogin">El usuario o la contraseña no son correctos</string>
+    <string name="ownDavSilent">El servidor no ha respondido. Comprueba la dirección y la red</string>
+    <string name="ownDavNotHere">No se ha encontrado en esta dirección: {what}</string>
+    <string name="ownDavPartly">Guardado. No se ha encontrado en este servidor: {what}</string>
+    <string name="contactChangedTitle">El contacto ha cambiado en el servidor</string>
+    <string name="contactReadOnly">Esta libreta de direcciones es de solo lectura; los cambios no se han guardado</string>
 </resources>

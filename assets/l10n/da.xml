@@ -4706,4 +4706,18 @@
     <string name="foundServerName">Fundet ud fra navnet, tjek adressen</string>
     <string name="smtpNoAnswer">Postkassen er tilføjet og modtager mail. Serveren til udgående mail {server} svarer ikke: tjek den i postkassens indstillinger, ellers bliver mails ikke sendt.</string>
     <string name="authExNoPasswordSignIn">Serveren {hosts} accepterer ikke login med adgangskode: den kræver organisationens loginside. Spørg it-afdelingen, hvordan du tilslutter en mailapp.</string>
+    <string name="ownDavHint">De ligger som regel samme sted som din mail. Hvis din kalender eller dine kontakter ligger på en anden server, f.eks. Nextcloud, skal du angive dens adresse, brugernavn og adgangskode. Hvis serveren beder om en kode ved login, skal du oprette en appadgangskode der.</string>
+    <string name="ownDavWithMail">Sammen med din mail</string>
+    <string name="ownDavNone">Ikke fundet. Du kan angive en server</string>
+    <string name="ownDavRefused">Serveren afviste adgang. Kontrollér brugernavn og adgangskode</string>
+    <string name="ownDavAlsoContacts">Også kontakter fra denne server</string>
+    <string name="ownDavAlsoCalendar">Også kalender fra denne server</string>
+    <string name="ownDavReset">Gå tilbage til “Sammen med din mail”</string>
+    <string name="ownDavBadAddress">Kontrollér adressen. Den skal begynde med https://</string>
+    <string name="ownDavBadLogin">Brugernavnet eller adgangskoden passer ikke</string>
+    <string name="ownDavSilent">Serveren svarede ikke. Kontrollér adressen og netværket</string>
+    <string name="ownDavNotHere">Ikke fundet på denne adresse: {what}</string>
+    <string name="ownDavPartly">Gemt. Ikke fundet på denne server: {what}</string>
+    <string name="contactChangedTitle">Kontakten er ændret på serveren</string>
+    <string name="contactReadOnly">Denne adressebog er skrivebeskyttet, så ændringerne blev ikke gemt</string>
 </resources>

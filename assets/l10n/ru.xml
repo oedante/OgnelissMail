@@ -4760,4 +4760,18 @@
     <string name="foundServerName">Найден по имени, проверьте адрес</string>
     <string name="smtpNoAnswer">Ящик добавлен, письма приходят. Сервер отправки {server} не отвечает: проверьте его в настройках ящика, иначе письма не уйдут.</string>
     <string name="authExNoPasswordSignIn">Сервер {hosts} не принимает вход по паролю: нужна страница входа организации. Спросите в ИТ-отделе, как подключить почтовую программу.</string>
+    <string name="ownDavHint">Обычно они там же, где почта. Если календарь или контакты хранятся на другом сервере, например в Nextcloud, укажите его адрес, логин и пароль. Если вход там подтверждается кодом, создайте на сервере пароль приложения.</string>
+    <string name="ownDavWithMail">Вместе с почтой</string>
+    <string name="ownDavNone">Не найдено. Можно указать сервер</string>
+    <string name="ownDavRefused">Сервер отказал в доступе. Проверьте логин и пароль</string>
+    <string name="ownDavAlsoContacts">Контакты — с этого же сервера</string>
+    <string name="ownDavAlsoCalendar">Календарь — с этого же сервера</string>
+    <string name="ownDavReset">Вернуть «Вместе с почтой»</string>
+    <string name="ownDavBadAddress">Проверьте адрес. Он должен начинаться с https://</string>
+    <string name="ownDavBadLogin">Логин или пароль не подошли</string>
+    <string name="ownDavSilent">Сервер не ответил. Проверьте адрес и сеть</string>
+    <string name="ownDavNotHere">По этому адресу не найдено: {what}</string>
+    <string name="ownDavPartly">Сохранено. На этом сервере не найдено: {what}</string>
+    <string name="contactChangedTitle">Контакт изменили на сервере</string>
+    <string name="contactReadOnly">Эту адресную книгу можно только смотреть, изменения не сохранены</string>
 </resources>

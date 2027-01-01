@@ -32,6 +32,8 @@ import '../../../data/models/contact_model.dart';
 import '../../../data/providers/database_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/engine/mail_engine_service.dart';
+import '../../../services/mail/dav/dav_merge.dart' show DavContactConflict, OnConflict;
+import '../../../services/mail/dav/dav_pim_service.dart' show DavRefused;
 import '../../../services/mail/dav/vcard_parser.dart' show VCardData;
 import '../../../services/sync/sync_service.dart';
 import '../../../widgets/common/text_scale_cap.dart';
@@ -39,6 +41,7 @@ import '../../../widgets/ui/settings_group.dart';
 import '../../mail/providers/mail_providers.dart';
 import '../person_names.dart' show personNamesProvider;
 import '../../../widgets/common/account_avatar.dart';
+import '../../../widgets/common/changed_on_server.dart';
 import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/errors/error_text.dart';
 
@@ -242,6 +245,35 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
         source: Value(c.source.index),
       );
 
+  /// Отправить правку; контакт тем временем изменили на сервере в том же
+  /// поле — спросить, чьё оставить (как у событий).
+  Future<void> _push(MailEngineService engine, AccountModel account, String id) async {
+    try {
+      await engine.pushContact(account, id, onConflict: OnConflict.ask);
+    } on DavContactConflict catch (c) {
+      if (!mounted) rethrow;
+      final mine = await _askConflict(c);
+      if (mine == null) throw const _BackToEdit();
+      await engine.pushContact(account, id, onConflict: mine ? OnConflict.mine : OnConflict.theirs);
+      // Значения с сервера — на экран в ближайшую проверку.
+      if (!mounted) return;
+      final sync = ref.read(syncServiceProvider);
+      sync.forcePimAll();
+      unawaited(sync.syncAccount(account));
+    }
+  }
+
+  Future<bool?> _askConflict(DavContactConflict c) {
+    final l10n = AppLocalizations.of(context);
+    const keys = ['name', 'firstName', 'lastName', 'middleName', 'emailLbl', 'phoneWork', 'phoneMobile', 'company', 'jobTitle'];
+    // Имя целиком повторяет фамилию, имя и отчество.
+    final parts = c.fields.keys.any((i) => i >= 1 && i <= 3);
+    return askChangedOnServer(context, title: l10n.tr('contactChangedTitle'), rows: [
+      for (final e in c.fields.entries)
+        if (e.key != 0 || !parts) (l10n.tr(keys[e.key]), (e.value ?? '').trim().isEmpty ? '—' : e.value!),
+    ]);
+  }
+
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     final hasName = [_last, _first, _middle].any((c) => c.text.trim().isNotEmpty);
@@ -298,7 +330,22 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
         if (account != null && _writable(account)) {
           try {
             // Выгружается вся строка — поля, которых нет в форме, сохраняются.
-            await engine.pushContact(account, old.id);
+            await _push(engine, account, old.id);
+          } on _BackToEdit {
+            if (mounted) setState(() => _saving = false);
+            return;
+          } on DavRefused catch (e) {
+            if (e.status != 403) rethrow;
+            // Книга только для чтения: ждать в очереди нечего — как было.
+            await (db.update(db.contacts)
+                  ..where((c) => c.id.equals(old.id) & c.accountId.equals(account.id)))
+                .write(old.toCompanion(false).copyWith(id: const Value.absent(), accountId: const Value.absent()));
+            if (!mounted) return;
+            setState(() {
+              _saving = false;
+              _error = l10n.tr('contactReadOnly');
+            });
+            return;
           } catch (e) {
             // Офлайн — в очередь: иначе синхронизация вернула бы старую версию.
             AppLogger.warning('Правка контакта — в очередь: $e');
@@ -519,4 +566,9 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
     ),
     );
   }
+}
+
+/// Человек вернулся к правке — на сервер ничего не ушло.
+class _BackToEdit implements Exception {
+  const _BackToEdit();
 }

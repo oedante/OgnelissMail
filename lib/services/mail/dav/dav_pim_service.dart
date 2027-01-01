@@ -14,6 +14,7 @@
 import 'dart:async';
 import 'dart:math' show Random;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:mail_engine/mail_engine.dart' show AuthOrigins;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -91,7 +92,8 @@ class DavPimService {
   /// почты — домену организации и серверу IMAP ящика. Проверяется и адрес,
   /// сохранённый на устройстве раньше.
   static DavClient _client(AccountModel account, String authorization, {bool contacts = false}) {
-    final provider = providerOf(account);
+    final service = contacts ? MailService.contacts : MailService.calendar;
+    final provider = providerFor(account, service);
     final ep = provider == null
         ? null
         : contacts
@@ -99,7 +101,7 @@ class DavPimService {
             : _calendarEndpoints(provider, account);
     return DavClient(authorization,
         origins: provider == 'custom'
-            ? DavDiscovery.originsFor(account, ep?.start ?? '')
+            ? DavDiscovery.originsFor(account, ep?.start ?? '', own: AccountServices.own(account.id, service) != null)
             : AuthOrigins.of(ep?.start ?? ''));
   }
 
@@ -111,9 +113,10 @@ class DavPimService {
     'mail.ru', 'inbox.ru', 'list.ru', 'bk.ru', 'internet.ru', 'mail.ua', 'xmail.ru',
   };
 
-  /// Провайдер — по типу аккаунта, а для IMAP — по домену. Яндекс 360 и
-  /// Google Workspace на своих доменах узнаются только по типу аккаунта.
-  static String? providerOf(AccountModel account) {
+  /// Провайдер почты — по типу аккаунта, а для IMAP — по домену; null — рабочая
+  /// почта (её службы ищет DavDiscovery). Яндекс 360 и Google Workspace на
+  /// своих доменах узнаются только по типу аккаунта.
+  static String? knownProviderOf(AccountModel account) {
     switch (account.type) {
       case AccountType.google:
         return 'google';
@@ -136,24 +139,36 @@ class DavPimService {
     if (_icloudDomains.contains(d) || (account.imapServer ?? '').toLowerCase() == 'imap.mail.me.com') {
       return 'icloud';
     }
-    // Рабочая почта: календарь или контакты нашлись на сервере организации.
-    if (DavDiscovery.has(account)) return 'custom';
     return null;
   }
 
-  /// Провайдер по типу и домену — без найденного на сервере организации
-  /// (для DavDiscovery: искать ли).
-  static String? knownProviderOf(AccountModel account) {
-    final p = providerOf(account);
-    return p == 'custom' ? null : p;
+  /// Берутся ли календарь и контакты ящика по CalDAV/CardDAV вообще (у
+  /// Exchange они приходят вместе с почтой).
+  static bool davAccount(AccountModel a) => switch (a.type) {
+        AccountType.google || AccountType.yandex || AccountType.mailru || AccountType.yahoo || AccountType.imap => true,
+        _ => false,
+      };
+
+  /// Чей сервер у этой службы ящика (A5: календарь и контакты независимы):
+  /// 'custom' — свой, указанный человеком, или найденный у организации;
+  /// null — службы нет.
+  static String? providerFor(AccountModel account, MailService service) {
+    if (!davAccount(account)) return null;
+    if (AccountServices.own(account.id, service) != null) return 'custom';
+    return knownProviderOf(account) ?? (AccountServices.endpoint(account, service) != null ? 'custom' : null);
   }
 
-  /// Есть ли у ящика контакты по CardDAV (у рабочей почты — нашлись ли они
-  /// на её сервере).
-  static bool hasContacts(AccountModel account) => switch (providerOf(account)) {
-        null => false,
-        'custom' => DavDiscovery.contactsFor(account) != null,
-        final p => p != 'mailru',
+  /// Провайдер ящика: есть ли у него хоть одна служба.
+  static String? providerOf(AccountModel account) =>
+      knownProviderOf(account) ?? (davAccount(account) && DavDiscovery.has(account) ? 'custom' : null);
+
+  /// Есть ли у ящика календарь по CalDAV.
+  static bool hasCalendar(AccountModel account) => providerFor(account, MailService.calendar) != null;
+
+  /// Есть ли у ящика контакты по CardDAV (у Mail.ru их нет).
+  static bool hasContacts(AccountModel account) => switch (providerFor(account, MailService.contacts)) {
+        null || 'mailru' => false,
+        _ => true,
       };
 
   /// Нужен ли пароль приложения для календаря и контактов (1.7.2+110 —
@@ -165,11 +180,14 @@ class DavPimService {
   ///  · Mail.ru и Yahoo через вход в аккаунт — да (токен к DAV не подходит);
   ///    по паролю приложения — нет, подходит тот же пароль;
   ///  · Google, iCloud и остальные — нет.
-  static bool needsAppPassword(AccountModel account) => switch (providerOf(account)) {
-        'yandex' => !account.isOAuth,
-        'mailru' || 'yahoo' => account.isOAuth,
-        _ => false,
-      };
+  static bool needsAppPassword(AccountModel account) => {
+        providerFor(account, MailService.calendar),
+        if (hasContacts(account)) providerFor(account, MailService.contacts),
+      }.any((p) => switch (p) {
+            'yandex' => !account.isOAuth,
+            'mailru' || 'yahoo' => account.isOAuth,
+            _ => false,
+          });
 
   /// Сбросить паузу после отказа — например, пользователь ввёл пароль.
   static void clearPause(String accountId) {
@@ -192,9 +210,13 @@ class DavPimService {
   /// и фото молчали, а настройки писали «подключены»).
   static ({bool calendar, bool contacts}) accessDenied(String accountId) =>
       (
-        calendar: AccountServices.paused(accountId, MailService.calendar),
-        contacts: AccountServices.paused(accountId, MailService.contacts),
+        calendar: _googleRefused(accountId, MailService.calendar),
+        contacts: _googleRefused(accountId, MailService.contacts),
       );
+
+  /// Отказал свой сервер человека, а не почта, — Google тут ни при чём.
+  static bool _googleRefused(String accountId, MailService s) =>
+      AccountServices.own(accountId, s) == null && AccountServices.paused(accountId, s);
 
   /// Поддерживается ли DAV-PIM для аккаунта.
   static bool isSupported(AccountModel account) => providerOf(account) != null;
@@ -229,7 +251,7 @@ class DavPimService {
 
   Future<List<DavCalendar>> _calendarsOf(AccountModel account, DavClient client, {bool fresh = false}) async {
     if (!fresh && _calendars[account.id] != null) return _calendars[account.id]!;
-    final provider = providerOf(account);
+    final provider = providerFor(account, MailService.calendar);
     final ep = provider == null ? null : _calendarEndpoints(provider, account);
     if (ep == null) return const [];
     final cals = await client.discoverCalendars(ep.start, fallback: ep.fallback);
@@ -245,7 +267,7 @@ class DavPimService {
   /// если такой есть), не список дел и не подписка.
   DavCalendar? _targetCalendar(String provider, String email, List<DavCalendar> cals) {
     final ok = cals.where((c) => c.events && c.writable).toList();
-    if (ok.isEmpty) return cals.where((c) => c.events).firstOrNull;
+    if (ok.isEmpty) return null;
     if (provider == 'google') {
       // У Google у каждого календаря адрес «…/caldav/v2/<id>/events/»;
       // основной — тот, чей id совпадает с адресом почты.
@@ -261,17 +283,33 @@ class DavPimService {
         ok.first;
   }
 
-  static Future<void> forgetAccount(String accountId) async {
-    await AccountServices.forget(accountId);
+  /// [keepOwn] — пересинхронизация: указанные человеком серверы остаются.
+  static Future<void> forgetAccount(String accountId, {bool keepOwn = false}) async {
+    await AccountServices.forget(accountId, keepOwn: keepOwn);
     await DavStore.forget(accountId);
-    _calendars.remove(accountId);
-    _books.remove(accountId);
-    _discoveredAt.remove('$accountId:cal');
-    _discoveredAt.remove('$accountId:card');
+    _forgetLists(accountId, MailService.values);
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_hiddenKey(accountId));
     } catch (_) {}
+  }
+
+  static void _forgetLists(String accountId, Iterable<MailService> services) {
+    if (services.contains(MailService.calendar)) {
+      _calendars.remove(accountId);
+      _discoveredAt.remove('$accountId:cal');
+    }
+    if (services.contains(MailService.contacts)) {
+      _books.remove(accountId);
+      _discoveredAt.remove('$accountId:card');
+    }
+  }
+
+  /// Служба ящика теперь на другом сервере: где что лежало на прежнем, не
+  /// годится.
+  static Future<void> movedTo(String accountId, MailService service) async {
+    await DavStore.forget(accountId, services: [service]);
+    _forgetLists(accountId, [service]);
   }
 
   /// Префикс id событий аккаунта.
@@ -428,7 +466,7 @@ class DavPimService {
   Future<({List<CalendarEventModel> events, bool ok, DateTime from, DateTime to, Commit commit})> fetchEventsResult(
       AccountModel account, String authorization, {bool allowSkip = false}) async {
     final w = window();
-    final provider = providerOf(account);
+    final provider = providerFor(account, MailService.calendar);
     final ep = provider == null ? null : _calendarEndpoints(provider, account);
     if (ep == null) return (events: const <CalendarEventModel>[], ok: false, from: w.from, to: w.to, commit: _nothing);
     if (AccountServices.paused(account.id, MailService.calendar)) {
@@ -482,11 +520,12 @@ class DavPimService {
         final items = await client.reportCalendarItems(cal.url, from: w.from, to: w.to);
         if (items == null) {
           ok = false;
-          if (client.lastFailure == DavFailure.timeout || client.lastFailure == DavFailure.network) {
+          if (client.unreachable) {
             slow.add(cal.name?.trim().isNotEmpty == true ? '«${cal.name!.trim()}»' : 'без названия');
           }
           continue;
         }
+        if (client.partial) ok = false;
         for (final it in items) {
           resources++;
           final evs = _expandResource(account, it.data, w.from, w.to);
@@ -530,7 +569,7 @@ class DavPimService {
   /// Создать событие на сервере. Возвращает id, под которым оно придёт при
   /// синхронизации (null — сервер не принял).
   Future<String?> createEvent(AccountModel account, String authorization, CalendarEventModel e) async {
-    final provider = providerOf(account);
+    final provider = providerFor(account, MailService.calendar);
     if (provider == null) return null;
     final client = _client(account, authorization);
     try {
@@ -718,7 +757,7 @@ class DavPimService {
   /// «Принять»/«Под вопросом» событие создаётся из приглашения. Возвращает,
   /// записано ли что-то в календарь. [partstat] — ACCEPTED, TENTATIVE, DECLINED.
   Future<bool> applyInvite(AccountModel account, String authorization, String inviteIcs, String partstat) async {
-    final provider = providerOf(account);
+    final provider = providerFor(account, MailService.calendar);
     final ev = ICalITip.parse(inviteIcs)?.event;
     final uid = ev?.uid;
     if (provider == null || uid == null || uid.isEmpty) return false;
@@ -746,6 +785,12 @@ class DavPimService {
     } finally {
       client.dispose();
     }
+  }
+
+  /// Запись из книги или списка, открытых только для чтения, менять не пробуем.
+  /// Права неизвестны — решает сервер.
+  static void _mayWrite(DavRes? res, String refusal) {
+    if (res?.writable == false) throw DavRefused(403, refusal);
   }
 
   /// Метка версии без «слабой» приставки и кавычек — серверы пишут её в списке
@@ -902,7 +947,7 @@ class DavPimService {
   Future<({List<ContactModel> contacts, bool ok, bool unchanged, Commit commit})> fetchContactsResult(
       AccountModel account, String authorization, {bool allowSkip = false}) async {
     const none = (contacts: <ContactModel>[], ok: false, unchanged: false, commit: _nothing);
-    final provider = providerOf(account);
+    final provider = providerFor(account, MailService.contacts);
     final ep = provider == null ? null : _contactsEndpoints(provider, account);
     if (ep == null) return none;
     if (AccountServices.paused(account.id, MailService.contacts)) return none;
@@ -911,8 +956,7 @@ class DavPimService {
       final cached = _books[account.id];
       final books = cached != null && cached.isNotEmpty && !_discoveryStale('${account.id}:card')
           ? cached
-          : await client.discoverCollections(ep.start,
-              homeProp: 'addressbook-home-set', collType: 'addressbook', fallback: ep.fallback);
+          : await client.discoverBooks(ep.start, fallback: ep.fallback);
       if (!identical(books, cached) && books.isNotEmpty && !client.denied) {
         _discoveredAt['${account.id}:card'] = DateTime.now();
       }
@@ -921,12 +965,12 @@ class DavPimService {
       final tags = <String>[];
       for (final b in books) {
         // Нет общей метки у книги — отпечаток по меткам карточек (2.7.16).
-        final t = await client.collectionTag(b) ?? (client.unreachable ? null : await client.etagFingerprint(b));
+        final t = await client.collectionTag(b.url) ?? (client.unreachable ? null : await client.etagFingerprint(b.url));
         if (t == null) {
           tags.clear();
           break;
         }
-        tags.add('$b=$t');
+        tags.add('${b.url}=$t');
       }
       // Сервер не ответил даже на короткий запрос метки (журнал владельца
       // 05.12.2026: www.googleapis.com временами молчал по 25 с — тогда
@@ -953,11 +997,12 @@ class DavPimService {
       final res = <String, DavRes>{};
       var ok = !client.denied;
       for (final book in books) {
-        final items = await client.reportAddressItems(book);
+        final items = await client.reportAddressItems(book.url);
         if (items == null) {
           ok = false;
           continue;
         }
+        if (client.partial) ok = false;
         for (final item in items) {
           for (final vc in VCardParser.parse(item.data)) {
             final email = vc.email.trim();
@@ -981,7 +1026,7 @@ class DavPimService {
             ));
             if (item.href.isNotEmpty) {
               res[key] = (
-                href: item.href, etag: item.etag, writable: null, print: fieldPrint(_contactFields(out.last)));
+                href: item.href, etag: item.etag, writable: book.writable, print: fieldPrint(contactFields(out.last)));
             }
           }
         }
@@ -1018,26 +1063,31 @@ class DavPimService {
 
   // ── Контакты: запись ──
 
-  static final Map<String, List<String>> _books = {};
+  static final Map<String, List<DavBook>> _books = {};
   static String contactKey(ContactModel c) =>
       c.email.trim().isNotEmpty ? c.email.trim().toLowerCase() : c.displayName.toLowerCase();
 
   /// Поля карточки, которые пишет приложение, — в одном порядке для отпечатка и
   /// сверки с сервером ([mergeFields]).
-  static List<String?> _contactFields(ContactModel c) => [
+  @visibleForTesting
+  static List<String?> contactFields(ContactModel c) => [
         c.displayName, c.firstName, c.lastName, c.middleName, c.email, //
         c.phoneWork, c.phoneMobile, c.company, c.jobTitle,
       ];
 
-  /// Можно ли записывать контакты (у Mail.ru CardDAV нет).
+  /// Можно ли записывать контакты: служба есть, и хоть одна из известных книг
+  /// открыта для записи.
   static bool canWriteContacts(AccountModel account) {
-    return hasContacts(account);
+    final books = _books[account.id];
+    return hasContacts(account) && (books == null || books.isEmpty || books.any((b) => b.writable));
   }
 
   /// Создать или изменить контакт на сервере. Возвращает id, под которым он
   /// придёт при синхронизации (null — сервер не принял).
-  Future<String?> saveContact(AccountModel account, String authorization, ContactModel c) async {
-    final provider = providerOf(account);
+  /// [onConflict] — одно поле изменили и здесь, и на сервере.
+  Future<String?> saveContact(AccountModel account, String authorization, ContactModel c,
+      {OnConflict onConflict = OnConflict.mine}) async {
+    final provider = providerFor(account, MailService.contacts);
     if (provider == null || !hasContacts(account)) return null;
     final prefix = idPrefix(account.id);
     final oldKey = c.id.startsWith(prefix) ? c.id.substring(prefix.length) : null;
@@ -1046,10 +1096,11 @@ class DavPimService {
       await fetchContacts(account, authorization);
       res = await DavStore.get(account.id, DavKind.contact, oldKey);
     }
+    _mayWrite(res, 'Нет прав на изменение этой адресной книги');
     final href = res?.href;
     var newKey = contactKey(c);
     if (newKey.isEmpty) return null;
-    final print = fieldPrint(_contactFields(c));
+    final print = fieldPrint(contactFields(c));
     final client = _client(account, authorization, contacts: true);
     try {
       if (href != null) {
@@ -1065,17 +1116,21 @@ class DavPimService {
           }
           // Чего человек не менял, а на сервере новое, — остаётся с сервера.
           final vc = VCardParser.parse(cur.body).firstOrNull;
-          final mine = _contactFields(c);
-          final f = vc == null
+          final mine = contactFields(c);
+          final theirs = vc == null
               ? mine
-              : mergeFields<String?>(
-                  res?.print,
-                  mine,
-                  [
-                    vc.displayName, vc.given, vc.family, vc.middle, vc.email.trim(), //
-                    vc.phoneWork, vc.phoneMobile, vc.org, vc.title,
-                  ],
-                  (v) => v);
+              : <String?>[
+                  vc.displayName, vc.given, vc.family, vc.middle, vc.email.trim(), //
+                  vc.phoneWork, vc.phoneMobile, vc.org, vc.title,
+                ];
+          final known = _bareTag(res?.etag);
+          final newer = known.isEmpty || known != _bareTag(cur.etag);
+          final both = <int, String?>{};
+          final f = mergeFields<String?>(res?.print, mine, theirs, (v) => v,
+              conflict: !newer || onConflict == OnConflict.mine
+                  ? null
+                  : (i) => both[i] = theirs[i]);
+          if (both.isNotEmpty && onConflict == OnConflict.ask) throw DavContactConflict(both);
           final name = f[0] ?? '', email = f[4] ?? '';
           if (name.isNotEmpty || email.isNotEmpty) {
             newKey = email.trim().isNotEmpty ? email.trim().toLowerCase() : name.toLowerCase();
@@ -1094,7 +1149,7 @@ class DavPimService {
               ifMatch: cur.etag, contentType: 'text/vcard; charset=utf-8');
           if (r.status >= 200 && r.status < 300) {
             await DavStore.put(account.id, DavKind.contact, newKey,
-                (href: href, etag: r.etag, writable: null, print: print), was: oldKey);
+                (href: href, etag: r.etag, writable: res?.writable, print: print), was: oldKey);
             return '$prefix$newKey';
           }
           if (r.status != 412) {
@@ -1105,16 +1160,18 @@ class DavPimService {
           if (attempt == 1) throw Exception('Контакт изменён на сервере, повторите');
         }
       }
-      // Новый контакт — в первую адресную книгу.
+      // Новый контакт — в первую адресную книгу, куда можно писать.
       var books = _books[account.id];
       if (books == null || books.isEmpty) {
         final ep = _contactsEndpoints(provider, account)!;
-        books = await client.discoverCollections(ep.start,
-            homeProp: 'addressbook-home-set', collType: 'addressbook', fallback: ep.fallback);
+        books = await client.discoverBooks(ep.start, fallback: ep.fallback);
         if (!client.denied) _books[account.id] = books;
       }
-      if (books.isEmpty) return null;
-      final book = books.first;
+      final book = books.where((b) => b.writable).firstOrNull?.url;
+      if (book == null) {
+        AppLogger.warning('CardDAV $provider: нет адресной книги, куда можно писать');
+        return null;
+      }
       final uid = _newUid().replaceFirst('@ogneliss', '');
       final url = '${book.endsWith('/') ? book : '$book/'}$uid.vcf';
       final r = await client.putResource(
@@ -1138,7 +1195,7 @@ class DavPimService {
         return null;
       }
       await DavStore.put(account.id, DavKind.contact, newKey,
-          (href: url, etag: r.etag, writable: null, print: print), was: oldKey);
+          (href: url, etag: r.etag, writable: true, print: print), was: oldKey);
       AppLogger.info('CardDAV $provider: контакт создан');
       return '$prefix$newKey';
     } finally {
@@ -1157,6 +1214,7 @@ class DavPimService {
       res = await DavStore.get(account.id, DavKind.contact, key);
     }
     if (res == null) return;
+    _mayWrite(res, 'Нет прав на изменение этой адресной книги');
     final client = _client(account, authorization, contacts: true);
     try {
       final st = await _deleteSeen(
@@ -1230,7 +1288,7 @@ class DavPimService {
 
   /// Задачи всех списков дел. [ok] = false — не все списки прочитались.
   Future<({List<TaskModel> tasks, bool ok})> fetchTasks(AccountModel account, String authorization) async {
-    final provider = providerOf(account);
+    final provider = providerFor(account, MailService.calendar);
     if (provider == null || provider == 'google' || AccountServices.paused(account.id, MailService.calendar)) {
       return (tasks: const <TaskModel>[], ok: false);
     }
@@ -1247,6 +1305,7 @@ class DavPimService {
           ok = false;
           continue;
         }
+        if (client.partial) ok = false;
         for (final it in items) {
           for (final v in ICalTodoParser.parse(it.data)) {
             final uid = v.uid;
@@ -1254,7 +1313,7 @@ class DavPimService {
             final t = _taskOf(account, uid, v);
             out.add(t);
             if (it.href.isNotEmpty) {
-              res[uid] = (href: it.href, etag: it.etag, writable: null, print: fieldPrint(_taskFields(t)));
+              res[uid] = (href: it.href, etag: it.etag, writable: list.writable, print: fieldPrint(_taskFields(t)));
             }
           }
         }
@@ -1270,7 +1329,7 @@ class DavPimService {
   /// Создать или изменить задачу. Возвращает id задачи на сервере (null —
   /// у аккаунта нет списка дел или сервер не принял).
   Future<String?> saveTask(AccountModel account, String authorization, TaskModel t) async {
-    final provider = providerOf(account);
+    final provider = providerFor(account, MailService.calendar);
     if (provider == null || provider == 'google') return null;
     final prefix = taskPrefix(account.id);
     final uid0 = t.id.startsWith(prefix) ? t.id.substring(prefix.length) : null;
@@ -1285,8 +1344,8 @@ class DavPimService {
     final client = _client(account, authorization);
     try {
       final lists = (await _calendarsOf(account, client)).where((c) => c.todos).toList();
-      final target = lists.where((c) => c.writable).firstOrNull ?? lists.firstOrNull;
-      if (target == null) return null; // списка дел нет — задача остаётся на телефоне
+      final target = lists.where((c) => c.writable).firstOrNull;
+      if (target == null) return null; // писать некуда — задача остаётся на телефоне
       final uid = _newUid();
       final url = '${target.url.endsWith('/') ? target.url : '${target.url}/'}${Uri.encodeComponent(uid)}.ics';
       final r = await client.putResource(
@@ -1306,7 +1365,7 @@ class DavPimService {
         return null;
       }
       await DavStore.put(account.id, DavKind.task, uid,
-          (href: url, etag: r.etag, writable: null, print: fieldPrint(_taskFields(t))));
+          (href: url, etag: r.etag, writable: true, print: fieldPrint(_taskFields(t))));
       return '$prefix$uid';
     } finally {
       client.dispose();
@@ -1316,6 +1375,7 @@ class DavPimService {
   Future<String?> _saveExistingTask(AccountModel account, String authorization, TaskModel t, String uid,
       DavRes? res) async {
     if (res == null) return null; // на сервере задачи уже нет
+    _mayWrite(res, 'Нет прав на изменение этого списка дел');
     final href = res.href, seen = res.print;
     final client = _client(account, authorization);
     try {
@@ -1338,7 +1398,7 @@ class DavPimService {
         final r = await client.putResource(href, body, ifMatch: cur.etag);
         if (r.status >= 200 && r.status < 300) {
           await DavStore.put(account.id, DavKind.task, uid,
-              (href: href, etag: r.etag, writable: null, print: fieldPrint(_taskFields(t))));
+              (href: href, etag: r.etag, writable: res.writable, print: fieldPrint(_taskFields(t))));
           return t.id;
         }
         if (r.status != 412) {
@@ -1360,6 +1420,7 @@ class DavPimService {
     final uid = modelId.substring(prefix.length);
     final res = await DavStore.get(account.id, DavKind.task, uid);
     if (res == null) return;
+    _mayWrite(res, 'Нет прав на изменение этого списка дел');
     final client = _client(account, authorization);
     try {
       final st = await _deleteSeen(

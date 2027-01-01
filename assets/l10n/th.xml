@@ -4679,4 +4679,18 @@
     <string name="foundServerName">พบจากชื่อ โปรดตรวจสอบที่อยู่</string>
     <string name="smtpNoAnswer">เพิ่มกล่องจดหมายแล้วและรับอีเมลได้ เซิร์ฟเวอร์ขาออก {server} ไม่ตอบสนอง โปรดตรวจสอบในการตั้งค่ากล่องจดหมาย มิฉะนั้นอีเมลจะส่งไม่ออก</string>
     <string name="authExNoPasswordSignIn">เซิร์ฟเวอร์ {hosts} ไม่รับการลงชื่อเข้าใช้ด้วยรหัสผ่าน ต้องใช้หน้าลงชื่อเข้าใช้ขององค์กร โปรดสอบถามฝ่ายไอทีถึงวิธีเชื่อมต่อแอปอีเมล</string>
+    <string name="ownDavHint">โดยปกติจะอยู่ที่เดียวกับอีเมลของคุณ หากปฏิทินหรือรายชื่อติดต่ออยู่บนเซิร์ฟเวอร์อื่น เช่น Nextcloud ให้ป้อนที่อยู่ ชื่อผู้ใช้ และรหัสผ่านของเซิร์ฟเวอร์นั้น หากเซิร์ฟเวอร์ขอรหัสยืนยันเมื่อเข้าสู่ระบบ ให้สร้างรหัสผ่านสำหรับแอปที่นั่น</string>
+    <string name="ownDavWithMail">อยู่กับอีเมลของคุณ</string>
+    <string name="ownDavNone">ไม่พบ คุณระบุเซิร์ฟเวอร์ได้</string>
+    <string name="ownDavRefused">เซิร์ฟเวอร์ปฏิเสธการเข้าถึง โปรดตรวจสอบชื่อผู้ใช้และรหัสผ่าน</string>
+    <string name="ownDavAlsoContacts">ใช้รายชื่อติดต่อจากเซิร์ฟเวอร์นี้ด้วย</string>
+    <string name="ownDavAlsoCalendar">ใช้ปฏิทินจากเซิร์ฟเวอร์นี้ด้วย</string>
+    <string name="ownDavReset">กลับไปใช้ “อยู่กับอีเมลของคุณ”</string>
+    <string name="ownDavBadAddress">โปรดตรวจสอบที่อยู่ ต้องขึ้นต้นด้วย https://</string>
+    <string name="ownDavBadLogin">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</string>
+    <string name="ownDavSilent">เซิร์ฟเวอร์ไม่ตอบสนอง โปรดตรวจสอบที่อยู่และเครือข่าย</string>
+    <string name="ownDavNotHere">ไม่พบที่ที่อยู่นี้: {what}</string>
+    <string name="ownDavPartly">บันทึกแล้ว ไม่พบบนเซิร์ฟเวอร์นี้: {what}</string>
+    <string name="contactChangedTitle">รายชื่อติดต่อถูกเปลี่ยนบนเซิร์ฟเวอร์</string>
+    <string name="contactReadOnly">สมุดที่อยู่นี้อ่านได้อย่างเดียว จึงไม่ได้บันทึกการเปลี่ยนแปลง</string>
 </resources>

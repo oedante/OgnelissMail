@@ -67,7 +67,10 @@ class DavDiscovery {
     if (due.isEmpty || !_running.add(account.id)) return;
     try {
       // Сервер или логин ящика сменили: записи прежнего сервера — чужие.
-      if (AccountServices.moved(account)) await DavStore.forget(account.id);
+      if (AccountServices.moved(account)) {
+        await DavStore.forget(account.id,
+            services: MailService.values.where((s) => AccountServices.own(account.id, s) == null));
+      }
       final auth = await authorization();
       if (auth == null) return;
       final found = await discover(account, auth, services: due, dns: dns, client: client);
@@ -86,7 +89,9 @@ class DavDiscovery {
   /// Узлы рабочей почты, которым можно отдать пароль ящика: найденный адрес
   /// [start], домен организации и сервер IMAP. Общедоступная почта (домен
   /// rambler.ru и подобные) — не организация: поддомены не в счёт.
-  static AuthOrigins originsFor(AccountModel account, String start) {
+  /// Свой сервер службы ([own]) — только он сам: узлы почты ни при чём.
+  static AuthOrigins originsFor(AccountModel account, String start, {bool own = false}) {
+    if (own) return AuthOrigins.of(start);
     final domain = mailDomainOf(account.email);
     return AuthOrigins.of(start,
         orgDomain: isPublicMailDomain(domain) ? null : domain, hosts: [?account.imapServer]);
@@ -184,7 +189,6 @@ class DavDiscovery {
   /// том же узле), ответ сервера DAV. [trusted] — узел, которому пароль и
   /// так доверен (сервер IMAP, запись SRV): там достаточно 401. null — не
   /// DAV; [onSilent] — узел не ответил или ответил ошибкой сервера.
-  @visibleForTesting
   static Future<String?> davStart(http.Client c, String url,
       {required String domain, required bool trusted, void Function()? onSilent}) async {
     var u = Uri.tryParse(url);

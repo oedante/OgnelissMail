@@ -68,6 +68,7 @@ import '../../mail/widgets/account_auth_banner.dart' show reauthenticateFlow;
 import '../providers/settings_provider.dart';
 import 'accounts_settings_screen.dart';
 import '../widgets/dav_pim_item.dart';
+import '../widgets/own_dav_items.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/app_menu_button.dart' show AppMenuEntry, AppSelectField;
 import '../../../widgets/ui/confirm_dialog.dart' show confirmDestructive;
@@ -554,6 +555,12 @@ class AccountScreen extends ConsumerWidget {
                 ),
               ),
           ]),
+
+          // ── Календарь и контакты: вместе с почтой или свой сервер (A5) ──
+          if (OwnDavItems.available(account)) ...[
+            SettingsSectionTitle(l10n.tr('davPim')),
+            OwnDavItems(account: account),
+          ],
 
           // ── Ящик ──
           SettingsSectionTitle(l10n.tr('accSectionAccount')),

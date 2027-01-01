@@ -4679,4 +4679,18 @@
     <string name="foundServerName">Ditemukan dari nama, periksa alamatnya</string>
     <string name="smtpNoAnswer">Kotak surat ditambahkan dan menerima email. Server pengirim {server} tidak merespons: periksa di pengaturan kotak surat, jika tidak email tidak akan terkirim.</string>
     <string name="authExNoPasswordSignIn">Server {hosts} tidak menerima proses masuk dengan kata sandi: diperlukan halaman masuk organisasi. Tanyakan kepada bagian TI cara menghubungkan aplikasi email.</string>
+    <string name="ownDavHint">Biasanya ada di tempat yang sama dengan email Anda. Jika kalender atau kontak Anda ada di server lain, misalnya Nextcloud, masukkan alamat, nama pengguna, dan kata sandinya. Jika server itu meminta kode saat masuk, buat kata sandi aplikasi di sana.</string>
+    <string name="ownDavWithMail">Bersama email Anda</string>
+    <string name="ownDavNone">Tidak ditemukan. Anda dapat memasukkan server</string>
+    <string name="ownDavRefused">Server menolak akses. Periksa nama pengguna dan kata sandi</string>
+    <string name="ownDavAlsoContacts">Kontak juga dari server ini</string>
+    <string name="ownDavAlsoCalendar">Kalender juga dari server ini</string>
+    <string name="ownDavReset">Kembali ke “Bersama email Anda”</string>
+    <string name="ownDavBadAddress">Periksa alamatnya. Harus diawali dengan https://</string>
+    <string name="ownDavBadLogin">Nama pengguna atau kata sandi salah</string>
+    <string name="ownDavSilent">Server tidak merespons. Periksa alamat dan jaringan</string>
+    <string name="ownDavNotHere">Tidak ditemukan di alamat ini: {what}</string>
+    <string name="ownDavPartly">Disimpan. Tidak ditemukan di server ini: {what}</string>
+    <string name="contactChangedTitle">Kontak telah diubah di server</string>
+    <string name="contactReadOnly">Buku alamat ini hanya bisa dibaca, perubahan tidak disimpan</string>
 </resources>

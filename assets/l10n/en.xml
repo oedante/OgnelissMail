@@ -4706,4 +4706,18 @@
     <string name="foundServerName">Found by name, check the address</string>
     <string name="smtpNoAnswer">The mailbox is added and receives mail. The outgoing server {server} is not responding: check it in the mailbox settings, otherwise mail will not be sent.</string>
     <string name="authExNoPasswordSignIn">The server {hosts} does not accept password sign-in: it requires your organization’s sign-in page. Ask your IT department how to connect a mail app.</string>
+    <string name="ownDavHint">They usually come from the same place as your mail. If your calendar or contacts are on another server, such as Nextcloud, enter its address, username and password. If that server asks for a code when you sign in, create an app password there.</string>
+    <string name="ownDavWithMail">With your mail</string>
+    <string name="ownDavNone">Not found. You can enter a server</string>
+    <string name="ownDavRefused">The server denied access. Check the username and password</string>
+    <string name="ownDavAlsoContacts">Contacts from this server too</string>
+    <string name="ownDavAlsoCalendar">Calendar from this server too</string>
+    <string name="ownDavReset">Go back to “With your mail”</string>
+    <string name="ownDavBadAddress">Check the address. It must start with https://</string>
+    <string name="ownDavBadLogin">The username or password didn’t work</string>
+    <string name="ownDavSilent">The server didn’t respond. Check the address and your network</string>
+    <string name="ownDavNotHere">Not found at this address: {what}</string>
+    <string name="ownDavPartly">Saved. Not found on this server: {what}</string>
+    <string name="contactChangedTitle">The contact was changed on the server</string>
+    <string name="contactReadOnly">This address book is read-only, so your changes weren’t saved</string>
 </resources>

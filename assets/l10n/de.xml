@@ -4706,4 +4706,18 @@
     <string name="foundServerName">Über den Namen gefunden, Adresse prüfen</string>
     <string name="smtpNoAnswer">Das Postfach ist hinzugefügt und empfängt E-Mails. Der Postausgangsserver {server} antwortet nicht: Prüfen Sie ihn in den Einstellungen des Postfachs, sonst werden keine E-Mails gesendet.</string>
     <string name="authExNoPasswordSignIn">Der Server {hosts} akzeptiert keine Anmeldung mit Passwort: Die Anmeldeseite der Organisation ist nötig. Fragen Sie die IT-Abteilung, wie Sie eine Mail-App verbinden.</string>
+    <string name="ownDavHint">Normalerweise liegen sie dort, wo auch Ihre E-Mails sind. Befinden sich Kalender oder Kontakte auf einem anderen Server, etwa in Nextcloud, geben Sie dessen Adresse, Benutzernamen und Passwort ein. Verlangt der Server bei der Anmeldung einen Code, erstellen Sie dort ein App-Passwort.</string>
+    <string name="ownDavWithMail">Zusammen mit den E-Mails</string>
+    <string name="ownDavNone">Nicht gefunden. Sie können einen Server angeben</string>
+    <string name="ownDavRefused">Der Server hat den Zugriff verweigert. Prüfen Sie Benutzernamen und Passwort</string>
+    <string name="ownDavAlsoContacts">Auch Kontakte von diesem Server</string>
+    <string name="ownDavAlsoCalendar">Auch Kalender von diesem Server</string>
+    <string name="ownDavReset">Zurück zu „Zusammen mit den E-Mails“</string>
+    <string name="ownDavBadAddress">Prüfen Sie die Adresse. Sie muss mit https:// beginnen</string>
+    <string name="ownDavBadLogin">Benutzername oder Passwort stimmt nicht</string>
+    <string name="ownDavSilent">Der Server hat nicht geantwortet. Prüfen Sie Adresse und Netzwerk</string>
+    <string name="ownDavNotHere">Unter dieser Adresse nicht gefunden: {what}</string>
+    <string name="ownDavPartly">Gespeichert. Auf diesem Server nicht gefunden: {what}</string>
+    <string name="contactChangedTitle">Der Kontakt wurde auf dem Server geändert</string>
+    <string name="contactReadOnly">Dieses Adressbuch ist schreibgeschützt, die Änderungen wurden nicht gespeichert</string>
 </resources>

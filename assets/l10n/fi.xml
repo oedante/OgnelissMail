@@ -4706,4 +4706,18 @@
     <string name="foundServerName">Löydetty nimen perusteella, tarkista osoite</string>
     <string name="smtpNoAnswer">Postilaatikko on lisätty ja postia saapuu. Lähtevän postin palvelin {server} ei vastaa: tarkista se postilaatikon asetuksista, muuten viestit eivät lähde.</string>
     <string name="authExNoPasswordSignIn">Palvelin {hosts} ei hyväksy kirjautumista salasanalla: se vaatii organisaation kirjautumissivun. Kysy IT-osastolta, miten sähköpostisovellus yhdistetään.</string>
+    <string name="ownDavHint">Ne ovat yleensä samassa paikassa kuin sähköposti. Jos kalenterisi tai yhteystietosi ovat toisella palvelimella, kuten Nextcloudissa, anna sen osoite, käyttäjätunnus ja salasana. Jos palvelin pyytää kirjautuessa koodia, luo siellä sovellussalasana.</string>
+    <string name="ownDavWithMail">Sähköpostin yhteydessä</string>
+    <string name="ownDavNone">Ei löytynyt. Voit antaa palvelimen</string>
+    <string name="ownDavRefused">Palvelin epäsi pääsyn. Tarkista käyttäjätunnus ja salasana</string>
+    <string name="ownDavAlsoContacts">Myös yhteystiedot tältä palvelimelta</string>
+    <string name="ownDavAlsoCalendar">Myös kalenteri tältä palvelimelta</string>
+    <string name="ownDavReset">Palauta ”Sähköpostin yhteydessä”</string>
+    <string name="ownDavBadAddress">Tarkista osoite. Sen alussa on oltava https://</string>
+    <string name="ownDavBadLogin">Käyttäjätunnus tai salasana ei kelpaa</string>
+    <string name="ownDavSilent">Palvelin ei vastannut. Tarkista osoite ja verkko</string>
+    <string name="ownDavNotHere">Tästä osoitteesta ei löytynyt: {what}</string>
+    <string name="ownDavPartly">Tallennettu. Tältä palvelimelta ei löytynyt: {what}</string>
+    <string name="contactChangedTitle">Yhteystietoa on muutettu palvelimella</string>
+    <string name="contactReadOnly">Tämä osoitekirja on vain luku -tilassa, joten muutoksia ei tallennettu</string>
 </resources>

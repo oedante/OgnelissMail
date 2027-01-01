@@ -4809,4 +4809,18 @@
     <string name="foundServerName">عُثر عليه بالاسم، تحقق من العنوان</string>
     <string name="smtpNoAnswer">أُضيف صندوق البريد وتصل إليه الرسائل. خادم الإرسال {server} لا يستجيب: تحقق منه في إعدادات الصندوق، وإلا فلن تُرسل الرسائل.</string>
     <string name="authExNoPasswordSignIn">لا يقبل الخادم {hosts} تسجيل الدخول بكلمة المرور: يلزم استخدام صفحة تسجيل الدخول الخاصة بالمؤسسة. اسأل قسم تقنية المعلومات عن كيفية توصيل تطبيق البريد.</string>
+    <string name="ownDavHint">تأتي عادةً من المكان نفسه الذي يأتي منه بريدك. إذا كان تقويمك أو جهات اتصالك على خادم آخر مثل Nextcloud، فأدخل عنوانه واسم المستخدم وكلمة المرور. وإذا كان ذلك الخادم يطلب رمزًا عند تسجيل الدخول، فأنشئ فيه كلمة مرور للتطبيق.</string>
+    <string name="ownDavWithMail">مع بريدك</string>
+    <string name="ownDavNone">لم يُعثر عليها. يمكنك إدخال خادم</string>
+    <string name="ownDavRefused">رفض الخادم الوصول. تحقق من اسم المستخدم وكلمة المرور</string>
+    <string name="ownDavAlsoContacts">جهات الاتصال من هذا الخادم أيضًا</string>
+    <string name="ownDavAlsoCalendar">التقويم من هذا الخادم أيضًا</string>
+    <string name="ownDavReset">العودة إلى «مع بريدك»</string>
+    <string name="ownDavBadAddress">تحقق من العنوان. يجب أن يبدأ بـ https://</string>
+    <string name="ownDavBadLogin">اسم المستخدم أو كلمة المرور غير صحيحة</string>
+    <string name="ownDavSilent">لم يستجب الخادم. تحقق من العنوان والشبكة</string>
+    <string name="ownDavNotHere">لم يُعثر في هذا العنوان على: {what}</string>
+    <string name="ownDavPartly">تم الحفظ. لم يُعثر على هذا الخادم على: {what}</string>
+    <string name="contactChangedTitle">تم تغيير جهة الاتصال على الخادم</string>
+    <string name="contactReadOnly">دفتر العناوين هذا للقراءة فقط، ولم تُحفظ التغييرات</string>
 </resources>

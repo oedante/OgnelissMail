@@ -4700,4 +4700,18 @@
     <string name="foundServerName">Név alapján találtuk, ellenőrizze a címet</string>
     <string name="smtpNoAnswer">A postafiók hozzáadva, a levelek érkeznek. A kimenő kiszolgáló ({server}) nem válaszol: ellenőrizze a postafiók beállításaiban, különben a levelek nem mennek el.</string>
     <string name="authExNoPasswordSignIn">A(z) {hosts} kiszolgáló nem fogad el jelszavas bejelentkezést: a szervezet bejelentkezési oldala szükséges. Kérdezze meg az IT-osztályt, hogyan csatlakoztatható levelezőprogram.</string>
+    <string name="ownDavHint">Általában ugyanott vannak, ahol a levelei. Ha a naptára vagy a névjegyei másik kiszolgálón vannak, például Nextcloudban, adja meg annak címét, a felhasználónevet és a jelszót. Ha a kiszolgáló bejelentkezéskor kódot kér, hozzon létre ott alkalmazásjelszót.</string>
+    <string name="ownDavWithMail">A levelekkel együtt</string>
+    <string name="ownDavNone">Nem található. Megadhat egy kiszolgálót</string>
+    <string name="ownDavRefused">A kiszolgáló megtagadta a hozzáférést. Ellenőrizze a felhasználónevet és a jelszót</string>
+    <string name="ownDavAlsoContacts">A névjegyek is erről a kiszolgálóról</string>
+    <string name="ownDavAlsoCalendar">A naptár is erről a kiszolgálóról</string>
+    <string name="ownDavReset">Vissza: „A levelekkel együtt”</string>
+    <string name="ownDavBadAddress">Ellenőrizze a címet. https:// előtaggal kell kezdődnie</string>
+    <string name="ownDavBadLogin">A felhasználónév vagy a jelszó nem megfelelő</string>
+    <string name="ownDavSilent">A kiszolgáló nem válaszolt. Ellenőrizze a címet és a hálózatot</string>
+    <string name="ownDavNotHere">Ezen a címen nem található: {what}</string>
+    <string name="ownDavPartly">Mentve. Ezen a kiszolgálón nem található: {what}</string>
+    <string name="contactChangedTitle">A névjegy megváltozott a kiszolgálón</string>
+    <string name="contactReadOnly">Ez a címjegyzék csak olvasható, a módosítások nem lettek mentve</string>
 </resources>

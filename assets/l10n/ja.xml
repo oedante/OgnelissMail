@@ -4679,4 +4679,18 @@
     <string name="foundServerName">名前から見つかりました。アドレスを確認してください</string>
     <string name="smtpNoAnswer">メールボックスを追加し、受信できています。送信サーバー {server} が応答しません。メールボックスの設定で確認してください。このままではメールを送信できません。</string>
     <string name="authExNoPasswordSignIn">サーバー {hosts} はパスワードでのサインインを受け付けません。組織のサインインページが必要です。メールアプリの接続方法を IT 部門に確認してください。</string>
+    <string name="ownDavHint">通常はメールと同じ場所にあります。カレンダーや連絡先が Nextcloud など別のサーバーにある場合は、そのアドレス、ユーザー名、パスワードを入力してください。サインイン時にコードを求められるサーバーでは、アプリパスワードを作成してください。</string>
+    <string name="ownDavWithMail">メールと同じ場所</string>
+    <string name="ownDavNone">見つかりません。サーバーを指定できます</string>
+    <string name="ownDavRefused">サーバーがアクセスを拒否しました。ユーザー名とパスワードを確認してください</string>
+    <string name="ownDavAlsoContacts">連絡先もこのサーバーから</string>
+    <string name="ownDavAlsoCalendar">カレンダーもこのサーバーから</string>
+    <string name="ownDavReset">「メールと同じ場所」に戻す</string>
+    <string name="ownDavBadAddress">アドレスを確認してください。https:// で始まる必要があります</string>
+    <string name="ownDavBadLogin">ユーザー名またはパスワードが正しくありません</string>
+    <string name="ownDavSilent">サーバーが応答しませんでした。アドレスとネットワークを確認してください</string>
+    <string name="ownDavNotHere">このアドレスでは見つかりません: {what}</string>
+    <string name="ownDavPartly">保存しました。このサーバーでは見つかりません: {what}</string>
+    <string name="contactChangedTitle">連絡先がサーバー上で変更されました</string>
+    <string name="contactReadOnly">このアドレス帳は読み取り専用のため、変更は保存されませんでした</string>
 </resources>

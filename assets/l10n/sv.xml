@@ -4706,4 +4706,18 @@
     <string name="foundServerName">Hittad via namnet, kontrollera adressen</string>
     <string name="smtpNoAnswer">Brevlådan har lagts till och tar emot e-post. Servern för utgående e-post {server} svarar inte: kontrollera den i brevlådans inställningar, annars skickas inga meddelanden.</string>
     <string name="authExNoPasswordSignIn">Servern {hosts} godtar inte inloggning med lösenord: organisationens inloggningssida krävs. Fråga IT-avdelningen hur du ansluter en e-postapp.</string>
+    <string name="ownDavHint">De finns oftast på samma ställe som din e-post. Om kalendern eller kontakterna finns på en annan server, till exempel Nextcloud, anger du dess adress, användarnamn och lösenord. Om servern ber om en kod vid inloggning skapar du ett applösenord där.</string>
+    <string name="ownDavWithMail">Tillsammans med e-posten</string>
+    <string name="ownDavNone">Hittades inte. Du kan ange en server</string>
+    <string name="ownDavRefused">Servern nekade åtkomst. Kontrollera användarnamn och lösenord</string>
+    <string name="ownDavAlsoContacts">Även kontakter från den här servern</string>
+    <string name="ownDavAlsoCalendar">Även kalender från den här servern</string>
+    <string name="ownDavReset">Återgå till ”Tillsammans med e-posten”</string>
+    <string name="ownDavBadAddress">Kontrollera adressen. Den måste börja med https://</string>
+    <string name="ownDavBadLogin">Användarnamnet eller lösenordet stämmer inte</string>
+    <string name="ownDavSilent">Servern svarade inte. Kontrollera adressen och nätverket</string>
+    <string name="ownDavNotHere">Hittades inte på den här adressen: {what}</string>
+    <string name="ownDavPartly">Sparat. Hittades inte på den här servern: {what}</string>
+    <string name="contactChangedTitle">Kontakten har ändrats på servern</string>
+    <string name="contactReadOnly">Den här adressboken är skrivskyddad, så ändringarna sparades inte</string>
 </resources>

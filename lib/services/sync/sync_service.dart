@@ -3915,10 +3915,13 @@ class SyncService {
   static const _davEvery = Duration(minutes: 15);
 
   Future<void> _syncDavPim(AccountModel account, AppDatabase db) async {
+    final storage = _ref.read(secureStorageProvider);
+    final proxy = OAuthProxyClient(storage);
+    await DavCredentials.restoreOwnServers(storage, account.id);
     // Рабочая почта по IMAP (2.6.0): календарь и контакты на сервере
     // организации — поиск по RFC 6764 (раз в неделю, если не нашлись).
     await DavDiscovery.ensure(account, DavPimService.knownProviderOf(account),
-        () => DavCredentials.passwordBasic(account, _ref.read(secureStorageProvider)));
+        () => DavCredentials.passwordBasic(account, storage));
     if (!DavPimService.isSupported(account)) return;
     // Время прошлой проверки — и в настройках (2.6.8, журнал владельца
     // 21.11.2026: DAV в половине проходов — каждая фоновая задача, новый
@@ -3935,15 +3938,28 @@ class SyncService {
     final davNow = DateTime.now();
     _lastDav[account.id] = davNow;
     await _prefs.setString(davKey, davNow.toIso8601String());
-    final token = await DavCredentials.authorization(
-      account,
-      _ref.read(secureStorageProvider),
-      proxy: OAuthProxyClient(_ref.read(secureStorageProvider)),
-    );
-    if (token == null) return;
-    await _maybeGoogleProfilePhoto(account, token);
-    await _maybeGooglePeoplePhotos(account, token, db);
+    // Фото — токеном Google: у календаря может быть свой сервер и свой пароль.
+    if (account.type == AccountType.google) {
+      final google = await DavCredentials.ofMailbox(account, storage, proxy: proxy);
+      if (google != null) {
+        await _maybeGoogleProfilePhoto(account, google);
+        await _maybeGooglePeoplePhotos(account, google, db);
+      }
+    }
+    // Календарь и контакты — независимо (A5): у каждой службы свой вход, и
+    // отказ одной не мешает другой.
+    if (DavPimService.hasCalendar(account)) {
+      final token = await DavCredentials.authorization(account, storage, proxy: proxy);
+      if (token != null) await _syncDavCalendar(account, db, token);
+    }
+    if (DavPimService.hasContacts(account)) {
+      // У Яндекса пароль приложения «Контакты» свой (1.7.2+110).
+      final token = await DavCredentials.authorization(account, storage, proxy: proxy, contacts: true);
+      if (token != null) await _syncDavContacts(account, db, token);
+    }
+  }
 
+  Future<void> _syncDavCalendar(AccountModel account, AppDatabase db, String token) async {
     final dav = DavPimService();
     // Календарь: события периода, серии развёрнуты во вхождения
     // («dav_<аккаунт>_<UID>#<день>»), напоминания и участники — с сервера.
@@ -4050,7 +4066,10 @@ class SyncService {
     } catch (e) {
       AppLogger.error('CalDAV tasks sync: $e');
     }
-    // Контакты
+  }
+
+  Future<void> _syncDavContacts(AccountModel account, AppDatabase db, String token) async {
+    final dav = DavPimService();
     try {
       // Пропуск выгрузки по метке изменений — только если контакты аккаунта
       // уже есть локально (после очистки данных книга выгрузится заново).
@@ -4058,15 +4077,7 @@ class SyncService {
             ..where((t) => t.accountId.equals(account.id) & t.id.like('dav\\_%', escapeChar: '\\'))
             ..limit(1))
           .getSingleOrNull();
-      // У Яндекса пароль приложения «Контакты» свой (1.7.2+110).
-      final contactsToken = await DavCredentials.authorization(
-            account,
-            _ref.read(secureStorageProvider),
-            proxy: OAuthProxyClient(_ref.read(secureStorageProvider)),
-            contacts: true,
-          ) ??
-          token;
-      final cr = await dav.fetchContactsResult(account, contactsToken, allowSkip: hasLocal != null);
+      final cr = await dav.fetchContactsResult(account, token, allowSkip: hasLocal != null);
       final contacts = cr.contacts;
       // Правки контактов, ещё не ушедшие на сервер, не затираются.
       final pendingContacts = (await (db.select(db.syncQueue)

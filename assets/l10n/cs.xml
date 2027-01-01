@@ -4739,4 +4739,18 @@
     <string name="foundServerName">Nalezen podle názvu, ověřte adresu</string>
     <string name="smtpNoAnswer">Schránka je přidána a pošta přichází. Server odchozí pošty {server} neodpovídá: zkontrolujte ho v nastavení schránky, jinak se zprávy neodešlou.</string>
     <string name="authExNoPasswordSignIn">Server {hosts} nepřijímá přihlášení heslem: vyžaduje přihlašovací stránku organizace. Zeptejte se IT oddělení, jak připojit poštovní aplikaci.</string>
+    <string name="ownDavHint">Obvykle jsou na stejném místě jako pošta. Pokud máte kalendář nebo kontakty na jiném serveru, například v Nextcloudu, zadejte jeho adresu, uživatelské jméno a heslo. Pokud server při přihlášení vyžaduje kód, vytvořte na něm heslo aplikace.</string>
+    <string name="ownDavWithMail">Společně s poštou</string>
+    <string name="ownDavNone">Nenalezeno. Můžete zadat server</string>
+    <string name="ownDavRefused">Server odmítl přístup. Zkontrolujte jméno a heslo</string>
+    <string name="ownDavAlsoContacts">Z tohoto serveru i kontakty</string>
+    <string name="ownDavAlsoCalendar">Z tohoto serveru i kalendář</string>
+    <string name="ownDavReset">Vrátit „Společně s poštou“</string>
+    <string name="ownDavBadAddress">Zkontrolujte adresu. Musí začínat https://</string>
+    <string name="ownDavBadLogin">Jméno nebo heslo nesouhlasí</string>
+    <string name="ownDavSilent">Server neodpověděl. Zkontrolujte adresu a síť</string>
+    <string name="ownDavNotHere">Na této adrese nenalezeno: {what}</string>
+    <string name="ownDavPartly">Uloženo. Na tomto serveru nenalezeno: {what}</string>
+    <string name="contactChangedTitle">Kontakt byl na serveru změněn</string>
+    <string name="contactReadOnly">Tento adresář je jen pro čtení, změny se neuložily</string>
 </resources>

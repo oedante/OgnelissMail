@@ -909,7 +909,7 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
             .go();
       }
       await (_db.delete(_db.notes)..where((n) => n.accountId.equals(accountId) & n.serverId.isNotNull())).go();
-      await DavPimService.forgetAccount(accountId);
+      await DavPimService.forgetAccount(accountId, keepOwn: true);
       await _db.customStatement('DELETE FROM emails_fts WHERE account_id = ?', [accountId]);
       // Изменения писем и задач в очереди относятся к только что удалённым
       // строкам — после пересинхронизации они бессмысленны и «висели» в

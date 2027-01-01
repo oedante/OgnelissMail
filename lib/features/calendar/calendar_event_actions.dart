@@ -28,6 +28,7 @@ import '../../data/models/contact_model.dart' show ContactModel;
 import '../../widgets/common/message_sheet.dart';
 import '../../data/providers/database_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/common/changed_on_server.dart';
 import '../../services/mail/dav/dav_merge.dart' show DavEventConflict, EventPart;
 import '../../services/mail/dav/dav_pim_service.dart' show DavChanged;
 import '../../services/mail/engine/mail_engine_service.dart';
@@ -314,27 +315,7 @@ class CalendarEventActions {
             EventPart.description => (l10n.tr('description'), s.description ?? '—'),
           },
     ];
-    return showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.tr('eventChangedTitle')),
-        content: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l10n.tr('eventChangedBody')),
-            for (final (name, value) in rows) ...[
-              const SizedBox(height: 12),
-              Text(name, style: Theme.of(ctx).textTheme.labelMedium),
-              Text(value, maxLines: 5, overflow: TextOverflow.ellipsis),
-            ],
-          ]),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.tr('cancel'))),
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.tr('eventChangedTheirs'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('eventChangedMine'))),
-        ],
-      ),
-    );
+    return askChangedOnServer(context, title: l10n.tr('eventChangedTitle'), rows: rows);
   }
 
   /// Кому отправить обновление собрания, когда изменился состав

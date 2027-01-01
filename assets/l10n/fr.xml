@@ -4712,4 +4712,18 @@
     <string name="foundServerName">Trouvé d’après le nom, vérifiez l’adresse</string>
     <string name="smtpNoAnswer">La boîte est ajoutée et reçoit les messages. Le serveur d’envoi {server} ne répond pas : vérifiez-le dans les réglages de la boîte, sinon les messages ne partiront pas.</string>
     <string name="authExNoPasswordSignIn">Le serveur {hosts} n’accepte pas la connexion par mot de passe : il exige la page de connexion de l’organisation. Demandez au service informatique comment connecter une application de messagerie.</string>
+    <string name="ownDavHint">Ils se trouvent en général au même endroit que vos e-mails. Si votre calendrier ou vos contacts sont sur un autre serveur, par exemple Nextcloud, saisissez son adresse, l’identifiant et le mot de passe. Si ce serveur demande un code à la connexion, créez-y un mot de passe d’application.</string>
+    <string name="ownDavWithMail">Avec vos e-mails</string>
+    <string name="ownDavNone">Introuvable. Vous pouvez indiquer un serveur</string>
+    <string name="ownDavRefused">Le serveur a refusé l’accès. Vérifiez l’identifiant et le mot de passe</string>
+    <string name="ownDavAlsoContacts">Les contacts aussi depuis ce serveur</string>
+    <string name="ownDavAlsoCalendar">Le calendrier aussi depuis ce serveur</string>
+    <string name="ownDavReset">Revenir à « Avec vos e-mails »</string>
+    <string name="ownDavBadAddress">Vérifiez l’adresse. Elle doit commencer par https://</string>
+    <string name="ownDavBadLogin">L’identifiant ou le mot de passe ne convient pas</string>
+    <string name="ownDavSilent">Le serveur n’a pas répondu. Vérifiez l’adresse et le réseau</string>
+    <string name="ownDavNotHere">Introuvable à cette adresse : {what}</string>
+    <string name="ownDavPartly">Enregistré. Introuvable sur ce serveur : {what}</string>
+    <string name="contactChangedTitle">Le contact a été modifié sur le serveur</string>
+    <string name="contactReadOnly">Ce carnet d’adresses est en lecture seule, les modifications n’ont pas été enregistrées</string>
 </resources>

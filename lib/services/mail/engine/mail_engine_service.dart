@@ -41,6 +41,7 @@ import '../../../data/models/contact_model.dart';
 import '../../../data/models/note_model.dart';
 import '../../../data/models/task_model.dart';
 import '../dav/dav_credentials.dart';
+import '../dav/dav_merge.dart' show OnConflict;
 import '../dav/dav_pim_service.dart';
 import '../ews/ews_service.dart';
 import '../ews/ews_directory_extras.dart';
@@ -1460,13 +1461,13 @@ class MailEngineService {
         body: n.body));
   }
 
-  Future<String?> saveContact(AccountModel account, ContactModel c) async {
+  Future<String?> saveContact(AccountModel account, ContactModel c, {OnConflict onConflict = OnConflict.mine}) async {
     // CardDAV (Google, Яндекс, Yahoo): создание и правка. Возвращается
     // полный id модели («dav_<аккаунт>_<ключ>»), а не ServerId.
     if (_usesDavContacts(account)) {
       final auth = await _davAuth(account, contacts: true);
       if (auth == null) return null;
-      return DavPimService().saveContact(account, auth, c);
+      return DavPimService().saveContact(account, auth, c, onConflict: onConflict);
     }
     // EWS: создание — createContactEntry; правка контакта EWS пока остаётся
     // локальной (повторное создание при каждой правке плодило бы дубли).
@@ -1500,14 +1501,14 @@ class MailEngineService {
   /// после Add получает серверный ServerId — строка переименовывается в
   /// «eas_<ServerId>», иначе синхронизация добавила бы второй такой же, а
   /// следующая правка снова ушла бы как Add (дубль на сервере).
-  Future<void> pushContact(AccountModel account, String id) async {
+  Future<void> pushContact(AccountModel account, String id, {OnConflict onConflict = OnConflict.mine}) async {
     final db = _ref?.read(databaseProvider);
     if (db == null) return;
     final row = await (db.select(db.contacts)
           ..where((c) => c.id.equals(id) & c.accountId.equals(account.id)))
         .getSingleOrNull();
     if (row == null) return;
-    final sid = await saveContact(account, contactFromRow(row));
+    final sid = await saveContact(account, contactFromRow(row), onConflict: onConflict);
     if (sid == null || id.startsWith('eas_')) return;
     // CardDAV возвращает готовый id (ключ мог смениться вместе с e-mail).
     final newId = _usesDavContacts(account) ? sid : 'eas_$sid';
@@ -3070,8 +3071,9 @@ class MailEngineService {
   /// события у таких ящиков уходило в EWS и молча не удавалось — событие
   /// оставалось только на телефоне; изменить и удалить его на сервере было
   /// нельзя совсем.
-  bool _usesDav(AccountModel account) =>
-      !account.usesEas && !_ewsPrimary(account) && DavPimService.isSupported(account);
+  bool _usesDav(AccountModel account) => _davMailbox(account) && DavPimService.hasCalendar(account);
+
+  bool _davMailbox(AccountModel account) => !account.usesEas && !_ewsPrimary(account);
 
   /// Можно ли менять календарь аккаунта на сервере из приложения.
   bool canWriteCalendar(AccountModel account) =>
@@ -3476,7 +3478,7 @@ class MailEngineService {
 
   /// Контакты по CardDAV (у Mail.ru CardDAV нет).
   bool _usesDavContacts(AccountModel account) =>
-      _usesDav(account) && DavPimService.canWriteContacts(account);
+      _davMailbox(account) && DavPimService.canWriteContacts(account);
 
   /// Можно ли менять контакты аккаунта на сервере из приложения.
   bool canWriteContacts(AccountModel account) =>

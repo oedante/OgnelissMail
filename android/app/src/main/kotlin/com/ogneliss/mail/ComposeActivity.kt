@@ -118,6 +118,12 @@ class ComposeActivity : FlutterFragmentActivity() {
             for (w in alive()) w.finishAndRemoveTask()
         }
 
+        /** PIN или запрет снимков включили, когда окна писем уже открыты:
+         *  их миниатюры в «Недавних» тоже скрываются (ревизия 2027). */
+        fun secureAll() {
+            for (w in alive()) w.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+
         private fun alive(): List<ComposeActivity> =
             windows.values.mapNotNull { it.get() }.filter { !it.isFinishing && !it.isDestroyed }
 

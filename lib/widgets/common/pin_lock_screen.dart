@@ -55,9 +55,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
     final pinState = ref.watch(pinLockProvider);
 
     final blocked = pinState.isBlocked;
-    final left = blocked
-        ? pinState.blockedUntil!.difference(DateTime.now()).inSeconds + 1
-        : 0;
+    final left = blocked ? pinState.blockedLeft.inSeconds + 1 : 0;
     return Focus(
       focusNode: _focus,
       autofocus: true,

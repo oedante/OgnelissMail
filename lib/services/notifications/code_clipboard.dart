@@ -24,6 +24,24 @@ class CodeClipboard {
   /// Подставляется в тестах вместо платформы.
   static Future<bool> Function(String code, String? confirm)? debugCopy;
 
+  /// Скопировать секрет самого приложения (код восстановления архива): с той
+  /// же пометкой «чувствительное» — без показа в подтверждении копирования и
+  /// в истории буфера клавиатуры. Запрет копирования организации касается
+  /// писем, а без этого кода архив не открыть, — он здесь не действует.
+  static Future<void> copySecret(String text) async {
+    final test = debugCopy;
+    if (test != null) {
+      await test(text, null);
+      return;
+    }
+    if (Platform.isAndroid) {
+      try {
+        if (await _channel.invokeMethod<bool>('copy', {'text': text, 'toast': null}) ?? false) return;
+      } catch (_) {/* обычным способом */}
+    }
+    await Clipboard.setData(ClipboardData(text: text));
+  }
+
   /// Скопировать [code]; [confirm] — подпись подтверждения (Android до 13:
   /// тост; на Android 13+ подтверждение показывает система).
   static Future<bool> copy(String code, {String? confirm, SharedPreferences? prefs}) async {

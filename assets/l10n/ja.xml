@@ -2950,7 +2950,7 @@
     <string name="widgetBgNone">背景なし</string>
     <string name="widgetBgNoneHint">文字を壁紙の上に直接表示。無地の壁紙向け</string>
     <string name="quickReplyBar">メールと会話のクイック返信</string>
-    <string name="quickReplyBarDesc">メールのボタンの上に「返信…」欄を表示します。テキストを入力して「返信」または「全員に返信」をタップすると、あいさつ文と署名付きの短い返信を送信できます。欄が空の場合は、通常の作成画面が開きます</string>
+    <string name="quickReplyBarDesc">メールの下の「返信…」欄に文章を入力し、宛先を確認して「送信」をタップすると、挨拶と署名付きの短い返信が送られます。通常の編集画面は「返信」「全員に返信」で開きます</string>
     <string name="quickReplyHint">{name}に返信</string>
     <string name="quickReplyHintNoName">返信…</string>
     <string name="quickReplyExpand">作成画面で開く</string>
@@ -4477,13 +4477,13 @@
     <string name="eventServerNoAnswer">サーバーが応答しなかったため、会議は保存されていません。接続を確認して、もう一度「保存」をタップしてください。</string>
     <string name="offlineWillRetry">接続が回復すると、メッセージは自動的に送信されます</string>
     <string name="authAppPasswordRequired">通常のパスワードは使えません。サーバーはアプリ パスワードでのみメールアプリを受け付けます。</string>
-    <string name="searchInAll">すべて</string>
+    <string name="searchInAll">すべての項目</string>
     <string name="searchInFrom">差出人</string>
     <string name="searchInTo">宛先</string>
     <string name="searchContactFrom">差出人のメール</string>
     <string name="searchContactTo">宛先へのメール</string>
     <string name="startupFailed">アプリを起動できませんでした</string>
-    <string name="uiAnimationsExpDesc">新着メールがリストにふわっと表示されます</string>
+    <string name="uiAnimationsExpDesc">新着メールの表示、ボタンの反応、アイコンの切り替え</string>
     <string name="uiAnimationsExpHint">試験中の機能です。一部のスマートフォンではアニメーションがカクつくことがあります。その場合はオフにしてください。メールを開いても差出人の写真は飛びません。このスイッチがなくても、画面やセクションはメールと同じように横からスライドして切り替わります。「視覚効果を減らす」とシステムの「アニメーションを削除」は、これらのアニメーションもオフにします。</string>
     <string name="uiAnimationsReduced">オフ：「視覚効果を減らす」がオンです</string>
     <string name="settingsSearchField">検索：フォント、署名、サウンド…</string>
@@ -4748,4 +4748,14 @@
     <string name="translateEngineGoogleDesc">約60言語</string>
     <string name="translateEngineBergamotDesc">Googleなし、16言語</string>
     <string name="translateEngineBergamotPhone">端末上での翻訳：Bergamot (Mozilla)、Googleは使用しません。メールの本文は端末の外に出ません。言語はOgnelissのサーバーからダウンロードされます。</string>
+    <string name="quickReplyWho">返信先</string>
+    <string name="quickReplyAllN">全員 · {n}</string>
+    <string name="searchLetters">メールを検索</string>
+    <string name="searchHintWhat">名前、件名、アドレスの一部を入力</string>
+    <string name="searchScopeBox">メールボックス「{name}」内</string>
+    <string name="searchScopeGroup">グループ「{name}」内</string>
+    <string name="searchScopeAll">すべてのメールボックス内（{n}）</string>
+    <string name="searchScopeTitle">検索する場所</string>
+    <string name="boxesOnTop">メールボックスを上に</string>
+    <string name="boxesOnTopHint">メールボックスの列をフォルダの下ではなく上に表示します</string>
 </resources>

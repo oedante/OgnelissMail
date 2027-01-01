@@ -12,8 +12,10 @@ import 'package:http/testing.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/services/mail/account_services.dart';
 import 'package:ogneliss/data/models/account_model.dart';
+import 'package:ogneliss/data/models/calendar_event_model.dart';
 import 'package:ogneliss/data/models/contact_model.dart';
 import 'package:ogneliss/services/mail/dav/dav_discovery.dart';
+import 'package:ogneliss/services/mail/dav/dav_merge.dart';
 import 'package:ogneliss/services/mail/dav/dav_store.dart';
 import 'package:ogneliss/services/mail/dav/dav_pim_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,7 +32,11 @@ final _acc = AccountModel(
 
 /// Сервер с одним ресурсом: проверяет If-Match, как велит RFC 9110.
 class _Server {
-  _Server(this.etag, {this.headerEtag});
+  _Server(this.etag, {this.headerEtag, this.body = 'X', this.modified});
+
+  /// Содержимое записи и дата её изменения (Last-Modified).
+  final String body;
+  final String? modified;
 
   /// Метка текущей версии; null — ресурса нет.
   String? etag;
@@ -41,10 +47,14 @@ class _Server {
 
   http.Response answer(http.Request r) {
     final cond = r.headers['If-Match'];
-    log.add('${r.method}${cond == null ? '' : ' $cond'}');
+    final since = r.headers['If-Unmodified-Since'];
+    log.add('${r.method}${cond == null ? '' : ' $cond'}${since == null ? '' : ' до $since'}');
     if (etag == null) return http.Response('', 404);
     final shown = headerEtag ?? etag!;
-    if (r.method == 'GET') return http.Response('X', 200, headers: {'etag': shown});
+    if (r.method == 'GET') {
+      return http.Response.bytes(utf8.encode(body), 200,
+          headers: {if (shown.isNotEmpty) 'etag': shown, 'last-modified': ?modified});
+    }
     if (r.method == 'DELETE') {
       if (cond != null && (cond != shown || shown.startsWith('W/'))) return http.Response('', 412);
       etag = null;
@@ -100,17 +110,105 @@ void main() {
       expect(s.etag, '"2"', reason: 'чужая правка цела');
     });
 
-    test('$name: метки нет — удаляется без условия', () async {
+    // Ревью 01.01.2027 (DATA-01): неизвестную версию удалять нельзя.
+    test('$name: метки нет, на сервере есть — не удалено, выгрузка заново', () async {
       await seen(null);
       final s = _Server('"5"');
+      await s.run(() => expectLater(delete(), throwsA(isA<DavChanged>())));
+      expect(s.log, ['GET']);
+      expect(await DavStore.cursor('w1', DavStore.calendarScope), isNull);
+      // Выгрузка принесла метку — повторное удаление проходит.
+      await seen('"5"');
       await s.run(delete);
-      expect(s.log, ['DELETE']);
+      expect(s.etag, isNull);
+    });
+
+    test('$name: меток нет и на сервере — удаляется прочитанная версия', () async {
+      await seen(null);
+      final s = _Server('"5"', headerEtag: '', modified: 'Fri, 01 Jan 2027 08:00:00 GMT');
+      await s.run(delete);
+      expect(s.log, ['GET', 'DELETE до Fri, 01 Jan 2027 08:00:00 GMT']);
     });
   }
 
   test('уже удалено на сервере — не ошибка', () async {
     await seen('"1"');
     await _Server(null).run(deletes['событие']!);
+  });
+
+  group('метки нет — запись сверяется по содержимому', () {
+    String card(String phone) => 'BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Пётр\r\nEMAIL:petrov@corp.example\r\nTEL;TYPE=WORK:$phone\r\nEND:VCARD\r\n';
+    Future<void> put() => DavStore.put('w1', DavKind.contact, 'petrov@corp.example', (
+          href: 'https://dav.corp.example/x/1',
+          etag: null,
+          writable: true,
+          print: fieldPrint(DavPimService.contactFields(const ContactModel(
+              id: 'x', accountId: 'w1', email: 'petrov@corp.example', displayName: 'Пётр', phoneWork: '100'))),
+        ));
+
+    test('та же — удалена с меткой сервера', () async {
+      await put();
+      final s = _Server('"5"', body: card('100'));
+      await s.run(deletes['контакт']!);
+      expect(s.log, ['GET', 'DELETE "5"']);
+    });
+
+    test('коллега сменил телефон — не удалена', () async {
+      await put();
+      final s = _Server('"5"', body: card('200'));
+      await s.run(() => expectLater(deletes['контакт']!(), throwsA(isA<DavChanged>())));
+      expect(s.etag, '"5"');
+    });
+  });
+
+  test('сервер отказал по версии, а метки в ответе нет — не удалено', () async {
+    await seen('"1"');
+    final s = _Server('"2"', headerEtag: '');
+    await s.run(() => expectLater(deletes['событие']!(), throwsA(isA<DavChanged>())));
+    expect(s.log, ['DELETE "1"', 'GET']);
+  });
+
+  // Сервер не вернул метку на запись (RFC 4791, 5.3.4).
+  group('создано без метки в ответе', () {
+    final e = CalendarEventModel(
+        id: 'new', accountId: 'w1', title: 'Планёрка', startTime: DateTime.utc(2027, 1, 4, 9), endTime: DateTime.utc(2027, 1, 4, 10), createdAt: DateTime.utc(2027));
+    Future<(String id, List<String> log)> create({String Function(String ics)? stored}) async {
+      final log = <String>[];
+      var body = '';
+      late String id;
+      await http.runWithClient(() async {
+        id = (await dav.createEvent(_acc, 'Basic x', e))!;
+        try {
+          await dav.deleteEvent(_acc, 'Basic x', id);
+        } on DavChanged {
+          log.add('изменено');
+        }
+      }, () => MockClient((r) async {
+            if (r.method == 'PROPFIND') {
+              return http.Response('''<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
+<d:response><d:href>/cal/main/</d:href><d:propstat><d:prop><d:displayname>Main</d:displayname>
+<d:resourcetype><d:collection/><c:calendar/></d:resourcetype></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+</d:multistatus>''', 207);
+            }
+            log.add('${r.method}${r.headers['If-Match'] == null ? '' : ' ${r.headers['If-Match']}'}');
+            if (r.method == 'PUT') {
+              body = stored?.call(r.body) ?? r.body;
+              return http.Response('', 201);
+            }
+            if (r.method == 'GET') return http.Response.bytes(utf8.encode(body), 200, headers: {'etag': '"7"'});
+            return http.Response('', 204);
+          }));
+      return (id, log);
+    }
+
+    test('метка дочитана — удаление с условием', () async {
+      expect((await create()).$2, ['PUT', 'GET', 'DELETE "7"']);
+    });
+
+    test('за это время изменил другой — его правка цела', () async {
+      final r = await create(stored: (ics) => ics.replaceAll('Планёрка', 'Совещание'));
+      expect(r.$2, ['PUT', 'GET', 'GET', 'изменено']);
+    });
   });
 
   test('слабая метка: версия сверяется чтением', () async {

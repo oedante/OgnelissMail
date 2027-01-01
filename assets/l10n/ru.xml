@@ -3007,7 +3007,7 @@
     <string name="widgetBgNone">Без фона</string>
     <string name="widgetBgNoneHint">Текст прямо на обоях — для однотонных обоев</string>
     <string name="quickReplyBar">Быстрый ответ в письме и беседе</string>
-    <string name="quickReplyBarDesc">Поле «Ответить…» над кнопками письма: напишите текст и нажмите «Ответить» или «Ответить всем» — уйдёт короткий ответ с приветствием и подписью. Поле пустое — откроется полный редактор</string>
+    <string name="quickReplyBarDesc">Поле «Ответить…» под письмом: напишите текст, проверьте, кому он уйдёт, и нажмите «Отправить» — уйдёт короткий ответ с приветствием и подписью. Полный редактор — кнопками «Ответить» и «Ответить всем»</string>
     <string name="quickReplyHint">Ответить: {name}</string>
     <string name="quickReplyHintNoName">Ответить…</string>
     <string name="quickReplyExpand">Открыть в редакторе</string>
@@ -4558,13 +4558,13 @@
     <string name="eventServerNoAnswer">Сервер не ответил — встреча не сохранена. Проверьте связь и нажмите «Сохранить» ещё раз.</string>
     <string name="offlineWillRetry">письмо уйдёт само, когда связь восстановится</string>
     <string name="authAppPasswordRequired">Обычный пароль не подходит: почтовые программы сервер пускает только по паролю приложения.</string>
-    <string name="searchInAll">Везде</string>
+    <string name="searchInAll">Все поля</string>
     <string name="searchInFrom">От кого</string>
     <string name="searchInTo">Кому</string>
     <string name="searchContactFrom">Письма отправителя</string>
     <string name="searchContactTo">Письма получателю</string>
     <string name="startupFailed">Не удалось запустить приложение</string>
-    <string name="uiAnimationsExpDesc">Новые письма плавно появляются в ленте</string>
+    <string name="uiAnimationsExpDesc">Появление писем, отклик кнопок и смена значков</string>
     <string name="uiAnimationsExpHint">Функция на пробе: на части телефонов анимации могут подёргиваться — тогда выключите. Портрет при открытии письма не перелетает. Экраны и разделы и без этого выключателя сменяются одинаково — сдвигом вбок, как письмо. «Уменьшить движение» и системное «Убрать анимацию» выключают и эти анимации.</string>
     <string name="uiAnimationsReduced">Выключено: включено «Уменьшить движение»</string>
     <string name="settingsSearchField">Найти: шрифт, подпись, звук…</string>
@@ -4829,4 +4829,14 @@
     <string name="translateEngineGoogleDesc">Около 60 языков</string>
     <string name="translateEngineBergamotDesc">Без Google, 16 языков</string>
     <string name="translateEngineBergamotPhone">Перевод на устройстве — Bergamot (Mozilla), без Google. Текст писем не покидает устройство, языки скачиваются с сервера Ogneliss.</string>
+    <string name="quickReplyWho">Кому ответить</string>
+    <string name="quickReplyAllN">Всем · {n}</string>
+    <string name="searchLetters">Искать письма</string>
+    <string name="searchHintWhat">Введите имя, тему или часть адреса</string>
+    <string name="searchScopeBox">В ящике {name}</string>
+    <string name="searchScopeGroup">В группе {name}</string>
+    <string name="searchScopeAll">Во всех ящиках ({n})</string>
+    <string name="searchScopeTitle">Где искать</string>
+    <string name="boxesOnTop">Ящики сверху</string>
+    <string name="boxesOnTopHint">Ряд ящиков — над папками, а не под ними</string>
 </resources>

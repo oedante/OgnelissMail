@@ -2994,7 +2994,7 @@
     <string name="widgetBgNone">Bez pozadia</string>
     <string name="widgetBgNoneHint">Text priamo na tapete, pre jednofarebné tapety</string>
     <string name="quickReplyBar">Rýchla odpoveď v správach a konverzáciách</string>
-    <string name="quickReplyBarDesc">Pole Odpovedať… nad tlačidlami správy: napíšte text a klepnutím na Odpovedať alebo Odpovedať všetkým odošlite krátku odpoveď s oslovením a podpisom. S prázdnym poľom sa otvorí úplný editor</string>
+    <string name="quickReplyBarDesc">Pole „Odpovedať…“ pod správou: napíšte text, skontrolujte príjemcov a ťuknite na Odoslať — odošle sa krátka odpoveď s oslovením a podpisom. Úplný editor otvoria tlačidlá Odpovedať a Odpovedať všetkým</string>
     <string name="quickReplyHint">Odpovedať: {name}</string>
     <string name="quickReplyHintNoName">Odpovedať…</string>
     <string name="quickReplyExpand">Otvoriť v editore</string>
@@ -4537,13 +4537,13 @@
     <string name="eventServerNoAnswer">Server neodpovedal – stretnutie sa neuložilo. Skontrolujte pripojenie a znova ťuknite na „Uložiť“.</string>
     <string name="offlineWillRetry">správa sa odošle sama, keď sa spojenie obnoví</string>
     <string name="authAppPasswordRequired">Bežné heslo nefunguje: server púšťa poštové aplikácie len s heslom aplikácie.</string>
-    <string name="searchInAll">Všade</string>
+    <string name="searchInAll">Všetky polia</string>
     <string name="searchInFrom">Od</string>
     <string name="searchInTo">Komu</string>
     <string name="searchContactFrom">E-maily od odosielateľa</string>
     <string name="searchContactTo">E-maily príjemcovi</string>
     <string name="startupFailed">Aplikáciu sa nepodarilo spustiť</string>
-    <string name="uiAnimationsExpDesc">Nové e-maily sa plynulo objavia v zozname</string>
+    <string name="uiAnimationsExpDesc">Zobrazovanie nových e-mailov, odozva tlačidiel a zmena ikon</string>
     <string name="uiAnimationsExpHint">Skúšobná funkcia: na niektorých telefónoch sa animácie môžu trhať — vtedy ju vypnite. Fotka odosielateľa do otvoreného e-mailu nepreletí. Aj bez tohto prepínača sa obrazovky a sekcie menia rovnako — zasunutím zboku, ako e-mail. „Obmedziť pohyb“ a systémové „Odstrániť animácie“ vypínajú aj tieto animácie.</string>
     <string name="uiAnimationsReduced">Vypnuté: je zapnuté „Obmedziť pohyb“</string>
     <string name="settingsSearchField">Hľadať: písmo, podpis, zvuk…</string>
@@ -4808,4 +4808,14 @@
     <string name="translateEngineGoogleDesc">Asi 60 jazykov</string>
     <string name="translateEngineBergamotDesc">Bez Googlu, 16 jazykov</string>
     <string name="translateEngineBergamotPhone">Preklad v zariadení pomocou Bergamot (Mozilla), bez Googlu. Text správ neopúšťa zariadenie, jazyky sa sťahujú zo servera Ogneliss.</string>
+    <string name="quickReplyWho">Komu odpovedať</string>
+    <string name="quickReplyAllN">Všetkým · {n}</string>
+    <string name="searchLetters">Hľadať e-maily</string>
+    <string name="searchHintWhat">Zadajte meno, predmet alebo časť adresy</string>
+    <string name="searchScopeBox">V schránke {name}</string>
+    <string name="searchScopeGroup">V skupine {name}</string>
+    <string name="searchScopeAll">Vo všetkých schránkach ({n})</string>
+    <string name="searchScopeTitle">Kde hľadať</string>
+    <string name="boxesOnTop">Schránky hore</string>
+    <string name="boxesOnTopHint">Rad schránok je nad priečinkami, nie pod nimi</string>
 </resources>

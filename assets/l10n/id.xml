@@ -2950,7 +2950,7 @@
     <string name="widgetBgNone">Tanpa latar</string>
     <string name="widgetBgNoneHint">Teks langsung di atas wallpaper, untuk wallpaper polos</string>
     <string name="quickReplyBar">Balasan cepat di email dan percakapan</string>
-    <string name="quickReplyBarDesc">Kolom Balas… di atas tombol email: ketik teks lalu ketuk Balas atau Balas semua untuk mengirim balasan singkat dengan salam pembuka dan tanda tangan. Jika kolom kosong, editor lengkap terbuka</string>
+    <string name="quickReplyBarDesc">Kolom “Balas…” di bawah pesan: ketik teks, periksa penerimanya, lalu ketuk Kirim — balasan singkat dengan salam dan tanda tangan akan dikirim. Untuk editor lengkap, gunakan Balas dan Balas ke semua</string>
     <string name="quickReplyHint">Balas {name}</string>
     <string name="quickReplyHintNoName">Balas…</string>
     <string name="quickReplyExpand">Buka di editor</string>
@@ -4477,13 +4477,13 @@
     <string name="eventServerNoAnswer">Server tidak merespons, rapat tidak disimpan. Periksa koneksi lalu ketuk “Simpan” lagi.</string>
     <string name="offlineWillRetry">pesan akan terkirim otomatis saat koneksi kembali</string>
     <string name="authAppPasswordRequired">Kata sandi biasa tidak berfungsi: server hanya mengizinkan aplikasi email dengan sandi aplikasi.</string>
-    <string name="searchInAll">Semua</string>
+    <string name="searchInAll">Semua kolom</string>
     <string name="searchInFrom">Dari</string>
     <string name="searchInTo">Kepada</string>
     <string name="searchContactFrom">Email dari pengirim</string>
     <string name="searchContactTo">Email ke penerima</string>
     <string name="startupFailed">Aplikasi tidak dapat dimulai</string>
-    <string name="uiAnimationsExpDesc">Email baru muncul perlahan di daftar</string>
+    <string name="uiAnimationsExpDesc">Email baru muncul perlahan, respons tombol, dan pergantian ikon</string>
     <string name="uiAnimationsExpHint">Fitur uji coba: di sebagian ponsel animasi bisa tersendat — jika begitu, matikan. Foto pengirim tidak terbang ke email yang dibuka. Tanpa sakelar ini pun layar dan bagian berganti dengan cara yang sama — bergeser dari samping, seperti email. «Kurangi gerakan» dan setelan sistem «Hapus animasi» juga mematikan animasi ini.</string>
     <string name="uiAnimationsReduced">Mati: «Kurangi gerakan» aktif</string>
     <string name="settingsSearchField">Cari: font, tanda tangan, suara…</string>
@@ -4748,4 +4748,14 @@
     <string name="translateEngineGoogleDesc">Sekitar 60 bahasa</string>
     <string name="translateEngineBergamotDesc">Tanpa Google, 16 bahasa</string>
     <string name="translateEngineBergamotPhone">Terjemahan di perangkat oleh Bergamot (Mozilla), tanpa Google. Teks email tidak meninggalkan perangkat; bahasa diunduh dari server Ogneliss.</string>
+    <string name="quickReplyWho">Balas kepada siapa</string>
+    <string name="quickReplyAllN">Semua · {n}</string>
+    <string name="searchLetters">Cari email</string>
+    <string name="searchHintWhat">Ketik nama, subjek, atau bagian alamat</string>
+    <string name="searchScopeBox">Di kotak surat {name}</string>
+    <string name="searchScopeGroup">Di grup {name}</string>
+    <string name="searchScopeAll">Di semua kotak surat ({n})</string>
+    <string name="searchScopeTitle">Cari di mana</string>
+    <string name="boxesOnTop">Kotak surat di atas</string>
+    <string name="boxesOnTopHint">Baris kotak surat berada di atas folder, bukan di bawahnya</string>
 </resources>

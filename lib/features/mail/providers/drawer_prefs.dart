@@ -238,6 +238,23 @@ class HiddenDrawerSectionsNotifier extends Notifier<Set<DrawerSection>> {
 final hiddenDrawerSectionsProvider =
     NotifierProvider<HiddenDrawerSectionsNotifier, Set<DrawerSection>>(HiddenDrawerSectionsNotifier.new);
 
+/// Ряд ящиков над папками (планшет и компьютер, ревью 01.01.2027, UI-06).
+/// null — как было: на планшете сверху, на компьютере внизу. На телефоне —
+/// всегда внизу, под большим пальцем.
+class BoxesOnTopNotifier extends Notifier<bool?> {
+  static const _k = 'drawer_boxes_on_top';
+
+  @override
+  bool? build() => ref.read(sharedPrefsProvider).getBool(_k);
+
+  Future<void> set(bool top) async {
+    state = top;
+    await ref.read(sharedPrefsProvider).setBool(_k, top);
+  }
+}
+
+final boxesOnTopProvider = NotifierProvider<BoxesOnTopNotifier, bool?>(BoxesOnTopNotifier.new);
+
 /// Меню папок закреплено постоянной панелью (планшет и компьютер, 1.6.40,
 /// просьба владельца — «значок фиксации панели»). null — как раньше: на
 /// широком окне (от 1040) закреплено, уже — выдвигается.

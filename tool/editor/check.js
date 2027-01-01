@@ -76,8 +76,8 @@ async function selection(browser, touch) {
     e.nodeChanged();
   }, plain);
   const app = () => p.evaluate(() => window.OgnEditor.blur());
-  const labels = async () => {
-    await p.waitForTimeout(60);
+  const labels = async (wait = 60) => {
+    await p.waitForTimeout(wait);
     return p.evaluate(() => ['fontfamily', 'fontsize'].map(
       (n) => document.querySelector(`[data-mce-name="${n}"] .tox-tbtn__select-label`).textContent));
   };
@@ -138,6 +138,39 @@ async function selection(browser, touch) {
   check(`${who}: курсор в слове — его шрифт`, await labels(), ['Georgia', '14pt']);
   await p.evaluate(() => window.OgnEditor.set('<div>следующее</div>'));
   check(`${who}: следующее письмо — шрифт письма`, await labels(), ['Arial', '11pt']);
+
+  // Длинное выделение (ревью 01.01.2027, UI-01): отличие замечается в любом
+  // месте, одинаковое — показывает свой шрифт.
+  const long = (n, at, style) => p.evaluate(([n, at, style]) => {
+    const e = hugerte.activeEditor;
+    let h = '';
+    for (let i = 1; i <= n; i++) h += i === at ? `<div><span style="${style}">кусок</span></div>` : '<div>кусок</div>';
+    e.setContent(h);
+    e.focus();
+    e.selection.select(e.getBody(), true);
+    e.nodeChanged();
+  }, [n, at, style]);
+  const both = 'font-size:14pt;font-family:Georgia';
+  for (const at of [299, 300, 301, 302, 1200]) {
+    await long(1200, at, both);
+    check(`${who}: отличие в куске ${at} из 1200`, await labels(200), ['—', '—']);
+  }
+  await long(1200, 900, 'font-size:14pt');
+  check(`${who}: другой только размер`, await labels(200), ['Arial', '—']);
+  await long(1200, 900, 'font-family:Georgia');
+  check(`${who}: другой только шрифт`, await labels(200), ['—', '11pt']);
+  await long(1200, 0, '');
+  await p.evaluate(() => hugerte.activeEditor.nodeChanged());
+  check(`${who}: длинное одинаковое — его шрифт`, await labels(200), ['Arial', '11pt']);
+  // Выделение сменилось, пока шла проверка прежнего.
+  await long(5000, 5000, both);
+  await p.evaluate(() => new Promise((done) => setTimeout(() => {
+    const e = hugerte.activeEditor;
+    e.selection.setCursorLocation(e.getBody().firstChild.firstChild, 1);
+    e.nodeChanged();
+    done();
+  }, 1)));
+  check(`${who}: курсор во время проверки — шрифт под курсором`, await labels(300), ['Arial', '11pt']);
   await p.context().close();
 }
 

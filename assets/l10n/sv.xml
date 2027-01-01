@@ -2969,7 +2969,7 @@
     <string name="widgetBgNone">Ingen bakgrund</string>
     <string name="widgetBgNoneHint">Text direkt på bakgrundsbilden, för enfärgade bakgrunder</string>
     <string name="quickReplyBar">Snabbsvar i meddelanden och konversationer</string>
-    <string name="quickReplyBarDesc">Ett fält Svara … ovanför knapparna under meddelandet: skriv en text och tryck på Svara eller Svara alla för att skicka ett kort svar med hälsning och signatur. Med tomt fält öppnas hela redigeraren</string>
+    <string name="quickReplyBarDesc">Fältet ”Svara…” under meddelandet: skriv en text, kontrollera mottagarna och tryck på Skicka — ett kort svar med hälsning och signatur skickas. Använd Svara och Svara alla för den fullständiga redigeraren</string>
     <string name="quickReplyHint">Svara {name}</string>
     <string name="quickReplyHintNoName">Svara…</string>
     <string name="quickReplyExpand">Öppna i redigeraren</string>
@@ -4504,13 +4504,13 @@
     <string name="eventServerNoAnswer">Servern svarade inte, så mötet sparades inte. Kontrollera anslutningen och tryck på ”Spara” igen.</string>
     <string name="offlineWillRetry">meddelandet skickas automatiskt när anslutningen är tillbaka</string>
     <string name="authAppPasswordRequired">Det vanliga lösenordet fungerar inte: servern släpper bara in e-postappar med ett applösenord.</string>
-    <string name="searchInAll">Överallt</string>
+    <string name="searchInAll">Alla fält</string>
     <string name="searchInFrom">Från</string>
     <string name="searchInTo">Till</string>
     <string name="searchContactFrom">Mejl från avsändaren</string>
     <string name="searchContactTo">Mejl till mottagaren</string>
     <string name="startupFailed">Appen kunde inte starta</string>
-    <string name="uiAnimationsExpDesc">Nya mejl tonas in i listan</string>
+    <string name="uiAnimationsExpDesc">Nya mejl tonas in, knappar svarar och ikoner växlar</string>
     <string name="uiAnimationsExpHint">Testfunktion: på vissa telefoner kan animationer hacka — stäng i så fall av den. Avsändarens bild flyger inte in i det öppnade mejlet. Även utan detta reglage byts skärmar och avsnitt på samma sätt — de glider in från sidan, som ett mejl. ”Minska rörelse” och systeminställningen ”Ta bort animationer” stänger också av dessa animationer.</string>
     <string name="uiAnimationsReduced">Av: ”Minska rörelse” är på</string>
     <string name="settingsSearchField">Sök: typsnitt, signatur, ljud…</string>
@@ -4775,4 +4775,14 @@
     <string name="translateEngineGoogleDesc">Omkring 60 språk</string>
     <string name="translateEngineBergamotDesc">Utan Google, 16 språk</string>
     <string name="translateEngineBergamotPhone">Översättning på enheten med Bergamot (Mozilla), utan Google. Mejltexten lämnar inte enheten; språk hämtas från Ogneliss server.</string>
+    <string name="quickReplyWho">Vem ska få svar</string>
+    <string name="quickReplyAllN">Alla · {n}</string>
+    <string name="searchLetters">Sök e-post</string>
+    <string name="searchHintWhat">Skriv ett namn, ett ämne eller en del av en adress</string>
+    <string name="searchScopeBox">I postlådan {name}</string>
+    <string name="searchScopeGroup">I gruppen {name}</string>
+    <string name="searchScopeAll">I alla postlådor ({n})</string>
+    <string name="searchScopeTitle">Var du vill söka</string>
+    <string name="boxesOnTop">Postlådor överst</string>
+    <string name="boxesOnTopHint">Raden med postlådor ligger ovanför mapparna, inte under</string>
 </resources>

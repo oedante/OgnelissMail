@@ -76,6 +76,75 @@ void main() {
     });
   }
 
+  // Ревью 01.01.2027 (UI-06): на компьютере — по выбору сверху; всех ящиков,
+  // которые не поместились, — списком с адресами.
+  testWidgets('компьютер: «Ящики сверху» и «+N»', (t) async {
+    catchOverflow('ящики сверху');
+    final prefs = await prefsOf({'drawer_boxes_on_top': true});
+    final db = (await t.runAsync(() => seed(accounts: 7)))!;
+    await pumpShell(t, db: db, prefs: prefs, size: const Size(1280, 800), desktop: true);
+    expect(t.getTopLeft(_inMenu(find.text('Ящики'))).dy, lessThan(t.getTopLeft(_inMenu(find.text('Папки'))).dy));
+    expect(fullFolderRows(t), greaterThanOrEqualTo(4));
+    final all = _inMenu(find.byKey(const ValueKey('drawer_all_boxes')));
+    expect(all, findsOneWidget);
+    await t.tap(all);
+    await settle(t);
+    expect(find.text('office@corp.example'), findsOneWidget);
+    await t.tap(find.text('office@corp.example'));
+    await settle(t);
+    expect(box(t).read(activeAccountProvider)?.id, 'a7');
+    expect(errors, isEmpty);
+    await done(t, db);
+  });
+
+  testWidgets('поиск: место видно и меняется, запрос остаётся', (t) async {
+    catchOverflow('место поиска');
+    final prefs = await prefsOf();
+    final db = (await t.runAsync(() => seed(accounts: 3, unread: const [2, 1, 1])))!;
+    await pumpShell(t, db: db, prefs: prefs, size: const Size(390, 844));
+    await t.tap(find.byTooltip('Поиск').hitTestable().first);
+    await settle(t);
+    expect(find.text('В ящике Иван Петров'), findsOneWidget);
+    expect(find.text('Все поля'), findsOneWidget);
+    expect(find.text('Введите имя, тему или часть адреса'), findsOneWidget);
+    await t.enterText(find.byType(TextField), 'договор');
+    await settle(t);
+    await t.tap(find.byKey(const ValueKey('search_scope')));
+    await settle(t);
+    await t.tap(find.text('Во всех ящиках (3)'));
+    await settle(t);
+    expect(find.text('Во всех ящиках (3)'), findsOneWidget);
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text, 'договор');
+    expect(box(t).read(mailSearchScopeProvider), (accountId: null, groupId: null));
+    expect(errors, isEmpty);
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
+    await done(t, db);
+  });
+
+  testWidgets('область чтения: число непрочитанных — открытого ящика, с подписью', (t) async {
+    catchOverflow('число');
+    final prefs = await prefsOf();
+    final db = (await t.runAsync(() => seed(accounts: 3, unread: const [7, 3, 2])))!;
+    await pumpShell(t, db: db, prefs: prefs, size: const Size(1440, 900), desktop: true);
+    expect(find.text('В ящике Иван Петров'), findsOneWidget);
+    expect(find.text('Непрочитанных: 12'), findsNothing);
+    box(t).read(allAccountsModeProvider.notifier).state = true;
+    await settle(t);
+    expect(find.text('Во всех ящиках (3)'), findsOneWidget);
+    expect(find.text('Непрочитанных: 12'), findsOneWidget);
+    await done(t, db);
+  });
+
+  testWidgets('телефон боком: до выбора письма — одна лента, без клавиш', (t) async {
+    catchOverflow('боком, лента');
+    final prefs = await prefsOf();
+    final db = (await t.runAsync(() => seed()))!;
+    await pumpShell(t, db: db, prefs: prefs, size: const Size(844, 390));
+    expect(find.textContaining('Ctrl+'), findsNothing);
+    expect(find.text('Выберите письмо'), findsNothing);
+    await done(t, db);
+  });
+
   testWidgets('телефон боком: папки и ряд ящиков достижимы прокруткой', (t) async {
     catchOverflow('боком');
     final prefs = await prefsOf();

@@ -104,6 +104,11 @@ class AppColors {
   static Color mutedOn(ThemeData t) =>
       t.colorScheme.onSurface.withValues(alpha: t.brightness == Brightness.dark ? 0.65 : 0.70);
 
+  /// Мелкая (11) подпись в шапке ленты: шапка темнее экрана, с [mutedOn] на
+  /// ней было 4,34:1 (ревью 01.01.2027, UI-05).
+  static Color mutedOnBar(ThemeData t) =>
+      t.colorScheme.onSurface.withValues(alpha: t.brightness == Brightness.dark ? 0.72 : 0.80);
+
   // ─────────── Границы и подложки (аудит цветов 10.10.2026) ───────────
   // Замеры: подложка групп настроек (surfaceContainerLow) на светлой теме
   // совпадала с фоном экрана (1.00:1), рамка фото (outlineVariant) — 1.3:1,

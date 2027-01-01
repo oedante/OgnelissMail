@@ -2969,7 +2969,7 @@
     <string name="widgetBgNone">Sem plano de fundo</string>
     <string name="widgetBgNoneHint">Texto direto sobre o papel de parede, para papéis de parede lisos</string>
     <string name="quickReplyBar">Resposta rápida em mensagens e conversas</string>
-    <string name="quickReplyBarDesc">Um campo Responder… acima dos botões da mensagem: digite um texto e toque em Responder ou Responder a todos para enviar uma resposta curta com saudação e assinatura. Com o campo vazio, o editor completo é aberto</string>
+    <string name="quickReplyBarDesc">Campo «Responder…» abaixo da mensagem: escreva o texto, confira quem vai recebê-lo e toque em Enviar — é enviada uma resposta curta com saudação e assinatura. Para o editor completo, use Responder e Responder a todos</string>
     <string name="quickReplyHint">Responder a {name}</string>
     <string name="quickReplyHintNoName">Responder…</string>
     <string name="quickReplyExpand">Abrir no editor</string>
@@ -4504,13 +4504,13 @@
     <string name="eventServerNoAnswer">O servidor não respondeu e a reunião não foi salva. Verifique a conexão e toque em “Salvar” novamente.</string>
     <string name="offlineWillRetry">a mensagem será enviada automaticamente quando a conexão voltar</string>
     <string name="authAppPasswordRequired">A senha habitual não funciona: o servidor só aceita apps de e-mail com uma senha de app.</string>
-    <string name="searchInAll">Em tudo</string>
+    <string name="searchInAll">Todos os campos</string>
     <string name="searchInFrom">De</string>
     <string name="searchInTo">Para</string>
     <string name="searchContactFrom">E-mails do remetente</string>
     <string name="searchContactTo">E-mails para o destinatário</string>
     <string name="startupFailed">Não foi possível iniciar o aplicativo</string>
-    <string name="uiAnimationsExpDesc">Novos e-mails surgem suavemente na lista</string>
+    <string name="uiAnimationsExpDesc">Aparecimento de novos e-mails, resposta dos botões e mudança de ícones</string>
     <string name="uiAnimationsExpHint">Recurso em teste: em alguns telefones as animações podem travar — nesse caso, desative. A foto do remetente não voa para o e-mail aberto. Mesmo sem este botão, telas e seções mudam da mesma forma — deslizando de lado, como um e-mail. «Reduzir movimento» e a opção do sistema «Remover animações» também desativam estas animações.</string>
     <string name="uiAnimationsReduced">Desativado: «Reduzir movimento» está ativado</string>
     <string name="settingsSearchField">Pesquisar: fonte, assinatura, som…</string>
@@ -4775,4 +4775,14 @@
     <string name="translateEngineGoogleDesc">Cerca de 60 idiomas</string>
     <string name="translateEngineBergamotDesc">Sem Google, 16 idiomas</string>
     <string name="translateEngineBergamotPhone">Tradução no dispositivo com Bergamot (Mozilla), sem Google. O texto das mensagens não sai do dispositivo; os idiomas são baixados do servidor Ogneliss.</string>
+    <string name="quickReplyWho">A quem responder</string>
+    <string name="quickReplyAllN">Todos · {n}</string>
+    <string name="searchLetters">Procurar e-mails</string>
+    <string name="searchHintWhat">Escreva um nome, um assunto ou parte de um endereço</string>
+    <string name="searchScopeBox">Na caixa {name}</string>
+    <string name="searchScopeGroup">No grupo {name}</string>
+    <string name="searchScopeAll">Em todas as caixas ({n})</string>
+    <string name="searchScopeTitle">Onde procurar</string>
+    <string name="boxesOnTop">Caixas em cima</string>
+    <string name="boxesOnTopHint">A linha de caixas fica acima das pastas, e não abaixo</string>
 </resources>

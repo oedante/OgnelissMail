@@ -2969,7 +2969,7 @@
     <string name="widgetBgNone">Geen achtergrond</string>
     <string name="widgetBgNoneHint">Tekst direct op de schermachtergrond, voor effen achtergronden</string>
     <string name="quickReplyBar">Snel antwoord in berichten en gesprekken</string>
-    <string name="quickReplyBarDesc">Een veld Beantwoorden… boven de berichtknoppen: typ een tekst en tik op Beantwoorden of Allen beantwoorden om een kort antwoord met aanhef en handtekening te verzenden. Bij een leeg veld opent de volledige editor</string>
+    <string name="quickReplyBarDesc">Veld ‘Beantwoorden…’ onder het bericht: typ een tekst, controleer de ontvangers en tik op Verzenden — er gaat een kort antwoord met aanhef en handtekening uit. Voor de volledige editor gebruikt u Beantwoorden en Allen beantwoorden</string>
     <string name="quickReplyHint">Antwoord aan {name}</string>
     <string name="quickReplyHintNoName">Beantwoorden…</string>
     <string name="quickReplyExpand">Openen in de editor</string>
@@ -4504,13 +4504,13 @@
     <string name="eventServerNoAnswer">De server reageerde niet, de vergadering is niet opgeslagen. Controleer de verbinding en tik opnieuw op ‘Opslaan’.</string>
     <string name="offlineWillRetry">het bericht wordt automatisch verzonden zodra de verbinding terug is</string>
     <string name="authAppPasswordRequired">Het gewone wachtwoord werkt niet: de server laat mail-apps alleen toe met een app-wachtwoord.</string>
-    <string name="searchInAll">Overal</string>
+    <string name="searchInAll">Alle velden</string>
     <string name="searchInFrom">Van</string>
     <string name="searchInTo">Aan</string>
     <string name="searchContactFrom">E-mails van afzender</string>
     <string name="searchContactTo">E-mails aan ontvanger</string>
     <string name="startupFailed">De app kon niet worden gestart</string>
-    <string name="uiAnimationsExpDesc">Nieuwe e-mails verschijnen vloeiend in de lijst</string>
+    <string name="uiAnimationsExpDesc">Verschijnen van nieuwe e-mails, reactie van knoppen en wisselen van pictogrammen</string>
     <string name="uiAnimationsExpHint">Testfunctie: op sommige telefoons kunnen animaties haperen — zet dit dan uit. De foto van de afzender vliegt niet mee naar de geopende e-mail. Ook zonder deze schakelaar wisselen schermen en onderdelen op dezelfde manier — zijwaarts inschuivend, zoals een e-mail. ‘Beweging verminderen’ en de systeeminstelling ‘Animaties verwijderen’ zetten ook deze animaties uit.</string>
     <string name="uiAnimationsReduced">Uit: ‘Beweging verminderen’ staat aan</string>
     <string name="settingsSearchField">Zoeken: lettertype, handtekening, geluid…</string>
@@ -4775,4 +4775,14 @@
     <string name="translateEngineGoogleDesc">Ongeveer 60 talen</string>
     <string name="translateEngineBergamotDesc">Zonder Google, 16 talen</string>
     <string name="translateEngineBergamotPhone">Vertaling op het apparaat met Bergamot (Mozilla), zonder Google. De berichttekst verlaat het apparaat niet; talen worden gedownload van de Ogneliss-server.</string>
+    <string name="quickReplyWho">Aan wie antwoorden</string>
+    <string name="quickReplyAllN">Iedereen · {n}</string>
+    <string name="searchLetters">E-mails zoeken</string>
+    <string name="searchHintWhat">Typ een naam, onderwerp of deel van een adres</string>
+    <string name="searchScopeBox">In postvak {name}</string>
+    <string name="searchScopeGroup">In groep {name}</string>
+    <string name="searchScopeAll">In alle postvakken ({n})</string>
+    <string name="searchScopeTitle">Waar zoeken</string>
+    <string name="boxesOnTop">Postvakken bovenaan</string>
+    <string name="boxesOnTopHint">De rij postvakken staat boven de mappen in plaats van eronder</string>
 </resources>

@@ -3040,7 +3040,7 @@
     <string name="widgetBgNone">بدون خلفية</string>
     <string name="widgetBgNoneHint">النص مباشرة على خلفية الشاشة، للخلفيات البسيطة</string>
     <string name="quickReplyBar">الرد السريع في الرسائل والمحادثات</string>
-    <string name="quickReplyBarDesc">حقل رد… فوق أزرار الرسالة: اكتب نصًا واضغط على رد أو رد على الكل لإرسال رد قصير مع التحية والتوقيع. وإذا كان الحقل فارغًا يُفتح المحرر الكامل</string>
+    <string name="quickReplyBarDesc">حقل «رد…» أسفل الرسالة: اكتب النص وتحقق من المستلمين ثم اضغط إرسال — يُرسل رد قصير مع تحية وتوقيع. لفتح المحرر الكامل استخدم رد والرد على الكل</string>
     <string name="quickReplyHint">رد على {name}</string>
     <string name="quickReplyHintNoName">رد…</string>
     <string name="quickReplyExpand">فتح في المحرر</string>
@@ -4607,13 +4607,13 @@
     <string name="eventServerNoAnswer">لم يستجب الخادم، ولم يُحفظ الاجتماع. تحقق من الاتصال ثم اضغط «حفظ» مرة أخرى.</string>
     <string name="offlineWillRetry">ستُرسل الرسالة تلقائيًا عند عودة الاتصال</string>
     <string name="authAppPasswordRequired">كلمة المرور العادية لا تعمل: يسمح الخادم لتطبيقات البريد بالدخول بكلمة مرور التطبيق فقط.</string>
-    <string name="searchInAll">في كل مكان</string>
+    <string name="searchInAll">كل الحقول</string>
     <string name="searchInFrom">من</string>
     <string name="searchInTo">إلى</string>
     <string name="searchContactFrom">رسائل المرسل</string>
     <string name="searchContactTo">رسائل إلى المستلم</string>
     <string name="startupFailed">تعذّر تشغيل التطبيق</string>
-    <string name="uiAnimationsExpDesc">تظهر الرسائل الجديدة في القائمة بسلاسة</string>
+    <string name="uiAnimationsExpDesc">ظهور الرسائل الجديدة واستجابة الأزرار وتبدّل الأيقونات</string>
     <string name="uiAnimationsExpHint">ميزة تجريبية: قد تتقطّع الحركات على بعض الهواتف — عندها أوقفها. لا تطير صورة المرسل إلى الرسالة المفتوحة. حتى دون هذا المفتاح تتبدّل الشاشات والأقسام بالطريقة نفسها — انزلاقًا من الجانب، مثل الرسالة. «تقليل الحركة» وإعداد النظام «إزالة الحركات» يوقفان هذه الحركات أيضًا.</string>
     <string name="uiAnimationsReduced">متوقف: «تقليل الحركة» مفعّل</string>
     <string name="settingsSearchField">ابحث: الخط، التوقيع، الصوت…</string>
@@ -4878,4 +4878,14 @@
     <string name="translateEngineGoogleDesc">حوالي 60 لغة</string>
     <string name="translateEngineBergamotDesc">بدون Google، 16 لغة</string>
     <string name="translateEngineBergamotPhone">الترجمة على الجهاز بواسطة Bergamot (Mozilla) بدون Google. لا يغادر نص الرسائل الجهاز، وتُنزَّل اللغات من خادم Ogneliss.</string>
+    <string name="quickReplyWho">لمن الرد</string>
+    <string name="quickReplyAllN">الجميع · {n}</string>
+    <string name="searchLetters">البحث في البريد</string>
+    <string name="searchHintWhat">اكتب اسمًا أو موضوعًا أو جزءًا من العنوان</string>
+    <string name="searchScopeBox">في صندوق البريد {name}</string>
+    <string name="searchScopeGroup">في المجموعة {name}</string>
+    <string name="searchScopeAll">في كل صناديق البريد ({n})</string>
+    <string name="searchScopeTitle">مكان البحث</string>
+    <string name="boxesOnTop">صناديق البريد في الأعلى</string>
+    <string name="boxesOnTopHint">صف صناديق البريد فوق المجلدات وليس أسفلها</string>
 </resources>

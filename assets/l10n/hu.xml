@@ -2963,7 +2963,7 @@
     <string name="widgetBgNone">Nincs háttér</string>
     <string name="widgetBgNoneHint">A szöveg közvetlenül a háttérképen, egyszínű háttérképekhez</string>
     <string name="quickReplyBar">Gyors válasz üzenetekben és beszélgetésekben</string>
-    <string name="quickReplyBarDesc">Egy Válasz… mező az üzenet gombjai felett: írj szöveget, és koppints a Válasz vagy a Válasz mindenkinek gombra, hogy rövid választ küldj megszólítással és aláírással. Üres mezőnél a teljes szerkesztő nyílik meg</string>
+    <string name="quickReplyBarDesc">„Válasz…” mező az üzenet alatt: írja be a szöveget, ellenőrizze a címzetteket, és koppintson a Küldés gombra — rövid válasz megy el megszólítással és aláírással. A teljes szerkesztőt a Válasz és a Válasz mindenkinek nyitja meg</string>
     <string name="quickReplyHint">Válasz: {name}</string>
     <string name="quickReplyHintNoName">Válasz…</string>
     <string name="quickReplyExpand">Megnyitás a szerkesztőben</string>
@@ -4498,13 +4498,13 @@
     <string name="eventServerNoAnswer">A kiszolgáló nem válaszolt, az értekezlet nem lett mentve. Ellenőrizze a kapcsolatot, és koppintson ismét a „Mentés” gombra.</string>
     <string name="offlineWillRetry">az üzenet magától elmegy, amint helyreáll a kapcsolat</string>
     <string name="authAppPasswordRequired">A szokásos jelszó nem működik: a szerver a levelezőprogramokat csak alkalmazásjelszóval engedi be.</string>
-    <string name="searchInAll">Mindenhol</string>
+    <string name="searchInAll">Minden mező</string>
     <string name="searchInFrom">Feladó</string>
     <string name="searchInTo">Címzett</string>
     <string name="searchContactFrom">A feladó e-mailjei</string>
     <string name="searchContactTo">E-mailek a címzettnek</string>
     <string name="startupFailed">Nem sikerült elindítani az alkalmazást</string>
-    <string name="uiAnimationsExpDesc">Az új levelek finoman jelennek meg a listában</string>
+    <string name="uiAnimationsExpDesc">Új e-mailek megjelenése, gombok visszajelzése és ikonváltás</string>
     <string name="uiAnimationsExpHint">Próbafunkció: egyes telefonokon az animációk akadozhatnak — ilyenkor kapcsolja ki. A feladó fényképe nem repül át a megnyitott levélbe. E kapcsoló nélkül is egyformán váltanak a képernyők és a részek — oldalról becsúszva, mint egy levél. A „Mozgás csökkentése” és a rendszer „Animációk eltávolítása” beállítása ezeket az animációkat is kikapcsolja.</string>
     <string name="uiAnimationsReduced">Kikapcsolva: a „Mozgás csökkentése” be van kapcsolva</string>
     <string name="settingsSearchField">Keresés: betűtípus, aláírás, hang…</string>
@@ -4769,4 +4769,14 @@
     <string name="translateEngineGoogleDesc">Körülbelül 60 nyelv</string>
     <string name="translateEngineBergamotDesc">Google nélkül, 16 nyelv</string>
     <string name="translateEngineBergamotPhone">Fordítás az eszközön: Bergamot (Mozilla), Google nélkül. A levelek szövege nem hagyja el az eszközt; a nyelvek az Ogneliss szerveréről töltődnek le.</string>
+    <string name="quickReplyWho">Kinek válaszoljon</string>
+    <string name="quickReplyAllN">Mindenkinek · {n}</string>
+    <string name="searchLetters">E-mailek keresése</string>
+    <string name="searchHintWhat">Írjon be nevet, tárgyat vagy egy cím részletét</string>
+    <string name="searchScopeBox">A(z) {name} postafiókban</string>
+    <string name="searchScopeGroup">A(z) {name} csoportban</string>
+    <string name="searchScopeAll">Minden postafiókban ({n})</string>
+    <string name="searchScopeTitle">Hol keressen</string>
+    <string name="boxesOnTop">Postafiókok felül</string>
+    <string name="boxesOnTopHint">A postafiókok sora a mappák felett van, nem alattuk</string>
 </resources>

@@ -636,7 +636,8 @@ class DavPimService {
         }
         return null;
       }
-      await DavStore.put(account.id, DavKind.event, uid, (href: url, etag: r.etag, writable: true, print: null));
+      final tag = await _tagAfterPut(client, url, r.etag, (body) => _sameEvent(ics, body));
+      await DavStore.put(account.id, DavKind.event, uid, (href: url, etag: tag, writable: true, print: null));
       AppLogger.info('CalDAV $provider: событие создано');
       return '${idPrefix(account.id)}$uid';
     } finally {
@@ -685,10 +686,19 @@ class DavPimService {
       for (var attempt = 0; attempt < 2; attempt++) {
         final cur = await client.getResource(href);
         if (cur == null) throw Exception('Событие на сервере не найдено');
-        final r = await client.putResource(href, change(cur.body, known.isEmpty || known != _bareTag(cur.etag)), ifMatch: cur.etag);
+        final body = change(cur.body, known.isEmpty || known != _bareTag(cur.etag));
+        final r = await client.putResource(href, body, ifMatch: cur.etag);
         if (r.status >= 200 && r.status < 300) {
           await DavStore.put(
-              account.id, DavKind.event, uid, (href: href, etag: r.etag, writable: res.writable, print: null));
+              account.id,
+              DavKind.event,
+              uid,
+              (
+                href: href,
+                etag: await _tagAfterPut(client, href, r.etag, (b) => _sameEvent(body, b)),
+                writable: res.writable,
+                print: null
+              ));
           return;
         }
         if (r.status != 412) {
@@ -869,33 +879,69 @@ class DavPimService {
   /// и в заголовке по-разному.
   static String _bareTag(String? t) => (t ?? '').trim().replaceFirst(RegExp('^W/'), '').replaceAll('"', '');
 
-  /// Удалить ресурс той версии ([seen] — ETag последней выгрузки), которую
+  /// Удалить ресурс той версии ([seen] — запись последней выгрузки), которую
   /// видел человек: чужая правка, сделанная после неё, не пропадёт — тогда
   /// [DavChanged], и следующая синхронизация покажет новую версию.
   /// Возвращает код ответа HTTP (404 — уже удалён).
-  static Future<int> _deleteSeen(
-      DavClient client, String accountId, String href, String? seen, String changed) async {
-    final tag = seen?.trim() ?? '';
-    // Сервер метку не дал — сравнивать не с чем, удаляем как есть.
-    if (tag.isEmpty) return client.deleteResource(href);
-    // «Слабая» метка (W/…) в If-Match не годится (RFC 9110, 13.1.1): версию
-    // сверяем чтением.
-    if (!tag.startsWith('W/')) {
-      final st = await client.deleteResource(href, ifMatch: tag.startsWith('"') ? tag : '"$tag"');
-      if (st != 412) return st;
-    }
-    final cur = await client.getResource(href);
-    if (cur == null) {
-      if (client.gone) return 404;
-      return client.lastStatus;
-    }
-    if (_bareTag(cur.etag).isNotEmpty && _bareTag(cur.etag) != _bareTag(tag)) {
-      AppLogger.info('DAV: запись на сервере изменилась после выгрузки — не удалена');
+  ///
+  /// [print] — отпечаток полей содержимого: им сверяется запись, у которой
+  /// метки версии нет. Сверить нечем — не удаляем, а выгружаем заново: метка
+  /// появится, и повторное удаление пройдёт (ревью 01.01.2027, DATA-01).
+  static Future<int> _deleteSeen(DavClient client, String accountId, DavRes seen, String changed,
+      {String? Function(String body)? print}) async {
+    final href = seen.href;
+    final tag = seen.etag?.trim() ?? '';
+    Future<Never> keep() async {
+      AppLogger.info('DAV: версия записи на сервере не та, что выгружена, — не удалена');
       await invalidateTags(accountId);
       throw DavChanged(changed);
     }
-    // Версия та же, но сервер записал метку иначе, чем в списке.
-    return client.deleteResource(href, ifMatch: (cur.etag ?? '').startsWith('W/') ? null : cur.etag);
+
+    var refused = false;
+    // «Слабая» метка (W/…) в If-Match не годится (RFC 9110, 13.1.1): версию
+    // сверяем чтением.
+    if (tag.isNotEmpty && !tag.startsWith('W/')) {
+      final st = await client.deleteResource(href, ifMatch: tag.startsWith('"') ? tag : '"$tag"');
+      if (st != 412) return st;
+      refused = true;
+    }
+    final cur = await client.getResource(href);
+    if (cur == null) return client.gone ? 404 : client.lastStatus;
+    final now = _bareTag(cur.etag);
+    final same = seen.print != null && print?.call(cur.body) == seen.print;
+    if (tag.isEmpty) {
+      // Сервер без меток вовсе (RFC 4791 их требует): сверять нечем и после
+      // новой выгрузки — иначе запись нельзя было бы удалить никогда.
+      if (!same && (now.isNotEmpty || seen.print != null)) return keep();
+    } else if (now.isEmpty ? refused || (seen.print != null && !same) : now != _bareTag(tag)) {
+      return keep();
+    }
+    // Удаляется именно прочитанная версия: меткой, а если она «слабая» —
+    // датой изменения.
+    final weak = now.isEmpty || cur.etag!.trim().startsWith('W/');
+    final st = await client.deleteResource(href,
+        ifMatch: weak ? null : cur.etag, ifUnmodifiedSince: weak ? cur.modified : null);
+    return st == 412 ? keep() : st;
+  }
+
+  /// Метка только что записанного ресурса. Сервер её не вернул (RFC 4791,
+  /// 5.3.4: изменил запись при сохранении) — спрашиваем чтением, но только
+  /// если запись всё ещё наша: [same] сверяет содержимое. Иначе — null.
+  static Future<String?> _tagAfterPut(
+      DavClient client, String href, String? etag, bool Function(String body) same) async {
+    if ((etag ?? '').trim().isNotEmpty) return etag;
+    final cur = await client.getResource(href);
+    return cur != null && same(cur.body) ? cur.etag : null;
+  }
+
+  /// Те же время, название и место: [a] — записанное, [b] — прочитанное.
+  static bool _sameEvent(String a, String b) {
+    List<Object?> of(String ics) => [
+          for (final e in ICalParser.parse(ics))
+            (e.recurrenceId, e.start?.toUtc(), e.end?.toUtc(), (e.summary ?? '').trim(), (e.location ?? '').trim()),
+        ];
+    final x = of(a), y = of(b);
+    return x.isNotEmpty && x.length == y.length && [for (var i = 0; i < x.length; i++) x[i] == y[i]].every((v) => v);
   }
 
   /// Удалить событие; вхождение серии — только его (EXDATE), не всю серию.
@@ -955,7 +1001,7 @@ class DavPimService {
     if (res == null) return; // на сервере уже нет
     final client = _client(account, authorization);
     try {
-      final st = await _deleteSeen(client, account.id, res.href, res.etag, 'Событие изменено на сервере, повторите');
+      final st = await _deleteSeen(client, account.id, res, 'Событие обновлено с сервера: проверьте его и удалите ещё раз');
       if (readOnly && (st == 401 || st == 403)) return await hideReadOnly();
       if (st != 404 && (st < 200 || st >= 300)) {
         throw Exception(client.denied
@@ -1080,25 +1126,9 @@ class DavPimService {
         if (client.partial) ok = false;
         for (final item in items) {
           for (final vc in VCardParser.parse(item.data)) {
-            final email = vc.email.trim();
-            final key = email.isNotEmpty ? email.toLowerCase() : vc.displayName.toLowerCase();
+            final key = _contactKey(vc);
             if (key.isEmpty || !seen.add(key)) continue;
-            out.add(ContactModel(
-              id: 'dav_${account.id}_$key',
-              accountId: account.id,
-              email: email,
-              additionalEmails: vc.emails.length > 1 ? vc.emails.sublist(1) : const [],
-              displayName: vc.displayName,
-              firstName: vc.given,
-              lastName: vc.family,
-              middleName: vc.middle,
-              jobTitle: vc.title,
-              company: vc.org,
-              phoneWork: vc.phoneWork,
-              phoneMobile: vc.phoneMobile,
-              avatarUrl: vc.photo,
-              source: ContactSource.personal,
-            ));
+            out.add(_contactOf(account, key, vc));
             if (item.href.isNotEmpty) {
               res[key] = (
                 href: item.href, etag: item.etag, writable: book.writable, print: fieldPrint(contactFields(out.last)));
@@ -1255,6 +1285,32 @@ class DavPimService {
   static String contactKey(ContactModel c) =>
       c.email.trim().isNotEmpty ? c.email.trim().toLowerCase() : c.displayName.toLowerCase();
 
+  /// Ключ контакта: адрес, а без него — имя.
+  static String _contactKey(VCardData vc) => (vc.email.trim().isNotEmpty ? vc.email.trim() : vc.displayName).toLowerCase();
+
+  static ContactModel _contactOf(AccountModel account, String key, VCardData vc) => ContactModel(
+      id: 'dav_${account.id}_$key',
+      accountId: account.id,
+      email: vc.email.trim(),
+      additionalEmails: vc.emails.length > 1 ? vc.emails.sublist(1) : const [],
+      displayName: vc.displayName,
+      firstName: vc.given,
+      lastName: vc.family,
+      middleName: vc.middle,
+      jobTitle: vc.title,
+      company: vc.org,
+      phoneWork: vc.phoneWork,
+      phoneMobile: vc.phoneMobile,
+      avatarUrl: vc.photo,
+      source: ContactSource.personal,
+      );
+
+  /// Отпечаток карточки с сервера — сверить с тем, что видел человек.
+  static String? _contactPrint(AccountModel account, String body) {
+    final vc = VCardParser.parse(body).firstOrNull;
+    return vc == null ? null : fieldPrint(contactFields(_contactOf(account, _contactKey(vc), vc)));
+  }
+
   /// Поля карточки, которые пишет приложение, — в одном порядке для отпечатка и
   /// сверки с сервером ([mergeFields]).
   @visibleForTesting
@@ -1406,7 +1462,8 @@ class DavPimService {
     final client = _client(account, authorization, contacts: true);
     try {
       final st = await _deleteSeen(
-          client, account.id, res.href, res.etag, 'Контакт изменён на сервере, повторите');
+          client, account.id, res, 'Контакт обновлён с сервера: проверьте его и удалите ещё раз',
+          print: (body) => _contactPrint(account, body));
       if (st != 404 && (st < 200 || st >= 300)) {
         throw Exception(client.denied
             ? 'Нет прав на изменение контактов'
@@ -1461,6 +1518,12 @@ class DavPimService {
         completedAt: v.completed,
         reminderAt: v.reminderAt,
       );
+
+  /// Отпечаток задачи с сервера — сверить с тем, что видел человек.
+  static String? _taskPrint(AccountModel account, String uid, String body) {
+    final v = ICalTodoParser.parse(body).where((x) => x.uid == uid).firstOrNull;
+    return v == null ? null : fieldPrint(_taskFields(_taskOf(account, uid, v)));
+  }
 
   /// Поля задачи, которые пишет приложение (см. [_contactFields]).
   static List<String> _taskFields(TaskModel t) {
@@ -1612,7 +1675,8 @@ class DavPimService {
     final client = _client(account, authorization);
     try {
       final st = await _deleteSeen(
-          client, account.id, res.href, res.etag, 'Задача изменена на сервере, повторите');
+          client, account.id, res, 'Задача обновлена с сервера: проверьте её и удалите ещё раз',
+          print: (body) => _taskPrint(account, uid, body));
       if (st != 404 && (st < 200 || st >= 300)) {
         throw Exception('Сервер не удалил задачу (HTTP $st)');
       }

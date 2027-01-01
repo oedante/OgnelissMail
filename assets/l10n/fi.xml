@@ -2969,7 +2969,7 @@
     <string name="widgetBgNone">Ei taustaa</string>
     <string name="widgetBgNoneHint">Teksti suoraan taustakuvan päällä, yksiväriselle taustakuvalle</string>
     <string name="quickReplyBar">Pikavastaus viesteissä ja keskusteluissa</string>
-    <string name="quickReplyBarDesc">Vastaa…-kenttä viestin painikkeiden yläpuolella: kirjoita teksti ja napauta Vastaa tai Vastaa kaikille lähettääksesi lyhyen vastauksen tervehdyksen ja allekirjoituksen kanssa. Jos kenttä on tyhjä, avautuu koko editori</string>
+    <string name="quickReplyBarDesc">Viestin alla oleva ”Vastaa…”-kenttä: kirjoita teksti, tarkista vastaanottajat ja napauta Lähetä — lyhyt vastaus lähtee tervehdyksen ja allekirjoituksen kanssa. Koko muokkaimen avaavat Vastaa ja Vastaa kaikille</string>
     <string name="quickReplyHint">Vastaa: {name}</string>
     <string name="quickReplyHintNoName">Vastaa…</string>
     <string name="quickReplyExpand">Avaa editorissa</string>
@@ -4504,13 +4504,13 @@
     <string name="eventServerNoAnswer">Palvelin ei vastannut, joten kokousta ei tallennettu. Tarkista yhteys ja napauta ”Tallenna” uudelleen.</string>
     <string name="offlineWillRetry">viesti lähtee automaattisesti, kun yhteys palaa</string>
     <string name="authAppPasswordRequired">Tavallinen salasana ei käy: palvelin päästää sähköpostisovellukset sisään vain sovellussalasanalla.</string>
-    <string name="searchInAll">Kaikkialta</string>
+    <string name="searchInAll">Kaikki kentät</string>
     <string name="searchInFrom">Lähettäjä</string>
     <string name="searchInTo">Vastaanottaja</string>
     <string name="searchContactFrom">Lähettäjän viestit</string>
     <string name="searchContactTo">Viestit vastaanottajalle</string>
     <string name="startupFailed">Sovellusta ei voitu käynnistää</string>
-    <string name="uiAnimationsExpDesc">Uudet viestit ilmestyvät listaan pehmeästi</string>
+    <string name="uiAnimationsExpDesc">Uusien viestien ilmestyminen, painikkeiden vaste ja kuvakkeiden vaihtuminen</string>
     <string name="uiAnimationsExpHint">Kokeiluominaisuus: joissakin puhelimissa animaatiot voivat nykiä — poista se silloin käytöstä. Lähettäjän kuva ei lennä avattuun viestiin. Myös ilman tätä kytkintä näkymät ja osiot vaihtuvat samalla tavalla — liukuen sivulta, kuten viesti. ”Vähennä liikettä” ja järjestelmän ”Poista animaatiot” poistavat myös nämä animaatiot.</string>
     <string name="uiAnimationsReduced">Pois: ”Vähennä liikettä” on käytössä</string>
     <string name="settingsSearchField">Hae: fontti, allekirjoitus, ääni…</string>
@@ -4775,4 +4775,14 @@
     <string name="translateEngineGoogleDesc">Noin 60 kieltä</string>
     <string name="translateEngineBergamotDesc">Ilman Googlea, 16 kieltä</string>
     <string name="translateEngineBergamotPhone">Käännös laitteella: Bergamot (Mozilla), ilman Googlea. Viestien teksti ei poistu laitteesta; kielet ladataan Ogneliss-palvelimelta.</string>
+    <string name="quickReplyWho">Kenelle vastataan</string>
+    <string name="quickReplyAllN">Kaikille · {n}</string>
+    <string name="searchLetters">Etsi viestejä</string>
+    <string name="searchHintWhat">Kirjoita nimi, aihe tai osa osoitteesta</string>
+    <string name="searchScopeBox">Postilaatikossa {name}</string>
+    <string name="searchScopeGroup">Ryhmässä {name}</string>
+    <string name="searchScopeAll">Kaikissa postilaatikoissa ({n})</string>
+    <string name="searchScopeTitle">Mistä etsitään</string>
+    <string name="boxesOnTop">Postilaatikot ylhäällä</string>
+    <string name="boxesOnTopHint">Postilaatikkorivi on kansioiden yläpuolella eikä alapuolella</string>
 </resources>

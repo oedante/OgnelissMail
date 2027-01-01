@@ -28,6 +28,9 @@ class ReadingPaneNotifier extends Notifier<PanePosition> {
     return PanePosition.values.where((p) => p.name == v).firstOrNull ?? PanePosition.right;
   }
 
+  /// Положение выбрал человек, а не взято обычное.
+  bool get chosen => ref.read(sharedPrefsProvider).containsKey(_k);
+
   Future<void> set(PanePosition p) async {
     state = p;
     await ref.read(sharedPrefsProvider).setString(_k, p.name);

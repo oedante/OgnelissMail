@@ -2986,7 +2986,7 @@
     <string name="widgetBgNone">ללא רקע</string>
     <string name="widgetBgNoneHint">טקסט ישירות על הטפט, לטפטים חלקים</string>
     <string name="quickReplyBar">תשובה מהירה בהודעות ובשיחות</string>
-    <string name="quickReplyBarDesc">שדה ״השב…״ מעל כפתורי ההודעה: הקלד טקסט והקש על השב או השב לכולם כדי לשלוח תשובה קצרה עם ברכה וחתימה. כשהשדה ריק נפתח העורך המלא</string>
+    <string name="quickReplyBarDesc">השדה «השב…» מתחת להודעה: כתבו טקסט, בדקו למי הוא יישלח והקישו על שליחה — תישלח תשובה קצרה עם ברכה וחתימה. לעורך המלא השתמשו בהשב ובהשב לכולם</string>
     <string name="quickReplyHint">השב ל-{name}</string>
     <string name="quickReplyHintNoName">השב…</string>
     <string name="quickReplyExpand">פתח בעורך</string>
@@ -4529,13 +4529,13 @@
     <string name="eventServerNoAnswer">השרת לא הגיב, והפגישה לא נשמרה. בדקו את החיבור והקישו שוב על „שמירה“.</string>
     <string name="offlineWillRetry">ההודעה תישלח אוטומטית כשהחיבור יחזור</string>
     <string name="authAppPasswordRequired">הסיסמה הרגילה לא מתאימה: השרת מכניס אפליקציות דואר רק עם סיסמת אפליקציה.</string>
-    <string name="searchInAll">בכל מקום</string>
+    <string name="searchInAll">כל השדות</string>
     <string name="searchInFrom">מאת</string>
     <string name="searchInTo">אל</string>
     <string name="searchContactFrom">הודעות מהשולח</string>
     <string name="searchContactTo">הודעות לנמען</string>
     <string name="startupFailed">לא ניתן להפעיל את האפליקציה</string>
-    <string name="uiAnimationsExpDesc">הודעות חדשות מופיעות ברשימה בהדרגה</string>
+    <string name="uiAnimationsExpDesc">הופעת הודעות חדשות, תגובת לחצנים והחלפת סמלים</string>
     <string name="uiAnimationsExpHint">תכונה בניסוי: בחלק מהטלפונים ההנפשות עלולות לקפוץ — במקרה כזה כבו אותה. תמונת השולח לא עפה אל ההודעה שנפתחה. גם בלי המתג הזה מסכים ומדורים מתחלפים באותו אופן — בהחלקה מהצד, כמו הודעה. „הפחתת תנועה“ והגדרת המערכת „הסרת הנפשות“ מכבות גם את ההנפשות האלה.</string>
     <string name="uiAnimationsReduced">כבוי: „הפחתת תנועה“ מופעלת</string>
     <string name="settingsSearchField">חיפוש: גופן, חתימה, צליל…</string>
@@ -4800,4 +4800,14 @@
     <string name="translateEngineGoogleDesc">כ-60 שפות</string>
     <string name="translateEngineBergamotDesc">ללא Google, ‏16 שפות</string>
     <string name="translateEngineBergamotPhone">תרגום במכשיר באמצעות Bergamot (Mozilla), ללא Google. תוכן ההודעות אינו יוצא מהמכשיר; השפות יורדות משרת Ogneliss.</string>
+    <string name="quickReplyWho">למי להשיב</string>
+    <string name="quickReplyAllN">לכולם · {n}</string>
+    <string name="searchLetters">חיפוש דואר</string>
+    <string name="searchHintWhat">הקלידו שם, נושא או חלק מכתובת</string>
+    <string name="searchScopeBox">בתיבה {name}</string>
+    <string name="searchScopeGroup">בקבוצה {name}</string>
+    <string name="searchScopeAll">בכל התיבות ({n})</string>
+    <string name="searchScopeTitle">היכן לחפש</string>
+    <string name="boxesOnTop">תיבות למעלה</string>
+    <string name="boxesOnTopHint">שורת התיבות נמצאת מעל התיקיות ולא מתחתן</string>
 </resources>

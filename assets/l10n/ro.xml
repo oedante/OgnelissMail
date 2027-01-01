@@ -2988,7 +2988,7 @@
     <string name="widgetBgNone">Fără fundal</string>
     <string name="widgetBgNoneHint">Text direct pe imaginea de fundal, pentru imagini simple</string>
     <string name="quickReplyBar">Răspuns rapid în mesaje și conversații</string>
-    <string name="quickReplyBarDesc">Un câmp Răspunde… deasupra butoanelor mesajului: scrie un text și atinge Răspunde sau Răspunde tuturor pentru a trimite un răspuns scurt cu salut și semnătură. Dacă lași câmpul gol, se deschide editorul complet</string>
+    <string name="quickReplyBarDesc">Câmpul „Răspundeți…” sub mesaj: scrieți textul, verificați destinatarii și atingeți Trimiteți — pleacă un răspuns scurt cu salut și semnătură. Pentru editorul complet folosiți Răspundeți și Răspundeți tuturor</string>
     <string name="quickReplyHint">Răspunde: {name}</string>
     <string name="quickReplyHintNoName">Răspunde…</string>
     <string name="quickReplyExpand">Deschide în editor</string>
@@ -4531,13 +4531,13 @@
     <string name="eventServerNoAnswer">Serverul nu a răspuns, iar întâlnirea nu a fost salvată. Verificați conexiunea și atingeți din nou „Salvați”.</string>
     <string name="offlineWillRetry">mesajul va fi trimis automat când revine conexiunea</string>
     <string name="authAppPasswordRequired">Parola obișnuită nu merge: serverul acceptă aplicațiile de e-mail doar cu o parolă de aplicație.</string>
-    <string name="searchInAll">Peste tot</string>
+    <string name="searchInAll">Toate câmpurile</string>
     <string name="searchInFrom">De la</string>
     <string name="searchInTo">Către</string>
     <string name="searchContactFrom">E-mailuri de la expeditor</string>
     <string name="searchContactTo">E-mailuri către destinatar</string>
     <string name="startupFailed">Aplicația nu a putut porni</string>
-    <string name="uiAnimationsExpDesc">E-mailurile noi apar lin în listă</string>
+    <string name="uiAnimationsExpDesc">Apariția e-mailurilor noi, răspunsul butoanelor și schimbarea pictogramelor</string>
     <string name="uiAnimationsExpHint">Funcție în probă: pe unele telefoane animațiile pot sacada — atunci dezactivați-o. Fotografia expeditorului nu zboară în e-mailul deschis. Și fără acest comutator, ecranele și secțiunile se schimbă la fel — glisând din lateral, ca un e-mail. „Redu mișcarea” și setarea de sistem „Elimină animațiile” dezactivează și aceste animații.</string>
     <string name="uiAnimationsReduced">Dezactivat: „Redu mișcarea” este activat</string>
     <string name="settingsSearchField">Caută: font, semnătură, sunet…</string>
@@ -4802,4 +4802,14 @@
     <string name="translateEngineGoogleDesc">Aproximativ 60 de limbi</string>
     <string name="translateEngineBergamotDesc">Fără Google, 16 limbi</string>
     <string name="translateEngineBergamotPhone">Traducere pe dispozitiv cu Bergamot (Mozilla), fără Google. Textul mesajelor nu părăsește dispozitivul; limbile se descarcă de pe serverul Ogneliss.</string>
+    <string name="quickReplyWho">Cui răspundeți</string>
+    <string name="quickReplyAllN">Tuturor · {n}</string>
+    <string name="searchLetters">Căutați e-mailuri</string>
+    <string name="searchHintWhat">Introduceți un nume, un subiect sau o parte din adresă</string>
+    <string name="searchScopeBox">În căsuța {name}</string>
+    <string name="searchScopeGroup">În grupul {name}</string>
+    <string name="searchScopeAll">În toate căsuțele ({n})</string>
+    <string name="searchScopeTitle">Unde căutați</string>
+    <string name="boxesOnTop">Căsuțe sus</string>
+    <string name="boxesOnTopHint">Rândul de căsuțe este deasupra dosarelor, nu dedesubt</string>
 </resources>

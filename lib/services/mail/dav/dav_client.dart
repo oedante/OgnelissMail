@@ -494,10 +494,10 @@ class DavClient {
   }
 
   /// Прочитать ресурс: текст и ETag. null — нет ресурса или ошибка.
-  Future<({String body, String? etag})?> getResource(String url) async {
+  Future<({String body, String? etag, String? modified})?> getResource(String url) async {
     final r = await _raw('GET', url);
     if (r == null || r.statusCode != 200) return null;
-    return (body: utf8Body(r), etag: r.headers['etag']);
+    return (body: utf8Body(r), etag: r.headers['etag'], modified: r.headers['last-modified']);
   }
 
   /// Записать ресурс. [create] — только если его ещё нет (If-None-Match: *),
@@ -535,9 +535,13 @@ class DavClient {
   }
 
   /// Удалить ресурс. Возвращает HTTP-статус (0 — сеть); 404 — уже удалён.
-  Future<int> deleteResource(String url, {String? ifMatch}) async {
-    final r = await _raw('DELETE', url,
-        headers: {if (ifMatch != null && ifMatch.isNotEmpty) 'If-Match': ifMatch});
+  /// [ifUnmodifiedSince] — когда метка «слабая» и в If-Match не годится: дата
+  /// изменения прочитанной версии (RFC 9110, 13.1.4).
+  Future<int> deleteResource(String url, {String? ifMatch, String? ifUnmodifiedSince}) async {
+    final r = await _raw('DELETE', url, headers: {
+      if (ifMatch != null && ifMatch.isNotEmpty) 'If-Match': ifMatch,
+      if (ifUnmodifiedSince != null && ifUnmodifiedSince.isNotEmpty) 'If-Unmodified-Since': ifUnmodifiedSince,
+    });
     return r?.statusCode ?? 0;
   }
 

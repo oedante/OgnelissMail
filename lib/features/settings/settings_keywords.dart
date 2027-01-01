@@ -8,7 +8,7 @@
 // Буквы «ё» и «е» поиск не различает.
 
 const kSettingsKeywords = <String, String>{
-  'manageMailboxes': 'ящик, почта, аккаунт, удалить аккаунт, выйти, основной, порядок, mailbox, account, delete account, remove, sign out, logout, default, order, удалить ящик, delete mailbox',
+  'manageMailboxes': 'ящик, почта, аккаунт, удалить аккаунт, выйти, основной, порядок, mailbox, account, delete account, remove, sign out, logout, default, order, удалить ящик, delete mailbox, не отправляется, не отправляются письма, ошибка отправки, неверный пароль, not sending, sending failed, wrong password',
   'accounts': 'ящик, почта, учётная запись, удалить, выйти, mailbox, email account, remove, logout',
   'addAccount': 'добавить почту, новый ящик, подключить, войти, gmail, яндекс, exchange, outlook, add mailbox, new account, connect, sign in, gmail, exchange, outlook',
   'accountGroups': 'группы ящиков, объединить, рабочие, личные, mailbox groups, work, personal',
@@ -34,7 +34,7 @@ const kSettingsKeywords = <String, String>{
   'barIsland': 'нижняя панель, нижнее меню, остров, bottom bar, navigation bar, floating',
   'notifications': 'оповещения, пуш, push, сигнал, не приходят, alerts, push, not working, значок, badge',
   'notifyNewMail': 'оповещения, пуш, push, новые письма, отключить, alerts, push, new mail, turn off',
-  'sound': 'мелодия, сигнал, громкость, без звука, рингтон, ringtone, tone, mute, silent',
+  'sound': 'мелодия, сигнал, громкость, без звука, рингтон, ringtone, tone, mute, silent, нет звука, no sound',
   'vibration': 'вибро, виброзвонок, vibrate, haptic',
   'quietHours': 'не беспокоить, ночью, без звука, расписание, do not disturb, dnd, night, silent, schedule',
   'focusMode': 'не беспокоить, сосредоточиться, сводка, без звука, do not disturb, dnd, concentrate, digest',
@@ -121,7 +121,7 @@ const kSettingsKeywords = <String, String>{
   'textPreview': 'начало заметки, заметка, список заметок, note text, notes list',
   'syncBgTitle': 'обновление, фон, не приходят письма, батарея, refresh, background, not updating, battery',
   'sync': 'обновить, загрузить, не приходят письма, refresh, update, not updating',
-  'checkMail': 'push, пуш, мгновенно, интервал, как часто, вручную, push, instant, interval, how often, manual, fetch',
+  'checkMail': 'push, пуш, мгновенно, интервал, как часто, вручную, push, instant, interval, how often, manual, fetch, не приходят письма, нет новых писем, почта не обновляется, mail not arriving, no new mail',
   'scheduleTitle': 'рабочее время, часы, выходные, по времени, work hours, weekend, timetable',
   'checkScheduled': 'рабочее время, часы, выходные, work hours, weekend',
   'syncConflicts': 'расхождение, дубли, не та папка, mismatch, server vs device',
@@ -152,7 +152,7 @@ const kSettingsKeywords = <String, String>{
   'expEasSessionTitle': 'exchange, батарея, activesync, exchange, battery, activesync',
   'connectionSecurity': 'сертификат, отпечаток, tls, ssl, минцифры, доверять, сервер, certificate, fingerprint, tls, ssl, trust, server',
   'dlpTitle': 'утечка, конфиденциально, паспорт, карта, запрет отправки, dlp, leak, confidential, card number',
-  'logsTitle': 'ошибка, диагностика, поддержка, лог, error, diagnostics, support, debug',
+  'logsTitle': 'ошибка, диагностика, поддержка, лог, error, diagnostics, support, debug, не отправляется, не приходят, not sending',
   'resetApp': 'удалить всё, очистить, заново, стереть, erase, wipe, factory, start over',
   'uiAnimations': 'анимация, движение, плавность, animation, motion, effects',
   'accSectionSync': 'период, интервал, папки, фильтры, как часто, receiving, folders, interval',

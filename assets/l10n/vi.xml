@@ -2950,7 +2950,7 @@
     <string name="widgetBgNone">Không có nền</string>
     <string name="widgetBgNoneHint">Chữ nằm ngay trên hình nền, dành cho hình nền đơn sắc</string>
     <string name="quickReplyBar">Trả lời nhanh trong thư và cuộc trò chuyện</string>
-    <string name="quickReplyBarDesc">Trường Trả lời… phía trên các nút của thư: nhập văn bản rồi nhấn Trả lời hoặc Trả lời tất cả để gửi thư trả lời ngắn có lời chào và chữ ký. Khi để trống, trình soạn thảo đầy đủ sẽ mở</string>
+    <string name="quickReplyBarDesc">Ô “Trả lời…” dưới thư: nhập nội dung, kiểm tra người nhận rồi chạm Gửi — một thư trả lời ngắn có lời chào và chữ ký sẽ được gửi. Để mở trình soạn thảo đầy đủ, dùng Trả lời và Trả lời tất cả</string>
     <string name="quickReplyHint">Trả lời {name}</string>
     <string name="quickReplyHintNoName">Trả lời…</string>
     <string name="quickReplyExpand">Mở trong trình soạn thảo</string>
@@ -4477,13 +4477,13 @@
     <string name="eventServerNoAnswer">Máy chủ không phản hồi nên cuộc họp chưa được lưu. Hãy kiểm tra kết nối và nhấn “Lưu” lại.</string>
     <string name="offlineWillRetry">thư sẽ tự động được gửi khi kết nối trở lại</string>
     <string name="authAppPasswordRequired">Mật khẩu thông thường không dùng được: máy chủ chỉ cho ứng dụng thư đăng nhập bằng mật khẩu ứng dụng.</string>
-    <string name="searchInAll">Mọi nơi</string>
+    <string name="searchInAll">Tất cả các trường</string>
     <string name="searchInFrom">Từ</string>
     <string name="searchInTo">Đến</string>
     <string name="searchContactFrom">Email của người gửi</string>
     <string name="searchContactTo">Email gửi người nhận</string>
     <string name="startupFailed">Không thể khởi động ứng dụng</string>
-    <string name="uiAnimationsExpDesc">Thư mới hiện dần trong danh sách</string>
+    <string name="uiAnimationsExpDesc">Thư mới hiện dần, phản hồi của nút và đổi biểu tượng</string>
     <string name="uiAnimationsExpHint">Tính năng thử nghiệm: trên một số điện thoại hiệu ứng có thể bị giật — khi đó hãy tắt. Ảnh người gửi không bay vào thư đang mở. Ngay cả khi không bật công tắc này, màn hình và các mục vẫn chuyển giống nhau — trượt vào từ bên cạnh, như thư. «Giảm chuyển động» và cài đặt hệ thống «Xóa hiệu ứng động» cũng tắt các hiệu ứng này.</string>
     <string name="uiAnimationsReduced">Tắt: «Giảm chuyển động» đang bật</string>
     <string name="settingsSearchField">Tìm: phông chữ, chữ ký, âm thanh…</string>
@@ -4748,4 +4748,14 @@
     <string name="translateEngineGoogleDesc">Khoảng 60 ngôn ngữ</string>
     <string name="translateEngineBergamotDesc">Không dùng Google, 16 ngôn ngữ</string>
     <string name="translateEngineBergamotPhone">Dịch trên thiết bị bằng Bergamot (Mozilla), không dùng Google. Nội dung thư không rời khỏi thiết bị; ngôn ngữ được tải từ máy chủ Ogneliss.</string>
+    <string name="quickReplyWho">Trả lời cho ai</string>
+    <string name="quickReplyAllN">Tất cả · {n}</string>
+    <string name="searchLetters">Tìm thư</string>
+    <string name="searchHintWhat">Nhập tên, chủ đề hoặc một phần địa chỉ</string>
+    <string name="searchScopeBox">Trong hộp thư {name}</string>
+    <string name="searchScopeGroup">Trong nhóm {name}</string>
+    <string name="searchScopeAll">Trong tất cả hộp thư ({n})</string>
+    <string name="searchScopeTitle">Tìm ở đâu</string>
+    <string name="boxesOnTop">Hộp thư ở trên cùng</string>
+    <string name="boxesOnTopHint">Hàng hộp thư nằm phía trên các thư mục, không phải phía dưới</string>
 </resources>

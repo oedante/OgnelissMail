@@ -3007,7 +3007,7 @@
     <string name="widgetBgNone">Bez tła</string>
     <string name="widgetBgNoneHint">Tekst bezpośrednio na tapecie, dla jednolitych tapet</string>
     <string name="quickReplyBar">Szybka odpowiedź w wiadomościach i konwersacjach</string>
-    <string name="quickReplyBarDesc">Pole Odpowiedz… nad przyciskami wiadomości: wpisz tekst i dotknij Odpowiedz lub Odpowiedz wszystkim, aby wysłać krótką odpowiedź z powitaniem i podpisem. Przy pustym polu otwiera się pełny edytor</string>
+    <string name="quickReplyBarDesc">Pole „Odpowiedz…” pod wiadomością: wpisz tekst, sprawdź adresatów i naciśnij Wyślij — zostanie wysłana krótka odpowiedź z powitaniem i podpisem. Pełny edytor otwierają przyciski Odpowiedz i Odpowiedz wszystkim</string>
     <string name="quickReplyHint">Odpowiedz: {name}</string>
     <string name="quickReplyHintNoName">Odpowiedz…</string>
     <string name="quickReplyExpand">Otwórz w edytorze</string>
@@ -4558,13 +4558,13 @@
     <string name="eventServerNoAnswer">Serwer nie odpowiedział — spotkanie nie zostało zapisane. Sprawdź połączenie i ponownie naciśnij „Zapisz”.</string>
     <string name="offlineWillRetry">wiadomość wyśle się sama, gdy połączenie wróci</string>
     <string name="authAppPasswordRequired">Zwykłe hasło nie działa: serwer wpuszcza programy pocztowe tylko z hasłem aplikacji.</string>
-    <string name="searchInAll">Wszędzie</string>
+    <string name="searchInAll">Wszystkie pola</string>
     <string name="searchInFrom">Od</string>
     <string name="searchInTo">Do</string>
     <string name="searchContactFrom">E-maile od nadawcy</string>
     <string name="searchContactTo">E-maile do odbiorcy</string>
     <string name="startupFailed">Nie udało się uruchomić aplikacji</string>
-    <string name="uiAnimationsExpDesc">Nowe wiadomości płynnie pojawiają się na liście</string>
+    <string name="uiAnimationsExpDesc">Pojawianie się nowych wiadomości, reakcja przycisków i zmiana ikon</string>
     <string name="uiAnimationsExpHint">Funkcja testowa: na niektórych telefonach animacje mogą się zacinać — wtedy wyłącz. Zdjęcie nadawcy nie przelatuje do otwartej wiadomości. Także bez tego przełącznika ekrany i sekcje zmieniają się jednakowo — wsuwając się z boku, jak wiadomość. „Ogranicz ruch” i systemowe „Usuń animacje” również wyłączają te animacje.</string>
     <string name="uiAnimationsReduced">Wyłączone: włączono „Ogranicz ruch”</string>
     <string name="settingsSearchField">Szukaj: czcionka, podpis, dźwięk…</string>
@@ -4829,4 +4829,14 @@
     <string name="translateEngineGoogleDesc">Około 60 języków</string>
     <string name="translateEngineBergamotDesc">Bez Google, 16 języków</string>
     <string name="translateEngineBergamotPhone">Tłumaczenie na urządzeniu: Bergamot (Mozilla), bez Google. Tekst wiadomości nie opuszcza urządzenia, języki są pobierane z serwera Ogneliss.</string>
+    <string name="quickReplyWho">Komu odpowiedzieć</string>
+    <string name="quickReplyAllN">Wszystkim · {n}</string>
+    <string name="searchLetters">Szukaj wiadomości</string>
+    <string name="searchHintWhat">Wpisz nazwisko, temat lub część adresu</string>
+    <string name="searchScopeBox">W skrzynce {name}</string>
+    <string name="searchScopeGroup">W grupie {name}</string>
+    <string name="searchScopeAll">We wszystkich skrzynkach ({n})</string>
+    <string name="searchScopeTitle">Gdzie szukać</string>
+    <string name="boxesOnTop">Skrzynki u góry</string>
+    <string name="boxesOnTopHint">Rząd skrzynek znajduje się nad folderami, a nie pod nimi</string>
 </resources>

@@ -2975,7 +2975,7 @@
     <string name="widgetBgNone">Sans fond</string>
     <string name="widgetBgNoneHint">Texte directement sur le fond d\'écran, pour un fond uni</string>
     <string name="quickReplyBar">Réponse rapide dans le message et la conversation</string>
-    <string name="quickReplyBarDesc">Champ « Répondre… » au-dessus des boutons du message : saisissez un texte et touchez Répondre ou Répondre à tous pour envoyer une réponse courte avec salutation et signature. Champ vide : l’éditeur complet s’ouvre</string>
+    <string name="quickReplyBarDesc">Champ « Répondre… » sous le message : saisissez le texte, vérifiez les destinataires et touchez Envoyer — une réponse courte avec formule d’appel et signature est envoyée. Pour l’éditeur complet, utilisez Répondre et Répondre à tous</string>
     <string name="quickReplyHint">Répondre à {name}</string>
     <string name="quickReplyHintNoName">Répondre…</string>
     <string name="quickReplyExpand">Ouvrir dans l\'éditeur</string>
@@ -4510,13 +4510,13 @@
     <string name="eventServerNoAnswer">Le serveur n’a pas répondu : la réunion n’a pas été enregistrée. Vérifiez la connexion et appuyez de nouveau sur « Enregistrer ».</string>
     <string name="offlineWillRetry">le message partira automatiquement dès le retour de la connexion</string>
     <string name="authAppPasswordRequired">Le mot de passe habituel ne fonctionne pas : le serveur n\'accepte les applications de messagerie qu\'avec un mot de passe d\'application.</string>
-    <string name="searchInAll">Partout</string>
+    <string name="searchInAll">Tous les champs</string>
     <string name="searchInFrom">De</string>
     <string name="searchInTo">À</string>
     <string name="searchContactFrom">E-mails de l\'expéditeur</string>
     <string name="searchContactTo">E-mails au destinataire</string>
     <string name="startupFailed">Impossible de démarrer l\'application</string>
-    <string name="uiAnimationsExpDesc">Les nouveaux e-mails apparaissent en douceur dans la liste</string>
+    <string name="uiAnimationsExpDesc">Apparition des nouveaux e-mails, réaction des boutons et changement d’icônes</string>
     <string name="uiAnimationsExpHint">Fonction à l’essai : sur certains téléphones, les animations peuvent saccader — désactivez-la alors. La photo de l’expéditeur ne s’envole pas vers l’e-mail ouvert. Même sans cet interrupteur, écrans et sections changent de la même façon — en glissant de côté, comme un e-mail. « Réduire les animations » et le réglage système « Supprimer les animations » désactivent aussi ces animations.</string>
     <string name="uiAnimationsReduced">Désactivé : « Réduire les animations » est activé</string>
     <string name="settingsSearchField">Rechercher : police, signature, son…</string>
@@ -4781,4 +4781,14 @@
     <string name="translateEngineGoogleDesc">Environ 60 langues</string>
     <string name="translateEngineBergamotDesc">Sans Google, 16 langues</string>
     <string name="translateEngineBergamotPhone">Traduction sur l’appareil par Bergamot (Mozilla), sans Google. Le texte des messages ne quitte pas l’appareil ; les langues sont téléchargées depuis le serveur Ogneliss.</string>
+    <string name="quickReplyWho">À qui répondre</string>
+    <string name="quickReplyAllN">Tous · {n}</string>
+    <string name="searchLetters">Rechercher des e-mails</string>
+    <string name="searchHintWhat">Saisissez un nom, un objet ou une partie d’adresse</string>
+    <string name="searchScopeBox">Dans la boîte {name}</string>
+    <string name="searchScopeGroup">Dans le groupe {name}</string>
+    <string name="searchScopeAll">Dans toutes les boîtes ({n})</string>
+    <string name="searchScopeTitle">Où rechercher</string>
+    <string name="boxesOnTop">Boîtes en haut</string>
+    <string name="boxesOnTopHint">La rangée des boîtes est au-dessus des dossiers, et non en dessous</string>
 </resources>

@@ -23,7 +23,7 @@ import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../../../widgets/ui/app_radio_tile.dart';
 import '../../../widgets/ui/settings_group.dart';
-import '../../mail/providers/drawer_prefs.dart' show DrawerSection, hiddenDrawerSectionsProvider, menuOnRightProvider;
+import '../../mail/providers/drawer_prefs.dart' show boxesOnTopProvider, DrawerSection, hiddenDrawerSectionsProvider, menuOnRightProvider;
 import '../../mail/providers/start_screen.dart';
 import '../providers/settings_provider.dart';
 import '../providers/widget_prefs.dart';
@@ -32,6 +32,7 @@ import 'settings_split.dart' show SettingsInSplit;
 import '../../../services/mail/compose_style_service.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import 'own_font_pick.dart';
+import '../../../widgets/common/adaptive_layout.dart' show AdaptiveLayout;
 
 /// Тёплый фон страницы (в теме «Чтение» он и так везде).
 class WarmPageSection extends ConsumerWidget {
@@ -286,6 +287,16 @@ class PhoneLayoutSections extends ConsumerWidget {
             title: title,
             value: !hidden.contains(section),
             onChanged: (v) => ref.read(hiddenDrawerSectionsProvider.notifier).setVisible(section, v),
+          ),
+        // Планшет и компьютер: ряд ящиков над папками или под ними.
+        if (AppBottomBar.desktopPlatform || AdaptiveLayout.isTablet(context))
+          SettingsSwitchItem(
+            key: const ValueKey('drawerBoxesOnTop'),
+            icon: AppIcons.account_circle,
+            title: l10n.tr('boxesOnTop'),
+            subtitle: l10n.tr('boxesOnTopHint'),
+            value: ref.watch(boxesOnTopProvider) ?? !AppBottomBar.desktopPlatform,
+            onChanged: ref.read(boxesOnTopProvider.notifier).set,
           ),
       ]),
       // ── Меню ящиков и папок (телефон, 1.6.40) ──

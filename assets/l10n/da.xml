@@ -2969,7 +2969,7 @@
     <string name="widgetBgNone">Ingen baggrund</string>
     <string name="widgetBgNoneHint">Tekst direkte på baggrundsbilledet, til ensfarvede baggrunde</string>
     <string name="quickReplyBar">Hurtigt svar i mails og samtaler</string>
-    <string name="quickReplyBarDesc">Et felt med Svar… over mailens knapper: skriv en tekst, og tryk på Svar eller Svar til alle for at sende et kort svar med hilsen og signatur. Hvis feltet er tomt, åbnes den fulde editor</string>
+    <string name="quickReplyBarDesc">Feltet »Besvar…« under mailen: skriv en tekst, tjek modtagerne, og tryk på Send — der sendes et kort svar med hilsen og signatur. Brug Besvar og Svar alle for at åbne det fulde redigeringsvindue</string>
     <string name="quickReplyHint">Svar til {name}</string>
     <string name="quickReplyHintNoName">Svar…</string>
     <string name="quickReplyExpand">Åbn i editoren</string>
@@ -4504,13 +4504,13 @@
     <string name="eventServerNoAnswer">Serveren svarede ikke, så mødet blev ikke gemt. Tjek forbindelsen, og tryk på »Gem« igen.</string>
     <string name="offlineWillRetry">beskeden sendes automatisk, når forbindelsen er tilbage</string>
     <string name="authAppPasswordRequired">Den almindelige adgangskode virker ikke: serveren lukker kun mailapps ind med en appadgangskode.</string>
-    <string name="searchInAll">Overalt</string>
+    <string name="searchInAll">Alle felter</string>
     <string name="searchInFrom">Fra</string>
     <string name="searchInTo">Til</string>
     <string name="searchContactFrom">Mails fra afsender</string>
     <string name="searchContactTo">Mails til modtager</string>
     <string name="startupFailed">Appen kunne ikke starte</string>
-    <string name="uiAnimationsExpDesc">Nye e-mails glider blødt ind på listen</string>
+    <string name="uiAnimationsExpDesc">Nye mails toner ind, knapper reagerer, og ikoner skifter</string>
     <string name="uiAnimationsExpHint">Testfunktion: På nogle telefoner kan animationer hakke — slå den så fra. Afsenderens billede flyver ikke ind i den åbnede e-mail. Også uden denne kontakt skifter skærme og sektioner på samme måde — de glider ind fra siden som en e-mail. »Reducér bevægelse« og systemindstillingen »Fjern animationer« slår også disse animationer fra.</string>
     <string name="uiAnimationsReduced">Fra: »Reducér bevægelse« er slået til</string>
     <string name="settingsSearchField">Søg: skrift, signatur, lyd…</string>
@@ -4775,4 +4775,14 @@
     <string name="translateEngineGoogleDesc">Omkring 60 sprog</string>
     <string name="translateEngineBergamotDesc">Uden Google, 16 sprog</string>
     <string name="translateEngineBergamotPhone">Oversættelse på enheden med Bergamot (Mozilla), uden Google. Mailteksten forlader ikke enheden; sprog hentes fra Ogneliss-serveren.</string>
+    <string name="quickReplyWho">Hvem skal have svar</string>
+    <string name="quickReplyAllN">Alle · {n}</string>
+    <string name="searchLetters">Søg i mails</string>
+    <string name="searchHintWhat">Skriv et navn, et emne eller en del af en adresse</string>
+    <string name="searchScopeBox">I postkassen {name}</string>
+    <string name="searchScopeGroup">I gruppen {name}</string>
+    <string name="searchScopeAll">I alle postkasser ({n})</string>
+    <string name="searchScopeTitle">Hvor skal der søges</string>
+    <string name="boxesOnTop">Postkasser øverst</string>
+    <string name="boxesOnTopHint">Rækken med postkasser er over mapperne i stedet for under dem</string>
 </resources>

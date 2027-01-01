@@ -112,11 +112,18 @@
     } catch (e) {}
   }
   // Выбран текст с разными шрифтами или размерами — на панели «—», а не
-  // шрифт начала выделения (01.01.2027). Стили смотрим не больше чем у 300
-  // кусков текста.
+  // шрифт начала выделения (01.01.2027). Смотрим порциями по 300 кусков
+  // текста, чтобы не задерживать набор; пока проверено не всё, на панели тоже
+  // «—»: до ревью 01.01.2027 отличие дальше 300-го куска не замечалось.
   var mixedTimer = null;
+  var mixedRun = 0;
+  var MIXED = { fontfamily: 'fontFamily', fontsize: 'fontSize' };
+  function mixedLabel(name) {
+    return document.querySelector('[data-mce-name="' + name + '"] .tox-tbtn__select-label');
+  }
   function mixedLabels() {
     if (mixedTimer) clearTimeout(mixedTimer);
+    var run = ++mixedRun;
     mixedTimer = setTimeout(function () {
       mixedTimer = null;
       try {
@@ -126,21 +133,49 @@
         var root = r.commonAncestorContainer;
         if (root.nodeType === 3) return;
         var walk = ed.getDoc().createTreeWalker(root, 4);
-        var seen = { fontfamily: {}, fontsize: {} };
-        for (var n = walk.nextNode(), i = 0; n && i < 300; n = walk.nextNode()) {
-          if (!r.intersectsNode(n) || !plain(n.data)) continue;
-          if (n === r.startContainer && r.startOffset >= n.length) continue;
-          if (n === r.endContainer && r.endOffset === 0) continue;
-          i++;
-          var cs = win.getComputedStyle(n.parentNode);
-          seen.fontfamily[cs.fontFamily] = 1;
-          seen.fontsize[cs.fontSize] = 1;
-        }
-        for (var name in seen) {
-          if (Object.keys(seen[name]).length < 2) continue;
-          var label = document.querySelector('[data-mce-name="' + name + '"] .tox-tbtn__select-label');
-          if (label) label.textContent = '\u2014';
-        }
+        // Начать с начала выделения, а не с начала письма.
+        var first = r.startContainer.nodeType === 3 ? r.startContainer : r.startContainer.childNodes[r.startOffset];
+        if (first && first !== root && root.contains(first)) walk.currentNode = first;
+        var n = first && first.nodeType === 3 && root.contains(first) ? first : walk.nextNode();
+        var seen = {};
+        var mixed = {};
+        var shown = {};
+        var part = function () {
+          // Выделение сменилось — прежняя проверка не нужна.
+          if (run !== mixedRun || !ed) return;
+          try {
+            for (var i = 0; n && i < 300; n = walk.nextNode(), i++) {
+              if (!r.intersectsNode(n)) {
+                if (r.comparePoint(n, 0) > 0) n = null;
+                if (!n) break;
+                continue;
+              }
+              if (!plain(n.data)) continue;
+              if (n === r.startContainer && r.startOffset >= n.length) continue;
+              if (n === r.endContainer && r.endOffset === 0) continue;
+              var cs = win.getComputedStyle(n.parentNode);
+              for (var k in MIXED) {
+                var v = cs[MIXED[k]];
+                if (seen[k] === undefined) seen[k] = v;
+                else if (seen[k] !== v) mixed[k] = true;
+              }
+              if (mixed.fontfamily && mixed.fontsize) n = null;
+              if (!n) break;
+            }
+            for (var name in MIXED) {
+              var label = mixedLabel(name);
+              if (!label) continue;
+              if (n || mixed[name]) {
+                if (shown[name] === undefined) shown[name] = label.textContent;
+                label.textContent = '\u2014';
+              } else if (shown[name] !== undefined) {
+                label.textContent = shown[name];
+              }
+            }
+            if (n) setTimeout(part, 0);
+          } catch (e) {}
+        };
+        part();
       } catch (e) {}
     }, 0);
   }

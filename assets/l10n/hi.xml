@@ -2968,7 +2968,7 @@
     <string name="widgetBgNone">बिना बैकग्राउंड</string>
     <string name="widgetBgNoneHint">टेक्स्ट सीधे वॉलपेपर पर, सादे वॉलपेपर के लिए</string>
     <string name="quickReplyBar">ईमेल और बातचीत में त्वरित जवाब</string>
-    <string name="quickReplyBarDesc">ईमेल के बटन के ऊपर जवाब दें… फ़ील्ड: टेक्स्ट लिखें और जवाब दें या सभी को जवाब दें पर टैप करके अभिवादन और हस्ताक्षर के साथ छोटा जवाब भेजें। फ़ील्ड खाली हो तो पूरा एडिटर खुलता है</string>
+    <string name="quickReplyBarDesc">संदेश के नीचे “जवाब दें…” फ़ील्ड: टेक्स्ट लिखें, देखें कि यह किसे जाएगा, और भेजें पर टैप करें — अभिवादन और हस्ताक्षर के साथ छोटा जवाब भेजा जाएगा। पूरे एडिटर के लिए जवाब दें और सभी को जवाब दें का उपयोग करें</string>
     <string name="quickReplyHint">{name} को जवाब दें</string>
     <string name="quickReplyHintNoName">जवाब दें…</string>
     <string name="quickReplyExpand">एडिटर में खोलें</string>
@@ -4503,13 +4503,13 @@
     <string name="eventServerNoAnswer">सर्वर ने जवाब नहीं दिया, इसलिए मीटिंग सेव नहीं हुई। कनेक्शन जाँचें और फिर से “सेव करें” पर टैप करें।</string>
     <string name="offlineWillRetry">कनेक्शन लौटने पर संदेश अपने आप भेज दिया जाएगा</string>
     <string name="authAppPasswordRequired">सामान्य पासवर्ड काम नहीं करेगा: सर्वर मेल ऐप्स को केवल ऐप पासवर्ड से ही आने देता है।</string>
-    <string name="searchInAll">हर जगह</string>
+    <string name="searchInAll">सभी फ़ील्ड</string>
     <string name="searchInFrom">प्रेषक</string>
     <string name="searchInTo">प्राप्तकर्ता</string>
     <string name="searchContactFrom">प्रेषक के ईमेल</string>
     <string name="searchContactTo">प्राप्तकर्ता को ईमेल</string>
     <string name="startupFailed">ऐप शुरू नहीं हो सका</string>
-    <string name="uiAnimationsExpDesc">नए ईमेल सूची में धीरे से दिखते हैं</string>
+    <string name="uiAnimationsExpDesc">नए ईमेल का धीरे से दिखना, बटनों की प्रतिक्रिया और आइकन बदलना</string>
     <string name="uiAnimationsExpHint">परीक्षण सुविधा: कुछ फ़ोन पर एनिमेशन अटक सकते हैं — तब इसे बंद करें। ईमेल खोलने पर भेजने वाले की फ़ोटो उड़कर नहीं जाती। इस स्विच के बिना भी स्क्रीन और अनुभाग एक ही तरह बदलते हैं — ईमेल की तरह किनारे से खिसककर। «गति कम करें» और सिस्टम की «एनिमेशन हटाएँ» सेटिंग इन एनिमेशन को भी बंद कर देती हैं।</string>
     <string name="uiAnimationsReduced">बंद: «गति कम करें» चालू है</string>
     <string name="settingsSearchField">खोजें: फ़ॉन्ट, हस्ताक्षर, ध्वनि…</string>
@@ -4774,4 +4774,14 @@
     <string name="translateEngineGoogleDesc">लगभग 60 भाषाएँ</string>
     <string name="translateEngineBergamotDesc">Google के बिना, 16 भाषाएँ</string>
     <string name="translateEngineBergamotPhone">डिवाइस पर अनुवाद — Bergamot (Mozilla), Google के बिना। ईमेल का टेक्स्ट डिवाइस से बाहर नहीं जाता; भाषाएँ Ogneliss सर्वर से डाउनलोड होती हैं।</string>
+    <string name="quickReplyWho">किसे जवाब दें</string>
+    <string name="quickReplyAllN">सभी · {n}</string>
+    <string name="searchLetters">ईमेल खोजें</string>
+    <string name="searchHintWhat">नाम, विषय या पते का हिस्सा लिखें</string>
+    <string name="searchScopeBox">मेलबॉक्स {name} में</string>
+    <string name="searchScopeGroup">समूह {name} में</string>
+    <string name="searchScopeAll">सभी मेलबॉक्स में ({n})</string>
+    <string name="searchScopeTitle">कहाँ खोजें</string>
+    <string name="boxesOnTop">मेलबॉक्स ऊपर</string>
+    <string name="boxesOnTopHint">मेलबॉक्स की पंक्ति फ़ोल्डरों के नीचे नहीं, ऊपर रहती है</string>
 </resources>

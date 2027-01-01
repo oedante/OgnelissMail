@@ -2950,7 +2950,7 @@
     <string name="widgetBgNone">无背景</string>
     <string name="widgetBgNoneHint">文字直接显示在壁纸上，适合纯色壁纸</string>
     <string name="quickReplyBar">在邮件和会话中快速回复</string>
-    <string name="quickReplyBarDesc">邮件按钮上方的“回复…”输入框：输入文字后点按“回复”或“全部回复”，即可发送带问候语和签名的简短回复。输入框为空时，将打开完整编辑器</string>
+    <string name="quickReplyBarDesc">邮件下方的“回复…”输入框：输入内容，确认收件人，然后点按“发送”，即可发出带问候语和签名的简短回复。如需完整编辑器，请使用“回复”和“全部回复”</string>
     <string name="quickReplyHint">回复 {name}</string>
     <string name="quickReplyHintNoName">回复…</string>
     <string name="quickReplyExpand">在编辑器中打开</string>
@@ -4477,13 +4477,13 @@
     <string name="eventServerNoAnswer">服务器没有响应，会议未保存。请检查网络连接，然后再次点按“保存”。</string>
     <string name="offlineWillRetry">连接恢复后，邮件将自动发送</string>
     <string name="authAppPasswordRequired">普通密码无法使用：服务器只允许邮件应用使用应用专用密码登录。</string>
-    <string name="searchInAll">全部</string>
+    <string name="searchInAll">所有字段</string>
     <string name="searchInFrom">发件人</string>
     <string name="searchInTo">收件人</string>
     <string name="searchContactFrom">发件人的邮件</string>
     <string name="searchContactTo">发给收件人的邮件</string>
     <string name="startupFailed">无法启动应用</string>
-    <string name="uiAnimationsExpDesc">新邮件在列表中淡入</string>
+    <string name="uiAnimationsExpDesc">新邮件渐显、按钮反馈和图标切换</string>
     <string name="uiAnimationsExpHint">试用功能：部分手机上动画可能卡顿，此时请关闭。打开邮件时发件人头像不会飞入。即使不开此开关，屏幕和各分区也以同样方式切换——像邮件一样从侧面滑入。「减少动态效果」和系统的「移除动画」也会关闭这些动画。</string>
     <string name="uiAnimationsReduced">已关闭：「减少动态效果」已开启</string>
     <string name="settingsSearchField">搜索：字体、签名、声音…</string>
@@ -4748,4 +4748,14 @@
     <string name="translateEngineGoogleDesc">约 60 种语言</string>
     <string name="translateEngineBergamotDesc">不使用 Google，16 种语言</string>
     <string name="translateEngineBergamotPhone">由 Bergamot (Mozilla) 在设备上翻译，不使用 Google。邮件文字不会离开设备，语言包从 Ogneliss 服务器下载。</string>
+    <string name="quickReplyWho">回复给谁</string>
+    <string name="quickReplyAllN">所有人 · {n}</string>
+    <string name="searchLetters">搜索邮件</string>
+    <string name="searchHintWhat">输入姓名、主题或部分地址</string>
+    <string name="searchScopeBox">在邮箱 {name} 中</string>
+    <string name="searchScopeGroup">在分组 {name} 中</string>
+    <string name="searchScopeAll">在所有邮箱中（{n}）</string>
+    <string name="searchScopeTitle">搜索位置</string>
+    <string name="boxesOnTop">邮箱置顶</string>
+    <string name="boxesOnTopHint">邮箱行显示在文件夹上方，而不是下方</string>
 </resources>

@@ -2994,7 +2994,7 @@
     <string name="widgetBgNone">Bez pozadí</string>
     <string name="widgetBgNoneHint">Text přímo na tapetě, pro jednobarevné tapety</string>
     <string name="quickReplyBar">Rychlá odpověď ve zprávách a konverzacích</string>
-    <string name="quickReplyBarDesc">Pole Odpovědět… nad tlačítky zprávy: napište text a klepnutím na Odpovědět nebo Odpovědět všem odešlete krátkou odpověď s oslovením a podpisem. S prázdným polem se otevře celý editor</string>
+    <string name="quickReplyBarDesc">Pole „Odpovědět…“ pod zprávou: napište text, zkontrolujte příjemce a klepněte na Odeslat — odešle se krátká odpověď s oslovením a podpisem. Úplný editor otevřou tlačítka Odpovědět a Odpovědět všem</string>
     <string name="quickReplyHint">Odpovědět: {name}</string>
     <string name="quickReplyHintNoName">Odpovědět…</string>
     <string name="quickReplyExpand">Otevřít v editoru</string>
@@ -4537,13 +4537,13 @@
     <string name="eventServerNoAnswer">Server neodpověděl – schůzka nebyla uložena. Zkontrolujte připojení a znovu klepněte na „Uložit“.</string>
     <string name="offlineWillRetry">zpráva se odešle sama, až se spojení obnoví</string>
     <string name="authAppPasswordRequired">Běžné heslo nefunguje: server pouští poštovní aplikace jen s heslem aplikace.</string>
-    <string name="searchInAll">Všude</string>
+    <string name="searchInAll">Všechna pole</string>
     <string name="searchInFrom">Od</string>
     <string name="searchInTo">Komu</string>
     <string name="searchContactFrom">E-maily od odesílatele</string>
     <string name="searchContactTo">E-maily příjemci</string>
     <string name="startupFailed">Aplikaci se nepodařilo spustit</string>
-    <string name="uiAnimationsExpDesc">Nové e-maily se plynule objeví v seznamu</string>
+    <string name="uiAnimationsExpDesc">Zobrazování nových e-mailů, odezva tlačítek a změna ikon</string>
     <string name="uiAnimationsExpHint">Zkušební funkce: na některých telefonech se animace mohou trhat — pak ji vypněte. Fotka odesílatele do otevřeného e-mailu nepřelétá. I bez tohoto přepínače se obrazovky a sekce mění stejně — zasunutím z boku, jako e-mail. „Omezit pohyb“ a systémové „Odstranit animace“ vypínají i tyto animace.</string>
     <string name="uiAnimationsReduced">Vypnuto: je zapnuto „Omezit pohyb“</string>
     <string name="settingsSearchField">Hledat: písmo, podpis, zvuk…</string>
@@ -4808,4 +4808,14 @@
     <string name="translateEngineGoogleDesc">Asi 60 jazyků</string>
     <string name="translateEngineBergamotDesc">Bez Googlu, 16 jazyků</string>
     <string name="translateEngineBergamotPhone">Překlad v zařízení pomocí Bergamot (Mozilla), bez Googlu. Text zpráv neopouští zařízení, jazyky se stahují ze serveru Ogneliss.</string>
+    <string name="quickReplyWho">Komu odpovědět</string>
+    <string name="quickReplyAllN">Všem · {n}</string>
+    <string name="searchLetters">Hledat e-maily</string>
+    <string name="searchHintWhat">Zadejte jméno, předmět nebo část adresy</string>
+    <string name="searchScopeBox">Ve schránce {name}</string>
+    <string name="searchScopeGroup">Ve skupině {name}</string>
+    <string name="searchScopeAll">Ve všech schránkách ({n})</string>
+    <string name="searchScopeTitle">Kde hledat</string>
+    <string name="boxesOnTop">Schránky nahoře</string>
+    <string name="boxesOnTopHint">Řada schránek je nad složkami, ne pod nimi</string>
 </resources>

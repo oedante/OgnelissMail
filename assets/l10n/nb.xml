@@ -2969,7 +2969,7 @@
     <string name="widgetBgNone">Ingen bakgrunn</string>
     <string name="widgetBgNoneHint">Tekst rett på bakgrunnsbildet, for ensfargede bakgrunner</string>
     <string name="quickReplyBar">Hurtigsvar i meldinger og samtaler</string>
-    <string name="quickReplyBarDesc">Et Svar …-felt over knappene under meldingen: skriv en tekst og trykk på Svar eller Svar til alle for å sende et kort svar med hilsen og signatur. Med tomt felt åpnes hele redigeringen</string>
+    <string name="quickReplyBarDesc">Feltet «Svar…» under e-posten: skriv en tekst, sjekk mottakerne og trykk på Send — et kort svar med hilsen og signatur sendes. Bruk Svar og Svar alle for den fullstendige redigeringen</string>
     <string name="quickReplyHint">Svar til {name}</string>
     <string name="quickReplyHintNoName">Svar…</string>
     <string name="quickReplyExpand">Åpne i redigering</string>
@@ -4504,13 +4504,13 @@
     <string name="eventServerNoAnswer">Serveren svarte ikke, så møtet ble ikke lagret. Sjekk tilkoblingen og trykk på «Lagre» igjen.</string>
     <string name="offlineWillRetry">meldingen sendes automatisk når forbindelsen er tilbake</string>
     <string name="authAppPasswordRequired">Det vanlige passordet fungerer ikke: serveren slipper bare inn e-postapper med et appassord.</string>
-    <string name="searchInAll">Overalt</string>
+    <string name="searchInAll">Alle felt</string>
     <string name="searchInFrom">Fra</string>
     <string name="searchInTo">Til</string>
     <string name="searchContactFrom">E-post fra avsender</string>
     <string name="searchContactTo">E-post til mottaker</string>
     <string name="startupFailed">Appen kunne ikke starte</string>
-    <string name="uiAnimationsExpDesc">Nye e-poster glir mykt inn i listen</string>
+    <string name="uiAnimationsExpDesc">Nye e-poster tones inn, knapper reagerer og ikoner skifter</string>
     <string name="uiAnimationsExpHint">Testfunksjon: På noen telefoner kan animasjoner hakke — slå den av da. Avsenderens bilde flyr ikke inn i den åpnede e-posten. Også uten denne bryteren bytter skjermer og seksjoner på samme måte — de glir inn fra siden, som en e-post. «Reduser bevegelse» og systeminnstillingen «Fjern animasjoner» slår også av disse animasjonene.</string>
     <string name="uiAnimationsReduced">Av: «Reduser bevegelse» er på</string>
     <string name="settingsSearchField">Søk: skrift, signatur, lyd…</string>
@@ -4775,4 +4775,14 @@
     <string name="translateEngineGoogleDesc">Omtrent 60 språk</string>
     <string name="translateEngineBergamotDesc">Uten Google, 16 språk</string>
     <string name="translateEngineBergamotPhone">Oversettelse på enheten med Bergamot (Mozilla), uten Google. Meldingsteksten forlater ikke enheten; språk lastes ned fra Ogneliss-serveren.</string>
+    <string name="quickReplyWho">Hvem skal få svar</string>
+    <string name="quickReplyAllN">Alle · {n}</string>
+    <string name="searchLetters">Søk i e-post</string>
+    <string name="searchHintWhat">Skriv et navn, et emne eller en del av en adresse</string>
+    <string name="searchScopeBox">I postkassen {name}</string>
+    <string name="searchScopeGroup">I gruppen {name}</string>
+    <string name="searchScopeAll">I alle postkasser ({n})</string>
+    <string name="searchScopeTitle">Hvor skal det søkes</string>
+    <string name="boxesOnTop">Postkasser øverst</string>
+    <string name="boxesOnTopHint">Raden med postkasser er over mappene, ikke under</string>
 </resources>

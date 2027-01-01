@@ -10,7 +10,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'dart:ui' as ui;
-import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/rendering.dart' show RenderFittedBox, RenderParagraph;
 import 'package:ogneliss/core/security/certificate_pinning_service.dart';
 import 'package:ogneliss/core/navigation/app_router.dart' show appRouterProvider;
 
@@ -86,6 +86,7 @@ import 'package:ogneliss/features/my_day/weather_view.dart' show showWeatherShee
 import 'package:ogneliss/services/weather/weather_service.dart';
 import 'package:ogneliss/features/settings/providers/settings_provider.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
+import 'package:ogneliss/l10n/strings_store.dart';
 import 'package:ogneliss/services/archive/archive_container.dart';
 import 'package:ogneliss/services/archive/archive_db.dart';
 import 'package:ogneliss/services/archive/archive_vault.dart';
@@ -2188,15 +2189,20 @@ void main() {
   //   flutter test tool/shots/shots_test.dart --plain-name "обход —" --update-goldens
   final report = File('tool/shots/out/audit_${Platform.environment['AUDIT'] ?? 'all'}.txt');
   final only = Platform.environment['AUDIT']?.split(',');
-  for (final (tag, size, scale, lang, dark, shot) in const [
-    ('phone', Size(393, 852), 1.0, 'ru', false, true),
-    ('dark', Size(393, 852), 1.0, 'ru', true, true),
-    ('small', Size(320, 640), 2.0, 'ru', false, true),
-    ('de', Size(360, 780), 1.3, 'de', false, false),
-    ('ar', Size(360, 780), 1.0, 'ar', false, false),
-    ('tablet', Size(1194, 834), 1.0, 'ru', false, true),
+  for (final (tag, size, scale, lang, dark, shot) in [
+    ('phone', const Size(393, 852), 1.0, 'ru', false, true),
+    ('dark', const Size(393, 852), 1.0, 'ru', true, true),
+    ('small', const Size(320, 640), 2.0, 'ru', false, true),
+    ('de', const Size(360, 780), 1.3, 'de', false, false),
+    ('ar', const Size(360, 780), 1.0, 'ar', false, false),
+    ('tablet', const Size(1194, 834), 1.0, 'ru', false, true),
+    // Основные языки на узком телефоне (01.01.2027, просьба владельца:
+    // «подписи не прыгают, не съезжают и не ломают интерфейс»):
+    //   AUDIT=l-de,l-fr flutter test … --plain-name "обход —"
+    for (final l in ['ru', 'en', 'de', 'fr', 'es', 'pt', 'it', 'pl', 'tr', 'zh', 'ja', 'ko', 'ar'])
+      ('l-$l', const Size(360, 780), 1.0, l, false, true),
   ]) {
-    if (only != null && !only.contains(tag)) continue;
+    if (only != null ? !only.contains(tag) : tag.startsWith('l-')) continue;
     for (final route in _auditRoutes) {
       testWidgets('обход — $tag $route', (tester) async {
         SharedPreferences.setMockInitialValues(
@@ -2295,6 +2301,7 @@ void main() {
             if (t.didExceedMaxLines) found.add('ОБРЕЗАН $where «${t.text.toPlainText()}»');
           }
         }
+        if (tag.startsWith('l-')) found.addAll(_labelFaults(tester, lang));
         if (tag == 'phone' || tag == 'dark') {
           final h = tester.ensureSemantics();
           await tester.pump();
@@ -2336,6 +2343,71 @@ void main() {
         await tester.runAsync(db.close);
         report.writeAsStringSync('== $tag $route\n${found.map((f) => '  $f\n').join()}', mode: FileMode.append);
       });
+    }
+  }
+}
+
+/// Русские строки приложения: нашлись на другом языке — забыт перевод.
+final _russian = StringsStore.parse(File('assets/l10n/ru.xml').readAsStringSync()).strings.values.toSet();
+
+/// Подписи, которым тесно: обрезаны, разорваны посреди слова, кнопка в
+/// несколько строк, сильно ужаты. Письма и имена в демонстрационной базе —
+/// по-русски, поэтому на других языках кириллица — содержимое, не подпись.
+Iterable<String> _labelFaults(WidgetTester tester, String lang) sync* {
+  final cyrillic = RegExp('[а-яё]', caseSensitive: false);
+  final letter = RegExp(r'\p{L}', unicode: true);
+  final cjk = const {'zh', 'ja', 'ko'}.contains(lang);
+  final inButton = tester
+      .renderObjectList<RenderParagraph>(
+          find.descendant(of: find.bySubtype<ButtonStyleButton>(), matching: find.byType(RichText)))
+      .toSet();
+  for (final t in tester.renderObjectList<RenderParagraph>(find.byType(RichText))) {
+    if (!t.hasSize || t.size.isEmpty) continue;
+    final text = t.text.toPlainText();
+    // Значок — один знак шрифта символов; U+FFFC — виджет внутри текста.
+    if (text.trim().length < 2 || text.contains('\uFFFC')) continue;
+    if (lang != 'ru' && cyrillic.hasMatch(text)) {
+      if (_russian.contains(text) && !const {'Входящие', 'Русский'}.contains(text)) yield 'ПО-РУССКИ «$text»';
+      continue;
+    }
+    if (t.didExceedMaxLines) yield 'ОБРЕЗАНО «$text»';
+    final p = TextPainter(
+      text: t.text,
+      textAlign: t.textAlign,
+      textDirection: t.textDirection,
+      textScaler: t.textScaler,
+      strutStyle: t.strutStyle,
+      maxLines: t.maxLines,
+    )..layout(maxWidth: t.constraints.maxWidth);
+    final lines = p.computeLineMetrics().length;
+    if (lines > 1 && inButton.contains(t)) yield 'КНОПКА, СТРОК $lines «$text»';
+    if (lines > 1 && !cjk) {
+      for (var at = 0;;) {
+        final end = p.getLineBoundary(TextPosition(offset: at)).end;
+        if (end <= at || end >= text.length) break;
+        if (letter.hasMatch(text[end - 1]) && letter.hasMatch(text[end])) {
+          yield 'РАЗРЫВ СЛОВА «${text.substring(0, end)}|${text.substring(end)}»';
+          break;
+        }
+        at = end;
+      }
+    }
+    p.dispose();
+  }
+  for (final f in tester.renderObjectList<RenderFittedBox>(find.byType(FittedBox))) {
+    final c = f.child;
+    if (c == null || !c.hasSize || !f.hasSize || c.size.width <= 0 || f.size.width <= 0) continue;
+    final k = f.size.width / c.size.width;
+    if (k >= 0.8) continue;
+    final texts = <String>[];
+    void walk(RenderObject o) {
+      if (o is RenderParagraph && o.text.toPlainText().trim().length > 1) texts.add(o.text.toPlainText());
+      o.visitChildren(walk);
+    }
+
+    walk(c);
+    if (texts.isNotEmpty && (lang == 'ru' || !texts.any(cyrillic.hasMatch))) {
+      yield 'УЖАТО ${(k * 100).round()} % «${texts.join(' ')}»';
     }
   }
 }

@@ -2950,7 +2950,7 @@
     <string name="widgetBgNone">ไม่มีพื้นหลัง</string>
     <string name="widgetBgNoneHint">ข้อความอยู่บนวอลเปเปอร์โดยตรง เหมาะกับวอลเปเปอร์เรียบ ๆ</string>
     <string name="quickReplyBar">ตอบกลับด่วนในอีเมลและการสนทนา</string>
-    <string name="quickReplyBarDesc">ช่อง ตอบกลับ… เหนือปุ่มของอีเมล: พิมพ์ข้อความแล้วแตะ ตอบกลับ หรือ ตอบทั้งหมด เพื่อส่งคำตอบสั้น ๆ พร้อมคำขึ้นต้นและลายเซ็น หากช่องว่างอยู่ จะเปิดหน้าเขียนเต็ม</string>
+    <string name="quickReplyBarDesc">ช่อง “ตอบกลับ…” ใต้ข้อความ: พิมพ์ข้อความ ตรวจสอบผู้รับ แล้วแตะส่ง ระบบจะส่งคำตอบสั้น ๆ พร้อมคำทักทายและลายเซ็น หากต้องการตัวแก้ไขแบบเต็ม ให้ใช้ตอบกลับและตอบกลับทั้งหมด</string>
     <string name="quickReplyHint">ตอบกลับ {name}</string>
     <string name="quickReplyHintNoName">ตอบกลับ…</string>
     <string name="quickReplyExpand">เปิดในหน้าเขียน</string>
@@ -4477,13 +4477,13 @@
     <string name="eventServerNoAnswer">เซิร์ฟเวอร์ไม่ตอบสนอง จึงยังไม่ได้บันทึกการประชุม ตรวจสอบการเชื่อมต่อแล้วแตะ “บันทึก” อีกครั้ง</string>
     <string name="offlineWillRetry">ข้อความจะถูกส่งโดยอัตโนมัติเมื่อการเชื่อมต่อกลับมา</string>
     <string name="authAppPasswordRequired">รหัสผ่านปกติใช้ไม่ได้: เซิร์ฟเวอร์อนุญาตแอปอีเมลด้วยรหัสผ่านสำหรับแอปเท่านั้น</string>
-    <string name="searchInAll">ทั้งหมด</string>
+    <string name="searchInAll">ทุกช่อง</string>
     <string name="searchInFrom">จาก</string>
     <string name="searchInTo">ถึง</string>
     <string name="searchContactFrom">อีเมลจากผู้ส่ง</string>
     <string name="searchContactTo">อีเมลถึงผู้รับ</string>
     <string name="startupFailed">ไม่สามารถเริ่มแอปได้</string>
-    <string name="uiAnimationsExpDesc">อีเมลใหม่ค่อยๆ ปรากฏในรายการ</string>
+    <string name="uiAnimationsExpDesc">อีเมลใหม่ค่อย ๆ ปรากฏ การตอบสนองของปุ่ม และการเปลี่ยนไอคอน</string>
     <string name="uiAnimationsExpHint">ฟีเจอร์ทดลอง: ในโทรศัพท์บางรุ่นแอนิเมชันอาจกระตุก — หากเป็นเช่นนั้นให้ปิด รูปผู้ส่งจะไม่ลอยไปยังอีเมลที่เปิด แม้ไม่เปิดสวิตช์นี้ หน้าจอและส่วนต่างๆ ก็เปลี่ยนแบบเดียวกัน คือเลื่อนเข้ามาจากด้านข้างเหมือนอีเมล «ลดการเคลื่อนไหว» และการตั้งค่าระบบ «นำแอนิเมชันออก» จะปิดแอนิเมชันเหล่านี้ด้วย</string>
     <string name="uiAnimationsReduced">ปิดอยู่: เปิด «ลดการเคลื่อนไหว» ไว้</string>
     <string name="settingsSearchField">ค้นหา: แบบอักษร ลายเซ็น เสียง…</string>
@@ -4748,4 +4748,14 @@
     <string name="translateEngineGoogleDesc">ประมาณ 60 ภาษา</string>
     <string name="translateEngineBergamotDesc">ไม่ใช้ Google, 16 ภาษา</string>
     <string name="translateEngineBergamotPhone">แปลบนอุปกรณ์ด้วย Bergamot (Mozilla) โดยไม่ใช้ Google ข้อความอีเมลไม่ออกจากอุปกรณ์ และภาษาจะดาวน์โหลดจากเซิร์ฟเวอร์ Ogneliss</string>
+    <string name="quickReplyWho">ตอบกลับถึงใคร</string>
+    <string name="quickReplyAllN">ทุกคน · {n}</string>
+    <string name="searchLetters">ค้นหาอีเมล</string>
+    <string name="searchHintWhat">พิมพ์ชื่อ หัวเรื่อง หรือบางส่วนของที่อยู่</string>
+    <string name="searchScopeBox">ในกล่องจดหมาย {name}</string>
+    <string name="searchScopeGroup">ในกลุ่ม {name}</string>
+    <string name="searchScopeAll">ในกล่องจดหมายทั้งหมด ({n})</string>
+    <string name="searchScopeTitle">ค้นหาที่ไหน</string>
+    <string name="boxesOnTop">กล่องจดหมายอยู่ด้านบน</string>
+    <string name="boxesOnTopHint">แถวกล่องจดหมายอยู่เหนือโฟลเดอร์ ไม่ใช่ด้านล่าง</string>
 </resources>

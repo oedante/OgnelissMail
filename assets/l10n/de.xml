@@ -2969,7 +2969,7 @@
     <string name="widgetBgNone">Ohne Hintergrund</string>
     <string name="widgetBgNoneHint">Text direkt auf dem Hintergrundbild, für einfarbige Hintergründe</string>
     <string name="quickReplyBar">Schnellantwort in Nachricht und Unterhaltung</string>
-    <string name="quickReplyBarDesc">Feld „Antworten…“ über den Schaltflächen der Nachricht: Text eingeben und Antworten oder Allen antworten tippen – eine kurze Antwort mit Anrede und Signatur wird gesendet. Bei leerem Feld öffnet sich der vollständige Editor</string>
+    <string name="quickReplyBarDesc">Feld „Antworten…“ unter der Nachricht: Text eingeben, Empfänger prüfen und auf Senden tippen – eine kurze Antwort mit Anrede und Signatur wird gesendet. Den vollständigen Editor öffnen Antworten und Allen antworten</string>
     <string name="quickReplyHint">Antworten an {name}</string>
     <string name="quickReplyHintNoName">Antworten…</string>
     <string name="quickReplyExpand">Im Editor öffnen</string>
@@ -4504,13 +4504,13 @@
     <string name="eventServerNoAnswer">Der Server hat nicht geantwortet – der Termin wurde nicht gespeichert. Prüfen Sie die Verbindung und tippen Sie erneut auf „Speichern“.</string>
     <string name="offlineWillRetry">die Nachricht wird automatisch gesendet, sobald die Verbindung wieder steht</string>
     <string name="authAppPasswordRequired">Das normale Passwort funktioniert nicht: Der Server lässt Mail-Apps nur mit einem App-Passwort zu.</string>
-    <string name="searchInAll">Überall</string>
+    <string name="searchInAll">Alle Felder</string>
     <string name="searchInFrom">Von</string>
     <string name="searchInTo">An</string>
     <string name="searchContactFrom">E-Mails des Absenders</string>
     <string name="searchContactTo">E-Mails an Empfänger</string>
     <string name="startupFailed">Die App konnte nicht gestartet werden</string>
-    <string name="uiAnimationsExpDesc">Neue E-Mails werden sanft in die Liste eingeblendet</string>
+    <string name="uiAnimationsExpDesc">Einblenden neuer E-Mails, Reaktion der Schaltflächen und Symbolwechsel</string>
     <string name="uiAnimationsExpHint">Testfunktion: Auf manchen Telefonen können Animationen ruckeln – dann ausschalten. Das Absenderbild fliegt beim Öffnen einer E-Mail nicht mit. Auch ohne diesen Schalter wechseln Bildschirme und Bereiche einheitlich – seitlich eingeschoben, wie eine E-Mail. „Bewegung reduzieren“ und die Systemeinstellung „Animationen entfernen“ schalten auch diese Animationen aus.</string>
     <string name="uiAnimationsReduced">Aus: „Bewegung reduzieren“ ist an</string>
     <string name="settingsSearchField">Suchen: Schrift, Signatur, Ton…</string>
@@ -4775,4 +4775,14 @@
     <string name="translateEngineGoogleDesc">Etwa 60 Sprachen</string>
     <string name="translateEngineBergamotDesc">Ohne Google, 16 Sprachen</string>
     <string name="translateEngineBergamotPhone">Übersetzung auf dem Gerät mit Bergamot (Mozilla), ohne Google. Der Nachrichtentext verlässt das Gerät nicht; Sprachen werden vom Ogneliss-Server geladen.</string>
+    <string name="quickReplyWho">Wem antworten</string>
+    <string name="quickReplyAllN">Allen · {n}</string>
+    <string name="searchLetters">E-Mails suchen</string>
+    <string name="searchHintWhat">Name, Betreff oder Teil einer Adresse eingeben</string>
+    <string name="searchScopeBox">Im Postfach {name}</string>
+    <string name="searchScopeGroup">In der Gruppe {name}</string>
+    <string name="searchScopeAll">In allen Postfächern ({n})</string>
+    <string name="searchScopeTitle">Wo suchen</string>
+    <string name="boxesOnTop">Postfächer oben</string>
+    <string name="boxesOnTopHint">Die Postfachzeile steht über den Ordnern, nicht darunter</string>
 </resources>

@@ -2963,7 +2963,7 @@
     <string name="widgetBgNone">Arka plan yok</string>
     <string name="widgetBgNoneHint">Metin doğrudan duvar kâğıdında, düz duvar kâğıtları için</string>
     <string name="quickReplyBar">İletilerde ve konuşmalarda hızlı yanıt</string>
-    <string name="quickReplyBarDesc">İleti düğmelerinin üstünde bir Yanıtla… alanı: bir metin yazıp Yanıtla veya Tümünü yanıtla\'ya dokunarak selamlama ve imzayla kısa bir yanıt gönderin. Alan boşken tam düzenleyici açılır</string>
+    <string name="quickReplyBarDesc">İletinin altındaki “Yanıtla…” alanı: metni yazın, kime gideceğini kontrol edin ve Gönder’e dokunun — selamlama ve imza içeren kısa bir yanıt gönderilir. Tam düzenleyici için Yanıtla ve Tümünü yanıtla düğmelerini kullanın</string>
     <string name="quickReplyHint">{name} kişisine yanıt ver</string>
     <string name="quickReplyHintNoName">Yanıtla…</string>
     <string name="quickReplyExpand">Düzenleyicide aç</string>
@@ -4498,13 +4498,13 @@
     <string name="eventServerNoAnswer">Sunucu yanıt vermedi, toplantı kaydedilmedi. Bağlantıyı kontrol edip yeniden “Kaydet”e dokunun.</string>
     <string name="offlineWillRetry">bağlantı geri geldiğinde ileti otomatik olarak gönderilecek</string>
     <string name="authAppPasswordRequired">Normal parola işe yaramaz: sunucu e-posta uygulamalarını yalnızca uygulama parolasıyla kabul ediyor.</string>
-    <string name="searchInAll">Her yerde</string>
+    <string name="searchInAll">Tüm alanlar</string>
     <string name="searchInFrom">Kimden</string>
     <string name="searchInTo">Kime</string>
     <string name="searchContactFrom">Gönderenin e-postaları</string>
     <string name="searchContactTo">Alıcıya giden e-postalar</string>
     <string name="startupFailed">Uygulama başlatılamadı</string>
-    <string name="uiAnimationsExpDesc">Yeni e-postalar listede yumuşakça belirir</string>
+    <string name="uiAnimationsExpDesc">Yeni e-postaların belirmesi, düğme tepkisi ve simge değişimi</string>
     <string name="uiAnimationsExpHint">Deneme özelliği: bazı telefonlarda animasyonlar takılabilir — bu durumda kapatın. Gönderenin fotoğrafı açılan e-postaya uçmaz. Bu anahtar olmadan da ekranlar ve bölümler aynı şekilde değişir — bir e-posta gibi yandan kayarak. «Hareketi azalt» ve sistemdeki «Animasyonları kaldır» ayarı bu animasyonları da kapatır.</string>
     <string name="uiAnimationsReduced">Kapalı: «Hareketi azalt» açık</string>
     <string name="settingsSearchField">Ara: yazı tipi, imza, ses…</string>
@@ -4769,4 +4769,14 @@
     <string name="translateEngineGoogleDesc">Yaklaşık 60 dil</string>
     <string name="translateEngineBergamotDesc">Google olmadan, 16 dil</string>
     <string name="translateEngineBergamotPhone">Cihazda Bergamot (Mozilla) ile, Google olmadan çeviri. İleti metni cihazdan çıkmaz; diller Ogneliss sunucusundan indirilir.</string>
+    <string name="quickReplyWho">Kime yanıtlanacak</string>
+    <string name="quickReplyAllN">Herkes · {n}</string>
+    <string name="searchLetters">E-posta ara</string>
+    <string name="searchHintWhat">Ad, konu veya adresin bir bölümünü yazın</string>
+    <string name="searchScopeBox">{name} posta kutusunda</string>
+    <string name="searchScopeGroup">{name} grubunda</string>
+    <string name="searchScopeAll">Tüm posta kutularında ({n})</string>
+    <string name="searchScopeTitle">Nerede aranacak</string>
+    <string name="boxesOnTop">Posta kutuları üstte</string>
+    <string name="boxesOnTopHint">Posta kutusu satırı klasörlerin altında değil üstünde</string>
 </resources>

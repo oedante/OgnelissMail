@@ -2969,7 +2969,7 @@
     <string name="widgetBgNone">Sin fondo</string>
     <string name="widgetBgNoneHint">El texto directamente sobre el fondo de pantalla, para fondos lisos</string>
     <string name="quickReplyBar">Respuesta rápida en mensajes y conversaciones</string>
-    <string name="quickReplyBarDesc">Un campo Responder… sobre los botones del mensaje: escribe un texto y toca Responder o Responder a todos para enviar una respuesta breve con saludo y firma. Con el campo vacío se abre el editor completo</string>
+    <string name="quickReplyBarDesc">Campo «Responder…» debajo del mensaje: escriba el texto, compruebe a quién se enviará y pulse Enviar; se enviará una respuesta breve con saludo y firma. Para el editor completo, use Responder y Responder a todos</string>
     <string name="quickReplyHint">Responder a {name}</string>
     <string name="quickReplyHintNoName">Responder…</string>
     <string name="quickReplyExpand">Abrir en el editor</string>
@@ -4504,13 +4504,13 @@
     <string name="eventServerNoAnswer">El servidor no respondió y la reunión no se guardó. Comprueba la conexión y vuelve a tocar «Guardar».</string>
     <string name="offlineWillRetry">el mensaje se enviará automáticamente cuando vuelva la conexión</string>
     <string name="authAppPasswordRequired">La contraseña habitual no sirve: el servidor solo admite apps de correo con una contraseña de aplicación.</string>
-    <string name="searchInAll">En todo</string>
+    <string name="searchInAll">Todos los campos</string>
     <string name="searchInFrom">De</string>
     <string name="searchInTo">Para</string>
     <string name="searchContactFrom">Correos del remitente</string>
     <string name="searchContactTo">Correos al destinatario</string>
     <string name="startupFailed">No se pudo iniciar la aplicación</string>
-    <string name="uiAnimationsExpDesc">Los correos nuevos aparecen suavemente en la lista</string>
+    <string name="uiAnimationsExpDesc">Aparición de correos nuevos, respuesta de los botones y cambio de iconos</string>
     <string name="uiAnimationsExpHint">Función en prueba: en algunos teléfonos las animaciones pueden ir a saltos; en ese caso, desactívela. La foto del remitente no vuela al correo abierto. Incluso sin este interruptor, pantallas y secciones cambian igual: deslizándose de lado, como un correo. «Reducir movimiento» y el ajuste del sistema «Quitar animaciones» también desactivan estas animaciones.</string>
     <string name="uiAnimationsReduced">Desactivado: «Reducir movimiento» está activado</string>
     <string name="settingsSearchField">Buscar: fuente, firma, sonido…</string>
@@ -4775,4 +4775,14 @@
     <string name="translateEngineGoogleDesc">Unos 60 idiomas</string>
     <string name="translateEngineBergamotDesc">Sin Google, 16 idiomas</string>
     <string name="translateEngineBergamotPhone">Traducción en el dispositivo con Bergamot (Mozilla), sin Google. El texto de los mensajes no sale del dispositivo; los idiomas se descargan del servidor de Ogneliss.</string>
+    <string name="quickReplyWho">A quién responder</string>
+    <string name="quickReplyAllN">Todos · {n}</string>
+    <string name="searchLetters">Buscar correos</string>
+    <string name="searchHintWhat">Escriba un nombre, un asunto o parte de una dirección</string>
+    <string name="searchScopeBox">En el buzón {name}</string>
+    <string name="searchScopeGroup">En el grupo {name}</string>
+    <string name="searchScopeAll">En todos los buzones ({n})</string>
+    <string name="searchScopeTitle">Dónde buscar</string>
+    <string name="boxesOnTop">Buzones arriba</string>
+    <string name="boxesOnTopHint">La fila de buzones está encima de las carpetas, no debajo</string>
 </resources>

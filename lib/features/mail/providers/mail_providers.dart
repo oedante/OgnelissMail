@@ -80,6 +80,30 @@ final mailSearchRequestProvider = StateProvider<int>((ref) => 0);
 /// Закрыли поиск — снова «Везде».
 final mailSearchFieldProvider = StateProvider<MailSearchField>((ref) => MailSearchField.any);
 
+/// Где искать (ревью 01.01.2027, UI-04): один ящик, группа или все ящики
+/// (оба поля пусты).
+typedef MailScope = ({String? accountId, String? groupId});
+
+/// Что сейчас открыто в ленте — группа, «Все ящики» или один ящик.
+final mailViewScopeProvider = Provider<MailScope>((ref) {
+  final group = ref.watch(activeGroupIdProvider);
+  if (group != null && ref.watch(accountGroupsProvider).any((g) => g.id == group)) return (accountId: null, groupId: group);
+  if (ref.watch(allAccountsModeProvider)) return (accountId: null, groupId: null);
+  return (accountId: ref.watch(activeAccountProvider.select((a) => a?.id)), groupId: null);
+});
+
+/// Выбрано над результатами поиска; null — там, что открыто. Само место
+/// поиска не расширяется: на другие ящики — только по выбору человека.
+final mailSearchScopeProvider = StateProvider<MailScope?>((ref) => null);
+
+/// Ящики места [scope] из [accounts].
+List<AccountModel> accountsOfScope(MailScope scope, List<AccountModel> accounts, List<AccountGroup> groups) {
+  if (scope.accountId != null) return [for (final a in accounts) if (a.id == scope.accountId) a];
+  if (scope.groupId == null) return accounts;
+  final ids = groups.where((g) => g.id == scope.groupId).firstOrNull?.accountIds ?? const <String>[];
+  return [for (final a in accounts) if (ids.contains(a.id)) a];
+}
+
 /// Запрос «открыть папки» — повторное нажатие «Почта» в нижней панели
 /// (панель по образцу Ogneliss Dialer: «Почта» — она же «Папки»).
 final mailDrawerRequestProvider = StateProvider<int>((ref) => 0);
@@ -1953,7 +1977,16 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
       return;
     }
     final scoped = sq.scoped ? sq : null;
-    if (account == null && !allAccountsMode) return;
+    // Группа ящиков раньше искалась только в последнем открытом ящике.
+    final scope = ref.read(mailSearchScopeProvider);
+    final targets = scope != null
+        ? accountsOfScope(scope, accounts, ref.read(accountGroupsProvider))
+        : groupAccountIds.isNotEmpty
+            ? [for (final a in accounts) if (groupAccountIds.contains(a.id)) a]
+            : allAccountsMode
+                ? accounts
+                : [?account];
+    if (targets.isEmpty) return;
     // Во время поиска отписываемся от потока списка: иначе любое изменение в БД
     // (фоновая синхронизация) переизлучит письма папки и затрёт результаты
     // поиска. Подписка вернётся при сбросе поиска — search('') → loadFirstPage().
@@ -1968,7 +2001,6 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     // Пока подписка закрывалась, начался другой поиск или поиск закрыли.
     if (seq != _searchSeq || !mounted) return;
     _dropTail();
-    final targets = allAccountsMode ? accounts : [account!];
     _searchNext?.cancel();
     _searchNext = null;
     _searchQ = q;

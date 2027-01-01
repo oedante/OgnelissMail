@@ -77,6 +77,8 @@ import '../../../core/utils/reorder_index.dart';
 import '../providers/folder_names.dart';
 import '../../../widgets/common/quick_long_press.dart' show DoubleClick, SecondaryTap, secondaryAsHold;
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/common/account_avatar.dart' show AccountAvatar;
+import '../../../widgets/ui/app_menu_button.dart' show AppMenuButton;
 
 class MailDrawer extends ConsumerWidget {
   /// Панель на широком окне (1.6.28): стоит слева от ленты постоянно, а не
@@ -223,7 +225,30 @@ class MailDrawer extends ConsumerWidget {
       // чего, а настройки доступны через «Ещё».
       // Планшет — наоборот, сверху (отзыв с форума 28.12.2026: «переключаться
       // внизу на планшете очень неудобно»): его держат двумя руками за края.
-      final boxesOnTop = wide && !AppBottomBar.desktopPlatform && AdaptiveLayout.isTablet(context);
+      // С 01.01.2027 и на компьютере — по выбору («Ящики сверху»).
+      final tablet = !AppBottomBar.desktopPlatform && AdaptiveLayout.isTablet(context);
+      final boxesOnTop = wide && (tablet || AppBottomBar.desktopPlatform) && (ref.watch(boxesOnTopProvider) ?? tablet);
+      void openBox(String id) {
+        HapticFeedback.selectionClick();
+        // Выбрали конкретный ящик — выходим из группы: иначе действовали бы
+        // два правила отбора сразу.
+        ref.read(smartFolderSelectionProvider.notifier).close();
+        ref.read(activeGroupIdProvider.notifier).state = null;
+        ref.read(allAccountsModeProvider.notifier).state = false;
+        ref.read(settingsProvider.notifier).setActiveAccountId(id);
+        _close(context);
+      }
+
+      // Сколько портретов не видно целиком: место ряда — без шестерёнки и
+      // самой кнопки «+N».
+      int hiddenBoxes(double width) {
+        final tap = UiZoom.tap(context);
+        final slot = tap + Space.s;
+        final row = width - Space.l - Space.s - tap;
+        if (accounts.length * slot <= row + Space.s) return 0;
+        return accounts.length - ((row - tap) / slot).floor().clamp(1, accounts.length);
+      }
+
       final mailboxes = <Widget>[
             if (accounts.length > 1) ...[
               _DrawerBand(shadowUp: !boxesOnTop, title: l10n.tr('accounts')),
@@ -289,16 +314,7 @@ class MailDrawer extends ConsumerWidget {
                           excludeFromSemantics: true,
                           child: InkResponse(
                           radius: 26,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            // Выбрали конкретный ящик — выходим из группы:
-                            // иначе действовали бы два правила отбора сразу.
-                            ref.read(smartFolderSelectionProvider.notifier).close();
-                            ref.read(activeGroupIdProvider.notifier).state = null;
-                            ref.read(allAccountsModeProvider.notifier).state = false;
-                            ref.read(settingsProvider.notifier).setActiveAccountId(account.id);
-                            _close(context);
-                          },
+                          onTap: () => openBox(account.id),
                           // Долгое нажатие — настройки этого ящика (раньше ничего);
                           // правая кнопка мыши — то же (14.11.2026).
                           onLongPress: () {
@@ -349,6 +365,25 @@ class MailDrawer extends ConsumerWidget {
                         ]),
                       ),
                     ),
+                    // Не поместились — «+4»: все ящики списком с адресами
+                    // (раньше о них напоминал только край портрета).
+                    if (hiddenBoxes(box.maxWidth) case final n when n > 0)
+                      AppMenuButton<String>(
+                        key: const ValueKey('drawer_all_boxes'),
+                        tooltip: l10n.tr('allAccounts'),
+                        initialValue: isAllAccounts ? null : activeAccount?.id,
+                        icon: Text('+$n', style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
+                        itemBuilder: (_) => [
+                          for (final a in accounts)
+                            AppMenuEntry(
+                              value: a.id,
+                              label: ref.read(accountLabelsProvider)[a.id] ?? a.displayName,
+                              subtitle: a.email,
+                              leading: AccountAvatar(account: a),
+                            ),
+                        ],
+                        onSelected: openBox,
+                      ),
                     IconButton(tooltip: l10n.tr('settings'), icon: const Icon(AppIcons.settings), onPressed: () {
                       _close(context);
                       context.push('/settings');

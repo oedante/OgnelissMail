@@ -11,8 +11,13 @@ import android.os.Looper
 import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.Keep
 import io.flutter.FlutterInjector
+import io.flutter.embedding.android.FlutterActivityLaunchConfigs.BackgroundMode
+import io.flutter.embedding.android.FlutterFragment
 import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.android.RenderMode
+import io.flutter.embedding.android.TransparencyMode
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineGroup
 import io.flutter.embedding.engine.dart.DartExecutor
@@ -173,6 +178,30 @@ class ComposeActivity : FlutterFragmentActivity() {
     /** Движок этого окна: создан здесь — здесь и уничтожается (onDestroy). */
     private var engine: FlutterEngine? = null
 
+    /** Движок уничтожил не onDestroy, а Flutter вместе с окном. */
+    private var engineGone = false
+
+    /**
+     * Тот же фрагмент, что у FlutterFragmentActivity, но движок он не
+     * уничтожает (01.01.2027, диагностика владельца: SIGABRT в потоке binder
+     * через секунду после закрытия окна). Обычный фрагмент «с новым движком»
+     * создаётся с destroy_engine_with_fragment = true, и Flutter уничтожал
+     * движок вместе с окном — отсрочка ENGINE_LINGER_MS с 19.12.2026 не
+     * действовала. Движок, который дала активность, от этого не защищён:
+     * FlutterFragment.shouldDestroyEngineWithHost смотрит на тот же признак.
+     */
+    override fun createFlutterFragment(): FlutterFragment {
+        val opaque = backgroundMode == BackgroundMode.opaque
+        return FlutterFragment.NewEngineFragmentBuilder(ComposeFragment::class.java)
+            .renderMode(renderMode)
+            .transparencyMode(if (opaque) TransparencyMode.opaque else TransparencyMode.transparent)
+            .handleDeeplinking(shouldHandleDeeplinking())
+            .shouldAttachEngineToActivity(shouldAttachEngineToActivity())
+            .shouldDelayFirstAndroidViewDraw(renderMode == RenderMode.surface)
+            .shouldAutomaticallyHandleOnBackPressed(true)
+            .build()
+    }
+
     /**
      * Движок окна создаёт сама активность. Свой движок Flutter запускает с
      * точкой входа только из корневой библиотеки сборки
@@ -187,7 +216,15 @@ class ComposeActivity : FlutterFragmentActivity() {
             "package:ogneliss/main.dart",
             "composeWindowMain",
         )
-        return g.createAndRunEngine(FlutterEngineGroup.Options(app).setDartEntrypoint(entry)).also { engine = it }
+        return g.createAndRunEngine(FlutterEngineGroup.Options(app).setDartEntrypoint(entry)).also {
+            engine = it
+            it.addEngineLifecycleListener(object : FlutterEngine.EngineLifecycleListener {
+                override fun onPreEngineRestart() = Unit
+                override fun onEngineWillDestroy() {
+                    engineGone = true
+                }
+            })
+        }
     }
 
     /** Наведение пера — не мышь: до Flutter не доходит (PenHover.kt). */
@@ -329,9 +366,9 @@ class ComposeActivity : FlutterFragmentActivity() {
         // главный движок снимает отметку «правится» с его черновика и убирает
         // письмо из свёрнутых. Пересоздание окна системой — не закрытие.
         if (finishing) {
-            runCatching { main?.invokeMethod("composeClosed", mapOf("_window" to windowId)) }
+            runCatching { main?.invokeMethod("composeClosed", mapOf("_window" to windowId, "engineAlive" to !engineGone)) }
         }
-        // Движок, отданный активностью, Flutter сам не уничтожает. Не сразу
+        // Уничтожаем сами (createFlutterFragment) и не сразу
         // (19.12.2026, диагностика владельца: nubia, Android 15, HCPP —
         // «Приложение закрылось при отправке сообщения»): «Отправить» →
         // окно закрылось → через секунду SIGSEGV в потоке binder,
@@ -350,3 +387,10 @@ class ComposeActivity : FlutterFragmentActivity() {
 
 /** Сколько движок закрытого окна письма живёт после окна (onDestroy). */
 private const val ENGINE_LINGER_MS = 10_000L
+
+/** Фрагмент окна письма: движок переживает окно ([ComposeActivity.onDestroy]).
+ *  Имя нужно системе: по нему она восстанавливает фрагмент. */
+@Keep
+class ComposeFragment : FlutterFragment() {
+    override fun shouldDestroyEngineWithHost(): Boolean = false
+}

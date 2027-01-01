@@ -21,6 +21,7 @@
 //                 показывает) — здесь;
 //   остальное   — предложение открыть во внешнем приложении.
 
+import '../../../core/errors/error_text.dart';
 import '../../../core/platform/download_saver.dart';
 import '../../../core/platform/file_opener.dart';
 import '../../../core/utils/text_safe.dart';
@@ -795,7 +796,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
           subject: item.fileName));
     } catch (e) {
       if (!mounted) return;
-      showInlineError(AppLocalizations.of(context).tr('cannotOpenFile').replaceAll('{e}', '$e'));
+      showInlineError(AppLocalizations.of(context).tr('cannotOpenFile').replaceAll('{e}', shownErrorText(e, AppLocalizations.of(context))));
     }
   }
 
@@ -1328,7 +1329,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
         ),
       ));
     } catch (e) {
-      showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', '$e'));
+      showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', shownErrorText(e, l10n)));
     }
   }
 

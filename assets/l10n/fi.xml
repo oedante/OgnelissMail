@@ -4799,4 +4799,8 @@
     <string name="ruleWordMeeting">kokous</string>
     <string name="ruleWordInvitation">kutsu</string>
     <string name="ruleWordUnsubscribe">peruuta tilaus</string>
+    <string name="actionFailed">Ei onnistunut: {reason}</string>
+    <string name="actionFailedRetry">Ei onnistunut. Yritä uudelleen</string>
+    <string name="googleServicesOff">Google-kalenteria ja yhteystietoja ei yhdistetty. Yhdistä ne tilin asetuksissa</string>
+    <string name="folderNotEmptied">Kansioon jäi: {n}. Yritä tyhjentää se uudelleen</string>
 </resources>

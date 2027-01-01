@@ -284,6 +284,13 @@ class DavPimService {
     final ep = provider == null ? null : _calendarEndpoints(provider, account);
     if (ep == null) return const [];
     final cals = await client.discoverCalendars(ep.start, fallback: ep.fallback);
+    // Сервер промолчал: в запасном списке — один основной календарь. Раньше он
+    // запоминался на 6 часов, и события остальных пропадали с телефона
+    // (01.01.2027).
+    if (client.undiscovered) {
+      final known = _calendars[account.id] ?? const <DavCalendar>[];
+      return known.isNotEmpty ? known : cals;
+    }
     if (!client.denied) {
       _calendars[account.id] = cals;
       if (cals.isNotEmpty) _discoveredAt['${account.id}:cal'] = DateTime.now();
@@ -510,6 +517,10 @@ class DavPimService {
               fresh: _calendars[account.id]?.isEmpty != false || _discoveryStale('${account.id}:cal')))
           .where((c) => c.events)
           .toList();
+      if (allowSkip && client.undiscovered && client.unreachable) {
+        AppLogger.info('CalDAV $provider: сервер не ответил — выгрузка отложена до следующей проверки');
+        return (events: const <CalendarEventModel>[], ok: false, from: w.from, to: w.to, commit: _nothing);
+      }
       // Метки изменений календарей + начало окна: при смене дня окно
       // сдвигается и серии нужно развернуть заново. Полная выгрузка — не
       // реже раза в 6 часов.
@@ -544,7 +555,7 @@ class DavPimService {
       final out = <CalendarEventModel>[];
       final seen = <String>{};
       final res = <String, DavRes>{};
-      var ok = cals.isNotEmpty && !client.denied;
+      var ok = cals.isNotEmpty && !client.denied && !client.undiscovered;
       var resources = 0;
       final slow = <String>[];
       for (final cal in cals) {
@@ -576,7 +587,7 @@ class DavPimService {
       // сохраняется — без изменений следующая проверка выгрузку пропустит,
       // медленный календарь — со следующей полной выгрузкой (раз в 6 часов).
       // Раньше вся выгрузка повторялась каждые 15 минут (журнал 17.11.2026).
-      final tag = ok || (res.isNotEmpty && slow.isNotEmpty && !client.denied) ? tagLine : null;
+      final tag = ok || (res.isNotEmpty && slow.isNotEmpty && !client.denied && !client.undiscovered) ? tagLine : null;
       if (slow.isNotEmpty) AppLogger.info('CalDAV $provider: не успел ответить календарь ${slow.join(', ')}');
       await _noteResult(account.id, MailService.calendar, client, out.isEmpty);
       AppLogger.info('CalDAV $provider: календарей ${cals.length}, ресурсов $resources, событий ${out.length}'
@@ -1072,10 +1083,16 @@ class DavPimService {
     final client = _client(account, authorization, contacts: true);
     try {
       final cached = _books[account.id];
-      final all = cached != null && cached.isNotEmpty && !_discoveryStale('${account.id}:card')
+      var all = cached != null && cached.isNotEmpty && !_discoveryStale('${account.id}:card')
           ? cached
           : await client.discoverBooks(ep.start, fallback: ep.fallback);
-      if (!identical(all, cached) && all.isNotEmpty && !client.denied) {
+      if (client.undiscovered) {
+        if (allowSkip && client.unreachable) {
+          AppLogger.info('CardDAV $provider: сервер не ответил — выгрузка отложена до следующей проверки');
+          return (contacts: const <ContactModel>[], ok: false, unchanged: true, commit: _nothing);
+        }
+        if (cached != null && cached.isNotEmpty) all = cached;
+      } else if (!identical(all, cached) && all.isNotEmpty && !client.denied) {
         _discoveredAt['${account.id}:card'] = DateTime.now();
       }
       // Справочник организации на телефон не выгружается: по нему ищет сервер
@@ -1116,7 +1133,7 @@ class DavPimService {
       final out = <ContactModel>[];
       final seen = <String>{};
       final res = <String, DavRes>{};
-      var ok = !client.denied;
+      var ok = !client.denied && !client.undiscovered;
       for (final book in books) {
         final items = await client.reportAddressItems(book.url);
         if (items == null) {
@@ -1136,7 +1153,7 @@ class DavPimService {
           }
         }
       }
-      _books[account.id] = books;
+      if (!client.undiscovered) _books[account.id] = books;
       if (ok || res.isNotEmpty) await DavStore.saveFetched(account.id, DavKind.contact, res, all: ok);
       await _noteResult(account.id, MailService.contacts, client, out.isEmpty);
       AppLogger.info('CardDAV $provider: адресных книг ${books.length}, контактов ${out.length}'
@@ -1409,7 +1426,7 @@ class DavPimService {
       if (books == null || books.isEmpty) {
         final ep = _contactsEndpoints(provider, account)!;
         books = await client.discoverBooks(ep.start, fallback: ep.fallback);
-        if (!client.denied) _books[account.id] = books;
+        if (!client.denied && !client.undiscovered) _books[account.id] = books;
       }
       final book = books.where((b) => b.writable).firstOrNull?.url;
       if (book == null) {

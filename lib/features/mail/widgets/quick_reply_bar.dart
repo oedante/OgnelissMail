@@ -78,6 +78,7 @@ import '../../settings/providers/settings_provider.dart' show settingsProvider;
 import '../../../widgets/common/dictation_strip.dart';
 import '../../../services/speech/dictation.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/common/inline_notice.dart' show showActionError;
 
 /// Недописанный быстрый ответ: текст, «всем» и файлы.
 typedef QuickReplyDraft = ({String text, bool all, List<ChosenFile> files});
@@ -402,7 +403,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     try {
       picked = await FilePick.files(type: what == 'photo' ? FileType.media : FileType.any);
     } catch (e) {
-      AppLogger.warning('Быстрый ответ: выбор файлов не удался — $e');
+      if (mounted) showActionError(e, AppLocalizations.of(context));
       return;
     }
     await _addFiles(picked);
@@ -426,6 +427,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
         file = await chosen.keepable();
       } catch (e) {
         AppLogger.warning('Быстрый ответ: файл (${AppLogger.file(chosen.name)}) не прочитан — $e');
+        error = l10n.tr('attachFileMissing').replaceAll('{file}', chosen.name);
         continue;
       }
       total += file.size;

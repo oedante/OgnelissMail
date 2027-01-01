@@ -22,8 +22,9 @@
 // адреса. На шаге 2 у рабочей почты — переключатель «Exchange | IMAP»:
 // протокол, который узнали по адресу, видно и можно сменить.
 
+import '../../../core/logging/app_logger.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
-import '../../../widgets/common/inline_notice.dart' show quietError, showInlineError;
+import '../../../widgets/common/inline_notice.dart' show showInlineError;
 import '../../../core/constants/exchange_feature.dart';
 import 'dart:async';
 
@@ -773,7 +774,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           // Вошли в Google другим аккаунтом — календарь не подключён; сказать.
           showInlineError(AppLocalizations.of(context).tr('reauthMismatch').replaceAll('{email}', err.substring(9)));
         } else if (err != null) {
-          quietError('Календарь и контакты Google не подключены: $err');
+          AppLogger.warning('Календарь и контакты Google не подключены: $err');
+            showInlineError(AppLocalizations.of(context).tr('googleServicesOff'));
         }
       }
       if (added.isNotEmpty && mounted) {

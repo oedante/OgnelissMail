@@ -4798,4 +4798,8 @@
     <string name="ruleWordMeeting">बैठक</string>
     <string name="ruleWordInvitation">निमंत्रण</string>
     <string name="ruleWordUnsubscribe">सदस्यता समाप्त</string>
+    <string name="actionFailed">नहीं हो सका: {reason}</string>
+    <string name="actionFailedRetry">नहीं हो सका। फिर से कोशिश करें</string>
+    <string name="googleServicesOff">Google कैलेंडर और संपर्क कनेक्ट नहीं हुए। उन्हें खाते की सेटिंग में कनेक्ट करें</string>
+    <string name="folderNotEmptied">फ़ोल्डर में बचे: {n}. इसे फिर से खाली करें</string>
 </resources>

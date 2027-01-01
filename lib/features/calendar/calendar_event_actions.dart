@@ -138,10 +138,17 @@ class CalendarEventActions {
           try {
             declined = await engine.declineEvent(account, event.id, wholeSeries: wholeSeries, original: original);
           } catch (e) {
+            // Ответ не ушёл — встреча остаётся: раньше она молча удалялась, и
+            // организатор об отказе не узнавал.
             AppLogger.warning('Отклонение встречи ${event.id}: $e');
+            showInlineError(l10n.tr('couldNotSendResponse'));
+            return false;
           }
         }
         if (!declined) await engine.deleteEvent(account, event.id, wholeSeries: wholeSeries, original: original);
+        // Сервер отвечать не умеет или отказал: встреча убрана, а организатор
+        // об этом не узнал.
+        if (decline && !declined) showInlineError(l10n.tr('couldNotSendResponse'));
       }
       // Вся серия EWS: остальные вхождения уберёт ближайшая синхронизация.
       if (asked && wholeSeries) unawaited(ref.read(syncServiceProvider).syncAll());

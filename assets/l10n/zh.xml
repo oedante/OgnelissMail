@@ -4772,4 +4772,8 @@
     <string name="ruleWordMeeting">会议</string>
     <string name="ruleWordInvitation">邀请</string>
     <string name="ruleWordUnsubscribe">退订</string>
+    <string name="actionFailed">操作未成功：{reason}</string>
+    <string name="actionFailedRetry">操作未成功，请重试</string>
+    <string name="googleServicesOff">Google 日历和通讯录未连接。可在账户设置中连接</string>
+    <string name="folderNotEmptied">文件夹中剩余：{n}。请再次尝试清空</string>
 </resources>

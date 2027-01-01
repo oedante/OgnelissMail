@@ -4799,4 +4799,8 @@
     <string name="ruleWordMeeting">Besprechung</string>
     <string name="ruleWordInvitation">Einladung</string>
     <string name="ruleWordUnsubscribe">abbestellen</string>
+    <string name="actionFailed">Hat nicht geklappt: {reason}</string>
+    <string name="actionFailedRetry">Hat nicht geklappt. Versuchen Sie es erneut</string>
+    <string name="googleServicesOff">Google Kalender und Kontakte sind nicht verbunden. Verbinden Sie sie in den Kontoeinstellungen</string>
+    <string name="folderNotEmptied">Im Ordner verblieben: {n}. Versuchen Sie erneut, ihn zu leeren</string>
 </resources>

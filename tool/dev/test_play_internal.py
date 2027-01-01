@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import play_internal as p  # noqa: E402
 
 BUNDLE = b'PK' + b'x' * 300000
+TEXTS = {'ru-RU': 'Проверка'}
 
 
 class Fake(http.server.BaseHTTPRequestHandler):
@@ -92,7 +93,10 @@ class PlayTest(unittest.TestCase):
         self.assertEqual(p.next_code(self.play, self.dir.name), 206, 'больше всех загруженных')
         self.assertTrue(self._did('DELETE', '/edits/E1'), 'правка убрана')
         self.srv.top = 5
-        self.assertEqual(p.next_code(self.play, self.dir.name), 203, 'больше pubspec и выпущенных')
+        self.assertEqual(p.next_code(self.play, self.dir.name), 203, 'номер из pubspec уже выпущен')
+        with open(os.path.join(self.dir.name, 'pubspec.yaml'), 'w', encoding='utf-8') as f:
+            f.write('name: x\nversion: 2.11.2+204\n')
+        self.assertEqual(p.next_code(self.play, self.dir.name), 204, 'номер из pubspec свободен')
 
     def test_signature_is_valid(self):
         self.play.login()
@@ -111,24 +115,26 @@ class PlayTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_upload(self):
-        self.assertEqual(p.upload(self.play, self.aab, 206, 'Проверьте анимации' + '.' * 600), 206)
+        self.assertEqual(p.upload(self.play, self.aab, 206, p.notes()), 206)
         self.assertEqual(self._did('POST', '/upload/')[0][2], BUNDLE, 'файл ушёл целиком')
         track = json.loads(self._did('PUT', '/tracks/')[0][2])
         self.assertEqual(track['track'], 'internal')
         self.assertEqual(track['releases'][0]['versionCodes'], ['206'])
-        self.assertEqual(len(track['releases'][0]['releaseNotes'][0]['text']), p.MAX_NOTES)
+        sent = {n['language']: n['text'] for n in track['releases'][0]['releaseNotes']}
+        self.assertEqual(sent, p.notes(), '«Что нового» — на всех языках')
+        self.assertEqual(len(sent), 27)
         self.assertEqual(len(self._did('POST', ':commit')), 1)
         self.assertFalse(self._did('DELETE', ''))
 
     def test_wrong_code_is_not_released(self):
         with self.assertRaises(p.PlayError):
-            p.upload(self.play, self.aab, 210, '')
+            p.upload(self.play, self.aab, 210, TEXTS)
         self.assertFalse(self._did('PUT', '/tracks/') or self._did('POST', ':commit'))
         self.assertTrue(self._did('DELETE', '/edits/E1'))
 
     def test_server_hiccup_retries_upload(self):
         self.srv.fail = [['/upload/', 503, 'backend', 2]]
-        self.assertEqual(p.upload(self.play, self.aab, 206, ''), 206)
+        self.assertEqual(p.upload(self.play, self.aab, 206, TEXTS), 206)
         self.assertEqual(len(self._did('POST', '/upload/')), 3)
 
     def test_refusals_are_explained(self):
@@ -139,9 +145,30 @@ class PlayTest(unittest.TestCase):
                 ('/token', 400, 'invalid_grant', 'шаги 2 и 4')):
             self.srv.fail = [[part, status, said, 9]]
             with self.assertRaises(p.PlayError) as e:
-                p.upload(self.play, self.aab, 206, '')
+                p.upload(self.play, self.aab, 206, TEXTS)
             self.assertIn(want, str(e.exception))
             self.assertNotIn('@', str(e.exception), 'журнал открытый: адресов нет')
+
+    def _notes(self, texts):
+        path = os.path.join(self.dir.name, p.NOTES)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write('## Google Play\n\n```\n' + '\n'.join(f'<{k}>\n{v}\n</{k}>' for k, v in texts.items()) + '\n```\n')
+        return p.notes(self.dir.name)
+
+    def test_notes_in_all_languages(self):
+        with self.assertRaises(p.PlayError):
+            p.notes(self.dir.name)  # файла нет
+        full = {x: f'• {x}' for x in p.LANGUAGES}
+        self.assertEqual(self._notes(full), full)
+        for broken, want in (
+                ({k: v for k, v in full.items() if k != 'ja-JP'}, 'ja-JP'),
+                ({**full, 'th': ' '}, 'th'),
+                ({**full, 'xx-XX': '•'}, 'xx-XX'),
+                ({**full, 'de-DE': 'ж' * 501}, 'de-DE (501)')):
+            with self.assertRaises(p.PlayError) as e:
+                self._notes(broken)
+            self.assertIn(want, str(e.exception))
 
     def test_bad_secret(self):
         for raw in ('', 'abc', '{}', '[]', '{"type":"authorized_user"}'):

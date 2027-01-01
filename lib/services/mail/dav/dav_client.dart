@@ -69,6 +69,13 @@ class DavClient {
         if (depth != null) 'Depth': '$depth',
       };
 
+  /// Сервер ответил, что ему сейчас не до нас (429, 5xx).
+  bool _busy = false;
+
+  /// Список разделов не получен: сервер промолчал или занят. Разделы тогда — запасные,
+  /// остальные на сервере могут быть: удалять по ним и запоминать их нельзя.
+  bool undiscovered = false;
+
   /// Можно ли идти по адресу с авторизацией. Адреса коллекций приходят от
   /// сервера и хранятся на устройстве: только HTTPS (1.8.13) и только узлы
   /// этой службы ([origins], ТЗ A1).
@@ -97,6 +104,7 @@ class DavClient {
         return utf8Body(resp);
       }
       lastFailure = DavFailure.http;
+      _busy = resp.statusCode == 429 || resp.statusCode >= 500;
       if (resp.statusCode == 401) _unauthorized = true;
       if (resp.statusCode == 401 || resp.statusCode == 403) {
         denied = true;
@@ -185,12 +193,23 @@ class DavClient {
   Future<List<DavBook>> discoverBooks(String baseUrl, {List<String> fallback = const []}) async {
     // Адреса в ответе — относительно адреса запроса (RFC 4918), а не начала
     // обнаружения: у iCloud они лежат на другом узле (1.8.13).
+    undiscovered = false;
     final principalUrl = await principalOr(baseUrl);
-    final homeUrl = await _homeOf(principalUrl, contacts: true) ?? principalUrl;
-    List<DavBook> known() => [for (final u in fallback.isNotEmpty ? fallback : [homeUrl]) DavBook(u)];
+    // Сервер промолчал — следующий вопрос ждал бы ещё 25 с (журнал владельца
+    // 01.01.2027: четыре подряд, 100 с, и так каждый час).
+    final homeUrl = unreachable ? principalUrl : await _homeOf(principalUrl, contacts: true) ?? principalUrl;
+    // Сервер молчит, а известного адреса нет — спрашивать корень сайта незачем
+    // (iCloud на это отвечал «invalid collection ID»).
+    List<DavBook> known() =>
+        [for (final u in fallback.isNotEmpty || unreachable ? fallback : [homeUrl]) DavBook(u)];
+    if (unreachable) {
+      undiscovered = true;
+      return known();
+    }
     final listXml = await _dav('PROPFIND', homeUrl, depth: 1, body:
         '<d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/><d:displayname/><d:current-user-privilege-set/>'
         '</d:prop></d:propfind>');
+    undiscovered = listXml == null && (unreachable || _busy);
     if (listXml == null) return known();
     final out = <DavBook>[];
     final listBase = Uri.parse(homeUrl);
@@ -285,14 +304,21 @@ class DavClient {
   /// (VEVENT/VTODO — у Яндекса списки дел тоже календари), можно ли писать
   /// (подписки на праздники у Google только для чтения).
   Future<List<DavCalendar>> discoverCalendars(String baseUrl, {List<String> fallback = const []}) async {
+    undiscovered = false;
     final principalUrl = await principalOr(baseUrl);
-    final homeUrl = await _homeOf(principalUrl, contacts: false) ?? principalUrl;
+    final homeUrl = unreachable ? principalUrl : await _homeOf(principalUrl, contacts: false) ?? principalUrl;
+    List<DavCalendar> fb() =>
+        [for (final u in fallback.isNotEmpty || unreachable ? fallback : [homeUrl]) DavCalendar(url: u)];
+    if (unreachable) {
+      undiscovered = true;
+      return fb();
+    }
     final listXml = await _dav('PROPFIND', homeUrl, depth: 1, body:
         '<d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">'
         '<d:prop><d:resourcetype/><d:displayname/><d:current-user-privilege-set/>'
         '<c:supported-calendar-component-set/></d:prop></d:propfind>');
-    List<DavCalendar> fb() => [for (final f in fallback) DavCalendar(url: f)];
-    if (listXml == null) return fallback.isNotEmpty ? fb() : [DavCalendar(url: homeUrl)];
+    undiscovered = listXml == null && (unreachable || _busy);
+    if (listXml == null) return fb();
     final listBase = Uri.parse(homeUrl);
     final out = <DavCalendar>[];
     try {
@@ -318,8 +344,7 @@ class DavClient {
         ));
       }
     } catch (_) {}
-    if (out.isEmpty) return fallback.isNotEmpty ? fb() : [DavCalendar(url: homeUrl)];
-    return out;
+    return out.isEmpty ? fb() : out;
   }
 
   /// События коллекции с адресом и ETag ресурса. [from]/[to] — период

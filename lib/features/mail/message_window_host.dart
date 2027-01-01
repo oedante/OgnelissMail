@@ -9,11 +9,13 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/navigation/app_router.dart';
 import '../../core/security/link_opener.dart';
 import '../../services/mail/email_actions_service.dart';
 import '../compose/compose_window.dart';
+import '../../widgets/common/inline_notice.dart' show showActionError;
 import 'message_window.dart';
 import 'providers/mail_providers.dart' show accountsProvider;
 
@@ -72,6 +74,8 @@ abstract final class MessageWindowHost {
       }
     } catch (e) {
       AppLogger.warning('Окно письма: «$method» не выполнено — $e');
+      final ctx = router.routerDelegate.navigatorKey.currentContext;
+      if (ctx != null && ctx.mounted) showActionError(e, AppLocalizations.of(ctx));
     }
     return null;
   }

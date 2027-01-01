@@ -4799,4 +4799,8 @@
     <string name="ruleWordMeeting">vergadering</string>
     <string name="ruleWordInvitation">uitnodiging</string>
     <string name="ruleWordUnsubscribe">afmelden</string>
+    <string name="actionFailed">Niet gelukt: {reason}</string>
+    <string name="actionFailedRetry">Niet gelukt. Probeer het opnieuw</string>
+    <string name="googleServicesOff">Google Agenda en contacten zijn niet gekoppeld. Koppel ze in de accountinstellingen</string>
+    <string name="folderNotEmptied">Nog in de map: {n}. Probeer de map opnieuw te legen</string>
 </resources>

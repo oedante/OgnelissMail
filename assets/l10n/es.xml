@@ -4799,4 +4799,8 @@
     <string name="ruleWordMeeting">reunión</string>
     <string name="ruleWordInvitation">invitación</string>
     <string name="ruleWordUnsubscribe">darse de baja</string>
+    <string name="actionFailed">No se pudo: {reason}</string>
+    <string name="actionFailedRetry">No se pudo. Inténtelo de nuevo</string>
+    <string name="googleServicesOff">El calendario y los contactos de Google no están conectados. Conéctelos en los ajustes de la cuenta</string>
+    <string name="folderNotEmptied">Quedan en la carpeta: {n}. Intente vaciarla de nuevo</string>
 </resources>

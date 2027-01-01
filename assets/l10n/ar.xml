@@ -4902,4 +4902,8 @@
     <string name="ruleWordMeeting">اجتماع</string>
     <string name="ruleWordInvitation">دعوة</string>
     <string name="ruleWordUnsubscribe">إلغاء الاشتراك</string>
+    <string name="actionFailed">تعذّر التنفيذ: {reason}</string>
+    <string name="actionFailedRetry">تعذّر التنفيذ. حاول مرة أخرى</string>
+    <string name="googleServicesOff">لم يتم ربط تقويم Google وجهات الاتصال. يمكن ربطهما في إعدادات الحساب</string>
+    <string name="folderNotEmptied">بقي في المجلد: {n}. حاول إفراغه مرة أخرى</string>
 </resources>

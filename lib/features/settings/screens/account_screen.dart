@@ -22,7 +22,7 @@ import '../../../core/logging/app_logger.dart';
 
 import 'package:material_ui/material_ui.dart';
 import '../../../core/platform/file_pick.dart' show FilePick, FileType;
-import '../../../widgets/common/inline_notice.dart' show quietNotice, showInlineError, showInlineNotice;
+import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
 import '../../mail/providers/account_look.dart';
 import '../../../widgets/common/person_photo.dart' show photoImage, PhotoRing;
 
@@ -537,7 +537,7 @@ class AccountScreen extends ConsumerWidget {
                 contentPadding: const EdgeInsets.symmetric(horizontal: Space.l),
                 onChanged: () {
                   ref.read(mailEngineServiceProvider).disconnect(account.id);
-                  quietNotice(l10n.tr('easCompatUaReconnect'));
+                  showInlineNotice(l10n.tr('easCompatUaReconnect'));
                 },
               ),
             // ЦС Минцифры — только для серверов этого ящика. На других

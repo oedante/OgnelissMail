@@ -71,7 +71,7 @@ import '../widgets/pending_send_strip.dart';
 import '../widgets/quick_reply_bar.dart';
 import '../providers/drawer_prefs.dart' show convChatOrderProvider, quickReplyBarProvider;
 import '../providers/peek_buttons.dart';
-import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
+import '../../../widgets/common/inline_notice.dart' show showActionError, showInlineError, showInlineNotice;
 import '../../../services/notifications/account_notify_mode.dart' show ConversationNotify;
 import '../providers/conversation_mute.dart';
 import '../../../services/mail/reply_drafts.dart' show ReplyDraft, conversationReplyDrafts, replyDraftsProvider;
@@ -621,6 +621,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       }
     } catch (err) {
       AppLogger.warning('Беседа — действие ${a.name}: $err');
+      if (mounted) showActionError(err, AppLocalizations.of(context));
     }
   }
 
@@ -645,6 +646,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       }
     } catch (err) {
       AppLogger.warning('Беседа — отмена ${a.name}: $err');
+      if (mounted) showActionError(err, AppLocalizations.of(context));
     }
   }
 

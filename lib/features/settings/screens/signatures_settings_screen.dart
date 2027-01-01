@@ -21,7 +21,7 @@ import '../../../widgets/common/app_sheet.dart';
 import '../../../services/mail/greeting_mode.dart';
 import '../../../core/utils/greeting_helper.dart';
 import '../../../widgets/common/text_scale_cap.dart';
-import '../../../widgets/common/inline_notice.dart' show showInlineNotice, quietError, quietNotice;
+import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../services/mail/mail_tags.dart';
 import '../../../data/models/account_model.dart';
@@ -521,12 +521,12 @@ class SignaturesSettingsScreen extends ConsumerWidget {
                             title: l10n.tr('oofReplaceTitle'), action: l10n.tr('replaceAction'))) {
                       return;
                     }
-                    quietNotice(l10n.tr('importingSignature'));
+                    showInlineNotice(l10n.tr('importingSignature'));
                     final imported =
                         await ref.read(signatureImportServiceProvider).importSignature(account);
                     if (!ctx.mounted) return;
                     if (imported == null) {
-                      quietError(l10n.tr('signatureNotFound'));
+                      showInlineNotice(l10n.tr('signatureNotFound'));
                     } else {
                       if (useHtml && !editorFailed) {
                         final html = SignatureService.normalizeFont(imported.html);

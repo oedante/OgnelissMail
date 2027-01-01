@@ -38,7 +38,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/email_actions_service.dart';
 import '../../../services/mail/special_folders.dart';
 import '../../../widgets/common/hero_email_transition.dart';
-import '../../../widgets/common/inline_notice.dart' show showInlineError, quietError;
+import '../../../widgets/common/inline_notice.dart' show showActionError, showInlineError;
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../settings/providers/account_groups_provider.dart' show activeGroupAccountIdsProvider;
@@ -172,7 +172,7 @@ class _TriageScreenState extends ConsumerState<TriageScreen> {
       }
       if (mounted) _next(act);
     } catch (e) {
-      quietError('${l10n.tr('error')}: $e');
+      showActionError(e, l10n);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

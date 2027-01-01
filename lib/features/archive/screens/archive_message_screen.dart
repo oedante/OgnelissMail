@@ -186,7 +186,7 @@ class _ArchiveMessageScreenState extends ConsumerState<ArchiveMessageScreen> {
         emailSubject: _m?.head.subject,
       );
     } catch (e) {
-      showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', '$e'));
+      showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', shownErrorText(e, l10n)));
     }
   }
 

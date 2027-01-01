@@ -4832,4 +4832,8 @@
     <string name="ruleWordMeeting">stretnutie</string>
     <string name="ruleWordInvitation">pozvánka</string>
     <string name="ruleWordUnsubscribe">odhlásiť odber</string>
+    <string name="actionFailed">Nepodarilo sa: {reason}</string>
+    <string name="actionFailedRetry">Nepodarilo sa. Skúste to znova</string>
+    <string name="googleServicesOff">Kalendár a kontakty Google nie sú pripojené. Pripojíte ich v nastaveniach účtu</string>
+    <string name="folderNotEmptied">V priečinku zostalo: {n}. Skúste ho vyprázdniť znova</string>
 </resources>

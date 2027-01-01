@@ -1,6 +1,7 @@
 // Диктовка целиком (28.12.2026, замечания владельца): знаки препинания без
 // слов «точка» и «запятая», деловой вид письма, тема, получатели, перевод и
 // правка голосом. Фразы вымышленные.
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/services/speech/dictation_doc.dart';
 
@@ -380,6 +381,41 @@ void main() {
         }
         expect(step.finished, once.finished);
       }
+    });
+  });
+
+  group('недоговорённая фраза', () {
+    test('вид — как у законченной, сам документ не меняется', () {
+      final d = DictationDoc(lang: 'ru')..add('добрый день коллеги');
+      final was = d.text;
+      const said = 'прошу прислать акт запятая счёт и договор';
+      expect(d.preview(said), (DictationDoc(lang: 'ru')..add('добрый день коллеги')..add(said)).text);
+      expect(d.text, was);
+    });
+
+    test('команды и шаги письма — только в полоске', () {
+      final d = DictationDoc(lang: 'ru', letter: true, subjectOpen: true)..add('акт готов');
+      for (final s in ['тема поставка', 'кому Беловой Вере', 'переведи на английский', 'замени акт на счёт', 'верни как было', ' ']) {
+        expect(d.preview(s), isNull, reason: s);
+      }
+      expect(d.preview('темнота мешает'), isNotNull);
+      for (final step in [DictationStep.to, DictationStep.subject]) {
+        expect(DictationDoc(lang: 'ru', letter: true, step: step).preview('анна белова'), isNull);
+      }
+    });
+
+    test('длинная диктовка успевает за речью', () {
+      final d = DictationDoc(lang: 'ru', business: true);
+      for (var i = 0; i < 150; i++) {
+        d.add('прошу прислать акт номер $i и счёт за прошлый месяц мы проверим до пятницы');
+      }
+      final sw = Stopwatch()..start();
+      for (var i = 0; i < 10; i++) {
+        d.preview('и сообщите когда отправите документы $i');
+      }
+      // Слова приходят несколько раз в секунду; запас — на медленный телефон.
+      debugPrint('preview: ${sw.elapsedMilliseconds / 10} мс на 2000 слов');
+      expect(sw.elapsedMilliseconds / 10, lessThan(60));
     });
   });
 }

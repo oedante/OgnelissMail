@@ -57,7 +57,7 @@ Future<bool> ensureTranslationModels(BuildContext context, WidgetRef ref,
     missing = await t.missingModels(from, to);
   } catch (e) {
     AppLogger.warning('Перевод: языки $from → $to: $e');
-    quietError(l10n.tr('translateFailed'));
+    showInlineError(l10n.tr('translateFailed'));
     return false;
   }
   if (missing.isEmpty) return true;

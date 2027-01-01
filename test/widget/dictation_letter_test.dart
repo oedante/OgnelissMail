@@ -189,7 +189,7 @@ void main() {
       c = TextEditingController();
       field = DictationField(
         place: () => DictationField.text(c).place(),
-        insert: (text, cut) => DictationField.text(c).insert(text, cut),
+        insert: (text, cut, live) => DictationField.text(c).insert(text, cut, live),
         letter: DictationLetter(
           hasPeople: () => true,
           hasSubject: () => theme.isNotEmpty,

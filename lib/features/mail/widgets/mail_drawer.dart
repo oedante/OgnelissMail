@@ -69,7 +69,7 @@ import '../../settings/screens/folder_sync_settings_screen.dart' show folderNoti
 import '../../../services/notifications/account_notify_mode.dart' show FolderNotify;
 import '../../../widgets/common/peek_card.dart';
 import '../../../widgets/ui/action_sheet.dart' show showChoiceSheet;
-import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice, quietError, quietNotice;
+import '../../../widgets/common/inline_notice.dart' show showActionError, showInlineError, showInlineNotice;
 import '../../../widgets/common/adaptive_layout.dart' show AdaptiveLayout;
 import '../../../widgets/common/tile_grid.dart';
 import '../../../widgets/navigation/section_nav.dart';
@@ -1437,7 +1437,7 @@ class MailDrawer extends ConsumerWidget {
       ),
     );
     if (ok != true) return;
-    quietNotice(l10n.tr('folderToOgnaStarted'));
+    showInlineNotice(l10n.tr('folderToOgnaStarted'));
     final r = await ref.read(archiveRunnerProvider.notifier).archiveFolder(account, folder.id);
     if (r.errorKey != null && r.mails == 0) {
       showInlineError(l10n.tr(r.errorKey!));
@@ -1464,9 +1464,13 @@ class MailDrawer extends ConsumerWidget {
     // 16.11.2026: «Using ref when a widget … has been unmounted»).
     final actions = ref.read(folderActionsProvider);
     final emails = ref.read(emailsProvider.notifier);
-    final (done, total) = await actions.emptyFolder(account, folder);
-    if (done < total) {
-      quietError('${l10n.error}: ${total - done}');
+    try {
+      final (done, total) = await actions.emptyFolder(account, folder);
+      if (done < total) {
+        showInlineError(l10n.tr('folderNotEmptied').replaceAll('{n}', '${total - done}'));
+      }
+    } catch (e) {
+      showActionError(e, l10n);
     }
     unawaited(emails.refresh());
   }
@@ -1900,7 +1904,7 @@ class _OgnaDropTarget extends ConsumerWidget {
       if (hide) notifier.unhideLocally(e);
       failed += r.failed;
     }
-    if (failed > 0) quietError(l10n.tr('archiveSomeFailed').replaceAll('{n}', '$failed'));
+    if (failed > 0) showInlineError(l10n.tr('archiveSomeFailed').replaceAll('{n}', '$failed'));
   }
 }
 

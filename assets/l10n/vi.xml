@@ -4772,4 +4772,8 @@
     <string name="ruleWordMeeting">cuộc họp</string>
     <string name="ruleWordInvitation">lời mời</string>
     <string name="ruleWordUnsubscribe">hủy đăng ký</string>
+    <string name="actionFailed">Không thực hiện được: {reason}</string>
+    <string name="actionFailedRetry">Không thực hiện được. Hãy thử lại</string>
+    <string name="googleServicesOff">Chưa kết nối Lịch và danh bạ Google. Hãy kết nối trong cài đặt tài khoản</string>
+    <string name="folderNotEmptied">Còn lại trong thư mục: {n}. Hãy thử làm trống lại</string>
 </resources>

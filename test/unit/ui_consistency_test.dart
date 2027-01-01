@@ -63,8 +63,11 @@ void main() {
   // Под сеткой месяца — строка в списке дня, а не пустой экран.
   only('пустой экран — общий', RegExp(r"Center\(\s*child:\s*Text\(\s*l10n\.tr\('(no|empty)(?!EventsThisDay)\w*"), 'EmptyState');
 
-  only('сообщения — не всплывающие', RegExp(r'\bSnackBar\('), 'showInlineError, showInlineNotice, quietNotice (docs/guides/ERRORS.md)',
+  only('сообщения — не всплывающие', RegExp(r'\bSnackBar\('), 'showInlineError, showActionError, showInlineNotice (docs/guides/ERRORS.md)',
       except: {'lib/widgets/common/quiet_scaffold_messenger.dart'});
+
+  only('ошибка — словами, а не текстом исключения', RegExp(r"showInline(?:Error|Notice)\((?:(?!log:)[^;])*'[^';]*\$\{?(?:e|err|error)\b"),
+      'showActionError или shownErrorText (docs/guides/ERRORS.md)');
 
   // Решение владельца 27.12.2026: везде — формат из настроек телефона.
   only(

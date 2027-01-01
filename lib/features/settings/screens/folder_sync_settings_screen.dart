@@ -37,7 +37,7 @@ import '../../mail/providers/mail_providers.dart';
 import '../../mail/folder_order.dart' show hideUnsyncedFoldersProvider;
 import '../../../services/sync/sync_service.dart';
 import '../../../widgets/common/text_scale_cap.dart';
-import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice, quietNotice;
+import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/errors/error_text.dart';
@@ -253,7 +253,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
     }
 
     if (context.mounted && ids.length > 1) {
-      quietNotice(l10n.tr('toggledWithSubfolders')
+      showInlineNotice(l10n.tr('toggledWithSubfolders')
           .replaceAll('{state}', value ? l10n.tr('enabledState') : l10n.tr('disabledState'))
           .replaceAll('{n}', '${ids.length}'));
     }
@@ -335,7 +335,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
     final n = await ref.read(databaseProvider).countLocalFolderEmails(account.id, off);
     if (!context.mounted) return;
     if (n == 0) {
-      quietNotice(l10n.tr('folderCleanupNothing'));
+      showInlineNotice(l10n.tr('folderCleanupNothing'));
       return;
     }
     final ok = await confirmDestructive(context,

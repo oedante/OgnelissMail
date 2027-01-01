@@ -211,6 +211,12 @@ SIGSEGV в `vkDestroyRenderPass` через секунду после «Отпр
 который выключило именно это падение (`isWindowTeardownCrash`), однократно
 включается снова (`hcpp_recheck_window_engine`).
 
+**01.01.2027 — то же падение, причина найдена.** Flutter уничтожал движок вместе с
+окном сам: так настроен фрагмент, который создаёт `FlutterFragmentActivity`. Теперь
+фрагмент свой (`ComposeFragment`), и 10 секунд действуют на самом деле; проверяет
+`integration_test/compose_window_test.dart`. Выключенный этим падением HCPP —
+снова однократно (`hcpp_recheck_window_fragment`), HANDOFF 4.82.
+
 **Что проверить на телефоне** (Android 14+, не Huawei):
 
 1. Включить, перезапустить. В диагностике: «Графика: Impeller (Vulkan), …;

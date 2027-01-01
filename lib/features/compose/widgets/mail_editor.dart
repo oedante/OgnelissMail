@@ -201,14 +201,14 @@ class MailEditorController {
 
   /// Вставить продиктованный текст на место курсора, не открывая клавиатуру;
   /// `\n` — новая строка. [cut] — что убрать перед курсором; false — там уже
-  /// другой текст, ничего не изменено.
-  Future<bool> dictate(String text, String cut) async {
+  /// другой текст, ничего не изменено. [live] — фразу ещё говорят.
+  Future<bool> dictate(String text, String cut, {bool live = false}) async {
     if (!_ready || _web == null) {
       await _run('OgnEditor.dictate(${_js(text)}, "")');
       return true;
     }
     final r = await _web!
-        .evaluateJavascript(source: 'OgnEditor.dictate(${_js(text)}, ${_js(cut)}) === false ? "no" : "ok"');
+        .evaluateJavascript(source: 'OgnEditor.dictate(${_js(text)}, ${_js(cut)}, $live) === false ? "no" : "ok"');
     return '$r' != 'no';
   }
 

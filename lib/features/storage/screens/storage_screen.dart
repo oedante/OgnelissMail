@@ -38,6 +38,7 @@ import '../../../core/utils/format_bytes.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../widgets/ui/motion_widgets.dart';
 import '../../../widgets/ui/app_dialog.dart';
+import '../../../widgets/common/inline_notice.dart' show showActionError;
 
 /// Ящик Google: его 15 ГБ — общие с Google Диском и Фото.
 @visibleForTesting
@@ -204,7 +205,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     try {
       await ref.read(maintenanceServiceProvider).runNow();
     } catch (e) {
-      AppLogger.warning('VACUUM failed: $e');
+      showActionError(e, l10n);
     }
     if (!mounted) return;
     setState(() => _busy = false);

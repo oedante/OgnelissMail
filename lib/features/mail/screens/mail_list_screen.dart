@@ -1120,6 +1120,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                   emailId: _selectedEmailId!,
                   accountId: _selectedAccountId ?? (account?.id ?? ''),
                   embedded: true,
+                  onGone: _openAfterGone,
                 ),
               )
             : null,
@@ -1211,6 +1212,50 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     unawaited(_openEmail(_listFocus.context ?? context, item, true));
   }
 
+  /// Письма в панели больше нет в папке (01.01.2027): открыть следующее, а
+  /// последнего — предыдущее, как в Outlook. Раньше в панели оставалось
+  /// удалённое письмо, и следующая клавиша открывала верх ленты.
+  void _openAfterGone() {
+    if (!mounted) return;
+    // Лента ещё не перестроена — в ней и удалённое письмо, и его соседи.
+    final items = [
+      for (final g in _cachedGrouped ?? const <dynamic>[])
+        if (g is EmailModel) g,
+    ];
+    final at = items.indexWhere((e) => e.id == _selectedEmailId && e.accountId == _selectedAccountId);
+    final i = at < 0 ? _openIndex : at;
+    if (at >= 0) items.removeAt(at);
+    final next = items.isEmpty || i < 0 ? null : items[i.clamp(0, items.length - 1)];
+    final target = _listFocus.context ?? context;
+    if (next != null && !next.isDraft && AdaptiveLayout.isSplit(target)) {
+      unawaited(_openEmail(target, next, true));
+    } else {
+      setState(() {
+        _selectedEmailId = null;
+        _selectedAccountId = null;
+      });
+    }
+  }
+
+  /// Место открытого письма в ленте, пока оно в ней есть.
+  int _openIndex = -1;
+
+  void _noteOpenIndex(List<dynamic> grouped) {
+    if (_selectedEmailId == null) {
+      _openIndex = -1;
+      return;
+    }
+    var i = 0;
+    for (final g in grouped) {
+      if (g is! EmailModel) continue;
+      if (g.id == _selectedEmailId && g.accountId == _selectedAccountId) {
+        _openIndex = i;
+        return;
+      }
+      i++;
+    }
+  }
+
   /// Фокус — в выделенном тексте (письмо в панели, SelectionArea).
   static bool _textSelectionFocused() {
     final ctx = FocusManager.instance.primaryFocus?.context;
@@ -1233,12 +1278,32 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   /// без нажатия мышью. Поле ввода, письмо и другие окна фокус не теряют.
   void _onFocusChanged() {
     if (!_keysOwner) return;
+    // Tab дошёл до края окна: фокус уходит наверх, а дальше — первый элемент
+    // (с Shift — последний). Лента забирала его себе, и до папок и верхней
+    // панели Tab не доходил (01.01.2027).
+    final kb = HardwareKeyboard.instance;
+    final tab = kb.isLogicalKeyPressed(LogicalKeyboardKey.tab);
+    final back = kb.isShiftPressed;
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+        if (tab && _wrapFocus(back)) return;
         _claimKeys();
       })
       ..ensureVisualUpdate();
+  }
+
+  bool _wrapFocus(bool back) {
+    final p = FocusManager.instance.primaryFocus;
+    final list = _listFocus.context;
+    if (list == null || (p != null && !_listFocus.ancestors.contains(p))) return false;
+    final policy = ReadingOrderTraversalPolicy();
+    final to = back
+        ? policy.findLastFocus(_listFocus, ignoreCurrentFocus: true)
+        : policy.findFirstFocus(_listFocus, ignoreCurrentFocus: true);
+    if (to == null || to == _listFocus) return false;
+    to.requestFocus();
+    return true;
   }
 
   /// Лента ведёт клавиши: компьютер или планшет (не телефонная раскладка).
@@ -1854,6 +1919,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       _cachedGroupedSort = sort;
     }
     final grouped = _cachedGrouped!;
+    _noteOpenIndex(grouped);
     // «↑ N новых» — только в ленте по дате (новые сверху).
     _trackNewAbove(emails, enabled: sort == MailSort.dateNewest && !laterView && !_isSearching && !_selectionMode);
 

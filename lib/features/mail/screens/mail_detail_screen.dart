@@ -185,6 +185,10 @@ class MailDetailScreen extends ConsumerStatefulWidget {
   /// Поиск по беседе (2.2.0): письмо открывается с этим поиском.
   final String? findQuery;
 
+  /// Письмо в панели удалено, перемещено или отложено — ленте пора показать
+  /// соседнее.
+  final VoidCallback? onGone;
+
   const MailDetailScreen({
     super.key,
     required this.emailId,
@@ -195,6 +199,7 @@ class MailDetailScreen extends ConsumerStatefulWidget {
     this.onNext,
     this.active = true,
     this.findQuery,
+    this.onGone,
   });
 
   @override
@@ -3957,7 +3962,10 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   }
 
   void _closeAfterAction() {
-    if (widget.embedded) return; // в split-view закрывать нечего
+    if (widget.embedded) {
+      widget.onGone?.call();
+      return;
+    }
     if (Navigator.of(context).canPop()) Navigator.of(context).pop();
   }
 

@@ -2909,12 +2909,8 @@ class AppDatabase extends _$AppDatabase {
   /// база может заметно вырасти — этот размер контролируется перед постановкой
   /// нового письма.
   Future<int> queuePayloadBytes() async {
-    final rows = await (select(syncQueue)).get();
-    var total = 0;
-    for (final r in rows) {
-      total += r.payloadJson.length;
-    }
-    return total;
+    final row = await customSelect('SELECT COALESCE(SUM(LENGTH(payload_json)), 0) AS n FROM sync_queue').getSingle();
+    return row.read<int>('n');
   }
 
   /// Число операций, ожидающих отправки (офлайн-очередь). Реактивно — чтобы

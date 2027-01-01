@@ -408,6 +408,74 @@ class OfflineSendService {
     }
   }
 
+  /// Предел очереди — для любого письма (01.01.2027: обычная отправка его
+  /// обходила). Вложения лежат в базе как base64: несколько писем по 25 МБ
+  /// без связи раздули бы её на сотни мегабайт, а чтение очереди могло
+  /// исчерпать память слабого телефона.
+  Future<void> _checkRoom(
+      AppDatabase db, List<({String name, String? contentType, Uint8List bytes})> attachments) async {
+    final queued = await db.queuePayloadBytes();
+    final incoming = attachments.fold<int>(0, (sum, a) => sum + (a.bytes.length * 4 ~/ 3));
+    if (queued + incoming <= maxQueueBytes) return;
+    AppLogger.warning(
+        'Очередь офлайн-отправки переполнена: ${queued ~/ (1024 * 1024)} МБ + '
+        '${incoming ~/ (1024 * 1024)} МБ > лимит ${maxQueueBytes ~/ (1024 * 1024)} МБ');
+    throw StateError('offline_queue_full');
+  }
+
+  static List<Map<String, dynamic>> _addrsJson(List<EmailAddress> a) =>
+      [for (final r in a) {'email': r.email, 'displayName': r.displayName}];
+
+  /// Письмо в очереди — одинаково для «сейчас» и «позже».
+  Map<String, Object?> _letterJson({
+    required List<EmailAddress> to,
+    required List<EmailAddress> cc,
+    required List<EmailAddress> bcc,
+    required String subject,
+    required String bodyHtml,
+    required String? inReplyTo,
+    required List<({String name, String? contentType, Uint8List bytes})> attachments,
+    required String importance,
+    required String? label,
+    required EmailAddress? from,
+    required List<RemoteAttachment> remoteAttachments,
+    required ({String accountId, String emailId})? quoteImages,
+    required ({String accountId, String id, String folderId})? dropDraft,
+    required DateTime at,
+    required bool dsn,
+    required bool mdn,
+    ServerSend? server,
+  }) =>
+      {
+        'to': _addrsJson(to),
+        'cc': _addrsJson(cc),
+        'bcc': _addrsJson(bcc),
+        'subject': subject,
+        'bodyHtml': bodyHtml,
+        'inReplyTo': inReplyTo,
+        'attachments': [
+          for (final a in attachments) {'name': a.name, 'contentType': a.contentType, 'base64': base64Encode(a.bytes)},
+        ],
+        'importance': importance,
+        'sensitivity': label,
+        if (from != null) 'from': {'email': from.email, 'displayName': from.displayName},
+        if (remoteAttachments.isNotEmpty) 'remoteAttachments': _remoteToJson(remoteAttachments),
+        // Картинки цитаты, которых не было на телефоне (25.11.2026):
+        // докачиваются перед отправкой ([_embedQuoteImages]).
+        if (quoteImages != null) 'quoteImages': {'accountId': quoteImages.accountId, 'emailId': quoteImages.emailId},
+        // Серверный черновик, из которого берутся не скачанные файлы, —
+        // удалить после отправки ([_dropSentDraft]).
+        if (dropDraft != null)
+          'dropDraft': {'accountId': dropDraft.accountId, 'id': dropDraft.id, 'folderId': dropDraft.folderId},
+        'scheduledAt': at.toIso8601String(),
+        'clientId': newClientId(),
+        if (dsn) 'dsn': true,
+        if (mdn) 'mdn': true,
+        // Ответ или пересылка силами Exchange ([ServerSend]); остальное
+        // письмо — запасной путь, если сервер откажет.
+        if (server != null) 'server': server.toJson(),
+      };
+
   /// Запланировать отправку письма на заданное время [scheduledAt].
   /// Письмо ставится в очередь и не отправляется, пока время не наступит
   /// (проверяется в processQueue). Хранится в том же sync_queue без миграции БД.
@@ -432,46 +500,19 @@ class OfflineSendService {
   }) async {
     final label = sensitivity ?? await _labelFor(accountId, [...to, ...cc, ...bcc]);
     final db = _ref.read(databaseProvider);
-    // Защита от разрастания БД при длительной работе без связи: вложения
-    // лежат в очереди как base64. Без проверки несколько писем по 25 МБ
-    // раздули бы базу на сотни мегабайт, а чтение payload могло исчерпать
-    // память на слабом устройстве.
-    final queued = await db.queuePayloadBytes();
-    final incoming = attachments.fold<int>(0, (sum, a) => sum + (a.bytes.length * 4 ~/ 3));
-    if (queued + incoming > maxQueueBytes) {
-      AppLogger.warning(
-          'Очередь офлайн-отправки переполнена: ${queued ~/ (1024 * 1024)} МБ + '
-          '${incoming ~/ (1024 * 1024)} МБ > лимит ${maxQueueBytes ~/ (1024 * 1024)} МБ');
-      throw StateError('offline_queue_full');
-    }
+    await _checkRoom(db, attachments);
     await db.into(db.syncQueue).insert(SyncQueueCompanion.insert(
           accountId: accountId,
           operationType: 'send_email',
           targetId: 'scheduled_${DateTime.now().millisecondsSinceEpoch}',
-          payloadJson: jsonEncode({
-            'to': to.map((r) => {'email': r.email, 'displayName': r.displayName}).toList(),
-            'cc': cc.map((r) => {'email': r.email, 'displayName': r.displayName}).toList(),
-            'bcc': bcc.map((r) => {'email': r.email, 'displayName': r.displayName}).toList(),
-            'subject': subject,
-            'bodyHtml': bodyHtml,
-            'inReplyTo': inReplyTo,
-            'attachments': [for (final a in attachments) {'name': a.name, 'contentType': a.contentType, 'base64': base64Encode(a.bytes)}],
-            'importance': importance,
-            'sensitivity': label,
-            if (from != null) 'from': {'email': from.email, 'displayName': from.displayName},
-            if (remoteAttachments.isNotEmpty) 'remoteAttachments': _remoteToJson(remoteAttachments),
-            // Картинки цитаты, которых не было на телефоне (25.11.2026):
-            // докачиваются перед отправкой ([_embedQuoteImages]).
-            if (quoteImages != null) 'quoteImages': {'accountId': quoteImages.accountId, 'emailId': quoteImages.emailId},
-            // Серверный черновик, из которого берутся не скачанные файлы, —
-            // удалить после отправки ([_dropSentDraft]).
-            if (dropDraft != null)
-              'dropDraft': {'accountId': dropDraft.accountId, 'id': dropDraft.id, 'folderId': dropDraft.folderId},
-            'scheduledAt': scheduledAt.toIso8601String(),
-            'clientId': newClientId(),
-            if (requestDeliveryReport) 'dsn': true,
-            if (requestReadReceipt) 'mdn': true,
-          }),
+          payloadJson: jsonEncode(_letterJson(
+            to: to, cc: cc, bcc: bcc,
+            subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo,
+            attachments: attachments, importance: importance, label: label,
+            from: from, remoteAttachments: remoteAttachments,
+            quoteImages: quoteImages, dropDraft: dropDraft, at: scheduledAt,
+            dsn: requestDeliveryReport, mdn: requestReadReceipt,
+          )),
           priority: const Value(10),
           createdAt: DateTime.now(),
         ));
@@ -658,11 +699,9 @@ class OfflineSendService {
   }) async {
     final label = sensitivity ?? await _labelFor(accountId, [...to, ...cc, ...bcc]);
     final db = _ref.read(databaseProvider);
+    await _checkRoom(db, attachments);
     final outboxId = 'undosend_${DateTime.now().millisecondsSinceEpoch}';
     final scheduledAt = DateTime.now().add(window);
-
-    List<Map<String, dynamic>> mapAddrs(List<EmailAddress> a) =>
-        a.map((r) => {'email': r.email, 'displayName': r.displayName}).toList();
 
     // 1. Материализуем письмо в папке Исходящие (для видимости/отмены/правки).
     await db.into(db.emails).insertOnConflictUpdate(EmailsCompanion.insert(
@@ -671,9 +710,9 @@ class OfflineSendService {
           folderId: 'outbox',
           folderName: const Value('Outbox'),
           fromEmail: fromEmail,
-          toRecipients: jsonEncode(mapAddrs(to)),
-          ccJson: Value(cc.isNotEmpty ? jsonEncode(mapAddrs(cc)) : null),
-          bccJson: Value(bcc.isNotEmpty ? jsonEncode(mapAddrs(bcc)) : null),
+          toRecipients: jsonEncode(_addrsJson(to)),
+          ccJson: Value(cc.isNotEmpty ? jsonEncode(_addrsJson(cc)) : null),
+          bccJson: Value(bcc.isNotEmpty ? jsonEncode(_addrsJson(bcc)) : null),
           subject: subject,
           bodyPlain: Value(bodyPlain),
           bodyHtml: Value(bodyHtml),
@@ -691,33 +730,14 @@ class OfflineSendService {
           accountId: accountId,
           operationType: 'send_email',
           targetId: outboxId,
-          payloadJson: jsonEncode({
-            'to': mapAddrs(to),
-            'cc': mapAddrs(cc),
-            'bcc': mapAddrs(bcc),
-            'subject': subject,
-            'bodyHtml': bodyHtml,
-            'inReplyTo': inReplyTo,
-            'attachments': [for (final a in attachments) {'name': a.name, 'contentType': a.contentType, 'base64': base64Encode(a.bytes)}],
-            'importance': importance,
-            'sensitivity': label,
-            if (from != null) 'from': {'email': from.email, 'displayName': from.displayName},
-            if (remoteAttachments.isNotEmpty) 'remoteAttachments': _remoteToJson(remoteAttachments),
-            // Картинки цитаты, которых не было на телефоне (25.11.2026):
-            // докачиваются перед отправкой ([_embedQuoteImages]).
-            if (quoteImages != null) 'quoteImages': {'accountId': quoteImages.accountId, 'emailId': quoteImages.emailId},
-            // Серверный черновик, из которого берутся не скачанные файлы, —
-            // удалить после отправки ([_dropSentDraft]).
-            if (dropDraft != null)
-              'dropDraft': {'accountId': dropDraft.accountId, 'id': dropDraft.id, 'folderId': dropDraft.folderId},
-            'scheduledAt': scheduledAt.toIso8601String(),
-            'clientId': newClientId(),
-            if (requestDeliveryReport) 'dsn': true,
-            if (requestReadReceipt) 'mdn': true,
-            // Ответ или пересылка силами Exchange ([ServerSend]); остальное
-            // письмо — запасной путь, если сервер откажет.
-            if (server != null) 'server': server.toJson(),
-          }),
+          payloadJson: jsonEncode(_letterJson(
+            to: to, cc: cc, bcc: bcc,
+            subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo,
+            attachments: attachments, importance: importance, label: label,
+            from: from, remoteAttachments: remoteAttachments,
+            quoteImages: quoteImages, dropDraft: dropDraft, at: scheduledAt,
+            dsn: requestDeliveryReport, mdn: requestReadReceipt, server: server,
+          )),
           priority: const Value(10),
           createdAt: DateTime.now(),
         ));
@@ -839,18 +859,7 @@ class OfflineSendService {
           SyncQueueCompanion(operationType: Value(operationType), errorMessage: Value(errorMessage)));
       return replace;
     }
-    // Защита от разрастания БД при длительной работе без связи: вложения
-    // лежат в очереди как base64. Без проверки несколько писем по 25 МБ
-    // раздули бы базу на сотни мегабайт, а чтение payload могло исчерпать
-    // память на слабом устройстве.
-    final queued = await db.queuePayloadBytes();
-    final incoming = attachments.fold<int>(0, (sum, a) => sum + (a.bytes.length * 4 ~/ 3));
-    if (queued + incoming > maxQueueBytes) {
-      AppLogger.warning(
-          'Очередь офлайн-отправки переполнена: ${queued ~/ (1024 * 1024)} МБ + '
-          '${incoming ~/ (1024 * 1024)} МБ > лимит ${maxQueueBytes ~/ (1024 * 1024)} МБ');
-      throw StateError('offline_queue_full');
-    }
+    await _checkRoom(db, attachments);
     return db.into(db.syncQueue).insert(SyncQueueCompanion.insert(
           accountId: accountId,
           operationType: operationType,

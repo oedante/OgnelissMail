@@ -61,7 +61,7 @@ void main() {
 
   /// Ящик вида [type] (0 — Exchange, 7 — IMAP) и открытое письмо.
   Future<void> open(WidgetTester t,
-      {required int type, required String to, required String body, DateTime? planned}) async {
+      {required int type, required String to, required String body, DateTime? planned, bool reply = false}) async {
     await initializeDateFormatting('ru');
     FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
@@ -74,8 +74,13 @@ void main() {
           id: 'draft-1', accountId: 'a1', folderId: 'drafts', fromEmail: '', isDraft: const Value(true),
           toRecipients: '[{"email":"$to"}]', subject: 'Смета', bodyPlain: Value(body), receivedAt: DateTime.now())));
     }
+    if (reply) {
+      await t.runAsync(() => db.into(db.emails).insert(EmailsCompanion.insert(
+          id: 'orig', accountId: 'a1', folderId: 'inbox', fromEmail: to, toRecipients: '[]',
+          subject: 'Документы', bodyPlain: const Value('Жду ответа'), receivedAt: DateTime.now())));
+    }
     final path = planned == null
-        ? '/compose?accountId=a1&to=${Uri.encodeQueryComponent(to)}'
+        ? '/compose?accountId=a1&to=${Uri.encodeQueryComponent(to)}${reply ? '&replyToId=orig' : ''}'
         : Uri(path: '/compose', queryParameters: {
             'draftId': 'draft-1',
             'accountId': 'a1',
@@ -103,7 +108,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        routerConfig: GoRouter(initialLocation: planned == null ? path : '/', routes: [
+        routerConfig: GoRouter(initialLocation: planned == null && !reply ? path : '/', routes: [
           GoRoute(path: '/', builder: (_, _) => const Scaffold(body: Text('ЛЕНТА'))),
           GoRoute(path: '/compose', builder: (_, s) => ComposeScreen.fromQuery(s.uri.queryParameters)),
         ]),
@@ -114,6 +119,11 @@ void main() {
       unawaited(GoRouter.of(t.element(find.text('ЛЕНТА'))).push(path));
       await _settle(t, rounds: 12);
       return;
+    }
+    // Ответ — поверх ленты: отправив, окно закрывается.
+    if (reply) {
+      unawaited(GoRouter.of(t.element(find.text('ЛЕНТА'))).push(path));
+      await _settle(t, rounds: 12);
     }
     await t.enterText(_field('Тема'), 'Документы');
     await t.enterText(_field(_ru.tr('messageBodyHint')), body);
@@ -142,6 +152,16 @@ void main() {
     await sendInHour(t);
     expect(find.text(_ru.tr('attachmentMissingTitle')), findsOneWidget);
     expect(await queue(t), isEmpty);
+    await done(t);
+  });
+
+  testWidgets('Отложенный ответ отмечает исходное письмо отвеченным, как и обычный', (t) async {
+    await open(t, type: 7, to: 'anna@corp.example', body: 'Добрый день! Согласен.', reply: true);
+    await sendInHour(t);
+    await _settle(t);
+    expect(await queue(t), hasLength(1));
+    final orig = await t.runAsync(() => (db.select(db.emails)..where((e) => e.id.equals('orig'))).getSingle());
+    expect(orig!.isReplied, isTrue);
     await done(t);
   });
 

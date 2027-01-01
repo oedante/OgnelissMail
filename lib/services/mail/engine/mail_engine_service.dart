@@ -2361,10 +2361,17 @@ class MailEngineService {
     );
   }
 
-  /// Разрешение имён (GAL) — только EWS; иначе пустой список.
+  /// Поиск в адресной книге организации: EWS, ActiveSync или справочник
+  /// сервера контактов (CardDAV). Нет её — пустой список.
   Future<List<ContactModel>> resolveNames(AccountModel account, String query,
       {int maxResults = 20}) async {
     account = _people(account);
+    // Рабочая почта по IMAP (B2): справочник сервера контактов.
+    if (DavPimService.hasDirectory(account)) {
+      final auth = await _davAuth(account, contacts: true);
+      if (auth == null) return const [];
+      return DavPimService().searchDirectory(account, auth, query, maxResults: maxResults);
+    }
     if (account.isExchange || account.usesEws) {
       return _ews.resolveNames(account, query: query, maxResults: maxResults);
     }
@@ -2405,6 +2412,9 @@ class MailEngineService {
     }
     return const [];
   }
+
+  /// Есть ли у ящика адресная книга организации, в которой можно искать.
+  static bool hasDirectory(AccountModel a) => a.isMsExchange || DavPimService.hasDirectory(a);
 
   /// ActiveSync не сообщает тип записи адресной книги. У списков рассылки
   /// нет имени/фамилии, должности и телефонов — только отображаемое имя и

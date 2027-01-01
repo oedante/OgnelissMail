@@ -4449,7 +4449,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     addAll(await _localPeople(query));
     if (!mounted || seq != _searchSeq) return;
     final acc = _fromAccount;
-    final withGal = acc != null && acc.isMsExchange;
+    final withGal = acc != null && MailEngineService.hasDirectory(acc);
     setState(() {
       _groupSuggestions = _matchGroups(query);
       _contactSuggestions = _stableMerge(query, out);
@@ -4886,7 +4886,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (!mounted) return const [];
     final acc = _fromAccount;
     // Имя и фамилия нашлись у одного из своих — адресная книга не нужна.
-    if (acc != null && acc.isMsExchange && !(byEmail.length == 1 && person.length > 1)) {
+    if (acc != null && MailEngineService.hasDirectory(acc) && !(byEmail.length == 1 && person.length > 1)) {
       final engine = ref.read(mailEngineServiceProvider);
       final found = await Future.wait([
         for (final q in queries) safeAsync(() => engine.resolveNames(acc, q).timeout(const Duration(seconds: 6))),
@@ -5122,7 +5122,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       // переписывались (замечание владельца 28.11.2026: «@гимаев» — пусто).
       // Запрос к серверу — когда набор замер, с двух букв.
       final acc = _fromAccount;
-      if (acc == null || !acc.isMsExchange || q.trim().length < 2) return;
+      if (acc == null || !MailEngineService.hasDirectory(acc) || q.trim().length < 2) return;
       _mentionGalTimer = Timer(const Duration(milliseconds: 400), () => unawaited(_mentionGal(acc, q.trim(), seq)));
     }));
   }

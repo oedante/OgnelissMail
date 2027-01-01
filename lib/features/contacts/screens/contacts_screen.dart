@@ -132,10 +132,10 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     return acc == null ? <String>[] : [acc.id];
   }
 
-  /// Ящики, у которых есть адресная книга организации (Exchange), в области
+  /// Ящики, у которых есть адресная книга организации, в области
   /// списка. Общий ящик — книга основного ящика того же домена.
   List<AccountModel> _directoryAccounts() {
-    bool dir(AccountModel a) => !a.isSharedMailbox && (a.usesEas || a.usesEws);
+    bool dir(AccountModel a) => !a.isSharedMailbox && (a.usesEas || a.usesEws || MailEngineService.hasDirectory(a));
     final all = ref.read(accountsProvider);
     final scope = _scopeIds();
     final inScope = all.where((a) => scope.isEmpty || scope.contains(a.id)).toList();

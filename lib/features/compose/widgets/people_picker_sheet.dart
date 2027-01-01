@@ -261,13 +261,13 @@ class _PeoplePickerState extends ConsumerState<_PeoplePicker> {
     if (!mounted || seq != _seq) return;
     setState(() {
       _results = List.of(out);
-      _searching = widget.account?.isMsExchange ?? false;
+      _searching = switch (widget.account) { final a? => MailEngineService.hasDirectory(a), null => false };
     });
     _resolveNames(out);
 
     // Адресная книга организации — не дольше 15 с.
     final acc = widget.account;
-    if (acc == null || !acc.isMsExchange) return;
+    if (acc == null || !MailEngineService.hasDirectory(acc)) return;
     try {
       final gal = await ref
           .read(mailEngineServiceProvider)

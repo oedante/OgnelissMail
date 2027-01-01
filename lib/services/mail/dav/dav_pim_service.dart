@@ -330,6 +330,7 @@ class DavPimService {
     }
     if (services.contains(MailService.contacts)) {
       _books.remove(accountId);
+      _directories.remove(accountId);
       _discoveredAt.remove('$accountId:card');
     }
   }
@@ -1077,6 +1078,78 @@ class DavPimService {
   }
 
   static Future<void> _nothing() async {}
+
+  // ── Справочник организации ──
+
+  /// Найденные справочники ящика: ищутся по первому запросу человека.
+  static final Map<String, ({List<String> urls, DateTime until})> _directories = {};
+
+  static List<String>? _knownDirectories(String accountId) {
+    final d = _directories[accountId];
+    return d == null || DateTime.now().isAfter(d.until) ? null : d.urls;
+  }
+
+  /// Может ли у ящика быть справочник сотрудников: только свой сервер
+  /// организации. У личной почты (Google, Яндекс, iCloud) его не ищем.
+  static bool hasDirectory(AccountModel a) =>
+      providerFor(a, MailService.contacts) == 'custom' &&
+      !AccountServices.paused(a.id, MailService.contacts) &&
+      (_knownDirectories(a.id)?.isNotEmpty ?? true);
+
+  /// Поиск коллег в справочнике (B2, I10): отбирает сервер, найденное на
+  /// устройстве не хранится. Несколько слов — в любом порядке: серверу уходит
+  /// самое длинное, остальные проверяются здесь.
+  Future<List<ContactModel>> searchDirectory(AccountModel account, String authorization, String query,
+      {int maxResults = 20}) async {
+    final words = query.trim().toLowerCase().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    if (words.isEmpty || words.first.length < 3 || !hasDirectory(account)) return const [];
+    final ep = _contactsEndpoints('custom', account);
+    if (ep == null) return const [];
+    final client = _client(account, authorization, contacts: true);
+    try {
+      var urls = _knownDirectories(account.id);
+      if (urls == null) {
+        final found = await client.discoverDirectories(ep.start, fallback: ep.fallback);
+        urls = found ?? const [];
+        // Сервер не ответил — спросить снова, но не на каждую букву.
+        _directories[account.id] =
+            (urls: urls, until: DateTime.now().add(found == null ? const Duration(minutes: 5) : _discoverEvery));
+        if (found != null) AppLogger.info('CardDAV: справочников для поиска — ${urls.length}');
+      }
+      final out = <String, ContactModel>{};
+      for (final url in urls) {
+        // Слов несколько — с запасом: часть ответа отсеется.
+        final cards = await client.searchCards(url, words.first, limit: words.length > 1 ? maxResults * 3 : maxResults);
+        for (final vc in VCardParser.parse((cards ?? const []).join('\r\n'))) {
+          final email = vc.email.trim();
+          final key = email.toLowerCase();
+          if (key.isEmpty || out.containsKey(key)) continue;
+          // Сервер мог не понять условие и отдать лишнее.
+          final hay = '${vc.displayName} ${vc.emails.join(' ')}'.toLowerCase();
+          if (!words.every(hay.contains)) continue;
+          out[key] = ContactModel(
+            id: 'gal_${key.hashCode}',
+            accountId: account.id,
+            email: email,
+            displayName: vc.displayName,
+            firstName: vc.given,
+            lastName: vc.family,
+            middleName: vc.middle,
+            jobTitle: vc.title,
+            company: vc.org,
+            phoneWork: vc.phoneWork,
+            phoneMobile: vc.phoneMobile,
+            isGroup: vc.isGroup,
+          );
+          if (out.length >= maxResults) return out.values.toList();
+        }
+      }
+      return out.values.toList();
+    } finally {
+      client.dispose();
+    }
+  }
 
   static Commit _mark(String accountId, String scope, String? tag) =>
       tag == null ? _nothing : () => DavStore.saveCursor(accountId, scope, tag);

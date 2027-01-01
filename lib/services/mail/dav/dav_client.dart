@@ -202,6 +202,51 @@ class DavClient {
     return [...out.where(mine), ...out.whereNot(mine)];
   }
 
+  /// Справочники организации для поиска: те, что сервер назвал сам
+  /// (directory-gateway), и книги только для чтения — так их отдают SOGo и
+  /// Nextcloud. null — сервер не ответил.
+  Future<List<String>?> discoverDirectories(String baseUrl, {List<String> fallback = const []}) async {
+    final principalUrl = await principalOr(baseUrl);
+    final xml = await _dav('PROPFIND', principalUrl, depth: 0, body:
+        '<d:propfind xmlns:d="DAV:" xmlns:x="urn:ietf:params:xml:ns:carddav">'
+        '<d:prop><x:directory-gateway/></d:prop></d:propfind>');
+    final out = <String>{};
+    if (xml != null) {
+      try {
+        for (final e in XmlDocument.parse(xml).descendants.whereType<XmlElement>()) {
+          if (e.name.local != 'directory-gateway') continue;
+          for (final h in e.descendants.whereType<XmlElement>().where((e) => e.name.local == 'href')) {
+            if (h.innerText.trim().isNotEmpty) out.add(_abs(Uri.parse(principalUrl), h.innerText.trim()));
+          }
+        }
+      } catch (_) {}
+    }
+    for (final b in await discoverBooks(baseUrl, fallback: fallback)) {
+      if (!b.writable) out.add(b.url);
+    }
+    if (out.isEmpty && lastFailure != null) return null;
+    return out.where(origins.allowsUrl).toList();
+  }
+
+  /// Найти карточки по [word] в имени или адресе — отбирает сервер, книга
+  /// целиком не скачивается. Фото не запрашивается. null — не ответил или
+  /// искать не умеет.
+  Future<List<String>?> searchCards(String bookUrl, String word, {required int limit}) async {
+    final w = _xmlEscape(word);
+    String has(String prop) => '<c:prop-filter name="$prop">'
+        '<c:text-match collation="i;unicode-casemap" match-type="contains">$w</c:text-match></c:prop-filter>';
+    final props = [
+      for (final p in const ['VERSION', 'UID', 'KIND', 'X-ADDRESSBOOKSERVER-KIND', 'FN', 'N', 'EMAIL', 'ORG', 'TITLE', 'TEL'])
+        '<c:prop name="$p"/>',
+    ].join();
+    final xml = await _dav('REPORT', bookUrl, depth: 1, body:
+        '<c:addressbook-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:carddav">'
+        '<d:prop><d:getetag/><c:address-data>$props</c:address-data></d:prop>'
+        '<c:filter test="anyof">${has('FN')}${has('EMAIL')}</c:filter>'
+        '<c:limit><c:nresults>$limit</c:nresults></c:limit></c:addressbook-query>');
+    return xml == null ? null : [for (final i in _extractItems(xml, 'address-data', Uri.parse(bookUrl))) i.data];
+  }
+
   /// Principal человека, а если сервер его не назвал — сам [baseUrl].
   Future<String> principalOr(String baseUrl) async {
     final xml = await _dav('PROPFIND', baseUrl, depth: 0, body:

@@ -597,7 +597,7 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(widget.pick
+        title: BarTitle(widget.pick
             ? (_picked.isEmpty ? l10n.tr('attachFromMailTitle') : l10n.tr('selectedFilesN').replaceAll('{n}', '${_picked.length}'))
             : l10n.tr('fileHub')),
         actions: [

@@ -80,7 +80,7 @@ class AppearanceScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('appearanceTitle')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('appearanceTitle')))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [

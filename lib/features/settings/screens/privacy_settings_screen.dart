@@ -34,7 +34,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
     final mdmPin = ref.watch(managedPolicyProvider.select((p) => p.requireAppLock));
     final widgetsHere = _widgetsSupported;
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('security')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('security')))),
       body: ReadableWidth(
         maxWidth: 720,
         child: ListView(

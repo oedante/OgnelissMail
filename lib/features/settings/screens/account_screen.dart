@@ -157,7 +157,7 @@ class AccountScreen extends ConsumerWidget {
         SignatureChoicesNotifier.resolve(all, ref.watch(signatureChoicesProvider), account.id, reply: false)?.name;
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(account.displayName.isNotEmpty ? account.displayName : account.email))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(account.displayName.isNotEmpty ? account.displayName : account.email))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
@@ -294,7 +294,7 @@ class AccountScreen extends ConsumerWidget {
   static PreferredSizeWidget _subBar(AccountModel account, String title, ThemeData theme) => TextScaleCapBar(
           child: AppBar(
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(title),
+          BarTitle(title),
           Text(account.email,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -1060,14 +1060,14 @@ class AccountScreen extends ConsumerWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
-                      height: 56,
+                      constraints: const BoxConstraints(minHeight: 56),
                       decoration: ShapeDecoration(
                         // Цвет и градиент вместе ShapeDecoration не принимает.
                         color: look.gradient == null ? (look.background ?? theme.colorScheme.surface) : null,
                         gradient: look.gradient,
                         shape: look.shape ?? const Border(),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: Space.m),
+                      padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.xs),
                       child: Row(children: [
                         CircleAvatar(radius: 16, backgroundColor: c,
                             child: Text(initialOf(account.displayName.isNotEmpty ? account.displayName : account.email),
@@ -1095,8 +1095,12 @@ class AccountScreen extends ConsumerWidget {
                     spacing: Space.m,
                     runSpacing: Space.m,
                     children: [
-                      for (final p in AccountsNotifier.accountPalette)
-                        InkResponse(
+                      for (final (i, p) in AccountsNotifier.accountPalette.indexed)
+                        Semantics(
+                          label: '${l10n.tr('accountColor')} ${i + 1}',
+                          button: true,
+                          selected: p == color,
+                          child: InkResponse(
                           onTap: () async {
                             setLocal(() => color = p);
                             await ref.read(accountsProvider.notifier).setAccountColor(account.id, p);
@@ -1114,7 +1118,7 @@ class AccountScreen extends ConsumerWidget {
                             ),
                             child: p == color ? Icon(AppIcons.check, color: onAccountColor(Color(p))) : null,
                           ),
-                        ),
+                        )),
                     ],
                   ),
                   const SizedBox(height: Space.l),

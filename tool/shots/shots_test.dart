@@ -10,6 +10,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'dart:ui' as ui;
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:ogneliss/core/security/certificate_pinning_service.dart';
+import 'package:ogneliss/core/navigation/app_router.dart' show appRouterProvider;
 
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -2177,6 +2180,164 @@ void main() {
       await tester.runAsync(db.close);
     });
   }
+
+  // Обход всех маршрутов настоящего роутера (01.01.2027, просьба владельца:
+  // «пройдёмся по всему интерфейсу»): снимок каждого экрана и проверка —
+  // не влезло, мелкий текст, мелкие и безымянные кнопки, контраст.
+  // Отчёт — out/audit.txt. Запуск:
+  //   flutter test tool/shots/shots_test.dart --plain-name "обход —" --update-goldens
+  final report = File('tool/shots/out/audit_${Platform.environment['AUDIT'] ?? 'all'}.txt');
+  final only = Platform.environment['AUDIT']?.split(',');
+  for (final (tag, size, scale, lang, dark, shot) in const [
+    ('phone', Size(393, 852), 1.0, 'ru', false, true),
+    ('dark', Size(393, 852), 1.0, 'ru', true, true),
+    ('small', Size(320, 640), 2.0, 'ru', false, true),
+    ('de', Size(360, 780), 1.3, 'de', false, false),
+    ('ar', Size(360, 780), 1.0, 'ar', false, false),
+    ('tablet', Size(1194, 834), 1.0, 'ru', false, true),
+  ]) {
+    if (only != null && !only.contains(tag)) continue;
+    for (final route in _auditRoutes) {
+      testWidgets('обход — $tag $route', (tester) async {
+        SharedPreferences.setMockInitialValues(
+            {'s_active_account': 'a1', 's_locale': lang, 'reading_pane_asked_v1': true});
+        FlutterSecureStorage.setMockInitialValues({});
+        final dir = Directory.systemTemp.createTempSync('audit');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            const MethodChannel('plugins.flutter.io/path_provider'), (_) async => dir.path);
+        final prefs = await SharedPreferences.getInstance();
+        final db = (await tester.runAsync(() async {
+          final db = await _db();
+          await _letter(db);
+          await _inbox(db);
+          await _demoPim(db);
+          return db;
+        }))!;
+        final long = route.startsWith('/settings') && size.width < 600 && shot;
+        final real = long ? Size(size.width, 1900) : size;
+        tester.view.physicalSize = real * 2;
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+        AppBottomBar.debugIgnoreDesktopPlatform = true;
+        addTearDown(() => AppBottomBar.debugIgnoreDesktopPlatform = false);
+        debugDisableShadows = false;
+        final found = <String>{};
+        final old = FlutterError.onError;
+        FlutterError.onError = (d) {
+          final m = d.exceptionAsString().split('\n').take(Platform.environment['AUDIT_FULL'] == null ? 1 : 12).join(' | ');
+          final where = RegExp(r'lib/[\w/]+\.dart:\d+').firstMatch(d.toString())?.group(0) ?? '';
+          found.add('ОШИБКА $m $where');
+        };
+        final c = ProviderContainer(overrides: [
+          databaseProvider.overrideWithValue(db),
+          sharedPrefsProvider.overrideWithValue(prefs),
+          certPinningProvider.overrideWithValue(CertificatePinningService(prefs)),
+        ]);
+        final router = c.read(appRouterProvider);
+        router.go(route.startsWith('/mail') || route.startsWith('/login') ? route.split('#').first : '/mail');
+        await tester.pumpWidget(UncontrolledProviderScope(
+          container: c,
+          child: MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            theme: dark ? AppTheme.darkTheme(1.0) : AppTheme.lightTheme(1.0),
+            locale: Locale(lang),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            routerConfig: router,
+            builder: (context, child) {
+              final mq = MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale));
+              final zoom = UiZoom.auto(mq.size, scale.clamp(0.8, TextScaleLimits.app));
+              UiZoom.current = zoom;
+              return MediaQuery(
+                data: mq,
+                child: UiZoomBox(
+                  zoom: zoom,
+                  child: MediaQuery(
+                      data: UiZoom.scaleData(mq, zoom)
+                          .copyWith(textScaler: TextScaler.linear(scale).clamp(maxScaleFactor: TextScaleLimits.app)),
+                      child: child!),
+                ),
+              );
+            },
+          ),
+        ));
+        await _settle(tester);
+        final [path, ...steps] = route.split('#');
+        if (!path.startsWith('/mail') && !path.startsWith('/login')) {
+          unawaited(router.push(path, extra: path == '/notes/edit' ? 'n1' : null));
+          await _settle(tester);
+        }
+        for (final step in steps) {
+          final f = switch (step[0]) {
+            '@' => find.byTooltip(step.substring(1)),
+            '~' => find.text(step.substring(1)),
+            _ => find.text(step),
+          }
+              .hitTestable();
+          if (f.evaluate().isEmpty) {
+            found.add('НЕТ «$step»');
+            continue;
+          }
+          step[0] == '~' ? await tester.longPress(f.first) : await tester.tap(f.first);
+          await _settle(tester);
+        }
+        for (final (where, f) in [
+          ('ЗАГОЛОВОК', find.descendant(of: find.byType(AppBar), matching: find.byType(RichText))),
+          ('КНОПКА', find.descendant(of: find.bySubtype<ButtonStyleButton>(), matching: find.byType(RichText))),
+        ]) {
+          for (final t in tester.renderObjectList<RenderParagraph>(f)) {
+            if (t.didExceedMaxLines) found.add('ОБРЕЗАН $where «${t.text.toPlainText()}»');
+          }
+        }
+        if (tag == 'phone' || tag == 'dark') {
+          final h = tester.ensureSemantics();
+          await tester.pump();
+          for (final (name, g) in [
+            if (tag == 'phone') ('МАЛО', iOSTapTargetGuideline),
+            if (tag == 'phone') ('БЕЗ ИМЕНИ', labeledTapTargetGuideline),
+            ('КОНТРАСТ', textContrastGuideline),
+          ]) {
+            final r = await g.evaluate(tester);
+            if (!r.passed) {
+              for (final l in r.reason!.split('\n').where((l) => l.trim().isNotEmpty)) {
+                found.add('$name ${l.trim()}');
+              }
+            }
+          }
+          h.dispose();
+          if (tag == 'phone') {
+            for (final t in tester.renderObjectList<RenderParagraph>(find.byType(RichText))) {
+              t.text.visitChildren((s) {
+                final f = s is TextSpan && (s.text ?? '').trim().isNotEmpty ? s.style?.fontSize : null;
+                if (f != null && f < 11) found.add('МЕЛКО ${f.toStringAsFixed(1)} «${(s as TextSpan).text}»');
+                return true;
+              });
+            }
+          }
+        }
+        final file = route.toLowerCase().replaceAll('~', 'z').replaceAll(RegExp(r'[^a-zа-яё0-9]+'), '_');
+        if (shot) await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/audit/${tag}_$file.png'));
+        await tester.pumpWidget(const SizedBox());
+        // До закрытия базы: её потоки останавливаются по таймеру.
+        c.dispose();
+        WorkScheduler.instance.releaseHold();
+        await tester.pump(const Duration(minutes: 2));
+        FlutterError.onError = old;
+        debugDisableShadows = true;
+        for (Object? e = tester.takeException(); e != null; e = tester.takeException()) {
+          found.add('ИСКЛЮЧЕНИЕ ${'$e'.split('\n').first}');
+        }
+        await tester.runAsync(db.close);
+        report.writeAsStringSync('== $tag $route\n${found.map((f) => '  $f\n').join()}', mode: FileMode.append);
+      });
+    }
+  }
 }
 
 /// Открытый архив для снимка: база в памяти, без ключей и файлов.
@@ -2256,3 +2417,30 @@ class _WheelHost extends StatelessWidget {
         ),
       );
 }
+
+const _auditRoutes = [
+  // Действия на экранах: «#текст» — нажать, «#@подсказка», «#~удержать».
+  '/mail#Меню', '/mail#~Договор поставки № 15', '/mail#@Фильтр', '/mail#@Поиск', '/mail/detail/e1?accountId=a1#Ещё',
+  '/mail/detail/e1?accountId=a1#Переслать', '/calendar#День', '/calendar#3 дня', '/calendar#Неделя', '/calendar#Месяц',
+  '/contacts#Анна Смирнова', '/tasks#Отчёт за октябрь', '/tasks#~Отчёт за октябрь',
+  '/tasks#@Новая задача', '/notes#~Идеи по отчёту', '/compose?accountId=a1#@Ещё', '/assignments#@Поручение',
+  '/settings/rules#Новое правило', '/settings/categories#Добавить', '/settings/mail/files#Размер фото при отправке',
+  '/settings/account/a1#Цвет ящика', '/settings/account/a1/receiving#Проверка почты', '/create-event#Начало',
+  '/create-event#Нет',
+  '/mail', '/mail/detail/e1?accountId=a1', '/mail/conversation/c1?accountId=a1', '/login', '/login?mode=add', '/license', //
+  '/calendar', '/contacts', '/tasks', '/notes', '/my-day', '/accounts', '/assignments', '/files', '/triage', '/outbox',
+  '/compose?accountId=a1', '/compose?accountId=a1&replyToId=e1', '/vip-settings', '/create-event',
+  '/event/c1?accountId=a1', '/notes/edit', '/subscriptions', '/archive', '/contacts/duplicates', '/contacts/me',
+  '/setup/mailbox', '/settings', '/settings/trackers', '/settings/advanced', '/settings/sync', '/settings/rules',
+  '/settings/accessibility', '/settings/dlp', '/settings/experimental', '/settings/server-rules?accountId=a1',
+  '/settings/recover-deleted?accountId=a1', '/settings/sieve?accountId=a1', '/settings/delivery-schedule',
+  '/settings/profile', '/settings/general', '/settings/appearance', '/settings/mail', '/settings/mail/open',
+  '/settings/mail/compose', '/settings/mail/files', '/settings/mail/translate', '/settings/mail/safety',
+  '/settings/calendar', '/settings/contacts', '/settings/tasks', '/settings/notes', '/settings/categories',
+  '/settings/templates', '/settings/privacy', '/settings/data', '/settings/widgets', '/settings/storage',
+  '/settings/backup', '/settings/archive', '/settings/folder-sync?accountId=a1', '/settings/conflicts', '/settings/logs',
+  '/settings/auto-reply?accountId=a1', '/settings/signatures?accountId=a1', '/settings/accounts', '/settings/account/a1',
+  '/settings/account/a1/receiving', '/settings/account/a1/sending', '/settings/security', '/settings/permissions',
+  '/settings/aliases', '/settings/notifications', '/settings/automation', '/settings/about', '/settings/faq',
+  '/settings/swipes', '/settings/peek-buttons', '/settings/groups', '/settings/shared-mailbox?parent=a1',
+];

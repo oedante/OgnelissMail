@@ -48,7 +48,7 @@ class CalendarSettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('calendar')),
+        title: BarTitle(l10n.tr('calendar')),
         actions: const [FaqButton(section: 'calendar')],
       )),
       body: ListView(

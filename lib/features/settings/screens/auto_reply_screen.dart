@@ -362,7 +362,7 @@ class _AutoReplyScreenState extends ConsumerState<AutoReplyScreen> {
       listenable: Listenable.merge([_internal, _external]),
       child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('autoReplies')),
+        title: BarTitle(l10n.tr('autoReplies')),
       )),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

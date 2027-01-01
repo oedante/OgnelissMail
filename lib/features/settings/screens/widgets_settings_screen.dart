@@ -29,7 +29,7 @@ class WidgetsSettingsScreen extends ConsumerWidget {
     final mobile = !kIsWeb && (Platform.isAndroid || Platform.isIOS);
     return Scaffold(
       appBar: TextScaleCapBar(
-          child: AppBar(title: Text(l10n.tr('widgetsSettingsTitle')), actions: const [FaqButton(section: 'widgets')])),
+          child: AppBar(title: BarTitle(l10n.tr('widgetsSettingsTitle')), actions: const [FaqButton(section: 'widgets')])),
       body: ReadableWidth(
         maxWidth: 720,
         child: ListView(

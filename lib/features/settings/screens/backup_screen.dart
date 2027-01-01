@@ -195,13 +195,12 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     InputDecoration pw(String label) => InputDecoration(labelText: label, prefixIcon: const Icon(AppIcons.key));
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('backupTitle')), actions: [
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('backupTitle')), actions: [
         HelpButton(text: l10n.tr('backupIntro'), title: l10n.tr('backupTitle')),
       ])),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: Space.xxl),
+        padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [
-
           // ── Создать ──
           SettingsSectionTitle(l10n.tr('backupCreateTitle')),
           SettingsGroup(children: [

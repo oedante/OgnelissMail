@@ -297,7 +297,7 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
     final accounts = _accounts;
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('sieveTitle')),
+        title: BarTitle(l10n.tr('sieveTitle')),
         actions: [
           if (acc != null)
             IconButton(tooltip: l10n.tr('sieveServer'), icon: const Icon(AppIcons.dns), onPressed: _serverDialog),
@@ -534,7 +534,7 @@ class _ScriptEditorState extends ConsumerState<_ScriptEditor> {
       listenable: _c,
       child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(_base.scriptName),
+        title: BarTitle(_base.scriptName),
         actions: [
           _saving
               ? const Padding(

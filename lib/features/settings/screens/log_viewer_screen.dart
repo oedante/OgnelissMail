@@ -192,7 +192,7 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('logsTitle')),
+        title: BarTitle(l10n.tr('logsTitle')),
         actions: [
           HelpButton(text: l10n.tr('logsHelp'), title: l10n.tr('logsTitle')),
           IconButton(

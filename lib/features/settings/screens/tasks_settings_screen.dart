@@ -42,7 +42,7 @@ class TasksSettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('toDo')),
+        title: BarTitle(l10n.tr('toDo')),
         actions: const [FaqButton(section: 'tasks')],
       )),
       body: ListView(

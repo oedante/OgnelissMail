@@ -12,6 +12,7 @@
 // альбомная ориентация), где они читаются.
 
 import 'package:material_ui/material_ui.dart';
+import '../../../core/utils/app_date_format.dart';
 import '../../../core/utils/birthday_title.dart';
 import '../../../core/utils/category_colors.dart';
 import '../../../core/theme/app_icons.dart';
@@ -137,7 +138,16 @@ class MonthGridView extends StatelessWidget {
     final dayEvents = CalendarViewUtils.eventsForDay(events, date);
     final weekend = date.weekday == DateTime.saturday || date.weekday == DateTime.sunday;
 
-    return InkWell(
+    // Диктору — день и месяц и число событий: «1» без месяца ничего не
+    // говорило, а значки под числом не читались вовсе (01.01.2027).
+    final count = dayEvents.length;
+    return Semantics(
+      label: '${AppDateFormat.weekday(context, date)}, ${AppDateFormat.dayMonth(context, date)}${count == 0 ? '' : ', $count'}',
+      selected: isSelected,
+      button: true,
+      excludeSemantics: true,
+      onTap: () => onDaySelected(date),
+      child: InkWell(
       key: ValueKey('month_day_${date.year}_${date.month}_${date.day}'),
       onTap: () => onDaySelected(date),
       onDoubleTap: onDayDoubleTap == null ? null : () => onDayDoubleTap!(date),
@@ -201,6 +211,7 @@ class MonthGridView extends StatelessWidget {
           ),
           );
         }),
+      ),
       ),
     );
   }

@@ -262,7 +262,7 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> {
     final vault = ref.watch(archiveVaultProvider);
     return Scaffold(
       appBar: TextScaleCapBar(
-        child: AppBar(title: Text(l10n.tr('ognaArchive')), actions: const [FaqButton(section: 'archive')]),
+        child: AppBar(title: BarTitle(l10n.tr('ognaArchive')), actions: const [FaqButton(section: 'archive')]),
       ),
       body: vault.when(
         loading: () => const Center(child: CircularProgressIndicator()),

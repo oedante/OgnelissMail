@@ -38,7 +38,7 @@ class TrackerSettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: TextScaleCapBar(
         child: AppBar(
-          title: Text(l10n.tr('trackerBlocker')),
+          title: BarTitle(l10n.tr('trackerBlocker')),
           actions: [
             if (t.byHost.isNotEmpty || t.recent.isNotEmpty || t.totalBlocked > 0)
               IconButton(

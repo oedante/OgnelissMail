@@ -325,7 +325,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(l10n.tr('calendar')),
+                BarTitle(l10n.tr('calendar')),
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   Flexible(
                     child: Text(

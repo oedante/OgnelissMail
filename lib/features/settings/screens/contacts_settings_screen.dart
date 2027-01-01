@@ -40,7 +40,7 @@ class ContactsSettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('contacts')),
+        title: BarTitle(l10n.tr('contacts')),
         actions: const [FaqButton(section: 'contacts')],
       )),
       body: ListView(

@@ -35,7 +35,7 @@ class ProfileSettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('sectionModules')),
+        title: BarTitle(l10n.tr('sectionModules')),
       )),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),

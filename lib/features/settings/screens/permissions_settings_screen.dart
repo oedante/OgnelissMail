@@ -262,7 +262,7 @@ class _PermissionsSettingsScreenState extends ConsumerState<PermissionsSettingsS
       child: Scaffold(
         // Как работают разрешения — за «?» в шапке (было абзацем над списком).
         appBar: TextScaleCapBar(child: AppBar(
-          title: Text(l10n.tr(widget.setup ? 'permSetupTitle' : 'permissions')),
+          title: BarTitle(l10n.tr(widget.setup ? 'permSetupTitle' : 'permissions')),
           automaticallyImplyLeading: !widget.setup || widget.again,
           actions: [
             HelpButton(

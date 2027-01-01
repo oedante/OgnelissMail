@@ -155,7 +155,7 @@ class _DuplicateContactsScreenState extends ConsumerState<DuplicateContactsScree
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('duplicateContacts')),
+        title: BarTitle(l10n.tr('duplicateContacts')),
         actions: [
           if (_groups.isNotEmpty && !_busy)
             TextButton(

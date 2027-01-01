@@ -35,6 +35,7 @@ import '../../../widgets/ui/file_type_icon.dart';
 import '../providers/mail_providers.dart';
 import 'attachment_preview_screen.dart';
 import '../../../widgets/common/quick_long_press.dart' show SecondaryTap;
+import '../../../widgets/common/text_scale_cap.dart';
 
 /// Вложение беседы и его письмо.
 typedef ConversationFile = ({EmailAttachment file, EmailModel email});
@@ -227,7 +228,7 @@ class _ConversationFilesScreenState extends ConsumerState<ConversationFilesScree
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.tr('convFilesTitle')),
+          title: BarTitle(l10n.tr('convFilesTitle')),
           bottom: TabBar(tabs: [
             Tab(text: count('convFilesTab', _files)),
             Tab(text: count('convLinksTab', _linkList)),

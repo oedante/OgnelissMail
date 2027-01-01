@@ -191,7 +191,7 @@ class AccountsBoardScreen extends ConsumerWidget {
     final outbox = ref.watch(outboxItemsProvider).value ?? const <OutboxItem>[];
     return Scaffold(
       appBar: TextScaleCapBar(
-        child: AppBar(title: Text(l10n.tr('boardTitle')), actions: [
+        child: AppBar(title: BarTitle(l10n.tr('boardTitle')), actions: [
           if (accounts.isNotEmpty)
             IconButton(
               key: const ValueKey('board_folders_action'),

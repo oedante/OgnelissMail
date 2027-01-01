@@ -154,15 +154,11 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
                 onPressed: _close,
               )
             : const BackButton(),
-        title: Text(widget.noteId == null ? l10n.tr('createNote') : l10n.tr('editNote')),
+        title: BarTitle(widget.noteId == null ? l10n.tr('createNote') : l10n.tr('editNote')),
         actions: [
           TextButton(
             onPressed: canSave ? _save : null,
-            child: Text(l10n.save,
-                style: TextStyle(
-                  color: canSave ? AppColors.accent(context) : Theme.of(context).disabledColor,
-                  fontWeight: FontWeight.w600,
-                )),
+            child: Text(l10n.save),
           ),
         ],
       )),
@@ -178,6 +174,8 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
                     decoration: InputDecoration(
                       hintText: l10n.tr('enterTitle'),
                       border: InputBorder.none,
+                      filled: false,
+                      contentPadding: EdgeInsets.zero,
                     ),
                     textInputAction: TextInputAction.next,
                     onChanged: (_) => setState(() {}),
@@ -204,6 +202,8 @@ class _NoteEditScreenState extends ConsumerState<NoteEditScreen> {
                       decoration: InputDecoration(
                         hintText: l10n.tr('noteHint'),
                         border: InputBorder.none,
+                        filled: false,
+                        contentPadding: EdgeInsets.zero,
                       ),
                       onChanged: (_) => setState(() {}),
                     ),

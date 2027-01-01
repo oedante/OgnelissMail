@@ -329,7 +329,7 @@ class _StorageScreenState extends ConsumerState<StorageScreen> {
     final acc = _account;
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('storage')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('storage')))),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(

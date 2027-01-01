@@ -158,7 +158,7 @@ class _ArchiveItemsScreenState extends ConsumerState<ArchiveItemsScreen> {
       appBar: TextScaleCapBar(
         child: AppBar(
           title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_title(l10n)),
+            BarTitle(_title(l10n)),
             Text(l10n.tr('ognaArchive'),
                 style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
           ]),

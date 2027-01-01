@@ -42,7 +42,7 @@ class SyncSettingsScreen extends ConsumerWidget {
     final accounts = ref.watch(accountsProvider);
     ref.watch(deliveryScheduleRevisionProvider); // подписи «По расписанию»
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('syncBgTitle')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('syncBgTitle')))),
       body: ReadableWidth(
         maxWidth: 720,
         child: ListView(

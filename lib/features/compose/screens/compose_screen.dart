@@ -3017,7 +3017,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final wide = MediaQuery.sizeOf(context).width >= 400;
     // Без всплывающей подсказки: она тоже открывается долгим нажатием и
     // перехватывала бы меню.
-    return Semantics(
+    // MergeSemantics: удержание — действие самой кнопки; отдельно оно
+    // прилипало ко всему экрану без названия (01.01.2027).
+    return MergeSemantics(child: Semantics(
       onLongPressHint: l10n.tr('scheduleSend'),
       child: Builder(
         builder: (button) => QuickLongPress(
@@ -3040,7 +3042,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                 ),
         ),
       ),
-    );
+    ));
   }
 
   /// Меню «Отправить позже» над кнопкой [button].
@@ -3819,13 +3821,16 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           // Нажатие в любом месте строки — к вводу адреса: раньше ввод
           // открывался только по узкому полю справа от плашек (11.10.2026).
           Expanded(
-            child: GestureDetector(
+            child: Semantics(
+              label: label,
+              child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: editing ? () => focusNode.requestFocus() : () => _openField(controller),
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
                 child: Align(alignment: Alignment.centerLeft, child: content),
               ),
+            ),
             ),
           ),
           ?trailing,

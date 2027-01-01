@@ -273,13 +273,14 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     final hasDirectory = _directoryAccounts().isNotEmpty;
 
     final phone = AppBottomBar.inUse(context);
+    final tight = phone && context.isLargeText;
     final selected = _selectedNow();
     return Scaffold(
       // Список — на белом, как лента писем (1.6.40, замечание 19.10.2026:
       // «контакты и поле поиска не соответствуют остальному интерфейсу»).
       backgroundColor: AppColors.listFill(context),
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.contactsLabel),
+        title: BarTitle(l10n.contactsLabel),
         actions: [
           if (phone)
             IconButton(
@@ -293,6 +294,9 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                 }
               }),
             ),
+          // Крупный шрифт на телефоне: от названия экрана оставалось «Ко…» —
+          // «Мой контакт» и «Дубли» уходят в меню (01.01.2027).
+          if (!tight) ...[
           // «Мой контакт» — QR своей карточки, как в Ogneliss Dialer.
           IconButton(
             icon: const Icon(AppIcons.qr_code_2),
@@ -304,10 +308,13 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
             tooltip: l10n.tr('findDuplicates'),
             onPressed: () => context.push('/contacts/duplicates'),
           ),
+          ],
           AppMenuButton<String>(
             onSelected: (v) {
               if (v == 'export_vcf' || v == 'export_csv') {
                 _exportContacts(db, v == 'export_vcf' ? 'vcf' : 'csv');
+              } else if (v == 'me' || v == 'duplicates') {
+                context.push('/contacts/$v');
               } else if (v == 'groups') {
                 Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ContactGroupsScreen()));
               } else if (v == 'resync') {
@@ -323,6 +330,10 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
               AppMenuEntry(
                   value: 'fromMail', icon: AppIcons.alternate_email, label: l10n.tr('contactsFromMail'), checked: _filter == 'fromMail'),
               const AppMenuEntry.divider(),
+              if (tight) ...[
+                AppMenuEntry(value: 'me', icon: AppIcons.qr_code_2, label: l10n.tr('myContact')),
+                AppMenuEntry(value: 'duplicates', icon: AppIcons.merge_type, label: l10n.tr('findDuplicates')),
+              ],
               AppMenuEntry(value: 'groups', icon: AppIcons.groups, label: l10n.tr('contactGroups')),
               // Полное обновление (1.8.0): контакты всех ящиков заново с
               // сервера — изменения, сделанные в Outlook или на сайте почты.

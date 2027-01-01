@@ -54,7 +54,7 @@ class AccessibilityScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('accessibility')),
+        title: BarTitle(l10n.tr('accessibility')),
       )),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),

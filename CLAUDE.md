@@ -43,6 +43,7 @@ GitHub Actions сверх бесплатных): заметный расход �
 
 - шторка — `showAppSheet`; меню — `AppMenuButton`, `showAnchoredMenu`; выбор
   из списка — `showChoiceSheet`; действия — `showActionSheet`;
+- название экрана в шапке — `BarTitle` (уменьшается, а не обрезается);
 - дата и время — `showWheel…Picker`; время в тексте — `AppDateFormat.time`,
   `ClockFormat` (24 или 12 часов, как в телефоне); пустой экран — `EmptyState`;
 - настройки — `SettingsGroup`, `SettingsItem`, `SettingsSwitchItem`;

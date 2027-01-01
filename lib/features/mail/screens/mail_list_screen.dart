@@ -1624,9 +1624,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   Widget _buildSearchHistory(ThemeData theme, AppLocalizations l10n) {
     final history = ref.read(searchHistoryProvider).items;
     if (history.isEmpty) {
-      return Center(
-        child: Text(l10n.tr('search'), style: theme.textTheme.bodyMedium),
-      );
+      return EmptyState(icon: AppIcons.search, title: l10n.tr('search'), message: l10n.tr('archiveSearchHint'));
     }
     return ListView(
       children: [
@@ -3207,7 +3205,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   PreferredSizeWidget _buildSelectionAppBar(AppLocalizations l10n, ThemeData theme) {
     return AppBar(
       leading: IconButton(tooltip: l10n.tr('deselectAll'), icon: const Icon(AppIcons.close), onPressed: _exitSelection),
-      title: Text('${_selectedIds.length}'),
+      title: BarTitle('${_selectedIds.length}'),
       actions: [
         // Действия перенесены ВНИЗ экрана (см. _selectionBottomBar): на
         // современных телефонах до верхней панели не дотянуться одной рукой,

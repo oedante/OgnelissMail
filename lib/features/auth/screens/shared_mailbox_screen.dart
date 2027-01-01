@@ -195,7 +195,7 @@ class _SharedMailboxScreenState extends ConsumerState<SharedMailboxScreen> {
     final done = _calendarOnlyDone;
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('addSharedMailbox')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('addSharedMailbox')))),
       body: ListView(
         padding: const EdgeInsets.all(Space.l),
         children: [

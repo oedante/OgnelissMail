@@ -44,7 +44,7 @@ class NotificationsSettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('notifications')), actions: const [FaqButton(section: 'notify')])),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('notifications')), actions: const [FaqButton(section: 'notify')])),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xl),
         children: [

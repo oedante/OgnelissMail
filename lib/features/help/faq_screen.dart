@@ -67,7 +67,7 @@ class _FaqScreenState extends State<FaqScreen> {
     ].where((e) => e.$2.isNotEmpty).toList();
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('faqTitle')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('faqTitle')))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xxl),
         children: [

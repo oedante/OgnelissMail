@@ -69,7 +69,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
     // активный ящик) — у любого аккаунта показывались папки Exchange.
     final account = ref.watch(accountOrActiveProvider(accountId));
     if (account == null) {
-      return Scaffold(appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('folderSync')))));
+      return Scaffold(appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('folderSync')))));
     }
     final foldersAsync = ref.watch(accountFoldersProvider(account.id));
 
@@ -78,7 +78,7 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.tr('folderSync')),
+            BarTitle(l10n.tr('folderSync')),
             Text(account.email, style: Theme.of(context).textTheme.bodySmall),
           ],
         ),
@@ -209,7 +209,10 @@ class FolderSyncSettingsScreen extends ConsumerWidget {
           )
         else
           const SizedBox(width: 48),
-        Switch(value: f.isSynced, onChanged: (v) => _set(context, ref, f, v, all)),
+        Semantics(
+          label: l10n.tr('folderSync'),
+          child: Switch(value: f.isSynced, onChanged: (v) => _set(context, ref, f, v, all)),
+        ),
       ]),
     );
 

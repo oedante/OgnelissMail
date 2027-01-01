@@ -39,7 +39,7 @@ class SettingsSectionTitle extends StatelessWidget {
     // на главном экране настроек не обрастают значками.
     final show = settingHelpAction(context, text, help);
     final title = _build(context);
-    return show == null ? title : GestureDetector(onLongPress: show, onSecondaryTap: show, child: title);
+    return show == null ? title : GestureDetector(excludeFromSemantics: true, onLongPress: show, onSecondaryTap: show, child: title);
   }
 
   Widget _build(BuildContext context) {
@@ -225,7 +225,9 @@ class SettingsItem extends StatelessWidget {
             },
       onLongPress: help,
     );
-    return help == null ? tile : GestureDetector(onSecondaryTap: help, child: tile);
+    // Вслух — сама строка: обёртка мыши давала второй, безымянный элемент
+    // на весь пункт, и нажатие в TalkBack ничего не открывало (01.01.2027).
+    return help == null ? tile : GestureDetector(excludeFromSemantics: true, onSecondaryTap: help, child: tile);
   }
 }
 
@@ -273,7 +275,7 @@ class SettingsSwitchItem extends StatelessWidget {
     );
     // Справка (18.11.2026): долгое нажатие не переключает, а объясняет.
     final help = settingHelpAction(context, title, hint);
-    return help == null ? tile : GestureDetector(onLongPress: help, onSecondaryTap: help, child: tile);
+    return help == null ? tile : GestureDetector(excludeFromSemantics: true, onLongPress: help, onSecondaryTap: help, child: tile);
   }
 }
 

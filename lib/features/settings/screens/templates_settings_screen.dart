@@ -51,7 +51,7 @@ class _TemplatesSettingsScreenState extends ConsumerState<TemplatesSettingsScree
     final templates = [for (final t in ref.watch(templatesProvider)) t.resolve(l10n.tr)];
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('templatesSignature')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('templatesSignature')))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.xxl),
         children: [

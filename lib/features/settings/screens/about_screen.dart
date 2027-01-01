@@ -49,7 +49,7 @@ class AboutScreen extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
     const external = Icon(AppIcons.open_in_new, size: 18);
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('about')))),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('about')))),
       body: ReadableWidth(
         maxWidth: 720,
         child: ListView(

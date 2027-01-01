@@ -34,6 +34,7 @@ import 'project_editor.dart';
 import '../../widgets/ui/confirm_dialog.dart';
 import '../../widgets/ui/app_menu_button.dart';
 import '../../core/utils/clock_format.dart';
+import '../../widgets/common/text_scale_cap.dart';
 
 /// С этой ширины — две панели (этапы и план рядом).
 const projectTwoPaneMin = 1000.0;
@@ -314,7 +315,7 @@ class ProjectScreen extends ConsumerWidget {
     final historyTab = _History(project: project, stages: stages);
 
     final appBar = AppBar(
-      title: Text(l10n.tr('projTitle')),
+      title: BarTitle(l10n.tr('projTitle')),
       actions: [
         if (project.outgoing)
           AppMenuButton<String>(

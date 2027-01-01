@@ -39,7 +39,7 @@ class VipSettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('vipRulesTitle')),
+        title: BarTitle(l10n.tr('vipRulesTitle')),
         actions: [
           AppMenuButton<String>(
             onSelected: (v) => _onMenu(context, ref, v),

@@ -1970,6 +1970,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           // Удержание — срок флажка (2.7.2, как в Outlook): сегодня,
           // завтра, на этой неделе, на следующей, без даты.
           if (!wide) GestureDetector(
+            excludeFromSemantics: true,
             onLongPress: () => unawaited(_pickFlagDue(email, l10n)),
             child: IconButton(
               tooltip: l10n.tr('flag'),

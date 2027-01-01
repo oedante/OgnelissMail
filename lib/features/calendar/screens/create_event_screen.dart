@@ -609,7 +609,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
           [_titleController, _locationController, _onlineLinkController, _descriptionController]),
       child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr(widget.editEvent != null ? 'editMeeting' : 'createMeeting')),
+        title: BarTitle(l10n.tr(widget.editEvent != null ? 'editMeeting' : 'createMeeting')),
         actions: [
           TextButton(
             onPressed: _isSaving ? null : _save,

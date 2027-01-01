@@ -55,7 +55,7 @@ class _SetupMailboxScreenState extends ConsumerState<SetupMailboxScreen> {
     final names = synced.take(6).map((f) => localizedFolderName(f, l10n)).join(', ');
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('setupMailboxTitle')),
+        title: BarTitle(l10n.tr('setupMailboxTitle')),
         automaticallyImplyLeading: false,
       )),
       body: ListView(

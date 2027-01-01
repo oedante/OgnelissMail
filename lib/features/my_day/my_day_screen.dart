@@ -336,7 +336,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.tr('myDay')),
+            BarTitle(l10n.tr('myDay')),
             Text(capitalize(title), style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
           ],
         ),

@@ -329,7 +329,7 @@ class _ServerRulesScreenState extends ConsumerState<ServerRulesScreen> {
     final rules = _result?.rules ?? const <ServerRule>[];
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('srvRulesTitle')),
+        title: BarTitle(l10n.tr('srvRulesTitle')),
         actions: [
           IconButton(tooltip: l10n.tr('sync'), icon: const Icon(AppIcons.refresh), onPressed: _loading ? null : _load),
         ],
@@ -543,7 +543,7 @@ class _RecoverDeletedScreenState extends ConsumerState<RecoverDeletedScreen> {
     final items = _items ?? const <RecoverableItem>[];
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr('srvRecoverTitle')),
+        title: BarTitle(l10n.tr('srvRecoverTitle')),
         actions: [
           IconButton(tooltip: l10n.tr('sync'), icon: const Icon(AppIcons.refresh), onPressed: _loading ? null : _load),
         ],

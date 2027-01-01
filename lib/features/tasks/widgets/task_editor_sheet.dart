@@ -669,7 +669,8 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
           // Теги
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.s),
-            child: Wrap(
+            // Во всю ширину: иначе строка вставала по центру карточки.
+            child: SizedBox(width: double.infinity, child: Wrap(
               spacing: 6,
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -704,7 +705,7 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
                   ),
                 ),
               ],
-            ),
+            )),
           ),
 
           // Связанное письмо
@@ -893,7 +894,10 @@ class _RoundCheck extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkResponse(
+    return Semantics(
+      label: AppLocalizations.of(context).tr('taskDone'),
+      checked: value,
+      child: InkResponse(
       onTap: () {
         HapticFeedback.selectionClick();
         onChanged();
@@ -910,6 +914,7 @@ class _RoundCheck extends StatelessWidget {
         ),
         child: value ? Icon(AppIcons.check, size: size * 0.7, color: Colors.white) : null,
       ))),
+      ),
     );
   }
 }

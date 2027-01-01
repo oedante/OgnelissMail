@@ -279,7 +279,7 @@ class _ArchiveMessageScreenState extends ConsumerState<ArchiveMessageScreen> {
     return Scaffold(
       appBar: TextScaleCapBar(
         child: AppBar(
-          title: Text(l10n.tr('ognaArchive')),
+          title: BarTitle(l10n.tr('ognaArchive')),
           actions: [
             if (_m != null) ...[
               IconButton(tooltip: l10n.tr('reply'), icon: const Icon(AppIcons.reply), onPressed: () => _compose(forward: false)),

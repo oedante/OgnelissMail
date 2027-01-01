@@ -109,7 +109,8 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         final list = _listBody(notesAsync, theme, l10n, grid: wide);
         if (!wide) return list;
         final pane = _pane;
-        return Row(children: [
+        // stretch: сетка заметок ниже экрана вставала по центру высоты.
+        return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: list),
           VerticalDivider(width: 1, thickness: 1, color: theme.dividerColor),
           SizedBox(

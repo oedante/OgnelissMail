@@ -38,6 +38,7 @@ import '../../widgets/ui/unsaved_guard.dart';
 import '../../widgets/ui/confirm_dialog.dart';
 import '../../core/utils/clock_format.dart';
 import '../../widgets/common/bottom_notices.dart';
+import '../../widgets/common/text_scale_cap.dart';
 
 /// «Изменить проект» (13.11.2026): название, описание, начало, видимость
 /// плана, участники, файлы, этапы — добавить, изменить, удалить. true —
@@ -352,7 +353,7 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
       listenable: _desc,
       child: Scaffold(
       appBar: AppBar(
-        title: Text(l10n.tr(_editing ? 'projEdit' : 'projNew')),
+        title: BarTitle(l10n.tr(_editing ? 'projEdit' : 'projNew')),
         actions: [
           // Шаблонов нет — нет и кнопки (раньше — окно «Шаблонов нет»).
           if (!_editing && _hasTemplates)

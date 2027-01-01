@@ -53,6 +53,13 @@ void main() {
   only('стекло — общее', RegExp(r'\bBackdropFilter\b'), 'GlassSurface',
       except: {'lib/widgets/common/glass_surface.dart', 'lib/widgets/common/peek_card.dart'});
 
+  // Тема письма и имя файла — данные, у них свой вид (обзор 01.01.2027).
+  only('название экрана — уменьшается, а не обрезается', RegExp(r'\bAppBar\(\s*title:\s*Text\('), 'BarTitle', except: {
+    'lib/features/mail/message_window.dart',
+    'lib/features/mail/screens/conversation_screen.dart',
+    'lib/widgets/common/pdf_viewer_screen.dart',
+  });
+
   // Под сеткой месяца — строка в списке дня, а не пустой экран.
   only('пустой экран — общий', RegExp(r"Center\(\s*child:\s*Text\(\s*l10n\.tr\('(no|empty)(?!EventsThisDay)\w*"), 'EmptyState');
 

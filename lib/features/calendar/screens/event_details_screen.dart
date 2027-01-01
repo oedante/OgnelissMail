@@ -6,6 +6,7 @@
 
 import '../../contacts/person_names.dart' show personNamesProvider, fullPersonNameProvider, bestPersonName;
 import '../../../widgets/ui/settings_group.dart';
+import '../../../core/utils/category_colors.dart';
 import '../../../core/utils/text_safe.dart';
 import '../../../core/utils/linkify.dart';
 import '../../../core/security/link_opener.dart' show LinkOpener;
@@ -338,7 +339,10 @@ class _EventDetails extends ConsumerWidget {
                 _showAsLabel(e.showAs, l10n),
                 if (e.isPrivate) l10n.tr('privateEvent'),
               ].join(' · '),
-              leadingColor: account != null ? Color(account.colorValue) : null,
+              // На тёмной теме цвет ящика светлее: тёмно-синий значок терялся.
+              leadingColor: account != null
+                  ? CategoryColors.ink(Color(account.colorValue), dark: Theme.of(context).brightness == Brightness.dark)
+                  : null,
             ),
             // Мой ответ на чужую встречу (1.6.34): принять, под вопросом,
             // отклонить, предложить новое время — прямо из календаря.

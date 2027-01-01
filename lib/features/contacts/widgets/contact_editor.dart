@@ -425,7 +425,7 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
       listenable: Listenable.merge(_fields),
       child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(l10n.tr(_isNew ? 'newContact' : 'editContact')),
+        title: BarTitle(l10n.tr(_isNew ? 'newContact' : 'editContact')),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: Space.s),

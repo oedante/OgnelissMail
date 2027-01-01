@@ -40,6 +40,7 @@ import 'project_screen.dart';
 import 'assignment_widgets.dart';
 import '../../core/utils/clock_format.dart';
 import '../../widgets/common/bottom_notices.dart';
+import '../../widgets/common/text_scale_cap.dart';
 
 class AssignmentScreen extends ConsumerWidget {
   final String id;
@@ -54,7 +55,7 @@ class AssignmentScreen extends ConsumerWidget {
     final v = list?.where((x) => x.id == id).firstOrNull;
     if (v == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.tr('assignTitle'))),
+        appBar: AppBar(title: BarTitle(l10n.tr('assignTitle'))),
         body: list == null ? const Center(child: CircularProgressIndicator()) : const SizedBox.shrink(),
       );
     }
@@ -226,7 +227,7 @@ class AssignmentScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.tr('assignTitle')),
+        title: BarTitle(l10n.tr('assignTitle')),
         actions: [
           Builder(
             builder: (bctx) => IconButton(

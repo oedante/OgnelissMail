@@ -240,7 +240,7 @@ class OutboxScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: TextScaleCapBar(child: AppBar(title: Text(AppLocalizations.of(context).tr('outbox')))),
+        appBar: TextScaleCapBar(child: AppBar(title: BarTitle(AppLocalizations.of(context).tr('outbox')))),
         body: const OutboxList(),
       );
 }

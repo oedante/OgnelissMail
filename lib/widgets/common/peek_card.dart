@@ -33,6 +33,7 @@ import '../../core/theme/tokens.dart';
 import '../navigation/app_bottom_bar.dart' show BarIsland;
 import 'quick_long_press.dart';
 import '../../l10n/app_localizations.dart';
+import 'text_scale_cap.dart';
 import 'ui_zoom.dart';
 
 /// Кнопка под карточкой (или пункт меню).
@@ -456,7 +457,9 @@ class _PeekLayout extends SingleChildLayoutDelegate {
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    final want = (anchor?.width ?? constraints.maxWidth + 2 * Space.m).clamp(280.0, 560.0).toDouble() - 2 * Space.m;
+    // Не уже 360: у узкого списка на планшете подписи шести кнопок
+    // становились нечитаемо мелкими (01.01.2027).
+    final want = (anchor?.width ?? constraints.maxWidth + 2 * Space.m).clamp(360.0, 560.0).toDouble() - 2 * Space.m;
     final w = math.min(want, constraints.maxWidth);
     return BoxConstraints(minWidth: w, maxWidth: w, maxHeight: constraints.maxHeight);
   }
@@ -1097,10 +1100,13 @@ class PeekLabel extends StatelessWidget {
   /// Один размер для подписей ряда: по самой длинной из тех, что почти
   /// помещаются. [width] — место подписи.
   static double fitOf(BuildContext context, Iterable<String> labels, {required double width, TextStyle? style}) {
+    // Крупный шрифт телефона: «В архив» вдвое крупнее соседнего
+    // «Переместить» — ряд уменьшается сильнее, но остаётся крупнее обычного.
+    final large = context.isLargeText;
     var fit = 1.0;
     for (final label in labels) {
       final f = _fit(context, label, style, width);
-      if (f >= _minRowFit) fit = math.min(fit, f);
+      if (f >= _minRowFit || large) fit = math.min(fit, large ? math.max(f, 0.6) : f);
     }
     return fit;
   }

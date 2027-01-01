@@ -35,7 +35,7 @@ class AccountsSettingsScreen extends ConsumerWidget {
     final labels = ref.watch(accountLabelsProvider);
 
     return Scaffold(
-      appBar: TextScaleCapBar(child: AppBar(title: Text(l10n.tr('manageMailboxes')), actions: const [FaqButton(section: 'exchange')])),
+      appBar: TextScaleCapBar(child: AppBar(title: BarTitle(l10n.tr('manageMailboxes')), actions: const [FaqButton(section: 'exchange')])),
       floatingActionButton: AppFab.extended(
         onPressed: () => context.push('/login?mode=add'),
         icon: const Icon(AppIcons.add),
@@ -131,6 +131,7 @@ class AccountsSettingsScreen extends ConsumerWidget {
                         ].join('\n'),
                       ),
                       isThreeLine: title != a.email,
+                      titleAlignment: ListTileTitleAlignment.center,
                       // Все настройки ящика — на его экране (тип, подпись,
                       // адреса, синхронизация, календарь, автоответ, правила,
                       // удаление).

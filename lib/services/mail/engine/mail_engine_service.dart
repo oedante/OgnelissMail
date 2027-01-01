@@ -3557,14 +3557,14 @@ class MailEngineService {
       {int limit = 50, int offset = 0, MailSearchQuery? scoped}) async {
     const none = (emails: <EmailModel>[], more: false);
     if (_ewsPrimary(account)) {
-      final p = await _ews.searchEmailsPage(account, query: scoped?.toAqs() ?? query, limit: limit, offset: offset);
+      final p = await _ews.searchEmailsPage(account, query: scoped?.onWire.toAqs() ?? query, limit: limit, offset: offset);
       return (emails: p.emails, more: p.more, next: offset + limit);
     }
     if (account.usesEas) {
       if (scoped != null && scoped.to.isNotEmpty) return (emails: none.emails, more: false, next: offset);
       final eas = await _easEngine(account);
       if (eas == null) return (emails: none.emails, more: false, next: offset);
-      final hits = await eas.searchMailbox(scoped?.freeText ?? query, limit: limit, offset: offset);
+      final hits = await eas.searchMailbox(scoped?.onWire.freeText ?? query, limit: limit, offset: offset);
       final found = hits.map((h) => _hitToEmail(account, h)).toList();
       final more = hits.length >= limit;
       final next = offset + hits.length;
@@ -3579,7 +3579,7 @@ class MailEngineService {
     // порции — из начатого поиска (offset не 0).
     final imap = _ref?.read(imapServiceProvider);
     if (imap != null) {
-      final p = await imap.searchMailboxPage(account, query, limit: limit, scoped: scoped, restart: offset == 0);
+      final p = await imap.searchMailboxPage(account, query, limit: limit, scoped: scoped?.onWire, restart: offset == 0);
       return (emails: p.emails, more: p.more, next: offset + (p.emails.isEmpty ? 1 : p.emails.length));
     }
     return (emails: none.emails, more: false, next: offset);

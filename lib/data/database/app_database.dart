@@ -1493,12 +1493,22 @@ class AppDatabase extends _$AppDatabase {
   static Expression<bool> _scopedWhere($EmailsTable e, MailSearchQuery query) {
     Expression<bool> cond = const Constant(true);
     for (final w in query.from) {
-      cond = cond & (_containsFold(e.fromEmail, w) | _containsFold(e.fromName, w));
+      cond = cond & (_containsFold(e.fromEmail, w) | _containsFold(e.fromName, w) | _onWire(e.fromEmail, w));
     }
     for (final w in query.to) {
-      cond = cond & (_containsFold(e.toRecipients, w, json: true) | _containsFold(e.ccJson, w, json: true));
+      cond = cond &
+          (_containsFold(e.toRecipients, w, json: true) |
+              _containsFold(e.ccJson, w, json: true) |
+              _onWire(e.toRecipients, w) |
+              _onWire(e.ccJson, w));
     }
     return cond;
+  }
+
+  /// «почта.рф» — и там, где домен записан «xn--…».
+  static Expression<bool> _onWire(Expression<String> c, String word) {
+    final w = MailSearchQuery.wireWord(word);
+    return w == null ? const Constant(false) : _containsFold(c, w);
   }
 
   /// Запасной поиск без индекса: запрос целиком — в теме, отправителе или
@@ -1507,6 +1517,7 @@ class AppDatabase extends _$AppDatabase {
       _containsFold(e.subject, text) |
       _containsFold(e.fromName, text) |
       _containsFold(e.fromEmail, text) |
+      _onWire(e.fromEmail, text) |
       _containsFold(e.bodyPreview, text);
 
   static final _ftsField = RegExp(r'^(subject|from_text|body|attachments_text):(.+)$', caseSensitive: false);
@@ -1521,7 +1532,12 @@ class AppDatabase extends _$AppDatabase {
   /// словом («subject:отчёт») — отбор по полю. null — искать в индексе
   /// нечего (одни знаки).
   static String? _ftsQuery(String text) {
-    String term(String w) => '"${w.replaceAll('"', '""')}"*';
+    String quoted(String w) => '"${w.replaceAll('"', '""')}"*';
+    String term(String w) {
+      final wire = MailSearchQuery.wireWord(w);
+      return wire == null ? quoted(w) : '(${quoted(w)} OR ${quoted(wire)})';
+    }
+
     final terms = [
       for (final w in text.trim().split(RegExp(r'\s+')))
         if (_ftsWordChar.hasMatch(w))
@@ -1530,7 +1546,7 @@ class AppDatabase extends _$AppDatabase {
             _ => term(w),
           },
     ];
-    return terms.isEmpty ? null : terms.join(' ');
+    return terms.isEmpty ? null : terms.join(' AND ');
   }
 
   /// Поиск ушёл мимо индекса (полный текст и вложения не просмотрены). Текст

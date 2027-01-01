@@ -201,6 +201,27 @@ void main() {
         await expectFound('[отдел?]', MailSearchField.to, []);
       });
 
+      test('домен не латиницей — в любом виде записи', () async {
+        await mail('n1', 'ivan@xn--80a1acny.xn--p1ai', null);
+        await mail('n2', 'ivan@почта.рф', null);
+        await mail('n3', 'x@example.org', null, to: [('petr@xn--80a1acny.xn--p1ai', null)]);
+        await db.rebuildFts();
+        await expectFound('почта.рф', MailSearchField.from, ['n2', 'n1']);
+        await expectFound('Ivan@Почта.РФ', MailSearchField.from, ['n2', 'n1']);
+        await expectFound('petr@почта.рф', MailSearchField.to, ['n3']);
+        await expectFound('petr@почта.рф', MailSearchField.from, []);
+        for (final index in [true, false]) {
+          if (!index) await db.customStatement('DROP TABLE emails_fts');
+          for (final q in ['почта.рф', 'ivan@почта.рф']) {
+            final p = await db.searchPage(accountId: 'a1', query: q, limit: 50);
+            expect([for (final r in p.rows) r.id], ['n2', 'n1'], reason: '$q, индекс: $index');
+          }
+        }
+        // На сервер — как в письмах; остальное не меняется.
+        final w = MailSearchQuery.parse('from:ivan@почта.рф to:Иванов отчёт.рф').onWire;
+        expect([w.from, w.to, w.text], [['ivan@xn--80a1acny.xn--p1ai'], ['Иванов'], 'отчёт.рф']);
+      });
+
       test('запасной поиск по тексту: «_» и «%» — обычные знаки', () async {
         await mail('n1', 'ivan_petrov@example.org', 'Скидка 50%');
         await mail('n2', 'ivanxpetrov@example.org', 'Скидка 50 руб');

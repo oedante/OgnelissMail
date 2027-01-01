@@ -273,6 +273,8 @@ jobs:
             unzip -l "$f" | grep -q 'assets/bergamot/worker/bergamot-translator-worker.wasm' \
               || { echo "::error::Bergamot: нет assets/bergamot в $f"; exit 1; }
           done
+          python3 tool/dev/page_size_check.py build/app/outputs/flutter-apk/app-*-release.apk \
+            build/app/outputs/bundle/release/app-release.aab
 
       - name: Remove secrets
         if: always()

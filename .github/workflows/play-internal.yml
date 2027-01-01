@@ -113,6 +113,7 @@ jobs:
           f=build/app/outputs/bundle/release/app-release.aab
           unzip -l "$f" | grep -q 'assets/bergamot/worker/bergamot-translator-worker.wasm' \
             || { echo "::error::Bergamot: нет assets/bergamot в $f"; exit 1; }
+          python3 tool/dev/page_size_check.py "$f"
 
       - name: Remove secrets
         if: always()

@@ -14,6 +14,12 @@ Cargo.toml и стеком, хотя сборка шла дальше (прос�
 крейте («could not compile `cfg-if` … due to 1 previous error»): `rustup run
 <версия>` ставил toolchain без целей iOS.
 
+Третья правка (02.01.2027): библиотеки Android выравниваются под страницы
+памяти 16 КБ (`lib/src/build_environment.dart`). NDK 28 делает это сам, а
+NDK 27, который берёт сервер GitHub, — только по просьбе: Google Play не
+принял выпуск 204 из-за `libirondash_engine_context_native.so`. Готовую
+сборку проверяет `tool/dev/page_size_check.py`.
+
 Подключается в `pubspec.yaml` приложения через `dependency_overrides`. Саму
 1.0.7 взять нельзя: ей нужен code_assets 2, а super_native_extensions
 0.10.0-dev.2 (через irondash_engine_context 0.6) держит code_assets 1.

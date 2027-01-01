@@ -4735,4 +4735,11 @@
     <string name="sievePrevious">以前的版本</string>
     <string name="availabilityUnknown">无数据：{emails}</string>
     <string name="removeFromCalendar">从日历中移除</string>
+    <string name="smimeCaOk">证书由您所在组织的证书颁发机构签发：{issuer}</string>
+    <string name="smimeCaNoList">证书由您所在组织的证书颁发机构签发：{issuer}。无法确认证书是否已被吊销。</string>
+    <string name="smimeCaOther">证书不是由您所在组织的证书颁发机构签发的（{issuer}）。请通过其他方式核实发件人。</string>
+    <string name="smimeCaRevoked">发件人的证书已被吊销——请勿信任此签名</string>
+    <string name="noticeSigRevoked">证书已吊销</string>
+    <string name="noticeSigUntrusted">未知的证书颁发机构</string>
+    <string name="mdmRuleSmimeCa">S/MIME 证书仅限组织的颁发机构签发</string>
 </resources>

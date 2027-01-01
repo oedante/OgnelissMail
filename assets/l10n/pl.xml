@@ -4816,4 +4816,11 @@
     <string name="sievePrevious">Poprzednie wersje</string>
     <string name="availabilityUnknown">Brak danych: {emails}</string>
     <string name="removeFromCalendar">Usuń z kalendarza</string>
+    <string name="smimeCaOk">Certyfikat wydał urząd Twojej organizacji: {issuer}</string>
+    <string name="smimeCaNoList">Certyfikat wydał urząd Twojej organizacji: {issuer}. Nie udało się sprawdzić, czy nie został unieważniony.</string>
+    <string name="smimeCaOther">Certyfikatu nie wydał urząd Twojej organizacji ({issuer}). Sprawdź nadawcę w inny sposób.</string>
+    <string name="smimeCaRevoked">Certyfikat nadawcy unieważniono — nie ufaj temu podpisowi</string>
+    <string name="noticeSigRevoked">Certyfikat unieważniony</string>
+    <string name="noticeSigUntrusted">Nieznany urząd certyfikacji</string>
+    <string name="mdmRuleSmimeCa">Certyfikaty S/MIME tylko od urzędów organizacji</string>
 </resources>

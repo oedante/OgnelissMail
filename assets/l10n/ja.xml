@@ -4735,4 +4735,11 @@
     <string name="sievePrevious">以前のバージョン</string>
     <string name="availabilityUnknown">情報なし: {emails}</string>
     <string name="removeFromCalendar">カレンダーから削除</string>
+    <string name="smimeCaOk">証明書は組織の認証局が発行したものです: {issuer}</string>
+    <string name="smimeCaNoList">証明書は組織の認証局が発行したものです: {issuer}。失効していないか確認できませんでした。</string>
+    <string name="smimeCaOther">証明書は組織の認証局が発行したものではありません ({issuer})。別の方法で送信者を確認してください。</string>
+    <string name="smimeCaRevoked">送信者の証明書は失効しています。この署名を信頼しないでください</string>
+    <string name="noticeSigRevoked">証明書は失効済み</string>
+    <string name="noticeSigUntrusted">不明な認証局</string>
+    <string name="mdmRuleSmimeCa">S/MIME 証明書は組織の認証局が発行したもののみ</string>
 </resources>

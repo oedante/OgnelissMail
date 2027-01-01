@@ -4762,4 +4762,11 @@
     <string name="sievePrevious">Tidigare versioner</string>
     <string name="availabilityUnknown">Inga uppgifter: {emails}</string>
     <string name="removeFromCalendar">Ta bort från kalendern</string>
+    <string name="smimeCaOk">Certifikatet har utfärdats av en utfärdare i din organisation: {issuer}</string>
+    <string name="smimeCaNoList">Certifikatet har utfärdats av en utfärdare i din organisation: {issuer}. Det gick inte att kontrollera om det har återkallats.</string>
+    <string name="smimeCaOther">Certifikatet har inte utfärdats av en utfärdare i din organisation ({issuer}). Kontrollera avsändaren på annat sätt.</string>
+    <string name="smimeCaRevoked">Avsändarens certifikat har återkallats – lita inte på den här signaturen</string>
+    <string name="noticeSigRevoked">Certifikatet återkallat</string>
+    <string name="noticeSigUntrusted">Okänd utfärdare</string>
+    <string name="mdmRuleSmimeCa">S/MIME-certifikat endast från organisationens utfärdare</string>
 </resources>

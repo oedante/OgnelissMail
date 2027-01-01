@@ -4762,4 +4762,11 @@
     <string name="sievePrevious">Frühere Versionen</string>
     <string name="availabilityUnknown">Keine Daten: {emails}</string>
     <string name="removeFromCalendar">Aus Kalender entfernen</string>
+    <string name="smimeCaOk">Das Zertifikat wurde von einer Zertifizierungsstelle Ihrer Organisation ausgestellt: {issuer}</string>
+    <string name="smimeCaNoList">Das Zertifikat wurde von einer Zertifizierungsstelle Ihrer Organisation ausgestellt: {issuer}. Ob es gesperrt wurde, ließ sich nicht prüfen.</string>
+    <string name="smimeCaOther">Das Zertifikat wurde nicht von einer Zertifizierungsstelle Ihrer Organisation ausgestellt ({issuer}). Prüfen Sie den Absender auf anderem Weg.</string>
+    <string name="smimeCaRevoked">Das Zertifikat des Absenders wurde gesperrt – vertrauen Sie dieser Signatur nicht</string>
+    <string name="noticeSigRevoked">Zertifikat gesperrt</string>
+    <string name="noticeSigUntrusted">Fremde Zertifizierungsstelle</string>
+    <string name="mdmRuleSmimeCa">S/MIME-Zertifikate nur von Zertifizierungsstellen der Organisation</string>
 </resources>

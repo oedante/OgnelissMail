@@ -4735,4 +4735,11 @@
     <string name="sievePrevious">Versi sebelumnya</string>
     <string name="availabilityUnknown">Tidak ada data: {emails}</string>
     <string name="removeFromCalendar">Hapus dari kalender</string>
+    <string name="smimeCaOk">Sertifikat diterbitkan oleh otoritas organisasi Anda: {issuer}</string>
+    <string name="smimeCaNoList">Sertifikat diterbitkan oleh otoritas organisasi Anda: {issuer}. Tidak dapat memeriksa apakah sertifikat sudah dicabut.</string>
+    <string name="smimeCaOther">Sertifikat tidak diterbitkan oleh otoritas organisasi Anda ({issuer}). Pastikan pengirimnya dengan cara lain.</string>
+    <string name="smimeCaRevoked">Sertifikat pengirim sudah dicabut — jangan percayai tanda tangan ini</string>
+    <string name="noticeSigRevoked">Sertifikat dicabut</string>
+    <string name="noticeSigUntrusted">Otoritas tidak dikenal</string>
+    <string name="mdmRuleSmimeCa">Sertifikat S/MIME hanya dari otoritas organisasi</string>
 </resources>

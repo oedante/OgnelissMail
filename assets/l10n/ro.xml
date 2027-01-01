@@ -4789,4 +4789,11 @@
     <string name="sievePrevious">Versiuni anterioare</string>
     <string name="availabilityUnknown">Fără date: {emails}</string>
     <string name="removeFromCalendar">Elimină din calendar</string>
+    <string name="smimeCaOk">Certificatul a fost emis de o autoritate a organizației: {issuer}</string>
+    <string name="smimeCaNoList">Certificatul a fost emis de o autoritate a organizației: {issuer}. Nu s-a putut verifica dacă a fost revocat.</string>
+    <string name="smimeCaOther">Certificatul nu a fost emis de o autoritate a organizației ({issuer}). Verificați expeditorul pe altă cale.</string>
+    <string name="smimeCaRevoked">Certificatul expeditorului a fost revocat — nu aveți încredere în această semnătură</string>
+    <string name="noticeSigRevoked">Certificat revocat</string>
+    <string name="noticeSigUntrusted">Autoritate necunoscută</string>
+    <string name="mdmRuleSmimeCa">Certificate S/MIME doar de la autoritățile organizației</string>
 </resources>

@@ -4735,4 +4735,11 @@
     <string name="sievePrevious">เวอร์ชันก่อนหน้า</string>
     <string name="availabilityUnknown">ไม่มีข้อมูล: {emails}</string>
     <string name="removeFromCalendar">ลบออกจากปฏิทิน</string>
+    <string name="smimeCaOk">ใบรับรองออกโดยผู้ออกใบรับรองขององค์กรคุณ: {issuer}</string>
+    <string name="smimeCaNoList">ใบรับรองออกโดยผู้ออกใบรับรองขององค์กรคุณ: {issuer} ตรวจสอบไม่ได้ว่าถูกเพิกถอนแล้วหรือไม่</string>
+    <string name="smimeCaOther">ใบรับรองไม่ได้ออกโดยผู้ออกใบรับรองขององค์กรคุณ ({issuer}) โปรดตรวจสอบผู้ส่งด้วยวิธีอื่น</string>
+    <string name="smimeCaRevoked">ใบรับรองของผู้ส่งถูกเพิกถอนแล้ว — อย่าเชื่อถือลายเซ็นนี้</string>
+    <string name="noticeSigRevoked">ใบรับรองถูกเพิกถอน</string>
+    <string name="noticeSigUntrusted">ไม่รู้จักผู้ออกใบรับรอง</string>
+    <string name="mdmRuleSmimeCa">ใบรับรอง S/MIME จากผู้ออกขององค์กรเท่านั้น</string>
 </resources>

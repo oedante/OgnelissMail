@@ -4761,4 +4761,11 @@
     <string name="sievePrevious">पिछले संस्करण</string>
     <string name="availabilityUnknown">कोई डेटा नहीं: {emails}</string>
     <string name="removeFromCalendar">कैलेंडर से हटाएँ</string>
+    <string name="smimeCaOk">प्रमाणपत्र आपके संगठन के प्राधिकरण ने जारी किया है: {issuer}</string>
+    <string name="smimeCaNoList">प्रमाणपत्र आपके संगठन के प्राधिकरण ने जारी किया है: {issuer}। यह रद्द हुआ है या नहीं, पता नहीं चल सका।</string>
+    <string name="smimeCaOther">प्रमाणपत्र आपके संगठन के प्राधिकरण ने जारी नहीं किया ({issuer})। प्रेषक की पुष्टि किसी और तरीके से करें।</string>
+    <string name="smimeCaRevoked">प्रेषक का प्रमाणपत्र रद्द हो चुका है — इस हस्ताक्षर पर भरोसा न करें</string>
+    <string name="noticeSigRevoked">प्रमाणपत्र रद्द</string>
+    <string name="noticeSigUntrusted">अज्ञात प्रमाणन प्राधिकरण</string>
+    <string name="mdmRuleSmimeCa">S/MIME प्रमाणपत्र केवल संगठन के प्राधिकरणों से</string>
 </resources>

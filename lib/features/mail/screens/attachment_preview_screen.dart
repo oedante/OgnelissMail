@@ -37,10 +37,12 @@ import '../../../core/theme/tokens.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_date_format.dart';
+import '../../../data/models/account_model.dart' show AccountModel;
 import '../../../l10n/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/security/attachment_safety.dart';
 import '../../../core/security/link_opener.dart';
+import '../providers/mail_providers.dart' show accountsProvider;
 import '../widgets/mail_html_view.dart';
 import '../widgets/eml_translate_button.dart';
 import '../widgets/forwarded_contacts_card.dart';
@@ -517,7 +519,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
       final svc = ProviderScope.containerOf(context, listen: false).read(smimeServiceProvider);
-      final r = await svc.open(widget.accountId ?? '', bytes,
+      final r = await svc.open(_account, bytes,
           // Вложенное письмо (.eml) прислал другой человек — чужих
           // сертификатов из него не запоминаем.
           p7m: isP7m, from: isP7m ? widget.emailFromAddress : null);
@@ -1063,6 +1065,11 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
 
   /// Вложенное письмо: заголовки карточкой, тело — как в обычном письме,
   /// ниже — его собственные вложения.
+  AccountModel? get _account => ProviderScope.containerOf(context, listen: false)
+      .read(accountsProvider)
+      .where((a) => a.id == widget.accountId)
+      .firstOrNull;
+
   /// Строка S/MIME над письмом: расшифровано, кем подписано, верна ли подпись.
   Widget _smimeBanner(SmimeOpenResult r, EmlMessage m, AppLocalizations l10n) {
     final theme = Theme.of(context);
@@ -1088,7 +1095,10 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
           bad = true;
           lines.add(l10n.tr('smimeSigNotSelf').replaceAll('{email}', s.signer!.emails.join(', ')));
         }
-        if (s.signer != null && s.signer!.issuerName.isNotEmpty) {
+        if (r.trust != null) {
+          bad = bad || r.trust == SmimeTrust.untrusted || r.trust == SmimeTrust.revoked;
+          lines.add(smimeTrustText(r.trust!, s.signer!, l10n));
+        } else if (s.signer != null && s.signer!.issuerName.isNotEmpty) {
           lines.add(l10n.tr('smimeSigIssuerNote').replaceAll('{issuer}', s.signer!.issuerName));
         }
       } else {
@@ -1097,8 +1107,8 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
       }
     }
     // Зашифрованное письмо подписано новым ключом отправителя.
-    final account = widget.accountId ?? '', sender = widget.emailFromAddress ?? '';
-    final next = s != null && s.valid && !bad && sender.isNotEmpty
+    final account = _account, sender = widget.emailFromAddress ?? '';
+    final next = account != null && s != null && s.valid && !bad && sender.isNotEmpty
         ? ProviderScope.containerOf(context, listen: false).read(smimeServiceProvider).changedPeer(account, sender)
         : null;
     final newKey = next != null && s?.signer != null && next.sameKey(s!.signer!);
@@ -1122,7 +1132,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
               Text(l10n.tr('smimePeerNew'), style: theme.textTheme.bodySmall),
               TextButton(
                 onPressed: () async {
-                  if (await confirmPeerCertificate(context, account, sender) && mounted) setState(() {});
+                  if (await confirmPeerCertificate(context, account!, sender) && mounted) setState(() {});
                 },
                 child: Text(l10n.tr('smimePeerNewShow')),
               ),

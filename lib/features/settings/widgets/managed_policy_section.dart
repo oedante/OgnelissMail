@@ -53,6 +53,7 @@ class ManagedPolicySection extends ConsumerWidget {
         // A6: письма рабочих ящиков.
         if (p.requireSmimeSign) (AppIcons.verified_user, l10n.tr('mdmRuleSmimeSign')),
         if (p.requireSmimeEncrypt) (AppIcons.shield, l10n.tr('mdmRuleSmimeEncrypt')),
+        if (p.smimeCaPem != null) (AppIcons.workspace_premium, l10n.tr('mdmRuleSmimeCa')),
         if (p.requireDlp) (AppIcons.policy, l10n.tr('mdmRuleDlp')),
         if (p.blockDeviceContacts) (AppIcons.contacts, l10n.tr('mdmRuleDeviceContacts')),
         if (p.blockDeviceCalendar) (AppIcons.event_busy, l10n.tr('mdmRuleDeviceCalendar')),

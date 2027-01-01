@@ -4762,4 +4762,11 @@
     <string name="sievePrevious">Eerdere versies</string>
     <string name="availabilityUnknown">Geen gegevens: {emails}</string>
     <string name="removeFromCalendar">Uit agenda verwijderen</string>
+    <string name="smimeCaOk">Het certificaat is uitgegeven door een autoriteit van je organisatie: {issuer}</string>
+    <string name="smimeCaNoList">Het certificaat is uitgegeven door een autoriteit van je organisatie: {issuer}. Kan niet controleren of het is ingetrokken.</string>
+    <string name="smimeCaOther">Het certificaat is niet uitgegeven door een autoriteit van je organisatie ({issuer}). Controleer op een andere manier wie de afzender is.</string>
+    <string name="smimeCaRevoked">Het certificaat van de afzender is ingetrokken — vertrouw deze handtekening niet</string>
+    <string name="noticeSigRevoked">Certificaat ingetrokken</string>
+    <string name="noticeSigUntrusted">Onbekende autoriteit</string>
+    <string name="mdmRuleSmimeCa">S/MIME-certificaten alleen van autoriteiten van de organisatie</string>
 </resources>

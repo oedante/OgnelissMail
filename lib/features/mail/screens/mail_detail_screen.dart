@@ -88,7 +88,7 @@ import '../../../services/mail/mail_search_query.dart' show MailSearchField, sea
 import '../../../widgets/navigation/panel_requests.dart' show mailSearchQueryProvider;
 import '../../../services/security/mail_classification.dart';
 import '../widgets/peer_certificate_dialog.dart';
-import '../../../services/security/smime_service.dart' show smimeServiceProvider, CmsSignature;
+import '../../../services/security/smime_service.dart' show smimeServiceProvider, CmsSignature, SmimeTrust;
 import '../../settings/providers/categories_provider.dart';
 import '../widgets/flag_due_sheet.dart';
 import '../widgets/categories_sheet.dart';
@@ -4558,6 +4558,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   String? _sigFor;
   bool _sigChecking = false;
   CmsSignature? _sig;
+  SmimeTrust? _sigTrust;
   String? _sigError;
 
   Future<void> _verifySignature(EmailModel email) async {
@@ -4573,10 +4574,13 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           .read(mailEngineServiceProvider)
           .fetchRawMime(account, folderId: email.folderId, emailId: email.id);
       if (raw == null) throw StateError('no MIME');
-      final r = await ref.read(smimeServiceProvider).open(widget.accountId, raw, from: email.from.email);
+      final r = await ref
+          .read(smimeServiceProvider)
+          .open(account, raw, from: email.from.email, waitRevocation: true);
       if (!mounted || _sigFor != email.id) return;
       safeSetState(() {
         _sig = r.signature;
+        _sigTrust = r.trust;
         _sigError = r.signature == null ? (r.error ?? 'format') : null;
         _sigChecking = false;
       });
@@ -4598,6 +4602,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     if (_sigFor != email.id && !_sigChecking) {
       _sigFor = email.id;
       _sig = null;
+      _sigTrust = null;
       _sigError = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(_verifySignature(email));
@@ -4627,7 +4632,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       chip = l10n.tr('noticeSigUnchecked');
     } else {
       final name = s.signer?.commonName ?? s.signer?.emails.firstOrNull ?? '';
-      icon = ok ? AppIcons.verified_user : AppIcons.warning;
+      var mark = ok ? AppIcons.verified_user : AppIcons.warning;
       color = ok ? AppColors.successText(context) : AppColors.warningText(context);
       title = name.isEmpty ? l10n.tr('smimeSignedMail') : l10n.tr('smimeSignedBy').replaceAll('{name}', name);
       final signerMail = s.signer?.emails ?? const <String>[];
@@ -4638,6 +4643,18 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           : notSelf
               ? l10n.tr('smimeSigNotSelf').replaceAll('{email}', signerMail.join(', '))
               : l10n.tr('smimeSigOk');
+      // Удостоверяющие центры организации: чужой или отозванный сертификат —
+      // такое же предупреждение, как испорченная подпись.
+      final trust = ok ? _sigTrust : null;
+      final distrust = trust == SmimeTrust.untrusted || trust == SmimeTrust.revoked;
+      if (trust != null && !notSelf) {
+        final text = smimeTrustText(trust, s.signer!, l10n);
+        sub = distrust ? text : '$sub. $text';
+      }
+      if (distrust) {
+        mark = AppIcons.warning;
+        color = AppColors.warningText(context);
+      }
       final newKey = ok && !notSelf && _peerKeyChanged(email);
       if (newKey) {
         sub = l10n.tr('smimePeerNew');
@@ -4647,17 +4664,24 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       // предупреждающим значком.
       chip = l10n.tr(!ok
           ? 'noticeSigBad'
+          : trust == SmimeTrust.revoked
+          ? 'noticeSigRevoked'
+          : trust == SmimeTrust.untrusted
+          ? 'noticeSigUntrusted'
           : notSelf
               ? 'noticeSigOther'
               : (newKey ? 'smimePeerNewTitle' : 'noticeSigOk'));
-      if (!ok) tone = MailNoticeTone.warning;
+      if (!ok || distrust) tone = MailNoticeTone.warning;
+      icon = mark;
     }
     return (icon: icon, color: color, title: title, sub: sub, chip: chip, tone: tone, busy: busy);
   }
 
   /// Письмо подписано новым ключом отправителя, который ещё не принят.
   bool _peerKeyChanged(EmailModel email) {
-    final next = ref.read(smimeServiceProvider).changedPeer(widget.accountId, email.from.email);
+    final account = ref.read(accountsProvider).where((a) => a.id == widget.accountId).firstOrNull;
+    if (account == null) return false;
+    final next = ref.read(smimeServiceProvider).changedPeer(account, email.from.email);
     final signer = _sig?.signer;
     return next != null && signer != null && next.sameKey(signer);
   }
@@ -4692,7 +4716,8 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         else if ((_sig?.valid ?? false) && _peerKeyChanged(email))
           TextButton(
             onPressed: () async {
-              if (await confirmPeerCertificate(context, widget.accountId, email.from.email)) safeSetState(() {});
+              final a = ref.read(accountsProvider).where((a) => a.id == widget.accountId).firstOrNull;
+              if (a != null && await confirmPeerCertificate(context, a, email.from.email)) safeSetState(() {});
             },
             child: Text(l10n.tr('smimePeerNewShow')),
           ),

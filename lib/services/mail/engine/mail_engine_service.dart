@@ -3018,7 +3018,7 @@ class MailEngineService {
           bodyPlain: 'Ваше сообщение «$subject» прочитано ${account.email} '
               '${DateTime.now().toLocal().toString().substring(0, 16)}.',
           inReplyTo: originalMessageId,
-          sensitivity: await _ref?.read(smimeServiceProvider).sensitivityFor(account.id, [toEmail]) ?? 'Normal');
+          sensitivity: await _ref?.read(smimeServiceProvider).sensitivityFor(account, [toEmail]) ?? 'Normal');
       return;
     }
     if (!_isEws(account)) return;
@@ -3038,7 +3038,7 @@ class MailEngineService {
   Future<Future<Uint8List> Function(Uint8List mime)?> _protection(AccountModel account, List<String> recipients) async {
     final smime = _ref?.read(smimeServiceProvider);
     if (smime == null) return null;
-    return smime.senderFor(account, await smime.sensitivityFor(account.id, recipients), recipients);
+    return smime.senderFor(account, await smime.sensitivityFor(account, recipients), recipients);
   }
 
   /// Создать событие календаря. Возвращает id для локальной базы — в том

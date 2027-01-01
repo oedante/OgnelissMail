@@ -4795,4 +4795,11 @@
     <string name="sievePrevious">Predchádzajúce verzie</string>
     <string name="availabilityUnknown">Žiadne údaje: {emails}</string>
     <string name="removeFromCalendar">Odstrániť z kalendára</string>
+    <string name="smimeCaOk">Certifikát vydala autorita vašej organizácie: {issuer}</string>
+    <string name="smimeCaNoList">Certifikát vydala autorita vašej organizácie: {issuer}. Nepodarilo sa overiť, či nebol zrušený.</string>
+    <string name="smimeCaOther">Certifikát nevydala autorita vašej organizácie ({issuer}). Overte odosielateľa iným spôsobom.</string>
+    <string name="smimeCaRevoked">Certifikát odosielateľa bol zrušený — tomuto podpisu neverte</string>
+    <string name="noticeSigRevoked">Certifikát zrušený</string>
+    <string name="noticeSigUntrusted">Neznáma autorita</string>
+    <string name="mdmRuleSmimeCa">Certifikáty S/MIME len od autorít organizácie</string>
 </resources>

@@ -4865,4 +4865,11 @@
     <string name="sievePrevious">الإصدارات السابقة</string>
     <string name="availabilityUnknown">لا توجد بيانات: {emails}</string>
     <string name="removeFromCalendar">إزالة من التقويم</string>
+    <string name="smimeCaOk">أصدرت الشهادة جهة إصدار تابعة لمؤسستك: {issuer}</string>
+    <string name="smimeCaNoList">أصدرت الشهادة جهة إصدار تابعة لمؤسستك: {issuer}. تعذّر التحقق مما إذا كانت قد أُلغيت.</string>
+    <string name="smimeCaOther">لم تُصدر الشهادة جهة إصدار تابعة لمؤسستك ({issuer}). تحقّق من المرسل بطريقة أخرى.</string>
+    <string name="smimeCaRevoked">أُلغيت شهادة المرسل — لا تثق بهذا التوقيع</string>
+    <string name="noticeSigRevoked">الشهادة ملغاة</string>
+    <string name="noticeSigUntrusted">جهة إصدار غير معروفة</string>
+    <string name="mdmRuleSmimeCa">شهادات S/MIME من جهات إصدار المؤسسة فقط</string>
 </resources>

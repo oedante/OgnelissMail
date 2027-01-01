@@ -4787,4 +4787,11 @@
     <string name="sievePrevious">גרסאות קודמות</string>
     <string name="availabilityUnknown">אין נתונים: {emails}</string>
     <string name="removeFromCalendar">הסרה מהיומן</string>
+    <string name="smimeCaOk">האישור הונפק על ידי רשות האישורים של הארגון: {issuer}</string>
+    <string name="smimeCaNoList">האישור הונפק על ידי רשות האישורים של הארגון: {issuer}. לא ניתן היה לבדוק אם הוא בוטל.</string>
+    <string name="smimeCaOther">האישור לא הונפק על ידי רשות האישורים של הארגון ({issuer}). יש לאמת את השולח בדרך אחרת.</string>
+    <string name="smimeCaRevoked">האישור של השולח בוטל — אין לסמוך על החתימה הזו</string>
+    <string name="noticeSigRevoked">האישור בוטל</string>
+    <string name="noticeSigUntrusted">רשות אישורים לא מוכרת</string>
+    <string name="mdmRuleSmimeCa">אישורי S/MIME רק מרשויות האישורים של הארגון</string>
 </resources>

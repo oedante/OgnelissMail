@@ -247,7 +247,7 @@ void main() {
       await key();
       await smime.setEncryptByDefault('a1', true);
       final own = (await smime.certificate('a1'))!;
-      await smime.rememberPeer('a1', own, from: own.email!);
+      await smime.rememberPeer(c.read(accountsProvider).firstWhere((a) => a.id == 'a1'), own, from: own.email!);
     });
 
     test('сертификаты получателей известны — письмо зашифровано', () async {
@@ -278,7 +278,7 @@ void main() {
 
     Future<void> knowMe() async {
       final own = (await smime.certificate('a1'))!;
-      await smime.rememberPeer('a1', own, from: own.email!);
+      await smime.rememberPeer(c.read(accountsProvider).firstWhere((a) => a.id == 'a1'), own, from: own.email!);
     }
 
     bool closed(Uint8List raw) => utf8.decode(raw).contains('enveloped-data');

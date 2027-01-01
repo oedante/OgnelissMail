@@ -17,6 +17,7 @@ import '../../core/errors/error_text.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/platform/finish_in_background.dart';
 import '../notifications/notification_service.dart';
+import '../security/mail_classification.dart' show MailLabel;
 import '../security/smime_service.dart' show smimeServiceProvider;
 import '../../core/network/connectivity_service.dart';
 import '../../data/database/app_database.dart';
@@ -227,8 +228,15 @@ class OfflineSendService {
   /// Подпись и шифрование письма без выбора человека — по настройкам ящика,
   /// тем же расчётом, что в редакторе. Решается до записи в очередь: письмо
   /// уйдёт таким, каким его отправили, даже если настройки потом поменяли.
-  Future<String> _labelFor(String accountId, List<EmailAddress> recipients) =>
-      _ref.read(smimeServiceProvider).sensitivityFor(accountId, [for (final r in recipients) r.email]);
+  Future<String> _labelFor(String accountId, List<EmailAddress> recipients) async {
+    final smime = _ref.read(smimeServiceProvider);
+    final account = _ref.read(accountsProvider).where((a) => a.id == accountId).firstOrNull;
+    if (account != null) return smime.sensitivityFor(account, [for (final r in recipients) r.email]);
+    // Ящика в списке нет — защита остаётся требованием, а не снимается молча.
+    return const MailLabel()
+        .withSmime(sign: smime.signByDefault(accountId), encrypt: smime.encryptByDefault(accountId))
+        .encode();
+  }
 
   /// Постоянный id отправки: ClientId у ActiveSync, Message-ID у SMTP.
   static String newClientId() => 'm${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}'

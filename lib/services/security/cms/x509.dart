@@ -167,6 +167,20 @@ class SmimeCert {
     return parse(base64.decode(b64));
   }
 
+  /// Сертификаты из текста PEM; нечитаемые пропускаются.
+  static List<SmimeCert> listFromPem(String pem) => [
+        for (final m in RegExp(r'-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----').allMatches(pem))
+          ?_tryPem(m.group(0)!),
+      ];
+
+  static SmimeCert? _tryPem(String pem) {
+    try {
+      return fromPem(pem);
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Map<String, String> _name(Der name) {
     const short = {
       Oids.commonName: 'CN',

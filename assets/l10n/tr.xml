@@ -4756,4 +4756,11 @@
     <string name="sievePrevious">Önceki sürümler</string>
     <string name="availabilityUnknown">Veri yok: {emails}</string>
     <string name="removeFromCalendar">Takvimden kaldır</string>
+    <string name="smimeCaOk">Sertifika, kuruluşunuzun yetkilisi tarafından verildi: {issuer}</string>
+    <string name="smimeCaNoList">Sertifika, kuruluşunuzun yetkilisi tarafından verildi: {issuer}. İptal edilip edilmediği kontrol edilemedi.</string>
+    <string name="smimeCaOther">Sertifika, kuruluşunuzun yetkilisi tarafından verilmedi ({issuer}). Göndereni başka bir yolla doğrulayın.</string>
+    <string name="smimeCaRevoked">Gönderenin sertifikası iptal edildi — bu imzaya güvenmeyin</string>
+    <string name="noticeSigRevoked">Sertifika iptal edilmiş</string>
+    <string name="noticeSigUntrusted">Bilinmeyen yetkili</string>
+    <string name="mdmRuleSmimeCa">S/MIME sertifikaları yalnızca kuruluşun yetkililerinden</string>
 </resources>

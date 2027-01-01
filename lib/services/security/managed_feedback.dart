@@ -24,13 +24,14 @@ import '../../core/security/client_cert_store.dart' show ClientCertStore, Client
 import '../../core/security/trusted_ca_store.dart';
 import '../../data/providers/database_provider.dart';
 import '../../features/mail/providers/mail_providers.dart' show accountsProvider;
+import 'cms/cert_path.dart' show CertPath;
 import 'device_security_service.dart' show deviceSecurityServiceProvider;
 import 'eas_policy_store.dart' show easPolicyProvider;
 import 'managed_config.dart';
 import 'pin_lock_service.dart' show pinLockProvider;
 import 'remote_wipe_service.dart' show RemoteWipeService;
 import 'remote_wipe_tasks.dart';
-import 'smime_service.dart' show smimeServiceProvider;
+import 'smime_service.dart' show SmimeCert, smimeServiceProvider;
 import 'policy_compliance.dart' show DemandState, policyDemands;
 
 /// Важность записи (KeyedAppState.SEVERITY_INFO / SEVERITY_ERROR).
@@ -183,6 +184,20 @@ List<FeedbackState> managedFeedback(
       bad(ManagedKeys.trustedCaPem, '${blocks - parsed} of $blocks certificate(s) could not be read');
     } else {
       out.add(FeedbackState(ManagedKeys.trustedCaPem, FeedbackSeverity.info, 'Trusted organization CAs: $parsed'));
+    }
+  }
+
+  final smimePem = str(ManagedKeys.smimeCaPem);
+  if (smimePem != null) {
+    final blocks = RegExp('-----BEGIN CERTIFICATE-----').allMatches(smimePem).length;
+    final parsed = SmimeCert.listFromPem(smimePem);
+    final usable = parsed.where((c) => CertPath.isAnchor(c, DateTime.now())).length;
+    if (usable == 0 || usable < blocks) {
+      bad(ManagedKeys.smimeCaPem,
+          '${blocks - usable} of $blocks certificate(s) cannot be used: unreadable, expired, not a CA or not RSA'
+          '${usable == 0 ? ' — no S/MIME certificate is accepted' : ''}');
+    } else {
+      out.add(FeedbackState(ManagedKeys.smimeCaPem, FeedbackSeverity.info, 'S/MIME certificate authorities: $usable'));
     }
   }
 

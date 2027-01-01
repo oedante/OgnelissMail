@@ -69,6 +69,8 @@
     <string name="mdm_require_smime_sign_desc">Every message from a work mailbox is signed. Without a certificate the message is not sent.</string>
     <string name="mdm_require_smime_encrypt_title">Require S/MIME encryption</string>
     <string name="mdm_require_smime_encrypt_desc">Every message from a work mailbox is encrypted. If a certificate of any recipient is missing, the message is not sent.</string>
+    <string name="mdm_smime_ca_pem_title">S/MIME certificate authorities (PEM)</string>
+    <string name="mdm_smime_ca_pem_desc">One or more CA certificates in PEM format. Work mailboxes encrypt only to certificates issued by them and not revoked, and warn about a signature made with any other certificate.</string>
     <string name="mdm_require_dlp_title">Require the data leak check</string>
     <string name="mdm_require_dlp_desc">Messages from work mailboxes are always checked before sending, with every rule on; the user cannot turn it off.</string>
     <string name="mdm_internal_domains_title">Organization domains</string>

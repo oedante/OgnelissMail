@@ -4735,4 +4735,11 @@
     <string name="sievePrevious">Phiên bản trước</string>
     <string name="availabilityUnknown">Không có dữ liệu: {emails}</string>
     <string name="removeFromCalendar">Xóa khỏi lịch</string>
+    <string name="smimeCaOk">Chứng chỉ do tổ chức chứng thực của đơn vị bạn cấp: {issuer}</string>
+    <string name="smimeCaNoList">Chứng chỉ do tổ chức chứng thực của đơn vị bạn cấp: {issuer}. Không kiểm tra được chứng chỉ đã bị thu hồi hay chưa.</string>
+    <string name="smimeCaOther">Chứng chỉ không do tổ chức chứng thực của đơn vị bạn cấp ({issuer}). Hãy xác minh người gửi bằng cách khác.</string>
+    <string name="smimeCaRevoked">Chứng chỉ của người gửi đã bị thu hồi — đừng tin chữ ký này</string>
+    <string name="noticeSigRevoked">Chứng chỉ bị thu hồi</string>
+    <string name="noticeSigUntrusted">Tổ chức chứng thực lạ</string>
+    <string name="mdmRuleSmimeCa">Chứng chỉ S/MIME chỉ từ tổ chức chứng thực của đơn vị</string>
 </resources>

@@ -155,7 +155,7 @@ class ImipService {
         (name: 'invite.ics', contentType: 'text/calendar; method=REPLY; charset=UTF-8', bytes: Uint8List.fromList(utf8.encode(reply))),
       ],
       // Подпись — как у остальных писем ящика (RFC 6047 её допускает).
-      sensitivity: await _ref.read(smimeServiceProvider).sensitivityFor(account.id, [organizer]),
+      sensitivity: await _ref.read(smimeServiceProvider).sensitivityFor(account, [organizer]),
     );
     AppLogger.info('Приглашение: ответ ($partstat) отправлен организатору');
   }

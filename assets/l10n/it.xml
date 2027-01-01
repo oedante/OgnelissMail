@@ -4762,4 +4762,11 @@
     <string name="sievePrevious">Versioni precedenti</string>
     <string name="availabilityUnknown">Nessun dato: {emails}</string>
     <string name="removeFromCalendar">Rimuovi dal calendario</string>
+    <string name="smimeCaOk">Il certificato è stato emesso da un’autorità della tua organizzazione: {issuer}</string>
+    <string name="smimeCaNoList">Il certificato è stato emesso da un’autorità della tua organizzazione: {issuer}. Impossibile verificare se è stato revocato.</string>
+    <string name="smimeCaOther">Il certificato non è stato emesso da un’autorità della tua organizzazione ({issuer}). Verifica il mittente in un altro modo.</string>
+    <string name="smimeCaRevoked">Il certificato del mittente è stato revocato: non fidarti di questa firma</string>
+    <string name="noticeSigRevoked">Certificato revocato</string>
+    <string name="noticeSigUntrusted">Autorità sconosciuta</string>
+    <string name="mdmRuleSmimeCa">Certificati S/MIME solo dalle autorità dell’organizzazione</string>
 </resources>

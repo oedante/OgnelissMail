@@ -4243,7 +4243,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   List<String> _smimeMissingPeers() {
     final acc = _fromAccount;
     if (acc == null || !_smimeAvailable || !_smimeEncrypt) return const [];
-    final missing = ref.read(smimeServiceProvider).missingPeers(acc.id, [
+    final missing = ref.read(smimeServiceProvider).missingPeers(acc, [
       for (final r in [..._toRecipients, ..._ccRecipients, ..._bccRecipients]) r.email,
     ]);
     if (missing.isEmpty || _smimeTouched) return missing;
@@ -5548,7 +5548,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     // Организация разрешает только зашифрованные письма, а сертификатов
     // адресатов нет: «Отправить без шифрования» здесь не предлагается.
     if (_smimeDemand.encrypt) {
-      final missing = ref.read(smimeServiceProvider).missingPeers(_fromAccount!.id, [
+      final missing = ref.read(smimeServiceProvider).missingPeers(_fromAccount!, [
         for (final r in [..._toRecipients, ..._ccRecipients, ..._bccRecipients]) r.email,
       ]);
       if (missing.isNotEmpty) {

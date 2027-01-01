@@ -177,6 +177,11 @@
         android:description="@string/mdm_require_smime_encrypt_desc"
         android:defaultValue="false" />
     <restriction
+        android:key="smime_ca_pem"
+        android:restrictionType="string"
+        android:title="@string/mdm_smime_ca_pem_title"
+        android:description="@string/mdm_smime_ca_pem_desc" />
+    <restriction
         android:key="require_dlp"
         android:restrictionType="bool"
         android:title="@string/mdm_require_dlp_title"

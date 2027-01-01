@@ -4816,4 +4816,11 @@
     <string name="sievePrevious">Прежние версии</string>
     <string name="availabilityUnknown">Нет данных: {emails}</string>
     <string name="removeFromCalendar">Удалить из календаря</string>
+    <string name="smimeCaOk">Сертификат выдан центром организации: {issuer}</string>
+    <string name="smimeCaNoList">Сертификат выдан центром организации: {issuer}. Не удалось узнать, не отозван ли он.</string>
+    <string name="smimeCaOther">Сертификат выдан не центром вашей организации ({issuer}). Проверьте, от кого письмо, другим способом.</string>
+    <string name="smimeCaRevoked">Сертификат отправителя отозван — не доверяйте этой подписи</string>
+    <string name="noticeSigRevoked">Сертификат отозван</string>
+    <string name="noticeSigUntrusted">Чужой центр сертификации</string>
+    <string name="mdmRuleSmimeCa">Сертификаты S/MIME — только от центров организации</string>
 </resources>

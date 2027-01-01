@@ -16,3 +16,7 @@
 - `peer.der` — первый; `peer_renewed.der` — тот же ключ, срок позже;
 - `peer_new_key.der` — другой ключ, выпущен позже;
 - `peer_older_key.der` — другой ключ, выпущен раньше.
+
+`ca/` — тестовый удостоверяющий центр «Corp Root» → «Corp Mail CA» для
+`test/unit/smime_org_ca_test.dart`, сделан `tool/dev/smime_test_ca.py`.
+Ключей центров здесь нет; `.p12` — сертификаты собеседника, пароль `secret`.

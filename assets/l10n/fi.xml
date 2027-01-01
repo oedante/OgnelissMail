@@ -4762,4 +4762,11 @@
     <string name="sievePrevious">Aiemmat versiot</string>
     <string name="availabilityUnknown">Ei tietoja: {emails}</string>
     <string name="removeFromCalendar">Poista kalenterista</string>
+    <string name="smimeCaOk">Varmenteen on myöntänyt organisaatiosi varmentaja: {issuer}</string>
+    <string name="smimeCaNoList">Varmenteen on myöntänyt organisaatiosi varmentaja: {issuer}. Ei voitu tarkistaa, onko se peruutettu.</string>
+    <string name="smimeCaOther">Varmennetta ei ole myöntänyt organisaatiosi varmentaja ({issuer}). Varmista lähettäjä muulla tavalla.</string>
+    <string name="smimeCaRevoked">Lähettäjän varmenne on peruutettu – älä luota tähän allekirjoitukseen</string>
+    <string name="noticeSigRevoked">Varmenne peruutettu</string>
+    <string name="noticeSigUntrusted">Tuntematon varmentaja</string>
+    <string name="mdmRuleSmimeCa">S/MIME-varmenteet vain organisaation varmentajilta</string>
 </resources>

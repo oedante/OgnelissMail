@@ -64,6 +64,8 @@
     <string name="mdm_require_smime_sign_desc">Каждое письмо из рабочего ящика — с подписью. Без сертификата письмо не уходит.</string>
     <string name="mdm_require_smime_encrypt_title">Обязательное шифрование S/MIME</string>
     <string name="mdm_require_smime_encrypt_desc">Каждое письмо из рабочего ящика зашифровано. Нет сертификата хотя бы одного получателя — письмо не уходит.</string>
+    <string name="mdm_smime_ca_pem_title">Удостоверяющие центры S/MIME (PEM)</string>
+    <string name="mdm_smime_ca_pem_desc">Один или несколько сертификатов ЦС в формате PEM. Рабочие ящики шифруют только для выданных ими и не отозванных сертификатов и предупреждают о подписи любым другим.</string>
     <string name="mdm_require_dlp_title">Обязательная проверка на утечку данных</string>
     <string name="mdm_require_dlp_desc">Письма из рабочих ящиков всегда проверяются перед отправкой по всем правилам; выключить проверку пользователь не может.</string>
     <string name="mdm_internal_domains_title">Домены организации</string>

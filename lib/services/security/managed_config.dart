@@ -164,6 +164,10 @@ class ManagedKeys {
   /// бы одного адресата — письмо не уходит.
   static const requireSmimeEncrypt = 'require_smime_encrypt';
 
+  /// Удостоверяющие центры организации для S/MIME (PEM): у рабочих ящиков
+  /// годны только сертификаты от них и не отозванные.
+  static const smimeCaPem = 'smime_ca_pem';
+
   /// «Защита данных» для рабочих ящиков включена всегда, со всеми проверками.
   static const requireDlp = 'require_dlp';
 
@@ -182,7 +186,7 @@ class ManagedKeys {
     accountLocked, accountTransport, requireTls, trustedCaPem, allowUserCertTrust, blockDeviceContacts,
     blockDeviceCalendar, httpProxy, proxyBypass, pacUrl, clientCertPkcs12, clientCertPassword,
     clientCertDomains, clientCertAlias, dictationMode,
-    requireSmimeSign, requireSmimeEncrypt, requireDlp, internalDomains, wipeAccount,
+    requireSmimeSign, requireSmimeEncrypt, smimeCaPem, requireDlp, internalDomains, wipeAccount,
   ];
 }
 
@@ -238,6 +242,7 @@ class ManagedPolicy {
     this.dictation = ManagedDictation.user,
     this.requireSmimeSign = false,
     this.requireSmimeEncrypt = false,
+    this.smimeCaPem,
     this.requireDlp = false,
     this.internalDomains = const [],
     this.wipeAccount = false,
@@ -350,6 +355,9 @@ class ManagedPolicy {
 
   /// … и только зашифрованными ([ManagedKeys.requireSmimeEncrypt]).
   final bool requireSmimeEncrypt;
+
+  /// Удостоверяющие центры для S/MIME ([ManagedKeys.smimeCaPem]).
+  final String? smimeCaPem;
 
   /// «Защита данных» рабочих ящиков обязательна ([ManagedKeys.requireDlp]).
   final bool requireDlp;
@@ -546,6 +554,7 @@ class ManagedPolicy {
       },
       requireSmimeSign: _bool(v(ManagedKeys.requireSmimeSign)),
       requireSmimeEncrypt: _bool(v(ManagedKeys.requireSmimeEncrypt)),
+      smimeCaPem: _str(v(ManagedKeys.smimeCaPem)),
       requireDlp: _bool(v(ManagedKeys.requireDlp)),
       internalDomains: _domains(v(ManagedKeys.internalDomains)),
       wipeAccount: _bool(v(ManagedKeys.wipeAccount)),
@@ -594,6 +603,7 @@ class ManagedPolicy {
         if (dictation != ManagedDictation.user) ManagedKeys.dictationMode: dictation.name,
         if (requireSmimeSign) ManagedKeys.requireSmimeSign: true,
         if (requireSmimeEncrypt) ManagedKeys.requireSmimeEncrypt: true,
+        if (smimeCaPem != null) ManagedKeys.smimeCaPem: smimeCaPem,
         if (requireDlp) ManagedKeys.requireDlp: true,
         if (internalDomains.isNotEmpty) ManagedKeys.internalDomains: internalDomains.join(','),
         if (wipeAccount) ManagedKeys.wipeAccount: true,

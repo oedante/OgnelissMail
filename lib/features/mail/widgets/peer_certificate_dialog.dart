@@ -1,8 +1,8 @@
 // lib/features/mail/widgets/peer_certificate_dialog.dart
 // «Новый сертификат отправителя» (S/MIME): собеседник подписал письмо другим
-// ключом. Удостоверяющий центр приложение не проверяет, поэтому шифровать
-// новым ключом начинаем только после согласия: отпечаток можно сверить с
-// отправителем по телефону.
+// ключом. Удостоверяющие центры задаёт только организация, и тогда вопроса
+// нет; в остальных ящиках шифровать новым ключом начинаем после согласия:
+// отпечаток можно сверить с отправителем по телефону.
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,14 +11,25 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../data/models/account_model.dart' show AccountModel;
 import '../../../l10n/app_localizations.dart';
 import '../../../services/security/smime_service.dart';
 
+/// Что удостоверяющие центры организации говорят о сертификате [signer].
+String smimeTrustText(SmimeTrust trust, SmimeCert signer, AppLocalizations l10n) => l10n
+    .tr(switch (trust) {
+      SmimeTrust.trusted => 'smimeCaOk',
+      SmimeTrust.unknown => 'smimeCaNoList',
+      SmimeTrust.untrusted => 'smimeCaOther',
+      SmimeTrust.revoked => 'smimeCaRevoked',
+    })
+    .replaceAll('{issuer}', signer.issuerName);
+
 /// Показать новый сертификат [email] и принять его, если человек согласен.
 /// true — принят.
-Future<bool> confirmPeerCertificate(BuildContext context, String accountId, String email) async {
+Future<bool> confirmPeerCertificate(BuildContext context, AccountModel account, String email) async {
   final svc = ProviderScope.containerOf(context, listen: false).read(smimeServiceProvider);
-  final cert = svc.changedPeer(accountId, email);
+  final cert = svc.changedPeer(account, email);
   if (cert == null) return false;
   final l10n = AppLocalizations.of(context);
   final date = DateFormat.yMMMd(Localizations.localeOf(context).languageCode);
@@ -56,6 +67,6 @@ Future<bool> confirmPeerCertificate(BuildContext context, String accountId, Stri
     ),
   );
   if (ok != true) return false;
-  await svc.acceptPeer(accountId, email, cert);
+  await svc.acceptPeer(account.id, email, cert);
   return true;
 }

@@ -11,6 +11,21 @@ import 'cms/pkcs12.dart';
 import 'cms/rsa.dart' show randomBytes;
 import 'cms/x509.dart';
 
+/// Сертификат подписавшего и удостоверяющие центры организации.
+enum SmimeTrust {
+  /// Выдан центром организации и не отозван.
+  trusted,
+
+  /// Выдан им; отозван ли — узнать не удалось.
+  unknown,
+
+  /// Выдан не им.
+  untrusted,
+
+  /// Отозван.
+  revoked,
+}
+
 /// Итог открытия S/MIME-письма.
 class SmimeOpenResult {
   /// Внутреннее письмо (MIME: заголовки содержимого и тело) — для показа.
@@ -26,7 +41,14 @@ class SmimeOpenResult {
   /// 'format'.
   final String? error;
 
-  const SmimeOpenResult({required this.entity, this.decrypted = false, this.signature, this.error});
+  /// Что об авторе верной подписи говорят удостоверяющие центры организации;
+  /// null — организация их не задала.
+  final SmimeTrust? trust;
+
+  const SmimeOpenResult({required this.entity, this.decrypted = false, this.signature, this.error, this.trust});
+
+  SmimeOpenResult withTrust(SmimeTrust? t) =>
+      SmimeOpenResult(entity: entity, decrypted: decrypted, signature: signature, error: error, trust: t);
 
   bool get isSigned => signature != null;
 }

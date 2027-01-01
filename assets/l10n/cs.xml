@@ -4795,4 +4795,11 @@
     <string name="sievePrevious">Předchozí verze</string>
     <string name="availabilityUnknown">Žádná data: {emails}</string>
     <string name="removeFromCalendar">Odebrat z kalendáře</string>
+    <string name="smimeCaOk">Certifikát vydala autorita vaší organizace: {issuer}</string>
+    <string name="smimeCaNoList">Certifikát vydala autorita vaší organizace: {issuer}. Nepodařilo se ověřit, zda nebyl odvolán.</string>
+    <string name="smimeCaOther">Certifikát nevydala autorita vaší organizace ({issuer}). Ověřte odesílatele jiným způsobem.</string>
+    <string name="smimeCaRevoked">Certifikát odesílatele byl odvolán — tomuto podpisu nevěřte</string>
+    <string name="noticeSigRevoked">Certifikát odvolán</string>
+    <string name="noticeSigUntrusted">Neznámá autorita</string>
+    <string name="mdmRuleSmimeCa">Certifikáty S/MIME jen od autorit organizace</string>
 </resources>

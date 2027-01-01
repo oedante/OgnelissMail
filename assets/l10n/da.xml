@@ -4762,4 +4762,11 @@
     <string name="sievePrevious">Tidligere versioner</string>
     <string name="availabilityUnknown">Ingen data: {emails}</string>
     <string name="removeFromCalendar">Fjern fra kalender</string>
+    <string name="smimeCaOk">Certifikatet er udstedt af en myndighed i din organisation: {issuer}</string>
+    <string name="smimeCaNoList">Certifikatet er udstedt af en myndighed i din organisation: {issuer}. Det kunne ikke kontrolleres, om det er tilbagekaldt.</string>
+    <string name="smimeCaOther">Certifikatet er ikke udstedt af en myndighed i din organisation ({issuer}). Kontrollér afsenderen på anden vis.</string>
+    <string name="smimeCaRevoked">Afsenderens certifikat er tilbagekaldt – stol ikke på denne signatur</string>
+    <string name="noticeSigRevoked">Certifikat tilbagekaldt</string>
+    <string name="noticeSigUntrusted">Ukendt udsteder</string>
+    <string name="mdmRuleSmimeCa">S/MIME-certifikater kun fra organisationens udstedere</string>
 </resources>

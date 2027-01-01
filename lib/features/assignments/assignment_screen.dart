@@ -357,7 +357,7 @@ class AssignmentScreen extends ConsumerWidget {
                         await svc.addCheck(v, t!);
                         await svc.syncChecklist(v.id, ['+ ${t.trim()}']);
                         return null;
-                      });
+                      }, text: t ?? '');
                     }
                   },
                   icon: const Icon(AppIcons.checklist, size: 18),
@@ -618,7 +618,8 @@ Future<void> _delegate(BuildContext context, WidgetRef ref, AssignmentView v) as
       () => ref
           .read(assignmentServiceProvider)
           .delegate(v, EmailAddress(email: c.email, displayName: c.displayName.trim().isEmpty ? null : c.displayName), note: note),
-      extra: [c.email]);
+      extra: [c.email],
+      text: note);
 }
 
 /// «Сообщить о ходе работ»: чек-лист и комментарий постановщику.
@@ -627,7 +628,8 @@ Future<void> _report(BuildContext context, AssignmentView v) async {
   final svc = ProviderScope.containerOf(context).read(assignmentServiceProvider);
   final r = await showAssignmentReply(context, title: l10n.tr('projReport'), hint: l10n.tr('projReportHint'));
   if (r == null || !context.mounted) return;
-  assignmentGuarded(context, v, () => svc.reportProgress(v, note: r.text, files: r.files));
+  assignmentGuarded(context, v, () => svc.reportProgress(v, note: r.text, files: r.files),
+      text: r.text, files: [for (final f in r.files) f.name]);
 }
 
 /// «Готово» с результатом и файлами; «Вернуть на доработку» — с причиной.
@@ -653,7 +655,8 @@ Future<void> assignmentReply(BuildContext context, AssignmentView v, int status)
       hint: l10n.tr(returning ? 'assignReturnHint' : 'assignResultHint'),
       requireText: returning);
   if (r == null || !context.mounted) return;
-  assignmentGuarded(context, v, () => svc.setStatus(v, status, note: r.text, files: r.files));
+  assignmentGuarded(context, v, () => svc.setStatus(v, status, note: r.text, files: r.files),
+      text: r.text, files: [for (final f in r.files) f.name]);
 }
 
 /// Ответ по поручению: текст и файлы (как комментарий с вложениями в Jira
@@ -1048,7 +1051,9 @@ Future<void> addAssignmentFiles(WidgetRef ref, AssignmentView v) async {
     picked = await pickAssignmentFiles();
   } catch (_) {}
   if (picked.isEmpty) return;
-  assignmentFire(ref.read(assignmentServiceProvider).addFiles(v, picked));
+  if (!ref.context.mounted) return;
+  assignmentGuarded(ref.context, v, () => ref.read(assignmentServiceProvider).addFiles(v, picked),
+      files: [for (final f in picked) f.name]);
 }
 
 String _fileSize(int b) {

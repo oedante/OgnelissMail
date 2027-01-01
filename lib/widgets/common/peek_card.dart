@@ -33,6 +33,7 @@ import '../../core/theme/tokens.dart';
 import '../navigation/app_bottom_bar.dart' show BarIsland;
 import 'quick_long_press.dart';
 import '../../l10n/app_localizations.dart';
+import 'ui_zoom.dart';
 
 /// Кнопка под карточкой (или пункт меню).
 class PeekAction {
@@ -779,7 +780,7 @@ class _HoldMenuListState extends State<_HoldMenuList> implements HoldTarget {
               child: InkWell(
                 onTap: () => _run(a),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: Sizes.tapTarget + Space.xs),
+                  constraints: BoxConstraints(minHeight: UiZoom.tap(context) + Space.xs),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: Space.l),
                     child: Row(children: [
@@ -1023,7 +1024,7 @@ class _AnchoredMenuList<T> extends StatelessWidget {
         child: InkWell(
           onTap: e.enabled ? () => Navigator.of(context).pop(e.value) : null,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
+            constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
             child: Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
                   Space.l + e.indent.clamp(0, 5) * Space.l, Space.s, Space.l, Space.s),

@@ -8,24 +8,29 @@
 //     есть (Google сам добавляет приглашения) — меняется наш ответ, нет —
 //     при «Принять»/«Под вопросом» добавляется из приглашения;
 //  2. письмо организатору с METHOD:REPLY — его почта (Outlook, Google,
-//     Яндекс) отмечает ответ у себя. Google, получивший ответ через свой
-//     календарь, сообщает организатору сам — второе письмо не отправляется.
+//     Яндекс) отмечает ответ у себя. Google и серверы, отметившие в событии,
+//     что ответ ушёл (SCHEDULE-STATUS), сообщают организатору сами — второе
+//     письмо не отправляется.
 
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show BooleanExpressionOperators, StringExpressionOperators;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/logging/app_logger.dart';
 import '../../core/security/secure_storage_service.dart';
+import '../../data/database/app_database.dart' show CalendarEvent;
 import '../../data/models/account_model.dart';
 import '../../data/models/email_model.dart';
+import '../../data/providers/database_provider.dart';
 import '../mail/dav/dav_credentials.dart';
 import '../mail/dav/dav_pim_service.dart';
 import '../mail/dav/ical_parser.dart';
 import '../mail/engine/mail_engine_service.dart';
 import '../mail/oauth/oauth_proxy_client.dart';
 import '../mail/transport/mail_transport.dart';
+import '../security/smime_service.dart' show smimeServiceProvider;
 
 final imipServiceProvider = Provider<ImipService>((ref) => ImipService(ref));
 
@@ -47,6 +52,22 @@ class ImipInvite {
 class ImipService {
   final Ref _ref;
   ImipService(this._ref);
+
+  /// Отменённая встреча, которая ещё стоит в календаре ящика: вся серия — с
+  /// id без дня, одно вхождение — оно само. null — её там нет.
+  Future<CalendarEvent?> cancelledEvent(AccountModel account, ImipInvite invite) async {
+    final uid = invite.event.uid ?? '';
+    if (!invite.isCancel || uid.isEmpty || !DavPimService.hasCalendar(account)) return null;
+    final db = _ref.read(databaseProvider);
+    final id = '${DavPimService.idPrefix(account.id)}$uid';
+    final rows = await (db.select(db.calendarEvents)
+          ..where((e) => e.accountId.equals(account.id) & (e.id.equals(id) | e.id.substr(1, id.length + 1).equals('$id#'))))
+        .get();
+    if (rows.isEmpty) return null;
+    final day = invite.event.recurrenceId;
+    if (day == null) return rows.first.copyWith(id: id);
+    return rows.where((e) => e.startTime.isAtSameMomentAs(day)).firstOrNull;
+  }
 
   static final Map<String, ImipInvite?> _cache = {};
 
@@ -98,13 +119,13 @@ class ImipService {
       {required String subject, required String bodyHtml, bool send = true}) async {
     final partstat = partstatOf(response);
     final name = account.displayName.isNotEmpty ? account.displayName : null;
-    var calendarDone = false;
-    if (DavPimService.isSupported(account)) {
+    var done = (saved: false, told: false);
+    if (DavPimService.hasCalendar(account)) {
       try {
         final storage = _ref.read(secureStorageProvider);
         final auth = await DavCredentials.authorization(account, storage, proxy: OAuthProxyClient(storage));
         if (auth != null) {
-          calendarDone = await DavPimService().applyInvite(account, auth, invite.ics, partstat);
+          done = await DavPimService().applyInvite(account, auth, invite.ics, partstat);
         }
       } catch (e) {
         AppLogger.warning('Приглашение: календарь не обновлён: $e');
@@ -114,13 +135,13 @@ class ImipService {
       AppLogger.info('Приглашение: ответ ($partstat) без письма организатору');
       return;
     }
-    if (calendarDone && DavPimService.providerOf(account) == 'google') {
-      AppLogger.info('Приглашение: ответ записан в календарь Google (организатору сообщит Google)');
+    if (done.told) {
+      AppLogger.info('Приглашение: ответ записан в календарь, организатору сообщает его сервер');
       return;
     }
     final organizer = invite.event.organizerEmail;
     if (organizer == null || organizer.isEmpty) {
-      if (calendarDone) return;
+      if (done.saved) return;
       throw Exception('В приглашении нет адреса организатора');
     }
     final reply = ICalITip.reply(invite.ics, email: account.email, name: name, partstat: partstat);
@@ -133,6 +154,8 @@ class ImipService {
       attachments: [
         (name: 'invite.ics', contentType: 'text/calendar; method=REPLY; charset=UTF-8', bytes: Uint8List.fromList(utf8.encode(reply))),
       ],
+      // Подпись — как у остальных писем ящика (RFC 6047 её допускает).
+      sensitivity: await _ref.read(smimeServiceProvider).sensitivityFor(account, [organizer]),
     );
     AppLogger.info('Приглашение: ответ ($partstat) отправлен организатору');
   }

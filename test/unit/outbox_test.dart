@@ -11,9 +11,11 @@ import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/data/models/email_model.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
+import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/mail/screens/outbox_screen.dart';
 import 'package:ogneliss/services/mail/offline_send_service.dart';
 import 'package:ogneliss/features/compose/minimized_compose.dart' show MinimizedLetter;
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -22,7 +24,11 @@ void main() {
 
   setUp(() async {
     db = AppDatabase.forTesting(NativeDatabase.memory());
-    container = ProviderContainer(overrides: [databaseProvider.overrideWithValue(db)]);
+    SharedPreferences.setMockInitialValues({});
+    container = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      sharedPrefsProvider.overrideWithValue(await SharedPreferences.getInstance()),
+    ]);
     await db.into(db.accounts).insert(AccountsCompanion.insert(
         id: 'a1', type: AccountType.imap.index, email: 'me@example.com', displayName: 'Me',
         username: 'me', createdAt: DateTime(2026)));

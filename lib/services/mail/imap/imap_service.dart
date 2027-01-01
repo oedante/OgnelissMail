@@ -28,9 +28,12 @@ import 'dart:typed_data';
 import 'package:enough_mail/enough_mail.dart';
 import 'package:mail_engine/mail_engine.dart'
     show
+        asciiDomainOf,
         DsnRequest,
+        ImapNoRight,
         ImapNotifyChange,
         ImapNotifyRejected,
+        ImapRights,
         MimeInlineImages,
         NotifyImapClient,
         Preheader,
@@ -428,7 +431,6 @@ class ImapService {
   /// 16.11.2026: на «timeout» токен Яндекса обновлялся принудительно,
   /// Яндекс без секрета клиента обновление не принял, и ящик с действующим
   /// токеном мог получить «Требуется вход»).
-  @visibleForTesting
   static bool isAuthRejection(Object e) {
     if (e is TimeoutException || e is SocketException || e is TlsException) return false;
     final message = switch (e) {
@@ -782,6 +784,17 @@ class ImapService {
 
     AppLogger.info('SMTP connected: ${account.email} ($smtpServer:$connectedPort, SSL=$useSSL)');
     return client;
+  }
+
+  /// Отправка работает: сервер отвечает и принимает вход (экран «Службы
+  /// ящика»). Писем не шлёт; не вышло — исключение.
+  Future<void> checkSmtp(AccountModel account) async {
+    final client = await _openSmtp(account);
+    try {
+      await client.quit().timeout(const Duration(seconds: 5));
+    } catch (_) {
+      try { await client.disconnect(); } catch (_) {}
+    }
   }
 
   /// Логин SMTP, под которым вход удался (ящик → логин), — до перезапуска.
@@ -1600,7 +1613,7 @@ class ImapService {
           part.setHeader('Content-Type', '$ct; name="${a.name}"');
         }
       } catch (e) {
-        AppLogger.debug('Параметры вложения ${a.name} не заданы: $e');
+        AppLogger.debug('Параметры вложения (${AppLogger.file(a.name)}) не заданы: $e');
       }
     }
   }
@@ -2037,6 +2050,9 @@ class ImapService {
 
       final to = (envelope.to ?? []).map((a) => EmailAddress(email: a.email, displayName: _cleanName(a.personalName))).toList();
       final cc = (envelope.cc ?? []).map((a) => EmailAddress(email: a.email, displayName: _cleanName(a.personalName))).toList();
+      // Скрытые получатели есть только в своих черновиках и «Отправленных»:
+      // без них черновик, открытый с сервера, терял часть адресатов.
+      final bcc = (envelope.bcc ?? []).map((a) => EmailAddress(email: a.email, displayName: _cleanName(a.personalName))).toList();
       final replyTo =
           (envelope.replyTo ?? []).map((a) => EmailAddress(email: a.email, displayName: _cleanName(a.personalName))).toList();
 
@@ -2124,6 +2140,7 @@ class ImapService {
         from: from,
         to: to,
         cc: cc,
+        bcc: bcc,
         replyTo: replyTo,
         subject: subject,
         bodyPreview: preview,
@@ -2750,7 +2767,17 @@ class ImapService {
     /// «Запросить уведомление о прочтении» (2.2.0): Disposition-Notification-To
     /// (RFC 8098) — программа адресата спросит, отправить ли отчёт.
     bool readReceipt = false,
+    /// Постоянный Message-ID и дата: повтор и копия — то же самое письмо.
+    String? messageId,
+    DateTime? date,
   }) {
+    // «ivan@почта.рф» — в заголовках и для сервера как «ivan@xn--…».
+    List<EmailAddress> ascii(List<EmailAddress> l) =>
+        [for (final a in l) EmailAddress(email: asciiDomainOf(a.email), displayName: a.displayName)];
+    fromEmail = asciiDomainOf(fromEmail);
+    to = ascii(to);
+    cc = ascii(cc);
+    bcc = ascii(bcc);
     final files = attachments.where((a) => a.bytes.isNotEmpty).toList();
     final plain = bodyHtml
         .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
@@ -2815,6 +2842,8 @@ class ImapService {
     if (cc.isNotEmpty) builder.cc = cc.map((a) => MailAddress(a.displayName, a.email)).toList();
     if (bcc.isNotEmpty) builder.bcc = bcc.map((a) => MailAddress(a.displayName, a.email)).toList();
     builder.subject = subject;
+    if (messageId != null) builder.messageId = messageId;
+    if (date != null) builder.date = date;
 
     final thread = replyThreadHeaders(inReplyTo);
     if (thread != null) {
@@ -2850,7 +2879,13 @@ class ImapService {
     return message;
   }
 
-  Future<void> sendEmail(
+  /// Отправить письмо и сохранить копию в «Отправленных».
+  ///
+  /// [clientId] — постоянный id отправки: из него Message-ID. [onAccepted] —
+  /// сервер принял письмо (250 после DATA): отправлено, что бы ни случилось
+  /// дальше с копией. Возвращает, в порядке ли копия в «Отправленных»: false —
+  /// сохранить её не удалось, письмо отправлять заново НЕЛЬЗЯ ([saveCopyOf]).
+  Future<bool> sendEmail(
     AccountModel account, {
     required List<EmailAddress> to,
     List<EmailAddress> cc = const [],
@@ -2871,6 +2906,8 @@ class ImapService {
     bool requestDeliveryReport = false,
     /// «Запросить уведомление о прочтении» (2.2.0).
     bool requestReadReceipt = false,
+    String? clientId,
+    Future<void> Function()? onAccepted,
   }) async {
     final message = buildOutgoingMessage(
       fromName: from == null ? account.displayName : (from.displayName ?? ''),
@@ -2885,16 +2922,11 @@ class ImapService {
       importance: importance,
       sensitivity: sensitivity,
       readReceipt: requestReadReceipt,
+      messageId: stableMessageId(clientId, from?.email ?? account.email),
     );
     // S/MIME: письмо собрано — подписываем/шифруем его текст и отправляем
     // как есть (заголовок Bcc получателям не уходит, адреса — в конверте).
-    String? protectedText;
-    if (mimeTransform != null) {
-      var raw = Uint8List.fromList(utf8.encode(message.renderMessage()));
-      raw = SmimeMime.withoutHeaders(raw, const {'bcc'});
-      raw = await mimeTransform(raw);
-      protectedText = utf8.decode(raw, allowMalformed: true);
-    }
+    final protectedText = mimeTransform == null ? null : await _protect(message, mimeTransform);
     final SmtpClient client;
     try {
       client = await _openSmtp(account);
@@ -2906,11 +2938,16 @@ class ImapService {
       throw SmtpNotSentException(e);
     }
     Future<void> deliver(SmtpClient c) async {
+      if (c is TolerantSmtpClient) {
+        c.prepareAddresses([
+          for (final e in [from?.email ?? account.email, for (final a in [...to, ...cc, ...bcc]) a.email]) asciiDomainOf(e),
+        ]);
+      }
       if (protectedText != null) {
         await c.sendMessageText(
           protectedText,
-          MailAddress(from == null ? account.displayName : (from.displayName ?? ''), from?.email ?? account.email),
-          [for (final a in [...to, ...cc, ...bcc]) MailAddress(a.displayName, a.email)],
+          MailAddress(from == null ? account.displayName : (from.displayName ?? ''), asciiDomainOf(from?.email ?? account.email)),
+          [for (final a in [...to, ...cc, ...bcc]) MailAddress(a.displayName, asciiDomainOf(a.email))],
           use8BitEncoding: c.serverInfo.supports8BitMime,
         );
       } else {
@@ -2918,6 +2955,9 @@ class ImapService {
             use8BitEncoding: c.serverInfo.supports8BitMime);
       }
     }
+
+    Future<void> knowing(SmtpClient c) =>
+        c is TolerantSmtpClient ? c.knowingOutcome(() => deliver(c)) : deliver(c);
 
     // DSN (RFC 3461, 1.9.x, просьба владельца 31.10.2026): если сервер его
     // объявил — отчёты о недоставке и задержке приходят машинными, с ENVID =
@@ -2929,7 +2969,7 @@ class ImapService {
     }
     try {
       try {
-        await deliver(client);
+        await knowing(client);
       } on SmtpException catch (e) {
         // Сервер объявил DSN, но отверг его параметры до DATA (501/504/555):
         // письмо не ушло — один раз повторяем без DSN на новом соединении.
@@ -2943,18 +2983,21 @@ class ImapService {
         try { await client.quit(); } catch (_) {}
         final plain = await _openSmtp(account);
         try {
-          await deliver(plain);
+          await knowing(plain);
         } finally {
           try { await plain.quit(); } catch (_) {}
         }
       }
-      AppLogger.info('SMTP sent: $subject');
+      AppLogger.info('SMTP sent (${AppLogger.chars(subject)})');
     } catch (e) {
       AppLogger.error('SMTP send error', e);
       rethrow;
     } finally {
-      try { await client.quit(); } catch (_) {}
+      // Не ждём: сервер, который молчит, держал бы готовое письмо
+      // «отправляется».
+      unawaited(client.quit().then<void>((_) {}, onError: (Object _) {}));
     }
+    await onAccepted?.call();
 
     // Копия в «Отправленные». Обычный IMAP-сервер её не кладёт — сохраняем
     // сами (иначе отправленные письма «исчезали»). Gmail и Outlook.com
@@ -2969,8 +3012,74 @@ class ImapService {
         await saveSentCopy(account, message, protectedText: protectedText, verify: verify);
       } catch (e) {
         AppLogger.warning('IMAP: копия в «Отправленные» не сохранена — $e');
+        return false;
       }
     }
+    return true;
+  }
+
+  static Future<String> _protect(MimeMessage message, Future<Uint8List> Function(Uint8List mime) transform) async {
+    final raw = Uint8List.fromList(utf8.encode(message.renderMessage()));
+    return utf8.decode(await transform(SmimeMime.withoutHeaders(raw, const {'bcc'})), allowMalformed: true);
+  }
+
+  /// Message-ID из постоянного id отправки (A4, 01.01.2027): повтор уходит с
+  /// тем же Message-ID, и по нему письмо узнаётся в «Отправленных». null —
+  /// id старой записи очереди («q12») не уникален: Message-ID случайный.
+  static String? stableMessageId(String? clientId, String from) {
+    if (clientId == null || !RegExp(r'^m[a-z0-9]{12,}$').hasMatch(clientId)) return null;
+    final d = from.split('@').last.trim().toLowerCase();
+    return '<$clientId@${RegExp(r'^[a-z0-9.\-]+$').hasMatch(d) ? d : 'ogneliss'}>';
+  }
+
+  /// Письмо с id отправки [clientId] уже лежит в «Отправленных»: сервер,
+  /// который кладёт копию сам, принял его. false и null — ничего не доказано.
+  Future<bool?> sentHas(AccountModel account, {required String clientId, required String from}) async {
+    final id = stableMessageId(clientId, from);
+    return id == null ? null : _sentCopyExists(account, id);
+  }
+
+  /// Копия уже отправленного письма, которую не удалось сохранить сразу.
+  /// [date] — когда сервер его принял. Само письмо не отправляется.
+  Future<void> saveCopyOf(
+    AccountModel account, {
+    required String clientId,
+    required DateTime date,
+    required List<EmailAddress> to,
+    List<EmailAddress> cc = const [],
+    List<EmailAddress> bcc = const [],
+    required String subject,
+    required String bodyHtml,
+    String? inReplyTo,
+    List<({String name, String? contentType, Uint8List bytes})> attachments = const [],
+    String importance = 'Normal',
+    String sensitivity = 'Normal',
+    Future<Uint8List> Function(Uint8List mime)? mimeTransform,
+    EmailAddress? from,
+    bool requestReadReceipt = false,
+  }) async {
+    // Gmail и Outlook.com кладут копию сами всегда.
+    if (account.type != AccountType.imap && !sentCopyNeedsCheck(account.type)) return;
+    final message = buildOutgoingMessage(
+      fromName: from == null ? account.displayName : (from.displayName ?? ''),
+      fromEmail: from?.email ?? account.email,
+      to: to,
+      cc: cc,
+      bcc: bcc,
+      subject: subject,
+      bodyHtml: bodyHtml,
+      inReplyTo: inReplyTo,
+      attachments: attachments,
+      importance: importance,
+      sensitivity: sensitivity,
+      readReceipt: requestReadReceipt,
+      messageId: stableMessageId(clientId, from?.email ?? account.email),
+      date: date,
+    );
+    final text = mimeTransform == null ? null : await _protect(message, mimeTransform);
+    // Всегда с проверкой: прошлая попытка могла сохранить копию и не узнать
+    // об этом.
+    await saveSentCopy(account, message, protectedText: text, verify: true);
   }
 
   /// Сохранить копию отправленного письма в «Отправленные» (APPEND).
@@ -3438,8 +3547,35 @@ class ImapService {
   // удаление (с EXPUNGE!) применялись к совсем другому письму. Ошибки
   // больше не глотаются — иначе офлайн-очередь считала операцию выполненной.
 
+  /// Права на папки (общие папки Dovecot, SOGo): без проверки сервер без MOVE
+  /// копировал письмо в корзину, отказывал в пометке, и каждый повтор добавлял
+  /// ещё копию; «прочитано» без права сервер молча не сохранял.
+  final _rights = <String, ({ImapRights? rights, DateTime at})>{};
+
+  /// Ящики, сервер которых не ответил на MYRIGHTS, — больше не спрашиваем.
+  final _noRights = <String>{};
+  static const _rightsFor = Duration(minutes: 10);
+
+  Future<void> _need(AccountModel account, ImapClient client, String folderId, String action,
+      bool Function(ImapRights) ok) async {
+    if (client is! TolerantImapClient || folderId.toUpperCase() == 'INBOX' || _noRights.contains(account.id)) return;
+    final key = '${account.id}|$folderId';
+    var known = _rights[key];
+    if (known == null || DateTime.now().difference(known.at) > _rightsFor) {
+      try {
+        known = _rights[key] = (rights: await client.myRights(folderId), at: DateTime.now());
+      } on TimeoutException {
+        _noRights.add(account.id);
+        rethrow;
+      }
+    }
+    final r = known.rights;
+    if (r != null && !ok(r)) throw ImapNoRight(action);
+  }
+
   Future<void> markAsRead(AccountModel account, {required String folderId, required String uid, required bool isRead}) {
     return _withClient(account, (client) async {
+      await _need(account, client, folderId, 'seen', (r) => r.canSeen);
       await client.selectWirePath(folderId);
       await client.uidStore(MessageSequence.fromId(_uidInt(uid), isUid: true), [MessageFlags.seen],
           action: isRead ? StoreAction.add : StoreAction.remove, silent: true);
@@ -3448,6 +3584,7 @@ class ImapService {
 
   Future<void> flagEmail(AccountModel account, {required String folderId, required String uid, required bool isFlagged}) {
     return _withClient(account, (client) async {
+      await _need(account, client, folderId, 'flag', (r) => r.canFlag);
       await client.selectWirePath(folderId);
       await client.uidStore(MessageSequence.fromId(_uidInt(uid), isUid: true), [MessageFlags.flagged],
           action: isFlagged ? StoreAction.add : StoreAction.remove, silent: true);
@@ -3549,6 +3686,8 @@ class ImapService {
     // идут параллельно и не должны путать id друг друга.
     String? newId;
     await _withClient(account, (client) async {
+      await _need(account, client, fromFolderId, 'remove', (r) => r.canRemove);
+      await _need(account, client, toFolderId, 'insert', (r) => r.canInsert);
       await client.selectWirePath(fromFolderId);
       final seq = MessageSequence.fromId(_uidInt(uid), isUid: true);
       final target = client.wireMailbox(toFolderId);
@@ -3590,6 +3729,7 @@ class ImapService {
       return;
     }
     await _withClient(account, (client) async {
+      await _need(account, client, folderId, 'remove', (r) => r.canRemove);
       await client.selectWirePath(folderId);
       final seq = MessageSequence.fromId(_uidInt(uid), isUid: true);
       if (hard && await _gmailPurge(account, client, seq, folderId)) return;
@@ -3820,7 +3960,7 @@ class ImapFolderState {
     this.fullAt,
   });
 
-  ImapFolderState copyWith({bool? historyDone, int? syncDays, int? minUid}) => ImapFolderState(
+  ImapFolderState copyWith({bool? historyDone, int? syncDays, int? minUid, int? fullAt}) => ImapFolderState(
         uidValidity: uidValidity,
         minUid: minUid ?? this.minUid,
         maxUid: maxUid,
@@ -3829,7 +3969,7 @@ class ImapFolderState {
         highestModSeq: highestModSeq,
         exists: exists,
         uidNext: uidNext,
-        fullAt: fullAt,
+        fullAt: fullAt ?? this.fullAt,
       );
 
   /// Изменения, которые на этот раз не применены (у писем есть локальные

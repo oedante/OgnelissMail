@@ -54,6 +54,52 @@ abstract class MailTransport {
   Future<void> delete(AccountModel account, {required String emailId, required String folderId, bool hard});
 }
 
+/// Транспорт, у которого приём письма сервером и копия в «Отправленных» —
+/// разные шаги (SMTP и IMAP): сбой второго не повод отправлять заново (A4).
+abstract interface class StagedTransport {
+  /// Отправить. [onAccepted] — сервер принял письмо. false — письмо ушло, а
+  /// копия не сохранена: [saveCopy] позже.
+  Future<bool> sendStaged(AccountModel account, Letter letter,
+      {required String clientId, required Future<void> Function() onAccepted});
+
+  /// Сохранить копию принятого письма; [date] — когда его приняли.
+  Future<void> saveCopy(AccountModel account, Letter letter, {required String clientId, required DateTime date});
+
+  /// Письмо этой отправки уже в «Отправленных» — значит, принято.
+  Future<bool?> sentHas(AccountModel account, Letter letter, {required String clientId});
+}
+
+/// Письмо к отправке.
+class Letter {
+  final List<EmailAddress> to;
+  final List<EmailAddress> cc;
+  final List<EmailAddress> bcc;
+  final String subject;
+  final String bodyHtml;
+  final String? inReplyTo;
+  final List<({String name, String? contentType, Uint8List bytes})> attachments;
+  final String importance;
+  final String sensitivity;
+  final EmailAddress? from;
+  final bool requestDeliveryReport;
+  final bool requestReadReceipt;
+
+  const Letter({
+    required this.to,
+    this.cc = const [],
+    this.bcc = const [],
+    required this.subject,
+    required this.bodyHtml,
+    this.inReplyTo,
+    this.attachments = const [],
+    this.importance = 'Normal',
+    this.sensitivity = 'Normal',
+    this.from,
+    this.requestDeliveryReport = false,
+    this.requestReadReceipt = false,
+  });
+}
+
 // ─────────────────────────── EWS ───────────────────────────
 class EwsTransport implements MailTransport {
   final EwsService _ews;
@@ -62,10 +108,11 @@ class EwsTransport implements MailTransport {
 
   @override
   Future<bool> send(AccountModel account, {required List<EmailAddress> to, List<EmailAddress> cc = const [], List<EmailAddress> bcc = const [], required String subject, required String bodyHtml, String? inReplyTo, bool saveSentCopy = true, List<({String name, String? contentType, Uint8List bytes})> attachments = const [], String importance = 'Normal', String sensitivity = 'Normal', String? clientId, EmailAddress? from, bool requestDeliveryReport = false, bool requestReadReceipt = false}) async {
+    sensitivity = _smime.enforce(account, sensitivity);
     await _ews.sendEmail(account, to: to, cc: cc, bcc: bcc, subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo, saveSentCopy: saveSentCopy, attachments: attachments, importance: importance, sensitivity: sensitivity,
         from: from,
         requestReadReceipt: requestReadReceipt,
-        mimeTransform: _smime.senderFor(account.id, sensitivity, [for (final a in [...to, ...cc, ...bcc]) a.email]));
+        mimeTransform: _smime.senderFor(account, sensitivity, [for (final a in [...to, ...cc, ...bcc]) a.email]));
     return true;
   }
 
@@ -85,20 +132,67 @@ class EwsTransport implements MailTransport {
 }
 
 // ─────────────────────────── IMAP ───────────────────────────
-class ImapTransport implements MailTransport {
+class ImapTransport implements MailTransport, StagedTransport {
   final ImapService _imap;
   final SmimeService _smime;
   ImapTransport(this._imap, this._smime);
 
   @override
   Future<bool> send(AccountModel account, {required List<EmailAddress> to, List<EmailAddress> cc = const [], List<EmailAddress> bcc = const [], required String subject, required String bodyHtml, String? inReplyTo, bool saveSentCopy = true, List<({String name, String? contentType, Uint8List bytes})> attachments = const [], String importance = 'Normal', String sensitivity = 'Normal', String? clientId, EmailAddress? from, bool requestDeliveryReport = false, bool requestReadReceipt = false}) async {
+    sensitivity = _smime.enforce(account, sensitivity);
     await _imap.sendEmail(account, to: to, cc: cc, bcc: bcc, subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo, attachments: attachments, importance: importance, sensitivity: sensitivity,
         from: from,
         requestDeliveryReport: requestDeliveryReport,
         requestReadReceipt: requestReadReceipt,
-        mimeTransform: _smime.senderFor(account.id, sensitivity, [for (final a in [...to, ...cc, ...bcc]) a.email]));
+        clientId: clientId,
+        mimeTransform: _smime.senderFor(account, sensitivity, [for (final a in [...to, ...cc, ...bcc]) a.email]));
     return true;
   }
+
+  Future<Uint8List> Function(Uint8List mime)? _protector(AccountModel account, Letter l) =>
+      _smime.senderFor(account, l.sensitivity, [for (final a in [...l.to, ...l.cc, ...l.bcc]) a.email]);
+
+  @override
+  Future<bool> sendStaged(AccountModel account, Letter letter,
+          {required String clientId, required Future<void> Function() onAccepted}) =>
+      _imap.sendEmail(account,
+          to: letter.to,
+          cc: letter.cc,
+          bcc: letter.bcc,
+          subject: letter.subject,
+          bodyHtml: letter.bodyHtml,
+          inReplyTo: letter.inReplyTo,
+          attachments: letter.attachments,
+          importance: letter.importance,
+          sensitivity: letter.sensitivity,
+          from: letter.from,
+          requestDeliveryReport: letter.requestDeliveryReport,
+          requestReadReceipt: letter.requestReadReceipt,
+          clientId: clientId,
+          onAccepted: onAccepted,
+          mimeTransform: _protector(account, letter));
+
+  @override
+  Future<void> saveCopy(AccountModel account, Letter letter, {required String clientId, required DateTime date}) =>
+      _imap.saveCopyOf(account,
+          clientId: clientId,
+          date: date,
+          to: letter.to,
+          cc: letter.cc,
+          bcc: letter.bcc,
+          subject: letter.subject,
+          bodyHtml: letter.bodyHtml,
+          inReplyTo: letter.inReplyTo,
+          attachments: letter.attachments,
+          importance: letter.importance,
+          sensitivity: letter.sensitivity,
+          from: letter.from,
+          requestReadReceipt: letter.requestReadReceipt,
+          mimeTransform: _protector(account, letter));
+
+  @override
+  Future<bool?> sentHas(AccountModel account, Letter letter, {required String clientId}) =>
+      _imap.sentHas(account, clientId: clientId, from: letter.from?.email ?? account.email);
 
   @override
   Future<void> setRead(AccountModel account, {required String emailId, required String folderId, required bool isRead}) =>

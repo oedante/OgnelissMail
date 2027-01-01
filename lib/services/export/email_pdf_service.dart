@@ -133,7 +133,7 @@ class EmailPdfService {
       final safe = _safeFileName(subject);
       final file = File('${dir.path}/$safe.pdf');
       await file.writeAsBytes(await doc.save());
-      AppLogger.info('Email exported to PDF: ${file.path}');
+      AppLogger.info('Email exported to PDF (${AppLogger.file(file.path)})');
       return file.path;
     } catch (e, st) {
       AppLogger.error('Не удалось экспортировать письмо в PDF', e, st);
@@ -227,7 +227,7 @@ class EmailPdfService {
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/${_safeFileName(subject)}_thread.pdf');
       await file.writeAsBytes(await doc.save());
-      AppLogger.info('Цепочка (${sorted.length}) экспортирована: ${file.path}');
+      AppLogger.info('Цепочка (${sorted.length}) экспортирована (${AppLogger.file(file.path)})');
       return file.path;
     } catch (e, st) {
       AppLogger.error('Не удалось экспортировать цепочку в PDF', e, st);

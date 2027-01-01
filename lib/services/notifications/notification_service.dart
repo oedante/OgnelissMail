@@ -602,24 +602,26 @@ class NotificationService {
     );
   }
 
-  /// Быстрый ответ из шторки остановила «Защита данных» (26.12.2026): письмо
-  /// не ушло. Причина и набранный текст — здесь же, чтобы он не пропал;
+  /// Ответ из шторки не ушёл — «Защита данных» ([blocked]) или решать нужно
+  /// человеку. Набранное — в «Черновиках» ([saved]), а не здесь: уведомление
+  /// видно на заблокированном экране. Причину скажет редактор при отправке;
   /// нажатие открывает письмо.
-  Future<void> showReplyBlockedNotification({
+  Future<void> showReplyDraftNotification({
     required String accountId,
     required String emailId,
     required String folderId,
-    required String reason,
-    required String text,
+    required bool blocked,
+    required bool saved,
   }) async {
     if (_skipOnThisPlatform()) return;
     if (!_initialized) await initialize();
-    final title = _t('dlpSendBlocked');
+    final title = _t(blocked ? 'dlpSendBlocked' : 'offlineNotSentTitle');
+    final body = saved ? _t('queueToDraftsDone') : null;
     const darwin = DarwinNotificationDetails(presentAlert: true, presentSound: false);
     await _plugin.show(
       id: notificationIdForEmail(accountId, emailId),
       title: title,
-      body: '$reason\n$text',
+      body: body,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           'email_default_${_soundOn ? 's' : 'n'}${_vibrationOn ? 'v' : 'n'}',
@@ -630,7 +632,7 @@ class NotificationService {
           groupKey: 'email_$accountId',
           playSound: false,
           enableVibration: false,
-          styleInformation: BigTextStyleInformation('$reason\n$text', contentTitle: title),
+          styleInformation: BigTextStyleInformation(body ?? '', contentTitle: title),
         ),
         iOS: darwin,
         macOS: darwin,
@@ -888,6 +890,46 @@ class NotificationService {
       AppLogger.warning('cancelMail failed: $e');
     }
     await refreshMailGroup(accountId: accountId, tidyOnly: true);
+  }
+
+  /// Ящик удалён — снять всё, что о нём показано и запланировано: письма,
+  /// сводное, «Войдите снова», «Посмотреть позже». Раньше тема и отправитель
+  /// оставались в шторке, а отложенное напоминание приходило и потом.
+  Future<void> cancelAccount(String accountId) async {
+    if (_skipOnThisPlatform()) return;
+    try {
+      if (!_initialized) await initialize();
+      final group = mailGroupKey(accountId);
+      final shown = await _plugin.getActiveNotifications();
+      await _cancelShownMail([
+        for (final n in shown)
+          if (n.id case final id?
+              when n.groupKey == group ||
+                  (n.groupKey ?? '').startsWith('email_vip_${accountId}_') ||
+                  id == notificationIdForSummary(accountId) ||
+                  payloadOfAccount(n.payload, accountId))
+            (id: id, tag: n.tag),
+      ]);
+      for (final p in await _plugin.pendingNotificationRequests()) {
+        if (payloadOfAccount(p.payload, accountId)) await _plugin.cancel(id: p.id);
+      }
+      await _plugin.cancel(id: 'auth_$accountId'.hashCode & 0x7FFFFFFF);
+    } catch (e) {
+      AppLogger.warning('cancelAccount failed: $e');
+    }
+  }
+
+  /// Данные уведомления [payload] — о ящике [accountId]?
+  @visibleForTesting
+  static bool payloadOfAccount(String? payload, String accountId) {
+    if (payload == null || payload.isEmpty) return false;
+    if (payload == 'account:$accountId' || payload.startsWith('outbox:$accountId:')) return true;
+    try {
+      final m = jsonDecode(payload);
+      return m is Map && m['accountId'] == accountId;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Снять показанные уведомления о письмах одним вызовом (2.7.23). Плагин на

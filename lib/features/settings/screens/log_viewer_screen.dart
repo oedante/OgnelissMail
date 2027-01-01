@@ -30,6 +30,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice;
 import '../../../widgets/ui/confirm_dialog.dart';
+import '../widgets/report_preview.dart';
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../core/utils/app_date_format.dart';
 
@@ -87,6 +88,15 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
     }
   }
 
+  /// Пакет, состав которого человек увидел и согласился отправить
+  /// ([action] — надпись на кнопке). null — передумал или не собрался.
+  Future<File?> _confirmed(String action) async {
+    final report = await _withBusy(() => DiagnosticsReport.build(ref));
+    if (report == null || !mounted) return null;
+    if (!await showReportPreview(context, report, action: action)) return null;
+    return _withBusy(() => DiagnosticsReport.write(report));
+  }
+
   /// Письмо в поддержку из самого приложения: адресат — SUPPORT_EMAIL,
   /// вложение — пакет диагностики. Без ящиков (вход не удался) писать не
   /// из чего — тогда «Поделиться» на Android и «Сохранить» на Windows.
@@ -96,7 +106,7 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
       _desktop ? await _saveFile() : await _sharePackage();
       return;
     }
-    final file = await _withBusy(() => DiagnosticsReport.build(ref));
+    final file = await _confirmed(l10n.tr('logSendSupport'));
     if (file == null || !mounted) return;
     final q = <String, String>{
       if (AppConstants.supportEmail.isNotEmpty) 'to': AppConstants.supportEmail,
@@ -111,9 +121,9 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
   /// Android — выбор папки, например «Загрузки»).
   Future<void> _saveFile() async {
     final l10n = AppLocalizations.of(context);
-    final bytes = await _withBusy(() => DiagnosticsReport.buildBytes(ref));
-    if (bytes == null) return;
-    final data = Uint8List.fromList(bytes);
+    final report = await _withBusy(() => DiagnosticsReport.build(ref));
+    if (report == null) return;
+    final data = Uint8List.fromList(report.bytes);
     final saved = await FilePick.save(
       dialogTitle: l10n.tr('logSave'),
       fileName: DiagnosticsReport.fileName(),
@@ -126,7 +136,7 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
   /// Android: системное «Поделиться» — почта, мессенджер, диск.
   Future<void> _sharePackage() async {
     final l10n = AppLocalizations.of(context);
-    final file = await _withBusy(() => DiagnosticsReport.build(ref));
+    final file = await _confirmed(l10n.tr('shareFile'));
     if (file == null) return;
     // Журнал (без текста писем) — для поддержки: политика «Поделиться»
     // организации его не запрещает, иначе ИТ не получит журнал.

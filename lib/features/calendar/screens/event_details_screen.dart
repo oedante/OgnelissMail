@@ -7,6 +7,9 @@
 import '../../contacts/person_names.dart' show personNamesProvider, fullPersonNameProvider, bestPersonName;
 import '../../../widgets/ui/settings_group.dart';
 import '../../../core/utils/text_safe.dart';
+import '../../../core/utils/linkify.dart';
+import '../../../core/security/link_opener.dart' show LinkOpener;
+import '../../mail/widgets/linkified_text.dart';
 import 'dart:convert';
 import '../../../core/theme/app_icons.dart';
 
@@ -104,6 +107,23 @@ class EventDetailsScreen extends ConsumerWidget {
             onPressed: onClose,
           ),
         );
+
+  /// Описание без тегов. «<https://…>» и «<имя@домен>» — не теги: так
+  /// Outlook пишет ссылки в простом тексте.
+  @visibleForTesting
+  static String plainDescription(String s) {
+    if (!s.contains('<')) return s.trim();
+    return s
+        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'</p>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'<(?!https?://|www\.|mailto:|[^\s<>@]+@)[^>]+>', caseSensitive: false), '')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+        .trim();
+  }
 }
 
 class _EventDetails extends ConsumerWidget {
@@ -302,12 +322,7 @@ class _EventDetails extends ConsumerWidget {
               ),
             // Где
             if ((e.location ?? '').isNotEmpty)
-              _Row(
-                icon: AppIcons.place,
-                title: e.location!,
-                onTap: () => _openMap(e.location!),
-                onLongPress: () => _copy(context, l10n, e.location!),
-              ),
+              _placeRow(context, l10n, e.location!, account),
             // Напоминание
             _ReminderRow(event: e),
           ]),
@@ -436,11 +451,15 @@ class _EventDetails extends ConsumerWidget {
                           final t = ref.watch(trackerBlockerProvider);
                           return !t.blockExternalImages;
                         }(),
-                        onLink: (url) => _openLink(context, url, account),
+                        onLink: (url, text) => _openLink(context, url, text, account),
                       )
-                    : SelectableText(
-                        _plain(e.description!),
+                    // Простой текст (EWS, CalDAV): ссылки, почта и телефоны —
+                    // нажимаются, как в письме без HTML.
+                    : LinkifiedText(
+                        EventDetailsScreen.plainDescription(e.description!),
                         style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+                        links: Linkify.findWithPhones,
+                        onLink: (url, text) => _openLink(context, url, text, account),
                       ),
               ),
             ]),
@@ -491,20 +510,6 @@ class _EventDetails extends ConsumerWidget {
     return out;
   }
 
-  static String _plain(String s) {
-    if (!s.contains('<')) return s.trim();
-    return s
-        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
-        .replaceAll(RegExp(r'</p>', caseSensitive: false), '\n')
-        .replaceAll(RegExp(r'<[^>]+>'), '')
-        .replaceAll('&nbsp;', ' ')
-        .replaceAll('&amp;', '&')
-        .replaceAll('&lt;', '<')
-        .replaceAll('&gt;', '>')
-        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
-        .trim();
-  }
-
   static String _recurrenceLabel(int r, AppLocalizations l10n) => switch (r) {
         1 => l10n.tr('recurDaily'),
         2 => l10n.tr('recurWeekly'),
@@ -521,24 +526,40 @@ class _EventDetails extends ConsumerWidget {
         _ => l10n.tr('busyStatus'),
       };
 
-  /// Ссылка из описания: почта — в «Написать», остальное — в браузере.
-  static void _openLink(BuildContext context, String url, AccountModel? account) {
-    final uri = Uri.tryParse(url);
-    if (uri == null) return;
-    if (uri.scheme.toLowerCase() == 'mailto') {
-      context.push(Uri(path: '/compose', queryParameters: {
-        'to': uri.path,
-        if (account != null) 'accountId': account.id,
-      }).toString());
-      return;
-    }
-    unawaited(_launch(url));
-  }
+  /// Ссылка из описания или места — как ссылка письма: почта — в «Написать»,
+  /// телефон — листом номера, сайт — через окно с настоящим адресом.
+  static void _openLink(BuildContext context, String url, String text, AccountModel? account) =>
+      unawaited(LinkOpener.open(context, url, linkText: text, accountId: account?.id));
 
   static Future<void> _launch(String url) async {
     final uri = Uri.tryParse(url);
     if (uri == null) return;
     await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  /// Место: ссылка открывается ссылкой — тем же окном, что у ссылок писем;
+  /// адрес — в картах (отзыв на форуме: раньше в карты уходила и ссылка).
+  static Widget _placeRow(BuildContext context, AppLocalizations l10n, String place, AccountModel? account) {
+    final links = Linkify.findWeb(place);
+    final query = Linkify.withoutWeb(place);
+    void open(String url, String text) => _openLink(context, url, text, account);
+    return _Row(
+      icon: AppIcons.place,
+      title: place,
+      titleWidget: links.isEmpty
+          ? null
+          : LinkifiedText(place,
+              style: Theme.of(context).textTheme.bodyLarge,
+              links: Linkify.findWeb,
+              selectable: false,
+              onLink: open),
+      onTap: query != null
+          ? () => _openMap(query)
+          : links.isEmpty
+              ? null
+              : () => open(links.first.href, place.substring(links.first.start, links.first.end)),
+      onLongPress: () => _copy(context, l10n, place),
+    );
   }
 
   static Future<void> _openMap(String place) async {
@@ -732,6 +753,9 @@ class _PrepSection extends ConsumerWidget {
 class _Row extends StatelessWidget {
   final IconData icon;
   final String title;
+
+  /// Вместо [title] — свой текст (место со ссылкой).
+  final Widget? titleWidget;
   final String? subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -740,6 +764,7 @@ class _Row extends StatelessWidget {
   const _Row({
     required this.icon,
     required this.title,
+    this.titleWidget,
     this.subtitle,
     this.trailing,
     this.onTap,
@@ -769,7 +794,7 @@ class _Row extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: theme.textTheme.bodyLarge),
+                  titleWidget ?? Text(title, style: theme.textTheme.bodyLarge),
                   if (subtitle != null && subtitle!.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),

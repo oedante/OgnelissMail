@@ -116,13 +116,30 @@ class EasEngine implements MailEngine {
   @override
   SecurityPolicy? get policy => _policy;
 
-  /// Обработчик команды удалённого стирания (устанавливает приложение).
-  /// Вызывается после того, как получение команды подтверждено серверу.
+  /// Принять команду удалённого стирания: приложение записывает задание на
+  /// диск. Движок ждёт ответа ДО подтверждения серверу: подтверждённая
+  /// команда больше не придёт, а процесс может завершиться в любой момент.
+  /// false (или сбой) — задание не записано: серверу не подтверждаем, он
+  /// повторит команду при следующем Provision.
+  static Future<bool> Function(RemoteWipeCommand command)? acceptRemoteWipe;
+
+  /// Выполнить принятую команду (устанавливает приложение). Вызывается после
+  /// подтверждения серверу: очистка удаляет учётные данные.
   /// Раньше команда только записывалась в журнал: данные оставались на
   /// устройстве, а сервер бесконечно показывал «стирание ожидается».
-  static void Function(String email, RemoteWipeKind kind)? remoteWipeHandler;
+  static void Function(RemoteWipeCommand command)? remoteWipeHandler;
+
+  /// Сколько ждать записи задания.
+  static const wipeAcceptTimeout = Duration(seconds: 30);
 
   RemoteWipeKind? _remoteWipe;
+
+  /// Команда стирания пришла, но приложение не смогло её принять.
+  bool _wipeNotAccepted = false;
+
+  /// Текст ошибки подключения, когда сервер запросил стирание: работать с
+  /// ящиком (и добавлять его заново) нельзя.
+  static const wipeRequestedError = 'EAS: сервер запросил удаление данных ящика с устройства';
 
   // ── Блокировка со стороны Exchange (план 08.11.2026 п. 1) ──
   // Устройство заблокировано, предел числа устройств, ActiveSync отключён
@@ -423,6 +440,11 @@ class EasEngine implements MailEngine {
               log: [log.dump()],
             );
           }
+          if (_remoteWipe != null || _wipeNotAccepted) {
+            // Раньше подключение считалось успешным, и ящик продолжал работать
+            // (или добавлялся заново) до следующего отказа сервера.
+            return ConnectResult(success: false, error: wipeRequestedError, log: [log.dump()]);
+          }
           final blocked = blockedError;
           if (!provOk && blocked != null) {
             return ConnectResult(success: false, error: blocked, log: [log.dump()]);
@@ -469,8 +491,9 @@ class EasEngine implements MailEngine {
 
   Future<bool> _provision(AccountConfig cfg) async {
     if (_remoteWipe != null) return false;
+    _wipeNotAccepted = false;
     var ok = await _provisionAttempt(cfg);
-    if (_remoteWipe != null) return false;
+    if (_remoteWipe != null || _wipeNotAccepted) return false;
     // Откат: если на 16.x ключ не выдан — пробуем 14.1 (там DeviceInformation не нужен).
     // Но не после блокировки шлюзом: это лишние запросы, ответ будет тот же.
     // И не после временного сбоя (обрыв, таймаут, 5xx шлюза): смена версии
@@ -509,6 +532,21 @@ class EasEngine implements MailEngine {
       if (wipeDevice || wipeAccount) {
         final kind = wipeDevice ? RemoteWipeKind.device : RemoteWipeKind.account;
         log.error(_t, 'Сервер запросил удалённое стирание (${kind.name})');
+        final command = (kind: kind, email: cfg.email, accountKey: cfg.accountKey);
+        final accept = acceptRemoteWipe;
+        if (accept != null) {
+          var accepted = false;
+          try {
+            accepted = await accept(command).timeout(wipeAcceptTimeout);
+          } catch (e) {
+            log.error(_t, 'Задание на стирание не записано: $e');
+          }
+          if (!accepted) {
+            _wipeNotAccepted = true;
+            log.error(_t, 'Стирание не принято — серверу не подтверждаем, ждём повторной команды');
+            return false;
+          }
+        }
         // Подтверждаем получение до стирания: после него учётных данных
         // уже не будет. Status 1 — стирание принято к исполнению.
         try {
@@ -522,7 +560,7 @@ class EasEngine implements MailEngine {
           saveSession?.call(cfg.email, null);
         } catch (_) {}
         try {
-          remoteWipeHandler?.call(cfg.email, kind);
+          remoteWipeHandler?.call(command);
         } catch (e) {
           log.error(_t, 'Обработчик стирания: $e');
         }
@@ -569,6 +607,8 @@ class EasEngine implements MailEngine {
           maxFailedAttempts: int.tryParse(doc.childText('MaxDevicePasswordFailedAttempts') ?? ''),
           passwordExpirationDays: int.tryParse(doc.childText('DevicePasswordExpiration') ?? ''),
           allowCamera: doc.childText('AllowCamera') != '0',
+          requireSignedMail: doc.childText('RequireSignedSMIMEMessages') == '1',
+          requireEncryptedMail: doc.childText('RequireEncryptedSMIMEMessages') == '1',
         );
         log.info(_t, 'Политики: пароль=${_policy!.devicePasswordEnabled}, '
             'минДлина=${_policy!.minPasswordLength}, шифрование=${_policy!.requireDeviceEncryption}, '
@@ -576,7 +616,8 @@ class EasEngine implements MailEngine {
             'максВложение=${_policy!.maxAttachmentSize ?? "не задан"}, '
             'простойPIN=${_policy!.allowSimplePassword}, буквы=${_policy!.alphanumericRequired}, '
             'попыток=${_policy!.maxFailedAttempts ?? "-"}, срокПароля=${_policy!.passwordExpirationDays ?? "-"}, '
-            'камера=${_policy!.allowCamera}');
+            'камера=${_policy!.allowCamera}, '
+            'подписьПисем=${_policy!.requireSignedMail}, шифрованиеПисем=${_policy!.requireEncryptedMail}');
       } else {
         log.debug(_t, 'EASProvisionDoc отсутствует в ответе (политики не заданы)');
       }
@@ -1393,7 +1434,7 @@ class EasEngine implements MailEngine {
         if (email.isNotEmpty) out.add((displayName: name, email: email));
       }
     }
-    log.info(_t, 'ResolveRecipients: "$query" → ${out.length}');
+    log.info(_t, 'ResolveRecipients: запрос ${query.length} зн. → ${out.length}');
     return out;
   }
 
@@ -1535,7 +1576,7 @@ class EasEngine implements MailEngine {
         picture: _galPicture(p.findChild('Picture')),
       ));
     }
-    log.info(_t, 'GAL: "$query" → ${out.length}');
+    log.info(_t, 'GAL: запрос ${query.length} зн. → ${out.length}');
     return out;
   }
 
@@ -1782,7 +1823,7 @@ class EasEngine implements MailEngine {
         ));
       }
     }
-    log.info(_t, 'Search: "$query" → ${out.length}');
+    log.info(_t, 'Search: запрос ${query.length} зн. → ${out.length}');
     return out;
   }
 

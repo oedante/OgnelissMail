@@ -10,6 +10,7 @@ import 'dart:typed_data' show Uint8List;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/logging/app_logger.dart';
 import '../../core/utils/subject_prefix.dart';
@@ -19,7 +20,12 @@ import '../../data/database/app_database.dart' show Email, EmailsCompanion;
 import '../../data/models/account_model.dart';
 import '../../data/models/email_model.dart';
 import '../../data/providers/database_provider.dart';
+import '../../features/mail/providers/mail_providers.dart' show emailModelFromRow;
+import '../security/sender_safety_service.dart' show SenderSafetyService;
+import 'draft_autosave_service.dart' show DraftData, draftAutosaveProvider;
+import 'engine/mail_engine_service.dart' show mailEngineServiceProvider;
 import 'offline_send_service.dart';
+import 'reply_builder.dart';
 import 'sent_placeholder.dart';
 import 'signature_service.dart' show SignatureService;
 import '../../core/utils/greeting_helper.dart';
@@ -55,17 +61,7 @@ class QuickReplyService {
         parent = await db.getEmailById(originalEmailId, accountId: account.id);
       } catch (_) {}
     }
-    final greeting = await _greeting(account, to, parent, prefs);
-    final signature = await SignatureService.replySignatureHtml(db, prefs, account) ??
-        const HtmlEscape().convert(account.displayName);
-    final body = const HtmlEscape().convert(text.trim()).replaceAll('\n', '<br>');
-    // Шрифт и размер — стиль писем ящика, как в редакторе (27.12.2026: ответ
-    // уходил без шрифта, и у получателя был не тот, что в новых письмах).
-    final style = ComposeStylesNotifier.styleFor(_ref.read(composeStylesProvider), account.id);
-    final content = '${greeting.isEmpty ? '' : '<div>${const HtmlEscape().convert(greeting)}</div><div><br></div>'}'
-        '${body.isEmpty ? '' : '<div>$body</div><div><br></div>'}'
-        '<div>$signature</div>';
-    final html = '<html><body>${style.wrap(content)}</body></html>';
+    final html = await _html(account, to, parent, prefs, text);
     // Цепочка «References родителя + его Message-ID» (1.8.13), как у ответа
     // из редактора: с одним Message-ID родителя ответ в длинной переписке
     // уходил в отдельную беседу — и у нас, и у получателей.
@@ -100,6 +96,90 @@ class QuickReplyService {
           hasAttachments: attachments.isNotEmpty);
     }
     return sent;
+  }
+
+  /// Кому уйдёт ответ на письмо [emailId], если отвечают не с его экрана
+  /// (уведомление): по письму из базы, как у строки «Ответить…». null —
+  /// письма в базе нет.
+  ///
+  /// [ask] — «Ответить на» ведёт в другую организацию: экран письма об этом
+  /// предупреждает, из шторки предупредить нельзя — без человека не
+  /// отправлять.
+  Future<({List<EmailAddress> to, String subject, bool ask})?> target(AccountModel account, String emailId) async {
+    final row = await _ref.read(databaseProvider).getEmailById(emailId, accountId: account.id);
+    if (row == null) return null;
+    var e = emailModelFromRow(row);
+    // EWS отдаёт «Кому» и «Ответить на» только с полным письмом — как в
+    // редакторе, спрашиваем недолго; не вышло — ответ отправителю.
+    if (e.to.isEmpty && (account.usesEws || account.isExchange)) {
+      try {
+        final full = await _ref
+            .read(mailEngineServiceProvider)
+            .fetchEmailDetailEws(account, emailId)
+            .timeout(const Duration(seconds: 4));
+        if (full != null) e = e.copyWith(to: full.to, replyTo: full.replyTo.isEmpty ? e.replyTo : full.replyTo);
+      } catch (err) {
+        AppLogger.warning('Ответ из уведомления: письмо не дочитано: $err');
+      }
+    }
+    final to = [
+      for (final a in ReplyBuilder.forEmail(e, account, all: false).to)
+        if (a.email.trim().isNotEmpty) a,
+    ];
+    final ask = !OwnAddresses.isMine(account, e.from.email) &&
+        SenderSafetyService.replyToElsewhere(e.from.email, [for (final a in e.replyTo) a.email],
+                mailingList: (e.listUnsubscribe ?? '').isNotEmpty) !=
+            null;
+    return (to: to, subject: e.subject, ask: ask);
+  }
+
+  /// Ответ, который отправить нельзя, — черновиком при исходном письме, в
+  /// том же виде, в каком он ушёл бы. true — записан.
+  Future<bool> keepAsDraft({
+    required AccountModel account,
+    required List<EmailAddress> to,
+    required String subject,
+    required String text,
+    required String originalEmailId,
+  }) async {
+    String body;
+    try {
+      final parent = await _ref.read(databaseProvider).getEmailById(originalEmailId, accountId: account.id);
+      body = await _html(account, to, parent, await SharedPreferences.getInstance(), text);
+    } catch (e) {
+      // Главное — набранное; приветствие и подпись добавит человек.
+      AppLogger.warning('Черновик ответа: без приветствия и подписи — $e');
+      body = '<div>${const HtmlEscape().convert(text.trim()).replaceAll('\n', '<br>')}</div>';
+    }
+    return _ref.read(draftAutosaveProvider).saveStandalone(DraftData(
+          id: 'draft-${const Uuid().v4()}',
+          accountId: account.id,
+          to: [
+            for (final a in to) {'email': a.email, if ((a.displayName ?? '').isNotEmpty) 'name': a.displayName!},
+          ],
+          subject: SubjectPrefix.reply(subject),
+          body: body,
+          replyToId: originalEmailId,
+          parentAccountId: account.id,
+          savedAt: DateTime.now(),
+        ));
+  }
+
+  /// Письмо ответа: приветствие, набранное, подпись ящика — в стиле писем.
+  Future<String> _html(
+      AccountModel account, List<EmailAddress> to, Email? parent, SharedPreferences prefs, String text) async {
+    final db = _ref.read(databaseProvider);
+    final greeting = await _greeting(account, to, parent, prefs);
+    final signature = await SignatureService.replySignatureHtml(db, prefs, account) ??
+        const HtmlEscape().convert(account.displayName);
+    final body = const HtmlEscape().convert(text.trim()).replaceAll('\n', '<br>');
+    // Шрифт и размер — стиль писем ящика, как в редакторе (27.12.2026: ответ
+    // уходил без шрифта, и у получателя был не тот, что в новых письмах).
+    final style = ComposeStylesNotifier.styleFor(_ref.read(composeStylesProvider), account.id);
+    final content = '${greeting.isEmpty ? '' : '<div>${const HtmlEscape().convert(greeting)}</div><div><br></div>'}'
+        '${body.isEmpty ? '' : '<div>$body</div><div><br></div>'}'
+        '<div>$signature</div>';
+    return '<html><body>${style.wrap(content)}</body></html>';
   }
 
   /// Ответ — сразу в беседе (1.7.1, замечание владельца 20.10.2026: «не

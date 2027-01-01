@@ -71,6 +71,25 @@ class GraphTokens {
   /// Graph есть только у ящиков Exchange Online (вход Microsoft по OAuth).
   bool supports(AccountModel a) => a.isExchangeOnlineOAuth;
 
+  /// Движок Graph для общего ящика [shared]: токен — основного ящика.
+  me.GraphEngine? sharedEngine(AccountModel shared) {
+    final owner = ownerOf(shared);
+    // Уже есть — не подменять в нём сведения об основном ящике.
+    return owner == null ? null : _engines[owner.id] ?? engine(owner);
+  }
+
+  /// Основной ящик общего — ровно столько, сколько нужно токену.
+  static AccountModel? ownerOf(AccountModel shared) {
+    final id = shared.parentAccountId ?? '';
+    return id.isEmpty ? null : shared.copyWith(id: id);
+  }
+
+  static String _scopesKey(String accountId) => 'graph_scopes_$accountId';
+
+  /// Разрешил ли Microsoft ящику [ownerId] общую почту (по последнему
+  /// выданному токену).
+  bool sharedAllowed(String ownerId) => me.GraphEngine.hasSharedScopes(_prefs.getString(_scopesKey(ownerId)));
+
   /// Движок Graph ящика (один на ящик): токен он просит здесь. null — у
   /// ящика Graph нет.
   me.GraphEngine? engine(AccountModel a) {
@@ -97,6 +116,7 @@ class GraphTokens {
   /// Забыть отказ (после «Войти снова» — согласие могло появиться).
   Future<void> reset(String accountId) async {
     await _prefs.remove(_stateKey(accountId));
+    await _prefs.remove(_scopesKey(accountId));
     await _storage.delete('gat_$accountId');
     await _storage.delete('gexp_$accountId');
   }
@@ -139,17 +159,22 @@ class GraphTokens {
       final String accessToken;
       final DateTime expiry;
       final String? next;
+      String? scope;
       if (client != null) {
         final res = await DirectOAuth.refresh(client, rt);
         (accessToken, expiry, next) = (res.accessToken, res.expiry, res.refreshToken);
+        scope = res.scope;
       } else {
         final res = await proxy.refreshWithBlob(rt, 'exchange', resource: 'graph');
         (accessToken, expiry, next) = (res.accessToken, res.expiresAt, res.rt);
       }
+      // Ящик за это время удалён или вошёл заново — ответ уже ничей.
+      if (await _storage.getRefreshToken(a.id) != rt) return null;
       await _storage.write('gat_${a.id}', accessToken);
       await _storage.write('gexp_${a.id}', expiry.toIso8601String());
       // Microsoft может прислать новый refresh-токен — он же и у ActiveSync.
       if (next != null && next.isNotEmpty && next != rt) await _storage.write('rt_${a.id}', next);
+      if (scope != null) await _prefs.setString(_scopesKey(a.id), scope);
       if (_prefs.getString(_stateKey(a.id)) != 'ok') {
         await _prefs.setString(_stateKey(a.id), 'ok');
         AppLogger.info('Microsoft Graph для ${AppLogger.mask(a.email)}: токен получен');

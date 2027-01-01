@@ -4,6 +4,7 @@
 // 01.11.2026) — шторки из меню письма. Правила — sender_rules_service.dart;
 // правило на сервере при блокировке — sender_block_server.dart.
 
+import 'package:mail_engine/mail_engine.dart' show readableAddress;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,7 @@ import '../../../services/rules/sender_rules_service.dart';
 import '../../../widgets/common/app_sheet.dart';
 import 'sender_block_server.dart';
 import '../../../widgets/common/inline_notice.dart' show quietNotice;
+import '../../../widgets/common/ui_zoom.dart';
 
 String _domainOf(String email) {
   final e = email.toLowerCase().trim();
@@ -92,7 +94,7 @@ class _BlockSheetState extends State<_BlockSheet> {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context));
     final domain = _domainOf(widget.email);
-    final who = (widget.name ?? '').trim().isNotEmpty ? '${widget.name!.trim()} · ${widget.email}' : widget.email;
+    final who = (widget.name ?? '').trim().isNotEmpty ? '${widget.name!.trim()} · ${readableAddress(widget.email)}' : readableAddress(widget.email);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.l),
       child: Column(
@@ -117,7 +119,7 @@ class _BlockSheetState extends State<_BlockSheet> {
                 RadioListTile<bool>(
                   value: false,
                   contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.tr('blockOnlyAddress').replaceAll('{email}', widget.email)),
+                  title: Text(l10n.tr('blockOnlyAddress').replaceAll('{email}', readableAddress(widget.email))),
                 ),
                 RadioListTile<bool>(
                   value: true,
@@ -146,7 +148,7 @@ class _BlockSheetState extends State<_BlockSheet> {
             style: FilledButton.styleFrom(
               backgroundColor: theme.colorScheme.error,
               foregroundColor: theme.colorScheme.onError,
-              minimumSize: const Size.fromHeight(Sizes.tapTarget),
+              minimumSize: Size.fromHeight(UiZoom.tap(context)),
             ),
             icon: const Icon(AppIcons.block),
             label: Text(l10n.tr('blockSenderAction')),
@@ -211,7 +213,7 @@ class _SweepSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context));
     Widget row(IconData icon, String title, String? subtitle, String value, {Color? color}) => ListTile(
-          minTileHeight: Sizes.tapTarget,
+          minTileHeight: UiZoom.tap(context),
           contentPadding: const EdgeInsets.symmetric(horizontal: Space.xl),
           leading: Icon(icon, color: color),
           title: Text(title, style: theme.textTheme.bodyLarge?.copyWith(color: color)),

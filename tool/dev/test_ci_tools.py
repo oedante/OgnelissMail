@@ -193,6 +193,26 @@ class OsvReportTest(unittest.TestCase):
             self.assertEqual(osv.main([os.path.join(self.project, 'nope.json')]), 0)
         self.assertIn('::warning title=OSV-Scanner::', out.getvalue())
 
+    def test_report_without_results_is_visible(self):
+        # Сканер сбился на полпути: файл пустой или без списка результатов —
+        # это «не проверено», а не «уязвимостей нет».
+        res = os.path.join(self.project, 'osv-results.json')
+        for i, (text, checked) in enumerate(
+                [('', False), (' \n', False), ('{"resul', False), ('[]', False), ('{}', False),
+                 ('{"results": []}', True), ('{"results": null}', True)]):
+            with self.subTest(text=text):
+                with open(res, 'w', encoding='utf-8') as f:
+                    f.write(text)
+                summary = os.path.join(self.project, f'summary{i}.md')
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(osv.main([res, '--project', self.project, '--summary', summary]), 0)
+                with open(summary, encoding='utf-8') as f:
+                    md = f.read()
+                self.assertEqual('::warning title=OSV-Scanner::' in out.getvalue(), not checked)
+                self.assertEqual('не проверены' in md, not checked)
+                self.assertEqual('Известных уязвимостей нет' in md, checked)
+
 
 class PerfCheckTest(unittest.TestCase):
     def test_extract_from_machine_and_plain(self):

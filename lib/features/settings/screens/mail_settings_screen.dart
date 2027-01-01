@@ -32,9 +32,11 @@ import '../../../services/translation/translator.dart' show translationPlatformS
 import '../widgets/offline_store_section.dart';
 import '../widgets/translation_settings_section.dart';
 import '../providers/settings_provider.dart';
+import '../../../services/security/managed_config.dart' show ManagedDictation, managedPolicyProvider;
 import '../../../services/security/tracker_blocker.dart' show trackerBlockerProvider;
 import 'package:go_router/go_router.dart';
 import '../../mail/providers/feed_folder_badge.dart' show FolderBadgeMode, folderBadgeModeProvider;
+import '../../mail/providers/mail_providers.dart' show accountsProvider;
 import '../../mail/providers/thread_under_mail.dart';
 import '../../mail/providers/startup_folder.dart';
 import '../../mail/providers/reading_pane.dart';
@@ -471,13 +473,25 @@ class MailSettingsScreen extends ConsumerWidget {
             // Согласие отправлять звук диктовки (27.12.2026); сама диктовка —
             // кнопка с микрофоном в письме.
             if (Dictation.supported)
-              SettingsSwitchItem(
-                icon: AppIcons.mic,
-                title: l10n.tr('dictationCloudSetting'),
-                subtitle: l10n.tr('dictationCloudSettingDesc').replaceAll('{service}', speechService),
-                value: ref.watch(dictationCloudProvider),
-                onChanged: ref.read(dictationCloudProvider.notifier).set,
-              ),
+              if (ref.watch(managedPolicyProvider).dictation != ManagedDictation.user)
+                SettingsSwitchItem(
+                  icon: AppIcons.mic,
+                  title: l10n.tr('dictationCloudSetting'),
+                  subtitle: l10n.tr('mdmBlocked'),
+                  value: false,
+                  onChanged: null,
+                )
+              else
+                SettingsSwitchItem(
+                  icon: AppIcons.mic,
+                  title: l10n.tr('dictationCloudSetting'),
+                  subtitle: l10n
+                      .tr('dictationCloudSettingDesc')
+                      .replaceAll('{service}', speechService(ref.watch(speechServiceProvider).value)),
+                  value: ref.watch(dictationCloudProvider).isNotEmpty,
+                  onChanged: (on) => ref.read(dictationCloudProvider.notifier).allowAll(
+                      on ? [for (final a in ref.read(accountsProvider)) a.id] : const []),
+                ),
           ]),
           // Шаблоны и подписи — строкой (раньше — на главном экране).
           const SizedBox(height: Space.s),
@@ -689,8 +703,6 @@ class _LinesPicker extends StatelessWidget {
     return SegmentedButton<int>(
       showSelectedIcon: false,
       style: const ButtonStyle(
-        visualDensity: VisualDensity.compact,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)),
       ),
       segments: [for (var i = 1; i <= 4; i++) ButtonSegment(value: i, label: Text('$i'))],

@@ -14,7 +14,7 @@ import 'dart:io' show SocketException;
 import 'dart:math' show Random;
 import 'dart:typed_data';
 import 'package:mail_engine/mail_engine.dart' show decodeBase64Off;
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show protected, visibleForTesting;
 import 'package:xml/xml.dart';
 
 import 'ews_directory_extras.dart';
@@ -22,6 +22,7 @@ import 'ews_mail_tips.dart';
 import 'ews_meeting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:mail_engine/mail_engine.dart' as me show SendOutcomeUnknown;
 import '../../../core/constants/app_constants.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/logging/app_logger.dart';
@@ -46,13 +47,18 @@ import '../../security/mail_classification.dart' show MailLabel;
 import '../../security/smime_mime.dart' show SmimeMime;
 import 'ntlm_client.dart';
 import '../oauth/oauth_service.dart' show OAuthService;
+import '../oauth/graph_tokens.dart' show graphTokensProvider;
+import '../graph/cloud_ews_service.dart' show CloudEwsService;
+import '../../../data/providers/shared_prefs_provider.dart' show sharedPrefsProvider;
+import 'ews_delta_sync.dart' show EwsDeltaSyncResult;
 import 'dart:convert';
 import 'package:collection/collection.dart';
 
 /// Провайдер EWS-сервиса
 final ewsServiceProvider = Provider<EwsService>((ref) {
   final secureStorage = ref.watch(secureStorageProvider);
-  return EwsService(secureStorage: secureStorage);
+  return CloudEwsService(
+      secureStorage: secureStorage, tokens: ref.watch(graphTokensProvider), prefs: ref.watch(sharedPrefsProvider));
 });
 
 class EwsService {
@@ -70,6 +76,17 @@ class EwsService {
 
   EwsService({required this.secureStorage});
 
+  /// Можно ли этому ящику обращаться к EWS; нельзя — исключение. Ящики,
+  /// переведённые на Microsoft Graph, — в CloudEwsService.
+  @protected
+  void guard(AccountModel account) {}
+
+  /// Изменения папки другим путём, чем SyncFolderItems (CloudEwsService —
+  /// Graph); null — обычным.
+  Future<EwsDeltaSyncResult?> folderChanges(AccountModel account,
+          {required String folderId, String? syncState, int maxChanges = 100, bool idOnly = false}) async =>
+      null;
+
   // ════════════════════════ SOAP REQUEST ════════════════════════
 
   /// Выполнить SOAP-запрос с retry, rate limiting, таймаутами
@@ -84,12 +101,17 @@ class EwsService {
   /// повтор дал бы получателю дубль письма. Ошибку отдаём наверх, очередь
   /// отправки переводит письмо в «не отправлено». Перегрузка сервера
   /// (ErrorServerBusy, 503) — запрос не выполнен, повтор безопасен и для них.
+  /// [sending] — этот запрос отправляет письмо: нет ответа после того, как он
+  /// ушёл, — SendOutcomeUnknown. Раньше такой сбой был обычной ошибкой сети, и
+  /// очередь отправляла письмо ещё раз (01.01.2027).
   Future<XmlDocument> _soapRequest(
     AccountModel account,
     String soapBody, {
     int timeoutSeconds = 30,
     bool idempotent = true,
+    bool sending = false,
   }) async {
+    guard(account);
     // Rate limit
     if (!SecurityUtils.isAuthAllowed(account.email)) {
       final remaining = SecurityUtils.getLockoutRemainingSeconds(account.email);
@@ -117,6 +139,7 @@ class EwsService {
           headers: {'Content-Type': 'text/xml; charset=utf-8', 'Accept': 'text/xml'},
           body: envelope,
           timeoutSeconds: timeoutSeconds,
+          sending: sending,
         ).timeout(Duration(seconds: timeoutSeconds + 5));
 
         if (response.statusCode == 401) {
@@ -164,6 +187,10 @@ class EwsService {
           continue;
         }
 
+        if (sending && (response.statusCode == 502 || response.statusCode == 504)) {
+          throw me.SendOutcomeUnknown('HTTP ${response.statusCode}');
+        }
+
         if (response.statusCode != 200) {
           throw ExchangeException(userMessage: 'Ошибка Exchange (${response.statusCode})');
         }
@@ -189,6 +216,7 @@ class EwsService {
         if (attempt == _maxRetries || !idempotent) throw NoConnectionException(technicalMessage: '$e');
         lastError = e;
       } on TimeoutException catch (e) {
+        if (sending) throw me.SendOutcomeUnknown(e);
         if (attempt == _maxRetries || !idempotent) throw ConnectionTimeoutException(technicalMessage: '$e');
         lastError = e;
       } catch (e) {
@@ -682,6 +710,7 @@ class EwsService {
     String subscriptionId, {
     int connectionTimeoutMinutes = 30,
   }) async* {
+    guard(account);
     final client = await _getClient(account);
     final url = await _getEwsUrl(account);
     final envelope = EwsXmlBuilder.wrapInEnvelope(
@@ -787,12 +816,7 @@ class EwsService {
         emails: emails, startLocal: startLocal, endLocal: endLocal, intervalMinutes: intervalMinutes);
     // Объединённый вид по всем участникам. Сервер отдаёт <MergedFreeBusy> на
     // КАЖДОГО участника; раньше бралась строка только первого (1.6.49).
-    final merged = FreeBusyView.mergeStrings(strings.values);
-    return FreeBusyView(
-      startLocal: startLocal,
-      intervalMinutes: intervalMinutes,
-      statuses: merged.isEmpty ? const [] : FreeBusyView.parseMerged(merged),
-    );
+    return FreeBusyView.of(strings, emails, startLocal: startLocal, intervalMinutes: intervalMinutes);
   }
 
   /// Занятость каждого участника отдельно: адрес (нижний регистр) → строка
@@ -1017,10 +1041,7 @@ class EwsService {
     bool requestReadReceipt = false,
   }) async {
     final fromAddr = from?.email;
-    // Скрытые отметки поручений — остаются (06.12.2026): без них поручение
-    // уходило без чек-листа, пояснения и срока, а статус — без отметки.
-    final sanitizedBody =
-        isHtml ? await MailBodyProcessor.heavy(bodyHtml, SecurityUtils.sanitizeHtmlKeepingMarkers) : bodyHtml;
+    final sanitizedBody = await cleanBody(bodyHtml, isHtml: isHtml);
     final withBytes = attachments.where((a) => a.bytes.isNotEmpty).toList();
 
     if (mimeTransform != null) {
@@ -1051,7 +1072,8 @@ class EwsService {
             sharedMailbox: shared,
           ),
           timeoutSeconds: withBytes.isEmpty ? 30 : 300,
-          idempotent: false);
+          idempotent: false,
+          sending: true);
       _ensureSuccess(xmlDoc, 'send');
       return EwsXmlParser.parseCreateItemResponse(xmlDoc) ?? '';
     }
@@ -1073,7 +1095,7 @@ class EwsService {
         sensitivity: sensitivity,
         readReceipt: requestReadReceipt,
       );
-      final xmlDoc = await _soapRequest(account, body, idempotent: false);
+      final xmlDoc = await _soapRequest(account, body, idempotent: false, sending: true);
       // Отказ сервера (получатель не найден, превышен размер, нет прав на
       // отправку от имени) приходит HTTP 200 с ResponseClass="Error". Раньше
       // это считалось успехом, и неотправленное письмо пропадало из очереди.
@@ -1119,10 +1141,17 @@ class EwsService {
             account,
             EwsXmlBuilder.buildSendItem(itemId, changeKey,
                 saveSentCopy: saveSentCopy, sharedMailbox: account.sharedMailboxEmail),
-            idempotent: false),
+            idempotent: false,
+            sending: true),
         'send');
     return itemId;
   }
+
+  /// Текст письма перед отправкой. Скрытые отметки поручений — остаются
+  /// (06.12.2026): без них поручение уходило без чек-листа, пояснения и
+  /// срока, а статус — без отметки.
+  static Future<String> cleanBody(String html, {bool isHtml = true}) async =>
+      isHtml ? await MailBodyProcessor.heavy(html, SecurityUtils.sanitizeHtmlKeepingMarkers) : html;
 
   /// Исходный MIME письма (GetItem IncludeMimeContent) — для проверки
   /// подписи S/MIME. null — сервер не отдал.
@@ -1239,6 +1268,7 @@ class EwsService {
     required String originalMessageId,
     required String toEmail,
     required String subject,
+    Future<Uint8List> Function(Uint8List mime)? mimeTransform,
   }) async {
     final receiptSubject = 'Прочитано: $subject';
     final receiptBody = '<p>Ваше сообщение было прочитано получателем '
@@ -1252,6 +1282,7 @@ class EwsService {
       isHtml: true,
       inReplyTo: originalMessageId,
       saveSentCopy: false,
+      mimeTransform: mimeTransform,
     );
   }
 
@@ -1827,7 +1858,8 @@ class EwsService {
   // ════════════════════════ ВЛОЖЕНИЯ ════════════════════════
 
   /// Скачать вложение (байты)
-  Future<Uint8List> getAttachment(AccountModel account, {required String attachmentId}) async {
+  /// [emailId] — письмо вложения: EWS оно не нужно, Graph без него не отдаёт.
+  Future<Uint8List> getAttachment(AccountModel account, {required String attachmentId, String? emailId}) async {
     final body = EwsXmlBuilder.buildGetAttachment(attachmentId);
     // Большие вложения по мобильной сети — не меньше 5 минут.
     final xmlDoc = await _soapRequest(account, body,
@@ -1939,7 +1971,7 @@ class EwsService {
         newSubject: newSubject,
       );
       final doc = await _soapRequest(account, body,
-          timeoutSeconds: AppConstants.ewsTimeoutSeconds, idempotent: false);
+          timeoutSeconds: AppConstants.ewsTimeoutSeconds, idempotent: false, sending: true);
 
       // Успех — ResponseClass="Success" у CreateItemResponseMessage.
       final ok = doc

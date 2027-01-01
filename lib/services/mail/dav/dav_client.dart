@@ -6,10 +6,11 @@
 // (calendar-data / address-data). Парсинг — ICalParser / VCardParser.
 
 import 'dart:async' show TimeoutException;
-import 'dart:convert' show utf8;
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
+import 'package:mail_engine/mail_engine.dart' show AuthOrigins;
 import 'package:xml/xml.dart';
 
 import '../../../core/logging/app_logger.dart';
@@ -17,8 +18,18 @@ import '../../../core/logging/app_logger.dart';
 class DavClient {
   /// Полное значение заголовка Authorization.
   final String authorization;
+
+  /// Кому её можно отдать: проверяется перед каждым запросом.
+  final AuthOrigins origins;
   final http.Client _http;
-  DavClient(this.authorization, {http.Client? httpClient}) : _http = httpClient ?? http.Client();
+  DavClient(this.authorization, {required this.origins, http.Client? httpClient})
+      : _http = httpClient ?? http.Client();
+
+  /// Логин или пароль не подошёл на первом же запросе: остальные с ними же
+  /// сервер посчитал бы подбором и мог закрыть учётную запись. Хоть раз
+  /// принят — отказ относится к одному разделу, остальные читаем.
+  bool _unauthorized = false, _accepted = false;
+  bool get _lockedOut => _unauthorized && !_accepted;
 
   /// Сервер отказал в доступе (401/403) хотя бы на одном запросе — обычно у
   /// токена нет scope календаря/контактов или API не включён в консоли.
@@ -29,6 +40,26 @@ class DavClient {
   /// Почему не удался последний запрос (null — удался).
   DavFailure? lastFailure;
 
+  /// Код ответа последнего чтения или записи ресурса (0 — ответа нет).
+  int lastStatus = 0;
+
+  /// Ресурса на сервере точно нет — в отличие от «не удалось прочитать».
+  bool get gone => lastStatus == 404 || lastStatus == 410;
+
+  /// Последняя выгрузка раздела неполная: часть записей сервер назвал, но не
+  /// отдал (207 с отказами внутри или «слишком много»). Чего в ней нет, на
+  /// сервере может быть — удалять по ней нельзя.
+  bool partial = false;
+
+  /// Сервер назвал запись, но содержимое не отдал. 404 и 410 — её нет.
+  static bool _withheld(List<XmlElement> els) {
+    for (final e in els.where((e) => e.name.local == 'status')) {
+      final code = int.tryParse(RegExp(r'\s(\d{3})(\s|$)').firstMatch(e.innerText.trim())?.group(1) ?? '');
+      if (code != null && code >= 400 && code != 404 && code != 410) return true;
+    }
+    return false;
+  }
+
   /// Последний запрос остался без ответа: истекло время или оборвалась связь.
   bool get unreachable => lastFailure == DavFailure.timeout || lastFailure == DavFailure.network;
 
@@ -38,17 +69,23 @@ class DavClient {
         if (depth != null) 'Depth': '$depth',
       };
 
-  /// Только HTTPS (1.8.13): адреса коллекций приходят от сервера, и адрес
-  /// «http://…» в ответе увёл бы пароль или токен открытым текстом.
-  static bool _secure(String url) => Uri.tryParse(url)?.scheme.toLowerCase() == 'https';
+  /// Можно ли идти по адресу с авторизацией. Адреса коллекций приходят от
+  /// сервера и хранятся на устройстве: только HTTPS (1.8.13) и только узлы
+  /// этой службы ([origins], ТЗ A1).
+  bool _allowed(String method, String url) {
+    if (origins.allowsUrl(url)) return true;
+    lastFailure = DavFailure.blocked;
+    AppLogger.warning('DAV $method: узел не относится к службе — запрос не отправлен '
+        '(${Uri.tryParse(url)?.host ?? ''})');
+    return false;
+  }
 
   Future<String?> _dav(String method, String url, {String? body, int? depth}) async {
-    if (!_secure(url)) {
-      AppLogger.warning('DAV $method: адрес без HTTPS пропущен (${Uri.tryParse(url)?.host ?? ''})');
-      return null;
-    }
+    if (_lockedOut || !_allowed(method, url)) return null;
     try {
-      final req = http.Request(method, Uri.parse(url));
+      // Перенаправления сетевой слой сам не выполняет: новый адрес тоже
+      // нужно проверить.
+      final req = http.Request(method, Uri.parse(url))..followRedirects = false;
       req.headers.addAll(_headers(depth: depth));
       if (body != null) req.body = body;
       final streamed = await _http.send(req).timeout(const Duration(seconds: 25));
@@ -56,9 +93,11 @@ class DavClient {
       final resp = await http.Response.fromStream(streamed).timeout(const Duration(seconds: 60));
       if (resp.statusCode == 207 || resp.statusCode == 200) {
         lastFailure = null;
+        _accepted = true;
         return utf8Body(resp);
       }
       lastFailure = DavFailure.http;
+      if (resp.statusCode == 401) _unauthorized = true;
       if (resp.statusCode == 401 || resp.statusCode == 403) {
         denied = true;
       }
@@ -105,66 +144,149 @@ class DavClient {
     final xml = await _dav('PROPFIND', url, depth: 0, body:
         '<d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>');
     final href = _href(xml, 'current-user-principal');
-    return href == null ? null : _abs(Uri.parse(url), href);
+    if (href == null) return null;
+    final principal = _abs(Uri.parse(url), href);
+    // Сервер отправляет на посторонний узел — эта служба не подходит.
+    return origins.allowsUrl(principal) ? principal : null;
   }
 
-  /// Найти URL коллекций (календарей/адресных книг) от базового адреса.
-  /// homeProp: 'calendar-home-set' | 'addressbook-home-set'.
-  /// collType: локальное имя resourcetype-метки ('calendar' | 'addressbook').
-  /// [fallback] — известные адреса коллекций на случай, если сервер не отдал
-  /// список (у Google — основной календарь и адресная книга по умолчанию).
-  Future<List<String>> discoverCollections(String baseUrl,
-      {required String homeProp, required String collType, List<String> fallback = const []}) async {
-    final base = Uri.parse(baseUrl);
-    // 1) current-user-principal
-    final principalXml = await _dav('PROPFIND', baseUrl, depth: 0, body:
-        '<d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>');
-    final principal = _href(principalXml, 'current-user-principal') ?? baseUrl;
-    final principalUrl = _abs(base, principal);
+  /// Есть ли на [url] эта служба: сервер знает, где у человека календари
+  /// (или адресные книги), либо по адресу сразу лежит такой раздел.
+  Future<bool> serves(String url, {required bool contacts}) async {
+    final xml = await _dav('PROPFIND', url, depth: 0, body:
+        '<d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/><d:resourcetype/></d:prop></d:propfind>');
+    if (xml == null) return false;
+    final principal = _href(xml, 'current-user-principal');
+    if (principal != null && await _homeOf(_abs(Uri.parse(url), principal), contacts: contacts) != null) return true;
+    final type = contacts ? 'addressbook' : 'calendar';
+    try {
+      return XmlDocument.parse(xml)
+          .descendants
+          .whereType<XmlElement>()
+          .any((e) => e.name.local == type && e.parentElement?.name.local == 'resourcetype');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Где у человека календари или адресные книги; null — сервер не сказал.
+  Future<String?> _homeOf(String principalUrl, {required bool contacts}) async {
+    final prop = contacts ? 'addressbook-home-set' : 'calendar-home-set';
+    final ns = contacts ? 'urn:ietf:params:xml:ns:carddav' : 'urn:ietf:params:xml:ns:caldav';
+    final xml = await _dav('PROPFIND', principalUrl, depth: 0, body:
+        '<d:propfind xmlns:d="DAV:" xmlns:x="$ns"><d:prop><x:$prop/></d:prop></d:propfind>');
+    final home = _href(xml, prop);
+    return home == null ? null : _abs(Uri.parse(principalUrl), home);
+  }
+
+  /// Адресные книги человека и можно ли в них писать.
+  /// [fallback] — известные адреса на случай, если сервер не отдал список (у
+  /// Google — книга по умолчанию).
+  Future<List<DavBook>> discoverBooks(String baseUrl, {List<String> fallback = const []}) async {
     // Адреса в ответе — относительно адреса запроса (RFC 4918), а не начала
-    // обнаружения: у iCloud календари лежат на другом узле (pNN-caldav), и
-    // «/123/calendars/home/» от caldav.icloud.com — другой адрес (1.8.13).
-
-    // 2) home-set (calendar-home-set / addressbook-home-set)
-    final ns = homeProp.contains('calendar')
-        ? 'urn:ietf:params:xml:ns:caldav'
-        : 'urn:ietf:params:xml:ns:carddav';
-    final homeXml = await _dav('PROPFIND', principalUrl, depth: 0, body:
-        '<d:propfind xmlns:d="DAV:" xmlns:x="$ns"><d:prop><x:$homeProp/></d:prop></d:propfind>');
-    final home = _href(homeXml, homeProp) ?? principalUrl;
-    final homeUrl = _abs(Uri.parse(principalUrl), home);
-
-    // 3) список коллекций нужного типа
+    // обнаружения: у iCloud они лежат на другом узле (1.8.13).
+    final principalUrl = await principalOr(baseUrl);
+    final homeUrl = await _homeOf(principalUrl, contacts: true) ?? principalUrl;
+    List<DavBook> known() => [for (final u in fallback.isNotEmpty ? fallback : [homeUrl]) DavBook(u)];
     final listXml = await _dav('PROPFIND', homeUrl, depth: 1, body:
-        '<d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/><d:displayname/></d:prop></d:propfind>');
-    if (listXml == null) return fallback.isNotEmpty ? fallback : [homeUrl];
-    final result = <String>[];
+        '<d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/><d:displayname/><d:current-user-privilege-set/>'
+        '</d:prop></d:propfind>');
+    if (listXml == null) return known();
+    final out = <DavBook>[];
     final listBase = Uri.parse(homeUrl);
     final doc = XmlDocument.parse(listXml);
     for (final resp in doc.descendants.whereType<XmlElement>().where((e) => e.name.local == 'response')) {
-      final isType = resp.descendants.whereType<XmlElement>().any((e) => e.name.local == collType);
-      if (!isType) continue;
-      final href = resp.descendants.whereType<XmlElement>()
-          .where((e) => e.name.local == 'href').firstOrNull?.innerText.trim();
-      if (href != null) result.add(_abs(listBase, href));
+      final els = resp.descendants.whereType<XmlElement>().toList();
+      if (!els.any((e) => e.name.local == 'addressbook')) continue;
+      final href = els.where((e) => e.name.local == 'href').firstOrNull?.innerText.trim();
+      if (href == null) continue;
+      final url = _abs(listBase, href);
+      final directory = els.any((e) => e.name.local == 'directory');
+      out.add(DavBook(url, directory: directory, writable: !directory && origins.allowsUrl(url) && _writable(els)));
     }
-    if (result.isEmpty) return fallback.isNotEmpty ? fallback : [homeUrl];
-    return result;
+    if (out.isEmpty) return known();
+    // Книга на постороннем узле остаётся в списке (без неё её контакты
+    // пропали бы из телефона как удалённые), но последней.
+    bool mine(DavBook b) => origins.allowsUrl(b.url);
+    return [...out.where(mine), ...out.whereNot(mine)];
+  }
+
+  /// Справочники организации для поиска: те, что сервер назвал сам
+  /// (directory-gateway), и книги только для чтения — так их отдают SOGo и
+  /// Nextcloud. null — сервер не ответил.
+  Future<List<String>?> discoverDirectories(String baseUrl, {List<String> fallback = const []}) async {
+    final principalUrl = await principalOr(baseUrl);
+    final xml = await _dav('PROPFIND', principalUrl, depth: 0, body:
+        '<d:propfind xmlns:d="DAV:" xmlns:x="urn:ietf:params:xml:ns:carddav">'
+        '<d:prop><x:directory-gateway/></d:prop></d:propfind>');
+    final out = <String>{};
+    if (xml != null) {
+      try {
+        for (final e in XmlDocument.parse(xml).descendants.whereType<XmlElement>()) {
+          if (e.name.local != 'directory-gateway') continue;
+          for (final h in e.descendants.whereType<XmlElement>().where((e) => e.name.local == 'href')) {
+            if (h.innerText.trim().isNotEmpty) out.add(_abs(Uri.parse(principalUrl), h.innerText.trim()));
+          }
+        }
+      } catch (_) {}
+    }
+    for (final b in await discoverBooks(baseUrl, fallback: fallback)) {
+      if (!b.writable) out.add(b.url);
+    }
+    if (out.isEmpty && lastFailure != null) return null;
+    return out.where(origins.allowsUrl).toList();
+  }
+
+  /// Найти карточки по [word] в имени или адресе — отбирает сервер, книга
+  /// целиком не скачивается. Фото не запрашивается. null — не ответил или
+  /// искать не умеет.
+  Future<List<String>?> searchCards(String bookUrl, String word, {required int limit}) async {
+    final w = _xmlEscape(word);
+    String has(String prop) => '<c:prop-filter name="$prop">'
+        '<c:text-match collation="i;unicode-casemap" match-type="contains">$w</c:text-match></c:prop-filter>';
+    final props = [
+      for (final p in const ['VERSION', 'UID', 'KIND', 'X-ADDRESSBOOKSERVER-KIND', 'FN', 'N', 'EMAIL', 'ORG', 'TITLE', 'TEL'])
+        '<c:prop name="$p"/>',
+    ].join();
+    final xml = await _dav('REPORT', bookUrl, depth: 1, body:
+        '<c:addressbook-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:carddav">'
+        '<d:prop><d:getetag/><c:address-data>$props</c:address-data></d:prop>'
+        '<c:filter test="anyof">${has('FN')}${has('EMAIL')}</c:filter>'
+        '<c:limit><c:nresults>$limit</c:nresults></c:limit></c:addressbook-query>');
+    if (xml == null) return null;
+    final found = _extractItems(xml, 'address-data', Uri.parse(bookUrl)).take(limit).toList();
+    // SOGo на поиск отвечает карточками без имени (стенд, 01.01.2027) —
+    // целиком он отдаёт их по адресам.
+    final bare = [for (final i in found) if (!_named.hasMatch(i.data) && i.href.isNotEmpty) i.href];
+    final full = bare.isEmpty ? null : await _multiget(bookUrl, [for (final h in bare) Uri.parse(h).path]);
+    final byHref = {for (final i in full ?? const <DavItem>[]) Uri.decodeFull(i.href): i.data};
+    return [for (final i in found) byHref[Uri.decodeFull(i.href)] ?? i.data];
+  }
+
+  static final _named = RegExp(r'^(?:[\w-]+\.)?FN[;:]', multiLine: true, caseSensitive: false);
+
+  /// Principal человека, а если сервер его не назвал — сам [baseUrl].
+  Future<String> principalOr(String baseUrl) async {
+    final xml = await _dav('PROPFIND', baseUrl, depth: 0, body:
+        '<d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>');
+    return _abs(Uri.parse(baseUrl), _href(xml, 'current-user-principal') ?? baseUrl);
+  }
+
+  /// Можно ли писать в раздел — по current-user-privilege-set. Сервер прав не
+  /// сообщил (свойства нет или оно пустое) — считаем, что можно.
+  static bool _writable(List<XmlElement> els) {
+    final privs = els.where((e) => e.name.local == 'current-user-privilege-set').firstOrNull;
+    if (privs == null) return true;
+    final names = {for (final p in privs.descendants.whereType<XmlElement>()) p.name.local};
+    return names.length <= 1 || const ['write', 'write-content', 'all', 'bind'].any(names.contains);
   }
 
   /// Календари пользователя со свойствами: какие компоненты принимает
   /// (VEVENT/VTODO — у Яндекса списки дел тоже календари), можно ли писать
   /// (подписки на праздники у Google только для чтения).
   Future<List<DavCalendar>> discoverCalendars(String baseUrl, {List<String> fallback = const []}) async {
-    final base = Uri.parse(baseUrl);
-    final principalXml = await _dav('PROPFIND', baseUrl, depth: 0, body:
-        '<d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>');
-    final principalUrl = _abs(base, _href(principalXml, 'current-user-principal') ?? baseUrl);
-    final homeXml = await _dav('PROPFIND', principalUrl, depth: 0, body:
-        '<d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">'
-        '<d:prop><c:calendar-home-set/></d:prop></d:propfind>');
-    // Адреса — относительно адреса запроса (см. discoverCollections).
-    final homeUrl = _abs(Uri.parse(principalUrl), _href(homeXml, 'calendar-home-set') ?? principalUrl);
+    final principalUrl = await principalOr(baseUrl);
+    final homeUrl = await _homeOf(principalUrl, contacts: false) ?? principalUrl;
     final listXml = await _dav('PROPFIND', homeUrl, depth: 1, body:
         '<d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">'
         '<d:prop><d:resourcetype/><d:displayname/><d:current-user-privilege-set/>'
@@ -184,22 +306,15 @@ class DavClient {
           for (final c in els.where((e) => e.name.local == 'comp'))
             (c.getAttribute('name') ?? '').toUpperCase()
         ];
-        final privs = els.where((e) => e.name.local == 'current-user-privilege-set').firstOrNull;
-        final privNames = privs == null
-            ? const <String>{}
-            : {for (final p in privs.descendants.whereType<XmlElement>()) p.name.local};
+        final url = _abs(listBase, href);
         out.add(DavCalendar(
-          url: _abs(listBase, href),
+          url: url,
           name: els.where((e) => e.name.local == 'displayname').firstOrNull?.innerText.trim(),
           events: comps.isEmpty || comps.contains('VEVENT'),
           todos: comps.contains('VTODO'),
-          // Сервер не сообщил права — считаем, что писать можно.
-          writable: privs == null ||
-              privNames.length <= 1 || // пустой набор (свойство не найдено) — права неизвестны
-              privNames.contains('write') ||
-              privNames.contains('write-content') ||
-              privNames.contains('all') ||
-              privNames.contains('bind'),
+          // Календарь на постороннем узле: не читаем и не пишем, но из списка
+          // не убираем — иначе его события удалились бы как пропавшие.
+          writable: origins.allowsUrl(url) && _writable(els),
         ));
       }
     } catch (_) {}
@@ -218,6 +333,7 @@ class DavClient {
         '<c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="$component">'
         '${range && from != null && to != null ? '<c:time-range start="${_utcStamp(from)}" end="${_utcStamp(to)}"/>' : ''}'
         '</c:comp-filter></c:comp-filter></c:filter></c:calendar-query>';
+    partial = false;
     var xml = await _dav('REPORT', calendarUrl, depth: 1, body: body(true));
     // Без диапазона — только если сервер отверг запрос с диапазоном. На
     // тайм-аут запрос всех событий за все годы (он больше) тоже не успевал
@@ -232,8 +348,11 @@ class DavClient {
       final doc = XmlDocument.parse(xml);
       for (final resp in doc.descendants.whereType<XmlElement>().where((e) => e.name.local == 'response')) {
         final els = resp.descendants.whereType<XmlElement>().toList();
-        final data = els.where((e) => e.name.local == 'calendar-data').firstOrNull?.innerText ?? '';
-        if (data.trim().isEmpty) continue;
+        final data = els.where((e) => e.name.local == 'calendar-data').firstOrNull?.innerText.replaceFirst('\uFEFF', '') ?? '';
+        if (data.trim().isEmpty) {
+          if (_withheld(els)) partial = true;
+          continue;
+        }
         final href = els.where((e) => e.name.local == 'href').firstOrNull?.innerText.trim() ?? '';
         out.add(DavItem(
           href: href.isEmpty ? '' : _abs(base, href),
@@ -281,28 +400,97 @@ class DavClient {
 
   // ── Запись: GET / PUT / DELETE ресурса ──
 
+  static const _moved = {301, 302, 303, 307, 308};
+  static const _maxHops = 4;
+
   Future<http.Response?> _raw(String method, String url,
       {String? body, Map<String, String> headers = const {}}) async {
-    if (!_secure(url)) {
-      AppLogger.warning('DAV $method: адрес без HTTPS пропущен (${Uri.tryParse(url)?.host ?? ''})');
-      return null;
-    }
+    if (_lockedOut) return null;
+    lastStatus = 0;
+    var at = url;
     try {
-      final req = http.Request(method, Uri.parse(url));
-      req.headers['Authorization'] = authorization;
-      req.headers.addAll(headers);
-      if (body != null) req.body = body;
-      final streamed = await _http.send(req).timeout(const Duration(seconds: 25));
-      final resp = await http.Response.fromStream(streamed);
-      if (resp.statusCode == 401 || resp.statusCode == 403) denied = true;
-      if (resp.statusCode >= 400) {
-        AppLogger.warning('DAV $method ${Uri.parse(url).host} → HTTP ${resp.statusCode}');
+      for (var hop = 0;; hop++) {
+        if (!_allowed(method, at)) return null;
+        final req = http.Request(method, Uri.parse(at))..followRedirects = false;
+        req.headers['Authorization'] = authorization;
+        req.headers.addAll(headers);
+        if (body != null) req.body = body;
+        final streamed = await _http.send(req).timeout(const Duration(seconds: 25));
+        final resp = await http.Response.fromStream(streamed).timeout(const Duration(seconds: 60));
+        // Чтение переехавшего ресурса — по перенаправлению; каждый новый
+        // адрес проверяется так же. Запись по перенаправлению не идёт.
+        final loc = resp.headers['location'];
+        if (method == 'GET' && _moved.contains(resp.statusCode) && loc != null && hop < _maxHops) {
+          at = Uri.parse(at).resolve(loc).toString();
+          continue;
+        }
+        lastFailure = resp.statusCode >= 300 ? DavFailure.http : null;
+        lastStatus = resp.statusCode;
+        if (resp.statusCode == 401) _unauthorized = true;
+        if (resp.statusCode < 300) _accepted = true;
+        if (resp.statusCode == 401 || resp.statusCode == 403) denied = true;
+        if (resp.statusCode >= 400) {
+          AppLogger.warning('DAV $method ${Uri.parse(at).host} → HTTP ${resp.statusCode}');
+        }
+        return resp;
       }
-      return resp;
     } catch (e) {
+      lastFailure = e is TimeoutException ? DavFailure.timeout : DavFailure.network;
       AppLogger.warning('DAV $method ${Uri.tryParse(url)?.host ?? ''} ошибка: $e');
       return null;
     }
+  }
+
+  /// Куда отправлять вопрос о занятости (RFC 6638) и адрес человека в
+  /// календаре. '' — сервер этого не умеет; null — не ответил.
+  Future<({String outbox, String? me})?> scheduling(String baseUrl) async {
+    final principalUrl = await principalOr(baseUrl);
+    final xml = await _dav('PROPFIND', principalUrl, depth: 0, body:
+        '<d:propfind xmlns:d="DAV:" xmlns:x="urn:ietf:params:xml:ns:caldav">'
+        '<d:prop><x:schedule-outbox-URL/><x:calendar-user-address-set/></d:prop></d:propfind>');
+    if (xml == null) return null;
+    final box = _href(xml, 'schedule-outbox-URL');
+    String? me;
+    try {
+      me = XmlDocument.parse(xml).descendants.whereType<XmlElement>()
+          .where((e) => e.name.local == 'calendar-user-address-set')
+          .expand((e) => e.descendants.whereType<XmlElement>())
+          .where((e) => e.name.local == 'href')
+          .map((e) => e.innerText.trim())
+          .where((h) => h.toLowerCase().startsWith('mailto:'))
+          .firstOrNull;
+    } catch (_) {}
+    return (outbox: box == null ? '' : _abs(Uri.parse(principalUrl), box), me: me);
+  }
+
+  /// Сервер сам рассылает приглашения и ответы (RFC 6638, 2): так он
+  /// называет себя в заголовке DAV.
+  Future<bool> autoSchedules(String url) async {
+    final r = await _raw('OPTIONS', url);
+    return r != null &&
+        r.statusCode < 300 &&
+        (r.headers['dav'] ?? '').toLowerCase().split(RegExp(r'[,\s]+')).contains('calendar-auto-schedule');
+  }
+
+  /// Вопрос о занятости (POST в schedule-outbox): адрес строчными →
+  /// VFREEBUSY. Кого сервер не знает, в ответе нет. null — не ответил.
+  Future<Map<String, String>?> askFreeBusy(String outboxUrl, String ics) async {
+    final r = await _raw('POST', outboxUrl, body: ics, headers: {'Content-Type': 'text/calendar; charset=utf-8'});
+    if (r == null || r.statusCode != 200) return null;
+    final out = <String, String>{};
+    try {
+      for (final e in XmlDocument.parse(utf8Body(r)).descendants.whereType<XmlElement>()) {
+        if (e.name.local != 'response') continue;
+        String? pick(String local) =>
+            e.descendants.whereType<XmlElement>().where((x) => x.name.local == local).firstOrNull?.innerText.trim();
+        final who = (pick('recipient') ?? '').toLowerCase().replaceFirst('mailto:', '');
+        final data = pick('calendar-data') ?? '';
+        if (who.isNotEmpty && data.isNotEmpty && (pick('request-status') ?? '').startsWith('2')) out[who] = data;
+      }
+    } catch (_) {
+      return null;
+    }
+    return out;
   }
 
   /// Прочитать ресурс: текст и ETag. null — нет ресурса или ошибка.
@@ -314,15 +502,36 @@ class DavClient {
 
   /// Записать ресурс. [create] — только если его ещё нет (If-None-Match: *),
   /// [ifMatch] — только если не изменился с прочитанной версии.
-  /// Возвращает HTTP-статус (0 — сеть) и новый ETag, если сервер его дал.
-  Future<({int status, String? etag})> putResource(String url, String body,
+  /// Возвращает HTTP-статус (0 — сеть), новый ETag, если сервер его дал, и
+  /// причину отказа его словами ([refusalText]).
+  Future<({int status, String? etag, String? reason})> putResource(String url, String body,
       {String? ifMatch, bool create = false, String contentType = 'text/calendar; charset=utf-8'}) async {
     final r = await _raw('PUT', url, body: body, headers: {
       'Content-Type': contentType,
       if (create) 'If-None-Match': '*',
       if (ifMatch != null && ifMatch.isNotEmpty) 'If-Match': ifMatch,
     });
-    return (status: r?.statusCode ?? 0, etag: r?.headers['etag']);
+    return (
+      status: r?.statusCode ?? 0,
+      etag: r?.headers['etag'],
+      reason: r != null && r.statusCode >= 400 ? refusalText(utf8Body(r)) : null,
+    );
+  }
+
+  /// Причина отказа, написанная сервером для человека: SOGo на занятую
+  /// переговорную отвечает 409 и {"reject": "…"} внутри DAV:error
+  /// (стенд, 01.01.2027). Остальные ответы — технические, их не показываем.
+  @visibleForTesting
+  static String? refusalText(String body) {
+    try {
+      final j = jsonDecode(XmlDocument.parse(body).rootElement.innerText.trim());
+      final t = j is Map ? j['reject'] : null;
+      if (t is! String || t.trim().isEmpty) return null;
+      final s = t.replaceAll(RegExp(r'\s+'), ' ').trim();
+      return s.length > 300 ? '${s.substring(0, 300)}…' : s;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Удалить ресурс. Возвращает HTTP-статус (0 — сеть); 404 — уже удалён.
@@ -354,6 +563,7 @@ class DavClient {
   static final Set<String> _noAddressQuery = {'www.googleapis.com', 'carddav.yandex.ru'};
 
   Future<List<DavItem>?> reportAddressItems(String addressbookUrl) async {
+    partial = false;
     final host = Uri.parse(addressbookUrl).host;
     if (_noAddressQuery.contains(host)) return _multigetAddressItems(addressbookUrl);
     const body = '<c:addressbook-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:carddav">'
@@ -404,6 +614,17 @@ class DavClient {
     return 'etags:${pairs.length}:${h.toRadixString(16)}';
   }
 
+  /// Карточки по адресам (RFC 6352, 8.7). null — запрос не удался.
+  Future<List<DavItem>?> _multiget(String bookUrl, List<String> hrefs) async {
+    final xml = await _dav('REPORT', bookUrl, depth: 1, body: [
+      '<c:addressbook-multiget xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:carddav">'
+          '<d:prop><d:getetag/><c:address-data/></d:prop>',
+      for (final h in hrefs) '<d:href>${_xmlEscape(h)}</d:href>',
+      '</c:addressbook-multiget>',
+    ].join());
+    return xml == null ? null : _extractItems(xml, 'address-data', Uri.parse(bookUrl));
+  }
+
   Future<List<DavItem>?> _multigetAddressItems(String addressbookUrl) async {
     final base = Uri.parse(addressbookUrl);
     final listXml = await _dav('PROPFIND', addressbookUrl, depth: 1, body:
@@ -427,28 +648,28 @@ class DavClient {
     final out = <DavItem>[];
     for (var i = 0; i < hrefs.length; i += 100) {
       final part = hrefs.sublist(i, i + 100 > hrefs.length ? hrefs.length : i + 100);
-      final buf = StringBuffer('<c:addressbook-multiget xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:carddav">'
-          '<d:prop><d:getetag/><c:address-data/></d:prop>');
-      for (final h in part) {
-        buf.write('<d:href>${_xmlEscape(h)}</d:href>');
+      final items = await _multiget(addressbookUrl, part);
+      if (items == null) {
+        partial = true;
+        return out.isEmpty ? null : out;
       }
-      buf.write('</c:addressbook-multiget>');
-      final xml = await _dav('REPORT', addressbookUrl, depth: 1, body: buf.toString());
-      if (xml == null) return out.isEmpty ? null : out;
-      out.addAll(_extractItems(xml, 'address-data', base));
+      out.addAll(items);
     }
     AppLogger.info('CardDAV multiget: карточек ${hrefs.length}, получено ${out.length}');
     return out;
   }
 
-  static List<DavItem> _extractItems(String xml, String localName, Uri base) {
+  List<DavItem> _extractItems(String xml, String localName, Uri base) {
     final out = <DavItem>[];
     try {
       final doc = XmlDocument.parse(xml);
       for (final resp in doc.descendants.whereType<XmlElement>().where((e) => e.name.local == 'response')) {
         final els = resp.descendants.whereType<XmlElement>().toList();
-        final data = els.where((e) => e.name.local == localName).firstOrNull?.innerText ?? '';
-        if (data.trim().isEmpty) continue;
+        final data = els.where((e) => e.name.local == localName).firstOrNull?.innerText.replaceFirst('\uFEFF', '') ?? '';
+        if (data.trim().isEmpty) {
+          if (_withheld(els)) partial = true;
+          continue;
+        }
         final href = els.where((e) => e.name.local == 'href').firstOrNull?.innerText.trim() ?? '';
         out.add(DavItem(
           href: href.isEmpty ? '' : _abs(base, href),
@@ -495,17 +716,28 @@ class DavClient {
   }
 
   static String _abs(Uri base, String href) {
-    if (href.startsWith('http')) return href;
+    if (href.startsWith('https://') || href.startsWith('http://')) return href;
     return base.resolve(href).toString();
   }
 
   void dispose() => _http.close();
 }
 
-/// Календарь (коллекция CalDAV).
 /// Почему не удался запрос DAV.
-enum DavFailure { http, timeout, network }
+enum DavFailure { http, timeout, network, blocked }
 
+/// Адресная книга (коллекция CardDAV).
+class DavBook {
+  final String url;
+  final bool writable;
+
+  /// Справочник организации (RFC 6352, 4.3): в нём ищут, а не хранят у себя.
+  /// SOGo отдаёт его среди книг человека и с правом «всё» (стенд, 01.01.2027).
+  final bool directory;
+  const DavBook(this.url, {this.writable = true, this.directory = false});
+}
+
+/// Календарь (коллекция CalDAV).
 class DavCalendar {
   final String url;
   final String? name;
@@ -524,6 +756,8 @@ class DavItem {
 }
 
 extension _FirstOrNull<E> on Iterable<E> {
+  Iterable<E> whereNot(bool Function(E) test) => where((e) => !test(e));
+
   E? get firstOrNull {
     final it = iterator;
     return it.moveNext() ? it.current : null;

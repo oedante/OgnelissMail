@@ -48,4 +48,14 @@ void main() {
     expect(bridge, contains("editor.on('ExecCommand', fontPicked)"));
     expect(bridge, contains("fontname: 'font-family', fontsize: 'font-size'"));
   });
+
+  test('панель (01.01.2027): кнопки со стрелкой — на высоте соседних, пальцем — крупнее', () {
+    // Сами размеры и выделение — tool/editor/check.js (браузер).
+    final page = buildMailEditorPage(script: '', skinCss: '', config: const {}, scriptHash: 'H');
+    expect(page, contains('.tox .tox-split-button .tox-tbtn{width:28px!important;margin:0!important;}'));
+    expect(page, contains('@media (pointer:coarse){.tox .tox-tbtn,.tox .tox-split-button{height:40px!important;}'));
+    final bridge = File('assets/editor/bridge.js').readAsStringSync();
+    expect(bridge, contains('keepForToolbar(inner); inner.removeAllRanges();'));
+    expect(bridge, contains("editor.on('NodeChange', mixedLabels)"));
+  });
 }

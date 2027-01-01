@@ -41,6 +41,7 @@ import '../../../widgets/common/account_avatar.dart';
 import '../../../core/utils/reorder_index.dart';
 import '../../contacts/phone_actions.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 /// Задача из письма: карточка задачи с названием из темы (без «Re:»,
 /// «Fwd:»), сроком из темы («обновить до 17:00 10.10.2026» → 10.10, 17:00)
@@ -545,11 +546,13 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
                 for (var i = 0; i < _subs.length; i++)
                   ListTile(
                     key: ValueKey('sub_$i${_subs[i].title}'),
-                    contentPadding: const EdgeInsets.only(left: Space.l, right: Space.s),
+                    contentPadding: const EdgeInsets.only(left: Space.xs, right: Space.s),
+                    horizontalTitleGap: Space.xs,
                     dense: true,
                     leading: _RoundCheck(
                       value: _subs[i].done,
                       size: 20,
+                      area: Size.square(UiZoom.tap(context, 44)),
                       color: theme.colorScheme.primary,
                       onChanged: () => setState(() => _subs[i] = _subs[i].copyWith(done: !_subs[i].done)),
                     ),
@@ -780,7 +783,8 @@ class _Field extends StatelessWidget {
       children: [
         InkWell(
           onTap: onTap,
-          child: Padding(
+          child: Container(
+            constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
             padding: EdgeInsets.fromLTRB(Space.l, 10, onClear == null ? Space.l : Space.xs, 10),
             child: Row(
               children: [
@@ -837,7 +841,10 @@ class _RoundCheck extends StatelessWidget {
   final VoidCallback onChanged;
   final Color color;
   final double size;
-  const _RoundCheck({required this.value, required this.onChanged, required this.color, this.size = 24});
+
+  /// Область нажатия вокруг кружка; null — сам кружок.
+  final Size? area;
+  const _RoundCheck({required this.value, required this.onChanged, required this.color, this.size = 24, this.area});
 
   @override
   Widget build(BuildContext context) {
@@ -847,7 +854,7 @@ class _RoundCheck extends StatelessWidget {
         onChanged();
       },
       radius: size,
-      child: AnimatedContainer(
+      child: SizedBox.fromSize(size: area, child: Center(widthFactor: 1, heightFactor: 1, child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         width: size,
         height: size,
@@ -857,7 +864,7 @@ class _RoundCheck extends StatelessWidget {
           border: Border.all(color: value ? color : Theme.of(context).hintColor, width: 2),
         ),
         child: value ? Icon(AppIcons.check, size: size * 0.7, color: Colors.white) : null,
-      ),
+      ))),
     );
   }
 }
@@ -894,6 +901,7 @@ class _AccountPicker extends StatelessWidget {
 }
 
 /// Публичная круглая отметка для списка задач.
+/// В строке списка: вокруг кружка — поле 48 на 44, край поля — край строки.
 class TaskRoundCheck extends StatelessWidget {
   final bool value;
   final VoidCallback onChanged;
@@ -901,7 +909,8 @@ class TaskRoundCheck extends StatelessWidget {
   const TaskRoundCheck({super.key, required this.value, required this.onChanged, required this.color});
 
   @override
-  Widget build(BuildContext context) => _RoundCheck(value: value, onChanged: onChanged, color: color);
+  Widget build(BuildContext context) => _RoundCheck(
+      value: value, onChanged: onChanged, color: color, area: Size(UiZoom.tap(context), UiZoom.tap(context, 44)));
 }
 
 

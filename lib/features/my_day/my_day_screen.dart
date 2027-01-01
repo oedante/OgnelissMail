@@ -74,6 +74,7 @@ import '../tasks/task_undo.dart';
 import '../../core/utils/clock_format.dart';
 import '../mail/widgets/mail_marks.dart';
 import '../../widgets/common/bottom_notices.dart';
+import '../../widgets/common/ui_zoom.dart';
 
 part 'my_day_board.dart';
 part 'my_day_timeline.dart';

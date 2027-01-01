@@ -43,6 +43,7 @@ import '../../../services/mail/conversation_counter.dart';
 import '../../../widgets/ui/theme_quick_switch.dart';
 import '../../../services/mail/imap/imap_service.dart' show ImapFolderState;
 import 'dart:async';
+import 'dart:math' show max, min;
 import '../../../services/mail/offline_send_service.dart';
 // Список писем с:
 // - Пагинацией (infinite scroll из SQLite по 30 штук)
@@ -68,6 +69,7 @@ import '../../../widgets/common/undo_strip.dart';
 import 'mail_list_pager.dart' show MailPagerArgs;
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/ui/empty_state.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection, RenderMetaData;
 import '../../../widgets/common/chrome_visibility.dart';
@@ -167,6 +169,12 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   double? _foldersWidth;
   static const _foldersWidthKey = 'pane_folders_width';
   static const foldersDefaultWidth = 240.0;
+
+  /// Планшет: строки под палец, и меню не уже телефонного (отзыв с форума
+  /// 28.12.2026: «выдвижное меню для планшета слишком маленькое»).
+  static const foldersTabletWidth = 320.0;
+  double get _foldersDefault =>
+      !AppBottomBar.desktopPlatform && AdaptiveLayout.isTablet(context) ? foldersTabletWidth : foldersDefaultWidth;
   static const foldersMinWidth = 200.0;
   static const foldersMaxWidth = 420.0;
 
@@ -685,7 +693,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     } else if (allAccounts) {
       title = l10n.tr('allAccounts');
     } else if (isUnified) {
-      title = l10n.allMail;
+      title = ref.watch(accountsProvider.select((l) => l.length > 1)) ? l10n.tr('allMailOfBox') : l10n.allMail;
     } else {
       // Имя папки, а не её идентификатор (у EWS это «AAMkAG…», у IMAP —
       // путь «INBOX/Проекты»).
@@ -882,7 +890,11 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                   key: const ValueKey('mail_title_button'),
                   borderRadius: BorderRadius.circular(8),
                   onTap: () => docked ? showMailCheckSheet(context) : _toggleMenu(open: true),
+                  child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
                   child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(mainAxisSize: MainAxisSize.min, children: [
@@ -936,7 +948,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                         ),
                       ),
                   ],
-                ),
+                )),
                 ),
           actions: [
             // Компактная пиктограмма офлайна/очереди: скрыта, когда сеть есть и
@@ -1066,7 +1078,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                   if (w != null) unawaited(ref.read(sharedPrefsProvider).setDouble(_foldersWidthKey, w));
                 },
                 onReset: () {
-                  setState(() => _foldersWidth = foldersDefaultWidth);
+                  setState(() => _foldersWidth = null);
                   unawaited(ref.read(sharedPrefsProvider).remove(_foldersWidthKey));
                 },
               ),
@@ -1083,7 +1095,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       // закреплённая панель (значок закрепления не прыгает, 2.5.4).
       drawer: docked || _menuAtEnd
           ? null
-          : MailDrawer(width: phone ? MailDrawer.phoneWidth(box.maxWidth) : _dockedWidth(box.maxWidth)),
+          : MailDrawer(width: phone ? MailDrawer.phoneWidth(box.maxWidth) : _slideWidth(box.maxWidth)),
       endDrawer: _menuAtEnd ? MailDrawer(width: MailDrawer.phoneWidth(box.maxWidth)) : null,
       // Полоса края для меню — 10 точек вместо 20 (2.2.0, план 08.11.2026
       // п. 7): свайп строки, начатый у края, открывал меню вместо действия
@@ -1115,6 +1127,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
                   emailId: _selectedEmailId!,
                   accountId: _selectedAccountId ?? (account?.id ?? ''),
                   embedded: true,
+                  onGone: _openAfterGone,
                 ),
               )
             : null,
@@ -1206,6 +1219,50 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     unawaited(_openEmail(_listFocus.context ?? context, item, true));
   }
 
+  /// Письма в панели больше нет в папке (01.01.2027): открыть следующее, а
+  /// последнего — предыдущее, как в Outlook. Раньше в панели оставалось
+  /// удалённое письмо, и следующая клавиша открывала верх ленты.
+  void _openAfterGone() {
+    if (!mounted) return;
+    // Лента ещё не перестроена — в ней и удалённое письмо, и его соседи.
+    final items = [
+      for (final g in _cachedGrouped ?? const <dynamic>[])
+        if (g is EmailModel) g,
+    ];
+    final at = items.indexWhere((e) => e.id == _selectedEmailId && e.accountId == _selectedAccountId);
+    final i = at < 0 ? _openIndex : at;
+    if (at >= 0) items.removeAt(at);
+    final next = items.isEmpty || i < 0 ? null : items[i.clamp(0, items.length - 1)];
+    final target = _listFocus.context ?? context;
+    if (next != null && !next.isDraft && AdaptiveLayout.isSplit(target)) {
+      unawaited(_openEmail(target, next, true));
+    } else {
+      setState(() {
+        _selectedEmailId = null;
+        _selectedAccountId = null;
+      });
+    }
+  }
+
+  /// Место открытого письма в ленте, пока оно в ней есть.
+  int _openIndex = -1;
+
+  void _noteOpenIndex(List<dynamic> grouped) {
+    if (_selectedEmailId == null) {
+      _openIndex = -1;
+      return;
+    }
+    var i = 0;
+    for (final g in grouped) {
+      if (g is! EmailModel) continue;
+      if (g.id == _selectedEmailId && g.accountId == _selectedAccountId) {
+        _openIndex = i;
+        return;
+      }
+      i++;
+    }
+  }
+
   /// Фокус — в выделенном тексте (письмо в панели, SelectionArea).
   static bool _textSelectionFocused() {
     final ctx = FocusManager.instance.primaryFocus?.context;
@@ -1228,12 +1285,32 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
   /// без нажатия мышью. Поле ввода, письмо и другие окна фокус не теряют.
   void _onFocusChanged() {
     if (!_keysOwner) return;
+    // Tab дошёл до края окна: фокус уходит наверх, а дальше — первый элемент
+    // (с Shift — последний). Лента забирала его себе, и до папок и верхней
+    // панели Tab не доходил (01.01.2027).
+    final kb = HardwareKeyboard.instance;
+    final tab = kb.isLogicalKeyPressed(LogicalKeyboardKey.tab);
+    final back = kb.isShiftPressed;
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+        if (tab && _wrapFocus(back)) return;
         _claimKeys();
       })
       ..ensureVisualUpdate();
+  }
+
+  bool _wrapFocus(bool back) {
+    final p = FocusManager.instance.primaryFocus;
+    final list = _listFocus.context;
+    if (list == null || (p != null && !_listFocus.ancestors.contains(p))) return false;
+    final policy = ReadingOrderTraversalPolicy();
+    final to = back
+        ? policy.findLastFocus(_listFocus, ignoreCurrentFocus: true)
+        : policy.findFirstFocus(_listFocus, ignoreCurrentFocus: true);
+    if (to == null || to == _listFocus) return false;
+    to.requestFocus();
+    return true;
   }
 
   /// Лента ведёт клавиши: компьютер или планшет (не телефонная раскладка).
@@ -1295,12 +1372,22 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     return true;
   }
 
-  /// Ширина панели папок: выбранная (из настроек), не больше трети окна.
+  /// Ширина, которую человек выбрал разделителем (null — не выбирал).
+  double? get _chosenFoldersWidth => _foldersWidth ??= ref.read(sharedPrefsProvider).getDouble(_foldersWidthKey);
+
+  /// Ширина панели папок: выбранная (из настроек), не больше трети окна. Своя
+  /// ширина планшета не отнимает у ленты место для письма рядом.
   double _dockedWidth(double total) {
-    final w = _foldersWidth ??= ref.read(sharedPrefsProvider).getDouble(_foldersWidthKey) ?? foldersDefaultWidth;
-    final max = (total / 3).clamp(foldersMinWidth, foldersMaxWidth).toDouble();
-    return w.clamp(foldersMinWidth, max).toDouble();
+    final w = _chosenFoldersWidth ?? min(_foldersDefault, max(foldersDefaultWidth, total - Breakpoints.split));
+    final most = (total / 3).clamp(foldersMinWidth, foldersMaxWidth).toDouble();
+    return w.clamp(foldersMinWidth, most).toDouble();
   }
+
+  /// Выдвижное меню планшета и компьютера: как закреплённая панель, а на
+  /// планшете без выбранной ширины — шире: лента под ним не теснится.
+  double _slideWidth(double total) => _chosenFoldersWidth != null
+      ? _dockedWidth(total)
+      : max(_dockedWidth(total), min(_foldersDefault, total * 0.86));
 
   /// Архивировать выбранные письма (папка «Архив» своего аккаунта у каждого).
   Future<void> _bulkArchive() async {
@@ -1674,6 +1761,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         // Поиск — и по архиву Ogneliss (1.7.3): «В архиве Ogneliss: N».
         if (_isSearching) _searchFieldBar(l10n),
         if (_isSearching) ArchiveSearchStrip(query: _searchController.text),
+        if (_isSearching && emailState.searchLimited)
+          FeedStrip(icon: AppIcons.info, text: l10n.tr('searchLimited'), maxLines: 3),
         if (quickFilters) const _QuickFilterBar(),
         _buildActiveFilterBanner(l10n, quickFilters: quickFilters),
         Expanded(
@@ -1700,6 +1789,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         _topStrips(),
         if (_isSearching) _searchFieldBar(l10n),
         if (_isSearching) ArchiveSearchStrip(query: _searchController.text),
+        if (_isSearching && emailState.searchLimited)
+          FeedStrip(icon: AppIcons.info, text: l10n.tr('searchLimited'), maxLines: 3),
         if (quickFilters) const _QuickFilterBar(),
         _buildActiveFilterBanner(l10n, quickFilters: quickFilters),
         Expanded(
@@ -1845,6 +1936,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       _cachedGroupedSort = sort;
     }
     final grouped = _cachedGrouped!;
+    _noteOpenIndex(grouped);
     // «↑ N новых» — только в ленте по дате (новые сверху).
     _trackNewAbove(emails, enabled: sort == MailSort.dateNewest && !laterView && !_isSearching && !_selectionMode);
 
@@ -2685,7 +2777,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
       (MailSearchField.to, AppIcons.call_made, l10n.tr('searchInTo')),
     ];
     return SizedBox(
-      height: Sizes.tapTarget,
+      height: UiZoom.tap(context),
       child: ListView(
         scrollDirection: Axis.horizontal,
         // Без полей сверху и снизу: чип рисуется как был, а нажать можно по всей
@@ -4333,7 +4425,7 @@ class _QuickFilterBar extends ConsumerWidget {
       (MailFilter.later, AppIcons.watch_later, l10n.tr('laterFilter')),
     ];
     return SizedBox(
-      height: Sizes.tapTarget,
+      height: UiZoom.tap(context),
       child: ListView(
         scrollDirection: Axis.horizontal,
         // Без полей сверху и снизу: чип рисуется как был, а нажать можно по всей

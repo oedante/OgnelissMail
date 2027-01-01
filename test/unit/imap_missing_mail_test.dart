@@ -79,6 +79,14 @@ void main() {
   List<int> uids(ImapFolderDelta d) =>
       [for (final e in d.added) int.parse(e.id.substring(e.id.lastIndexOf(':') + 1))]..sort();
 
+  test('скрытый получатель своего черновика виден', () async {
+    final box = await serve(_plain, count: 1);
+    box.add('Черновик').bcc = 'hidden';
+    final d = await imap.syncFolderDelta(account(), folderId: 'INBOX');
+    expect({for (final m in d.added) m.subject: [for (final a in m.bcc) a.email]},
+        {'Письмо 1': isEmpty, 'Черновик': ['hidden@example.com']});
+  });
+
   test('UIDNEXT сервера отстал — новое письмо всё равно загружается', () async {
     final box = await serve(_plain);
     final a = account();

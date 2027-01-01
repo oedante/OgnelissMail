@@ -2,9 +2,11 @@
 // планшет, компьютер, крупный шрифт, арабский. Запуск:
 //   flutter test --no-pub tool/shots/side_menu_test.dart --update-goldens
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
+import 'package:ogneliss/features/mail/providers/mail_providers.dart';
 
 import '../../test/support/menu_harness.dart';
 
@@ -30,6 +32,26 @@ void main() {
       if (size.shortestSide < 700) await openMenu(tester);
       debugPrint('[$tag] папок целиком: ${fullFolderRows(tester)}; переполнений: ${errors.length}');
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/menu_$tag.png'));
+      await done(tester, db);
+    });
+  }
+
+  // «Все ящики»: папки каждого ящика своей веткой (01.01.2027).
+  for (final (tag, size, desktop, scale, lang) in const [
+    ('all_411', Size(411, 891), false, 1.0, 'ru'),
+    ('all_360_x16', Size(360, 800), false, 1.6, 'ru'),
+    ('all_411_ar', Size(411, 891), false, 1.0, 'ar'),
+    ('all_tablet', Size(1280, 800), true, 1.0, 'ru'),
+  ]) {
+    testWidgets('menu $tag', (tester) async {
+      catchOverflow(tag);
+      final db = (await tester.runAsync(() => seed(accounts: 3, custom: 2, unread: const [7, 0, 1234])))!;
+      await pumpShell(tester, db: db, prefs: await prefsOf(), size: size, desktop: desktop, textScale: scale, lang: lang);
+      ProviderScope.containerOf(tester.element(find.byType(Scaffold).first)).read(allAccountsModeProvider.notifier).state = true;
+      await settle(tester);
+      if (size.shortestSide < 700) await openMenu(tester);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('out/menu_$tag.png'));
+      expect(errors, isEmpty);
       await done(tester, db);
     });
   }

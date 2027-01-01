@@ -105,6 +105,8 @@ class _OnlineArchiveItemState extends ConsumerState<OnlineArchiveItem> {
             switch (state) {
               'none' => l10n.tr('archiveNone'),
               'noews' => l10n.tr('archiveNeedsEws'),
+              // Облачный Exchange: Microsoft закрывает архив вместе с EWS.
+              _ when widget.account.isExchangeOnlineOAuth => l10n.tr('archiveCloudUntil'),
               _ => l10n.tr('archiveSub'),
             };
     return SettingsItem(

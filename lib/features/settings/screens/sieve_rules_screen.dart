@@ -18,6 +18,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/utils/app_date_format.dart';
 import '../../../data/models/account_model.dart';
 import '../../../data/database/app_database.dart' show AppDatabase;
 import '../../../data/providers/database_provider.dart';
@@ -26,7 +27,9 @@ import '../../../services/mail/sieve/managesieve_client.dart' show SieveExceptio
 import '../../../services/mail/sieve/sieve_rules.dart';
 import '../../../services/mail/sieve/sieve_service.dart';
 import '../../../services/mail/server_filters.dart';
+import '../../../widgets/common/changed_on_server.dart';
 import '../../../widgets/common/text_scale_cap.dart';
+import '../../../widgets/ui/action_sheet.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../widgets/filter_rule_editor.dart';
@@ -43,6 +46,27 @@ Future<List<FilterFolder>> _sieveFolders(AppDatabase db, String accountId) async
       (id: decodeImapUtf7(f.serverPath ?? f.id), label: decodeImapUtf7(f.serverPath ?? f.id)),
   ]..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
   return out;
+}
+
+/// Что пошло не так — словами; [server] — адрес и порт, куда подключались.
+String _sieveError(Object e, AppLocalizations l10n, String server) {
+  if (e is SieveException) {
+    switch (e.code) {
+      case 'NO-TLS':
+        return l10n.tr('sieveNoTls');
+      case 'NO-ANSWER':
+        return l10n.tr('sieveNoAnswer').replaceAll('{server}', server);
+      case 'NO-PLAIN':
+        return l10n.tr('sieveNoPlain');
+      case 'AUTH':
+        return l10n.tr('sieveAuthFailed');
+      case 'NO-PASSWORD':
+        return l10n.tr('sieveNoPassword');
+    }
+    if (e.message == 'connection closed') return l10n.tr('sieveNoAnswer').replaceAll('{server}', server);
+  }
+  if (e is TimeoutException) return l10n.tr('sieveNoAnswer').replaceAll('{server}', server);
+  return shownErrorText(e, l10n);
 }
 
 class SieveRulesScreen extends ConsumerStatefulWidget {
@@ -81,24 +105,8 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
 
   String _describe(Object e, AppLocalizations l10n) {
     final acc = _account;
-    final server = acc == null ? '' : '${ref.read(sieveServiceProvider).hostOf(acc)}:${ref.read(sieveServiceProvider).portOf(acc)}';
-    if (e is SieveException) {
-      switch (e.code) {
-        case 'NO-TLS':
-          return l10n.tr('sieveNoTls');
-        case 'NO-ANSWER':
-          return l10n.tr('sieveNoAnswer').replaceAll('{server}', server);
-        case 'NO-PLAIN':
-          return l10n.tr('sieveNoPlain');
-        case 'AUTH':
-          return l10n.tr('sieveAuthFailed');
-        case 'NO-PASSWORD':
-          return l10n.tr('sieveNoPassword');
-      }
-      if (e.message == 'connection closed') return l10n.tr('sieveNoAnswer').replaceAll('{server}', server);
-    }
-    if (e is TimeoutException) return l10n.tr('sieveNoAnswer').replaceAll('{server}', server);
-    return shownErrorText(e, l10n);
+    final svc = ref.read(sieveServiceProvider);
+    return _sieveError(e, l10n, acc == null ? '' : '${svc.hostOf(acc)}:${svc.portOf(acc)}');
   }
 
   Future<void> _load() async {
@@ -146,6 +154,13 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
       await _load();
     } catch (e) {
       if (!mounted) return;
+      if (e is SieveException && e.code == SieveService.changed) {
+        // То же правило успели изменить в другом месте: показать, как там.
+        setState(() => _saving = false);
+        await _load();
+        if (mounted && _error == null) setState(() => _error = l10n.tr('sieveRuleChanged'));
+        return;
+      }
       setState(() {
         _rules = before;
         _saving = false;
@@ -191,6 +206,17 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
     final l10n = AppLocalizations.of(context);
     final host = TextEditingController(text: svc.hostOf(acc));
     final port = TextEditingController(text: '${svc.portOf(acc)}');
+    // Сервер не ответил, а адрес не задавали: в записях DNS домена может быть
+    // другой — подставить, пока человек ничего не ввёл. Решает человек.
+    var open = true;
+    if (_state == null && _error != null && !svc.hasOwnServer(acc)) {
+      final (h, p) = (host.text, port.text);
+      unawaited(svc.suggest(acc).then((found) {
+        if (found == null || !open || host.text != h || port.text != p) return;
+        host.text = found.host;
+        port.text = '${found.port}';
+      }));
+    }
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -210,6 +236,7 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
         ],
       ),
     );
+    open = false;
     final h = host.text.trim();
     final p = int.tryParse(port.text.trim()) ?? 4190;
     host.dispose();
@@ -219,12 +246,38 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
     await _load();
   }
 
-  Future<void> _openScript() async {
+  /// Версии открытого скрипта до последних записей с этого устройства.
+  List<SieveVersion> _previous() {
+    final acc = _account;
+    final st = _state;
+    if (acc == null || st == null) return const [];
+    return [
+      for (final v in ref.read(sieveServiceProvider).previous(acc.id))
+        if (v.name == st.scriptName && v.text != st.script) v,
+    ];
+  }
+
+  /// Прежняя версия открывается в редакторе: видно, что вернётся, а на
+  /// сервер она уйдёт только по «Сохранить».
+  Future<void> _openPrevious() async {
+    final l10n = AppLocalizations.of(context);
+    final v = await showActionSheet<SieveVersion>(
+      context,
+      title: l10n.tr('sievePrevious'),
+      items: [
+        for (final v in _previous())
+          ActionSheetItem(icon: AppIcons.history, label: AppDateFormat.dateTime(context, v.at), value: v),
+      ],
+    );
+    if (v != null && mounted) await _openScript(text: v.text);
+  }
+
+  Future<void> _openScript({String? text}) async {
     final acc = _account;
     final st = _state;
     if (acc == null || st == null) return;
     final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => _ScriptEditor(account: acc, name: st.scriptName, text: st.script, activate: !st.hasActive),
+      builder: (_) => _ScriptEditor(account: acc, state: st, text: text ?? st.script),
     ));
     if (saved == true) await _load();
   }
@@ -364,6 +417,13 @@ class _SieveRulesScreenState extends ConsumerState<SieveRulesScreen> {
                         subtitle: '${st.host}:${st.port}',
                         onTap: _openScript,
                       ),
+                      if (_previous().firstOrNull case final v?)
+                        SettingsItem(
+                          icon: AppIcons.history,
+                          title: l10n.tr('sievePrevious'),
+                          subtitle: AppDateFormat.dateTime(context, v.at),
+                          onTap: _openPrevious,
+                        ),
                     ]),
                   ],
                 ],
@@ -396,10 +456,13 @@ Widget _notice(BuildContext context, String text, {bool warn = true}) {
 
 class _ScriptEditor extends ConsumerStatefulWidget {
   final AccountModel account;
-  final String name;
+
+  /// Скрипт, каким он был на сервере при открытии.
+  final SieveState state;
+
+  /// Что показать: он же или прежняя версия.
   final String text;
-  final bool activate;
-  const _ScriptEditor({required this.account, required this.name, required this.text, required this.activate});
+  const _ScriptEditor({required this.account, required this.state, required this.text});
 
   @override
   ConsumerState<_ScriptEditor> createState() => _ScriptEditorState();
@@ -407,6 +470,7 @@ class _ScriptEditor extends ConsumerStatefulWidget {
 
 class _ScriptEditorState extends ConsumerState<_ScriptEditor> {
   late final _c = TextEditingController(text: widget.text);
+  late SieveState _base = widget.state;
   bool _saving = false;
   String? _error;
 
@@ -416,33 +480,61 @@ class _ScriptEditorState extends ConsumerState<_ScriptEditor> {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  Future<void> _save({bool force = false}) async {
     final l10n = AppLocalizations.of(context);
+    final svc = ref.read(sieveServiceProvider);
     setState(() {
       _saving = true;
       _error = null;
     });
     try {
-      await ref.read(sieveServiceProvider).saveRaw(widget.account, widget.name, _c.text, activate: widget.activate);
+      await svc.saveRaw(widget.account, _base, _c.text, force: force);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _error = '${l10n.tr('sieveSaveFailed')}: ${shownErrorText(e, l10n)}';
-      });
+      if (e is SieveException && e.code == SieveService.changed) return _askChanged(svc, l10n);
+      _fail(e, l10n, svc);
     }
+  }
+
+  void _fail(Object e, AppLocalizations l10n, SieveService svc) => setState(() {
+        _saving = false;
+        final server = '${svc.hostOf(widget.account)}:${svc.portOf(widget.account)}';
+        _error = '${l10n.tr('sieveSaveFailed')}: ${_sieveError(e, l10n, server)}';
+      });
+
+  /// Пока правили, скрипт изменили в другом месте.
+  Future<void> _askChanged(SieveService svc, AppLocalizations l10n) async {
+    final SieveState now;
+    try {
+      now = await svc.load(widget.account);
+    } catch (e) {
+      if (mounted) _fail(e, l10n, svc);
+      return;
+    }
+    if (!mounted) return;
+    final mine = await askChangedOnServer(context,
+        title: l10n.tr('sieveChangedTitle'), rows: [(now.scriptName, now.script.trim())]);
+    if (!mounted) return;
+    if (mine == true) return _save(force: true);
+    setState(() {
+      _saving = false;
+      if (mine == false) {
+        _base = now;
+        _c.text = now.script;
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return UnsavedGuard(
-      isDirty: () => !_saving && _c.text != widget.text,
+      isDirty: () => !_saving && _c.text != _base.script,
       listenable: _c,
       child: Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: Text(widget.name),
+        title: Text(_base.scriptName),
         actions: [
           _saving
               ? const Padding(

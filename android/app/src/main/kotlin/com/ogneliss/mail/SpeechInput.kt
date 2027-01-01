@@ -8,17 +8,20 @@ package com.ogneliss.mail
 // берётся распознаватель без сети (createOnDeviceSpeechRecognizer). Иначе
 // звук уходит службе распознавания, обычно Google, — согласие спрашивает Dart.
 //
-//  support(locale)           → available, onDevice, downloadable
+//  support(locale)           → available, onDevice, downloadable, service
 //  start(id, locale, onDevice), stop(id), download(locale)
 //  ← partial(id, text), phrase(id, text), end(id), failed(id, reason, code)
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.speech.RecognitionListener
+import android.speech.RecognitionService
 import android.speech.RecognitionSupport
 import android.speech.RecognitionSupportCallback
 import android.speech.RecognizerIntent
@@ -31,7 +34,11 @@ object SpeechInput {
     private const val CHANNEL = "ogneliss/speech"
     private val main = Handler(Looper.getMainLooper())
 
-    /** Микрофон один: новая диктовка (в другом окне письма) закрывает прежнюю. */
+    /**
+     * Микрофон один: новая диктовка (в другом окне письма) закрывает прежнюю.
+     * Чья она — канал окна и номер: номера в каждом окне идут с единицы, и
+     * «стоп» прежнего окна не должен выключать новое.
+     */
     private var session: Session? = null
 
     fun register(messenger: BinaryMessenger, context: Context) {
@@ -41,15 +48,17 @@ object SpeechInput {
             val locale = call.argument<String>("locale") ?: "ru-RU"
             val id = call.argument<Int>("id") ?: 0
             when (call.method) {
-                "support" -> support(app, locale) { result.success(it) }
+                "support" -> support(app, locale) { result.success(it + ("service" to service(app))) }
                 "start" -> {
-                    session?.close()
+                    // Прежнее окно узнаёт, что запись закончена: полоска там
+                    // убирается, сказанное остаётся.
+                    session?.end()
                     session = Session(app, channel, id, locale, call.argument<Boolean>("onDevice") == true)
                         .also { it.begin() }
                     result.success(null)
                 }
                 "stop" -> {
-                    session?.takeIf { it.id == id }?.close()
+                    session?.takeIf { it.channel === channel && it.id == id }?.close()
                     result.success(null)
                 }
                 "download" -> {
@@ -67,6 +76,18 @@ object SpeechInput {
             }
         }
     }
+
+    /** Кому уходит звук: служба, выбранная в телефоне. null — не узнать. */
+    private fun service(app: Context): String? = runCatching {
+        val pm = app.packageManager
+        val all = pm.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0).map { it.serviceInfo.packageName }
+        val chosen = runCatching {
+            Settings.Secure.getString(app.contentResolver, "voice_recognition_service")
+                ?.let { ComponentName.unflattenFromString(it)?.packageName }
+        }.getOrNull()
+        val pkg = chosen ?: all.distinct().singleOrNull() ?: return@runCatching null
+        if (pkg.startsWith("com.google.")) "Google" else "${pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0))}"
+    }.getOrNull()
 
     private fun answer(available: Boolean, onDevice: Boolean = false, downloadable: Boolean = false) =
         mapOf("available" to available, "onDevice" to onDevice, "downloadable" to downloadable)
@@ -137,7 +158,7 @@ object SpeechInput {
 
     private class Session(
         private val app: Context,
-        private val channel: MethodChannel,
+        val channel: MethodChannel,
         val id: Int,
         private val locale: String,
         private val onDevice: Boolean,
@@ -173,6 +194,11 @@ object SpeechInput {
             if (session === this) session = null
         }
 
+        fun end() {
+            send("end")
+            close()
+        }
+
         private fun send(method: String, vararg extra: Pair<String, Any?>) {
             if (active) channel.invokeMethod(method, mapOf("id" to id, *extra))
         }
@@ -204,8 +230,7 @@ object SpeechInput {
         private fun again(delay: Long = 0) {
             if (!active) return
             if (silent >= 3) {
-                send("end")
-                close()
+                end()
                 return
             }
             main.postDelayed({ begin() }, delay)
@@ -233,8 +258,7 @@ object SpeechInput {
         override fun onEndOfSegmentedSession() {
             // Запись закончилась долгой тишиной.
             if (last.isNotEmpty()) phrase(last)
-            send("end")
-            close()
+            end()
         }
 
         override fun onError(error: Int) {

@@ -73,10 +73,10 @@ import '../../../services/mail/sent_categories.dart';
 import '../../../data/models/contact_model.dart';
 import '../../../services/mail/offline_send_service.dart';
 import '../../settings/providers/feature_flags_provider.dart';
-import '../widgets/recipients_check.dart';
+import '../outgoing_letter.dart';
+import '../send_checks.dart';
 import '../widgets/dlp_check.dart';
 import '../widgets/send_check.dart';
-import '../../../services/mail/attachment_hint_service.dart';
 import '../../../services/mail/paste_cleaner.dart';
 import '../../../widgets/common/shared_mailbox_badge.dart';
 import '../../../widgets/common/dlp_warning_dialog.dart';
@@ -125,6 +125,7 @@ import '../../../widgets/common/dictation_strip.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../mail/widgets/scheduled_sends.dart' show pickSendTime, plannedLabel;
 import '../../mail/widgets/later_sheet.dart' show laterWhenLabel;
+import '../../../widgets/common/ui_zoom.dart';
 
 
 class ComposeScreen extends ConsumerStatefulWidget {
@@ -280,6 +281,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       FocusManager.instance.primaryFocus?.unfocus();
       if (_useHtmlEditor) await _editor.hideKeyboard();
     },
+    account: () => _fromAccount?.id,
     // Получатели, тема и перевод голосом (28.12.2026).
     letter: DictationLetter(
       hasPeople: () => _toRecipients.isNotEmpty,
@@ -773,8 +775,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// пользователям он мешал; пометка Outlook — обычная.
   String get _sensitivity => MailLabel(
         // S/MIME едет той же строкой, что раньше гриф.
-        smimeSign: _smimeAvailable && _smimeSign,
-        smimeEncrypt: _smimeAvailable && _smimeEncrypt,
+        smimeSign: _smimeSign,
+        smimeEncrypt: _smimeEncrypt,
       ).encode();
 
   /// S/MIME: у ящика «От» загружен сертификат — можно подписать и
@@ -785,7 +787,10 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// Отметки S/MIME выбраны в этом письме (черновик, переключатели) — при
   /// смене ящика не сбрасываются на значения по умолчанию.
   bool _smimeTouched = false;
-  bool get _smimeActive => _smimeAvailable && (_smimeSign || _smimeEncrypt);
+  bool get _smimeActive => _smimeSign || _smimeEncrypt;
+
+  /// Чего требует организация от писем ящика «От»: снять нельзя.
+  ({bool sign, bool encrypt}) _smimeDemand = (sign: false, encrypt: false);
 
   /// Есть ли сертификат у ящика «От»; значения по умолчанию — из настроек
   /// ящика.
@@ -793,14 +798,19 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final acc = _fromAccount;
     if (acc == null) return;
     final svc = ref.read(smimeServiceProvider);
-    final cert = await svc.certificate(acc.id);
+    // Тот же расчёт, что у писем без редактора (SmimeService.sensitivityFor).
+    final d = await svc.defaults(acc.id);
     if (!mounted || _fromAccount?.id != acc.id) return;
+    final demand = svc.demandOf(acc);
     setState(() {
-      _smimeAvailable = cert != null && cert.isValidAt(DateTime.now());
+      _smimeAvailable = d.ready;
+      _smimeDemand = demand;
       if (!_smimeTouched) {
-        _smimeSign = svc.signByDefault(acc.id);
-        _smimeEncrypt = svc.encryptByDefault(acc.id);
+        _smimeSign = d.sign;
+        _smimeEncrypt = d.encrypt;
       }
+      if (demand.sign) _smimeSign = true;
+      if (demand.encrypt) _smimeEncrypt = true;
     });
   }
 
@@ -1265,7 +1275,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       // скачанные файлы пересылки — ссылкой.
       files: [
         for (final f in _attachments)
-          DraftFile.local(name: f.name, size: f.size, mimeType: _mimeForName(f.name), path: f.path, bytes: f.bytes),
+          DraftFile.local(name: f.name, size: f.size, mimeType: mimeForName(f.name), path: f.path, bytes: f.bytes),
         if (_pendingAccountId != null && _pendingEmailId != null)
           for (final p in _pendingOriginal)
             DraftFile.remote(
@@ -1532,7 +1542,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       try {
         final m = item as Map<String, dynamic>;
         // Встроенные картинки уже в теле цитаты — вторым файлом не нужны.
-        if (_isInlineImage(m)) {
+        if (isInlineImage(m)) {
           skippedInline++;
           continue;
         }
@@ -1627,7 +1637,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       }
       return true;
     } catch (e) {
-      AppLogger.warning('Пересылка: вложение «${p.name}» не скачано: $e');
+      AppLogger.warning('Пересылка: вложение (${AppLogger.file(p.name)}) не скачано: $e');
       if (mounted) {
         setState(() {
           p.loading = false;
@@ -1994,8 +2004,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
               AppMenuEntry<Object>(value: g.id, label: text, icon: AppIcons.edit, checked: customId == g.id),
         ],
         child: ConstrainedBox(
-          // Палец попадает и в узкую строку: высота не меньше 40.
-          constraints: const BoxConstraints(minHeight: 40),
+          // Палец попадает и в узкую строку.
+          constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(AppIcons.waving_hand, size: 16, color: scheme.primary),
             const SizedBox(width: Space.xs),
@@ -2101,6 +2111,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       if (changed) _fromAlias = null;
     });
     if (changed) {
+      _dictation.accountChanged(ref);
       _smimeAvailable = false;
       unawaited(_loadSmime());
     }
@@ -2595,7 +2606,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
               // Перевод своего текста на устройстве (1.9.x).
               if (translationPlatformSupported) _menuItem('translate', AppIcons.translate, l10n.tr('translate')),
               // S/MIME — раньше в шторке грифа (гриф убран в 1.5.9).
-              if (_smimeAvailable) _menuItem('smime', AppIcons.verified_user, l10n.tr('smimeSection')),
+              if (_smimeAvailable || _smimeActive) _menuItem('smime', AppIcons.verified_user, l10n.tr('smimeSection')),
               if (!_showBcc && _bccRecipients.isEmpty)
                 _menuItem('bcc', AppIcons.visibility_off, l10n.tr('bcc')),
               if (ref.read(settingsProvider).mailControl)
@@ -2721,6 +2732,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       border: InputBorder.none,
                       filled: false,
                       contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
                     ),
                     style: theme.textTheme.titleMedium,
                     textCapitalization: TextCapitalization.sentences,
@@ -3344,11 +3356,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       if (!mounted) return;
       await openAttachment(
         context,
-        PreviewItem(filePath: path, fileName: f.name, sizeBytes: f.size, mimeType: _mimeForName(f.name)),
+        PreviewItem(filePath: path, fileName: f.name, sizeBytes: f.size, mimeType: mimeForName(f.name)),
       );
     } catch (e) {
-      AppLogger.warning('Вложение «${f.name}» не открылось: $e');
-      showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name));
+      AppLogger.warning('Вложение (${AppLogger.file(f.name)}) не открылось: $e');
+      showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name), log: 'нет файла (${AppLogger.file(f.name)})');
     }
   }
 
@@ -3393,7 +3405,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     try {
       bytes = await f.readBytes();
     } catch (_) {
-      showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name));
+      showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name), log: 'нет файла (${AppLogger.file(f.name)})');
       return;
     }
     if (!mounted) return;
@@ -3531,7 +3543,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           child: InkResponse(
             onTap: onTap,
             radius: 20,
-            child: SizedBox(width: 36, height: 40, child: Center(child: child)),
+            child: SizedBox(width: UiZoom.tap(context, 44), height: UiZoom.tap(context, 44), child: Center(child: child)),
           ),
         ),
       );
@@ -3569,7 +3581,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
           label: l10n.tr('from'),
           child: Icon(AppIcons.outbox, size: 20, color: theme.colorScheme.primary),
         ),
-        const SizedBox(width: Space.s),
         Expanded(
           // Меню-карточка (1.8.8) вместо списка Material. В строке — имя
           // ящика (раньше — адрес); в меню — имя и адрес. Адреса отправки «от
@@ -3736,6 +3747,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                       filled: false,
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: Space.s),
+                      constraints: recipients.isEmpty ? BoxConstraints(minHeight: UiZoom.tap(context, 44)) : null,
                     ),
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
@@ -3804,7 +3816,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
             onTap: () => _editRecipients(label, recipients),
             child: Icon(icon, size: 20, color: scheme.primary),
           ),
-          const SizedBox(width: Space.s),
           // Нажатие в любом месте строки — к вводу адреса: раньше ввод
           // открывался только по узкому полю справа от плашек (11.10.2026).
           Expanded(
@@ -3812,7 +3823,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
               behavior: HitTestBehavior.opaque,
               onTap: editing ? () => focusNode.requestFocus() : () => _openField(controller),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 40),
+                constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
                 child: Align(alignment: Alignment.centerLeft, child: content),
               ),
             ),
@@ -3849,7 +3860,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   String _nameOf(EmailAddress r, Map<String, String> names) {
     final given = (r.displayName ?? '').trim();
     final norm = given.isEmpty ? null : normalizePersonName(given);
-    return bestPersonName(norm, [names[r.email.toLowerCase()]]) ?? r.email;
+    return bestPersonName(norm, [names[r.email.toLowerCase()]]) ?? r.shown;
   }
 
   /// Перенести адресата в другую строку (перетаскиванием или из шторки).
@@ -3883,7 +3894,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final v = await showActionSheet<String>(
       context,
       title: name,
-      subtitle: name == r.email ? null : r.email,
+      subtitle: name == r.shown ? null : r.shown,
       leading: HeroEmailAvatar(
         emailId: 'act/${r.email}',
         initial: initialOf(name),
@@ -3956,7 +3967,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         onPressed: onTap,
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: Space.s),
-          minimumSize: const Size(48, 40),
+          minimumSize: Size(48, UiZoom.tap(context, 44)),
+          visualDensity: VisualDensity.standard,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: Text(text, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary)),
@@ -4230,8 +4242,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// запоминается из подписанного письма адресата): спросить, отправлять ли
   /// без шифрования — подпись остаётся.
   List<String> _smimeMissingPeers() {
-    if (!_smimeAvailable || !_smimeEncrypt) return const [];
-    final missing = ref.read(smimeServiceProvider).missingPeers([
+    final acc = _fromAccount;
+    if (acc == null || !_smimeAvailable || !_smimeEncrypt) return const [];
+    final missing = ref.read(smimeServiceProvider).missingPeers(acc, [
       for (final r in [..._toRecipients, ..._ccRecipients, ..._bccRecipients]) r.email,
     ]);
     if (missing.isEmpty || _smimeTouched) return missing;
@@ -4244,7 +4257,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
 
   /// Подпись и шифрование S/MIME этого письма (у ящика есть сертификат).
   Future<void> _pickSmime(AppLocalizations l10n) async {
-    if (!_smimeAvailable) return;
+    if (!_smimeAvailable && !_smimeActive) return;
     await showAppSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(
@@ -4260,21 +4273,25 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                 SettingsSectionTitle(l10n.tr('smimeSection')),
                 SwitchListTile(
                   value: _smimeSign,
-                  onChanged: (v) => toggle(() {
-                    _smimeTouched = true;
-                    _smimeSign = v;
-                  }),
+                  onChanged: _smimeDemand.sign
+                      ? null
+                      : (v) => toggle(() {
+                            _smimeTouched = true;
+                            _smimeSign = v;
+                          }),
                   title: Text(l10n.tr('smimeSign')),
-                  subtitle: Text(l10n.tr('smimeSignHint')),
+                  subtitle: Text(l10n.tr(_smimeDemand.sign ? 'mdmPinRequired' : 'smimeSignHint')),
                 ),
                 SwitchListTile(
                   value: _smimeEncrypt,
-                  onChanged: (v) => toggle(() {
-                    _smimeTouched = true;
-                    _smimeEncrypt = v;
-                  }),
+                  onChanged: _smimeDemand.encrypt
+                      ? null
+                      : (v) => toggle(() {
+                            _smimeTouched = true;
+                            _smimeEncrypt = v;
+                          }),
                   title: Text(l10n.tr('smimeEncrypt')),
-                  subtitle: Text(l10n.tr('smimeEncryptHint')),
+                  subtitle: Text(l10n.tr(_smimeDemand.encrypt ? 'mdmPinRequired' : 'smimeEncryptHint')),
                 ),
               ]);
             },
@@ -4433,7 +4450,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     addAll(await _localPeople(query));
     if (!mounted || seq != _searchSeq) return;
     final acc = _fromAccount;
-    final withGal = acc != null && acc.isMsExchange;
+    final withGal = acc != null && MailEngineService.hasDirectory(acc);
     setState(() {
       _groupSuggestions = _matchGroups(query);
       _contactSuggestions = _stableMerge(query, out);
@@ -4757,8 +4774,50 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// похожих.
   ({List<List<String>> rest, bool copy})? _spoken;
 
+  /// Адреса, продиктованные по буквам.
+  final Set<String> _spokenAddresses = {};
+
+  /// Из них — те, что в письме и которых нет в контактах.
+  Future<List<String>> _unknownSpoken() async {
+    final out = <String>[];
+    for (final r in [..._toRecipients, ..._ccRecipients, ..._bccRecipients]) {
+      final a = r.email.trim().toLowerCase();
+      if (!_spokenAddresses.contains(a)) continue;
+      final known = await safeAsync(() => _localPeople(a)) ?? const <ContactModel>[];
+      if (!known.any((c) => c.email.trim().toLowerCase() == a)) out.add(a);
+    }
+    return out;
+  }
+
+  /// Сколько людей в группах рассылки письма: ответ каталога запоминается до
+  /// закрытия письма. Не ответил за 2 секунды или нет прав — без числа,
+  /// отправка этого не ждёт.
+  final Map<String, int> _groupSizes = {};
+
+  Future<Map<String, int>> _askGroupSizes() async {
+    final acc = _fromAccount;
+    if (acc == null) return const {};
+    final ask = {
+      for (final r in [..._toRecipients, ..._ccRecipients]) r.email.toLowerCase(),
+    }.where((e) => _groupEmails.contains(e) && !_groupSizes.containsKey(e)).take(5).toList();
+    if (ask.isNotEmpty) {
+      final engine = ref.read(mailEngineServiceProvider);
+      await Future.wait([
+        for (final e in ask)
+          () async {
+            try {
+              final n = (await engine.expandGroup(acc, e))?.length;
+              if (n != null) _groupSizes[e] = n;
+            } catch (_) {} // причина — в журнале expandGroup
+          }(),
+      ]).timeout(const Duration(seconds: 2), onTimeout: () => const []);
+    }
+    return Map.of(_groupSizes);
+  }
+
   Future<bool> _dictatePeople(String names, {required bool copy}) {
     if (SpokenPeople.address(names) case final a?) {
+      _spokenAddresses.add(a.toLowerCase());
       _addSpoken(ContactModel(id: 'spoken:$a', email: a, displayName: ''), copy: copy);
       return Future.value(true);
     }
@@ -4828,7 +4887,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (!mounted) return const [];
     final acc = _fromAccount;
     // Имя и фамилия нашлись у одного из своих — адресная книга не нужна.
-    if (acc != null && acc.isMsExchange && !(byEmail.length == 1 && person.length > 1)) {
+    if (acc != null && MailEngineService.hasDirectory(acc) && !(byEmail.length == 1 && person.length > 1)) {
       final engine = ref.read(mailEngineServiceProvider);
       final found = await Future.wait([
         for (final q in queries) safeAsync(() => engine.resolveNames(acc, q).timeout(const Duration(seconds: 6))),
@@ -4890,7 +4949,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       await ref2.read(distributionGroupsProvider.notifier).saveGroup(name, members);
       if (ctx.mounted) {
         Navigator.pop(ctx);
-        showInlineNotice(l10n.tr('groupSaved').replaceAll('{name}', name));
+        showInlineNotice(l10n.tr('groupSaved').replaceAll('{name}', name), log: 'группа сохранена');
       }
     }
   }
@@ -5064,7 +5123,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       // переписывались (замечание владельца 28.11.2026: «@гимаев» — пусто).
       // Запрос к серверу — когда набор замер, с двух букв.
       final acc = _fromAccount;
-      if (acc == null || !acc.isMsExchange || q.trim().length < 2) return;
+      if (acc == null || !MailEngineService.hasDirectory(acc) || q.trim().length < 2) return;
       _mentionGalTimer = Timer(const Duration(milliseconds: 400), () => unawaited(_mentionGal(acc, q.trim(), seq)));
     }));
   }
@@ -5351,21 +5410,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   }
 
   Future<void> _onScheduleSendGuarded(AppLocalizations l10n, AppSettings settings, {DateTime? at}) async {
-    _commitPendingRecipient(_toController, _toRecipients);
-    _commitPendingRecipient(_ccController, _ccRecipients);
-    _commitPendingRecipient(_bccController, _bccRecipients);
-    if (!_addressesOk(l10n)) return;
-
-    if (_toRecipients.isEmpty) {
-      // Подсказка у поля «Кому» (всплывающие сообщения отключены — раньше
-      // нажатие «Отправить» без адресата выглядело так, будто ничего не
-      // произошло).
-      setState(() => _toError = l10n.tr('specifyRecipient'));
-      _toFocus.requestFocus();
-      unawaited(HapticFeedback.heavyImpact());
-      return;
-    }
-    if (!await _checksBeforeSend(l10n) || !mounted) return;
+    if (!await _readyToSend(l10n) || !mounted) return;
 
     // Выбор даты
     final now = DateTime.now();
@@ -5408,35 +5453,15 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   Future<void> _schedule(AppLocalizations l10n, DateTime scheduledAt) async {
     setState(() => _isSending = true);
     try {
-      final account = _fromAccount!;
       // Отложенная отправка уходит обычным путём — с цитатой.
-      final bodyHtml = await _embedQuoteImages(_withQuote(await _getBodyHtmlAsync()));
-      final quoteImages = await _quoteImagesRef(bodyHtml);
-      await ref.read(offlineSendProvider).scheduleSend(
-            quoteImages: quoteImages,
-            dropDraft: _draftHeldForFiles(),
-            accountId: account.id,
-            importance: _importance,
-            sensitivity: _sensitivity,
-            attachments: await _collectAttachments(l10n),
-            // Не скачанные файлы пересылаемого письма — скачаются к отправке.
-            remoteAttachments: _pendingRefs(),
-            to: _toRecipients,
-            cc: _ccRecipients,
-            bcc: _bccRecipients,
-            subject: _subjectController.text.trim(),
-            bodyHtml: bodyHtml,
-            inReplyTo: _inReplyTo,
-            scheduledAt: scheduledAt,
-            from: _fromOverride,
-            requestDeliveryReport: _requestDeliveryReport,
-            requestReadReceipt: _readReceipt,
-          );
+      final letter = await _outgoing(l10n, await _getBodyHtmlAsync());
+      await letter.queueAt(ref.read(offlineSendProvider), scheduledAt);
       unawaited(_applyControlOnSend(at: scheduledAt));
       _rememberCategories(at: scheduledAt);
       // Письмо в очереди — черновик больше не нужен (25.11.2026: раньше окно
       // при закрытии сохраняло его, и письмо оставалось в «Черновиках»).
       await _finishDraft();
+      await _markOriginalAnswered();
       unawaited(HapticFeedback.mediumImpact());
       AppLogger.info('Письмо отложено до $scheduledAt');
       // Письмо видно в ленте строкой «Отправка запланирована» (её можно
@@ -5445,7 +5470,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     } catch (e) {
       // Плашки скрыты (решение владельца 19.10): ошибка — строкой на экране
       // (о пропавшем файле строка уже есть).
-      if (e is! _MissingFile) {
+      if (e is! MissingFile) {
         showInlineError(e.toString().contains('offline_queue_full')
             ? l10n.tr('offlineQueueFull')
             : '${l10n.tr('error')}: $e');
@@ -5471,11 +5496,59 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     }
   }
 
+  /// Начало любой отправки — «Отправить» и «Отправить позже» одинаково
+  /// (01.01.2027): сказанное и набранное в полях — в письмо,
+  /// адреса верны, есть «Кому», проверки пройдены. false — не отправлять.
+  Future<bool> _readyToSend(AppLocalizations l10n) async {
+    // Последняя фраза — тоже в письмо, микрофон выключить.
+    await _dictation.dictation.stop();
+    if (!mounted) return false;
+    // Захватываем незакоммиченный текст из полей (если пользователь не нажал Enter)
+    _commitPendingRecipient(_toController, _toRecipients);
+    _commitPendingRecipient(_ccController, _ccRecipients);
+    _commitPendingRecipient(_bccController, _bccRecipients);
+    if (!_addressesOk(l10n)) return false;
+
+    if (_toRecipients.isEmpty) {
+      // Подсказка у поля «Кому» (всплывающие сообщения отключены — раньше
+      // нажатие «Отправить» без адресата выглядело так, будто ничего не
+      // произошло).
+      setState(() => _toError = l10n.tr('specifyRecipient'));
+      _toFocus.requestFocus();
+      unawaited(HapticFeedback.heavyImpact());
+      return false;
+    }
+
+    return await _checksBeforeSend(l10n) && mounted;
+  }
+
   /// Проверки перед отправкой — одни и те же для «Отправить» и «Отправить
   /// позже» (26.12.2026). Раньше отложенное письмо уходило без вопросов о
   /// группе рассылки, внешних получателях и забытом вложении и мимо «Защиты
   /// данных», даже когда она запрещает отправку. false — не отправлять.
   Future<bool> _checksBeforeSend(AppLocalizations l10n) async {
+    // Настройки подписи читаются в фоне: нажали «Отправить» раньше — письмо
+    // ушло бы без них.
+    await _loadSmime();
+    if (!mounted) return false;
+    // Подпись или шифрование нужны, а сертификата нет или его срок истёк:
+    // подсказка и переключатели, которыми их можно снять с этого письма.
+    if (_smimeActive && !_smimeAvailable) {
+      showInlineError(l10n.tr('smimeNeedCert'));
+      await _pickSmime(l10n);
+      return false;
+    }
+    // Организация разрешает только зашифрованные письма, а сертификатов
+    // адресатов нет: «Отправить без шифрования» здесь не предлагается.
+    if (_smimeDemand.encrypt) {
+      final missing = ref.read(smimeServiceProvider).missingPeers(_fromAccount!, [
+        for (final r in [..._toRecipients, ..._ccRecipients, ..._bccRecipients]) r.email,
+      ]);
+      if (missing.isNotEmpty) {
+        showInlineError(l10n.tr('smimeNoPeerRequired').replaceAll('{list}', missing.join(', ')));
+        return false;
+      }
+    }
     // «Защита данных» — политика организации, для рабочих ящиков. Запрещает
     // отправку — остальные вопросы не нужны.
     final dlp = checkDlp(
@@ -5499,6 +5572,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     final body = await _getBodyHtmlAsync();
     if (!mounted) return false;
 
+    final spoken = await _unknownSpoken();
+    final sizes = await _askGroupSizes();
+    if (!mounted) return false;
     final unencrypted = _smimeMissingPeers();
     final items = [
       if (unencrypted.isNotEmpty)
@@ -5519,8 +5595,18 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
               ].join('\n'),
           ],
         ),
-      ..._recipientChecks(l10n),
-      ..._contentChecks(body, l10n),
+      ...recipientChecks(
+        l10n,
+        account: _fromAccount,
+        to: _toRecipients,
+        cc: _ccRecipients,
+        bcc: _bccRecipients,
+        groups: _groupEmails,
+        confirm: ref.read(featureFlagsProvider).confirmRecipients,
+        spoken: spoken,
+        sizes: sizes,
+      ),
+      ...contentChecks(l10n, bodyHtml: body, bodyText: _bodyPlain, hasAttachments: _attachments.isNotEmpty),
     ];
     final answer = await showSendCheck(
       context,
@@ -5541,89 +5627,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     return true;
   }
 
-  /// Что проверить в получателях: группы рассылки, большой список, адреса
-  /// вне организации.
-  List<SendCheckItem> _recipientChecks(AppLocalizations l10n) {
-    // Группы рассылки: письмо уйдёт всем их участникам — одна строка в
-    // «Кому» может означать сотни человек (раскрыть группу можно нажатием).
-    final groups = [..._toRecipients, ..._ccRecipients]
-        .where((r) => _groupEmails.contains(r.email.toLowerCase()))
-        .toList();
-    // Внешние адресаты — только у рабочего ящика (recipients_check.dart: та
-    // же проверка у поручений). Защита от случайной отправки за пределы
-    // организации и от «ответить всем» на сотню адресов.
-    final all = [..._toRecipients, ..._ccRecipients, ..._bccRecipients];
-    final confirm = ref.read(featureFlagsProvider).confirmRecipients;
-    final external = confirm ? externalDomainsOf(_fromAccount, [for (final r in all) r.email]) : const <String>{};
-    final lines = [
-      if (confirm && all.length >= _manyRecipientsThreshold)
-        l10n.tr('goesToNRecipients').replaceAll('{n}', '${all.length}'),
-      if (external.isNotEmpty) externalRecipientsLine(external, l10n),
-    ];
-    return [
-      if (groups.isNotEmpty)
-        SendCheckItem(
-          icon: AppIcons.groups,
-          title: l10n.tr('groupSendTitle'),
-          lines: [l10n.tr('groupSendBody').replaceAll('{groups}', groups.map((g) => g.label).join(', '))],
-        ),
-      if (lines.isNotEmpty)
-        SendCheckItem(icon: AppIcons.group, title: l10n.tr('checkRecipients'), lines: lines),
-    ];
-  }
-
-  /// Что проверить в самом письме: размер и забытое вложение.
-  List<SendCheckItem> _contentChecks(String bodyHtml, AppLocalizations l10n) {
-    // Встроенные картинки (скриншот вставили прямо в письмо) раздувают тело:
-    // base64 длиннее оригинала на треть, а серверы режут письма по общему
-    // размеру. Решение оставляем за человеком.
-    final bytes = PasteCleaner.bodyBytes(bodyHtml);
-    return [
-      if (bytes > PasteCleaner.warnBodyBytes)
-        SendCheckItem(
-          icon: AppIcons.photo_size_select_large,
-          title: l10n.tr('largeBodyTitle'),
-          lines: [
-            l10n
-                .tr('largeBodyBody')
-                .replaceAll('{mb}', (bytes / 1048576).toStringAsFixed(1))
-                .replaceAll('{n}', '${PasteCleaner.inlineImages(bodyHtml).count}'),
-          ],
-        ),
-      // «Вы упомянули вложение, но не прикрепили файл» — типовая ошибка
-      // деловой переписки. Цитируемая часть исключается, иначе предупреждение
-      // срабатывало бы почти на каждый ответ.
-      if (AttachmentHintService.shouldWarn(bodyText: _bodyPlain, hasAttachments: _attachments.isNotEmpty))
-        SendCheckItem(
-          icon: AppIcons.attach_file,
-          title: l10n.tr('attachmentMissingTitle'),
-          lines: [l10n.tr('attachmentMissingBody')],
-          offersAttach: true,
-        ),
-    ];
-  }
-
   Future<void> _onSendGuarded(AppLocalizations l10n, AppSettings settings) async {
-    // Последняя фраза — тоже в письмо, микрофон выключить.
-    await _dictation.dictation.stop();
-    if (!mounted) return;
-    // Захватываем незакоммиченный текст из полей (если пользователь не нажал Enter)
-    _commitPendingRecipient(_toController, _toRecipients);
-    _commitPendingRecipient(_ccController, _ccRecipients);
-    _commitPendingRecipient(_bccController, _bccRecipients);
-    if (!_addressesOk(l10n)) return;
-
-    if (_toRecipients.isEmpty) {
-      // Подсказка у поля «Кому» (всплывающие сообщения отключены — раньше
-      // нажатие «Отправить» без адресата выглядело так, будто ничего не
-      // произошло).
-      setState(() => _toError = l10n.tr('specifyRecipient'));
-      _toFocus.requestFocus();
-      unawaited(HapticFeedback.heavyImpact());
-      return;
-    }
-
-    if (!await _checksBeforeSend(l10n) || !mounted) return;
+    if (!await _readyToSend(l10n) || !mounted) return;
 
     // Фото во вложениях: как есть или уменьшить (1.7.2+109). Шторку смахнули —
     // письмо не уходит.
@@ -5647,7 +5652,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (mounted) setState(() => _isSending = true);
     try {
       await _sendWithUndo(l10n, Duration(seconds: undoSeconds < 0 ? 0 : undoSeconds));
-    } on _MissingFile {
+    } on MissingFile {
       // Строка о файле уже вверху экрана, письмо не ушло.
     } catch (e) {
       if (mounted) {
@@ -5707,73 +5712,51 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// Фото — уменьшенные до [_imageScale], если так выбрано (1.7.2+109; раньше
   /// фото больше 1,5 МБ молча ужимались до 1600 точек).
   /// Файла нет на телефоне (кэш вложений очистила система, файл удалили) —
-  /// строка вверху экрана и [_MissingFile]: письмо без него не уходит
+  /// строка вверху экрана и [MissingFile]: письмо без него не уходит
   /// (1.7.2+111; раньше файл молча пропадал из письма).
-  Future<List<({String name, String? contentType, Uint8List bytes})>> _collectAttachments(AppLocalizations l10n) async {
-    final result = <({String name, String? contentType, Uint8List bytes})>[];
-    final scale = _imageScale;
-    final shrink = scale < 1 && _attachments.any((f) => ImageShrink.isShrinkable(f.name));
-    if (shrink && mounted) setState(() => _shrinking = true);
-    var before = 0, after = 0, count = 0;
+  Future<List<LetterFile>> _collectAttachments(AppLocalizations l10n) async {
+    final shrinking = _imageScale < 1 && _attachments.any((f) => ImageShrink.isShrinkable(f.name));
+    if (shrinking && mounted) setState(() => _shrinking = true);
     try {
-      for (final f in _attachments) {
-        Uint8List? data;
-        try {
-          data = await f.readBytes();
-        } catch (_) {}
-        if (data == null) {
-          showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', f.name));
-          throw _MissingFile(f.name);
-        }
-        var name = f.name;
-        var bytes = data;
-        if (shrink && ImageShrink.isShrinkable(name) && !_isShrunk(f)) {
-          final r = await ImageShrink.shrink(name, bytes, scale);
-          before += bytes.length;
-          after += r.bytes.length;
-          count++;
-          name = r.name;
-          bytes = r.bytes;
-        }
-        result.add((name: name, contentType: _mimeForName(name), bytes: bytes));
-      }
+      return await readAttachments(_attachments, scale: _imageScale, keep: _isShrunk);
+    } on MissingFile catch (e) {
+      showInlineError(l10n.tr('attachFileMissing').replaceAll('{file}', e.name),
+          log: 'нет файла (${AppLogger.file(e.name)})');
+      rethrow;
     } finally {
-      if (shrink && mounted) setState(() => _shrinking = false);
+      if (shrinking && mounted) setState(() => _shrinking = false);
     }
-    if (count > 0) {
-      AppLogger.info('Фото уменьшены до ${(scale * 100).round()}%: $count шт., '
-          '${(before / 1048576).toStringAsFixed(1)} → ${(after / 1048576).toStringAsFixed(1)} МБ');
-    }
-    return result;
   }
 
-  String? _mimeForName(String name) {
-    final ext = name.contains('.') ? name.split('.').last.toLowerCase() : '';
-    // Без типа файл уходит как application/octet-stream: фото HEIC и WebP,
-    // видео и приглашения у получателя не открывались просмотром (1.8.13 —
-    // добавлены частые типы).
-    const m = {
-      'pdf': 'application/pdf', 'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg',
-      'gif': 'image/gif', 'txt': 'text/plain', 'zip': 'application/zip', 'csv': 'text/csv',
-      'doc': 'application/msword', 'xls': 'application/vnd.ms-excel',
-      'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-      'ppt': 'application/vnd.ms-powerpoint', 'rtf': 'application/rtf',
-      'odt': 'application/vnd.oasis.opendocument.text',
-      'ods': 'application/vnd.oasis.opendocument.spreadsheet',
-      'odp': 'application/vnd.oasis.opendocument.presentation',
-      'heic': 'image/heic', 'heif': 'image/heif', 'webp': 'image/webp', 'bmp': 'image/bmp',
-      'tif': 'image/tiff', 'tiff': 'image/tiff', 'svg': 'image/svg+xml',
-      'mp4': 'video/mp4', 'mov': 'video/quicktime', 'mp3': 'audio/mpeg', 'm4a': 'audio/mp4',
-      'wav': 'audio/wav', 'ogg': 'audio/ogg',
-      // .eml — без message/rfc822: такую часть нельзя кодировать base64
-      // (RFC 2046), и часть серверов отклоняет письмо.
-      'ics': 'text/calendar', 'vcf': 'text/vcard',
-      'html': 'text/html', 'htm': 'text/html', 'xml': 'application/xml', 'json': 'application/json',
-      '7z': 'application/x-7z-compressed', 'rar': 'application/vnd.rar', 'gz': 'application/gzip',
-    };
-    return m[ext];
+  /// Письмо таким, каким уйдёт, — одинаково для «Отправить» и «Отправить
+  /// позже». Прежде «с отменой» уходил текст без оформления (`<br>` вместо
+  /// HTML редактора): таблицы и списки терялись.
+  Future<OutgoingLetter> _outgoing(AppLocalizations l10n, String editorHtml) async {
+    final account = _fromAccount!;
+    final bodyPlain = _bodyPlain;
+    final bodyHtml = await _embedQuoteImages(_withQuote(editorHtml));
+    return OutgoingLetter(
+      accountId: account.id,
+      fromEmail: _fromAlias ?? account.email,
+      from: _fromOverride,
+      to: List.of(_toRecipients),
+      cc: List.of(_ccRecipients),
+      bcc: List.of(_bccRecipients),
+      subject: _subjectController.text.trim(),
+      bodyHtml: bodyHtml,
+      bodyPlain: bodyPlain,
+      inReplyTo: _inReplyTo,
+      attachments: await _collectAttachments(l10n),
+      // Файлы пересылки, которые ещё качаются, — ссылками: «Исходящие» возьмут
+      // их из памяти телефона, если загрузка успеет, иначе докачают сами.
+      remoteAttachments: _pendingRefs(),
+      importance: _importance,
+      sensitivity: _sensitivity,
+      requestDeliveryReport: _requestDeliveryReport,
+      requestReadReceipt: _readReceipt,
+      quoteImages: await _quoteImagesRef(bodyHtml),
+      dropDraft: _draftHeldForFiles(),
+    );
   }
 
   /// Отправка с окном отмены: письмо кладётся в Исходящие и уходит по истечении
@@ -5782,45 +5765,15 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   /// Не скачанные вложения пересылаемого письма уходят ссылками: очередь
   /// скачает их перед отправкой (1.6.18; раньше письмо уходило без них).
   Future<void> _sendWithUndo(AppLocalizations l10n, Duration window) async {
-    final account = _fromAccount!;
-    final subject = _subjectController.text.trim();
-    final bodyPlain = _bodyPlain;
-    // Прежде здесь уходил текст без оформления (`<br>` вместо HTML редактора):
-    // таблицы, списки и выделение терялись при «отправке с отменой».
+    final offlineSend = ref.read(offlineSendProvider);
     final editorHtml = await _getBodyHtmlAsync();
-    final bodyHtml = await _embedQuoteImages(_withQuote(editorHtml));
-    final quoteImages = await _quoteImagesRef(bodyHtml);
+    final letter = await _outgoing(l10n, editorHtml);
     // Сбой проверки не мешает отправке: письмо уйдёт обычным путём.
-    final server = await _serverSendPlan(account, _styledBody(editorHtml)).catchError((Object e) {
+    final server = await _serverSendPlan(_fromAccount!, _styledBody(editorHtml)).catchError((Object e) {
       AppLogger.warning('Ответ или пересылка силами сервера: проверка не удалась — $e');
       return null;
     });
-    final offlineSend = ref.read(offlineSendProvider);
-
-    // Файлы пересылки, которые ещё качаются, — ссылками: «Исходящие» возьмут
-    // их из памяти телефона, если загрузка успеет, иначе докачают сами.
-    final outboxId = await offlineSend.scheduleUndoSend(
-      quoteImages: quoteImages,
-      server: server,
-      dropDraft: _draftHeldForFiles(),
-      accountId: account.id,
-            importance: _importance,
-            sensitivity: _sensitivity,
-            attachments: await _collectAttachments(l10n),
-            remoteAttachments: _pendingRefs(),
-      fromEmail: _fromAlias ?? account.email,
-      from: _fromOverride,
-      to: List.of(_toRecipients),
-      cc: List.of(_ccRecipients),
-      bcc: List.of(_bccRecipients),
-      subject: subject,
-      bodyHtml: bodyHtml,
-      bodyPlain: bodyPlain,
-      inReplyTo: _inReplyTo,
-      window: window,
-      requestDeliveryReport: _requestDeliveryReport,
-      requestReadReceipt: _readReceipt,
-    );
+    final outboxId = await letter.queueWithUndo(offlineSend, window, server: server);
     await _finishDraft();
     await _markOriginalAnswered();
     unawaited(HapticFeedback.mediumImpact());
@@ -5866,7 +5819,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
             sameAccount: row.accountId == account.id,
             fromSearch: row.folderId == EasEngine.searchFolderId,
             files: [for (final f in _attachments) f.name, for (final p in _pendingOriginal) p.name],
-            originalFiles: _originalAttachmentNames(row.attachmentsJson),
+            originalFiles: originalAttachmentNames(row.attachmentsJson),
             bcc: _bccRecipients.isNotEmpty,
             recipientsChanged: _replySpecialCase || _replyRecipientsAtStart != _recipientsKey(),
           );
@@ -5886,26 +5839,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     );
   }
 
-  /// Имена вложений исходного письма (без встроенных картинок), по порядку.
-  static List<String> _originalAttachmentNames(String? raw) {
-    if (raw == null || raw.isEmpty) return const [];
-    try {
-      return [
-        for (final m in (jsonDecode(raw) as List).whereType<Map>())
-          if (!_isInlineImage(m)) EmailAttachment.fromMap(Map<String, dynamic>.from(m)).name,
-      ]..sort();
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  /// Порог «большого списка» для предупреждения о reply-all.
-  static const int _manyRecipientsThreshold = 8;
-
-  /// Настоящая отправка: sendOrQueue → уведомление → закрыть экран.
-  /// Письмо ушло (отправлено/запланировано/переслано сервером) — черновик
-  /// больше не нужен: снимаем автосохранение и убираем запись, иначе в
-  /// «Черновиках» осталась бы копия уже отправленного письма.
   /// Отметить исходное письмо «Отвечено» / «Переслано» — значок в списке,
   /// как в Outlook (1.5.12). Сервер отмечает сам только при серверных
   /// ответе и пересылке; при обычной отправке отметки не было вовсе.
@@ -5986,18 +5919,6 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     return (accountId: accId, id: sd.id, folderId: sd.folderId);
   }
 
-  /// Встроенная картинка (уже в тексте цитаты), а не вложение. Outlook
-  /// помечает «встроенными» и обычные файлы (PDF, документы с Content-ID) —
-  /// такие при пересылке терялись (1.6.12): встроенной считаем только
-  /// картинку.
-  static bool _isInlineImage(Map m) {
-    if (m['isInline'] != true) return false;
-    final mime = (m['mimeType'] ?? m['contentType'] ?? '').toString().toLowerCase();
-    if (mime.startsWith('image/')) return true;
-    if (mime.isNotEmpty) return false;
-    final name = (m['name'] ?? '').toString().toLowerCase();
-    return RegExp(r'\.(png|jpe?g|gif|bmp|webp|tiff?)$').hasMatch(name);
-  }
 
   /// Закрыть письмо (крестик, системное «Назад», жест): пустое (только
   /// приветствие и подпись) и открытый черновик, который не меняли, —
@@ -6417,14 +6338,14 @@ class _CloseDraftSheet extends StatelessWidget {
           const SizedBox(height: Space.l),
           if (canSave && planned != null) ...[
             FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+              style: FilledButton.styleFrom(minimumSize: Size.fromHeight(UiZoom.tap(context))),
               onPressed: () => Navigator.of(context).pop(_CloseChoice.schedule),
               icon: const Icon(AppIcons.schedule_send),
               label: Text(l10n.tr('schedKeep').replaceAll('{when}', laterWhenLabel(planned!, l10n))),
             ),
             const SizedBox(height: Space.s),
             OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+              style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(UiZoom.tap(context))),
               onPressed: () => Navigator.of(context).pop(_CloseChoice.save),
               icon: const Icon(AppIcons.save),
               label: Text(l10n.tr('saveDraft')),
@@ -6432,7 +6353,7 @@ class _CloseDraftSheet extends StatelessWidget {
             const SizedBox(height: Space.s),
           ] else if (canSave) ...[
             FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+              style: FilledButton.styleFrom(minimumSize: Size.fromHeight(UiZoom.tap(context))),
               onPressed: () => Navigator.of(context).pop(_CloseChoice.save),
               icon: const Icon(AppIcons.save),
               label: Text(l10n.tr('saveDraft')),
@@ -6443,7 +6364,7 @@ class _CloseDraftSheet extends StatelessWidget {
           // «Создать».
           if (canMinimize) ...[
             OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+              style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(UiZoom.tap(context))),
               onPressed: () => Navigator.of(context).pop(_CloseChoice.minimize),
               icon: const Icon(AppIcons.expand_more),
               label: Text(l10n.tr('composeMinimize')),
@@ -6452,7 +6373,7 @@ class _CloseDraftSheet extends StatelessWidget {
           ],
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(Sizes.tapTarget),
+              minimumSize: Size.fromHeight(UiZoom.tap(context)),
               foregroundColor: AppColors.errorText(context),
             ),
             onPressed: () => Navigator.of(context).pop(_CloseChoice.delete),
@@ -6463,7 +6384,7 @@ class _CloseDraftSheet extends StatelessWidget {
           ),
           const SizedBox(height: Space.xs),
           TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+            style: TextButton.styleFrom(minimumSize: Size.fromHeight(UiZoom.tap(context))),
             onPressed: () => Navigator.of(context).pop(_CloseChoice.keepWriting),
             child: Text(l10n.tr('draftKeepWriting')),
           ),
@@ -6471,15 +6392,6 @@ class _CloseDraftSheet extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Файла письма нет на телефоне — отправка остановлена (см. _collectAttachments).
-class _MissingFile implements Exception {
-  final String name;
-  const _MissingFile(this.name);
-
-  @override
-  String toString() => 'нет файла «$name»';
 }
 
 class _PendingFile {

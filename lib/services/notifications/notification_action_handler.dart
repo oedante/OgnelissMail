@@ -18,6 +18,7 @@ import '../../core/logging/app_logger.dart';
 import '../../l10n/app_localizations.dart';
 import '../../data/models/email_model.dart';
 import '../../features/compose/widgets/dlp_check.dart';
+import '../security/smime_service.dart' show smimeServiceProvider;
 import '../../features/mail/providers/mail_providers.dart';
 import '../../data/providers/database_provider.dart';
 import '../../data/database/app_database.dart';
@@ -127,7 +128,7 @@ class NotificationActionHandler {
       switch (actionId) {
         case 'quick_reply':
           if (inputText != null && inputText.isNotEmpty) {
-            await _sendQuickReply(
+            return await _sendQuickReply(
               accountId: accountId,
               toEmail: fromEmail ?? '',
               subject: subject,
@@ -144,7 +145,7 @@ class NotificationActionHandler {
           // Текст кнопки передаётся через actionId + payload
           final replyText = _getSmartReplyText(actionId, data);
           if (replyText != null) {
-            await _sendQuickReply(
+            return await _sendQuickReply(
               accountId: accountId,
               toEmail: fromEmail ?? '',
               subject: subject,
@@ -214,8 +215,10 @@ class NotificationActionHandler {
     }
   }
 
-  /// Отправить быстрый ответ из уведомления
-  Future<void> _sendQuickReply({
+  /// Отправить быстрый ответ из уведомления. Адрес из уведомления
+  /// ([toEmail]) — только если письма нет в базе. false — ответ не ушёл и не
+  /// сохранён черновиком.
+  Future<bool> _sendQuickReply({
     required String accountId,
     required String toEmail,
     required String subject,
@@ -223,55 +226,89 @@ class NotificationActionHandler {
     required String originalEmailId,
     required String folderId,
   }) async {
-    try {
-      // Текст, адрес и тему в журнал не пишем: он уходит в поддержку.
-      AppLogger.info('Быстрый ответ из уведомления: ${replyText.length} знаков');
+    // Текст, адрес и тему в журнал не пишем: он уходит в поддержку.
+    AppLogger.info('Быстрый ответ из уведомления: ${replyText.length} знаков');
 
-      final accounts = _ref.read(accountsProvider);
-      // Аккаунт мог быть удалён (уведомление/очередь пережили удаление) —
-      // firstWhere без orElse бросал бы StateError и ронял операцию.
-      final account = accounts.where((a) => a.id == accountId).firstOrNull;
-      if (account == null) {
-        AppLogger.warning('Аккаунт $accountId не найден — операция пропущена');
-        return;
+    final accounts = _ref.read(accountsProvider);
+    // Аккаунт мог быть удалён (уведомление/очередь пережили удаление) —
+    // firstWhere без orElse бросал бы StateError и ронял операцию.
+    final account = accounts.where((a) => a.id == accountId).firstOrNull;
+    if (account == null) {
+      AppLogger.warning('Аккаунт $accountId не найден — операция пропущена');
+      return true;
+    }
+
+    final replies = _ref.read(quickReplyServiceProvider);
+    var to = [if (toEmail.trim().isNotEmpty) EmailAddress(email: toEmail)];
+
+    /// Не отправлять: текст — в черновик, в шторке — только что он там.
+    Future<bool> keep({bool blocked = false}) async {
+      final saved = await replies.keepAsDraft(
+          account: account, to: to, subject: subject, text: replyText, originalEmailId: originalEmailId);
+      try {
+        await _ref.read(notificationServiceProvider).showReplyDraftNotification(
+            accountId: accountId, emailId: originalEmailId, folderId: folderId, blocked: blocked, saved: saved);
+      } catch (e) {
+        AppLogger.warning('Ответ сохранён черновиком, уведомление не показано: $e');
+      }
+      return saved;
+    }
+
+    try {
+      // Кому — по письму, как у строки «Ответить…» внизу письма: в
+      // уведомлении нет «Ответить на», а при скрытом содержимом и адреса.
+      final target = await replies.target(account, originalEmailId);
+      if (target != null) {
+        to = target.to;
+        subject = target.subject;
+      }
+      if (to.isEmpty || (target?.ask ?? false)) {
+        AppLogger.info('Быстрый ответ из уведомления: ${to.isEmpty ? 'адрес неизвестен' : '«Ответить на» — '
+            'другая организация'}, сохраняем черновиком');
+        return await keep();
       }
 
       // «Защита данных» (26.12.2026): в шторке спросить нельзя. Запрет —
-      // ответ не уходит, набранное показывает уведомление; предупреждение —
-      // только запись в журнале «Защиты данных».
+      // ответ не уходит и остаётся черновиком; предупреждение — только
+      // запись в журнале «Защиты данных».
       final prefs = await SharedPreferences.getInstance();
       final l10n = await AppLocalizations.load(prefs.getString('s_locale') ?? PlatformDispatcher.instance.locale.languageCode);
       final dlp = checkDlp(
         _ref.read,
         l10n: l10n,
         account: account,
-        recipients: [EmailAddress(email: toEmail)],
+        recipients: to,
         subject: subject,
         body: replyText,
       );
-      if (dlp != null && dlp.hasBlockingViolations) {
+      // Проверка обязательна для организации — предупреждение тоже показывает
+      // приложение, а не решает шторка.
+      if (dlp != null && (dlp.hasBlockingViolations || dlpRequired(_ref.read, account))) {
         AppLogger.warning('Быстрый ответ из уведомления остановлен «Защитой данных»');
-        await _ref.read(notificationServiceProvider).showReplyBlockedNotification(
-          accountId: accountId,
-          emailId: originalEmailId,
-          folderId: folderId,
-          reason: dlpViolationText(dlp.violations.firstWhere((v) => v.blocking), l10n),
-          text: replyText,
-        );
-        return;
+        return await keep(blocked: true);
+      }
+
+      // Без обязательной подписи или шифрования не уйдёт — черновиком сразу.
+      if (await _ref.read(smimeServiceProvider).unmet(account, [for (final a in to) a.email]) != null) {
+        AppLogger.info('Быстрый ответ из уведомления: организация требует подписи или шифрования');
+        return await keep(blocked: true);
       }
 
       // Письмом (приветствие, текст, подпись), через очередь отправки —
       // общий с быстрым ответом внизу письма (QuickReplyService, 1.6.49).
-      await _ref.read(quickReplyServiceProvider).send(
-            account: account,
-            to: [EmailAddress(email: toEmail)],
-            subject: subject,
-            text: replyText,
-            originalEmailId: originalEmailId,
-          );
+      await replies.send(
+        account: account,
+        to: to,
+        subject: subject,
+        text: replyText,
+        originalEmailId: originalEmailId,
+      );
+      return true;
     } catch (e, stack) {
+      // Не отправлен и не в очереди (она переполнена, сбой базы) — раньше
+      // набранное пропадало.
       AppLogger.error('Ошибка обработки quick reply', e, stack);
+      return keep();
     }
   }
 
@@ -420,7 +457,7 @@ class NotificationActionHandler {
         linkedEmailId: Value(emailId),
         linkedEmailSubject: Value(subject),
       ));
-      AppLogger.info('Задача создана из уведомления: $subject');
+      AppLogger.info('Задача создана из уведомления (${AppLogger.chars(subject)})');
     } catch (e) {
       AppLogger.error('Ошибка создания задачи из уведомления', e);
     }

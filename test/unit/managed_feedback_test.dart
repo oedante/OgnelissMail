@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/services/security/managed_config.dart';
 import 'package:ogneliss/services/security/managed_feedback.dart';
+import 'package:ogneliss/services/security/policy_compliance.dart' show DemandState;
 
 List<FeedbackState> _report(Map<Object?, Object?> raw, {bool pinSet = false, bool accountAdded = false}) =>
     managedFeedback(raw, ManagedPolicy.fromMap(raw), pinSet: pinSet, accountAdded: accountAdded);
@@ -80,6 +81,24 @@ void main() {
     expect(_of(r, 'app_lock'), isNull, reason: 'PIN не требуется');
   });
 
+  test('политика Exchange: невыполненное — ошибка, непроверяемое названо', () {
+    FeedbackState? of(Map<String, DemandState> demands) {
+      const raw = {'org_name': 'Ромашка'};
+      return _of(
+          managedFeedback(raw, ManagedPolicy.fromMap(raw), pinSet: true, accountAdded: true, exchangePolicy: demands),
+          'exchange_policy');
+    }
+
+    expect(of(const {}), isNull);
+    final partly = of(const {'screen_lock': DemandState.met, 'letters': DemandState.unverifiable})!;
+    expect(partly.severity, FeedbackSeverity.info);
+    expect(partly.data, 'partly_verified');
+    expect(partly.message, 'met: screen_lock; the app cannot verify (enforce with MDM): letters');
+    final bad = of(const {'screen_lock': DemandState.notMet})!;
+    expect(bad.severity, FeedbackSeverity.error);
+    expect(bad.data, 'not_met');
+  });
+
   test('пределы KeyedAppState: ключ 100, текст и данные 1000 символов', () {
     final m = FeedbackState('k' * 150, FeedbackSeverity.error, 'm' * 1500, 'd' * 1200).toMap();
     expect((m['key']! as String).length, 100);
@@ -87,5 +106,22 @@ void main() {
     expect((m['data']! as String).length, 1000);
     expect(m['severity'], 2);
     expect(const FeedbackState('a', FeedbackSeverity.info, 'b').toMap(), {'key': 'a', 'severity': 1, 'message': 'b'});
+  });
+
+  test('отзыв ящика: «done» — только когда он стёрт', () {
+    const raw = {'account_email': 'ivanov@romashka.ru', 'wipe_account': true};
+    FeedbackState? of(bool erased) => _of(
+        managedFeedback(raw, ManagedPolicy.fromMap(raw), pinSet: true, accountAdded: !erased, accountErased: erased),
+        'account_wipe');
+    expect(of(false)!.data, 'pending');
+    expect(of(true)!.data, 'done');
+    expect(_of(_report(const {'wipe_account': true}), 'wipe_account')!.severity, FeedbackSeverity.error);
+  });
+
+  test('обязательная подпись без сертификата — ошибка в консоли', () {
+    const raw = {'account_email': 'ivanov@romashka.ru', 'require_smime_sign': true};
+    final l = managedFeedback(raw, ManagedPolicy.fromMap(raw), pinSet: true, accountAdded: true, signingReady: false);
+    expect(_of(l, 'smime_certificate')!.severity, FeedbackSeverity.error);
+    expect(_of(_report(raw), 'smime_certificate'), isNull);
   });
 }

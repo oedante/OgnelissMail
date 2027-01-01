@@ -21,6 +21,7 @@ import '../../../core/theme/app_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/common/account_avatar.dart' show distinctAccountInitials;
 import '../../../widgets/common/hero_email_transition.dart';
 import 'package:flutter/services.dart';
@@ -69,6 +70,7 @@ import '../../../services/notifications/account_notify_mode.dart' show FolderNot
 import '../../../widgets/common/peek_card.dart';
 import '../../../widgets/ui/action_sheet.dart' show showChoiceSheet;
 import '../../../widgets/common/inline_notice.dart' show showInlineError, showInlineNotice, quietError, quietNotice;
+import '../../../widgets/common/adaptive_layout.dart' show AdaptiveLayout;
 import '../../../widgets/common/tile_grid.dart';
 import '../../../widgets/navigation/section_nav.dart';
 import '../../../core/utils/reorder_index.dart';
@@ -97,7 +99,7 @@ class MailDrawer extends ConsumerWidget {
   /// есть куда сжаться (26.12.2026: при нескольких ящиках папок не было
   /// видно совсем).
   static const _minFolderRows = 4;
-  static const _folderRow = 48.0;
+  static double _folderRow(BuildContext context) => UiZoom.tap(context);
 
   /// Закрыть выдвижное меню после выбора (у постоянной панели — ничего).
   void _close(BuildContext context) {
@@ -194,21 +196,19 @@ class MailDrawer extends ConsumerWidget {
       );
     }
 
-    // Чьи папки в меню, когда в ленте письма нескольких ящиков, — видно в
-    // заголовке: дерево — у последнего открытого ящика.
-    final multi = accounts.length > 1 && (isAllAccounts || activeGroupId != null);
-    final foldersTitle = multi && activeAccount != null
-        ? '${l10n.tr('folders')} · ${ref.watch(accountLabelsProvider)[activeAccount.id] ?? activeAccount.displayName}'
-        : l10n.tr('folders');
+    // В ленте письма нескольких ящиков — папки каждого своей веткой (отзыв с
+    // форума 28.12.2026: «при включённом виде всех ящиков отображаются папки
+    // только одной почты»).
+    final many = _treeAccounts(ref);
+    final withFolders = [for (final a in many) if (TransportCapabilities.forAccount(a).serverFolders) a];
     // «Новая папка» — в полосе «Папки»: в строке «Входящих» кнопка съедала
     // название на узкой панели и при крупном шрифте.
-    final newFolder = activeAccount != null &&
-            TransportCapabilities.forAccount(activeAccount).serverFolders &&
-            (foldersAsync.value ?? const <FolderModel>[]).isNotEmpty
+    final newFolder = withFolders.isNotEmpty &&
+            (many.length > 1 || (foldersAsync.value ?? const <FolderModel>[]).isNotEmpty)
         ? IconButton(
             tooltip: l10n.tr('newFolder'),
             icon: Icon(AppIcons.create_new_folder, size: 20, color: theme.colorScheme.primary),
-            onPressed: () => _createFolder(context, ref, l10n),
+            onPressed: () => unawaited(_newFolder(context, ref, l10n, withFolders)),
           )
         : null;
     final content = LayoutBuilder(builder: (context, box) {
@@ -216,76 +216,17 @@ class MailDrawer extends ConsumerWidget {
       // другом — всё одной прокруткой, иначе папок не видно, а ряд ящиков
       // уходил за край.
       final low = box.maxHeight < 560;
-      final parts = <Widget>[
-            if (wide) low ? SectionNav(onNavigate: docked ? null : () => Navigator.of(context).pop()) : top(box.maxHeight * 0.55),
-            // Папки — сверху и прокручиваются; «Избранное» — внизу, над
-            // ящиками, под большим пальцем: частые разделы не нужно искать
-            // вверху экрана (09.10.2026).
-            // Разделы меню — «Папки», «Избранное», «Аккаунты» — с полосой-
-            // заголовком на более тёмной подложке: раньше всё сливалось в
-            // один список (замечание 09.10.2026).
-            // «Избранное» — внизу и на планшете с компьютером (2.6.4).
-            if (foldersShown)
-              _DrawerBand(
-                title: foldersTitle,
-                // Раздел сворачивается (29.11.2026, просьба владельца: свернуть
-                // папки и пользоваться только умными папками).
-                collapsed: foldersCollapsed,
-                onToggle: () => unawaited(ref.read(drawerCollapsedSectionsProvider.notifier).toggle(DrawerSectionsNotifier.folders)),
-                onHide: () => hide(DrawerSection.folders),
-                trailing: newFolder == null
-                    ? pin
-                    : Row(mainAxisSize: MainAxisSize.min, children: [newFolder, ?pin]),
-              )
-            // «Папки» убраны — значок закрепления остаётся на своём месте.
-            else if (pin != null)
-              Align(alignment: AlignmentDirectional.centerEnd, child: pin),
-            // Папки и «Избранное» делят место до ряда ящиков: папкам — не
-            // меньше четырёх строк, «Избранному» — своей высоты, дальше
-            // прокрутка ([_MiddleLayout]). Папки свёрнуты — «Избранному» всё
-            // место. Места совсем мало — всё в одной прокрутке.
-            if (low)
-              ...middle(context, ref).flat()
-            else
-              Expanded(child: LayoutBuilder(builder: (context, mid) {
-                final m = middle(context, ref);
-                if (mid.maxHeight < m.needed) return ListView(padding: EdgeInsets.zero, children: m.flat());
-                Widget list(List<Widget> items, {bool shrink = true}) =>
-                    ListView(shrinkWrap: shrink, padding: EdgeInsets.zero, children: items);
-                return CustomMultiChildLayout(
-                  delegate: _MiddleLayout(),
-                  children: [
-                    if (m.folders != null)
-                      LayoutId(id: _Mid.folders, child: list(m.folders!, shrink: false)),
-                    if (favoritesShown) LayoutId(id: _Mid.favBand, child: favoritesBand),
-                    if (favoriteTiles.isNotEmpty) LayoutId(id: _Mid.fav, child: list(favoriteTiles)),
-                  ],
-                );
-              })),
-            if (!settingsElsewhere) ...[
-              Divider(height: 1, thickness: 1, color: theme.colorScheme.outlineVariant),
-              ListTile(
-                key: const ValueKey('drawer_settings_row'),
-                leading: const Icon(AppIcons.settings),
-                title: Text(l10n.tr('settings')),
-                onTap: () {
-                  _close(context);
-                  context.push('/settings');
-                },
-              ),
-            ],
-            // Тема на закреплённой панели (планшет, компьютер) — в меню «⋮»
-            // ленты: нужна редко, а место у панели — папкам (оценка
-            // интерфейса 12.11.2026).
-            // «Добавить аккаунт» убран из меню: он есть в настройках
-            // («Аккаунты»), а здесь занимал строку внизу (замечание 06.10.2026).
-            // Ящики — ВНИЗУ, под большим пальцем (как частые кнопки в Ogneliss
-            // Dialer): раньше ряд аватарок был в самом верху меню, и до него
-            // приходилось тянуться через весь экран (09.10.2026).
-            // Один ящик — панель ящиков не нужна (10.10.2026): выбирать не из
-            // чего, а настройки доступны через «Ещё».
+      // Ящики — ВНИЗУ, под большим пальцем (как частые кнопки в Ogneliss
+      // Dialer): раньше ряд аватарок был в самом верху меню, и до него
+      // приходилось тянуться через весь экран (09.10.2026).
+      // Один ящик — панель ящиков не нужна (10.10.2026): выбирать не из
+      // чего, а настройки доступны через «Ещё».
+      // Планшет — наоборот, сверху (отзыв с форума 28.12.2026: «переключаться
+      // внизу на планшете очень неудобно»): его держат двумя руками за края.
+      final boxesOnTop = wide && !AppBottomBar.desktopPlatform && AdaptiveLayout.isTablet(context);
+      final mailboxes = <Widget>[
             if (accounts.length > 1) ...[
-              _DrawerBand(shadowUp: true, title: l10n.tr('accounts')),
+              _DrawerBand(shadowUp: !boxesOnTop, title: l10n.tr('accounts')),
               // ── Имя + email ──
               if (activeAccount != null && !isAllAccounts)
                 Padding(
@@ -380,8 +321,8 @@ class MailDrawer extends ConsumerWidget {
                             name: ref.watch(accountLabelsProvider)[account.id] ?? account.email,
                             selected: isActive,
                             Container(
-                              // Клетка 48: удобно пальцу (было 44).
-                              margin: const EdgeInsets.all(2),
+                              // Клетка 48 точек экрана: удобно пальцу (было 44).
+                              margin: EdgeInsets.all(2 + (UiZoom.tap(context) - 48) / 2),
                               padding: const EdgeInsets.all(1),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
@@ -416,6 +357,72 @@ class MailDrawer extends ConsumerWidget {
                 ),
               ),
             ],
+      ];
+      final parts = <Widget>[
+            if (boxesOnTop) ...mailboxes,
+            if (wide) low ? SectionNav(onNavigate: docked ? null : () => Navigator.of(context).pop()) : top(box.maxHeight * 0.55),
+            // Папки — сверху и прокручиваются; «Избранное» — внизу, над
+            // ящиками, под большим пальцем: частые разделы не нужно искать
+            // вверху экрана (09.10.2026).
+            // Разделы меню — «Папки», «Избранное», «Аккаунты» — с полосой-
+            // заголовком на более тёмной подложке: раньше всё сливалось в
+            // один список (замечание 09.10.2026).
+            // «Избранное» — внизу и на планшете с компьютером (2.6.4).
+            if (foldersShown)
+              _DrawerBand(
+                title: l10n.tr('folders'),
+                // Раздел сворачивается (29.11.2026, просьба владельца: свернуть
+                // папки и пользоваться только умными папками).
+                collapsed: foldersCollapsed,
+                onToggle: () => unawaited(ref.read(drawerCollapsedSectionsProvider.notifier).toggle(DrawerSectionsNotifier.folders)),
+                onHide: () => hide(DrawerSection.folders),
+                trailing: newFolder == null
+                    ? pin
+                    : Row(mainAxisSize: MainAxisSize.min, children: [newFolder, ?pin]),
+              )
+            // «Папки» убраны — значок закрепления остаётся на своём месте.
+            else if (pin != null)
+              Align(alignment: AlignmentDirectional.centerEnd, child: pin),
+            // Папки и «Избранное» делят место до ряда ящиков: папкам — не
+            // меньше четырёх строк, «Избранному» — своей высоты, дальше
+            // прокрутка ([_MiddleLayout]). Папки свёрнуты — «Избранному» всё
+            // место. Места совсем мало — всё в одной прокрутке.
+            if (low)
+              ...middle(context, ref).flat()
+            else
+              Expanded(child: LayoutBuilder(builder: (context, mid) {
+                final m = middle(context, ref);
+                if (mid.maxHeight < m.needed(context)) return ListView(padding: EdgeInsets.zero, children: m.flat());
+                Widget list(List<Widget> items, {bool shrink = true}) =>
+                    ListView(shrinkWrap: shrink, padding: EdgeInsets.zero, children: items);
+                return CustomMultiChildLayout(
+                  delegate: _MiddleLayout(MailDrawer._folderRow(context)),
+                  children: [
+                    if (m.folders != null)
+                      LayoutId(id: _Mid.folders, child: list(m.folders!, shrink: false)),
+                    if (favoritesShown) LayoutId(id: _Mid.favBand, child: favoritesBand),
+                    if (favoriteTiles.isNotEmpty) LayoutId(id: _Mid.fav, child: list(favoriteTiles)),
+                  ],
+                );
+              })),
+            if (!settingsElsewhere) ...[
+              Divider(height: 1, thickness: 1, color: theme.colorScheme.outlineVariant),
+              ListTile(
+                key: const ValueKey('drawer_settings_row'),
+                leading: const Icon(AppIcons.settings),
+                title: Text(l10n.tr('settings')),
+                onTap: () {
+                  _close(context);
+                  context.push('/settings');
+                },
+              ),
+            ],
+            // Тема на закреплённой панели (планшет, компьютер) — в меню «⋮»
+            // ленты: нужна редко, а место у панели — папкам (оценка
+            // интерфейса 12.11.2026).
+            // «Добавить аккаунт» убран из меню: он есть в настройках
+            // («Аккаунты»), а здесь занимал строку внизу (замечание 06.10.2026).
+            if (!boxesOnTop) ...mailboxes,
           ];
       return SafeArea(
         child: low
@@ -521,7 +528,8 @@ class MailDrawer extends ConsumerWidget {
     if (!hidden.contains(DrawerQuickItem.allMail)) {
       tiles.add(fav(DrawerQuickItem.allMail.name,
         icon: AppIcons.mail,
-        label: l10n.allMail,
+        // Рядом с «Все ящики» видно, что это — один ящик (01.01.2027).
+        label: accountCount > 1 ? l10n.tr('allMailOfBox') : l10n.allMail,
         count: activeAccount == null
             ? null
             : ref.watch(unifiedUnreadByKeyProvider(activeAccount.id)).value,
@@ -803,9 +811,73 @@ class MailDrawer extends ConsumerWidget {
     return n > 0 ? n : null;
   }
 
+  /// Ящики, письма которых сейчас в ленте: группа, «Все ящики» или один.
+  static List<AccountModel> _treeAccounts(WidgetRef ref) {
+    final ids = smartViewAccounts(ref.watch).toSet();
+    return [for (final a in ref.watch(accountsProvider)) if (ids.contains(a.id)) a];
+  }
+
+  /// Папки ящика: открытый ящик меню уже держит, у ветки другого — свой поток.
+  static List<FolderModel> _foldersOf(WidgetRef ref, String accountId) =>
+      (ref.read(activeAccountProvider)?.id == accountId
+              ? ref.read(foldersProvider)
+              : ref.read(accountFoldersProvider(accountId)))
+          .value ??
+      const <FolderModel>[];
+
   List<Widget> _buildFolderSection(BuildContext context, WidgetRef ref, AppLocalizations l10n,
       ThemeData theme, AsyncValue<List<FolderModel>> foldersAsync) {
-    final account = ref.watch(activeAccountProvider);
+    final many = _treeAccounts(ref);
+    if (many.length < 2) {
+      return _accountFolders(context, ref, l10n, theme, foldersAsync, ref.watch(activeAccountProvider));
+    }
+    final collapsed = ref.watch(collapsedFoldersProvider);
+    return [
+      for (final a in many) ...[
+        _FolderTile(
+          key: Key('drawer_account_${a.id}'),
+          icon: AppIcons.alternate_email,
+          label: ref.watch(accountLabelsProvider)[a.id] ?? a.email,
+          count: switch (ref.watch(unifiedUnreadByKeyProvider(a.id)).value ?? 0) { 0 => null, final n => n },
+          countIsUnread: true,
+          hasChildren: true,
+          expanded: !collapsed.contains(CollapsedFoldersNotifier.key(a.id, '')),
+          onToggle: () => ref.read(collapsedFoldersProvider.notifier).toggle(a.id, ''),
+          onTap: () => ref.read(collapsedFoldersProvider.notifier).toggle(a.id, ''),
+        ),
+        if (!collapsed.contains(CollapsedFoldersNotifier.key(a.id, '')))
+          ..._accountFolders(context, ref, l10n, theme, ref.watch(accountFoldersProvider(a.id)), a, depth: 1),
+      ],
+      // Очередь отправки общая для всех ящиков — одной строкой.
+      _outboxTile(context, ref, l10n, 0, selected: false),
+      const SizedBox(height: Space.s),
+    ];
+  }
+
+  /// «Исходящие» (21.11.2026, как в Outlook): письма к отправке — с
+  /// отсчётом, отложенные и не отправленные; отправленные пропадают.
+  /// Открывается в ленте, как любая папка.
+  Widget _outboxTile(BuildContext context, WidgetRef ref, AppLocalizations l10n, int indent, {required bool selected}) =>
+      _FolderTile(
+        icon: AppIcons.outbox,
+        label: l10n.tr('outbox'),
+        indent: indent,
+        count: ref.watch(outboxCountProvider),
+        countColor: ref.watch(outboxItemsProvider).value?.any((i) => i.failed) ?? false
+            ? Theme.of(context).colorScheme.error
+            : null,
+        onToggle: () {},
+        isSelected: selected,
+        onTap: () {
+          openOutboxFolder(ref);
+          _close(context);
+        },
+      );
+
+  /// Дерево папок одного ящика; [depth] = 1 — веткой под строкой ящика.
+  List<Widget> _accountFolders(BuildContext context, WidgetRef ref, AppLocalizations l10n, ThemeData theme,
+      AsyncValue<List<FolderModel>> foldersAsync, AccountModel? account, {int depth = 0}) {
+    final grouped = depth > 0;
     return foldersAsync.when(
       loading: () => const [Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: CircularProgressIndicator()))],
       error: (_, _) => [Padding(padding: const EdgeInsets.all(Space.xl), child: Center(child: Text(l10n.tr('errorLoading'))))],
@@ -843,27 +915,12 @@ class MailDrawer extends ConsumerWidget {
         final unified = ref.watch(unifiedModeProvider);
         final selectedId = unified ? null : ref.watch(selectedFolderIdProvider);
 
-        // «Исходящие» (21.11.2026, как в Outlook): письма к отправке — с
-        // отсчётом, отложенные и не отправленные; отправленные пропадают.
-        // Открывается в ленте, как любая папка. Своя папка «Исходящие» на
-        // сервере ящика (Exchange и часть IMAP, снимок владельца 22.11.2026)
-        // — она и есть: на её месте, без второй строки.
-        Widget outboxTile(int indent) => _FolderTile(
-              icon: AppIcons.outbox,
-              label: l10n.tr('outbox'),
-              indent: indent,
-              count: ref.watch(outboxCountProvider),
-              countColor: ref.watch(outboxItemsProvider).value?.any((i) => i.failed) ?? false
-                  ? theme.colorScheme.error
-                  : null,
-              onToggle: () {},
-              isSelected: selectedId == kOutboxFolderId ||
-                  folders.any((x) => x.id == selectedId && x.type == FolderType.outbox),
-              onTap: () {
-                openOutboxFolder(ref);
-                _close(context);
-              },
-            );
+        // Своя папка «Исходящие» на сервере ящика (Exchange и часть IMAP,
+        // снимок владельца 22.11.2026) — она и есть: на её месте, без второй
+        // строки. У нескольких ящиков — одна общая строка под ветками.
+        Widget outboxTile(int indent) => _outboxTile(context, ref, l10n, indent,
+            selected: selectedId == kOutboxFolderId ||
+                folders.any((x) => x.id == selectedId && x.type == FolderType.outbox));
         bool hasOutbox(Iterable<FolderModel> list) =>
             list.any((f) => f.type == FolderType.outbox || hasOutbox(tree.children[f.id] ?? const <FolderModel>[]));
         final serverOutbox = hasOutbox(tree.roots);
@@ -871,7 +928,7 @@ class MailDrawer extends ConsumerWidget {
         Iterable<Widget> branch(FolderModel f, int depth) sync* {
           final kids = tree.children[f.id] ?? const <FolderModel>[];
           if (f.type == FolderType.outbox) {
-            yield outboxTile(depth);
+            if (!grouped) yield outboxTile(depth);
             for (final c in kids) {
               yield* branch(c, depth + 1);
             }
@@ -907,13 +964,14 @@ class MailDrawer extends ConsumerWidget {
         // (раньше — отдельный раздел «Папки» и строка «Создать папку» внизу),
         // или порядок, расставленный пользователем.
         return [
-          for (final f in tree.roots) ...branch(f, 0),
+          for (final f in tree.roots) ...branch(f, depth),
           // Своей папки «Исходящие» у ящика нет — строкой в конце дерева.
-          if (!serverOutbox) outboxTile(0),
+          if (!grouped && !serverOutbox) outboxTile(0),
           if (hiddenCount > 0)
             _FolderTile(
-              key: const Key('drawer_hidden_folders'),
+              key: Key(grouped ? 'drawer_hidden_folders_${account?.id}' : 'drawer_hidden_folders'),
               icon: AppIcons.visibility_off,
+              indent: depth,
               label: l10n.tr('hiddenFoldersN').replaceAll('{n}', '$hiddenCount'),
               onTap: () {
                 _close(context);
@@ -926,6 +984,7 @@ class MailDrawer extends ConsumerWidget {
           if (account != null)
             _FolderTile(
               icon: AppIcons.campaign,
+              indent: depth,
               label: l10n.tr('subscriptionsTitle'),
               extra: HelpButton(
                 compact: true,
@@ -1123,8 +1182,8 @@ class MailDrawer extends ConsumerWidget {
         .write(FoldersCompanion(isFavorite: Value(value)));
   }
 
-  static bool _canManage(WidgetRef ref) {
-    final a = ref.read(activeAccountProvider);
+  static bool _canManage(WidgetRef ref, FolderModel folder) {
+    final a = _accountOf(ref, folder);
     return a != null && TransportCapabilities.forAccount(a).serverFolders;
   }
 
@@ -1138,7 +1197,7 @@ class MailDrawer extends ConsumerWidget {
     final theme = Theme.of(context);
     final canNotify = !FolderNotify.neverTypes.contains(folder.type);
     final muted = ref.read(folderNotifyOffProvider).contains(FolderNotify.key(folder.accountId, folder.id));
-    final manage = _canManage(ref);
+    final manage = _canManage(ref, folder);
     Future<void> toggleNotify() async {
       final all = ref.read(accountFoldersProvider(folder.accountId)).value ?? const <FolderModel>[];
       List<String> below(String id) => [
@@ -1205,7 +1264,10 @@ class MailDrawer extends ConsumerWidget {
             PeekAction(
               icon: AppIcons.create_new_folder,
               label: l10n.tr('newSubfolder'),
-              onTap: () => _createFolder(context, ref, l10n, parent: folder),
+              onTap: () {
+                final a = _accountOf(ref, folder);
+                if (a != null) unawaited(_createFolder(context, ref, l10n, a, parent: folder));
+              },
             ),
           if (!folder.isLocked && manage)
             PeekAction(
@@ -1404,11 +1466,11 @@ class MailDrawer extends ConsumerWidget {
 
   /// Выбор родительской папки: '' — корень ящика, null — отмена.
   /// [exclude] — папка, которую переносят (её и подпапки выбрать нельзя).
-  static Future<String?> _pickParent(BuildContext context, WidgetRef ref, AppLocalizations l10n,
+  static Future<String?> _pickParent(BuildContext context, WidgetRef ref, AppLocalizations l10n, String accountId,
       {required String title, FolderModel? exclude, String? current}) {
-    final folders = ref.read(foldersProvider).value ?? const <FolderModel>[];
+    final folders = _foldersOf(ref, accountId);
     final tree = _FolderTreeData.build(folders, const {},
-        order: ref.read(folderOrderProvider), accountId: ref.read(activeAccountProvider)?.id);
+        order: ref.read(folderOrderProvider), accountId: accountId);
     final rows = <(FolderModel, int)>[];
     void walk(FolderModel f, int depth) {
       if (exclude != null && f.id == exclude.id) return; // и всё поддерево
@@ -1438,12 +1500,31 @@ class MailDrawer extends ConsumerWidget {
     );
   }
 
+  /// «Новая папка» в полосе «Папки»: ящиков в меню несколько — сначала в каком.
+  Future<void> _newFolder(
+      BuildContext context, WidgetRef ref, AppLocalizations l10n, List<AccountModel> accounts) async {
+    final labels = ref.read(accountLabelsProvider);
+    final id = accounts.length == 1
+        ? accounts.first.id
+        : await showChoiceSheet<String>(
+            context,
+            title: l10n.tr('newFolder'),
+            entries: [
+              for (final a in accounts)
+                AppMenuEntry(value: a.id, icon: AppIcons.alternate_email, label: labels[a.id] ?? a.email),
+            ],
+          );
+    final account = accounts.where((a) => a.id == id).firstOrNull;
+    if (account == null || !context.mounted) return;
+    await _createFolder(context, ref, l10n, account);
+  }
+
   /// Новая папка: имя и где создать — в корне ящика или внутри другой папки
   /// ([parent] — сразу внутри неё, «Новая подпапка» из меню папки).
-  Future<void> _createFolder(BuildContext context, WidgetRef ref, AppLocalizations l10n,
+  Future<void> _createFolder(BuildContext context, WidgetRef ref, AppLocalizations l10n, AccountModel account,
       {FolderModel? parent}) async {
     final controller = TextEditingController();
-    final folders = ref.read(foldersProvider).value ?? const <FolderModel>[];
+    final folders = _foldersOf(ref, account.id);
     String parentId = parent?.id ?? '';
     final result = await showDialog<(String, String)>(
       context: context,
@@ -1469,7 +1550,7 @@ class MailDrawer extends ConsumerWidget {
                   title: Text(p == null ? l10n.tr('folderRoot') : _localizedFolderName(p, l10n)),
                   trailing: const Icon(AppIcons.chevron_right),
                   onTap: () async {
-                    final picked = await _pickParent(ctx, ref, l10n,
+                    final picked = await _pickParent(ctx, ref, l10n, account.id,
                         title: l10n.tr('folderParent'), current: parentId);
                     if (picked != null) setLocal(() => parentId = picked);
                   },
@@ -1490,8 +1571,6 @@ class MailDrawer extends ConsumerWidget {
     if (result == null || result.$1.isEmpty) return;
     if (!context.mounted) return; // меню закрыли, пока был открыт диалог
 
-    final account = ref.read(activeAccountProvider);
-    if (account == null) return;
     try {
       final ok = await ref.read(mailEngineServiceProvider)
           .createFolder(account, result.$1, parentId: result.$2.isEmpty ? null : result.$2);
@@ -1510,11 +1589,11 @@ class MailDrawer extends ConsumerWidget {
 
   /// Переместить папку внутрь другой или в корень ящика.
   Future<void> _moveFolder(BuildContext context, WidgetRef ref, FolderModel folder, AppLocalizations l10n) async {
-    final target = await _pickParent(context, ref, l10n,
+    final target = await _pickParent(context, ref, l10n, folder.accountId,
         title: l10n.tr('moveFolderTo'), exclude: folder, current: folder.parentId ?? '');
     if (target == null || target == (folder.parentId ?? '')) return;
     if (!context.mounted) return;
-    final account = ref.read(activeAccountProvider);
+    final account = _accountOf(ref, folder);
     if (account == null) return;
     try {
       final ok = await ref.read(mailEngineServiceProvider).moveFolder(account,
@@ -1560,7 +1639,7 @@ class MailDrawer extends ConsumerWidget {
     if (newName == null || newName.isEmpty || newName == folder.displayName) return;
     if (!context.mounted) return; // меню закрыли, пока был открыт диалог
 
-    final account = ref.read(activeAccountProvider);
+    final account = _accountOf(ref, folder);
     try {
       if (account != null && TransportCapabilities.forAccount(account).serverFolders) {
         final ok = await ref.read(mailEngineServiceProvider).renameFolder(account, folderId: folder.id, newName: newName);
@@ -1596,7 +1675,7 @@ class MailDrawer extends ConsumerWidget {
     if (!confirmed) return;
     if (!context.mounted) return; // меню закрыли, пока был открыт диалог
 
-    final account = ref.read(activeAccountProvider);
+    final account = _accountOf(ref, folder);
     try {
       if (account != null && TransportCapabilities.forAccount(account).serverFolders) {
         final ok = await ref.read(mailEngineServiceProvider).deleteFolder(account, folderId: folder.id);
@@ -1633,9 +1712,24 @@ class MailDrawer extends ConsumerWidget {
     // и папка подсвечивалась, а письма оставались от группы (26.12.2026).
     ref.read(activeGroupIdProvider.notifier).state = null;
     ref.read(allAccountsModeProvider.notifier).state = false;
-    ref.read(unifiedModeProvider.notifier).state = false;
-    ref.read(selectedFolderIdProvider.notifier).state = folder.id;
     ref.read(mailFilterProvider.notifier).state = MailFilter.none;
+    final unified = ref.read(unifiedModeProvider.notifier);
+    final selected = ref.read(selectedFolderIdProvider.notifier);
+    void show() {
+      unified.state = false;
+      selected.state = folder.id;
+    }
+
+    if (ref.read(activeAccountProvider)?.id == folder.accountId) {
+      show();
+    } else {
+      // Папка другого ящика (веткой в «Все ящики»). Сначала без папки: смена
+      // ящика с открытой папкой подбирает «такую же» у нового
+      // (folder_follow.dart), а здесь папка выбрана явно.
+      selected.state = null;
+      unified.state = true;
+      unawaited(ref.read(settingsProvider.notifier).setActiveAccountId(folder.accountId).then((_) => show()));
+    }
     _close(context);
 
     // ВАЖНО: открытие папки не ждёт синхронизации. Письма показываются
@@ -1862,8 +1956,8 @@ class _DrawerMiddle {
 
   /// Меньше этой высоты части друг над другом не помещаются: четыре строки
   /// папок, полоса «Избранного» и ряд плиток.
-  double get needed =>
-      (folders == null ? 0.0 : MailDrawer._minFolderRows * MailDrawer._folderRow) +
+  double needed(BuildContext context) =>
+      (folders == null ? 0.0 : MailDrawer._minFolderRows * MailDrawer._folderRow(context)) +
       (favoritesBand == null ? 0.0 : 52.0) +
       (favorites.isEmpty ? 0.0 : 72.0);
 }
@@ -1874,6 +1968,9 @@ enum _Mid { folders, favBand, fav }
 /// высота, но не больше 60 % места, пока рядом папки; папки занимают всё
 /// остальное. «Избранное» прижато к низу.
 class _MiddleLayout extends MultiChildLayoutDelegate {
+  final double folderRow;
+  _MiddleLayout(this.folderRow);
+
   @override
   void performLayout(Size size) {
     double lay(_Mid id, double maxHeight, {bool fill = false}) {
@@ -1888,7 +1985,7 @@ class _MiddleLayout extends MultiChildLayoutDelegate {
     final fav = lay(
         _Mid.fav,
         hasChild(_Mid.folders)
-            ? min(size.height * 0.6, free - MailDrawer._minFolderRows * MailDrawer._folderRow)
+            ? min(size.height * 0.6, free - MailDrawer._minFolderRows * folderRow)
             : free);
     lay(_Mid.folders, free - fav, fill: true);
 
@@ -1902,7 +1999,7 @@ class _MiddleLayout extends MultiChildLayoutDelegate {
   }
 
   @override
-  bool shouldRelayout(_MiddleLayout old) => false;
+  bool shouldRelayout(_MiddleLayout old) => old.folderRow != folderRow;
 }
 
 /// Тайл папки (и пункта избранного). У папки с подпапками — стрелка
@@ -2013,10 +2110,11 @@ class _FolderTile extends StatelessWidget {
                       },
                     )
                   // Место стрелки у листьев — чтобы числа стояли в одну колонку.
-                  : const SizedBox(width: Sizes.tapTarget),
+                  : SizedBox(width: UiZoom.tap(context)),
           ],
         ),
         dense: true,
+        minTileHeight: UiZoom.tap(context),
         onTap: () {
           // Двойной щелчок по папке с подпапками — свернуть или развернуть,
           // как в Outlook (компьютер, 14.11.2026); первый щелчок открыл папку.
@@ -2056,7 +2154,7 @@ class _FavoritesEditor extends ConsumerWidget {
     // Отборы писем — умные папки, отдельной группой.
     final mailItems = <(DrawerQuickItem, IconData, String)>[
       if (accountCount > 1) (DrawerQuickItem.allAccounts, AppIcons.all_inbox, l10n.tr('allAccounts')),
-      (DrawerQuickItem.allMail, AppIcons.mail, l10n.allMail),
+      (DrawerQuickItem.allMail, AppIcons.mail, accountCount > 1 ? l10n.tr('allMailOfBox') : l10n.allMail),
       (DrawerQuickItem.triage, AppIcons.playlist_add_check, l10n.tr('triageTitle')),
     ];
     final appItems = <(DrawerQuickItem, IconData, String)>[
@@ -2093,6 +2191,7 @@ class _FavoritesEditor extends ConsumerWidget {
     Widget row(String key, IconData icon, String label, {required bool on, required void Function(bool on) set}) =>
         ListTile(
           dense: true,
+          minTileHeight: UiZoom.tap(context),
           leading: Icon(icon),
           title: Text(label),
           onTap: () => set(!on),
@@ -2133,6 +2232,7 @@ class _FavoritesEditor extends ConsumerWidget {
     Iterable<Widget> folderRows(FolderModel f, int depth) sync* {
       yield ListTile(
         dense: true,
+        minTileHeight: UiZoom.tap(context),
         contentPadding: EdgeInsetsDirectional.only(start: Space.l + depth.clamp(0, 5) * 18.0, end: Space.s),
         leading: Icon(folderIconOf(f), size: 22),
         title: Text(MailDrawer._localizedFolderName(f, l10n), maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -2183,6 +2283,7 @@ class _FavoritesEditor extends ConsumerWidget {
               ListTile(
                 key: const ValueKey('favSmartFolders'),
                 dense: true,
+                minTileHeight: UiZoom.tap(context),
                 leading: const Icon(AppIcons.tune),
                 title: Text(l10n.tr('smartFoldersManage')),
                 subtitle: Text(l10n.tr('smartFoldersManageHint')),
@@ -2241,6 +2342,7 @@ class _FavoritesEditor extends ConsumerWidget {
                 return ListTile(
                   key: ValueKey('favOrder_${e.key}'),
                   dense: true,
+                  minTileHeight: UiZoom.tap(context),
                   leading: Icon(e.icon),
                   title: Text(e.label, maxLines: 1, overflow: TextOverflow.ellipsis),
                   trailing: ReorderableDragStartListener(
@@ -2395,7 +2497,7 @@ class _FolderOrderSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final folders = ref.watch(foldersProvider).value ?? const <FolderModel>[];
+    final folders = ref.watch(accountFoldersProvider(accountId)).value ?? const <FolderModel>[];
     final order = ref.watch(folderOrderProvider);
     final tree = _FolderTreeData.build(folders, const {}, order: order, accountId: accountId);
     final ids = {for (final f in folders) f.id};

@@ -7,6 +7,7 @@
 
 import '../../../core/constants/exchange_feature.dart';
 import '../../../services/notifications/account_notify_mode.dart' show ConversationNotify, FolderNotify;
+import '../../../services/mail/auto_responder_service.dart';
 import '../../../services/mail/special_folders.dart';
 import '../../../services/mail/own_addresses.dart';
 import '../../../services/device/phone_mirror_service.dart' show phoneMirrorProvider;
@@ -22,8 +23,9 @@ import '../../../services/mail/oauth/oauth_revocation.dart';
 import '../../../services/mail/transport_capabilities.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'dart:math' show min;
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:drift/drift.dart';
@@ -48,12 +50,23 @@ import '../../../services/mail/conversation_counter.dart';
 import '../../../services/mail/focus_mode_service.dart' show focusModeProvider;
 import '../../../services/security/smime_service.dart' show smimeServiceProvider;
 import '../../../services/security/managed_config.dart';
+import '../../../services/security/remote_wipe_service.dart' show remoteWipeProvider;
+import '../../../services/security/remote_wipe_tasks.dart';
+import '../../../services/assignments/assignment_service.dart' show AssignmentService;
+import '../../../services/mail/draft_files.dart' show DraftFiles;
+import '../../../services/notifications/ios_notify_extension.dart' show IosNotifyExtension;
+import '../../../services/notifications/notification_service.dart' show notificationServiceProvider;
+import '../../../services/notifications/reminder_scheduler_service.dart' show reminderSchedulerProvider;
+import '../../../services/home_widget_service.dart' show HomeWidgetService;
+import '../../compose/minimized_compose.dart' show minimizedComposeProvider;
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../services/mail/draft_sync_service.dart' show DraftSyncService;
 import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/encoded_words.dart';
 import 'smart_folders.dart';
 import '../../../services/mail/mail_search_query.dart';
+import '../../../services/background/work_scheduler.dart';
+import '../../../services/search/attachment_text_index.dart' show attachmentTextIndexProvider;
 
 // ════════════════════════ АККАУНТЫ ════════════════════════
 
@@ -256,50 +269,19 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
         AppLogger.info('Ящики скрыты правилами организации: ${blocked.length}');
       }
 
+      // Ящик ждёт удалённого стирания (команда принята, очистка прервалась
+      // или ещё идёт): в приложении его уже нет, синхронизации тоже.
+      final wiping = RemoteWipeTasks.pending();
+
       state = rows
-          .where((r) => !exchangeHidden(AccountType.values[r.type]) && policy.allowsAccount(r.email))
-          .map((row) => AccountModel(
-            id: row.id,
-            type: AccountType.values[row.type],
-            email: row.email,
-            displayName: row.displayName,
-            username: row.username,
-            domain: row.domain,
-            exchangeServer: row.exchangeServer,
-            exchangeAuthMethod: row.exchangeAuthMethod != null
-                ? ExchangeAuthMethod.values[row.exchangeAuthMethod!]
-                : null,
-            ewsUrl: row.ewsUrl,
-            imapServer: row.imapServer,
-            imapPort: row.imapPort,
-            imapEncryption: row.imapEncryption != null
-                ? EncryptionType.values[row.imapEncryption!]
-                : null,
-            smtpServer: row.smtpServer,
-            smtpPort: row.smtpPort,
-            smtpEncryption: row.smtpEncryption != null
-                ? EncryptionType.values[row.smtpEncryption!]
-                : null,
-            syncInterval: SyncInterval.values[row.syncInterval],
-            syncOnlyWifi: row.syncOnlyWifi,
-            // Предел организации (MDM max_sync_days, 2.2.0).
-            syncDays: _policy().capSyncDays(row.syncDays),
-            isActive: row.isActive,
-            authFailedAt: row.authFailedAt,
-            sharedMailboxEmail: row.sharedMailboxEmail,
-            parentAccountId: row.parentAccountId,
-            accountKind: row.accountKind,
-            isPrimary: row.isPrimary,
-            // Цвета прежней яркой палитры (и старый жёлтый по умолчанию) —
-            // приглушённые; свои цвета вне палитры не трогаем.
-            colorValue: _mutedColors[row.colorValue] ?? row.colorValue,
-            avatarUrl: row.avatarUrl,
-            signatureId: row.signatureId,
-            certificatePath: row.certificatePath,
-            createdAt: row.createdAt,
-            lastSyncAt: row.lastSyncAt,
-            unreadCount: row.unreadCount,
-          )).toList();
+          .where((r) =>
+              !exchangeHidden(AccountType.values[r.type]) &&
+              policy.allowsAccount(r.email) &&
+              // Отозван организацией: стирается (RemoteWipeService.obeyPolicy).
+              !policy.revoked(r.email) &&
+              !RemoteWipeTasks.blocks(r.id, parentId: r.parentAccountId, tasks: wiping))
+          .map(_modelOf)
+          .toList();
 
       // Приглушённые цвета — в базу (один раз).
       for (final r in rows) {
@@ -317,6 +299,50 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
       if (!_firstLoad.isCompleted) _firstLoad.complete();
     }
   }
+
+  /// Ящик из строки базы.
+  AccountModel _modelOf(Account row) => AccountModel(
+        id: row.id,
+        type: AccountType.values[row.type],
+        email: row.email,
+        displayName: row.displayName,
+        username: row.username,
+        domain: row.domain,
+        exchangeServer: row.exchangeServer,
+        exchangeAuthMethod: row.exchangeAuthMethod != null
+            ? ExchangeAuthMethod.values[row.exchangeAuthMethod!]
+            : null,
+        ewsUrl: row.ewsUrl,
+        imapServer: row.imapServer,
+        imapPort: row.imapPort,
+        imapEncryption: row.imapEncryption != null
+            ? EncryptionType.values[row.imapEncryption!]
+            : null,
+        smtpServer: row.smtpServer,
+        smtpPort: row.smtpPort,
+        smtpEncryption: row.smtpEncryption != null
+            ? EncryptionType.values[row.smtpEncryption!]
+            : null,
+        syncInterval: SyncInterval.values[row.syncInterval],
+        syncOnlyWifi: row.syncOnlyWifi,
+        // Предел организации (MDM max_sync_days, 2.2.0).
+        syncDays: _policy().capSyncDays(row.syncDays),
+        isActive: row.isActive,
+        authFailedAt: row.authFailedAt,
+        sharedMailboxEmail: row.sharedMailboxEmail,
+        parentAccountId: row.parentAccountId,
+        accountKind: row.accountKind,
+        isPrimary: row.isPrimary,
+        // Цвета прежней яркой палитры (и старый жёлтый по умолчанию) —
+        // приглушённые; свои цвета вне палитры не трогаем.
+        colorValue: _mutedColors[row.colorValue] ?? row.colorValue,
+        avatarUrl: row.avatarUrl,
+        signatureId: row.signatureId,
+        certificatePath: row.certificatePath,
+        createdAt: row.createdAt,
+        lastSyncAt: row.lastSyncAt,
+        unreadCount: row.unreadCount,
+      );
 
   /// Цвета аккаунтов: различимые, белый текст читается на каждом.
   /// Первые восемь — прежние (порядок не менять: по нему раздаются цвета
@@ -416,6 +442,12 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
     if (!account.isOnlineArchive && !mdm.allowsAccount(account.email)) {
       throw AccountNotAllowedException(domains: mdm.allowedDomains.join(', '));
     }
+    if (mdm.revoked(account.email)) throw const AccountRevokedException();
+    // Ждёт полная очистка: новый ящик стёрла бы и она — сначала закончить.
+    if (RemoteWipeTasks.devicePending &&
+        !await (_ref?.read(remoteWipeProvider).resume() ?? Future.value(false))) {
+      throw const AuthException(technicalMessage: 'не завершена удалённая очистка устройства');
+    }
     // Защита от дублей: один и тот же email повторно не добавляем. Архив
     // Exchange (1.6.49) — с адресом основного ящика: для него — по id.
     final dup = account.isOnlineArchive
@@ -501,7 +533,8 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
   /// данные ящика не должны оставаться на устройстве после его удаления.
   Future<void> removeAccount(String accountId) async {
     // Ящик организации закреплён (MDM account_locked): не удаляется ни
-    // откуда (экран ящика, меню, ссылки).
+    // откуда (экран ящика, меню, ссылки). Команда администратора стирает и
+    // его — другим входом ([eraseByCommand]).
     final locked = state.where((a) => a.id == accountId).firstOrNull;
     if (locked != null && _policy().lockedAccount(locked.email)) {
       AppLogger.info('MDM: ящик организации закреплён — не удаляется');
@@ -512,13 +545,75 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
     for (final child in state.where((a) => a.parentAccountId == accountId).toList()) {
       await removeAccount(child.id);
     }
+    await _erase(accountId, byCommand: false);
+  }
+
+  /// Стереть ящик и его общие ящики по команде сервера (удалённое стирание).
+  /// Запрет `account_locked` здесь не действует: он — для человека, а
+  /// команду дал администратор. Список ящиков берётся из базы: в памяти
+  /// скрытых ящиков (ждут стирания, чужой домен) нет.
+  ///
+  /// true — данных ящика на устройстве не осталось (проверено); false —
+  /// нужен повтор. Повтор безвреден, в том числе когда строк уже нет.
+  Future<bool> eraseByCommand(String accountId) async {
+    var ok = true;
+    try {
+      final children = await (_db.select(_db.accounts)..where((a) => a.parentAccountId.equals(accountId))).get();
+      for (final c in children) {
+        if (c.id != accountId && !await eraseByCommand(c.id)) ok = false;
+      }
+    } catch (e, st) {
+      AppLogger.error('Стирание: список общих ящиков не прочитан', e, st);
+      ok = false;
+    }
+    return await _erase(accountId, byCommand: true) && ok;
+  }
+
+  /// Убрать из списка ящики, которые ждут удалённого стирания, — сразу, без
+  /// чтения базы.
+  void hideWiping() {
+    final tasks = RemoteWipeTasks.pending();
+    if (tasks.isEmpty) return;
+    final left = [
+      for (final a in state)
+        if (!RemoteWipeTasks.blocks(a.id, parentId: a.parentAccountId, tasks: tasks)) a,
+    ];
+    if (left.length != state.length) state = left;
+  }
+
+  /// Общий путь удаления ящика. true — всё, что относится к ящику, стёрто.
+  Future<bool> _erase(String accountId, {required bool byCommand}) async {
     // Ящик исчезает из приложения сразу (замечание 09.10.2026: удаление
     // «срабатывало со второго нажатия» — первое долго ждало сети и базы,
     // а на экране ничего не менялось). Синхронизация удалённого ящика больше
     // не запускается; данные стираются следом.
-    final removed = state.where((a) => a.id == accountId).firstOrNull;
-    state = state.where((a) => a.id != accountId).toList();
+    final shown = state.where((a) => a.id == accountId).firstOrNull;
+    var removed = shown;
+    if (shown != null) state = state.where((a) => a.id != accountId).toList();
+    // Шаг, который не удался, не отменяет остальные, но стирание по команде
+    // тогда не считается завершённым.
+    var ok = true;
+    var rowsGone = false;
+    Future<void> step(String what, Future<void> Function() run) async {
+      try {
+        await run();
+      } catch (e) {
+        ok = false;
+        AppLogger.warning('Удаление ящика: $what — $e');
+      }
+    }
+
     try {
+      if (removed == null) {
+        final row = await (_db.select(_db.accounts)..where((a) => a.id.equals(accountId))).getSingleOrNull();
+        if (row != null) removed = _modelOf(row);
+      }
+      final gone = removed;
+      // Сеанс ActiveSync — по адресу, а его после удаления строки не узнать.
+      if (gone != null) {
+        await step('сеанс ActiveSync', () async =>
+            (await SharedPreferences.getInstance()).remove('eassession_${gone.email.toLowerCase()}'));
+      }
       // Push (IMAP IDLE, EAS Ping, EWS) держит свои соединения: без остановки
       // он продолжал входить на сервер уже удалённого ящика.
       try {
@@ -527,10 +622,22 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
       try {
         _ref?.read(mailEngineServiceProvider).disconnect(accountId);
       } catch (_) {}
+      // Показанные и отложенные уведомления — с темами и отправителями.
+      try {
+        await _ref
+            ?.read(notificationServiceProvider)
+            .cancelAccount(accountId)
+            .timeout(const Duration(seconds: 10));
+      } catch (_) {}
       // Контакты и календарь ящика в телефоне — удалить вместе с ящиком.
       try {
-        if (removed != null) await _ref?.read(phoneMirrorProvider).forget(removed).timeout(const Duration(seconds: 20));
+        if (gone != null) await _ref?.read(phoneMirrorProvider).forget(gone).timeout(const Duration(seconds: 20));
       } catch (_) {}
+      // Файлы черновиков и поручений лежат в папках по их id — после
+      // удаления строк узнать, чьи они, нельзя.
+      final drafts = await _idsOf(
+          "SELECT id FROM emails WHERE account_id = ? AND attachments_json LIKE '%\"draftFile\"%'", [accountId]);
+      final works = await _idsOf('SELECT id FROM assignments WHERE account_id = ?', [accountId]);
       // Идущая синхронизация могла держать базу — несколько попыток.
       for (var attempt = 1;; attempt++) {
         try {
@@ -542,50 +649,143 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
           await Future<void>.delayed(Duration(seconds: attempt));
         }
       }
-      if (removed != null) {
+      rowsGone = true;
+      if (gone != null) {
         try {
-          await OAuthRevocation.revoke(removed, _secureStorage).timeout(const Duration(seconds: 10));
+          await OAuthRevocation.revoke(gone, _secureStorage).timeout(const Duration(seconds: 10));
         } catch (_) {}
       }
-      await _secureStorage.deleteAccountTokens(accountId);
-      await _secureStorage.deleteAccountPassword(accountId);
+      await step('пароли и токены', () async {
+        await _secureStorage.deleteAccountTokens(accountId);
+        await _secureStorage.deleteAccountPassword(accountId);
+      });
       // Закрытый ключ S/MIME и пароль к нему (07.11.2026, аудит: оставались
       // в защищённом хранилище после удаления ящика).
-      try {
-        await _ref?.read(smimeServiceProvider).removeIdentity(accountId);
-      } catch (_) {}
+      await step('ключ S/MIME', () async => _ref?.read(smimeServiceProvider).removeIdentity(accountId));
+      for (final id in drafts) {
+        if (!await DraftFiles.remove(id)) ok = false;
+      }
+      if (!await AssignmentService.removeFiles(works)) ok = false;
+      // Прошлый проход мог прерваться между строками и файлами: чьи они, уже
+      // не узнать — убираются все папки, которых нет в базе. Кроме самых
+      // свежих: у письма другого ящика папка появляется раньше строки.
+      if (byCommand) {
+        final live = await _idsOf('SELECT id FROM emails WHERE attachments_json IS NOT NULL', const []);
+        if (!await DraftFiles.sweep(live.toSet(), minAge: const Duration(minutes: 1))) ok = false;
+        final liveWorks = await _idsOf('SELECT id FROM assignments', const []);
+        if (!await AssignmentService.sweepFiles(liveWorks.toSet(), minAge: const Duration(minutes: 1))) ok = false;
+      }
       await clearSyncState(accountId);
       await DavPimService.forgetAccount(accountId);
       await OwnAddresses.forget(accountId);
       try {
+        final m = _ref?.read(minimizedComposeProvider);
+        if (m != null) {
+          await _ref?.read(minimizedComposeProvider.notifier).remove([
+            for (final l in m)
+              if (l.accountId == accountId) l.draftId,
+          ]);
+        }
+      } catch (_) {}
+      await step('настройки ящика', () async {
         final p = await SharedPreferences.getInstance();
-        await p.remove('eas_policy_$accountId');
         // Уведомления по папкам этого ящика (1.7.2).
         await FolderNotify.forgetAccount(p, accountId);
         // Беседы без уведомлений (1.8.13).
         await ConversationNotify.forgetAccount(p, accountId);
         // Выбранные вручную папки «Архив» и «Спам» (1.7.2+106).
         await SpecialFolders.forgetAccount(p, accountId);
-      } catch (_) {}
-      try {
-        await _ref?.read(attachmentCacheProvider).removeForAccount(accountId);
-      } catch (_) {}
+        await _forgetPrefs(p, accountId);
+        _ref?.invalidate(autoResponderProvider);
+      });
+      await step('кэш вложений', () async {
+        final cache = _ref?.read(attachmentCacheProvider);
+        if (cache == null) return;
+        // Команда приходит и в фоне, и до загрузки индекса при запуске.
+        if (byCommand) await cache.ensureLoaded();
+        await cache.removeForAccount(accountId);
+      });
 
       state = state.where((a) => a.id != accountId).toList();
       AppLogger.info('Аккаунт и все данные удалены: $accountId');
       // Последний ящик удалён — администратор устройства (тайм-аут экрана по
       // политике) больше не нужен и мешал бы удалить приложение.
-      if (state.isEmpty) {
+      // Команда может прийти раньше, чем список загрузился, — смотрим в базу.
+      if (byCommand ? (await _db.select(_db.accounts).get()).isEmpty : state.isEmpty) {
         try {
           await _ref?.read(deviceSecurityServiceProvider).removeAdmin();
         } catch (_) {}
       }
+      final outside = _forgetOutside(accountId);
+      if (byCommand) {
+        await outside.timeout(const Duration(seconds: 30), onTimeout: () {});
+      } else {
+        unawaited(outside);
+      }
+      if (byCommand && await _db.hasAccountData(accountId)) {
+        AppLogger.warning('Удаление ящика: в базе остались его строки');
+        ok = false;
+      }
+      return ok;
     } catch (e, stack) {
       AppLogger.error('Ошибка удаления аккаунта', e, stack);
       // Данные не стёрлись — ящик возвращается в список, а не «воскресает»
-      // молча после перезапуска.
-      if (removed != null && !state.any((a) => a.id == accountId)) state = [...state, removed];
+      // молча после перезапуска. По команде — не возвращается: он скрыт, пока
+      // есть задание на стирание, и очистка повторится.
+      if (!byCommand && !rowsGone && shown != null && !state.any((a) => a.id == accountId)) state = [...state, shown];
+      return false;
     }
+  }
+
+  Future<List<String>> _idsOf(String sql, List<String> args) async => [
+        for (final r in await _db.customSelect(sql, variables: [for (final a in args) Variable.withString(a)]).get())
+          r.read<String>('id'),
+      ];
+
+  /// Настройки, в ключе которых есть id ящика: состояние синхронизации,
+  /// своя карточка, данные виджета ящика и т. п. Раньше стирались только
+  /// перечисленные поимённо, и новые ключи забывались.
+  static Future<void> _forgetPrefs(SharedPreferences p, String accountId) async {
+    final own = RegExp('(^|[_:/|])${RegExp.escape(accountId)}(\$|[_:/|])');
+    for (final k in p.getKeys().toList()) {
+      if (own.hasMatch(k)) await p.remove(k);
+    }
+    // Общие списки, где у записи есть id ящика: отложенные действия и ответы
+    // из уведомлений (с текстом), нажатия в виджетах, спорные правки,
+    // поручения «на контроль», порядок ящиков. Записи остальных ящиков целы.
+    final mention = RegExp('(^|[^A-Za-z0-9])${RegExp.escape(accountId)}(\$|[^A-Za-z0-9])');
+    for (final k in p.getKeys().toList()) {
+      final v = p.get(k);
+      if (v is List) {
+        final all = v.whereType<String>().toList();
+        final left = [for (final x in all) if (!mention.hasMatch(x)) x];
+        if (left.length != all.length) await p.setStringList(k, left);
+      } else if (v is String && v.startsWith('[') && mention.hasMatch(v)) {
+        try {
+          final all = jsonDecode(v) as List;
+          final left = [for (final x in all) if (!mention.hasMatch(jsonEncode(x))) x];
+          if (left.length != all.length) await p.setString(k, jsonEncode(left));
+        } catch (_) {}
+      }
+    }
+    await AutoResponderNotifier.forgetAccount(p, accountId);
+  }
+
+  /// Копии данных ящика вне приложения: напоминания о встречах и задачах,
+  /// виджеты, настройки расширения уведомлений iPhone. Раньше они жили до
+  /// следующей синхронизации — а ящик мог быть последним.
+  Future<void> _forgetOutside(String accountId) async {
+    final ref = _ref;
+    if (ref == null || kIsWeb || !(Platform.isAndroid || Platform.isIOS || Platform.isMacOS)) return;
+    try {
+      await ref.read(reminderSchedulerProvider).rescheduleAll();
+    } catch (_) {}
+    try {
+      await HomeWidgetService.forgetAccount(ref, accountId);
+    } catch (_) {}
+    try {
+      await IosNotifyExtension.publish(ref.read);
+    } catch (_) {}
   }
 
   Future<void> _deleteAccountRows(String accountId) async {
@@ -599,6 +799,13 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
         await (_db.delete(_db.notes)..where((n) => n.accountId.equals(accountId))).go();
         await (_db.delete(_db.signatures)..where((s) => s.accountId.equals(accountId))).go();
         await (_db.delete(_db.syncQueue)..where((q) => q.accountId.equals(accountId))).go();
+        // Отчёты о доставке (адресаты писем) и записи журнала действий ящика.
+        await (_db.delete(_db.deliveryStatuses)..where((d) => d.accountId.equals(accountId))).go();
+        await (_db.delete(_db.auditLog)..where((l) => l.accountId.equals(accountId))).go();
+        // Службы ящика, записи DAV и метки синхронизации.
+        await (_db.delete(_db.serviceBindings)..where((t) => t.accountId.equals(accountId))).go();
+        await (_db.delete(_db.davResources)..where((t) => t.accountId.equals(accountId))).go();
+        await (_db.delete(_db.syncCursors)..where((t) => t.accountId.equals(accountId))).go();
         // Поручения и их подчинённые таблицы (внешние ключи — сначала дети).
         const sub = 'SELECT id FROM assignments WHERE account_id = ?';
         await _db.customStatement(
@@ -649,8 +856,12 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
       ewsUrl: Value(account.ewsUrl),
       imapServer: Value(account.imapServer),
       imapPort: Value(account.imapPort),
+      // Шифрование тоже (01.01.2027): изменённое во «Войти снова» действовало
+      // только до перезапуска.
+      imapEncryption: Value(account.imapEncryption?.index),
       smtpServer: Value(account.smtpServer),
       smtpPort: Value(account.smtpPort),
+      smtpEncryption: Value(account.smtpEncryption?.index),
       syncInterval: Value(account.syncInterval.index),
       syncOnlyWifi: Value(account.syncOnlyWifi),
       syncDays: Value(account.syncDays),
@@ -660,6 +871,20 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
     ));
 
     state = state.map((a) => a.id == account.id ? account : a).toList();
+  }
+
+  /// Сервер отправки, найденный после добавления ящика. Ящик за это время
+  /// удалили или сервер поправили вручную — ничего не меняется.
+  Future<void> setFoundSmtp(AccountModel was, AccountModel found) async {
+    final now = state.where((a) => a.id == was.id).firstOrNull;
+    if (now == null ||
+        now.smtpServer != was.smtpServer ||
+        now.smtpPort != was.smtpPort ||
+        now.smtpEncryption != was.smtpEncryption) {
+      return;
+    }
+    await updateAccount(now.copyWith(
+        smtpServer: found.smtpServer, smtpPort: found.smtpPort, smtpEncryption: found.smtpEncryption));
   }
 
   /// Рабочий / личный ('work' / 'personal'; null — автоматически по типу).
@@ -710,7 +935,7 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
             .go();
       }
       await (_db.delete(_db.notes)..where((n) => n.accountId.equals(accountId) & n.serverId.isNotNull())).go();
-      await DavPimService.forgetAccount(accountId);
+      await DavPimService.forgetAccount(accountId, keepOwn: true);
       await _db.customStatement('DELETE FROM emails_fts WHERE account_id = ?', [accountId]);
       // Изменения писем и задач в очереди относятся к только что удалённым
       // строкам — после пересинхронизации они бессмысленны и «висели» в
@@ -718,7 +943,7 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
       await (_db.delete(_db.syncQueue)
             ..where((q) =>
                 q.accountId.equals(accountId) &
-                q.operationType.isNotIn(const ['send_email', 'send_pending', 'send_inflight', 'send_failed'])))
+                q.operationType.isNotIn(const ['send_email', 'send_pending', 'send_inflight', 'send_failed', 'sent_copy'])))
           .go();
       // Токены синхронизации лежат НЕ в папках, а в SharedPreferences (и в
       // памяти движка) — раньше они оставались, и «полная» пересинхронизация
@@ -898,6 +1123,9 @@ class EmailListState {
   /// (строка в конце ленты).
   final bool limitReached;
 
+  /// Поиск просмотрел не всё: индекс не ответил.
+  final bool searchLimited;
+
   const EmailListState({
     this.emails = const [],
     this.isLoading = true,
@@ -906,6 +1134,7 @@ class EmailListState {
     this.currentPage = 0,
     this.error,
     this.limitReached = false,
+    this.searchLimited = false,
   });
 
   EmailListState copyWith({
@@ -925,6 +1154,7 @@ class EmailListState {
       currentPage: currentPage ?? this.currentPage,
       error: error,
       limitReached: limitReached ?? this.limitReached,
+      searchLimited: searchLimited,
     );
   }
 }
@@ -1747,6 +1977,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     _foundMsg.clear();
     _shownEdge = null;
     _shownAll = false;
+    _searchLimited = false;
     _sources = [for (final a in targets) _SearchSource(a.id)];
     state = state.copyWith(isLoading: true, error: null);
     try {
@@ -1804,6 +2035,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   DateTime? _shownEdge;
   bool _shownAll = false;
   bool _searchStarting = false;
+  bool _searchLimited = false;
 
   /// Номер поиска, порции которого сейчас догружает [_searchMore]. Порция
   /// прежнего запроса (сервер отвечает до 30 с) новому поиску не мешает.
@@ -1819,15 +2051,19 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
           accountId: s.accountId,
           query: _searchQ,
           scoped: _searchScoped,
-          offset: s.offset,
+          after: s.after,
           limit: _searchLocalPage,
           oldestFirst: _oldestFirst);
       if (seq != _searchSeq || !mounted) return;
+      if (p.limited && !_searchLimited) {
+        _searchLimited = true;
+        unawaited(_repairSearch());
+      }
       s
-        ..offset += p.scanned
+        ..after = p.last ?? s.after
         ..done = p.scanned < _searchLocalPage
         ..started = true
-        ..edge = p.lastAt ?? s.edge;
+        ..edge = p.last?.at ?? s.edge;
       // Копии одного письма (ярлыки Gmail) — одной строкой и между порциями.
       final rows = [
         for (final r in _dedupByMessageId(p.rows))
@@ -1857,6 +2093,29 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
       s.loading = false;
     }
     if (seq == _searchSeq && mounted) _showFound(seq);
+  }
+
+  /// Индекс повреждён — создать заново, один раз за запуск: без него поиск не
+  /// видит текст писем и вложения. Готово, а ищут то же — искать снова.
+  static bool _repairTried = false;
+  @visibleForTesting
+  static void debugResetRepair() => _repairTried = false;
+
+  Future<void> _repairSearch() async {
+    if (_repairTried) return;
+    _repairTried = true;
+    try {
+      if (!await db.ftsBroken()) return;
+      AppLogger.warning('Поиск: индекс повреждён, создаётся заново');
+      await WorkScheduler.instance.run(WorkPriority.idle, db.recreateFts);
+      AppLogger.info('Поиск: индекс создан заново');
+    } catch (e) {
+      AppLogger.error('Поиск: индекс не восстановлен (${e.runtimeType})');
+      return;
+    }
+    if (!mounted) return;
+    if (_searchLimited && _sources.isNotEmpty) unawaited(search(_searchQ));
+    ref.read(attachmentTextIndexProvider).indexRecreated();
   }
 
   Future<void> _readServer(int seq, _SearchSource s) async {
@@ -1966,7 +2225,8 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
         isLoading: false,
         isLoadingMore: _sources.any((s) => s.loading),
         hasMore: more,
-        currentPage: 0);
+        currentPage: 0,
+        searchLimited: _searchLimited);
     _fillShortSearch();
   }
 
@@ -2242,6 +2502,9 @@ EmailModel emailModelFromRow(Email row) {
     to: parseAddresses(row.toRecipients),
     cc: parseAddresses(row.ccJson),
     bcc: parseAddresses(row.bccJson),
+    // «Ответить на»: без него ответ на письмо из базы уходил отправителю, а
+    // предупреждение о чужом адресе ответа не появлялось.
+    replyTo: parseAddresses(row.replyToEmail),
     // Половинки эмодзи без пары (обрезанные сервером или старой версией)
     // роняли отрисовку строки — заменяются на «�».
     subject: fixUtf16(row.subject),
@@ -2318,8 +2581,11 @@ class _SearchSource {
   final AccountModel? account;
   bool get server => account != null;
 
-  /// Сколько уже просмотрено (следующая порция — отсюда).
+  /// Сервер: сколько уже просмотрено (следующая порция — отсюда).
   int offset = 0;
+
+  /// Телефон: последнее просмотренное письмо (следующая порция — за ним).
+  ({DateTime at, String id})? after;
   bool done = false;
   bool loading = false;
 

@@ -10,6 +10,8 @@
 import '../push/push_wake_service.dart' show PushWakeService, pushWakeServiceProvider;
 import 'background_alarm.dart';
 import '../security/managed_feedback.dart';
+import '../security/remote_wipe_service.dart' show remoteWipeProvider;
+import '../security/remote_wipe_tasks.dart';
 import '../calendar/quick_create_service.dart' show quickCreateProvider;
 import '../widget_mail_actions.dart' show widgetMailActionsProvider;
 import '../sync/sync_schedule.dart';
@@ -565,6 +567,8 @@ Future<void> runInBackgroundContainer(
     await ClientCertStore.init(SecureStorageService(), policy: ManagedPolicy.fromPrefs(prefs));
     OwnAddresses.load(prefs);
     SyncSchedule.load(prefs);
+    // Незавершённое удалённое стирание: до списка ящиков (он их скрывает).
+    await RemoteWipeTasks.init();
     db = AppDatabase();
     container = ProviderContainer(overrides: [
       sharedPrefsProvider.overrideWithValue(prefs),
@@ -581,15 +585,29 @@ Future<void> runInBackgroundContainer(
 
     // Аккаунты грузятся из БД асинхронно — в свежем контейнере провайдер пуст.
     await container.read(accountsProvider.notifier).reload();
+    // Стирание, начатое раньше и прерванное, — до любой проверки почты.
+    if (RemoteWipeTasks.hasPending) await container.read(remoteWipeProvider).resume();
+    await container.read(remoteWipeProvider).obeyPolicy();
     // ЦС Минцифры, включённый для отдельных ящиков, — по адресам их серверов.
     syncCaAccounts(container.read(accountsProvider));
     await container.read(connectivityServiceProvider.notifier).refresh();
 
     await body(container);
   } finally {
+    // Команда пришла во время этой проверки: очистку не обрываем закрытием
+    // базы (не успеет — продолжит следующий запуск, задание на диске).
+    if (container != null && RemoteWipeTasks.hasPending) await container.read(remoteWipeProvider).settle();
     container?.dispose();
     await db?.close();
   }
+}
+
+/// Фоновая задача приняла или закончила удалённое стирание — живому
+/// приложению: у него свой список ящиков и открытые экраны.
+void notifyMainRemoteWipe() {
+  try {
+    IsolateNameServer.lookupPortByName(_mainPortName)?.send(const <String, Object?>{'remoteWipe': true});
+  } catch (_) {}
 }
 
 class BackgroundService {
@@ -743,6 +761,10 @@ class BackgroundService {
     if (msg is! Map) return;
     if (msg['dbChanged'] == true) {
       refreshFromDatabase('фоновая задача записала изменения');
+      return;
+    }
+    if (msg['remoteWipe'] == true) {
+      unawaited(_ref.read(remoteWipeProvider).refreshFromDisk());
       return;
     }
     // Очереди виджетов (WidgetQueue.kt): приложение запустилось, пока

@@ -101,6 +101,8 @@ void main() {
       expect(SecurityUtils.isValidEmail('user@example.com'), isTrue);
       expect(SecurityUtils.isValidEmail('user@example.com'), isTrue);
       expect(SecurityUtils.isValidEmail('test.user+tag@gmail.com'), isTrue);
+      expect(SecurityUtils.isValidEmail('ivan@почта.рф'), isTrue);
+      expect(SecurityUtils.isValidEmail('ivan@xn--80a1acny.xn--p1ai'), isTrue);
     });
 
     test('Неправильные email', () {
@@ -109,6 +111,7 @@ void main() {
       expect(SecurityUtils.isValidEmail('user@'), isFalse);
       expect(SecurityUtils.isValidEmail('@domain.com'), isFalse);
       expect(SecurityUtils.isValidEmail('user@domain'), isFalse);
+      expect(SecurityUtils.isValidEmail('user@домен'), isFalse);
     });
   });
 

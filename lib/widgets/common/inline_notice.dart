@@ -75,22 +75,26 @@ void quietNotice(String text) {
 }
 
 /// Показать КРИТИЧЕСКУЮ ошибку строкой внизу экрана (см. правило выше).
-void showInlineError(String text) {
+///
+/// [log] — что записать в журнал вместо текста, если в нём есть имя файла,
+/// ссылка, телефон или другое содержимое: журнал уходит в поддержку.
+void showInlineError(String text, {String? log}) {
   final t = text.trim();
   if (t.isEmpty) return;
   // И в журнал (1.7.2+106): по присланному журналу видно, что человек
   // увидел на экране.
-  AppLogger.warning('Строка ошибки: $t');
+  AppLogger.warning('Строка ошибки: ${log ?? t}');
   _show(AppNotice(_clip(t), ++_seq), const Duration(seconds: 12));
 }
 
 /// Показать сведения строкой внизу экрана: спокойный цвет, сама
 /// уходит через [duration]. [actionLabel] и [onAction] — кнопка в строке.
 /// Ошибку строкой сведений не заменяет: ошибка — [showInlineError].
-void showInlineNotice(String text, {String? actionLabel, VoidCallback? onAction, Duration? duration}) {
+/// [log] — как у [showInlineError].
+void showInlineNotice(String text, {String? log, String? actionLabel, VoidCallback? onAction, Duration? duration}) {
   final t = text.trim();
   if (t.isEmpty) return;
-  AppLogger.info('Строка сведений: $t');
+  AppLogger.info('Строка сведений: ${log ?? t}');
   final hasAction = actionLabel != null && onAction != null;
   _show(
     AppNotice(_clip(t), ++_seq,

@@ -18,6 +18,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/logging/app_logger.dart';
+import 'dictation_doc.dart' show Heard;
 import '../../data/providers/shared_prefs_provider.dart';
 
 /// Что умеет телефон для языка.
@@ -30,7 +31,11 @@ class SpeechSupport {
   /// Язык для распознавания без сети можно скачать (Android 13+).
   final bool downloadable;
 
-  const SpeechSupport({this.available = false, this.onDevice = false, this.downloadable = false});
+  /// Чья служба получает звук, когда телефон сам не умеет: «Google», «Apple»
+  /// или название другой службы, выбранной в телефоне. null — не узнали.
+  final String? service;
+
+  const SpeechSupport({this.available = false, this.onDevice = false, this.downloadable = false, this.service});
 }
 
 /// Почему диктовка остановилась: `permission`, `network`, `language`, `audio`,
@@ -53,7 +58,7 @@ class Dictation extends ChangeNotifier {
   int _id = 0;
   bool _listening = false;
   String _partial = '';
-  Future<void> Function(String phrase)? _onPhrase;
+  Future<void> Function(String phrase, Heard heard)? _onPhrase;
   Future<void> Function()? _onDone;
   DictationFailed? _onFailed;
   Future<void> _tail = Future.value();
@@ -74,6 +79,11 @@ class Dictation extends ChangeNotifier {
         available: m?['available'] == true,
         onDevice: m?['onDevice'] == true,
         downloadable: m?['downloadable'] == true,
+        // «|» — разделитель в согласии ([DictationCloudNotifier]).
+        service: switch (m?['service']) {
+          final String s when s.trim().isNotEmpty => s.replaceAll('|', ' ').trim(),
+          _ => null,
+        },
       );
     } catch (e) {
       AppLogger.warning('Диктовка: возможности телефона не узнаны — $e');
@@ -107,7 +117,7 @@ class Dictation extends ChangeNotifier {
   Future<void> start({
     required String locale,
     required bool onDevice,
-    required Future<void> Function(String phrase) onPhrase,
+    required Future<void> Function(String phrase, Heard heard) onPhrase,
     Future<void> Function()? onDone,
     required DictationFailed onFailed,
   }) async {
@@ -140,7 +150,7 @@ class Dictation extends ChangeNotifier {
       _listening = false;
       final last = _partial;
       _partial = '';
-      if (last.trim().isNotEmpty) _phrase(last);
+      if (last.trim().isNotEmpty) _phrase(last, Heard.partial);
       _done();
       try {
         await _channel.invokeMethod('stop', {'id': _id});
@@ -188,7 +198,7 @@ class Dictation extends ChangeNotifier {
         d.notifyListeners();
       case 'phrase':
         d._partial = '';
-        if (text.trim().isNotEmpty) d._phrase(text);
+        if (text.trim().isNotEmpty) d._phrase(text, Heard.sure);
         d.notifyListeners();
       case 'end':
         // Долгая тишина, звонок, другое приложение заняло микрофон.
@@ -200,9 +210,9 @@ class Dictation extends ChangeNotifier {
     return null;
   }
 
-  void _phrase(String text) {
+  void _phrase(String text, Heard heard) {
     final f = _onPhrase;
-    if (f != null) unawaited(enqueue(() => f(text)));
+    if (f != null) unawaited(enqueue(() => f(text, heard)));
   }
 
   void _done() {
@@ -219,7 +229,7 @@ class Dictation extends ChangeNotifier {
     _listening = false;
     final last = _partial;
     _partial = '';
-    if (last.trim().isNotEmpty) _phrase(last);
+    if (last.trim().isNotEmpty) _phrase(last, reason == null ? Heard.partial : Heard.broken);
     _done();
     if (!_gone) notifyListeners();
     if (reason != null) _onFailed?.call(reason);
@@ -243,18 +253,42 @@ class DictationLangNotifier extends Notifier<String?> {
 
 final dictationLangProvider = NotifierProvider<DictationLangNotifier, String?>(DictationLangNotifier.new);
 
-/// Можно отправлять звук в Google (Android) или Apple (iPhone), когда сам
-/// телефон язык не распознаёт. Спрашивается один раз, отменяется в «Настройки →
-/// Почта».
-class DictationCloudNotifier extends Notifier<bool> {
-  static const key = 'dictation_cloud_ok';
+/// Кому и из каких ящиков можно отправлять звук, когда сам телефон язык не
+/// распознаёт: «ящик|служба» (31.12.2026). Согласие для личного ящика — не для
+/// рабочего, и новая служба распознавания спросит заново. Спрашивается один
+/// раз, отменяется в «Настройки → Почта».
+class DictationCloudNotifier extends Notifier<Set<String>> {
+  static const key = 'dictation_cloud_accounts';
+
+  /// Прежнее согласие (27.12.2026) — одно на все ящики, для Google и Apple.
+  static const oldKey = 'dictation_cloud_ok';
+  static const _any = '*';
 
   @override
-  bool build() => ref.read(sharedPrefsProvider).getBool(key) ?? false;
+  Set<String> build() {
+    final prefs = ref.read(sharedPrefsProvider);
+    final list = prefs.getStringList(key);
+    if (list != null) return list.toSet();
+    return prefs.getBool(oldKey) ?? false ? const {'$_any|Google', '$_any|Apple'} : const {};
+  }
 
-  Future<void> set(bool ok) async {
-    state = ok;
-    await ref.read(sharedPrefsProvider).setBool(key, ok);
+  /// [service] — [SpeechSupport.service]; неизвестная — отдельное согласие.
+  bool allowed(String accountId, String? service) => state.any((e) {
+        final at = e.lastIndexOf('|');
+        if (at < 0) return false;
+        final (who, whom) = (e.substring(0, at), e.substring(at + 1));
+        return (who == _any || who == accountId) && (whom == _any || whom == (service ?? ''));
+      });
+
+  Future<void> allow(String accountId, String? service) =>
+      save({...state, '$accountId|${service ?? ''}'});
+
+  /// Переключатель в настройках: для ящиков, которые есть сейчас.
+  Future<void> allowAll(Iterable<String> accountIds) => save({for (final id in accountIds) '$id|$_any'});
+
+  Future<void> save(Iterable<String> entries) async {
+    state = entries.toSet();
+    await ref.read(sharedPrefsProvider).setStringList(key, state.toList());
   }
 }
 
@@ -262,15 +296,19 @@ class DictationCloudNotifier extends Notifier<bool> {
 /// или телефону не удалось.
 const kDictationDownloadAsked = 'dictation_download_asked';
 
-final dictationCloudProvider = NotifierProvider<DictationCloudNotifier, bool>(DictationCloudNotifier.new);
+final dictationCloudProvider = NotifierProvider<DictationCloudNotifier, Set<String>>(DictationCloudNotifier.new);
 
-/// «Деловой стиль» (business_tone.dart): включён, пока не выключили в полоске
-/// записи.
+/// Чья служба распознаёт речь через интернет — для строки в настройках.
+final speechServiceProvider =
+    FutureProvider.autoDispose<String?>((ref) async => (await Dictation.support('en-US')).service);
+
+/// «Деловой стиль» (business_tone.dart): выключен, пока не включили в полоске
+/// записи (решение владельца 01.01.2027: сказанное само не меняется).
 class DictationBusinessNotifier extends Notifier<bool> {
   static const key = 'dictation_business';
 
   @override
-  bool build() => ref.read(sharedPrefsProvider).getBool(key) ?? true;
+  bool build() => ref.read(sharedPrefsProvider).getBool(key) ?? false;
 
   Future<void> set(bool on) async {
     state = on;

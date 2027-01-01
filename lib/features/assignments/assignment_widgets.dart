@@ -26,7 +26,7 @@ import '../../widgets/ui/confirm_dialog.dart' show confirmDestructive;
 import '../../widgets/ui/wheel_pickers.dart';
 import '../../core/utils/text_safe.dart' show initialOf;
 import 'assignment_edit.dart';
-import '../compose/widgets/recipients_check.dart' show confirmExternalRecipients;
+import '../compose/widgets/recipients_check.dart' show confirmOutgoing;
 import '../mail/providers/mail_providers.dart' show accountsProvider;
 import 'assignment_screen.dart' show assignmentAsk, assignmentReply;
 import '../../widgets/common/quick_long_press.dart' show secondaryAsHold;
@@ -49,23 +49,28 @@ List<String> stageEmails(StageDraft st) => [
       for (final o in st.observers) o.email,
     ];
 
+/// Что написано и приложено в этапе — для «Защиты данных».
+String stageText(StageDraft st) => [st.title, st.description, ...st.checklist].join('\n');
+List<String> stageFiles(StageDraft st) => [for (final f in st.files) f.name];
+
 /// Действие по поручению, после которого уходит письмо. Среди участников
 /// есть адреса вне организации рабочего ящика — сначала «Проверьте
 /// получателей» (как у обычного письма; 15.11.2026: ответ по поручению
 /// ушёл на yandex.ru без предупреждения, и Exchange Online его отклонил).
 /// Подтвердили — по этому поручению больше не спрашиваем до перезапуска.
-/// [extra] — новые участники (передача, права): их проверяем всегда.
+/// [extra] — новые участники (передача, права): их проверяем всегда; [text] и
+/// [files] — что написал и приложил человек: «Защита данных» смотрит их при
+/// каждом письме.
 void assignmentGuarded(BuildContext context, AssignmentView v, Future<Object?> Function() action,
-    {Iterable<String> extra = const []}) {
+    {Iterable<String> extra = const [], String text = '', List<String> files = const []}) {
   Future<void> run() async {
     final known = assignmentEmails(v).map((e) => e.toLowerCase()).toSet();
     final added = extra.where((e) => !known.contains(e.toLowerCase())).toList();
-    if (!_externalOk.contains(v.id) || added.isNotEmpty) {
-      final account =
-          ProviderScope.containerOf(context, listen: false).read(accountsProvider).where((a) => a.id == v.row.accountId).firstOrNull;
-      if (!await confirmExternalRecipients(context, account, [...known, ...added])) return;
-      _externalOk.add(v.id);
-    }
+    final account =
+        ProviderScope.containerOf(context, listen: false).read(accountsProvider).where((a) => a.id == v.row.accountId).firstOrNull;
+    final ask = !_externalOk.contains(v.id) || added.isNotEmpty;
+    if (!await confirmOutgoing(context, account, [...known, ...added], text: text, files: files, external: ask)) return;
+    _externalOk.add(v.id);
     await action();
   }
 
@@ -364,7 +369,7 @@ Future<void> showAssignmentPeek(BuildContext context, WidgetRef ref, AssignmentV
           onTap: () => unawaited(() async {
             final ok = await confirmDestructive(context,
                 title: l10n.tr('deleteNamedQ').replaceAll('{name}', v.row.title), action: l10n.tr('assignDeleteLocal'));
-            if (ok && context.mounted) assignmentGuarded(context, v, () => svc.delete(v));
+            if (ok && context.mounted) assignmentFire(svc.delete(v)); // письма нет — и вопросов о нём
           }()),
         ),
       ]),

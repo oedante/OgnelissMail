@@ -18,6 +18,9 @@ class VCardData {
   /// Фото: data URI (встроенное base64) или https-адрес (Google отдаёт ссылку).
   final String? photo;
 
+  /// Группа людей (KIND:group), а не человек.
+  final bool isGroup;
+
   const VCardData({
     this.fn,
     this.given,
@@ -30,6 +33,7 @@ class VCardData {
     this.org,
     this.title,
     this.photo,
+    this.isGroup = false,
   });
 
   String get displayName {
@@ -63,6 +67,7 @@ class VCardParser {
     String? fn, given, family, middle, org, title, photo;
     final emails = <String>[];
     String? phoneWork, phoneMobile;
+    var group = false;
 
     for (final p in props) {
       final left = p[0];
@@ -101,6 +106,9 @@ class VCardParser {
         case 'TITLE':
           title = _unescape(value);
           break;
+        case 'KIND' || 'X-ADDRESSBOOKSERVER-KIND':
+          group = value.toLowerCase() == 'group';
+          break;
         case 'PHOTO':
           photo ??= _photo(value, params);
           break;
@@ -119,6 +127,7 @@ class VCardParser {
       org: org,
       title: title,
       photo: photo,
+      isGroup: group,
     );
   }
 
@@ -138,7 +147,9 @@ class VCardParser {
   }
 
   static List<String> _unfold(String text) {
-    final raw = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
+    // SOGo ставит перед каждой записью знак BOM (стенд, 01.01.2027): первая
+    // строка «BEGIN:…» не узнавалась, и все контакты пропадали.
+    final raw = text.replaceAll('\uFEFF', '').replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
     final out = <String>[];
     for (final l in raw) {
       if (l.isEmpty) continue;

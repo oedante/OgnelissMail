@@ -10,6 +10,8 @@
 // - MaxInactivityTimeDeviceLock → блокировка приложения после бездействия и,
 //   если пользователь включил администратора устройства, тайм-аут экрана;
 // - RequireDeviceEncryption → проверка шифрования хранилища.
+// - RequireSignedSMIMEMessages, RequireEncryptedSMIMEMessages → письма этого
+//   ящика не уходят без подписи или шифрования (SmimeService.demandOf).
 // Камеру, срок действия пароля и правила символов на Android 10+ обычное
 // приложение задать не может (Google закрыл это для администраторов
 // устройства) — их исполняет MDM.
@@ -44,6 +46,10 @@ class StoredEasPolicy {
   final bool requireEncryption;
   /// Число неудачных попыток до стирания (0 — не задано).
   final int maxFailedAttempts;
+  /// Письма ящика — только с подписью / только зашифрованные (S/MIME). Не про
+  /// устройство: действует для своего ящика ([EasPolicyStore.of]).
+  final bool signMail;
+  final bool encryptMail;
 
   const StoredEasPolicy({
     this.pinRequired = false,
@@ -54,6 +60,8 @@ class StoredEasPolicy {
     this.alphanumericRequired = false,
     this.requireEncryption = false,
     this.maxFailedAttempts = 0,
+    this.signMail = false,
+    this.encryptMail = false,
   });
 
   /// Политика что-то требует от устройства.
@@ -69,6 +77,8 @@ class StoredEasPolicy {
         'alnum': alphanumericRequired,
         'enc': requireEncryption,
         'fail': maxFailedAttempts,
+        if (signMail) 'sign': true,
+        if (encryptMail) 'encMail': true,
       };
 
   factory StoredEasPolicy.fromJson(Map<String, dynamic> j) => StoredEasPolicy(
@@ -82,6 +92,8 @@ class StoredEasPolicy {
         alphanumericRequired: j['alnum'] == true,
         requireEncryption: j['enc'] == true,
         maxFailedAttempts: (j['fail'] as num?)?.toInt() ?? 0,
+        signMail: j['sign'] == true,
+        encryptMail: j['encMail'] == true,
       );
 
   /// Самая строгая из нескольких политик (несколько ящиков Exchange).
@@ -95,6 +107,8 @@ class StoredEasPolicy {
         alphanumericRequired: alphanumericRequired || o.alphanumericRequired,
         requireEncryption: requireEncryption || o.requireEncryption,
         maxFailedAttempts: _minPositive(maxFailedAttempts, o.maxFailedAttempts),
+        signMail: signMail || o.signMail,
+        encryptMail: encryptMail || o.encryptMail,
       );
 
   static int _minPositive(int a, int b) {
@@ -118,10 +132,11 @@ class EasPolicyStore {
   /// Аккаунты, чья политика что-то требует от устройства.
   List<String> accountsWithRequirements(Iterable<String> accountIds) => [
         for (final id in accountIds)
-          if (_read(id)?.hasDeviceRequirements ?? false) id,
+          if (of(id)?.hasDeviceRequirements ?? false) id,
       ];
 
-  StoredEasPolicy? _read(String id) {
+  /// Политика одного ящика; null — сервер её не присылал.
+  StoredEasPolicy? of(String id) {
     final raw = _prefs.getString('$_prefix$id');
     if (raw == null) return null;
     try {

@@ -29,12 +29,13 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/models/calendar_event_model.dart';
 import '../../../data/models/email_model.dart';
+import '../../../services/mail/dav/dav_pim_service.dart' show DavRefused;
+import '../../../services/mail/dav/dav_merge.dart' show DavEventConflict;
 import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../../services/mail/attachment_cache_service.dart' show attachmentCacheProvider;
 import '../../mail/providers/mail_providers.dart';
 import '../../../data/providers/database_provider.dart';
 import 'calendar_screen.dart';
-import '../../../services/mail/transport_capabilities.dart';
 import '../../../data/models/free_busy_view.dart';
 import 'dart:convert';
 import '../../../services/notifications/reminder_scheduler_service.dart';
@@ -120,6 +121,9 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
   /// раньше одно). По умолчанию — из настроек календаря.
   List<int> _reminders = const [15];
 
+  /// Напоминания встречи, какими они открылись на правку.
+  List<int> _seenReminders = const [];
+
   /// Ящик, в календарь которого сохраняется встреча (1.7.2+110): выбранный
   /// в почте или первый с календарём; у правки — ящик самой встречи.
   String? _accountId;
@@ -180,7 +184,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
         } catch (_) {}
         return bytes;
       } catch (e) {
-        AppLogger.warning('Встреча из письма: вложение «${a.name}» не получено: $e');
+        AppLogger.warning('Встреча из письма: вложение (${AppLogger.file(a.name)}) не получено: $e');
         _fileTasks.remove(a.id)?.ignore(); // при сохранении — ещё одна попытка
         return null;
       }
@@ -206,7 +210,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
         continue;
       }
       if (total + bytes.length > 25 * 1024 * 1024) {
-        AppLogger.warning('Встреча из письма: «${a.name}» не приложен — вместе больше 25 МБ');
+        AppLogger.warning('Встреча из письма: файл (${AppLogger.file(a.name)}) не приложен — вместе больше 25 МБ');
         continue;
       }
       total += bytes.length;
@@ -322,6 +326,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     // остаются из настроек календаря (они и действуют).
     final own = ReminderSchedulerService.remindersOf(e.remindersJson);
     if (own != null) _reminders = EventReminders.normalize(own);
+    _seenReminders = _reminders;
     try {
       for (final a in (jsonDecode(e.attendeesJson ?? '[]') as List).whereType<Map>()) {
         final email = (a['email'] ?? '').toString();
@@ -775,7 +780,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                       child: Text(l10n.tr(_isMeeting ? 'eventKindMeetingHint' : 'eventInviteHint'),
                           style: theme.textTheme.bodySmall?.copyWith(color: muted)),
                     ),
-                    if (_attendees.isNotEmpty && _account != null && TransportCapabilities.forAccount(_account!).freeBusy)
+                    if (_attendees.isNotEmpty && _account != null && MailEngineService.hasFreeBusy(_account!))
                       Padding(
                         padding: const EdgeInsets.only(top: Space.s),
                         child: Wrap(
@@ -1184,6 +1189,12 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                       ]),
                     )),
               ],
+              if (!view.isEmpty && view.unknown.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.s),
+                  child: Text(l10n.tr('availabilityUnknown').replaceAll('{emails}', view.unknown.join(', ')),
+                      style: Theme.of(ctx).textTheme.bodySmall?.copyWith(color: AppColors.mutedText(ctx))),
+                ),
             ],
           ),
         ),
@@ -1472,7 +1483,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     final account = ref.read(accountsProvider).where((a) => a.id == old.accountId).firstOrNull;
     final start = _isAllDay ? DateTime(_startDate.year, _startDate.month, _startDate.day) : _startDate;
     final end = _isAllDay ? DateTime(_endDate.year, _endDate.month, _endDate.day + 1) : _endDate;
-    final event = CalendarEventModel(
+    var event = CalendarEventModel(
       id: old.id,
       accountId: old.accountId,
       title: _titleController.text.trim(),
@@ -1511,7 +1522,10 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
       }
       final now = {for (final a in _attendees) a.email.trim().toLowerCase()};
       final changed = now.length != _originalAttendees.length || !now.containsAll(_originalAttendees);
-      if (changed && _originalAttendees.isNotEmpty && now.isNotEmpty) {
+      if (changed &&
+          _originalAttendees.isNotEmpty &&
+          now.isNotEmpty &&
+          engine.choosesUpdateRecipients(account)) {
         if (!mounted) return;
         final c = await CalendarEventActions.askUpdateRecipients(context);
         if (c == null) return;
@@ -1520,14 +1534,41 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     }
     try {
       if (account != null) {
-        await engine.updateEvent(account, event,
-            onlyChanged: onlyChanged,
-            wholeSeries: wholeSeries,
-            original: (start: old.startTime, end: old.endTime, title: old.title),
-            // Цвет не меняли — категории встречи на сервере остаются (своя
-            // категория из Outlook раньше снималась при любом изменении).
-            keepCategories:
-                _selectedColor == (CategoryColors.canonical(old.colorValue) ?? AppColors.primaryBlue.toARGB32()));
+        // Каким событие открыли на правку: чего человек не менял, остаётся
+        // как на сервере.
+        var seen = CalendarEventModel(
+          id: old.id,
+          accountId: old.accountId,
+          title: old.title,
+          description: old.description,
+          location: old.location,
+          onlineMeetingUrl: old.onlineMeetingUrl,
+          startTime: old.startTime,
+          endTime: old.endTime,
+          isAllDay: old.isAllDay,
+          reminders: [for (final m in _seenReminders) EventReminder(minutesBefore: m)],
+          createdAt: old.createdAt,
+        );
+        while (true) {
+          try {
+            event = await engine.updateEvent(account, event,
+                onlyChanged: onlyChanged,
+                wholeSeries: wholeSeries,
+                original: (start: old.startTime, end: old.endTime, title: old.title),
+                // Цвет не меняли — категории встречи на сервере остаются (своя
+                // категория из Outlook раньше снималась при любом изменении).
+                keepCategories:
+                    _selectedColor == (CategoryColors.canonical(old.colorValue) ?? AppColors.primaryBlue.toARGB32()),
+                seen: seen);
+            break;
+          } on DavEventConflict catch (c) {
+            if (!mounted) return;
+            final mine = await CalendarEventActions.askEventConflict(context, c);
+            if (mine == null) return;
+            event = mine ? c.mine : c.theirs;
+            seen = c.server;
+          }
+        }
       }
       if (wholeSeries) unawaited(ref.read(syncServiceProvider).syncAll());
       final db = ref.read(databaseProvider);
@@ -1599,6 +1640,13 @@ String eventSaveErrorText(Object e, AppLocalizations l10n) {
   if (code != null) {
     AppLogger.warning('Встреча: сервер отверг, Status=$code ($e)');
     return l10n.tr('eventRejectedByServer').replaceAll('{code}', code);
+  }
+  // CalDAV: занятая переговорная и другие отказы — словами сервера.
+  if (e is DavRefused && e.status != 403) {
+    final why = e.reason;
+    return why != null
+        ? l10n.tr('eventRejectedReason').replaceAll('{reason}', why)
+        : l10n.tr('eventRejectedByServer').replaceAll('{code}', '${e.status}');
   }
   // Сервер или шлюз не ответил (2.7.12: было «Ошибка: Bad state: EAS
   // Sync/Add (Calendar): нет ответа (HTTP 403)»). Подробности — в журнал.

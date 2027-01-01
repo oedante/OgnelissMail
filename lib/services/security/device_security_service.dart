@@ -150,3 +150,7 @@ class DeviceSecurityService {
 }
 
 final deviceSecurityServiceProvider = Provider<DeviceSecurityService>((_) => DeviceSecurityService());
+
+/// Состояние устройства на время, пока открыт экран.
+final deviceSecurityStatusProvider =
+    FutureProvider.autoDispose<DeviceSecurityStatus>((ref) => ref.watch(deviceSecurityServiceProvider).status());

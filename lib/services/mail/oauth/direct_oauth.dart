@@ -32,7 +32,9 @@
 //     SMTP.Send; offline_access, openid, email, profile.
 //     Microsoft Graph для Exchange Online (1.8.10, [graphConsentScopes]):
 //     User.Read, User.ReadBasic.All, People.Read, Mail.ReadWrite,
-//     MailboxSettings.ReadWrite; по желанию (согласие администратора) —
+//     MailboxSettings.ReadWrite; общие ящики (01.01.2027, просятся только при
+//     добавлении общего ящика) — Mail.ReadWrite.Shared, Mail.Send.Shared,
+//     Calendars.ReadWrite.Shared, Contacts.ReadWrite.Shared; по желанию (согласие администратора) —
 //     Place.Read.All (переговорные) и GroupMember.Read.All (состав рассылок).
 //   Яндекс — клиент AppConstants.yandexClientId (oauth.yandex.ru): платформы
 //     «iOS-приложение» (App ID с префиксом команды) и «Android-приложение»
@@ -113,6 +115,18 @@ class DirectOAuthClient {
         tokenEndpoint: tokenEndpoint,
         scopes: scopes,
         extraParams: extraParams,
+      );
+
+  /// Вход Exchange Online с правами ещё и на общую почту. Учётную запись
+  /// выбирать не нужно — человек уже вошёл, нужно только его согласие.
+  DirectOAuthClient withSharedMailboxes() => DirectOAuthClient(
+        provider: provider,
+        clientId: clientId,
+        clientSecret: clientSecret,
+        authorizeEndpoint: authorizeEndpoint,
+        tokenEndpoint: tokenEndpoint,
+        scopes: scopes,
+        consentScopes: [...(consentScopes ?? scopes), ...me.GraphEngine.sharedScopes],
       );
 
   /// Отметка для хранилища: по ней обновляется токен ящика.
@@ -364,6 +378,11 @@ class DirectOAuth {
     }
   }
 
+  /// Вход с правами на общую почту. Без отката на вход без них: в них и
+  /// смысл, а прежний вход остаётся как был.
+  static Future<OAuthResult> authenticateShared(DirectOAuthClient c, {String? loginHint}) =>
+      _authenticate(c.withSharedMailboxes(), loginHint: loginHint);
+
   static Future<OAuthResult> _authenticate(DirectOAuthClient c, {String? loginHint}) async {
     final verifier = _random(64);
     final challenge = base64Url.encode(sha256.convert(ascii.encode(verifier)).bytes).replaceAll('=', '');
@@ -503,7 +522,7 @@ class DirectOAuth {
 
   /// Обновить токен прямо у провайдера. Microsoft может прислать новый
   /// refresh-токен — его нужно сохранить вместо прежнего.
-  static Future<({String accessToken, String? refreshToken, DateTime expiry})> refresh(
+  static Future<({String accessToken, String? refreshToken, DateTime expiry, String? scope})> refresh(
       DirectOAuthClient c, String refreshToken) async {
     final resp = await http.post(c.tokenEndpoint, headers: const {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -527,6 +546,7 @@ class DirectOAuth {
       accessToken: at,
       refreshToken: m['refresh_token'] as String?,
       expiry: DateTime.now().add(Duration(seconds: (m['expires_in'] as num?)?.toInt() ?? 3600)),
+      scope: m['scope'] as String?,
     );
   }
 

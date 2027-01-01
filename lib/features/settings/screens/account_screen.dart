@@ -41,6 +41,8 @@ import '../../../data/providers/shared_prefs_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../services/mail/shared_access.dart';
 import '../widgets/graph_status_item.dart';
+import '../widgets/shared_graph_item.dart';
+import '../../../services/mail/graph/graph_boxes.dart';
 import '../widgets/online_archive_item.dart';
 import '../widgets/special_folder_item.dart';
 import '../widgets/server_filters_item.dart' show serverFilterItems;
@@ -51,7 +53,9 @@ import '../../../services/mail/compose_style_service.dart';
 import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/common/account_avatar.dart' show AccountAvatar;
 import '../../../services/security/eas_policy_store.dart';
+import '../../../services/security/device_security_service.dart';
 import '../../../services/security/managed_config.dart' show ManagedPolicy;
+import '../../../services/security/policy_compliance.dart' show DemandState, policyDemands;
 import '../../../services/sync/imap_push_service.dart';
 import '../../../data/models/account_model.dart';
 import '../../../l10n/app_localizations.dart';
@@ -65,7 +69,9 @@ import '../../mail/providers/mail_providers.dart';
 import '../../mail/widgets/account_auth_banner.dart' show reauthenticateFlow;
 import '../providers/settings_provider.dart';
 import 'accounts_settings_screen.dart';
+import '../widgets/box_services.dart';
 import '../widgets/dav_pim_item.dart';
+import '../widgets/own_dav_items.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/app_menu_button.dart' show AppMenuEntry, AppSelectField;
 import '../../../widgets/ui/confirm_dialog.dart' show confirmDestructive;
@@ -80,6 +86,7 @@ import '../../../core/theme/app_theme.dart' show AppColors;
 import '../../../services/mail/letter_fonts.dart';
 import '../../../core/theme/ui_font_loader.dart' show UiFontLoader;
 import '../widgets/own_font_pick.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 /// Пересинхронизация запущена — строка у пункта вместо всплывающего
 /// уведомления (всплывающих сообщений в приложении нет).
@@ -495,6 +502,12 @@ class AccountScreen extends ConsumerWidget {
               subtitle: account.usesOAuthTokens ? null : l10n.tr('signInAgainDesc'),
               onTap: () => reauthenticateFlow(context, ref, account),
             ),
+            SettingsItem(
+              icon: AppIcons.checklist,
+              title: l10n.tr('svcTitle'),
+              subtitle: l10n.tr('svcSub'),
+              onTap: () => unawaited(showBoxServices(context, account)),
+            ),
             // Gmail (2.6.7): почта — по паролю приложения; календарь, контакты
             // и фото собеседников — через вход Google, здесь (или сразу при
             // входе). Подключено — повторный вход обновляет разрешения.
@@ -510,7 +523,11 @@ class AccountScreen extends ConsumerWidget {
               ),
             // Exchange Online: дала ли организация согласие на Microsoft Graph
             // (1.8.10, вместо EWS, который Microsoft отключает).
-            if (account.isExchangeOnlineOAuth) GraphStatusItem(account: account),
+            // У общего ящика — свой: разрешение даётся основному ящику (B5).
+            if (GraphBoxes.eligible(account))
+              SharedGraphItem(account: account)
+            else if (account.isExchangeOnlineOAuth && !account.isOnlineArchive)
+              GraphStatusItem(account: account),
             // Совместимость со шлюзом — рядом с остальными данными подключения
             // (раньше только в списке ящиков и на экране входа).
             if (account.isMsExchange || account.usesEas || account.usesEws)
@@ -551,6 +568,12 @@ class AccountScreen extends ConsumerWidget {
                 ),
               ),
           ]),
+
+          // ── Календарь и контакты: вместе с почтой или свой сервер (A5) ──
+          if (OwnDavItems.available(account)) ...[
+            SettingsSectionTitle(l10n.tr('davPim')),
+            OwnDavItems(account: account),
+          ],
 
           // ── Ящик ──
           SettingsSectionTitle(l10n.tr('accSectionAccount')),
@@ -606,7 +629,7 @@ class AccountScreen extends ConsumerWidget {
               SettingsItem(
                 icon: AppIcons.policy,
                 title: l10n.tr('orgPolicy'),
-                subtitle: _policyText(policy, l10n),
+                subtitle: _policyText(policy, l10n, ref.watch(deviceSecurityStatusProvider).value),
                 onTap: null,
               ),
             _ServerCertItem(account: account),
@@ -824,11 +847,17 @@ class AccountScreen extends ConsumerWidget {
       final n = int.tryParse(c.text.trim());
       return n != null && n > 0 && n < 65536;
     }
-    final encEntries = [
-      const AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
-      const AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
-      AppMenuEntry(value: EncryptionType.none, label: l10n.tr('encryptionNone')),
+    const encEntries = [
+      AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
+      AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
     ];
+    // Организация запретила — не предлагаем; уже выбранное видно, чтобы его
+    // можно было поменять.
+    List<AppMenuEntry<EncryptionType>> entriesFor(EncryptionType current) => [
+          ...encEntries,
+          if (current == EncryptionType.none || !ManagedPolicy.current.requireTls)
+            AppMenuEntry(value: EncryptionType.none, label: l10n.tr('encryptionNone')),
+        ];
     Future<bool> plaintextOk(BuildContext ctx) => confirmDestructive(ctx,
         title: l10n.tr('plaintextTitle'), message: l10n.tr('plaintextBody'), action: l10n.tr('plaintextAction'));
     final ok = await showDialog<bool>(
@@ -857,7 +886,7 @@ class AccountScreen extends ConsumerWidget {
                   child: AppSelectField<EncryptionType>(
                     value: enc,
                     decoration: InputDecoration(labelText: l10n.tr('encryption')),
-                    entries: encEntries,
+                    entries: entriesFor(enc),
                     onChanged: (v) async {
                       // Без шифрования пароль уходит открытым текстом — только
                       // после явного согласия (как на экране входа).
@@ -1156,7 +1185,7 @@ class AccountScreen extends ConsumerWidget {
       if (f == null) return; // выбор отменён
       bytes = await f.readBytes();
       name = f.name;
-      AppLogger.info('Фото аккаунта: выбран файл ${f.name}, ${bytes.length} байт');
+      AppLogger.info('Фото аккаунта: выбран файл (${AppLogger.file(f.name)}), ${bytes.length} байт');
     } catch (e) {
       AppLogger.warning('Фото аккаунта: выбор не удался — $e');
     }
@@ -1208,7 +1237,7 @@ class AccountScreen extends ConsumerWidget {
   static String _lastSync(BuildContext context, DateTime? at, AppLocalizations l10n) =>
       at == null ? l10n.tr('lastSyncNever') : AppDateFormat.dayMonthTime(context, at);
 
-  static String _policyText(StoredEasPolicy p, AppLocalizations l10n) {
+  static String _policyText(StoredEasPolicy p, AppLocalizations l10n, DeviceSecurityStatus? device) {
     final parts = <String>[
       if (p.pinRequired)
         l10n.tr('orgPolicyLock').replaceAll('{n}', '${p.minPasswordLength > 0 ? p.minPasswordLength : p.minPinLength}'),
@@ -1216,9 +1245,17 @@ class AccountScreen extends ConsumerWidget {
         l10n.tr('orgPolicyIdle').replaceAll('{n}', '${(p.maxInactivitySeconds / 60).ceil()}'),
       if (p.requireEncryption) l10n.tr('orgPolicyEncrypt'),
     ];
-    if (parts.isEmpty) return l10n.tr('orgPolicyNone');
     final t = parts.join(', ');
-    return t[0].toUpperCase() + t.substring(1);
+    final partly = device != null && policyDemands(p, device).values.contains(DemandState.unverifiable);
+    return [
+      if (parts.isNotEmpty) '${t[0].toUpperCase()}${t.substring(1)}.',
+      if (p.signMail) '${l10n.tr('mdmRuleSmimeSign')}.',
+      if (p.encryptMail) '${l10n.tr('mdmRuleSmimeEncrypt')}.',
+      if (parts.isEmpty && !p.signMail && !p.encryptMail) l10n.tr('orgPolicyNone'),
+      if (partly) l10n.tr('orgPolicyUnverified'),
+      // Ревью 1: чем «стереть ящик» отличается от «стереть всё».
+      l10n.tr('wipeScopeHint'),
+    ].join('\n');
   }
 
   Future<void> _editSenderName(BuildContext context, WidgetRef ref, AccountModel account) async {
@@ -1411,7 +1448,7 @@ class _AccountSwitcher extends ConsumerWidget {
                           // Широкое окно: без лишней стрелки «Назад».
                           extra: GoRouterState.of(context).extra),
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
+                    constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
                     padding: const EdgeInsets.fromLTRB(Space.s, Space.xs, Space.m, Space.xs),
                     decoration: BoxDecoration(
                       color: a.id == current.id ? scheme.secondaryContainer : null,

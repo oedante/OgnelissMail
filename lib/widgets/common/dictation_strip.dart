@@ -12,12 +12,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/logging/app_logger.dart';
 import '../../core/permissions/app_permissions.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/languages.g.dart';
 import '../../data/providers/shared_prefs_provider.dart';
+import '../../features/mail/providers/mail_providers.dart' show accountsProvider;
+import '../../services/security/managed_config.dart';
 import '../../services/speech/business_tone.dart';
 import '../../services/speech/dictation.dart';
 import '../../services/speech/dictation_doc.dart';
@@ -25,8 +28,9 @@ import '../../services/speech/dictation_text.dart';
 import '../ui/action_sheet.dart';
 import 'inline_notice.dart';
 
-/// Чей сервис распознаёт речь, когда телефон сам не умеет.
-String get speechService => Platform.isIOS ? 'Apple' : 'Google';
+/// Чей сервис распознаёт речь, когда телефон сам не умеет: [found] — что
+/// ответил телефон ([SpeechSupport.service]).
+String speechService(String? found) => found ?? (Platform.isIOS ? 'Apple' : 'Android');
 
 /// Новое письмо: получатели, тема и перевод голосом (28.12.2026, просьба
 /// владельца: «нельзя задать получателей, тему и перевод… можно сделать в
@@ -62,13 +66,19 @@ class DictationField {
   final Future<void> Function()? prepare;
   final DictationLetter? letter;
 
-  DictationField({required this.place, required this.insert, this.prepare, this.letter});
+  /// Ящик, из которого пишут: согласие на облачную речь — у каждого своё.
+  final String? Function()? account;
+
+  DictationField({required this.place, required this.insert, this.prepare, this.letter, this.account});
 
   /// Обычное поле ввода: текст встаёт на место курсора или вместо
   /// выделенного. [untouched] — куда, если поля ещё не касались (по
   /// умолчанию — в конец).
   factory DictationField.text(TextEditingController c,
-      {int Function(String text)? untouched, String Function()? greeting, String Function()? signature}) {
+      {int Function(String text)? untouched,
+      String Function()? greeting,
+      String Function()? signature,
+      String? Function()? account}) {
     TextSelection at() {
       final s = c.selection;
       return s.isValid && s.end <= c.text.length
@@ -77,6 +87,7 @@ class DictationField {
     }
 
     return DictationField(
+      account: account,
       place: () async {
         final hello = greeting?.call() ?? '';
         final bye = signature?.call() ?? '';
@@ -105,6 +116,25 @@ class DictationField {
 
   /// Что сейчас диктуют: получатели → тема → текст.
   final ValueNotifier<DictationStep> step = ValueNotifier(DictationStep.text);
+
+  /// Что «Деловой стиль» поменял в словах с начала записи.
+  final ValueNotifier<List<({String said, String now})>> edits = ValueNotifier(const []);
+
+  AppLocalizations? _l10n;
+  bool _gone = false;
+
+  /// Строка внизу экрана о последней записи: экран закрыли — и ей не место.
+  AppNotice? _notice;
+
+  /// Запись прервалась: об этом важнее, чем о правках стиля.
+  bool _broke = false;
+
+  void _say(String text, {required String log, String? action, VoidCallback? onAction}) {
+    if (_gone) return;
+    showInlineNotice(text,
+        log: log, actionLabel: action, onAction: onAction, duration: const Duration(seconds: 12));
+    _notice = appNotice.value;
+  }
 
   DictationDoc? _doc;
 
@@ -136,7 +166,44 @@ class DictationField {
   bool _same(DictationPlace p) =>
       _doc != null && (_shown.isEmpty ? _line(p.before) == _line(_doc!.before) : _line(p.before).endsWith(_line(_shown)));
 
-  Future<void> _phrase(String phrase) async {
+  Future<void> _phrase(String phrase, [Heard heard = Heard.sure]) async {
+    var taken = false;
+    try {
+      await _take(phrase, heard, () => taken = true);
+    } catch (e) {
+      AppLogger.warning('Диктовка: фраза не вставлена — $e');
+      _notInserted(() => taken ? _again() : _phrase(phrase, heard));
+      return;
+    }
+    if (heard != Heard.broken) return;
+    _broke = true;
+    _say(_l10n?.tr('dictationUnsure').replaceAll('{text}', _tail(phrase.trim())) ?? '',
+        log: 'Диктовка прервалась на последней фразе');
+  }
+
+  void _notInserted(Future<void> Function() again) => _say(_l10n?.tr('dictationNotInserted') ?? '',
+      log: 'Сказанное не попало в письмо',
+      action: _l10n?.tr('dictationInsertAgain'),
+      onAction: () => unawaited(dictation.enqueue(() async {
+            if (!_gone) await again();
+          })));
+
+  /// Ещё раз вставить то, что уже собрано.
+  Future<void> _again() async {
+    final doc = _doc;
+    if (doc == null) return;
+    try {
+      if (await _show(dictation.listening ? doc.text : doc.finished)) return;
+      // Пока ждали, письмо поправили руками — всё сказанное после курсора.
+      _shown = '';
+      await _show(dictation.listening ? doc.text : doc.finished);
+    } catch (e) {
+      AppLogger.warning('Диктовка: снова не вставлено — $e');
+      _notInserted(_again);
+    }
+  }
+
+  Future<void> _take(String phrase, Heard heard, void Function() taken) async {
     final p = await place();
     if (!_same(p)) {
       _doc = _newDoc(p);
@@ -148,11 +215,12 @@ class DictationField {
       // Приветствие меняется вслед за получателями.
       ..greeting = p.greeting
       ..signature = p.signature;
-    final commands = doc.add(phrase);
+    final commands = doc.add(phrase, heard: heard);
+    taken();
     step.value = doc.step;
     if (!await _show(doc.text)) {
       // Поправили в тот же миг — прежнее не трогаем, фраза — после курсора.
-      _doc = _newDoc(await place())..add(phrase);
+      _doc = _newDoc(await place())..add(phrase, heard: heard);
       _shown = '';
       await _show(_doc!.text);
     }
@@ -173,6 +241,7 @@ class DictationField {
 
   /// Заменить в поле только то, что изменилось.
   Future<bool> _show(String now) async {
+    edits.value = business ? _doc?.edits ?? const [] : const [];
     if (now == _shown) return true;
     var same = 0;
     while (same < now.length && same < _shown.length && now[same] == _shown[same]) {
@@ -188,13 +257,66 @@ class DictationField {
     final doc = _doc;
     if (doc == null) return;
     final p = await place();
-    if (_same(p) && p.after.trim().isEmpty) await _show(doc.finished);
+    if (_same(p) && p.after.trim().isEmpty) {
+      try {
+        await _show(doc.finished);
+      } catch (e) {
+        AppLogger.warning('Диктовка: конец не вставлен — $e');
+        _notInserted(_again);
+        return;
+      }
+      if (doc.business && doc.edits.isNotEmpty && !_broke) _offerSaid(doc);
+    }
     if (letter != null && !letter!.hasSubject()) {
       final s = doc.subjectFromText();
       if (s.isNotEmpty) letter!.subject(s, auto: true);
     }
     _doc = null;
     _shown = '';
+  }
+
+  /// Запись закончена, а слова изменены: вернуть сказанные одним нажатием.
+  void _offerSaid(DictationDoc doc) {
+    final shown = _shown;
+    _say(_l10n?.tr('dictationEdited').replaceAll('{style}', _l10n!.tr('dictationBusiness')) ?? '',
+        log: 'Деловой стиль изменил слова',
+        action: _l10n?.tr('dictationAsSaid'),
+        onAction: () => unawaited(dictation.enqueue(() async {
+              // Уже диктуют снова или письмо закрыто.
+              if (_doc != null || _gone) return;
+              _doc = doc;
+              _shown = shown;
+              if (_same(await place())) {
+                doc.business = false;
+                await _show(doc.finished);
+              }
+              _doc = null;
+              _shown = '';
+            })));
+  }
+
+  /// Правки «Делового стиля»: что стоит в письме и как сказано; нажатие
+  /// возвращает сказанное.
+  Future<void> showEdits(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final list = edits.value;
+    final i = await showActionSheet<int>(
+      context,
+      title: l10n.tr('dictationBusiness'),
+      subtitle: l10n.tr('dictationEditsHint'),
+      items: [
+        for (final (i, e) in list.indexed) 
+          ActionSheetItem(
+              value: i, label: e.now, subtitle: '${l10n.tr('dictationAsSaid')}: ${e.said}', icon: AppIcons.undo),
+      ],
+    );
+    if (i == null) return;
+    await dictation.enqueue(() async {
+      final doc = _doc;
+      if (doc == null || !_same(await place())) return;
+      doc.keepSaid(list[i].said);
+      await _show(doc.text);
+    });
   }
 
   /// Получатель добавлен (найден или выбран из подсказок) — дальше тема.
@@ -218,6 +340,17 @@ class DictationField {
     }));
   }
 
+  /// Звук сейчас уходит этой службе; [_viaCloud] false — распознаёт телефон.
+  String? _service;
+  bool _viaCloud = false;
+
+  /// Письмо теперь из другого ящика: согласия для него нет — запись
+  /// закончена, следующее нажатие на микрофон спросит.
+  void accountChanged(WidgetRef ref) {
+    if (!dictation.listening || !_viaCloud) return;
+    if (!ref.read(dictationCloudProvider.notifier).allowed(account?.call() ?? '', _service)) unawaited(dictation.stop());
+  }
+
   /// Перевод меняет весь текст — сначала закончить запись.
   Future<void> translate({String? to, bool both = false}) async {
     await dictation.stop();
@@ -230,7 +363,7 @@ class DictationField {
     final last = dictation.cut();
     final doc = _doc ?? (last.trim().isEmpty ? null : _newDoc(DictationPlace(before: all.split('\n').last)));
     if (doc == null) return all;
-    if (last.trim().isNotEmpty) doc.add(last);
+    if (last.trim().isNotEmpty) doc.add(last, heard: Heard.partial);
     final was = _shown;
     _doc = null;
     _shown = '';
@@ -254,20 +387,35 @@ class DictationField {
 
   Future<void> _start(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
+    final mode = ref.read(managedPolicyProvider).dictation;
+    if (mode == ManagedDictation.off) {
+      showInlineError(l10n.tr('mdmBlocked'));
+      return;
+    }
     final s = await Dictation.support(_tag);
     if (!context.mounted) return;
     if (!s.available) {
       showInlineError(l10n.tr('dictationNone').replaceAll('{lang}', _langName(_tag)));
       return;
     }
-    if (!s.onDevice && !ref.read(dictationCloudProvider)) {
+    final who = account?.call() ?? '';
+    final cloud = ref.read(dictationCloudProvider.notifier);
+    final deviceOnly = mode == ManagedDictation.device;
+    if (!s.onDevice && (deviceOnly || !cloud.allowed(who, s.service))) {
       final prefs = ref.read(sharedPrefsProvider);
+      final accounts = ref.read(accountsProvider);
       final ok = await _askCloud(context, l10n,
-          prefs: prefs, downloadable: s.downloadable && prefs.getString(kDictationDownloadAsked) != _tag);
-      if (ok != true) return;
-      await ref.read(dictationCloudProvider.notifier).set(true);
+          prefs: prefs,
+          downloadable: s.downloadable && (deviceOnly || prefs.getString(kDictationDownloadAsked) != _tag),
+          service: speechService(s.service),
+          deviceOnly: deviceOnly,
+          email: accounts.length > 1 ? accounts.where((a) => a.id == who).firstOrNull?.email : null);
+      if (ok != true || deviceOnly) return;
+      await cloud.allow(who, s.service);
       if (!context.mounted) return;
     }
+    _viaCloud = !s.onDevice;
+    _service = s.service;
     // Без пояснения перед вопросом системы: человек сам нажал на микрофон.
     if (!await AppPermissions.ensure(context, AppPermission.microphone, explain: false)) return;
     if (!await Dictation.permit()) {
@@ -277,8 +425,11 @@ class DictationField {
     if (!context.mounted) return;
     business = ref.read(dictationBusinessProvider);
     await prepare?.call();
+    _l10n = l10n;
+    _broke = false;
     _doc = null;
     _shown = '';
+    edits.value = const [];
     // Пустое новое письмо — по шагам; текст уже начат — сразу текст.
     final l = letter;
     step.value = l == null || !(await place()).empty
@@ -303,13 +454,25 @@ class DictationField {
   }
 
   /// Согласие отправлять звук; «Скачать язык» — распознавать на телефоне.
+  /// [deviceOnly] — организация отправлять не разрешает: только скачать.
   Future<bool?> _askCloud(BuildContext context, AppLocalizations l10n,
-          {required SharedPreferences prefs, required bool downloadable}) =>
+          {required SharedPreferences prefs,
+          required bool downloadable,
+          required String service,
+          required bool deviceOnly,
+          String? email}) =>
       showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(l10n.tr('dictationCloudTitle').replaceAll('{service}', speechService)),
-          content: Text(l10n.tr('dictationCloudBody').replaceAll('{service}', speechService)),
+          title: Text(deviceOnly ? l10n.tr('mdmBlocked') : l10n.tr('dictationCloudTitle').replaceAll('{service}', service)),
+          content: SingleChildScrollView(
+            child: Text(deviceOnly
+                ? l10n.tr('dictationDeviceOnly')
+                : [
+                    l10n.tr('dictationCloudBody').replaceAll('{service}', service),
+                    if (email != null) l10n.tr('dictationCloudAccount').replaceAll('{email}', email),
+                  ].join('\n\n')),
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
             if (downloadable)
@@ -321,7 +484,7 @@ class DictationField {
                 },
                 child: Text(l10n.tr('dictationDownload')),
               ),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('permAllow'))),
+            if (!deviceOnly) FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.tr('permAllow'))),
           ],
         ),
       );
@@ -345,7 +508,15 @@ class DictationField {
   }
 
   void dispose() {
+    _gone = true;
+    // После разборки экрана: строка внизу перерисовывается сама.
+    if (_notice case final n?) {
+      scheduleMicrotask(() {
+        if (identical(appNotice.value, n)) hideInlineError();
+      });
+    }
     dictation.dispose();
+    edits.dispose();
     step.dispose();
   }
 }
@@ -400,7 +571,7 @@ class DictationStrip extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final letter = field.letter;
     return ListenableBuilder(
-      listenable: Listenable.merge([field.dictation, field.step]),
+      listenable: Listenable.merge([field.dictation, field.step, field.edits]),
       builder: (context, _) {
         final d = field.dictation;
         if (!d.listening) return const SizedBox.shrink();
@@ -478,15 +649,23 @@ class DictationStrip extends ConsumerWidget {
                   Expanded(
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: FilterChip(
-                        key: const ValueKey('dictation_business'),
-                        label: Text(l10n.tr('dictationBusiness')),
-                        selected: ref.watch(dictationBusinessProvider),
-                        onSelected: (on) {
-                          field.setBusiness(on);
-                          unawaited(ref.read(dictationBusinessProvider.notifier).set(on));
-                        },
-                      ),
+                      child: Wrap(spacing: Space.s, children: [
+                        FilterChip(
+                          key: const ValueKey('dictation_business'),
+                          label: Text(l10n.tr('dictationBusiness')),
+                          selected: ref.watch(dictationBusinessProvider),
+                          onSelected: (on) {
+                            field.setBusiness(on);
+                            unawaited(ref.read(dictationBusinessProvider.notifier).set(on));
+                          },
+                        ),
+                        if (field.edits.value.isNotEmpty)
+                          ActionChip(
+                            key: const ValueKey('dictation_edits'),
+                            label: Text(l10n.tr('dictationEdits').replaceAll('{n}', '${field.edits.value.length}')),
+                            onPressed: () => unawaited(field.showEdits(context)),
+                          ),
+                      ]),
                     ),
                   ),
                 Tooltip(

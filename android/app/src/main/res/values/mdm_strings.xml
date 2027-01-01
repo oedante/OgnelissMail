@@ -63,8 +63,32 @@
     <string name="mdm_block_external_services_desc">No weather, no sender logos (BIMI), no new-mail signals and no sign-in through the Ogneliss server: new mail arrives by the connection to the mail server and scheduled checks; mailboxes signed in through the Ogneliss server are added with an app password.</string>
     <string name="mdm_account_locked_title">Lock the organization’s mailbox</string>
     <string name="mdm_account_locked_desc">The mailbox from these settings cannot be removed, and its server and sign-in cannot be changed.</string>
+    <string name="mdm_wipe_account_title">Erase the organization’s mailbox</string>
+    <string name="mdm_wipe_account_desc">Erases the mailbox from these settings with its mail, files, contacts and calendar from the device and does not let it be added again. Other mailboxes stay. Carried out when the app is next opened or right away if it is running.</string>
+    <string name="mdm_require_smime_sign_title">Require S/MIME signature</string>
+    <string name="mdm_require_smime_sign_desc">Every message from a work mailbox is signed. Without a certificate the message is not sent.</string>
+    <string name="mdm_require_smime_encrypt_title">Require S/MIME encryption</string>
+    <string name="mdm_require_smime_encrypt_desc">Every message from a work mailbox is encrypted. If a certificate of any recipient is missing, the message is not sent.</string>
+    <string name="mdm_smime_ca_pem_title">S/MIME certificate authorities (PEM)</string>
+    <string name="mdm_smime_ca_pem_desc">One or more CA certificates in PEM format. Work mailboxes encrypt only to certificates issued by them and not revoked, and warn about a signature made with any other certificate.</string>
+    <string name="mdm_require_dlp_title">Require the data leak check</string>
+    <string name="mdm_require_dlp_desc">Messages from work mailboxes are always checked before sending, with every rule on; the user cannot turn it off.</string>
+    <string name="mdm_internal_domains_title">Organization domains</string>
+    <string name="mdm_internal_domains_desc">Comma-separated domains that count as internal for the data leak check; the mailbox domain always does.</string>
     <string name="mdm_account_transport_title">Exchange connection protocol</string>
     <string name="mdm_account_transport_desc">ActiveSync or EWS for on-premises Exchange; automatic — the app chooses. Exchange Online with Microsoft sign-in is not affected.</string>
+    <string name="mdm_dictation_mode_title">Dictation</string>
+    <string name="mdm_dictation_mode_desc">User decides: speech may go to the phone’s recognition service (usually Google) after the user agrees. On device only: speech never leaves the phone; a language that is not installed can be downloaded. Off: no dictation. With external services blocked, the most that is allowed is on device.</string>
+    <string-array name="mdm_dictation_entries">
+        <item>User decides</item>
+        <item>On device only</item>
+        <item>Off</item>
+    </string-array>
+    <string-array name="mdm_dictation_values" translatable="false">
+        <item>user</item>
+        <item>device</item>
+        <item>off</item>
+    </string-array>
     <string-array name="mdm_transport_entries">
         <item>Automatic</item>
         <item>ActiveSync</item>

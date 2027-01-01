@@ -6,6 +6,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:xml/xml.dart';
 
+import '../net/auth_origins.dart';
+
 class AutodiscoverResult {
   final String? ewsUrl;
   final String? easUrl;
@@ -62,12 +64,12 @@ class Autodiscover {
                 url: url, email: currentEmail, authHeader: authHeader, userAgent: userAgent,
                 requestNs: _outlookReq, responseSchema: _outlookResp,
                 extract: _extractEwsUrl, log: log, timeout: timeout, authHosts: authHosts);
-            ewsUrl ??= r.value;
+            ewsUrl ??= _service(r.value, log);
             final r2 = await _tryPox(client,
                 url: url, email: currentEmail, authHeader: authHeader, userAgent: userAgent,
                 requestNs: _mobileReq, responseSchema: _mobileResp,
                 extract: _extractEasUrl, log: log, timeout: timeout, authHosts: authHosts);
-            easUrl ??= r2.value;
+            easUrl ??= _service(r2.value, log);
             if (ewsUrl != null && easUrl != null) break;
             // Перенаправление на другой адрес почты (redirectAddr) —
             // повторяем с ним на том же сервере.
@@ -144,11 +146,22 @@ class Autodiscover {
     return null;
   }
 
+  /// Найденный адрес службы: по нему уйдёт пароль, поэтому только HTTPS и без
+  /// «логин@» в адресе. Другой домен — не ошибка: ящик организации бывает на
+  /// сервере хостинга, и адрес назвал сервер, который принял вход.
+  static String? _service(String? url, List<String> log) {
+    if (url == null) return null;
+    final u = Uri.tryParse(url.trim());
+    if (u != null && AuthOrigins.isSafe(u)) return url.trim();
+    log.add('Autodiscover: адрес службы без HTTPS пропущен (${u?.host ?? '?'})');
+    return null;
+  }
+
   /// Адрес https в домене почты (сам домен или его поддомен): только туда
   /// Autodiscover отправляет учётные данные при перенаправлении.
   static bool _sameDomain(String url, String domain) {
     final u = Uri.tryParse(url);
-    if (u == null || u.scheme != 'https' || u.host.isEmpty) return false;
+    if (u == null || !AuthOrigins.isSafe(u)) return false;
     final h = u.host.toLowerCase();
     final d = domain.toLowerCase();
     return h == d || h.endsWith('.$d');
@@ -178,12 +191,21 @@ class Autodiscover {
       // пароль домена уходил ему первым же запросом. Учётные данные — только
       // серверу, который сам попросил вход (401), тем же адресом.
       final uri = Uri.parse(url);
-      final host = uri.host.toLowerCase();
-      Future<http.Response> post({required bool auth}) => client.post(uri, headers: {
+      // Узел вместе с портом: другой порт — другая служба.
+      final host = '${uri.host.toLowerCase()}:${uri.port}';
+      Future<http.Response> post({required bool auth}) async {
+        // Перенаправления — только здесь, с проверкой адреса (ниже).
+        final req = http.Request('POST', uri)
+          ..followRedirects = false
+          ..headers.addAll({
             if (auth) 'Authorization': authHeader,
             'Content-Type': 'text/xml; charset=utf-8',
             'User-Agent': userAgent,
-          }, body: body).timeout(timeout);
+          })
+          ..body = body;
+        return http.Response.fromStream(await client.send(req).timeout(timeout)).timeout(timeout);
+      }
+
       final known = authHosts?.contains(host) ?? false;
       var resp = await post(auth: known);
       if (!known && resp.statusCode == 401) {

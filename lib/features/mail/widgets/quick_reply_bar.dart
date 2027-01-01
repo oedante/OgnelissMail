@@ -43,7 +43,7 @@ import '../../../data/models/account_model.dart';
 import '../../../data/models/email_model.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/image_shrink.dart';
-import '../../../services/mail/own_addresses.dart';
+import '../../../services/mail/reply_builder.dart';
 import '../../../services/mail/quick_reply_service.dart';
 import '../../../services/mail/template_text.dart';
 import '../../../widgets/common/dlp_warning_dialog.dart';
@@ -52,8 +52,10 @@ import '../../../widgets/ui/action_sheet.dart';
 import '../../compose/providers/attachment_limit_provider.dart';
 import '../../compose/providers/templates_provider.dart';
 import '../../compose/widgets/dlp_check.dart';
+import '../../../services/security/smime_service.dart' show smimeServiceProvider;
 import '../../compose/widgets/image_size_sheet.dart';
 import '../../compose/widgets/mail_tips_strip.dart';
+import '../../compose/widgets/recipients_check.dart';
 import '../../compose/widgets/template_sheet.dart';
 import '../../settings/providers/feature_flags_provider.dart';
 import '../providers/mail_providers.dart' show accountsProvider;
@@ -107,7 +109,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   final _text = TextEditingController();
 
   /// Диктовка ответа (27.12.2026).
-  late final DictationField _dictation = DictationField.text(_text);
+  late final DictationField _dictation = DictationField.text(_text, account: () => widget.email.accountId);
 
   /// Поле в фокусе — человек начал отвечать: показать подсказки Exchange.
   final _focus = FocusNode();
@@ -175,18 +177,31 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
   ({List<EmailAddress> to, List<EmailAddress> cc}) _recipients(bool all) {
     final e = widget.email;
     final account = ref.read(accountsProvider).where((a) => a.id == e.accountId).firstOrNull;
-    bool mine(String email) => account != null && OwnAddresses.isMine(account, email);
-    final fromMine = mine(e.from.email);
-    final base = fromMine ? e.to : (e.replyTo.isNotEmpty ? e.replyTo : [e.from]);
-    if (!all) return (to: base, cc: const <EmailAddress>[]);
-    final seen = <String>{};
-    List<EmailAddress> uniq(Iterable<EmailAddress> list) => [
-          for (final a in list)
-            if (a.email.trim().isNotEmpty && !mine(a.email) && seen.add(a.email.trim().toLowerCase())) a,
-        ];
-    final to = uniq([...base, ...e.to]);
-    return (to: to, cc: uniq(e.cc));
+    return ReplyBuilder.forEmail(e, account, all: all);
   }
+
+  /// Что человек должен видеть, пока отвечает (01.01.2027): письмо уйдёт от
+  /// имени общего ящика; адрес — не из организации. В редакторе об этом
+  /// говорят строка «От» и проверка получателей, а здесь видно только имя.
+  List<String> _whoLines(AppLocalizations l10n, AccountModel? account, Iterable<EmailAddress> to) {
+    if (account == null) return const [];
+    final outside = _outside(account, to);
+    return [
+      if (account.isSharedMailbox) l10n.tr('sendingFromShared').replaceAll('{mailbox}', account.email),
+      if (outside.isNotEmpty)
+        l10n.tr('quickReplyOutside').replaceAll(
+            '{emails}', '${outside.take(3).join(', ')}${outside.length > 3 ? ' +${outside.length - 3}' : ''}'),
+    ];
+  }
+
+  /// Адреса вне организации — если проверка получателей не выключена.
+  List<String> _outside(AccountModel account, Iterable<EmailAddress> to) =>
+      ref.read(featureFlagsProvider).confirmRecipients
+          ? [
+              for (final a in to)
+                if (externalDomainsOf(account, [a.email]).isNotEmpty) a.email,
+            ]
+          : const [];
 
   /// Ящик письма, если он Exchange (подсказки MailTips); иначе null.
   AccountModel? _tipsAccount() {
@@ -214,6 +229,14 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     final r = _recipients((all ?? _all) && _canAll());
     final to = r.to;
     if (account == null || to.isEmpty) return;
+    // Организация разрешает только подписанные или зашифрованные письма, а
+    // этим адресатам так не отправить: текст остаётся в строке.
+    final unmet = await ref.read(smimeServiceProvider).unmet(account, [for (final a in [...to, ...r.cc]) a.email]);
+    if (!mounted) return;
+    if (unmet != null) {
+      setState(() => _error = shownErrorText(unmet, l10n));
+      return;
+    }
     // «Защита данных» — как в новом письме (26.12.2026).
     final dlp = checkDlp(
       ref.read,
@@ -225,6 +248,13 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
       attachmentNames: [for (final f in _files) f.name],
     );
     if (dlp != null && !await showDlpWarningDialog(context, dlp)) return;
+    if (!mounted) return;
+    // «Ответить всем» под письмом: адреса вне организации, которых в строке
+    // над полем не было, — спросить, как в редакторе.
+    final shown = _recipients(_all && _canAll());
+    final seen = {for (final a in [...shown.to, ...shown.cc]) a.email};
+    final hidden = [for (final a in _outside(account, [...to, ...r.cc])) if (!seen.contains(a)) a];
+    if (hidden.isNotEmpty && !await confirmExternalRecipients(context, account, hidden)) return;
     if (!mounted) return;
     final scale = await _photoScale();
     if (scale == null || !mounted) return;
@@ -347,7 +377,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
       try {
         file = await chosen.keepable();
       } catch (e) {
-        AppLogger.warning('Быстрый ответ: файл «${chosen.name}» не прочитан — $e');
+        AppLogger.warning('Быстрый ответ: файл (${AppLogger.file(chosen.name)}) не прочитан — $e');
         continue;
       }
       total += file.size;
@@ -443,6 +473,7 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
     final r = _recipients(all);
     final who = r.to.isEmpty ? '' : r.to.first.label;
     final hasText = _hasContent;
+    final account = ref.watch(accountsProvider).where((a) => a.id == widget.email.accountId).firstOrNull;
     final hint = all
         ? l10n.tr('quickReplyHintAll').replaceAll('{n}', '${r.to.length + r.cc.length}')
         : who.isEmpty
@@ -474,6 +505,12 @@ class _QuickReplyBarState extends ConsumerState<QuickReplyBar> {
           clipBehavior: Clip.antiAlias,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           DictationStrip(field: _dictation),
+          if (_focus.hasFocus || hasText)
+            for (final line in _whoLines(l10n, account, [...r.to, ...r.cc]))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, 0),
+                child: Text(line, style: theme.textTheme.bodySmall),
+              ),
           // Фото и файлы ответа — плашками над полем.
           if (_files.isNotEmpty)
             Padding(

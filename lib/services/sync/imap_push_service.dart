@@ -15,6 +15,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/errors/app_exceptions.dart' show PushAuthFailure;
@@ -28,6 +29,8 @@ import '../mail/imap/imap_service.dart';
 import 'sync_service.dart';
 import '../mail/engine/mail_engine_service.dart';
 import '../mail/ews/ews_service.dart';
+import '../mail/graph/graph_boxes.dart';
+import '../../data/providers/shared_prefs_provider.dart';
 import '../../data/database/app_database.dart' show Folder;
 import 'push_health.dart';
 import '../background/foreground_sync_controller.dart';
@@ -35,6 +38,11 @@ import '../background/foreground_sync_controller.dart';
 class ImapPushService {
   final Ref _ref;
   ImapPushService(this._ref);
+
+  /// Как часто проверять «Входящие» общего ящика через Graph: приложение на
+  /// экране и в фоне.
+  static const graphPollOpen = Duration(minutes: 2);
+  static const graphPollBackground = Duration(minutes: 5);
 
   // IDLE отдаёт Stream<ImapPushEvent>, Ping — Stream<EasPingResult>. Нам от подписки
   // нужен только cancel(), поэтому храним без конкретного типа события.
@@ -76,7 +84,9 @@ class ImapPushService {
 
     final byId = {for (final f in folders) f.id: f};
     late final StreamSubscription<Set<String>> sub0;
-    final sub = sub0 = _ewsEventLoop(account, byId.keys.toList()).listen(
+    final sub = sub0 = _ewsEventLoop(account, byId.keys.toList(),
+            inboxId: folders.where((f) => f.type == FolderType.inbox.index).firstOrNull?.id)
+        .listen(
       (changedFolderIds) async {
         // Подписка после обрыва потока: изменения за перерыв сервер не
         // пришлёт. Раньше — синхронизация каждой папки отдельно, по очереди
@@ -132,7 +142,7 @@ class ImapPushService {
   /// стоял и сторож push всех ящиков («уже работает» — каждый вызов уходил
   /// сразу); прежний цикл тем временем продолжал переподписываться рядом с
   /// новым.
-  Stream<Set<String>> _ewsEventLoop(AccountModel account, List<String> folderIds) {
+  Stream<Set<String>> _ewsEventLoop(AccountModel account, List<String> folderIds, {String? inboxId}) {
     late final StreamController<Set<String>> ctrl;
     var stopped = false;
     StreamSubscription<Set<String>>? inner;
@@ -154,6 +164,14 @@ class ImapPushService {
       while (!stopped) {
         final startedAt = DateTime.now();
         markPushAlive(account.id);
+        // Общий ящик через Graph: подписок на чужой ящик Microsoft не даёт —
+        // «Входящие» проверяются опросом (один короткий запрос изменений).
+        if (GraphBoxes.isOn(_ref.read(sharedPrefsProvider), account)) {
+          final open = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+          await sleep(open ? graphPollOpen : graphPollBackground);
+          if (!stopped && !ctrl.isClosed && inboxId != null) ctrl.add({inboxId});
+          continue;
+        }
         String? subscriptionId;
         try {
           subscriptionId = await ews.subscribeStreaming(account, folderIds);

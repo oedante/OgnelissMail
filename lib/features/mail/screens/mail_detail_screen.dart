@@ -87,7 +87,8 @@ import '../../../services/mail/own_addresses.dart';
 import '../../../services/mail/mail_search_query.dart' show MailSearchField, searchContact, searchContactQuery;
 import '../../../widgets/navigation/panel_requests.dart' show mailSearchQueryProvider;
 import '../../../services/security/mail_classification.dart';
-import '../../../services/security/smime_service.dart' show smimeServiceProvider, CmsSignature;
+import '../widgets/peer_certificate_dialog.dart';
+import '../../../services/security/smime_service.dart' show smimeServiceProvider, CmsSignature, SmimeTrust;
 import '../../settings/providers/categories_provider.dart';
 import '../widgets/flag_due_sheet.dart';
 import '../widgets/categories_sheet.dart';
@@ -163,6 +164,7 @@ import '../widgets/spam_learn.dart' show junkUndoText;
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/bottom_notices.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 class MailDetailScreen extends ConsumerStatefulWidget {
   final String emailId;
@@ -183,6 +185,10 @@ class MailDetailScreen extends ConsumerStatefulWidget {
   /// Поиск по беседе (2.2.0): письмо открывается с этим поиском.
   final String? findQuery;
 
+  /// Письмо в панели удалено, перемещено или отложено — ленте пора показать
+  /// соседнее.
+  final VoidCallback? onGone;
+
   const MailDetailScreen({
     super.key,
     required this.emailId,
@@ -193,6 +199,7 @@ class MailDetailScreen extends ConsumerStatefulWidget {
     this.onNext,
     this.active = true,
     this.findQuery,
+    this.onGone,
   });
 
   @override
@@ -2607,10 +2614,10 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   /// Кнопка ленты вложений: «Скачать все» → после скачивания «Сохранить».
   Widget _attachmentsAction(EmailModel email, List<EmailAttachment> list, AppLocalizations l10n) {
     if (_busyAll) {
-      return const SizedBox(
-        width: Sizes.tapTarget,
-        height: Sizes.tapTarget,
-        child: Center(child: SizedBox(width: Sizes.iconRow, height: Sizes.iconRow, child: CircularProgressIndicator(strokeWidth: 2))),
+      return SizedBox(
+        width: UiZoom.tap(context),
+        height: UiZoom.tap(context),
+        child: const Center(child: SizedBox(width: Sizes.iconRow, height: Sizes.iconRow, child: CircularProgressIndicator(strokeWidth: 2))),
       );
     }
     final allLocal = list.isNotEmpty && list.every((a) => _attachmentStates[a.id]?.localPath != null);
@@ -2663,7 +2670,10 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(width: Space.xxl, height: 32, child: FittedBox(child: _attachmentIcon(att))),
+                SizedBox(
+                    width: Space.xxl,
+                    height: UiZoom.tap(context, 44) - 2 * Space.xs,
+                    child: FittedBox(child: _attachmentIcon(att))),
                 const SizedBox(width: Space.s),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 180),
@@ -3332,7 +3342,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           fontSize: 11,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         );
-    var width = 48.0;
+    var width = UiZoom.tap(context);
     var labeled = button as Widget;
     if (!_denseBar) {
       final tp = TextPainter(
@@ -3952,7 +3962,10 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   }
 
   void _closeAfterAction() {
-    if (widget.embedded) return; // в split-view закрывать нечего
+    if (widget.embedded) {
+      widget.onGone?.call();
+      return;
+    }
     if (Navigator.of(context).canPop()) Navigator.of(context).pop();
   }
 
@@ -4253,6 +4266,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           emailSubject: _email?.subject,
           accountId: widget.accountId,
           emailFrom: _email?.from.label,
+          emailFromAddress: _email?.from.email,
           emailDate: _email?.receivedAt);
       return;
     }
@@ -4263,6 +4277,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       emailSubject: _email?.subject,
       accountId: widget.accountId,
       emailFrom: _email?.from.label,
+      emailFromAddress: _email?.from.email,
       emailDate: _email?.receivedAt,
     );
   }
@@ -4543,6 +4558,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   String? _sigFor;
   bool _sigChecking = false;
   CmsSignature? _sig;
+  SmimeTrust? _sigTrust;
   String? _sigError;
 
   Future<void> _verifySignature(EmailModel email) async {
@@ -4558,10 +4574,13 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           .read(mailEngineServiceProvider)
           .fetchRawMime(account, folderId: email.folderId, emailId: email.id);
       if (raw == null) throw StateError('no MIME');
-      final r = await ref.read(smimeServiceProvider).open(widget.accountId, raw);
+      final r = await ref
+          .read(smimeServiceProvider)
+          .open(account, raw, from: email.from.email, waitRevocation: true);
       if (!mounted || _sigFor != email.id) return;
       safeSetState(() {
         _sig = r.signature;
+        _sigTrust = r.trust;
         _sigError = r.signature == null ? (r.error ?? 'format') : null;
         _sigChecking = false;
       });
@@ -4583,6 +4602,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     if (_sigFor != email.id && !_sigChecking) {
       _sigFor = email.id;
       _sig = null;
+      _sigTrust = null;
       _sigError = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(_verifySignature(email));
@@ -4591,9 +4611,9 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     final s = _sig;
     final ok = s != null && s.valid;
     final IconData icon;
-    final Color color;
+    Color color;
     final String title;
-    final String sub;
+    String sub;
     var chip = l10n.tr('noticeSigOk');
     var tone = MailNoticeTone.neutral;
     var busy = false;
@@ -4612,7 +4632,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
       chip = l10n.tr('noticeSigUnchecked');
     } else {
       final name = s.signer?.commonName ?? s.signer?.emails.firstOrNull ?? '';
-      icon = ok ? AppIcons.verified_user : AppIcons.warning;
+      var mark = ok ? AppIcons.verified_user : AppIcons.warning;
       color = ok ? AppColors.successText(context) : AppColors.warningText(context);
       title = name.isEmpty ? l10n.tr('smimeSignedMail') : l10n.tr('smimeSignedBy').replaceAll('{name}', name);
       final signerMail = s.signer?.emails ?? const <String>[];
@@ -4623,12 +4643,47 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           : notSelf
               ? l10n.tr('smimeSigNotSelf').replaceAll('{email}', signerMail.join(', '))
               : l10n.tr('smimeSigOk');
+      // Удостоверяющие центры организации: чужой или отозванный сертификат —
+      // такое же предупреждение, как испорченная подпись.
+      final trust = ok ? _sigTrust : null;
+      final distrust = trust == SmimeTrust.untrusted || trust == SmimeTrust.revoked;
+      if (trust != null && !notSelf) {
+        final text = smimeTrustText(trust, s.signer!, l10n);
+        sub = distrust ? text : '$sub. $text';
+      }
+      if (distrust) {
+        mark = AppIcons.warning;
+        color = AppColors.warningText(context);
+      }
+      final newKey = ok && !notSelf && _peerKeyChanged(email);
+      if (newKey) {
+        sub = l10n.tr('smimePeerNew');
+        color = AppColors.warningText(context);
+      }
       // Подпись не сходится — цветом ошибки; подписал другой адрес — с
       // предупреждающим значком.
-      chip = l10n.tr(!ok ? 'noticeSigBad' : (notSelf ? 'noticeSigOther' : 'noticeSigOk'));
-      if (!ok) tone = MailNoticeTone.warning;
+      chip = l10n.tr(!ok
+          ? 'noticeSigBad'
+          : trust == SmimeTrust.revoked
+          ? 'noticeSigRevoked'
+          : trust == SmimeTrust.untrusted
+          ? 'noticeSigUntrusted'
+          : notSelf
+              ? 'noticeSigOther'
+              : (newKey ? 'smimePeerNewTitle' : 'noticeSigOk'));
+      if (!ok || distrust) tone = MailNoticeTone.warning;
+      icon = mark;
     }
     return (icon: icon, color: color, title: title, sub: sub, chip: chip, tone: tone, busy: busy);
+  }
+
+  /// Письмо подписано новым ключом отправителя, который ещё не принят.
+  bool _peerKeyChanged(EmailModel email) {
+    final account = ref.read(accountsProvider).where((a) => a.id == widget.accountId).firstOrNull;
+    if (account == null) return false;
+    final next = ref.read(smimeServiceProvider).changedPeer(account, email.from.email);
+    final signer = _sig?.signer;
+    return next != null && signer != null && next.sameKey(signer);
   }
 
   Widget _smimeSignatureBanner(EmailModel email, ThemeData theme, AppLocalizations l10n) {
@@ -4657,7 +4712,15 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             child: SizedBox.square(dimension: Sizes.iconInline, child: CircularProgressIndicator(strokeWidth: 2)),
           )
         else if (retry)
-          TextButton(onPressed: () => unawaited(_verifySignature(email)), child: Text(l10n.tr('smimeVerify'))),
+          TextButton(onPressed: () => unawaited(_verifySignature(email)), child: Text(l10n.tr('smimeVerify')))
+        else if ((_sig?.valid ?? false) && _peerKeyChanged(email))
+          TextButton(
+            onPressed: () async {
+              final a = ref.read(accountsProvider).where((a) => a.id == widget.accountId).firstOrNull;
+              if (a != null && await confirmPeerCertificate(context, a, email.from.email)) safeSetState(() {});
+            },
+            child: Text(l10n.tr('smimePeerNewShow')),
+          ),
       ]),
     );
   }
@@ -4696,12 +4759,12 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   /// Свойства письма: адреса, дата, размер, идентификатор, проверка подлинности.
   void _showMessageDetails(EmailModel email, AppLocalizations l10n) {
     String list(List<EmailAddress> a) => a.map((x) => x.displayName != null && x.displayName!.isNotEmpty
-        ? '${x.displayName} <${x.email}>'
-        : x.email).join(', ');
+        ? '${x.displayName} <${x.shown}>'
+        : x.shown).join(', ');
     final rows = <(String, String)>[
       (l10n.tr('from'), email.from.displayName != null && email.from.displayName!.isNotEmpty
-          ? '${email.from.displayName} <${email.from.email}>'
-          : email.from.email),
+          ? '${email.from.displayName} <${email.from.shown}>'
+          : email.from.shown),
       if (email.to.isNotEmpty) (l10n.tr('to'), list(email.to)),
       if (email.cc.isNotEmpty) (l10n.tr('cc'), list(email.cc)),
       (l10n.tr('date'), ClockFormat.at('d MMMM yyyy', l10n.localeCode, seconds: true)
@@ -4744,7 +4807,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             color: HeroEmailAvatar.colorForEmail(r.email),
           ),
           title: Text(r.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: r.label == r.email ? null : Text(r.email, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: r.label == r.shown ? null : Text(r.shown, maxLines: 1, overflow: TextOverflow.ellipsis),
           dense: true,
           trailing: const Icon(AppIcons.chevron_right),
           onTap: () => showPersonCard(context, email: r.email, name: r.displayName, accountId: email.accountId),

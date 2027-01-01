@@ -18,7 +18,8 @@ server/*/package-lock.json — с базой OSV (osv.dev: GitHub Advisory Datab
 
 Уязвимость, которая к нам не относится (не та функция пакета), — в
 tool/dev/osv-scanner.toml ([[IgnoredVulns]] с причиной и сроком).
-Сканер не отработал (нет сети, нет файла) — предупреждение, не ошибка.
+Сканер не отработал (нет сети, файла нет или он пустой) — предупреждение в
+сводке и аннотацией, не ошибка.
 """
 
 import argparse
@@ -162,7 +163,13 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with open(args.results, encoding='utf-8') as f:
             raw = f.read()
-        data = json.loads(raw) if raw.strip() else {'results': []}
+        # Без уязвимостей сканер пишет {"results": []}. Пустой файл или JSON
+        # без results — он сбился: «уязвимостей нет» было бы неправдой.
+        if not raw.strip():
+            raise ValueError('файл пустой')
+        data = json.loads(raw)
+        if not isinstance(data, dict) or 'results' not in data:
+            raise ValueError('в файле нет results')
     except (OSError, ValueError) as e:
         msg = f'OSV-Scanner не дал отчёта ({e}) — уязвимости в этой сборке не проверены'
         print(f'::warning title=OSV-Scanner::{esc(msg)}')

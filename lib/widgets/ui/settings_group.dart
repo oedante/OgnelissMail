@@ -13,6 +13,7 @@ import '../../core/theme/ogneliss_look.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/tokens.dart';
+import '../common/ui_zoom.dart';
 import 'help_hint.dart';
 // «?» с пояснением нужен почти всем экранам настроек.
 export 'help_hint.dart';
@@ -203,7 +204,7 @@ class SettingsItem extends StatelessWidget {
     final help = settingHelpAction(context, title, hint);
     final tile = ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: Space.l),
-      minTileHeight: Sizes.tapTarget,
+      minTileHeight: UiZoom.tap(context),
       selected: selected,
       selectedTileColor: scheme.secondaryContainer,
       selectedColor: scheme.onSecondaryContainer,

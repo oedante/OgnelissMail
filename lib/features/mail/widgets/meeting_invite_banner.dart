@@ -9,6 +9,7 @@
 // отправлять ответ», а для «Под вопросом» и «Отклонить» — «Предложить новое
 // время». Раньше ответ уходил сразу и всегда, без текста и без вариантов.
 
+import 'dart:async' show unawaited;
 import 'dart:convert' show HtmlEscape;
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../core/theme/app_icons.dart';
@@ -34,6 +35,7 @@ import '../../../services/mail/own_addresses.dart';
 import '../providers/mail_providers.dart' show emailsProvider;
 import '../../../data/database/app_database.dart' show CalendarEvent;
 import '../../../data/providers/database_provider.dart';
+import '../../calendar/calendar_event_actions.dart';
 import '../../calendar/event_conflicts.dart' show meetingConflicts;
 import '../../calendar/widgets/ics_events_view.dart' show createEventExtra, eventRangeText;
 import 'package:drift/drift.dart' hide Column;
@@ -41,6 +43,9 @@ import '../../../widgets/common/inline_notice.dart' show showInlineError;
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/wheel_pickers.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../core/utils/linkify.dart';
+import '../../../core/security/link_opener.dart' show LinkOpener;
+import 'linkified_text.dart';
 
 class MeetingInviteBanner extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -82,6 +87,18 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
   String? _error;
   /// Приглашение из письма (iMIP) у ящиков не-Exchange: Gmail, Яндекс…
   Future<ImipInvite?>? _invite;
+  /// Встречу отменили, а в календаре ящика она ещё есть.
+  CalendarEvent? _cancelled;
+
+  Future<void> _removeCancelled(CalendarEvent e) async {
+    setState(() => _busy = true);
+    final ok = await CalendarEventActions.delete(context, ref, e, ask: false);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (ok) _cancelled = null;
+    });
+  }
 
   bool get _imip => ImipService.supports(widget.account) && widget.email.meeting == null;
 
@@ -93,7 +110,14 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
     // их можно добавить в свой календарь. Отвечать по почте (iMIP) — только
     // не-Exchange: у Exchange свои команды ответа.
     if (widget.email.meeting == null && ImipService.hasInvite(widget.email)) {
-      _invite = ref.read(imipServiceProvider).load(widget.account, widget.email);
+      final imip = ref.read(imipServiceProvider);
+      _invite = imip.load(widget.account, widget.email);
+      if (_imip) {
+        unawaited(_invite!.then((i) async {
+          final e = i == null ? null : await imip.cancelledEvent(widget.account, i);
+          if (e != null && mounted) setState(() => _cancelled = e);
+        }).catchError((Object _) {}));
+      }
     }
   }
 
@@ -184,6 +208,15 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
           ),
           const SizedBox(height: Space.s),
           if (meeting != null) ..._meetingDetails(context, meeting, invite: invite, mine: mine),
+          if (_cancelled case final e?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.s),
+              child: OutlinedButton.icon(
+                icon: const Icon(AppIcons.event_busy, size: 18),
+                label: Text(l10n.tr('removeFromCalendar')),
+                onPressed: _busy ? null : () => unawaited(_removeCancelled(e)),
+              ),
+            ),
           // Событие из файла .ics, на которое не отвечают (рассылка события,
           // билет, вебинар; или ящик Exchange) — «В календарь»: встреча
           // откроется заполненной, сохраняет пользователь.
@@ -215,10 +248,10 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
                   try {
                     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
                     if (!ok) {
-                      showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', link.url));
+                      showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', link.url), log: 'ссылка встречи не открылась (${uri.host})');
                     }
                   } catch (_) {
-                    showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', link.url));
+                    showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', link.url), log: 'ссылка встречи не открылась (${uri.host})');
                   }
                 },
               ),
@@ -314,12 +347,12 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
     }
 
     final style = Theme.of(context).textTheme.bodyMedium;
-    Widget line(IconData icon, String text) => Padding(
+    Widget line(IconData icon, String text, {Widget? child}) => Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(icon, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(width: Space.s),
-            Expanded(child: Text(text, style: style)),
+            Expanded(child: child ?? Text(text, style: style)),
           ]),
         );
     final repeat = inviteRecurrenceText(invite?.event.rrule, l10n, loc) ??
@@ -335,7 +368,15 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
       if (m.isCanceled) line(AppIcons.event_busy, l10n.tr('meetingCanceled')),
       if (m.start != null) line(AppIcons.schedule, when()),
       if (repeat != null) line(AppIcons.repeat, repeat),
-      if (m.location != null) line(AppIcons.place, m.location!),
+      // Ссылка в месте встречи нажимается, как в тексте письма.
+      if (m.location != null)
+        line(AppIcons.place, m.location!,
+            child: LinkifiedText(m.location!,
+                style: style,
+                links: Linkify.findWeb,
+                selectable: false,
+                onLink: (url, text) =>
+                    unawaited(LinkOpener.open(context, url, linkText: text, accountId: widget.account.id)))),
       if (m.organizer != null) line(AppIcons.person, m.organizer!),
       if (peopleText != null) line(AppIcons.groups, peopleText),
       // Пересечение с моим календарём — как в Outlook «Пересекается с …».

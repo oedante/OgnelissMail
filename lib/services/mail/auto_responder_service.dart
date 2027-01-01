@@ -94,6 +94,17 @@ class AutoResponderNotifier extends StateNotifier<AutoResponderState> {
     }
   }
 
+  /// Ящик удалён или стёрт: его автоответ (текст, даты, кому отвечено) тоже.
+  /// Автоответ без привязки к ящику остаётся.
+  static Future<void> forgetAccount(SharedPreferences prefs, String accountId) async {
+    try {
+      final m = jsonDecode(prefs.getString(_key) ?? '{}') as Map<String, dynamic>;
+      if (m['accountId'] != accountId) return;
+      await prefs.remove(_key);
+      await prefs.remove(_repliedKey);
+    } catch (_) {}
+  }
+
   Future<void> _save() async {
     await _prefs.setString(_key, jsonEncode({
       'isEnabled': state.isEnabled,

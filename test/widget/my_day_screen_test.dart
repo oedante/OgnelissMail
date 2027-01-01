@@ -140,6 +140,25 @@ void main() {
     await _tearDown(tester, db);
   });
 
+  testWidgets('подсказка доски — в первый день, пока задачу не передвинули', (tester) async {
+    final now = DateTime.now();
+    for (final (seen, shown) in [
+      (null, true),
+      ('${now.year}-${now.month}-${now.day}', true),
+      ('2026-1-1', false),
+      ('moved', false),
+    ]) {
+      SharedPreferences.setMockInitialValues({'my_day_board_hint_day': ?seen});
+      final prefs = await SharedPreferences.getInstance();
+      final db = (await tester.runAsync(_db))!;
+      await _pumpScreen(tester, db, prefs);
+      expect(find.textContaining('Прошедшие встречи уходят', findRichText: true), shown ? findsOneWidget : findsNothing,
+          reason: '$seen');
+      if (seen == null) expect(prefs.getString('my_day_board_hint_day'), isNotNull);
+      await _tearDown(tester, db);
+    }
+  });
+
   testWidgets('долгое нажатие на задачу — карточка: сегодня, завтра, выполнено', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

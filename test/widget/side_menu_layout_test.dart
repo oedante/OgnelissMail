@@ -53,6 +53,29 @@ void main() {
     });
   }
 
+  for (final (name, size, desktop, docked, width, onTop) in const [
+    ('планшет лёжа', Size(1280, 800), false, true, 320.0, true),
+    ('планшет 1024 лёжа, закреплено', Size(1024, 768), false, true, 304.0, true),
+    ('планшет стоя', Size(800, 1280), false, false, 320.0, true),
+    ('компьютер', Size(1280, 800), true, true, 240.0, false),
+  ]) {
+    testWidgets('$name: ящики и ширина меню', (t) async {
+      catchOverflow(name);
+      final prefs = await prefsOf();
+      await prefs.setBool('drawer_pinned', docked);
+      final db = (await t.runAsync(() => seed(accounts: 7)))!;
+      await pumpShell(t, db: db, prefs: prefs, size: size, desktop: desktop);
+      if (!docked) await openMenu(t);
+      expect(errors, isEmpty);
+      expect(t.getSize(find.byType(MailDrawer)).width, width);
+      final boxes = t.getTopLeft(_inMenu(find.text('Ящики'))).dy;
+      final folders = t.getTopLeft(_inMenu(find.text('Папки'))).dy;
+      expect(boxes < folders, onTop, reason: 'ящики $boxes, папки $folders');
+      expect(fullFolderRows(t), greaterThanOrEqualTo(4));
+      await done(t, db);
+    });
+  }
+
   testWidgets('телефон боком: папки и ряд ящиков достижимы прокруткой', (t) async {
     catchOverflow('боком');
     final prefs = await prefsOf();
@@ -79,12 +102,18 @@ void main() {
     await t.tap(find.byKey(const ValueKey('tile_group:g1')));
     await settle(t, 6);
     expect(c.read(activeGroupIdProvider), 'g1');
-    expect(_inMenu(find.text('Папки · Иван Петров')), findsOneWidget, reason: 'чьи папки — в заголовке');
+    // Чьи папки — строкой ящика над веткой; ящиков не из группы нет.
+    Finder account(String id) => _inMenu(find.byKey(Key('drawer_account_$id'), skipOffstage: false));
+    expect(account('a1'), findsOneWidget);
+    expect(account('a3'), findsNothing);
+    await t.tap(account('a1'));
+    await settle(t, 6);
+    expect(account('a2'), findsOneWidget);
     await t.tap(_inMenu(find.text('Входящие')));
     await settle(t, 6);
     expect(c.read(activeGroupIdProvider), isNull);
     expect(c.read(selectedFolderIdProvider), 'INBOX');
-    expect({for (final e in c.read(emailsProvider).emails) e.accountId}, {'a1'});
+    expect({for (final e in c.read(emailsProvider).emails) e.accountId}, {'a2'});
     await done(t, db);
   });
 

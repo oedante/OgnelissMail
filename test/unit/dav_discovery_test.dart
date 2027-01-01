@@ -5,6 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:ogneliss/services/mail/account_services.dart';
 import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/services/mail/dav/dav_discovery.dart';
 import 'package:ogneliss/services/mail/dav/dav_pim_service.dart';
@@ -28,7 +29,7 @@ AccountModel _acc({String imap = 'imap.corp.example'}) => AccountModel(
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    DavDiscovery.reset();
+    AccountServices.reset();
   });
 
   group('адрес DAV без учётных данных', () {
@@ -80,18 +81,18 @@ void main() {
           const <DnsRecord>[],
           const <DnsRecord>[],
         ]);
-    expect(found.cal, 'https://dav.corp.example/sogo/dav/');
-    expect(found.card, 'https://imap.corp.example/.well-known/carddav');
+    expect(found[MailService.calendar]?.url, 'https://dav.corp.example/sogo/dav/');
+    expect(found[MailService.contacts]?.url, 'https://imap.corp.example/.well-known/carddav');
     expect(authed.toSet(), {'dav.corp.example', 'imap.corp.example'});
   });
 
   test('найденное — провайдер «custom» у ящика; контакты — только если нашлись', () async {
     final a = _acc();
     expect(DavPimService.providerOf(a), isNull);
-    DavDiscovery.put(a.email, (cal: 'https://dav.corp.example/dav/', card: null));
+    await DavDiscovery.put(a, (cal: 'https://dav.corp.example/dav/', card: null));
     expect(DavPimService.providerOf(a), 'custom');
     expect(DavPimService.isSupported(a), isTrue);
-    expect(DavPimService.hasContacts('custom', a.email), isFalse);
+    expect(DavPimService.hasContacts(a), isFalse);
     expect(DavPimService.knownProviderOf(a), isNull);
   });
 
@@ -127,8 +128,8 @@ void main() {
           [const DnsRecord(DnsType.srv, 'dav.attacker.example', port: 443)],
           const <DnsRecord>[],
         ]);
-    expect(found.cal, isNull);
-    expect(found.card, isNull);
+    expect(found[MailService.calendar]?.url, isNull);
+    expect(found[MailService.contacts]?.url, isNull);
     expect(asked.contains('dav.attacker.example'), isFalse);
   });
 }

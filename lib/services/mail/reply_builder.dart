@@ -13,11 +13,26 @@
 
 import 'package:intl/intl.dart';
 
+import '../../data/models/account_model.dart';
 import '../../data/models/email_model.dart';
+import 'own_addresses.dart';
 import '../../core/utils/clock_format.dart';
 
 class ReplyBuilder {
   ReplyBuilder._();
+
+  /// Получатели ответа на письмо [e] — одни для строки «Ответить…» внизу
+  /// письма и ответа из уведомления.
+  static ({List<EmailAddress> to, List<EmailAddress> cc}) forEmail(EmailModel e, AccountModel? account,
+          {required bool all}) =>
+      recipients(
+        from: e.from,
+        replyTo: e.replyTo,
+        to: e.to,
+        cc: e.cc,
+        all: all,
+        mine: (email) => account != null && OwnAddresses.isMine(account, email),
+      );
 
   /// Получатели ответа, как в Outlook.
   ///

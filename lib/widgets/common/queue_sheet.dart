@@ -67,6 +67,8 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
   Future<List<SyncQueueData>> _load() {
     final db = ref.read(databaseProvider);
     return (db.select(db.syncQueue)
+          // Отправленное письмо, у которого дописывается копия, — не в очереди.
+          ..where((q) => q.operationType.equals(OfflineSendService.sentCopyPending).not())
           ..orderBy([(q) => OrderingTerm(expression: q.createdAt)])
           ..limit(200))
         .get();

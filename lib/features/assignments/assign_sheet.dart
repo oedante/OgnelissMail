@@ -32,7 +32,7 @@ import '../mail/providers/mail_providers.dart' show accountsProvider, activeAcco
 import '../../core/utils/text_safe.dart' show initialOf;
 import 'project_editor.dart' show pickAssignmentFiles, showProjectEditor;
 import '../../services/assignments/assignment_store.dart' show AssignmentFile;
-import '../compose/widgets/recipients_check.dart' show confirmExternalRecipients;
+import '../compose/widgets/recipients_check.dart' show confirmOutgoing;
 import 'assignment_widgets.dart' show AssignmentAccountField;
 import '../../core/utils/clock_format.dart';
 
@@ -204,8 +204,13 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
   Future<void> _submit() async {
     final account = _account;
     if (account == null || _to.isEmpty || _title.text.trim().isEmpty || _sending) return;
-    // Исполнитель вне организации рабочего ящика — «Проверьте получателей».
-    if (!await confirmExternalRecipients(context, account, [for (final a in _to) a.email])) return;
+    // Исполнитель вне организации рабочего ящика — «Проверьте получателей»;
+    // «Защита данных» и обязательное шифрование — как у письма.
+    final text = [_title.text, _note.text, ...?_checks, _checkCtrl.text].join('\n');
+    if (!await confirmOutgoing(context, account, [for (final a in _to) a.email],
+        text: text, files: [for (final f in _files) f.name])) {
+      return;
+    }
     if (!mounted) return;
     setState(() => _sending = true);
     await ref.read(assignmentServiceProvider).create(

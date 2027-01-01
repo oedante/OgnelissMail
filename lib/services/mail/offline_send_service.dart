@@ -17,6 +17,8 @@ import '../../core/errors/error_text.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/platform/finish_in_background.dart';
 import '../notifications/notification_service.dart';
+import '../security/mail_classification.dart' show MailLabel;
+import '../security/smime_service.dart' show smimeServiceProvider;
 import '../../core/network/connectivity_service.dart';
 import '../../data/database/app_database.dart';
 import '../../data/models/account_model.dart';
@@ -36,7 +38,8 @@ import 'engine/mail_engine_service.dart' show MailEngineService, mailEngineServi
 import 'draft_autosave_service.dart' show DraftData, draftAutosaveProvider;
 import 'draft_sync_service.dart' show draftSyncServiceProvider;
 import 'email_actions_service.dart' show emailActionsProvider;
-import 'package:mail_engine/mail_engine.dart' as me show GatewayBlocked, GatewaySizeRejected, SmtpNotSentException;
+import 'package:mail_engine/mail_engine.dart' as me show GatewayBlocked, GatewaySizeRejected, SendOutcomeUnknown, SmtpNotSentException;
+import 'package:enough_mail/enough_mail.dart' show SmtpException;
 import 'package:uuid/uuid.dart';
 
 /// Письмо не ушло из-за размера: сервер назвал лимит или шлюз перед
@@ -183,7 +186,9 @@ class OfflineSendService {
     String? inReplyTo,
     List<({String name, String? contentType, Uint8List bytes})> attachments = const [],
     String importance = 'Normal',
-    String sensitivity = 'Normal',
+    /// Метка письма с отметками S/MIME ([MailLabel]) — выбор человека в
+    /// редакторе; null — по настройкам ящика ([_labelFor]).
+    String? sensitivity,
     List<RemoteAttachment> remoteAttachments = const [],
     /// Адрес отправки «от имени» (1.6.27); null — адрес ящика.
     EmailAddress? from,
@@ -201,7 +206,7 @@ class OfflineSendService {
     /// текстом) — передаёт false.
     bool showInConversation = true,
   }) =>
-      FinishInBackground.guard(() => _sendOrQueue(
+      FinishInBackground.guard(() async => _sendOrQueue(
             accountId: accountId,
             to: to,
             cc: cc,
@@ -211,7 +216,7 @@ class OfflineSendService {
             inReplyTo: inReplyTo,
             attachments: attachments,
             importance: importance,
-            sensitivity: sensitivity,
+            sensitivity: sensitivity ?? await _labelFor(accountId, [...to, ...cc, ...bcc]),
             remoteAttachments: remoteAttachments,
             from: from,
             keepTooLarge: keepTooLarge,
@@ -219,6 +224,23 @@ class OfflineSendService {
             requestReadReceipt: requestReadReceipt,
             showInConversation: showInConversation,
           ));
+
+  /// Подпись и шифрование письма без выбора человека — по настройкам ящика,
+  /// тем же расчётом, что в редакторе. Решается до записи в очередь: письмо
+  /// уйдёт таким, каким его отправили, даже если настройки потом поменяли.
+  Future<String> _labelFor(String accountId, List<EmailAddress> recipients) async {
+    final smime = _ref.read(smimeServiceProvider);
+    final account = _ref.read(accountsProvider).where((a) => a.id == accountId).firstOrNull;
+    if (account != null) return smime.sensitivityFor(account, [for (final r in recipients) r.email]);
+    // Ящика в списке нет — защита остаётся требованием, а не снимается молча.
+    return const MailLabel()
+        .withSmime(sign: smime.signByDefault(accountId), encrypt: smime.encryptByDefault(accountId))
+        .encode();
+  }
+
+  /// Постоянный id отправки: ClientId у ActiveSync, Message-ID у SMTP.
+  static String newClientId() => 'm${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}'
+      '${math.Random().nextInt(0x7fffffff).toRadixString(36).padLeft(6, '0')}';
 
   Future<bool> _sendOrQueue({
     required String accountId,
@@ -243,10 +265,10 @@ class OfflineSendService {
     // ActiveSync по нему узнаёт повтор (Status 118) и не отправит дважды.
     // Раньше первая отправка шла без ClientId, а очередь — с новым «q<id>»:
     // при обрыве VPN после приёма письма получатель мог получить дубль.
-    final clientId = 'm${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}'
-        '${math.Random().nextInt(0x7fffffff).toRadixString(36)}';
+    final clientId = newClientId();
 
     if (connectivity.isConnected) {
+      int? held;
       // Онлайн — отправляем сразу
       try {
         final accounts = _ref.read(accountsProvider);
@@ -257,6 +279,8 @@ class OfflineSendService {
           AppLogger.warning('Аккаунт $accountId не найден — операция пропущена');
           return false;
         }
+        // Обязательные подпись и шифрование организации.
+        sensitivity = _ref.read(smimeServiceProvider).enforce(account, sensitivity);
 
         // Файлы пересылаемого письма, которых нет на телефоне: качаем сейчас.
         // Не вышло (нет связи с сервером) — письмо ждёт в очереди и уйдёт
@@ -284,18 +308,33 @@ class OfflineSendService {
           to: [for (final r in to) (r.displayName ?? '').trim().isNotEmpty ? r.displayName!.trim() : r.email].join(', '),
           startedAt: DateTime.now(),
         );
-        sendingNow.value = [...sendingNow.value, now];
+        // Письмо — на телефоне до первой попытки (A4, 01.01.2027): раньше
+        // закрытое посреди отправки приложение теряло его совсем. Не записалось
+        // (очередь полна) — отправляем без записи.
         try {
-          await transport.send(account, to: to, cc: cc, bcc: bcc,
-              subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo, attachments: all, importance: importance, sensitivity: sensitivity,
-              from: from, clientId: clientId,
-              requestDeliveryReport: requestDeliveryReport,
-              requestReadReceipt: requestReadReceipt);
+          held = await _enqueue(accountId, to, cc, bcc, subject, bodyHtml, inReplyTo,
+              attachments: all, importance: importance, sensitivity: sensitivity, from: from,
+              dsn: requestDeliveryReport, mdn: requestReadReceipt, clientId: clientId, operationType: _inflight);
+        } catch (e) {
+          AppLogger.info('Письмо не записано на время отправки: $e');
+          // Строки в очереди нет — «Исходящие» показывают письмо отсюда.
+          sendingNow.value = [...sendingNow.value, now];
+        }
+        try {
+          await _deliver(
+              transport,
+              account,
+              Letter(
+                  to: to, cc: cc, bcc: bcc, subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo,
+                  attachments: all, importance: importance, sensitivity: sensitivity, from: from,
+                  requestDeliveryReport: requestDeliveryReport, requestReadReceipt: requestReadReceipt),
+              clientId: clientId,
+              queueId: held);
         } finally {
           sendingNow.value = [for (final x in sendingNow.value) if (x.id != clientId) x];
         }
 
-        AppLogger.info('Email sent: $subject');
+        AppLogger.info('Email sent (${AppLogger.chars(subject)})');
         if (showInConversation) {
           unawaited(_showSentInConversation(account,
               to: to, cc: cc, subject: subject, html: bodyHtml, inReplyTo: inReplyTo, hasAttachments: all.isNotEmpty));
@@ -312,8 +351,11 @@ class OfflineSendService {
           AppLogger.error('Send failed (размер письма), в очередь не ставим: $e');
           final limit = tooLarge.limitBytes;
           if (limit != null) await _ref.read(attachmentLimitProvider).setLimit(accountId, limit);
-          if (keepTooLarge) throw tooLarge;
-          await _enqueue(accountId, to, cc, bcc, subject, bodyHtml, inReplyTo,
+          if (keepTooLarge) {
+            if (held != null) await _dropRow(held);
+            throw tooLarge;
+          }
+          await _enqueue(replace: held, accountId, to, cc, bcc, subject, bodyHtml, inReplyTo,
               attachments: attachments, importance: importance, sensitivity: sensitivity,
               remoteAttachments: remoteAttachments, from: from, dsn: requestDeliveryReport, mdn: requestReadReceipt,
               operationType: 'send_failed',
@@ -325,7 +367,7 @@ class OfflineSendService {
         // Шлюз отклонил запрос (18.11.2026): в очередь с понятной причиной,
         // повтор — как у других сбоев, после смены сети — сразу.
         if (e is me.GatewayBlocked) {
-          final id = await _enqueue(accountId, to, cc, bcc, subject, bodyHtml, inReplyTo,
+          final id = await _enqueue(replace: held, accountId, to, cc, bcc, subject, bodyHtml, inReplyTo,
               attachments: attachments, importance: importance, sensitivity: sensitivity,
               remoteAttachments: remoteAttachments, from: from, dsn: requestDeliveryReport, mdn: requestReadReceipt,
               clientId: clientId, errorMessage: _l10n().tr('offlineErrGateway'));
@@ -340,8 +382,8 @@ class OfflineSendService {
         // ActiveSync — повтор безопасен: тот же ClientId, сервер узнает
         // уже принятое письмо.
         final eas = _ref.read(accountsProvider).where((a) => a.id == accountId).firstOrNull?.usesEas ?? false;
-        if (_isUncertainTimeout(e) && !eas) {
-          await _enqueue(accountId, to, cc, bcc, subject, bodyHtml, inReplyTo,
+        if (_isUncertain(e) && !eas) {
+          await _enqueue(replace: held, accountId, to, cc, bcc, subject, bodyHtml, inReplyTo,
               attachments: attachments, importance: importance, sensitivity: sensitivity,
               remoteAttachments: remoteAttachments, from: from, dsn: requestDeliveryReport, mdn: requestReadReceipt,
               operationType: 'send_failed',
@@ -350,7 +392,7 @@ class OfflineSendService {
               jsonEncode({'subject': subject}));
           return false;
         }
-        await _enqueue(accountId, to, cc, bcc, subject, bodyHtml, inReplyTo, attachments: attachments, importance: importance, sensitivity: sensitivity,
+        await _enqueue(replace: held, accountId, to, cc, bcc, subject, bodyHtml, inReplyTo, attachments: attachments, importance: importance, sensitivity: sensitivity,
             remoteAttachments: remoteAttachments, from: from, dsn: requestDeliveryReport, mdn: requestReadReceipt, clientId: clientId);
         // Раньше письмо из очереди уходило только со следующей полной
         // синхронизацией (до 15 минут). Теперь — повтор через 30 секунд.
@@ -361,10 +403,78 @@ class OfflineSendService {
       // Офлайн — в очередь
       await _enqueue(accountId, to, cc, bcc, subject, bodyHtml, inReplyTo, attachments: attachments, importance: importance, sensitivity: sensitivity,
           remoteAttachments: remoteAttachments, from: from, dsn: requestDeliveryReport, mdn: requestReadReceipt);
-      AppLogger.info('Email queued (offline): $subject');
+      AppLogger.info('Email queued (offline, ${AppLogger.chars(subject)})');
       return false;
     }
   }
+
+  /// Предел очереди — для любого письма (01.01.2027: обычная отправка его
+  /// обходила). Вложения лежат в базе как base64: несколько писем по 25 МБ
+  /// без связи раздули бы её на сотни мегабайт, а чтение очереди могло
+  /// исчерпать память слабого телефона.
+  Future<void> _checkRoom(
+      AppDatabase db, List<({String name, String? contentType, Uint8List bytes})> attachments) async {
+    final queued = await db.queuePayloadBytes();
+    final incoming = attachments.fold<int>(0, (sum, a) => sum + (a.bytes.length * 4 ~/ 3));
+    if (queued + incoming <= maxQueueBytes) return;
+    AppLogger.warning(
+        'Очередь офлайн-отправки переполнена: ${queued ~/ (1024 * 1024)} МБ + '
+        '${incoming ~/ (1024 * 1024)} МБ > лимит ${maxQueueBytes ~/ (1024 * 1024)} МБ');
+    throw StateError('offline_queue_full');
+  }
+
+  static List<Map<String, dynamic>> _addrsJson(List<EmailAddress> a) =>
+      [for (final r in a) {'email': r.email, 'displayName': r.displayName}];
+
+  /// Письмо в очереди — одинаково для «сейчас» и «позже».
+  Map<String, Object?> _letterJson({
+    required List<EmailAddress> to,
+    required List<EmailAddress> cc,
+    required List<EmailAddress> bcc,
+    required String subject,
+    required String bodyHtml,
+    required String? inReplyTo,
+    required List<({String name, String? contentType, Uint8List bytes})> attachments,
+    required String importance,
+    required String? label,
+    required EmailAddress? from,
+    required List<RemoteAttachment> remoteAttachments,
+    required ({String accountId, String emailId})? quoteImages,
+    required ({String accountId, String id, String folderId})? dropDraft,
+    required DateTime at,
+    required bool dsn,
+    required bool mdn,
+    ServerSend? server,
+  }) =>
+      {
+        'to': _addrsJson(to),
+        'cc': _addrsJson(cc),
+        'bcc': _addrsJson(bcc),
+        'subject': subject,
+        'bodyHtml': bodyHtml,
+        'inReplyTo': inReplyTo,
+        'attachments': [
+          for (final a in attachments) {'name': a.name, 'contentType': a.contentType, 'base64': base64Encode(a.bytes)},
+        ],
+        'importance': importance,
+        'sensitivity': label,
+        if (from != null) 'from': {'email': from.email, 'displayName': from.displayName},
+        if (remoteAttachments.isNotEmpty) 'remoteAttachments': _remoteToJson(remoteAttachments),
+        // Картинки цитаты, которых не было на телефоне (25.11.2026):
+        // докачиваются перед отправкой ([_embedQuoteImages]).
+        if (quoteImages != null) 'quoteImages': {'accountId': quoteImages.accountId, 'emailId': quoteImages.emailId},
+        // Серверный черновик, из которого берутся не скачанные файлы, —
+        // удалить после отправки ([_dropSentDraft]).
+        if (dropDraft != null)
+          'dropDraft': {'accountId': dropDraft.accountId, 'id': dropDraft.id, 'folderId': dropDraft.folderId},
+        'scheduledAt': at.toIso8601String(),
+        'clientId': newClientId(),
+        if (dsn) 'dsn': true,
+        if (mdn) 'mdn': true,
+        // Ответ или пересылка силами Exchange ([ServerSend]); остальное
+        // письмо — запасной путь, если сервер откажет.
+        if (server != null) 'server': server.toJson(),
+      };
 
   /// Запланировать отправку письма на заданное время [scheduledAt].
   /// Письмо ставится в очередь и не отправляется, пока время не наступит
@@ -379,7 +489,7 @@ class OfflineSendService {
     String? inReplyTo,
     List<({String name, String? contentType, Uint8List bytes})> attachments = const [],
     String importance = 'Normal',
-    String sensitivity = 'Normal',
+    String? sensitivity,
     required DateTime scheduledAt,
     List<RemoteAttachment> remoteAttachments = const [],
     EmailAddress? from,
@@ -388,50 +498,25 @@ class OfflineSendService {
     ({String accountId, String emailId})? quoteImages,
     ({String accountId, String id, String folderId})? dropDraft,
   }) async {
+    final label = sensitivity ?? await _labelFor(accountId, [...to, ...cc, ...bcc]);
     final db = _ref.read(databaseProvider);
-    // Защита от разрастания БД при длительной работе без связи: вложения
-    // лежат в очереди как base64. Без проверки несколько писем по 25 МБ
-    // раздули бы базу на сотни мегабайт, а чтение payload могло исчерпать
-    // память на слабом устройстве.
-    final queued = await db.queuePayloadBytes();
-    final incoming = attachments.fold<int>(0, (sum, a) => sum + (a.bytes.length * 4 ~/ 3));
-    if (queued + incoming > maxQueueBytes) {
-      AppLogger.warning(
-          'Очередь офлайн-отправки переполнена: ${queued ~/ (1024 * 1024)} МБ + '
-          '${incoming ~/ (1024 * 1024)} МБ > лимит ${maxQueueBytes ~/ (1024 * 1024)} МБ');
-      throw StateError('offline_queue_full');
-    }
+    await _checkRoom(db, attachments);
     await db.into(db.syncQueue).insert(SyncQueueCompanion.insert(
           accountId: accountId,
           operationType: 'send_email',
           targetId: 'scheduled_${DateTime.now().millisecondsSinceEpoch}',
-          payloadJson: jsonEncode({
-            'to': to.map((r) => {'email': r.email, 'displayName': r.displayName}).toList(),
-            'cc': cc.map((r) => {'email': r.email, 'displayName': r.displayName}).toList(),
-            'bcc': bcc.map((r) => {'email': r.email, 'displayName': r.displayName}).toList(),
-            'subject': subject,
-            'bodyHtml': bodyHtml,
-            'inReplyTo': inReplyTo,
-            'attachments': [for (final a in attachments) {'name': a.name, 'contentType': a.contentType, 'base64': base64Encode(a.bytes)}],
-            'importance': importance,
-            'sensitivity': sensitivity,
-            if (from != null) 'from': {'email': from.email, 'displayName': from.displayName},
-            if (remoteAttachments.isNotEmpty) 'remoteAttachments': _remoteToJson(remoteAttachments),
-            // Картинки цитаты, которых не было на телефоне (25.11.2026):
-            // докачиваются перед отправкой ([_embedQuoteImages]).
-            if (quoteImages != null) 'quoteImages': {'accountId': quoteImages.accountId, 'emailId': quoteImages.emailId},
-            // Серверный черновик, из которого берутся не скачанные файлы, —
-            // удалить после отправки ([_dropSentDraft]).
-            if (dropDraft != null)
-              'dropDraft': {'accountId': dropDraft.accountId, 'id': dropDraft.id, 'folderId': dropDraft.folderId},
-            'scheduledAt': scheduledAt.toIso8601String(),
-            if (requestDeliveryReport) 'dsn': true,
-            if (requestReadReceipt) 'mdn': true,
-          }),
+          payloadJson: jsonEncode(_letterJson(
+            to: to, cc: cc, bcc: bcc,
+            subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo,
+            attachments: attachments, importance: importance, label: label,
+            from: from, remoteAttachments: remoteAttachments,
+            quoteImages: quoteImages, dropDraft: dropDraft, at: scheduledAt,
+            dsn: requestDeliveryReport, mdn: requestReadReceipt,
+          )),
           priority: const Value(10),
           createdAt: DateTime.now(),
         ));
-    AppLogger.info('Email scheduled for $scheduledAt: $subject');
+    AppLogger.info('Email scheduled for $scheduledAt (${AppLogger.chars(subject)})');
     // Пока приложение живо — отправляем точно в срок, а не при ближайшей
     // синхронизации после него.
     _wakeAt(accountId, scheduledAt);
@@ -602,7 +687,7 @@ class OfflineSendService {
     String? inReplyTo,
     List<({String name, String? contentType, Uint8List bytes})> attachments = const [],
     String importance = 'Normal',
-    String sensitivity = 'Normal',
+    String? sensitivity,
     required Duration window,
     List<RemoteAttachment> remoteAttachments = const [],
     EmailAddress? from,
@@ -612,12 +697,11 @@ class OfflineSendService {
     ({String accountId, String id, String folderId})? dropDraft,
     ServerSend? server,
   }) async {
+    final label = sensitivity ?? await _labelFor(accountId, [...to, ...cc, ...bcc]);
     final db = _ref.read(databaseProvider);
+    await _checkRoom(db, attachments);
     final outboxId = 'undosend_${DateTime.now().millisecondsSinceEpoch}';
     final scheduledAt = DateTime.now().add(window);
-
-    List<Map<String, dynamic>> mapAddrs(List<EmailAddress> a) =>
-        a.map((r) => {'email': r.email, 'displayName': r.displayName}).toList();
 
     // 1. Материализуем письмо в папке Исходящие (для видимости/отмены/правки).
     await db.into(db.emails).insertOnConflictUpdate(EmailsCompanion.insert(
@@ -626,9 +710,9 @@ class OfflineSendService {
           folderId: 'outbox',
           folderName: const Value('Outbox'),
           fromEmail: fromEmail,
-          toRecipients: jsonEncode(mapAddrs(to)),
-          ccJson: Value(cc.isNotEmpty ? jsonEncode(mapAddrs(cc)) : null),
-          bccJson: Value(bcc.isNotEmpty ? jsonEncode(mapAddrs(bcc)) : null),
+          toRecipients: jsonEncode(_addrsJson(to)),
+          ccJson: Value(cc.isNotEmpty ? jsonEncode(_addrsJson(cc)) : null),
+          bccJson: Value(bcc.isNotEmpty ? jsonEncode(_addrsJson(bcc)) : null),
           subject: subject,
           bodyPlain: Value(bodyPlain),
           bodyHtml: Value(bodyHtml),
@@ -646,32 +730,14 @@ class OfflineSendService {
           accountId: accountId,
           operationType: 'send_email',
           targetId: outboxId,
-          payloadJson: jsonEncode({
-            'to': mapAddrs(to),
-            'cc': mapAddrs(cc),
-            'bcc': mapAddrs(bcc),
-            'subject': subject,
-            'bodyHtml': bodyHtml,
-            'inReplyTo': inReplyTo,
-            'attachments': [for (final a in attachments) {'name': a.name, 'contentType': a.contentType, 'base64': base64Encode(a.bytes)}],
-            'importance': importance,
-            'sensitivity': sensitivity,
-            if (from != null) 'from': {'email': from.email, 'displayName': from.displayName},
-            if (remoteAttachments.isNotEmpty) 'remoteAttachments': _remoteToJson(remoteAttachments),
-            // Картинки цитаты, которых не было на телефоне (25.11.2026):
-            // докачиваются перед отправкой ([_embedQuoteImages]).
-            if (quoteImages != null) 'quoteImages': {'accountId': quoteImages.accountId, 'emailId': quoteImages.emailId},
-            // Серверный черновик, из которого берутся не скачанные файлы, —
-            // удалить после отправки ([_dropSentDraft]).
-            if (dropDraft != null)
-              'dropDraft': {'accountId': dropDraft.accountId, 'id': dropDraft.id, 'folderId': dropDraft.folderId},
-            'scheduledAt': scheduledAt.toIso8601String(),
-            if (requestDeliveryReport) 'dsn': true,
-            if (requestReadReceipt) 'mdn': true,
-            // Ответ или пересылка силами Exchange ([ServerSend]); остальное
-            // письмо — запасной путь, если сервер откажет.
-            if (server != null) 'server': server.toJson(),
-          }),
+          payloadJson: jsonEncode(_letterJson(
+            to: to, cc: cc, bcc: bcc,
+            subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo,
+            attachments: attachments, importance: importance, label: label,
+            from: from, remoteAttachments: remoteAttachments,
+            quoteImages: quoteImages, dropDraft: dropDraft, at: scheduledAt,
+            dsn: requestDeliveryReport, mdn: requestReadReceipt, server: server,
+          )),
           priority: const Value(10),
           createdAt: DateTime.now(),
         ));
@@ -784,25 +850,23 @@ class OfflineSendService {
     bool dsn = false,
     bool mdn = false,
     String? clientId,
+    // Строка, в которой письмо уже записано на время отправки: меняется она.
+    int? replace,
   }) async {
     final db = _ref.read(databaseProvider);
-    // Защита от разрастания БД при длительной работе без связи: вложения
-    // лежат в очереди как base64. Без проверки несколько писем по 25 МБ
-    // раздули бы базу на сотни мегабайт, а чтение payload могло исчерпать
-    // память на слабом устройстве.
-    final queued = await db.queuePayloadBytes();
-    final incoming = attachments.fold<int>(0, (sum, a) => sum + (a.bytes.length * 4 ~/ 3));
-    if (queued + incoming > maxQueueBytes) {
-      AppLogger.warning(
-          'Очередь офлайн-отправки переполнена: ${queued ~/ (1024 * 1024)} МБ + '
-          '${incoming ~/ (1024 * 1024)} МБ > лимит ${maxQueueBytes ~/ (1024 * 1024)} МБ');
-      throw StateError('offline_queue_full');
+    if (replace != null) {
+      await (db.update(db.syncQueue)..where((q) => q.id.equals(replace))).write(
+          SyncQueueCompanion(operationType: Value(operationType), errorMessage: Value(errorMessage)));
+      return replace;
     }
+    await _checkRoom(db, attachments);
     return db.into(db.syncQueue).insert(SyncQueueCompanion.insert(
           accountId: accountId,
           operationType: operationType,
           targetId: 'outbox_${DateTime.now().millisecondsSinceEpoch}',
           errorMessage: Value(errorMessage),
+          // Идущая отправка — «жива» с этой минуты.
+          lastAttemptAt: Value(operationType == _inflight ? DateTime.now() : null),
           payloadJson: jsonEncode({
             'to': to.map((r) => {'email': r.email, 'displayName': r.displayName}).toList(),
             'cc': cc.map((r) => {'email': r.email, 'displayName': r.displayName}).toList(),
@@ -817,7 +881,7 @@ class OfflineSendService {
             if (from != null) 'from': {'email': from.email, 'displayName': from.displayName},
             if (dsn) 'dsn': true,
             if (mdn) 'mdn': true,
-            'clientId': ?clientId,
+            'clientId': clientId ?? newClientId(),
           }),
           priority: const Value(10),
           createdAt: DateTime.now(),
@@ -834,7 +898,7 @@ class OfflineSendService {
     final engine = _ref.read(mailEngineServiceProvider);
     for (final r in refs) {
       final account = _ref.read(accountsProvider).where((a) => a.id == r.accountId).firstOrNull;
-      if (account == null) throw StateError('ящик письма с вложением «${r.name}» удалён');
+      if (account == null) throw StateError('ящик письма с вложением удалён');
       final key = MailEngineService.attachmentCacheKey(r.accountId, r.emailId, r.attachmentId);
       Uint8List? bytes;
       try {
@@ -843,7 +907,7 @@ class OfflineSendService {
       } catch (_) {}
       if (bytes == null || bytes.isEmpty) {
         bytes = await engine.getAttachmentBytes(account, r.attachmentId, emailId: r.emailId);
-        if (bytes.isEmpty) throw StateError('сервер вернул пустое вложение «${r.name}»');
+        if (bytes.isEmpty) throw StateError('сервер вернул пустое вложение');
         try {
           await cache.put(key, r.name, bytes);
         } catch (_) {}
@@ -882,6 +946,188 @@ class OfflineSendService {
   /// отмечена — свёрнутое приложение замерзало посреди неё).
   Future<int> processQueue(String accountId) => FinishInBackground.guard(() => _processQueue(accountId));
 
+  /// Отправить письмо строки очереди [queueId] (null — строки нет) и убрать её.
+  /// Принятое сервером письмо больше не отправляется: не сохранилась копия в
+  /// «Отправленных» — строка остаётся как [sentCopyPending], и повторяется
+  /// только копия.
+  Future<void> _deliver(MailTransport transport, AccountModel account, Letter l,
+      {required String clientId, required int? queueId}) async {
+    final db = _ref.read(databaseProvider);
+    Timer? beat;
+    if (queueId != null) {
+      _sendingHere.add(queueId);
+      beat = Timer.periodic(inflightBeat, (_) => _touchInflight(db, queueId));
+    }
+    var accepted = false;
+    Future<void> onAccepted() async {
+      accepted = true;
+      if (queueId == null) return;
+      try {
+        await (db.update(db.syncQueue)..where((q) => q.id.equals(queueId))).write(SyncQueueCompanion(
+            operationType: const Value(sentCopyPending),
+            retryCount: const Value(0),
+            lastAttemptAt: Value(DateTime.now()),
+            errorMessage: const Value(null)));
+      } catch (e) {
+        AppLogger.warning('Отправка принята сервером, но это не записано: $e');
+      }
+    }
+
+    try {
+      if (transport is StagedTransport) {
+        final staged = transport as StagedTransport;
+        bool copied;
+        try {
+          copied = await staged.sendStaged(account, l, clientId: clientId, onAccepted: onAccepted);
+        } catch (e) {
+          if (accepted) {
+            // Письмо ушло; сбой — уже после него.
+            AppLogger.warning('Письмо отправлено, копия — позже: $e');
+            copied = false;
+          } else if (_isUncertain(e) && await _foundInSent(staged, account, l, clientId)) {
+            copied = true;
+          } else {
+            rethrow;
+          }
+        }
+        if (!copied && queueId != null) {
+          _wakeAt(account.id, DateTime.now().add(copyRetryDelay(0)));
+          return;
+        }
+      } else {
+        await transport.send(account,
+            to: l.to, cc: l.cc, bcc: l.bcc,
+            subject: l.subject, bodyHtml: l.bodyHtml, inReplyTo: l.inReplyTo, attachments: l.attachments,
+            importance: l.importance, sensitivity: l.sensitivity,
+            clientId: clientId, from: l.from,
+            requestDeliveryReport: l.requestDeliveryReport,
+            requestReadReceipt: l.requestReadReceipt);
+      }
+      if (queueId != null) await _dropRow(queueId);
+    } finally {
+      beat?.cancel();
+      if (queueId != null) _sendingHere.remove(queueId);
+    }
+  }
+
+  Future<void> _dropRow(int id) async {
+    final db = _ref.read(databaseProvider);
+    await (db.delete(db.syncQueue)..where((q) => q.id.equals(id))).go();
+  }
+
+  /// Ответ сервера не пришёл, но письмо уже лежит в «Отправленных»: принято.
+  /// Нет в папке — ещё ничего не значит.
+  Future<bool> _foundInSent(StagedTransport transport, AccountModel account, Letter l, String clientId) async {
+    try {
+      final there = await transport.sentHas(account, l, clientId: clientId).timeout(const Duration(seconds: 30));
+      if (there == true) AppLogger.info('Ответа сервера нет, но письмо уже в «Отправленных» — отправлено');
+      return there == true;
+    } catch (e) {
+      AppLogger.info('Проверить «Отправленные» не удалось: $e');
+      return false;
+    }
+  }
+
+  /// Письмо принято сервером, копия в «Отправленных» ещё не сохранена.
+  static const sentCopyPending = 'sent_copy';
+
+  /// Пауза перед повтором копии: 2, 4, 8… минут, не больше часа.
+  @visibleForTesting
+  static Duration copyRetryDelay(int attempts) =>
+      Duration(minutes: math.min(60, 2 << math.min(attempts, 5)));
+
+  /// Сколько добиваться копии: дальше — только запись в журнал, письмо ушло.
+  static const _copyTries = 12;
+
+  /// Дописать копии отправленных писем. Сами письма не отправляются.
+  Future<void> _saveSentCopies(AppDatabase db, AccountModel account) async {
+    final rows = await (db.select(db.syncQueue)
+          ..where((q) => q.accountId.equals(account.id) & q.operationType.equals(sentCopyPending)))
+        .get();
+    if (rows.isEmpty) return;
+    final transport = _ref.read(mailTransportFactoryProvider).forAccount(account);
+    for (final op in rows) {
+      if (_sendingHere.contains(op.id)) continue;
+      // Приложение закрылось сразу после приёма: строка «Исходящих» осталась.
+      await (db.delete(db.emails)..where((e) => e.id.equals(op.targetId) & e.folderId.equals('outbox'))).go();
+      if (transport is! StagedTransport || op.retryCount >= _copyTries) {
+        AppLogger.warning('Копия отправленного письма не сохранена (queueId=${op.id}) — больше не пробуем');
+        await _dropRow(op.id);
+        continue;
+      }
+      final staged = transport as StagedTransport;
+      final accepted = op.lastAttemptAt ?? op.createdAt;
+      final due = accepted.add(copyRetryDelay(op.retryCount));
+      if (DateTime.now().isBefore(due)) {
+        _wakeAt(account.id, due);
+        continue;
+      }
+      // Захват: очередь разбирает и фоновый процесс.
+      final mine = await (db.update(db.syncQueue)
+            ..where((q) =>
+                q.id.equals(op.id) &
+                q.operationType.equals(sentCopyPending) &
+                q.retryCount.equals(op.retryCount)))
+          .write(SyncQueueCompanion(retryCount: Value(op.retryCount + 1), lastAttemptAt: Value(DateTime.now())));
+      if (mine != 1) continue;
+      try {
+        final payload = jsonDecode(op.payloadJson) as Map<String, dynamic>;
+        // Время приёма — с первой попытки: дальше его сдвигают повторы.
+        final date = DateTime.tryParse(payload['acceptedAt'] as String? ?? '') ?? accepted;
+        if (payload['acceptedAt'] == null) {
+          payload['acceptedAt'] = date.toIso8601String();
+          await (db.update(db.syncQueue)..where((q) => q.id.equals(op.id)))
+              .write(SyncQueueCompanion(payloadJson: Value(jsonEncode(payload))));
+        }
+        final clientId = payload['clientId'] as String?;
+        if (clientId == null) {
+          // Старая запись: Message-ID письма неизвестен, копия была бы другой.
+          await _dropRow(op.id);
+          continue;
+        }
+        await staged.saveCopy(account, await _letterOf(payload), clientId: clientId, date: date);
+        await _dropRow(op.id);
+        AppLogger.info('Копия отправленного письма сохранена (queueId=${op.id})');
+      } catch (e) {
+        AppLogger.info('Копия отправленного письма пока не сохранена (queueId=${op.id}): $e');
+        _wakeAt(account.id, DateTime.now().add(copyRetryDelay(op.retryCount + 1)));
+      }
+    }
+  }
+
+  /// Письмо из строки очереди — с картинками цитаты и файлами.
+  Future<Letter> _letterOf(Map<String, dynamic> payload) async {
+    List<EmailAddress> people(Object? v) => [
+          for (final m in (v as List?) ?? const [])
+            EmailAddress(email: (m as Map)['email'] as String, displayName: m['displayName'] as String?),
+        ];
+    final from = payload['from'] as Map<String, dynamic>?;
+    return Letter(
+      to: people(payload['to']),
+      cc: people(payload['cc']),
+      bcc: people(payload['bcc']),
+      subject: payload['subject'] as String,
+      bodyHtml: await _embedQuoteImages(payload['quoteImages'], payload['bodyHtml'] as String),
+      inReplyTo: payload['inReplyTo'] as String?,
+      attachments: [
+        for (final a in (payload['attachments'] as List?) ?? const [])
+          (
+            name: (a as Map)['name'] as String,
+            contentType: a['contentType'] as String?,
+            bytes: base64Decode(a['base64'] as String),
+          ),
+        ...await fetchRemoteAttachments(_remoteFromPayload(payload['remoteAttachments'])),
+      ],
+      importance: payload['importance'] as String? ?? 'Normal',
+      sensitivity: payload['sensitivity'] as String? ?? 'Normal',
+      from: from == null
+          ? null
+          : EmailAddress(email: from['email'] as String, displayName: from['displayName'] as String?),
+      requestDeliveryReport: payload['dsn'] == true,
+      requestReadReceipt: payload['mdn'] == true,
+    );
+  }
+
   Future<int> _processQueue(String accountId) async {
     final db = _ref.read(databaseProvider);
     // Прерванные отправки — сразу, до выборки: письмо ActiveSync вернулось в
@@ -890,6 +1136,8 @@ class OfflineSendService {
     // «отправляется» до следующей синхронизации).
     final recheck = await _resolveStaleInflight(db, accountId);
     if (recheck != null) _wakeAt(accountId, recheck);
+    final mine = _ref.read(accountsProvider).where((a) => a.id == accountId).firstOrNull;
+    if (mine != null) await _saveSentCopies(db, mine);
     final ops = await (db.select(db.syncQueue)
           ..where((q) => q.accountId.equals(accountId))
           ..where((q) => q.operationType.equals('send_email') | q.operationType.equals('send_pending'))
@@ -956,7 +1204,9 @@ class OfflineSendService {
             EmailAddress(email: m['email'] as String, displayName: m['displayName'] as String?)).toList() ?? [];
         final subject = payload['subject'] as String;
         final importance = payload['importance'] as String? ?? 'Normal';
-        final sensitivity = payload['sensitivity'] as String? ?? 'Normal';
+        // Требование организации могло появиться, пока письмо ждало.
+        final sensitivity =
+            _ref.read(smimeServiceProvider).enforce(account, payload['sensitivity'] as String? ?? 'Normal');
 
         // Ответ или пересылка силами сервера (Exchange: SmartReply /
         // SmartForward, ReplyToItem / ForwardItem): исходное письмо с
@@ -1018,32 +1268,27 @@ class OfflineSendService {
         // между изолятами.
         if (!await _claim(db, op.id)) continue; // уже отправляет другой участник (или отменено)
 
-        AppLogger.info('Отправка из очереди: начало (queueId=${op.id}, $subject)');
+        AppLogger.info('Отправка из очереди: начало (queueId=${op.id})');
         // Пока письмо уходит — отметка «жив» раз в [inflightBeat]: по ней
         // другие участники отличают идущую отправку от прерванной падением
         // ([_resolveStaleInflight]).
-        _sendingHere.add(op.id);
-        final beat = Timer.periodic(inflightBeat, (_) => _touchInflight(db, op.id));
-        try {
-          // ClientId из id записи: повтор той же записи EAS-сервер опознает
-          // (Status 118) и не отправит письмо второй раз.
-          await transport.send(account, to: to, cc: cc, bcc: bcc,
-              subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo, attachments: attachments,
-              importance: importance, sensitivity: sensitivity,
-              clientId: (payload['clientId'] as String?) ?? 'q${op.id}', from: from,
-              requestDeliveryReport: payload['dsn'] == true,
-              requestReadReceipt: payload['mdn'] == true);
-        } finally {
-          beat.cancel();
-          _sendingHere.remove(op.id);
-        }
+        // ClientId из id записи: повтор той же записи EAS-сервер опознает
+        // (Status 118) и не отправит письмо второй раз.
+        await _deliver(
+            transport,
+            account,
+            Letter(
+                to: to, cc: cc, bcc: bcc, subject: subject, bodyHtml: bodyHtml, inReplyTo: inReplyTo,
+                attachments: attachments, importance: importance, sensitivity: sensitivity, from: from,
+                requestDeliveryReport: payload['dsn'] == true, requestReadReceipt: payload['mdn'] == true),
+            clientId: (payload['clientId'] as String?) ?? 'q${op.id}',
+            queueId: op.id);
 
-        await (db.delete(db.syncQueue)..where((q) => q.id.equals(op.id))).go();
         // Для undo-send targetId = id письма в Исходящих — убираем его после
         // отправки (для обычных outbox_/scheduled_ id совпадения нет — no-op).
         await (db.delete(db.emails)..where((e) => e.id.equals(op.targetId))).go();
         sent++;
-        AppLogger.info('Письмо из очереди отправлено: $subject');
+        AppLogger.info('Письмо из очереди отправлено (queueId=${op.id})');
         await _dropSentDraft(payload['dropDraft']);
         unawaited(_showSentInConversation(account,
             to: to, cc: cc, subject: subject, html: bodyHtml, inReplyTo: inReplyTo, hasAttachments: attachments.isNotEmpty));
@@ -1053,7 +1298,7 @@ class OfflineSendService {
         // повтор безопасен (тот же ClientId), у EWS и SMTP — нет: повтор дал
         // бы получателю дубль. Такое письмо — в «не отправлено» с уведомлением
         // «проверьте Отправленные», как и при отправке без очереди.
-        if (_isUncertainTimeout(e) && !account.usesEas) {
+        if (_isUncertain(e) && !account.usesEas) {
           AppLogger.warning('Отправка из очереди: таймаут без подтверждения — не повторяем (queueId=${op.id})');
           await (db.update(db.syncQueue)..where((q) => q.id.equals(op.id)))
               .write(SyncQueueCompanion(
@@ -1107,7 +1352,8 @@ class OfflineSendService {
           wakeNoLaterThan(DateTime.now().add(retryDelay(op.retryCount + 1)));
           continue;
         }
-        final isTransient = _isTransientError('$e');
+        // 4xx у SMTP — «попробуйте позже» (серые списки, занятый ящик).
+        final isTransient = _isTransientError('$e') || (e is SmtpException && (e.response.code ?? 0) ~/ 100 == 4);
         AppLogger.error('Отправка из очереди не удалась (${isTransient ? "временная" : "постоянная"}): $e');
         // Возвращаем запись в очередь (она могла быть захвачена выше).
         await (db.update(db.syncQueue)..where((q) => q.id.equals(op.id)))
@@ -1186,7 +1432,7 @@ class OfflineSendService {
   }) async {
     if (!await _claim(db, op.id)) return _ServerOutcome.skipped;
     AppLogger.info('Отправка из очереди: начало, ${server.reply ? 'ответ' : 'пересылка'} силами сервера '
-        '(queueId=${op.id}, $subject)');
+        '(queueId=${op.id})');
     final engine = _ref.read(mailEngineServiceProvider);
     _sendingHere.add(op.id);
     final beat = Timer.periodic(inflightBeat, (_) => _touchInflight(db, op.id));
@@ -1221,7 +1467,7 @@ class OfflineSendService {
               easQuoteHeader: server.quoteHeader,
               rethrowErrors: true);
     } catch (e) {
-      if (e is me.GatewayBlocked || _isUncertainTimeout(e) || _isTransientError('$e')) rethrow;
+      if (e is me.GatewayBlocked || _isUncertain(e) || _isTransientError('$e')) rethrow;
       refused = '$e';
     } finally {
       beat.cancel();
@@ -1238,8 +1484,8 @@ class OfflineSendService {
     await (db.delete(db.syncQueue)..where((q) => q.id.equals(op.id))).go();
     await (db.delete(db.emails)..where((e) => e.id.equals(op.targetId))).go();
     AppLogger.info(server.reply
-        ? 'Ответ собран сервером: исходное письмо не скачивалось ($subject)'
-        : 'Пересылка выполнена сервером: вложения не скачивались ($subject)');
+        ? 'Ответ собран сервером: исходное письмо не скачивалось (queueId=${op.id})'
+        : 'Пересылка выполнена сервером: вложения не скачивались (queueId=${op.id})');
     await _dropSentDraft(payload['dropDraft']);
     unawaited(_showSentInConversation(account,
         to: to,
@@ -1396,7 +1642,9 @@ class OfflineSendService {
         .get();
     if (rows.isEmpty) return null;
     final now = DateTime.now();
-    final eas = _ref.read(accountsProvider).where((a) => a.id == accountId).firstOrNull?.usesEas ?? false;
+    final account = _ref.read(accountsProvider).where((a) => a.id == accountId).firstOrNull;
+    final eas = account?.usesEas ?? false;
+    final transport = account == null ? null : _ref.read(mailTransportFactoryProvider).forAccount(account);
     DateTime? recheck;
     for (final op in rows) {
       if (_sendingHere.contains(op.id)) continue;
@@ -1428,6 +1676,21 @@ class OfflineSendService {
         errorMessage: Value(_l10n().tr('offlineErrInterrupted')),
       ));
       if (n != 1) continue;
+      if (transport is StagedTransport) {
+        final payload = jsonDecode(op.payloadJson) as Map<String, dynamic>;
+        final clientId = payload['clientId'] as String?;
+        final from = payload['from'] as Map<String, dynamic>?;
+        final l = Letter(
+            to: const [],
+            subject: '',
+            bodyHtml: '',
+            from: from == null ? null : EmailAddress(email: from['email'] as String));
+        if (clientId != null && await _foundInSent(transport as StagedTransport, account!, l, clientId)) {
+          await _dropRow(op.id);
+          await (db.delete(db.emails)..where((e) => e.id.equals(op.targetId))).go();
+          continue;
+        }
+      }
       AppLogger.warning('Отправка прервана, статус неизвестен: queueId=${op.id}');
       await _notifyUncertain(op.accountId, op.targetId, op.payloadJson);
     }
@@ -1608,7 +1871,8 @@ class OfflineSendService {
   /// Ошибка «ответ не дождались»: письмо могло уже уйти на сервере.
   /// Сбой подключения или входа SMTP ([me.SmtpNotSentException]) — не
   /// «неясный» тайм-аут: письмо до сервера не дошло, повтор безопасен.
-  static bool _isUncertainTimeout(Object e) =>
+  static bool _isUncertain(Object e) =>
+      e is me.SendOutcomeUnknown ||
       e is! me.SmtpNotSentException && (e is TimeoutException || '$e'.toLowerCase().contains('timed out'));
 
   /// Временная ли ошибка (стоит повторять) — 502/503/таймаут/нет сети.

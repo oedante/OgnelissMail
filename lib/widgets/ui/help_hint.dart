@@ -19,6 +19,7 @@ import '../../core/theme/app_theme.dart';
 import '../../features/help/settings_help.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/app_sheet.dart';
+import '../common/ui_zoom.dart';
 
 /// Открыть пояснение в нижней шторке. [text] — пояснение (может быть
 /// пустым); ниже — вопросы и ответы про пункт с названием [title].
@@ -103,9 +104,8 @@ class HelpButton extends StatelessWidget {
       tooltip: l10n.tr('helpWhat'),
       icon: Icon(AppIcons.help, color: color),
       iconSize: compact ? 18 : null,
-      visualDensity: compact ? VisualDensity.compact : null,
       padding: compact ? EdgeInsets.zero : null,
-      constraints: compact ? const BoxConstraints.tightFor(width: 40, height: 40) : null,
+      constraints: compact ? BoxConstraints.tightFor(width: UiZoom.tap(context, 44), height: UiZoom.tap(context, 44)) : null,
       onPressed: () => showHelpSheet(context, title: title, text: text),
     );
   }

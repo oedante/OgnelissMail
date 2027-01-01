@@ -48,8 +48,14 @@ class CrossPlatformOAuthService {
 
   /// Вход у службы [providerName]. [loginHint] — адрес ящика: при «Войти
   /// снова» и при входе по адресу служба подставит его сама.
-  Future<OAuthResult> authenticate(String providerName, {String? loginHint}) async {
+  ///
+  /// [sharedMailboxes] — Exchange Online: согласие ещё и на общую почту.
+  Future<OAuthResult> authenticate(String providerName, {String? loginHint, bool sharedMailboxes = false}) async {
     final direct = kIsWeb ? null : DirectOAuth.clientFor(providerName);
+    if (sharedMailboxes) {
+      if (direct == null) throw const OAuthNotConfiguredException();
+      return DirectOAuth.authenticateShared(direct, loginHint: loginHint);
+    }
     if (direct != null) return DirectOAuth.authenticate(direct, loginHint: loginHint);
     if (yandexViaServer(providerName)) {
       AppLogger.info('OAuth (yandex): Windows/Linux — через сервер входа');

@@ -12,6 +12,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 /// Одна плашка: значок, текст, кнопка действия и крестик «Скрыть».
 class FeedStrip extends StatelessWidget {
@@ -65,7 +66,7 @@ class FeedStrip extends StatelessWidget {
         child: InkWell(
           onTap: onTap ?? onAction,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
+            constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
             child: Padding(
               padding: EdgeInsetsDirectional.only(start: Space.m, end: onClose == null ? Space.xs : 0),
               child: Row(children: [
@@ -183,7 +184,7 @@ class _FeedStripsState extends State<FeedStrips> {
                   key: const ValueKey('feed_strips_more'),
                   onTap: () => setState(() => _open = true),
                   child: SizedBox(
-                    width: Sizes.tapTarget,
+                    width: UiZoom.tap(context),
                     child: Center(
                       child: Text('+$more',
                           semanticsLabel: l10n.tr('moreN').replaceAll('{n}', '$more'),

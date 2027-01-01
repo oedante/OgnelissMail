@@ -31,6 +31,7 @@ import '../../../core/theme/tokens.dart';
 import '../widgets/managed_policy_section.dart';
 import '../../../services/security/managed_config.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 
 /// Телефон или планшет (Android, iPhone, iPad): у компьютера нет поворота
@@ -377,7 +378,7 @@ class _SearchField extends StatelessWidget {
             key: const ValueKey('settings_search_field'),
             onTap: onTap,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
+              constraints: BoxConstraints(minHeight: UiZoom.tap(context)),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.s),
                 child: Row(children: [

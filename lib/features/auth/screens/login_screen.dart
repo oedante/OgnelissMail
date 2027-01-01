@@ -107,6 +107,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
   /// Порты или шифрование IMAP/SMTP изменены вручную — их не подбираем.
   bool _portsEdited = false;
+
+  /// Вход с шифрованием не удался, и дело не в пароле ([_encryptionEntries]).
+  bool _encryptedFailed = false;
   EncryptionType _imapEncryption = EncryptionType.ssl;
   EncryptionType _smtpEncryption = EncryptionType.starttls;
 
@@ -123,6 +126,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     EncryptionType.starttls: 587,
     EncryptionType.none: 25,
   };
+
+  /// «Без шифрования» предлагается, только когда вход с шифрованием уже не
+  /// удался (старый сервер внутренней сети), и никогда — если его запретила
+  /// организация.
+  List<AppMenuEntry<EncryptionType>> _encryptionEntries(AppLocalizations l10n, EncryptionType current) => [
+        const AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
+        const AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
+        if (current == EncryptionType.none || (_encryptedFailed && !ManagedPolicy.current.requireTls))
+          AppMenuEntry(value: EncryptionType.none, label: l10n.tr('encryptionNone')),
+      ];
+
+  void _noteEncryptedFailed(AuthErrorKind? kind) {
+    if (_encryptedFailed || kind == AuthErrorKind.password || kind == AuthErrorKind.appPassword) return;
+    if (mounted) setState(() => _encryptedFailed = true);
+  }
 
   /// Подключение без шифрования: пароль и письма — открытым текстом.
   Future<bool> _confirmPlaintext() {
@@ -169,6 +187,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   /// поле пропадало бы посреди ввода, как только адрес становился похож на
   /// настоящий.
   bool _askEmail = false;
+
+  /// Серверы IMAP и SMTP, которые человек ввёл сам: они главнее найденных.
+  /// [ports] — порт или шифрование тоже его, подбирать их нельзя; [smtp] —
+  /// сервер отправки его.
+  ({ImapPreset preset, bool ports, bool smtp})? _own;
+
+  /// Домен, для которого способ входа выбран вручную: «Далее» с тем же адресом
+  /// его не меняет.
+  String? _chosenFor;
 
   /// Домен, для которого узнан [_guess].
   String? _guessFor;
@@ -258,7 +285,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       // остаётся пароль; ещё не добавлен — иначе пустой вход.
       final m = ref.read(managedPolicyProvider);
       final email = m.accountEmail;
-      if (m.hasAccount && !ref.read(accountsProvider).any((a) => a.email.toLowerCase() == email)) {
+      if (m.hasAccount && !m.wipeAccount && !ref.read(accountsProvider).any((a) => a.email.toLowerCase() == email)) {
         _emailController.text = email!;
       }
     }
@@ -415,10 +442,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   /// Выбрать способ входа (и серверы IMAP, если они известны).
   /// [guessed] — серверы IMAP додуманы по домену (imap./smtp.): их стоит
   /// проверить.
-  void _applyKind(MailKind k, {ImapPreset? preset, bool guessed = false}) {
+  /// [managed] — серверы задала организация (MDM): они главнее введённых.
+  void _applyKind(MailKind k, {ImapPreset? preset, bool guessed = false, bool managed = false}) {
     _icloud = k == MailKind.icloud;
     if (k != MailKind.imap) _corporate = false;
     _appPwFor = null;
+    // Серверы, введённые человеком, — вместо найденных.
+    final own = k == MailKind.imap && !managed ? _own : null;
+    if (own != null) preset = own.preset;
     // Входа через службу на этой платформе нет (2.5.5) — пароль приложения
     // по IMAP с серверами службы. Microsoft паролей не принимает — остаётся
     // вход через службу (он объяснит, что не настроен).
@@ -442,13 +473,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       MailKind.exchange => AccountType.exchange,
     };
     if (preset != null) {
-      _portsEdited = false;
-      _imapServerController.text = preset.imapHost;
-      _imapPortController.text = '${preset.imapPort}';
-      _imapEncryption = preset.imapEncryption;
-      _smtpServerController.text = preset.smtpHost;
-      _smtpPortController.text = '${preset.smtpPort}';
-      _smtpEncryption = preset.smtpEncryption;
+      _fillServers(preset);
+      _portsEdited = own?.ports ?? false;
     } else if (k == MailKind.imap && !_emailValid) {
       // Адреса ещё нет, а в полях могли остаться серверы другого способа:
       // «Google» → «Назад» → «IMAP» оставляло imap.gmail.com, и пароль от
@@ -457,7 +483,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     }
     // Серверы IMAP неизвестны или это догадка — «Расширенные настройки»
     // открыты сразу: их стоит проверить.
-    _showAdvanced = k == MailKind.imap && (preset == null || guessed || !(_guess?.sure ?? true));
+    _showAdvanced = k == MailKind.imap &&
+        _appPwFor == null &&
+        (preset == null || guessed || own != null || !(_guess?.imapSure ?? true));
     ref.read(authProvider.notifier).reset();
   }
 
@@ -471,7 +499,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     _domainController.text = AppConstants.defaultDomain;
   }
 
+  void _fillServers(ImapPreset p) {
+    _imapServerController.text = p.imapHost;
+    _imapPortController.text = '${p.imapPort}';
+    _imapEncryption = p.imapEncryption;
+    _smtpServerController.text = p.smtpHost;
+    _smtpPortController.text = '${p.smtpPort}';
+    _smtpEncryption = p.smtpEncryption;
+  }
+
+  /// Человек изменил сервер, порт или шифрование.
+  void _serversTyped({bool ports = false, bool smtp = false}) {
+    if (ports) _portsEdited = true;
+    if (_appPwFor != null || _reauth != null) return;
+    _own = (
+      preset: ImapPreset(
+        imapHost: _imapServerController.text.trim(),
+        imapPort: int.tryParse(_imapPortController.text) ?? AppConstants.defaultImapPort,
+        imapEncryption: _imapEncryption,
+        smtpHost: _smtpServerController.text.trim(),
+        smtpPort: int.tryParse(_smtpPortController.text) ?? AppConstants.defaultSmtpPort,
+        smtpEncryption: _smtpEncryption,
+      ),
+      ports: _portsEdited,
+      smtp: smtp || (_own?.smtp ?? false),
+    );
+  }
+
+  /// Найденные серверы для введённого адреса.
+  List<ServerOption> get _found =>
+      _guess != null && _guessFor == MailProviderDetect.domainOf(_email) ? _guess!.servers : const [];
+
   void _clearImapServers() {
+    _own = null;
     _imapServerController.clear();
     _imapPortController.text = AppConstants.defaultImapPort.toString();
     _imapEncryption = EncryptionType.ssl;
@@ -489,6 +549,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     if (proto == 'imap' || (proto == 'auto' && m.imapServer != null)) {
       final smtpPort = m.smtpPort ?? 587;
       _applyKind(MailKind.imap,
+          managed: true,
           preset: ImapPreset(
             imapHost: m.imapServer ?? _imapServerController.text,
             imapPort: m.imapPort ?? 993,
@@ -522,6 +583,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     }
     // Политика организации (MDM, 1.10.5): только разрешённые домены.
     final mdm = ref.read(managedPolicyProvider);
+    if (mdm.revoked(_email)) {
+      setState(() => _addressError = l10n.tr('mdmBlocked'));
+      return;
+    }
     if (!mdm.allowsAccount(_email)) {
       setState(() => _addressError =
           l10n.tr('mdmDomainNotAllowed').replaceAll('{domains}', mdm.allowedDomains.join(', ')));
@@ -540,7 +605,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       final d = MailProviderDetect.domainOf(_email) ?? '';
       // Серверы IMAP, которые опубликовал администратор (SRV), — уверенно.
       guess = MailGuess(MailKind.imap,
-          sure: guess.imap != null,
+          sure: guess.imap != null && guess.imapSure,
+          servers: guess.servers,
           imap: guess.imap ?? ImapPreset(
             imapHost: 'imap.$d',
             imapPort: 993,
@@ -555,12 +621,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       _resetForDomain();
       _guess = guess;
       _guessFor = MailProviderDetect.domainOf(_email);
-      _manual = false;
       _askEmail = false;
-      _applyKind(guess.kind, preset: guess.imap);
+      // Тот же адрес, а способ уже выбран вручную (Exchange или IMAP) — он и
+      // остаётся, вместе с введёнными серверами (01.01.2027).
+      final kept = _kind;
+      if (_chosenFor == _guessFor && _appPwFor == null && (kept == MailKind.imap || kept == MailKind.exchange)) {
+        _manual = true;
+        final p = _imapPreset();
+        _applyKind(kept, preset: kept == MailKind.imap ? p.preset : null, guessed: p.guessed);
+      } else {
+        _manual = false;
+        _chosenFor = null;
+        _applyKind(guess.kind, preset: guess.imap);
+      }
       // Домен организации (не общедоступная почта и не известная служба) —
       // подсказка «что спросить у администратора» и поле логина.
-      _corporate = guess.kind == MailKind.imap && _orgDomain;
+      _corporate = _kind == MailKind.imap && _orgDomain;
       _applyManaged();
       _step = _Step.method;
     });
@@ -642,6 +718,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       // («догадка», пароль приложения) не к месту.
       if (_guess != null && MailProviderDetect.domainOf(_email) != _guessFor) _guess = null;
       _manual = true;
+      _chosenFor = MailProviderDetect.domainOf(_email);
       _askEmail = !_emailValid;
       final p = _imapPreset();
       _applyKind(k, preset: k == MailKind.imap ? p.preset : null, guessed: p.guessed);
@@ -661,9 +738,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   /// Серверы IMAP для адреса: что узнали по нему, таблица известных служб
   /// или imap./smtp. домена (их можно поправить в «Расширенных настройках»).
   ({ImapPreset? preset, bool guessed}) _imapPreset() {
-    final known = _guess?.imap ?? ImapPreset.fromTable(AppConstants.serverConfigForEmail(_email));
-    if (known != null) return (preset: known, guessed: false);
     final d = MailProviderDetect.domainOf(_email);
+    final g = d != null && d == _guessFor ? _guess : null;
+    if (g?.imap != null) return (preset: g!.imap, guessed: !g.imapSure);
+    final known = ImapPreset.fromTable(AppConstants.serverConfigForEmail(_email));
+    if (known != null) return (preset: known, guessed: false);
     if (d == null) return (preset: null, guessed: false);
     return (preset: ImapPreset(
       imapHost: 'imap.$d',
@@ -711,6 +790,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     if (k == _kind) return;
     setState(() {
       _manual = true;
+      _chosenFor = MailProviderDetect.domainOf(_email);
       final p = _imapPreset();
       _applyKind(k, preset: k == MailKind.imap ? p.preset : null, guessed: p.guessed);
     });
@@ -739,6 +819,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           }
         });
       }
+      if (next.status == AuthStatus.error) _noteEncryptedFailed(next.errorKind);
       if (next.status == AuthStatus.success && !_successHandled) {
         _successHandled = true;
         HapticFeedback.mediumImpact();
@@ -1461,6 +1542,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             ),
         ],
 
+        // Что сможет администратор сервера (ревью 1) — до подключения ящика.
+        if (kind == MailKind.exchange && !reauth) ...[
+          const SizedBox(height: Space.s),
+          _buildNote(theme, l10n.tr('wipeScopeHint')),
+        ],
+
         // Расширенные настройки — у Exchange и IMAP.
         if (kind == MailKind.exchange || kind == MailKind.imap) ...[
           const SizedBox(height: Space.s),
@@ -1546,61 +1633,86 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     );
   }
 
+  /// Нашлось несколько серверов (файл настроек домена, записи DNS) — выбор.
+  Widget _buildFoundServers(AppLocalizations l10n) {
+    final found = _found;
+    final host = _imapServerController.text.trim().toLowerCase();
+    final port = int.tryParse(_imapPortController.text);
+    return AppSelectField<int>(
+      key: const ValueKey('found_servers'),
+      value: found.indexWhere((o) => o.preset.imapHost == host && o.preset.imapPort == port),
+      decoration: InputDecoration(labelText: l10n.tr('foundServers'), prefixIcon: const Icon(AppIcons.search)),
+      entries: [
+        for (final (i, o) in found.indexed)
+          AppMenuEntry(
+            value: i,
+            label: o.preset.imapHost,
+            subtitle: l10n.tr(switch (o.source) {
+              ServerSource.domainFile => 'foundServerFile',
+              ServerSource.dns => 'foundServerDns',
+              ServerSource.name => 'foundServerName',
+            }),
+          ),
+      ],
+      onChanged: (i) => setState(() {
+        _own = null;
+        _portsEdited = false;
+        _fillServers(found[i].preset);
+      }),
+    );
+  }
+
   Widget _buildImapAdvanced(AppLocalizations l10n) {
     return Column(
       children: [
-        TextFormField(controller: _imapServerController, keyboardType: TextInputType.url, autocorrect: false, enableSuggestions: false, decoration: InputDecoration(labelText: 'IMAP ${l10n.tr('server')}', prefixIcon: const Icon(AppIcons.dns))),
+        if (_reauth == null && _appPwFor == null && _found.length > 1) ...[
+          _buildFoundServers(l10n),
+          const SizedBox(height: Space.m),
+        ],
+        TextFormField(controller: _imapServerController, onChanged: (_) => _serversTyped(), keyboardType: TextInputType.url, autocorrect: false, enableSuggestions: false, decoration: InputDecoration(labelText: 'IMAP ${l10n.tr('server')}', prefixIcon: const Icon(AppIcons.dns))),
         const SizedBox(height: Space.m),
         Row(
           children: [
-            Expanded(flex: 2, child: TextFormField(controller: _imapPortController, decoration: InputDecoration(labelText: 'IMAP ${l10n.tr('port')}'), keyboardType: TextInputType.number, onChanged: (_) => _portsEdited = true)),
+            Expanded(flex: 2, child: TextFormField(controller: _imapPortController, decoration: InputDecoration(labelText: 'IMAP ${l10n.tr('port')}'), keyboardType: TextInputType.number, onChanged: (_) => _serversTyped(ports: true))),
             const SizedBox(width: Space.m),
             Expanded(flex: 3, child: AppSelectField<EncryptionType>(
               value: _imapEncryption,
               decoration: InputDecoration(labelText: l10n.tr('encryption')),
-              entries: [
-                const AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
-                const AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
-                AppMenuEntry(value: EncryptionType.none, label: l10n.tr('encryptionNone')),
-              ],
+              entries: _encryptionEntries(l10n, _imapEncryption),
               onChanged: (v) async {
                 // Без шифрования пароль уходит открытым текстом (08.11.2026,
                 // аудит безопасности) — только после явного согласия.
                 if (v == EncryptionType.none && !await _confirmPlaintext()) return;
                 if (!mounted) return;
                 setState(() {
-                  _portsEdited = true;
                   _imapEncryption = v;
                   _applyStandardPort(_imapPortController, _imapStandardPorts, v);
+                  _serversTyped(ports: true);
                 });
               },
             )),
           ],
         ),
         const SizedBox(height: Space.m),
-        TextFormField(controller: _smtpServerController, keyboardType: TextInputType.url, autocorrect: false, enableSuggestions: false, decoration: InputDecoration(labelText: 'SMTP ${l10n.tr('server')}', prefixIcon: const Icon(AppIcons.send))),
+        TextFormField(controller: _smtpServerController, onChanged: (_) => _serversTyped(smtp: true), keyboardType: TextInputType.url, autocorrect: false, enableSuggestions: false, decoration: InputDecoration(labelText: 'SMTP ${l10n.tr('server')}', prefixIcon: const Icon(AppIcons.send))),
         const SizedBox(height: Space.m),
         Row(
           children: [
-            Expanded(flex: 2, child: TextFormField(controller: _smtpPortController, decoration: InputDecoration(labelText: 'SMTP ${l10n.tr('port')}'), keyboardType: TextInputType.number, onChanged: (_) => _portsEdited = true)),
+            Expanded(flex: 2, child: TextFormField(controller: _smtpPortController, decoration: InputDecoration(labelText: 'SMTP ${l10n.tr('port')}'), keyboardType: TextInputType.number, onChanged: (_) => _serversTyped(ports: true))),
             const SizedBox(width: Space.m),
             Expanded(flex: 3, child: AppSelectField<EncryptionType>(
               value: _smtpEncryption,
               decoration: InputDecoration(labelText: l10n.tr('encryption')),
-              entries: [
-                const AppMenuEntry(value: EncryptionType.ssl, label: 'SSL/TLS'),
-                const AppMenuEntry(value: EncryptionType.starttls, label: 'STARTTLS'),
-                AppMenuEntry(value: EncryptionType.none, label: l10n.tr('encryptionNone')),
-              ],
+              entries: _encryptionEntries(l10n, _smtpEncryption),
               onChanged: (v) async {
                 // Без шифрования пароль уходит открытым текстом (08.11.2026,
                 // аудит безопасности) — только после явного согласия.
                 if (v == EncryptionType.none && !await _confirmPlaintext()) return;
                 if (!mounted) return;
                 setState(() {
-                  _portsEdited = true;
                   _smtpEncryption = v;
                   _applyStandardPort(_smtpPortController, _smtpStandardPorts, v);
+                  _serversTyped(ports: true);
                 });
               },
             )),
@@ -1764,6 +1876,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
     final auth = ref.read(authProvider.notifier);
     final email = _email;
+    // Адрес ввели на этом шаге — выбранный способ и серверы теперь его.
+    if (_manual) _chosenFor = MailProviderDetect.domainOf(email);
+    _filledFor = MailProviderDetect.domainOf(email);
     switch (_kind) {
       case MailKind.exchange:
         auth.loginExchange(
@@ -1778,14 +1893,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         if (_imapServerController.text.trim().isEmpty) {
           final p = _imapPreset().preset;
           if (p != null) {
-            _imapServerController.text = p.imapHost;
-            _imapPortController.text = '${p.imapPort}';
-            _imapEncryption = p.imapEncryption;
-            if (_smtpServerController.text.trim().isEmpty) {
-              _smtpServerController.text = p.smtpHost;
-              _smtpPortController.text = '${p.smtpPort}';
-              _smtpEncryption = p.smtpEncryption;
-            }
+            final smtp = _smtpServerController.text.trim();
+            _fillServers(smtp.isEmpty
+                ? p
+                : ImapPreset(
+                    imapHost: p.imapHost,
+                    imapPort: p.imapPort,
+                    imapEncryption: p.imapEncryption,
+                    smtpHost: smtp,
+                    smtpPort: int.tryParse(_smtpPortController.text) ?? p.smtpPort,
+                    smtpEncryption: _smtpEncryption,
+                  ));
           }
         }
         auth.loginImap(
@@ -1802,6 +1920,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           // Серверы додуманы (imap./smtp. домена, догадка) — порты и
           // шифрование подбираются, если указанные не отвечают.
           probePorts: !_portsEdited,
+          // Службы с паролем приложения — серверы известны и проверены.
+          checkOutgoing: _appPwFor == null && !(_guess?.appPassword ?? false),
+          keepSmtpHost: _own?.smtp ?? false,
         );
       case MailKind.mailru:
         // Серверы Mail.ru (все домены: mail.ru, bk.ru, inbox.ru, list.ru,
@@ -1907,6 +2028,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             ? AuthErrorKind.password
             : authErrorKindOf(err, appPassword: MailProviderDetect.byDomain(a.email)?.appPassword ?? false);
       });
+      _noteEncryptedFailed(_reauthErrorKind);
       return;
     }
     unawaited(HapticFeedback.mediumImpact());

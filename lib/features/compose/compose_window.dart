@@ -55,6 +55,7 @@ import '../../data/models/account_model.dart';
 import '../../data/models/email_model.dart';
 import '../../data/providers/database_provider.dart';
 import '../../data/providers/shared_prefs_provider.dart';
+import '../../services/security/remote_wipe_service.dart' show remoteWipeProvider;
 import '../../services/mail/draft_sync_service.dart';
 import '../../services/mail/email_actions_service.dart';
 import '../../services/mail/offline_send_service.dart';
@@ -201,6 +202,9 @@ abstract final class ComposeWindow {
 
   /// Просьба главного окна окну редактора: выйти на передний план.
   static const focusMethod = 'composeFocus';
+
+  /// Просьба главного окна окну редактора: закрыться без вопросов.
+  static const closeMethod = 'composeClose';
 
   /// В main(): этот движок — окно редактора? Тогда — что открыть.
   static Future<ComposeWindowArgs?> argsOfThisEngine() async {
@@ -360,9 +364,34 @@ abstract final class ComposeWindow {
   /// требованию организации, выход). Несохранённое за последние секунды
   /// правки теряется — черновик записан автосохранением.
   static Future<void> closeAll() async {
-    if (!android || inWindow) return;
+    if (inWindow || !supported) return;
+    if (!android) return _closeDesktop();
     try {
       await MessageWindow.androidChannel.invokeMethod<void>('closeAll');
+    } catch (_) {}
+  }
+
+  /// Компьютер: окна редактора закрываются сами по просьбе. Окно чтения
+  /// письма просьб не принимает — его главное окно прячет.
+  static Future<void> _closeDesktop() async {
+    try {
+      for (final w in await WindowController.getAll()) {
+        // У главного окна аргументов нет.
+        if (w.arguments.isEmpty) continue;
+        Object? json;
+        try {
+          json = jsonDecode(w.arguments);
+        } catch (_) {}
+        try {
+          if (ComposeWindowArgs.fromJson(json) != null) {
+            await w.invokeMethod<Object?>(closeMethod).timeout(const Duration(seconds: 3));
+            continue;
+          }
+        } catch (_) {}
+        try {
+          await w.hide();
+        } catch (_) {}
+      }
     } catch (_) {}
   }
 
@@ -436,8 +465,8 @@ abstract final class ComposeWindowHost {
     switch ((key, value)) {
       case (DictationLangNotifier.key, final String v):
         await c.read(dictationLangProvider.notifier).set(v);
-      case (DictationCloudNotifier.key, final bool v):
-        await c.read(dictationCloudProvider.notifier).set(v);
+      case (DictationCloudNotifier.key, final List v):
+        await c.read(dictationCloudProvider.notifier).save([for (final x in v) '$x']);
       case (DictationBusinessNotifier.key, final bool v):
         await c.read(dictationBusinessProvider.notifier).set(v);
       case (kDictationDownloadAsked || TranslationMemory.modeKey, final String v):
@@ -504,6 +533,11 @@ abstract final class ComposeWindowHost {
       case 'composeInactive':
         c.read(pinLockProvider.notifier).onBackground();
         return true;
+      // Окно приняло команду удалённого стирания: задание уже на диске, а
+      // очистка закроет и само окно — выполняем здесь.
+      case 'composeRemoteWipe':
+        unawaited(c.read(remoteWipeProvider).resume());
+        return true;
       case 'composeDbChanged':
         final tables = [for (final t in (a['tables'] as List? ?? const [])) '$t'];
         if (tables.isNotEmpty) {
@@ -532,7 +566,7 @@ abstract final class ComposeWindowHost {
               inReplyTo: a['inReplyTo'] as String?,
               attachments: SendCodec.files(a['attachments']),
               importance: '${a['importance'] ?? 'Normal'}',
-              sensitivity: '${a['sensitivity'] ?? 'Normal'}',
+              sensitivity: a['sensitivity'] as String?,
               window: Duration(milliseconds: (a['windowMs'] as num?)?.toInt() ?? 5000),
               remoteAttachments: SendCodec.remote(a['remote']),
               from: SendCodec.addr(a['from']),
@@ -635,7 +669,7 @@ abstract final class ComposeWindowHost {
         inReplyTo: a['inReplyTo'] as String?,
         attachments: SendCodec.files(a['attachments']),
         importance: '${a['importance'] ?? 'Normal'}',
-        sensitivity: '${a['sensitivity'] ?? 'Normal'}',
+        sensitivity: a['sensitivity'] as String?,
         remoteAttachments: SendCodec.remote(a['remote']),
         from: SendCodec.addr(a['from']),
         keepTooLarge: a['keepTooLarge'] == true,
@@ -711,7 +745,7 @@ class WindowSendService extends OfflineSendService {
     String? inReplyTo,
     List<({String name, String? contentType, Uint8List bytes})> attachments = const [],
     String importance = 'Normal',
-    String sensitivity = 'Normal',
+    String? sensitivity,
     List<RemoteAttachment> remoteAttachments = const [],
     EmailAddress? from,
     bool keepTooLarge = false,
@@ -769,7 +803,7 @@ class WindowSendService extends OfflineSendService {
     String? inReplyTo,
     List<({String name, String? contentType, Uint8List bytes})> attachments = const [],
     String importance = 'Normal',
-    String sensitivity = 'Normal',
+    String? sensitivity,
     required Duration window,
     List<RemoteAttachment> remoteAttachments = const [],
     EmailAddress? from,

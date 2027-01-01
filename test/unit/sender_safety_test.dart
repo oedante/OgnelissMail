@@ -1,6 +1,7 @@
 // Имя отправителя, похожее на чужой адрес или сайт (1.5.10).
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mail_engine/mail_engine.dart' show asciiDomainOf;
 import 'package:ogneliss/services/security/sender_safety_service.dart';
 
 void main() {
@@ -21,6 +22,14 @@ void main() {
     expect(f('Ozon.ru', 'noreply@ozon.ru'), isNull);
     expect(f('Mail.ru', 'news@corp.mail.ru'), isNull);
     expect(f('Иванов <ivanov@mail.acmegroup.example>', 'ivanov@acmegroup.example'), isNull);
+  });
+
+  test('свой адрес в имени, домен не латиницей — не подделка', () {
+    expect(f('ivan@почта.рф', 'ivan@xn--80a1acny.xn--p1ai'), isNull);
+    expect(f('sales@почта.рф', 'ivan@xn--80a1acny.xn--p1ai'), isNull);
+    expect(f('ivan@xn--80a1acny.xn--p1ai', 'ivan@xn--80a1acny.xn--p1ai'), isNull);
+    expect(f('sales@xn--80a1acny.xn--p1ai', 'ivan@xn--80a1acny.xn--p1ai'), isNull);
+    expect(f('ivan@почта.рф', 'ivan@evil.example'), (found: 'ivan@почта.рф', address: true));
   });
 
   test('чужой адрес в имени — признак фишинга', () {
@@ -61,6 +70,24 @@ void main() {
       expect(like('email.com', brands), isNull);
       expect(like('inbox.ru', brands), isNull);
       expect(like('gmaii.com', brands), 'gmail.com');
+    });
+
+    test('кириллическая зона — обычный домен, подделка под бренд — нет', () {
+      const foreign = SenderSafetyService.foreignLetters;
+      expect(foreign('почта.рф'), isFalse);
+      expect(foreign('xn--80a1acny.xn--p1ai'), isFalse);
+      expect(foreign('mail.xn--80a1acny.xn--p1ai'), isFalse);
+      expect(foreign('example.com'), isFalse);
+      // Кириллица в латинской зоне и смешанные буквы — по-прежнему подозрительны.
+      expect(foreign('xn--80ak6aa92e.com'), isTrue);
+      expect(foreign('раураl.com'), isTrue);
+      expect(foreign('почтa.рф'), isTrue);
+      expect(like('почта.рф', brands), isNull);
+      expect(like('сбербанк-вход.рф', brands), 'sberbank.ru');
+      expect(like(asciiDomainOf('x@сбербанк-вход.рф').substring(2), brands), 'sberbank.ru');
+      expect(like(asciiDomainOf('x@ромашкa-торг.рф').substring(2), brands), isNull);
+      expect(like('ромажка.рф', {asciiDomainOf('x@ромашка.рф').substring(2)}), asciiDomainOf('x@ромашка.рф').substring(2));
+      expect(like('ромашка.рф', {asciiDomainOf('x@ромашка.рф').substring(2)}), isNull);
     });
 
     test('домены контактов', () {

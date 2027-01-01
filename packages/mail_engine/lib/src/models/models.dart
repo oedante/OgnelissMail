@@ -35,6 +35,11 @@ class Capabilities {
 /// [account] — только данные этого ящика (AccountOnlyRemoteWipe, EAS 16.1).
 enum RemoteWipeKind { device, account }
 
+/// Команда удалённого стирания: что стирать, адрес подключения и ключ ящика
+/// у приложения ([AccountConfig.accountKey]; адрес не однозначен — тот же
+/// адрес может быть у ящика IMAP).
+typedef RemoteWipeCommand = ({RemoteWipeKind kind, String email, String? accountKey});
+
 /// Нормализованная политика безопасности (из EAS Provision; иначе null).
 class SecurityPolicy {
   final bool devicePasswordEnabled;
@@ -65,6 +70,11 @@ class SecurityPolicy {
   /// AllowCamera: камера разрешена.
   final bool allowCamera;
 
+  /// RequireSignedSMIMEMessages / RequireEncryptedSMIMEMessages: письма этого
+  /// ящика — только с подписью / только зашифрованными (S/MIME).
+  final bool requireSignedMail;
+  final bool requireEncryptedMail;
+
   const SecurityPolicy({
     this.devicePasswordEnabled = false,
     this.minPasswordLength,
@@ -78,12 +88,17 @@ class SecurityPolicy {
     this.maxFailedAttempts,
     this.passwordExpirationDays,
     this.allowCamera = true,
+    this.requireSignedMail = false,
+    this.requireEncryptedMail = false,
   });
 }
 
 /// Конфигурация аккаунта на входе в движок.
 class AccountConfig {
   final String email;
+
+  /// Ключ ящика у приложения (id): возвращается в [RemoteWipeCommand].
+  final String? accountKey;
   final String? password; // для basic/appPassword
   final String? oauthAccessToken; // для oauth2
   final String? oauthRefreshToken;
@@ -122,6 +137,7 @@ class AccountConfig {
 
   const AccountConfig({
     required this.email,
+    this.accountKey,
     this.password,
     this.oauthAccessToken,
     this.oauthRefreshToken,
@@ -223,7 +239,7 @@ extension AccountConfigCopy on AccountConfig {
   }
 
   AccountConfig withUserAgent(String ua) => AccountConfig(
-        email: email, password: password, oauthAccessToken: oauthAccessToken,
+        email: email, accountKey: accountKey, password: password, oauthAccessToken: oauthAccessToken,
         oauthRefreshToken: oauthRefreshToken, oauthTokenSource: oauthTokenSource,
         authKind: authKind, domain: domain, username: username,
         exchangeServer: exchangeServer, imapHost: imapHost, imapPort: imapPort,
@@ -256,8 +272,13 @@ class ConnectResult {
   /// будут недоступны, всё остальное работает как прежде.
   final String? companionEwsUrl;
 
+  /// Сервер есть, но пароль по Basic не принимает: способы входа, которые он
+  /// предложил (NTLM, Negotiate, Bearer). Пароль ему не отправлялся.
+  final List<String> authOffered;
+
   const ConnectResult({
     required this.success,
+    this.authOffered = const [],
     this.transport,
     this.resolvedHost,
     this.capabilities = const Capabilities(),

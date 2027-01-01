@@ -132,6 +132,8 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
     final expired = c?.notAfter != null && c!.notAfter!.isBefore(DateTime.now());
     final otherEmail = c != null && c.emails.isNotEmpty && !c.hasEmail(widget.account.email);
     final svc = ref.read(smimeServiceProvider);
+    // Требует организация — включено и не выключается.
+    final must = svc.demandOf(widget.account);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -142,7 +144,7 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
               padding: EdgeInsets.all(Space.l),
               child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))),
             )
-          else if (c == null)
+          else if (c == null) ...[
             SettingsItem(
               icon: AppIcons.workspace_premium,
               title: l10n.tr('smimeImport'),
@@ -151,8 +153,34 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                   : null,
               onTap: _busy ? null : _import,
-            )
-          else ...[
+            ),
+            // Подпись включена, а сертификата нет (перенос на другое
+            // устройство): письма ждут его — подпись можно выключить.
+            if (must.sign || svc.signByDefault(widget.account.id))
+              SettingsSwitchItem(
+                icon: AppIcons.verified_user,
+                title: l10n.tr('smimeSignDefault'),
+                subtitle: [
+                  if (must.sign) l10n.tr('mdmPinRequired'),
+                  l10n.tr('smimeNeedCert'),
+                ].join('. '),
+                value: true,
+                onChanged: must.sign
+                    ? null
+                    : (v) async {
+                        await svc.setSignByDefault(widget.account.id, v);
+                        if (mounted) setState(() {});
+                      },
+              ),
+            if (must.encrypt)
+              SettingsSwitchItem(
+                icon: AppIcons.shield,
+                title: l10n.tr('smimeEncrypt'),
+                subtitle: '${l10n.tr('mdmPinRequired')}. ${l10n.tr('smimeNeedCert')}',
+                value: true,
+                onChanged: null,
+              ),
+          ] else ...[
             SettingsItem(
               icon: AppIcons.workspace_premium,
               color: expired ? Theme.of(context).colorScheme.error : null,
@@ -177,9 +205,11 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
             SettingsSwitchItem(
               icon: AppIcons.verified_user,
               title: l10n.tr('smimeSignDefault'),
-              subtitle: l10n.tr('smimeSignDefaultHint'),
-              value: svc.signByDefault(widget.account.id),
-              onChanged: expired
+              subtitle: l10n.tr(must.sign ? 'mdmPinRequired' : 'smimeSignDefaultHint'),
+              value: must.sign || svc.signByDefault(widget.account.id),
+              // Срок истёк — включить нельзя, но выключить можно: иначе
+              // письма ящика ждали бы нового сертификата.
+              onChanged: must.sign || expired && !svc.signByDefault(widget.account.id)
                   ? null
                   : (v) async {
                       await svc.setSignByDefault(widget.account.id, v);
@@ -188,10 +218,10 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
             ),
             SettingsSwitchItem(
               icon: AppIcons.shield,
-              title: l10n.tr('smimeEncryptDefault'),
-              subtitle: l10n.tr('smimeEncryptDefaultHint'),
-              value: svc.encryptByDefault(widget.account.id),
-              onChanged: expired
+              title: l10n.tr(must.encrypt ? 'smimeEncrypt' : 'smimeEncryptDefault'),
+              subtitle: l10n.tr(must.encrypt ? 'mdmPinRequired' : 'smimeEncryptDefaultHint'),
+              value: must.encrypt || svc.encryptByDefault(widget.account.id),
+              onChanged: must.encrypt || expired && !svc.encryptByDefault(widget.account.id)
                   ? null
                   : (v) async {
                       await svc.setEncryptByDefault(widget.account.id, v);

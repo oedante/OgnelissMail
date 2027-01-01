@@ -10,6 +10,8 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show listEquals;
+
 /// Что проверяется.
 enum SieveField { from, to, subject, any }
 
@@ -170,6 +172,35 @@ class SieveRules {
       foreign.writeln(raw);
     }
     return SieveScriptParts(rules, foreign.toString().trimRight());
+  }
+
+  /// Свои правки [mine] (сделаны от списка [base]) — поверх того, что сейчас
+  /// на сервере [theirs]: правила могли изменить с другого устройства. null —
+  /// изменили одно и то же правило, решать человеку.
+  static List<SieveRule>? merge(List<SieveRule> base, List<SieveRule> mine, List<SieveRule> theirs) {
+    String key(SieveRule r) => jsonEncode(r.toJson());
+    final was = base.map(key).toList();
+    final now = theirs.map(key).toList();
+    if (listEquals(was, now)) return mine;
+    final left = List.of(was);
+    final added = [for (final r in mine) if (!left.remove(key(r))) r];
+    final gone = left; // чего в правке больше нет
+    final out = List.of(theirs);
+    var at = -1;
+    for (final k in gone) {
+      final i = now.indexOf(k);
+      if (i < 0) {
+        // Удалено и там — то же самое; переписано и здесь — спор.
+        if (added.isNotEmpty) return null;
+        continue;
+      }
+      out.removeAt(i);
+      now.removeAt(i);
+      at = i;
+    }
+    final fresh = [for (final r in added) if (!now.contains(key(r))) r];
+    out.insertAll(at < 0 ? out.length : at, fresh);
+    return out;
   }
 
   /// Расширения, нужные нашим правилам (с учётом того, что есть на сервере).

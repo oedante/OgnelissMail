@@ -47,6 +47,7 @@ import '../../data/models/contact_model.dart';
 import '../../data/providers/database_provider.dart';
 import '../../data/providers/shared_prefs_provider.dart';
 import '../../features/mail/providers/mail_providers.dart' show accountsProvider;
+import '../mail/account_services.dart' show MailService;
 import '../mail/dav/dav_pim_service.dart' show DavPimService;
 import '../notifications/reminder_scheduler_service.dart';
 
@@ -76,12 +77,13 @@ class PhoneMirrorService {
   /// Встречи ящиков в календаре телефона (по умолчанию — да).
   bool get calendarEnabled => _ref.read(sharedPrefsProvider).getBool(kCalendarAll) ?? true;
 
-  /// Ящик пишется в телефон по умолчанию: не Google (его контакты и
+  /// Служба ящика пишется в телефон по умолчанию: не Google (его контакты и
   /// календарь телефон синхронизирует сам — были бы дубли), не iCloud на
-  /// iPhone, не онлайн-архив.
-  static bool eligible(AccountModel a, {required bool ios}) {
+  /// iPhone, не онлайн-архив. У ящика Google со своим сервером календаря —
+  /// пишется: его телефон не знает.
+  static bool eligible(AccountModel a, MailService service, {required bool ios}) {
     if (a.isOnlineArchive) return false;
-    final p = DavPimService.providerOf(a);
+    final p = DavPimService.providerFor(a, service);
     if (p == 'google') return false;
     if (ios && p == 'icloud') return false;
     return true;
@@ -94,12 +96,12 @@ class PhoneMirrorService {
     return null;
   }
 
-  bool _on(String accountId, String legacyKey, bool enabled) {
+  bool _on(String accountId, MailService service, String legacyKey, bool enabled) {
     if (!enabled) return false;
     final prefs = _ref.read(sharedPrefsProvider);
     if (prefs.getBool(legacyKey) == true) return true;
     final a = _account(accountId);
-    return a != null && eligible(a, ios: !kIsWeb && Platform.isIOS);
+    return a != null && eligible(a, service, ios: !kIsWeb && Platform.isIOS);
   }
 
   /// Список ящиков уже загружен.
@@ -111,8 +113,8 @@ class PhoneMirrorService {
   /// Есть ящик, встречи которого пишутся в календарь телефона.
   bool get wantsCalendar => isAvailable && _ref.read(accountsProvider).any((a) => calendarOn(a.id));
 
-  bool contactsOn(String accountId) => _on(accountId, _kContacts(accountId), contactsEnabled);
-  bool calendarOn(String accountId) => _on(accountId, _kCalendar(accountId), calendarEnabled);
+  bool contactsOn(String accountId) => _on(accountId, MailService.contacts, _kContacts(accountId), contactsEnabled);
+  bool calendarOn(String accountId) => _on(accountId, MailService.calendar, _kCalendar(accountId), calendarEnabled);
 
   /// Включить/выключить контакты всех ящиков в телефоне. Выключение
   /// убирает их из телефона.

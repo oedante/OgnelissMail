@@ -41,11 +41,15 @@ import '../../../data/models/contact_model.dart';
 import '../../../data/models/note_model.dart';
 import '../../../data/models/task_model.dart';
 import '../dav/dav_credentials.dart';
+import '../dav/dav_merge.dart' show OnConflict;
 import '../dav/dav_pim_service.dart';
 import '../ews/ews_service.dart';
 import '../ews/ews_directory_extras.dart';
 import '../ews/ews_mail_tips.dart';
 import '../oauth/graph_tokens.dart';
+import '../graph/graph_boxes.dart';
+import '../graph/graph_mailbox.dart' show GraphMailbox;
+import '../../../features/mail/providers/mail_providers.dart' show accountsProvider;
 import 'engine_log.dart';
 import '../oauth/oauth_proxy_client.dart';
 import '../oauth/oauth_service.dart' show OAuthService;
@@ -55,10 +59,12 @@ import '../../calendar/itip_reply.dart';
 import '../attachment_cache_service.dart' show attachmentCacheProvider;
 import '../../../data/providers/database_provider.dart';
 import '../../security/remote_wipe_service.dart';
+import '../../security/remote_wipe_tasks.dart';
 import '../../security/eas_policy_store.dart';
 import '../../security/mail_classification.dart' show MailLabel;
 import '../../../features/settings/providers/settings_provider.dart' show settingsProvider, EmailFetchMode;
 import '../../security/smime_service.dart' show smimeServiceProvider;
+import '../transport_capabilities.dart';
 
 /// Результат синхронизации папки для слоя приложения.
 class EngineFolderSync {
@@ -185,25 +191,28 @@ class MailEngineService {
   /// Пробное подключение Exchange через движок (OPTIONS → Provision → подбор
   /// версии/UA — как в рабочем connect_test). Возвращает простую запись без
   /// типов движка. Используется при входе для проверки доступности.
-  Future<({bool ok, String? transport, String? host, String? error})> probeConnect(
+  /// [authOffered] — EWS на сервере есть, но пароль по Basic не принимает;
+  /// способы входа, которые предложил сервер. ActiveSync тогда не проверялся.
+  Future<({bool ok, String? transport, String? host, String? error, List<String> authOffered})> probeConnect(
       AccountModel account) async {
     // Проверка входа — всегда по-настоящему: сохранённый сеанс ActiveSync
     // пропустил бы OPTIONS/Provision и «принял» неверный пароль.
     forgetEasSession(account.email);
     final cfg = await _buildConfig(account, probe: true);
-    if (cfg == null) return (ok: false, transport: null, host: null, error: 'нет учётных данных');
+    if (cfg == null) return (ok: false, transport: null, host: null, error: 'нет учётных данных', authOffered: const <String>[]);
     final logger = _newEngineLog();
     final (engine, res) = await me.EngineFactory.connect(
       cfg,
       logger: logger,
       httpClient: createCorporateHttpClient(compat: DeviceUserAgent.compatFor(account.id)),
+      stopOnAuthMethod: true,
     );
     try { await engine?.dispose(); } catch (_) {}
     _dumpEngineLog(account, res, logger);
     final t = res.transport == me.MailTransportKind.eas
         ? 'eas'
         : (res.transport == me.MailTransportKind.ews ? 'ews' : null);
-    return (ok: res.success, transport: t, host: res.resolvedHost, error: res.error);
+    return (ok: res.success, transport: t, host: res.resolvedHost, error: res.error, authOffered: res.authOffered);
   }
 
   /// Подключения, которые идут сейчас: одно на ящик. Раньше при запуске
@@ -214,6 +223,12 @@ class MailEngineService {
   final Map<String, Future<me.MailEngine?>> _connecting = {};
 
   Future<me.MailEngine?> _engineFor(AccountModel account) {
+    // Сервер велел стереть ящик — к нему больше не подключаемся, даже если
+    // очистка ещё не закончена.
+    if (RemoteWipeTasks.blocks(account.id, parentId: account.parentAccountId)) {
+      _lastConnectError[account.id] = me.EasEngine.wipeRequestedError;
+      return Future.value();
+    }
     final existing = _engines[account.id];
     if (existing != null) return Future.value(existing);
     final pending = _connecting[account.id];
@@ -364,6 +379,8 @@ class MailEngineService {
               alphanumericRequired: pol.alphanumericRequired,
               requireEncryption: pol.requireDeviceEncryption,
               maxFailedAttempts: pol.maxFailedAttempts ?? 0,
+              signMail: pol.requireSignedMail,
+              encryptMail: pol.requireEncryptedMail,
             ));
         _ref?.invalidate(easPolicyProvider);
       } catch (e) {
@@ -476,6 +493,7 @@ class MailEngineService {
 
     return me.AccountConfig(
       email: account.email,
+      accountKey: account.id,
       password: password,
       oauthAccessToken: accessToken,
       oauthTokenSource: account.isExchangeOnlineOAuth ? tokenSource : null,
@@ -1449,13 +1467,13 @@ class MailEngineService {
         body: n.body));
   }
 
-  Future<String?> saveContact(AccountModel account, ContactModel c) async {
+  Future<String?> saveContact(AccountModel account, ContactModel c, {OnConflict onConflict = OnConflict.mine}) async {
     // CardDAV (Google, Яндекс, Yahoo): создание и правка. Возвращается
     // полный id модели («dav_<аккаунт>_<ключ>»), а не ServerId.
     if (_usesDavContacts(account)) {
       final auth = await _davAuth(account, contacts: true);
       if (auth == null) return null;
-      return DavPimService().saveContact(account, auth, c);
+      return DavPimService().saveContact(account, auth, c, onConflict: onConflict);
     }
     // EWS: создание — createContactEntry; правка контакта EWS пока остаётся
     // локальной (повторное создание при каждой правке плодило бы дубли).
@@ -1489,14 +1507,14 @@ class MailEngineService {
   /// после Add получает серверный ServerId — строка переименовывается в
   /// «eas_<ServerId>», иначе синхронизация добавила бы второй такой же, а
   /// следующая правка снова ушла бы как Add (дубль на сервере).
-  Future<void> pushContact(AccountModel account, String id) async {
+  Future<void> pushContact(AccountModel account, String id, {OnConflict onConflict = OnConflict.mine}) async {
     final db = _ref?.read(databaseProvider);
     if (db == null) return;
     final row = await (db.select(db.contacts)
           ..where((c) => c.id.equals(id) & c.accountId.equals(account.id)))
         .getSingleOrNull();
     if (row == null) return;
-    final sid = await saveContact(account, contactFromRow(row));
+    final sid = await saveContact(account, contactFromRow(row), onConflict: onConflict);
     if (sid == null || id.startsWith('eas_')) return;
     // CardDAV возвращает готовый id (ключ мог смениться вместе с e-mail).
     final newId = _usesDavContacts(account) ? sid : 'eas_$sid';
@@ -1756,6 +1774,14 @@ class MailEngineService {
     }
   }
 
+  /// Ящик для справок о людях (адресная книга, занятость, фото, подсказки,
+  /// переговорные). У общего ящика в Graph своих справок нет — спрашивает
+  /// основной ящик человека.
+  AccountModel _people(AccountModel a) {
+    if (!GraphBoxes.isOn(_prefs, a)) return a;
+    return _ref?.read(accountsProvider).where((p) => p.id == a.parentAccountId).firstOrNull ?? a;
+  }
+
   /// Доступны ли EWS-операции. Учитывает гибридный режим: аккаунт может
   /// работать по EAS (Direct Push), но иметь адрес EWS для функций, которых
   /// в ActiveSync нет — автоответы, занятость коллег, категории Outlook,
@@ -1856,6 +1882,7 @@ class MailEngineService {
   /// Exchange. ActiveSync даёт фото, должность и телефоны; отдел и
   /// руководителя — EWS (у EAS-ящика — если известен адрес EWS).
   Future<ContactModel?> lookupPerson(AccountModel account, String email) async {
+    account = _people(account);
     final e = email.trim().toLowerCase();
     if (e.isEmpty || !e.contains('@')) return null;
     ContactModel? out;
@@ -1920,6 +1947,7 @@ class MailEngineService {
   /// другой раз). Через EWS (там есть отдел и руководитель), без EWS — поиск
   /// ActiveSync по адресной книге.
   Future<ContactModel?> directoryEntry(AccountModel account, String email) async {
+    account = _people(account);
     final e = email.trim().toLowerCase();
     if (e.isEmpty || !e.contains('@')) return null;
     // Exchange Online — адресная книга Graph (1.8.10). Нашёлся с должностью
@@ -2060,6 +2088,7 @@ class MailEngineService {
   }
 
   Future<List<MailTip>> mailTips(AccountModel account, List<String> emails) async {
+    account = _people(account);
     final wanted = {for (final e in emails) e.trim().toLowerCase()}..removeWhere((e) => !e.contains('@'));
     if (wanted.isEmpty) return const [];
     final now = DateTime.now();
@@ -2103,6 +2132,7 @@ class MailEngineService {
   /// GetUserPhoto (Exchange 2010) — пауза на неделю. Сбой связи — исключение
   /// (очередь фото повторит позже).
   Future<String?> lookupHiResPhoto(AccountModel account, String email) async {
+    account = _people(account);
     final e = email.trim().toLowerCase();
     if (!e.contains('@')) return null;
     // Exchange Online — фото через Graph (1.8.10): нет фото — null, без EWS.
@@ -2158,6 +2188,7 @@ class MailEngineService {
   Future<List<DirectoryRoom>> _rooms(AccountModel account, String what,
       Future<List<DirectoryRoom>> Function(AccountModel dir) load,
       Future<List<DirectoryRoom>> Function(me.GraphEngine graph) graph) async {
+    account = _people(account);
     final key = '${account.id}|$what';
     final hit = _roomsCache[key];
     if (hit != null && DateTime.now().difference(hit.at) < const Duration(minutes: 30)) return hit.items;
@@ -2178,6 +2209,7 @@ class MailEngineService {
   /// создании собрания): адрес (нижний регистр) → 0 свободен, 1 под
   /// вопросом, 2 занят, 3 нет на месте. Нет в ответе — данных нет.
   Future<Map<String, int>> busyStatus(AccountModel account, List<String> emails, DateTime from, DateTime to) async {
+    account = _people(account);
     if (emails.isEmpty || !to.isAfter(from)) return const {};
     // Окно — с начала получаса: шаг занятости 30 минут.
     final start = DateTime(from.year, from.month, from.day, from.hour, from.minute < 30 ? 0 : 30);
@@ -2216,7 +2248,16 @@ class MailEngineService {
   /// Доступ к общему ящику [email] под учётной записью [parent] (1.6.49):
   /// почта (корень папок ящика) и календарь. null — EWS нет (у ящика
   /// ActiveSync — и EWS того же сервера). Сбой связи — исключение.
-  Future<({bool mail, bool calendar, String ewsUrl})?> checkSharedAccess(AccountModel parent, String email) async {
+  ///
+  /// [graph] — у облачного Exchange: через Microsoft Graph, без EWS.
+  Future<({bool mail, bool calendar, String? ewsUrl})?> checkSharedAccess(AccountModel parent, String email,
+      {bool graph = false}) async {
+    if (graph) {
+      final engine = _graphTokens.engine(parent);
+      if (engine == null) return null;
+      final box = GraphMailbox(parent.copyWith(sharedMailboxEmail: email, parentAccountId: parent.id), engine);
+      return (mail: await box.canOpen(mail: true), calendar: await box.canOpen(mail: false), ewsUrl: null);
+    }
     final url = await directoryEwsUrl(parent);
     if (url == null) return null;
     final probe = parent.copyWith(ewsUrl: url);
@@ -2321,9 +2362,17 @@ class MailEngineService {
     );
   }
 
-  /// Разрешение имён (GAL) — только EWS; иначе пустой список.
+  /// Поиск в адресной книге организации: EWS, ActiveSync или справочник
+  /// сервера контактов (CardDAV). Нет её — пустой список.
   Future<List<ContactModel>> resolveNames(AccountModel account, String query,
       {int maxResults = 20}) async {
+    account = _people(account);
+    // Рабочая почта по IMAP (B2): справочник сервера контактов.
+    if (DavPimService.hasDirectory(account)) {
+      final auth = await _davAuth(account, contacts: true);
+      if (auth == null) return const [];
+      return DavPimService().searchDirectory(account, auth, query, maxResults: maxResults);
+    }
     if (account.isExchange || account.usesEws) {
       return _ews.resolveNames(account, query: query, maxResults: maxResults);
     }
@@ -2365,6 +2414,13 @@ class MailEngineService {
     return const [];
   }
 
+  /// Можно ли спросить занятость участников встречи.
+  static bool hasFreeBusy(AccountModel a) =>
+      TransportCapabilities.forAccount(a).freeBusy || DavPimService.mayFreeBusy(a);
+
+  /// Есть ли у ящика адресная книга организации, в которой можно искать.
+  static bool hasDirectory(AccountModel a) => a.isMsExchange || DavPimService.hasDirectory(a);
+
   /// ActiveSync не сообщает тип записи адресной книги. У списков рассылки
   /// нет имени/фамилии, должности и телефонов — только отображаемое имя и
   /// адрес; у сотрудников хотя бы одно из этих полей заполнено.
@@ -2378,6 +2434,7 @@ class MailEngineService {
   /// команды нет, поэтому для EAS-ящика нужен адрес EWS (гибридный режим,
   /// Autodiscover). null — раскрыть нельзя (нет EWS или не Exchange).
   Future<List<ContactModel>?> expandGroup(AccountModel account, String email) async {
+    account = _people(account);
     // Exchange Online — через Graph (1.8.10, право GroupMember.Read.All
     // выдаёт администратор); нет права — EWS.
     final g = await _viaGraph(account, 'рассылка', (graph) async {
@@ -2423,7 +2480,7 @@ class MailEngineService {
                 (norm(c.office).startsWith(norm(wider)) || norm(c.department).startsWith(norm(wider))))
             .toList();
       } catch (e) {
-        AppLogger.warning('Моё подразделение: поиск «$wider» — $e');
+        AppLogger.warning('Моё подразделение: поиск шире (${AppLogger.chars(wider)}) — $e');
       }
     }
     final near = {for (final c in exact) c.email.toLowerCase()};
@@ -2438,8 +2495,8 @@ class MailEngineService {
         final o = norm(a.office).compareTo(norm(b.office));
         return o != 0 ? o : a.displayName.compareTo(b.displayName);
       });
-    AppLogger.info('Моё подразделение: «$unit» — ${exact.length}'
-        '${wider.isEmpty ? '' : ', «$wider» — ${broad.length}'}');
+    AppLogger.info('Моё подразделение: совпало ${exact.length}'
+        '${wider.isEmpty ? '' : ', шире — ${broad.length}'}');
     return (unit: unit, wider: wider, near: near, people: people);
   }
 
@@ -2486,7 +2543,7 @@ class MailEngineService {
     // Ящик только по EWS: карточка из ResolveNames (раньше её не было —
     // подпись, имя ящика и «Моё подразделение» оставались без данных).
     if (ewsOnly) {
-      final list = await _ews.resolveNames(account, query: account.email, maxResults: 5);
+      final list = await resolveNames(account, account.email, maxResults: 5);
       final mine = list.where((c) => c.email.toLowerCase() == account.email.toLowerCase()).firstOrNull;
       if (mine == null) return null;
       final unit = (mine.department ?? '').isNotEmpty ? mine.department! : (mine.office ?? '');
@@ -2586,10 +2643,12 @@ class MailEngineService {
   }
 
   /// Управление папками на сервере — EWS (EAS folderCreate/Update/Delete отложены).
-  /// Занятость участников (free/busy) — EWS. Для не-EWS вернёт пустой вид.
+  /// Занятость участников (free/busy): Exchange или сервер календаря
+  /// организации (CalDAV); больше никто её не отдаёт — пустой вид.
   Future<FreeBusyView> getFreeBusy(AccountModel account,
       {required List<String> emails, required DateTime startLocal, required DateTime endLocal,
       int intervalMinutes = 30}) async {
+    account = _people(account);
     if (account.usesEas) {
       // ActiveSync: занятость по каждому сотруднику, интервал всегда 30 мин.
       // Объединяем: в каждом интервале — самый «занятый» статус.
@@ -2597,29 +2656,15 @@ class MailEngineService {
       final map = eas == null
           ? const <String, String>{}
           : await eas.freeBusy(emails, startUtc: startLocal.toUtc(), endUtc: endLocal.toUtc());
-      if (map.isEmpty) {
-        return FreeBusyView(startLocal: startLocal, intervalMinutes: 30, statuses: const []);
-      }
-      const rank = {'0': 0, '4': 0, '1': 1, '2': 2, '3': 3};
-      final len = map.values.map((v) => v.length).reduce((a, b) => a > b ? a : b);
-      final merged = StringBuffer();
-      for (var i = 0; i < len; i++) {
-        var best = '?';
-        var bestRank = -1;
-        for (final v in map.values) {
-          if (i >= v.length) continue;
-          final r = rank[v[i]];
-          if (r != null && r > bestRank) {
-            bestRank = r;
-            best = v[i];
-          }
-        }
-        merged.write(best == '?' ? '4' : best);
-      }
-      return FreeBusyView(
-          startLocal: startLocal,
-          intervalMinutes: 30,
-          statuses: FreeBusyView.parseMerged(merged.toString()));
+      return FreeBusyView.of({for (final e in map.entries) e.key.toLowerCase(): e.value}, emails,
+          startLocal: startLocal);
+    }
+    if (DavPimService.mayFreeBusy(account)) {
+      final auth = await _davAuth(account);
+      final map = auth == null
+          ? const <String, String>{}
+          : await DavPimService().freeBusy(account, auth, emails, startLocal, endLocal, intervalMinutes: intervalMinutes);
+      return FreeBusyView.of(map, emails, startLocal: startLocal, intervalMinutes: intervalMinutes);
     }
     if (!_isEws(account)) return FreeBusyView(startLocal: startLocal, intervalMinutes: intervalMinutes, statuses: const []);
     return _ews.getFreeBusy(account, emails: emails, startLocal: startLocal, endLocal: endLocal, intervalMinutes: intervalMinutes);
@@ -2863,6 +2908,8 @@ class MailEngineService {
           bodyPlain: (comment ?? '').trim().isNotEmpty ? comment!.trim() : (mailBody ?? ''),
           calendar: ics,
           calendarMethod: counter ? 'COUNTER' : 'REPLY',
+          // Подпись — как у остальных писем ящика (RFC 6047 её допускает).
+          mimeTransform: await _protection(account, [organizer]),
         ));
         AppLogger.info('Ответ на приглашение отправлен письмом (ActiveSync < 16)');
         return (ok: true, sent: true, proposed: counter);
@@ -2970,12 +3017,28 @@ class MailEngineService {
           subject: 'Прочитано: $subject',
           bodyPlain: 'Ваше сообщение «$subject» прочитано ${account.email} '
               '${DateTime.now().toLocal().toString().substring(0, 16)}.',
-          inReplyTo: originalMessageId);
+          inReplyTo: originalMessageId,
+          sensitivity: await _ref?.read(smimeServiceProvider).sensitivityFor(account, [toEmail]) ?? 'Normal');
       return;
     }
     if (!_isEws(account)) return;
     await _ews.sendReadReceipt(account,
-        originalMessageId: originalMessageId, toEmail: toEmail, subject: subject);
+        originalMessageId: originalMessageId,
+        toEmail: toEmail,
+        subject: subject,
+        mimeTransform: await _protection(account, [toEmail]));
+  }
+
+  /// Метка письма с обязательными подписью и шифрованием организации.
+  String _enforced(AccountModel account, String sensitivity) =>
+      _ref?.read(smimeServiceProvider).enforce(account, sensitivity) ?? sensitivity;
+
+  /// Подпись и шифрование служебного письма (ответ организатору, отметка о
+  /// прочтении) по настройкам ящика; null — не заданы.
+  Future<Future<Uint8List> Function(Uint8List mime)?> _protection(AccountModel account, List<String> recipients) async {
+    final smime = _ref?.read(smimeServiceProvider);
+    if (smime == null) return null;
+    return smime.senderFor(account, await smime.sensitivityFor(account, recipients), recipients);
   }
 
   /// Создать событие календаря. Возвращает id для локальной базы — в том
@@ -3045,8 +3108,9 @@ class MailEngineService {
   /// события у таких ящиков уходило в EWS и молча не удавалось — событие
   /// оставалось только на телефоне; изменить и удалить его на сервере было
   /// нельзя совсем.
-  bool _usesDav(AccountModel account) =>
-      !account.usesEas && !_ewsPrimary(account) && DavPimService.isSupported(account);
+  bool _usesDav(AccountModel account) => _davMailbox(account) && DavPimService.hasCalendar(account);
+
+  bool _davMailbox(AccountModel account) => !account.usesEas && !_ewsPrimary(account);
 
   /// Можно ли менять календарь аккаунта на сервере из приложения.
   bool canWriteCalendar(AccountModel account) =>
@@ -3173,19 +3237,21 @@ class MailEngineService {
   /// него вхождение отдельно не меняется (UnsupportedError с пояснением).
   /// [keepCategories] — цвет встречи не меняли: категории на сервере
   /// остаются как были (см. [saveEvent]).
-  Future<void> updateEvent(AccountModel account, CalendarEventModel e,
+  /// [seen] — событие, каким его видел человек (CalDAV): чужая правка не
+  /// пропадает (см. [DavPimService.updateEvent]). Возвращает записанное.
+  Future<CalendarEventModel> updateEvent(AccountModel account, CalendarEventModel e,
       {bool onlyChanged = false, bool wholeSeries = false, MeetingOriginal? original,
-      bool keepCategories = false}) async {
+      bool keepCategories = false, CalendarEventModel? seen}) async {
     final sendTo = onlyChanged ? 'SendToChangedAndSaveCopy' : 'SendToAllAndSaveCopy';
     if (account.usesEas) {
-      if (!e.id.startsWith('eas_')) return;
+      if (!e.id.startsWith('eas_')) return e;
       final occurrence = isOccurrenceId(e.id);
       if ((occurrence || onlyChanged) && account.hasEwsExtras && original != null) {
         try {
           if (await _updateViaEws(account, e,
               original: original, sendTo: sendTo, wholeSeries: occurrence && wholeSeries, keepCategories: keepCategories)) {
             if (occurrence || e.recurrence != RecurrenceType.none) await requestFullCalendarResync(account);
-            return;
+            return e;
           }
           AppLogger.warning('updateEvent: встреча в EWS не найдена — через ActiveSync');
         } catch (err) {
@@ -3195,20 +3261,20 @@ class MailEngineService {
       final sid = await saveEvent(account, e, keepCategories: keepCategories);
       if (sid == null) throw Exception('Сервер не принял изменение встречи');
       if (e.recurrence != RecurrenceType.none) await requestFullCalendarResync(account);
-      return;
+      return e;
     }
     if (_usesDav(account)) {
-      if (DavPimService.parseId(account.id, e.id) == null) return; // только локальное
+      if (DavPimService.parseId(account.id, e.id) == null) return e; // только локальное
       final auth = await _davAuth(account);
       if (auth == null) throw Exception('Нет доступа к календарю');
-      await DavPimService().updateEvent(account, auth, e);
-      return;
+      return DavPimService().updateEvent(account, auth, e, seen: seen);
     }
     if (_ewsPrimary(account)) {
       final ok = await _updateViaEws(account, e,
           original: original, sendTo: sendTo, wholeSeries: wholeSeries, keepCategories: keepCategories);
       if (!ok) throw Exception('Сервер не принял изменение встречи');
     }
+    return e;
   }
 
   /// Можно ли у встреч выбирать получателей обновления, менять и удалять
@@ -3216,6 +3282,11 @@ class MailEngineService {
   /// делает EWS (у ящиков ActiveSync — дополнительный адрес EWS).
   bool canManageMeetings(AccountModel account) =>
       account.usesEas ? account.hasEwsExtras : _ewsPrimary(account);
+
+  /// Спрашивать ли, кому отправить обновление встречи: Graph решает это сам
+  /// (изменили только участников — сообщает только им).
+  bool choosesUpdateRecipients(AccountModel account) =>
+      canManageMeetings(account) && !GraphBoxes.isOn(_prefs, account);
 
   /// Входит ли событие в повторяющуюся серию. ActiveSync — по id вхождения
   /// («…#день»); EWS разворачивает серии сам, у вхождения нет правила —
@@ -3449,7 +3520,7 @@ class MailEngineService {
 
   /// Контакты по CardDAV (у Mail.ru CardDAV нет).
   bool _usesDavContacts(AccountModel account) =>
-      _usesDav(account) && DavPimService.canWriteContacts(account);
+      _davMailbox(account) && DavPimService.canWriteContacts(account);
 
   /// Можно ли менять контакты аккаунта на сервере из приложения.
   bool canWriteContacts(AccountModel account) =>
@@ -3488,14 +3559,14 @@ class MailEngineService {
       {int limit = 50, int offset = 0, MailSearchQuery? scoped}) async {
     const none = (emails: <EmailModel>[], more: false);
     if (_ewsPrimary(account)) {
-      final p = await _ews.searchEmailsPage(account, query: scoped?.toAqs() ?? query, limit: limit, offset: offset);
+      final p = await _ews.searchEmailsPage(account, query: scoped?.onWire.toAqs() ?? query, limit: limit, offset: offset);
       return (emails: p.emails, more: p.more, next: offset + limit);
     }
     if (account.usesEas) {
       if (scoped != null && scoped.to.isNotEmpty) return (emails: none.emails, more: false, next: offset);
       final eas = await _easEngine(account);
       if (eas == null) return (emails: none.emails, more: false, next: offset);
-      final hits = await eas.searchMailbox(scoped?.freeText ?? query, limit: limit, offset: offset);
+      final hits = await eas.searchMailbox(scoped?.onWire.freeText ?? query, limit: limit, offset: offset);
       final found = hits.map((h) => _hitToEmail(account, h)).toList();
       final more = hits.length >= limit;
       final next = offset + hits.length;
@@ -3510,7 +3581,7 @@ class MailEngineService {
     // порции — из начатого поиска (offset не 0).
     final imap = _ref?.read(imapServiceProvider);
     if (imap != null) {
-      final p = await imap.searchMailboxPage(account, query, limit: limit, scoped: scoped, restart: offset == 0);
+      final p = await imap.searchMailboxPage(account, query, limit: limit, scoped: scoped?.onWire, restart: offset == 0);
       return (emails: p.emails, more: p.more, next: offset + (p.emails.isEmpty ? 1 : p.emails.length));
     }
     return (emails: none.emails, more: false, next: offset);
@@ -3586,7 +3657,7 @@ class MailEngineService {
     final match = await _findSearchHit(account, eas, emailId,
         subject: subject, fromEmail: fromEmail, receivedAt: receivedAt);
     if (match == null) {
-      AppLogger.info('Поиск: письмо «$subject» не найдено командой Find — изменение только на телефоне');
+      AppLogger.info('Поиск: письмо не найдено командой Find — изменение только на телефоне');
       return false;
     }
     final hit = match;
@@ -3603,10 +3674,10 @@ class MailEngineService {
           flagged: flagged,
           strict: true,
         );
-        AppLogger.info('Поиск: изменение письма «$subject» отправлено на сервер');
+        AppLogger.info('Поиск: изменение письма отправлено на сервер');
         return true;
       } catch (e) {
-        AppLogger.warning('Поиск: сервер не принял изменение письма «$subject»: $e');
+        AppLogger.warning('Поиск: сервер не принял изменение письма: $e');
         return false;
       } finally {
         await _persistKey(account, eas, hit.collectionId);
@@ -3685,6 +3756,7 @@ class MailEngineService {
     String? easQuoteHeader,
     bool rethrowErrors = false,
   }) async {
+    sensitivity = _enforced(account, sensitivity);
     if (_ewsPrimary(account)) {
       // ForwardItem EWS не принимает своих заголовков письма: с грифом в
       // MIME пересылаем обычной отправкой (CreateItem с заголовками).
@@ -3793,7 +3865,7 @@ class MailEngineService {
     /// Как у [forwardOnServer]: сбой — исключением.
     bool rethrowErrors = false,
   }) async {
-    if (MailLabel.decode(sensitivity).smime) return false;
+    if (MailLabel.decode(_enforced(account, sensitivity)).smime) return false;
     if (_ewsPrimary(account)) {
       // Как и ForwardItem: своих заголовков письма (гриф в MIME) EWS здесь
       // не принимает — такое письмо уходит обычной отправкой.
@@ -4161,7 +4233,7 @@ class MailEngineService {
       return eas.fetchAttachment(attachmentId);
     }
     if (_ewsPrimary(account)) {
-      return _ews.getAttachment(account, attachmentId: attachmentId);
+      return _ews.getAttachment(account, attachmentId: attachmentId, emailId: emailId);
     }
     final ref = _ref;
     if (ref == null || emailId == null) {
@@ -4514,7 +4586,8 @@ class MailEngineService {
     // отдаёт готовый MIME на обработку перед SendMail.
     final ref = _ref;
     final smime = ref?.read(smimeServiceProvider).senderFor(
-        account.id, sensitivity, [for (final a in [...to, ...cc, ...bcc]) a.email]);
+        account, sensitivity, [for (final a in [...to, ...cc, ...bcc]) a.email]);
+    sensitivity = _enforced(account, sensitivity);
     if (smime == null && MailLabel.decode(sensitivity).smime) {
       throw StateError('S/MIME: сервис недоступен');
     }
@@ -4935,10 +5008,10 @@ final mailEngineServiceProvider = Provider<MailEngineService>((ref) {
   DeviceTimeZone.restore(prefs);
   CategoryColors.load(prefs);
   ref.onDispose(service.disconnectAll);
-  // Команда удалённого стирания от Exchange (движок уже подтвердил её серверу).
-  me.EasEngine.remoteWipeHandler = (email, kind) {
-    unawaited(ref.read(remoteWipeProvider).handleRemoteWipe(email: email, kind: kind));
-  };
+  // Команда удалённого стирания от Exchange: сначала задание на диск, потом
+  // движок подтверждает её серверу и зовёт выполнить.
+  me.EasEngine.acceptRemoteWipe = (command) => ref.read(remoteWipeProvider).accept(command);
+  me.EasEngine.remoteWipeHandler = (_) => unawaited(ref.read(remoteWipeProvider).execute());
   // Сеанс ActiveSync между запусками: фоновая проверка не повторяет OPTIONS и
   // Provision каждые 15 минут (экономия батареи и трафика, 10.10.2026).
   // Выключатель — «Настройки → Почта → Открытие писем → Быстрое подключение Exchange».

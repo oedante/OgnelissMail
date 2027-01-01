@@ -18,6 +18,7 @@ import '../../../services/mail/later_service.dart';
 import '../../../widgets/common/app_sheet.dart';
 import '../providers/mail_providers.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 /// Выбор в меню: срок [at] (null — без даты) или [clear] — убрать из «Позже».
 class LaterChoice {
@@ -75,7 +76,7 @@ class _LaterSheet extends StatelessWidget {
     Widget row(IconData icon, String label, String? trailing, VoidCallback onTap, {Color? color}) => ListTile(
           dense: true,
           visualDensity: VisualDensity.compact,
-          minTileHeight: Sizes.tapTarget,
+          minTileHeight: UiZoom.tap(context),
           contentPadding: const EdgeInsets.symmetric(horizontal: Space.xl),
           leading: Icon(icon, color: color),
           title: Text(label, style: theme.textTheme.bodyLarge?.copyWith(color: color)),

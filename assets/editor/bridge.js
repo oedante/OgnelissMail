@@ -88,6 +88,62 @@
       if (ed.getBody().contains(r.startContainer)) lastRng = r.cloneRange();
     } catch (e) {}
   }
+  // Выделение, снятое [blur] (фокус ушёл в тему, адресаты или шторку):
+  // кнопка панели применяется к тому, что было выбрано, а не к началу письма
+  // (01.01.2027). Возвращается один раз и только пока этот текст на месте.
+  var kept = null;
+  function keepForToolbar(s) {
+    if (!s || !s.rangeCount) return;
+    var r = s.getRangeAt(0);
+    if (ed.getBody().contains(r.startContainer) && ed.getBody().contains(r.endContainer)) {
+      kept = { rng: r.cloneRange(), text: r.toString() };
+    }
+  }
+  function restoreKept() {
+    var k = kept;
+    kept = null;
+    try {
+      if (!k || !ed) return;
+      var body = ed.getBody();
+      if (!body.contains(k.rng.startContainer) || !body.contains(k.rng.endContainer) || k.rng.toString() !== k.text) return;
+      ed.focus();
+      ed.selection.setRng(k.rng);
+      ed.nodeChanged();
+    } catch (e) {}
+  }
+  // Выбран текст с разными шрифтами или размерами — на панели «—», а не
+  // шрифт начала выделения (01.01.2027). Стили смотрим не больше чем у 300
+  // кусков текста.
+  var mixedTimer = null;
+  function mixedLabels() {
+    if (mixedTimer) clearTimeout(mixedTimer);
+    mixedTimer = setTimeout(function () {
+      mixedTimer = null;
+      try {
+        if (!ed || ed.selection.isCollapsed()) return;
+        var r = ed.selection.getRng();
+        var win = ed.getWin();
+        var root = r.commonAncestorContainer;
+        if (root.nodeType === 3) return;
+        var walk = ed.getDoc().createTreeWalker(root, 4);
+        var seen = { fontfamily: {}, fontsize: {} };
+        for (var n = walk.nextNode(), i = 0; n && i < 300; n = walk.nextNode()) {
+          if (!r.intersectsNode(n) || !plain(n.data)) continue;
+          if (n === r.startContainer && r.startOffset >= n.length) continue;
+          if (n === r.endContainer && r.endOffset === 0) continue;
+          i++;
+          var cs = win.getComputedStyle(n.parentNode);
+          seen.fontfamily[cs.fontFamily] = 1;
+          seen.fontsize[cs.fontSize] = 1;
+        }
+        for (var name in seen) {
+          if (Object.keys(seen[name]).length < 2) continue;
+          var label = document.querySelector('[data-mce-name="' + name + '"] .tox-tbtn__select-label');
+          if (label) label.textContent = '\u2014';
+        }
+      } catch (e) {}
+    }, 0);
+  }
   function textRng() {
     var body = ed.getBody();
     if (lastRng && body.contains(lastRng.startContainer)) return lastRng;
@@ -430,7 +486,7 @@
         // Текст редактора — во внутреннем фрейме: выделение и фокус — его.
         var w = ed && ed.getWin ? ed.getWin() : null;
         var inner = w && w.getSelection ? w.getSelection() : null;
-        if (inner) inner.removeAllRanges();
+        if (inner) { keepForToolbar(inner); inner.removeAllRanges(); }
         if (ed && ed.getBody()) ed.getBody().blur();
         if (w && w.blur) w.blur();
         var sel = window.getSelection && window.getSelection();
@@ -627,6 +683,16 @@
           try { editor.getWin().addEventListener('resize', measure); } catch (e) {}
         });
         editor.on('ExecCommand', fontPicked);
+        editor.on('NodeChange', mixedLabels);
+        // Курсор поставили в текст заново — прежнее выделение не нужно.
+        editor.on('touchstart mousedown keydown', function () { kept = null; });
+        editor.on('init', function () {
+          var head = document.querySelector('.tox-editor-header');
+          if (!head) return;
+          ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(function (n) {
+            head.addEventListener(n, restoreKept, true);
+          });
+        });
         editor.on('input change undo redo keyup paste ExecCommand SetContent', changed);
         editor.on('input change undo redo keyup paste ExecCommand SetContent NodeChange', measure);
         // Курсор ушёл в текст письма — приложение завершает ввод в шапке

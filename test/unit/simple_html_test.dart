@@ -15,7 +15,7 @@ void main() {
       background: bg,
       linkColor: Colors.blue,
       loadImages: images,
-      onLink: (url) {
+      onLink: (url, _) {
         links.add(url);
         return TapGestureRecognizer();
       });

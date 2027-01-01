@@ -33,13 +33,23 @@ import '../../../data/models/account_model.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/engine/mail_engine_service.dart';
+import '../../../services/mail/oauth/graph_tokens.dart';
 import '../../../services/mail/own_addresses.dart';
 import '../../../services/mail/shared_access.dart';
+import '../../../services/mail/graph/graph_boxes.dart';
 import '../../compose/widgets/people_picker_sheet.dart';
 import '../../mail/providers/mail_providers.dart';
+import '../providers/auth_provider.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/account_avatar.dart';
 import '../../../core/errors/error_text.dart';
+
+/// Ответ [AuthNotifier.allowSharedMailboxes] — словами.
+String sharedConsentText(String err, AppLocalizations l10n) => switch (err) {
+      AuthNotifier.sharedConsentDenied || AuthNotifier.reauthCancelled => l10n.tr('sharedGraphConsent'),
+      _ when err.startsWith('mismatch:') => l10n.tr('reauthMismatch').replaceAll('{email}', err.substring(9)),
+      _ => err,
+    };
 
 class SharedMailboxScreen extends ConsumerStatefulWidget {
   /// Основной ящик (из настроек ящика); null — активный.
@@ -107,7 +117,18 @@ class _SharedMailboxScreenState extends ConsumerState<SharedMailboxScreen> {
     try {
       // Общий ящик работает через EWS: там есть адресация к чужому ящику.
       // У ящика ActiveSync — EWS того же сервера (1.6.49).
-      final access = await ref.read(mailEngineServiceProvider).checkSharedAccess(parent, email);
+      // Облачный Exchange — через Microsoft Graph (B5): EWS там отключают.
+      // Разрешение на общую почту Microsoft просит только здесь.
+      final graph = ref.read(authProvider.notifier).canAskSharedMailboxes(parent);
+      if (graph) {
+        final err = await ref.read(authProvider.notifier).allowSharedMailboxes(parent);
+        if (!mounted) return;
+        if (err != null) {
+          setState(() => _error = sharedConsentText(err, l10n));
+          return;
+        }
+      }
+      final access = await ref.read(mailEngineServiceProvider).checkSharedAccess(parent, email, graph: graph);
       if (!mounted) return;
       if (access == null) {
         setState(() => _error = l10n.tr('sharedNeedsEws'));
@@ -119,6 +140,8 @@ class _SharedMailboxScreenState extends ConsumerState<SharedMailboxScreen> {
       }
       final id = 'shared_${DateTime.now().millisecondsSinceEpoch}';
       final ewsUrl = (parent.ewsUrl ?? '').trim().isNotEmpty ? parent.ewsUrl : access.ewsUrl;
+      // До добавления: первая синхронизация уже идёт нужным путём.
+      if (graph) await GraphBoxes.turnOn(ref.read(sharedPrefsProvider), id);
       await ref.read(accountsProvider.notifier).addAccount(
             AccountModel(
               id: id,
@@ -253,6 +276,14 @@ class _SharedMailboxScreenState extends ConsumerState<SharedMailboxScreen> {
 
           const SizedBox(height: Space.xl),
           Text(l10n.tr('sharedMailboxNote'), style: theme.textTheme.bodySmall),
+          // Откроется страница Microsoft — сказать заранее.
+          if (_parent case final p?
+              when done == null &&
+                  ref.read(authProvider.notifier).canAskSharedMailboxes(p) &&
+                  !ref.read(graphTokensProvider).sharedAllowed(p.id)) ...[
+            const SizedBox(height: Space.m),
+            Text(l10n.tr('sharedGraphAsk'), style: theme.textTheme.bodySmall),
+          ],
         ],
       ),
     );

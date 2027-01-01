@@ -4,7 +4,9 @@
 // строка статуса) и «Ожидают отправки» (04.12.2026: в карточке письма было
 // «Exception: EAS SendMail: HTTP 0 (письмо не отправлено)»).
 
+import 'package:mail_engine/mail_engine.dart' show AddressNeedsUtf8, readableAddress;
 import '../../l10n/app_localizations.dart';
+import '../../services/security/cms/cms.dart' show CmsException;
 import '../logging/app_logger.dart';
 import '../utils/text_safe.dart';
 import 'app_exceptions.dart';
@@ -26,6 +28,19 @@ String? _lastShown;
 String shortErrorText(Object e, AppLocalizations l10n) {
   // У своих ошибок текст уже человеческий и переведён.
   if (e is AppException) return e.localizedMessage(l10n);
+  // Подпись или шифрование письма: что нужно сделать, а не «ошибка
+  // сертификата сервера» (в тексте этих ошибок есть «certificate»).
+  if (e is CmsException) {
+    switch (e.code) {
+      case 'needKey':
+        return l10n.tr('smimeNeedCert');
+      case 'noPeer':
+        return l10n.tr('smimeNoPeer').replaceAll('{list}', e.message);
+      case 'peerRequired':
+        return l10n.tr('smimeNoPeerRequired').replaceAll('{list}', e.message);
+    }
+  }
+  if (e is AddressNeedsUtf8) return l10n.tr('errAddressUtf8').replaceAll('{email}', readableAddress(e.email));
   var t = '$e'.replaceFirst(RegExp(r'^(Exception|Bad state|[A-Za-z]+Exception|[A-Za-z]+Error):\s*'), '');
   final l = t.toLowerCase();
   if (l.contains('failed host lookup') ||

@@ -22,6 +22,7 @@ import '../../../services/mail/ews/ews_directory_extras.dart' show DirectoryRoom
 import '../../../widgets/common/app_sheet.dart';
 import '../../../widgets/ui/section_band.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 /// Итог выбора: переговорная или «искать в адресной книге».
 sealed class RoomChoice {
@@ -197,7 +198,7 @@ class _RoomSheetState extends ConsumerState<_RoomSheet> {
         ),
         if (lists != null && lists.length > 1)
           SizedBox(
-            height: Sizes.tapTarget,
+            height: UiZoom.tap(context),
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.xs),

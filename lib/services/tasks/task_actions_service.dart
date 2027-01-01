@@ -20,6 +20,7 @@ import '../../data/models/account_model.dart';
 import '../../data/models/task_model.dart';
 import '../../data/providers/database_provider.dart';
 import '../../features/mail/providers/mail_providers.dart';
+import '../mail/dav/dav_pim_service.dart' show DavChanged;
 import '../mail/engine/mail_engine_service.dart';
 import '../notifications/reminder_scheduler_service.dart';
 import '../sync/sync_service.dart';
@@ -185,6 +186,10 @@ class TaskActionsService {
   Future<void> _deleteOnServer(AccountModel account, String id) async {
     try {
       await _ref.read(mailEngineServiceProvider).deleteTaskServer(account, id);
+    } on DavChanged {
+      // Задачу успели изменить на сервере: не удаляем и не повторяем —
+      // синхронизация вернёт её в новом виде.
+      AppLogger.info('Удаление задачи отменено: на сервере новая версия');
     } catch (e) {
       AppLogger.warning('Удаление задачи на сервере отложено: $e');
       try {

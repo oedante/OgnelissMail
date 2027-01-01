@@ -28,6 +28,9 @@ import '../../data/models/contact_model.dart' show ContactModel;
 import '../../widgets/common/message_sheet.dart';
 import '../../data/providers/database_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/common/changed_on_server.dart';
+import '../../services/mail/dav/dav_merge.dart' show DavEventConflict, EventPart;
+import '../../services/mail/dav/dav_pim_service.dart' show DavChanged;
 import '../../services/mail/engine/mail_engine_service.dart';
 import '../../services/mail/own_addresses.dart';
 import '../../services/notifications/reminder_scheduler_service.dart';
@@ -48,7 +51,10 @@ class CalendarEventActions {
   /// сервере отдельным элементом не существует — удаляется вся серия, о чём
   /// пользователь предупреждается. Серии EWS приходят развёрнутыми сервером,
   /// у каждого вхождения свой ItemId — там удаляется только вхождение.
-  static Future<bool> delete(BuildContext context, WidgetRef ref, CalendarEvent event) async {
+  ///
+  /// [ask] = false — человек уже нажал «Удалить из календаря» у отменённой
+  /// организатором встречи.
+  static Future<bool> delete(BuildContext context, WidgetRef ref, CalendarEvent event, {bool ask = true}) async {
     final l10n = AppLocalizations.of(context);
     final account = ref.read(accountsProvider).where((a) => a.id == event.accountId).firstOrNull;
     final engine = ref.read(mailEngineServiceProvider);
@@ -93,9 +99,11 @@ class CalendarEventActions {
     // Своё событие или встреча, где мы организатор: спросить (1.6.4,
     // замечание 13.10.2026: случайное нажатие удаляло собрание — участникам
     // уходила отмена). Серию и чужую встречу спрашивают свои окна выше и ниже.
-    if (!isSeries && !invited && !asked) {
+    if (ask && !isSeries && !invited && !asked) {
       if (!context.mounted) return false;
-      final withPeople = (event.attendeesJson ?? '').length > 4;
+      // Отмену участникам рассылает только организатор.
+      final withPeople = (event.attendeesJson ?? '').length > 4 &&
+          (org.isEmpty || account == null || OwnAddresses.isMine(account, org));
       final title = event.title.trim();
       final ok = await confirmDestructive(context,
           title: l10n.tr(withPeople ? 'deleteMeetingTitle' : 'deleteEventTitle'),
@@ -159,6 +167,8 @@ class CalendarEventActions {
       return true;
     } catch (e) {
       AppLogger.warning('Удаление события ${event.id}: $e');
+      // Событие успели изменить на сервере — сразу показать новую версию.
+      if (e is DavChanged) unawaited(ref.read(syncServiceProvider).syncAll());
       if (context.mounted) showInlineError('${l10n.error}: ${shownErrorText(e, l10n)}');
       return false;
     }
@@ -284,6 +294,33 @@ class CalendarEventActions {
         ],
       ),
     );
+  }
+
+  /// Одно и то же в событии изменили и здесь, и на сервере: true — моя
+  /// правка, false — как на сервере, null — вернуться к правке.
+  static Future<bool?> askEventConflict(BuildContext context, DavEventConflict c) {
+    final l10n = AppLocalizations.of(context);
+    final loc = l10n.localeCode;
+    final s = c.server;
+    final from = s.startTime.toLocal(), to = s.endTime.toLocal();
+    final last = s.isAllDay ? to.subtract(const Duration(days: 1)) : to;
+    final sameDay = from.year == last.year && from.month == last.month && from.day == last.day;
+    String day(DateTime d) => DateFormat('EEE, d MMM', loc).format(d);
+    final when = s.isAllDay
+        ? '${day(from)}${sameDay ? '' : ' – ${day(last)}'}, ${l10n.tr('allDay').toLowerCase()}'
+        : '${day(from)}, ${ClockFormat.time(loc).format(from)} – ${sameDay ? '' : '${day(last)}, '}'
+            '${ClockFormat.time(loc).format(last)}';
+    final rows = [
+      for (final p in EventPart.values)
+        if (c.parts.contains(p))
+          switch (p) {
+            EventPart.title => (l10n.tr('eventTitle'), s.title),
+            EventPart.time => (l10n.tr('time'), when),
+            EventPart.location => (l10n.tr('location'), s.location ?? '—'),
+            EventPart.description => (l10n.tr('description'), s.description ?? '—'),
+          },
+    ];
+    return askChangedOnServer(context, title: l10n.tr('eventChangedTitle'), rows: rows);
   }
 
   /// Кому отправить обновление собрания, когда изменился состав

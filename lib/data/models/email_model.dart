@@ -1,5 +1,6 @@
 // lib/data/models/email_model.dart
 
+import 'package:mail_engine/mail_engine.dart' show readableAddress;
 import '../../core/utils/encoded_words.dart';
 import '../../core/utils/text_safe.dart';
 import 'dart:convert';
@@ -25,7 +26,10 @@ class EmailAddress {
   final String? displayName;
   const EmailAddress({required this.email, this.displayName});
 
-  String get label => displayName ?? email;
+  /// Адрес для человека: домен «xn--…» — буквами (readableAddress).
+  String get shown => readableAddress(email);
+
+  String get label => displayName == null || displayName == email ? shown : displayName!;
 
   Map<String, dynamic> toMap() => {'email': email, 'displayName': displayName};
   factory EmailAddress.fromMap(Map<String, dynamic> m) =>

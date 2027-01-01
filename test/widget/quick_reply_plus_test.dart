@@ -2,6 +2,9 @@
 // фото, файл или шаблон. Шаблон — в поле, на место курсора; выбор файлов —
 // системный, здесь не проверяется.
 
+import 'dart:async' show unawaited;
+
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
@@ -17,6 +20,7 @@ import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/compose/providers/templates_provider.dart';
 import 'package:ogneliss/features/mail/widgets/quick_reply_bar.dart';
+import 'package:ogneliss/features/settings/providers/feature_flags_provider.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ogneliss/core/theme/ui_fonts.dart';
@@ -55,7 +59,7 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<void> pump(WidgetTester t) async {
+  Future<void> pump(WidgetTester t, {EmailModel? email, QuickReplyController? controller}) async {
     await t.pumpWidget(ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
@@ -71,7 +75,7 @@ void main() {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: Scaffold(body: Align(alignment: Alignment.bottomCenter, child: QuickReplyBar(email: _email))),
+        home: Scaffold(body: Align(alignment: Alignment.bottomCenter, child: QuickReplyBar(email: email ?? _email, controller: controller))),
       ),
     ));
     await t.pumpAndSettle();
@@ -169,6 +173,89 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Карта: 4111 1111 1111 1111'), findsOneWidget);
     expect(await db.select(db.syncQueue).get(), isEmpty);
+  });
+
+  // 01.01.2027 (ревью, «Взгляд пользователя»): видно, что ответ уходит наружу
+  // и от чьего имени.
+  group('кому и от чьего имени', () {
+    EmailModel letter(String from, {List<String> to = const ['me@corp.example']}) => EmailModel(
+          id: 'INBOX:1',
+          accountId: 'a1',
+          folderId: 'INBOX',
+          from: EmailAddress(email: from, displayName: 'Анна'),
+          to: [for (final x in to) EmailAddress(email: x)],
+          subject: 'Отчёт',
+          receivedAt: DateTime(2026, 11, 8),
+        );
+
+    Future<void> exchange({String? shared}) => db.into(db.accounts).insertOnConflictUpdate(AccountsCompanion.insert(
+        id: 'a1',
+        type: 1,
+        email: shared ?? 'me@corp.example',
+        displayName: 'Иван',
+        username: 'me',
+        sharedMailboxEmail: Value(shared),
+        createdAt: DateTime(2026)));
+
+    testWidgets('адрес вне организации — строка, пока отвечают', (t) async {
+      await exchange();
+      await pump(t, email: letter('anna@other.example'));
+      expect(find.textContaining('за пределы организации'), findsNothing, reason: 'письмо только читают');
+      await t.enterText(find.byType(TextField), 'Да');
+      await t.pumpAndSettle();
+      expect(find.text('Ответ уйдёт за пределы организации: anna@other.example'), findsOneWidget);
+    });
+
+    testWidgets('коллега — строки нет', (t) async {
+      await exchange();
+      await pump(t, email: letter('anna@corp.example'));
+      await t.enterText(find.byType(TextField), 'Да');
+      await t.pumpAndSettle();
+      expect(find.textContaining('за пределы организации'), findsNothing);
+    });
+
+    testWidgets('личный ящик — строки нет: там все адреса чужие', (t) async {
+      await pump(t, email: letter('anna@other.example'));
+      await t.enterText(find.byType(TextField), 'Да');
+      await t.pumpAndSettle();
+      expect(find.textContaining('за пределы организации'), findsNothing);
+    });
+
+    testWidgets('проверка получателей выключена — строки нет', (t) async {
+      await exchange();
+      await pump(t, email: letter('anna@other.example'));
+      final c = ProviderScope.containerOf(t.element(find.byType(QuickReplyBar)));
+      await c.read(featureFlagsProvider.notifier).setConfirmRecipients(false);
+      await t.enterText(find.byType(TextField), 'Да');
+      await t.pumpAndSettle();
+      expect(find.textContaining('за пределы организации'), findsNothing);
+    });
+
+    testWidgets('общий ящик — от его имени', (t) async {
+      await exchange(shared: 'sklad@corp.example');
+      await pump(t, email: letter('anna@corp.example'));
+      await t.enterText(find.byType(TextField), 'Да');
+      await t.pumpAndSettle();
+      expect(find.textContaining('от имени общего ящика sklad@corp.example'), findsOneWidget);
+    });
+
+    testWidgets('«Ответить всем» под письмом: внешний адрес, которого не было в строке, — вопрос', (t) async {
+      await exchange();
+      final c = QuickReplyController();
+      addTearDown(c.dispose);
+      await pump(t, controller: c, email: letter('anna@corp.example', to: ['me@corp.example', 'x@other.example']));
+      await t.enterText(find.byType(TextField), 'Да');
+      await t.pumpAndSettle();
+      expect(find.textContaining('за пределы организации'), findsNothing);
+      unawaited(c.send(all: true));
+      await t.pumpAndSettle();
+      expect(find.text('Проверьте получателей'), findsOneWidget);
+      expect(find.textContaining('other.example'), findsWidgets);
+      await t.tap(find.text('Отмена'));
+      await t.pumpAndSettle();
+      expect(find.text('Да'), findsOneWidget);
+      expect(await db.select(db.syncQueue).get(), isEmpty);
+    });
   });
 }
 

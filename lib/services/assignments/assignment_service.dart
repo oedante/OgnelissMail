@@ -1032,11 +1032,50 @@ class AssignmentService {
     await saveTemplate(name, d);
   }
 
+  static Future<Directory> _filesRoot() async =>
+      Directory('${(await getApplicationSupportDirectory()).path}/assignment_files');
+
+  /// Убрать файлы поручений [ids] (ящик удалён вместе с ними). false —
+  /// часть не удалена.
+  static Future<bool> removeFiles(Iterable<String> ids) async {
+    if (ids.isEmpty) return true;
+    try {
+      final root = await _filesRoot();
+      for (final id in ids) {
+        final d = Directory('${root.path}/$id');
+        if (await d.exists()) await d.delete(recursive: true);
+      }
+      return true;
+    } catch (e) {
+      AppLogger.debug('Поручения: файлы не удалены — $e');
+      return false;
+    }
+  }
+
+  /// Убрать папки файлов поручений, которых в базе нет ([live] — оставшиеся).
+  /// Только для удалённого стирания; папка нового поручения появляется чуть
+  /// раньше его строки — моложе [minAge] не трогаем. false — часть не удалена.
+  static Future<bool> sweepFiles(Set<String> live, {Duration minAge = Duration.zero}) async {
+    try {
+      final root = await _filesRoot();
+      if (!await root.exists()) return true;
+      for (final e in await root.list().toList()) {
+        if (e is! Directory || live.contains(e.path.split(RegExp(r'[\\/]')).last)) continue;
+        if (DateTime.now().difference((await e.stat()).modified) < minAge) continue;
+        await e.delete(recursive: true);
+      }
+      return true;
+    } catch (e) {
+      AppLogger.debug('Поручения: уборка файлов — $e');
+      return false;
+    }
+  }
+
   /// Скопировать выбранные файлы в папку поручения (оригинал могут удалить).
   Future<List<AssignmentFile>> _keepFiles(String id, List<AssignmentFile> files) async {
     if (files.isEmpty) return const [];
     final out = <AssignmentFile>[];
-    final dir = Directory('${(await getApplicationSupportDirectory()).path}/assignment_files/$id');
+    final dir = Directory('${(await _filesRoot()).path}/$id');
     await dir.create(recursive: true);
     for (final f in files) {
       final src = f.path;

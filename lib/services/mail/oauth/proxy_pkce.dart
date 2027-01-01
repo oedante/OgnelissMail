@@ -19,6 +19,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/errors/app_exceptions.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Отказ провайдера при входе (код из OAuth: access_denied, invalid_scope…).
@@ -83,6 +84,11 @@ class ProxyPkce {
     return ProxyPkce._(v, c);
   }
 
+  static const _serverDown = AuthException(
+    userMessage: 'Сервер входа сейчас недоступен',
+    messageKey: 'oauthServerDown',
+  );
+
   /// Параметры возврата → {at, exp, rt, provider}. Если пришёл одноразовый
   /// код — обменивает его у прокси; иначе возвращает параметры как есть.
   Future<Map<String, String>> resolve(String proxyBase, Map<String, String> params) async {
@@ -100,16 +106,28 @@ class ProxyPkce {
           messageKey: 'oauthProxyNoCode');
     }
     final base = proxyBase.replaceAll(RegExp(r'/+$'), '');
-    final resp = await http
-        .post(
-          Uri.parse('$base/exchange'),
-          headers: {
-            'x-api-key': AppConstants.oauthProxyApiKey,
-            'Content-Type': 'application/json',
-          },
-          body: jsonEncode({'oc': oc, 'cv': verifier}),
-        )
-        .timeout(const Duration(seconds: 20));
+    final http.Response resp;
+    try {
+      resp = await http
+          .post(
+            Uri.parse('$base/exchange'),
+            headers: {
+              'x-api-key': AppConstants.oauthProxyApiKey,
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({'oc': oc, 'cv': verifier}),
+          )
+          .timeout(const Duration(seconds: 20));
+    } catch (e) {
+      AppLogger.warning('OAuth proxy /exchange: ${e.runtimeType}');
+      throw _serverDown;
+    }
+    // Перезапуск или сбой сервера — не отказ во входе: человеку — «попробуйте
+    // позже», а не код HTTP.
+    if (resp.statusCode >= 500) {
+      AppLogger.warning('OAuth proxy /exchange HTTP ${resp.statusCode}');
+      throw _serverDown;
+    }
     if (resp.statusCode != 200) {
       // Тело не пишем в журнал и в текст ошибки: там может быть токен.
       throw AuthException(

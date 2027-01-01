@@ -84,7 +84,9 @@ class SecurityUtils {
 
   // ════════════════════════ VALIDATION ════════════════════════
 
-  static bool isValidEmail(String email) => RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$').hasMatch(email);
+  /// Домен бывает и не латиницей («ivan@почта.рф»), и в записи «xn--p1ai».
+  static bool isValidEmail(String email) =>
+      RegExp(r'^[a-zA-Z0-9._%+-]+@[\p{L}\p{N}.-]+\.(\p{L}{2,}|xn--[a-zA-Z0-9-]+)$', unicode: true).hasMatch(email);
 
   static PasswordStrength checkPasswordStrength(String p) {
     if (p.length < 6) return PasswordStrength.weak;

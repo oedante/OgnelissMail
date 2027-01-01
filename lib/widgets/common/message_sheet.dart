@@ -16,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import 'app_sheet.dart';
 import 'hero_email_transition.dart';
 import '../../core/theme/ogneliss_look.dart';
+import 'ui_zoom.dart';
 
 /// Получатель в шторке.
 class SheetPerson {
@@ -199,7 +200,7 @@ class _MessageSheetState extends State<_MessageSheet> {
             ),
             const SizedBox(height: Space.l),
             FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget)),
+              style: FilledButton.styleFrom(minimumSize: Size.fromHeight(UiZoom.tap(context))),
               icon: Icon(widget.actionIcon, size: 18),
               label: Text(widget.actionLabel),
               onPressed: canSend

@@ -65,7 +65,8 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     // Из MDM: внешние службы запрещены — значит, и погода.
     const p = ManagedPolicy(
-        maxSyncDays: 60, pinTimeoutMinutes: 3, allowBiometrics: false, blockExternalServices: true, blockWeather: true);
+        maxSyncDays: 60, pinTimeoutMinutes: 3, allowBiometrics: false, blockExternalServices: true, blockWeather: true,
+        dictation: ManagedDictation.device);
     expect(ManagedPolicy.fromMap(p.toJson()), p);
     await prefs.setString(ManagedPolicy.prefKey, '');
     expect(ManagedPolicy.fromPrefs(prefs), ManagedPolicy.none);

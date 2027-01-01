@@ -13,7 +13,11 @@ import 'transport/imap_smtp_engine.dart';
 class EngineFactory {
   /// Подключиться, выбрав транспорт. Возвращает (движок, результат).
   /// [logger] — общий подробный лог (если null, создаётся новый verbose).
-  static Future<(MailEngine?, ConnectResult)> connect(AccountConfig cfg, {DebugLog? logger, http.Client? httpClient}) async {
+  /// [stopOnAuthMethod] — EWS на сервере есть, но пароль по Basic он не
+  /// принимает: вернуть это, а не переходить на ActiveSync. Приложение входит
+  /// в такой EWS само (NTLM).
+  static Future<(MailEngine?, ConnectResult)> connect(AccountConfig cfg,
+      {DebugLog? logger, http.Client? httpClient, bool stopOnAuthMethod = false}) async {
     final log = logger ?? DebugLog(verbose: true, echo: true);
 
     if (cfg.forceTransport != null) {
@@ -48,6 +52,7 @@ class EngineFactory {
       log.info('AUTO', 'Выбран транспорт: EWS');
       return (ews, ewsRes);
     }
+    if (stopOnAuthMethod && ewsRes.authOffered.isNotEmpty) return (null, ewsRes);
     log.info('AUTO', 'EWS недоступен (${ewsRes.error}) → пробуем EAS');
 
     final eas = EasEngine(logger: log, httpClient: httpClient);

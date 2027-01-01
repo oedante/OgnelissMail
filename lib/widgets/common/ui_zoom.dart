@@ -11,7 +11,7 @@
 // 1/zoom, а картинка уменьшается в zoom раз (FittedBox — касания пересчитываются
 // вместе с ним). Пропорции элементов сохраняются, ничего не обрезается.
 
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class UiZoom {
   /// Ширина, под которую сверстан интерфейс (dp, обычный шрифт).
@@ -61,8 +61,54 @@ abstract final class UiZoom {
 
   static bool isIdentity(double zoom) => (zoom - 1).abs() < 0.005;
 
+  /// Область нажатия в [dp] точек экрана: при масштабе 0,87 кнопка 48 на
+  /// экране занимала 41,8 — меньше, чем требуют Android (48) и iPhone (44).
+  /// Крупнее обычного (масштаб 1,1) область не ужимаем.
+  static double tap(BuildContext context, [double dp = 48]) {
+    final zoom = context.dependOnInheritedWidgetOfExactType<_ZoomScope>()?.zoom ?? 1.0;
+    return zoom < 1 && !isIdentity(zoom) ? dp / zoom : dp;
+  }
+
+  static (ThemeData, double, ThemeData)? _themed;
+
+  /// Тема под масштаб: у кнопок область нажатия на экране — те же 48 точек
+  /// ([tap]). Текст, отступы и списки масштабируются как были.
+  static ThemeData theme(ThemeData base, double zoom) {
+    if (zoom >= 1 || isIdentity(zoom)) return base;
+    final last = _themed;
+    if (last != null && identical(last.$1, base) && last.$2 == zoom) return last.$3;
+    final d = ((48 / zoom - 48) / 4).clamp(0.0, VisualDensity.maximumDensity);
+    ButtonStyle more(ButtonStyle? s, {double horizontal = 0}) =>
+        (s ?? const ButtonStyle()).copyWith(visualDensity: VisualDensity(horizontal: horizontal, vertical: d));
+    final out = base.copyWith(
+      // Фишки и флажки; строки списков и поля — прежней высоты.
+      visualDensity: VisualDensity(horizontal: d, vertical: d),
+      listTileTheme:
+          base.listTileTheme.copyWith(visualDensity: base.listTileTheme.visualDensity ?? base.visualDensity),
+      inputDecorationTheme: base.inputDecorationTheme
+          .copyWith(visualDensity: base.inputDecorationTheme.visualDensity ?? base.visualDensity),
+      switchTheme: base.switchTheme.copyWith(padding: EdgeInsets.symmetric(horizontal: 4, vertical: d * 2)),
+      iconButtonTheme: IconButtonThemeData(style: more(base.iconButtonTheme.style, horizontal: d)),
+      textButtonTheme: TextButtonThemeData(style: more(base.textButtonTheme.style)),
+      filledButtonTheme: FilledButtonThemeData(style: more(base.filledButtonTheme.style)),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: more(base.outlinedButtonTheme.style)),
+      elevatedButtonTheme: ElevatedButtonThemeData(style: more(base.elevatedButtonTheme.style)),
+      segmentedButtonTheme: base.segmentedButtonTheme.copyWith(style: more(base.segmentedButtonTheme.style)),
+    );
+    _themed = (base, zoom, out);
+    return out;
+  }
+
   /// Масштаб, с которым приложение рисуется сейчас (для подписи в настройках).
   static double current = 1.0;
+}
+
+class _ZoomScope extends InheritedWidget {
+  final double zoom;
+  const _ZoomScope({required this.zoom, required super.child});
+
+  @override
+  bool updateShouldNotify(_ZoomScope old) => old.zoom != zoom;
 }
 
 /// Рисует [child] в масштабе [zoom]: даёт ему место размером «доступное / zoom»
@@ -86,7 +132,11 @@ class UiZoomBox extends StatelessWidget {
         child: FittedBox(
           fit: BoxFit.fill,
           alignment: Alignment.topLeft,
-          child: SizedBox(width: w / z, height: h / z, child: child),
+          child: SizedBox(
+            width: w / z,
+            height: h / z,
+            child: _ZoomScope(zoom: z, child: Theme(data: UiZoom.theme(Theme.of(context), z), child: child)),
+          ),
         ),
       );
     });

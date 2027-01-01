@@ -30,6 +30,7 @@ import '../../l10n/app_localizations.dart';
 import '../common/app_sheet.dart';
 import 'section_band.dart';
 import '../../core/utils/clock_format.dart';
+import '../common/ui_zoom.dart';
 
 enum WheelMode { date, time, dateTime }
 
@@ -696,7 +697,7 @@ class _WheelSheetState extends State<_WheelSheet> {
               // Кнопки — во всю высоту пальца (1.6.49+95).
               Expanded(
                 child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget + Space.xs)),
+                  style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(UiZoom.tap(context) + Space.xs)),
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(l10n.cancel),
                 ),
@@ -704,7 +705,7 @@ class _WheelSheetState extends State<_WheelSheet> {
               const SizedBox(width: Space.m),
               Expanded(
                 child: FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(Sizes.tapTarget + Space.xs)),
+                  style: FilledButton.styleFrom(minimumSize: Size.fromHeight(UiZoom.tap(context) + Space.xs)),
                   onPressed: () => Navigator.of(context).pop(_value),
                   child: Text(l10n.tr('done')),
                 ),

@@ -1,0 +1,155 @@
+// Панель и выделение редактора письма в настоящем браузере (01.01.2027).
+// Страницы — tool/editor/page_test.dart.
+const path = require('path');
+const { chromium } = require('playwright');
+
+const dir = path.resolve(__dirname, '../../build/editor');
+let bad = 0;
+function check(name, got, want) {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  if (!ok) bad++;
+  console.log((ok ? 'ok   ' : 'FAIL ') + name + (ok ? '' : '\n  получено: ' + JSON.stringify(got) + '\n  ожидалось: ' + JSON.stringify(want)));
+}
+
+async function open(browser, page, width, touch) {
+  const ctx = await browser.newContext({ viewport: { width, height: 600 }, hasTouch: touch, isMobile: touch });
+  // Редактору сеть не нужна.
+  await ctx.route(/^https?:/, (r) => r.abort());
+  const p = await ctx.newPage();
+  await p.goto('file://' + path.join(dir, page));
+  await p.waitForSelector('.tox-tbtn');
+  return p;
+}
+
+// Центры кнопок строки — на одной высоте; пальцем — не ниже 40 точек.
+async function rows(browser, page, width, touch) {
+  const p = await open(browser, page, width, touch);
+  const more = p.locator('[data-mce-name="overflow-button"]');
+  if (await more.count()) {
+    await more.click();
+    await p.waitForTimeout(400);
+  }
+  const r = await p.evaluate(() => {
+    const rows = {};
+    document.querySelectorAll('.tox-toolbar__primary .tox-tbtn,.tox-toolbar__overflow .tox-tbtn').forEach((e) => {
+      const o = e.getBoundingClientRect();
+      const i = e.querySelector('svg,.tox-tbtn__select-label').getBoundingClientRect();
+      const row = rows[Math.round(o.top / 10)] ||= { at: [], h: [] };
+      row.at.push(o.top + o.height / 2, i.top + i.height / 2);
+      row.h.push(o.height);
+    });
+    const all = Object.values(rows);
+    return {
+      shift: Math.max(...all.map((x) => Math.max(...x.at) - Math.min(...x.at))),
+      height: Math.min(...all.flatMap((x) => x.h)),
+    };
+  });
+  check(`${page} ${width}${touch ? ' пальцем' : ''}: одна высота`, [r.shift < 0.5, r.height], [true, touch ? 40 : 32]);
+  await p.context().close();
+}
+
+async function selection(browser, touch) {
+  const p = await open(browser, 'light.html', 900, touch);
+  const who = touch ? 'палец' : 'мышь';
+  const html = async () => (await p.evaluate(() => hugerte.activeEditor.getContent())).replace(/\n/g, '');
+  const sel = () => p.evaluate(() => hugerte.activeEditor.selection.getContent({ format: 'text' }));
+  const tap = (l) => (touch ? l.tap() : l.click());
+  const button = (n) => p.locator(`[data-mce-name="${n}"]`);
+  const choose = async (n, text) => {
+    await tap(button(n));
+    await p.waitForSelector('.tox-collection__item');
+    await tap(p.locator('.tox-collection__item', { hasText: text }).first());
+  };
+  const plain = '<div class="t">один два три</div><div class="s">подпись</div>';
+  // Выбрано «два».
+  const word = () => p.evaluate((h) => {
+    const e = hugerte.activeEditor;
+    e.setContent(h);
+    e.undoManager.clear();
+    e.undoManager.add();
+    e.focus();
+    const n = e.getBody().querySelector('.t').firstChild;
+    const r = e.getDoc().createRange();
+    r.setStart(n, 5);
+    r.setEnd(n, 8);
+    e.selection.setRng(r);
+    e.nodeChanged();
+  }, plain);
+  const app = () => p.evaluate(() => window.OgnEditor.blur());
+  const labels = async () => {
+    await p.waitForTimeout(60);
+    return p.evaluate(() => ['fontfamily', 'fontsize'].map(
+      (n) => document.querySelector(`[data-mce-name="${n}"] .tox-tbtn__select-label`).textContent));
+  };
+  const bold = plain.replace('два', '<strong>два</strong>');
+  const size = plain.replace('два', '<span style="font-size: 14pt;">два</span>');
+
+  for (const [name, act, want] of [
+    ['жирный', () => tap(button('bold')), bold],
+    ['размер', () => choose('fontsize', '14pt'), size],
+  ]) {
+    await word();
+    await act();
+    check(`${who}: ${name} — только выбранное слово`, [await html(), await sel()], [want, 'два']);
+    await tap(button('undo'));
+    check(`${who}: ${name}, отмена`, [await html(), await sel()], [plain, 'два']);
+    await tap(button('redo'));
+    check(`${who}: ${name}, возврат`, [await html(), await sel()], [want, 'два']);
+    await word();
+    await app();
+    await act();
+    check(`${who}: ${name} после поля приложения`, await html(), want);
+  }
+
+  await word();
+  await app();
+  await p.evaluate(() => window.OgnEditor.setGreeting('Добрый день!', null));
+  await tap(button('bold'));
+  check(`${who}: приветствие сменилось — слово то же`, await html(), '<div id="ogn-greeting">Добрый день!</div>' + bold);
+
+  await word();
+  await app();
+  await p.evaluate(() => window.OgnEditor.set('<div>другое письмо</div>'));
+  await tap(button('bold'));
+  check(`${who}: другое письмо не тронуто`, await html(), '<div>другое письмо</div>');
+
+  await word();
+  await app();
+  const box = await p.frameLocator('iframe').locator('.s').boundingBox();
+  if (touch) await p.touchscreen.tap(box.x + 2, box.y + 8);
+  else await p.mouse.click(box.x + 2, box.y + 8);
+  await p.waitForTimeout(100);
+  await tap(button('bold'));
+  check(`${who}: курсор поставили заново — прежнее слово не тронуто`, await html(), plain);
+
+  await p.evaluate(() => {
+    const e = hugerte.activeEditor;
+    e.setContent('<div>аа <span style="font-size:14pt;font-family:Georgia">бб</span> вв</div>');
+    e.focus();
+    e.selection.select(e.getBody().firstChild, true);
+    e.nodeChanged();
+  });
+  check(`${who}: разные шрифты — «—»`, await labels(), ['—', '—']);
+  await p.evaluate(() => {
+    const e = hugerte.activeEditor;
+    e.selection.setCursorLocation(e.getBody().querySelector('span').firstChild, 1);
+    e.nodeChanged();
+  });
+  check(`${who}: курсор в слове — его шрифт`, await labels(), ['Georgia', '14pt']);
+  await p.evaluate(() => window.OgnEditor.set('<div>следующее</div>'));
+  check(`${who}: следующее письмо — шрифт письма`, await labels(), ['Arial', '11pt']);
+  await p.context().close();
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  await Promise.all([
+    ...[['light.html', 320, true], ['light.html', 360, true], ['dark.html', 412, true], ['light.html', 900, true], ['dark.html', 900, false]]
+      .map((a) => rows(browser, ...a)),
+    selection(browser, false),
+    selection(browser, true),
+  ]);
+  await browser.close();
+  console.log(bad ? `не прошло: ${bad}` : 'всё в порядке');
+  process.exit(bad ? 1 : 0);
+})();

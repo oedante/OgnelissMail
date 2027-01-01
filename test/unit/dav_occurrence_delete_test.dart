@@ -7,9 +7,12 @@
 // вымышленные.
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/services/mail/dav/dav_pim_service.dart';
 import 'package:ogneliss/services/mail/dav/ical_parser.dart';
@@ -27,7 +30,7 @@ const _birthday = 'BEGIN:VCALENDAR\r\n'
     'END:VEVENT\r\n'
     'END:VCALENDAR\r\n';
 
-const _href = 'https://dav.example/cal/bday0001.ics';
+const _href = 'https://apidata.googleusercontent.com/caldav/v2/me@gmail.example/events/bday0001.ics';
 
 final _account = AccountModel(
   id: 'acc1',
@@ -42,6 +45,8 @@ String get _occurrence => '${DavPimService.idPrefix(_account.id)}bday0001@google
 
 /// Сервер: GET отдаёт серию, на каждый PUT — следующий код из [put].
 Future<List<String>> _run(List<int> put, {bool writable = true}) async {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  AppDatabase.current = AppDatabase.forTesting(NativeDatabase.memory());
   SharedPreferences.setMockInitialValues({
     'dav_res_${_account.id}': jsonEncode({
       'bday0001@google.com': {'h': _href, 'e': '"1"', 'w': writable},

@@ -710,7 +710,10 @@ final class SpeechInputPlugin {
       switch call.method {
       case "support":
         let r = SFSpeechRecognizer(locale: locale)
-        result(["available": r != nil, "onDevice": r?.supportsOnDeviceRecognition ?? false, "downloadable": false])
+        result([
+          "available": r != nil, "onDevice": r?.supportsOnDeviceRecognition ?? false, "downloadable": false,
+          "service": "Apple",
+        ])
       case "permit":
         permit { ok in result(ok) }
       case "start":

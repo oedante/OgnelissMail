@@ -15,6 +15,8 @@
 //
 // Оба шага выключаются в «Настройки → Защита писем → Спам».
 
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -86,10 +88,16 @@ class SpamGuard {
       // Вы ему писали — письмо от него в «Отправленных».
       final sent = await db.folderIdOfType(account.id, FolderType.sent.index);
       if (sent != null) {
+        // Адрес — целиком и буквально: в LIKE «_» значит «любой знак», и
+        // похожий чужой адрес считался бы знакомым.
         final hit = await db
             .customSelect(
-              'SELECT 1 FROM emails WHERE account_id = ? AND folder_id = ? AND lower(to_recipients) LIKE ? LIMIT 1',
-              variables: [Variable.withString(account.id), Variable.withString(sent), Variable.withString('%$a%')],
+              'SELECT 1 FROM emails WHERE account_id = ? AND folder_id = ? AND instr(lower(to_recipients), ?) > 0 LIMIT 1',
+              variables: [
+                Variable.withString(account.id),
+                Variable.withString(sent),
+                Variable.withString('"email":${jsonEncode(a)}'),
+              ],
               readsFrom: {db.emails},
             )
             .get();

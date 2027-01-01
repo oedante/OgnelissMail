@@ -69,7 +69,7 @@ abstract final class DictationText {
   /// [letter] — новое письмо: есть тема и перевод.
   static List<String> examples(String lang, {bool letter = false}) => switch (lang) {
         'ru' => [
-            'точка', 'новый абзац', 'удали последнее предложение', //
+            'новый абзац', 'удали последнее предложение', 'верни как было', //
             if (letter) 'переведи на английский',
           ],
         'en' => const ['full stop', 'comma', 'new paragraph'],

@@ -254,23 +254,41 @@ function signState(payload) {
   return `${body}.${mac}`;
 }
 // Короткий state (Mail.ru: «длина должна быть 256 бит»): случайные 32 байта,
-// а сами данные входа — в памяти на 10 минут. Перезапуск прокси прерывает
-// только незавершённые входы.
+// а сами данные входа — в памяти на 10 минут и, подписанные, в cookie
+// браузера: вход переживает перезапуск прокси и возврат на другую копию
+// (01.01.2027). Секретов в них нет.
+const STATE_COOKIE = 'ogneliss_login';
 const SHORT_STATES = new Map();
 setInterval(() => {
   const now = Date.now();
   for (const [k, v] of SHORT_STATES) if (now - v.ts > 10 * 60 * 1000) SHORT_STATES.delete(k);
 }, 60 * 1000).unref();
-function makeState(p, payload) {
+function makeState(p, payload, res) {
   if (!p.shortState) return signState(payload);
   const k = crypto.randomBytes(32).toString('base64url');
   SHORT_STATES.set(k, payload);
+  res.cookie(STATE_COOKIE, signState({ ...payload, k }), {
+    httpOnly: true, secure: BASE_URL.startsWith('https:'), sameSite: 'lax', maxAge: 10 * 60 * 1000, path: BASE_PATH || '/',
+  });
   return k;
 }
 
-function verifyState(state) {
-  const short = SHORT_STATES.get(String(state || ''));
-  if (short) { SHORT_STATES.delete(String(state)); return short; }
+// Данные входа из cookie — только того, чей state вернулся.
+function cookieState(req, state) {
+  const c = String(req.get('cookie') || '').split(';').map((x) => x.trim()).find((x) => x.startsWith(`${STATE_COOKIE}=`));
+  if (!c) return null;
+  const data = verifySigned(c.slice(STATE_COOKIE.length + 1));
+  return data && data.k && safeEqual(data.k, state) ? data : null;
+}
+
+function verifyState(req) {
+  const state = String(req.query.state || '');
+  const short = SHORT_STATES.get(state);
+  if (short) { SHORT_STATES.delete(state); return short; }
+  return verifySigned(state) || cookieState(req, state);
+}
+
+function verifySigned(state) {
   const [body, mac] = String(state || '').split('.');
   if (!body || !mac) return null;
   const expect = crypto.createHmac('sha256', STATE_SECRET).update(body).digest('base64url');
@@ -338,21 +356,25 @@ function fingerprint(v) {
 // invalid_client (или 401) запрос повторяется вторым способом (09.10.2026):
 // раньше вход Mail.ru падал на обмене кода, а пользователь видел только
 // страницу ошибки на адресе /callback.
+// На обе попытки — 15 секунд: приложение ждёт ответа 20.
+const PROVIDER_TIMEOUT_MS = 15000;
+
 async function tokenRequest(p, params) {
+  const signal = AbortSignal.timeout(PROVIDER_TIMEOUT_MS);
   try {
-    return await tokenRequestStyle(p, params, p.authStyle === 'basic' ? 'basic' : 'body');
+    return await tokenRequestStyle(p, params, p.authStyle === 'basic' ? 'basic' : 'body', signal);
   } catch (e) {
     const code = e.body && e.body.error;
     if (e.status === 401 || code === 'invalid_client' || code === 'unauthorized_client') {
       const other = p.authStyle === 'basic' ? 'body' : 'basic';
       console.warn(`oauth-proxy: ${p.name || '?'} — повтор обмена с передачей ключа способом «${other}»`);
-      return tokenRequestStyle(p, params, other);
+      return tokenRequestStyle(p, params, other, signal);
     }
     throw e;
   }
 }
 
-async function tokenRequestStyle(p, params, style) {
+async function tokenRequestStyle(p, params, style, signal) {
   const headers = { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' };
   const body = new URLSearchParams(params);
   if (style === 'basic') {
@@ -365,12 +387,18 @@ async function tokenRequestStyle(p, params, style) {
     body.set('client_id', p.clientId);
     body.set('client_secret', p.clientSecret);
   }
-  const r = await fetch(p.tokenUrl, {
-    method: 'POST',
-    headers,
-    body,
-  });
-  const text = await r.text();
+  let r, text;
+  try {
+    r = await fetch(p.tokenUrl, { method: 'POST', headers, body, signal });
+    text = await r.text();
+  } catch (e) {
+    const why = e.name === 'TimeoutError' ? 'timeout' : String((e.cause && e.cause.code) || 'network');
+    console.warn(`oauth-proxy: ${p.name || '?'} ${params.grant_type || ''} — нет ответа провайдера (${why})`);
+    const err = new Error(`provider_unavailable: ${why}`);
+    err.unavailable = true;
+    err.body = { error: 'provider_unavailable' };
+    throw err;
+  }
   let json;
   try { json = JSON.parse(text); } catch { json = { raw: text }; }
   // Mail.ru может вернуть ошибку с HTTP 200 — тогда в JSON есть error.
@@ -381,9 +409,19 @@ async function tokenRequestStyle(p, params, style) {
       + (json.error_description ? ` (${String(json.error_description).slice(0, 160)})` : ''));
     const err = new Error(`token_endpoint_${r.status}: ${json.error || text}`);
     err.status = r.ok ? 400 : r.status; err.body = json;
+    err.unavailable = providerDown(r.status, json.error);
     throw err;
   }
   return json;
+}
+
+// Провайдер сейчас не может ответить — это не отказ во входе: приложение
+// подождёт и повторит, а не попросит войти заново. Определённый ответ о самом
+// входе (invalid_grant…) важнее кода HTTP.
+function providerDown(status, error) {
+  if (['temporarily_unavailable', 'server_error', 'slow_down'].includes(error)) return true;
+  if (['invalid_grant', 'invalid_client', 'unauthorized_client', 'invalid_scope', 'invalid_request'].includes(error)) return false;
+  return status >= 500 || status === 429 || status === 408;
 }
 
 function isAllowedRedirect(back) {
@@ -551,7 +589,7 @@ router.get('/oauth/:provider/login', limit('login', { browser: true }), (req, re
     nonce,
     g,
     ts: Date.now(),
-  });
+  }, res);
   res.redirect(authUrl(p, state, g ? `${p.scope} ${p.consentScope}` : p.scope, nonce));
 });
 
@@ -620,7 +658,7 @@ function callbackProvider(req) {
 }
 
 router.get(['/oauth/callback', '/callback'], limit('callback', { browser: true, provider: callbackProvider }), async (req, res) => {
-  const data = verifyState(req.query.state);
+  const data = verifyState(req);
   if (!data) {
     noteFailure('callback', req);
     return plain(res, 400, 'invalid state');
@@ -645,7 +683,7 @@ router.get(['/oauth/callback', '/callback'], limit('callback', { browser: true, 
         g: undefined,
         nonce,
         ts: Date.now(),
-      }), p.scope, nonce));
+      }, res), p.scope, nonce));
     }
     // Не все права выданы приложению у провайдера — повтор со следующим
     // запасным набором (data.fb — сколько наборов уже пробовали).
@@ -659,7 +697,7 @@ router.get(['/oauth/callback', '/callback'], limit('callback', { browser: true, 
         fb: tried + 1,
         nonce,
         ts: Date.now(),
-      }), next, nonce));
+      }, res), next, nonce));
     }
     // Вернуть ошибку в приложение: оно закроет браузер и покажет понятный
     // текст. Раньше вкладка оставалась на странице «provider error: …».
@@ -845,7 +883,9 @@ router.post('/token', limit('token'), requireApiKey, async (req, res) => {
     // Код AADSTS (без секретов) — приложению: по нему видно, что не так
     // (например, AADSTS65001 — нет согласия на права Graph).
     const aad = /AADSTS\d+/.exec(String((e.body || {}).error_description || ''));
-    res.status(e.status === 401 ? 401 : 400).json({ error: e.message, ...(aad ? { aadsts: aad[0] } : {}) });
+    // Недоступность провайдера — 503: 400 приложение понимало как отказ.
+    if (e.unavailable) res.set('Retry-After', '60');
+    res.status(e.unavailable ? 503 : e.status === 401 ? 401 : 400).json({ error: String(e.message).slice(0, 300), ...(aad ? { aadsts: aad[0] } : {}) });
   }
 });
 
@@ -883,11 +923,22 @@ const server = app.listen(PORT, HOST, () => {
 });
 
 // Остановка по docker stop / перезапуску — без обрыва запросов на полуслове.
+// Кто уже вернулся из браузера с одноразовым кодом, успевает его обменять:
+// коды живут в памяти этого процесса. Docker ждёт 10 секунд — укладываемся.
+let stopping = false;
 for (const sig of ['SIGTERM', 'SIGINT']) {
   process.on(sig, () => {
-    console.log(`oauth-proxy: ${sig} — остановка`);
+    if (stopping) return;
+    stopping = true;
+    const waiting = () => [...PENDING.values()].some((v) => v.until > Date.now());
+    console.log(`oauth-proxy: ${sig} — остановка${waiting() ? ', жду обмена одноразовых кодов' : ''}`);
     if (bimi) bimi.save();
-    server.close(() => process.exit(0));
-    setTimeout(() => process.exit(0), 5000).unref();
+    const close = () => {
+      server.close(() => process.exit(0));
+      setTimeout(() => process.exit(0), 2000).unref();
+    };
+    const end = Date.now() + 6000;
+    const check = () => (waiting() && Date.now() < end ? setTimeout(check, 100) : close());
+    check();
   });
 }

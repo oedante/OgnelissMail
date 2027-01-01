@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:xml/xml.dart';
 
 import '../models/models.dart';
+import '../net/auth_origins.dart';
 
 /// Простой элемент PIM (событие/контакт) для теста.
 class DavItem {
@@ -43,7 +44,15 @@ enum DavKind { caldav, carddav }
 class DavClient {
   final DavKind kind;
   final List<String> _log = [];
-  DavClient(this.kind);
+  DavClient(this.kind, {http.Client? httpClient}) : _override = httpClient;
+
+  /// Свой сетевой клиент (тесты); иначе — новый на время проверки.
+  final http.Client? _override;
+  late http.Client _http;
+
+  /// Кому можно отдать учётные данные (AuthOrigins): проверяется перед
+  /// каждым запросом, включая адреса из ответов сервера.
+  AuthOrigins _origins = AuthOrigins.of('');
 
   void _l(String m) => _log.add(m);
 
@@ -75,27 +84,38 @@ class DavClient {
     return 'https://$prefix.$domain';
   }
 
-  Future<http.Response> _propfind(Uri url, Map<String, String> headers, String body, {int depth = 0}) {
-    final req = http.Request('PROPFIND', url)
-      ..headers.addAll({...headers, 'Depth': '$depth', 'Content-Type': 'application/xml; charset=utf-8'})
-      ..body = body;
-    return http.Client().send(req).then(http.Response.fromStream).timeout(const Duration(seconds: 20));
+  Future<http.Response> _send(String method, Uri url, Map<String, String> headers, {String? body}) {
+    if (!_origins.allows(url)) {
+      throw StateError('узел ${url.host} не относится к службе — запрос не отправлен');
+    }
+    // Перенаправление сетевой слой сам не выполняет: новый адрес тоже
+    // проверяется.
+    final req = http.Request(method, url)
+      ..followRedirects = false
+      ..headers.addAll(headers);
+    if (body != null) req.body = body;
+    return _http.send(req).then(http.Response.fromStream).timeout(const Duration(seconds: 20));
   }
+
+  Future<http.Response> _propfind(Uri url, Map<String, String> headers, String body, {int depth = 0}) =>
+      _send('PROPFIND', url, {...headers, 'Depth': '$depth', 'Content-Type': 'application/xml; charset=utf-8'},
+          body: body);
 
   /// Discovery + выборка нескольких элементов.
   Future<DavResult> discoverAndFetch(AccountConfig cfg, {int maxItems = 5}) async {
     final headers = _authHeaders(cfg);
     final base = _baseUrl(cfg);
     _l('${kind.name}: база $base');
+    _origins = AuthOrigins.of(base);
+    _http = _override ?? http.Client();
 
     try {
       // 1) current-user-principal через .well-known.
-      String? principal = await _findPrincipal(Uri.parse('$base$_wellKnown'), headers)
+      final String? principal = await _findPrincipal(Uri.parse('$base$_wellKnown'), headers)
           ?? await _findPrincipal(Uri.parse(base), headers);
       if (principal == null) {
         return DavResult(success: false, error: 'Не найден principal', log: _log);
       }
-      principal = _absolute(base, principal);
       _l('${kind.name}: principal $principal');
 
       // 2) home-set.
@@ -103,7 +123,7 @@ class DavClient {
       if (home == null) {
         return DavResult(success: false, error: 'Не найден home-set', log: _log);
       }
-      final homeAbs = _absolute(base, home);
+      final homeAbs = _absolute(principal, home);
       _l('${kind.name}: home $homeAbs');
 
       // 3) Список коллекций (Depth:1).
@@ -113,7 +133,7 @@ class DavClient {
       // 4) Из первой коллекции тянем несколько элементов.
       final items = <DavItem>[];
       if (collections.isNotEmpty) {
-        final col = _absolute(base, collections.first);
+        final col = _absolute(homeAbs, collections.first);
         items.addAll(await _fetchItems(Uri.parse(col), headers, maxItems));
         _l('${kind.name}: получено элементов ${items.length} из ${collections.first}');
       }
@@ -125,24 +145,27 @@ class DavClient {
     } catch (e) {
       _l('${kind.name} ошибка: $e');
       return DavResult(success: false, error: '$e', log: _log);
+    } finally {
+      if (_override == null) _http.close();
     }
   }
 
-  Future<String?> _findPrincipal(Uri url, Map<String, String> headers) async {
+  Future<String?> _findPrincipal(Uri url, Map<String, String> headers, {int hops = 4}) async {
     const body = '<?xml version="1.0" encoding="utf-8"?>'
         '<d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>';
     try {
       final resp = await _propfind(url, headers, body, depth: 0);
       _l('${kind.name} PROPFIND principal ${url.host} → HTTP ${resp.statusCode}');
-      if (resp.statusCode == 301 || resp.statusCode == 302) {
+      if (const {301, 302, 307, 308}.contains(resp.statusCode)) {
         final loc = resp.headers['location'];
-        if (loc != null) return await _findPrincipal(Uri.parse(loc), headers);
+        if (loc != null && hops > 0) return await _findPrincipal(url.resolve(loc), headers, hops: hops - 1);
       }
       if (resp.statusCode >= 200 && resp.statusCode < 300) {
         final doc = XmlDocument.parse(resp.body);
         final href = doc.findAllElements('current-user-principal').firstOrNull
-            ?.findAllElements('href').firstOrNull?.innerText;
-        return href;
+            ?.findAllElements('href').firstOrNull?.innerText.trim();
+        // Адрес в ответе — относительно адреса запроса (RFC 4918).
+        return href == null ? null : url.resolve(href).toString();
       }
     } catch (e) {
       _l('${kind.name} principal ошибка: $e');
@@ -195,11 +218,9 @@ class DavClient {
       if (href != null && (href.endsWith('.ics') || href.endsWith('.vcf'))) hrefs.add(href);
     }
     final items = <DavItem>[];
-    final base = '${collection.scheme}://${collection.host}';
     for (final href in hrefs.take(maxItems)) {
       try {
-        final get = await http.get(Uri.parse(_absolute(base, href)), headers: headers)
-            .timeout(const Duration(seconds: 15));
+        final get = await _send('GET', collection.resolve(href), headers);
         if (get.statusCode == 200) {
           items.add(_parseItem(href, get.body));
         }
@@ -232,11 +253,7 @@ class DavClient {
     return null;
   }
 
-  String _absolute(String base, String pathOrUrl) {
-    if (pathOrUrl.startsWith('http')) return pathOrUrl;
-    final b = Uri.parse(base);
-    return '${b.scheme}://${b.host}${pathOrUrl.startsWith('/') ? '' : '/'}$pathOrUrl';
-  }
+  String _absolute(String base, String href) => Uri.parse(base).resolve(href.trim()).toString();
 
   List<String> get log => _log;
 }

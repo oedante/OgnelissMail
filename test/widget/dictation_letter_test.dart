@@ -10,6 +10,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ogneliss/core/security/certificate_pinning_service.dart';
+import 'package:ogneliss/core/theme/app_icons.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
@@ -150,6 +151,19 @@ void main() {
       await close(t);
     });
 
+    for (final (spoken, asked) in [('zotov собака partner точка ru', true), ('vetrov собака corp точка example', false)]) {
+      testWidgets('адрес по буквам: $spoken — ${asked ? 'виден до отправки' : 'есть в контактах'}', (t) async {
+        await open(t);
+        await phrase(t, spoken);
+        await phrase(t, 'договор');
+        await phrase(t, 'Высылаю договор');
+        await t.tap(find.byIcon(AppIcons.send));
+        await settle(t, 10);
+        expect(find.textContaining('продиктован'), asked ? findsOneWidget : findsNothing);
+        await close(t);
+      });
+    }
+
     testWidgets('тему не назвали — из текста', (t) async {
       await open(t);
       await t.tap(find.byKey(const ValueKey('dictation_step_text')));
@@ -205,15 +219,15 @@ void main() {
     testWidgets('«Деловой стиль» меняет уже сказанное — туда и обратно', (t) async {
       final prefs = await open(t);
       await phrase(t, 'ты отправил договор');
-      expect(c.text, 'Вы отправили договор');
+      expect(c.text, 'Ты отправил договор');
       final chip = find.byKey(const ValueKey('dictation_business'));
       await t.tap(chip);
       await t.pumpAndSettle();
-      expect(c.text, 'Ты отправил договор');
-      expect(prefs.getBool('dictation_business'), isFalse);
+      expect(c.text, 'Вы отправили договор');
+      expect(prefs.getBool('dictation_business'), isTrue);
       await t.tap(chip);
       await t.pumpAndSettle();
-      expect(c.text, 'Вы отправили договор');
+      expect(c.text, 'Ты отправил договор');
     });
 
     testWidgets('поправили руками — прежнее не трогается', (t) async {

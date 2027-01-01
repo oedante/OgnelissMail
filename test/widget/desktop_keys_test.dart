@@ -233,6 +233,52 @@ void main() {
     await _done(tester, db);
   });
 
+  // Ревью 2.11.1, «Настольная версия»: Tab, фокус после удаления.
+  testWidgets('Delete — в панели следующее письмо, после последнего — предыдущее', (tester) async {
+    final db = (await tester.runAsync(_db))!;
+    await _pumpList(tester, db, await _prefs());
+    await _press(tester, LogicalKeyboardKey.keyJ);
+    await _press(tester, LogicalKeyboardKey.keyJ);
+    await _press(tester, LogicalKeyboardKey.delete);
+    expect(_open(tester), 'm3');
+    await _press(tester, LogicalKeyboardKey.delete);
+    expect(_open(tester), 'm4', reason: 'фокус остался у письма — клавиша работает дальше');
+    await _press(tester, LogicalKeyboardKey.keyK);
+    expect(_open(tester), 'm1', reason: 'стрелки — от соседей удалённого, а не с верха ленты');
+    await _click(tester, find.text(_subject(_n)));
+    await _press(tester, LogicalKeyboardKey.delete);
+    expect(_open(tester), 'm${_n - 1}');
+    // «Вернуть» и отложенное действие на сервере — с их таймерами.
+    await tester.pump(const Duration(seconds: 15));
+    await _settle(tester);
+    await _done(tester, db);
+    await tester.pump(const Duration(minutes: 5));
+  });
+
+  testWidgets('Tab обходит письма, папки и верхнюю панель; Shift+Tab — обратно', (tester) async {
+    final db = (await tester.runAsync(_db))!;
+    await _pumpList(tester, db, await _prefs());
+    bool inDrawer() => FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<MailDrawer>() != null;
+    Future<void> tab() async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    for (var i = 0; i < _n + 4 && !inDrawer(); i++) {
+      await tab();
+    }
+    expect(inDrawer(), isTrue, reason: 'после последнего письма — папки');
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    for (var i = 0; i < 4 && inDrawer(); i++) {
+      await tab();
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(inDrawer(), isFalse, reason: 'назад — к письмам');
+    final at = FocusManager.instance.primaryFocus!.rect;
+    expect(at.top, greaterThan(400), reason: 'последнее письмо, а не верх ленты');
+    await _done(tester, db);
+  });
+
   testWidgets('Ctrl+2 — раздел; Windows: ⊞+2 — ничего', (tester) async {
     tabs.clear();
     final db = (await tester.runAsync(_db))!;

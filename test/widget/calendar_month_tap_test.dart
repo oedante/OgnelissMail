@@ -103,6 +103,8 @@ void main() {
 
     // В сетке следующего месяца — день текущего (если неделя начинается не с
     // 1-го): назад к текущему месяцу, день выбран.
+    // В январе 2027 таких дней нет (1 февраля — понедельник): остаёмся в следующем.
+    var shown = next;
     final nextStart = MonthGridView.gridStart(next, 1);
     if (nextStart.month != next.month) {
       await tester.tap(_cell(nextStart));
@@ -112,14 +114,15 @@ void main() {
       expect(find.text(_monthTitle(month)), findsWidgets, reason: 'назад к прошлому месяцу');
       expect(find.byWidgetPredicate((w) => w is SettingsSectionTitle && w.text == _dayTitle(nextStart)),
           findsOneWidget);
+      shown = month;
     }
 
     // Нажатие на день своего месяца — как прежде: месяц не меняется.
-    final inMonth = DateTime(now.year, now.month, 15);
+    final inMonth = DateTime(shown.year, shown.month, 15);
     await tester.tap(_cell(inMonth));
     await tester.pump(const Duration(milliseconds: 400));
     await _settle(tester);
-    expect(find.text(_monthTitle(month)), findsWidgets);
+    expect(find.text(_monthTitle(shown)), findsWidgets);
     expect(find.byWidgetPredicate((w) => w is SettingsSectionTitle && w.text == _dayTitle(inMonth)),
         findsOneWidget);
 

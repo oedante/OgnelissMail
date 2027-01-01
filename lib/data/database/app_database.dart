@@ -16,6 +16,7 @@ import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart' as s3;
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
+import '../../core/logging/app_logger.dart';
 import '../../core/security/secure_storage_service.dart';
 import '../../services/mail/mail_search_query.dart';
 
@@ -635,6 +636,59 @@ class DeliveryStatuses extends Table {
   Set<Column> get primaryKey => {accountId, messageId, recipient};
 }
 
+/// Служба ящика (01.01.2027, ТЗ 6.1): где она и что о ней известно — своя
+/// запись у каждого ящика и каждой службы. Раньше адреса календаря и
+/// контактов лежали в настройках и искались по адресу почты.
+class ServiceBindings extends Table {
+  TextColumn get accountId => text()();
+  /// Имя из MailService: calendar, contacts.
+  TextColumn get service => text()();
+  /// Найденный адрес; null — не найден или известен по провайдеру.
+  TextColumn get endpoint => text().nullable()();
+  /// Имя из ServiceState.
+  TextColumn get state => text().withDefault(const Constant('unknown'))();
+  /// С какими настройками ящика проверено: сменились сервер или логин —
+  /// запись больше не действует. Пусто — перенесено из старых настроек.
+  TextColumn get profile => text().withDefault(const Constant(''))();
+  DateTimeColumn get checkedAt => dateTime().nullable()();
+  DateTimeColumn get retryAt => dateTime().nullable()();
+  IntColumn get failures => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {accountId, service};
+}
+
+/// Где на сервере CalDAV/CardDAV лежит событие, контакт или задача и какую
+/// версию видело приложение. Раньше — одной строкой JSON в настройках.
+class DavResources extends Table {
+  TextColumn get accountId => text()();
+  /// event, contact, task.
+  TextColumn get kind => text()();
+  /// Папка ресурса: у двух календарей бывают события с одним UID.
+  TextColumn get collection => text()();
+  TextColumn get itemKey => text()();
+  TextColumn get href => text()();
+  TextColumn get etag => text().nullable()();
+  BoolColumn get writable => boolean().nullable()();
+  /// Отпечаток полей, с которым запись пришла (dav_merge.dart).
+  TextColumn get fieldPrint => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {accountId, kind, collection, itemKey};
+}
+
+/// Докуда синхронизировано: метки изменений. Записываются только после того,
+/// как сами данные легли в базу.
+class SyncCursors extends Table {
+  TextColumn get accountId => text()();
+  TextColumn get scope => text()();
+  TextColumn get value => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {accountId, scope};
+}
+
 // ════════════════════════ БАЗА ДАННЫХ ════════════════════════
 
 @DriftDatabase(tables: [
@@ -657,16 +711,27 @@ class DeliveryStatuses extends Table {
   AssignmentReports,
   DeliveryStatuses,
   AssignmentTemplates,
+  ServiceBindings,
+  DavResources,
+  SyncCursors,
 ])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  AppDatabase() : super(_openConnection()) {
+    current = this;
+  }
+
+  /// База этого изолята — для служб без доступа к провайдерам (DavStore,
+  /// AccountServices).
+  static AppDatabase? current;
 
   /// Окно редактора на компьютере (2.5.4, compose_window.dart): своё
   /// соединение с той же базой — файл и ключ дало главное окно
   /// ([openedPath], [openedKey]). Без [DbEncryption.prepare]: подготовку
   /// (шифрование, откладывание базы с чужим ключом) делает только главное
   /// окно. Не подошёл ключ — открытие падает, база не трогается.
-  AppDatabase.secondary({required String path, String? key}) : super(_openSecondary(path, key));
+  AppDatabase.secondary({required String path, String? key}) : super(_openSecondary(path, key)) {
+    current = this;
+  }
 
   /// Файл и ключ, с которыми главное окно открыло базу (null — ещё не
   /// открыта или ключа нет: сборка без шифрования).
@@ -677,7 +742,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 31;
+  int get schemaVersion => 32;
 
   @override
   MigrationStrategy get migration {
@@ -863,6 +928,13 @@ class AppDatabase extends _$AppDatabase {
           await _addColumnIfMissing(m, calendarEvents, calendarEvents.attachmentsJson);
           await _addColumnIfMissing(m, calendarEvents, calendarEvents.descriptionHtml);
         }
+        if (from < 32) {
+          // Службы ящиков, записи DAV и метки синхронизации (01.01.2027).
+          // Данные из настроек переносят DavStore и AccountServices.
+          await m.createTable(serviceBindings);
+          await m.createTable(davResources);
+          await m.createTable(syncCursors);
+        }
       },
       beforeOpen: (details) async {
         // Включаем foreign keys
@@ -951,6 +1023,21 @@ class AppDatabase extends _$AppDatabase {
   Future<void> setSyncLeaseStage(String accountId, String owner, String stage) => customStatement(
       'UPDATE sync_lease SET stage = ?, stage_at = ? WHERE account_id = ? AND owner = ?',
       [stage, DateTime.now().millisecondsSinceEpoch, accountId, owner]);
+
+  /// Остались ли в базе данные ящика — во всех таблицах со столбцом
+  /// account_id, строке ящика и поисковом индексе. Удалённое стирание
+  /// считается выполненным только при false: идущая синхронизация могла
+  /// записать контакты или заметки уже после удаления.
+  Future<bool> hasAccountData(String accountId) async {
+    Future<bool> any(String sql) async =>
+        (await customSelect('$sql LIMIT 1', variables: [Variable.withString(accountId)]).get()).isNotEmpty;
+    if (await any('SELECT 1 FROM accounts WHERE id = ?')) return true;
+    for (final t in allTables) {
+      if (!t.columnsByName.containsKey('account_id')) continue;
+      if (await any('SELECT 1 FROM "${t.actualTableName}" WHERE account_id = ?')) return true;
+    }
+    return any('SELECT 1 FROM emails_fts WHERE account_id = ?');
+  }
 
   /// Кто держит аренду ящика и на каком этапе (для журнала при пропуске).
   Future<({String owner, String? stage, DateTime? stageAt, DateTime expiresAt})?> syncLeaseInfo(
@@ -1200,6 +1287,28 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  /// Индекс не отвечает ни на какой запрос: таблицы нет или она повреждена.
+  Future<bool> ftsBroken() async {
+    try {
+      await customSelect('SELECT rowid FROM emails_fts WHERE emails_fts MATCH ? LIMIT 1',
+          variables: [Variable.withString('"a"*')]).get();
+      return false;
+    } catch (e) {
+      // Занятая база — не поломка.
+      return !RegExp('busy|locked|interrupt', caseSensitive: false).hasMatch('$e');
+    }
+  }
+
+  /// Создать индекс заново из писем. Текст вложений собирается потом —
+  /// AttachmentTextIndex.
+  Future<void> recreateFts() async {
+    await transaction(() async {
+      await customStatement('DROP TABLE IF EXISTS emails_fts');
+      await _createFts();
+    });
+    await rebuildFts();
+  }
+
   /// Условие «письмо папки, которое можно убрать только с телефона»:
   /// черновики, исходящие и письма с неотправленными на сервер правками не
   /// трогаются.
@@ -1340,6 +1449,111 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  /// Заглавные буквы, которых нет среди [String.toUpperCase] их же строчной:
+  /// турецкая «İ» в Dart становится «i», а «i» — «I».
+  static const _oddCapitals = {
+    'i': 'İ', 'k': '\u212A', 'å': '\u212B', 'ω': '\u2126', 'θ': '\u03F4', 'ß': 'ẞ',
+    'ǆ': 'ǅ', 'ǉ': 'ǈ', 'ǌ': 'ǋ', 'ǳ': 'ǲ', //
+  };
+
+  /// Для такого слова регистра LIKE мало: он различает его у всего, кроме
+  /// латиницы.
+  static final _beyondLike = RegExp(r'[^\x00-\x7F]|[ik]', caseSensitive: false);
+
+  /// Столбец [c] содержит [word] без учёта регистра — всё, что примет
+  /// `contains` строчных строк в Dart ([MailSearchQuery.fromMatches]).
+  /// Служебные знаки образца в слове — обычные знаки («ivan_petrov»: раньше
+  /// «_» и «%» убирались, и адрес не находился). [json] — столбец со
+  /// списком получателей: кавычки и косая черта в нём экранированы.
+  static Expression<bool> _containsFold(Expression<String> c, String word, {bool json = false}) {
+    var w = word;
+    if (json) {
+      final quoted = jsonEncode(w);
+      w = quoted.substring(1, quoted.length - 1);
+    }
+    if (!_beyondLike.hasMatch(w)) {
+      final literal = w.replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}');
+      return c.like('%$literal%', escapeChar: r'\');
+    }
+    // GLOB различает регистр, зато в нём можно перечислить написания буквы:
+    // «Иван» → [иИ][вВ][аА][нН].
+    final glob = StringBuffer('*');
+    for (final rune in w.toLowerCase().runes) {
+      final ch = String.fromCharCode(rune);
+      final up = ch.toUpperCase();
+      final same = {ch, if (up.runes.length == 1) up, ?_oddCapitals[ch]};
+      glob.write(same.length > 1 || '*?['.contains(ch) ? '[${same.join()}]' : ch);
+    }
+    glob.write('*');
+    return FunctionCallExpression<bool>('glob', [Variable.withString(glob.toString()), c]);
+  }
+
+  /// Отбор в базе по отправителю и получателям; строки потом проверяются
+  /// точно (в JSON получателей слово может найтись не в адресе и не в имени).
+  static Expression<bool> _scopedWhere($EmailsTable e, MailSearchQuery query) {
+    Expression<bool> cond = const Constant(true);
+    for (final w in query.from) {
+      cond = cond & (_containsFold(e.fromEmail, w) | _containsFold(e.fromName, w) | _onWire(e.fromEmail, w));
+    }
+    for (final w in query.to) {
+      cond = cond &
+          (_containsFold(e.toRecipients, w, json: true) |
+              _containsFold(e.ccJson, w, json: true) |
+              _onWire(e.toRecipients, w) |
+              _onWire(e.ccJson, w));
+    }
+    return cond;
+  }
+
+  /// «почта.рф» — и там, где домен записан «xn--…».
+  static Expression<bool> _onWire(Expression<String> c, String word) {
+    final w = MailSearchQuery.wireWord(word);
+    return w == null ? const Constant(false) : _containsFold(c, w);
+  }
+
+  /// Запасной поиск без индекса: запрос целиком — в теме, отправителе или
+  /// начале письма.
+  static Expression<bool> _textWhere($EmailsTable e, String text) =>
+      _containsFold(e.subject, text) |
+      _containsFold(e.fromName, text) |
+      _containsFold(e.fromEmail, text) |
+      _onWire(e.fromEmail, text) |
+      _containsFold(e.bodyPreview, text);
+
+  static final _ftsField = RegExp(r'^(subject|from_text|body|attachments_text):(.+)$', caseSensitive: false);
+
+  /// Знаки, из которых unicode61 составляет слова; остальное — разделители.
+  static final _ftsWordChar = RegExp(r'[\p{L}\p{N}\p{Co}]', unicode: true);
+
+  /// Запрос пользователя → выражение FTS5: все слова, каждое — началом. Одно
+  /// для поиска и для фрагментов ([ftsAttachmentHits]). Слово — в кавычках:
+  /// «AB-123», «12/24», адрес почты разбираются так же, как при индексации
+  /// (части подряд); без кавычек это ошибка разбора. Поле индекса перед
+  /// словом («subject:отчёт») — отбор по полю. null — искать в индексе
+  /// нечего (одни знаки).
+  static String? _ftsQuery(String text) {
+    String quoted(String w) => '"${w.replaceAll('"', '""')}"*';
+    String term(String w) {
+      final wire = MailSearchQuery.wireWord(w);
+      return wire == null ? quoted(w) : '(${quoted(w)} OR ${quoted(wire)})';
+    }
+
+    final terms = [
+      for (final w in text.trim().split(RegExp(r'\s+')))
+        if (_ftsWordChar.hasMatch(w))
+          switch (_ftsField.firstMatch(w)) {
+            final m? when _ftsWordChar.hasMatch(m[2]!) => '${m[1]} : ${term(m[2]!)}',
+            _ => term(w),
+          },
+    ];
+    return terms.isEmpty ? null : terms.join(' AND ');
+  }
+
+  /// Поиск ушёл мимо индекса (полный текст и вложения не просмотрены). Текст
+  /// ошибки SQLite не пишется: в нём запрос пользователя.
+  static void _logFtsFallback(Object error) => AppLogger.warning('Поиск: индекс не ответил '
+      '(${error is s3.SqliteException ? 'SQLite ${error.extendedResultCode}' : error.runtimeType}), запасной поиск');
+
   /// Полнотекстовый поиск через FTS5. При ошибке FTS откатывается на
   /// LIKE-поиск. [oldestFirst] null — по релевантности; иначе — по дате
   /// (14.11.2026, замечание владельца: результаты поиска шли вперемешку по
@@ -1353,13 +1567,11 @@ class AppDatabase extends _$AppDatabase {
   }) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return [];
+    final ftsQuery = _ftsQuery(trimmed);
+    if (ftsQuery == null) {
+      return searchEmails(accountId: accountId, query: query, limit: limit, oldestFirst: oldestFirst ?? false);
+    }
     try {
-      // Префиксный матч: каждое слово + '*'
-      final ftsQuery = trimmed
-          .split(RegExp(r'\s+'))
-          .where((w) => w.isNotEmpty)
-          .map((w) => '${w.replaceAll('"', '')}*')
-          .join(' ');
       // Шаг 1: id найденных писем — по дате или по релевантности.
       final order = oldestFirst == null ? 'rank' : 'e.received_at ${oldestFirst ? 'ASC' : 'DESC'}';
       final idRows = await customSelect(
@@ -1382,7 +1594,7 @@ class AppDatabase extends _$AppDatabase {
         return [for (final id in ids) if (byId[id] != null) byId[id]!];
       }
     } catch (e) {
-      // FTS недоступен/ошибка синтаксиса — откат на LIKE ниже
+      _logFtsFallback(e); // LIKE ниже
     }
     return searchEmails(accountId: accountId, query: query, limit: limit, oldestFirst: oldestFirst ?? false);
   }
@@ -1390,113 +1602,103 @@ class AppDatabase extends _$AppDatabase {
   /// Порция поиска на устройстве (22.12.2026, просьба владельца: «снять
   /// ограничения и догружать при прокрутке» — раньше 100 самых новых
   /// совпадений, а по частому отправителю письма старше года не показывались
-  /// никогда). Строки — без текстов писем, по дате. [offset] — сколько строк
-  /// уже просмотрено ([scanned] прошлых порций); [scanned] меньше [limit] —
-  /// дальше ничего. С отправителем или получателями ([scoped]) строки ещё
-  /// проверяются точно — в порции может быть меньше [scanned]. [lastAt] —
-  /// дата последней просмотренной строки (граница порции).
-  Future<({List<Email> rows, int scanned, DateTime? lastAt})> searchPage({
+  /// никогда). Строки — без текстов писем, по дате. [scanned] — сколько строк
+  /// просмотрено; меньше [limit] — дальше ничего. С отправителем или
+  /// получателями ([scoped]) строки ещё проверяются точно — в порции может
+  /// быть меньше [scanned]. [last] — последняя просмотренная строка (граница
+  /// порции), даже если проверку не прошла ни одна.
+  ///
+  /// [after] — [last] прошлой порции: дальше неё в порядке выдачи. Не «сколько
+  /// пропустить»: удалённое или пришедшее между порциями письмо сдвигало
+  /// следующую, и письма терялись.
+  /// [limited] — индекс не ответил: просмотрены только темы, отправители и
+  /// начало писем.
+  Future<({List<Email> rows, int scanned, ({DateTime at, String id})? last, bool limited})> searchPage({
     required String accountId,
     required String query,
     MailSearchQuery? scoped,
-    required int offset,
+    ({DateTime at, String id})? after,
     required int limit,
     bool oldestFirst = false,
   }) async {
     final dir = oldestFirst ? OrderingMode.asc : OrderingMode.desc;
+    Expression<bool> rest($EmailsTable e) {
+      if (after == null) return const Constant(true);
+      final (:at, :id) = after;
+      return oldestFirst
+          ? e.receivedAt.isBiggerOrEqualValue(at) & (e.receivedAt.isBiggerThanValue(at) | e.id.isBiggerThanValue(id))
+          : e.receivedAt.isSmallerOrEqualValue(at) & (e.receivedAt.isSmallerThanValue(at) | e.id.isSmallerThanValue(id));
+    }
+
     final text = scoped != null ? scoped.text : query.trim();
+    var limited = false;
     List<Email> raw;
-    var scanned = 0;
+    int scanned;
+    ({DateTime at, String id})? last;
     if (text.isNotEmpty) {
-      List<String>? ids;
-      try {
-        final ftsQuery = text
-            .split(RegExp(r'\s+'))
-            .where((w) => w.isNotEmpty)
-            .map((w) => '${w.replaceAll('"', '')}*')
-            .join(' ');
-        final idRows = await customSelect(
-          '''SELECT f.email_id AS eid FROM emails_fts f
-             JOIN emails e ON e.id = f.email_id AND e.account_id = f.account_id
-             WHERE f.emails_fts MATCH ? AND f.account_id = ?
-             ORDER BY e.received_at ${oldestFirst ? 'ASC' : 'DESC'}, e.id ${oldestFirst ? 'ASC' : 'DESC'}
-             LIMIT ? OFFSET ?''',
-          variables: [
-            Variable.withString(ftsQuery),
-            Variable.withString(accountId),
-            Variable.withInt(limit),
-            Variable.withInt(offset),
-          ],
-          readsFrom: {emails},
-        ).get();
-        ids = [for (final r in idRows) r.data['eid'] as String];
-      } catch (_) {
-        ids = null; // FTS недоступен или запрос не разобран — LIKE ниже
+      List<({DateTime at, String id})>? found;
+      final ftsQuery = _ftsQuery(text);
+      if (ftsQuery != null) {
+        try {
+          final idRows = await customSelect(
+            '''SELECT f.email_id AS eid, e.received_at AS at FROM emails_fts f
+               JOIN emails e ON e.id = f.email_id AND e.account_id = f.account_id
+               WHERE f.emails_fts MATCH ? AND f.account_id = ?
+               ${after == null ? '' : 'AND (e.received_at, e.id) ${oldestFirst ? '>' : '<'} (?, ?)'}
+               ORDER BY e.received_at ${oldestFirst ? 'ASC' : 'DESC'}, e.id ${oldestFirst ? 'ASC' : 'DESC'}
+               LIMIT ?''',
+            variables: [
+              Variable.withString(ftsQuery),
+              Variable.withString(accountId),
+              if (after != null) ...[Variable.withDateTime(after.at), Variable.withString(after.id)],
+              Variable.withInt(limit),
+            ],
+            readsFrom: {emails},
+          ).get();
+          found = [for (final r in idRows) (at: r.read<DateTime>('at'), id: r.read<String>('eid'))];
+        } catch (e) {
+          _logFtsFallback(e); // LIKE ниже
+          limited = true;
+        }
       }
-      if (ids != null) {
+      if (found != null) {
+        final ids = [for (final f in found) f.id];
         scanned = ids.length;
+        last = found.lastOrNull;
         final byId = ids.isEmpty
             ? const <String, Email>{}
             : {
-                for (final e in await emailsLight((e) => e.id.isIn(ids!) & e.accountId.equals(accountId)).get()) e.id: e,
+                for (final e in await emailsLight((e) => e.id.isIn(ids) & e.accountId.equals(accountId)).get()) e.id: e,
               };
         raw = [for (final id in ids) ?byId[id]];
       } else {
-        final q = text;
-        final variants = <String>{
-          q,
-          q.toLowerCase(),
-          q.toUpperCase(),
-          q[0].toUpperCase() + q.substring(1).toLowerCase(),
-        }.map((v) => '%$v%').toList();
         raw = await emailsLight(
-          (e) {
-            Expression<bool> any(GeneratedColumn<String> c) =>
-                variants.map((p) => c.like(p)).reduce((a, b) => a | b);
-            return e.accountId.equals(accountId) &
-                (any(e.subject) | any(e.fromName) | any(e.fromEmail) | any(e.bodyPreview));
-          },
+          (e) => e.accountId.equals(accountId) & rest(e) & _textWhere(e, text),
           orderBy: (e) => [OrderingTerm(expression: e.receivedAt, mode: dir), OrderingTerm(expression: e.id, mode: dir)],
           limit: limit,
-          offset: offset,
         ).get();
         scanned = raw.length;
+        if (raw.isNotEmpty) last = (at: raw.last.receivedAt, id: raw.last.id);
       }
     } else if (scoped != null && scoped.scoped) {
-      Expression<bool> any(GeneratedColumn<String> c, String w) => {
-            w,
-            w.toLowerCase(),
-            w.toUpperCase(),
-            w[0].toUpperCase() + w.substring(1).toLowerCase(),
-          }.map((v) => c.like('%${v.replaceAll('%', '').replaceAll('_', '')}%')).reduce((a, b) => a | b);
       raw = await emailsLight(
-        (e) {
-          Expression<bool> cond = e.accountId.equals(accountId);
-          for (final w in scoped.from) {
-            cond = cond & (any(e.fromEmail, w) | any(e.fromName, w));
-          }
-          for (final w in scoped.to) {
-            cond = cond & (any(e.toRecipients, w) | any(e.ccJson, w));
-          }
-          return cond;
-        },
+        (e) => e.accountId.equals(accountId) & rest(e) & _scopedWhere(e, scoped),
         orderBy: (e) => [OrderingTerm(expression: e.receivedAt, mode: dir), OrderingTerm(expression: e.id, mode: dir)],
         limit: limit,
-        offset: offset,
       ).get();
       scanned = raw.length;
+      if (raw.isNotEmpty) last = (at: raw.last.receivedAt, id: raw.last.id);
     } else {
-      return (rows: const <Email>[], scanned: 0, lastAt: null);
+      return (rows: const <Email>[], scanned: 0, last: null, limited: false);
     }
-    final lastAt = raw.isEmpty ? null : raw.last.receivedAt;
-    if (scoped == null || !scoped.scoped) return (rows: raw, scanned: scanned, lastAt: lastAt);
+    if (scoped == null || !scoped.scoped) return (rows: raw, scanned: scanned, last: last, limited: limited);
     final out = [
       for (final r in raw)
         if (scoped.fromMatches(r.fromEmail, r.fromName) &&
             (scoped.to.isEmpty || scoped.toMatches(MailSearchQuery.recipientsFromJson([r.toRecipients, r.ccJson]))))
           r,
     ];
-    return (rows: out, scanned: scanned, lastAt: lastAt);
+    return (rows: out, scanned: scanned, last: last, limited: limited);
   }
 
   /// Найденные письма [ids], у которых совпадение — только в тексте вложений
@@ -1509,14 +1711,8 @@ class AppDatabase extends _$AppDatabase {
     required String query,
     required List<String> ids,
   }) async {
-    final words = query
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty)
-        .map((w) => '"${w.replaceAll('"', '')}"*')
-        .toList();
-    if (words.isEmpty || ids.isEmpty) return const {};
-    final all = words.join(' ');
+    final all = _ftsQuery(query);
+    if (all == null || ids.isEmpty) return const {};
     final out = <String, String>{};
     try {
       for (var i = 0; i < ids.length; i += 200) {
@@ -2713,12 +2909,8 @@ class AppDatabase extends _$AppDatabase {
   /// база может заметно вырасти — этот размер контролируется перед постановкой
   /// нового письма.
   Future<int> queuePayloadBytes() async {
-    final rows = await (select(syncQueue)).get();
-    var total = 0;
-    for (final r in rows) {
-      total += r.payloadJson.length;
-    }
-    return total;
+    final row = await customSelect('SELECT COALESCE(SUM(LENGTH(payload_json)), 0) AS n FROM sync_queue').getSingle();
+    return row.read<int>('n');
   }
 
   /// Число операций, ожидающих отправки (офлайн-очередь). Реактивно — чтобы
@@ -3092,23 +3284,9 @@ class AppDatabase extends _$AppDatabase {
     int limit = 50,
     bool oldestFirst = false,
   }) async {
-    // SQLite LIKE и lower() не различают регистр только у латиницы:
-    // «отчёт» не находил «Отчёт». Ищем варианты написания запроса: как
-    // введён, строчными, с заглавной и прописными.
     final q = query.trim();
-    final variants = <String>{
-      q,
-      q.toLowerCase(),
-      q.toUpperCase(),
-      if (q.isNotEmpty) q[0].toUpperCase() + q.substring(1).toLowerCase(),
-    }.map((v) => '%$v%').toList();
     return (select(emails)
-          ..where((e) => e.accountId.equals(accountId))
-          ..where((e) {
-            Expression<bool> any(GeneratedColumn<String> c) =>
-                variants.map((p) => c.like(p)).reduce((a, b) => a | b);
-            return any(e.subject) | any(e.fromName) | any(e.fromEmail) | any(e.bodyPreview);
-          })
+          ..where((e) => e.accountId.equals(accountId) & _textWhere(e, q))
           ..orderBy([
             (e) => OrderingTerm(expression: e.receivedAt, mode: oldestFirst ? OrderingMode.asc : OrderingMode.desc),
           ])
@@ -3130,25 +3308,8 @@ class AppDatabase extends _$AppDatabase {
     if (query.text.isNotEmpty) {
       rows = await searchEmailsFts(accountId: accountId, query: query.text, limit: 400, oldestFirst: oldestFirst);
     } else {
-      // LIKE и lower() SQLite не различают регистр только у латиницы —
-      // варианты написания, как в [searchEmails]; точный отбор — ниже.
-      Expression<bool> any(GeneratedColumn<String> c, String w) => {
-            w,
-            w.toLowerCase(),
-            w.toUpperCase(),
-            w[0].toUpperCase() + w.substring(1).toLowerCase(),
-          }.map((v) => c.like('%${v.replaceAll('%', '').replaceAll('_', '')}%')).reduce((a, b) => a | b);
       rows = await emailsLight(
-        (e) {
-          Expression<bool> cond = e.accountId.equals(accountId);
-          for (final w in query.from) {
-            cond = cond & (any(e.fromEmail, w) | any(e.fromName, w));
-          }
-          for (final w in query.to) {
-            cond = cond & (any(e.toRecipients, w) | any(e.ccJson, w));
-          }
-          return cond;
-        },
+        (e) => e.accountId.equals(accountId) & _scopedWhere(e, query),
         orderBy: (e) => [OrderingTerm(expression: e.receivedAt, mode: oldestFirst ? OrderingMode.asc : OrderingMode.desc)],
         limit: 400,
       ).get();

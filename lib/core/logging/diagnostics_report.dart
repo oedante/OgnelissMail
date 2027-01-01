@@ -22,6 +22,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../features/mail/providers/mail_providers.dart' show accountsProvider;
 import '../../data/providers/database_provider.dart';
 import '../../services/mail/engine/mail_engine_service.dart';
+import '../../services/mail/service_check.dart';
 import '../../services/mail/oauth/cross_platform_oauth.dart' show CrossPlatformOAuthService;
 import '../../services/mail/oauth/direct_oauth.dart' show DirectOAuth;
 import '../../services/security/bimi/bimi_service.dart' show BimiResolver, BimiStats;
@@ -35,6 +36,7 @@ import '../../features/mail/widgets/mail_html_view.dart' show mailDesktopWebView
 import '../../data/providers/shared_prefs_provider.dart' show sharedPrefsProvider;
 import '../../services/security/device_security_service.dart';
 import '../../services/security/eas_policy_store.dart';
+import '../../services/security/policy_compliance.dart' show policyDemands;
 import '../constants/app_constants.dart';
 import '../security/certificate_pinning_service.dart';
 import '../network/system_proxy.dart';
@@ -50,6 +52,17 @@ import '../../services/mail/imap/idle_tuner.dart';
 import '../../services/background/foreground_sync_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Собранный пакет: сам ZIP и то, из чего он состоит, — чтобы показать
+/// человеку до отправки (01.01.2027).
+class DiagnosticsPackage {
+  const DiagnosticsPackage({required this.bytes, required this.summary, required this.files});
+  final List<int> bytes;
+
+  /// Сведения о приложении и устройстве — содержимое diagnostics.txt.
+  final String summary;
+  final List<({String name, int size, bool summary})> files;
+}
+
 class DiagnosticsReport {
   DiagnosticsReport._();
 
@@ -57,9 +70,8 @@ class DiagnosticsReport {
   static String fileName([DateTime? at]) =>
       'ogneliss-diagnostics-${DateFormat('yyyyMMdd-HHmm').format(at ?? DateTime.now())}.zip';
 
-  /// Собрать пакет во временной папке. Возвращает файл ZIP.
-  static Future<File> build(WidgetRef ref) async {
-    final bytes = await buildBytes(ref);
+  /// Записать собранный пакет во временную папку. Возвращает файл ZIP.
+  static Future<File> write(DiagnosticsPackage package) async {
     final dir = await getTemporaryDirectory();
     // Пакеты прошлых дней из временной папки убираем: в них журнал.
     try {
@@ -72,20 +84,22 @@ class DiagnosticsReport {
       }
     } catch (_) {}
     final f = File('${dir.path}${Platform.pathSeparator}${fileName()}');
-    await f.writeAsBytes(bytes, flush: true);
+    await f.writeAsBytes(package.bytes, flush: true);
     return f;
   }
 
-  static Future<List<int>> buildBytes(WidgetRef ref) async {
+  /// Собрать пакет.
+  static Future<DiagnosticsPackage> build(WidgetRef ref) async {
     final summary = await _summary(ref);
     await AppLogger.settle();
     final logPath = AppLogger.logFilePath;
     // Чтение и сжатие журнала (до 15 МБ) — в отдельном изоляте, иначе
     // интерфейс замирает на секунды. В изолят передаём только строки.
-    return Isolate.run(() => _zip(summary, logPath));
+    return Isolate.run(() => pack(summary, logPath));
   }
 
-  static List<int> _zip(String summary, String? logPath) {
+  @visibleForTesting
+  static DiagnosticsPackage pack(String summary, String? logPath) {
     final archive = Archive();
     final s = utf8.encode(summary);
     archive.addFile(ArchiveFile('diagnostics.txt', s.length, s));
@@ -105,7 +119,11 @@ class DiagnosticsReport {
     // Журнал до 15 МБ сжимается примерно в 10 раз — пакет проходит
     // ограничение размера вложения почтового сервера.
     // archive 4.5+ (pubspec): encode возвращает не-null байты.
-    return ZipEncoder().encode(archive);
+    return DiagnosticsPackage(
+      bytes: ZipEncoder().encode(archive),
+      summary: summary,
+      files: [for (final f in archive.files) (name: f.name, size: f.size, summary: f.name == 'diagnostics.txt')],
+    );
   }
 
   static Future<String> _summary(WidgetRef ref) async {
@@ -186,6 +204,9 @@ class DiagnosticsReport {
           '${a.isImap ? ', цикл IDLE: ${IdleTuner.describe(a.id)}' : ''}'
           // Через VPN соединение рвётся за минуты (07.12.2026) — совет сразу в отчёте.
           '${a.isImap && IdleTuner.vpnHint(a.id) != null ? ' (${IdleTuner.vpnHint(a.id)})' : ''}'
+          ', службы: ${[
+            for (final s in ServiceCheck.servicesOf(a)) '${s.name} — ${ref.read(serviceCheckProvider).known(a, s).state.name}'
+          ].join(', ')}'
           '${a.authFailedAt != null ? ', требуется вход с ${a.authFailedAt}' : ''}'
           '${err != null ? ', последняя ошибка подключения: ${AppLogger.mask(err)}' : ''}');
     }
@@ -228,6 +249,10 @@ class DiagnosticsReport {
       line('Устройство и политика: блокировка=${d.complexity.name}, защищено=${yes(d.deviceSecure)}, '
           'шифрование=${d.encryption.name}, администратор=${yes(d.adminActive)}, '
           'тайм-аут экрана=${d.maxTimeToLockMs ~/ 1000} с, SDK ${d.sdk}');
+    }
+    final demands = policyDemands(p, d);
+    if (demands.isNotEmpty) {
+      line('Требования Exchange: ${demands.entries.map((e) => '${e.key}=${e.value.name}').join(', ')}');
     }
 
     try {

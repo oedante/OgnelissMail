@@ -154,6 +154,7 @@ void peekOpenFile(BuildContext context, EmailModel e, EmailAttachment a, String 
     emailSubject: e.subject,
     accountId: e.accountId,
     emailFrom: e.from.label,
+    emailFromAddress: e.from.email,
     emailDate: e.receivedAt,
   ));
 }

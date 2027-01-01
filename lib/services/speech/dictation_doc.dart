@@ -13,6 +13,8 @@
 //  · команды отдельной фразой: «тема …», «кому …», «копия …», «переведи на
 //    английский», «удали последнее предложение», «замени … на …», «дальше»;
 //  · знаки, вопросы и запятые — russian_text.dart; слова — business_tone.dart;
+//  · «дословно …» — текст, даже если похоже на команду; «верни как было» —
+//    отменить удаление или замену;
 //  · «Деловой стиль» — ещё и вид письма: приветствие и прощание отдельной
 //    строкой, абзацы, без второго приветствия и второй подписи.
 
@@ -40,6 +42,19 @@ class DictationPlace {
 
 /// Что сейчас диктуют.
 enum DictationStep { to, subject, text }
+
+/// Насколько распознаватель уверен во фразе.
+enum Heard {
+  /// Закончена и подтверждена.
+  sure,
+
+  /// Запись остановили, не дождавшись уточнения: удаления и замены по такой
+  /// фразе не выполняются.
+  partial,
+
+  /// Связь оборвалась посреди фразы: получатели по ней тоже не добавляются.
+  broken,
+}
 
 /// Что сделать экрану письма.
 sealed class DictationCommand {
@@ -105,14 +120,57 @@ class DictationDoc {
   final List<int> _phrases = [];
   final List<(String, String)> _fixes = [];
 
+  /// До удалений и замен — для «верни как было».
+  final List<_Before> _history = [];
+
+  /// Сказали одно слово «дословно»: следующая фраза — текст.
+  bool _nextLiteral = false;
+  Heard _heard = Heard.sure;
+
+  /// Предложения, которым человек вернул сказанные слова.
+  final Set<String> _asSaid = {};
+
+  /// Что «Деловой стиль» поменял в словах: сказано → стоит в письме.
+  List<({String said, String now})> get edits => [
+        for (final e in _edits.entries)
+          if (e.value != e.key) (said: e.key, now: e.value),
+      ];
+  final Map<String, String> _edits = {};
+
+  /// Вернуть предложению сказанные слова.
+  void keepSaid(String said) => _asSaid.add(said);
+
   bool get isEmpty => _parts.isEmpty;
 
   // ─── Фраза ─────────────────────────────────────────────────────────────
 
   /// Добавить распознанную фразу. Возвращает команды для экрана.
-  List<DictationCommand> add(String phrase) {
+  List<DictationCommand> add(String phrase, {Heard heard = Heard.sure}) {
+    _heard = heard;
+    final out = _add(phrase);
+    return heard == Heard.broken ? [...out.whereType<SaidSubject>()] : out;
+  }
+
+  List<DictationCommand> _add(String phrase) {
     final out = <DictationCommand>[];
     if (phrase.trim().isEmpty) return out;
+    final exact = _exact.firstMatch(phrase.trim());
+    if (exact != null || _nextLiteral) {
+      final t = (exact == null ? phrase : exact.group(1) ?? '').trim();
+      _nextLiteral = t.isEmpty;
+      if (t.isEmpty) return out;
+      if (letter && step == DictationStep.subject) {
+        out.add(SaidSubject(t));
+        subjectOpen = false;
+        step = DictationStep.text;
+        return out;
+      }
+      step = DictationStep.text;
+      _phrases.add(_parts.length);
+      final parts = lang == 'ru' ? RussianText.parts(DictationText.clean(t, lang)) : [SpokenPart(t, pause: true)];
+      _parts.addAll(parts.map((p) => p..literal = true));
+      return out;
+    }
     if (letter && step == DictationStep.to) {
       // До разбора знаков: в адресе «точка» — не конец предложения.
       if (SpokenPeople.address(phrase) case final a?) return [SaidPeople(a)];
@@ -175,6 +233,13 @@ class DictationDoc {
   // ─── Команды ───────────────────────────────────────────────────────────
 
   static RegExp _r(String s) => RegExp(s, caseSensitive: false, unicode: true);
+
+  RegExp get _exact => lang == 'ru' ? _exactRu : _exactEn;
+  static final _exactRu = _r(r'^дословно(?:[ ,:—-]+(.+))?$');
+  static final _exactEn = _r(r'^verbatim(?:[ ,:—-]+(.+))?$');
+  static final _restore = _r(
+      r'^(?:(?:верни|восстанови)(?:те)?|вернуть)(?: (?:(?:вс[её] )?как было|удал[её]нное|удал[её]нный текст|обратно|назад))+$'
+      r'|^отмени(?:ть|те)? (?:удаление|замену|последнюю команду)$');
 
   static final _subjectInside = _r(r'^(.*(?:сообщение|письмо)) тема (?:письма |сообщения )?((?:[^\s]+ ?){1,8})$');
 
@@ -259,48 +324,36 @@ class DictationDoc {
       out.add(const SaidStop());
       return true;
     }
+    // Отменять нечего — это слова письма («верните обратно»).
+    if (_history.isNotEmpty && _restore.hasMatch(t)) return _edit(_undo, keep: false);
     if (_dropAll.hasMatch(t)) {
-      _parts.clear();
-      _fixes.clear();
-      return true;
+      return _edit(() {
+        _parts.clear();
+        _fixes.clear();
+      });
     }
     if (_dropSentence.hasMatch(t)) {
-      final s = _sentences();
-      if (s.isNotEmpty) _parts.removeRange(s.last.from, _parts.length);
-      return true;
+      return _edit(() {
+        final s = _sentences();
+        if (s.isNotEmpty) _parts.removeRange(s.last.from, _parts.length);
+      });
     }
     if (_dropPhrase.hasMatch(t)) {
-      // Последняя в списке — сама команда.
-      if (_phrases.length > 1) _phrases.removeLast();
-      final at = _phrases.last.clamp(0, _parts.length);
-      _parts.removeRange(at, _parts.length);
-      return true;
-    }
-    if (_dropWord.hasMatch(t)) {
-      while (_parts.isNotEmpty) {
-        final last = _parts.last;
-        final cut = last.text.trimRight().lastIndexOf(' ');
-        if (cut > 0) {
-          last
-            ..text = last.text.substring(0, cut)
-            ..end = ''
-            ..brk = '';
-          break;
+      return _edit(() {
+        // Последние в списке — сама команда и команды перед ней.
+        while (_phrases.length > 1 && _phrases.last >= _parts.length) {
+          _phrases.removeLast();
         }
-        final had = last.text.isNotEmpty;
-        _parts.removeLast();
-        if (had) break;
-      }
-      return true;
+        final at = _phrases.last.clamp(0, _parts.length);
+        _parts.removeRange(at, _parts.length);
+      });
     }
+    if (_dropWord.hasMatch(t)) return _edit(_removeWord);
     final swap = _replace.firstMatch(t) ?? _instead.firstMatch(t);
     if (swap != null) {
       final (from, to) = (swap.group(1)!, swap.group(2)!);
       // Такого слова в тексте нет — это не команда, а текст письма.
-      if (_whole(from).hasMatch(text)) {
-        _fixes.add((from, to));
-        return true;
-      }
+      if (_whole(from).hasMatch(text)) return _edit(() => _fixes.add((from, to)));
     }
     if (!letter) return false;
 
@@ -357,6 +410,59 @@ class DictationDoc {
       return true;
     }
     return false;
+  }
+
+  /// Удаление или замена: [change] можно отменить; недослушанная фраза ничего
+  /// не меняет.
+  bool _edit(void Function() change, {bool keep = true}) {
+    if (_heard != Heard.sure) return true;
+    if (!keep) {
+      change();
+      return true;
+    }
+    final was = _Before([for (final p in _parts) p.copy()], [..._phrases], [..._fixes]);
+    change();
+    _history.add(was
+      ..partsAfter = _parts.length
+      ..phrasesAfter = _phrases.length);
+    return true;
+  }
+
+  /// Вернуть то, что было до последнего удаления или замены; сказанное после
+  /// них остаётся.
+  void _undo() {
+    final was = _history.removeLast();
+    final said = _parts.sublist(was.partsAfter.clamp(0, _parts.length));
+    final shift = was.parts.length - was.partsAfter;
+    final phrases = [for (final i in _phrases.skip(was.phrasesAfter)) i + shift];
+    _parts
+      ..clear()
+      ..addAll(was.parts)
+      ..addAll(said);
+    _phrases
+      ..clear()
+      ..addAll(was.phrases)
+      ..addAll(phrases);
+    _fixes
+      ..clear()
+      ..addAll(was.fixes);
+  }
+
+  void _removeWord() {
+    while (_parts.isNotEmpty) {
+      final last = _parts.last;
+      final cut = last.text.trimRight().lastIndexOf(' ');
+      if (cut > 0) {
+        last
+          ..text = last.text.substring(0, cut)
+          ..end = ''
+          ..brk = '';
+        return;
+      }
+      final had = last.text.isNotEmpty;
+      _parts.removeLast();
+      if (had) return;
+    }
   }
 
   static RegExp _whole(String words) => RegExp(
@@ -441,14 +547,15 @@ class DictationDoc {
           last
             ..text = '${last.text}${RegExp(r'^[,;:)»]').hasMatch(more) ? '' : ' '}$more'
             ..end = p.end
-            ..brk = p.brk;
+            ..brk = p.brk
+            ..literal = last.literal || p.literal;
           continue;
         }
         last
           ..end = '.'
           ..auto = true;
       }
-      out.add(_Sentence(p.text, from: i, end: p.end, brk: p.brk));
+      out.add(_Sentence(p.text, from: i, end: p.end, brk: p.brk, literal: p.literal));
     }
     return out;
   }
@@ -462,7 +569,7 @@ class DictationDoc {
         final g = RussianText.greeting(rest);
         if (g != null && !(list.isEmpty && before.trim().isNotEmpty)) {
           list.add(_Sentence(g.who.isEmpty ? g.words : '${g.words}${g.words.isEmpty ? '' : ', '}${g.who}',
-              from: s.from, kind: _Kind.hello, names: g.who));
+              from: s.from, literal: s.literal, kind: _Kind.hello, names: g.who));
           rest = g.rest;
           if (rest.isEmpty) {
             list.last
@@ -489,6 +596,7 @@ class DictationDoc {
             end: end ? s.end : '.',
             brk: end ? s.brk : '',
             auto: !end || s.auto,
+            literal: s.literal,
             kind: RussianText.bye(pieces[i]) ? _Kind.bye : _Kind.plain));
       }
     }
@@ -509,17 +617,17 @@ class DictationDoc {
       }
     }
 
+    _edits.clear();
     final out = <_Sentence>[];
     for (final s in list) {
       if (business && _known(s)) continue;
       if (s.text.isNotEmpty) {
-        var t = s.text;
-        if (business) {
-          final open = s.end.isEmpty && s.brk.isEmpty;
-          t = BusinessTone.apply(open ? t : '$t.', lang, before: out.isEmpty ? before : '');
-          if (!open) t = t.substring(0, t.length - 1);
+        final open = s.end.isEmpty && s.brk.isEmpty;
+        final from = out.isEmpty ? before : '';
+        var t = _words(s.text, open: open, before: from, tone: false);
+        if (business && !s.literal && !_asSaid.contains(t)) {
+          t = _edits[t] = _words(s.text, open: open, before: from, tone: true);
         }
-        t = DictationText.spacing(RussianText.commas(DictationText.spacing(t)));
         for (final (from, to) in _fixes) {
           t = t.replaceAllMapped(_whole(from), (m) => _sameCase(m.group(0)!, to));
         }
@@ -539,6 +647,19 @@ class DictationDoc {
     if (business) _paragraphs(out);
     return out;
   }
+
+  /// Слова и запятые одного предложения. Письмо собирается заново после
+  /// каждой фразы, а меняется в нём последнее предложение — остальные готовы.
+  String _words(String s, {required bool open, required String before, required bool tone}) =>
+      _ready[(s, open, before, tone)] ??= () {
+        var t = s;
+        if (tone) {
+          t = BusinessTone.apply(open ? t : '$t.', lang, before: before);
+          if (!open) t = t.substring(0, t.length - 1);
+        }
+        return DictationText.spacing(RussianText.commas(DictationText.spacing(t)));
+      }();
+  final Map<(String, bool, String, bool), String> _ready = {};
 
   /// То же приветствие или прощание уже стоит в письме.
   bool _known(_Sentence s) {
@@ -626,11 +747,27 @@ class DictationDoc {
   }
 }
 
+/// Что было до удаления или замены и сколько осталось сразу после.
+class _Before {
+  _Before(this.parts, this.phrases, this.fixes);
+  final List<SpokenPart> parts;
+  final List<int> phrases;
+  final List<(String, String)> fixes;
+  int partsAfter = 0;
+  int phrasesAfter = 0;
+}
+
 enum _Kind { plain, hello, bye }
 
 class _Sentence {
   _Sentence(this.text,
-      {required this.from, this.end = '', this.brk = '', this.auto = false, this.kind = _Kind.plain, this.names = ''});
+      {required this.from,
+      this.end = '',
+      this.brk = '',
+      this.auto = false,
+      this.literal = false,
+      this.kind = _Kind.plain,
+      this.names = ''});
 
   String text;
 
@@ -644,6 +781,7 @@ class _Sentence {
 
   /// Знак в конце — по правилам, а не сказанный.
   bool auto;
+  bool literal;
   final _Kind kind;
   final String names;
 }

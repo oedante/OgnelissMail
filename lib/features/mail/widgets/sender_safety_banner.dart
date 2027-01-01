@@ -8,6 +8,7 @@
 // ([pillLevel], [pillLabel], [colorOf], [iconOf], [summary]), а эта карточка
 // — то, что раскрывается по нажатию ([report] уже посчитан экраном).
 
+import 'package:mail_engine/mail_engine.dart' show readableAddress;
 import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
@@ -63,17 +64,17 @@ class SenderSafetyBanner extends ConsumerStatefulWidget {
       return l10n
           .tr(s.detail!.contains('@') ? 'safetyNameLikeAddress' : 'safetyNameLikeSite')
           .replaceAll('{name}', s.detail!)
-          .replaceAll('{email}', s.extra!);
+          .replaceAll('{email}', readableAddress(s.extra!));
     }
     // Похожий домен — с тем, на что похож (1.10.x).
     if (s.reason == SafetyReason.lookalikeDomain && s.detail != null && s.extra != null) {
       return l10n.tr('safetyLookalikeOf').replaceAll('{domain}', s.detail!).replaceAll('{like}', s.extra!);
     }
     if (s.reason == SafetyReason.contactImpersonation && s.detail != null && s.extra != null) {
-      return l10n.tr('safetyContactImpersonation').replaceAll('{name}', s.detail!).replaceAll('{email}', s.extra!);
+      return l10n.tr('safetyContactImpersonation').replaceAll('{name}', s.detail!).replaceAll('{email}', readableAddress(s.extra!));
     }
     if (s.reason == SafetyReason.replyToMismatch && s.detail != null) {
-      return l10n.tr('safetyReplyToElsewhere').replaceAll('{email}', s.detail!);
+      return l10n.tr('safetyReplyToElsewhere').replaceAll('{email}', readableAddress(s.detail!));
     }
     String base;
     switch (s.reason) {

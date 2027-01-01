@@ -68,7 +68,7 @@ class ImageEdit {
       final r = await _withFlutter(bytes, _isPng(name), t, crop);
       if (r != null && r.isNotEmpty) return (name: out, bytes: r);
     } catch (e) {
-      AppLogger.warning('Правка фото «$name»: Flutter не справился ($e) — пакет image');
+      AppLogger.warning('Правка фото (${AppLogger.file(name)}): Flutter не справился ($e) — пакет image');
     }
     final lower = name.toLowerCase();
     if (lower.endsWith('.heic') || lower.endsWith('.heif')) return null;
@@ -76,7 +76,7 @@ class ImageEdit {
       final r = await compute(_editWithDart, (png: _isPng(name), turns: t, crop: _box(crop), bytes: bytes));
       return r == null ? null : (name: out, bytes: r);
     } catch (e) {
-      AppLogger.warning('Правка фото «$name» не удалась: $e');
+      AppLogger.warning('Правка фото (${AppLogger.file(name)}) не удалась: $e');
       return null;
     }
   }

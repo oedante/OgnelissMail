@@ -13,8 +13,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../core/theme/tokens.dart';
+import 'ui_zoom.dart';
 
 class TapArea extends SingleChildRenderObjectWidget {
+  /// В точках экрана — без уменьшения всего интерфейса ([UiZoom.tap]).
   final double minHeight;
 
   /// Узкая кнопка (один значок) — ещё и по ширине; у плашек с текстом — 0.
@@ -22,13 +24,14 @@ class TapArea extends SingleChildRenderObjectWidget {
   const TapArea({super.key, this.minHeight = Sizes.tapTarget, this.minWidth = 0, required Widget super.child});
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderTapArea(minHeight, minWidth);
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTapArea(UiZoom.tap(context, minHeight), UiZoom.tap(context, minWidth));
 
   @override
   void updateRenderObject(BuildContext context, covariant RenderObject renderObject) =>
       (renderObject as _RenderTapArea)
-        ..minHeight = minHeight
-        ..minWidth = minWidth;
+        ..minHeight = UiZoom.tap(context, minHeight)
+        ..minWidth = UiZoom.tap(context, minWidth);
 }
 
 class _RenderTapArea extends RenderShiftedBox {

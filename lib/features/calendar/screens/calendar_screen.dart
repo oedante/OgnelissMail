@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart';
 import '../../../services/accounts/account_labels.dart' show AccountLabels;
+import '../../../services/mail/account_services.dart';
 import '../../../services/mail/dav/dav_pim_service.dart';
 import '../../mail/providers/mail_providers.dart' show accountsProvider, emailModelFromRow;
 import '../../mail/widgets/mail_peek_card.dart' show showMailPeek, PeekAction;
@@ -71,6 +72,7 @@ import '../../tasks/task_undo.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 export '../calendar_data.dart' show calendarEventsProvider, calendarLayersProvider, CalendarLayers;
 
@@ -287,7 +289,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final switcher = SegmentedButton<CalendarDefaultView>(
       key: const ValueKey('calendar_view_switch'),
       showSelectedIcon: false,
-      style: const ButtonStyle(visualDensity: VisualDensity.compact),
+      style: const ButtonStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: Space.xs))),
       segments: [
         for (final v in const [
           CalendarDefaultView.agenda,
@@ -312,32 +314,42 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         // «Календарь», под ним — период (нажатие — выбор даты); вид —
         // переключателем под шапкой (просьба владельца 12.11.2026: заголовок
         // «Расписание ▾» читался как название раздела).
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(l10n.tr('calendar')),
-          InkWell(
-            borderRadius: BorderRadius.circular(6),
-            onTap: () => _pickDate(l10n),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Flexible(
-                child: Text(
-                  _period(view, l10n),
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ),
-              Icon(AppIcons.arrow_drop_down, size: 18, color: theme.colorScheme.onSurfaceVariant),
-            ]),
+        // Нажимается и название: сам период — строка в 18 точек.
+        title: InkWell(
+          borderRadius: BorderRadius.circular(6),
+          onTap: () => _pickDate(l10n),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.tr('calendar')),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Flexible(
+                    child: Text(
+                      _period(view, l10n),
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  ),
+                  Icon(AppIcons.arrow_drop_down, size: 18, color: theme.colorScheme.onSurfaceVariant),
+                ]),
+              ],
+            ),
           ),
-        ]),
+        ),
         // Телефон — переключатель под шапкой; компьютер и планшет — в
         // самой шапке: высота шапки та же, что у других разделов (замечание
         // владельца 12.11.2026: шапки «прыгали» при переходе).
         bottom: inlineSwitch
             ? null
             : PreferredSize(
-                preferredSize: const Size.fromHeight(48),
+                // Переключатель — 40, нажимается на все 44.
+                preferredSize: Size.fromHeight(UiZoom.tap(context, 44) + Space.xs),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.s),
+                  padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.xs),
                   child: SizedBox(width: double.infinity, child: switcher),
                 ),
               ),
@@ -761,6 +773,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     for (final a in ref.read(accountsProvider)) {
       await DavPimService.invalidateTags(a.id);
     }
+    // Календарь, который раньше не отозвался (не было VPN), — искать сейчас.
+    await AccountServices.retryNow();
     // Календари — без 15-минутной паузы DAV (журнал пользователя 22.11.2026:
     // встреча из Google не появлялась после «обновить»).
     final sync = ref.read(syncServiceProvider)..forcePimAll();
@@ -1149,7 +1163,7 @@ class _AccountChips extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: Sizes.tapTarget,
+          height: UiZoom.tap(context),
           child: ListView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: Space.l),

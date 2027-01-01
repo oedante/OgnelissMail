@@ -24,7 +24,7 @@ Future<String?> _auth(Ref ref, AccountModel account, {bool contacts = false}) =>
 /// События календаря по CalDAV для аккаунта (пусто, если не поддерживается).
 final davEventsProvider =
     FutureProvider.family<List<CalendarEventModel>, AccountModel>((ref, account) async {
-  if (!DavPimService.isSupported(account)) return const [];
+  if (!DavPimService.hasCalendar(account)) return const [];
   final auth = await _auth(ref, account);
   if (auth == null) return const [];
   return ref.read(davPimServiceProvider).fetchEvents(account, auth);
@@ -33,7 +33,7 @@ final davEventsProvider =
 /// Контакты по CardDAV для аккаунта (пусто, если не поддерживается).
 final davContactsProvider =
     FutureProvider.family<List<ContactModel>, AccountModel>((ref, account) async {
-  if (!DavPimService.isSupported(account)) return const [];
+  if (!DavPimService.hasContacts(account)) return const [];
   final auth = await _auth(ref, account, contacts: true);
   if (auth == null) return const [];
   return ref.read(davPimServiceProvider).fetchContacts(account, auth);

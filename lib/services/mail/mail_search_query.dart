@@ -10,6 +10,8 @@
 
 import 'dart:convert';
 
+import 'package:mail_engine/mail_engine.dart' show asciiDomainOf, isCyrillicDomain;
+
 /// Где искать текст запроса без ключей: везде, только в отправителе или
 /// только в получателях («Кому» и «Копия»).
 enum MailSearchField { any, from, to }
@@ -77,7 +79,28 @@ class MailSearchQuery {
     ].join(' ');
   }
 
-  static bool _has(String? s, String word) => (s ?? '').toLowerCase().contains(word.toLowerCase());
+  /// Адрес или домен не латиницей («почта.рф», «ivan@почта.рф») — в том виде,
+  /// в каком он в письмах («xn--…»); null — [word] не такой.
+  static String? wireWord(String word) {
+    final w = word.trim().toLowerCase();
+    final domain = w.substring(w.lastIndexOf('@') + 1);
+    if (domain.contains('xn--') || !domain.contains('.') || domain.contains(RegExp(r'\s')) || !isCyrillicDomain(domain)) {
+      return null;
+    }
+    final ascii = asciiDomainOf('@$domain').substring(1);
+    return w.contains('@') ? '${w.substring(0, w.lastIndexOf('@') + 1)}$ascii' : ascii;
+  }
+
+  /// Для сервера: адреса отправителя и получателей — как в письмах.
+  MailSearchQuery get onWire => MailSearchQuery(
+      from: [for (final w in from) wireWord(w) ?? w], to: [for (final w in to) wireWord(w) ?? w], text: text);
+
+  static bool _has(String? s, String word) {
+    final t = (s ?? '').toLowerCase();
+    if (t.contains(word.toLowerCase())) return true;
+    final wire = wireWord(word);
+    return wire != null && t.contains(wire);
+  }
 
   /// Подходит ли отправитель ([fromEmail], [fromName]).
   bool fromMatches(String fromEmail, String? fromName) =>

@@ -49,6 +49,7 @@ import '../../../core/platform/app_share.dart';
 import '../../../widgets/common/quick_long_press.dart' show SecondaryTap, secondaryAsHold;
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/empty_state.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 /// Модель вложения в хабе
 class AttachmentHubItem {
@@ -716,7 +717,7 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
           ),
         );
     return SizedBox(
-      height: Sizes.tapTarget,
+      height: UiZoom.tap(context),
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: Space.m),

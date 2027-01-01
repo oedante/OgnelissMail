@@ -8,6 +8,8 @@
 // - Обработка очереди офлайн-операций
 // - fetchMode support
 
+import '../security/remote_wipe_service.dart' show remoteWipeProvider;
+import '../security/remote_wipe_tasks.dart';
 import '../calendar/event_reminders.dart';
 import '../accounts/account_labels.dart';
 import '../../features/settings/providers/quiet_hours_provider.dart' show QuietHours;
@@ -65,7 +67,7 @@ import '../background/background_alarm.dart';
 import '../../services/mail/imap/imap_reconcile.dart';
 import '../../services/mail/imap/imap_service.dart';
 import '../../services/mail/engine/mail_engine_service.dart';
-import 'package:mail_engine/mail_engine.dart' show Preheader;
+import 'package:mail_engine/mail_engine.dart' show ImapNoRight, Preheader;
 import '../../services/notifications/notification_service.dart';
 import '../../services/notifications/notification_text.dart';
 import '../../services/notifications/ios_notify_extension.dart';
@@ -84,6 +86,7 @@ import '../mail/delivery/delivery_report_service.dart';
 import '../mail/thread_linker.dart';
 import '../mail/special_folders.dart';
 import '../security/mail_classification.dart' show MailLabel;
+import '../security/smime_service.dart' show smimeServiceProvider;
 import '../rules/device_rules_service.dart' show deviceRulesProvider, DeviceRule, RuleNotify, RuleOutcome;
 import '../rules/sender_rules_service.dart' show senderRulesProvider;
 import '../rules/spam_guard.dart' show spamGuardProvider;
@@ -102,6 +105,8 @@ import '../mail/sent_placeholder.dart';
 import '../../data/providers/shared_prefs_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../mail/shared_access.dart';
+import '../mail/graph/graph_boxes.dart';
+import '../mail/oauth/graph_tokens.dart' show graphTokensProvider;
 import 'conflict_resolver.dart';
 import '../mail/auto_responder_service.dart';
 import '../mail/transport/mail_transport.dart';
@@ -249,6 +254,8 @@ class SyncService {
     }
 
     try {
+      // Незавершённое удалённое стирание — раньше почты; сеть не нужна.
+      if (RemoteWipeTasks.hasPending) await _ref.read(remoteWipeProvider).resume();
       final connectivity = _ref.read(connectivityServiceProvider);
       if (!connectivity.isConnected) {
         _ref.read(syncStatusProvider.notifier).state = SyncStatus.idle;
@@ -2209,6 +2216,7 @@ class SyncService {
   Future<void> _syncExchange(AccountModel account, AppSettings settings) async {
     final ews = _ref.read(ewsServiceProvider);
     final db = _ref.read(databaseProvider);
+    await GraphBoxes.adopt(_prefs, () => _ref.read(graphTokensProvider), account);
     // Архив Exchange (1.6.49) — только почта: ни календаря, ни карточки.
     final archive = account.isOnlineArchive;
 
@@ -2292,9 +2300,12 @@ class SyncService {
       // 6. Контакты
       await _syncContacts(account, ews, db);
 
-      // 7. Заметки
-      await _syncNotes(account, ews, db);
-      await _syncEwsTasks(account, ews, db);
+      // 7. Заметки и задачи. Через Graph их у общего ящика нет: пустой ответ
+      // не значит, что их удалили.
+      if (!GraphBoxes.isOn(_prefs, account)) {
+        await _syncNotes(account, ews, db);
+        await _syncEwsTasks(account, ews, db);
+      }
     }
 
     AppLogger.info('Sync done: ${account.email} ($totalNew new${calendarOnly ? ', только календарь' : ''})');
@@ -3088,6 +3099,14 @@ class SyncService {
       final isInternal = myDomains.any((d) => sender.toLowerCase().endsWith('@$d'));
       final reply = responder.getAutoReplyFor(sender, isInternal: isInternal);
       if (reply == null || reply.trim().isEmpty) continue;
+
+      // Организация разрешает только подписанные или зашифрованные письма, а
+      // так ответить этому отправителю нельзя: автоответ не нужен, а «не
+      // отправлено» приходило бы на каждое письмо.
+      if (await _ref.read(smimeServiceProvider).unmet(account, [sender]) != null) {
+        AppLogger.info('Автоответ пропущен: организация требует подписи или шифрования');
+        continue;
+      }
 
       // Дедуп ставим ДО отправки: при сбое лучше не отправить, чем зациклить.
       await responder.recordReplied(sender);
@@ -3911,10 +3930,13 @@ class SyncService {
   static const _davEvery = Duration(minutes: 15);
 
   Future<void> _syncDavPim(AccountModel account, AppDatabase db) async {
+    final storage = _ref.read(secureStorageProvider);
+    final proxy = OAuthProxyClient(storage);
+    await DavCredentials.restoreOwnServers(storage, account.id);
     // Рабочая почта по IMAP (2.6.0): календарь и контакты на сервере
     // организации — поиск по RFC 6764 (раз в неделю, если не нашлись).
     await DavDiscovery.ensure(account, DavPimService.knownProviderOf(account),
-        () => DavCredentials.passwordBasic(account, _ref.read(secureStorageProvider)));
+        () => DavCredentials.passwordBasic(account, storage));
     if (!DavPimService.isSupported(account)) return;
     // Время прошлой проверки — и в настройках (2.6.8, журнал владельца
     // 21.11.2026: DAV в половине проходов — каждая фоновая задача, новый
@@ -3931,15 +3953,28 @@ class SyncService {
     final davNow = DateTime.now();
     _lastDav[account.id] = davNow;
     await _prefs.setString(davKey, davNow.toIso8601String());
-    final token = await DavCredentials.authorization(
-      account,
-      _ref.read(secureStorageProvider),
-      proxy: OAuthProxyClient(_ref.read(secureStorageProvider)),
-    );
-    if (token == null) return;
-    await _maybeGoogleProfilePhoto(account, token);
-    await _maybeGooglePeoplePhotos(account, token, db);
+    // Фото — токеном Google: у календаря может быть свой сервер и свой пароль.
+    if (account.type == AccountType.google) {
+      final google = await DavCredentials.ofMailbox(account, storage, proxy: proxy);
+      if (google != null) {
+        await _maybeGoogleProfilePhoto(account, google);
+        await _maybeGooglePeoplePhotos(account, google, db);
+      }
+    }
+    // Календарь и контакты — независимо (A5): у каждой службы свой вход, и
+    // отказ одной не мешает другой.
+    if (DavPimService.hasCalendar(account)) {
+      final token = await DavCredentials.authorization(account, storage, proxy: proxy);
+      if (token != null) await _syncDavCalendar(account, db, token);
+    }
+    if (DavPimService.hasContacts(account)) {
+      // У Яндекса пароль приложения «Контакты» свой (1.7.2+110).
+      final token = await DavCredentials.authorization(account, storage, proxy: proxy, contacts: true);
+      if (token != null) await _syncDavContacts(account, db, token);
+    }
+  }
 
+  Future<void> _syncDavCalendar(AccountModel account, AppDatabase db, String token) async {
     final dav = DavPimService();
     // Календарь: события периода, серии развёрнуты во вхождения
     // («dav_<аккаунт>_<UID>#<день>»), напоминания и участники — с сервера.
@@ -3995,6 +4030,7 @@ class SyncService {
         }
         if (gone.isNotEmpty) AppLogger.info('CalDAV: удалено на сервере ${gone.length}');
       }
+      await r.commit();
     } catch (e) {
       AppLogger.error('CalDAV sync: $e');
     }
@@ -4045,7 +4081,10 @@ class SyncService {
     } catch (e) {
       AppLogger.error('CalDAV tasks sync: $e');
     }
-    // Контакты
+  }
+
+  Future<void> _syncDavContacts(AccountModel account, AppDatabase db, String token) async {
+    final dav = DavPimService();
     try {
       // Пропуск выгрузки по метке изменений — только если контакты аккаунта
       // уже есть локально (после очистки данных книга выгрузится заново).
@@ -4053,15 +4092,7 @@ class SyncService {
             ..where((t) => t.accountId.equals(account.id) & t.id.like('dav\\_%', escapeChar: '\\'))
             ..limit(1))
           .getSingleOrNull();
-      // У Яндекса пароль приложения «Контакты» свой (1.7.2+110).
-      final contactsToken = await DavCredentials.authorization(
-            account,
-            _ref.read(secureStorageProvider),
-            proxy: OAuthProxyClient(_ref.read(secureStorageProvider)),
-            contacts: true,
-          ) ??
-          token;
-      final cr = await dav.fetchContactsResult(account, contactsToken, allowSkip: hasLocal != null);
+      final cr = await dav.fetchContactsResult(account, token, allowSkip: hasLocal != null);
       final contacts = cr.contacts;
       // Правки контактов, ещё не ушедшие на сервер, не затираются.
       final pendingContacts = (await (db.select(db.syncQueue)
@@ -4109,6 +4140,7 @@ class SyncService {
               .go();
         }
       }
+      await cr.commit();
     } catch (e) {
       AppLogger.error('CardDAV sync: $e');
     }
@@ -4646,7 +4678,7 @@ class SyncService {
           await cache.put(key, att.name, bytes);
           done++;
         } catch (e) {
-          AppLogger.debug('Предзагрузка ${att.name}: $e');
+          AppLogger.debug('Предзагрузка (${AppLogger.file(att.name)}): $e');
         }
       }
     }
@@ -4908,6 +4940,7 @@ class SyncService {
               fromName: Value(email.from.displayName),
               toRecipients: jsonEncode(email.to.map((a) => a.toMap()).toList()),
               ccJson: Value(email.cc.isNotEmpty ? jsonEncode(email.cc.map((a) => a.toMap()).toList()) : null),
+              bccJson: Value(email.bcc.isNotEmpty ? jsonEncode(email.bcc.map((a) => a.toMap()).toList()) : null),
               replyToEmail: Value(
                   email.replyTo.isNotEmpty ? jsonEncode(email.replyTo.map((a) => a.toMap()).toList()) : null),
               subject: email.subject,
@@ -5014,6 +5047,9 @@ class SyncService {
             ccJson: email.cc.isEmpty
                 ? const Value.absent()
                 : Value(jsonEncode(email.cc.map((a) => a.toMap()).toList())),
+            bccJson: email.bcc.isEmpty
+                ? const Value.absent()
+                : Value(jsonEncode(email.bcc.map((a) => a.toMap()).toList())),
             replyToEmail: email.replyTo.isEmpty
                 ? const Value.absent()
                 : Value(jsonEncode(email.replyTo.map((a) => a.toMap()).toList())),
@@ -5427,10 +5463,23 @@ class SyncService {
         // сервере (или другим клиентом). Повторять бессмысленно — убираем
         // операцию сразу, следующая синхронизация вернёт серверное состояние.
         // Раньше она пять раз повторялась и висела в очереди.
-        if (RegExp(r'Status=8\b').hasMatch('$e') ||
+        //
+        // Задача изменена на сервере после удаления здесь (DavChanged): тоже
+        // убираем — повтор после выгрузки удалил бы версию, которую никто не
+        // видел.
+        if (e is DavChanged ||
+            RegExp(r'Status=8\b').hasMatch('$e') ||
             '$e'.contains('ErrorItemNotFound')) {
           AppLogger.info('Операция ${op.operationType} для ${op.targetId}: на сервере не найдено — убрана');
           await _clearLocalMark(db, account.id, op.targetId);
+          await (db.delete(db.syncQueue)..where((q) => q.id.equals(op.id))).go();
+          continue;
+        }
+        // Права на папку нет (общая папка IMAP) — повтор ничего не изменит:
+        // возвращаем письму серверное состояние сразу.
+        if (e is ImapNoRight || RegExp(r'\[(NOPERM|READ-ONLY)\]', caseSensitive: false).hasMatch('$e')) {
+          AppLogger.info('Операция ${op.operationType}: нет права на папку — откачена');
+          await _rollbackFailedOp(db, account, op);
           await (db.delete(db.syncQueue)..where((q) => q.id.equals(op.id))).go();
           continue;
         }
@@ -5517,7 +5566,12 @@ class SyncService {
         await _prefs.remove(_ewsDeltaKey(account.id, folderId));
         await _prefs.remove('${_ewsDeltaKey(account.id, folderId)}_fails');
       }
-      // IMAP: окно последних писем сверяется при каждой синхронизации.
+      // IMAP: быстрый способ (CONDSTORE) не заметил бы письма, стёртого
+      // только на устройстве, — следующий проход полный, он догружает
+      // недостающие.
+      final key = 'imap_state:${account.id}:$folderId';
+      final state = ImapFolderState.fromJson(_prefs.getString(key));
+      if (state != null) await _prefs.setString(key, jsonEncode(state.copyWith(fullAt: 0).toJson()));
     } catch (e) {
       AppLogger.warning('Сброс синхронизации папки $folderId: $e');
     }
@@ -5534,6 +5588,25 @@ class SyncService {
   @visibleForTesting
   static bool rejectedOpNeedsNotice(String operationType) =>
       operationType == 'upsert_task' || operationType == 'upsert_contact';
+
+  /// IMAP: вернуть одно письмо, которое сервер не дал удалить. Общая сверка
+  /// папки не догружает писем старше самого старого на устройстве.
+  Future<bool> _bringBackImap(AppDatabase db, AccountModel account, String folderId, String emailId) async {
+    if (account.usesEas || account.usesEws || account.isExchange) return false;
+    final uid = int.tryParse(emailId.substring(emailId.lastIndexOf(':') + 1));
+    final row = await (db.select(db.folders)
+          ..where((f) => f.accountId.equals(account.id) & f.id.equals(folderId)))
+        .getSingleOrNull();
+    if (uid == null || row == null) return false;
+    try {
+      final back = await _ref.read(imapServiceProvider).fetchByUids(account, folderId: folderId, uids: [uid]);
+      if (back.isNotEmpty) await _batchSaveEmails(db, account.id, folderFromRow(row), back);
+      return true;
+    } catch (e) {
+      AppLogger.info('IMAP: письмо вернётся при следующей проверке папки: $e');
+      return false;
+    }
+  }
 
   /// Откат локальной правки, которую сервер так и не принял.
   Future<void> _rollbackFailedOp(AppDatabase db, AccountModel account, SyncQueueData op) async {
@@ -5561,7 +5634,9 @@ class SyncService {
           // Строки письма уже нет, а на сервере оно осталось. Синхронизация
           // папки начинается заново — письмо вернётся в клиент.
           final folderId = p['folderId'] as String?;
-          if (folderId != null && folderId.isNotEmpty) await _resetFolderSync(account, folderId);
+          if (folderId == null || folderId.isEmpty) break;
+          if (await _bringBackImap(db, account, folderId, op.targetId)) break;
+          await _resetFolderSync(account, folderId);
           break;
         default:
           await _clearLocalMark(db, account.id, op.targetId);

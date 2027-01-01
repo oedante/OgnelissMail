@@ -12,7 +12,9 @@ import 'core/platform/graphics_mode.dart' show GraphicsMode;
 import 'core/platform/device_time_zone.dart';
 import 'core/utils/clock_format.dart';
 import 'widgets/common/scroll_edge_fade.dart';
-import 'services/mail/dav/dav_discovery.dart';
+import 'services/security/remote_wipe_service.dart' show remoteWipeProvider;
+import 'services/security/remote_wipe_tasks.dart';
+import 'services/mail/account_services.dart';
 import 'services/widget_mail_actions.dart' show widgetMailActionsProvider;
 import 'services/weather/weather_service.dart' show WeatherApi;
 import 'services/documents/doc_preview_settings.dart';
@@ -96,13 +98,14 @@ import 'core/security/trusted_ca_store.dart';
 import 'core/security/client_cert_store.dart';
 import 'core/security/secure_storage_service.dart' show SecureStorageService, secureStorageProvider;
 import 'services/security/pin_lock_service.dart' show PinLockNotifier, pinLockProvider;
-import 'services/security/managed_config.dart' show ManagedPolicy;
+import 'services/security/managed_config.dart' show ManagedPolicy, managedPolicyProvider;
 import 'core/security/account_ca_sync.dart';
 import 'features/mail/providers/mail_providers.dart' show accountsProvider;
 import 'features/compose/widgets/mail_editor.dart' show registerMailEditorLicense;
 import 'services/translation/translator.dart' show registerTranslationLicense;
 import 'widgets/common/text_scale_cap.dart';
 import 'widgets/common/quick_long_press.dart' show HoldTiming;
+import 'widgets/common/screen_corners.dart';
 import 'widgets/common/ui_zoom.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'widgets/common/clock_format_watch.dart';
@@ -353,6 +356,8 @@ Future<void> main() async {
         throw DbKeyUnavailableException(e);
       }
     }
+    // Незавершённое удалённое стирание: узнать до списка ящиков.
+    await RemoteWipeTasks.init();
     final database = AppDatabase();
 
     // Глобальный контейнер
@@ -363,6 +368,19 @@ Future<void> main() async {
         certPinningProvider.overrideWithValue(pinningService),
       ],
     );
+    // Стирание, которое прервал выход из приложения, — до push, уведомлений и
+    // первой синхронизации. Дольше 20 с запуск не держит: ящик скрыт и так.
+    if (RemoteWipeTasks.hasPending) {
+      await globalContainer
+          .read(remoteWipeProvider)
+          .resume()
+          .timeout(const Duration(seconds: 20), onTimeout: () => false);
+    }
+    // Организация отозвала свой ящик (MDM wipe_account) — сразу, при запуске и
+    // когда приложение открыто.
+    globalContainer.listen(managedPolicyProvider, (_, p) {
+      if (p.wipeAccount) unawaited(globalContainer.read(remoteWipeProvider).obeyPolicy());
+    }, fireImmediately: true);
     // ЦС Минцифры, включённый для отдельных ящиков, — по адресам их серверов.
     globalContainer.listen(accountsProvider, (_, next) => syncCaAccounts(next),
         fireImmediately: true);
@@ -413,9 +431,16 @@ Future<void> main() async {
           if (!restart) unawaited(push.ensureAlive(poke: true, reason: why));
         }
       });
-      net.onReconnected = () => settle.report(NetworkReaction.back, 'связь восстановлена');
+      net.onReconnected = () {
+        unawaited(AccountServices.retryNow(onlyUnreachable: true));
+        settle.report(NetworkReaction.back, 'связь восстановлена');
+      };
       // Смена сети (Wi-Fi ↔ мобильная): соединения push перезапускаются.
-      net.onNetworkChanged = () => settle.report(NetworkReaction.restart, 'смена сети');
+      // Включили VPN — календарь организации мог стать доступен.
+      net.onNetworkChanged = () {
+        unawaited(AccountServices.retryNow(onlyUnreachable: true));
+        settle.report(NetworkReaction.restart, 'смена сети');
+      };
       // Android: свои события сети (2.7.16) — смена одной Wi-Fi на другую,
       // новый адрес у оператора, «интернет проверен» после страницы входа
       // или белого списка, сеть снова открыта приложению.
@@ -629,7 +654,7 @@ Future<void> main() async {
     // Касания — с запуска: окна браузера заранее ждут тихого момента (2.7.19).
     UiQuiet.start();
     // Календарь и контакты рабочей почты, найденные раньше (RFC 6764).
-    unawaited(DavDiscovery.load());
+    unawaited(AccountServices.load());
   } catch (e, stack) {
     AppLogger.error('Критическая ошибка при запуске', e, stack);
     runApp(_ErrorApp(error: e.toString()));
@@ -704,9 +729,11 @@ Future<void> _runComposeWindow(ComposeWindowArgs args,
     SystemProxy.install();
     await TrustedCaStore.init(prefs);
     await ClientCertStore.init(SecureStorageService(), policy: ManagedPolicy.fromPrefs(prefs));
+    await RemoteWipeTasks.init();
     final database = AppDatabase.secondary(path: init.dbPath, key: init.dbKey);
     // Проверка соединения до первого кадра: не тот ключ — понятная ошибка.
     await database.customSelect('SELECT 1').get();
+    unawaited(AccountServices.load());
     globalContainer = ProviderContainer(overrides: [
       sharedPrefsProvider.overrideWithValue(prefs),
       databaseProvider.overrideWithValue(database),
@@ -918,7 +945,10 @@ class MailApp extends ConsumerWidget {
                   Theme.of(context).scaffoldBackgroundColor,
               child: safe,
             ),
-            child: SafeArea(top: false, child: result),
+            // Скрытая полоса жестов отступа не даёт — тогда его задаёт
+            // скругление экрана (ScreenCorners).
+            child: SafeArea(
+                top: false, minimum: EdgeInsets.only(bottom: ScreenCorners.bottom(mq, zoom)), child: result),
           ),
         );
       },
@@ -1070,6 +1100,7 @@ void _logInsetsOnce(BuildContext context, double zoom) {
   AppLogger.info('Экран: ${mq.size.width.toStringAsFixed(0)}×${mq.size.height.toStringAsFixed(0)} dp, '
       'dpr ${mq.devicePixelRatio.toStringAsFixed(2)}, шрифт ×${mq.textScaler.scale(1).toStringAsFixed(2)}, '
       'отступы ${f(mq.viewPadding)}, жесты ${f(mq.systemGestureInsets)}, '
+      'углы ${mq.displayCornerRadii?.bottomLeft.x.toStringAsFixed(0) ?? 'неизвестны'}, '
       'масштаб интерфейса ${(zoom * 100).round()}%');
 }
 

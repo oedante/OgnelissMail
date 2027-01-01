@@ -16,6 +16,7 @@ import 'dart:convert';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../data/providers/shared_prefs_provider.dart';
+import '../../../services/security/managed_config.dart' show managedPolicyProvider;
 import '../providers/settings_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/app_date_format.dart';
@@ -71,6 +72,18 @@ class DlpSettings {
     this.internalDomains = const {},
     this.recentViolations = const [],
   });
+
+  /// Правила, которые задала организация: все проверки, свои домены — только
+  /// из её списка [domains] (и домен самого ящика).
+  DlpSettings strict(List<String> domains) => copyWith(
+        isEnabled: true,
+        blockPersonalData: true,
+        blockBankData: true,
+        blockClassified: true,
+        warnMassSend: true,
+        massSendThreshold: massSendThreshold > 20 ? 20 : massSendThreshold,
+        internalDomains: {...AppConstants.subsidiaryDomains.values, ...domains},
+      );
 
   DlpSettings copyWith({
     bool? isEnabled,
@@ -206,7 +219,11 @@ class DlpSettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final dlp = ref.watch(dlpSettingsProvider);
+    final org = ref.watch(managedPolicyProvider);
+    // Организация требует проверку: правила — её, менять нечего (checkDlp).
+    final locked = org.requireDlp;
+    final own = ref.watch(dlpSettingsProvider);
+    final dlp = locked ? own.strict(org.internalDomains) : own;
     final notifier = ref.read(dlpSettingsProvider.notifier);
     final l10n = AppLocalizations.of(context);
 
@@ -225,10 +242,10 @@ class DlpSettingsScreen extends ConsumerWidget {
             SettingsSwitchItem(
               icon: AppIcons.shield,
               title: l10n.tr('dlpEnable'),
-              subtitle: dlp.isEnabled ? l10n.tr('enabled') : l10n.tr('disabled'),
+              subtitle: l10n.tr(locked ? 'mdmPinRequired' : (dlp.isEnabled ? 'enabled' : 'disabled')),
               hint: l10n.tr('dlpScopeHint'),
               value: dlp.isEnabled,
-              onChanged: (v) => notifier.setEnabled(v),
+              onChanged: locked ? null : (v) => notifier.setEnabled(v),
             ),
           ]),
 
@@ -241,7 +258,7 @@ class DlpSettingsScreen extends ConsumerWidget {
             title: l10n.tr('dlpPersonalData'),
             subtitle: l10n.tr('dlpPersonalDataDesc'),
             value: dlp.blockPersonalData,
-            onChanged: dlp.isEnabled
+            onChanged: dlp.isEnabled && !locked
                 ? (v) => notifier.setBlockPersonalData(v)
                 : null,
           ),
@@ -251,7 +268,7 @@ class DlpSettingsScreen extends ConsumerWidget {
             title: l10n.tr('dlpBankDetails'),
             subtitle: l10n.tr('dlpBankDetailsDesc'),
             value: dlp.blockBankData,
-            onChanged: dlp.isEnabled
+            onChanged: dlp.isEnabled && !locked
                 ? (v) => notifier.setBlockBankData(v)
                 : null,
           ),
@@ -261,7 +278,7 @@ class DlpSettingsScreen extends ConsumerWidget {
             title: l10n.tr('dlpClassified'),
             subtitle: l10n.tr('dlpClassifiedDesc'),
             value: dlp.blockClassified,
-            onChanged: dlp.isEnabled
+            onChanged: dlp.isEnabled && !locked
                 ? (v) => notifier.setBlockClassified(v)
                 : null,
           ),
@@ -271,12 +288,12 @@ class DlpSettingsScreen extends ConsumerWidget {
             title: l10n.tr('dlpMassSend'),
             subtitle: '${l10n.tr('dlpMassSendWarnOver')} ${dlp.massSendThreshold} ${l10n.tr('recipients')}',
             value: dlp.warnMassSend,
-            onChanged: dlp.isEnabled
+            onChanged: dlp.isEnabled && !locked
                 ? (v) => notifier.setWarnMassSend(v)
                 : null,
           ),
 
-          if (dlp.warnMassSend)
+          if (dlp.warnMassSend && !locked)
             ListTile(
               title: Text(l10n.tr('dlpMassThreshold')),
               trailing: SizedBox(
@@ -304,7 +321,7 @@ class DlpSettingsScreen extends ConsumerWidget {
           ...dlp.internalDomains.map((domain) => ListTile(
                 leading: const Icon(AppIcons.domain, size: 20),
                 title: Text(domain),
-                trailing: IconButton(
+                trailing: locked ? null : IconButton(
                   tooltip: l10n.tr('delete'),
                   icon: const Icon(AppIcons.delete),
                   onPressed: () => notifier.removeInternalDomain(domain),
@@ -312,6 +329,7 @@ class DlpSettingsScreen extends ConsumerWidget {
                 dense: true,
               )),
 
+          if (!locked)
           SettingsItem(
             icon: AppIcons.add,
             title: l10n.tr('addDomain'),

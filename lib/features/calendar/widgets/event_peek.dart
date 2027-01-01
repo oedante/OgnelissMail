@@ -134,7 +134,10 @@ Future<void> _join(String link, AppLocalizations l10n) async {
       ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {}
   }
-  if (!ok) showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', link));
+  if (!ok) {
+    showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', link),
+        log: 'ссылка встречи не открылась (${uri?.host ?? 'не адрес'})');
+  }
 }
 
 class _EventCard extends StatelessWidget {

@@ -65,7 +65,12 @@ class BackupService {
 
   /// Секреты ящика в защищённом хранилище (пароль, пароль календаря,
   /// токены OAuth, данные сервера входа).
-  static const _secretPrefixes = ['pwd_', 'davpw_', 'at_', 'rt_', 'exp_', 'proxy_', 'proxy_session_'];
+  /// Ключ — начало и id ящика целиком: пароль контактов (davpw_contacts_) до
+  /// 01.01.2027 в копию не попадал.
+  static const _secretPrefixes = [
+    'pwd_', 'davpw_', 'davpw_contacts_', 'davpw_own_calendar_', 'davpw_own_contacts_', //
+    'at_', 'rt_', 'exp_', 'proxy_', 'proxy_session_',
+  ];
 
   /// Служебные ключи настроек: относятся к этому телефону или пересоздаются
   /// сами. Идентификатор устройства Exchange копировать нельзя — два
@@ -91,6 +96,8 @@ class BackupService {
     // Незаконченные письма, отправка и регистрация push этого телефона.
     // Отметка «PIN задан» без самого PIN — тоже.
     'app_pin_',
+    // Прежние версии скрипта фильтров — для отмены на этом устройстве.
+    'sieve_prev_',
     // Формат времени в настройках этого телефона (ClockFormat).
     'device_clock24',
     'draft_editing', 'draft_replaces', 'send_inflight', 'push_wake_token', 'push_wake_sent', 'last_db_maintenance',

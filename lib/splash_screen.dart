@@ -26,6 +26,7 @@ import 'data/providers/database_provider.dart';
 import 'features/mail/providers/start_screen.dart';
 import 'features/settings/providers/settings_provider.dart';
 import 'l10n/app_localizations.dart';
+import 'services/security/remote_wipe_tasks.dart';
 import 'services/background/background_service.dart';
 import 'services/security/pin_lock_service.dart';
 import 'widgets/common/app_logo.dart';
@@ -91,7 +92,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       // на /login преждевременно (пока провайдер ещё пуст).
       final db = ref.read(databaseProvider);
       final accountRows = await db.select(db.accounts).get();
-      final hasAccounts = accountRows.any((r) => !exchangeHidden(AccountType.values[r.type]));
+      final hasAccounts = accountRows.any((r) =>
+          !exchangeHidden(AccountType.values[r.type]) &&
+          !RemoteWipeTasks.blocks(r.id, parentId: r.parentAccountId));
       if (!mounted) return;
 
       // Если есть подключённые аккаунты — сразу на почту.

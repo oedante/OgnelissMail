@@ -32,8 +32,8 @@ import '../../widgets/common/readable_width.dart';
 import '../../widgets/ui/wheel_pickers.dart';
 import '../compose/widgets/people_picker_sheet.dart' show showPeoplePicker;
 import '../mail/providers/mail_providers.dart' show accountsProvider, activeAccountProvider;
-import '../compose/widgets/recipients_check.dart' show confirmExternalRecipients;
-import 'assignment_widgets.dart' show AssignmentAccountField, assignmentColumnWidth, stageEmails;
+import '../compose/widgets/recipients_check.dart' show confirmOutgoing;
+import 'assignment_widgets.dart' show AssignmentAccountField, assignmentColumnWidth, stageEmails, stageFiles, stageText;
 import '../../widgets/ui/unsaved_guard.dart';
 import '../../widgets/ui/confirm_dialog.dart';
 import '../../core/utils/clock_format.dart';
@@ -314,7 +314,11 @@ class _ProjectEditorScreenState extends ConsumerState<ProjectEditorScreen> {
       if (_d.controller != null) _d.controller!.email,
       for (final o in _d.observers) o.email,
     ];
-    if (!await confirmExternalRecipients(context, account, emails)) return;
+    final text = [_title.text, _desc.text, for (final st in _d.stages) stageText(st)].join('\n');
+    if (!await confirmOutgoing(context, account, emails,
+        text: text, files: [for (final f in _d.files) f.name, for (final st in _d.stages) ...stageFiles(st)])) {
+      return;
+    }
     if (!mounted) return;
     setState(() => _sending = true);
     _d

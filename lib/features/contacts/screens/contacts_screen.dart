@@ -63,6 +63,7 @@ import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../core/utils/motion.dart';
 import '../../../widgets/common/glass_surface.dart';
+import '../../../widgets/common/ui_zoom.dart';
 
 class ContactsScreen extends ConsumerStatefulWidget {
   const ContactsScreen({super.key});
@@ -131,10 +132,10 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     return acc == null ? <String>[] : [acc.id];
   }
 
-  /// Ящики, у которых есть адресная книга организации (Exchange), в области
+  /// Ящики, у которых есть адресная книга организации, в области
   /// списка. Общий ящик — книга основного ящика того же домена.
   List<AccountModel> _directoryAccounts() {
-    bool dir(AccountModel a) => !a.isSharedMailbox && (a.usesEas || a.usesEws);
+    bool dir(AccountModel a) => !a.isSharedMailbox && (a.usesEas || a.usesEws || MailEngineService.hasDirectory(a));
     final all = ref.read(accountsProvider);
     final scope = _scopeIds();
     final inScope = all.where((a) => scope.isEmpty || scope.contains(a.id)).toList();
@@ -491,7 +492,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                     // Алфавитный указатель. Ширина 28 + вертикальные отступы:
                     // компромисс между площадью касания и местом для списка.
                     SizedBox(
-                      width: 28,
+                      width: UiZoom.tap(context, 28),
                       child: ListView(
                         children: keys
                             .map((k) => GestureDetector(
@@ -824,7 +825,7 @@ class _GalTile extends ConsumerWidget {
     // Полный номер — раньше короткого внутреннего (2.7.5).
     final phone = PhoneActions.callNumber([person.phoneWork, person.phoneMobile]);
     Widget btn(IconData icon, String tip, VoidCallback onTap) => SizedBox(
-          width: 40,
+          width: UiZoom.tap(context, 44),
           child: IconButton(
             icon: Icon(icon, size: 20),
             color: theme.colorScheme.onSurfaceVariant,
@@ -1003,8 +1004,12 @@ class _ContactTile extends ConsumerWidget {
                 ],
               ),
             ),
-            // Звёздочка — VIP одним нажатием (1.6.49+95).
-            if (contact.email.contains('@')) _VipStar(email: contact.email, l10n: l10n),
+            // Звёздочка — VIP одним нажатием (1.6.49+95). Крупный шрифт на
+            // телефоне — без неё (имя рвалось посреди слова): VIP — в меню по
+            // удержанию и в карточке.
+            if (contact.email.contains('@') &&
+                (context.textScale < 1.5 || MediaQuery.sizeOf(context).width >= Breakpoints.tablet))
+              _VipStar(email: contact.email, l10n: l10n),
             if (phone?.isNotEmpty == true)
               // Удержание кнопки — SMS и мессенджеры номера.
               GestureDetector(
@@ -1012,12 +1017,12 @@ class _ContactTile extends ConsumerWidget {
                 child: _actionBtn(context, AppIcons.phone, l10n.tr('call'), () => _callPhone(context, phone!)),
               )
             else
-              const SizedBox(width: 40),
+              SizedBox(width: UiZoom.tap(context, 44)),
             if (contact.email.isNotEmpty)
               _actionBtn(context, AppIcons.mail, l10n.tr('writeEmail'),
                   () => context.push('/compose?to=${Uri.encodeComponent(contact.email)}'))
             else
-              const SizedBox(width: 40),
+              SizedBox(width: UiZoom.tap(context, 44)),
           ]),
         ),
       ),
@@ -1154,7 +1159,7 @@ class _ContactTile extends ConsumerWidget {
 
   Widget _actionBtn(BuildContext context, IconData icon, String tooltip, VoidCallback onTap) {
     return SizedBox(
-      width: 40,
+      width: UiZoom.tap(context, 44),
       child: IconButton(
         icon: Icon(icon, size: 20),
         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1450,7 +1455,7 @@ class _VipStar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final vip = ref.watch(focusModeProvider.select((s) => isVipEmail(s, email)));
     return SizedBox(
-      width: 40,
+      width: UiZoom.tap(context, 44),
       child: IconButton(
         isSelected: vip,
         tooltip: l10n.tr(vip ? 'vipRemove' : 'vipAdd'),
@@ -1565,7 +1570,7 @@ class _ContactCard extends ConsumerWidget {
           onSecondaryTapUp:
               secondaryAsHold(phone ? () => unawaited(PhoneActions.show(context, value, email: email)) : () => copy(value)),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: Sizes.tapTarget + Space.s),
+            constraints: BoxConstraints(minHeight: UiZoom.tap(context) + Space.s),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(Space.l, Space.xs, Space.xs, Space.xs),
               child: Row(children: [

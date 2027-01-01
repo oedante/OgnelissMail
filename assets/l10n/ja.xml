@@ -4734,4 +4734,5 @@
     <string name="sieveChangedTitle">スクリプトがサーバー上で変更されました</string>
     <string name="sievePrevious">以前のバージョン</string>
     <string name="availabilityUnknown">情報なし: {emails}</string>
+    <string name="removeFromCalendar">カレンダーから削除</string>
 </resources>

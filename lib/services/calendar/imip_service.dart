@@ -15,12 +15,15 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show BooleanExpressionOperators, StringExpressionOperators;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/logging/app_logger.dart';
 import '../../core/security/secure_storage_service.dart';
+import '../../data/database/app_database.dart' show CalendarEvent;
 import '../../data/models/account_model.dart';
 import '../../data/models/email_model.dart';
+import '../../data/providers/database_provider.dart';
 import '../mail/dav/dav_credentials.dart';
 import '../mail/dav/dav_pim_service.dart';
 import '../mail/dav/ical_parser.dart';
@@ -49,6 +52,22 @@ class ImipInvite {
 class ImipService {
   final Ref _ref;
   ImipService(this._ref);
+
+  /// Отменённая встреча, которая ещё стоит в календаре ящика: вся серия — с
+  /// id без дня, одно вхождение — оно само. null — её там нет.
+  Future<CalendarEvent?> cancelledEvent(AccountModel account, ImipInvite invite) async {
+    final uid = invite.event.uid ?? '';
+    if (!invite.isCancel || uid.isEmpty || !DavPimService.hasCalendar(account)) return null;
+    final db = _ref.read(databaseProvider);
+    final id = '${DavPimService.idPrefix(account.id)}$uid';
+    final rows = await (db.select(db.calendarEvents)
+          ..where((e) => e.accountId.equals(account.id) & (e.id.equals(id) | e.id.substr(1, id.length + 1).equals('$id#'))))
+        .get();
+    if (rows.isEmpty) return null;
+    final day = invite.event.recurrenceId;
+    if (day == null) return rows.first.copyWith(id: id);
+    return rows.where((e) => e.startTime.isAtSameMomentAs(day)).firstOrNull;
+  }
 
   static final Map<String, ImipInvite?> _cache = {};
 

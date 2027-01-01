@@ -4761,4 +4761,5 @@
     <string name="sieveChangedTitle">Skriptet har ändrats på servern</string>
     <string name="sievePrevious">Tidigare versioner</string>
     <string name="availabilityUnknown">Inga uppgifter: {emails}</string>
+    <string name="removeFromCalendar">Ta bort från kalendern</string>
 </resources>

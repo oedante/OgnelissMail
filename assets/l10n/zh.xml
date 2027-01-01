@@ -4734,4 +4734,5 @@
     <string name="sieveChangedTitle">脚本已在服务器上更改</string>
     <string name="sievePrevious">以前的版本</string>
     <string name="availabilityUnknown">无数据：{emails}</string>
+    <string name="removeFromCalendar">从日历中移除</string>
 </resources>

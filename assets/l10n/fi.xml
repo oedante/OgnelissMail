@@ -4761,4 +4761,5 @@
     <string name="sieveChangedTitle">Skriptiä on muutettu palvelimella</string>
     <string name="sievePrevious">Aiemmat versiot</string>
     <string name="availabilityUnknown">Ei tietoja: {emails}</string>
+    <string name="removeFromCalendar">Poista kalenterista</string>
 </resources>

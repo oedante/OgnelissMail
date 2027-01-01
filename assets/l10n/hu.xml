@@ -4755,4 +4755,5 @@
     <string name="sieveChangedTitle">A szkriptet módosították a kiszolgálón</string>
     <string name="sievePrevious">Korábbi verziók</string>
     <string name="availabilityUnknown">Nincs adat: {emails}</string>
+    <string name="removeFromCalendar">Eltávolítás a naptárból</string>
 </resources>

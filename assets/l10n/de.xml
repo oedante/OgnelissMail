@@ -4761,4 +4761,5 @@
     <string name="sieveChangedTitle">Das Skript wurde auf dem Server geändert</string>
     <string name="sievePrevious">Frühere Versionen</string>
     <string name="availabilityUnknown">Keine Daten: {emails}</string>
+    <string name="removeFromCalendar">Aus Kalender entfernen</string>
 </resources>

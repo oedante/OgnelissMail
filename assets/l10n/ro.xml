@@ -4788,4 +4788,5 @@
     <string name="sieveChangedTitle">Scriptul a fost modificat pe server</string>
     <string name="sievePrevious">Versiuni anterioare</string>
     <string name="availabilityUnknown">Fără date: {emails}</string>
+    <string name="removeFromCalendar">Elimină din calendar</string>
 </resources>

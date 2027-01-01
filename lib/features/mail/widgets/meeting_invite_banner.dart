@@ -35,6 +35,7 @@ import '../../../services/mail/own_addresses.dart';
 import '../providers/mail_providers.dart' show emailsProvider;
 import '../../../data/database/app_database.dart' show CalendarEvent;
 import '../../../data/providers/database_provider.dart';
+import '../../calendar/calendar_event_actions.dart';
 import '../../calendar/event_conflicts.dart' show meetingConflicts;
 import '../../calendar/widgets/ics_events_view.dart' show createEventExtra, eventRangeText;
 import 'package:drift/drift.dart' hide Column;
@@ -86,6 +87,18 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
   String? _error;
   /// Приглашение из письма (iMIP) у ящиков не-Exchange: Gmail, Яндекс…
   Future<ImipInvite?>? _invite;
+  /// Встречу отменили, а в календаре ящика она ещё есть.
+  CalendarEvent? _cancelled;
+
+  Future<void> _removeCancelled(CalendarEvent e) async {
+    setState(() => _busy = true);
+    final ok = await CalendarEventActions.delete(context, ref, e, ask: false);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      if (ok) _cancelled = null;
+    });
+  }
 
   bool get _imip => ImipService.supports(widget.account) && widget.email.meeting == null;
 
@@ -97,7 +110,14 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
     // их можно добавить в свой календарь. Отвечать по почте (iMIP) — только
     // не-Exchange: у Exchange свои команды ответа.
     if (widget.email.meeting == null && ImipService.hasInvite(widget.email)) {
-      _invite = ref.read(imipServiceProvider).load(widget.account, widget.email);
+      final imip = ref.read(imipServiceProvider);
+      _invite = imip.load(widget.account, widget.email);
+      if (_imip) {
+        unawaited(_invite!.then((i) async {
+          final e = i == null ? null : await imip.cancelledEvent(widget.account, i);
+          if (e != null && mounted) setState(() => _cancelled = e);
+        }).catchError((Object _) {}));
+      }
     }
   }
 
@@ -188,6 +208,15 @@ class _MeetingInviteBannerState extends ConsumerState<MeetingInviteBanner> {
           ),
           const SizedBox(height: Space.s),
           if (meeting != null) ..._meetingDetails(context, meeting, invite: invite, mine: mine),
+          if (_cancelled case final e?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.s),
+              child: OutlinedButton.icon(
+                icon: const Icon(AppIcons.event_busy, size: 18),
+                label: Text(l10n.tr('removeFromCalendar')),
+                onPressed: _busy ? null : () => unawaited(_removeCancelled(e)),
+              ),
+            ),
           // Событие из файла .ics, на которое не отвечают (рассылка события,
           // билет, вебинар; или ящик Exchange) — «В календарь»: встреча
           // откроется заполненной, сохраняет пользователь.

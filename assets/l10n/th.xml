@@ -4734,4 +4734,5 @@
     <string name="sieveChangedTitle">สคริปต์ถูกแก้ไขบนเซิร์ฟเวอร์</string>
     <string name="sievePrevious">เวอร์ชันก่อนหน้า</string>
     <string name="availabilityUnknown">ไม่มีข้อมูล: {emails}</string>
+    <string name="removeFromCalendar">ลบออกจากปฏิทิน</string>
 </resources>

@@ -4734,4 +4734,5 @@
     <string name="sieveChangedTitle">서버에서 스크립트가 변경되었습니다</string>
     <string name="sievePrevious">이전 버전</string>
     <string name="availabilityUnknown">정보 없음: {emails}</string>
+    <string name="removeFromCalendar">캘린더에서 삭제</string>
 </resources>

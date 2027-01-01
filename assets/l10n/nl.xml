@@ -4761,4 +4761,5 @@
     <string name="sieveChangedTitle">Het script is op de server gewijzigd</string>
     <string name="sievePrevious">Eerdere versies</string>
     <string name="availabilityUnknown">Geen gegevens: {emails}</string>
+    <string name="removeFromCalendar">Uit agenda verwijderen</string>
 </resources>

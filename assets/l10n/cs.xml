@@ -4794,4 +4794,5 @@
     <string name="sieveChangedTitle">Skript byl na serveru změněn</string>
     <string name="sievePrevious">Předchozí verze</string>
     <string name="availabilityUnknown">Žádná data: {emails}</string>
+    <string name="removeFromCalendar">Odebrat z kalendáře</string>
 </resources>

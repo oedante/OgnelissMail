@@ -4734,4 +4734,5 @@
     <string name="sieveChangedTitle">Tập lệnh đã được sửa trên máy chủ</string>
     <string name="sievePrevious">Phiên bản trước</string>
     <string name="availabilityUnknown">Không có dữ liệu: {emails}</string>
+    <string name="removeFromCalendar">Xóa khỏi lịch</string>
 </resources>

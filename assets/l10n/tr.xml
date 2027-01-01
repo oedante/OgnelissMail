@@ -4755,4 +4755,5 @@
     <string name="sieveChangedTitle">Betik sunucuda değiştirildi</string>
     <string name="sievePrevious">Önceki sürümler</string>
     <string name="availabilityUnknown">Veri yok: {emails}</string>
+    <string name="removeFromCalendar">Takvimden kaldır</string>
 </resources>

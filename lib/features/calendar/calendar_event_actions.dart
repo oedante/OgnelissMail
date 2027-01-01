@@ -51,7 +51,10 @@ class CalendarEventActions {
   /// сервере отдельным элементом не существует — удаляется вся серия, о чём
   /// пользователь предупреждается. Серии EWS приходят развёрнутыми сервером,
   /// у каждого вхождения свой ItemId — там удаляется только вхождение.
-  static Future<bool> delete(BuildContext context, WidgetRef ref, CalendarEvent event) async {
+  ///
+  /// [ask] = false — человек уже нажал «Удалить из календаря» у отменённой
+  /// организатором встречи.
+  static Future<bool> delete(BuildContext context, WidgetRef ref, CalendarEvent event, {bool ask = true}) async {
     final l10n = AppLocalizations.of(context);
     final account = ref.read(accountsProvider).where((a) => a.id == event.accountId).firstOrNull;
     final engine = ref.read(mailEngineServiceProvider);
@@ -96,9 +99,11 @@ class CalendarEventActions {
     // Своё событие или встреча, где мы организатор: спросить (1.6.4,
     // замечание 13.10.2026: случайное нажатие удаляло собрание — участникам
     // уходила отмена). Серию и чужую встречу спрашивают свои окна выше и ниже.
-    if (!isSeries && !invited && !asked) {
+    if (ask && !isSeries && !invited && !asked) {
       if (!context.mounted) return false;
-      final withPeople = (event.attendeesJson ?? '').length > 4;
+      // Отмену участникам рассылает только организатор.
+      final withPeople = (event.attendeesJson ?? '').length > 4 &&
+          (org.isEmpty || account == null || OwnAddresses.isMine(account, org));
       final title = event.title.trim();
       final ok = await confirmDestructive(context,
           title: l10n.tr(withPeople ? 'deleteMeetingTitle' : 'deleteEventTitle'),

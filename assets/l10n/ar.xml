@@ -4864,4 +4864,5 @@
     <string name="sieveChangedTitle">عُدّل البرنامج النصي على الخادم</string>
     <string name="sievePrevious">الإصدارات السابقة</string>
     <string name="availabilityUnknown">لا توجد بيانات: {emails}</string>
+    <string name="removeFromCalendar">إزالة من التقويم</string>
 </resources>

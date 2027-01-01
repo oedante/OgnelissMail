@@ -4786,4 +4786,5 @@
     <string name="sieveChangedTitle">הסקריפט שונה בשרת</string>
     <string name="sievePrevious">גרסאות קודמות</string>
     <string name="availabilityUnknown">אין נתונים: {emails}</string>
+    <string name="removeFromCalendar">הסרה מהיומן</string>
 </resources>

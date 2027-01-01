@@ -686,7 +686,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
     } else if (allAccounts) {
       title = l10n.tr('allAccounts');
     } else if (isUnified) {
-      title = l10n.allMail;
+      title = ref.watch(accountsProvider.select((l) => l.length > 1)) ? l10n.tr('allMailOfBox') : l10n.allMail;
     } else {
       // Имя папки, а не её идентификатор (у EWS это «AAMkAG…», у IMAP —
       // путь «INBOX/Проекты»).

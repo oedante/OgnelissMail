@@ -4824,4 +4824,5 @@
     <string name="noticeSigUntrusted">Чужой центр сертификации</string>
     <string name="mdmRuleSmimeCa">Сертификаты S/MIME — только от центров организации</string>
     <string name="eventRejectedReason">Сервер не принял встречу: {reason}</string>
+    <string name="allMailOfBox">Вся почта ящика</string>
 </resources>

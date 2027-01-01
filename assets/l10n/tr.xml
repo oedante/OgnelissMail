@@ -4764,4 +4764,5 @@
     <string name="noticeSigUntrusted">Bilinmeyen yetkili</string>
     <string name="mdmRuleSmimeCa">S/MIME sertifikaları yalnızca kuruluşun yetkililerinden</string>
     <string name="eventRejectedReason">Sunucu toplantıyı reddetti: {reason}</string>
+    <string name="allMailOfBox">Kutudaki tüm postalar</string>
 </resources>

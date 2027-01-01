@@ -4769,4 +4769,5 @@
     <string name="noticeSigUntrusted">अज्ञात प्रमाणन प्राधिकरण</string>
     <string name="mdmRuleSmimeCa">S/MIME प्रमाणपत्र केवल संगठन के प्राधिकरणों से</string>
     <string name="eventRejectedReason">सर्वर ने मीटिंग अस्वीकार की: {reason}</string>
+    <string name="allMailOfBox">मेलबॉक्स की सभी मेल</string>
 </resources>

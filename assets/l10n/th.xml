@@ -4743,4 +4743,5 @@
     <string name="noticeSigUntrusted">ไม่รู้จักผู้ออกใบรับรอง</string>
     <string name="mdmRuleSmimeCa">ใบรับรอง S/MIME จากผู้ออกขององค์กรเท่านั้น</string>
     <string name="eventRejectedReason">เซิร์ฟเวอร์ปฏิเสธการประชุม: {reason}</string>
+    <string name="allMailOfBox">อีเมลทั้งหมดในกล่องนี้</string>
 </resources>

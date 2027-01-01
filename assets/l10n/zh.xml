@@ -4743,4 +4743,5 @@
     <string name="noticeSigUntrusted">未知的证书颁发机构</string>
     <string name="mdmRuleSmimeCa">S/MIME 证书仅限组织的颁发机构签发</string>
     <string name="eventRejectedReason">服务器拒绝了会议：{reason}</string>
+    <string name="allMailOfBox">此邮箱的全部邮件</string>
 </resources>

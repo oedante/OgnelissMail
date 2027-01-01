@@ -4770,4 +4770,5 @@
     <string name="noticeSigUntrusted">Autorità sconosciuta</string>
     <string name="mdmRuleSmimeCa">Certificati S/MIME solo dalle autorità dell’organizzazione</string>
     <string name="eventRejectedReason">Il server ha rifiutato la riunione: {reason}</string>
+    <string name="allMailOfBox">Tutta la posta della casella</string>
 </resources>

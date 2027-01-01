@@ -4770,4 +4770,5 @@
     <string name="noticeSigUntrusted">Onbekende autoriteit</string>
     <string name="mdmRuleSmimeCa">S/MIME-certificaten alleen van autoriteiten van de organisatie</string>
     <string name="eventRejectedReason">De server heeft de vergadering geweigerd: {reason}</string>
+    <string name="allMailOfBox">Alle e-mail in postvak</string>
 </resources>

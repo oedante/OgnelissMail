@@ -4770,4 +4770,5 @@
     <string name="noticeSigUntrusted">Unknown certificate authority</string>
     <string name="mdmRuleSmimeCa">S/MIME certificates only from the organization’s authorities</string>
     <string name="eventRejectedReason">The server rejected the meeting: {reason}</string>
+    <string name="allMailOfBox">All mail in mailbox</string>
 </resources>

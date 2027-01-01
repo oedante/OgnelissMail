@@ -4743,4 +4743,5 @@
     <string name="noticeSigUntrusted">Otoritas tidak dikenal</string>
     <string name="mdmRuleSmimeCa">Sertifikat S/MIME hanya dari otoritas organisasi</string>
     <string name="eventRejectedReason">Server menolak rapat: {reason}</string>
+    <string name="allMailOfBox">Semua email di kotak surat</string>
 </resources>

@@ -4770,4 +4770,5 @@
     <string name="noticeSigUntrusted">Ukjent utsteder</string>
     <string name="mdmRuleSmimeCa">S/MIME-sertifikater bare fra organisasjonens utstedere</string>
     <string name="eventRejectedReason">Serveren avviste møtet: {reason}</string>
+    <string name="allMailOfBox">All e-post i postboksen</string>
 </resources>

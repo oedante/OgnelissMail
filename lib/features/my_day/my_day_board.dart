@@ -78,10 +78,12 @@ extension _MyDayBoard on _MyDayScreenState {
         padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, 0),
         child: _nowCard(context, d, timed, now, l10n),
       );
-      final hint = Padding(
-        padding: const EdgeInsets.fromLTRB(Space.l, Space.xs, Space.l, Space.xs),
-        child: _hintWithIcons(context, l10n.tr('boardHint')),
-      );
+      final hint = !_boardHintNeeded(now)
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(Space.l, Space.xs, Space.l, Space.xs),
+              child: _hintWithIcons(context, l10n.tr('boardHint')),
+            );
       if (wide) {
         // Компьютер и планшет (12.11.2026, замечание владельца: «часы
         // растянуты на всю ширину, колонки доски почти пустые»): часы и
@@ -120,6 +122,18 @@ extension _MyDayBoard on _MyDayScreenState {
         ],
       );
     });
+  }
+
+  static const _hintDayKey = 'my_day_board_hint_day';
+
+  /// Как двигать задачи — только в первый день с доской и пока ни одной не
+  /// передвинули (01.01.2027): дальше это знают, а меню у задачи остаётся.
+  bool _boardHintNeeded(DateTime now) {
+    final prefs = ref.read(sharedPrefsProvider);
+    final today = '${now.year}-${now.month}-${now.day}';
+    final first = prefs.getString(_hintDayKey);
+    if (first == null) unawaited(prefs.setString(_hintDayKey, today));
+    return first == null || first == today;
   }
 
   /// Ширина левой колонки (часы и встречи) на широком экране.
@@ -439,6 +453,7 @@ extension _MyDayBoard on _MyDayScreenState {
     if (to == _Col.overdue) return;
     final from = _colOf(t);
     _markBoardMove('t${t.accountId}|${t.id}', to);
+    unawaited(ref.read(sharedPrefsProvider).setString(_hintDayKey, 'moved'));
     final actions = ref.read(taskActionsProvider);
     final wasDone = t.status == TaskStatus.completed.index;
     // Из «Просрочено» в «Предстоит» или «В работе» — срок сегодня.

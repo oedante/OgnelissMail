@@ -520,7 +520,8 @@ class MailDrawer extends ConsumerWidget {
     if (!hidden.contains(DrawerQuickItem.allMail)) {
       tiles.add(fav(DrawerQuickItem.allMail.name,
         icon: AppIcons.mail,
-        label: l10n.allMail,
+        // Рядом с «Все ящики» видно, что это — один ящик (01.01.2027).
+        label: accountCount > 1 ? l10n.tr('allMailOfBox') : l10n.allMail,
         count: activeAccount == null
             ? null
             : ref.watch(unifiedUnreadByKeyProvider(activeAccount.id)).value,
@@ -2145,7 +2146,7 @@ class _FavoritesEditor extends ConsumerWidget {
     // Отборы писем — умные папки, отдельной группой.
     final mailItems = <(DrawerQuickItem, IconData, String)>[
       if (accountCount > 1) (DrawerQuickItem.allAccounts, AppIcons.all_inbox, l10n.tr('allAccounts')),
-      (DrawerQuickItem.allMail, AppIcons.mail, l10n.allMail),
+      (DrawerQuickItem.allMail, AppIcons.mail, accountCount > 1 ? l10n.tr('allMailOfBox') : l10n.allMail),
       (DrawerQuickItem.triage, AppIcons.playlist_add_check, l10n.tr('triageTitle')),
     ];
     final appItems = <(DrawerQuickItem, IconData, String)>[

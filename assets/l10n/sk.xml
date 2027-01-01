@@ -4803,4 +4803,5 @@
     <string name="noticeSigUntrusted">Neznáma autorita</string>
     <string name="mdmRuleSmimeCa">Certifikáty S/MIME len od autorít organizácie</string>
     <string name="eventRejectedReason">Server schôdzku odmietol: {reason}</string>
+    <string name="allMailOfBox">Všetka pošta schránky</string>
 </resources>

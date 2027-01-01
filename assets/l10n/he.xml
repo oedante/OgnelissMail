@@ -4795,4 +4795,5 @@
     <string name="noticeSigUntrusted">רשות אישורים לא מוכרת</string>
     <string name="mdmRuleSmimeCa">אישורי S/MIME רק מרשויות האישורים של הארגון</string>
     <string name="eventRejectedReason">השרת דחה את הפגישה: {reason}</string>
+    <string name="allMailOfBox">כל הדואר בתיבה</string>
 </resources>

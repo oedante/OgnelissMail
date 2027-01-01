@@ -4764,4 +4764,5 @@
     <string name="noticeSigUntrusted">Ismeretlen kiadó</string>
     <string name="mdmRuleSmimeCa">S/MIME-tanúsítvány csak a szervezet kiadóitól</string>
     <string name="eventRejectedReason">A kiszolgáló elutasította az értekezletet: {reason}</string>
+    <string name="allMailOfBox">A postafiók összes levele</string>
 </resources>

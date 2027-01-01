@@ -44,8 +44,10 @@ import '../../../widgets/common/shared_mailbox_badge.dart';
 import '../../../widgets/common/peek_card.dart';
 import '../widgets/task_peek.dart';
 import '../../../widgets/common/quick_long_press.dart';
-import '../../calendar/calendar_data.dart' show calendarScopeProvider, accountColorsProvider, capitalize;
+import '../../calendar/calendar_data.dart' show calendarScopeProvider, capitalize;
+import '../../../services/accounts/account_labels.dart' show accountLabelsProvider;
 import '../../mail/providers/mail_providers.dart';
+import '../../mail/widgets/email_list_tile.dart' show EmailListTile;
 import '../../settings/providers/module_settings_provider.dart';
 import '../task_quick_parser.dart';
 import '../widgets/task_editor_sheet.dart';
@@ -502,7 +504,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final nonEmpty = sections.where((s) => s.$2.isNotEmpty).toList();
     if (nonEmpty.isEmpty) return _empty(l10n, theme);
 
-    final colors = ref.watch(accountColorsProvider);
+    final accounts = ref.watch(accountsProvider);
+    final labels = ref.watch(accountLabelsProvider);
     final multi = ref.watch(calendarScopeProvider).length > 1;
     final children = <Widget>[];
     for (final s in nonEmpty) {
@@ -515,7 +518,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           key: ValueKey(_key(t)),
           task: t,
           l10n: l10n,
-          accountColor: multi ? colors[t.accountId] : null,
+          mailbox: multi ? EmailListTile.accountMarkOf(accounts, t.accountId, labels: labels) : null,
           isShared: _isShared(t.accountId),
           onToggle: () => _toggle(t),
           onStar: () => ref.read(taskActionsProvider).toggleImportant(t.accountId, t.id),
@@ -663,7 +666,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 class _TaskTile extends StatelessWidget {
   final TaskModel task;
   final AppLocalizations l10n;
-  final Color? accountColor;
+
+  /// Ящик задачи, когда их несколько: цвет и название словами — точку одного
+  /// цвета не различить тому, кто не видит цветов (01.01.2027).
+  final ({int color, String label})? mailbox;
   final bool isShared;
   final VoidCallback onToggle;
   final VoidCallback onStar;
@@ -682,7 +688,7 @@ class _TaskTile extends StatelessWidget {
     required this.onTap,
     required this.onDelete,
     this.onLongPress,
-    this.accountColor,
+    this.mailbox,
     this.isShared = false,
   });
 
@@ -759,11 +765,6 @@ class _TaskTile extends StatelessWidget {
                     ],
                   )),
                 ),
-                if (accountColor != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Space.s + 9, left: 6),
-                    child: CircleAvatar(radius: 4, backgroundColor: accountColor),
-                  ),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: Space.s),
                   child: IconButton(
@@ -793,6 +794,11 @@ class _TaskTile extends StatelessWidget {
     final locale = l10n.localeCode;
     final small = theme.textTheme.bodySmall;
 
+    /// Значок без подписи: что он значит — по удержанию и вслух.
+    Widget mark(IconData icon, String meaning) => Tooltip(
+          message: meaning,
+          child: Icon(icon, size: 14, color: theme.hintColor),
+        );
     Widget item(IconData icon, String text, {Color? color}) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -826,14 +832,25 @@ class _TaskTile extends StatelessWidget {
       out.add(item(AppIcons.notifications, rel(rem),
           color: rem.isBefore(now) ? theme.hintColor : null));
     }
-    if (t.isRepeating) out.add(Icon(AppIcons.repeat, size: 14, color: theme.hintColor));
+    if (t.isRepeating) out.add(mark(AppIcons.repeat, l10n.tr('repeat')));
     if (t.subtasks.isNotEmpty) {
       out.add(item(AppIcons.checklist, '${t.subtasks.where((s) => s.done).length}/${t.subtasks.length}'));
     }
-    if ((t.description ?? '').trim().isNotEmpty) out.add(Icon(AppIcons.notes, size: 14, color: theme.hintColor));
-    if (t.linkedEmailId != null) out.add(Icon(AppIcons.mail, size: 14, color: theme.hintColor));
+    if ((t.description ?? '').trim().isNotEmpty) out.add(mark(AppIcons.notes, l10n.tr('taskNotesHint')));
+    if (t.linkedEmailId != null) out.add(mark(AppIcons.mail, l10n.tr('emailWord')));
     if (t.priority == TaskPriority.high || t.priority == TaskPriority.urgent) {
-      out.add(Icon(AppIcons.priority_high, size: 14, color: AppColors.errorText(context)));
+      out.add(item(AppIcons.priority_high, l10n.tr('highPriority'), color: AppColors.errorText(context)));
+    }
+    final box = mailbox;
+    if (box != null) {
+      out.add(Row(mainAxisSize: MainAxisSize.min, children: [
+        CircleAvatar(radius: 4, backgroundColor: Color(box.color)),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(box.label,
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: small?.copyWith(color: theme.hintColor)),
+        ),
+      ]));
     }
     for (final tag in t.tags.take(3)) {
       out.add(Container(

@@ -4770,4 +4770,5 @@
     <string name="noticeSigUntrusted">Ukendt udsteder</string>
     <string name="mdmRuleSmimeCa">S/MIME-certifikater kun fra organisationens udstedere</string>
     <string name="eventRejectedReason">Serveren afviste mødet: {reason}</string>
+    <string name="allMailOfBox">Al post i postkassen</string>
 </resources>

@@ -4770,4 +4770,5 @@
     <string name="noticeSigUntrusted">Tuntematon varmentaja</string>
     <string name="mdmRuleSmimeCa">S/MIME-varmenteet vain organisaation varmentajilta</string>
     <string name="eventRejectedReason">Palvelin hylkäsi kokouksen: {reason}</string>
+    <string name="allMailOfBox">Postilaatikon kaikki viestit</string>
 </resources>

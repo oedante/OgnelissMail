@@ -4797,4 +4797,5 @@
     <string name="noticeSigUntrusted">Autoritate necunoscută</string>
     <string name="mdmRuleSmimeCa">Certificate S/MIME doar de la autoritățile organizației</string>
     <string name="eventRejectedReason">Serverul a respins întâlnirea: {reason}</string>
+    <string name="allMailOfBox">Toată corespondența căsuței</string>
 </resources>

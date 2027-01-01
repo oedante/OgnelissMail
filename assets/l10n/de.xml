@@ -4725,4 +4725,14 @@
     <string name="mdmRuleSmimeEncrypt">Arbeits-E-Mails werden nur verschlüsselt gesendet (S/MIME)</string>
     <string name="mdmRuleDlp">Schutz vor Datenabfluss ist immer aktiv</string>
     <string name="wipeScopeHint">Ein Exchange-Administrator kann dieses Postfach aus der Ferne aus der App löschen; ältere Server löschen alle Postfächer der App. Das Gerät selbst wird nicht zurückgesetzt.</string>
+    <string name="svcTitle">Dienste des Postfachs</string>
+    <string name="svcSub">Was funktioniert, was nicht, und Prüfung</string>
+    <string name="svcOk">Funktioniert</string>
+    <string name="svcUnknown">Noch nicht geprüft</string>
+    <string name="svcNeedsAuth">Der Server hat die Anmeldung abgelehnt. Melden Sie sich erneut an</string>
+    <string name="svcForbidden">Der Server hat den Zugriff verweigert</string>
+    <string name="svcSilent">Der Server hat nicht geantwortet</string>
+    <string name="svcNone">Auf dem Server nicht gefunden</string>
+    <string name="svcMailPim">E-Mail, Kalender und Kontakte</string>
+    <string name="svcCheckAll">Alles prüfen</string>
 </resources>

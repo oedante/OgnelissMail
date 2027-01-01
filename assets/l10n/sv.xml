@@ -4725,4 +4725,14 @@
     <string name="mdmRuleSmimeEncrypt">Jobbmejl skickas bara krypterade (S/MIME)</string>
     <string name="mdmRuleDlp">Skydd mot dataläckage är alltid på</string>
     <string name="wipeScopeHint">En Exchange-administratör kan fjärradera den här brevlådan från appen; äldre servrar raderar alla brevlådor i appen. Själva enheten återställs inte.</string>
+    <string name="svcTitle">Brevlådans tjänster</string>
+    <string name="svcSub">Vad som fungerar, vad som inte gör det, och kontroll</string>
+    <string name="svcOk">Fungerar</string>
+    <string name="svcUnknown">Inte kontrollerad än</string>
+    <string name="svcNeedsAuth">Servern godkände inte inloggningen. Logga in igen</string>
+    <string name="svcForbidden">Servern nekade åtkomst</string>
+    <string name="svcSilent">Servern svarade inte</string>
+    <string name="svcNone">Hittades inte på servern</string>
+    <string name="svcMailPim">E-post, kalender och kontakter</string>
+    <string name="svcCheckAll">Kontrollera allt</string>
 </resources>

@@ -4725,4 +4725,14 @@
     <string name="mdmRuleSmimeEncrypt">Työviestit lähetetään vain salattuina (S/MIME)</string>
     <string name="mdmRuleDlp">Tietovuotojen esto on aina käytössä</string>
     <string name="wipeScopeHint">Exchange-järjestelmänvalvoja voi poistaa tämän postilaatikon sovelluksesta etänä; vanhemmat palvelimet poistavat kaikki sovelluksen postilaatikot. Itse laitetta ei nollata.</string>
+    <string name="svcTitle">Postilaatikon palvelut</string>
+    <string name="svcSub">Mikä toimii, mikä ei, ja tarkistus</string>
+    <string name="svcOk">Toimii</string>
+    <string name="svcUnknown">Ei vielä tarkistettu</string>
+    <string name="svcNeedsAuth">Palvelin ei hyväksynyt kirjautumista. Kirjaudu uudelleen</string>
+    <string name="svcForbidden">Palvelin esti pääsyn</string>
+    <string name="svcSilent">Palvelin ei vastannut</string>
+    <string name="svcNone">Ei löytynyt palvelimelta</string>
+    <string name="svcMailPim">Sähköposti, kalenteri ja yhteystiedot</string>
+    <string name="svcCheckAll">Tarkista kaikki</string>
 </resources>

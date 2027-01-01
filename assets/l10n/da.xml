@@ -4725,4 +4725,14 @@
     <string name="mdmRuleSmimeEncrypt">Arbejdsmails sendes kun krypteret (S/MIME)</string>
     <string name="mdmRuleDlp">Beskyttelse mod datalæk er altid slået til</string>
     <string name="wipeScopeHint">En Exchange-administrator kan fjernslette denne postkasse fra appen; ældre servere sletter alle postkasser i appen. Selve enheden nulstilles ikke.</string>
+    <string name="svcTitle">Postkassens tjenester</string>
+    <string name="svcSub">Hvad virker, hvad gør ikke, og kontrol</string>
+    <string name="svcOk">Virker</string>
+    <string name="svcUnknown">Endnu ikke kontrolleret</string>
+    <string name="svcNeedsAuth">Serveren accepterede ikke login. Log ind igen</string>
+    <string name="svcForbidden">Serveren nægtede adgang</string>
+    <string name="svcSilent">Serveren svarede ikke</string>
+    <string name="svcNone">Ikke fundet på serveren</string>
+    <string name="svcMailPim">Mail, kalender og kontakter</string>
+    <string name="svcCheckAll">Kontrollér alt</string>
 </resources>

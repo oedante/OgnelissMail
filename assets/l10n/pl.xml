@@ -4779,4 +4779,14 @@
     <string name="mdmRuleSmimeEncrypt">Poczta służbowa jest wysyłana tylko zaszyfrowana (S/MIME)</string>
     <string name="mdmRuleDlp">Ochrona przed wyciekiem danych jest zawsze włączona</string>
     <string name="wipeScopeHint">Administrator Exchange może zdalnie usunąć tę skrzynkę z aplikacji; starsze serwery usuwają wszystkie skrzynki w aplikacji. Samo urządzenie nie jest resetowane.</string>
+    <string name="svcTitle">Usługi skrzynki</string>
+    <string name="svcSub">Co działa, co nie, i sprawdzenie</string>
+    <string name="svcOk">Działa</string>
+    <string name="svcUnknown">Jeszcze nie sprawdzono</string>
+    <string name="svcNeedsAuth">Serwer nie przyjął logowania. Zaloguj się ponownie</string>
+    <string name="svcForbidden">Serwer odmówił dostępu</string>
+    <string name="svcSilent">Serwer nie odpowiedział</string>
+    <string name="svcNone">Nie znaleziono na serwerze</string>
+    <string name="svcMailPim">Poczta, kalendarz i kontakty</string>
+    <string name="svcCheckAll">Sprawdź wszystko</string>
 </resources>

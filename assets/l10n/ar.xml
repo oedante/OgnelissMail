@@ -4828,4 +4828,14 @@
     <string name="mdmRuleSmimeEncrypt">لا يُرسل بريد العمل إلا مشفرًا (S/MIME)</string>
     <string name="mdmRuleDlp">الحماية من تسريب البيانات مفعّلة دائمًا</string>
     <string name="wipeScopeHint">يمكن لمسؤول Exchange محو صندوق البريد هذا من التطبيق عن بُعد، أما الخوادم القديمة فتمحو كل صناديق البريد في التطبيق. لا تتم إعادة ضبط الجهاز نفسه.</string>
+    <string name="svcTitle">خدمات صندوق البريد</string>
+    <string name="svcSub">ما يعمل وما لا يعمل، مع الفحص</string>
+    <string name="svcOk">تعمل</string>
+    <string name="svcUnknown">لم يتم الفحص بعد</string>
+    <string name="svcNeedsAuth">لم يقبل الخادم تسجيل الدخول. سجّل الدخول مرة أخرى</string>
+    <string name="svcForbidden">رفض الخادم الوصول</string>
+    <string name="svcSilent">لم يستجب الخادم</string>
+    <string name="svcNone">غير موجودة على الخادم</string>
+    <string name="svcMailPim">البريد والتقويم وجهات الاتصال</string>
+    <string name="svcCheckAll">فحص الكل</string>
 </resources>

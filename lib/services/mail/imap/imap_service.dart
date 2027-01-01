@@ -429,7 +429,6 @@ class ImapService {
   /// 16.11.2026: на «timeout» токен Яндекса обновлялся принудительно,
   /// Яндекс без секрета клиента обновление не принял, и ящик с действующим
   /// токеном мог получить «Требуется вход»).
-  @visibleForTesting
   static bool isAuthRejection(Object e) {
     if (e is TimeoutException || e is SocketException || e is TlsException) return false;
     final message = switch (e) {
@@ -783,6 +782,17 @@ class ImapService {
 
     AppLogger.info('SMTP connected: ${account.email} ($smtpServer:$connectedPort, SSL=$useSSL)');
     return client;
+  }
+
+  /// Отправка работает: сервер отвечает и принимает вход (экран «Службы
+  /// ящика»). Писем не шлёт; не вышло — исключение.
+  Future<void> checkSmtp(AccountModel account) async {
+    final client = await _openSmtp(account);
+    try {
+      await client.quit().timeout(const Duration(seconds: 5));
+    } catch (_) {
+      try { await client.disconnect(); } catch (_) {}
+    }
   }
 
   /// Логин SMTP, под которым вход удался (ящик → логин), — до перезапуска.

@@ -4698,4 +4698,14 @@
     <string name="mdmRuleSmimeEncrypt">工作邮件仅以加密方式发送 (S/MIME)</string>
     <string name="mdmRuleDlp">数据防泄漏始终开启</string>
     <string name="wipeScopeHint">Exchange 管理员可以远程从应用中清除此邮箱；较旧的服务器会清除应用中的所有邮箱。设备本身不会被重置。</string>
+    <string name="svcTitle">邮箱服务</string>
+    <string name="svcSub">哪些可用、哪些不可用，以及检查</string>
+    <string name="svcOk">正常</string>
+    <string name="svcUnknown">尚未检查</string>
+    <string name="svcNeedsAuth">服务器未接受登录。请重新登录</string>
+    <string name="svcForbidden">服务器拒绝访问</string>
+    <string name="svcSilent">服务器没有响应</string>
+    <string name="svcNone">服务器上未找到</string>
+    <string name="svcMailPim">邮件、日历和联系人</string>
+    <string name="svcCheckAll">全部检查</string>
 </resources>

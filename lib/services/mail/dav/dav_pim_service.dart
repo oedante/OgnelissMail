@@ -15,7 +15,7 @@ import 'dart:async';
 import 'dart:math' show Random;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:mail_engine/mail_engine.dart' show AuthOrigins;
+import 'package:mail_engine/mail_engine.dart' show AuthOrigins, ServiceState;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../data/models/account_model.dart';
@@ -85,6 +85,35 @@ class DavPimService {
       // mail.ru: CardDAV нет.
     }
     return null;
+  }
+
+  /// Откуда начинается служба ящика; null — её нет.
+  static String? startOf(AccountModel account, MailService s) {
+    final provider = providerFor(account, s);
+    if (provider == null) return null;
+    return (s == MailService.calendar ? _calendarEndpoints(provider, account) : _contactsEndpoints(provider, account))
+        ?.start;
+  }
+
+  /// Проверить службу сейчас (экран «Службы ящика»): вход и список разделов,
+  /// без выгрузки записей. Паузу после прежнего отказа не ждёт; итог
+  /// запоминается — ответившую службу снова читает и синхронизация.
+  Future<ServiceState> check(AccountModel account, MailService s, String authorization) async {
+    final contacts = s == MailService.contacts;
+    final client = _client(account, authorization, contacts: contacts);
+    if (contacts) {
+      final ep = _contactsEndpoints(providerFor(account, s) ?? '', account);
+      if (ep == null) return ServiceState.unsupported;
+      await client.discoverBooks(ep.start, fallback: ep.fallback);
+    } else {
+      await _calendarsOf(account, client, fresh: true);
+    }
+    // Последний запрос — сам список разделов: удался он — служба работает.
+    final ok = client.lastFailure == null;
+    if (ok || client.denied) await _noteResult(account.id, s, client, !ok);
+    if (ok) return ServiceState.available;
+    if (client.denied) return ServiceState.forbidden;
+    return client.unreachable ? ServiceState.unreachable : ServiceState.unknown;
   }
 
   /// Клиент DAV ящика. Пароль или токен уходит только узлам его службы:

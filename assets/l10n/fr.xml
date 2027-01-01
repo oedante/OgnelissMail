@@ -4731,4 +4731,14 @@
     <string name="mdmRuleSmimeEncrypt">Les messages professionnels partent uniquement chiffrés (S/MIME)</string>
     <string name="mdmRuleDlp">La protection contre les fuites de données est toujours activée</string>
     <string name="wipeScopeHint">Un administrateur Exchange peut effacer à distance cette boîte de l’application ; les anciens serveurs effacent toutes les boîtes de l’application. L’appareil lui-même n’est pas réinitialisé.</string>
+    <string name="svcTitle">Services de la boîte</string>
+    <string name="svcSub">Ce qui fonctionne ou non, et vérification</string>
+    <string name="svcOk">Fonctionne</string>
+    <string name="svcUnknown">Pas encore vérifié</string>
+    <string name="svcNeedsAuth">Le serveur a refusé la connexion. Reconnectez-vous</string>
+    <string name="svcForbidden">Le serveur a refusé l’accès</string>
+    <string name="svcSilent">Le serveur n’a pas répondu</string>
+    <string name="svcNone">Introuvable sur le serveur</string>
+    <string name="svcMailPim">Messagerie, calendrier et contacts</string>
+    <string name="svcCheckAll">Tout vérifier</string>
 </resources>

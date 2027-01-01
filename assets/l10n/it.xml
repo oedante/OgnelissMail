@@ -4725,4 +4725,14 @@
     <string name="mdmRuleSmimeEncrypt">La posta di lavoro viene inviata solo cifrata (S/MIME)</string>
     <string name="mdmRuleDlp">La protezione dalla fuga di dati è sempre attiva</string>
     <string name="wipeScopeHint">Un amministratore Exchange può cancellare da remoto questa casella dall\'app; i server meno recenti cancellano tutte le caselle dell\'app. Il dispositivo non viene ripristinato.</string>
+    <string name="svcTitle">Servizi della casella</string>
+    <string name="svcSub">Cosa funziona, cosa no, e verifica</string>
+    <string name="svcOk">Funziona</string>
+    <string name="svcUnknown">Non ancora verificato</string>
+    <string name="svcNeedsAuth">Il server non ha accettato l\'accesso. Accedi di nuovo</string>
+    <string name="svcForbidden">Il server ha negato l\'accesso</string>
+    <string name="svcSilent">Il server non ha risposto</string>
+    <string name="svcNone">Non trovato sul server</string>
+    <string name="svcMailPim">Posta, calendario e contatti</string>
+    <string name="svcCheckAll">Verifica tutto</string>
 </resources>

@@ -96,6 +96,9 @@ class SieveService {
     }
   }
 
+  /// Сервер фильтров отвечает и принимает вход; не вышло — исключение.
+  Future<void> check(AccountModel a) => _session(a, (c) => c.listScripts());
+
   /// Прочитать правила.
   Future<SieveState> load(AccountModel a) => _session(a, (c) async {
         final scripts = await c.listScripts();

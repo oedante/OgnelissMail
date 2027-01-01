@@ -4698,4 +4698,14 @@
     <string name="mdmRuleSmimeEncrypt">仕事用メールは暗号化してのみ送信（S/MIME）</string>
     <string name="mdmRuleDlp">情報漏えい防止は常にオン</string>
     <string name="wipeScopeHint">Exchange 管理者は、このメールボックスをアプリからリモートで消去できます。古いサーバーではアプリ内のすべてのメールボックスが消去されます。デバイス自体は初期化されません。</string>
+    <string name="svcTitle">メールボックスのサービス</string>
+    <string name="svcSub">動作状況の確認とチェック</string>
+    <string name="svcOk">動作中</string>
+    <string name="svcUnknown">未確認</string>
+    <string name="svcNeedsAuth">サーバーがサインインを受け付けませんでした。もう一度サインインしてください</string>
+    <string name="svcForbidden">サーバーがアクセスを拒否しました</string>
+    <string name="svcSilent">サーバーが応答しませんでした</string>
+    <string name="svcNone">サーバーで見つかりません</string>
+    <string name="svcMailPim">メール、カレンダー、連絡先</string>
+    <string name="svcCheckAll">すべて確認</string>
 </resources>

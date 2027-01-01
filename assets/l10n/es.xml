@@ -4725,4 +4725,14 @@
     <string name="mdmRuleSmimeEncrypt">El correo de trabajo se envía solo cifrado (S/MIME)</string>
     <string name="mdmRuleDlp">La protección contra fugas de datos está siempre activada</string>
     <string name="wipeScopeHint">Un administrador de Exchange puede borrar a distancia este buzón de la aplicación; los servidores antiguos borran todos los buzones de la aplicación. El dispositivo no se restablece.</string>
+    <string name="svcTitle">Servicios del buzón</string>
+    <string name="svcSub">Qué funciona, qué no, y comprobación</string>
+    <string name="svcOk">Funciona</string>
+    <string name="svcUnknown">Aún sin comprobar</string>
+    <string name="svcNeedsAuth">El servidor no aceptó el inicio de sesión. Inicia sesión de nuevo</string>
+    <string name="svcForbidden">El servidor denegó el acceso</string>
+    <string name="svcSilent">El servidor no respondió</string>
+    <string name="svcNone">No se encontró en el servidor</string>
+    <string name="svcMailPim">Correo, calendario y contactos</string>
+    <string name="svcCheckAll">Comprobar todo</string>
 </resources>

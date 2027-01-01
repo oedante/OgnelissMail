@@ -4719,4 +4719,14 @@
     <string name="mdmRuleSmimeEncrypt">İş e-postaları yalnızca şifreli gönderilir (S/MIME)</string>
     <string name="mdmRuleDlp">Veri sızıntısı koruması her zaman açık</string>
     <string name="wipeScopeHint">Exchange yöneticisi bu posta kutusunu uygulamadan uzaktan silebilir; eski sunucular uygulamadaki tüm posta kutularını siler. Cihazın kendisi sıfırlanmaz.</string>
+    <string name="svcTitle">Posta kutusu hizmetleri</string>
+    <string name="svcSub">Neyin çalıştığı, neyin çalışmadığı ve denetim</string>
+    <string name="svcOk">Çalışıyor</string>
+    <string name="svcUnknown">Henüz denetlenmedi</string>
+    <string name="svcNeedsAuth">Sunucu oturum açmayı kabul etmedi. Yeniden oturum açın</string>
+    <string name="svcForbidden">Sunucu erişimi reddetti</string>
+    <string name="svcSilent">Sunucu yanıt vermedi</string>
+    <string name="svcNone">Sunucuda bulunamadı</string>
+    <string name="svcMailPim">Posta, takvim ve kişiler</string>
+    <string name="svcCheckAll">Tümünü denetle</string>
 </resources>

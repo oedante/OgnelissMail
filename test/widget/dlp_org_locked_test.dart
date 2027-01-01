@@ -12,7 +12,6 @@ import 'package:ogneliss/core/theme/app_icons.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/settings/screens/dlp_settings_screen.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
-import 'package:ogneliss/services/security/dlp_service.dart';
 import 'package:ogneliss/services/security/managed_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

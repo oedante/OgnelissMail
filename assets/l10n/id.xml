@@ -4698,4 +4698,14 @@
     <string name="mdmRuleSmimeEncrypt">Email kerja hanya dikirim terenkripsi (S/MIME)</string>
     <string name="mdmRuleDlp">Perlindungan kebocoran data selalu aktif</string>
     <string name="wipeScopeHint">Administrator Exchange dapat menghapus kotak surat ini dari aplikasi dari jarak jauh; server lama menghapus semua kotak surat di aplikasi. Perangkat itu sendiri tidak direset.</string>
+    <string name="svcTitle">Layanan kotak surat</string>
+    <string name="svcSub">Yang berfungsi, yang tidak, dan pemeriksaan</string>
+    <string name="svcOk">Berfungsi</string>
+    <string name="svcUnknown">Belum diperiksa</string>
+    <string name="svcNeedsAuth">Server tidak menerima proses masuk. Masuk lagi</string>
+    <string name="svcForbidden">Server menolak akses</string>
+    <string name="svcSilent">Server tidak merespons</string>
+    <string name="svcNone">Tidak ditemukan di server</string>
+    <string name="svcMailPim">Email, kalender, dan kontak</string>
+    <string name="svcCheckAll">Periksa semua</string>
 </resources>

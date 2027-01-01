@@ -4698,4 +4698,14 @@
     <string name="mdmRuleSmimeEncrypt">업무 메일은 암호화해야만 전송됨(S/MIME)</string>
     <string name="mdmRuleDlp">데이터 유출 방지가 항상 켜져 있음</string>
     <string name="wipeScopeHint">Exchange 관리자는 이 사서함을 앱에서 원격으로 지울 수 있으며, 이전 버전의 서버는 앱의 모든 사서함을 지웁니다. 기기 자체는 초기화되지 않습니다.</string>
+    <string name="svcTitle">사서함 서비스</string>
+    <string name="svcSub">작동 여부 및 확인</string>
+    <string name="svcOk">작동 중</string>
+    <string name="svcUnknown">아직 확인하지 않음</string>
+    <string name="svcNeedsAuth">서버가 로그인을 허용하지 않았습니다. 다시 로그인하세요</string>
+    <string name="svcForbidden">서버가 액세스를 거부했습니다</string>
+    <string name="svcSilent">서버가 응답하지 않았습니다</string>
+    <string name="svcNone">서버에서 찾을 수 없음</string>
+    <string name="svcMailPim">메일, 캘린더, 연락처</string>
+    <string name="svcCheckAll">모두 확인</string>
 </resources>

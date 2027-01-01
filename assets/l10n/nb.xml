@@ -4725,4 +4725,14 @@
     <string name="mdmRuleSmimeEncrypt">Jobb-e-post sendes bare kryptert (S/MIME)</string>
     <string name="mdmRuleDlp">Beskyttelse mot datalekkasje er alltid på</string>
     <string name="wipeScopeHint">En Exchange-administrator kan fjernslette denne postboksen fra appen; eldre servere sletter alle postbokser i appen. Selve enheten tilbakestilles ikke.</string>
+    <string name="svcTitle">Postboksens tjenester</string>
+    <string name="svcSub">Hva som virker, hva som ikke gjør det, og kontroll</string>
+    <string name="svcOk">Virker</string>
+    <string name="svcUnknown">Ikke kontrollert ennå</string>
+    <string name="svcNeedsAuth">Serveren godtok ikke påloggingen. Logg på igjen</string>
+    <string name="svcForbidden">Serveren nektet tilgang</string>
+    <string name="svcSilent">Serveren svarte ikke</string>
+    <string name="svcNone">Ikke funnet på serveren</string>
+    <string name="svcMailPim">E-post, kalender og kontakter</string>
+    <string name="svcCheckAll">Kontroller alt</string>
 </resources>

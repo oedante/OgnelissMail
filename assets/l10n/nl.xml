@@ -4725,4 +4725,14 @@
     <string name="mdmRuleSmimeEncrypt">Zakelijke e-mail wordt alleen versleuteld verzonden (S/MIME)</string>
     <string name="mdmRuleDlp">Bescherming tegen datalekken staat altijd aan</string>
     <string name="wipeScopeHint">Een Exchange-beheerder kan deze mailbox op afstand uit de app wissen; oudere servers wissen alle mailboxen in de app. Het apparaat zelf wordt niet gereset.</string>
+    <string name="svcTitle">Diensten van de mailbox</string>
+    <string name="svcSub">Wat werkt, wat niet, en controle</string>
+    <string name="svcOk">Werkt</string>
+    <string name="svcUnknown">Nog niet gecontroleerd</string>
+    <string name="svcNeedsAuth">De server heeft de aanmelding niet geaccepteerd. Meld je opnieuw aan</string>
+    <string name="svcForbidden">De server heeft de toegang geweigerd</string>
+    <string name="svcSilent">De server heeft niet gereageerd</string>
+    <string name="svcNone">Niet gevonden op de server</string>
+    <string name="svcMailPim">E-mail, agenda en contacten</string>
+    <string name="svcCheckAll">Alles controleren</string>
 </resources>

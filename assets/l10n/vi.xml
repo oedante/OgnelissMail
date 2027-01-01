@@ -4698,4 +4698,14 @@
     <string name="mdmRuleSmimeEncrypt">Thư công việc chỉ được gửi khi đã mã hóa (S/MIME)</string>
     <string name="mdmRuleDlp">Chống rò rỉ dữ liệu luôn bật</string>
     <string name="wipeScopeHint">Quản trị viên Exchange có thể xóa từ xa hộp thư này khỏi ứng dụng; các máy chủ cũ sẽ xóa mọi hộp thư trong ứng dụng. Bản thân thiết bị không bị đặt lại.</string>
+    <string name="svcTitle">Dịch vụ của hộp thư</string>
+    <string name="svcSub">Dịch vụ nào hoạt động, dịch vụ nào không, và kiểm tra</string>
+    <string name="svcOk">Đang hoạt động</string>
+    <string name="svcUnknown">Chưa kiểm tra</string>
+    <string name="svcNeedsAuth">Máy chủ không chấp nhận đăng nhập. Hãy đăng nhập lại</string>
+    <string name="svcForbidden">Máy chủ từ chối truy cập</string>
+    <string name="svcSilent">Máy chủ không phản hồi</string>
+    <string name="svcNone">Không tìm thấy trên máy chủ</string>
+    <string name="svcMailPim">Thư, lịch và danh bạ</string>
+    <string name="svcCheckAll">Kiểm tra tất cả</string>
 </resources>

@@ -22,6 +22,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../features/mail/providers/mail_providers.dart' show accountsProvider;
 import '../../data/providers/database_provider.dart';
 import '../../services/mail/engine/mail_engine_service.dart';
+import '../../services/mail/service_check.dart';
 import '../../services/mail/oauth/cross_platform_oauth.dart' show CrossPlatformOAuthService;
 import '../../services/mail/oauth/direct_oauth.dart' show DirectOAuth;
 import '../../services/security/bimi/bimi_service.dart' show BimiResolver, BimiStats;
@@ -187,6 +188,9 @@ class DiagnosticsReport {
           '${a.isImap ? ', цикл IDLE: ${IdleTuner.describe(a.id)}' : ''}'
           // Через VPN соединение рвётся за минуты (07.12.2026) — совет сразу в отчёте.
           '${a.isImap && IdleTuner.vpnHint(a.id) != null ? ' (${IdleTuner.vpnHint(a.id)})' : ''}'
+          ', службы: ${[
+            for (final s in ServiceCheck.servicesOf(a)) '${s.name} — ${ref.read(serviceCheckProvider).known(a, s).state.name}'
+          ].join(', ')}'
           '${a.authFailedAt != null ? ', требуется вход с ${a.authFailedAt}' : ''}'
           '${err != null ? ', последняя ошибка подключения: ${AppLogger.mask(err)}' : ''}');
     }

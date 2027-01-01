@@ -4725,4 +4725,14 @@
     <string name="mdmRuleSmimeEncrypt">E-mails de trabalho são enviados somente criptografados (S/MIME)</string>
     <string name="mdmRuleDlp">A proteção contra vazamento de dados fica sempre ativada</string>
     <string name="wipeScopeHint">Um administrador do Exchange pode apagar remotamente esta caixa de correio do app; servidores mais antigos apagam todas as caixas do app. O dispositivo em si não é redefinido.</string>
+    <string name="svcTitle">Serviços da caixa de correio</string>
+    <string name="svcSub">O que funciona, o que não, e verificação</string>
+    <string name="svcOk">Funcionando</string>
+    <string name="svcUnknown">Ainda não verificado</string>
+    <string name="svcNeedsAuth">O servidor não aceitou o login. Entre novamente</string>
+    <string name="svcForbidden">O servidor negou o acesso</string>
+    <string name="svcSilent">O servidor não respondeu</string>
+    <string name="svcNone">Não encontrado no servidor</string>
+    <string name="svcMailPim">E-mail, calendário e contatos</string>
+    <string name="svcCheckAll">Verificar tudo</string>
 </resources>

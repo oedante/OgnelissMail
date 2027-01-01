@@ -67,6 +67,7 @@ import '../../mail/providers/mail_providers.dart';
 import '../../mail/widgets/account_auth_banner.dart' show reauthenticateFlow;
 import '../providers/settings_provider.dart';
 import 'accounts_settings_screen.dart';
+import '../widgets/box_services.dart';
 import '../widgets/dav_pim_item.dart';
 import '../widgets/own_dav_items.dart';
 import '../../../widgets/common/text_scale_cap.dart';
@@ -498,6 +499,12 @@ class AccountScreen extends ConsumerWidget {
               title: l10n.tr('signInAgain'),
               subtitle: account.usesOAuthTokens ? null : l10n.tr('signInAgainDesc'),
               onTap: () => reauthenticateFlow(context, ref, account),
+            ),
+            SettingsItem(
+              icon: AppIcons.checklist,
+              title: l10n.tr('svcTitle'),
+              subtitle: l10n.tr('svcSub'),
+              onTap: () => unawaited(showBoxServices(context, account)),
             ),
             // Gmail (2.6.7): почта — по паролю приложения; календарь, контакты
             // и фото собеседников — через вход Google, здесь (или сразу при

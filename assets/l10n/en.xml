@@ -4725,4 +4725,14 @@
     <string name="mdmRuleSmimeEncrypt">Work mail is sent only encrypted (S/MIME)</string>
     <string name="mdmRuleDlp">Data leak protection is always on</string>
     <string name="wipeScopeHint">An Exchange administrator can remotely erase this mailbox from the app; older servers erase every mailbox in the app. The device itself is not reset.</string>
+    <string name="svcTitle">Mailbox services</string>
+    <string name="svcSub">What works, what doesn’t, and a check</string>
+    <string name="svcOk">Working</string>
+    <string name="svcUnknown">Not checked yet</string>
+    <string name="svcNeedsAuth">The server didn’t accept the sign-in. Sign in again</string>
+    <string name="svcForbidden">The server denied access</string>
+    <string name="svcSilent">The server didn’t respond</string>
+    <string name="svcNone">Not found on the server</string>
+    <string name="svcMailPim">Mail, calendar and contacts</string>
+    <string name="svcCheckAll">Check all</string>
 </resources>

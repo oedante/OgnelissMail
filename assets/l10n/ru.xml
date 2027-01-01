@@ -4779,4 +4779,14 @@
     <string name="mdmRuleSmimeEncrypt">Письма рабочих ящиков — только зашифрованные (S/MIME)</string>
     <string name="mdmRuleDlp">Защита от утечки данных включена всегда</string>
     <string name="wipeScopeHint">Администратор Exchange может удалённо стереть этот ящик из приложения, а старые серверы — сразу все ящики приложения. Само устройство не сбрасывается.</string>
+    <string name="svcTitle">Службы ящика</string>
+    <string name="svcSub">Что работает, а что нет, и проверка</string>
+    <string name="svcOk">Работает</string>
+    <string name="svcUnknown">Ещё не проверялось</string>
+    <string name="svcNeedsAuth">Сервер не принял вход. Войдите снова</string>
+    <string name="svcForbidden">Сервер отказал в доступе</string>
+    <string name="svcSilent">Сервер не ответил</string>
+    <string name="svcNone">На сервере не найдено</string>
+    <string name="svcMailPim">Почта, календарь и контакты</string>
+    <string name="svcCheckAll">Проверить всё</string>
 </resources>

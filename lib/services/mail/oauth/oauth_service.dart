@@ -225,7 +225,8 @@ class OAuthService {
   /// (синхронизация, push, отправка) ждут одно обновление: раньше каждый
   /// обновлял сам, и провайдеры с одноразовым refresh-токеном (Mail.ru,
   /// Yahoo) отзывали вход после второго обновления тем же токеном.
-  static final Map<String, Future<void>> _inflight = {};
+  /// Ответ — обновлялся ли токен (мог ещё действовать).
+  static final Map<String, Future<bool>> _inflight = {};
 
   /// Пауза после неудачного обновления: аккаунт → (до какого времени, причина).
   /// Без неё каждая синхронизация, каждый вход IMAP и каждый цикл push снова
@@ -249,9 +250,14 @@ class OAuthService {
       _cooldown.remove(account.id);
     }
     final running = _inflight[account.id];
-    if (running != null) return running;
-    final f = _ensureValidToken(account, force: force).then((_) {
+    if (running != null) {
+      // Идущий запрос мог увидеть, что срок не вышел, и ничего не обновить, а
+      // сервер этот токен уже отверг: тогда обновить всё-таки нужно.
+      return running.then((done) => done || !force ? null : ensureValidToken(account, force: true));
+    }
+    final f = _ensureValidToken(account, force: force).then((done) {
       _tempFailures.remove(account.id);
+      return done;
     });
     _inflight[account.id] = f;
     return f.whenComplete(() => _inflight.remove(account.id));
@@ -264,11 +270,19 @@ class OAuthService {
     return _secureStorage.getAccessToken(account.id);
   }
 
-  Future<void> _ensureValidToken(AccountModel account, {bool force = false}) async {
-    if (!account.usesOAuthTokens) return;
+  /// Вход тот же, с которым начали обновление. Пока шёл запрос, человек мог
+  /// войти заново или удалить ящик — ответ на прежний вход уже ничей.
+  Future<bool> _sameGrant(String accountId, String refreshToken) async {
+    if (await _secureStorage.getRefreshToken(accountId) == refreshToken) return true;
+    AppLogger.info('Обновление токена: вход за это время сменился — ответ не записан');
+    return false;
+  }
+
+  Future<bool> _ensureValidToken(AccountModel account, {bool force = false}) async {
+    if (!account.usesOAuthTokens) return false;
     final exp = await _secureStorage.getTokenExpiry(account.id) ?? account.tokenExpiry;
     if (!force && exp != null && DateTime.now().isBefore(exp.subtract(const Duration(minutes: 2)))) {
-      return;
+      return false;
     }
 
     final refreshToken = await _secureStorage.getRefreshToken(account.id);
@@ -288,6 +302,7 @@ class OAuthService {
       final direct = marker == null ? null : DirectOAuth.fromMarker(marker);
       if (direct != null) {
         final res = await DirectOAuth.refresh(direct, refreshToken);
+        if (!await _sameGrant(account.id, refreshToken)) return true;
         await _secureStorage.saveOAuthTokens(
           accountId: account.id,
           accessToken: res.accessToken,
@@ -295,7 +310,7 @@ class OAuthService {
           expiry: res.expiry,
         );
         AppLogger.info('Token refreshed (${direct.provider}, без сервера входа): ${account.email}');
-        return;
+        return true;
       }
       // Сервер входа с 2.5.5 — только для Яндекса (Windows и Linux; там же
       // обновляются и прежние ящики Яндекса). Токен Google или Microsoft,
@@ -304,6 +319,7 @@ class OAuthService {
       final proxy = OAuthProxyClient(_secureStorage);
       if (account.type == AccountType.yandex && proxy.isEnabled && provider != null) {
         final res = await proxy.refreshWithBlob(refreshToken, provider);
+        if (!await _sameGrant(account.id, refreshToken)) return true;
         await _secureStorage.saveOAuthTokens(
           accountId: account.id,
           accessToken: res.accessToken,
@@ -311,12 +327,14 @@ class OAuthService {
           expiry: res.expiresAt,
         );
         AppLogger.info('Token refreshed (сервер входа, Яндекс): ${account.email}');
-        return;
+        return true;
       }
       AppLogger.warning('Token refresh: ${account.email} — вход был через сервер входа ($provider), '
           'теперь вход в эту службу напрямую — нужен повторный вход');
       throw const OAuthRefreshFailure('вход был через сервер входа Ogneliss, теперь — напрямую у службы', needsSignIn: true);
     } on OAuthRefreshFailure catch (e) {
+      // Отказ прежнему входу — не новому.
+      if (!await _sameGrant(account.id, refreshToken)) return true;
       // Пауза: отозванный вход — 2 мин (синхронизация перепроверяет его
       // через 3 мин и только тогда просит войти заново; дальше ящик с
       // отметкой «требуется вход» не синхронизируется), сбой прокси или

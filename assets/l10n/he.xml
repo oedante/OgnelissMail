@@ -4750,4 +4750,14 @@
     <string name="mdmRuleSmimeEncrypt">דואר עבודה נשלח רק מוצפן (S/MIME)</string>
     <string name="mdmRuleDlp">ההגנה מפני דליפת נתונים פעילה תמיד</string>
     <string name="wipeScopeHint">מנהל Exchange יכול למחוק מרחוק את תיבת הדואר הזו מהאפליקציה; שרתים ישנים מוחקים את כל התיבות באפליקציה. המכשיר עצמו אינו מאופס.</string>
+    <string name="svcTitle">שירותי התיבה</string>
+    <string name="svcSub">מה עובד, מה לא, ובדיקה</string>
+    <string name="svcOk">עובד</string>
+    <string name="svcUnknown">עדיין לא נבדק</string>
+    <string name="svcNeedsAuth">השרת לא קיבל את הכניסה. יש להיכנס שוב</string>
+    <string name="svcForbidden">השרת דחה את הגישה</string>
+    <string name="svcSilent">השרת לא הגיב</string>
+    <string name="svcNone">לא נמצא בשרת</string>
+    <string name="svcMailPim">דואר, יומן ואנשי קשר</string>
+    <string name="svcCheckAll">בדיקת הכול</string>
 </resources>

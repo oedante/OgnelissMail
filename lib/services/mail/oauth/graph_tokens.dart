@@ -146,6 +146,8 @@ class GraphTokens {
         final res = await proxy.refreshWithBlob(rt, 'exchange', resource: 'graph');
         (accessToken, expiry, next) = (res.accessToken, res.expiresAt, res.rt);
       }
+      // Ящик за это время удалён или вошёл заново — ответ уже ничей.
+      if (await _storage.getRefreshToken(a.id) != rt) return null;
       await _storage.write('gat_${a.id}', accessToken);
       await _storage.write('gexp_${a.id}', expiry.toIso8601String());
       // Microsoft может прислать новый refresh-токен — он же и у ActiveSync.

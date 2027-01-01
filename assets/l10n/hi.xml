@@ -4724,4 +4724,14 @@
     <string name="mdmRuleSmimeEncrypt">कार्य ईमेल केवल एन्क्रिप्टेड भेजे जाते हैं (S/MIME)</string>
     <string name="mdmRuleDlp">डेटा लीक से सुरक्षा हमेशा चालू रहती है</string>
     <string name="wipeScopeHint">Exchange व्यवस्थापक इस मेलबॉक्स को ऐप से दूर से मिटा सकता है; पुराने सर्वर ऐप के सभी मेलबॉक्स मिटा देते हैं। डिवाइस रीसेट नहीं होता।</string>
+    <string name="svcTitle">मेलबॉक्स की सेवाएँ</string>
+    <string name="svcSub">क्या चल रहा है, क्या नहीं, और जाँच</string>
+    <string name="svcOk">काम कर रही है</string>
+    <string name="svcUnknown">अभी जाँच नहीं हुई</string>
+    <string name="svcNeedsAuth">सर्वर ने साइन इन स्वीकार नहीं किया। फिर से साइन इन करें</string>
+    <string name="svcForbidden">सर्वर ने पहुँच अस्वीकार की</string>
+    <string name="svcSilent">सर्वर ने जवाब नहीं दिया</string>
+    <string name="svcNone">सर्वर पर नहीं मिली</string>
+    <string name="svcMailPim">मेल, कैलेंडर और संपर्क</string>
+    <string name="svcCheckAll">सब जाँचें</string>
 </resources>

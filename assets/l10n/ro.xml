@@ -4752,4 +4752,14 @@
     <string name="mdmRuleSmimeEncrypt">E-mailurile de serviciu se trimit doar criptate (S/MIME)</string>
     <string name="mdmRuleDlp">Protecția împotriva scurgerilor de date este mereu activă</string>
     <string name="wipeScopeHint">Un administrator Exchange poate șterge de la distanță această căsuță din aplicație; serverele mai vechi șterg toate căsuțele din aplicație. Dispozitivul în sine nu este resetat.</string>
+    <string name="svcTitle">Serviciile căsuței</string>
+    <string name="svcSub">Ce funcționează, ce nu, și verificare</string>
+    <string name="svcOk">Funcționează</string>
+    <string name="svcUnknown">Încă neverificat</string>
+    <string name="svcNeedsAuth">Serverul nu a acceptat autentificarea. Autentifică-te din nou</string>
+    <string name="svcForbidden">Serverul a refuzat accesul</string>
+    <string name="svcSilent">Serverul nu a răspuns</string>
+    <string name="svcNone">Nu a fost găsit pe server</string>
+    <string name="svcMailPim">E-mail, calendar și contacte</string>
+    <string name="svcCheckAll">Verifică tot</string>
 </resources>

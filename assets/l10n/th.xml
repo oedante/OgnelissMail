@@ -4698,4 +4698,14 @@
     <string name="mdmRuleSmimeEncrypt">อีเมลงานส่งได้เฉพาะแบบเข้ารหัส (S/MIME)</string>
     <string name="mdmRuleDlp">การป้องกันข้อมูลรั่วไหลเปิดอยู่เสมอ</string>
     <string name="wipeScopeHint">ผู้ดูแลระบบ Exchange สามารถลบกล่องจดหมายนี้ออกจากแอปจากระยะไกลได้ ส่วนเซิร์ฟเวอร์รุ่นเก่าจะลบกล่องจดหมายทั้งหมดในแอป ตัวอุปกรณ์จะไม่ถูกรีเซ็ต</string>
+    <string name="svcTitle">บริการของกล่องจดหมาย</string>
+    <string name="svcSub">สิ่งที่ใช้งานได้ สิ่งที่ใช้ไม่ได้ และการตรวจสอบ</string>
+    <string name="svcOk">ใช้งานได้</string>
+    <string name="svcUnknown">ยังไม่ได้ตรวจสอบ</string>
+    <string name="svcNeedsAuth">เซิร์ฟเวอร์ไม่ยอมรับการลงชื่อเข้าใช้ โปรดลงชื่อเข้าใช้อีกครั้ง</string>
+    <string name="svcForbidden">เซิร์ฟเวอร์ปฏิเสธการเข้าถึง</string>
+    <string name="svcSilent">เซิร์ฟเวอร์ไม่ตอบสนอง</string>
+    <string name="svcNone">ไม่พบบนเซิร์ฟเวอร์</string>
+    <string name="svcMailPim">อีเมล ปฏิทิน และผู้ติดต่อ</string>
+    <string name="svcCheckAll">ตรวจสอบทั้งหมด</string>
 </resources>

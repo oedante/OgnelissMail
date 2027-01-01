@@ -4758,4 +4758,14 @@
     <string name="mdmRuleSmimeEncrypt">Pracovní pošta se odesílá jen šifrovaně (S/MIME)</string>
     <string name="mdmRuleDlp">Ochrana před únikem dat je vždy zapnutá</string>
     <string name="wipeScopeHint">Správce Exchange může tuto schránku z aplikace vzdáleně vymazat; starší servery vymažou všechny schránky v aplikaci. Samotné zařízení se neresetuje.</string>
+    <string name="svcTitle">Služby schránky</string>
+    <string name="svcSub">Co funguje, co ne, a kontrola</string>
+    <string name="svcOk">Funguje</string>
+    <string name="svcUnknown">Zatím nezkontrolováno</string>
+    <string name="svcNeedsAuth">Server přihlášení nepřijal. Přihlaste se znovu</string>
+    <string name="svcForbidden">Server odepřel přístup</string>
+    <string name="svcSilent">Server neodpověděl</string>
+    <string name="svcNone">Na serveru nenalezeno</string>
+    <string name="svcMailPim">Pošta, kalendář a kontakty</string>
+    <string name="svcCheckAll">Zkontrolovat vše</string>
 </resources>

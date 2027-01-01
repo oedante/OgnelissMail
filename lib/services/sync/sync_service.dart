@@ -67,7 +67,7 @@ import '../background/background_alarm.dart';
 import '../../services/mail/imap/imap_reconcile.dart';
 import '../../services/mail/imap/imap_service.dart';
 import '../../services/mail/engine/mail_engine_service.dart';
-import 'package:mail_engine/mail_engine.dart' show Preheader;
+import 'package:mail_engine/mail_engine.dart' show ImapNoRight, Preheader;
 import '../../services/notifications/notification_service.dart';
 import '../../services/notifications/notification_text.dart';
 import '../../services/notifications/ios_notify_extension.dart';
@@ -5471,6 +5471,14 @@ class SyncService {
           await (db.delete(db.syncQueue)..where((q) => q.id.equals(op.id))).go();
           continue;
         }
+        // Права на папку нет (общая папка IMAP) — повтор ничего не изменит:
+        // возвращаем письму серверное состояние сразу.
+        if (e is ImapNoRight || RegExp(r'\[(NOPERM|READ-ONLY)\]', caseSensitive: false).hasMatch('$e')) {
+          AppLogger.info('Операция ${op.operationType}: нет права на папку — откачена');
+          await _rollbackFailedOp(db, account, op);
+          await (db.delete(db.syncQueue)..where((q) => q.id.equals(op.id))).go();
+          continue;
+        }
         await (db.update(db.syncQueue)..where((q) => q.id.equals(op.id))).write(SyncQueueCompanion(
           retryCount: Value(op.retryCount + 1),
           lastAttemptAt: Value(DateTime.now()),
@@ -5554,7 +5562,12 @@ class SyncService {
         await _prefs.remove(_ewsDeltaKey(account.id, folderId));
         await _prefs.remove('${_ewsDeltaKey(account.id, folderId)}_fails');
       }
-      // IMAP: окно последних писем сверяется при каждой синхронизации.
+      // IMAP: быстрый способ (CONDSTORE) не заметил бы письма, стёртого
+      // только на устройстве, — следующий проход полный, он догружает
+      // недостающие.
+      final key = 'imap_state:${account.id}:$folderId';
+      final state = ImapFolderState.fromJson(_prefs.getString(key));
+      if (state != null) await _prefs.setString(key, jsonEncode(state.copyWith(fullAt: 0).toJson()));
     } catch (e) {
       AppLogger.warning('Сброс синхронизации папки $folderId: $e');
     }
@@ -5571,6 +5584,25 @@ class SyncService {
   @visibleForTesting
   static bool rejectedOpNeedsNotice(String operationType) =>
       operationType == 'upsert_task' || operationType == 'upsert_contact';
+
+  /// IMAP: вернуть одно письмо, которое сервер не дал удалить. Общая сверка
+  /// папки не догружает писем старше самого старого на устройстве.
+  Future<bool> _bringBackImap(AppDatabase db, AccountModel account, String folderId, String emailId) async {
+    if (account.usesEas || account.usesEws || account.isExchange) return false;
+    final uid = int.tryParse(emailId.substring(emailId.lastIndexOf(':') + 1));
+    final row = await (db.select(db.folders)
+          ..where((f) => f.accountId.equals(account.id) & f.id.equals(folderId)))
+        .getSingleOrNull();
+    if (uid == null || row == null) return false;
+    try {
+      final back = await _ref.read(imapServiceProvider).fetchByUids(account, folderId: folderId, uids: [uid]);
+      if (back.isNotEmpty) await _batchSaveEmails(db, account.id, folderFromRow(row), back);
+      return true;
+    } catch (e) {
+      AppLogger.info('IMAP: письмо вернётся при следующей проверке папки: $e');
+      return false;
+    }
+  }
 
   /// Откат локальной правки, которую сервер так и не принял.
   Future<void> _rollbackFailedOp(AppDatabase db, AccountModel account, SyncQueueData op) async {
@@ -5598,7 +5630,9 @@ class SyncService {
           // Строки письма уже нет, а на сервере оно осталось. Синхронизация
           // папки начинается заново — письмо вернётся в клиент.
           final folderId = p['folderId'] as String?;
-          if (folderId != null && folderId.isNotEmpty) await _resetFolderSync(account, folderId);
+          if (folderId == null || folderId.isEmpty) break;
+          if (await _bringBackImap(db, account, folderId, op.targetId)) break;
+          await _resetFolderSync(account, folderId);
           break;
         default:
           await _clearLocalMark(db, account.id, op.targetId);

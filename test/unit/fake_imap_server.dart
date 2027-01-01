@@ -63,6 +63,9 @@ class FakeMailbox {
   /// диапазона (отдельным запросом по одному UID — отдаёт).
   final skipInRange = <int>{};
 
+  /// Права ящика на папку (ответ MYRIGHTS); null — все.
+  String? rights;
+
   /// Письма, которые сервер показывает.
   List<FakeMessage> get visible => [for (final m in messages) if (!m.hidden) m];
 
@@ -342,6 +345,20 @@ class _Conn {
         }
         msg.modSeq++;
       }
+      _ok(tag);
+    } else if (upper.startsWith('MYRIGHTS ')) {
+      final name = RegExp(r'"(.*)"$').firstMatch(cmd)?.group(1);
+      final b = srv.boxes[name];
+      if (b == null) {
+        write('$tag NO no such mailbox');
+      } else {
+        write('* MYRIGHTS "$name" ${b.rights ?? 'lrswipkxtea'}');
+        _ok(tag);
+      }
+    } else if (upper.startsWith('UID COPY ')) {
+      final m = RegExp(r'^UID COPY (\d+) "([^"]*)"$', caseSensitive: false).firstMatch(cmd);
+      final msg = _selected?.messages.where((x) => x.uid == int.parse(m!.group(1)!)).firstOrNull;
+      if (msg != null) srv.boxes[m!.group(2)]!.add(msg.subject, flags: msg.flags, messageId: msg.messageId);
       _ok(tag);
     } else if (upper.startsWith('UID MOVE ')) {
       // UID MOVE 7 "Папка" — один UID; ответ с COPYUID (UIDPLUS).

@@ -12,6 +12,7 @@ export 'src/transport/graph_engine.dart';
 export 'src/transport/imap_smtp_engine.dart';
 export 'src/transport/tolerant_smtp_client.dart';
 export 'src/transport/notify_imap_client.dart';
+export 'src/transport/imap_rights.dart';
 export 'src/transport/tolerant_imap_client.dart';
 export 'src/transport/wire_mailbox.dart';
 export 'src/transport/net_proxy.dart';

@@ -30,8 +30,10 @@ import 'package:mail_engine/mail_engine.dart'
     show
         asciiDomainOf,
         DsnRequest,
+        ImapNoRight,
         ImapNotifyChange,
         ImapNotifyRejected,
+        ImapRights,
         MimeInlineImages,
         NotifyImapClient,
         Preheader,
@@ -3541,8 +3543,35 @@ class ImapService {
   // удаление (с EXPUNGE!) применялись к совсем другому письму. Ошибки
   // больше не глотаются — иначе офлайн-очередь считала операцию выполненной.
 
+  /// Права на папки (общие папки Dovecot, SOGo): без проверки сервер без MOVE
+  /// копировал письмо в корзину, отказывал в пометке, и каждый повтор добавлял
+  /// ещё копию; «прочитано» без права сервер молча не сохранял.
+  final _rights = <String, ({ImapRights? rights, DateTime at})>{};
+
+  /// Ящики, сервер которых не ответил на MYRIGHTS, — больше не спрашиваем.
+  final _noRights = <String>{};
+  static const _rightsFor = Duration(minutes: 10);
+
+  Future<void> _need(AccountModel account, ImapClient client, String folderId, String action,
+      bool Function(ImapRights) ok) async {
+    if (client is! TolerantImapClient || folderId.toUpperCase() == 'INBOX' || _noRights.contains(account.id)) return;
+    final key = '${account.id}|$folderId';
+    var known = _rights[key];
+    if (known == null || DateTime.now().difference(known.at) > _rightsFor) {
+      try {
+        known = _rights[key] = (rights: await client.myRights(folderId), at: DateTime.now());
+      } on TimeoutException {
+        _noRights.add(account.id);
+        rethrow;
+      }
+    }
+    final r = known.rights;
+    if (r != null && !ok(r)) throw ImapNoRight(action);
+  }
+
   Future<void> markAsRead(AccountModel account, {required String folderId, required String uid, required bool isRead}) {
     return _withClient(account, (client) async {
+      await _need(account, client, folderId, 'seen', (r) => r.canSeen);
       await client.selectWirePath(folderId);
       await client.uidStore(MessageSequence.fromId(_uidInt(uid), isUid: true), [MessageFlags.seen],
           action: isRead ? StoreAction.add : StoreAction.remove, silent: true);
@@ -3551,6 +3580,7 @@ class ImapService {
 
   Future<void> flagEmail(AccountModel account, {required String folderId, required String uid, required bool isFlagged}) {
     return _withClient(account, (client) async {
+      await _need(account, client, folderId, 'flag', (r) => r.canFlag);
       await client.selectWirePath(folderId);
       await client.uidStore(MessageSequence.fromId(_uidInt(uid), isUid: true), [MessageFlags.flagged],
           action: isFlagged ? StoreAction.add : StoreAction.remove, silent: true);
@@ -3652,6 +3682,8 @@ class ImapService {
     // идут параллельно и не должны путать id друг друга.
     String? newId;
     await _withClient(account, (client) async {
+      await _need(account, client, fromFolderId, 'remove', (r) => r.canRemove);
+      await _need(account, client, toFolderId, 'insert', (r) => r.canInsert);
       await client.selectWirePath(fromFolderId);
       final seq = MessageSequence.fromId(_uidInt(uid), isUid: true);
       final target = client.wireMailbox(toFolderId);
@@ -3693,6 +3725,7 @@ class ImapService {
       return;
     }
     await _withClient(account, (client) async {
+      await _need(account, client, folderId, 'remove', (r) => r.canRemove);
       await client.selectWirePath(folderId);
       final seq = MessageSequence.fromId(_uidInt(uid), isUid: true);
       if (hard && await _gmailPurge(account, client, seq, folderId)) return;
@@ -3923,7 +3956,7 @@ class ImapFolderState {
     this.fullAt,
   });
 
-  ImapFolderState copyWith({bool? historyDone, int? syncDays, int? minUid}) => ImapFolderState(
+  ImapFolderState copyWith({bool? historyDone, int? syncDays, int? minUid, int? fullAt}) => ImapFolderState(
         uidValidity: uidValidity,
         minUid: minUid ?? this.minUid,
         maxUid: maxUid,
@@ -3932,7 +3965,7 @@ class ImapFolderState {
         highestModSeq: highestModSeq,
         exists: exists,
         uidNext: uidNext,
-        fullAt: fullAt,
+        fullAt: fullAt ?? this.fullAt,
       );
 
   /// Изменения, которые на этот раз не применены (у писем есть локальные

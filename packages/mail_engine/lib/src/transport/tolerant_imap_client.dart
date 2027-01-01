@@ -29,6 +29,7 @@ import 'package:enough_mail/enough_mail.dart' as em;
 // ignore: implementation_imports
 import 'package:enough_mail/src/private/util/client_base.dart' show ConnectionInfo;
 
+import 'imap_rights.dart';
 import 'net_proxy.dart';
 
 /// Строка ответа сервера, которую enough_mail не смог разобрать.
@@ -160,6 +161,34 @@ class TolerantImapClient extends em.ImapClient {
     } catch (_) {}
   }
 
+  // ── Права на папку (RFC 4314) ──
+  //
+  // Команды MYRIGHTS в enough_mail нет; пишем её открытым writeText со своей
+  // меткой, как NOTIFY. Соединение в этот момент свободно: операции ящика
+  // идут по одной (ImapService._withClient).
+
+  String _rightsTag = '';
+  int _rightsSeq = 0;
+  Completer<ImapRights?>? _rightsDone;
+  ImapRights? _rights;
+
+  /// Права ящика на папку [wirePath] (путь как в LIST). null — сервер прав не
+  /// называет. Нет ответа за [timeout] — TimeoutException: соединение после
+  /// этого закрыть.
+  Future<ImapRights?> myRights(String wirePath, {Duration timeout = const Duration(seconds: 15)}) async {
+    if (!serverInfo.supports('ACL') || !wirePath.codeUnits.every((c) => c >= 0x20 && c < 0x7f)) return null;
+    final done = _rightsDone = Completer<ImapRights?>();
+    _rightsTag = 'ognr${++_rightsSeq}';
+    _rights = null;
+    try {
+      final quoted = wirePath.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
+      await writeText('$_rightsTag MYRIGHTS "$quoted"', null, timeout);
+      return await done.future.timeout(timeout);
+    } finally {
+      _rightsDone = null;
+    }
+  }
+
   /// Не больше стольких сбоев хранится до [takeParseFailures].
   static const maxKept = 200;
 
@@ -180,6 +209,20 @@ class TolerantImapClient extends em.ImapClient {
   @override
   void onServerResponse(imapResponse) {
     final text = imapResponse.parseText;
+    final rights = _rightsDone;
+    if (rights != null) {
+      final r = ImapRights.parse(text);
+      if (r != null) {
+        _rights = r;
+        return;
+      }
+      if (text.startsWith('$_rightsTag ')) {
+        if (!rights.isCompleted) {
+          rights.complete(text.substring(_rightsTag.length + 1).toUpperCase().startsWith('OK') ? _rights : null);
+        }
+        return;
+      }
+    }
     try {
       super.onServerResponse(imapResponse);
     } catch (e) {

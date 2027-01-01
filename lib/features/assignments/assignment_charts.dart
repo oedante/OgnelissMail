@@ -33,7 +33,7 @@ class ChartCard extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.s),
       elevation: 0,
       color: theme.colorScheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card)),
+      shape: RoundedRectangleBorder(borderRadius: Radii.cardAll),
       child: Padding(
         padding: const EdgeInsets.all(Space.l),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -78,7 +78,7 @@ class StatTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.s),
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(Radii.card),
+          borderRadius: Radii.cardAll,
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text(label, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
@@ -161,7 +161,7 @@ class StatusSplitBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   decoration: BoxDecoration(
                     color: assignmentStatusColor(parts[i].$1, context),
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: Radii.tinyAll,
                   ),
                   // Доля — только если помещается (иначе — в легенде).
                   child: w * parts[i].$2 / total >= 40
@@ -251,7 +251,7 @@ class PeopleBars extends StatelessWidget {
                     child: Container(
                       width: (width * segs[i].$1 / total).clamp(2.0, box.maxWidth),
                       height: 8,
-                      decoration: BoxDecoration(color: segs[i].$2, borderRadius: BorderRadius.circular(4)),
+                      decoration: BoxDecoration(color: segs[i].$2, borderRadius: Radii.tinyAll),
                     ),
                   ),
                 ],

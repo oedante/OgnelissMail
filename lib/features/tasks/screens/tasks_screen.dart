@@ -860,7 +860,7 @@ class _TaskTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
         decoration: BoxDecoration(
           color: AppTheme.getTagColor(tag).withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: Radii.tinyAll,
         ),
         child: Text(tag, style: TextStyle(fontSize: 10.5, color: AppTheme.getTagColor(tag))),
       ));
@@ -1019,6 +1019,7 @@ class _QuickAddBarState extends State<_QuickAddBar> {
                   ),
                   DictationButton(field: _dictation),
                   IconButton.filled(
+                    style: IconButton.styleFrom(shape: Radii.buttonShape),
                     tooltip: l10n.tr('add'),
                     onPressed: _submit,
                     icon: const Icon(AppIcons.arrow_upward),

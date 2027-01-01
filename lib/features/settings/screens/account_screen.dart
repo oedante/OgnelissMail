@@ -1059,7 +1059,7 @@ class AccountScreen extends ConsumerWidget {
                   const SizedBox(height: Space.m),
                   // Образец шапки — как она будет выглядеть в списке писем.
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: Radii.chipAll,
                     child: Container(
                       constraints: const BoxConstraints(minHeight: 56),
                       decoration: ShapeDecoration(
@@ -1446,7 +1446,7 @@ class _AccountSwitcher extends ConsumerWidget {
                 button: true,
                 child: InkWell(
                   key: ValueKey('account_switch_${a.id}'),
-                  borderRadius: BorderRadius.circular(Radii.chip),
+                  borderRadius: Radii.chipAll,
                   onTap: a.id == current.id
                       ? null
                       : () => context.replace('/settings/account/${Uri.encodeComponent(a.id)}',
@@ -1457,7 +1457,7 @@ class _AccountSwitcher extends ConsumerWidget {
                     padding: const EdgeInsets.fromLTRB(Space.s, Space.xs, Space.m, Space.xs),
                     decoration: BoxDecoration(
                       color: a.id == current.id ? scheme.secondaryContainer : null,
-                      borderRadius: BorderRadius.circular(Radii.chip),
+                      borderRadius: Radii.chipAll,
                       border: Border.all(color: a.id == current.id ? scheme.secondaryContainer : scheme.outlineVariant),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1622,7 +1622,7 @@ void _pickComposeStyle(BuildContext context, WidgetRef ref, String accountId) {
                 padding: const EdgeInsets.all(Space.m),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: Radii.smallAll,
                 ),
                 child: Text(
                   l10n.tr('composeStyleSample'),

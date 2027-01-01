@@ -134,7 +134,7 @@ class _EventCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
         border: Border.all(color: color.withValues(alpha: 0.4)),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: Radii.chipAll,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

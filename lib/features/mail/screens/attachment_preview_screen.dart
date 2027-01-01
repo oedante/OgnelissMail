@@ -85,6 +85,7 @@ import '../../../core/platform/app_share.dart';
 import '../../../widgets/ui/app_menu_button.dart';
 import '../../../core/utils/motion.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/common/org_selection.dart';
 
 enum _Kind { image, pdf, text, pass, mail, zip, document, contact, calendar, other }
 
@@ -757,7 +758,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
       return SingleChildScrollView(
         padding: const EdgeInsets.all(Space.l),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: Radii.smallAll,
           child: MailHtmlView(
             key: ValueKey('mail_${Theme.of(context).brightness.name}'),
             document: _emailDoc ??= MailHtmlDocument.build(html, allowRemoteImages: false),
@@ -858,7 +859,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
         if (t == null) return const LoadingCenter();
         return SingleChildScrollView(
           padding: const EdgeInsets.all(Space.l),
-          child: SelectableText(t,
+          child: LetterText(t,
               style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
         );
 
@@ -930,7 +931,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
         if (note != null) Padding(padding: const EdgeInsets.only(bottom: Space.m), child: note),
         if (mailDoc != null)
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: Radii.smallAll,
             child: MailHtmlView(
               key: ValueKey('doc_${i}_${theme.brightness.name}'),
               document: mailDoc,
@@ -958,7 +959,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
     final muted = theme.colorScheme.onSurfaceVariant;
     return Container(
       padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.xs, Space.xs),
-      decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHigh, borderRadius: Radii.smallAll),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(AppIcons.article, size: 18, color: muted),
@@ -1013,7 +1014,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
             Row(children: [
               if (p.logo != null) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(Space.xs),
+                  borderRadius: Radii.tinyAll,
                   child: Image.memory(p.logo!, height: 32, errorBuilder: (_, _, _) => const SizedBox.shrink()),
                 ),
                 const SizedBox(width: Space.m),
@@ -1032,9 +1033,9 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(Space.m),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Space.s)),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: Radii.smallAll),
                 child: Column(children: [
-                  SelectableText(p.barcodeAltText?.isNotEmpty == true ? p.barcodeAltText! : p.barcodeMessage!,
+                  LetterText(p.barcodeAltText?.isNotEmpty == true ? p.barcodeAltText! : p.barcodeMessage!,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium?.copyWith(color: Colors.black, fontFamily: 'monospace')),
                   if ((p.barcodeFormat ?? '').isNotEmpty)
@@ -1057,7 +1058,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
         for (final f in p.back) ...[
           const SizedBox(height: Space.m),
           if (f.label.isNotEmpty) Text(f.label, style: theme.textTheme.labelLarge),
-          SelectableText(f.value, style: theme.textTheme.bodyMedium),
+          LetterText(f.value, style: theme.textTheme.bodyMedium),
         ],
         const SizedBox(height: Space.l),
         Text(l10n.tr('passNote'), style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
@@ -1174,7 +1175,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
                   child: Icon(icon, size: 18, color: muted, semanticLabel: label),
                 ),
               ),
-              Expanded(child: SelectableText(value, style: theme.textTheme.bodyMedium)),
+              Expanded(child: LetterText(value, style: theme.textTheme.bodyMedium)),
             ],
           ),
         );
@@ -1251,7 +1252,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.l),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: Radii.smallAll,
               child: MailHtmlView(
                 key: ValueKey('eml_${i}_${theme.brightness.name}_${identityHashCode(doc)}'),
                 document: doc,

@@ -218,7 +218,7 @@ class _TimeGridViewState extends State<TimeGridView> {
           for (final d in days)
             Expanded(
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: Radii.chipAll,
                 onTap: widget.onDayHeaderTap == null ? null : () => widget.onDayHeaderTap!(d),
                 child: Column(
                   children: [
@@ -312,12 +312,12 @@ class _TimeGridViewState extends State<TimeGridView> {
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
         color: c,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: Radii.tinyAll,
         child: QuickLongPress(
           onLongPress: widget.onEventLongPress == null ? null : () => widget.onEventLongPress!(e),
           tracker: HoldPointer.instance,
           child: InkWell(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: Radii.tinyAll,
           onTap: () => widget.onEventTap(e),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: 2),
@@ -437,7 +437,7 @@ class _TimeGridViewState extends State<TimeGridView> {
       child: Material(
         color: bg,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: Radii.tinyAll,
           side: outlined ? BorderSide(color: c, width: 1.2) : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,

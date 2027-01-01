@@ -157,7 +157,6 @@ class _GlassRim extends CustomPainter {
 class AppFab extends StatelessWidget {
   static const _size = 56.0;
   static const _smallSize = 40.0;
-  static const _radius = 20.0;
 
   final Widget icon;
 
@@ -194,7 +193,7 @@ class AppFab extends StatelessWidget {
     final scheme = theme.colorScheme;
     final fg = scheme.onPrimaryContainer;
     final height = _small ? _smallSize : _size;
-    final radius = BorderRadius.circular(_radius);
+    final radius = Radii.cardAll;
     final text = label;
     Widget body = GlassSurface(
       color: scheme.primaryContainer,

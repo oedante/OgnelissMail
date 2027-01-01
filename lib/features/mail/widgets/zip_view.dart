@@ -493,6 +493,8 @@ class _ZipViewState extends State<ZipView> {
               TextField(
                 controller: _pw,
                 obscureText: !_pwVisible,
+                autocorrect: false,
+                enableSuggestions: false,
                 autofocus: true,
                 enabled: !_checking,
                 textInputAction: TextInputAction.done,

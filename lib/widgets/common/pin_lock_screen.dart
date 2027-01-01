@@ -55,9 +55,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
     final pinState = ref.watch(pinLockProvider);
 
     final blocked = pinState.isBlocked;
-    final left = blocked
-        ? pinState.blockedUntil!.difference(DateTime.now()).inSeconds + 1
-        : 0;
+    final left = blocked ? pinState.blockedLeft.inSeconds + 1 : 0;
     return Focus(
       focusNode: _focus,
       autofocus: true,
@@ -153,7 +151,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
             padding: const EdgeInsets.symmetric(horizontal: Space.m),
             child: InkWell(
               onTap: () => _onKeyTap(key),
-              borderRadius: BorderRadius.circular(40),
+              customBorder: const CircleBorder(),
               child: Container(
                 width: 72, height: 72,
                 alignment: Alignment.center,

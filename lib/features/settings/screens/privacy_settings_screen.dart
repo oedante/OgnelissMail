@@ -22,7 +22,6 @@ import '../../../widgets/common/readable_width.dart';
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/ui/settings_group.dart';
 import '../providers/widget_prefs.dart' show widgetTitlesWithPinProvider;
-import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../widgets/ui/app_dialog.dart';
 
 class PrivacySettingsScreen extends ConsumerWidget {
@@ -56,7 +55,7 @@ class PrivacySettingsScreen extends ConsumerWidget {
                         if (v) {
                           _showSetPinDialog(context, ref, l10n);
                         } else {
-                          unawaited(_removePin(context, ref, l10n));
+                          _showRemovePinDialog(context);
                         }
                       },
               ),
@@ -87,14 +86,10 @@ class PrivacySettingsScreen extends ConsumerWidget {
     );
   }
 
-  /// Выключить PIN-код — с вопросом: раньше его снимало одно касание
-  /// (26.12.2026).
-  Future<void> _removePin(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
-    final pin = ref.read(pinLockProvider.notifier);
-    if (await confirmDestructive(context,
-        title: l10n.tr('pinRemoveQ'), message: l10n.tr('pinRemoveBody'), action: l10n.tr('turnOff'))) {
-      await pin.removePin();
-    }
+  /// Выключить PIN-код — только зная его (ревизия 2027, этап 2): чужие руки
+  /// у открытого приложения иначе снимали защиту двумя касаниями.
+  void _showRemovePinDialog(BuildContext context) {
+    unawaited(showAppDialog<void>(context: context, builder: (_) => const RemovePinDialog()));
   }
 
   void _showSetPinDialog(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
@@ -182,6 +177,101 @@ class _SetPinDialogState extends ConsumerState<SetPinDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
         FilledButton(onPressed: () => unawaited(_save(l10n)), child: Text(l10n.save)),
+      ],
+    );
+  }
+}
+
+/// Выключить PIN-код: ввести его или подтвердить отпечатком (лицом). Ошибки
+/// считаются вместе с экраном входа — пауза после пяти общая.
+class RemovePinDialog extends ConsumerStatefulWidget {
+  const RemovePinDialog({super.key});
+
+  @override
+  ConsumerState<RemovePinDialog> createState() => _RemovePinDialogState();
+}
+
+class _RemovePinDialogState extends ConsumerState<RemovePinDialog> {
+  final _pin = TextEditingController();
+  bool _busy = false;
+  bool _wrong = false;
+
+  @override
+  void dispose() {
+    _pin.dispose();
+    super.dispose();
+  }
+
+  Future<void> _remove(Future<bool> Function(PinLockNotifier pin) check) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final pin = ref.read(pinLockProvider.notifier);
+    var ok = false;
+    try {
+      ok = await check(pin);
+      if (ok) await pin.removePin();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    if (ok && mounted) Navigator.of(context).pop();
+  }
+
+  void _byPin() => unawaited(_remove((pin) async {
+        final ok = await pin.verifyPin(_pin.text);
+        if (!ok && mounted) {
+          _pin.clear();
+          setState(() => _wrong = true);
+        }
+        return ok;
+      }));
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(pinLockProvider);
+    final error = state.isBlocked
+        ? '${l10n.tr('blockedUseBiometrics')} (${state.blockedLeft.inSeconds + 1}s)'
+        : _wrong
+            ? '${l10n.tr('wrongPin')} (${state.failedAttempts}/${PinLockNotifier.maxAttempts})'
+            : null;
+    final cs = Theme.of(context).colorScheme;
+    return AlertDialog(
+      title: Text(l10n.tr('pinRemoveQ')),
+      scrollable: true,
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(l10n.tr('pinRemoveBody')),
+        const SizedBox(height: Space.m),
+        TextField(
+          key: const ValueKey('pin_remove_field'),
+          controller: _pin,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          textInputAction: TextInputAction.done,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          maxLength: 6,
+          obscureText: true,
+          onChanged: (_) {
+            if (_wrong) setState(() => _wrong = false);
+          },
+          onSubmitted: (_) => _byPin(),
+          decoration: InputDecoration(labelText: l10n.tr('enterPin'), errorText: error, errorMaxLines: 3),
+        ),
+        // Код забыт, а вход по отпечатку работает — выключить можно и так.
+        if (ManagedPolicy.current.allowBiometrics)
+          TextButton.icon(
+            onPressed: _busy ? null : () => unawaited(_remove((pin) => pin.authenticateBiometric())),
+            icon: const Icon(AppIcons.fingerprint),
+            label: Text(l10n.tr('loginBiometric')),
+          ),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel)),
+        FilledButton(
+          key: const ValueKey('pin_remove_ok'),
+          style: FilledButton.styleFrom(backgroundColor: cs.error, foregroundColor: cs.onError),
+          onPressed: _busy || state.isBlocked ? null : _byPin,
+          child: Text(l10n.tr('turnOff')),
+        ),
       ],
     );
   }

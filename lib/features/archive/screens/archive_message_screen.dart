@@ -37,6 +37,7 @@ import '../../mail/widgets/mail_clipped_bar.dart';
 import '../../mail/widgets/mail_html_view.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/common/org_selection.dart';
 
 class ArchiveMessageScreen extends ConsumerStatefulWidget {
   final int id;
@@ -330,7 +331,7 @@ class _ArchiveMessageScreenState extends ConsumerState<ArchiveMessageScreen> {
                 child: Icon(icon, size: 18, color: muted, semanticLabel: label),
               ),
             ),
-            Expanded(child: SelectableText(value, style: theme.textTheme.bodyMedium)),
+            Expanded(child: LetterText(value, style: theme.textTheme.bodyMedium)),
           ]),
         );
     final files = [for (final a in m.attachments) if (!a.isInline) a];
@@ -372,7 +373,7 @@ class _ArchiveMessageScreenState extends ConsumerState<ArchiveMessageScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: Radii.smallAll,
                   child: MailHtmlView(
                     key: ValueKey('ogna_${widget.id}_${original ? 'original' : theme.brightness.name}'),
                     document: doc,

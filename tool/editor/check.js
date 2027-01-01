@@ -202,6 +202,32 @@ async function dictation(browser) {
   await p.context().close();
 }
 
+// Запрет копирования писем (MDM block_copy): цитата, открытая для правки, не
+// копируется, своё — как обычно.
+async function quoteGuard(browser) {
+  const p = await open(browser, 'light.html', 412, true);
+  const copy = (from, to) => p.evaluate(([from, to]) => {
+    const ed = hugerte.activeEditor;
+    const d = ed.getDoc();
+    const r = d.createRange();
+    r.setStart(d.getElementById(from).firstChild, 0);
+    const b = d.getElementById(to).firstChild;
+    r.setEnd(b, b.length);
+    ed.selection.setRng(r);
+    const data = new DataTransfer();
+    ed.getBody().dispatchEvent(new ClipboardEvent('copy', { clipboardData: data, bubbles: true, cancelable: true }));
+    return data.getData('text/plain');
+  }, [from, to]);
+  await p.evaluate(() => hugerte.activeEditor.setContent(
+    '<div id="own">Моё</div><div id="divRplyFwdMsg"><div id="head">От: Анна</div></div><div id="quote">Цитата</div>'));
+  check('копирование: без запрета', await copy('quote', 'quote'), 'Цитата');
+  await p.evaluate(() => window.OgnEditor.guardQuote());
+  check('копирование: своё при запрете', await copy('own', 'own'), 'Моё');
+  check('копирование: цитата при запрете', await copy('quote', 'quote'), '');
+  check('копирование: всё письмо при запрете', await copy('own', 'quote'), '');
+  await p.context().close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   await Promise.all([
@@ -210,6 +236,7 @@ async function dictation(browser) {
     selection(browser, false),
     selection(browser, true),
     dictation(browser),
+    quoteGuard(browser),
   ]);
   await browser.close();
   console.log(bad ? `не прошло: ${bad}` : 'всё в порядке');

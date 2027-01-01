@@ -392,7 +392,7 @@ class _GanttPainter extends CustomPainter {
       final b = _bar(i);
       if (b == null) continue;
       final s = b.s;
-      final r = RRect.fromRectAndRadius(b.bar, const Radius.circular(5));
+      final r = RRect.fromRectAndRadius(b.bar, Radius.circular(Radii.of(Radii.tiny)));
       final status = s.status;
       final late = status != _done && status != _cancelled && s.due != null && DateTime(s.due!.year, s.due!.month, s.due!.day).isBefore(today);
       final base = switch (status) {
@@ -470,7 +470,7 @@ class _GanttPainter extends CustomPainter {
       )..layout(maxWidth: 90);
       final o = Offset(at.dx, at.dy - tp.height / 2);
       canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(o.dx - 3, o.dy - 1, tp.width + 6, tp.height + 2), const Radius.circular(4)),
+          RRect.fromRectAndRadius(Rect.fromLTWH(o.dx - 3, o.dy - 1, tp.width + 6, tp.height + 2), Radius.circular(Radii.of(Radii.tiny))),
           Paint()..color = colors.surface.withValues(alpha: 0.85));
       tp.paint(canvas, o);
     }

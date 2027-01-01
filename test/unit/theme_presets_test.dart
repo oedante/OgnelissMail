@@ -129,10 +129,17 @@ void main() {
           final what = '${p.name}/$name/${tint.name}: фон ${bg.toStringAsFixed(1)}, '
               'чужое ${other.toStringAsFixed(1)}, своё ${mine.toStringAsFixed(1)}';
           // «Чтение» и AMOLED — ещё и с рамкой карточки.
-          final min = t.extension<OgnelissLook>()?.cardBorder ?? false ? 2.0 : 3.5;
+          // Порог 2,8 — как у белых карточек настроек на фоне экрана.
+          final min = t.extension<OgnelissLook>()?.cardBorder ?? false ? 2.0 : 2.8;
           expect((bg - other).abs(), greaterThan(min), reason: what);
           expect((bg - mine).abs(), greaterThan(3.5), reason: what);
           expect((other - mine).abs(), greaterThan(3.5), reason: what);
+          // Беседа — не темнее самого экрана на глаз (замечание владельца
+          // 02.01.2027: «в теме слишком тёмный фон»; было на 3–5 темнее).
+          if (name.startsWith('light')) {
+            final screen = light(t.scaffoldBackgroundColor);
+            expect(screen - bg, lessThan(1.6), reason: '$what, экран ${screen.toStringAsFixed(1)}');
+          }
         }
       }
     }

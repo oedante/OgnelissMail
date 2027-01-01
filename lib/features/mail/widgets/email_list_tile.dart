@@ -318,7 +318,7 @@ class EmailListTile extends ConsumerWidget {
               color: accountMark != null
                   ? Color(accountMark.color).withValues(alpha: 0.14)
                   : theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: Radii.tinyAll,
             ),
             child: Text.rich(
               TextSpan(children: [
@@ -534,7 +534,7 @@ class EmailListTile extends ConsumerWidget {
                           ? Checkbox(
                               value: isChecked,
                               onChanged: (_) => onCheckChanged?.call(),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                              shape: RoundedRectangleBorder(borderRadius: Radii.tinyAll),
                             )
                           : _HoverCheck(
                               onSelect: onHoverSelect,
@@ -713,7 +713,7 @@ class EmailListTile extends ConsumerWidget {
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
                                     color: theme.colorScheme.surfaceContainerHighest,
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: Radii.capsuleAll(20),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -949,7 +949,7 @@ class _HoverCheckState extends State<_HoverCheck> {
           ? Checkbox(
               value: false,
               onChanged: (_) => select(),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+              shape: RoundedRectangleBorder(borderRadius: Radii.tinyAll),
             )
           : widget.child,
     );

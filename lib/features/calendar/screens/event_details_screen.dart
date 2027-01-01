@@ -62,6 +62,7 @@ import '../../../widgets/ui/wheel_pickers.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/common/org_selection.dart';
 
 /// Событие по (id, аккаунт) — поток: правка или синхронизация обновляют экран.
 final eventByIdProvider =
@@ -261,13 +262,13 @@ class _EventDetails extends ConsumerWidget {
                   width: 16,
                   height: 16,
                   margin: const EdgeInsets.only(top: 6, right: 14),
-                  decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
+                  decoration: BoxDecoration(color: color, borderRadius: Radii.tinyAll),
                 ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SelectableText(
+                      LetterText(
                         e.title.isEmpty ? l10n.tr('noSubject') : e.title,
                         style: theme.textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w600,
@@ -490,7 +491,7 @@ class _EventDetails extends ConsumerWidget {
     if (text == null) return null;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: 3),
-      decoration: BoxDecoration(color: c!.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: c!.withValues(alpha: 0.12), borderRadius: Radii.chipAll),
       child: Text(text, style: theme.textTheme.labelSmall?.copyWith(color: c, fontWeight: FontWeight.w700)),
     );
   }

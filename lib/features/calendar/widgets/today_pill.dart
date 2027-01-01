@@ -97,9 +97,9 @@ class CalendarTodayPill extends StatelessWidget {
               key: const ValueKey('calendar_today_pill'),
               color: scheme.primaryContainer,
               foreground: scheme.onPrimaryContainer,
-              radius: BorderRadius.circular(Space.xl),
+              radius: Radii.capsuleAll(Space.xl * 2),
               child: InkWell(
-                customBorder: const StadiumBorder(),
+                customBorder: Radii.capsuleShape,
                 onTap: shown ? onTap : null,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: UiZoom.tap(context, 44)),

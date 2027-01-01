@@ -777,6 +777,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   EmailModel? _replyTarget(List<EmailModel> emails) =>
       emails.where((e) => !e.isDraft && e.folderId != 'drafts').firstOrNull;
 
+  /// Ответ на письмо беседы в полном редакторе.
+  void _reply(EmailModel e, {bool all = false}) =>
+      unawaited(context.push('/compose?replyToId=${Uri.encodeQueryComponent(e.id)}'
+          '&accountId=${Uri.encodeQueryComponent(e.accountId)}${all ? '&replyAll=true' : ''}'));
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -997,9 +1002,11 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
             // Высота заголовка постоянная: полоска не сдвигает ленту.
             bottom: _searching
                 ? MailFindBar(controller: _find, onClose: _stopSearch, hint: l10n.tr('convFindHint'))
-                : PreferredSize(
-                    preferredSize: const Size.fromHeight(2),
-                    child: SizedBox(height: 2, child: _busy ? const LinearProgressIndicator(minHeight: 2) : null)),
+                : _ReplyTopBar(
+                    busy: _busy,
+                    onReply: latest == null ? null : () => _reply(latest),
+                    onReplyAll: latest == null || !peekWantsReplyAll(latest, own) ? null : () => _reply(latest, all: true),
+                  ),
           )),
           body: Stack(fit: StackFit.expand, children: [
             shown == null
@@ -1075,7 +1082,54 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   }
 }
 
-/// Подпись дня посередине, как в Telegram.
+/// «Ответить» и «Ответить всем» под темой беседы (просьба владельца
+/// 02.01.2027) — на последнее письмо; не прокручиваются. Ниже — полоска
+/// занятости: её место постоянное, лента не сдвигается.
+class _ReplyTopBar extends StatelessWidget implements PreferredSizeWidget {
+  final bool busy;
+
+  /// null — отвечать не на что: в беседе только черновики или она не
+  /// загружена.
+  final VoidCallback? onReply;
+
+  /// null — кроме отправителя, отвечать некому.
+  final VoidCallback? onReplyAll;
+  const _ReplyTopBar({required this.busy, required this.onReply, required this.onReplyAll});
+
+  @override
+  Size get preferredSize => Size.fromHeight((onReply == null ? 0 : Sizes.tapTarget + Space.xs) + 2);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    // Длинная подпись уменьшается, а не переносится: кнопка остаётся под палец.
+    Widget button(String key, IconData icon, String label, VoidCallback onPressed) => Flexible(
+          child: FilledButton.tonalIcon(
+            key: ValueKey(key),
+            style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: Space.m)),
+            onPressed: onPressed,
+            icon: Icon(icon, size: Sizes.iconInline),
+            label: FittedBox(fit: BoxFit.scaleDown, child: Text(l10n.tr(label), maxLines: 1)),
+          ),
+        );
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      if (onReply case final reply?)
+        Container(
+          height: Sizes.tapTarget + Space.xs,
+          padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.xs),
+          child: Row(children: [
+            button('conv_reply', AppIcons.reply, 'reply', reply),
+            if (onReplyAll case final all?) ...[
+              const SizedBox(width: Space.s),
+              button('conv_reply_all', AppIcons.reply_all, 'replyAll', all),
+            ],
+          ]),
+        ),
+      SizedBox(height: 2, child: busy ? const LinearProgressIndicator(minHeight: 2) : null),
+    ]);
+  }
+}
+
 /// «Ответ на письмо от …» над строкой ответа: свайпом выбрано не самое
 /// новое письмо беседы; крестик — снова отвечать на последнее.
 class _ReplyToStrip extends StatelessWidget {
@@ -1118,6 +1172,7 @@ class _ReplyToStrip extends StatelessWidget {
   }
 }
 
+/// Подпись дня посередине, как в Telegram.
 class _DayChip extends StatelessWidget {
   final String label;
   const _DayChip({required this.label});
@@ -1337,10 +1392,14 @@ class _MessageCard extends StatelessWidget {
                                   color: tick! ? scheme.primary : AppColors.threadMuted(theme)),
                             ),
                           ),
-                        Text(
-                          AppDateFormat.listStamp(context, email.receivedAt),
-                          style: theme.textTheme.labelSmall
-                              ?.copyWith(color: AppColors.threadMuted(theme)),
+                        // Крупный шрифт на узком экране: дата не вытесняет имя.
+                        TextScaleCap(
+                          max: TextScaleLimits.compact,
+                          child: Text(
+                            AppDateFormat.listStamp(context, email.receivedAt),
+                            style: theme.textTheme.labelSmall
+                                ?.copyWith(color: AppColors.threadMuted(theme)),
+                          ),
                         ),
                       ],
                     ),

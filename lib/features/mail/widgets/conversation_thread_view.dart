@@ -190,7 +190,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
           ? scheme.primaryContainer.withValues(alpha: 0.1)
           : scheme.surfaceContainerHighest.withValues(alpha: 0.7),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: Radii.chipAll,
         side: isCurrent ? BorderSide(color: scheme.primary.withValues(alpha: 0.2)) : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,

@@ -207,7 +207,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       child: Material(
         color: fill,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.card),
+          borderRadius: Radii.cardAll,
           side: BorderSide(
             color: selected ? scheme.primary : scheme.outlineVariant,
             width: selected ? 2 : 1,

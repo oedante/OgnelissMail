@@ -81,7 +81,7 @@ class SectionBand extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(Space.m, 0, trailing == null ? Space.m : Space.xs, 0),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: Radii.chipAll,
               ),
               alignment: Alignment.centerLeft,
               child: Row(children: [

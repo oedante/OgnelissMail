@@ -46,7 +46,7 @@ class SharedMailboxBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: kSharedMailboxColor.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: Radii.tinyAll,
         border: Border.all(color: kSharedMailboxColor.withValues(alpha: 0.5), width: 0.5),
       ),
       child: Row(

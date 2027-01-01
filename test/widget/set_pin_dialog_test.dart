@@ -17,7 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   late ProviderContainer container;
 
-  Future<void> open(WidgetTester t) async {
+  Future<void> open(WidgetTester t, {Widget dialog = const SetPinDialog()}) async {
     FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -38,7 +38,7 @@ void main() {
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(
-              onPressed: () => showDialog<void>(context: context, builder: (_) => const SetPinDialog()),
+              onPressed: () => showDialog<void>(context: context, builder: (_) => dialog),
               child: const Text('ОТКРЫТЬ'),
             ),
           ),
@@ -79,5 +79,27 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(SetPinDialog), findsNothing);
     expect(container.read(pinLockProvider).isPinSet, isTrue);
+  });
+
+  // Ревизия 2027, этап 2: выключить PIN можно, только зная его.
+  testWidgets('Выключить PIN: неверный — остаётся, верный — снят', (t) async {
+    await open(t, dialog: const RemovePinDialog());
+    Future<void> wait() async {
+      await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+      await t.pumpAndSettle();
+    }
+
+    await t.runAsync(() => container.read(pinLockProvider.notifier).setPin('1234'));
+    await t.enterText(find.byKey(const ValueKey('pin_remove_field')), '9999');
+    await t.tap(find.byKey(const ValueKey('pin_remove_ok')));
+    await wait();
+    expect(find.text('Неверный PIN (1/5)'), findsOneWidget);
+    expect(container.read(pinLockProvider).isPinSet, isTrue);
+
+    await t.enterText(find.byKey(const ValueKey('pin_remove_field')), '1234');
+    await t.tap(find.byKey(const ValueKey('pin_remove_ok')));
+    await wait();
+    expect(find.byType(RemovePinDialog), findsNothing);
+    expect(container.read(pinLockProvider).isPinSet, isFalse);
   });
 }

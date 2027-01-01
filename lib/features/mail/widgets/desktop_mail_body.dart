@@ -13,6 +13,7 @@ import '../../../core/theme/legacy_material_scope.dart';
 import '../../../core/security/mail_body_processor.dart';
 import 'mail_clipped_bar.dart';
 import 'mail_native_body.dart';
+import '../../../widgets/common/org_selection.dart';
 
 class DesktopMailBody extends StatefulWidget {
   const DesktopMailBody({
@@ -88,7 +89,7 @@ class _DesktopMailBodyState extends State<DesktopMailBody> {
           );
         }
         // Разбор не удался — flutter_html без таблиц и без <style> письма.
-        return SelectionArea(
+        return LetterSelectionArea(
           child: LegacyMaterialScope(
             child: Html(
               data: widget.html.replaceAll(_styleBlock, ''),

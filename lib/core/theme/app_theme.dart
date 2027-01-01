@@ -329,11 +329,12 @@ class AppTheme {
     final look = AppearanceLook(
       density: a.density,
       listFill: tint && alpha > 0 ? Color.alphaBlend(s.primary.withValues(alpha: alpha), s.surface) : null,
-      // Беседа — от фона экрана: карточки на нём белые (в тёмной — светлее).
-      // Без оттенка тоже чуть темнее экрана, чтобы белое было видно.
+      // Беседа — почти фон экрана: белые карточки на нём видны так же, как в
+      // настройках. Было в 3–5 раз темнее экрана, и беседа выглядела серой
+      // рядом с белой шапкой (замечание владельца 02.01.2027).
       threadFill: tint
           ? Color.alphaBlend(
-              s.primary.withValues(alpha: dark ? alpha * 0.7 : 0.02 + alpha * 0.8), base.scaffoldBackgroundColor)
+              s.primary.withValues(alpha: dark ? alpha * 0.7 : 0.01 + alpha * 0.15), base.scaffoldBackgroundColor)
           : null,
       openAnimation: a.openAnimation,
     );
@@ -342,8 +343,7 @@ class AppTheme {
         if (e is! AppearanceLook) e,
       look,
     ]);
-    final k = a.radiusScale;
-    return k == 1.0 ? themed : _scaledCorners(themed, k);
+    return _scaledCorners(themed, a.radiusScale);
   }
 
   /// Поле ввода: активное — с рамкой цвета темы, с ошибкой — с красной
@@ -375,7 +375,9 @@ class AppTheme {
       return shape == null ? st : st!.copyWith(shape: WidgetStatePropertyAll(ob(shape)));
     }
 
-    final big = (28 * k).clamp(0.0, 32.0);
+    final big = (Radii.panel * k).clamp(0.0, 32.0);
+    final tip = t.tooltipTheme.decoration;
+    final rail = BorderRadiusDirectional.horizontal(end: Radius.circular(Radii.field * k));
     final menu = t.dropdownMenuTheme.menuStyle;
     return t.copyWith(
       cardTheme: t.cardTheme.copyWith(shape: sh(t.cardTheme.shape)),
@@ -388,6 +390,15 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(style: btn(t.elevatedButtonTheme.style)),
       floatingActionButtonTheme: t.floatingActionButtonTheme.copyWith(shape: sh(t.floatingActionButtonTheme.shape)),
       popupMenuTheme: t.popupMenuTheme.copyWith(shape: sh(t.popupMenuTheme.shape)),
+      // Переключатели-сегменты — те же кнопки: у Material 3 они «капсулой» и
+      // «Скругление» их не меняло (02.01.2027).
+      segmentedButtonTheme: SegmentedButtonThemeData(
+          style: SegmentedButton.styleFrom(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.chip * k)))),
+      tooltipTheme: tip is BoxDecoration && tip.borderRadius != null
+          ? t.tooltipTheme.copyWith(decoration: tip.copyWith(borderRadius: tip.borderRadius! * k))
+          : t.tooltipTheme,
+      drawerTheme: t.drawerTheme.copyWith(shape: RoundedRectangleBorder(borderRadius: rail)),
       dropdownMenuTheme: menu == null
           ? t.dropdownMenuTheme
           : t.dropdownMenuTheme.copyWith(

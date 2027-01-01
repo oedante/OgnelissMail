@@ -741,7 +741,7 @@ class _GradientSlider extends StatelessWidget {
             child: Container(
               height: 12,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: Radii.tinyAll,
                 gradient: LinearGradient(colors: colors),
                 border: Border.all(color: scheme.outlineVariant),
               ),

@@ -1601,6 +1601,53 @@ void main() {
     }
   }
 
+  // Замечания владельца 02.01.2027: фон беседы и углы «Отправить» на острове —
+  // при каждом скруглении «Оформления».
+  // Запуск: flutter test tool/shots --plain-name «углы и фон» --update-goldens
+  for (final corners in CornerSize.values) {
+    testWidgets('углы и фон: ${corners.name}, разделы', (tester) async {
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});
+      final prefs = await SharedPreferences.getInstance();
+      final look = Appearance(corners: corners);
+      Radii.scale = look.radiusScale;
+      addTearDown(() => Radii.scale = 1);
+      final db = (await tester.runAsync(() async {
+        final db = await _db();
+        await _letter(db);
+        await _inbox(db);
+        await _demoPim(db);
+        return db;
+      }))!;
+      for (final (name, screen) in <(String, Widget)>[
+        ('inbox', const MailListScreen()),
+        ('calendar', const CalendarScreen()),
+        ('tasks', const TasksScreen()),
+        ('myday', const MyDayScreen()),
+        ('letter', const MailDetailScreen(emailId: 'e1', accountId: 'a1')),
+      ]) {
+        await _shot(tester, 'corners_${name}_${corners.name}', screen,
+            theme: AppTheme.lightTheme(1.0, appearance: look), db: db, prefs: prefs);
+      }
+      await tester.runAsync(db.close);
+    });
+    for (final lang in const ['ru', 'de']) {
+      testWidgets('углы и фон: ${corners.name}, $lang', (tester) async {
+        SharedPreferences.setMockInitialValues({'s_active_account': 'a1'});
+        final prefs = await SharedPreferences.getInstance();
+        final look = Appearance(preset: ThemePreset.graphite, tint: ListTint.subtle, corners: corners);
+        Radii.scale = look.radiusScale;
+        addTearDown(() => Radii.scale = 1);
+        final db = (await tester.runAsync(_db))!;
+        await tester.runAsync(() => conversation(db, 3));
+        await _shot(tester, 'corners_thread_${corners.name}_$lang', const ConversationScreen(conversationId: 'conv1', accountId: 'a1'),
+            theme: AppTheme.lightTheme(1.0, appearance: look), db: db, prefs: prefs, lang: lang);
+        await _shot(tester, 'corners_compose_${corners.name}_$lang', const ComposeScreen(accountId: 'a1'),
+            theme: AppTheme.lightTheme(1.0, appearance: look), db: db, prefs: prefs, lang: lang, size: const Size(412, 760));
+        await tester.runAsync(db.close);
+      });
+    }
+  }
+
   for (final (name, size) in const [('desktop', Size(1440, 900)), ('tablet', Size(1194, 834))]) {
     testWidgets('2.6.8 исходящие — $name', (tester) async {
       SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});

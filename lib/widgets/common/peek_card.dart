@@ -418,7 +418,7 @@ class _PeekGridButton extends StatelessWidget {
       button: true,
       label: a.label,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: Radii.fieldAll,
         onTap: () {
           if (!a.keepOpen) Navigator.of(context).pop();
           a.onTap();
@@ -578,7 +578,7 @@ class _PeekActionsRowState extends State<PeekActionsRow> implements HoldTarget {
                   expanded: a.expanded,
                   child: InkWell(
                     key: _keys[i],
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: Radii.fieldAll,
                     onTap: () => _run(a),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: Space.xs),

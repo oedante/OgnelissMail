@@ -99,7 +99,7 @@ Future<bool> showDlpWarningDialog(
                 padding: const EdgeInsets.all(Space.s),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: Radii.smallAll,
                 ),
                 child: Row(
                   children: [

@@ -524,7 +524,7 @@ class _Stepper extends StatelessWidget {
       button: true,
       child: InkWell(
         key: ValueKey('assign_step_$step'),
-        borderRadius: BorderRadius.circular(Radii.chip),
+        borderRadius: Radii.chipAll,
         onTap: () => pick(step),
         child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: child),
       ),

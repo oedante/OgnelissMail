@@ -22,6 +22,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/mail/booking_parser.dart';
 import '../../../services/security/sender_safety_service.dart';
 import '../../../core/utils/clock_format.dart';
+import '../../../widgets/common/org_selection.dart';
 
 class BookingCards extends ConsumerStatefulWidget {
   final AccountModel account;
@@ -163,7 +164,7 @@ class _BookingCardsState extends ConsumerState<BookingCards> {
                   if (b.reservationNumber != null || b.details != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: SelectableText(
+                      child: LetterText(
                         [
                           if (b.reservationNumber != null) '${l10n.tr('bookingNumber')}: ${b.reservationNumber}',
                           if (b.details != null) b.details!,

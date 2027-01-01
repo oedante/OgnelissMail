@@ -169,6 +169,7 @@ import '../../../widgets/ui/motion_widgets.dart';
 import '../../../core/utils/motion.dart';
 import '../widgets/pending_send_strip.dart';
 import '../../../widgets/ui/app_dialog.dart';
+import '../../../widgets/common/org_selection.dart';
 
 class MailDetailScreen extends ConsumerStatefulWidget {
   final String emailId;
@@ -1647,7 +1648,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
           'body': Style(fontSize: FontSize(15), lineHeight: const LineHeight(1.5)),
           'a': Style(color: AppColors.linkBlue),
         };
-    return SelectionArea(
+    return LetterSelectionArea(
         child: LegacyMaterialScope(
             child: Html(data: plain, style: htmlStyle(), onLinkTap: (url, _, el) => _onLinkTap(url, el))));
   }
@@ -1803,14 +1804,14 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
   Widget _quoteToggle(ThemeData theme, AppLocalizations l10n, {bool tailOnly = false}) => Align(
         alignment: Alignment.centerLeft,
         child: InkWell(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: Radii.tinyAll,
           onTap: () => safeSetState(() => _showQuote = !_showQuote),
           child: Container(
             margin: const EdgeInsets.symmetric(vertical: 6),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: Radii.tinyAll,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -2633,6 +2634,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
     final many = list.length > 1;
     return allLocal
         ? IconButton.filledTonal(
+            style: IconButton.styleFrom(shape: Radii.buttonShape),
             tooltip: l10n.tr(DownloadSaver.supported
                 ? (many ? 'saveAllToDownloads' : 'saveToDownloads')
                 : (many ? 'saveAll' : 'attachShareSave')),
@@ -2640,6 +2642,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
             onPressed: () => _saveAll(email),
           )
         : IconButton.filledTonal(
+            style: IconButton.styleFrom(shape: Radii.buttonShape),
             tooltip: l10n.tr(many ? 'downloadAll' : 'downloadAttachment'),
             icon: const Icon(AppIcons.download),
             onPressed: () => _downloadAll(email),
@@ -4772,7 +4775,7 @@ class _MailDetailScreenState extends ConsumerState<MailDetailScreen>
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
-            child: SelectableText.rich(TextSpan(children: [
+            child: LetterText.rich(TextSpan(children: [
               for (final r in rows) ...[
                 TextSpan(text: '${r.$1}\n', style: const TextStyle(fontWeight: FontWeight.w600)),
                 TextSpan(text: '${r.$2}\n\n'),

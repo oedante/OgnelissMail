@@ -16,6 +16,7 @@ import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:local_auth/local_auth.dart';
 
@@ -60,6 +61,15 @@ class PinLockState {
 
   bool get isBlocked =>
       (blockedUntil != null && DateTime.now().isBefore(blockedUntil!)) || PinLockNotifier.blockedByUptime;
+
+  /// Сколько ещё ждать: больший остаток по часам телефона и по времени
+  /// процесса (часы перевели вперёд — остаток по ним отрицательный).
+  Duration get blockedLeft {
+    final wall = blockedUntil?.difference(DateTime.now()) ?? Duration.zero;
+    final up = PinLockNotifier.blockedUptimeLeft;
+    final left = wall > up ? wall : up;
+    return left.isNegative ? Duration.zero : left;
+  }
 
   PinLockState copyWith({
     bool? loaded,
@@ -123,6 +133,22 @@ class PinLockNotifier extends StateNotifier<PinLockState> {
   Timer? _idleTimer;
   Duration? _idleTimeout;
   DateTime? _backgroundSince;
+
+  /// Время с ухода в фон по монотонным часам: перевод часов телефона назад
+  /// не продлевает [lockGrace].
+  Stopwatch? _backgroundClock;
+
+  /// Свёрнуто дольше паузы — нужен PIN. Часы телефона и монотонные часы
+  /// процесса (во сне они стоят) проверяются оба; время «до ухода» — часы
+  /// перевели назад — тоже означает PIN (ревизия 2027, этап 2).
+  @visibleForTesting
+  static bool awayTooLong(DateTime since, DateTime now, Duration elapsed) {
+    final d = now.difference(since);
+    return d.isNegative || d >= lockGrace || elapsed >= lockGrace;
+  }
+
+  bool _awayTooLong(DateTime since) =>
+      awayTooLong(since, DateTime.now(), _backgroundClock?.elapsed ?? Duration.zero);
 
   /// [startUnlocked] — окно письма на Android (2.7.18, compose_window.dart):
   /// его открывают из разблокированного списка, PIN сразу не нужен.
@@ -239,6 +265,8 @@ class PinLockNotifier extends StateNotifier<PinLockState> {
     return c != null && c.elapsed < _blockFor;
   }
 
+  static Duration get blockedUptimeLeft => _blockClock == null ? Duration.zero : _blockFor - _blockClock!.elapsed;
+
   Future<void> _resetFailures() async {
     _blockClock = null;
     await _storage.delete(_failedKey);
@@ -342,7 +370,9 @@ class PinLockNotifier extends StateNotifier<PinLockState> {
 
   /// Приложение ушло в фон.
   void onBackground() {
-    _backgroundSince ??= DateTime.now();
+    if (_backgroundSince != null) return;
+    _backgroundSince = DateTime.now();
+    _backgroundClock = Stopwatch()..start();
   }
 
   /// Главный движок: на экран вышло окно письма (Android, 2.7.18). Работа
@@ -353,7 +383,7 @@ class PinLockNotifier extends StateNotifier<PinLockState> {
     if (!state.isPinSet) return true;
     if (state.isLocked) return false;
     final since = _backgroundSince;
-    if (since != null && DateTime.now().difference(since) >= lockGrace) return false;
+    if (since != null && _awayTooLong(since)) return false;
     _backgroundSince = null;
     recordActivity();
     return true;
@@ -369,7 +399,7 @@ class PinLockNotifier extends StateNotifier<PinLockState> {
   void onForeground() {
     final since = _backgroundSince;
     _backgroundSince = null;
-    if (since != null && DateTime.now().difference(since) >= lockGrace) {
+    if (since != null && _awayTooLong(since)) {
       lock();
     }
   }

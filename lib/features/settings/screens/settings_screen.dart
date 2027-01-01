@@ -372,7 +372,7 @@ class _SearchField extends StatelessWidget {
         onTap: onTap,
         child: Material(
           color: theme.colorScheme.surfaceContainerHigh,
-          shape: const StadiumBorder(),
+          shape: Radii.capsuleShape,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: const ValueKey('settings_search_field'),

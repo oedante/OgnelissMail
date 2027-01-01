@@ -32,7 +32,7 @@ class SectionSearchButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Space.xs),
       child: Material(
         color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
-        shape: const StadiumBorder(),
+        shape: Radii.capsuleShape,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: const ValueKey('section_search_pill'),

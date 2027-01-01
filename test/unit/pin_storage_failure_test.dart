@@ -30,6 +30,15 @@ class _Storage extends SecureStorageService {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('свёрнуто: PIN нужен и после перевода часов назад', () {
+    final since = DateTime(2027, 1, 2, 12);
+    bool away(Duration wall, Duration up) => PinLockNotifier.awayTooLong(since, since.add(wall), up);
+    expect(away(const Duration(seconds: 5), const Duration(seconds: 5)), isFalse);
+    expect(away(const Duration(seconds: 15), Duration.zero), isTrue, reason: 'телефон спал');
+    expect(away(const Duration(seconds: 3), const Duration(minutes: 5)), isTrue, reason: 'часы перевели назад');
+    expect(away(const Duration(minutes: -10), Duration.zero), isTrue, reason: 'часы — раньше ухода');
+  });
+
   test('PIN задан, хранилище сломано — закрыто; починилось — верный PIN открывает', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

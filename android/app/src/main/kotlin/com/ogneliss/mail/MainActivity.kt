@@ -206,6 +206,7 @@ class MainActivity : FlutterFragmentActivity() {
                     runOnUiThread {
                         if (on) {
                             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                            ComposeActivity.secureAll()
                         } else {
                             window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
                         }

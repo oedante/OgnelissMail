@@ -34,6 +34,7 @@ import '../../core/theme/tokens.dart';
 import '../../l10n/app_localizations.dart';
 import 'widgets/desktop_mail_body.dart';
 import '../../core/utils/app_date_format.dart';
+import '../../widgets/common/org_selection.dart';
 
 typedef MessageWindowPerson = ({String name, String email});
 
@@ -281,7 +282,7 @@ class MessageWindowScreen extends StatelessWidget {
           const SizedBox(width: Space.s),
         ],
       ),
-      body: SelectionArea(
+      body: LetterSelectionArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.xl),
           children: [

@@ -37,6 +37,8 @@ import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/documents/doc_sheets.dart';
 import '../../../widgets/common/inline_notice.dart' show showInlineNotice;
+import '../../../widgets/common/org_selection.dart';
+import '../../../services/security/managed_config.dart';
 
 class DocSheetView extends StatefulWidget {
   const DocSheetView({super.key, required this.doc});
@@ -164,7 +166,7 @@ class _DocSheetViewState extends State<DocSheetView> {
 
   Future<void> _copy() async {
     final t = _selText();
-    if (t.isEmpty) return;
+    if (t.isEmpty || ManagedPolicy.deny(ManagedRule.copy)) return;
     await Clipboard.setData(ClipboardData(text: t));
     if (!mounted) return;
     showInlineNotice(AppLocalizations.of(context).tr('copied'));
@@ -357,7 +359,7 @@ class _DocSheetViewState extends State<DocSheetView> {
                   : SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: 10),
                       physics: _barOpen ? null : const NeverScrollableScrollPhysics(),
-                      child: SelectableText(
+                      child: LetterText(
                         text,
                         key: ValueKey('bar_${c.row}_${c.col}_$_barOpen'),
                         maxLines: _barOpen ? null : 1,

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/utils/date_links.dart';
 import '../../../core/utils/linkify.dart';
+import '../../../services/security/managed_config.dart';
 import 'mail_find.dart';
 
 class LinkifiedText extends StatefulWidget {
@@ -171,7 +172,7 @@ class _LinkifiedTextState extends State<LinkifiedText> {
       _datesFor = datesKey;
     }
     final span = TextSpan(style: widget.style, children: _spansWithFind(_spans!));
-    return widget.selectable
+    return widget.selectable && !ManagedPolicy.current.blockCopy
         ? SelectableText.rich(span, key: _key, textScaler: widget.textScaler)
         : Text.rich(span, key: _key, textScaler: widget.textScaler);
   }

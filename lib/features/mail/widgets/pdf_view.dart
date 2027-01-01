@@ -28,6 +28,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../../widgets/ui/motion_widgets.dart';
 import '../../../core/utils/motion.dart';
+import '../../../core/theme/tokens.dart';
 
 /// Документ, открытый системным PdfRenderer.
 class NativePdfDocument {
@@ -434,7 +435,7 @@ class _PdfViewState extends State<PdfView> {
               child: Center(
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), borderRadius: Radii.fieldAll),
                   child: Text('${_page + 1} / ${d.sizes.length}',
                       style: theme.textTheme.labelLarge?.copyWith(color: Colors.white)),
                 ),

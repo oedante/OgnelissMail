@@ -95,6 +95,8 @@ class _SmimeSectionState extends ConsumerState<SmimeSection> {
             controller: c,
             autofocus: true,
             obscureText: hidden,
+            autocorrect: false,
+            enableSuggestions: false,
             onSubmitted: (_) => Navigator.pop(ctx, true),
             decoration: InputDecoration(
               suffixIcon: IconButton(

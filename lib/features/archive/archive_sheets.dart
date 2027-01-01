@@ -8,7 +8,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -24,6 +23,7 @@ import '../../services/archive/archive_db.dart' show ArchiveMergeReport;
 import '../../services/archive/archive_runner.dart';
 import '../../services/archive/archive_settings.dart';
 import '../../services/archive/archive_vault.dart';
+import '../../services/notifications/code_clipboard.dart';
 import '../../widgets/common/app_sheet.dart';
 import '../../widgets/ui/app_radio_tile.dart';
 import '../../core/platform/app_share.dart';
@@ -266,7 +266,7 @@ class _CodeViewState extends State<_CodeView> {
             icon: Icon(_copied ? AppIcons.check : AppIcons.content_copy, size: 18),
             label: Text(l10n.tr(_copied ? 'copied' : 'copy')),
             onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: widget.code));
+              await CodeClipboard.copySecret(widget.code);
               if (!mounted) return;
               setState(() => _copied = true);
               unawaited(Future<void>.delayed(const Duration(seconds: 2), () {

@@ -110,7 +110,7 @@ class ProjectScreen extends ConsumerWidget {
           Row(children: [
             Expanded(
               child: LinearProgressIndicator(
-                  value: progress, minHeight: 8, borderRadius: BorderRadius.circular(4)),
+                  value: progress, minHeight: 8, borderRadius: Radii.tinyAll),
             ),
             const SizedBox(width: Space.s),
             Text(l10n.tr('projProgress').replaceAll('{p}', '${(progress * 100).round()}'),
@@ -122,7 +122,7 @@ class ProjectScreen extends ConsumerWidget {
             padding: const EdgeInsets.only(top: Space.s),
             child: Material(
               color: AppColors.errorText(context).withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(Radii.chip),
+              borderRadius: Radii.chipAll,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(Space.m, Space.xs, Space.xs, Space.xs),
                 child: Row(children: [

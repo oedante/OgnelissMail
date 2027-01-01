@@ -2279,7 +2279,8 @@ void main() {
           unawaited(router.push(path, extra: path == '/notes/edit' ? 'n1' : null));
           await _settle(tester);
         }
-        for (final step in steps) {
+        for (final ru in steps) {
+          final step = lang == 'ru' ? ru : _inLanguage(ru, lang);
           final f = switch (step[0]) {
             '@' => find.byTooltip(step.substring(1)),
             '~' => find.text(step.substring(1)),
@@ -2345,6 +2346,22 @@ void main() {
       });
     }
   }
+}
+
+/// Действие обхода («@Фильтр») словами языка [lang]; содержимое писем и имён
+/// остаётся по-русски.
+String _inLanguage(String step, String lang) {
+  final mark = step[0] == '@' || step[0] == '~' ? step[0] : '';
+  final text = step.substring(mark.length);
+  final l10n = AppLocalizations(Locale(lang));
+  // «Ещё», «День» — у нескольких строк: берётся та, что есть на экране.
+  for (final e in StringsStore.parse(File('assets/l10n/ru.xml').readAsStringSync()).strings.entries) {
+    if (e.value != text) continue;
+    final v = l10n.tr(e.key);
+    final f = mark == '@' ? find.byTooltip(v) : find.text(v);
+    if (f.hitTestable().evaluate().isNotEmpty) return '$mark$v';
+  }
+  return step;
 }
 
 /// Русские строки приложения: нашлись на другом языке — забыт перевод.

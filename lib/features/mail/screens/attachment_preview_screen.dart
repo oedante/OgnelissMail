@@ -1093,9 +1093,9 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen>
         }
         final from = m.from.isNotEmpty ? m.from.first.email : (widget.emailFrom ?? '');
         final fromEmail = RegExp(r'[^<\s]+@[^>\s]+').firstMatch(from)?.group(0);
-        if (s.signer != null && fromEmail != null && s.signer!.emails.isNotEmpty && !s.signer!.hasEmail(fromEmail)) {
+        if (s.signer != null && fromEmail != null && !s.signer!.hasEmail(fromEmail)) {
           bad = true;
-          lines.add(l10n.tr('smimeSigNotSelf').replaceAll('{email}', s.signer!.emails.join(', ')));
+          lines.add(l10n.tr('smimeSigNotSelf').replaceAll('{email}', s.signer!.emails.isEmpty ? s.signer!.commonName : s.signer!.emails.join(', ')));
         }
         if (r.trust != null) {
           bad = bad || r.trust == SmimeTrust.untrusted || r.trust == SmimeTrust.revoked;

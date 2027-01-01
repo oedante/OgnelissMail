@@ -154,7 +154,7 @@ final meetingPrepProvider =
 
   final since = DateTime.now().subtract(MeetingPrep.window);
   Expression<bool> cond = const Constant(false);
-  if (word != null) cond = cond | db.emails.subject.lower().like('%$word%');
+  if (word != null) cond = cond | AppDatabase.containsFold(db.emails.subject, word, yo: true);
   if (conversations.isNotEmpty) cond = cond | db.emails.conversationId.isIn(conversations);
   final rows = await (db.select(db.emails)
         ..where((m) =>

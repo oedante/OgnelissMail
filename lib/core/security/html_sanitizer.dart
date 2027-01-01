@@ -173,7 +173,7 @@ class HtmlSanitizer {
     for (final d in _declarations(style)) {
       final t = d.trim();
       if (t.isEmpty) continue;
-      final plain = _decodeEntities(t);
+      final plain = decodeEntities(t);
       if (danger.hasMatch(plain)) continue;
       if (!keepUrls && plain.contains(r'\')) continue;
       out.add(t);
@@ -221,7 +221,7 @@ class HtmlSanitizer {
 
   /// Очистка текста таблицы стилей (см. [sanitizeKeepingStyles]).
   static String cleanCss(String css) {
-    var out = _decodeEntities(css);
+    var out = decodeEntities(css);
     // До неизменности (07.11.2026, аудит безопасности): один проход
     // оставлял «</style» из «<</style/style» и «javascript:» из
     // «javajavascript:script:».
@@ -313,7 +313,7 @@ class HtmlSanitizer {
   /// http(s) (их загрузку отдельно решает блокировщик трекеров), cid:
   /// (вложенные картинки письма), data:image/* в base64.
   static String? _safeUrl(String raw, {required bool link}) {
-    final v = _decodeEntities(raw).trim();
+    final v = decodeEntities(raw).trim();
     // Управляющие символы и пробелы внутри схемы («java\tscript:»).
     final compact = v.replaceAll(RegExp(r'[\u0000- ]'), '').toLowerCase();
     if (link) {
@@ -336,7 +336,7 @@ class HtmlSanitizer {
 
   /// Числовые и основные именованные сущности — чтобы `java&#x73;cript:`
   /// проверялся как `javascript:`.
-  static String _decodeEntities(String s) {
+  static String decodeEntities(String s) {
     if (!s.contains('&')) return s;
     return s
         .replaceAllMapped(RegExp(r'&#x([0-9a-fA-F]{1,6});?'),
@@ -345,6 +345,11 @@ class HtmlSanitizer {
         .replaceAll('&colon;', ':')
         .replaceAll('&Tab;', '\t')
         .replaceAll('&NewLine;', '\n')
+        .replaceAll('&period;', '.')
+        .replaceAll('&commat;', '@')
+        .replaceAll('&sol;', '/')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&shy;', '\u00AD')
         .replaceAll('&amp;', '&');
   }
 }

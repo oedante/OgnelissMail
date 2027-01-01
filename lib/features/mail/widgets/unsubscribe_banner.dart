@@ -43,7 +43,7 @@ Future<bool?> runUnsubscribe(
     BuildContext context, WidgetRef ref, AccountModel account, EmailModel email, ListUnsubscribe info,
     {void Function(bool busy)? onBusy}) async {
   final l10n = AppLocalizations.of(context);
-  final auth = senderAuthenticated(email.authResults);
+  final auth = SenderSafetyService.confirmed(account, email);
   final sender = email.from.label;
   final choice = await showActionSheet<String>(
     context,

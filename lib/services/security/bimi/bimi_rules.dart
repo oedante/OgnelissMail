@@ -103,14 +103,9 @@ String? ownAuthResultsHeader(List<String> values) {
 /// Проверки (resinfo) из верхнего заголовка без комментариев; null —
 /// заголовка нет или он не похож на Authentication-Results (RFC 8601).
 List<String>? trustedAuthResultParts(String? authResults, {Set<String>? ownServers}) {
-  var a = (authResults ?? '').trim();
+  final a = (authResults ?? '').trim();
   if (a.isEmpty || a == 'none') return null;
-  // Комментарии в скобках: «dmarc=pass (p=REJECT …)» — политика в
-  // комментарии не доверяется, её проверяет сервер.
-  for (var i = 0; i < 8 && a.contains('('); i++) {
-    a = a.replaceAll(RegExp(r'\([^()]*\)'), ' ');
-  }
-  final parts = a.split(';').map((s) => s.trim()).toList();
+  final parts = authResultParts(a);
   // Первая часть — authserv-id (имя сервера, без «=»). У запасного
   // Received-SPF и «spf=…» из EWS его нет — это не Authentication-Results.
   if (parts.first.isEmpty || parts.first.contains('=')) return null;
@@ -129,6 +124,107 @@ List<String>? trustedAuthResultParts(String? authResults, {Set<String>? ownServe
     out.add(p);
   }
   return out;
+}
+
+/// Заголовок Authentication-Results по частям (RFC 8601, 2.2). Комментарии в
+/// скобках убраны: «dmarc=pass (p=REJECT …)» — политика в комментарии не
+/// доверяется, её проверяет сервер. Строка в кавычках — одно значение: её
+/// знаки не делят заголовок и не начинают ни проверку, ни свойство, поэтому
+/// вместо служебных там «_» (02.01.2027).
+List<String> authResultParts(String value) {
+  final parts = <String>[];
+  final b = StringBuffer();
+  var depth = 0;
+  var quoted = false;
+  for (var i = 0; i < value.length; i++) {
+    final c = value[i];
+    if (c == r'\' && (quoted || depth > 0)) {
+      i++;
+      if (quoted) b.write('_');
+    } else if (quoted) {
+      if (c == '"') {
+        quoted = false;
+      } else {
+        b.write(_plainValue.hasMatch(c) ? c : '_');
+      }
+    } else if (c == '(') {
+      if (depth++ == 0) b.write(' ');
+    } else if (c == ')' && depth > 0) {
+      depth--;
+    } else if (depth > 0) {
+      continue;
+    } else if (c == '"') {
+      quoted = true;
+    } else if (c == ';') {
+      parts.add(b.toString().trim());
+      b.clear();
+    } else {
+      b.write(c);
+    }
+  }
+  parts.add(b.toString().trim());
+  return parts;
+}
+
+final _plainValue = RegExp(r'[\p{L}\p{N}._+-]', unicode: true);
+
+/// Отправитель [fromEmail] подтверждён: DMARC пройден для домена из From, а
+/// если сервер его не пишет — DKIM или SPF согласованного домена
+/// ([alignedPass]).
+///
+/// [ownServers] — серверы ящика этого письма ([ownMailServerDomains]);
+/// заголовок без имени сервера пишет только Exchange Online — у других
+/// ящиков он не принимается. null — без этой проверки.
+bool senderConfirmed(String? authResults, String fromEmail, {Set<String>? ownServers}) {
+  final a = (authResults ?? '').trim();
+  if (a.isEmpty) return false;
+  var parts = authResultParts(a);
+  if (parts.first.contains('=')) {
+    if (ownServers != null && !ownServers.contains('outlook.com')) return false;
+  } else {
+    final own = trustedAuthResultParts(a, ownServers: ownServers);
+    if (own == null) return false;
+    parts = own;
+  }
+  return senderAligned(parts, fromEmail);
+}
+
+/// Проверки с отрицательным итогом среди частей заголовка: SPF, DKIM, DMARC.
+List<String> failedChecks(List<String> parts) {
+  const bad = {
+    'SPF': {'fail', 'softfail', 'permerror'},
+    'DKIM': {'fail', 'permerror'},
+    'DMARC': {'fail'},
+  };
+  final out = <String>[];
+  for (final e in bad.entries) {
+    final results = [
+      for (final p in parts)
+        if (_result.firstMatch(p) case final m? when m.group(1)!.toUpperCase() == e.key) m.group(2)!.toLowerCase(),
+    ];
+    // Подписей DKIM бывает несколько: хватает одной действительной.
+    if (results.isNotEmpty && !results.contains('pass') && results.any(e.value.contains)) out.add(e.key);
+  }
+  return out;
+}
+
+final _result = RegExp(r'^(spf|dkim|dmarc)\s*=\s*([a-z]+)', caseSensitive: false);
+
+/// Проверка пройдена именно для домена из [fromEmail]: «dmarc=pass» этого
+/// домена; без DMARC в заголовке — согласованные DKIM или SPF.
+bool senderAligned(List<String> parts, String fromEmail) {
+  final domain = bimiFromDomain(fromEmail);
+  if (domain == null) return false;
+  final dmarc = [for (final p in parts) if (RegExp(r'^dmarc\s*=', caseSensitive: false).hasMatch(p)) p];
+  // «bestguesspass» — так Exchange Online отмечает домен без записи DMARC.
+  if (dmarc.isEmpty || dmarc.every((p) => RegExp(r'=\s*(none|bestguesspass)\b', caseSensitive: false).hasMatch(p))) {
+    return parts.any((p) => alignedPass(p, domain));
+  }
+  return dmarc.every((p) {
+    if (_result.firstMatch(p)?.group(2)?.toLowerCase() != 'pass') return false;
+    final hf = RegExp(r'header\.from\s*=\s*([^\s;]+)', caseSensitive: false).firstMatch(p)?.group(1);
+    return hf == null || hf.toLowerCase().replaceAll(RegExp(r'\.$'), '') == domain;
+  });
 }
 
 /// authserv-id (первая часть заголовка, «mx.google.com» или «mx.google.com 1»)

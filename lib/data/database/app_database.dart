@@ -1465,7 +1465,11 @@ class AppDatabase extends _$AppDatabase {
   /// Служебные знаки образца в слове — обычные знаки («ivan_petrov»: раньше
   /// «_» и «%» убирались, и адрес не находился). [json] — столбец со
   /// списком получателей: кавычки и косая черта в нём экранированы.
-  static Expression<bool> _containsFold(Expression<String> c, String word, {bool json = false}) {
+  /// [yo] — «е» в слове подходит и к «ё» в тексте, и наоборот.
+  ///
+  /// `lower()` и LIKE самой базы знают только латиницу: «Отчёт» по слову
+  /// «отчёт» они не находят (02.01.2027) — для текста только этот отбор.
+  static Expression<bool> containsFold(Expression<String> c, String word, {bool json = false, bool yo = false}) {
     var w = word;
     if (json) {
       final quoted = jsonEncode(w);
@@ -1481,11 +1485,35 @@ class AppDatabase extends _$AppDatabase {
     for (final rune in w.toLowerCase().runes) {
       final ch = String.fromCharCode(rune);
       final up = ch.toUpperCase();
-      final same = {ch, if (up.runes.length == 1) up, ?_oddCapitals[ch]};
+      final same = {
+        ch,
+        if (up.runes.length == 1) up,
+        ?_oddCapitals[ch],
+        if (yo && (ch == 'е' || ch == 'ё')) ...const ['е', 'Е', 'ё', 'Ё'],
+      };
       glob.write(same.length > 1 || '*?['.contains(ch) ? '[${same.join()}]' : ch);
     }
     glob.write('*');
     return FunctionCallExpression<bool>('glob', [Variable.withString(glob.toString()), c]);
+  }
+
+  /// Встречи видимых ящиков, где есть все слова из [text] — в названии,
+  /// месте, описании или участниках; новые сверху.
+  Future<List<CalendarEvent>> searchEvents(String text, List<String> accountIds, {int limit = 100}) {
+    final words = text.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    return (select(calendarEvents)
+          ..where((e) => e.accountId.isIn(accountIds))
+          ..where((e) => words.fold<Expression<bool>>(
+              const Constant(true),
+              (all, w) =>
+                  all &
+                  (containsFold(e.title, w, yo: true) |
+                      containsFold(e.location, w, yo: true) |
+                      containsFold(e.description, w, yo: true) |
+                      containsFold(e.attendeesJson, w, json: true, yo: true))))
+          ..orderBy([(e) => OrderingTerm(expression: e.startTime, mode: OrderingMode.desc)])
+          ..limit(limit))
+        .get();
   }
 
   /// Отбор в базе по отправителю и получателям; строки потом проверяются
@@ -1493,12 +1521,12 @@ class AppDatabase extends _$AppDatabase {
   static Expression<bool> _scopedWhere($EmailsTable e, MailSearchQuery query) {
     Expression<bool> cond = const Constant(true);
     for (final w in query.from) {
-      cond = cond & (_containsFold(e.fromEmail, w) | _containsFold(e.fromName, w) | _onWire(e.fromEmail, w));
+      cond = cond & (containsFold(e.fromEmail, w) | containsFold(e.fromName, w) | _onWire(e.fromEmail, w));
     }
     for (final w in query.to) {
       cond = cond &
-          (_containsFold(e.toRecipients, w, json: true) |
-              _containsFold(e.ccJson, w, json: true) |
+          (containsFold(e.toRecipients, w, json: true) |
+              containsFold(e.ccJson, w, json: true) |
               _onWire(e.toRecipients, w) |
               _onWire(e.ccJson, w));
     }
@@ -1508,17 +1536,17 @@ class AppDatabase extends _$AppDatabase {
   /// «почта.рф» — и там, где домен записан «xn--…».
   static Expression<bool> _onWire(Expression<String> c, String word) {
     final w = MailSearchQuery.wireWord(word);
-    return w == null ? const Constant(false) : _containsFold(c, w);
+    return w == null ? const Constant(false) : containsFold(c, w);
   }
 
   /// Запасной поиск без индекса: запрос целиком — в теме, отправителе или
   /// начале письма.
   static Expression<bool> _textWhere($EmailsTable e, String text) =>
-      _containsFold(e.subject, text) |
-      _containsFold(e.fromName, text) |
-      _containsFold(e.fromEmail, text) |
+      containsFold(e.subject, text) |
+      containsFold(e.fromName, text) |
+      containsFold(e.fromEmail, text) |
       _onWire(e.fromEmail, text) |
-      _containsFold(e.bodyPreview, text);
+      containsFold(e.bodyPreview, text);
 
   static final _ftsField = RegExp(r'^(subject|from_text|body|attachments_text):(.+)$', caseSensitive: false);
 
@@ -1893,7 +1921,7 @@ class AppDatabase extends _$AppDatabase {
         Expression<bool> c = e.priority.equals(0);
         if (f.vipEmails.isNotEmpty) c = c | e.fromEmail.lower().isIn(f.vipEmails);
         for (final k in f.vipKeywords) {
-          if (k.isNotEmpty) c = c | e.subject.lower().like('%$k%');
+          if (k.isNotEmpty) c = c | containsFold(e.subject, k);
         }
         return c;
       });

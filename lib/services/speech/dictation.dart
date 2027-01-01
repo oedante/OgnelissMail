@@ -59,6 +59,7 @@ class Dictation extends ChangeNotifier {
   bool _listening = false;
   String _partial = '';
   Future<void> Function(String phrase, Heard heard)? _onPhrase;
+  Future<void> Function(String partial)? _onPartial;
   Future<void> Function()? _onDone;
   DictationFailed? _onFailed;
   Future<void> _tail = Future.value();
@@ -67,6 +68,11 @@ class Dictation extends ChangeNotifier {
   AppLifecycleListener? _life;
 
   bool get listening => _listening;
+
+  /// Микрофон уже слушает: до этого сказанное пропадёт.
+  bool get ready => _ready;
+  bool _ready = false;
+  var _times = _Times();
 
   /// Фраза, которую телефон ещё уточняет.
   String get partial => _partial;
@@ -113,11 +119,13 @@ class Dictation extends ChangeNotifier {
   }
 
   /// Начать слушать. [onPhrase] получает готовые фразы по одной, по порядку;
-  /// [onDone] — после последней, когда запись закончена.
+  /// [onPartial] — ту, что ещё говорят (если прежняя ещё вставляется — только
+  /// последнюю); [onDone] — после последней, когда запись закончена.
   Future<void> start({
     required String locale,
     required bool onDevice,
     required Future<void> Function(String phrase, Heard heard) onPhrase,
+    Future<void> Function(String partial)? onPartial,
     Future<void> Function()? onDone,
     required DictationFailed onFailed,
   }) async {
@@ -127,17 +135,23 @@ class Dictation extends ChangeNotifier {
     _current = this;
     _id = ++_ids;
     _onPhrase = onPhrase;
+    _onPartial = onPartial;
     _onDone = onDone;
     _onFailed = onFailed;
     _partial = '';
     _listening = true;
+    _ready = false;
+    _times = _Times();
     _channel.setMethodCallHandler(_onCall);
     _life ??= AppLifecycleListener(onHide: () => unawaited(stop()));
     notifyListeners();
     // В журнал — только язык и способ, без сказанного.
     AppLogger.info('Диктовка: $locale, ${onDevice ? 'на телефоне' : 'через сервис системы'}');
     try {
-      await _channel.invokeMethod('start', {'id': _id, 'locale': locale, 'onDevice': onDevice});
+      final id = _id;
+      await _channel.invokeMethod('start', {'id': id, 'locale': locale, 'onDevice': onDevice});
+      // iPhone отвечает, когда запись уже идёт; Android скажет отдельно.
+      if (!Platform.isAndroid && _listening && id == _id) _isReady();
     } catch (e) {
       AppLogger.warning('Диктовка не началась: $e');
       _finish('other');
@@ -150,6 +164,7 @@ class Dictation extends ChangeNotifier {
       _listening = false;
       final last = _partial;
       _partial = '';
+      _times.log();
       if (last.trim().isNotEmpty) _phrase(last, Heard.partial);
       _done();
       try {
@@ -192,12 +207,19 @@ class Dictation extends ChangeNotifier {
     if (d == null || !d._listening || a['id'] != d._id) return null;
     final text = '${a['text'] ?? ''}';
     switch (call.method) {
+      case 'ready':
+        d._isReady();
       case 'partial':
+        d._isReady();
         if (text == d._partial) return null;
         d._partial = text;
+        d._times.partial();
         d.notifyListeners();
+        d._live();
       case 'phrase':
+        d._isReady();
         d._partial = '';
+        d._times.phrase();
         if (text.trim().isNotEmpty) d._phrase(text, Heard.sure);
         d.notifyListeners();
       case 'end':
@@ -208,6 +230,28 @@ class Dictation extends ChangeNotifier {
         d._finish('${a['reason'] ?? 'other'}');
     }
     return null;
+  }
+
+  void _isReady() {
+    if (_ready) return;
+    _ready = true;
+    _times.ready();
+    if (!_gone) notifyListeners();
+  }
+
+  bool _liveQueued = false;
+
+  /// Недоговорённую фразу — в поле. Пока вставляется прежняя, новые не
+  /// копятся: вставится последняя.
+  void _live() {
+    final f = _onPartial;
+    if (f == null || _liveQueued) return;
+    _liveQueued = true;
+    unawaited(enqueue(() async {
+      _liveQueued = false;
+      // Фразу уже закончили или запись остановили.
+      if (_listening && _partial.isNotEmpty) await f(_partial);
+    }));
   }
 
   void _phrase(String text, Heard heard) {
@@ -229,11 +273,38 @@ class Dictation extends ChangeNotifier {
     _listening = false;
     final last = _partial;
     _partial = '';
+    _times.log();
     if (last.trim().isNotEmpty) _phrase(last, reason == null ? Heard.partial : Heard.broken);
     _done();
     if (!_gone) notifyListeners();
     if (reason != null) _onFailed?.call(reason);
   }
+}
+
+/// Сколько ждали распознаватель: в журнал уходят только числа. По ним видно,
+/// что медленно — включение микрофона, первые слова или конец фразы.
+class _Times {
+  final _all = Stopwatch()..start();
+  int? _ready, _first, _last;
+  int _phrases = 0, _worst = 0;
+
+  void ready() => _ready ??= _all.elapsedMilliseconds;
+
+  void partial() {
+    _last = _all.elapsedMilliseconds;
+    _first ??= _last;
+  }
+
+  void phrase() {
+    final now = _all.elapsedMilliseconds;
+    _first ??= now;
+    _phrases++;
+    if (_last case final l? when now - l > _worst) _worst = now - l;
+    _last = null;
+  }
+
+  void log() => AppLogger.info('Диктовка закончена: ${_all.elapsed.inSeconds} с, фраз $_phrases; микрофон через '
+      '${_ready ?? '—'} мс, первые слова через ${_first ?? '—'} мс, конец фразы ждали до $_worst мс');
 }
 
 // ── Язык и согласие ───────────────────────────────────────────────────────

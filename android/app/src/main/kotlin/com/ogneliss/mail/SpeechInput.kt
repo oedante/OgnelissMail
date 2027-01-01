@@ -10,7 +10,8 @@ package com.ogneliss.mail
 //
 //  support(locale)           → available, onDevice, downloadable, service
 //  start(id, locale, onDevice), stop(id), download(locale)
-//  ← partial(id, text), phrase(id, text), end(id), failed(id, reason, code)
+//  ← ready(id), partial(id, text), phrase(id, text), end(id),
+//    failed(id, reason, code)
 
 import android.content.ComponentName
 import android.content.Context
@@ -40,6 +41,14 @@ object SpeechInput {
      * «стоп» прежнего окна не должен выключать новое.
      */
     private var session: Session? = null
+
+    /**
+     * Языки, которые телефон уже подтвердил для распознавания без сети
+     * (01.01.2027: вопрос службе занимал до двух секунд перед каждой записью,
+     * а ответ до конца работы приложения не меняется). Отказ по языку —
+     * спросить снова.
+     */
+    private val installed = HashSet<String>()
 
     fun register(messenger: BinaryMessenger, context: Context) {
         val app = context.applicationContext
@@ -103,6 +112,10 @@ object SpeechInput {
 
     @RequiresApi(33)
     private fun checkOnDevice(app: Context, locale: String, online: Boolean, done: (Map<String, Boolean>) -> Unit) {
+        if (locale in installed) {
+            done(answer(available = true, onDevice = true))
+            return
+        }
         var answered = false
         var recognizer: SpeechRecognizer? = null
         fun finish(m: Map<String, Boolean>) {
@@ -120,10 +133,11 @@ object SpeechInput {
                 { main.post(it) },
                 object : RecognitionSupportCallback {
                     override fun onSupportResult(s: RecognitionSupport) {
-                        val installed = s.installedOnDeviceLanguages.any { same(it, locale) }
+                        val ready = s.installedOnDeviceLanguages.any { same(it, locale) }
                         val more = s.supportedOnDeviceLanguages.any { same(it, locale) } ||
                             s.pendingOnDeviceLanguages.any { same(it, locale) }
-                        finish(answer(online || installed || more, installed, more && !installed))
+                        if (ready) installed.add(locale)
+                        finish(answer(online || ready || more, ready, more && !ready))
                     }
 
                     override fun onError(error: Int) = finish(answer(online))
@@ -143,8 +157,10 @@ object SpeechInput {
         // отдаёт вместе (EXTRA_ENABLE_FORMATTING).
         putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
         if (Build.VERSION.SDK_INT >= 33) {
-            // Знаки препинания — от самой службы, где она умеет.
-            putExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING, RecognizerIntent.FORMATTING_OPTIMIZE_QUALITY)
+            // Знаки препинания — от самой службы, где она умеет. Быстро, а не
+            // «качественно» (01.01.2027, владелец: «долго ждёшь результата»):
+            // недостающие знаки ставит russian_text.dart.
+            putExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING, RecognizerIntent.FORMATTING_OPTIMIZE_LATENCY)
             // Одна запись на всю диктовку: фразы приходят частями, без паузы
             // и звука включения после каждой. Служба без этого режима
             // отвечает, как обычно, — onResults.
@@ -274,13 +290,16 @@ object SpeechInput {
                 SpeechRecognizer.ERROR_AUDIO -> fail("audio", error)
                 SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT,
                 SpeechRecognizer.ERROR_SERVER, 11 /* ERROR_SERVER_DISCONNECTED */ -> fail("network", error)
-                12, 13 /* ERROR_LANGUAGE_NOT_SUPPORTED, ERROR_LANGUAGE_UNAVAILABLE */ -> fail("language", error)
+                12, 13 /* ERROR_LANGUAGE_NOT_SUPPORTED, ERROR_LANGUAGE_UNAVAILABLE */ -> {
+                    installed.remove(locale)
+                    fail("language", error)
+                }
                 10 /* ERROR_TOO_MANY_REQUESTS */ -> fail("busy", error)
                 else -> fail("other", error)
             }
         }
 
-        override fun onReadyForSpeech(params: Bundle?) = Unit
+        override fun onReadyForSpeech(params: Bundle?) = send("ready")
         override fun onBeginningOfSpeech() = Unit
         override fun onRmsChanged(rmsdB: Float) = Unit
         override fun onBufferReceived(buffer: ByteArray?) = Unit

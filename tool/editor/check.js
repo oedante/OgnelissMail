@@ -174,6 +174,34 @@ async function selection(browser, touch) {
   await p.context().close();
 }
 
+// Диктовка: слова встают, пока говорят; «Отменить» убирает фразу целиком, а
+// не по одному слову.
+async function dictation(browser) {
+  const p = await open(browser, 'light.html', 412, true);
+  const text = () => p.evaluate(() => hugerte.activeEditor.getBody().innerText.trim());
+  const say = (t, cut, live) => p.evaluate(([t, cut, live]) => window.OgnEditor.dictate(t, cut, live), [t, cut, live]);
+  await p.evaluate(() => {
+    window.OgnEditor.set('<div>Добрый день!</div><div><br></div>');
+    const e = hugerte.activeEditor;
+    e.focus();
+    e.selection.setCursorLocation(e.getBody().lastChild, 0);
+    e.nodeChanged();
+    e.undoManager.clear();
+    e.undoManager.add();
+  });
+  const undos = () => p.evaluate(() => { let n = 0; const e = hugerte.activeEditor; while (e.undoManager.hasUndo() && n < 20) { e.undoManager.undo(); n++; } return n; });
+  await say('Акт', '', true);
+  await say(' готов', '', true);
+  await say('ь', '', true);
+  check('диктовка: слова на ходу', await text(), 'Добрый день!\nАкт готовь');
+  await say(' к отправке.', 'ь', false);
+  check('диктовка: законченная фраза', await text(), 'Добрый день!\nАкт готов к отправке.');
+  check('диктовка: чужой текст перед курсором не трогается', await say('х', 'нет такого', true), false);
+  check('диктовка: «Отменить» — одним шагом', await undos(), 1);
+  check('диктовка: после «Отменить»', await text(), 'Добрый день!');
+  await p.context().close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   await Promise.all([
@@ -181,6 +209,7 @@ async function selection(browser, touch) {
       .map((a) => rows(browser, ...a)),
     selection(browser, false),
     selection(browser, true),
+    dictation(browser),
   ]);
   await browser.close();
   console.log(bad ? `не прошло: ${bad}` : 'всё в порядке');

@@ -191,6 +191,42 @@ class DictationDoc {
     return out;
   }
 
+  /// Слова, с которых начинаются команды: пока фраза не закончена, в письмо
+  /// их не пишем — только в полоску.
+  static final _commandish = _r(r'^(?:(?:и|а|так) )?(?:кому|тем[аеу]|текст|содержание|копи[юяи]|получател|адресат|добавь|поставь|письмо (?:для|тема)'
+      r'|отправь|переве|перевод|удали|сотри|стереть|убери|убрать|замени|исправь|поменяй|вместо|верни|восстанови|отмени|начн|дословно'
+      r'|закончи|останови|стоп|конец диктовки|дальше|далее|следующий шаг|пропусти|subject|translate|verbatim)');
+
+  /// Весь текст вместе с недоговорённой фразой (01.01.2027, владелец: «долго
+  /// ждёшь результата»): слова встают в письмо, пока человек говорит, а
+  /// законченная фраза их уточняет. Сам документ не меняется. null — это не
+  /// текст письма: шаг «Кому» или «Тема», команда.
+  String? preview(String partial) {
+    final said = partial.trim();
+    if (said.isEmpty || letter && step != DictationStep.text || _nextLiteral || _commandish.hasMatch(said)) return null;
+    final d = DictationDoc(
+      lang: lang,
+      before: before,
+      business: business,
+      letter: letter,
+      task: task,
+      subjectOpen: subjectOpen,
+      step: step,
+      greeting: greeting,
+      signature: signature,
+    );
+    d._parts.addAll([for (final p in _parts) p.copy()]);
+    d._phrases.addAll(_phrases);
+    d._fixes.addAll(_fixes);
+    d._asSaid.addAll(_asSaid);
+    // Разобранное раньше — общее; недоговорённое копиться не должно.
+    if (_ready.length > 3000) _ready = {};
+    if (_seen.length > 9000) _seen = {};
+    d._ready = _ready;
+    d._seen = _seen;
+    return d.add(said, heard: Heard.partial).isEmpty && d.step == step ? d.text : null;
+  }
+
   void _take(SpokenPart p, List<DictationCommand> out) {
     var t = p.text.replaceAll(RegExp(r'^[\s,;:—-]+|[\s,;:—-]+$'), '');
     if (t.isEmpty) {
@@ -561,7 +597,8 @@ class DictationDoc {
         continue;
       }
       if (last != null && last.end.isEmpty && last.brk.isEmpty) {
-        final more = RussianText.joined(last.text, p);
+        final left = last.text;
+        final more = _once('j${p.pause}$left\n', p.text, () => RussianText.joined(left, p));
         if (more != null) {
           last
             ..text = '${last.text}${RegExp(r'^[,;:)»]').hasMatch(more) ? '' : ' '}$more'
@@ -585,7 +622,7 @@ class DictationDoc {
     for (final s in raw) {
       var rest = s.text;
       if (list.isEmpty || list.last.end.isNotEmpty || list.last.brk.isNotEmpty) {
-        final g = RussianText.greeting(rest);
+        final g = _once('g', rest, () => RussianText.greeting(rest));
         if (g != null && !(list.isEmpty && before.trim().isNotEmpty)) {
           list.add(_Sentence(g.who.isEmpty ? g.words : '${g.words}${g.words.isEmpty ? '' : ', '}${g.who}',
               from: s.from, literal: s.literal, kind: _Kind.hello, names: g.who));
@@ -607,7 +644,7 @@ class DictationDoc {
         if (s.text.isEmpty) list.add(s);
         continue;
       }
-      final pieces = RussianText.split(rest);
+      final pieces = _once('s', rest, () => RussianText.split(rest));
       for (var i = 0; i < pieces.length; i++) {
         final end = i == pieces.length - 1;
         list.add(_Sentence(pieces[i],
@@ -616,7 +653,7 @@ class DictationDoc {
             brk: end ? s.brk : '',
             auto: !end || s.auto,
             literal: s.literal,
-            kind: RussianText.bye(pieces[i]) ? _Kind.bye : _Kind.plain));
+            kind: _once('b', pieces[i], () => RussianText.bye(pieces[i])) ? _Kind.bye : _Kind.plain));
       }
     }
 
@@ -652,7 +689,7 @@ class DictationDoc {
         }
         if (t.isEmpty) continue;
         s.text = t;
-        if (s.auto && s.kind == _Kind.plain && RussianText.question(t)) s.end = '?';
+        if (s.auto && s.kind == _Kind.plain && _once('q', t, () => RussianText.question(t))) s.end = '?';
       }
       out.add(s);
     }
@@ -678,7 +715,15 @@ class DictationDoc {
         }
         return DictationText.spacing(RussianText.commas(DictationText.spacing(t)));
       }();
-  final Map<(String, bool, String, bool), String> _ready = {};
+  Map<(String, bool, String, bool), String> _ready = {};
+
+  /// Разбор, который зависит только от слов: письмо собирается заново на
+  /// каждое слово диктовки, а меняется в нём только конец.
+  Map<String, Object?> _seen = {};
+  T _once<T>(String what, String s, T Function() make) {
+    final k = '$what$s';
+    return (_seen.containsKey(k) ? _seen[k] : _seen[k] = make()) as T;
+  }
 
   /// То же приветствие или прощание уже стоит в письме.
   bool _known(_Sentence s) {

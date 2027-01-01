@@ -1,6 +1,8 @@
 // Диктовка письма (27.12.2026): кнопка с микрофоном в быстром ответе и в новом
 // письме. Распознаватель телефона подменён каналом 'ogneliss/speech'.
 
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
@@ -123,8 +125,8 @@ void main() {
     expect((calls.last.arguments as Map)['onDevice'], isTrue);
 
     await native(t, 'partial', {'text': 'смету посмотрел'});
-    expect(find.text('смету посмотрел'), findsOneWidget);
-    expect(text(t), isEmpty);
+    expect(find.text('смету посмотрел'), findsOneWidget, reason: 'в полоске');
+    expect(text(t), 'Смету посмотрел', reason: 'и сразу в письме, не дожидаясь паузы');
     await native(t, 'phrase', {'text': 'смету посмотрел точка'});
     await native(t, 'phrase', {'text': 'Замечаний нет'});
     expect(text(t), 'Смету посмотрел. Замечаний нет', reason: 'предложение ещё не закончено');
@@ -135,6 +137,71 @@ void main() {
     expect(text(t), 'Смету посмотрел. Замечаний нет, можно отправлять.', reason: 'закончили — точка сама');
     expect(calls.last.method, 'stop');
     expect(strip, findsNothing);
+  });
+
+  testWidgets('Слова встают, пока говорят; уточнение их заменяет, команда в письмо не попадает', (t) async {
+    await pump(t);
+    await mic(t);
+    await native(t, 'partial', {'text': 'акт'});
+    expect(text(t), 'Акт');
+    await native(t, 'partial', {'text': 'акт готовь'});
+    await native(t, 'partial', {'text': 'акт готов отправил вчера'});
+    expect(text(t), startsWith('Акт готов'));
+    await native(t, 'phrase', {'text': 'Акт готов точка отправил вчера'});
+    expect(text(t), 'Акт готов. Отправил вчера');
+    for (final said in ['удали', 'удали последнее', 'удали последнее предложение']) {
+      await native(t, 'partial', {'text': said});
+      expect(text(t), 'Акт готов. Отправил вчера');
+    }
+    await native(t, 'phrase', {'text': 'удали последнее предложение'});
+    expect(text(t), 'Акт готов.');
+  });
+
+  testWidgets('Курсор увели посреди фразы: сказанное не теряется и не повторяется', (t) async {
+    await pump(t);
+    await mic(t);
+    await native(t, 'phrase', {'text': 'Акт готов'});
+    await native(t, 'partial', {'text': 'счёт отправили'});
+    expect(text(t), 'Акт готов. Счёт отправили');
+    final c = t.widget<TextField>(find.byType(TextField)).controller!;
+    c.selection = const TextSelection.collapsed(offset: 0);
+    await native(t, 'partial', {'text': 'счёт отправили вчера'});
+    expect(text(t), 'Акт готов. Счёт отправили', reason: 'половину фразы на новое место не пишем');
+    await native(t, 'phrase', {'text': 'счёт отправили вчера'});
+    expect(text(t).toLowerCase(), contains('вчера'));
+    expect('отправили'.allMatches(text(t)), hasLength(1));
+  });
+
+  testWidgets('Поле медленное: недоговорённые фразы не копятся', (t) async {
+    var got = '';
+    var times = 0;
+    final d = Dictation();
+    final gate = <Completer<void>>[];
+    await d.start(
+      locale: 'ru-RU',
+      onDevice: true,
+      onPhrase: (s, _) async => got = s,
+      onPartial: (s) async {
+        times++;
+        got = s;
+        final c = Completer<void>();
+        gate.add(c);
+        await c.future;
+      },
+      onFailed: (_) {},
+    );
+    for (final s in ['а', 'аб', 'абв', 'абвг', 'абвгд']) {
+      await native(t, 'partial', {'text': s});
+    }
+    expect(times, 1);
+    gate.removeLast().complete();
+    await t.pumpAndSettle();
+    expect((times, got), (2, 'абвгд'));
+    gate.removeLast().complete();
+    await native(t, 'phrase', {'text': 'Абвгд'});
+    expect((times, got), (2, 'Абвгд'));
+    await d.stop();
+    d.dispose();
   });
 
   testWidgets('Связь оборвалась посреди фразы: текст остаётся, человека просят проверить', (t) async {
@@ -191,7 +258,7 @@ void main() {
     var got = '';
     final field = DictationField(
       place: () async => DictationPlace(before: got),
-      insert: (text, cut) async {
+      insert: (text, cut, _) async {
         if (broken) throw StateError('редактор не отвечает');
         got = got.substring(0, got.length - cut.length) + text;
         return true;

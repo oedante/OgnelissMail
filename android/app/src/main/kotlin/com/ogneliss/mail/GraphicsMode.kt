@@ -78,6 +78,7 @@ object GraphicsMode {
     private const val KEY_HCPP_CRASH = "hcpp_crash_at"
     private const val KEY_HCPP_RECHECK = "hcpp_recheck_2721"
     private const val KEY_HCPP_RECHECK_WINDOW = "hcpp_recheck_window_engine"
+    private const val KEY_HCPP_RECHECK_FRAGMENT = "hcpp_recheck_window_fragment"
     private const val KEY_HCPP_SET_AT = "hcpp_set_at"
 
     /**
@@ -291,6 +292,12 @@ object GraphicsMode {
         // (ComposeActivity.onDestroy). HCPP, который выключило это падение,
         // включается снова; упадёт ещё раз — выключится сам, как раньше.
         recheckOnce(c, p, list, edit, KEY_HCPP_RECHECK_WINDOW, "было при закрытии окна письма (исправлено)") { text ->
+            isWindowTeardownCrash(text)
+        }
+        // И ещё раз после исправления 01.01.2027: прежнее не действовало —
+        // движок уничтожал сам Flutter вместе с окном
+        // (ComposeActivity.createFlutterFragment).
+        recheckOnce(c, p, list, edit, KEY_HCPP_RECHECK_FRAGMENT, "было при закрытии окна письма (исправлено)") { text ->
             isWindowTeardownCrash(text)
         }
     }

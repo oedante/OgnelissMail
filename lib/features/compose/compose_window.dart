@@ -523,6 +523,9 @@ abstract final class ComposeWindowHost {
         if (id.isNotEmpty) await c.read(minimizedComposeProvider.notifier).remove([id]);
         return true;
       case 'composeClosed':
+        // Движок окна должен пережить окно (ComposeActivity.onDestroy): иначе
+        // последний кадр освобождается после отрисовщика, и процесс падает.
+        if (a['engineAlive'] == false) AppLogger.warning('Окно письма: движок уничтожен вместе с окном');
         await closed(c, '${a['_window'] ?? ''}');
         return true;
       // PIN-код (Android): окно вышло на экран — продолжается ли работа

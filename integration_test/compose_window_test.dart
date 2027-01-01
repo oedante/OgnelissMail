@@ -54,9 +54,11 @@ void composeWindowTests() {
     (tester) async {
       final calls = <String>[];
       Map<String, Object?>? ready;
+      Map<String, Object?>? closed;
       await MessageWindow.serve((method, args) {
         calls.add(method);
         if (method == 'composeReady') ready = args;
+        if (method == 'composeClosed') closed = args;
         return MessageWindowHost.handle(app.globalContainer, method, args);
       });
       addTearDown(() => MessageWindowHost.start(app.globalContainer));
@@ -72,6 +74,9 @@ void composeWindowTests() {
 
       await ComposeWindow.closeAll();
       await _waitFor(() => calls.contains('composeClosed'), 'главный движок узнал о закрытии окна', calls);
+      // Движок живёт дольше окна: последний кадр окна система отпускает
+      // позже, и без отрисовщика процесс падал (19.12.2026 и 01.01.2027).
+      expect(closed?['engineAlive'], isTrue, reason: 'Flutter уничтожил движок вместе с окном');
     },
     skip: !Platform.isAndroid,
     timeout: const Timeout(Duration(minutes: 4)),

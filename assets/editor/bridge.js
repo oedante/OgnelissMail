@@ -467,7 +467,8 @@
     // который изменился (знак, запятая, замена слова). Там другое — текст
     // правили руками: ничего не меняется, ответ false. Без ed.focus(): фокус
     // открыл бы клавиатуру посреди диктовки.
-    dictate: function (text, cut) {
+    // [live] — фразу ещё говорят: шаг «Отменить» добавит законченная.
+    dictate: function (text, cut, live) {
       if (!ed || !(text || cut)) return true;
       var done = true;
       try {
@@ -477,7 +478,7 @@
           start = at.collapsed ? before(at, cut) : null;
           if (!start) return false;
         }
-        ed.undoManager.transact(function () {
+        ed.undoManager[live ? 'ignore' : 'transact'](function () {
           var doc = ed.getDoc();
           var r = textRng();
           if (start) r.setStart(start[0], start[1]);

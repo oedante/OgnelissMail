@@ -28,6 +28,7 @@ import '../../services/speech/dictation_text.dart';
 import '../ui/action_sheet.dart';
 import 'inline_notice.dart';
 import '../ui/app_dialog.dart';
+import '../ui/motion_widgets.dart';
 
 /// Чей сервис распознаёт речь, когда телефон сам не умеет: [found] — что
 /// ответил телефон ([SpeechSupport.service]).
@@ -60,8 +61,9 @@ class DictationField {
   final Future<DictationPlace> Function() place;
 
   /// Вставить текст на место курсора, убрав перед ним `cut`; false — перед
-  /// курсором уже другой текст, ничего не изменено.
-  final Future<bool> Function(String text, String cut) insert;
+  /// курсором уже другой текст, ничего не изменено. `live` — фразу ещё
+  /// говорят: в «Отменить» такой шаг не нужен.
+  final Future<bool> Function(String text, String cut, bool live) insert;
 
   /// Перед записью: запомнить место курсора, спрятать клавиатуру.
   final Future<void> Function()? prepare;
@@ -112,7 +114,7 @@ class DictationField {
           empty: own.trim().isEmpty,
         );
       },
-      insert: (text, cut) async {
+      insert: (text, cut, _) async {
         final s = at();
         if (cut.isNotEmpty && !(s.isCollapsed && c.text.substring(0, s.start).endsWith(cut))) return false;
         final from = s.start - cut.length;
@@ -153,6 +155,9 @@ class DictationField {
   /// Что из [_doc] уже стоит в поле.
   String _shown = '';
 
+  /// Недоговорённая фраза, слова которой уже стоят в поле (в конце [_shown]).
+  String _live = '';
+
   /// «Деловой стиль». Переключили посреди записи — надиктованное меняется
   /// сразу, туда и обратно.
   bool business = true;
@@ -178,6 +183,41 @@ class DictationField {
   /// Курсор там же, где кончается надиктованное: руками ничего не правили.
   bool _same(DictationPlace p) =>
       _doc != null && (_shown.isEmpty ? _line(p.before) == _line(_doc!.before) : _line(p.before).endsWith(_line(_shown)));
+
+  /// Фразу ещё говорят — слова уже в письме (01.01.2027, владелец: «долго
+  /// ждёшь результата»). Законченная фраза заменит их своей.
+  Future<void> _partial(String partial) async {
+    try {
+      final p = await place();
+      if (!_same(p)) {
+        // Курсор увели посреди фразы: её начало осталось там.
+        if (_live.isNotEmpty) return;
+        _doc = _newDoc(p);
+        _shown = '';
+      }
+      final doc = _doc!
+        ..subjectOpen = letter != null && !letter!.hasSubject()
+        ..step = step.value;
+      final now = doc.preview(partial);
+      if (now == null && _live.isEmpty) return;
+      if (await _show(now ?? doc.text, live: true)) _live = now == null ? '' : partial;
+    } catch (e) {
+      // Не беда: фраза встанет целиком, когда закончится.
+      AppLogger.debug('Диктовка: слова на ходу не вставлены — $e');
+    }
+  }
+
+  /// Фраза без начала [had], которое уже стоит в письме на прежнем месте.
+  static String _rest(String phrase, String had) {
+    if (had.isEmpty) return phrase;
+    List<String> words(String s) => s.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    String plain(String s) => s.toLowerCase().replaceAll(RegExp(r'[^\p{L}\p{N}]', unicode: true), '');
+    final (all, first) = (words(phrase), words(had));
+    for (final (i, w) in first.indexed) {
+      if (i >= all.length || plain(all[i]) != plain(w)) return phrase;
+    }
+    return all.skip(first.length).join(' ');
+  }
 
   Future<void> _phrase(String phrase, [Heard heard = Heard.sure]) async {
     var taken = false;
@@ -218,7 +258,10 @@ class DictationField {
 
   Future<void> _take(String phrase, Heard heard, void Function() taken) async {
     final p = await place();
+    final had = _live;
+    _live = '';
     if (!_same(p)) {
+      phrase = _rest(phrase, had);
       _doc = _newDoc(p);
       _shown = '';
     }
@@ -233,7 +276,7 @@ class DictationField {
     step.value = doc.step;
     if (!await _show(doc.text)) {
       // Поправили в тот же миг — прежнее не трогаем, фраза — после курсора.
-      _doc = _newDoc(await place())..add(phrase, heard: heard);
+      _doc = _newDoc(await place())..add(_rest(phrase, had), heard: heard);
       _shown = '';
       await _show(_doc!.text);
     }
@@ -253,14 +296,14 @@ class DictationField {
   }
 
   /// Заменить в поле только то, что изменилось.
-  Future<bool> _show(String now) async {
-    edits.value = business ? _doc?.edits ?? const [] : const [];
+  Future<bool> _show(String now, {bool live = false}) async {
+    if (!live) edits.value = business ? _doc?.edits ?? const [] : const [];
     if (now == _shown) return true;
     var same = 0;
     while (same < now.length && same < _shown.length && now[same] == _shown[same]) {
       same++;
     }
-    final ok = await insert(now.substring(same), _shown.substring(same));
+    final ok = await insert(now.substring(same), _shown.substring(same), live);
     if (ok) _shown = now;
     return ok;
   }
@@ -384,7 +427,7 @@ class DictationField {
     if (last.trim().isNotEmpty) doc.add(last, heard: Heard.partial);
     final was = _shown;
     _doc = null;
-    _shown = '';
+    _shown = _live = '';
     final at = was.isEmpty ? all.length : all.lastIndexOf(was);
     return at < 0 ? '$all ${last.trim()}' : all.replaceRange(at, at + was.length, doc.finished);
   }
@@ -446,7 +489,7 @@ class DictationField {
     _l10n = l10n;
     _broke = false;
     _doc = null;
-    _shown = '';
+    _shown = _live = '';
     edits.value = const [];
     // Пустое новое письмо — по шагам; текст уже начат — сразу текст.
     final l = letter;
@@ -462,6 +505,7 @@ class DictationField {
       locale: _tag,
       onDevice: s.onDevice,
       onPhrase: _phrase,
+      onPartial: _partial,
       onDone: _finish,
       onFailed: (reason) => showInlineError(l10n.tr(switch (reason) {
         'permission' => 'dictationNoMic',
@@ -612,7 +656,12 @@ class DictationStrip extends ConsumerWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(Space.l, Space.xs, Space.s, Space.xs),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Icon(AppIcons.mic, size: Sizes.iconRow, fill: 1, color: scheme.primary),
+                // Микрофон включается доли секунды: до этого не слышно.
+                BusyIcon(
+                  busy: !d.ready,
+                  size: Sizes.iconRow,
+                  icon: Icon(AppIcons.mic, size: Sizes.iconRow, fill: 1, color: scheme.primary),
+                ),
                 const SizedBox(width: Space.m),
                 Expanded(
                   // Диктор молчит: вслух прочитанная фраза попала бы обратно в

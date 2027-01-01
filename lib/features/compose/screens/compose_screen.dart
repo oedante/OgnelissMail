@@ -280,7 +280,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
   );
   late final DictationField _dictation = DictationField(
     place: () => _useHtmlEditor ? _editor.dictatePlace() : _plainDictation.place(),
-    insert: (text, cut) => _useHtmlEditor ? _editor.dictate(text, cut) : _plainDictation.insert(text, cut),
+    insert: (text, cut, live) => _useHtmlEditor ? _editor.dictate(text, cut, live: live) : _plainDictation.insert(text, cut, live),
     prepare: () async {
       FocusManager.instance.primaryFocus?.unfocus();
       if (_useHtmlEditor) await _editor.hideKeyboard();
@@ -6147,7 +6147,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
       }
     }
     final text = TemplateText.beside(fit.body, before: place.before, after: place.after);
-    _useHtmlEditor ? await _editor.dictate(text, '') : await _plainDictation.insert(text, '');
+    _useHtmlEditor ? await _editor.dictate(text, '') : await _plainDictation.insert(text, '', false);
     if (!mounted) return;
     unawaited(HapticFeedback.selectionClick());
     _markDraftChanged();

@@ -18,7 +18,8 @@ const manyRecipientsThreshold = 8;
 /// Что проверить в получателях: группы рассылки, большой список, адреса вне
 /// организации. [groups] — адреса групп (в нижнем регистре); [confirm] —
 /// настройка «Проверять получателей»; [spoken] — адреса, продиктованные по
-/// буквам и не найденные в контактах: распознаватель мог ослышаться.
+/// буквам и не найденные в контактах: распознаватель мог ослышаться;
+/// [sizes] — сколько людей в группе, если это удалось узнать.
 List<SendCheckItem> recipientChecks(
   AppLocalizations l10n, {
   required AccountModel? account,
@@ -28,7 +29,12 @@ List<SendCheckItem> recipientChecks(
   required Set<String> groups,
   required bool confirm,
   Iterable<String> spoken = const [],
+  Map<String, int> sizes = const {},
 }) {
+  String group(EmailAddress g) => switch (sizes[g.email.toLowerCase()]) {
+        final n? => '${g.label} (${l10n.tr('groupMembersN').replaceAll('{n}', '$n')})',
+        null => g.label,
+      };
   // Группы рассылки: письмо уйдёт всем их участникам — одна строка в «Кому»
   // может означать сотни человек (раскрыть группу можно нажатием).
   final lists = [...to, ...cc].where((r) => groups.contains(r.email.toLowerCase())).toList();
@@ -48,7 +54,7 @@ List<SendCheckItem> recipientChecks(
       SendCheckItem(
         icon: AppIcons.groups,
         title: l10n.tr('groupSendTitle'),
-        lines: [l10n.tr('groupSendBody').replaceAll('{groups}', lists.map((g) => g.label).join(', '))],
+        lines: [l10n.tr('groupSendBody').replaceAll('{groups}', lists.map(group).join(', '))],
       ),
     if (lines.isNotEmpty) SendCheckItem(icon: AppIcons.group, title: l10n.tr('checkRecipients'), lines: lines),
   ];

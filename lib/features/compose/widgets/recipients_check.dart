@@ -4,6 +4,7 @@
 // почты ушло на yandex.ru без предупреждения, хотя оно включено, — Exchange
 // Online отклонил письмо правилом организации).
 
+import 'package:mail_engine/mail_engine.dart' show readableDomain;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,7 +43,7 @@ Set<String> externalDomainsOf(AccountModel? account, Iterable<String> emails) {
 /// Строка предупреждения о внешних доменах.
 String externalRecipientsLine(Set<String> domains, AppLocalizations l10n) => l10n
     .tr('externalRecipientsWarn')
-    .replaceAll('{domains}', domains.take(5).join(', '))
+    .replaceAll('{domains}', domains.take(5).map(readableDomain).join(', '))
     .replaceAll('{ellipsis}', domains.length > 5 ? '…' : '');
 
 /// Окно «Проверьте получателей» со строками [lines]. true — отправлять.

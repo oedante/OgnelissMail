@@ -22,9 +22,10 @@ void main() {
           Iterable<String> bcc = const [],
           Set<String> groups = const {},
           Iterable<String> spoken = const [],
+          Map<String, int> sizes = const {},
           bool confirm = true}) =>
       recipientChecks(l10n,
-          account: work, to: addrs(to), cc: addrs(cc), bcc: addrs(bcc), groups: groups, confirm: confirm, spoken: spoken);
+          account: work, to: addrs(to), cc: addrs(cc), bcc: addrs(bcc), groups: groups, confirm: confirm, spoken: spoken, sizes: sizes);
 
   test('свои адресаты — вопросов нет', () {
     expect(people(to: ['a@corp.ru'], cc: ['b@msk.corp.ru']), isEmpty);
@@ -50,6 +51,11 @@ void main() {
   test('группа рассылки — и при выключенной проверке получателей', () {
     final q = people(to: ['All@corp.ru'], groups: {'all@corp.ru'}, confirm: false);
     expect(q.single.title, l10n.tr('groupSendTitle'));
+  });
+
+  test('сколько людей в группе — если известно', () {
+    final q = people(to: ['All@corp.ru', 'dev@corp.ru'], groups: {'all@corp.ru', 'dev@corp.ru'}, sizes: {'all@corp.ru': 420});
+    expect(q.single.lines.single, 'Письмо получат все участники: All@corp.ru (Участников: 420), dev@corp.ru.');
   });
 
   test('забытое вложение и тяжёлое письмо', () {

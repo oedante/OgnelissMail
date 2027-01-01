@@ -4788,6 +4788,32 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     return out;
   }
 
+  /// Сколько людей в группах рассылки письма: ответ каталога запоминается до
+  /// закрытия письма. Не ответил за 2 секунды или нет прав — без числа,
+  /// отправка этого не ждёт.
+  final Map<String, int> _groupSizes = {};
+
+  Future<Map<String, int>> _askGroupSizes() async {
+    final acc = _fromAccount;
+    if (acc == null) return const {};
+    final ask = {
+      for (final r in [..._toRecipients, ..._ccRecipients]) r.email.toLowerCase(),
+    }.where((e) => _groupEmails.contains(e) && !_groupSizes.containsKey(e)).take(5).toList();
+    if (ask.isNotEmpty) {
+      final engine = ref.read(mailEngineServiceProvider);
+      await Future.wait([
+        for (final e in ask)
+          () async {
+            try {
+              final n = (await engine.expandGroup(acc, e))?.length;
+              if (n != null) _groupSizes[e] = n;
+            } catch (_) {} // причина — в журнале expandGroup
+          }(),
+      ]).timeout(const Duration(seconds: 2), onTimeout: () => const []);
+    }
+    return Map.of(_groupSizes);
+  }
+
   Future<bool> _dictatePeople(String names, {required bool copy}) {
     if (SpokenPeople.address(names) case final a?) {
       _spokenAddresses.add(a.toLowerCase());
@@ -5554,6 +5580,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
     if (!mounted) return false;
 
     final spoken = await _unknownSpoken();
+    final sizes = await _askGroupSizes();
     if (!mounted) return false;
     final unencrypted = _smimeMissingPeers();
     final items = [
@@ -5584,6 +5611,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
         groups: _groupEmails,
         confirm: ref.read(featureFlagsProvider).confirmRecipients,
         spoken: spoken,
+        sizes: sizes,
       ),
       ...contentChecks(l10n, bodyHtml: body, bodyText: _bodyPlain, hasAttachments: _attachments.isNotEmpty),
     ];

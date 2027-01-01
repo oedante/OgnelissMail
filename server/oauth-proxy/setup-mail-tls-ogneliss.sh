@@ -73,15 +73,27 @@ if [ -z "$CRT" ] || [ -z "$KEY" ] || [ -z "$CA" ]; then
     while IFS= read -r f; do CANDIDATES+=("$f"); done < <(find "$d" -maxdepth 1 -type f -size -100k 2>/dev/null)
   done
 
-  for f in "${CANDIDATES[@]}"; do
-    if [ -z "$KEY" ] && is_key "$f"; then KEY="$f"; continue; fi
-    if is_cert "$f"; then
-      if [ -z "$CRT" ] && covers_domain "$f" && ! is_ca_cert "$f"; then CRT="$f"; continue; fi
-      if [ -z "$CA" ] && is_ca_cert "$f"; then CA="$f"; continue; fi
-    fi
-  done
+  # Рядом часто лежит и прежний сертификат: берём тот, что действует дольше,
+  # а ключ и цепочку — от него (раньше брался первый попавшийся файл).
+  if [ -z "$CRT" ]; then
+    best=0
+    for f in "${CANDIDATES[@]}"; do
+      is_cert "$f" && covers_domain "$f" && ! is_ca_cert "$f" || continue
+      till=$(date -d "$(openssl x509 -in "$f" -noout -enddate | cut -d= -f2)" +%s)
+      if [ "$till" -gt "$best" ]; then best=$till; CRT="$f"; fi
+    done
+  fi
+  if [ -n "$CRT" ]; then
+    pub=$(openssl x509 -in "$CRT" -noout -pubkey 2>/dev/null)
+    issuer=$(openssl x509 -in "$CRT" -noout -issuer_hash)
+    for f in "${CANDIDATES[@]}"; do
+      if [ -z "$KEY" ] && is_key "$f" && [ "$(openssl pkey -in "$f" -pubout 2>/dev/null)" = "$pub" ]; then KEY="$f"; fi
+      if [ -z "$CA" ] && is_cert "$f" && is_ca_cert "$f" \
+        && [ "$(openssl x509 -in "$f" -noout -subject_hash)" = "$issuer" ]; then CA="$f"; fi
+    done
+  fi
 
-  [ -n "$CRT" ] && echo "    сертификат домена: $CRT"
+  [ -n "$CRT" ] && echo "    сертификат домена: $CRT (до $(openssl x509 -in "$CRT" -noout -enddate | cut -d= -f2))"
   [ -n "$KEY" ] && echo "    приватный ключ:    $KEY"
   [ -n "$CA" ]  && echo "    цепочка CA:        $CA"
 fi
@@ -91,8 +103,8 @@ if [ -z "$CRT" ] || [ -z "$KEY" ] || [ -z "$CA" ]; then
   echo "" >&2
   echo "Не хватает файлов:" >&2
   [ -z "$CRT" ] && echo "  ✗ сертификат домена (с $MAIL_DOMAIN в SAN)" >&2
-  [ -z "$KEY" ] && echo "  ✗ приватный ключ (PEM: BEGIN ... PRIVATE KEY)" >&2
-  [ -z "$CA" ]  && echo "  ✗ цепочка CA (промежуточный сертификат)" >&2
+  [ -z "$KEY" ] && echo "  ✗ приватный ключ именно от этого сертификата (PEM: BEGIN ... PRIVATE KEY)" >&2
+  [ -z "$CA" ]  && echo "  ✗ цепочка CA (промежуточный сертификат, которым он выдан)" >&2
   echo "" >&2
   echo "Что найдено в ${SEARCH_DIRS[*]}:" >&2
   for d in "${SEARCH_DIRS[@]}"; do

@@ -69,6 +69,8 @@ def test(path: str) -> None:
     prints = {}   # testID → [строки вывода теста]
     failed = []   # (testID, result)
     passed = skipped = 0
+    done = None   # success из события done; None — прогон оборвался
+    last = ''     # последний начатый тест
     with open(path, encoding='utf-8', errors='replace') as f:
         for raw in f:
             raw = raw.strip()
@@ -84,7 +86,10 @@ def test(path: str) -> None:
                 suites[s.get('id')] = s.get('path') or ''
             elif t == 'testStart':
                 s = ev.get('test') or {}
+                last = s.get('name') or last
                 tests[s.get('id')] = (s.get('name') or '', s.get('suiteID'), s.get('root_line') or s.get('line'))
+            elif t == 'done':
+                done = ev.get('success')
             elif t == 'print':
                 prints.setdefault(ev.get('testID'), []).extend((ev.get('message') or '').splitlines())
             elif t == 'error':
@@ -131,6 +136,14 @@ def test(path: str) -> None:
             loc = f'file={esc_prop(file)}' + (f',line={line}' if line else '') if file else ''
             sep = ',' if loc else ''
             print(f'::error {loc}{sep}title={esc_prop(cut(name, 200))}::{esc(cut(text, 4000))}')
+    # Все тесты прошли, а прогон — нет (01.01.2027, эмулятор: «passed 16,
+    # failed 0» и код 1): ошибка после конца теста или потеря устройства.
+    if not failed and done is not True:
+        late = [x for tid in errors for x in errors[tid]]
+        why = 'прогон оборвался' if done is None else 'ошибка вне тестов'
+        text = f'{why}; последний тест: {last}\n' + '\n'.join(late)
+        lines.append(text)
+        print(f'::error title=test run failed::{esc(cut(text, 4000))}')
     head = f'test: passed {passed}, failed {len(failed)}, skipped {skipped}'
     print(f'::notice title=test summary::{esc(cut(chr(10).join([head] + lines), MAX_SUMMARY))}')
 

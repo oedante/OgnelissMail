@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import tempfile
+import subprocess
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -212,6 +213,26 @@ class OsvReportTest(unittest.TestCase):
                 self.assertEqual('::warning title=OSV-Scanner::' in out.getvalue(), not checked)
                 self.assertEqual('не проверены' in md, not checked)
                 self.assertEqual('Известных уязвимостей нет' in md, checked)
+
+
+class AnnotateTest(unittest.TestCase):
+    """Тесты прошли, а прогон — нет: причина видна в отчёте (01.01.2027)."""
+
+    def _run(self, *events):
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ci_annotate.py')
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'm.jsonl')
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write('\n'.join(('{"type":"testStart","test":{"id":1,"name":"A"}}',
+                                   '{"type":"testDone","testID":1,"result":"success"}') + events))
+            return subprocess.run([sys.executable, script, 'test', path], capture_output=True, text=True, check=True,
+                                  encoding='utf-8', env={**os.environ, 'PYTHONIOENCODING': 'utf-8'}).stdout
+
+    def test_failure_outside_tests(self):
+        self.assertNotIn('::error', self._run('{"type":"done","success":true}'))
+        self.assertIn('::error', self._run())
+        out = self._run('{"type":"error","testID":1,"error":"device lost"}', '{"type":"done","success":false}')
+        self.assertIn('device lost', out)
 
 
 class PerfCheckTest(unittest.TestCase):

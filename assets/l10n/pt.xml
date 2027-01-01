@@ -4757,4 +4757,7 @@
     <string name="spokenAddressCheck">Este endereço foi ditado e não está nos contatos: {emails}</string>
     <string name="searchLimited">Pesquisa limitada a assuntos, remetentes e início das mensagens, sem anexos</string>
     <string name="errAddressUtf8">O servidor de e-mail não consegue enviar para endereços com letras não latinas antes de “@”: {email}</string>
+    <string name="sieveRuleChanged">Esta regra foi alterada noutro local entretanto. É mostrada como está agora no servidor; se ainda precisar da sua alteração, faça-a novamente.</string>
+    <string name="sieveChangedTitle">O script foi alterado no servidor</string>
+    <string name="sievePrevious">Versões anteriores</string>
 </resources>

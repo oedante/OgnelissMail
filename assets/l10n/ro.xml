@@ -4784,4 +4784,7 @@
     <string name="spokenAddressCheck">Această adresă a fost dictată și nu este în contacte: {emails}</string>
     <string name="searchLimited">Căutare limitată la subiecte, expeditori și începutul mesajelor, fără atașamente</string>
     <string name="errAddressUtf8">Serverul de e-mail nu poate trimite la adrese cu litere nelatine înainte de „@”: {email}</string>
+    <string name="sieveRuleChanged">Această regulă a fost modificată între timp în altă parte. Este afișată așa cum este acum pe server; dacă modificarea mai este necesară, refaceți-o.</string>
+    <string name="sieveChangedTitle">Scriptul a fost modificat pe server</string>
+    <string name="sievePrevious">Versiuni anterioare</string>
 </resources>

@@ -4757,4 +4757,7 @@
     <string name="spokenAddressCheck">Adressen ble diktert og finnes ikke i kontaktene: {emails}</string>
     <string name="searchLimited">Søket er begrenset til emner, avsendere og begynnelsen av meldinger, uten vedlegg</string>
     <string name="errAddressUtf8">E-postserveren kan ikke sende til adresser med ikke-latinske bokstaver før «@»: {email}</string>
+    <string name="sieveRuleChanged">Regelen er i mellomtiden endret et annet sted. Den vises slik den nå er på serveren. Gjør endringen på nytt hvis den fortsatt trengs.</string>
+    <string name="sieveChangedTitle">Skriptet er endret på serveren</string>
+    <string name="sievePrevious">Tidligere versjoner</string>
 </resources>

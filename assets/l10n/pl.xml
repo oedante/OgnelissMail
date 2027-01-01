@@ -4811,4 +4811,7 @@
     <string name="spokenAddressCheck">Ten adres podyktowano, nie ma go w kontaktach: {emails}</string>
     <string name="searchLimited">Wyszukiwanie ograniczone do tematów, nadawców i początku wiadomości, bez załączników</string>
     <string name="errAddressUtf8">Serwer poczty nie może wysyłać na adresy z literami niełacińskimi przed „@”: {email}</string>
+    <string name="sieveRuleChanged">Ta reguła została w międzyczasie zmieniona w innym miejscu. Pokazano jej obecny stan na serwerze; jeśli zmiana jest nadal potrzebna, wprowadź ją ponownie.</string>
+    <string name="sieveChangedTitle">Skrypt został zmieniony na serwerze</string>
+    <string name="sievePrevious">Poprzednie wersje</string>
 </resources>

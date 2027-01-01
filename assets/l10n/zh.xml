@@ -4730,4 +4730,7 @@
     <string name="spokenAddressCheck">此地址为语音输入，不在通讯录中：{emails}</string>
     <string name="searchLimited">搜索受限：仅搜索主题、发件人和邮件开头，不含附件</string>
     <string name="errAddressUtf8">邮件服务器无法发送到“@”前含非拉丁字母的地址：{email}</string>
+    <string name="sieveRuleChanged">此规则在此期间已在别处修改。现在显示的是服务器上的当前内容；如果仍需要您的修改，请重新进行。</string>
+    <string name="sieveChangedTitle">脚本已在服务器上更改</string>
+    <string name="sievePrevious">以前的版本</string>
 </resources>

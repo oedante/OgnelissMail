@@ -4730,4 +4730,7 @@
     <string name="spokenAddressCheck">Địa chỉ này được đọc chính tả và không có trong danh bạ: {emails}</string>
     <string name="searchLimited">Tìm kiếm bị giới hạn: chỉ tiêu đề, người gửi và phần đầu thư, không gồm tệp đính kèm</string>
     <string name="errAddressUtf8">Máy chủ thư không gửi được đến địa chỉ có chữ cái không phải Latinh trước \"@\": {email}</string>
+    <string name="sieveRuleChanged">Trong lúc đó quy tắc này đã được sửa ở nơi khác. Nội dung đang hiển thị là bản hiện có trên máy chủ; nếu vẫn cần, hãy sửa lại.</string>
+    <string name="sieveChangedTitle">Tập lệnh đã được sửa trên máy chủ</string>
+    <string name="sievePrevious">Phiên bản trước</string>
 </resources>

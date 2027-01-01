@@ -4757,4 +4757,7 @@
     <string name="spokenAddressCheck">This address was dictated and is not in your contacts: {emails}</string>
     <string name="searchLimited">Search is limited to subjects, senders and the beginning of messages; attachments are not searched</string>
     <string name="errAddressUtf8">The mail server cannot send to addresses with non-Latin letters before “@”: {email}</string>
+    <string name="sieveRuleChanged">This rule was changed elsewhere in the meantime. It is shown as it is on the server now; if you still need your edit, make it again.</string>
+    <string name="sieveChangedTitle">The script was changed on the server</string>
+    <string name="sievePrevious">Previous versions</string>
 </resources>

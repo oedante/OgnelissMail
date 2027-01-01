@@ -4782,4 +4782,7 @@
     <string name="spokenAddressCheck">הכתובת הוכתבה ואינה באנשי הקשר: {emails}</string>
     <string name="searchLimited">החיפוש מוגבל לנושאים, לשולחים ולתחילת ההודעות, ללא קבצים מצורפים</string>
     <string name="errAddressUtf8">שרת הדואר אינו יכול לשלוח לכתובות עם אותיות שאינן לטיניות לפני \"@\": {email}</string>
+    <string name="sieveRuleChanged">הכלל שונה בינתיים במקום אחר. הוא מוצג כפי שהוא כעת בשרת; אם השינוי עדיין נחוץ, יש לבצע אותו שוב.</string>
+    <string name="sieveChangedTitle">הסקריפט שונה בשרת</string>
+    <string name="sievePrevious">גרסאות קודמות</string>
 </resources>

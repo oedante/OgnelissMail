@@ -4730,4 +4730,7 @@
     <string name="spokenAddressCheck">이 주소는 음성으로 입력되었으며 연락처에 없습니다: {emails}</string>
     <string name="searchLimited">검색이 제목, 보낸 사람, 메일 앞부분으로 제한되며 첨부 파일은 제외됩니다</string>
     <string name="errAddressUtf8">메일 서버는 \"@\" 앞에 라틴 문자가 아닌 글자가 있는 주소로 보낼 수 없습니다: {email}</string>
+    <string name="sieveRuleChanged">그동안 다른 곳에서 이 규칙이 변경되었습니다. 현재 서버에 있는 내용이 표시됩니다. 수정이 여전히 필요하면 다시 입력하세요.</string>
+    <string name="sieveChangedTitle">서버에서 스크립트가 변경되었습니다</string>
+    <string name="sievePrevious">이전 버전</string>
 </resources>

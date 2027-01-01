@@ -4757,4 +4757,7 @@
     <string name="spokenAddressCheck">Dit adres is gedicteerd en staat niet in uw contacten: {emails}</string>
     <string name="searchLimited">Zoeken is beperkt tot onderwerpen, afzenders en het begin van berichten, zonder bijlagen</string>
     <string name="errAddressUtf8">De mailserver kan niet verzenden naar adressen met niet-Latijnse letters voor \'@\': {email}</string>
+    <string name="sieveRuleChanged">Deze regel is intussen elders gewijzigd. U ziet de versie die nu op de server staat; voer uw wijziging zo nodig opnieuw in.</string>
+    <string name="sieveChangedTitle">Het script is op de server gewijzigd</string>
+    <string name="sievePrevious">Eerdere versies</string>
 </resources>

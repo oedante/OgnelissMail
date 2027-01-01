@@ -4763,4 +4763,7 @@
     <string name="spokenAddressCheck">Cette adresse a été dictée et n’est pas dans vos contacts : {emails}</string>
     <string name="searchLimited">Recherche limitée aux objets, aux expéditeurs et au début des messages, sans les pièces jointes</string>
     <string name="errAddressUtf8">Le serveur de messagerie ne peut pas envoyer aux adresses contenant des lettres non latines avant « @ » : {email}</string>
+    <string name="sieveRuleChanged">Cette règle a été modifiée ailleurs entre-temps. Elle est affichée telle qu’elle est sur le serveur ; refaites votre modification si elle est encore utile.</string>
+    <string name="sieveChangedTitle">Le script a été modifié sur le serveur</string>
+    <string name="sievePrevious">Versions précédentes</string>
 </resources>

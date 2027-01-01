@@ -4790,4 +4790,7 @@
     <string name="spokenAddressCheck">Táto adresa bola nadiktovaná a nie je v kontaktoch: {emails}</string>
     <string name="searchLimited">Vyhľadávanie je obmedzené na predmety, odosielateľov a začiatky správ, bez príloh</string>
     <string name="errAddressUtf8">Poštový server nevie odosielať na adresy s inými ako latinskými písmenami pred „@“: {email}</string>
+    <string name="sieveRuleChanged">Toto pravidlo medzitým zmenili inde. Zobrazuje sa aktuálny stav zo servera; ak úpravu stále potrebujete, vykonajte ju znova.</string>
+    <string name="sieveChangedTitle">Skript bol na serveri zmenený</string>
+    <string name="sievePrevious">Predchádzajúce verzie</string>
 </resources>

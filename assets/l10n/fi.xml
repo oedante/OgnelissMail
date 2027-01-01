@@ -4757,4 +4757,7 @@
     <string name="spokenAddressCheck">Osoite saneltiin, eikä sitä ole yhteystiedoissa: {emails}</string>
     <string name="searchLimited">Haku on rajattu aiheisiin, lähettäjiin ja viestien alkuun, ilman liitteitä</string>
     <string name="errAddressUtf8">Sähköpostipalvelin ei voi lähettää osoitteisiin, joissa on muita kuin latinalaisia kirjaimia ennen @-merkkiä: {email}</string>
+    <string name="sieveRuleChanged">Sääntöä on tällä välin muutettu muualla. Se näytetään sellaisena kuin se on nyt palvelimella. Tee muutos uudelleen, jos se on yhä tarpeen.</string>
+    <string name="sieveChangedTitle">Skriptiä on muutettu palvelimella</string>
+    <string name="sievePrevious">Aiemmat versiot</string>
 </resources>

@@ -8,7 +8,7 @@
 // Яндекса и Mail.ru — нет (там правила — в веб-интерфейсе).
 //
 // Команды: STARTTLS, AUTHENTICATE "PLAIN", LISTSCRIPTS, GETSCRIPT,
-// PUTSCRIPT, SETACTIVE, LOGOUT. Сертификат сервера проверяется по тем же
+// CHECKSCRIPT, PUTSCRIPT, SETACTIVE, LOGOUT. Сертификат сервера проверяется по тем же
 // правилам, что у IMAP (принятые по отпечатку — onBadCertificate).
 
 import 'dart:async';
@@ -224,6 +224,10 @@ class ManageSieveClient {
   Set<String> get extensions =>
       (capabilities['SIEVE'] ?? '').toLowerCase().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toSet();
 
+  /// Проверка синтаксиса без записи (RFC 5804, 1.7): есть у серверов,
+  /// назвавших версию протокола.
+  bool get canCheck => capabilities.containsKey('VERSION');
+
   void _listen(Socket s) {
     _reader = SieveResponseReader();
     _sub = s.listen(_reader.add, onDone: _reader.close, onError: (_) => _reader.close());
@@ -317,6 +321,9 @@ class ManageSieveClient {
   /// Записать скрипт; сервер проверяет синтаксис и отвечает NO с причиной.
   Future<void> putScript(String name, String text) =>
       _command('PUTSCRIPT ${sieveQuote(name)}', sieveLiteral(text));
+
+  /// Проверить синтаксис, ничего не записывая; ошибка — NO с причиной.
+  Future<void> checkScript(String text) => _command('CHECKSCRIPT', sieveLiteral(text));
 
   Future<void> setActive(String name) => _command('SETACTIVE ${sieveQuote(name)}');
 

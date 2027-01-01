@@ -4757,4 +4757,7 @@
     <string name="spokenAddressCheck">Diese Adresse wurde diktiert und steht nicht in den Kontakten: {emails}</string>
     <string name="searchLimited">Suche eingeschränkt: nur Betreff, Absender und Anfang der Nachrichten, ohne Anhänge</string>
     <string name="errAddressUtf8">Der Mailserver kann nicht an Adressen mit nicht lateinischen Buchstaben vor „@“ senden: {email}</string>
+    <string name="sieveRuleChanged">Diese Regel wurde inzwischen an anderer Stelle geändert. Angezeigt wird der aktuelle Stand vom Server. Falls nötig, nehmen Sie Ihre Änderung erneut vor.</string>
+    <string name="sieveChangedTitle">Das Skript wurde auf dem Server geändert</string>
+    <string name="sievePrevious">Frühere Versionen</string>
 </resources>

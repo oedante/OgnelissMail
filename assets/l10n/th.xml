@@ -4730,4 +4730,7 @@
     <string name="spokenAddressCheck">ที่อยู่นี้มาจากการบอกและไม่มีในรายชื่อติดต่อ: {emails}</string>
     <string name="searchLimited">การค้นหาจำกัดเฉพาะหัวเรื่อง ผู้ส่ง และช่วงต้นของข้อความ ไม่รวมไฟล์แนบ</string>
     <string name="errAddressUtf8">เซิร์ฟเวอร์อีเมลส่งไปยังที่อยู่ที่มีตัวอักษรที่ไม่ใช่ละตินก่อน \"@\" ไม่ได้: {email}</string>
+    <string name="sieveRuleChanged">กฎนี้ถูกแก้ไขจากที่อื่นในระหว่างนี้ ขณะนี้แสดงตามที่อยู่บนเซิร์ฟเวอร์ หากยังต้องการการแก้ไขของคุณ โปรดทำอีกครั้ง</string>
+    <string name="sieveChangedTitle">สคริปต์ถูกแก้ไขบนเซิร์ฟเวอร์</string>
+    <string name="sievePrevious">เวอร์ชันก่อนหน้า</string>
 </resources>

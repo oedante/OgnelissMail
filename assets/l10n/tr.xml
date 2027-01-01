@@ -4751,4 +4751,7 @@
     <string name="spokenAddressCheck">Bu adres dikte edildi ve kişilerinizde yok: {emails}</string>
     <string name="searchLimited">Arama sınırlı: yalnızca konular, gönderenler ve iletilerin başı; ekler aranmıyor</string>
     <string name="errAddressUtf8">Posta sunucusu, \"@\" öncesinde Latin dışı harf içeren adreslere gönderemiyor: {email}</string>
+    <string name="sieveRuleChanged">Bu kural bu sırada başka bir yerde değiştirildi. Sunucudaki güncel hâli gösteriliyor; değişikliğiniz hâlâ gerekliyse yeniden yapın.</string>
+    <string name="sieveChangedTitle">Betik sunucuda değiştirildi</string>
+    <string name="sievePrevious">Önceki sürümler</string>
 </resources>

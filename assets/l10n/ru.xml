@@ -4811,4 +4811,7 @@
     <string name="spokenAddressCheck">Адрес продиктован голосом, в контактах его нет: {emails}</string>
     <string name="searchLimited">Поиск ограничен: просматриваются темы, отправители и начало писем, без вложений</string>
     <string name="errAddressUtf8">Почтовый сервер не отправляет письма на адреса с буквами не из латиницы до «@»: {email}</string>
+    <string name="sieveRuleChanged">Это правило успели изменить в другом месте — показано, как сейчас на сервере. Если правка ещё нужна, внесите её снова.</string>
+    <string name="sieveChangedTitle">Скрипт изменили на сервере</string>
+    <string name="sievePrevious">Прежние версии</string>
 </resources>

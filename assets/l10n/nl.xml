@@ -4755,4 +4755,5 @@
     <string name="dictationAsSaid">Zoals gezegd</string>
     <string name="dictationEdited">“{style}” heeft woorden gewijzigd</string>
     <string name="spokenAddressCheck">Dit adres is gedicteerd en staat niet in uw contacten: {emails}</string>
+    <string name="searchLimited">Zoeken is beperkt tot onderwerpen, afzenders en het begin van berichten, zonder bijlagen</string>
 </resources>

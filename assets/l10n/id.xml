@@ -4728,4 +4728,5 @@
     <string name="dictationAsSaid">Seperti diucapkan</string>
     <string name="dictationEdited">“{style}” mengubah beberapa kata</string>
     <string name="spokenAddressCheck">Alamat ini didiktekan dan tidak ada di kontak: {emails}</string>
+    <string name="searchLimited">Pencarian terbatas pada subjek, pengirim, dan awal pesan, tanpa lampiran</string>
 </resources>

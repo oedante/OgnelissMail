@@ -4761,4 +4761,5 @@
     <string name="dictationAsSaid">Comme dicté</string>
     <string name="dictationEdited">« {style} » a modifié des mots</string>
     <string name="spokenAddressCheck">Cette adresse a été dictée et n’est pas dans vos contacts : {emails}</string>
+    <string name="searchLimited">Recherche limitée aux objets, aux expéditeurs et au début des messages, sans les pièces jointes</string>
 </resources>

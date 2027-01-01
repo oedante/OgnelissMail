@@ -1287,6 +1287,28 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  /// Индекс не отвечает ни на какой запрос: таблицы нет или она повреждена.
+  Future<bool> ftsBroken() async {
+    try {
+      await customSelect('SELECT rowid FROM emails_fts WHERE emails_fts MATCH ? LIMIT 1',
+          variables: [Variable.withString('"a"*')]).get();
+      return false;
+    } catch (e) {
+      // Занятая база — не поломка.
+      return !RegExp('busy|locked|interrupt', caseSensitive: false).hasMatch('$e');
+    }
+  }
+
+  /// Создать индекс заново из писем. Текст вложений собирается потом —
+  /// AttachmentTextIndex.
+  Future<void> recreateFts() async {
+    await transaction(() async {
+      await customStatement('DROP TABLE IF EXISTS emails_fts');
+      await _createFts();
+    });
+    await rebuildFts();
+  }
+
   /// Условие «письмо папки, которое можно убрать только с телефона»:
   /// черновики, исходящие и письма с неотправленными на сервер правками не
   /// трогаются.
@@ -1573,7 +1595,9 @@ class AppDatabase extends _$AppDatabase {
   /// [after] — [last] прошлой порции: дальше неё в порядке выдачи. Не «сколько
   /// пропустить»: удалённое или пришедшее между порциями письмо сдвигало
   /// следующую, и письма терялись.
-  Future<({List<Email> rows, int scanned, ({DateTime at, String id})? last})> searchPage({
+  /// [limited] — индекс не ответил: просмотрены только темы, отправители и
+  /// начало писем.
+  Future<({List<Email> rows, int scanned, ({DateTime at, String id})? last, bool limited})> searchPage({
     required String accountId,
     required String query,
     MailSearchQuery? scoped,
@@ -1591,6 +1615,7 @@ class AppDatabase extends _$AppDatabase {
     }
 
     final text = scoped != null ? scoped.text : query.trim();
+    var limited = false;
     List<Email> raw;
     int scanned;
     ({DateTime at, String id})? last;
@@ -1617,6 +1642,7 @@ class AppDatabase extends _$AppDatabase {
           found = [for (final r in idRows) (at: r.read<DateTime>('at'), id: r.read<String>('eid'))];
         } catch (e) {
           _logFtsFallback(e); // LIKE ниже
+          limited = true;
         }
       }
       if (found != null) {
@@ -1647,16 +1673,16 @@ class AppDatabase extends _$AppDatabase {
       scanned = raw.length;
       if (raw.isNotEmpty) last = (at: raw.last.receivedAt, id: raw.last.id);
     } else {
-      return (rows: const <Email>[], scanned: 0, last: null);
+      return (rows: const <Email>[], scanned: 0, last: null, limited: false);
     }
-    if (scoped == null || !scoped.scoped) return (rows: raw, scanned: scanned, last: last);
+    if (scoped == null || !scoped.scoped) return (rows: raw, scanned: scanned, last: last, limited: limited);
     final out = [
       for (final r in raw)
         if (scoped.fromMatches(r.fromEmail, r.fromName) &&
             (scoped.to.isEmpty || scoped.toMatches(MailSearchQuery.recipientsFromJson([r.toRecipients, r.ccJson]))))
           r,
     ];
-    return (rows: out, scanned: scanned, last: last);
+    return (rows: out, scanned: scanned, last: last, limited: limited);
   }
 
   /// Найденные письма [ids], у которых совпадение — только в тексте вложений

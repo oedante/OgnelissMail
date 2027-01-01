@@ -4788,4 +4788,5 @@
     <string name="dictationAsSaid">Ako bolo povedané</string>
     <string name="dictationEdited">„{style}“ – slová zmenené</string>
     <string name="spokenAddressCheck">Táto adresa bola nadiktovaná a nie je v kontaktoch: {emails}</string>
+    <string name="searchLimited">Vyhľadávanie je obmedzené na predmety, odosielateľov a začiatky správ, bez príloh</string>
 </resources>

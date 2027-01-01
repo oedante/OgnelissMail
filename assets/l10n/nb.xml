@@ -4755,4 +4755,5 @@
     <string name="dictationAsSaid">Som sagt</string>
     <string name="dictationEdited">«{style}» endret ord</string>
     <string name="spokenAddressCheck">Adressen ble diktert og finnes ikke i kontaktene: {emails}</string>
+    <string name="searchLimited">Søket er begrenset til emner, avsendere og begynnelsen av meldinger, uten vedlegg</string>
 </resources>

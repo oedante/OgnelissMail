@@ -4749,4 +4749,5 @@
     <string name="dictationAsSaid">Ahogy elhangzott</string>
     <string name="dictationEdited">„{style}” – szavak módosítva</string>
     <string name="spokenAddressCheck">Ezt a címet lediktálták, és nincs a névjegyek között: {emails}</string>
+    <string name="searchLimited">A keresés korlátozott: tárgyak, feladók és az üzenetek eleje, mellékletek nélkül</string>
 </resources>

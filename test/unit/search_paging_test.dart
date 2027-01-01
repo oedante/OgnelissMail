@@ -21,6 +21,8 @@ import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/data/models/email_model.dart';
 import 'package:ogneliss/data/models/folder_model.dart' show FolderType;
+import 'package:ogneliss/data/providers/database_provider.dart';
+import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart';
 import 'package:ogneliss/services/mail/engine/mail_engine_service.dart';
 import 'package:ogneliss/services/mail/mail_search_query.dart';
@@ -128,7 +130,11 @@ void main() {
           groupByConversation: false,
           sortBy: sort,
         ));
-    c = ProviderContainer(overrides: [mailEngineServiceProvider.overrideWithValue(engine)]);
+    c = ProviderContainer(overrides: [
+      databaseProvider.overrideWithValue(db),
+      sharedPrefsProvider.overrideWithValue(prefs),
+      mailEngineServiceProvider.overrideWithValue(engine),
+    ]);
     shown = [];
     final sub = c.listen(provider, (_, s) {
       if (!s.isLoading) shown.add([for (final e in s.emails) e.id]);
@@ -485,6 +491,57 @@ void main() {
       await scrollAll();
       expect(ids().toSet().containsAll(before), isTrue);
       expect(ids(), hasLength(450));
+    });
+  });
+
+  // Ревью 2.11.1, п. 11: поиск мимо индекса не видит текста и вложений, и
+  // человек думал, что письма нет.
+  group('индекс не отвечает', () {
+    setUp(EmailsNotifier.debugResetRepair);
+
+    Future<void> corrupt() => open(['a'], [
+          email('a', 'r1', 1),
+          email('a', 'r2', 2, subject: 'Счёт').copyWith(bodyPlain: const Value('внутри слово накладная')),
+        ]);
+
+    test('индекс удалён — создаётся заново, поиск повторяется и видит текст писем', () async {
+      await corrupt();
+      await db.customStatement('DROP TABLE emails_fts');
+      await search('накладная');
+      final n = c.read(provider.notifier);
+      await until(() => ids().contains('r2'));
+      expect(ids(), ['r2']);
+      expect(st().searchLimited, isFalse);
+      expect(await db.ftsBroken(), isFalse);
+      await n.loadFirstPage();
+    });
+
+    test('восстановить нельзя — поиск честно ограничен; следующий поиск по целому индексу — нет', () async {
+      await corrupt();
+      // На месте индекса — таблица с тем же именем: запросы к ней не работают,
+      // а создать индекс не даёт представление, которое её использует.
+      await db.customStatement('ALTER TABLE emails_fts RENAME TO good_fts');
+      await db.customStatement('CREATE VIEW emails_fts AS SELECT 1 AS x');
+      await search('отчёт');
+      await until(() => st().searchLimited);
+      expect(ids(), ['r1'], reason: 'темы просмотрены');
+      await wait(100);
+      expect(st().searchLimited, isTrue);
+      await db.customStatement('DROP VIEW emails_fts');
+      await db.customStatement('ALTER TABLE good_fts RENAME TO emails_fts');
+      await search('накладная');
+      expect(st().searchLimited, isFalse);
+      expect(ids(), ['r2']);
+    });
+
+    test('сбой одного запроса при целом индексе — индекс не трогается', () async {
+      await corrupt();
+      expect(await db.ftsBroken(), isFalse);
+      await db.setFtsAttachmentsText('a', 'r1', 'текст вложения');
+      await db.recreateFts();
+      expect(await db.ftsAttachmentsText('a', 'r1'), '');
+      final p = await db.searchPage(accountId: 'a', query: 'накладная', limit: 10);
+      expect((p.rows.single.id, p.limited), ('r2', false));
     });
   });
 }

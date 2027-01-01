@@ -65,6 +65,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../core/utils/encoded_words.dart';
 import 'smart_folders.dart';
 import '../../../services/mail/mail_search_query.dart';
+import '../../../services/background/work_scheduler.dart';
+import '../../../services/search/attachment_text_index.dart' show attachmentTextIndexProvider;
 
 // ════════════════════════ АККАУНТЫ ════════════════════════
 
@@ -1121,6 +1123,9 @@ class EmailListState {
   /// (строка в конце ленты).
   final bool limitReached;
 
+  /// Поиск просмотрел не всё: индекс не ответил.
+  final bool searchLimited;
+
   const EmailListState({
     this.emails = const [],
     this.isLoading = true,
@@ -1129,6 +1134,7 @@ class EmailListState {
     this.currentPage = 0,
     this.error,
     this.limitReached = false,
+    this.searchLimited = false,
   });
 
   EmailListState copyWith({
@@ -1148,6 +1154,7 @@ class EmailListState {
       currentPage: currentPage ?? this.currentPage,
       error: error,
       limitReached: limitReached ?? this.limitReached,
+      searchLimited: searchLimited,
     );
   }
 }
@@ -1970,6 +1977,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
     _foundMsg.clear();
     _shownEdge = null;
     _shownAll = false;
+    _searchLimited = false;
     _sources = [for (final a in targets) _SearchSource(a.id)];
     state = state.copyWith(isLoading: true, error: null);
     try {
@@ -2027,6 +2035,7 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
   DateTime? _shownEdge;
   bool _shownAll = false;
   bool _searchStarting = false;
+  bool _searchLimited = false;
 
   /// Номер поиска, порции которого сейчас догружает [_searchMore]. Порция
   /// прежнего запроса (сервер отвечает до 30 с) новому поиску не мешает.
@@ -2046,6 +2055,10 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
           limit: _searchLocalPage,
           oldestFirst: _oldestFirst);
       if (seq != _searchSeq || !mounted) return;
+      if (p.limited && !_searchLimited) {
+        _searchLimited = true;
+        unawaited(_repairSearch());
+      }
       s
         ..after = p.last ?? s.after
         ..done = p.scanned < _searchLocalPage
@@ -2080,6 +2093,29 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
       s.loading = false;
     }
     if (seq == _searchSeq && mounted) _showFound(seq);
+  }
+
+  /// Индекс повреждён — создать заново, один раз за запуск: без него поиск не
+  /// видит текст писем и вложения. Готово, а ищут то же — искать снова.
+  static bool _repairTried = false;
+  @visibleForTesting
+  static void debugResetRepair() => _repairTried = false;
+
+  Future<void> _repairSearch() async {
+    if (_repairTried) return;
+    _repairTried = true;
+    try {
+      if (!await db.ftsBroken()) return;
+      AppLogger.warning('Поиск: индекс повреждён, создаётся заново');
+      await WorkScheduler.instance.run(WorkPriority.idle, db.recreateFts);
+      AppLogger.info('Поиск: индекс создан заново');
+    } catch (e) {
+      AppLogger.error('Поиск: индекс не восстановлен (${e.runtimeType})');
+      return;
+    }
+    if (!mounted) return;
+    if (_searchLimited && _sources.isNotEmpty) unawaited(search(_searchQ));
+    ref.read(attachmentTextIndexProvider).indexRecreated();
   }
 
   Future<void> _readServer(int seq, _SearchSource s) async {
@@ -2189,7 +2225,8 @@ class EmailsNotifier extends StateNotifier<EmailListState> {
         isLoading: false,
         isLoadingMore: _sources.any((s) => s.loading),
         hasMore: more,
-        currentPage: 0);
+        currentPage: 0,
+        searchLimited: _searchLimited);
     _fillShortSearch();
   }
 

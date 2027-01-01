@@ -4728,4 +4728,5 @@
     <string name="dictationAsSaid">말한 그대로</string>
     <string name="dictationEdited">‘{style}’ 적용으로 단어가 바뀌었습니다</string>
     <string name="spokenAddressCheck">이 주소는 음성으로 입력되었으며 연락처에 없습니다: {emails}</string>
+    <string name="searchLimited">검색이 제목, 보낸 사람, 메일 앞부분으로 제한되며 첨부 파일은 제외됩니다</string>
 </resources>

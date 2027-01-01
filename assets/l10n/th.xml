@@ -4728,4 +4728,5 @@
     <string name="dictationAsSaid">ตามที่พูด</string>
     <string name="dictationEdited">“{style}” เปลี่ยนคำบางคำ</string>
     <string name="spokenAddressCheck">ที่อยู่นี้มาจากการบอกและไม่มีในรายชื่อติดต่อ: {emails}</string>
+    <string name="searchLimited">การค้นหาจำกัดเฉพาะหัวเรื่อง ผู้ส่ง และช่วงต้นของข้อความ ไม่รวมไฟล์แนบ</string>
 </resources>

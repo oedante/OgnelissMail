@@ -1679,6 +1679,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         // Поиск — и по архиву Ogneliss (1.7.3): «В архиве Ogneliss: N».
         if (_isSearching) _searchFieldBar(l10n),
         if (_isSearching) ArchiveSearchStrip(query: _searchController.text),
+        if (_isSearching && emailState.searchLimited)
+          FeedStrip(icon: AppIcons.info, text: l10n.tr('searchLimited'), maxLines: 3),
         if (quickFilters) const _QuickFilterBar(),
         _buildActiveFilterBanner(l10n, quickFilters: quickFilters),
         Expanded(
@@ -1705,6 +1707,8 @@ class _MailListScreenState extends ConsumerState<MailListScreen> with WidgetsBin
         _topStrips(),
         if (_isSearching) _searchFieldBar(l10n),
         if (_isSearching) ArchiveSearchStrip(query: _searchController.text),
+        if (_isSearching && emailState.searchLimited)
+          FeedStrip(icon: AppIcons.info, text: l10n.tr('searchLimited'), maxLines: 3),
         if (quickFilters) const _QuickFilterBar(),
         _buildActiveFilterBanner(l10n, quickFilters: quickFilters),
         Expanded(

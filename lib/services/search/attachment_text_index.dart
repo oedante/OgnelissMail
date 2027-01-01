@@ -154,6 +154,14 @@ class AttachmentTextIndex {
     return n;
   }
 
+  /// Индекс создан заново: вложения, которые ещё на телефоне, — снова в него.
+  void indexRecreated() {
+    _done.clear();
+    for (final a in _ref.read(accountsProvider)) {
+      unawaited(backfill(a.id));
+    }
+  }
+
   /// Выключили настройку: текст вложений — из всего индекса.
   Future<void> clear() async {
     _queue.clear();

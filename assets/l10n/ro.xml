@@ -4782,4 +4782,5 @@
     <string name="dictationAsSaid">Așa cum am spus</string>
     <string name="dictationEdited">„{style}” a schimbat cuvinte</string>
     <string name="spokenAddressCheck">Această adresă a fost dictată și nu este în contacte: {emails}</string>
+    <string name="searchLimited">Căutare limitată la subiecte, expeditori și începutul mesajelor, fără atașamente</string>
 </resources>

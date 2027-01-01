@@ -4728,4 +4728,5 @@
     <string name="dictationAsSaid">按原话</string>
     <string name="dictationEdited">“{style}”修改了部分用词</string>
     <string name="spokenAddressCheck">此地址为语音输入，不在通讯录中：{emails}</string>
+    <string name="searchLimited">搜索受限：仅搜索主题、发件人和邮件开头，不含附件</string>
 </resources>

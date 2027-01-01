@@ -4170,6 +4170,11 @@ Microsoft отключает EWS в облаке 01.04.2027, а общие ящ�
 собирает `DiagnosticsReport.build`, отправить его мимо `showReportPreview`
 нельзя.
 
+**Поиск без индекса (01.01.2027).** `searchPage` возвращает `limited`, если
+ответил не FTS5, а запасной поиск; над лентой — строка `searchLimited`.
+`EmailsNotifier._repairSearch` раз за запуск проверяет индекс (`ftsBroken`) и
+создаёт его заново (`recreateFts`); текст вложений возвращается из кэша.
+
 ## 5. Куда движемся
 
 **План на 2027 год — [plan/PLAN_2027.md](plan/PLAN_2027.md)** (27.12.2026):

@@ -4755,4 +4755,5 @@
     <string name="dictationAsSaid">Kuten sanottiin</string>
     <string name="dictationEdited">”{style}” muutti sanoja</string>
     <string name="spokenAddressCheck">Osoite saneltiin, eikä sitä ole yhteystiedoissa: {emails}</string>
+    <string name="searchLimited">Haku on rajattu aiheisiin, lähettäjiin ja viestien alkuun, ilman liitteitä</string>
 </resources>

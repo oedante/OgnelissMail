@@ -4728,4 +4728,5 @@
     <string name="dictationAsSaid">Như đã nói</string>
     <string name="dictationEdited">“{style}” đã thay đổi một số từ</string>
     <string name="spokenAddressCheck">Địa chỉ này được đọc chính tả và không có trong danh bạ: {emails}</string>
+    <string name="searchLimited">Tìm kiếm bị giới hạn: chỉ tiêu đề, người gửi và phần đầu thư, không gồm tệp đính kèm</string>
 </resources>

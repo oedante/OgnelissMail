@@ -4754,4 +4754,5 @@
     <string name="dictationAsSaid">जैसा बोला गया</string>
     <string name="dictationEdited">“{style}” ने शब्द बदले</string>
     <string name="spokenAddressCheck">यह पता बोलकर लिखा गया है और संपर्कों में नहीं है: {emails}</string>
+    <string name="searchLimited">खोज सीमित है: केवल विषय, प्रेषक और संदेशों की शुरुआत, अटैचमेंट नहीं</string>
 </resources>

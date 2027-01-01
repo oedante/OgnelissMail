@@ -4755,4 +4755,5 @@
     <string name="dictationAsSaid">As spoken</string>
     <string name="dictationEdited">“{style}” changed some words</string>
     <string name="spokenAddressCheck">This address was dictated and is not in your contacts: {emails}</string>
+    <string name="searchLimited">Search is limited to subjects, senders and the beginning of messages; attachments are not searched</string>
 </resources>

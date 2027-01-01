@@ -4780,4 +4780,5 @@
     <string name="dictationAsSaid">כפי שנאמר</string>
     <string name="dictationEdited">„{style}” שינה מילים</string>
     <string name="spokenAddressCheck">הכתובת הוכתבה ואינה באנשי הקשר: {emails}</string>
+    <string name="searchLimited">החיפוש מוגבל לנושאים, לשולחים ולתחילת ההודעות, ללא קבצים מצורפים</string>
 </resources>

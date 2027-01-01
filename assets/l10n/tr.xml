@@ -4749,4 +4749,5 @@
     <string name="dictationAsSaid">Söylendiği gibi</string>
     <string name="dictationEdited">“{style}” bazı sözcükleri değiştirdi</string>
     <string name="spokenAddressCheck">Bu adres dikte edildi ve kişilerinizde yok: {emails}</string>
+    <string name="searchLimited">Arama sınırlı: yalnızca konular, gönderenler ve iletilerin başı; ekler aranmıyor</string>
 </resources>

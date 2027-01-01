@@ -4825,4 +4825,8 @@
     <string name="mdmRuleSmimeCa">Сертификаты S/MIME — только от центров организации</string>
     <string name="eventRejectedReason">Сервер не принял встречу: {reason}</string>
     <string name="allMailOfBox">Вся почта ящика</string>
+    <string name="translateEngineSetting">Чем переводить</string>
+    <string name="translateEngineGoogleDesc">Около 60 языков</string>
+    <string name="translateEngineBergamotDesc">Без Google, 16 языков</string>
+    <string name="translateEngineBergamotPhone">Перевод на устройстве — Bergamot (Mozilla), без Google. Текст писем не покидает устройство, языки скачиваются с сервера Ogneliss.</string>
 </resources>

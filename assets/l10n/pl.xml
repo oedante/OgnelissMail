@@ -4825,4 +4825,8 @@
     <string name="mdmRuleSmimeCa">Certyfikaty S/MIME tylko od urzędów organizacji</string>
     <string name="eventRejectedReason">Serwer odrzucił spotkanie: {reason}</string>
     <string name="allMailOfBox">Cała poczta skrzynki</string>
+    <string name="translateEngineSetting">Silnik tłumaczenia</string>
+    <string name="translateEngineGoogleDesc">Około 60 języków</string>
+    <string name="translateEngineBergamotDesc">Bez Google, 16 języków</string>
+    <string name="translateEngineBergamotPhone">Tłumaczenie na urządzeniu: Bergamot (Mozilla), bez Google. Tekst wiadomości nie opuszcza urządzenia, języki są pobierane z serwera Ogneliss.</string>
 </resources>

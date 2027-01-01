@@ -4765,4 +4765,8 @@
     <string name="mdmRuleSmimeCa">S/MIME sertifikaları yalnızca kuruluşun yetkililerinden</string>
     <string name="eventRejectedReason">Sunucu toplantıyı reddetti: {reason}</string>
     <string name="allMailOfBox">Kutudaki tüm postalar</string>
+    <string name="translateEngineSetting">Çeviri motoru</string>
+    <string name="translateEngineGoogleDesc">Yaklaşık 60 dil</string>
+    <string name="translateEngineBergamotDesc">Google olmadan, 16 dil</string>
+    <string name="translateEngineBergamotPhone">Cihazda Bergamot (Mozilla) ile, Google olmadan çeviri. İleti metni cihazdan çıkmaz; diller Ogneliss sunucusundan indirilir.</string>
 </resources>

@@ -4804,4 +4804,8 @@
     <string name="mdmRuleSmimeCa">Certifikáty S/MIME len od autorít organizácie</string>
     <string name="eventRejectedReason">Server schôdzku odmietol: {reason}</string>
     <string name="allMailOfBox">Všetka pošta schránky</string>
+    <string name="translateEngineSetting">Prekladač</string>
+    <string name="translateEngineGoogleDesc">Asi 60 jazykov</string>
+    <string name="translateEngineBergamotDesc">Bez Googlu, 16 jazykov</string>
+    <string name="translateEngineBergamotPhone">Preklad v zariadení pomocou Bergamot (Mozilla), bez Googlu. Text správ neopúšťa zariadenie, jazyky sa sťahujú zo servera Ogneliss.</string>
 </resources>

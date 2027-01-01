@@ -207,7 +207,7 @@ class ComposeActivity : FlutterFragmentActivity() {
         runCatching { TimeZoneBridge.register(this, messenger) }
         runCatching { PhoneFontPlugin.register(messenger, this) }
         runCatching { SpeechInput.register(messenger, this) }
-        runCatching { TranslationBridge.register(messenger) }
+        runCatching { TranslationBridge.register(messenger, this) }
         // Запрет снимков экрана и миниатюры в «Недавних» — для этого окна:
         // PIN-код приложения, ответ на письмо под грифом.
         MethodChannel(messenger, "ogneliss/secure_window").setMethodCallHandler { call, result ->

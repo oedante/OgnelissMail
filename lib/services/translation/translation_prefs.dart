@@ -9,6 +9,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'translation_languages.dart';
 import 'translation_text.dart';
 
+/// Движок перевода на Android: Google ML Kit или Bergamot (Mozilla) — без
+/// Google.
+enum TranslateEngine { google, bergamot }
+
 class TranslationMemory {
   TranslationMemory._();
 
@@ -33,6 +37,15 @@ class TranslationMemory {
   static ComposeTranslateMode readMode(SharedPreferences? p) =>
       ComposeTranslateMode.values.where((m) => m.name == p?.getString(readModeKey)).firstOrNull ??
       ComposeTranslateMode.replace;
+
+  /// Чем переводить на Android (01.01.2027): null — не выбирали
+  /// (android_translator.dart решает сам).
+  static const engineKey = 'tr_engine';
+
+  static TranslateEngine? engine(SharedPreferences p) =>
+      TranslateEngine.values.where((e) => e.name == p.getString(engineKey)).firstOrNull;
+
+  static Future<void> setEngine(SharedPreferences p, TranslateEngine e) => p.setString(engineKey, e.name);
 
   static Future<void> setReadMode(SharedPreferences p, ComposeTranslateMode m) => p.setString(readModeKey, m.name);
 }

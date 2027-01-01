@@ -190,6 +190,12 @@ if (Test-Path 'config\dart_defines.json') {
   Warn 'Exchange/ActiveSync и IMAP с паролем это не затрагивает.'
 }
 
+Step 'Движок перевода Bergamot (build\bergamot)'
+# Перевод писем без Google (01.01.2027): npm, проверка sha256. Не скачался —
+# сборка продолжается: перевод — только Google ML Kit.
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'tool\bergamot\fetch_engine.ps1')
+if ($LASTEXITCODE -ne 0) { Warn 'Движок перевода не скачан — сборка без перевода без Google' }
+
 # ── 6. Запуск или сборка ─────────────────────────────────────────────────────
 if ($Run) {
   Step 'flutter run'

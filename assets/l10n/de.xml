@@ -4771,4 +4771,8 @@
     <string name="mdmRuleSmimeCa">S/MIME-Zertifikate nur von Zertifizierungsstellen der Organisation</string>
     <string name="eventRejectedReason">Der Server hat den Termin abgelehnt: {reason}</string>
     <string name="allMailOfBox">Alle E-Mails im Postfach</string>
+    <string name="translateEngineSetting">Übersetzungsdienst</string>
+    <string name="translateEngineGoogleDesc">Etwa 60 Sprachen</string>
+    <string name="translateEngineBergamotDesc">Ohne Google, 16 Sprachen</string>
+    <string name="translateEngineBergamotPhone">Übersetzung auf dem Gerät mit Bergamot (Mozilla), ohne Google. Der Nachrichtentext verlässt das Gerät nicht; Sprachen werden vom Ogneliss-Server geladen.</string>
 </resources>

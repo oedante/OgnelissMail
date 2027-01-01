@@ -1,6 +1,6 @@
-# Модели перевода Ogneliss Mail (Windows)
+# Модели перевода Ogneliss Mail (Windows и Android без Google)
 
-Перевод писем на Windows (2.2.0) — движок Bergamot в самом приложении, а
+Перевод писем на Windows (2.2.0) и на Android без Google (01.01.2027) — движок Bergamot в самом приложении, а
 языки (модели Firefox Translations, Mozilla, MPL-2.0) приложение скачивает
 отсюда — решение владельца 09.11.2026: не у Google и не у Mozilla напрямую.
 Текст писем на сервер не приходит: только запросы файлов моделей при

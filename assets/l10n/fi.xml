@@ -4771,4 +4771,8 @@
     <string name="mdmRuleSmimeCa">S/MIME-varmenteet vain organisaation varmentajilta</string>
     <string name="eventRejectedReason">Palvelin hylkäsi kokouksen: {reason}</string>
     <string name="allMailOfBox">Postilaatikon kaikki viestit</string>
+    <string name="translateEngineSetting">Käännösmoottori</string>
+    <string name="translateEngineGoogleDesc">Noin 60 kieltä</string>
+    <string name="translateEngineBergamotDesc">Ilman Googlea, 16 kieltä</string>
+    <string name="translateEngineBergamotPhone">Käännös laitteella: Bergamot (Mozilla), ilman Googlea. Viestien teksti ei poistu laitteesta; kielet ladataan Ogneliss-palvelimelta.</string>
 </resources>

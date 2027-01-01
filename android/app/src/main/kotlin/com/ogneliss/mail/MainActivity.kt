@@ -81,7 +81,7 @@ class MainActivity : FlutterFragmentActivity() {
             runCatching { PushWakeFcm.register(messenger, app) }
             runCatching { PushWakeUnifiedPush.register(messenger, app) }
             // Перевод писем на устройстве (ML Kit, 1.9.x).
-            runCatching { TranslationBridge.register(messenger) }
+            runCatching { TranslationBridge.register(messenger, app) }
             // Настройки организации (MDM, 1.10.5).
             runCatching { MdmBridge.register(messenger, app) }
             // Движок рисования и перезапуск (GraphicsMode.kt, 08.11.2026).
@@ -186,7 +186,7 @@ class MainActivity : FlutterFragmentActivity() {
         PushWakeFcm.register(messenger, this)
         // Без сервисов Google (1.10.x): UnifiedPush.
         PushWakeUnifiedPush.register(messenger, this)
-        TranslationBridge.register(messenger)
+        TranslationBridge.register(messenger, this)
         // Сторож главного потока (2.7.2): замирания системы — в журнал.
         MainThreadWatchdog.register(messenger)
         // Доделать отправку и синхронизацию после сворачивания (2.7.5).

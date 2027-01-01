@@ -4744,4 +4744,8 @@
     <string name="mdmRuleSmimeCa">S/MIME 証明書は組織の認証局が発行したもののみ</string>
     <string name="eventRejectedReason">サーバーが会議を拒否しました: {reason}</string>
     <string name="allMailOfBox">このメールボックスの全メール</string>
+    <string name="translateEngineSetting">翻訳エンジン</string>
+    <string name="translateEngineGoogleDesc">約60言語</string>
+    <string name="translateEngineBergamotDesc">Googleなし、16言語</string>
+    <string name="translateEngineBergamotPhone">端末上での翻訳：Bergamot (Mozilla)、Googleは使用しません。メールの本文は端末の外に出ません。言語はOgnelissのサーバーからダウンロードされます。</string>
 </resources>

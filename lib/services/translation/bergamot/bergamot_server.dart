@@ -1,8 +1,8 @@
 // lib/services/translation/bergamot/bergamot_server.dart
 //
-// Локальный сервер движка перевода на Windows (2.2.0). Bergamot — это
+// Локальный сервер движка перевода на Windows (2.2.0) и Android (01.01.2027). Bergamot — это
 // WebAssembly и JavaScript (npm @browsermt/bergamot-translator, MPL-2.0); он
-// работает в скрытом WebView2 и берёт файлы по http: ES-модули, Worker и
+// работает в скрытом WebView и берёт файлы по http: ES-модули, Worker и
 // WebAssembly.instantiateStreaming с file:// не работают. Поэтому файлы
 // движка (data\bergamot рядом с exe) и скачанные модели отдаёт этот сервер:
 //
@@ -15,6 +15,9 @@
 //    модели — из manifest.json скачанных пар), без «..» в путях;
 //  · CSP: скрипты и запросы — только с этого же адреса, наружу страница
 //    ничего не отправит.
+//
+// Android запрещает приложению http; исключение — только 127.0.0.1
+// (res/xml/network_security_config.xml): это сам телефон, в сеть не уходит.
 //
 // Текст писем идёт в движок как данные (callAsyncJavaScript с аргументами),
 // не как разметка страницы.

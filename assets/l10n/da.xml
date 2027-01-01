@@ -4771,4 +4771,8 @@
     <string name="mdmRuleSmimeCa">S/MIME-certifikater kun fra organisationens udstedere</string>
     <string name="eventRejectedReason">Serveren afviste mødet: {reason}</string>
     <string name="allMailOfBox">Al post i postkassen</string>
+    <string name="translateEngineSetting">Oversættelsesmotor</string>
+    <string name="translateEngineGoogleDesc">Omkring 60 sprog</string>
+    <string name="translateEngineBergamotDesc">Uden Google, 16 sprog</string>
+    <string name="translateEngineBergamotPhone">Oversættelse på enheden med Bergamot (Mozilla), uden Google. Mailteksten forlader ikke enheden; sprog hentes fra Ogneliss-serveren.</string>
 </resources>

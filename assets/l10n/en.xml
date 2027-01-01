@@ -4771,4 +4771,8 @@
     <string name="mdmRuleSmimeCa">S/MIME certificates only from the organization’s authorities</string>
     <string name="eventRejectedReason">The server rejected the meeting: {reason}</string>
     <string name="allMailOfBox">All mail in mailbox</string>
+    <string name="translateEngineSetting">Translation engine</string>
+    <string name="translateEngineGoogleDesc">About 60 languages</string>
+    <string name="translateEngineBergamotDesc">Without Google, 16 languages</string>
+    <string name="translateEngineBergamotPhone">On-device translation by Bergamot (Mozilla), without Google. Message text never leaves the device; languages are downloaded from the Ogneliss server.</string>
 </resources>

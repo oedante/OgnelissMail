@@ -3,6 +3,7 @@ library;
 
 export 'src/models/models.dart';
 export 'src/models/graph_models.dart';
+export 'src/models/service_state.dart';
 export 'src/mail_engine.dart';
 export 'src/engine_factory.dart';
 export 'src/transport/eas_engine.dart';

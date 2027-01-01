@@ -3999,6 +3999,7 @@ class SyncService {
         }
         if (gone.isNotEmpty) AppLogger.info('CalDAV: удалено на сервере ${gone.length}');
       }
+      await r.commit();
     } catch (e) {
       AppLogger.error('CalDAV sync: $e');
     }
@@ -4113,6 +4114,7 @@ class SyncService {
               .go();
         }
       }
+      await cr.commit();
     } catch (e) {
       AppLogger.error('CardDAV sync: $e');
     }

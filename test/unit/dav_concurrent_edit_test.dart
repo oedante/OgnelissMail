@@ -2,14 +2,19 @@
 // разные поля складываются, одно и то же поле события — вопрос человеку.
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:ogneliss/data/database/app_database.dart';
+import 'package:ogneliss/services/mail/account_services.dart';
 import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/data/models/calendar_event_model.dart';
 import 'package:ogneliss/data/models/contact_model.dart';
 import 'package:ogneliss/data/models/task_model.dart';
 import 'package:ogneliss/services/mail/dav/dav_discovery.dart';
+import 'package:ogneliss/services/mail/dav/dav_store.dart';
 import 'package:ogneliss/services/mail/dav/dav_merge.dart';
 import 'package:ogneliss/services/mail/dav/dav_pim_service.dart';
 import 'package:ogneliss/services/mail/dav/ical_parser.dart';
@@ -83,9 +88,11 @@ class _Server {
 void main() {
   final dav = DavPimService();
 
-  setUp(() {
-    DavDiscovery.reset();
-    DavDiscovery.put(_acc.email, (cal: 'https://dav.corp.example/cal/', card: 'https://dav.corp.example/card/'));
+  setUp(() async {
+    AccountServices.reset();
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    AppDatabase.current = AppDatabase.forTesting(NativeDatabase.memory());
+    await DavDiscovery.put(_acc, (cal: 'https://dav.corp.example/cal/', card: 'https://dav.corp.example/card/'));
     SharedPreferences.setMockInitialValues({
       'dav_res_w1': jsonEncode({
         'u1': {'h': 'https://dav.corp.example/cal/1.ics', 'e': '"1"', 'w': true},
@@ -197,8 +204,9 @@ void main() {
       // Записали один раз — рядом с адресом остался отпечаток полей.
       final s = _Server(card(), 1);
       await save(s, contact());
-      final raw = (await SharedPreferences.getInstance()).getString('dav_card_w1')!;
-      expect(raw, isNot(contains('Инженер')), reason: 'в настройках — только отпечаток');
+      expect((await SharedPreferences.getInstance()).getString('dav_card_w1'), isNull, reason: 'перенесено в базу');
+      final print = (await DavStore.get('w1', DavKind.contact, 'petrov@corp.example'))!.print!;
+      expect(print, isNot(contains('Инженер')), reason: 'в базе — только отпечаток');
 
       // Коллега сменил должность, я — телефон.
       s

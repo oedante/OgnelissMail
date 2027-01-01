@@ -192,6 +192,24 @@ void main() {
     await db.close();
   });
 
+  test('Обновление 31 → 32: службы ящиков, записи DAV и метки; данные остаются', () async {
+    final file = File('${dir.path}/v31.db');
+    var db = AppDatabase.forTesting(NativeDatabase(file));
+    await _addAccount(db, 'a1');
+    for (final t in ['service_bindings', 'dav_resources', 'sync_cursors']) {
+      await db.customStatement('DROP TABLE $t');
+    }
+    await db.customStatement('PRAGMA user_version = 31');
+    await db.close();
+
+    db = AppDatabase.forTesting(NativeDatabase(file));
+    expect(await _columns(db, 'service_bindings'), containsAll(['account_id', 'service', 'endpoint', 'state']));
+    expect(await _columns(db, 'dav_resources'), containsAll(['collection', 'item_key', 'href', 'etag']));
+    expect(await _columns(db, 'sync_cursors'), containsAll(['scope', 'value']));
+    expect((await db.select(db.accounts).get()).single.id, 'a1');
+    await db.close();
+  });
+
   test('Шаги миграции идемпотентны: повтор с 5-й версии на актуальной схеме', () async {
     final db = AppDatabase.forTesting(NativeDatabase(File('${dir.path}/idem.db')));
     await _addAccount(db, 'a1');

@@ -3,11 +3,15 @@
 
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mail_engine/mail_engine.dart' as me;
 import 'package:mail_engine/mail_engine.dart' show AuthOrigins;
+import 'package:ogneliss/data/database/app_database.dart';
+import 'package:ogneliss/services/mail/account_services.dart';
 import 'package:ogneliss/data/models/account_model.dart';
 import 'package:ogneliss/data/models/contact_model.dart';
 import 'package:ogneliss/services/mail/dav/dav_client.dart';
@@ -156,8 +160,10 @@ void main() {
   });
 
   test('сохранённый на устройстве адрес карточки на чужом узле — без пароля и без второй карточки', () async {
-    DavDiscovery.reset();
-    DavDiscovery.put('ivanov@corp.example', (cal: null, card: 'https://dav.corp.example/card/'));
+    AccountServices.reset();
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    AppDatabase.current = AppDatabase.forTesting(NativeDatabase.memory());
+    await DavDiscovery.put(_acc(), (cal: null, card: 'https://dav.corp.example/card/'));
     SharedPreferences.setMockInitialValues({
       'dav_card_w1': jsonEncode({
         'petrov@corp.example': {'h': 'https://attacker.example/1.vcf', 'e': '"1"'},

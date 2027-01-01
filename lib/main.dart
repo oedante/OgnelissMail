@@ -14,7 +14,7 @@ import 'core/utils/clock_format.dart';
 import 'widgets/common/scroll_edge_fade.dart';
 import 'services/security/remote_wipe_service.dart' show remoteWipeProvider;
 import 'services/security/remote_wipe_tasks.dart';
-import 'services/mail/dav/dav_discovery.dart';
+import 'services/mail/account_services.dart';
 import 'services/widget_mail_actions.dart' show widgetMailActionsProvider;
 import 'services/weather/weather_service.dart' show WeatherApi;
 import 'services/documents/doc_preview_settings.dart';
@@ -426,9 +426,16 @@ Future<void> main() async {
           if (!restart) unawaited(push.ensureAlive(poke: true, reason: why));
         }
       });
-      net.onReconnected = () => settle.report(NetworkReaction.back, 'связь восстановлена');
+      net.onReconnected = () {
+        unawaited(AccountServices.retryNow(onlyUnreachable: true));
+        settle.report(NetworkReaction.back, 'связь восстановлена');
+      };
       // Смена сети (Wi-Fi ↔ мобильная): соединения push перезапускаются.
-      net.onNetworkChanged = () => settle.report(NetworkReaction.restart, 'смена сети');
+      // Включили VPN — календарь организации мог стать доступен.
+      net.onNetworkChanged = () {
+        unawaited(AccountServices.retryNow(onlyUnreachable: true));
+        settle.report(NetworkReaction.restart, 'смена сети');
+      };
       // Android: свои события сети (2.7.16) — смена одной Wi-Fi на другую,
       // новый адрес у оператора, «интернет проверен» после страницы входа
       // или белого списка, сеть снова открыта приложению.
@@ -642,7 +649,7 @@ Future<void> main() async {
     // Касания — с запуска: окна браузера заранее ждут тихого момента (2.7.19).
     UiQuiet.start();
     // Календарь и контакты рабочей почты, найденные раньше (RFC 6764).
-    unawaited(DavDiscovery.load());
+    unawaited(AccountServices.load());
   } catch (e, stack) {
     AppLogger.error('Критическая ошибка при запуске', e, stack);
     runApp(_ErrorApp(error: e.toString()));
@@ -721,6 +728,7 @@ Future<void> _runComposeWindow(ComposeWindowArgs args,
     final database = AppDatabase.secondary(path: init.dbPath, key: init.dbKey);
     // Проверка соединения до первого кадра: не тот ключ — понятная ошибка.
     await database.customSelect('SELECT 1').get();
+    unawaited(AccountServices.load());
     globalContainer = ProviderContainer(overrides: [
       sharedPrefsProvider.overrideWithValue(prefs),
       databaseProvider.overrideWithValue(database),

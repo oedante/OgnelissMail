@@ -776,6 +776,10 @@ class AccountsNotifier extends StateNotifier<List<AccountModel>> {
         // Отчёты о доставке (адресаты писем) и записи журнала действий ящика.
         await (_db.delete(_db.deliveryStatuses)..where((d) => d.accountId.equals(accountId))).go();
         await (_db.delete(_db.auditLog)..where((l) => l.accountId.equals(accountId))).go();
+        // Службы ящика, записи DAV и метки синхронизации.
+        await (_db.delete(_db.serviceBindings)..where((t) => t.accountId.equals(accountId))).go();
+        await (_db.delete(_db.davResources)..where((t) => t.accountId.equals(accountId))).go();
+        await (_db.delete(_db.syncCursors)..where((t) => t.accountId.equals(accountId))).go();
         // Поручения и их подчинённые таблицы (внешние ключи — сначала дети).
         const sub = 'SELECT id FROM assignments WHERE account_id = ?';
         await _db.customStatement(

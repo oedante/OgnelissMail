@@ -18,110 +18,64 @@
 // подменённой записи SRV.
 // Серверы Ogneliss и посторонние службы не участвуют.
 //
-// Найденное хранится по ящику (SharedPreferences), ничего не найдено —
-// повтор через неделю.
+// Найденное хранится по ящику (AccountServices), у календаря и контактов —
+// своё: нашлось одно — второе ищется дальше. Не дозвонились (нет VPN, другая
+// сеть) — повтор через минуты, служба не нашлась — через неделю.
 
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
-import 'package:mail_engine/mail_engine.dart' show AuthOrigins;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mail_engine/mail_engine.dart' show AuthOrigins, ServiceState;
 
 import '../../../core/logging/app_logger.dart';
 import '../../../core/utils/mail_domains.dart' show isPublicMailDomain, mailDomainOf, sameOrgDomain;
 import '../../../data/models/account_model.dart';
 import '../../net/system_dns.dart';
+import '../account_services.dart';
 import 'dav_client.dart';
+import 'dav_store.dart';
 
-/// Что нашли: начальные адреса календаря и контактов (null — нет).
-typedef DavFound = ({String? cal, String? card});
+/// Итог поиска одной службы: адрес, если нашлась, и почему не нашлась.
+typedef DavProbe = ({String? url, ServiceState state});
 
 class DavDiscovery {
   DavDiscovery._();
 
-  static const _prefix = 'dav_found_';
-  static const _recheck = Duration(days: 7);
-
-  /// Найденное по адресу ящика (нижний регистр).
-  static final Map<String, DavFound> _byEmail = {};
-  static bool _loaded = false;
   static final Set<String> _running = {};
 
-  static String _k(String email) => email.trim().toLowerCase();
-
-  static String? calendarFor(String email) => _byEmail[_k(email)]?.cal;
-  static String? contactsFor(String email) => _byEmail[_k(email)]?.card;
-  static bool has(String email) => calendarFor(email) != null || contactsFor(email) != null;
+  static String? calendarFor(AccountModel a) => AccountServices.endpoint(a, MailService.calendar);
+  static String? contactsFor(AccountModel a) => AccountServices.endpoint(a, MailService.contacts);
+  static bool has(AccountModel a) => calendarFor(a) != null || contactsFor(a) != null;
 
   @visibleForTesting
-  static void put(String email, DavFound f) => _byEmail[_k(email)] = f;
-
-  @visibleForTesting
-  static void reset() {
-    _byEmail.clear();
-    _loaded = false;
-  }
-
-  /// Найденное ранее — из настроек (один раз за запуск).
-  static Future<void> load() async {
-    if (_loaded) return;
-    _loaded = true;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      for (final key in prefs.getKeys().where((k) => k.startsWith(_prefix))) {
-        final m = jsonDecode(prefs.getString(key) ?? '{}');
-        if (m is! Map) continue;
-        final email = m['email'] as String?;
-        if (email == null) continue;
-        final f = (cal: m['cal'] as String?, card: m['card'] as String?);
-        if (f.cal != null || f.card != null) _byEmail[_k(email)] = f;
-      }
-    } catch (_) {}
-  }
-
-  static Future<void> forget(String accountId) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString('$_prefix$accountId');
-      if (raw != null) {
-        final email = (jsonDecode(raw) as Map)['email'] as String?;
-        if (email != null) _byEmail.remove(_k(email));
-      }
-      await prefs.remove('$_prefix$accountId');
-    } catch (_) {}
+  static Future<void> put(AccountModel a, ({String? cal, String? card}) f) async {
+    for (final (s, url) in [(MailService.calendar, f.cal), (MailService.contacts, f.card)]) {
+      await AccountServices.found(a, s, url == null ? ServiceState.unknown : ServiceState.available, endpoint: url);
+    }
   }
 
   /// Ящик IMAP с паролем, у которого календарь и контакты не известны по
-  /// домену ([knownProvider] — провайдер по домену или null), — найти,
-  /// если не искали последнюю неделю. [authorization] — заголовок входа
+  /// домену ([knownProvider] — провайдер по домену или null), — найти то,
+  /// чего ещё нет и чему подошёл срок. [authorization] — заголовок входа
   /// (Basic с логином ящика). Ошибок не бросает.
   static Future<void> ensure(AccountModel account, String? knownProvider, Future<String?> Function() authorization,
       {DnsLookup? dns, http.Client? client}) async {
-    await load();
+    await AccountServices.load();
     if (account.type != AccountType.imap || account.isOAuth || knownProvider != null) return;
-    if (has(account.email) || !_running.add(account.id)) return;
+    final due = {for (final s in MailService.values) if (AccountServices.due(account, s)) s};
+    if (due.isEmpty || !_running.add(account.id)) return;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString('$_prefix${account.id}');
-      final at = raw == null ? null : DateTime.tryParse(((jsonDecode(raw) as Map)['at'] as String?) ?? '');
-      if (at != null && DateTime.now().difference(at) < _recheck) return;
+      // Сервер или логин ящика сменили: записи прежнего сервера — чужие.
+      if (AccountServices.moved(account)) await DavStore.forget(account.id);
       final auth = await authorization();
       if (auth == null) return;
-      final found = await discover(account, auth, dns: dns, client: client).timeout(const Duration(seconds: 45),
-          onTimeout: () => (cal: null, card: null));
-      if (found.cal != null || found.card != null) _byEmail[_k(account.email)] = found;
-      await prefs.setString(
-          '$_prefix${account.id}',
-          jsonEncode({
-            'email': account.email,
-            'cal': found.cal,
-            'card': found.card,
-            'at': DateTime.now().toIso8601String(),
-          }));
-      AppLogger.info('Календарь и контакты рабочей почты: календарь ${found.cal != null ? 'найден' : 'нет'}, '
-          'контакты ${found.card != null ? 'найдены' : 'нет'}');
+      final found = await discover(account, auth, services: due, dns: dns, client: client);
+      for (final e in found.entries) {
+        await AccountServices.found(account, e.key, e.value.state, endpoint: e.value.url);
+      }
+      AppLogger.info('Календарь и контакты рабочей почты: '
+          '${[for (final e in found.entries) '${e.key.name} — ${e.value.state.name}'].join(', ')}');
     } catch (e) {
       AppLogger.info('Календарь и контакты рабочей почты: поиск не удался — $e');
     } finally {
@@ -138,11 +92,16 @@ class DavDiscovery {
         orgDomain: isPublicMailDomain(domain) ? null : domain, hosts: [?account.imapServer]);
   }
 
-  /// Поиск по RFC 6764 (см. описание файла).
-  static Future<DavFound> discover(AccountModel account, String authorization,
-      {DnsLookup? dns, http.Client? client}) async {
+  /// Поиск [services] по RFC 6764 (см. описание файла) — независимо: своё
+  /// время и свой итог у каждой.
+  static Future<Map<MailService, DavProbe>> discover(AccountModel account, String authorization,
+      {Set<MailService> services = const {MailService.calendar, MailService.contacts},
+      DnsLookup? dns,
+      http.Client? client,
+      Duration timeout = const Duration(seconds: 40)}) async {
+    const none = (url: null, state: ServiceState.unknown);
     final domain = mailDomainOf(account.email);
-    if (domain.isEmpty) return (cal: null, card: null);
+    if (domain.isEmpty) return {for (final s in services) s: none};
     final look = dns ?? SystemDns.lookup;
     final c = client ?? http.Client();
     try {
@@ -153,7 +112,7 @@ class DavDiscovery {
         DnsQuestion('_carddavs._tcp.$domain', DnsType.txt),
       ]);
       final imapHost = (account.imapServer ?? '').trim().toLowerCase();
-      Future<String?> find(String kind, DnsRecord? srv, List<DnsRecord>? txt) async {
+      Future<DavProbe> find(String kind, DnsRecord? srv, List<DnsRecord>? txt) async {
         // Записи SRV не подписаны (в чужой сети их могут подменить): узел
         // из SRV годится, только если он в домене организации или это сервер
         // IMAP ящика, — иначе пароль ушёл бы на чужой сервер.
@@ -165,19 +124,40 @@ class DavDiscovery {
           if ('mail.$domain' != imapHost) (url: 'https://mail.$domain/.well-known/$kind', trusted: false),
           (url: 'https://$domain/.well-known/$kind', trusted: false),
         ];
+        // «Нет службы» — только если свои серверы организации ответили: сайт
+        // домена отвечает отовсюду, а сервер календаря — может быть, за VPN.
+        var silent = false, refused = false;
         for (final cand in candidates) {
-          final start = await davStart(c, cand.url, domain: domain, trusted: cand.trusted);
+          final start = await davStart(c, cand.url, domain: domain, trusted: cand.trusted, onSilent: () {
+            if (cand.trusted) silent = true;
+          });
           if (start == null) continue;
-          final principal =
-              await DavClient(authorization, origins: originsFor(account, start), httpClient: c).principalOf(start);
-          if (principal != null) return start;
+          final dav = DavClient(authorization, origins: originsFor(account, start), httpClient: c);
+          if (await dav.principalOf(start) != null) return (url: start, state: ServiceState.available);
+          if (dav.denied) refused = true;
+          if (dav.unreachable) silent = true;
         }
-        return null;
+        return (
+          url: null,
+          state: refused
+              ? ServiceState.needsAuth
+              : silent
+                  ? ServiceState.unreachable
+                  : ServiceState.unknown
+        );
       }
 
-      final cal = await find('caldav', SystemDns.bestSrv(rec[0]), rec[1]);
-      final card = await find('carddav', SystemDns.bestSrv(rec[2]), rec[3]);
-      return (cal: cal, card: card);
+      Future<DavProbe> limited(Future<DavProbe> f) =>
+          f.timeout(timeout, onTimeout: () => (url: null, state: ServiceState.unreachable));
+      final asked = services.toList();
+      final got = await Future.wait([
+        for (final s in asked)
+          limited(switch (s) {
+            MailService.calendar => find('caldav', SystemDns.bestSrv(rec[0]), rec[1]),
+            MailService.contacts => find('carddav', SystemDns.bestSrv(rec[2]), rec[3]),
+          }),
+      ]);
+      return {for (var i = 0; i < asked.length; i++) asked[i]: got[i]};
     } finally {
       if (client == null) c.close();
     }
@@ -203,10 +183,10 @@ class DavDiscovery {
   /// перенаправлениям (только HTTPS и только в домене организации или на
   /// том же узле), ответ сервера DAV. [trusted] — узел, которому пароль и
   /// так доверен (сервер IMAP, запись SRV): там достаточно 401. null — не
-  /// DAV.
+  /// DAV; [onSilent] — узел не ответил или ответил ошибкой сервера.
   @visibleForTesting
   static Future<String?> davStart(http.Client c, String url,
-      {required String domain, required bool trusted}) async {
+      {required String domain, required bool trusted, void Function()? onSilent}) async {
     var u = Uri.tryParse(url);
     if (u == null || !AuthOrigins.isSafe(u)) return null;
     final firstHost = u.host;
@@ -221,6 +201,7 @@ class DavDiscovery {
       try {
         r = await c.send(req).timeout(const Duration(seconds: 8));
       } catch (_) {
+        onSilent?.call();
         return null;
       }
       final code = r.statusCode;
@@ -238,6 +219,7 @@ class DavDiscovery {
       final dav = r.headers.containsKey('dav');
       if (code == 207 || (dav && (code == 401 || code == 200))) return u.toString();
       if (code == 401 && (trusted || redirected)) return u.toString();
+      if (code >= 500) onSilent?.call();
       return null;
     }
     return null;

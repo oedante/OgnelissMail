@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../widgets/navigation/app_bottom_bar.dart';
 import '../../../services/accounts/account_labels.dart' show AccountLabels;
+import '../../../services/mail/account_services.dart';
 import '../../../services/mail/dav/dav_pim_service.dart';
 import '../../mail/providers/mail_providers.dart' show accountsProvider, emailModelFromRow;
 import '../../mail/widgets/mail_peek_card.dart' show showMailPeek, PeekAction;
@@ -772,6 +773,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     for (final a in ref.read(accountsProvider)) {
       await DavPimService.invalidateTags(a.id);
     }
+    // Календарь, который раньше не отозвался (не было VPN), — искать сейчас.
+    await AccountServices.retryNow();
     // Календари — без 15-минутной паузы DAV (журнал пользователя 22.11.2026:
     // встреча из Google не появлялась после «обновить»).
     final sync = ref.read(syncServiceProvider)..forcePimAll();

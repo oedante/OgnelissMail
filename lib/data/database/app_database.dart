@@ -636,6 +636,59 @@ class DeliveryStatuses extends Table {
   Set<Column> get primaryKey => {accountId, messageId, recipient};
 }
 
+/// Служба ящика (01.01.2027, ТЗ 6.1): где она и что о ней известно — своя
+/// запись у каждого ящика и каждой службы. Раньше адреса календаря и
+/// контактов лежали в настройках и искались по адресу почты.
+class ServiceBindings extends Table {
+  TextColumn get accountId => text()();
+  /// Имя из MailService: calendar, contacts.
+  TextColumn get service => text()();
+  /// Найденный адрес; null — не найден или известен по провайдеру.
+  TextColumn get endpoint => text().nullable()();
+  /// Имя из ServiceState.
+  TextColumn get state => text().withDefault(const Constant('unknown'))();
+  /// С какими настройками ящика проверено: сменились сервер или логин —
+  /// запись больше не действует. Пусто — перенесено из старых настроек.
+  TextColumn get profile => text().withDefault(const Constant(''))();
+  DateTimeColumn get checkedAt => dateTime().nullable()();
+  DateTimeColumn get retryAt => dateTime().nullable()();
+  IntColumn get failures => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {accountId, service};
+}
+
+/// Где на сервере CalDAV/CardDAV лежит событие, контакт или задача и какую
+/// версию видело приложение. Раньше — одной строкой JSON в настройках.
+class DavResources extends Table {
+  TextColumn get accountId => text()();
+  /// event, contact, task.
+  TextColumn get kind => text()();
+  /// Папка ресурса: у двух календарей бывают события с одним UID.
+  TextColumn get collection => text()();
+  TextColumn get itemKey => text()();
+  TextColumn get href => text()();
+  TextColumn get etag => text().nullable()();
+  BoolColumn get writable => boolean().nullable()();
+  /// Отпечаток полей, с которым запись пришла (dav_merge.dart).
+  TextColumn get fieldPrint => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {accountId, kind, collection, itemKey};
+}
+
+/// Докуда синхронизировано: метки изменений. Записываются только после того,
+/// как сами данные легли в базу.
+class SyncCursors extends Table {
+  TextColumn get accountId => text()();
+  TextColumn get scope => text()();
+  TextColumn get value => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {accountId, scope};
+}
+
 // ════════════════════════ БАЗА ДАННЫХ ════════════════════════
 
 @DriftDatabase(tables: [
@@ -658,16 +711,27 @@ class DeliveryStatuses extends Table {
   AssignmentReports,
   DeliveryStatuses,
   AssignmentTemplates,
+  ServiceBindings,
+  DavResources,
+  SyncCursors,
 ])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  AppDatabase() : super(_openConnection()) {
+    current = this;
+  }
+
+  /// База этого изолята — для служб без доступа к провайдерам (DavStore,
+  /// AccountServices).
+  static AppDatabase? current;
 
   /// Окно редактора на компьютере (2.5.4, compose_window.dart): своё
   /// соединение с той же базой — файл и ключ дало главное окно
   /// ([openedPath], [openedKey]). Без [DbEncryption.prepare]: подготовку
   /// (шифрование, откладывание базы с чужим ключом) делает только главное
   /// окно. Не подошёл ключ — открытие падает, база не трогается.
-  AppDatabase.secondary({required String path, String? key}) : super(_openSecondary(path, key));
+  AppDatabase.secondary({required String path, String? key}) : super(_openSecondary(path, key)) {
+    current = this;
+  }
 
   /// Файл и ключ, с которыми главное окно открыло базу (null — ещё не
   /// открыта или ключа нет: сборка без шифрования).
@@ -678,7 +742,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 31;
+  int get schemaVersion => 32;
 
   @override
   MigrationStrategy get migration {
@@ -863,6 +927,13 @@ class AppDatabase extends _$AppDatabase {
           // Файлы и описание с оформлением у встреч (01.12.2026).
           await _addColumnIfMissing(m, calendarEvents, calendarEvents.attachmentsJson);
           await _addColumnIfMissing(m, calendarEvents, calendarEvents.descriptionHtml);
+        }
+        if (from < 32) {
+          // Службы ящиков, записи DAV и метки синхронизации (01.01.2027).
+          // Данные из настроек переносят DavStore и AccountServices.
+          await m.createTable(serviceBindings);
+          await m.createTable(davResources);
+          await m.createTable(syncCursors);
         }
       },
       beforeOpen: (details) async {

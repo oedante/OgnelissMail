@@ -79,12 +79,18 @@ void main() {
     await t.tap(find.byKey(const ValueKey('tile_group:g1')));
     await settle(t, 6);
     expect(c.read(activeGroupIdProvider), 'g1');
-    expect(_inMenu(find.text('Папки · Иван Петров')), findsOneWidget, reason: 'чьи папки — в заголовке');
+    // Чьи папки — строкой ящика над веткой; ящиков не из группы нет.
+    Finder account(String id) => _inMenu(find.byKey(Key('drawer_account_$id'), skipOffstage: false));
+    expect(account('a1'), findsOneWidget);
+    expect(account('a3'), findsNothing);
+    await t.tap(account('a1'));
+    await settle(t, 6);
+    expect(account('a2'), findsOneWidget);
     await t.tap(_inMenu(find.text('Входящие')));
     await settle(t, 6);
     expect(c.read(activeGroupIdProvider), isNull);
     expect(c.read(selectedFolderIdProvider), 'INBOX');
-    expect({for (final e in c.read(emailsProvider).emails) e.accountId}, {'a1'});
+    expect({for (final e in c.read(emailsProvider).emails) e.accountId}, {'a2'});
     await done(t, db);
   });
 

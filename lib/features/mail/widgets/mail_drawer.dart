@@ -198,17 +198,16 @@ class MailDrawer extends ConsumerWidget {
     // В ленте письма нескольких ящиков — папки каждого своей веткой (отзыв с
     // форума 28.12.2026: «при включённом виде всех ящиков отображаются папки
     // только одной почты»).
-    final grouped = _treeAccounts(ref).length > 1;
+    final many = _treeAccounts(ref);
+    final withFolders = [for (final a in many) if (TransportCapabilities.forAccount(a).serverFolders) a];
     // «Новая папка» — в полосе «Папки»: в строке «Входящих» кнопка съедала
     // название на узкой панели и при крупном шрифте.
-    final newFolder = !grouped &&
-            activeAccount != null &&
-            TransportCapabilities.forAccount(activeAccount).serverFolders &&
-            (foldersAsync.value ?? const <FolderModel>[]).isNotEmpty
+    final newFolder = withFolders.isNotEmpty &&
+            (many.length > 1 || (foldersAsync.value ?? const <FolderModel>[]).isNotEmpty)
         ? IconButton(
             tooltip: l10n.tr('newFolder'),
             icon: Icon(AppIcons.create_new_folder, size: 20, color: theme.colorScheme.primary),
-            onPressed: () => _createFolder(context, ref, l10n, activeAccount),
+            onPressed: () => unawaited(_newFolder(context, ref, l10n, withFolders)),
           )
         : null;
     final content = LayoutBuilder(builder: (context, box) {
@@ -836,13 +835,6 @@ class MailDrawer extends ConsumerWidget {
           expanded: !collapsed.contains(CollapsedFoldersNotifier.key(a.id, '')),
           onToggle: () => ref.read(collapsedFoldersProvider.notifier).toggle(a.id, ''),
           onTap: () => ref.read(collapsedFoldersProvider.notifier).toggle(a.id, ''),
-          extra: TransportCapabilities.forAccount(a).serverFolders
-              ? IconButton(
-                  tooltip: l10n.tr('newFolder'),
-                  icon: Icon(AppIcons.create_new_folder, size: 20, color: theme.colorScheme.primary),
-                  onPressed: () => _createFolder(context, ref, l10n, a),
-                )
-              : null,
         ),
         if (!collapsed.contains(CollapsedFoldersNotifier.key(a.id, '')))
           ..._accountFolders(context, ref, l10n, theme, ref.watch(accountFoldersProvider(a.id)), a, depth: 1),
@@ -1497,6 +1489,25 @@ class MailDrawer extends ConsumerWidget {
           AppMenuEntry(value: f.id, label: _localizedFolderName(f, l10n), icon: folderIconOf(f), indent: depth),
       ],
     );
+  }
+
+  /// «Новая папка» в полосе «Папки»: ящиков в меню несколько — сначала в каком.
+  Future<void> _newFolder(
+      BuildContext context, WidgetRef ref, AppLocalizations l10n, List<AccountModel> accounts) async {
+    final labels = ref.read(accountLabelsProvider);
+    final id = accounts.length == 1
+        ? accounts.first.id
+        : await showChoiceSheet<String>(
+            context,
+            title: l10n.tr('newFolder'),
+            entries: [
+              for (final a in accounts)
+                AppMenuEntry(value: a.id, icon: AppIcons.alternate_email, label: labels[a.id] ?? a.email),
+            ],
+          );
+    final account = accounts.where((a) => a.id == id).firstOrNull;
+    if (account == null || !context.mounted) return;
+    await _createFolder(context, ref, l10n, account);
   }
 
   /// Новая папка: имя и где создать — в корне ящика или внутри другой папки

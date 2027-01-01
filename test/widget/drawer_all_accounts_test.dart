@@ -142,8 +142,9 @@ void main() {
     await run(tester, (c, e, db, settle) async {
       c.read(allAccountsModeProvider.notifier).state = true;
       await settle();
-      await tester.tap(find.descendant(
-          of: find.byKey(const Key('drawer_account_home')), matching: find.byTooltip(l10n.tr('newFolder'))));
+      await tester.tap(find.byTooltip(l10n.tr('newFolder')));
+      await settle();
+      await tester.tap(find.text('home@corp.example').last);
       await settle();
       await tester.enterText(find.byType(TextField).last, 'Новая');
       await tester.tap(find.text(l10n.tr('create')));

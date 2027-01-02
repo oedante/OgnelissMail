@@ -239,7 +239,8 @@ flutter:
     # Строки интерфейса всех языков (1.7.3): assets/l10n/<код>.xml.
     - assets/l10n/
     # Рисунки погоды (02.01.2027): по одному на код MET Norway, для светлой и
-    # тёмной темы — tool/dev/weather_art/office.py.
+    # тёмной темы — tool/dev/weather_art/office.py; panorama — полосы
+    # «Моего дня» (tool/dev/weather_art/panorama.py).
     - assets/weather/light/
     - assets/weather/dark/
     - assets/weather/panorama/

@@ -1,22 +1,29 @@
 // Настройки на компьютере (2.6.4, проход по интерфейсу компьютера): пункты
 // только для телефона скрыты, вместо жестов — сочетания клавиш.
 
+import 'package:drift/native.dart' show NativeDatabase;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ogneliss/data/database/app_database.dart' show AppDatabase;
+import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
 import 'package:ogneliss/features/compose/compose_window.dart';
 import 'package:ogneliss/features/mail/message_window.dart';
+import 'package:ogneliss/features/mail/providers/mail_providers.dart' show accountsProvider;
 import 'package:ogneliss/features/settings/screens/accessibility_screen.dart';
 import 'package:ogneliss/features/settings/screens/advanced_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/mail_settings_screen.dart';
 import 'package:ogneliss/features/settings/screens/notifications_settings_screen.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/widgets/common/keyboard_shortcuts.dart';
+import 'package:ogneliss/widgets/ui/settings_group.dart' show SettingsItem;
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/settings_harness.dart' show TestAccounts;
 
 Future<void> _pump(WidgetTester t, Widget home,
     {Size size = const Size(1280, 3000), Map<String, Object> prefs = const {}}) async {
@@ -25,8 +32,16 @@ Future<void> _pump(WidgetTester t, Widget home,
   addTearDown(t.view.reset);
   SharedPreferences.setMockInitialValues({'s_locale': 'ru', ...prefs});
   final sp = await SharedPreferences.getInstance();
+  // «Уведомления» показывают и ящики: список пуст, база — в памяти.
+  final db = AppDatabase.forTesting(NativeDatabase.memory());
+  addTearDown(db.close);
   await t.pumpWidget(ProviderScope(
-    overrides: [sharedPrefsProvider.overrideWithValue(sp)],
+    key: UniqueKey(),
+    overrides: [
+      sharedPrefsProvider.overrideWithValue(sp),
+      databaseProvider.overrideWithValue(db),
+      accountsProvider.overrideWith((ref) => TestAccounts(db, const [])),
+    ],
     child: MaterialApp(
       locale: const Locale('ru'),
       supportedLocales: AppLocalizations.supportedLocales,
@@ -80,8 +95,9 @@ void main() {
   });
 
   // Замечание владельца 18.11.2026: «что в настройках лежит не там»;
-  // разбор настроек 05.12.2026: «Лента и письма» — двумя экранами.
-  testWidgets('«Список писем» и «Открытое письмо»: что где (компьютер)', (t) async {
+  // разбор настроек 05.12.2026: «Лента и письма» — двумя экранами; настройки
+  // «Малахит» 02.01.2027: картинки — в «Защите писем», отсюда — ссылка.
+  testWidgets('«Список и чтение» и «Открытое письмо»: что где (компьютер)', (t) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     try {
       await _pump(t, const MailSettingsScreen());
@@ -91,13 +107,15 @@ void main() {
       expect(find.text(ru.tr('orgIcons')), findsOneWidget);
       expect(find.text(ru.tr('readingPane')), findsOneWidget);
       expect(find.byKey(const ValueKey('mail_list_swipes')), findsOneWidget);
-      expect(find.text(ru.tr('loadRemoteImages')), findsNothing, reason: 'картинки — в «Открытом письме»');
-      expect(find.text(ru.tr('expSpareTitle')), findsNothing, reason: 'скорость — в «Для опытных»');
+      expect(find.text(ru.tr('loadRemoteImages')), findsNothing, reason: 'картинки — в «Защите писем»');
+      expect(find.text(ru.tr('expSpareTitle')), findsNothing, reason: 'скорость — в «Открытом письме»');
 
       await _pump(t, const MailSettingsScreen(part: MailSettingsPart.open));
       expect(find.text(ru.tr('mailOpenSettings')), findsOneWidget);
-      expect(find.text(ru.tr('mailImagesSection')), findsOneWidget);
-      expect(find.text(ru.tr('loadRemoteImages')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mail_open_images')), findsOneWidget);
+      expect(find.text(ru.tr('loadRemoteImages')), findsNothing);
+      expect(find.text(ru.tr('speedSection')), findsOneWidget);
+      expect(find.text(ru.tr('expSpareTitle')), findsOneWidget);
       expect(find.text(ru.tr('quickReplyBar')), findsOneWidget);
       expect(find.text(ru.tr('mailBarOrder')), findsOneWidget);
       expect(find.text(ru.tr('readingPane')), findsNothing);
@@ -107,7 +125,7 @@ void main() {
     }
   });
 
-  testWidgets('телефон: области чтения в «Списке писем» нет', (t) async {
+  testWidgets('телефон: области чтения в «Списке и чтении» нет', (t) async {
     // Высокое окно — вся страница построена (иначе «нет» могло бы значить
     // «ниже экрана»).
     await _pump(t, const MailSettingsScreen(), size: const Size(400, 12000));
@@ -116,7 +134,7 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('«Написание и подписи»: шаблоны строкой', (t) async {
+  testWidgets('«Написание и отправка»: шаблоны строкой', (t) async {
     await _pump(t, const MailSettingsScreen(part: MailSettingsPart.compose), size: const Size(400, 12000));
     expect(find.text(ru.tr('setCompose')), findsOneWidget);
     expect(find.text(ru.tr('undoSendWindow')), findsOneWidget);
@@ -135,7 +153,7 @@ void main() {
     expect(find.text(ru.tr('dangerOnly')), findsOneWidget);
     expect(find.byKey(const ValueKey('safety_trackers')), findsOneWidget);
     expect(find.byKey(const ValueKey('safety_trackers_log')), findsOneWidget);
-    // Картинки — и здесь, как в «Ленте и письмах» (01.12.2026).
+    // Картинки — только здесь (02.01.2027).
     expect(find.text(ru.tr('loadRemoteImages')), findsOneWidget);
     // Спам (01.12.2026): запоминать отправителей, отметки сервера, список.
     expect(find.byKey(const ValueKey('safety_spam_learn')), findsOneWidget);
@@ -168,7 +186,7 @@ void main() {
           size: const Size(400, 12000), prefs: {ComposeWindow.prefKey: false});
       expect(sw().value, isFalse);
 
-      // В «Написании и подписях» на Android её нет.
+      // В «Написании и отправке» на Android её нет.
       await _pump(t, const MailSettingsScreen(part: MailSettingsPart.compose), size: const Size(400, 12000));
       expect(find.byKey(const ValueKey('compose_window')), findsNothing);
       await t.pumpWidget(const SizedBox());
@@ -178,23 +196,25 @@ void main() {
     }
   });
 
-  testWidgets('размер фото при отправке — в «Загрузке и вложениях», не в «Написании»', (t) async {
-    await _pump(t, const MailSettingsScreen(part: MailSettingsPart.files));
-    expect(find.text(ru.tr('photoSendSize')), findsOneWidget);
+  // 02.01.2027: размер фото — про отправку; из вложений — ссылка.
+  testWidgets('размер фото при отправке — в «Написании и отправке»', (t) async {
     await _pump(t, const MailSettingsScreen(part: MailSettingsPart.compose));
-    expect(find.text(ru.tr('photoSendSize')), findsNothing);
+    expect(find.byKey(const ValueKey('compose_photo_size')), findsOneWidget);
+    await _pump(t, const MailSettingsScreen(part: MailSettingsPart.files));
+    expect(find.byKey(const ValueKey('compose_photo_size')), findsNothing);
+    expect(find.widgetWithText(SettingsItem, ru.tr('photoSendSize')), findsOneWidget);
+    expect(find.text(ru.tr('setCompose')), findsOneWidget, reason: 'куда ведёт строка');
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('«Для опытных»: скорость открытия писем, сертификаты и защита данных', (t) async {
+  testWidgets('«Для опытных»: ссылки на новые места, сами настройки — не здесь', (t) async {
     await _pump(t, const AdvancedSettingsScreen());
     expect(find.text(ru.tr('forExperts')), findsOneWidget);
-    expect(find.text(ru.tr('speedSection')), findsOneWidget);
-    expect(find.text(ru.tr('expSpareTitle')), findsOneWidget);
-    expect(find.text(ru.tr('expNativeTitle')), findsOneWidget);
-    expect(find.byKey(const ValueKey('adv_conn_security')), findsOneWidget);
-    expect(find.byKey(const ValueKey('adv_dlp')), findsOneWidget);
-    expect(find.text(ru.tr('syncConflicts')), findsNothing, reason: 'конфликты — в «Синхронизации и фоне»');
+    for (final (key, _, _) in expertLinks) {
+      expect(find.byKey(ValueKey('expert_$key')), findsOneWidget, reason: key);
+    }
+    expect(find.text(ru.tr('expSpareTitle')), findsNothing);
+    expect(find.byType(Switch), findsNothing);
     await t.pumpWidget(const SizedBox());
   });
 }

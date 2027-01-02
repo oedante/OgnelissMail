@@ -362,11 +362,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
                       key: const ValueKey('section_panel'),
                       width: 248,
                       child: Material(
-                        // Панель и рабочая область — на одном холсте, без
-                        // линии между ними (концепция «Малахит»).
-                        color: WorkSurface.on(context)
-                            ? theme.scaffoldBackgroundColor
-                            : theme.colorScheme.surfaceContainerLow,
+                        color: theme.scaffoldBackgroundColor,
                         child: const SafeArea(
                           right: false,
                           child: Align(

@@ -5,8 +5,8 @@
 //
 // Как это складывается в тему (AppTheme):
 //  · «Классика» без своего акцента — прежний вид, цвет в цвет;
-//  · цветовая тема задаёт тон фона и поверхностей и свой акцент, у
-//    каждой — светлый и тёмный вариант; у «Полночи» тёмный — чистый чёрный;
+//  · цветовая тема задаёт акцент; фон, карточки и текст у всех тем одни —
+//    нейтральные (02.01.2027); у «Полночи» тёмный вариант — чистый чёрный;
 //  · свой акцент заменяет акцент темы; яркость акцента подбирается так,
 //    чтобы текст проходил WCAG AA (не ниже 4,5:1) — [AccentFit];
 //  · «Цвета от обоев» (Android 12+), пока обои дают цвета, заменяют и
@@ -36,13 +36,9 @@ enum CornerSize { small, medium, large }
 /// Оттенок фона ленты и беседы цветом акцента.
 enum ListTint { none, subtle, soft }
 
-/// Тон фона и поверхностей темы и её собственный акцент.
+/// Собственный акцент темы. Фон и поверхности у всех тем одни — нейтральные
+/// (ThemePalette.on, 02.01.2027).
 class PresetSpec {
-  /// Тон серых поверхностей (градусы HSL) и множитель их насыщенности:
-  /// у «Классики» — сине-серый 214° как был, у «Графита» насыщенность 0.
-  final double neutralHue;
-  final double neutralSat;
-
   /// Акцент темы (кнопки, переключатели, подписи разделов): исходный цвет,
   /// яркость под светлую и тёмную тему подбирает [AccentFit].
   final Color accent;
@@ -50,22 +46,22 @@ class PresetSpec {
   /// Тёмный вариант — чистый чёрный (AMOLED), как у «Полночи».
   final bool blackDark;
 
-  const PresetSpec(this.neutralHue, this.neutralSat, this.accent, {this.blackDark = false});
+  const PresetSpec(this.accent, {this.blackDark = false});
 
   static const _specs = <ThemePreset, PresetSpec>{
     // «Малахит» — основной вид с 02.01.2027 (концепция владельца,
     // docs/design/MALACHITE.md): цвета точные, ThemePalette._malachite….
-    ThemePreset.malachite: PresetSpec(160, 1.0, Color(0xFF075E57)),
-    ThemePreset.classic: PresetSpec(214, 1.0, Color(0xFF1D4F91)),
-    // «Небо» — светлее и голубее, как Telegram по умолчанию.
-    ThemePreset.sky: PresetSpec(206, 1.35, Color(0xFF1C6FC0)),
-    ThemePreset.ocean: PresetSpec(188, 1.05, Color(0xFF00737E)),
-    ThemePreset.forest: PresetSpec(140, 0.65, Color(0xFF2B7A4B)),
-    // «Закат» — тёплый кремовый фон и терракотовый акцент.
-    ThemePreset.sunset: PresetSpec(28, 0.85, Color(0xFFB4501E)),
-    // «Графит» — чистый серый без синевы и графитовый акцент.
-    ThemePreset.graphite: PresetSpec(0, 0.0, Color(0xFF4F5866)),
-    ThemePreset.midnight: PresetSpec(238, 0.9, Color(0xFF5155C9), blackDark: true),
+    ThemePreset.malachite: PresetSpec(Color(0xFF075E57)),
+    ThemePreset.classic: PresetSpec(Color(0xFF1D4F91)),
+    // «Небо» — светлее и голубее.
+    ThemePreset.sky: PresetSpec(Color(0xFF1C6FC0)),
+    ThemePreset.ocean: PresetSpec(Color(0xFF00737E)),
+    ThemePreset.forest: PresetSpec(Color(0xFF2B7A4B)),
+    // «Закат» — терракотовый акцент.
+    ThemePreset.sunset: PresetSpec(Color(0xFFB4501E)),
+    // «Графит» — почти без цвета.
+    ThemePreset.graphite: PresetSpec(Color(0xFF4F5866)),
+    ThemePreset.midnight: PresetSpec(Color(0xFF5155C9), blackDark: true),
   };
 
   static PresetSpec of(ThemePreset p) => _specs[p]!;

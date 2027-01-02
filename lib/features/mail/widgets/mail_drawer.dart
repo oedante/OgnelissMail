@@ -19,7 +19,6 @@ import 'dart:math' show max, min;
 import '../../../core/theme/app_icons.dart';
 
 import 'package:material_ui/material_ui.dart';
-import '../../../widgets/common/work_surface.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../widgets/common/ui_zoom.dart';
@@ -513,7 +512,7 @@ class MailDrawer extends ConsumerWidget {
     });
     if (docked) {
       return Material(
-          color: WorkSurface.on(context) ? theme.scaffoldBackgroundColor : theme.colorScheme.surfaceContainerLow,
+          color: theme.scaffoldBackgroundColor,
           child: content);
     }
     return Drawer(width: width, child: content);
@@ -2528,7 +2527,7 @@ class _DrawerBand extends StatelessWidget {
           label: l10n.tr('drawerHideSection'),
           icon: AppIcons.visibility_off,
           subtitle: l10n.tr('drawerHideSectionHint')
-              .replaceAll('{path}', '${l10n.tr('settings')} → ${l10n.tr('textScreenTitle')}'),
+              .replaceAll('{path}', '${l10n.tr('settings')} → ${l10n.tr('setPanels')}'),
         ),
       ],
     );

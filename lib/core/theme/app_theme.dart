@@ -126,10 +126,9 @@ class AppColors {
         : const Color(0xFFC3CBD6);
   }
 
-  /// Фон ленты писем (1.6.25, замечание владельца «интерфейс стал
-  /// очень серым, беседы сливаются»): светлая тема — белый, строки разделены
-  /// тонкой линией; тёмная — на ступень светлее фона экрана. С оттенком из
-  /// «Оформления» (1.9.x) — чуть цвета акцента поверх.
+  /// Фон ленты писем — фон экрана: белый или тёмно-серый, строки разделены
+  /// тонкой линией. С оттенком, если его выбрали в «Оформлении», — чуть цвета
+  /// акцента поверх.
   static Color listFill(BuildContext c) => AppearanceLook.of(c).listFill ?? Theme.of(c).colorScheme.surface;
 
   /// Беседа (замечание владельца 27.12.2026: «фон ленты сливается с
@@ -162,20 +161,16 @@ class AppColors {
       Color.alphaBlend(t.colorScheme.onSurface.withValues(alpha: t.brightness == Brightness.dark ? 0.12 : 0.06), threadFill(t));
 
   /// Подложка карточки или группы строк — отличима от фона экрана в любой
-  /// теме: светлая — белая на светло-сером фоне, тёмная — на ступень светлее.
+  /// теме: светлая — серая на белом (02.01.2027, раньше наоборот), тёмная — на
+  /// ступень светлее.
   static Color cardFill(BuildContext c) {
-    final s = Theme.of(c).colorScheme;
-    return _isDark(c) ? s.surfaceContainer : s.surfaceContainerLowest;
+    final t = Theme.of(c);
+    return t.cardTheme.color ?? (_isDark(c) ? t.colorScheme.surfaceContainer : t.colorScheme.surfaceContainerLowest);
   }
 
-  /// Группа строк карточкой на холсте (телефон): светлая тема — белая (с
-  /// оттенком ленты она совпала бы со светлым холстом), тёмная — на ступень
-  /// светлее экрана, иначе в AMOLED карточки не видно.
-  static Color rowCard(BuildContext c) {
-    if (!_isDark(c)) return cardFill(c);
-    final tinted = AppearanceLook.of(c).listFill != null;
-    return Color.alphaBlend(Theme.of(c).colorScheme.primary.withValues(alpha: tinted ? 0.05 : 0), cardFill(c));
-  }
+  /// Всплывающее над экраном (меню, карточка действий) — как диалог: в светлой
+  /// теме белое, от экрана его отделяют затемнение и тень.
+  static Color floatFill(BuildContext c) => Theme.of(c).dialogTheme.backgroundColor ?? cardFill(c);
 
   /// Тонкая граница карточки: там, где подложка почти как фон (AMOLED,
   /// «Чтение»), карточка всё равно видна.
@@ -351,12 +346,12 @@ class AppTheme {
     final look = AppearanceLook(
       density: a.density,
       listFill: tint && alpha > 0 ? Color.alphaBlend(s.primary.withValues(alpha: alpha), s.surface) : null,
-      // Беседа — почти фон экрана: белые карточки на нём видны так же, как в
-      // настройках. Было в 3–5 раз темнее экрана, и беседа выглядела серой
-      // рядом с белой шапкой (замечание владельца 02.01.2027).
+      // Беседа в светлой теме — светло-серая, письма на ней белые: в письме
+      // обычно свой белый фон. Темнее нельзя (замечание владельца 02.01.2027:
+      // «в теме слишком тёмный фон»).
       threadFill: tint
-          ? Color.alphaBlend(
-              s.primary.withValues(alpha: dark ? alpha * 0.7 : 0.01 + alpha * 0.15), base.scaffoldBackgroundColor)
+          ? Color.alphaBlend(s.primary.withValues(alpha: alpha * (dark ? 0.7 : 0.15)),
+              dark ? base.scaffoldBackgroundColor : s.surfaceContainerLow)
           : null,
       openAnimation: a.openAnimation,
     );
@@ -433,6 +428,11 @@ class AppTheme {
     );
   }
 
+  /// Палитра темы: цвета от обоев, если они есть, иначе — по «Оформлению».
+  static ThemePalette _palette(Appearance a, Brightness b, ColorScheme? wallpaper) => wallpaper != null
+      ? ThemePalette.on(wallpaper, tab: wallpaper.primary)
+      : (b == Brightness.dark ? ThemePalette.dark(a) : ThemePalette.light(a));
+
   /// [dynamicScheme] — цвета от обоев (Android 12+). Высокий контраст важнее:
   /// с ним цвета обоев не применяются. [appearance] — «Оформление» (1.9.x):
   /// цветовая тема и акцент (не при обоях и высоком контрасте), скругление,
@@ -446,13 +446,12 @@ class AppTheme {
           _lightBase(fontScale,
               highContrast: highContrast,
               dyslexiaFont: dyslexiaFont,
-              dynamicScheme: dynamicScheme,
-              palette: ThemePalette.light(appearance)),
+              palette: _palette(appearance, Brightness.light, highContrast ? null : dynamicScheme)),
           appearance,
           tint: !highContrast);
 
   static ThemeData _lightBase(double fontScale,
-      {bool highContrast = false, bool dyslexiaFont = false, ColorScheme? dynamicScheme, required ThemePalette palette}) {
+      {bool highContrast = false, bool dyslexiaFont = false, required ThemePalette palette}) {
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
@@ -465,9 +464,8 @@ class AppTheme {
               secondaryContainer: Color(0xFFDCE6FF),
               onSecondaryContainer: Colors.black,
             )
-          // Цвета «Классики» (прежние) и других тем — ThemePalette (1.9.x).
-          : dynamicScheme ?? palette.scheme,
-      // Фон чуть темнее (1.6.20): белые карточки отделяются тоном, без рамки.
+          // Акценты темы на нейтральных поверхностях — ThemePalette.
+          : palette.scheme,
       scaffoldBackgroundColor: highContrast ? null : palette.scaffold,
       fontFamily: dyslexiaFont ? 'OpenDyslexic' : fontFamily,
       // Один вид на всех платформах (1.6.20): плотность, размер областей
@@ -491,13 +489,10 @@ class AppTheme {
           statusBarBrightness: Brightness.light,
         ),
       ),
-      // Карточка — белая с тонкой границей: по умолчанию Material 3 красит её
-      // в surfaceContainerLow, а это и есть фон экрана (#F6F8FB) — карточки
-      // сливались с фоном (аудит цветов 10.10.2026).
       cardTheme: CardThemeData(
         elevation: 0,
         color: highContrast ? null : palette.card,
-        // Без рамки (1.6.20): карточку отделяет тон фона, а не линия.
+        // Без рамки (1.6.20): карточку отделяет тон, а не линия.
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: highContrast ? const BorderSide(color: Colors.black) : BorderSide.none,
@@ -593,7 +588,7 @@ class AppTheme {
       extensions: [OgnelissLook(outlined: highContrast, cardBorder: highContrast)],
     );
     return _softIcons(
-        _cardDialogs(_fixedBar((dynamicScheme != null && !highContrast) ? _withDynamic(base, dynamicScheme) : base)),
+        _cardDialogs(_fixedBar(base)),
         highContrast: highContrast);
   }
 
@@ -613,35 +608,23 @@ class AppTheme {
     );
   }
 
-  /// Фон, поля ввода, разделители, выделение текста и панели — из цветов
-  /// обоев, а не фирменных оттенков (иначе синеватый фон под розовой схемой).
-  /// Диалоги — фоном карточки (1.8.6): по умолчанию Material 3 красит их в
-  /// surfaceContainerHigh, и серый диалог рядом с белыми карточками и меню
-  /// «⋮» (AppMenuButton) выглядел чужим. Шторки не трогаем: в них белые
-  /// группы настроек отделяются от фона именно тоном шторки.
+  /// Диалоги, меню и шторки — одного цвета: светлая тема — белые (от экрана их
+  /// отделяют затемнение и тень, от групп настроек внутри — серая карточка),
+  /// тёмная — светлее экрана. По умолчанию Material 3 красит их в три разных
+  /// серых.
   static ThemeData _cardDialogs(ThemeData t) {
     final s = t.colorScheme;
-    final fill = s.brightness == Brightness.dark ? s.surfaceContainer : s.surfaceContainerLowest;
+    final dark = s.brightness == Brightness.dark;
+    final fill = dark ? s.surfaceContainer : s.surfaceContainerLowest;
+    final sheet = dark ? s.surfaceContainerLow : s.surfaceContainerLowest;
     return t.copyWith(
       dialogTheme: t.dialogTheme.copyWith(backgroundColor: fill, surfaceTintColor: Colors.transparent),
+      popupMenuTheme: t.popupMenuTheme.copyWith(color: fill),
+      dropdownMenuTheme: t.dropdownMenuTheme
+          .copyWith(menuStyle: t.dropdownMenuTheme.menuStyle?.copyWith(backgroundColor: WidgetStatePropertyAll(fill))),
+      bottomSheetTheme: t.bottomSheetTheme.copyWith(backgroundColor: t.bottomSheetTheme.backgroundColor ?? sheet),
     );
   }
-
-  static ThemeData _withDynamic(ThemeData t, ColorScheme s) => t.copyWith(
-        scaffoldBackgroundColor: s.surfaceContainerLow,
-        inputDecorationTheme: t.inputDecorationTheme.copyWith(fillColor: s.surfaceContainerHigh),
-        // Без рамки (1.8.0, «воздушный» вид), как в светлой и тёмной.
-        cardTheme: t.cardTheme.copyWith(
-          color: s.brightness == Brightness.dark ? s.surfaceContainer : s.surfaceContainerLowest,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        ),
-        dividerTheme: t.dividerTheme.copyWith(color: s.outlineVariant),
-        // Выделение текста — всегда спокойный синий, а не цвет обоев (с
-        // зелёными обоями ручки выделения были ярко-зелёными, 08.10.2026).
-        textSelectionTheme: _selection(s.brightness),
-        navigationBarTheme: t.navigationBarTheme.copyWith(backgroundColor: s.surfaceContainerHigh),
-        tabBarTheme: t.tabBarTheme.copyWith(labelColor: s.primary, indicatorColor: s.primary),
-      );
 
   static ThemeData darkTheme(double fontScale,
           {bool highContrast = false,
@@ -652,13 +635,12 @@ class AppTheme {
           _darkBase(fontScale,
               highContrast: highContrast,
               dyslexiaFont: dyslexiaFont,
-              dynamicScheme: dynamicScheme,
-              palette: ThemePalette.dark(appearance)),
+              palette: _palette(appearance, Brightness.dark, highContrast ? null : dynamicScheme)),
           appearance,
           tint: !highContrast);
 
   static ThemeData _darkBase(double fontScale,
-      {bool highContrast = false, bool dyslexiaFont = false, ColorScheme? dynamicScheme, required ThemePalette palette}) {
+      {bool highContrast = false, bool dyslexiaFont = false, required ThemePalette palette}) {
     final t = ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
@@ -670,7 +652,7 @@ class AppTheme {
               onSecondaryContainer: Colors.white,
             )
           // Цвета «Классики» (прежние) и других тем — ThemePalette (1.9.x).
-          : dynamicScheme ?? palette.scheme,
+          : palette.scheme,
       scaffoldBackgroundColor: palette.scaffold,
       fontFamily: dyslexiaFont ? 'OpenDyslexic' : fontFamily,
       // Один вид на всех платформах (1.6.20): плотность, размер областей
@@ -783,7 +765,7 @@ class AppTheme {
       extensions: [OgnelissLook(outlined: highContrast, cardBorder: highContrast)],
     );
     return _softIcons(
-        _cardDialogs(_fixedBar((dynamicScheme != null && !highContrast) ? _withDynamic(t, dynamicScheme) : t)),
+        _cardDialogs(_fixedBar(t)),
         highContrast: highContrast);
   }
 
@@ -798,15 +780,14 @@ class AppTheme {
           _amoledBase(fontScale,
               highContrast: highContrast,
               dyslexiaFont: dyslexiaFont,
-              dynamicScheme: dynamicScheme,
-              palette: ThemePalette.dark(appearance)),
+              palette: _palette(appearance, Brightness.dark, highContrast ? null : dynamicScheme)),
           appearance,
           tint: !highContrast);
 
   static ThemeData _amoledBase(double fontScale,
-      {bool highContrast = false, bool dyslexiaFont = false, ColorScheme? dynamicScheme, required ThemePalette palette}) {
+      {bool highContrast = false, bool dyslexiaFont = false, required ThemePalette palette}) {
     final dark = _darkBase(fontScale,
-        highContrast: highContrast, dyslexiaFont: dyslexiaFont, dynamicScheme: dynamicScheme, palette: palette);
+        highContrast: highContrast, dyslexiaFont: dyslexiaFont, palette: palette);
     final scheme = dark.colorScheme.copyWith(
       surface: Colors.black,
       surfaceContainerLowest: Colors.black,

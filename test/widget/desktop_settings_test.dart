@@ -85,7 +85,7 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     try {
       await _pump(t, const MailSettingsScreen());
-      expect(find.text(ru.tr('mailListSettings')), findsOneWidget, reason: 'заголовок экрана');
+      expect(find.text(ru.tr('setList')), findsOneWidget, reason: 'заголовок экрана');
       expect(find.byKey(const ValueKey('start_mail')), findsOneWidget, reason: 'начальный экран — здесь');
       expect(find.text(ru.tr('startupFolder')), findsOneWidget);
       expect(find.text(ru.tr('orgIcons')), findsOneWidget);
@@ -118,7 +118,7 @@ void main() {
 
   testWidgets('«Написание и подписи»: шаблоны строкой', (t) async {
     await _pump(t, const MailSettingsScreen(part: MailSettingsPart.compose), size: const Size(400, 12000));
-    expect(find.text(ru.tr('composeSignatures')), findsOneWidget);
+    expect(find.text(ru.tr('setCompose')), findsOneWidget);
     expect(find.text(ru.tr('undoSendWindow')), findsOneWidget);
     expect(find.byKey(const ValueKey('compose_templates')), findsOneWidget);
     await t.pumpWidget(const SizedBox());

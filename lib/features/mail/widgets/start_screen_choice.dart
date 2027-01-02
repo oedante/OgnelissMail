@@ -22,7 +22,7 @@ import '../providers/start_screen.dart';
 
 /// Путь к настройке: «Настройки → Список писем → Начальный экран».
 String startScreenSettingPath(AppLocalizations l10n) =>
-    '${l10n.tr('settings')} → ${l10n.tr('mailListSettings')} → ${l10n.tr('startScreen')}';
+    '${l10n.tr('settings')} → ${l10n.tr('setList')} → ${l10n.tr('startScreen')}';
 
 /// Окно выбора уже показано (или выбор сделан в первой настройке).
 const startScreenOfferedKey = 'start_screen_offered_v1';

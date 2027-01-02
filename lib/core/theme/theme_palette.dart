@@ -1,10 +1,14 @@
 // lib/core/theme/theme_palette.dart
 // Палитра светлой и тёмной темы по «Оформлению» (1.9.x, просьба владельца
 // 31.10.2026). У «Классики» без своего акцента — прежние цвета, цвет в цвет
-// (их раньше задавал прямо AppTheme). Остальные темы строятся из тех же
-// ступеней яркости: серые поверхности поворачиваются к тону темы, акцент и
-// его производные (заливки выбранного, подписи) — от акцента с подобранной
-// яркостью ([AccentFit]). Контраст всех пар «текст — фон» проверяет
+// (их раньше задавал прямо AppTheme).
+//
+// Фон, карточки, линии и текст у всех тем одни и те же — нейтральные
+// (02.01.2027, владелец: «все сливается в одно… фон не нужен вообще в
+// зависимости от темы»): светлая тема — белая, карточки серые; тёмная —
+// тёмно-серая, карточки светлее. Тема красит только акцент и его производные
+// (кнопки, выбранное, подписи, своё письмо) — с подобранной яркостью
+// ([AccentFit]). Контраст текста, карточек и линий проверяет
 // test/unit/theme_presets_test.dart.
 
 import 'package:material_ui/material_ui.dart';
@@ -34,7 +38,54 @@ class ThemePalette {
     this.tab,
   });
 
-  // ── «Классика»: прежние значения AppTheme (до 1.9.x) ──
+  // ── Нейтральные поверхности всех тем ──
+  static ColorScheme _neutral(ColorScheme s) => s.brightness == Brightness.dark
+      ? s.copyWith(
+          surface: const Color(0xFF121417),
+          onSurface: const Color(0xFFE6E9ED),
+          onSurfaceVariant: const Color(0xFFB4BBC5),
+          surfaceContainerLowest: const Color(0xFF0D0F11),
+          surfaceContainerLow: const Color(0xFF1B1E22),
+          surfaceContainer: const Color(0xFF212529),
+          surfaceContainerHigh: const Color(0xFF2A2E34),
+          surfaceContainerHighest: const Color(0xFF343940),
+          surfaceTint: Colors.transparent,
+          outline: const Color(0xFF8A929D),
+          outlineVariant: const Color(0xFF3B4149),
+        )
+      : s.copyWith(
+          surface: Colors.white,
+          onSurface: const Color(0xFF1A1F26),
+          onSurfaceVariant: const Color(0xFF4A5462),
+          surfaceContainerLowest: Colors.white,
+          surfaceContainerLow: const Color(0xFFF1F3F5),
+          surfaceContainer: const Color(0xFFEDEFF2),
+          surfaceContainerHigh: const Color(0xFFE6E9ED),
+          surfaceContainerHighest: const Color(0xFFDEE2E7),
+          surfaceTint: Colors.transparent,
+          outline: const Color(0xFF767F8C),
+          outlineVariant: const Color(0xFFD2D7DD),
+        );
+
+  /// Акценты [s] на нейтральных поверхностях — общая сборка всех тем, и с
+  /// цветами от обоев тоже.
+  static ThemePalette on(ColorScheme s, {Color? tab}) {
+    final dark = s.brightness == Brightness.dark;
+    final n = _neutral(s);
+    return ThemePalette(
+      scheme: n,
+      scaffold: n.surface,
+      // Карточку отделяет тон, без рамки.
+      card: dark ? n.surfaceContainer : n.surfaceContainerLow,
+      // Поле видно и на фоне экрана, и на карточке.
+      inputFill: dark ? n.surfaceContainerHigh : const Color(0xFFE8EBEF),
+      divider: dark ? const Color(0xFF2D3238) : const Color(0xFFDFE3E8),
+      navBar: n.surface,
+      tab: tab,
+    );
+  }
+
+  // ── «Классика» ──
   static const _brandBlue = Color(0xFF1D4F91);
 
   // Палитры «Классики» постоянны — строятся один раз (ColorScheme.fromSeed
@@ -42,8 +93,8 @@ class ThemePalette {
   static final ThemePalette _classicLightMemo = _classicLight();
   static final ThemePalette _classicDarkMemo = _classicDark();
 
-  static ThemePalette _classicLight() => ThemePalette(
-    scheme: ColorScheme.fromSeed(seedColor: _brandBlue).copyWith(
+  static ThemePalette _classicLight() => on(
+    ColorScheme.fromSeed(seedColor: _brandBlue).copyWith(
       primary: _brandBlue,
       onPrimary: Colors.white,
       primaryContainer: const Color(0xFFD9E5F6),
@@ -56,32 +107,12 @@ class ThemePalette {
       onSecondaryContainer: const Color(0xFF13263F),
       tertiary: const Color(0xFFA35A0B),
       onTertiary: Colors.white,
-      surface: Colors.white,
-      // Мягче (1.6.20): основной текст — тёмный графит, а не почти
-      // чёрный; вторичный светлее (5,9:1 к белому — норма AA).
-      onSurface: const Color(0xFF242A33),
-      onSurfaceVariant: const Color(0xFF5A6472),
-      surfaceContainerLowest: Colors.white,
-      surfaceContainerLow: const Color(0xFFF2F5F9),
-      surfaceContainer: const Color(0xFFF0F3F7),
-      surfaceContainerHigh: const Color(0xFFEAEEF3),
-      surfaceContainerHighest: const Color(0xFFE3E8EF),
-      outline: const Color(0xFF8A94A3),
-      outlineVariant: const Color(0xFFE1E6EC),
     ),
-    // Фон чуть темнее (1.6.20): белые карточки отделяются тоном, без рамки.
-    scaffold: const Color(0xFFF2F5F9),
-    card: Colors.white,
-    // #E9EDF2: заметно и на фоне экрана, и на белой карточке.
-    inputFill: const Color(0xFFE9EDF2),
-    divider: const Color(0xFFEBEEF2),
-    // Светло-серо-голубая, как фон экрана (1.8.0, «воздушный» вид).
-    navBar: const Color(0xFFF7F9FC),
     tab: _brandBlue,
   );
 
-  static ThemePalette _classicDark() => ThemePalette(
-    scheme: ColorScheme.fromSeed(seedColor: _brandBlue, brightness: Brightness.dark).copyWith(
+  static ThemePalette _classicDark() => on(
+    ColorScheme.fromSeed(seedColor: _brandBlue, brightness: Brightness.dark).copyWith(
       primary: const Color(0xFF9DBDEB),
       onPrimary: const Color(0xFF0B2545),
       primaryContainer: const Color(0xFF233E63),
@@ -92,25 +123,7 @@ class ThemePalette {
       onSecondaryContainer: const Color(0xFFDCE6F3),
       tertiary: const Color(0xFFF0B866),
       onTertiary: const Color(0xFF3A2200),
-      surface: const Color(0xFF161A20),
-      onSurface: const Color(0xFFDCE1E8),
-      onSurfaceVariant: const Color(0xFFA3ACB9),
-      surfaceContainerLowest: const Color(0xFF101318),
-      surfaceContainerLow: const Color(0xFF181D24),
-      surfaceContainer: const Color(0xFF1D232B),
-      surfaceContainerHigh: const Color(0xFF242B34),
-      surfaceContainerHighest: const Color(0xFF2C343E),
-      outline: const Color(0xFF7D8796),
-      outlineVariant: const Color(0xFF2D343E),
     ),
-    scaffold: const Color(0xFF12161B),
-    // Карточка на ступень светлее фона (по умолчанию surfaceContainerLow
-    // — 1.07:1 к фону).
-    card: const Color(0xFF1D232B),
-    inputFill: const Color(0xFF232A33),
-    divider: const Color(0xFF262C35),
-    // Чуть светлее фона экрана (#12161B) — панель отделена от ленты.
-    navBar: const Color(0xFF1C2229),
   );
 
   // ── «Малахит»: значения концепции владельца (02.01.2027,
@@ -121,8 +134,8 @@ class ThemePalette {
   static final ThemePalette _malachiteLightMemo = _malachiteLight();
   static final ThemePalette _malachiteDarkMemo = _malachiteDark();
 
-  static ThemePalette _malachiteLight() => ThemePalette(
-    scheme: ColorScheme.fromSeed(seedColor: malachite).copyWith(
+  static ThemePalette _malachiteLight() => on(
+    ColorScheme.fromSeed(seedColor: malachite).copyWith(
       primary: malachite,
       onPrimary: Colors.white,
       primaryContainer: const Color(0xFFC9EBDF),
@@ -137,30 +150,12 @@ class ThemePalette {
       onTertiary: Colors.white,
       tertiaryContainer: const Color(0xFFFFF1DC),
       onTertiaryContainer: const Color(0xFF81400A),
-      surface: Colors.white,
-      onSurface: const Color(0xFF172E31),
-      onSurfaceVariant: const Color(0xFF415958),
-      surfaceContainerLowest: Colors.white,
-      surfaceContainerLow: const Color(0xFFF2F7F5),
-      surfaceContainer: const Color(0xFFEFF5F2),
-      surfaceContainerHigh: const Color(0xFFE9F0ED),
-      surfaceContainerHighest: const Color(0xFFE1EAE7),
-      outline: const Color(0xFF6F8A86),
-      outlineVariant: const Color(0xFFD7E3DE),
     ),
-    // Холст светлее, чем в концепции (#EDF3F1): просьба владельца 02.01.2027.
-    // Светлее некуда: белые письма беседы должны отличаться от фона
-    // (theme_presets_test).
-    scaffold: const Color(0xFFF4F8F7),
-    card: Colors.white,
-    inputFill: const Color(0xFFE8F0ED),
-    divider: const Color(0xFFE3ECE8),
-    navBar: Colors.white,
     tab: malachite,
   );
 
-  static ThemePalette _malachiteDark() => ThemePalette(
-    scheme: ColorScheme.fromSeed(seedColor: malachite, brightness: Brightness.dark).copyWith(
+  static ThemePalette _malachiteDark() => on(
+    ColorScheme.fromSeed(seedColor: malachite, brightness: Brightness.dark).copyWith(
       primary: malachiteMint,
       onPrimary: const Color(0xFF0D352E),
       primaryContainer: const Color(0xFF285C57),
@@ -173,22 +168,7 @@ class ThemePalette {
       onTertiary: const Color(0xFF3A2200),
       tertiaryContainer: const Color(0xFF4A3310),
       onTertiaryContainer: const Color(0xFFFFDDB0),
-      surface: const Color(0xFF192B39),
-      onSurface: const Color(0xFFF6FAF9),
-      onSurfaceVariant: const Color(0xFFC6D9D9),
-      surfaceContainerLowest: const Color(0xFF0C1724),
-      surfaceContainerLow: const Color(0xFF162634),
-      surfaceContainer: const Color(0xFF233844),
-      surfaceContainerHigh: const Color(0xFF2A414D),
-      surfaceContainerHighest: const Color(0xFF2F4652),
-      outline: const Color(0xFF7F999D),
-      outlineVariant: const Color(0xFF39515B),
     ),
-    scaffold: const Color(0xFF101D2D),
-    card: const Color(0xFF233844),
-    inputFill: const Color(0xFF2A414D),
-    divider: const Color(0xFF2C434E),
-    navBar: const Color(0xFF192B39),
   );
 
   /// Светлая палитра для [a].
@@ -223,25 +203,11 @@ class ThemePalette {
       );
     }
     final spec = PresetSpec.of(a.preset);
-    // Серые поверхности — к тону темы (у «Классики» со своим акцентом —
-    // прежние сине-серые).
-    final keepNeutrals = a.preset == ThemePreset.classic || a.preset == ThemePreset.malachite;
-    Color n(Color c) {
-      if (keepNeutrals) return c;
-      final h = HSLColor.fromColor(c);
-      return HSLColor.fromAHSL(
-        1,
-        spec.neutralHue,
-        (h.saturation * spec.neutralSat).clamp(0.0, 1.0),
-        h.lightness,
-      ).toColor();
-    }
-
     final s = classic.scheme;
     // Акцент как текст должен читаться на самой тёмной (в светлой теме) или
     // самой светлой (в тёмной) поверхности, где бывает текст.
     final base = a.accent != null ? Color(a.accent!) : spec.accent;
-    final fitOn = n(s.surfaceContainerHighest);
+    final fitOn = s.surfaceContainerHighest;
     final p = dark
         ? AccentFit.dark(base, fitOn, colorBlind: a.colorBlind)
         : AccentFit.light(base, fitOn, colorBlind: a.colorBlind);
@@ -250,21 +216,8 @@ class ThemePalette {
     double sat(double max) => hp.saturation < max ? hp.saturation : max;
     Color c(double maxSat, double l) => AccentFit.hsl(hue, sat(maxSat), l);
 
-    // Тон поворачивает и яркость: у зелёного и бирюзового та же «светлота»
-    // HSL ярче, чем у сине-серого, — вторичный текст на самой тёмной
-    // подложке опускался до 4,49:1. Текст — темнее (светлее), пока не AA.
-    final backs = [n(s.surfaceContainerHighest), n(s.surfaceContainerLow), n(classic.scaffold)];
-    Color text(Color c) {
-      var h = HSLColor.fromColor(c);
-      while (backs.any((bg) => AccentFit.seen(h.toColor(), bg, a.colorBlind) < AccentFit.target) &&
-          h.lightness > 0.02 &&
-          h.lightness < 0.98) {
-        h = h.withLightness(h.lightness + (dark ? 0.01 : -0.01));
-      }
-      return h.toColor();
-    }
-
-    final scheme = ColorScheme.fromSeed(seedColor: p, brightness: b).copyWith(
+    return on(
+      ColorScheme.fromSeed(seedColor: p, brightness: b).copyWith(
       primary: p,
       onPrimary: dark ? c(0.72, 0.14) : Colors.white,
       primaryContainer: dark ? c(0.48, 0.26) : c(0.65, 0.91),
@@ -275,24 +228,7 @@ class ThemePalette {
       onSecondaryContainer: dark ? c(0.48, 0.91) : c(0.54, 0.16),
       tertiary: s.tertiary,
       onTertiary: s.onTertiary,
-      surface: n(s.surface),
-      onSurface: text(n(s.onSurface)),
-      onSurfaceVariant: text(n(s.onSurfaceVariant)),
-      surfaceContainerLowest: n(s.surfaceContainerLowest),
-      surfaceContainerLow: n(s.surfaceContainerLow),
-      surfaceContainer: n(s.surfaceContainer),
-      surfaceContainerHigh: n(s.surfaceContainerHigh),
-      surfaceContainerHighest: n(s.surfaceContainerHighest),
-      outline: n(s.outline),
-      outlineVariant: n(s.outlineVariant),
-    );
-    return ThemePalette(
-      scheme: scheme,
-      scaffold: n(classic.scaffold),
-      card: n(classic.card),
-      inputFill: n(classic.inputFill),
-      divider: n(classic.divider),
-      navBar: n(classic.navBar),
+    ),
       tab: dark ? null : p,
     );
   }

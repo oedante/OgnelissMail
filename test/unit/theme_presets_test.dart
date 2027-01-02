@@ -94,10 +94,82 @@ List<(String, ThemeData)> _themes(Appearance a) => [
 ];
 
 void main() {
-  test('«Классика» без своего акцента — прежние цвета', () {
+  /// Светлота на глаз (CIE L*), 0–100.
+  double light(Color c) {
+    final y = c.computeLuminance();
+    return y > 0.008856 ? 116 * math.pow(y, 1 / 3) - 16 : 903.3 * y;
+  }
+
+  // 02.01.2027, владелец: «все сливается в одно… фон не нужен вообще в
+  // зависимости от темы».
+  test('фон, карточки, линии и текст — одни у всех тем, без оттенка, и видны', () {
+    for (final dark in [false, true]) {
+      ThemeData of(Appearance a, {ColorScheme? wall}) => dark
+          ? AppTheme.darkTheme(1.0, appearance: a, dynamicScheme: wall)
+          : AppTheme.lightTheme(1.0, appearance: a, dynamicScheme: wall);
+      List<Color> flat(ThemeData t) => [
+            t.scaffoldBackgroundColor,
+            t.appBarTheme.backgroundColor!,
+            t.drawerTheme.backgroundColor!,
+            t.cardTheme.color!,
+            t.inputDecorationTheme.fillColor!,
+            t.dividerTheme.color!,
+            t.bottomSheetTheme.backgroundColor!,
+            t.dialogTheme.backgroundColor!,
+            t.colorScheme.surface,
+            t.colorScheme.onSurface,
+            t.colorScheme.onSurfaceVariant,
+            t.colorScheme.outlineVariant,
+          ];
+      final base = of(const Appearance());
+      final wall = ColorScheme.fromSeed(
+          seedColor: const Color(0xFFD81B60), brightness: dark ? Brightness.dark : Brightness.light);
+      for (final t in [
+        for (final p in ThemePreset.values) ...[
+          of(Appearance(preset: p)),
+          of(Appearance(preset: p, accent: 0xFFC62828)),
+        ],
+        of(const Appearance(), wall: wall),
+      ]) {
+        expect(flat(t), flat(base));
+        expect(t.extension<AppearanceLook>()!.listFill, isNull, reason: 'лента — фоном экрана');
+      }
+      final s = base.colorScheme;
+      final bg = base.scaffoldBackgroundColor;
+      if (!dark) expect(bg, Colors.white);
+      expect(base.appBarTheme.backgroundColor, bg);
+      expect(base.drawerTheme.backgroundColor, bg);
+      // Почти без цвета: каналы расходятся не больше чем на 12 из 255.
+      for (final c in [bg, base.cardTheme.color!, s.surfaceContainerLow, s.surfaceContainerHigh]) {
+        final ch = [c.r, c.g, c.b];
+        expect((ch.reduce(math.max) - ch.reduce(math.min)) * 255, lessThan(12), reason: '$c');
+      }
+      // Карточка — не меньше 4 единиц светлоты от фона (было 2,5), линия
+      // между строками — от 1,25:1, рамка области и поля — от 1,4:1 и 3:1.
+      expect((light(bg) - light(base.cardTheme.color!)).abs(), greaterThan(4));
+      expect(AccentFit.contrast(base.dividerTheme.color!, bg), greaterThan(1.25));
+      expect(AccentFit.contrast(s.outlineVariant, bg), greaterThan(1.4));
+      expect(AccentFit.contrast(s.outline, bg), greaterThan(3));
+      // Текст — с запасом: основной 12:1, вторичный 7:1.
+      expect(AccentFit.contrast(s.onSurface, bg), greaterThan(12));
+      expect(AccentFit.contrast(s.onSurfaceVariant, bg), greaterThan(7));
+    }
+  });
+
+  test('выбранное и «своё» — цветом темы, отличимы от фона и карточки', () {
+    for (final p in ThemePreset.values) {
+      for (final (name, t) in _themes(Appearance(preset: p))) {
+        final s = t.colorScheme;
+        final what = '${p.name}/$name';
+        expect((light(s.secondaryContainer) - light(t.scaffoldBackgroundColor)).abs(), greaterThan(5), reason: what);
+        expect(AccentFit.contrast(s.primary, t.scaffoldBackgroundColor), greaterThan(4.5), reason: what);
+      }
+    }
+  });
+
+  test('«Классика» без своего акцента — фирменный синий', () {
     final t = AppTheme.lightTheme(1.0);
     expect(t.colorScheme.primary, AppColors.brandBlue);
-    expect(t.scaffoldBackgroundColor, const Color(0xFFF2F5F9));
     expect(AppTheme.darkTheme(1.0).colorScheme.primary, const Color(0xFF9DBDEB));
     expect(t.extension<AppearanceLook>()!.listFill, isNull);
   });
@@ -115,11 +187,6 @@ void main() {
   // 27.12.2026, замечание владельца: «в беседе фон ленты сливается с
   // сообщениями» — с оттенком «Оформления» разница была меньше 1 %.
   test('беседа: письма отличимы от фона и друг от друга в любой теме', () {
-    double light(Color c) {
-      final y = c.computeLuminance();
-      return y > 0.008856 ? 116 * math.pow(y, 1 / 3) - 16 : 903.3 * y;
-    }
-
     for (final p in ThemePreset.values) {
       for (final tint in ListTint.values) {
         for (final (name, t) in _themes(Appearance(preset: p, tint: tint))) {
@@ -134,12 +201,9 @@ void main() {
           expect((bg - other).abs(), greaterThan(min), reason: what);
           expect((bg - mine).abs(), greaterThan(3.5), reason: what);
           expect((other - mine).abs(), greaterThan(3.5), reason: what);
-          // Беседа — не темнее самого экрана на глаз (замечание владельца
-          // 02.01.2027: «в теме слишком тёмный фон»; было на 3–5 темнее).
-          if (name.startsWith('light')) {
-            final screen = light(t.scaffoldBackgroundColor);
-            expect(screen - bg, lessThan(1.6), reason: '$what, экран ${screen.toStringAsFixed(1)}');
-          }
+          // Фон беседы — светло-серый, не темнее (замечание владельца
+          // 02.01.2027: «в теме слишком тёмный фон»; было 90–93).
+          if (name.startsWith('light')) expect(bg, greaterThan(94.5), reason: what);
         }
       }
     }

@@ -294,7 +294,9 @@ class AppearancePreview extends StatelessWidget {
       child: IgnorePointer(
         child: Material(
           color: AppColors.cardFill(context),
-          shape: RoundedRectangleBorder(borderRadius: Radii.cardAll, side: AppColors.cardSide(context)),
+          // Лента в образце — того же цвета, что экран: край задаёт линия.
+          shape: RoundedRectangleBorder(
+              borderRadius: Radii.cardAll, side: BorderSide(color: AppColors.cardEdge(context))),
           clipBehavior: Clip.antiAlias,
           child: Column(
             mainAxisSize: MainAxisSize.min,

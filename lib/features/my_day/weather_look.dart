@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers/shared_prefs_provider.dart';
+import '../../services/weather/weather_scene.dart';
 import '../../services/weather/weather_service.dart';
 
 enum WeatherLook { normal, compact, plain, hidden }
@@ -31,57 +32,39 @@ class WeatherLookNotifier extends Notifier<WeatherLook> {
 
 final weatherLookProvider = NotifierProvider<WeatherLookNotifier, WeatherLook>(WeatherLookNotifier.new);
 
-/// Фон полосы: панорама [scene] (null — только ровный [color]).
+/// Фон полосы: пейзаж [scene] (null — только ровный [color]).
 class WeatherBackdrop {
   final String? scene;
   final Color color;
   const WeatherBackdrop(this.scene, this.color);
 
-  static const _dir = 'assets/weather/panorama';
-
   /// Ровный фон: «Без фотографии», нет прогноза, незнакомый код.
   static const plain = WeatherBackdrop(null, Color(0xFF18584F));
 
-  /// Сцена — по погоде и времени суток в городе, а не по теме приложения.
-  /// Чего на картинках нет, то говорит подпись: мокрый снег — холодный фон,
-  /// гроза — тёмные тучи без молний.
-  static WeatherBackdrop of(WeatherPoint? now) => switch (now?.kind) {
-        WeatherKind.clear || WeatherKind.fair => now!.night
-            ? const WeatherBackdrop('night', Color(0xFF0C2C3A))
-            : const WeatherBackdrop('day', Color(0xFF1B5566)),
-        WeatherKind.partlyCloudy || WeatherKind.cloudy => now!.night
-            ? const WeatherBackdrop('cloudy_night', Color(0xFF14303B))
-            : const WeatherBackdrop('cloudy', Color(0xFF35555B)),
-        WeatherKind.fog => now!.night
-            ? const WeatherBackdrop('cloudy_night', Color(0xFF14303B))
-            : const WeatherBackdrop('fog', Color(0xFF44606D)),
-        WeatherKind.lightRain || WeatherKind.rain || WeatherKind.heavyRain => now!.night
-            ? const WeatherBackdrop('rain_night', Color(0xFF15262E))
-            : const WeatherBackdrop('rain', Color(0xFF25474E)),
-        WeatherKind.snow => now!.night
-            ? const WeatherBackdrop('snow_night', Color(0xFF1C3444))
-            : const WeatherBackdrop('snow', Color(0xFF3A6072)),
-        WeatherKind.sleet => WeatherBackdrop(null, now!.night ? const Color(0xFF1C3444) : const Color(0xFF35525F)),
-        WeatherKind.thunder => const WeatherBackdrop('rain_night', Color(0xFF15262E)),
-        null => plain,
-      };
-
-  /// Файл панорамы для [place]: Москва — со своими высотками, остальным —
-  /// река и деревья без зданий: чужой город за свой не выдаём.
-  String? asset(WeatherPlace place) =>
-      scene == null ? null : '$_dir/$scene${isMoscow(place) ? '' : '_any'}.webp';
-
-  /// Все сцены — для проверки, что у каждой есть оба файла.
-  @visibleForTesting
-  static const scenes = ['day', 'night', 'cloudy', 'cloudy_night', 'fog', 'rain', 'rain_night', 'snow', 'snow_night'];
-
-  /// Сам город (центр по GeoNames), а не область: у Химок и Зеленограда своего
-  /// Сити нет.
-  static bool isMoscow(WeatherPlace p) {
-    final dy = (p.lat - 55.7522) * 111.2;
-    final dx = (p.lon - 37.6156) * 111.2 * math.cos(55.75 * math.pi / 180);
-    return dx * dx + dy * dy < 64;
+  /// Пейзаж — по погоде и времени суток в городе, а не по теме приложения;
+  /// цвет под ним виден, пока картинка читается или если не прочиталась.
+  static WeatherBackdrop of(WeatherPoint? now) {
+    final scene = now == null ? null : WeatherScene.of(now.kind, night: now.night, temp: now.temp);
+    if (scene == null) return plain;
+    final night = now!.night;
+    return WeatherBackdrop(
+      scene,
+      switch (now.kind!) {
+        WeatherKind.clear || WeatherKind.fair => night ? const Color(0xFF0C2C3A) : const Color(0xFF1B5566),
+        WeatherKind.partlyCloudy => night ? const Color(0xFF0C2431) : const Color(0xFF1F5A80),
+        WeatherKind.cloudy => night ? const Color(0xFF2B2F2E) : const Color(0xFF35555B),
+        WeatherKind.fog => night ? const Color(0xFF24474C) : const Color(0xFF44606D),
+        WeatherKind.lightRain ||
+        WeatherKind.rain ||
+        WeatherKind.heavyRain =>
+          night ? const Color(0xFF15262E) : const Color(0xFF25474E),
+        WeatherKind.snow || WeatherKind.sleet => night ? const Color(0xFF12303A) : const Color(0xFF3A6072),
+        WeatherKind.thunder => night ? const Color(0xFF1B1D2E) : const Color(0xFF263B4A),
+      },
+    );
   }
+
+  String? get asset => scene == null ? null : 'assets/weather/panorama/$scene.webp';
 }
 
 /// Затемнение под текстом: от края, где он начинается, до его конца — густое,

@@ -41,6 +41,7 @@ import 'security/pin_lock_service.dart' show pinLockProvider;
 import '../l10n/app_localizations.dart';
 import 'mail/control_service.dart' show ControlState;
 import 'security/managed_config.dart' show ManagedPolicy;
+import 'weather/weather_scene.dart';
 import 'weather/weather_service.dart'
     show WeatherApi, WeatherCache, WeatherKind, WeatherSettings, WeatherSettingsNotifier, refreshWidgetWeather, weatherHttpProvider, widgetMaxAge;
 import 'accounts/account_labels.dart' show AccountLabels;
@@ -533,7 +534,7 @@ class HomeWidgetService {
               'n': p.name,
               't': _degrees(w.temp),
               'e': _weatherSign(w.kind, w.night),
-              'sky': weatherSky(w.kind, night: w.night, temp: w.temp),
+              'sky': WeatherScene.of(w.kind, night: w.night, temp: w.temp) ?? '',
               'z': ?p.tz,
             },
       ];
@@ -572,27 +573,6 @@ class HomeWidgetService {
         WeatherKind.thunder => '⛈',
         null => '',
       };
-
-  /// Рисунок фоном карточки — widget_sky_<имя> (tool/dev/weather_art/office.py):
-  /// один на вид погоды, точных кодов виджет не знает.
-  @visibleForTesting
-  static String weatherSky(WeatherKind? kind, {required bool night, required double temp}) {
-    final disc = night ? '_night' : (temp <= -5 ? '_cold' : '');
-    return switch (kind) {
-      WeatherKind.clear => 'clear$disc',
-      WeatherKind.fair => 'fair$disc',
-      WeatherKind.partlyCloudy => 'partly$disc',
-      WeatherKind.cloudy => night ? 'cloudy_night' : 'cloudy',
-      WeatherKind.fog => 'fog',
-      WeatherKind.lightRain => 'drizzle',
-      WeatherKind.rain => 'rain',
-      WeatherKind.heavyRain => 'heavy_rain',
-      WeatherKind.sleet => 'sleet',
-      WeatherKind.snow => 'snow',
-      WeatherKind.thunder => 'thunder',
-      null => '',
-    };
-  }
 
   /// Виджет «Почта»: непрочитанные во «Входящих» по ящикам и четыре
   /// последних непрочитанных письма (нажатие — письмо).

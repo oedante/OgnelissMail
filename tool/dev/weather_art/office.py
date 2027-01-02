@@ -7,8 +7,9 @@ Norway (83), отдельно для светлой и тёмной темы. И
 
   assets/weather/light, assets/weather/dark — 480 × 384, все 83 кода и три
       морозных дня (<код>_cold): то же солнце, но холодное и со снежинкой;
-  android/…/drawable-nodpi/widget_sky_*.webp — 18 фонов карточки погоды в
-      виджете календаря, как есть.
+
+Фоны полосы «Моего дня» и карточек в виджете календаря — другие, пейзажи:
+tool/dev/weather_art/panorama.py.
 
     python3 -I tool/dev/weather_art/office.py WEATHER_OFFICE.html   (Pillow, numpy)
 
@@ -28,7 +29,6 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 ASSETS = os.path.join(ROOT, 'assets/weather')
-RES = os.path.join(ROOT, 'android/app/src/main/res/drawable-nodpi')
 SIZE = (480, 384)
 NAME = re.compile(r'^[a-z_]+$')
 COLD_DAYS = ('clearsky_day', 'fair_day', 'partlycloudy_day')
@@ -138,10 +138,6 @@ def main(path):
             im.resize(SIZE, Image.LANCZOS).save(
                 os.path.join(out, f'{code}.webp'), quality=75, alpha_quality=70, method=6)
         print(theme, len(pics), sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out)) // 1024, 'КБ')
-    for key, im in images(html, ',next').items():
-        if im.size != (384, 192):
-            raise SystemExit(f'{key}: {im.size}')
-        im.save(os.path.join(RES, f'widget_sky_{key}.webp'), quality=90, alpha_quality=95, method=6)
 
 
 if __name__ == '__main__':

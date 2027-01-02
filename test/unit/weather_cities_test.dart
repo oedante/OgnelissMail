@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ogneliss/services/home_widget_service.dart';
+import 'package:ogneliss/services/weather/weather_scene.dart';
 import 'package:ogneliss/services/weather/weather_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -135,7 +136,7 @@ void main() {
       ('Екатеринбург', '−3°', _ekb.tz),
       ('Казань', '1°', _kzn.tz),
     ].map((e) => (e.$1, e.$2, e.$3)).toList());
-    expect(cards.first['sky'], startsWith('cloudy'));
+    expect(cards.first['sky'], startsWith('cloudy_cold_'));
     // Прогноз старше 6 часов — без карточек, как и без строки.
     expect(HomeWidgetService.weatherCards(prefs, DateTime.now().add(const Duration(hours: 14))), isEmpty);
   });
@@ -143,13 +144,10 @@ void main() {
   test('рисунок и значок есть у каждой погоды (Android)', () {
     const res = 'android/app/src/main/res';
     final kt = File('android/app/src/main/kotlin/com/ogneliss/mail/HomeWidgets.kt').readAsStringSync();
-    for (final kind in WeatherKind.values) {
-      for (final night in [false, true]) {
-        for (final temp in [-20.0, 10.0]) {
-          final sky = HomeWidgetService.weatherSky(kind, night: night, temp: temp);
-          expect(File('$res/drawable-nodpi/widget_sky_$sky.webp').existsSync(), isTrue, reason: sky);
-          expect(kt, contains('"$sky" to R.drawable.widget_sky_$sky'));
-        }
+    for (final name in WeatherScene.names) {
+      for (final sky in ['${name}_day', '${name}_night']) {
+        expect(File('$res/drawable-nodpi/widget_sky_$sky.webp').existsSync(), isTrue, reason: sky);
+        expect(kt, contains('"$sky" to R.drawable.widget_sky_$sky'));
       }
     }
     for (final sign in '☀ 🌙 🌤 ⛅ ☁ 🌫 🌦 🌧 🌨 ❄ ⛈'.split(' ')) {

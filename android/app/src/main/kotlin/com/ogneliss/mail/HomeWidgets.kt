@@ -6,6 +6,16 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
@@ -16,6 +26,7 @@ import android.text.format.DateFormat
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import io.flutter.plugin.common.BinaryMessenger
@@ -192,12 +203,15 @@ internal object WidgetUi {
 
     /** Карточки городов над календарём: 64 dp и отступ. */
     const val WEATHER = 72
+    private const val WEATHER_CARD = 64
 
     /**
      * Города с погодой ([cards] — «wx» из HomeWidgetService.weatherCards): время
      * города идёт само (TextClock с его поясом); пояс неизвестен — без времени.
+     * Фоном — пейзаж по погоде, как у полосы «Моего дня» (02.01.2027).
+     * [widthDp] — ширина всего ряда карточек.
      */
-    fun weatherCards(context: Context, v: RemoteViews, id: Int, cards: JSONArray?) {
+    fun weatherCards(context: Context, v: RemoteViews, id: Int, cards: JSONArray?, widthDp: Int) {
         v.setViewVisibility(R.id.cal_wx, if (cards == null) View.GONE else View.VISIBLE)
         if (cards == null) return
         val card = intArrayOf(R.id.wx_card1, R.id.wx_card2)
@@ -205,6 +219,7 @@ internal object WidgetUi {
         val city = intArrayOf(R.id.wx_city1, R.id.wx_city2)
         val clock = intArrayOf(R.id.wx_clock1, R.id.wx_clock2)
         val temp = intArrayOf(R.id.wx_temp1, R.id.wx_temp2)
+        val cardDp = if (cards.length() > 1) (widthDp - 8) / 2 else widthDp
         for (i in card.indices) {
             val c = cards.optJSONObject(i)
             v.setViewVisibility(card[i], if (c == null) View.GONE else View.VISIBLE)
@@ -214,34 +229,114 @@ internal object WidgetUi {
             val zone = c.optString("z")
             v.setViewVisibility(clock[i], if (zone.isEmpty()) View.GONE else View.VISIBLE)
             if (zone.isNotEmpty()) v.setString(clock[i], "setTimeZone", zone)
-            val res = skies[c.optString("sky")]
-            if (res != null) v.setImageViewResource(sky[i], res)
-            v.setViewVisibility(sky[i], if (res == null) View.INVISIBLE else View.VISIBLE)
+            val clockText = if (zone.isEmpty()) "" else if (DateFormat.is24HourFormat(context)) "00:00" else "00:00 AM"
+            val picture = runCatching {
+                skyCard(context, skies[c.optString("sky")], cardDp, c.optString("n"), clockText, c.optString("t"))
+            }.getOrNull()
+            if (picture != null) v.setImageViewBitmap(sky[i], picture)
+            v.setViewVisibility(sky[i], if (picture == null) View.INVISIBLE else View.VISIBLE)
+            // На пейзаже текст белый; картинки нет — цвета обычной карточки.
+            // Задаются каждый раз: лаунчер обновляет прежний вид, а не новый.
+            for ((view, usual) in listOf(
+                city[i] to R.color.widget_sub, clock[i] to R.color.widget_text, temp[i] to R.color.widget_text)) {
+                if (picture != null) v.setTextColor(view, Color.WHITE) else textColor(context, v, view, usual)
+            }
             // TalkBack читает название эмодзи: «туман».
             v.setContentDescription(sky[i], c.optString("e"))
             v.setOnClickPendingIntent(card[i], WidgetBridge.open(context, "myday", req(id, 30, i)))
         }
     }
 
+    /**
+     * Пейзаж [res] карточкой шириной [widthDp]: правая часть картинки,
+     * скруглённые углы и затемнение под текстом до его конца — то же, что у
+     * полосы «Моего дня» (WeatherShade в weather_look.dart). Скругление —
+     * в самой картинке: обрезать по форме виджеты умеют только с Android 12.
+     * Погода неизвестна — ровный фон.
+     */
+    private fun skyCard(context: Context, res: Int?, widthDp: Int, city: String, clock: String, temp: String): Bitmap {
+        val metrics = context.resources.displayMetrics
+        // Не крупнее самой картинки: лишние точки — только память лаунчера.
+        val scale = minOf(metrics.density, 540f / widthDp.coerceAtLeast(1), 3f)
+        val w = (widthDp * scale).toInt().coerceAtLeast(1)
+        val h = (WEATHER_CARD * scale).toInt().coerceAtLeast(1)
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        if (rtl) canvas.scale(-1f, 1f, w / 2f, 0f)
+        val card = RectF(0f, 0f, w.toFloat(), h.toFloat())
+        val radius = 16 * scale
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val photo = res?.let {
+            BitmapFactory.decodeResource(context.resources, it, BitmapFactory.Options().apply { inScaled = false })
+        }
+        if (photo == null) {
+            paint.color = 0xFF18584F.toInt()
+            canvas.drawRoundRect(card, radius, radius, paint)
+            return out
+        }
+        // Во всю карточку; лишнее уходит слева, по высоте — поровну.
+        val k = maxOf(card.width() / photo.width, card.height() / photo.height)
+        paint.shader = BitmapShader(photo, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
+            setLocalMatrix(Matrix().apply {
+                setScale(k, k)
+                postTranslate(card.width() - photo.width * k, (card.height() - photo.height * k) / 2)
+            })
+        }
+        canvas.drawRoundRect(card, radius, radius, paint)
+
+        fun wide(text: String, sp: Float, bold: Boolean = false): Float {
+            paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics)
+            paint.typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            return paint.measureText(text) / metrics.density
+        }
+        val line = (if (clock.isEmpty()) 0f else wide(clock, 18f, true) + 8) + wide(temp, 15f)
+        val end = ((12 + maxOf(wide(city, 12f), line) + 6) / widthDp).coerceIn(0.45f, 1f)
+        val clear = minOf(1f, end + 0.26f)
+        // Текст почти во всю ширину — до прозрачного не доходит.
+        val rest = if (clear < end + 0.26f) 0.68f * (1 - (clear - end) / 0.26f) else 0.06f
+        fun tone(alpha: Float) = Color.argb((alpha * 255).toInt(), 6, 34, 46)
+        paint.shader = LinearGradient(
+            0f, 0f, card.width(), 0f,
+            intArrayOf(tone(0.86f), tone(0.78f), tone(0.68f), tone(rest), tone(if (rest == 0.06f) 0f else rest)),
+            floatArrayOf(0f, end * 0.6f, end, clear, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        canvas.drawRoundRect(card, radius, radius, paint)
+        return out
+    }
+
     private val skies = mapOf(
-        "clear" to R.drawable.widget_sky_clear,
-        "clear_cold" to R.drawable.widget_sky_clear_cold,
+        "clear_day" to R.drawable.widget_sky_clear_day,
         "clear_night" to R.drawable.widget_sky_clear_night,
-        "cloudy" to R.drawable.widget_sky_cloudy,
-        "cloudy_night" to R.drawable.widget_sky_cloudy_night,
-        "drizzle" to R.drawable.widget_sky_drizzle,
-        "fair" to R.drawable.widget_sky_fair,
-        "fair_cold" to R.drawable.widget_sky_fair_cold,
+        "clear_cold_day" to R.drawable.widget_sky_clear_cold_day,
+        "clear_cold_night" to R.drawable.widget_sky_clear_cold_night,
+        "fair_day" to R.drawable.widget_sky_fair_day,
         "fair_night" to R.drawable.widget_sky_fair_night,
-        "fog" to R.drawable.widget_sky_fog,
-        "heavy_rain" to R.drawable.widget_sky_heavy_rain,
-        "partly" to R.drawable.widget_sky_partly,
-        "partly_cold" to R.drawable.widget_sky_partly_cold,
-        "partly_night" to R.drawable.widget_sky_partly_night,
-        "rain" to R.drawable.widget_sky_rain,
-        "sleet" to R.drawable.widget_sky_sleet,
-        "snow" to R.drawable.widget_sky_snow,
-        "thunder" to R.drawable.widget_sky_thunder,
+        "fair_cold_day" to R.drawable.widget_sky_fair_cold_day,
+        "fair_cold_night" to R.drawable.widget_sky_fair_cold_night,
+        "partly_cloudy_day" to R.drawable.widget_sky_partly_cloudy_day,
+        "partly_cloudy_night" to R.drawable.widget_sky_partly_cloudy_night,
+        "partly_cloudy_cold_day" to R.drawable.widget_sky_partly_cloudy_cold_day,
+        "partly_cloudy_cold_night" to R.drawable.widget_sky_partly_cloudy_cold_night,
+        "cloudy_day" to R.drawable.widget_sky_cloudy_day,
+        "cloudy_night" to R.drawable.widget_sky_cloudy_night,
+        "cloudy_cold_day" to R.drawable.widget_sky_cloudy_cold_day,
+        "cloudy_cold_night" to R.drawable.widget_sky_cloudy_cold_night,
+        "fog_day" to R.drawable.widget_sky_fog_day,
+        "fog_night" to R.drawable.widget_sky_fog_night,
+        "light_rain_day" to R.drawable.widget_sky_light_rain_day,
+        "light_rain_night" to R.drawable.widget_sky_light_rain_night,
+        "rain_day" to R.drawable.widget_sky_rain_day,
+        "rain_night" to R.drawable.widget_sky_rain_night,
+        "heavy_rain_day" to R.drawable.widget_sky_heavy_rain_day,
+        "heavy_rain_night" to R.drawable.widget_sky_heavy_rain_night,
+        "thunder_day" to R.drawable.widget_sky_thunder_day,
+        "thunder_night" to R.drawable.widget_sky_thunder_night,
+        "sleet_day" to R.drawable.widget_sky_sleet_day,
+        "sleet_night" to R.drawable.widget_sky_sleet_night,
+        "snow_day" to R.drawable.widget_sky_snow_day,
+        "snow_night" to R.drawable.widget_sky_snow_night,
     )
 
     private val weatherIcons = mapOf(
@@ -1149,7 +1244,7 @@ class CalendarWidget : OgnelissWidget() {
         }
         val cards = myDay?.optJSONArray("wx")
         val cardsShown = cards != null && cards.length() > 0 && avail - WidgetUi.WEATHER >= need
-        WidgetUi.weatherCards(context, v, id, if (cardsShown) cards else null)
+        WidgetUi.weatherCards(context, v, id, if (cardsShown) cards else null, width - WidgetUi.PAD)
         WidgetUi.weather(context, v, R.id.cal_sub, "", if (cardsShown) "" else weather)
         if (cardsShown) avail -= WidgetUi.WEATHER
 

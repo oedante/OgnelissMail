@@ -161,7 +161,7 @@ class _WeatherStripState extends ConsumerState<WeatherStrip> {
     // её целиком.
     final contrast = OgnelissLook.of(context).outlined || MediaQuery.highContrastOf(context);
     final drop = f == null || look == WeatherLook.plain ? WeatherBackdrop.plain : WeatherBackdrop.of(f.now);
-    final asset = contrast || look == WeatherLook.plain || context.textScale > 1.5 ? null : drop.asset(place);
+    final asset = contrast || look == WeatherLook.plain || context.textScale > 1.5 ? null : drop.asset;
     final ink = contrast ? theme.colorScheme.onSurface : Colors.white;
     final small = narrow || low;
     const digits = [FontFeature.tabularFigures()];
@@ -267,7 +267,7 @@ class _WeatherStripState extends ConsumerState<WeatherStrip> {
                 child: AnimatedSwitcher(
                   duration: Motion.ms(context, Motion.swap),
                   layoutBuilder: (child, before) => Stack(fit: StackFit.expand, children: [...before, ?child]),
-                  child: _Panorama(key: ValueKey(asset), asset: asset, width: width),
+                  child: _Panorama(key: ValueKey(asset), asset: asset, width: width, low: low),
                 ),
               ),
             ),
@@ -338,7 +338,8 @@ class _WeatherStripState extends ConsumerState<WeatherStrip> {
 class _Panorama extends StatelessWidget {
   final String asset;
   final double width;
-  const _Panorama({super.key, required this.asset, required this.width});
+  final bool low;
+  const _Panorama({super.key, required this.asset, required this.width, required this.low});
 
   @override
   Widget build(BuildContext context) => Image.asset(
@@ -346,8 +347,9 @@ class _Panorama extends StatelessWidget {
         excludeFromSemantics: true,
         fit: BoxFit.cover,
         // Самое выразительное — справа; текст справа налево — картинка с другой
-        // стороны. В высокой полосе остаётся правая часть.
-        alignment: const AlignmentDirectional(1, -0.25),
+        // стороны. В узкой полосе остаются луна, молния и деревья, вода уходит
+        // за край.
+        alignment: AlignmentDirectional(1, low ? -0.35 : 0),
         matchTextDirection: true,
         // Декодируется в размер показа, а не целиком.
         cacheWidth: (width * MediaQuery.devicePixelRatioOf(context)).round().clamp(1, 1254),

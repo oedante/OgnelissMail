@@ -1,5 +1,5 @@
 // Погода в «Моём дне» полосой (02.01.2027, «Малахит»): температура, город, его
-// время и что на улице — на затемнённой панораме; московская — только Москве;
+// время и что на улице — на затемнённом пейзаже без зданий, одном на весь мир;
 // несколько городов — стрелкой или смахиванием, чужой температуры под
 // названием не бывает.
 import 'dart:async';
@@ -19,6 +19,7 @@ import 'package:ogneliss/features/my_day/weather_look.dart';
 import 'package:ogneliss/features/my_day/weather_strip.dart';
 import 'package:ogneliss/features/my_day/weather_view.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
+import 'package:ogneliss/services/weather/weather_scene.dart';
 import 'package:ogneliss/services/weather/weather_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -151,45 +152,45 @@ void main() {
     }
   });
 
-  testWidgets('панорама Москвы — только у Москвы; погода и ночь в городе выбирают сцену', (t) async {
+  testWidgets('пейзаж — по погоде и ночи в городе, одинаковый для всех городов; с минусом — иней', (t) async {
     final msk = {'weather_place_v1': jsonEncode(_msk)}, kzn = {'weather_place_v1': jsonEncode(_kzn)};
-    for (final (prefs, kind, night, want) in [
-      (msk, WeatherKind.clear, false, 'day.webp'),
-      (kzn, WeatherKind.clear, false, 'day_any.webp'),
-      (kzn, WeatherKind.clear, true, 'night_any.webp'),
-      (msk, WeatherKind.cloudy, false, 'cloudy.webp'),
-      (msk, WeatherKind.rain, false, 'rain.webp'),
-      (msk, WeatherKind.rain, true, 'rain_night.webp'),
-      (msk, WeatherKind.snow, false, 'snow.webp'),
-      (msk, WeatherKind.sleet, false, null),
-      (msk, null, false, null),
+    for (final (prefs, kind, night, temp, want) in [
+      (msk, WeatherKind.clear, false, 19.0, 'clear_day.webp'),
+      (kzn, WeatherKind.clear, false, 19.0, 'clear_day.webp'),
+      (kzn, WeatherKind.clear, true, -18.0, 'clear_cold_night.webp'),
+      (msk, WeatherKind.cloudy, false, -8.0, 'cloudy_cold_day.webp'),
+      (msk, WeatherKind.cloudy, false, -0.4, 'cloudy_day.webp'),
+      (msk, WeatherKind.partlyCloudy, true, 9.0, 'partly_cloudy_night.webp'),
+      (msk, WeatherKind.heavyRain, false, 14.0, 'heavy_rain_day.webp'),
+      (msk, WeatherKind.sleet, false, 1.0, 'sleet_day.webp'),
+      (msk, WeatherKind.thunder, true, 16.0, 'thunder_night.webp'),
+      (msk, null, false, 1.0, null),
     ]) {
       await _pump(t, _card(),
           prefs: prefs,
           forecast: (_) async => WeatherForecast(
-              now: WeatherPoint(at: DateTime.now(), temp: 1, kind: kind, night: night), min: 0, max: 2));
+              now: WeatherPoint(at: DateTime.now(), temp: temp, kind: kind, night: night), min: 0, max: 2));
       expect(_scene(t), want, reason: '$kind, ночь: $night');
       await t.pumpWidget(const SizedBox());
     }
   });
 
-  test('у каждой погоды есть фон, у каждой сцены — оба файла; у Химок и Зеленограда — без Сити', () {
-    for (final s in WeatherBackdrop.scenes) {
-      for (final any in ['', '_any']) {
-        expect(File('assets/weather/panorama/$s$any.webp').existsSync(), isTrue, reason: '$s$any');
-      }
-    }
+  test('у каждой погоды есть пейзаж, у каждого пейзажа — день и ночь; лишних файлов нет', () {
+    final files = Directory('assets/weather/panorama').listSync().map((f) => f.uri.pathSegments.last).toSet();
+    expect(files, {
+      for (final s in WeatherScene.names)
+        for (final phase in ['day', 'night']) '${s}_$phase.webp',
+    });
     for (final k in WeatherKind.values) {
       for (final night in [false, true]) {
-        final b = WeatherBackdrop.of(WeatherPoint(at: DateTime(2027), temp: 0, kind: k, night: night));
-        expect(b.scene == null || WeatherBackdrop.scenes.contains(b.scene), isTrue, reason: '$k');
-        // Ровный фон виден сам по себе (картинка не прочиталась).
-        expect(1.05 / (_lum(b.color) + 0.05), greaterThan(4.5), reason: '$k');
+        for (final temp in [-12.0, 0.0, 12.0]) {
+          final b = WeatherBackdrop.of(WeatherPoint(at: DateTime(2027), temp: temp, kind: k, night: night));
+          expect(files, contains(b.asset!.split('/').last), reason: '$k');
+          // Ровный фон виден сам по себе (картинка не прочиталась).
+          expect(1.05 / (_lum(b.color) + 0.05), greaterThan(4.5), reason: '$k');
+        }
       }
     }
-    expect(WeatherBackdrop.isMoscow(const WeatherPlace(name: 'Москва', lat: 55.75, lon: 37.62)), isTrue);
-    expect(WeatherBackdrop.isMoscow(const WeatherPlace(name: 'Химки', lat: 55.89, lon: 37.43)), isFalse);
-    expect(WeatherBackdrop.isMoscow(const WeatherPlace(name: 'Зеленоград', lat: 55.98, lon: 37.18)), isFalse);
   });
 
   test('затемнение: белый текст читается даже над белым облаком — до конца текста', () {

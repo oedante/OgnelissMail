@@ -33,11 +33,9 @@
             android:visibility="gone">
             <ImageView
                 android:id="@+id/wx_sky1"
-                android:layout_width="128dp"
+                android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_gravity="end"
-                android:alpha="0.85"
-                android:scaleType="fitCenter" />
+                android:scaleType="fitXY" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
@@ -84,11 +82,9 @@
             android:visibility="gone">
             <ImageView
                 android:id="@+id/wx_sky2"
-                android:layout_width="128dp"
+                android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_gravity="end"
-                android:alpha="0.85"
-                android:scaleType="fitCenter" />
+                android:scaleType="fitXY" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"

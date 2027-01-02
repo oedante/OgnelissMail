@@ -687,6 +687,7 @@ class OfflineSendService {
     if (plan == null) return;
     try {
       final id = plan.taskId;
+      var created = true;
       if (!plan.isEvent && plan.shared && id != null && plan.people.isNotEmpty) {
         await _ref.read(assignmentServiceProvider).recordLetter(
             account: account,
@@ -696,9 +697,9 @@ class OfflineSendService {
             due: plan.start,
             subject: payload['subject'] as String? ?? '');
       } else {
-        await _ref.read(quickCreateProvider).add(plan.request(accountId: account.id));
+        created = await _ref.read(quickCreateProvider).add(plan.request(accountId: account.id)) > 0;
       }
-      AppLogger.info('При письме создано: ${plan.isEvent ? 'встреча' : 'задача'}'
+      AppLogger.info('При письме ${created ? 'создано' : 'ждёт в очереди'}: ${plan.isEvent ? 'встреча' : 'задача'}'
           '${plan.shared ? ', участников ${plan.people.length}' : ''}');
     } catch (e) {
       AppLogger.warning('Задача или встреча при письме: $e');

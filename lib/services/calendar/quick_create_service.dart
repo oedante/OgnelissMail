@@ -19,6 +19,7 @@
 // (01.01.2027, letter_plan.dart): письмо ушло — запрос ложится в очередь
 // ([add]) и не теряется, если связь пропала сразу после отправки.
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value, InsertMode;
@@ -44,18 +45,47 @@ class QuickCreateService {
   QuickCreateService(this._ref);
 
   static const queueKey = 'widget_create_queue';
-  static bool _busy = false;
 
-  /// Положить [request] в очередь и сразу её разобрать.
-  Future<void> add(Map<String, Object?> request) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.reload();
-    var items = const <Object?>[];
+  /// Занята ли очередь чтением или записью (не созданием — оно бывает
+  /// долгим): два запроса подряд не затирают друг друга.
+  static Future<void>? _queueBusy;
+
+  /// Прочитать очередь и записать то, что вернёт [rest]; результат — что в ней
+  /// было. Очередь пишет и код Android в обход кэша плагина — перечитываем.
+  static Future<List<Object?>> _swap(List<Object?> Function(List<Object?> items) rest) async {
+    while (_queueBusy != null) {
+      await _queueBusy;
+    }
+    final done = Completer<void>();
+    _queueBusy = done.future;
     try {
-      items = jsonDecode(prefs.getString(queueKey) ?? '[]') as List<dynamic>;
-    } catch (_) {}
-    await prefs.setString(queueKey, jsonEncode([...items, request]));
-    await drain();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      final raw = prefs.getString(queueKey);
+      var items = const <Object?>[];
+      try {
+        if (raw != null && raw.isNotEmpty) items = jsonDecode(raw) as List<dynamic>;
+      } catch (_) {
+        // Повреждённая очередь: читать нечего.
+      }
+      final left = rest(items);
+      if (left.isNotEmpty) {
+        await prefs.setString(queueKey, jsonEncode(left));
+      } else if (raw != null) {
+        await prefs.remove(queueKey);
+      }
+      return items;
+    } finally {
+      _queueBusy = null;
+      done.complete();
+    }
+  }
+
+  /// Положить [request] в очередь и сразу её разобрать. Сколько создано; ноль —
+  /// запрос ждёт в очереди (или его уже взял другой разбор).
+  Future<int> add(Map<String, Object?> request) async {
+    await _swap((items) => [...items, request]);
+    return drain();
   }
 
   /// Участники из запроса: [{'e': адрес, 'n': имя}].
@@ -71,24 +101,14 @@ class QuickCreateService {
   static const _inviteTries = 5;
 
   /// Разобрать очередь. Неудавшиеся запросы (нет сети и т. п.) остаются в
-  /// очереди до следующего раза.
+  /// очереди до следующего раза. Разборы идут и одновременно: каждый забирает
+  /// запросы из очереди целиком, один запрос дважды не создаётся. Раньше второй
+  /// разбор уходил ни с чем, пока первый обновлял напоминания и виджеты, — и
+  /// задача второго письма ждала следующего открытия приложения (02.01.2027).
   Future<int> drain() async {
-    if (_busy) return 0;
-    _busy = true;
     var done = 0;
     try {
-      final prefs = await SharedPreferences.getInstance();
-      // Очередь пишет код Android в обход кэша плагина — перечитать.
-      await prefs.reload();
-      final raw = prefs.getString(queueKey);
-      if (raw == null || raw.isEmpty) return 0;
-      await prefs.remove(queueKey);
-      final List<dynamic> items;
-      try {
-        items = jsonDecode(raw) as List<dynamic>;
-      } catch (_) {
-        return 0;
-      }
+      final items = await _swap((_) => const []);
       final failed = <Object?>[];
       for (final it in items) {
         if (it is! Map) continue;
@@ -106,13 +126,8 @@ class QuickCreateService {
           if (tries < 20) failed.add({...m, 'tries': tries});
         }
       }
-      if (failed.isNotEmpty) {
-        // Новые запросы, пришедшие за время разбора, не затираем.
-        await prefs.reload();
-        final fresh = prefs.getString(queueKey);
-        final merged = [...failed, if (fresh != null && fresh.isNotEmpty) ...(jsonDecode(fresh) as List<dynamic>)];
-        await prefs.setString(queueKey, jsonEncode(merged));
-      }
+      // Новые запросы, пришедшие за время разбора, не затираем.
+      if (failed.isNotEmpty) await _swap((fresh) => [...failed, ...fresh]);
       if (done > 0) {
         AppLogger.info('Создано из виджета: $done');
         try {
@@ -122,8 +137,6 @@ class QuickCreateService {
       }
     } catch (e) {
       AppLogger.warning('Очередь виджета: $e');
-    } finally {
-      _busy = false;
     }
     return done;
   }

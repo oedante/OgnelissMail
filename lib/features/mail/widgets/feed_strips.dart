@@ -13,6 +13,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/ui_zoom.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 /// Одна плашка: значок, текст, кнопка действия и крестик «Скрыть».
 class FeedStrip extends StatelessWidget {
@@ -152,7 +153,7 @@ class _FeedStripsState extends State<FeedStrips> {
     final l10n = AppLocalizations.of(context);
     final first = _filled.indexOf(true);
     final more = _count - 1;
-    return _StripsLayout(
+    return SmoothSize(child: _StripsLayout(
       open: _open,
       rtl: Directionality.of(context) == TextDirection.rtl,
       onFilled: _onFilled,
@@ -199,7 +200,7 @@ class _FeedStripsState extends State<FeedStrips> {
             ),
           ),
       ],
-    );
+    ));
   }
 }
 

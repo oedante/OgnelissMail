@@ -65,6 +65,7 @@ import '../../../widgets/ui/numbered_steps.dart';
 import '../../../core/utils/motion.dart';
 import '../../../widgets/ui/motion_widgets.dart';
 import '../../../widgets/ui/app_dialog.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   final bool isAddMode;
@@ -1576,10 +1577,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               ),
             ),
           ),
-          if (_showAdvanced) ...[
-            const SizedBox(height: Space.m),
-            if (kind == MailKind.exchange) _buildExchangeAdvanced(l10n) else _buildImapAdvanced(l10n),
-          ],
+          Unfold(
+            open: _showAdvanced,
+            builder: (_) => Padding(
+              padding: const EdgeInsets.only(top: Space.m),
+              child: kind == MailKind.exchange ? _buildExchangeAdvanced(l10n) : _buildImapAdvanced(l10n),
+            ),
+          ),
         ],
 
         const SizedBox(height: Space.xl),

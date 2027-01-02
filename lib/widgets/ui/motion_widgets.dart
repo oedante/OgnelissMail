@@ -118,10 +118,15 @@ class ChangeGlow extends StatefulWidget {
 
   /// Подсветить сразу при появлении (возвращённое письмо).
   final bool play;
+
+  /// Гореть, пока уезжает окно поверх, и гаснуть дольше — новое на экране, к
+  /// которому ещё только вернулись (JustAddedGlow).
+  final bool long;
   final BorderRadius? borderRadius;
   final Widget child;
 
-  const ChangeGlow({super.key, this.value, this.play = false, this.borderRadius, required this.child});
+  const ChangeGlow(
+      {super.key, this.value, this.play = false, this.long = false, this.borderRadius, required this.child});
 
   @override
   State<ChangeGlow> createState() => _ChangeGlowState();
@@ -135,7 +140,7 @@ class _ChangeGlowState extends State<ChangeGlow> with SingleTickerProviderStateM
   void _run() {
     if (Motion.off(context)) return;
     (_glow ??= AnimationController(vsync: this))
-      ..duration = Motion.time(Motion.glow)
+      ..duration = Motion.time(widget.long ? Motion.screenBack + Motion.spot : Motion.glow)
       ..forward(from: 0).ignore();
   }
 
@@ -163,6 +168,8 @@ class _ChangeGlowState extends State<ChangeGlow> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
     final glow = _glow ?? kAlwaysCompleteAnimation;
+    const wait = Motion.screenBack / (Motion.screenBack + Motion.spot);
+    final fade = widget.long ? const Interval(wait, 1, curve: Motion.enter) : Motion.enter;
     return AnimatedBuilder(
       animation: glow,
       child: widget.child,
@@ -170,7 +177,7 @@ class _ChangeGlowState extends State<ChangeGlow> with SingleTickerProviderStateM
       builder: (_, child) => DecoratedBox(
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.18 * (1 - Motion.enter.transform(glow.value))),
+          color: color.withValues(alpha: 0.18 * (1 - fade.transform(glow.value))),
           borderRadius: widget.borderRadius,
         ),
         child: child,
@@ -213,6 +220,53 @@ class SwapIcon extends StatelessWidget {
         transitionBuilder: _swap,
         child: Icon(icon, key: ValueKey(icon), size: size, fill: fill, color: color),
       );
+}
+
+/// Содержимое на том же месте сменилось ([value] стал другим) — новое
+/// проявляется: поиск вместо названия, отметка вместо портрета, другая запись
+/// в правой части широкого окна. Первое показанное стоит сразу.
+class FadeOnChange extends StatefulWidget {
+  final Object? value;
+
+  /// Чуть вырастает, проявляясь: для маленького — отметки, значка.
+  final bool grow;
+  final Widget child;
+  const FadeOnChange({super.key, required this.value, this.grow = false, required this.child});
+
+  @override
+  State<FadeOnChange> createState() => _FadeOnChangeState();
+}
+
+class _FadeOnChangeState extends State<FadeOnChange> with SingleTickerProviderStateMixin {
+  /// Заводится при первой смене: в ленте такие обёртки — у каждой строки.
+  AnimationController? _c;
+
+  @override
+  void didUpdateWidget(FadeOnChange old) {
+    super.didUpdateWidget(old);
+    if (old.value == widget.value || Motion.off(context)) return;
+    (_c ??= AnimationController(vsync: this))
+      ..duration = Motion.time(Motion.swap)
+      ..forward(from: 0).ignore();
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = _c ?? kAlwaysCompleteAnimation;
+    return FadeTransition(
+      opacity: a.drive(CurveTween(curve: Motion.enter)),
+      child: ScaleTransition(
+        scale: a.drive(Tween(begin: widget.grow ? 0.7 : 1.0, end: 1.0).chain(CurveTween(curve: Motion.enter))),
+        child: widget.child,
+      ),
+    );
+  }
 }
 
 /// Стрелка «развернуть»: раскрыто — повёрнута вверх. [icon] смотрит вниз.

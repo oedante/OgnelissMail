@@ -27,6 +27,7 @@ import '../archive_providers.dart';
 import '../archive_sheets.dart';
 import '../../../widgets/ui/empty_state.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 class ArchiveHubScreen extends ConsumerStatefulWidget {
   const ArchiveHubScreen({super.key});
@@ -150,27 +151,28 @@ class _ArchiveHubScreenState extends ConsumerState<ArchiveHubScreen> {
           trailing: TurnIcon(open: open, size: 20, color: AppColors.mutedText(context)),
         ),
       ));
-      if (!open) continue;
+      final inner = <Widget>[];
       if (a.label != a.email) {
-        children.add(Padding(
+        inner.add(Padding(
           padding: const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.xs),
           child: Text(a.email, style: muted),
         ));
       }
       for (final f in tree.roots) {
-        children.addAll(_branch(tree, f, 0, l10n));
+        inner.addAll(_branch(tree, f, 0, l10n));
       }
       final q = '?accounts=${archiveAccountsQuery({a.id})}';
       if (c != null && c.events > 0) {
-        children.add(_row(AppIcons.event, l10n.tr('archiveKindEvents'), c.events, () => context.push('/archive/items/events$q')));
+        inner.add(_row(AppIcons.event, l10n.tr('archiveKindEvents'), c.events, () => context.push('/archive/items/events$q')));
       }
       if (c != null && c.tasks > 0) {
-        children.add(_row(AppIcons.check_box, l10n.tr('archiveKindTasks'), c.tasks, () => context.push('/archive/items/tasks$q')));
+        inner.add(_row(AppIcons.check_box, l10n.tr('archiveKindTasks'), c.tasks, () => context.push('/archive/items/tasks$q')));
       }
       if (c != null && c.contacts > 0) {
-        children.add(
+        inner.add(
             _row(AppIcons.contacts, l10n.tr('archiveKindContacts'), c.contacts, () => context.push('/archive/items/contacts$q')));
       }
+      children.add(Unfold(key: ValueKey(key), open: open, builder: (_) => _part(inner)));
     }
     if (children.length <= 2 && (stats?.messages ?? 0) == 0) {
       children.add(EmptyState(icon: AppIcons.inventory_2, title: l10n.tr('archiveEmpty')));
@@ -192,11 +194,12 @@ class _ArchiveHubScreenState extends ConsumerState<ArchiveHubScreen> {
       expand: kids.isEmpty ? null : open,
       onExpand: () => setState(() => open ? _collapsed.add(key) : _collapsed.remove(key)),
     );
-    if (!open) return;
-    for (final c in kids) {
-      yield* _branch(tree, c, depth + 1, l10n);
-    }
+    if (kids.isEmpty) return;
+    final inner = [for (final c in kids) ..._branch(tree, c, depth + 1, l10n)];
+    yield Unfold(key: ValueKey('kids_$key'), open: open, builder: (_) => _part(inner));
   }
+
+  static Widget _part(List<Widget> rows) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
 
   Widget _row(IconData icon, String label, int count, VoidCallback onTap,
       {int depth = 0, bool? expand, VoidCallback? onExpand}) {

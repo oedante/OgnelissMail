@@ -37,6 +37,7 @@ import '../home_widget_service.dart';
 import '../mail/engine/mail_engine_service.dart';
 import '../notifications/reminder_scheduler_service.dart';
 import '../tasks/task_actions_service.dart' show taskActionsProvider;
+import '../../core/utils/just_added.dart';
 
 final quickCreateProvider = Provider<QuickCreateService>((ref) => QuickCreateService(ref));
 
@@ -222,6 +223,7 @@ class QuickCreateService {
       }
     }
     final db = _ref.read(databaseProvider);
+    JustAdded.mark(Added.event, '${event.accountId}|$localId');
     await db.into(db.calendarEvents).insert(
           CalendarEventsCompanion.insert(
             id: localId,

@@ -34,6 +34,8 @@ import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/glass_surface.dart';
 import '../../../widgets/ui/motion_widgets.dart';
 import '../../../widgets/common/inline_notice.dart' show copyText;
+import '../../../core/utils/just_added.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 class NotesScreen extends ConsumerStatefulWidget {
   const NotesScreen({super.key});
@@ -86,7 +88,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: _searchActive
+        title: FadeOnChange(value: _searchActive, child: _searchActive
             ? TextField(
                 key: const ValueKey('notes_search'),
                 controller: _searchCtrl,
@@ -94,12 +96,11 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                 decoration: InputDecoration(hintText: l10n.tr('search'), border: InputBorder.none, filled: false),
                 onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
               )
-            : Text(l10n.tr('notes')),
+            : Text(l10n.tr('notes'))),
         actions: [
-          if (_searchActive)
-            IconButton(tooltip: l10n.tr('close'), icon: const Icon(AppIcons.close), onPressed: _closeSearch)
-          else
-            SectionSearchButton(onTap: () => setState(() => _searchActive = true)),
+          FadeOnChange(value: _searchActive, child: _searchActive
+            ? IconButton(tooltip: l10n.tr('close'), icon: const Icon(AppIcons.close), onPressed: _closeSearch)
+            : SectionSearchButton(onTap: () => setState(() => _searchActive = true))),
         ],
       )),
       body: LayoutBuilder(builder: (context, c) {
@@ -119,11 +120,11 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
             width: (c.maxWidth * 0.45).clamp(360.0, 640.0),
             child: pane == null
                 ? _panePlaceholder(theme, l10n)
-                : NoteEditScreen(
+                : FadeOnChange(value: pane.gen, child: NoteEditScreen(
                     key: ValueKey('note_pane_${pane.gen}'),
                     noteId: pane.id,
                     onDone: () => setState(() => _pane = null),
-                  ),
+                  )),
           ),
         ]);
       }),
@@ -215,7 +216,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: JustAddedGlow(kind: Added.note, id: note.id, child: InkWell(
           onTap: () => _open(note.id),
           child: Padding(
             padding: const EdgeInsets.all(Space.m),
@@ -232,7 +233,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
               Text(modified, style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant)),
             ]),
           ),
-        ),
+        )),
       ),
     ));
   }
@@ -248,7 +249,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                   n.title.toLowerCase().contains(_search) ||
                   n.body.toLowerCase().contains(_search)).toList();
 
-          if (filtered.isEmpty) {
+          if (filtered.isEmpty && (grid || notes.isNotEmpty)) {
             return _search.isEmpty
                 ? _buildEmptyState(theme, l10n)
                 : EmptyState(icon: AppIcons.search_off, title: l10n.tr('noResults'));
@@ -268,21 +269,28 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
             if (!m.isBefore(weekAgo)) return l10n.tr('thisWeek');
             return l10n.tr('notesEarlier');
           }
-          final rows = <Widget>[];
+          final rows = <LiveRow>[];
           String? last;
           for (final n in filtered) {
             final g = group(n);
             if (g != last) {
-              rows.add(SectionBand(title: g, count: filtered.where((x) => group(x) == g).length));
-              last = g;
-            } else {
-              rows.add(const RowDivider(indent: Space.l, endIndent: Space.l));
+              rows.add(LiveRow('band_$g', SectionBand(title: g, count: filtered.where((x) => group(x) == g).length)));
             }
-            rows.add(_noteTile(n, theme, l10n));
+            rows.add(LiveRow(n.id, Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (g == last) const RowDivider(indent: Space.l, endIndent: Space.l),
+              KeyedSubtree(key: const ValueKey('note'), child: _noteTile(n, theme, l10n)),
+            ])));
+            last = g;
           }
-          return ListView(
-            padding: EdgeInsets.only(bottom: AppBottomBar.scrollEnd(context, 88)),
-            children: rows,
+          return LiveRows(
+            scope: _search,
+            rows: rows,
+            builder: (context, rows) => rows.isEmpty
+                ? _buildEmptyState(theme, l10n)
+                : ListView(
+                    padding: EdgeInsets.only(bottom: AppBottomBar.scrollEnd(context, 88)),
+                    children: rows,
+                  ),
           );
         },
       );
@@ -308,7 +316,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     return Builder(builder: (tileCtx) => QuickLongPress(
       onLongPress: () => _peek(tileCtx, note, title, l10n),
       pressEffect: true,
-      child: ListTile(
+      child: JustAddedGlow(kind: Added.note, id: note.id, child: ListTile(
       leading: CircleAvatar(
         backgroundColor: note.colorValue != null
             ? Color(note.colorValue!)
@@ -326,7 +334,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       ]),
       selected: _pane?.id == note.id && _pane != null,
       onTap: () => _open(note.id),
-    ),
+    )),
     ));
   }
 

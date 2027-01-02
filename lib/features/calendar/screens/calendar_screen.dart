@@ -77,6 +77,7 @@ import '../../../widgets/common/glass_surface.dart';
 import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/ui/motion_widgets.dart';
 import '../../../core/utils/motion.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 export '../calendar_data.dart' show calendarEventsProvider, calendarLayersProvider, CalendarLayers;
 
@@ -675,16 +676,20 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             label: Text(l10n.tr('add')),
           ),
         ),
-        if (events.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20),
-            child: Center(
-              child: Text(l10n.tr('noEventsThisDay'),
-                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor)),
-            ),
-          ),
+        LiveRows(
+          scope: day,
+          builder: (context, rows) => rows.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  child: Center(
+                    child: Text(l10n.tr('noEventsThisDay'),
+                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor)),
+                  ),
+                )
+              : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+          rows: [
         for (final e in events)
-          EventTile(
+          LiveRow('${e.accountId}|${e.id}', twin: (e.accountId, e.title, e.startTime), EventTile(
             event: e,
             day: day,
             color: eventColor(e, colors),
@@ -692,7 +697,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             now: now,
             onTap: () => _open(e),
             onLongPress: () => _quickActions(e),
-          ),
+          )),
+          ],
+        ),
       ],
     );
   }

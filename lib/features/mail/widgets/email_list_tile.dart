@@ -534,7 +534,8 @@ class EmailListTile extends ConsumerWidget {
                       padding: const EdgeInsets.only(left: edge, right: Space.m),
                       child: _avatarSlot(
                         compact,
-                        isInSelectionMode
+                        // Выбор включили — портрет сменяется отметкой.
+                        FadeOnChange(value: isInSelectionMode, grow: true, child: isInSelectionMode
                           ? Checkbox(
                               value: isChecked,
                               onChanged: (_) => onCheckChanged?.call(),
@@ -556,7 +557,7 @@ class EmailListTile extends ConsumerWidget {
                                 // открытия письма»).
                                 openHero: true,
                               ),
-                            ),
+                            )),
                       ),
                     ),
                     ),

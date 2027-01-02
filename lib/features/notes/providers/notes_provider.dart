@@ -12,6 +12,7 @@ import '../../../data/providers/database_provider.dart';
 import '../../mail/providers/mail_providers.dart';
 import '../../settings/providers/module_settings_provider.dart';
 import '../../../services/mail/engine/mail_engine_service.dart';
+import '../../../core/utils/just_added.dart';
 
 /// Реактивный список заметок активного аккаунта (не удалённых).
 final notesProvider = StreamProvider<List<Note>>((ref) {
@@ -52,6 +53,7 @@ class NotesNotifier {
   Future<String> create({required String title, required String body, String? accountId}) async {
     final now = DateTime.now().toUtc();
     final id = 'note_${now.millisecondsSinceEpoch}';
+    JustAdded.mark(Added.note, id);
     await _db.into(_db.notes).insert(
           NotesCompanion.insert(
             id: id,

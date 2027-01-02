@@ -17,9 +17,12 @@ import '../../../widgets/common/shared_mailbox_badge.dart';
 import '../../calendar/calendar_data.dart' show capitalize;
 import 'task_editor_sheet.dart' show TaskRoundCheck;
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../core/utils/just_added.dart';
+import '../../../core/utils/motion.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 /// Строка задачи: «Задачи» и «Мой день».
-class TaskTile extends StatelessWidget {
+class TaskTile extends StatefulWidget {
   final TaskModel task;
   final AppLocalizations l10n;
 
@@ -27,6 +30,8 @@ class TaskTile extends StatelessWidget {
   /// цвета не различить тому, кто не видит цветов (01.01.2027).
   final ({int color, String label})? mailbox;
   final bool isShared;
+  /// Отмечена только что, база ещё пишет: галочка — сразу под пальцем.
+  final bool? done;
   final VoidCallback onToggle;
   final VoidCallback onStar;
   final VoidCallback onTap;
@@ -44,14 +49,46 @@ class TaskTile extends StatelessWidget {
     required this.onTap,
     required this.onDelete,
     this.onLongPress,
+    this.done,
     this.mailbox,
     this.isShared = false,
   });
 
   @override
+  State<TaskTile> createState() => _TaskTileState();
+}
+
+class _TaskTileState extends State<TaskTile> {
+  /// Свайп: доля пути и «отпустишь — сработает».
+  final _drag = ValueNotifier<(double, bool)>((0, false));
+
+  @override
+  void dispose() {
+    _drag.dispose();
+    super.dispose();
+  }
+
+  TaskModel get task => widget.task;
+  AppLocalizations get l10n => widget.l10n;
+  VoidCallback get onToggle => widget.onToggle;
+
+  /// Значок свайпа растёт за пальцем и заливается у порога — как у писем.
+  Widget _mark(IconData icon, Color color) => ValueListenableBuilder(
+        valueListenable: _drag,
+        builder: (context, drag, _) {
+          final still = Motion.off(context);
+          return Transform.scale(
+            scale: still ? 1 : 0.7 + 0.3 * (drag.$1 / 0.4).clamp(0.0, 1.0),
+            child: Icon(icon, color: color, fill: drag.$2 && !still ? 1 : 0),
+          );
+        },
+      );
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final t = task;
+    final isDone = widget.done ?? t.isDone;
     final scheme = theme.colorScheme;
     final meta = _meta(context, theme);
 
@@ -62,15 +99,15 @@ class TaskTile extends StatelessWidget {
         color: SwipeTone.of(context, AppColors.successGreen).$1,
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.only(left: Space.xl),
-        child: Icon(t.isDone ? AppIcons.undo : AppIcons.check,
-            color: SwipeTone.of(context, AppColors.successGreen).$2),
+        child: _mark(isDone ? AppIcons.undo : AppIcons.check, SwipeTone.of(context, AppColors.successGreen).$2),
       ),
       secondaryBackground: Container(
         color: SwipeTone.of(context, AppColors.errorRed).$1,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: Space.xl),
-        child: Icon(AppIcons.delete, color: SwipeTone.of(context, AppColors.errorRed).$2),
+        child: _mark(AppIcons.delete, SwipeTone.of(context, AppColors.errorRed).$2),
       ),
+      onUpdate: (d) => _drag.value = (d.progress, d.reached),
       confirmDismiss: (dir) async {
         if (dir == DismissDirection.startToEnd) {
           onToggle();
@@ -78,14 +115,17 @@ class TaskTile extends StatelessWidget {
         }
         return true;
       },
-      onDismissed: (_) => onDelete(),
-      child: SharedMailboxStripe(
-        isShared: isShared,
+      onDismissed: (_) => widget.onDelete(),
+      child: JustAddedGlow(
+        kind: Added.task,
+        id: '${t.accountId}|${t.id}',
+        child: SharedMailboxStripe(
+        isShared: widget.isShared,
         child: QuickLongPress(
-          onLongPress: onLongPress == null ? null : () => onLongPress!(context),
+          onLongPress: widget.onLongPress == null ? null : () => widget.onLongPress!(context),
           pressEffect: true,
           child: InkWell(
-          onTap: onTap,
+          onTap: widget.onTap,
           child: Padding(
             padding: const EdgeInsets.only(right: Space.xs),
             child: Row(
@@ -93,7 +133,7 @@ class TaskTile extends StatelessWidget {
               crossAxisAlignment: meta.isEmpty ? CrossAxisAlignment.center : CrossAxisAlignment.start,
               children: [
                 // Кружок — 24, нажимается всё поле слева от текста.
-                TaskRoundCheck(value: t.isDone, onChanged: onToggle, color: scheme.primary),
+                TaskRoundCheck(value: isDone, onChanged: onToggle, color: scheme.primary),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: Space.s),
@@ -105,8 +145,8 @@ class TaskTile extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyLarge?.copyWith(
-                          decoration: t.isDone ? TextDecoration.lineThrough : null,
-                          color: t.isDone ? theme.hintColor : null,
+                          decoration: isDone ? TextDecoration.lineThrough : null,
+                          color: isDone ? theme.hintColor : null,
                         ),
                       ),
                       if (meta.isNotEmpty)
@@ -129,7 +169,7 @@ class TaskTile extends StatelessWidget {
                   icon: FillIcon(AppIcons.star, on: t.isFlagged, color: AppColors.brandAmber, offColor: theme.hintColor),
                   onPressed: () {
                     HapticFeedback.selectionClick();
-                    onStar();
+                    widget.onStar();
                   },
                 ),
                 ),
@@ -138,7 +178,7 @@ class TaskTile extends StatelessWidget {
           ),
         ),
         ),
-      ),
+      )),
     );
   }
 
@@ -197,7 +237,7 @@ class TaskTile extends StatelessWidget {
     if (t.priority == TaskPriority.high || t.priority == TaskPriority.urgent) {
       out.add(item(AppIcons.priority_high, l10n.tr('highPriority'), color: AppColors.errorText(context)));
     }
-    final box = mailbox;
+    final box = widget.mailbox;
     if (box != null) {
       out.add(Row(mainAxisSize: MainAxisSize.min, children: [
         CircleAvatar(radius: 4, backgroundColor: Color(box.color)),

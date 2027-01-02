@@ -45,6 +45,7 @@ import '../../../widgets/common/changed_on_server.dart';
 import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/errors/error_text.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../core/utils/just_added.dart';
 
 /// Открыть форму. [existing] — правка, иначе — новый контакт ([email] и
 /// [name] — подстановка, например из карточки человека).
@@ -319,6 +320,7 @@ class _ContactEditorScreenState extends ConsumerState<ContactEditorScreen> {
           }
           model = _model(serverId, account.id);
         }
+        JustAdded.mark(Added.contact, '${model.accountId}|${model.id}');
         await db.into(db.contacts).insert(_row(model), mode: InsertMode.insertOrReplace);
       } else {
         final old = widget.existing!;

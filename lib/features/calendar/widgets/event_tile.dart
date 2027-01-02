@@ -22,6 +22,8 @@ import '../calendar_data.dart';
 import '../join_meeting.dart';
 import '../../contacts/person_names.dart' show personNamesProvider, fullPersonNameProvider, bestPersonName;
 import '../../../core/utils/clock_format.dart';
+import '../../../core/utils/just_added.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 class EventTile extends StatelessWidget {
   final CalendarEvent event;
@@ -155,7 +157,7 @@ class EventTile extends StatelessWidget {
           side: outlined ? BorderSide(color: color) : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
-        child: QuickLongPress(
+        child: JustAddedGlow(kind: Added.event, id: '${e.accountId}|${e.id}', child: QuickLongPress(
           // Удержание — 250 мс, карточка встречи (1.6.47); палец можно
           // довести до кнопки карточки.
           onLongPress: onLongPress,
@@ -332,7 +334,7 @@ class EventTile extends StatelessWidget {
               ],
             ),
           ),
-        )),
+        ))),
       ),
     );
   }

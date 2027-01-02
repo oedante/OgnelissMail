@@ -34,6 +34,8 @@ import '../../widgets/common/glass_surface.dart';
 import '../../widgets/common/ui_zoom.dart';
 import '../../widgets/common/text_scale_cap.dart';
 import '../../widgets/ui/motion_widgets.dart';
+import '../../core/utils/just_added.dart';
+import '../../widgets/ui/live_rows.dart';
 
 enum _Filter { all, overdue, review, control, help, observe }
 
@@ -247,7 +249,12 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
               style: theme.textTheme.labelLarge
                   ?.copyWith(color: color ?? AppColors.mutedText(context), fontWeight: FontWeight.w700)),
         ))
-        ..addAll([for (final v in list) _AssignmentRow(v: v, all: _all)]);
+        ..add(LiveRows(
+          key: ValueKey(title),
+          scope: (_filter, _accountId),
+          builder: (context, rows) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+          rows: [for (final v in list) LiveRow(v.id, _AssignmentRow(v: v, all: _all))],
+        ));
     }
     if (closed.isNotEmpty) {
       children.add(ListTile(
@@ -256,7 +263,17 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
             style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.mutedText(context))),
         onTap: () => setState(() => _showDone = !_showDone),
       ));
-      if (_showDone) children.addAll([for (final v in closed) _AssignmentRow(v: v, all: _all)]);
+      // Раскрывается плавно; длинный список — строками по мере прокрутки.
+      if (closed.length > 40) {
+        if (_showDone) children.addAll([for (final v in closed) _AssignmentRow(v: v, all: _all)]);
+      } else {
+        children.add(Unfold(
+          open: _showDone,
+          builder: (_) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final v in closed) _AssignmentRow(v: v, all: _all)]),
+        ));
+      }
     }
     if (activeItems.isEmpty && closed.isEmpty) {
       return ListView(children: [
@@ -298,7 +315,7 @@ class _AssignmentRow extends ConsumerWidget {
                 : v.iObserve
                     ? l10n.tr('filterObserve')
                     : null;
-    return InkWell(
+    return JustAddedGlow(kind: Added.assignment, id: v.id, child: InkWell(
       onTap: () => context.push('/assignments/${v.id}'),
       onLongPress: () => unawaited(showAssignmentPeek(context, ref, v, anchor: peekAnchorOf(context))),
       onSecondaryTapUp: secondaryAsHold(() => unawaited(showAssignmentPeek(context, ref, v, anchor: peekAnchorOf(context)))),
@@ -378,6 +395,6 @@ class _AssignmentRow extends ConsumerWidget {
           AssignmentStatusPill(v.isProject ? projectStatus(v.status, [for (final s in stages) s.status]) : v.status),
         ]),
       ),
-    );
+    ));
   }
 }

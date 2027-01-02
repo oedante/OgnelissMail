@@ -136,6 +136,7 @@ import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/ui/motion_widgets.dart';
 import '../../../core/utils/motion.dart';
 import '../../../widgets/ui/app_dialog.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 
 class ComposeScreen extends ConsumerStatefulWidget {
@@ -2821,7 +2822,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
                     ),
                   const Divider(height: 1),
-                  if (_showCc || _ccRecipients.isNotEmpty) ...[
+                  Unfold(
+                    open: _showCc || _ccRecipients.isNotEmpty,
+                    builder: (_) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _buildRecipientField(
                       controller: _ccController,
                       focusNode: _ccFocus,
@@ -2835,8 +2838,11 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     ),
                     if (_suggestFor == _ccController) _buildSuggestions(theme),
                     const Divider(height: 1),
-                  ],
-                  if (_showBcc || _bccRecipients.isNotEmpty) ...[
+                    ]),
+                  ),
+                  Unfold(
+                    open: _showBcc || _bccRecipients.isNotEmpty,
+                    builder: (_) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _buildRecipientField(
                       controller: _bccController,
                       focusNode: _bccFocus,
@@ -2847,7 +2853,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                     ),
                     if (_suggestFor == _bccController) _buildSuggestions(theme),
                     const Divider(height: 1),
-                  ],
+                    ]),
+                  ),
 
                   // Подсказки Exchange об адресатах (автоответ, переполненный
                   // ящик, большая рассылка) — 1.6.49.
@@ -3037,10 +3044,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                         ],
                       ),
                     ),
-                    if (_quoteExpanded)
-                      Padding(
-                        padding: EdgeInsets.zero,
-                        child: _quoteDoc != null
+                    Unfold(
+                      open: _quoteExpanded,
+                      builder: (context) => _quoteDoc != null
                             ? MailHtmlView(
                                 document: _quoteDoc!,
                                 allowRemoteImages: false,
@@ -3049,7 +3055,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                                     linkText: text, accountId: _fromAccount?.id),
                               )
                             : Text(_htmlToPlain(_quoteHtml!), style: theme.textTheme.bodySmall),
-                      ),
+                    ),
                   ],
 
 

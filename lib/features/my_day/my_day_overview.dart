@@ -518,12 +518,14 @@ extension _MyDayOverview on _MyDayScreenState {
           ),
         ],
       ),
-      if (rows.isEmpty)
-        _emptyCard(context, AppIcons.task_alt, l10n.tr('noTasks'))
-      else
-        _rowsCard(context, [
+      LiveRows(
+        scope: ('tasks', today),
+        builder: (context, rows) => rows.isEmpty
+            ? _emptyCard(context, AppIcons.task_alt, l10n.tr('noTasks'))
+            : _rowsCard(context, rows),
+        rows: _ruled([
           for (final t in rows)
-            Builder(builder: (context) {
+            LiveRow('${t.accountId}|${t.id}', twin: (t.accountId, t.title, t.dueDate), Builder(builder: (context) {
               final model = taskFromRow(done(t) == (t.status == TaskStatus.completed.index)
                   ? t
                   : t.copyWith(status: (done(t) ? TaskStatus.completed : TaskStatus.pending).index));
@@ -542,8 +544,9 @@ extension _MyDayOverview on _MyDayScreenState {
                 onDelete: () => unawaited(deleteTaskWithUndo(actions, t.accountId, t.id, l10n)),
                 onLongPress: (tile) => _taskPeek(tile, t),
               );
-            }),
+            })),
         ]),
+      ),
     ]);
   }
 
@@ -561,9 +564,12 @@ extension _MyDayOverview on _MyDayScreenState {
     final muted = AppColors.mutedText(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _sectionHead(context, title: l10n.tr('myDayLetters'), count: rows.length),
-      _rowsCard(context, [
+      LiveRows(
+        scope: ('letters', _dayOf(now)),
+        builder: _rowsCard,
+        rows: _ruled([
         for (final c in rows)
-          Builder(
+          LiveRow(c.key, Builder(
             key: ValueKey('day_${c.key}'),
             builder: (tile) => InkWell(
               onTap: c.onTap,
@@ -590,8 +596,9 @@ extension _MyDayOverview on _MyDayScreenState {
                 ),
               ),
             ),
-          ),
+          )),
       ]),
+      ),
     ]);
   }
 
@@ -623,9 +630,14 @@ extension _MyDayOverview on _MyDayScreenState {
           ),
         ],
       ),
-      if (rest.isEmpty)
-        _emptyCard(context, AppIcons.event_available, l10n.tr(main == null ? 'noEventsThisDay' : 'myDayNoOther')),
-      for (final e in rest) ...[
+      LiveRows(
+        scope: ('events', day),
+        builder: (context, rows) => rows.isEmpty
+            ? _emptyCard(context, AppIcons.event_available, l10n.tr(main == null ? 'noEventsThisDay' : 'myDayNoOther'))
+            : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+        rows: [
+      for (final e in rest)
+        LiveRow('${e.accountId}|${e.id}', twin: (e.accountId, e.title, e.startTime), Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         EventTile(
           key: ValueKey('day_e${e.accountId}|${e.id}'),
           event: e,
@@ -640,7 +652,9 @@ extension _MyDayOverview on _MyDayScreenState {
             padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.xs),
             child: Text(_clashText(names, l10n), style: error),
           ),
-      ],
+        ])),
+        ],
+      ),
     ]);
   }
 
@@ -681,16 +695,22 @@ extension _MyDayOverview on _MyDayScreenState {
         child: onTap == null ? child : InkWell(onTap: onTap, child: child),
       );
 
-  /// Строки одной карточкой, между ними — тонкая черта от текста.
-  Widget _rowsCard(BuildContext context, List<Widget> rows) => _dayCard(
-        context,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          for (final (i, r) in rows.indexed) ...[
-            if (i > 0) const Divider(height: 1, thickness: 1, indent: Sizes.tapTarget, endIndent: Space.m),
-            r,
-          ],
-        ]),
-      );
+  /// Строки одной карточкой.
+  Widget _rowsCard(BuildContext context, List<Widget> rows) =>
+      _dayCard(context, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows));
+
+  /// Между строками — тонкая черта от текста; уходит вместе со строкой.
+  List<LiveRow> _ruled(List<LiveRow> rows) => [
+        for (final (i, r) in rows.indexed)
+          LiveRow(
+            r.id,
+            twin: r.twin,
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (i > 0) const Divider(height: 1, thickness: 1, indent: Sizes.tapTarget, endIndent: Space.m),
+              KeyedSubtree(key: const ValueKey('row'), child: r.child),
+            ]),
+          ),
+      ];
 
   Widget _emptyCard(BuildContext context, IconData icon, String text) => _dayCard(
         context,

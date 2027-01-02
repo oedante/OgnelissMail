@@ -33,6 +33,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/common/hero_email_transition.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 class ConversationThreadView extends StatefulWidget {
   final List<EmailModel> emails;
@@ -247,7 +248,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                 const SizedBox(height: Space.xs),
                 Padding(
                   padding: const EdgeInsets.only(right: Space.s),
-                  child: Text(
+                  child: SmoothSize(child: Text(
                     isExpanded ? email.preview.trim() : preview,
                     style: theme.textTheme.bodySmall?.copyWith(
                       height: 1.4,
@@ -255,7 +256,7 @@ class _ConversationThreadViewState extends State<ConversationThreadView> {
                     ),
                     maxLines: isExpanded ? 12 : (isCurrent ? 1 : 2),
                     overflow: TextOverflow.ellipsis,
-                  ),
+                  )),
                 ),
               ],
             ],

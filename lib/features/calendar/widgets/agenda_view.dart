@@ -17,6 +17,7 @@ import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../../../widgets/common/text_scale_cap.dart';
 import '../../../widgets/common/ui_zoom.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 class AgendaView extends StatelessWidget {
   final DateTime from;
@@ -186,6 +187,7 @@ class AgendaView extends StatelessWidget {
             : capitalize(DateFormat('EEE', locale).format(day));
 
     return Padding(
+      key: ValueKey(day),
       padding: const EdgeInsets.only(top: 6, bottom: 2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,19 +231,20 @@ class AgendaView extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(right: Space.m),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (list.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: Text(
-                        l10n.tr('calNothingPlanned'),
-                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor),
-                      ),
-                    ),
+              child: LiveRows(
+                scope: day,
+                builder: (context, rows) => rows.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        child: Text(
+                          l10n.tr('calNothingPlanned'),
+                          style: theme.textTheme.bodyMedium?.copyWith(color: theme.hintColor),
+                        ),
+                      )
+                    : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+                rows: [
                   for (final e in list)
-                    EventTile(
+                    LiveRow('${e.accountId}|${e.id}', twin: (e.accountId, e.title, e.startTime), EventTile(
                       event: e,
                       day: day,
                       color: eventColor(e, accountColors),
@@ -249,7 +252,7 @@ class AgendaView extends StatelessWidget {
                       now: now,
                       onTap: () => onEventTap(e),
                       onLongPress: onEventLongPress == null ? null : () => onEventLongPress!(e),
-                    ),
+                    )),
                 ],
               ),
             ),

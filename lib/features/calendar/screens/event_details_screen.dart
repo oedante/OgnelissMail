@@ -63,6 +63,7 @@ import '../../../widgets/ui/empty_state.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/ui/motion_widgets.dart';
 import '../../../widgets/common/org_selection.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 /// Событие по (id, аккаунт) — поток: правка или синхронизация обновляют экран.
 final eventByIdProvider =
@@ -1205,7 +1206,7 @@ class _PeopleGroupState extends State<_PeopleGroup> {
     // Скрыть есть смысл, если прячется хотя бы двое.
     final collapsible = list.length > _PeopleGroup.visible + 1;
     final shown = !collapsible || _all ? list : list.take(_PeopleGroup.visible).toList();
-    return SettingsGroup(dividerIndent: widget.dividerIndent, children: [
+    return SmoothSize(child: SettingsGroup(dividerIndent: widget.dividerIndent, children: [
       ...shown,
       if (collapsible)
         ListTile(
@@ -1214,7 +1215,7 @@ class _PeopleGroupState extends State<_PeopleGroup> {
           title: Text(_all ? l10n.tr('collapse') : l10n.tr('showAllN').replaceAll('{n}', '${list.length}')),
           onTap: () => setState(() => _all = !_all),
         ),
-    ]);
+    ]));
   }
 }
 

@@ -31,6 +31,8 @@ import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../../../core/utils/clock_format.dart';
 import '../../../core/utils/app_date_format.dart';
 import '../../../widgets/ui/fit_label.dart';
+import '../../../core/utils/just_added.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 class TimeGridView extends StatefulWidget {
   /// Первый день.
@@ -456,7 +458,7 @@ class _TimeGridViewState extends State<TimeGridView> {
           side: outlined || tentative ? BorderSide(color: c, width: 1.2) : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
-        child: QuickLongPress(
+        child: JustAddedGlow(kind: Added.event, id: '${e.accountId}|${e.id}', child: QuickLongPress(
           onLongPress: widget.onEventLongPress == null ? null : () => widget.onEventLongPress!(e),
           tracker: HoldPointer.instance,
           child: InkWell(
@@ -507,7 +509,7 @@ class _TimeGridViewState extends State<TimeGridView> {
               );
             }),
           ),
-        )),
+        ))),
       ),
     );
   }

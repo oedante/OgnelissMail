@@ -82,6 +82,7 @@ import '../../../widgets/common/account_avatar.dart' show AccountAvatar;
 import '../../../widgets/ui/app_menu_button.dart' show AppMenuButton;
 import '../../../widgets/ui/motion_widgets.dart';
 import '../../../widgets/ui/app_dialog.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 class MailDrawer extends ConsumerWidget {
   /// Панель на широком окне (1.6.28): стоит слева от ленты постоянно, а не
@@ -452,7 +453,9 @@ class MailDrawer extends ConsumerWidget {
                 }
                 Widget list(List<Widget> items, {bool shrink = true}) =>
                     ListView(shrinkWrap: shrink, padding: EdgeInsets.zero, children: items);
-                return CustomMultiChildLayout(
+                // Свернули «Папки» — «Избранное» занимает их место: новая
+                // раскладка проявляется целиком.
+                return FadeOnChange(value: foldersCollapsed, child: CustomMultiChildLayout(
                   delegate: _MiddleLayout(MailDrawer._folderRow(context), [
                     for (final b in inner)
                       ...switch (b) {
@@ -483,7 +486,7 @@ class MailDrawer extends ConsumerWidget {
                             mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: between),
                       ),
                   ],
-                );
+                ));
               })),
             for (final b in order.skip(to)) ...solid(b),
             if (!settingsElsewhere) ...[
@@ -927,8 +930,15 @@ class MailDrawer extends ConsumerWidget {
           onToggle: () => ref.read(collapsedFoldersProvider.notifier).toggle(a.id, ''),
           onTap: () => ref.read(collapsedFoldersProvider.notifier).toggle(a.id, ''),
         ),
-        if (!collapsed.contains(CollapsedFoldersNotifier.key(a.id, '')))
-          ..._accountFolders(context, ref, l10n, theme, ref.watch(accountFoldersProvider(a.id)), a, depth: 1),
+        Unfold(
+          key: ValueKey('drawer_branch_${a.id}'),
+          open: !collapsed.contains(CollapsedFoldersNotifier.key(a.id, '')),
+          // Папки свёрнутого ящика из базы не читаются.
+          builder: (_) => Consumer(
+              builder: (_, ref, _) => _branchColumn(_accountFolders(
+                  context, ref, l10n, theme, ref.watch(accountFoldersProvider(a.id)), a,
+                  depth: 1))),
+        ),
       ],
       // Очередь отправки общая для всех ящиков — одной строкой.
       _outboxTile(context, ref, l10n, 0, selected: false),
@@ -955,6 +965,10 @@ class MailDrawer extends ConsumerWidget {
           _close(context);
         },
       );
+
+  /// Строки ветки — одной раскрывающейся частью.
+  static Widget _branchColumn(List<Widget> rows) =>
+      Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
 
   /// Дерево папок одного ящика; [depth] = 1 — веткой под строкой ящика.
   List<Widget> _accountFolders(BuildContext context, WidgetRef ref, AppLocalizations l10n, ThemeData theme,
@@ -1036,10 +1050,13 @@ class MailDrawer extends ConsumerWidget {
           // Постоянная панель (широкое окно): письмо из ленты можно
           // перетащить мышью на папку (1.6.28).
           yield docked ? _FolderDropTarget(folder: f, child: tile) : tile;
-          if (isCollapsed) return;
-          for (final c in kids) {
-            yield* branch(c, depth + 1);
-          }
+          if (kids.isEmpty) return;
+          final inner = [for (final c in kids) ...branch(c, depth + 1)];
+          yield Unfold(
+            key: ValueKey('drawer_kids_${f.accountId}/${f.id}'),
+            open: !isCollapsed,
+            builder: (_) => _branchColumn(inner),
+          );
         }
 
         // Одно дерево без разделов: системные папки, затем остальные корневые
@@ -1184,10 +1201,13 @@ class MailDrawer extends ConsumerWidget {
           context.push('/archive/folder/${f.id}');
         },
       );
-      if (isCollapsed) return;
-      for (final c in kids) {
-        yield* branch(tree, c, depth + 1);
-      }
+      if (kids.isEmpty) return;
+      final inner = [for (final c in kids) ...branch(tree, c, depth + 1)];
+      yield Unfold(
+        key: ValueKey('drawer_kids_$key'),
+        open: !isCollapsed,
+        builder: (_) => _branchColumn(inner),
+      );
     }
 
     // Тот же ящик в архиве под двумя id (копия с другого устройства) — у
@@ -1207,8 +1227,14 @@ class MailDrawer extends ConsumerWidget {
           onToggle: () => ref.read(collapsedFoldersProvider.notifier).toggle('ogna:${a.id}', ''),
           onTap: () => ref.read(collapsedFoldersProvider.notifier).toggle('ogna:${a.id}', ''),
         ));
-        if (isCollapsed) continue;
         depth = 1;
+        final inner = [for (final f in tree.roots) ...branch(tree, f, depth)];
+        tiles.add(Unfold(
+          key: ValueKey('drawer_kids_ogna:${a.id}'),
+          open: !isCollapsed,
+          builder: (_) => _branchColumn(inner),
+        ));
+        continue;
       }
       for (final f in tree.roots) {
         tiles.addAll(branch(tree, f, depth));

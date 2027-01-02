@@ -38,6 +38,7 @@ import '../notifications/reminder_scheduler_service.dart' show reminderScheduler
 import 'assignment_codec.dart';
 import 'assignment_store.dart';
 import '../../core/utils/clock_format.dart';
+import '../../core/utils/just_added.dart';
 
 export 'assignment_codec.dart' show AssignmentStatus, AssignmentAct, AssignmentCodec;
 export 'assignment_store.dart' show AssignmentView, dueHasTime;
@@ -225,6 +226,7 @@ class AssignmentService {
     final ck = [for (final c in checklist) if (c.trim().isNotEmpty) c.trim()];
     for (final to in assignees) {
       final id = AssignmentCodec.newId();
+      JustAdded.mark(Added.assignment, id);
       final ev = 'created:$id';
       // Файлы — копией у себя (у каждого поручения свои) и вложениями.
       final kept = await _keepFiles(id, files);

@@ -79,6 +79,7 @@ import '../../widgets/ui/motion_widgets.dart';
 import '../../widgets/ui/wheel_pickers.dart';
 import '../../core/utils/motion.dart';
 import '../calendar/join_meeting.dart';
+import '../../widgets/ui/live_rows.dart';
 
 part 'my_day_overview.dart';
 part 'my_day_board.dart';

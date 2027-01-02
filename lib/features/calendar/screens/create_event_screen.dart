@@ -62,6 +62,7 @@ import '../../../core/errors/error_text.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/ui/motion_widgets.dart';
 import '../../../widgets/ui/app_dialog.dart';
+import '../../../core/utils/just_added.dart';
 
 class CreateEventScreen extends ConsumerStatefulWidget {
   /// Письмо-источник (если создаём из письма)
@@ -1430,6 +1431,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
         }
         return;
       }
+      JustAdded.mark(Added.event, '${event.accountId}|$localId');
       await db.into(db.calendarEvents).insert(
         CalendarEventsCompanion.insert(
           id: localId,

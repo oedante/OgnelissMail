@@ -24,6 +24,7 @@ import '../mail/dav/dav_pim_service.dart' show DavChanged;
 import '../mail/engine/mail_engine_service.dart';
 import '../notifications/reminder_scheduler_service.dart';
 import '../sync/sync_service.dart';
+import '../../core/utils/just_added.dart';
 
 final taskActionsProvider = Provider<TaskActionsService>((ref) => TaskActionsService(ref));
 
@@ -61,6 +62,7 @@ class TaskActionsService {
     String? linkedEmailSubject,
   }) async {
     final id = const Uuid().v4();
+    JustAdded.mark(Added.task, '$accountId|$id');
     await _db.into(_db.tasks).insert(TasksCompanion.insert(
           id: id,
           accountId: accountId,

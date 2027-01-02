@@ -62,6 +62,7 @@ import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/bottom_notices.dart';
 import '../../../widgets/ui/motion_widgets.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 /// Умные списки.
 enum TaskList { myDay, planned, important, all, mail, completed }
@@ -143,6 +144,12 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   final _searchCtrl = TextEditingController();
   /// Смахнутые строки — скрыты до прихода обновления из базы.
   final Set<String> _hidden = {};
+
+  /// Из них ушли под пальцем: место сомкнул сам свайп.
+  final Set<String> _swept = {};
+
+  /// Отмечены только что, база ещё пишет.
+  final Map<String, bool> _ticked = {};
   String? _pendingOpen;
   String? _pendingOpenAccount;
 
@@ -241,17 +248,17 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     return Scaffold(
       appBar: TextScaleCapBar(child: AppBar(
-        title: _searchActive
+        title: FadeOnChange(value: _searchActive, child: _searchActive
             ? TextField(
                 controller: _searchCtrl,
                 autofocus: true,
                 decoration: InputDecoration(hintText: l10n.tr('search'), border: InputBorder.none, filled: false),
                 onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
               )
-            : Text(l10n.tasksLabel),
+            : Text(l10n.tasksLabel)),
         actions: [
-          if (_searchActive)
-            IconButton(
+          FadeOnChange(value: _searchActive, child: _searchActive
+            ? IconButton(
               tooltip: l10n.tr('close'),
               icon: const Icon(AppIcons.close),
               onPressed: () => setState(() {
@@ -260,8 +267,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 _searchCtrl.clear();
               }),
             )
-          else
-            SectionSearchButton(onTap: () => setState(() => _searchActive = true)),
+            : SectionSearchButton(onTap: () => setState(() => _searchActive = true))),
           AppMenuButton<String>(
             onSelected: (v) async {
               switch (v) {
@@ -331,14 +337,14 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 ),
               ),
               Expanded(
-                child: TaskEditor(
+                child: FadeOnChange(value: pane.gen, child: TaskEditor(
                   key: ValueKey('pane_${pane.gen}'),
                   task: pane.task,
                   draft: pane.draft,
                   accountId: pane.accountId,
                   dirty: _paneDirty,
                   onDone: () => setState(() => _pane = null),
-                ),
+                )),
               ),
             ]),
           ),
@@ -360,6 +366,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           _listChips(l10n, counts),
           Expanded(
             child: async.when(
+              // После каждой правки список перечитывается — прежний при этом
+              // остаётся на месте (02.01.2027: мигал пустым).
+              skipLoadingOnReload: true,
               loading: () => const LoadingCenter(),
               error: (e, _) => Center(child: Text(shownErrorText(e, l10n))),
               data: (_) => RefreshIndicator(
@@ -488,21 +497,20 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         break;
     }
 
+    _ticked.removeWhere((key, done) => !all.any((t) => _key(t) == key && t.isDone != done));
     final nonEmpty = sections.where((s) => s.$2.isNotEmpty).toList();
-    if (nonEmpty.isEmpty) return _empty(l10n, theme);
-
     final accounts = ref.watch(accountsProvider);
     final labels = ref.watch(accountLabelsProvider);
     final multi = ref.watch(calendarScopeProvider).length > 1;
-    final children = <Widget>[];
+    final rows = <LiveRow>[];
     for (final s in nonEmpty) {
       if (s.$1.isNotEmpty) {
         // Раздел — полосой, как в боковом меню (10.10.2026).
-        children.add(SectionBand(title: s.$1, count: s.$2.length, color: s.$3));
+        rows.add(LiveRow('band_${s.$1}', SectionBand(title: s.$1, count: s.$2.length, color: s.$3)));
       }
       for (final (i, t) in s.$2.indexed) {
         // На телефоне раздел — карточкой, как день в ленте писем.
-        children.add(CanvasCard(
+        rows.add(LiveRow(_key(t), twin: (t.accountId, t.title, t.dueDate), CanvasCard(
           key: ValueKey(_key(t)),
           top: i == 0,
           bottom: i == s.$2.length - 1,
@@ -511,19 +519,27 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             l10n: l10n,
             mailbox: multi ? EmailListTile.accountMarkOf(accounts, t.accountId, labels: labels) : null,
             isShared: _isShared(t.accountId),
+            done: _ticked[_key(t)],
             onToggle: () => _toggle(t),
             onStar: () => ref.read(taskActionsProvider).toggleImportant(t.accountId, t.id),
             onTap: () => _openEditor(task: t),
-            onDelete: () => _delete(t, l10n),
+            onDelete: () => _delete(t, l10n, swiped: true),
             onLongPress: (tileCtx) => _peek(tileCtx, t, l10n),
           ),
-        ));
+        )));
       }
     }
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(bottom: Space.xl),
-      children: children,
+    return LiveRows(
+      scope: (_list, _search),
+      rows: rows,
+      swept: _swept,
+      builder: (context, rows) => rows.isEmpty
+          ? _empty(l10n, theme)
+          : ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: Space.xl),
+              children: rows,
+            ),
     );
   }
 
@@ -546,17 +562,36 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     unawaited(HapticFeedback.lightImpact());
     final l10n = AppLocalizations.of(context);
     final actions = ref.read(taskActionsProvider);
-    final done = !t.isDone;
-    await actions.setDone(t.accountId, t.id, done);
+    final done = !(_ticked[_key(t)] ?? t.isDone);
+    // Галочка — под пальцем, а не когда ответит база; потом строка уходит.
+    setState(() => _ticked[_key(t)] = done);
+    var ok = false;
+    try {
+      await actions.setDone(t.accountId, t.id, done);
+      ok = true;
+    } finally {
+      // Обычную отметку снимет список, когда база ответит; повторяющаяся
+      // задача осталась в нём с новым сроком.
+      if (!ok || t.isRepeating) _ticked.remove(_key(t));
+      if (mounted) setState(() {});
+    }
     // Повторяющаяся задача: выполненная тут же появляется со следующим
     // сроком — объяснить, что произошло.
     if (done && t.isRepeating) showInlineNotice(l10n.tr('taskNextOccurrence'));
   }
 
-  Future<void> _delete(TaskModel t, AppLocalizations l10n) async {
-    setState(() => _hidden.add(_key(t)));
+  Future<void> _delete(TaskModel t, AppLocalizations l10n, {bool swiped = false}) async {
+    setState(() {
+      _hidden.add(_key(t));
+      if (swiped) _swept.add(_key(t));
+    });
     await deleteTaskWithUndo(ref.read(taskActionsProvider), t.accountId, t.id, l10n);
-    if (mounted) setState(() => _hidden.remove(_key(t)));
+    if (mounted) {
+      setState(() {
+        _hidden.remove(_key(t));
+        _swept.remove(_key(t));
+      });
+    }
   }
 
   Future<void> _clearCompleted(AppLocalizations l10n, List<TaskModel> all) async {

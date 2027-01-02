@@ -43,7 +43,6 @@ import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../mail/providers/mail_providers.dart';
 import '../../../services/sync/sync_service.dart' show syncServiceProvider;
 import '../../../l10n/app_localizations.dart';
-import '../../../widgets/common/animated_appearance.dart';
 import 'package:go_router/go_router.dart';
 import '../../../widgets/common/adaptive_layout.dart';
 import '../../../widgets/common/shared_mailbox_badge.dart';
@@ -69,6 +68,8 @@ import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/ui/motion_widgets.dart';
 import '../../../widgets/ui/letter_index.dart';
 import '../../../widgets/ui/vip_badge.dart';
+import '../../../core/utils/just_added.dart';
+import '../../../widgets/ui/live_rows.dart';
 
 class ContactsScreen extends ConsumerStatefulWidget {
   const ContactsScreen({super.key});
@@ -465,8 +466,12 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                                   title: letter,
                                   background: Colors.transparent,
                                   count: group.length > 1 ? group.length : null),
-                              CanvasCard(child: Column(children: [
-                              for (final (j, c) in group.indexed) ...[
+                              CanvasCard(child: LiveRows(
+                              scope: (letter, _search),
+                              builder: (context, rows) => Column(children: rows),
+                              rows: [
+                              for (final (j, c) in group.indexed)
+                                LiveRow(contactPinKey(c), Column(children: [
                                 _ContactTile(
                                   contact: c,
                                   l10n: l10n,
@@ -482,7 +487,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                                 // ленте писем и настройках.
                                 if (j < group.length - 1)
                                   const RowDivider(indent: Space.l + 44 + Space.m),
-                              ],
+                              ])),
                               ])),
                             ],
                           );
@@ -893,8 +898,9 @@ class _ContactTile extends ConsumerWidget {
         ?.isSharedMailbox ??
         false;
     // Строки контактов не «проявляются» при прокрутке — только сразу.
-    return AnimatedAppearance(
-      play: false,
+    return JustAddedGlow(
+      kind: Added.contact,
+      id: '${contact.accountId}|${contact.id}',
       child: SharedMailboxStripe(isShared: isShared, child: _buildTile(context, ref)),
     );
   }

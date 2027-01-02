@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">As pastas não são mais baixadas. Mensagens delas neste dispositivo: {n}. Excluí-las deste dispositivo? Elas continuam no servidor, e a pesquisa no servidor as encontrará.</string>
     <string name="folderDropKeep">Manter</string>
     <string name="folderDropDelete">Excluir do dispositivo</string>
-    <string name="wideMailFit">Ajustar mensagens largas à tela</string>
-    <string name="wideMailFitDesc">Reduz de imediato as mensagens mais largas que a tela. Desativado: a mensagem abre em tamanho normal, com o tamanho de texto que você escolheu, e um botão “Ajustar à largura” fica acima dela</string>
+    <string name="wideMailFit">Mostrar tabelas largas por inteiro</string>
+    <string name="wideMailFitDesc">Reduzir de imediato as mensagens com uma tabela mais larga do que o ecrã. Desativado: o texto mantém o tamanho normal, a tabela desliza para o lado e surge por cima o botão «Ajustar à largura»</string>
     <string name="folderCleanup">Remover e-mails de pastas não sincronizadas</string>
     <string name="folderCleanupTitle">Remover e-mails de pastas não sincronizadas?</string>
     <string name="folderCleanupBody">As pastas com a sincronização desativada ({folders}) têm {n} mensagens neste dispositivo. Elas serão excluídas apenas deste dispositivo: continuam no servidor, e a pesquisa no servidor as encontrará. Rascunhos e mensagens com alterações não enviadas são mantidos.</string>
@@ -4813,4 +4813,13 @@
     <string name="planForAll">com os destinatários</string>
     <string name="planOffersSetting">Sugerir tarefa ou reunião</string>
     <string name="planOffersSettingDesc">Quando escreve uma data na mensagem: “12 de março”, “sexta às 15:00”</string>
+    <string name="apPresetMalachite">Malaquita</string>
+    <string name="errOccurrenceEdit">O servidor não permite alterar uma única ocorrência. Altere toda a série ou faça isso no Outlook</string>
+    <string name="weatherNoDescription">Sem descrição</string>
+    <string name="myDayNextMeeting">Próxima reunião</string>
+    <string name="myDayViewOverview">Visão geral</string>
+    <string name="myDayView">Visualização do dia</string>
+    <string name="myDayLetters">E-mails e atribuições</string>
+    <string name="myDayPrevDay">Dia anterior</string>
+    <string name="myDayNextDay">Próximo dia</string>
 </resources>

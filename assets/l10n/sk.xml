@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Priečinky sa už nesťahujú. Správ z nich v tomto zariadení: {n}. Odstrániť ich z tohto zariadenia? Zostanú na serveri a vyhľadávanie na serveri ich nájde.</string>
     <string name="folderDropKeep">Ponechať</string>
     <string name="folderDropDelete">Odstrániť zo zariadenia</string>
-    <string name="wideMailFit">Prispôsobiť široké správy šírke obrazovky</string>
-    <string name="wideMailFitDesc">Správy širšie ako obrazovka sa hneď zmenšia. Vypnuté: správa sa otvorí v bežnej veľkosti podľa vašej veľkosti textu a nad ňou bude tlačidlo „Prispôsobiť šírke“</string>
+    <string name="wideMailFit">Zobraziť široké tabuľky celé</string>
+    <string name="wideMailFitDesc">Hneď zmenšiť správu s tabuľkou širšou ako obrazovka. Vypnuté: text má bežnú veľkosť, tabuľka sa posúva do strany a nad správou je tlačidlo „Prispôsobiť šírke“</string>
     <string name="folderCleanup">Odstrániť správy z nesynchronizovaných priečinkov</string>
     <string name="folderCleanupTitle">Odstrániť správy z nesynchronizovaných priečinkov?</string>
     <string name="folderCleanupBody">Priečinky s vypnutou synchronizáciou ({folders}) majú v tomto zariadení {n} správ. Odstránia sa iba z tohto zariadenia: zostanú na serveri a vyhľadávanie na serveri ich nájde. Koncepty a správy s neodoslanými zmenami sa ponechajú.</string>
@@ -4846,4 +4846,13 @@
     <string name="planForAll">s príjemcami</string>
     <string name="planOffersSetting">Navrhovať úlohu alebo schôdzku</string>
     <string name="planOffersSettingDesc">Keď v správe napíšete dátum, napríklad 12.03. 15:00</string>
+    <string name="apPresetMalachite">Malachit</string>
+    <string name="errOccurrenceEdit">Server nedokáže zmeniť jediné opakovanie. Zmeňte celú sériu alebo to urobte v Outlooku</string>
+    <string name="weatherNoDescription">Bez popisu</string>
+    <string name="myDayNextMeeting">Najbližšia schôdzka</string>
+    <string name="myDayViewOverview">Prehľad</string>
+    <string name="myDayView">Zobrazenie dňa</string>
+    <string name="myDayLetters">E-maily a úlohy</string>
+    <string name="myDayPrevDay">Predchádzajúci deň</string>
+    <string name="myDayNextDay">Nasledujúci deň</string>
 </resources>

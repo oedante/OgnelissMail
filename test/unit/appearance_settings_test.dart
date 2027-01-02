@@ -1,5 +1,5 @@
 // «Оформление» (1.9.x, просьба владельца 31.10.2026): выбор сохраняется в
-// настройках и переживает перезапуск, по умолчанию — прежний вид, анимация
+// настройках и переживает перезапуск, по умолчанию — «Малахит», анимация
 // открытия письма выключена и уступает «Уменьшить движение».
 
 import 'package:flutter_test/flutter_test.dart';
@@ -13,16 +13,16 @@ Future<SettingsNotifier> _notifier([Map<String, Object> values = const {}]) asyn
 }
 
 void main() {
-  test('по умолчанию — «Классика», обычная плотность, анимация открытия письма включена (1.10.1)', () async {
+  test('по умолчанию — «Малахит» (02.01.2027), обычная плотность, анимация открытия письма включена (1.10.1)', () async {
     final s = (await _notifier()).state;
-    expect(s.themePreset, ThemePreset.classic);
+    expect(s.themePreset, ThemePreset.malachite);
     expect(s.accentColor, isNull);
     // Лёгкий оттенок — по умолчанию (владелец 27.12.2026).
     expect(s.listTint, ListTint.subtle);
     expect(s.corners, CornerSize.medium);
     expect(s.listDensity, ListDensity.normal);
-    expect(s.appearance(), const Appearance(tint: ListTint.subtle));
-    expect(s.appearance().classicColors, isTrue);
+    expect(s.appearance(), const Appearance(preset: ThemePreset.malachite, tint: ListTint.subtle));
+    expect(s.appearance().classicColors, isFalse);
   });
 
   test('выбор сохраняется и читается заново', () async {
@@ -56,15 +56,15 @@ void main() {
     expect(n.state.appearance(systemNoAnimations: true).openAnimation, isFalse);
   });
 
-  test('неизвестная тема — «Классика», номер вне списка — ближайший вариант', () async {
+  test('неизвестная тема — «Малахит», номер вне списка — ближайший вариант', () async {
     final s = (await _notifier({'s_theme_preset': 'neon', 's_list_tint': 99, 's_corners': -3, 's_density': 42})).state;
-    expect(s.themePreset, ThemePreset.classic);
+    expect(s.themePreset, ThemePreset.malachite);
     expect(s.listTint, ListTint.soft);
     expect(s.corners, CornerSize.small);
     expect(s.listDensity, ListDensity.comfortable);
   });
 
-  test('сброс настроек возвращает прежний вид', () async {
+  test('сброс настроек возвращает вид по умолчанию', () async {
     final n = await _notifier({
       's_theme_preset': 'midnight',
       's_accent': 0xFF8E3FB5,
@@ -75,7 +75,7 @@ void main() {
     });
     await n.resetAll();
     final again = SettingsNotifier(await SharedPreferences.getInstance()).state;
-    expect(again.appearance(), const Appearance(tint: ListTint.subtle));
+    expect(again.appearance(), const Appearance(preset: ThemePreset.malachite, tint: ListTint.subtle));
   });
 
   test('плотность: строки превью', () {

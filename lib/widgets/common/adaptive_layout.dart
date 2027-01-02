@@ -27,6 +27,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/theme/app_theme.dart' show AppColors;
 import '../navigation/app_bottom_bar.dart';
 
 class Breakpoints {
@@ -395,7 +396,18 @@ class PaneSplitter extends StatefulWidget {
   /// vertical — высоту (полоса горизонтальная).
   final Axis axis;
 
-  const PaneSplitter({super.key, required this.onDrag, this.onDragEnd, this.onReset, this.axis = Axis.horizontal});
+  /// Без линии, пока не навели и не тянут: слева — панель на холсте, справа —
+  /// край рабочей поверхности, он и есть граница.
+  final bool quiet;
+
+  const PaneSplitter({
+    super.key,
+    required this.onDrag,
+    this.onDragEnd,
+    this.onReset,
+    this.axis = Axis.horizontal,
+    this.quiet = false,
+  });
 
   @override
   State<PaneSplitter> createState() => _PaneSplitterState();
@@ -423,7 +435,9 @@ class _PaneSplitterState extends State<PaneSplitter> {
           ? theme.colorScheme.primary
           : _hover
               ? theme.colorScheme.primary.withValues(alpha: 0.5)
-              : theme.dividerColor,
+              : widget.quiet
+                  ? Colors.transparent
+                  : theme.colorScheme.outlineVariant,
     );
     return MouseRegion(
       cursor: across ? SystemMouseCursors.resizeColumn : SystemMouseCursors.resizeRow,
@@ -447,7 +461,8 @@ class _PaneSplitterState extends State<PaneSplitter> {
         // Фон полосы — фон окна: без него под разделителем просвечивало то,
         // что ниже (на снимках — чёрная полоса, оценка интерфейса 12.11.2026).
         child: ColoredBox(
-          color: theme.scaffoldBackgroundColor,
+          // Между списком и письмом — цвета их общей поверхности.
+          color: widget.quiet ? theme.scaffoldBackgroundColor : AppColors.listFill(context),
           child: SizedBox(
             width: across ? 9 : null,
             height: across ? null : 9,

@@ -56,8 +56,9 @@ void main() {
       expect(d.clipped, isTrue);
       final body = bodyOf(d.html);
       expect(body, contains('<style>.x{color:red}</style>'));
-      expect(body, contains('<table width="600"><tbody><tr><td><p>Абзац 0.'));
-      expect(body, endsWith('</p></td></tr></tbody></table>'));
+      expect(body, contains('<table width="600" data-og-w="600"><tbody><tr><td><p>Абзац 0.'));
+      // Дальше — только правила ширины (MailFluidWidth).
+      expect(body.split('<style>@media').first, endsWith('</p></td></tr></tbody></table>'));
       expect(body, isNot(contains('Подвал')));
     });
 

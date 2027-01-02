@@ -10,6 +10,8 @@ import 'package:drift/drift.dart' hide Column;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/work_surface.dart';
+import '../../../widgets/ui/search_decoration.dart';
 import 'package:flutter/services.dart';
 import '../widgets/person_card.dart';
 import '../widgets/contact_editor.dart';
@@ -85,7 +87,6 @@ final _contactRowProvider = StreamProvider.autoDispose.family<Contact?, (String,
 
 class _ContactsScreenState extends ConsumerState<ContactsScreen> {
   String _search = '';
-  bool _searchOpen = false;
   final _searchCtrl = TextEditingController();
   String _filter = 'all'; // all, frequent, company
   final _listController = ScrollController();
@@ -281,24 +282,12 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     final tight = phone && context.isLargeText;
     final selected = _selectedNow();
     return Scaffold(
-      // Список — на белом, как лента писем (1.6.40, замечание 19.10.2026:
-      // «контакты и поле поиска не соответствуют остальному интерфейсу»).
-      backgroundColor: AppColors.listFill(context),
+      // Как лента писем (1.6.40, замечание 19.10.2026: «контакты и поле поиска
+      // не соответствуют остальному интерфейсу»): карточки на фоне экрана.
+      backgroundColor: CanvasCard.background(context),
       appBar: TextScaleCapBar(child: AppBar(
         title: BarTitle(l10n.contactsLabel),
         actions: [
-          if (phone)
-            IconButton(
-              icon: Icon(_searchOpen ? AppIcons.close : AppIcons.search),
-              tooltip: _searchOpen ? l10n.tr('close') : l10n.search,
-              onPressed: () => setState(() {
-                _searchOpen = !_searchOpen;
-                if (!_searchOpen && _search.isNotEmpty) {
-                  _searchCtrl.clear();
-                  _onSearch('');
-                }
-              }),
-            ),
           // Крупный шрифт на телефоне: от названия экрана оставалось «Ко…» —
           // «Мой контакт» и «Дубли» уходят в меню (01.01.2027).
           if (!tight) ...[
@@ -352,38 +341,30 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
       )),
       // На планшете/десктопе — список слева, карточка контакта справа.
       // На телефоне AdaptiveLayout показывает только список (как раньше).
-      body: AdaptiveLayout(
+      body: WorkSurface(
+        beside: true,
+        child: AdaptiveLayout(
         widthKey: 'contacts',
         showDetail: selected != null,
         detailBody: selected != null ? _ContactDetailsPane(contact: selected, l10n: l10n) : null,
         placeholder: EmptyState(icon: AppIcons.person, title: l10n.tr('contactSelectPrompt')),
         body: Column(
         children: [
-          // Поиск — в стиле полей приложения: заливка, скругление, без рамки
-          // (тема); крестик очищает. Телефон — по значку в шапке (просьба
-          // владельца 12.11.2026: «на телефоне везде значок»).
-          if (!phone || _searchOpen || _search.isNotEmpty)
+          // Поиск — полем и на телефоне (концепция «Малахит», 02.01.2027).
           Padding(
-            padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xs),
+            padding: EdgeInsets.fromLTRB(phone ? Space.m : Space.l, Space.s, phone ? Space.m : Space.l, Space.xs),
             child: TextField(
               controller: _searchCtrl,
-              autofocus: phone && _searchOpen && _search.isEmpty,
               textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: l10n.search,
-                prefixIcon: const Icon(AppIcons.search),
-                isDense: true,
-                suffixIcon: _search.isEmpty
+              decoration: searchDecoration(
+                context,
+                hint: l10n.search,
+                onClear: _search.isEmpty
                     ? null
-                    : IconButton(
-                        tooltip: l10n.tr('clear'),
-                        icon: const Icon(AppIcons.close, size: 20),
-                        onPressed: () {
-                          _searchCtrl.clear();
-                          _onSearch('');
-                          setState(() => _searchOpen = false);
-                        },
-                      ),
+                    : () {
+                        _searchCtrl.clear();
+                        _onSearch('');
+                      },
               ),
               onChanged: _onSearch,
             ),
@@ -482,7 +463,9 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                               SectionBand.light(
                                   key: top ? ValueKey('contactsBand_$index') : null,
                                   title: letter,
+                                  background: Colors.transparent,
                                   count: group.length > 1 ? group.length : null),
+                              CanvasCard(child: Column(children: [
                               for (final (j, c) in group.indexed) ...[
                                 _ContactTile(
                                   contact: c,
@@ -500,6 +483,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                                 if (j < group.length - 1)
                                   const RowDivider(indent: Space.l + 44 + Space.m),
                               ],
+                              ])),
                             ],
                           );
                         },
@@ -517,7 +501,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
           ),
         ],
       ),
-      ),
+      )),
       // На телефоне «Новый контакт» — в центре нижней панели.
       floatingActionButton: AppBottomBar.inUse(context) ? null : AppFab(
         tooltip: AppLocalizations.of(context).tr('create'),
@@ -778,11 +762,14 @@ class _GalSection extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SectionBand.light(
           title: l10n.tr('contactsDirectoryBand'),
+          background: Colors.transparent,
           count: rows.length > 1 ? rows.length : null),
-      for (final (j, p) in rows.indexed) ...[
-        _GalTile(person: p, l10n: l10n),
-        if (j < rows.length - 1) const RowDivider(indent: Space.l + 44 + Space.m),
-      ],
+      CanvasCard(child: Column(children: [
+        for (final (j, p) in rows.indexed) ...[
+          _GalTile(person: p, l10n: l10n),
+          if (j < rows.length - 1) const RowDivider(indent: Space.l + 44 + Space.m),
+        ],
+      ])),
       if (searching)
         Padding(
           padding: const EdgeInsets.fromLTRB(Space.l, Space.m, Space.l, Space.m),
@@ -951,8 +938,10 @@ class _ContactTile extends ConsumerWidget {
     final photosOn = ref.watch(moduleSettingsProvider).showContactPhotos;
     // Полный номер — раньше короткого внутреннего (2.7.5).
     final phone = PhoneActions.callNumber([contact.phoneWork, contact.phoneMobile]);
-    return Material(
+    return SelectedRow(
+      selected: selected,
       color: selected ? scheme.secondaryContainer : Colors.transparent,
+      behind: Colors.transparent,
       // Удержание — карточка контакта «как в Telegram» (1.6.47): позвонить,
       // написать, скопировать, изменить; палец можно довести до кнопки.
       child: QuickLongPress(

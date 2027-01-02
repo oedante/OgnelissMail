@@ -70,6 +70,27 @@ void main() {
     expect(WeatherApi.parseMet('{"properties":{"timeseries":[]}}'), isNull);
   });
 
+  test('точный код рисунка хранится рядом с видом погоды; незнакомый — нет', () {
+    final start = DateTime(2026, 11, 7, 10);
+    final f = WeatherApi.parseMet(_met(start), now: start.add(const Duration(minutes: 70)))!;
+    expect(f.now.symbol, 'fair_day');
+    expect(f.hours.map((p) => p.symbol).take(3), ['lightrainshowers_day', 'heavyrainandthunder', 'sleet']);
+    final odd = WeatherApi.parseMet(_met(start).replaceAll('fair_day', '../evil'), now: start.add(const Duration(minutes: 70)))!;
+    expect(odd.now.symbol, isNull);
+  });
+
+  test('наименьшая и наибольшая — за сутки города, а не телефона', () {
+    // 22:30 в Лондоне 7 ноября — в Москве уже 01:30 восьмого: точка 20:00 UTC
+    // (−1,4) там — вчерашняя.
+    final start = DateTime.utc(2026, 11, 7, 20);
+    final now = start.add(const Duration(hours: 2, minutes: 30));
+    WeatherForecast at(String zone) => WeatherApi.parseMet(_met(start), now: now, zone: zone)!;
+    expect((at('Europe/London').min, at('Europe/London').max), (-1.4, 4.4));
+    expect((at('Europe/Moscow').min, at('Europe/Moscow').max), (0.2, 4.4));
+    expect(at('Europe/Moscow').now.temp, at('Europe/London').now.temp, reason: 'сейчас — одно и то же');
+    expect(at('Нет/Такого').now.temp, 2.6, reason: 'незнакомый пояс — по времени телефона');
+  });
+
   test('поиск города: название, область и страна; координаты до сотых', () {
     const body = '[{"lat":"55.7505412","lon":"37.6174782","name":"Москва",'
         '"display_name":"Москва, Центральный федеральный округ, Россия"},'

@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">התיקיות אינן מורדות עוד. הודעות מהן במכשיר זה: {n}. למחוק אותן מהמכשיר? הן נשארות בשרת, וחיפוש בשרת ימצא אותן.</string>
     <string name="folderDropKeep">השאר</string>
     <string name="folderDropDelete">מחק מהמכשיר</string>
-    <string name="wideMailFit">התאם הודעות רחבות למסך</string>
-    <string name="wideMailFitDesc">הקטנה מיידית של הודעות רחבות מהמסך. כבוי: ההודעה נפתחת בגודל רגיל עם גודל הטקסט שלך, ומעליה כפתור \"התאם לרוחב\"</string>
+    <string name="wideMailFit">הצגת טבלאות רחבות במלואן</string>
+    <string name="wideMailFitDesc">הקטנה מיידית של הודעה עם טבלה רחבה מהמסך. כבוי: הטקסט נשאר בגודל רגיל, הטבלה נגללת הצידה, ומעל ההודעה מופיע הכפתור ”התאם לרוחב”</string>
     <string name="folderCleanup">הסרת הודעות מתיקיות שאינן מסונכרנות</string>
     <string name="folderCleanupTitle">להסיר הודעות מתיקיות שאינן מסונכרנות?</string>
     <string name="folderCleanupBody">בתיקיות שהסנכרון שלהן כבוי ({folders}) יש {n} הודעות במכשיר זה. הן יימחקו מהמכשיר הזה בלבד: הן נשארות בשרת, וחיפוש בשרת ימצא אותן. טיוטות והודעות עם שינויים שלא נשלחו יישמרו.</string>
@@ -4838,4 +4838,13 @@
     <string name="planForAll">עם הנמענים</string>
     <string name="planOffersSetting">הצעת משימה או פגישה</string>
     <string name="planOffersSettingDesc">כשכותבים תאריך בהודעה, למשל 12.03 15:00</string>
+    <string name="apPresetMalachite">מלכיט</string>
+    <string name="errOccurrenceEdit">השרת אינו מאפשר לשנות מופע בודד. יש לשנות את כל הסדרה או לעשות זאת ב-Outlook</string>
+    <string name="weatherNoDescription">ללא תיאור</string>
+    <string name="myDayNextMeeting">הפגישה הבאה</string>
+    <string name="myDayViewOverview">סקירה</string>
+    <string name="myDayView">תצוגת היום</string>
+    <string name="myDayLetters">הודעות ומשימות</string>
+    <string name="myDayPrevDay">היום הקודם</string>
+    <string name="myDayNextDay">היום הבא</string>
 </resources>

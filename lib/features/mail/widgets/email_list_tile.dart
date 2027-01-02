@@ -19,6 +19,7 @@ import '../providers/conversation_mute.dart';
 import '../../../services/notifications/account_notify_mode.dart' show ConversationNotify;
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/work_surface.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
@@ -106,7 +107,16 @@ class EmailListTile extends ConsumerWidget {
   /// «В архив»…): свайпом их с диктором не сделать.
   final Map<String, VoidCallback> spokenActions;
 
+  /// Строка внутри карточки дня (телефон, концепция «Малахит»): поля 12
+  /// вместо 16 и цвет карточки.
+  final bool inCard;
+
+  /// Линия под строкой от начала текста — между письмами одного дня.
+  final bool divider;
+
   const EmailListTile({
+    this.inCard = false,
+    this.divider = false,
     this.showLaterTime = false,
     this.showControlDue = false,
     this.timeOnly = false,
@@ -373,9 +383,6 @@ class EmailListTile extends ConsumerWidget {
       if (muted)
         Padding(padding: const EdgeInsets.only(left: Space.xs),
             child: Icon(AppIcons.notifications_off, size: 15, color: AppColors.mutedText(context))),
-      if (email.hasAttachments)
-        Padding(padding: const EdgeInsets.only(left: Space.xs),
-            child: Icon(AppIcons.attach_file, size: 15, color: AppColors.mutedText(context))),
       if (email.isFlagged)
         Padding(padding: const EdgeInsets.only(left: Space.xs),
             child: Icon(AppIcons.flag, size: 15, fill: 1, color: AppColors.errorText(context))),
@@ -429,15 +436,16 @@ class EmailListTile extends ConsumerWidget {
     // Фон строки: лента — цвета поверхности (белая в светлой теме), выбранное
     // письмо — заливкой secondaryContainer, правило «подсветить» и
     // непрочитанное — лёгким оттенком поверх фона ленты.
-    final listBg = AppColors.listFill(context);
+    final edge = inCard ? Space.m : Space.l;
+    final listBg = inCard ? AppColors.rowCard(context) : AppColors.listFill(context);
     final rowColor = isSelected
         ? theme.colorScheme.secondaryContainer
         : hlColor != null
             ? Color.alphaBlend(hlColor, listBg)
-            : (isUnread
-                // 0,035 было почти не видно (14.11.2026).
-                ? Color.alphaBlend(theme.colorScheme.primary.withValues(alpha: 0.07), listBg)
-                : listBg);
+            // Непрочитанное — точкой, жирным и временем цвета темы, без
+            // заливки (концепция «Малахит», 02.01.2027): залитая строка
+            // сливалась с фоном между карточками.
+            : listBg;
 
     // Экранному диктору — вся строка одной фразой: сначала то, что глазами
     // видно по точке и жирному (новое письмо), потом от кого, тема, начало
@@ -488,8 +496,10 @@ class EmailListTile extends ConsumerWidget {
       // Строка непрозрачная, цвета ленты (1.6.25): под ней панель свайпа, и
       // прозрачная строка пропускала её цвет. Между строками — тонкая линия
       // от начала текста, как в настройках (лента без линий сливалась).
-      child: Material(
+      child: SelectedRow(
+        selected: isSelected && !isInSelectionMode,
         color: rowColor,
+        behind: listBg,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -527,7 +537,7 @@ class EmailListTile extends ConsumerWidget {
                       onLongPress: onAvatarLongPress ?? onLongPress,
                       tracker: onAvatarLongPress == null ? holdTracker : avatarHoldTracker,
                       child: Padding(
-                      padding: const EdgeInsets.only(left: Space.l, right: Space.m),
+                      padding: EdgeInsets.only(left: edge, right: Space.m),
                       child: _avatarSlot(
                         compact,
                         isInSelectionMode
@@ -581,7 +591,7 @@ class EmailListTile extends ConsumerWidget {
                     // Центр точки — на краю круга под 45° (r·(1 − √½) от угла).
                     if (!isInSelectionMode && isUnread)
                       Positioned(
-                        left: Space.l + dens.avatarRadius * 0.2929 - 6,
+                        left: edge + dens.avatarRadius * 0.2929 - 6,
                         top: (compact ? (Sizes.tapTarget - avatarSize) / 2 : 0) + dens.avatarRadius * 0.2929 - 6,
                         child: IgnorePointer(
                           child: Container(
@@ -650,6 +660,13 @@ class EmailListTile extends ConsumerWidget {
                                           ),
                               ),
                               const SizedBox(width: Space.s),
+                              // Вложение — у времени (концепция «Малахит»): видно
+                              // сразу, а строка превью длиннее.
+                              if (email.hasAttachments)
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(end: Space.xs),
+                                  child: Icon(AppIcons.attach_file, size: 15, color: AppColors.mutedText(context)),
+                                ),
                               Text(
                                 timeText,
                                 style: theme.textTheme.bodySmall?.copyWith(
@@ -809,17 +826,20 @@ class EmailListTile extends ConsumerWidget {
                       ),
                     ),
 
-                    const SizedBox(width: Space.s),
+                    const SizedBox(width: Space.m),
                   ],
                 ),
               ),
             )),
-            // Линия между строками — только в высококонтрастной теме (1.8.0,
-            // «воздушный» вид: строки разделяют поля, как в Ogneliss Dialer).
-            if (OgnelissLook.of(context).outlined)
+            // Линия между письмами одного дня — от начала текста ([divider]);
+            // в высококонтрастной теме — под каждой строкой.
+            if (divider || OgnelissLook.of(context).outlined)
               Padding(
-                padding: EdgeInsets.only(left: Space.l + avatarSize + Space.m),
-                child: Divider(height: 1, thickness: 1, color: theme.colorScheme.outlineVariant),
+                padding: EdgeInsetsDirectional.only(start: edge + avatarSize + Space.m, end: divider ? Space.m : 0),
+                child: Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: OgnelissLook.of(context).outlined ? theme.colorScheme.outlineVariant : theme.dividerTheme.color),
               ),
           ],
         ),

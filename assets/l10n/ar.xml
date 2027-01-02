@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">لم تعد المجلدات تُنزَّل. الرسائل منها على هذا الجهاز: {n}. هل تريد حذفها من هذا الجهاز؟ تبقى على الخادم، وسيعثر عليها البحث في الخادم.</string>
     <string name="folderDropKeep">إبقاء</string>
     <string name="folderDropDelete">حذف من الجهاز</string>
-    <string name="wideMailFit">ملاءمة الرسائل العريضة للشاشة</string>
-    <string name="wideMailFitDesc">تصغير الرسائل الأعرض من الشاشة فورًا. عند الإيقاف: تُفتح الرسالة بالحجم العادي وبحجم نصك، ويظهر فوقها زر \"ملاءمة العرض\"</string>
+    <string name="wideMailFit">عرض الجداول العريضة كاملة</string>
+    <string name="wideMailFitDesc">تصغير الرسالة التي تحتوي على جدول أعرض من الشاشة فورًا. عند الإيقاف: يبقى النص بحجمه العادي، ويمكن تمرير الجدول جانبيًا، ويظهر زر «ملاءمة العرض» فوق الرسالة</string>
     <string name="folderCleanup">إزالة رسائل المجلدات غير المتزامنة</string>
     <string name="folderCleanupTitle">إزالة رسائل المجلدات غير المتزامنة؟</string>
     <string name="folderCleanupBody">في المجلدات المعطّلة مزامنتها ({folders}) توجد {n} رسالة على هذا الجهاز. ستُحذف من هذا الجهاز فقط: تبقى على الخادم، وسيعثر عليها البحث في الخادم. تُحفظ المسودات والرسائل التي بها تغييرات غير مرسلة.</string>
@@ -4916,4 +4916,13 @@
     <string name="planForAll">مع المستلمين</string>
     <string name="planOffersSetting">اقتراح مهمة أو اجتماع</string>
     <string name="planOffersSettingDesc">عندما تكتب تاريخًا في الرسالة، مثل 12.03 15:00</string>
+    <string name="apPresetMalachite">ملكيت</string>
+    <string name="errOccurrenceEdit">لا يتيح الخادم تغيير تكرار واحد. غيّر السلسلة كاملة أو نفّذ ذلك في Outlook</string>
+    <string name="weatherNoDescription">بدون وصف</string>
+    <string name="myDayNextMeeting">الاجتماع القادم</string>
+    <string name="myDayViewOverview">نظرة عامة</string>
+    <string name="myDayView">عرض اليوم</string>
+    <string name="myDayLetters">الرسائل والتكليفات</string>
+    <string name="myDayPrevDay">اليوم السابق</string>
+    <string name="myDayNextDay">اليوم التالي</string>
 </resources>

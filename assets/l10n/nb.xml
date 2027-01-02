@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Mappene lastes ikke lenger ned. Meldinger fra dem på denne enheten: {n}. Vil du slette dem fra denne enheten? De blir liggende på serveren, og serversøk finner dem.</string>
     <string name="folderDropKeep">Behold</string>
     <string name="folderDropDelete">Slett fra enheten</string>
-    <string name="wideMailFit">Tilpass brede meldinger til skjermen</string>
-    <string name="wideMailFitDesc">Forminsk meldinger som er bredere enn skjermen, med én gang. Av: meldingen åpnes i vanlig størrelse med tekststørrelsen din, og en «Tilpass til bredde»-knapp vises over den</string>
+    <string name="wideMailFit">Vis brede tabeller i sin helhet</string>
+    <string name="wideMailFitDesc">Forminsk meldinger med en tabell som er bredere enn skjermen, med en gang. Av: teksten har vanlig størrelse, tabellen rulles sidelengs, og knappen «Tilpass til bredde» vises over meldingen</string>
     <string name="folderCleanup">Fjern meldinger fra usynkroniserte mapper</string>
     <string name="folderCleanupTitle">Fjerne meldinger fra usynkroniserte mapper?</string>
     <string name="folderCleanupBody">Mapper med synkronisering slått av ({folders}) har {n} meldinger på denne enheten. De slettes bare fra denne enheten: de blir liggende på serveren, og serversøk finner dem. Utkast og meldinger med usendte endringer beholdes.</string>
@@ -4813,4 +4813,13 @@
     <string name="planForAll">med mottakerne</string>
     <string name="planOffersSetting">Foreslå oppgave eller møte</string>
     <string name="planOffersSettingDesc">Når du skriver en dato i meldingen, for eksempel 12.03 15:00</string>
+    <string name="apPresetMalachite">Malakitt</string>
+    <string name="errOccurrenceEdit">Serveren kan ikke endre én enkelt forekomst. Endre hele serien, eller gjør det i Outlook</string>
+    <string name="weatherNoDescription">Ingen beskrivelse</string>
+    <string name="myDayNextMeeting">Neste møte</string>
+    <string name="myDayViewOverview">Oversikt</string>
+    <string name="myDayView">Dagsvisning</string>
+    <string name="myDayLetters">E-poster og oppdrag</string>
+    <string name="myDayPrevDay">Forrige dag</string>
+    <string name="myDayNextDay">Neste dag</string>
 </resources>

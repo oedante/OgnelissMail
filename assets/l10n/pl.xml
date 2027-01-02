@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Foldery nie są już pobierane. Wiadomości z nich na tym urządzeniu: {n}. Usunąć je z tego urządzenia? Pozostaną na serwerze, a wyszukiwanie na serwerze je znajdzie.</string>
     <string name="folderDropKeep">Zachowaj</string>
     <string name="folderDropDelete">Usuń z urządzenia</string>
-    <string name="wideMailFit">Dopasuj szerokie wiadomości do ekranu</string>
-    <string name="wideMailFitDesc">Od razu zmniejszaj wiadomości szersze niż ekran. Wyłączone: wiadomość otwiera się w normalnym rozmiarze z wybraną wielkością tekstu, a nad nią pojawia się przycisk „Dopasuj do szerokości”</string>
+    <string name="wideMailFit">Szerokie tabele w całości</string>
+    <string name="wideMailFitDesc">Od razu zmniejszaj wiadomość z tabelą szerszą niż ekran. Wyłączone: tekst ma zwykły rozmiar, tabelę przewija się w bok, a nad wiadomością jest przycisk „Dopasuj do szerokości”</string>
     <string name="folderCleanup">Usuń pocztę z niesynchronizowanych folderów</string>
     <string name="folderCleanupTitle">Usunąć pocztę z niesynchronizowanych folderów?</string>
     <string name="folderCleanupBody">Foldery z wyłączoną synchronizacją ({folders}) — wiadomości na tym urządzeniu: {n}. Zostaną usunięte tylko z tego urządzenia: pozostaną na serwerze, a wyszukiwanie na serwerze je znajdzie. Wersje robocze i wiadomości z niewysłanymi zmianami zostaną zachowane.</string>
@@ -4867,4 +4867,13 @@
     <string name="planForAll">z odbiorcami</string>
     <string name="planOffersSetting">Proponuj zadanie lub spotkanie</string>
     <string name="planOffersSettingDesc">Gdy w wiadomości wpiszesz datę, na przykład 12.03, 15:00</string>
+    <string name="apPresetMalachite">Malachit</string>
+    <string name="errOccurrenceEdit">Serwer nie pozwala zmienić jednego wystąpienia. Zmień całą serię lub zrób to w Outlooku</string>
+    <string name="weatherNoDescription">Bez opisu</string>
+    <string name="myDayNextMeeting">Najbliższe spotkanie</string>
+    <string name="myDayViewOverview">Przegląd</string>
+    <string name="myDayView">Widok dnia</string>
+    <string name="myDayLetters">Wiadomości i zlecenia</string>
+    <string name="myDayPrevDay">Poprzedni dzień</string>
+    <string name="myDayNextDay">Następny dzień</string>
 </resources>

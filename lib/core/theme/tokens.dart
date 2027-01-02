@@ -92,7 +92,7 @@ abstract final class Sizes {
   static const avatar = 40.0;
   static const avatarLarge = 48.0;
   /// Кнопка «Написать».
-  static const composeButton = 56.0;
+  static const composeButton = 52.0;
   /// Кнопка нижней панели — пилюля.
   static const panelPillWidth = 56.0;
   static const panelPillHeight = 32.0;

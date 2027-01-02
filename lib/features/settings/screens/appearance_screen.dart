@@ -36,6 +36,7 @@ import '../../../widgets/ui/app_dialog.dart';
 
 /// Подписи цветовых тем.
 String presetLabel(AppLocalizations l10n, ThemePreset p) => l10n.tr(switch (p) {
+  ThemePreset.malachite => 'apPresetMalachite',
   ThemePreset.classic => 'apPresetClassic',
   ThemePreset.sky => 'apPresetSky',
   ThemePreset.ocean => 'apPresetOcean',

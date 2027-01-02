@@ -3044,6 +3044,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen>
                             ? MailHtmlView(
                                 document: _quoteDoc!,
                                 allowRemoteImages: false,
+                                textScale: MailHtmlView.textScaleOf(context),
                                 onLink: (url, text) => LinkOpener.open(context, url,
                                     linkText: text, accountId: _fromAccount?.id),
                               )

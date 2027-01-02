@@ -102,7 +102,8 @@ void main() {
     final prefs = await prefsOf();
     final db = (await t.runAsync(() => seed(accounts: 3, unread: const [2, 1, 1])))!;
     await pumpShell(t, db: db, prefs: prefs, size: const Size(390, 844));
-    await t.tap(find.byTooltip('Поиск').hitTestable().first);
+    // Поле поиска — первой строкой ленты («Малахит», 02.01.2027).
+    await t.tap(find.byKey(const ValueKey('mail_search_field')).hitTestable());
     await settle(t);
     expect(find.text('В ящике Иван Петров'), findsOneWidget);
     expect(find.text('Все поля'), findsOneWidget);

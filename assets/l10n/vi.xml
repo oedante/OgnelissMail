@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Các thư mục này không còn được tải xuống. Số thư của chúng trên thiết bị: {n}. Xóa chúng khỏi thiết bị này? Thư vẫn còn trên máy chủ và tìm kiếm trên máy chủ vẫn tìm thấy.</string>
     <string name="folderDropKeep">Giữ lại</string>
     <string name="folderDropDelete">Xóa khỏi thiết bị</string>
-    <string name="wideMailFit">Vừa thư rộng với màn hình</string>
-    <string name="wideMailFitDesc">Thu nhỏ ngay những thư rộng hơn màn hình. Khi tắt: thư mở với kích thước bình thường theo cỡ chữ của bạn, kèm nút “Vừa chiều rộng” phía trên</string>
+    <string name="wideMailFit">Hiện trọn bảng rộng</string>
+    <string name="wideMailFitDesc">Thu nhỏ ngay thư có bảng rộng hơn màn hình. Khi tắt: chữ giữ cỡ bình thường, bảng cuộn ngang và phía trên thư có nút “Vừa chiều rộng”</string>
     <string name="folderCleanup">Xóa thư của thư mục không đồng bộ</string>
     <string name="folderCleanupTitle">Xóa thư của thư mục không đồng bộ?</string>
     <string name="folderCleanupBody">Các thư mục đã tắt đồng bộ ({folders}) có {n} thư trên thiết bị này. Chúng sẽ chỉ bị xóa khỏi thiết bị này: thư vẫn còn trên máy chủ và tìm kiếm trên máy chủ vẫn tìm thấy. Thư nháp và thư có thay đổi chưa gửi sẽ được giữ lại.</string>
@@ -4786,4 +4786,13 @@
     <string name="planForAll">cùng người nhận</string>
     <string name="planOffersSetting">Gợi ý việc cần làm hoặc cuộc họp</string>
     <string name="planOffersSettingDesc">Khi bạn viết ngày trong thư, ví dụ 12.03 15:00</string>
+    <string name="apPresetMalachite">Malachit</string>
+    <string name="errOccurrenceEdit">Máy chủ không đổi được riêng một lần lặp. Hãy đổi cả chuỗi hoặc làm việc này trong Outlook</string>
+    <string name="weatherNoDescription">Không có mô tả</string>
+    <string name="myDayNextMeeting">Cuộc họp tiếp theo</string>
+    <string name="myDayViewOverview">Tổng quan</string>
+    <string name="myDayView">Kiểu xem trong ngày</string>
+    <string name="myDayLetters">Thư và việc giao</string>
+    <string name="myDayPrevDay">Ngày trước</string>
+    <string name="myDayNextDay">Ngày sau</string>
 </resources>

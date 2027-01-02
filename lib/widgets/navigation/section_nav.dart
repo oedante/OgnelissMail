@@ -103,7 +103,7 @@ class SectionNav extends ConsumerWidget {
                       maxLines: 1,
                       style: theme.textTheme.labelSmall?.copyWith(
                         fontWeight: selected ? FontWeight.w700 : null,
-                        color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
+                        color: selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant,
                       )),
                   ),
                 ),
@@ -126,6 +126,8 @@ class SectionNav extends ConsumerWidget {
           key: ValueKey('section_$key'),
           dense: true,
           selected: selected,
+          selectedTileColor: scheme.secondaryContainer,
+          selectedColor: scheme.onSecondaryContainer,
           leading: Icon(icon, size: 22),
           title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
           shape: RoundedRectangleBorder(borderRadius: Radii.chipAll),
@@ -143,6 +145,7 @@ class SectionNav extends ConsumerWidget {
           // одному из них или начать новое.
           child: FilledButton.icon(
             key: const ValueKey('section_compose'),
+            style: FilledButton.styleFrom(shape: Radii.capsuleShape, minimumSize: const Size(64, Sizes.tapTarget)),
             onPressed: minimized == 0
                 ? () => go('/compose', push: true)
                 : () => showMinimizedLetters(context, ref),

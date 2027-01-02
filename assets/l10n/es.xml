@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Las carpetas ya no se descargan. Mensajes suyos en este dispositivo: {n}. ¿Eliminarlos de este dispositivo? Siguen en el servidor y la búsqueda en el servidor los encontrará.</string>
     <string name="folderDropKeep">Conservar</string>
     <string name="folderDropDelete">Eliminar del dispositivo</string>
-    <string name="wideMailFit">Ajustar los mensajes anchos a la pantalla</string>
-    <string name="wideMailFitDesc">Reduce de inmediato los mensajes más anchos que la pantalla. Desactivado: el mensaje se abre con su tamaño normal y con el tamaño de texto que hayas elegido, con un botón «Ajustar al ancho» encima</string>
+    <string name="wideMailFit">Mostrar completas las tablas anchas</string>
+    <string name="wideMailFitDesc">Reduce de inmediato los mensajes con una tabla más ancha que la pantalla. Desactivado: el texto mantiene su tamaño normal, la tabla se desplaza hacia los lados y encima aparece el botón «Ajustar al ancho»</string>
     <string name="folderCleanup">Quitar correo de carpetas sin sincronizar</string>
     <string name="folderCleanupTitle">¿Quitar correo de carpetas sin sincronizar?</string>
     <string name="folderCleanupBody">Las carpetas con la sincronización desactivada ({folders}) tienen {n} mensajes en este dispositivo. Se eliminarán solo de este dispositivo: siguen en el servidor y la búsqueda en el servidor los encontrará. Los borradores y los mensajes con cambios sin enviar se conservan.</string>
@@ -4813,4 +4813,13 @@
     <string name="planForAll">con los destinatarios</string>
     <string name="planOffersSetting">Sugerir una tarea o reunión</string>
     <string name="planOffersSettingDesc">Cuando escribe una fecha en el mensaje: «12 de marzo», «viernes a las 15:00»</string>
+    <string name="apPresetMalachite">Malaquita</string>
+    <string name="errOccurrenceEdit">El servidor no permite cambiar una sola repetición. Cambie toda la serie o hágalo en Outlook</string>
+    <string name="weatherNoDescription">Sin descripción</string>
+    <string name="myDayNextMeeting">Próxima reunión</string>
+    <string name="myDayViewOverview">Resumen</string>
+    <string name="myDayView">Vista del día</string>
+    <string name="myDayLetters">Correos y encargos</string>
+    <string name="myDayPrevDay">Día anterior</string>
+    <string name="myDayNextDay">Día siguiente</string>
 </resources>

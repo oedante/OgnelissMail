@@ -23,6 +23,7 @@ import '../../services/notifications/notification_router.dart';
 import '../../services/calendar/quick_create_service.dart' show quickCreateProvider;
 import '../../core/theme/app_icons.dart';
 import 'app_bottom_bar.dart';
+import '../common/work_surface.dart';
 import 'system_strip.dart';
 import 'panel_requests.dart';
 import '../ui/action_sheet.dart';
@@ -76,7 +77,7 @@ class MainShell extends ConsumerStatefulWidget {
   /// Лента писем и контакты — на заливке списка, остальные разделы — на
   /// фоне экрана (их Scaffold — без своего цвета).
   static Color rootBackground(BuildContext context, String path) => switch (path) {
-        '/mail' || '/contacts' => AppColors.listFill(context),
+        '/mail' || '/contacts' => CanvasCard.background(context),
         _ => Theme.of(context).scaffoldBackgroundColor,
       };
 
@@ -360,7 +361,11 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
                       key: const ValueKey('section_panel'),
                       width: 248,
                       child: Material(
-                        color: theme.colorScheme.surfaceContainerLow,
+                        // Панель и рабочая область — на одном холсте, без
+                        // линии между ними (концепция «Малахит»).
+                        color: WorkSurface.on(context)
+                            ? theme.scaffoldBackgroundColor
+                            : theme.colorScheme.surfaceContainerLow,
                         child: const SafeArea(
                           right: false,
                           child: Align(
@@ -370,7 +375,7 @@ class _MainShellState extends ConsumerState<MainShell> with WidgetsBindingObserv
                         ),
                       ),
                     ),
-                    const VerticalDivider(thickness: 1, width: 1),
+                    if (!WorkSurface.on(context)) const VerticalDivider(thickness: 1, width: 1),
                   ],
                   // Смена раздела — тем же сдвигом вбок, что и открытие
                   // письма (переход экрана из темы). Второй слой — проявление

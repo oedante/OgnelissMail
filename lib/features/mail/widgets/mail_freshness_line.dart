@@ -49,6 +49,11 @@ class MailFreshnessLine extends ConsumerStatefulWidget {
   /// писем уже пришло — «Загрузка писем: N» вместо времени обновления.
   final int? loading;
 
+  /// Почта свежая — сначала [tail] (ящик и адрес), время обновления после
+  /// него (концепция «Малахит»: под названием папки — ящик). Не обновляется,
+  /// нет сети, идёт загрузка — как прежде, сначала об этом.
+  final bool tailFirst;
+
   const MailFreshnessLine({
     super.key,
     required this.accounts,
@@ -58,6 +63,7 @@ class MailFreshnessLine extends ConsumerStatefulWidget {
     this.okColor,
     this.maxLines = 1,
     this.loading,
+    this.tailFirst = false,
   });
 
   @override
@@ -175,10 +181,16 @@ class _MailFreshnessLineState extends ConsumerState<MailFreshnessLine> with Widg
               child: Icon(AppIcons.check_circle, fill: 1, size: (base?.fontSize ?? 11) + 4, color: widget.okColor),
             ),
           ),
-        TextSpan(text: text, style: statusStyle),
-        if (widget.tail.isNotEmpty) ...[
-          const TextSpan(text: '  ·  '),
+        if (widget.tailFirst && ok && widget.tail.isNotEmpty) ...[
           ...widget.tail,
+          const TextSpan(text: '  ·  '),
+          TextSpan(text: text, style: statusStyle),
+        ] else ...[
+          TextSpan(text: text, style: statusStyle),
+          if (widget.tail.isNotEmpty) ...[
+            const TextSpan(text: '  ·  '),
+            ...widget.tail,
+          ],
         ],
       ]),
       maxLines: widget.maxLines,

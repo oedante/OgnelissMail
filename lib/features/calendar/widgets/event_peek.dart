@@ -16,7 +16,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
@@ -28,10 +27,10 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/calendar/meeting_link_service.dart';
 import '../../../services/mail/engine/mail_engine_service.dart';
 import '../../../services/mail/own_addresses.dart';
-import '../../../widgets/common/inline_notice.dart' show showInlineError;
 import '../../../widgets/common/peek_card.dart';
 import '../../mail/providers/mail_providers.dart' show accountsProvider;
 import '../calendar_event_actions.dart';
+import '../join_meeting.dart';
 
 /// Показать карточку встречи у пальца (место строки календарю неизвестно).
 Future<void> showEventPeek(
@@ -83,7 +82,7 @@ Future<void> showEventPeek(
         PeekAction(
           icon: AppIcons.videocam,
           label: l10n.tr('peekJoin'),
-          onTap: () => unawaited(_join(link, l10n)),
+          onTap: () => unawaited(joinMeeting(link, l10n)),
         ),
       if (!ask) ...[
         PeekAction(
@@ -106,7 +105,7 @@ Future<void> showEventPeek(
         PeekAction(icon: AppIcons.copy_all, label: l10n.tr('duplicateEvent'), onTap: onDuplicate),
         PeekAction(icon: AppIcons.share, label: l10n.tr('share'), onTap: () => unawaited(CalendarEventActions.share(context, e))),
         if (link != null)
-          PeekAction(icon: AppIcons.videocam, label: l10n.tr('peekJoin'), onTap: () => unawaited(_join(link, l10n))),
+          PeekAction(icon: AppIcons.videocam, label: l10n.tr('peekJoin'), onTap: () => unawaited(joinMeeting(link, l10n))),
       ]),
       if (ask)
         PeekGroup(title: l10n.tr('peekGroupAnswer'), items: [
@@ -124,20 +123,6 @@ Future<void> showEventPeek(
       ]),
     ],
   );
-}
-
-Future<void> _join(String link, AppLocalizations l10n) async {
-  final uri = Uri.tryParse(link);
-  var ok = false;
-  if (uri != null) {
-    try {
-      ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {}
-  }
-  if (!ok) {
-    showInlineError(l10n.tr('cannotOpenFile').replaceAll('{e}', link),
-        log: 'ссылка встречи не открылась (${uri?.host ?? 'не адрес'})');
-  }
 }
 
 class _EventCard extends StatelessWidget {

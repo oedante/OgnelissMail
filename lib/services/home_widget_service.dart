@@ -573,8 +573,8 @@ class HomeWidgetService {
         null => '',
       };
 
-  /// Рисунок фоном карточки — widget_sky_<имя> (tool/dev/weather_art/widget.py),
-  /// по тем же правилам, что карточка «Сейчас» (weatherLayers).
+  /// Рисунок фоном карточки — widget_sky_<имя> (tool/dev/weather_art/office.py):
+  /// один на вид погоды, точных кодов виджет не знает.
   @visibleForTesting
   static String weatherSky(WeatherKind? kind, {required bool night, required double temp}) {
     final disc = night ? '_night' : (temp <= -5 ? '_cold' : '');

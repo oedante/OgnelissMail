@@ -52,7 +52,7 @@ void main() {
     testWidgets('короткое название — обычным размером', (t) async {
       await _pump(t, bar('Задачи'));
       final size = text(t, 'Задачи').text.style!.fontSize;
-      expect(size, Theme.of(t.element(find.byType(AppBar))).appBarTheme.titleTextStyle?.fontSize ?? size);
+      expect(size, 22);
     });
 
     testWidgets('длинное — мельче, но целиком', (t) async {

@@ -173,11 +173,6 @@ extension _MyDayTimeline on _MyDayScreenState {
     if (nowH < fromH) fromH = nowH.floorToDouble();
     if (nowH + 0.5 > toH) toH = (nowH + 1).ceilToDouble().clamp(1, 24);
 
-    final timed = [
-      for (final s in _slots(context, d, now, l10n))
-        if (s.at != null) s,
-    ]..sort((a, b) => a.at!.compareTo(b.at!));
-
     final timeline = _tlTimeline(context, items, free, markers, fromH, toH, now, today, l10n);
     final trayView = _tlTray(context, tray, l10n, muted);
     // Поручения со сроком сегодня — чипами рядом с событиями на весь день.
@@ -228,7 +223,9 @@ extension _MyDayTimeline on _MyDayScreenState {
       final wide = c.maxWidth >= Breakpoints.tablet;
       final header = Padding(
         padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, 0),
-        child: _nowCard(context, d, timed, now, l10n),
+        // На телефоне высота — шкале: встреча и погода коротко.
+        child: _dayTop(context, d, _dayOf(now), now, l10n,
+            width: c.maxWidth - (wide ? 340 : 0) - 2 * Space.m, compact: !wide),
       );
       if (wide) {
         return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

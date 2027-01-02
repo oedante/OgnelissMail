@@ -40,7 +40,10 @@ class HeaderStyleNotifier extends Notifier<AccountHeaderStyle> {
   AccountHeaderStyle build() {
     final v = ref.read(sharedPrefsProvider).getString(_kHeaderStyle);
     return AccountHeaderStyle.values.firstWhere((s) => s.name == v,
-        orElse: () => AccountHeaderStyle.tint);
+        // Обычная шапка (концепция «Малахит», 02.01.2027): чей ящик, видно по
+        // портрету, названию и адресу под названием папки. Выбранный стиль
+        // сохраняется.
+        orElse: () => AccountHeaderStyle.none);
   }
 
   Future<void> set(AccountHeaderStyle s) async {

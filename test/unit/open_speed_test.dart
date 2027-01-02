@@ -235,8 +235,9 @@ void main() {
       expect(html, contains('min-width:min-content'));
     });
 
-    test('широкое письмо вписывается', () {
-      final doc = MailHtmlDocument.build('<div style="width:800px">x</div>', allowRemoteImages: false);
+    test('широкая таблица с данными вписывается', () {
+      const row = '<tr><td>Дата</td><td>Счёт</td><td>Сумма</td><td>Срок</td></tr>';
+      final doc = MailHtmlDocument.build('<table style="width:800px">$row$row</table>', allowRemoteImages: false);
       // По умолчанию (1.5.11) — обычный масштаб, вписывание — кнопкой.
       MailHtmlView.fitWide = false;
       expect(MailHtmlView.initialFit(doc, 360), isNull);

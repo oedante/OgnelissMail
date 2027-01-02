@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
+import 'package:ogneliss/core/theme/appearance.dart';
 import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/account_model.dart' show AccountType;
 import 'package:ogneliss/data/models/contact_model.dart' show ContactSource;
@@ -162,7 +163,9 @@ Future<void> _settle(WidgetTester tester) async {
 /// устройстве его берут из системного шрифта, а в тесте — из DejaVu.
 const _dots = 'ReadmeDots';
 ThemeData _theme(bool dark) {
-  final t = dark ? AppTheme.darkTheme(1.0) : AppTheme.lightTheme(1.0);
+  // Основной вид приложения («Малахит», 02.01.2027).
+  const look = Appearance(preset: ThemePreset.malachite);
+  final t = dark ? AppTheme.darkTheme(1.0, appearance: look) : AppTheme.lightTheme(1.0, appearance: look);
   return t.copyWith(textTheme: t.textTheme.apply(fontFamilyFallback: const [_dots]));
 }
 

@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Folder-folder tersebut tidak lagi diunduh. Email darinya di perangkat ini: {n}. Hapus dari perangkat ini? Email tetap ada di server, dan pencarian server akan menemukannya.</string>
     <string name="folderDropKeep">Simpan</string>
     <string name="folderDropDelete">Hapus dari perangkat</string>
-    <string name="wideMailFit">Sesuaikan email lebar dengan layar</string>
-    <string name="wideMailFitDesc">Langsung perkecil email yang lebih lebar dari layar. Nonaktif: email dibuka dengan ukuran normal sesuai ukuran teks Anda, dengan tombol “Sesuaikan lebar” di atasnya</string>
+    <string name="wideMailFit">Tampilkan tabel lebar seutuhnya</string>
+    <string name="wideMailFitDesc">Langsung perkecil pesan dengan tabel yang lebih lebar dari layar. Nonaktif: teks tetap berukuran normal, tabel digulir ke samping, dan tombol “Sesuaikan lebar” muncul di atas pesan</string>
     <string name="folderCleanup">Hapus email dari folder yang tidak disinkronkan</string>
     <string name="folderCleanupTitle">Hapus email dari folder yang tidak disinkronkan?</string>
     <string name="folderCleanupBody">Folder dengan sinkronisasi nonaktif ({folders}) memiliki {n} email di perangkat ini. Email akan dihapus hanya dari perangkat ini: tetap ada di server, dan pencarian server akan menemukannya. Draf dan email dengan perubahan yang belum terkirim tetap disimpan.</string>
@@ -4786,4 +4786,13 @@
     <string name="planForAll">dengan penerima</string>
     <string name="planOffersSetting">Sarankan tugas atau rapat</string>
     <string name="planOffersSettingDesc">Saat Anda menulis tanggal di pesan, misalnya 12.03 15:00</string>
+    <string name="apPresetMalachite">Malakit</string>
+    <string name="errOccurrenceEdit">Server tidak dapat mengubah satu pengulangan saja. Ubah seluruh seri atau lakukan di Outlook</string>
+    <string name="weatherNoDescription">Tanpa keterangan</string>
+    <string name="myDayNextMeeting">Rapat berikutnya</string>
+    <string name="myDayViewOverview">Ikhtisar</string>
+    <string name="myDayView">Tampilan hari</string>
+    <string name="myDayLetters">Email dan penugasan</string>
+    <string name="myDayPrevDay">Hari sebelumnya</string>
+    <string name="myDayNextDay">Hari berikutnya</string>
 </resources>

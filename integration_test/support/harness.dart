@@ -8,6 +8,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:ogneliss/core/theme/app_theme.dart';
 import 'package:ogneliss/core/utils/ui_quiet.dart';
+import 'package:ogneliss/features/mail/widgets/mail_html_view.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/widgets/common/ui_zoom.dart';
 
@@ -57,9 +59,10 @@ Future<AppLocalizations> loadStrings([String lang = 'ru']) => AppLocalizations.l
 void setUiZoom(double zoom) => UiZoom.current = zoom;
 
 /// Размер текста письма, который выбрал бы экран письма при системном
-/// шрифте ×1 (MailHtmlView.textScaleOf): масштаб интерфейса текст письма не
-/// уменьшает.
-double mailTextScaleFor(double zoom) => (((1.0 / zoom).clamp(0.8, 3.0)) * 20).roundToDouble() / 20;
+/// шрифте ×1 (MailHtmlView.textScaleOf): масштаб интерфейса действует и на
+/// письмо, но на экране текст не мельче [MailHtmlView.minShown].
+double mailTextScaleFor(double zoom) =>
+    (math.max(1.0, MailHtmlView.minShown / zoom).clamp(0.8, 3.0) * 20).roundToDouble() / 20;
 
 /// Логическая ширина экрана (без масштаба интерфейса).
 double screenWidth(WidgetTester tester) => tester.view.physicalSize.width / tester.view.devicePixelRatio;

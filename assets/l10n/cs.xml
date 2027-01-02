@@ -577,8 +577,8 @@
     <string name="folderDropBodyAll">Složky se už nestahují. Zpráv z nich v tomto zařízení: {n}. Smazat je z tohoto zařízení? Zůstanou na serveru a vyhledávání na serveru je najde.</string>
     <string name="folderDropKeep">Ponechat</string>
     <string name="folderDropDelete">Smazat ze zařízení</string>
-    <string name="wideMailFit">Přizpůsobit široké zprávy obrazovce</string>
-    <string name="wideMailFitDesc">Hned zmenšit zprávy širší než obrazovka. Vypnuto: zpráva se otevře v běžné velikosti s vaší velikostí textu a nad ní bude tlačítko „Přizpůsobit šířce“</string>
+    <string name="wideMailFit">Zobrazit široké tabulky celé</string>
+    <string name="wideMailFitDesc">Hned zmenšit zprávu s tabulkou širší než obrazovka. Vypnuto: text má běžnou velikost, tabulka se posouvá do strany a nad zprávou je tlačítko „Přizpůsobit šířce“</string>
     <string name="folderCleanup">Odebrat poštu z nesynchronizovaných složek</string>
     <string name="folderCleanupTitle">Odebrat poštu z nesynchronizovaných složek?</string>
     <string name="folderCleanupBody">Složky s vypnutou synchronizací ({folders}) — zpráv v tomto zařízení: {n}. Smažou se jen z tohoto zařízení: zůstanou na serveru a vyhledávání na serveru je najde. Koncepty a zprávy s neodeslanými změnami se zachovají.</string>
@@ -4846,4 +4846,13 @@
     <string name="planForAll">s příjemci</string>
     <string name="planOffersSetting">Navrhovat úkol nebo schůzku</string>
     <string name="planOffersSettingDesc">Když ve zprávě napíšete datum, například 12.03. 15:00</string>
+    <string name="apPresetMalachite">Malachit</string>
+    <string name="errOccurrenceEdit">Server neumí změnit jediné opakování. Změňte celou sérii, nebo to proveďte v Outlooku</string>
+    <string name="weatherNoDescription">Bez popisu</string>
+    <string name="myDayNextMeeting">Nejbližší schůzka</string>
+    <string name="myDayViewOverview">Přehled</string>
+    <string name="myDayView">Zobrazení dne</string>
+    <string name="myDayLetters">E-maily a úkoly</string>
+    <string name="myDayPrevDay">Předchozí den</string>
+    <string name="myDayNextDay">Následující den</string>
 </resources>

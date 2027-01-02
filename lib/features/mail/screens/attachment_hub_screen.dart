@@ -21,6 +21,7 @@ import 'dart:isolate';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/ui/search_decoration.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -643,20 +644,15 @@ class _AttachmentHubScreenState extends ConsumerState<AttachmentHubScreen> with 
             child: TextField(
               controller: _searchController,
               textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: l10n.tr('filesSearchHint'),
-                prefixIcon: const Icon(AppIcons.search),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? IconButton(
-                        tooltip: l10n.tr('clear'),
-                        icon: const Icon(AppIcons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _searchQuery = '');
-                        })
-                    : null,
-                border: OutlineInputBorder(borderRadius: Radii.chipAll),
-                isDense: true,
+              decoration: searchDecoration(
+                context,
+                hint: l10n.tr('filesSearchHint'),
+                onClear: _searchQuery.isEmpty
+                    ? null
+                    : () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = '');
+                      },
               ),
               onChanged: (v) => setState(() => _searchQuery = v.trim().toLowerCase()),
             ),

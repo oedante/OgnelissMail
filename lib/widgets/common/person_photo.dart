@@ -159,7 +159,8 @@ class PhotoRing extends StatelessWidget {
 /// Цвета кружка с буквой (фото нет). «Воздушный» вид (1.8.0, как Ogneliss
 /// Dialer): светлая заливка оттенком человека, буква — тем же оттенком,
 /// темнее (в тёмной теме — светлее). Высокий контраст — как раньше:
-/// насыщенный круг и белая буква.
+/// насыщенный круг и белая буква. Пастель ярче с 02.01.2027 (концепция
+/// «Малахит»: люди в ленте различимы с одного взгляда).
 ({Color fill, Color letter}) avatarTones(BuildContext context, Color base) {
   final theme = Theme.of(context);
   if (OgnelissLook.of(context).outlined) return (fill: base, letter: const Color(0xFFFFFFFF));
@@ -171,7 +172,14 @@ class PhotoRing extends StatelessWidget {
     );
   }
   return (
-    fill: Color.alphaBlend(base.withValues(alpha: 0.16), surface),
-    letter: Color.lerp(base, const Color(0xFF000000), 0.25)!,
+    fill: pastelOf(base),
+    letter: Color.lerp(base, const Color(0xFF000000), 0.45)!,
   );
+}
+
+/// Светлая пастель оттенка [base]: насыщенность выше, чем у смеси с белым, —
+/// смесь приглушённого тона выходила сероватой.
+Color pastelOf(Color base) {
+  final h = HSLColor.fromColor(base);
+  return h.withSaturation((h.saturation * 1.35).clamp(0.42, 0.8)).withLightness(0.88).toColor();
 }

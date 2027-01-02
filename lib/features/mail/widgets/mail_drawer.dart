@@ -19,6 +19,7 @@ import 'dart:math' show max, min;
 import '../../../core/theme/app_icons.dart';
 
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/work_surface.dart';
 import '../../../widgets/ui/confirm_dialog.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../widgets/common/ui_zoom.dart';
@@ -468,7 +469,9 @@ class MailDrawer extends ConsumerWidget {
       );
     });
     if (docked) {
-      return Material(color: theme.colorScheme.surfaceContainerLow, child: content);
+      return Material(
+          color: WorkSurface.on(context) ? theme.scaffoldBackgroundColor : theme.colorScheme.surfaceContainerLow,
+          child: content);
     }
     return Drawer(width: width, child: content);
   }
@@ -2100,15 +2103,20 @@ class _FolderTile extends StatelessWidget {
     final inTree = onToggle != null;
 
     // Правая кнопка мыши — меню папки, как по удержанию (14.11.2026).
-    return Material(
+    // Выбранная — скруглённой плашкой с полями, а не полосой во всю ширину.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.s),
+      child: Material(
       color: isSelected ? theme.colorScheme.secondaryContainer : Colors.transparent,
+      borderRadius: Radii.chipAll,
+      clipBehavior: Clip.antiAlias,
       child: SecondaryTap(
         onTap: onLongPressAt != null ? () => onLongPressAt!(peekAnchorOf(context)) : null,
         child: ListTile(
         // «Выбрано» — для экранного чтения; вид — цветом, как был.
         selected: isSelected,
         contentPadding:
-            EdgeInsetsDirectional.only(start: Space.l + level * 18.0, end: inTree ? Space.xs : Space.l),
+            EdgeInsetsDirectional.only(start: Space.s + level * 18.0, end: inTree ? 0 : Space.s),
         leading: Icon(icon, size: 22, color: isSelected ? theme.colorScheme.primary : null),
         title: Text(
           label,
@@ -2172,7 +2180,7 @@ class _FolderTile extends StatelessWidget {
         onLongPress: onLongPressAt != null ? () => onLongPressAt!(peekAnchorOf(context)) : null,
       ),
       ),
-    );
+    ));
   }
 }
 

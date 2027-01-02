@@ -88,16 +88,16 @@ private func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
 }
 
 // Фон — как подложка «Мой день» в приложении (чисто белый выделялся, 10.10.2026).
-private let cBg = dyn(0xE6EBF2, 0x181D23)
-private let cCard = dyn(0xF5F7FA, 0x232A33)
-private let cDivider = dyn(0xDCE2EA, 0x2C343E)
-private let cText = dyn(0x1F2329, 0xE2E4E8)
-private let cSub = dyn(0x5B6470, 0x9AA3AE)
-private let cMuted = dyn(0x6F7782, 0x858E99)
-private let cAccent = dyn(0x2A63A6, 0x8AB1E6)
-private let cOnAccent = dyn(0xFFFFFF, 0x10223A)
+private let cBg = dyn(0xE4EDE9, 0x101D2D)
+private let cCard = dyn(0xF6FAF8, 0x192B39)
+private let cDivider = dyn(0xD3E0DB, 0x2C434E)
+private let cText = dyn(0x172E31, 0xF6FAF9)
+private let cSub = dyn(0x415958, 0xB4C8C9)
+private let cMuted = dyn(0x5A706F, 0x8FA6A8)
+private let cAccent = dyn(0x075E57, 0xA2E8C7)
+private let cOnAccent = dyn(0xFFFFFF, 0x0D352E)
 private let cTask = dyn(0x3F6E4B, 0x8CC59A)
-private let cTabSel = dyn(0xD6E3F4, 0x2B3B50)
+private let cTabSel = dyn(0xCDEBDD, 0x214849)
 // Выходные в календарях (18.11.2026, просьба владельца «выделить выходные дни»).
 private let cWeekend = dyn(0xB3261E, 0xF2B8B5)
 // «Не обновлялось с …» (1.6.48).

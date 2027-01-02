@@ -108,7 +108,8 @@ void main() {
   });
 
   testWidgets('подпись Outlook в две колонки: слова левой колонки не рвутся', (t) async {
-    await _show(t, _signature);
+    // Буквы тестового шрифта — квадраты 16 px: два самых длинных слова рядом.
+    await _show(t, _signature, width: 440);
     for (final text in [
       'Алексей Овсянников',
       'Главный специалист,',

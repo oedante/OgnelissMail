@@ -201,7 +201,7 @@ class AppBottomBar extends StatelessWidget {
         children: [
           if (leading != null) SizedBox(width: Sizes.bottomLeadingWidth, child: leading),
           for (var i = 0; i < half; i++) tab(i),
-          if (center != null) Expanded(child: _Center(action: center!, glass: island && look == null)),
+          if (center != null) Expanded(child: _Center(action: center!)),
           for (var i = half; i < destinations.length; i++) tab(i),
         ],
       ),
@@ -285,27 +285,16 @@ class BarIsland extends StatelessWidget {
 
 class _Center extends StatelessWidget {
   final PanelAction action;
+  const _Center({required this.action});
 
-  /// На острове — стекло оттенка темы, как у всех плавающих кнопок
-  /// ([GlassSurface]). У панели во всю ширину и у острова цвета ящика кнопка
-  /// плотная: сквозь стекло она смешалась бы с чужим цветом.
-  final bool glass;
-  const _Center({required this.action, required this.glass});
-
+  /// Плотный круг цвета темы (концепция «Малахит», 02.01.2027): главное
+  /// действие экрана видно сразу и не похоже на выбранную вкладку.
   Widget _surface(BuildContext context, {required Widget child}) {
     final scheme = Theme.of(context).colorScheme;
-    if (glass) {
-      return GlassSurface(
-        color: scheme.primaryContainer,
-        foreground: scheme.onPrimaryContainer,
-        radius: Radii.capsuleAll(UiZoom.tap(context)),
-        onGlass: true,
-        child: child,
-      );
-    }
     return Material(
-      color: scheme.primaryContainer,
+      color: scheme.primary,
       shape: Radii.capsuleShape,
+      clipBehavior: Clip.antiAlias,
       // Без тени (1.8.0, «воздушный» вид), тень — в высоком контрасте.
       elevation: OgnelissLook.of(context).outlined ? 1 : 0,
       child: child,
@@ -349,13 +338,13 @@ class _Center extends StatelessWidget {
               },
               child: SizedBox(
                 width: UiZoom.tap(context, Sizes.composeButton),
-                height: UiZoom.tap(context),
+                height: UiZoom.tap(context, Sizes.composeButton),
                 // Свёрнутые письма (2.7.18) — число у значка.
                 child: Center(
                   child: Badge(
                     isLabelVisible: action.badge > 0,
                     label: Text('${action.badge}'),
-                    child: Icon(action.icon, color: scheme.onPrimaryContainer, size: Sizes.icon),
+                    child: Icon(action.icon, color: scheme.onPrimary, size: Sizes.icon),
                   ),
                 ),
               ),
@@ -471,8 +460,8 @@ class _Item extends StatelessWidget {
                   maxLines: 1,
                   softWrap: false,
                   style: theme.textTheme.labelMedium?.copyWith(
-                    color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    color: selected ? scheme.onSecondaryContainer : scheme.onSurfaceVariant,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
               ),

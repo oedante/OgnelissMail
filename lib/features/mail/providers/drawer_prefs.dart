@@ -442,7 +442,9 @@ class QuickFiltersNotifier extends Notifier<bool> {
   static const _k = 'mail_quick_filters';
 
   @override
-  bool build() => ref.read(sharedPrefsProvider).getBool(_k) ?? false;
+  // Включены по умолчанию с концепции «Малахит» (02.01.2027); кто выключал —
+  // так и останется.
+  bool build() => ref.read(sharedPrefsProvider).getBool(_k) ?? true;
 
   Future<void> set(bool on) async {
     state = on;

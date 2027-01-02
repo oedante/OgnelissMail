@@ -1,27 +1,27 @@
 // lib/features/my_day/weather_view.dart
-// Погода в «Моём дне» (1.15.1, просьба владельца 07.11.2026): значок и
-// температура в карточке «Сейчас», по нажатию — прогноз по часам, источник
-// данных, смена города и выключение. Город — поиском (GeoNames на сервере Ogneliss), без
+// Погода в «Моём дне» (1.15.1, просьба владельца 07.11.2026): карточка города —
+// температура, время там и рисунок справа ([WeatherCard]), по нажатию — прогноз
+// по часам, источник данных, смена города и выключение. Город — поиском (GeoNames на сервере Ogneliss), без
 // местоположения телефона. Данные — services/weather/weather_service.dart.
 
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:timezone/data/latest.dart' as tzdata;
-import 'package:timezone/timezone.dart' as tz;
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/ogneliss_look.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/providers/shared_prefs_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/security/managed_config.dart';
 import '../../services/weather/weather_service.dart';
 import '../../widgets/common/app_sheet.dart';
-import 'flip_clock.dart';
-import 'weather_scene.dart' show nowCardPlaceProvider, nowCardSwipeProvider;
+import '../../widgets/common/work_surface.dart' show CanvasCard;
+import 'weather_art.dart';
 import '../../widgets/ui/app_menu_button.dart';
 import '../../core/utils/clock_format.dart';
 import '../../core/utils/motion.dart';
@@ -106,125 +106,49 @@ class _SourceLink extends StatelessWidget {
 
 /// Время в городе (2.7.2): «настенные» часы его пояса; null — пояс
 /// неизвестен.
-DateTime? cityNow(WeatherPlace p, [DateTime? at]) {
-  final zone = p.tz;
-  if (zone == null) return null;
-  try {
-    if (tz.timeZoneDatabase.locations.isEmpty) tzdata.initializeTimeZones();
-    final t = tz.TZDateTime.from(at ?? DateTime.now(), tz.getLocation(zone));
-    return DateTime(t.year, t.month, t.day, t.hour, t.minute, t.second);
-  } catch (_) {
-    return null;
+DateTime? cityNow(WeatherPlace p, [DateTime? at]) => WeatherApi.inZone(p.tz, at ?? DateTime.now());
+
+/// «сегодня −1°…+8°» — за сутки города; пояс второго и следующих городов
+/// неизвестен — чьи это сутки, не сказать, диапазона нет.
+String _range(WeatherForecast f, WeatherPlace p, WeatherSettings s, AppLocalizations l10n, {bool short = false}) {
+  if (p.tz == null && p.key != s.place?.key) return '';
+  final min = temperatureText(f.min), max = temperatureText(f.max);
+  return short ? '$min…$max' : l10n.tr('weatherTodayRange').replaceAll('{min}', min).replaceAll('{max}', max);
+}
+
+/// Подпись погоды; код незнаком — «Без описания»: пропуск не значит «ясно».
+String _state(WeatherPoint p, AppLocalizations l10n) =>
+    p.kind == null ? l10n.tr('weatherNoDescription') : weatherLabel(p.kind, l10n);
+
+/// Город в карточке погоды (ключ; null — свой, первый).
+final weatherShownProvider = StateProvider<String?>((ref) => null);
+
+/// Погода в «Моём дне»: город, температура, что на улице, время там и за
+/// сегодня; рисунок — в своей правой части, текст под него не заходит.
+/// Несколько городов — стрелка у названия или смахивание по всей карточке.
+/// Нажатие — прогноз по часам. Погода выключена или запрещена — ничего:
+/// место занимает ближайшая встреча.
+class WeatherCard extends ConsumerStatefulWidget {
+  /// Ширина карточки: по ней — рисунок (узко или крупный шрифт — без него).
+  final double width;
+
+  /// Одной строкой — над шкалой на телефоне, где важна высота.
+  final bool line;
+  const WeatherCard({super.key, required this.width, this.line = false});
+
+  /// Показывать ли погоду вообще.
+  static bool on(WidgetRef ref) {
+    final s = ref.watch(weatherSettingsProvider);
+    return s.active && weatherAllowed(ref) && s.place != null;
   }
-}
-
-/// Разница с часами телефона: «+2:00», «−1:30», '' — то же время.
-String cityShift(WeatherPlace p, [DateTime? at]) {
-  final now = at ?? DateTime.now();
-  final there = cityNow(p, now);
-  if (there == null) return '';
-  final local = DateTime(now.year, now.month, now.day, now.hour, now.minute, now.second);
-  final m = (there.difference(local).inSeconds / 60).round();
-  if (m == 0) return '';
-  final a = m.abs();
-  return '${m > 0 ? '+' : '−'}${a ~/ 60}:${(a % 60).toString().padLeft(2, '0')}';
-}
-
-/// Значок, температура и город для карточки «Сейчас» (2.7.2, просьба
-/// пользователей 23.11.2026: «название города у значка погоды»). [placeKey]
-/// — город ([WeatherPlace.key]); null — свой (первый). Нажатие — окно
-/// погоды. Погода выключена — ничего.
-class WeatherChip extends ConsumerWidget {
-  final String? placeKey;
-  const WeatherChip({super.key, this.placeKey});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(weatherSettingsProvider);
-    if (!settings.active || !weatherAllowed(ref)) return const SizedBox.shrink();
-    final place = placeKey == null ? settings.place : settings.byKey(placeKey!);
-    if (place == null) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final muted = AppColors.mutedText(context);
-    final f = ref.watch(weatherForProvider(place.key)).value;
-    final label = f == null
-        ? '${l10n.tr('weather')}: ${place.name}'
-        : '${place.name}: ${temperatureText(f.now.temp)}, ${weatherLabel(f.now.kind, l10n)}';
-    // Температура крупнее, под ней — мягкая подложка цвета карточки
-    // (29.11.2026, замечание владельца: «значок температуры небольшой и
-    // теряется на фоне рисунка погоды»).
-    final halo = theme.colorScheme.surface;
-    final dark = theme.brightness == Brightness.dark;
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: () => showWeatherSheet(context, placeKey: place.key),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            radius: 0.85,
-            colors: [halo.withValues(alpha: dark ? 0.6 : 0.75), halo.withValues(alpha: 0)],
-          ),
-        ),
-        child: InkWell(
-          borderRadius: Radii.chipAll,
-          onTap: () => showWeatherSheet(context, placeKey: place.key),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.s, vertical: Space.xs),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 180),
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                if (f == null)
-                  Icon(AppIcons.cloud, size: 26, color: muted)
-                else
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(weatherIcon(f.now.kind, night: f.now.night), size: 32, color: theme.colorScheme.primary),
-                    const SizedBox(width: Space.xs),
-                    Text(temperatureText(f.now.temp),
-                        key: const ValueKey('weather_temp'),
-                        style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w600, height: 1.1)),
-                  ]),
-                Text(place.name,
-                    key: ValueKey(placeKey == null ? 'weather_city' : 'weather_city_${place.key}'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(color: muted)),
-              ]),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  ConsumerState<WeatherCard> createState() => _WeatherCardState();
 }
 
-/// Часы и погода в карточке «Сейчас» (2.7.2, просьба владельца 24.11.2026:
-/// «часы и погоду для нескольких городов — перелистывать»). Первая
-/// страница — часы телефона и свой город, следующие — часы и погода
-/// каждого города в его поясе; точки внизу. Один город или погода
-/// выключена — как раньше: часы и значок погоды.
-class CityClocks extends ConsumerStatefulWidget {
-  final bool reduceMotion;
-  const CityClocks({super.key, this.reduceMotion = false});
-
-  @override
-  ConsumerState<CityClocks> createState() => _CityClocksState();
-}
-
-class _CityClocksState extends ConsumerState<CityClocks> {
-  final _pages = PageController();
-  int _page = 0;
-
+class _WeatherCardState extends ConsumerState<WeatherCard> {
   /// Пояса городов, выбранных до 2.7.2, — один раз за запуск.
   static bool _tzAsked = false;
-
-  @override
-  void dispose() {
-    _pages.dispose();
-    super.dispose();
-  }
 
   void _fillTimeZones(WeatherSettings s) {
     if (_tzAsked || s.places.every((p) => p.tz != null)) return;
@@ -243,101 +167,195 @@ class _CityClocksState extends ConsumerState<CityClocks> {
     }());
   }
 
+  void _swipe(WeatherSettings s, String shown, double velocity) {
+    if (velocity.abs() < 120) return;
+    final next = (velocity < 0) == (Directionality.of(context) == TextDirection.ltr);
+    final i = s.places.indexWhere((p) => p.key == shown) + (next ? 1 : -1);
+    if (i < 0 || i >= s.places.length) return;
+    ref.read(weatherShownProvider.notifier).state = s.places[i].key;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final s = ref.watch(weatherSettingsProvider);
-    final clock = FlipClock(height: 40, reduceMotion: widget.reduceMotion);
-    final on = s.active && weatherAllowed(ref);
-    // Прогнозы городов виджетов — свежими, даже если их страницу не листали
-    // (виджет берёт сохранённый прогноз).
-    if (on) {
-      for (final k in s.widgetKeys) {
-        ref.watch(weatherForProvider(k));
-      }
-    }
-    if (!on || s.places.length < 2) {
-      return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        clock,
-        const Spacer(),
-        const WeatherChip(),
-      ]);
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _fillTimeZones(s);
-    });
-    // Жест по всей карточке «Сейчас» — к соседнему городу.
-    ref.listen(nowCardSwipeProvider, (_, sw) {
-      if (sw.dir == 0 || !_pages.hasClients) return;
-      final target = (_page + sw.dir).clamp(0, s.places.length - 1);
-      if (target != _page) {
-        Motion.toPage(context, _pages, target);
-      }
-    });
+    if (!WeatherCard.on(ref)) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final muted = AppColors.mutedText(context);
-    final pages = <Widget>[
-      Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-        clock,
-        const Expanded(child: Align(alignment: Alignment.centerRight, child: WeatherChip())),
-      ]),
-      for (final p in s.places.skip(1))
-        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Expanded(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (cityNow(p) != null)
-                FlipClock(height: 30, reduceMotion: widget.reduceMotion, clock: () => cityNow(p) ?? DateTime.now()),
-              Text(
-                [p.name, cityShift(p)].where((x) => x.isNotEmpty).join(' · '),
-                key: ValueKey('city_clock_${p.key}'),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: cityNow(p) == null
-                    ? theme.textTheme.titleMedium
-                    : theme.textTheme.labelMedium?.copyWith(color: muted),
-              ),
-            ]),
-          ),
-          WeatherChip(placeKey: p.key),
-        ]),
-    ];
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      SizedBox(
-        height: context.textExtent(24, fixed: 40),
-        child: PageView(
-          key: const ValueKey('city_pages'),
-          controller: _pages,
-          onPageChanged: (i) {
-            setState(() => _page = i);
-            // Город пролистанной страницы — для рисунка погоды фоном (2.7.5).
-            ref.read(nowCardPlaceProvider.notifier).state = i == 0 ? null : s.places[i].key;
-          },
-          children: pages,
-        ),
-      ),
-      const SizedBox(height: Space.xs),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        for (var i = 0; i < pages.length; i++)
-          Container(
-            width: 6,
-            height: 6,
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: i == _page ? theme.colorScheme.primary : muted.withValues(alpha: 0.35),
+    final s = ref.watch(weatherSettingsProvider);
+    // Прогнозы городов виджетов — свежими, даже если их не листали (виджет
+    // берёт сохранённый прогноз).
+    for (final k in s.widgetKeys) {
+      ref.watch(weatherForProvider(k));
+    }
+    final several = s.places.length > 1;
+    if (several) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _fillTimeZones(s);
+      });
+    }
+    final shown = ref.watch(weatherShownProvider);
+    final place = (shown == null ? null : s.byKey(shown)) ?? s.place!;
+    // Прогноз — по ключу города: чужой температуры под новым названием не
+    // бывает, пока грузится — прочерк.
+    final async = ref.watch(weatherForProvider(place.key));
+    final f = async.value;
+    final hm = ClockFormat.time(l10n.localeCode);
+    final clock = hm.format(cityNow(place) ?? DateTime.now());
+    final state = f == null
+        ? (async.isLoading ? '' : l10n.tr('weatherUnavailable'))
+        : _state(f.now, l10n);
+    String whenLine(bool short) => [
+          if (place.tz != null || !several) clock,
+          if (f != null) _range(f, place, s, l10n, short: short),
+        ].where((x) => x.isNotEmpty).join(' · ');
+    final when = whenLine(true);
+    final temp = f == null ? '—' : temperatureText(f.now.temp);
+    void open() => unawaited(showWeatherSheet(context, placeKey: place.key));
+    final phrase = '${l10n.tr('weather')}. ${[place.name, if (f != null) temp, state, whenLine(false)].where((x) => x.isNotEmpty).join(', ')}';
+    const digits = [FontFeature.tabularFigures()];
+    // Чуть подкрашена цветом темы — отличается от карточки встречи рядом.
+    final fill = Color.lerp(CanvasCard.fill(context), theme.colorScheme.secondaryContainer, 0.4)!;
+    final border = OgnelissLook.of(context).cardBorder ? BorderSide(color: AppColors.cardEdge(context)) : BorderSide.none;
+    final shape = RoundedRectangleBorder(borderRadius: Radii.cardAll, side: border);
+
+    if (widget.line) {
+      return Semantics(
+        button: true,
+        label: phrase,
+        excludeSemantics: true,
+        onTap: open,
+        child: Material(
+          color: fill,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: open,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.s),
+              child: Row(children: [
+                Icon(weatherIcon(f?.now.kind, night: f?.now.night ?? false), size: Sizes.icon, color: theme.colorScheme.primary),
+                const SizedBox(width: Space.m),
+                Text(temp, style: theme.textTheme.titleMedium?.copyWith(fontFeatures: digits)),
+                const SizedBox(width: Space.s),
+                Expanded(
+                  child: Text([place.name, state].where((x) => x.isNotEmpty).join(' · '),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium?.copyWith(color: muted)),
+                ),
+              ]),
             ),
           ),
-      ]),
+        ),
+      );
+    }
+
+    // Рисунок — не шире трети карточки; узкая карточка или крупный шрифт —
+    // место отдано тексту.
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final art = widget.width < 250 || scale > 1.5 ? 0.0 : (widget.width * 0.36).clamp(84.0, 136.0);
+    final city = Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(AppIcons.location_on, size: Sizes.iconInline, color: muted),
+      const SizedBox(width: Space.xs),
+      Flexible(
+        child: Text(place.name,
+            key: const ValueKey('weather_city'),
+            maxLines: context.textLines(1),
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+      ),
+      if (several) Icon(AppIcons.keyboard_arrow_down, size: Sizes.iconInline, color: muted),
     ]);
+    // Узкая карточка: название — во всю ширину, длинное не теснится рядом с
+    // рисунком.
+    final roomy = widget.width >= 340;
+    // Пункт меню городов — строка; один город — просто название.
+    final title = several
+        ? AppMenuButton<String>(
+            key: const ValueKey('weather_city_menu'),
+            tooltip: l10n.tr('weatherChangePlace'),
+            initialValue: place.key,
+            onSelected: (k) => ref.read(weatherShownProvider.notifier).state = k,
+            itemBuilder: (_) => [
+              for (final p in s.places)
+                AppMenuEntry(
+                  value: p.key,
+                  label: p.name,
+                  subtitle: p.tz == null ? null : hm.format(cityNow(p) ?? DateTime.now()),
+                ),
+            ],
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: Sizes.tapTarget),
+              child: Align(widthFactor: 1, alignment: AlignmentDirectional.centerStart, child: city),
+            ),
+          )
+        : ExcludeSemantics(child: Padding(padding: const EdgeInsets.only(top: Space.m, bottom: Space.s), child: city));
+    final info = Semantics(
+      button: true,
+      label: phrase,
+      onTap: open,
+      child: ExcludeSemantics(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(temp,
+              key: const ValueKey('weather_temp'),
+              style: theme.textTheme.headlineLarge
+                  ?.copyWith(fontSize: 40, height: 1.1, fontWeight: FontWeight.w600, fontFeatures: digits)),
+          if (state.isNotEmpty)
+            Text(state,
+                maxLines: context.textLines(2),
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyLarge?.copyWith(fontSize: 15, height: 20 / 15)),
+          if (when.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.xxs),
+              child: Text(when,
+                  maxLines: context.textLines(2),
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(fontSize: 13, height: 18 / 13, color: muted, fontFeatures: digits)),
+            ),
+        ]),
+      ),
+    );
+    // Погода сменилась — рисунок проявляется; другой город — сразу.
+    final picture = f == null || art == 0
+        ? null
+        : AnimatedSwitcher(
+            key: ValueKey(place.key),
+            duration: Motion.ms(context, Motion.press),
+            child: WeatherArt(
+                key: ValueKey('${f.now.symbol}|${f.now.kind}|${f.now.night}'), point: f.now, width: art),
+          );
+    final card = Material(
+      color: fill,
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: open,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.l + Space.xs, Space.xs, Space.l, Space.l),
+          child: !roomy
+              ? Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  title,
+                  Row(children: [Expanded(child: info), ?picture]),
+                ])
+              : Row(children: [
+                  Expanded(
+                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      title,
+                      info,
+                    ]),
+                  ),
+                  ?picture,
+                ]),
+        ),
+      ),
+    );
+    if (!several) return card;
+    return GestureDetector(
+      key: const ValueKey('weather_swipe'),
+      onHorizontalDragEnd: (d) => _swipe(s, place.key, d.primaryVelocity ?? 0),
+      child: card,
+    );
   }
-}
-
-/// Часы и погода в «Моём дне» — с настройкой «уменьшить движение».
-class MyDayCityClocks extends ConsumerWidget {
-  const MyDayCityClocks({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      const CityClocks();
 }
 
 /// Окно погоды: сейчас, сегодня, по часам, источник; сменить город,
@@ -395,42 +413,41 @@ class _WeatherSheetState extends ConsumerState<_WeatherSheet> {
           )
         else ...[
           Row(children: [
-            Icon(weatherIcon(f.now.kind, night: f.now.night), size: 44, color: theme.colorScheme.primary),
-            const SizedBox(width: Space.m),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(temperatureText(f.now.temp), style: theme.textTheme.headlineMedium),
                 Text(
                   [
-                    weatherLabel(f.now.kind, l10n),
-                    l10n
-                        .tr('weatherTodayRange')
-                        .replaceAll('{min}', temperatureText(f.min))
-                        .replaceAll('{max}', temperatureText(f.max)),
+                    _state(f.now, l10n),
+                    if (place != null) _range(f, place, settings, l10n),
                   ].where((s) => s.isNotEmpty).join(' · '),
                   style: theme.textTheme.bodyMedium?.copyWith(color: muted),
                 ),
               ]),
             ),
+            const SizedBox(width: Space.m),
+            WeatherArt(point: f.now, width: 104),
           ]),
           if (f.hours.isNotEmpty) ...[
             const SizedBox(height: Space.m),
             SizedBox(
-              height: context.textExtent(44, fixed: 40),
+              height: context.textExtent(44, fixed: 56),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: f.hours.length,
-                separatorBuilder: (_, _) => const SizedBox(width: Space.m),
+                separatorBuilder: (_, _) => const SizedBox(width: Space.xs),
                 itemBuilder: (_, i) {
                   final h = f.hours[i];
+                  // Часы — того города, чей прогноз.
+                  final at = ClockFormat.time(l10n.localeCode).format((place == null ? null : cityNow(place, h.at)) ?? h.at);
                   return Semantics(
-                    label: '${ClockFormat.time(l10n.localeCode).format(h.at)}, ${temperatureText(h.temp)}, ${weatherLabel(h.kind, l10n)}',
+                    label: '$at, ${temperatureText(h.temp)}, ${_state(h, l10n)}',
                     excludeSemantics: true,
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text(ClockFormat.time(l10n.localeCode).format(h.at), style: theme.textTheme.labelMedium?.copyWith(color: muted)),
-                      const SizedBox(height: Space.xs),
-                      Icon(weatherIcon(h.kind, night: h.night), size: 24, color: theme.colorScheme.primary),
-                      const SizedBox(height: Space.xs),
+                      Text(at, style: theme.textTheme.labelMedium?.copyWith(color: muted)),
+                      const SizedBox(height: Space.xxs),
+                      WeatherArt(point: h, width: 56),
+                      const SizedBox(height: Space.xxs),
                       Text(temperatureText(h.temp), style: theme.textTheme.labelLarge),
                     ]),
                   );
@@ -523,11 +540,8 @@ class _Cities extends ConsumerWidget {
                     [
                       if (i > 0 && time != null) ClockFormat.time(l10n.localeCode).format(time),
                       if (f != null) ...[
-                        weatherLabel(f.now.kind, l10n),
-                        l10n
-                            .tr('weatherTodayRange')
-                            .replaceAll('{min}', temperatureText(f.min))
-                            .replaceAll('{max}', temperatureText(f.max)),
+                        _state(f.now, l10n),
+                        _range(f, p, s, l10n),
                       ] else
                         p.region.isEmpty ? l10n.tr('weatherUnavailable') : p.region,
                     ].where((x) => x.isNotEmpty).join(' · '),

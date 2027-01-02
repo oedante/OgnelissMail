@@ -52,12 +52,18 @@ void main() {
     expect(b, contains('<td rowspan="2"></td>'));
   });
 
-  test('ширина вёрстки рассылки определяется по таблицам и стилям', () {
+  // 02.01.2027 (просьба владельца: один размер текста во всех письмах):
+  // вёрстка 600–800 px сужается до экрана и «шире экрана» не считается.
+  test('вёрстка рассылки сужается до экрана, а не уменьшается целиком', () {
     final d = MailHtmlDocument.build(
         '<style>.wrap{width:640px} .x{max-width:900px}</style>'
         '<table width="600"><tr><td style="width:580px">Текст</td></tr></table>',
         allowRemoteImages: false);
-    expect(d.declaredWidth, 640);
+    expect(d.declaredWidth, isNull);
+    expect(d.html, contains('data-og-w="600"'));
+    expect(d.html, contains('@media (max-width:599px)'));
+    expect(d.html, contains('@media (max-width:639px){.wrap{width:min(640px,100%) !important;'));
+    expect(d.html, isNot(contains('900px){')), reason: 'max-width — не ширина');
     expect(d.fitted(640, 0.6), contains('width=640'));
     // Окно без масштаба интерфейса (Android, 1.8.14): страница уменьшается
     // сама, пределы щипка — тоже.
@@ -81,12 +87,20 @@ void main() {
     expect(d.declaredWidth, isNull);
   });
 
-  test('ширина в стиле важнее атрибута; атрибут без стиля — как раньше', () {
-    expect(MailHtmlDocument.build('<img width="200" style="width:700px" src="x">', allowRemoteImages: false).declaredWidth, 700);
-    expect(MailHtmlDocument.build('<table width="700"><tr><td>Текст</td></tr></table>', allowRemoteImages: false).declaredWidth,
-        700);
-    expect(MailHtmlDocument.build('<style>.wrap{width:680px}</style><p class="wrap">a</p>', allowRemoteImages: false)
-        .declaredWidth, 680);
+  test('широкой считается только таблица с данными', () {
+    int? wide(String html) => MailHtmlDocument.build(html, allowRemoteImages: false).declaredWidth;
+    const row = '<tr><td>1</td><td>Счёт</td><td>12 000,00</td><td>15.01.2027</td></tr>';
+    expect(wide('<table width="700">$row$row</table>'), 700);
+    // Стиль важнее атрибута; колонки — суммой.
+    expect(wide('<table width="700" style="width:900px">$row$row</table>'), 900);
+    const cols = '<tr><td width="200">1</td><td width="200">2</td><td width="200">3</td><td width="200">4</td></tr>';
+    expect(wide('<table>$cols$cols</table>'), 800);
+    // Небольшая таблица без размеров помещается.
+    expect(wide('<table>$row$row</table>'), isNull);
+    // Вёрстка: одна строка, две колонки, таблицы внутри.
+    expect(wide('<table width="700"><tr><td>Текст</td></tr></table>'), isNull);
+    expect(wide('<table width="700"><tr><td><table>$row$row</table></td></tr></table>'), isNull);
+    expect(wide('<img width="200" style="width:700px" src="x">'), isNull);
   });
 
   test('обычное письмо без размеров — не вписывается', () {

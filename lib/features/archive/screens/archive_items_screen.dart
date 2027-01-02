@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/ui/search_decoration.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -178,18 +179,8 @@ class _ArchiveItemsScreenState extends ConsumerState<ArchiveItemsScreen> {
               padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.s),
               child: TextField(
                 controller: _q,
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(AppIcons.search),
-                  hintText: l10n.search,
-                  isDense: true,
-                  suffixIcon: q.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: l10n.tr('clear'),
-                          icon: const Icon(AppIcons.close),
-                          onPressed: () => setState(_q.clear),
-                        ),
-                ),
+                decoration: searchDecoration(context,
+                    hint: l10n.search, onClear: q.isEmpty ? null : () => setState(_q.clear)),
                 onChanged: (_) => setState(() {}),
               ),
             ),

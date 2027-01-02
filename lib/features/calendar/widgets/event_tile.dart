@@ -2,18 +2,24 @@
 // Карточка события в списках («Расписание», день под месяцем): цветная полоса
 // ящика, время, тема, место, отметки (онлайн-встреча, повтор, участники).
 
+import 'dart:async' show unawaited;
+
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import '../../../widgets/common/work_surface.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/ogneliss_look.dart';
 import '../../../widgets/common/quick_long_press.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/category_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/tokens.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/database/app_database.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/calendar/meeting_link_service.dart';
 import '../calendar_data.dart';
+import '../join_meeting.dart';
 import '../../contacts/person_names.dart' show personNamesProvider, fullPersonNameProvider, bestPersonName;
 import '../../../core/utils/clock_format.dart';
 
@@ -72,6 +78,26 @@ class EventTile extends StatelessWidget {
     return '${hm.format(s)} – ${hm.format(en)}';
   }
 
+  /// Ширина столбца времени: по самой длинной записи («10:58 PM» шире
+  /// «22:58»), у всех карточек одна — полосы стоят друг под другом.
+  static double _sideWidth(BuildContext context, DateFormat hm, TextStyle? style) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final key = (hm.pattern, hm.locale, style?.fontFamily, style?.fontSize, scaler.scale(14));
+    return _widths[key] ??= () {
+      final p = TextPainter(
+        text: TextSpan(text: hm.format(DateTime(2027, 1, 1, 22, 58)), style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final w = p.width.ceilToDouble();
+      p.dispose();
+      return w + Space.s;
+    }();
+  }
+
+  static final _widths = <Object, double>{};
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -101,21 +127,32 @@ class EventTile extends StatelessWidget {
                     ? AppIcons.event_available
                     : null;
 
+    // Начало и конец — столбцом слева: день читается сверху вниз (концепция
+    // «Малахит», 02.01.2027). «Весь день», срок задачи, встреча через полночь
+    // — словами под названием, слева — значок.
+    final hm = ClockFormat.time(l10n.localeCode);
+    final day0 = CalendarViewUtils.dayOf(day);
+    final start = e.startTime.toLocal();
+    final end = e.endTime.toLocal();
+    final clock = !pseudo &&
+        !e.isAllDay &&
+        !start.isBefore(day0) &&
+        !end.isAfter(DateTime(day.year, day.month, day.day + 1));
+    final outlined = OgnelissLook.of(context).outlined;
+    final clockStyle = theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700);
+    final sideWidth = _sideWidth(context, hm, clockStyle);
+
     return Opacity(
       opacity: past ? 0.55 : 1,
       child: Card(
-        margin: const EdgeInsets.symmetric(vertical: 3),
+        margin: const EdgeInsets.symmetric(vertical: Space.xs),
         elevation: 0,
-        // Задачи и письма со сроком — светлее и с контуром, встречи — заливкой.
-        color: color.withValues(
-            alpha: pseudo
-                ? 0.05
-                : (theme.brightness == Brightness.dark ? 0.22 : 0.12)),
+        // Карточка — как у писем и контактов, цвет календаря — полосой; идёт
+        // сейчас — мятой, как всё выбранное.
+        color: ongoing ? theme.colorScheme.secondaryContainer : CanvasCard.fill(context),
         shape: RoundedRectangleBorder(
-          borderRadius: Radii.chipAll,
-          side: ongoing
-              ? BorderSide(color: color, width: 1.5)
-              : (pseudo ? BorderSide(color: color.withValues(alpha: 0.5)) : BorderSide.none),
+          borderRadius: Radii.fieldAll,
+          side: outlined ? BorderSide(color: color) : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
         child: QuickLongPress(
@@ -130,25 +167,46 @@ class EventTile extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const SizedBox(width: Space.m),
+                SizedBox(
+                  width: sideWidth,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Space.m),
+                    child: clock
+                        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(hm.format(start),
+                                maxLines: 1,
+                                softWrap: false,
+                                style: clockStyle?.copyWith(color: ongoing ? ink : null)),
+                            Text(hm.format(end),
+                                maxLines: 1,
+                                softWrap: false,
+                                style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
+                          ])
+                        : Align(
+                            alignment: AlignmentDirectional.topStart,
+                            child: Icon(leadIcon ?? AppIcons.today, size: Sizes.iconRow, color: ink),
+                          ),
+                  ),
+                ),
                 Container(
-                  width: 5,
+                  width: 4,
+                  margin: const EdgeInsets.symmetric(vertical: Space.m),
                   decoration: BoxDecoration(
                     color: tentative ? null : color,
-                    border: tentative ? Border.all(color: color, width: 1.5) : null,
+                    border: tentative ? Border.all(color: color) : null,
+                    borderRadius: Radii.capsuleAll(4),
                   ),
                 ),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, Space.s, 10, Space.s),
+                    padding: const EdgeInsets.all(Space.m),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Row(
                           children: [
-                            if (leadIcon != null) ...[
-                              Icon(leadIcon, size: 16, color: color),
-                              const SizedBox(width: Space.xs),
-                            ],
                             Expanded(
                               child: Text(
                                 e.title.isEmpty ? l10n.tr('noSubject') : e.title,
@@ -157,31 +215,42 @@ class EventTile extends StatelessWidget {
                                 style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                               ),
                             ),
+                            if (clock && recurring)
+                              Padding(
+                                padding: const EdgeInsets.only(left: Space.xs),
+                                child: Icon(AppIcons.repeat, size: 14, color: theme.hintColor),
+                              ),
                             if (e.isPrivate)
                               Padding(
                                 padding: const EdgeInsets.only(left: Space.xs),
                                 child: Icon(AppIcons.lock, size: 14, color: theme.hintColor),
                               ),
+                            // Прошла — галочкой, а не только бледнее.
+                            if (past && !pseudo)
+                              Padding(
+                                padding: const EdgeInsets.only(left: Space.xs),
+                                child: Icon(AppIcons.check, size: Sizes.iconInline, color: theme.hintColor),
+                              ),
                           ],
                         ),
-                        const SizedBox(height: 3),
-                        Row(
+                        if (!clock || ongoing) const SizedBox(height: 2),
+                        if (!clock || ongoing) Row(
                           children: [
-                            Flexible(
-                              child: Text(
-                                _timeLabel(l10n),
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: ongoing ? ink : null,
+                            if (!clock)
+                              Flexible(
+                                child: Text(
+                                  _timeLabel(l10n),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: ongoing ? ink : AppColors.mutedText(context),
+                                  ),
                                 ),
                               ),
-                            ),
                             if (ongoing) ...[
-                              const SizedBox(width: 6),
+                              if (!clock) const SizedBox(width: 6),
                               Text(l10n.tr('calNowSuffix'),
                                   style: theme.textTheme.bodySmall?.copyWith(color: ink, fontWeight: FontWeight.w700)),
                             ],
-                            if (recurring) ...[
+                            if (!clock && recurring) ...[
                               const SizedBox(width: 6),
                               Icon(AppIcons.repeat, size: 13, color: theme.hintColor),
                             ],
@@ -244,7 +313,7 @@ class EventTile extends StatelessWidget {
                               // закончившихся онлайн-встреч.
                               if (link != null && !past)
                                 TextButton.icon(
-                                  onPressed: () => launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication),
+                                  onPressed: () => unawaited(joinMeeting(link, l10n)),
                                   icon: const Icon(AppIcons.videocam, size: 16),
                                   label: Text(l10n.tr('calJoin')),
                                   style: TextButton.styleFrom(

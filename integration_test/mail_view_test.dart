@@ -67,6 +67,24 @@ String _newsletterHtml() {
       'подписались на рассылку.</td></tr></table>';
 }
 
+/// Таблица с данными шире экрана: в ней листание вбок, «По ширине экрана»
+/// показывает её целиком (02.01.2027 — рассылки сужаются до экрана сами).
+String _reportHtml() {
+  final rows = StringBuffer();
+  for (var i = 1; i <= 8; i++) {
+    rows.write(
+      '<tr><td width="160">Накладная $i</td><td width="160">15.01.2027</td>'
+      '<td width="160">12 345,00</td><td width="160">Оплачена полностью</td></tr>',
+    );
+  }
+  // Текста много: по ширине экрана он занимает заметно меньше строк, чем в
+  // обычном размере, — высота окна уменьшается сильнее, чем масштаб.
+  const text = '<p>Коллеги, направляю сверку за декабрь. Прошу проверить суммы и сроки и ответить до конца недели, '
+      'чтобы успеть закрыть месяц.</p>';
+  return '${text * 6}'
+      '<table width="640" cellpadding="0" cellspacing="0" style="width:640px">$rows</table>';
+}
+
 /// Письмо с картинкой и ссылками в известных местах (CSS-пиксели от
 /// верха документа; у тела сверху поле 4 px — MailHtmlView._themed):
 ///  · ссылка 1 — слева, 240×80, верх 124;
@@ -295,12 +313,30 @@ void mailViewTests() {
           _expectHeight(p.height, ref, 'обычное письмо', p);
         }, skip: !onAndroid);
 
-        testWidgets('рассылка 640 px: «По ширине экрана», «Обычный размер», «Исходный масштаб» — без пустого поля', (
+        testWidgets('рассылка 640 px сужается до экрана: 100 %, без кнопки масштаба', (tester) async {
+          setUiZoom(zoom);
+          final doc = MailHtmlDocument.build(_newsletterHtml(), allowRemoteImages: false);
+          expect(doc.declaredWidth, isNull);
+          final p = await _open(tester, doc, zoom: zoom);
+          expect(find.text(l10n.tr('mailFitToWidth')), findsNothing);
+          _expectScale(await _scales(tester, p), 1.0, 'рассылка');
+          final w = tester.getSize(find.byType(MailHtmlView)).width;
+          final ref = await _referenceHeight(
+            tester,
+            doc,
+            viewWidth: w,
+            fitWidth: null,
+            textScale: mailTextScaleFor(zoom),
+          );
+          _expectHeight(p.height, ref, 'рассылка', p);
+        }, skip: !onAndroid);
+
+        testWidgets('таблица 640 px: «По ширине экрана», «Обычный размер», «Исходный масштаб» — без пустого поля', (
           tester,
         ) async {
           setUiZoom(zoom);
           final ts = mailTextScaleFor(zoom);
-          final doc = MailHtmlDocument.build(_newsletterHtml(), allowRemoteImages: false);
+          final doc = MailHtmlDocument.build(_reportHtml(), allowRemoteImages: false);
           expect(doc.declaredWidth, 640);
           final p = await _open(tester, doc, zoom: zoom);
           final w = tester.getSize(find.byType(MailHtmlView)).width;

@@ -4925,4 +4925,6 @@
     <string name="myDayLetters">الرسائل والتكليفات</string>
     <string name="myDayPrevDay">اليوم السابق</string>
     <string name="myDayNextDay">اليوم التالي</string>
+    <string name="feedSearch">البحث أعلى القائمة</string>
+    <string name="feedSearchDesc">على الهاتف حقل في السطر الأول. من دونه يكون البحث في القائمة ⋮</string>
 </resources>

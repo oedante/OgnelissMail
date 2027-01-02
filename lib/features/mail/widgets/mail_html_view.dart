@@ -1770,6 +1770,11 @@ class _MailHtmlViewState extends State<MailHtmlView> {
   }
 
   Future<void> _measureNow(InAppWebViewController c) async {
+    // Документ перезагружается (смена масштаба, ширины, картинки): замеры,
+    // назначенные прежним показом (до 5 с), увидели бы ещё старую страницу и
+    // умножили её высоту на новый масштаб — под письмом оставалось пустое
+    // поле (эмулятор, 02.01.2027). Загрузка назначит свои ([_scheduleMeasures]).
+    if (_reloading) return;
     try {
       // Ширина содержимого: вёрстка без объявленных размеров тоже бывает шире
       // экрана — тогда письмо вписывается по фактической ширине.
@@ -1813,7 +1818,8 @@ class _MailHtmlViewState extends State<MailHtmlView> {
         return;
       }
       final h = await c.getContentHeight();
-      if (!mounted || h == null || h <= 0) return;
+      // Перезагрузка началась, пока окно отвечало, — это прежняя страница.
+      if (!mounted || _reloading || h == null || h <= 0) return;
       // Android отдаёт высоту в CSS-пикселях — на экране она умножается на
       // масштаб; iOS — уже в экранных точках.
       final v = (h * (Platform.isAndroid ? _effScale : 1)).toDouble().clamp(40.0, 60000.0);

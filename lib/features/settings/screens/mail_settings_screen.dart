@@ -13,6 +13,7 @@
 
 import 'dart:async';
 
+import '../../../widgets/navigation/app_bottom_bar.dart' show AppBottomBar;
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../widgets/ui/app_radio_tile.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, kIsWeb, defaultTargetPlatform;
@@ -42,7 +43,7 @@ import '../../mail/providers/startup_folder.dart';
 import '../../mail/providers/reading_pane.dart';
 import '../../../widgets/common/adaptive_layout.dart' show AdaptiveLayout, PanePosition;
 import '../../mail/providers/drawer_prefs.dart'
-    show quickFiltersProvider, quickReplyBarProvider, mailSwipePagerProvider, mailBarOrderProvider,
+    show feedSearchProvider, quickFiltersProvider, quickReplyBarProvider, mailSwipePagerProvider, mailBarOrderProvider,
         MailBarOrderNotifier, confirmMailDeleteProvider;
 import '../../mail/providers/peek_buttons.dart' show MailMoreAction, mailMoreGroups, mailMoreIcon, mailMoreLabel;
 import 'peek_buttons_screen.dart' show mailMoreAvailable;
@@ -249,6 +250,16 @@ class MailSettingsScreen extends ConsumerWidget {
               subtitle: _startupLabel(ref.watch(startupFolderProvider), l10n),
               onTap: () => _pickStartup(context, ref, l10n),
             ),
+            // Поле поиска над лентой (02.01.2027) — на телефоне; на
+            // компьютере оно в шапке всегда.
+            if (!AppBottomBar.desktopPlatform)
+              SettingsSwitchItem(
+                icon: AppIcons.search,
+                title: l10n.tr('feedSearch'),
+                subtitle: l10n.tr('feedSearchDesc'),
+                value: ref.watch(feedSearchProvider),
+                onChanged: (v) => ref.read(feedSearchProvider.notifier).set(v),
+              ),
             // Быстрые фильтры строкой над лентой (1.6.45).
             SettingsSwitchItem(
               icon: AppIcons.filter_list,

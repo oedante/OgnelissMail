@@ -4847,4 +4847,6 @@
     <string name="myDayLetters">הודעות ומשימות</string>
     <string name="myDayPrevDay">היום הקודם</string>
     <string name="myDayNextDay">היום הבא</string>
+    <string name="feedSearch">חיפוש מעל הרשימה</string>
+    <string name="feedSearchDesc">בטלפון – שדה בשורה הראשונה. בלעדיו החיפוש נמצא בתפריט ⋮</string>
 </resources>

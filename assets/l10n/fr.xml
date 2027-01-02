@@ -4828,4 +4828,6 @@
     <string name="myDayLetters">E-mails et missions</string>
     <string name="myDayPrevDay">Jour précédent</string>
     <string name="myDayNextDay">Jour suivant</string>
+    <string name="feedSearch">Recherche au-dessus de la liste</string>
+    <string name="feedSearchDesc">Sur téléphone, un champ en première ligne. Sans lui, la recherche est dans le menu ⋮</string>
 </resources>

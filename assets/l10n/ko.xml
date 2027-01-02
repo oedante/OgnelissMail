@@ -4795,4 +4795,6 @@
     <string name="myDayLetters">메일 및 업무 지시</string>
     <string name="myDayPrevDay">이전 날</string>
     <string name="myDayNextDay">다음 날</string>
+    <string name="feedSearch">목록 위 검색</string>
+    <string name="feedSearchDesc">휴대전화에서는 첫 줄의 입력란. 끄면 ⋮ 메뉴에서 검색</string>
 </resources>

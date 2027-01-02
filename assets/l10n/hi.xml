@@ -4821,4 +4821,6 @@
     <string name="myDayLetters">ईमेल और सौंपे गए कार्य</string>
     <string name="myDayPrevDay">पिछला दिन</string>
     <string name="myDayNextDay">अगला दिन</string>
+    <string name="feedSearch">सूची के ऊपर खोज</string>
+    <string name="feedSearchDesc">फ़ोन पर पहली पंक्ति में फ़ील्ड। इसके बिना खोज ⋮ मेनू में है</string>
 </resources>

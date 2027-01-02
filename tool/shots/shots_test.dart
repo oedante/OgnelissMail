@@ -1831,9 +1831,19 @@ void main() {
           db: db, prefs: prefs, size: const Size(412, 884), theme: theme);
       await tester.runAsync(db.close);
       db = await data();
+      // Меню ленты: поиск и фильтр — в нём (02.01.2027).
+      await _shellShot(tester, 'mal_${t}_menu', '/mail',
+          db: db, prefs: prefs, size: const Size(412, 884), theme: theme, before: (t) async {
+        await t.tap(find.byIcon(AppIcons.more_vert).first);
+        await t.pump(const Duration(milliseconds: 400));
+      });
+      await tester.runAsync(db.close);
+      db = await data();
       await _shellShot(tester, 'mal_${t}_search', '/mail',
           db: db, prefs: prefs, size: const Size(412, 884), theme: theme, before: (t) async {
-        await t.tap(find.byKey(const ValueKey('mail_search_field')));
+        await t.tap(find.byIcon(AppIcons.more_vert).first);
+        await t.pump(const Duration(milliseconds: 400));
+        await t.tap(find.text('Поиск'));
         await t.pump(const Duration(milliseconds: 400));
         await t.enterText(find.byType(TextField).first, 'смет');
         await t.pump(const Duration(seconds: 1));

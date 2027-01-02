@@ -4849,4 +4849,6 @@
     <string name="myDayLetters">E-mailuri și sarcini</string>
     <string name="myDayPrevDay">Ziua anterioară</string>
     <string name="myDayNextDay">Ziua următoare</string>
+    <string name="feedSearch">Căutare deasupra listei</string>
+    <string name="feedSearchDesc">Pe telefon, un câmp pe primul rând. Fără el, căutarea este în meniul ⋮</string>
 </resources>

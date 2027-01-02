@@ -4822,4 +4822,6 @@
     <string name="myDayLetters">Mejl och uppdrag</string>
     <string name="myDayPrevDay">Föregående dag</string>
     <string name="myDayNextDay">Nästa dag</string>
+    <string name="feedSearch">Sök ovanför listan</string>
+    <string name="feedSearchDesc">På telefonen ett fält på första raden. Utan det finns sökningen i menyn ⋮</string>
 </resources>

@@ -12,8 +12,11 @@ best = None
 for d in (-1, 0, 1):
     at = (now + timedelta(days=d)).replace(hour=10, minute=24)
     shift = round((at - now).total_seconds() / 60)
-    if at.weekday() < 5 and abs(shift) < 24 * 60 and (best is None or abs(shift) < abs(best)):
-        best = shift
+    # Рабочий день, если до него меньше суток; иначе (день субботы) — ближайший.
+    rank = (at.weekday() >= 5, abs(shift))
+    if abs(shift) < 24 * 60 and (best is None or rank < best[0]):
+        best = (rank, shift)
+best = best[1]
 m = abs(best)
 print(f"XXX{'-' if best >= 0 else '+'}{m // 60:02d}:{m % 60:02d}")
 PY

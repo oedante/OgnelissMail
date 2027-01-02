@@ -4795,4 +4795,6 @@
     <string name="myDayLetters">邮件和任务分派</string>
     <string name="myDayPrevDay">前一天</string>
     <string name="myDayNextDay">后一天</string>
+    <string name="feedSearch">列表上方的搜索栏</string>
+    <string name="feedSearchDesc">在手机上显示为首行的搜索框；关闭后，搜索在 ⋮ 菜单中</string>
 </resources>

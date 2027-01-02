@@ -8,6 +8,7 @@ import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ogneliss/core/theme/app_icons.dart';
 import 'package:ogneliss/features/mail/providers/mail_providers.dart';
 import 'package:ogneliss/features/mail/widgets/mail_drag.dart';
 import 'package:ogneliss/features/mail/widgets/mail_drawer.dart';
@@ -102,8 +103,10 @@ void main() {
     final prefs = await prefsOf();
     final db = (await t.runAsync(() => seed(accounts: 3, unread: const [2, 1, 1])))!;
     await pumpShell(t, db: db, prefs: prefs, size: const Size(390, 844));
-    // Поле поиска — первой строкой ленты («Малахит», 02.01.2027).
-    await t.tap(find.byKey(const ValueKey('mail_search_field')).hitTestable());
+    // Поиск — в меню «⋮» (02.01.2027).
+    await t.tap(find.byIcon(AppIcons.more_vert).hitTestable().first);
+    await settle(t);
+    await t.tap(find.text('Поиск').hitTestable());
     await settle(t);
     expect(find.text('В ящике Иван Петров'), findsOneWidget);
     expect(find.text('Все поля'), findsOneWidget);

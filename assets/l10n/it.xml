@@ -4822,4 +4822,6 @@
     <string name="myDayLetters">E-mail e incarichi</string>
     <string name="myDayPrevDay">Giorno precedente</string>
     <string name="myDayNextDay">Giorno successivo</string>
+    <string name="feedSearch">Ricerca sopra l’elenco</string>
+    <string name="feedSearchDesc">Sul telefono, un campo nella prima riga. Senza, la ricerca è nel menu ⋮</string>
 </resources>

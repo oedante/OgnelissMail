@@ -150,13 +150,34 @@ void mailEditorTests() {
         final k = rect.width / (pos['w'] as num);
         expect(k, closeTo(1.0, 0.02), reason: 'окно редактора не должно масштабироваться Flutter (UiZoomUndo)');
         final at = rect.topLeft + Offset((pos['x'] as num).toDouble(), (pos['y'] as num).toDouble()) * k;
+        // Что увидела страница — для текста ошибки: касание не дошло или
+        // пришлось не туда (02.01.2027, курсор однажды остался в первой строке).
+        await _js(c, '''
+        window.ognSeen = [];
+        ['touchstart', 'touchend', 'touchcancel', 'mousedown', 'focusin'].forEach(function (n) {
+          hugerte.activeEditor.getDoc().addEventListener(n, function (e) {
+            var t = (e.touches && e.touches[0]) || e;
+            window.ognSeen.push(n + (t.clientY === undefined ? '' : '@' + Math.round(t.clientY)));
+          }, true);
+        });
+        return 'ok';''');
         await tapAtGlobal(tester, at);
-        await pollUntil(
-          tester,
-          () => _caretBlock(c),
-          (b) => b == 'ogn-t3',
-          what: 'курсор в третьей строке после касания в $at',
-        );
+        try {
+          await pollUntil(
+            tester,
+            () => _caretBlock(c),
+            (b) => b == 'ogn-t3',
+            what: 'курсор в третьей строке после касания в $at',
+          );
+        } on TestFailure catch (e) {
+          final seen = await _js(c, '''
+        var ed = hugerte.activeEditor;
+        var r = ed.getBody().querySelector('#ogn-t3').getBoundingClientRect();
+        var f = ed.iframeElement.getBoundingClientRect();
+        return 'события: ' + window.ognSeen.join(' ') + '; третья строка: ' + Math.round(f.top + r.top) + '–' +
+          Math.round(f.top + r.bottom) + '; фрейм: ' + Math.round(f.top) + '; фокус: ' + ed.hasFocus();''');
+          throw TestFailure('${e.message}\nОкно: $rect, место строки: $pos\nСтраница: $seen');
+        }
       }, skip: !onAndroid);
     }
 

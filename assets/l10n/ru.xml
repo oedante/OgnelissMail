@@ -4876,4 +4876,6 @@
     <string name="myDayLetters">Письма и поручения</string>
     <string name="myDayPrevDay">Предыдущий день</string>
     <string name="myDayNextDay">Следующий день</string>
+    <string name="feedSearch">Поиск над лентой</string>
+    <string name="feedSearchDesc">На телефоне — полем в первой строке. Без него поиск — в меню ⋮</string>
 </resources>

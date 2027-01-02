@@ -4815,7 +4815,7 @@
     <string name="myDayPrevDay">Önceki gün</string>
     <string name="myDayNextDay">Sonraki gün</string>
     <string name="feedSearch">Liste üstünde arama</string>
-    <string name="feedSearchDesc">Telefonda ilk satırda bir alan. Kapalıyken arama ⋮ menüsündedir</string>
+    <string name="feedSearchDesc">Telefonda ilk satırda bir alan. Kapalıyken üstte simge ve ⋮ menüsünde seçenek</string>
     <string name="weatherLook">Hava durumu görünümü</string>
     <string name="weatherLookNormal">Normal şerit</string>
     <string name="weatherLookCompact">Dar şerit</string>

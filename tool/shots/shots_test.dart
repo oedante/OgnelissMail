@@ -132,6 +132,8 @@ Future<AppDatabase> _db() async {
         displayName: 'Иван Петров',
         username: 'i.petrov',
         createdAt: DateTime(2026),
+        // Обычный вид шапки: «Обновлено сейчас».
+        lastSyncAt: Value(DateTime.now()),
       ));
   await db.into(db.folders).insert(FoldersCompanion.insert(
         id: 'inbox',
@@ -1717,6 +1719,9 @@ void main() {
   // Запуск: flutter test tool/shots --plain-name «малахит» --update-goldens
   for (final (name, location, size, dark) in const [
     ('01_inbox', '/mail', Size(412, 884), false),
+    // Ящик с названием, узкий телефон: шапка со значками поиска и фильтра.
+    ('02_named', '/mail', Size(412, 884), false),
+    ('03_narrow', '/mail', Size(340, 720), true),
     ('05_settings', '/settings', Size(412, 884), false),
     ('06_menu', '/mail', Size(412, 884), false),
     ('07_schedule', '/calendar', Size(412, 884), false),
@@ -1729,7 +1734,7 @@ void main() {
     ('15_day', '/my-day', Size(1440, 940), true),
   ]) {
     testWidgets('малахит — $name', (tester) async {
-      SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true, if (name == '02_named') 'account_label_a1': 'Работа'});
       final prefs = await SharedPreferences.getInstance();
       final db = (await tester.runAsync(() async {
         final db = await _db();

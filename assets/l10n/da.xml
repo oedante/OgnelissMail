@@ -4821,7 +4821,7 @@
     <string name="myDayPrevDay">Forrige dag</string>
     <string name="myDayNextDay">Næste dag</string>
     <string name="feedSearch">Søgning over listen</string>
-    <string name="feedSearchDesc">På telefonen et felt i første linje. Uden det ligger søgningen i menuen ⋮</string>
+    <string name="feedSearchDesc">På telefonen et felt i første linje. Uden det: et ikon øverst og et punkt i menuen ⋮</string>
     <string name="weatherLook">Vejrvisning</string>
     <string name="weatherLookNormal">Almindelig stribe</string>
     <string name="weatherLookCompact">Smal stribe</string>

@@ -4821,7 +4821,7 @@
     <string name="myDayPrevDay">Previous day</string>
     <string name="myDayNextDay">Next day</string>
     <string name="feedSearch">Search above the list</string>
-    <string name="feedSearchDesc">On a phone, a field in the first row. Without it, search is in the ⋮ menu</string>
+    <string name="feedSearchDesc">On a phone, a field in the first row. Without it, an icon at the top and an item in the ⋮ menu</string>
     <string name="weatherLook">Weather look</string>
     <string name="weatherLookNormal">Regular strip</string>
     <string name="weatherLookCompact">Narrow strip</string>

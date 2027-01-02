@@ -4794,7 +4794,7 @@
     <string name="myDayPrevDay">Hari sebelumnya</string>
     <string name="myDayNextDay">Hari berikutnya</string>
     <string name="feedSearch">Pencarian di atas daftar</string>
-    <string name="feedSearchDesc">Di ponsel berupa kolom di baris pertama. Tanpanya, pencarian ada di menu ⋮</string>
+    <string name="feedSearchDesc">Di ponsel berupa kolom di baris pertama. Tanpanya: ikon di atas dan pilihan di menu ⋮</string>
     <string name="weatherLook">Tampilan cuaca</string>
     <string name="weatherLookNormal">Bilah biasa</string>
     <string name="weatherLookCompact">Bilah sempit</string>

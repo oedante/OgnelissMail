@@ -4848,7 +4848,7 @@
     <string name="myDayPrevDay">Ziua anterioară</string>
     <string name="myDayNextDay">Ziua următoare</string>
     <string name="feedSearch">Căutare deasupra listei</string>
-    <string name="feedSearchDesc">Pe telefon, un câmp pe primul rând. Fără el, căutarea este în meniul ⋮</string>
+    <string name="feedSearchDesc">Pe telefon, un câmp pe primul rând. Fără el: o pictogramă sus și o opțiune în meniul ⋮</string>
     <string name="weatherLook">Aspectul vremii</string>
     <string name="weatherLookNormal">Bandă normală</string>
     <string name="weatherLookCompact">Bandă îngustă</string>

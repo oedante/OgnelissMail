@@ -4794,7 +4794,7 @@
     <string name="myDayPrevDay">이전 날</string>
     <string name="myDayNextDay">다음 날</string>
     <string name="feedSearch">목록 위 검색</string>
-    <string name="feedSearchDesc">휴대전화에서는 첫 줄의 입력란. 끄면 ⋮ 메뉴에서 검색</string>
+    <string name="feedSearchDesc">휴대전화에서는 첫 줄의 입력란. 끄면 상단 아이콘과 ⋮ 메뉴에서 사용</string>
     <string name="weatherLook">날씨 모양</string>
     <string name="weatherLookNormal">일반 띠</string>
     <string name="weatherLookCompact">좁은 띠</string>

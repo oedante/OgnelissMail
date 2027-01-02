@@ -4821,7 +4821,7 @@
     <string name="myDayPrevDay">Vorheriger Tag</string>
     <string name="myDayNextDay">Nächster Tag</string>
     <string name="feedSearch">Suche über der Liste</string>
-    <string name="feedSearchDesc">Auf dem Telefon als Feld in der ersten Zeile. Ohne es: Suche im Menü ⋮</string>
+    <string name="feedSearchDesc">Auf dem Telefon als Feld in der ersten Zeile. Ohne es: Symbol oben und Eintrag im Menü ⋮</string>
     <string name="weatherLook">Wetteransicht</string>
     <string name="weatherLookNormal">Normaler Streifen</string>
     <string name="weatherLookCompact">Schmaler Streifen</string>

@@ -999,6 +999,15 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                                 ),
                               TextSpan(text: name == null ? account.email : ' · ${account.email}'),
                             ],
+                            // Рядом значки — места меньше: вместо обрезанного
+                            // времени обновления уходит адрес, имя ящика есть.
+                            shortTail: [
+                              if (name != null)
+                                TextSpan(
+                                  text: name,
+                                  style: TextStyle(color: barTheme.colorScheme.primary, fontWeight: FontWeight.w600),
+                                ),
+                            ],
                           );
                           if (!phone) return line;
                           return Row(mainAxisSize: MainAxisSize.min, children: [
@@ -1053,11 +1062,12 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                   ),
                 ),
               )
-            // Телефон (02.01.2027, просьба владельца): поиск и фильтр — в меню
-            // «⋮», места в ленте и шапке не занимают. Поле над лентой включено
-            // в настройках — значок появляется, когда его прокрутили.
-            else if (!phone || _isSearching || (_searchInFeed(context) && _awayFromTop))
+            // Телефон (02.01.2027, просьбы владельца): поиск и фильтр — значками
+            // здесь и в меню «⋮». Поле или фильтры включены над лентой — их
+            // значок появляется, когда строку прокрутили.
+            else if (!phone || _isSearching || _headIcon(ref.watch(feedSearchProvider)))
             IconButton(
+              key: const ValueKey('mail_search_icon'),
               tooltip: _isSearching ? l10n.tr('cancel') : l10n.search,
               icon: Icon(_isSearching ? AppIcons.close : AppIcons.search),
               onPressed: () {
@@ -1072,9 +1082,10 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
                 });
               },
             ),
-            if (!phone)
+            if (!phone || (!_isSearching && _headIcon(ref.watch(quickFiltersProvider))))
               Builder(
                 builder: (button) => IconButton(
+                  key: const ValueKey('mail_filter_icon'),
                   tooltip: l10n.tr('filter'),
                   icon: const Icon(AppIcons.filter_list),
                   onPressed: () => unawaited(_showFilterMenu(button, l10n)),
@@ -1925,6 +1936,11 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
       ref.watch(feedSearchProvider) &&
       AppBottomBar.inUse(context) &&
       ref.read(selectedFolderIdProvider) != kOutboxFolderId;
+
+  /// Значок поиска или фильтра в шапке телефона: [inFeed] — своя строка над
+  /// лентой включена и, пока она видна, значок её не повторяет.
+  bool _headIcon(bool inFeed) =>
+      ref.read(selectedFolderIdProvider) != kOutboxFolderId && (!inFeed || _awayFromTop);
 
   /// Начало ленты: поиск (телефон) и быстрые фильтры. Прокручивается вместе
   /// с письмами — место на экране занимает только у верха ленты. null — нечего

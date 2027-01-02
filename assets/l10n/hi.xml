@@ -4820,7 +4820,7 @@
     <string name="myDayPrevDay">पिछला दिन</string>
     <string name="myDayNextDay">अगला दिन</string>
     <string name="feedSearch">सूची के ऊपर खोज</string>
-    <string name="feedSearchDesc">फ़ोन पर पहली पंक्ति में फ़ील्ड। इसके बिना खोज ⋮ मेनू में है</string>
+    <string name="feedSearchDesc">फ़ोन पर पहली पंक्ति में फ़ील्ड। इसके बिना ऊपर आइकन और ⋮ मेनू में विकल्प</string>
     <string name="weatherLook">मौसम का रूप</string>
     <string name="weatherLookNormal">सामान्य पट्टी</string>
     <string name="weatherLookCompact">पतली पट्टी</string>

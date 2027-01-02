@@ -21,7 +21,7 @@
 • «Завтра» в письме — предложение создать задачу или встречу с получателями
 • Диктовка: слова появляются в письме, пока вы говорите
 • Настройки собраны заново, поиск ведёт сразу к нужной строке
-• Поиск и фильтр ленты — в меню ⋮, над письмами свободно
+• Поиск и фильтр — значками вверху и в меню ⋮
 • Беседа: «Ответить» и «Ответить всем» вверху — на последнее письмо
 </ru-RU>
 <en-US>
@@ -31,7 +31,7 @@
 • Dictation: words appear in the message as you speak
 • Settings regrouped; search jumps straight to the option
 • My day: next meeting, tasks, schedule and weather at a glance
-• Search and Filter are now in the ⋮ menu
+• Search and Filter: icons at the top and in the ⋮ menu
 • Conversations: Reply and Reply All on top, for the latest message
 </en-US>
 <de-DE>
@@ -41,7 +41,7 @@
 • „Morgen“ in der E-Mail: Aufgabe oder Termin mit den Empfängern anlegen
 • Diktieren: Wörter erscheinen schon beim Sprechen in der Nachricht
 • Einstellungen neu geordnet; die Suche führt direkt zur Option
-• Suche und Filter jetzt im Menü ⋮
+• Suche und Filter: Symbole oben und im Menü ⋮
 • Unterhaltung: oben „Antworten“ und „Allen antworten“
 </de-DE>
 <fr-FR>
@@ -51,7 +51,7 @@
 • Dictée : les mots apparaissent dans le message pendant que vous parlez
 • Paramètres réorganisés ; la recherche mène droit à l’option
 • Ma journée : prochaine réunion, tâches, agenda et météo
-• Recherche et Filtre dans le menu ⋮
+• Recherche et Filtre : icônes en haut
 • Conversation : Répondre et Répondre à tous en haut
 </fr-FR>
 <ar>
@@ -61,7 +61,7 @@
 • الإملاء: تظهر الكلمات في الرسالة أثناء حديثك
 • إعدادات مرتبة من جديد والبحث ينقلك مباشرة إلى الخيار
 • يومي: الاجتماع القادم والمهام والجدول والطقس في شاشة واحدة
-• البحث والتصفية الآن في القائمة ⋮
+• البحث والتصفية: أيقونتان في الأعلى وفي القائمة ⋮
 • المحادثة: «رد» و«رد على الكل» في الأعلى لآخر رسالة
 </ar>
 <hu-HU>
@@ -71,7 +71,7 @@
 • Diktálás: a szavak már beszéd közben megjelennek az üzenetben
 • Újrarendezett beállítások; a keresés a kívánt sorhoz visz
 • Saját napom: következő értekezlet, feladatok, napirend és időjárás
-• Keresés és Szűrő a ⋮ menüben
+• Keresés és Szűrő: ikon felül és a ⋮ menüben
 • Beszélgetés: fent Válasz és Válasz mindenkinek
 </hu-HU>
 <vi>
@@ -81,7 +81,7 @@
 • Đọc để nhập: chữ hiện trong thư ngay khi bạn nói
 • Cài đặt sắp xếp lại; tìm kiếm đưa thẳng đến mục cần
 • Ngày của tôi: cuộc họp sắp tới, việc cần làm, lịch và thời tiết
-• Tìm kiếm và Bộ lọc nay ở trong menu ⋮
+• Tìm kiếm và Bộ lọc: biểu tượng ở trên và trong menu ⋮
 • Cuộc trò chuyện: Trả lời và Trả lời tất cả ở trên cùng
 </vi>
 <da-DK>
@@ -91,7 +91,7 @@
 • Diktering: ordene vises i mailen, mens du taler
 • Nyordnede indstillinger; søgning fører direkte til punktet
 • Min dag: næste møde, opgaver, program og vejr samlet
-• Søg og Filter er nu i menuen ⋮
+• Søg og Filter: ikoner øverst og i menuen ⋮
 • Samtale: Svar og Svar til alle øverst
 </da-DK>
 <iw-IL>
@@ -101,7 +101,7 @@
 • הכתבה: המילים מופיעות בהודעה תוך כדי דיבור
 • ההגדרות סודרו מחדש; החיפוש מוביל ישר לאפשרות
 • היום שלי: הפגישה הבאה, משימות, לוח זמנים ומזג אוויר במסך אחד
-• חיפוש וסינון עברו לתפריט ⋮
+• חיפוש וסינון: סמלים למעלה ובתפריט ⋮
 • שיחה: ״השב״ ו״השב לכולם״ למעלה, להודעה האחרונה
 </iw-IL>
 <id>
@@ -111,7 +111,7 @@
 • Dikte: kata muncul di pesan saat Anda berbicara
 • Setelan ditata ulang; pencarian langsung ke opsinya
 • Hari saya: rapat berikutnya, tugas, jadwal, dan cuaca
-• Cari dan Filter kini di menu ⋮
+• Cari dan Filter: ikon di atas dan di menu ⋮
 • Percakapan: Balas dan Balas semua di bagian atas
 </id>
 <es-ES>
@@ -121,7 +121,7 @@
 • Dictado: las palabras aparecen en el mensaje mientras habla
 • Ajustes reorganizados; la búsqueda lleva directo a la opción
 • Mi día: próxima reunión, tareas, agenda y tiempo
-• Buscar y Filtrar, ahora en el menú ⋮
+• Buscar y Filtrar: iconos arriba y en el menú ⋮
 • Conversación: Responder y Responder a todos arriba
 </es-ES>
 <it-IT>
@@ -131,7 +131,7 @@
 • Dettatura: le parole compaiono nel messaggio mentre parla
 • Impostazioni riordinate; la ricerca porta dritto all’opzione
 • Il mio giorno: prossima riunione, attività, agenda e meteo
-• Cerca e Filtra ora sono nel menu ⋮
+• Cerca e Filtra: icone in alto e nel menu ⋮
 • Conversazione: Rispondi e Rispondi a tutti in alto
 </it-IT>
 <zh-CN>
@@ -141,7 +141,7 @@
 • 语音输入：边说边在邮件中显示文字
 • 设置重新整理，搜索可直达所需选项
 • 我的一天：下一场会议、任务、日程和天气一目了然
-• 搜索和筛选移至 ⋮ 菜单
+• 搜索和筛选：顶部图标和 ⋮ 菜单均可使用
 • 会话：顶部新增“回复”和“全部回复”，回复最新邮件
 </zh-CN>
 <ko-KR>
@@ -151,7 +151,7 @@
 • 음성 입력: 말하는 동안 메일에 바로 글자가 나타납니다
 • 설정을 새로 정리했고 검색하면 해당 항목으로 바로 이동
 • 오늘 일정: 다음 회의, 작업, 일정, 날씨를 한 화면에서
-• 검색과 필터는 이제 ⋮ 메뉴에 있습니다
+• 검색과 필터: 상단 아이콘과 ⋮ 메뉴에서 사용
 • 대화: 맨 위에 최신 메일용 답장·전체 답장 버튼
 </ko-KR>
 <nl-NL>
@@ -161,7 +161,7 @@
 • Dicteren: woorden verschijnen in het bericht terwijl u spreekt
 • Instellingen opnieuw ingedeeld; zoeken leidt direct naar de optie
 • Mijn dag: volgende vergadering, taken, agenda en weer
-• Zoeken en Filter staan nu in het menu ⋮
+• Zoeken en Filter: bovenaan en in menu ⋮
 • Gesprek: Beantwoorden en Allen beantwoorden bovenaan
 </nl-NL>
 <no-NO>
@@ -171,7 +171,7 @@
 • Diktering: ordene vises i e-posten mens du snakker
 • Nyordnede innstillinger; søk fører rett til valget
 • Min dag: neste møte, oppgaver, timeplan og vær samlet
-• Søk og Filter er nå i menyen ⋮
+• Søk og Filter: ikoner øverst og i menyen ⋮
 • Samtale: Svar og Svar til alle øverst
 </no-NO>
 <pl-PL>
@@ -181,7 +181,7 @@
 • Dyktowanie: słowa pojawiają się w wiadomości, gdy Państwo mówią
 • Ustawienia ułożone na nowo; wyszukiwanie prowadzi wprost do opcji
 • Mój dzień: najbliższe spotkanie, zadania, plan i pogoda
-• Szukaj i Filtr są teraz w menu ⋮
+• Szukaj i Filtr: ikony u góry i w menu ⋮
 • Rozmowa: Odpowiedz i Odpowiedz wszystkim u góry
 </pl-PL>
 <pt-BR>
@@ -191,7 +191,7 @@
 • Ditado: as palavras aparecem na mensagem enquanto você fala
 • Ajustes reorganizados; a busca leva direto à opção
 • Meu dia: próxima reunião, tarefas, agenda e tempo
-• Pesquisar e Filtrar agora no menu ⋮
+• Pesquisar e Filtrar: ícones no topo e no menu ⋮
 • Conversa: Responder e Responder a todos no topo
 </pt-BR>
 <ro>
@@ -201,7 +201,7 @@
 • Dictare: cuvintele apar în mesaj în timp ce vorbiți
 • Setări reorganizate; căutarea duce direct la opțiune
 • Ziua mea: următoarea întâlnire, sarcini, program și vreme
-• Caută și Filtru sunt acum în meniul ⋮
+• Caută și Filtru: pictograme sus și în meniul ⋮
 • Conversație: Răspunde și Răspunde tuturor sus
 </ro>
 <sk>
@@ -211,7 +211,7 @@
 • Diktovanie: slová sa v správe objavujú už počas reči
 • Nastavenia usporiadané nanovo; hľadanie vedie priamo k voľbe
 • Môj deň: najbližšia schôdzka, úlohy, program a počasie
-• Hľadať a Filter sú teraz v ponuke ⋮
+• Hľadať a Filter: ikony hore a v ponuke ⋮
 • Konverzácia: Odpovedať a Odpovedať všetkým hore
 </sk>
 <th>
@@ -221,7 +221,7 @@
 • พูดเพื่อพิมพ์: คำปรากฏในอีเมลทันทีขณะที่คุณพูด
 • จัดการตั้งค่าใหม่ ค้นหาแล้วไปยังตัวเลือกได้ทันที
 • วันของฉัน: การประชุมถัดไป งาน ตารางเวลา และสภาพอากาศ
-• ค้นหาและตัวกรองย้ายไปอยู่ในเมนู ⋮
+• ค้นหาและตัวกรอง: ไอคอนด้านบนและในเมนู ⋮
 • การสนทนา: ปุ่มตอบกลับและตอบกลับทั้งหมดด้านบน
 </th>
 <tr-TR>
@@ -231,7 +231,7 @@
 • Dikte: siz konuşurken sözcükler iletide belirir
 • Ayarlar yeniden düzenlendi; arama doğrudan seçeneğe götürür
 • Günüm: sıradaki toplantı, görevler, program ve hava durumu
-• Ara ve Filtre artık ⋮ menüsünde
+• Ara ve Filtre: üstte simgeler ve ⋮ menüsünde
 • Görüşme: üstte Yanıtla ve Tümünü yanıtla
 </tr-TR>
 <fi-FI>
@@ -241,7 +241,7 @@
 • Sanelu: sanat ilmestyvät viestiin puhuessasi
 • Asetukset järjestetty uudelleen; haku vie suoraan kohtaan
 • Oma päivä: seuraava kokous, tehtävät, aikataulu ja sää
-• Haku ja Suodata nyt ⋮-valikossa
+• Haku ja Suodata: kuvakkeet ylhäällä ja ⋮-valikossa
 • Keskustelu: Vastaa ja Vastaa kaikille ylhäällä
 </fi-FI>
 <hi-IN>
@@ -251,7 +251,7 @@
 • बोलकर लिखें: बोलते समय ही शब्द मेल में दिखते हैं
 • सेटिंग नए क्रम में; खोज सीधे विकल्प तक ले जाती है
 • मेरा दिन: अगली मीटिंग, कार्य, समय-सारणी और मौसम एक साथ
-• खोजें और फ़िल्टर अब ⋮ मेनू में हैं
+• खोजें और फ़िल्टर: ऊपर आइकन और ⋮ मेनू में
 • बातचीत: ऊपर जवाब दें और सभी को जवाब दें
 </hi-IN>
 <cs-CZ>
@@ -261,7 +261,7 @@
 • Diktování: slova se ve zprávě objevují už během řeči
 • Nastavení uspořádáno nově; hledání vede přímo k volbě
 • Můj den: nejbližší schůzka, úkoly, program a počasí
-• Hledat a Filtr jsou nyní v nabídce ⋮
+• Hledat a Filtr: ikony nahoře a v nabídce ⋮
 • Konverzace: Odpovědět a Odpovědět všem nahoře
 </cs-CZ>
 <sv-SE>
@@ -271,7 +271,7 @@
 • Diktering: orden visas i mejlet medan du talar
 • Omgjorda inställningar; sökningen leder direkt till valet
 • Min dag: nästa möte, uppgifter, schema och väder
-• Sök och Filter finns nu i menyn ⋮
+• Sök och Filter: ikoner högst upp och i menyn ⋮
 • Konversation: Svara och Svara alla högst upp
 </sv-SE>
 <ja-JP>
@@ -281,7 +281,7 @@
 • 音声入力：話している間に、言葉がメールに表示されます
 • 設定を整理し直し、検索から目的の項目へ直接移動
 • 今日の予定：次の会議、タスク、予定、天気をひと目で
-• 検索とフィルターは ⋮ メニューに移動
+• 検索とフィルター：上部のアイコンと ⋮ メニューから
 • スレッド：上部に「返信」「全員に返信」、最新メール宛て
 </ja-JP>
 ```

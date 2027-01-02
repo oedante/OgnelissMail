@@ -4924,7 +4924,7 @@
     <string name="myDayPrevDay">اليوم السابق</string>
     <string name="myDayNextDay">اليوم التالي</string>
     <string name="feedSearch">البحث أعلى القائمة</string>
-    <string name="feedSearchDesc">على الهاتف حقل في السطر الأول. من دونه يكون البحث في القائمة ⋮</string>
+    <string name="feedSearchDesc">على الهاتف حقل في السطر الأول. من دونه: أيقونة في الأعلى وخيار في القائمة ⋮</string>
     <string name="weatherLook">مظهر الطقس</string>
     <string name="weatherLookNormal">شريط عادي</string>
     <string name="weatherLookCompact">شريط ضيق</string>

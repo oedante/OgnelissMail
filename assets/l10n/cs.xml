@@ -4854,7 +4854,7 @@
     <string name="myDayPrevDay">Předchozí den</string>
     <string name="myDayNextDay">Následující den</string>
     <string name="feedSearch">Hledání nad seznamem</string>
-    <string name="feedSearchDesc">V telefonu pole na prvním řádku. Bez něj je hledání v nabídce ⋮</string>
+    <string name="feedSearchDesc">V telefonu pole na prvním řádku. Bez něj ikona nahoře a položka v nabídce ⋮</string>
     <string name="weatherLook">Vzhled počasí</string>
     <string name="weatherLookNormal">Běžný pruh</string>
     <string name="weatherLookCompact">Úzký pruh</string>

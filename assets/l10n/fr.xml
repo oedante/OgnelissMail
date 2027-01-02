@@ -4827,7 +4827,7 @@
     <string name="myDayPrevDay">Jour précédent</string>
     <string name="myDayNextDay">Jour suivant</string>
     <string name="feedSearch">Recherche au-dessus de la liste</string>
-    <string name="feedSearchDesc">Sur téléphone, un champ en première ligne. Sans lui, la recherche est dans le menu ⋮</string>
+    <string name="feedSearchDesc">Sur téléphone, un champ en première ligne. Sans lui : une icône en haut et une entrée du menu ⋮</string>
     <string name="weatherLook">Affichage de la météo</string>
     <string name="weatherLookNormal">Bandeau normal</string>
     <string name="weatherLookCompact">Bandeau étroit</string>

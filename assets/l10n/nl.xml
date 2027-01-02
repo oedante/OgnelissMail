@@ -4821,7 +4821,7 @@
     <string name="myDayPrevDay">Vorige dag</string>
     <string name="myDayNextDay">Volgende dag</string>
     <string name="feedSearch">Zoeken boven de lijst</string>
-    <string name="feedSearchDesc">Op de telefoon een veld op de eerste regel. Zonder dit veld staat zoeken in het menu ⋮</string>
+    <string name="feedSearchDesc">Op de telefoon een veld op de eerste regel. Zonder dit veld: een pictogram bovenaan en een item in het menu ⋮</string>
     <string name="weatherLook">Weergave van het weer</string>
     <string name="weatherLookNormal">Normale strook</string>
     <string name="weatherLookCompact">Smalle strook</string>

@@ -4815,7 +4815,7 @@
     <string name="myDayPrevDay">Előző nap</string>
     <string name="myDayNextDay">Következő nap</string>
     <string name="feedSearch">Keresés a lista felett</string>
-    <string name="feedSearchDesc">Telefonon mező az első sorban. Nélküle a keresés a ⋮ menüben van</string>
+    <string name="feedSearchDesc">Telefonon mező az első sorban. Nélküle ikon felül és menüpont a ⋮ menüben</string>
     <string name="weatherLook">Időjárás megjelenése</string>
     <string name="weatherLookNormal">Normál sáv</string>
     <string name="weatherLookCompact">Keskeny sáv</string>

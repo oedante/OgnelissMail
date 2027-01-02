@@ -4875,7 +4875,7 @@
     <string name="myDayPrevDay">Предыдущий день</string>
     <string name="myDayNextDay">Следующий день</string>
     <string name="feedSearch">Поиск над лентой</string>
-    <string name="feedSearchDesc">На телефоне — полем в первой строке. Без него поиск — в меню ⋮</string>
+    <string name="feedSearchDesc">На телефоне — полем в первой строке. Без него — значок вверху и пункт в меню ⋮</string>
     <string name="weatherLook">Вид погоды</string>
     <string name="weatherLookNormal">Обычная полоса</string>
     <string name="weatherLookCompact">Узкая полоса</string>

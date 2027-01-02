@@ -685,6 +685,13 @@ class MailSettingsScreen extends ConsumerWidget {
               value: settings.searchAttachments,
               onChanged: notifier.setSearchAttachments,
             ),
+            // Размер фото — в «Написании и отправке»; здесь его искали раньше.
+            SettingsItem(
+              icon: AppIcons.photo_size_select_large,
+              title: l10n.tr('photoSendSize'),
+              subtitle: l10n.tr('setCompose'),
+              onTap: () => openSettingsAt(context, '/settings/mail/compose', 'photoSendSize'),
+            ),
           ]),
           SettingsSectionTitle(l10n.tr('fetchMode')),
           SettingsIntro(l10n.tr('fetchModeSubtitle')),

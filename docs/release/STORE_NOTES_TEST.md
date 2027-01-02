@@ -21,27 +21,27 @@
 • «Завтра» в письме — предложение создать задачу или встречу с получателями
 • Диктовка: слова появляются в письме, пока вы говорите
 • Исправлено падение после закрытия окна письма
-• Голосовой ввод в задачах
+• Поиск и фильтр ленты — в меню ⋮, над письмами свободно
 • Беседа: «Ответить» и «Ответить всем» вверху — на последнее письмо
 </ru-RU>
 <en-US>
 • New Malachite look and app icon. Your theme is kept; switch in Appearance
 • All messages use one text size that follows your interface settings
-• Write “tomorrow” in a message to add a task or meeting for you and the recipients
+• Write “tomorrow” in a message to add a task or meeting with the recipients
 • Dictation: words appear in the message as you speak
 • Fixed a crash after closing the message window
 • My day: next meeting, tasks, schedule and weather at a glance
-• Voice input in tasks
+• Search and Filter are now in the ⋮ menu
 • Conversations: Reply and Reply All on top, for the latest message
 </en-US>
 <de-DE>
 • Neues Aussehen „Malachit“ und neues Symbol; Wechsel unter „Darstellung“
 • Mein Tag: nächster Termin, Aufgaben, Zeitplan und Wetter
 • Alle Nachrichten in einer Schriftgröße, passend zu Ihren Einstellungen
-• „Morgen“ in der E-Mail: Aufgabe oder Termin für Sie und die Empfänger anlegen
+• „Morgen“ in der E-Mail: Aufgabe oder Termin mit den Empfängern anlegen
 • Diktieren: Wörter erscheinen schon beim Sprechen in der Nachricht
 • Absturz nach dem Schließen des Nachrichtenfensters behoben
-• Spracheingabe in Aufgaben
+• Suche und Filter jetzt im Menü ⋮
 • Unterhaltung: oben „Antworten“ und „Allen antworten“
 </de-DE>
 <fr-FR>
@@ -49,9 +49,9 @@
 • Même taille de texte dans tous les messages, selon vos réglages
 • Une date dans le message : créez une tâche ou une réunion avec les destinataires
 • Dictée : les mots apparaissent dans le message pendant que vous parlez
-• Plantage après la fermeture de la fenêtre du message corrigé
+• Plantage à la fermeture de la fenêtre du message corrigé
 • Ma journée : prochaine réunion, tâches, agenda et météo
-• Saisie vocale dans les tâches
+• Recherche et Filtre dans le menu ⋮
 • Conversation : Répondre et Répondre à tous en haut
 </fr-FR>
 <ar>
@@ -61,7 +61,7 @@
 • الإملاء: تظهر الكلمات في الرسالة أثناء حديثك
 • إصلاح توقف التطبيق بعد إغلاق نافذة الرسالة
 • يومي: الاجتماع القادم والمهام والجدول والطقس في شاشة واحدة
-• الإدخال الصوتي في المهام
+• البحث والتصفية الآن في القائمة ⋮
 • المحادثة: «رد» و«رد على الكل» في الأعلى لآخر رسالة
 </ar>
 <hu-HU>
@@ -71,7 +71,7 @@
 • Diktálás: a szavak már beszéd közben megjelennek az üzenetben
 • Javítva: összeomlás az üzenetablak bezárása után
 • Saját napom: következő értekezlet, feladatok, napirend és időjárás
-• Hangbevitel a feladatokban
+• Keresés és Szűrő a ⋮ menüben
 • Beszélgetés: fent Válasz és Válasz mindenkinek
 </hu-HU>
 <vi>
@@ -81,7 +81,7 @@
 • Đọc để nhập: chữ hiện trong thư ngay khi bạn nói
 • Sửa lỗi ứng dụng bị đóng sau khi đóng cửa sổ thư
 • Ngày của tôi: cuộc họp sắp tới, việc cần làm, lịch và thời tiết
-• Nhập bằng giọng nói trong tác vụ
+• Tìm kiếm và Bộ lọc nay ở trong menu ⋮
 • Cuộc trò chuyện: Trả lời và Trả lời tất cả ở trên cùng
 </vi>
 <da-DK>
@@ -91,7 +91,7 @@
 • Diktering: ordene vises i mailen, mens du taler
 • Rettet: nedbrud efter lukning af mailvinduet
 • Min dag: næste møde, opgaver, program og vejr samlet
-• Stemmeindtastning i opgaver
+• Søg og Filter er nu i menuen ⋮
 • Samtale: Svar og Svar til alle øverst
 </da-DK>
 <iw-IL>
@@ -101,7 +101,7 @@
 • הכתבה: המילים מופיעות בהודעה תוך כדי דיבור
 • תוקנה קריסה אחרי סגירת חלון ההודעה
 • היום שלי: הפגישה הבאה, משימות, לוח זמנים ומזג אוויר במסך אחד
-• קלט קולי במשימות
+• חיפוש וסינון עברו לתפריט ⋮
 • שיחה: ״השב״ ו״השב לכולם״ למעלה, להודעה האחרונה
 </iw-IL>
 <id>
@@ -111,7 +111,7 @@
 • Dikte: kata muncul di pesan saat Anda berbicara
 • Perbaikan: aplikasi berhenti setelah jendela pesan ditutup
 • Hari saya: rapat berikutnya, tugas, jadwal, dan cuaca
-• Input suara di tugas
+• Cari dan Filter kini di menu ⋮
 • Percakapan: Balas dan Balas semua di bagian atas
 </id>
 <es-ES>
@@ -121,7 +121,7 @@
 • Dictado: las palabras aparecen en el mensaje mientras habla
 • Corregido un cierre inesperado al cerrar la ventana del mensaje
 • Mi día: próxima reunión, tareas, agenda y tiempo
-• Entrada por voz en las tareas
+• Buscar y Filtrar, ahora en el menú ⋮
 • Conversación: Responder y Responder a todos arriba
 </es-ES>
 <it-IT>
@@ -131,7 +131,7 @@
 • Dettatura: le parole compaiono nel messaggio mentre parla
 • Corretto un arresto dopo la chiusura della finestra del messaggio
 • Il mio giorno: prossima riunione, attività, agenda e meteo
-• Inserimento vocale nelle attività
+• Cerca e Filtra ora sono nel menu ⋮
 • Conversazione: Rispondi e Rispondi a tutti in alto
 </it-IT>
 <zh-CN>
@@ -141,7 +141,7 @@
 • 语音输入：边说边在邮件中显示文字
 • 修复关闭邮件窗口后应用崩溃的问题
 • 我的一天：下一场会议、任务、日程和天气一目了然
-• 任务支持语音输入
+• 搜索和筛选移至 ⋮ 菜单
 • 会话：顶部新增“回复”和“全部回复”，回复最新邮件
 </zh-CN>
 <ko-KR>
@@ -151,7 +151,7 @@
 • 음성 입력: 말하는 동안 메일에 바로 글자가 나타납니다
 • 메일 창을 닫은 뒤 앱이 종료되던 문제 수정
 • 오늘 일정: 다음 회의, 작업, 일정, 날씨를 한 화면에서
-• 작업에서 음성 입력
+• 검색과 필터는 이제 ⋮ 메뉴에 있습니다
 • 대화: 맨 위에 최신 메일용 답장·전체 답장 버튼
 </ko-KR>
 <nl-NL>
@@ -161,7 +161,7 @@
 • Dicteren: woorden verschijnen in het bericht terwijl u spreekt
 • Crash na het sluiten van het berichtvenster verholpen
 • Mijn dag: volgende vergadering, taken, agenda en weer
-• Spraakinvoer in taken
+• Zoeken en Filter staan nu in het menu ⋮
 • Gesprek: Beantwoorden en Allen beantwoorden bovenaan
 </nl-NL>
 <no-NO>
@@ -171,7 +171,7 @@
 • Diktering: ordene vises i e-posten mens du snakker
 • Rettet: krasj etter at meldingsvinduet ble lukket
 • Min dag: neste møte, oppgaver, timeplan og vær samlet
-• Taleinntasting i oppgaver
+• Søk og Filter er nå i menyen ⋮
 • Samtale: Svar og Svar til alle øverst
 </no-NO>
 <pl-PL>
@@ -181,7 +181,7 @@
 • Dyktowanie: słowa pojawiają się w wiadomości, gdy Państwo mówią
 • Naprawiono awarię po zamknięciu okna wiadomości
 • Mój dzień: najbliższe spotkanie, zadania, plan i pogoda
-• Wprowadzanie głosowe w zadaniach
+• Szukaj i Filtr są teraz w menu ⋮
 • Rozmowa: Odpowiedz i Odpowiedz wszystkim u góry
 </pl-PL>
 <pt-BR>
@@ -191,7 +191,7 @@
 • Ditado: as palavras aparecem na mensagem enquanto você fala
 • Corrigida uma falha ao fechar a janela da mensagem
 • Meu dia: próxima reunião, tarefas, agenda e tempo
-• Entrada por voz nas tarefas
+• Pesquisar e Filtrar agora no menu ⋮
 • Conversa: Responder e Responder a todos no topo
 </pt-BR>
 <ro>
@@ -201,7 +201,7 @@
 • Dictare: cuvintele apar în mesaj în timp ce vorbiți
 • Remediată o blocare după închiderea ferestrei mesajului
 • Ziua mea: următoarea întâlnire, sarcini, program și vreme
-• Introducere vocală în activități
+• Caută și Filtru sunt acum în meniul ⋮
 • Conversație: Răspunde și Răspunde tuturor sus
 </ro>
 <sk>
@@ -211,7 +211,7 @@
 • Diktovanie: slová sa v správe objavujú už počas reči
 • Opravený pád po zatvorení okna správy
 • Môj deň: najbližšia schôdzka, úlohy, program a počasie
-• Hlasové zadávanie v úlohách
+• Hľadať a Filter sú teraz v ponuke ⋮
 • Konverzácia: Odpovedať a Odpovedať všetkým hore
 </sk>
 <th>
@@ -221,7 +221,7 @@
 • พูดเพื่อพิมพ์: คำปรากฏในอีเมลทันทีขณะที่คุณพูด
 • แก้ไขแอปหยุดทำงานหลังปิดหน้าต่างอีเมล
 • วันของฉัน: การประชุมถัดไป งาน ตารางเวลา และสภาพอากาศ
-• ป้อนข้อมูลด้วยเสียงในงาน
+• ค้นหาและตัวกรองย้ายไปอยู่ในเมนู ⋮
 • การสนทนา: ปุ่มตอบกลับและตอบกลับทั้งหมดด้านบน
 </th>
 <tr-TR>
@@ -231,7 +231,7 @@
 • Dikte: siz konuşurken sözcükler iletide belirir
 • İleti penceresi kapatıldıktan sonraki çökme düzeltildi
 • Günüm: sıradaki toplantı, görevler, program ve hava durumu
-• Görevlerde sesle giriş
+• Ara ve Filtre artık ⋮ menüsünde
 • Görüşme: üstte Yanıtla ve Tümünü yanıtla
 </tr-TR>
 <fi-FI>
@@ -241,7 +241,7 @@
 • Sanelu: sanat ilmestyvät viestiin puhuessasi
 • Korjattu kaatuminen viesti-ikkunan sulkemisen jälkeen
 • Oma päivä: seuraava kokous, tehtävät, aikataulu ja sää
-• Puhesyöttö tehtävissä
+• Haku ja Suodata nyt ⋮-valikossa
 • Keskustelu: Vastaa ja Vastaa kaikille ylhäällä
 </fi-FI>
 <hi-IN>
@@ -251,7 +251,7 @@
 • बोलकर लिखें: बोलते समय ही शब्द मेल में दिखते हैं
 • मेल विंडो बंद करने के बाद ऐप बंद होने की समस्या ठीक की गई
 • मेरा दिन: अगली मीटिंग, कार्य, समय-सारणी और मौसम एक साथ
-• कार्यों में वॉइस इनपुट
+• खोजें और फ़िल्टर अब ⋮ मेनू में हैं
 • बातचीत: ऊपर जवाब दें और सभी को जवाब दें
 </hi-IN>
 <cs-CZ>
@@ -261,7 +261,7 @@
 • Diktování: slova se ve zprávě objevují už během řeči
 • Opraven pád po zavření okna zprávy
 • Můj den: nejbližší schůzka, úkoly, program a počasí
-• Hlasové zadávání v úkolech
+• Hledat a Filtr jsou nyní v nabídce ⋮
 • Konverzace: Odpovědět a Odpovědět všem nahoře
 </cs-CZ>
 <sv-SE>
@@ -271,7 +271,7 @@
 • Diktering: orden visas i mejlet medan du talar
 • Åtgärdat: krasch efter att mejlfönstret stängts
 • Min dag: nästa möte, uppgifter, schema och väder
-• Röstinmatning i uppgifter
+• Sök och Filter finns nu i menyn ⋮
 • Konversation: Svara och Svara alla högst upp
 </sv-SE>
 <ja-JP>
@@ -281,7 +281,7 @@
 • 音声入力：話している間に、言葉がメールに表示されます
 • メールのウィンドウを閉じた後に落ちる問題を修正
 • 今日の予定：次の会議、タスク、予定、天気をひと目で
-• タスクでも音声入力
+• 検索とフィルターは ⋮ メニューに移動
 • スレッド：上部に「返信」「全員に返信」、最新メール宛て
 </ja-JP>
 ```

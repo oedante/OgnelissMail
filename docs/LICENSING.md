@@ -284,15 +284,15 @@ are never run (the macro part is not even read). Checked 4 November 2026:
   Google бесплатный (план Spark, без платы за сообщения); библиотека Android
   — Apache 2.0, зависит от бесплатных проприетарных сервисов Google Play.
   Только в сборке Android; Flutter-плагины Firebase не используются.
-- **Рисунки погоды «Моего дня»** (assets/weather/, фоны погоды в виджетах
-  Android) — с 02.01.2027 комплект владельца, нарисованный для приложения
+- **Рисунки погоды «Моего дня»** (assets/weather/) — с 02.01.2027 комплект владельца, нарисованный для приложения
   (Apache 2.0, как весь код); в размеры приложения их переводит
   `tool/dev/weather_art/office.py`. Из справочника MET Norway
   (github.com/metno/weathericons) взяты только названия кодов погоды, не
-  рисунки. Панорамы полосы погоды (assets/weather/panorama/) — из листа,
-  который владелец сделал для приложения в ChatGPT и передал 02.01.2027:
-  изображение ИИ, не фотография; на файлы переведены без метаданных
-  исходника (`tool/dev/weather_art/panorama.py`). numpy (BSD-3-Clause) и Pillow (MIT-CMU) — инструменты
+  рисунки. Пейзажи полосы погоды (assets/weather/panorama/) и карточек городов
+  в виджете календаря (`widget_sky_*`) — из двадцати четырёх панорам, которые
+  владелец сделал для приложения и передал 02.01.2027: изображения ИИ, не
+  фотографии. Здания убраны, файлы — без метаданных исходника
+  (`tool/dev/weather_art/panorama.py`). numpy (BSD-3-Clause) и Pillow (MIT-CMU) — инструменты
   разработчика, в приложение не входят.
 - **receive_sharing_intent в расширении «Поделиться» iPhone** (30.11.2026):
   файлы `RSIShareViewController.swift`, `RSIComposeView.swift` и часть

@@ -4809,4 +4809,11 @@
     <string name="planOffersSettingDesc">Ha dátumot ír a levélbe, például 03.12. 15:00</string>
     <string name="apPresetMalachite">Malachit</string>
     <string name="errOccurrenceEdit">A kiszolgáló nem tud egyetlen előfordulást módosítani. Módosítsa az egész sorozatot, vagy használja az Outlookot</string>
+    <string name="weatherNoDescription">Nincs leírás</string>
+    <string name="myDayNextMeeting">Következő találkozó</string>
+    <string name="myDayViewOverview">Áttekintés</string>
+    <string name="myDayView">Nap nézete</string>
+    <string name="myDayLetters">Levelek és megbízások</string>
+    <string name="myDayPrevDay">Előző nap</string>
+    <string name="myDayNextDay">Következő nap</string>
 </resources>

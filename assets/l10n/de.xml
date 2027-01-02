@@ -4815,4 +4815,11 @@
     <string name="planOffersSettingDesc">Wenn in der E-Mail ein Datum steht: „morgen“, „Freitag um 15:00“</string>
     <string name="apPresetMalachite">Malachit</string>
     <string name="errOccurrenceEdit">Der Server kann kein einzelnes Vorkommen ändern. Ändern Sie die ganze Serie oder nutzen Sie Outlook</string>
+    <string name="weatherNoDescription">Ohne Beschreibung</string>
+    <string name="myDayNextMeeting">Nächster Termin</string>
+    <string name="myDayViewOverview">Übersicht</string>
+    <string name="myDayView">Ansicht von „Mein Tag“</string>
+    <string name="myDayLetters">E-Mails und Aufträge</string>
+    <string name="myDayPrevDay">Vorheriger Tag</string>
+    <string name="myDayNextDay">Nächster Tag</string>
 </resources>

@@ -31,11 +31,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../core/constants/app_constants.dart';
 import '../../core/logging/app_logger.dart';
 import '../../data/providers/shared_prefs_provider.dart';
 import '../security/managed_config.dart';
+import 'weather_symbols.dart';
 
 /// Город для погоды.
 class WeatherPlace {
@@ -83,7 +86,11 @@ class WeatherPoint {
   final double temp;
   final WeatherKind? kind;
   final bool night;
-  const WeatherPoint({required this.at, required this.temp, this.kind, this.night = false});
+
+  /// Точный код MET Norway из списка [WeatherSymbols] — для рисунка; null —
+  /// кода нет или он незнаком.
+  final String? symbol;
+  const WeatherPoint({required this.at, required this.temp, this.kind, this.night = false, this.symbol});
 }
 
 /// Прогноз: сейчас, сегодняшние наименьшая и наибольшая, ближайшие часы.
@@ -152,8 +159,9 @@ class WeatherApi {
   static bool _isNight(String? symbol) => symbol != null && symbol.endsWith('_night');
 
   /// Ответ Locationforecast «compact» → прогноз; null — не разобрать.
-  /// [now] — для тестов (сегодня по местному времени устройства).
-  static WeatherForecast? parseMet(String body, {DateTime? now}) {
+  /// [zone] — пояс города: наименьшая и наибольшая — за его сутки, а не за
+  /// сутки телефона; неизвестен — по времени телефона. [now] — для тестов.
+  static WeatherForecast? parseMet(String body, {DateTime? now, String? zone}) {
     final Object? j;
     try {
       j = jsonDecode(body);
@@ -180,7 +188,7 @@ class WeatherApi {
           break;
         }
       }
-      points.add(WeatherPoint(at: at.toLocal(), temp: temp, kind: kindOf(symbol), night: _isNight(symbol)));
+      points.add(WeatherPoint(at: at.toLocal(), temp: temp, kind: kindOf(symbol), night: _isNight(symbol), symbol: WeatherSymbols.known(symbol)));
     }
     if (points.isEmpty) return null;
     // «Сейчас» — последняя точка не позже текущего часа (или первая).
@@ -189,8 +197,13 @@ class WeatherApi {
       if (p.at.isAfter(clock)) break;
       nowPoint = p;
     }
-    final today = points.where((p) =>
-        p.at.year == clock.year && p.at.month == clock.month && p.at.day == clock.day);
+    DateTime day(DateTime at) {
+      final t = inZone(zone, at) ?? at;
+      return DateTime(t.year, t.month, t.day);
+    }
+
+    final cityDay = day(clock);
+    final today = points.where((p) => day(p.at) == cityDay);
     final temps = [for (final p in today.isEmpty ? [nowPoint] : today) p.temp];
     final hours = [
       for (final p in points)
@@ -202,6 +215,18 @@ class WeatherApi {
       max: temps.reduce((a, b) => a > b ? a : b),
       hours: hours,
     );
+  }
+
+  /// «Настенные» часы пояса [zone] в момент [at]; null — пояс неизвестен.
+  static DateTime? inZone(String? zone, DateTime at) {
+    if (zone == null) return null;
+    try {
+      if (tz.timeZoneDatabase.locations.isEmpty) tzdata.initializeTimeZones();
+      final t = tz.TZDateTime.from(at, tz.getLocation(zone));
+      return DateTime(t.year, t.month, t.day, t.hour, t.minute, t.second);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Ответ поиска Nominatim (format=jsonv2) → города; мусор пропускается.
@@ -699,7 +724,7 @@ Future<WeatherForecast?> fetchForecast(SharedPreferences prefs, http.Client clie
   now ??= DateTime.now();
   final cached = WeatherCache.read(prefs, key: cacheKey);
   final sameSpot = cached != null && cached.lat == lat && cached.lon == lon;
-  WeatherForecast? fromCache() => sameSpot ? WeatherApi.parseMet(cached.body)?.withFetchedAt(cached.fetched) : null;
+  WeatherForecast? fromCache() => sameSpot ? WeatherApi.parseMet(cached.body, zone: place.tz)?.withFetchedAt(cached.fetched) : null;
   if (sameSpot && cached.expires.isAfter(now)) return fromCache();
   // Сервис просил сбавить частоту (429) — час без запросов.
   final pause = DateTime.tryParse(prefs.getString(_backoffKey) ?? '');
@@ -724,7 +749,7 @@ Future<WeatherForecast?> fetchForecast(SharedPreferences prefs, http.Client clie
           lastModified: cached.lastModified,
           body: cached.body,
           fetched: now);
-      return WeatherApi.parseMet(cached.body)?.withFetchedAt(now);
+      return WeatherApi.parseMet(cached.body, zone: place.tz)?.withFetchedAt(now);
     }
     if (r.statusCode == 429) {
       await prefs.setString(_backoffKey, now.add(const Duration(hours: 1)).toUtc().toIso8601String());
@@ -736,7 +761,7 @@ Future<WeatherForecast?> fetchForecast(SharedPreferences prefs, http.Client clie
       // записать предупреждение).
       if (r.statusCode == 203) AppLogger.warning('Погода: MET Norway сообщает, что версия API устарела (203)');
       final body = utf8.decode(r.bodyBytes, allowMalformed: true);
-      final f = WeatherApi.parseMet(body);
+      final f = WeatherApi.parseMet(body, zone: place.tz);
       if (f != null) {
         await WeatherCache.write(prefs,
             key: cacheKey,

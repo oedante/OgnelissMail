@@ -4869,4 +4869,11 @@
     <string name="planOffersSettingDesc">Когда в письме написана дата: «завтра», «в пятницу в 15:00»</string>
     <string name="apPresetMalachite">Малахит</string>
     <string name="errOccurrenceEdit">Сервер не даёт изменить одно повторение. Измените всю серию или сделайте это в Outlook</string>
+    <string name="weatherNoDescription">Без описания</string>
+    <string name="myDayNextMeeting">Ближайшая встреча</string>
+    <string name="myDayViewOverview">Обзор</string>
+    <string name="myDayView">Вид «Моего дня»</string>
+    <string name="myDayLetters">Письма и поручения</string>
+    <string name="myDayPrevDay">Предыдущий день</string>
+    <string name="myDayNextDay">Следующий день</string>
 </resources>

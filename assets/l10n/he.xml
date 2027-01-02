@@ -4840,4 +4840,11 @@
     <string name="planOffersSettingDesc">כשכותבים תאריך בהודעה, למשל 12.03 15:00</string>
     <string name="apPresetMalachite">מלכיט</string>
     <string name="errOccurrenceEdit">השרת אינו מאפשר לשנות מופע בודד. יש לשנות את כל הסדרה או לעשות זאת ב-Outlook</string>
+    <string name="weatherNoDescription">ללא תיאור</string>
+    <string name="myDayNextMeeting">הפגישה הבאה</string>
+    <string name="myDayViewOverview">סקירה</string>
+    <string name="myDayView">תצוגת היום</string>
+    <string name="myDayLetters">הודעות ומשימות</string>
+    <string name="myDayPrevDay">היום הקודם</string>
+    <string name="myDayNextDay">היום הבא</string>
 </resources>

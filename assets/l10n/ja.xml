@@ -4788,4 +4788,11 @@
     <string name="planOffersSettingDesc">メールに日付を書いたとき（例：12.03 15:00）</string>
     <string name="apPresetMalachite">マラカイト</string>
     <string name="errOccurrenceEdit">サーバーでは 1 回分だけを変更できません。シリーズ全体を変更するか、Outlook で変更してください</string>
+    <string name="weatherNoDescription">説明なし</string>
+    <string name="myDayNextMeeting">次の会議</string>
+    <string name="myDayViewOverview">概要</string>
+    <string name="myDayView">1日の表示</string>
+    <string name="myDayLetters">メールと依頼</string>
+    <string name="myDayPrevDay">前の日</string>
+    <string name="myDayNextDay">次の日</string>
 </resources>

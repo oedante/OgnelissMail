@@ -4815,4 +4815,11 @@
     <string name="planOffersSettingDesc">When you write a date in a message: “tomorrow”, “Friday at 3 pm”</string>
     <string name="apPresetMalachite">Malachite</string>
     <string name="errOccurrenceEdit">The server can’t change a single occurrence. Change the whole series or do it in Outlook</string>
+    <string name="weatherNoDescription">No description</string>
+    <string name="myDayNextMeeting">Next meeting</string>
+    <string name="myDayViewOverview">Overview</string>
+    <string name="myDayView">My Day view</string>
+    <string name="myDayLetters">Mail and assignments</string>
+    <string name="myDayPrevDay">Previous day</string>
+    <string name="myDayNextDay">Next day</string>
 </resources>

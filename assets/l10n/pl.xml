@@ -4869,4 +4869,11 @@
     <string name="planOffersSettingDesc">Gdy w wiadomości wpiszesz datę, na przykład 12.03, 15:00</string>
     <string name="apPresetMalachite">Malachit</string>
     <string name="errOccurrenceEdit">Serwer nie pozwala zmienić jednego wystąpienia. Zmień całą serię lub zrób to w Outlooku</string>
+    <string name="weatherNoDescription">Bez opisu</string>
+    <string name="myDayNextMeeting">Najbliższe spotkanie</string>
+    <string name="myDayViewOverview">Przegląd</string>
+    <string name="myDayView">Widok dnia</string>
+    <string name="myDayLetters">Wiadomości i zlecenia</string>
+    <string name="myDayPrevDay">Poprzedni dzień</string>
+    <string name="myDayNextDay">Następny dzień</string>
 </resources>

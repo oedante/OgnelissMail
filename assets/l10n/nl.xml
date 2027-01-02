@@ -4815,4 +4815,11 @@
     <string name="planOffersSettingDesc">Als u een datum in een bericht schrijft: ‘12 maart’, ‘vrijdag om 15:00’</string>
     <string name="apPresetMalachite">Malachiet</string>
     <string name="errOccurrenceEdit">De server kan niet één exemplaar wijzigen. Wijzig de hele reeks of doe het in Outlook</string>
+    <string name="weatherNoDescription">Geen beschrijving</string>
+    <string name="myDayNextMeeting">Volgende afspraak</string>
+    <string name="myDayViewOverview">Overzicht</string>
+    <string name="myDayView">Weergave van de dag</string>
+    <string name="myDayLetters">E-mails en opdrachten</string>
+    <string name="myDayPrevDay">Vorige dag</string>
+    <string name="myDayNextDay">Volgende dag</string>
 </resources>

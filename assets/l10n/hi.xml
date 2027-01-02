@@ -4814,4 +4814,11 @@
     <string name="planOffersSettingDesc">जब आप संदेश में तारीख लिखते हैं, जैसे 12.03 15:00</string>
     <string name="apPresetMalachite">मैलाकाइट</string>
     <string name="errOccurrenceEdit">सर्वर केवल एक दोहराव नहीं बदल सकता। पूरी श्रृंखला बदलें या Outlook में करें</string>
+    <string name="weatherNoDescription">कोई विवरण नहीं</string>
+    <string name="myDayNextMeeting">अगली मीटिंग</string>
+    <string name="myDayViewOverview">सारांश</string>
+    <string name="myDayView">दिन का दृश्य</string>
+    <string name="myDayLetters">ईमेल और सौंपे गए कार्य</string>
+    <string name="myDayPrevDay">पिछला दिन</string>
+    <string name="myDayNextDay">अगला दिन</string>
 </resources>

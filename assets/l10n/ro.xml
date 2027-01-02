@@ -4842,4 +4842,11 @@
     <string name="planOffersSettingDesc">Când scrieți o dată în mesaj, de exemplu 12.03, 15:00</string>
     <string name="apPresetMalachite">Malachit</string>
     <string name="errOccurrenceEdit">Serverul nu poate modifica o singură apariție. Modificați întreaga serie sau folosiți Outlook</string>
+    <string name="weatherNoDescription">Fără descriere</string>
+    <string name="myDayNextMeeting">Următoarea întâlnire</string>
+    <string name="myDayViewOverview">Prezentare</string>
+    <string name="myDayView">Afișarea zilei</string>
+    <string name="myDayLetters">E-mailuri și sarcini</string>
+    <string name="myDayPrevDay">Ziua anterioară</string>
+    <string name="myDayNextDay">Ziua următoare</string>
 </resources>

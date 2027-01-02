@@ -4848,4 +4848,11 @@
     <string name="planOffersSettingDesc">Když ve zprávě napíšete datum, například 12.03. 15:00</string>
     <string name="apPresetMalachite">Malachit</string>
     <string name="errOccurrenceEdit">Server neumí změnit jediné opakování. Změňte celou sérii, nebo to proveďte v Outlooku</string>
+    <string name="weatherNoDescription">Bez popisu</string>
+    <string name="myDayNextMeeting">Nejbližší schůzka</string>
+    <string name="myDayViewOverview">Přehled</string>
+    <string name="myDayView">Zobrazení dne</string>
+    <string name="myDayLetters">E-maily a úkoly</string>
+    <string name="myDayPrevDay">Předchozí den</string>
+    <string name="myDayNextDay">Následující den</string>
 </resources>

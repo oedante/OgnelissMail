@@ -4788,4 +4788,11 @@
     <string name="planOffersSettingDesc">Khi bạn viết ngày trong thư, ví dụ 12.03 15:00</string>
     <string name="apPresetMalachite">Malachit</string>
     <string name="errOccurrenceEdit">Máy chủ không đổi được riêng một lần lặp. Hãy đổi cả chuỗi hoặc làm việc này trong Outlook</string>
+    <string name="weatherNoDescription">Không có mô tả</string>
+    <string name="myDayNextMeeting">Cuộc họp tiếp theo</string>
+    <string name="myDayViewOverview">Tổng quan</string>
+    <string name="myDayView">Kiểu xem trong ngày</string>
+    <string name="myDayLetters">Thư và việc giao</string>
+    <string name="myDayPrevDay">Ngày trước</string>
+    <string name="myDayNextDay">Ngày sau</string>
 </resources>

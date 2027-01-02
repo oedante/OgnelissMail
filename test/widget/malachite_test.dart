@@ -1,5 +1,5 @@
 // «Малахит» — основной вид (02.01.2027, docs/design/MALACHITE.md): неделя над
-// повесткой, быстрые фильтры, выбранная строка, свечение «Моего дня».
+// повесткой, быстрые фильтры, выбранная строка, карточки второго слоя.
 
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -19,7 +19,7 @@ import 'package:ogneliss/widgets/ui/filter_pills.dart';
 
 const _look = Appearance(preset: ThemePreset.malachite);
 
-Future<void> _pump(WidgetTester t, Widget child, {ThemeData? theme, double scale = 1}) => t.pumpWidget(MaterialApp(
+Future<void> _pump(WidgetTester t, Widget child, {ThemeData? theme, double scale = 1, Size size = const Size(412, 884)}) => t.pumpWidget(MaterialApp(
       theme: theme ?? AppTheme.lightTheme(1.0, appearance: _look),
       locale: const Locale('ru'),
       supportedLocales: const [Locale('ru')],
@@ -29,7 +29,7 @@ Future<void> _pump(WidgetTester t, Widget child, {ThemeData? theme, double scale
         GlobalCupertinoLocalizations.delegate,
       ],
       home: MediaQuery(
-        data: MediaQueryData(size: const Size(412, 884), textScaler: TextScaler.linear(scale)),
+        data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
         child: Scaffold(body: child),
       ),
     ));
@@ -180,18 +180,28 @@ void main() {
     expect(t.widget<Material>(find.byKey(const ValueKey('selected_row'))).color, Colors.green);
   });
 
-  testWidgets('свечение «Моего дня» — только в тёмной теме', (t) async {
-    Future<bool> glow(ThemeData theme) async {
+  testWidgets('карточка на рабочей поверхности: в тёмной теме светлее её, в светлой — приглушена', (t) async {
+    Future<(Color, Color)> fills(ThemeData theme) async {
+      late Color card, page;
       await t.pumpWidget(const SizedBox());
-      await _pump(t, const DayGlow(child: SizedBox.expand()), theme: theme);
-      return t
-          .widgetList<DecoratedBox>(find.descendant(of: find.byType(DayGlow), matching: find.byType(DecoratedBox)))
-          .any((b) => (b.decoration as BoxDecoration).gradient != null);
+      await _pump(
+          t,
+          WorkSurface(
+            beside: true,
+            child: Builder(builder: (c) {
+              card = CanvasCard.fill(c);
+              page = AppColors.listFill(c);
+              return const SizedBox.expand();
+            }),
+          ),
+          theme: theme,
+          size: const Size(1200, 800));
+      return (card, page);
     }
 
-    expect(await glow(AppTheme.darkTheme(1.0, appearance: _look)), isTrue);
-    expect(await glow(AppTheme.lightTheme(1.0, appearance: _look)), isFalse);
-    expect(await glow(AppTheme.amoledTheme(1.0, appearance: _look)), isFalse);
-    expect(await glow(AppTheme.darkTheme(1.0, highContrast: true, appearance: _look)), isFalse);
+    final (darkCard, darkPage) = await fills(AppTheme.darkTheme(1.0, appearance: _look));
+    expect(darkCard.computeLuminance(), greaterThan(darkPage.computeLuminance()));
+    final (card, page) = await fills(AppTheme.lightTheme(1.0, appearance: _look));
+    expect(card.computeLuminance(), lessThan(page.computeLuminance()));
   });
 }

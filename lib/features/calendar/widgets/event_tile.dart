@@ -223,6 +223,12 @@ class EventTile extends StatelessWidget {
                                 padding: const EdgeInsets.only(left: Space.xs),
                                 child: Icon(AppIcons.lock, size: 14, color: theme.hintColor),
                               ),
+                            // Прошла — галочкой, а не только бледнее.
+                            if (past && !pseudo)
+                              Padding(
+                                padding: const EdgeInsets.only(left: Space.xs),
+                                child: Icon(AppIcons.check, size: Sizes.iconInline, color: theme.hintColor),
+                              ),
                           ],
                         ),
                         if (!clock || ongoing) const SizedBox(height: 2),

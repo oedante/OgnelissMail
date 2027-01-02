@@ -4815,4 +4815,11 @@
     <string name="planOffersSettingDesc">Kun kirjoitat viestiin päivämäärän, esimerkiksi 12.03. klo 15:00</string>
     <string name="apPresetMalachite">Malakiitti</string>
     <string name="errOccurrenceEdit">Palvelin ei voi muuttaa yksittäistä toistokertaa. Muuta koko sarja tai tee muutos Outlookissa</string>
+    <string name="weatherNoDescription">Ei kuvausta</string>
+    <string name="myDayNextMeeting">Seuraava kokous</string>
+    <string name="myDayViewOverview">Yleiskuva</string>
+    <string name="myDayView">Päivän näkymä</string>
+    <string name="myDayLetters">Viestit ja toimeksiannot</string>
+    <string name="myDayPrevDay">Edellinen päivä</string>
+    <string name="myDayNextDay">Seuraava päivä</string>
 </resources>

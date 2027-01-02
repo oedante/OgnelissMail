@@ -4821,4 +4821,11 @@
     <string name="planOffersSettingDesc">Quand vous écrivez une date dans un message : « 12 mars », « vendredi à 15:00 »</string>
     <string name="apPresetMalachite">Malachite</string>
     <string name="errOccurrenceEdit">Le serveur ne peut pas modifier une seule occurrence. Modifiez toute la série ou passez par Outlook</string>
+    <string name="weatherNoDescription">Sans description</string>
+    <string name="myDayNextMeeting">Prochaine réunion</string>
+    <string name="myDayViewOverview">Vue d’ensemble</string>
+    <string name="myDayView">Affichage de la journée</string>
+    <string name="myDayLetters">E-mails et missions</string>
+    <string name="myDayPrevDay">Jour précédent</string>
+    <string name="myDayNextDay">Jour suivant</string>
 </resources>

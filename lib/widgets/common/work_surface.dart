@@ -27,9 +27,10 @@ class CanvasCard extends StatelessWidget {
   /// Строки этого экрана — карточками на холсте.
   static bool on(BuildContext context) => AppBottomBar.inUse(context) && !OgnelissLook.of(context).outlined;
 
-  /// Заливка карточки там, где она стоит: на холсте — белая (в тёмной теме на
-  /// ступень светлее), на рабочей поверхности — приглушённая, второй слой.
-  static Color fill(BuildContext context) => WorkSurface.inside(context)
+  /// Заливка карточки там, где она стоит: на холсте — белая, на рабочей
+  /// поверхности — приглушённая, второй слой; в тёмной теме — везде на ступень
+  /// светлее фона.
+  static Color fill(BuildContext context) => WorkSurface.inside(context) && Theme.of(context).brightness == Brightness.light
       ? Theme.of(context).colorScheme.surfaceContainerLow
       : AppColors.rowCard(context);
 
@@ -144,46 +145,6 @@ class SelectedRow extends StatelessWidget {
         ),
         Material(type: MaterialType.transparency, child: child),
       ]),
-    );
-  }
-}
-
-/// «Мой день» в тёмной теме — мягкое свечение вверху экрана (концепция
-/// «Малахит»): цвет темы уходит в фон. Неподвижное. Светлая тема, высокий
-/// контраст и чёрный фон AMOLED — ровный фон.
-class DayGlow extends StatelessWidget {
-  final Widget child;
-  const DayGlow({super.key, required this.child});
-
-  static bool on(BuildContext context) {
-    final t = Theme.of(context);
-    return t.brightness == Brightness.dark &&
-        !OgnelissLook.of(context).outlined &&
-        t.scaffoldBackgroundColor != Colors.black;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!on(context)) return child;
-    final t = Theme.of(context);
-    final glow = t.colorScheme.primaryContainer;
-    final base = t.scaffoldBackgroundColor;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: const Alignment(0.36, -1.05),
-          radius: 1.25,
-          colors: [glow, Color.lerp(glow, base, 0.5)!, Color.lerp(glow, base, 0.85)!, base],
-          stops: const [0, 0.35, 0.7, 1],
-        ),
-      ),
-      child: Theme(
-        data: t.copyWith(
-          scaffoldBackgroundColor: Colors.transparent,
-          appBarTheme: t.appBarTheme.copyWith(backgroundColor: Colors.transparent),
-        ),
-        child: child,
-      ),
     );
   }
 }

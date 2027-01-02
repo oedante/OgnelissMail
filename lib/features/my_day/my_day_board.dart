@@ -67,16 +67,12 @@ extension _MyDayBoard on _MyDayScreenState {
       _Col.work: l10n.tr('boardInWork'),
       _Col.done: l10n.tr('boardDone'),
     };
-    final timed = [
-      for (final s in _slots(context, d, now, l10n))
-        if (s.at != null) s,
-    ]..sort((a, b) => a.at!.compareTo(b.at!));
-
     return LayoutBuilder(builder: (context, c) {
       final wide = c.maxWidth >= Breakpoints.tablet;
       final header = Padding(
         padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, 0),
-        child: _nowCard(context, d, timed, now, l10n),
+        child: _dayTop(context, d, _dayOf(now), now, l10n,
+            width: (wide ? _sideWidth : c.maxWidth) - 2 * Space.m),
       );
       final hint = !_boardHintNeeded(now)
           ? const SizedBox.shrink()

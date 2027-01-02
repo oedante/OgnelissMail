@@ -4788,4 +4788,11 @@
     <string name="planOffersSettingDesc">当您在邮件中写到日期时，例如 12.03 15:00</string>
     <string name="apPresetMalachite">孔雀石</string>
     <string name="errOccurrenceEdit">服务器无法只更改其中一次。请更改整个系列，或在 Outlook 中操作</string>
+    <string name="weatherNoDescription">无描述</string>
+    <string name="myDayNextMeeting">下一个会议</string>
+    <string name="myDayViewOverview">概览</string>
+    <string name="myDayView">日程视图</string>
+    <string name="myDayLetters">邮件和任务分派</string>
+    <string name="myDayPrevDay">前一天</string>
+    <string name="myDayNextDay">后一天</string>
 </resources>

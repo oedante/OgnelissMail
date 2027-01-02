@@ -4809,4 +4809,11 @@
     <string name="planOffersSettingDesc">İletiye tarih yazdığınızda, örneğin 12.03 15:00</string>
     <string name="apPresetMalachite">Malakit</string>
     <string name="errOccurrenceEdit">Sunucu tek bir yinelemeyi değiştiremiyor. Tüm seriyi değiştirin veya bunu Outlook’ta yapın</string>
+    <string name="weatherNoDescription">Açıklama yok</string>
+    <string name="myDayNextMeeting">Sıradaki toplantı</string>
+    <string name="myDayViewOverview">Genel bakış</string>
+    <string name="myDayView">Gün görünümü</string>
+    <string name="myDayLetters">E-postalar ve görevlendirmeler</string>
+    <string name="myDayPrevDay">Önceki gün</string>
+    <string name="myDayNextDay">Sonraki gün</string>
 </resources>

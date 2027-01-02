@@ -4815,4 +4815,11 @@
     <string name="planOffersSettingDesc">Når du skriver en dato i meldingen, for eksempel 12.03 15:00</string>
     <string name="apPresetMalachite">Malakitt</string>
     <string name="errOccurrenceEdit">Serveren kan ikke endre én enkelt forekomst. Endre hele serien, eller gjør det i Outlook</string>
+    <string name="weatherNoDescription">Ingen beskrivelse</string>
+    <string name="myDayNextMeeting">Neste møte</string>
+    <string name="myDayViewOverview">Oversikt</string>
+    <string name="myDayView">Dagsvisning</string>
+    <string name="myDayLetters">E-poster og oppdrag</string>
+    <string name="myDayPrevDay">Forrige dag</string>
+    <string name="myDayNextDay">Neste dag</string>
 </resources>

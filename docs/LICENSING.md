@@ -284,10 +284,13 @@ are never run (the macro part is not even read). Checked 4 November 2026:
   Google бесплатный (план Spark, без платы за сообщения); библиотека Android
   — Apache 2.0, зависит от бесплатных проприетарных сервисов Google Play.
   Только в сборке Android; Flutter-плагины Firebase не используются.
-- **Рисунки погоды «Моего дня»** (assets/weather/) — с 2.7.7 нарисованы
-  кодом проекта (`tool/dev/weather_art/`, Apache 2.0, как весь код); в
-  2.7.6 были картинки владельца. numpy (BSD-3-Clause) и Pillow (MIT-CMU) —
-  инструменты разработчика, в приложение не входят.
+- **Рисунки погоды «Моего дня»** (assets/weather/, фоны погоды в виджетах
+  Android) — с 02.01.2027 комплект владельца, нарисованный для приложения
+  (Apache 2.0, как весь код); в размеры приложения их переводит
+  `tool/dev/weather_art/office.py`. Из справочника MET Norway
+  (github.com/metno/weathericons) взяты только названия кодов погоды, не
+  рисунки. numpy (BSD-3-Clause) и Pillow (MIT-CMU) — инструменты
+  разработчика, в приложение не входят.
 - **receive_sharing_intent в расширении «Поделиться» iPhone** (30.11.2026):
   файлы `RSIShareViewController.swift`, `RSIComposeView.swift` и часть
   `ReceiveSharingIntentPlugin.swift` (константы и типы) пакета 1.9.0

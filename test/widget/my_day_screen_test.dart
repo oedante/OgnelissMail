@@ -1,5 +1,5 @@
-// «Мой день» строится на настоящей базе (в памяти): доска (по умолчанию) и
-// шкала, письмо без грифа, «Позже», задача на сегодня, просроченная задача
+// «Мой день» строится на настоящей базе (в памяти): обзор (по умолчанию с
+// 02.01.2027, «Малахит»), доска и шкала, письмо без грифа, «Позже», задача на сегодня, просроченная задача
 // (решение владельца 09.11.2026: «Просрочено» на доске, долгое нажатие). Версия 1.5.0 падала здесь на любом
 // письме без грифа (подпись письма вызывала саму себя) — этот тест ловит
 // такие ошибки до выдачи сборки.
@@ -16,7 +16,11 @@ import 'package:ogneliss/data/database/app_database.dart';
 import 'package:ogneliss/data/models/folder_model.dart';
 import 'package:ogneliss/data/providers/database_provider.dart';
 import 'package:ogneliss/data/providers/shared_prefs_provider.dart';
+import 'package:ogneliss/features/calendar/widgets/event_tile.dart';
 import 'package:ogneliss/features/my_day/my_day_screen.dart';
+import 'package:ogneliss/features/my_day/weather_view.dart';
+import 'package:ogneliss/features/tasks/widgets/task_editor_sheet.dart' show TaskRoundCheck;
+import 'package:ogneliss/features/tasks/widgets/task_tile.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/services/mail/later_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -122,8 +126,120 @@ void main() {
     await initializeDateFormatting('ru');
   });
 
-  testWidgets('доска по умолчанию: «Позже», задача на сегодня, «Просрочено»', (tester) async {
+  testWidgets('обзор по умолчанию: письмо из «Позже», задача на сегодня и просроченная; погода выключена — без неё', (tester) async {
     SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_db))!;
+
+    await _pumpScreen(tester, db, prefs);
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(TaskTile, skipOffstage: false), findsNWidgets(2));
+    expect(find.textContaining(_overdueTitle, findRichText: true), findsOneWidget);
+    expect(find.text('Всё на сегодня'), findsOneWidget);
+    expect(find.byKey(const ValueKey('weather_temp')), findsNothing);
+    expect(find.byType(WeatherCard), findsNothing);
+    await tester.scrollUntilVisible(find.textContaining(_laterSubject, findRichText: true), 200,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.textContaining('Письма и поручения', findRichText: true), findsOneWidget);
+
+    await _tearDown(tester, db);
+  });
+
+  testWidgets('обзор: ближайшая встреча сверху и в расписании, прошедшая — с галочкой', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_db))!;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    Future<void> event(String id, String title, DateTime from, DateTime to) =>
+        db.into(db.calendarEvents).insert(CalendarEventsCompanion.insert(
+            id: id, accountId: 'a1', title: title, startTime: from, endTime: to, createdAt: now));
+    // В любое время суток: одна идёт сейчас, другая — завтра.
+    await tester.runAsync(() async {
+      await event('e1', 'Обзор проекта', today, today.add(const Duration(hours: 23, minutes: 59)));
+      await event('e2', 'Завтрашняя встреча', DateTime(now.year, now.month, now.day + 1, 10), DateTime(now.year, now.month, now.day + 1, 11));
+    });
+
+    await _pumpScreen(tester, db, prefs);
+
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('my_day_next_label')), findsOneWidget);
+    expect(find.text('Обзор проекта'), findsWidgets);
+    expect(find.text('Завтрашняя встреча', skipOffstage: false), findsNothing);
+
+    // Другой день: своё расписание, задачи и просроченное сегодняшнего — не его.
+    await tester.tap(find.byTooltip('Следующий день'));
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tester.takeException(), isNull);
+    expect(find.text('Завтрашняя встреча', skipOffstage: false), findsWidgets);
+    expect(find.text('Обзор проекта', skipOffstage: false), findsNothing);
+    expect(find.textContaining(_overdueTitle, findRichText: true, skipOffstage: false), findsNothing);
+
+    // «Сегодня» — назад.
+    await tester.tap(find.text('Сегодня'));
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Обзор проекта', skipOffstage: false), findsWidgets);
+    expect(find.byType(EventTile, skipOffstage: false), findsWidgets);
+
+    await _tearDown(tester, db);
+  });
+
+  testWidgets('обзор: задачу можно выполнить и вернуть', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_db))!;
+    await _pumpScreen(tester, db, prefs);
+
+    Future<int> status() async => (await tester.runAsync(
+        () async => (await (db.select(db.tasks)..where((t) => t.id.equals('t1'))).getSingle()).status))!;
+    Future<void> tick() async {
+      final tile = find.ancestor(of: find.textContaining(_taskTitle, findRichText: true), matching: find.byType(TaskTile));
+      await tester.ensureVisible(tile.first);
+      await tester.pump();
+      await tester.tap(find.descendant(of: tile.first, matching: find.byType(TaskRoundCheck)));
+      for (var i = 0; i < 12; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    expect(await status(), 0);
+    await tick();
+    expect(await status(), 2);
+    expect(find.textContaining(_taskTitle, findRichText: true, skipOffstage: false), findsWidgets,
+        reason: 'сделанная сегодня — остаётся в списке, зачёркнутой');
+    await tick();
+    expect(await status(), 0);
+    expect(tester.takeException(), isNull);
+
+    await _tearDown(tester, db);
+  });
+
+  testWidgets('вид меняется из меню «Вид» и запоминается', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final db = (await tester.runAsync(_db))!;
+    await _pumpScreen(tester, db, prefs);
+    await tester.tap(find.byTooltip('Вид «Моего дня»'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Доска'));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(prefs.getString('myday_view_v2'), 'board');
+    expect(find.text('Просрочено'), findsOneWidget);
+    await _tearDown(tester, db);
+  });
+
+  testWidgets('доска: «Позже», задача на сегодня, «Просрочено»', (tester) async {
+    SharedPreferences.setMockInitialValues({'myday_view_v2': 'board'});
     final prefs = await SharedPreferences.getInstance();
     final db = (await tester.runAsync(_db))!;
 
@@ -148,7 +264,7 @@ void main() {
       ('2026-1-1', false),
       ('moved', false),
     ]) {
-      SharedPreferences.setMockInitialValues({'my_day_board_hint_day': ?seen});
+      SharedPreferences.setMockInitialValues({'myday_view_v2': 'board', 'my_day_board_hint_day': ?seen});
       final prefs = await SharedPreferences.getInstance();
       final db = (await tester.runAsync(_db))!;
       await _pumpScreen(tester, db, prefs);
@@ -160,7 +276,7 @@ void main() {
   });
 
   testWidgets('долгое нажатие на задачу — карточка: сегодня, завтра, выполнено', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'myday_view_v2': 'board'});
     final prefs = await SharedPreferences.getInstance();
     final db = (await tester.runAsync(_db))!;
 
@@ -178,6 +294,7 @@ void main() {
     await _tearDown(tester, db);
   });
 
+  // Ключ — прежний: выбранная до обновления шкала остаётся шкалой.
   testWidgets('шкала: задача со временем — на шкале, просроченная — в лотке', (tester) async {
     SharedPreferences.setMockInitialValues({'myday_view': 'timeline'});
     final prefs = await SharedPreferences.getInstance();

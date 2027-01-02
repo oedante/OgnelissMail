@@ -1,29 +1,19 @@
 // lib/features/my_day/my_day_screen.dart
-// «Мой день» (отключаемый раздел) — сводка на сегодня одним взглядом
-// (09.10.2026, по замечанию владельца: не ссылки, а что предстоит):
-//   · «Сейчас»: текущее время, идущая встреча, следующая — через сколько,
-//     итог дня (встречи впереди, задачи, письма в работе, непрочитанные);
-//   · расписание: встречи, задачи и напоминания по времени — «Весь день»,
-//     «Утро», «День», «Вечер». Прошедшее не показывается: экран следит за
-//     временем и раз в полминуты убирает закончившееся. Невыполненные
-//     задачи с прошедшим сроком — отдельной группой сверху;
-//   · письма в работе: «На контроле», «Позже» (вернувшиеся и сегодняшние),
-//     приглашения без ответа;
-//   · от VIP: непрочитанные и сегодняшние письма VIP-отправителей;
-//   · «Продолжить»: недописанные черновики и вчерашние открытые письма
-//     без ответа — убрано 10.10.2026 (не помогало), вместо него «Отложенные»;
-//   · непрочитанные во «Входящих» — одной строкой со счётчиком.
-// Мини-секретарь (10.10.2026): под «Сейчас» — итог дня плитками (встречи и
-// их время, ближайшее свободное окно в рабочих часах, задачи «N из M»,
-// почта за сегодня); пересечения встреч помечены; перед встречей — «К
-// встрече: N писем»; вечером — с чего начнётся завтра. «Исполнено» из «На
-// контроле» — одной строкой с «Снять отметки». Расчёты — day_stats.dart.
-// Только данные из телефона, без запросов к серверу.
-// Виды (решение владельца 09.11.2026): доска (канбан, my_day_board.dart) —
-// по умолчанию, и шкала дня (my_day_timeline.dart); переключатель в
-// заголовке, выбор запоминается. Прежний список убран.
+// «Мой день» (отключаемый раздел) — мини-секретарь: что сейчас, что дальше и
+// что ждёт ответа, одним взглядом. Только данные из телефона, без запросов к
+// серверу (кроме погоды, если её включили).
+//
+// Виды — в меню «Вид», выбор запоминается: обзор (my_day_overview.dart,
+// по умолчанию с 02.01.2027 — концепция «Малахит»), доска (канбан,
+// my_day_board.dart) и шкала дня (my_day_timeline.dart). Верх у всех общий:
+// ближайшая встреча и погода. Расчёты — day_stats.dart.
+//
+// Экран следит за временем: раз в полминуты пересчитывает «через сколько» и
+// убирает закончившееся.
 
 import 'dart:async';
+import 'dart:convert' show jsonDecode;
+import 'dart:math' show min;
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +22,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../services/calendar/pending_invites.dart' show loadPendingInvites;
 import '../../core/navigation/app_router.dart' show eventDetailsPath, mailOpenPath;
@@ -44,7 +35,10 @@ import '../../data/models/task_model.dart' show taskFromRow, TaskStatus;
 import '../../data/providers/database_provider.dart';
 import '../../data/providers/shared_prefs_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/calendar/meeting_link_service.dart';
 import '../../services/calendar/meeting_prep.dart' show meetingPrepProvider;
+import '../../services/accounts/account_labels.dart' show accountLabelsProvider;
+import '../../core/utils/text_safe.dart' show initialOf;
 import '../../services/sync/sync_schedule.dart';
 import '../../services/mail/control_service.dart';
 import '../../services/mail/later_service.dart';
@@ -54,12 +48,16 @@ import '../../widgets/common/text_scale_cap.dart';
 import '../../widgets/ui/section_band.dart';
 import '../../widgets/ui/app_menu_button.dart';
 import '../calendar/calendar_data.dart';
+import '../calendar/widgets/event_tile.dart';
 import '../mail/providers/mail_providers.dart';
 import '../mail/screens/accounts_board_screen.dart' show AccountsStrip;
-import 'weather_scene.dart' show MyDayWeatherBackdrop, nowCardSwipeProvider;
 import '../mail/widgets/control_sheet.dart' show controlDeadlineLabel;
 import '../settings/providers/settings_provider.dart';
 import '../tasks/widgets/task_editor_sheet.dart' show showTaskEditor;
+import '../tasks/widgets/task_tile.dart';
+import '../tasks/widgets/quick_task_sheet.dart' show showQuickTaskSheet;
+import '../mail/widgets/email_list_tile.dart' show EmailListTile;
+import '../../widgets/common/hero_email_transition.dart' show HeroEmailAvatar;
 import '../tasks/widgets/task_peek.dart' show showTaskPeek;
 import '../../services/tasks/task_blocks.dart';
 import '../../services/assignments/assignment_service.dart';
@@ -69,7 +67,7 @@ import '../../widgets/common/quick_long_press.dart' show secondaryAsHold;
 
 import 'day_stats.dart';
 import 'weather_view.dart';
-import '../../services/weather/weather_service.dart' show weatherProvider, weatherSettingsProvider;
+import '../../services/weather/weather_service.dart' show weatherProvider;
 import '../../core/theme/ogneliss_look.dart';
 import '../tasks/task_undo.dart';
 import '../../core/utils/clock_format.dart';
@@ -77,8 +75,10 @@ import '../mail/widgets/mail_marks.dart';
 import '../../widgets/common/bottom_notices.dart';
 import '../../widgets/common/ui_zoom.dart';
 import '../../widgets/ui/motion_widgets.dart';
+import '../../widgets/ui/wheel_pickers.dart';
 import '../../core/utils/motion.dart';
 
+part 'my_day_overview.dart';
 part 'my_day_board.dart';
 part 'my_day_timeline.dart';
 
@@ -128,7 +128,9 @@ final _myDayMailTickProvider = StreamProvider.autoDispose<int>((ref) {
   return c.stream;
 });
 
-final _myDayProvider = FutureProvider.autoDispose<_MyDayData>((ref) async {
+/// Данные дня (по его полуночи). «Сегодня» — ещё и просроченное, дела в работе
+/// и письма, которые ждут ответа; у другого дня — только то, что на нём.
+final _myDayProvider = FutureProvider.autoDispose.family<_MyDayData, DateTime>((ref, start) async {
   ref.watch(_myDayMailTickProvider);
   ref.watch(controlRevisionProvider);
   ref.watch(laterRevisionProvider);
@@ -138,8 +140,8 @@ final _myDayProvider = FutureProvider.autoDispose<_MyDayData>((ref) async {
   final showControl = ref.watch(settingsProvider.select((s) => s.mailControl));
   if (ids.isEmpty) return const _MyDayData();
   final now = DateTime.now();
-  final start = DateTime(now.year, now.month, now.day);
-  final end = start.add(const Duration(days: 1));
+  final isToday = start == DateTime(now.year, now.month, now.day);
+  final end = DateTime(start.year, start.month, start.day + 1);
 
   final events = await (db.select(db.calendarEvents)
         ..where((e) => e.accountId.isIn(ids))
@@ -149,32 +151,37 @@ final _myDayProvider = FutureProvider.autoDispose<_MyDayData>((ref) async {
         ..orderBy([(e) => OrderingTerm(expression: e.startTime)]))
       .get();
 
-  // Задачи со сроком или напоминанием до конца дня, невыполненные.
+  // Задачи со сроком или напоминанием до конца дня, невыполненные; у другого
+  // дня — только его: просроченное показывает «сегодня».
+  Expression<bool> inDay(GeneratedColumn<DateTime> at) =>
+      at.isNotNull() &
+      at.isSmallerThanValue(end) &
+      (isToday ? const Constant(true) : at.isBiggerOrEqualValue(start));
   final tasks = await (db.select(db.tasks)
         ..where((t) => t.accountId.isIn(ids))
-        ..where((t) =>
-            (t.dueDate.isNotNull() & t.dueDate.isSmallerThanValue(end)) |
-            (t.reminderAt.isNotNull() & t.reminderAt.isSmallerThanValue(end)))
+        ..where((t) => inDay(t.dueDate) | inDay(t.reminderAt))
         ..where((t) => t.status.isNotIn(const [2, 3]))
         ..limit(100))
       .get();
 
   // Для доски: «в работе» с любым сроком и выполненные сегодня.
-  final inProgress = await (db.select(db.tasks)
-        ..where((t) => t.accountId.isIn(ids))
-        ..where((t) => t.status.equals(TaskStatus.inProgress.index))
-        ..limit(50))
-      .get();
+  final inProgress = !isToday
+      ? const <Task>[]
+      : await (db.select(db.tasks)
+            ..where((t) => t.accountId.isIn(ids))
+            ..where((t) => t.status.equals(TaskStatus.inProgress.index))
+            ..limit(50))
+          .get();
   final doneToday = await (db.select(db.tasks)
         ..where((t) => t.accountId.isIn(ids))
         ..where((t) => t.status.equals(TaskStatus.completed.index))
-        ..where((t) => t.completedAt.isBiggerOrEqualValue(start))
+        ..where((t) => t.completedAt.isBiggerOrEqualValue(start) & t.completedAt.isSmallerThanValue(end))
         ..orderBy([(t) => OrderingTerm(expression: t.completedAt, mode: OrderingMode.desc)])
         ..limit(50))
       .get();
 
   // Сначала те, что ещё ждут, затем «Исполнено» (их снимает пользователь).
-  final controlled = showControl ? await db.controlledEmails(accountIds: ids) : const <Email>[];
+  final controlled = showControl && isToday ? await db.controlledEmails(accountIds: ids) : const <Email>[];
   final control = [
     ...controlled.where((m) => m.controlState != ControlState.done),
     ...controlled.where((m) => m.controlState == ControlState.done),
@@ -184,19 +191,22 @@ final _myDayProvider = FutureProvider.autoDispose<_MyDayData>((ref) async {
   final allLater = await db.laterEmails(accountIds: ids);
   final later = [
     for (final m in allLater)
-      if (m.laterState == LaterState.returned || (m.remindAt != null && m.remindAt!.isBefore(end))) m,
+      if (m.laterState == LaterState.returned
+          ? isToday
+          : m.remindAt != null && m.remindAt!.isBefore(end) && (isToday || !m.remindAt!.isBefore(start)))
+        m,
   ];
 
   // Приглашения без ответа — на любой день, не только сегодня (общий
   // запрос с календарём, 1.6.33).
-  final invites = await loadPendingInvites(db, ids, now: now);
+  final invites = isToday ? await loadPendingInvites(db, ids, now: now) : const <Email>[];
 
   // Завтра: встречи (вечером «Моего дня» — с чего начнётся завтра).
   final tomorrow = await (db.select(db.calendarEvents)
         ..where((e) => e.accountId.isIn(ids))
         ..where((e) => e.isCancelled.equals(false))
         ..where((e) => e.startTime.isBiggerOrEqualValue(end))
-        ..where((e) => e.startTime.isSmallerThanValue(end.add(const Duration(days: 1))))
+        ..where((e) => e.startTime.isSmallerThanValue(DateTime(start.year, start.month, start.day + 2)))
         ..orderBy([(e) => OrderingTerm(expression: e.startTime)])
         ..limit(30))
       .get();
@@ -254,9 +264,22 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
   Timer? _tick;
   int _ticks = 0;
 
-  /// Вид: доска (по умолчанию) или шкала — запоминается.
-  static const _viewKey = 'myday_view';
-  late bool _timeline = ref.read(sharedPrefsProvider).getString(_viewKey) == 'timeline';
+  /// Вид: обзор (по умолчанию), доска или шкала — запоминается. Прежний ключ
+  /// хранил доску и шкалу; доска была видом по умолчанию — теперь это обзор.
+  static const _viewKey = 'myday_view_v2';
+  static const _oldViewKey = 'myday_view';
+  late _DayView _view = () {
+    final p = ref.read(sharedPrefsProvider);
+    return _DayView.values.asNameMap()[p.getString(_viewKey) ?? ''] ??
+        (p.getString(_oldViewKey) == 'timeline' ? _DayView.timeline : _DayView.overview);
+  }();
+
+  /// День обзора; null — сегодня (в полночь сменится сам).
+  DateTime? _day;
+  void _showDay(DateTime day) {
+    final d = _dayOf(day);
+    setState(() => _day = d == _dayOf(DateTime.now()) ? null : d);
+  }
 
   /// Шкала: прокрутка (первый показ — к «сейчас»), куда встанет задача.
   final ScrollController _tlScroll = ScrollController();
@@ -273,14 +296,38 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
   void _toggleBoardExpanded(_Col c) =>
       setState(() => _boardExpanded.contains(c) ? _boardExpanded.remove(c) : _boardExpanded.add(c));
 
-  void _setTimeline(bool v) {
+  void _setView(_DayView v) {
     setState(() {
-      _timeline = v;
+      _view = v;
+      _day = null;
       _tlScrolled = false;
     });
-    unawaited(ref.read(sharedPrefsProvider).setString(_viewKey, v ? 'timeline' : 'board'));
+    unawaited(ref.read(sharedPrefsProvider).setString(_viewKey, v.name));
   }
 
+  /// Новая задача — на показанный день.
+  void _newTask() {
+    final day = _day ?? _dayOf(DateTime.now());
+    unawaited(showQuickTaskSheet(context, day: day, due: day));
+  }
+
+  /// «Добавить»: задача или встреча — меню у самой кнопки.
+  Future<void> _add(BuildContext button) async {
+    final l10n = AppLocalizations.of(context);
+    final kind = await showAnchoredMenu<String>(context, anchor: peekAnchorOf(button), entries: [
+      AppMenuEntry(value: 'task', icon: AppIcons.add_task, label: l10n.tr('newTask')),
+      AppMenuEntry(value: 'event', icon: AppIcons.event, label: l10n.tr('newMeeting')),
+    ]);
+    if (kind == null || !mounted) return;
+    if (kind == 'task') return _newTask();
+    final day = _day;
+    if (day == null) {
+      unawaited(context.push('/create-event'));
+    } else {
+      final start = DateTime(day.year, day.month, day.day, 10);
+      unawaited(context.push('/create-event', extra: {'start': start, 'end': start.add(const Duration(minutes: 30))}));
+    }
+  }
 
   /// Доска: переносы задач, ещё не дошедшие до базы (ключ карточки → колонка),
   /// и карточка, которую сейчас тянут.
@@ -329,32 +376,62 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final data = ref.watch(_myDayProvider);
     final now = DateTime.now();
-    final title = DateFormat('EEEE, d MMMM', l10n.localeCode).format(now);
-    return DayGlow(child: Scaffold(
+    final day = _day ?? _dayOf(now);
+    final overview = _view == _DayView.overview;
+    final data = ref.watch(_myDayProvider(day));
+    final wide = MediaQuery.sizeOf(context).width >= Breakpoints.tablet;
+    return Scaffold(
       // Ящики кружками у нижней панели (2.7.4): новые письма — числом.
       bottomNavigationBar: const BottomObstacle(child: AccountsStrip()),
       appBar: TextScaleCapBar(child: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            BarTitle(l10n.tr('myDay')),
-            Text(capitalize(title), style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
-          ],
-        ),
+        title: overview && wide
+            ? Row(children: [
+                Expanded(child: BarTitle(l10n.tr('myDay'))),
+                Expanded(flex: 3, child: _dayBar(context, day, now, l10n, wide: true)),
+              ])
+            : overview
+                ? BarTitle(l10n.tr('myDay'))
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BarTitle(l10n.tr('myDay')),
+                      Text(capitalize(DateFormat('EEEE, d MMMM', l10n.localeCode).format(now)),
+                          style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mutedText(context))),
+                    ],
+                  ),
         actions: [
-          // Погода (1.15.1): включить — выбор города; включена — прогноз.
-          if (weatherAllowed(ref))
-            IconButton(
-              tooltip: l10n.tr('weather'),
-              icon: const Icon(AppIcons.partly_cloudy_day),
-              onPressed: () => unawaited(showWeatherSheet(context)),
-            ),
-          IconButton(
-            tooltip: l10n.tr(_timeline ? 'myDayViewBoard' : 'myDayViewTimeline'),
-            icon: Icon(_timeline ? AppIcons.view_column : AppIcons.view_timeline),
-            onPressed: () => _setTimeline(!_timeline),
+          Builder(
+            builder: (button) => wide
+                ? FilledButton.icon(
+                    icon: const Icon(AppIcons.add, size: Sizes.iconInline),
+                    label: Text(l10n.tr('add')),
+                    onPressed: () => unawaited(_add(button)),
+                  )
+                : IconButton(
+                    tooltip: l10n.tr('add'),
+                    icon: const Icon(AppIcons.add),
+                    onPressed: () => unawaited(_add(button)),
+                  ),
+          ),
+          SizedBox(width: wide ? Space.s : 0),
+          AppMenuButton<String>(
+            tooltip: l10n.tr('myDayView'),
+            icon: const Icon(AppIcons.tune),
+            initialValue: _view.name,
+            onSelected: (v) => v == 'weather'
+                ? unawaited(showWeatherSheet(context))
+                : _setView(_DayView.values.byName(v)),
+            itemBuilder: (_) => [
+              AppMenuEntry(value: _DayView.overview.name, icon: AppIcons.view_agenda, label: l10n.tr('myDayViewOverview')),
+              AppMenuEntry(value: _DayView.board.name, icon: AppIcons.view_column, label: l10n.tr('myDayViewBoard')),
+              AppMenuEntry(value: _DayView.timeline.name, icon: AppIcons.view_timeline, label: l10n.tr('myDayViewTimeline')),
+              // Погода (1.15.1): включить — выбор города; включена — прогноз.
+              if (weatherAllowed(ref)) ...[
+                const AppMenuEntry.divider(),
+                AppMenuEntry(value: 'weather', icon: AppIcons.partly_cloudy_day, label: l10n.tr('weather')),
+              ],
+            ],
           ),
         ],
       )),
@@ -372,119 +449,20 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
           loading: () => const LoadingCenter(),
           // Ошибка чтения базы — без всплывающих окон, просто пустой экран.
           error: (e, _) => ListView(children: const [SizedBox(height: Space.xxl)]),
-          data: (d) => _timeline ? _timelineBody(context, d, now, l10n) : _boardBody(context, d, now, l10n),
-        ),
-      ),
-    ));
-  }
-
-  // ── «Сейчас» ──
-
-  Widget _nowCard(BuildContext context, _MyDayData d, List<_Slot> timed, DateTime now, AppLocalizations l10n) {
-    final theme = Theme.of(context);
-    final t = ClockFormat.time(l10n.localeCode);
-    final live = timed.where((s) => s.live).toList();
-    final next = timed.where((s) => s.at!.isAfter(now)).firstOrNull;
-    final inWork = d.control.where((m) => m.controlState != ControlState.done).length + d.later.length;
-    // Одна фраза-итог под часами: что ещё осталось сделать сегодня.
-    final remainingTasks = d.tasks.length;
-    final counts = [
-      if (remainingTasks > 0) l10n.plural('digestTasksN', remainingTasks),
-      if (inWork > 0) l10n.tr('myDayInWorkCount').replaceAll('{n}', '$inWork'),
-    ];
-    // «К встрече»: ближайшая (или идущая) встреча в пределах двух часов.
-    final soon = [...live, ?next]
-        .where((x) => x.event != null && x.at!.difference(now) <= const Duration(hours: 2))
-        .firstOrNull;
-    final prepCount = soon == null ? 0 : (ref.watch(meetingPrepProvider(soon.event!)).value?.mails.length ?? 0);
-    // Вечером или когда встреч больше нет — с чего начнётся завтра.
-    final tomorrowTimed = [for (final e in d.tomorrow) if (!e.isAllDay && e.showAs != 0) e];
-    final showTomorrow = now.hour >= 16 || (next == null && live.isEmpty);
-    // Несколько городов — листание по всей карточке (29.11.2026, замечание
-    // владельца: «зона пролистывания очень узкая»; раньше — только строка
-    // часов). Строка часов листается сама, остальная карточка — жестом.
-    final ws = ref.watch(weatherSettingsProvider);
-    final paging = ws.active && weatherAllowed(ref) && ws.places.length > 1;
-    final card = Container(
-      margin: const EdgeInsets.only(top: Space.s, bottom: Space.xs),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: theme.brightness == Brightness.dark
-            ? AppColors.cardFill(context).withValues(alpha: 0.6)
-            : AppColors.cardFill(context),
-        borderRadius: Radii.cardAll,
-      ),
-      // Рисунок погоды фоном (2.7.5): солнце, облака, туман, капли, снег.
-      child: Stack(children: [
-        const Positioned.fill(child: MyDayWeatherBackdrop()),
-        Padding(
-      padding: const EdgeInsets.all(Space.l),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        // Часы — перелистывающиеся (1.15.1), справа — погода, если включена.
-        // 2.7.2: несколько городов — листанием (часы и погода каждого).
-        const MyDayCityClocks(),
-        if (counts.isNotEmpty || (next == null && live.isEmpty)) ...[
-          const SizedBox(height: Space.s),
-          Text(
-            counts.isNotEmpty ? counts.join(' · ') : l10n.tr('myDayNothingAhead'),
-            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.mutedText(context)),
-          ),
-        ],
-        const SizedBox(height: Space.s),
-        for (final s in live)
-          _nowLine(context, AppIcons.play_circle, AppColors.successText(context),
-              '${l10n.tr('myDayNowLabel')}: ${s.title}',
-              s.until == null ? null : l10n.tr('myDayUntil').replaceAll('{time}', t.format(s.until!))),
-        if (next != null)
-          _nowLine(context, AppIcons.schedule, theme.colorScheme.primary,
-              '${t.format(next.at!)} — ${next.title}', l10n.tr('myDayIn').replaceAll('{d}', _left(next.at!.difference(now), l10n)))
-        else if (live.isEmpty)
-          _nowLine(context, AppIcons.event_available, AppColors.mutedText(context), l10n.tr('myDayNoMore'), null),
-        if (soon != null && prepCount > 0)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.s),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: ActionChip(
-                avatar: Icon(AppIcons.groups, size: 16, color: theme.colorScheme.primary),
-                label: Text(l10n.tr('myDayPrepChip').replaceAll('{n}', '$prepCount')),
-                onPressed: () => context.push(eventDetailsPath(soon.event!.id, accountId: soon.event!.accountId)),
+          data: (d) => switch (_view) {
+            _DayView.overview => WorkSurface(
+                beside: true,
+                child: Builder(builder: (context) => _overviewBody(context, d, day, now, l10n, dayBar: !wide)),
               ),
-            ),
-          ),
-        if (showTomorrow)
-          _nowLine(
-            context,
-            AppIcons.event_upcoming,
-            AppColors.mutedText(context),
-            tomorrowTimed.isEmpty
-                ? l10n.tr('myDayTomorrowFree')
-                : l10n
-                    .tr('myDayTomorrowFirst')
-                    .replaceAll('{time}', t.format(tomorrowTimed.first.startTime.toLocal()))
-                    .replaceAll('{title}',
-                        tomorrowTimed.first.title.trim().isEmpty ? l10n.tr('noSubject') : tomorrowTimed.first.title.trim()),
-            tomorrowTimed.length > 1 ? l10n.plural('digestEventsN', tomorrowTimed.length) : null,
-          ),
-      ]),
+            _DayView.board => _boardBody(context, d, now, l10n),
+            _DayView.timeline => _timelineBody(context, d, now, l10n),
+          },
         ),
-      ]),
-    );
-    if (!paging) return card;
-    return GestureDetector(
-      key: const ValueKey('now_card_swipe'),
-      onHorizontalDragEnd: (d) {
-        final v = d.primaryVelocity ?? 0;
-        if (v.abs() < 120) return;
-        final n = ref.read(nowCardSwipeProvider);
-        ref.read(nowCardSwipeProvider.notifier).state = (seq: n.seq + 1, dir: v < 0 ? 1 : -1);
-      },
-      child: card,
+      ),
     );
   }
 
-  // ── Итог дня: встречи, свободное окно, задачи, почта ──
-
+  // ── Строка верхней карточки ──
 
   Widget _nowLine(BuildContext context, IconData icon, Color color, String text, String? tail) {
     final texts = Theme.of(context).textTheme;

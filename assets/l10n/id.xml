@@ -4788,4 +4788,11 @@
     <string name="planOffersSettingDesc">Saat Anda menulis tanggal di pesan, misalnya 12.03 15:00</string>
     <string name="apPresetMalachite">Malakit</string>
     <string name="errOccurrenceEdit">Server tidak dapat mengubah satu pengulangan saja. Ubah seluruh seri atau lakukan di Outlook</string>
+    <string name="weatherNoDescription">Tanpa keterangan</string>
+    <string name="myDayNextMeeting">Rapat berikutnya</string>
+    <string name="myDayViewOverview">Ikhtisar</string>
+    <string name="myDayView">Tampilan hari</string>
+    <string name="myDayLetters">Email dan penugasan</string>
+    <string name="myDayPrevDay">Hari sebelumnya</string>
+    <string name="myDayNextDay">Hari berikutnya</string>
 </resources>

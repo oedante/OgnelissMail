@@ -84,6 +84,7 @@ import 'package:ogneliss/services/assignments/assignment_codec.dart';
 import 'package:ogneliss/services/assignments/assignment_store.dart';
 import 'package:ogneliss/features/my_day/weather_view.dart' show showWeatherSheet;
 import 'package:ogneliss/services/weather/weather_service.dart';
+import 'package:ogneliss/services/weather/weather_symbols.dart';
 import 'package:ogneliss/features/settings/providers/settings_provider.dart';
 import 'package:ogneliss/l10n/app_localizations.dart';
 import 'package:ogneliss/l10n/strings_store.dart';
@@ -368,6 +369,7 @@ Future<void> _shellShot(
   // Крупный шрифт и язык (арабский — справа налево).
   double text = 1,
   Locale locale = const Locale('ru'),
+  List<Override> extra = const [],
 }) async {
   FlutterSecureStorage.setMockInitialValues({});
   tester.view.physicalSize = size * 2;
@@ -396,6 +398,7 @@ Future<void> _shellShot(
     overrides: [
       databaseProvider.overrideWithValue(db),
       sharedPrefsProvider.overrideWithValue(prefs),
+      ...extra,
     ],
     child: MaterialApp.router(
       debugShowCheckedModeBanner: false,
@@ -821,44 +824,144 @@ void main() {
     });
   }
 
-  // «Мой день»: перелистывающиеся часы и погода (1.15.1).
-  WeatherForecast fakeWeather() {
+  // «Мой день» с погодой (02.01.2027, концепция «Малахит», разделы 09, 15 и 12):
+  // обзор, доска и шкала на телефоне и компьютере, прогноз по часам, крупный
+  // шрифт. Время суток — как на часах машины: TZ='<X>-5:40' сдвигает их.
+  // Запуск: flutter test tool/shots --plain-name «малахит-день» --update-goldens
+  WeatherForecast fakeWeather(String key) {
     final now = DateTime.now();
+    final own = key.startsWith('59');
+    WeatherPoint at(int hours, double temp, String symbol) => WeatherPoint(
+          at: DateTime(now.year, now.month, now.day, now.hour + hours),
+          temp: temp,
+          kind: WeatherApi.kindOf(symbol),
+          night: symbol.endsWith('_night'),
+          symbol: WeatherSymbols.known(symbol),
+        );
     return WeatherForecast(
-      now: WeatherPoint(at: now, temp: 3.4, kind: WeatherKind.partlyCloudy),
-      min: -1,
-      max: 5,
+      now: own ? at(0, 6.2, 'partlycloudy_day') : at(0, -11, 'clearsky_day'),
+      min: own ? -1 : -14,
+      max: own ? 8 : -9,
       fetchedAt: now.subtract(const Duration(minutes: 4)),
       hours: [
-        for (var i = 1; i <= 8; i++)
-          WeatherPoint(
-            at: DateTime(now.year, now.month, now.day, now.hour + i),
-            temp: 3.4 + i * (i.isEven ? 0.6 : -0.4),
-            kind: const [WeatherKind.cloudy, WeatherKind.lightRain, WeatherKind.rain, WeatherKind.partlyCloudy][i % 4],
-          ),
+        for (final (i, x) in const [
+          'cloudy', 'lightrainshowers_day', 'rainshowersandthunder_day', 'heavyrain', //
+          'lightsleet', 'snowshowers_night', 'fair_night', 'clearsky_night',
+        ].indexed)
+          at(i + 1, 6.0 - i * 1.3, x),
       ],
     );
   }
-  for (final t in const ['light', 'dark']) {
-    testWidgets('мой день с погодой — $t', (tester) async {
-      SharedPreferences.setMockInitialValues({
-        's_active_account': 'a1',
-        'weather_on': true,
-        'weather_place_v1': '{"name":"Казань","region":"Республика Татарстан, Россия","lat":55.8,"lon":49.11}',
+
+  Future<AppDatabase> dayDb() async {
+    final db = await _db();
+    await _inbox(db);
+    final now = DateTime.now();
+    final d0 = DateTime(now.year, now.month, now.day);
+    await db.into(db.accounts).insert(AccountsCompanion.insert(
+          id: 'a2',
+          type: 7,
+          email: 'ivan@home.example',
+          displayName: 'Личная почта',
+          username: 'ivan',
+          createdAt: now,
+          colorValue: const Value(0xFF9B7EDE),
+        ));
+    Future<void> ev(String id, String title, int day, int h, int m, int len, int color, {String? where, String? people}) =>
+        db.into(db.calendarEvents).insert(CalendarEventsCompanion.insert(
+              id: id,
+              accountId: 'a1',
+              title: title,
+              location: Value(where),
+              startTime: d0.add(Duration(days: day, hours: h, minutes: m)),
+              endTime: d0.add(Duration(days: day, hours: h, minutes: m + len)),
+              createdAt: now,
+              colorValue: Value(color),
+              attendeesJson: Value(people),
+            ));
+    await ev('c1', 'Планёрка', 0, 9, 0, 60, 0xFF4A78B0, where: 'Команда проекта');
+    await ev('c2', 'Входная группа', 0, 11, 30, 90, 0xFF0F6B5C, where: 'Переговорная 1');
+    await ev('c3', 'Обзор концепции', 0, 15, 0, 90, 0xFF0F6B5C,
+        where: 'Переговорная 2',
+        people: '[{"email":"a.sokolova@sever.example","displayName":"Анна Соколова"},'
+            '{"email":"m.orlov@sever.example","displayName":"Михаил Орлов"},'
+            '{"email":"i.petrov@corp.example","displayName":"Иван Петров"}]');
+    await ev('c4', 'Английский', 0, 17, 0, 60, 0xFF9B7EDE);
+    await ev('c5', 'Совещание по бюджету', 1, 10, 0, 60, 0xFF4A78B0);
+    Future<void> task(String id, String account, String title, DateTime due, {bool done = false, bool flag = false}) =>
+        db.into(db.tasks).insert(TasksCompanion.insert(
+              id: id,
+              accountId: account,
+              title: title,
+              createdAt: now,
+              dueDate: Value(due),
+              isFlagged: Value(flag),
+              status: Value(done ? 2 : 0),
+              completedAt: Value(done ? now.subtract(const Duration(minutes: 30)) : null),
+            ));
+    await task('t0', 'a1', 'Собрать замечания к планам', d0.add(const Duration(hours: 11)), done: true);
+    await task('t1', 'a1', 'Проверить смету', d0.add(const Duration(hours: 14)), flag: true);
+    await task('t2', 'a1', 'Отправить планы заказчику', d0.add(const Duration(hours: 17)));
+    await task('t3', 'a2', 'Забрать заказ', d0.add(const Duration(hours: 20)));
+    await task('t4', 'a1', 'Узнать у коллеги про акт', d0.subtract(const Duration(days: 1)));
+    return db;
+  }
+
+  for (final dark in const [false, true]) {
+    final t = dark ? 'dark' : 'light';
+    for (final (name, size, view, text) in const [
+      ('phone', Size(412, 884), 'overview', 1.0),
+      ('phone_sheet', Size(412, 884), 'overview', 1.0),
+      ('phone_board', Size(412, 884), 'board', 1.0),
+      ('phone_timeline', Size(412, 884), 'timeline', 1.0),
+      ('phone_large', Size(360, 800), 'overview', 1.8),
+      ('tablet', Size(1024, 840), 'overview', 1.0),
+      ('desktop', Size(1440, 940), 'overview', 1.0),
+      ('desktop_board', Size(1440, 940), 'board', 1.0),
+      ('desktop_timeline', Size(1440, 940), 'timeline', 1.0),
+    ]) {
+      testWidgets('малахит-день — $name $t', (tester) async {
+        SharedPreferences.setMockInitialValues({
+          's_active_account': 'a1',
+          'reading_pane_asked_v1': true,
+          'my_day_board_hint_day': 'moved',
+          'weather_on': true,
+          'weather_places_v2': '[{"name":"Санкт-Петербург","region":"Россия","lat":59.94,"lon":30.31,"tz":"Europe/Moscow","w":true},'
+              '{"name":"Екатеринбург","region":"Россия","lat":56.84,"lon":60.61,"tz":"Asia/Yekaterinburg"}]',
+          'myday_view_v2': view,
+        });
+        final prefs = await SharedPreferences.getInstance();
+        final db = (await tester.runAsync(dayDb))!;
+        if (size.width == 1440) debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+        try {
+          const look = Appearance(preset: ThemePreset.malachite);
+          await _shellShot(tester, 'mald_${name}_$t', '/my-day',
+              db: db,
+              prefs: prefs,
+              size: size,
+              text: text,
+              theme: dark ? AppTheme.darkTheme(1.0, appearance: look) : AppTheme.lightTheme(1.0, appearance: look),
+              extra: [
+                weatherApprovedProvider.overrideWithValue(true),
+                weatherForProvider.overrideWith((ref, key) async => fakeWeather(key)),
+              ],
+              before: (tt) async {
+                if (name == 'phone_sheet') {
+                  unawaited(showWeatherSheet(tt.element(find.byType(MyDayScreen))));
+                  await tt.pump();
+                  await tt.pump(const Duration(milliseconds: 600));
+                }
+                // Рисунки читаются настоящим временем.
+                for (final e in find.byType(Image).evaluate().toList()) {
+                  await tt.runAsync(() => precacheImage((e.widget as Image).image, e));
+                }
+              });
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+        await tester.runAsync(db.close);
       });
-      final prefs = await SharedPreferences.getInstance();
-      final db = (await tester.runAsync(_db))!;
-      final extra = [
-        weatherApprovedProvider.overrideWithValue(true),
-        weatherProvider.overrideWith((ref) async => fakeWeather()),
-      ];
-      await _shot(tester, 'my_day_weather_$t', const MyDayScreen(), theme: _themes[t]!(), db: db, prefs: prefs, extra: extra);
-      await _shot(tester, 'weather_sheet_$t', const MyDayScreen(),
-          theme: _themes[t]!(), db: db, prefs: prefs, extra: extra, before: (tt) async {
-        unawaited(showWeatherSheet(tt.element(find.byType(MyDayScreen))));
-      });
-      await tester.runAsync(db.close);
-    });
+    }
   }
 
   // Поручения (2.2.0): список и карточка.
@@ -1087,7 +1190,7 @@ void main() {
   // задачи со временем и без, просроченная, письмо «Позже».
   for (final view in const ['board', 'timeline']) {
     testWidgets('мой день — $view', (tester) async {
-      SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'myday_view': view});
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'myday_view_v2': view});
       final prefs = await SharedPreferences.getInstance();
       final db = (await tester.runAsync(() async {
         final db = await _db();

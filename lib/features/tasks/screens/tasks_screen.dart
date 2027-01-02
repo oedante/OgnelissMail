@@ -11,10 +11,11 @@
 //  · список обновляется сам (поток из базы) — синхронизация, кнопка
 //    «Выполнено» в уведомлении и календарь видны сразу.
 
-import 'dart:math' as math;
 
 import '../../../services/mail/flag_due.dart';
+import '../../../widgets/common/work_surface.dart';
 import '../../../widgets/common/section_search_button.dart';
+import '../../../widgets/ui/filter_pills.dart';
 import '../../../widgets/ui/section_band.dart';
 import 'dart:async';
 import 'package:drift/drift.dart' hide Column;
@@ -61,7 +62,6 @@ import '../task_undo.dart';
 import '../../../widgets/ui/unsaved_guard.dart';
 import '../../../core/utils/clock_format.dart';
 import '../../../widgets/common/bottom_notices.dart';
-import '../../../widgets/common/ui_zoom.dart';
 import '../../../widgets/ui/motion_widgets.dart';
 
 /// Умные списки.
@@ -199,7 +199,6 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   }
 
   void _setList(TaskList l) {
-    HapticFeedback.selectionClick();
     setState(() => _list = l);
     ref.read(sharedPrefsProvider).setInt(_kList, l.index);
   }
@@ -403,35 +402,21 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   }
 
   Widget _listChips(AppLocalizations l10n, Map<TaskList, int> counts) {
-    final items = <(TaskList, IconData, String)>[
-      (TaskList.planned, AppIcons.event_note, l10n.tr('planned')),
-      (TaskList.important, AppIcons.star, l10n.tr('important')),
-      (TaskList.all, AppIcons.all_inbox, l10n.tr('allTasks')),
-      (TaskList.mail, AppIcons.mark_email_unread, l10n.tr('mailReminders')),
-      (TaskList.completed, AppIcons.task_alt, l10n.tr('completed')),
-    ];
-    // Высота ряда растёт вместе с (ограниченным) шрифтом чипов — иначе
-    // при крупном шрифте чипы обрезались снизу.
-    return TextScaleCap.compact(child: Builder(builder: (context) => SizedBox(
-      height: math.max(UiZoom.tap(context) + 2 * Space.xs, 36 + 16 * context.textScale),
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: Space.xs),
-        children: [
-          for (final it in items)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: ChoiceChip(
-                avatar: Icon(it.$2, size: 18),
-                label: Text((counts[it.$1] ?? 0) > 0 ? '${it.$3} ${counts[it.$1]}' : it.$3),
-                selected: _list == it.$1,
-                showCheckmark: false,
-                onSelected: (_) => _setList(it.$1),
-              ),
-            ),
+    String label(TaskList list, String key) =>
+        (counts[list] ?? 0) > 0 ? '${l10n.tr(key)} ${counts[list]}' : l10n.tr(key);
+    return TextScaleCap.compact(
+      child: FilterPills<TaskList>(
+        selected: _list,
+        onSelected: _setList,
+        items: [
+          (value: TaskList.planned, label: label(TaskList.planned, 'planned')),
+          (value: TaskList.important, label: label(TaskList.important, 'important')),
+          (value: TaskList.all, label: label(TaskList.all, 'allTasks')),
+          (value: TaskList.mail, label: label(TaskList.mail, 'mailReminders')),
+          (value: TaskList.completed, label: label(TaskList.completed, 'completed')),
         ],
       ),
-    )));
+    );
   }
 
   // ── Список задач ──
@@ -516,18 +501,23 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         // Раздел — полосой, как в боковом меню (10.10.2026).
         children.add(SectionBand(title: s.$1, count: s.$2.length, color: s.$3));
       }
-      for (final t in s.$2) {
-        children.add(_TaskTile(
+      for (final (i, t) in s.$2.indexed) {
+        // На телефоне раздел — карточкой, как день в ленте писем.
+        children.add(CanvasCard(
           key: ValueKey(_key(t)),
-          task: t,
-          l10n: l10n,
-          mailbox: multi ? EmailListTile.accountMarkOf(accounts, t.accountId, labels: labels) : null,
-          isShared: _isShared(t.accountId),
-          onToggle: () => _toggle(t),
-          onStar: () => ref.read(taskActionsProvider).toggleImportant(t.accountId, t.id),
-          onTap: () => _openEditor(task: t),
-          onDelete: () => _delete(t, l10n),
-          onLongPress: (tileCtx) => _peek(tileCtx, t, l10n),
+          top: i == 0,
+          bottom: i == s.$2.length - 1,
+          child: _TaskTile(
+            task: t,
+            l10n: l10n,
+            mailbox: multi ? EmailListTile.accountMarkOf(accounts, t.accountId, labels: labels) : null,
+            isShared: _isShared(t.accountId),
+            onToggle: () => _toggle(t),
+            onStar: () => ref.read(taskActionsProvider).toggleImportant(t.accountId, t.id),
+            onTap: () => _openEditor(task: t),
+            onDelete: () => _delete(t, l10n),
+            onLongPress: (tileCtx) => _peek(tileCtx, t, l10n),
+          ),
         ));
       }
     }
@@ -629,7 +619,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         // Флажок со сроком (2.7.2) — «С флажком», просрочен со следующего дня.
         final flag = followUp && e.isFlagged && e.controlState == 0;
         final due = flag ? FlagDues.overdue(w, now) : w.isBefore(now);
-        return ListTile(
+        return CanvasCard(
+          top: i == 0,
+          bottom: i == sorted.length - 1,
+          child: ListTile(
           leading: CircleAvatar(
             backgroundColor: (due ? AppColors.errorRed : theme.colorScheme.primary).withValues(alpha: 0.12),
             child: Icon(flag ? AppIcons.flag : (followUp ? AppIcons.reply : AppIcons.alarm),
@@ -659,7 +652,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             },
           ),
           onTap: () => context.push(mailOpenPath(context, e.id, accountId: e.accountId)),
-        );
+        ));
       },
     );
   }
@@ -683,7 +676,6 @@ class _TaskTile extends StatelessWidget {
   final void Function(BuildContext tileContext)? onLongPress;
 
   const _TaskTile({
-    super.key,
     required this.task,
     required this.l10n,
     required this.onToggle,
@@ -736,7 +728,8 @@ class _TaskTile extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(right: Space.xs),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              // Одна строка — кружок, текст и звезда на одной линии.
+              crossAxisAlignment: meta.isEmpty ? CrossAxisAlignment.center : CrossAxisAlignment.start,
               children: [
                 // Кружок — 24, нажимается всё поле слева от текста.
                 TaskRoundCheck(value: t.isDone, onChanged: onToggle, color: scheme.primary),

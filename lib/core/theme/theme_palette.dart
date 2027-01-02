@@ -117,6 +117,7 @@ class ThemePalette {
   // docs/design/MALACHITE.md, раздел «Цвета»). Контраст пар «текст — фон» —
   // theme_presets_test.
   static const malachite = Color(0xFF075E57);
+  static const malachiteMint = Color(0xFFA2E8C7);
   static final ThemePalette _malachiteLightMemo = _malachiteLight();
   static final ThemePalette _malachiteDarkMemo = _malachiteDark();
 
@@ -157,7 +158,7 @@ class ThemePalette {
 
   static ThemePalette _malachiteDark() => ThemePalette(
     scheme: ColorScheme.fromSeed(seedColor: malachite, brightness: Brightness.dark).copyWith(
-      primary: const Color(0xFFA2E8C7),
+      primary: malachiteMint,
       onPrimary: const Color(0xFF0D352E),
       primaryContainer: const Color(0xFF285C57),
       onPrimaryContainer: const Color(0xFFF6FAF9),

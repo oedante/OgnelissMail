@@ -1686,6 +1686,72 @@ void main() {
     });
   }
 
+  // «Малахит»: ответ, редактор, диктовка, задачи и поиск — разделы 02, 03, 10
+  // и 04 концепции.
+  // Запуск: flutter test tool/shots --plain-name «малахит-ввод» --update-goldens
+  for (final dark in const [false, true]) {
+    final t = dark ? 'dark' : 'light';
+    testWidgets('малахит-ввод — $t', (tester) async {
+      SharedPreferences.setMockInitialValues({'s_active_account': 'a1', 'reading_pane_asked_v1': true});
+      final prefs = await SharedPreferences.getInstance();
+      const look = Appearance(preset: ThemePreset.malachite);
+      final theme = dark ? AppTheme.darkTheme(1.0, appearance: look) : AppTheme.lightTheme(1.0, appearance: look);
+      Future<AppDatabase> data() async => (await tester.runAsync(() async {
+            final db = await _db();
+            await _letter(db);
+            await _inbox(db);
+            await _demoPim(db);
+            return db;
+          }))!;
+      Dictation.debugSupported = true;
+      const channel = MethodChannel('ogneliss/speech');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      Object? id;
+      messenger.setMockMethodCallHandler(channel, (c) async {
+        if (c.method == 'start') id = (c.arguments as Map)['id'];
+        return c.method == 'support' ? {'available': true, 'onDevice': true} : null;
+      });
+      Future<void> say(String method, String text) => messenger.handlePlatformMessage(channel.name,
+          channel.codec.encodeMethodCall(MethodCall(method, {'id': id, 'text': text})), (_) {});
+
+      var db = await data();
+      await _shot(tester, 'mal_${t}_reply', const MailDetailScreen(emailId: 'e1', accountId: 'a1'),
+          theme: theme, db: db, prefs: prefs, before: (tester) async {
+        await tester.enterText(find.byType(TextField).last, 'Смету посмотрел, замечаний нет.');
+      });
+      await tester.runAsync(db.close);
+      db = await data();
+      await _shot(tester, 'mal_${t}_compose', const ComposeScreen(accountId: 'a1'), theme: theme, db: db, prefs: prefs);
+      await tester.runAsync(db.close);
+      db = await data();
+      await _shellShot(tester, 'mal_${t}_tasks', '/tasks',
+          db: db, prefs: prefs, size: const Size(412, 884), theme: theme);
+      await tester.runAsync(db.close);
+      db = await data();
+      await _shellShot(tester, 'mal_${t}_search', '/mail',
+          db: db, prefs: prefs, size: const Size(412, 884), theme: theme, before: (t) async {
+        await t.tap(find.byKey(const ValueKey('mail_search_field')));
+        await t.pump(const Duration(milliseconds: 400));
+        await t.enterText(find.byType(TextField).first, 'смет');
+        await t.pump(const Duration(seconds: 1));
+      });
+      await tester.runAsync(db.close);
+      db = await data();
+      await _shot(tester, 'mal_${t}_dictation', const ComposeScreen(accountId: 'a1'), theme: theme, db: db, prefs: prefs,
+          before: (tester) async {
+        await tester.tap(find.byIcon(AppIcons.mic));
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.byKey(const ValueKey('dictation_step_text')));
+        await say('phrase', 'Смету посмотрел замечаний нет');
+        await say('partial', 'когда можно отправлять');
+        await tester.pump(const Duration(milliseconds: 300));
+      });
+      Dictation.debugSupported = null;
+      messenger.setMockMethodCallHandler(channel, null);
+      await tester.runAsync(db.close);
+    });
+  }
+
   // Замечания владельца 02.01.2027: фон беседы и углы «Отправить» на острове —
   // при каждом скруглении «Оформления».
   // Запуск: flutter test tool/shots --plain-name «углы и фон» --update-goldens

@@ -1,5 +1,6 @@
 // lib/features/mail/screens/mail_list_screen.dart
 import '../../../core/utils/subject_prefix.dart';
+import '../../../widgets/ui/search_decoration.dart';
 import '../../../widgets/ui/action_sheet.dart';
 import '../../../services/accounts/account_labels.dart';
 import '../../../widgets/common/swipe_done.dart';
@@ -2916,7 +2917,6 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
   /// Кнопка «Все поля / От кого / Кому»: запрос — заново.
   void _setSearchField(MailSearchField f) {
     if (ref.read(mailSearchFieldProvider) == f) return;
-    HapticFeedback.selectionClick();
     ref.read(mailSearchFieldProvider.notifier).state = f;
     _searchDebounce?.cancel();
     final q = _searchController.text.trim();
@@ -2925,32 +2925,15 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
 
   Widget _searchFieldBar(AppLocalizations l10n) {
     final current = ref.watch(mailSearchFieldProvider);
-    final items = <(MailSearchField, IconData, String)>[
-      (MailSearchField.any, AppIcons.search, l10n.tr('searchInAll')),
-      (MailSearchField.from, AppIcons.person_search, l10n.tr('searchInFrom')),
-      (MailSearchField.to, AppIcons.call_made, l10n.tr('searchInTo')),
-    ];
-    final fields = SizedBox(
-      height: UiZoom.tap(context),
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        // Без полей сверху и снизу: чип рисуется как был, а нажать можно по всей
-        // высоте полосы (48).
-        padding: const EdgeInsets.symmetric(horizontal: Space.l),
-        children: [
-          for (final (f, icon, label) in items)
-            Padding(
-              padding: const EdgeInsets.only(right: Space.s),
-              child: ChoiceChip(
-                avatar: Icon(icon, size: 16),
-                label: Text(label),
-                selected: current == f,
-                showCheckmark: false,
-                onSelected: (_) => _setSearchField(f),
-              ),
-            ),
-        ],
-      ),
+    final fields = FilterPills<MailSearchField>(
+      selected: current,
+      onSelected: _setSearchField,
+      edge: Space.l,
+      items: [
+        (value: MailSearchField.any, label: l10n.tr('searchInAll')),
+        (value: MailSearchField.from, label: l10n.tr('searchInFrom')),
+        (value: MailSearchField.to, label: l10n.tr('searchInTo')),
+      ],
     );
     if (ref.watch(accountsProvider.select((l) => l.length)) < 2) return fields;
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -4510,6 +4493,11 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
               },
               orElse: () => false,
             );
+    // Поиск ничего не нашёл — так и пишем: «Нет писем · Потяните вниз» читалось
+    // как пустой ящик (02.01.2027).
+    if (_isSearching) {
+      return EmptyState(icon: AppIcons.search_off, title: l10n.tr('noResults'));
+    }
     // Идёт синхронизация (первый вход: ящик загружается постепенно —
     // сначала папки, затем письма, контакты и календарь) — не «Нет писем»,
     // а «загружается, подождите» (замечание 10.10.2026: открыв папку сразу
@@ -4612,11 +4600,7 @@ class _MailListScreenState extends ConsumerState<MailListScreen>
     return TextField(
       controller: _searchController,
       autofocus: true,
-      decoration: InputDecoration(
-        hintText: l10n.tr('searchLetters'),
-        border: InputBorder.none,
-        filled: false,
-      ),
+      decoration: searchDecoration(context, hint: l10n.tr('searchLetters')),
       onChanged: (query) {
         // Живой поиск с debounce через FTS5
         _searchDebounce?.cancel();

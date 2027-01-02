@@ -20,6 +20,7 @@ import 'package:go_router/go_router.dart';
 import 'core/constants/exchange_feature.dart';
 import 'core/logging/app_logger.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_palette.dart' show ThemePalette;
 import 'core/theme/tokens.dart';
 import 'data/models/account_model.dart' show AccountType;
 import 'data/providers/database_provider.dart';
@@ -150,7 +151,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                             child: SizedBox.square(
                               dimension: 24,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: dark ? AppTheme.selectionBlueDark : AppColors.brandBlue),
+                                  strokeWidth: 2, color: dark ? ThemePalette.malachiteMint : ThemePalette.malachite),
                             ),
                           )
                         : null,
